@@ -1,0 +1,59 @@
+© 2016 to 2026 Pranav Garg. All rights reserved.
+
+This licence covers everything in this repository and on pranavgarg.in, except what section 3 lists: the code, the
+designs, the drawings and pictures, the typefaces drawn for this site, the music and sounds, the writing, and the names,
+icons and marks of my apps and of damagedCronJob Studios. You can see all of it because it is a public website. That does
+not make it free to use.
+
+
+1. Nothing may be copied or reused without my permission
+
+Without my explicit written permission you may not do any of this, with the whole or with any part of it, for money or
+for free:
+
+- copy or reproduce it
+- change it, translate it, or make something else out of it
+- publish, share, host, sell, rent or license it
+- use it in another website, app, game, product, template or design
+
+Permission counts only when I gave it in writing, to you, for that use. If I have not answered, the answer is no.
+
+
+2. What needs no permission
+
+- Visiting the site, and the copies your browser makes to show it to you.
+- Linking to it.
+- Search engines, link previews and AI assistants may read, index and quote the words on the site, to answer people's
+  questions and to send them here.
+- What the law allows without asking, such as quoting a short passage in a review.
+- What GitHub's own terms let its users do on GitHub with a public repository: look at it and fork it there. They give no
+  right to use it anywhere else.
+
+
+3. What belongs to other people
+
+These parts are not mine. This licence does not cover them or limit what their own licences allow:
+
+- three.js, under the MIT licence: three.min.js wherever it is, and the part of assets/site/life.js that comes from it.
+- The typefaces that have a licence file of their own beside them. The ones that were drawn for this site say so in
+  that file, and those are mine.
+- The Grayscale theme this site began with in 2017, under the Apache License 2.0 in licences/grayscale-theme.txt: the
+  folders css/ and js/ with Bootstrap, jQuery and Font Awesome, which name their own licences, the background pictures in
+  img/, the lower part of README.md, style.css, and the theme's files in _includes/ and _layouts/. That licence is for the
+  theme's files only.
+- The star figures in the planisphere, under the licence in data-credits.txt beside them.
+- Names, logos, badges, quotes, code samples and pictures of others that appear in my pages and posts. They belong to
+  their owners.
+
+If a file, or a licence beside it, names another owner, that is the licence that counts for it.
+
+
+4. No warranty
+
+The site and everything in this repository come as they are, without warranty of any kind.
+
+
+5. Asking for permission
+
+Write to me on GitHub, https://github.com/pgtgrly, or on LinkedIn, https://in.linkedin.com/in/pranavgarg1997. Say what
+you would like to use, where, and for what.
