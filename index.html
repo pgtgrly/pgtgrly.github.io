@@ -1,3 +1,41 @@
 ---
-layout: default
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+<meta name="google-site-verification" content="lcweaalFgeX14Q4eC4tNalBo0Isn8y9_zpm4U8-MkLE">
+</head>
+<body class="has-life">
+<canvas class="life" data-life aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+<main class="wrap home">
+  <h1>Pranav Garg</h1>
+  <p class="lede">I like to tinker, make games, and work on hard engineering problems.</p>
+  <p class="sub">I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="https://damagedcronjob.com/">damagedCronJob Studios</a>, and now and then I give a talk about the work.</p>
+  <ul class="go">
+    <li><a class="pill main" href="/blog/">Read the blog</a></li>
+    <li><a class="pill" href="/files/resume.pdf">Résumé (PDF)</a></li>
+    <li><a class="pill" href="https://damagedcronjob.com/">damagedCronJob Studios</a></li>
+  </ul>
+  <dl class="more">
+    {% assign latest = site.posts.first %}
+    <dt>Latest post</dt>
+    <dd><a href="{{ latest.url }}">{{ latest.title }}</a></dd>
+    <dt>Games</dt>
+    <dd><a href="https://damagedcronjob.com/magnetmob/">Magnet Mob</a>, <a href="https://damagedcronjob.com/drizzl/">Drizzl</a>, <a href="https://damagedcronjob.com/afterarc/">AFTERARC</a> and <a href="/lexora/">Lexora</a></dd>
+    <dt>Talks</dt>
+    <dd><a href="https://www.youtube.com/watch?v=8LIiC1evnYM">OpenSearchCon North America 2025</a>, <a href="https://opensearchconeu2025.sched.com/event/1vecb/creating-an-api-definition-for-opensearch-retroactively-pranav-garg-sachet-jayaram-alva-amazon">OpenSearchCon Europe 2025</a> and <a href="https://rubyevents.org/talks/rubyplot-creating-a-plotting-library-for-ruby">RubyConf 2018</a></dd>
+  </dl>
+  <ul class="elsewhere">
+    <li><a href="https://github.com/pgtgrly">GitHub</a></li>
+    <li><a href="https://in.linkedin.com/in/pranavgarg1997">LinkedIn</a></li>
+    <li><a href="https://twitter.com/pgtgrly">X</a></li>
+  </ul>
+</main>
+<p class="life-note"><button type="button" class="life-toggle" data-life-toggle aria-pressed="false" hidden>Pause life</button><span>Behind this page: Conway’s Game of Life in 3D. Each layer is one generation. Point anywhere to plant cells.</span></p>
+<script type="module" src="/assets/site/life.js"></script>
+</body>
+</html>
