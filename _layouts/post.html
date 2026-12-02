@@ -1,0 +1,29 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+</head>
+<body>
+<div class="wrap">
+  <nav class="bar" aria-label="Site"><a class="me" href="/">Pranav Garg</a><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a></nav>
+  <article>
+    <header class="post-head">
+      <h1>{{ page.title }}</h1>
+      <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>{% if page.tags.size > 0 %}<span class="sep">·</span>{{ page.tags | join: ", " }}{% endif %}</p>
+      {% if page.origin %}<p class="origin">First published on <a href="{{ page.origin }}">{{ page.origin_name }}</a>, my old blog.</p>{% endif %}
+    </header>
+    <div class="prose">
+{{ content }}
+    </div>
+  </article>
+  <footer class="foot">
+    {% if page.previous %}<a href="{{ page.previous.url }}">Older: {{ page.previous.title }}</a>{% endif %}
+    {% if page.next %}<a href="{{ page.next.url }}">Newer: {{ page.next.title }}</a>{% endif %}
+    <a href="/blog/">All posts</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,34 @@
+---
+layout: null
+title: Blog
+description: "Writing by Pranav Garg: code, games, open source and the occasional story."
+---
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+</head>
+<body>
+<div class="wrap">
+  <nav class="bar" aria-label="Site"><a class="me" href="/">Pranav Garg</a><a href="/blog/" aria-current="page">Blog</a><a href="/files/resume.pdf">Résumé</a></nav>
+  <header class="blog-head">
+    <h1>Blog</h1>
+    <p>Code, games, open source and the occasional story. Posts from 2016 to 2018 first appeared on my old blog, The Silent Monk’s Retreat.</p>
+  </header>
+  <main>
+    {% for post in site.posts %}
+      {% assign y = post.date | date: "%Y" %}
+      {% if y != prev_y %}
+        {% unless forloop.first %}</ul>{% endunless %}
+        <h2 class="year">{{ y }}</h2>
+        <ul class="posts">
+        {% assign prev_y = y %}
+      {% endif %}
+      <li><a href="{{ post.url }}">{{ post.title }}</a><span class="d">{{ post.date | date: "%-d %B" }}</span>{% if post.description %}<p>{{ post.description | strip_html | truncatewords: 30 }}</p>{% endif %}</li>
+      {% if forloop.last %}</ul>{% endif %}
+    {% endfor %}
+  </main>
+  <footer class="foot"><a href="/">Home</a><a href="/blog/feed.xml">Feed</a></footer>
+</div>
+</body>
+</html>

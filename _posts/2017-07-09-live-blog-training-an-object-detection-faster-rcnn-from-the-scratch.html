@@ -1,0 +1,88 @@
+---
+layout: post
+title: "Live Blog: Training an Object Detection Faster R-CNN from The Scratch"
+date: 2017-07-09 09:24:42 +00:00
+permalink: /blog/2017/07/09/live-blog-training-an-object-detection-faster-rcnn-from-the-scratch/
+description: "I am training a Faster R-CNN Tensorflow API to detect windmills from satellite images as part of my Summer internship, wherein I created my own dataset from scraping the web Proper and expansive details about the project will be given in subsequent blog posts. Real men train their neural networks fr"
+tags: ["Artificial Intelligence", "Computer Vision", "Deep Learning", "ISRO RRSC-W SUMMER 2017", "Live-Blog", "Technology"]
+origin: "https://thesilentmonksretreat.wordpress.com/2017/07/09/live-blog-training-an-object-detection-faster-rcnn-from-the-scratch/"
+origin_name: The Silent Monk’s Retreat
+---
+<p>I am training a <a href="https://arxiv.org/pdf/1506.01497.pdf">Faster R-CNN</a> Tensorflow <a href="https://github.com/tensorflow/models/tree/master/object_detection">API </a>to detect windmills from satellite images as part of my Summer internship, wherein I created my own dataset from scraping the web</p>
+<p><em><strong>Proper and expansive details about the project will be given in subsequent blog posts.</strong></em></p>
+<p>Real men train their neural networks from scratch rather than transfer learning . Real men use Xavier&#8217;s initialisation (Though I am not sure if this API does so :P). Anyways I decided to train an image detection model on my custom tiny dataset for satellite images of windmills my summer project from the scratch. It is interesting how the detector evolves and become more refine in the more latest iterations. It is funny how you can observe the CNN filters figure out the low level features which you can deduce from certain observations. When I got the Idea of writing this post I had already trained my classifier 18592 steps with several check points on the way, I will post them first and keep updating as I move along. I think I will stop at a mere 50000 iterations which will span over a week or so on Nvidia GTX 1060 as I have other stuff to do with my Laptop too.</p>
+<p>There was another framework named <a href="https://github.com/TensorBox/TensorBox">Tensorbox </a>which was run on RRSC-W&#8217;s server machine with Nvidia Quadro K2200 and transfer learning and was able to go through 250000 iterations in one night, I do not know how (O_O). We will see compare the final results with it in the end.</p>
+
+<p><strong>Let me give you a taste of our dataset:</strong></p>
+<p>The dataset are satellite images</p>
+
+<div class="gallery"><img src="/blog/images/wp/2017/07/windmill_95.jpg" alt="windmill_95" loading="lazy"><img src="/blog/images/wp/2017/07/windmill_19.jpg" alt="windmill_19" loading="lazy"><img src="/blog/images/wp/2017/07/windmill_9.jpg" alt="windmill_9" loading="lazy"><img src="/blog/images/wp/2017/07/windmill_100.jpg" alt="windmill_100" loading="lazy"></div>
+
+<p>We had 1288 images out of which we annotated 455 and used 226 images for training.</p>
+<p><em>(WARNING: TRAINING DEEP NETWORKS WITH SMALL DATASETS WITHOUT TRANSFER LEARNING CAN LEAD TO OVERFITTING)</em></p>
+<p>Which was crudely annotated by us to like:</p>
+
+<div class="gallery"><img src="/blog/images/wp/2017/07/95-png.jpg" alt="95.png" loading="lazy"><img src="/blog/images/wp/2017/07/19-png.jpg" alt="19.png" loading="lazy"><img src="/blog/images/wp/2017/07/9-png.jpg" alt="9.png" loading="lazy"><img src="/blog/images/wp/2017/07/100-png.jpg" alt="100.png" loading="lazy"></div>
+<p>with annotated bounding boxes stored in xml files.</p>
+<p>We are actually detecting windmills shadows here. I will use the term windmill and windmill shadow interchangeably unless explicitly specified..</p>
+<p>these are the images on which we will test our model:</p>
+
+<div class="gallery"><img src="/blog/images/wp/2017/07/image1.jpg" alt="image1" loading="lazy"><img src="/blog/images/wp/2017/07/image2.jpg" alt="image2" loading="lazy"><img src="/blog/images/wp/2017/07/image3.jpg" alt="image3" loading="lazy"><img src="/blog/images/wp/2017/07/image4.jpg" alt="image4" loading="lazy"></div>
+<p>The first and the third images are zoomed out images of an area where out test set is taken from although not the same windmills. ( DO NOT do this in commercial practice).</p>
+<p>The second image is one of the images from our validation set.</p>
+<p>The fourth and the final image is an image from a totally different area (in Finland) with background being green ( because of trees and grass) unlike outr dataset which is black and grey and brown. This image is given here to see how much does the background colour affect the detection. In the already complete Tensorbox version of our project we found out that it does not matter.</p>
+
+<p><strong>Results after various iterations:</strong></p>
+<ul>
+<li>After iteration 7982</li>
+</ul>
+
+<div class="gallery"><img src="/blog/images/wp/2017/07/1_7982.jpg" alt="1_7982" loading="lazy"><img src="/blog/images/wp/2017/07/2_7982.jpg" alt="2_7982" loading="lazy"><img src="/blog/images/wp/2017/07/3_7982.jpg" alt="3_7982" loading="lazy"><img src="/blog/images/wp/2017/07/4_7982.jpg" alt="4_7982" loading="lazy"></div>
+<p>This is barely a detector right now as you can see that the detector is not able to detect windmills in a zoomed out image. This might be because the Region proposal network (RPN) are not trained properly yet. This can also be attributed to the fact that the classifier is less than 50% sure about the object.</p>
+<ul>
+<li>After iteration 12008</li>
+</ul>
+
+<div class="gallery"><img src="/blog/images/wp/2017/07/1_12008.jpg" alt="1_12008" loading="lazy"><img src="/blog/images/wp/2017/07/2_12008.jpg" alt="2_12008" loading="lazy"><img src="/blog/images/wp/2017/07/3_12008.jpg" alt="3_12008" loading="lazy"><img src="/blog/images/wp/2017/07/4_12008.jpg" alt="4_12008" loading="lazy"></div>
+
+<p>Image 1,2,3 : It seems like the RPN is getting better. But wait! Why are there so many boxes? RPN proposes different regions and then they are sent to classifier to tell whether it is a windmill or not. There can be various region proposals containing the same object and this is why we use something called as Non maximum suppression (NMS) (Thanks <a href="https://l.facebook.com/l.php?u=http%3A%2F%2Fsethuiyer.xyz%2Fblog.html&amp;h=ATM7mww9KH0R6bpXpGZsGGSGn-Z_sWZ_E0qXjdiomLxRCSVHWoIUNYFyb9SnCKVrMNSWN8e-CG5lzqxb_hsMLeZdarw_2PTwrVcZORchVhf0AN1x0gLQENoBavGc1b6KQjut_p_my-4">Sethu Iyer</a> for pointing it out!) most used type of  NMS is basically a greedy algorithm that greedily selects high scoring detections and deletes close-by less confident neighbours since they are likely to cover the same object. Our NMS should get better as classification gets more accurate</p>
+<p>Image 4: This is where things get exciting, The network is detecting a part of image 4 as windmill but not the actual windmills 😥 . We can however see that the part which is detected is much like the shadow of windmill, but white. this might be because Gabor functions in low level filters and the subsequent  who only concerned about the edges and pole like features rather than the colors.</p>
+<ul>
+<li>After iteration 13751</li>
+</ul>
+
+<div class="gallery"><img src="/blog/images/wp/2017/07/1_13751.jpg" alt="1_13751" loading="lazy"><img src="/blog/images/wp/2017/07/2_13751.jpg" alt="2_13751" loading="lazy"><img src="/blog/images/wp/2017/07/3_13751.jpg" alt="3_13751" loading="lazy"><img src="/blog/images/wp/2017/07/4_13751.jpg" alt="4_13751" loading="lazy"></div>
+
+<p>There are zero (nil, nada, zephyr, shunya) changes from 12008.</p>
+<ul>
+<li>After iteration 15894</li>
+</ul>
+
+<div class="gallery"><img src="/blog/images/wp/2017/07/1_15894.jpg" alt="1_15894" loading="lazy"><img src="/blog/images/wp/2017/07/2_15894.jpg" alt="2_15894" loading="lazy"><img src="/blog/images/wp/2017/07/3_15894.jpg" alt="3_15894" loading="lazy"><img src="/blog/images/wp/2017/07/4_15894.jpg" alt="4_15894" loading="lazy"></div>
+
+<p>Image 1. Seems like Both Classifier and the RPN has improved. also I am getting a single region proposal for a given object. also both the windmills are detected 🙂</p>
+<p>Image 2: This seems like an overkill, way too many region proposals. Atleast it is detecting the windmill. however there is also a region proposal with vast empty space.</p>
+<p>Image 3: I see that the Proposal region has improved quite a bit</p>
+<p>Image 4: seems like the low-level colour filters have overtaken the  low level Gabor functions</p>
+<ul>
+<li>After iteration 18592</li>
+</ul>
+
+<div class="gallery"><img src="/blog/images/wp/2017/07/1_18592.jpg" alt="1_18592" loading="lazy"><img src="/blog/images/wp/2017/07/2_18592.jpg" alt="2_18592" loading="lazy"><img src="/blog/images/wp/2017/07/3_18592.jpg" alt="3_18592" loading="lazy"><img src="/blog/images/wp/2017/07/4_18592.jpg" alt="4_18592" loading="lazy"></div>
+<p>Image 1: We can see that the classifier has improved its accuracy, its surety has improved.</p>
+<p>Image 2: Better region proposals can be observed.</p>
+<p>Image 3: more classifier accuracy.</p>
+<p>Image 4: A bit confused over here, 2 out of the 3 region proposals do not take the windmill into account. The one which does has a huge Proposal region on which the actual windmill is at an upper corner.</p>
+<ul>
+<li>Loss Graphs (till step 18592)<img src="/blog/images/wp/2017/07/box-classifier-loss-mul-3_1.png" alt="box classifier loss mul 3_1" loading="lazy"><img src="/blog/images/wp/2017/07/loss-box-4_1.png" alt="loss box 4_1" loading="lazy"><img src="/blog/images/wp/2017/07/loss-rpn-2_1.png" alt="loss rpn 2_1" loading="lazy"><img src="/blog/images/wp/2017/07/loss-rpn-3_1.png" alt="loss rpn 3_1" loading="lazy"><img src="/blog/images/wp/2017/07/total-loss.png" alt="total loss" loading="lazy"></li>
+</ul>
+
+<p>Note: In this post specifically in the data collection and the project part, I is referring to my team compromising of  Ashutosh Purohit, Vidhan Jolly and me (Pranav Garg)</p>
+<p>I will soon update this post with my observations on various iterations.</p>
+<p>This post will be updated with new results at iteration 22000, Which might take some time because:</p>
+<p>I have a dual booted Laptop with GTX &#8211; 1060 and I am working on a lot of projects. my windmill detection problem statement has been completed on RRSC-W&#8217;s machine using Tensorbox ( with some pretty accurate and surprising results). However I will train this network whenever my machine is free. The Training also needs some supervision as I get an error that the loss tensor is NaN ( maybe someone forgot to add a small number to the softmax causing this error) and needs to be restarted when this error occurs.</p>
+
+<p>If I forgot to add something or made an error, or if you have a suggestion please mail it to me at pranavgarg@gmail.com</p>
+<p>Edit: This Live Blog has been shelved because of a possiblity of publication,which I will update here when it happens.</p>
+
+<p>Edit</p>
