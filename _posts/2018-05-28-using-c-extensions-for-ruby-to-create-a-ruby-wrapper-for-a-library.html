@@ -1,0 +1,81 @@
+---
+layout: post
+title: "Using C Extensions for Ruby to create a Ruby wrapper around a C library"
+date: 2018-05-28 12:01:42 +00:00
+permalink: /blog/2018/05/28/using-c-extensions-for-ruby-to-create-a-ruby-wrapper-for-a-library/
+description: "It is often the case when you are sipping your tea at the middle of the night. You are suddenly forced to readjust your fancy monocle because you just came across a highly optimised Library written in C. But alas, it is not yet available in Ruby, your favourite language. You wait for weeks hoping…"
+tags: ["FOSS", "GSoC", "GSoC2018", "Ruby"]
+origin: "https://thesilentmonksretreat.wordpress.com/2018/05/28/using-c-extensions-for-ruby-to-create-a-ruby-wrapper-for-a-library/"
+origin_name: The Silent Monk’s Retreat
+---
+<p>It is often the case when you are sipping your tea at the middle of the night. You are suddenly forced to readjust your fancy monocle because you just came across a highly optimised Library written in C. But alas, it is not yet available in Ruby, your favourite language.</p>
+<p>You wait for weeks hoping that the developer would port it. But they are busy having a life. Then one day when you hear your &#8220;colleagues&#8221; ranting about how someone created a Python wrapper for it and that makes you lose it.</p>
+<p>That night a thought dawns in your mind:</p>
+<p><img src="/blog/images/wp/2018/05/myself.gif" alt="myself.gif" loading="lazy"></p>
+<p>Since you love control you decide to tackle this at a fundamental level and create C extensions rather than using Fiddle/ffi. And hence you find yourself here.</p>
+<p>The journey ahead is difficult yet interesting, when you go through it you will gain a lot of valuable insights about the Ruby Interpreter and get yourself a shiny Library that you can use.</p>
+<p>You need to prepare well. There are a lot of brilliant sacred texts about creating C extensions that can be found <a href="http://www.prasunanand.com/ruby-c-extensions/2017/06/23/gsoc17-ruby-c-extensions-for-complex-projects.html">here</a>,<a href="https://tenderlovemaking.com/2009/12/18/writing-ruby-c-extensions-part-1.html">here</a> (both parts) and <a href="https://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html">here</a></p>
+<p>I would advise you to go through these before you continue reading this post.</p>
+<p>Because in this post I will not be reiterating the entire procedure that has already been well explained in the referenced blog posts, rather I will develop upon the problems that I tackled while creating a <a href="https://github.com/pgtgrly/GRruby-extension">Ruby wrapper around GR Framework</a></p>
+<p>To write these extensions we use the Ruby.h (Ruby C API) to directly communicate with  theRuby Interpreter via C code using ruby.h.</p>
+<h2>Specifying the compilation flags</h2>
+<p>The first issue that I faced was configuring the extconf.rb file (which creates the makefile) to include the required compilation flags</p>
+<p>To compile a C code which uses GR Framework  (lets say test.c) I need to pass the following:</p>
+<pre><code>gcc test.c -I/usr/local/gr/include -L/usr/local/gr/lib -lGR -lm -Wl,-rpath,/usr/local/gr/lib
+
+</code></pre>
+<p>Here the -I/usr/local/gr/include gives the location of the gr.h include file, while -L/usr/local/gr/lib -lGR -lm -Wl,-rpath,/usr/local/gr/lib points to the location of the .so (shared object file) the include file uses.</p>
+<p>Hence we modify our extconf.rb file to include the flags:</p>
+<pre><code>require &#039;mkmf&#039;
+$CFLAGS &lt;&lt; &quot; -I/usr/local/gr/include &quot;
+$LDFLAGS &lt;&lt; &quot; -L/usr/local/gr/lib -lGR -lm -Wl,-rpath,/usr/local/gr/lib&quot;
+create_makefile(&#039;grruby/grruby&#039;)
+</code></pre>
+<h2>Wrapping a C Library function in Ruby</h2>
+<p>Now lets say that we have to create an extension for a C function with the following declaration.</p>
+<pre><code>void gr_axes(double x_tick, double y_tick, double x_org, double y_org, int major_x, int major_y, double tick_size)
+</code></pre>
+<p>The extension will look like :</p>
+<pre><code>#include &quot;gr.h&quot;
+#include &quot;ruby.h&quot;
+
+static VALUE axes(VALUE self, VALUE x_tick, VALUE y_tick, VALUE x_org, VALUE y_org, VALUE major_x, VALUE major_y, VALUE tick_size){
+
+double x_tickc=NUM2DBL(x_tick);
+double y_tickc=NUM2DBL(y_tick);
+double x_orgc=NUM2DBL(x_org);
+double y_orgc=NUM2DBL(y_org);
+int major_xc=NUM2INT(major_x);
+int major_yc=NUM2INT(major_y);
+double tick_sizec=NUM2DBL(tick_size);
+gr_axes(x_tickc,y_tickc,x_orgc,y_orgc,major_xc,major_yc,tick_sizec);
+return Qtrue;
+}
+
+void Init_grruby(){
+VALUE mGRruby=rb_define_module(&quot;GRruby&quot;);
+rb_define_singleton_method(mGRruby,&quot;axes&quot;,axes,7);
+}
+</code></pre>
+<p>Let us look into the function that we have wrapped</p>
+<pre><code>static VALUE axes(VALUE self, VALUE x_tick, VALUE y_tick, VALUE x_org, VALUE y_org, VALUE major_x, VALUE major_y, VALUE tick_size){
+
+double x_tickc=NUM2DBL(x_tick);
+double y_tickc=NUM2DBL(y_tick);
+double x_orgc=NUM2DBL(x_org);
+double y_orgc=NUM2DBL(y_org);
+int major_xc=NUM2INT(major_x);
+int major_yc=NUM2INT(major_y);
+double tick_sizec=NUM2DBL(tick_size);
+gr_axes(x_tickc,y_tickc,x_orgc,y_orgc,major_xc,major_yc,tick_sizec);
+return Qtrue;
+}
+
+</code></pre>
+<p>The function &#8220;axes&#8221; is going to get its parameters from Ruby.</p>
+<p>The Ruby Values need to be parsed into double and int C values so that they can be passed to the C function.</p>
+<p>Lucky for us ruby.h provides us with a lot of methods ( <a href="https://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-7.html">This post</a> is really helpful) like NUM2DBL (You can use RFLOAT_VALUE() too but that can cause the interpreter to crash if non float values are passed) and NUM2INT that we can use.</p>
+<p>After which we can create the C counterparts of the Ruby values and pass them to the C function.</p>
+<p>Since the wrapped C function returns nothing we return an arbitrary Ruby value (Qtrue in this case, which is boolean true for Ruby) as a Ruby function needs to return something.</p>
+<p>I would suggest that you look into the C extensions code for <a href="https://github.com/arrayfire/arrayfire-rb">Arrayfire</a>  and <a href="https://github.com/SamSaffron/fast_blank">fast_blank</a> for example code.</p>
+<p>In the upcoming post, I will discuss parsing and passing Ruby arrays and strings to a C program and how to make certain C functions more &#8220;Rubylike&#8221;.</p>
