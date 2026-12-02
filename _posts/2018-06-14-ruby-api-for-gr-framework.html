@@ -1,0 +1,84 @@
+---
+layout: post
+title: "Ruby API for GR Framework!!"
+date: 2018-06-14 19:57:26 +00:00
+permalink: /blog/2018/06/14/ruby-api-for-gr-framework/
+description: "GR Framework is a universal framework for cross-platform visualization applications. It offers developers a compact, portable and consistent graphics library for their programs. Applications range from publication quality 2D graphs to the representation of complex 3D scenes. The above paragraph is d"
+tags: ["FOSS", "GSoC", "GSoC2018", "Ruby"]
+origin: "https://thesilentmonksretreat.wordpress.com/2018/06/14/ruby-api-for-gr-framework/"
+origin_name: The Silent Monk’s Retreat
+---
+<p>GR Framework is a universal framework for cross-platform visualization applications. It offers developers a compact, portable and consistent graphics library for their programs. Applications range from publication quality 2D graphs to the representation of complex 3D scenes.</p>
+<p>The above paragraph is directly picked up from GR Framework documentation and encapsulates the spirit of GR. You can read more about GR Framework <a href="https://gr-framework.org/">here</a>.</p>
+<p>So far GR Framework is available for C, Python, and Julia.<br>
+For my GSoC 2018 project, I extended its support to Ruby using C Extensions.</p>
+<p>Before we begin using it we first need to install it (duh).</p>
+<p>the easiest way to install GR framework is to simply select your system configuration <a href="https://software.opensuse.org/download.html?project=science:gr-framework&amp;package=python-gr">here</a>and following the process mentioned.<br>
+but instead of installing python-gr replace it with just gr.<br>
+(unless you also want GR Framework for Python)</p>
+<p>This will install GR Framework in /usr . So we will create a symbolic link for the same by:</p>
+<pre><code>sudo ln -s /usr/gr /usr/local/gr 
+</code></pre>
+<p>You can also install using it via pre-built binaries but that does not install fonts for text and installing it from source leads to an X11 error. (Trust me I tried)</p>
+<p>Now that you have GR Framework installed. You need to install the C extensions to use it with Ruby.</p>
+<p>To do the same, you first need to clone my repo using:</p>
+<pre><code>git clone https://github.com/pgtgrly/GRruby-extension
+cd GRruby-extension
+</code></pre>
+<p>Install the gems using:</p>
+<pre><code>gem install rspec ZenTest rspec-autotest hoe rake-compiler
+</code></pre>
+<p>Make sure that Your Rspec version is 3.x.<br>
+And compile it using:</p>
+<pre><code>rake compile
+</code></pre>
+<p>Congratulations you can now used GR Framework with Ruby!<br>
+Let&#8217;s take it for a test drive!<br>
+Whip out your terminal and make sure your working directory in GRruby-extensions.<br>
+Then write your Ruby code in a file (say hello_world.rb)</p>
+<pre><code class="language-ruby">require &quot;./lib/grruby.rb&quot;
+GR.setviewport(0.1, 0.95, 0.1, 0.95)
+GR.setwindow(-10, 10, -10, 10)
+GR.setspace(-0.5, 0.5, 0, 90)
+GR.setmarkersize(1.0)
+GR.setmarkertype(-1)
+GR.setcharheight(0.012)
+GR.settextalign(2, 0)
+GR.settextfontprec(103, 0)
+GR.setfillintstyle(1)
+j=1;
+while j&lt;50;
+  i=1
+  x=&#x5B;0]
+  y=&#x5B;0.25*(-1)**j]
+  GR.axes(1, 1, 0.0, 0.0, 1, 1, 0.01)
+  GR.updatews()
+  while (i&lt;10) do 
+    x.insert(-1,x&#x5B;-1]+1*(-1)**j)
+    y.insert(-1,y&#x5B;-1]*1.5)
+    GR.setfillcolorind(10*j+i) 
+    if x.size &gt;2 and y.size &gt;2
+      GR.fillarea(x,y)
+    end
+    GR.polyline(x,y)
+    GR.polymarker(x,y)
+    sleep(0.5)
+    GR.updatews()
+    i+=1    
+  end
+  sleep(1)
+  GR.clearws()
+  j+=1
+end
+puts(&quot;done&quot;)
+hold=gets
+</code></pre>
+<p>Save it and run it using Ruby interpreter.</p>
+<pre><code>ruby hello_world.rb
+</code></pre>
+<p>Your output would look something like:</p>
+<p><img src="/blog/images/wp/2018/06/gr1.gif" alt="GR.gif" loading="lazy"></p>
+<p>Now Rejoice!!<br>
+I have tried to follow the Python GR API as an example and the same can be referenced.<br>
+There are more examples that can be found in the examples folder (I will be updating it with more examples soon, as well as change the API to reflect the dynamic Arrays that are not present in C).</p>
+<p>Post Script: I have tested the above in a fresh Ubuntu-install and it is working fine, please let me know about any compilation issues in any other OS.</p>

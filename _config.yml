@@ -3,7 +3,7 @@ title: Pranav Garg
 email: pranavgarg@gmail.com
 url: https://pranavgarg.in
 google_analytics: G-0W3ZYHZYXP
-description: "GSoCer. Amazonian. Aspiring Polymath."
+description: "Software engineer at AWS, maker of apps and games at damagedCronJob Studios, and conference speaker."
 
 # Color settings (hex-codes without the leading hash-tag)
 color:
@@ -21,6 +21,16 @@ social:
     url: https://in.linkedin.com/in/pranavgarg1997
   - title: github
     url: https://github.com/pgtgrly
+# Blog posts: drop a file in _posts/ named YYYY-MM-DD-title.md and it appears at /blog/YYYY/MM/DD/title/ with the post layout.
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      permalink: /blog/:year/:month/:day/:title/
+timezone: Asia/Kolkata
+
 # Build settings
 markdown: kramdown
 permalink: pretty

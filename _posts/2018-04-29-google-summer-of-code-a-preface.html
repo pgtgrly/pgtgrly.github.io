@@ -1,0 +1,53 @@
+---
+layout: post
+title: "Google Summer of Code 2018: A Preface"
+date: 2018-04-29 11:38:37 +00:00
+permalink: /blog/2018/04/29/google-summer-of-code-a-preface/
+description: "What is my Project? I will be creating a Plotting library inspired by Matplotlib in a language independent format which can easily be bridged to any language. My Journey till now Before GSoC I have worked extensively on implementing various end to end deep learning pipelines using low level Python f"
+tags: ["FOSS", "GSoC2018"]
+origin: "https://thesilentmonksretreat.wordpress.com/2018/04/29/google-summer-of-code-a-preface/"
+origin_name: The Silent Monk’s Retreat
+---
+<h2>What is my Project?</h2>
+<p>I will be creating a Plotting library inspired by Matplotlib in a language independent format which can easily be bridged to any language.</p>
+<h2>My Journey till now</h2>
+<p>Before GSoC I have worked extensively on implementing various end to end deep learning pipelines using low level Python frameworks.</p>
+<p>I came across the project while I was browsing through the ideas list.</p>
+<p>Being a long term user of Matplotlib I was intrigued by the idea of creating a language independent Plotting library.</p>
+<p>I decided to implement a basic Line plot script in C++. Initially, I planned on using <a href="http://www.antigrain.com/">AGG</a> but due to the lack of documentation (because of the untimely demise of the author), I shifted to <a href="https://cairographics.org/">Cairo graphics</a> and created a <a href="https://github.com/pgtgrly/Cairo_Graph">quick prototype</a> .</p>
+<p>As per the rules I had to contribute to Sciruby for my application to be considered I had to contribute to the organization. After looking into various open issues in various projects under the organization. I came across <a href="https://github.com/SciRuby/nmatrix/issues/608">request for feature</a> that I felt I could implement. And I did the same in my <a href="https://github.com/SciRuby/nmatrix/pull/615">commit</a>. As someone who had not worked with Ruby before , this was my first encounter with Ruby. I also learned the importance of test driven development for software meant for distribution as well as squashing commits in Git for the sake of readability and easy debugging.</p>
+<p>At this point this was all I could do. So I dived into the source code of Matplotlib and gained valuable insight from it.</p>
+<h2>Why SciRuby?</h2>
+<p>I will reiterate my answer which I wrote in my proposal (which can be found <a href="https://github.com/pgtgrly/Cairo_Graph/wiki/Google-Summer-of-Code-2018-Application">here</a> ):</p>
+<p>I haven&#8217;t had an experience with Ruby so I cannot comment on that.However, the reason that I applied for SciRuby is strongly founded. The following is an excerpt from the History section of NumPy&#8217;s Wikipedia page:</p>
+<p><i><b>The Python programming language was not initially designed for numerical computing, but attracted the attention of the scientific and engineering community early on, so that a special interest group called matrix-sig was founded in 1995 with the aim of defining an array computing package.</b></i><i> </i></p>
+<p>This led to the creation of two Libraries namely Numeric and Numarray, which were later combined into NumPy. The brilliance and simplicity of NumPy was later complemented with MatPlotlib, which to my limited knowledge, provided the very base for development of Python as a scientific language.</p>
+<p>I feel something very similar with SciRuby. With a proper Linear Algebra Library such as NMatrix which when complemented a Plotting Library can give the basic tools to researchers to adapt and utilize the language according to their needs.<br>
+However, I am more intrigued by the prospect of a cross-language implementation of a plotting library. Albeit, it will be a challenging task. it will lead to the creation of a fundamental piece of scientific software that can be used to turn any language into a scientific computation language.</p>
+<h2>Why the Project?</h2>
+<p>The primary reason that I want to participate in GSoC is to learn Open Source Software (OSS) Development. And there is not better way to learn than by hands on work. The reason why I am excited about the project is that it has the potential to act as a plotting library for any language and would thus be open in a new sense.</p>
+<h2>Matplotlib Architecture</h2>
+<p>The Matplotlib Architecture is be broadly divided into three layers (as shown in the masterpiece of a figure which I made below). The Backend, The Artist and the scripting layer.</p>
+<p>The Backend layer can further be divided into three parts : The Figure Canvas, The Renderer and the Event.</p>
+<p>Matplotlib architecture is mostly written in Python with some of its backend (the renderer AGG and Figure canvas ) written in C++ ( The original AGG backend and helper scripts, which is quite tightly bound to python). But the recently the backends are also written in Python using the renderers which have Python APIs.</p>
+<p><img src="/blog/images/wp/2018/04/matplolib.png" alt="Matplolib" loading="lazy"></p>
+<p>Matplotlib architecture</p>
+<p>The finer details about Matplotlib architecture can be found in an utterly brilliant post <a href="https://aosabook.org/en/matplotlib.html">here</a> .<br>
+As of the time of writing the post, Me and my mentors are discussing over the details of implementation and considering the possibility to prototype it in Ruby first. The discussion can be found <a href="https://discourse.ruby-data.org/t/matplotlib-project-discussion/37">here</a>.</p>
+<h2>What now?</h2>
+<p>I will be posting about my project every weekend here under the tag GSoC2018 . And what my posts will do the best (as a Dalek would say) is:</p>
+<p><img src="/blog/images/wp/2018/04/dalek.gif" alt="Dalek.gif" loading="lazy"></p>
+<p>Expect the future posts to be much more technical (compared to this one).</p>
+<p>On a serious note the project is not going to be easy. The ground work that I have to do includes (but is not limited to):</p>
+<ul>
+<li>Throughly understanding the Matplotlib Architecture</li>
+<li>Revising C++ STL and features in the latest standard</li>
+<li>Familiarising myself with libraries such as ImageMagick,Qt and Armadillo</li>
+<li>Learning the art of discipline</li>
+</ul>
+<p><strong>Is it going to take all I got?</strong> Yes.</p>
+<p><strong>Will I learn a lot?</strong> Yes.</p>
+<p><strong>What do I <em>really</em> feel like?</strong> Well &#8230;.</p>
+<p><img src="/blog/images/wp/2018/04/hobbit1.gif" alt="hobbit.gif" loading="lazy"></p>
+
+<p>The journey continues <a href="/blog/2018/05/28/google-summer-of-code-2018-chapter-1-the-one-constant-in-life/">here</a>.</p>
