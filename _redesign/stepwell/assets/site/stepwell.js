@@ -90,7 +90,7 @@ precision highp float;precision highp sampler2DShadow;in vec3 P,N;in vec4 F;flat
 float hmap(vec2 q){return max(abs(q.x),abs(q.y))>E-.15?0.:texture(hm,q/(2.*E)+.5).r;}
 void main(){if(C<0.)discard;vec3 n=normalize(N);vec2 q=abs(n.y)>.5?P.xz:abs(n.x)>.5?P.zy:P.xy;float d=distance(eye,P),px=d*.0016;
  // stone: courses, each block its own shade, worn arrises
- vec3 a=mix(vec3(.90,.60,.51),vec3(.96,.74,.62),fbm(q*.9+P.y*.3));a=mix(a,vec3(.97,.82,.68),smoothstep(.45,.8,fbm(q*.37+11.))*.6);a=mix(a,vec3(.84,.52,.47),smoothstep(.5,.85,fbm(vec2(q.x*2.6,q.y*.35)+31.))*.22);
+ vec3 a=mix(vec3(.80,.40,.30),vec3(.88,.53,.39),fbm(q*.9+P.y*.3));a=mix(a,vec3(.92,.64,.46),smoothstep(.45,.8,fbm(q*.37+11.))*.5);a=mix(a,vec3(.72,.34,.29),smoothstep(.5,.85,fbm(vec2(q.x*2.6,q.y*.35)+31.))*.22);
  vec2 bs=vec2(1.24,.5),b=q/bs;b.x+=.5*mod(floor(b.y),2.);float id=h1(floor(b)+M*7.),far=smoothstep(.10,.02,px);vec2 e=min(fract(b),1.-fract(b))*bs;float joint=smoothstep(.022,.004,min(e.x,e.y))*far;
  if(M<.5){a*=mix(1.,.93+id*.12,.75*far+.12);a*=1.-joint*.20;a*=1.-.12*fbm(q*14.)*far;}
  else{a=vec3(.985,.945,.875)*(.95+.07*fbm(q*3.));a=mix(a,vec3(.86,.62,.50),smoothstep(.55,.95,fbm(vec2(q.x*5.,q.y*.9)))*.20);}
