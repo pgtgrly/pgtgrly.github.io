@@ -9,4 +9,7 @@ work=${TMPDIR:-/tmp}/pgtgrly-$name; rm -rf "$work"; mkdir -p "$work"
 (cd "$root" && git ls-files | grep -v '^_redesign/' | tar cf - -T -) | tar xf - -C "$work"
 "$root/_redesign/_tools/overlay.sh" "$name" "$work"
 cd "$work"
+# the versions GitHub Pages builds with, plus the parser and server Jekyll 3 needs beside it
+printf '%s\n' "source 'https://rubygems.org'" "gem 'jekyll', '~> 3.10'" "gem 'kramdown-parser-gfm'" "gem 'jekyll-sitemap'" "gem 'jekyll-seo-tag'" "gem 'webrick'" > Gemfile; rm -f Gemfile.lock
+bundle check >/dev/null 2>&1 || bundle install --quiet
 if [ "$2" = build ]; then bundle exec jekyll build -q -d "$work/_site"; echo "$work/_site"; else bundle exec jekyll serve --port "${PORT:-4000}"; fi
