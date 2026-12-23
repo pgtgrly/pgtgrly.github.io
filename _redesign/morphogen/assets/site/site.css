@@ -1,0 +1,68 @@
+:root { --body: "Avenir Next", Avenir, "Nunito Sans", "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif; --head-w: 700; --round: 20px; --skin: #a5ecdf; --ink: #062a2b; }
+[data-skin="coral"] { --skin: #a5ecdf; --ink: #062a2b; --dots: #ff5a4d; }
+[data-skin="ladybird"] { --skin: #cf1408; --ink: #fff; --dots: #14090a; }
+[data-skin="puffer"] { --skin: #ffdc4a; --ink: #1f1a05; --dots: #3a300c; }
+[data-skin="slug"] { --skin: #1a36dc; --ink: #fff; --dots: #ffcb14; }
+[data-skin="zebra"] { --skin: #fff; --ink: #0c0c0e; --dots: #111; }
+[data-skin="leopard"] { --skin: #f0b04a; --ink: #241103; --dots: #2a1507; }
+[data-skin="giraffe"] { --skin: #94390f; --ink: #fff; --dots: #ffe3b4; }
+[data-skin="frog"] { --skin: #25cf8f; --ink: #04150e; --dots: #07120f; }
+
+body { background: #a5ecdf; color: var(--ink); --focus: currentColor; }
+.hide { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: none; pointer-events: none; }
+.live .hide { display: block; }
+section, footer { position: relative; background: var(--skin); color: var(--ink); min-height: 108vh; min-height: 108svh; padding: clamp(4rem, 13vh, 9rem) var(--gutter); display: flex; flex-direction: column; justify-content: space-between; gap: clamp(3rem, 9vh, 6rem); }
+section > *, footer > * { position: relative; z-index: 2; } /* the sheet lies between a section's own colour and its words */
+/* without the simulation each hide is a plain sheet with its own spots */
+:root:not(.live) section::before, :root:not(.live) footer::before { content: ""; position: absolute; inset: 0 0 0 auto; width: 42%; background: radial-gradient(circle at 30% 30%, var(--dots) 0 15px, transparent 16px) 0 0 / 88px 76px, radial-gradient(circle at 70% 70%, var(--dots) 0 21px, transparent 22px) 0 0 / 88px 76px; -webkit-mask: linear-gradient(90deg, transparent, #000 40%); mask: linear-gradient(90deg, transparent, #000 40%); }
+:root:not(.live) :is(section, footer) > [data-bare] { background: var(--skin); border-radius: 26px; box-shadow: 0 0 0 1.5rem var(--skin); }
+
+h1, section h2, footer h2 { font: 800 min(clamp(5rem, 17vw, 17rem), 27vh)/.92 var(--body); letter-spacing: -.045em; }
+section h2, footer h2 { font-size: clamp(3.6rem, 12.5vw, 12.5rem); }
+.set { color: transparent !important; letter-spacing: 0; overflow: hidden; user-select: none; }
+.name { padding-top: 0; min-height: 100vh; min-height: 100svh; gap: 2rem; padding-bottom: clamp(2.5rem, 7vh, 5rem); }
+.name h1 { margin-top: auto; }
+.top { display: flex; flex-wrap: wrap; gap: .2rem 1.7rem; align-self: flex-start; padding: 1.35rem 0 .7rem; font-weight: 600; }
+.top a { padding: .4rem 0; text-decoration: none; } .top a:hover { text-decoration: underline; }
+.say { max-width: 27rem; align-self: flex-start; }
+.name .say { align-self: flex-end; max-width: 31rem; }
+.right { align-items: flex-end; } .right .say, .right .list { align-self: flex-end; }
+.right > h2 { align-self: stretch; }
+.say p + p { margin-top: .9rem; }
+.lede { font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.28; font-weight: 600; letter-spacing: -.012em; text-wrap: pretty; }
+.go { display: flex; flex-wrap: wrap; gap: .5rem .7rem; padding-top: .3rem; }
+.go a { background: var(--ink); color: var(--skin); font-weight: 650; text-decoration: none; padding: .62rem 1.25rem .66rem; border-radius: 99px; }
+.go a:hover { text-decoration: underline; }
+.list { max-width: 39rem; }
+.list li { padding: .72rem 0; } .list a { font-size: clamp(1.12rem, 1.5vw, 1.32rem); font-weight: 650; line-height: 1.3; }
+.list span { display: block; margin-top: .15rem; }
+footer { min-height: 92vh; min-height: 92svh; padding-bottom: 8rem; }
+.find { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; max-width: 34rem; font-size: 1.25rem; font-weight: 650; }
+.find a { padding: .3rem 0; }
+
+.lab { position: fixed; z-index: 5; right: 1rem; top: 1rem; width: 9.5rem; padding: .5rem; border-radius: 20px; background: #fff; color: #10181a; font-size: .84rem; line-height: 1.3; box-shadow: 0 2px 0 rgb(0 0 0 / .22), 0 12px 30px rgb(0 0 0 / .2); }
+.lab p { font-size: .8rem; display: flex; justify-content: space-between; align-items: center; gap: .4rem; padding: .4rem .3rem .1rem .4rem; font-variant-numeric: tabular-nums; }
+.lab button { white-space: nowrap; border: 0; border-radius: 99px; background: #10181a; color: #fff; padding: .42rem .75rem .46rem; font-weight: 600; }
+.pad { position: relative; touch-action: none; cursor: crosshair; border-radius: 14px; }
+.pad canvas { display: block; width: 100%; aspect-ratio: 6 / 5; border-radius: 14px; }
+.pad i { position: absolute; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: #ff3b30; border: 3px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .5); pointer-events: none; }
+@media (min-width: 64rem) { .live .name .say { margin-top: -11rem; } }
+@media (min-width: 48.01rem) { .live .right > :is(.say, .list) { margin-right: 11rem; } }
+@media (max-width: 48rem) {
+  .lab { position: absolute; width: 6.4rem; right: .6rem; top: .6rem; padding: .35rem; border-radius: 16px; } .lab [data-read] { display: none; } .lab p { justify-content: center; padding: .35rem 0 .05rem; } .lab button { width: 100%; }
+  .say, .name .say { max-width: none; align-self: stretch; } .right .list { align-self: stretch; }
+  section, footer { min-height: 104vh; min-height: 104svh; }
+  .live section:not(.name) > :is(.say, .list) { padding-right: 0; }
+}
+
+.inner { --skin: #fff; --bg: #fff; background: #fff; color: #10181a; --link: #a3180c; --tint: #eef4f1; --code-bg: #10181a; }
+.inner .mast { position: relative; min-height: 62vh; display: flex; flex-direction: column; color: var(--ink); background: var(--skin); }
+.inner .mast > * { position: relative; z-index: 2; }
+.inner .hide { position: absolute; height: 62vh; inset: 0 0 auto; }
+.inner .mast .nav { align-self: flex-start; gap: .2rem 1.6rem; margin-left: calc(var(--gutter) - .9rem); padding: 1.35rem .9rem .7rem; font-weight: 600; } .inner .mast .nav .me { margin: 0; }
+.inner .mast-in { margin-top: auto; padding-top: 1rem; padding-bottom: 2.4rem; }
+.inner h1 { max-width: none; width: min(100%, 66rem); font: 800 clamp(2.5rem, 5.6vw, 5.2rem)/1 var(--body); letter-spacing: -.03em; }
+.inner.index h1, .inner.lost h1 { font-size: clamp(5rem, 15vw, 14rem); }
+.inner .meta { display: table; margin-top: 2.6rem; }
+.inner .sheet { position: relative; z-index: 3; background: #fff; }
+.inner .year { font-size: 2rem; }

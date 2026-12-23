@@ -1,0 +1,48 @@
+:root { --sky: #c1e7df; --bg: #fdf7ea; --ink: #17233f; --link: #a5281f; --tint: #f3e8d2; --code-bg: #17233f; --code-ink: #fdf3dc; --side: #e2554a; --lamp: #ffdf9a; --line: #f2705a; --card: #fffaf0; --focus: #a5281f; --round: 6px;
+  --body: "Gill Sans", "Gill Sans Nova", "Gill Sans MT", Candara, Calibri, "Trebuchet MS", Lato, "Segoe UI", sans-serif; --head-w: 700; }
+.night { --ink: #fff3dc; --side: #c8435f; --lamp: #ffd27a; --card: #1c2456; --focus: #ffd27a; }
+body { line-height: 1.45; font-size: 1.125rem; } .skip { background: #17233f; color: #fff; }
+.front { background: var(--sky); color: var(--ink); }
+canvas.town { position: fixed; inset: 0 auto auto 0; width: 100%; height: 100vh; z-index: 1; pointer-events: none; display: none; }
+.live canvas.town { display: block; }
+main { position: relative; } .front section, .front footer { position: relative; background: var(--sky); }
+.front section > *, .front footer > * { position: relative; z-index: 2; }
+.live .front { touch-action: pan-y pinch-zoom; }
+.top { display: flex; flex-wrap: wrap; gap: .1rem 1.7rem; padding: 1.1rem var(--gutter); font-weight: 600; }
+.top a { padding: .4rem 0; text-decoration: none; } .top a:hover { text-decoration: underline; }
+.front .copy { font-size: calc(1.125rem * var(--u, 1)); } .copy > * + * { margin-top: .72em; } .copy p { text-wrap: pretty; } .copy a:hover { text-decoration-thickness: .16em; }
+.lede { font-size: 1.34em; line-height: 1.22; font-weight: 600; text-wrap: pretty; }
+h2[data-head] { font-size: 3.9em; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+.board { display: block; } .board svg { display: block; } .side { stroke: var(--side); } .face { stroke: var(--ink); } .lamps { stroke: var(--lamp); }
+.night .face { stroke: #fff3dc; } .night .lamps { stroke: #d5602f; }
+.go, .find { display: flex; flex-wrap: wrap; gap: .1rem 1.4rem; } .go a, .find a { font-weight: 700; font-size: 1.07em; padding: .3em 0; }
+.go a, .list a, .find a { text-decoration-color: var(--side); text-decoration-thickness: .11em; }
+.list li { padding: .32em 0; } .list a { font-weight: 700; font-size: 1.03em; line-height: 1.25; } .list span { display: block; }
+.panel { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; font-weight: 600; } .panel output { display: inline-block; min-width: 3.1em; font-variant-numeric: tabular-nums; }
+.panel input { flex: 1 1 8rem; min-width: 7rem; height: 2.4rem; margin: 0; accent-color: var(--side); cursor: ew-resize; }
+.panel button { border: 0; background: var(--ink); color: var(--sky); font-weight: 700; padding: .5rem 1rem; border-radius: 6px; min-height: 2.5rem; } .panel button:hover { text-decoration: underline; }
+.tag { position: fixed; left: 0; top: 0; z-index: 6; padding: .35rem .8rem; border-radius: 6px; background: var(--ink); color: var(--sky); font-weight: 700; pointer-events: none; }
+:root:not(.live) .js { display: none; }
+.live .front h1 { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .live .name-still { display: none; }
+.copy { transition: opacity .25s; } .roam .copy { opacity: .12; } .roam, .roam * { cursor: grabbing !important; }
+
+@media (min-width: 73.75rem) {
+  .live { cursor: grab; }
+  .live .first { height: var(--first); } .live .front section:not(.first) { height: var(--leg); } .live .front footer { height: var(--last); }
+  .live .front section:not(.first), .live .front footer { display: flex; align-items: center; padding: 0 var(--gutter); } .live .front footer { align-items: flex-end; padding-bottom: 7rem !important; }
+  .live .right .copy { margin-left: auto; } #writing .copy { margin-top: 2.2em; } .front .copy { width: 22.2em; } .live .first .copy { position: absolute; width: min(25.6em, 34vw); right: var(--gutter); top: 5.2rem; }
+  .live .first .top { position: absolute; } .panel { flex-wrap: nowrap; gap: .8rem; } .panel label { white-space: nowrap; } .panel input { flex: 1 1 3rem; min-width: 3rem; }
+}
+@media (max-width: 73.74rem) {
+  .live .front section, .live .front footer { padding-top: 56vh; padding-top: 56svh; } .live .front .first { padding-top: 0; min-height: 100svh; } .live .top { position: relative; }
+  .live .first .copy { margin-top: max(calc(min(10svh + 68vw, 78svh) - 3.5rem), calc(47svh - 3.5rem)); } .live .copy { padding: 1.7rem var(--gutter) 2.2rem; background: var(--card); }
+  .live .copy::before { content: ""; position: absolute; left: 0; right: 0; top: -.95rem; height: 1rem; background: radial-gradient(circle at 50% 100%, var(--card) .82rem, #0000 .86rem) 0 0 / 1.7rem 1rem repeat-x; }
+  .live .front footer { padding-top: 34vh; padding-top: 34svh; padding-bottom: 60vh; padding-bottom: 60svh; } h2[data-head] { font-size: 3.3em; }
+}
+:root:not(.live) .front main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); } :root:not(.live) .first { grid-column: 1 / -1; } :root:not(.live) .front .copy { padding: 1.6rem var(--gutter); max-width: 40rem; width: auto; } :root:not(.live) .name-still { display: block; width: min(100%, 70rem); margin: 0 auto; } :root:not(.live) h2 { font-size: 3rem !important; } :root:not(.live) .front h1 { font-size: 3rem; line-height: 1; padding: 1rem var(--gutter) 0; }
+
+.inner canvas.town { position: absolute; height: 60vh; z-index: 0; } .inner .mast { position: relative; background: var(--sky); color: var(--ink); min-height: 66vh; min-height: 66svh; } .live .inner .mast { background: none; }
+.inner .mast > * { position: relative; z-index: 2; } .inner .nav { font-weight: 600; } .inner .nav .me { margin: 0; font-weight: 800; } .inner .mast-in { padding-top: 1.4rem; max-width: 46rem; }
+.inner h1 { font-size: clamp(2.3rem, 4.4vw, 3.9rem); } .inner.index h1, .inner.lost h1 { font-size: clamp(5rem, 11vw, 9rem); } .inner .meta { max-width: 25rem; }
+.inner .sheet { position: relative; z-index: 2; background: #fdf7ea; color: #17233f; --focus: #a5281f; } .inner .posts a { text-decoration-color: #e2554a; } .inner .year { font-size: 2.1rem; }
+@media (max-width: 73.74rem) { .live .inner .mast-in { padding-bottom: 46vh; padding-bottom: 46svh; } .inner .mast { min-height: 0; } }

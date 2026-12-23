@@ -1,0 +1,71 @@
+:root {
+  --paper: #d9e3e7; --bg: #d9e3e7; --ink: #171d24; --link: #7a1f2b; --tint: #c9d6dc; --brass: #7d5a10;
+  --body: "Hoefler Text", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", "Source Serif 4", Georgia, "FreeSerif", serif; --head-w: 600; --focus: #7a1f2b;
+}
+body { font-size: 1.16rem; line-height: 1.5; background-color: var(--paper); font-variant-numeric: lining-nums; }
+.sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; touch-action: pan-y; cursor: grab; }
+.sky.held { cursor: grabbing; }
+main, footer { position: relative; z-index: 1; pointer-events: none; }
+main a, footer a, main .list li { pointer-events: auto; }
+section, footer { min-height: 118vh; display: flex; flex-direction: column; justify-content: center; padding: 3rem var(--gutter); }
+.open { min-height: 100vh; min-height: 100svh; padding-top: 0; justify-content: space-between; }
+.top { display: flex; flex-wrap: wrap; gap: .1rem 1.6rem; padding: 1.3rem 0; }
+.top a { padding: .4rem 0; text-decoration: none; } .top a:hover { text-decoration: underline; }
+.copy { max-width: 25rem; }
+.copy > * + * { margin-top: 1.05rem; }
+.open .copy { max-width: min(35rem, 38vw); margin: auto 0; }
+.lede { font-size: 1.6rem; line-height: 1.24; text-wrap: pretty; }
+.lede a { text-decoration-thickness: .05em; }
+h1, section h2, footer h2 { font-size: clamp(4.4rem, 9.6vw, 9rem); line-height: .95; font-weight: 500; letter-spacing: -.02em; }
+section h2, footer h2 { font-size: clamp(3.2rem, 5.2vw, 5rem); }
+.fig { display: block; position: relative; }
+.fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fig .wash { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fig .rule { fill: none; stroke: var(--ink); stroke-linecap: round; }
+.fig .star { fill: var(--ink); } .fig .chip { fill: var(--paper); }
+.fig text { font: italic 3px var(--body); fill: var(--ink); }
+.sky-now { font-style: italic; }
+.go { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; }
+.go a, .find a { font-size: 1.25rem; padding: .3rem 0; }
+.list li { padding: .5rem 0; } .list a { font-size: 1.2rem; line-height: 1.25; } .list span { display: block; font-size: 1.02rem; }
+.list li:hover a { text-decoration-thickness: .14em; }
+.find { display: flex; flex-wrap: wrap; gap: .1rem 1.4rem; }
+.small { font-size: 1rem; }
+.turn { position: fixed; z-index: 3; right: 1.1rem; bottom: 1.1rem; display: grid; grid-template-columns: 1fr auto; gap: 0 .8rem; width: 11.5rem; padding: .3rem .8rem .35rem; background: var(--paper); border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 2px; font-size: 1rem; }
+.turn[hidden] { display: none; }
+.turn output { order: 1; min-width: 2.9em; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.turn input { order: 2; grid-column: 1 / -1; width: 100%; height: 24px; accent-color: #8a6416; margin: 0; }
+.turn:focus-within { outline: 3px solid var(--focus); }
+.tip { position: fixed; z-index: 4; left: 0; top: 0; pointer-events: none; background: var(--ink); color: #f1f5f6; padding: .2rem .7rem .28rem; font-size: 1rem; font-style: italic; opacity: 0; max-width: 18rem; } .tip.on { opacity: 1; }
+
+@media (max-width: 60rem) {
+  main, footer { pointer-events: none; }
+  section, footer { justify-content: flex-start; padding: 58vh 0 0; padding-top: 58svh; min-height: 0; }
+  .copy, .open .copy { max-width: none; margin: 0; background: var(--paper); padding: 1.6rem var(--gutter) 3.2rem; pointer-events: auto; border-top: 1px solid var(--ink); box-shadow: 0 -3px 0 var(--paper), 0 -4px 0 var(--ink); }
+  .open { min-height: 0; padding-top: 0; } .open .top { padding: 1rem var(--gutter); height: 50vh; height: 50svh; align-content: flex-start; }
+  .copy > :is(p, ul) { max-width: 36rem; } .fig { max-width: 30rem; }
+  .turn { left: 0; right: 0; bottom: 0; width: auto; border-width: 1px 0 0; outline: 0; display: flex; align-items: center; justify-content: center; } .turn input { order: 0; width: 9rem; } footer .copy { padding-bottom: 5rem; }
+}
+@media (max-width: 26rem) { .turn span { font-size: .95rem; } .turn input { width: 7rem; } }
+
+/* inner pages: the wheel sits at the corner, set to the post's own minute */
+.inner .sky { position: absolute; inset: 0 0 auto auto; width: min(100%, 60rem); height: 46rem; cursor: default; z-index: 0; }
+.inner .mast, .inner .sheet { position: relative; z-index: 1; }
+.inner .mast-in { min-height: 27rem; max-width: min(100%, 48rem); display: flex; flex-direction: column; justify-content: flex-end; }
+.inner h1 { max-width: none; font: 500 clamp(2.4rem, 4.6vw, 4rem)/1.05 var(--body); }
+.inner h1.flag { font-size: clamp(5rem, 12vw, 9rem); }
+.inner .meta { font-style: italic; font-size: 1.16rem; max-width: 40ch; }
+.inner .sheet { background: #f3f6f7; border-top: 1px solid var(--ink); box-shadow: 0 -3px 0 var(--paper), 0 -4px 0 var(--ink); }
+.inner .prose { font-size: 1.22rem; line-height: 1.58; }
+.inner .prose, .inner .posts, .inner .year, .inner .foot { --tint: #e2eaed; }
+.inner .year { font-size: 2rem; font-weight: 500; } .inner .posts li a { font-weight: 500; font-size: 1.36rem; }
+.inner .nav .me { margin-right: 0; }
+@media (max-width: 60rem) { .inner .sky { width: 100%; height: 28rem; } .inner .mast-in { padding-top: 24rem; min-height: 0; } }
+
+/* no script: a plain wheel of the same metal and paper, unset */
+:root:not(.live) .sky, .front:not(.x) .turn[hidden] { display: none; }
+:root:not(.live) .front::before { content: ""; position: fixed; right: 3vw; top: 3vh; height: 94vh; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--ink);
+  background: radial-gradient(circle, #171d24 0 .4%, #d9b45c .5% 1.6%, transparent 1.7%), radial-gradient(ellipse 34% 21% at 50% 70%, #a4cbe2 99%, var(--ink) 99.6% 100%, transparent), radial-gradient(circle, #e6edef 0 57.6%, var(--ink) 57.8% 58%, #eef3f4 58.2% 63%, var(--ink) 63.2% 63.5%, #cfa347 63.7%); }
+:root:not(.live) .inner .mast-in { min-height: 0; padding-top: 3rem; }
+@media (max-width: 60rem) { :root:not(.live) .front::before { display: none; } :root:not(.live) :is(section, footer) { padding-top: 0; } :root:not(.live) .open .top { height: auto; } }
+.inner.lost .foot { margin-top: 1.5rem; }

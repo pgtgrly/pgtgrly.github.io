@@ -1,16 +1,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{%- assign t = page.title | default: site.title -%}
+{%- assign head_title = page.title | default: site.title -%}
 {%- if page.title and page.url != "/" %}{% assign full = page.title | append: " · " | append: site.title %}{% else %}{% assign full = site.title %}{% endif -%}
-{%- assign d = page.description | default: site.description | strip_html | normalize_whitespace | truncate: 200 -%}
+{%- assign head_text = page.description | default: site.description | strip_html | normalize_whitespace | truncate: 200 -%}
 {%- assign here = site.url | append: page.url | replace: 'index.html', '' %}
 <title>{{ full }}</title>
-<meta name="description" content="{{ d | escape }}">
+<meta name="description" content="{{ head_text | escape }}">
 <meta name="theme-color" content="{{ site.data.look.theme_color }}">
 <link rel="canonical" href="{{ here }}">
 <meta property="og:site_name" content="{{ site.title }}">
-<meta property="og:title" content="{{ t | escape }}">
-<meta property="og:description" content="{{ d | escape }}">
+<meta property="og:title" content="{{ head_title | escape }}">
+<meta property="og:description" content="{{ head_text | escape }}">
 <meta property="og:url" content="{{ here }}">
 <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
 <meta property="og:image" content="{{ site.url }}/assets/site/og.jpg">

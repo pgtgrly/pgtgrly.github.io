@@ -1,0 +1,89 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{% assign things = site.data.things %}{% assign mm = things.apps | where: "id", "magnetmob" | first %}{% assign dz = things.apps | where: "id", "drizzl" | first %}{% assign aa = things.apps | where: "id", "afterarc" | first %}{% assign lx = things.apps | where: "id", "lexora" | first %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="front">
+<a class="skip" href="#page">Skip to the page</a>
+<header class="open">
+  <nav class="tabs" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ things.studio.url }}">{{ things.studio.name }}</a></nav>
+  <div class="title">
+    <h1 data-letters="big" data-break="words">Pranav Garg</h1>
+    <i data-d="sun" class="d-sun"></i><i data-d="cloud" class="d-cloud"></i><i data-d="birds" class="d-birds"></i><i data-d="tree" class="d-tree"></i><i data-d="cat" class="d-cat"></i><i data-d="box" data-gives="mob" class="d-box1"></i><i data-d="shelf" class="d-shelf"></i><i data-d="spring" class="d-spring"></i><i data-d="arc" data-lift="124" class="d-arc"></i><i data-d="grass" class="d-grass"></i><i data-d="doodle" data-shape="stars" class="m m1"></i><i data-d="doodle" data-shape="flower" class="m m2"></i>
+  </div>
+  <div class="intro" id="page">
+    <p class="lede">{{ things.bio }}</p>
+    <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ things.studio.url }}">damagedCronJob Studios</a>, and now and then I give a talk about the work.</p>
+    <p class="hint"><span class="keys">Press left or right to run, up to jump and down to drop a line. Every line of writing holds my weight.</span><span class="taps">Use the buttons to run, jump and drop a line. Every line of writing holds my weight.</span> Or just scroll, and I’ll find my own way down.</p>
+    <p class="found" data-found hidden></p>
+  </div>
+</header>
+
+<main>
+  <section class="game" aria-labelledby="h-magnetmob">
+    <div class="say">
+      <h2 id="h-magnetmob" data-letters="mid">{{ mm.name }}</h2>
+      <p class="lede">{{ mm.line }}</p>
+      <p>{{ mm.kind }}, {{ mm.year }}. <a href="{{ mm.page }}">About {{ mm.name }}</a> or <a href="{{ mm.store | escape }}">get it on the App Store<span class="vh">: {{ mm.name }}</span></a>.</p>
+    </div>
+    <div class="play"><i data-d="arc" class="p-arc1"></i><i data-d="magnet" class="p-magnet"></i><i data-d="shelf" class="p-shelf1"></i><i data-d="doodle" data-shape="bolt" class="m-sec"></i><i data-d="gate" data-says="+3" class="p-gate1"></i><i data-d="gate" data-says="×2" class="p-gate2"></i><p class="ground">Walk through the gates and see who follows.</p></div>
+  </section>
+  <section class="game flip" aria-labelledby="h-drizzl">
+    <div class="say">
+      <h2 id="h-drizzl" data-letters="mid">{{ dz.name }}</h2>
+      <p class="lede">{{ dz.line }}</p>
+      <p>{{ dz.kind }}, {{ dz.year }}. <a href="{{ dz.page }}">About {{ dz.name }}</a> or <a href="{{ dz.store | escape }}">get it on the App Store<span class="vh">: {{ dz.name }}</span></a>.</p>
+    </div>
+    <div class="play"><i data-d="pail" class="p-pail"></i><i data-d="shelf" class="p-shelf2"></i><i data-d="spiral" class="p-spiral"></i><i data-d="doodle" data-shape="wave" class="m-sec"></i><i data-d="box" data-gives="sand" class="p-box2"></i><p class="ground">Sand lands on whatever is written underneath it.</p></div>
+  </section>
+  <section class="game" aria-labelledby="h-afterarc">
+    <div class="say">
+      <h2 id="h-afterarc" data-letters="mid">{{ aa.name }}</h2>
+      <p class="lede">{{ aa.line }}</p>
+      <p>{{ aa.kind }}, {{ aa.year }}. <a href="{{ aa.page }}">About {{ aa.name }}</a> or <a href="{{ aa.store | escape }}">get it on the App Store<span class="vh">: {{ aa.name }}</span></a>.</p>
+    </div>
+    <div class="play"><i data-d="arc" class="p-arc2"></i><i data-d="planet" class="p-planet"></i><i data-d="rocket" class="p-rocket"></i><i data-d="shelf" class="p-shelf3"></i><i data-d="doodle" data-shape="moon" class="m-sec"></i><i data-d="box" data-gives="star" class="p-box3"></i><p class="ground">Jump at the planet. It has its own down.</p></div>
+  </section>
+  <section class="game flip" aria-labelledby="h-lexora">
+    <div class="say">
+      <h2 id="h-lexora" data-letters="mid">{{ lx.name }}</h2>
+      <p class="lede">{{ lx.line }}</p>
+      <p>{{ lx.kind }}, {{ lx.year }}. <a href="{{ lx.page }}">About {{ lx.name }}</a> or <a href="{{ lx.store | escape }}">get it on the App Store<span class="vh">: {{ lx.name }}</span></a>.</p>
+    </div>
+    <div class="play"><i data-d="box" data-gives="words" class="p-box4"></i><i data-d="cube" class="p-cube"></i><i data-d="doodle" data-shape="eye" class="m-sec"></i><i data-d="words" data-words="candid laconic! arid lucid tenacious! vex" class="p-words"></i><p class="ground">Push a word off the edge. The red ones come straight back.</p></div>
+  </section>
+
+  <section class="talks" aria-labelledby="h-talks">
+    <h2 id="h-talks" data-letters="mid">Talks</h2>
+    <ul class="list">{% for k in things.talks %}
+      <li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}, {{ k.when }}.{% if k.with %} With {{ k.with }}.{% endif %}</span></li>{% endfor %}
+    </ul>
+    <div class="stage"><div class="oxo" data-oxo role="group" aria-label="Noughts and crosses" hidden><div class="grid"><i data-d="oxo"></i>{% for i in (1..9) %}<button type="button"></button>{% endfor %}</div><p role="status">You’re the red pen.</p></div><i data-d="mic" class="p-mic"></i></div>
+  </section>
+  <i data-d="auto" class="p-auto"></i>
+  <section class="writing" aria-labelledby="h-writing">
+    <div class="say">
+      <h2 id="h-writing" data-letters="mid">Writing</h2>
+      <ul class="list">{% for p in site.posts limit: 5 %}
+        <li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}
+      </ul>
+      <p><a href="/blog/">All posts</a></p>
+    </div>
+    <div class="play"><i data-d="plane" class="p-plane"></i><i data-d="doodle" data-shape="star" class="p-star"></i><i data-d="doodle" data-shape="heart" class="p-heart"></i><i data-d="doodle" data-shape="stairs" class="p-stairs"></i><i data-d="shelf" class="p-shelf4"></i><i data-d="spring" class="p-spring"></i><i data-d="box" data-gives="star" class="p-box5"></i></div>
+  </section>
+</main>
+<footer class="end">
+  <i data-d="flag" class="p-flag"></i>
+  <div><p class="lede">That’s the bottom of the page.</p>
+  <p data-found hidden></p>
+  <p class="ends">{% for l in things.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="{{ things.studio.url }}">{{ things.studio.name }}</a></p>
+  <button type="button" data-again hidden>Start again from the top</button></div>
+</footer>
+<div class="pad" role="group" aria-label="Game buttons"><button type="button" data-key="left" aria-label="Run left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.3 5 12M11.4 5 4.6 12l7 7.2"/></svg></button><button type="button" data-key="right" aria-label="Run right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.8 19 12M12.6 5l6.8 7-7 7.2"/></svg></button><button type="button" data-key="down" aria-label="Drop down a line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.8 4 12 19M5 12.6 12 19.4l7.2-7"/></svg></button><button type="button" data-key="jump" aria-label="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 20 12 5M5 11.4 12 4.6l7.2 7"/></svg></button></div>
+<script type="module" src="/assets/site/platformer.js"></script>
+</body>
+</html>

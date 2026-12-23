@@ -1,0 +1,30 @@
+/* Enamel paint, straight from the tin: yellow, red, sky blue, green, white. */
+:root { --bg: #fff6df; --ink: #14213a; --yellow: #ffc61a; --red: #d3241c; --blue: #1b9ad8; --green: #0b7f45; --cream: #fff6df; --link: #14213a; --focus: #14213a; --tint: #ffe9ac; --code-bg: #14213a; --code-ink: #fff6df; --line: #14213a; --body: Enamel, "Rockwell", "Roboto Slab", "Noto Serif", Georgia, serif; --head-w: 700; --gutter: clamp(1rem, 4vw, 4rem); }
+html { background: #1b9ad8; } body { color: var(--ink); font-size: 1.15rem; line-height: 1.5; }
+.front { background: #1b9ad8; }
+#road { display: none; }
+.driving #road { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+.driving .stop { height: 150vh; position: relative; } .driving .stop:last-child { height: 100vh; }
+.driving h1, .driving h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.copy { background: var(--cream); } .copy p + p, .copy p + ul { margin-top: .45em; } .copy a { font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 3px; } .copy a:hover { color: var(--red); }
+.driving .copy { position: fixed; left: 0; top: 0; transform-origin: 0 0; opacity: 0; pointer-events: none; display: grid; align-content: center; padding: .7rem 1.2rem; text-align: center; will-change: transform; } .driving .copy.on { opacity: 1; } .driving .copy.near { pointer-events: auto; }
+.big { font-weight: 700; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; } .copy p { text-wrap: pretty; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1.5rem; }
+.copy ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .55rem 1.6rem; } .copy li a, .copy li span { display: block; line-height: 1.3; } .copy li span { font-size: .95em; }
+@media (min-width: 60rem) { .driving .copy ul { grid-template-columns: 1fr 1fr 1fr; align-items: start; } }
+.toot { position: fixed; z-index: 5; right: 1.4rem; bottom: 1.3rem; display: grid; justify-items: end; gap: .6rem; width: 12rem; } .toot[hidden] { display: none; }
+.toot button { order: 2; display: flex; align-items: center; gap: .5rem; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: .1rem 1.3rem .1rem .7rem; font: 700 1.35rem/1 var(--body); height: 4.2rem; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .75), inset 0 -5px 0 rgba(180, 90, 0, .4), 0 4px 0 var(--ink); } .toot button:hover { background: #ffd450; } .toot button:active, .toot .toots { transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .75), inset 0 -5px 0 rgba(180, 90, 0, .4), 0 1px 0 var(--ink); } .toot canvas { width: 4.4rem; height: 3.4rem; }
+.toot p { background: var(--ink); color: #fff; padding: .55rem .8rem; font-size: 1rem; line-height: 1.35; } .toot.used p { display: none; }
+@media (max-width: 78rem) { .driving .copy { padding: .5rem .8rem; } }
+@media (max-width: 46rem) { body { font-size: 1.02rem; } .big { font-size: 1.22rem; } .driving .copy { padding: .5rem .6rem; line-height: 1.36; } .copy ul { gap: .5rem; } .toot { left: .6rem; right: .6rem; bottom: .6rem; width: auto; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem; pointer-events: none; } .toot button { pointer-events: auto; grid-column: 2; } .toot button { height: 3.5rem; font-size: 1.15rem; } .toot canvas { width: 3.6rem; height: 2.8rem; } .toot p { font-size: .9rem; line-height: 1.25; padding: .4rem .6rem; } .links { gap: .1rem 1rem; } }
+
+/* Without JavaScript: the same boards, painted flat, one under another. */
+html:not(.driving) .stop { padding: 3rem var(--gutter) 4.5rem; background: linear-gradient(var(--red), var(--red)) 0 100% / 100% .5rem no-repeat, repeating-linear-gradient(-45deg, var(--yellow) 0 1.6rem, var(--ink) 1.6rem 3.2rem) 0 calc(100% - .5rem) / 100% 1.6rem no-repeat, var(--yellow); } html:not(.driving) .stop:nth-child(even) { background-color: #7cc9ec; }
+html:not(.driving) .stop h1, html:not(.driving) .stop h2 { font: 700 clamp(2.6rem, 9vw, 7rem)/1.05 var(--body); color: var(--red); text-shadow: .035em .035em 0 #fff6df, .07em .07em 0 var(--ink); margin-bottom: 1.4rem; } html:not(.driving) .stop .copy { max-width: 46rem; padding: 1.4rem 1.6rem; border: 6px double var(--red); } html:not(.driving) .links { justify-content: flex-start; }
+
+/* Inner pages: a tailboard for the title, a cream board for the reading. */
+.inner { background: var(--cream); min-height: 100vh; } .inner .mast { position: relative; background: var(--yellow); color: var(--ink); overflow: hidden; border-bottom: 0; } .inner .mast::after { content: ""; position: relative; display: block; height: 2.6rem; border-block: 4px solid var(--ink); background: repeating-linear-gradient(-45deg, #ffc61a 0 1.8rem, #14213a 1.8rem 3.6rem); }
+.inner .mast > canvas { position: absolute; inset: 0; } .inner .nav { position: relative; z-index: 2; padding: 1.6rem calc(var(--gutter) + 1.4rem) 0; font-weight: 700; } .inner .nav a { background: var(--cream); padding: .3rem .8rem; border: 3px solid var(--ink); } .inner .nav a:hover { background: #fff; color: var(--red); }
+.inner .mast-in { position: relative; z-index: 1; padding: 1.6rem calc(var(--gutter) + 1.4rem) 2.4rem; } .inner h1 { font-weight: 700; } .inner .meta { background: var(--cream); display: inline-block; padding: .5rem .9rem; max-width: 46rem; margin-top: .6rem; border: 3px solid var(--ink); }
+.inner .sheet { background: var(--cream); padding-left: max(var(--gutter), calc(50vw - 23rem)); } .prose { font: 400 1.125rem/1.7 "Noto Serif", Georgia, "Times New Roman", serif; } .prose h2, .prose h3, .prose h4 { font: 700 1.6rem/1.25 var(--body); color: var(--red); } .prose pre { border-left: 10px solid var(--red); } .prose img { border: 6px solid var(--red); } .prose a { text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+.year { font: 700 2rem/1.2 var(--body); color: var(--red); } .posts li a { font-weight: 700; font-family: var(--body); } .foot a { font-weight: 700; } .posts li a:hover, .foot a:hover, .prose a:hover { color: var(--red); }

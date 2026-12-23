@@ -1,0 +1,59 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{% assign my = site.data.things %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="walk">
+<a class="skip" href="#games">Skip to the games</a>
+<canvas data-walk aria-hidden="true"></canvas>
+<header class="bar">
+  <nav aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ my.studio.url }}">{{ my.studio.name }}</a></nav>
+  <nav class="plan" data-plan aria-label="Plan of the walk"></nav>
+</header>
+<main>
+  <section id="start" data-word="PRANAV/GARG" data-paint="white"><div class="pin">
+    <h1>Pranav Garg</h1>
+    <div class="copy two">
+      <p class="lede">{{ my.bio }}</p>
+      <div><p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ my.studio.url }}">{{ my.studio.name }}</a>, and now and then I give a talk about the work.</p>
+      <p class="hint">These words are loose blocks that line up from one spot only. Move your pointer, or drag sideways, and they come apart. <span data-off></span></p></div>
+    </div>
+  </div></section>
+  {% assign paints = "coral,lemon,white,coral" | split: "," %}{% assign words = "MAGNET/MOB,DRIZZL,AFTER/ARC,LEXORA" | split: "," %}<div id="games">
+  {% for a in my.apps %}<section id="{{ a.id }}" data-word="{{ words[forloop.index0] }}" data-paint="{{ paints[forloop.index0] }}"><div class="pin">
+    <h2>{{ a.name }}</h2>
+    <div class="copy two">
+      <p class="lede">{{ a.line }}</p>
+      <p class="go"><a href="{{ a.page }}">See {{ a.name }}</a><a href="{{ a.store | escape }}">Get it on the App Store<span class="vh">: {{ a.name }}</span></a><span>{{ a.kind }}, {{ a.year }}</span></p>
+    </div>
+  </div></section>
+  {% endfor %}</div>
+  <section id="talks" data-word="TALKS" data-paint="lemon"><div class="pin">
+    <h2>Talks</h2>
+    <ul class="copy three">
+      {% for k in my.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}.</p></li>
+      {% endfor %}
+    </ul>
+  </div></section>
+  <section id="writing" data-word="WRITING" data-paint="white"><div class="pin">
+    <h2>Writing</h2>
+    <ul class="copy three">
+      {% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>
+      {% endfor %}<li><a href="/blog/">All posts</a></li>
+    </ul>
+  </div></section>
+  <section id="hi" data-word="SAY HI" data-paint="coral"><div class="pin">
+    <h2>Say hi</h2>
+    <div class="copy two">
+      <p class="lede">There’s no spot for this one. The shards never line up, but look at their shadow.</p>
+      <p class="go">{% for l in my.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="{{ my.studio.url }}">{{ my.studio.name }}</a><a href="#start">Back to the first spot</a></p>
+    </div>
+  </div></section>
+</main>
+<script type="module" src="/assets/site/anamorph.js"></script>
+</body>
+</html>

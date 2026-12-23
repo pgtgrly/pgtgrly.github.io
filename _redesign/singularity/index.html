@@ -1,0 +1,63 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{% assign T = site.data.things %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+{% include person.html %}
+</head>
+<body class="front">
+<a class="skip" href="#magnetmob">Skip to the work</a>
+<canvas class="space" aria-hidden="true"></canvas><canvas class="type" aria-hidden="true"></canvas>
+<main>
+  <section class="far" data-key="far">
+    <nav class="top" aria-label="Site" data-calm><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
+    <h1 data-name>Pranav Garg</h1>
+    {% include hole.html %}
+    <div class="copy" data-calm>
+      <p class="lede">{{ T.bio }}</p>
+      <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ T.studio.url }}">{{ T.studio.name }}</a>, and now and then I give a talk about the work.</p>
+      <p>Every word in this sky is from something I wrote or made. The hole bends them the way a real one would. Drag it over my name.</p>
+    </div>
+  </section>
+  {% assign order = "magnetmob,drizzl,afterarc,lexora" | split: "," %}{% for id in order %}{% assign a = T.apps | where: "id", id | first %}
+  <section id="{{ a.id }}" class="{% cycle 'right', 'left' %}" data-key="{{ a.id }}">
+    <div class="copy" data-calm>
+      <h2 data-bend>{{ a.name }}</h2>
+      <p class="lede">{{ a.line }}</p>
+      <p>{{ a.kind }}, {{ a.year }}.</p>
+      <p class="go"><a href="{{ a.page }}">See the {{ a.kind | downcase }}<span class="vh">: {{ a.name }}</span></a><a href="{{ a.store | escape }}">App Store<span class="vh">: {{ a.name }}</span></a></p>
+    </div>
+  </section>
+  {% endfor %}
+  <section id="talks" class="right" data-key="talks">
+    <div class="copy" data-calm>
+      <h2 data-bend>Talks</h2>
+      <ul class="list">{% for t in T.talks %}
+        <li><a href="{{ t.url }}">{{ t.short }}</a><span>{{ t.event }}, {{ t.place }}, {{ t.when }}{% if t.with %}, with {{ t.with }}{% endif %}</span></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section id="writing" class="left" data-key="writing">
+    <div class="copy" data-calm>
+      <h2 data-bend>Writing</h2>
+      <ul class="list">{% for post in site.posts limit: 5 %}
+        <li><a href="{{ post.url }}">{{ post.title }}</a><span>{{ post.date | date: "%-d %B %Y" }}</span></li>{% endfor %}
+        <li><a href="/blog/">All posts</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer data-key="in">
+  <div class="copy">
+    <h2 data-bend>Inside</h2>
+    <p class="lede">That circle is the whole sky, every word of it, seen from just above the edge.</p>
+    <p class="find">{% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ T.studio.url }}">{{ T.studio.name }}</a><a href="/files/resume.pdf">Résumé</a><a href="#top" data-out>Climb back out</a></p>
+  </div>
+</footer>
+{% include words.html %}
+<script type="module" src="/assets/site/singularity.js"></script>
+</body>
+</html>
