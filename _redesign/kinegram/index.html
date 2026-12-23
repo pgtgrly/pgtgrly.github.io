@@ -1,0 +1,62 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{% assign mm = site.data.things.apps | where: "id", "magnetmob" | first %}{% assign dz = site.data.things.apps | where: "id", "drizzl" | first %}{% assign aa = site.data.things.apps | where: "id", "afterarc" | first %}{% assign lx = site.data.things.apps | where: "id", "lexora" | first %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="front">
+<a class="skip" href="#work">Skip to the work</a>
+<div class="bar">
+  <p class="hands"><button type="button" data-stop>Stop the sheet</button><button type="button" data-lift>Take the sheet off</button></p>
+  <nav class="nav" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a class="st" href="{{ site.data.things.studio.url }}">{{ site.data.things.studio.name }}</a></nav>
+</div>
+<header class="scene hero" data-scene="name">
+  <h1 class="cutout">Pranav Garg</h1>
+  <div class="clear">
+    <p class="lede">{{ site.data.things.bio }}</p>
+    <div>
+      <p>{{ site.data.things.work | replace: "damagedCronJob Studios", "<a href='https://damagedcronjob.com/'>damagedCronJob Studios</a>" }}</p>
+      <p>Nothing on this page is a video. Four drawings are cut into strips, and a sheet of black bars shows you one at a time. Scroll to slide it, or drag it.</p>
+    </div>
+  </div>
+</header>
+<main id="work">
+  <section class="scene magnet" data-scene="magnet" aria-labelledby="h-mm">
+    <div class="clear"><h2 id="h-mm" class="cutout">{{ mm.name }}</h2><p class="big">{{ mm.line }}</p><p class="go"><a href="{{ mm.page }}">See the game</a><a href="{{ mm.store | escape }}">App Store<span class="vh">: {{ mm.name }}</span></a></p></div>
+  </section>
+  <section class="scene sand" data-scene="sand" aria-labelledby="h-dz">
+    <div class="clear"><h2 id="h-dz" class="cutout">{{ dz.name }}</h2><p class="big">{{ dz.line }}</p><p class="go"><a href="{{ dz.page }}">See the game</a><a href="{{ dz.store | escape }}">App Store<span class="vh">: {{ dz.name }}</span></a></p></div>
+  </section>
+  <section class="scene orbit" data-scene="orbit" aria-labelledby="h-aa">
+    <div class="clear"><h2 id="h-aa" class="cutout">{{ aa.name }}</h2><p class="big">{{ aa.line }}</p><p class="go"><a href="{{ aa.page }}">See the game</a><a href="{{ aa.store | escape }}">App Store<span class="vh">: {{ aa.name }}</span></a></p></div>
+  </section>
+  <section class="scene words" data-scene="words" aria-labelledby="h-lx">
+    <div class="clear"><h2 id="h-lx" class="cutout">{{ lx.name }}</h2><p class="big">{{ lx.line }}</p><p class="go"><a href="{{ lx.page }}">See the app</a><a href="{{ lx.store | escape }}">App Store<span class="vh">: {{ lx.name }}</span></a></p></div>
+  </section>
+  <section class="scene talk" data-scene="talk" aria-labelledby="h-t">
+    <div class="clear"><h2 id="h-t" class="cutout">Talks</h2>
+      <ul class="list">{% for t in site.data.things.talks %}<li><a href="{{ t.url }}">{{ t.short }}</a><p>{{ t.event }}, {{ t.place }}{% if t.with %}, with {{ t.with }}{% endif %}</p></li>{% endfor %}</ul>
+    </div>
+  </section>
+  <section class="scene book" data-scene="book" aria-labelledby="h-w">
+    <div class="clear"><h2 id="h-w" class="cutout">Writing</h2>
+      <ul class="list">{% for p in site.posts limit: 6 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}</ul>
+      <p class="go"><a href="/blog/">All posts</a></p>
+    </div>
+  </section>
+</main>
+<footer class="scene gears" data-scene="gears">
+  <div class="clear">
+    <h2>The trick</h2>
+    <p>Every picture here is four drawings in one, and it never changes. Only the bars move. Take them off and see for yourself.</p>
+    <label for="slide">Slide the sheet by hand</label><input id="slide" type="range" min="0" max="99" step=".5" value="0" data-slide>
+    <p class="go"><button type="button" data-lift>Take the sheet off</button><button type="button" data-print>Print your own</button></p>
+    <p class="ends">{% for l in site.data.things.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.studio.url }}">{{ site.data.things.studio.name }}</a><a href="/files/resume.pdf">Résumé</a></p>
+  </div>
+</footer>
+<script type="module" src="/assets/site/kinegram.js"></script>
+</body>
+</html>

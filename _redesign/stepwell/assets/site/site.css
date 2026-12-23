@@ -1,0 +1,33 @@
+:root {
+  --bg: #fbeee4; --ink: #06302a; --link: #9c2f1c; --tint: #f4d9c8; --focus: #06302a; --code-bg: #06302a; --code-ink: #fdf1e6; --lime: #fff6ea; --step: .85rem;
+  --body: "Gill Sans", "Gill Sans Nova", "Gill Sans MT", Calibri, Carlito, "Trebuchet MS", "Noto Sans", sans-serif; --head-w: 700;
+}
+body { font-size: 1.19rem; line-height: 1.5; }
+.front { background: #8fd0ea linear-gradient(#8fd0ea, #dff0ee 60vh, #dd9a80 60vh); }
+.view { position: fixed; inset: 0; height: 100lvh; background: #dd9a80; } .view canvas { width: 100%; height: 100%; display: block; }
+/* before the stone is cut, or without WebGL: flat zigzag stairs */
+html:not(.well) .view { background: linear-gradient(#8fd0ea 0 24vh, #0000 24vh), repeating-conic-gradient(from 135deg at 50% 0, #c9785f 0 90deg, #0000 0 360deg) 0 24vh / 96px 48px, repeating-linear-gradient(#e5a78d 0 48px) 0 24vh; }
+.top { position: fixed; top: 0; right: 0; z-index: 3; display: flex; gap: 0 1.7rem; padding: .55rem 2.2rem .55rem 2.6rem; background: var(--lime); clip-path: polygon(0 0, 100% 0, 100% 100%, 1.4rem 100%, 1.4rem 66%, .7rem 66%, .7rem 33%, 0 33%); }
+.top a { padding: .45rem 0; text-decoration: none; } .top a:hover { text-decoration: underline; }
+.flight { position: relative; min-height: 150svh; padding: 0 clamp(1rem, 3.4vw, 3.4rem); display: flex; align-items: flex-end; } .rim { min-height: 100svh; }
+/* slabs with stairs cut in the corners */
+.slab { --s: var(--step); position: sticky; bottom: clamp(1rem, 5vh, 3rem); width: min(100%, 27.5rem); margin-bottom: clamp(1rem, 5vh, 3rem); padding: 1.9rem 2.2rem 1.8rem; background: var(--lime);
+  clip-path: polygon(0 0, calc(100% - var(--s) * 3) 0, calc(100% - var(--s) * 3) var(--s), calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s) * 2) calc(var(--s) * 2), calc(100% - var(--s)) calc(var(--s) * 2), calc(100% - var(--s)) calc(var(--s) * 3), 100% calc(var(--s) * 3), 100% 100%, 0 100%); }
+[data-side="right"] .slab { margin-left: auto; clip-path: polygon(100% 0, calc(var(--s) * 3) 0, calc(var(--s) * 3) var(--s), calc(var(--s) * 2) var(--s), calc(var(--s) * 2) calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) calc(var(--s) * 3), 0 calc(var(--s) * 3), 0 100%, 100% 100%); padding-left: 3rem; }
+.slab > * + * { margin-top: .85rem; }
+.lede { font-size: clamp(1.45rem, 1.9vw, 1.75rem); line-height: 1.22; font-weight: 700; letter-spacing: -.01em; text-wrap: pretty; padding-right: 1.4rem; }
+.well .built { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .well .built + * { margin-top: 0; }
+html:not(.well) .rim { flex-direction: column; align-items: flex-start; justify-content: space-between; } html:not(.well) h1.built { font-size: clamp(3rem, 11vw, 9rem); line-height: .95; letter-spacing: -.03em; padding-top: 9vh; } html:not(.well) h2.built { font-size: 2.6rem; line-height: 1; }
+.go { display: flex; flex-wrap: wrap; gap: .6rem; }
+.go a { display: inline-flex; align-items: center; min-height: 2.8rem; padding: .3rem 1.2rem; background: var(--ink); color: var(--lime); font-weight: 700; text-decoration: none; } .go a + a { background: #e9ab92; color: var(--ink); } .go a:hover { background: #0c5548; color: #fff; }
+.list li + li { margin-top: .95rem; } .list.tight li + li { margin-top: .6rem; } .list a { font-weight: 700; line-height: 1.28; display: inline-block; } .list a:hover, .slab p a:hover { color: var(--link); } .go a:hover { color: #fff !important; } .list p { line-height: 1.35; font-size: 1.08rem; }
+.water { min-height: 170svh; } .water .slab { width: min(100%, 25rem); } .ends { display: flex; flex-wrap: wrap; gap: .1rem 1.6rem; } .ends a { padding: .4rem 0; font-weight: 700; }
+@media (max-width: 50rem) { .slab, .water .slab { width: 100%; max-width: 34rem; padding: 1.4rem 1.4rem 1.3rem; } [data-side="right"] .slab { padding-left: 1.4rem; margin-left: auto; clip-path: polygon(0 0, calc(100% - var(--s) * 3) 0, calc(100% - var(--s) * 3) var(--s), calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s) * 2) calc(var(--s) * 2), calc(100% - var(--s)) calc(var(--s) * 2), calc(100% - var(--s)) calc(var(--s) * 3), 100% calc(var(--s) * 3), 100% 100%, 0 100%); } body { font-size: 1.12rem; } .top { gap: 0 1.2rem; padding-inline: 2.3rem 1.1rem; } .top a:last-child { display: none; } .lede { font-size: 1.36rem; } }
+
+/* inner pages */
+.inner .view { position: relative; inset: auto; height: clamp(15rem, 46vh, 28rem); } .inner.post .view { height: clamp(11rem, 34vh, 20rem); } .inner.lost .view { height: 70vh; }
+html:not(.well) .inner .view { background-position: 0 0, 0 5rem, 0 5rem; background-size: 100% 5rem, 96px 48px, auto; background-repeat: no-repeat, repeat, repeat; }
+.inner .nav { position: absolute; z-index: 2; top: 0; right: 0; left: 0; padding: 0; background: none; justify-content: space-between; pointer-events: none; } .inner .nav a { pointer-events: auto; background: var(--lime); padding: .9rem 1.3rem; } .inner .nav .me { padding-left: var(--gutter); clip-path: polygon(0 0, 100% 0, 100% 33%, calc(100% - .7rem) 33%, calc(100% - .7rem) 66%, calc(100% - 1.4rem) 66%, calc(100% - 1.4rem) 100%, 0 100%); padding-right: 2.6rem; } .inner .nav { gap: 0; } .inner .nav a:last-child { padding-right: var(--gutter); }
+.inner .mast-in, .inner .sheet { max-width: 58rem; margin-inline: auto; } .inner .mast-in { padding-block: 2.2rem 0; } .inner h1 { letter-spacing: -.025em; } .well .inner.index h1, .well .inner.lost h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .well .inner.index .meta, .well .inner.lost .meta { margin-top: 0; }
+.prose { font-size: 1.22rem; line-height: 1.6; } .year { font-size: 2rem; } .foot { border-top: 3px solid var(--ink); padding-top: .9rem; font-weight: 700; } .posts a:hover, .foot a:hover { color: var(--link); }
+html:not(.well) .flight { min-height: 60svh; } html:not(.well) .slab { position: relative; bottom: auto; }

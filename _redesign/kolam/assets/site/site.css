@@ -1,0 +1,37 @@
+:root { --bg: #6f1a12; --ink: #fdf5e9; --link: #9b2a17; --tint: #fbeee6; --code-bg: #35100b; --code-ink: #fdf5e9; --focus: #ffc94a; --round: 6px; --head-w: 600;
+  --body: "Gill Sans", "Gill Sans MT", Cabin, "Trebuchet MS", Carlito, Calibri, sans-serif; --head: var(--body); }
+html { background: var(--bg); } body.front { background: none; overflow-x: clip; } html.flat:not(:has(.inner)) { background-image: radial-gradient(90% 60vh at 30% 0, #8b2a1c, #6f1a12); background-attachment: fixed; }
+canvas.floor, canvas.ants { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; z-index: -1; display: none; } .live canvas.floor, .live canvas.ants { display: block; } canvas.ants { z-index: 3; pointer-events: none; }
+.live [data-word]:not(.plain), .live [data-pour]:not(.plain) { color: transparent; user-select: none; }
+.k { display: block; width: 100%; padding: 0; margin: 0; background: none; border: 0; border-radius: 12px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.top { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .1rem 2rem; padding: 1.1rem 0 .6rem; } .top a { padding: .5rem 0; text-decoration: none; } .top a:hover { text-decoration: underline; }
+
+.hero { position: relative; padding: 0 clamp(1.2rem, 4.6vw, 5rem); } .name { position: relative; } .name .k { position: absolute; inset: 0; height: 100%; }
+h1 { font: 600 17vw/.98 var(--head); letter-spacing: -.02em; max-width: calc((100vh - 6.5rem) * 1.78); }
+.bio { position: absolute; right: clamp(1.2rem, 4.6vw, 5rem); bottom: 2.6rem; width: min(25rem, 25.5vw); display: grid; gap: .9rem; } .lede { font-size: 1.45rem; line-height: 1.3; text-wrap: balance; } .how { font-weight: 600; }
+
+main { padding: 0 clamp(1.2rem, 4.6vw, 5rem); }
+.app { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; align-items: center; margin-top: clamp(6rem, 12vw, 11rem); } .app .k { grid-row: 1; } .say { grid-row: 1; display: grid; gap: .8rem; justify-items: start; } .say h2 { width: 100%; font: 600 clamp(3.4rem, 7.4vw, 7rem)/1 var(--head); margin-bottom: .8rem; }
+.magnetmob .k { grid-column: 1 / 8; aspect-ratio: 9.1 / 8.1; } .magnetmob .say { grid-column: 8 / 13; }
+.drizzl .k { grid-column: 8 / 13; aspect-ratio: 7.1 / 9.1; } .drizzl .say { grid-column: 2 / 7; } .drizzl { margin-top: clamp(3rem, 5vw, 5rem); }
+.afterarc .k { grid-column: 1 / 8; aspect-ratio: 1; margin-left: -9%; width: 109%; } .afterarc .say { grid-column: 8 / 13; }
+.lexora .k { grid-column: 6 / 13; aspect-ratio: 9.1 / 6.9; } .lexora .say { grid-column: 1 / 6; }
+.go { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; font-weight: 600; } .go a { padding: .5rem 0; }
+.talks, .writing { margin-top: clamp(7rem, 13vw, 12rem); } .talks > h2, .writing > h2 { font: 600 clamp(4.4rem, 11vw, 10.5rem)/1 var(--head); }
+.three { display: grid; grid-template-columns: 1.35fr 1.1fr 1fr; gap: clamp(1.5rem, 4vw, 4.5rem); align-items: end; margin-top: 3rem; } .talk .k { aspect-ratio: 1; margin-bottom: 1.6rem; } h3 { font: 600 1.4rem/1.25 var(--head); text-wrap: balance; } h3 + p { margin-top: .4rem; } .talk { display: grid; grid-template-rows: auto auto 1fr; } .talk > p { min-height: 3.4em; }
+.writing ul { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4rem 2.5rem; } .writing li { grid-column: span 3; display: grid; grid-template-columns: minmax(8rem, 13rem) 1fr; gap: 1.6rem; align-items: center; } .writing .k { aspect-ratio: 1; } .writing li:first-child { grid-column: 1 / 7; grid-template-columns: minmax(8rem, 21rem) 1fr; gap: 2.5rem; } .writing li:first-child h3 { font-size: clamp(1.7rem, 3.2vw, 2.9rem); line-height: 1.15; }
+.all { margin-top: 3rem; font-size: 1.45rem; font-weight: 600; } .all a { display: inline-block; padding: .4rem 0; }
+.end { margin-top: clamp(6rem, 11vw, 10rem); } .end .k { height: clamp(300px, 46vw, 660px); } .end p { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 2.6rem; padding: 2.4rem 1.2rem 3rem; font-size: 1.3rem; font-weight: 600; } .end a { padding: .5rem 0; }
+
+@media (max-width: 1100px) { .bio { position: static; width: min(38rem, 100%); margin-top: 2.5rem; } h1 { max-width: none; } .three { grid-template-columns: 1fr 1fr; } .writing li { grid-column: 1 / 7; } }
+@media (max-width: 43.7rem) {
+  .hero { padding: 0 12px; } .top { padding: .4rem 8px; gap: 0 1.5rem; } .top a:last-child { display: none; } .bio { padding: 0 8px; margin-top: 1.6rem; } h1 { font-size: 26vw; } main { padding: 0 20px; } .lede { font-size: 1.35rem; }
+  .app { display: flex; flex-direction: column; align-items: stretch; gap: 1.8rem; margin-top: 5.5rem !important; } .app .k { width: 100% !important; margin-left: 0 !important; } .drizzl .k { width: 82% !important; margin-left: 18% !important; } .afterarc .k { width: 108% !important; margin-left: -4% !important; } .say h2 { font-size: 3.9rem; }
+  .three { grid-template-columns: 1fr; gap: 3.5rem; } .talk .k { width: 86%; } .talk:nth-child(2) .k { margin-left: 14%; } .talk > p { min-height: 0; } .writing ul { gap: 2.6rem; } .writing li, .writing li:first-child { grid-template-columns: 7.2rem 1fr; gap: 1.2rem; } .writing li:first-child h3 { font-size: 1.5rem; } .talks > h2, .writing > h2 { font-size: 5rem; } h3 { font-size: 1.25rem; } .end .k { height: 400px; } .end p { gap: .2rem 1.8rem; }
+}
+
+/* inner pages: a strip of floor with a border along its edge, then paper */
+html:has(.inner) { background: #fff; } .inner { background: #fff; color: #2b110c; } .inner .mast { position: relative; isolation: isolate; background: var(--bg); color: #fdf5e9; } .inner canvas.floor, .inner canvas.ants { position: absolute; }
+.inner .mast-in { padding-bottom: 11.5rem; } .inner h1 { max-width: 60rem; font-size: clamp(2.9rem, 5.6vw, 4.9rem); line-height: 1.15; margin-bottom: 1.6rem; letter-spacing: 0; } .inner.index h1, .inner.lost h1 { font-size: clamp(8rem, 19vw, 15rem); line-height: 1; } .inner .meta { max-width: 44rem; }
+.k.border { position: absolute; left: 0; right: 0; bottom: 0; height: 9.2rem; border-radius: 0; } .inner .sheet { background: #fff; } .inner .sheet a { text-decoration-color: #d99a1d; text-decoration-thickness: .13em; }
+@media (max-width: 43.7rem) { .k.border { height: 7rem; } .inner .mast-in { padding-bottom: 9rem; } }

@@ -1,0 +1,59 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{% assign T = site.data.things %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+{% include person.html %}
+<noscript><style>.k, .how { display: none; } html .bio { position: static; width: min(44rem, 100%); margin-top: 2.5rem; } html .app { margin-top: 5rem; } body.front { background-color: #6f1a12; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%23fbf1e4' stroke-opacity='.10' stroke-width='3'%3E%3Cpath d='M0 40L40 0L80 40L40 80Z'/%3E%3Cg fill='%23fbf1e4' stroke='none' fill-opacity='.2'%3E%3Ccircle cx='40' cy='40' r='3.5'/%3E%3Ccircle r='3.5'/%3E%3Ccircle cx='80' r='3.5'/%3E%3Ccircle cy='80' r='3.5'/%3E%3Ccircle cx='80' cy='80' r='3.5'/%3E%3C/g%3E%3C/svg%3E"); }</style></noscript>
+</head>
+<body class="front">
+<a class="skip" href="#games">Skip to the games</a>
+<canvas class="floor" aria-hidden="true"></canvas>
+<header class="hero">
+  <nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
+  <div class="name"><h1 data-word="stack">Pranav Garg</h1><button type="button" class="k" data-for="name" aria-label="Change how my name is drawn"></button></div>
+  <div class="bio">
+    <p class="lede">{{ T.bio }}</p>
+    <p>{{ T.work | replace: T.studio.name, "§" | replace: "§", '<a href="https://damagedcronjob.com/">damagedCronJob Studios</a>' }}</p>
+    <p class="how">Tap between two dots to change the pattern. It stays one line.</p>
+  </div>
+</header>
+<main id="games">
+  {% assign shapes = "magnet,drop,orbit,book" | split: "," %}{% for a in T.apps %}
+  <article class="app {{ a.id }}">
+    <button type="button" class="k" data-k="{{ shapes[forloop.index0] }}" data-seed="{{ a.name }} {{ a.line | escape }}" aria-label="Change the {{ a.name }} kolam"></button>
+    <div class="say">
+      <h2 data-pour>{{ a.name }}</h2>
+      <p class="lede">{{ a.line }}</p>
+      <p>{{ a.kind }}, {{ a.year }}</p>
+      <p class="go"><a href="{{ a.page }}">About {{ a.name }}</a><a href="{{ a.store | replace: '&', '&amp;' }}">App Store<span class="vh">: {{ a.name }}</span></a></p>
+    </div>
+  </article>{% endfor %}
+  <section class="talks">
+    <h2 data-pour>Talks</h2>
+    {% assign tk = "d7,h2,o5" | split: "," %}<div class="three">{% for t in T.talks %}
+      <article class="talk">
+        <button type="button" class="k" data-k="{{ tk[forloop.index0] }}" data-seed="{{ t.title | escape }}" aria-label="Change the kolam for this talk"></button>
+        <h3><a href="{{ t.url }}">{{ t.short }}</a></h3>
+        <p>{{ t.event }}, {{ t.place }}{% if t.with %}, with {{ t.with }}{% endif %}</p>
+      </article>{% endfor %}
+    </div>
+  </section>
+  <section class="writing">
+    <h2 data-pour>Writing</h2>
+    {% assign pk = "s4,star,d5,h,s3" | split: "," %}<ul>{% for post in site.posts limit: 5 %}
+      <li><button type="button" class="k" data-k="{{ pk[forloop.index0] }}" data-seed="{{ post.title | escape }}" aria-label="Change the kolam for this post"></button><div><h3><a href="{{ post.url }}">{{ post.title }}</a></h3><p>{{ post.date | date: "%B %Y" }}</p></div></li>{% endfor %}
+    </ul>
+    <p class="all"><a href="/blog/">All posts</a></p>
+  </section>
+</main>
+<footer class="end">
+  <button type="button" class="k" data-k="street" data-seed="the whole street" data-open=".42" aria-label="Change the big kolam"></button>
+  <p>{% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a></p>
+</footer>
+<script type="module" src="/assets/site/kolam.js"></script>
+</body>
+</html>

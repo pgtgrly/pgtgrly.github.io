@@ -1,0 +1,59 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{% assign mm = site.data.things.apps | where: "id", "magnetmob" | first %}{% assign dz = site.data.things.apps | where: "id", "drizzl" | first %}{% assign aa = site.data.things.apps | where: "id", "afterarc" | first %}{% assign lx = site.data.things.apps | where: "id", "lexora" | first %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="front">
+<a class="skip" href="#work">Skip to the work</a>
+<div class="tray" role="group" aria-label="What to pour"><button type="button" data-pour="sand" aria-pressed="true">Sand</button><button type="button" data-pour="water" aria-pressed="false">Water</button><button type="button" data-pour="seeds" aria-pressed="false">Seeds</button><button type="button" data-pour="fire" aria-pressed="false">Fire</button><button type="button" data-pour="stone" aria-pressed="false">Stone</button><button type="button" data-pour="wipe" aria-pressed="false">Rub out</button><button type="button" data-pause>Pause</button></div>
+<div class="world" data-world data-hand="sand">
+<header class="scene hero" data-scene="name" data-sky="#a9dbfa #e9f7fd" data-hills="#b5dfe0 #93cdb6" data-sun=".70">
+  <nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ site.data.things.studio.url }}">{{ site.data.things.studio.name }}</a></nav>
+  <h1 class="made" data-made="WAX" data-tall="2" data-lit data-vines=".045 .31 .47" data-fall><span data-row>Pranav</span> <span data-row>Garg</span></h1>
+  <div class="ledge" data-ledge>
+    <p class="lede">{{ site.data.things.bio }}</p>
+    <div><p>{{ site.data.things.work | replace: "damagedCronJob Studios", "<a href='https://damagedcronjob.com/'>damagedCronJob Studios</a>" }}</p>
+    <p>Pick something from the tray and pour it on the page. The ducks will walk on whatever you make. My name is wax. It burns, and it grows back.</p></div>
+  </div>
+</header>
+<main id="work">
+  <section class="scene right" data-scene="iron" data-sky="#fbe3c4 #fff6e6" data-hills="#f3d3b1 #e6ba95" aria-labelledby="h-mm">
+    <h2 id="h-mm" class="made" data-made="IRON" data-max="4" data-tall="2"><span data-row>Magnet</span> <span data-row>Mob</span></h2>
+    <div class="ledge" data-ledge><p class="lede">{{ mm.line }}</p><p class="go"><a href="{{ mm.page }}">See the game</a><a href="{{ mm.store | escape }}">App Store<span class="vh">: {{ mm.name }}</span></a></p></div>
+  </section>
+  <section class="scene sandy" data-scene="sand" data-sky="#b9e8e2 #effaf6" data-hills="#a4dbcf #84c6b4" aria-labelledby="h-dz">
+    <div><h2 id="h-dz" class="made" data-made="PACK" data-max="6">{{ dz.name }}</h2>
+    <div class="ledge" data-ledge><p class="lede">{{ dz.line }}</p><p class="go"><a href="{{ dz.page }}">See the game</a><a href="{{ dz.store | escape }}">App Store<span class="vh">: {{ dz.name }}</span></a></p></div></div>
+    <div class="prop" data-prop></div>
+  </section>
+  <section class="scene" data-scene="coal" data-sky="#cfd6fa #fbeef0" data-hills="#b9c0e6 #9aa3d4" aria-labelledby="h-aa">
+    <h2 id="h-aa" class="made" data-made="COAL" data-max="5" data-tall="1">{{ aa.name }}</h2>
+    <div class="ledge" data-ledge><p class="lede">{{ aa.line }}</p><p class="go"><a href="{{ aa.page }}">See the game</a><a href="{{ aa.store | escape }}">App Store<span class="vh">: {{ aa.name }}</span></a></p></div>
+  </section>
+  <section class="scene right" data-scene="leaf" data-sky="#bfe4fb #f3fbec" data-hills="#bfe3bd #9fd09a" aria-labelledby="h-lx">
+    <h2 id="h-lx" class="made" data-made="LEAF" data-max="6" data-tall="1">{{ lx.name }}</h2>
+    <div class="ledge" data-ledge><p class="lede">{{ lx.line }}</p><p class="go"><a href="{{ lx.page }}">See the app</a><a href="{{ lx.store | escape }}">App Store<span class="vh">: {{ lx.name }}</span></a></p></div>
+  </section>
+  <section class="scene" data-scene="stone" data-sky="#c9ecf7 #f1fafb" data-hills="#b6d6de #97bfca" aria-labelledby="h-t">
+    <h2 id="h-t" class="made" data-made="STONE" data-max="7" data-vines=".05 .42">Talks</h2>
+    <div class="ledge wide" data-ledge><ul class="list">{% for t in site.data.things.talks %}<li><a href="{{ t.url }}">{{ t.short }}</a><p>{{ t.event }}, {{ t.place }}{% if t.with %}, with {{ t.with }}{% endif %}</p></li>{% endfor %}</ul></div>
+  </section>
+  <section class="scene right" data-scene="ice" data-sky="#c4d7ee #eff5fb" data-hills="#dbe7f3 #c7d8ea" aria-labelledby="h-w">
+    <h2 id="h-w" class="made" data-made="ICE" data-max="5">Writing</h2>
+    <div class="ledge wide" data-ledge><ul class="list">{% for p in site.posts limit: 6 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}</ul><p class="go"><a href="/blog/">All posts</a></p></div>
+  </section>
+</main>
+<footer class="scene end" data-scene="end" data-pond data-sky="#fcd9c0 #fff2dc" data-hills="#efb9a0 #d99a86" data-sun=".22">
+  <div class="ledge" data-ledge>
+    <p class="lede">This is the ground. Things that fall this far stay.</p>
+    <p class="ends">{% for l in site.data.things.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.studio.url }}">{{ site.data.things.studio.name }}</a><a href="/files/resume.pdf">Résumé</a></p>
+  </div>
+</footer>
+</div>
+<script type="module" src="/assets/site/powder.js"></script>
+</body>
+</html>

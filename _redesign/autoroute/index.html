@@ -1,0 +1,67 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{% assign T = site.data.things %}{% capture icon_magnetmob %}M8 4V22L16 30H32L40 22V4H30V18L27 21H21L18 18V4ZM8 11H18M30 11H40{% endcapture %}{% capture icon_drizzl %}M24 3L13 17V23L19 29H29L35 23V17ZM7 13V16M41 19V22M3 45L14 37H34L45 45{% endcapture %}{% capture icon_afterarc %}M20 16H28L32 20V28L28 32H20L16 28V20ZM38 11L43 16V32L32 43H16L5 32V16L16 5H24M30 3H34L36 5V8L34 10H31L29 8V5Z{% endcapture %}{% capture icon_lexora %}M4 42V20L12 8H16L24 20V42M4 32H24M44 24V42M44 38L40 42H34L30 38V28L34 24H40L44 28{% endcapture %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+{% include person.html %}
+<noscript><style>html .dips, html .lamp { display: none; } html .row { grid-template-columns: minmax(0, 44rem); } html h1 { margin-bottom: 4rem; } html .grid { gap: 5rem 1.5rem; padding-top: 6rem; } html .chip::before { content: ""; position: absolute; z-index: -1; inset: -15px 22px; background: repeating-linear-gradient(90deg, #e7bd57 0 9px, transparent 9px 20px); } html .app { margin-top: 0; }</style></noscript>
+</head>
+<body class="front">
+<a class="skip" href="#games">Skip to the games</a>
+<canvas class="board" aria-hidden="true"></canvas>
+<header class="hero">
+  <nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
+  <h1 data-gold="fit" data-letters="bio panel">Pranav Garg</h1>
+  <div class="row">
+    <div class="chip epoxy bio" data-chip="bio" data-pins="tlrb" data-to="magnetmob:6 talk-plugins:2 drizzl:4">
+      <p class="lede">{{ T.bio }}</p>
+      <p>{{ T.work | replace: T.studio.name, "§" | replace: "§", '<a href="https://damagedcronjob.com/">damagedCronJob Studios</a>' }}</p>
+    </div>
+    <div class="chip lamp" data-chip="panel" data-pins="tb" data-thru data-to="controls:5 drizzl:3 afterarc:4">
+      <canvas data-matrix="{% for a in T.apps %}{{ a.name }}|{% endfor %}OpenSearch|{% for t in T.talks %}{{ t.event }}|{% endfor %}" role="img" aria-label="A small lamp board spelling the names of my games, app and talks"></canvas>
+    </div>
+    <div class="chip dips" data-chip="controls" data-pins="lr" data-thru data-to="lexora:3 blog:3">
+      <p class="how">Drag any chip. The copper finds a new way round.</p>
+      <div class="sw" role="group" aria-label="Board layers">
+        <button type="button" role="switch" aria-checked="true" data-sw="top"><i></i>Front copper</button>
+        <button type="button" role="switch" aria-checked="true" data-sw="bottom"><i></i>Back copper</button>
+        <button type="button" role="switch" aria-checked="false" data-sw="air"><i></i>Direct lines</button>
+        <button type="button" role="switch" aria-checked="true" data-sw="mask"><i></i>Purple</button>
+      </div>
+      <p class="acts"><button type="button" data-shuffle>Shuffle the board</button><button type="button" data-reset>Put it back</button></p>
+      <p class="stat" data-status role="status"></p>
+    </div>
+  </div>
+</header>
+<main class="grid" id="games">
+  {% assign kinds = "epoxy,ceramic,can,lid" | split: "," %}{% assign pins = "lr,tb,tlrb,tlrb" | split: "," %}{% assign tos = "drizzl:4 afterarc:5|lexora:5 afterarc:2|lexora:3 talk-plugins:3 talk-apidef:2|talk-rubyplot:3 talk-apidef:2 blog:2" | split: "|" %}{% for a in T.apps %}{% capture ic %}{% case a.id %}{% when "magnetmob" %}{{ icon_magnetmob }}{% when "drizzl" %}{{ icon_drizzl }}{% when "afterarc" %}{{ icon_afterarc }}{% else %}{{ icon_lexora }}{% endcase %}{% endcapture %}
+  <article class="chip app {{ kinds[forloop.index0] }} {{ a.id }}" data-chip="{{ a.id }}" data-pins="{{ pins[forloop.index0] }}"{% if forloop.first %} data-thru{% endif %} data-to="{{ tos[forloop.index0] }}">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="{{ ic }}"/></svg>
+    <h2 data-etch>{{ a.name }}</h2>
+    <p class="lede">{{ a.line }}</p>
+    <p>{{ a.kind }}, {{ a.year }}</p>
+    <p class="go"><a href="{{ a.page }}">About {{ a.name }}</a><a href="{{ a.store | replace: '&', '&amp;' }}">App Store<span class="vh">: {{ a.name }}</span></a></p>
+  </article>{% endfor %}
+  <h2 class="part talks-h" data-gold>Talks</h2>
+  {% assign ttos = "talk-apidef:4|talk-rubyplot:4 blog:3|blog:4" | split: "|" %}{% for t in T.talks %}
+  <article class="chip talk epoxy t{{ forloop.index }}" data-chip="talk-{{ t.id }}" data-pins="tb" data-to="{{ ttos[forloop.index0] }}">
+    <h3><a href="{{ t.url }}">{{ t.short }}</a></h3>
+    <p>{{ t.event }}, {{ t.place }}{% if t.with %}, with {{ t.with }}{% endif %}</p>
+  </article>{% endfor %}
+  <h2 class="part blog-h" data-gold>Writing</h2>
+  <div class="chip epoxy hub" data-chip="blog" data-pins="tlrb" data-to="post1:4 edge:5"><p><a href="/blog/">All posts</a></p></div>
+  {% for post in site.posts limit: 5 %}
+  <article class="chip mem p{{ forloop.index }}" data-chip="post{{ forloop.index }}" data-pins="lr" data-to="{% unless forloop.last %}post{{ forloop.index | plus: 1 }}:5{% else %}edge:6{% endunless %}">
+    <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
+    <p>{{ post.date | date: "%B %Y" }}</p>
+  </article>{% endfor %}
+</main>
+<footer class="edge" data-chip="edge" data-fixed data-pins="t">
+  {% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a>
+</footer>
+<script type="module" src="/assets/site/autoroute.js"></script>
+</body>
+</html>

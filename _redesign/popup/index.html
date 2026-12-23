@@ -1,0 +1,65 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{% assign T = site.data.things %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+{% include person.html %}
+</head>
+<body class="front">
+<a class="skip" href="#games">Skip to the games</a>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
+<canvas data-book aria-hidden="true"></canvas>
+<div class="tabs"></div>
+<header class="spread" data-spread>
+  <div class="say">
+    <h1 data-cut="white">Pranav Garg</h1>
+    <p class="lede">{{ T.bio }}</p>
+    <p>{{ T.work | replace: T.studio.name, "§" | replace: "§", '<a href="https://damagedcronjob.com/">damagedCronJob Studios</a>' }}</p>
+    <p class="how">Scroll to turn the page.</p>
+  </div>
+</header>
+<main id="games">
+{% assign cuts = "mustard,white,coral,mustard" | split: "," %}{% assign tabs = "Pull the tab on the right and the mob grows.|Pull the tab to pour more sand.|Pull the tab to swing the ball round.|Pull the tab and the hard words come back." | split: "|" %}{% for a in T.apps %}
+  <section class="spread" data-spread aria-labelledby="h-{{ a.id }}">
+    <div class="say">
+      <h2 id="h-{{ a.id }}" data-cut="{{ cuts[forloop.index0] }}">{{ a.name }}</h2>
+      <p class="lede">{{ a.line }}</p>
+      <p>{{ a.kind }}, {{ a.year }}</p>
+      <p class="go"><a href="{{ a.page }}">About {{ a.name }}</a><a href="{{ a.store | replace: '&', '&amp;' }}">App Store<span class="vh">: {{ a.name }}</span></a></p>
+      <p class="how">{{ tabs[forloop.index0] }}</p>
+    </div>
+  </section>{% endfor %}
+  <section class="spread" data-spread aria-labelledby="h-talks">
+    <div class="say">
+      <h2 id="h-talks" data-cut="coral">Talks</h2>
+      <ul class="list">{% for t in T.talks %}
+        <li><a href="{{ t.url }}">{{ t.short }}</a><p>{{ t.event }}, {{ t.place }}{% if t.with %}, with {{ t.with }}{% endif %}</p></li>{% endfor %}
+      </ul>
+      <p class="how">Pull the tab to put my hand up.</p>
+    </div>
+  </section>
+  <section class="spread" data-spread aria-labelledby="h-blog">
+    <div class="say">
+      <h2 id="h-blog" data-cut="mustard">Writing</h2>
+      <ul class="list">{% for post in site.posts limit: 4 %}
+        <li><a href="{{ post.url }}">{{ post.title }}</a><p>{{ post.date | date: "%B %Y" }}</p></li>{% endfor %}
+      </ul>
+      <p class="go"><a href="/blog/">All posts</a></p>
+      <p class="how">Pull the tab to take the letter out.</p>
+    </div>
+  </section>
+</main>
+<footer class="spread last" data-spread>
+  <div class="say">
+    <h2 data-cut="white">That’s the book</h2>
+    <p class="big">{% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a></p>
+    <p>Every fold in it is worked out from the angle between two pages. There are no pictures here, only card and arithmetic.</p>
+    <p class="go"><a href="#top">Read it again</a></p>
+  </div>
+</footer>
+<script type="module" src="/assets/site/popup.js"></script>
+</body>
+</html>
