@@ -1,0 +1,33 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+</head>
+<body>
+<header class="ground plot" data-garden>
+  <nav class="top" aria-label="Site" data-isle="pad" data-pad="10" data-rings="2"><a class="me" href="/">Pranav Garg</a><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a></nav>
+  <div class="plot-in" data-isle="pad" data-pad="26">
+    <h1 class="t">{{ page.title }}</h1>
+    <p><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>{% if page.tags.size > 0 %} in {{ page.tags | join: ", " }}{% endif %}</p>
+    {% if page.origin_name %}<p>First published on my old blog, {{ page.origin_name }}.</p>{% endif %}
+  </div>
+  <i class="rock rp" data-rock></i>
+</header>
+<div class="page">
+  <div class="wrap">
+    <main><article class="prose">
+{{ content }}
+    </article></main>
+    <footer class="foot">
+      {% if page.previous %}<a href="{{ page.previous.url }}">Older: {{ page.previous.title }}</a>{% endif %}
+      {% if page.next %}<a href="{{ page.next.url }}">Newer: {{ page.next.title }}</a>{% endif %}
+      <a href="/blog/">All posts</a>
+    </footer>
+  </div>
+</div>
+<script type="module" src="/assets/site/garden.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Everything the front pages say, in one place. Checked against the App Store, RubyEvents, Sched and OpenSearch's session list.
+bio: "I like to tinker, make games, and work on hard engineering problems."
+work: "I’m a software engineer at AWS, working on OpenSearch. I make games and apps as damagedCronJob Studios, and now and then I give a talk about the work."
+studio: { name: damagedCronJob Studios, url: "https://damagedcronjob.com/" }
+apps:
+  - { id: magnetmob, name: Magnet Mob, kind: Game, year: 2026, date: 2026-11-20, page: "https://damagedcronjob.com/magnetmob/", store: "https://apps.apple.com/us/app/magnet-mob-crowd-army-runner/id6829205314?pt=128357174&ct=mmhome2026&mt=8", line: "Grow an army through the number gates, then bend the battle with a magnet." }
+  - { id: drizzl, name: Drizzl, kind: Game, year: 2025, date: 2025-12-17, page: "https://damagedcronjob.com/drizzl/", store: "https://apps.apple.com/us/app/drizzl-asmr-sandbox/id6756356975?pt=128357174&ct=dzhome2026&mt=8", line: "A sand and fluid playground. Pour it, tilt it, and listen." }
+  - { id: afterarc, name: AFTERARC, kind: Game, year: 2026, date: 2026-09-30, page: "https://damagedcronjob.com/afterarc/", store: "https://apps.apple.com/us/app/afterarc-ricochet/id6811348292?pt=128357174&ct=aahome2026&mt=8", line: "An orbital arcade. Aim your rebounds, choose upgrades, try again." }
+  - { id: lexora, name: Lexora, kind: App, year: 2026, date: 2026-02-25, page: "/lexora/", store: "https://apps.apple.com/us/app/lexora-sat-prep/id6756804938?pt=128357174&ct=lxhome2026&mt=8", line: "SAT words, with the ones you find hard brought back until they stick." }
+talks:
+  - { id: plugins, title: "A Deep Dive Into OpenSearch Plugin Architecture and Introducing Hot Reload Functionality", short: "OpenSearch plugin architecture, and hot reload", with: Aman Kumar, event: OpenSearchCon North America 2025, place: San Jose, when: September 2025, year: 2025, url: "https://www.youtube.com/watch?v=8LIiC1evnYM" }
+  - { id: apidef, title: "Creating an API Definition for OpenSearch Retroactively", short: "Creating an API definition for OpenSearch, retroactively", with: Sachet Jayaram Alva, event: OpenSearchCon Europe 2025, place: Amsterdam, when: 1 May 2025, year: 2025, url: "https://opensearchconeu2025.sched.com/event/1vecb/creating-an-api-definition-for-opensearch-retroactively-pranav-garg-sachet-jayaram-alva-amazon" }
+  - { id: rubyplot, title: "Rubyplot: Creating a Plotting Library for Ruby", short: "Rubyplot: a plotting library for Ruby", event: RubyConf 2018, place: Los Angeles, when: 13 November 2018, year: 2018, url: "https://rubyevents.org/talks/rubyplot-creating-a-plotting-library-for-ruby" }
+links:
+  - { name: GitHub, url: "https://github.com/pgtgrly" }
+  - { name: LinkedIn, url: "https://in.linkedin.com/in/pranavgarg1997" }
+  - { name: X, url: "https://twitter.com/pgtgrly" }

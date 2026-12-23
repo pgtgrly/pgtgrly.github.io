@@ -1,0 +1,62 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{% assign T = site.data.things %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+{% include person.html %}
+<link rel="preload" href="/assets/site/atlas.json" as="fetch" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front">
+<a class="skip" href="#q">Skip to the search</a>
+<div class="map" data-map>
+  <nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
+  <main>
+    <section class="summit">
+      <h1 data-range>Pranav Garg</h1>
+      <div class="who">
+        <p class="lede">{{ T.bio }}</p>
+        <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ T.studio.url }}">damagedCronJob Studios</a>, and now and then I give a talk about the work.</p>
+      </div>
+      <form class="find" role="search" action="/blog/" data-find>
+        <label for="q">Search everything on this map</label>
+        <div class="box"><input id="q" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ruby" enterkeyhint="search"><button type="submit">Find the peak</button></div>
+        <p class="say" data-say role="status">A small search engine runs in this page. Height is relevance: type a word and the land that mentions it rises.</p>
+        <p class="tries" data-tries>Try <button type="button">plotting library</button> <button type="button">sand</button> <button type="button">python package</button> <button type="button">friend</button></p>
+      </form>
+    </section>
+    <section class="land" aria-labelledby="h-land">
+      <h2 id="h-land" data-range>Writing</h2>
+      <p class="note" data-note>Every post is an island, as big as it is long, with the oldest first. Each hill is a passage, named after its rarest word.</p>
+      <div class="isles" data-land></div>
+      <ul class="plain">{% for p in site.posts %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <p class="all"><a href="/blog/">All {{ site.posts | size }} posts, as a list</a></p>
+    </section>
+    <section class="apps" aria-label="Games and an app">
+      {% assign isles = "magnet,dunes,atoll,book" | split: "," %}{% for a in T.apps %}
+      <article>
+        <div class="isle" data-isle="{{ isles[forloop.index0] }}" data-doc="{{ a.id }}"></div>
+        <h2 data-range>{{ a.name }}</h2>
+        <p class="lede">{{ a.line }}</p>
+        <p class="go"><a href="{{ a.page }}">See {{ a.name }}</a> <a href="{{ a.store | escape }}">Get it on the App Store</a> <span>{{ a.kind }}, {{ a.year }}</span></p>
+      </article>{% endfor %}
+    </section>
+    <section class="talks" aria-labelledby="h-talks">
+      <h2 id="h-talks" data-range>Talks</h2>
+      <ul>{% for t in T.talks %}
+        <li><div class="isle" data-isle="peak" data-doc="{{ t.id }}"></div><a href="{{ t.url }}">{{ t.short }}</a><span>{{ t.event }}, {{ t.place }}{% if t.with %}. With {{ t.with }}{% endif %}</span></li>{% endfor %}
+      </ul>
+    </section>
+  </main>
+  <footer class="legend">
+    <div class="key"><p>Height above the sea</p><div class="ramp" aria-hidden="true"></div><p class="ends"><span data-low>common words</span><span data-high>rare ones</span></p></div>
+    <p class="out">{% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/blog/">Blog</a> <a href="/files/resume.pdf">Résumé</a></p>
+    <p class="how">Scores are BM25, the ranking OpenSearch uses out of the box, with its usual settings. The relief is worked out in your browser.</p>
+  </footer>
+</div>
+<script type="module" src="/assets/site/atlas.js"></script>
+</body>
+</html>

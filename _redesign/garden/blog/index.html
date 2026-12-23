@@ -1,0 +1,38 @@
+---
+layout: null
+title: Blog
+description: "Writing by Pranav Garg: code, games, open source and the occasional story."
+---
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+</head>
+<body>
+<header class="ground plot" data-garden>
+  <nav class="top" aria-label="Site" data-isle="pad" data-pad="10" data-rings="2"><a class="me" href="/">Pranav Garg</a><a href="/blog/" aria-current="page">Blog</a><a href="/files/resume.pdf">Résumé</a></nav>
+  <div class="plot-in" data-isle="pad" data-pad="26">
+    <h1 class="t">Blog</h1>
+    <p>Code, games, open source and the occasional story. Posts from 2016 to 2018 first appeared on my old blog, The Silent Monk’s Retreat.</p>
+  </div>
+  <i class="rock rp" data-rock></i>
+</header>
+<div class="page">
+  <main class="wrap">
+    {% for post in site.posts %}
+      {% assign y = post.date | date: "%Y" %}
+      {% if y != prev_y %}
+        {% unless forloop.first %}</ul>{% endunless %}
+        <h2 class="year">{{ y }}</h2>
+        <ul class="posts">
+        {% assign prev_y = y %}
+      {% endif %}
+      <li><a href="{{ post.url }}">{{ post.title }}</a><span class="d">{{ post.date | date: "%-d %B" }}</span>{% if post.description %}<p>{{ post.description | strip_html | truncatewords: 30 }}</p>{% endif %}</li>
+      {% if forloop.last %}</ul>{% endif %}
+    {% endfor %}
+    <footer class="foot"><a href="/">Home</a><a href="/blog/feed.xml">Feed</a></footer>
+  </main>
+</div>
+<script type="module" src="/assets/site/garden.js"></script>
+</body>
+</html>
