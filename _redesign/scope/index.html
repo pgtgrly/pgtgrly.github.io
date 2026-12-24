@@ -1,84 +1,54 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
+{%- assign t = site.data.things -%}
 <!doctype html>
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/scope.js"><link rel="modulepreload" href="/assets/site/tube.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
 </head>
-<body class="lab">{% assign my = site.data.things %}
-<a class="skip" href="#magnetmob">Skip to the games</a>
-<main class="bench">
-  <div class="scope">
-    <div class="tube" aria-hidden="true"><canvas></canvas><svg viewBox="-100 -100 200 200"><circle r="100"/><path class="net" d="M-100 0H100M0 -100V100M-80 -60V60M-60 -80V80M-40 -90V90M-20 -96V96M20 -96V96M40 -90V90M60 -80V80M80 -60V60M-60 -80H60M-80 -60H80M-90 -40H90M-96 -20H96M-96 20H96M-90 40H90M-80 60H80M-60 80H60"/><path class="ray" d="M-75 -12L-73 -19L-71 -27L-69 -35L-67 -43L-66 -51L-64 -58L-60 -60L-57 -61L-54 -60L-51 -58L-49 -55L-47 -52L-48 -48L-50 -43L-52 -39L-55 -37L-58 -35L-61 -33L-64 -33L-66 -34L-69 -35M-50 -12L-47 -17L-44 -23L-41 -28L-40 -32L-38 -35L-37 -36L-37 -36L-37 -34L-36 -32L-34 -32L-31 -33L-30 -32L-30 -30L-31 -26L-33 -22L-34 -19L-34 -15L-34 -13L-33 -12L-31 -13L-28 -14L-26 -17L-23 -20L-20 -23L-16 -26L-11 -30L-9 -32L-9 -34L-11 -35L-14 -35L-17 -33L-20 -31L-22 -28L-24 -25L-25 -21L-25 -18L-24 -15L-23 -13L-21 -12L-18 -13L-15 -15L-12 -19L-10 -24L-7 -30L-6 -33L-7 -31L-8 -26L-9 -21L-9 -17L-9 -14L-9 -12L-7 -12L-5 -12L-3 -14L-1 -18L2 -23L4 -28L6 -31L7 -34L8 -34L8 -32L7 -27L7 -23L6 -19L5 -15L4 -12L5 -16L7 -21L8 -25L11 -29L13 -32L16 -34L17 -34L18 -32L18 -29L18 -25L16 -21L16 -17L15 -15L16 -13L16 -12L18 -12L20 -13L22 -14L25 -17L28 -20L31 -23L35 -26L39 -30L42 -32L41 -34L39 -35L37 -35L34 -33L31 -31L29 -28L27 -25L26 -21L26 -18L26 -15L28 -13L30 -12L33 -13L35 -15L38 -19L41 -24L43 -30L44 -33L44 -31L43 -26L41 -21L41 -17L41 -14L42 -12L43 -12L45 -12L48 -14L50 -18L53 -23L55 -28L57 -31L58 -34L59 -35L59 -32L59 -28L58 -23L58 -19L58 -15L58 -12L61 -15L63 -19L65 -23L67 -28L68 -32L69 -35L70 -34L70 -32L71 -30L72 -30L74 -30L75 -30M-22 9L-23 6L-25 2L-27 0L-29 -1L-33 -1L-37 1L-41 5L-46 10L-49 16L-52 22L-53 29L-54 36L-53 42L-51 48L-48 52L-45 52L-41 50L-37 46L-34 41L-30 34L-27 27L-29 33L-30 40L-31 45L-32 48L-31 50L-31 52L-29 52L-27 51L-25 49L-21 47L-16 43L-11 40L-7 36L-2 32L1 29L0 28L-2 27L-5 27L-8 29L-11 31L-14 35L-16 38L-17 42L-17 45L-16 48L-15 51L-12 52L-10 51L-6 48L-3 45L-1 39L2 32L3 28L3 31L1 37L0 42L0 46L0 49L1 51L2 52L4 51L7 49L10 45L13 40L16 35L18 30L20 27L21 25L21 26L21 28L22 29L24 29L27 29L29 29L29 32L27 37L26 41L25 45L24 49L24 51L26 52L28 51L31 49L34 47L37 43L40 40L45 36L50 32L52 29L52 28L49 27L47 27L44 29L40 31L38 35L36 38L35 42L35 45L35 48L37 51L39 52L42 51L45 48L48 44L51 38L54 31L55 28L54 33L52 41L50 50L48 58L46 66L43 73L40 77L37 79L35 80L32 79L31 77L31 74L33 70L37 66L41 61L46 57L52 53L58 49M-37 27L-32 27L-26 27L-21 27"/></svg></div>
-    <div class="front" role="group" aria-label="Oscilloscope controls">
-      <div class="knobs">
-        <div class="big" data-knob="gx" data-label="X gain" data-min=".2" data-max="1.6" data-value="1"></div>
-        <div class="big" data-knob="gy" data-label="Y gain" data-min=".2" data-max="1.6" data-value="1"></div>
-        <div class="big red" data-knob="rot" data-label="Rotation" data-min="-180" data-max="180" data-value="0"></div>
-        <div class="big blue" data-knob="sweep" data-label="Time base" data-min="0" data-max="1" data-value="0"></div>
-        <div data-knob="focus" data-label="Focus" data-min="0" data-max="1" data-value=".2"></div>
-        <div data-knob="vol" data-label="Volume" data-min="0" data-max="1" data-value=".35"></div>
-      </div>
-      <div class="switches"><button type="button" data-sound aria-pressed="false"><i></i>Sound</button><button type="button" data-reset><i></i>Reset</button><span class="jacks" aria-hidden="true"><i class="jack x"></i><i class="jack y"></i></span></div>
-    </div>
-  </div>
-  <div class="units">
-    <section class="unit" id="start" data-figure="name">
-      <nav class="nav" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ my.studio.url }}">{{ my.studio.name }}</a></nav>
-      <i class="jack x"></i><i class="jack y"></i>
-      <div class="copy">
-        <h1>Pranav Garg</h1>
-        <p class="lede">{{ my.bio }}</p>
-        <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ my.studio.url }}">{{ my.studio.name }}</a>, and now and then I give a talk about the work.</p>
-        <p class="hint">One beam draws everything on the screen, pushed around by two waves. Turn the time base to see the waves, or switch the sound on to hear them.</p>
-      </div>
-    </section>
-    {% assign figs = "magnet,sand,orbit,word" | split: "," %}{% for a in my.apps %}
-    <section class="unit" id="{{ a.id }}" data-figure="{{ figs[forloop.index0] }}">
-      <i class="jack x"></i><i class="jack y"></i>
-      <div class="copy">
-        <h2>{{ a.name }}</h2>
-        <p class="lede">{{ a.line }}</p>
-        <p class="go"><a href="{{ a.page }}">See {{ a.name }}</a> <a href="{{ a.store | escape }}">Get it on the App Store<span class="vh">: {{ a.name }}</span></a></p>
-        <p>{{ a.kind }}, {{ a.year }}</p>
-      </div>
-      {% case a.id %}{% when "magnetmob" %}<div class="set"><div class="red" data-knob="pull" data-label="Magnet" data-min="0" data-max="1" data-value=".55"></div></div>{% when "drizzl" %}<div class="set"><div data-knob="grain" data-label="Grain" data-min="0" data-max="1" data-value=".5"></div></div>{% when "afterarc" %}<div class="set"><div class="blue" data-knob="kick" data-label="Kick" data-min="0" data-max="1" data-value=".55"></div></div>{% when "lexora" %}<div class="set"><div data-knob="word" data-label="Word" data-min="0" data-max="4" data-step="1" data-value="0" data-says="laconic|candid|arduous|lucid|tenacious"></div></div>{% endcase %}
-    </section>{% endfor %}
-    <section class="unit" id="talks" data-figure="talk">
-      <i class="jack x"></i><i class="jack y"></i>
-      <div class="copy">
-        <h2>Talks</h2>
-        <ul class="list">{% for k in my.talks %}
-          <li><a href="{{ k.url }}" data-pick="talk:{{ forloop.index0 }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}.</p></li>{% endfor %}
-        </ul>
-      </div>
-      <div class="set"><div class="red" data-knob="talk" data-label="Talk" data-min="0" data-max="2" data-step="1" data-value="0" data-says="Hot reload|Retroactively|Rubyplot"></div></div>
-    </section>
-    <section class="unit" id="writing" data-figure="write">
-      <i class="jack x"></i><i class="jack y"></i>
-      <div class="copy">
-        <h2>Writing</h2>
-        <ul class="list" data-title-list>{% for p in site.posts limit: 5 %}
-          <li><a href="{{ p.url }}" data-pick="post:{{ forloop.index0 }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}
-        </ul>
-        <p class="go"><a href="/blog/">All posts</a></p>
-      </div>
-      <div class="set"><div class="blue" data-knob="post" data-label="Post" data-min="0" data-max="4" data-step="1" data-value="0" data-says="{% for p in site.posts limit: 5 %}{{ p.title | escape }}{% unless forloop.last %}|{% endunless %}{% endfor %}"></div></div>
-    </section>
-    <section class="unit" id="yours" data-figure="yours">
-      <i class="jack x"></i><i class="jack y"></i>
-      <div class="copy">
-        <h2>Your turn</h2>
-        <p class="lede">Draw on the screen with a finger or the mouse. Your line becomes the two waves, so you can hear it too.</p>
-        <p class="go">{% for l in my.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a> <a href="{{ my.studio.url }}">{{ my.studio.name }}</a></p>
-      </div>
-      <div class="set"><div data-knob="a" data-label="X wave" data-min="1" data-max="8" data-step="1" data-value="3" data-says="1|2|3|4|5|6|7|8"></div><div data-knob="b" data-label="Y wave" data-min="1" data-max="8" data-step="1" data-value="4" data-says="1|2|3|4|5|6|7|8"></div><button type="button" data-wipe><i></i>Wipe</button></div>
-    </section>
-  </div>
+<body class="front" id="top">
+<a class="skip" href="#screen">Skip to the words</a>
+<canvas class="tube" data-tube="all" aria-hidden="true"></canvas>
+<main id="screen" tabindex="-1">
+  <section class="ch c-name" aria-label="Pranav Garg"><div class="glass">
+    <nav class="nav" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+    <h1 class="vh">Pranav Garg</h1>
+    <div class="low"><p class="lede">{{ t.bio }}</p><p class="live dim">One beam draws all of this. Turn the knobs, or scroll to change the channel.</p></div>
+  </div></section>
+  <section class="ch c-studio" aria-labelledby="h-studio"><div class="glass">
+    <div class="side"><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">Visit the studio</a></p><p><button type="button" data-do="light">Light the fuse</button></p></div>
+  </div></section>
+  <section class="ch c-pop" aria-labelledby="h-pop"><div class="glass">
+    <div class="low two"><div><h2 id="h-pop">{{ t.studio.next.name }}</h2><p class="lede">{{ t.studio.next.line }}</p><p><button type="button" data-do="take">Take CAT</button> <button type="button" data-do="wait">Wait</button></p></div><div><p>{{ t.studio.next.text }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div></div>
+  </div></section>
+  <section class="ch c-radar" aria-labelledby="h-talks"><div class="glass">
+    <div class="side"><h2 id="h-talks">The day job</h2><p>I’m a software engineer at AWS, working on OpenSearch. The sweep keeps finding three talks I’ve given.</p><ol class="list">{% for k in t.talks %}<li><a href="{{ k.url }}" data-pick="{{ forloop.index0 }}">{{ k.short }}</a> <br><span class="dim">{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ol></div>
+  </div></section>
+  <section class="ch c-wave" aria-labelledby="h-writing"><div class="glass">
+    <div class="low two"><div><h2 id="h-writing">Writing</h2><p class="live">The line above is a title, turned into a wave letter by letter. Point at another one.</p><p><a href="/blog/">All posts</a></p></div><ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}" data-wave data-pick="{{ forloop.index0 }}">{{ p.title }}</a> <br><span class="dim date">{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul></div>
+  </div></section>
+  <section class="ch c-play" aria-labelledby="h-play"><div class="glass">
+    <div class="low"><h2 id="h-play">Your turn</h2><p class="live">Press two letters. One note moves the beam across, the next moves it up. Or draw on the glass.</p><p class="live notes" role="group" aria-label="Notes">{% assign keys = "A S D F G H J K" | split: " " %}{% for k in keys %}<button type="button" data-do="note" data-note="{{ forloop.index0 }}" aria-label="Note {{ k }}">{{ k }}</button> {% endfor %}</p><p class="live"><button type="button" data-do="sound" aria-pressed="false">Hear the beam</button> <button type="button" data-do="clear">Clear the glass</button> <button type="button" data-do="reset">Reset the knobs</button></p></div>
+  </div></section>
+  <section class="ch c-tennis" aria-labelledby="h-tennis"><div class="glass">
+    <div class="low two"><div><h2 id="h-tennis">Tennis</h2><p class="live">In 1958 a game much like this one ran on an oscilloscope. Tap the glass or press space when the ball comes back.</p><p class="live"><button type="button" data-do="hit">Hit the ball</button></p></div><div><p class="links">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a></p><p><a href="#top">Back to channel one</a></p></div></div>
+  </div></section>
 </main>
-<svg class="leads" aria-hidden="true"><g class="x"><path class="sh"/><path class="co"/><path class="hi"/><circle r="11"/><circle r="11"/></g><g class="y"><path class="sh"/><path class="co"/><path class="hi"/><circle r="11"/><circle r="11"/></g></svg>
-<script type="module" src="/assets/site/scope.js"></script>
+<div class="knobs live" role="group" aria-label="Controls">
+  <input type="range" data-knob="channel" aria-label="Channel" min="0" max="6" step="1" value="0">
+  <input type="range" data-knob="width" aria-label="Width" min=".2" max="1.8" step=".02" value="1">
+  <input type="range" data-knob="height" aria-label="Height" min=".2" max="1.8" step=".02" value="1">
+  <input type="range" data-knob="turn" aria-label="Turn" min="-3.14" max="3.14" step=".02" value="0">
+  <input type="range" data-knob="sweep" aria-label="Sweep" min="0" max="1" step=".01" value="0">
+  <input type="range" data-knob="focus" aria-label="Focus" min="0" max="1" step=".01" value="0">
+  <input type="range" data-knob="glow" aria-label="Glow" min="0" max="1" step=".01" value=".35">
+  <input type="range" data-knob="volume" aria-label="Volume" min="0" max="1" step=".01" value=".5">
+  <button type="button" data-knob="sound" aria-label="Sound" aria-pressed="false"></button>
+</div>
+<script type="module" src="/assets/site/start.js"></script>
 </body>
 </html>
