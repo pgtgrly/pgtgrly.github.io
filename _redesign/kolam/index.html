@@ -1,59 +1,40 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
-{% assign T = site.data.things %}<!doctype html>
+{%- assign t = site.data.things -%}
+<!doctype html>
 <html lang="en">
 <head>
-{% include site-head.html %}
-{% include person.html %}
-<noscript><style>.k, .how { display: none; } html .bio { position: static; width: min(44rem, 100%); margin-top: 2.5rem; } html .app { margin-top: 5rem; } body.front { background-color: #6f1a12; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%23fbf1e4' stroke-opacity='.10' stroke-width='3'%3E%3Cpath d='M0 40L40 0L80 40L40 80Z'/%3E%3Cg fill='%23fbf1e4' stroke='none' fill-opacity='.2'%3E%3Ccircle cx='40' cy='40' r='3.5'/%3E%3Ccircle r='3.5'/%3E%3Ccircle cx='80' r='3.5'/%3E%3Ccircle cy='80' r='3.5'/%3E%3Ccircle cx='80' cy='80' r='3.5'/%3E%3C/g%3E%3C/svg%3E"); }</style></noscript>
+{% include site-head.html %}{% include person.html %}
+<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
+{% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
 </head>
 <body class="front">
-<a class="skip" href="#games">Skip to the games</a>
+<a class="skip" href="#work">Skip to the words</a>
 <canvas class="floor" aria-hidden="true"></canvas>
-<header class="hero">
-  <nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
-  <div class="name"><h1 data-word="stack">Pranav Garg</h1><button type="button" class="k" data-for="name" aria-label="Change how my name is drawn"></button></div>
-  <div class="bio">
-    <p class="lede">{{ T.bio }}</p>
-    <p>{{ T.work | replace: T.studio.name, "§" | replace: "§", '<a href="https://damagedcronjob.com/">damagedCronJob Studios</a>' }}</p>
-    <p class="how">Tap between two dots to change the pattern. It stays one line.</p>
-  </div>
+<header class="yard top" id="top" data-flour>
+  <nav class="nav" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" class="live" data-sound aria-pressed="false">Sound off</button></nav>
+  <h1 class="name"><span>Pranav Garg</span></h1>
+  <div class="plain">{% include name.svg %}</div>
+  <div class="say"><p class="big">{{ t.bio }}</p><p class="live" data-morning hidden></p><p class="go live"><button type="button" data-lamp>Light a lamp</button><a href="#draw">Draw on the floor</a></p></div>
 </header>
-<main id="games">
-  {% assign shapes = "magnet,drop,orbit,book" | split: "," %}{% for a in T.apps %}
-  <article class="app {{ a.id }}">
-    <button type="button" class="k" data-k="{{ shapes[forloop.index0] }}" data-seed="{{ a.name }} {{ a.line | escape }}" aria-label="Change the {{ a.name }} kolam"></button>
-    <div class="say">
-      <h2 data-pour>{{ a.name }}</h2>
-      <p class="lede">{{ a.line }}</p>
-      <p>{{ a.kind }}, {{ a.year }}</p>
-      <p class="go"><a href="{{ a.page }}">About {{ a.name }}</a><a href="{{ a.store | replace: '&', '&amp;' }}">App Store<span class="vh">: {{ a.name }}</span></a></p>
-    </div>
-  </article>{% endfor %}
-  <section class="talks">
-    <h2 data-pour>Talks</h2>
-    {% assign tk = "d7,h2,o5" | split: "," %}<div class="three">{% for t in T.talks %}
-      <article class="talk">
-        <button type="button" class="k" data-k="{{ tk[forloop.index0] }}" data-seed="{{ t.title | escape }}" aria-label="Change the kolam for this talk"></button>
-        <h3><a href="{{ t.url }}">{{ t.short }}</a></h3>
-        <p>{{ t.event }}, {{ t.place }}{% if t.with %}, with {{ t.with }}{% endif %}</p>
-      </article>{% endfor %}
-    </div>
+<main>
+  <section class="yard draw live" id="draw" data-flour aria-labelledby="h-d">
+    <div class="say"><h2 id="h-d">Draw one yourself</h2><p>Go from dot to dot. The flour follows you, and wherever you stop, the line finds its own way round and closes.</p>
+      <p class="tools" role="group" aria-label="Copies"><button type="button" data-ways="1" aria-pressed="false">Just me</button><button type="button" data-ways="4" aria-pressed="false">Four ways</button><button type="button" data-ways="8" aria-pressed="true">Eight ways</button></p>
+      <p class="tools" role="group" aria-label="More"><button type="button" data-do="mine">Draw me one</button><button type="button" data-do="clear">Wash it off</button></p><p class="count" role="status" data-count></p></div>
+    <div class="side"><div class="field" tabindex="0" role="group" aria-label="A grid of dots. The arrow keys draw from dot to dot."></div>
+      <div class="bowls" role="group" aria-label="Colours. Pick one, then tap a closed shape.">{% for c in site.data.look.powders %}<button type="button" data-powder="{{ c[0] }}" aria-pressed="false"><span>{{ c[1] }}</span></button>{% endfor %}</div></div>
   </section>
-  <section class="writing">
-    <h2 data-pour>Writing</h2>
-    {% assign pk = "s4,star,d5,h,s3" | split: "," %}<ul>{% for post in site.posts limit: 5 %}
-      <li><button type="button" class="k" data-k="{{ pk[forloop.index0] }}" data-seed="{{ post.title | escape }}" aria-label="Change the kolam for this post"></button><div><h3><a href="{{ post.url }}">{{ post.title }}</a></h3><p>{{ post.date | date: "%B %Y" }}</p></div></li>{% endfor %}
-    </ul>
-    <p class="all"><a href="/blog/">All posts</a></p>
-  </section>
+  <section class="yard work" id="work" data-flour aria-labelledby="h-w"><div class="say wide"><h2 id="h-w">The day job</h2><p class="big">{{ site.data.things.job }}</p><p>{{ site.data.things.talking }}</p></div>
+    <ul class="plates">{% for k in t.talks %}<li class="plate"><div><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</p></div></li>{% endfor %}</ul></section>
+  <section class="yard studio" id="studio" data-flour aria-labelledby="h-s"><div class="stage"><div class="mark"><span class="plain">{% include bomb.svg %}</span></div><div class="cat"><span class="plain">{% include cat.svg %}</span></div></div>
+    <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><button type="button" class="live" data-do="bang">Light the fuse</button></p>
+      <div class="tiles" aria-hidden="true"><i>C</i><i>A</i><i>T</i><i>E</i><i>R</i><b></b></div><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.intro }} {{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">{{ t.studio.next.name }}</a></p></div></section>
+  <section class="yard writing" id="writing" data-flour aria-labelledby="h-b"><div class="say wide"><h2 id="h-b">Writing</h2></div>
+    <ul class="leaf">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul></section>
 </main>
-<footer class="end">
-  <button type="button" class="k" data-k="street" data-seed="the whole street" data-open=".42" aria-label="Change the big kolam"></button>
-  <p>{% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a></p>
-</footer>
-<script type="module" src="/assets/site/kolam.js"></script>
+<footer class="yard end" id="end" data-flour><div class="last"></div><div class="say wide"><p class="big">By now the birds and the ants are eating it. That’s what the flour is for.</p><p class="live">Tomorrow the floor is washed and somebody draws a new one.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="go live"><button type="button" data-do="wash">Wash the floor</button><a href="#top">Back to the start</a></p></div></footer>
+<script type="module" src="/assets/site/start.js"></script>
 </body>
 </html>
