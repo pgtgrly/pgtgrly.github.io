@@ -2,74 +2,70 @@
 layout: null
 description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
-{% assign T = site.data.things %}<!doctype html>
+{%- assign t = site.data.things -%}
+<!doctype html>
 <html lang="en">
 <head>
-{% include site-head.html %}
-{% include person.html %}
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/scene.js">
+<link rel="modulepreload" href="/assets/site/kit/three.min.js">
+<link rel="modulepreload" href="/assets/site/kit/look.js">
+<link rel="modulepreload" href="/assets/site/town/make.js">
+<link rel="modulepreload" href="/assets/site/town/plan.js">
+<link rel="modulepreload" href="/assets/site/town/places.js">
+<link rel="modulepreload" href="/assets/site/town/streets.js">
+<link rel="modulepreload" href="/assets/site/town/rooms.js">
+<link rel="modulepreload" href="/assets/site/town/fun.js">
+<link rel="modulepreload" href="/assets/site/town/trees.js">
 </head>
-<body class="front">
-<a class="skip" href="#magnetmob">Skip to the work</a>
-<canvas class="town" aria-hidden="true"></canvas>
-<main>
-  <section class="first" data-leg>
-    <nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
-    <h1>Pranav Garg</h1>
-    {% include name.html %}
-    <div class="copy">
-      <p class="lede">{{ T.bio }}</p>
-      <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ T.studio.url }}">{{ T.studio.name }}</a>, and now and then I give a talk about the work.</p>
-      <p class="js">This street is my work, in Bangalore’s light at this minute. Drag to look round, press a building to go in, or a cloud for rain.</p>
-      <div class="panel js">
-        <label for="hour">Bangalore, <output data-time for="hour">10:00</output></label>
-        <input id="hour" type="range" min="0" max="23.98" step="0.02" value="10" data-hour>
-        <button type="button" data-rain>Rain</button><button type="button" data-now hidden>Now</button>
-      </div>
-    </div>
-  </section>
-  {% assign order = "magnetmob,drizzl,afterarc,lexora" | split: "," %}{% for id in order %}{% assign a = T.apps | where: "id", id | first %}
-  <section id="{{ a.id }}" class="{% cycle 'left', 'right' %}" data-leg>
-    <div class="copy">
-      <h2 data-head>{{ a.name }}</h2>
-      <p class="lede">{{ a.line }}</p>
-      <p>{{ a.kind }}, {{ a.year }}.</p>
-      <p class="go"><a href="{{ a.page }}" data-place="{{ a.id }}" data-label="Go to {{ a.name }}">See the {{ a.kind | downcase }}<span class="vh">: {{ a.name }}</span></a><a href="{{ a.store | escape }}">App Store<span class="vh">: {{ a.name }}</span></a></p>
-    </div>
-  </section>
-  {% endfor %}
-  <section id="talks" class="left" data-leg>
-    <div class="copy">
-      <h2 data-head>Talks</h2>
-      <ul class="list">{% for t in T.talks %}
-        <li><a href="{{ t.url }}"{% if forloop.first %} data-place="talks" data-label="Watch a talk"{% endif %}>{{ t.short }}</a><span>{{ t.event }}, {{ t.place }}, {{ t.when }}{% if t.with %}, with {{ t.with }}{% endif %}</span></li>{% endfor %}
-      </ul>
-    </div>
-  </section>
-  <section id="writing" class="right" data-leg>
-    <div class="copy">
-      <h2 data-head>Writing</h2>
-      <ul class="list">{% for post in site.posts limit: 4 %}
-        <li><a href="{{ post.url }}">{{ post.title }}</a><span>{{ post.date | date: "%-d %B %Y" }}</span></li>{% endfor %}
-        <li><a href="/blog/" data-place="writing" data-label="Go to the blog">All posts</a></li>
-      </ul>
-    </div>
-  </section>
-  <section id="opensearch" class="left" data-leg>
-    <div class="copy">
-      <h2 data-head>OpenSearch</h2>
-      <p class="lede">What I work on at AWS. Two of the talks up the road are about it.</p>
-      <p class="go"><a href="/files/resume.pdf" data-place="end" data-label="Read my résumé">Résumé</a></p>
-    </div>
-  </section>
-  <footer class="right" data-leg>
-    <div class="copy">
-      <h2 data-head>End of the road</h2>
-      <p class="lede">After this it’s only the lake. These are my other addresses.</p>
-      <p class="find">{% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ T.studio.url }}">{{ T.studio.name }}</a></p>
-    </div>
-  </footer>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<header class="stop" data-stop="name">
+  <h1>Pranav Garg</h1>
+  <p class="hint">Drag the town around, or scroll to fly through it. Tap a building to lift its roof.</p>
+</header>
+<main id="words" tabindex="-1">
+  <section class="stop" data-stop="about" aria-labelledby="h-about"><div class="board station">
+    <h2 id="h-about">Hello, I’m Pranav</h2>
+    <p class="big">{{ t.bio }}</p>
+    <p>This town is made of code, down to the washing. The hour here is your hour.</p>
+  </div></section>
+  <section class="stop" data-stop="studio" aria-labelledby="h-studio"><div class="board studio">
+    <img class="mark" src="/assets/site/studio-mark.svg" width="76" height="76" alt="">
+    <h2 id="h-studio">{{ t.studio.name }}</h2>
+    <p class="big">{{ t.studio.line | join: "<br>" }}</p>
+    <p>{{ t.studio.about }}</p>
+    <p class="go"><a href="{{ t.studio.url }}">Visit the studio</a><button type="button" class="js-only" data-do="bomb">Hit the big sign</button></p>
+  </div></section>
+  <section class="stop" data-stop="cinema" aria-labelledby="h-next"><div class="board cinema">
+    <p class="soon">{{ t.studio.next.when }}</p>
+    <h2 id="h-next">{{ t.studio.next.name }}</h2>
+    <p class="big">{{ t.studio.next.line }}</p>
+    <p>{{ t.studio.next.text }}</p>
+    <p class="go"><a href="{{ t.studio.next.url }}">See the game</a><button type="button" class="js-only" data-do="cater">Wait for the crane</button></p>
+  </div></section>
+  <section class="stop" data-stop="work" aria-labelledby="h-work"><div class="board work">
+    <h2 id="h-work">By day</h2>
+    <p class="big">I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about it.</p>
+    <ul class="bills">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop" data-stop="books" aria-labelledby="h-books"><div class="board books">
+    <h2 id="h-books">Things I’ve written</h2>
+    <ul class="shelf">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+    <p class="go"><a href="/blog/">All posts</a></p>
+  </div></section>
+  <section class="stop" data-stop="gantry" aria-labelledby="h-road"><div class="board gantry">
+    <h2 id="h-road">Roads out of town</h2>
+    <ul class="ways">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="/files/resume.pdf">Résumé</a></li><li><a href="/blog/">Blog</a></li></ul>
+  </div></section>
 </main>
-<span class="tag" aria-hidden="true" hidden></span>
-<script type="module" src="/assets/site/town.js"></script>
+<div class="desk js-only" role="group" aria-label="Controls for the town">
+  <button type="button" data-do="in" aria-label="Zoom in">+</button><button type="button" data-do="out" aria-label="Zoom out">−</button>
+  <button type="button" data-do="rain" aria-pressed="false">Rain</button><button type="button" data-do="roofs" aria-pressed="false">Roofs</button><button type="button" data-do="sound" aria-pressed="false">Sound</button>
+  <label><span>Time</span> <input type="range" min="0" max="24" step="0.1" value="17" data-hour></label>
+</div>
+<script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>
