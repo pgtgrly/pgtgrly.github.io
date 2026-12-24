@@ -1,0 +1,71 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/scene.js">
+<link rel="modulepreload" href="/assets/site/kit/three.min.js">
+<link rel="modulepreload" href="/assets/site/kit/geo.js">
+<link rel="modulepreload" href="/assets/site/kit/shape.js">
+<link rel="modulepreload" href="/assets/site/kit/studio.js">
+<link rel="modulepreload" href="/assets/site/fossil/ground.js">
+<link rel="modulepreload" href="/assets/site/fossil/look.js">
+<link rel="modulepreload" href="/assets/site/fossil/bones.js">
+<link rel="modulepreload" href="/assets/site/fossil/name.js">
+<link rel="modulepreload" href="/assets/site/fossil/walker.js">
+<link rel="modulepreload" href="/assets/site/fossil/tools.js">
+<link rel="modulepreload" href="/assets/site/fossil/sound.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<header class="stop first">
+  <h1>Pranav Garg</h1>
+  <div class="spot" data-find="name"></div>
+  <div class="tag hello" style="--a:-1deg"><p class="big">{{ t.bio }}</p>
+    <p class="js-only on-mouse">Your pointer is a brush. Press and drag to dig, hold still to blow, or scroll and go deeper.</p><p class="js-only on-touch">Swipe sideways to brush and hold to blow, or scroll and go deeper.</p></div>
+</header>
+<main id="words" tabindex="-1">
+  <section class="stop studio" aria-labelledby="h-studio">
+    <div class="spot" data-find="bomb"><img src="/assets/site/studio-mark.svg" width="240" height="240" alt=""></div>
+    <div class="tag" style="--a:1.1deg"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: "<br>" }}</p>
+      <p>{{ t.studio.about }} The bomb is old, but it still works.</p>
+      <p class="go"><a href="{{ t.studio.url }}">Visit the studio</a><button type="button" class="js-only" data-do="bomb">Light the fuse</button></p></div>
+  </section>
+  <section class="stop game" aria-labelledby="h-next">
+    <div class="tag" style="--a:-1.3deg"><h2 id="h-next">{{ t.studio.next.name }}</h2>
+      <p class="big">{{ t.studio.next.line }}</p>
+      <p>{{ t.studio.next.text }} {{ t.studio.next.when }}.</p>
+      <p class="go"><a href="{{ t.studio.next.url }}">See the game</a><button type="button" class="js-only" data-do="cater" aria-pressed="false">Wait for CATER</button></p></div>
+    <div class="spot" data-find="word"></div>
+  </section>
+  <section class="stop work" aria-labelledby="h-work">
+    <div class="tag" style="--a:.8deg"><h2 id="h-work">By day</h2>
+      <p class="big">I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about it.</p>
+      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+    <div class="spot" data-find="walker"></div>
+    <div class="tag small js-only" style="--a:-2deg"><p>About 70 million years down. Brush the sand off and it gets up.</p><p class="go"><button type="button" data-do="wake">Brush it for me</button></p></div>
+    <div class="spot" data-find="amber"></div>
+  </section>
+  <section class="stop posts-stop" aria-labelledby="h-posts">
+    <div class="tag head" style="--a:-1deg"><h2 id="h-posts">Things I’ve written</h2><p>About 300 million years down, where a forest and a pond went flat.</p><p class="go"><a href="/blog/">All posts</a></p></div>
+    <ul class="slips">{% for q in site.posts limit: 5 %}<li class="tag" style="--a:{% cycle '1.6deg', '-1.2deg', '.7deg', '-1.8deg', '1.1deg' %}"><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+    <div class="spot" data-find="fern"></div><div class="spot" data-find="fish"></div>
+  </section>
+  <section class="stop last" aria-labelledby="h-links">
+    <div class="tag head" style="--a:.9deg"><h2 id="h-links">Find me</h2><p>About 400 million years down. This was the floor of a sea.</p></div>
+    <ul class="shells">{% for l in t.links %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ l.url }}" style="--a:{% cycle 'x': '-2deg', '1.6deg', '-1deg' %}">{{ l.name }}</a></li>{% endfor %}<li><div class="spot" data-find="shell"></div><a class="tag" href="/files/resume.pdf" style="--a:2deg">Résumé</a></li><li><div class="spot" data-find="shell"></div><a class="tag" href="/blog/" style="--a:-1.4deg">Blog</a></li></ul>
+  </section>
+</main>
+<div class="dig" aria-hidden="true"><canvas class="world"></canvas></div>
+<div class="desk js-only" role="group" aria-label="Controls for the dig">
+  <button type="button" data-do="clear">Brush it all</button><button type="button" data-do="bury">Bury it again</button><button type="button" data-do="sound" aria-pressed="false">Sound</button>
+</div>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>
