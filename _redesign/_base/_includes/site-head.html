@@ -24,7 +24,13 @@
 {%- if early or hold %}
 <script>(function (d, c, up) { if (!('noModule' in HTMLScriptElement.prototype){% if site.data.look.gl %} || !window.WebGL2RenderingContext{% endif %}) return; if (c) d.classList.add(c);{% if hold %} d.classList.add('hold'); var show = function () { d.classList.remove('hold'); }; addEventListener('DOMContentLoaded', show); setTimeout(show, 1500);{% endif %} addEventListener('error', function (e) { if (up && c && /\/assets\/site\//.test(e.filename || (e.target && e.target.src))) d.classList.remove(c); }, true); addEventListener('load', function () { up = 0; }); })(document.documentElement, '{{ early }}', 1)</script>
 {%- endif %}
-<script type="application/json" id="words">{% assign n = site.data.things.studio.next %}{"name":{{ site.data.things.name | jsonify }},"employer":{{ site.data.things.employer | jsonify }},"project":{{ site.data.things.project | jsonify }},"studio":{"name":{{ site.data.things.studio.name | jsonify }},"line":{{ site.data.things.studio.line | jsonify }},"next":{"name":{{ n.name | jsonify }},"intro":{{ n.intro | jsonify }},"line":{{ n.line | jsonify }},"when":{{ n.when | jsonify }}}}}</script>
+<script type="application/json" id="site-words">{% assign n = site.data.things.studio.next %}{"name":{{ site.data.things.name | jsonify }},"employer":{{ site.data.things.employer | jsonify }},"project":{{ site.data.things.project | jsonify }},"studio":{"name":{{ site.data.things.studio.name | jsonify }},"line":{{ site.data.things.studio.line | jsonify }},"next":{"name":{{ n.name | jsonify }},"intro":{{ n.intro | jsonify }},"line":{{ n.line | jsonify }},"when":{{ n.when | jsonify }}}}}</script>
+<script>addEventListener('keydown', function (e) { // a busy picture can starve the browser's own smooth scroll: if a scroll key moved nothing, move the page
+  var h = innerHeight, y = scrollY, to = { PageDown: y + h * .87, PageUp: y - h * .87, End: 1e7, Home: 0, ' ': y + h * (e.shiftKey ? -.87 : .87) }[e.key], t = e.target;
+  if (to === undefined || e.altKey || e.ctrlKey || e.metaKey || t.closest && t.closest('input, textarea, select, dialog, [contenteditable], [role]') || e.key === ' ' && t.closest && t.closest('button, a, summary')) return;
+  for (; t && t !== document.body && t.scrollHeight; t = t.parentElement) if (t.scrollHeight > t.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(t).overflowY)) return;
+  setTimeout(function () { if (!e.defaultPrevented && scrollY === y) scrollTo({ top: to, behavior: 'instant' }); }, 400);
+});</script>
 <link rel="stylesheet" href="/assets/site/base.css">
 <link rel="stylesheet" href="/assets/site/site.css">
 {% include analytics.html %}
