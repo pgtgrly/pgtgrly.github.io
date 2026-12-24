@@ -7,3 +7,6 @@ const of = c => SMALL[c] || GLYPH[c] || GLYPH[' '];
 
 /* lines of text -> strokes in letter heights, x to the right, y down from the top of the first line. "low" is how far a tail hangs under the last line */
 export function letter(lines, { gap = .22, lead = 1.32 } = {}) { const strokes = [], wide = lines.map(s => [...s].reduce((a, c) => a + of(c)[0], 0) + (s.length - 1) * gap); lines.forEach((s, li) => { let x = 0; for (const c of s) { const [w, st] = of(c); for (const t of st) strokes.push(t.map(p => [x + p[0], li * lead + 1 - p[1]])); x += w + gap; } }); return { strokes, w: Math.max(...wide), wide, h: 1 + (lines.length - 1) * lead, low: /[gjpqy]/.test(lines.at(-1)) ? .3 : 0 }; }
+
+/* a name as so many lines of about the same length: cut at a space if it can be, or else where a small letter meets a capital */
+export function fold(text, lines) { const bits = text.split(/(?<=[a-z])(?=[A-Z])|(?<= )/), n = bits.length, k = Math.min(lines, n); let best = null; const go = (i, left, got, cost) => { if (left === 1) { const all = [...got, bits.slice(i).join('').trim()], w = Math.max(...all.map(s => s.length)) + cost; if (!best || w < best.w) best = { w, all }; return; } for (let j = i + 1; j <= n - left + 1; j++) go(j, left - 1, [...got, bits.slice(i, j).join('').trim()], cost + (bits[j - 1].endsWith(' ') ? 0 : 4)); }; go(0, k, [], 0); return best.all; }
