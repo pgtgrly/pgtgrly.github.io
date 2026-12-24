@@ -101,7 +101,7 @@ const tap = (x, y) => { if (band) return; const r = cast(x, y); if (u > .7 && u 
 let last = 0, slow = 0, quick = 0; const log = document.querySelector('.log'), age = document.querySelector('[data-age]'), count = document.querySelector('[data-count]');
 const AGES = [[0, 'Year five'], [1.72, 'Day one'], [2.3, 'Week seven'], [2.62, 'Month four'], [2.9, 'Year one'], [3.7, 'Year three'], [4.62, 'Next door'], [5.72, 'Year four'], [11.3, 'Year five']];
 function frame(now) {
-  const raw = (now - last) / 1000; last = now; if (band && scrollY > H + 40) return requestAnimationFrame(frame); const dt = Math.min(.05, raw); tick(dt); adapt(raw); requestAnimationFrame(frame);
+  const raw = Math.max(0, now - last) / 1000; last = now; if (band && scrollY > H + 40) return requestAnimationFrame(frame); const dt = Math.min(.05, raw); tick(dt); adapt(raw); requestAnimationFrame(frame);
 }
 const waiting = u => !built && !band && u > 1.6 && !S[stops[clamp(Math.round(u), 2, stops.length - 1)].dataset.stop]; // scrolled further than has been made
 function tick(dt, blind) {

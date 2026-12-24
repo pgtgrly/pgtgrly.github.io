@@ -86,7 +86,7 @@ const run = town.run = n => { for (let i = 0; i < n; i++) tick(.05, true); tick(
 const later = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; if (ready) run(8); }); }, wake = () => { if (still) later(); }; town.wake = wake;
 function fit() { W = innerWidth; H = innerHeight; if (!W || !H) return; town.W = W; town.H = H; canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; look.size(W, H, Math.min(devicePixelRatio, small ? 2 : 1.75)); cam.aspect = W / H; if (ready) survey(); }
 function adapt(raw) { if (still || pinned || document.hidden || raw > 1.5) return; raw = Math.min(raw, .5); slow = raw > 1 / 38 ? slow + raw : Math.max(0, slow - raw * .5); if (slow > 1.3 && look.scale > .42) { slow = -1; look.scale = Math.max(.42, look.scale * .8); if (look.scale < .7) look.samples = Math.min(look.samples, 2); fit(); } }
-const frame = now => { const raw = (now - last) / 1000; last = now; if (!document.hidden) { tick(clamp(raw, .001, .05)); adapt(raw); } requestAnimationFrame(frame); };
+const frame = now => { const raw = Math.max(0, now - last) / 1000; last = now; if (!document.hidden) { tick(clamp(raw, .001, .05)); adapt(raw); } requestAnimationFrame(frame); };
 
 /* ---- making it ---- */
 const now = new Date(), clock = q.has('hour') ? +q.get('hour') : pinned || q.has('still') ? 17.1 : now.getHours() + now.getMinutes() / 60; town.hour = clock; town.wet = 0; town.shake = 0;

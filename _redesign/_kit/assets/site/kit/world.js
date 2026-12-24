@@ -77,7 +77,7 @@ export async function start(plan) {
     scene.updateMatrixWorld(); for (const f of w.pre) f(dt); canvas.classList.toggle('wait', waiting(u)); look.render(scene, cam); if (log && plan.log && w.t - logged > .3) { logged = w.t; const [x, y] = plan.log(w, u); a1.textContent = x || ''; a2.textContent = y || ''; log.classList.toggle('on', u > .25 && !!(x || y)); }
   }
   function adapt(raw) { if (still || document.hidden || (!built && raw < .12)) return; raw = Math.min(raw, .5); if (raw > 1 / 38) { slow += raw; quick = 0; } else { slow = Math.max(0, slow - raw * .5); quick += raw; } if (slow > 1.3 && look.scale > .42) { slow = -1; look.scale = Math.max(.42, look.scale * .8); if (look.scale < .7) look.samples = Math.min(look.samples, 2); fit(); } }
-  function frame(now) { const raw = (now - last) / 1000; last = now; if (!(band && scrollY > H + 40)) { tick(Math.min(.05, raw)); adapt(raw); } requestAnimationFrame(frame); }
+  function frame(now) { const raw = Math.max(0, now - last) / 1000; last = now; if (!(band && scrollY > H + 40)) { tick(Math.min(.05, raw)); adapt(raw); } requestAnimationFrame(frame); }
 
   /* making it, a slice at a time */
   const work = plan.build(w), slice = ms => { const end = performance.now() + ms; do { const r = work.next(); if (r.done) { built = true; upTo = 99; return; } if (typeof r.value === 'number') upTo = r.value; if (r.value != null) return r.value; } while (performance.now() < end); };

@@ -222,7 +222,7 @@ const live = s => { const e = $('[data-live]'); if (e) e.textContent = s; }, tug
 /* the frame around it all */
 const fit = () => { W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; if (!band && (innerWidth < innerHeight * .95) !== tall) return location.reload(); look.size(W, H, Math.min(devicePixelRatio, phone ? 2 : 1.75)); cam.aspect = W / H; cam.updateProjectionMatrix(); if (!band) { measure(); sizes(); } };
 let last = 0, slow = 0; const adapt = raw => { if (document.hidden || raw > 1.5) return; if (raw > 1 / 38) slow += Math.min(raw, .5); else slow = Math.max(0, slow - raw * .5); if (slow > 1.3 && look.scale > .42) { slow = -1; look.scale = Math.max(.42, look.scale * .8); if (look.scale < .7) look.samples = Math.min(look.samples, 2); fit(); } };
-const frame = now => { const raw = (now - last) / 1000; last = now; if (!(band && scrollY > H + 40)) { step(Math.min(.05, raw)); adapt(raw); } requestAnimationFrame(frame); }, run = n => { for (let i = 1; i < n; i++) step(.05, true); step(.016); };
+const frame = now => { const raw = Math.max(0, now - last) / 1000; last = now; if (!(band && scrollY > H + 40)) { step(Math.min(.05, raw)); adapt(raw); } requestAnimationFrame(frame); }, run = n => { for (let i = 1; i < n; i++) step(.05, true); step(.016); };
 words(); fit(); addEventListener('resize', () => { fit(); if (still) run(2); }); document.fonts?.ready.then(() => { if (!band) { measure(); sizes(); } }); if (soft && !pinned) look.lens.ao = [.5, .8, 60]; else look.lens.ao = [.55, 1.15, 80]; Object.assign(look.lens, { vignette: .85, sat: 1.1, glow: .8, grain: .02 });
 window.world = { run, get u() { return u; }, bang: () => BM.bang(true), rooms, D, look, tune: wind };
 if (pinned || still) canvas.style.transition = 'none';

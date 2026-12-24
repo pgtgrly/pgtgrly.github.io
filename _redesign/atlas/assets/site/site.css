@@ -26,6 +26,7 @@
 @media (max-width: 82rem) { .lit .rule { gap: 0 .8rem; padding-inline: .8rem; } .gear { padding-left: .6rem; } .rule button { padding: 0 .55rem; } .rule input[type=range] { width: 4.6rem; } .ask input { width: 8rem; } }
 @media (max-width: 64rem) { .lit .rule { flex-direction: column; align-items: stretch; width: min(100% - 12px, 34rem); padding: 14px .7rem 3px; bottom: 6px; } .ask { gap: .3rem; } .ask label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ask input { flex: 1; width: auto; min-width: 0; margin: 0; font-size: 1.1rem; } .gear { border: 0; padding: 0; justify-content: space-between; gap: 0; } .gear label { font-size: 1rem; gap: .3rem; } .rule input[type=range] { width: 3.3rem; } .rule button { padding: 0 .4rem; } .ask button { padding: 0 .55rem; } .ask button[type=submit] { margin-left: -.3rem; }
   .lit .places { width: 100%; top: 44%; padding: 1.2rem 1.4rem 8.5rem; background: linear-gradient(transparent, rgb(38 20 10 / .92) 9%); } }
+@media (min-width: 46rem) and (max-width: 64rem) { .lit .rule { left: 6px; transform: none; } }
 @media (max-width: 25rem) { .rule button, .gear label { font-size: .94rem; } }
 
 /* no script: the sheet lies folded, a picture of the land on its cover and the words in order */

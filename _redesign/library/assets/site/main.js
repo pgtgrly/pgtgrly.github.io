@@ -110,7 +110,7 @@ if (look) {
     U.uUp.value = tall ? mix(.86, .45, smooth(0, .6, u)) : .45; root.style.setProperty('--front', smooth(.28, .02, u).toFixed(3)); const nook = smooth(.55, .95, door) * smooth(3.7, 3.95, u) * (1 - (rd.k || 0)); nk.style.opacity = nook.toFixed(3); nk.style.pointerEvents = nook > .5 ? 'auto' : 'none'; stack.see(cam.position, tall ? 42 : 60); motes.u.uAt.value.copy(cam.position); motes.o.visible = !still || true; }
   const draw = () => { look.time = time; look.render(scene, cam); };
   function settle() { for (let i = 0; i < 60; i++) step(.05); draw(); dirty = false; }
-  function loop(ms) { if (!alive) return; requestAnimationFrame(loop); if (document.hidden) { last = ms; return; } const gap = ms - last; last = ms; if (!W && !size()) return; if (still) { if (dirty || scrollY !== loop.s) { loop.s = scrollY; settle(); } return; } if (pin != null) return;
+  function loop(ms) { if (!alive) return; requestAnimationFrame(loop); if (document.hidden) { last = ms; return; } const gap = Math.max(0, ms - last); last = ms; if (!W && !size()) return; if (still) { if (dirty || scrollY !== loop.s) { loop.s = scrollY; settle(); } return; } if (pin != null) return;
     if (gap < 1500 && n++ > 25) { slow = slow * .92 + (gap > 27 ? 1 : gap > 19.5 ? .4 : -.12) * .08; if (slow > .55 && dpr > .4) { dpr = Math.max(.4, dpr * .8); slow = 0; size(); } else if (slow < -.115 && dpr < 1 && (loop.up || 0) < 3) { dpr = Math.min(1, dpr * 1.12); slow = 0; loop.up = (loop.up || 0) + 1; size(); } } step(Math.min(.05, gap / 1000)); draw(); }
   cv.addEventListener('webglcontextlost', () => { alive = false; root.classList.remove('js'); });
 

@@ -122,7 +122,7 @@ function begin() {
   }
 
   let before = 0, slow = 0, rq = 0; const redraw = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => { advance(.0, true); render(); }); };
-  function frame(now) { const raw = (now - before) / 1000; before = now; requestAnimationFrame(frame); if (document.hidden || (band && scrollY > H + 40)) return; advance(Math.min(.05, raw), false, Math.min(.5, raw)); render(); if (raw < 1.5) { if (raw > 1 / 34) slow += Math.min(raw, .5); else slow = Math.max(0, slow - raw * .5); if (slow > 1.6 && scale > .5) { slow = -2; scale = Math.max(.5, scale * .8); fit(); } } }
+  function frame(now) { const raw = Math.max(0, now - before) / 1000; before = now; requestAnimationFrame(frame); if (document.hidden || (band && scrollY > H + 40)) return; advance(Math.min(.05, raw), false, Math.min(.5, raw)); render(); if (raw < 1.5) { if (raw > 1 / 34) slow += Math.min(raw, .5); else slow = Math.max(0, slow - raw * .5); if (slow > 1.6 && scale > .5) { slow = -2; scale = Math.max(.5, scale * .8); fit(); } } }
   const ready = () => {
     if (!Object.values(P).every(done) && !pinned) return setTimeout(ready, 30);
     try { Object.values(P).forEach(use); fit(); } catch (e) { root.classList.remove('js', 'lit'); console.info('The light would not start, so the page is showing the words without it.', e.message); return; }

@@ -37,7 +37,7 @@ function compose() { press.begin(0, oy); for (const v of views) if (v.tex && nea
   for (const b of says) if (b.on && b.e.dataset.link !== undefined && b.tail) press.say({ ...b, m: b.mm }); for (const b of says) if (b.on && b.y + b.h > oy - 60 && b.y < oy + CH + 60) press.say(b.e.dataset.link !== undefined ? { ...b, tail: null } : { ...b, m: b.mm }); dirty = false; }
 
 /* the clock: things move on twos, the paper moves with the page */
-let was = 0, beat = 0, tris = 0; function frame(now) { requestAnimationFrame(frame); if (D.hidden || !press || pinned) return; const gap = now - was; was = now; if (gap < 1500) slow = slow * .95 + gap * .05; anchor();
+let was = 0, beat = 0, tris = 0; function frame(now) { requestAnimationFrame(frame); if (D.hidden || !press || pinned) return; const gap = Math.max(0, now - was); was = now; if (gap < 1500) slow = slow * .95 + gap * .05; anchor();
   if (held) { for (const v of views) if (v.scene && near(v) && !v.fresh) { if (v.age < 3) settle(v); draw(v); } if (dirty) compose(); return; }
   if (now - beat >= 82) { beat = now - Math.min(20, now - beat - 82); if (slow > 46 && sc > .75 && now > 6000) { sc = Math.max(.72, sc * .82); slow = 20; size(); } for (const v of views) { if (!v.scene || !near(v)) continue; if (seen(v)) { if (!v.age) S.sound('scratch'); step(v); draw(v); } else if (!v.fresh) draw(v); } if (S.hand?.touch && now - last.t > 2600) S.hand = null; }
   if (dirty) compose(); }

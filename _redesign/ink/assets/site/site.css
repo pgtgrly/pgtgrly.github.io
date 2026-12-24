@@ -13,7 +13,7 @@ main:focus { outline: none; }
 .js .front button { padding: .3em .75em; margin: 0; } .js main a { padding: .16em 0; } .js .row { margin-top: .85em; display: flex; flex-wrap: wrap; align-items: center; gap: .55em 1.5em; }
 .js main :focus-visible { outline: 3px solid var(--link); outline-offset: 5px; border-radius: 4px; } .js .night :focus-visible { outline-color: #fff; } .js main:focus-visible { outline: none; }
 .js h1 { left: 6vw; top: 8vh; font: 700 24vw/1 var(--hand); width: 88vw; pointer-events: none; } .js h1 span { display: block; }
-.js .how { left: 2.6vw; bottom: 3.6svh; width: 19em; font-size: 1.02em; } .taps { display: none; } @media (hover: none) { .taps { display: inline; } .keys { display: none; } }
+.js .how { left: 2.6vw; bottom: 3.6svh; width: min(19em, 27vw); font-size: 1.02em; } .taps { display: none; } @media (hover: none) { .taps { display: inline; } .keys { display: none; } }
 .js .big { left: 6vw; top: 13svh; width: 62vw; font-size: min(5.1vw, 10svh); line-height: 1.12; text-wrap: balance; }
 .js .night { left: 6vw; top: 9svh; width: 50vw; } .js .night h2 { font-size: min(3.9vw, 7.2svh); white-space: nowrap; } .js .night .lede { margin: .35em 0 .5em; } .js .night p:not(.lede, .row) { width: 25em; }
 .js .snow { left: 6vw; top: 61svh; width: 31vw; } .js .snow .lede { margin: .3em 0 .45em; }

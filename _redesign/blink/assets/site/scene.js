@@ -153,7 +153,7 @@ function tick(dt, blind) {
 }
 let drawn = -1; const paintOnce = () => { dirty = 2; tick(.016); };
 function adapt(raw) { if (still || document.hidden || raw > 1.5 || (soft && !dirty)) return; raw > 1 / 38 ? slow += Math.min(raw, .4) : slow = Math.max(0, slow - raw * .5); if (slow > 1.6 && look.scale > .4) { slow = -1; look.scale = Math.max(.4, look.scale * .8); if (look.scale < .7) look.samples = Math.min(2, look.samples); look.size(W, H, Math.min(devicePixelRatio, small ? 2 : 1.75)); dirty = 2; } }
-function frame(now) { const raw = (now - before) / 1000; before = now; if (!document.hidden) { tick(Math.min(.05, Math.max(0, raw))); adapt(raw); } requestAnimationFrame(frame); }
+function frame(now) { const raw = Math.max(0, now - before) / 1000; before = now; if (!document.hidden) { tick(Math.min(.05, Math.max(0, raw))); adapt(raw); } requestAnimationFrame(frame); }
 
 root.classList.add('lit'); await document.fonts?.ready; plan(); const at = v => { const k = clamp(Math.floor(v), 0, N - 1); caught = 0; times[k] = Math.round((v - Math.floor(v)) * 10); set(k); }; let wide = innerWidth; addEventListener('resize', () => { if (canvas.clientWidth === W && canvas.clientHeight === H) return; if (!plan()) return; set(Math.max(0, shown)); shoot(0); light(0); scene.updateMatrixWorld(); look.render(scene, cam); });
 window.world = { run(n) { for (let i = 0; i < n; i++) tick(.05, true); dirty = 2; tick(.016); }, get k() { return shown; }, times, blink, set, get lid() { return lid; }, catch() { caught = 1; set(shown); }, look, things };

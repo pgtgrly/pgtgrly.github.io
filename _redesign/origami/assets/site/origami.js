@@ -148,7 +148,7 @@ $('[data-sound]')?.addEventListener('click', e => { const on = sound.on ? false 
 
 /* running */
 let raf = 0, last = 0, left = 0, shown = false; function refresh() { if (!light || !shown) return; light.restart(); left = still || calm ? 40 : 0; wake(); }
-function frame(t) { raf = 0; if (document.hidden || !light) return; if (calm || still) { if (left > 0) { if (!light.seen) { step(0); } draw(true); left--; if (left) wake(); else done(); } return; } const gap = t - last; last = t; if (gap > 0 && gap < 1500) { slow = slow * .92 + gap * .08; if (slow > 26 && scale > .45 && t > 4000) { scale *= .82; slow = 16; size(); } } const d = Math.min(.05, gap / 1000 || .016); shake *= Math.exp(-d * 5); step(d); draw(); wake(); }
+function frame(t) { raf = 0; if (document.hidden || !light) return; if (calm || still) { if (left > 0) { if (!light.seen) { step(0); } draw(true); left--; if (left) wake(); else done(); } return; } const gap = Math.max(0, t - last); last = t; if (gap > 0 && gap < 1500) { slow = slow * .92 + gap * .08; if (slow > 26 && scale > .45 && t > 4000) { scale *= .82; slow = 16; size(); } } const d = Math.min(.05, gap / 1000 || .016); shake *= Math.exp(-d * 5); step(d); draw(); wake(); }
 const wake = () => { if (!raf && !pinned) raf = requestAnimationFrame(frame); }; let finished = false; const done = () => { if (!finished) { finished = true; document.title = title + ' ready'; if (!q.has('u') && !still) document.title = title; } };
 async function start() {
   light = new Light(canvas, { small: innerWidth < 700 }); light.picture('tFibre', fibre(), true); for (const s of ['front', 'back']) print(s, 0); size(); for (let i = 0; i < 200 && !light.ready(); i++) await new Promise(r => setTimeout(r, 16)); light.check();
