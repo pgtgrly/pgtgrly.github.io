@@ -1,0 +1,50 @@
+---
+layout: null
+---
+{% assign t = site.data.things %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#me">Skip to the words</a>
+<canvas class="view" aria-hidden="true"></canvas>
+<main>
+  <header class="stop intro" id="me" tabindex="-1"><div class="text">
+    <h1>{{ t.name }}</h1>
+    <p class="lede">{{ t.bio }}</p>
+    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+    <p class="note">Every piece looks at the room from its own side. Where you point, they agree. Click a piece to see behind things.</p>
+    <p class="moves"><button type="button" data-agree="Look from every side" aria-pressed="false">Look from one side</button></p>
+  </div></header>
+  <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="text">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
+    <p>{{ t.studio.about }}</p>
+    <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    <h3>{{ t.studio.next.name }}</h3>
+    <p>{{ t.studio.next.line }}</p>
+    <p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p>
+    <p class="moves"><button type="button" data-light>Light the fuse</button></p>
+  </div></section>
+  <section class="stop talks" id="talks" aria-labelledby="h-t"><div class="text">
+    <h2 id="h-t">Talks</h2>
+    <p>{{ t.talking }}</p>
+    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop work" id="work" aria-labelledby="h-w"><div class="text">
+    <h2 id="h-w">{{ t.job }}</h2>
+  </div></section>
+  <section class="stop writing" id="writing" aria-labelledby="h-b"><div class="text">
+    <h2 id="h-b">Writing</h2>
+    <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p><a href="/blog/">{{ t.say.posts }}</a></p>
+  </div></section>
+  <section class="stop links" id="links" aria-labelledby="h-l"><div class="text">
+    <h2 id="h-l">Elsewhere</h2>
+    <ul class="row">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+  </div></section>
+</main>
+<script type="module" src="/assets/site/main.js"></script>
+</body>
+</html>
