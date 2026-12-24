@@ -6,7 +6,7 @@ import { write, ink, GLYPH } from './kit/strokes.js';
 import words from './words.js';
 { const G = GLYPH.G[1][0]; GLYPH.G = [.87, [G.slice(0, -2), [[.87, 0], [.87, .46], [.53, .46]]]]; } // wood type wants a G with a foot
 
-const root = document.documentElement, qs = new URLSearchParams(location.search), band = document.querySelector('.porthole canvas'), pinned0 = qs.has('u') ? +qs.get('u') : null, still = qs.has('still'), calm = still || matchMedia('(prefers-reduced-motion: reduce)').matches, N = 7, TAN = .38, TAU = Math.PI * 2;
+const root = document.documentElement, qs = new URLSearchParams(location.search), band = document.querySelector('.porthole canvas'), pinned0 = qs.has('u') ? +qs.get('u') : null, still = qs.has('still'), calm = still || matchMedia('(prefers-reduced-motion: reduce)').matches, N = 7, TAN = .38, TAU = Math.PI * 2; if (band?.dataset.level === 'post') band.dataset.level = [2, 4, 6][[...band.dataset.title].length % 3]; 
 const canvas = band || document.querySelector('.view'), stops = [...document.querySelectorAll('.stop')], $ = s => document.querySelector(s), mod = g => ((g % N) + N) % N, INKS = [[.86, .155, .030], [.035, .150, .500], [.020, .300, .190], [.50, .040, .190], [.80, .380, .015]];
 
 function begin() {
