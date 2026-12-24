@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -13,37 +12,33 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="front" id="top">
 <a class="skip" href="#tinker">Skip to the jobs</a>
 <canvas class="clock" data-clock="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="job" data-job="0">
   <h1>Pranav Garg</h1>
   <div class="plate" data-plate="bio"><p>{{ t.bio }}</p></div>
   <div class="plate" data-plate="how"><p class="moves"><span class="wide">It keeps your time.</span> Turn the minute hand, wind the key, or pull a rope.</p><p class="moves tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-now>Back to now</button></p></div>
-  <nav class="ropes" aria-label="Jobs"><a href="#tinker" data-rope="1">About</a><a href="#studio" data-rope="2">Studio</a><a href="#words" data-rope="3">New game</a><a href="#talks" data-rope="4">Talks</a><a href="#writing" data-rope="5">Writing</a><a href="#hello" data-rope="6">Say hello</a></nav>
+  <nav class="ropes" aria-label="Jobs"><a href="#tinker" data-rope="1">About</a><a href="#studio" data-rope="2">Studio</a><a href="#talks" data-rope="3">Talks</a><a href="#writing" data-rope="4">Writing</a><a href="#hello" data-rope="5">Say hello</a></nav>
 </header>
 <main id="jobs">
   <section class="job" data-job="1" id="tinker" aria-labelledby="h1"><div class="leaves">
     <div class="leaf"><h2 id="h1">The tinkerer</h2><p>{{ t.bio }}</p></div>
-    <div class="leaf"><p>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p><p class="due" data-due="1">Runs on the hour.</p></div>
+    <div class="leaf"><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p class="due" data-due="1">Runs on the hour.</p></div>
   </div></section>
-  <section class="job" data-job="2" id="studio" aria-labelledby="h2"><div class="leaves">
-    <div class="leaf"><img src="/assets/site/studio-mark.svg" width="64" height="64" alt=""><h2 id="h2">{{ t.studio.name | replace: " ", "<br>" }}</h2><p class="big">{{ t.studio.line | join: "<br>" }}</p></div>
-    <div class="leaf"><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">Visit the studio</a></p><p class="due" data-due="2">It never runs on time.</p></div>
+  <section class="job" data-job="2" id="studio" aria-labelledby="h2"><div class="leaves flap">
+    <div class="leaf"><img src="/assets/site/studio-mark.svg" width="64" height="64" alt=""><h2 id="h2">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
+    <div class="leaf"><h3>{{ t.studio.next.name }}</h3><p class="big">{{ t.studio.next.line }}</p><p>{{ t.studio.next.when }}. <a href="{{ t.studio.next.url }}">See the game</a></p><p class="due" data-due="2">It never runs on time.</p></div>
   </div></section>
-  <section class="job" data-job="3" id="words" aria-labelledby="h3"><div class="leaves">
-    <div class="leaf"><h2 id="h3">{{ t.studio.next.name }}</h2><p class="big">{{ t.studio.next.line }}</p></div>
-    <div class="leaf"><p>{{ t.studio.next.text }}</p><p>{{ t.studio.next.when }}.</p><p><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a></p></div>
-  </div></section>
-  <section class="job" data-job="4" id="talks" aria-labelledby="h4"><div class="leaves">
-    <div class="leaf"><h2 id="h4">Talks</h2>{% for k in t.talks limit: 1 %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></p>{% endfor %}</div>
+  <section class="job" data-job="3" id="talks" aria-labelledby="h3"><div class="leaves">
+    <div class="leaf"><h2 id="h3">Talks</h2>{% for k in t.talks limit: 1 %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></p>{% endfor %}</div>
     <div class="leaf">{% for k in t.talks offset: 1 %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></p>{% endfor %}</div>
   </div></section>
-  <section class="job" data-job="5" id="writing" aria-labelledby="h5"><div class="leaves">
-    <div class="leaf"><h2 id="h5">Writing</h2>{% for q in site.posts limit: 2 %}<p><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></p>{% endfor %}</div>
-    <div class="leaf">{% for q in site.posts limit: 3 offset: 2 %}<p><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></p>{% endfor %}<p class="all"><a href="/blog/">All posts</a></p></div>
+  <section class="job" data-job="4" id="writing" aria-labelledby="h4"><div class="leaves">
+    <div class="leaf"><h2 id="h4">Writing</h2>{% for q in site.posts limit: 2 %}<p><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></p>{% endfor %}</div>
+    <div class="leaf">{% for q in site.posts limit: 3 offset: 2 %}<p><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></p>{% endfor %}<p class="all"><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
   </div></section>
-  <section class="job" data-job="6" id="hello" aria-labelledby="h6"><div class="leaves">
-    <div class="leaf"><h2 id="h6">Say hello</h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% unless forloop.last %}<br>{% endunless %}{% endfor %}</p></div>
-    <div class="leaf"><p class="big"><a href="/files/resume.pdf">Résumé</a><br><a href="/blog/">Blog</a><br><a href="#top">Back to now</a></p></div>
+  <section class="job" data-job="5" id="hello" aria-labelledby="h5"><div class="leaves">
+    <div class="leaf"><h2 id="h5">Say hello</h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% unless forloop.last %}<br>{% endunless %}{% endfor %}</p></div>
+    <div class="leaf"><p class="big"><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><br><a href="/blog/">{{ site.data.things.say.blog }}</a><br><a href="#top">Back to now</a></p></div>
   </div></section>
 </main>
 <p class="vh" role="status" data-live></p>
