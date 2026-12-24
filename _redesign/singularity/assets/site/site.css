@@ -22,3 +22,9 @@ html:not(.js) .space { display: none; } html:not(.js) .front::before { content: 
 .out .act.mid .copy { visibility: hidden; }
 @media (max-aspect-ratio: 8/10) { .lit .front .words .big { position: static; width: auto; height: auto; clip-path: none; overflow: visible; white-space: normal; font: 600 clamp(2.4rem, 11vw, 5rem)/1 var(--head); letter-spacing: -.035em; } }
 @media (max-width: 46rem) { .copy { top: calc(100svh - var(--h, 17rem) - 4.4rem); margin-top: calc(100svh - var(--h, 17rem) - 4.4rem); } }
+/* the studio and its next game, in one place */
+.studio h2 { font-size: 1.75rem; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; margin: 0; text-shadow: 0 0 1.2em #040509, 0 0 .4em #040509; } .studio h2 img { display: inline-block; vertical-align: -.42em; margin-right: .2rem; } .studio h3 { font-size: 1.45rem; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; margin: 1.3rem 0 0; text-shadow: 0 0 1.2em #040509; } .studio h3 + p { margin-top: .35rem; } .studio .copy { max-width: 29rem; }
+@media (max-width: 46rem) { .studio h2 { font-size: clamp(1.15rem, 5.9vw, 1.6rem); white-space: nowrap; } .studio h2 img { width: 34px; height: 34px; } .studio h3 { font-size: 1.25rem; margin-top: .8rem; } .studio .copy > * + * { margin-top: .5rem; } .studio .copy > h3 { margin-top: .9rem; } }
+@media (max-width: 46rem) and (max-height: 44rem) { .studio .more { display: none; } .studio .copy { font-size: .95rem; line-height: 1.35; } }
+.studio h3 + p a { display: inline-block; }
+.fuse { display: block; min-height: 1.5em; }
