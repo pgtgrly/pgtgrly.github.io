@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -13,7 +12,7 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="front" id="top">
 <a class="skip" href="#talks">Skip to the words</a>
 <canvas class="room" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <div class="hands" role="group" aria-label="The room"><button type="button" data-lights aria-pressed="false">Lights on</button><button type="button" data-blink>Blink</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <header class="part hero"><div class="plot">
   <h1 class="torn" data-tear="PRANAV|GARG">Pranav Garg</h1>
@@ -24,21 +23,21 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
   <section class="part talks" id="talks" aria-labelledby="h1"><div class="plot">
     <h2 class="torn" id="h1" data-tear="TALKS">Talks</h2>
     <ul class="frames">{% for k in t.talks %}<li data-on="frame"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
-    <div class="say"><p class="big"><span>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</span></p></div>
+    <div class="say"><p class="big"><span>{{ site.data.things.job }} {{ site.data.things.talking }}</span></p></div>
   </div></section>
   <section class="part studio" id="studio" aria-labelledby="h2"><div class="plot">
-    <h2 class="torn" id="h2" data-tear="damaged|CronJob|Studios">{{ t.studio.name }}</h2>
+    <h2 class="torn" id="h2" data-tear="{{ site.data.things.studio.name | replace: 'CronJob ', '|CronJob|' }}">{{ t.studio.name }}</h2>
     <div class="say"><p class="big"><span>{{ t.studio.line | join: " " }}</span></p><p><span>{{ t.studio.about }}</span></p>
       <h3><span><a href="{{ t.studio.next.url }}">{{ t.studio.next.name }}</a></span></h3><p class="after"><span>is the next one. <em>{{ t.studio.next.line }}</em> {{ t.studio.next.when }}.</span></p>
-      <p><span><a href="{{ t.studio.url }}">Visit the studio</a> <button type="button" data-boom>Let it go off</button></span></p></div>
+      <p><span><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" data-boom>Let it go off</button></span></p></div>
   </div></section>
   <section class="part writing" id="writing" aria-labelledby="h3"><div class="plot">
     <h2 class="torn" id="h3" data-tear="WRITING">Writing</h2>
-    <ul class="papers">{% for q in site.posts limit: 5 %}<li data-on="paper"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="all" data-on="paper"><a href="/blog/">All posts</a></li></ul>
+    <ul class="papers">{% for q in site.posts limit: 5 %}<li data-on="paper"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="all" data-on="paper"><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul>
   </div></section>
   <section class="part hello" id="hello" aria-labelledby="h4"><div class="plot">
     <h2 class="torn" id="h4" data-tear="HELLO">Hello</h2>
-    <div class="say"><p class="big"><span data-last>Whatever is making that shadow is behind you.</span></p><p class="links"><span>{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a> <a href="/blog/">Blog</a></span></p><p><span><button type="button" data-lights aria-pressed="false">Lights on</button> <a href="#top">Back to the start</a></span></p></div>
+    <div class="say"><p class="big"><span data-last>Whatever is making that shadow is behind you.</span></p><p class="links"><span>{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a></span></p><p><span><button type="button" data-lights aria-pressed="false">Lights on</button> <a href="#top">Back to the start</a></span></p></div>
   </div></section>
 </main>
 <p class="heard" aria-hidden="true"></p>
