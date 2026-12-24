@@ -1,2 +1,4 @@
 theme_color: "#6f1a12"
 og_alt: "Pranav Garg written as a sikku kolam: rice flour lines looping round dots on a red oxide floor."
+early: live   # set on <html> before the first paint, so the page does not jump when the script starts
+hold: true    # its script sets heights; show the page once it has

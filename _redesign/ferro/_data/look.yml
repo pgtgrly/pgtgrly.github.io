@@ -1,2 +1,4 @@
 theme_color: "#ff7a1a"
 og_alt: "Pranav Garg, spelled in the glossy black spikes of a magnetic liquid on a flat orange tray."
+early: wet   # set on <html> before the first paint, so the page does not jump when the script starts
+gl: true      # only where there is WebGL 2

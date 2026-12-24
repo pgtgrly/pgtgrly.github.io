@@ -153,6 +153,7 @@ function start() {
   const stage = document.createElement('canvas'); stage.className = 'wall'; stage.setAttribute('aria-hidden', 'true');
   const gl = stage.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   const panes = [...document.querySelectorAll('[data-light]')].map(el => ({ el, spot: el.querySelector('.spot') || el, lines: el.dataset.light.split('|'), emblem: el.dataset.emblem }));
+  root.classList.remove('sun');
   if (!panes.length || panes.some(p => !lit(p.lines.join('')))) return;
   const narrow = matchMedia('(max-width: 46rem)');
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) return plain(panes, narrow.matches);

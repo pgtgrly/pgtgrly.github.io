@@ -253,7 +253,7 @@ function flat(el, lines, paint) {
 /* ---------- the front page ---------- */
 function walkThrough(canvas) {
   const secs = [...document.querySelectorAll('[data-word]')], spots = STOPS.slice(0, secs.length).map(station), tanV = .47;
-  let stage; try { stage = new Stage(canvas); } catch (e) { root.classList.add('flat'); for (const s of secs) flat(s.querySelector('h1,h2'), fix(s.dataset.word).split('/'), s.dataset.paint || 'white'); return; }
+  let stage; try { stage = new Stage(canvas); } catch (e) { root.classList.remove('solid'); root.classList.add('flat'); for (const s of secs) flat(s.querySelector('h1,h2'), fix(s.dataset.word).split('/'), s.dataset.paint || 'white'); return; }
   root.classList.add('solid'); if (CALM) root.classList.add('calm');
   const plan = document.querySelector('[data-plan]'), off = document.querySelector('[data-off]');
   let vw = 0, vh = 0, tops = [], copyTop = [], u = -1, lean = CALM ? [0, 0] : [-9, 4], want = [0, 0], held = 0, vel = [0, 0], dirty = true, quality = 1, slow = 0, last = 0, begin = performance.now();

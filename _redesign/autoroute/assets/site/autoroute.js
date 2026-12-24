@@ -79,7 +79,7 @@ function start() {
   const root = document.documentElement, mast = document.querySelector('.inner .mast'); for (const h of document.querySelectorAll('[data-etch]')) etch(h);
   if (mast) { mast.insertAdjacentHTML('afterbegin', '<canvas class="board" aria-hidden="true"></canvas>'); mast.querySelector('.meta').dataset.chip = 'meta'; mast.querySelector('.meta').dataset.pins = 'rb'; }
   const cv = document.querySelector('canvas.board'); let lamp = null; try { lamp = cv && new Lamp(cv); } catch (e) { console.error(e); }
-  const gold = [...document.querySelectorAll('[data-gold], .inner [data-title]')]; const flat = lamp?.gl ? null : cv?.getContext('2d', { alpha: false }); if (!cv || (!lamp?.gl && !flat)) { for (const g of gold) etch(g, 1.35); matrix(); return; }
+  const gold = [...document.querySelectorAll('[data-gold], .inner [data-title]')]; const flat = lamp?.gl ? null : cv?.getContext('2d', { alpha: false }); if (!cv || (!lamp?.gl && !flat)) { root.classList.remove('live'); for (const g of gold) etch(g, 1.35); matrix(); return; }
   root.classList.add('live'); matrix();
   const map = document.createElement('canvas'), mc = flat || map.getContext('2d', { alpha: false }), glow = document.createElement('canvas'), gc = glow.getContext('2d', { alpha: false });
   let G = 10, W = 0, H = 0, vw = 0, vh = 0, q = Math.min(devicePixelRatio || 1, 1.75), R = null, chips = [], nets = [], letters = [], queue = [], dirty = true, maskNow = MASKS.purple.slice(), maskTo = MASKS.purple, lx = .3, ly = -.1, tx = .3, ty = -.1, flow = 0, last = 0, lastY = -1, ms = 0;

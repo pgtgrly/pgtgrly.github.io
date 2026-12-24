@@ -1,2 +1,4 @@
 theme_color: "#a4dfc4"
 og_alt: "A marble run on a mint-green pegboard. Chrome marbles roll along painted rails and ring the hanging steel letters of Pranav Garg."
+early: live   # set on <html> before the first paint, so the page does not jump when the script starts
+hold: true    # its script sets heights; show the page once it has

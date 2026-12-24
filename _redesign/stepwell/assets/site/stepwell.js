@@ -211,5 +211,5 @@ if (host) try {
     addEventListener('pointerdown', e => { if (e.target.closest('a, button, .slab')) return; const p = onWater(e.clientX, e.clientY); if (p) drop(p[0], p[1], 1.5); }, { passive: true });
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('well'); canvas.remove(); });
     window.__well = { state: () => ({ cam, drops: [...drops].filter((v, i) => i % 4 === 3 && v > 0).length, q, W, Hh, verts: geo.all }), onWater, ready: true };
-  } else root.classList.add('dry');
+  } else { root.classList.add('dry'); root.classList.remove('well'); }
 } catch (e) { canvas.remove(); root.classList.add('dry'); root.classList.remove('well'); if (gl) console.error(e); }

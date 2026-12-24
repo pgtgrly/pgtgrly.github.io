@@ -1,2 +1,3 @@
 theme_color: "#cfe8de"
 og_alt: "Pranav Garg engraved in fine green lines like the lettering on a banknote, over a lace of guilloche running from sea green to violet."
+early: cut   # set on <html> before the first paint, so the page does not jump when the script starts

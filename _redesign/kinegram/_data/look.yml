@@ -1,2 +1,3 @@
 theme_color: "#0b0b0b"
 og_alt: "Pranav Garg in heavy black letters over a turning orange sunburst, seen through a sheet of black bars that makes the picture move."
+early: kine   # set on <html> before the first paint, so the page does not jump when the script starts

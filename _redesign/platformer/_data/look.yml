@@ -1,2 +1,3 @@
 theme_color: "#ffffff"
 og_alt: "Pranav Garg in ballpoint bubble letters on ruled notebook paper, with a small doodle person standing on the letters."
+early: drawn   # set on <html> before the first paint, so the page does not jump when the script starts

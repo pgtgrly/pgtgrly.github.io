@@ -1,2 +1,3 @@
 theme_color: "#f0a944"
 og_alt: "Pranav Garg in punched leather letters beside a jointed leather shadow puppet turning gears, on a lamplit cotton sheet."
+early: lit   # set on <html> before the first paint, so the page does not jump when the script starts

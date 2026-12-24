@@ -57,3 +57,5 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .07
 .foot { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; margin-top: 3.5rem; }
 .foot a { padding: .5rem 0; }
 @media (max-width: 34rem) { .posts li { grid-template-columns: 1fr; } }
+/* a design that works out its own sizes stays hidden for the moment that takes, rather than jumping */
+.hold body > * { visibility: hidden; }

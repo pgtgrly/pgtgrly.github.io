@@ -1,2 +1,4 @@
 theme_color: "#a0dbd7"
 og_alt: "The name Pranav Garg built as two rows of apartment-block letters on a small isometric street with autorickshaws, buses and people."
+early: live   # set on <html> before the first paint, so the page does not jump when the script starts
+hold: true    # its script sets heights; show the page once it has

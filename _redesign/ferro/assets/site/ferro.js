@@ -153,7 +153,7 @@ function start() {
   for (const h of document.querySelectorAll('[data-flat]')) letter(h);
   for (const h of document.querySelectorAll('[data-title]')) if (!h.querySelector('[data-magnet]')) letter(h);
   let tray = null; try { tray = canvas && mags.length ? new Tray(canvas) : null; } catch (e) { console.error(e); }
-  if (!tray?.gl) { root.classList.add('flat'); for (const m of mags) if (m.dataset.magnet === 'text') { m.style.height = 'auto'; letter(m, +m.dataset.weight || 23); } else m.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${SHAPES[m.dataset.magnet].ops.map(([d, w, cut]) => { const c = cut ? '#ff7a1a' : '#0b0a0c'; return w ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>` : `<path d="${d}" fill="${c}"/>`; }).join('')}</svg>`; return; }
+  if (!tray?.gl) { root.classList.remove('wet'); root.classList.add('flat'); for (const m of mags) if (m.dataset.magnet === 'text') { m.style.height = 'auto'; letter(m, +m.dataset.weight || 23); } else m.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${SHAPES[m.dataset.magnet].ops.map(([d, w, cut]) => { const c = cut ? '#ff7a1a' : '#0b0a0c'; return w ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>` : `<path d="${d}" fill="${c}"/>`; }).join('')}</svg>`; return; }
   root.classList.add('wet');
   let A = 0, T = 0, vw = 0, vh = 0, scenes = [], N = 0, P = [], buf = new Float32Array(0), quality = Math.min(devicePixelRatio || 1, 1.5), awake = 0, last = 0, sy = top(), slow = 0, frames = 0;
   const mouse = { x: -9999, y: -9999, on: 0, down: 0, want: 0, lx: 0, ly: 0 };

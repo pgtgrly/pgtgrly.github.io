@@ -187,7 +187,7 @@ function start() {
   for (const h of document.querySelectorAll('[data-title]')) letter(h, C.white, C.brick);
   const cv = document.querySelector('canvas[data-book]'), root = document.documentElement; if (!cv) return;
   const secs = [...document.querySelectorAll('[data-spread]')]; let P = null; try { P = new Paper(cv); } catch (e) { console.error(e); }
-  if (!P?.gl) { root.classList.add('flat'); secs.forEach((s, i) => { seed = 7; if (BOOK[i]) { const d = document.createElement('div'); d.className = 'cut'; d.innerHTML = flatten(BOOK[i]); s.prepend(d); } }); return; }
+  if (!P?.gl) { root.classList.remove('popped'); root.classList.add('flat'); secs.forEach((s, i) => { seed = 7; if (BOOK[i]) { const d = document.createElement('div'); d.className = 'cut'; d.innerHTML = flatten(BOOK[i]); s.prepend(d); } }); return; }
   root.classList.add('popped'); seed = 7; const gl = P.gl;
   /* cut everything out */
   const spreads = BOOK.map(b => ({ ...b, parts: b.make().map(p => { if (p.k === 'orb') return { ...p, ball: [0, 1, 2].map(() => P.mesh(build([S(C.white, ring(0, 0, .085, .085, 24))]))), stem: P.mesh(build([S(C.straw, rect(.0, -.02, .1, .04))])) }; if (p.k === 'p') return { ...p, m: P.mesh(build(p.art)) }; const q = { ...p, l: P.mesh(build(p.art, -1)), r: P.mesh(build(p.art, 1)) }; for (const n of ['slide', 'front']) if (p[n]) q[n] = [P.mesh(build(p[n], -1)), P.mesh(build(p[n], 1))]; if (p.arm) q.hand = P.mesh(build([S(C.teal, [[-.03, 0], [.03, 0], [.026, .2], [-.026, .2]]), S(C.blush, ring(0, .22, .034, .036, 14), 1)])); return q; }) }));

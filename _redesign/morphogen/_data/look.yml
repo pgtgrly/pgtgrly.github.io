@@ -1,2 +1,4 @@
 theme_color: "#a5ecdf"
 og_alt: "Pranav Garg, grown out of coral by a reaction-diffusion simulation."
+early: live   # set on <html> before the first paint, so the page does not jump when the script starts
+gl: true      # only where there is WebGL 2

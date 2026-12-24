@@ -1,2 +1,3 @@
 theme_color: "#ffc61a"
 og_alt: "The back of an Indian lorry painted in yellow, red and blue enamel, with peacocks, lotuses, tassels and the name Pranav Garg in hand-lettered signwriting."
+early: driving   # set on <html> before the first paint, so the page does not jump when the script starts

@@ -1,2 +1,4 @@
 theme_color: "#9f1850"
 og_alt: "The name Pranav Garg written in sunlight on a pink plaster wall, focused by a rippled sheet of glass."
+early: sun   # set on <html> before the first paint, so the page does not jump when the script starts
+gl: true      # only where there is WebGL 2

@@ -129,7 +129,7 @@ void main() {
 /* ---------- the sheet ---------- */
 const cv = $('canvas.hide'), gl = cv && cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 const floatOK = gl && gl.getExtension('EXT_color_buffer_float'), halfOK = gl && !floatOK && gl.getExtension('EXT_color_buffer_half_float');
-if (gl && (floatOK || halfOK)) start(); 
+if (gl && (floatOK || halfOK)) start(); else root.classList.remove('live');
 
 function prog(fs) {
   const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }

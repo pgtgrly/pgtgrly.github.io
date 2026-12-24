@@ -20,6 +20,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.png">
 <link rel="alternate" type="application/atom+xml" title="{{ site.title }}: blog" href="{{ site.url }}/blog/feed.xml">
+{%- assign early = site.data.look.early -%}{%- if page.url != "/" and page.url != "/index.html" %}{% assign early = site.data.look.early_inner %}{% endif -%}
+{%- if early %}
+<script>(function (d, c, up) { if (!('noModule' in HTMLScriptElement.prototype){% if site.data.look.gl %} || !window.WebGL2RenderingContext{% endif %}) return; d.classList.add(c);{% if site.data.look.hold %} d.classList.add('hold'); addEventListener('DOMContentLoaded', function () { d.classList.remove('hold'); });{% endif %} addEventListener('error', function (e) { if (up && /\/assets\/site\//.test(e.filename || (e.target && e.target.src))) d.classList.remove(c); }, true); addEventListener('load', function () { up = 0; }); })(document.documentElement, '{{ early }}', 1)</script>
+{%- endif %}
 <link rel="stylesheet" href="/assets/site/base.css">
 <link rel="stylesheet" href="/assets/site/site.css">
 {% include analytics.html %}

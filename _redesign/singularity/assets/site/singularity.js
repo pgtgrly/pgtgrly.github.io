@@ -100,7 +100,7 @@ const small = () => innerWidth < 864;
 // hole across and down the window, distance, tilt of the disc from face on, roll, how far the sky has turned
 const KEYS = { far: [.785, .45, 38, 79, -15, 0], magnetmob: [.29, .5, 27, 74, 14, 52], drizzl: [.73, .5, 23, 85, -9, 95], afterarc: [.29, .5, 20, 58, 24, 140], lexora: [.74, .5, 18, 86, 10, 185], talks: [.26, .52, 16, 78, -20, 228], writing: [.77, .5, 14, 70, 12, 268] };
 const SMALL = { far: [.5, .49, 100, 77, -15, 0], magnetmob: [.5, .27, 38, 74, 14, 52], drizzl: [.5, .27, 36, 85, -9, 95], afterarc: [.5, .27, 34, 58, 24, 140], lexora: [.5, .27, 32, 86, 10, 185], talks: [.5, .19, 36, 78, -20, 228], writing: [.5, .15, 40, 70, 12, 268] };
-if (gl) begin();
+if (gl) begin(); else root.classList.remove('live');
 
 function begin() {
   root.classList.add('live'); gl.bindVertexArray(gl.createVertexArray()); const aniso = gl.getExtension('EXT_texture_filter_anisotropic');

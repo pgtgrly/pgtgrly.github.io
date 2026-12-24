@@ -1,2 +1,4 @@
 theme_color: "#8fd0ea"
 og_alt: "A pink sandstone stepwell seen from its rim, zigzag stairs falling to green water, with Pranav Garg in tall white letters along the far edge."
+early: well   # set on <html> before the first paint, so the page does not jump when the script starts
+gl: true      # only where there is WebGL 2

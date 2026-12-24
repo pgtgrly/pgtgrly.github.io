@@ -229,7 +229,7 @@ const DEPTH = LEVELS.map((_, i) => { let m = 1; for (let j = 1; j <= i; j++) m /
 const root = document.documentElement, still = new URLSearchParams(location.search).has('still'), calm = still || matchMedia('(prefers-reduced-motion: reduce)').matches; frozen = still;
 const stops = [...document.querySelectorAll('[data-stop]')], canvas = document.createElement('canvas'); titles = [...document.querySelectorAll('[data-title-of]')].slice(0, 4).map(e => [e.textContent.trim(), e.dataset.titleOf]).filter(([t, d]) => lit(t.replace(/ /g, '')) && lit(d));
 const mast = document.querySelector('[data-title]');
-if (stops.length === N && canvas.getContext('2d')) front(); else if (mast) inner();
+if (stops.length === N && canvas.getContext('2d')) front(); else { root.classList.remove('deep'); if (mast) inner(); }
 
 function fit(c, w, h, cap) { const d = Math.min(devicePixelRatio || 1, cap); if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } return d; }
 function front() {
