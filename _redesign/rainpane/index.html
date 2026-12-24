@@ -1,0 +1,46 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/glass.js"><link rel="modulepreload" href="/assets/site/drops.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the words</a>
+<canvas class="pane" data-pane="page" aria-hidden="true"></canvas>
+<header class="part" data-part="0"><div class="glass">
+  <nav class="top" data-text aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1 class="write name" data-write="PRANAV|GARG">Pranav Garg</h1>
+  <div class="note" data-text><p class="big">{{ t.bio }}</p><p class="tools">Write on the glass with your finger. Scroll, and the night goes by. <button type="button" data-breathe>Breathe on it</button> <button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
+</div></header>
+<main>
+  <section class="part right" data-part="1" id="work" aria-labelledby="h1"><div class="glass">
+    <h2 class="write" id="h1" data-write="DAY JOB">Day job</h2><div class="doodle" data-doodle="lens"></div>
+    <div class="note" data-text><p class="big">{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
+  </div></section>
+  <section class="part long" data-part="2" id="studio" aria-labelledby="h2"><div class="glass">
+    <h2 class="write" id="h2" data-write="{{ site.data.things.studio.name | replace: 'CronJob ', '|CronJob|' }}">{{ t.studio.name }}</h2><div class="doodle" data-doodle="hole"></div>
+    <div class="note" data-text><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p>
+      <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} <span class="when">{{ t.studio.next.when }}.</span></p>
+      <p class="tools"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <a href="{{ t.studio.next.url }}">See the game</a> <button type="button" data-boom>Touch the sign</button></p></div>
+  </div></section>
+  <section class="part right" data-part="3" id="talks" aria-labelledby="h3"><div class="glass">
+    <h2 class="write" id="h3" data-write="TALKS">Talks</h2><div class="doodle" data-doodle="mic"></div>
+    <div class="note" data-text><ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+  </div></section>
+  <section class="part" data-part="4" id="writing" aria-labelledby="h4"><div class="glass">
+    <h2 class="write" id="h4" data-write="WRITING">Writing</h2><div class="doodle" data-doodle="umbrella"></div>
+    <div class="note" data-text><ul class="list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul></div>
+  </div></section>
+  <section class="part" data-part="5" id="hello" aria-labelledby="h5"><div class="glass">
+    <h2 class="write" id="h5" data-write="HELLO">Hello</h2><div class="doodle" data-doodle="sun"></div>
+    <div class="note" data-text><p class="big links">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a> <a href="#top">Back to the evening</a></p></div>
+  </div></section>
+</main>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>
