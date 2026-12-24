@@ -25,7 +25,7 @@ export function distance(strokes) { const seg = []; for (const s of strokes) for
 
 // paint written letters on a flat canvas, with square corners and feet cut level. t is what write() returned for height 1; it is centred on cx,cy
 export function ink(x, t, cx, cy, sx, sy, width) {
-  const H = width / 2, far = width * 1.6; x.save(); x.beginPath(); x.rect(cx - t.box.w * sx, cy - sy / 2 - H, t.box.w * sx * 2, sy + width); x.clip(); x.lineWidth = width; x.lineCap = 'butt'; x.lineJoin = 'miter';
+  const H = width / 2, far = width * 1.6; x.save(); x.beginPath(); x.rect(cx - t.box.w * sx - width, cy - sy / 2 - H, (t.box.w * sx + width) * 2, sy + width); x.clip(); x.lineWidth = width; x.lineCap = 'butt'; x.lineJoin = 'miter';
   for (const [k, s] of t.strokes.entries()) {
     x.miterLimit = 'GCS'.includes(t.letters[t.of[k]].c) ? 1.7 : 9; const p = s.map(([a, b]) => [cx + a * sx, cy - b * sy]), n = p.length; if (n < 2) continue; const shut = Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) < .5;
     // an end that stands on the baseline or touches the top runs on past it, and the clip cuts it flat
