@@ -1,0 +1,13 @@
+// Puts a block of ordinary HTML exactly onto a poster, a board or a sheet of paper, whatever the camera does.
+import { M, smooth } from './gl.js';
+export class Print {
+  // m: where the paper is, with its low left corner at 0, 0. w and h in metres, px: how many pixels of text fill one metre
+  constructor(el, s) { this.el = el; this.stop = el.closest('.stop'); this.set(s); }
+  set(s) { Object.assign(this, { pad: .07 }, s); const { el, w, h, px, pad } = this, p = this.p = pad * Math.min(w, h) + .02; this.W = Math.round((w - p * 2) * px); this.H = Math.round((h - p * 2) * px); el.style.width = this.W + 'px'; el.style.height = 'auto'; let u = this.big || 1.45; el.style.setProperty('--u', u); for (let i = 0; i < 60 && (el.offsetHeight > this.H || el.scrollWidth > this.W + 1); i++) el.style.setProperty('--u', (u *= .965).toFixed(3)); this.eh = el.offsetHeight; this.u = u; return this; }
+  place(view, vp, W, H, u) {
+    const el = this.el, k = 1 - smooth(.26, .42, Math.abs(u - this.at)); let ok = k > .01; const p = this.p, y1 = this.h - p - (this.mid ? (this.H - this.eh) / 2 / this.px : 0), y0 = y1 - this.eh / this.px, P = ok ? [[p, y1], [this.w - p, y1], [this.w - p, y0], [p, y0]].map(([x, y]) => { const a = M.point(this.m, [x, y, .012]), q = M.point(vp, a); if (q[3] < .3) ok = false; return [(q[0] * .5 + .5) * W, (.5 - q[1] * .5) * H]; }) : 0;
+    const on = ok && k > .5; if (this.on !== on) { this.on = on; el.classList.toggle('on', on); } if (!ok) { if (el.style.opacity !== '0') el.style.opacity = '0'; return; } const [a, b, d, e] = P, EW = this.W, EH = this.eh;
+    const dx1 = b[0] - d[0], dx2 = e[0] - d[0], sx = a[0] - b[0] + d[0] - e[0], dy1 = b[1] - d[1], dy2 = e[1] - d[1], sy = a[1] - b[1] + d[1] - e[1], D = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / D, h = (dx1 * sy - sx * dy1) / D;
+    el.style.transform = `matrix3d(${[(b[0] - a[0] + g * b[0]) / EW, (b[1] - a[1] + g * b[1]) / EW, 0, g / EW, (e[0] - a[0] + h * e[0]) / EH, (e[1] - a[1] + h * e[1]) / EH, 0, h / EH, 0, 0, 1, 0, a[0], a[1], 0, 1].map(v => v.toFixed(8)).join()})`; el.style.opacity = k.toFixed(3);
+  }
+}
