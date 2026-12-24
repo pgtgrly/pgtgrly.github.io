@@ -1,0 +1,4 @@
+<script>
+// The coat stand in the doorway comes a little nearer each time you look away: when it's off the top of the screen, or when you're in another tab.
+(function () { var d = document.querySelector('.hall .doorway'), n = 0; if (!d || !window.IntersectionObserver) return; var g = d.children[6]; g.style.transformOrigin = '110px 280px'; var near = function () { n = Math.min(n + 1, 5); g.style.transform = 'translateY(' + n * 9 + 'px) scale(' + (1 + n * .22) + ')'; }; new IntersectionObserver(function (e) { if (!e[0].isIntersecting) near(); }).observe(d); document.addEventListener('visibilitychange', function () { if (document.hidden) near(); }); })();
+</script>

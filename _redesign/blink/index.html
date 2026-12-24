@@ -1,0 +1,50 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/props.js"><link rel="modulepreload" href="/assets/site/words.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#talks">Skip to the words</a>
+<canvas class="room" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<div class="hands" role="group" aria-label="The room"><button type="button" data-lights aria-pressed="false">Lights on</button><button type="button" data-blink>Blink</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<header class="part hero"><div class="plot">
+  <h1 class="torn" data-tear="PRANAV|GARG">Pranav Garg</h1>
+  {% include doorway.html %}
+  <div class="say"><p class="big"><span>{{ t.bio }}</span></p><p><span>Things in this room only move while your eyes are shut. Scroll to close them.</span></p></div>
+</div></header>
+<main>
+  <section class="part talks" id="talks" aria-labelledby="h1"><div class="plot">
+    <h2 class="torn" id="h1" data-tear="TALKS">Talks</h2>
+    <ul class="frames">{% for k in t.talks %}<li data-on="frame"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <div class="say"><p class="big"><span>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</span></p></div>
+  </div></section>
+  <section class="part studio" id="studio" aria-labelledby="h2"><div class="plot">
+    <h2 class="torn" id="h2" data-tear="damaged|CronJob|Studios">{{ t.studio.name }}</h2>
+    <div class="say"><p class="big"><span>{{ t.studio.line | join: " " }}</span></p><p><span>{{ t.studio.about }}</span></p><p><span><a href="{{ t.studio.url }}">Visit the studio</a> <button type="button" data-boom>Let it go off</button></span></p></div>
+  </div></section>
+  <section class="part words" id="words" aria-labelledby="h3"><div class="plot">
+    <h2 class="torn" id="h3" data-tear="WORD|GAME POP">{{ t.studio.next.name }}</h2>
+    <div class="say"><p class="big"><span>{{ t.studio.next.line }}</span></p><p><span>{{ t.studio.next.text }} {{ t.studio.next.when }}.</span></p><p><span><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a> <button type="button" data-wait>Wait for CATER</button></span></p></div>
+  </div></section>
+  <section class="part writing" id="writing" aria-labelledby="h4"><div class="plot">
+    <h2 class="torn" id="h4" data-tear="WRITING">Writing</h2>
+    <ul class="papers">{% for q in site.posts limit: 5 %}<li data-on="paper"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="all" data-on="paper"><a href="/blog/">All posts</a></li></ul>
+  </div></section>
+  <section class="part hello" id="hello" aria-labelledby="h5"><div class="plot">
+    <h2 class="torn" id="h5" data-tear="HELLO">Hello</h2>
+    <div class="say"><p class="big"><span data-last>Whatever is making that shadow is behind you.</span></p><p class="links"><span>{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a> <a href="/blog/">Blog</a></span></p><p><span><button type="button" data-lights aria-pressed="false">Lights on</button> <a href="#top">Back to the start</a></span></p></div>
+  </div></section>
+</main>
+<p class="heard" aria-hidden="true"></p>
+<div class="lids" aria-hidden="true"><i class="up"></i><i class="dn"></i><canvas class="ghost" width="96" height="64"></canvas></div>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>
