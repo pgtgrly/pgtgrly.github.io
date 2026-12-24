@@ -1,4 +1,4 @@
-// The projector: twelve frames a second, one lump of clay, ten shots. Scrolling moves the film on; the clay of one shot is kneaded into the next.
+// The projector: twelve frames a second, one lump of clay, seven shots. Scrolling moves the film on; the clay of one shot is kneaded into the next.
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { camera, K, MOST, DENTS } from './camera.js';
 import * as cast from './cast.js';
@@ -6,11 +6,10 @@ const { C, PAPER, bench } = cast, Q = new URLSearchParams(location.search), root
 const lin = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2)), memo = {}, hue = h => memo[h] ||= lin(h);
 
 // w and h: how much of the set must be in view, round x and y. wide and tall: where on the screen it goes [centre x, centre y, width, height], from -1 to 1
-const pop = i => (b, t, e) => { cast.pop[i](b, t, e); cast.popSet(b, t, e); }, SHOTS = [
+const SHOTS = [
   { f: cast.name, paper: 0, w: 6.5, h: 3.75, y: 1.72, wide: [0, .07, .98, .80], tall: [0, .19, .99, .62], nw: 5.95, k: 1.8 },
   { f: cast.job, paper: 1, w: 5.4, h: 2.9, y: 1.02, wide: [.34, .0, .62, .78], tall: [0, .30, .98, .5], nw: 4 },
-  { f: cast.bomb, paper: 2, w: 5.5, h: 3.9, y: 1.52, wide: [-.33, -.01, .62, .88], tall: [0, .36, .96, .56], nw: 4.2 },
-  ...[0, 1, 2, 3].map(i => ({ f: pop(i), paper: 3, w: 6.9, h: 3.1, y: 1.15, wide: [.32, .0, .66, .80], tall: [0, .32, 1.02, .5], nw: 4 })),
+  { f: cast.studio, paper: 2, w: 6.3, h: 3.75, y: 1.72, wide: [-.35, -.01, .61, .84], tall: [0, .40, .98, .52], nw: 4.15 },
   { f: cast.talks, paper: 4, w: 6.9, h: 3.2, y: 1.35, wide: [-.31, .0, .66, .80], tall: [0, .32, 1, .5], nw: 4.2 },
   { f: cast.writing, paper: 5, w: 5.8, h: 3.2, y: 1.2, wide: [.33, .02, .60, .80], tall: [0, .30, .98, .5], nw: 3.9 },
   { f: cast.end, paper: 6, w: 6.6, h: 3.7, y: 1.62, wide: [0, .13, .94, .76], tall: [0, .24, 1, .6], nw: 4 }];
@@ -18,7 +17,7 @@ if (band) SHOTS.splice(0, 99, { f: (b, t, e) => canvas.dataset.word ? cast.sign(
 const LAST = SHOTS.length - 1, STUDIO = band ? -1 : 2;
 
 function begin() {
-  let W = 0, H = 0, narrow = false, scale = 1, F = 0, pos = 0, aim = 0, seen = 0, ptr = [0, 0], ptrAt = -999, bangF = -1, after = 0, arrive = 0, cam = null, list = [], P = null, drawn = false; const small = Math.min(innerWidth, innerHeight) < 500, eye = camera(canvas, { small }); eye.link(); if (eye.soft && !pinned && !still) scale = .5;
+  let W = 0, H = 0, narrow = false, scale = 1, F = 0, pos = 0, aim = 0, seen = 0, ptr = [0, 0], ptrAt = -999, bangF = -1, after = -1, arrive = 0, cam = null, list = [], P = null, drawn = false; const small = Math.min(innerWidth, innerHeight) < 500, eye = camera(canvas, { small }); eye.link(); if (eye.soft && !pinned && !still) scale = .5;
   const hits = new Map(), dents = [], extra = [], SQ = [.95, .7, .2, -.3, -.12, .1, .03], none = { sq: 0, ouch: false, cross: false };
   const hit = id => { const h = hits.get(id); if (!h) return none; const k = F - h.at; return { sq: SQ[k] || 0, ouch: k < 5, cross: h.n > 2 && k < 40 }; }, poke = id => { const h = hits.get(id) || { n: 0, at: -99 }; h.n = F - h.at > 60 ? 1 : h.n + 1; h.at = F; hits.set(id, h); };
   const env = { hit, get narrow() { return narrow; }, look: [0, 0], awake: false, bang: -1 };
@@ -30,7 +29,7 @@ function begin() {
     let j = 1; at.forEach((d, i) => { while (j < N - 1 && L[j] < d) j++; const f = clamp((d - L[j - 1]) / (L[j] - L[j - 1])), a = q[j - 1], b = q[j]; for (let m = 0; m < 4; m++) o[i * 4 + m] = mix(a[m], b[m], f); }); r.len = len; return r; };
 
   // how one shot stands at this moment
-  const act = (i, t) => { env.bang = -1; const b = bench(env); let f = SHOTS[i].f, paper = PAPER[SHOTS[i].paper]; if (i === STUDIO && bangF >= 0) { const e = (F - bangF) / FPS; if (e < 1.25) env.bang = e; else if (e < 1.75) { f = cast.bang; paper = '#6fc3f5'; } else { f = cast.after[after]; paper = [C.rose, '#ffae8c'][after]; t = e - 1.75; } }
+  const act = (i, t) => { env.bang = -1; const b = bench(env); let f = SHOTS[i].f, paper = PAPER[SHOTS[i].paper]; if (i === STUDIO && bangF >= 0) { const e = (F - bangF) / FPS; if (e < 1.25) env.bang = e; else if (e < 1.75) { f = cast.bang; paper = '#6fc3f5'; } else { f = cast.after[after]; paper = ['#bfe6fb', '#ff9fb8', '#ffd98a'][after]; t = e - 1.75; } }
     f(b, t, env); for (const x of extra) cast.critter(b, x, (F - x.at) / FPS, env); return { rolls: b.list.slice(0, MOST).map(knots), paper }; };
 
   // the lump: every roll curls up and is pressed into one ball, which is rolled over and pulled out again
@@ -57,7 +56,7 @@ function begin() {
   // sound: nothing but a squelch and a click, and only once it has been asked for
   let ac = null, loud = false; const squelch = (f = 1) => { if (!loud) return; const t = ac.currentTime, n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * .22, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2 * (Math.random() < .3 ? 1 : .25); n.buffer = b; const q = ac.createBiquadFilter(), g = ac.createGain(); q.type = 'bandpass'; q.Q.value = 3; q.frequency.setValueAtTime(900 * f, t); q.frequency.exponentialRampToValueAtTime(180 * f, t + .2); g.gain.value = .5; n.connect(q).connect(g).connect(ac.destination); n.start(); };
 
-  const light = () => { if (bangF >= 0 && F - bangF < 21) return; after = bangF >= 0 ? (after + 1) % cast.after.length : after; bangF = F; };
+  const light = () => { if (bangF >= 0 && F - bangF < 21) return; after = (after + 1) % cast.after.length; bangF = F; };
   const press = (x, y) => { const g = pick(x, y); if (!g) return; const i = Math.round(pos), set = Math.abs(pos - i) < .01; if (g.best) { poke(g.best.who); squelch(1 + (g.best.who % 7) * .12); dents.push({ who: g.best.who, p: g.best.p, dir: g.dir, r: narrow ? .19 : .155, deep: .165, f0: F, life: 34 + (F % 14) }); if (dents.length > DENTS) dents.shift(); if (i === STUDIO && set && g.best.who === 40) light(); } else if (set && g.floor && g.floor[2] > -2.2 && g.floor[2] < 3.4 && Math.abs(g.floor[0]) < 6) { extra.push({ x: g.floor[0], z: g.floor[2], c: [C.pink, C.teal, C.amber, C.violet, C.lime, C.red, C.sky][Math.floor(Math.random() * 7)], s: .8 + Math.random() * .5, id: 90 + (F % 9999), at: F }); if (extra.length > 7) extra.shift(); squelch(1.6); } };
 
   /* ----- the page ----- */

@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -13,30 +12,27 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 <canvas class="film" data-film="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button class="sound" type="button">Sound on</button></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button class="sound" type="button">Sound on</button></nav>
 <header class="act title">
   <h1>Pranav Garg</h1>
   <div class="copy"><p class="lede">{{ t.bio }}</p><p class="hands">Poke anyone. Tap the table for company.</p></div>
 </header>
 <main id="more">
   <section class="act left" aria-labelledby="h-j">
-    <div class="copy"><h2 id="h-j">The day job</h2><p class="lede">I’m a software engineer at AWS, working on OpenSearch.</p><p>Now and then I give a talk about the work.</p></div>
+    <div class="copy"><h2 id="h-j">The day job</h2><p class="lede">{{ site.data.things.job }}</p><p>{{ site.data.things.talking }}</p></div>
   </section>
-  <section class="act right" aria-labelledby="h-s">
-    <div class="copy"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">Visit the studio</a></p><p class="hands"><button class="fuse" type="button">Light the fuse</button></p></div>
-  </section>
-  <section class="act left long" data-shots="4" aria-labelledby="h-w">
-    <div class="copy"><h2 id="h-w">{{ t.studio.next.name }}</h2><p class="lede">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+  <section class="act right studio" aria-labelledby="h-s">
+    <div class="copy"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p><p class="hands"><button class="fuse" type="button">Light the fuse</button></p></div>
   </section>
   <section class="act right" aria-labelledby="h-t">
     <div class="copy"><h2 id="h-t">Talks</h2><ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="act left" aria-labelledby="h-b">
-    <div class="copy"><h2 id="h-b">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">All posts</a></p></div>
+    <div class="copy"><h2 id="h-b">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
   </section>
 </main>
 <footer class="act last">
-  <div class="copy"><h2>Find me</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a> <a href="#top">Play it again</a></p></div>
+  <div class="copy"><h2>Find me</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="#top">Play it again</a></p></div>
 </footer>
 <script type="module" src="/assets/site/film.js"></script>
 </body>
