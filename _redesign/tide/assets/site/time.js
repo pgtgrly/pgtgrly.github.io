@@ -7,6 +7,8 @@ export const WHEN = `uniform sampler2D uAge;uniform vec4 uMap;uniform float uT;u
 float eIce(float a){return smoothstep(.72,.3,a);}float eMead(float a){return smoothstep(.32,.72,a)*smoothstep(1.75,1.3,a);}float eCity(float a){return smoothstep(1.3,1.8,a)*smoothstep(3.72,3.35,a);}float eNight(float a){return smoothstep(2.3,2.7,a)*smoothstep(3.78,3.42,a);}float eGlass(float a){return smoothstep(3.35,3.75,a)*smoothstep(4.65,4.28,a);}float eSea(float a){return smoothstep(4.28,4.68,a);}
 float day(float a){return mix(mix(mix(1.,.05,smoothstep(2.25,2.7,a)),.8,smoothstep(3.42,3.78,a)),.16,smoothstep(4.25,4.6,a));}
 float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+// the river. It has run here in every age: a stream in the meadow, a canal in the city, a crack in the ice
+float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}float bank(vec2 p){p+=vec2(sin(p.y*.11),cos(p.x*.09))*3.;return abs(p.y-20.-9.*sin(p.x*.045+1.2)-5.*sin(p.x*.11)-3.*rn(p*.07));}float river(vec2 p){return smoothstep(2.7,2.1,bank(p));}
 `;
 export class Time {
   constructor(look, n = 256, m = 512) {

@@ -1,5 +1,5 @@
 /* Time as a tide. The words arrive as a wave at the foot of the screen, in the colours of the age they came from. */
-:root { --bg: #fdf6ee; --ink: #2b0f12; --link: #a02617; --tint: #f6e0d2; --line: #e2bda9; --focus: #0b6a78; --code-bg: #2b0f12; --code-ink: #ffe9da; --body: Optima, Candara, "Gill Sans Nova", "Gill Sans", "Trebuchet MS", "Noto Sans", sans-serif; --head: var(--body); --head-w: 600; --veil: #b9472f; }
+:root { --bg: #fdf6ee; --ink: #2b0f12; --link: #a02617; --tint: #f6e0d2; --line: #e2bda9; --focus: #0b6a78; --code-bg: #2b0f12; --code-ink: #ffe9da; --body: Optima, Candara, "Gill Sans Nova", "Gill Sans", "Trebuchet MS", "Noto Sans", sans-serif; --head: var(--body); --head-w: 600; --veil: #8a9a5a; }
 html { scroll-behavior: smooth; } .front { background: var(--veil); overflow-x: clip; }
 .world { position: fixed; inset: 0; width: 100vw; height: 100lvh; display: block; z-index: 0; touch-action: pan-y; opacity: 0; transition: opacity 1.2s; cursor: crosshair; } .lit .world { opacity: 1; } .lit .world.wait { opacity: 0; }
 .front > :not(.world, .skip) { position: relative; z-index: 1; }
@@ -32,7 +32,7 @@ html { scroll-behavior: smooth; } .front { background: var(--veil); overflow-x: 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .world { transition: none; } .label::before, .label::after { animation: none !important; } }
 
 /* without 3D or scripts: each age is a band of the page */
-html:not(.js) .front { background: #b9472f; } html:not(.js) .world, html:not(.js) .log { display: none; } html:not(.js) .stop { height: auto; pointer-events: auto; } html:not(.js) .hero { min-height: 100svh; } html:not(.js) .label { padding: 4rem var(--gutter) 5rem; } html:not(.js) .front .top { position: absolute; }
+html:not(.js) .front { background: #8a9a5a; } html:not(.js) .world, html:not(.js) .log { display: none; } html:not(.js) .stop { height: auto; pointer-events: auto; } html:not(.js) .hero { min-height: 100svh; } html:not(.js) .label { padding: 4rem var(--gutter) 5rem; } html:not(.js) .front .top { position: absolute; }
 
 /* inner pages: the ages, one above the other, still moving */
 .strata { position: absolute; inset: 0 0 auto; height: clamp(12rem, 38vh, 22rem); overflow: hidden; background: #ffd9b8; z-index: 0; } .strata i { position: absolute; left: -10%; width: 220%; height: 150%; background: var(--w) 0 0 / 74rem 5rem repeat-x, linear-gradient(var(--c) 0 0) 0 4.95rem / 100% 100% no-repeat; animation: roll2 26s linear infinite; }

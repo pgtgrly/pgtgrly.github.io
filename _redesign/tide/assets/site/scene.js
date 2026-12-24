@@ -22,7 +22,7 @@ start({
     [3, [34, 34, 45], [4, 0, -3], 35, .2, .96, 56], [3.45, [14, 24, 47], [2, 2, 0], 35, .25, .96, 50],
     [4, [-27, 16, 43], [-6, 5, -2], 35, .32, 1.06, 42], [4.45, [-12, 34, 50], [0, 1, 0], 34, .2, 1.06, 54], [5, [0, 72, 47], [0, 0, 3], 32, .12, 1.1, 58]].map(away) }],
   light: [
-    [0, { sun: [300, 40], sunC: [1, .86, .66], sunI: 4.6, zen: [.12, .3, .56], hor: [.98, .78, .6], low: [.22, .1, .08], glow: [.6, .35, .18], cloud: [.5, .8, .004, 1], cloudC: [1.2, 1.02, .9], cloudD: [.55, .45, .5], fog: [.92, .7, .56, .0016], fogFall: .03, sunFog: [1.3, .9, .55], env: .8, ao: [.8, 1.1, 90], sat: 1.12 }],
+    [0, { sun: [300, 40], sunC: [1, .86, .66], sunI: 4.6, zen: [.12, .3, .56], hor: [.98, .84, .66], low: [.12, .15, .06], glow: [.6, .35, .18], cloud: [.5, .8, .004, 1], cloudC: [1.2, 1.02, .9], cloudD: [.55, .45, .5], fog: [.88, .80, .64, .0015], fogFall: .03, sunFog: [1.3, .9, .55], env: .8, ao: [.8, 1.1, 90], sat: 1.12 }],
     [1, { sun: [290, 34], sunC: [1, .82, .6], hor: [1, .8, .6] }],
     [2, { sun: [250, 24], sunC: [.5, .62, 1], sunI: 1.5, zen: [.02, .04, .12], hor: [.2, .14, .24], low: [.03, .03, .05], glow: [.2, .1, .1], cloudC: [.2, .16, .26], cloudD: [.03, .04, .09], stars: .7, disc: [.6, .6, .8], fog: [.1, .08, .16, .002], fogSun: .15, env: .6, bloom: 1.5, sat: 1.12 }],
     [3, { sun: [70, 30], sunC: [1, .9, .82], sunI: 4.4, zen: [.18, .42, .72], hor: [.82, .9, .98], low: [.3, .42, .5], glow: [.4, .4, .4], stars: 0, disc: [12, 11, 9], cloudC: [1.2, 1.2, 1.2], cloudD: [.5, .6, .72], fog: [.78, .87, .95, .0024], fogSun: .5, env: .85, bloom: 1, sat: 1.04 }],
@@ -33,7 +33,7 @@ start({
 
   *build(w) {
     time = new Time(w.look, 256, w.phone ? 512 : 768); land = build(w, time); w.time_ = time; w.land = land; w.boom = () => boom(w); time.set(0, WAYS); yield;
-    for (const [x, z, a, s] of TALL ? [[14, -34, 1.35, 7], [-13, 34, 1.3, 7], [31, 0, -1, 6]] : [[31, -12, 1.3, 7], [-34, 17, 1.15, 7]]) drop(x, z, a, s); yield 'open';
+    for (const [x, z, a, s] of TALL ? [[14, -34, 1.35, 7], [-13, 34, 1.3, 7], [31, 0, -1, 6]] : [[31, -12, 1.3, 7], [-34, 17, 1.15, 7], [2, -2, 1.7, 6]]) drop(x, z, a, s); yield 'open';
   },
   tick(w, dt, u) {
     const t = w.t; time.uni.uT.value = t; if (dt) time.step(dt); time.set(u, WAYS); land.size.value = w.H * w.look.scale * 1.5; for (let i = 0; i < 3; i++) odd[i] *= Math.exp(-dt * .16); if (t - boomAt > 9) odd = odd.map(v => v * Math.exp(-dt * 2)); time.uni.uOdd.value.set(odd[0], odd[1], odd[2], 0);
