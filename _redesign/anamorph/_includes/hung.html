@@ -1,0 +1,18 @@
+{%- comment -%} The same things as on the front page, cut from coloured paper: a row of them on threads. {%- endcomment -%}
+<svg class="row" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMin slice" width="1600" height="420" focusable="false"><defs>
+<path id="t-ladder" d="M-24-110h9v220h-9zM15-110h9v220h-9zM-18-92h36v8h-36zM-18-58h36v8h-36zM-18-24h36v8h-36zM-18 10h36v8h-36zM-18 44h36v8h-36zM-18 78h36v8h-36z"/>
+<path id="t-kite" d="M0-86 52-20 0 80-52-20zM0 80c14 14-14 22 0 38s-12 20 2 34l4-3c-10-13 14-18 1-33s14-22 2-36z"/>
+<path id="t-chair" d="M-34-84h10v70h48v-70h10v78l6 86h-9l-7-76h-48l-7 76h-9l6-86zM-24-76h48v9h-48zM-24-58h48v9h-48z"/>
+<path id="t-lamp" d="M-6-52h12v16c30 6 46 34 48 58h-108c2-24 18-52 48-58zM-16 26a16 14 0 0 0 32 0z"/>
+<path id="t-fish" d="M-78 0c34-44 88-40 116-8l36-26c-8 22-8 46 0 68l-36-26c-28 32-82 36-116-8zm26-6a6 6 0 1 0 .1 0z" fill-rule="evenodd"/>
+<path id="t-spoon" d="M0-84c22 0 28 26 24 46-3 14-12 20-18 24l5 88c1 14-23 14-22 0l5-88c-6-4-15-10-18-24-4-20 2-46 24-46z"/>
+<path id="t-umbrella" d="M-4-70h8v10c40 3 72 34 78 74-14-12-30-12-42 0-10-12-26-14-36-6v66c0 28-40 28-40 2h9c0 14 22 14 22-2V8c-10-8-25-6-35 6-12-12-28-12-42 0 6-40 38-71 78-74z"/>
+<path id="t-key" d="M0-80a30 30 0 0 1 8 59v84h24v13H16v10h14v13H-6V-21a30 30 0 0 1 6-59zm1 18a12 12 0 1 0 .1 0z" fill-rule="evenodd"/>
+<path id="t-bottle" d="M-9-90H9v36c2 14 17 18 17 38v92c0 6-3 9-9 9h-34c-6 0-9-3-9-9v-92c0-20 15-24 17-38z"/>
+<path id="t-hat" d="M-34 6c0-50 12-58 34-58s34 8 34 58c22 2 40 6 40 12 0 10-32 14-74 14s-74-4-74-14c0-6 18-10 40-12z"/>
+<path id="t-book" d="M-40-58h72c6 0 10 4 10 10v96c0 6-4 10-10 10h-72zM-34 42v10h66v-10z" fill-rule="evenodd"/>
+<path id="t-cup" d="M-40-30h64v10c30-4 36 40-2 44-5 14-14 18-22 18h-18c-14 0-22-16-22-34zM24-8v20c16-2 14-22 0-20z" fill-rule="evenodd"/></defs>
+{%- assign row = "60,170,-8,ladder,e8260f|175,70,14,fish,1652f0|270,215,6,chair,ff9d0a|385,95,-12,spoon,14161d|470,240,10,kite,ff4b12|580,110,-4,lamp,ffb703|690,200,16,umbrella,00808a|800,80,-9,hat,111215|885,235,8,bottle,0a7f4f|985,120,-14,book,d8123c|1085,225,12,key,14161d|1180,90,5,cup,ff5a1f|1280,205,-10,ladder,0f3bd6|1390,95,9,kite,f23a6b|1475,240,-6,fish,ff9d0a|1560,120,11,chair,14161d" | split: "|" -%}
+{%- for r in row %}{% assign a = r | split: "," %}
+<g class="on" style="--i:{{ forloop.index0 }};transform-origin:{{ a[0] }}px 0"><path class="line" d="M{{ a[0] }} 0V{{ a[1] }}"/><use class="cast" href="#t-{{ a[3] }}" transform="translate({{ a[0] | plus: 34 }} {{ a[1] | plus: 26 }}) rotate({{ a[2] }})"/><use href="#t-{{ a[3] }}" transform="translate({{ a[0] }} {{ a[1] }}) rotate({{ a[2] }})" fill="#{{ a[4] }}"/></g>{% endfor %}
+</svg>

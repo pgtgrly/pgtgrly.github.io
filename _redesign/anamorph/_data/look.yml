@@ -1,5 +1,3 @@
-theme_color: "#1f49e8"
-og_alt: "Pranav Garg in white block letters on cobalt blue. The letters are loose shards that only line up from this spot."
-early: solid   # set on <html> before the first paint, so the page does not jump when the script starts
-hold: true    # its script sets heights; show the page once it has
-gl: true      # only where there is WebGL 2
+kit: true
+theme_color: "#d9d2c6"
+og_alt: "Pranav Garg in huge letters, made of ladders, kites, lamps, fish and chairs that hang on threads in a sunlit gallery."
