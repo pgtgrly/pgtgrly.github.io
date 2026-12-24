@@ -1,4 +1,3 @@
-theme_color: "#0f4034"
-og_alt: "An open pop-up book on a green cutting mat. Cut-paper letters stand up from the page and spell Pranav Garg."
-early: popped   # set on <html> before the first paint, so the page does not jump when the script starts
-gl: true      # only where there is WebGL 2
+kit: true
+theme_color: "#1b110c"
+og_alt: "A pop-up book open on a dark desk under a lamp. White cut-paper letters stand up from the pages and spell Pranav Garg in front of a pleated paper sun."
