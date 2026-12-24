@@ -1,0 +1,58 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the work</a>
+<canvas class="world" data-colony="tour" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="stop hero" data-stop="name">
+  <h1>Pranav Garg</h1>
+  <p class="hint">Every letter is ants carrying leaves. <span class="fine">Brush them with the pointer</span><span class="coarse">Brush them with a finger</span>, then scroll.</p>
+</header>
+<main id="work">
+  <section class="stop" data-stop="trail" data-side="left" aria-label="About">
+    <div class="label"><p class="lede">{{ t.bio }}</p><p class="ant">These are leafcutters, carrying a leaf home in pieces. The tiny one riding along is a guard.</p></div>
+  </section>
+  <section class="stop" data-stop="first" data-side="right" aria-labelledby="h-first">
+    <div class="label"><h2 id="h-first">Day one</h2><p>A new queen digs a single room and closes the door behind her. She raises the first few workers alone.</p><p class="ant">A nest grows downwards, so everything below here happened later.</p></div>
+  </section>
+  <section class="stop" data-stop="nursery" data-side="left" aria-labelledby="h-nursery">
+    <div class="label"><h2 id="h-nursery">The nursery</h2><p>Eggs, grubs and pupae go in separate piles, and nurses keep sorting them. The big one is the queen. She laid everyone here.</p></div>
+  </section>
+  <section class="stop" data-stop="garden" data-side="right" aria-labelledby="h-garden">
+    <div class="label"><h2 id="h-garden">The day job</h2><p>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p>
+      <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+      <p class="ant">The ants farm for a living. Nobody eats the leaves. They feed the fungus, and the fungus feeds everyone.</p></div>
+  </section>
+{%- assign notes = "honey:drizzl:right:Honeypot ants, next door. Some workers spend their lives as jars. Tap one.|war:magnetmob:left:Two wood ant colonies, one border. Tap the ground to send in more reds.|trap:afterarc:right:Trap-jaw ants get out of trouble by biting the ground so fast that it throws them. Tap near one.|forage:lexora:left:The blue is scent. Ants that find food mark the way home, and a path nobody uses fades. Tap to drop sugar." | split: "|" -%}
+{% for n in notes %}{% assign f = n | split: ":" %}{% assign a = t.apps | where: "id", f[1] | first %}
+  <section class="stop" data-stop="{{ f[0] }}" data-side="{{ f[2] }}" aria-labelledby="h-{{ a.id }}">
+    <div class="label"><h2 id="h-{{ a.id }}">{{ a.name }}</h2><p>{{ a.line }}</p><p class="go"><a href="{{ a.page }}">{% if a.kind == "Game" %}See the game{% else %}See the app{% endif %}<span class="vh">: {{ a.name }}</span></a><a href="{{ a.store | escape }}">App Store<span class="vh">: {{ a.name }}</span></a></p><p class="ant">{{ f[3] }}</p></div>
+  </section>{% endfor %}
+  <section class="stop" data-stop="herd" data-side="right" aria-labelledby="h-herd">
+    <div class="label"><h2 id="h-herd">Cattle</h2><p>Black garden ants keep aphids. They stroke them for honeydew, and they see off anything that comes to eat the herd.</p><p class="ant">Tap an aphid to milk it.</p></div>
+  </section>
+  <section class="stop" data-stop="weave" data-side="left" aria-labelledby="h-weave">
+    <div class="label"><h2 id="h-weave">Writing</h2><ul class="list tight">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="go"><a href="/blog/">All posts</a></p>
+      <p class="ant">Weaver ants pull leaves together and stitch them with silk from their own grubs.</p></div>
+  </section>
+  <section class="stop" data-stop="wasps" data-side="right" aria-labelledby="h-wasps">
+    <div class="label"><h2 id="h-wasps">Wasps</h2><p>They come for the fruit, then for the ants. A wasp beats an ant every time. It has never had to fight just one.</p><p class="ant">Tap to send another.</p></div>
+  </section>
+</main>
+<footer class="stop end" data-stop="flight" data-side="left">
+  <div class="label"><h2>One evening a year</h2><p>Every winged queen and male leaves at once. By morning a few queens have landed, dropped their wings and started to dig.</p>
+    <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a><a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a></p><p class="go"><a href="#top">Start another colony</a></p></div>
+</footer>
+<p class="log" aria-hidden="true"><span data-age></span><span data-count></span></p>
+<script type="module" src="/assets/site/colony.js"></script>
+</body>
+</html>
