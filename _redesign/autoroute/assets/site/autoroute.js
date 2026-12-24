@@ -55,22 +55,48 @@ const VS = `#version 300 es
 in vec2 q; out vec2 u; void main(){ u = q; gl_Position = vec4(q*2.-1., 0, 1); }`;
 /* map: red copper, green+red plated gold, green alone a drilled hole, blue silkscreen. glow: signals */
 const FS = `#version 300 es
-precision highp float; in vec2 u; out vec4 o; uniform sampler2D map, glow; uniform vec2 px, view; uniform vec3 mask; uniform vec2 light; uniform float y0;
+precision highp float; in vec2 u; out vec4 o; uniform sampler2D map; uniform vec2 px, view, from; uniform vec3 mask; uniform vec2 light; uniform float y0;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+1.), f.x), f.y); }
-void main(){ vec2 t = vec2(u.x, 1. - u.y), p = t*view + vec2(0., y0); vec4 m = texture(map, t); float gold = min(m.r, m.g), hole = clamp(m.g - m.r, 0., 1.), cu = m.r*(1. - m.g), silk = m.b;
+void main(){ vec2 s = vec2(u.x, 1. - u.y), p = s*view + vec2(0., y0), t = vec2(s.x, from.x + s.y*from.y); vec4 m = texture(map, t); float gold = min(m.r, m.g), hole = clamp(m.g - m.r, 0., 1.), cu = m.r*(1. - m.g), silk = m.b;
   vec2 e = px*1.15; float a = texture(map, t + vec2(e.x, 0)).r - texture(map, t - vec2(e.x, 0)).r, b = texture(map, t + vec2(0, e.y)).r - texture(map, t - vec2(0, e.y)).r; vec2 e2 = px*2.6; a += .6*(texture(map, t + vec2(e2.x, 0)).r - texture(map, t - vec2(e2.x, 0)).r); b += .6*(texture(map, t + vec2(0, e2.y)).r - texture(map, t - vec2(0, e2.y)).r);
-  vec3 n = normalize(vec3(-a, -b, 1.5)); vec2 toL = (light - t)*view/view.y; vec3 L = normalize(vec3(toL, .62)), V = vec3(0, 0, 1), H = normalize(L + V);
+  vec3 n = normalize(vec3(-a, -b, 1.5)); vec2 toL = (light - s)*view/view.y; vec3 L = normalize(vec3(toL, .62)), V = vec3(0, 0, 1), H = normalize(L + V);
   vec2 w = p/4.; float weave = .5 + .5*sin(w.x*3.14159)*sin(w.y*3.14159); vec3 base = mask*(.80 + .10*weave + .10*ns(p*.02)); vec3 col = mix(base, mask*1.95 + vec3(.035, .012, .02), cu*.82);
   float diff = .52 + .62*max(dot(n, L), 0.); col *= diff; float edge = dot(n.xy, normalize(toL + 1e-4)); col += mask*1.6*max(edge, 0.)*.9; col *= 1. - .45*max(-edge, 0.);
   float sheen = pow(max(dot(n, H), 0.), 60.); col += vec3(.95, .86, 1.)*sheen*.20; float win = smoothstep(.10, .0, abs(fract((p.x*.55 + p.y)/view.y*.42 - y0/view.y*.18) - .5) - .055); col += vec3(.7, .65, 1.)*win*.022;
   /* plated gold: a bent mirror of a warm room */
-  float g = ns(p*.9)*.5 + ns(p*vec2(.08, 1.6))*.5; float r = n.x*.9 + n.y*1.1 + (t.x*1.1 - t.y*.7) + (light.x - light.y)*.55 + g*.06; float band = .5 + .5*sin(r*6.5); float hot = pow(band, 5.); vec3 gd = mix(vec3(.55, .335, .085), vec3(.98, .72, .26), band) + vec3(.55, .50, .36)*hot*.62; gd *= .84 + .30*max(dot(n, L), 0.); gd += vec3(1., .93, .75)*pow(max(dot(n, H), 0.), 90.)*.55; col = mix(col, gd, smoothstep(.25, .75, gold));
+  float g = ns(p*.9)*.5 + ns(p*vec2(.08, 1.6))*.5; float r = n.x*.9 + n.y*1.1 + (s.x*1.1 - s.y*.7) + (light.x - light.y)*.55 + g*.06; float band = .5 + .5*sin(r*6.5); float hot = pow(band, 5.); vec3 gd = mix(vec3(.55, .335, .085), vec3(.98, .72, .26), band) + vec3(.55, .50, .36)*hot*.62; gd *= .84 + .30*max(dot(n, L), 0.); gd += vec3(1., .93, .75)*pow(max(dot(n, H), 0.), 90.)*.55; col = mix(col, gd, smoothstep(.25, .75, gold));
   col = mix(col, vec3(.93, .92, .95)*(.80 + .22*max(dot(n, L), 0.)), smoothstep(.15, .85, silk)*(1. - gold)); col = mix(col, vec3(.022, .012, .03), smoothstep(.3, .8, hole));
-  vec3 s = texture(glow, t).rgb; col += s*vec3(1., .80, .42)*(.75 + .8*cu + .5*gold); col = pow(clamp(col, 0., 1.), vec3(1./1.12)); o = vec4(col, 1.); }`;
+  col = pow(clamp(col, 0., 1.), vec3(1./1.12)); o = vec4(col, (.75 + .8*cu + .5*gold)/2.05); }`;
+/* the signals: one quad per straight run of copper, and the pulses are arithmetic on the length along it */
+const GV = `#version 300 es
+in vec2 q; in vec4 ab; in vec4 run; in vec2 net; uniform vec3 view; uniform float G; out vec2 p; flat out vec4 e, r; flat out vec2 n;
+void main(){ vec2 a = ab.xy, d = ab.zw - a; float l = max(length(d), 1e-3), w = G*1.1; vec2 t = d/l, k = vec2(-t.y, t.x), c = a + t*mix(-w, l + w, q.x) + k*mix(-w, w, q.y); p = c; e = ab; r = run; n = net; gl_Position = vec4(c.x/view.x*2. - 1., 1. - (c.y - view.z)/view.y*2., 0, 1); }`;
+const GF = `#version 300 es
+precision highp float; in vec2 p; flat in vec4 e, r; flat in vec2 n; uniform float G, flow, now; out vec4 o; /* r: length at a, layer, whole length, pulses. n: head start and speed, birth */
+void main(){ vec2 d = e.zw - e.xy; float l = max(length(d), 1e-3), h = clamp(dot(p - e.xy, d)/l, 0., l), off = length(p - e.xy - d/l*h), at = r.x + h, gap = (r.z + 74.)/r.w, x = mod(fract(n.x)*r.z + flow*(.7 + fract(n.x*7.31)*.6) - at, gap);
+  float body = smoothstep(G*.21 + .7, G*.21 - .7, off), v = x < 74. ? pow(1. - x/74., 1.7)*body : 0.; float ahead = min(x, gap - x); v = max(v, .25*smoothstep(G*.95 + .7, G*.95 - .7, length(vec2(off, ahead)))); v *= mix(1., .42, r.y); float age = (now - n.y)/700.; if (age < 1.) v = max(v, .75*(1. - age)*(1. - age)*smoothstep(G*.25 + .7, G*.25 - .7, off)); o = vec4(v); }`;
+const CF = `#version 300 es
+precision mediump float; in vec2 u; out vec4 o; uniform sampler2D base, glow; void main(){ vec4 b = texture(base, u); o = vec4(b.rgb + texture(glow, u).r*vec3(1., .80, .42)*b.a*2.05, 1.); }`;
 class Lamp {
-  constructor(cv) { const gl = this.gl = cv.getContext('webgl2', { alpha: false, antialias: false }); if (!gl) return; this.cv = cv; const p = this.p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); gl.useProgram(p); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'q'); gl.linkProgram(p); gl.useProgram(p); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); this.u = n => gl.getUniformLocation(p, n); this.t = [0, 1].map(i => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; }); gl.uniform1i(this.u('map'), 0); gl.uniform1i(this.u('glow'), 1); this.at = Object.fromEntries(['px', 'view', 'mask', 'light', 'y0'].map(n => [n, this.u(n)])); }
-  load(i, c) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.t[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); }
-  draw(o) { const gl = this.gl, a = this.at; gl.viewport(0, 0, this.cv.width, this.cv.height); gl.uniform2f(a.px, 1 / this.cv.width, 1 / this.cv.height); gl.uniform2f(a.view, o.w, o.h); gl.uniform3fv(a.mask, o.mask); gl.uniform2f(a.light, o.lx, o.ly); gl.uniform1f(a.y0, o.y); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  constructor(cv) {
+    const gl = this.gl = cv.getContext('webgl2', { alpha: false, antialias: false }); if (!gl) return; this.cv = cv;
+    const make = (vs, fs, names, where) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); } where.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'shader'); return { p, at: Object.fromEntries(names.map(n => [n, gl.getUniformLocation(p, n)])) }; };
+    this.board = make(VS, FS, ['map', 'px', 'view', 'from', 'mask', 'light', 'y0'], ['q']); this.pulse = make(GV, GF, ['view', 'G', 'flow', 'now'], ['q', 'ab', 'run', 'net']); this.mix = make(VS, CF, ['base', 'glow'], ['q']);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.runs = gl.createVertexArray(); gl.bindVertexArray(this.runs); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); this.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); [[1, 4, 0], [2, 4, 16], [3, 2, 32]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null); this.count = 0;
+    this.t = [0, 1, 2].map(i => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; }); this.f = [1, 2].map(() => gl.createFramebuffer());
+    gl.useProgram(this.board.p); gl.uniform1i(this.board.at.map, 0); gl.useProgram(this.mix.p); gl.uniform1i(this.mix.at.base, 1); gl.uniform1i(this.mix.at.glow, 2); this.stale = true;
+  }
+  load(c) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); this.stale = true; }
+  wires(data) { const gl = this.gl; gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); this.count = data.length / 10; }
+  size() { const gl = this.gl, w = this.cv.width, h = this.cv.height; [[w, h, gl.RGBA8, gl.RGBA], [w >> 1 || 1, h >> 1 || 1, gl.R8, gl.RED]].forEach(([a, b, k, f], i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.texImage2D(gl.TEXTURE_2D, 0, k, a, b, 0, f, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, this.f[i]); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.t[i + 1], 0); }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.stale = true; }
+  /* the board only when the light, the page or the copper has moved; the signals every time */
+  draw(o) {
+    const gl = this.gl, w = this.cv.width, h = this.cv.height; gl.disable(gl.BLEND);
+    if (this.stale) { const a = this.board.at; gl.bindFramebuffer(gl.FRAMEBUFFER, this.f[0]); gl.viewport(0, 0, w, h); gl.useProgram(this.board.p); gl.uniform2f(a.px, 1 / o.mw, 1 / o.mh); gl.uniform2f(a.from, o.at, o.of); gl.uniform2f(a.view, o.w, o.h); gl.uniform3fv(a.mask, o.mask); gl.uniform2f(a.light, o.lx, o.ly); gl.uniform1f(a.y0, o.y); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); this.stale = false; }
+    const g = this.pulse.at; gl.bindFramebuffer(gl.FRAMEBUFFER, this.f[1]); gl.viewport(0, 0, w >> 1 || 1, h >> 1 || 1); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.useProgram(this.pulse.p); gl.uniform3f(g.view, o.w, o.h, o.y); gl.uniform1f(g.G, o.G); gl.uniform1f(g.flow, o.flow); gl.uniform1f(g.now, o.now); gl.bindVertexArray(this.runs); if (this.count) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.count); gl.bindVertexArray(null);
+    gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.useProgram(this.mix.p); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
 }
 const MASKS = { purple: [.205, .068, .365], green: [.022, .235, .125] };
 
@@ -81,8 +107,8 @@ function start() {
   const cv = document.querySelector('canvas.board'); let lamp = null; try { lamp = cv && new Lamp(cv); } catch (e) { console.error(e); }
   const gold = [...document.querySelectorAll('[data-gold], .inner [data-title]')]; const flat = lamp?.gl ? null : cv?.getContext('2d', { alpha: false }); if (!cv || (!lamp?.gl && !flat)) { root.classList.remove('live'); for (const g of gold) etch(g, 1.35); matrix(); return; }
   root.classList.add('live'); matrix();
-  const map = document.createElement('canvas'), mc = flat || map.getContext('2d', { alpha: false }), glow = document.createElement('canvas'), gc = glow.getContext('2d', { alpha: false });
-  let G = 10, W = 0, H = 0, vw = 0, vh = 0, q = Math.min(devicePixelRatio || 1, 1.75), R = null, chips = [], nets = [], letters = [], queue = [], dirty = true, maskNow = MASKS.purple.slice(), maskTo = MASKS.purple, lx = .3, ly = -.1, tx = .3, ty = -.1, flow = 0, last = 0, lastY = -1, ms = 0;
+  const map = document.createElement('canvas'), mc = flat || map.getContext('2d', { alpha: false });
+  let G = 10, W = 0, H = 0, vw = 0, vh = 0, q = Math.min(devicePixelRatio || 1, 1.75), R = null, chips = [], nets = [], letters = [], queue = [], dirty = true, maskNow = MASKS.purple.slice(), maskTo = MASKS.purple, lx = .3, ly = -.1, tx = .3, ty = -.1, flow = 0, last = 0, lastY = -1, ms = 0, my = 0, mh = 0; /* the map reaches a little past the window, so most scrolling needs no new drawing */
   const show = { top: true, bottom: true, air: false }, Y = () => mast ? 0 : scrollY, status = document.querySelector('[data-status]');
 
   /* measure the page: where chips sit, where their pins land on the grid */
@@ -130,7 +156,7 @@ function start() {
   const [COP, BOT, AU, SILK, HOLE] = flat ? ['#7a3fc4', '#54278d', '#e7bd57', '#efeaf6', '#14091f'] : ['#ff0000', '#6a0000', '#ffff00', '#0000ff', '#00ff00'], ground = () => flat ? (maskTo === MASKS.purple ? '#3d1a6b' : '#0d4a2b') : '#000';
   function line(x, pts) { x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }
   function drawMap() {
-    const y = Y(), x = mc, BASE = ground(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.fillStyle = BASE; x.fillRect(0, 0, map.width, map.height); x.setTransform(q, 0, 0, q, 0, -y * q); x.lineCap = x.lineJoin = 'round'; x.globalCompositeOperation = 'lighten'; const seen = n => n.path && n.y1 > y - 20 && n.y0 < y + vh + 20, tw = G * .44;
+    const y = my, x = mc, BASE = ground(), vh = mh; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.fillStyle = BASE; x.fillRect(0, 0, map.width, map.height); x.setTransform(q, 0, 0, q, 0, -y * q); x.lineCap = x.lineJoin = 'round'; x.globalCompositeOperation = 'lighten'; const seen = n => n.path && n.y1 > y - 20 && n.y0 < y + vh + 20, tw = G * .44;
     if (show.bottom) { x.strokeStyle = BOT; x.lineWidth = tw * 1.1; for (const n of nets) if (seen(n)) for (const s of n.segs) if (s.l && s.pts.length > 1) line(x, s.pts); } if (show.top) { x.strokeStyle = COP; x.lineWidth = tw; for (const n of nets) if (seen(n)) for (const s of n.segs) if (!s.l && s.pts.length > 1) line(x, s.pts); }
     /* silkscreen: chip outlines and first-pin dots */
     x.strokeStyle = x.fillStyle = SILK; x.lineWidth = 1.6; for (const c of chips) { const X = c.x + c.dx, T = c.y + c.dy; if (T > y + vh + 60 || T + c.h < y - 60) continue; const o = 2.3 * G; x.strokeRect(X - o, T - o, c.w + o * 2, c.h + o * 2); x.beginPath(); x.arc(X - o - 8, T - o + 6, 3.2, 0, 7); x.fill(); }
@@ -144,12 +170,7 @@ function start() {
     if (!mast) { /* the ends of the board */ x.globalCompositeOperation = 'source-over'; for (const [a, b] of [[34, 34], [W - 34, 34], [34, H - 150], [W - 34, H - 150]]) { if (vw < 700) break; x.fillStyle = AU; x.beginPath(); x.arc(a, b, 17, 0, 7); x.fill(); x.fillStyle = HOLE; x.beginPath(); x.arc(a, b, 10, 0, 7); x.fill(); } }
   }
   const on = (p, a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / l < .05 && Math.min(a[0], b[0]) - .05 <= p[0] && p[0] <= Math.max(a[0], b[0]) + .05 && Math.min(a[1], b[1]) - .05 <= p[1] && p[1] <= Math.max(a[1], b[1]) + .05; };
-  const along = (n, d) => { const L = n.line; let i = 1; while (i < L.length - 1 && L[i][2] < d) i++; const a = L[i - 1], b = L[i], k = (d - a[2]) / ((b[2] - a[2]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, b[3]]; };
-  function drawGlow(now) {
-    const y = Y(), x = gc, s = glow.width / vw; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, glow.width, glow.height); x.setTransform(s, 0, 0, s, 0, -y * s); x.globalCompositeOperation = 'lighter'; x.lineCap = x.lineJoin = 'round';
-    for (const n of nets) { if (!n.path || n.y1 < y - 20 || n.y0 > y + vh + 20) continue; const age = (now - n.born) / 700; if (age < 1 && !calm) { const v = Math.round(190 * (1 - age) ** 2); x.strokeStyle = `rgb(${v},${v},${v})`; x.lineWidth = G * .5; line(x, n.line); }
-      const gap = 420, tail = 74, c = Math.max(1, Math.round(n.len / gap)); for (let i = 0; i < c; i++) { const h = ((n.at * n.len + flow * n.rate + i * n.len / c) % (n.len + tail)); for (let k = 0; k < 9; k++) { const d0 = h - tail * k / 9, d1 = h - tail * (k + 1) / 9; if (d0 <= 0 || d1 >= n.len) continue; const a = along(n, Math.min(d0, n.len)), b = along(n, Math.max(d1, 0)); if (a[1] < y - 30 || a[1] > y + vh + 30) continue; const v = Math.round(255 * (1 - k / 9) ** 1.7 * (a[2] ? .42 : 1)); x.strokeStyle = `rgb(${v},${v},${v})`; x.lineWidth = G * .42; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); if (!k) { x.fillStyle = `rgb(${v >> 2},${v >> 2},${v >> 2})`; x.beginPath(); x.arc(a[0], a[1], G * .95, 0, 7); x.fill(); } } } }
-  }
+  function string() { /* every straight run of finished copper, for the signals */ const o = []; for (const n of nets) if (n.path && n.line.length > 1) { const c = Math.max(1, Math.round(n.len / 420)); for (let i = 1; i < n.line.length; i++) { const a = n.line[i - 1], b = n.line[i]; if (a[0] !== b[0] || a[1] !== b[1]) o.push(a[0], a[1], b[0], b[1], a[2], b[3], n.len, c, n.at, n.born); } } lamp.wires(new Float32Array(o)); }
 
   /* ---- Moving chips ---- */
   let held = null; const put = c => { c.el.style.transform = c.dx || c.dy ? `translate(${c.dx}px,${c.dy}px)` : ''; };
@@ -169,13 +190,15 @@ function start() {
   function slide() { if (!glide) return; let more = false; for (const g of glide) { const step = d => calm ? d : Math.sign(d) * Math.min(Math.abs(d), G), dx = step(g.x - g.c.dx), dy = step(g.y - g.c.dy); if (dx || dy) { g.c.dx += dx; g.c.dy += dy; put(g.c); moved(g.c); more = true; } } if (!more) { glide = null; for (const n of nets) rip(n); paintCosts(); queue = nets.slice().sort((a, b) => span(a) - span(b)); } }
   for (const s of document.querySelectorAll('[role="switch"]')) s.addEventListener('click', () => { const v = s.getAttribute('aria-checked') !== 'true'; s.setAttribute('aria-checked', v); const k = s.dataset.sw; if (k === 'mask') { maskTo = v ? MASKS.purple : MASKS.green; root.classList.toggle('greenish', !v); } else show[k] = v; dirty = true; });
 
-  const size = () => { map.width = Math.round(vw * q); map.height = Math.round(vh * q); cv.width = map.width; cv.height = map.height; cv.style.height = vh + 'px'; glow.width = Math.round(vw * .5); glow.height = Math.round(vh * .5); dirty = true; };
-  let slow = 0;
+  const size = () => { mh = flat || mast ? vh : Math.min(H, Math.round(vh * 1.6)); cv.width = Math.round(vw * q); cv.height = Math.round(vh * q); cv.style.height = vh + 'px'; map.width = cv.width; map.height = Math.round(mh * q); if (!flat) lamp.size(); lastY = -1; dirty = true; };
+  let slow = 0, turn = false;
   function frame(now) {
-    requestAnimationFrame(frame); const gap = now - last; last = now; if (document.hidden || (mast && scrollY > H)) return; const y = Y(), dt = Math.min(gap / 1000, .05); slide(); work(held || glide ? 13 : 9); const sc = lastY < 0 ? 0 : y - lastY; if (y !== lastY) { lastY = y; dirty = true; }
+    requestAnimationFrame(frame); const gap = now - last; last = now; if (document.hidden || (mast && scrollY > H)) return; const y = Y(), dt = Math.min(gap / 1000, .05); slide(); work(held || glide ? 13 : 9); const sc = lastY < 0 ? 0 : y - lastY, shift = y !== lastY; lastY = y; if (shift && (flat || y < my || y + vh > my + mh)) dirty = true;
+    slow = slow * .94 + (gap > 28 && gap < 400 ? .06 : 0); if (slow > .75 && q > .75 && !queue.length) { q = Math.max(.75, q * .8); slow = 0; size(); }
     if (!calm) flow += dt * 95 + Math.abs(sc) * .9; const old = lx + ly; lx += (tx - lx) * (1 - Math.exp(-6 * dt)); ly += (ty - ly) * (1 - Math.exp(-6 * dt)); let fade = 0; for (let i = 0; i < 3; i++) { fade += Math.abs(maskTo[i] - maskNow[i]); maskNow[i] += (maskTo[i] - maskNow[i]) * (calm ? 1 : 1 - Math.exp(-7 * dt)); }
-    if (calm && !dirty && Math.abs(old - lx - ly) < 1e-4 && fade < .002) return; if (dirty) { drawMap(); if (!flat) lamp.load(0, map); dirty = false; } if (flat) return; drawGlow(now); lamp.load(1, glow); lamp.draw({ w: vw, h: vh, mask: maskNow, lx, ly, y });
-    slow = slow * .94 + (gap > 28 && gap < 400 ? .06 : 0); if (slow > .75 && q > .75) { q = Math.max(.75, q * .8); slow = 0; size(); }
+    const moved = Math.abs(old - lx - ly) > 1e-5 || fade > .002; if (calm && !dirty && !moved && !shift) return;
+    if (dirty && (!queue.length || calm || (turn = !turn))) { my = clamp(y - (mh - vh) / 2, 0, Math.max(0, H - mh)); if (flat || mast) my = y; drawMap(); if (!flat) { lamp.load(map); string(); } dirty = false; }
+    if (flat) return; if (moved || shift) lamp.stale = true; lamp.draw({ w: vw, h: vh, mask: maskNow, lx, ly, y, mw: map.width, mh: map.height, at: (y - my) / mh, of: vh / mh, G, flow, now });
   }
   if (!STILL) addEventListener('pointermove', e => { tx = e.clientX / vw; ty = (e.clientY - (mast ? mast.getBoundingClientRect().top : 0)) / vh; }, { passive: true });
   const build = () => { survey(); size(); work.t0 = 0; if (calm) work(1e5); };

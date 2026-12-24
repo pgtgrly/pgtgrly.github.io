@@ -414,7 +414,7 @@ function rakeSound() {
 
 // ---------------------------------------------------------------- run it
 async function start() {
-  await Promise.race([document.fonts ? Promise.all([...document.querySelectorAll('[data-moss]')].map(e => { const c = getComputedStyle(e); return document.fonts.load(`${c.fontWeight} 40px ${c.fontFamily}`, e.textContent); })) : 0, new Promise(r => setTimeout(r, 2500))]);
+  await Promise.race([document.fonts ? Promise.all([...document.querySelectorAll('[data-moss]')].map(e => { const c = getComputedStyle(e); return document.fonts.load(`${c.fontWeight} 40px ${c.fontFamily}`, e.textContent); })).then(() => document.fonts.ready) : 0, new Promise(r => setTimeout(r, 2500))]); // the sand is raked round the words, so the words have to be their real size
   let garden; try { garden = new Garden(ground); } catch (e) { console.info('Garden:', e.message); root.classList.add('no-sand'); return; }
   const now = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const asked = parseFloat(query.get('hour')); let hour = asked >= 0 && asked < 24 ? asked : now(), follow = !(asked >= 0);
@@ -504,9 +504,11 @@ async function start() {
 
   const dial = document.querySelector('.dial');
   addEventListener('scroll', () => { garden.anchor(); if (dial) dial.classList.toggle('away', scrollY > innerHeight * .7); }, { passive: true });
-  let rw = innerWidth, rt = 0; const relay = () => { clearTimeout(rt); rt = setTimeout(() => { front = -1; monk = null; marks = null; lay(false); }, 140); };
+  let rw = innerWidth, rt = 0; const relay = () => { clearTimeout(rt); rt = setTimeout(() => { monk = null; marks = null; if (front >= 0) { garden.build(innerHeight * 1.25); garden.touchAll(); } else lay(false); }, 140); };
+  const shifted = () => { const old = JSON.stringify([garden.W, garden.H, garden.rects, garden.rocks]); garden.measure(); if (JSON.stringify([garden.W, garden.H, garden.rects, garden.rocks]) !== old) relay(); };
+  addEventListener('load', shifted); document.fonts?.addEventListener('loadingdone', shifted);
   addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; relay(); } else garden.anchor(); });
-  let gh = garden.H; new ResizeObserver(() => { const h = Math.round(garden.el.getBoundingClientRect().height); if (Math.abs(h - gh) > 2) { gh = h; if (front < 0) relay(); } }).observe(garden.el);
+  let gh = garden.H; new ResizeObserver(() => { const h = Math.round(garden.el.getBoundingClientRect().height); if (Math.abs(h - gh) > 2) { gh = h; relay(); } }).observe(garden.el);
   garden.cv.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('sand-ready'); root.classList.add('no-sand'); });
 
   if (slider) slider.addEventListener('input', () => { follow = false; setHour(+slider.value, true); garden.touchView(); garden.render(); if (nowBtn) nowBtn.hidden = false; });

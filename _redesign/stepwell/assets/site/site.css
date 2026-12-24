@@ -31,3 +31,4 @@ html:not(.well) .inner .view { background-position: 0 0, 0 5rem, 0 5rem; backgro
 .inner .mast-in, .inner .sheet { max-width: 58rem; margin-inline: auto; } .inner .mast-in { padding-block: 2.2rem 0; } .inner h1 { letter-spacing: -.025em; } .well .inner.index h1, .well .inner.lost h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .well .inner.index .meta, .well .inner.lost .meta { margin-top: 0; }
 .prose { font-size: 1.22rem; line-height: 1.6; } .year { font-size: 2rem; } .foot { border-top: 3px solid var(--ink); padding-top: .9rem; font-weight: 700; } .posts a:hover, .foot a:hover { color: var(--link); }
 html:not(.well) .flight { min-height: 60svh; } html:not(.well) .slab { position: relative; bottom: auto; }
+.front .top { background: var(--ink); } .front .top a { color: var(--lime); } .front .top a:hover { color: #fff; }

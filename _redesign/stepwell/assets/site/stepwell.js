@@ -87,7 +87,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i)
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08;}
 vec3 skyc(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.80,.90,.90),vec3(.33,.66,.86),pow(clamp(y*1.7,0.,1.),.62));vec2 q=d.xz/(y+.16);float n=fbm(q*1.1+4.)*.6+fbm(q*3.1)*.4;c=mix(c,vec3(.985,.97,.945),smoothstep(.53,.78,n)*smoothstep(.02,.22,y)*.85);float a=atan(d.x,-d.z)*9.,tl=-.004+.030*fbm(vec2(a,1.))*fbm(vec2(a*3.7,9.))*2.;c=mix(c,vec3(.40,.55,.47),smoothstep(tl+.0015,tl-.0015,d.y)*.8);return c;}`;
 const VS = `#version 300 es
-layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 f;layout(location=3)in float m;uniform mat4 vp;uniform float clip;out vec3 P,N;out vec4 F;flat out float M;out float C;void main(){P=p;N=n;F=f;M=m;C=p.y-clip;gl_Position=vp*vec4(p,1);}`;
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 f;layout(location=3)in float m;invariant gl_Position;uniform mat4 vp;uniform float clip;out vec3 P,N;out vec4 F;flat out float M;out float C;void main(){P=p;N=n;F=f;M=m;C=p.y-clip;gl_Position=vp*vec4(p,1);}`;
 const FS = `#version 300 es
 precision highp float;precision highp sampler2DShadow;in vec3 P,N;in vec4 F;flat in float M;in float C;uniform vec3 eye,sun;uniform mat4 lv;uniform sampler2DShadow sh;uniform sampler2D hm;uniform float E,rich,water;out vec4 o;${NOISE}
 float hmap(vec2 q){return max(abs(q.x),abs(q.y))>E-.15?0.:texture(hm,q/(2.*E)+.5).r;}
@@ -95,11 +95,11 @@ void main(){if(C<0.)discard;vec3 n=normalize(N);vec2 q=abs(n.y)>.5?P.xz:abs(n.x)
  // stone: courses, each block its own shade, worn arrises
  vec3 a=mix(vec3(.80,.40,.30),vec3(.88,.53,.39),fbm(q*.9+P.y*.3));a=mix(a,vec3(.92,.64,.46),smoothstep(.45,.8,fbm(q*.37+11.))*.5);a=mix(a,vec3(.72,.34,.29),smoothstep(.5,.85,fbm(vec2(q.x*2.6,q.y*.35)+31.))*.22);
  vec2 bs=vec2(1.24,.5),b=q/bs;b.x+=.5*mod(floor(b.y),2.);float id=h1(floor(b)+M*7.),far=smoothstep(.10,.02,px);vec2 e=min(fract(b),1.-fract(b))*bs;float joint=smoothstep(.022,.004,min(e.x,e.y))*far;
- if(M<.5){a*=mix(1.,.93+id*.12,.75*far+.12);a*=1.-joint*.20;a*=1.-.12*fbm(q*14.)*far;}
+ if(M<.5){a*=mix(1.,.93+id*.12,.75*far+.12);a*=1.-joint*.20;if(far>0.)a*=1.-.12*fbm(q*14.)*far;}
  else{a=vec3(.985,.945,.875)*(.95+.07*fbm(q*3.));a=mix(a,vec3(.86,.62,.50),smoothstep(.55,.95,fbm(vec2(q.x*5.,q.y*.9)))*.20);}
  vec2 ed=min(F.xy,F.zw-F.xy);float wear=smoothstep(.035,.0,(n.y>.5?min(ed.x,ed.y):F.w-F.y)-.004*h1(floor(q*40.)))*far*step(M,.5);a=mix(a,a*1.22+.03,wear*.7);
  // damp and algae near the water
- float wet=smoothstep(2.6,.0,P.y-water+fbm(q*1.7)*1.2);a=mix(a,a*vec3(.42,.52,.40),wet*.8);
+ if(P.y<water+2.6){float wet=smoothstep(2.6,.0,P.y-water+fbm(q*1.7)*1.2);a=mix(a,a*vec3(.42,.52,.40),wet*.8);}
  // how much sky this point sees, from the height map
  float open=0.,ws=0.;vec3 p=P+n*.09;for(int i=0;i<6;i++){float t=float(i)*1.0472+.3;vec2 dr=vec2(cos(t),sin(t));float w=n.y>.5?1.:max(dot(n.xz,dr),0.)+max(n.y,0.)*.5;if(w<=.001)continue;float m=0.;for(int j=0;j<4;j++){float r=j==0?.22:j==1?.75:j==2?2.3:7.;m=max(m,(hmap(p.xz+dr*r)-p.y)/r);}open+=w*(1.-m/sqrt(1.+m*m));ws+=w;}open=ws>0.?open/ws:.5;
  // one sun
@@ -136,7 +136,7 @@ function load() {
 }
 function start() {
   gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return false;
-  prog.stone = make(VS, FS); prog.sky = make(SKYVS, SKYFS); prog.water = make(WVS, WFS); prog.shade = make(`#version 300 es\nlayout(location=0)in vec3 p;uniform mat4 vp;void main(){gl_Position=vp*vec4(p,1);}`, `#version 300 es\nprecision mediump float;out vec4 o;void main(){o=vec4(1);}`);
+  prog.stone = make(VS, FS); prog.sky = make(SKYVS, SKYFS); prog.water = make(WVS, WFS); prog.shade = make(`#version 300 es\ninvariant gl_Position;layout(location=0)in vec3 p;uniform mat4 vp;void main(){gl_Position=vp*vec4(p,1);}`, `#version 300 es\nprecision mediump float;out vec4 o;void main(){o=vec4(1);}`);
   shadowTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SH, SH); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   shadowFB = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFB); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0); gl.drawBuffers([gl.NONE]);
   mirTex = gl.createTexture(); mirFB = gl.createFramebuffer(); mirDepth = gl.createRenderbuffer(); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); return true;
@@ -157,27 +157,29 @@ function stops() {
   const P = portrait, vh = innerHeight, k = [{ at: 0, e: [0, P ? 12.5 : 9.6, P ? 20 : 19.6], t: [0, P ? -7.6 : -4.4, P ? -11 : -11], f: P ? 70 : 59, s: 0 }];
   sections.forEach((el, i) => { const r = el.getBoundingClientRect(), at = Math.max(1, r.bottom + scrollY - vh), side = el.dataset.side === 'right' ? -1 : 1;
     if (!el.dataset.level) { k.push({ at, e: [0, WATER + 2.1, 12], t: [0, WATER + (P ? 2.6 : 4.4), -8], f: P ? 82 : 62, s: 1 }); return; }
-    const T = terrace(i); k.push({ at, e: [side * (P ? 0 : -1.9), T.y + (P ? 2.6 : 1.9), T.z + (P ? 13.6 : 12.8)], t: [side * (P ? 0 : -2.7), T.y - (P ? 2.9 : .75), T.z], f: P ? 60 : 47, s: (i + 1) / 7.4 }); });
+    const T = terrace(i), big = el.querySelector('.slab').offsetHeight > vh * .36 ? 1.55 : 1; k.push({ at, e: [side * (P ? 0 : -1.9 * big), T.y + (P ? 2.6 : 1.9), T.z + (P ? 13.6 : 12.8)], t: [side * (P ? 0 : -2.7 * big), /* a tall card needs the lettering further over */ T.y - (P ? 2.9 : .75), T.z], f: P ? 60 : 47, s: (i + 1) / 7.4 }); });
   return k;
 }
 function pose(y) {
   let i = 0; while (i < keys.length - 2 && y > keys[i + 1].at) i++; const a = keys[i], b = keys[i + 1] || a, k = b === a ? 0 : ease(clamp((y - a.at) / (b.at - a.at), 0, 1)); const m = (p, r) => p.map((v, j) => mix(v, r[j], k)); return { e: m(a.e, b.e), t: m(a.t, b.t), f: mix(a.f, b.f, k), s: mix(a.s, b.s, k) };
 }
 
-let cam = null, lean = [0, 0], leanTo = [0, 0], sunAt = null, lv, dirty = true, visible = true, raf = 0, last = 0, slow = 0, frames = 0, clock = 0, vpNow, eyeNow, wet = true; const drops = new Float32Array(48).fill(-99); let dn = 0;
+let cam = null, lean = [0, 0], leanTo = [0, 0], sunAt = null, lv, dirty = true, visible = true, raf = 0, last = 0, slow = 0, heavy = 0, frames = 0, clock = 0, vpNow, eyeNow, wet = true; const drops = new Float32Array(48).fill(-99); let dn = 0;
 const drop = (x, z, k = 1) => { drops.set([x, z, clock, k], dn * 4); dn = (dn + 1) % 12; };
 function frame(now) {
-  raf = 0; const dt = clamp((now - last) / 1000 || .016, 0, .05); last = now; if (!still) clock += dt; const y = inner ? 0 : scrollY, want = pose(y);
+  raf = 0; const dt = clamp((now - last) / 1000 || .016, 0, .05); const gap = now - last; last = now; heavy = gap > 90 && gap < 2000 ? heavy + 1 : 0; if (heavy > 3 && q > .6 && !still) { q = Math.max(.6, q * .78); heavy = 0; size(); } if (!still) clock += dt; const y = inner ? 0 : scrollY, want = pose(y);
   if (!cam || still) cam = want; else { const k = 1 - Math.exp(-dt * 6.5); for (const p of ['e', 't']) cam[p] = cam[p].map((v, i) => mix(v, want[p][i], k)); cam.f = mix(cam.f, want.f, k); cam.s = mix(cam.s, want.s, k); }
   lean = lean.map((v, i) => mix(v, leanTo[i], 1 - Math.exp(-dt * 4)));
   if (!still && clock - (frame.rain || 0) > 2.6) { frame.rain = clock; const a = Math.sin(clock * 12.9898) * 43758.5; const r = a - Math.floor(a); drop((r - .5) * 9, (Math.sin(a) * .5) * 9, .45); }
-  render(); frames++; if (frames > 20 && frames < 200 && !still) { slow += dt > .03 ? 1 : 0; if (frames % 45 === 0) { if (slow > 26 && q > .5) { q *= .75; size(); } slow = 0; } }
+  if (frames > 20 && frames < 200 && !still) { slow += dt > .03 ? 1 : 0; if (frames % 45 === 0) { if (slow > 26 && q > .5) { q *= .75; size(); } slow = 0; } } render(); frames++;
   const far = Math.max(...cam.e.map((v, i) => Math.abs(v - want.e[i])), ...lean.map((v, i) => Math.abs(v - leanTo[i]))) > .002; if (dirty || !still && (wet || far)) loop(); dirty = false;
 }
 const loop = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); };
 
 function stone(vp, eye, clip, near) {
-  const { p, u } = prog.stone; gl.useProgram(p); gl.uniformMatrix4fv(u.vp, false, vp); gl.uniform1f(u.clip, clip); gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.sun, sunAt); gl.uniformMatrix4fv(u.lv, false, lv); gl.uniform1i(u.sh, 0); gl.uniform1i(u.hm, 1); gl.uniform1f(u.E, geo.E); gl.uniform1f(u.water, WATER); gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, near ? geo.all : geo.main);
+  const { p, u } = prog.stone; gl.useProgram(p); gl.uniformMatrix4fv(u.vp, false, vp); gl.uniform1f(u.clip, clip); gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.sun, sunAt); gl.uniformMatrix4fv(u.lv, false, lv); gl.uniform1i(u.sh, 0); gl.uniform1i(u.hm, 1); gl.uniform1f(u.E, geo.E); gl.uniform1f(u.water, WATER); gl.bindVertexArray(vao); const n = near ? geo.all : geo.main;
+  if (clip < -50) { const d = prog.shade; gl.useProgram(d.p); gl.uniformMatrix4fv(d.u.vp, false, vp); gl.colorMask(false, false, false, false); gl.drawArrays(gl.TRIANGLES, 0, n); gl.colorMask(true, true, true, true); gl.useProgram(p); gl.depthFunc(gl.LEQUAL); } // depth first, so hidden stone is never shaded
+  gl.drawArrays(gl.TRIANGLES, 0, n); gl.depthFunc(gl.LESS);
 }
 function sky(e, t, f, as) { const z = norm(t.map((v, i) => v - e[i])), x = norm(cross(z, [0, 1, 0])), y = cross(x, z), h = Math.tan(f / 2), { p, u } = prog.sky; gl.useProgram(p); gl.uniform3fv(u.D, z); gl.uniform3fv(u.R, x); gl.uniform3fv(u.U, y); gl.uniform2f(u.t, h * as, h); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true); }
 function render() {

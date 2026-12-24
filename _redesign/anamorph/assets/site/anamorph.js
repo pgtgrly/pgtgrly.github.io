@@ -262,7 +262,7 @@ function walkThrough(canvas) {
   function camera(u) { // stand on spot k, then walk round it and arrive at k+1
     const k = clamp(Math.floor(u), 0, spots.length - 1), n = Math.min(k + 1, spots.length - 1), t = u - k, a = spots[k], b = spots[n]; if (!t || k === n) return { eye: a.eye, look: a.look, k, t: 0 };
     const e = ease(t), arc = Math.sin(Math.PI * t), eye = lerp3(a.eye, b.eye, e); eye[1] += arc * 8; eye[0] -= arc * 14;
-    return { eye, look: lerp3(a.look, b.look, smooth(.26, .78, t)), k, t };
+    return { eye, look: lerp3(a.look, b.look, vw < vh ? smooth(.38, .66, t) : smooth(.26, .78, t)), k, t };
   }
   function layout() {
     vw = innerWidth; vh = innerHeight; stage.resize(vw, vh, quality); const H = tanV * vw / vh, px = 2 * tanV / vh, wideScreen = vw / vh > .95;
@@ -287,14 +287,15 @@ function walkThrough(canvas) {
   function tick(now) {
     requestAnimationFrame(tick); if (document.hidden) { last = 0; return; } const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     const nu = at(), moving = Math.abs(nu - u) > 1e-5; if (moving) { u = nu; dirty = true; }
-    if (!CALM) { if (now - held > 900) want = [0, 0]; const intro = now - begin < 2600; const K = intro ? 9 : 34, D = intro ? 6 : 11; for (let i = 0; i < 2; i++) { vel[i] += ((want[i] - lean[i]) * K - vel[i] * D) * dt; lean[i] += vel[i] * dt; } if (Math.abs(lean[0] - want[0]) + Math.abs(lean[1] - want[1]) + Math.abs(vel[0]) + Math.abs(vel[1]) > .002) dirty = true; else if (lean[0] || lean[1]) if (!want[0] && !want[1]) { lean = [0, 0]; dirty = true; } }
-    if (!dirty) return; dirty = false; const t0 = performance.now(), c = camera(u), f = frame(c.eye, c.look), room = 1 - .4 * smooth(0, .2, c.t) * smooth(1, .8, c.t), eye = add(add(c.eye, f.r, lean[0] * room), f.u, lean[1] * room); eye[1] = Math.max(1, eye[1]);
+    if (!CALM) { if (now - held > 900) want = [0, 0]; const intro = now - begin < 2600; const K = intro ? 9 : 34, D = intro ? 6 : 11; for (let i = 0; i < 2; i++) { vel[i] += ((want[i] - lean[i]) * K - vel[i] * D) * dt; lean[i] += vel[i] * dt; } if (Math.abs(lean[0] - want[0]) + Math.abs(lean[1] - want[1]) + Math.abs(vel[0]) + Math.abs(vel[1]) > .002) dirty = true; else if (lean[0] || lean[1]) if (!want[0] && !want[1]) { lean = [0, 0]; vel = [0, 0]; dirty = true; } }
+    if (slow > 24 && quality > .55) { quality *= .8; slow = 0; stage.resize(vw, vh, quality); dirty = true; } /* a resized canvas is blank, so this comes before the drawing */
+    if (!dirty) return; dirty = false; const c = camera(u), f = frame(c.eye, c.look), room = 1 - .4 * smooth(0, .2, c.t) * smooth(1, .8, c.t), eye = add(add(c.eye, f.r, lean[0] * room), f.u, lean[1] * room); eye[1] = Math.max(1, eye[1]);
     const k = Math.round(u), show = [...new Set([c.k, Math.min(c.k + 1, spots.length - 1), Math.max(0, c.k - (c.t < .3 ? 0 : 0))])].filter(i => i === c.k || c.t > .02);
-    stage.draw(eye, c.look, tanV * (vw < vh ? 1 : 1 + .12 * Math.sin(Math.PI * c.t)), show, [(vh - copyTop[k] + 40) * stage.cv.height / vh, (vh - copyTop[k] - 40) * stage.cv.height / vh, .74 * clamp(1 - Math.abs(u - k) * 9)]);
+    stage.draw(eye, c.look, tanV * (1 + (vw < vh ? .75 : .12) * Math.sin(Math.PI * c.t)) /* a phone sees a narrow slice, so it steps back while it turns */, show, [(vh - copyTop[k] + 40) * stage.cv.height / vh, (vh - copyTop[k] - 40) * stage.cv.height / vh, .74 * clamp(1 - Math.abs(u - k) * 9)]);
     secs.forEach((s, i) => { const on = clamp(1 - Math.abs(u - i) * 14); if (s._on !== on) { s._on = on; s.style.setProperty('--on', on.toFixed(3)); s.classList.toggle('away', on < .05); } });
     const err = Math.hypot(...sub(eye, spots[k].eye)); if (off) { const m = err < .05 ? 'You’re on the spot.' : `You’re ${err.toFixed(1)} m off the spot.`; if (off.textContent !== m) off.textContent = m; }
     if (me) { const p = plan.P(eye), q = plan.P(add(eye, f.f, 12)), a = Math.atan2(q[1] - p[1], q[0] - p[0]), e = t => `${(+p[0] + Math.cos(a + t) * 17).toFixed(1)} ${(+p[1] + Math.sin(a + t) * 17).toFixed(1)}`; me.setAttribute('cx', p[0]); me.setAttribute('cy', p[1]); cone.setAttribute('d', `M${p[0]} ${p[1]}L${e(-.5)}L${e(.5)}Z`); }
-    if (now - begin > 1500 && moving && dt > .034 && !STILL) { if (++slow > 24 && quality > .55) { quality *= .8; slow = 0; stage.resize(vw, vh, quality); dirty = true; } } else slow = Math.max(0, slow - 1);
+    if (now - begin > 1500 && moving && dt > .034 && !STILL) slow++; else slow = Math.max(0, slow - 1);
   }
   let px0 = null; addEventListener('pointermove', e => { if (CALM) return; if (e.pointerType === 'touch') { if (px0 === null) return; want = [clamp((e.clientX - px0) / vw * -9, -5, 5), 0]; } else want = [(e.clientX / vw - .5) * 6.4, (.5 - e.clientY / vh) * 3]; held = performance.now() + (e.buttons ? 1e4 : 0); }, { passive: true });
   addEventListener('pointerdown', e => { px0 = e.clientX; }, { passive: true }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { px0 = null; held = performance.now() - 500; }, { passive: true });
@@ -314,7 +315,7 @@ function titleStrip(h1) {
     const x0 = -tanV * w / h + (b.left - a.left) * k, y1 = tanV - (b.top - a.top) * k, W = Math.max(...lines.map(wide)); stage.put(0, build(st, text, { x0, x1: x0 + W * size * k, y1, y0: y1 - tall * k }, 'white', { lines, near: 9, far: 24 })); foot = b.bottom - a.top + 10; stage.marks = null; dirty = true;
   }
   function tick(now) { requestAnimationFrame(tick); if (document.hidden || scrollY > h) { last = 0; return; } const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; const s = CALM ? 0 : scrollY / h * 7; if (s !== up) { up = s; dirty = true; }
-    if (!CALM) { if (now - held > 900) want = [0, 0]; for (let i = 0; i < 2; i++) { vel[i] += ((want[i] - lean[i]) * 22 - vel[i] * 9) * dt; lean[i] += vel[i] * dt; } if (Math.abs(lean[0] - want[0]) + Math.abs(vel[0]) + Math.abs(lean[1] - want[1]) > .002) dirty = true; else if (!want[0] && lean[0]) { lean = [0, 0]; dirty = true; } }
+    if (!CALM) { if (now - held > 900) want = [0, 0]; for (let i = 0; i < 2; i++) { vel[i] += ((want[i] - lean[i]) * 22 - vel[i] * 9) * dt; lean[i] += vel[i] * dt; } if (Math.abs(lean[0] - want[0]) + Math.abs(vel[0]) + Math.abs(lean[1] - want[1]) > .002) dirty = true; else if (!want[0] && lean[0]) { lean = [0, 0]; vel = [0, 0]; dirty = true; } }
     if (!dirty) return; dirty = false; const eye = add(add(st.eye, st.r, lean[0]), [0, 1, 0], lean[1] + up); stage.draw(eye, add(st.look, [0, 1, 0], up * .3), tanV, [0], [cv.height * (1 - foot / h) + 30, cv.height * (1 - foot / h) - 30, .8]); }
   addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; want = [(e.clientX / innerWidth - .5) * 5, (.3 - e.clientY / innerHeight) * 2]; held = performance.now(); }, { passive: true });
   let rt; addEventListener('resize', () => { clearTimeout(rt); if (innerWidth !== w) rt = setTimeout(layout, 120); }); layout(); requestAnimationFrame(tick); window.__c = { ready: true };
