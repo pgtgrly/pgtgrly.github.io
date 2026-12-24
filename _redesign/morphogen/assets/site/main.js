@@ -13,10 +13,10 @@ const px = v => v / U; // screen lengths to the units the animals are measured i
 
 /* who stands where. b is the wall in units: w wide, h high, top and foot measured from the middle of the window */
 const CAST = {
-  leopard: { of: Leopard, v: .12, place(b) { const s = small ? b.w / 6.75 : Math.min(b.w / 11.9, b.h * .86 / 5.9); return { s, x: small ? b.w / 2 - 4.45 * s : .78 * s, y: 3.02 * s }; } },
-  chameleon: { of: Chameleon, v: .5, place(b) { const s = small ? b.w / 6.7 : Math.min(b.w / 11.2, b.h / 5.6, 1.45); return { s, x: b.w / 2 - (small ? 3.3 : 3.75) * s, y: (small ? 1.95 : 2.3) * s }; } },
+  leopard: { of: Leopard, v: .12, place(b) { const s = small ? b.w / 6.75 : Math.min(b.w / 11.9, b.h * .86 / 5.9); return { s, x: small ? b.w / 2 - 4.45 * s : .72 * s, y: 2.8 * s }; } },
+  chameleon: { of: Chameleon, v: .5, place(b) { const s = small ? b.w / 6.7 : Math.min(b.w / 11.2, b.h / 5.6, 1.45); return { s, x: b.w / 2 - (small ? 3.3 : 4.0) * s, y: (small ? 1.95 : 2.3) * s }; } },
   puffer: { of: Puffer, v: .9, place(b) { const s = small ? b.w * .118 : 1.03; return { s, x: b.w * (small ? .278 : .205), y: small ? b.h - px(334) : b.h - 2.47 }; } },
-  boxfish: { of: Boxfish, v: .1, more: 0, place(b, a) { const s = small ? b.w / 12.1 : Math.min(b.w * .054, .92); a.half = b.w / 2 / s; a.high = b.h / 2 / s; a.spots = i => [(i - 2) * 2.3, 0]; a.trio = i => [(i - 1) * 2.3, 0]; return { s, x: small ? 0 : b.w * .15, y: b.h - (small ? px(66) : 1.16) }; } },
+  boxfish: { of: Boxfish, v: .1, more: 0, place(b, a) { const s = small ? b.w / 12.1 : Math.min(b.w * .054, .92); a.half = b.w / 2 / s; a.high = b.h / 2 / s; a.spots = i => [(i - 2) * 2.3, 0]; a.trio = i => [(i - 1) * 2.3, 0]; return { s, x: small ? 0 : b.w * .15, y: small ? b.h - px(66) : Math.max(b.h - 1.16, b.words + s * .95) }; } },
   zebra: { of: Zebra, v: .5, cut: true, place(b) { const s = small ? .56 : Math.min(b.w / 8.4, b.h / 5.4, 1.42); return { s, x: b.w / 2 - (small ? 1.35 : 1.75) * s, y: (small ? 2.35 : 3.15) * s }; } },
   python: { of: Python, v: .1, place(b, a) { const s = small ? .56 : Math.min(b.w / 10.4, 1.2), end = b.w / 2 / s - (small ? 1.9 : 2.5); a.end = end; return { s, x: 0, y: (small ? 2.05 : 2.15) * s }; } },
 };
@@ -38,7 +38,7 @@ if (r) {
 
   /* ---------- where everything is ---------- */
   function size() { const w = root.clientWidth, h = window.innerHeight; if (!w || !h) return false; const was = small; W = w; H = h; small = w < 700; U = h / VIEW; const full = h * (1 + OVER * 2), max = Math.min(devicePixelRatio || 1, 2); r.setPixelRatio(held ? max : max * dpr); r.setSize(w, full, false); cv.style.height = full + 'px'; cam.aspect = w / full; cam.fov = 2 * Math.atan(VIEW * (1 + OVER * 2) / 2 / FAR) * 180 / Math.PI; cam.updateProjectionMatrix(); const f = r.getPixelRatio() * h / 900; for (const c of acts) if (c.a) c.a.H.wide.value = clamp(1.25 / Math.max(.6, f), .85, 1.9); lay(); if (was !== small) for (const c of acts) if (c.k === 'leopard') c.w?.postMessage({ t: 'mode', mode: { small } }); return dirty = true; }
-  function lay() { const y = scrollY; for (const c of acts) { const b = c.el.getBoundingClientRect(); c.top = b.top + y; c.high = b.height; if (!c.a) continue; const h = c.el.querySelector('h2'), k = c.el.querySelector('.copy'), R = c.place({ w: px(W), h: px(b.height), gap: h && k ? px(b.bottom - (h.getBoundingClientRect().bottom + k.getBoundingClientRect().top) / 2) : 0 }, c.a); c.at = R; c.a.group.scale.setScalar(R.s); } }
+  function lay() { const y = scrollY; for (const c of acts) { const b = c.el.getBoundingClientRect(); c.top = b.top + y; c.high = b.height; if (!c.a) continue; const h = c.el.querySelector('h2'), k = c.el.querySelector('.copy'), R = c.place({ w: px(W), h: px(b.height), words: k ? px(b.bottom - k.getBoundingClientRect().top) : 0, gap: h && k ? px(b.bottom - (h.getBoundingClientRect().bottom + k.getBoundingClientRect().top) / 2) : 0 }, c.a); c.at = R; c.a.group.scale.setScalar(R.s); } }
   function stand() { const s = scrollY; for (const c of acts) { c.seen = c.top < s + H * 1.45 && c.top + c.high > s - H * .75; if (!c.a) continue; c.a.group.visible = c.seen; if (!c.seen) continue; const foot = -px(c.top + c.high - s - H / 2); c.a.group.position.set(c.at.x, foot + c.at.y, 0); if (c.plane) c.plane.setComponents(0, 1, foot / FAR, -foot); } const y = s - H * OVER; if (y !== top0) { top0 = y; cv.style.transform = `translate3d(${shake ? Math.sin(t * 60) * shake * 9 : 0}px,${y}px,0)`; } }
 
   /* ---------- pointing, stroking, tapping ---------- */
