@@ -156,7 +156,7 @@ const local = ms => ms - new Date(ms).getTimezoneOffset() * 6e4, jobs = $$('.job
 const jobAt = k => first() + (k - 1) * HOUR, dues = $$('[data-due]'); const cron = ms => { const d = new Date(ms); return `${d.getMinutes()} ${d.getHours()} * * *`; };
 function dueNow() { const e = dues.find(e => e.dataset.due === '2'); if (e) e.innerHTML = `Due at ${hm(jobAt(2))}. It went off at ${hm(jobAt(2) - (3 + r() * 40 | 0) * 6e4)}.`; }
 const words = () => { for (const e of dues) { const k = +e.dataset.due; if (k !== 2) e.innerHTML = `<code>${cron(jobAt(k))}</code> runs at ${hm(jobAt(k))} your time, and whenever you pull the rope.`; else e.innerHTML = `Due at ${hm(jobAt(2))}. It has never once been on time.`; } };
-const measure = () => { tops = jobs.map(j => j.getBoundingClientRect().top + scrollY); }, place = () => { if (band) return 0; if (pin != null) return pin; const y = scrollY; let i = 0; while (i < jobs.length - 1 && y >= tops[i + 1] - 1) i++; const f = i < jobs.length - 1 ? clamp((y - tops[i]) / (tops[i + 1] - tops[i])) : 0; return reduced ? i + (f > .7 ? 1 : 0) : i + smooth(i ? .42 : .06, 1, f); };
+const measure = () => { tops = jobs.map(j => j.getBoundingClientRect().top + scrollY); }, place = () => { if (band) return 0; if (pin != null) return pin; const y = scrollY; if (y < 2) return 0; let i = 0; while (i < jobs.length - 1 && y >= tops[i + 1] - 1) i++; const f = i < jobs.length - 1 ? clamp((y - tops[i]) / (tops[i + 1] - tops[i])) : 0; return reduced ? i + (f > .7 ? 1 : 0) : i + smooth(i ? .42 : .06, 1, f); };
 const go = k => scrollTo({ top: tops[k] + (k ? 2 : 0), behavior: reduced ? 'instant' : 'smooth' });
 
 /* daylight */
