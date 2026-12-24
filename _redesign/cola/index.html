@@ -1,0 +1,44 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+{% assign parts = "cola,glass,optics,beads,froth,toys,letters,bubbles,flow,pictures,mark,sound" | split: "," %}{% for f in parts %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the work</a>
+<canvas class="drink" data-drink="front" aria-hidden="true"></canvas>
+<nav class="nav" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="stop first"><div class="in">
+  <h1>Pranav Garg</h1>
+  <p class="bio">{{ t.bio }}</p>
+</div></header>
+<main>
+  <section class="stop job" id="work" tabindex="-1"><div class="in">
+    <div class="say"><h2>Day job</h2><p>{{ t.job }}</p></div>
+  </div></section>
+  <section class="stop studio"><div class="in">
+    <div class="say maker"><h2>{{ t.studio.name }}</h2><p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" data-do="fuse">Light the fuse</button></p><p class="after" aria-live="polite"></p></div>
+    <div class="say game"><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a></p></div>
+  </div></section>
+  <section class="stop talks"><div class="in">
+    <div class="say"><h2>Talks</h2>
+    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+  </div></section>
+  <section class="stop writing"><div class="in">
+    <div class="say"><h2>Writing</h2>
+    <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </div></section>
+</main>
+<footer class="stop end"><div class="in">
+  <div class="say"><p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a></p><p class="go"><a class="more" href="#top" data-do="again">Pour another</a></p></div>
+</div></footer>
+<div class="bar"><p class="hint">Stir it. Tap the ice. Drag it about.</p><p class="keys"><button type="button" data-do="shake">Shake it</button><button type="button" data-do="ice">Add ice</button><button type="button" data-do="blow">Blow</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></p></div>
+<script type="module" src="/assets/site/cola.js"></script>
+</body>
+</html>
