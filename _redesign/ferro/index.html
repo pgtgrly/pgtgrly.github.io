@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
+<link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">{% assign early = "gpu,light,forms,liquid,words" | split: "," %}{% for f in early %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -16,17 +16,21 @@ layout: null
 <header class="act" data-form="ball" data-wall="PRANAV|GARG">
   <h1>Pranav Garg</h1>
   <div class="copy"><p>{{ t.bio }}</p></div>
-  <div class="copy right"><p>Your pointer is a magnet. <span class="moves">Press to make it stronger.</span></p></div>
+  <div class="copy right"><p class="moves"><span class="mouse">Your pointer is a magnet. Hold it down to pull the letters up, or type a word.</span><span class="finger">Hold a finger on the letters to pull them up.</span></p><p class="live"><button type="button" data-do="magnet" data-off="Switch the magnet off" data-on="Switch the magnet on">Switch the magnet off</button></p></div>
 </header>
 <main id="more">
   <section class="act" data-form="bomb" data-wall="{{ site.data.things.studio.line[0] | remove: '.' | upcase | replace: ' ', '|' }}" aria-labelledby="h-s">
     <h2 id="h-s" class="vh">{{ t.studio.name }}: {{ t.studio.line | join: " " }}</h2>
     <div class="copy"><p class="name">{{ t.studio.name }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
-    <div class="copy right"><h3 class="name">{{ t.studio.next.name }}</h3><p>{{ site.data.things.studio.next.intro }} {{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a> <span class="moves">or tap the bomb.</span></p></div>
+    <div class="copy right"><h3 class="name">{{ t.studio.next.name }}</h3><p>{{ site.data.things.studio.next.intro }} {{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p class="both"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a> <button type="button" class="live" data-do="bang">Set off the bomb</button></p></div>
+  </section>
+  <section class="act" data-form="lens" data-wall="{{ t.project }}" aria-labelledby="h-j">
+    <h2 id="h-j" class="vh">Day job</h2>
+    <div class="copy"><p>{{ t.job }}</p></div>
   </section>
   <section class="act" data-form="wave" data-wall="TALKS" aria-labelledby="h-t">
-    <h2 id="h-t" class="vh">The day job, and talks</h2>
-    <div class="copy"><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
+    <h2 id="h-t" class="vh">Talks</h2>
+    <div class="copy"><p>{{ t.talking }}</p></div>
     <ul class="copy right list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
   </section>
   <section class="act" data-form="nib" data-wall="WRITING" aria-labelledby="h-b">
