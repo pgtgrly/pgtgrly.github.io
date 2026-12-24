@@ -1,0 +1,40 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="typed" id="top">
+<a class="skip" href="#show">Skip to the words</a>
+<canvas class="page" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><span class="knobs"><button type="button" data-rain hidden>Make it rain</button><button type="button" data-night hidden>Make it night</button></span></nav>
+<main id="show">
+  <section class="act" data-act="name">
+    <h1>Pranav Garg</h1>
+    {% include typed-name.html %}
+    <div class="note"><p class="lede">{{ t.bio }}</p><p class="moves">Everything here is typed, with words from my blog. Scroll to walk through it<span class="mouse">, or use W, A, S and D. Drag to look around.</span><span class="touch">. Drag sideways to look around.</span></p></div>
+  </section>
+  <section class="act" data-act="street" aria-labelledby="h-b">
+    <div class="note"><h2 id="h-b">Writing</h2><p class="moves">There’s a post on every wall along here.</p><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">All posts</a></p></div>
+  </section>
+  <section class="act" data-act="square" aria-labelledby="h-w">
+    <div class="note"><h2 id="h-w">{{ t.studio.next.name }}</h2><p class="lede">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+  </section>
+  <section class="act" data-act="harbour" aria-labelledby="h-t">
+    <div class="note"><h2 id="h-t">The day job</h2><p>I’m a software engineer at AWS, working on OpenSearch. It finds things in the dark, too. Now and then I give a talk about it.</p><ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+  </section>
+  <section class="act" data-act="hill" aria-labelledby="h-s">
+    <div class="note"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">Visit the studio</a><button type="button" data-fuse hidden>Light the fuse</button></p></div>
+  </section>
+  <section class="act last" data-act="morning" aria-labelledby="h-e">
+    <div class="note"><h2 id="h-e">Good morning</h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a></p><p><a href="#top">Walk it again</a></p></div>
+  </section>
+</main>
+<script type="application/json" id="words">{"about":{{ t.bio | append: " " | append: t.work | jsonify }},"posts":[{% for q in site.posts limit: 6 %}{{ q.title | append: ". " | append: q.content | strip_html | normalize_whitespace | replace: "&amp;", "&" | replace: "&lt;", "<" | replace: "&gt;", ">" | replace: "&quot;", '"' | replace: "&#39;", "'" | truncate: 2600, "" | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],"rest":[{% for q in site.posts offset: 5 %}{{ q.title | append: ". " | append: q.content | strip_html | normalize_whitespace | replace: "&amp;", "&" | replace: "&lt;", "<" | replace: "&gt;", ">" | replace: "&quot;", '"' | replace: "&#39;", "'" | truncate: 900, "" | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],"talks":[{% for k in t.talks %}{{ k.title | append: ". " | append: k.event | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],"sea":{{ site.posts[1].content | strip_html | normalize_whitespace | truncate: 1800, "" | jsonify }},"sun":{{ t.bio | jsonify }},"sky":{{ site.posts[2].content | strip_html | normalize_whitespace | truncate: 1800, "" | jsonify }}}</script>
+<script type="module" src="/assets/site/walk.js"></script>
+</body>
+</html>
