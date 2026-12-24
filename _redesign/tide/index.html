@@ -1,0 +1,49 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+{% for n in "scene,time,land,kit/three.min,kit/world,kit/look,kit/shape,kit/geo,kit/letters,kit/strokes,kit/studio" | split: "," %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
+{% endfor %}</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the work</a>
+<canvas class="world" data-world="tour" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="stop hero" data-stop="now">
+  <h1>Pranav Garg</h1>
+  <div class="intro"><p class="lede">{{ t.bio }}</p><p>In this valley time moves like water. Touch it to throw a stone in, or scroll to bring the next age.</p></div>
+</header>
+<main id="work">
+  <section class="stop" data-stop="day" data-era="city" aria-labelledby="h-day">
+    <div class="label"><div class="cols">
+      <div><h2 id="h-day">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
+      <ul class="list wide">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    </div></div>
+  </section>
+  <section class="stop" data-stop="studio" data-era="night" aria-labelledby="h-studio">
+    <div class="label"><div class="cols">
+      <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
+      <div><h3>{{ t.studio.next.name }}</h3><p>{{ site.data.things.studio.next.intro }} {{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p>E and R belong to a later year. Set off the bomb and the wave brings them.</p><p class="go"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a></p></div>
+    </div></div>
+  </section>
+  <section class="stop" data-stop="writing" data-era="ice" aria-labelledby="h-writing">
+    <div class="label"><div class="cols">
+      <div><h2 id="h-writing">Writing</h2><p>Things I wrote a while ago, kept cold.</p><p class="go"><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
+      <ul class="list wide">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    </div></div>
+  </section>
+</main>
+<footer class="stop end" data-stop="later" data-era="glass">
+  <div class="label"><div class="cols">
+    <div><h2>Much later</h2><p>The valley has been glass for a long time. Keep going and the sea comes back for it.</p></div>
+    <div><p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="go"><a href="#top">Back to this year</a></p></div>
+  </div></div>
+</footer>
+<p class="log" aria-hidden="true"><span data-age></span><span data-count></span></p>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>
