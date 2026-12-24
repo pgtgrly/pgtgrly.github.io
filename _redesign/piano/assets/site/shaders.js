@@ -4,7 +4,7 @@
 export const VERT = `#version 300 es
 in vec2 p;uniform vec4 uBox;out vec2 uv;void main(){vec2 q=mix(uBox.xy,uBox.zw,p*.5+.5);uv=q;gl_Position=vec4(q*2.-1.,0.,1.);}`;
 
-const HEAD = `#version 300 es
+export const HEAD = `#version 300 es
 precision highp float;precision highp int;in vec2 uv;
 uniform vec2 uR;uniform float uDpr,uU,uEye,uPh,uT,uYl,uHp;uniform vec3 uC0,uC1;uniform sampler2D tE,tN;
 const float D=24.,PI=3.14159265;
@@ -17,6 +17,7 @@ mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 vec3 envS(vec3 d,float r){return textureLod(tE,vec2(atan(d.x,d.z)*.159155+.5,asin(clamp(d.y,-1.,1.))*.31831+.5),r*7.).rgb;}
 vec3 ray(vec2 px){return normalize(vec3((px.x-uR.x*.5)/uU,(uEye-px.y)/uU,-D));}`;
 
+export const BRASS_ = `const vec3 BRASS=vec3(.93,.66,.29);`;
 const LIGHT = `
 layout(location=0) out vec4 oA;layout(location=1) out vec4 oL;layout(location=2) out vec4 oR;
 struct Mat{vec3 a;float r;float m;float k;}; // colour, roughness, metal, lacquer on top
@@ -29,7 +30,7 @@ void lit(vec3 P,vec3 N,vec3 rd,Mat m,float ao,float s0,float s1){
  for(int i=0;i<2;i++){vec3 C=i==0?uC0:uC1,v=C-P;float d2=dot(v,v);vec3 L=v/sqrt(d2);float nl=sat(dot(N,L)*.97+.03),s=i==0?s0:s1;vec3 c=(df*nl*LI/(d2+14.)+F*glint(P,R,C,m.r)*LF*step(0.,dot(N,L)+.2))*(1.-kF)*s+kF*glint(P,R,C,.05)*LF*s;if(i==0)oL=vec4(c,1.);else oR=vec4(c,1.);}
 }
 Mat wood(vec2 q,vec3 dark,vec3 light){float g=fb(vec2(q.x*7.+fb(q*vec2(.6,.16))*5.,q.y*.30)),f=ns(vec2(q.x*90.,q.y*1.6));vec3 a=mix(dark,light,smoothstep(.25,.75,g))*(.78+.4*f);return Mat(a,.42,0.,1.);}
-const vec3 BRASS=vec3(.93,.66,.29);`;
+${BRASS_}`;
 
 // the dark room behind the player, as the lacquer and the brass see it
 export const ENV = `${HEAD}
@@ -109,9 +110,8 @@ void main(){vec2 px=vec2(uv.x,1.-uv.y)*uR;vec3 rd=ray(px),E=vec3(0,0,D);float t=
    vec4 a=oA,b=oL,cc=oR;Mat q=Mat(bass?vec3(.86,.42,.22):vec3(.80,.80,.78),.24,1.,0.);lit(Q,N2,rd,q,1.,max(sh0,.45),max(sh1,.45));oA=mix(a,oA,cv);oL=mix(b,oL*1.5,cv);oR=mix(cc,oR*1.5,cv);}}
 }`;
 
-// the keyboard, and the lacquered board behind it that mirrors the keys
-export const KEYS = `${HEAD}${LIGHT}
-uniform sampler2D tK,tAb;uniform float uTile[5];uniform int uAA;
+// one key and all its neighbours: what they are and what they are made of
+export const KEYFN = `uniform sampler2D tK,tAb;uniform float uTile[5];
 const float ZB=1.5,YK=-9.6;
 float dw(float w){return texelFetch(tK,ivec2(int(w)+40,0),0).x;}
 bool none(float m){return m<.5||abs(m-3.)<.5;}
@@ -126,7 +126,10 @@ vec3 nrm(vec3 p){vec2 e=vec2(.006,0);float d=map(p);return normalize(vec3(map(p+
 Mat stuff(vec3 q,vec3 N,int I,float k){
  if(I==1){float a=h11(k+50.),g=ns(vec2(q.x*46.+k*7.,q.z*.9))*.6+ns(vec2(q.x*120.,q.z*2.))*.4;vec3 c=mix(vec3(.86,.79,.65),vec3(.74,.64,.46),a*.55+.35*fb(vec2(q.x*2.+k*3.,q.z*.7)));c*=.90+.16*g;c*=1.-.10*smoothstep(3.6,2.,q.z);float wear=exp(-pow((q.z-5.1)/.8,2.));c=mix(c,vec3(.90,.84,.71),wear*.4);c*=1.-.55*smoothstep(.022,.006,abs(q.z-4.32));if(N.z>.6)c=q.y<-.16?vec3(.30,.17,.08)*(.7+.5*fb(vec2(q.x*20.,q.y*3.))):c*.9;return Mat(c,mix(.34,.20,wear),0.,.5);}
  if(I==2)return Mat(vec3(.013,.011,.011)*(1.+.8*ns(vec2(q.x*70.,q.z*1.5))),.30,0.,.75);
- int n=int(k+4.)/2;vec2 t=vec2(q.x-k-.5+(k*.022+.05)*uPh,q.z-5.02)/mix(vec2(.43,.50),vec2(.36,.43),uPh);float A=texture(tAb,vec2((float(n)+.5+t.x*.5)/5.,.5+t.y*.5)).r;vec3 c=n<3?vec3(.93,.92,.88):vec3(.96,.62,.10);return Mat(mix(c,vec3(.03,.07,.24),smoothstep(.35,.65,A)*step(.5,N.y)),.25,0.,.8);}
+ int n=int(k+4.)/2;vec2 t=vec2(q.x-k-.5+(k*.022+.05)*uPh,q.z-5.02)/mix(vec2(.43,.50),vec2(.36,.43),uPh);float A=texture(tAb,vec2((float(n)+.5+t.x*.5)/5.,.5+t.y*.5)).r;vec3 c=n<3?vec3(.93,.92,.88):vec3(.96,.62,.10);return Mat(mix(c,vec3(.03,.07,.24),smoothstep(.35,.65,A)*step(.5,N.y)),.25,0.,.8);}`;
+// the keyboard, and the lacquered board behind it that mirrors the keys
+export const KEYS = `${HEAD}${LIGHT}${KEYFN}
+uniform int uAA;
 bool march(vec3 o,vec3 d,out float t,float t0,float t1,int n){t=t0;for(int i=0;i<44;i++){if(i>=n)break;float e=map(o+d*t);if(e<.0035){return true;}t+=e*.95;if(t>t1)return false;}return false;}
 float shade_(vec3 P,vec3 N,vec3 C){vec3 L=C-P;float l=length(L);L/=l;float s=1.,q=.05;for(int j=0;j<14;j++){vec3 r=P+N*.012+L*q;if(r.y>.62)break;float d=map(r);s=min(s,9.*d/q);q+=clamp(d,.05,.5);if(s<.01)break;}return sat(s);}
 void one(vec2 px){vec3 rd=ray(px),E=vec3(0,0,D),O=E-vec3(0,YK,ZB);float a=(.56-O.y)/rd.y,b=(-1.35-O.y)/rd.y,back=-O.z/rd.z,t;
@@ -142,18 +145,18 @@ void main(){vec2 px=vec2(uv.x,1.-uv.y)*uR;if(uAA<2){one(px);return;}vec4 a=vec4(
 
 // the paper: its cuts, what is behind them, and the two spools it runs between
 export const PAPER = `${HEAD}${LIGHT}
-uniform highp sampler2D tH;uniform vec4 uP;uniform vec4 uRoll;uniform vec4 uSp;uniform float uPit,uRows,uSkew,uPull;uniform vec3 uTis[8];uniform float uPunch[4];uniform sampler2D tK;
+uniform highp sampler2D tH;uniform vec4 uP;uniform vec4 uRoll;uniform vec4 uSp;uniform float uPit,uRows,uSkew,uPull;uniform vec3 uTis[8];uniform float uPunch[4];uniform vec4 uZc;uniform float uZz,uSoft,uEnd;uniform sampler2D tK;
 // uP: left, width, y of the bar, position under the bar. uRoll: top spool y, its radius, bottom spool y, its radius
 vec2 slot(vec2 q,out float col){ // distance to the nearest cut, in px. minus is inside
  float m=uSp.x,t=floor((q.x-m)/uPit);col=0.;if(t<0.||t>87.)return vec2(9.,0.);vec4 s=texelFetch(tH,ivec2(int(t),int(clamp(q.y/4.,0.,uRows-1.))),0);float hw=uPit*.40,x=q.x-m-(t+.5)*uPit;col=s.z;if(s.y<=s.x)return vec2(9.,0.);float y=max(max(s.x+hw-q.y,q.y-s.y+hw),0.);return vec2(length(vec2(x,y))-hw,x/hw);}
-float open_(vec2 q){float c;return smoothstep(.55,-.55,slot(q,c).x*uDpr);}
 vec3 behind(vec2 px,float col,float x){ // brass tubes with a lamp among them, or tissue
  vec2 c=(px-vec2(uR.x*.5,uSp.z))/vec2(uP.y*.62,uSp.w);float fall=exp(-dot(c,c)*1.05);float n=fb(px*.045);
  if(col>.5){vec3 t=uTis[int(col+.5)];float w=.80+.34*fb(px*vec2(.09,.03))+.16*(ns(px*.7)-.5);return t*(1.15+1.7*fall)*w*vec3(1.05,1.,.92);}
  float u=clamp(x,-1.,1.)*.9,k=sqrt(1.-u*u);float seg=fract(px.y/57.+floor(px.x/uPit)*.137),col2=smoothstep(.05,.02,abs(seg-.5));float hot=pow(k,3.)*(.35+.85*fall)*(.70+.6*n)+.25*exp(-pow((u+.30)/.16,2.));vec3 tube=mix(vec3(1.5,.40,.045),vec3(9.,5.1,1.9),sat(hot))*(1.+.35*col2);
  float bar=smoothstep(uSp.y+1.,uSp.y-1.,abs(px.y-uP.z));vec3 c2=tube;vec3 b=vec3(1.,.72,.34)*(.8+1.3*smoothstep(uSp.y,-uSp.y,px.y-uP.z));b*=1.-.93*smoothstep(uSp.y*.52,uSp.y*.40,abs(px.y-uP.z));return mix(c2,b,bar);}
 void rodY(vec2 px,float cy,float r,Mat m,float x,float z){float n=clamp((cy-px.y)/r,-1.,1.);vec3 N=vec3(0,n,sqrt(max(0.,1.-n*n))),rd=ray(px);vec3 P=vec3((px.x-uR.x*.5)/uU,(uEye-px.y)/uU,z+N.z*r/uU);lit(P,N,rd,m,.92,1.,1.);}
-void main(){vec2 px=vec2(uv.x,1.-uv.y)*uR;float L=uP.x,W=uP.y,X=px.x-L;oA=oL=oR=vec4(0,0,0,1);vec3 rd=ray(px),P=vec3((px.x-uR.x*.5)/uU,(uEye-px.y)/uU,0.);
+float gH=0.;
+void paint(){vec2 px=vec2(uv.x,1.-uv.y)*uR;if(uZz>1.)px=uZc.xy+(px-uZc.zw)/uZz;float L=uP.x,W=uP.y,X=px.x-L;oA=oL=oR=vec4(0,0,0,uZz>1.?0.:1.);if(uZz>1.&&(X<-14.*uU/50.||X>W+14.*uU/50.||px.y>uEnd)){oA.a=-1.;return;}vec3 rd=ray(px),P=vec3((px.x-uR.x*.5)/uU,(uEye-px.y)/uU,0.);
  float ty=uRoll.x,tr=uRoll.y,by=uRoll.z,br=uRoll.w;
  // the row of punches in front of the paper, over the bar
  float yr=uP.z,hr=uSp.y*.74;if(abs(px.y-yr)<hr){rodY(px,yr,hr,Mat(BRASS*(.95+.2*ns(vec2(px.x*.02,px.y*2.))),.22,1.,0.),0.,.35);{float n=(yr-px.y)/hr;oA.rgb+=BRASS*(.10+.55*exp(-pow((n-.45)/.22,2.)));}float t=floor((X-uSp.x)/uPit);if(t>=0.&&t<88.){vec2 q=vec2(X-uSp.x-(t+.5)*uPit,px.y-yr);vec4 k=texelFetch(tK,ivec2(int(t)+21,2),0);float r=uPit*.27,d=length(q)-r;float in_=smoothstep(.5,-.5,d*uDpr);if(in_>0.){float f=texelFetch(tK,ivec2(int(t),3),0).x;oA=mix(oA,vec4(vec3(.012)+f*vec3(3.2,1.7,.6),1.),in_);oL*=1.-in_*.94;oR*=1.-in_*.94;}}return;}
@@ -164,10 +167,11 @@ void main(){vec2 px=vec2(uv.x,1.-uv.y)*uR;float L=uP.x,W=uP.y,X=px.x-L;oA=oL=oR=
   Mat m=wood(vec2(P.x*1.2,P.y*.8),vec3(.05,.014,.007),vec3(.20,.06,.025));float a=smoothstep(rf*1.5,rf*.9,abs(px.y-cy));lit(P-vec3(0,0,1.),vec3(0,0,1),rd,m,.30-.15*a,.35,.35);return;}
  // where on the paper is this, and which way does it face
  float py=uP.w+px.y-uP.z,sn=0.;bool wound=false;if(px.y<ty){float k=(ty-px.y)/tr;if(k>1.){lit(P-vec3(0,0,2.),vec3(0,0,1),rd,wood(P.xy,vec3(.05,.014,.007),vec3(.18,.055,.024)),.16,.2,.2);return;}py=uP.w+ty-uP.z-tr*asin(k);sn=k;wound=true;}else if(px.y>by){float k=(px.y-by)/br;if(k>1.){lit(P-vec3(0,0,2.),vec3(0,0,1),rd,wood(P.xy,vec3(.05,.014,.007),vec3(.18,.055,.024)),.16,.2,.2);return;}py=uP.w+by-uP.z+br*asin(k);sn=-k;wound=true;}
- vec2 q=vec2(X-uSkew,py);float col;vec2 sd=slot(q,col);float hole=smoothstep(.55,-.55,sd.x*uDpr);
+ vec2 q=vec2(X-uSkew,py);float col;vec2 sd=slot(q,col);float hole=smoothstep(uSoft,-uSoft,sd.x*uDpr*uZz);
  // the sheet: fibres, slow waves, a century of handling
  float wv=sin(py*.011+X*.004)*.5+sin(py*.023-X*.009+2.)*.3+fb(q*.018)-.5;vec2 gr=vec2(fb(q*.018+vec2(.05,0))-fb(q*.018),sin(py*.011+.012)-sin(py*.011-.012))*vec2(.9,1.6);float fib=ns(q*vec2(.9,.22))*.5+ns(q*vec2(.25,1.1)+31.)*.5;
- vec3 N=normalize(vec3(-gr.x*1.3+(fib-.5)*.05,sn-gr.y*.6*(1.-abs(sn))+uPull*.05*sin(X*.02+py*.05),sqrt(max(.02,1.-sn*sn))));
+ if(uZz>3.){float zf=smoothstep(3.,12.,uZz);fib=mix(fib,ns(q*vec2(2.6,.9)+5.)*.45+ns(q*vec2(9.,3.4))*.30+ns(q*vec2(3.,23.)+3.)*.25,zf);}
+ vec3 N=normalize(vec3(-gr.x*1.3+(fib-.5)*mix(.05,1.1,smoothstep(3.,30.,uZz)),sn-gr.y*.6*(1.-abs(sn))+uPull*.05*sin(X*.02+py*.05),sqrt(max(.02,1.-sn*sn))));
  float ed=min(X,W-X);vec3 a=mix(vec3(.86,.735,.52),vec3(.80,.655,.43),smoothstep(.35,.75,fb(q*.009+40.)));a*=.93+.13*fib;a*=mix(.70,1.,smoothstep(0.,16.,ed+5.*fb(vec2(py*.06,3.))));float sp=ns(q*.31+11.);a*=1.-.16*smoothstep(.80,.92,sp);
  // printed on it: the maker's edge lines and the wavering line a player follows to play loud or soft
  float e1=smoothstep(1.1,.3,abs(ed-uSp.x*.52));a=mix(a,vec3(.36,.10,.08),e1*.55);float ex=W*(.5+.40*sin(py*.0021+.6)*sin(py*.0057)+.03*sin(py*.019));
@@ -176,34 +180,46 @@ void main(){vec2 px=vec2(uv.x,1.-uv.y)*uR;float L=uP.x,W=uP.y,X=px.x-L;oA=oL=oR=
  float s0=mix(1.,.62,exp(-pow(max(0.,px.y-yr-hr)/9.,2.)))*sh,s1=s0;Mat m=Mat(a,.62,0.,.0);lit(P,N,rd,m,ao,s0,s1);oL.rgb*=mix(.66,.58,uPh);oR.rgb*=mix(.66,.58,uPh);oA.rgb=oA.rgb*mix(1.2,1.5,uPh)+a*vec3(1.,.80,.56)*mix(.05,.16,uPh)*ao;float lip=smoothstep(2.4*uU/50.+.5,.2,sd.x);oL.rgb*=1.-.45*lip;oR.rgb*=1.-.45*lip;oA.rgb*=1.-.3*lip;
  // the lamp inside comes a little through the sheet, with the bar as a shadow
  vec2 c=(px-vec2(uR.x*.5,uSp.z))/vec2(uP.y*.62,uSp.w);float fall=exp(-dot(c,c)*1.05);float thru=1.-smoothstep(.0,.55,abs(sn));if(thru>0.){float tr2=.18*thru*(1.-.75*smoothstep(uSp.y*1.7,uSp.y*.8,abs(px.y-yr)));oA.rgb+=a*vec3(1.,.60,.26)*(.6+1.25*fall)*tr2*(.8+.5*fib);float rim=smoothstep(2.6*uU/50.+.6,0.,sd.x);oA.rgb+=vec3(1.5,.62,.16)*rim*rim*.42*(.4+fall);
-  if(hole>0.){vec3 b=behind(px,col,sd.y)*mix(.03,1.,smoothstep(.25,1.,thru));float sx=smoothstep(0.,-1.8,sd.x);b*=.55+.45*sx;oA.rgb=mix(oA.rgb,b,hole);oL.rgb=mix(oL.rgb,vec3(0),hole);oR.rgb=mix(oR.rgb,vec3(0),hole);}}
+  if(hole>0.){vec3 b=behind(px,col,sd.y)*mix(.03,1.,smoothstep(.25,1.,thru));float sx=smoothstep(0.,-1.8,sd.x);b*=.55+.45*sx;if(uZz>4.){float th=smoothstep(3.2,.2,sd.x)*(1.-hole)*smoothstep(4.,30.,uZz);oA.rgb*=1.-.62*th*(.7+.6*fib);float tuft=smoothstep(.62,.80,ns(q*vec2(11.,5.)+9.));oA.rgb*=1.-.22*tuft*smoothstep(10.,60.,uZz);}oA.rgb=mix(oA.rgb,b,hole);oL.rgb=mix(oL.rgb,vec3(0),hole);oR.rgb=mix(oR.rgb,vec3(0),hole);if(uZz>1.){oA.rgb*=1.-hole*smoothstep(1.6,7.,uZz);gH=hole;}}}
  else{oA.rgb*=1.-.55*hole;oL.rgb*=1.-.5*hole;oR.rgb*=1.-.5*hole;}
-}`;
+}
+// near by, alpha says where the paper is cut away
+void main(){paint();if(uZz>1.&&oA.a>=0.)oA.a=gH;}`;
 
-// under the keys, where the roll ends: the front board, the treadles that work the bellows, and the carpet
+// under the keys, where the roll ends: the panel is off, so you can see the treadles work the bellows and the bellows turn the wheel
 export const UNDER = `${HEAD}${LIGHT}
-uniform vec2 uPed;uniform float uP2;const float FL=-20.6;int id;
+uniform vec2 uPed;uniform float uP2,uStep;const float FL=-20.6;int id;vec3 loc;
 float bx(vec3 p,vec3 b,float r){vec3 a=abs(p)-b+r;return length(max(a,0.))+min(max(a.x,max(a.y,a.z)),0.)-r;}
-vec3 trd(vec3 p,float s,float a){vec3 q=p-vec3(s*1.75,FL+.42,5.7);q.yz=rot(-(.36+a))*q.yz;return q+vec3(0,0,1.75);}
-float map(vec3 p){float d=p.y-FL,e;id=0;d=min(d,1e3);
- e=p.z-.2;if(e<d){d=e;id=1;}
- for(int i=0;i<2;i++){float s=i==0?-1.:1.;vec3 q=trd(p,s,i==0?uPed.x:uPed.y);e=bx(q,vec3(1.42,.13,1.80),.08);if(e<d){d=e;id=2;}float rib=.035*cos(q.z*13.);e=bx(q-vec3(0,.16,0),vec3(1.18,.07+rib,1.52),.05);if(e<d){d=e*.8;id=3;}}
- // the mouth the treadles come out of
- vec3 m=p-vec3(0,FL+1.75,.2);float hole=bx(m,vec3(4.1,1.75,3.),.3);if(id==1){d=max(d,-hole);if(hole<.25&&hole>0.&&p.z<.6){id=5;}}
- float w=uR.x*.5/uU,lx=uPh>.5?w*.737-.62:min(w*.737-2.1,12.);vec3 l=vec3(abs(p.x)-lx,p.y,p.z-6.3);float y=p.y-FL;float r=.42+.22*smoothstep(1.2,3.2,y)+.12*smoothstep(.12,.0,abs(y-1.3))+.12*smoothstep(.10,.0,abs(y-3.6))+.10*sin(y*2.1)*smoothstep(1.4,2.4,y);if(y<1.1)r=.30;e=(length(l.xz)-r)*.7;if(e<d){d=e;id=6;}e=length(vec3(l.x,(y-.42),l.z))-.42;if(e<d){d=e;id=7;}
+float cap(vec3 p,vec3 a,vec3 b,float r){vec3 q=p-a,d=b-a;return length(q-d*sat(dot(q,d)/dot(d,d)))-r;}
+vec3 trd(vec3 p,float s,float a){vec3 q=p-vec3(s*1.95,FL+.42,5.7);q.yz=rot(-(.36+a))*q.yz;return q+vec3(0,0,1.75);}
+float map(vec3 p){float d=p.y-FL,e;id=0;float wide=uPh>.5?5.4:9.2;
+ e=p.z-.2;vec3 m=p-vec3(0,-16.45,.2);float hole=bx(m,vec3(wide,2.95,4.4),.5);e=max(e,-hole);e=max(e,-p.z-3.6)*1.;e=min(e,p.z+3.5);if(e<d){d=e;id=p.z<-2.?5:1;}
+ e=max(abs(hole-.02)-.10,abs(p.z-.24)-.10);if(e<d){d=e;id=8;}
+ for(int i=0;i<2;i++){float s=i==0?-1.:1.,a=i==0?uPed.x:uPed.y;vec3 q=trd(p,s,a);e=bx(q,vec3(1.62,.13,1.90),.08);if(e<d){d=e;id=2;}float rib=.035*cos(q.z*13.);e=bx(q-vec3(0,.16,0),vec3(1.36,.07+rib,1.60),.05);if(e<d){d=e*.8;id=3;}
+  // bellows: a board that rises and falls on eight folds of leather
+  float h=1.55+(a-.06)*4.4,cx=s*(uPh>.5?3.1:4.7);vec3 b=p-vec3(cx,-19.05,-1.55);float top=2.*h;if(p.z<1.2){float y=b.y;float f=abs(fract(y/top*7.)-.5)*2.;float in_=.30*f;vec3 w=b-vec3(0,h,0);e=bx(w,vec3((uPh>.5?1.55:2.55)-in_,h,1.15-in_),.05)*.62;if(e<d){d=e;id=9;loc=vec3(b.x,y/top*7.,b.z);}e=bx(b-vec3(0,top+.12,0),vec3(uPh>.5?1.75:2.75,.13,1.32),.05);if(e<d){d=e;id=10;}e=bx(b-vec3(0,-.12,0),vec3(uPh>.5?1.75:2.75,.13,1.32),.05);if(e<d){d=e;id=10;}
+   e=cap(p,vec3(s*1.95,FL+.95+(a-.06)*1.2,2.3),vec3(cx-s*(uPh>.5?1.2:2.2),-18.95+top,-.1),.085);if(e<d){d=e;id=7;}}}
+ // the wheel, with a crank to each side
+ {vec3 q=p-vec3(0,-16.15,-1.9);q.xy=rot(uStep)*q.xy;float r=length(q.xy),R=uPh>.5?1.05:1.75;e=length(vec2(r-R,q.z))-.15;float an=atan(q.y,q.x),k=floor(an/1.2566+.5)*1.2566;vec2 z=rot(k)*q.xy;e=min(e,max(length(vec2(z.y,q.z))-.075,abs(z.x-R*.5)-R*.5));e=min(e,max(r-.32,abs(q.z)-.30));e=min(e,length(q-vec3(R*.55,0,.30))-.20);if(e<d){d=e;id=7;}}
+ float w=uR.x*.5/uU,lx=uPh>.5?w*.98:min(w*.985,15.);vec3 l=vec3(abs(p.x)-lx,p.y,p.z-6.3);float y=p.y-FL;float r=.52+.26*smoothstep(1.2,3.2,y)+.14*smoothstep(.12,.0,abs(y-1.3))+.14*smoothstep(.10,.0,abs(y-3.6))+.12*sin(y*2.1)*smoothstep(1.4,2.4,y);if(y<1.1)r=.34;e=(length(l.xz)-r)*.7;if(e<d){d=e;id=6;}e=length(vec3(l.x,(y-.46),l.z))-.46;if(e<d){d=e;id=11;}
  return d;}
 void main(){vec2 px=vec2(uv.x*uR.x,uR.y+(1.-uv.y)*uP2);vec3 rd=ray(px),E=vec3(0,0,D);float t=(D-7.72)/(-rd.z);vec3 P=E+rd*t;oA=oL=oR=vec4(0,0,0,1);float edge=8.1,y2=(E+rd*(D-edge)/(-rd.z)).y;
  if(y2>-12.7&&y2<-10.42){vec3 Q=E+rd*(D-edge)/(-rd.z);float u=(y2+11.56)/1.14;float n=sign(u)*smoothstep(.86,1.,abs(u))*1.3;Mat m=wood(vec2(Q.y*1.5+3.,Q.x*.7),vec3(.050,.013,.007),vec3(.22,.062,.025));lit(Q,normalize(vec3(0,n+.05,1.)),rd,m,.95,1.,1.);float ln=smoothstep(.035,.015,abs(abs(u)-.72));oA.rgb+=ln*vec3(.16,.09,.03);oL.rgb*=1.8;oR.rgb*=1.8;return;}
  if(P.y>-10.36){float f=fract(P.x);float g=smoothstep(0.,.035,min(f,1.-f));vec3 c=P.y>-9.86?vec3(.76,.68,.52):vec3(.34,.20,.10)*(.7+.6*fb(vec2(P.x*14.,P.y*3.)));lit(P,vec3(0,0,1),rd,Mat(c,.5,0.,.2),(.2+.8*g)*.85,g,g);return;}
  if(y2>-10.6){return;}
- t=(D-edge)/(-rd.z);bool hit=false;for(int i=0;i<70;i++){float d=map(E+rd*t);if(d<.006){hit=true;break;}t+=d*.9;if(t>60.)break;}
- if(!hit)return;P=E+rd*t;map(P);int I=id;vec2 e=vec2(.012,0);float d0=map(P);vec3 N=normalize(vec3(map(P+e.xyy),map(P+e.yxy),map(P+e.yyx))-d0);float ao=1.;for(int i=1;i<5;i++){float h=.16*float(i*i)*.6;ao-=(h-map(P+N*h))*.42/float(i);}ao=clamp(ao,.05,1.);Mat m;
+ // down here you are sitting on the floor
+ float y0=uEye+12.7*uU*D/(D-edge),room_=uR.y+uP2-y0,k=(px.y-y0)/room_;E=vec3(0,-12.4,D);rd=normalize(vec3((px.x-uR.x*.5)/uU,(.5-k)*room_/uU,-D*min(.92,room_/uU/9.9)));rd.yz=rot(.236)*rd.yz;
+ t=(D-9.6)/(-rd.z);bool hit=false;for(int i=0;i<90;i++){float d=map(E+rd*t);if(d<.006){hit=true;break;}t+=d*.88;if(t>60.)break;}
+ if(!hit)return;P=E+rd*t;map(P);int I=id;vec3 lc=loc;vec2 e=vec2(.012,0);float d0=map(P);vec3 N=normalize(vec3(map(P+e.xyy),map(P+e.yxy),map(P+e.yyx))-d0);float ao=1.;for(int i=1;i<5;i++){float h=.16*float(i*i)*.6;ao-=(h-map(P+N*h))*.42/float(i);}ao=clamp(ao,.05,1.);Mat m;
  if(I==0){ // a worn red carpet
-  vec2 c=P.xz*vec2(.52,.9);vec2 g=fract(c)-.5,k=floor(c);float a=length(g),b=abs(g.x)+abs(g.y);vec3 r=vec3(.30,.035,.028);r=mix(r,vec3(.055,.045,.11),smoothstep(.02,-.02,abs(b-.40)-.045));r=mix(r,vec3(.62,.40,.17),smoothstep(.02,-.02,a-.15)*step(.07,a));r=mix(r,vec3(.055,.045,.11),smoothstep(.02,-.02,a-.06));r*=.60+.65*ns(P.xz*vec2(34.,20.));m=Mat(r,.97,0.,0.);}
- else if(I==4)m=Mat(vec3(.16,.10,.07)*(.6+.6*fb(P.xy*9.)),.8,0.,0.);else if(I==1||I==5)m=wood(P.xy,vec3(.045,.012,.006),vec3(.20,.056,.022));
- else if(I==2)m=Mat(BRASS*(.8+.3*fb(P.xz*8.)),.24,1.,0.);else if(I==3){m=Mat(vec3(.022,.020,.019)*(.8+.8*ns(P.xz*40.)),.55,0.,.12);}else if(I==6)m=wood(P.xy,vec3(.050,.013,.007),vec3(.24,.068,.027));else m=Mat(BRASS,.2,1.,0.);
- // the light that finds its way down here comes from the front
+  vec2 c=P.xz*vec2(.52,.60);vec2 g=fract(c)-.5,k=floor(c);float a=length(g),b=abs(g.x)+abs(g.y);vec3 r=vec3(.30,.035,.028);r=mix(r,vec3(.055,.045,.11),smoothstep(.02,-.02,abs(b-.40)-.045));r=mix(r,vec3(.62,.40,.17),smoothstep(.02,-.02,a-.15)*step(.07,a));r=mix(r,vec3(.055,.045,.11),smoothstep(.02,-.02,a-.06));r*=.60+.65*ns(P.xz*vec2(34.,20.));m=Mat(r,.97,0.,0.);}
+ else if(I==1)m=wood(P.xy,vec3(.045,.012,.006),vec3(.20,.056,.022));else if(I==5)m=wood(P.yx,vec3(.07,.026,.012),vec3(.20,.085,.036));
+ else if(I==2||I==8)m=Mat(BRASS*(.8+.3*fb(P.xz*8.)),.24,1.,0.);else if(I==3){m=Mat(vec3(.022,.020,.019)*(.8+.8*ns(P.xz*40.)),.55,0.,.12);}else if(I==6)m=wood(P.xy,vec3(.050,.013,.007),vec3(.24,.068,.027));
+ else if(I==9){float f=abs(fract(lc.y)-.5)*2.;m=Mat(mix(vec3(.30,.115,.050),vec3(.085,.030,.015),f)*(.65+.7*fb(P.xy*vec2(5.,9.)))*(.8+.3*ns(P.xy*34.)),.48,0.,.25);float st_=smoothstep(.10,.0,f)*step(.5,fract(P.x*5.));m.a=mix(m.a,vec3(.70,.56,.34),st_*.6);}
+ else if(I==10)m=wood(P.yx*vec2(2.,1.),vec3(.16,.070,.028),vec3(.44,.23,.095));else m=Mat(BRASS,.2,1.,0.);
+ // the light that finds its way down here comes from the front, and there is a lamp in with the works
  vec3 L=normalize(vec3(-3.-P.x*.3,7.,17.)-vec3(0,P.y-FL,P.z)*.5);float s=1.,q=.15;for(int j=0;j<18;j++){float d=map(P+N*.02+L*q);s=min(s,7.*d/q);q+=clamp(d,.1,1.);if(s<.02||q>12.)break;}s=sat(s);lit(P,N,rd,m,ao,s,s);float bed=mix(.30,1.,smoothstep(1.2,6.,P.z));vec3 f=m.a*(1.-m.m*.6)*sat(dot(N,L))*s*bed;vec3 H=normalize(L-rd);float sp=pow(sat(dot(N,H)),mix(160.,8.,m.r))*(1.-m.r)*s*2.;oA.rgb=oA.rgb*1.2+f*vec3(1.,.72,.46)*.62+sp*mix(vec3(.5),m.a,m.m)*vec3(1.,.72,.46)*bed;oL.rgb+=f*.55;oR.rgb+=f*.55;
+ vec3 G=vec3(0,-13.9,.55)-P;float gd=length(G);G/=gd;s=1.;q=.12;for(int j=0;j<12;j++){float d=map(P+N*.02+G*q);s=min(s,6.*d/q);q+=clamp(d,.1,.8);if(s<.02||q>gd)break;}s=sat(s);H=normalize(G-rd);oA.rgb+=(m.a*(1.-m.m*.7)*sat(dot(N,G))+m.a*m.m*pow(sat(dot(N,H)),26.)*2.6+(1.-m.m)*pow(sat(dot(N,H)),50.)*(1.-m.r)*.5)*s*vec3(1.,.60,.28)*78./(gd*gd+7.);
 }`;
 
 // a brass sconce and its candle, kept as a cut-out
@@ -233,7 +249,7 @@ precision highp float;in vec2 uv;uniform sampler2D tA,tL,tR;layout(location=0) o
 
 // everything together: flames, reflections, bloom, film
 const SUM = `
-uniform sampler2D tA,tL,tR;uniform vec4 uF0,uF1;uniform vec2 uLit;uniform float uIn,uAmb,uFlash,uLed,uBoom,uHurt;uniform vec4 uSpark,uBo;uniform vec2 uWind;uniform sampler2D tU,tV,tW;uniform float uPan,uP2;
+uniform sampler2D tA,tL,tR;uniform vec4 uF0,uF1;uniform vec2 uLit;uniform float uIn,uAmb,uFlash,uLed,uBoom,uHurt;uniform vec4 uSpark,uBo;uniform vec2 uWind;uniform sampler2D tU,tV,tW;uniform float uPan,uP2;uniform vec4 uZc;uniform float uZz,uZm;uniform sampler2D tX,tY,tZ,tI;
 vec3 flame(vec2 px,vec4 f,float on,float seed){if(on<.01)return vec3(0);vec2 q=(px-f.xy)*vec2(1,-1)/f.z;if(abs(q.x)>9.||q.y<-7.||q.y>11.)return vec3(0);float h=1.9*(.72+.28*on)*(1.+.07*sin(uT*11.+seed*5.)+.05*sin(uT*23.7+seed)),y=q.y/h;float sway=f.w*y*y*1.5+(ns(vec2(uT*1.6+seed*7.,y*1.3-uT*1.9))-.5)*.55*y*y*on;float x=q.x-sway;
  float w=.40*pow(sat(y+.10),.42)*pow(sat(1.-y),.72)*1.55;float d=abs(x)/max(w,.001);float b=smoothstep(1.,.30,d)*step(-.10,y)*step(y,1.);float core=smoothstep(.95,.1,d)*smoothstep(-.02,.30,y)*smoothstep(1.02,.55,y);
  vec3 c=vec3(1.,.40,.08)*b*2.6+vec3(1.,.78,.40)*core*9.;c*=smoothstep(-.10,.16,y);c+=vec3(.05,.16,.9)*b*smoothstep(.24,-.04,y)*1.5;float r=length((q-vec2(sway*.4,h*.42))*vec2(1.,.8));c+=vec3(1.,.46,.14)*(.52/(1.+r*r*1.25)+.10/(1.+r*.9))*smoothstep(9.,4.,r);return c*on;}
@@ -243,16 +259,18 @@ vec3 comp(vec2 px){vec2 p=vec2(px.x/uR.x,1.-px.y/uR.y);vec3 c=sum(p,px);float ly
  if(px.y>ly&&px.y<l1){ // the ledge is a mirror lying down
   float s=(uEye-px.y)/uU;float z=D-D*uYl/s;float k=(px.y-ly);vec2 g=vec2(px.x+(ns(px*vec2(.05,.4))-.5)*1.5,ly-k*2.6-1.);vec3 r=vec3(0);for(int i=-1;i<2;i++){vec2 h=g+vec2(float(i)*2.,-abs(float(i))*k*.3);r+=sum(vec2(h.x/uR.x,1.-h.y/uR.y),h)+flame(h,uF0,uLit.x,1.)+flame(h,uF1,uLit.y,2.);}c+=r/3.*(.50*smoothstep(l1,l1-6.,px.y));}
  return c;}
-vec3 lights(vec2 px){vec3 c=flame(px,uF0,uLit.x,1.)+flame(px,uF1,uLit.y,2.);if(uSpark.w>0.)c+=star(px,uSpark);return c;}`;
+vec3 lights(vec2 px){vec3 c=flame(px,uF0,uLit.x,1.)+flame(px,uF1,uLit.y,2.);if(uSpark.w>0.)c+=star(px,uSpark);return c;}
+// while the camera is flying through the paper: the room, the sheet drawn again from near by, and what is behind the hole
+vec3 fly(vec2 p,vec2 px){vec3 through=textureLod(tI,p,0.).rgb;if(uZz>=uZm)return through;vec2 q=uZc.xy+(px-uZc.zw)/uZz;vec4 a=texture(tX,p);vec3 c;if(a.a<0.)c=comp(q);else{const vec3 w=vec3(1.,.63,.34);c=a.rgb*uAmb+(texture(tY,p).rgb*uLit.x+texture(tZ,p).rgb*uLit.y)*w;c+=through*a.a*smoothstep(1.3,6.,uZz);}return c+lights(q)*smoothstep(9.,3.,uZz);}`;
 export const GLOW = `${HEAD}${SUM}
-out vec4 o;void main(){vec2 px=vec2(uv.x,1.-uv.y)*uR+vec2(0,uPan);o=vec4(min(comp(px)+lights(px),vec3(24.)),1.);}`;
+out vec4 o;void main(){vec2 px=vec2(uv.x,1.-uv.y)*uR+vec2(0,uPan);o=vec4(min(uZz>1.?fly(uv,px):comp(px)+lights(px),vec3(24.)),1.);}`;
 export const LOOK = `${HEAD}${SUM}
 uniform sampler2D tG;uniform float uStill;out vec4 o;
 vec3 film(vec3 x){x*=.92;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){vec2 px=vec2(uv.x,1.-uv.y)*uR;if(uFlash>.01||uHurt>.01)px+=vec2(sin(uT*71.),cos(uT*63.))*uHurt*5.;px.y+=uPan;vec3 c=comp(px);
+void main(){vec2 px=vec2(uv.x,1.-uv.y)*uR;if(uFlash>.01||uHurt>.01)px+=vec2(sin(uT*71.),cos(uT*63.))*uHurt*5.;px.y+=uPan;vec3 c=uZz>1.?fly(uv,px):comp(px);
  // dust in the candle light
- if(uStill<.5){for(int k=0;k<2;k++){float s=k==0?120.:74.;vec2 g=px+vec2(uT*(4.+float(k)*3.)+uWind.x*30.,uT*(-6.+float(k)*9.)+14.*sin(uT*.23+px.x*.01));vec2 id=floor(g/s),f=(fract(g/s)-.5)*s;float h=h21(id+float(k)*17.);if(h>.60){vec2 o2=(vec2(h21(id+3.),h21(id+7.))-.5)*s*.7;float r=length(f-o2),tw=.5+.5*sin(uT*(.6+h)+h*40.);float n0=exp(-dot(px-uF0.xy,px-uF0.xy)/70000.)*uLit.x,n1=exp(-dot(px-uF1.xy,px-uF1.xy)/70000.)*uLit.y;c+=vec3(1.,.62,.28)*(n0+n1)*tw*smoothstep(1.5+float(k),.2,r)*.8;}}}
- vec2 p=vec2(px.x/uR.x,1.-(px.y-uPan)/uR.y);vec3 g=textureLod(tG,p,1.5).rgb*.30+textureLod(tG,p,3.).rgb*.30+textureLod(tG,p,4.5).rgb*.24+textureLod(tG,p,6.).rgb*.16;c=c*.90+g*.20+max(g-.55,0.)*.16+lights(px);
+ if(uStill<.5&&uZz<=1.){for(int k=0;k<2;k++){float s=k==0?120.:74.;vec2 g=px+vec2(uT*(4.+float(k)*3.)+uWind.x*30.,uT*(-6.+float(k)*9.)+14.*sin(uT*.23+px.x*.01));vec2 id=floor(g/s),f=(fract(g/s)-.5)*s;float h=h21(id+float(k)*17.);if(h>.60){vec2 o2=(vec2(h21(id+3.),h21(id+7.))-.5)*s*.7;float r=length(f-o2),tw=.5+.5*sin(uT*(.6+h)+h*40.);float n0=exp(-dot(px-uF0.xy,px-uF0.xy)/70000.)*uLit.x,n1=exp(-dot(px-uF1.xy,px-uF1.xy)/70000.)*uLit.y;c+=vec3(1.,.62,.28)*(n0+n1)*tw*smoothstep(1.5+float(k),.2,r)*.8;}}}
+ vec2 p=vec2(px.x/uR.x,1.-(px.y-uPan)/uR.y);vec3 g=textureLod(tG,p,1.5).rgb*.30+textureLod(tG,p,3.).rgb*.30+textureLod(tG,p,4.5).rgb*.24+textureLod(tG,p,6.).rgb*.16;c=c*.90+g*.20+max(g-.55,0.)*.16;if(uZz<=1.)c+=lights(px);
  // smoke, when something has gone off among the strings
- if(uBoom>0.&&uBoom<7.){vec2 q=(px-uBo.xy)/uBo.z;q.y+=uBoom*.32;float s=.7+uBoom*.75,d=length(q)/s;float n=fb(q*3.1/s+vec2(0.,uBoom*.6))+.5*fb(q*7./s-uBoom*.3);float a=smoothstep(1.15,.25,d+(.55-n)*1.1)*exp(-uBoom*.55)*min(1.,uBoom*9.);vec3 sm=vec3(.30,.25,.21)*(.35+.9*n)*(.4+uLit.x*.5+uLit.y*.3)+vec3(1.,.35,.06)*5.*exp(-uBoom*5.)*n;c=mix(c,sm,a*.92);}
+ if(uZz<=1.&&uBoom>0.&&uBoom<7.){vec2 q=(px-uBo.xy)/uBo.z;q.y+=uBoom*.32;float s=.7+uBoom*.75,d=length(q)/s;float n=fb(q*3.1/s+vec2(0.,uBoom*.6))+.5*fb(q*7./s-uBoom*.3);float a=smoothstep(1.15,.25,d+(.55-n)*1.1)*exp(-uBoom*.55)*min(1.,uBoom*9.);vec3 sm=vec3(.30,.25,.21)*(.35+.9*n)*(.4+uLit.x*.5+uLit.y*.3)+vec3(1.,.35,.06)*5.*exp(-uBoom*5.)*n;c=mix(c,sm,a*.92);}
  vec2 v=uv-.5;c*=1.-dot(v,v)*.62;c=film(c);c=pow(c,vec3(.88))*1.;c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.06);c+=(h21(px*uDpr+fract(uT)*(1.-uStill)*91.)-.5)*.022;o=vec4(c,1.);}`;
