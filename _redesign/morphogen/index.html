@@ -2,87 +2,63 @@
 layout: null
 description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
-{% assign T = site.data.things %}{% assign mm = T.apps | where: "id", "magnetmob" | first %}{% assign dz = T.apps | where: "id", "drizzl" | first %}{% assign aa = T.apps | where: "id", "afterarc" | first %}{% assign lx = T.apps | where: "id", "lexora" | first %}<!doctype html>
+{%- assign t = site.data.things -%}{%- assign s = t.studio -%}{%- assign mods = "main,cast,coat,forms,dial,brand,kit/three.min,kit/shape" | split: "," -%}
+<!doctype html>
 <html lang="en">
 <head>
-{% include site-head.html %}
-{% include person.html %}
-</head>
-<body class="front">
-<a class="skip" href="#magnetmob">Skip to the work</a>
-<canvas class="hide" aria-hidden="true"></canvas>
-<main>
-  <section class="name" data-skin="coral">
-    <nav class="top" aria-label="Site" data-bare><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
-    <h1 data-grow data-lines="Pranav|Garg">Pranav Garg</h1>
-    <div class="say" data-bare>
-      <p class="lede">{{ T.bio }}</p>
-      <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ T.studio.url }}">{{ T.studio.name }}</a>, and now and then I give a talk about the work.</p>
-      <p>This page is alive. Two chemicals spread, meet and react, which is roughly how Alan Turing thought a leopard gets its spots. Touch it and it grows.</p>
-    </div>
-  </section>
-
-  <section id="magnetmob" data-skin="ladybird">
-    <h2 data-grow data-lines="Magnet|Mob">{{ mm.name }}</h2>
-    <div class="say" data-bare>
-      <p class="lede">{{ mm.line }}</p>
-      <p class="go"><a href="{{ mm.page }}">See the game<span class="vh">: {{ mm.name }}</span></a><a href="{{ mm.store | escape }}">App Store<span class="vh">: {{ mm.name }}</span></a></p>
-      <p class="skin">Ladybird skin. {{ mm.kind }}, {{ mm.year }}.</p>
-    </div>
-  </section>
-
-  <section id="drizzl" class="right" data-skin="puffer">
-    <h2 data-grow>{{ dz.name }}</h2>
-    <div class="say" data-bare>
-      <p class="lede">{{ dz.line }}</p>
-      <p class="go"><a href="{{ dz.page }}">See the game<span class="vh">: {{ dz.name }}</span></a><a href="{{ dz.store | escape }}">App Store<span class="vh">: {{ dz.name }}</span></a></p>
-      <p class="skin">Pufferfish skin. {{ dz.kind }}, {{ dz.year }}.</p>
-    </div>
-  </section>
-
-  <section id="afterarc" data-skin="slug">
-    <h2 data-grow>{{ aa.name }}</h2>
-    <div class="say" data-bare>
-      <p class="lede">{{ aa.line }}</p>
-      <p class="go"><a href="{{ aa.page }}">See the game<span class="vh">: {{ aa.name }}</span></a><a href="{{ aa.store | escape }}">App Store<span class="vh">: {{ aa.name }}</span></a></p>
-      <p class="skin">Sea slug skin. {{ aa.kind }}, {{ aa.year }}.</p>
-    </div>
-  </section>
-
-  <section id="lexora" class="right" data-skin="zebra">
-    <h2 data-grow>{{ lx.name }}</h2>
-    <div class="say" data-bare>
-      <p class="lede">{{ lx.line }}</p>
-      <p class="go"><a href="{{ lx.page }}">See the app<span class="vh">: {{ lx.name }}</span></a><a href="{{ lx.store | escape }}">App Store<span class="vh">: {{ lx.name }}</span></a></p>
-      <p class="skin">Zebra skin. {{ lx.kind }}, {{ lx.year }}.</p>
-    </div>
-  </section>
-
-  <section id="talks" class="long" data-skin="leopard">
-    <h2 data-grow>Talks</h2>
-    <ul class="list" data-bare>
-      {% for t in T.talks %}<li><a href="{{ t.url }}">{{ t.short }}</a><span>{{ t.event }}, {{ t.place }}, {{ t.when }}{% if t.with %}, with {{ t.with }}{% endif %}</span></li>
-      {% endfor %}
-    </ul>
-  </section>
-
-  <section id="writing" class="long right" data-skin="giraffe">
-    <h2 data-grow>Writing</h2>
-    <ul class="list" data-bare>
-      {% for post in site.posts limit: 5 %}<li><a href="{{ post.url }}">{{ post.title }}</a><span>{{ post.date | date: "%-d %B %Y" }}</span></li>
-      {% endfor %}
-      <li><a href="/blog/">All posts</a></li>
-    </ul>
-  </section>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
+{% endfor %}</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the work</a>
+<canvas class="set" aria-hidden="true"></canvas>
+<header class="wall pink" data-cast="leopard">
+  <nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ s.url }}">{{ s.name }}</a></nav>
+  <h1>Pranav Garg</h1>
+  <p class="bio">{{ t.bio }}</p>
+  <p class="how">Stroke the leopard. Its spots come off and grow back.</p>
+</header>
+<main id="work">
+<section class="wall green" data-cast="chameleon" data-wall="#00c296" aria-labelledby="h-work">
+  <h2 id="h-work">OpenSearch</h2>
+  <div class="copy">
+    <p>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <p class="chips" role="group" aria-label="Paint the wall"><span class="moves">Paint the wall and wait:</span> <button type="button" data-wall="#00c296" aria-pressed="true">Green</button><button type="button" data-wall="#ff8d76" aria-pressed="false">Coral</button><button type="button" data-wall="#62bdff" aria-pressed="false">Sky</button><button type="button" data-wall="#c3dc1c" aria-pressed="false">Lime</button><button type="button" data-wall="#ff9ccb" aria-pressed="false">Rose</button></p>
+  </div>
+</section>
+<section class="wall orange" data-cast="puffer" aria-labelledby="h-studio">
+  <h2 id="h-studio"><span class="vh">{{ s.name }}</span><span class="cut" aria-hidden="true">damaged<br>CronJob<br>Studios</span></h2>
+  <div class="copy">
+    <p class="lede">{{ s.line | join: "<br>" }}</p>
+    <p>{{ s.about }}</p>
+    <p class="go"><button class="fuse moves" type="button">Light the fuse</button> <a href="{{ s.url }}">Visit the studio</a></p>
+    <p class="after" role="status"></p>
+  </div>
+</section>
+<section class="wall ice" data-cast="boxfish" aria-labelledby="h-next">
+  <h2 id="h-next">{{ s.next.name }}</h2>
+  <div class="copy">
+    <p class="lede">{{ s.next.line }}</p>
+    <p class="tiles moves"><button type="button" aria-pressed="true">Take CAT</button><button type="button" aria-pressed="false">Wait for CATER</button></p>
+    <p>{{ s.next.text }} {{ s.next.when }}.</p>
+    <p class="go"><a href="{{ s.next.url }}">See Word Game Pop</a></p>
+  </div>
+</section>
+<section class="wall yellow" data-cast="zebra" aria-labelledby="h-blog">
+  <h2 id="h-blog">Blog</h2>
+  <div class="copy">
+    <ul class="list says">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p class="go"><a href="/blog/">All posts</a></p>
+  </div>
+</section>
 </main>
-<footer data-skin="frog">
-  <h2 data-grow data-lines="Find|me">Find me</h2>
-  <p class="find" data-bare>{% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ T.studio.url }}">{{ T.studio.name }}</a><a href="/files/resume.pdf">Résumé</a></p>
+<footer class="wall blue" data-cast="python">
+  <h2>Find me</h2>
+  <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a></p>
 </footer>
-<div class="lab" hidden>
-  <div class="pad" tabindex="0" role="application" aria-label="Chemistry. Arrow keys change how fast the reaction is fed and killed."><canvas width="240" height="200"></canvas><i></i></div>
-  <p><span data-read></span><button type="button" data-wash>Wash it</button></p>
-</div>
-<script type="module" src="/assets/site/morphogen.js"></script>
+<div class="dial"><div class="knob" aria-hidden="true"><canvas width="150" height="150"></canvas><i></i></div><label for="dial">Grow <output for="dial">spots</output></label><input id="dial" type="range" min="0" max="100" value="12" aria-label="Pattern: spots, stripes or maze"><button class="wash" type="button">Wash it off</button></div>
+<script type="module" src="/assets/site/main.js"></script>
 </body>
 </html>

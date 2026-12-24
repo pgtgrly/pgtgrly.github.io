@@ -1,1 +1,2 @@
-<canvas class="hide" aria-hidden="true"></canvas>
+<script>document.documentElement.classList.add('js')</script>
+<canvas class="hide" data-say="{% if page.url == '/blog/' %}BLOG{% elsif page.layout != 'post' %}404{% endif %}" aria-hidden="true"></canvas>
