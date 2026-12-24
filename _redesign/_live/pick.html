@@ -1,0 +1,34 @@
+<script>
+/* Which design you get. A new visit gets one you haven't seen; the next pages of the same visit keep it. ?look=name asks for one. */
+(function (d, all, here, home, page) {
+  var root = d.documentElement, now = Date.now(), keep = {}, n, q = (/[?&]look=([\w-]+)/.exec(location.search) || [])[1], has = function (x) { return all.indexOf(x) > -1; };
+  try { keep = JSON.parse(localStorage.getItem('looks')) || {}; } catch (e) {}
+  var seen = (keep.seen || []).filter(has);
+  if (here) n = here; else if (has(q)) n = q; else if (has(keep.now) && now - keep.at < 18e5) n = keep.now;
+  else {
+    var left = all.filter(function (x) { return seen.indexOf(x) < 0; });
+    if (!left.length) { seen = seen.slice(-1); left = all.filter(function (x) { return x !== seen[0]; }); }
+    n = left[Math.floor(Math.random() * left.length)] || all[0];
+  }
+  seen = seen.filter(function (x) { return x !== n; }); seen.push(n);
+  try { localStorage.setItem('looks', JSON.stringify({ now: n, at: now, seen: seen })); } catch (e) {}
+  if (here) { if (d.referrer.split(/[?#]/)[0] === location.origin + '/') history.replaceState(history.state, '', '/' + location.search + location.hash); return; }
+  if (home) {
+    if (/bot|crawl|spider|slurp|preview|facebookexternalhit/i.test(navigator.userAgent)) return d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">'); // readers that only want the words get them here
+    root.style.visibility = 'hidden'; setTimeout(function () { root.style.visibility = ''; }, 4000); location.replace('/looks/' + n + '/' + location.search + location.hash); return;
+  }
+  // a blog page: the design's colours, and the picture it puts at the top and the end
+  window.putLook = function (i) {
+    var s = window.LOOK && LOOK.parts[page.kind][i]; if (!s) return;
+    var t = page.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), v = { TITLE: t, BARS: t.split(' ').join('|'), JSON: JSON.stringify(page.title).replace(/</g, '\\u003c'), DATE: page.date };
+    d.write(s.replace(/%%(TITLE|BARS|JSON|DATE)%%/g, function (a, k) { return v[k]; }));
+  };
+  window.dressLook = function () {
+    var L = window.LOOK, up = 1, c; if (!L) return; d.write('<meta name="theme-color" content="' + L.theme + '">'); c = L.early;
+    if (!(c || L.hold) || !('noModule' in HTMLScriptElement.prototype) || L.gl && !window.WebGL2RenderingContext) return; if (c) root.classList.add(c);
+    if (L.hold) { root.classList.add('hold'); var show = function () { root.classList.remove('hold'); }; addEventListener('DOMContentLoaded', show); setTimeout(show, 1500); }
+    addEventListener('error', function (e) { if (up && c && /\/looks\//.test(e.filename || (e.target && e.target.src))) root.classList.remove(c); }, true); addEventListener('load', function () { up = 0; });
+  };
+  d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/' + n + '/site.css"><script src="/looks/' + n + '/inner.js"><\/script><script>dressLook()<\/script>');
+})(document, {{ site.data.looks | jsonify }}, {{ page.look.name | jsonify }}, {% if page.url == '/' or page.url == '/index.html' %}1{% else %}0{% endif %}, { kind: {% if page.layout == 'post' %}'post'{% elsif page.url == '/blog/' %}'blog'{% else %}'lost'{% endif %}, title: {{ page.title | default: site.data.site.name | jsonify }}, date: '{{ page.date | date: "%s" }}' });
+</script>

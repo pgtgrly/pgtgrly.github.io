@@ -1,0 +1,26 @@
+---
+layout: null
+---
+{%- include content.html -%}
+{%- assign t = site.data.site -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="plain">
+<main>
+  <h1>{{ t.name }}</h1>
+  <p class="lede">{{ t.bio }}</p>
+  <p>{{ t.job }} {{ t.talking }}</p>
+  <h2><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2>
+  <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+  <p><a href="{{ game.link }}">{{ game.name }}</a>. {{ game.intro }} {{ game.line }} {{ game.when }}.</p>
+  <h2>Talks</h2>
+  <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a>, {{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</li>{% endfor %}</ul>
+  <h2><a href="/blog/">{{ t.say.blog }}</a></h2>
+  <ul>{% for p in site.posts %}<li><a href="{{ p.url }}">{{ p.title }}</a>, {{ p.date | date: "%B %Y" }}</li>{% endfor %}</ul>
+  <p><a href="{{ t.resume }}">{{ t.say.resume }}</a>{% for l in t.links %} <a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p>
+</main>
+</body>
+</html>

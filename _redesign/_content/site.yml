@@ -1,0 +1,36 @@
+# What the site says, apart from posts, talks and games, which have a folder each beside this file.
+# Every design reads this. Change a line here and it changes in all of them.
+
+name: Pranav Garg
+bio: "I like to tinker, make games, and work on hard engineering problems."
+job: "I’m a software engineer at AWS, working on OpenSearch."
+talking: "Now and then I give a talk about the work."
+employer: AWS
+project: OpenSearch
+
+# for search engines and link previews
+summary: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
+
+resume: /files/resume.pdf
+links:
+  - { name: GitHub, url: "https://github.com/pgtgrly" }
+  - { name: LinkedIn, url: "https://in.linkedin.com/in/pranavgarg1997" }
+  - { name: X, url: "https://twitter.com/pgtgrly" }
+
+studio:
+  name: damagedCronJob Studios
+  url: "https://damagedcronjob.com/"
+  line: ["Small games.", "Strange consequences."]
+  about: "My studio. I make small mobile games there, and they’re free on iPhone and iPad."
+  text: "Games, little experiments, and happy accidents."
+  next: word-game-pop # the file in _games/ that the studio's part of every design shows
+
+# the words on links and buttons that every design has
+say:
+  studio: Visit the studio
+  posts: All posts
+  blog: Blog
+  resume: Résumé
+
+# the longer version of the job, used by a few designs
+work: "I’m a software engineer at AWS, working on OpenSearch. I make games and apps as damagedCronJob Studios, and now and then I give a talk about the work."
