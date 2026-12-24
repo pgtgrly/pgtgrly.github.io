@@ -1,3 +1,4 @@
-theme_color: "#0b0b0b"
-og_alt: "Pranav Garg in heavy black letters over a turning orange sunburst, seen through a sheet of black bars that makes the picture move."
-early: kine   # set on <html> before the first paint, so the page does not jump when the script starts
+kit: true
+theme_color: "#ffc21f"
+og_alt: "A big red zoetrope disc on a blue table in a yellow studio, with the name Pranav Garg standing round it in white plaster letters caught mid-jump."
+modules: [discs, kit/three.min, kit/look, kit/geo, kit/shape, kit/letters, kit/strokes, kit/studio]
