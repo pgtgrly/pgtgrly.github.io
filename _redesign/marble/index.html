@@ -2,64 +2,49 @@
 layout: null
 description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
+{%- assign t = site.data.things -%}
 <!doctype html>
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/track.js"><link rel="modulepreload" href="/assets/site/glass.js"><link rel="modulepreload" href="/assets/site/loose.js"><link rel="modulepreload" href="/assets/site/sound.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/kit/world.js"><link rel="modulepreload" href="/assets/site/kit/look.js">
 </head>
-<body class="board">{% assign my = site.data.things %}
-<a class="skip" href="#magnetmob">Skip to the games</a>
-<main>
-  <section class="hero" id="start">
-    <nav class="strip" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ my.studio.url }}">{{ my.studio.name }}</a></nav>
-    <div class="play"><h1>Pranav Garg</h1></div>
-    <div class="plate white">
-      <p class="lede">{{ my.bio }}</p>
-      <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ my.studio.url }}">{{ my.studio.name }}</a>, and now and then I give a talk about the work.</p>
-      <p class="hint">Click the board to drop a marble. Anything yellow with bolts in it is loose, so drag it somewhere else.</p>
-    </div>
-  </section>
-  {% assign machines = "magnet,sand,orbit,word" | split: "," %}{% assign paints = "red,yellow,blue,white" | split: "," %}{% for a in my.apps %}
-  <section class="part" id="{{ a.id }}">
-    <div class="sign"><h2>{{ a.name }}</h2></div>
-    <div class="plate {{ paints[forloop.index0] }}">
-      <p class="lede">{{ a.line }}</p>
-      <p class="go"><a href="{{ a.page }}">See {{ a.name }}</a> <a href="{{ a.store | escape }}">Get it on the App Store<span class="vh">: {{ a.name }}</span></a></p>
-      <p>{{ a.kind }}, {{ a.year }}</p>
-    </div>
-    <div class="play" data-machine="{{ machines[forloop.index0] }}"></div>
-  </section>{% endfor %}
-  <section class="part" id="talks">
-    <div class="sign"><h2>Talks</h2></div>
-    <div class="plate red" data-drums>
-      <ul class="list">{% for k in my.talks %}
-        <li><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}.</p></li>{% endfor %}
-      </ul>
-    </div>
-    <div class="play" data-machine="talk"></div>
-  </section>
-  <section class="part" id="writing">
-    <div class="sign"><h2>Writing</h2></div>
-    <div class="plate white" data-pins>
-      <ul class="list">{% for p in site.posts limit: 5 %}
-        <li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}
-      </ul>
-      <p class="hint">Five trays, five posts. The marble picks one for you.</p>
-      <p class="go"><a href="/blog/">All posts</a></p>
-    </div>
-    <div class="play" data-machine="pins"></div>
-  </section>
-  <section class="part last" id="hi">
-    <div class="sign"><h2>Say hi</h2></div>
-    <div class="plate yellow">
-      <p class="lede">You can find me here.</p>
-      <p class="go">{% for l in my.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a> <a href="{{ my.studio.url }}">{{ my.studio.name }}</a></p>
-      <p class="hint">Every marble ends up in the pit below. Give them a stir. The lift takes them back to the top.</p>
-    </div>
-    <div class="play" data-machine="pit"></div>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the work</a>
+<canvas class="world" data-world="tour" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="stop hero" data-stop="name">
+  <h1>Pranav Garg</h1>
+  <div class="sign cream" data-at="0" data-plate="cream"><p class="lede">{{ t.bio }}</p><p class="hint">Scroll to follow a marble. Tap one to ride it.</p></div>
+</header>
+<main id="work">
+  <section class="stop" data-stop="job" aria-labelledby="h-job"><div class="sign cream" data-at="1" data-plate="cream">
+    <h2 id="h-job">Day job</h2>
+    <p>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p>
+  </div></section>
+  <section class="stop" data-stop="studio" aria-labelledby="h-studio"><div class="sign orange" data-at="2" data-plate="orange">
+    <h2 id="h-studio" class="studio">{{ t.studio.name }}</h2>
+    <p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">Visit the studio</a></p>
+  </div></section>
+  <section class="stop" data-stop="next" aria-labelledby="h-next"><div class="sign ice" data-at="3" data-plate="ice">
+    <h2 id="h-next">{{ t.studio.next.name }}</h2>
+    <p class="lede">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">See Word Game Pop</a></p>
+  </div></section>
+  <section class="stop" data-stop="talks" aria-labelledby="h-talks"><div class="sign black" data-at="4" data-plate="black">
+    <h2 id="h-talks">Talks</h2>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop" data-stop="writing" aria-labelledby="h-writing">
+    <div class="sign cream slim" data-at="5" data-plate="cream"><h2 id="h-writing">Writing</h2><p class="go"><a href="/blog/">All posts</a></p></div>
+    <ul class="beams">{% for q in site.posts limit: 5 %}<li class="sign beam" data-at="5" data-plate="none" data-spot="bar{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
   </section>
 </main>
-<div class="tools" role="group" aria-label="Marble run"><button type="button" data-drop><i class="y"></i>Drop a marble</button><button type="button" data-follow aria-pressed="false"><i class="b"></i>Follow one</button><button type="button" data-sound aria-pressed="false"><i class="r"></i>Sound</button><button type="button" data-back hidden><i class="w"></i>Put it back</button></div>
-<script type="module" src="/assets/site/marble.js"></script>
+<footer class="stop end" data-stop="end"><div class="sign cream" data-at="6" data-plate="cream">
+  <h2>That’s the bottom</h2><p>The lift takes the marbles back up. You can go with them.</p>
+  <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a></p><p class="go"><a href="#top">Back to the top</a></p></div>
+</footer>
+<p class="keys"><button type="button" data-do="ride" aria-pressed="false">Ride a marble</button><button type="button" data-do="gate">Shut the gate</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></p>
+<script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>
