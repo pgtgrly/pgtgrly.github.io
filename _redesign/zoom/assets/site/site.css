@@ -32,7 +32,7 @@
 @media (max-aspect-ratio: 95/100) {
   .deep .copy, .deep .low .copy { display: block; width: 100%; bottom: 0; padding: 1.2rem calc(var(--gutter) + 2.6rem) 1.4rem var(--gutter); transform: translateY(104%); }
   .low .copy > * + * { margin-top: .7rem; } .copy > * + * { margin-top: .7rem; } .low .copy nav { justify-content: start; }
-  .ruler { justify-content: flex-end; bottom: 0; } .ruler div { height: 15.5rem; } .ruler a { width: 2.1rem; } .ruler p { position: absolute; top: .9rem; right: 0; margin: 0; }
+  .ruler { justify-content: flex-end; bottom: 0; } .ruler div { height: 15.5rem; } .ruler a { width: 2.1rem; } .ruler p { position: absolute; top: .9rem; right: 0; margin: 0; white-space: nowrap; }
 }
 @media (max-aspect-ratio: 95/100) and (max-width: 40rem) { .front { font-size: 1.05rem; } .list span { font-size: .95rem; } }
 @media (prefers-reduced-motion: reduce) { .deep .copy, .deep .on .copy { transition: none; } }

@@ -39,10 +39,12 @@ section h2, footer h2 { font-size: clamp(3.2rem, 5.2vw, 5rem); }
 .tip { position: fixed; z-index: 4; left: 0; top: 0; pointer-events: none; background: var(--ink); color: #f1f5f6; padding: .2rem .7rem .28rem; font-size: 1rem; font-style: italic; opacity: 0; max-width: 18rem; } .tip.on { opacity: 1; }
 
 @media (max-width: 60rem) {
-  main, footer { pointer-events: none; }
-  section, footer { justify-content: flex-start; padding: 58vh 0 0; padding-top: 58svh; min-height: 0; }
-  .copy, .open .copy { max-width: none; margin: 0; background: var(--paper); padding: 1.6rem var(--gutter) 3.2rem; pointer-events: auto; border-top: 1px solid var(--ink); box-shadow: 0 -3px 0 var(--paper), 0 -4px 0 var(--ink); }
-  .open { min-height: 0; padding-top: 0; } .open .top { padding: 1rem var(--gutter); height: 50vh; height: 50svh; align-content: flex-start; }
+  /* the wheel stays pinned above and the words pass under it */
+  .front .sky { height: min(46vh, 100vw); height: min(46svh, 100vw); z-index: 2; background: var(--paper); border-bottom: 1px solid var(--ink); box-shadow: 0 3px 0 var(--paper), 0 4px 0 var(--ink); }
+  .front main { padding-top: min(46vh, 100vw); padding-top: min(46svh, 100vw); } html:has(.front) { scroll-padding-top: 48svh; }
+  .front :is(section, footer) { justify-content: flex-start; padding: 0; min-height: 56vh; min-height: 56svh; } .front footer { min-height: 0; }
+  .copy, .open .copy { max-width: none; margin: 0; padding: 2.6rem var(--gutter) 3rem; pointer-events: auto; } .open .copy { padding-top: .9rem; }
+  .open .top { padding: 1rem var(--gutter) 0; }
   .copy > :is(p, ul) { max-width: 36rem; } .fig { max-width: 30rem; }
   .turn { left: 0; right: 0; bottom: 0; width: auto; border-width: 1px 0 0; outline: 0; display: flex; align-items: center; justify-content: center; } .turn input { order: 0; width: 9rem; } footer .copy { padding-bottom: 5rem; }
 }

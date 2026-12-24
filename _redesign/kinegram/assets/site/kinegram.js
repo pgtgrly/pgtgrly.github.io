@@ -255,7 +255,7 @@ for (const { el } of boxes) {
   for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { held = null; root.classList.remove('grab'); });
 }
 const stop = document.querySelector('[data-stop]'), off = [...document.querySelectorAll('[data-lift]')];
-const label = () => { if (stop) stop.textContent = running ? 'Stop the sheet' : 'Let it slide'; for (const b of off) b.textContent = lifted ? 'Put the sheet back' : 'Take the sheet off'; };
+const slimBar = matchMedia('(max-width: 46rem)'), label = () => { const s = slimBar.matches; if (stop) stop.textContent = s ? (running ? 'Stop' : 'Slide') : running ? 'Stop the sheet' : 'Let it slide'; for (const b of off) b.textContent = s && b.closest('.hands') ? (lifted ? 'Sheet on' : 'Sheet off') : lifted ? 'Put the sheet back' : 'Take the sheet off'; }; slimBar.addEventListener('change', label); label();
 stop?.addEventListener('click', () => { running = !running; label(); });
 off.forEach(b => b.addEventListener('click', () => { lifted = !lifted; intro = 1; label(); }));
 slider?.addEventListener('input', () => { running = false; phase = slider.value / 100 * P; label(); place(); });

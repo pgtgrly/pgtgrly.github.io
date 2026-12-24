@@ -195,7 +195,7 @@ function start() {
   const cover = [P.mesh(build([S(C.white, card(-.42, -.5, .84, 1.0, .03)), S(C.coral, card(-.39, -.47, .78, .94, .02), 1), ...word('Pranav', { h: .15, y: .14, col: C.white, z: 2, tilt: .05 }), ...word('Garg', { h: .15, y: -.08, col: C.mustard, z: 2, tilt: .05 }), S(C.teal, hill(-.36, .36, -.44, x => -.3 + .04 * Math.sin(x * 9)), 2)])), P.mesh(build([S(C.white, ring(0, 0, .2, .2, 40)), S(C.coral, ring(0, 0, .17, .17, 40), 1), S(C.mustard, star(0, 0, .12, 8, .55), 2)]))];
   const mat = P.mesh((() => { const s = build([S('#0f4034', rect(-26, -26, 52, 52))]); return s; })()), scraps = Array.from({ length: 9 }, (_, i) => { const a = [[-.95, 1.0], [-.72, 1.14], [1.42, .86], [1.5, -.5], [1.32, -.72], [.3, 1.02], [-.3, 1.1], [1.2, 1.08], [.72, 1.12]][i], c = [C.coral, C.mustard, C.white, C.teal, C.blush, C.aqua, C.straw, C.coral, C.white][i], t = rnd() * 6; return { m: P.mesh(build([S(c, i % 3 ? [[0, 0], [.11 + wob(.05), .02], [.06, .1 + wob(.04)]] : [[0, 0], [.17, .03], [.16, .06], [0, .04]])])), O: [a[0], .004, a[1]], X: [Math.cos(t), 0, Math.sin(t)], Y: [Math.sin(t), 0, -Math.cos(t)] }; }), tab = P.mesh(build([S(C.white, card(-.2, -.075, .38, .15, .03)), S(C.coral, [[.09, -.035], [.15, 0], [.09, .035]], 1), S(C.coral, rect(.0, -.012, .09, .024), 1)]));
   const tabs = spreads.map(s => s.tab ? { v: 0, want: 0, in: null } : null); tabs.forEach((t, i) => { if (!t) return; const e = document.createElement('input'); e.type = 'range'; e.min = 0; e.max = 100; e.value = 0; e.className = 'tab'; e.setAttribute('aria-label', BOOK[i].tab); e.tabIndex = -1; document.querySelector('.tabs').append(e); e.addEventListener('input', () => { t.want = e.value / 100; t.touched = true; wake(); }); t.in = e; });
-  let vw, vh, wide, q = Math.min(devicePixelRatio || 1, 2), T = -1, goal = 0, intro = calm ? 1 : 0, lx = 0, ly = 0, px = 0, py = 0, awake = 0, last = 0, slow = 0, vis = -1;
+  let vw, vh, wide, q = Math.min(devicePixelRatio || 1, 2), T = -1, goal = 0, intro = calm ? 1 : 0, lx = 0, ly = 0, px = 0, py = 0, awake = 0, last = 0, slow = 0, vis = -1, tug = null, since = 0;
   const wake = (n = 40) => { awake = Math.max(awake, n); };
   const size = () => { vw = cv.clientWidth; vh = cv.clientHeight; wide = vw > 820; cv.width = Math.round(vw * q); cv.height = Math.round(vh * q); wake(); };
   /* scroll to page: rest on a spread, then turn */
@@ -218,7 +218,7 @@ function start() {
         else if (p.k === 'p') { const a = v * PI * .5 * clamp(open * 1.6 - .6), pg = p.x < 0 ? L : R, n = u(pg + (p.x < 0 ? -PI / 2 : PI / 2)), X = p.x < 0 ? mul(u(L), -1) : u(R); put(p.m, { O: add(add([0, 0, p.z], u(pg), Math.abs(p.x)), n, .008), X, Y: add(mul([0, 0, -1], Math.cos(a)), n, Math.sin(a)) }, 0); }
         else if (p.k === 'orb') { const a = mix(-1.35, 1.35, v), O = add(add(mul(u((L + R) / 2), p.h + .012), u(R), Math.cos(a) * .84), [0, 0, 1], -.06 - Math.sin(a) * .47), n = u(R + PI / 2); const c = add(O, n, .075); p.ball.forEach((m, k) => { const b = k * PI / 3, X = add(mul(u(R), Math.cos(b)), [0, 0, 1], Math.sin(b)); put(m, { O: c, X, Y: n }, 0); }); }
       }
-      if (tb) { const d = tb.v * .16 + (tb.touched || calm ? 0 : .012 * Math.max(0, Math.sin(performance.now() / 420))), O = add(add([0, -.012, .32], u(R), PW + .02 + d), base), k = clamp(open * 8 - 7); if (k > 0) list.push({ m: tab, O, X: u(R), Y: [0, 0, -1] }); tb.at = [O, k]; }
+      if (tb) { const d = tb.v * .16 + (tb.touched || calm ? 0 : .012 * Math.max(0, Math.sin((performance.now() - since) / 420))), O = add(add([0, -.012, .32], u(R), PW + .02 + d), base), k = clamp(open * 8 - 7); if (k > 0) list.push({ m: tab, O, X: u(R), Y: [0, 0, -1] }); tb.at = [O, k]; }
     });
     return list;
   }
@@ -226,12 +226,13 @@ function start() {
   const project = (p, m) => { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [(1 + (m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w) / 2 * vw, (1 - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w) / 2 * vh]; };
   function paint() {
     const t = mix(-1, T, ease(intro)), cam = camera(); P.draw(pose(t), cam); const now = Math.round(t); tabs.forEach((tb, i) => { if (!tb) return; const on = i === now && tb.at && Math.abs(t - i) < .08 && intro > .98; tb.in.style.display = on ? '' : 'none'; tb.in.tabIndex = on ? 0 : -1; if (on) { const O = add(tb.at[0], [1, 0, 0], -tb.v * .16), a = project(add(O, [-.05, 0, 0]), cam.vp), b = project(add(O, [.36, 0, 0]), cam.vp); tb.in.style.transform = `translate(${a[0].toFixed(1)}px,${((a[1] + b[1]) / 2 - 26).toFixed(1)}px)`; tb.in.style.width = Math.max(64, b[0] - a[0]).toFixed(1) + 'px'; } });
+    if (!wide) secs.forEach((s, i) => { const up = scrollY + vh - tops[i][0] - tops[i][1], o = up > 0 ? clamp(1 - up / (vh * .1)).toFixed(2) : ''; const e = s.querySelector('.say'); if (e && e.style.opacity !== o) e.style.opacity = o; }); /* on a phone the words fade before they reach the book */
     if (now !== vis) { vis = now; secs.forEach((s, i) => s.classList.toggle('on', i === clamp(now, 0, secs.length - 1))); }
   }
   function frame(now) {
-    requestAnimationFrame(frame); const gap = now - last, dt = Math.min(gap / 1000, .05); last = now; if (document.hidden) return; goal = where(); if (STILL) { lx = ly = 0; }
+    requestAnimationFrame(frame); const gap = now - last, dt = Math.min(gap / 1000, .12); last = now; if (document.hidden) return; goal = where(); if (STILL) { lx = ly = 0; }
     const k = calm ? 1 : 1 - Math.exp(-9 * dt); let move = Math.abs(goal - T); T = move < .0004 ? goal : T + (goal - T) * k; lx += (px - lx) * (1 - Math.exp(-5 * dt)); ly += (py - ly) * (1 - Math.exp(-5 * dt)); if (intro < 1) { intro = Math.min(1, intro + dt / 2.1); wake(); } for (const t of tabs) if (t) { const d = t.want - t.v; t.v += d * (calm ? 1 : 1 - Math.exp(-14 * dt)); move += Math.abs(d); }
-    const tb = tabs[Math.round(T)]; if (!calm && tb && !tb.touched) wake(2); if (move + Math.abs(px - lx) + Math.abs(py - ly) > .002) wake(8); if (awake <= 0) return; awake--; paint();
+    const tb = tabs[Math.round(T)]; if (tb !== tug) { tug = tb; since = now; } if (!calm && tb && !tb.touched && now - since < 7900) wake(2); /* the tab nods three times, then waits */ if (move + Math.abs(px - lx) + Math.abs(py - ly) > .002) wake(8); if (awake <= 0) return; awake--; paint();
     slow = slow * .93 + (gap > 30 && gap < 400 ? .07 : 0); if (slow > .7 && q > .8) { q = Math.max(.8, q * .8); slow = 0; size(); paint(); }
   }
   if (!calm) addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; px = (e.clientX / innerWidth - .5) * 2; py = (e.clientY / innerHeight - .5) * 2; wake(); }, { passive: true });

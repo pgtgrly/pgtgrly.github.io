@@ -236,18 +236,18 @@ if (front) {
   for (const s of secs) if (s.say) s.say.textContent = (s.now ? 'At nine tonight in Bangalore: ' : '') + say(s.m, s.now);
 }
 function size() {
-  vw = front ? document.documentElement.clientWidth : cv.clientWidth; vh = front ? innerHeight : cv.clientHeight; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+  vw = front ? document.documentElement.clientWidth : cv.clientWidth; vh = cv.clientHeight; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
   secs.forEach((s, i) => { const r = s.el.getBoundingClientRect(); s.y = r.top + scrollY; s.h = r.height; }); dirty = true; wake();
 }
 const slim = () => innerWidth <= 960;
 function seat(i) { // where the wheel sits for section i; the outer rim is 1.22 star-field radii
-  if (slim()) { const Ro = Math.min(vw * .485, i ? vh * .275 : (vh * .5 - 64) / 2); return { x: vw / 2, y: i ? vh * .285 : 58 + Ro, R: Ro / 1.22 }; }
+  if (slim()) { const Ro = Math.min(vw * .47, vh * .5 - 9); return { x: vw / 2, y: vh / 2, R: Ro / 1.22 }; } // pinned above the words
   const gut = Math.min(56, Math.max(18, vw * .04)); if (!i) { const Ro = Math.min(vh * .66, vw * .42); return { x: Math.max(gut + Math.min(560, vw * .38) + 40 + Ro, vw - Ro * .72), y: vh * .52, R: Ro / 1.22 }; }
   const left = gut + 400 + 44, room = vw - left - 24, Ro = Math.min(vh * .485, room * .58); return { x: Math.min(left + Ro + Math.max(0, (room - 2 * Ro) * .5), vw), y: vh * .5, R: Ro / 1.22 };
 }
 const ease = t => t * t * (3 - 2 * t);
 function target() {
-  const mid = scrollY + vh * (slim() ? .62 : .5); let i = 0; while (i < secs.length - 1 && mid > secs[i + 1].y) i++;
+  const mid = scrollY + (slim() ? vh + (innerHeight - vh) * .42 : vh * .5); let i = 0; while (i < secs.length - 1 && mid > secs[i + 1].y) i++;
   const a = secs[i], b = secs[Math.min(i + 1, secs.length - 1)], u = (mid - a.y) / a.h, t = a === b ? 0 : ease(Math.min(1, Math.max(0, (u - .68) / .32))), sa = seat(i), sb = seat(Math.min(i + 1, secs.length - 1)), m = {};
   for (const k of ['d', 'lat', 'lon', 'lmt', 'clock']) m[k] = lerp(a.m[k], b.m[k], t); for (const k of ['x', 'y', 'R']) m[k] = lerp(sa[k], sb[k], t); m.i = t > .5 ? Math.min(i + 1, secs.length - 1) : i; m.t = t; return m;
 }
