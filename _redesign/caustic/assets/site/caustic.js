@@ -185,11 +185,11 @@ x=mix(x,1.-exp(-(x-.45)*1.7)*.55,step(.45,x));c=vec4(enc(clamp(x,0.,1.)),1);}`);
     const d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = y * n + x, sx = h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n], sy = h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]; d[4 * k] = h[k] / 1.26 * 255; d[4 * k + 1] = 127.5 + Math.max(-1, Math.min(1, sx * 7)) * 127; d[4 * k + 2] = 127.5 + Math.max(-1, Math.min(1, sy * 7)) * 127; d[4 * k + 3] = 255; }
     var plaster = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, plaster); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
 
-  let W, H, cols, count, stride = 1, res = [0, 0], dpr = 1, light, fbo; const mesh = gl.createBuffer(), flat = gl.createTexture();
+  let W, H, cols, count, stride = 1, coarse = false, res = [0, 0], dpr = 1, light, fbo; const mesh = gl.createBuffer(), flat = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, flat); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, 1, 1, 0, gl.RG, gl.FLOAT, new Float32Array(2));
   const near = t => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t; }; near();
   function weave() { cols = Math.floor((W - 1) / stride) + 1 + ((W - 1) % stride ? 1 : 0); const rows = Math.floor((H - 1) / stride) + 1 + ((H - 1) % stride ? 1 : 0), ix = new Uint32Array((cols - 1) * (rows - 1) * 6); let k = 0;
-    for (let y = 0; y < rows - 1; y++) for (let x = 0; x < cols - 1; x++) { const a = y * cols + x; ix[k++] = a; ix[k++] = a + 1; ix[k++] = a + cols; ix[k++] = a + 1; ix[k++] = a + cols + 1; ix[k++] = a + cols; }
+    const S = 12; for (let from = 0; from < cols - 1; from += S) for (let y = 0; y < rows - 1; y++) for (let x = from; x < Math.min(from + S, cols - 1); x++) { const a = y * cols + x; /* in narrow strips, so a corner is still at hand when the next row needs it */ ix[k++] = a; ix[k++] = a + 1; ix[k++] = a + cols; ix[k++] = a + 1; ix[k++] = a + cols + 1; ix[k++] = a + cols; }
     count = k; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); }
   function pour(pane, g) { pane.g = g; pane.tex ||= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, pane.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, W, H, 0, gl.RG, gl.FLOAT, g); near(); awake(); }
 
@@ -204,33 +204,37 @@ x=mix(x,1.-exp(-(x-.45)*1.7)*.55,step(.45,x));c=vec4(enc(clamp(x,0.,1.)),1);}`);
 
   let boxes = [], pageH = 0;
   function measure() { const y = scrollY; boxes = panes.map(p => { const s = p.el.getBoundingClientRect(), r = p.spot.getBoundingClientRect(); return { top: s.top + y, h: s.height, w: r.width, sh: r.height, x: r.left + r.width / 2, stick: getComputedStyle(p.spot).position === 'sticky' ? parseFloat(getComputedStyle(p.spot).top) || 0 : null, spotTop: getComputedStyle(p.spot).position === 'sticky' ? parseFloat(getComputedStyle(p.spot).marginTop) || 0 : r.top - s.top }; }); pageH = root.scrollHeight;
-    const w = innerWidth, h = innerHeight; dpr = Math.min(devicePixelRatio || 1, narrow.matches ? 2 : 1.6) * (stride > 1 ? .8 : 1); const a = Math.round(w * dpr), b = Math.round(h * dpr);
+    const w = innerWidth, h = innerHeight; dpr = Math.min(devicePixelRatio || 1, narrow.matches ? 2 : 1.6) * (coarse ? .8 : 1); const a = Math.round(w * dpr), b = Math.round(h * dpr);
     if (a !== res[0] || b !== res[1]) { res = [stage.width = a, stage.height = b]; light && gl.deleteTexture(light); light = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, light); gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(a, b))) + 1, gl.RGBA16F, a, b); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       fbo ||= gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, light, 0); } awake(); }
 
   // Where each pane's light would land for this scroll position: the spot, following the page or stuck in the window.
   function spotAt(b, y) { let top = b.top + b.spotTop - y; if (b.stick !== null) top = Math.max(top, Math.min(b.stick, b.top + b.h - y - b.sh)); return [b.x, top + b.sh / 2, b.w]; }
   const ease = t => t * t * (3 - 2 * t), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-  let where = 0, dist = calm || scrollY > 200 ? 1 : 2.1, begun = 0, want = 1, lean = [0, 0], aim = [0, 0], last = 0, slow = 0, frames = 0, idle = 0, running = false, shown = null;
+  let where = 0, dist = calm || scrollY > 200 ? 1 : 2.1, begun = 0, want = 1, lean = [0, 0], aim = [0, 0], last = 0, slow = 0, frames = 0, settled = false, idle = 0, running = false, shown = null;
   function place() { // which two panes, and how far between them
     const y = scrollY, vh = innerHeight; for (let i = 0; i < boxes.length - 1; i++) { const edge = boxes[i + 1].top - y, a = vh * (narrow.matches ? .5 : .86), b = vh * (narrow.matches ? .12 : .3); if (edge > a) return [i, 0]; if (edge > b) return [i, (a - edge) / (a - b)]; } return [boxes.length - 1, 0]; }
   function frame(now) {
-    running = false; if (document.hidden) return; const dt = Math.min(now - last, 100); if (last && dt < 90 && frames++ > 6) { slow = slow * .95 + dt * .05; if (slow > 30 && stride === 1 && !still) { stride = 2; slow = 12; weave(); measure(); } } last = now;
+    running = false; if (document.hidden) return; if (settled && now - last < 30) return awake(); /* only swaying: half the pictures will do */ const gap = now - last, dt = Math.min(gap, 100); if (last && gap < 1500 && frames++ > 6) { slow = slow * .95 + dt * .05; if (slow > 30 && !coarse && !still) { coarse = true; if (W > 256) stride = 2; /* the small glass needs every ray */ slow = 12; weave(); measure(); } } last = now;
     const [i, raw] = place(), f = calm ? Math.round(raw) : ease(raw), k = still ? 1 : 1 - Math.exp(-dt / 140); where = i + raw;
     begun ||= now; dist += (want - dist) * (calm ? 1 : now - begun < 3200 ? k * .22 : k); lean[0] += (aim[0] - lean[0]) * k; lean[1] += (aim[1] - lean[1]) * k;
     const t = now / 1000, sway = calm ? 0 : Math.sin(t * .7) * .022 + Math.sin(t * 1.13 + 1) * .014, between = calm ? 0 : Math.sin(Math.PI * raw), far = Math.max(0, (dist * 1.07 + sway) * (1 + between * 1.35));
     const y = scrollY, a = boxes[i], b = boxes[i + 1] || a, p = spotAt(a, y), r = spotAt(b, y), cx = p[0] + (r[0] - p[0]) * f, cy = p[1] + (r[1] - p[1]) * f, w = (p[2] + (r[2] - p[2]) * f) * .93 * dpr;
     const A = panes[i], Bp = panes[i + 1] || A, tx = (calm ? 0 : lean[0] + Math.sin(t * .43) * .05), ty = (calm ? 0 : lean[1] + Math.cos(t * .37) * .05), rot = -.035 + tx * .03, sh = narrow.matches ? -.05 : -.1;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, res[0], res[1]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    gl.useProgram(rays.p); const u = rays.u; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.tex || flat); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, Bp.tex || flat); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1);
-    gl.uniform2i(u.N, W, H); gl.uniform1i(u.stride, stride); gl.uniform1i(u.cols, cols); gl.uniform1f(u.mixed, f); gl.uniform1f(u.far, far); gl.uniform2f(u.tilt, tx * .8, ty * .7); gl.uniform2f(u.at, cx * dpr + tx * 26 * dpr, cy * dpr + ty * 20 * dpr); gl.uniform2f(u.res, res[0], res[1]);
-    const m = [w * Math.cos(rot), w * Math.sin(rot), w * (sh * Math.cos(rot) - Math.sin(rot)), w * (sh * Math.sin(rot) + Math.cos(rot))]; gl.uniformMatrix2fv(u.M, false, m); gl.uniform1f(u.cell, (w / W) ** 2);
-    if (A.tex || Bp.tex || !still) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh); gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0, 3); }
+    const u = rays.u, cast = (A, B, f, far, cx, cy, w) => {
+      if (!(A.tex || B.tex) && still) return; gl.useProgram(rays.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.tex || flat); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B.tex || flat); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1);
+      gl.uniform2i(u.N, W, H); gl.uniform1i(u.stride, stride); gl.uniform1i(u.cols, cols); gl.uniform1f(u.mixed, f); gl.uniform1f(u.far, far); gl.uniform2f(u.tilt, tx * .8, ty * .7); gl.uniform2f(u.at, cx * dpr + tx * 26 * dpr, cy * dpr + ty * 20 * dpr); gl.uniform2f(u.res, res[0], res[1]);
+      gl.uniformMatrix2fv(u.M, false, [w * Math.cos(rot), w * Math.sin(rot), w * (sh * Math.cos(rot) - Math.sin(rot)), w * (sh * Math.sin(rot) + Math.cos(rot))]); gl.uniform1f(u.cell, (w / W) ** 2);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh); gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0, 3); };
+    // On a phone every picture keeps its own place and comes into focus as it rises. On a wide window one light moves from place to place.
+    if (narrow.matches && panes.length > 1) boxes.forEach((b, j) => { const [bx, by, bw] = spotAt(b, y); if (by + bw * .6 < 0 || by - bw * .6 > innerHeight) return; const away = calm ? 0 : clamp((by - innerHeight * .62) / (innerHeight * .42), 0, 1); cast(panes[j], panes[j], 0, Math.max(0, dist * 1.07 + sway) * (1 + away * away * 1.3), bx, by, bw * .93 * dpr); });
+    else cast(A, Bp, f, far, cx, cy, w);
     gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, light); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, plaster);
     gl.useProgram(wall.p); gl.uniform1i(wall.u.L, 0); gl.uniform1i(wall.u.P, 1); gl.uniform2f(wall.u.res, res[0], res[1]); gl.uniform1f(wall.u.scroll, y); gl.uniform1f(wall.u.dpr, dpr); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (bench) drawBench(A.g, Bp.g, f, far, tx);
     debug.frame = (debug.frame || 0) + 1; debug.far = far; debug.where = where;
-    if (!calm && now - idle < 45000) awake(); }
+    settled = !calm && now - idle > 1200 && now - begun > 4000 && Math.abs(want - dist) < .002 && Math.hypot(aim[0] - lean[0], aim[1] - lean[1]) < .002; if (!calm && now - idle < 45000) awake(); }
   function awake() { if (!running) { running = true; requestAnimationFrame(frame); } }
   const stir = () => { idle = performance.now(); awake(); };
 

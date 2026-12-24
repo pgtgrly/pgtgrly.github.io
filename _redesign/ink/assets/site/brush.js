@@ -119,7 +119,7 @@ export function stroke(pts, size, color, { seed = 1, dry = .5, lean = .62, alpha
           if (on && b.down) { x.lineTo(X, Y); any = true; } else if (on) { x.moveTo(X, Y); x.lineTo(X + .01, Y); any = true; } b.down = on; b.px = X; b.py = Y; if (k === seg.length - 1) b.ex = X, b.ey = Y; }
         if (any) x.stroke(); b.down = false;
       }
-      i = Math.max(i0, i - 1); if (end >= N) i = N; x.restore();
+      i = Math.max(i0, i - 1); if (end >= N) i = N; x.restore(); const X = seg.map(q => q[0]), Y = seg.map(q => q[1]); return [Math.min(...X) - size, Math.min(...Y) - size, Math.max(...X) + size, Math.max(...Y) + size]; // where it marked the paper
     } };
 }
 
@@ -135,7 +135,7 @@ export function script(text, x, y, size, color, { seed = 1, weight = 1, dry = .5
     g.strokes.forEach((s, j) => { const mx = (R() - .5) * 1.6 * wander, my = (R() - .5) * 1.6 * wander; const pts = s.map(([px, py, p]) => { const X = px * sc + mx + (R() - .5) * 1.7 * wander, Y = py * sc + dy + my + (R() - .5) * 1.7 * wander, S = X + Y * .075; return [cx + (S - Y * rot) * u, y - (Y + S * rot) * u, p / 10 * (.94 + R() * .12)]; }); end = pts; out.push(stroke(pts, size * .172 * weight, color, { seed: seed * 1000 + i * 17 + j, dry, density })); });
     cx += (g.adv + gap(ch, c[i + 1])) * u;
   });
-  if (flick && end) { const [a, b] = end.slice(-2), th = Math.atan2(b[1] - a[1], b[0] - a[0]); let thrown = false; out.push({ N: 4, paint(x) { if (!thrown) splatter(x, b[0], b[1], size, th, color, seed + 3); thrown = true; } }); }
+  if (flick && end) { const [a, b] = end.slice(-2), th = Math.atan2(b[1] - a[1], b[0] - a[0]); let thrown = false; out.push({ N: 4, paint(x) { if (!thrown) splatter(x, b[0], b[1], size, th, color, seed + 3); thrown = true; return [b[0] - size * 1.3, b[1] - size * 1.3, b[0] + size * 1.3, b[1] + size * 1.3]; } }); }
   return out;
 }
 // Small drops thrown off when the brush lifts fast
@@ -145,7 +145,7 @@ export function paintAll(ctx, strokes) { for (const s of strokes) s.paint(ctx, I
 // Paints strokes over time, at the pace of a hand: long strokes take longer, and it lifts between them.
 export function perform(ctx, strokes, seconds, done) {
   const total = strokes.reduce((a, s) => a + s.N + 26, 0), rate = total / seconds; let k = 0, at = 0;
-  return dt => { let left = dt * rate; while (left > 0 && k < strokes.length) { const s = strokes[k], go = Math.min(left, s.N + 26 - at); at += go; left -= go; const t = Math.min(1, at / s.N); s.paint(ctx, s.N * (t < 1 ? t * t * (3 - 2 * t) * .55 + t * .45 : 1)); if (at >= s.N + 26 - 1e-6) { k++; at = 0; } } if (k >= strokes.length && done) { done(); done = null; } return k < strokes.length; };
+  const go = dt => { let left = dt * rate; go.box = null; while (left > 0 && k < strokes.length) { const s = strokes[k], n = Math.min(left, s.N + 26 - at); at += n; left -= n; const t = Math.min(1, at / s.N); const b = s.paint(ctx, s.N * (t < 1 ? t * t * (3 - 2 * t) * .55 + t * .45 : 1)), o = go.box; if (b) go.box = o ? [Math.min(o[0], b[0]), Math.min(o[1], b[1]), Math.max(o[2], b[2]), Math.max(o[3], b[3])] : b; if (at >= s.N + 26 - 1e-6) { k++; at = 0; } } if (k >= strokes.length && done) { done(); done = null; } return k < strokes.length; }; return go;
 }
 
 // Headings on ordinary pages: write them on a canvas laid over the real text.

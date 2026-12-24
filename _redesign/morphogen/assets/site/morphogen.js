@@ -18,7 +18,7 @@ const SKINS = {
   zebra:    { F: .031,  k: .0572,  size: 1.5,  pull: .78, ang: 1.2, edge: .16, ring: 9,   gloss: .12, cut: 0,   c: ['#ffffff', '#0f0f12', '#0f0f12', '#0f0f12'] },
   leopard:  { F: .036, k: .0637, size: 1.75, pull: 0,   ang: 0,   edge: .09, ring: .27, gloss: .14, cut: 1, c: ['#f0b04a', '#2a1507', '#b96a1c', '#2a1507'] },
   giraffe:  { F: .0385, k: .0578, size: 1.75, pull: 0,   ang: 0,   edge: .2,  ring: 9,   gloss: .14, cut: 0,   c: ['#94390f', '#ffe3b4', '#ffe3b4', '#ffe3b4'] },
-  frog:     { F: .0222, k: .0538, size: 1.6,  pull: 0,   ang: 0,   edge: .15, ring: 9,   gloss: 1,   cut: 0,   c: ['#25cf8f', '#07120f', '#07120f', '#04150e'] },
+  frog:     { F: .0285, k: .0572, size: 2.3,  pull: 0,   ang: 0,   edge: .15, ring: 9,   gloss: 1,   cut: 0,   c: ['#25cf8f', '#07120f', '#07120f', '#04150e'] },
 };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
@@ -74,7 +74,7 @@ float h1(vec2 p) { p = fract(p * vec2(.1031, .11369)); p += dot(p, p.yx + 19.19)
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + 1.), f.x), f.y); }
 `;
 const SIM = HEAD + `
-uniform sampler2D S, M; uniform vec4 P, Q, X; uniform vec2 W; out vec2 o;
+uniform sampler2D S, M; uniform vec4 P, Q, X; uniform vec2 W, Z; out vec2 o;
 vec2 s(ivec2 p) { return texelFetch(S, (p + N) % N, 0).rg; }
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy); float ny = float(N.y);
@@ -91,7 +91,7 @@ void main() {
   float R = a.w, uvv = c.x * c.y * c.y;
   vec2 v = c + vec2(.2097, .105) * lap + R * vec2(-uvv + F * (1. - c.x), uvv - (F + K) * c.y);
   if (P.w > 0.) { vec2 ab = Q.xy - P.xy, ap = d - P.xy; float h = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-4), 0., 1.); if (length(ap - ab * h) < P.z) v = mix(v, vec2(.4, .34), P.w); }
-  if (X.w > .5) v = mix(v, vec2(.4, .34), m.b);
+  if (d.y >= Z.x && d.y < Z.y) v = mix(vec2(1, 0), vec2(.4, .34), smoothstep(.56, .62, ns(d * .2 * sqrt(R) + 3.))); // skin that has just come into the bath arrives already blotched, so nothing is left of what was here before
   if (d.y > W.x && d.y < W.y) v = vec2(1, 0);
   float L = clamp(m.r * 1.15 - .05, 0., 1.), O = m.g * (1. - L);
   v = mix(v, vec2(.35, .42), L * .5); v = mix(v, vec2(1, 0), O * .35);
@@ -177,12 +177,9 @@ function start() {
   function mask() { // red holds letters alive, green holds skin bare
     mx.setTransform(1, 0, 0, 1, 0, 0); mx.globalCompositeOperation = 'source-over'; mx.fillStyle = '#000'; mx.fillRect(0, 0, Nx, Ny); mx.globalCompositeOperation = 'lighter'; mx.lineCap = mx.lineJoin = 'round';
     for (const [x, y, w, h, r] of bares) { if (y + h < oy || y > oy + Ny) continue; mx.fillStyle = '#0f0'; mx.beginPath(); mx.roundRect(x, y - oy, w, h, r); mx.fill(); }
-    if (fresh) { // skin that has just come into the bath is sprinkled with a few live cells so it never stays bald
-      mx.fillStyle = '#00f'; const [a, b] = fresh, q = narrow() ? 19 : 25; for (let j = Math.floor(a / q); j * q < b; j++) for (let i = 0; i * q < Nx; i++) { const r = Math.abs(Math.sin(i * 127.1 + j * 311.7) * 43758.5453) % 1, r2 = Math.abs(Math.sin(i * 269.5 + j * 183.3) * 28001.8384) % 1; mx.beginPath(); mx.ellipse((i + r) * q, (j + r2) * q - oy, 3 + r2 * 2, 2.6 + r * 2, r * 3, 0, 7); mx.fill(); }
-    }
     for (const h of heads) {
       if (!h.p || h.box.y > oy + Ny || h.box.y + h.box.h < oy) continue; const s = h.s / cell;
-      for (const [col, grow] of [[`rgb(0,${Math.round(255 * h.free)},0)`, h.heavy < 2.8 ? 1.9 : 2.3], ['#f00', 0]]) {
+      for (const [col, grow] of [[`rgb(0,${Math.round(255 * h.free)},0)`, h.heavy < 2.8 ? 2.4 : 3.6], ['#f00', 0]]) {
         mx.strokeStyle = col; mx.beginPath(); let li = 0;
         for (const l of h.lines) { const by = h.box.y - oy + (15 + h.heavy / 2 + li++ * h.lead) * s, bx = h.box.x + h.heavy * .6 * s;
           let gi = 0; for (const [x, strokes] of l.g) { const p = Math.min(1, Math.max(0, h.p * (1 + l.g.length * .12) - gi++ * .12)); if (!p) continue;
@@ -201,9 +198,9 @@ function start() {
   }
   let ptr = null, last = null, fresh = null;
   function step(n) {
-    common(sim); const { u } = sim; gl.viewport(0, 0, Nx, Ny); gl.uniform4f(u.X, over ? over[0] : 0, over ? over[1] : 0, over ? 1 : 0, fresh ? 1 : 0); gl.activeTexture(gl.TEXTURE0);
+    common(sim); const { u } = sim; gl.viewport(0, 0, Nx, Ny); gl.uniform4f(u.X, over ? over[0] : 0, over ? over[1] : 0, over ? 1 : 0, 0); gl.uniform2f(u.Z, fresh ? fresh[0] : 0, fresh ? fresh[1] : 0); gl.activeTexture(gl.TEXTURE0);
     gl.uniform2f(u.W, wash ? wash[0] : 0, wash ? wash[1] : 0);
-    for (let i = 0; i < n; i++) { const p = i < 2 ? ptr : null; gl.uniform4f(u.P, p ? p[0] : 0, p ? p[1] : 0, p ? p[4] : 0, p ? .9 : 0); gl.uniform4f(u.Q, p ? p[2] : 0, p ? p[3] : 0, 0, 0); if (wash && i === 2) gl.uniform2f(u.W, 0, 0); if (fresh && i === 1) gl.uniform4f(u.X, over ? over[0] : 0, over ? over[1] : 0, over ? 1 : 0, 0); gl.bindTexture(gl.TEXTURE_2D, tex[cur]); cur ^= 1; gl.bindFramebuffer(gl.FRAMEBUFFER, fb[cur]); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    for (let i = 0; i < n; i++) { const p = i < 2 ? ptr : null; gl.uniform4f(u.P, p ? p[0] : 0, p ? p[1] : 0, p ? p[4] : 0, p ? .9 : 0); gl.uniform4f(u.Q, p ? p[2] : 0, p ? p[3] : 0, 0, 0); if (wash && i === 2) gl.uniform2f(u.W, 0, 0); if (fresh && i === 1) gl.uniform2f(u.Z, 0, 0); gl.bindTexture(gl.TEXTURE_2D, tex[cur]); cur ^= 1; gl.bindFramebuffer(gl.FRAMEBUFFER, fb[cur]); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     ptr = null; wash = null; fresh = null;
   }
   function draw() {
@@ -215,10 +212,10 @@ function start() {
   let raf = 0, t0 = 0, slow = 0, seen = -1, seedAt = 0, wipeY = -1;
   const wake = (ms = 14000) => { awake = Math.max(awake === 1e9 ? 0 : awake, performance.now() + ms); if (!raf && !document.hidden) { t0 = performance.now(); raf = requestAnimationFrame(tick); } };
   const more = n => { warm = Math.max(warm, n); if (!raf) raf = requestAnimationFrame(tick); };
-  function place() { const want = Math.max(0, Math.round((top() - margin() * H) / cell)); if (want !== oy) { fresh = want > oy ? [Math.max(oy + Ny, want), want + Ny] : [want, Math.min(oy, want + Ny)]; oy = want; dirty = true; } }
+  function place() { const want = Math.max(0, Math.round((top() - margin() * H) / cell)); if (seen < 0 || Math.abs(want - oy) > margin() * H / cell * .5) { seen = 1; /* the bath is taller than the window, so it only moves now and then */ fresh = want > oy ? [Math.max(oy + Ny, want), want + Ny] : [want, Math.min(oy, want + Ny)]; oy = want; dirty = true; } }
   function tick(t) {
-    raf = 0; const dt = Math.min(60, t - t0); t0 = t; place();
-    for (const h of heads) if (h.p < 1 && h.box.y * cell < top() + H * .86) { h.p = Math.min(1, h.p + dt / 1500); dirty = true; }
+    raf = 0; const gap = Math.min(250, t - t0), dt = Math.min(60, gap); t0 = t; place();
+    for (const h of heads) if (h.p < 1 && h.box.y * cell < top() + H * .86) { h.p = Math.min(1, h.p + gap / 1200); dirty = true; }
     const h0 = heads[0]; if (h0 && h0.p === 1 && h0.free < 1 && (h0.wait = (h0.wait || 0) + dt) > 1600) { h0.free = Math.min(1, h0.free + dt / 700); dirty = true; } // the name feeds the first growth, then shakes itself loose
     if (wipeY >= 0) { const a = wipeY; wipeY += dt * .0022; wash = [top() / cell + a * H / cell - 2, top() / cell + wipeY * H / cell]; if (wipeY > 1) wipeY = -1; }
     if (t > seedAt && !ptr) { seedAt = t + 260; const y = (Math.random() < .5 ? -.2 : 1.2) * H / cell + top() / cell; const x = Math.random() * Nx; ptr = [x, y, x + 2, y, 2.6]; }
