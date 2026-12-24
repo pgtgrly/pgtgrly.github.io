@@ -1,0 +1,38 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="hall" id="top">
+<a class="skip" href="#slabs">Skip to the words</a>
+<canvas class="light" aria-hidden="true"></canvas>
+<header class="crown"><h1><span>Pranav</span> <span>Garg</span></h1></header>
+<main id="slabs" tabindex="-1">
+  <section class="slab" data-k="about"><h2><button type="button">Hello</button></h2><div class="text"><p class="big">{{ t.bio }}</p></div></section>
+  <section class="slab" data-k="work"><h2><button type="button">Day job</button></h2>
+    <div class="text"><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
+      <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div></section>
+  <section class="slab wide" data-k="studio"><h2><button type="button">{{ t.studio.name }}</button></h2>
+    <div class="text"><p class="flat" aria-hidden="true"><img src="/assets/site/studio-mark.svg" alt="" width="120" height="120" loading="lazy"><b>C</b><b>A</b><b>T</b><b>E</b><b>R</b></p><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><button type="button" class="fuse" data-fuse hidden>Light the fuse</button></p>
+      <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div></section>
+  <section class="slab" data-k="posts"><h2><button type="button">Writing</button></h2>
+    <div class="text"><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div></section>
+  <section class="slab" data-k="links"><h2><button type="button">Links</button></h2>
+    <div class="text"><ul class="ways">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></li><li><a href="/blog/">{{ site.data.things.say.blog }}</a></li></ul></div></section>
+</main>
+<div class="bench" hidden>
+  <p class="tip">Tap a pane to lift it out. Drag to move the sun.</p>
+  <div class="jars" role="group" aria-label="What a tap does to a pane"><button type="button" data-glass="out" aria-pressed="true">Lift out</button>{% assign jars = "ruby,orange,gold,green,teal,cobalt,violet,rose,milk" | split: "," %}{% for j in jars %}<button type="button" class="jar {{ j }}" data-glass="{{ j }}" aria-pressed="false"><span class="vh">Change it to {{ j }}</span></button>{% endfor %}<button type="button" data-mend>Mend all</button></div>
+  <label class="day" for="hour"><span>Time of day</span><input id="hour" type="range" min="0" max="23.75" step="0.25" value="9.75"></label>
+  <div class="skies" role="group" aria-label="Weather"><button type="button" data-sky="clear" aria-pressed="true">Clear</button><button type="button" data-sky="rain" aria-pressed="false">Rain</button><button type="button" data-sky="storm" aria-pressed="false">Storm</button><button type="button" data-sky="snow" aria-pressed="false">Snow</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+</div>
+<button type="button" class="back" data-back>Step back</button>
+<p class="vh" role="status" data-say></p>
+<script type="module" src="/assets/site/glass.js"></script>
+</body>
+</html>
