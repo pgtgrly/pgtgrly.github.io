@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -13,7 +12,7 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 <canvas class="sky" data-sky="evening" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" class="live" data-sound aria-pressed="false">Listen</button></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" class="live" data-sound aria-pressed="false">Listen</button></nav>
 <header class="act">
   <h1>Pranav Garg</h1>
   {% include birds.svg %}
@@ -21,13 +20,11 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 </header>
 <main id="more">
   <section class="act" aria-label="The day job">
-    <div class="say left"><p>I’m a software engineer at AWS, working on OpenSearch.</p><p class="live">Nobody leads a flock like this. Each bird keeps an eye on the ones beside it, and when one takes fright the fright runs through all of them.</p></div>
+    <div class="say left"><p>{{ site.data.things.job }}</p><p class="live">Nobody leads a flock like this. Each bird keeps an eye on the ones beside it, and when one takes fright the fright runs through all of them.</p></div>
   </section>
   <section class="act" aria-labelledby="h-s">
-    <div class="say left mid"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">Visit the studio</a><button type="button" class="live" data-bang>Set it off</button></p></div>
-  </section>
-  <section class="act" aria-labelledby="h-w">
-    <div class="say low wide"><h2 id="h-w">{{ t.studio.next.name }}</h2><p>{{ t.studio.next.line }} {{ t.studio.next.text }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">See Word Game Pop</a><button type="button" class="live" data-pick>Wait for CATER</button></p></div>
+    <div class="say mid"><div><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for x in t.studio.line %}<span>{{ x }}</span> {% endfor %}</p></div><div><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-bang>Set it off</button></p></div>
+      <b class="row" aria-hidden="true"></b><div><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.intro }} {{ t.studio.next.when }}.</p></div><div><p>{{ t.studio.next.line }}</p><p class="go"><a href="{{ t.studio.next.url }}">{{ t.studio.next.name }}</a></p></div></div>
   </section>
   <section class="act night" aria-labelledby="h-t">
     <h2 id="h-t" class="big">Talks</h2>
@@ -35,11 +32,11 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
   </section>
   <section class="act night" aria-labelledby="h-b">
     <h2 id="h-b" class="big">Writing</h2>
-    <ul class="say list left under">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">All posts</a></li></ul>
+    <ul class="say list left under">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul>
   </section>
 </main>
 <footer class="act night">
-  <div class="say left end"><p class="live">When it’s dark enough they stop, all at once, and drop into the reeds.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a></p>
+  <div class="say left end"><p class="live">When it’s dark enough they stop, all at once, and drop into the reeds.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p>
   <form class="live" data-ask><label for="ask">Give them one more word</label><span><input id="ask" maxlength="16" autocomplete="off" spellcheck="false"><button>Fly it</button></span></form><p class="go"><a href="#top">Back to the afternoon</a></p></div>
 </footer>
 <script type="module" src="/assets/site/murmur.js"></script>
