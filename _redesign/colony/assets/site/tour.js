@@ -3,7 +3,7 @@ import * as T from './three.min.js';
 import { clamp, mix, smooth } from './shape.js';
 import { Herd } from './insects.js';
 import { Look, wind } from './look.js';
-import { Land, PLACE } from './land.js';
+import { Land, PLACE, ROAD } from './land.js';
 import { Name, Trail, Bits } from './ants.js';
 import { Nest, Traffic, First, Nursery, Garden, Larder } from './nest.js';
 import { War, Trap, Forage } from './field.js';
@@ -37,7 +37,8 @@ ROUTES.forEach(r => r.go = lane(r.keys));
 const look = new Look(canvas, { still });
 canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait')); canvas.addEventListener('webglcontextrestored', () => location.reload()); // everything painted on the card is gone, so start again
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .06, 700), herd = new Herd(scene), bits = new Bits(scene), world = {};
-look.samples = phone ? 2 : 4; look.bake(phone ? 512 : 1024); scene.add(look.sky());
+const gl = look.r.getContext(), card = gl.getExtension('WEBGL_debug_renderer_info'), soft = /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); // no graphics card: start small
+if (soft && !still && !query.has('u')) look.scale = .42; look.samples = soft && !still ? 0 : phone ? 2 : 4; look.bake(phone ? 512 : 1024); scene.add(look.sky());
 const sun = new T.DirectionalLight('#ffe9c8', 4.2), aim = new T.Object3D(); sun.castShadow = true; const SM = phone ? 1024 : 2048; sun.shadow.mapSize.set(SM, SM); sun.shadow.bias = -.0004; sun.target = aim; scene.add(sun, aim);
 const NOON = v3([-.42, .62, -.62]).normalize(), LOW = v3([-.3, .2, -.93]).normalize(), LAMP = v3([-.36, .5, .8]).normalize(), dir = new T.Vector3(), WARM = new T.Color('#ffe9c8'), GOLD = new T.Color('#ffb066'), TORCH = new T.Color('#ffe2bf');
 const land = new Land(look), nest = new Nest(look); scene.add(land.group, nest.group);
@@ -67,15 +68,25 @@ const pose = new Array(11).fill(0), P = new T.Vector3(), A = new T.Vector3(), mo
 function shoot(u, dt) {
   const r = ROUTES.find(r => u >= r.from && u < r.to) || ROUTES.at(-1); r.go(u, pose); P.set(pose[0], pose[1], pose[2]); A.set(pose[3], pose[4], pose[5]); let fov = pose[6]; const tall = W / H < .9 && !band; if (tall && u > .55) fov = Math.min(66, 2 * Math.atan(Math.tan(fov * Math.PI / 360) * mix(1.2, 1.7, smooth(.55, .9, u))) * 180 / Math.PI);
   if (u < .6 && world.name) { if (word) P.set(0, 58, 70); const t = Math.tan(fov * Math.PI / 360), d = P.distanceTo(A), b = world.name.box, k = Math.max((b.w + 6) / 2 / (t * W / H), (b.h + 11) * .43 / t) / d; if (word || k > 1) P.sub(A).multiplyScalar(mix(k, 1, smooth(.1, .6, u))).add(A); } if (r.up) { P.y += land.y(P.x, P.z) * smooth(-2, 1, pose[1]); A.y += land.y(A.x, A.z) * smooth(-2, 0, pose[4]); }
+  if (ride || far > .001) follow(u, dt);
   const t = performance.now() / 1000, sway = still ? 0 : 1, d = P.distanceTo(A); if (band && !word) fov = 17;
   P.x += sway * d * (.004 * Math.sin(t * .43) + mouse.px * .018); P.y += sway * d * (.004 * Math.sin(t * .57 + 1) - mouse.py * .012); cam.position.copy(P); cam.lookAt(A); cam.rotateZ(sway * .003 * Math.sin(t * .31)); cam.fov = fov;
   // move the subject out from behind the label
-  const k = Math.round(u), near = clamp(1.25 - Math.abs(u - k - .08) * 2.6), want = near * (side[clamp(k, 0, side.length - 1)] || 0), labelled = k > 0 && !band ? near : 0; shift += ((tall ? 0 : want * .15) - shift) * (still ? 1 : Math.min(1, dt * 3)); lift += ((tall ? labelled * .17 : 0) - lift) * (still ? 1 : Math.min(1, dt * 3)); cam.setViewOffset(W, H, -shift * W, lift * H, W, H); cam.updateMatrixWorld();
+  const k = Math.round(u), near = clamp(1.25 - Math.abs(u - k - .08) * 2.6), want = near * (side[clamp(k, 0, side.length - 1)] || 0), labelled = k > 0 && !band ? near : 0; shift += ((tall ? 0 : want * (ride ? .08 : .15)) - shift) * (still ? 1 : Math.min(1, dt * 3)); lift += ((tall ? labelled * .17 : 0) - lift) * (still ? 1 : Math.min(1, dt * 3)); cam.setViewOffset(W, H, -shift * W, lift * H, W, H); cam.updateMatrixWorld();
   const cave = !!r.cave, day = pose[10]; dir.copy(NOON).lerp(LOW, clamp(day)).normalize(); if (cave) dir.copy(LAMP); else look.skyU.uSun.value.copy(dir); const rad = pose[9]; aim.position.copy(A); sun.position.copy(dir).multiplyScalar(cave ? 60 : 110).add(A);
   const c = sun.shadow.camera; if (c.right !== rad) { Object.assign(c, { left: -rad, right: rad, top: rad, bottom: -rad, near: 1, far: cave ? 110 : 230 }); c.updateProjectionMatrix(); } sun.shadow.normalBias = rad * .0012; sun.color.copy(cave ? TORCH : WARM).lerp(GOLD, cave ? 0 : clamp(day)); sun.intensity = cave ? 3.4 : mix(4.2, 5, clamp(day)) * (1 - clamp(day - 1) * .9);
   const env = look.envFor(cave ? 0 : day < .5 ? 0 : day < 1.5 ? 1 : 2, cave ? 1 : 0); if (scene.environment !== env) scene.environment = env; scene.environmentIntensity = cave ? 1.25 : .75; look.skyU.uUnder.value = cave ? 1 : 0; look.skyU.uDay.value = day; look.skyU.uTime.value = t; nest.group.visible = cave; land.group.visible = !cave;
   look.lens.focus = d; look.lens.blur = pose[7]; look.lens.exposure = pose[8]; look.lens.haze = Math.max(smooth(5.58, 5.71, u) * smooth(5.86, 5.73, u), 0); world.cave = cave;
 }
+
+// ride along behind one ant on the trail, until she's home, or the visitor taps again or scrolls on
+let ride = null, far = 0; const RP = new T.Vector3(), RA = new T.Vector3(), RQ = new T.Vector3();
+function follow(u, dt) {
+  if (ride && (Math.abs(u - 1) > .45 || (ride.home ? ride.s < 3 : ride.s > ROAD.len - 4))) ride = null; far = clamp(far + (ride ? dt : -dt) / 1.5);
+  if (ride) { const { p, d, n } = ride, k = far < .02 ? 1 : Math.min(1, dt * 2.6); RQ.set(p.x - d.x * 3.7 + d.z * 1.3 + n.x * 1.6, p.y + 2.6, p.z - d.z * 3.7 - d.x * 1.3 + n.z * 1.6); RQ.y = Math.max(RQ.y, land.y(RQ.x, RQ.z) + .7); RP.lerp(RQ, k); RA.lerp(RQ.set(p.x + d.x * 1.3, p.y + .6, p.z + d.z * 1.3), k); }
+  const e = smooth(0, 1, far); P.lerp(RP, e); A.lerp(RA, e); pose[7] = mix(pose[7], .75, e); pose[9] = mix(pose[9], 11, e);
+}
+const board = r => { if (ride) { ride = null; return; } let m = 1; for (const a of world.trail.ants) { const d = r.distanceToPoint(RQ.set(a.p.x, a.p.y + .6, a.p.z)); if (d < m && (a.home ? a.s > 9 : a.s < ROAD.len - 12)) { m = d; ride = a; } } if (ride) far = Math.min(far, .01); };
 
 /* ---------- the pointer, out in the world ---------- */
 const ray = new T.Raycaster(), ndc = new T.Vector2(), flat = new T.Plane(new T.Vector3(0, 1, 0), 0), hit = new T.Vector3(); let finger = null, idle = 9;
@@ -83,8 +94,8 @@ const cast = (x, y) => { ndc.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamer
 const ground = r => { flat.constant = -land.y(A.x, A.z); for (let i = 0; i < 4; i++) { if (!r.intersectPlane(flat, hit)) return null; flat.constant = -land.y(hit.x, hit.z); } return hit; };
 addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY + (band ? scrollY : 0); mouse.px = e.clientX / W * 2 - 1; mouse.py = clamp(mouse.y / H * 2 - 1, -1, 1); mouse.on = true; idle = 0; }, { passive: true });
 addEventListener('pointerdown', e => { if (e.target.closest?.('a, button, .label')) return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; idle = 0; mouse.down = [e.clientX, e.clientY]; }, { passive: true });
-addEventListener('pointerup', e => { const d = mouse.down; mouse.down = null; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 9) tap(e.clientX, e.clientY); }, { passive: true });
-const tap = (x, y) => { if (band) return; const r = cast(x, y), s = S[stops[clamp(Math.round(u), 0, stops.length - 1)].dataset.stop]; if (!s) return; if (s.poke) s.poke(r); else if (s.tap) { const g = ground(r); if (g) s.tap(g.x, g.z); } };
+addEventListener('pointerup', e => { const d = mouse.down; mouse.down = null; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 9) { tap(e.clientX, e.clientY); if (still && pin == null && ready) run(12); } }, { passive: true });
+const tap = (x, y) => { if (band) return; const r = cast(x, y); if (u > .7 && u < 1.45 && world.trail && !still) return board(r); const s = S[stops[clamp(Math.round(u), 0, stops.length - 1)].dataset.stop]; if (!s) return; if (s.poke) s.poke(r); else if (s.tap) { const g = ground(r); if (g) s.tap(g.x, g.z); } };
 
 /* ---------- every frame ---------- */
 let last = 0, slow = 0, quick = 0; const log = document.querySelector('.log'), age = document.querySelector('[data-age]'), count = document.querySelector('[data-count]');
@@ -95,15 +106,15 @@ function frame(now) {
 const waiting = u => !built && !band && u > 1.6 && !S[stops[clamp(Math.round(u), 2, stops.length - 1)].dataset.stop]; // scrolled further than has been made
 function tick(dt, blind) {
   const target = place(); u = seen < -1 || still ? target : u + (target - u) * Math.min(1, dt * 7); if (Math.abs(target - u) > 1.6) u = target; seen = u; look.time += dt; wind.value += dt; idle += dt; shoot(u, dt);
-  finger = null; if (mouse.on && idle < 2.5 && u < 1.6) { const g = ground(cast(mouse.x, mouse.y)); if (g) finger = { x: g.x, z: g.z, r: u < .5 ? 5.5 : 2.6 }; }
+  finger = null; if (mouse.on && idle < 2.5 && u < 1.6 && !ride) { const g = ground(cast(mouse.x, mouse.y)); if (g) finger = { x: g.x, z: g.z, r: u < .5 ? 7.5 : 2.6 }; }
   herd.begin(cam, look.H, dt); bits.begin(); const t = look.time;
   if (u < 1.75 && world.trail) { if (world.name) { world.name.update(dt, smooth(.12, 1.15, u), u < .6 ? finger : null); world.name.draw(herd, bits); } world.trail.update(dt, finger); world.trail.draw(herd, bits); }
   if (world.cave) { if (world.traffic) { world.traffic.update(dt, P.y); world.traffic.draw(herd, bits, t); } for (const [k, i] of [['first', 2], ['nursery', 3], ['garden', 4], ['honey', 5]]) if (S[k] && Math.abs(u - i) < .85) { S[k].update(dt, u - i); S[k].draw(herd, bits, t); } }
   else for (const k in S) { const i = stops.findIndex(s => s.dataset.stop === k); if (i > 5 && Math.abs(u - i) < (S[k].reach || .9)) { if (k === 'flight') S[k].lead = [P, A]; S[k].update(dt, u - i, t); S[k].draw(herd, bits, t); } }
   herd.end(); bits.end(); if (blind) return; canvas.classList.toggle('wait', waiting(u)); look.render(scene, cam);
-  if (log && look.time - (tick.at || -1) > .4) { tick.at = look.time; let a = ''; for (const [f, n] of AGES) if (u >= f) a = n; age.textContent = a; count.textContent = herd.total.toLocaleString('en') + (herd.total === 1 ? ' animal in view' : ' animals in view'); log.classList.toggle('on', u > .25); }
+  if (log && look.time - (tick.at || -1) > .4) { tick.at = look.time; let a = ''; for (const [f, n] of AGES) if (u >= f) a = n; if (ride) a = 'Following one ant, tap to let her go'; age.textContent = a; count.textContent = herd.total.toLocaleString('en') + (herd.total === 1 ? ' animal in view' : ' animals in view'); log.classList.toggle('on', u > .25); }
 }
-function adapt(raw) { if (still || document.hidden || raw > .5 || !built) return; if (raw > 1 / 38) { slow += raw; quick = 0; } else { slow = Math.max(0, slow - raw * .5); quick += raw; } if (slow > 1.3 && look.scale > .42) { slow = -1; look.scale = Math.max(.42, look.scale * .8); if (look.scale < .7) look.samples = Math.min(look.samples, 2); fit(); } }
+function adapt(raw) { if (still || document.hidden || (!built && raw < .12)) return; raw = Math.min(raw, .5); if (raw > 1 / 38) { slow += raw; quick = 0; } else { slow = Math.max(0, slow - raw * .5); quick += raw; } if (slow > 1.3 && look.scale > .42) { slow = -1; look.scale = Math.max(.42, look.scale * .8); if (look.scale < .7) look.samples = Math.min(look.samples, 2); fit(); } }
 
 /* ---------- begin ---------- */
 fit(); addEventListener('resize', fit); document.fonts?.ready.then(measure);

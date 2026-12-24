@@ -1,6 +1,6 @@
 # Redesigns for pranavgarg.in
 
-Twenty-four complete designs for this site. Each one covers the front page, the blog, every post and the 404 page, on desktop and phone. None of them is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published.
+Twenty-five complete designs for this site. Each one covers the front page, the blog, every post and the 404 page, on desktop and phone. None of them is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published.
 
 ## See one
 
@@ -46,11 +46,12 @@ Only one design can be in place at a time. To try another, undo the first.
 | `platformer` | A school notebook with a small person living in it. They can stand on every line of writing. | Run and jump, or just scroll |
 | `caustic` | Sunlight through rippled glass, focused into words on a pink wall. The browser works out the glass. | Slide the glass, write your own word, download it to print in 3D |
 | `planisphere` | A star wheel showing the real sky over each launch, talk and post. | Turn the hours |
+| `colony` | A tour of a living ant colony, from the leaf trail down through the nest and up to the wedding flight. Seven species of ant, and every animal steers itself. | Scatter the name, follow one ant home, start a fight, milk an aphid, drop sugar |
 
 ## Good to know
 
-- **Nothing to install.** The designs use no libraries or frameworks. Lettering and pictures are drawn by code, except that `garden` and `crontab` use open-licensed fonts (licences are beside them) and your app icons.
+- **Nothing to install.** The designs use no libraries or frameworks, except that `colony` uses three.js. A cut-down copy is in the folder with its licence, and `_src/three-lib.js` says how it was made. Lettering and pictures are drawn by code, except that `garden` and `crontab` use open-licensed fonts (licences are beside them) and your app icons.
 - **Each one copes without its effects.** People who ask for less motion get a still version, and the text and links work without WebGL or JavaScript.
 - **Your words are in one place.** `_base/_data/things.yml` holds the apps, talks and links for every design except `garden` and `crontab`, which have them in their own `index.html`. Copy that belongs to one design is in that design's `index.html`.
 - **No email address appears** in any of them. They link to GitHub, LinkedIn and X.
-- **Try it on your own phone and computer before choosing.** They were tested in Chromium without a graphics card, never in Safari or Firefox. `stepwell`, `shadow`, `singularity`, `morphogen`, `popup` and `kolam` ask the most of the graphics card.
+- **Try it on your own phone and computer before choosing.** They were tested in Chromium without a graphics card, never in Safari or Firefox. `stepwell`, `shadow`, `singularity`, `morphogen`, `popup`, `kolam` and `colony` ask the most of the graphics card. `colony` lowers its own resolution when it runs slowly.
