@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -13,19 +12,19 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="front">
 <a class="skip" href="#job">Skip to the words</a>
 <canvas class="stage" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <div class="deck live" role="group" aria-label="The turntable"><label><span>Speed</span> <input type="range" min="-200" max="300" step="5" value="100" data-speed></label><span class="says" data-say>Just right</span><button type="button" data-strobe aria-pressed="true">Strobe on</button><button type="button" data-sound aria-pressed="false">Sound off</button></div>
 <header class="act" id="top">
   <div class="edge a0"><h1>Pranav Garg</h1><p class="big">{{ t.bio }}</p><p class="live">This is a zoetrope: solid plaster on a turning disc, lit by a strobe. Drag it, flick it, or hold it still.</p></div>
 </header>
 <main>
-  <section class="act" id="job" aria-label="The day job"><div class="edge a1"><p class="big">I’m a software engineer at AWS, working on OpenSearch.</p><p class="live">There are twelve horses, and none of them moves. The duck doesn’t either, but it’s the only one that gets anywhere.</p></div></section>
-  <section class="act" id="studio" aria-labelledby="h-s"><div class="edge a2"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">Visit the studio</a> <button type="button" class="live" data-off>Set them all off</button></p></div></section>
-  <section class="act" id="pop" aria-labelledby="h-w"><div class="edge a3"><h2 id="h-w">{{ t.studio.next.name }}</h2><p>{{ t.studio.next.line }} {{ t.studio.next.text }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">See Word Game Pop</a> <button type="button" class="live" data-hold="0" data-disc="3">Stop at CAT</button> <button type="button" class="live" data-hold="6" data-disc="3">Stop at CATER</button></p></div></section>
-  <section class="act" id="talks" aria-labelledby="h-t"><div class="edge a4"><h2 id="h-t">Talks</h2><ul class="cols">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</p></li>{% endfor %}</ul></div></section>
-  <section class="act" id="writing" aria-labelledby="h-b"><div class="edge a5"><h2 id="h-b">Writing</h2><ul class="cols five">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}<li><a href="/blog/">All posts</a></li></ul></div></section>
+  <section class="act" id="job" aria-label="The day job"><div class="edge a1"><p class="big">{{ site.data.things.job }}</p><p class="live">There are twelve horses, and none of them moves. The duck doesn’t either, but it’s the only one that gets anywhere.</p></div></section>
+  <section class="act" id="studio" aria-labelledby="h-s"><div class="edge a2"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><div class="pair"><div><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="live" data-off>Set them all off</button></p></div>
+    <div><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.intro }} {{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">{{ t.studio.next.name }}</a> <button type="button" class="live" data-hold="2" data-disc="2">Stop at CAT</button> <button type="button" class="live" data-hold="9" data-disc="2">Stop at CATER</button></p></div></div></div></section>
+  <section class="act" id="talks" aria-labelledby="h-t"><div class="edge a3"><h2 id="h-t">Talks</h2><ul class="cols">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</p></li>{% endfor %}</ul></div></section>
+  <section class="act" id="writing" aria-labelledby="h-b"><div class="edge a4"><h2 id="h-b">Writing</h2><ul class="cols five">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul></div></section>
 </main>
-<footer class="act" id="end"><div class="edge a6"><p class="live">Every disc has its own right speed, and the slider works on all of them.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a> <a class="live" href="#top">Back to the start</a></p></div></footer>
+<footer class="act" id="end"><div class="edge a5"><p class="live">Every disc has its own right speed, and the slider works on all of them.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a class="live" href="#top">Back to the start</a></p></div></footer>
 <script type="module" src="/assets/site/kinegram.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
