@@ -1,62 +1,48 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
-{% assign things = site.data.things %}<!doctype html>
+{% assign t = site.data.things %}<!doctype html>
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
 </head>
-<body class="front">
-<a class="skip" href="#me">Skip to the page</a>
+<body class="front" id="top">
+<a class="skip" href="#me">Skip to the words</a>
+<canvas class="view" aria-hidden="true"></canvas>
 <main>
-  <header class="stop low" id="me" data-stop>
-    <div class="copy">
-      <h1>Pranav Garg</h1>
-      <p class="lede">{{ things.bio }}</p>
-      <p class="js">Scroll to go in. It’s one drawing, and it doesn’t end.</p>
-      <nav aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ things.studio.url }}">{{ things.studio.name }}</a></nav>
-    </div>
-  </header>
-  <section class="stop" id="work" data-stop aria-labelledby="h-work">
-    <div class="copy">
-      <h2 id="h-work">Where I work</h2>
-      <p class="lede">I’m a software engineer at AWS, working on OpenSearch.</p>
-      <p>I make games and apps as <a href="{{ things.studio.url }}">damagedCronJob Studios</a>, and now and then I give a talk about the work.</p>
-    </div>
-  </section>
-  {% assign order = "magnetmob,drizzl,afterarc,lexora" | split: "," %}{% for id in order %}{% assign a = things.apps | where: "id", id | first %}
-  <section class="stop" id="{{ id }}" data-stop aria-labelledby="h-{{ id }}">
-    <div class="copy">
-      <h2 id="h-{{ id }}">{{ a.name }}</h2>
-      <p class="lede">{{ a.line }}</p>
-      <p>{{ a.kind }}, {{ a.year }}. <a href="{{ a.page }}">About {{ a.name }}</a> or <a href="{{ a.store | escape }}">get it on the App Store<span class="vh">: {{ a.name }}</span></a>.</p>
-    </div>
-  </section>
-  {% endfor %}
-  <section class="stop" id="talks" data-stop aria-labelledby="h-talks">
-    <div class="copy">
-      <h2 id="h-talks">Talks</h2>
-      <ul class="list">{% for k in things.talks %}
-        <li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}, {{ k.when }}.{% if k.with %} With {{ k.with }}.{% endif %}</span></li>{% endfor %}
-      </ul>
-    </div>
-  </section>
-  <section class="stop" id="writing" data-stop aria-labelledby="h-writing">
-    <div class="copy">
-      <h2 id="h-writing">Writing</h2>
-      <ul class="list">{% for p in site.posts limit: 4 %}
-        <li><a href="{{ p.url }}" data-title-of="{{ p.date | date: '%B %Y' }}">{{ p.title }}</a><span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}
-      </ul>
-      <p><a href="/blog/">All posts</a></p>
-      <p class="ends">{% for l in things.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a></p>
-    </div>
-  </section>
+  <header class="stop page" id="me" data-stop="0" tabindex="-1"><div class="copy">
+    {% assign n = t.name | split: " " %}<h1>{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
+    <p class="lede">{{ t.bio }}</p>
+    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> {% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
+    <p class="moves how">Scroll in, or press and hold. The full stop is a good place to look.</p>
+  </div></header>
+  <section class="stop studio" id="studio" data-stop="1" aria-labelledby="h-s"><div class="copy">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
+    <p>{{ t.studio.about }}</p>
+    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><span class="moves">, or <button type="button" data-blow>set the bomb off</button> and see what it does to the letters.</span></p>
+    <h3>{{ t.studio.next.name }}</h3>
+    <p>{{ t.studio.next.line }} <a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p>
+    <p class="news moves" role="status"></p>
+  </div></section>
+  <section class="stop job" id="work" data-stop="2" aria-labelledby="h-w"><div class="copy">
+    <h2 id="h-w" class="vh">{{ t.project }}</h2>
+    <p>{{ t.job }}</p>
+  </div></section>
+  <section class="stop talks" id="talks" data-stop="3" aria-labelledby="h-t"><div class="copy">
+    <h2 id="h-t">Talks</h2>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop rain" id="links" data-stop="4" aria-label="Links"><div class="copy">
+    <ul class="drops">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+  </div></section>
+  <section class="stop writing" id="writing" data-stop="6" aria-labelledby="h-b"><div class="copy">
+    <h2 id="h-b" data-rung><span>Writing</span></h2>
+    <ul class="list">{% for p in site.posts limit: 5 %}<li data-rung><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p class="all" data-rung><a href="/blog/">{{ t.say.posts }}</a></p>
+  </div></section>
 </main>
-<nav class="ruler" aria-label="Depth">
-  <p data-much></p>
-  <div><span data-mark></span>{% assign rungs = "me:The name,work:The room,magnetmob:Magnet Mob,drizzl:Drizzl,afterarc:AFTERARC,lexora:Lexora,talks:Talks,writing:Writing" | split: "," %}{% for r in rungs %}{% assign x = r | split: ":" %}<a href="#{{ x[0] }}" data-to="{{ forloop.index0 }}"><span>{{ x[1] }}</span></a>{% endfor %}</div>
-</nav>
+<p class="tools moves"><span data-much>Life size</span> <button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <div class="tail" aria-hidden="true"></div>
 <script type="module" src="/assets/site/zoom.js"></script>
 </body>

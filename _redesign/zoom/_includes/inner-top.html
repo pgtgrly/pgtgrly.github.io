@@ -1,0 +1,1 @@
+<div class="porthole" aria-hidden="true"><canvas data-level="{% if page.url contains '404' %}5{% elsif page.layout == 'post' %}{% assign pick = page.title | size | modulo: 3 %}{% if pick == 0 %}2{% elsif pick == 1 %}4{% else %}6{% endif %}{% else %}4{% endif %}"></canvas></div>
