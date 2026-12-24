@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {%- assign head_title = page.title | default: site.title -%}
 {%- if page.title and page.url != "/" %}{% assign full = page.title | append: " · " | append: site.title %}{% else %}{% assign full = site.title %}{% endif -%}
-{%- assign head_text = page.description | default: site.description | strip_html | normalize_whitespace | truncate: 200 -%}
+{%- assign head_text = page.description | default: site.data.things.summary | strip_html | normalize_whitespace | truncate: 200 -%}
 {%- assign here = site.url | append: page.url | replace: 'index.html', '' %}
 <title>{{ full }}</title>
 <meta name="description" content="{{ head_text | escape }}">
@@ -24,6 +24,7 @@
 {%- if early or hold %}
 <script>(function (d, c, up) { if (!('noModule' in HTMLScriptElement.prototype){% if site.data.look.gl %} || !window.WebGL2RenderingContext{% endif %}) return; if (c) d.classList.add(c);{% if hold %} d.classList.add('hold'); var show = function () { d.classList.remove('hold'); }; addEventListener('DOMContentLoaded', show); setTimeout(show, 1500);{% endif %} addEventListener('error', function (e) { if (up && c && /\/assets\/site\//.test(e.filename || (e.target && e.target.src))) d.classList.remove(c); }, true); addEventListener('load', function () { up = 0; }); })(document.documentElement, '{{ early }}', 1)</script>
 {%- endif %}
+<script type="application/json" id="words">{% assign n = site.data.things.studio.next %}{"name":{{ site.data.things.name | jsonify }},"employer":{{ site.data.things.employer | jsonify }},"project":{{ site.data.things.project | jsonify }},"studio":{"name":{{ site.data.things.studio.name | jsonify }},"line":{{ site.data.things.studio.line | jsonify }},"next":{"name":{{ n.name | jsonify }},"intro":{{ n.intro | jsonify }},"line":{{ n.line | jsonify }},"when":{{ n.when | jsonify }}}}}</script>
 <link rel="stylesheet" href="/assets/site/base.css">
 <link rel="stylesheet" href="/assets/site/site.css">
 {% include analytics.html %}
