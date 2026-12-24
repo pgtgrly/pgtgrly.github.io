@@ -67,7 +67,8 @@ head = head.replace(css, '''{% if page.look %}<meta name="theme-color" content="
 <link rel="stylesheet" href="/looks/{{ page.look.name }}/site.css">
 {% elsif page.pick != false %}{% include pick.html %}
 <noscript><link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css"></noscript>
-{% endif %}'''); put('_includes/site-head.html', FIND + head)
+{% endif %}'''); head = head.replace('{% include analytics.html %}', "{% unless page.url == '/' or page.url == '/index.html' %}{% include analytics.html %}{% endunless %}") # the front page hands over to a design, which counts the visit
+put('_includes/site-head.html', FIND + head)
 for f in ('_layouts/post.html', 'blog/index.html', '404.html'):
     s = words(read(f'{B}/{f}')); assert '{% include inner-top.html %}' in s and '{% include inner-end.html %}' in s
     put(f, s.replace('{% include inner-top.html %}', '<script>putLook(0)</script>').replace('{% include inner-end.html %}', '<script>putLook(1)</script>'))
