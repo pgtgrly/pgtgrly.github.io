@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -13,7 +12,7 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
 <canvas class="loom" data-loom="page" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <main>
   <header class="cloth hero" data-cloth="name">
     <h1>Pranav Garg</h1><div class="name"></div>
@@ -21,17 +20,16 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
   </header>
   <section class="cloth job" id="work" data-cloth="khadi" aria-labelledby="h-job">
     <h2 class="woven" id="h-job">Day job</h2>
-    <div class="label" data-c="#1f2f63" data-k="1"><p>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p></div>
+    <div class="label" data-c="#1f2f63" data-k="1"><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
   </section>
   <section class="cloth studio" data-cloth="bomb" aria-labelledby="h-studio">
-    <div class="art"></div><span class="spark"></span>
+    <div class="art"></div><span class="spark"></span><span class="fizz"></span>
     <h2 class="woven" id="h-studio">{{ t.studio.name }}</h2>
-    <div class="label" data-c="#131218" data-k="1"><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">Visit the studio</a></p></div>
-  </section>
-  <section class="cloth next" data-cloth="ikat" aria-labelledby="h-next">
-    <h2 class="woven" id="h-next">{{ t.studio.next.name }}</h2>
-    <div class="art"></div><span class="fizz"></span>
-    <div class="label" data-c="#f4fafc"><p class="lede">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">See Word Game Pop</a></p></div>
+    <div class="tiles"></div>
+    <div class="pair">
+      <div class="label" data-c="#131218" data-k="1"><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
+      <div class="label game" data-c="#f4fafc"><h3 class="lede">{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a></p></div>
+    </div>
   </section>
   <section class="cloth talks" data-cloth="madras" aria-labelledby="h-talks">
     <h2 class="woven" id="h-talks">Talks</h2>
@@ -40,10 +38,10 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
   <section class="cloth writing" data-cloth="gamosa" aria-labelledby="h-writing">
     <h2 class="woven" id="h-writing">Writing</h2>
     <ul class="list">{% for q in site.posts limit: 5 %}<li class="label" data-c="#740a1b" data-k="0.7"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
-    <p class="label all" data-c="#fbf6ea"><a href="/blog/">All posts</a></p>
+    <p class="label all" data-c="#fbf6ea"><a href="/blog/">{{ site.data.things.say.posts }}</a></p>
   </section>
   <footer class="cloth end" data-cloth="pallu">
-    <div class="label tag" data-c="#c99f63" data-k="2"><p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a></p><p>That’s the whole length. It’s off the loom now, so it moves.</p><p class="go"><a href="#top">Back to the first thread</a></p></div>
+    <div class="label tag" data-c="#c99f63" data-k="2"><p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p>That’s the whole length. It’s off the loom now, so it moves.</p><p class="go"><a href="#top">Back to the first thread</a></p></div>
   </footer>
 </main>
 <div class="after"></div>
