@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -13,7 +12,7 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="front" id="top">
 <a class="skip" href="#ch2">Skip to the work</a>
 <canvas class="set" data-set="room" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <main>
   <header class="air ident" id="ch1">
     <h1>Pranav Garg</h1>
@@ -21,40 +20,38 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
   </header>
   <section class="air" id="ch2" tabindex="-1" aria-labelledby="h2">
     <h2 id="h2"><span>Day job</span></h2>
-    <p><span>I’m a software engineer at AWS, working on OpenSearch. So, mostly cloud.</span></p>
+    <p><span>{{ site.data.things.job }} So, mostly cloud.</span></p>
   </section>
   <section class="air toon" id="ch3" aria-labelledby="h3">
     <h2 id="h3"><span>{{ t.studio.name }}</span></h2>
-    <p><span>{{ t.studio.line | join: " " }} {{ t.studio.about }}</span> <a href="{{ t.studio.url }}">Visit the studio</a></p>
+    <p><span>{{ t.studio.line | join: " " }} {{ t.studio.about }}</span> <a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
+    <h3><span>{{ t.studio.next.name }}</span></h3>
+    <p><span>{{ t.studio.next.line }} {{ t.studio.next.when }}.</span> <a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a></p>
   </section>
   <section class="air" id="ch4" aria-labelledby="h4">
-    <h2 id="h4"><span>{{ t.studio.next.name }}</span></h2>
-    <p class="bio-end"><span>{{ t.studio.next.line }} {{ t.studio.next.text }} {{ t.studio.next.when }}.</span> <a href="{{ t.studio.next.url }}">See Word Game Pop</a></p>
-  </section>
-  <section class="air" id="ch5" aria-labelledby="h5">
-    <h2 class="vh" id="h5">A film about the sea</h2>
+    <h2 class="vh" id="h4">A film about the sea</h2>
     <p><span>Nothing to read on this one.</span></p>
   </section>
-  <section class="air text talks" id="ch6" aria-labelledby="h6">
-    <p class="line"><b>P600</b> <span class="now"></span></p>
-    <h2 id="h6">Talks</h2>
+  <section class="air text talks" id="ch5" aria-labelledby="h5">
+    <p class="line"><b>P500</b> <span class="now"></span></p>
+    <h2 id="h5">Talks</h2>
     <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
   </section>
-  <section class="air text writing" id="ch7" aria-labelledby="h7">
-    <p class="line"><b>P700</b> <span class="now"></span></p>
-    <h2 id="h7">Writing</h2>
-    <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%b %Y" }}</span></li>{% endfor %}<li class="all"><a href="/blog/">All posts</a></li></ul>
+  <section class="air text writing" id="ch6" aria-labelledby="h6">
+    <p class="line"><b>P600</b> <span class="now"></span></p>
+    <h2 id="h6">Writing</h2>
+    <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%b %Y" }}</span></li>{% endfor %}<li class="all"><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul>
   </section>
-  <section class="air" id="ch8" aria-labelledby="h8">
-    <h2 class="vh" id="h8">No signal</h2>
+  <section class="air" id="ch7" aria-labelledby="h7">
+    <h2 class="vh" id="h7">No signal</h2>
     <p><span>Nothing on. Put a hand on the glass.</span></p>
   </section>
-  <footer class="air card" id="ch9">
-    <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a></p>
+  <footer class="air card" id="ch8">
+    <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p>
     <p><span>That’s everything for tonight.</span></p>
   </footer>
 </main>
-<nav class="remote" aria-label="Remote control"><a href="#ch1" aria-label="1, Pranav Garg">1</a><a href="#ch2" aria-label="2, day job">2</a><a href="#ch3" aria-label="3, {{ t.studio.name }}">3</a><a href="#ch4" aria-label="4, {{ t.studio.next.name }}">4</a><a href="#ch5" aria-label="5, a film about the sea">5</a><a href="#ch6" aria-label="6, talks">6</a><a href="#ch7" aria-label="7, writing">7</a><a href="#ch8" aria-label="8, no signal">8</a><a href="#ch9" aria-label="9, links">9</a><button type="button" data-do="next">Next</button><button type="button" data-do="back">Back</button><button type="button" data-do="thump">Thump</button><button type="button" data-do="degauss">Degauss</button><button type="button" data-do="lamp" aria-pressed="true">Lamp</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></nav>
+<nav class="remote" aria-label="Remote control"><a href="#ch1" aria-label="1, Pranav Garg">1</a><a href="#ch2" aria-label="2, day job">2</a><a href="#ch3" aria-label="3, {{ t.studio.name }}">3</a><a href="#ch4" aria-label="4, a film about the sea">4</a><a href="#ch5" aria-label="5, talks">5</a><a href="#ch6" aria-label="6, writing">6</a><a href="#ch7" aria-label="7, no signal">7</a><a href="#ch8" aria-label="8, links">8</a><button type="button" data-do="bang">Bang</button><button type="button" data-do="next">Next</button><button type="button" data-do="back">Back</button><button type="button" data-do="thump">Thump</button><button type="button" data-do="degauss">Degauss</button><button type="button" data-do="lamp" aria-pressed="true">Lamp</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></nav>
 <script type="module" src="/assets/site/tv.js"></script>
 </body>
 </html>
