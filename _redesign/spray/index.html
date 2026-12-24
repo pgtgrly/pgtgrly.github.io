@@ -1,0 +1,62 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/scene.js">
+{% assign parts = 'gl,wall,paint,light,letters,art,mark,pieces,props,can,sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="/assets/site/spray/{{ f }}.js">
+{% endfor -%}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+<div class="table" aria-hidden="true"><canvas class="world"></canvas></div>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<header class="stop first" id="front"><div class="words">
+  <h1>Pranav Garg</h1>
+  <div class="copy"><p class="big">{{ t.bio }}</p>
+  <p class="js-only on-mouse">Take a can and paint on it. Scroll, and somebody paints over the lot.</p><p class="js-only on-touch">Tap a can and paint on it. Swipe up, and somebody paints over the lot.</p></div>
+</div></header>
+<main id="words" tabindex="-1">
+  <section class="stop studio" aria-labelledby="h-studio"><div class="words">
+    <img class="mark" src="/assets/site/studio-mark.svg" width="240" height="240" alt="">
+    <div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " <br>" }}</p>
+      <p>{{ t.studio.about }}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the fuse</button></p></div>
+    <div class="copy next"><h3>{{ t.studio.next.name }}</h3>
+      <p class="big">{{ t.studio.next.line }}</p>
+      <p class="more">{{ t.studio.next.text }}</p>
+      <p class="go"><a href="{{ t.studio.next.url }}">See the game</a><span>{{ t.studio.next.when }}</span></p></div>
+  </div></section>
+  <section class="stop work" aria-labelledby="h-work"><div class="words">
+    <div class="copy"><h2 id="h-work">By day</h2>
+      <p class="big">{{ t.job }}</p>
+      <p class="js-only">The letters are chrome paint. It takes whatever colour the sky is.</p></div>
+  </div></section>
+  <section class="stop talk" aria-labelledby="h-talks"><div class="words">
+    <div class="copy"><h2 id="h-talks">Talks</h2>
+      <p>{{ t.talking }}</p>
+      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+  </div></section>
+  <section class="stop written" aria-labelledby="h-posts"><div class="words">
+    <div class="copy"><h2 id="h-posts">Things I’ve written</h2>
+      <ul class="posts-list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </div></section>
+  <section class="stop last" aria-labelledby="h-links"><div class="words">
+    <div class="copy"><h2 id="h-links">Find me</h2>
+      <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+      <p class="js-only on-mouse">The rest of the wall is yours. Paint on it, or just type. It’s still here next time you come.</p><p class="js-only on-touch">The rest of the wall is yours. What you paint is still here next time you come.</p></div>
+  </div></section>
+</main>
+<div class="desk js-only">
+  <div class="cans" role="radiogroup" aria-label="Paint cans"></div>
+  <div class="tools" role="group" aria-label="Things to do to the wall"><button type="button" class="down" data-do="down">Done</button><button type="button" data-do="cap">Fat cap</button><button type="button" data-do="far">Close up</button><button type="button" data-do="shake">Shake</button><button type="button" data-do="peel" aria-pressed="false">Peel</button><button type="button" data-do="wash">Wash<span class="wide"> mine</span> off</button><button type="button" class="noise" data-do="sound" aria-pressed="false">Sound</button></div>
+</div>
+<p id="say" class="vh" role="status"></p>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>

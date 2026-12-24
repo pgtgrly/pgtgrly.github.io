@@ -1,0 +1,15 @@
+// Everything you hear is noise, filtered: the hiss of the can, the ball inside it, rain, a slap of paste, one bang.
+export function sounds() {
+  let c, out, on = false, hiss, rain, hum, noise; const say = {
+    get on() { return on; },
+    toggle() { on = !on; if (on && !c) { c = new (window.AudioContext || window.webkitAudioContext)(); out = c.createGain(); out.gain.value = 0; out.connect(c.destination); noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; hiss = loop('bandpass', 5200, .7); rain = loop('lowpass', 1500, .3); hum = c.createOscillator(); const g = c.createGain(); g.gain.value = 0; hum.type = 'sawtooth'; hum.frequency.value = 100; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260; hum.connect(f).connect(g).connect(out); hum.start(); hum.g = g; } c?.resume(); if (out) out.gain.linearRampToValueAtTime(on ? .5 : 0, c.currentTime + .12); return on; },
+    spray(v, cap = 0, far = 1) { if (!on) return; hiss.f.frequency.setTargetAtTime(cap ? 7600 : [3900, 5000, 6400][far], c.currentTime, .03); hiss.g.gain.setTargetAtTime(v * (cap ? .16 : .26), c.currentTime, .025); },
+    air(r, h) { if (!on) return; rain.g.gain.setTargetAtTime(r * .16, c.currentTime, .5); hum.g.gain.setTargetAtTime(h * .012, c.currentTime, .5); },
+    ball() { for (let i = 0; i < 7; i++) burst(i * .075 + Math.random() * .02, .035, 2600 + Math.random() * 1700, 9, .5); },
+    slap() { burst(0, .09, 420, 1, .9); burst(.01, .05, 2100, 1, .25); }, scrape() { burst(0, .16, 3100, 1.6, .30); }, spit() { burst(0, .05, 4300, 1, .3); },
+    bang() { burst(0, 1.3, 95, .7, 3.2); burst(0, .35, 900, .6, 1.4); for (let i = 0; i < 14; i++) burst(.3 + Math.random() * 1.2, .04, 1500 + Math.random() * 2600, 4, .24); },
+  };
+  const loop = (t, f0, q) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; f.type = t; f.frequency.value = f0; f.Q.value = q; g.gain.value = 0; s.connect(f).connect(g).connect(out); s.start(); return { f, g }; };
+  const burst = (at, len, f0, q, v) => { if (!on) return; const t = c.currentTime + at, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; f.type = f0 < 200 ? 'lowpass' : 'bandpass'; f.frequency.value = f0; f.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + len + .02); };
+  return say;
+}
