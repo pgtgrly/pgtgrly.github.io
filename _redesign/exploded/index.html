@@ -1,0 +1,42 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="bench" id="top">
+<a class="skip" href="#show">Skip to the words</a>
+<canvas class="watch" aria-hidden="true"></canvas>
+<svg class="lines" aria-hidden="true"></svg>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-tick hidden>Turn on the ticking</button></nav>
+<main id="show">
+  <section class="act" data-act="dial">
+    <h1>Pranav Garg</h1>
+    <div class="note a"><p class="lede">{{ t.bio }}</p><p class="moves">Scroll to take it apart.<br>Tap a part to have a look at it.</p></div>
+  </section>
+  <section class="act" data-act="front">
+    <div class="note a" data-to="minute"><h2>It’s set to your time</h2><p>A watch with <span data-count>a lot of</span> parts, all of them drawn by code. The wheels have the right number of teeth, so it really does tell the time.</p><p class="moves">One of them is not a watch part.</p></div>
+  </section>
+  <section class="act" data-act="train" aria-labelledby="h-t">
+    <div class="note a" data-to="mainspring"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
+    {% assign wheels = "center,third,fourth" | split: "," %}{% for k in t.talks %}<div class="note k{{ forloop.index }}" data-to="{{ wheels[forloop.index0] }}"><p><a href="{{ k.url }}">{{ k.short }}</a><br>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</p></div>
+    {% endfor %}
+  </section>
+  <section class="act" data-act="beat" aria-labelledby="h-b">
+    <div class="note a" data-to="balance"><h2 id="h-b">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><br>{{ q.date | date: "%B %Y" }}</li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
+  </section>
+  <section class="act" data-act="studio" aria-labelledby="h-s">
+    <div class="note a"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><button type="button" data-fuse hidden>Light the fuse</button></p></div>
+    <div class="note b" data-to="letters"><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+  </section>
+  <section class="act last" data-act="back" aria-labelledby="h-e">
+    <div class="note a"><h2 id="h-e"><span class="turned">And back together</span><span class="plain">Elsewhere</span></h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="turned"><a href="#top">Turn it over</a></p></div>
+  </section>
+</main>
+<aside class="tag" hidden><div aria-live="polite"><h2 data-name></h2><p data-say></p></div><p><button type="button" data-prev>Previous part</button><button type="button" data-next>Next part</button><button type="button" data-shut>Put it back</button></p></aside>
+<script type="module" src="/assets/site/watch.js"></script>
+</body>
+</html>
