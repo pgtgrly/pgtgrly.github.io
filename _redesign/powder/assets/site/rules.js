@@ -79,7 +79,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); uvec4 c=texelFetch(uS,p,0), h=texel
   else if(id==ACID){ for(int i=0;i<8;i++) if(n[i].r>=ASH&&n[i].r!=ROCK&&n[i].r!=GLASS&&n[i].r!=SPOUT&&n[i].r!=DRAIN&&r.x<.012){ o=r.y<.5?mk(SMOKE,q,0.):uvec4(0u); return; } }
   else if(id==LAVA){ if(wet>0&&r.x<.10){ o=mk(RUBBLE,q,0.); return; } }
   else if(id==ASH){ if(r.x<.0016){ o=uvec4(0u); return; } }
-  else if(id==SNOW){ if(hot>0&&r.x<.3||ch!=2&&r.y<.0022){ o=r.z<.4?mk(WATER,q,0.):uvec4(0u); return; } }
+  else if(id==SNOW){ if(hot>0&&r.x<.3||ch!=1&&r.y<.0022){ o=r.z<.4?mk(WATER,q,0.):uvec4(0u); return; } }
   else if(id==SEED){ if(firm>0&&n[1].r!=AIR&&r.x<.012){ o=uvec4(PLANT,c.g,0u,uint(24.+q.y*q.y*90.)); return; } if(hot>0) { o=mk(FIRE,q,0.); return; } }
   else if(id==POWDER){ if(hot>0&&r.x<.5){ o=mk(FIRE,q,0.); return; } }
   else if(id==SAND||id==GOLD){ if(lava>0&&r.x<.002){ o=uvec4(GLASS,c.g,0u,0u); return; } }

@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -13,7 +12,7 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="front" id="top">
 <a class="skip" href="#below">Skip to the words</a>
 <canvas class="grains" data-grains="front" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="room first">
   <div class="cave">
     <h1><span class="w1" data-word="PRANAV" data-stuff="name1" data-gap=".31">Pranav</span> <span class="w2" data-word="GARG" data-stuff="name2" data-gap=".36">Garg</span></h1>
@@ -22,26 +21,24 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 </header>
 <main id="below">
   <section class="room studio" aria-labelledby="h-s">
-    <div class="cave" data-shaft=".80"><p class="big"><span data-word="SMALL" data-name="small" data-stuff="bone">Small</span> <span data-word="GAMES" data-name="games" data-stuff="bone">games.</span></p><div class="bomb" data-spot="bomb"></div></div>
-    <div class="copy"><h2 id="h-s">{{ t.studio.name }}</h2><p>{{ t.studio.about }} {{ t.studio.line[1] }}</p><p class="go"><a href="{{ t.studio.url }}">Visit the studio</a><button type="button" class="moves" data-fuse>Light the fuse</button></p></div>
-  </section>
-  <section class="room pop" aria-labelledby="h-w">
-    <div class="cave" data-shaft=".84"><h2 id="h-w" class="big"><span data-word="WORD" data-name="pop" data-stuff="ice">Word</span> <span data-word="GAME" data-name="pop" data-stuff="ice">Game</span> <span data-word="POP" data-name="pop" data-stuff="ice">Pop</span></h2><div class="tiles" data-spot="tiles"></div><div class="fizz" data-spot="fizz"></div></div>
-    <div class="copy"><p class="lede">{{ t.studio.next.line }}</p><p class="go moves"><button type="button" data-take="cat">Take CAT now</button><button type="button" data-take="cater">Wait for CATER</button></p><p>{{ t.studio.next.text }} <a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+    {%- assign g = t.studio.line[0] | remove: "." | split: " " %}
+    <div class="cave" data-shaft=".88"><p class="big"><span data-word="{{ g[0] | upcase }}" data-name="small" data-stuff="ice">{{ g[0] }}</span> <span data-word="{{ g | shift | join: ' ' | upcase }}" data-name="games" data-stuff="ice">{{ g | shift | join: " " }}.</span></p><div class="bomb" data-spot="bomb"></div><div class="tiles" data-spot="tiles"></div><div class="fizz" data-spot="fizz"></div></div>
+    <div class="copy"><div><h2 id="h-s">{{ t.studio.name }}</h2><p>{{ t.studio.about }} {{ t.studio.line[1] }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="moves" data-fuse>Light the fuse</button></p></div>
+    <div><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} <a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p><p class="go moves"><button type="button" data-take="cat">Take CAT now</button><button type="button" data-take="cater">Wait for CATER</button></p></div></div>
   </section>
   <section class="room talks" aria-labelledby="h-t">
     <div class="cave" data-shaft=".80"><h2 id="h-t" class="big"><span data-word="TALKS" data-name="talks" data-stuff="wood">Talks</span></h2></div>
-    <div class="copy"><p>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p>
+    <div class="copy"><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
     <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="room ink" aria-labelledby="h-b">
     <div class="cave" data-shaft=".84"><h2 id="h-b" class="big"><span data-word="WRITING" data-name="ink" data-stuff="ink">Writing</span></h2></div>
-    <div class="copy"><ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">All posts</a></li></ul></div>
+    <div class="copy"><ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul></div>
   </section>
 </main>
 <footer class="room end">
   <div class="cave" data-shaft=".80"></div>
-  <div class="copy"><p class="lede moves">This is the bottom. Whatever you spilled ends up here.</p><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a><a href="#top">Back to the top</a></p></div>
+  <div class="copy"><p class="lede moves">This is the bottom. Whatever you spilled ends up here.</p><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="#top">Back to the top</a></p></div>
 </footer>
 <div class="tray moves" role="group" aria-label="What to pour">{% assign tools = "sand,water,oil,lava,acid,seeds,powder,fire,frost,wind,tilt" | split: "," %}{% for k in tools %}<button type="button" data-tool="{{ k }}" aria-pressed="{% if k == 'sand' %}true{% else %}false{% endif %}"><i></i>{{ k | capitalize }}</button>{% endfor %}<button type="button" class="quiet" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/assets/site/powder.js"></script>
