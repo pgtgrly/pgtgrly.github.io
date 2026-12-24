@@ -22,3 +22,15 @@ export function beads(t, gap) { const out = []; t.strokes.forEach((s, k) => { co
 // how far a point is from the nearest stroke
 export function distance(strokes) { const seg = []; for (const s of strokes) for (let i = 1; i < s.length; i++) seg.push([s[i - 1][0], s[i - 1][1], s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]]); for (const s of seg) s.push(s[2] * s[2] + s[3] * s[3] || 1e-9); return (x, y) => { let m = 1e9; for (const [a, b, dx, dy, l] of seg) { const px = x - a, py = y - b, t = clamp((px * dx + py * dy) / l), ex = px - dx * t, ey = py - dy * t, d = ex * ex + ey * ey; if (d < m) m = d; } return Math.sqrt(m); }; }
 
+
+// paint written letters on a flat canvas, with square corners and feet cut level. t is what write() returned for height 1; it is centred on cx,cy
+export function ink(x, t, cx, cy, sx, sy, width) {
+  const H = width / 2, far = width * 1.6; x.save(); x.beginPath(); x.rect(cx - t.box.w * sx, cy - sy / 2 - H, t.box.w * sx * 2, sy + width); x.clip(); x.lineWidth = width; x.lineCap = 'butt'; x.lineJoin = 'miter'; x.miterLimit = 9;
+  for (const s of t.strokes) {
+    const p = s.map(([a, b]) => [cx + a * sx, cy - b * sy]), n = p.length; if (n < 2) continue; const shut = Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) < .5;
+    // an end that stands on the baseline or touches the top runs on past it, and the clip cuts it flat
+    const run = (e, q) => { const dx = e[0] - q[0], dy = e[1] - q[1], l = Math.hypot(dx, dy) || 1, edge = Math.abs(Math.abs(e[1] - cy) - sy / 2) < sy * .02; if (!edge) return e; const k = Math.abs(dy) > l * .5 ? far : H; return [e[0] + dx / l * k, e[1] + dy / l * k]; };
+    if (!shut) { const a = run(p[0], p[1]), b = run(p[n - 1], p[n - 2]); p[0] = a; p[n - 1] = b; }
+    x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); if (shut) x.closePath(); x.stroke();
+  } x.restore();
+}
