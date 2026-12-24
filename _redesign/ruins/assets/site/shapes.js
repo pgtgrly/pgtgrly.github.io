@@ -1,0 +1,93 @@
+// The mason's vocabulary: mouldings, arches from every tradition, columns, eaves, domes, tiers. Buildings are sentences made of these.
+import * as T from './kit/three.min.js';
+import { clamp, mix, smooth, rng, noise, fbm, TAU } from './kit/shape.js';
+import { V, geo, at, box, join, pipe, turn, can, ball, sheet } from './kit/geo.js';
+
+/* collects pieces by material, each in its own place, and joins them at the end */
+export class Bag {
+  constructor(m = new T.Matrix4(), lists = {}) { this.m = m; this.lists = lists; }
+  in(x = 0, y = 0, z = 0, ry = 0, s = 1, rx = 0, rz = 0) { const k = Array.isArray(s) ? V(...s) : V(s, s, s); return new Bag(this.m.clone().multiply(new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), k)), this.lists); }
+  put(mat, ...gs) { for (const g of gs.flat(9)) if (g) (this.lists[mat] ||= []).push(g.clone().applyMatrix4(this.m)); return this; }
+  all(M, parent, { cast = true } = {}) { const out = []; for (const k in this.lists) { const o = new T.Mesh(join(this.lists[k]), M[k]); o.castShadow = cast; o.receiveShadow = true; o.name = (this.name || '') + k; parent.add(o); out.push(o); } this.lists = {}; return out; }
+}
+export const tag = (g, u, v = 0) => { const a = g.attributes.uv.array; for (let i = 0; i < a.length; i += 2) { a[i] = u; a[i + 1] = v; } return g; };
+// triangles with hard edges, from quads and fans
+export class Facets { constructor() { this.P = []; this.U = []; } tri(a, b, c, ua = [0, 0], ub = [0, 0], uc = [0, 0]) { this.P.push(...a, ...b, ...c); this.U.push(...ua, ...ub, ...uc); } quad(a, b, c, d, ua, ub, uc, ud) { this.tri(a, b, c, ua, ub, uc); this.tri(a, c, d, ua, uc, ud); } done() { const g = geo(this.P, null, null, this.U); return g; } }
+
+/* footprints: a loop of [x, z], going anticlockwise seen from above */
+export const rect = (w, d) => [[w / 2, d / 2], [w / 2, -d / 2], [-w / 2, -d / 2], [-w / 2, d / 2]];
+export const ngon = (n, r, turn = 0) => Array.from({ length: n }, (_, i) => { const a = -(i / n) * TAU + turn; return [Math.cos(a) * r, Math.sin(a) * r]; });
+export const cut = (w, d, c) => [[w / 2, d / 2 - c], [w / 2, -d / 2 + c], [w / 2 - c, -d / 2], [-w / 2 + c, -d / 2], [-w / 2, -d / 2 + c], [-w / 2, d / 2 - c], [-w / 2 + c, d / 2], [w / 2 - c, d / 2]];
+export const starfoot = (w, d, k = .16) => { const a = w / 2, b = d / 2, x = a * (1 - k * 2), z = b * (1 - k * 2), p = a - k * w * .5, q = b - k * d * .5; return [[a, z], [a, -z], [p, -z], [p, -q], [x, -q], [x, -b], [-x, -b], [-x, -q], [-p, -q], [-p, -z], [-a, -z], [-a, z], [-p, z], [-p, q], [-x, q], [-x, b], [x, b], [x, q], [p, q], [p, z]]; };
+const grow = (foot, o) => { const n = foot.length; return foot.map((p, i) => { const a = foot[(i + n - 1) % n], b = foot[(i + 1) % n], n1 = nor(a, p), n2 = nor(p, b), k = 1 + n1[0] * n2[0] + n1[1] * n2[1], s = o / Math.max(k, .3); return [p[0] + (n1[0] + n2[0]) * s, p[1] + (n1[1] + n2[1]) * s]; }); }, nor = (a, b) => { const x = b[0] - a[0], z = b[1] - a[1], l = Math.hypot(x, z) || 1; return [-z / l, x / l]; };
+// run a profile of [out, up] round a footprint. uv is metres along and metres up
+export function mould(foot, prof, { cap = true, base = false, uv = 1 } = {}) {
+  const f = new Facets(), n = foot.length, loops = prof.map(([o]) => grow(foot, o)); let v = 0; for (let k = 0; k < prof.length - 1; k++) { const A = loops[k], B = loops[k + 1], y0 = prof[k][1], y1 = prof[k + 1][1], dv = Math.hypot(prof[k + 1][0] - prof[k][0], y1 - y0) * uv; let u = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n, l = Math.hypot(foot[j][0] - foot[i][0], foot[j][1] - foot[i][1]) * uv; f.quad([A[i][0], y0, A[i][1]], [A[j][0], y0, A[j][1]], [B[j][0], y1, B[j][1]], [B[i][0], y1, B[i][1]], [u, v], [u + l, v], [u + l, v + dv], [u, v + dv]); u += l; } v += dv; }
+  const lid = (L, y, up) => { const t = T.ShapeUtils.triangulateShape(L.map(p => new T.Vector2(p[0], p[1])), []); for (const [a, b, c] of t) { const q = [a, b, c].map(i => [L[i][0], y, L[i][1]]); const cr = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]); (cr > 0) === up ? f.tri(q[0], q[1], q[2]) : f.tri(q[0], q[2], q[1]); } };
+  if (cap) lid(loops.at(-1), prof.at(-1)[1], true); if (base) lid(loops[0], prof[0][1], false); return f.done();
+}
+export const block = (foot, y0, y1, batter = 0, o) => mould(foot, [[0, y0], [-batter, y1]], o);
+// common sections: a cornice that steps out h high and o out
+export const cornice = (h, o) => [[0, 0], [o * .2, 0], [o * .2, h * .16], [o * .45, h * .34], [o * .5, h * .5], [o * .85, h * .62], [o, h * .7], [o, h], [0, h]];
+export const plinth = (h, o) => [[o, 0], [o, h * .5], [o * .7, h * .62], [o * .75, h * .74], [o * .2, h * .9], [o * .2, h], [0, h]];
+
+/* openings: points from the left foot, over the top, to the right foot, round 0,0 at the middle of the sill */
+export function arch(kind, w, h, { n = 22, foils = 7 } = {}) {
+  const r = w / 2, P = []; const L = (x, y) => P.push([x, y]); const arc = (cx, cy, R, a, b, m = n) => { for (let i = 0; i <= m; i++) { const t = (a + (b - a) * i / m) * Math.PI / 180; L(cx + R * Math.cos(t), cy + R * Math.sin(t)); } };
+  if (kind === 'flat') { L(-r, 0); L(-r, h); L(r, h); L(r, 0); }
+  else if (kind === 'round') { L(-r, 0); arc(0, h - r, r, 180, 0); L(r, 0); }
+  else if (kind === 'point') { const R = w * 1.02, s = h - Math.sqrt(Math.max(.01, R * R - (R - r) * (R - r))), a = Math.acos((R - r) / R) * 180 / Math.PI; L(-r, 0); arc(R - r, s, R, 180, 180 - a, n / 2); arc(r - R, s, R, a, 0, n / 2); L(r, 0); }
+  else if (kind === 'horse') { const R = r * 1.14, cy = h - R * 1.08, a = Math.PI + Math.acos(r / R); L(-r, 0); for (let i = 0; i <= n; i++) { const t = mix(a, Math.PI - a, i / n), k = Math.pow(Math.max(0, Math.sin(t)), 6); L(R * Math.cos(t), cy + R * Math.sin(t) * (1 + .08 * k)); } L(r, 0); }
+  else if (kind === 'foil') { const R = r * .90, cy = h - r * 1.02, m = foils; L(-r, 0); for (let k = 0; k < m; k++) { const a0 = 180 - k * 180 / m, a1 = 180 - (k + 1) * 180 / m, am = (a0 + a1) / 2 * Math.PI / 180, q = R * Math.sin(Math.PI / 2 / m) * 1.12, cx = R * Math.cos(am), y = cy + R * Math.sin(am) * 1.04; for (let i = 0; i <= 7; i++) { const t = am + (1 - i / 7 * 2) * 1.75; L(cx + q * Math.cos(t), y + q * Math.sin(t)); } } L(r, 0); P[1] = [-r, Math.max(P[1][1], .2)]; }
+  else if (kind === 'step') { const m = 5, s = h * .42; L(-r, 0); for (let i = 0; i < m; i++) { const x = r * (1 - i / m), y = s + (h - s) * i / (m - 1) * .999; L(-x, y); L(-r * (1 - (i + 1) / m) - (i === m - 1 ? r * .16 : 0), y); } for (let i = m - 1; i >= 0; i--) { const x = r * (1 - i / m), y = s + (h - s) * i / (m - 1) * .999; L(r * (1 - (i + 1) / m) + (i === m - 1 ? r * .16 : 0), y); L(x, y); } L(r, 0); }
+  else if (kind === 'ogee') { const s = h * .55; L(-r, 0); for (let i = 0; i <= n; i++) { const t = i / n, x = -r * (1 - t) * (1 + .22 * Math.sin(t * Math.PI)), y = s + (h - s) * (t < .62 ? .62 * Math.sin(t / .62 * Math.PI / 2) : .62 + .38 * Math.pow((t - .62) / .38, 2.1)); L(x, y); } for (let i = n - 1; i >= 0; i--) { const t = i / n, x = r * (1 - t) * (1 + .22 * Math.sin(t * Math.PI)), y = s + (h - s) * (t < .62 ? .62 * Math.sin(t / .62 * Math.PI / 2) : .62 + .38 * Math.pow((t - .62) / .38, 2.1)); L(x, y); } L(r, 0); }
+  const out = [P[0]]; for (const p of P) { const q = out.at(-1); if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-3) out.push(p); } return out;
+}
+const v2 = p => p.map(q => new T.Vector2(q[0], q[1])), shift = (p, x, y) => p.map(q => [q[0] + x, q[1] + y]);
+const slab = (shapes, d, bevel = 0) => { const g = new T.ExtrudeGeometry(shapes, { depth: d - bevel * 2, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 1, curveSegments: 1 }); g.translate(0, 0, bevel - d); g.deleteAttribute('uv'); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; };
+// a wall standing on 0, its face at z = 0, going back d, with holes in it: { x, y, p } p from arch(), or loops: [[x, y], ...]
+export function wall(w, h, d, holes = [], { bevel = 0, top = null } = {}) { const s = new T.Shape(v2(top ? [[-w / 2, 0], [w / 2, 0], ...top] : [[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]])); for (const o of holes) s.holes.push(new T.Path(v2(o.p ? shift(o.p, o.x || 0, Math.max(.012, o.y || 0)) : o))); return slab(s, d, bevel); }
+export const plate = (loop, d, holes = [], bevel = 0) => { const s = new T.Shape(v2(loop)); for (const h of holes) s.holes.push(new T.Path(v2(h))); return slab(s, d, bevel); };
+// move the points of an open or closed line sideways
+export function aside(p, o, closed = false) { const n = p.length; return p.map((q, i) => { const a = closed ? p[(i + n - 1) % n] : p[Math.max(0, i - 1)], b = closed ? p[(i + 1) % n] : p[Math.min(n - 1, i + 1)], u = nn(a, q), v = nn(q, b), A = u || v, B = v || u, k = Math.max(.35, 1 + A[0] * B[0] + A[1] * B[1]); return [q[0] + (A[0] + B[0]) * o / k, q[1] + (A[1] + B[1]) * o / k]; }); }
+const nn = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y); return l < 1e-6 ? null : [-y / l, x / l]; };
+// the raised ring round an opening, w wide and standing d proud
+export const ringOf = (p, w, d, x = 0, y = 0, bevel = .03) => { const o = aside(p, w); o[0][1] = p[0][1]; o[o.length - 1][1] = p.at(-1)[1]; const g = plate([...o, ...[...p].reverse()].reverse(), d, [], bevel); g.translate(x, y, d); return g; };
+
+/* pointed window tracery, w by h, bars t thick and d deep */
+export function tracery(w, h, { t = .12, d = .2, lights = 2 } = {}) {
+  const o = arch('point', w, h), out = [], i0 = aside(o, -t * 1.3); i0[0][1] = i0.at(-1)[1] = 0; out.push(plate([...o, ...[...i0].reverse()].reverse(), d)); const lw = w / lights, lh = h * .60; for (let i = 0; i < lights; i++) { const p = arch('point', lw - t, lh), q = aside(p, -t * .7); q[0][1] = q.at(-1)[1] = 0; const g = plate([...p, ...[...q].reverse()].reverse(), d * .8); g.translate(-w / 2 + lw * (i + .5), 0, -d * .1); out.push(g); }
+  const r = w * .19, cy = h * .70, m = 6; for (const [R, k] of [[r, t * .55], [r * .42, t * .4]]) { const g = new T.TorusGeometry(R, k, 5, 24); g.translate(0, cy, -d * .5); out.push(g); } for (let k = 0; k < m; k++) { const a = k / m * TAU; const g = box(r * .56, t * .6, d * .5); g.rotateZ(a); g.translate(Math.cos(a) * r * .7, cy + Math.sin(a) * r * .7, -d * .5); out.push(g); } return out;
+}
+
+/* columns, h tall and r round, standing on 0 */
+const lobes = (n, k) => a => 1 + k * (Math.abs(Math.cos(a * n / 2)) - .6), flutes = (n, k) => a => 1 - k * Math.pow(Math.abs(Math.sin(a * n / 2)), 1.5);
+export function shaft(rings, sect, { n = 40, twist = 0 } = {}) { const P = [], U = [], I = []; rings.forEach(([r, y], j) => { for (let i = 0; i <= n; i++) { const a = i / n * TAU, t = y * twist, k = r * sect(a, j / (rings.length - 1), y); P.push(Math.cos(a + t) * k, y, Math.sin(a + t) * k); U.push(i / n, y); } }); for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; I.push(a, b, a + 1, a + 1, b, b + 1); } return T.toCreasedNormals(geo(P, null, I, U), .6); }
+export function column(kind, h, r, fine = 1) {
+  const n = Math.round(36 * fine), foot = mould(rect(r * 3, r * 3), [[0, 0], [0, r * .5], [-r * .12, r * .6]]), top = y => at(box(r * 3.1, r * .5, r * 3.1), 0, y - r * .25, 0);
+  if (kind === 'lotus') { const c = h - r * .5, k = Array.from({ length: 13 }, (_, i) => { const t = i / 12; return [r * (t < .08 ? mix(.92, 1.08, t / .08) : mix(1.08, .86, t)), mix(r * .6, c - r * 3.4, t)]; }); return [foot, shaft([...k, [r * 1.0, c - r * 3.3], [r * .9, c - r * 3.0], [r * 1.0, c - r * 2.6], [r * 1.5, c - r * 1.2], [r * 1.9, c - r * .25], [r * 1.7, c]], (a, t) => 1 + .12 * (Math.abs(Math.cos(a * 4)) - .5), { n }), top(h)]; }
+  if (kind === 'doric') return [foot, shaft([[r * 1.06, r * .6], [r * 1.04, h * .3], [r * .98, h * .6], [r * .86, h - r * 1.7], [r * .86, h - r * 1.6], [r * .96, h - r * 1.5], [r * 1.42, h - r * .6], [r * 1.42, h - r * .5]], (a, t, y) => y < h - r * 1.65 ? 1 - .07 * Math.pow(Math.abs(Math.sin(a * 9)), .7) : 1, { n: Math.round(72 * fine) }), top(h)];
+  if (kind === 'twist') { const m = 26, c = h - r * 1.9; return [foot, shaft(Array.from({ length: m }, (_, i) => [r * .95, mix(r * .7, c, i / (m - 1))]), a => 1 + .16 * Math.cos(a * 4), { n, twist: 1.5 / r * .5 }), turn([[r * 1.1, c - .02], [r * 1.25, c + r * .2], [r * 1.0, c + r * .4], [r * 1.3, c + r * .9], [r * 1.65, c + r * 1.4]], 20), top(h)]; }
+  if (kind === 'stack') { const oct = ngon(8, r * 1.02, Math.PI / 8), six = ngon(16, r * .95), sq = rect(r * 2, r * 2); return [foot, mould(sq, [[0, r * .5], [0, h * .22], [r * .08, h * .23], [r * .08, h * .25], [-r * .1, h * .26]]), mould(oct, [[0, h * .25], [0, h * .48], [r * .12, h * .49], [r * .12, h * .515], [0, h * .53]]), mould(six, [[0, h * .52], [0, h * .70], [r * .14, h * .715], [r * .14, h * .74], [0, h * .755]]), turn([[r * .85, h * .75], [r * 1.25, h * .80], [r * 1.35, h * .83], [r * 1.0, h * .865], [r * .9, h * .88]], 24), mould(sq, [[-r * .1, h * .87], [r * .3, h * .93], [r * .5, h * .95], [r * .5, h]])]; }
+  return [foot, turn([[r, r * .6], [r * .94, h * .5], [r * .86, h - r]], 24), top(h)];
+}
+
+/* a hipped roof that turns up at the corners. w by d is the wall it covers, over is how far it reaches past it */
+export function eave(w, d, { over = 1.6, rise = 2, topw = .3, curl = .9, sag = 1.7, thick = .16, nu = 14, nv = 7 } = {}) {
+  const roof = [], under = [], X = w / 2 + over, Z = d / 2 + over, tw = w / 2 * topw, td = d / 2 * topw, P = (s, u, v, lift = 0) => { const hx = mix(X, tw, v), hz = mix(Z, td, v), c = curl * Math.pow(Math.abs(u), 5) * (1 - v) * (1 - v), y = rise * Math.pow(v, sag) + c + lift, k = 1 + .045 * Math.pow(Math.abs(u), 6) * (1 - v); return s === 0 ? [u * hx * k, y, hz * k] : s === 1 ? [hx * k, y, -u * hz * k] : s === 2 ? [-u * hx * k, y, -hz * k] : [-hx * k, y, u * hz * k]; };
+  for (let s = 0; s < 4; s++) { const L = s % 2 ? Z : X, sl = Math.hypot(rise, (s % 2 ? X - tw : Z - td)); const a = sheet(nu, nv, (i, j) => P(s, i * 2 - 1, j)), q = a.attributes.uv; for (let i = 0; i < q.count; i++) q.setXY(i, q.getX(i) * L * 2, -q.getY(i) * sl); roof.push(a); const b = sheet(nu, 2, (i, j) => P(s, 1 - i * 2, j * .5, -thick - .1 * j)); under.push(b); const e = sheet(nu, 1, (i, j) => P(s, i * 2 - 1, 0, -thick * (1 - j))); under.push(e); }
+  const hips = [0, 1, 2, 3].map(s => { const pts = Array.from({ length: 7 }, (_, i) => V(...P(s, 1, 1 - i / 6, .1))), e = pts[6], d0 = e.clone().sub(pts[5]).setY(0).normalize(); pts.push(e.clone().addScaledVector(d0, .5).add(V(0, .42, 0))); return pipe(pts, t => .14 * (1 - .45 * Math.max(0, t - .7)), 6, 14); }); return { roof, under, hips };
+}
+// brackets under an eave: stepping blocks, all round
+export function brackets(w, d, h, { gap = 1.1, out = 1 } = {}) { const L = [], one = (x, z, a) => { for (let i = 0; i < 3; i++) { const k = (i + 1) / 3; L.push(at(box(.18 + .30 * k, h / 3 * .72, .2 + out * k), x + Math.sin(a) * out * k * .5, h * (i + .5) / 3, z + Math.cos(a) * out * k * .5, 0, a)); } }; for (let x = -w / 2 + gap / 2; x < w / 2; x += gap) { one(x, d / 2, 0); one(x, -d / 2, Math.PI); } for (let z = -d / 2 + gap / 2; z < d / 2; z += gap) { one(w / 2, z, Math.PI / 2); one(-w / 2, z, -Math.PI / 2); } return L; }
+
+export const onion = (r, h, n = 28) => turn(Array.from({ length: 17 }, (_, i) => { const t = i / 16; return [r * (t < .55 ? .86 + .22 * Math.sin(t / .55 * Math.PI * .8) : Math.pow(Math.cos((t - .55) / .45 * Math.PI / 2), 1.35) * .99 + .02), h * (t < .55 ? t * .92 : .506 + (t - .55) / .45 * .494)]; }).concat([[0, h]]), n);
+export function gored(r, h, n = 16, k = .07, sharp = 1, m = 14) { const R = Array.from({ length: m + 1 }, (_, i) => { const t = i / m * Math.PI / 2; return [Math.max(.001, r * Math.pow(Math.cos(t), sharp)), h * Math.sin(t)]; }); return shaft(R, a => 1 + k * Math.abs(Math.cos(a * n / 2)) - k * .5, { n: n * (m > 8 ? 4 : 2) }); }
+export const spire = (r, h, n = 8, bare = 0) => { if (bare) return [mould(ngon(4, r, Math.PI / 4), [[0, 0], [-r * .97, h]], { cap: false })]; const out = [mould(ngon(n, r, Math.PI / n), [[0, 0], [-r * .97, h]], { cap: false })], m = Math.max(3, Math.round(h / 1.1)); for (let i = 1; i < m; i++) for (let k = 0; k < n; k += 2) { const t = i / m, a = k / n * TAU + Math.PI / n, q = r * (1 - t) * 1.02, s = .1 + .18 * r * (1 - t); out.push(at(box(s, s * 1.1, s), Math.cos(a) * q, h * t, Math.sin(a) * q, .5, a, .6)); } out.push(at(ball(r * .13, 8, 6), 0, h * 1.0, 0)); return out; };
+
+/* the corner of a broken wall: loose blocks along a line that isn't level any more */
+export function ragged(w, d, h, seed = 1, { bw = 1.5, bh = .75, keep = x => 1 } = {}) { const r = rng(seed * 311), L = [], nx = Math.max(1, Math.round(w / bw)); for (let i = 0; i < nx; i++) { const x = (i + .5) / nx, n = Math.round(h / bh * clamp(.5 + fbm(x * 4 + seed, seed * 3.1, 0, 3) * 1.5) * keep(x)); for (let j = 0; j < n; j++) { if (j === n - 1 && r() < .3) continue; const s = j > n - 3 ? 1 : .2; L.push(at(box(w / nx * .985, bh * .985, d * (.92 + r() * .08), .05, 1), (x - .5) * w + (r() - .5) * .08 * s + (j % 2 ? w / nx * .25 : 0) * (i > 0 && i < nx - 1 ? 1 : 0), (j + .5) * bh, (r() - .5) * .1 * s, 0, (r() - .5) * .08 * s, 0)); } } return L; }
+export function rubble(n, spread, size, seed = 2, mid = [0, 0]) { const r = rng(seed * 77), L = []; for (let i = 0; i < n; i++) { const a = r() * TAU, d = Math.pow(r(), .7), s = mix(size[0], size[1], r() * r()); L.push(at(box(s * (1 + r()), s * (.5 + r() * .5), s * (.7 + r() * .6), s * .09, 1), mid[0] + Math.cos(a) * d * spread[0], s * .18, mid[1] + Math.sin(a) * d * spread[1], (r() - .5) * .9, r() * TAU, (r() - .5) * .9)); } return L; }
+
+/* stairs climbing away from you: n steps, each up by h and back by d */
+export const stairs = (w, n, h, d) => Array.from({ length: n }, (_, i) => at(box(w, h * (i + 1), d * 1.02), 0, h * (i + 1) / 2, -(i + .5) * d));

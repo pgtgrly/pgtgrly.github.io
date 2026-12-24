@@ -1,0 +1,112 @@
+// A dead city that ran on a small star, at the last light.
+import * as T from './kit/three.min.js';
+import { start } from './kit/world.js';
+import { clamp, mix, smooth, fbm, noise, rng, TAU } from './kit/shape.js';
+import { V, at, box, can, ball, turn, join, mesh, Many, pipe } from './kit/geo.js';
+import { Water, motes, Sparks, ground } from './kit/nature.js';
+import { Limbs, Birds, Flock, Fish, beast, sized } from './kit/life.js';
+import { surfaces, U, STAR } from './stone.js';
+import { Bag, rubble, column } from './shapes.js';
+import { gate, GATE } from './gate.js';
+import { KINDS, Plain, win, bay } from './city.js';
+import { road, wires, bridge, hall, court, works, terrace } from './places.js';
+import { Green, roots, lilies } from './green.js';
+import { star, cage } from './star.js';
+import { spot, stone } from './signs.js';
+import { Waking, birds, beasts, studio } from './alive.js';
+import { Sign } from './words3.js';
+import { fonts } from './font.js';
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Q = new URLSearchParams(location.search), say = t => { $('[data-say]').textContent = t; }, PI = Math.PI;
+const tall = innerWidth / innerHeight < .9;
+
+/* the lie of the land. 0 is the water */
+export function land(x, z) {
+  const n = fbm(x * .06, z * .06, 3, 4), av = Math.abs(x), r = Math.hypot(x, z); let y = .55 + n * .6; if (z > GATE - 12) { const d = Math.hypot(x * .8, Math.min(0, z - GATE - 40) + Math.max(0, z - GATE - 40) * .3); y = mix(y, -.75 - .45 * smooth(GATE + 60, GATE + 74, z) + n * 1.5 + smooth(24, 60, av) * .9, smooth(70, 34, d)); }
+  if (z < GATE + 14) y = mix(-1.0 + n * .5, y, smooth(12.6, 13.4, av)); if (r < 60) y = mix(-1.3 + n * .5, y, smooth(46, 56, r)); if (x > 20 && x < 58 && Math.abs(z - 92) < 21) y = Math.min(y, -.5); return y;
+}
+
+/* where you stand and where you look at each stop: [stop, stand, look, lens, blur, exposure, shadow] */
+const K = tall ? [
+  [0, [0, 3.0, 338], [0, 24, 190], 40, .10, 1.05, 60], [.42, [0, 3.2, 226], [0, 8, 150], 44, .2, 1.05, 60], [.72, [0, 4, 186], [-1, 8, 120], 44, .3, 1.05, 50],
+  [1, [1.2, 4.6, 171], [-.6, 6.2, 130], 40, .08, 1.05, 48], [2, [9, 4.6, 116], [-30, 6.4, 116.6], 42, .08, 1.1, 40], [3, [26.5, 4.4, 97.5], [45, 6.0, 101.5], 44, .08, 1.1, 34], [4, [-24, 4.6, 56], [-48, 5.6, 54.2], 44, .08, 1.1, 34], [4.5, [-9, 9, 72], [0, 18, 0], 40, .2, 1.05, 60], [5, [0, 5.4, 84], [0, 7.4, 0], 42, .10, 1.05, 60], [5.5, [40, 38, 30], [0, 22, 0], 44, .1, 1, 80], [6, [-44, 53.5, -64], [6, 17, 22.6], 44, .1, 1, 90]] : [
+  [0, [0, 3.0, 268], [0, 3.0, 190], 36, .14, 1.05, 60], [.45, [0, 3.0, 218], [0, 5.5, 150], 40, .2, 1.05, 60], [.72, [0, 3, 186], [-1, 6.5, 120], 42, .3, 1.05, 50],
+  [1, [2.4, 3.1, 171], [-3.4, 7.4, 130], 42, .10, 1.05, 48], [2, [9.5, 3.4, 113.5], [-30, 9.6, 109.5], 44, .10, 1.1, 40], [3, [27, 3.2, 98], [46, 6.4, 88], 46, .10, 1.1, 34], [4, [-25, 3.6, 57.5], [-48, 6, 53], 46, .10, 1.1, 34], [4.5, [-9, 9, 74], [0, 18, 0], 42, .2, 1.05, 60], [5, [0, 4.6, 70], [0, 16.5, 0], 44, .14, 1.05, 60], [5.5, [44, 34, 30], [0, 22, 0], 44, .1, 1, 80], [6, [-44, 50.5, -64], [27, 21, 26], 46, .1, 1, 90]];
+const key = n => K.find(k => k[0] === n).slice(0, 4);
+const short = !tall && innerHeight < 540, slab = (k, d, sx, sy, w, h, o) => short ? spot(k, d, Math.sign(sx) * .41, -.12, 6.2, h < 3.2 ? 4.2 : 5.6, { ...o, turn: o.turn * .5, u: 1.8 }) : spot(k, d, sx, sy, w, h, o); // a phone on its side gets wider stones and bigger words
+const SIGN = tall ? { about: spot(key(1), 7.4, 0, -.36, 3.9, 3.1), job: spot(key(2), 7.4, 0, -.335, 3.9, 5.5), writing: spot(key(3), 7.4, 0, -.335, 3.9, 5.4), studio: spot(key(4), 7.4, 0, -.37, 3.9, 5.25), star: spot(key(5), 7.4, 0, -.48, 3.9, 2.9), end: spot(key(6), 7.4, 0, -.60, 3.9, 2.6, { rx: -.32 }) }
+  : { about: slab(key(1), 9.5, -.50, -.10, 4.9, 3.1, { turn: .22 }), job: slab(key(2), 9.5, .50, -.02, 5.0, 4.5, { turn: -.2 }), writing: slab(key(3), 9, -.52, -.02, 4.8, 4.6, { turn: .2 }), studio: slab(key(4), 9.4, .50, .0, 4.9, 5.0, { turn: -.18 }), star: slab(key(5), 9.5, -.56, -.30, 4.2, 2.6, { turn: .24 }), end: slab(key(6), 9.5, -.52, -.255, 4.7, 2.9, { turn: .22 }) };
+const NIGHT = { zen: [.010, .016, .045], hor: [.10, .078, .085], low: [.05, .04, .03], cloudC: [.20, .15, .12], cloudD: [.03, .03, .05], fog: [.115, .088, .072], shade: [.97, .99, 1.06], tint: [1.03, 1, .95] };
+
+const plan = {
+  seed: 4, far: 1300, shift: 0, settle: 40, near: .15, sway: .55, sunFar: 420, routes: [{ from: -9, keys: K }],
+  light: [[0, { sun: [302, 11], sunC: [1, .64, .34], sunI: 8.2, zen: [.085, .125, .21], hor: [.50, .41, .36], low: [.16, .12, .08], disc: [0, 0, 0], glow: [.16, .07, .02], cloud: [1, .7, .006, 1], cloudC: [.62, .46, .36], cloudD: [.075, .095, .145], env: 1.05, fog: [.43, .36, .33, .0022], fogFall: .02, sunFog: [1, .55, .28], fogSun: .35, fogSky: 260, ao: [1.6, 1.25, 160], sat: 1.12, vignette: 1.05, bloom: 1.1, shade: [.96, .99, 1.07], tint: [1.03, 1, .96], grain: .025 }],
+    [1, { sun: [300, 13], sunI: 8.4 }], [2, { sun: [283, 17], sunC: [1, .60, .28], sunI: 11, disc: [40, 22, 9], glow: [1.5, .72, .25], cloud: [.55, .7, .006, 1], fog: [.40, .33, .29, .0016], rays: 1 }], [2.5, { rays: .3 }], [3, { sun: [276, 20], sunC: [1, .54, .24], sunI: 8.6, glow: [.6, .3, .1], cloud: [.9, .7, .006, 1], fog: [.43, .36, .33, .0022], rays: 0 }], [4, { sun: [268, 13], disc: [16, 6, 2], glow: [.6, .22, .08], sunC: [1, .44, .18], sunI: 6, hor: [.46, .30, .27], zen: [.07, .09, .17], fog: [.34, .25, .25, .0024], env: .95 }], [4.5, { stars: .06 }], [5, { sun: [262, 5], disc: [8, 2.4, .7], glow: [.5, .14, .05], sunC: [1, .34, .14], sunI: 3.4, hor: [.42, .22, .20], zen: [.04, .055, .13], cloudC: [.60, .28, .18], cloudD: [.05, .06, .11], fog: [.23, .16, .18, .0026], env: .8, stars: .14 }], [6, { sun: [258, 4], stars: .22 }]],
+  focus: (w, u, d) => { const k = clamp(1 - Math.abs(u - Math.round(u)) * 3) * (u > .5); return mix(d, u > 1.5 && u < 2.5 ? 27 : 17, k); }, offset: (w, u) => [0, tall ? 0 : mix(-.27, 0, smooth(0, .7, u))], title: () => ({ w: tall ? 1 : 47, h: 1 }),
+  camera(w, P, A, u, dt) { const m = w.mouse; look.yaw += (look.to - look.yaw) * Math.min(1, dt * 5); if (!look.on) look.to *= Math.exp(-dt * .55); const c = Math.cos(look.yaw), s = Math.sin(look.yaw), x = A.x - P.x, z = A.z - P.z; A.x = P.x + x * c + z * s; A.z = P.z - x * s + z * c; },
+  *build(w) {
+    const { scene, look } = w; w.star2 = new Waking(w, say); w.redraw = () => w.run?.(2); w.lens = null; const M = w.M = surfaces(w); w.green = new Green(w); U.uTime = w.time; yield;
+    const S = w.star = star(w, scene); const g = mesh(ground(land, { size: 900, n: w.phone ? 150 : 240, pack: 2.6, mid: [0, 120] }), M.flags, { cast: false }); scene.add(g); yield;
+    const r = rng(8), Gr = w.green, A0 = w.part({ to: .96 }), G = w.part({ to: 7 }), bag = new Bag(); gate(bag, w); yield;
+    /* fallen things in the square */
+    bag.in(-19, land(-19, 222) - .1, 222, .4).put('pale', column('lotus', 9, .95)); bag.in(-13, .35, 231, 2.5, 1, 0, PI / 2 - .05).put('pale', column('stack', 9, .9)); bag.in(17, .3, 226, .5, 1, 0, PI / 2 - .08).put('pale', column('twist', 9, .95)); bag.in(24, 0, 214, .5, .8).put('pale', column('doric', 7, 1.1)); bag.in(0, 0, 0).put('sand', rubble(60, [26, 9], [.5, 2.2], 3, [30, 205]), rubble(26, [10, 5], [.4, 1.3], 5, [-28, 206])); bag.put('gold', at(ball(1.3, 20, 14), 11, .4, 222));
+    bag.in(41, 14, GATE - 6).put('bark', roots([0, 11, 8.8], -14, 9, { seed: 3, r0: .55, wide: 14 }), roots([-6, 12, 8.6], -14, 5, { seed: 6, r0: .4, wide: 8 })); bag.all(M, G.group); yield;
+    w.rings = cage(bag, w, scene, M); bag.all(M, scene); yield;
+    /* what grew on the gate */
+    const face = (x, y, W, H, z, f) => ({ o: [x, y, z], u: [1, 0, 0], v: [0, 1, 0], n: [0, 0, 1], w: W, h: H, f }); A0.group.add(Gr.ivy([face(-30, 0, 60, 34, GATE + .1, (a, b) => { const x = a * 60 - 30, y = b * 34, inN = Math.abs(x) < 25.5 && y > 12.6 && y < 31.4; return inN || Math.abs(x) < 8 && y < 12.5 ? -2 : .02 + smooth(20, 31, Math.abs(x)) * .22 + smooth(5, 0, y) * .2; }), face(-26, 31.4, 52, 3, GATE + 1.3, () => .1), face(33, 0, 17, 14, GATE + 3.4, () => .2)], Math.round(20000 * w.detail), {}));
+    const r2 = rng(31), tops = []; for (let i = 0; i < 74; i++) { const x = (r2() - .5) * 58, n = noise(x * .21, 4, 2); if (n < -.05 && Math.abs(x) < 24) continue; tops.push([x, 33.6, GATE + 1.6, 1.2 + r2() * (Math.abs(x) > 25 ? 9 : 2.0)]); } const V1 = Gr.vines(tops); A0.group.add(V1[0], mesh(join(V1[1]), M.bark)); yield;
+    const t1 = Gr.tree({ seed: 11, height: 17, girth: .9, lean: -.12 }, { each: 5, size: [.5, 1.0], max: 7000 }), tg = new T.Group(); tg.add(mesh(t1.wood, M.bark), t1.leaves); tg.position.set(40, 25, GATE - 1); A0.group.add(tg);
+    A0.group.add(Gr.grass(Math.round(6000 * w.detail), [0, 212], [60, 26], (x, z) => { const y = land(x, z); return y > -.12 ? .25 + .75 * smooth(.1, .5, noise(x * .2, z * .2, 1)) : y > -.4 ? .10 : 0; }, land, { tall: [.4, 1.7] })); yield;
+    w.water = new Water(w, { size: [1100, 1100], y: 0, deep: [.012, .016, .010], shallow: [.06, .07, .035], wave: .22, scale: .5, speed: .45, touch: 46, res: w.phone ? .4 : .55, sun: .6 }); w.water.centre(0, 232); scene.add(w.water.mesh);
+    w.motes = motes(w, { n: 300, box: [60, 24, 50], size: [.02, .07], fall: [.12, .05, 0], color: [1, .75, .4], alpha: .5 }); scene.add(w.motes);
+    /* the plain, full of houses */
+    { const spots = [], q = rng(12), names = ['frame', 'gothic', 'deco', 'haus', 'mud', 'stave', 'mud', 'gothic', 'frame', 'cool']; for (let x = -330; x <= 330; x += 33) for (let z = -330; z <= 260; z += 33) { const X = x + (q() - .5) * 15, Z = z + (q() - .5) * 15, R = Math.hypot(X, Z); if (R < 74 || Math.abs(X) < 62 && Z > 10 && Z < 214 || Z > 176 && Math.abs(X) < 76 || Math.hypot(X + 44, Z + 64) < 22) continue; if (q() < smooth(90, 420, Math.hypot(X, Z - 60)) * .82 + .06) continue; const k = names[Math.floor(q() * names.length)]; spots.push([k, X, land(X, Z) - .6, Z, Math.round(q() * 4) * PI / 2 + (q() - .5) * .3, .85 + q() * .5, .8 + q() * .6]); } for (const [k, a, R] of [['deco', 2.5, 82], ['gothic', 2.05, 78], ['stave', 3.6, 80], ['haus', 3.05, 84], ['cool', 4.35, 96], ['mud', 1.72, 74], ['frame', 4.0, 82], ['haus', 1.3, 88]]) spots.push([k, Math.sin(a) * R, -.4, Math.cos(a) * R, a + PI, 1.05, 1]); w.plain = new Plain(M, scene, q, spots); yield* w.plain.make(); }
+    /* the houses behind you are already between the gate and the sun */
+    { const dx = Math.sin(302 * PI / 180), dz = Math.cos(302 * PI / 180), q = rng(6), P = []; for (let i = -9; i < 9; i++) { const hh = 25 + (q() - .5) * 12 + (i % 4 === 0 ? 5 * q() : 0) - (i % 5 === 1 ? 9 : 0), x0 = i * 9, x1 = x0 + 9.1; P.push(x0, 0, 0, x1, 0, 0, x1, hh, 0, x0, 0, 0, x1, hh, 0, x0, hh, 0); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.computeVertexNormals(); const o = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide })); o.castShadow = true; o.userData.noMirror = true; o.position.set(dx * 104, 0, GATE + dz * 104); o.rotation.y = Math.atan2(dx, dz); w.part({ to: .62 }).group.add(o); }
+    w.aloft = birds(w, rng(44));
+    yield 'open';
+    /* the street */
+    const St = w.part({ from: .1 }); w.signs = []; const ground0 = { about: .3, job: -.6, writing: -.3, studio: .4, star: -.4, end: 44 }; for (const [k, kind] of [['about', 'step'], ['job', 'step'], ['writing', 'arch'], ['studio', 'roof'], ['star', 'arch'], ['end', 'roof']]) { const i = w.stop(k), P = w.part({ from: i - .86, to: k === 'end' ? 99 : i + .86, update(dt, u) { const t = k === 'end' ? 0 : smooth(i - .42, i - .82, u) + smooth(i + .46, i + .84, u); P.group.position.y = -t * 7.5; if (t > 0 && t < 1 && w.water && !w.still && Math.random() < dt * 26) { const s = SIGN[k], q = (Math.random() - .5) * s.w; w.water.drop(s.at[0] + Math.cos(s.ry) * q, s.at[2] - Math.sin(s.ry) * q, .35, .02); } } }); stone(bag, SIGN[k], ground0[k], tall ? 'low' : kind); bag.all(M, P.group); }
+    road(bag, r); w.lamps = wires(bag, r, [[156, 15], [142, 16], [104, 14.5], [88, 14], [74, 14.5]]); bridge(bag.in(0, 0, 138), r); bag.all(M, St.group); yield;
+    { const v = [], q = rng(91); for (const [z, y] of [[156, 15], [104, 14.5], [74, 14.5]]) for (let i = 0; i < 7; i++) { const x = (q() - .5) * 30; v.push([x, y - 2.8 * (1 - (x / 17) ** 2), z + (q() - .5) * .6, .7 + q() * 2.6]); } for (let i = 0; i < 60; i++) { const s = q() < .5 ? -1 : 1, x = s * (4.6 + q() * 13), f = q() < .6; v.push([x, f ? 19.6 : 13.2, 138 + (q() < .75 ? 1.9 : -1.9), 1 + q() * q() * 7]); } const V2 = Gr.vines(v); St.group.add(V2[0], mesh(join(V2[1]), M.bark)); yield;
+      const spots = []; for (const [x, z, s] of [[-15.6, 172, .9], [15.2, 147, .8], [-15.4, 137, .85], [15.5, 113, .9], [-15.6, 101, .75], [15.3, 72, .9], [-15, 70, .85], [-34, 44, 1], [36, 40, 1.1], [-52, -24, 1.2], [52, 20, 1], [44, -36, 1.2], [-30, -50, 1.1], [14, -57, 1], [-58, 8, 1], [60, -10, 1.2]]) spots.push([x, land(x, z) - .2, z, s, q() * 6]); w.groves = [...Gr.grove({ seed: 5, height: 10, girth: .42 }, spots.filter((_, i) => i % 2), M), ...Gr.grove({ seed: 23, height: 12, girth: .5, spread: .75 }, spots.filter((_, i) => i % 2 === 0), M)]; scene.add(...w.groves); yield;
+      w.lilies = lilies(w, Math.round(620 * w.detail), r => { if (r() < .55) return [(r() < .5 ? -1 : 1) * (4 + r() * 8.6), 66 + r() * 118]; const a = r() * TAU, d = 17 + r() * 30; return [Math.sin(a) * d, Math.cos(a) * d]; }); St.group.add(w.lilies.pads, w.lilies.petals);
+      St.group.add(Gr.grass(Math.round(5200 * w.detail), [0, 116], [22, 72], (x, z) => Math.abs(x) > 13.3 ? .35 + .65 * smooth(.0, .4, noise(x * .25, z * .25, 1)) : 0, land, { tall: [.3, 1.2], seed: 9 })); yield; }
+    KINDS.frame(bag.in(-27, 0, 160, PI / 2), { r, lod: 1 }); KINDS.gothic(bag.in(28, 0, 161, -PI / 2), { r, lod: 1 }); bag.all(M, St.group); yield 1;
+    hall(bag.in(-19, 0, 117.5, PI / 2), r, Gr); bag.all(M, St.group); yield; KINDS.deco(bag.in(29, 0, 131, -PI / 2), { r, lod: 1 }); KINDS.haus(bag.in(-26, 0, 87, PI / 2), { r, lod: 1 }); bag.all(M, St.group); yield 2;
+    court(bag.in(38, 0, 92, PI), r); KINDS.mud(bag.in(27, 0, 60, -PI / 2), { r, lod: 1 });
+    bag.in(38, 1.5, 92).put('bark', ...[0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * TAU + .3, p = [V(Math.cos(a) * .3, 1.4, Math.sin(a) * .3), V(Math.cos(a) * 1.5, .5, Math.sin(a) * 1.5), V(Math.cos(a + .2) * 3.1, .15, Math.sin(a + .2) * 3.1), V(Math.cos(a + .3) * 3.75, -.5, Math.sin(a + .3) * 3.75), V(Math.cos(a + .35) * 4, -1.8, Math.sin(a + .35) * 4)]; return pipe(p, t => .42 * (1 - t * .6), 7, 14); })); bag.all(M, St.group); yield;
+    { const t = Gr.tree({ seed: 17, height: 15, girth: .75, levels: 5, spread: .74, up: .06 }, { each: 5, size: [.45, .85], max: Math.round(9000 * w.detail) }), g = new T.Group(); g.add(mesh(t.wood, M.bark), t.leaves); g.position.set(38, 1.4, 92); St.group.add(g); } yield 3;
+    works(bag.in(-30, 0, 55, PI / 2), r); bag.all(M, St.group); yield; w.beasts = beasts(w, rng(21), w.water); w.studio = studio(w, rng(5), M, say, tall); yield 4;
+    terrace(bag.in(-44, 45, -64, .46), r); bag.all(M, scene); yield 6;
+    w.signs = Object.entries(SIGN).map(([k, s]) => { const i = w.stop(k); return new Sign($(`[data-sign=${k}]`), { ...s, from: i - .34, to: i + .42, pad: tall ? .22 : .30 }); }); S.lamp.shadow.camera.far = 330; S.lamp.shadow.needsUpdate = true; w.flies = motes(w, { n: 420, box: [46, 9, 46], size: [.03, .075], fall: [0, .02, 0], drift: 1.4, color: [.75, 1, .35], alpha: 1.4, twinkle: .9 }); w.part({ from: 3.2 }).group.add(w.flies); yield 99;
+  },
+  opened(w) { },
+  tap(w, ray, u) {
+    if (w.studio && u > 3.5 && u < 4.6 && ray.intersectsSphere(new T.Sphere(w.studio.bomb.position, 2.2))) { w.studio.light(); return; }
+    w.beasts?.startle(); if (u < 1 && ray.direction.z < 0) { const t = (GATE + 1 - ray.origin.z) / ray.direction.z; w.flocks[0].scare(ray.origin.x + ray.direction.x * t, ray.origin.y + ray.direction.y * t, GATE + 1, 22); } const p = w.floor(ray, 0); if (p && p.distanceTo(w.P) < 60) { w.water.drop(p.x, p.z, 1, .014); for (const f of w.flocks) f.scare(p.x, p.y, p.z, 14); }
+  },
+  tick(w, dt, u) {
+    w.star2.update(dt); const k = U.uWake.value, L = w.light, s = w.look.skyU, l = w.look.lens, S = w.star; if (!S) return; w.lilies?.open(mix(.12, 1, smooth(.2, 1, k))); for (const o of w.rings || []) { const q = o.userData; o.rotation.z = w.t * q.sp * (.05 + k * 2) + q.tilt; } U.uWalk.value = mix(w.P.z - 15, -60, Math.max(U.uFeed.value, k));
+    if (k > 0) { const n = (a, b) => a.map((v, i) => mix(v, b[i], k)); for (const [un, nm] of [['uZen', 'zen'], ['uHor', 'hor'], ['uLow', 'low'], ['uCloudC', 'cloudC'], ['uCloudD', 'cloudD']]) s[un].value.set(...n(L[nm], NIGHT[nm])); s.uGlow.value.multiplyScalar(1 - k); s.uStars.value = mix(L.stars, .5, k); s.uDisc.value.multiplyScalar(1 - k); l.rays = L.rays * (1 - k); w.sun.intensity = mix(L.sunI, 1.5, k); w.sun.color.setRGB(...n(L.sunC, [.34, .48, .95])); const f = n(L.fog, NIGHT.fog); f[3] = L.fog[3]; l.fog = f; l.fogSun = L.fogSun * (1 - k); l.low = n(L.shade, NIGHT.shade); if (k > .4) { w.scene.environment = w.look.envFor('awake'); } w.scene.environmentIntensity = mix(L.env, 1.3 + 1.5 * smooth(.8, .3, u), k); }
+    S.lamp.color.setRGB(1, mix(.20, .74, k), mix(.05, .44, k)); S.lamp.intensity = mix(46, 560, k) * (1 + U.uFeed.value * (1 - k) * 2);
+    if (tall) w.cam.setViewOffset(w.W, w.H, 0, 0, w.W, w.H); else if (w.W / w.H < 1.54) { w.cam.fov = Math.atan(Math.tan(w.cam.fov * PI / 360) * mix(1, 1.54 * w.H / w.W, smooth(.5, .9, u))) * 360 / PI; w.cam.updateProjectionMatrix(); } w.plain?.look(w.cam); if (w.signs) for (const q of w.signs) q.place(w.cam, w.W, w.H, u); if (w.water) w.water.centre(w.P.x * .7 + w.A.x * .3, u < .4 ? 232 : w.P.z - 12);
+  },
+};
+const look = { yaw: 0, to: 0, on: false };
+{ const kind = () => innerWidth / innerHeight < .9 ? 1 : innerHeight < 540 ? 2 : 0, was = kind(); let t = 0; addEventListener('resize', () => { clearTimeout(t); if (innerWidth && innerHeight && kind() !== was) t = setTimeout(() => location.reload(), 500); }); } // the stones are cut for the shape of the window, so turning a phone round cuts them again
+{ let x0 = 0, y0 = 0, a0 = 0, d = null; addEventListener('pointerdown', e => { if (e.target.closest('a, button')) return; if (window.world?.star2?.press(e.clientX, e.clientY)) return; d = e.pointerId; x0 = e.clientX; y0 = e.clientY; a0 = look.to; }); addEventListener('pointermove', e => { if (e.pointerId !== d) return; const k = (e.clientX - x0) / innerWidth; if (Math.abs(k) > .02) { look.on = true; look.to = clamp(a0 + k * 1.5, -1.1, 1.1); turned(look.to); } }); const turned = a => { const w = window.world; if (w?.still) { look.yaw = look.to = a; w.redraw?.(); } }; const up = () => { if (d !== null && look.on) turned(0); d = null; look.on = false; if (window.world?.star2) window.world.star2.hold = false; }; addEventListener('pointerup', up); addEventListener('pointercancel', up); }
+await Promise.race([fonts, new Promise(r => setTimeout(r, 1200))]);
+let woke = 0; try { woke = +localStorage['ruins-woke'] || 0; } catch { } // the star stays awake for three days after you wake it
+if (!Q.has('wake') && woke && Date.now() - woke < 3 * 864e5) { U.uWake.value = 1; U.uWave.value = 900; }
+if (Q.has('wake')) { U.uWake.value = +Q.get('wake') || 1; U.uWave.value = 900 * U.uWake.value; }
+const w = await start(plan);
+if (!Q.has('lab')) {
+  $('[data-wake]').addEventListener('click', () => w.star2.press2()); $('[data-fuse]').addEventListener('click', () => w.studio?.light()); w.star2.words();
+  w.star2.ears.push(on => { if (!on) return; w.aloft.all(); w.beasts?.startle(true); for (let i = 0; i < 6; i++) w.water.drop(w.P.x + (Math.random() - .5) * 30, w.P.z - 12 + (Math.random() - .5) * 24, 1, .03); });
+  { const b = $('[data-sound]'); let set = null; b.hidden = !(window.AudioContext || window.webkitAudioContext); b.addEventListener('click', async () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); set ||= (await import('./hum.js')).hum(w); set(on); }); }
+  // reaching a link by keyboard walks you to where it is
+  addEventListener('focusin', e => { const s = e.target.closest?.('.stop'), i = s ? w.stop(s.dataset.stop) : -1; if (i < 0 || !e.target.matches(':focus-visible') || s.classList.contains('on')) return; scrollTo({ top: w.scrollFor(i), behavior: 'instant' }); });
+  $('.skip').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: w.scrollFor(1), behavior: 'instant' }); $('#about').tabIndex = -1; $('#about').focus({ preventScroll: true }); });
+  for (const a of $$('a[href="#top"]')) a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: w.still ? 'instant' : 'smooth' }); });
+}
