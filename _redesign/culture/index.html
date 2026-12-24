@@ -1,0 +1,62 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/lab/grow.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#bench">Skip to the next dish</a>
+<canvas class="world" data-world="tour" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="stop hero" data-stop="name">
+  <noscript><img class="still-dish" src="/assets/site/og.jpg" width="1200" height="630" alt=""></noscript>
+  <h1>{{ t.name }}</h1>
+  <div class="board bio" data-board="bio"><p>{{ t.bio }}</p></div>
+</header>
+<main id="bench">
+  <section class="stop" data-stop="studio" aria-labelledby="h-studio">
+    <div class="board" data-board="studio">
+      <h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="lede">{{ t.studio.line | join: " " }}</p>
+      <p>{{ t.studio.about }}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      <h3>{{ t.studio.next.name }}</h3>
+      <p>{{ t.studio.next.intro }} {{ t.studio.next.line }} {{ t.studio.next.when }}.</p>
+      <p class="go"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a><button type="button" data-light>Light the fuse</button></p>
+    </div>
+  </section>
+  <section class="stop" data-stop="talks" aria-labelledby="h-talks">
+    <div class="board slide" data-board="talks">
+      <h2 id="h-talks">{{ t.job }}</h2>
+      <p>{{ t.talking }}</p>
+      <ul class="lines">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    </div>
+  </section>
+  <section class="stop" data-stop="writing" aria-labelledby="h-writing">
+    <div class="board" data-board="writing">
+      <h2 id="h-writing">What I’ve written</h2>
+      <ul class="heads">{% for q in site.posts limit: 5 %}<li data-dish="{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p>
+    </div>
+  </section>
+</main>
+<footer class="stop end" data-stop="end">
+  <div class="board night" data-board="end">
+    <h2>Elsewhere</h2>
+    <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p>
+    <p class="go"><a href="#top">Back to the first dish</a></p>
+  </div>
+</footer>
+<div class="tools" role="group" aria-label="Lab bench">
+  <span class="inks" role="group" aria-label="What to spread"><button type="button" data-ink="0" aria-pressed="true" aria-label="Red, smooth"></button><button type="button" data-ink="1" aria-pressed="false" aria-label="Gold, in beads"></button><button type="button" data-ink="2" aria-pressed="false" aria-label="Green, in fans"></button><button type="button" data-ink="3" aria-pressed="false" aria-label="Violet, wrinkled"></button><button type="button" data-ink="4" aria-pressed="false" aria-label="Blue, in branches"></button></span>
+  <button type="button" data-fresh>Fresh dish</button><button type="button" data-lamp aria-pressed="false">Lights off</button><button type="button" data-sound aria-pressed="false">Sound on</button>
+</div>
+<p class="say" role="status"></p>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>
