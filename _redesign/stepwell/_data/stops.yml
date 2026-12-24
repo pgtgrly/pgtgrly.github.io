@@ -3,10 +3,9 @@ hint: "The pigeons live on the letters. Scroll to walk down."
 stops:
   - { id: rim, kind: about, note: "A stepwell is a building made of stairs. However low the water drops, you can still walk down to it." }
   - { id: mob, title: The residents, text: "Langurs run this end of the well. Tap a step and the troop goes there." }
-  - { id: studio, kind: studio, note: "Tap to throw one in. Nobody planned the bounces, or what happens after." }
   - { id: sand, title: Dust, text: "In May, a few weeks before the rain, the sky turns this colour and sand comes down the stairs." }
   - { id: hall, kind: job, title: The day job, note: "The shaded side, with a room on every floor. People came down here to wait out the afternoon." }
   - { id: rain, title: Then the rain, text: "Three months of water arrive at once and run down every stair.", note: "Peacocks dance when it starts. This one has been waiting since March." }
-  - { id: words, kind: next, note: "The water takes a word away and gives back a longer one. Tap it to make waves." }
+  - { id: studio, kind: studio, note: "Tap to throw a bomb in. The water takes a word away and gives back a longer one." }
   - { id: under, kind: writing, title: Writing, note: "By September the stairs carry on underwater, and something lives on them." }
 end: { title: Lamps on the water, text: "One night a year every step gets a lamp. Touch the water and they move.", again: Climb back up }
