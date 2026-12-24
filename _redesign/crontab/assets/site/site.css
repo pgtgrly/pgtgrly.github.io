@@ -50,7 +50,7 @@ button:active { transform: scale(.96) rotate(-2deg); }
 
 /* The crontab */
 .tab { background: var(--petal); padding: 0 clamp(1.25rem, 4.2vw, 4.5rem) 6rem; }
-.strip { position: sticky; top: 0; z-index: 3; background: var(--petal); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem; align-items: center; padding: 1.4rem 1rem 1.1rem; margin: 0 -1rem; }
+.strip { position: sticky; top: 0; z-index: 3; background: var(--petal); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem; align-items: center; padding: 1.4rem 1rem 1.1rem; margin: 0 -1rem; box-shadow: 0 .6rem 0 var(--petal); }
 .strip::after { content: ""; position: absolute; left: 1rem; right: 1rem; bottom: 0; height: 5px; border-radius: 9px; background: var(--ink); }
 .ex { height: clamp(84px, 11.5vw, 168px); margin-left: -1%; }
 .ex canvas { width: 100%; height: 100%; display: block; }
@@ -151,7 +151,7 @@ main.wrap { padding-top: .1px; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; } .run { justify-self: start; }
   .strip { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: .9rem 1rem .8rem; }
   .ex { height: 84px; }
-  .when { display: flex; flex-wrap: wrap; gap: 0 .7rem; align-items: baseline; }
+  .when { display: grid; gap: .1rem; }
   .when b { font-size: 1.35rem; } .when span { margin: 0; font-size: 1rem; }
   .jobs li { grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; padding: .85rem 1rem; }
   .f { grid-column: 1; grid-row: 1; width: 11.5rem; font-size: 1rem; }

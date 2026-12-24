@@ -228,36 +228,38 @@ const drop = b => { if (b.drawn) { b.drawn = ''; b.art.width = b.art.height = 1;
 
 // ---------------------------------------------------------------- the sheet
 let phase = 0, speed = 1, running = !still, lift = 0, lifted = false, held = null, intro = 0, last = 0, lastScroll = scrollY, raf = 0;
-const GEAR = 9, slider = document.querySelector('[data-slide]');
+let sliderSeen = false; const GEAR = 9, slider = document.querySelector('[data-slide]'); if (slider) new IntersectionObserver(es => { sliderSeen = es.at(-1).isIntersecting; }).observe(slider);
 measure();
-const place = () => { const off = ((phase % P) + P) % P; for (const b of boxes) if (b.seen) b.bars.style.transform = `translate3d(0, ${(off - P + (lift ? lift * (b.el.clientHeight + P) : 0)).toFixed(2)}px, 0)`; if (slider && document.activeElement !== slider) slider.value = off / P * 100; };
+const place = () => { const off = ((phase % P) + P) % P; for (const b of boxes) if (b.seen) b.bars.style.transform = `translate3d(0, ${(off - P + (lift ? lift * (b.el.clientHeight + P) : 0)).toFixed(2)}px, 0)`; if (slider && sliderSeen && document.activeElement !== slider) slider.value = off / P * 100; };
 function tick(now) {
   const dt = clamp((now - last) / 1000 || 0, 0, .05); last = now; const y = scrollY; const ds = y - lastScroll; lastScroll = y;
   if (!still) phase += clamp(ds, -240, 240) / GEAR;
   if (running && !held && !lifted) phase += P * dt / 1.5 * speed;
   const goal = lifted ? 1 : 0; lift += (goal - lift) * Math.min(1, dt * 5); if (Math.abs(goal - lift) < .001) lift = goal;
   if (intro < 1 && !still) { intro = Math.min(1, intro + dt / 1.5); if (!lifted) lift = (1 - intro) ** 3; }
-  place(); raf = document.hidden ? 0 : requestAnimationFrame(tick);
+  place(); const busy = running && !lifted || held != null || ds || intro < 1 && !still || lift !== goal; raf = document.hidden || !busy ? 0 : requestAnimationFrame(tick); // nothing moving, nothing to do
 }
+const go = () => { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+addEventListener('scroll', go, { passive: true });
 const io = new IntersectionObserver(es => { for (const e of es) { const b = boxes.find(b => b.el === e.target); b.seen = e.isIntersecting; if (b.seen) draw(b); } place(); }, { rootMargin: '60% 0px' });
 const far = new IntersectionObserver(es => { for (const e of es) if (!e.isIntersecting) drop(boxes.find(b => b.el === e.target)); }, { rootMargin: '250% 0px' });
 boxes.forEach(b => { io.observe(b.el); far.observe(b.el); });
 root.classList.add('kine');
 if (!still) lift = 1;
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { measure(); boxes.forEach(b => { if (b.seen) draw(b); else b.drawn = ''; }); place(); }, 160); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } });
+document.addEventListener('visibilitychange', () => { go(); });
 raf = requestAnimationFrame(n => { last = n; tick(n); });
 
 // hands: drag the sheet, stop it, take it off
 for (const { el } of boxes) {
-  el.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.button || e.target.closest('a, button, input, .clear')) return; held = e.clientY; el.setPointerCapture(e.pointerId); root.classList.add('grab'); e.preventDefault(); });
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.button || e.target.closest('a, button, input, .clear')) return; held = e.clientY; go(); el.setPointerCapture(e.pointerId); root.classList.add('grab'); e.preventDefault(); });
   el.addEventListener('pointermove', e => { if (held == null) return; phase += (e.clientY - held) / 2; held = e.clientY; });
   for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { held = null; root.classList.remove('grab'); });
 }
 const stop = document.querySelector('[data-stop]'), off = [...document.querySelectorAll('[data-lift]')];
 const slimBar = matchMedia('(max-width: 46rem)'), label = () => { const s = slimBar.matches; if (stop) stop.textContent = s ? (running ? 'Stop' : 'Slide') : running ? 'Stop the sheet' : 'Let it slide'; for (const b of off) b.textContent = s && b.closest('.hands') ? (lifted ? 'Sheet on' : 'Sheet off') : lifted ? 'Put the sheet back' : 'Take the sheet off'; }; slimBar.addEventListener('change', label); label();
-stop?.addEventListener('click', () => { running = !running; label(); });
-off.forEach(b => b.addEventListener('click', () => { lifted = !lifted; intro = 1; label(); }));
+stop?.addEventListener('click', () => { running = !running; label(); go(); });
+off.forEach(b => b.addEventListener('click', () => { lifted = !lifted; intro = 1; label(); go(); }));
 slider?.addEventListener('input', () => { running = false; phase = slider.value / 100 * P; label(); place(); });
 label();
 

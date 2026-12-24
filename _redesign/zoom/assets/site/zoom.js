@@ -239,7 +239,7 @@ function front() {
   // the camera dwells at each level so there is time to read, then dives
   const depthAt = y => { const q = Math.max(0, y) / step, i = Math.floor(q), f = clamp((q - i - .13) / .74), e = f * f * (3 - 2 * f); return i + mix(f, e, .7); };
   const yAt = i => Math.round(i * step);
-  function frame(now) { running = false; if (document.hidden) return; const dt = Math.min(100, now - last); last = now; if (seen++ > 8 && dt < 95) { slow = slow * .95 + dt * .05; if (slow > 26 && cap > 1) { cap = Math.max(1, cap - .35); slow = 14; } }
+  function frame(now) { running = false; if (document.hidden) return; const gap = now - last, dt = Math.min(100, gap); last = now; if (seen++ > 8 && gap < 1500) { slow = slow * .95 + dt * .05; if (slow > 26 && cap > 1) { cap = Math.max(1, cap - .35); slow = 14; } }
     goal = depthAt(scrollY); if (goal >= N - .0004) goal = N; let d = goal - z; if (d > N / 2) z += N; else if (d < -N / 2) z -= N; d = goal - z; z = calm || Math.abs(d) > 1.6 ? goal : z + d * (1 - Math.exp(-dt / 90)); if (Math.abs(goal - z) < .0002) z = goal;
     const shown = calm ? Math.round(z) : z; paint(ctx, shown, w, h, fit(canvas, w, h, cap), still ? 2.6 : calm ? 2.6 : now / 1000);
     const q = scrollY / step, i = Math.round(q) % N, near = Math.abs(q - Math.round(q)); const open = near < .24; if (open ? on !== i : on !== -1) { on = open ? i : -1; stops.forEach((s, j) => s.classList.toggle('on', j === on)); [...ruler.querySelectorAll('a')].forEach((a, j) => j === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')); root.dataset.level = i; }
