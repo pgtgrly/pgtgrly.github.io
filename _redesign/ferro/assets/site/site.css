@@ -38,7 +38,7 @@ a:hover { text-decoration-thickness: .16em; }
 @media (max-width: 44rem) {
   .front .top a:last-child { display: none; }
   .one { width: auto; right: var(--gutter); top: 13svh; height: 23svh; } .two { left: 26vw; width: auto; top: 36svh; bottom: auto; height: 22svh; } .hello { position: static; width: auto; padding-top: 60svh; padding-bottom: 2rem; }
-  .app { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 1.6rem; min-height: 112svh; } .app .shape { height: min(46svh, 88vw); }
+  .app { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 1.6rem; min-height: 112svh; } .app .shape { width: 84%; margin: 0 auto; height: min(46svh, 80vw); } .end .shape { width: 80%; margin: 0 auto; }
 }
 .flat .one, .flat .two { height: auto; } .flat .two svg { margin-left: auto; }
 

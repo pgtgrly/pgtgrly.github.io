@@ -159,7 +159,7 @@ function start() {
   const mouse = { x: -9999, y: -9999, on: 0, down: 0, want: 0, lx: 0, ly: 0 };
 
   function layout() {
-    vw = mast ? mast.clientWidth : innerWidth; vh = mast ? mast.clientHeight : innerHeight; canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px'; const base = clamp(vw * .0148, 8.4, 24); tray.size(vw, vh, quality); seed = 11;
+    vw = mast ? mast.clientWidth : innerWidth; vh = mast ? mast.clientHeight : innerHeight; canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px'; const base = clamp(vw * .0148, 6.9, 24); tray.size(vw, vh, quality); seed = 11;
     /* magnets sharing a group (the two halves of the name) hold one charge of liquid between them */
     const by = new Map(); mags.forEach((m, i) => { const sz = base * (SHAPES[m.dataset.magnet]?.big || 1) * (m.dataset.magnet !== 'text' && vw < 700 ? 1.35 : 1), pts = magnet(m, sz); if (!pts) return; const r = m.getBoundingClientRect(), k = m.dataset.group || 'm' + i, x = r.left, y = r.top + scrollY; const g = by.get(k) || { pts: [], top: 1e9, bottom: -1e9 }; for (const p of pts) g.pts.push({ x: p.x + x, y: p.y + y, lx: p.lx, ly: p.ly, key: p.key + y, n: p.n }); g.top = Math.min(g.top, r.top + scrollY); g.bottom = Math.max(g.bottom, r.bottom + scrollY); g.calm = +(m.dataset.calm || 0); g.S = sz; by.set(k, g); });
     scenes = [...by.values()].sort((a, b) => a.top - b.top); for (const s of scenes) { s.pts.sort((a, b) => b.key - a.key); s.mid = (s.top + s.bottom) / 2; }
@@ -198,12 +198,12 @@ function start() {
     tray.draw(buf, n, { lx: mouse.lx, ly: mouse.ly });
   }
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) { last = now; return; } let dt = Math.min((now - last) / 1000 || .016, .034); const real = now - last; last = now;
+    requestAnimationFrame(frame); if (document.hidden) { last = now; return; } const real = now - last, dt = clamp(real / 1000 || .016, .004, .1); last = now;
     const y = top(), dy = y - sy; sy = y; if (dy) { if (calm) { where(); settle(); } else for (const p of P) p.y -= dy * .82; awake = 60; }
     mouse.on += (mouse.want - mouse.on) * .12; if (mouse.want || mouse.on > .02) awake = Math.max(awake, 30); if (mast && scrollY > vh) return; if (awake <= 0) return; awake--;
+    if (++frames > 12) { slow = slow * .9 + (real > 26 ? .1 : 0); if (slow > .6 && quality > .7) { quality = Math.max(.7, quality * .8); slow = 0; tray.size(vw, vh, quality); } }
     where(); if (calm && mouse.on < .02) { settle(); paint(); awake = 0; return; }
-    let move = 0; for (let i = 0; i < 2; i++) move = step(dt / 2); if (move > 3) awake = Math.max(awake, 12); paint();
-    if (++frames > 20) { slow = slow * .9 + (real > 26 ? .1 : 0); if (slow > .6 && quality > .7) { quality = Math.max(.7, quality * .8); slow = 0; tray.size(vw, vh, quality); paint(); } }
+    let move = 0; const parts = Math.max(2, Math.ceil(dt / .017)); for (let i = 0; i < parts; i++) move = step(dt / parts); /* slow machines take more, not bigger, steps */ if (move > 3) awake = Math.max(awake, 12); paint();
   }
   if (!STILL) {
   addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY + (mast ? scrollY : 0); mouse.want = 1; mouse.lx = (e.clientX / vw - .5) * 1.2; mouse.ly = (e.clientY / vh - .5) * 1.2; }, { passive: true });

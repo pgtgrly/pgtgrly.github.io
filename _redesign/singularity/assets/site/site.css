@@ -22,7 +22,7 @@ h1 { font-weight: 800; font-size: min(12.4vw, 28vh, calc((100vh - 24rem) / 2.1))
 .go a, .list a { text-decoration-color: var(--red); text-decoration-thickness: .12em; }
 .go a:hover, .list a:hover { color: var(--link); }
 .list li { padding: .55rem 0; } .list a { font-weight: 700; font-size: 1.16rem; line-height: 1.28; } .list span { display: block; margin-top: .1rem; }
-.front footer { min-height: 270vh; justify-content: flex-end; color: #fff; background: #000; --focus: #fff; padding-bottom: 0; }
+.front footer { min-height: 210vh; justify-content: flex-end; color: #fff; background: #000; --focus: #fff; padding-bottom: 0; }
 .front footer .copy { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; max-width: 27rem; }
 .find { display: flex; flex-wrap: wrap; gap: .1rem 1.5rem; }
 .plain-hole { position: absolute !important; right: 3vw; top: 14vh; width: min(52vw, 46rem); } .live .plain-hole { display: none; }
