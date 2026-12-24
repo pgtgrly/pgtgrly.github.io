@@ -1,86 +1,56 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
-{% assign T = site.data.things %}{% assign mm = T.apps | where: "id", "magnetmob" | first %}{% assign dz = T.apps | where: "id", "drizzl" | first %}{% assign aa = T.apps | where: "id", "afterarc" | first %}{% assign lx = T.apps | where: "id", "lexora" | first %}{% assign t1 = T.talks | where: "id", "plugins" | first %}{% assign t2 = T.talks | where: "id", "apidef" | first %}{% assign t3 = T.talks | where: "id", "rubyplot" | first %}<!doctype html>
+{%- assign t = site.data.things -%}{%- capture home %}data-lat="12.97" data-lon="77.59" data-place="Bangalore"{% endcapture -%}
+<!doctype html>
 <html lang="en">
 <head>
-{% include site-head.html %}
-{% include person.html %}
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/sky.js"><link rel="modulepreload" href="/assets/site/land.js"><link rel="modulepreload" href="/assets/site/letters.js"><link rel="modulepreload" href="/assets/site/kit/shape.js">
 </head>
-<body class="front">
-<a class="skip" href="#magnetmob">Skip to the work</a>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
 <canvas class="sky" aria-hidden="true"></canvas>
-<main>
-  <section class="open" data-at="now 21:00 +05:30" data-lat="12.97" data-lon="77.59" data-place="Bangalore">
-    <nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
-    <div class="copy">
-      <h1 data-figure data-lines="Pranav|Garg">Pranav Garg</h1>
-      <p class="lede">{{ T.bio }}</p>
-      <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ T.studio.url }}">{{ T.studio.name }}</a>, and now and then I give a talk about the work.</p>
-      <p>This is a working planisphere. As you scroll it turns to the sky over each thing I’ve made, on its own day. Drag it to turn the hours.</p>
-      <p class="sky-now" data-say></p>
-    </div>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="act" data-at="now 21:00 +05:30" {{ home }} data-az="160" data-alt="42" data-shape="name">
+  <h1>Pranav Garg</h1>
+  <div class="copy"><p class="lede">{{ t.bio }}</p><p class="hands">You’re lying on a hill near Bangalore. Drag to turn the sky.</p></div>
+</header>
+<main id="more">
+  <section class="act" data-at="now 22:40 +05:30" {{ home }} data-find data-high data-fov="66" aria-labelledby="h-w">
+    <div class="copy"><h2 id="h-w">The day job</h2><p>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p><p class="hands">Tap two stars to join them. Your lines stay. <button type="button" data-clear>Rub them out</button></p></div>
   </section>
-
-  {% assign order = "magnetmob,afterarc,lexora,drizzl" | split: "," %}{% for id in order %}{% assign a = T.apps | where: "id", id | first %}
-  <section id="{{ a.id }}" data-at="{{ a.date | date: '%Y-%m-%d' }} 21:00 +05:30" data-lat="12.97" data-lon="77.59" data-place="Bangalore">
-    <div class="copy">
-      <h2 data-figure>{{ a.name }}</h2>
-      <p class="lede">{{ a.line }}</p>
-      <p>{{ a.kind }}. Out on {{ a.date | date: "%-d %B %Y" }}. This is that evening over Bangalore.</p>
-      <p class="sky-now" data-say></p>
-      <p class="go"><a href="{{ a.page }}">See the {{ a.kind | downcase }}<span class="vh">: {{ a.name }}</span></a><a href="{{ a.store | escape }}">App Store<span class="vh">: {{ a.name }}</span></a></p>
-    </div>
+  <section class="act" data-at="now 25:10 +05:30" {{ home }} data-az="166" data-alt="44" data-shape="bomb" aria-labelledby="h-s">
+    <div class="copy"><h2 id="h-s"><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="hands">Tap the bomb.</p></div>
   </section>
-  {% endfor %}
-  <section id="talks" data-at="2025-09-09 21:00 -07:00" data-lat="37.33" data-lon="-121.89" data-place="San Jose">
-    <div class="copy">
-      <h2 data-figure>San Jose</h2>
-      <p class="lede"><a href="{{ t1.url }}">{{ t1.title }}</a></p>
-      <p>{{ t1.event }}, with {{ t1.with }}, in {{ t1.when }}. The conference ran from the 8th to the 10th, so this is the middle evening.</p>
-      <p class="sky-now" data-say></p>
-    </div>
+  <section class="act" data-at="now 26:30 +05:30" {{ home }} data-az="200" data-alt="42" data-shape="cat" aria-labelledby="h-g">
+    <div class="copy"><h2 id="h-g"><a href="{{ t.studio.next.url }}">{{ t.studio.next.name }}</a></h2><p class="lede">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }} {{ t.studio.next.when }}.</p></div>
   </section>
-  <section data-at="2025-05-01 11:45 +02:00" data-lat="52.37" data-lon="4.9" data-place="Amsterdam">
-    <div class="copy">
-      <h2 data-figure>Amsterdam</h2>
-      <p class="lede"><a href="{{ t2.url }}">{{ t2.title }}</a></p>
-      <p>{{ t2.event }}, with {{ t2.with }}, on {{ t2.when }} at 11:45 in the morning. Nobody could see any of this.</p>
-      <p class="sky-now" data-say></p>
-    </div>
+  {%- assign k = t.talks[0] %}
+  <section class="act" data-at="2025-09-09 21:00 -07:00" data-lat="37.33" data-lon="-121.89" data-place="San Jose" data-land="bay" data-az="148" data-alt="43" data-find="tall" aria-labelledby="h-1">
+    <div class="copy"><h2 id="h-1"><a href="{{ k.url }}">{{ k.short }}</a></h2><p>{{ k.event }}, with {{ k.with }}. This is the sky over {{ k.place }} on the middle evening of the conference.</p></div>
   </section>
-  <section data-at="2018-11-13 21:00 -08:00" data-lat="34.05" data-lon="-118.24" data-place="Los Angeles">
-    <div class="copy">
-      <h2 data-figure>Los Angeles</h2>
-      <p class="lede"><a href="{{ t3.url }}">{{ t3.title }}</a></p>
-      <p>{{ t3.event }}, on {{ t3.when }}. This is that evening.</p>
-      <p class="sky-now" data-say></p>
-    </div>
+  {%- assign k = t.talks[1] %}
+  <section class="act" data-at="2025-05-01 11:45 +02:00" data-lat="52.37" data-lon="4.9" data-place="Amsterdam" data-land="canal" data-find="sun" aria-labelledby="h-2">
+    <div class="copy"><h2 id="h-2"><a href="{{ k.url }}">{{ k.short }}</a></h2><p>{{ k.event }}, with {{ k.with }}. It was a quarter to twelve in the morning in {{ k.place }} and nobody saw a star. With the daylight turned off, this is what was up there.</p></div>
   </section>
-  {% assign first = site.posts | last %}
-  <section id="writing" class="posts-sky" data-at="{{ first.date | date: '%Y-%m-%d %H:%M' }} +05:30" data-lat="12.97" data-lon="77.59" data-place="Bangalore">
-    <div class="copy">
-      <h2 data-figure>Writing</h2>
-      <p>Point at a post and the wheel turns to the minute I published it, drawn for Bangalore.</p>
-      <ul class="list">
-        {% for post in site.posts limit: 6 %}<li data-turn="{{ post.date | date: '%Y-%m-%d %H:%M' }} +05:30"><a href="{{ post.url }}">{{ post.title }}</a><span>{{ post.date | date: "%-d %B %Y, %H:%M" }}</span></li>
-        {% endfor %}
-        <li><a href="/blog/">All posts</a></li>
-      </ul>
-      <p class="sky-now" data-say></p>
-    </div>
+  {%- assign k = t.talks[2] %}
+  <section class="act" data-at="2018-11-13 21:00 -08:00" data-lat="34.05" data-lon="-118.24" data-place="Los Angeles" data-land="basin" data-find data-fov="72" aria-labelledby="h-3">
+    <div class="copy"><h2 id="h-3"><a href="{{ k.url }}">{{ k.short }}</a></h2><p>{{ k.event }}, {{ k.place }}. This is that evening.</p></div>
+  </section>
+  <section class="act" data-at="now 27:20 +05:30" {{ home }} data-find data-high data-fov="72" aria-labelledby="h-b">
+    <div class="copy"><h2 id="h-b">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li data-turn="@{{ q.date | date: '%s' }}"><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">All posts</a></li></ul><p class="hands">Point at a post and the sky goes back to the moment it went up. Most went up in daylight.</p></div>
+  </section>
+  <section class="act long" data-at="now 28:44 +05:30" {{ home }} data-az="332" data-alt="38" data-fov="92" data-lines="1" data-years="24000" aria-labelledby="h-y">
+    <div class="copy"><h2 id="h-y" data-year>26,000 years</h2><p>The Earth wobbles like a slow top, about once in that time, so north keeps moving to another star. Scroll slowly.</p></div>
   </section>
 </main>
-<footer data-at="now 21:00 +05:30" data-lat="12.97" data-lon="77.59" data-place="Bangalore">
-  <div class="copy">
-    <h2 data-figure>Tonight</h2>
-    <p class="sky-now" data-say></p>
-    <p class="find">{% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ T.studio.url }}">{{ T.studio.name }}</a><a href="/files/resume.pdf">Résumé</a></p>
-    <p class="small">Star places are from the Hipparcos catalogue. The Sun, Moon and planets are worked out here in your browser, to within about a fifth of a degree. That is less than half the width of the Moon.</p>
-  </div>
+<footer class="act last" data-at="dawn" {{ home }} data-az="336" data-alt="36" data-fov="92" data-trail="70">
+  <div class="copy"><h2>Until dawn</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a> <a href="#top">Back to tonight</a></p><p class="small">The stars are real, to the sixth magnitude, from the Hipparcos catalogue. Your browser works out the Sun, Moon and planets to within about a fifth of a degree. The hills, the grain in the Milky Way and the meteors are made up, and I’ve turned the moonlight down.</p></div>
 </footer>
-<label class="turn" hidden><span>Turn the hour</span><input type="range" min="0" max="1439" step="5" value="1260" data-hour><output data-clock>21:00</output></label>
+<aside class="now" aria-label="Now overhead"><p data-say></p><label class="hands"><span class="vh">Turn the hours, from noon to noon</span><input type="range" min="0" max="1439" step="5" value="540" data-hour></label></aside>
 <script type="module" src="/assets/site/planisphere.js"></script>
 </body>
 </html>
