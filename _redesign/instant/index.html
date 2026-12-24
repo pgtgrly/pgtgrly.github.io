@@ -1,0 +1,39 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/scene.js">
+{% assign files = 'gl,second,light,things,drops,name' | split: ',' %}{% for f in files -%}<link rel="modulepreload" href="/assets/site/instant/{{ f }}.js">
+{% endfor -%}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<header class="part name" id="front"><div class="copy here"><h1>Pranav Garg</h1>
+  <p class="big">Everything on this page happens in the same second.</p>
+  <p class="js-only">Scroll, and it all goes back in.</p></div></header>
+<main id="words" tabindex="-1">
+  <section class="part calm" aria-label="About"><div class="copy"><p class="big">{{ t.bio }}</p><p class="js-only">It starts with a ball. Keep going.</p></div></section>
+  <section class="part burst" aria-labelledby="h-work"><div class="copy"><h2 id="h-work">Day job</h2><p class="big">{{ t.job }}</p></div></section>
+  <section class="part milk" aria-labelledby="h-talks"><div class="copy"><h2 id="h-talks">Talks</h2><p>{{ t.talking }}</p>
+    <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div></section>
+  <div class="part again js-only"><div class="copy"><p>There. Only at this moment, and only from here.</p></div></div>
+  <section class="part leap" aria-labelledby="h-posts"><div class="copy"><h2 id="h-posts">Writing</h2>
+    <ul class="writing">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+    <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div></section>
+  <section class="part studio" aria-labelledby="h-studio"><div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a></p></div></section>
+  <section class="part end" aria-labelledby="h-links"><div class="copy"><h2 id="h-links">That was one second</h2>
+      <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div></section>
+</main>
+<div class="dash js-only" role="group" aria-label="The second"><p class="clock" aria-hidden="true"><b>0.430</b> s<span class="rule"><i></i></span></p><button type="button" data-do="play">Play it at full speed</button><button type="button" data-do="trail" aria-pressed="false">Trails</button><button type="button" data-do="sound" aria-pressed="false">Sound</button></div>
+<p id="say" class="vh" role="status"></p>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>
