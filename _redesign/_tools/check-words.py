@@ -21,10 +21,13 @@ open(C + '/_posts/2025-12-20-a-new-post.md', 'w').write('---\ntitle: Zebra umbre
 r = subprocess.run(['bundle', 'exec', 'jekyll', 'build', '-q', '-d', O], cwd=A, env=env, capture_output=True, text=True)
 if not os.path.exists(O + '/index.html'): sys.exit('did not build\n' + r.stderr[-1500:])
 FACT = re.compile(r'opensearch|software engineer|\baws\b|\biphone|\bipad\b|coming soon|small games|strange consequences|word ?game ?pop|damaged ?cron ?job|ruby ?conf|linkedin|github(?!\.com)|aman kumar|sachet|like to tinker|happy accidents|visit the studio|my next one', re.I); clean = lambda s: html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'https?://[^\s"\'<]+', '', re.sub(r'<script type="application/ld\+json">.*?</script>|<script async.*?</script>', '', s, flags=re.S)))); bad = 0; nop = []; not_ = []
+letters = lambda s: re.sub(r'[^a-z0-9]', '', s.lower()); posts = letters(' '.join(re.sub(r'\]\([^)]*\)|<[^>]+>', ' ', html.unescape(open(f'{C}/_posts/{f}', encoding='utf-8').read())) for f in os.listdir(C + '/_posts'))) # the test leaves the posts themselves alone, so their own words are not leftovers
 def scan(who, t):
     global bad
     for m in list(dict.fromkeys(x.group(0).lower() for x in FACT.finditer(t)))[:6]:
-        i = t.lower().index(m); bad += 1; print(f'  ✗ {who}: still says “{" ".join(t[max(0, i - 30):i + 50].split())}”')
+        at = [k.start() for k in FACT.finditer(t) if k.group(0).lower() == m and letters(t[max(0, k.start() - 24):k.end() + 24]) not in posts]
+        if not at: continue
+        i = at[0]; bad += 1; print(f'  ✗ {who}: still says “{" ".join(t[max(0, i - 30):i + 50].split())}”')
 looks = sorted(d for d in os.listdir(O + '/looks') if os.path.exists(f'{O}/looks/{d}/index.html'))
 for n in looks:
     s = open(f'{O}/looks/{n}/index.html', encoding='utf-8').read(); scan(n, clean(s) + ' '.join(re.findall(r'(?:alt|aria-label|content|data-[\w-]+)="([^"]*)"', re.sub(r'content="[^"]*https?:[^"]*"', '', s))))
