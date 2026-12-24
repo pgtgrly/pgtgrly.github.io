@@ -1,0 +1,43 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/press/press.js"><link rel="modulepreload" href="/assets/site/press/pen.js"><link rel="modulepreload" href="/assets/site/press/town.js"><link rel="modulepreload" href="/assets/site/press/chase.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+<canvas class="print" data-print="page" aria-hidden="true"></canvas>
+<header class="stop hail" data-stop="name">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="far" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1>{{ t.name }}</h1>
+  <div class="bio"><p>{{ t.bio }}</p><p class="hint">Pull the picture. The line stays, the colour comes with you.</p></div>
+</header>
+<main id="more">
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="pin job" data-pin="job"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p></div>
+    <ul>{% for k in t.talks %}<li class="pin sign" data-pin="talk{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="pin side" data-pin="studio"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} <a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+    <button class="catch" type="button">Let the cat catch it</button>
+  </section>
+  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
+    <h2 class="pin head" id="h-w" data-pin="head3">Writing</h2>
+    <ol>{% for q in site.posts limit: 5 %}<li class="pin sheet" data-pin="post{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol>
+    <p class="pin sheet all" data-pin="all3"><a href="/blog/">{{ t.say.posts }}</a></p>
+  </section>
+</main>
+<footer class="stop end" data-stop="end">
+  <h2 class="pin moon" data-pin="moon">Find me</h2>
+  <ul>{% for l in t.links %}<li class="pin lamp" data-pin="link{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin lamp" data-pin="link3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+</footer>
+<button class="sound" type="button" aria-pressed="false">Sound on</button>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>
