@@ -1,0 +1,55 @@
+---
+layout: null
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/board.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#below">Skip to the words</a>
+<canvas class="wall" aria-hidden="true"></canvas>
+<header class="page name on" data-page="name"><div class="board">
+  <nav class="top" aria-label="Site"><a href="/blog/" data-at="3,1" data-tall="1,1" data-ink="night">Blog</a><a href="/files/resume.pdf" data-at="9,1" data-tall="6,1" data-ink="night">Résumé</a><a href="{{ t.studio.url }}" data-at="-3,1" data-tall="-2,1" data-ink="night">{{ t.studio.name }}</a></nav>
+  <h1><span>Pranav</span> <span>Garg</span></h1>
+  <p class="lede" data-at="3,52%,31" data-tall="1,62%,34" data-ink="night">{{ t.bio }}</p>
+  <p class="moves" data-at="3,+1,31" data-tall="1,+1,34" data-ink="night">Type, and the wall will spell it.</p>
+  <form class="ask moves"><input class="type" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type something for the wall to spell" placeholder="Your words here" data-at="4,+1,24" data-tall="2,+1,24" data-on="wine" data-ink="cream"></form>
+  <p class="moves"><button type="button" data-sound aria-pressed="false" data-at="4,+1,9" data-tall="2,+1,9" data-on="cobalt" data-ink="cream">Sound on</button></p>
+</div></header>
+<main id="below">
+  <section class="page studio" data-page="studio" aria-labelledby="h-s"><div class="board">
+    <p class="big"><span>{{ t.studio.line[0] }}</span> <span>{{ t.studio.line[1] }}</span></p>
+    <h2 id="h-s" data-at="4,68%,42" data-tall="2,-14,32" data-on="ink" data-ink="ivory">{{ t.studio.name }}</h2>
+    <p data-at="4,+0,42" data-tall="2,+0,32" data-on="ink" data-ink="ivory">{{ t.studio.about }}</p>
+    <p class="go"><a href="{{ t.studio.url }}" data-at="4,+1" data-tall="2,+1" data-on="wine" data-ink="ivory">Visit the studio</a><button type="button" class="moves" data-fuse data-at="20,+-2" data-tall="18,+-2" data-on="ivory" data-ink="ink">Light the fuse</button></p>
+  </div></section>
+  <section class="page pop" data-page="pop" aria-labelledby="h-w"><div class="board">
+    <h2 id="h-w" class="big">{{ t.studio.next.name }}</h2>
+    <p class="lede" data-at="3,66%" data-tall="1,19">{{ t.studio.next.line }}</p>
+    <p class="go moves"><button type="button" data-take="cat" data-at="4,+1" data-tall="2,+1" data-on="navy" data-ink="white">Take CAT now</button><button type="button" data-take="cater" data-at="18,+-2" data-tall="18,+-2" data-on="butter" data-ink="navy">Wait for CATER</button></p>
+    <p data-at="3,+1,54" data-tall="1,34,34">{{ t.studio.next.text }}</p>
+    <p class="go"><a href="{{ t.studio.next.url }}" data-at="4,+1" data-tall="2,+1" data-on="white" data-ink="cobalt">{{ t.studio.next.when }}</a></p>
+  </div></section>
+  <section class="page talks" data-page="talks" aria-labelledby="h-t"><div class="board">
+    <h2 id="h-t" class="big">Talks</h2>
+    <p data-at="3,47%,44" data-tall="1,13,34">I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p>
+    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}" data-at="53,{% if forloop.first %}4{% else %}+1{% endif %},29" data-tall="1,{% if forloop.first %}+1{% else %}+1{% endif %},34" data-ink="butter">{{ k.short }}</a> <span data-at="53,+0,29" data-tall="1,+0,34">{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="page writing" data-page="writing" aria-labelledby="h-b"><div class="board">
+    <h2 id="h-b" class="big">Writing</h2>
+    <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}" data-at="3,{% if forloop.first %}14{% else %}+1{% endif %},66" data-tall="1,{% if forloop.first %}14{% else %}+1{% endif %},34">{{ p.title }}</a> <span data-at="-3,+-2" data-tall="1,+0,34" data-ink="wine" data-fill>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/" data-at="-4,8" data-tall="-3,1" data-on="wine" data-ink="cream">All posts</a></li></ul>
+  </div></section>
+</main>
+<footer class="page end" data-page="end"><div class="board">
+  <p class="big">Hello</p>
+  <p class="lede moves" data-at="3,40%,34" data-tall="1,-15,34">You can type on any page, and the wall will spell that too.</p>
+  <ul class="find">{% for l in t.links %}<li><a href="{{ l.url }}" data-at="{% if forloop.first %}4,+2{% else %}4,+1{% endif %}" data-tall="{% case forloop.index %}{% when 1 %}2,-10{% when 2 %}11,-10{% else %}21,-10{% endcase %}" data-on="cream" data-ink="navy">{{ l.name }}</a></li>{% endfor %}<li><a href="/files/resume.pdf" data-at="16,+-8" data-tall="2,-7" data-on="cream" data-ink="navy">Résumé</a></li><li><a href="/blog/" data-at="16,+1" data-tall="12,-7" data-on="cream" data-ink="navy">Blog</a></li><li><a href="#top" data-at="16,+1" data-tall="2,-4" data-on="coral" data-ink="night">Back to the top</a></li></ul>
+</div></footer>
+<script type="module" src="/assets/site/flaps.js"></script>
+</body>
+</html>
