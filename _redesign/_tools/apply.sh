@@ -1,8 +1,13 @@
 #!/bin/bash
-# Make one concept the real site, in your working copy only. It neither commits nor pushes: look at `git diff`, then decide.
+# Put the whole thing in place in your working copy: content/, looks/, and the pages that use them. It neither commits nor pushes.
+# Run it again after changing a design in _redesign/. Words are never overwritten: once content/ exists, it is yours.
 set -e
-root=$(cd "$(dirname "$0")/../.." && pwd); name=$1
-[ -n "$name" ] && [ -d "$root/_redesign/$name" ] || { echo "Which one? $(cd "$root/_redesign" && ls -d [a-z]*/ | tr -d / | tr '\n' ' ')"; exit 1; }
-cd "$root"; [ -z "$(git status --porcelain -- . ':(exclude)_redesign')" ] || { echo "Commit or stash your other changes first, so this one is easy to undo."; exit 1; }
-"$root/_redesign/_tools/overlay.sh" "$name" "$root"
-echo "$name is in place. Undo it with: git restore . && git clean -fd assets/site _data _includes _layouts blog"
+root=$(cd "$(dirname "$0")/../.." && pwd); cd "$root"
+[ -z "$(git status --porcelain -- . ':(exclude)_redesign')" ] || { echo "Commit or stash your other changes first, so this is easy to undo."; exit 1; }
+new=$(mktemp -d); trap 'rm -rf "$new"' EXIT
+python3 _redesign/_tools/assemble.py "$new/site"
+# files the new site no longer has, then the new ones
+git ls-files -z -- . ':(exclude)_redesign' | while IFS= read -r -d '' f; do [ -e "$new/site/$f" ] || rm -f "$f"; done
+cp -R "$new/site/." .
+echo "In place. Look at it with: git status. Undo it with: git restore . && git clean -fd content looks _includes/looks"
+echo "It goes live when it reaches master."

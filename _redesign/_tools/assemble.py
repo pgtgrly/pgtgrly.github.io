@@ -37,22 +37,25 @@ FIND = '{%- include content.html -%}'
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 for f in subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\0'):
     if f and not f.startswith('_redesign/') and f not in ('assets/site/life.js', '_src/life.js', 'assets/site/site.css') and os.path.exists(f'{ROOT}/{f}'): os.makedirs(os.path.dirname(f'{OUT}/{f}'), exist_ok=True); shutil.copy2(f'{ROOT}/{f}', f'{OUT}/{f}')
-for d in ('_posts',): shutil.move(f'{OUT}/{d}', f'{OUT}/content/{d}') if os.makedirs(f'{OUT}/content', exist_ok=True) is None else 0
-shutil.copytree(f'{SRC}/_content', f'{OUT}/content', dirs_exist_ok=True)
-c = read(f'{OUT}/_config.yml'); assert 'collections_dir' not in c
-c += '''
+# the first time, the words come from _redesign/_content and the posts move in beside them; after that, content/ is what counts
+AGAIN = os.path.exists(f'{OUT}/content/site.yml')
+if not AGAIN: shutil.copytree(f'{SRC}/_content', f'{OUT}/content'); shutil.move(f'{OUT}/_posts', f'{OUT}/content/_posts')
+shutil.rmtree(f'{OUT}/looks', ignore_errors=True)
+c = read(f'{OUT}/_config.yml')
+if 'collections_dir' not in c: c += '''
 # Everything to read or change is in content/: site.yml, and a folder each for posts, talks and games.
 collections_dir: content
 data_dir: content
 collections:
   talks: { output: false }
   games: { output: false }
-'''; c = c.replace('exclude:\n', 'exclude:\n  - content/site.yml\n  - content/looks.yml\n  - _redesign\n', 1); put('_config.yml', c)
+'''; c = c.replace('exclude:\n', 'exclude:\n  - content/site.yml\n  - content/looks.yml\n', 1)
+put('_config.yml', c)
 
 # --- what every page shares
 B = f'{SRC}/_base'
 for f in ('person.html', 'inner-nav.html'): put('_includes/' + f, words(read(f'{B}/_includes/{f}')))
-for f in ('content.html', 'pick.html'): put('_includes/' + f, read(f'{LIVE}/{f}'))
+put('_includes/content.html', read(f'{LIVE}/content.html'))
 head = words(read(f'{B}/_includes/site-head.html')); early = re.search(r'\{%- assign early = .*?\{%- endif %\}\n', head, flags=re.S); assert early
 head = head.replace(early.group(0), '').replace('site.data.look.', 'page.look.')
 head = head.replace('{{ site.url }}/assets/site/og.jpg', "{{ site.url }}{% if page.look %}/looks/{{ page.look.name }}{% else %}/looks{% endif %}/og.jpg").replace("{%- assign here = site.url | append: page.url | replace: 'index.html', '' %}", "{%- assign here = site.url | append: page.url | replace: 'index.html', '' %}{% if page.look %}{% assign here = site.url | append: '/' %}{% endif %}")
@@ -74,7 +77,7 @@ if os.path.isdir(f'{B}/assets/site/fonts'): shutil.copytree(f'{B}/assets/site/fo
 KIT = f'{SRC}/_kit/assets/site/kit'; shutil.copytree(KIT, f'{OUT}/looks/kit', ignore=shutil.ignore_patterns('start.js')); START = read(f'{KIT}/start.js'); assert "import('../scene.js')" in START
 
 # --- the designs
-listed = []
+listed, asks = [], {}
 for n in names:
     D = f'{SRC}/{n}'; look = yml(f'{D}/_data/look.yml'); kit = look.pop('kit', False); extra = [f[:-4] for f in os.listdir(f'{D}/_data') if f != 'look.yml' and f.endswith('.yml')]
     def path(s, js=False):
@@ -95,8 +98,8 @@ for n in names:
     parts, kinds = [], (('blog', '/blog/', ''), ('post', '/a-post/', 'post'), ('lost', '/404.html', ''))
     for f in ('inner-top.html', 'inner-end.html'):
         s = read(f'{D}/_includes/{f}') if f in inc else read(f'{B}/_includes/{f}') if os.path.exists(f'{B}/_includes/{f}') else ''
-        s = liquid(s).replace("page.url", "include.url").replace("page.layout", "include.layout")
-        s = re.sub(r"\{\{ page\.title \| escape \| split: ' ' \| join: '\|' \}\}", '%%BARS%%', s); s = re.sub(r'\{\{ page\.title \| default: "[^"]*" \| jsonify \}\}', '%%JSON%%', s); s = re.sub(r"\{\{ page\.date \| date: '%s' \}\}", '%%DATE%%', s); s = re.sub(r'\{\{ page\.title(?: \| escape)? \}\}', '%%TITLE%%', s)
+        s = liquid(s).replace("page.url", "include.url").replace("page.layout", "include.layout").replace("{% if page.date %}", "{% if include.layout == 'post' %}")
+        s = re.sub(r'\{\{-?\s*(page\.(?:title|date|url|tags|excerpt|description)\b[^}]*?)\s*-?\}\}', lambda m: f'%%{asks.setdefault(m.group(1), len(asks))}%%', s) # what a design wants to know about the post it is on: the post fills it in
         left = [x for x in re.findall(r'(?:\{\{|\{%)[^}]*\bpage\.(\w+)', s) if x not in extra]; assert not left, (n, f, left)
         put(f'_includes/looks/{n}/{f}', s)
     for f in inc - {'inner-top.html', 'inner-end.html'}: put(f'_includes/looks/{n}/{f}', liquid(read(f'{D}/_includes/{f}')))
@@ -114,5 +117,7 @@ for n in names:
     if kit: put(f'looks/{n}/start-kit.js', START.replace("import('../scene.js')", f"import('/looks/{n}/scene.js')"))
     for f in os.listdir(f'{D}/assets') if os.path.isdir(f'{D}/assets') else []: assert f == 'site', (n, 'has files outside assets/site', f)
     listed.append(n)
-put('content/looks.yml', '# The designs that visitors can get. Take a line out to rest a design; put it back to bring it back.\n' + ''.join(f'- {n}\n' for n in listed))
-print(len(listed), 'designs in', OUT)
+had = [l[1:].strip() for l in read(f'{OUT}/content/looks.yml').splitlines() if l.startswith('-')] if AGAIN else []
+if not AGAIN: put('content/looks.yml', '# The designs that visitors can get. Take a line out to rest a design, and put it back to bring it back.\n' + ''.join(f'- {n}\n' for n in listed))
+elif set(listed) - set(had): print('Not in content/looks.yml, so nobody gets them yet:', ', '.join(sorted(set(listed) - set(had))))
+put('_includes/pick.html', read(f'{LIVE}/pick.html').replace('/*ASKS*/', ', '.join('{{ ' + e + ' | jsonify }}' for e in asks))); print(len(listed), 'designs in', OUT)

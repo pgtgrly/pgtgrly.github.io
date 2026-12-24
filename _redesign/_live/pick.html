@@ -20,8 +20,7 @@
   // a blog page: the design's colours, and the picture it puts at the top and the end
   window.putLook = function (i) {
     var s = window.LOOK && LOOK.parts[page.kind][i]; if (!s) return;
-    var t = page.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), v = { TITLE: t, BARS: t.split(' ').join('|'), JSON: JSON.stringify(page.title).replace(/</g, '\\u003c'), DATE: page.date };
-    d.write(s.replace(/%%(TITLE|BARS|JSON|DATE)%%/g, function (a, k) { return v[k]; }));
+    d.write(s.replace(/%%(\d+)%%/g, function (a, k) { var v = page.says[k]; return v == null ? '' : v; }));
   };
   window.dressLook = function () {
     var L = window.LOOK, up = 1, c; if (!L) return; d.write('<meta name="theme-color" content="' + L.theme + '">'); c = L.early;
@@ -30,5 +29,5 @@
     addEventListener('error', function (e) { if (up && c && /\/looks\//.test(e.filename || (e.target && e.target.src))) root.classList.remove(c); }, true); addEventListener('load', function () { up = 0; });
   };
   d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/' + n + '/site.css"><script src="/looks/' + n + '/inner.js"><\/script><script>dressLook()<\/script>');
-})(document, {{ site.data.looks | jsonify }}, {{ page.look.name | jsonify }}, {% if page.url == '/' or page.url == '/index.html' %}1{% else %}0{% endif %}, { kind: {% if page.layout == 'post' %}'post'{% elsif page.url == '/blog/' %}'blog'{% else %}'lost'{% endif %}, title: {{ page.title | default: site.data.site.name | jsonify }}, date: '{{ page.date | date: "%s" }}' });
+})(document, {{ site.data.looks | jsonify }}, {{ page.look.name | jsonify }}, {% if page.url == '/' or page.url == '/index.html' %}1{% else %}0{% endif %}, { kind: {% if page.layout == 'post' %}'post'{% elsif page.url == '/blog/' %}'blog'{% else %}'lost'{% endif %}, says: [/*ASKS*/] });
 </script>
