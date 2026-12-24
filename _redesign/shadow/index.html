@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -11,26 +10,24 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="theatre" id="top">
 <a class="skip" href="#show">Skip to the words</a>
 <canvas class="cloth" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-drum hidden>Turn on the drums</button></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-drum hidden>Turn on the drums</button></nav>
 <main id="show">
   <section class="act wide" data-act="name">
     <h1>Pranav Garg</h1>
     <div class="board"><p class="lede">{{ t.bio }}</p><p class="moves"><span class="mouse">Your pointer is the lamp. Press to bring it closer.</span><span class="touch">Your finger is the lamp. Press to bring it closer.</span></p></div>
   </section>
-  <section class="act" data-act="demon" aria-labelledby="h-s">
-    <div class="board"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">Visit the studio</a></p><p class="moves small">He goes off if you poke him.</p></div>
-  </section>
-  <section class="act right" data-act="cat" aria-labelledby="h-w">
-    <div class="board"><h2 id="h-w">{{ t.studio.next.name }}</h2><p class="lede">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+  <section class="act right" data-act="studio" aria-labelledby="h-s">
+    <div class="board"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><span class="moves"> He goes off if you poke him.</span></p>
+    <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
   </section>
   <section class="act" data-act="herb" aria-labelledby="h-t">
-    <div class="board"><h2 id="h-t">The day job</h2><p>In the old story a monkey is sent for one herb and brings back the whole mountain. I’m a software engineer at AWS, working on OpenSearch, so that people get the herb.</p><p>Now and then I give a talk about it.</p><ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+    <div class="board"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }} In the old story a monkey is sent for one herb and brings back the whole mountain. I try to bring back just the herb.</p><p>{{ site.data.things.talking }}</p><ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="act right" data-act="scribe" aria-labelledby="h-b">
-    <div class="board"><h2 id="h-b">Writing</h2><ul class="list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">All posts</a></p></div>
+    <div class="board"><h2 id="h-b">Writing</h2><ul class="list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
   </section>
   <section class="act wide last" data-act="bow" aria-labelledby="h-e">
-    <div class="board"><h2 id="h-e">That’s everyone</h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a></p><p><span class="moves">Hold anywhere to blow out the lamp. </span><a href="#top">Start the play again</a></p></div>
+    <div class="board"><h2 id="h-e">That’s everyone</h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p><span class="moves">Hold anywhere to blow out the lamp. </span><a href="#top">Start the play again</a></p></div>
   </section>
 </main>
 <script type="module" src="/assets/site/play.js"></script>
