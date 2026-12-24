@@ -1,0 +1,61 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/scene.js">
+{% assign files = 'gl,stuff,light,pan,props,bits,soup,food,pass,board,sink,sound' | split: ',' %}{% for f in files -%}<link rel="modulepreload" href="/assets/site/kitchen/{{ f }}.js">
+{% endfor -%}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+<div class="table" aria-hidden="true"><canvas class="world"></canvas></div>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<header class="part hob" id="front">
+  <div class="spot pan" aria-hidden="true"></div><div class="spot berries" aria-hidden="true"></div><div class="spot knob" aria-hidden="true"></div>
+  <div class="copy"><h1>Pranav Garg</h1>
+    <p class="big">{{ t.bio }}</p></div>
+  <div class="tools js-only" role="group" aria-label="Things to do with the pan"><button type="button" data-do="flame">Flame: low</button><button type="button" data-do="flip">Flip</button><button type="button" data-do="pour">Pour</button><button type="button" data-do="butter">Butter</button><button type="button" data-do="again">Start again</button><button type="button" data-do="sound" aria-pressed="false">Sound</button></div>
+  <p class="hint js-only on-mouse">Press in the pan to pour some of your own.</p><p class="hint js-only on-touch">Hold a finger in the pan to pour some of your own.</p>
+</header>
+<main id="words" tabindex="-1">
+  <section class="part soup" aria-labelledby="h-studio">
+    <div class="spot bowl" aria-hidden="true"></div><div class="spot egg" aria-hidden="true"></div><div class="spot pot" aria-hidden="true"></div><div class="spot fizz" aria-hidden="true"></div>
+    <img class="mark" src="/assets/site/studio-mark.svg" width="240" height="240" alt="">
+    <div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " <br>" }}</p>
+      <p>{{ t.studio.about }}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the chive</button></p></div>
+    <div class="copy next"><h3>{{ t.studio.next.name }}</h3>
+      <p class="big">{{ t.studio.next.line }}</p>
+      <p class="more">{{ t.studio.next.text }}</p>
+      <p class="go"><a href="{{ t.studio.next.url }}">See the game</a><span>{{ t.studio.next.when }}</span></p></div>
+  </section>
+  <section class="part pass" aria-labelledby="h-work">
+    <div class="copy"><h2 id="h-work">By day</h2>
+      <p class="big">{{ t.job }}</p>
+      <p>{{ t.talking }}</p></div>
+    <h2 class="vh" id="h-talks">Talks</h2>
+    <ul class="tickets">{% for k in t.talks %}<li><div class="slip"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span><span>{{ k.place }}</span>{% if k.with %}<span>With {{ k.with }}</span>{% endif %}</div></li>{% endfor %}</ul>
+    <div class="spot plate" aria-hidden="true"></div><div class="spot bell" aria-hidden="true"></div><div class="spot salt" aria-hidden="true"></div>
+    <p class="ding js-only"><button type="button" data-do="bell">Ring the bell</button></p>
+  </section>
+  <section class="part board" aria-labelledby="h-posts">
+    <div class="copy"><h2 id="h-posts">Things I’ve written</h2>
+      <ul class="posts-list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time><i class="veg" aria-hidden="true"></i></li>{% endfor %}</ul>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </section>
+  <section class="part sink" aria-labelledby="h-links">
+    <div class="spot dinner" aria-hidden="true"></div><div class="spot rag" aria-hidden="true"></div>
+    <div class="copy"><h2 id="h-links">Find me</h2>
+      <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div>
+    <div class="tools js-only" role="group" aria-label="Clearing up"><button type="button" data-do="bite">Take a bite</button><button type="button" data-do="wipe">Wipe it all down</button><button type="button" data-do="morning">Breakfast again</button></div>
+  </section>
+</main>
+<p id="say" class="vh" role="status"></p>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>
