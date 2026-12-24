@@ -1,73 +1,62 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
-{% assign mm = site.data.things.apps | where: "id", "magnetmob" | first %}{% assign dz = site.data.things.apps | where: "id", "drizzl" | first %}{% assign aa = site.data.things.apps | where: "id", "afterarc" | first %}{% assign lx = site.data.things.apps | where: "id", "lexora" | first %}<!doctype html>
+{%- assign t = site.data.things -%}
+<!doctype html>
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/scene.js">
+{% assign parts = 'gl,cut,burin,sheet,forms,plates,scenes,type,sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="/assets/site/banknote/{{ f }}.js">
+{% endfor -%}
 </head>
-<body class="front">
-<a class="skip" href="#work">Skip to the work</a>
-<div class="tools"><button type="button" data-tool="loupe" aria-pressed="false">Loupe</button><button type="button" data-tool="lamp" aria-pressed="false">Lamp</button></div>
-<div class="thread" data-thread aria-hidden="true"></div>
-<header class="hero" data-sheet="hero" data-margin>
-  <div class="wash strong" data-ground data-tone=".4"></div>
-  <div class="wash" data-ground data-tone=".26"></div>
-  <nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ site.data.things.studio.url }}">{{ site.data.things.studio.name }}</a></nav>
-  <div class="seal"><i data-rosette="damagedCronJob Studios" data-w=".9" data-hole=".5"></i><b data-shift="PG"></b></div>
-  <h1 class="name" data-cut><span data-row="Pranav" data-fit>Pranav</span> <span data-row="Garg" data-fit>Garg</span></h1>
-  <div class="copy">
-    <p class="lede">{{ site.data.things.bio }}</p>
-    <p>{{ site.data.things.work | replace: "damagedCronJob Studios", "<a href='https://damagedcronjob.com/'>damagedCronJob Studios</a>" }}</p>
-    <p>Tilt this page with your pointer or your phone and the monogram changes colour. The loupe reads the small print. The lamp finds what the paper is hiding.</p>
-  </div>
-</header>
-<main id="work">
-  <section class="app wide" data-sheet="magnet" data-margin aria-labelledby="h-mm">
-    <div class="wash" data-ground data-tone=".27"></div>
-    <div class="medal" data-emblem="magnet"></div>
-    <div class="copy"><h2 id="h-mm" data-cut><span data-row="Magnet" data-fit>Magnet</span> <span data-row="Mob">Mob</span></h2><p class="lede">{{ mm.line }}</p><p class="go"><a href="{{ mm.page }}">See the game</a><a href="{{ mm.store | escape }}">App Store<span class="vh">: {{ mm.name }}</span></a></p></div>
-  </section>
-  <section class="app flip" data-sheet="sand" data-margin aria-labelledby="h-dz">
-    <div class="wash" data-ground data-tone=".27"></div>
-    <div class="medal round" data-emblem="sand"></div>
-    <div class="copy"><h2 id="h-dz" data-cut data-fit>{{ dz.name }}</h2><p class="lede">{{ dz.line }}</p><p class="go"><a href="{{ dz.page }}">See the game</a><a href="{{ dz.store | escape }}">App Store<span class="vh">: {{ dz.name }}</span></a></p></div>
-  </section>
-  <section class="app span" data-sheet="orbit" data-margin aria-labelledby="h-aa">
-    <div class="wash" data-ground data-tone=".6"></div>
-    <h2 id="h-aa" data-cut data-fit>{{ aa.name }}</h2>
-    <div class="medal round" data-emblem="orbit"></div>
-    <div class="copy card"><p class="lede">{{ aa.line }}</p><p class="go"><a href="{{ aa.page }}">See the game</a><a href="{{ aa.store | escape }}">App Store<span class="vh">: {{ aa.name }}</span></a></p></div>
-  </section>
-  <section class="app flip late" data-sheet="words" data-margin aria-labelledby="h-lx">
-    <div class="wash" data-ground data-tone=".27"></div>
-    <div class="medal oval" data-emblem="words"></div>
-    <div class="copy"><h2 id="h-lx" data-cut data-fit>{{ lx.name }}</h2><p class="lede">{{ lx.line }}</p><p class="go"><a href="{{ lx.page }}">See the app</a><a href="{{ lx.store | escape }}">App Store<span class="vh">: {{ lx.name }}</span></a></p></div>
-  </section>
-  <section class="talks" data-sheet="talks" data-margin aria-labelledby="h-t">
-    <div class="wash" data-ground data-tone=".27"></div>
-    <h2 id="h-t" data-cut>Talks</h2>
-    <ul class="seals">{% for t in site.data.things.talks %}<li><i data-rosette="{{ t.title | escape }}" data-w=".75" data-dense=".8" data-hole=".12"></i><a href="{{ t.url }}">{{ t.short }}</a><p>{{ t.event }}, {{ t.place }}{% if t.with %}, with {{ t.with }}{% endif %}</p></li>{% endfor %}</ul>
-    <p class="note">Each rosette is worked out from the letters of the talk’s title. Change a letter and you get a different one.</p>
-  </section>
-  <section class="writing" data-sheet="writing" data-margin aria-labelledby="h-w">
-    <div class="wash" data-ground data-tone=".27"></div>
-    <h2 id="h-w" class="small" data-micro="WRITING"><span>Writing</span></h2>
-    <p class="note">That word is made of post titles. Try the loupe on it.</p>
-    <ul class="list">{% for p in site.posts limit: 6 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}</ul>
-    <p class="go"><a href="/blog/">All posts</a></p>
-  </section>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+<div class="table" aria-hidden="true"><canvas class="world"></canvas></div>
+<header class="stop first" id="front"><div class="print">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+  <h1>Pranav Garg</h1>
+  <div class="copy"><p class="big">{{ t.bio }}</p>
+  <p class="js-only on-mouse">Move to tilt it. Press anywhere for the loupe. Scroll to turn it over.</p><p class="js-only on-touch">Hold a finger on it for the loupe. Swipe up to turn it over.</p></div>
+</div></header>
+<main id="words" tabindex="-1">
+  <section class="stop studio" aria-labelledby="h-studio"><div class="print">
+    <img class="mark" src="/assets/site/studio-mark.svg" width="240" height="240" alt="">
+    <div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " <br>" }}</p>
+      <p>{{ t.studio.about }}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the fuse</button></p></div>
+    <div class="copy next"><h3>{{ t.studio.next.name }}</h3>
+      <p class="big">{{ t.studio.next.line }}</p>
+      <p class="more">{{ t.studio.next.text }}</p>
+      <p class="go"><a href="{{ t.studio.next.url }}">See the game</a><span>{{ t.studio.next.when }}</span></p></div>
+  </div></section>
+  <section class="stop light" aria-labelledby="h-work"><div class="print">
+    <div class="copy"><h2 id="h-work">By day</h2>
+      <p class="big">{{ t.job }}</p>
+      <p class="js-only">Held up to a lamp, the sheet shows what the ink was hiding. Move the lamp and the moths follow it.</p></div>
+  </div></section>
+  <section class="stop dark" aria-labelledby="h-talks"><div class="print">
+    <div class="copy"><h2 id="h-talks">Talks</h2>
+      <p>{{ t.talking }}</p>
+      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+  </div></section>
+  <section class="stop small" aria-labelledby="h-posts"><div class="print">
+    <div class="copy"><h2 id="h-posts">Things I’ve written</h2>
+      <ul class="posts-list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </div></section>
+  <section class="stop last" aria-labelledby="h-links"><div class="print">
+    <div class="copy"><h2 id="h-links">Find me</h2>
+      <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+      <p class="js-only">It’s only paper. Fold it, crumple it, spill something on it. Then print a new one.</p>
+      <p class="go js-only"><button type="button" data-do="print">Print a new one</button></p></div>
+  </div></section>
 </main>
-<footer data-sheet="foot" data-margin>
-  <div class="wash" data-ground data-tone=".6"></div>
-  <div class="latent" data-latent="HELLO" role="img" aria-label="A panel of fine lines that reads hello when the light catches it from the side."></div>
-  <div class="copy card">
-    <p class="lede">There’s a word in the panel. Tilt to read it.</p>
-    <p class="ends">{% for l in site.data.things.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.studio.url }}">{{ site.data.things.studio.name }}</a><a href="/files/resume.pdf">Résumé</a></p>
-  </div>
-</footer>
-<script type="application/json" data-posts>[{% for p in site.posts %}{{ p.title | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
-<script type="module" src="/assets/site/banknote.js"></script>
+<div class="desk js-only" role="group" aria-label="Things to do to the note">
+  <button type="button" data-do="turn">Turn over</button><button type="button" data-do="fold">Fold</button><button type="button" data-do="crumple">Crumple</button><button type="button" data-do="spill">Spill</button><button type="button" class="on-touch" data-do="tilt" aria-pressed="false">Tilt</button><button type="button" data-do="sound" aria-pressed="false">Sound</button>
+</div>
+<script type="application/json" id="small-print">{"posts":[{% for q in site.posts limit: 5 %}{{ q.title | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],"talks":[{% for k in t.talks %}{{ k.short | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>
+<script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>

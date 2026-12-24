@@ -1,4 +1,4 @@
-theme_color: "#cfe8de"
-og_alt: "Pranav Garg engraved in fine green lines like the lettering on a banknote, over a lace of guilloche running from sea green to violet."
-early: cut   # set on <html> before the first paint, so the page does not jump when the script starts
-hold_inner: true   # the same on the blog and posts, where its script letters the title
+kit: true
+early: js
+theme_color: "#16241e"
+og_alt: "An engraved note that fills the picture. PRANAV GARG is cut in large chiselled letters, and an octopus made of fine lines reaches its arms round them, over lace that runs from sea green to red."
