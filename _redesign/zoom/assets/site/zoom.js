@@ -1,6 +1,9 @@
 // One picture, eight levels deep, and the last level contains the first. Every level is drawn in its own units inside a
 // "door" in the level above, so the camera only ever multiplies: nothing is swapped, it is all really in there.
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
 const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 

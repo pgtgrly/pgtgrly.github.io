@@ -1,6 +1,9 @@
 // Horn OK Please. Every lorry here is painted in code when the page opens: letters, lotuses, peacocks and all.
 // Scrolling moves a camera along a road in true perspective, so you really do catch up, pull out and go past.
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const root = document.documentElement, still = new URLSearchParams(location.search).has('still'), calm = still || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Y = '#ffc61a', R = '#d3241c', B = '#1b9ad8', G = '#0b7f45', W = '#fff6df', K = '#14213a', PINK = '#f0668b', TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); }, seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

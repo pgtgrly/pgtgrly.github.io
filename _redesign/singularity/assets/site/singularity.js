@@ -1,6 +1,9 @@
 /* Singularity. Every pixel follows a ray of light past a Schwarzschild black hole of mass 1 (so the hole is 2 across the radius).
    The path obeys u'' = 3u^2 - u, with u = 1/r. It is solved on the CPU once per camera distance, for every angle at once, and the
    shader looks the answer up: which word of the sky the ray ends on, and where it cuts the red disc on the way. No libraries. */
+
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const PI = Math.PI, rad = PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 const root = document.documentElement, front = document.body.classList.contains('front'), still = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;

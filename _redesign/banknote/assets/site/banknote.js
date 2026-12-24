@@ -1,5 +1,8 @@
 // An engraved sheet. Everything is a line: lacework from phase-shifted curves, lettering and medallions from parallel lines
 // whose width carries the shade and whose path is pushed up by a relief. The loupe redraws the same lines larger, so it never blurs.
+
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
 const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still/.test(location.search);
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, smooth = k => k * k * (3 - 2 * k);
 const seedOf = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };

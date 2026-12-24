@@ -2,6 +2,9 @@
    A tile is 64 across and 32 deep on screen. Along a stretch of street, u runs with the road and v comes towards you; the odd
    stretches are the even ones mirrored (m = -1). Ground and buildings are baked once for day and once for night, then traffic,
    people, weather and light are laid over them each frame. No libraries, no pictures. */
+
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t), PI = Math.PI;
 const root = document.documentElement, front = document.body.classList.contains('front'), ask = new URLSearchParams(location.search), still = ask.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -2,6 +2,9 @@
 // Bars make the name, the five fields and every number in them. Knock them down and they fall;
 // on the minute, the job runs and puts them back. No libraries: the solver below is all there is.
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const query = new URLSearchParams(location.search);
 const TZ = 'Asia/Kolkata';

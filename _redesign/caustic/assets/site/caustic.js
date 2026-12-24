@@ -2,6 +2,9 @@
 // ripples bend parallel light so that it lands as that picture on the wall. The same surface is then traced forward,
 // triangle by triangle, and the brightness of the wall is how much each patch of light got squeezed.
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 /* ---------- 1. Grinding the glass ----------
    Light leaving cell x lands at x + d * grad(psi). At d = 1 the density there must equal the target g, which makes
    u = |x|^2/2 + psi a solution of the Monge-Ampere equation det(D2u) = 1 / g(grad u). It is solved as a run of Poisson problems. */

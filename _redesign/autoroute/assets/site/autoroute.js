@@ -1,6 +1,9 @@
 /* A circuit board that routes itself. Chips are page sections; every connection between them is found live by A* on a two-layer grid
    (45 degree bends, vias between layers, no two nets sharing copper) and found again whenever a chip moves. The board is then lit in WebGL. */
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const Q = new URLSearchParams(location.search), STILL = Q.has('still'), calm = STILL || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), PI = Math.PI; let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 

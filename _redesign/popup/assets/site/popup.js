@@ -1,6 +1,9 @@
 /* A pop-up book. Every piece is a flat polygon of coloured card, and every fold is solved from one number: the angle between two pages.
    Three mechanisms carry it all: V-folds (figures that stand up across the spine), floating layers (shelves held parallel to the pages) and flaps on pull tabs. */
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const Q = new URLSearchParams(location.search), STILL = Q.has('still'), calm = STILL || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t, PI = Math.PI;
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, wob = a => (rnd() - .5) * a;

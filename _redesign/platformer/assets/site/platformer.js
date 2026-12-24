@@ -1,6 +1,9 @@
 // The page is the level. Every line of text is a ledge, measured from the real layout, and a small person in biro lives on it.
 // Left and right arrows start a game. If you only scroll, they find their own way down.
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const root = document.documentElement, still = new URLSearchParams(location.search).has('still'), calm = still || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BLUE = '#1c3ca6', RED = '#cf2030', PAPER = '#fff', TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

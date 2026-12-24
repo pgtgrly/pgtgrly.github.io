@@ -1,6 +1,9 @@
 // A leather shadow-puppet theatre. Hides are cut, dyed and punched on small canvases, jointed, and held
 // between a lamp and a sheet. Size and softness of every shadow come from how far it hangs off the cloth.
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const Q = new URLSearchParams(location.search), STILL = Q.has('still'), CALM = STILL || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement, TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
 const ramp = (a, b, t) => { t = clamp((t - a) / (b - a)); return t * t * (3 - 2 * t); };

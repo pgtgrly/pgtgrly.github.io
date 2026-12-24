@@ -2,6 +2,9 @@
    u is food, v eats it: u' = Du lap u - uvv + F(1 - u),  v' = Dv lap v + uvv - (F + k)v.
    Every section feeds and kills at a different rate, so the same sheet makes coral, spots, mazes and stripes.
    Letters are held alive, copy is held bare, and the pattern has to grow round both. */
+
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, still = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const front = document.body.classList.contains('front'), narrow = () => innerWidth < 700;

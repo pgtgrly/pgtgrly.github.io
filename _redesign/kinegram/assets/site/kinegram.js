@@ -1,5 +1,8 @@
 // Barrier-grid animation. Each picture holds N drawings cut into strips and laid side by side;
 // a sheet of black bars shows one drawing at a time. Sliding the sheet plays them. The pictures never change.
+
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
 const N = 4, TAU = Math.PI * 2;
 const INK = '#0b0b0b', PAPER = '#ffffff', FIRE = '#ff5a00';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still/.test(location.search);

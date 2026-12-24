@@ -2,6 +2,9 @@
    Each spike is a particle: pulled to its magnet, pushed off by its neighbours (which is what packs real spikes into hexagons),
    and raised by the field it sits in. The particles are splatted into a height field, and that surface is ray marched and lit by softboxes. */
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const Q = new URLSearchParams(location.search), STILL = Q.has('still');
 const calm = STILL || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };

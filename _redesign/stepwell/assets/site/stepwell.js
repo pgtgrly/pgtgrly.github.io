@@ -1,5 +1,8 @@
 // A stepwell, built stair by stair and lit by one sun. Scrolling walks you down it.
 // Masonry is a list of boxes; sky light comes from a height map of the same boxes; shadows from a shadow map; the water is a mirror pass.
+
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
 const Q = new URLSearchParams(location.search), root = document.documentElement;
 const still = Q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const host = document.querySelector('[data-well]'), canvas = document.createElement('canvas');

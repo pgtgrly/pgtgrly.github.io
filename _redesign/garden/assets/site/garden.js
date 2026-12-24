@@ -9,6 +9,9 @@
 //   data-rock          an empty box where a rock sits
 //   data-field="..."   a region with its own raking: magnet, ripple, orbit, script
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const ground = document.querySelector('[data-garden]');
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

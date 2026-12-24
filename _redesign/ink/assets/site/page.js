@@ -3,6 +3,9 @@
 // and a comb drags it sideways, falling off with distance. Every point of every ring goes through each move in turn.
 import { rng, writeHeading } from './brush.js';
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const cv = document.querySelector('[data-marble]'), h1 = document.querySelector('h1');
 const seedOf = t => [...t].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
 

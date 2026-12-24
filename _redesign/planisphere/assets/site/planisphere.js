@@ -1,6 +1,9 @@
 /* Planisphere. A star wheel in the usual projection: the celestial pole at the pivot, declination as distance from it,
    a rim of dates that turns with the stars and a fixed rim of hours. The oval of visible sky is worked out for each latitude.
    Sun, Moon and planets are computed here. No libraries, no images. */
+
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const rad = Math.PI / 180, sin = d => Math.sin(d * rad), cos = d => Math.cos(d * rad), mod = (a, b) => ((a % b) + b) % b, lerp = (a, b, t) => a + (b - a) * t;
 const still = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches, front = document.body.classList.contains('front');

@@ -2,6 +2,9 @@
    back, or runs straight past. Follow the gates and you walk the whole curve. Changing one gate can split the line in two, so the page then looks
    for another gate where the two halves meet and joins them again: the pattern stays one line. The flour itself is lit in WebGL. */
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const Q = new URLSearchParams(location.search), STILL = Q.has('still'), calm = STILL || matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), PI = Math.PI, TAU = PI * 2, mix = (a, b, k) => a + (b - a) * k;
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) || 1; }, dice = n => { let s = n % 2147483647 || 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; };

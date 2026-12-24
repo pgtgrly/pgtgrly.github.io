@@ -1,6 +1,9 @@
 // A marble run on a pegboard. The physics is written out below: round bodies, hinged bodies, falling blocks,
 // solved with impulses at 240 steps a second. Every section is its own small world, and pipes carry marbles between them.
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const Q = new URLSearchParams(location.search), STILL = Q.has('still'), CALM = STILL || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement, TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 /* ---- physics ---- */

@@ -1,6 +1,9 @@
 // Words cut into solid shards and pushed along the lines of sight, so each word exists from one spot only.
 // Letters, cutting, 3D, sun and shadows are all worked out here. No libraries, no files.
 
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+
 const Q = new URLSearchParams(location.search), STILL = Q.has('still');
 const CALM = STILL || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;

@@ -1,5 +1,8 @@
 // A falling-sand page. The world is a grid of cells the size of the page: every cell is one material with a few rules,
 // the text blocks are solid ledges in it, and each heading remembers what it was made of and grows back.
+
+// A tab opened in the background can start with no size. Wait until there's something to measure.
+if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
 const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still/.test(location.search);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
 let sd = 20180613; const rnd = () => { sd = sd + 0x6d2b79f5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
