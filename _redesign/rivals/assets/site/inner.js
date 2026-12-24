@@ -1,0 +1,17 @@
+// The other pages: the two of them sit on top of the page and keep an eye on each other. The words come first.
+import { Actor, wait, go, jump } from './actor.js'; import { Stage } from './stage.js'; import { Line } from './line.js'; import { letters } from './type.js'; import { fizz } from './props.js'; import { clamp, mix, wet } from './ink.js';
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, el = document.querySelector('.band'), kind = el?.dataset.band; letters('h1, .year, .posts a, .prose h2, .prose h3').catch(() => {});
+class Ledge extends Stage {
+  layout() { const { w, h } = this, l = this.main = new Line(40); l.lay(t => [w / 2, mix(-10, h + 10, t)], [[-30, h + 30], [-30, -30]]); this.lines.push(l); this.fy = h - 3; this.s = Math.min(h * .80 / 112, w / 330); this.cx = w / 2; this.pose(); }
+  pose() { const { W, B, s, cx } = this; for (const [c, d] of [[W, -1], [B, 1]]) { c.s = s; c.x = cx + d * 72 * s; c.y = this.fy; c.face = -d; c.landed = (a, b) => this.fx.puff(a, b, s * .9); c.look(null); c.grip('mitt'); } if (kind === 'lost') { W.set('shrug'); B.set('peer'); } else { W.set('sit'); B.set('proud'); } W.look(() => this.mouse || B.spot(8, 80)); B.look(() => this.mouse || W.spot(8, 80)); this.on = true; }
+  move(dt) { this.main.tick(dt); }
+  behind(x) { const X = this.w * (this.w < 700 ? .9 : .93); fizz(x, X, this.fy, this.s * .62, { t: this.t, look: [-1, -.3] }); }
+  art(x) { x.fillStyle = '#000'; x.fillRect(-5, this.fy, this.w + 10, 8); }
+  *play() { const { W, B, s, fx, cx } = this, me = this; for (let n = 0; ; n++) { yield* wait(2.4); const [A, Z] = n % 2 ? [W, B] : [B, W]; A.to('sly', .3); yield* wait(.8); yield* go(A, cx - A.face * 40 * s, 'tiptoe'); A.grip('mitt', 'claw'); A.to('windup', .2, 'out'); yield* wait(.35); A.ones = true; A.to('swipe', .08, 'out'); fx.slash(A.x + 6 * s * A.face, me.fy - 44 * s, 60 * s, A.face > 0 ? 2.4 : .74, A.face > 0 ? -.9 : 4.04, 13 * s); me.main.kick(cx, me.fy - 40 * s, 900 * -A.face, 5); Z.to('fright', .1, 'out'); fx.lines(...Z.spot(0, 60), 50 * s, s * .8); yield* wait(.3); A.ones = false; A.grip('mitt'); yield* wait(.4); A.to('laugh', .2); for (let i = 0; i < 4; i++) { yield* wait(.15); A.to(i % 2 ? 'laugh' : 'laugh2', .12, 'io'); } const f = A.face; yield* go(A, cx - f * 72 * s, 'walk'); A.face = f; A.to('proud', .25); Z.to(kind === 'lost' ? 'shrug' : 'sit', .3); } }
+}
+if (el) {
+  const st = new Ledge(el, { cats: [new Actor(false), new Actor(true)], lead: () => 0, sound() {} }), D = () => Math.min(2, devicePixelRatio || 1); let bank = 0, last = 0, W = 0;
+  const fit = () => { if (!innerWidth || innerWidth === W) return; W = innerWidth; st.size(D()); if (calm) { for (const c of st.show.cats) { c.n = 1; c.tick(0); } } st.draw(); document.documentElement.classList.add('live'); };
+  addEventListener('resize', fit); addEventListener('load', fit); fit();
+  if (!calm) { st.script = st.play(); addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); st.mouse = e.clientY < r.bottom + 260 ? [e.clientX - r.x, e.clientY - r.y] : null; }, { passive: true }); requestAnimationFrame(function f(t) { requestAnimationFrame(f); const d = Math.min(.1, Math.max(0, t - last) / 1000); last = t; if (document.hidden || !st.w || el.getBoundingClientRect().bottom < 0) return; bank += d; let go = 0; while (bank >= 1 / 24) { bank -= 1 / 24; st.tick(1 / 24); go = 1; } if (go) st.draw(); }); }
+}

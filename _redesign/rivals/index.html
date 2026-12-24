@@ -1,0 +1,52 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/main.js"><link rel="modulepreload" href="/assets/site/cat.js"><link rel="modulepreload" href="/assets/site/hero.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#studio">Skip to the words</a>
+<header class="stage hero">
+  <canvas aria-hidden="true"></canvas>
+  <nav class="top flip" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1 class="name flip">{{ t.name }}</h1>
+  <div class="say flip"><p class="bio">{{ t.bio }}</p><p class="hint"><span class="wide">Pull the line and let go. The cats feel it.</span><span class="thin">Tap the line. The cats feel it.</span></p></div>
+</header>
+<main>
+  <section class="stage studio" id="studio" aria-labelledby="h-studio">
+    <canvas aria-hidden="true"></canvas>
+    <div class="flip one"><h2 id="h-studio">{{ t.studio.name | replace: "CronJob ", "CronJob<br>" }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    <div class="flip two"><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+    <div class="room"></div>
+    <p class="acts flip"><button type="button" data-do="fuse">Let it go off</button></p>
+  </section>
+  <section class="stage talks" id="talks" aria-labelledby="h-talks">
+    <canvas aria-hidden="true"></canvas>
+    <div class="flip one"><h2 id="h-talks">{{ t.job }}</h2><p class="lede">{{ t.talking }}</p></div>
+    <ul class="flip doors">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <div class="room"></div>
+    <p class="acts flip"><button type="button" data-do="rope">Cut the rope</button></p>
+  </section>
+  <section class="stage writing" id="writing" aria-labelledby="h-writing">
+    <canvas aria-hidden="true"></canvas>
+    <div class="flip one"><h2 id="h-writing">Writing</h2></div>
+    <ul class="flip drawers">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ t.say.posts }}</a></li></ul>
+    <div class="room"></div>
+    <p class="acts flip"><button type="button" data-do="pinch">Pinch out the fuse</button></p>
+  </section>
+  <section class="stage end" id="find" aria-labelledby="h-find">
+    <canvas aria-hidden="true"></canvas>
+    <h2 class="flip" id="h-find">Find me</h2>
+    <ul class="flip ways">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <div class="room"></div>
+  </section>
+</main>
+<div class="keys flip" role="group" aria-label="The cartoon"><button type="button" data-hold aria-pressed="false">Hold still</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<script type="module" src="/assets/site/main.js"></script>
+</body>
+</html>
