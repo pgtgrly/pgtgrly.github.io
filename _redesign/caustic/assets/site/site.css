@@ -4,7 +4,7 @@
 html { background: #9f1850; }
 .wall { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .front { font-size: 1.125rem; line-height: 1.55; background: #9f1850 linear-gradient(160deg, #ab1f59, #8f1246) fixed; --ink: #fff3e8; color: var(--ink); }
-.sun .front { background: #9f1850; }
+.sun .front { background: none; } /* the wall is drawn behind the page; html keeps the colour */
 .lede { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.85rem); line-height: 1.28; font-weight: 500; letter-spacing: -.012em; text-wrap: balance; }
 .front a { text-decoration-thickness: .09em; }
 .front a:hover { text-decoration-color: #ffe9b8; }
