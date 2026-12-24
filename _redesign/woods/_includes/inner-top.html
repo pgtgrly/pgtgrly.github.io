@@ -1,0 +1,1 @@
+<div class="glade" aria-hidden="true"><canvas class="view" data-view="{% if page.url contains '404' %}4{% elsif page.layout == 'post' %}{% assign pick = page.title | size | modulo: 3 %}{% if pick == 0 %}1{% elsif pick == 1 %}5{% else %}3{% endif %}{% else %}5{% endif %}"></canvas></div>

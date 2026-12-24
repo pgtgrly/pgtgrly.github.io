@@ -1,0 +1,52 @@
+---
+layout: null
+---
+{% assign t = site.data.things %}<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#me">Skip to the words</a>
+<canvas class="view" aria-hidden="true"></canvas>
+<main>
+  <header class="stop page" id="me" data-stop="0" tabindex="-1"><div class="copy">
+    {% assign n = t.name | split: " " %}<h1>{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
+    <p class="lede">{{ t.bio }}</p>
+    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> {% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
+    <p class="moves how">Scroll to spend the day here. Hold still and look at something.</p>
+  </div></header>
+  <section class="stop job" id="work" data-stop="1" aria-labelledby="h-w"><div class="copy">
+    <h2 id="h-w">Work</h2>
+    <p class="big">{{ t.job }}</p>
+    <p class="moves how">Put a hand on the tree.</p>
+  </div></section>
+  <section class="stop studio" id="studio" data-stop="2" aria-labelledby="h-s"><div class="copy">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
+    <p>{{ t.studio.about }}</p>
+    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><span class="moves">, or <button type="button" data-puff>touch the puffball</button>.</span></p>
+    <h3>{{ t.studio.next.name }}</h3>
+    <p>{{ t.studio.next.line }} <a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p>
+  </div></section>
+  <section class="stop talks" id="talks" data-stop="3" aria-labelledby="h-t">
+    <div class="copy flat"><h2 id="h-t">Talks</h2>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+    <svg class="rings" role="group" aria-label="Talks">{% for k in t.talks %}<path id="ring-a{{ forloop.index0 }}" fill="none"/><path id="ring-b{{ forloop.index0 }}" fill="none"/>{% endfor %}<text class="mid" x="0" y="0">Talks</text>{% for k in t.talks %}<a href="{{ k.url }}"><text class="ta"><textPath href="#ring-a{{ forloop.index0 }}" startOffset="50%">{{ k.short }}</textPath></text></a><text class="tb"><textPath href="#ring-b{{ forloop.index0 }}" startOffset="50%">{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</textPath></text>{% endfor %}</svg>
+  </section>
+  <section class="stop writing" id="writing" data-stop="5" aria-labelledby="h-b"><div class="copy">
+    <h2 id="h-b">Writing</h2>
+    <ul class="stones">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p class="all"><a href="/blog/">{{ t.say.posts }}</a></p>
+  </div></section>
+  <section class="stop end" id="evening" data-stop="6" aria-labelledby="h-e"><div class="copy">
+    <h2 id="h-e">Evening</h2>
+    <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+    <p class="moves how" data-find role="status">It’s just a wood again. One small thing is still wrong with it, if you can find it.</p>
+  </div></section>
+</main>
+<p class="tools moves"><button type="button" data-plain aria-pressed="false">Just the wood</button> <button type="button" data-sound aria-pressed="false">Sound on</button></p>
+<div class="tail" aria-hidden="true"></div>
+<script type="module" src="/assets/site/woods.js"></script>
+</body>
+</html>
