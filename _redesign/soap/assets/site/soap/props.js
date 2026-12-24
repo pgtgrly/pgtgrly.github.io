@@ -1,0 +1,15 @@
+// The few solid things in the room: letter tiles, a penguin and the studio's bomb.
+import * as T from '../kit/three.min.js';
+import { V, paint, at, join, ball, can, box, ring, blob } from '../kit/geo.js';
+import { smin } from '../kit/shape.js';
+import { bomb, BRAND } from '../kit/studio.js';
+import { solid } from './optics.js';
+
+export function props(u) {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 640, 128); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 100px "Arial Rounded MT Bold", Nunito, "Varela Round", Inter, "Helvetica Neue", Arial, sans-serif'; [...'CATER'].forEach((l, i) => x.fillText(l, i * 128 + 64, 69)); const tex = new T.CanvasTexture(c); tex.anisotropy = 4; const uT = { value: tex };
+  const plain = solid(u), tile = solid({ ...u, uT }, 'if(vM.z<-.5){vM_;}'.replace('vM_', 'c=mix(c,vec3(.02,.05,.16),texture2D(uT,vUv).r)'), 'uniform sampler2D uT;'); tile.fragmentShader = tile.fragmentShader.replace('c*vM.z', 'c*max(vM.z,0.)');
+  const tiles = [...'CATER'].map((l, i) => { const g = paint(box(1, 1, .5, .17, 5), i < 3 ? '#ffc02e' : '#f8fbff', .25), p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, m = g.attributes.aM; for (let k = 0; k < p.count; k++) { const f = n.getZ(k) > .6; uv.setXY(k, (i + .5 + p.getX(k) * 1.12) / 5, .5 + p.getY(k) * 1.12); if (f) m.setZ(k, -1); } const o = new T.Mesh(g, tile); return o; });
+  const bl = '#3f97e6', fz = [paint(blob((X, Y, Z) => smin(Math.hypot(X / .62, (Y - .82) / .8, Z / .58) * .6 - .6, Math.hypot(X, Y - 1.72, Z) - .46, .3), [-.9, -.2, -.9], [.9, 2.4, .9], .07), bl, .35), paint(at(ball(.5, 24, 16), 0, .78, .17, 0, 0, 0, [.94, 1.3, .92]), '#f6fbff', .5), paint(at(ball(.31, 20, 14), 0, 1.7, .2, 0, 0, 0, [1.12, .9, .95]), '#f6fbff', .5), ...[-1, 1].flatMap(s => [paint(at(ball(.082, 12, 10), s * .16, 1.8, .47), '#10151e', .05), paint(at(ball(.028, 8, 6), s * .16 + .03, 1.835, .545), '#ffffff', .2), paint(at(ball(.21, 14, 10), s * .27, .06, .22, 0, 0, 0, [1, .42, 1.5]), '#ff9f1e', .4), paint(at(ball(.3, 16, 12), s * .66, .98, 0, 0, 0, s * .5, [.34, 1.2, .8]), bl, .35)]), paint(at(new T.ConeGeometry(.13, .32, 14), 0, 1.62, .6, Math.PI / 2), '#ff9f1e', .3)];
+  const fizz = new T.Mesh(join(fz), plain), b = bomb(), P = [paint(b.body, '#15171c', .12), paint(b.cap, '#1b1d22', .2), paint(b.fuse, '#2b2624', .6), paint(b.crack, BRAND.ivory, .5, 0, .5)], body = new T.Group(); body.add(new T.Mesh(join(P), plain)); const star = b.star; star.translate(-b.end.x, -b.end.y, 0); const spark = new T.Mesh(paint(star, BRAND.ivory, .35, 0, .25), plain); spark.position.copy(b.end); body.add(spark); body.end = spark;
+  const badge = new T.Mesh(join([paint(at(can(1.52, 1.52, .14, 72), 0, 0, 0, Math.PI / 2), BRAND.orange, .3), paint(at(ring(1.62, .13, 72, 12), 0, 0, .02), BRAND.ivory, .3)]), plain); const mini = new T.Mesh(join([paint(bomb({ fine: .4 }).body, '#15171c', .12)]), plain); return { tiles, fizz, body, badge, plain, mini };
+}
