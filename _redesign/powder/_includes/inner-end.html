@@ -1,5 +1,5 @@
 <script>
-  // the band at the top of an inner page is a small world of its own; a short title is built in it
-  (function () { var m = document.querySelector('.mast'), h = m.querySelector('h1'), t = h.textContent.trim(), w = document.createElement('div'), s = 0; for (var i = 0; i < t.length; i++) s = (s * 31 + t.charCodeAt(i)) % 997; var k = [['end', '#a9dbfa #e9f7fd', '#b5dfe0 #93cdb6'], ['leaf', '#bfe4fb #f3fbec', '#bfe3bd #9fd09a'], ['ice', '#c4d7ee #eff5fb', '#dbe7f3 #c7d8ea'], ['stone', '#fbe3c4 #fff6e6', '#f3d3b1 #e6ba95']][s % 4]; w.className = 'world'; w.dataset.world = ''; w.dataset.scene = k[0]; w.dataset.sky = k[1]; w.dataset.hills = k[2]; m.prepend(w); if (t.length < 6) { h.className = 'made'; h.dataset.made = t === '404' ? 'COAL' : 'WAX'; h.dataset.max = '5'; h.dataset.keep = ''; h.dataset.fall = ''; w.append(h); } })();
+  // the top of an inner page is one small chamber of the same rock
+  (function () { var m = document.querySelector('.mast'), c, v; if (!m) return; c = document.createElement('canvas'); c.className = 'grains'; c.dataset.grains = 'band'; c.setAttribute('aria-hidden', 'true'); v = document.createElement('div'); v.className = 'cave'; m.prepend(c, v); })();
 </script>
 <script type="module" src="/assets/site/powder.js"></script>
