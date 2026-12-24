@@ -17,7 +17,7 @@
 /* captions, as on a late film */
 .say { font: 600 1.06rem/1.62 var(--cap); color: #f3ecd9; } .say .big { font-size: 1.32em; line-height: 1.5; } .say a, .say button { margin: 0 .35em; }
 .lit .say { position: absolute; left: var(--side); right: var(--side); bottom: clamp(1.1rem, 3.6svh, 2.4rem); text-align: center; } .lit .say p { text-wrap: balance; } .lit .say p > span { padding: .16em .6em .2em; background: #050807d9; -webkit-box-decoration-break: clone; box-decoration-break: clone; } .lit .say { padding: 0 max(0px, 50vw - 34rem - var(--side)); }
-.links a { display: inline-block; } .links { font-size: 1.22em; }
+.say h3 { font: inherit; font-weight: 800; margin: 0; } .lit .say h3, .say .after { display: inline; } .lit .say h3 > span { background: #050807d9; padding: .16em .3em .2em .6em; } .say h3 a { margin: 0; } .say em { font-style: normal; } .tall .say em { display: none; } .lit .say .after > span { padding-left: 0; } .links a { display: inline-block; } .links { font-size: 1.22em; }
 .heard { display: none; } .lit .heard { display: block; position: fixed; z-index: 7; right: var(--side); top: 3.4rem; margin: 0; font: italic 500 1.02rem/1.4 var(--cap); color: #f3ecd9; text-shadow: 0 0 .4em #000, 0 1px 2px #000; opacity: 0; transition: opacity .6s; pointer-events: none; } .heard.on { opacity: 1 !important; transition: opacity .1s; }
 
 /* cards in frames, and paper with pins in it */
@@ -30,7 +30,7 @@
 .ghost { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: invert(1) blur(22px) saturate(2.4) hue-rotate(20deg) brightness(.5); mix-blend-mode: screen; }
 
 /* tall screens: the words go above the door */
-.tall .torn { left: calc(.14 * var(--m)); right: calc(.14 * var(--m)); top: 6.4rem; height: calc(var(--floor) - var(--lintel, 2.32) * var(--m) - 6.4rem) !important; } .tall :is(.studio, .words, .hello) .torn { left: calc(.14 * var(--m)); right: calc(.14 * var(--m)); } .tall :is(.talks, .writing) .torn { right: calc(.7 * var(--m)); height: calc(.42 * var(--m)) !important; }
+.tall .torn { left: calc(.14 * var(--m)); right: calc(.14 * var(--m)); top: 6.4rem; height: calc(var(--floor) - var(--lintel, 2.32) * var(--m) - 6.4rem) !important; } .tall :is(.studio, .hello) .torn { left: calc(.14 * var(--m)); right: calc(.14 * var(--m)); } .tall :is(.talks, .writing) .torn { right: calc(.7 * var(--m)); height: calc(.42 * var(--m)) !important; }
 .tall .top, .tall .hands { left: 0; right: 0; justify-content: flex-start; gap: 0 1.2rem; padding: .5rem 1.1rem; font-size: .97rem; } .tall .hands { top: 2.5rem; } .tall .heard { top: auto; bottom: 0; left: 0; right: 0; text-align: center; font-size: .95rem; }
 .tall .say { font-size: 1rem; line-height: 1.5; left: .7rem; right: .7rem; bottom: 1.9rem; } .tall .say .big { font-size: 1.17em; line-height: 1.42; }
 .tall .frames { grid-template-columns: 1fr; left: calc(.2 * var(--m)); right: calc(.2 * var(--m)); top: calc(6.4rem + .55 * var(--m)); bottom: auto; gap: calc(.15 * var(--m)); } .tall .frames li { font-size: .97rem; padding: .7rem .95rem; }

@@ -28,18 +28,16 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
   </div></section>
   <section class="part studio" id="studio" aria-labelledby="h2"><div class="plot">
     <h2 class="torn" id="h2" data-tear="damaged|CronJob|Studios">{{ t.studio.name }}</h2>
-    <div class="say"><p class="big"><span>{{ t.studio.line | join: " " }}</span></p><p><span>{{ t.studio.about }}</span></p><p><span><a href="{{ t.studio.url }}">Visit the studio</a> <button type="button" data-boom>Let it go off</button></span></p></div>
+    <div class="say"><p class="big"><span>{{ t.studio.line | join: " " }}</span></p><p><span>{{ t.studio.about }}</span></p>
+      <h3><span><a href="{{ t.studio.next.url }}">{{ t.studio.next.name }}</a></span></h3><p class="after"><span>is the next one. <em>{{ t.studio.next.line }}</em> {{ t.studio.next.when }}.</span></p>
+      <p><span><a href="{{ t.studio.url }}">Visit the studio</a> <button type="button" data-boom>Let it go off</button></span></p></div>
   </div></section>
-  <section class="part words" id="words" aria-labelledby="h3"><div class="plot">
-    <h2 class="torn" id="h3" data-tear="WORD|GAME POP">{{ t.studio.next.name }}</h2>
-    <div class="say"><p class="big"><span>{{ t.studio.next.line }}</span></p><p><span>{{ t.studio.next.text }} {{ t.studio.next.when }}.</span></p><p><span><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a> <button type="button" data-wait>Wait for CATER</button></span></p></div>
-  </div></section>
-  <section class="part writing" id="writing" aria-labelledby="h4"><div class="plot">
-    <h2 class="torn" id="h4" data-tear="WRITING">Writing</h2>
+  <section class="part writing" id="writing" aria-labelledby="h3"><div class="plot">
+    <h2 class="torn" id="h3" data-tear="WRITING">Writing</h2>
     <ul class="papers">{% for q in site.posts limit: 5 %}<li data-on="paper"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="all" data-on="paper"><a href="/blog/">All posts</a></li></ul>
   </div></section>
-  <section class="part hello" id="hello" aria-labelledby="h5"><div class="plot">
-    <h2 class="torn" id="h5" data-tear="HELLO">Hello</h2>
+  <section class="part hello" id="hello" aria-labelledby="h4"><div class="plot">
+    <h2 class="torn" id="h4" data-tear="HELLO">Hello</h2>
     <div class="say"><p class="big"><span data-last>Whatever is making that shadow is behind you.</span></p><p class="links"><span>{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a> <a href="/blog/">Blog</a></span></p><p><span><button type="button" data-lights aria-pressed="false">Lights on</button> <a href="#top">Back to the start</a></span></p></div>
   </div></section>
 </main>
