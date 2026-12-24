@@ -1,0 +1,4 @@
+kit: true
+theme_color: "#5fa3b4"
+og_alt: "The name Pranav Garg built as a sign as tall as a child's table lamp out of thousands of shiny coloured toy bricks, on a green studded plate, with a brick cat sitting on top."
+modules: [bricks, builds, plastic, sound, words, kit/three.min, kit/look, kit/shape]
