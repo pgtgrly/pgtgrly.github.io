@@ -1,7 +1,1 @@
-<script>
-// The title becomes the picture: break it into lines the pane can hold, then let the light write it.
-{ const h = document.querySelector('[data-title]'), t = h.textContent.trim().replace(/!+$/, ''), n = innerWidth < 736 ? Math.max(9, Math.ceil(Math.sqrt(t.length) * 1.75)) : Math.max(9, Math.ceil(Math.sqrt(t.length) * 2.5)), L = [''];
-  for (const w of t.split(/\s+/)) { const l = L[L.length - 1]; if (l && (l + ' ' + w).length > n) L.push(w); else L[L.length - 1] = l ? l + ' ' + w : w; }
-  const m = document.querySelector('.mast'), s = document.createElement('div'); s.className = 'spot'; h.before(s); m.dataset.light = L.join('|'); }
-</script>
-<script type="module" src="/assets/site/caustic.js"></script>
+<script type="module" src="/assets/site/light.js"></script>
