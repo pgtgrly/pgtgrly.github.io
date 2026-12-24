@@ -1,64 +1,38 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
+{%- assign t = site.data.things -%}
 <!doctype html>
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
 </head>
-<body class="theatre">{% assign my = site.data.things %}
-<a class="skip" href="#magnetmob">Skip to the games</a>
-<canvas data-cloth aria-hidden="true"></canvas>
-<header class="bar"><nav aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ my.studio.url }}">{{ my.studio.name }}</a></nav></header>
-<main>
-  <section data-scene="maker" id="start"><div class="pin">
-    <div class="copy">
-      <h1 data-hide="red green blue rose">Pranav Garg</h1>
-      <p class="lede">{{ my.bio }}</p>
-      <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ my.studio.url }}">{{ my.studio.name }}</a>, and now and then I give a talk about the work.</p>
-      <p>Pick up any puppet by its rod and give it a swing.</p>
-    </div>
-    <div class="show"></div>
-  </div></section>
-  {% assign acts = "magnet,sand,orbit,word" | split: "," %}{% assign dyes = "red blue,red green rose,blue rose green,green red blue" | split: "," %}{% for a in my.apps %}
-  <section data-scene="{{ acts[forloop.index0] }}" id="{{ a.id }}"{% cycle " class='right'", "" %}><div class="pin">
-    <div class="copy">
-      <h2 data-hide="{{ dyes[forloop.index0] }}">{{ a.name }}</h2>
-      <p class="lede">{{ a.line }}</p>
-      <p class="go"><a href="{{ a.page }}">See {{ a.name }}</a> <a href="{{ a.store | escape }}">Get it on the App Store<span class="vh">: {{ a.name }}</span></a></p>
-      <p>{{ a.kind }}, {{ a.year }}</p>
-    </div>
-    <div class="show"></div>
-  </div></section>{% endfor %}
-  <section data-scene="talk" id="talks" class="right"><div class="pin">
-    <div class="copy">
-      <h2 data-hide="green rose blue">Talks</h2>
-      <ul class="list">{% for k in my.talks %}
-        <li><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}.</p></li>{% endfor %}
-      </ul>
-    </div>
-    <div class="show"></div>
-  </div></section>
-  <section data-scene="write" id="writing"><div class="pin">
-    <div class="copy">
-      <h2 data-hide="blue red green">Writing</h2>
-      <ul class="list">{% for p in site.posts limit: 4 %}
-        <li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}
-        <li><a href="/blog/">All posts</a></li>
-      </ul>
-    </div>
-    <div class="show"></div>
-  </div></section>
-  <section data-scene="bow" id="bow"><div class="pin">
-    <div class="copy">
-      <h2 data-hide="red blue green rose">Say hello</h2>
-      <p class="go">{% for l in my.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a> <a href="{{ my.studio.url }}">{{ my.studio.name }}</a> <a href="#start">Back to the first act</a></p>
-      <p class="after">Modelled on togalu gombeyaata, Karnataka’s leather puppet theatre. The figures are my own.</p>
-    </div>
-    <div class="show"></div>
-  </div></section>
+<body class="theatre" id="top">
+<a class="skip" href="#show">Skip to the words</a>
+<canvas class="cloth" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-drum hidden>Turn on the drums</button></nav>
+<main id="show">
+  <section class="act wide" data-act="name">
+    <h1>Pranav Garg</h1>
+    <div class="board"><p class="lede">{{ t.bio }}</p><p class="moves"><span class="mouse">Your pointer is the lamp. Press to bring it closer.</span><span class="touch">Your finger is the lamp. Press to bring it closer.</span></p></div>
+  </section>
+  <section class="act" data-act="demon" aria-labelledby="h-s">
+    <div class="board"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">Visit the studio</a></p><p class="moves small">He goes off if you poke him.</p></div>
+  </section>
+  <section class="act right" data-act="cat" aria-labelledby="h-w">
+    <div class="board"><h2 id="h-w">{{ t.studio.next.name }}</h2><p class="lede">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+  </section>
+  <section class="act" data-act="herb" aria-labelledby="h-t">
+    <div class="board"><h2 id="h-t">The day job</h2><p>In the old story a monkey is sent for one herb and brings back the whole mountain. I’m a software engineer at AWS, working on OpenSearch, so that people get the herb.</p><p>Now and then I give a talk about it.</p><ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+  </section>
+  <section class="act right" data-act="scribe" aria-labelledby="h-b">
+    <div class="board"><h2 id="h-b">Writing</h2><ul class="list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">All posts</a></p></div>
+  </section>
+  <section class="act wide last" data-act="bow" aria-labelledby="h-e">
+    <div class="board"><h2 id="h-e">That’s everyone</h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a></p><p><span class="moves">Hold anywhere to blow out the lamp. </span><a href="#top">Start the play again</a></p></div>
+  </section>
 </main>
-<script type="module" src="/assets/site/shadow.js"></script>
+<script type="module" src="/assets/site/play.js"></script>
 </body>
 </html>
