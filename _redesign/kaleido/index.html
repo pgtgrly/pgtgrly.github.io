@@ -1,0 +1,49 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/scope.js"><link rel="modulepreload" href="/assets/site/things.js"><link rel="modulepreload" href="/assets/site/shaders.js"><link rel="modulepreload" href="/assets/site/chamber.js"><link rel="modulepreload" href="/assets/site/mark.js"><link rel="modulepreload" href="/assets/site/sound.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the work</a>
+<canvas class="tube" data-tube="front" aria-hidden="true"></canvas>
+<nav class="nav" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="stop first" data-mirrors="4"><div class="in">
+  <h1>Pranav Garg</h1>
+  <p class="bio">{{ t.bio }}</p>
+</div></header>
+<main>
+  <section class="stop job" data-mirrors="3" id="work" tabindex="-1"><div class="in">
+    <h2>Day job</h2><p>{{ t.job }}</p>
+  </div></section>
+  <section class="stop studio" data-mirrors="6"><div class="in">
+    <i class="spot" data-home="mark"></i>
+    <div class="maker"><h2>{{ t.studio.name }}</h2><p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" data-do="fuse">Light the fuse</button></p></div>
+    <div class="row"><i class="spot" data-home="tiles"></i><i class="spot" data-home="fizz"></i></div>
+    <div class="game"><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a></p></div>
+  </div></section>
+  <section class="stop talks" data-mirrors="8"><div class="in">
+    <h2>Talks</h2>
+    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop writing" data-mirrors="5"><div class="in">
+    <h2>Writing</h2>
+    <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p>
+  </div></section>
+</main>
+<footer class="stop end" data-mirrors="0"><div class="in">
+  <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a></p><p><a href="#top">Back to the name</a></p>
+</div></footer>
+<div class="hold"><p class="hint">Drag to turn it. Catch anything, even in a mirror.</p><p class="after" aria-live="polite"></p>
+  <div class="tray" id="tray" hidden><p>What goes in</p><div class="pick" role="group" aria-label="What goes in"></div><p>What it looks at</p><div class="aim" role="group" aria-label="What it looks at"><button type="button" data-aim="0" aria-pressed="true">These things</button><button type="button" data-aim="1" aria-pressed="false">This page</button><button type="button" data-aim="2" aria-pressed="false">My pointer</button></div><p>How many mirrors</p><div class="aim" role="group" aria-label="How many mirrors"><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="6">6</button><button type="button" data-n="8">8</button><button type="button" data-n="0">One round one</button></div></div>
+  <p class="keys"><button type="button" data-do="cap" aria-expanded="false" aria-controls="tray">Take the cap off</button><button type="button" data-do="keep">Keep this picture</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></p>
+</div>
+<script type="module" src="/assets/site/scope.js"></script>
+</body>
+</html>
