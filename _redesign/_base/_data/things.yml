@@ -1,7 +1,15 @@
 # Everything the front pages say, in one place. Checked against the App Store, RubyEvents, Sched and OpenSearch's session list.
 bio: "I like to tinker, make games, and work on hard engineering problems."
 work: "I’m a software engineer at AWS, working on OpenSearch. I make games and apps as damagedCronJob Studios, and now and then I give a talk about the work."
-studio: { name: damagedCronJob Studios, url: "https://damagedcronjob.com/" }
+# The studio stands for all the games. Designs show it once, with its mark (a cracked bomb whose spark is a cron asterisk), and do not list the games one by one.
+# Wording and colours are from damagedcronjob.com: orange #ff5a1f, ivory #f4f0e6, ink #111215, mint #c0f79e, night #10151e.
+studio:
+  name: damagedCronJob Studios
+  url: "https://damagedcronjob.com/"
+  line: [Small games., Strange consequences.]
+  text: "Games, little experiments, and happy accidents."
+  about: "My studio. I make small mobile games there, and they’re free on iPhone and iPad."
+  next: { name: Word Game Pop, url: "https://damagedcronjob.com/wordgamepop/", when: Coming soon to iPhone, line: "Take CAT now or wait for CATER?", text: "A word puzzle with falling blocks. Fizz the penguin drops the letters and you steer them." }
 apps:
   - { id: magnetmob, name: Magnet Mob, kind: Game, year: 2026, date: 2026-11-20, page: "https://damagedcronjob.com/magnetmob/", store: "https://apps.apple.com/us/app/magnet-mob-crowd-army-runner/id6829205314?pt=128357174&ct=mmhome2026&mt=8", line: "Grow an army through the number gates, then bend the battle with a magnet." }
   - { id: drizzl, name: Drizzl, kind: Game, year: 2025, date: 2025-12-17, page: "https://damagedcronjob.com/drizzl/", store: "https://apps.apple.com/us/app/drizzl-asmr-sandbox/id6756356975?pt=128357174&ct=dzhome2026&mt=8", line: "A sand and fluid playground. Pour it, tilt it, and listen." }

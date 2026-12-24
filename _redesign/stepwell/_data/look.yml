@@ -1,4 +1,3 @@
-theme_color: "#8fd0ea"
-og_alt: "A pink sandstone stepwell seen from its rim, zigzag stairs falling to green water, with Pranav Garg in tall white letters along the far edge."
-early: well   # set on <html> before the first paint, so the page does not jump when the script starts
-gl: true      # only where there is WebGL 2
+kit: true
+theme_color: "#7a3a22"
+og_alt: "The name Pranav Garg in letters of red sandstone, standing on the steps of a deep Indian stepwell in low morning sun, with pigeons perched along the tops."

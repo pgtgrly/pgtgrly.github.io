@@ -2,40 +2,38 @@
 layout: null
 description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
+{%- assign t = site.data.things -%}{%- assign s = site.data.stops -%}
 <!doctype html>
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-</head>
+<script>document.documentElement.classList.add('js')</script>
+{% for n in s.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
+{% endfor %}</head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
-<div class="view" data-well data-sign="PRANAV GARG"></div>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ site.data.things.studio.url }}">{{ site.data.things.studio.name }}</a></nav>
-<header class="flight rim">
-  <h1 class="built">Pranav Garg</h1>
-  <div class="slab">
-    <p class="lede">{{ site.data.things.bio }}</p>
-    <p>{{ site.data.things.work | replace: "damagedCronJob Studios", "<a href='https://damagedcronjob.com/'>damagedCronJob Studios</a>" }}</p>
-    <p>Scroll to walk down. There’s water at the bottom.</p>
-  </div>
+<canvas class="world" data-world="tour" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="stop hero" data-stop="name">
+  <h1>Pranav Garg</h1>
+  <p class="hint">{{ s.hint }}</p>
 </header>
 <main id="work">
-{% for a in site.data.things.apps %}  <section class="flight" data-level="{{ a.name | upcase }}" data-side="{% cycle 'right', 'left' %}" aria-labelledby="h-{{ a.id }}">
-    <div class="slab"><h2 id="h-{{ a.id }}" class="built">{{ a.name }}</h2><p class="lede">{{ a.line }}</p><p class="go"><a href="{{ a.page }}">{% if a.kind == "Game" %}See the game{% else %}See the app{% endif %}</a><a href="{{ a.store | escape }}">App Store<span class="vh">: {{ a.name }}</span></a></p></div>
+{% for p in s.stops %}{% assign title = p.title %}{% if p.kind == 'studio' %}{% assign title = t.studio.name %}{% elsif p.kind == 'next' %}{% assign title = t.studio.next.name %}{% endif %}  <section class="stop" data-stop="{{ p.id }}" {% if title %}aria-labelledby="h-{{ p.id }}"{% else %}aria-label="About"{% endif %}>
+    <div class="label">{% if p.kind == 'studio' %}<img class="mark" src="/assets/site/studio-mark.svg" width="84" height="84" alt="">{% endif %}{% if title %}<h2 id="h-{{ p.id }}"{% if p.kind == 'studio' %} class="studio"{% endif %}>{{ title }}</h2>{% endif %}{% if p.kind == 'about' %}<p class="lede">{{ t.bio }}</p>{% endif %}{% if p.text %}<p>{{ p.text }}</p>{% endif %}
+{% if p.kind == 'studio' %}      <p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">Visit the studio</a></p>
+{% endif %}{% if p.kind == 'next' %}      <p class="lede">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">See Word Game Pop</a></p>
+{% endif %}{% if p.kind == 'job' %}      <p>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p>
+      <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+{% endif %}{% if p.kind == 'writing' %}      <ul class="list tight">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="go"><a href="/blog/">All posts</a></p>
+{% endif %}{% if p.note %}      <p class="note">{{ p.note }}</p>{% endif %}</div>
   </section>
-{% endfor %}  <section class="flight" data-level="TALKS" data-side="right" aria-labelledby="h-t">
-    <div class="slab"><h2 id="h-t" class="built">Talks</h2><ul class="list">{% for t in site.data.things.talks %}<li><a href="{{ t.url }}">{{ t.short }}</a><p>{{ t.event }}, {{ t.place }}{% if t.with %}, with {{ t.with }}{% endif %}</p></li>{% endfor %}</ul></div>
-  </section>
-  <section class="flight" data-level="WRITING" data-side="left" aria-labelledby="h-w">
-    <div class="slab"><h2 id="h-w" class="built">Writing</h2><ul class="list tight">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}</ul><p class="go"><a href="/blog/">All posts</a></p></div>
-  </section>
-</main>
-<footer class="flight water" data-level="">
-  <div class="slab">
-    <p class="lede">That’s the bottom. Touch the water.</p>
-    <p class="ends">{% for l in site.data.things.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.studio.url }}">{{ site.data.things.studio.name }}</a><a href="/files/resume.pdf">Résumé</a><a href="#top">Climb back up</a></p>
-  </div>
+{% endfor %}</main>
+<footer class="stop end" data-stop="end">
+  <div class="label"><h2>{{ s.end.title }}</h2><p>{{ s.end.text }}</p>
+    <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a><a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a></p><p class="go"><a href="#top">{{ s.end.again }}</a></p></div>
 </footer>
-<script type="module" src="/assets/site/stepwell.js"></script>
+<p class="log" aria-hidden="true"><span data-age></span><span data-count></span></p>
+<script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>

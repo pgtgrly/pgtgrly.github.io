@@ -1,0 +1,91 @@
+// The tour. Scrolling moves one camera through one world; the world goes on whether or not you are looking.
+import * as T from './three.min.js';
+import { clamp, mix, smooth, rng } from './shape.js';
+import { Look } from './look.js';
+
+const BASE = { sun: [215, 38], sunC: [1, .91, .78], sunI: 4.2, zen: [.12, .28, .6], hor: [.7, .8, .9], low: [.2, .18, .15], disc: [12, 11, 9], glow: [.5, .4, .25], cloud: [.45, 1, .004, 1], cloudC: [1, 1, 1], cloudD: [.5, .55, .62], stars: 0, moon: [0, 0, 0], moonD: [-.4, .5, -.75], env: .8, fog: [.6, .7, .8, 0], fogBase: 0, fogFall: .05, fogSun: .5, fogSky: 400, sunFog: [1, .85, .65], ao: [1, 1, 80], rays: 0, sat: 1.07, warm: 0, vignette: 1, bloom: 1, lift: 0, shade: [1, 1, 1], tint: [1, 1, 1], grain: .03 };
+const q = new URLSearchParams(location.search), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function lane(keys) { // smooth through every key, without overshooting. A key is [stop, ...numbers]
+  const n = keys.length, U = keys.map(k => k[0]), flat = keys.map(k => k[1]), m = flat.map((f, i) => f.map((v, j) => { if (!i || i === n - 1) return 0; const a = (v - flat[i - 1][j]) / (U[i] - U[i - 1]), b = (flat[i + 1][j] - v) / (U[i + 1] - U[i]); return a * b <= 0 ? 0 : 2 * a * b / (a + b); }));
+  return (u, out) => { if (n === 1) { for (let j = 0; j < flat[0].length; j++) out[j] = flat[0][j]; return out; } let i = 0; while (i < n - 2 && u > U[i + 1]) i++; const h = U[i + 1] - U[i], t = clamp((u - U[i]) / h), t2 = t * t, t3 = t2 * t, a = 2 * t3 - 3 * t2 + 1, b = t3 - 2 * t2 + t, c = 1 - a, d = t3 - t2; for (let j = 0; j < flat[i].length; j++) out[j] = flat[i][j] * a + m[i][j] * h * b + flat[i + 1][j] * c + m[i + 1][j] * h * d; return out; };
+}
+const blend = (a, b, k) => Array.isArray(a) ? a.map((v, i) => mix(v, b[i], k)) : typeof a === 'number' ? mix(a, b, k) : k < .5 ? a : b;
+
+/* start(plan): plan is
+   routes: [{ from, to, up?, keys: [[stop, [stand], [look at], lens angle, blur, exposure, shadow reach], ...] }]  the camera cuts between routes, hidden by haze if haze: true
+   light:  [[stop, { any of BASE }], ...]       each hour builds on the one before
+   *build(w)                                     yield 'open' when the first view is ready, yield a number when everything up to that stop is
+   tick(w, dt, u), tap(w, ray, u), log(w, u) -> [text, text], band: { u, word, pos, look, fov }                                                       */
+export async function start(plan) {
+  const root = document.documentElement, canvas = document.querySelector('.world'), band = canvas.dataset.world === 'band', word = canvas.dataset.word || '', still = q.has('still') || reduced, pinned = q.has('u'), phone = Math.min(innerWidth, innerHeight) < 560;
+  let pin = pinned ? +q.get('u') : null, W = 0, H = 0, u = 0, seen = -9, tops = [], shift = 0, lift = 0, ready = false, built = false, upTo = 0;
+  const look = new Look(canvas, { still }), scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, plan.near || .06, plan.far || 900); look.lens = { ...look.lens, ...plan.lens };
+  canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait')); canvas.addEventListener('webglcontextrestored', () => location.reload()); // everything painted on the card is gone, so start again
+  const gl = look.r.getContext(), card = gl.getExtension('WEBGL_debug_renderer_info'), soft = /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); // no graphics card: start small
+  if (soft && !still && !pinned) look.scale = .42; look.samples = soft && !still ? 0 : phone ? 2 : 4; if (plan.sky !== false) scene.add(look.sky(plan.sky || {})); else look.sky({});
+  const sun = new T.DirectionalLight('#fff', 4), aim = new T.Object3D(), SM = phone ? 1024 : plan.shadow || 2048; sun.castShadow = plan.shadows !== false; sun.shadow.mapSize.set(SM, SM); sun.shadow.bias = -.0004; sun.target = aim; scene.add(sun, aim);
+  const w = { T, plan, look, scene, cam, sun, canvas, still, phone, soft, band, word, narrow: innerWidth < innerHeight * .9, u: 0, t: 0, at: 0, light: { ...BASE }, wind: { value: 0 }, time: { value: 0 }, rand: rng(plan.seed || 7), parts: [], pre: [], mouse: { x: 0, y: 0, px: 0, py: 0, on: false, idle: 9 }, stage: scene,
+    detail: phone ? .55 : 1, // a rough measure of how much to make
+    part(p) { p = { from: -9, to: 99, group: new T.Group(), ...p }; p.group.visible = false; (p.into || scene).add(p.group); w.parts.push(p); return p; }, // something that only exists for part of the route
+    every(f) { w.parts.push({ from: -9, to: 99, update: f }); }, ray: (x = w.mouse.x, y = w.mouse.y) => { ndc.set(x / W * 2 - 1, 1 - y / H * 2); caster.setFromCamera(ndc, cam); return caster.ray; },
+    hit(objs, ray = w.ray()) { caster.ray.copy(ray); return caster.intersectObjects([].concat(objs), true)[0]; }, floor(ray, y = 0, out = new T.Vector3()) { flat.constant = -y; return ray.intersectPlane(flat, out); },
+    pointing: () => w.mouse.on && w.mouse.idle < 2.5, shake: 0, goto: null };
+  const caster = new T.Raycaster(), ndc = new T.Vector2(), flat = new T.Plane(new T.Vector3(0, 1, 0), 0);
+
+  /* where are we */
+  const stops = [...document.querySelectorAll('.stop')], side = stops.map(s => s.dataset.side === 'left' ? 1 : s.dataset.side === 'right' ? -1 : 0), names = stops.map(s => s.dataset.stop); w.stops = names; w.stop = n => names.indexOf(n);
+  const measure = () => { const y = scrollY; tops = stops.map(s => s.getBoundingClientRect().top + y); if (stops.length) tops.push(tops.at(-1) + stops.at(-1).offsetHeight); for (const l of document.querySelectorAll('.label')) { l.style.setProperty('--h', l.offsetHeight / 2 + 'px'); l.style.setProperty('--full', l.offsetHeight + 'px'); } };
+  const where = () => { const y = scrollY; if (!stops.length) return clamp(y / Math.max(1, root.scrollHeight - innerHeight)); let i = 0; while (i < stops.length - 1 && y >= tops[i + 1]) i++; return i + clamp((y - tops[i]) / (tops[i + 1] - tops[i] || 1)); }, TURN = .3, along = p => p < 1 ? p * (1 - TURN) : p - TURN; // a label is centred at about .3 of the way through its stop
+  w.scrollFor = v => { if (!stops.length) return plan.scrollFor ? plan.scrollFor(v) : v * (root.scrollHeight - innerHeight); const p = v < 1 - TURN ? v / (1 - TURN) : v + TURN, i = Math.min(stops.length - 1, Math.floor(p)); return tops[i] + (tops[i + 1] - tops[i]) * (p - i); };
+  const place = () => { if (band) return plan.band?.u ?? 0; const v = pin ?? (plan.place ? plan.place(w) : stops.length ? along(where()) : where()); return reduced && pin == null ? plan.place || !stops.length ? v : Math.min(Math.round(v), stops.length - 1) : v; }; // with reduced motion the camera cuts from stop to stop
+  const fit = () => { W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; w.W = W; w.H = H; look.size(W, H, Math.min(devicePixelRatio, phone ? 2 : 1.75)); cam.aspect = W / H; measure(); };
+  for (const r of plan.routes) r.go = lane(r.keys.map(k => [k[0], [...k[1], ...k[2], k[3] ?? 32, k[4] ?? .4, k[5] ?? 1, k[6] ?? 30]]));
+
+  /* the hour */
+  let prior = {}; const hours = plan.light.map(([at, o]) => [at, prior = { ...BASE, ...prior, ...o }]), S = look.skyU, dir = w.dir = new T.Vector3();
+  function hour(u) {
+    let i = 0; while (i < hours.length - 2 && u > hours[i + 1][0]) i++; const a = hours[i], b = hours[Math.min(i + 1, hours.length - 1)], k = a === b ? 0 : smooth(a[0], b[0], u), L = w.light, cut = b[1].cut ? (u < b[0] ? 0 : 1) : k; for (const n in b[1]) L[n] = blend(a[1][n], b[1][n], cut);
+    const az = L.sun[0] * Math.PI / 180, el = L.sun[1] * Math.PI / 180; dir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); S.uSun.value.copy(dir); for (const [n, v] of [['uZen', 'zen'], ['uHor', 'hor'], ['uLow', 'low'], ['uDisc', 'disc'], ['uGlow', 'glow'], ['uCloud', 'cloud'], ['uCloudC', 'cloudC'], ['uCloudD', 'cloudD'], ['uMoon', 'moon'], ['uMoonD', 'moonD']]) S[n].value.set(...L[v]); S.uStars.value = L.stars; S.uTime.value = w.t;
+    const e = Math.round(cut * 3) / 3, key = i + ':' + e.toFixed(2); if (scene.environment !== look.envs.get(key)?.texture || !scene.environment) { scene.environment = look.envFor(key); } scene.environmentIntensity = L.env; const l = look.lens; for (const [n, v] of [['fog', 'fog'], ['fogBase', 'fogBase'], ['fogFall', 'fogFall'], ['fogSun', 'fogSun'], ['fogSky', 'fogSky'], ['ao', 'ao'], ['rays', 'rays'], ['sat', 'sat'], ['warm', 'warm'], ['vignette', 'vignette'], ['glow', 'bloom'], ['lift', 'lift'], ['low', 'shade'], ['high', 'tint'], ['grain', 'grain']]) l[n] = L[v]; look.U.uSunD.value.copy(dir); look.U.uSunC.value.set(...L.sunFog);
+    sun.color.setRGB(...L.sunC); sun.intensity = L.sunI; sun.visible = L.sunI > .001;
+  }
+
+  const pose = new Array(10).fill(0), P = w.P = new T.Vector3(), A = w.A = new T.Vector3();
+  function shoot(u, dt) {
+    const r = plan.routes.find(r => u >= (r.from ?? -99) && u < (r.to ?? 99)) || plan.routes.at(-1); r.go(u, pose); P.set(pose[0], pose[1], pose[2]); A.set(pose[3], pose[4], pose[5]); let fov = pose[6]; const tall = W / H < .9 && !band; w.route = r;
+    if (band && plan.band) { if (plan.band.pos) P.set(...plan.band.pos); if (plan.band.look) A.set(...plan.band.look); if (plan.band.fov) fov = plan.band.fov; }
+    if (tall) fov = Math.min(72, 2 * Math.atan(Math.tan(fov * Math.PI / 360) * mix(u < .5 ? 1 : 1.2, 1.7, smooth(.55, .9, u))) * 180 / Math.PI);
+    if (plan.title && u < .6) { const b = plan.title(w), t = Math.tan(fov * Math.PI / 360), d = P.distanceTo(A), k = Math.max((b.w * 1.12) / 2 / (t * W / H), (b.h * 1.5) * .5 / t) / d; if (k > 1 || word) P.sub(A).multiplyScalar(mix(k, 1, smooth(.1, .6, u))).add(A); } // stand far enough back to read the name
+    plan.camera?.(w, P, A, u, dt, pose); const sway = still ? 0 : (plan.sway ?? 1), d = P.distanceTo(A), t = w.t, m = w.mouse, j = still ? 0 : w.shake; w.shake *= Math.exp(-dt * 3);
+    P.x += d * (sway * (.004 * Math.sin(t * .43) + m.px * .018) + j * .02 * Math.sin(t * 47)); P.y += d * (sway * (.004 * Math.sin(t * .57 + 1) - m.py * .012) + j * .02 * Math.sin(t * 53 + 1)); if (plan.above) P.y = Math.max(P.y, plan.above(P.x, P.z, u)); cam.position.copy(P); cam.up.set(0, 1, 0); cam.lookAt(A); cam.rotateZ(sway * .003 * Math.sin(t * .31) + (w.roll || 0)); cam.fov = fov; w.dist = d;
+    const k = Math.round(u), near = clamp(1.25 - Math.abs(u - k - .08) * 2.6), want = near * (side[clamp(k, 0, side.length - 1)] || 0), labelled = k > 0 && !band ? near : 0, e = still || seen < -1 ? 1 : Math.min(1, dt * 3); shift += ((tall ? 0 : want * (plan.shift ?? .15)) - shift) * e; lift += ((tall ? labelled * .17 : 0) - lift) * e; { const o = plan.offset?.(w, u, tall) || [0, 0]; cam.setViewOffset(W, H, (-shift - o[0]) * W, (lift + o[1]) * H, W, H); } cam.updateMatrixWorld(); // move the subject out from behind the label
+    const rad = pose[9], c = sun.shadow.camera, far = plan.sunFar || Math.max(120, rad * 3.4); aim.position.copy(A); sun.position.copy(dir).multiplyScalar(far * .5).add(A); if (c.right !== rad) { Object.assign(c, { left: -rad, right: rad, top: rad, bottom: -rad, near: 1, far }); c.updateProjectionMatrix(); } sun.shadow.normalBias = rad * .0012;
+    look.lens.focus = plan.focus ? plan.focus(w, u, d) ?? d : d; look.lens.blur = pose[7]; look.lens.exposure = pose[8]; let hz = 0; for (const r of plan.routes) if (r.haze && r.from != null) hz = Math.max(hz, smooth(r.from - .14, r.from - .01, u) * smooth(r.from + .14, r.from + .02, u)); look.lens.haze = hz;
+  }
+
+  /* the pointer, out in the world */
+  const m = w.mouse; addEventListener('pointermove', e => { m.x = e.clientX; m.y = e.clientY + (band ? scrollY : 0); m.px = e.clientX / W * 2 - 1; m.py = clamp(m.y / H * 2 - 1, -1, 1); m.on = true; m.idle = 0; }, { passive: true });
+  addEventListener('pointerdown', e => { if (e.target.closest?.('a, button, .label')) return; m.x = e.clientX; m.y = e.clientY; m.on = true; m.idle = 0; m.down = [e.clientX, e.clientY]; m.held = true; }, { passive: true }); addEventListener('pointercancel', () => m.held = false);
+  addEventListener('pointerup', e => { const d = m.down; m.down = null; m.held = false; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 9 && ready) { tap(e.clientX, e.clientY); if (still && pin == null) run(12); } }, { passive: true });
+  const tap = (x, y) => { const r = w.ray(x, y); for (const p of w.parts) if (p.tap && u >= p.from && u < p.to && p.tap(r, u) === true) return; plan.tap?.(w, r, u); };
+
+  /* every frame */
+  let last = 0, slow = 0, quick = 0, logged = -1; const log = document.querySelector('.log'), a1 = document.querySelector('[data-age]'), a2 = document.querySelector('[data-count]'), waiting = u => !built && !band && u > upTo + .55;
+  function tick(dt, blind) {
+    const target = place(); u = seen < -1 || still ? target : u + (target - u) * Math.min(1, dt * 7); if (Math.abs(target - u) > 1.6) u = target; w.u = u; look.time += dt; w.t += dt; w.wind.value = w.time.value = w.t; m.idle += dt; hour(u); shoot(u, dt); seen = u; for (const p of w.parts) { const on = u >= p.from && u < p.to; if (p.group) p.group.visible = on; if (on || p.always) p.update?.(dt, u, w.t); } plan.tick?.(w, dt, u); if (blind) return;
+    scene.updateMatrixWorld(); for (const f of w.pre) f(dt); canvas.classList.toggle('wait', waiting(u)); look.render(scene, cam); if (log && plan.log && w.t - logged > .3) { logged = w.t; const [x, y] = plan.log(w, u); a1.textContent = x || ''; a2.textContent = y || ''; log.classList.toggle('on', u > .25 && !!(x || y)); }
+  }
+  function adapt(raw) { if (still || document.hidden || (!built && raw < .12)) return; raw = Math.min(raw, .5); if (raw > 1 / 38) { slow += raw; quick = 0; } else { slow = Math.max(0, slow - raw * .5); quick += raw; } if (slow > 1.3 && look.scale > .42) { slow = -1; look.scale = Math.max(.42, look.scale * .8); if (look.scale < .7) look.samples = Math.min(look.samples, 2); fit(); } }
+  function frame(now) { const raw = (now - last) / 1000; last = now; if (!(band && scrollY > H + 40)) { tick(Math.min(.05, raw)); adapt(raw); } requestAnimationFrame(frame); }
+
+  /* making it, a slice at a time */
+  const work = plan.build(w), slice = ms => { const end = performance.now() + ms; do { const r = work.next(); if (r.done) { built = true; upTo = 99; return; } if (typeof r.value === 'number') upTo = r.value; if (r.value != null) return r.value; } while (performance.now() < end); };
+  const show = () => { root.classList.add('lit'); plan.opened?.(w); ready = true; }, run = n => { for (let i = 0; i < n; i++) tick(.05, true); tick(.016); }, settled = new Set();
+  fit(); addEventListener('resize', fit); document.fonts?.ready.then(measure); if (still) canvas.style.transition = 'none'; w.run = run; window.world = w;
+  if (pinned) { while (!built && !(band && upTo >= 0 && ready)) { const r = slice(1e4); if (r === 'open') { show(); if (band) break; } } if (!ready) show(); u = pin; run(+(q.get('warm') || 40)); console.info('tris', look.tris, 'calls', look.calls, 'made in', Math.round(performance.now())); document.title += ' ready'; window.photograph = (at, warm = 20) => { pin = u = at; seen = -9; if (!band && !q.has('bare')) { measure(); scrollTo({ top: w.scrollFor(at), behavior: 'instant' }); } run(warm); return [look.tris, look.calls]; }; return w; }
+  // a still page is drawn when it opens, when it's scrolled, and when a scene it was waiting for is finished
+  let was = -9; const draw = () => { if (!ready) return; const at = place(), k = Math.round(at), fresh = !settled.has(k) && !waiting(at); if (at === was && !fresh) return; was = at; if (fresh) settled.add(k); run(fresh ? plan.settle ?? 40 : reduced ? 0 : 6); }; let queued = 0; const later = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(draw); };
+  const make = () => { const r = slice(!ready ? 24 : waiting(u) ? 40 : 7); if (r === 'open') { show(); if (still) draw(); else { last = performance.now(); requestAnimationFrame(frame); } if (band && !plan.band?.all) return; } else if (still && (r != null || built)) later(); if (r != null || built) look.warm(scene, cam); if (!built) ready ? setTimeout(make, waiting(u) ? 0 : 9) : requestAnimationFrame(make); };
+  if (still) { addEventListener('scroll', later, { passive: true }); addEventListener('resize', () => { was = -9; later(); }); } make(); document.addEventListener('visibilitychange', () => last = performance.now()); return w;
+}
