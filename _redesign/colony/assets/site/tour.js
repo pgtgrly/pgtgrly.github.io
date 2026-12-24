@@ -36,7 +36,7 @@ ROUTES.forEach(r => r.go = lane(r.keys));
 /* ---------- the world ---------- */
 const look = new Look(canvas, { still });
 canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait')); canvas.addEventListener('webglcontextrestored', () => location.reload()); // everything painted on the card is gone, so start again
-const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .06, 700), herd = new Herd(scene), bits = new Bits(scene), world = {};
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .06, 700), herd = new Herd(scene, { near: phone ? 8 : 16 }), bits = new Bits(scene), world = {};
 const gl = look.r.getContext(), card = gl.getExtension('WEBGL_debug_renderer_info'), soft = /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); // no graphics card: start small
 if (soft && !still && !query.has('u')) look.scale = .42; look.samples = soft && !still ? 0 : phone ? 2 : 4; look.bake(phone ? 512 : 1024); scene.add(look.sky());
 const sun = new T.DirectionalLight('#ffe9c8', 4.2), aim = new T.Object3D(); sun.castShadow = true; const SM = phone ? 1024 : 2048; sun.shadow.mapSize.set(SM, SM); sun.shadow.bias = -.0004; sun.target = aim; scene.add(sun, aim);
@@ -75,7 +75,7 @@ function shoot(u, dt) {
   const k = Math.round(u), near = clamp(1.25 - Math.abs(u - k - .08) * 2.6), want = near * (side[clamp(k, 0, side.length - 1)] || 0), labelled = k > 0 && !band ? near : 0; shift += ((tall ? 0 : want * (ride ? .08 : .15)) - shift) * (still ? 1 : Math.min(1, dt * 3)); lift += ((tall ? labelled * .17 : 0) - lift) * (still ? 1 : Math.min(1, dt * 3)); cam.setViewOffset(W, H, -shift * W, lift * H, W, H); cam.updateMatrixWorld();
   const cave = !!r.cave, day = pose[10]; dir.copy(NOON).lerp(LOW, clamp(day)).normalize(); if (cave) dir.copy(LAMP); else look.skyU.uSun.value.copy(dir); const rad = pose[9]; aim.position.copy(A); sun.position.copy(dir).multiplyScalar(cave ? 60 : 110).add(A);
   const c = sun.shadow.camera; if (c.right !== rad) { Object.assign(c, { left: -rad, right: rad, top: rad, bottom: -rad, near: 1, far: cave ? 110 : 230 }); c.updateProjectionMatrix(); } sun.shadow.normalBias = rad * .0012; sun.color.copy(cave ? TORCH : WARM).lerp(GOLD, cave ? 0 : clamp(day)); sun.intensity = cave ? 3.4 : mix(4.2, 5, clamp(day)) * (1 - clamp(day - 1) * .9);
-  const env = look.envFor(cave ? 0 : day < .5 ? 0 : day < 1.5 ? 1 : 2, cave ? 1 : 0); if (scene.environment !== env) scene.environment = env; scene.environmentIntensity = cave ? 1.25 : .75; look.skyU.uUnder.value = cave ? 1 : 0; look.skyU.uDay.value = day; look.skyU.uTime.value = t; nest.group.visible = cave; land.group.visible = !cave;
+  const env = look.envFor(cave ? 0 : day < .5 ? 0 : day < 1.5 ? 1 : 2, cave ? 1 : 0); if (scene.environment !== env) scene.environment = env; scene.environmentIntensity = cave ? 1.25 : .75; look.skyU.uUnder.value = cave ? 1 : 0; look.skyU.uDay.value = day; look.skyU.uTime.value = t; nest.group.visible = cave; land.group.visible = !cave; if (!cave) land.detail(P, look.H / (2 * Math.tan(fov * Math.PI / 360)));
   look.lens.focus = d; look.lens.blur = pose[7]; look.lens.exposure = pose[8]; look.lens.haze = Math.max(smooth(5.58, 5.71, u) * smooth(5.86, 5.73, u), 0); world.cave = cave;
 }
 
@@ -121,7 +121,7 @@ fit(); addEventListener('resize', fit); document.fonts?.ready.then(measure);
 if (still) canvas.style.transition = 'none';
 const show = () => { root.classList.add('lit'); for (let i = 0; i < 30; i++) { world.name?.update(.06, smooth(.12, 1.15, place()), null); world.trail.update(.06, null); } ready = true; };
 const settled = new Set(), run = n => { for (let i = 0; i < n; i++) tick(.05, true); tick(.016); };
-if (pin != null) { while (!built) slice(1e4); show(); u = pin; run(+(query.get('warm') || 40)); console.info('tris', look.tris, 'calls', look.calls, 'animals', herd.total, 'made in', Math.round(performance.now())); document.title += ' ready'; window.photograph = (at, warm = 20) => { pin = u = at; run(warm); }; }
+if (pin != null) { while (!built) slice(1e4); show(); u = pin; run(+(query.get('warm') || 40)); console.info('tris', look.tris, 'calls', look.calls, 'animals', herd.total, 'made in', Math.round(performance.now())); document.title += ' ready'; window.photograph = (at, warm = 20) => { pin = u = at; run(warm); return [look.tris, look.calls, herd.total]; }; }
 else {
   // a still page is drawn when it opens, when it's scrolled, and when a scene it was waiting for is finished
   let was = -9; const draw = () => { if (!ready) return; const at = place(), k = Math.round(at), fresh = !settled.has(k) && !waiting(at); if (at === was && !fresh) return; was = at; if (fresh) settled.add(k); run(fresh ? 40 : reduced ? 0 : 6); };
