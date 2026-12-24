@@ -1,0 +1,41 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+<canvas class="world" data-world="page" aria-hidden="true"></canvas>
+<header class="stop hail" data-stop="name">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1>Pranav Garg</h1>
+  <div class="bio"><p>{{ t.bio }}</p><p class="hint">Click the sea to let a drop of water fall.</p></div>
+</header>
+<main id="more">
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="job"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p></div>
+    <ul>{% for k in t.talks %}<li class="pin" data-pin="lamp{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="pin sail" data-pin="sail"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+    <button class="fire" type="button">Light the fuse</button>
+  </section>
+  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
+    <div class="pin chart" data-pin="chart"><h2 id="h-w">Writing</h2><ol>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </section>
+</main>
+<footer class="stop end" data-stop="end">
+  <div class="job"><h2>Find me</h2><p class="air">The air has stopped, so the sea has set. <button class="breathe" type="button">Let it breathe</button></p></div>
+  <ul>{% for l in t.links %}<li class="pin" data-pin="flag{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin" data-pin="flag3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+</footer>
+<div class="tools"><p class="hush" aria-hidden="true">The air has stopped. Wait for it.</p><button class="rain" type="button">Let it rain</button></div>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>
