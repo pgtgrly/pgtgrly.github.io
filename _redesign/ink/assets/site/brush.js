@@ -1,5 +1,6 @@
-// A brush, and an alphabet for it. There is no font file: every letter below is a set of strokes,
-// each one a path of x, y and pressure, and the brush decides what they look like on paper.
+// An alphabet for a brush. There is no font file: every letter below is a set of strokes, each one
+// a path of x, y and pressure. Large, they are painted by the brush in paint.js, hair by hair. Small,
+// font.js fills in their outlines and makes a real typeface of them, so the page's own text is brushed too.
 //
 // Units are hundredths of the letter size. y goes up from the baseline: x-height 50, capitals 75.
 // "adv | x,y,p x,y,p ... | next stroke". p is how hard the brush is pressed, 0 to 10.
@@ -7,7 +8,7 @@
 const BOWL = '37,42,5 24,50,6 7,37,8 4,17,10 14,1,8 27,7,5 38,26,3';
 const HUMP = '7,25,2 20,46,5 34,46,8 38,26,10 37,7,9 47,3,2';
 const STEM = '9,75,6 8,40,10 7,2,7';
-const GLYPHS = {
+export const GLYPHS = {
   a: `53|${BOWL}|39,49,6 38,24,10 40,6,8 51,3,2`,
   b: '49|9,77,6 7,40,10 7,4,7|8,29,2 22,48,6 40,38,10 40,14,10 24,0,8 8,6,3',
   c: '43|38,41,8 25,50,5 8,37,9 5,16,10 17,1,8 40,10,2',
@@ -78,81 +79,16 @@ const GLYPHS = {
   '(': '26|22,82,3 8,58,8 6,28,9 20,-10,3', ')': '26|5,82,3 19,58,8 20,28,9 5,-10,3', '#': '54|22,74,5 16,38,8 11,0,5|42,76,5 36,38,8 30,1,5|3,48,5 26,50,7 52,53,3|0,23,5 24,25,7 49,28,3',
 };
 GLYPHS["'"] = GLYPHS['’']; GLYPHS['"'] = GLYPHS['”']; GLYPHS['…'] = '46|8,5,8 11,2,10|22,5,8 25,2,10|36,5,8 39,2,10';
-const FONT = {}; for (const k in GLYPHS) { const [adv, ...st] = GLYPHS[k].split('|'); FONT[k] = { adv: +adv, strokes: st.map(s => s.split(' ').map(p => p.split(',').map(Number))) }; }
-const PAIRS = { Pr: -3, Ga: -3, AF: -4, FT: -1, Te: -9, Ta: -9, To: -9, Tr: -7, Wr: -5, Yo: -8, av: -3, va: -3, rg: -2, ra: -1, LA: 0, AV: -10, fo: -2, 'r.': -4, Fa: -5, Py: -2, Le: -2 };
-
+GLYPHS['é'] = GLYPHS.e + '|21,60,4 29,67,8 39,76,5';
+export const FONT = {}; for (const k in GLYPHS) { const [adv, ...st] = GLYPHS[k].split('|'); FONT[k] = { adv: +adv, strokes: st.map(s => s.split(' ').map(p => p.split(',').map(Number))) }; }
+export const PAIRS = { Pr: -3, Ga: -3, AF: -4, FT: -1, Te: -9, Ta: -9, To: -9, Tr: -7, Wr: -5, Yo: -8, av: -3, va: -3, rg: -2, ra: -1, LA: 0, AV: -10, fo: -2, 'r.': -4, Fa: -5, Py: -2, Le: -2 };
 export const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export const canWrite = text => [...text].every(c => c === ' ' || c === ' ' || c === '\n' || FONT[c]);
 
-// Smooth path through the points (Catmull-Rom), resampled evenly by length
-function trace(pts, step) {
+// A smooth path through the points (Catmull-Rom), as [x, y, pressure] at even steps
+export function trace(pts, step) {
   const out = [], n = pts.length, P = i => pts[Math.max(0, Math.min(n - 1, i))]; if (n < 2) return out; let acc = 0, prev = null;
   for (let i = 0; i < n - 1; i++) { const [a, b, c, d] = [P(i - 1), P(i), P(i + 1), P(i + 2)], m = Math.max(6, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / step * 2));
     for (let j = 0; j <= m; j++) { const t = j / m, q = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t), p = [q(0), q(1), Math.max(0, q(2))];
       if (!prev) { out.push(p); prev = p; continue; } const l = Math.hypot(p[0] - prev[0], p[1] - prev[1]); acc += l; prev = p; if (acc >= step) { out.push(p); acc = 0; } } }
   out.push(prev); return out;
-}
-// The grain of the paper decides where a drying bristle still touches.
-const capital = c => c && c >= 'A' && c <= 'Z', gap = (a, b) => (capital(a) && capital(b) ? 5 : 0) + (PAIRS[a + (b || '')] || 0);
-const G = 256, grain = (() => { const R = rng(77), a = new Float32Array(G * G).map(() => R()), b = new Float32Array(G * G); for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { let s = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) s += a[((y + j + G) % G) * G + (x + i + G) % G]; b[y * G + x] = Math.max(0, Math.min(1, (s / 9 - .5) * 3.4 + .5)); } return b; })();
-const tooth = (x, y) => grain[((y | 0) & 255) * G + ((x | 0) & 255)];
-
-// One stroke, ready to be painted a little at a time.
-//   pts: [x, y, pressure 0..1] in px; size: width of the brush at full pressure
-export function stroke(pts, size, color, { seed = 1, dry = .5, lean = .62, alpha = .8, wet = 1, density = 1 } = {}) {
-  const [r_, g_, b_] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)); if (Math.max(r_, g_, b_) > 60) alpha *= .46; // coloured inks are thinner than soot, so layers stay bright
-  const R = rng(seed), path = trace(pts, Math.max(1, size * .045)), N = path.length, len = N * Math.max(1, size * .045), n = Math.round(Math.max(16, Math.min(150, size * 1.35)) * density), B = [];
-  // Hairs clump: each belongs to a lock, and a lock runs dry together, which is what leaves long white streaks.
-  const locks = Array.from({ length: Math.max(5, Math.round(n / 7)) }, () => .5 + R() * .95);
-  for (let i = 0; i < n; i++) { const r = Math.sqrt((i + .5) / n), a = i * 2.39996 + R() * .6, y = Math.sin(a) * r, lock = locks[Math.min(locks.length - 1, Math.floor((y * .5 + .5) * locks.length))]; B.push({ x: Math.cos(a) * r, y, r, ink: wet * (lock * .8 + R() * .35), a: alpha * (.7 + R() * .3), w: .85 + R() * .8, px: 0, py: 0, down: false, late: R() * .03 * r, off: 1 - R() * R() * .16 * (1 - r * .3), stray: R() < .05 ? 1 + R() * .1 : 1 }); }
-  let i = 0, dir = null, lag = [path[0][0], path[0][1]];
-  return { N, len, done: () => i >= N,
-    paint(x, upto) {
-      const end = Math.min(N, Math.ceil(upto)); if (i >= end) return; x.save(); x.globalCompositeOperation = 'multiply'; x.strokeStyle = color; x.lineCap = 'round'; const i0 = i, seg = [];
-      // the tip trails behind the hand, so the tuft swings round corners instead of snapping
-      for (; i < end; i++) { const p = path[i], q = path[Math.min(N - 1, i + 1)], o = path[Math.max(0, i - 1)], th = Math.atan2(q[1] - o[1], q[0] - o[0]); if (dir === null) dir = th; dir += Math.atan2(Math.sin(th - dir), Math.cos(th - dir)) * .3; lag = [lag[0] + (p[0] - lag[0]) * .72, lag[1] + (p[1] - lag[1]) * .72]; const t = i / (N - 1 || 1), run = i * size * .045, lift = len < size * 1.1 ? 1 : Math.min(1, (run + size * .10) / (size * .24)) * Math.min(1, ((N - 1 - i) * size * .045 + size * .05) / (size * .3)); seg.push([lag[0], lag[1], p[2] * (.35 + .65 * lift), dir, t]); }
-      for (const b of B) {
-        x.globalAlpha = b.a; x.lineWidth = Math.max(.55, size / Math.sqrt(n) * .5 * b.w * (b.r > .9 ? .62 : 1)); x.beginPath(); let any = false;
-        for (let k = 0; k < seg.length; k++) { const [cx, cy, pr, d, t] = seg[k], rad = size * .5 * (.16 + .84 * pr), c = Math.cos(d), s = Math.sin(d), lx = b.x * rad * 1.12 - rad * .12, ly = b.y * rad * b.stray; // teardrop: longer along the pull
-          const hx = Math.cos(-lean), hy = Math.sin(-lean), k2 = .82 + .18 * Math.abs(c * hy - s * hx); const X = cx + (lx * c - ly * s) * k2, Y = cy + (lx * s + ly * c) * k2;
-          const left = b.ink - t * dry * Math.min(1.25, .3 + len / size * .13), touch = pr > b.r * .34 - .06, on = touch && t >= b.late && t <= b.off && left > (tooth(X * .8 + 31, Y * .8) * .9 - .1) * Math.min(1, .25 + t * 1.4) * (1.15 - pr * .35);
-          if (on && b.down) { x.lineTo(X, Y); any = true; } else if (on) { x.moveTo(X, Y); x.lineTo(X + .01, Y); any = true; } b.down = on; b.px = X; b.py = Y; if (k === seg.length - 1) b.ex = X, b.ey = Y; }
-        if (any) x.stroke(); b.down = false;
-      }
-      i = Math.max(i0, i - 1); if (end >= N) i = N; x.restore(); const X = seg.map(q => q[0]), Y = seg.map(q => q[1]); return [Math.min(...X) - size, Math.min(...Y) - size, Math.max(...X) + size, Math.max(...Y) + size]; // where it marked the paper
-    } };
-}
-
-// Break text into lines that fit, and turn it into strokes in writing order.
-export function measure(text, size, tracking = 0) { let w = 0; const c = [...text]; c.forEach((ch, i) => { w += ch === ' ' || ch === ' ' ? 27 : (FONT[ch] ? FONT[ch].adv : 0) + tracking + gap(ch, c[i + 1]); }); return w * size / 100; }
-export function lines(text, size, width) { const out = []; let cur = ''; for (const w of text.trim().split(/[ \n]+/)) { const t = cur ? cur + ' ' + w : w; if (cur && measure(t, size) > width) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; }
-export function script(text, x, y, size, color, { seed = 1, weight = 1, dry = .5, density = 1, wander = 1, flick = false } = {}) {
-  dry *= Math.min(1, .35 + size / 170); let end = null;
-  const out = [], R = rng(seed * 131 + 7), c = [...text]; let cx = x; const u = size / 100;
-  c.forEach((ch, i) => {
-    if (ch === ' ' || ch === ' ') { cx += 27 * u; return; } const g = FONT[ch]; if (!g) return; const dy = (R() - .5) * 2.6 * wander, rot = (R() - .5) * .035 * wander, sc = 1 + (R() - .5) * .035 * wander;
-    // no two letters are the same: every point moves a little each time it is written
-    g.strokes.forEach((s, j) => { const mx = (R() - .5) * 1.6 * wander, my = (R() - .5) * 1.6 * wander; const pts = s.map(([px, py, p]) => { const X = px * sc + mx + (R() - .5) * 1.7 * wander, Y = py * sc + dy + my + (R() - .5) * 1.7 * wander, S = X + Y * .075; return [cx + (S - Y * rot) * u, y - (Y + S * rot) * u, p / 10 * (.94 + R() * .12)]; }); end = pts; out.push(stroke(pts, size * .172 * weight, color, { seed: seed * 1000 + i * 17 + j, dry, density })); });
-    cx += (g.adv + gap(ch, c[i + 1])) * u;
-  });
-  if (flick && end) { const [a, b] = end.slice(-2), th = Math.atan2(b[1] - a[1], b[0] - a[0]); let thrown = false; out.push({ N: 4, paint(x) { if (!thrown) splatter(x, b[0], b[1], size, th, color, seed + 3); thrown = true; return [b[0] - size * 1.3, b[1] - size * 1.3, b[0] + size * 1.3, b[1] + size * 1.3]; } }); }
-  return out;
-}
-// Small drops thrown off when the brush lifts fast
-export function splatter(x, px, py, size, angle, color, seed = 1) { const R = rng(seed); x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = color; for (let i = 0; i < 26; i++) { const d = size * (.12 + Math.pow(R(), 1.7) * .95), a = angle + (R() + R() - 1) * .62, r = size * .013 * (.25 + Math.pow(R(), 3) * 2.6), X = px + Math.cos(a) * d, Y = py + Math.sin(a) * d; x.globalAlpha = .75 + R() * .25; x.beginPath(); x.ellipse(X, Y, r * (1 + R() * 1.1), r, a, 0, 7); x.fill(); } x.restore(); }
-export function paintAll(ctx, strokes) { for (const s of strokes) s.paint(ctx, Infinity); }
-
-// Paints strokes over time, at the pace of a hand: long strokes take longer, and it lifts between them.
-export function perform(ctx, strokes, seconds, done) {
-  const total = strokes.reduce((a, s) => a + s.N + 26, 0), rate = total / seconds; let k = 0, at = 0;
-  const go = dt => { let left = dt * rate; go.box = null; while (left > 0 && k < strokes.length) { const s = strokes[k], n = Math.min(left, s.N + 26 - at); at += n; left -= n; const t = Math.min(1, at / s.N); const b = s.paint(ctx, s.N * (t < 1 ? t * t * (3 - 2 * t) * .55 + t * .45 : 1)), o = go.box; if (b) go.box = o ? [Math.min(o[0], b[0]), Math.min(o[1], b[1]), Math.max(o[2], b[2]), Math.max(o[3], b[3])] : b; if (at >= s.N + 26 - 1e-6) { k++; at = 0; } } if (k >= strokes.length && done) { done(); done = null; } return k < strokes.length; }; return go;
-}
-
-// Headings on ordinary pages: write them on a canvas laid over the real text.
-export function writeHeading(el, color, animate) {
-  const text = el.textContent.replace(/\s+/g, ' ').trim(); if (!canWrite(text)) return false; const w = el.clientWidth, set = parseFloat(getComputedStyle(el).fontSize), size = Math.min(set, set * w / Math.max(...text.split(' ').map(t => measure(t, set) + set * .1))); if (!w) return false;
-  const L = lines(text, size, w - size * .1), lh = size * 1.12, k = Math.min(devicePixelRatio || 1, 2), h = L.length * lh + size * .3; let cv = el.querySelector('canvas'); if (!cv) { const s = document.createElement('span'); s.className = 'real'; s.textContent = text; el.textContent = ''; el.append(s); cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); el.append(cv); }
-  cv.width = Math.round((w + size * .4) * k); cv.height = Math.round(h * k); cv.style.cssText = `width:${w + size * .4}px;height:${h}px;margin-left:${-size * .1}px`; const x = cv.getContext('2d'); x.scale(k, k);
-  const S = L.flatMap((t, i) => script(t, size * .1, size * .84 + i * lh, size, color, { seed: i + 3 + text.length, dry: .55 })); el.classList.add('written');
-  if (!animate) { paintAll(x, S); return true; } const go = perform(x, S, Math.min(3.2, .5 + text.length * .06)); let last = 0; const f = t => { const more = go(Math.min(.05, last ? (t - last) / 1000 : .016)); last = t; if (more) requestAnimationFrame(f); }; requestAnimationFrame(f); return true;
 }

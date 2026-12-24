@@ -1,260 +1,124 @@
-// Ink, water and paper. Nothing here is a picture: the paper is grown fibre by fibre,
-// the emblems are painted by a brush made of bristles, and the water is a fluid simulation.
-//
-//   data-scene    a sheet; it holds still while the page scrolls through it
-//   data-ink      lettering written on that sheet with the brush in brush.js
-//   data-emblem   a painting on that sheet: magnet, sand, enso, quill
-//   data-flow     how the water moves once the sheet is washed
-//
-// Ink is stored as absorbance (how much red, green and blue light it eats), so colours mix
-// the way pigments do: light passes through every layer, exp(-sum).
+// The sheets, one after another: what is written and painted on each, how the scroll washes one into the next, and what a hand can do to them.
+import { Water } from './water.js';
+import { Sheet, letters, span, SUMI, INDIGO, VERM, GOLD, PINE, SEPIA, ink, clamp, mix, TAU } from './paint.js';
+import * as P from './pictures.js';
+import { rng } from './brush.js';
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], root = document.documentElement, q = new URLSearchParams(location.search), calm = matchMedia('(prefers-reduced-motion: reduce)'), smooth = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
+// What the bomb can do to the ink. Every blast moves on to the next, and the whole site is written in it from then on
+const MOODS = [
+  { ink: '#17161b', acc: '#b52c12', night: '#1c3277', sea: '#1f3a86', sun: VERM, tint: [1, 1, 1], fall: 1 },
+  { ink: '#2b1322', acc: '#a5490a', night: '#6d1a35', sea: '#8c2440', sun: GOLD, tint: [1, .985, .97], fall: -1 },
+  { ink: '#10291f', acc: '#b2390e', night: '#0d4b43', sea: '#13665a', sun: ink('#e8842a'), tint: [.985, 1, .975], fall: 1.6 },
+  { ink: '#33200f', acc: '#a02a14', night: '#57300f', sea: '#7a4718', sun: ink('#c23a1a'), tint: [1, .98, .93], fall: .35 },
+  { ink: '#1e1440', acc: '#8a4a00', night: '#38217a', sea: '#46309a', sun: ink('#e59a1f'), tint: [.99, .985, 1], fall: -1.4 },
+].map(m => ({ ...m, INK: ink(m.ink), ACC: ink(m.acc), NIGHT: ink(m.night), SEA: ink(m.sea) }));
+const INKS = [SUMI, INDIGO, VERM, GOLD, PINE], TURNS = { CAT: ['CAT', 'ACT'], CATER: ['CATER', 'TRACE', 'REACT', 'CRATE', 'CARET'] };
 
-import { rng, lines, measure, stroke, script, paintAll, perform, writeHeading } from './brush.js';
+export async function start(fonts) {
+  const cv = $('.water'), band = cv.hasAttribute('data-band'), pinned = q.has('u') || q.has('still'), still = q.has('still') || calm.matches; let level = 0; const CAPS = [2.6e6, 1.7e6, 1.0e6, .62e6, .36e6], w = new Water(cv, {}); w.setQuick(q.has('quick'));
+  let W = 0, H = 0, VH = 0, tall = false, mood = 0, blasts = 0, time = 0, pos = 0, want = 0, rest = 0, flight = null, slots = { A: null, B: null }, born = performance.now(), wrote = still || pinned || band ? 99 : 0, words = { mode: 'CAT', turn: 0, gold: 0, swap: 0, grow: 0, fishes: 0 }, fuse = 0, pin = q.has('u') ? +q.get('u') || 0 : null, dirty = 0; const cache = new Map(), live = { A: new Sheet(), B: new Sheet() }, pt = { x: 0, y: 0, in: 0, down: 0 }, wrap = [];
+  const main = $('main'), secs = band ? [] : $$('main > section'); if (!band) { for (const s of [...secs, $('.top')]) { const tw = document.createTreeWalker(s, NodeFilter.SHOW_TEXT), t = []; while (tw.nextNode()) if (tw.currentNode.data.trim()) t.push(tw.currentNode); if (s.className === 'top') continue; for (const n of t) { if (n.parentElement.closest('.vh')) continue; const top = n.parentElement.closest('h1'); const e = document.createElement('span'); e.className = top ? 'pr big1' : 'pr'; n.replaceWith(e); e.append(n); wrap.push(e); } } }
+  await Promise.race([fonts, new Promise(r => setTimeout(r, 1500))]);
 
-// A tab opened in the background can start with no size. Wait until there's something to measure.
-if (!innerWidth || !innerHeight) await new Promise(go => { const look = () => { if (innerWidth && innerHeight) { removeEventListener('resize', look); go(); } }; addEventListener('resize', look); });
+  // ---- writing: find every word where the browser has set it, and write it there in ink
+  const write = (sec, S, bareS, o = {}) => { const M = MOODS[mood], k = w.k, cvs = {}, get = b => cvs[b] ||= (() => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.scale(k, k); return g; })(), r = document.createRange(), lines = new Map(); let sd = 3;
+    for (const e of $$('.pr:not(.big1)', sec)) { const box = e.parentElement, cs = getComputedStyle(box), size = parseFloat(cs.fontSize), bare = !!e.closest('.night'), br = e.closest('[data-brush]'), n = e.firstChild, t = n.data, col = box.closest('a, button') ? M.acc : M.ink; if (cs.display === 'none' || !e.getClientRects().length) continue;
+      for (const m of t.matchAll(/\S+/g)) { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const b = r.getBoundingClientRect(); if (!b.width) continue; const y = b.top + b.height * 900 / 1220, a = box.closest('a, button'); if (a) { const key = lines.get(a) || lines.set(a, []).get(a), l = key.find(l => Math.abs(l.y - y) < size * .4); if (l) { l.x1 = b.right; } else key.push({ x0: b.left, x1: b.right, y, size, bare }); }
+        if (br) { const nat = span(m[0], size), track = (b.width - nat) / m[0].length * 100 / size, T = bare ? bareS : S; T.write(m[0], b.left, y, size, { c: a ? M.ACC : M.INK, weight: +br.dataset.brush, dry: o.dry ?? .5, con: 1.25, track, seed: sd++, wander: .8, slant: .04 }); } else { const g = get(bare ? 'bare' : 'ink'); g.fillStyle = bare ? '#fff' : col; g.font = `${cs.fontWeight} ${size}px Brush, "Iowan Old Style", Palatino, serif`; g.fillText(m[0], b.left, y); if (bare) { g.lineWidth = .7; g.strokeStyle = '#fff'; g.strokeText(m[0], b.left, y); } } } }
+    // a link has a line brushed under it; a button has a loop drawn round it
+    for (const [a, ls] of lines) { const T = ls[0].bare ? bareS : S, c = ls[0].bare ? [9, 9, 9] : M.ACC; if (a.tagName === 'BUTTON') { const l = ls[0], x0 = l.x0 - l.size * .75, x1 = l.x1 + l.size * .75, cx = (x0 + x1) / 2, rx = (x1 - x0) / 2, cy = l.y - l.size * .27, ry = l.size * 1.02, p = []; for (let i = 0; i <= 18; i++) { const an = -2.5 + i / 18 * 6.75, sq = 1 / Math.pow(Math.pow(Math.abs(Math.cos(an)), 3.2) + Math.pow(Math.abs(Math.sin(an)), 3.2), 1 / 3.2); p.push([cx + Math.cos(an) * rx * sq * (1 + .02 * Math.sin(i)), cy + Math.sin(an) * ry * sq + Math.sin(an * .5 + 1) * ry * .10, .35 + .6 * Math.abs(Math.sin(i * .35 + .6))]); } T.stroke(p, { w: l.size * .17, c: a.dataset.ink ? INKS[a.dataset.ink] : c, dry: .75, seed: sd++ }); }
+      else for (const l of ls) { const d = (l.x1 - l.x0), y = l.y + l.size * .24; T.stroke([[l.x0 - l.size * .1, y + 1, .3], [l.x0 + d * .3, y - l.size * .02, .7], [l.x0 + d * .75, y + l.size * .03, .5], [l.x1 + l.size * .12, y - l.size * .02, .1]], { w: l.size * .13, c, dry: .9, seed: sd++ }); } }
+    return [cvs.ink && [cvs.ink.canvas, 0], cvs.bare && [cvs.bare.canvas, 1]].filter(Boolean); };
 
-const root = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const query = new URLSearchParams(location.search);
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-const absorb = (h, k = 1) => hex(h).map(v => -Math.log(Math.max(.02, v)) * k);
-const SUMI = '#15161d', INDIGO = '#22398f', MADDER = '#c21d3c', TEAL = '#0b7a80', OCHRE = '#dd9400', MOSS = '#4d7a2c', PLUM = '#7a2a86', SKY = '#1b8fd0';
+  // ---- the sheets
+  const at = (n, k) => { const b = $(n)?.getBoundingClientRect(); return b && b.width ? b : { left: W * .1, right: W * .6, top: H * .2, bottom: H * .5, width: W * .5, height: H * .3 }; };
+  const SCENES = band ? [bandScene()] : [
+    { spots: [[.93, .80, 1], [.10, .74, 0], [.60, .93, 2], [.95, .12, 1]], build(M, S) { const sun = new Sheet(), nm = new Sheet(), s = tall ? Math.min(W / 3.42, H / 4.4) : Math.min(W / 3.62, H / 2.06), x = tall ? W * .05 : (W - s * 3.3) / 2 + s * .10, y = tall ? H * .425 : H * .485; P.sun(sun, tall ? W * .69 : x + s * 2.62, tall ? H * .255 : y - s * .42, tall ? W * .31 : s * .56, { c: M.sun, k: .68 }); const dry = [.35, .45, .4, .5, .42, .4, .5, .42, .4, .6]; letters(nm, 'Pranav', x, y, s, { c: M.INK, dry, pace: .085 }); letters(nm, 'Garg', tall ? W * .23 : x + s * .92, tall ? y + s * 1.18 : y + s * .90, s * (tall ? 1.05 : .98), { c: M.INK, dry: [.5, .55, .42, .4, .45, .40], pace: .085 }); nm.isName = true; this.leak = [[x + s * .035, y + s * .11, 0, s * .026], [x + s * 2.80, y + s * .09, 2, s * .028], [tall ? W * .74 : x + s * 3.02, tall ? y + s * 1.52 : y + s * 1.18, 0, s * .020]]; return [sun, nm, S]; },
+      live(S, e) { const T = (e.t + 1.2) % 21, k = T / 13; if (k < 1) { const s = tall ? W * .30 : Math.min(W * .115, H * .19); P.crane(S, mix(-s * 1.1, W + s * 1.2, k), H * mix(tall ? .72 : .72, tall ? .12 : .13, Math.pow(k, 1.25)) + Math.sin(k * 9) * H * .012, s, Math.sin(e.t * 3.1) * .75 + .15, { c: e.M.INK, red: e.M.sun }); } } },
+    { spots: [[.55, .9, 1], [.86, .16, 2]], build(M, S) { const a = new Sheet(), c = M.INK, y = tall ? .62 : .60; P.sun(a, W * (tall ? .74 : .80), H * (tall ? .50 : .27), Math.min(W, H) * (tall ? .13 : .11), { c: M.sun, k: .55 }); P.hills(a, -20, W + 20, H * (y + .10), H * .40, { c, k: .13, seed: 2, peaks: tall ? [[.35, .8, .4]] : [[.52, .85, .16], [.78, 1, .19]], ridge: 0 }); P.hills(a, -20, W + 20, H * (y + .22), H * .34, { c, k: .28, seed: 5, peaks: tall ? [[.8, .9, .4]] : [[.90, 1, .18], [.66, .55, .12]] }); P.hills(a, -20, W + 20, H * 1.02, H * .28, { c, k: .66, seed: 8, peaks: tall ? [[.02, 1, .4]] : [[.05, 1, .24], [1, .75, .16]] }); P.pine(a, W * (tall ? .16 : .10), H * (tall ? .87 : .84), H * (tall ? .20 : .26), { c, lean: .5, seed: 3 }); if (!tall) P.pine(a, W * .965, H * .90, H * .19, { c, lean: -.6, seed: 5 }); P.boat(a, W * (tall ? .66 : .52), H * (tall ? .90 : .88), H * .035 + 8, { c }); for (const [u, v, l] of [[.42, .93, .16], [.60, .955, .22], [.50, .975, .14]]) a.stroke([[W * (u - l / 2), H * v, .1], [W * u, H * (v + .002), .7], [W * (u + l / 2), H * v, .1]], { w: H * .008, c: P.dim(c, .4), dry: 1 }); return [a, S]; },
+      live(S, e) { for (let i = 0; i < 9; i++) { const t = e.t * .035 + i * .027 + (i % 2) * .012, u = (t % 1.3) - .12; P.bird(S, W * u, H * (tall ? .44 : .47) - Math.sin(u * 2.6) * H * .13 + Math.abs(i - 4) * 9 + Math.sin(e.t + i * 2) * 3, H * .010 + 4 + (i % 3), .5 + .5 * Math.sin(e.t * 6.5 + i * 1.9), { c: e.M.INK }); } } },
+    { spots: [[.42, .93, 1]], sky: 1, build(M, S, B) { const a = new Sheet(), y = H * (tall ? .485 : .545), top = [], ft = [], n = 60, R = rng(5); for (let i = 0; i <= n; i++) { const u = i / n; top.push([mix(-60, W + 60, u), -H * .3]); ft.push([mix(-60, W + 60, u), y + H * (.030 * Math.sin(u * 5.2 + 1) + .016 * Math.sin(u * 13 + 2) + .005 * Math.sin(u * 41))]); } a.band(top, ft, { c: M.NIGHT, k: .84, soft: -.05, scale: H * .3 }); a.band(top.map((p, i) => [p[0], H * (.10 + .05 * Math.sin(i * .21))]), ft, { c: M.NIGHT, k: .30, soft: .5, side: .8, scale: H * .2 });
+        a.stroke(ft.map((p, i) => [p[0], p[1] + H * .02 + 2 * Math.sin(i), .5 + .4 * Math.sin(i * .3)]), { w: H * .05, c: M.NIGHT, k: .16, soft: .8 }); for (let i = 0; i < 90; i++) { const z = .6 + R() * R() * 2.6; P.disc(a, R() * W, R() * y * .93, z, { soft: -.1, resist: 1, k: .55 + .45 * R() }); } return [a, S, B]; },
+      live(S, e) { studio(S, e); } },
+    { spots: [[.62, .12, 0], [.46, .10, 1]], build(M, S) { const a = new Sheet(), R = tall ? Math.min(W * .40, H * .185) : Math.min(W * .195, H * .345), x = tall ? W * .30 : W * .215, y = tall ? H * .785 : H * .40; const f = [W * (tall ? .80 : .435), y + R * (tall ? 1.24 : 1.26), R * (tall ? .34 : .30)]; P.sun(a, tall ? W * .87 : W * .47, tall ? y - R * .62 : H * .37, R * .20, { c: M.sun, k: .55 }); a.band([[f[0] - f[2] * 1.6, f[1]], [f[0] - f[2] * .22, f[1] - f[2] * .95], [f[0] + f[2] * .18, f[1] - f[2] * .97], [f[0] + f[2] * 1.7, f[1]]], [[f[0] - f[2] * 1.6, f[1] + 9], [f[0] - f[2] * .3, f[1] + 9], [f[0] + f[2] * .3, f[1] + 9], [f[0] + f[2] * 1.7, f[1] + 9]], { c: M.SEA, k: .4, soft: -.05, side: -.8 }); P.breaker(a, x, y, R, { c: M.SEA, w1: W + 60 }); P.boat(a, W * (tall ? .74 : .52), y + R * (tall ? 1.62 : 1.60), R * .17 + 6, { c: M.INK }); return [a, S]; },
+      live(S, e) { const R = tall ? Math.min(W * .40, H * .185) : Math.min(W * .195, H * .345), x = tall ? W * .30 : W * .215, y = tall ? H * .785 : H * .40; for (let i = 0; i < 26; i++) { const r = rng(i * 7 + 3), v = r(), l = (e.t * (.25 + .2 * v) + r()) % 1, X = x + R * (.75 + .1 * r()) + R * (.2 + .55 * r()) * l, Y = y - R * (.72 - .5 * r()) - R * (.5 * r()) * l + R * 1.1 * l * l; S.stroke([[X, Y, 1], [X + 1, Y + 1 + l * 4, .7]], { w: R * (.010 + .022 * r()) * (1 - l * .5), c: e.M.SEA, dry: 0, step: 1, at: 0, take: 0, k: 1 - l * .6 }); } for (let i = 0; i < 4; i++) { const u = .10 + .05 * Math.sin(e.t * .4 + i), Y = y + R * (1.75 + i * .16); S.stroke([[W * (.42 + i * .13 + u * .3), Y, .1], [W * (.50 + i * .13 + u * .3), Y + Math.sin(e.t + i) * 3, .8], [W * (.60 + i * .12 + u * .3), Y, .1]], { w: R * .030, c: e.M.SEA, dry: .9, at: 0, take: 0, k: .6 }); } } },
+    { spots: [[.80, .5, 1], [.66, .9, 0]], build(M, S) { const a = new Sheet(); for (const [x, y, r, t] of tall ? [[.90, .70, .11, 2.2], [.72, .76, .07, .4], [.10, .955, .12, 5.4], [.95, .955, .08, 3.4]] : [[.93, .20, .085, 2.4], [.845, .115, .05, .4], [.965, .37, .045, 3.4], [.60, .955, .075, 5.4], [.52, .90, .04, 4.2], [.055, .93, .05, 5.9]]) P.pad(a, W * x, H * y, Math.max(W, H) * r * (tall ? .62 : 1) , t, { k: .46 }); if (!tall) lotus(a, W * .915, H * .185, H * .062, M); else lotus(a, W * .87, H * .69, W * .075, M); return [a, S]; }, live(S, e) { pond(S, e); } },
+    { spots: [[.90, .86, 1], [.47, .93, 0]], build(M, S) { const a = new Sheet(); if (tall) P.enso(a, W * .5, H * .285, W * .42, W * .085, { c: M.INK, dry: .16 }); else { const r = Math.min(H * .375, W * .235); P.enso(a, W * .265, H * .50, r, r * .225, { c: M.INK, dry: .20 }); } return [a, S]; },
+      live(S, e) { const s = Math.sin(e.t * .7) * .8 + Math.sin(e.t * 1.9) * .25 + clamp((pt.vx || 0) * .004, -2, 2), c = e.M.INK; if (tall) { P.bamboo(S, W * .95, H * 1.02, H * .44, 15, { c, sway: s * .7, seed: 2, lean: -.03, k: .24 }); P.sparrow(S, W * .70, H * .285 - W * .425, 34, { c, dir: -1, hop: Math.max(0, Math.sin(e.t * 1.3) - .92) * 14 }); P.seal(S, W * .88, H * .93, 40, { c: e.M.sun, at: 0 }); } else { P.bamboo(S, W * .895, H * 1.03, H * .94, H * .036, { c, sway: s * .5, seed: 6, lean: .02, k: .28, skip: [2, 3, 6] }); P.bamboo(S, W * .965, H * 1.03, H * .90, H * .046, { c, sway: s, seed: 2, lean: -.05, skip: [2, 3, 6] }); const r = Math.min(H * .375, W * .235); P.sparrow(S, W * .265 + r * .50, H * .5 - r * 1.045, H * .085, { c, dir: Math.sin(e.t * .37) > -.3 ? 1 : -1, hop: Math.max(0, Math.sin(e.t * 1.3) - .92) * 14 }); P.seal(S, W * .592, H * .36, H * .075, { c: e.M.sun, at: 0 }); } } },
+  ];
+  function lotus(S, x, y, s, M) { for (const [k, n, l] of [[.28, 7, 1.1], [.42, 5, .8]]) for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * 2.5 / n, b = [x + Math.cos(a) * s * l, y + Math.sin(a) * s * l * .9]; S.stroke([[x, y, .3], [mix(x, b[0], .55), mix(y, b[1], .5), 1], [b[0], b[1], .05]], { w: s * .46, soft: -.1, resist: 1, k: 1 }); S.stroke([[x, y, .3], [mix(x, b[0], .55), mix(y, b[1], .5), 1], [b[0], b[1], .05]], { w: s * .44, c: ink('#e0526e'), k, soft: -.3 }); } S.stroke([[x - s * .1, y - s * .05, 1], [x + s * .1, y - s * .05, 1]], { w: s * .2, c: GOLD, dry: 0 }); }
 
-// ------------------------------------------------------------------ paintings
-// The same brush that writes the lettering, following a formula instead of a letter.
-function brush(x, path, width, color, { seed = 1, dry = .3, alpha = .8, points = 26 } = {}) {
-  let top = 0; const P = []; for (let i = 0; i <= points; i++) top = Math.max(top, width(i / points)); for (let i = 0; i <= points; i++) { const t = i / points, [a, b] = path(t); P.push([a, b, width(t) / top]); } stroke(P, top, color, { seed, dry, alpha }).paint(x, Infinity);
-}
-const dot = (x, px, py, r, c, a = 1) => { x.globalAlpha = a; x.fillStyle = c; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); };
+  // ---- the studio: a bomb in the night, and the word game on the snow under it
+  // longer words are written smaller, so they never run into the picture below them
+  const snug = () => { const s = tall ? Math.min(W * .165, 72) : 0; for (const [q, max] of [['.night', H * (tall ? .5 : .56)], ['.snow', tall ? H * .775 - s * .66 : H * .985]]) { const e = $(q); if (!e) continue; e.style.fontSize = ''; const f = parseFloat(getComputedStyle(e).fontSize); for (let k = 1; k > .7 && e.getBoundingClientRect().bottom > max; ) e.style.fontSize = f * (k -= .03) + 'px'; } };
+  const board = () => { const n = 5, s = tall ? Math.min(W * .165, 72) : Math.min(W * .071, H * .125), x = tall ? W * .5 - s * 2.0 : W * .50, y = tall ? H * .775 : H * .765; return { s, at: i => [x + i * s * 1.06, y + Math.sin(i * 2.1) * s * .05], n, bomb: tall ? [W * .78, H * .345, Math.min(W * .175, H * .085)] : [W * .775, H * .30, H * .208], cat: tall ? [W * .66, H * .955, H * .125] : [W * .905, H * .955, H * .265], fizz: tall ? [W * .30, H * .957, H * .085] : [W * .475, H * .975, H * .125] }; };
+  // a tile is three pulls of a flat brush on paper wiped clean, and a line round it
+  const tile = (S, x, y, s, c, k, i, o) => { for (const [res, d] of [[1, .355], [0, .335]]) for (const v of [-.235, 0, .235]) S.stroke([[x - s * d, y + s * v + (i % 2) * 1.5, 1], [x, y + s * v, 1], [x + s * d, y + s * v - (i % 2) * 1.5, 1]], res ? { w: s * .40, soft: -.05, resist: 1, k: 1, flat: 1, seed: i + v, ...o } : { w: s * .36, c: P.dim(c, k), flat: 1, dry: .25, seed: i + v * 9, ...o }); };
+  function studio(S, e) { const b = board(), M = e.M, wd = TURNS[words.mode][Math.max(0, words.turn - (e.old ? 1 : 0)) % TURNS[words.mode].length], o = { at: 0, take: 0 }, g = clamp(words.gold); P.bomb(S, ...b.bomb, { t: fuse > 0 ? fuse : 0, at: -9 });
+    if (fuse > 0) for (let i = 0; i < 22; i++) { const r = rng(i * 13 + Math.floor(e.t * 22)), a = r() * TAU, l = b.bomb[2] * (.10 + .34 * r()), X = b.bomb[0] + b.bomb[2] * .476, Y = b.bomb[1] - b.bomb[2] * .524; S.stroke([[X + Math.cos(a) * l * .5, Y + Math.sin(a) * l * .5, .2], [X + Math.cos(a) * l, Y + Math.sin(a) * l, 1]], { w: 1.5 + 4 * r(), soft: -.05, resist: 1, k: 1, step: 2, ...o }); }
+    for (let i = 0; i < 5; i++) { const [x, y0] = b.at(i), on = i < wd.length, gr = on ? i < 3 ? 1 : smooth(.0, .7, words.grow - (i - 3) * .35) : 0, bob = Math.sin(e.t * 1.6 + i * 1.3) * b.s * .018 - Math.max(0, Math.sin((words.gold * 5 - i * .5))) * (words.gold > 0 && words.gold < 1 ? b.s * .22 : 0), y = y0 + bob; if (gr < 1) P.disc(S, x, y0, b.s * .40, { c: M.NIGHT, k: .05 + .02 * Math.sin(e.t * 2 + i), soft: .4, ...o, seed: i }); if (!gr) continue; const s = b.s * gr; P.disc(S, x + s * .05, y + s * .16, s * .47, { c: M.NIGHT, k: .13, soft: .7, ...o, seed: i }); tile(S, x, y, s, words.mode === 'CATER' || g > .5 ? GOLD : ink('#8fd0ee'), words.mode === 'CATER' || g > .5 ? .6 : .8, i, o); S.write(wd[i], x - span(wd[i], s * .72) * .5, y + s * .27, s * .72, { c: ink('#16244f', 1.1), dry: .2, weight: 1.15, seed: wd.charCodeAt(i), wander: .6, slant: 0, at: 0, pace: 0 }); }
+    const [cx, cy, cs] = b.cat, dx = pt.in ? pt.x - cx : Math.sin(e.t * .4) * 200 - 150, dy = pt.in ? pt.y - (cy - cs * .9) : 0, dl = Math.hypot(dx, dy) + 80, bl = e.still ? 0 : smooth(.97, 1, Math.sin(e.t * .9 + 1) * .5 + .5) * (Math.sin(e.t * 9) > -.2 ? 1 : 0), happy = words.gold > .15; const sn = (x, y, w0) => S.stroke([[x - w0, y, .2], [x, y + 3, 1], [x + w0 * 1.2, y, .2]], { w: w0 * .32, c: M.NIGHT, k: .16, soft: .7, ...o }); sn(cx + cs * .15, cy, cs * .55); P.cat(S, cx, cy, cs, { c: M.INK, tail: e.t * (happy ? 4 : 1.3), look: [dx / dl, dy / dl], blink: bl, happy, at: -9 }); const [fx, fy, fs] = b.fizz, go = smooth(0, 1, words.fishes) * (1 - smooth(5.2, 6.4, words.fishes)), X = mix(fx, cx - cs * (tall ? 1.05 : 1.0), go), hop = Math.abs(Math.sin(e.t * (go > 0 && go < 1 ? 9 : 2.2))) * (go > 0 && go < 1 ? 1 : .15); sn(X, fy, fs * .4); P.fizz(S, X, fy - hop * fs * .10, fs, { hop, fish: words.fishes > 0 && words.fishes < 5.2, at: -9, dir: words.fishes > 5.2 ? -1 : 1 }); }
 
-const EMBLEMS = {
-  // A horseshoe magnet, and a crowd of small figures standing along its field lines
-  magnet(x, s) {
-    const R = rng(7), cx = s * .5, cy = s * .33, r = s * .2, tilt = -.16; x.save(); x.translate(cx, cy); x.rotate(tilt);
-    const leg = side => t => { const L = .5; if (t < L) { const a = -Math.PI / 2 + side * (t / L) * Math.PI / 2; return [Math.cos(a) * r * 1.02, Math.sin(a) * r]; } return [side * r * 1.02, (t - L) / (1 - L) * r * 1.25]; };
-    brush(x, leg(-1), () => s * .15, MADDER, { seed: 3, dry: .3 }); brush(x, leg(1), () => s * .15, INDIGO, { seed: 5, dry: .3 });
-    for (const side of [-1, 1]) brush(x, t => [side * r * 1.02 + (t - .5) * s * .13, r * 1.34], () => s * .075, SUMI, { seed: 9 + side, dry: .05, points: 6 });
-    x.globalCompositeOperation = 'multiply'; const p = r * 1.02, y0 = r * 1.56, n = 560;
-    for (let i = 0; i < n; i++) { // figures, denser near the poles, each facing along the field
-      const side = R() < .5 ? -1 : 1, a = R() * Math.PI, d = s * (.03 + Math.pow(R(), .66) * .235), X = side * p + Math.cos(a) * d * .92, Y = y0 + Math.sin(a) * d; const e = q => { const dx = X - q * p, dy = Y - y0, k = Math.pow(dx * dx + dy * dy, 1.0) + 1; return [q * dx / k, q * dy / k]; };
-      const f = e(-1), g = e(1), th = Math.atan2(f[1] + g[1], f[0] + g[0]); const b = s * .0082 * (1.15 - d / s), c = R() < .12 ? MADDER : INDIGO; x.save(); x.translate(X, Y); x.rotate(th); dot(x, 0, 0, b * 1.25, c, .85); dot(x, b * 1.9, 0, b * .8, c, .85); x.restore();
-    } x.restore();
-  },
-  // Two dunes of sand, grain by grain, still being poured
-  sand(x, s) {
-    const R = rng(21), C = [MADDER, OCHRE, TEAL, PLUM, SKY]; x.save(); x.globalCompositeOperation = 'multiply'; const base = s * .9, peaks = [[.35, .5], [.7, .36]];
-    for (let i = 0; i < 15000; i++) { const X = R() * s, pk = peaks.map(([p, h]) => h * s - Math.abs(X - p * s) * .98 + Math.sin(X * .05) * s * .006), h = Math.max(...pk); if (h <= 0) continue; const y = R() * h, depth = (h - y) / s, band = Math.floor(depth * 11 + (R() - .5) * .35); dot(x, X, base - y, s * (.0022 + R() * .0026), C[((band % 5) + 5) % 5], .62); }
-    for (let i = 0; i < 900; i++) { const w = R() < .6 ? 0 : 1, [p, h] = peaks[w], t = R(), top = base - h * s, y = top * Math.pow(t, .8); dot(x, p * s + (R() + R() + R() - 1.5) * s * (.012 + .03 * t), y, s * (.002 + R() * .003), C[R() * 5 | 0], .8); }
-    x.restore();
-  },
-  // The app's own mark is an open ring with a stone inside. Painted, it is an ensō.
-  enso(x, s) {
-    const c = s * .5, r = s * .34, a0 = -1.02, sweep = -5.05; x.save();
-    brush(x, t => { const a = a0 + sweep * t, k = r * (1 + .02 * Math.sin(t * 7)); return [c + Math.cos(a) * k, c + Math.sin(a) * k]; }, t => s * (.15 - .055 * t), TEAL, { seed: 12, dry: .82, points: 60 });
-    brush(x, t => { const a = a0 + sweep * t * .5, k = r * .985; return [c + Math.cos(a) * k, c + Math.sin(a) * k]; }, () => s * .06, SUMI, { seed: 14, dry: 1, alpha: .34, points: 40 });
-    const d = (pts, col, a) => { x.globalCompositeOperation = 'multiply'; x.globalAlpha = a; x.fillStyle = col; x.beginPath(); pts.forEach(([X, Y], i) => x[i ? 'lineTo' : 'moveTo'](c + X * s, c + Y * s)); x.fill(); };
-    d([[0, -.135], [-.085, 0], [0, 0]], TEAL, .35); d([[0, -.135], [.085, 0], [0, 0]], TEAL, .6); d([[-.085, 0], [0, 0], [0, .135]], TEAL, .7); d([[.085, 0], [0, 0], [0, .135]], SUMI, .75);
-    x.globalAlpha = 1; dot(x, c + r * .82, c - r * .78, s * .05, OCHRE, .95); x.restore();
-  },
-  // A voice, spreading: one touch of the brush and five breaths out from it
-  voice(x, s) {
-    const c = [s * .2, s * .56]; brush(x, t => [c[0] - s * .05 + t * s * .1, c[1] - s * .05 + t * s * .1], t => s * .17 * (.6 + .4 * Math.sin(Math.PI * t)), SUMI, { seed: 4, dry: .1, points: 6 });
-    [[.2, INDIGO, .06], [.33, TEAL, .075], [.47, MADDER, .06], [.6, INDIGO, .09], [.73, SUMI, .05]].forEach(([r, col, w], i) => brush(x, t => { const a = -1.02 + i * .03 + t * (1.78 + i * .04), k = s * r * (1 + .018 * Math.sin(t * 9 + i)); return [c[0] + Math.cos(a) * k, c[1] + Math.sin(a) * k]; }, t => s * w * (1.05 - .55 * t), col, { seed: 40 + i, dry: .7 + i * .06, points: 40 }));
-  },
-  // A page in the same hand: the opening of whatever I wrote last
-  page(x, s, el) {
-    const size = s * .078, C = [SUMI, SUMI, INDIGO, SUMI, PLUM]; x.save(); x.translate(s * .5, s * .5); x.rotate(-.045); x.translate(-s * .5, -s * .5);
-    lines((el.dataset.words || '').replace(/\s+/g, ' '), size, s * .9).slice(0, 10).forEach((t, i) => paintAll(x, script(t, s * .06, s * (.12 + i * .092), size, C[(i * 7 >> 1) % 5], { seed: 60 + i, dry: .5 }))); x.restore();
-  },
-  // A quill, barb by barb, and the line it has just written
-  quill(x, s) {
-    const R = rng(33), A = [.36, .74], B = [.68, .07]; const at = t => { const u = 1 - t; return [(u * u * A[0] + 2 * u * t * .43 + t * t * B[0]) * s, (u * u * A[1] + 2 * u * t * .34 + t * t * B[1]) * s]; };
-    x.save(); x.globalCompositeOperation = 'multiply'; x.lineCap = 'round';
-    for (const side of [-1, 1]) for (let i = 0; i < 520; i++) { const t = .2 + .8 * (i / 520), p = at(t), q = at(Math.min(1, t + .01)), th = Math.atan2(q[1] - p[1], q[0] - p[0]), len = s * .17 * Math.pow(Math.sin(Math.PI * Math.pow(clamp((t - .2) / .8), .62)), .75) * (side < 0 ? 1 : .72) * (.9 + R() * .14); if ((side < 0 && t > .5 && t < .53) || (side > 0 && t > .36 && t < .385)) continue;
-      const a = th + side * (.62 - .22 * t); x.globalAlpha = .34 + R() * .3; x.strokeStyle = i % 9 ? INDIGO : TEAL; x.lineWidth = s * .0022 * (1 + R()); x.beginPath(); x.moveTo(...p); x.quadraticCurveTo(p[0] + Math.cos(a) * len * .5, p[1] + Math.sin(a) * len * .5, p[0] + Math.cos(a - side * .28) * len, p[1] + Math.sin(a - side * .28) * len); x.stroke(); }
-    x.restore(); brush(x, t => at(t * .97), t => s * (.019 - .012 * t), SUMI, { seed: 2, dry: .05 });
-    brush(x, t => [s * (.36 + t * .52 + Math.sin(t * 17) * .032 * (1 - t)), s * (.76 + .07 * Math.sin(t * 17 + 1.4) * (1 - t * .75) + .05 * t)], t => s * (.026 * (1.05 - t) + .006), OCHRE, { seed: 8, dry: .3, points: 80 });
-  },
-};
+  // ---- the pond: fish that turn from the hand and come to a drop of ink
+  const fish = Array.from({ length: 6 }, (_, i) => { const r = rng(i * 17 + 5); return { x: .55 + .4 * r(), y: .2 + .7 * r(), a: r() * TAU, v: .05, k: [1, 0, 3, 2, 1, 0][i], z: .8 + .45 * r(), w: r() * 9, trail: null, r }; }); let food = null;
+  function pond(S, e) { const L = tall ? H * .155 : Math.min(W * .15, H * .235), home = tall ? [W * .5, H * .81, W * .40, H * .12] : [W * .755, H * .56, W * .19, H * .33], pack = Math.max(1, Math.round(e.dt / .035)); fish.forEach((f, i) => { if (tall && i > 3) return; if (!f.trail || f.W !== W) { f.W = W; const a = i / (tall ? 4 : 6) * TAU; f.px = home[0] + Math.cos(a) * home[2] * .75; f.py = home[1] + Math.sin(a) * home[3] * .75; f.a = a + 1.9; f.trail = Array.from({ length: 26 }, (_, j) => [f.px - Math.cos(f.a) * j * L * f.z / 24, f.py - Math.sin(f.a) * j * L * f.z / 24]); f.v = 0; }
+      const dt = e.dt / pack; for (let n = 0; n < pack; n++) { let tx = home[0] + Math.cos(e.t * .16 + i * 1.05) * home[2], ty = home[1] + Math.sin(e.t * .16 * (i % 2 ? 1.0 : 1.3) + i * 1.05) * home[3], sp = L * .34; if (food && food.t < 7) { tx = food.x + Math.cos(i * 1.3) * L * .3; ty = food.y + Math.sin(i * 1.3) * L * .3; sp = L * .8; } let turn = Math.atan2(ty - f.py, tx - f.px) - f.a; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); const d = pt.in && !food ? Math.hypot(pt.x - f.px, pt.y - f.py) : 1e9; if (d < L * .8) { let aw = Math.atan2(f.py - pt.y, f.px - pt.x) - f.a; aw = Math.atan2(Math.sin(aw), Math.cos(aw)); turn = aw * 2.4; sp = L * 1.5; } f.v += (sp - f.v) * Math.min(1, dt * 2.2); f.a += clamp(turn, -1.5, 1.5) * dt * (.7 + f.v / L * .9); f.w += dt * (3 + f.v / L * 11); const wa = f.a + Math.sin(f.w) * .20; f.px += Math.cos(wa) * f.v * dt; f.py += Math.sin(wa) * f.v * dt; const T = f.trail; T[0] = [f.px, f.py]; const seg = L * f.z / 25; for (let j = 1; j < T.length; j++) { const a = T[j - 1], b = T[j], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; b[0] = a[0] + (b[0] - a[0]) / l * seg; b[1] = a[1] + (b[1] - a[1]) / l * seg; } }
+      P.koi(S, f.trail.filter((_, j) => j % 3 === 0 || j === 25), L * f.z, { c: e.M.INK, red: i === 5 ? GOLD : e.M.sun, kind: f.k, wag: f.w - 2 }); }); if (food && (food.t += e.dt) > 7) food = null; }
 
-// ------------------------------------------------------------------ the paper: long kozo fibres, laid down at random
-function paperTile() {
-  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), R = rng(4); x.fillStyle = 'rgb(128,40,0)'; x.fillRect(0, 0, S, S);
-  const fibre = (n, len, w, a, col) => { for (let i = 0; i < n; i++) { let px = R() * S, py = R() * S, th = R() * 7; const l = len * (.4 + R()), k = (R() - .5) * .06; const pts = []; for (let j = 0; j < l; j += 9) { pts.push([px, py]); th += k + (R() - .5) * .16; px += Math.cos(th) * 9; py += Math.sin(th) * 9; } x.strokeStyle = col(R()); x.globalAlpha = a * (.3 + R() * .7); x.lineWidth = w * (.5 + R());
-    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { if (pts.every(([a1, b1]) => a1 + ox < -4 || a1 + ox > S + 4 || b1 + oy < -4 || b1 + oy > S + 4)) continue; x.beginPath(); pts.forEach(([a1, b1], q) => x[q ? 'lineTo' : 'moveTo'](a1 + ox, b1 + oy)); x.stroke(); } } };
-  fibre(2600, 90, .8, .34, r => r < .5 ? 'rgb(170,150,0)' : 'rgb(88,20,0)'); fibre(420, 330, 1.3, .5, r => r < .62 ? 'rgb(200,235,0)' : 'rgb(70,150,0)'); fibre(46, 260, 2.4, .5, () => 'rgb(214,255,0)');
-  for (let i = 0; i < 90; i++) { x.globalAlpha = .5; x.fillStyle = 'rgb(60,60,200)'; x.beginPath(); x.ellipse(R() * S, R() * S, 1 + R() * 2.4, .5 + R(), R() * 7, 0, 7); x.fill(); }
-  return c;
-}
+  // ---- the strip along the top of the other pages
+  function bandScene() { const post = document.body.classList.contains('post'), lost = !!$('.lost, .page-404') || /404|not found/i.test(document.title); return { spots: [[.3, .3, 1], [.62, .35, 2], [.82, .25, 0]], build(M, S) { const a = new Sheet(), c = M.INK; if (lost) { W < 600 ? P.dots(a, W * .70, H * .52, H * .17, 18, H * .02, { c }) : P.dots(a, W * .72, H * .4, H * .3, 26, H * .03, { c }); } else if (post) { P.sun(a, W * .80, H * .42, H * .17, { c: M.sun, k: .55 }); P.hills(a, -20, W + 20, H * .92, H * .5, { c, k: .14, seed: 4, peaks: [[.55, .8, .2]], ridge: 0 }); } else { P.sun(a, W * .70, H * .36, H * .15, { c: M.sun, k: .6 }); P.hills(a, -20, W + 20, H * .80, H * .62, { c, k: .15, seed: 2, peaks: [[.40, .9, .14], [.82, 1, .16]], ridge: 0 }); P.hills(a, -20, W + 20, H * .98, H * .52, { c, k: .32, seed: 5, peaks: [[.62, .8, .12], [.95, 1, .14]] }); if (W > 600) P.pine(a, W * .93, H * .86, H * .42, { c, lean: -.6, seed: 5 }); } return [a, S]; }, live(S, e) { const c = e.M.INK; if (lost) P.cat(S, W * (W < 600 ? .70 : .72), H * .90, H * (W < 600 ? .42 : .56), { c, tail: e.t * 1.3, look: pt.in ? [clamp((pt.x - W * .72) / 200, -1, 1), clamp((pt.y - H * .4) / 200, -1, 1)] : [Math.sin(e.t * .5), 0], at: -9 }); else if (post) { const s = Math.sin(e.t * .7) * .8 + Math.sin(e.t * 1.9) * .25; const up = W < 600 ? .47 : 1; P.bamboo(S, W * .93, H * 1.05, H * 1.3 * up, H * (W < 600 ? .05 : .06), { c, sway: s, seed: 2, lean: -.05 }); P.bamboo(S, W * .87, H * 1.05, H * 1.2 * up, H * .045, { c, sway: s * .5, seed: 6, k: .3 }); } else for (let i = 0; i < 7; i++) { const u = ((e.t * .03 + i * .024) % 1.3) - .1; P.bird(S, W * u, H * .34 - Math.sin(u * 2.6) * H * .12 + Math.abs(i - 3) * 8, 7 + (i % 3) * 2, .5 + .5 * Math.sin(e.t * 6.5 + i * 1.9), { c }); } } }; }
 
-// ------------------------------------------------------------------ shaders
-const VS = `#version 300 es
-in vec2 a; out vec2 uv; void main(){ uv=a*.5+.5; gl_Position=vec4(a,0.,1.); }`;
-const LIB = `#version 300 es
-precision highp float; precision highp sampler2D; in vec2 uv; out vec4 o; uniform float asp;
-float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
-float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*vn(p); p=mat2(1.6,1.2,-1.2,1.6)*p+9.; a*=.5; } return s; }
-vec3 A(sampler2D t,vec2 u,float l){ return -log(clamp(textureLod(t,u,l).rgb,.02,1.)); }
-// Where the fibres let go of the ink first, and where they take it up first.
-float hold(vec2 u,float s){ vec2 p=u*vec2(asp,1.); float n=.62*fbm(p*3.1+4.)+.38*fbm(p*13.); n=clamp((n-.2)*1.6,0.,1.); return smoothstep(n,n+.24,s*1.24); }
-`;
-const FS = {
-  vel: LIB + `uniform sampler2D uV,uD,uTo; uniform vec2 px; uniform float dt,uT,uPow,uGather,uDir,uDrag; uniform int uFlow; uniform vec4 uPoke[4]; uniform vec2 uPush[4];
-vec2 curl(vec2 p){ float e=.02; float a=vn(p+vec2(0,e)),b=vn(p-vec2(0,e)),c=vn(p+vec2(e,0)),d=vn(p-vec2(e,0)); return vec2(a-b,d-c)/(2.*e); }
-void main(){
-  vec2 c=uv-dt*texture(uV,uv).xy*vec2(1./asp,1.); vec2 v=texture(uV,c).xy*exp(-dt*uDrag);
-  vec2 p=(uv-.5)*vec2(asp,1.);
-  if(uPow>.001){
-    vec2 w=curl(p*2.3+vec2(0.,uT*.11))*.085+curl(p*5.1-vec2(uT*.13,0.))*.034, f=w;
-    if(uFlow==1){ vec2 a=p-vec2(-.3,0.),b=p-vec2(.3,0.); f=.5*w+.075*(a/(dot(a,a)+.03)-b/(dot(b,b)+.03))*1.1; }
-    else if(uFlow==2){ float k=dot(texture(uD,uv).rgb,vec3(.33)); f=w*.9+vec2(0.,-.42*min(k,1.6)*(.5+fbm(vec2(p.x*9.,3.)))+.05); }
-    else if(uFlow==3){ float r=length(p); f=.45*w+vec2(-p.y,p.x)/(r+.04)*(.62*smoothstep(0.,.16,r)*exp(-r*r*2.2))-p*.03; }
-    else if(uFlow==4){ float k=sin(uT*.5)>0.?1.:0.; f=.4*w+mix(vec2(0.,.34*sin(p.x*21.)),vec2(.34*sin(p.y*17.+1.),0.),k); }
-    else if(uFlow==5){ f=w*1.7+vec2(.05*sin(p.y*7.+uT*.3),.03*cos(p.x*5.)); }
-    v+=(f*(1.+uDir*.6)*min(uPow,2.2)-v)*(1.-exp(-dt*2.4))*min(1.,uPow);
-  }
-  if(uGather>.001){ vec2 e=vec2(.014/asp,.014); float l=5.; vec2 g=vec2(dot(A(uTo,uv+vec2(e.x,0.),l)-A(uTo,uv-vec2(e.x,0.),l),vec3(1)),dot(A(uTo,uv+vec2(0.,e.y),l)-A(uTo,uv-vec2(0.,e.y),l),vec3(1))); v+=g*uGather*dt*2.2; }
-  for(int i=0;i<4;i++){ vec4 k=uPoke[i]; if(k.z<=0.) continue; vec2 d=(uv-k.xy)*vec2(asp,1.); v+=uPush[i]*exp(-dot(d,d)/(k.z*k.z)); }
-  vec2 b=smoothstep(vec2(0.),px*2.,uv)*smoothstep(vec2(0.),px*2.,1.-uv); o=vec4(v*(.5+.5*b.x*b.y),0.,1.); }`,
-  div: LIB + `uniform sampler2D uV,uD; uniform vec2 px; uniform vec4 uDrop[4]; uniform sampler2D uFrom; uniform float uS0,uS1;
-void main(){ float l=texture(uV,uv-vec2(px.x,0.)).x,r=texture(uV,uv+vec2(px.x,0.)).x,b=texture(uV,uv-vec2(0.,px.y)).y,t=texture(uV,uv+vec2(0.,px.y)).y; float d=.5*(r-l+t-b);
-  for(int i=0;i<4;i++){ vec4 k=uDrop[i]; if(k.w==0.) continue; float q=length((uv-k.xy)*vec2(asp,1.)); d-=k.w*px.y*smoothstep(k.z*1.05,k.z*.6,q); }
-  float lift=max(0.,hold(uv,uS0)-hold(uv,uS1)); if(lift>0.) d-=min(.012,lift*dot(A(uFrom,uv,2.),vec3(.05)))*.35; o=vec4(d,0,0,1); }`,
-  prs: LIB + `uniform sampler2D uP,uDv; uniform vec2 px; void main(){ if(any(lessThan(uv,px))||any(greaterThan(uv,1.-px))){ o=vec4(0,0,0,1); return; } o=vec4((texture(uP,uv-vec2(px.x,0.)).r+texture(uP,uv+vec2(px.x,0.)).r+texture(uP,uv-vec2(0.,px.y)).r+texture(uP,uv+vec2(0.,px.y)).r-texture(uDv,uv).r)*.25,0,0,1); }`,
-  sub: LIB + `uniform sampler2D uP,uV; uniform vec2 px; void main(){ vec2 g=.5*vec2(texture(uP,uv+vec2(px.x,0.)).r-texture(uP,uv-vec2(px.x,0.)).r,texture(uP,uv+vec2(0.,px.y)).r-texture(uP,uv-vec2(0.,px.y)).r); o=vec4(texture(uV,uv).xy-g,0,1); }`,
-  dye: LIB + `uniform sampler2D uV,uD,uFrom; uniform vec2 px; uniform float dt,uFade,uS0,uS1; uniform vec4 uDrop[4]; uniform vec4 uCol[4];
-vec4 cub(vec2 u){ vec2 s=1./px,p=u*s-.5,f=fract(p); p=floor(p); vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,t0=(p-.5)*px,t3=(p+2.5)*px,t=(p+.5+w2/w)*px;
-  vec4 r=texture(uD,vec2(t.x,t0.y))*w.x*w0.y+texture(uD,vec2(t0.x,t.y))*w0.x*w.y+texture(uD,t)*w.x*w.y+texture(uD,vec2(t3.x,t.y))*w3.x*w.y+texture(uD,vec2(t.x,t3.y))*w.x*w3.y;
-  vec4 a=texture(uD,(p+.5)*px),b=texture(uD,(p+vec2(1.5,.5))*px),c=texture(uD,(p+vec2(.5,1.5))*px),d=texture(uD,(p+1.5)*px); return clamp(r,min(min(a,b),min(c,d)),max(max(a,b),max(c,d))); }
-void main(){ vec2 c=uv-dt*texture(uV,uv).xy*vec2(1./asp,1.); vec4 d=(c.x<0.||c.y<0.||c.x>1.||c.y>1.)?vec4(0):cub(c); d*=exp(-dt*uFade*vec4(1.05,1.,.96,1.));
-  float lift=max(0.,hold(uv,uS0)-hold(uv,uS1)); if(lift>0.){ vec3 k=A(uFrom,uv,.6); d.rgb+=k*lift; }
-  for(int i=0;i<4;i++){ vec4 k=uDrop[i]; if(k.w==0.) continue; vec2 q=(uv-k.xy)*vec2(asp,1.); float r=length(q)*(1.+.09*(vn(q*70.+k.xy*40.)-.5)); d.rgb=mix(d.rgb,uCol[i].rgb,smoothstep(k.z,k.z*.86,r)*uCol[i].a); }
-  o=vec4(clamp(d.rgb,0.,6.),1.); }`,
-  show: LIB + `uniform sampler2D uD,uV,uA,uB,uPaper; uniform float uSA,uSB,uPx; uniform vec2 px,uRes;
-float fib;
-vec3 writ(sampler2D t,float s){ if(s<=.001) return vec3(0); float m=hold(uv,s); vec2 p=uv*vec2(asp,1.); vec2 w=vec2(fbm(p*9.+2.),fbm(p*9.+31.))-.47; w=(w+.35*(vec2(vn(p*60.),vn(p*60.+9.))-.5))*vec2(1./asp,1.); float u=1.-m, l=u*4.6;
-  vec3 k=vec3(A(t,uv+w*u*.075,l).r,A(t,uv+w*u*.056,l).g,A(t,uv+w*u*.040,l).b)*(1.-.35*u);
-  vec3 b2=A(t,uv+w*.0025,2.6); vec3 e=clamp(1.-b2/max(k,vec3(.05)),0.,1.); k*=mix(.80,1.16,smoothstep(.05,.62,e.g))*(.90+.22*fib+.12*(vn(p*7.)-.5));
-  vec3 halo=vec3(A(t,uv+w*.030,4.4).r*.115,A(t,uv+w*.020,3.9).g*.075,A(t,uv+w*.013,3.4).b*.055)*(.35+1.3*fib); return k*m+halo*m*smoothstep(.55,1.,m); }
-void main(){ vec2 v=texture(uV,uv).xy; vec3 d=texture(uD,uv).rgb; float wet=clamp(dot(d,vec3(.5))+length(v)*3.,0.,1.);
-  vec2 q=uv*uRes/uPx/1024.+v*.012*wet; vec4 t=texture(uPaper,q); fib=t.g; float e=.8/1024.; float rl=texture(uPaper,q+vec2(e,-e)).r-texture(uPaper,q-vec2(e,-e)).r;
-  vec3 paper=vec3(.958,.962,.956)+(t.r-.5)*vec3(.052,.052,.058)+rl*.075*(1.-.5*wet)-t.b*vec3(.10,.14,.20); paper-=.022*(fbm(uv*vec2(asp,1.)*2.2)-.5);
-  vec3 ink=writ(uA,uSA)+writ(uB,uSB);
-  vec2 g=vec2(dot(texture(uD,uv+vec2(px.x*1.5,0.)).rgb-texture(uD,uv-vec2(px.x*1.5,0.)).rgb,vec3(.33)),dot(texture(uD,uv+vec2(0.,px.y*1.5)).rgb-texture(uD,uv-vec2(0.,px.y*1.5)).rgb,vec3(.33)));
-  float rim=clamp(length(g)*1.4,0.,.6); d*=1.+rim*.55; d*=.93+.18*fib;
-  vec3 c=paper*(1.-.018*wet)*exp(-d-ink);
-  vec3 n=normalize(vec3(-g*1.8,1.)); float s=pow(max(0.,dot(n,normalize(vec3(-.35,.55,.9)))),46.); c+=s*.055*wet*smoothstep(.02,.25,length(g));
-  o=vec4(c+(h1(gl_FragCoord.xy)-.5)/255.,1.); }`,
-};
+  // ---- keeping sheets ready
+  const spec = (i, m = mood) => { const key = i + '/' + m; let s = cache.get(key); if (!s) { const M = MOODS[m], S = new Sheet(), B = new Sheet(), was = mood; mood = m; const sc = SCENES[i], tx = secs[i] ? write(secs[i], S, B, {}) : []; for (const p of B.parts) p.add = 2; const sheets = sc.build(M, S, B); mood = was; for (const h of sheets) h.T = 1e6; s = { i, m, key, sheets, words: tx, live: sc.live, name: sheets.find(h => h.isName) }; cache.set(key, s); } return s; };
+  const put = (slot, s) => { if (slots[slot] === s) return; const other = slot === 'A' ? 'B' : 'A'; if (slots[other] === s) { w.trade(); [slots.A, slots.B] = [slots.B, slots.A]; return; } w.layer(slot, s.sheets, 1e6, s.words); w[slot === 'A' ? 'liveA' : 'liveB'] = 0; slots[slot] = s; };
+  const alive = (slot, dt) => { const s = slots[slot]; if (!s?.live) return; const S = live[slot].clear(); s.live(S, { t: time, dt, M: MOODS[s.m], old: flight?.blast && slot === 'A', still: still || pinned && !q.has('u') }); S.T = 1e6; w.layer('L' + slot, [S], 1e6); };
 
-// ------------------------------------------------------------------ the bath
-class Bath {
-  constructor(cv) {
-    const gl = this.gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); this.cv = cv; if (!gl) throw new Error('no webgl2');
-    if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('no float targets');
-    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.P = {}; const pend = []; for (const k in FS) { const p = gl.createProgram(), s = []; for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS[k]]]) { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(p, sh); s.push(sh); } gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); pend.push([k, p, s]); }
-    for (const [k, p, s] of pend) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(k + ': ' + s.map(x => gl.getShaderInfoLog(x)).join('') + gl.getProgramInfoLog(p)); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[a] = gl.getUniformLocation(p, a); } this.P[k] = { p, u }; }
-    this.paper = this.texture(paperTile(), gl.REPEAT); this.blank = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.blank); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); gl.generateMipmap(gl.TEXTURE_2D);
-    this.time = 0; this.drops = []; this.pokes = [];
-  }
-  texture(src, wrap) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const s of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, s, wrap || gl.CLAMP_TO_EDGE); return t; }
-  target(w, h, f, fmt) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, f, w, h, 0, fmt, gl.HALF_FLOAT, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); const b = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('framebuffer'); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return { t, b, w, h }; }
-  free(x) { const gl = this.gl; for (const q of [].concat(x || [])) { gl.deleteTexture(q.t); gl.deleteFramebuffer(q.b); } }
-  size(w, h, dpr, detail) {
-    const gl = this.gl; this.W = w; this.H = h; this.asp = w / h; this.dpr = dpr; this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
-    const s = detail < .7 ? 144 : 208, sw = Math.round(s * Math.max(1, this.asp)), sh = Math.round(s * Math.max(1, 1 / this.asp)), k = Math.min(1.25, dpr, 1500 / Math.max(w, h)) * detail, dw = Math.round(w * k), dh = Math.round(h * k);
-    this.free([].concat(this.v || [], this.d || [], this.p || [], this.dv || [])); this.v = [0, 1].map(() => this.target(sw, sh, gl.RG16F, gl.RG)); this.p = [0, 1].map(() => this.target(sw, sh, gl.R16F, gl.RED)); this.dv = this.target(sw, sh, gl.R16F, gl.RED); this.d = [0, 1].map(() => this.target(dw, dh, gl.RGBA16F, gl.RGBA));
-  }
-  run(name, out, tex, set) { const gl = this.gl, { p, u } = this.P[name]; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, out ? out.b : null); gl.viewport(0, 0, out ? out.w : this.cv.width, out ? out.h : this.cv.height); let i = 0; for (const k in tex) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[k]); gl.uniform1i(u[k], i++); } gl.uniform1f(u.asp, this.asp); set && set(gl, u); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-  drop(x, y, color, r = .02, rate = 15, life = .3) { if (this.drops.length > 3) this.drops.shift(); this.drops.push({ x, y, c: color, r, rate, life }); }
-  poke(x, y, vx, vy, r = .06) { if (this.pokes.length < 4) this.pokes.push({ x, y, vx, vy, r }); }
-  step(dt, s) {
-    const V = this.v, D = this.d, P = this.p, px = [1 / V[0].w, 1 / V[0].h], dx = [1 / D[0].w, 1 / D[0].h]; this.time += dt; const dr = new Float32Array(16), dc = new Float32Array(16), pk = new Float32Array(16), pu = new Float32Array(8);
-    this.drops.forEach((q, i) => { dr.set([q.x, q.y, q.r, q.rate], i * 4); dc.set(q.c ? [...q.c, 1] : [0, 0, 0, 1], i * 4); }); this.pokes.forEach((q, i) => { pk.set([q.x, q.y, q.r, 0], i * 4); pu.set([q.vx, q.vy], i * 2); });
-    this.run('vel', V[1], { uV: V[0].t, uD: D[0].t, uTo: s.to || this.blank }, (gl, u) => { gl.uniform2f(u.px, ...px); gl.uniform1f(u.dt, dt); gl.uniform1f(u.uT, this.time); gl.uniform1f(u.uPow, s.power); gl.uniform1f(u.uGather, s.gather); gl.uniform1f(u.uDir, s.dir); gl.uniform1f(u.uDrag, s.drag); gl.uniform1i(u.uFlow, s.flow); gl.uniform4fv(u.uPoke, pk); gl.uniform2fv(u.uPush, pu); });
-    this.run('div', this.dv, { uV: V[1].t, uD: D[0].t, uFrom: s.from || this.blank }, (gl, u) => { gl.uniform2f(u.px, ...px); gl.uniform4fv(u.uDrop, dr); gl.uniform1f(u.uS0, s.s0); gl.uniform1f(u.uS1, s.s1); });
-    for (let i = 0; i < 18; i++) { this.run('prs', P[1], { uP: P[0].t, uDv: this.dv.t }, (gl, u) => gl.uniform2f(u.px, ...px)); P.reverse(); }
-    this.run('sub', V[0], { uP: P[0].t, uV: V[1].t }, (gl, u) => gl.uniform2f(u.px, ...px));
-    this.run('dye', D[1], { uV: V[0].t, uD: D[0].t, uFrom: s.from || this.blank }, (gl, u) => { gl.uniform2f(u.px, ...dx); gl.uniform1f(u.dt, dt); gl.uniform1f(u.uFade, s.fade); gl.uniform1f(u.uS0, s.s0); gl.uniform1f(u.uS1, s.s1); gl.uniform4fv(u.uDrop, dr); gl.uniform4fv(u.uCol, dc); }); D.reverse();
-    this.pokes.length = 0; for (const q of this.drops) q.life -= dt; this.drops = this.drops.filter(q => q.life > 0);
-  }
-  show(a, sa, b, sb) { this.run('show', null, { uD: this.d[0].t, uV: this.v[0].t, uA: a || this.blank, uB: b || this.blank, uPaper: this.paper }, (gl, u) => { gl.uniform1f(u.uSA, a ? sa : 0); gl.uniform1f(u.uSB, b ? sb : 0); gl.uniform1f(u.uPx, this.dpr); gl.uniform2f(u.px, 1 / this.d[0].w, 1 / this.d[0].h); gl.uniform2f(u.uRes, this.cv.width, this.cv.height); }); }
-}
+  const N = SCENES.length, stops = () => secs.map((s, i) => i === N - 1 ? root.scrollHeight - VH : s.offsetTop), scrollU = () => { if (band) return 0; const y = scrollY, st = stopsNow; let i = 0; while (i < N - 2 && y >= st[i + 1]) i++; return clamp(i + (y - st[i]) / Math.max(1, st[i + 1] - st[i]), 0, N - 1); }; let stopsNow = [0];
+  const fit = () => { const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return false; W = cw; H = ch; VH = innerHeight; tall = W / H < .95; root.classList.toggle('tall', tall); const k = Math.min(Math.min(devicePixelRatio || 1, 2.5), Math.sqrt(CAPS[pinned ? 0 : level] / (W * H))); w.setQuick(q.has('quick') || !pinned && level > 1); w.size(W, H, k); root.classList.toggle('coarse', k < .85); slots = { A: null, B: null }; cache.clear(); if (!band) { snug(); stopsNow = stops(); } return true; };
+  const here = i => { if (here.now === i) return; here.now = i; secs.forEach((s, j) => s.classList.toggle('here', j === i)); root.classList.toggle('dark', !!SCENES[i]?.sky); };
+  const theme = () => { const M = MOODS[mood]; root.style.setProperty('--ink', M.ink); root.style.setProperty('--link', M.acc); w.tint = M.tint; w.fall = M.fall; };
 
-// ------------------------------------------------------------------ writing a sheet
-// Lettering takes its size and width from the page, so the brush writes wherever the layout puts it.
-function letters(el) { const text = el.textContent.replace(/\s+/g, ' ').trim(), w = el.clientWidth, set = parseFloat(getComputedStyle(el).fontSize), size = Math.min(set, set * w / Math.max(...text.split(' ').map(t => measure(t, set) + set * .06))), L = lines(text, size, w), lh = size * 1.0; return { size, L, lh, h: L.length * lh + size * .22 }; }
-const makeRoom = els => { const m = els.map(letters); els.forEach((e, i) => { e.style.height = m[i].h + 'px'; }); };
-function strokesFor(scene) { const pin = scene.pin.getBoundingClientRect(), out = []; for (const el of scene.el.querySelectorAll('[data-ink]')) { const r = el.getBoundingClientRect(), { size, L, lh } = letters(el); L.forEach((t, i) => out.push(...script(t, r.left - pin.left, r.top - pin.top + size * .8 + i * lh, size, el.dataset.ink || SUMI, { seed: i + 5 + t.length, dry: .55, flick: scene.i === 0 && i === L.length - 1 }))); } return out; }
-function blankSheet(scene, W, H, k) {
-  const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const x = c.getContext('2d', { willReadFrequently: false }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.scale(k, k); const pin = scene.pin.getBoundingClientRect();
-  for (const e of scene.el.querySelectorAll('[data-emblem]')) { const r = e.getBoundingClientRect(), s = Math.min(r.width, r.height); if (s < 8) continue; x.save(); x.translate(r.left - pin.left + (r.width - s) / 2, r.top - pin.top + (r.height - s) / 2); EMBLEMS[e.dataset.emblem](x, s, e); x.restore(); }
-  x.globalAlpha = 1; return { c, x };
-}
-function write(scene, W, H, k) { const { c, x } = blankSheet(scene, W, H, k); paintAll(x, strokesFor(scene)); return c; }
+  // ---- the bomb
+  const say = t => { const e = $('.s-studio [role=status]'); if (e) e.textContent = t; };
+  const act = { bomb() { if (fuse || flight) return; fuse = .001; say(''); }, cat() { words.mode = 'CAT'; words.gold = .001; words.grow = 0; words.fishes = 0; say('CAT taken.'); }, cater() { if (words.mode === 'CATER' && words.grow < 1.4) return; words.mode = 'CATER'; words.turn = 0; words.grow = -.55; words.gold = 0; words.fishes = 0; const b = board(); for (const i of [3, 4]) { const [x, y] = b.at(i); setTimeout(() => { w.drop(x, y - b.s * 1.5, b.s * .16, GOLD, .9, 1.2); w.ring(x, y, 1); }, (i - 3) * 350); } setTimeout(() => { words.fishes = .001; words.gold = .2; say('CATER. Fizz brings the cat a fish.'); }, still ? 0 : 1500); if (still) { words.grow = 2; } }, fresh() { w.keep = 4; w.ring(W * .6, H * .5, 1.6); setTimeout(() => w.keep = .02, 1500); }, keep() { want2print = true; if (still) draw(.03); } }; let want2print = false, pen = null;
+  const blow = () => { const b = board().bomb, from = spec(2, mood); mood = (mood + 1) % MOODS.length; blasts++; words.turn++; theme(); const to = spec(2, mood); put('A', from); put('B', to); flight = { t: 0, d: 3.2, to: 2, blast: 1 }; w.blast = [b[0] / W, 1 - b[1] / H, 1]; w.seed = [Math.random(), Math.random(), Math.random(), Math.random()]; w.tau = w.last = 0; for (let i = 0; i < 24; i++) { const a = i * 2.4, l = b[2] * (.35 + .9 * Math.random()); fall.push({ x: b[0] + Math.cos(a) * l, y: b[1] + Math.sin(a) * l, r: b[2] * (.05 + .13 * Math.random()), c: INKS[(i + blasts) % 5], t: -.012 * i, dx: Math.cos(a), dy: Math.sin(a), v: b[2] * 9 }); } w.ring(b[0], b[1], 1.6); say(['The ink has changed colour.', 'The ink has changed colour, and it floats up now.'][+(MOODS[mood].fall < 0)] + ' The letters say ' + TURNS[words.mode][words.turn % TURNS[words.mode].length] + '.'); };
 
-// No WebGL, or a window too short to pin a sheet in: the same brush paints straight onto the page.
-function plain(els) {
-  root.classList.add('no-ink'); for (const e of document.querySelectorAll('[data-ink]')) writeHeading(e, e.dataset.ink || SUMI, false);
-  for (const e of document.querySelectorAll('[data-emblem]')) { const s = e.clientWidth, k = Math.min(devicePixelRatio || 1, 2); if (!s) continue; const c = document.createElement('canvas'); c.width = c.height = s * k; const x = c.getContext('2d'); x.scale(k, k); EMBLEMS[e.dataset.emblem](x, s, e); e.append(c); }
-}
-
-const FLOWS = { rings: 5, magnet: 1, fall: 2, vortex: 3, comb: 4, drift: 0 };
-function start() {
-  const els = [...document.querySelectorAll('[data-scene]')]; if (!els.length) return;
-  if (innerHeight < 470) return plain(els);
-  const cv = document.createElement('canvas'); cv.className = 'bath'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
-  let bath; try { bath = new Bath(cv); root.classList.add('inked'); } catch (e) { console.info('Ink without water:', e.message); cv.remove(); return plain(els); }
-  const scenes = els.map((el, i) => ({ el, pin: el.querySelector('.pin'), i, s: 0, flow: FLOWS[el.dataset.flow] ?? 0, inks: (el.dataset.drops || '').split(' ').filter(Boolean).map(h => absorb(h, 1)), tex: null, used: 0, fired: 0 }));
-  let W = 0, H = 0, detail = +query.get('detail') || 1, dpr = Math.min(devicePixelRatio || 1, 1.75), stamp = 0;
-  const fit = () => { if (pen) { pen = null; open = 1; } W = document.documentElement.clientWidth; H = innerHeight; cv.style.height = H + 'px'; makeRoom(els.flatMap(e => [...e.querySelectorAll('[data-ink]')])); bath.size(W, H, dpr, detail); for (const s of scenes) if (s.tex) { bath.gl.deleteTexture(s.tex); s.tex = null; } };
-  const sheet = s => { if (!s) return null; s.used = ++stamp; if (!s.tex) { const have = scenes.filter(q => q.tex).sort((a, b) => a.used - b.used); if (have.length > 3) { bath.gl.deleteTexture(have[0].tex); have[0].tex = null; } s.tex = bath.texture(write(s, W, H, Math.min(dpr, 1.75))); } return s.tex; };
-  // The first sheet is written while you watch, and handed to the water as it dries.
-  let pen = null; const beginWriting = () => { const k = Math.min(dpr, 1.75), { c, x } = blankSheet(scenes[0], W, H, k), S = strokesFor(scenes[0]), sec = 3.4; if (scenes[0].tex) bath.gl.deleteTexture(scenes[0].tex); scenes[0].tex = bath.texture(c); scenes[0].used = ++stamp; pen = { c, k, go: perform(x, S, sec), sec, t: 0, bit: document.createElement('canvas') }; };
-  const keepWriting = real => { if (!pen) return; if (cur > 0 || u > .03 || !scenes[0].tex) { if (scenes[0].tex) bath.gl.deleteTexture(scenes[0].tex); scenes[0].tex = pen = null; open = 1; return; } const dt = Math.min(.12, real); pen.t += dt; const more = pen.go(dt), gl = bath.gl, b = pen.go.box; if (b) { // only the part the brush has just touched goes to the water
-      const { c, k, bit } = pen, x0 = clamp(Math.floor(b[0] * k), 0, c.width), y0 = clamp(Math.floor(b[1] * k), 0, c.height), w = clamp(Math.ceil(b[2] * k), 0, c.width) - x0, h = clamp(Math.ceil(b[3] * k), 0, c.height) - y0; if (w > 0 && h > 0) { bit.width = w; bit.height = h; bit.getContext('2d', { alpha: false }).drawImage(c, -x0, -y0); gl.bindTexture(gl.TEXTURE_2D, scenes[0].tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, c.height - y0 - h, gl.RGBA, gl.UNSIGNED_BYTE, bit); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); } }
-    open = more ? clamp(pen.t / pen.sec) * .98 : 1; if (!more) pen = null; };
-  fit();
-  let cur = 0, u = 0, speed = 0, lastY = scrollY, open = calm || query.has('still') ? 1 : 0, raf = 0, last = 0, quiet = 0, ptr = null, holdT = 0, holdN = 0, tint = 0;
-  const locate = () => {
-    let i = 0; for (let k = 0; k < scenes.length; k++) if (scenes[k].el.getBoundingClientRect().top <= 1) i = k; const s = scenes[i], y = -s.el.getBoundingClientRect().top, ph = s.pin.offsetHeight, room = s.el.offsetHeight - ph; cur = i; u = i === scenes.length - 1 ? 0 : clamp((y - room) / ph);
-    for (const q of scenes) { const o = q.i === i ? 1 - smooth(.0, .16, u) : q.i === i + 1 ? smooth(.86, 1, u) : 0; const v = o * (q.i === 0 ? smooth(.5, .95, open) : 1); if (q.o !== v) { q.o = v; q.pin.style.setProperty('--on', v.toFixed(3)); q.pin.classList.toggle('off', v < .4); } }
+  // ---- one moment
+  const fall = []; let auto = 2.2, lastY = 0, idle = 9; const advance = dt => { time += dt; const y = scrollY; idle = Math.abs(y - lastY) > .5 ? 0 : idle + dt; lastY = y; want = pin ?? scrollU(); if (pin === null && idle > .9) want = Math.round(want); if (still && pin === null) want = Math.round(want);
+    if (fuse > 0) { fuse += dt; if (fuse > (still ? .05 : 1.5)) { fuse = 0; if (Math.round(pos) === 2 && Math.abs(pos - 2) < .05) blow(); } } if (words.gold > 0) { words.gold += dt * (words.mode === 'CAT' ? .5 : .28); if (words.gold > 2) words.gold = 0; } if (words.mode === 'CATER') words.grow += dt; if (words.fishes > 0) { words.fishes += dt; if (words.fishes > 6.6) words.fishes = 0; }
+    if (flight) { flight.t += dt; const k = still ? 1 : clamp(flight.t / flight.d); w.tau = flight.blast ? 1 - Math.pow(1 - k, 1.7) : k * k * (3 - 2 * k); if (k >= 1) { put('A', slots.B); pos = flight.to; flight = null; w.blast = [0, 0, 0]; w.tau = w.last = 0; } here(flight ? flight.blast || k > .55 ? flight.to : -1 : Math.round(pos)); w.gain = flight?.blast ? 1 + .55 * Math.exp(-flight.t * 7) : 1; }
+    else { if (Math.abs(want - pos) > 1.3 && pin === null) { const f = Math.round(pos), to = Math.round(want); put('A', spec(f)); put('B', spec(to)); w.tau = w.last = 0; flight = { t: 0, d: 1.9, to }; w.seed = [Math.random(), Math.random(), Math.random(), Math.random()]; } else if (pin !== null || still) pos = want; else pos += clamp((want - pos) * (1 - Math.exp(-dt * 5)), -.85 * dt, .85 * dt); if (!flight) { if (Math.abs(want - pos) < .0015) pos = want; const i = Math.min(N - 1, Math.floor(pos + 1e-4)), f = clamp(pos - i); put('A', spec(i)); const tau = clamp((f - .06) / .88); if (i !== advance.i) { advance.i = i; w.last = tau; if (tau <= 0) w.seed = [Math.random(), Math.random(), Math.random(), Math.random()]; } if (tau > 0 && i < N - 1) put('B', spec(i + 1)); w.tau = tau; here(tau < .10 ? i : tau > .93 ? i + 1 : -1); } }
+    const settled = !flight && (w.tau <= 0 || w.tau >= 1); rest = settled ? rest + dt : 0; w.rinse = settled ? 3.2 * Math.max(0, 1 - rest / 2.4) : 0; if (w.keep !== 4) w.keep = settled && Math.round(pos) === 0 && !pt.used ? .10 : .02;
+    // a drop falls now and then, on its own
+    if (settled && !still && rest > 1) { auto -= dt; if (auto < 0) { auto = 5 + Math.random() * 5; const sc = SCENES[Math.round(pos)], [x, y, c] = sc.spots[Math.floor(Math.random() * sc.spots.length)], X = W * (x + (Math.random() - .5) * .06), Y = H * (y + (Math.random() - .5) * .05); fall.push({ x: X, y: Y, r: Math.min(W, H) * (.012 + .010 * Math.random()), c: [MOODS[mood].INK, MOODS[mood].SEA, MOODS[mood].sun][c], t: 0 }); } }
+    // wet letters run: a thread of ink lets go here and there, sinks and curls
+    if (!still && !flight && w.tau <= .0 && rest > .4 && (wrote > 1.8)) { const L = SCENES[Math.round(pos)].leak; L?.forEach(([x, y, c, r], n) => { const g = Math.sin(time * .43 + n * 2.1) + .35 * Math.sin(time * 1.7 + n); if (g > .28) w.drop(x + Math.sin(time * 5.1 + n) * r * .5, y, r * (.7 + .3 * Math.sin(time * 9)), [MOODS[mood].INK, MOODS[mood].SEA, MOODS[mood].sun][c], .55, .10); }); }
+    for (const f of fall) { if (f.v) { if (f.t >= 0 && f.t < .16) { w.drop(f.x, f.y, f.r, f.c, .9, .4); w.poke(f.x, f.y, f.dx * f.v, f.dy * f.v, f.r * 2.2); f.x += f.dx * f.v * dt; f.y += f.dy * f.v * dt; } } else { if (f.t === 0) w.ring(f.x, f.y, .8); if (f.t < .22) w.drop(f.x + Math.sin(f.t * 40) * f.r * .3, f.y, f.r, f.c, .8, .8); } f.t += dt; } while (fall.length && fall[0].t > .22) fall.shift();
+    if (pt.down) { pt.held += dt; if (!pt.moved && pt.held > .05) { drip(pt.x, pt.y, .5); } }
+    if (wrote < 90) { wrote += dt; const s = spec(0); s.name.T = wrote * 1.25; if (slots.A === s) { w.layer('A', s.sheets, 1e6, s.words); } if (s.name.T > s.name.t + .1) { s.name.T = 1e6; wrote = 99; w.layer('A', s.sheets, 1e6, s.words); } }
   };
-  const aimFor = q => q.i === cur ? (1 - smooth(.03, .5, u)) : q.i === cur + 1 ? smooth(.54, .97, u) : 0;
-  const auto = () => { // rings of ink dropped into the water while a sheet is being washed
-    const s = scenes[cur]; if (calm || !s.inks.length || cur === scenes.length - 1) return; const n = 42, k = Math.floor(clamp((u - .06) / .5) * n); if (k > s.fired) { s.fired++; const R = rng(cur * 31 + 5), c = []; for (let i = 0; i < 3; i++) c.push([.2 + R() * .6, .25 + R() * .5]); const q = c[Math.floor(s.fired / 2) % 3]; bath.drop(q[0], q[1], s.fired % 2 ? s.inks[(s.fired >> 1) % s.inks.length] : null, .013 + R() * .012, 26, .22); } else if (k < s.fired) s.fired = k;
-  };
-  const advance = (dt, real = dt) => {
-    locate(); auto(); keepWriting(real); const A = scenes[cur], B = scenes[cur + 1]; let s0 = 0, s1 = 0, from = null, moving = false;
-    for (const q of scenes) { const t = aimFor(q), p = q.s, k = 1 - Math.exp(-Math.min(real, .3) * (q.i === 0 && open < 1 ? 90 : 6.5)); q.s = Math.abs(t - p) < .002 ? t : p + (t - p) * k; if (q.s !== p) moving = true; if (q.s < p && !calm && (q === A || q === B)) { s0 = p; s1 = q.s; from = sheet(q); } if (q !== A && q !== B) q.s = 0; }
-    const y = scrollY, dv = (y - lastY) / Math.max(1, H) / dt; lastY = y; speed += (clamp(Math.abs(dv), 0, 3) - speed) * (1 - Math.exp(-dt * 5)); const wash = smooth(.02, .16, u) * (1 - smooth(.82, 1, u)), form = B ? smooth(.5, .7, u) * (1 - smooth(.97, 1, u)) : 0;
-    const power = calm ? 0 : wash * (.7 + speed * 1.1), last_ = cur === scenes.length - 1; if (power > .01) quiet = 0;
-    if (ptr && ptr.down) { holdT -= dt; if (holdT <= 0) { holdT = .19; const inks = [INDIGO, SUMI, MADDER, TEAL, OCHRE, PLUM]; bath.drop(ptr.x, ptr.y, holdN % 2 ? null : absorb(inks[(tint + (holdN >> 1) % 2 * 3) % inks.length], 1), .021, 17, .2); holdN++; } }
-    if (bath.drops.length || bath.pokes.length || moving || open < 1 || wash > .01) quiet = 0; else quiet += dt;
-    const lag = clamp(real / dt, 1, 12); /* a slow machine still rinses in the same time */ bath.step(dt, { power, gather: form * .5, dir: Math.min(1, speed), drag: wash > .05 ? .25 : last_ ? .55 : 1.1, flow: A.flow, from, to: B ? sheet(B) : null, s0, s1, fade: lag * (last_ ? .012 : form > .01 || u < .03 ? .1 + form * 3.4 + (u < .03 ? 3.4 : 0) : u > .5 ? 3 : wash > .05 ? .09 : .5) });
-  };
-  const draw = () => { const A = scenes[cur], B = scenes[cur + 1]; bath.show(sheet(A), A.s, B && B.s > .001 ? sheet(B) : null, B ? B.s : 0); };
-  let slow = 0; const frame = t => { raf = 0; const gap = t - last; if (last && gap > 30 && gap < 400) { if (++slow > 14 && detail > .5) { slow = 0; detail = Math.max(.5, detail - .25); dpr = Math.max(1, dpr * .8); fit(); } } else slow = Math.max(0, slow - 1); const dt = clamp((gap || 16) / 1000, .008, .033); last = t; advance(dt, (gap || 16) / 1000); draw(); if (quiet < (cur === scenes.length - 1 ? 9 : 5)) wake(); else last = 0; };
-  const wake = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
-  // the first drop
-  if (open < 1) { scenes[0].s = 1; beginWriting(); } else for (const q of scenes) q.s = aimFor(q);
-  locate(); if (query.has('hold')) draw(); else wake();
-  addEventListener('scroll', () => { quiet = 0; wake(); }, { passive: true }); document.addEventListener('visibilitychange', () => { last = 0; wake(); });
-  let rt = 0, rw = innerWidth, rh = innerHeight; addEventListener('resize', () => { if (innerWidth === rw && Math.abs(innerHeight - rh) < 140 && matchMedia('(pointer: coarse)').matches) return; clearTimeout(rt); rt = setTimeout(() => { rw = innerWidth; rh = innerHeight; fit(); quiet = 0; wake(); }, 160); });
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('inked'); root.classList.add('no-ink'); cv.remove(); });
-  // stirring, and dropping ink
-  const at = e => [e.clientX / W, 1 - e.clientY / H]; const busy = e => e.target.closest && e.target.closest('a,button,input,.blank .copy > p');
-  addEventListener('pointermove', e => { const [x, y] = at(e); if (ptr && !busy(e)) { const dx = (x - ptr.x) * bath.asp, dy = y - ptr.y, m = Math.hypot(dx, dy); if (m > .0015) { bath.poke(x, y, clamp(dx * 9, -.9, .9), clamp(dy * 9, -.9, .9), ptr.down ? .03 : .05); quiet = 0; wake(); } } ptr = { x, y, down: ptr ? ptr.down : false }; }, { passive: true });
-  addEventListener('pointerdown', e => { if (e.button || busy(e)) return; const [x, y] = at(e); ptr = { x, y, down: true }; holdT = e.pointerType === 'touch' ? .16 : 0; holdN = 0; tint++; quiet = 0; wake(); }, { passive: true });
-  const up = () => { if (ptr) ptr.down = false; }; addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', up);
-  const keep = document.querySelector('[data-keep]'), fresh = document.querySelector('[data-fresh]');
-  if (keep) keep.addEventListener('click', () => { draw(); cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ink-print.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }); });
-  if (fresh) fresh.addEventListener('click', () => { const gl = bath.gl; for (const q of [...bath.d, ...bath.v]) { gl.bindFramebuffer(gl.FRAMEBUFFER, q.b); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } quiet = 0; wake(); });
-  window.__ink = { bath, scenes, run(n, dt = 1 / 60) { for (let i = 0; i < n; i++) advance(dt); draw(); }, state: () => ({ cur, u, s: scenes.map(q => +q.s.toFixed(2)), quiet, detail }), stop() { cancelAnimationFrame(raf); raf = 1; } };
+  const draw = dt => { alive('A', dt); if (w.tau > 0) alive('B', dt); { const h = clamp(dt, .001, .04); w.lag = Math.max(1, dt / h); w.step(h); } w.show(); if (want2print) { want2print = false; cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ink.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }); } };
+
+  // ---- the hand
+  const nightAt = (x, y) => !!SCENES[Math.round(pos)].sky && y < H * (tall ? .47 : .53); const drip = (x, y, k = 1) => { const c = INKS[pen ?? pt.c]; if (nightAt(x, y)) { const S = new Sheet(); P.disc(S, x, y, Math.min(W, H) * (.012 + .02 * Math.min(1.5, pt.held)), { soft: .45, resist: 1, k: .75 }); S.T = 1e6; w.mark(S, 1); } else w.drop(x, y, Math.min(W, H) * (.011 + .010 * Math.min(1.2, pt.held)), c, .85, .9 * k); };
+  if (!band) {
+    addEventListener('pointermove', e => { const x = e.clientX, y = e.clientY; if (e.pointerType === 'mouse' && !pt.down) { const d = Math.hypot(x - (pt.lx ?? x), y - (pt.ly ?? y)); if (pt.lx === undefined || d > 90) { if (d > 90 && !still) w.ring(x, y, .35); pt.lx = x; pt.ly = y; } if (!still) w.poke(x, y, (x - pt.x) * 2.2, (y - pt.y) * 2.2, Math.min(W, H) * .05); pt.x = x; pt.y = y; pt.in = 1; } }, { passive: true });
+    cv.addEventListener('pointerdown', e => { if (e.button) return; Object.assign(pt, { used: 1, x: e.clientX, y: e.clientY, down: 1, held: 0, moved: 0, in: 1, path: [[e.clientX, e.clientY, .8]], len: 0, wd: 1, c: ((pt.c ?? -1) + 1) % 5, seed: Math.random() * 9 }); w.ring(pt.x, pt.y, 1); drip(pt.x, pt.y); if (Math.round(pos) === 4) food = { x: pt.x, y: pt.y, t: 0 }; if (e.pointerType === 'mouse') cv.setPointerCapture(e.pointerId); wake(); });
+    cv.addEventListener('pointermove', e => { if (!pt.down) return; const ev = e.getCoalescedEvents?.() || []; for (const v of ev.length ? ev : [e]) { const x = v.clientX, y = v.clientY, a = pt.path[pt.path.length - 1], d = Math.hypot(x - a[0], y - a[1]); if (d < 3) continue; pt.moved = 1; const sp = d / Math.max(4, (v.timeStamp - (pt.ts || v.timeStamp - 16))) ; pt.ts = v.timeStamp; const pr = v.pointerType === 'pen' && v.pressure ? v.pressure * 1.2 : clamp(1.05 - sp * .28, .28, 1); pt.wd += (pr - pt.wd) * .35; pt.path.push([x, y, pt.wd]); pt.fast = sp; } if (pt.path.length > 3) ribbon(); pt.x = e.clientX; pt.y = e.clientY; wake(); });
+    const ribbon = end => { const p = pt.path, S = new Sheet(), bw = Math.min(W, H) * (tall ? .085 : .062); if (p.length < 2) return; const dry = .10 + .22 * clamp((pt.fast || 0) * .4), bare = nightAt(p[0][0], p[0][1]), o = { w: bw, c: INKS[pen ?? pt.c], dry, seed: pt.seed, long: pt.len, open: !end, at: 0, take: 0 }; S.stroke(p, o); if (bare) for (const q of S.parts) q.add = 2; w.mark(S, bare); if (!still && !bare) for (let i = 1; i < p.length; i += 2) if (Math.random() < .5 && pt.len < bw * 9) w.drop(p[i][0], p[i][1], bw * .16 * p[i][2], INKS[pen ?? pt.c], .35, .12); const keep = Math.max(0, p.length - 3); for (let i = 1; i <= keep; i++) pt.len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); pt.path = p.slice(keep); if (still) draw(.03); };
+    const up = () => { if (!pt.down) return; pt.down = 0; if (pt.moved && pt.path.length > 1) ribbon(true); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); document.addEventListener('pointerleave', () => pt.in = 0);
+    document.addEventListener('click', e => { const b = e.target.closest('[data-do], [data-ink]'); if (!b) return; if (b.dataset.ink) { pen = +b.dataset.ink; const r = b.getBoundingClientRect(); w.drop(r.left + r.width / 2, r.top - 14, 12, INKS[pen], .9, 1); w.ring(r.left + r.width / 2, r.top - 10, .8); $$('[data-ink]').forEach(x => x.setAttribute('aria-pressed', x === b)); } else act[b.dataset.do]?.(); wake(); });
+    const go = i => { scrollTo({ top: stopsNow[i], behavior: 'instant' }); }; document.addEventListener('focusin', e => { const i = secs.indexOf(e.target.closest('main > section')); if (i >= 0 && Math.round(pin ?? want) !== i && e.target.matches(':focus-visible')) go(i); }); $('.skip').addEventListener('click', e => { e.preventDefault(); main.focus({ preventScroll: true }); go(1); });
+  } else cv.addEventListener('pointerdown', e => { const b = cv.getBoundingClientRect(); Object.assign(pt, { held: 0, c: ((pt.c ?? -1) + 1) % 5 }); fall.push({ x: e.clientX - b.left, y: e.clientY - b.top, r: H * .035, c: INKS[pt.c], t: 0 }); wake(); }), addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); pt.x = e.clientX - b.left; pt.y = e.clientY - b.top; pt.in = 1; }, { passive: true }); pt.c = -1;
+
+  // ---- running
+  let raf = 0, was = 0, slow = 0, quickly = 0, seen = true; const busy = () => !document.hidden && seen; const loop = now => { raf = 0; if (!busy()) return; const gap = now - was; was = now; if (gap < 1500) { if (gap > 34) slow += gap > 400 ? 9 : gap > 90 ? 3 : 1; else slow = Math.max(0, slow - .35); } const dt = clamp(gap / 1000, .001, level > 1 ? .3 : .05); if (slow > 14 && level < CAPS.length - 1) { level = gap > 400 ? CAPS.length - 1 : level + 1; slow = -20; fit(); } advance(dt); draw(dt); next(); }; const next = () => { if (!raf && busy() && !pinned && !(still && !dirty--)) raf = requestAnimationFrame(loop); }, wake = () => { if (still) dirty = 14; next(); };
+  document.addEventListener('visibilitychange', () => { was = performance.now(); next(); }); if (band) new IntersectionObserver(([e]) => { seen = e.isIntersecting; was = performance.now(); next(); }).observe(cv); let rz = 0; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { const a = W, b = H; if (cv.clientWidth === a && Math.abs(cv.clientHeight - b) < 2) { VH = innerHeight; if (!band) stopsNow = stops(); return; } if (fit()) { wrote = 99; advance(.001); draw(.001); } }); }).observe(cv); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; root.classList.remove('js', 'lit'); }); addEventListener('scroll', wake, { passive: true });
+  if (!fit()) await new Promise(r => { const t = setInterval(() => { if (fit()) { clearInterval(t); r(); } }, 200); }); theme(); root.classList.add('ready');
+  const settle = (n, f = .033) => { for (let i = 0; i < n; i++) { advance(f); draw(f); } };
+  const show = (u, warm = 20) => { const i = Math.floor(u), f = u - i; pin = i; advance.i = -1; advance(.001); time = Math.max(time, 1.2); if (f > .02) for (let j = 1; j <= warm; j++) { pin = i + f * Math.min(1, j / (warm * .85)); advance(.04); alive('A', .04); if (w.tau > 0) alive('B', .04); w.step(.04); } else for (let j = 0; j < Math.min(warm, 12); j++) { advance(.05); w.step(.04); } pin = u; draw(.02); w.gl.finish(); };
+  if (pinned) { if (pin !== null) { stopsNow = stops(); scrollTo(0, 0); } show(pin ?? scrollU(), +q.get('warm') || 24); if (q.has('still') && !q.has('u')) addEventListener('scroll', () => { pin = Math.round(scrollU()); advance(.01); draw(.01); }, { passive: true }); }
+  else { advance(.016); draw(.016); if (still) { dirty = 3; } was = performance.now(); next(); }
+  window.world = { w, run: n => { for (let i = 0; i < n; i++) { advance(.05); if (i < n - 1) w.step(.04); else draw(.04); } w.gl.finish(); }, act, get pos() { return pos; }, get level() { return level; }, get mood() { return mood; }, set mood(m) { mood = m; theme(); slots = { A: null, B: null }; }, words }; window.photograph = (u, warm = 24) => { show(u, warm); return [live.A.n / 3 | 0, 60]; };
+  root.classList.add('lit'); if (pinned) { await new Promise(r => setTimeout(r, 60)); } document.title += ' ready'.repeat(pinned || q.has('ready') ? 1 : 0);
 }
-start();

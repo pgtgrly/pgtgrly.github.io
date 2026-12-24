@@ -1,67 +1,40 @@
-/* Paper, and what's printed small on it. The big lettering is brushwork from brush.js. */
-:root {
-  --bg: #f4f5f4; --ink: #15161d; --link: #22398f; --tint: #e6e9ea; --code-bg: #15161d; --code-ink: #eef1f2; --focus: #c21d3c;
-  --body: Optima, Candara, "Noto Sans", "Segoe UI", source-sans-pro, sans-serif; --head-w: 600; --measure: 62ch;
-}
-body { line-height: 1.55; } .mast { overflow-x: clip; }
-.bath { position: fixed; inset: 0; width: 100%; height: 100vh; z-index: -1; display: block; }
-.front { font-size: clamp(1.05rem, .95rem + .35vw, 1.25rem); }
-.front p { text-wrap: pretty; }
-.top { position: absolute; z-index: 5; right: 0; top: 0; display: flex; gap: .2rem 1.7rem; padding: 1.1rem var(--gutter); }
-.top a, .go a, .ends a { display: inline-block; padding: .45rem 0; }
-.top a { text-decoration: none; } .top a:hover { text-decoration: underline; }
-.lede { font-size: 1.36em; line-height: 1.32; text-wrap: balance; }
+/* Ink on handmade paper. With WebGL, the words are written into the picture and this text lies over them, unseen but still text. Without it, the page is the same words on dry paper. */
+:root { --bg: #f1efe8; --ink: #17161b; --link: #b52c12; --tint: #e6e1d4; --line: #cfc8b6; --focus: #b52c12; --code-bg: #1f2130; --code-ink: #f1efe8; --body: "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", "Book Antiqua", Georgia, serif; --hand: Brush, "Segoe Print", "Bradley Hand", "Chalkboard SE", var(--body); --head: var(--hand); --head-w: 700; --round: 2px; }
+.front { background: var(--bg); color: var(--ink); overflow-x: clip; }
+.water { display: block; opacity: 0; transition: opacity .5s; touch-action: pan-y; } .lit .water { opacity: 1; } .front .water { position: fixed; inset: 0; width: 100vw; height: 100lvh; z-index: 0; cursor: crosshair; } html:not(.js) .water { display: none; } @media (prefers-reduced-motion: reduce) { .water { transition: none; } }
+.top { position: absolute; z-index: 5; top: 0; right: 0; display: flex; gap: .2rem 1.6rem; padding: .7rem 1.5rem; font: 400 1.2rem/1.3 var(--hand); } .top a { color: var(--ink); text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: .22em; padding: .3rem 0; } .top a:hover { color: var(--link); } .dark .top a { color: #f4f0e6; text-decoration-color: #f4f0e6aa; }
+main:focus { outline: none; }
 
-[data-scene] { height: 175vh; height: 175svh; position: relative; }
-[data-scene].last { height: 100vh; height: 100svh; }
-.pin { position: sticky; top: 0; height: 100vh; height: 100svh; padding: clamp(3.8rem, 9vh, 6rem) var(--gutter) clamp(1.6rem, 5vh, 3.4rem); overflow: hidden; }
-.pin .copy { opacity: var(--on, 1); }
-.pin.off .copy { pointer-events: none; }
-.pin.off .copy a, .pin.off .copy button { visibility: visible; }
-[data-ink] { font-weight: 600; line-height: 1; margin: 0; }
-.js [data-ink]:not(.written) { opacity: 0; }
-[data-ink].written { position: relative; } .written .real { opacity: 0; position: absolute; inset: 0; overflow: hidden; } .written canvas { display: block; max-width: none; }
+/* one sheet for each section, all in the same place; the page behind is only there to be scrolled */
+.js main > section { height: 170svh; } .js main > section:last-of-type { height: 100svh; } .js main > section > * { position: fixed; z-index: 2; }
+.js .pr { opacity: 0; } .js main > section { pointer-events: none; } .js section.here :is(a, button) { pointer-events: auto; } .js main > section { font: 400 var(--fs)/1.42 var(--hand); } .js main { --fs: clamp(1.05rem, 1.6vw, 1.75rem); }
+.front :is(h1, h2, h3, p, ul) { margin: 0; } .front ul { list-style: none; padding: 0; } .front h2 { font: 700 2.5em/1.1 var(--hand); } .front h3 { font: 700 1.9em/1.1 var(--hand); } .lede { font-size: 1.28em; line-height: 1.25; } .small { font-size: .84em; }
+.front main a { color: inherit; text-decoration: none; } .front button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.js .front button { padding: .3em .75em; margin: 0; } .js main a { padding: .16em 0; } .js .row { margin-top: .85em; display: flex; flex-wrap: wrap; align-items: center; gap: .55em 1.5em; }
+.js main :focus-visible { outline: 3px solid var(--link); outline-offset: 5px; border-radius: 4px; } .js .night :focus-visible { outline-color: #fff; } .js main:focus-visible { outline: none; }
+.js h1 { left: 6vw; top: 8vh; font: 700 24vw/1 var(--hand); width: 88vw; pointer-events: none; } .js h1 span { display: block; }
+.js .how { left: 2.6vw; bottom: 3.6svh; width: 19em; font-size: 1.02em; } .taps { display: none; } @media (hover: none) { .taps { display: inline; } .keys { display: none; } }
+.js .big { left: 6vw; top: 13svh; width: 62vw; font-size: min(5.1vw, 10svh); line-height: 1.12; text-wrap: balance; }
+.js .night { left: 6vw; top: 9svh; width: 50vw; } .js .night h2 { font-size: min(3.9vw, 7.2svh); white-space: nowrap; } .js .night .lede { margin: .35em 0 .5em; } .js .night p:not(.lede, .row) { width: 25em; }
+.js .snow { left: 6vw; top: 61svh; width: 31vw; } .js .snow .lede { margin: .3em 0 .45em; }
+.js .s-job > h2 { left: 55vw; top: 13svh; } .js .s-job > p { left: 55vw; top: 23svh; width: 38vw; } .js .s-job > ul { left: 55vw; top: 37svh; width: 39vw; } .js .s-job li + li { margin-top: .75em; } .js .s-job .small { display: block; }
+.js .s-posts > h2 { left: 6vw; top: 13svh; } .js .s-posts > ul { left: 6vw; top: 25svh; width: 45vw; } .js .s-posts li + li { margin-top: .72em; } .js .s-posts .small { display: block; }
+.js .s-end { --r: min(37.5svh, 23.5vw); } .js .s-end > :is(h2, .links) { left: calc(26.5vw - var(--r) * .6); width: calc(var(--r) * 1.2); text-align: center; } .js .s-end > h2 { top: calc(50svh - var(--r) * .60); font-size: calc(var(--r) * .150); } .js .links { top: calc(50svh - var(--r) * .32); font-size: calc(var(--r) * .118); line-height: 1.58; } .js .links a { display: inline-block; padding: 0 .2em; min-width: 1.5em; } .js .desk { left: 56vw; top: 53svh; width: 22vw; min-width: 17em; }
 
-.name { display: flex; flex-direction: column; justify-content: center; gap: clamp(2rem, 6vh, 4rem); }
-.name h1 { font-size: min(17.9vw, 46vh); width: 100%; margin-left: -.02em; }
-.name .copy { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.6rem clamp(2rem, 6vw, 6rem); align-items: start; max-width: 78rem; }
-.name .lede { font-size: 1.62em; line-height: 1.24; max-width: 21ch; }
-.hint { margin-top: 1rem; color: #3f4350; }
+.tall main { --fs: clamp(1rem, 4.5vw, 1.5rem); } .tall .top { left: 0; justify-content: space-between; gap: .8rem; padding: .5rem 5vw; font-size: clamp(1rem, 4.4vw, 1.4rem); }
+.js.tall h1 { left: 4vw; top: 14svh; font-size: 27vw; } .js.tall .how { left: 6vw; bottom: 5svh; width: 78vw; font-size: 1.1em; }
+.js.tall .big { left: 6vw; top: 10svh; width: 88vw; font-size: min(10.4vw, 6.4svh); }
+.js.tall .night { left: 6vw; top: 8svh; width: 88vw; } .js.tall .night h2 { font-size: min(7.3vw, 4.2svh); } .js.tall .night .lede { font-size: 1.2em; } .js.tall .night p:not(.lede, .row) { width: 100%; } .js.tall .night .row { flex-direction: column; align-items: flex-start; gap: .75em; } .js.tall .night .row a { margin-left: 0; }
+.js.tall .snow { left: 6vw; top: 51.5svh; width: 88vw; } .js.tall .snow h3 { font-size: 1.55em; } .js.tall .snow .lede { font-size: 1.12em; margin: .2em 0 .3em; } .js.tall .snow p:not(.lede, .row) { font-size: .94em; line-height: 1.36; } .js.tall .snow .row { margin-top: .6em; gap: .4em 1.1em; flex-wrap: nowrap; } .js.tall .snow button { white-space: nowrap; }
+.js.tall .s-job > :is(h2, p, ul) { left: 6vw; width: 88vw; } .js.tall .s-job > h2 { top: 8.5svh; } .js.tall .s-job > p { top: 15svh; } .js.tall .s-job > ul { top: 27svh; } .js.tall .s-job li + li { margin-top: .55em; }
+.js.tall .s-posts > :is(h2, ul) { left: 6vw; width: 88vw; } .js.tall .s-posts > h2 { top: 8.5svh; } .js.tall .s-posts > ul { top: 15.5svh; } .js.tall .s-posts li + li { margin-top: .5em; } .js.tall .s-posts li { line-height: 1.3; }
+.js.tall .s-end > h2 { left: 15vw; width: 70vw; top: 18svh; font-size: 1.9em; } .js.tall .links { left: 15vw; width: 70vw; top: 24svh; font-size: 1.35em; line-height: 1.5; } .js.tall .desk { left: 6vw; top: 56svh; width: 74vw; } .js.tall .desk .row { gap: .6em 1em; }
 
-.work, .list { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; gap: 0 clamp(1rem, 3vw, 3.5rem); }
-.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); } .flip .em { order: 2; }
-.say { min-width: 0; }
-.em { aspect-ratio: 1; width: min(100%, 82vh); justify-self: center; } .em canvas { width: 100%; height: auto; }
-.work h2 { font-size: clamp(4.4rem, 13vw, 14rem); }
-.work .copy, .rows, .blank .copy { margin-top: 1.5rem; } .work .copy { max-width: 25em; }
-.go { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 1.1rem; } .when { margin-top: .4rem; color: #3f4350; }
-.list h2 { font-size: clamp(4rem, 10vw, 11rem); }
-.rows { max-width: 36em; } .rows li { padding: .62rem 0; } .rows a { font-size: 1.16em; line-height: 1.3; } .rows span { display: block; color: #3f4350; margin-top: .15rem; }
+/* the inner pages: a strip of wet paper along the top */
+.inner { --band: clamp(12rem, 38vh, 22rem); } .inner.post { --band: clamp(10rem, 30vh, 16rem); } .inner .water { position: absolute; inset: 0 0 auto; width: 100%; height: var(--band); -webkit-mask: linear-gradient(#000 74%, #0000); mask: linear-gradient(#000 74%, #0000); } .js .inner .mast { padding-top: var(--band); } .inner .mast { position: relative; z-index: 1; pointer-events: none; } .inner .mast a { pointer-events: auto; } .js .inner .nav { position: absolute; top: 0; left: 0; right: 0; } .inner .mast-in, .inner .sheet { max-width: 60rem; margin-inline: auto; } .inner .mast-in { padding-block: 1.4rem 0; } .inner .nav a { text-decoration-color: var(--link); } .inner h1 { font-size: clamp(2.5rem, 7vw, 4.6rem); line-height: 1.12; letter-spacing: 0; margin-bottom: .32em; overflow-wrap: normal; } .inner .posts li + li { border-top: 1px solid var(--line); }
 
-.blank { display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; } .blank a, .blank button { pointer-events: auto; }
-.last, .last .pin { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.blank h2 { font-size: clamp(3.2rem, 7.4vw, 8rem); }
-.blank .copy { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2.4rem; } .blank .lede { flex: 1 1 100%; max-width: 26ch; margin-bottom: auto; }
-.tools { display: flex; flex-wrap: wrap; gap: .7rem; } button { background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; padding: .72rem 1.35rem; } button:hover { background: var(--link); }
-.ends { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-
-@media (max-width: 50rem), (max-aspect-ratio: 9/10) {
-  .top { left: 0; justify-content: flex-start; gap: 0 1.2rem; }
-  .name h1 { font-size: min(29.5vw, 24vh); } .name .copy { grid-template-columns: 1fr; gap: 1.1rem; } .name .lede { font-size: 1.4em; }
-  .work, .list, .flip { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1rem; } .flip .em { order: 0; }
-  .em { width: min(88vw, 44vh); justify-self: start; } .flip .em { justify-self: end; } .list .em { width: min(60vw, 26vh); }
-  .work h2 { font-size: min(20vw, 13vh); } .list h2 { font-size: min(21vw, 11vh); } .blank h2 { font-size: min(17.5vw, 12vh); }
-  .work .copy, .rows { margin-top: .8rem; } .rows li { padding: .42rem 0; } .rows a { font-size: 1.05em; }
-}
-/* No water: sheets lie one under another and the brush paints on the page itself. */
-.no-ink [data-scene], .no-ink .pin, html:not(.js) [data-scene], html:not(.js) .pin { height: auto; position: relative; }
-.no-ink .pin, html:not(.js) .pin { min-height: 88vh; overflow: visible; }
-
-html:not(.js) [data-ink] { font-size: clamp(2.6rem, 7vw, 6.5rem); }
-
-/* Other pages: a marbled edge at the top, then plain paper */
-.marble { display: block; width: 100%; height: clamp(9rem, 30vh, 18rem); }
-.inner .mast { display: flex; flex-direction: column; } .inner .nav { order: -1; } .inner .mast-in { padding-top: clamp(1.4rem, 4vw, 3rem); }
-.inner h1 { font-size: clamp(2.5rem, 6.4vw, 5.4rem); max-width: 15em; letter-spacing: 0; } .inner.lost h1 { font-size: clamp(7rem, 24vw, 19rem); }
-.inner h1.written { max-width: min(100%, 11em); line-height: 1.12; }
-.inner .meta, .posts time { color: #3f4350; } .posts li a { text-decoration-color: #22398f66; } .posts li a:hover { color: var(--link); }
+/* no scripts or no WebGL: the same page on dry paper */
+html:not(.js) .front { max-width: 62rem; margin-inline: auto; padding: 4.5rem clamp(1.2rem, 5vw, 3.5rem) 4rem; font: 400 1.3rem/1.5 var(--hand); } html:not(.js) { background: var(--bg); } html:not(.js) :is(.how, .desk, .taps, [data-do]) { display: none; } html:not(.js) main > section { padding-block: 1.7rem; } html:not(.js) main > section + section { border-top: 3px solid var(--ink); border-radius: 60% 40% 0 0 / 5px 3px 0 0; }
+html:not(.js) h1 { font: 700 clamp(4.4rem, 19vw, 13rem)/.86 var(--hand); letter-spacing: -.02em; } html:not(.js) h1 span { display: block; } html:not(.js) .n2 { margin-left: .5em; } html:not(.js) .s-name { background: radial-gradient(circle at 78% 32%, #d8492bcc 0 6.6rem, #d8492b55 6.9rem, #d8492b00 7.6rem) no-repeat; } html:not(.js) .big { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.2; }
+html:not(.js) .front main a { text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: .22em; } html:not(.js) .front li + li { margin-top: .6rem; } html:not(.js) .small { display: block; } html:not(.js) .front main :is(p, h2, h3) { margin-bottom: .4rem; } html:not(.js) .front h2 { font-size: clamp(1.7rem, 6vw, 2.5rem); } html:not(.js) .links { display: flex; flex-wrap: wrap; gap: .4rem 2rem; } html:not(.js) .links li { margin: 0 !important; } html:not(.js) .links a { display: inline-block; min-width: 1.6rem; }
+html:not(.js) .s-studio { border: 0 !important; padding: 0 !important; margin-block: 1.6rem; } html:not(.js) .night { background: #1c3277; color: #f4f0e6; padding: 2rem 2rem 1.6rem; border-radius: 3px 3px 40% 60% / 3px 3px 16px 9px; } .js .flat { display: none; } html:not(.js) .flat.mark { float: right; width: clamp(6rem, 22vw, 11rem); margin: -.4rem 0 1rem 1.2rem; } html:not(.js) .night::after { content: ""; display: block; clear: both; } html:not(.js) .snow { padding: 1.8rem 2rem .5rem; } @media (max-width: 40rem) { html:not(.js) .top { left: 0; justify-content: space-between; font-size: 1rem; padding-inline: 1.2rem; gap: .8rem; } }

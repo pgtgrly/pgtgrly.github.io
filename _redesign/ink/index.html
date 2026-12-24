@@ -1,80 +1,42 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
-{% assign T = site.data.things %}<!doctype html>
+{%- assign t = site.data.things -%}
+<!doctype html>
 <html lang="en">
 <head>
-{% include site-head.html %}
-{% include person.html %}
-<script>document.documentElement.classList.add('js')</script>
+{% include site-head.html %}{% include person.html %}
+<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/ink.js"><link rel="modulepreload" href="/assets/site/water.js"><link rel="modulepreload" href="/assets/site/paint.js"><link rel="modulepreload" href="/assets/site/pictures.js">
 </head>
-<body class="front">
-<a class="skip" href="#games">Skip to the games</a>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
-<main>
-  <section data-scene data-flow="rings" data-drops="#22398f #15161d #0b7a80">
-    <div class="pin name">
-      <h1 data-ink="#15161d">Pranav Garg</h1>
-      <div class="copy">
-        <p class="lede">{{ T.bio }}</p>
-        <div>
-          <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ T.studio.url }}">damagedCronJob Studios</a>, and now and then I give a talk about the work.</p>
-          <p class="hint">Scroll to wash this sheet and write the next. Stir the water with the pointer; hold it down to drop ink.</p>
-        </div>
-      </div>
-    </div>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+<canvas class="water" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<main id="words" tabindex="-1">
+  <section class="s-name" aria-label="Pranav Garg"><h1><span class="n1">Pranav</span> <span class="n2">Garg</span></h1>
+    <p class="how"><span class="keys">Scroll to wash the page. Press to drip ink, drag to paint.</span><span class="taps">Scroll to wash the page. Tap to drip ink, drag sideways to paint.</span></p>
   </section>
-  {% assign looks = "magnet|magnet|#15161d|#c21d3c #22398f,sand|fall|#7a2a86|#dd9400 #0b7a80 #c21d3c,enso|vortex|#0b7a80|#0b7a80 #dd9400 #15161d,quill|drift|#22398f|#22398f #7a2a86 #0b7a80" | split: "," %}
-  {% for a in T.apps %}{% assign k = looks[forloop.index0] | split: "|" %}
-  <section data-scene data-flow="{{ k[1] }}" data-drops="{{ k[3] }}"{% if forloop.first %} id="games"{% endif %}>
-    <div class="pin work{% cycle '', ' flip' %}">
-      <div class="em" data-emblem="{{ k[0] }}"></div>
-      <div class="say">
-        <h2 data-ink="{{ k[2] }}">{{ a.name }}</h2>
-        <div class="copy">
-          <p class="lede">{{ a.line }}</p>
-          <p class="go"><a href="{{ a.page }}">See {{ a.name }}</a> <a href="{{ a.store | escape }}">Get it on the App Store</a></p>
-          <p class="when">{{ a.kind }}, {{ a.year }}</p>
-        </div>
-      </div>
-    </div>
+  <section class="s-bio" aria-label="About"><p class="big" data-brush=".9">{{ t.bio }}</p></section>
+  <section class="s-studio" aria-labelledby="h-studio">
+    <div class="night"><svg class="flat mark" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="31.5" fill="#f4f0e6"/><circle r="26" fill="#ff5a1f"/><g fill="#111215"><circle cx="-3.5" cy="4" r="16.6"/><path d="M1-14l11.500 7.600 4-6L5-20z"/></g><path d="M8.900-6L5.700-2.700 2.200-2.600-.6 1.500-2.300 1.900" fill="none" stroke="#f4f0e6" stroke-width="1.500" stroke-linejoin="round"/><g stroke-linecap="round" fill="none"><path stroke="#111215" stroke-width="7.200" d="M15-23.700v14.400M8.800-20.100l12.400 7.200M21.200-20.100L8.800-12.900"/><path stroke="#f4f0e6" stroke-width="3.600" d="M15-23.700v14.400M8.800-20.100l12.400 7.200M21.200-20.100L8.800-12.900"/></g><circle cx="15" cy="-16.500" r="1.700" fill="#ff5a1f"/></svg><h2 id="h-studio" data-brush="1">{{ t.studio.name | replace: " ", " <wbr>" }}</h2><p class="lede" data-brush=".95">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="row"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" data-do="bomb">Light the fuse</button></p></div>
+    <div class="snow"><h3 data-brush="1">{{ t.studio.next.name }}</h3><p class="lede" data-brush=".95">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }} <a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p><p class="row"><button type="button" data-do="cat">Take CAT</button> <button type="button" data-do="cater">Wait for CATER</button></p></div>
+    <p class="vh" role="status"></p>
   </section>
-  {% endfor %}
-  <section data-scene data-flow="comb" data-drops="#c21d3c #22398f #0b7a80" id="talks">
-    <div class="pin list">
-      <div class="em" data-emblem="voice"></div>
-      <div class="say">
-        <h2 data-ink="#c21d3c">Talks</h2>
-        <ul class="rows copy">{% for t in T.talks %}
-          <li><a href="{{ t.url }}">{{ t.short }}</a><span>{{ t.event }}, {{ t.place }}{% if t.with %}. With {{ t.with }}{% endif %}</span></li>{% endfor %}
-        </ul>
-      </div>
-    </div>
+  <section class="s-job" aria-labelledby="h-job">
+    <h2 id="h-job" data-brush="1">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
+    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span class="small">{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
   </section>
-  <section data-scene data-flow="rings" data-drops="#15161d #7a2a86 #1b8fd0" id="writing">
-    <div class="pin list flip">
-      <div class="em" data-emblem="page" data-words="{{ site.posts.first.content | strip_html | normalize_whitespace | truncate: 420 | escape }}"></div>
-      <div class="say">
-        <h2 data-ink="#22398f">Writing</h2>
-        <ul class="rows copy">{% for p in site.posts limit: 4 %}
-          <li><a href="{{ p.url }}">{{ p.title }}</a><span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}
-          <li class="all"><a href="/blog/">All {{ site.posts | size }} posts</a></li>
-        </ul>
-      </div>
-    </div>
+  <section class="s-posts" aria-labelledby="h-posts">
+    <h2 id="h-posts" data-brush="1">Writing</h2>
+    <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span class="small">{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul>
   </section>
-  <section data-scene class="last">
-    <div class="pin blank">
-      <h2 data-ink="#15161d">This sheet is yours</h2>
-      <div class="copy">
-        <p class="lede">Press and hold anywhere to drop ink, then pull it into a pattern.</p>
-        <p class="tools"><button type="button" data-keep>Keep this print</button> <button type="button" data-fresh>Fresh sheet</button></p>
-        <p class="ends">{% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/blog/">Blog</a> <a href="/files/resume.pdf">Résumé</a></p>
-      </div>
-    </div>
+  <section class="s-end" aria-labelledby="h-end">
+    <h2 id="h-end" data-brush="1">Find me here</h2>
+    <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}" data-brush="1">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.things.resume }}" data-brush="1">{{ site.data.things.say.resume }}</a></li></ul>
+    <div class="desk"><p>The rest of this sheet is yours. Pick an ink and paint.</p><p class="row inks"><button type="button" data-ink="0">Black</button> <button type="button" data-ink="1">Indigo</button> <button type="button" data-ink="2">Vermilion</button> <button type="button" data-ink="3">Gold</button></p><p class="row"><button type="button" data-do="fresh">Wash it off</button> <button type="button" data-do="keep">Keep this print</button></p></div>
   </section>
 </main>
-<script type="module" src="/assets/site/ink.js"></script>
+<script type="module" src="/assets/site/start.js"></script>
 </body>
 </html>
