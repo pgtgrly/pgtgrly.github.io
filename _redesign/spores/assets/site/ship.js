@@ -23,7 +23,7 @@ sh=receiveShadow?getShadow(directionalShadowMap[0],directionalLightShadows[0].sh
 #endif
 reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(${tint.join()})*directionalLights[0].color*th*sh*${thru};}
 #endif`); }; m.customProgramCacheKey = () => 'cloth' + key;
-  const d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); d.onBeforeCompile = s => { Object.assign(s.uniforms, uniforms, { uTime: w.time }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;' + head).replace('void main() {', vert + '\nvoid main() {').replace('#include <begin_vertex>', 'vec3 transformed=cloth(position.xy);'); }; d.customProgramCacheKey = () => 'clothD' + key; return { m, d };
+  const d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 5, polygonOffsetUnits: 8 }); d.onBeforeCompile = s => { Object.assign(s.uniforms, uniforms, { uTime: w.time }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;' + head).replace('void main() {', vert + '\nvoid main() {').replace('#include <begin_vertex>', 'vec3 transformed=cloth(position.xy);'); }; d.customProgramCacheKey = () => 'clothD' + key; return { m, d };
 }
 
 export class Ship {
@@ -86,7 +86,7 @@ export class Ship {
   }
   update(dt, sea, u) {
     const w = this.w, t = w.t, g = this.group, a = sea.air; this.fill += (a - this.fill) * Math.min(1, dt * (a < this.fill ? 3.2 : 1.6)); this.uFill.value = this.fill; this.uMore.value += (this.more - this.uMore.value) * Math.min(1, dt * 2.4); this.uGust.value *= Math.exp(-dt * 1.8);
-    const c = Math.cos(this.yaw), s = -Math.sin(this.yaw), h = d => sea.at(this.x + c * d, this.z + s * d), f = h(5.5), b = h(-5.5), m = h(0), [gx, gz] = sea.slope(this.x, this.z, 2.4), y = (f + b + m) / 3 + .12 + this.lift, k = Math.min(1, dt * (a > .5 ? 3.5 : 1.2)); this.y += (y - this.y) * (this.fresh ? k : 1); const p = Math.atan2(f - b, 11) * .8 + (this.lift > 0 ? .05 * Math.sin(t * .9) : 0), r = (gx * -s + gz * c) * .28 - .07 * this.fill + this.heel; this.pitch += (p - this.pitch) * (this.fresh ? k : 1); this.roll += (r - this.roll) * (this.fresh ? k : 1); this.fresh = 1;
+    const c = Math.cos(this.yaw), s = -Math.sin(this.yaw), h = d => sea.at(this.x + c * d, this.z + s * d), f = h(5.5), b = h(-5.5), m = h(0), [gx, gz] = sea.slope(this.x, this.z, 2.4), y = (f + b + m) / 3 + .12 + this.lift, k = Math.min(1, dt * (a > .5 ? 3.5 : 1.2)); this.y += (y - this.y) * (this.fresh ? k : 1); const p = Math.atan2(f - b, 11) * .8 * (this.calm ?? 1) + (this.lift > 0 ? .05 * Math.sin(t * .9) : 0), r = (gx * -s + gz * c) * .28 * (this.calm ?? 1) - .07 * this.fill + this.heel; this.pitch += (p - this.pitch) * (this.fresh ? k : 1); this.roll += (r - this.roll) * (this.fresh ? k : 1); this.fresh = 1;
     g.position.set(this.x, this.y, this.z); g.rotation.set(0, 0, 0); g.rotation.order = 'YZX'; g.rotation.y = this.yaw; g.rotation.z = this.pitch; g.rotation.x = this.roll; g.updateMatrixWorld(true);
     // the crew
     const L = this.L, C = this.c; L.begin(); const tick = Math.sin(t * .6); if (u < 2.45 || u > 3.55) { const p0 = V(-7.45, 2.75, .1); person(L, p0, 1, .15 + .2 * tick, { size: 1.05, skin: C.skin, top: C.coat, legs: C.boots, dress: 'coat', hat: null, turban: C.scarf, look: .4 * tick, arms: [V(-7.1, 3.85, -.35), V(-7.05, 3.85, .45)] }); }
