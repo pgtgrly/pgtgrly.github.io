@@ -1,0 +1,54 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/deep.js"><link rel="modulepreload" href="/assets/site/life.js"><link rel="modulepreload" href="/assets/site/flesh.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#below">Skip to the words</a>
+<canvas class="sea" aria-hidden="true"></canvas>
+<header class="stop name">
+  <nav class="top seen" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a> <a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  {%- assign n = t.name | split: " " %}
+  <h1>{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
+  <div class="words seen">
+    <p class="lede">{{ t.bio }}</p>
+    <p class="moves"><span class="fine">Your pointer is the lamp.</span><span class="touch">Drag to point the lamp.</span> Scroll to sink.</p>
+  </div>
+</header>
+<main id="below">
+  <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="words seen">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="says"><span>{{ t.studio.line[0] }}</span> <span>{{ t.studio.line[1] }}</span></p>
+    <p>{{ t.studio.about }}</p>
+    <p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" class="moves" data-blow>Set the mine off</button></p>
+    <h3>{{ t.studio.next.name }}</h3>
+    <p>{{ t.studio.next.line }} <a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p>
+    <p class="go moves"><button type="button" data-take="cat">Take CAT now</button> <button type="button" data-take="cater">Wait for CATER</button></p>
+    <p class="news moves" role="status"></p>
+  </div></section>
+  <section class="stop talks" aria-labelledby="h-t"><div class="words seen">
+    <h2 id="h-t" class="big">Talks</h2>
+    <p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
+    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop writing" aria-labelledby="h-b"><div class="words seen">
+    <h2 id="h-b" class="big">Writing</h2>
+    <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p class="go"><a href="/blog/">{{ site.data.things.say.posts }}</a></p>
+  </div></section>
+</main>
+<footer class="stop end"><div class="words seen">
+  <p class="big">The bottom</p>
+  <p class="moves">Switch the lamp off and wait a moment.</p>
+  <ul class="find">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></li><li><a href="/blog/">{{ site.data.things.say.blog }}</a></li><li><a href="#top">Back to the top</a></li></ul>
+</div></footer>
+<p class="tools moves"><button type="button" data-lamp aria-pressed="false">Lamp off</button> <button type="button" data-sound aria-pressed="false">Sound on</button></p>
+<script type="module" src="/assets/site/abyss.js"></script>
+</body>
+</html>
