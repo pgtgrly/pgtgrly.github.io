@@ -1,5 +1,5 @@
-modules: [scene, kit/three.min, kit/world, kit/look, kit/shape, kit/geo, kit/letters, kit/strokes, kit/nature, kit/life, kit/studio]
-hint: "The pigeons live on the letters. Scroll to walk down."
+modules: [scene, well, land, langur, falls, kit/three.min, kit/world, kit/look, kit/shape, kit/geo, kit/letters, kit/strokes, kit/nature, kit/life, kit/studio]
+hint: "Slide sideways to move the sun. Scroll to walk down."
 stops:
   - { id: rim, kind: about, note: "A stepwell is a building made of stairs. However low the water drops, you can still walk down to it." }
   - { id: mob, title: The residents, text: "Langurs run this end of the well. Tap a step and the troop goes there." }
