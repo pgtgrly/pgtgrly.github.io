@@ -6,7 +6,7 @@ import { frame, M4, norm, cross } from './see.js';
 import * as SEEN from './mind.js';
 import { KINDS } from './stuff.js';
 import { shapes, settle, nameField, project, high, stream, EYE, RAD, EYES, TR, PUFF, FIZZ, LOG, puffAt, logAt, stoneAt, CAPS } from './plant.js';
-const $ = (s, e = document) => e.querySelector(s), root = document.documentElement, canvas = $('.view'), band = canvas?.dataset.view ? +canvas.dataset.view : null, Q = new URLSearchParams(location.search), pin = Q.has('u') && !canvas?.dataset.view ? +Q.get('u') : null, still = Q.has('still');
+const $ = (s, e = document) => e.querySelector(s), root = document.documentElement, canvas = $('.view'), bandIs = canvas?.dataset.view, band = !bandIs ? null : bandIs === 'post' ? [1, 5, 3][[...canvas.dataset.title].length % 3] : +bandIs, Q = new URLSearchParams(location.search), pin = Q.has('u') && !canvas?.dataset.view ? +Q.get('u') : null, still = Q.has('still');
 const calm = still || matchMedia('(prefers-reduced-motion: reduce)').matches, stops = [...document.querySelectorAll('.stop')], LAST = 6, memo = { get: k => { try { return localStorage.getItem('woods-' + k); } catch { } }, set: (k, v) => { try { localStorage.setItem('woods-' + k, v); } catch { } } };
 const fail = e => { console.info('The picture could not start, so the page is showing its words alone.', String(e?.stack || e).slice(0, 1500)); root.classList.remove('deep', 'lit'); for (const s of stops) s.removeAttribute('style'); };
 
