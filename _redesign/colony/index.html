@@ -1,6 +1,6 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -32,11 +32,18 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
       <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
       <p class="ant">The ants farm for a living. Nobody eats the leaves. They feed the fungus, and the fungus feeds everyone.</p></div>
   </section>
-{%- assign notes = "honey:drizzl:right:Honeypot ants, next door. Some workers spend their lives as jars. Tap one.|war:magnetmob:left:Two wood ant colonies, one border. Tap the ground to send in more reds.|trap:afterarc:right:Trap-jaw ants get out of trouble by biting the ground so fast that it throws them. Tap near one.|forage:lexora:left:The blue is scent. Ants that find food mark the way home, and a path nobody uses fades. Tap to drop sugar." | split: "|" -%}
-{% for n in notes %}{% assign f = n | split: ":" %}{% assign a = t.apps | where: "id", f[1] | first %}
-  <section class="stop" data-stop="{{ f[0] }}" data-side="{{ f[2] }}" aria-labelledby="h-{{ a.id }}">
-    <div class="label"><h2 id="h-{{ a.id }}">{{ a.name }}</h2><p>{{ a.line }}</p><p class="go"><a href="{{ a.page }}">{% if a.kind == "Game" %}See the game{% else %}See the app{% endif %}<span class="vh">: {{ a.name }}</span></a><a href="{{ a.store | escape }}">App Store<span class="vh">: {{ a.name }}</span></a></p><p class="ant">{{ f[3] }}</p></div>
-  </section>{% endfor %}
+  <section class="stop" data-stop="honey" data-side="right" aria-labelledby="h-honey">
+    <div class="label"><h2 id="h-honey">The neighbours</h2><p>Honeypot ants. Some workers spend their whole lives hanging here as jars, and the rest eat from them when there’s nothing outside.</p><p class="ant moves">Tap one.</p></div>
+  </section>
+  <section class="stop" data-stop="war" data-side="left" aria-labelledby="h-war">
+    <div class="label"><h2 id="h-war">The border</h2><p>Two wood ant colonies want the same ground. Whoever brings more ants keeps it.</p><p class="ant moves">Tap the ground to send in more reds.</p></div>
+  </section>
+  <section class="stop" data-stop="trap" data-side="right" aria-labelledby="h-studio">
+    <div class="label"><img class="mark" src="/assets/site/studio-mark.svg" width="72" height="72" alt=""><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">Visit the studio</a></p><p class="ant">Trap-jaw ants bite the ground so hard that it throws them. They found this in the grass. <span class="moves">Tap it.</span></p></div>
+  </section>
+  <section class="stop" data-stop="forage" data-side="left" aria-labelledby="h-next">
+    <div class="label"><h2 id="h-next">{{ t.studio.next.name }}</h2><p class="lede">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }}</p><p class="go"><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p><p class="ant">The word is sugar, and the ants are taking it home. The blue is scent: it marks the way back. <span class="moves">Tap to drop more.</span></p></div>
+  </section>
   <section class="stop" data-stop="herd" data-side="right" aria-labelledby="h-herd">
     <div class="label"><h2 id="h-herd">Cattle</h2><p>Black garden ants keep aphids. They stroke them for honeydew, and they see off anything that comes to eat the herd.</p><p class="ant">Tap an aphid to milk it.</p></div>
   </section>

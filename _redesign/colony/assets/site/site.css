@@ -19,7 +19,7 @@ html { scroll-behavior: smooth; }
 .stop::before { content: ""; display: block; height: 62vh; }
 [data-side=right] .label { margin-left: auto; }
 .label h2 { font: 600 2.1rem/1.08 var(--head); margin-bottom: .55rem; letter-spacing: -.01em; }
-.label .lede { font-size: 1.5rem; line-height: 1.32; }
+.mark { display: block; margin-bottom: .7rem; } .label .lede { font-size: 1.5rem; line-height: 1.32; }
 .label p + p, .label ul + p { margin-top: .85rem; }
 .ant { color: #5c5346; font-size: 1rem; border-top: 1px solid var(--line); padding-top: .8rem; }
 .go, .ends { display: flex; flex-wrap: wrap; gap: .5rem; }
