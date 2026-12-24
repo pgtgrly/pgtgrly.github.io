@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -23,7 +22,7 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 <canvas class="wall" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
 <header class="stop first">
   <h1>Pranav Garg</h1>
   <div class="hold" data-frame="name"></div>
@@ -37,24 +36,20 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
       <p class="go js-only"><button type="button" data-do="pull" aria-pressed="false">Pull the rings</button></p></div>
     <div class="hold" data-frame="rings"></div>
   </section>
-  <section class="stop right" aria-labelledby="h-studio">
-    <div class="hold" data-spot="bomb"><img src="/assets/site/studio-mark.svg" width="220" height="220" alt=""></div>
+  <section class="stop right studio" aria-labelledby="h-studio">
+    <div class="shop"><div class="hold" data-spot="bomb"><img src="/assets/site/studio-mark.svg" width="220" height="220" alt=""></div><div class="hold js-only" data-spot="word"></div></div>
     <div class="say"><h2 id="h-studio">{{ t.studio.name }}</h2>
-      <p class="big">{{ t.studio.line | join: "<br>" }}</p>
+      <p class="big">{{ t.studio.line | join: " <br>" }}</p>
       <p>{{ t.studio.about }}</p>
-      <p class="go"><a href="{{ t.studio.url }}">Visit the studio</a><button type="button" class="js-only" data-do="bomb">Set it off</button></p></div>
-  </section>
-  <section class="stop game" aria-labelledby="h-next">
-    <div class="say"><h2 id="h-next">{{ t.studio.next.name }}</h2>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Set it off</button></p>
+      <h3>{{ t.studio.next.name }}</h3>
       <p class="big">{{ t.studio.next.line }}</p>
-      <p>{{ t.studio.next.text }} {{ t.studio.next.when }}.</p>
-      <p class="go"><a href="{{ t.studio.next.url }}">See the game</a><button type="button" class="js-only" data-do="cater" aria-pressed="false">Wait for CATER</button></p></div>
-    <div class="hold js-only small" data-frame="tetra" aria-hidden="true"></div>
-      <div class="hold" data-spot="word"></div>
+      <p class="more">{{ t.studio.next.text }}</p>
+      <p class="go"><a href="{{ t.studio.next.url }}">See the game</a><span>{{ t.studio.next.when }}</span></p></div>
   </section>
   <section class="stop left" aria-labelledby="h-work">
     <div class="say"><h2 id="h-work">By day</h2>
-      <p class="big">I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about it.</p>
+      <p class="big">{{ t.job }} {{ t.talking }}</p>
       <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
     <div class="hold" data-frame="cube"></div>
   </section>
@@ -62,11 +57,12 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
     <div class="hold" data-frame="helix"></div>
     <div class="say"><h2 id="h-posts">Things I’ve written</h2>
       <ul class="posts-list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
-      <p class="go"><a href="/blog/">All posts</a></p></div>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
   </section>
   <section class="stop last" aria-labelledby="h-links">
+    <div class="hold js-only small" data-frame="tetra" aria-hidden="true"></div>
     <h2 id="h-links">Find me</h2>
-    <ul class="raft">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="/files/resume.pdf">Résumé</a></li><li><a href="/blog/">Blog</a></li></ul>
+    <ul class="raft">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
   </section>
 </main>
 <div class="desk js-only" role="group" aria-label="Controls for the soap">
