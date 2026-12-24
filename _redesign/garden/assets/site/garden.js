@@ -474,8 +474,8 @@ async function start() {
   let slow = 0;
   const frame = t => {
     raf = 0; if (front >= 0 && last && t - last > 34 && ++slow === 5 && garden.dpr > 1) { garden.dpr = Math.max(1, garden.dpr * .7); garden.fit(); }
-    const dt = Math.min(48, t - last || 16); last = t; let busy = false;
-    if (front >= 0) { front += dt * (.16 + front * .0011); garden.restore(front); garden.touchView(); busy = true; if (front > Math.hypot(garden.W, innerHeight * 1.3)) { front = -1; garden.restore(); garden.touchAll(); } }
+    const gap = Math.min(400, t - last || 16), dt = Math.min(48, gap); last = t; let busy = false;
+    if (front >= 0) { front += gap * (.16 + front * .0011); garden.restore(front); garden.touchView(); busy = true; if (front > Math.hypot(garden.W, innerHeight * 1.3)) { front = -1; garden.restore(); garden.touchAll(); } }
     if (aim.live) {
       const f = 1 - Math.pow(.0025, dt / 100), gx = pos.x + (aim.x - pos.x) * f, gy = pos.y + (aim.y - pos.y) * f, d = drag(gx, gy, false);
       if (soundOn && sound) sound.speed(d / dt * 1000); if (d > 0) { busy = true; idleAt = t; showRake(true); } else aim.live = false;
