@@ -1,6 +1,5 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -13,31 +12,27 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <body class="front" id="top">
 <a class="skip" href="#book">Skip to the pages</a>
 <canvas class="book" data-book="all" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <main id="book" tabindex="-1">
   <section class="spread s-name" aria-label="Pranav Garg"><div class="sheet-in ivory">
     <div class="l"><h1 class="vh">Pranav Garg</h1><p class="lede">{{ t.bio }}</p></div>
     <div class="r"><p class="live">This is a pop-up book. Turn the page by its corner, with the arrow keys, or by scrolling.</p><p><button type="button" data-do="pull">Pull the red tab</button></p></div>
   </div></section>
   <section class="spread s-studio" aria-labelledby="h-studio"><div class="sheet-in ivory">
-    <div class="l"><h2 id="h-studio" data-ink="lockup">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p></div>
-    <div class="r"><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">Visit the studio</a></p><p><button type="button" data-do="pull">Pull the fuse</button></p></div>
-  </div></section>
-  <section class="spread s-pop" aria-labelledby="h-pop"><div class="sheet-in navy">
-    <div class="l"><h2 id="h-pop" data-ink>{{ t.studio.next.name }}</h2><p class="lede">{{ t.studio.next.line }}</p></div>
-    <div class="r"><p>{{ t.studio.next.text }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p><p><button type="button" data-do="pull">Pull the tab and wait</button></p></div>
+    <div class="l"><h2 id="h-studio" data-ink="mark">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    <div class="r"><h3 data-ink>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.intro }} {{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p><p><button type="button" data-do="pull">Pull the fuse</button> <button type="button" data-do="wait" data-on="Put two letters back">Wait for two more letters</button></p></div>
   </div></section>
   <section class="spread s-stage" aria-labelledby="h-stage"><div class="sheet-in dark">
-    <div class="l"><h2 id="h-stage" data-ink>The day job</h2><p>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p><p><button type="button" data-do="pull" data-on="Close the curtains">Open the curtains</button> <button type="button" data-do="wheel">Next slide</button></p></div>
+    <div class="l"><h2 id="h-stage" data-ink>The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p><button type="button" data-do="pull" data-on="Close the curtains">Open the curtains</button> <button type="button" data-do="wheel">Next slide</button></p></div>
     <ul class="r list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><br><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="spread s-type" aria-labelledby="h-type"><div class="sheet-in dark">
-    <div class="l"><h2 id="h-type" data-ink>Writing</h2><p class="live">The typewriter works. Use your keyboard, or press its keys.</p><p><a href="/blog/">All posts</a></p></div>
+    <div class="l"><h2 id="h-type" data-ink>Writing</h2><p class="live">The typewriter works. Use your keyboard, or press its keys.</p><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
     <ul class="r list tight">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="spread s-city" aria-labelledby="h-city"><div class="sheet-in ivory">
     <div class="l"><h2 id="h-city" data-ink>That’s the book</h2><p><button type="button" data-do="pull" data-on="Switch the lamp on">Switch the lamp off</button></p></div>
-    <div class="r"><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="/files/resume.pdf">Résumé</a></p><p><a href="#top">Read it again</a></p></div>
+    <div class="r"><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p><a href="#top">Read it again</a></p></div>
   </div></section>
 </main>
 <script type="module" src="/assets/site/start.js"></script>
