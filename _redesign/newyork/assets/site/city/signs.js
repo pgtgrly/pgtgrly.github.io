@@ -1,6 +1,6 @@
 // Every sign in the city, painted into one big picture. Plain words only: there are no real shops here.
 import * as T from '../kit/three.min.js';
-import { write, ink } from '../kit/strokes.js';
+import { word } from './word.js';
 import { rng } from '../kit/shape.js';
 import { drawMark } from '../kit/studio.js';
 import { destSign } from './subway.js';
@@ -10,13 +10,6 @@ export class Signs {
   constructor() { const c = this.c = document.createElement('canvas'); c.width = c.height = S; this.x = c.getContext('2d', { willReadFrequently: false }); this.x.fillStyle = '#000'; this.x.fillRect(0, 0, S, S); this.rects = Array.from({ length: R }, () => new T.Vector4(0, 0, .01, .01)); this.id = {}; this.at = [6, 6, 0]; this.k = 0; this.texture = new T.CanvasTexture(c); this.texture.colorSpace = T.NoColorSpace; this.texture.generateMipmaps = true; this.texture.minFilter = T.LinearMipmapLinearFilter; this.texture.anisotropy = 8; paintAll(this); this.texture.needsUpdate = true; }
   add(name, w, h, f) { const a = this.at; if (a[0] + w + 6 > S) { a[0] = 6; a[1] += a[2] + 10; a[2] = 0; } if (a[1] + h > S) { console.info('no room for the sign', name); return; } const x = this.x; x.save(); x.beginPath(); x.rect(a[0] - 3, a[1] - 3, w + 6, h + 6); x.clip(); x.translate(a[0], a[1]); f(x, w, h); x.restore(); this.rects[this.k].set(a[0] / S, 1 - (a[1] + h) / S, w / S, h / S); this.id[name] = this.k++; this.size ||= {}; this.size[name] = [w, h, a[0], a[1]]; a[0] += w + 10; a[2] = Math.max(a[2], h); }
   again(name, f) { const [w, h, X, Y] = this.size[name], x = this.x; x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); x.translate(X, Y); f(x, w, h); x.restore(); this.texture.needsUpdate = true; }
-}
-// words, fitted into a box. style: paint, or neon (a glowing tube)
-export function word(x, s, cx, cy, w, h, c, { weight = .16, neon = false, gap = .26, tall = 0 } = {}) {
-  const t = write(s, { height: 1, gap, lead: 1.5 }); let k = Math.min(w / (t.box.w + weight), h / (t.box.h + weight)), ky = tall ? Math.min(h / (t.box.h + weight), k * tall) : k;
-  if (!neon) { x.strokeStyle = c; return ink(x, t, cx, cy, k, ky, weight * k); }
-  const line = (lw, col, blur = 0) => { x.lineWidth = lw; x.strokeStyle = col; x.lineCap = x.lineJoin = 'round'; x.shadowColor = c; x.shadowBlur = blur; for (const st of t.strokes) { x.beginPath(); st.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](cx + a * k, cy - b * ky)); x.stroke(); } x.shadowBlur = 0; };
-  x.globalAlpha = .5; line(weight * k * 1.7, c, 26); x.globalAlpha = 1; line(weight * k * .75, c, 12); line(weight * k * .3, '#fff', 0);
 }
 function paintAll(s) {
   const r = rng(5), bg = (x, w, h, c) => { x.fillStyle = c; x.fillRect(-3, -3, w + 6, h + 6); }, board = (name, text, w, h, back, ink, o = {}) => s.add(name, w, h, (x, W, H) => { bg(x, W, H, back); if (o.edge) { x.strokeStyle = o.edge; x.lineWidth = 6; x.strokeRect(9, 9, W - 18, H - 18); } word(x, text, W / 2, H / 2, W * .84, H * (o.fill || .56), ink, o); });

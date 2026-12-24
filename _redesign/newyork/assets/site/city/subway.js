@@ -5,7 +5,7 @@ import { Yard, STEEL, DARK } from './build.js';
 import { clamp, mix, smooth, rng } from '../kit/shape.js';
 import { Limbs, beast } from '../kit/life.js';
 import { V } from '../kit/geo.js';
-import { word } from './signs.js';
+import { word } from './word.js';
 
 export const LOW = -5.5, CREAM = '#e6dcc4', GREEN = '#1c5a45', EDGE = -24; const RAIL = -27.4;
 // a stairway down, along -z, x its middle, z its top. Used at both ends of the ride. dir -1 climbs along -z instead
