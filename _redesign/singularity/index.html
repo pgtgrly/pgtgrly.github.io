@@ -1,63 +1,51 @@
 ---
 layout: null
-description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; games and apps as damagedCronJob Studios."
+description: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
 ---
-{% assign T = site.data.things %}<!doctype html>
+{%- assign t = site.data.things -%}
+<!doctype html>
 <html lang="en">
 <head>
-{% include site-head.html %}
-{% include person.html %}
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
 </head>
-<body class="front">
-<a class="skip" href="#magnetmob">Skip to the work</a>
-<canvas class="space" aria-hidden="true"></canvas><canvas class="type" aria-hidden="true"></canvas>
-<main>
-  <section class="far" data-key="far">
-    <nav class="top" aria-label="Site" data-calm><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ T.studio.url }}">{{ T.studio.name }}</a></nav>
-    <h1 data-name>Pranav Garg</h1>
-    {% include hole.html %}
-    <div class="copy" data-calm>
-      <p class="lede">{{ T.bio }}</p>
-      <p>I’m a software engineer at AWS, working on OpenSearch. I make games and apps as <a href="{{ T.studio.url }}">{{ T.studio.name }}</a>, and now and then I give a talk about the work.</p>
-      <p>Every word in this sky is from something I wrote or made. The hole bends them the way a real one would. Drag it over my name.</p>
-    </div>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+<canvas class="space" data-space="fall" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="act">
+  <h1>Pranav Garg</h1>
+  <div class="copy"><p class="lede">{{ t.bio }}</p><p class="moves">Those letters are built crooked. The hole bends their light, and from here it bends them straight. Scroll to fall in, or drag to look round.</p></div>
+</header>
+<main id="more">
+  <section class="act" aria-labelledby="h-s">
+    <h2 id="h-s" class="big">{{ t.studio.line[0] }}<br>{{ t.studio.line[1] }}</h2>
+    <div class="copy"><p class="lede"><img src="/assets/site/studio-mark.svg" width="44" height="44" alt=""> {{ t.studio.name }}</p><p>{{ t.studio.about }}</p><p class="moves">I dropped a bomb in, with a ten second fuse. As it nears the edge its clock runs slower and its light goes red. <span class="fuse"></span></p><p class="go"><a href="{{ t.studio.url }}">Visit the studio</a><button type="button" class="moves" data-drop>Drop another</button></p></div>
   </section>
-  {% assign order = "magnetmob,drizzl,afterarc,lexora" | split: "," %}{% for id in order %}{% assign a = T.apps | where: "id", id | first %}
-  <section id="{{ a.id }}" class="{% cycle 'right', 'left' %}" data-key="{{ a.id }}">
-    <div class="copy" data-calm>
-      <h2 data-bend>{{ a.name }}</h2>
-      <p class="lede">{{ a.line }}</p>
-      <p>{{ a.kind }}, {{ a.year }}.</p>
-      <p class="go"><a href="{{ a.page }}">See the {{ a.kind | downcase }}<span class="vh">: {{ a.name }}</span></a><a href="{{ a.store | escape }}">App Store<span class="vh">: {{ a.name }}</span></a></p>
-    </div>
+  <section class="act right words" aria-labelledby="h-w">
+    <div class="copy"><h2 id="h-w" class="big">{{ t.studio.next.name }}</h2><p class="lede">{{ t.studio.next.line }}</p><p>{{ t.studio.next.text }}</p><p class="go"><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
   </section>
-  {% endfor %}
-  <section id="talks" class="right" data-key="talks">
-    <div class="copy" data-calm>
-      <h2 data-bend>Talks</h2>
-      <ul class="list">{% for t in T.talks %}
-        <li><a href="{{ t.url }}">{{ t.short }}</a><span>{{ t.event }}, {{ t.place }}, {{ t.when }}{% if t.with %}, with {{ t.with }}{% endif %}</span></li>{% endfor %}
-      </ul>
-    </div>
+  <section class="act words" aria-labelledby="h-t">
+    <div class="copy"><h2 id="h-t" class="big">Talks</h2><p>I’m a software engineer at AWS, working on OpenSearch. Now and then I give a talk about the work.</p>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
   </section>
-  <section id="writing" class="left" data-key="writing">
-    <div class="copy" data-calm>
-      <h2 data-bend>Writing</h2>
-      <ul class="list">{% for post in site.posts limit: 5 %}
-        <li><a href="{{ post.url }}">{{ post.title }}</a><span>{{ post.date | date: "%-d %B %Y" }}</span></li>{% endfor %}
-        <li><a href="/blog/">All posts</a></li>
-      </ul>
-    </div>
+  <section class="act mid" aria-labelledby="h-b">
+    <h2 id="h-b" class="big">Writing</h2>
+    <div class="copy"><ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">All posts</a></li></ul></div>
+  </section>
+  <section class="act mid low moves" aria-label="At the edge">
+    <div class="copy"><p class="lede">That circle is the whole sky.</p><p>You’re holding still just above the edge, looking straight up. Everything there is has been squeezed into it. One more step.</p></div>
+  </section>
+  <section class="act mid moves" aria-label="Inside">
+    <div class="copy"><p class="lede">So this is where it went off.</p></div>
   </section>
 </main>
-<footer data-key="in">
-  <div class="copy">
-    <h2 data-bend>Inside</h2>
-    <p class="lede">That circle is the whole sky, every word of it, seen from just above the edge.</p>
-    <p class="find">{% for l in T.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ T.studio.url }}">{{ T.studio.name }}</a><a href="/files/resume.pdf">Résumé</a><a href="#top" data-out>Climb back out</a></p>
-  </div>
+<footer class="act end" aria-labelledby="h-l">
+  <h2 id="h-l" class="big">Hello</h2>
+  <div class="copy"><p class="lede moves">You came out somewhere else.</p><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="/files/resume.pdf">Résumé</a><a href="/blog/">Blog</a><a href="#top">Fall back in</a></p></div>
 </footer>
-{% include words.html %}
-<script type="module" src="/assets/site/singularity.js"></script>
+<p class="log" aria-hidden="true"></p>
+<script type="module" src="/assets/site/fall.js"></script>
 </body>
 </html>

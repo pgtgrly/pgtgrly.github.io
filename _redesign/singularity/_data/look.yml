@@ -1,4 +1,3 @@
-theme_color: "#ffffff"
-og_alt: "Pranav Garg, set in black on a white sky of words that bends round a black hole with a red ring of text."
-early: live   # set on <html> before the first paint, so the page does not jump when the script starts
-gl: true      # only where there is WebGL 2
+kit: true
+theme_color: "#040509"
+og_alt: "Pranav Garg in giant letters of ice behind a black hole, lit from below by the glowing disc of gas around it."

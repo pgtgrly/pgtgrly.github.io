@@ -1,49 +1,24 @@
-:root { --bg: #fff; --ink: #000; --red: #dd1712; --link: #c0130f; --tint: #f3f3f3; --code-bg: #000; --body: "Helvetica Neue", Helvetica, "Arial Nova", Arial, "Liberation Sans", sans-serif; --head-w: 700; --focus: #dd1712; }
-body { background: #fff; line-height: 1.48; }
-.space, .type { position: fixed; inset: 0 auto auto 0; width: 100%; height: 100vh; display: none; pointer-events: none; }
-.space { z-index: 1; } .type { z-index: 2; }
-.live .space, .live .type { display: block; }
-.front section, .front footer { position: relative; min-height: 130vh; padding: 0 var(--gutter); display: flex; flex-direction: column; justify-content: center; background: #fff; }
-.front section > *, .front footer > * { position: relative; z-index: 3; }
-.live .front section, .live .front footer { cursor: grab; } .held .front section, .held .front footer { cursor: grabbing; }
-.front .far { min-height: 100vh; min-height: 100svh; justify-content: space-between; margin-bottom: 30vh; padding-bottom: 2.6rem; }
-.top { display: flex; flex-wrap: wrap; gap: .1rem 1.7rem; padding: 1.2rem 0; align-self: flex-start; font-weight: 500; }
-.top a { padding: .4rem 0; text-decoration: none; } .top a:hover { text-decoration: underline; }
-h1 { font-weight: 800; font-size: min(12.4vw, 28vh, calc((100vh - 24rem) / 2.1)); line-height: .98; margin-bottom: .12em; letter-spacing: -.05em; width: 4.2em; max-width: 100%; }
-.live h1 { color: transparent; user-select: none; }
-.copy { width: 100%; max-width: 27.5rem; } .right .copy { margin-left: auto; }
-.far .copy { max-width: 33rem; }
-.copy > * + * { margin-top: .95rem; }
-.lede { font-size: clamp(1.4rem, 1.9vw, 1.72rem); line-height: 1.22; font-weight: 500; letter-spacing: -.018em; text-wrap: pretty; }
-.front h2 { font-size: clamp(3.6rem, 6.4vw, 6.2rem); line-height: 1; font-weight: 800; letter-spacing: -.045em; }
-.live [data-bend] { overflow: hidden; }
-.live [data-bend] { color: transparent; }
-.go { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; } .go a, .find a { font-weight: 700; font-size: 1.12rem; padding: .3rem 0; }
-.go a, .list a { text-decoration-color: var(--red); text-decoration-thickness: .12em; }
-.go a:hover, .list a:hover { color: var(--link); }
-.list li { padding: .55rem 0; } .list a { font-weight: 700; font-size: 1.16rem; line-height: 1.28; } .list span { display: block; margin-top: .1rem; }
-.front footer { min-height: 210vh; justify-content: flex-end; color: #fff; background: #000; --focus: #fff; padding-bottom: 0; }
-.front footer .copy { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; max-width: 27rem; }
-.find { display: flex; flex-wrap: wrap; gap: .1rem 1.5rem; }
-.plain-hole { position: absolute !important; right: 3vw; top: 14vh; width: min(52vw, 46rem); } .live .plain-hole { display: none; }
-:root:not(.live) .front section { min-height: 60vh; } :root:not(.live) .front .far { min-height: 100vh; margin: 0; } :root:not(.live) .front footer { min-height: 100vh; }
-
-@media (max-width: 54rem) {
-  h1 { font-size: min(21.5vw, 14vh); margin-top: .2rem; }
-  .front .far { min-height: 124vh; min-height: 124svh; margin-bottom: 12vh; }
-  .front .far { justify-content: flex-start; } .far .copy { margin-top: auto; } .top { padding: .9rem 0 .5rem; }
-  .front section:not(.far) { min-height: 118vh; justify-content: flex-end; padding-bottom: 9vh; }
-  .copy, .right .copy, .far .copy { max-width: none; margin-left: 0; }
-  .front footer .copy { justify-content: flex-end; padding-bottom: 3rem; }
-  .plain-hole { position: relative !important; right: 0; top: 0; width: 100%; margin: 2rem 0; }
-}
-
-.inner .space { position: absolute; height: 60vh; height: 60svh; inset: 0 0 auto; z-index: 0; pointer-events: none; }
-.inner .mast { position: relative; min-height: 60vh; min-height: 60svh; display: flex; flex-direction: column; justify-content: space-between; }
-.inner .mast > * { position: relative; z-index: 2; } .inner .nav .me { margin: 0; } .inner .nav { font-weight: 500; } .inner .nav .me { font-weight: 800; }
-.inner .mast-in { max-width: min(100%, 50rem); padding-bottom: 2.4rem; }
-.inner h1 { width: auto; max-width: none; font: 800 clamp(2.3rem, 5vw, 4.4rem)/1.02 var(--body); letter-spacing: -.045em; color: #000 !important; }
-.inner.index h1, .inner.lost h1 { font-size: clamp(5rem, 13vw, 11rem); }
-.inner .mast::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 4.5rem; background: linear-gradient(#fff0, #fff); }
-.inner .sheet { position: relative; z-index: 2; background: #fff; }
-.inner .posts a { text-decoration-color: var(--red); } .inner .year { font-size: 2.1rem; font-weight: 800; letter-spacing: -.04em; }
+/* Black sky, ice and hot gas. The words stand in the dark part of the picture; nothing has a box round it. */
+:root { --bg: #040509; --ink: #eef3fb; --link: #ffc98f; --tint: #121622; --line: #39435a; --focus: #ffb36b; --code-bg: #0e121d; --code-ink: #e4ebf7; --body: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Inter, "Noto Sans", "Liberation Sans", sans-serif; --head: var(--body); --head-w: 600; }
+html { background: #040509; } .front { background: none; overflow-x: clip; }
+.space { position: fixed; inset: 0; width: 100vw; height: 100lvh; display: block; z-index: 0; touch-action: pan-y; opacity: 0; } .lit .space { opacity: 1; }
+.front > :not(.space, .skip) { position: relative; z-index: 1; } .front { cursor: grab; } .held .front { cursor: grabbing; user-select: none; }
+.front .top { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: .3rem 1.8rem; padding: 1.1rem var(--gutter); } .top a { text-decoration: none; padding: .3rem 0; } .top a:last-child { margin-left: auto; } .top a:hover { color: var(--link); }
+.act { display: flow-root; height: 230svh; padding: 0 var(--gutter); pointer-events: none; } header.act { height: 210svh; } .act.low { height: 170svh; } .act.low + .act { height: 260svh; } .act.end { height: 100svh; }
+.copy { position: sticky; top: calc(100svh - var(--h, 17rem) - 3.4rem); max-width: 27rem; width: 100%; pointer-events: none; margin-top: calc(100svh - var(--h, 17rem) - 3.4rem); }
+.copy a, .copy button { pointer-events: auto; } .right .copy { margin-left: auto; } .mid .copy { margin-inline: auto; max-width: 33rem; text-align: center; }
+.copy > * + * { margin-top: .8rem; } .copy p, .list { text-shadow: 0 0 1.2em #040509, 0 0 .4em #040509; } .lede { font-size: 1.45rem; line-height: 1.28; font-weight: 500; text-wrap: balance; } .lede img { display: inline-block; vertical-align: -.55em; margin-right: .3rem; }
+.copy a { color: var(--link); font-weight: 600; } .copy a:hover { color: #fff; } .go { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; align-items: center; } .go button { background: none; border: 0; padding: .2rem 0; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .18em; }
+.list li + li { margin-top: .55rem; } .list span { display: block; font-size: .95rem; } .find { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; font-size: 1.25rem; }
+.log { position: fixed !important; right: var(--gutter); bottom: 1.1rem; font-size: .95rem; font-variant-numeric: tabular-nums; pointer-events: none; text-align: right; text-shadow: 0 0 .5em #040509, 0 0 .5em #040509; }
+.front h1 { position: absolute; left: var(--gutter); top: 20svh; font: 600 clamp(4rem, 17vw, 16rem)/.9 var(--head); letter-spacing: -.04em; } .lit .front h1, .lit .big { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; position: absolute; }
+.out .front { color: #0b0c10; } .out .copy p, .out .copy .list, .out .log { text-shadow: 0 0 .8em #fff, 0 0 .3em #fff; } .out .copy a { color: #9c0f0a; } .out .copy a:hover { color: #000; } .out { --focus: #9c0f0a; }
+@media (max-width: 46rem) { .front .top { gap: .3rem 1rem; font-size: .95rem; white-space: nowrap; padding-top: .8rem; } .act { height: 240svh; } .copy, .right .copy { max-width: none; } .copy { font-size: 1rem; line-height: 1.45; } .lede { font-size: 1.25rem; } .log { left: var(--gutter); text-align: left; font-size: .85rem; bottom: .7rem; } .list { font-size: .98rem; } .list span { font-size: .85rem; } .list li + li { margin-top: .35rem; } }
+@media (prefers-reduced-motion: reduce) { .space { transition: none; } }
+/* without 3D or scripts: a black hole drawn with gradients, and all the words in order */
+html:not(.js) .space { display: none; } html:not(.js) .front::before { content: ""; position: absolute; top: 0; right: 0; width: min(100%, 58rem); aspect-ratio: 1; background: radial-gradient(circle at 60% 45%, #040509 0 17%, #fff2dd 17.3%, #ffb35c 18.4%, #c2491266 24%, #3a120a55 34%, #0000 52%); z-index: 0; } html:not(.js) .act { height: auto; min-height: 0; padding-block: 3rem; } html:not(.js) .copy { position: static; margin: 1.2rem 0 0; text-align: left; } html:not(.js) header.act { min-height: 96svh; display: grid; align-content: end; } html:not(.js) .front h1 { position: static; } html:not(.js) .big { font: 600 clamp(2.2rem, 6vw, 4rem)/1.05 var(--head); letter-spacing: -.03em; } html:not(.js) :is(.moves, .log) { display: none; } html:not(.js) .copy a { pointer-events: auto; }
+.inner { --band: clamp(15rem, 48vh, 30rem); } .inner.post { --band: clamp(12rem, 34vh, 20rem); } .inner.lost { --band: 74vh; } .inner .space { position: absolute; inset: 0 0 auto; width: 100%; height: var(--band); -webkit-mask: linear-gradient(#000 70%, #0000); mask: linear-gradient(#000 70%, #0000); } .inner .mast { position: relative; z-index: 1; padding-top: calc(var(--band) - 9rem); pointer-events: none; } .inner .mast :is(a, h1, p) { pointer-events: auto; }
+.inner .nav { position: absolute; top: 0; left: 0; right: 0; } .inner .nav .me { margin-right: 0; } .inner .nav a:last-child { margin-left: auto; } .inner .mast-in, .inner .sheet { max-width: 64rem; margin-inline: auto; } .inner .mast-in { padding-block: 0; } .inner h1 { letter-spacing: -.03em; line-height: 1; text-shadow: 0 0 .5em #040509, 0 0 .2em #040509; } .posts a:hover, .prose a:hover { color: #fff; } .posts li a { text-decoration-color: #ffb36b; } html:not(.js) .inner .mast { padding-top: 6rem; }
+.out .act.mid .copy { visibility: hidden; }
+@media (max-aspect-ratio: 8/10) { .lit .front .words .big { position: static; width: auto; height: auto; clip-path: none; overflow: visible; white-space: normal; font: 600 clamp(2.4rem, 11vw, 5rem)/1 var(--head); letter-spacing: -.035em; } }
+@media (max-width: 46rem) { .copy { top: calc(100svh - var(--h, 17rem) - 4.4rem); margin-top: calc(100svh - var(--h, 17rem) - 4.4rem); } }
