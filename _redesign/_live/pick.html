@@ -28,6 +28,6 @@
     if (L.hold) { root.classList.add('hold'); var show = function () { root.classList.remove('hold'); }; addEventListener('DOMContentLoaded', show); setTimeout(show, 1500); }
     addEventListener('error', function (e) { if (up && c && /\/looks\//.test(e.filename || (e.target && e.target.src))) root.classList.remove(c); }, true); addEventListener('load', function () { up = 0; });
   };
-  d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/' + n + '/site.css"><script src="/looks/' + n + '/inner.js"><\/script><script>dressLook()<\/script>');
+  d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/' + n + '/site.css"><script src="/looks/' + n + '/blog-pages.js"><\/script><script>dressLook()<\/script>');
 })(document, {{ site.data.looks | jsonify }}, {{ page.look.name | jsonify }}, {% if page.url == '/' or page.url == '/index.html' %}1{% else %}0{% endif %}, { kind: {% if page.layout == 'post' %}'post'{% elsif page.url == '/blog/' %}'blog'{% else %}'lost'{% endif %}, says: [/*ASKS*/] });
 </script>

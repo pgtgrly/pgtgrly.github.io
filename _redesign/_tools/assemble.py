@@ -105,12 +105,12 @@ for n in names:
         put(f'_includes/looks/{n}/{f}', s)
     for f in inc - {'inner-top.html', 'inner-end.html'}: put(f'_includes/looks/{n}/{f}', liquid(read(f'{D}/_includes/{f}')))
     q = lambda k, x: "{% capture x %}{% include looks/" + n + '/' + k + " url='" + x[1] + "' layout='" + x[2] + "' %}{% endcapture %}{{ x | jsonify }}"
-    put(f'looks/{n}/inner.js', '---\nlayout: null\n' + data + '---\n' + FIND + 'window.LOOK = ' + json.dumps({'name': n, 'theme': look.get('theme_color', ''), 'early': look.get('early_inner', ''), 'hold': bool(look.get('hold_inner')), 'gl': bool(look.get('gl'))}, ensure_ascii=False)[:-1] + ', parts: {' + ', '.join(f"{x[0]}: [{q('inner-top.html', x)}, {q('inner-end.html', x)}]" for x in kinds) + '} };\n')
+    put(f'looks/{n}/blog-pages.js', '---\nlayout: null\n' + data + '---\n' + FIND + 'window.LOOK = ' + json.dumps({'name': n, 'theme': look.get('theme_color', ''), 'early': look.get('early_inner', ''), 'hold': bool(look.get('hold_inner')), 'gl': bool(look.get('gl'))}, ensure_ascii=False)[:-1] + ', parts: {' + ', '.join(f"{x[0]}: [{q('inner-top.html', x)}, {q('inner-end.html', x)}]" for x in kinds) + '} };\n')
     # its own files
     A = f'{D}/assets/site'; own = set()
     for d, _, fs in os.walk(A):
         for f in fs:
-            p = os.path.join(d, f); r = os.path.relpath(p, A); own.add(r)
+            p = os.path.join(d, f); r = os.path.relpath(p, A); own.add(r); assert r not in ('blog-pages.js', 'index.html', 'start-kit.js'), (n, 'has a file with a name this script needs', r)
             if f.endswith(('.js', '.mjs', '.css', '.json', '.svg')) and 'three' not in f: t = read(p); t = path(liquid(t) if t.startswith('---\n') else t, f.endswith(('.js', '.mjs'))); put(f'looks/{n}/{r}', re.sub(r'^---\n', '---\n', t))
             else: os.makedirs(os.path.dirname(f'{OUT}/looks/{n}/{r}'), exist_ok=True); shutil.copy(p, f'{OUT}/looks/{n}/{r}')
     for f in ('words.js',):
