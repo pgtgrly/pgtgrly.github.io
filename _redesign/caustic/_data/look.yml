@@ -1,4 +1,5 @@
 theme_color: "#9f1850"
 og_alt: "The name Pranav Garg written in sunlight on a pink plaster wall, focused by a rippled sheet of glass."
 early: sun   # set on <html> before the first paint, so the page does not jump when the script starts
+hold: true    # its script sets heights; show the page once it has
 gl: true      # only where there is WebGL 2
