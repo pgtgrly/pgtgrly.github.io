@@ -19,7 +19,7 @@ html { scroll-behavior: smooth; }
 .stop::before { content: ""; display: block; height: 62vh; }
 [data-side=right] .label { margin-left: auto; }
 .label h2 { font: 600 2.1rem/1.08 var(--head); margin-bottom: .55rem; letter-spacing: -.01em; }
-.mark { display: block; margin-bottom: .7rem; } .label .lede { font-size: 1.5rem; line-height: 1.32; }
+.mark { display: block; margin-bottom: .7rem; } .label h3 { font: 600 1.35rem/1.2 var(--head); margin: 1.1rem 0 .2rem; } .label h3 + p { margin: 0; } .label .lede { font-size: 1.5rem; line-height: 1.32; }
 .label p + p, .label ul + p { margin-top: .85rem; }
 .ant { color: #5c5346; font-size: 1rem; border-top: 1px solid var(--line); padding-top: .8rem; }
 .go, .ends { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -31,7 +31,7 @@ html { scroll-behavior: smooth; }
 .lit .log.on { display: flex; }
 @media (max-width: 48rem) {
   .stop::before { height: 88vh; } .label { width: 100%; top: auto; bottom: 4.2rem; padding: 1.1rem 1.2rem; position: sticky; top: max(4rem, calc(100svh - var(--full, 20rem) - 3.6rem)); }
-  .label h2 { font-size: 1.7rem; margin-bottom: .35rem; } .label .lede { font-size: 1.25rem; } .label p + p, .label ul + p { margin-top: .6rem; } .ant { padding-top: .6rem; }
+  .label h2 { font-size: 1.7rem; margin-bottom: .35rem; } [data-stop=forage] .mark { display: none; } [data-stop=forage] h2 { font-size: 1.5rem; } [data-stop=forage] .lede { font-size: 1.05rem !important; } [data-stop=forage] h3 { margin-top: .7rem; font-size: 1.2rem; } [data-stop=forage] .go { flex-wrap: nowrap; } [data-stop=forage] .go a { padding: .5rem .6rem; font-size: .95rem; white-space: nowrap; } .label .lede { font-size: 1.25rem; } .label p + p, .label ul + p { margin-top: .6rem; } .ant { padding-top: .6rem; }
   .front .top { justify-content: flex-start; padding: .7rem var(--gutter); } .front .top a { padding: .45rem .65rem; }
 }
 @media (max-width: 48rem) { .tight li:nth-child(n+4) { display: none; } }
