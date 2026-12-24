@@ -2,7 +2,7 @@
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';
 
-export const SX = 4, SY = 6, KIND = { blank: 0, words: 1, water: 2, grass: 3, leaf: 4, solid: 5, rune: 6, dots: 7, sky: 8, beam: 9 }, SLOTS = 56, LINES = 128;
+export const SX = 4, SY = 6, KIND = { blank: 0, words: 1, water: 2, grass: 3, leaf: 4, solid: 5, rune: 6, dots: 7, sky: 8, beam: 9, block: 10 }, SLOTS = 56, LINES = 128;
 const FONT = '"SF Mono", ui-monospace, Menlo, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace', FULL = `#version 300 es`;
 export const code = c => { const k = ({ '’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '.', 'é': 'e', '\u00a0': ' ', '→': '>' })[c] || c, n = k.charCodeAt(0) - 32; return n < 0 || n > 94 ? 0 : n; };
 export const HASH = `float h1(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}`;
@@ -25,6 +25,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),p0=c*W;lim=ivec2(uCells)*W-1;int row=
  lum/=max(nn,1.);int ik=int(a.b*255.+.5),ink=ik>>4,kind=ik&15,page=int(a.a*255.+.5);float am=night?lum:1.-lum;int g=0;float tint=0.;float r1=b.a;
  if(uLamp>0.&&night&&kind!=0&&kind!=8){vec2 dv=(cf-uMouse.xy)*vec2(1.,uAspect);am+=uLamp*.55*exp(-dot(dv,dv)/(uCells.x*uCells.x*.006));}
  if(kind==1){g=words(page,col,row);am=max(am,.24);tint=.03*am+.42*am*am*am;}
+ else if(kind==10){g=words(page,col,row);am=.62;tint=.96;} // printed solid, with the words left in paper
  else if(kind==2){float cr=r1;int dr=int(floor(uTime*(1.2+1.8*h1(float(row)*3.1))*(h1(float(row))>.5?1.:-1.)));if(cr>.90)g=G(126);else{g=stream(page,row*61+col+dr);}am=mix(am*.75,.72,smoothstep(.6,.95,cr));if(am<.14)g=0;tint=am*am*.20;}
  else if(kind==3){float k=am*1.25+(r1-.5)*.5;g=k<.22?0:k<.36?G(46):k<.48?G(44):k<.60?(r1>.5?G(39):G(58)):k<.75?(r1>.5?G(59):G(34)):k<.92?(r1>.6?G(118):r1>.3?G(105):G(124)):(r1>.5?G(119):G(89));tint=max(0.,am-.25)*.20;}
  else if(kind==4){float k=am*1.15+(r1-.5)*.45;g=k<.15?0:k<.28?G(46):k<.40?G(58):k<.52?G(111):k<.64?G(37):k<.78?G(56):k<.92?G(38):G(64);tint=am*am*.34;}
@@ -35,7 +36,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),p0=c*W;lim=ivec2(uCells)*W-1;int row=
  else if(kind==9){g=stream(page,row*61+col+int(uTime*14.));am=max(am,.75);ink=3;tint=.22;}
  float al=.34+.66*smoothstep(.0,.5,am),wt=clamp(floor((am-.30)*5.5),0.,3.);if(am<.03&&kind!=1)g=0;
  // outlines
- if(cnt>2.5){s/=cnt;q=q/cnt-vec3(s.x*s.x,s.y*s.y,s.x*s.y);float an=.5*atan(2.*q.z,q.x-q.y),dg=abs(an)*57.296;int e;if(dg<27.){float y=s.y/uAspect+.5;e=y<.34?99:y<.72?100:101;}else if(dg>76.)e=96;else e=an>0.?97:98;g=e;int nk=int(na.b*255.+.5);ink=(nk>>4);float nl=night?na.g:1.-na.r;bool st=sil>cnt*.35;al=st?1.:.72;wt=st?2.:1.;if(night){al*=mix(.55,1.,smoothstep(.02,.32,nl));}else if(dmin>90.)al*=.7;tint*=.5;}
+ if(cnt>2.5){s/=cnt;q=q/cnt-vec3(s.x*s.x,s.y*s.y,s.x*s.y);float an=.5*atan(2.*q.z,q.x-q.y),dg=abs(an)*57.296;int e;if(dg<27.){float y=s.y/uAspect+.5;e=y<.34?99:y<.72?100:101;}else if(dg>76.)e=96;else e=an>0.?97:98;g=e;int nk=int(na.b*255.+.5);ink=(nk>>4);float nl=night?na.g:1.-na.r;bool st=sil>cnt*.35;al=st?1.:.72;wt=st?2.:1.;if(night){al*=mix(.55,1.,smoothstep(.02,.32,nl));}else if(dmin>90.)al*=.7;tint*=kind==10?.52:.5;}
  // rain is made of what you'd expect
  if(uRain>.0){float R=float(row),x=float(col)+floor(R*.42);float h=h1(x*1.7+3.),sp=26.+h*18.,y=R-uTime*sp*1.6,len=30.+h*46.,k=mod(y+h*517.,len),n=floor((y+h*517.)/len);if(k<2.6+h*3.&&h2(vec2(x,n))<uRain*.62){g=97;ink=1;al=.62+.3*h;wt=1.;}}
  // the edge of night
@@ -44,13 +45,13 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),p0=c*W;lim=ivec2(uCells)*W-1;int row=
  for(int i=0;i<8;i++){vec4 h=uHole[i];if(uHoleA[i]<.01)continue;vec2 lo=vec2(h.x,h.y),hi=vec2(h.z,h.w),f=vec2(float(col)+.5,float(row)+.5);vec2 k=max(lo-f,f-hi);float d=max(k.x,k.y*2.);d+=(h2(cf*1.3)-.35)*4.5;if(d<(uHoleA[i]*1.6-1.)*6.){g=0;tint=0.;}}
  o=vec4(float(g)/255.,al,(wt+float(ink)*8.)/255.,((night?128.:0.)+clamp(tint,0.,1.)*127.)/255.);}`;
 const PAPER = `precision highp float;precision highp sampler2D;layout(location=0) out vec4 o;uniform sampler2D tC;uniform vec2 uCell,uCells;uniform float uH,uBang;uniform vec3 uPaper[2],uInk[16];void main(){vec2 p=vec2(gl_FragCoord.x,gl_FragCoord.y-uH);ivec2 c=ivec2(floor(p/uCell));vec4 v=texelFetch(tC,clamp(c,ivec2(0),ivec2(uCells)-1),0);int k=int(v.a*255.+.5),n=k>>7,i=int(v.b*255.+.5)>>3;o=vec4(mix(uPaper[n],uInk[i+n*8],float(k&127)/127.*(1.-smoothstep(0.,.22,uBang)+smoothstep(4.1,5.1,uBang))),1.);}`;
-const GLYPHV = `precision highp float;precision highp int;precision highp sampler2D;in vec3 position;uniform sampler2D tC;uniform vec2 uCell,uCells,uRes;uniform float uH,uTime,uBang,uBangN;uniform vec2 uBangP;uniform vec4 uRing[4];uniform vec3 uInk[16],uMouse;out vec2 vU;out vec4 vC;${HASH}
+const GLYPHV = `precision highp float;precision highp int;precision highp sampler2D;in vec3 position;uniform sampler2D tC;uniform vec2 uCell,uCells,uRes;uniform float uH,uTime,uBang,uBangN;uniform vec2 uBangP;uniform vec4 uRing[4];uniform vec3 uInk[16],uPaper[2],uMouse;out vec2 vU;out vec4 vC;${HASH}
 void main(){int id=gl_InstanceID;ivec2 c=ivec2(id%int(uCells.x),id/int(uCells.x));vec4 v=texelFetch(tC,c,0);int g=int(v.r*255.+.5),wi=int(v.b*255.+.5),w=wi&7,ik=wi>>3,n=int(v.a*255.+.5)>>7;if(g==0){gl_Position=vec4(2.,2.,2.,1.);return;}
  vec2 mid=(vec2(c)+.5)*uCell+vec2(0.,uH),off=vec2(0.);float rot=0.,sz=1.;float r=h2(vec2(c)),r2=h2(vec2(c)+91.7),r3=h2(vec2(c)*1.7+13.);
  // everything thrown out, everything put back
  if(uBang<9.){vec2 d=mid-uBangP;float L=length(d)+1.;d/=L;float lag=L/uRes.y*.22,t=max(0.,uBang-lag),S=uRes.y;vec2 vel=d*S*(.55+1.1*r)*(.5+.9*exp(-L/S*2.))+vec2((r2-.5)*.5*S,S*(.25+.55*r3));vec2 p=mid+vec2(vel.x*(1.-exp(-t*1.3))/1.3,vel.y*t-S*1.45*t*t);float heap=uCell.y*(.5+floor(r2*r2*9.))+uH;float land=step(p.y,heap);p.y=max(p.y,heap);p.x=clamp(p.x,uCell.x,uRes.x-uCell.x);float home=smoothstep(0.,1.,clamp((uBang-2.9-(1.-mid.y/S)*1.6-r*.35)*2.2,0.,1.));off=(p-mid)*(1.-home);rot=(r-.5)*16.*t*(1.-land)*(1.-home)+(r3-.5)*3.*land*(1.-home);}
  for(int i=0;i<4;i++){vec4 q=uRing[i];if(q.w<=0.)continue;vec2 d=mid-q.xy;float L=length(d)+.1,x=(L-q.z)/(uRes.y*.05);off+=d/L*exp(-x*x)*q.w*uRes.y*.03;}
- vec2 k=position.xy*uCell*sz;float cs=cos(rot),sn=sin(rot);k=mat2(cs,sn,-sn,cs)*k;vec2 px=mid+off+k;gl_Position=vec4(px/uRes*2.-1.,0.,1.);vU=vec2(float(g%16)+position.x+.5,float(g/16+w*8)+.5-position.y)*uCell;vC=vec4(uInk[ik+n*8],v.g);}`;
+ vec2 k=position.xy*uCell*sz;float cs=cos(rot),sn=sin(rot);k=mat2(cs,sn,-sn,cs)*k;vec2 px=mid+off+k;gl_Position=vec4(px/uRes*2.-1.,0.,1.);vU=vec2(float(g%16)+position.x+.5,float(g/16+w*8)+.5-position.y)*uCell;vC=vec4((int(v.a*255.+.5)&127)>70?uPaper[n]:uInk[ik+n*8],v.g);}`;
 const GLYPHF = `precision highp float;precision highp sampler2D;in vec2 vU;in vec4 vC;layout(location=0) out vec4 o;uniform sampler2D tAtlas;void main(){float a=texture(tAtlas,vU/vec2(textureSize(tAtlas,0))).r*vC.a;o=vec4(vC.rgb*a,a);}`;
 const hex = s => { const n = parseInt(s.slice(1), 16); return new T.Vector3((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
 
