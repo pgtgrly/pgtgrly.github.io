@@ -139,7 +139,7 @@ a:hover {
   line-height: 1.36;
 }
 .js.tall .copy {
-  font-size: calc(17px * var(--s));
+  font-size: max(14px, calc(17px * var(--s)));
   line-height: 1.34;
 }
 .copy h2 {
@@ -151,6 +151,9 @@ a:hover {
 }
 .copy li span {
   display: block;
+}
+.copy p {
+  text-wrap: pretty;
 }
 .copy p + p {
   margin-top: 0.6em;
@@ -190,7 +193,7 @@ a:hover {
 }
 .shop {
   --x: 84;
-  --y: 104;
+  --y: 92;
   --w: 580;
 }
 .shop h2 {
@@ -207,7 +210,7 @@ a:hover {
 }
 .next {
   --x: 84;
-  --y: 452;
+  --y: 466;
   --w: 520;
 }
 .next h3 {
@@ -267,25 +270,31 @@ li a {
   font-weight: 700;
 }
 #links .copy > div {
-  --x: 1316;
-  --y: 430;
-  --w: 250;
+  --x: 1184;
+  --y: 428;
+  --w: 380;
 }
 #links h2 {
   font-size: 2.3em;
-  margin-bottom: 0.2em;
-}
-#links p {
-  font-size: 0.92em;
-  line-height: 1.25;
+  margin-bottom: 0.28em;
 }
 #links .links {
-  --x: 1316;
-  --y: 582;
-  --w: 220;
   font-size: 1.5em;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.24;
+  columns: 2;
+}
+/* one app gives way to the next: a black label with the arrows on it, painted on the wall like the words */
+.apps-nav.apps-nav {
+  margin: 0.7em 0 0;
+  width: fit-content;
+}
+.apps > .apps-nav > button {
+  background: var(--ink);
+  color: #f4eee1;
+}
+.apps > .apps-nav > button:hover {
+  color: #ffb703;
 }
 .back {
   position: fixed;
@@ -324,7 +333,7 @@ li a {
   margin: -0.75rem;
   font-size: 0.92rem;
   font-weight: 700;
-  color: transparent;
+  color: var(--ink);
   text-decoration: none;
   border-radius: 50%;
   display: block;
@@ -347,9 +356,8 @@ li a {
   background: #ff5a1f;
   box-shadow: 0 0 0 2px var(--ink);
 }
-.plan a:hover,
-.plan a:focus-visible {
-  color: var(--ink);
+.plan a:not(:hover, :focus-visible) {
+  font-size: 0; /* the name of a place shows when you point at it */
 }
 .plan a:hover::before {
   scale: 1.5;
@@ -417,7 +425,7 @@ li a {
 }
 .tall .shop {
   --x: 16;
-  --y: 447;
+  --y: 436;
   --w: 358;
 }
 .tall .shop h2 {
@@ -433,7 +441,7 @@ li a {
 }
 .tall .next {
   --x: 16;
-  --y: 641;
+  --y: 650;
   --w: 362;
   font-size: 0.96em;
 }
@@ -458,17 +466,11 @@ li a {
 }
 .tall #links .copy > div {
   --x: 16;
-  --y: 514;
+  --y: 508;
   --w: 356;
 }
-.tall #links p {
-  font-size: 1em;
-}
 .tall #links .links {
-  --x: 16;
-  --y: 606;
-  --w: 340;
-  font-size: 1.45em;
+  font-size: 1.4em;
   line-height: 1.5;
   columns: 2;
 }
@@ -511,6 +513,11 @@ li a {
 }
 html:not(.js) .hung {
   padding-top: 3.4rem;
+}
+@media (max-width: 40rem) {
+  html:not(.js) .front > .hung {
+    padding-top: 5.2rem;
+  }
 }
 html:not(.js) .moves {
   display: none !important;
@@ -625,6 +632,29 @@ html:not(.js) .shop h2 {
   }
 }
 
+/* a short phone: the picture shrinks, the words do not, so they take the whole width */
+@media (max-width: 30rem) {
+  .js.tall .copy > :is(div, p) {
+    left: 4.1vw;
+    width: 91.8vw;
+  }
+}
+@media (max-width: 30rem) and (max-height: 43rem) {
+  .tall .shop {
+    --y: 404;
+  }
+  .tall .next {
+    --y: 622;
+  }
+  .tall #blog .copy > div {
+    --y: 428;
+    font-size: 1em;
+  }
+  .tall #blog li:nth-child(n + 5) {
+    display: none;
+  }
+}
+
 /* a small phone: the whole menu stays on one line */
 @media (max-width: 26.5rem) {
   .top,
@@ -653,8 +683,14 @@ html:not(.js) .shop h2 {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 31px;
-    --exits-side: 108px;
+    --exits-top: 40px;
+    --exits-side: calc(95.9vw - 185px);
+    --exits-chip: none;
+  }
+  /* over the hall they lie on the floor, clear of the name */
+  :root.js.tall {
+    --exits-top: calc(100svh - 4rem);
+    --exits-chip: rgb(244, 238, 225);
   }
 }
 @media (min-width: 660px) and (max-width: 794px) {

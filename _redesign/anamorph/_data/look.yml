@@ -1,9 +1,11 @@
 title: "Hanging objects"
 says: "A sunlit hall of everyday things on threads that spell the name from one spot only." # both are for the page with all the worlds
 kit: true
+gl: true
+modules: [main, apps, hall, picture, places, words, sound/sound, tune, boards, swarm, crew, fuse, hands, words-on-walls, kit/shape, turns, changes, kit/three.min, kit/look, light, programs, room, cloud, hang, things, sound/voices, sound/theory, sound/score, marks, crew/robot, crew/dog, props, things/cut, things/big, things/outings, things/house, things/kitchen, things/drawer, kit/mascot, kit/geo, crew/dips, kit/mascot-flat]
+early: js # set at once where WebGL works; without it the page stands on its own words
 theme_color: "#d9d2c6"
 og_alt: "Pranav Garg in huge letters, made of ladders, kites, lamps, fish and chairs that hang on threads in a sunlit gallery."
 pair: 4 # which of the game’s word pairs it shows
 apps: spin # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [hanken-grotesk.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

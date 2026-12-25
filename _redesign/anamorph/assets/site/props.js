@@ -1,14 +1,13 @@
 // What somebody left standing in the hall: the roof beams, a bench, ladders, a crate and the reels all that thread came off.
 import * as T from './kit/three.min.js';
 import { V, at, join, box, can, ring, turn, pipe, paint } from './kit/geo.js';
-import { TAU, rng } from './kit/shape.js';
+import { rng } from './kit/shape.js';
 import { HALL } from './picture.js';
 
 const OAK = [0.3, 0.17, 0.085],
   PAINT = [0.66, 0.6, 0.5],
   PINE = [0.62, 0.43, 0.24],
   IRON = [0.045, 0.047, 0.052],
-  BRASS = [0.75, 0.5, 0.2],
   THREADS = [
     [0.8, 0.06, 0.02],
     [1, 0.33, 0.01],
