@@ -10,6 +10,6 @@ const able = () => {
 };
 if (able())
   import('./scene.js').catch((e) => {
-    console.warn(e);
     document.documentElement.classList.remove('deep', 'lit');
+    reportError(e); // the site's telemetry listens for it
   });

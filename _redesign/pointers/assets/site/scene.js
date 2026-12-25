@@ -102,15 +102,16 @@ const back = (sx, sy) => {
 };
 function roost() {
   // the name, laid out on the picture and then found again on the sand
-  const bird = slim ? 10.5 : clamp(H / 46, 15, 20),
-    T = write(LINES, { height: 1, gap: slim ? 0.2 : 0.24, lead: slim ? 1.32 : 1.28 }),
+  const bird = slim ? 12 : clamp(H / 38, 18, 25),
+    T = write(LINES, { height: 1, gap: slim ? 0.4 : 0.3, lead: slim ? 1.32 : 1.28 }),
     top = H * (slim ? 0.165 : 0.235),
     w = W * (slim ? 0.92 : 0.9),
     s = Math.min(w / (T.box.w + 0.1), (H * (slim ? 0.4 : 0.735)) / T.box.h),
+    tall = slim ? Math.min(2, (H * 0.36) / (T.box.h * s)) : 1, // a phone has room for longer letters
     x0 = slim ? W / 2 : W * 0.05 + (T.box.w * s) / 2,
-    y0 = top + (T.box.h * s) / 2,
-    thick = s * (slim ? 0.092 : 0.082),
-    gap = bird * (slim ? 0.46 : 0.47),
+    y0 = top + (T.box.h * s * tall) / 2,
+    thick = s * (slim ? 0.11 : 0.1),
+    gap = bird * (slim ? 0.42 : 0.4),
     seg = [],
     low = Math.min(
       ...T.strokes
@@ -124,7 +125,7 @@ function roost() {
       const a = S[i - 1],
         b = S[i];
       const dx = slim || T.of[si] < LINES[0].length ? 0 : shift;
-      seg.push([x0 + a[0] * s + dx, y0 - a[1] * s, x0 + b[0] * s + dx, y0 - b[1] * s]);
+      seg.push([x0 + a[0] * s + dx, y0 - a[1] * s * tall, x0 + b[0] * s + dx, y0 - b[1] * s * tall]);
     }
   const out = seats(seg, thick, gap, MANY);
   named = out.length;
@@ -139,8 +140,8 @@ function roost() {
       py = H * (0.19 + 0.8 * spare() ** 1.6);
       k = 0.8 + 0.3 * spare();
       if (slim) {
-        py = H * (0.44 + 0.37 * (((i - named) * 0.618) % 1));
-        k = 1.1 + ((3.4 * Math.max(0, py / H - 0.44)) / 0.37) * (0.75 + 0.5 * spare());
+        py = H * (0.58 + 0.23 * (((i - named) * 0.618) % 1));
+        k = 1.1 + ((3.4 * Math.max(0, py / H - 0.58)) / 0.23) * (0.75 + 0.5 * spare());
       }
       const box = texts[0].getBoundingClientRect();
       let near = i > named + (slim ? 26 : 34);
@@ -396,8 +397,8 @@ function move(dt) {
     x: cx,
     wide: v.f * H > 0 ? (W * 0.36 * 95) / cam.f : 20,
     far: 95,
-    high: cam.h + (cam.y * 0.5 * 95) / cam.f,
-    rise: (cam.y * 0.22 * 95) / cam.f,
+    high: cam.h + (cam.y * (slim && pos < 1 ? 0.06 : 0.5) * 95) / cam.f, // on a phone the first screen has its links up there
+    rise: (cam.y * (slim && pos < 1 ? 0.1 : 0.22) * 95) / cam.f,
     size: clamp((17 * 95) / cam.f, 0.4, 1.6),
     near: pos < 0.8 ? 17 : 8,
   });
@@ -861,7 +862,7 @@ function draw() {
     dir = m('dir'),
     g = m('gnd');
   set();
-  const spot = pos < 1 ? [mix(0, FAR, 0), 58, 34, 40] : [cam.x, 40, 60, 90];
+  const spot = pos < 1 ? [0, 160, 150, 170] : [cam.x, 40, 60, 90];
   const u = {
     uCam: [cam.x, cam.h, cam.f, cam.y],
     uRes: [W, H],
@@ -1111,7 +1112,7 @@ addEventListener('click', (e) => {
   if (e.target.closest('.text') && String(getSelection())) return;
   click(e.clientX, e.clientY);
 });
-$('[data-light]').onclick = () => {
+$('[data-light]')?.addEventListener('click', () => {
   if (still) {
     if (bomb.t < 0) {
       step.force = 1;
@@ -1126,7 +1127,7 @@ $('[data-light]').onclick = () => {
     }
     busy = true;
   } else light();
-};
+});
 for (const a of $$('a[href^="#"]'))
   a.addEventListener('click', (e) => {
     const s = $(a.getAttribute('href'));

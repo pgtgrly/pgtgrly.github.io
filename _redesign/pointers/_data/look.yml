@@ -1,8 +1,8 @@
 title: "Pointers"
 says: "Where mouse pointers live in the wild: a tidal flat, from a storm to the next sunrise." # both are for the page with all the worlds
 kit: true
-theme_color: "#27303a"
-og_alt: "A flock of white arrow pointers standing on wet sand under a storm sky, spelling Pranav Garg."
+theme_color: "#1d2a38"
+og_alt: "More than a thousand white mouse pointers standing on dark wet sand like birds, spelling Pranav Garg, with a storm and a rainbow behind them."
 pair: 57 # which of the game’s word pairs it shows
 apps: stamp # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js

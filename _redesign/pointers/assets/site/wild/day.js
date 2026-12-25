@@ -3,16 +3,17 @@ import { Program, WHOLE } from './gl.js';
 const lin = (h, k = 1) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2 * k);
 export const DAY = [
   {
-    top: lin('#1a222c'),
-    mid: lin('#3b4a58'),
-    hor: lin('#93a3aa'),
-    sun: [2.5, 2.2, 1.75],
-    sand: lin('#66594c'),
-    fog: lin('#566672'),
-    sky: [0.95, 0.8, 0, 0.16],
+    // the storm is still overhead, the sun has just come under it from behind you: black sky, blazing birds, and the flat under water like glass
+    top: lin('#0d141d'),
+    mid: lin('#1c2b39'),
+    hor: lin('#4a6170'),
+    sun: [4.4, 3.7, 2.7],
+    sand: lin('#35312f'),
+    fog: lin('#2f404e'),
+    sky: [0.95, 0.8, 0, 0.3],
     orb: [0, 0, 0, 6],
-    gnd: [0.92, 0.035, 0.8, 0.0007],
-    calm: [1, 0.3, 0.8, 1],
+    gnd: [0.92, 0.2, 0.7, 0.0007],
+    calm: [0.7, 0.3, 0.4, 1],
     dir: [-0.55, 0.66, -0.5],
   },
   {

@@ -312,24 +312,24 @@ html:not(.deep) .intro h1 {
   --exits-ink: rgb(255, 250, 240);
   --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
 }
+@media (max-width: 1279px) {
+  :root {
+    --exits-top: 30px;
+    --exits-side: 8px;
+    /* a piece of the storm behind each, because the flock flies there */
+    --exits-chip: linear-gradient(rgb(18 30 44 / 0.84), rgb(18 30 44 / 0.84)) center / 100% 1.7rem no-repeat;
+    --exits-pad: 0.5rem;
+    --exits-gap: 0.3rem;
+  }
+}
 @media (max-width: 64rem) {
   :root {
     --exits-top: 3px;
-    --exits-side: 16px;
   }
 }
 @media (max-width: 40rem) {
   :root {
     --exits-top: 13px;
-    --exits-side: 16px;
-    --exits-ink: rgb(20, 16, 13);
-    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
-  }
-}
-@media (min-width: 1025px) and (max-width: 1279px) {
-  :root {
-    --exits-top: 30px;
-    --exits-side: 16px;
   }
 }
 /* end */

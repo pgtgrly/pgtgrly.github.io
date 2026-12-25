@@ -307,7 +307,7 @@ if (able())
       });
     })
     .catch((e) => {
-      console.warn(e);
       none();
+      reportError(e); // the site's telemetry listens for it
     });
 else none();
