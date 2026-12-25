@@ -1,6 +1,8 @@
 /* Flat studio walls, one colour each, and very big black type that the animals stand in front of. */
 :root { --bg: #ff4a87; --ink: #120a0c; --link: #120a0c; --tint: #ff6a9b; --line: #120a0c; --focus: #fff; --code-bg: #120a0c; --code-ink: #ffe3ec; --body: "Helvetica Neue", Helvetica, "Arial Nova", Arial, "Liberation Sans", sans-serif; --head: "Arial Black", "Helvetica Neue", Helvetica, "Arial Nova", Arial, "Liberation Sans", sans-serif; --head-w: 900; }
-.front { overflow-x: clip; background: #2146ff; }
+.front { overflow-x: clip; background: #2146ff; position: relative; }
+/* the canvas is taller than the window, so at the foot of the page it would make the page longer, and its shadow would end above the edge */
+.rail { position: absolute; inset: 0; overflow: hidden; overflow: clip; z-index: 2; pointer-events: none; }
 .set { position: absolute; left: 0; top: 0; width: 100%; height: 128svh; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s; will-change: transform; } .lit .set { opacity: 1; }
 .onfur { cursor: grab; -webkit-user-select: none; user-select: none; }
 .wall { position: relative; background: var(--c); min-height: 100svh; padding: clamp(4rem, 9vh, 7rem) var(--gutter) 3rem; touch-action: pan-y; }
