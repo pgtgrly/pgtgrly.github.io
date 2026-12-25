@@ -1,0 +1,8 @@
+title: "Quilling"
+says: "One strip of paper, a few thousand coils and a low lamp. Every coil is a spring, and it knows when you touch it." # both are for the page with all the worlds
+kit: true
+theme_color: "#f0ebe2"
+og_alt: "The name Pranav Garg made of rolled strips of coloured paper that stand on white card in the light of a low lamp."
+pair: 94 # which of the game’s word pairs it shows
+apps: fall
+type: [proza-libre-400.woff2, proza-libre-700.woff2]
