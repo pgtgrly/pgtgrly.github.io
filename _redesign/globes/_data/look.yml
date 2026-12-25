@@ -1,0 +1,10 @@
+title: "Snow globes"
+says: "A maker’s workshop where every other world on this site sits in its own snow globe." # both are for the page with all the worlds
+kit: true
+theme_color: "#0c1013"
+og_alt: "PRANAV GARG across a dark workshop wall, spelled with lit snow globes on bent copper pipe, a different tiny world in each one."
+type: [elbow.woff2, faustina.woff2] # its own typefaces; Elbow was drawn for it
+pair: 99 # which of the game’s word pairs it shows
+apps: through # how the words of one app give way to the next: see _base/assets/site/changes.js
+music: alone # its tune starts from the button in exits.html
+modules: [scene, kit/world, kit/geo, kit/shape, room/stuffs, room/house, room/lamp, room/name, room/plan, room/props, room/crew, room/collection, stops/table, stops/row, stops/store, stops/last, room/outside, tiny/scenes, room/views, tiny/all, glass/mini, room/snow, room/words, room/hand, room/way, room/touch, room/page, kit/three.min, kit/look, kit/strokes, tiny/parts, kit/mascot, glass/ball, glass/crowd, glass/globe, apps, words, marks, glass/optics, tiny/nature, tiny/paper, tiny/things, tiny/places, tiny/stuff, tiny/games, glass/bake, kit/mascot-flat, glass/shadow, changes, tiny/initials] # asked for all at once by the front page

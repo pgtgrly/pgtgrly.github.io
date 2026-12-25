@@ -342,6 +342,7 @@ export async function start(plan) {
           .add(A);
     } // stand far enough back to read the name
     plan.camera?.(w, P, A, u, dt, pose);
+    fov = plan.fov?.(w, fov, u) ?? fov;
     const sway = still ? 0 : (plan.sway ?? 1),
       d = P.distanceTo(A),
       t = w.t,
@@ -365,7 +366,7 @@ export async function start(plan) {
     shift += ((tall ? 0 : want * (plan.shift ?? 0.15)) - shift) * e;
     lift += ((tall ? labelled * 0.17 : 0) - lift) * e;
     {
-      const o = plan.offset?.(w, u, tall) || [0, 0];
+      const o = plan.offset?.(w, u, tall, shift, lift) || [0, 0]; // added to how far the subject already stands to the side, and up
       cam.setViewOffset(W, H, (-shift - o[0]) * W, (lift + o[1]) * H, W, H);
     }
     cam.updateMatrixWorld(); // move the subject out from behind the label
@@ -560,7 +561,9 @@ export async function start(plan) {
     console.info('tris', look.tris, 'calls', look.calls, 'made in', Math.round(performance.now()));
     document.title += ' ready';
     window.photograph = (at, warm = 20) => {
-      pin = u = at;
+      pin = at; // null: from here on the page's own scrolling counts again
+      if (at == null) return run(warm);
+      u = at;
       seen = -9;
       if (!band && !q.has('bare')) {
         measure();

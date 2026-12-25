@@ -1,0 +1,15 @@
+/* Elbow is this world's own: letters bent from one gauge of pipe, like the name on the wall. Faustina has its licence beside it. */
+@font-face {
+  font-family: 'Elbow';
+  src: url('/assets/site/type/elbow.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Faustina';
+  src: url('/assets/site/type/faustina.woff2') format('woff2');
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}

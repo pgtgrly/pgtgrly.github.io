@@ -1,0 +1,99 @@
+// The name on the wall: copper pipe bent into letters, and along it as many globes as there are other worlds.
+import * as T from '../kit/three.min.js';
+import { write } from '../kit/strokes.js';
+import { V, at, can, join, mesh, paint, pipe } from '../kit/geo.js';
+
+// n places spread evenly over the strokes of some written letters: start at the ends, keep taking the point farthest
+// from all the others, then let each settle in the middle of the stretch that is nearest to it
+export function spread(strokes, n) {
+  const P = [];
+  for (const s of strokes)
+    for (let i = 1; i < s.length; i++) {
+      const [[a, b], [c, d]] = [s[i - 1], s[i]];
+      const k = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / 0.06));
+      for (let j = i === 1 ? 0 : 1; j <= k; j++) P.push([a + ((c - a) * j) / k, b + ((d - b) * j) / k]);
+    }
+  const near = P.map(() => 1e9);
+  let got = [0];
+  const take = (g) =>
+    P.forEach(([x, y], i) => (near[i] = Math.min(near[i], (x - P[g][0]) ** 2 + (y - P[g][1]) ** 2)));
+  take(0);
+  while (got.length < n) {
+    let best = 0;
+    for (let i = 1; i < P.length; i++) if (near[i] > near[best]) best = i;
+    got.push(best);
+    take(best);
+  }
+  let at = got.map((i) => P[i]);
+  for (let round = 0; round < 14; round++) {
+    const sum = at.map(() => [0, 0, 0]);
+    for (const [x, y] of P) {
+      let [best, far] = [0, 1e9];
+      at.forEach(([a, b], i) => {
+        const d = (a - x) ** 2 + (b - y) ** 2;
+        if (d < far) [best, far] = [i, d];
+      });
+      sum[best][0] += x;
+      sum[best][1] += y;
+      sum[best][2]++;
+    }
+    at = at.map((old, i) => {
+      if (!sum[i][2]) return old;
+      const [x, y] = [sum[i][0] / sum[i][2], sum[i][1] / sum[i][2]];
+      return P.reduce((a, p) =>
+        (p[0] - x) ** 2 + (p[1] - y) ** 2 < (a[0] - x) ** 2 + (a[1] - y) ** 2 ? p : a,
+      );
+    });
+  }
+  const wide = at.map(
+    ([a, b], i) => Math.min(...at.map(([c, d], j) => (i === j ? 1e9 : Math.hypot(a - c, b - d)))) / 2,
+  );
+  return { at, wide };
+}
+
+export const lettering = (name, narrow) => {
+  const words = name.toUpperCase().split(/\s+/);
+  // on a narrow screen a long first word is broken in two
+  const lines =
+    narrow && words[0].length > 4
+      ? [
+          words[0].slice(0, Math.ceil(words[0].length / 2)),
+          words[0].slice(Math.ceil(words[0].length / 2)),
+          ...words.slice(1),
+        ]
+      : words;
+  return write(lines, { height: 5.2, gap: 0.3, lead: 1.3 });
+};
+
+export function nameOnTheWall(w, M, name, n) {
+  const text = lettering(name, w.narrow);
+  const low = 1.9; // how high the last line ends
+  const mid = low + text.box.h / 2;
+  const { at: places, wide } = spread(text.strokes, n);
+  const middle = [...wide].sort((a, b) => a - b)[n >> 1];
+  const size = wide.map((d) => Math.min(d, middle * 1.16, 0.95) * 0.99); // each as large as its neighbour lets it be
+  const copper = text.strokes.map((s) =>
+    pipe(
+      s.map(([x, y]) => V(x, y + mid, 0.42)),
+      0.17,
+      10,
+      Math.max(6, s.length * 3),
+    ),
+  );
+  const clips = [];
+  places.forEach(([x, y], i) => {
+    const r = size[i];
+    clips.push(
+      paint(at(new T.TorusGeometry(r * 0.62, 0.05, 8, 22), x, y + mid, 0.62), '#c9963a', 0.3, 1),
+      paint(at(can(r * 0.5, r * 0.6, 0.2, 18), x, y + mid, 0.52, Math.PI / 2), '#a8762c', 0.36, 1),
+    );
+  });
+  const g = new T.Group();
+  g.add(mesh(paint(join(copper), '#b8623a', 0.3, 1), M.copper), mesh(join(clips), M.small));
+  w.scene.add(g);
+  return {
+    group: g,
+    box: { ...text.box, y: mid },
+    globes: places.map(([x, y], i) => ({ x, y: y + mid, z: 0.5 + size[i], r: size[i] })),
+  };
+}

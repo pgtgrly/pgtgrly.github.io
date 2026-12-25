@@ -1,0 +1,407 @@
+/* A workshop at night. His words are lit cream on the dark of the room; what belongs to the room is smaller, on brass, beside a small hand. */
+.front,
+.inner {
+  --bg: #0b0f12;
+  --body: 'Faustina', Georgia, serif;
+  --head: 'Elbow', 'Faustina', Georgia, serif;
+  --ink: #f8ecd6;
+  --soft: #d8c6a6;
+  --link: #ffd58c;
+  --gutter: clamp(1.4rem, 5vw, 5.5rem);
+  --exits-ink: #f8ecd6;
+  --aside-ink: #d8c6a6;
+  --aside-mark: #e8a94c;
+  --aside-gap: 0;
+  --focus: #ffd58c;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.125rem / 1.5 var(--body);
+}
+.world {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.4s;
+}
+.lit .world {
+  opacity: 1;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+a:hover,
+a.warm {
+  text-decoration-thickness: 0.14em;
+}
+
+/* ---- the stops ---- */
+.js .stop {
+  position: relative;
+  box-sizing: border-box;
+  height: 210svh;
+  pointer-events: none;
+}
+.js .s-name {
+  height: 170svh;
+}
+.js .s-end {
+  height: 150svh;
+}
+.js .text {
+  position: sticky;
+  --from: clamp(4.5rem, 100svh - var(--tall, 0px) - 2rem, 21svh);
+  top: var(--from);
+  margin-left: var(--gutter);
+  width: min(26rem, 100vw - 2 * var(--gutter));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s,
+    visibility 0.45s;
+}
+.js .here .text {
+  opacity: 1;
+  visibility: visible;
+}
+.js .here .text > * {
+  pointer-events: auto;
+}
+/* the room is darker behind his words */
+.js .stop:not(.s-name) > .text::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+    56vw 78vh at 4% 40%,
+    rgb(6 9 11 / 0.93),
+    rgb(6 9 11 / 0.8) 45%,
+    rgb(6 9 11 / 0.36) 74%,
+    transparent
+  );
+  pointer-events: none;
+}
+:is(.holding, .going) .text {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+h2 {
+  margin: 0 0 0.6rem;
+  font: 600 clamp(1.8rem, 0.9rem + 2vw, 2.7rem) / 1.08 var(--head);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+h3 {
+  margin: 0 0 0.25rem;
+  font: 600 1.3rem / 1.2 var(--head);
+}
+.text p {
+  margin: 0 0 0.9rem;
+}
+.lede {
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.35rem);
+  line-height: 1.42;
+}
+.apps {
+  margin-top: 1.5rem;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.3rem;
+}
+
+/* ---- the name, and the words under the bench ---- */
+.js .s-name h1 {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.top {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: 1.05rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+  pointer-events: auto;
+}
+.top a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.top a:hover {
+  text-decoration: underline;
+}
+.js .s-name .text {
+  position: absolute;
+  top: auto;
+  bottom: calc(70svh + 1.5rem);
+  width: calc(100% - 2 * var(--gutter));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+}
+.s-name .lede {
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* ---- the room's own: a note and a brass plate to press ---- */
+.own {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+.stop:not(.s-name) .own {
+  margin-top: 1.5rem;
+}
+.own .aside.aside.aside {
+  max-width: 17rem;
+}
+button:not(.apps-nav button, .exits button),
+.in {
+  flex: none;
+  padding: 0.55rem 1.05rem;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(178deg, #f0c877, #c8953f 55%, #a8752a);
+  box-shadow:
+    inset 0 1px 0 #ffeebf,
+    inset 0 -1px 0 #7a5018,
+    0 2px 5px rgb(0 0 0 / 0.6);
+  color: #251505;
+  font: 600 1rem / 1.2 var(--body);
+  text-decoration: none;
+  text-shadow: 0 1px 0 rgb(255 236 186 / 0.6);
+  cursor: pointer;
+}
+button:not(.apps-nav button, .exits button):hover,
+.in:hover {
+  background: linear-gradient(178deg, #ffdc92, #d9a64c 55%, #b8832f);
+}
+button:not(.apps-nav button, .exits button):active,
+.in:active {
+  transform: translateY(1px);
+}
+html:not(.lit) .live {
+  display: none;
+}
+
+/* ---- lists ---- */
+.list,
+.ends {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list li {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.8rem;
+  line-height: 1.35;
+}
+.list a {
+  width: fit-content;
+}
+.list span,
+.list time {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+.ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  font-size: 1.15rem;
+}
+
+/* ---- a globe in your hand ---- */
+.held {
+  position: fixed;
+  z-index: 5;
+  left: 56%;
+  top: 50%;
+  width: min(25rem, 40vw);
+  transform: translateY(-50%);
+  animation: held 0.6s 0.35s both;
+}
+.held::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -7rem -9rem;
+  background: radial-gradient(closest-side, rgb(7 10 12 / 0.86), rgb(7 10 12 / 0.7) 50%, transparent);
+  pointer-events: none;
+}
+.held[hidden] {
+  display: none;
+}
+.held .own {
+  flex-wrap: wrap;
+  gap: 0.6rem 0.8rem;
+  margin: 1.2rem 0 0;
+}
+.held button:not(.apps-nav button, .exits button) {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #c8953f;
+  color: var(--ink);
+  text-shadow: none;
+}
+.been {
+  margin-top: 0.7rem;
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+.been:empty {
+  display: none;
+}
+@keyframes held {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- upright screens: the picture above, the words below ---- */
+@media (max-aspect-ratio: 9 / 10) {
+  .js .text {
+    --from: clamp(6rem, 100svh - var(--tall, 0px) - 1rem, 50svh);
+  }
+  .js .stop:not(.s-name) > .text::before {
+    background: linear-gradient(
+      transparent calc(var(--from) - 7rem),
+      rgb(6 9 11 / 0.84) calc(var(--from) + 0.5rem),
+      rgb(6 9 11 / 0.95)
+    );
+  }
+  .top {
+    top: 3.1rem;
+    gap: 0.2rem 1.1rem;
+    font-size: 1.05rem;
+  }
+  h2 {
+    font-size: clamp(1.45rem, 6.6vw, 2.4rem);
+  }
+  .apps {
+    margin-top: 1rem;
+  }
+  .js .s-name .text {
+    flex-direction: column;
+    align-items: flex-start;
+    bottom: calc(70svh + 1.3rem);
+  }
+  .held {
+    left: var(--gutter);
+    right: var(--gutter);
+    top: 61svh;
+    width: auto;
+    transform: none;
+  }
+  .held::before {
+    inset: -4rem calc(var(--gutter) * -1) -40svh;
+    background: linear-gradient(transparent, rgb(7 10 12 / 0.88) 5rem);
+  }
+}
+
+@media (min-width: 1000px) {
+  .s-name .lede {
+    white-space: nowrap;
+  }
+}
+/* a low window: the words come close to the globes and need a floor */
+@media (max-height: 740px) and (min-aspect-ratio: 9 / 10) {
+  .js .s-name::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 70svh;
+    height: 7rem;
+    background: linear-gradient(transparent, rgb(6 9 11 / 0.9) 70%);
+    pointer-events: none;
+  }
+  .js .s-name .text {
+    z-index: 1;
+    bottom: calc(70svh + 0.8rem);
+  }
+}
+/* a phone on its side: the hint has no room at the first stop */
+@media (max-height: 480px) and (min-aspect-ratio: 9 / 10) {
+  .js .s-name .aside {
+    display: none;
+  }
+  .js .text {
+    font-size: 1rem;
+  }
+}
+
+/* ---- without a script, or without 3D: the words in the dark room, under a lamp ---- */
+html:not(.js) .front {
+  background: radial-gradient(60rem 40rem at 60% -8rem, #3b3420, #14201f 45%, #0b0f12) no-repeat var(--bg);
+}
+html:not(.js) .world {
+  display: none;
+}
+html:not(.js) .stop {
+  padding: 1.6rem var(--gutter);
+  max-width: 48rem;
+}
+html:not(.js) .s-name {
+  padding-top: 5.5rem;
+}
+html:not(.js) h1 {
+  margin: 0 0 0.6rem;
+  font: 600 clamp(3.2rem, 12vw, 8rem) / 0.95 var(--head);
+  color: #f3c26b;
+}
+
+/* ---- the blog ---- */
+.inner {
+  --head-w: 600;
+  --tint: rgb(255 214 140 / 0.09);
+  --line: rgb(248 236 214 / 0.24);
+  background: radial-gradient(70rem 34rem at 65% -10rem, #37321f, #13201f 48%, #0b0f12) no-repeat var(--bg);
+}
+.shelf {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: auto;
+  max-height: 7.5rem;
+  margin: 0 auto;
+  padding: 1.6rem var(--gutter) 0;
+}
+.shelf text {
+  font: 600 38px var(--head);
+  fill: #e0803f;
+}
+.shelf.none text {
+  display: none;
+}
+.one .globe:not(.lit) {
+  filter: brightness(0.5) saturate(0.7);
+}
+.fall {
+  animation: fall 9s linear infinite;
+  animation-delay: calc(var(--n) * -1.7s);
+}
+.one .globe:not(.lit) .fall {
+  animation: none;
+}
+@keyframes fall {
+  to {
+    transform: translateY(61px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fall,
+  .held {
+    animation: none;
+  }
+}
