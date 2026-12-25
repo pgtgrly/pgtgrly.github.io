@@ -31,6 +31,7 @@ html {
 }
 .lit .space {
   opacity: 1;
+  transition: opacity 0.9s;
 }
 .front > :not(.space, .skip) {
   position: relative;
@@ -38,6 +39,9 @@ html {
 }
 .front {
   cursor: grab;
+}
+.over .front {
+  cursor: pointer;
 }
 .held .front {
   cursor: grabbing;
@@ -156,17 +160,57 @@ header.act {
   gap: 0.3rem 1.5rem;
   font-size: 1.25rem;
 }
-.log {
-  position: fixed !important;
+/* the foot of the screen: one note of the scene at a time, and the sound */
+.sill.sill {
+  position: fixed;
+  left: var(--gutter);
   right: var(--gutter);
-  bottom: 1.1rem;
-  font-size: 0.95rem;
-  font-variant-numeric: tabular-nums;
+  bottom: 1.05rem;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 0.4rem 1.6rem;
   pointer-events: none;
-  text-align: right;
   text-shadow:
     0 0 0.5em #040509,
     0 0 0.5em #040509;
+}
+.notes {
+  display: grid;
+  align-items: end;
+  justify-items: end;
+}
+.notes > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
+}
+.notes > .here {
+  opacity: 1;
+  visibility: visible;
+}
+.notes.notes.notes .aside {
+  text-wrap: wrap;
+}
+.notes [data-rate] {
+  font-variant-numeric: tabular-nums;
+}
+.sill button {
+  flex: none;
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  padding: 0.2rem 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+  text-shadow: inherit;
 }
 .front h1 {
   position: absolute;
@@ -190,7 +234,7 @@ header.act {
 }
 .out .copy p,
 .out .copy .list,
-.out .log {
+.out .sill {
   text-shadow:
     0 0 0.8em #fff,
     0 0 0.3em #fff;
@@ -225,11 +269,12 @@ header.act {
   .lede {
     font-size: 1.25rem;
   }
-  .log {
-    left: var(--gutter);
-    text-align: left;
-    font-size: 0.85rem;
+  .sill.sill {
+    justify-content: space-between;
     bottom: 0.7rem;
+  }
+  .notes {
+    justify-items: start;
   }
   .list {
     font-size: 0.98rem;
@@ -245,6 +290,10 @@ header.act {
   .space {
     transition: none;
   }
+}
+/* a photograph is taken at once, so nothing may still be fading */
+.posed.posed :is(.space, .notes > *) {
+  transition: none;
 }
 /* without 3D or scripts: a black hole drawn with gradients, and all the words in order */
 html:not(.js) .space {
@@ -290,7 +339,7 @@ html:not(.js) .big {
   font: 600 clamp(2.2rem, 6vw, 4rem)/1.05 var(--head);
   letter-spacing: -0.03em;
 }
-html:not(.js) :is(.moves, .log) {
+html:not(.js) .moves {
   display: none;
 }
 html:not(.js) .copy a {
@@ -364,8 +413,8 @@ html:not(.js) .inner .mast {
 }
 @media (max-width: 46rem) {
   .copy {
-    top: calc(100svh - var(--h, 17rem) - 4.4rem);
-    margin-top: calc(100svh - var(--h, 17rem) - 4.4rem);
+    top: calc(100svh - var(--h, 17rem) - 5.6rem);
+    margin-top: calc(100svh - var(--h, 17rem) - 5.6rem);
   }
 }
 /* the studio and its next game, in one place */
@@ -429,10 +478,6 @@ html:not(.js) .inner .mast {
 }
 .studio h3 + p a {
   display: inline-block;
-}
-.fuse {
-  display: block;
-  min-height: 1.5em;
 }
 /* the moon: the talks lie on the ice at your feet, the posts ride on the slabs */
 .act.talks {
@@ -534,38 +579,31 @@ html:not(.js) .inner .mast {
 .mid .copy {
   --aside-side: auto;
 }
+.sill.sill {
+  --aside-gap: 0;
+  --aside-size: 0.92rem;
+  --aside-w: 31ch;
+}
+.out {
+  --aside-mark: #9c0f0a;
+}
 
-/* the two links at the top (exits.html): where they stand, and their ink */
+/* the two links at the top (exits.html) stand in the same row as the others, after them; on a phone there is no room, so below */
 :root {
-  --exits-top: 15px;
-  --exits-side: 883px;
-  --exits-ink: rgb(238, 243, 251);
-  --exits-chip: linear-gradient(rgb(4 6 14 / 0.72), rgb(4 6 14 / 0.72)) center / 100% 1.6rem no-repeat;
-  --exits-pad: 0.5rem;
-  --exits-gap: 0.3rem;
+  --exits-top: 1.03rem;
+  --exits-ink: #eef3fb;
+  --exits-halo: 0 0 0.6em #040509, 0 0 0.2em #040509;
 }
-@media (max-width: 64rem) {
+.exits.exits.exits {
+  left: calc(var(--gutter) + 9.9rem);
+  right: auto;
+}
+@media (max-width: 46rem) {
   :root {
-    --exits-top: 15px;
-    --exits-side: 315px;
+    --exits-top: 2.85rem;
   }
-}
-@media (max-width: 40rem) {
-  :root {
-    --exits-top: 37px;
-    --exits-side: 18px;
-  }
-}
-@media (min-width: 660px) and (max-width: 724px) {
-  :root {
-    --exits-top: 37px;
-    --exits-side: 27px;
-  }
-}
-@media (min-width: 1062px) and (max-width: 1360px) {
-  :root {
-    --exits-top: 44px;
-    --exits-side: 44px;
+  .exits.exits.exits {
+    left: var(--gutter);
   }
 }
 /* end */
