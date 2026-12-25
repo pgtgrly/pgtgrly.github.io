@@ -15,6 +15,12 @@
 html {
   scroll-padding-bottom: 26vh;
 }
+/* a wide screen shows more cloth, not smaller labels */
+@media (min-width: 100rem) {
+  html:has(.front) {
+    font-size: clamp(16px, 0.62vw + 6.4px, 24px);
+  }
+}
 .front {
   background: #160d0a;
   color: var(--ink);
@@ -88,9 +94,6 @@ html {
   font: 700 clamp(4rem, 17vw, 15rem)/0.95 var(--head);
   color: #e9b554;
 }
-.lit .front h1,
-.lit h1 {
-}
 .lit.js .front h1 {
   width: 1px;
   height: 1px;
@@ -113,14 +116,14 @@ html {
 }
 .glass-spot {
   position: absolute;
-  right: 9.4vw;
+  right: calc(clamp(58px, 10.5svh, 100px) + 1.6vw);
   top: calc(3.5rem + 13svh);
   width: 1px;
   height: 1px;
 }
 .woven {
   font: 700 clamp(4.4rem, 13.4vw, 14rem)/0.92 var(--head);
-  letter-spacing: -0.03em;
+  word-spacing: 0.06em;
   color: #f7e8cb;
   overflow-wrap: normal;
 }
@@ -172,36 +175,84 @@ html {
 }
 .studio {
   min-height: 0;
-  padding-top: 6vh;
-  padding-bottom: 27vw;
+  padding-top: 3rem;
+  padding-bottom: 7rem;
 }
 .studio .woven {
-  font-size: clamp(3rem, 10.7vw, 15rem);
+  font-size: clamp(3rem, 6.7vw, 9rem);
   color: #15151b;
 }
-.studio .art {
-  position: absolute;
-  right: 7.5vw;
-  top: calc(6vh + 15vw);
-  width: 36vw;
-  height: 36vw;
+.desk {
+  display: grid;
+  grid-template-columns: 34fr 61fr;
+  gap: 3vw;
+  margin-top: 1.4rem;
 }
-.studio .tiles {
-  width: 45.5vw;
-  height: 8.1vw;
-  margin-top: 5.6vw;
+/* the picture has no pictures in it: these boxes tell the loom where to weave each part. One --q is one unit of the drawing */
+.picture {
+  container-type: inline-size;
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  width: min(100%, (83svh - 10rem) * 1.39);
+  aspect-ratio: 256 / 184;
+}
+.picture > * {
+  --q: calc(100cqw / 256);
+  position: absolute;
+  left: calc(var(--x) * var(--q));
+  top: calc(var(--y) * var(--q));
+  width: calc(var(--w) * var(--q));
+  height: calc(var(--h) * var(--q));
+}
+.robot {
+  --x: 0;
+  --y: 8;
+  --w: 84;
+  --h: 106;
+}
+.dog {
+  --x: 153;
+  --y: 37;
+  --w: 103;
+  --h: 77;
+}
+.art {
+  --x: 80;
+  --y: 7;
+  --w: 74;
+  --h: 74;
+}
+.spark {
+  --x: 80;
+  --y: 70;
+  --w: 0.01;
+  --h: 0.01;
+}
+.tiles {
+  --x: 0;
+  --y: 136;
+  --w: 212;
+  --h: 26;
+}
+.guest {
+  --x: 222;
+  --y: 129;
+  --w: 30;
+  --h: 40;
 }
 .pair {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
-  align-items: flex-start;
-  gap: 1.4vw;
-  width: 48vw;
-  margin-top: 4.4vw;
+  flex-direction: column;
+  gap: 1rem;
 }
 .pair .label {
-  flex: 1;
-  min-width: 0;
-  padding: 1.35rem 1.4rem;
+  width: auto;
+  padding: 1.2rem 1.4rem;
+  font-size: 1.06rem;
 }
 .studio .label {
   color: #f3ead9;
@@ -217,22 +268,59 @@ html {
 .studio .label.game a:hover {
   color: #f4fafc;
 }
+.studio .go {
+  align-items: center;
+}
+.studio .go button {
+  font: 700 1em/1 var(--body);
+  color: #15151b;
+  background: #ff8a4c;
+  border: 0;
+  border-radius: 0.2rem;
+  padding: 0.62rem 0.9rem 0.55rem;
+  cursor: pointer;
+}
+.studio .go button:hover {
+  background: #ffcf6d;
+}
+/* the ways from one app to the next: a wooden shuttle on each side, and a cross stitch for every app */
+.studio .apps .apps-nav {
+  margin: 0.7rem 0 0;
+  gap: 0.15rem;
+}
+.studio .apps-nav button {
+  color: #10243f;
+}
+.studio .apps-nav [data-step] {
+  width: 3.3rem;
+  color: #fff3d8;
+  background:
+    linear-gradient(#fff3 0 12%, #0000 40%, #0005),
+    repeating-linear-gradient(91deg, #6d3a1a 0 5px, #8a4f27 5px 8px, #7a4320 8px 13px);
+  clip-path: polygon(0 50%, 16% 22%, 34% 12%, 66% 12%, 84% 22%, 100% 50%, 84% 78%, 66% 88%, 34% 88%, 16% 78%);
+}
+.studio .apps-nav [data-step]:hover {
+  color: #ffcf6d;
+}
+.studio .apps-nav .dot::before {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(45deg, #0000 42%, currentColor 42% 58%, #0000 58%),
+    linear-gradient(-45deg, #0000 42%, currentColor 42% 58%, #0000 58%);
+  opacity: 0.5;
+}
+.studio .apps-nav .dot[aria-current]::before {
+  color: #c0162c;
+  background:
+    linear-gradient(45deg, #0000 36%, currentColor 36% 64%, #0000 64%),
+    linear-gradient(-45deg, #0000 36%, currentColor 36% 64%, #0000 64%);
+  opacity: 1;
+}
 .label h3 {
   margin: 0 0 0.5rem;
-}
-.studio .spark {
-  position: absolute;
-  left: 18vw;
-  bottom: 11vw;
-  width: 2rem;
-  height: 2rem;
-}
-.studio .fizz {
-  position: absolute;
-  left: 8vw;
-  bottom: 6vw;
-  width: 8vw;
-  height: 12.5vw;
 }
 .talks {
   padding-top: 9vh;
@@ -331,15 +419,16 @@ html {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 60px;
-  display: none;
+  height: 3.75rem;
+  display: flex;
+  visibility: hidden;
   gap: 1.6rem;
   align-items: center;
   padding: 0 3rem;
   pointer-events: none;
 }
 .lit .keys {
-  display: flex;
+  visibility: visible;
 }
 .keys button {
   pointer-events: auto;
@@ -358,16 +447,21 @@ html {
 .keys button[aria-pressed='true'] {
   color: #ffcf6d;
 }
+/* the same as a click on each of them, for whoever goes by keyboard */
+.keys .meet:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .front .skip {
   margin-top: 3.4rem;
 }
 @media (prefers-reduced-motion: reduce) {
   .loom {
     transition: none;
-  }
-  .keys [data-do='sound'],
-  .front .keys [data-do='snip'] {
-    display: none;
   }
 }
 @media (max-width: 40rem) {
@@ -379,6 +473,9 @@ html {
     gap: 1.1rem;
     font-size: 0.98rem;
     white-space: nowrap;
+  }
+  .js .front .top {
+    background: linear-gradient(#1c0b0066, #1c0b0099 70%, #1c0b0066);
   }
   .hero {
     min-height: max(100svh, 42rem);
@@ -431,39 +528,63 @@ html {
     font-size: 1.12rem;
   }
   .studio {
-    padding: 8vh 1.7rem 50vw;
-  }
-  .studio .art {
-    top: calc(8vh + 24vw);
-    right: 9vw;
-    width: 82vw;
-    height: 82vw;
+    padding: 2.6rem 1.7rem 4rem;
   }
   .studio .woven {
-    font-size: 11.2vw;
+    font-size: 10vw;
   }
-  .studio .tiles {
-    width: 85vw;
-    height: 15.2vw;
-    margin: 92vw auto 0;
+  .desk {
+    display: block;
+    margin-top: 0.8rem;
+  }
+  .picture {
+    justify-self: auto;
+    width: 100%;
+    aspect-ratio: 160 / 142;
+  }
+  .picture > * {
+    --q: calc(100cqw / 160);
+  }
+  .robot {
+    --x: -3;
+    --y: 3;
+    --w: 76;
+    --h: 95.4;
+  }
+  .dog {
+    --x: 80;
+    --y: 38;
+    --w: 80.6;
+    --h: 60.5;
+  }
+  .art {
+    --x: 96;
+    --y: 0;
+    --w: 46;
+    --h: 46;
+  }
+  .spark {
+    --x: 75;
+    --y: 62;
+  }
+  .tiles {
+    --y: 115;
+    --w: 132;
+    --h: 15;
+  }
+  .guest {
+    --x: 137;
+    --y: 110;
+    --w: 20;
+    --h: 25;
   }
   .pair {
-    display: block;
+    margin-top: 0.9rem;
+  }
+  .pair .label {
     width: auto;
-    margin-top: 9vw;
-  }
-  .pair .label + .label {
-    margin-top: 1.1rem;
-  }
-  .studio .spark {
-    left: 42vw;
-    bottom: 21vw;
-  }
-  .studio .fizz {
-    left: 13vw;
-    bottom: 9vw;
-    width: 20vw;
-    height: 28vw;
+    font-size: 1.02rem;
+    padding: 1rem 1.15rem;
   }
   .talks .list {
     grid-template-columns: 1fr;
@@ -500,14 +621,22 @@ html {
     font-size: 1rem;
   }
 }
-/* without the loom: plain dyed cloth, the same labels */
+.crew {
+  display: none;
+}
+/* without the loom: plain dyed cloth, the same labels, and the two of them already woven */
+html:not(.js) .crew {
+  display: block;
+  width: min(100%, 37rem);
+  height: auto;
+  margin: 0 0 1.6rem;
+}
 html:not(.js) .loom,
 html:not(.js) .hint,
-html:not(.js) .art,
-html:not(.js) .tiles,
+html:not(.js) .keys,
+html:not(.js) .picture,
+html:not(.js) .moves,
 html:not(.js) .name,
-html:not(.js) .spark,
-html:not(.js) .fizz,
 html:not(.js) .glass-spot {
   display: none;
 }
@@ -578,10 +707,12 @@ html:not(.js) .studio .label {
   --b: #131218;
   outline-color: #f0c66d;
 }
+html:not(.js) .desk {
+  display: block;
+  margin: 0;
+}
 html:not(.js) .pair {
   display: grid;
-  width: auto;
-  margin: 0;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: 1.4rem;
 }
@@ -670,18 +801,19 @@ html:not(.js) .inner .mast {
   border-top: 1px solid var(--line);
 }
 
-/* the two links at the top (exits.html): where they stand, and their ink */
+/* the two links at the top (exits.html): on the beam beside the menu, on a phone on the silk below it */
 :root {
-  --exits-top: 32px;
-  --exits-side: 48px;
-  --exits-ink: rgb(247, 232, 203);
+  --exits-top: 0.42rem;
+  --exits-side: 16.4rem;
+  --exits-ink: #f7e8cb;
+  --exits-halo: 0 1px 2px #000a;
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 41px;
-    --exits-side: 21px;
-    --exits-ink: rgb(247, 232, 203);
-    --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+    --exits-top: 3.75rem;
+    --exits-side: 1.3rem;
+    --exits-ink: #fff;
+    --exits-halo: 0 0 0.22em rgb(0 0 0), 0 0 0.45em rgb(0 0 0 / 0.95), 0 0 1em rgb(0 0 0 / 0.85);
   }
 }
 /* end */
