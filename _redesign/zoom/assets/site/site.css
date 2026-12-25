@@ -255,9 +255,13 @@ html {
   width: 8.6em;
   height: 8.6em;
 }
-.deep .drops li:nth-child(n + 5) {
+.deep .drops li:nth-child(5) {
   left: 82%;
   top: 38%;
+}
+.deep .drops li:nth-child(n + 6) {
+  left: 40%;
+  top: 84%;
 }
 /* on the rungs */
 .deep .writing .copy {
@@ -430,6 +434,14 @@ html:is([data-at='2'], [data-at='3'], [data-at='4'], [data-at='5'], [data-at='6'
     top: 62%;
     width: 7.2em;
     height: 7.2em;
+  }
+  .deep .drops li:nth-child(5) {
+    left: 22%;
+    top: 64%;
+  }
+  .deep .drops li:nth-child(n + 6) {
+    left: 20%;
+    top: 81%;
   }
   .deep .writing .copy {
     width: 84vw;
