@@ -548,7 +548,6 @@ export const height = (S) => {
 function building(G, S) {
   const { L, t } = G,
     { x, s, k } = L.work,
-    a = spot(L, 1),
     calm = S.calm,
     done = S.u > 1.5,
     B = (kind, dx, y, ds, h, o) =>

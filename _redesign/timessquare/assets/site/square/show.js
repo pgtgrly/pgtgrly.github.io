@@ -221,13 +221,12 @@ const TINTS = [
     '#ff3d8f',
     '#3f6bff',
   ],
-  v = V(),
-  pl = new T.Plane();
+  v = V();
 export class Name {
   constructor(w, uL, lines, { X, lo, hi, deep }) {
     this.w = w;
-    const hy = (hi - lo) / 2,
-      r = (this.r = rng(4));
+    const hy = (hi - lo) / 2;
+    this.r = rng(4);
     this.room = new Room(w, uL, {
       at: [0, (hi + lo) / 2, Z0],
       half: [X, hy, deep],

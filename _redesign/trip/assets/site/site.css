@@ -482,4 +482,16 @@ html:not(.js) .inner .paper {
     --exits-side: 38px;
   }
 }
+@media (min-width: 660px) and (max-width: 724px) {
+  :root {
+    --exits-top: 2px;
+    --exits-side: 12px;
+  }
+}
+@media (min-width: 962px) and (max-width: 1061px) {
+  :root {
+    --exits-top: 32px;
+    --exits-side: 640px;
+  }
+}
 /* end */

@@ -773,4 +773,10 @@ html:not(.js) .orange::after {
     --exits-side: 66px;
   }
 }
+@media (min-width: 1062px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 16px;
+    --exits-side: 16px;
+  }
+}
 /* end */

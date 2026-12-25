@@ -461,4 +461,22 @@ html:not(.lit) .hero .bio {
     --exits-side: 14px;
   }
 }
+@media (min-width: 341px) and (max-width: 375px) {
+  :root {
+    --exits-top: 160px;
+    --exits-side: 14px;
+  }
+}
+@media (min-width: 376px) and (max-width: 455px) {
+  :root {
+    --exits-top: 160px;
+    --exits-side: 14px;
+  }
+}
+@media (min-width: 660px) and (max-width: 961px) {
+  :root {
+    --exits-top: 34px;
+    --exits-side: 29px;
+  }
+}
 /* end */

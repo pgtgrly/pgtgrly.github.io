@@ -352,23 +352,36 @@ html:not(.js) .inner .nav {
 
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
+  --exits-ink: #33201f;
+  --exits-chip: linear-gradient(#f4d8d2, #f4d8d2) center / 100% 1.55rem no-repeat; /* a label of their own: the picture behind is busy */
+  --exits-pad: 0.6rem;
+  --exits-gap: 0.35rem;
+  --exits-round: 0;
   --exits-top: 14px;
   --exits-side: 89px;
-  --exits-ink: rgba(0, 0, 0, 0);
-  --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
 }
 @media (max-width: 40rem) {
   :root {
     --exits-top: 4px;
     --exits-side: 16px;
-    --exits-ink: rgb(20, 16, 13);
-    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
   }
 }
 @media (max-width: 23.4rem) {
   :root {
     --exits-top: 41px;
     --exits-side: 16px;
+  }
+}
+@media (max-width: 375px) {
+  :root {
+    --exits-top: 154px;
+    --exits-side: 12px;
+  }
+}
+@media (min-width: 861px) and (max-width: 961px) {
+  :root {
+    --exits-top: 2px;
+    --exits-side: 41px;
   }
 }
 /* end */

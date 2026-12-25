@@ -615,4 +615,16 @@ html:not(.lit) .ways a {
     --exits-side: 44px;
   }
 }
+@media (max-width: 659px) {
+  :root {
+    --exits-top: 188px;
+    --exits-side: 9px;
+  }
+}
+@media (min-width: 1062px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 32px;
+    --exits-side: 24px;
+  }
+}
 /* end */

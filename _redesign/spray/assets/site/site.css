@@ -792,4 +792,10 @@
     --exits-face: "Sedgwick Ave Display", Arial, sans-serif;
   }
 }
+@media (min-width: 660px) and (max-width: 724px) {
+  :root {
+    --exits-top: 22px;
+    --exits-side: 20px;
+  }
+}
 /* end */

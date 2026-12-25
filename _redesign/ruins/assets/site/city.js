@@ -76,7 +76,7 @@ export function bay(b, x, y, z, lod, r) {
   }
   q.put('wood', at(box(w * 0.84, 0.8, 0.84), 0, 0.6, 0));
   for (const s of [-0.4, -0.13, 0.13, 0.4]) q.put('wood', at(box(0.11, 1.5, 0.11), s * w, 1.7, 0.38));
-  for (const [s, a] of [
+  for (const [s] of [
     [1, 1],
     [-1, -1],
   ])

@@ -395,7 +395,7 @@ export function lilies(w, n, where) {
     heads.forEach(([x, y, z, s, a], h) => {
       let i = h * np;
       const kk = clamp(k * 1.3 - (h % 5) * 0.06);
-      for (const [n, lean, sc, off] of [
+      for (const [n, lean, , off] of [
         [8, 1.25, 1, 0],
         [6, 0.85, 0.86, 0.3],
         [5, 0.45, 0.66, 0.1],

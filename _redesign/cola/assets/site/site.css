@@ -133,6 +133,7 @@
 .front h1 {
   font: 800 clamp(4rem, 17vw, 15rem)/0.9 var(--head);
   letter-spacing: -0.03em;
+  padding-bottom: 0.14em; /* room for the g while the glass is being filled */
 }
 .first .in {
   display: flex;

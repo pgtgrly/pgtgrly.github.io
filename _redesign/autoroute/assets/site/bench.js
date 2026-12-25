@@ -153,7 +153,7 @@ export class Bench {
     // the wires that fan out from the big chips, each to its own hole
     B.vias = [];
 
-    for (const [ps, cx, cz, few] of [
+    for (const [ps, , ] of [
       [cp, b.chip[0], b.chip[1], 1],
       [mp, b.memory[0], b.memory[1], 1],
     ]) {

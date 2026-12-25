@@ -596,4 +596,16 @@ html:not(.js) .inner {
     --exits-side: 54px;
   }
 }
+@media (min-width: 660px) and (max-width: 794px) {
+  :root {
+    --exits-top: 16px;
+    --exits-side: 16px;
+  }
+}
+@media (min-width: 861px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 36px;
+    --exits-side: 620px;
+  }
+}
 /* end */

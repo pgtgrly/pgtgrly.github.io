@@ -1352,8 +1352,8 @@ export function furnish(rows, word, narrow) {
   }
   add(
     bomb(narrow ? [-21.8, 9.45, 1.9] : [-21.4, 9.45, 2.2], 1.85, 1.35),
-    botch(narrow ? [-21.9, 7.5, 6.9] : [-19.0, 7.5, 7.9], 2.45, narrow ? 1.5 : 1.75),
-    dog(narrow ? [-20.9, 7.5, 9.1] : [-18.2, 7.5, 10.2], 2.2, narrow ? 1.9 : 2.1),
+    botch(narrow ? [-21.9, 7.5, 5.7] : [-19.6, 7.5, 6.9], 2.45, narrow ? 1.5 : 1.75),
+    dog(narrow ? [-18.7, 7.5, -0.2] : [-18.7, 7.5, -1.0], 2.2, 1.3),
   );
   const apart = Math.min(1, 5 / Math.max(1, word.length)); // five blocks at full size, or more of them smaller
   [...word].forEach((l, i) =>
@@ -1370,7 +1370,7 @@ export function furnish(rows, word, narrow) {
   add(
     jug(1, [-23.4, 7.5, -0.2], C.blue, 3.6),
     chair(1, [-23.6, 0, 11.4], 2.4),
-    cup(1, [-17.7, 7.5, -1.2], C.green, 1),
+    cup(1, [-22.6, 7.5, 8.4], C.green, 1),
     lamp(1, [-20, 22.6, 4], C.ochre, 6),
   );
   // the window it stands at, and its curtains

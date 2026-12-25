@@ -700,4 +700,16 @@
     --exits-side: 164px;
   }
 }
+@media (max-width: 340px) {
+  :root {
+    --exits-top: 32px;
+    --exits-side: 56px;
+  }
+}
+@media (min-width: 456px) and (max-width: 659px) {
+  :root {
+    --exits-top: 38px;
+    --exits-side: 216px;
+  }
+}
 /* end */

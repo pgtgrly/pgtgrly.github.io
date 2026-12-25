@@ -629,4 +629,10 @@ html:not(.js) .studio .room::after {
     --exits-side: 80px;
   }
 }
+@media (min-width: 962px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 38px;
+    --exits-side: 41px;
+  }
+}
 /* end */

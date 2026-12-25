@@ -211,8 +211,7 @@ function measure() {
   }
   {
     const p = part.soup,
-      b = spot(p, '.bowl'),
-      r = p.el.getBoundingClientRect();
+      b = spot(p, '.bowl');
     soup.at = b;
     soup.egg = [...spot(p, '.egg'), 5.9];
     soup.pot = [...spot(p, '.pot'), 5];

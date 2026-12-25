@@ -218,8 +218,7 @@ export function* square(w, signs) {
   /* over the way, both sides */
   const row = (x, turn, seed, near) => {
     const q = turn > 0 ? -1 : 1;
-    let z = turn > 0 ? 82 : -420,
-      k = 0;
+    let z = turn > 0 ? 82 : -420;
     const end = turn > 0 ? -420 : 82;
     while (q * (end - z) > 3) {
       if (turn > 0 && z < -89 && z > -107.9) {
@@ -263,7 +262,6 @@ export function* square(w, signs) {
           });
       }
       z += q * u;
-      k++;
     }
   };
   row(-WALL, 1, 1, (z) => z > -20);

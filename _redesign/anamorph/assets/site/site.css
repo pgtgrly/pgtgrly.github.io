@@ -657,4 +657,10 @@ html:not(.js) .shop h2 {
     --exits-side: 108px;
   }
 }
+@media (min-width: 660px) and (max-width: 794px) {
+  :root {
+    --exits-top: 24px;
+    --exits-side: 391px;
+  }
+}
 /* end */

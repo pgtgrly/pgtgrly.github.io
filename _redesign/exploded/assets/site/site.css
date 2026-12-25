@@ -480,4 +480,10 @@ html:not(.lit) .lines {
     --exits-side: 12px;
   }
 }
+@media (min-width: 660px) and (max-width: 724px) {
+  :root {
+    --exits-top: 2px;
+    --exits-side: 16px;
+  }
+}
 /* end */

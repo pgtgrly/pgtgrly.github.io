@@ -375,4 +375,16 @@ html:not(.lit) .touch {
     --exits-side: 75px;
   }
 }
+@media (max-width: 340px) {
+  :root {
+    --exits-top: 104px;
+    --exits-side: 16px;
+  }
+}
+@media (min-width: 660px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 38px;
+    --exits-side: 16px;
+  }
+}
 /* end */

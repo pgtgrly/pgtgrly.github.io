@@ -467,8 +467,7 @@ export function angler() {
   }
   for (let i = 0; i < 46; i++) {
     const a = R() * TAU,
-      h = R() * 1.5 - 0.7,
-      x = -0.9 + R() * 1.3;
+      x = (R(), -0.9 + R() * 1.3);
     const q = Math.sqrt(Math.max(0, 1 - ((x + 0.1) / 1.02) ** 2)),
       b = [x, 0.06 + Math.sin(a) * 0.8 * q, Math.cos(a) * 0.645 * q];
     if (x > 0.1 && b[1] < 0.3) continue;
@@ -525,8 +524,7 @@ export function crab() {
   return p.done();
 }
 export function seapig() {
-  const p = pile(),
-    R = rng(3);
+  const p = pile();
   p.net(
     (x, y, z) => {
       let d = egg(x, y, z, 0, 0, 0, 0.5, 0.24, 0.25) + 0.012 * noise(x * 9, y * 9, z * 9);

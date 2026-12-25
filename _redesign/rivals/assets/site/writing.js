@@ -413,13 +413,6 @@ export class Writing extends Scene {
     yield* wait(0.25);
     this.show.sound('creak');
     this.tied = tail;
-    const hold = function* () {
-      for (;;) {
-        me.pinB = tail();
-        yield;
-      }
-    };
-    const H = hold();
     this.pinB = tail();
     V.to('proud', 0.15);
     yield* wait(0.25);

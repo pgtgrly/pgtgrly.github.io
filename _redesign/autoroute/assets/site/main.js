@@ -61,7 +61,6 @@ function start() {
     slow = 0,
     dpr = 1,
     alive = true,
-    idle = 0,
     sound = null,
     cv = $('.bench');
   let probe = null,
@@ -78,7 +77,6 @@ function start() {
     back = 1,
     spellT = 0,
     hot = null,
-    lines = 0,
     volts = 0,
     dim = false;
   const ptr = {
@@ -164,7 +162,6 @@ function start() {
     U.uName.value.set(B.letters[0].hw, front, 0, 1);
     wires = prints = true;
     live();
-    lines = 0;
   }
   const rest = (t) => {
     const q = t.in ? t.home : [t.out[0], t.out[1], 0];
@@ -749,7 +746,6 @@ function start() {
     (e) => {
       see(e);
       ptr.in = true;
-      idle = 0;
       if (still) return;
       sway.X = (e.clientX / W - 0.5) * 2;
       sway.Y = (e.clientY / H - 0.5) * 2;
@@ -855,7 +851,6 @@ function start() {
       list = [];
     } else if (t) {
       const d = Math.hypot(t.tx - t.home[0], t.tz - t.home[1]),
-        i = S.tiles.indexOf(t),
         was = t.in;
       t.in = d < 9;
       t.from = [t.x, t.z, t.y, t.r];
@@ -963,7 +958,7 @@ function start() {
     });
   }
   const heat = () => {
-    for (const [k, m, bx] of [
+    for (const [k, m] of [
       ['talks', S.oled, B.big.screen],
       ['blog', S.die, B.big.memory],
     ]) {
@@ -995,7 +990,6 @@ function start() {
   /* ---------- the clock ---------- */
   function step(dt) {
     time += dt;
-    idle += dt;
     if (pin == null) {
       const w = still ? Math.round(wantU()) : wantU();
       u = still ? w : u + (w - u) * (1 - Math.exp(-dt * 6));

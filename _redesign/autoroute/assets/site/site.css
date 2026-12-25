@@ -618,4 +618,22 @@ html:not(.js) .ports li {
     --exits-side: 98px;
   }
 }
+@media (min-width: 511px) and (max-width: 570px) {
+  :root {
+    --exits-top: 206px;
+    --exits-side: 16px;
+  }
+}
+@media (min-width: 571px) and (max-width: 961px) {
+  :root {
+    --exits-top: 180px;
+    --exits-side: 8px;
+  }
+}
+@media (min-width: 1062px) and (max-width: 1360px) {
+  :root {
+    --exits-top: 44px;
+    --exits-side: 16px;
+  }
+}
 /* end */

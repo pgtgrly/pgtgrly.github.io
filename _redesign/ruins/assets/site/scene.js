@@ -695,7 +695,6 @@ const look = { yaw: 0, to: 0, on: false };
 } // the stones are cut for the shape of the window, so turning a phone round cuts them again
 {
   let x0 = 0,
-    y0 = 0,
     a0 = 0,
     d = null;
   addEventListener('pointerdown', (e) => {
@@ -703,7 +702,6 @@ const look = { yaw: 0, to: 0, on: false };
     if (window.world?.star2?.press(e.clientX, e.clientY)) return;
     d = e.pointerId;
     x0 = e.clientX;
-    y0 = e.clientY;
     a0 = look.to;
   });
   addEventListener('pointermove', (e) => {

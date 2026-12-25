@@ -1,7 +1,7 @@
 // Who lives here now, and what happens when the star wakes up.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
-import { V, at, box, ball, can, join, turn, mesh } from './kit/geo.js';
+import { V, at, box, can, join, mesh } from './kit/geo.js';
 import { Sparks } from './kit/nature.js';
 import { Limbs, Birds, Flock, beast, sized } from './kit/life.js';
 import { bomb, BRAND } from './kit/studio.js';
@@ -350,7 +350,6 @@ export function studio(w, r, M, say, tall) {
     navy = en('#10265c'),
     white = en('#f2f5fa'),
     golden = en('#f0a51e', { metalness: 0.35 }),
-    ice = en('#9fdcf4'),
     add = (ge, m, p = g) => {
       const o = mesh(ge, m);
       p.add(o);

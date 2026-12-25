@@ -871,4 +871,16 @@
     --exits-side: 142px;
   }
 }
+@media (min-width: 376px) and (max-width: 410px) {
+  :root {
+    --exits-top: 42px;
+    --exits-side: 171px;
+  }
+}
+@media (min-width: 660px) and (max-width: 724px) {
+  :root {
+    --exits-top: 20px;
+    --exits-side: 16px;
+  }
+}
 /* end */

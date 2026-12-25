@@ -505,4 +505,16 @@ html:not(.lit) .pin span {
     --exits-side: 18px;
   }
 }
+@media (min-width: 660px) and (max-width: 724px) {
+  :root {
+    --exits-top: 36px;
+    --exits-side: 27px;
+  }
+}
+@media (min-width: 1062px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 38px;
+    --exits-side: 44px;
+  }
+}
 /* end */

@@ -496,4 +496,16 @@ html:not(.js) .inner .mast {
     --exits-side: 59px;
   }
 }
+@media (min-width: 411px) and (max-width: 659px) {
+  :root {
+    --exits-top: 38px;
+    --exits-side: 104px;
+  }
+}
+@media (min-width: 962px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 40px;
+    --exits-side: 624px;
+  }
+}
 /* end */

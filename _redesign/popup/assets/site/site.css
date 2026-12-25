@@ -465,4 +465,22 @@ html:not(.js) .big a {
     --exits-side: 79px;
   }
 }
+@media (max-width: 340px) {
+  :root {
+    --exits-top: 64px;
+    --exits-side: 39px;
+  }
+}
+@media (min-width: 660px) and (max-width: 860px) {
+  :root {
+    --exits-top: 38px;
+    --exits-side: 16px;
+  }
+}
+@media (min-width: 962px) and (max-width: 1360px) {
+  :root {
+    --exits-top: 40px;
+    --exits-side: 22px;
+  }
+}
 /* end */

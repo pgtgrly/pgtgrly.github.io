@@ -31,7 +31,7 @@ const fail = (e) => {
 
 // the page: its margins, the frame of the picture, and the point under it where everything you have passed comes together
 function layout(W, H) {
-  let tall = W / H < 0.8;
+  let tall = W / H <= 0.8; // the same line as the aspect-ratio rule in site.css
   const L = { W, H, tall, D: 10 };
   let mx = tall ? clamp(W * 0.042, 12, 40) : clamp(W * 0.094, 60, 190),
     my = tall ? 26 : clamp(H * 0.068, 34, 90),
@@ -378,7 +378,7 @@ async function start() {
     const want = S.fuse !== null ? smooth(0.5, 1.5, S.fuse) : S.boom !== null && S.boom < 0.9 ? 1 : 0;
     S.scare = (S.scare || 0) + (want - (S.scare || 0)) * Math.min(1, dt * 9);
     S.joy = S.boom > 1.6 && S.boom < 4.4 ? 1 : 0;
-    const b = bombAt();
+    
     for (const f of S.bits) {
       f.t += dt;
       if (f.to > 0) {

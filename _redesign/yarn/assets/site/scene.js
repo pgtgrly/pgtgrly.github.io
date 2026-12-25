@@ -1555,7 +1555,7 @@ function words3d() {
       const t = m3(m.e, m.qd, m.w0, m.h0);
       if (t !== m.was) {
         m.was = t;
-        const pr = m.e.parentElement.closest('[data-on], .plot');
+        
         m.e.style.transform = `translate(${-m.x0}px, ${-m.y0}px) ` + t;
       }
     }
@@ -1714,10 +1714,9 @@ let start = 0;
 /* the hat on the A: it falls off if there is no A */
 const HT = { on: 1, y: 0, vy: 0, a: 0 };
 function hatty(dt) {
-  const L = word.letters[7],
-    k = word.k,
+  const k = word.k,
     wdg = (N.value > 9e8 ? 1 : 0) || word.frac(Math.max(0, N.value - 1)) > 0.69;
-  const y = -L.y * HNsy();
+  
   HT.on += ((wdg ? 1 : 0) - HT.on) * Math.min(1, dt * (wdg ? 5 : 9));
   const g = G.hat.g,
     e = HT.on;
@@ -1732,8 +1731,7 @@ function hatty(dt) {
   g.scale.setScalar(k * (tall ? 1.05 : 0.93));
   g.rotation.set(-1.02 - 0.18 * e, 0.15 + (1 - e) * 0.9, 0.2 - (1 - e) * 0.5);
 }
-const HNsy = () => 1,
-  hatSpot = () => {
+const hatSpot = () => {
     let top = null;
     for (const [a, b] of word.parts)
       for (let i = a; i < b; i += 3) {
@@ -2052,7 +2050,7 @@ function touch(x, y) {
     if (near(x, y, A, 2.2 * G.crew.s * px)) return 'crew';
   }
   if (Math.abs(u - 3) < 0.4)
-    for (const [i, s] of G.socks.entries()) {
+    for (const [, s] of G.socks.entries()) {
       A.copy(s.home);
       A.y += 4 * s.s;
       if (near(x, y, A, 3 * s.s * px)) return s;

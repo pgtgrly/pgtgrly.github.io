@@ -196,7 +196,7 @@ export function gate(bag, w, r = rng(5)) {
     q.put('sand', at(box(6.4, 1.6, 1.2, 0.08, 1), 0, 0.8, 0.6));
   }
   for (const s of [-1, 1])
-    for (const [x, ex] of [[29.4, 0]]) {
+    for (const [x] of [[29.4, 0]]) {
       const q = b.in(s * x, 0, 0.6);
       q.put(
         'sand',

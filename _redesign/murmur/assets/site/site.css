@@ -527,4 +527,10 @@ html:not(.js) .inner {
     --exits-side: 16px;
   }
 }
+@media (min-width: 341px) and (max-width: 659px) {
+  :root {
+    --exits-top: 34px;
+    --exits-side: 87px;
+  }
+}
 /* end */

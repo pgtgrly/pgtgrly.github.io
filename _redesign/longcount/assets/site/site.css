@@ -554,4 +554,16 @@ html:not(.js) .inner .paper,
     --exits-side: 54px;
   }
 }
+@media (min-width: 660px) and (max-width: 724px) {
+  :root {
+    --exits-top: 2px;
+    --exits-side: 16px;
+  }
+}
+@media (min-width: 962px) and (max-width: 1061px) {
+  :root {
+    --exits-top: 6px;
+    --exits-side: 657px;
+  }
+}
 /* end */

@@ -455,4 +455,22 @@ html:not(.lit) .leaves {
     --exits-side: 32px;
   }
 }
+@media (min-width: 456px) and (max-width: 510px) {
+  :root {
+    --exits-top: 18px;
+    --exits-side: 12px;
+  }
+}
+@media (min-width: 660px) and (max-width: 724px) {
+  :root {
+    --exits-top: 18px;
+    --exits-side: 41px;
+  }
+}
+@media (min-width: 1062px) and (max-width: 1360px) {
+  :root {
+    --exits-top: 32px;
+    --exits-side: 58px;
+  }
+}
 /* end */

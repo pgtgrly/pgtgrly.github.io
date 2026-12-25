@@ -1272,7 +1272,7 @@ Object.assign(CELLS, {
       .crate(-1.75, 0.3)
       .crate(1.75, 0.35)
       .crate(2.4, 0.3, 0.13);
-    for (const [x, c] of [
+    for (const [x] of [
       [-2.7, 1],
       [-2.1, 0],
       [-1.45, 1],

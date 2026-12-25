@@ -482,4 +482,16 @@ html:has(.inner) {
     --exits-side: 13px;
   }
 }
+@media (min-width: 411px) and (max-width: 455px) {
+  :root {
+    --exits-top: 152px;
+    --exits-side: 13px;
+  }
+}
+@media (min-width: 660px) and (max-width: 961px) {
+  :root {
+    --exits-top: 30px;
+    --exits-side: 19px;
+  }
+}
 /* end */

@@ -1080,9 +1080,13 @@ html:not(.inked) .splash h1 {
 
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
+  --exits-ink: #151216;
+  --exits-chip: linear-gradient(#fff8e4, #fff8e4) center / 100% 1.55rem no-repeat; /* a label of their own: the picture behind is busy */
+  --exits-pad: 0.6rem;
+  --exits-gap: 0.35rem;
+  --exits-round: 3px 6px 2px 7px / 6px 3px 7px 2px;
   --exits-top: 5px;
   --exits-side: 554px;
-  --exits-ink: rgb(21, 18, 22);
   --exits-face: Inkhand, "Comic Neue", "Chalkboard SE", "Comic Sans MS", cursive;
 }
 @media (max-width: 64rem) {
@@ -1095,9 +1099,13 @@ html:not(.inked) .splash h1 {
   :root {
     --exits-top: 20px;
     --exits-side: 32px;
-    --exits-ink: rgb(20, 16, 13);
-    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
     --exits-face: Inkhand, "Comic Neue", "Chalkboard SE", "Comic Sans MS", cursive;
+  }
+}
+@media (min-width: 1062px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 24px;
+    --exits-side: 654px;
   }
 }
 /* end */

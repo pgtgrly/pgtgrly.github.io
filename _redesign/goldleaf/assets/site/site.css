@@ -464,6 +464,9 @@ html:not(.deep) .inner .nav {
   --exits-top: 2px;
   --exits-side: 16px;
   --exits-ink: rgb(20, 16, 13);
+  --exits-chip: #ecdfc2; /* a slip of vellum, for the sizes where the gold comes up behind them */
+  --exits-pad: 0.5rem;
+  --exits-gap: 0;
 }
 @media (max-width: 40rem) {
   :root {

@@ -78,7 +78,7 @@ function views(w) {
   out[4] = small ? n(4) : side(4, 1.05, Math.min(400, W * 0.36), true);
   return out;
 }
-const world = await start({
+await start({
   seed: 4,
   far: 400,
   near: 0.3,

@@ -2,6 +2,7 @@ title: "Cola"
 says: "Inside a cold glass of cola, seen through a macro lens, with the name written in thousands of living bubbles." # both are for the page with all the worlds
 theme_color: "#1a0804"
 og_alt: "PRANAV GARG spelled in thousands of bubbles inside a cold glass of cola, with amber light and a slice of lime behind it and water drops on the outside."
+kit: true # it borrows Botch and Fetch from _kit
 pair: 89 # which of the game’s word pairs it shows
 apps: pop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js

@@ -751,4 +751,10 @@ html:not(.js) .inner .mast {
     --exits-side: 16px;
   }
 }
+@media (min-width: 1062px) {
+  :root {
+    --exits-top: 12px;
+    --exits-side: 16px;
+  }
+}
 /* end */

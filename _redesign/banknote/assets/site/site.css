@@ -518,9 +518,13 @@
 
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
+  --exits-ink: #12251f;
+  --exits-chip: linear-gradient(#ece9d3, #ece9d3) center / 100% 1.55rem no-repeat; /* a label of their own: the picture behind is busy */
+  --exits-pad: 0.6rem;
+  --exits-gap: 0.35rem;
+  --exits-round: 0;
   --exits-top: 66px;
   --exits-side: 1064px;
-  --exits-ink: rgb(18, 37, 31);
   --exits-face: "Bodoni Moda", Georgia, serif;
 }
 @media (max-width: 64rem) {
@@ -533,9 +537,19 @@
   :root {
     --exits-top: 79px;
     --exits-side: 174px;
-    --exits-ink: rgb(20, 16, 13);
-    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
     --exits-face: "Bodoni Moda", Georgia, serif;
+  }
+}
+@media (min-width: 660px) and (max-width: 794px) {
+  :root {
+    --exits-top: 50px;
+    --exits-side: 16px;
+  }
+}
+@media (min-width: 962px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 92px;
+    --exits-side: 98px;
   }
 }
 /* end */

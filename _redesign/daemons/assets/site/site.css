@@ -593,3 +593,17 @@ html:not(.js) .tally {
     background: rgb(16 8 24 / 0.78);
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 3px;
+  --exits-side: 16px;
+  --exits-ink: rgb(255, 250, 240);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 3px;
+    --exits-side: 16px;
+  }
+}
+/* end */

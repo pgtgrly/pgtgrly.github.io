@@ -663,14 +663,12 @@ export const KIND = { trace: 0, pad: 1, via: 2, name: 3, fan: 4 };
 export function copper(B, probe) {
   const o = [],
     seg = (a, b, hw, kind, net, s) => o.push(a[0], a[1], b[0], b[1], hw, kind * 320 + net, s, 0);
-  let s = 0,
-    was = -1;
+  let s = 0;
   for (const l of B.letters) {
     for (let i = 1; i < l.pts.length; i++) {
       seg(l.pts[i - 1], l.pts[i], l.hw, KIND.name, 319, s);
       s += Math.hypot(l.pts[i][0] - l.pts[i - 1][0], l.pts[i][1] - l.pts[i - 1][1]);
     }
-    was = l.n;
   }
   B.nameLen = s;
   for (const n of [...B.nets, ...(probe?.pts ? [probe] : [])])

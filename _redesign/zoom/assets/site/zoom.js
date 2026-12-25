@@ -389,7 +389,7 @@ function begin() {
       const v = Math.sin(i * 127.1) * 43758.5453;
       return v - Math.floor(v);
     };
-    for (let i = 0, k = 0; D.length < 12 && k < 80; k++) {
+    for (let k = 0; D.length < 12 && k < 80; k++) {
       const q = [
         (rnd(k) * 2 - 1) * 1.7 * (tall ? 0.55 : 1),
         (rnd(k + 50) * 2 - 1) * 1.1 * (tall ? 1.4 : 1),
@@ -397,7 +397,6 @@ function begin() {
       ];
       if (D.every((d) => Math.hypot(d[0] - q[0], d[1] - q[1]) > d[2] + q[2] + 0.06)) {
         D.push([...q, 0]);
-        i++;
       }
     }
     while (D.length < 12) D.push([0, 0, 0, 0]);

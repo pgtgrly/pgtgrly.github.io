@@ -540,4 +540,16 @@ html:not(.js) .hero {
     --exits-side: 120px;
   }
 }
+@media (max-width: 340px) {
+  :root {
+    --exits-top: 64px;
+    --exits-side: 50px;
+  }
+}
+@media (min-width: 660px) and (max-width: 794px) {
+  :root {
+    --exits-top: 6px;
+    --exits-side: 16px;
+  }
+}
 /* end */

@@ -1,5 +1,5 @@
 // One room, seen from a hundred places at once. The picture is a layer of cut cards. Each card has its own camera, its own angle and its own moment; where you look, they agree.
-import { after } from './words.js';
+import { after, before } from './words.js';
 import { nameLines } from './kit/strokes.js';
 import { clamp, mix, smooth, rng, open, Sheet, Shade, cover, vec, mul, lens, look } from './room/gl.js';
 import * as G from './room/gl.js';
@@ -738,12 +738,13 @@ function props() {
     ];
   });
   T.forEach((m, i) => {
-    const late = i > 2,
-      p = b < 0 ? 0 : clamp((b - 1.9 - (i - 3) * 0.3) / 0.5),
+    const nth = i - before.length, // from 0 up: a letter that only turns up after the bang
+      late = nth >= 0,
+      p = b < 0 ? 0 : clamp((b - 1.9 - nth * 0.3) / 0.5),
       on = !late || later ? 1 : b >= 0 ? (p > 0 ? 1 : 0.001) : 0.001;
     m.do = [
       late && !later
-        ? 7 * (1 - p * p) + 0.5 * Math.sin(Math.PI * clamp((b - 2.4 - (i - 3) * 0.3) / 0.35))
+        ? 7 * (1 - p * p) + 0.5 * Math.sin(Math.PI * clamp((b - 2.4 - nth * 0.3) / 0.35))
         : b >= 0 && !late
           ? 1.2 * Math.max(0, Math.sin(clamp(b / 0.7) * Math.PI))
           : 0,
@@ -759,7 +760,7 @@ function props() {
     at(B, [1, B.do[1], 0, 0]);
     B.away = B.do[0] < 0.01;
   }
-  if (F) at(F, [0, 0, 0, 0]);
+  for (const m of F) at(m, [0, 0, 0, 0]);
   for (const m of T) {
     at(m, [0, 0, 1, 0]);
     m.away = m.do[2] < 0.01;

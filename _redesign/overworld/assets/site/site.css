@@ -695,9 +695,13 @@ html:not(.js) [data-sound] {
 
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
+  --exits-ink: #fff;
+  --exits-chip: linear-gradient(#2a3a78, #2a3a78) center / 100% 1.55rem no-repeat; /* a label of their own: the picture behind is busy */
+  --exits-pad: 0.6rem;
+  --exits-gap: 0.35rem;
+  --exits-round: 0;
   --exits-top: 6px;
   --exits-side: 1084px;
-  --exits-ink: rgb(255, 255, 255);
 }
 @media (max-width: 64rem) {
   :root {
@@ -709,8 +713,6 @@ html:not(.js) [data-sound] {
   :root {
     --exits-top: 61px;
     --exits-side: 132px;
-    --exits-ink: rgb(20, 16, 13);
-    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
   }
 }
 /* end */

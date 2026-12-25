@@ -81,8 +81,7 @@ function begin() {
     time = 0,
     last = null,
     pour = still || pinned || band ? 9 : 0,
-    U = 0,
-    near = [0, 0];
+    U = 0;
   const cam = { x: 0, y: 2.5, w: 0.86, d: 7 },
     was = { x: 0, y: 2.5, w: 0.86 };
   let lev = 3.15,
@@ -564,7 +563,6 @@ function begin() {
         geyser = 2.3;
         S.bang();
         consequences();
-        near = [0, 0];
       }
       if (b.t > 2.6) {
         b.s = 'gone';
@@ -702,12 +700,8 @@ function begin() {
     }
     if (d < 0.07) {
       const w = fizz.who[b];
-      let n = 0;
       for (let k = 0; k < fizz.n; k++)
-        if (fizz.who[k] === w && fizz.r[k] > 0) {
-          n++;
-          if (R() < 0.9) fizz.letGo(k, rnd(-0.12, 0.12));
-        }
+        if (fizz.who[k] === w && fizz.r[k] > 0 && R() < 0.9) fizz.letGo(k, rnd(-0.12, 0.12));
     }
     for (let i = 0; i < 16; i++)
       fizz.free(
@@ -1569,8 +1563,7 @@ function begin() {
       return;
     }
     let before = performance.now(),
-      slow = 0,
-      quick = 0;
+      slow = 0;
     U = place(scrollY);
     advance(0.001, true);
     if (U > 0.6) pour = 9;
@@ -1591,10 +1584,8 @@ function begin() {
       if (raw < 1.5) {
         if (raw > 1 / 38) {
           slow += Math.min(raw, 0.5);
-          quick = 0;
         } else {
           slow = Math.max(0, slow - raw * 0.5);
-          quick += raw;
         }
         if (slow > 1.6) {
           slow = -1.5;

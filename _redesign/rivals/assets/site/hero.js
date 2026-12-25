@@ -77,8 +77,7 @@ export class Hero extends Stage {
   }
   black() {
     if (!this.tall) {
-      const q = this.main.path(),
-        p = new Path2D(q);
+      const q = this.main.path();
       return this.fill(this.main, [
         [this.w + 24, this.h + 24],
         [-24, this.h + 24],
@@ -159,8 +158,7 @@ export class Hero extends Stage {
     this.ball = { x: p[0], y: p[1], vx, vy, a: 0, va: vx * 0.02 };
   }
   move(dt) {
-    let live = false;
-    for (const l of this.lines) if (l.tick(dt)) live = true;
+    for (const l of this.lines) l.tick(dt);
     for (const c of [this.top, this.low])
       if (this.on && !c.air) {
         c.y = this.ground(c.x);

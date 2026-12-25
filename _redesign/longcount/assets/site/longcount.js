@@ -639,9 +639,19 @@ async function start() {
     row(FIRST);
     A.bomb.visible = true;
     A.star.value = 0;
-    A.crew.visible = false;
+    crewTo(true);
     A.chips.visible = false;
     if (fuse) fuse.textContent = 'Light the bomb';
+  }
+  // Botch and Fetch stand on the last letters until the bang, then land where the bomb stood
+  function crewTo(waiting) {
+    const c = A.crew,
+      k = (c.userData.k ??= c.scale.x);
+    c.scale.setScalar(waiting ? k * 0.76 : k);
+    if (waiting) c.position.set(rowX(FIRST - 1, FIRST), 0.235 + A.side, 1.48);
+    else c.position.set(XM + 0.02, tall ? 0.645 : 0.65, 1.1);
+    c.rotation.y = -0.2;
+    c.visible = true;
   }
   function row(k) {
     A.blocks.forEach((b, i) => {
@@ -654,7 +664,7 @@ async function start() {
   function after() {
     row(A.blocks.length);
     A.bomb.visible = false;
-    A.crew.visible = true;
+    crewTo(false);
     A.chips.visible = false;
     if (!broken) chipTooth(true);
     if (fuse) fuse.textContent = 'Light it again';
@@ -666,7 +676,7 @@ async function start() {
   fuse?.addEventListener('click', () => {
     if (act) return;
     if (!live) {
-      const on = A.crew.visible;
+      const on = !A.bomb.visible;
       if (on) {
         chipTooth(false);
         lay();
@@ -744,6 +754,7 @@ async function start() {
       noise.bang();
       shake = 0.055;
       A.bomb.visible = false;
+      A.crew.visible = false;
       A.chips.visible = true;
       chipTooth(true);
     }
@@ -810,7 +821,7 @@ async function start() {
     const f = t - 6.0;
     if (f > 0) {
       if (!A.crew.visible) {
-        A.crew.visible = true;
+        crewTo(false);
         noise.cheer();
       }
       const y = A.bowls ? (tall ? 0.645 : 0.65) : 0.65;

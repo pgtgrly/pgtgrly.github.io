@@ -450,4 +450,16 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
     --exits-side: 16px;
   }
 }
+@media (max-width: 340px) {
+  :root {
+    --exits-top: 52px;
+    --exits-side: 39px;
+  }
+}
+@media (min-width: 962px) and (max-width: 1061px) {
+  :root {
+    --exits-top: 174px;
+    --exits-side: 22px;
+  }
+}
 /* end */

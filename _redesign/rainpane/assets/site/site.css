@@ -397,4 +397,16 @@ html:not(.lit) :is(button, .tools) {
     --exits-side: 100px;
   }
 }
+@media (max-width: 340px) {
+  :root {
+    --exits-top: 38px;
+    --exits-side: 21px;
+  }
+}
+@media (min-width: 1062px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 38px;
+    --exits-side: 57px;
+  }
+}
 /* end */

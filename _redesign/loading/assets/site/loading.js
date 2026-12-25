@@ -238,7 +238,6 @@ export async function start() {
   /* one picture */
   const taps4 = new Float32Array(24),
     hand4 = new Float32Array(4);
-  let P8;
   function draw(dt) {
     G.size(w, h, sizeAt || dprNow());
     aim();
@@ -252,7 +251,6 @@ export async function start() {
       far = cam.px < 26;
     const moving = blank(),
       y = pen(moving, { x: 0, y: 0, z: 0 });
-    P8 = moving;
     for (const m of W.movers)
       if (see[m.k] && p > m.a && Math.abs(m.X.x - cam.x) < cam.wide + 4) {
         y.X = { x: m.X.x, y: m.X.y, z: m.X.z, g: smooth(m.a, m.a + 0.006, p) };

@@ -138,7 +138,6 @@ export function versal(ch, { k = 1, t = 0.19, res = 300 } = {}) {
   f(kit(x, k, t), x);
   const d = x.getImageData(0, 0, W, H).data,
     v = (i, j) => (i < 0 || j < 0 || i >= W || j >= H ? 0 : d[(j * W + i) * 4 + 3] / 255),
-    on = new Uint8Array(W * H),
     seen = new Set(),
     loops = [];
   const cut = (a, b) => (0.5 - a) / (b - a),

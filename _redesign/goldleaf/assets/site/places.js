@@ -570,8 +570,7 @@ export const bridge = (S, x, s, w, d) => {
       b = (i + 1) / n,
       h = (t) => 0.3 * Math.sin(Math.PI * t),
       s0 = s + d * a,
-      s1 = s + d * b,
-      c = hex(PIG.stone);
+      s1 = s + d * b;
     S.quad(
       [x - w, h(a), s0],
       [x + w, h(a), s0],
