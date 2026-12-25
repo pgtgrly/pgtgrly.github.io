@@ -510,4 +510,10 @@
     --exits-side: 16px;
   }
 }
+@media (min-aspect-ratio: 82/100) and (max-height: 30rem) {
+  :root {
+    --exits-top: 10px;
+    --exits-side: 24px;
+  }
+}
 /* end */
