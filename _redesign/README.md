@@ -1,6 +1,6 @@
 # Redesigns for pranavgarg.in
 
-90 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. None of it is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published until you put it in place.
+109 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. None of it is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published until you put it in place.
 
 ## Do things with the worlds
 
@@ -162,52 +162,52 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | Name | What it is | What a visitor can do |
 |---|---|---|
 | `colony` | A tour of a living ant colony, from the leaf trail down through the nest and up to the wedding flight. | Scatter the name, follow one ant home, start a war, set off the bomb. |
-| `shadow` | Leather puppets at night, lit by an oil lamp. | Your pointer is the lamp. Take a puppet by its rod, poke the bomb demon, blow out the light. |
-| `popup` | Five paper spreads on a desk under one lamp. | Turn pages by the corner, pull the bomb’s fuse, type on the paper typewriter. |
-| `singularity` | Real bent light, and you fall in, by way of a small icy moon. | Drag to look round, drop bombs, land on the moon and watch it come apart with the posts on its slabs. |
-| `morphogen` | A leopard, a chameleon, a pufferfish, a zebra and a snake whose patterns really grow. | Stroke one and its pattern grows back, or wash it off. |
-| `loom` | One long cloth that weaves itself as you scroll. | Pull a thread, snip it, move the magnifying glass, watch the fuse burn. |
+| `shadow` | Leather puppets at night, lit by an oil lamp, with Botch on the drums and Fetch running for a light. | Your pointer is the lamp. Pick up the robot or the dog, poke the bomb, blow out the light. |
+| `popup` | A pop-up book on a desk under one lamp, spread by spread in cut paper. | Turn pages by the corner, pull the bomb’s fuse, type on the paper typewriter. |
+| `singularity` | A fall into a black hole that bends light for real. | Drag to look round, lower the bomb, read two clocks that disagree, and come out in negative. |
+| `morphogen` | A leopard, a chameleon, a pufferfish, a zebra and a snake whose patterns really grow. | Stroke one and its pattern grows back, or wash it off. Light the fuse and every coat on the page changes. |
+| `loom` | A hand loom that weaves the page as you scroll, cloth by cloth. | Pull or snip a thread, look through the pick glass, burn the cord and see it mended. |
 | `marble` | A marble run whose rails spell your name. | Ride a marble, shut the gate, set off the bomb. |
 | `stepwell` | A deep Indian stepwell whose walls spell the name. | Walk down through a year, move the sun across the letters, send the langurs about, throw bombs in the water. |
 | `town` | A small city block seen from above, where the buildings spell your name. | Drag it, fly through it, lift a roof, make it rain, change the hour. |
-| `crontab` | A painted clock with little automatons that go off on your own time. | Turn the minute hand, wind the key, pull a rope. |
+| `crontab` | A painted clock with little automatons that go off on your own time. | Turn the minute hand, wind the key, pull a rope; ring the two on the roof; set off the bomb in the studio. |
 | `ferro` | A name made of magnetic liquid, standing in spikes beside a drop of the same stuff. | Lean and pull the spikes, switch the magnet off, type a word, feed the drop, set off the bomb. |
-| `clay` | Letters made of clay holding each other up, twelve frames a second. | Poke anyone, squash things, light the fuse. |
-| `planisphere` | The true night sky over each place and hour of a career, seen from the grass, a boat or a hill. | Turn the hours, drag the sky, join two stars, tap the bomb. |
+| `clay` | A stop-motion film in seven built sets, shot in soft light: every pose is held, and the picture sharpens while it holds. | Scroll to run the film. Press your thumb into anything clay, squash the name's letters, send Fetch along the cellar, light the fuse, swap Botch's mouth. |
+| `planisphere` | The true night sky over each place and hour of a career, with Botch at a brass telescope and Fetch bringing stars down. | Drag the sky, join two stars, call Fetch, tap the bomb. |
 | `murmur` | A flock at dusk that writes every word on the page. | Your pointer is a falcon. |
 | `scope` | One beam of light draws everything, and the sound is the same signal. | Turn the knobs, play notes, draw on the glass, play tennis. |
-| `powder` | A page made of grains, in letters of wood, ice, oil and lava. At the bottom everything that fell stands up again as the name. | Pour, burn, freeze and flood it. It grows back. |
+| `powder` | One sheet of falling grains with real chemistry: the name in wood, ice, wax, sandstone, leaves and glass over a lake of lava, and chambers below that everything falls through. | Pour sand, water, oil, lava, acid, seeds, powder, fire or frost anywhere, also on Botch and Fetch, who turn into it; tilt the page, light the fuse, wait for Fetch to dig up the late letters, and see at the bottom what you poured. |
 | `kinegram` | Plaster discs that come alive at the right speed. | Drag, flick or hold one, and change its speed. |
 | `fireworks` | A display over a river city, like a long exposure, with a crowd on the bank. | Type a word and it goes up. Tap for a shell, drag for a sparkler. |
 | `soap` | An old wash house in the early morning, where soap films hang in the window light with their colours worked out from the physics. | Stir a film, blow a bubble, pull the rings apart. |
 | `ascii` | A seaside place you walk through, typed live from your own blog. | Walk with W, A, S and D, read the walls, bring rain or night, follow the cat. |
-| `channels` | Nine live programmes in a dark room, with a cat on top. | Change channel, thump the set, pet the cat. |
+| `channels` | Eight live programmes on an old television, with a robot dog asleep on top. | Change channel, thump the set, stroke Fetch, light the fuse. |
 | `garden` | A raked garden through a whole year, with your name in the sand and a pond with a heron. | Rake it, and the seasons go by faster. Sit down, knock on the stone, find the cat. |
 | `origami` | One square sheet that folds into six models as you scroll, and is never cut. | Fold a corner yourself, make the frog jump, set off the bomb, turn the sheet over. |
 | `fossil` | A dig in late sun, down through coloured layers of earth. The name is a skeleton. | Brush and dig the sand away, wake the skeleton, light the old bomb, bury it all again. |
 | `blink` | One room at night where nothing moves until you blink. Scrolling shuts your eyes. | Blink and see what moved, hold to keep your eyes shut, switch the lights on, leave the tab and come back. |
-| `flaps` | A split-flap wall in low sun, with letters and pictures that stand out of it, and the machinery behind. | Type and it spells it, light the fuse, go through the hole, turn the drums. |
+| `flaps` | A wall of thousands of split-flap cards in low sun, and the works behind it. | Type and the wall spells it, blow a hole in it, walk through and see Fetch turning it all in a treadwheel. |
 | `comic` | A printed comic that is alive, with your name as the cover logo. | Knock the letters, pinch the fuse or let it burn, and see what it does to later panels. |
 | `library` | Every book is one word of your blog. Scroll and they fly off the shelves to make the next picture. | Ask for any word and the books spell it. Light the fuse, find the secret door. |
 | `tide` | A green valley where time moves like water, so every age is there at once. | Throw a stone in and watch the ages ripple. Set off the time bomb. |
 | `rainpane` | A fogged window over a city street at night, with the site written on the glass by finger, until the rain stops. | Write on the glass, breathe on it, open the window at sunrise. |
 | `slime` | A living slime mould that has grown into the name. Then you go down to its own height and it comes at you like a tide. | Feed it oats, salt it, cut its veins, let it eat a bomb. |
 | `kingdom` | Bare rock that builds itself into a kingdom while you watch, where the city wall is the name in stone. | Build houses that are still there next time, send a storm, call the dragon, light the bomb. |
-| `exploded` | A watch that tells your time comes apart into two hundred parts, and goes back together. | Scroll it apart, tap a part, light the fuse, turn it over. |
+| `exploded` | A watch that tells your time comes apart into two hundred parts, and goes back together, with Botch on the bomb and Fetch on the letter disc. | Scroll it apart, tap a part, tap Fetch to turn the disc, light the fuse, turn it over. |
 | `truck` | A drive behind painted Indian trucks, from desert through rain to night. | Steer, overtake, sound the horn. |
 | `glass` | One great stained-glass window in a dark stone hall. | Lift out panes and recolour them, move the sun, bring a storm, set off the bomb. |
 | `abyss` | The bottom of the sea in total darkness, where the name is a colony of living lights and something very large answers your lamp. | Your pointer is the only torch. See who comes and who flees, set off the old mine, switch the lamp off. |
 | `atlas` | A hand-shaded map on a table whose mountain ranges spell your name. | Type a word and it rises from the sea as land. Move the sun, pour rain, set off the volcano. |
-| `banknote` | One engraved note, cut in live line work, with an octopus reaching through the name. | Turn it over, hold it to the lamp, read its tiny print with a loupe, fold it, crumple it, print a new one. |
+| `banknote` | One engraved note, cut in live line work, with an octopus reaching through the name. | Turn it over, hold it to the lamp, fold it, crumple it, spill on it, light the fuse and the colours jump off their lines. |
 | `platformer` | A pencil figure on a sunlit desk, where the whole site is the level. | Run, jump and swing with the keys or buttons, draw a line to walk on, or just scroll. |
 | `bricks` | One box of toy bricks by a window, rebuilt into every part of the site. | Pull bricks out and stack them, tip things over, sort them by colour, launch the rocket. |
-| `kolam` | One unbroken line of rice flour that draws the whole site by lamplight, until the sun comes up on it. | Draw your own from dot to dot, light the lamps, light the fuse, wash the floor. |
+| `kolam` | One unbroken line of rice flour that draws the whole site by lamplight, until the sun comes up on it. | Draw your own from dot to dot, light the lamps, wash the floor. Watch Botch and Fetch draw one together, ask for the next app and Fetch jumps through the picture, light the fuse and the dog comes back longer. |
 | `newyork` | A walk from a wet dusk to a snowy dawn, with the site on the signs. | Drag to look round, honk at a cab, call a train, light the fuse and lose the power. |
 | `timessquare` | Times Square at night after rain, where the giant screens light the street and the site is on them. | Type your name, knock the letters into the street, press and hold for a long exposure, drop the ball. |
 | `ink` | Ink in water and brush on wet paper, each page dissolving into the next. | Scroll to wash, press to drip, drag to paint, keep a print. |
-| `anamorph` | A sunlit hall of everyday things on threads that spell the name from one spot only. | Walk round to find the next picture, cut a thread, light the fuse. |
+| `anamorph` | Hundreds of painted ladders, spoons and fish on threads in an old gymnasium, which line up into words only from the right spot. | Drag to walk round them, tap a thing to cut its thread, light the fuse, wave at Botch and Fetch, jump around on the floor plan, watch the sun write the name at the end. |
 | `autoroute` | A working circuit board seen up close, with the name in gold. | Drag a part and its wires find a new way round, cut one, overload the bomb. |
-| `piano` | A candlelit piano that plays a paper roll with the site punched into it. | Scroll to play it, play it yourself and hear it back, put out the candles. |
+| `piano` | A player piano by candlelight: the page is the paper roll, and the tune is the holes that cross the bar. | Play the keys, start the roll, light the fuse, call Fetch, punch a tune of your own and hear it played back. |
 | `caustic` | Words made only of light, bent through glasses on a dark table. | Push the light about, drag the glasses, hold to burn, crack the tumbler. |
 | `kaleido` | Real mirrors and a cap full of jewels, cogs and letters. | Turn it, catch a piece even by its reflection, choose what goes in. |
 | `spores` | A voyage over five seas of dry spores, with the name grown out of the first one. | Steer the ship, let water fall and see what each sea does with it. |
@@ -251,6 +251,25 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | `petrichor` | Rain on a dry stone floor brings up a pattern nobody could see before. | Pour water, search the marks, turn the stones, wake the tortoise. |
 | `wok` | Noodles and an omelette cooked at a night stall in slow motion, with the name thrown out of the pan as noodles. | Pull a letter apart with chopsticks, pour in an egg, cut the omelette open, toss the wok, light the dumpling. |
 | `tether` | A hand-painted platform game about a robot and a dog on one lead. | Scroll to watch them rebuild the name, or press an arrow key and play it yourself. |
+| `windhorse` | A scroll painting in ground stone and gold that wakes up where a wind horse passes, from cloud letters to a gorge of dragons. | Be the wind he follows, open the dragons’ pearls, light the fuse in the meadow, bring him home to his flag. |
+| `torch` | A painted tomb seen by one flame, and somebody else is down there. | Move the light, light the old lamps, hold it on a sign, light the wick, look twice. |
+| `carryon` | A suitcase as an airport X-ray sees it, the name packed out of its contents. | Turn the case, see only soft, mixed or metal things, find the bug in the laptop, light the fuse, follow the bags out into daylight. |
+| `fude` | A valley of brush strokes, grey until you paint it. | Hold and paint to wake the land: trees leaf out, water runs, birds take off. Draw a ring round the sun. |
+| `mountain` | A valley of dyed cloth lit from behind, with the name as its ridge, climbed from one dark morning to the next night. | Lift the cloth, wake the windows, light the fuse under the kettle, throw colour at the top, go round again. |
+| `everygame` | One rally that never stops, drawn by ten kinds of game machine, from two white bars to traced light. | Scroll and the next machine spreads from the ball when it is hit. Play the right-hand bat, light the bomb, watch Fetch bring back the ball, and see ten strips spell the name. |
+| `below` | A town that goes down and down, painted on sheets of glass one behind another, with the name waiting at the bottom behind every place. | Scroll down and in, walk Botch and Fetch with the arrow keys or a tap, bring the lamp to the window that flickers, ring the bells, set off the bomb in the stove. |
+| `dominoes` | Almost sixty thousand dominoes on the floor of a sports hall in morning light: the name, a mosaic for each talk, a maze, walls that carry the blog titles, and the studio's picture. | Scroll to run the wave along the line and back, press any stone to start another, press a wall to read it, light the fuse, press Botch or Fetch. |
+| `pinball` | A wooden 1970s pinball table built about one person, photographed with the glass off. | Press an arrow key and play. Hit the bomb three times. Find the living lamp. |
+| `cumulus` | The name as two rows of cumulus over a sea of cloud, from the end of the day into the night. | Scroll from the low sun to the stars, press Botch or Fetch, and light the fuse. |
+| `groove` | A record on a turntable at night; scrolling drops you without a cut into one groove, where the walls are the page's own tune and the name is cut into them under a diamond needle. | Drag the record round, turn the sound on and scroll both ways, light the fuse and watch Botch tape the crack, flick through the box of singles. |
+| `nighttrain` | A night on a sleeper train, seen through and around its window. | Write in the breath on the glass, touch wagons in the yard to light them, lift the lid in the dining car, and arrive at the sea. |
+| `greetings` | A rack of sunny postcards from a small lakeside town, each one painted live in old print inks. The town is very pleased you are looking. | Hold the card to turn it over, look through the telescope, play with the bomb on the popcorn machine. |
+| `quill` | Paper quilling under a low lamp: the name, a peacock, balloons, a hedge and the sea made of a few thousand coils, and one strip of paper that runs down the whole page. | Brush the coils, hold one down and let go, find the eye that looks back, light the bomb, touch the one coil that kept its colour. |
+| `redline` | A visor world: the name and everything else hangs in red light with real depth, and all of it is one line of lamps and a mirror. | Slow the mirror until the picture falls apart into its one line. Press Botch or Fetch. Light the fuse. "Both eyes" gives two pictures to cross your eyes at. |
+| `naturalia` | A folio of natural history plates, engraved line by line and coloured by hand while you watch: the name in ten animals, talks as butterflies, posts as pressed plants. | Take hold of a letter and turn it. Burst the fruit. Follow the newt to the end. |
+| `workshop` | The studio's own floating night island, grown into a village of ten little houses that spell the name. | Put the windows out one by one, or all of them. Light the fuse and see who brings it back. Point the lamp, light a lantern for a post, sit on the jetty. |
+| `taper` | The name cast as ten tall candles that burn down as you scroll, and what runs down becomes the next picture. | Lean in and the flames bend, sweep to blow them out, press the seals, set off the bomb candle, light them all again at the end. |
+| `globes` | A snow globe maker’s workshop at night. Every other world sits in a globe of its own, and together they spell the name on the wall. | Brush the globes and it snows, take one down and shake it, send Fetch for another, light the fuse, go into the last globe. |
 
 ## Good to know
 
