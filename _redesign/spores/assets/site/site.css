@@ -1,5 +1,6 @@
 /* Words lie on what the ship meets: sailcloth, paper lanterns, a chart, flags. Ink on cloth, cream on dark spores. */
 :root {
+  --aside-mark: currentColor;
   --bg: #0b3f30;
   --ink: #fff4dd;
   --link: #ffd97a;
@@ -200,6 +201,7 @@
 }
 .lit .sail p {
   margin-bottom: 0.2em;
+  max-width: 15.6em; /* the cloth is cut slanting: a longer line would run off it */
 }
 .lit .sail a {
   font-weight: 700;
