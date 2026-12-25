@@ -1,0 +1,4 @@
+{%- comment -%} `apps`: what the studio shows, the featured one first {%- endcomment -%}
+{%- assign apps = site.data.nothing -%}{%- if site.data.things.studio.apps -%}
+{%- assign apps = site.data.things.studio.apps | where_exp: "a", "a.show != false" -%}{%- assign featured = site.data.things.studio.featured -%}
+{%- assign first_app = apps | where: "slug", featured -%}{%- assign other_apps = apps | where_exp: "a", "a.slug != featured" -%}{%- assign apps = first_app | concat: other_apps -%}{%- endif -%}

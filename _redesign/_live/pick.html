@@ -12,9 +12,11 @@
   }
   seen = seen.filter(function (x) { return x !== n; }); seen.push(n);
   try { localStorage.setItem('looks', JSON.stringify({ now: n, at: now, seen: seen })); } catch (e) {}
+  root.dataset.look = n;
   if (here) { if (d.referrer.split(/[?#]/)[0] === location.origin + '/') history.replaceState(history.state, '', '/' + location.search + location.hash); return; }
   if (home) {
     if (/bot|crawl|spider|slurp|preview|facebookexternalhit/i.test(navigator.userAgent)) return d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">'); // readers that only want the words get them here
+    try { sessionStorage.setItem('from', d.referrer); } catch (e) {} // this page is only passed through, so where the visitor came from is handed on
     root.style.visibility = 'hidden'; setTimeout(function () { root.style.visibility = ''; }, 4000); location.replace('/looks/' + n + '/' + location.search + location.hash); return;
   }
   // a blog page: the design's colours, and the picture it puts at the top and the end

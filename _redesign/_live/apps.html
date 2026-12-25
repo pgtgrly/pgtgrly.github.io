@@ -1,0 +1,3 @@
+{%- comment -%} `apps`: what the studio shows. The files in content/_apps, newest first, with the featured one in front {%- endcomment -%}
+{%- assign apps = site.apps | where_exp: "a", "a.show != false" | sort: "date" | reverse -%}{%- assign featured = site.data.site.studio.featured -%}
+{%- assign first_app = apps | where: "slug", featured -%}{%- assign other_apps = apps | where_exp: "a", "a.slug != featured" -%}{%- assign apps = first_app | concat: other_apps -%}

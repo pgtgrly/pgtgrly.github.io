@@ -1,11 +1,13 @@
 ---
-# On the day it comes out, change `intro` and `when` here.
+# On the day it comes out, change `intro`, `when` and `link` here.
 name: "Word Game Pop"
 intro: "My next one."
 line: "Take {now} now or wait for {later}?"
 when: "Coming soon to iPhone"
 text: "A word puzzle with falling blocks. Fizz the penguin drops the letters and you steer them."
 link: "https://damagedcronjob.com/wordgamepop/"
+# A picture of it: one outline, drawn on a square of 100 by 100 (as in SVG). Each design makes it out of its own stuff: yarn, chalk, neon, pasta.
+mark: "M14 40Q14 32 22 32H78Q86 32 86 40V88Q86 96 78 96H22Q14 96 14 88ZM26 46L37 82H45L50 64L55 82H63L74 46H65L59 68L54 50H46L41 68L35 46ZM58 6L80 11Q83 12 82 15L78 26H54L53 10Q54 5 58 6Z"
 # A character of the game's own that the designs know how to draw. Leave it out for a game without one, and he is gone from all of them.
 guest: fizz
 # What the letter tiles say before and after the bang, and what {now} and {later} stand for above. Each design shows

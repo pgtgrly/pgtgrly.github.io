@@ -25,13 +25,19 @@
 <script>(function (d, c, up) { if (!('noModule' in HTMLScriptElement.prototype){% if site.data.look.gl %} || !window.WebGL2RenderingContext{% endif %}) return; if (c) d.classList.add(c);{% if hold %} d.classList.add('hold'); var show = function () { d.classList.remove('hold'); }; addEventListener('DOMContentLoaded', show); setTimeout(show, 1500);{% endif %} addEventListener('error', function (e) { if (up && c && /\/assets\/site\//.test(e.filename || (e.target && e.target.src))) d.classList.remove(c); }, true); addEventListener('load', function () { up = 0; }); })(document.documentElement, '{{ early }}', 1)</script>
 {%- endif %}
 {% include game.html %}
-<script type="application/json" id="site-words">{"name":{{ site.data.things.name | jsonify }},"employer":{{ site.data.things.employer | jsonify }},"project":{{ site.data.things.project | jsonify }},"studio":{"name":{{ site.data.things.studio.name | jsonify }},"line":{{ site.data.things.studio.line | jsonify }},"cast":{{ cast | jsonify }},"next":{% if game %}{"name":{{ game.name | jsonify }},"intro":{{ game.intro | jsonify }},"line":{{ game_line | jsonify }},"when":{{ game.when | jsonify }},"guest":{{ game.guest | jsonify }},"spell":{% if game_now %}[{{ game_now | jsonify }},{{ game_later | jsonify }}]{% else %}null{% endif %}}{% else %}null{% endif %}}}</script>
+<script type="application/json" id="site-words">{"name":{{ site.data.things.name | jsonify }},"employer":{{ site.data.things.employer | jsonify }},"project":{{ site.data.things.project | jsonify }},"studio":{"name":{{ site.data.things.studio.name | jsonify }},"line":{{ site.data.things.studio.line | jsonify }},"cast":{{ cast | jsonify }},{% include app-words.html %}}}</script>
 <script>addEventListener('keydown', function (e) { // a busy picture can starve the browser's own smooth scroll: if a scroll key moved nothing, move the page
   var h = innerHeight, y = scrollY, to = { PageDown: y + h * .87, PageUp: y - h * .87, End: 1e7, Home: 0, ' ': y + h * (e.shiftKey ? -.87 : .87) }[e.key], t = e.target;
   if (to === undefined || e.altKey || e.ctrlKey || e.metaKey || t.closest && t.closest('input, textarea, select, dialog, [contenteditable], [role]') || e.key === ' ' && t.closest && t.closest('button, a, summary')) return;
   for (; t && t !== document.body && t.scrollHeight; t = t.parentElement) if (t.scrollHeight > t.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(t).overflowY)) return;
   setTimeout(function () { if (!e.defaultPrevented && scrollY === y) scrollTo({ top: to, behavior: 'instant' }); }, 400);
 });</script>
+{%- for file in site.data.look.type %}
+<link rel="preload" href="/assets/site/type/{{ file }}" as="font" type="font/woff2" crossorigin>
+{%- endfor %}
+{%- if site.data.look.type %}
+<link rel="stylesheet" href="/assets/site/type/type.css">
+{%- endif %}
 <link rel="stylesheet" href="/assets/site/base.css">
 <link rel="stylesheet" href="/assets/site/site.css">
-{% include analytics.html %}
+{% include telemetry.html %}

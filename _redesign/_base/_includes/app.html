@@ -1,0 +1,3 @@
+{%- comment -%} For the app in `game`: its line, and the two words its tiles spell. Inside a loop over `apps`, start with this {%- endcomment -%}
+{%- assign game_line = game.line -%}{%- assign game_now = nil -%}{%- assign game_later = nil -%}
+{%- if game.spell -%}{%- assign game_pair = site.data.look.pair | default: 0 | modulo: game.spell.size -%}{%- assign game_now = game.spell[game_pair][0] -%}{%- assign game_later = game.spell[game_pair][1] -%}{%- assign game_line = game.line | replace: '{now}', game_now | replace: '{later}', game_later -%}{%- endif -%}

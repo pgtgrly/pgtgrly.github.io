@@ -7,16 +7,16 @@ import os, re, sys, shutil, subprocess, codecs, html, tempfile
 W = os.path.abspath(sys.argv[1]); env = {**os.environ, **({'BUNDLE_GEMFILE': os.path.abspath(sys.argv[2])} if len(sys.argv) > 2 else {})}; A = tempfile.mkdtemp(prefix='words-'); O = A + '/_site'
 shutil.copytree(W, A, dirs_exist_ok=True, ignore=shutil.ignore_patterns('.jekyll-cache', '_site')); C = A + '/content'
 rot = lambda s: ''.join(p if p[:1] == '{' and p[-1:] == '}' else codecs.encode(p, 'rot13') for p in re.split(r'(\{\w+\})', s)) # same length and shape, no word left as it was
-KEEP = ('url', 'link', 'store', 'date', 'year', 'next', 'resume')
+KEEP = ('url', 'link', 'store', 'date', 'year', 'featured', 'mark', 'show', 'resume')
 def line(l, inside=''):
     m = re.match(r'^(\s*(?:- )?)(\w+)(:\s+)(.*?)(\s+#.*)?$', l)
     if l.lstrip().startswith('#') or not m: return re.sub(r'(name: )([^,}]+)', lambda k: k.group(1) + rot(k.group(2)), l) if '{ name:' in l else l
     return l if m.group(2) in KEEP else m.group(1) + m.group(2) + m.group(3) + rot(m.group(4)) + (m.group(5) or '')
 old = open(C + '/site.yml', encoding='utf-8').read(); facts = set()
-for p in [C + '/site.yml'] + [f'{C}/{d}/{f}' for d in ('_talks', '_games') for f in os.listdir(f'{C}/{d}')]:
+for p in [C + '/site.yml'] + [f'{C}/{d}/{f}' for d in ('_talks', '_apps') for f in os.listdir(f'{C}/{d}')]:
     s = open(p, encoding='utf-8').read(); s2 = '\n'.join(line(l) for l in s.split('\n')); open(p, 'w', encoding='utf-8').write(s2)
-    game = '/_games/' in p and 'word-game-pop' not in p
-    if not game: facts |= {x for x in re.findall(r'"([^"\n]{6,})"', s) if not re.match(r'https?:|/', x)}
+    hidden = re.search(r'(?m)^show: false', s)
+    if not hidden: facts |= {x for x in re.findall(r'"([^"\n]{6,})"', s) if not re.match(r'https?:|/', x)}
 open(C + '/_posts/2025-12-20-a-new-post.md', 'w').write('---\ntitle: Zebra umbrella\ndescription: A new one\n---\nHello.\n'); open(C + '/_talks/a-new-talk.md', 'w').write('---\ntitle: Quokka lantern\nshort: Quokka lantern\nevent: SomeConf\nplace: Nowhere\nwhen: December 2025\nyear: 2025\ndate: 2025-12-20\nlink: "https://example.com/quokka"\n---\n')
 r = subprocess.run(['bundle', 'exec', 'jekyll', 'build', '-q', '-d', O], cwd=A, env=env, capture_output=True, text=True)
 if not os.path.exists(O + '/index.html'): sys.exit('did not build\n' + r.stderr[-1500:])

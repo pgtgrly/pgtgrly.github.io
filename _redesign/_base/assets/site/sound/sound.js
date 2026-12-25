@@ -3,8 +3,9 @@
 //
 //   export const sound = new Sound({
 //     room: { size: 1.8, wet: 0.25 },                     the space it is heard in: seconds of echo, how much of it
+//     bright: 5,                                          how much to lift the top, in decibels; less for harsh sounds
 //     places: { sea: { what: 'sea', gain: 0.08 } },       steady background noises
-//     music: { bpm: 84, steps: 16, play(step, when, band) { band.pluck(…) } },
+//     music: song({ … }),                                 see score.js; or { bpm, steps, play(step, when, band) { band.pluck(…) } }
 //     effects: { knock: (band, when, o) => band.tap(when, { what: 'wood', gain: o.gain }) },
 //   });
 //   sound.play('knock', { gain: 0.5, pan: -0.3 });       also: pitch, wait (seconds until it sounds), gap (least time between two)
@@ -34,7 +35,7 @@ const remember = (on) => {
 
 /* One context's worth of wiring: music and effects each on a bus, a shared echo, and a limiter so nothing can hurt. */
 class Desk {
-  constructor(ctx, { room = {}, level = 0.8, musicLevel = 0.6, effectLevel = 0.9 }) {
+  constructor(ctx, { room = {}, level = 0.8, musicLevel = 0.6, effectLevel = 0.9, bright = 5 }) {
     this.ctx = ctx;
     this.out = ctx.createGain();
     this.out.gain.value = level;
@@ -44,7 +45,14 @@ class Desk {
     limit.ratio.value = 14;
     limit.attack.value = 0.002;
     limit.release.value = 0.16;
-    this.out.connect(limit).connect(ctx.destination);
+    // phones and laptops play little below 150 Hz: give that room to the part of the sound they do play
+    const tone = (type, hz, gain) => new BiquadFilterNode(ctx, { type, frequency: hz, gain });
+    this.out
+      .connect(tone('highpass', 32, 0))
+      .connect(tone('lowshelf', 170, -2.5))
+      .connect(tone('highshelf', 2200, bright))
+      .connect(limit)
+      .connect(ctx.destination);
     this.echo = this.#echo(room);
     this.music = this.#bus(musicLevel, room.wet ?? 0.2);
     this.effects = this.#bus(effectLevel, (room.wet ?? 0.2) * 0.8);
@@ -79,7 +87,7 @@ class Desk {
   }
 }
 
-/* What `play` and the effects are handed: every voice, already plugged in. Band.pan(-1..1) gives the same band, to one side. */
+/* What `play` and the effects are handed: every voice, already plugged in. Band.pan(-1..1) gives the same band, to one side; band.step is how long one step of the music lasts. */
 class Band {
   constructor(desk, bus, owner) {
     Object.assign(this, { desk, bus, owner, ctx: desk.ctx });
@@ -187,6 +195,7 @@ export class Sound {
       before?.(this.next);
       const beat = 60 / (typeof m.bpm === 'function' ? m.bpm(this.at) : m.bpm);
       const long = (beat * 4) / (m.steps ?? 16);
+      this.band.step = long; // in seconds, for a tune that wants to know
       const swing = this.step % 2 ? (m.swing ?? 0) * long : 0;
       m.play(this.step, this.next + swing, this.band);
       this.next += long;

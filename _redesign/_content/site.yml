@@ -1,4 +1,4 @@
-# What the site says, apart from posts, talks and games, which have a folder each beside this file.
+# What the site says, apart from posts, talks and apps, which have a folder each beside this file.
 # Every design reads this. Change a line here and it changes in all of them.
 
 name: Pranav Garg
@@ -29,9 +29,9 @@ studio:
     robot: Botch
     dog: Fetch
     line: "The robot is {robot}. The dog is {dog}."
-  # The game on show: a file in _games/. For the next one, add its file and put its name here.
-  # Leave this empty and every design goes on without a game.
-  next: word-game-pop
+  # The studio's apps have a file each in _apps/. Add a file and it turns up in every design; put `show: false` in one to leave it out.
+  # The featured app comes first, and the others follow, newest first. This is the name of its file.
+  featured: word-game-pop
 
 # the words on links and buttons that every design has
 say:

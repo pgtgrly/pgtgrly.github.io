@@ -18,10 +18,7 @@ def yml(p): return json.loads(subprocess.run(['ruby', '-ryaml', '-rjson', '-e', 
 def words(s):
     subs = lambda a, b, t: re.sub(a, b, t)
     A = set(re.findall(r'assign (\w+) = site\.data\.things\s*-?%', s)) | {r'site\.data\.things'}; a = '(?:' + '|'.join(sorted(A, key=len, reverse=True)) + ')'
-    B = set(re.findall(r'assign (\w+) = ' + a + r'\.studio\s*-?%', s)); b = '(?:' + '|'.join([a + r'\.studio', *B]) + ')'
-    C = set(re.findall(r'assign (\w+) = ' + b + r'\.next\s*-?%', s)); w = r'(?<![\w.])'
-    s = subs(w + b + r'\.next\b', 'game', s)
-    s = subs(r'(?<![\w.])(' + '|'.join(['game', *C]) + r')\.url', r'\1.link', s); s = subs(w + a + r'\.talks', 'talks', s); s = s.replace('site.data.things', 'site.data.site')
+    s = subs(r'(?<![\w.])' + a + r'\.talks', 'talks', s); s = s.replace('site.data.things', 'site.data.site')
     out, i = '', 0 # inside a loop over the talks, and where one talk is picked out, their address is `link`
     for m in re.finditer(r'\{%-?\s*for (\w+) in talks\b.*?%\}', s):
         if m.start() < i: continue
@@ -43,19 +40,20 @@ if not AGAIN: shutil.copytree(f'{SRC}/_content', f'{OUT}/content'); shutil.move(
 shutil.rmtree(f'{OUT}/looks', ignore_errors=True)
 c = read(f'{OUT}/_config.yml')
 if 'collections_dir' not in c: c += '''
-# Everything to read or change is in content/: site.yml, and a folder each for posts, talks and games.
+# Everything to read or change is in content/: site.yml, and a folder each for posts, talks and apps.
 collections_dir: content
 data_dir: content
 collections:
   talks: { output: false }
-  games: { output: false }
+  apps: { output: false }
 '''; c = c.replace('exclude:\n', 'exclude:\n  - content/site.yml\n  - content/looks.yml\n', 1)
 put('_config.yml', c)
 
 # --- what every page shares
 B = f'{SRC}/_base'
-for f in ('person.html', 'inner-nav.html', 'game.html'): put('_includes/' + f, words(read(f'{B}/_includes/{f}')).replace('site.data.look.', 'page.look.'))
-put('_includes/content.html', read(f'{LIVE}/content.html'))
+put('_includes/apps.html', read(f'{LIVE}/apps.html'))
+for f in ('person.html', 'inner-nav.html', 'game.html', 'app.html', 'app-words.html', 'apps-start.html', 'apps-end.html'): put('_includes/' + f, words(read(f'{B}/_includes/{f}')).replace('site.data.look.', 'page.look.'))
+put('_includes/content.html', read(f'{LIVE}/content.html')); put('_includes/telemetry.html', read(f'{B}/_includes/telemetry.html').replace('/assets/site/telemetry.js', '/looks/telemetry.js'))
 head = words(read(f'{B}/_includes/site-head.html')); early = re.search(r'\{%- assign early = .*?\{%- endif %\}\n', head, flags=re.S); assert early
 head = head.replace(early.group(0), '').replace('site.data.look.', 'page.look.')
 head = head.replace('{{ site.url }}/assets/site/og.jpg', "{{ site.url }}{% if page.look %}/looks/{{ page.look.name }}{% else %}/looks{% endif %}/og.jpg").replace("{%- assign here = site.url | append: page.url | replace: 'index.html', '' %}", "{%- assign here = site.url | append: page.url | replace: 'index.html', '' %}{% if page.look %}{% assign here = site.url | append: '/' %}{% endif %}")
@@ -67,13 +65,15 @@ head = head.replace(css, '''{% if page.look %}<meta name="theme-color" content="
 <link rel="stylesheet" href="/looks/{{ page.look.name }}/site.css">
 {% elsif page.pick != false %}{% include pick.html %}
 <noscript><link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css"></noscript>
-{% endif %}'''); head = head.replace('{% include analytics.html %}', "{% unless page.url == '/' or page.url == '/index.html' %}{% include analytics.html %}{% endunless %}") # the front page hands over to a design, which counts the visit
+{% endif %}'''); head = head.replace('{% include telemetry.html %}', "{% unless page.url == '/' or page.url == '/index.html' %}{% include telemetry.html %}{% endunless %}") # the front page hands over to a design, which counts the visit
 put('_includes/site-head.html', FIND + head)
 for f in ('_layouts/post.html', 'blog/index.html', '404.html'):
     s = words(read(f'{B}/{f}')); assert '{% include inner-top.html %}' in s and '{% include inner-end.html %}' in s
     put(f, s.replace('{% include inner-top.html %}', '<script>putLook(0)</script>').replace('{% include inner-end.html %}', '<script>putLook(1)</script>'))
 put('index.html', read(f'{LIVE}/index.html')); put('looks/plain.css', read(f'{LIVE}/plain.css')); shutil.copy(f'{B}/assets/site/base.css', f'{OUT}/looks/base.css')
 if os.path.exists(f'{LIVE}/og.jpg'): shutil.copy(f'{LIVE}/og.jpg', f'{OUT}/looks/og.jpg')
+SHARED = ('words', 'apps', 'changes', 'marks', 'faces', 'telemetry') # small modules that every design reads from the same place
+for f in SHARED: shutil.copy(f'{B}/assets/site/{f}.js', f'{OUT}/looks/{f}.js')
 shutil.copytree(f'{B}/assets/site/sound', f'{OUT}/looks/sound')
 if os.path.isdir(f'{B}/assets/site/fonts'): shutil.copytree(f'{B}/assets/site/fonts', f'{OUT}/looks/fonts')
 KIT = f'{SRC}/_kit/assets/site/kit'; shutil.copytree(KIT, f'{OUT}/looks/kit', ignore=shutil.ignore_patterns('start.js')); START = read(f'{KIT}/start.js'); assert "import('../scene.js')" in START
@@ -83,7 +83,9 @@ listed, asks = [], {}
 for n in names:
     D = f'{SRC}/{n}'; look = yml(f'{D}/_data/look.yml'); kit = look.pop('kit', False); extra = [f[:-4] for f in os.listdir(f'{D}/_data') if f != 'look.yml' and f.endswith('.yml')]
     def path(s, js=False):
-        s = s.replace('/assets/site/kit/start.js', f'/looks/{n}/start-kit.js').replace('/assets/site/kit/', '/looks/kit/').replace('/assets/site/sound/', '/looks/sound/').replace('/assets/site/base.css', '/looks/base.css').replace(r'\/assets\/site\/', r'\/looks\/').replace('/assets/site/', f'/looks/{n}/')
+        s = s.replace('/assets/site/kit/start.js', f'/looks/{n}/start-kit.js').replace('/assets/site/kit/', '/looks/kit/').replace('/assets/site/sound/', '/looks/sound/').replace('/assets/site/base.css', '/looks/base.css').replace(r'\/assets\/site\/', r'\/looks\/')
+        s = re.sub(rf'/assets/site/({"|".join(SHARED)})\.js', r'/looks/\1.js', s).replace('/assets/site/', f'/looks/{n}/')
+        s = re.sub(rf'''(['"`])(?:\./|(?:\.\./)+)({"|".join(SHARED)})\.js''', r'\1/looks/\2.js', s) if js else s
         return re.sub(r'''(['"`])(?:\./|(?:\.\./)+)(kit|sound)/''', r'\1/looks/\2/', s) if js else s # both are shared
     # Liquid files: words from content/, this design's own files, its own data
     inc = {f for f in os.listdir(f'{D}/_includes')} if os.path.isdir(f'{D}/_includes') else set()
@@ -114,8 +116,7 @@ for n in names:
             p = os.path.join(d, f); r = os.path.relpath(p, A); own.add(r); assert r not in ('blog-pages.js', 'index.html', 'start-kit.js'), (n, 'has a file with a name this script needs', r)
             if f.endswith(('.js', '.mjs', '.css', '.json', '.svg')) and 'three' not in f: t = read(p); t = path(liquid(t) if t.startswith('---\n') else t, f.endswith(('.js', '.mjs'))); put(f'looks/{n}/{r}', re.sub(r'^---\n', '---\n', t))
             else: os.makedirs(os.path.dirname(f'{OUT}/looks/{n}/{r}'), exist_ok=True); shutil.copy(p, f'{OUT}/looks/{n}/{r}')
-    for f in ('words.js',):
-        if f not in own and any('words.js' in read(os.path.join(A, x)) for x in own if x.endswith('.js') and 'three' not in x): shutil.copy(f'{B}/assets/site/{f}', f'{OUT}/looks/{n}/{f}')
+    assert not own & {f + '.js' for f in SHARED}, (n, 'has a file with the name of a shared one', own & {f + '.js' for f in SHARED})
     if kit: put(f'looks/{n}/start-kit.js', START.replace("import('../scene.js')", f"import('/looks/{n}/scene.js')"))
     for f in os.listdir(f'{D}/assets') if os.path.isdir(f'{D}/assets') else []: assert f == 'site', (n, 'has files outside assets/site', f)
     listed.append(n)

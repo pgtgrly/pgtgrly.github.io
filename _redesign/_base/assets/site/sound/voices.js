@@ -104,11 +104,14 @@ export function pluck(ctx, out, when, { hz = 220, len = 2, gain = 0.5, bright = 
     }
     const f = Math.floor(rate * 0.04);
     for (let i = 0; i < f; i++) d[d.length - 1 - i] *= i / f;
+    // a dull string is quieter than a bright one: bring every string to the same height
+    const top = d.reduce((a, v) => Math.max(a, Math.abs(v)), 0.01);
+    for (let i = 0; i < d.length; i++) d[i] /= top;
     return b;
   });
   const s = ctx.createBufferSource();
   const g = ctx.createGain();
-  g.gain.value = gain;
+  g.gain.value = gain * 1.5;
   s.buffer = b;
   s.connect(g).connect(out);
   s.start(when);
@@ -166,6 +169,11 @@ export function struck(
     if (hz * ratio > ctx.sampleRate * 0.4) continue;
     const e = env(ctx, out, when, { attack, decay: len * last, gain: (gain * loud) / sum });
     wave(ctx, e, when, when + attack + len * last + 0.02, 'sine', hz * ratio);
+  }
+  // the stick or the thumb arriving: over in a moment, and it is what makes a note clear on a small speaker
+  if (attack < 0.03) {
+    const tip = env(ctx, out, when, { attack: 0.0008, decay: 0.022, gain: gain * 0.3 });
+    noise(ctx, filter(ctx, tip, 'bandpass', Math.min(2400 + hz * 2, 6500), 0.7), when, when + 0.03);
   }
 }
 // an electric piano: one wave bending another
@@ -247,14 +255,19 @@ export function blown(
     b.gain.value = breath;
     b.connect(g);
     noise(ctx, filter(ctx, b, 'bandpass', hz * 2, 3), when, end, 'pink');
+    noise(ctx, filter(ctx, b, 'bandpass', 3400, 0.8), when, end, 'pink'); // the air that misses the pipe
   }
 }
 export function bass(ctx, out, when, { hz = 55, len = 0.5, gain = 0.5, cut = 420, shape = 'triangle' } = {}) {
-  const e = env(ctx, out, when, { attack: 0.006, hold: len * 0.4, decay: len * 0.6, gain });
+  const e = env(ctx, out, when, { attack: 0.006, hold: len * 0.4, decay: len * 0.6, gain: gain * 0.42 });
   const f = filter(ctx, e, 'lowpass', cut * 2.2, 1);
   f.frequency.exponentialRampToValueAtTime(cut, when + 0.12);
   wave(ctx, f, when, when + len + 0.05, shape, hz);
   wave(ctx, f, when, when + len + 0.05, 'sine', hz);
+  // the octave and the fifth above it: small speakers can't play the note itself, but the ear fills it in from these
+  const over = env(ctx, out, when, { attack: 0.006, hold: len * 0.2, decay: len * 0.6, gain: gain * 0.16 });
+  wave(ctx, over, when, when + len + 0.05, 'triangle', hz * 2);
+  wave(ctx, over, when, when + len + 0.05, 'sine', hz * 3);
 }
 // the sound of an old game machine. duty 0.125, 0.25 or 0.5; slide = where the pitch ends, as a ratio
 export function chip(ctx, out, when, { hz = 440, len = 0.12, gain = 0.16, duty = 0.25, slide = 1 } = {}) {
@@ -275,6 +288,10 @@ export function kick(ctx, out, when, { hz = 48, gain = 0.7, len = 0.32, snap = 3
   const e = env(ctx, out, when, { attack: 0.002, decay: len, gain });
   const o = wave(ctx, e, when, when + len + 0.02, 'sine', hz * snap);
   o.frequency.exponentialRampToValueAtTime(hz, when + 0.07);
+  // the beater touching the skin, which is the part a phone can play
+  const tip = env(ctx, out, when, { attack: 0.001, decay: 0.05, gain: gain * 0.4 });
+  const t = wave(ctx, tip, when, when + 0.08, 'triangle', hz * snap * 3);
+  t.frequency.exponentialRampToValueAtTime(hz * 3, when + 0.05);
 }
 export function snare(ctx, out, when, { gain = 0.3, len = 0.16, hz = 190, cut = 1800 } = {}) {
   noise(
@@ -303,7 +320,13 @@ export function hat(ctx, out, when, { gain = 0.1, len = 0.045, cut = 7500 } = {}
 export function brush(ctx, out, when, { gain = 0.12, len = 0.22, hz = 3200 } = {}) {
   noise(
     ctx,
-    filter(ctx, env(ctx, out, when, { attack: len * 0.35, decay: len * 0.65, gain }), 'bandpass', hz, 0.6),
+    filter(
+      ctx,
+      env(ctx, out, when, { attack: len * 0.35, decay: len * 0.65, gain: gain * 2 }),
+      'bandpass',
+      hz,
+      0.6,
+    ),
     when,
     when + len + 0.05,
     'pink',
@@ -311,18 +334,20 @@ export function brush(ctx, out, when, { gain = 0.12, len = 0.22, hz = 3200 } = {
 }
 
 /* ---- things touching things ---- */
-// one tap of something hard. what: wood, metal, glass, stone, plastic, paper, cloth
+// one tap of something. what: wood, metal, glass, stone, plastic, paper, cloth, or skin (a hand drum: size 0.7 is a finger drum, 2.4 a big frame drum)
 const STUFF = {
-  wood: { at: [310, 720, 1450], last: 0.09, air: 0.35, cut: 2200 },
+  wood: { at: [310, 720, 1450], last: 0.09, air: 0.35, cut: 2200, lift: 2 },
   metal: { at: [820, 1930, 3570, 5210], last: 0.7, air: 0.15, cut: 6000 },
   glass: { at: [1760, 3890, 6330], last: 0.4, air: 0.1, cut: 8000 },
-  stone: { at: [210, 540, 980], last: 0.05, air: 0.8, cut: 1500 },
-  plastic: { at: [640, 1340], last: 0.045, air: 0.3, cut: 3400 },
-  paper: { at: [], last: 0.05, air: 1, cut: 3800 },
-  cloth: { at: [], last: 0.08, air: 0.9, cut: 700 },
+  stone: { at: [210, 540, 980], last: 0.05, air: 0.8, cut: 1500, lift: 2 },
+  plastic: { at: [640, 1340], last: 0.045, air: 0.3, cut: 3400, lift: 2.4 },
+  paper: { at: [], last: 0.05, air: 1, cut: 3800, lift: 2 },
+  cloth: { at: [], last: 0.08, air: 0.9, cut: 700, lift: 5 },
+  skin: { at: [190, 303, 407, 437], last: 0.26, air: 0.7, cut: 1300, lift: 1.7 },
 };
-export function tap(ctx, out, when, { what = 'wood', gain = 0.4, size = 1, hard = 0.5 } = {}) {
+export function tap(ctx, out, when, { what = 'wood', gain: asked = 0.4, size = 1, hard = 0.5 } = {}) {
   const s = STUFF[what];
+  const gain = asked * (s.lift ?? 1); // so that 0.4 of cloth is as loud as 0.4 of glass
   s.at.forEach((hz, i) => {
     const last = s.last * size ** 0.5 * (1 - i * 0.18);
     wave(

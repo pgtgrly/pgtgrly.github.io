@@ -1,0 +1,52 @@
+// The picture that stands for an app: one outline from the data, on a square of 100 by 100 with y going down.
+// Every design makes it out of its own stuff. New apps bring their own outline, so nothing here changes for them.
+//
+//   draw(ctx, app, x, y, size)          fill it on a canvas, centred on x, y
+//   loops(app, step)                    the outlines as lists of points around 0, 0 (y up, 1 high): for ribbons, stitches, shapes to extrude
+//   dots(app, count)                    points spread evenly over the filled part, for grains, stars, ants (same space as loops)
+const FALLBACK = 'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z'; // an app without a picture is a disc
+const kept = new Map();
+const keep = (key, make) => (kept.has(key) ? kept.get(key) : kept.set(key, make()).get(key));
+const outline = (app) => app?.mark || FALLBACK;
+
+export const draw = (ctx, app, x, y, size) => {
+  const path = keep(`path ${outline(app)}`, () => new Path2D(outline(app)));
+  ctx.save();
+  ctx.translate(x - size / 2, y - size / 2);
+  ctx.scale(size / 100, size / 100);
+  ctx.fill(path, 'evenodd');
+  ctx.restore();
+};
+
+export const loops = (app, step = 2) =>
+  keep(`loops ${step} ${outline(app)}`, () =>
+    outline(app)
+      .split(/(?=M)/)
+      .map((d) => {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        const long = path.getTotalLength();
+        const n = Math.max(3, Math.round(long / step));
+        return Array.from({ length: n }, (_, i) => {
+          const p = path.getPointAtLength((i / n) * long);
+          return [(p.x - 50) / 100, (50 - p.y) / 100];
+        });
+      }),
+  );
+
+export const dots = (app, count = 400) =>
+  keep(`dots ${count} ${outline(app)}`, () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 200, height: 200 });
+    const x = c.getContext('2d', { willReadFrequently: true });
+    draw(x, app, 100, 100, 200);
+    const px = x.getImageData(0, 0, 200, 200).data;
+    const inside = (u, v) => px[(Math.floor(v * 200) * 200 + Math.floor(u * 200)) * 4 + 3] > 127;
+    const out = [];
+    // a low-discrepancy walk: even, never a grid, the same every time
+    for (let i = 1; out.length < count && i < count * 40; i++) {
+      const u = (0.5 + i * 0.7548776662466927) % 1;
+      const v = (0.5 + i * 0.5698402909980532) % 1;
+      if (inside(u, v)) out.push([u - 0.5, 0.5 - v]);
+    }
+    return out;
+  });

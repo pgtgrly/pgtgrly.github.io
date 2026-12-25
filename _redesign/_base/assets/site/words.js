@@ -2,20 +2,26 @@
 const words = JSON.parse(document.getElementById('site-words')?.textContent || '{}');
 export default words;
 
-// The studio's two characters, by name: { robot, dog }. They stay when the games change.
+// The studio's two characters, by name: { robot, dog }. They stay when the apps change.
 export const cast = { robot: words.studio?.cast?.robot ?? '', dog: words.studio?.cast?.dog ?? '' };
 
-// The game the studio has on show, or null when there is none. A scene must do well without one.
-export const game = words.studio?.next ?? null;
+// Everything the studio has out or on its way, the featured one first: { slug, name, line, when, link, mark, guest, spell }.
+// The list can grow, shrink or be empty. apps.js says which one the visitor is looking at; marks.js draws `mark`.
+export const list = words.studio?.apps ?? [];
 
-// A character of the game's own ('fizz' is a penguin), or ''. He comes and goes with the game.
+// The featured app, or null when there is none. A scene must do well without one.
+export const game = list[0] ?? null;
+
+// A character of an app's own ('fizz' is a penguin), or ''. He comes and goes with it.
 export const guest = game?.guest ?? '';
 
-// The two words its letter tiles spell, before the bang and after it, such as CAT and CATER.
-// Both are '' when the game has nothing to spell, and `after` always starts with `before`.
-const spelt = (game?.spell ?? []).map((word) => String(word).toUpperCase());
-export const before = spelt[0] ?? '';
-export const after = (spelt[1] ?? '').startsWith(before) ? (spelt[1] ?? before) : before;
+// The two words an app's letter tiles spell, before the bang and after it, such as CAT and CATER.
+// Both are '' when it has nothing to spell, and `after` always starts with `before`.
+export const spelling = (app) => {
+  const [first = '', second = ''] = (app?.spell ?? []).map((word) => String(word).toUpperCase());
+  return { before: first, after: second.startsWith(first) ? second : first };
+};
+export const { before, after } = spelling(game);
 
 // One entry for each tile. The late ones only turn up after the bang. An empty list means: no tiles.
 export const tiles = [...after].map((letter, i) => ({ letter, i, late: i >= before.length }));
