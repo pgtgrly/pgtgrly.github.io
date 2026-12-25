@@ -222,11 +222,12 @@ export function court(r, { tall, fine = 1, soft = false }) {
     slab(L[3], L[4], 0.8, Math.round((tall ? 250 : 430) * fine), Math.round((tall ? 170 : 124) * fine)),
     plate(beam, L[3], L[4], {
       steps: steps + 4,
-      wash: [0.3, 0.04, 0.022],
-      wash2: [0.27, 0.04, 0.022],
+      wash: [0.008, 0.11, 0.165], // the old blue, kept fresh behind the name
+      wash2: [0.007, 0.09, 0.14],
       paint: 0.55,
-      moss: 1,
+      moss: 0.45,
       wipe: 1,
+      lime: 0.9,
     }),
   ).position.set(L[0], L[1], L[2]);
   /* the stela with the long count */

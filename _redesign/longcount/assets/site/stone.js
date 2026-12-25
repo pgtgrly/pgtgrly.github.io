@@ -64,7 +64,7 @@ const VSO = `varying vec3 vW,vG,vP,vN;varying vec2 vQ;varying float vS;`;
 // a carved plate: a flat face pushed out by its own depth map, with straight sides
 export const PLATE_V = (dark) =>
   `${VSO}attribute float aSide;uniform sampler2D tH;uniform vec2 uSz;void main(){vec3 p=position;vQ=p.xy;vS=aSide;if(aSide<.5)p.z+=textureLod(tH,vQ/uSz+.5,0.).r;vP=p;vN=normal;vG=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-export const PLATE_F = `${LIGHT}${VSO}uniform sampler2D tH;uniform vec2 uSz;uniform mat4 modelMatrix;uniform vec3 uAng,uWash,uWash2,uInk;uniform float uOwn,uPaint,uSpin,uTx,uMoss,uWipe;
+export const PLATE_F = `${LIGHT}${VSO}uniform sampler2D tH;uniform vec2 uSz;uniform mat4 modelMatrix;uniform vec3 uAng,uWash,uWash2,uInk;uniform float uOwn,uPaint,uSpin,uTx,uMoss,uWipe,uLime;
 vec2 place(vec2 q){
 #ifdef RINGS
 float r=length(q),i=r<${RING[1].toFixed(3)}?0.:r<${RING[2].toFixed(3)}?0.:r<${RING[3].toFixed(3)}?1.:2.;if(i!=uOwn){float a=(i<.5?uAng.x:i<1.5?uAng.y:uAng.z)-(uOwn<.5?uAng.x:uOwn<1.5?uAng.y:uAng.z),c=cos(a),s=sin(a);q=vec2(c*q.x+s*q.y,-s*q.x+c*q.y);}
@@ -84,7 +84,9 @@ float clean=uWipe*texture2D(uWipeT,vec2((vW.x+6.)/12.,vW.y/6.5)).r;float rough=.
 age(c,rough,vW*vec3(1.,1.,1.)+vec3(0.,0.,uOwn*3.),n,low,clean,uMoss);
 // paint that has mostly gone: it holds on in the corners, and more of it shows once the stone is wiped or wet
 float worn=fb(vP*5.5+2.),hold=smoothstep(.70,.30,worn-low*.34-uPaint*.30-clean*.50);
-if(vS<.5){vec3 wash=m<.01?mix(uWash,uWash2,smoothstep(.45,.62,fb(vP*1.3+9.))):vec3(0.);float k=m<.01?smoothstep(.075,.02,h)*hold*.86:0.;vec3 col=wash;
+// fresh lime on everything that stands proud, so that it can be read from the far side of the court
+if(vS<.5)c=mix(c,vec3(.86,.75,.56)*(.72+.5*pit),uLime*smoothstep(.085,.135,h)*(1.1-.5*worn));
+if(vS<.5){vec3 wash=m<.01?mix(uWash,uWash2,smoothstep(.45,.62,fb(vP*1.3+9.))):vec3(0.);float k=m<.01?smoothstep(.075,.02,h)*mix(hold*.86,.95,uLime):0.;vec3 col=wash;
 if(m>.08&&m<.75){col=vec3(.36,.045,.022);k=hold*(.18+.62*low)*uPaint;}else if(m>=.75&&m<1.5){col=uInk;k=hold*(.30+.62*low)*uPaint;}if(uPaint>1.5&&m>.75&&m<1.5)k=.62+.36*hold;if(m<1.5){k=mix(k,m<.01?.97:max(k,.55*low+.3),clean*.92*step(.01,k+step(m,.01)));col=mix(col,col*vec3(1.35,.80,.80)+vec3(0.,0.,.02)*step(col.r,col.b),clean);}c=mix(c,col*(.7+.6*pit),clamp(k,0.,.97));
 if(m>1.5&&m<2.4){float t=fb(vP*9.);c=mix(vec3(.018,.13,.065),vec3(.10,.34,.20),t)*(.8+.4*vn(vP*40.));rough=.16;own=2.;}else if(m>=2.4){c=mix(vec3(.55,.44,.36),vec3(.62,.60,.62),fb(vP*14.));rough=.22;own=2.;}}
 c*=mix(1.,pit,.55);ao*=mix(1.,pit,.5);
@@ -105,6 +107,7 @@ export function plate(
     paint = 0.7,
     moss = 1,
     wipe = 0,
+    lime = 0,
     ang = null,
     steps = 20,
     ink = [0.035, 0.24, 0.3],
@@ -125,6 +128,7 @@ export function plate(
       uTx: u(map.t.image.width / w),
       uMoss: u(moss),
       uWipe: u(wipe),
+      uLime: u(lime),
     };
   const m = new T.ShaderMaterial({
     defines,

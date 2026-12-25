@@ -569,4 +569,11 @@ html:not(.js) .inner .paper,
     --exits-side: 657px;
   }
 }
+/* a phone held sideways */
+@media (min-width: 35rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 52px;
+    --exits-side: 214px;
+  }
+}
 /* end */

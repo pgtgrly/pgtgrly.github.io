@@ -12,7 +12,7 @@ const able = () => {
   }
 };
 const plain = (e) => {
-  if (e) console.error(e);
+  if (e) reportError(e); // the site’s telemetry listens for it
   root.classList.remove('js', 'lit');
   if (pin != null) document.title += ' ready';
 };
