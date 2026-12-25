@@ -20,22 +20,22 @@ layout: null
 </div>
 <header class="stop hero" data-stop="name">
   <h1>Pranav Garg</h1>
-  <p class="hint">{{ s.touch }}</p>
+  <p class="hint aside">{{ s.touch }}</p>
 </header>
 <main id="work">
 {% for p in s.stops %}{% assign title = p.title %}{% if p.kind == 'studio' %}{% assign title = t.studio.name %}{% endif %}  <section class="stop{% if p.side %} {{ p.side }}{% endif %}" data-stop="{{ p.id }}" {% if title %}aria-labelledby="h-{{ p.id }}"{% else %}aria-label="About"{% endif %}>
     <div class="label">{% if p.kind == 'studio' %}<img class="mark" src="/assets/site/studio-mark.svg" width="84" height="84" alt="">{% endif %}{% if title %}<h2 id="h-{{ p.id }}"{% if p.kind == 'studio' %} class="studio"{% endif %}>{{ title }}</h2>{% endif %}{% if p.kind == 'about' %}<p class="lede">{{ t.bio }}</p>{% endif %}
 {% if p.kind == 'studio' %}      <p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
-      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>{% endif %}{% if p.kind == 'job' %}      <p>{{ t.job }} {{ t.talking }}</p>
       <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
 {% endif %}{% if p.kind == 'writing' %}      <ul class="list tight">{% for q in site.posts limit: 5 %}<li data-letter="{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="go"><a href="/blog/">{{ t.say.posts }}</a></p>
-{% endif %}{% if p.note %}      <p class="note">{% if p.bang %}<button type="button" class="bang">{{ p.bang }}</button> {% endif %}{{ p.note }}</p>{% endif %}{% endif %}</div>
+{% endif %}{% if p.note %}      <p class="note aside{% unless p.bang %} look{% endunless %}">{% if p.bang %}<button type="button" class="bang">{{ p.bang }}</button> {% endif %}{{ p.note }}</p>{% endif %}</div>
   </section>
 {% endfor %}</main>
 <footer class="stop end" data-stop="end">
-  <div class="label"><h2>{{ s.end.title }}</h2><p class="note">{{ s.end.text }}</p>
+  <div class="label"><h2>{{ s.end.title }}</h2><p class="note aside look">{{ s.end.text }}</p>
     <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p><p class="go"><button type="button" class="brown">{{ s.end.brown }}</button><a href="#top">{{ s.end.again }}</a></p></div>
 </footer>
 <script type="module" src="/assets/site/kit/start.js"></script>

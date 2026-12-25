@@ -15,37 +15,37 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="act" data-at="now 21:00 +05:30" {{ home }} data-az="160" data-alt="25" data-fov="80" data-paz="149" data-palt="21" data-pfov="92" data-shape="name">
   <h1>{{ t.name }}</h1>
-  <div class="copy"><p class="lede">{{ t.bio }}</p><p class="hands">You’re lying on a hill near Bangalore. Drag to turn the sky.</p></div>
+  <div class="copy"><p class="lede">{{ t.bio }}</p><p class="hands aside">You’re lying on a hill near Bangalore. Drag to turn the sky.</p></div>
 </header>
 <main id="more">
   <section class="act" data-at="now 22:40 +05:30" {{ home }} data-find="144" data-beam aria-labelledby="h-w">
-    <div class="copy"><h2 id="h-w">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p class="hands">Tap two stars to join them. Your lines stay. <button type="button" data-clear>Rub them out</button></p></div>
+    <div class="copy"><h2 id="h-w">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p class="hands aside">Tap two stars to join them. Your lines stay. <button type="button" data-clear>Rub them out</button></p></div>
   </section>
   <section class="act studio" data-at="now 25:10 +05:30" {{ home }} data-az="166" data-alt="26" data-fov="80" data-paz="149" data-palt="24" data-pfov="92" data-shape="studio" aria-labelledby="h-s">
     <div class="copy"><h2 id="h-s"><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
-      <p>{{ game_line }} {{ game.when }}.</p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands">Tap the bomb. Its stars have to land somewhere.</p></div>
+      <p>{{ game_line }} {{ game.when }}.</p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands aside">Tap the bomb. Its stars have to land somewhere.</p></div>
   </section>
   {%- assign k = t.talks[0] %}
   <section class="act" data-at="2025-09-09 21:00 -07:00" data-lat="37.33" data-lon="-121.89" data-place="San Jose" data-land="bay" data-az="174" data-alt="26" data-fov="82" data-paz="190" data-palt="19" data-pfov="86" aria-labelledby="h-1">
-    <div class="copy"><h2 id="h-1"><a href="{{ k.url }}">{{ k.short }}</a></h2><p>{{ k.event }}. This is the sky over {{ k.place }} on the middle evening of the conference.</p></div>
+    <div class="copy"><h2 id="h-1"><a href="{{ k.url }}">{{ k.short }}</a></h2><p>{{ k.event }}, {{ k.place }}</p><p class="aside look">This is the sky over {{ k.place }} on the middle evening of the conference.</p></div>
   </section>
   {%- assign k = t.talks[1] %}
   <section class="act" data-at="2025-05-01 11:45 +02:00" data-lat="52.37" data-lon="4.9" data-place="Amsterdam" data-land="canal" data-find="sun" aria-labelledby="h-2">
-    <div class="copy"><h2 id="h-2"><a href="{{ k.url }}">{{ k.short }}</a></h2><p>{{ k.event }}. It was a quarter to twelve in the morning in {{ k.place }} and nobody saw a star. With the daylight turned off, this is what was up there.</p></div>
+    <div class="copy"><h2 id="h-2"><a href="{{ k.url }}">{{ k.short }}</a></h2><p>{{ k.event }}, {{ k.place }}</p><p class="aside look">It was a quarter to twelve in the morning and nobody saw a star. With the daylight turned off, this is what was up there.</p></div>
   </section>
   {%- assign k = t.talks[2] %}
   <section class="act" data-at="2018-11-13 21:00 -08:00" data-lat="34.05" data-lon="-118.24" data-place="Los Angeles" data-land="basin" data-find data-figure="Cyg" aria-labelledby="h-3">
-    <div class="copy"><h2 id="h-3"><a href="{{ k.url }}">{{ k.short }}</a></h2><p>{{ k.event }}, {{ k.place }}. This is that evening.</p></div>
+    <div class="copy"><h2 id="h-3"><a href="{{ k.url }}">{{ k.short }}</a></h2><p>{{ k.event }}, {{ k.place }}</p><p class="aside look">This is that evening.</p></div>
   </section>
   <section class="act" data-at="now 27:20 +05:30" {{ home }} data-find="144" aria-labelledby="h-b">
-    <div class="copy"><h2 id="h-b">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li data-turn="@{{ q.date | date: '%s' }}"><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul><p class="hands">Point at a post and the sky goes back to the moment it went up. Most went up in daylight.</p></div>
+    <div class="copy"><h2 id="h-b">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li data-turn="@{{ q.date | date: '%s' }}"><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul><p class="hands aside">Point at a post and the sky goes back to the moment it went up. Most went up in daylight.</p></div>
   </section>
   <section class="act long" data-at="now 28:44 +05:30" {{ home }} data-az="332" data-alt="29" data-fov="88" data-paz="350" data-palt="30" data-pfov="96" data-lines="1" data-years="24000" aria-labelledby="h-y">
-    <div class="copy"><h2 id="h-y" data-year>26,000 years</h2><p>The Earth wobbles like a slow top, about once in that time, so north keeps moving to another star. Scroll slowly.</p></div>
+    <div class="copy"><h2 id="h-y" data-year>26,000 years</h2><p class="aside">The Earth wobbles like a slow top, about once in that time, so north keeps moving to another star. Scroll slowly.</p></div>
   </section>
 </main>
 <footer class="act last" data-at="dawn" {{ home }} data-az="334" data-alt="27" data-fov="84" data-paz="352" data-palt="32" data-pfov="94" data-trail="70">
-  <div class="copy"><h2>Until dawn</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="#top">Back to tonight</a></p><p class="small">The stars are real, to the sixth magnitude, from the Hipparcos catalogue. Your browser works out the Sun, Moon and planets to within about a fifth of a degree. The hills, the grain in the Milky Way and the meteors are made up, I’ve turned the moonlight down, and the Moon is drawn larger than life.</p></div>
+  <div class="copy"><h2>Until dawn</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="#top">Back to tonight</a></p><p class="small aside look">The stars are real, to the sixth magnitude, from the Hipparcos catalogue. Your browser works out the Sun, Moon and planets to within about a fifth of a degree. The hills, the grain in the Milky Way and the meteors are made up, the moonlight is turned down, and the Moon is drawn larger than life.</p></div>
 </footer>
 <aside class="now" aria-label="Now overhead"><p data-say></p><label class="hands"><span class="vh">Turn the hours, from noon to noon</span><input type="range" min="0" max="1439" step="5" value="540" data-hour></label></aside>
 <script type="module" src="/assets/site/planisphere.js"></script>

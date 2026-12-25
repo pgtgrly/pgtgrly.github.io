@@ -1,1 +1,1 @@
-<div class="band" aria-hidden="true"><canvas class="leafage" data-view="{% if page.url contains '404' %}0.93{% elsif page.layout == 'post' %}{% assign pick = page.title | size | modulo: 3 %}{% if pick == 0 %}0.36{% elsif pick == 1 %}2.52{% else %}1.5{% endif %}{% else %}4{% endif %}"></canvas></div>
+<div class="band" aria-hidden="true"><canvas class="leafage" data-pick="{{ page.title | size | modulo: 3 }}" data-view="{% if page.url contains '404' %}0.93{% elsif page.layout == 'post' %}0.36 2.52 1.5{% else %}4{% endif %}"></canvas></div>

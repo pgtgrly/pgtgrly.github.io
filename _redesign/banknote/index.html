@@ -17,7 +17,7 @@ layout: null
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
   <h1>Pranav Garg</h1>
   <div class="copy"><p class="big">{{ t.bio }}</p>
-  <p class="js-only on-mouse">Move to tilt it. Press anywhere for the loupe. Scroll to turn it over.</p><p class="js-only on-touch">Hold a finger on it for the loupe. Swipe up to turn it over.</p></div>
+  <p class="js-only on-mouse aside">Move to tilt it. Press anywhere for the loupe. Scroll to turn it over.</p><p class="js-only on-touch aside">Hold a finger on it for the loupe. Swipe up to turn it over.</p></div>
 </div></header>
 <main id="words" tabindex="-1">
   <section class="stop studio" aria-labelledby="h-studio"><div class="print">
@@ -34,7 +34,7 @@ layout: null
   <section class="stop light" aria-labelledby="h-work"><div class="print">
     <div class="copy"><h2 id="h-work">By day</h2>
       <p class="big">{{ t.job }}</p>
-      <p class="js-only">Held up to a lamp, the sheet shows what the ink was hiding. Move the lamp and the moths follow it.</p></div>
+      <p class="js-only aside look">Held up to a lamp, the sheet shows what the ink was hiding. Move the lamp and the moths follow it.</p></div>
   </div></section>
   <section class="stop dark" aria-labelledby="h-talks"><div class="print">
     <div class="copy"><h2 id="h-talks">Talks</h2>
@@ -49,7 +49,7 @@ layout: null
   <section class="stop last" aria-labelledby="h-links"><div class="print">
     <div class="copy"><h2 id="h-links">Find me</h2>
       <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
-      <p class="js-only">It’s only paper. Fold it, crumple it, spill something on it. Then print a new one.</p>
+      <p class="js-only aside">It’s only paper. Fold it, crumple it, spill something on it. Then print a new one.</p>
       <p class="go js-only"><button type="button" data-do="print">Print a new one</button></p></div>
   </div></section>
 </main>

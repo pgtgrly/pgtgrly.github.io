@@ -338,7 +338,7 @@ html:not(.lit) .stop[data-stop='studio']::before {
   height: 11rem;
   margin: 0 auto 2rem;
   border-radius: 50%;
-  background: url(studio-mark.svg) center / contain no-repeat;
+  background: url(/assets/site/studio-mark.svg) center / contain no-repeat;
   box-shadow: 0.5rem 0.6rem 0 #26242a2e;
 }
 html:not(.lit) .stop[data-stop='work'] {

@@ -14,13 +14,14 @@ layout: null
     {% assign n = t.name | split: " " %}<h1>{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
     <p class="lede">{{ t.bio }}</p>
     <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> {% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
-    <p class="moves how">Scroll in, or press and hold. The full stop is a good place to look.</p>
+    <p class="moves how aside">Scroll in, or press and hold. The full stop is a good place to look.</p>
   </div></header>
   <section class="stop studio" id="studio" data-stop="1" aria-labelledby="h-s"><div class="copy">
     <h2 id="h-s">{{ t.studio.name }}</h2>
     <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
     <p>{{ t.studio.about }}</p>
-    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><span class="moves">, or <button type="button" data-blow>set the bomb off</button> and see what it does to the letters.</span></p>
+    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    <p class="aside moves"><button type="button" data-blow>Set the bomb off</button> and see what it does to the letters.</p>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
       <p data-featured class="news moves" role="status"></p>{% endif %}
@@ -42,7 +43,7 @@ layout: null
     <p class="all" data-rung><a href="/blog/">{{ t.say.posts }}</a></p>
   </div></section>
 </main>
-<p class="tools moves"><span data-much>Life size</span> <button type="button" data-sound aria-pressed="false">Sound on</button></p>
+<p class="tools moves aside look"><span data-much>Life size</span> <button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <div class="tail" aria-hidden="true"></div>
 <script type="module" src="/assets/site/zoom.js"></script>
 </body>

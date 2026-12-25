@@ -14,18 +14,19 @@ layout: null
     {% assign n = t.name | split: " " %}<h1>{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
     <p class="lede">{{ t.bio }}</p>
     <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> {% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
-    <p class="moves how">Scroll to spend the day here. Hold still and look at something.</p>
+    <p class="moves how aside">Scroll to spend the day here. Hold still and look at something.</p>
   </div></header>
   <section class="stop job" id="work" data-stop="1" aria-labelledby="h-w"><div class="copy">
     <h2 id="h-w">Work</h2>
     <p class="big">{{ t.job }}</p>
-    <p class="moves how">Put a hand on the tree.</p>
+    <p class="moves how aside look">Put a hand on the tree.</p>
   </div></section>
   <section class="stop studio" id="studio" data-stop="2" aria-labelledby="h-s"><div class="copy">
     <h2 id="h-s">{{ t.studio.name }}</h2>
     <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
     <p>{{ t.studio.about }}</p>
-    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><span class="moves">, or <button type="button" data-puff>touch the puffball</button>.</span></p>
+    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    <p class="aside moves"><button type="button" data-puff>Touch the puffball</button></p>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
   </div></section>
@@ -42,7 +43,7 @@ layout: null
   <section class="stop end" id="evening" data-stop="6" aria-labelledby="h-e"><div class="copy">
     <h2 id="h-e">Evening</h2>
     <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
-    <p class="moves how" data-find role="status">It’s just a wood again. One small thing is still wrong with it, if you can find it.</p>
+    <p class="moves how aside look" data-find role="status">It’s just a wood again. One small thing is still wrong with it, if you can find it.</p>
   </div></section>
 </main>
 <p class="tools moves"><button type="button" data-plain aria-pressed="false">Just the wood</button> <button type="button" data-sound aria-pressed="false">Sound on</button></p>

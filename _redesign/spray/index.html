@@ -17,7 +17,7 @@ layout: null
 <header class="stop first" id="front"><div class="words">
   <h1>Pranav Garg</h1>
   <div class="copy"><p class="big">{{ t.bio }}</p>
-  <p class="js-only on-mouse">Take a can and paint on it. Scroll, and somebody paints over the lot.</p><p class="js-only on-touch">Tap a can and paint on it. Swipe up, and somebody paints over the lot.</p></div>
+  <p class="js-only on-mouse aside">Take a can and paint on it. Scroll, and somebody paints over the lot.</p><p class="js-only on-touch aside">Tap a can and paint on it. Swipe up, and somebody paints over the lot.</p></div>
 </div></header>
 <main id="words" tabindex="-1">
   <section class="stop studio" aria-labelledby="h-studio"><div class="words">
@@ -34,7 +34,7 @@ layout: null
   <section class="stop work" aria-labelledby="h-work"><div class="words">
     <div class="copy"><h2 id="h-work">By day</h2>
       <p class="big">{{ t.job }}</p>
-      <p class="js-only">The letters are chrome paint. It takes whatever colour the sky is.</p></div>
+      <p class="js-only aside">The letters are chrome paint. It takes whatever colour the sky is.</p></div>
   </div></section>
   <section class="stop talk" aria-labelledby="h-talks"><div class="words">
     <div class="copy"><h2 id="h-talks">Talks</h2>
@@ -49,7 +49,7 @@ layout: null
   <section class="stop last" aria-labelledby="h-links"><div class="words">
     <div class="copy"><h2 id="h-links">Find me</h2>
       <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
-      <p class="js-only on-mouse">The rest of the wall is yours. Paint on it, or just type. It’s still here next time you come.</p><p class="js-only on-touch">The rest of the wall is yours. What you paint is still here next time you come.</p></div>
+      <p class="js-only on-mouse aside">The rest of the wall is yours. Paint on it, or just type. It’s still here next time you come.</p><p class="js-only on-touch aside">The rest of the wall is yours. What you paint is still here next time you come.</p></div>
   </div></section>
 </main>
 <div class="desk js-only">

@@ -15,10 +15,10 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <div class="deck live" role="group" aria-label="The turntable"><label><span>Speed</span> <input type="range" min="-200" max="300" step="5" value="100" data-speed></label><span class="says" data-say>Just right</span><button type="button" data-strobe aria-pressed="true">Strobe on</button><button type="button" data-sound aria-pressed="false">Sound off</button></div>
 <header class="act" id="top">
-  <div class="edge a0"><h1>Pranav Garg</h1><p class="big">{{ t.bio }}</p><p class="live">This is a zoetrope: solid plaster on a turning disc, lit by a strobe. Drag it, flick it, or hold it still.</p></div>
+  <div class="edge a0"><h1>Pranav Garg</h1><p class="big">{{ t.bio }}</p><p class="live aside">This is a zoetrope: solid plaster on a turning disc, lit by a strobe. Drag it, flick it, or hold it still.</p></div>
 </header>
 <main>
-  <section class="act" id="job" aria-label="The day job"><div class="edge a1"><p class="big">{{ site.data.things.job }}</p><p class="live">There are twelve horses, and none of them moves. The duck doesn’t either, but it’s the only one that gets anywhere.</p></div></section>
+  <section class="act" id="job" aria-label="The day job"><div class="edge a1"><p class="big">{{ site.data.things.job }}</p><p class="live aside look">There are twelve horses, and none of them moves. The duck doesn’t either, but it’s the only one that gets anywhere.</p></div></section>
   <section class="act" id="studio" aria-labelledby="h-s"><div class="edge a2"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><div class="pair"><div><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="live" data-off>Set them all off</button></p></div>
     {% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
@@ -27,7 +27,7 @@ layout: null
   <section class="act" id="talks" aria-labelledby="h-t"><div class="edge a3"><h2 id="h-t">Talks</h2><ul class="cols">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></li>{% endfor %}</ul></div></section>
   <section class="act" id="writing" aria-labelledby="h-b"><div class="edge a4"><h2 id="h-b">Writing</h2><ul class="cols five">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul></div></section>
 </main>
-<footer class="act" id="end"><div class="edge a5"><p class="live">Every disc has its own right speed, and the slider works on all of them.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a class="live" href="#top">Back to the start</a></p></div></footer>
+<footer class="act" id="end"><div class="edge a5"><p class="live aside look">Every disc has its own right speed, and the slider works on all of them.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a class="live" href="#top">Back to the start</a></p></div></footer>
 <script type="module" src="/assets/site/kinegram.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

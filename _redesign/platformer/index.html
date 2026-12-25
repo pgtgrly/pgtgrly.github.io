@@ -16,7 +16,7 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <main id="desk" tabindex="-1">
   <section aria-label="Pranav Garg"><h1 class="vh">Pranav Garg</h1>
-    <div class="box b-how"><p class="keys">Arrow keys to run and jump. Press and drag to draw a line I can walk on. Or just scroll, and I’ll find my own way.</p><p class="taps">Use the buttons to run and jump. Drag sideways to draw a line I can walk on. Or just scroll, and I’ll find my own way.</p></div>
+    <div class="box b-how"><p class="keys aside">Arrow keys to run and jump. Press and drag to draw a line to walk on. Or just scroll, and it plays itself.</p><p class="taps aside">Use the buttons to run and jump. Drag sideways to draw a line to walk on. Or just scroll, and it plays itself.</p></div>
   </section>
   <section aria-label="About"><p class="box b-bio">{{ t.bio | replace: "games, and", "games,<br class='wide'> and" }}</p></section>
   <section aria-labelledby="h-studio">
@@ -38,7 +38,7 @@ layout: null
     <p class="box b-all"><a href="/blog/">{{ site.data.things.say.posts }}</a></p>
   </section>
   <section aria-labelledby="h-end">
-    <div class="box b-end"><h2 id="h-end">That’s my desk</h2><p>You can find me here too.</p></div>
+    <div class="box b-end"><h2 id="h-end">That’s my desk</h2></div>
     {% for l in t.links %}<p class="box b-link{{ forloop.index }}"><a href="{{ l.url }}">{{ l.name }}</a></p>{% endfor %}<p class="box b-link4"><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p>
     <p class="box b-again"><a href="#top">Run it again</a></p>
   </section>

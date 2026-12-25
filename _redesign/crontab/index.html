@@ -16,20 +16,20 @@ layout: null
 <header class="job" data-job="0">
   <h1>Pranav Garg</h1>
   <div class="plate" data-plate="bio"><p>{{ t.bio }}</p></div>
-  <div class="plate" data-plate="how"><p class="moves"><span class="wide">It keeps your time.</span> Turn the minute hand, wind the key, or pull a rope.</p><p class="moves tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-now>Back to now</button></p></div>
+  <div class="plate" data-plate="how"><p class="moves aside"><span class="wide">It keeps your time.</span> Turn the minute hand, wind the key, or pull a rope.</p><p class="moves tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-now>Back to now</button></p></div>
   <nav class="ropes" aria-label="Jobs"><a href="#tinker" data-rope="1">About</a><a href="#studio" data-rope="2">Studio</a><a href="#talks" data-rope="3">Talks</a><a href="#writing" data-rope="4">Writing</a><a href="#hello" data-rope="5">Say hello</a></nav>
 </header>
 <main id="jobs">
   <section class="job" data-job="1" id="tinker" aria-labelledby="h1"><div class="leaves">
     <div class="leaf"><h2 id="h1">The tinkerer</h2><p>{{ t.bio }}</p></div>
-    <div class="leaf"><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p class="due" data-due="1">Runs on the hour.</p></div>
+    <div class="leaf"><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p class="due aside look" data-due="1">Runs on the hour.</p></div>
   </div></section>
   <section class="job" data-job="2" id="studio" aria-labelledby="h2"><div class="leaves flap">
     <div class="leaf"><img src="/assets/site/studio-mark.svg" width="64" height="64" alt=""><h2 id="h2">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
     {% if game %}<div class="leaf">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>
       <p>{{ game.when }}. <a href="{{ game.link }}">See the game</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured class="due" data-due="2">It never runs on time.</p></div>{% endif %}
+      <p data-featured class="due aside look" data-due="2">It never runs on time.</p></div>{% endif %}
   </div></section>
   <section class="job" data-job="3" id="talks" aria-labelledby="h3"><div class="leaves">
     <div class="leaf"><h2 id="h3">Talks</h2>{% for k in t.talks limit: 1 %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span></p>{% endfor %}</div>

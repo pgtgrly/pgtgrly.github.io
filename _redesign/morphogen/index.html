@@ -16,7 +16,7 @@ layout: null
   <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a></nav>
   <h1>Pranav Garg</h1>
   <p class="bio">{{ t.bio }}</p>
-  <p class="how">Stroke the leopard. Its spots come off and grow back.</p>
+  <p class="how aside">Stroke the leopard. Its spots come off and grow back.</p>
 </header>
 <main id="work">
 <section class="wall green" data-cast="chameleon" data-wall="#00c296" aria-labelledby="h-work">
@@ -24,7 +24,7 @@ layout: null
   <div class="copy">
     <p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
     <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
-    <p class="chips" role="group" aria-label="Paint the wall"><span class="moves">Paint the wall and wait:</span> <button type="button" data-wall="#00c296" aria-pressed="true">Green</button><button type="button" data-wall="#ff8d76" aria-pressed="false">Coral</button><button type="button" data-wall="#62bdff" aria-pressed="false">Sky</button><button type="button" data-wall="#c3dc1c" aria-pressed="false">Lime</button><button type="button" data-wall="#ff9ccb" aria-pressed="false">Rose</button></p>
+    <p class="chips aside" role="group" aria-label="Paint the wall"><span class="moves">Paint the wall and wait:</span> <button type="button" data-wall="#00c296" aria-pressed="true">Green</button><button type="button" data-wall="#ff8d76" aria-pressed="false">Coral</button><button type="button" data-wall="#62bdff" aria-pressed="false">Sky</button><button type="button" data-wall="#c3dc1c" aria-pressed="false">Lime</button><button type="button" data-wall="#ff9ccb" aria-pressed="false">Rose</button></p>
   </div>
 </section>
 <section class="wall orange" data-cast="puffer" id="studio" aria-labelledby="h-studio">
@@ -36,7 +36,7 @@ layout: null
     <p class="after" role="status"></p>
   </div>
   <div class="pool" data-cast="boxfish">
-    <p class="five" aria-hidden="true"><b>C</b><b>A</b><b>T</b><b>E</b><b>R</b></p>
+    <p class="five aside look" aria-hidden="true"><b>C</b><b>A</b><b>T</b><b>E</b><b>R</b></p>
     {% if game %}<div class="copy">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="lede">{{ game_line }}</p>
       <p>{{ game.text }} {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}

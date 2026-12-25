@@ -16,7 +16,7 @@ layout: null
 <header class="stop hero" data-stop="city">
   <h1 class="name">Pranav Garg</h1>
   <div class="copy left" data-cloud><p class="lede">{{ t.bio }}</p></div>
-  <div class="copy right moves" data-cloud><p>You’re in charge here. Tap the land to build, tap a house to make it bigger, and tap the sea to raise an island. What you build will still be here next time.</p></div>
+  <div class="copy right moves" data-cloud><p class="aside">You’re in charge here. Tap the land to build, tap a house to make it bigger, and tap the sea to raise an island. What you build will still be here next time.</p></div>
 </header>
 <main id="work">
   <section class="stop" data-stop="works" aria-labelledby="h-works">
@@ -27,16 +27,16 @@ layout: null
       <p class="go moves"><button type="button" data-light>Light the bomb</button></p></div>
   </section>
   <section class="stop" data-stop="harbour" aria-labelledby="h-harbour">
-    <div class="copy right" data-cloud><h2 id="h-harbour" class="vh">Talks</h2><p class="lede">{{ site.data.things.job }}</p><p>{{ site.data.things.talking }} Each one came back with a ship.</p>
+    <div class="copy right" data-cloud><h2 id="h-harbour" class="vh">Talks</h2><p class="lede">{{ site.data.things.job }}</p><p>{{ site.data.things.talking }}</p>
       <ul class="list">{% for k in t.talks %}<li data-ship="{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="stop" data-stop="library" aria-labelledby="h-library">
-    <div class="copy left" data-cloud><h2 id="h-library" class="vh">Writing</h2><p class="lede">People live in the books here.</p>
+    <div class="copy left" data-cloud><h2 id="h-library" class="vh">Writing</h2><p class="lede aside look">People live in the books here.</p>
       <ul class="list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="go"><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
   </section>
 </main>
 <footer class="stop end" data-stop="night">
-  <div class="copy mid" data-cloud><h2>Find me</h2><p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="moves">Everyone is letting their lanterns go. Tap to send up more. <a class="back" href="#top">Back to the morning</a></p></div>
+  <div class="copy mid" data-cloud><h2>Find me</h2><p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="aside moves">Everyone is letting their lanterns go. Tap to send up more.</p><p><a class="back" href="#top">Back to the morning</a></p></div>
 </footer>
 <div class="tools moves" role="group" aria-label="What a tap does"><button type="button" data-tool="build" aria-pressed="true">Build</button><button type="button" data-tool="storm" aria-pressed="false">Storm</button><button type="button" data-tool="dragon" aria-pressed="false">Dragon</button></div>
 <script type="module" src="/assets/site/kit/start.js"></script>

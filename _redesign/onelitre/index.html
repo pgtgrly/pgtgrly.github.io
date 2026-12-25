@@ -16,7 +16,7 @@ layout: null
 <header class="act town" data-place="town">
   <h1>Pranav Garg</h1>
   <div class="copy"><p class="bio">{{ t.bio }}</p><p class="live"><button type="button" data-do="back" data-on="Pour it into the name">Give it back to the town</button> <button type="button" data-do="apples">Colour the fruit</button></p></div>
-  <div class="copy right live"><p>One litre of each colour, all of it in use. Hold some to take it, let go to pour it.</p><p class="count"><span class="r">Red <b data-count="0">1.000</b> l</span> <span class="y">Yellow <b data-count="1">1.000</b> l</span> <span class="b">Blue <b data-count="2">1.000</b> l</span></p></div>
+  <div class="copy right live"><p class="aside">One litre of each colour, all of it in use. Hold some to take it, let go to pour it.</p><p class="count aside look"><span class="r">Red <b data-count="0">1.000</b> l</span> <span class="y">Yellow <b data-count="1">1.000</b> l</span> <span class="b">Blue <b data-count="2">1.000</b> l</span></p></div>
 </header>
 <main id="more">
   <section class="act studio" data-place="studio" aria-labelledby="h-s">
@@ -30,7 +30,7 @@ layout: null
   <section class="act job" data-place="job" aria-labelledby="h-j">
     <h2 id="h-j" class="vh">Day job</h2>
     <div class="copy"><p>{{ t.job }}</p></div>
-    <div class="copy right live"><p><span class="mouse">Run your pointer through a letter to stir it.</span><span class="finger">Brush a letter sideways to stir it.</span></p><p><button type="button" data-do="comb" data-on="Comb the colours apart">Stir the colours together</button></p></div>
+    <div class="copy right live"><p class="aside"><span class="mouse">Run your pointer through a letter to stir it.</span><span class="finger">Brush a letter sideways to stir it.</span></p><p><button type="button" data-do="comb" data-on="Comb the colours apart">Stir the colours together</button></p></div>
   </section>
   <section class="act talks" data-place="talks" aria-labelledby="h-t">
     <h2 id="h-t" class="vh">Talks</h2>
@@ -44,7 +44,7 @@ layout: null
 </main>
 <footer class="act end" data-place="end">
   <h2 class="vh">Find me</h2>
-  <div class="copy"><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#top">Back to the top</a></p><p class="live">That is all the colour there is, one litre each. <span data-go></span></p><p class="live"><button type="button" data-do="pour">Pour it out</button></p></div>
+  <div class="copy"><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#top">Back to the top</a></p><p class="live aside look">That is all the colour there is, one litre each. <span data-go></span></p><p class="live"><button type="button" data-do="pour">Pour it out</button></p></div>
 </footer>
 <script type="module" src="/assets/site/onelitre.js"></script>
 </body>

@@ -16,11 +16,11 @@ layout: null
 <header class="act">
   <h1>Pranav Garg</h1>
   {% include birds.svg %}
-  <div class="say low two"><p>{{ t.bio }}</p><p class="live">These are starlings. Your pointer is a falcon, and they’d rather it wasn’t.</p></div>
+  <div class="say low two"><p>{{ t.bio }}</p><p class="live aside">These are starlings. Your pointer is a falcon, and they’d rather it wasn’t.</p></div>
 </header>
 <main id="more">
   <section class="act" aria-label="The day job">
-    <div class="say left"><p>{{ site.data.things.job }}</p><p class="live">Nobody leads a flock like this. Each bird keeps an eye on the ones beside it, and when one takes fright the fright runs through all of them.</p></div>
+    <div class="say left"><p>{{ site.data.things.job }}</p><p class="live aside look">Nobody leads a flock like this. Each bird keeps an eye on the ones beside it, and when one takes fright the fright runs through all of them.</p></div>
   </section>
   <section class="act" aria-labelledby="h-s">
     <div class="say mid"><div><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for x in t.studio.line %}<span>{{ x }}</span> {% endfor %}</p></div><div><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-bang>Set it off</button></p></div>
@@ -37,7 +37,7 @@ layout: null
   </section>
 </main>
 <footer class="act night">
-  <div class="say left end"><p class="live">When it’s dark enough they stop, all at once, and drop into the reeds.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p>
+  <div class="say left end"><p class="live aside look">When it’s dark enough they stop, all at once, and drop into the reeds.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p>
   <form class="live" data-ask><label for="ask">Give them one more word</label><span><input id="ask" maxlength="16" autocomplete="off" spellcheck="false"><button>Fly it</button></span></form><p class="go"><a href="#top">Back to the afternoon</a></p></div>
 </footer>
 <script type="module" src="/assets/site/murmur.js"></script>

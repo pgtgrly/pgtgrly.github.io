@@ -15,7 +15,7 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <main id="words" tabindex="-1">
   <section class="s-name" aria-label="Pranav Garg"><h1><span class="n1">Pranav</span> <span class="n2">Garg</span></h1>
-    <p class="how"><span class="keys">Scroll to wash the page. Press to drip ink, drag to paint.</span><span class="taps">Scroll to wash the page. Tap to drip ink, drag sideways to paint.</span></p>
+    <p class="how aside"><span class="keys">Scroll to wash the page. Press to drip ink, drag to paint.</span><span class="taps">Scroll to wash the page. Tap to drip ink, drag sideways to paint.</span></p>
   </section>
   <section class="s-bio" aria-label="About"><p class="big" data-brush=".9">{{ t.bio }}</p></section>
   <section class="s-studio" aria-labelledby="h-studio">
@@ -37,7 +37,7 @@ layout: null
   <section class="s-end" aria-labelledby="h-end">
     <h2 id="h-end" data-brush="1">Find me here</h2>
     <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}" data-brush="1">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.things.resume }}" data-brush="1">{{ site.data.things.say.resume }}</a></li></ul>
-    <div class="desk"><p>The rest of this sheet is yours. Pick an ink and paint.</p><p class="row inks"><button type="button" data-ink="0">Black</button> <button type="button" data-ink="1">Indigo</button> <button type="button" data-ink="2">Vermilion</button> <button type="button" data-ink="3">Gold</button></p><p class="row"><button type="button" data-do="fresh">Wash it off</button> <button type="button" data-do="keep">Keep this print</button></p></div>
+    <div class="desk"><p class="aside">The rest of this sheet is yours. Pick an ink and paint.</p><p class="row inks"><button type="button" data-ink="0">Black</button> <button type="button" data-ink="1">Indigo</button> <button type="button" data-ink="2">Vermilion</button> <button type="button" data-ink="3">Gold</button></p><p class="row"><button type="button" data-do="fresh">Wash it off</button> <button type="button" data-do="keep">Keep this print</button></p></div>
   </section>
 </main>
 <script type="module" src="/assets/site/start.js"></script>

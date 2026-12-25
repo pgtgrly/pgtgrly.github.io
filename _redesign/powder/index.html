@@ -16,7 +16,7 @@ layout: null
 <header class="room first">
   <div class="cave">
     <h1><span class="w1" data-word="PRANAV" data-stuff="name1" data-gap=".31">Pranav</span> <span class="w2" data-word="GARG" data-stuff="name2" data-gap=".36">Garg</span></h1>
-    <div class="copy slab"><p class="lede">{{ t.bio }}</p><p class="moves">This page is made of grains, and so is my name. Pick something and pour it on. It burns, melts, floods and grows back.</p></div>
+    <div class="copy slab"><p class="lede">{{ t.bio }}</p><p class="moves aside">This page is made of grains, and so is the name. Pick something and pour it on. It burns, melts, floods and grows back.</p></div>
   </div>
 </header>
 <main id="below">
@@ -40,7 +40,7 @@ layout: null
 </main>
 <footer class="room end">
   <div class="cave" data-shaft=".80"></div>
-  <div class="copy"><p class="lede moves">This is the bottom. Whatever you spilled ends up here.</p><p class="mine moves">These hills are what fell. Pour higher up and it lands on top.</p><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="#top">Back to the top</a></p></div>
+  <div class="copy"><p class="lede moves aside look">This is the bottom. Whatever you spilled ends up here.</p><p class="mine moves aside look">These hills are what fell. Pour higher up and it lands on top.</p><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="#top">Back to the top</a></p></div>
 </footer>
 <div class="tray moves" role="group" aria-label="What to pour">{% assign tools = "sand,water,oil,lava,acid,seeds,powder,fire,frost,wind,tilt" | split: "," %}{% for k in tools %}<button type="button" data-tool="{{ k }}" aria-pressed="{% if k == 'sand' %}true{% else %}false{% endif %}"><i></i>{{ k | capitalize }}</button>{% endfor %}<button type="button" class="quiet" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/assets/site/powder.js"></script>

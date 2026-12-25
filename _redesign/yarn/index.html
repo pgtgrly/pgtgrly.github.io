@@ -15,7 +15,7 @@ layout: null
 <header class="part hero" data-part="0"><div class="plot">
   <nav class="top" aria-label="Site"><a data-on="label" href="/blog/">{{ t.say.blog }}</a><a data-on="label" href="{{ t.resume }}">{{ t.say.resume }}</a><a class="far" data-on="label" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
   <h1 class="name" data-name>{{ t.name }}</h1>
-  <div class="note" data-on="label"><p class="big">{{ t.bio }}</p><p class="how">It’s all one strand of wool. <button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
+  <div class="note" data-on="label"><p class="big">{{ t.bio }}</p><p class="how aside look">It’s all one strand of wool. <button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
   <button class="tag" type="button" data-pull>Pull the loose end</button>
 </div></header>
 <main>
@@ -40,7 +40,7 @@ layout: null
     <h2 class="sewn" id="h4" data-chain>Writing</h2>
     <div class="leaf" data-on="paper"><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="all"><a href="/blog/">{{ t.say.posts }}</a></li></ul></div>
     <div class="put hole" data-put="swatch"></div>
-    <div class="note moth" data-on="label"><p>A moth has been at this one. <button type="button" data-darn>Darn the hole</button></p></div>
+    <div class="note moth" data-on="label"><p class="aside look">A moth has been at this one. <button type="button" data-darn>Darn the hole</button></p></div>
   </div></section>
   <section class="part hello" data-part="5" id="hello" aria-labelledby="h5"><div class="plot">
     <h2 class="sewn" id="h5" data-chain>Hello</h2>

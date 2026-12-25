@@ -16,7 +16,7 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
 <header class="part name" id="front"><div class="copy here"><h1>Pranav Garg</h1>
   <p class="big">{{ t.bio }}</p>
-  <p class="js-only hint">They came to see you. Move and they gather, keep still and they lose interest.</p></div></header>
+  <p class="js-only hint aside look">They came to see you. Move and they gather, keep still and they lose interest.</p></div></header>
 <main id="words" tabindex="-1">
   <section class="part work" aria-labelledby="h-work"><div class="copy"><h2 id="h-work">Day job</h2><p class="big">{{ t.job }}</p>
     <h3>Talks</h3><p>{{ t.talking }}</p>
@@ -29,7 +29,7 @@ layout: null
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>
-  <section class="part end" aria-labelledby="h-links"><div class="copy"><h2 id="h-links">Closing time</h2><p>Back to the storeroom. If you want to see me again, ask here.</p>
+  <section class="part end" aria-labelledby="h-links"><div class="copy"><h2 id="h-links">Closing time</h2><p class="aside look">Back to the storeroom.</p>
       <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div></section>
 </main>
 <div class="dash js-only" role="group" aria-label="The case"><button type="button" data-do="knock">Knock on the glass</button><button type="button" data-do="sound" aria-pressed="false">Sound</button></div>

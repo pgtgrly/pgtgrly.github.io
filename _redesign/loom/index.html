@@ -16,7 +16,7 @@ layout: null
 <main>
   <header class="cloth hero" data-cloth="name">
     <h1>Pranav Garg</h1><div class="name"></div>
-    <div class="label bio" data-c="#f0e3c4"><p class="lede">{{ t.bio }}</p><p class="hint">Scroll and it weaves. Pull a thread, or move the pick glass.</p></div><span class="glass-spot"></span>
+    <div class="label bio" data-c="#f0e3c4"><p class="lede">{{ t.bio }}</p><p class="hint aside">Scroll and it weaves. Pull a thread, or move the pick glass.</p></div><span class="glass-spot"></span>
   </header>
   <section class="cloth job" id="work" data-cloth="khadi" aria-labelledby="h-job">
     <h2 class="woven" id="h-job">Day job</h2>
@@ -43,7 +43,7 @@ layout: null
     <p class="label all" data-c="#fbf6ea"><a href="/blog/">{{ site.data.things.say.posts }}</a></p>
   </section>
   <footer class="cloth end" data-cloth="pallu">
-    <div class="label tag" data-c="#c99f63" data-k="2"><p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p>That’s the whole length. It’s off the loom now, so it moves.</p><p class="go"><a href="#top">Back to the first thread</a></p></div>
+    <div class="label tag" data-c="#c99f63" data-k="2"><p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="aside look">That’s the whole length. It’s off the loom now, so it moves.</p><p class="go"><a href="#top">Back to the first thread</a></p></div>
   </footer>
 </main>
 <div class="after"></div>

@@ -18,7 +18,7 @@ layout: null
 <header class="stop" id="name"><div class="copy">
   <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{{ t.name | replace: " ", "<br>" }}</span></h1>
   <p class="bio">{{ t.bio }}</p>
-  <p class="how moves">This is hundreds of ladders, spoons and fish on threads. Step aside and they stop being my name. Drag to walk round them, or tap one to cut it down.</p>
+  <p class="how moves aside">This is hundreds of ladders, spoons and fish on threads. Step aside and they stop being a name. Drag to walk round them, or tap one to cut it down.</p>
 </div></header>
 <section class="stop" id="work" aria-labelledby="h-work"><div class="copy"><div>
   <h2 id="h-work">{{ t.project }}</h2>
@@ -47,7 +47,7 @@ layout: null
 </div></div></section>
 <section class="stop" id="links" aria-labelledby="h-links"><div class="copy"><div>
   <h2 id="h-links">Find me</h2>
-  <p class="moves">From here it’s a tangle. The sun still sees my name.</p></div>
+  <p class="moves aside look">From here it’s a tangle. The sun still sees the name.</p></div>
   <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
 </div></section>
 </main>

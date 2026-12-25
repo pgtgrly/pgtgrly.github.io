@@ -16,12 +16,12 @@ layout: null
     <h1>{{ t.name }}</h1>
     <p class="lede">{{ t.bio }}</p>
     <nav class="go" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> {% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
-    <p class="moves how">Scroll to walk in. Here, the further away a thing is, the bigger it gets.</p>
+    <p class="moves how aside">Scroll to walk in. Here, the further away a thing is, the bigger it gets.</p>
   </header>
   <section class="stop work" id="work" tabindex="-1" aria-labelledby="h-w">
     <h2 id="h-w">Work</h2>
     <p class="lede">{{ t.job }}</p>
-    <p class="moves how">They have nearly finished. They have been saying that for a while.</p>
+    <p class="moves how aside look">They have nearly finished. They have been saying that for a while.</p>
   </section>
   <section class="stop studio" id="studio" tabindex="-1" aria-labelledby="h-s">
     <div class="house"><h2 id="h-s">{{ t.studio.name }}</h2>
@@ -36,18 +36,18 @@ layout: null
     <h2 id="h-t">Talks</h2>
     <p class="lede">{{ t.talking }}</p>
     <ul class="cloths">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
-    <p class="moves how">The rabbit is sure about it this time.</p>
+    <p class="moves how aside look">The rabbit is sure about it this time.</p>
   </section>
   <section class="stop writing" id="writing" tabindex="-1" aria-labelledby="h-b">
     <h2 id="h-b">Writing</h2>
     <ul class="books">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
     <p class="lede"><a href="/blog/">{{ t.say.posts }}</a></p>
-    <p class="moves how mouse">Point at a book and the goose will read it.</p><p class="moves how touch">The goose is reading them in order.</p>
+    <p class="moves how mouse aside">Point at a book and the goose will read it.</p><p class="moves how touch aside look">The goose is reading them in order.</p>
   </section>
   <section class="stop end" id="end" tabindex="-1" aria-labelledby="h-e">
     <h2 id="h-e">The way you came</h2>
     <nav class="go" aria-label="Links">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></nav>
-    <p class="moves how">Press anything in the hand to go back to it.</p>
+    <p class="moves how aside">Press anything in the hand to go back to it.</p>
     <nav class="tiny moves" aria-label="Go back to"><a href="#me"><span>The name</span></a><a href="#work"><span>Work</span></a><a href="#studio"><span>The studio</span></a><a href="#talks"><span>Talks</span></a><a href="#writing"><span>Writing</span></a></nav>
   </section>
 </main>

@@ -16,7 +16,7 @@ layout: null
   <nav class="top" aria-label="Site"><a class="oat" href="/blog/">{{ site.data.things.say.blog }}</a><a class="oat" href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a class="oat" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
   <h1>Pranav Garg</h1>
   <div class="grown" data-word="PRANAV" aria-hidden="true"></div><div class="grown" data-word="GARG" aria-hidden="true"></div>
-  <div class="say bio"><p class="lede">{{ t.bio }}</p><p class="hands">This is a slime mould, and it is hungry. Put down an oat and it will find it. Drag across a vein to cut it.</p></div>
+  <div class="say bio"><p class="lede">{{ t.bio }}</p><p class="hands aside">This is a slime mould, and it is hungry. Put down an oat and it will find it. Drag across a vein to cut it.</p></div>
 </header>
 <main id="more">
   <section class="plate studio" aria-labelledby="h-s">
@@ -24,7 +24,7 @@ layout: null
     <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a class="oat" href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
-      <p><a class="oat" href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands">It shouldn’t have eaten that. <button class="again" type="button">Feed it another</button></p></div>
+      <p><a class="oat" href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands aside look">It shouldn’t have eaten that. <button class="again" type="button">Feed it another</button></p></div>
   </section>
   <section class="talks" aria-labelledby="h-t"><div class="stage">
     <div class="say"><h2 id="h-t">Talks</h2><p class="lede">{{ site.data.things.job }}</p><p>{{ site.data.things.talking }}</p></div>
@@ -37,7 +37,7 @@ layout: null
   </div></section>
 </main>
 <footer class="last">
-  <div class="stage"><div class="say"><h2>Find me</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p class="hands">It has run out of food, so it makes spores. <a href="#top">Start again from one</a></p></div></div>
+  <div class="stage"><div class="say"><h2>Find me</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p class="aside look hands">It has run out of food, so it makes spores.</p><p class="hands"><a href="#top">Start again from one</a></p></div></div>
 </footer>
 <div class="tools" role="group" aria-label="What a click puts down"><button type="button" data-tool="oat" aria-pressed="true">Oats</button><button type="button" data-tool="salt" aria-pressed="false">Salt</button></div>
 <script type="module" src="/assets/site/slime.js"></script>

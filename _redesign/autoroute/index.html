@@ -18,7 +18,7 @@ layout: null
 <header class="stop" id="name"><div class="copy">
   <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{{ t.name | replace: " ", "<br>" }}</span></h1>
   <p class="bio" data-at="bio">{{ t.bio }}</p>
-  <p class="how moves" data-at="how">The board works. Drag a part and its wires find a new way round. Cut a wire and everything after it goes dark.</p>
+  <p class="how moves aside" data-at="how">The board works. Drag a part and its wires find a new way round. Cut a wire and everything after it goes dark.</p>
 </div></header>
 <section class="stop" id="work" aria-labelledby="h-work"><div class="copy">
   <div class="etched" data-at="chip"><h2 id="h-work">{{ t.project }}</h2>
@@ -31,7 +31,7 @@ layout: null
     <p>{{ s.about }}</p>
     <p class="go"><button type="button" class="over moves">Overload it</button> <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
     <p class="after moves" role="status"></p></div>
-  <p class="five" aria-hidden="true"><b>C</b><b>A</b><b>T</b><b>E</b><b>R</b></p>
+  <p class="five aside look" aria-hidden="true"><b>C</b><b>A</b><b>T</b><b>E</b><b>R</b></p>
   {% if game %}<div class="next" data-at="next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="take">{{ game_line }}</p>
       {% if game.text %}<p class="fall">{{ game.text }}</p>{% endif %}

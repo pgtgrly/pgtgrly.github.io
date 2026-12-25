@@ -25,7 +25,8 @@
     d.write(s.replace(/%%(\d+)%%/g, function (a, k) { var v = page.says[k]; return v == null ? '' : v; }));
   };
   window.dressLook = function () {
-    var L = window.LOOK, up = 1, c; if (!L) return; d.write('<meta name="theme-color" content="' + L.theme + '">'); c = L.early;
+    var L = window.LOOK, up = 1, c; if (!L) return; c = L.early;
+    d.write('<meta name="theme-color" content="' + L.theme + '">' + L.type.map(function (f) { return '<link rel="preload" href="/looks/' + n + '/type/' + f + '" as="font" type="font/woff2" crossorigin>'; }).join('') + (L.type.length ? '<link rel="stylesheet" href="/looks/' + n + '/type/type.css">' : ''));
     if (!(c || L.hold) || !('noModule' in HTMLScriptElement.prototype) || L.gl && !window.WebGL2RenderingContext) return; if (c) root.classList.add(c);
     if (L.hold) { root.classList.add('hold'); var show = function () { root.classList.remove('hold'); }; addEventListener('DOMContentLoaded', show); setTimeout(show, 1500); }
     addEventListener('error', function (e) { if (up && c && /\/looks\//.test(e.filename || (e.target && e.target.src))) root.classList.remove(c); }, true); addEventListener('load', function () { up = 0; });

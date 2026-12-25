@@ -15,7 +15,7 @@ layout: null
 <header class="stop hail" data-stop="name">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
   <h1>Pranav Garg</h1>
-  <div class="bio"><p>{{ t.bio }}</p><p class="hint">Touch the sea and a drop of water falls.</p></div>
+  <div class="bio"><p>{{ t.bio }}</p><p class="hint aside">Touch the sea and a drop of water falls.</p></div>
 </header>
 <main id="more">
   <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
@@ -34,10 +34,10 @@ layout: null
   </section>
 </main>
 <footer class="stop end" data-stop="end">
-  <div class="job"><h2>Find me</h2><p class="air">The air has stopped, so the sea has set. <button class="breathe" type="button">Let it breathe</button></p></div>
+  <div class="job"><h2>Find me</h2><p class="air aside look">The air has stopped, so the sea has set. <button class="breathe" type="button">Let it breathe</button></p></div>
   <ul>{% for l in t.links %}<li class="pin" data-pin="flag{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin" data-pin="flag3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
 </footer>
-<div class="tools"><p class="hush" aria-hidden="true">The air has stopped. Wait for it.</p><button type="button" data-sound aria-pressed="false">Sound on</button><button class="rain" type="button">Let it rain</button></div>
+<div class="tools"><p class="hush aside look" aria-hidden="true">The air has stopped. Wait for it.</p><button type="button" data-sound aria-pressed="false">Sound on</button><button class="rain" type="button">Let it rain</button></div>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>

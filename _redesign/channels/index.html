@@ -20,7 +20,7 @@ layout: null
   </header>
   <section class="air" id="ch2" tabindex="-1" aria-labelledby="h2">
     <h2 id="h2"><span>Day job</span></h2>
-    <p><span>{{ site.data.things.job }} So, mostly cloud.</span></p>
+    <p><span>{{ site.data.things.job }}</span></p>
   </section>
   <section class="air toon" id="ch3" aria-labelledby="h3">
     <h2 id="h3"><span>{{ t.studio.name }}</span></h2>
@@ -30,7 +30,7 @@ layout: null
   </section>
   <section class="air" id="ch4" aria-labelledby="h4">
     <h2 class="vh" id="h4">A film about the sea</h2>
-    <p><span>Nothing to read on this one.</span></p>
+    <p class="aside look"><span>Nothing to read on this one.</span></p>
   </section>
   <section class="air text talks" id="ch5" aria-labelledby="h5">
     <p class="line"><b>P500</b> <span class="now"></span></p>
@@ -44,11 +44,11 @@ layout: null
   </section>
   <section class="air" id="ch7" aria-labelledby="h7">
     <h2 class="vh" id="h7">No signal</h2>
-    <p><span>Nothing on. Put a hand on the glass.</span></p>
+    <p class="aside look"><span>Nothing on. Put a hand on the glass.</span></p>
   </section>
   <footer class="air card" id="ch8">
     <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p>
-    <p><span>That’s everything for tonight.</span></p>
+    <p class="aside look"><span>That’s everything for tonight.</span></p>
   </footer>
 </main>
 <nav class="remote" aria-label="Remote control"><a href="#ch1" aria-label="1, Pranav Garg">1</a><a href="#ch2" aria-label="2, day job">2</a><a href="#ch3" aria-label="3, {{ t.studio.name }}">3</a><a href="#ch4" aria-label="4, a film about the sea">4</a><a href="#ch5" aria-label="5, talks">5</a><a href="#ch6" aria-label="6, writing">6</a><a href="#ch7" aria-label="7, no signal">7</a><a href="#ch8" aria-label="8, links">8</a><button type="button" data-do="bang">Bang</button><button type="button" data-do="next">Next</button><button type="button" data-do="back">Back</button><button type="button" data-do="thump">Thump</button><button type="button" data-do="degauss">Degauss</button><button type="button" data-do="lamp" aria-pressed="true">Lamp</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></nav>

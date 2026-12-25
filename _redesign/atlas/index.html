@@ -25,11 +25,11 @@ layout: null
 <header class="first">
   <h1>Pranav Garg</h1>
   <div class="note hello" data-at="hello"><p class="big">{{ t.bio }}</p>
-    <p class="js-only">Type any word at the bottom and it comes up as land. Drag the map to look around, or tap a mountain and water runs down it.</p></div>
+    <p class="js-only aside">Type any word at the bottom and it comes up as land. Drag the map to look around, or tap a mountain and water runs down it.</p></div>
 </header>
 <main id="words" tabindex="-1">
   <section class="js-only" aria-labelledby="h-word">
-    <div class="note" data-at="word"><h2 id="h-word">Open sea</h2><p>Your word rises here. Rain cuts its valleys, woods climb it, and somebody moves in.</p></div>
+    <div class="note" data-at="word"><h2 id="h-word">Open sea</h2><p class="aside look">Your word rises here. Rain cuts its valleys, woods climb it, and somebody moves in.</p></div>
   </section>
   <section class="studio" aria-labelledby="h-studio">
     <img class="plain-only" src="/assets/site/studio-mark.svg" width="200" height="200" alt="">
@@ -48,11 +48,11 @@ layout: null
     <ul>{% for k in t.talks %}<li class="town" data-at="talk{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
   </section>
   <section class="written" aria-labelledby="h-posts">
-    <div class="note" data-at="posts"><h2 id="h-posts">Things I’ve written</h2><p>One post to a village. <a href="/blog/">{{ t.say.posts }}</a></p></div>
+    <div class="note" data-at="posts"><h2 id="h-posts">Things I’ve written</h2><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
     <ul>{% for q in site.posts limit: 5 %}<li class="hamlet" data-at="post{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
   </section>
   <section class="last" aria-labelledby="h-links">
-    <div class="note" data-at="links"><h2 id="h-links">Find me</h2><p>I’m at every stop on this line.</p></div>
+    <div class="note" data-at="links"><h2 id="h-links">Find me</h2></div>
     <ul>{% for l in t.links %}<li class="station" data-at="stop{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="station" data-at="stop3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li class="station" data-at="stop4"><a href="/blog/">{{ t.say.blog }}</a></li></ul>
   </section>
 </main>

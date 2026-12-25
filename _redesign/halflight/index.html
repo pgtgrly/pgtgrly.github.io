@@ -16,7 +16,7 @@ layout: null
 <div class="tools moves"><button type="button" data-mirror aria-pressed="false">Mirror</button><button type="button" data-sound aria-pressed="false" hidden>Sound</button></div>
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>
-  <div class="print" data-print="bio"><p class="big">{{ t.bio }}</p><p class="moves hint">Whatever the light falls on is real. You have a mirror.</p></div>
+  <div class="print" data-print="bio"><p class="big">{{ t.bio }}</p><p class="moves hint aside look">Whatever the light falls on is real. You have a mirror.</p></div>
 </header>
 <main>
   <section class="stop" data-stop="studio" id="studio" aria-labelledby="h-studio"><div class="print" data-print="studio"><h2 id="h-studio">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-fuse>Light the fuse</button></p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>

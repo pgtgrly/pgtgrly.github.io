@@ -15,7 +15,7 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="stop hero" data-stop="now">
   <h1>Pranav Garg</h1>
-  <div class="intro"><p class="lede">{{ t.bio }}</p><p>In this valley time moves like water. Touch it to throw a stone in, or scroll to bring the next age.</p></div>
+  <div class="intro"><p class="lede">{{ t.bio }}</p><p class="aside">In this valley time moves like water. Touch it to throw a stone in, or scroll to bring the next age.</p></div>
 </header>
 <main id="work">
   <section class="stop" data-stop="day" data-era="city" aria-labelledby="h-day">
@@ -30,19 +30,19 @@ layout: null
       {% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured>E and R belong to a later year. Set off the bomb and the wave brings them.</p></div>{% endif %}
+      <p data-featured class="aside look">E and R belong to a later year. Set off the bomb and the wave brings them.</p></div>{% endif %}
     </div></div>
   </section>
   <section class="stop" data-stop="writing" data-era="ice" aria-labelledby="h-writing">
     <div class="label"><div class="cols">
-      <div><h2 id="h-writing">Writing</h2><p>Things I wrote a while ago, kept cold.</p><p class="go"><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
+      <div><h2 id="h-writing">Writing</h2><p class="aside look">Old posts, kept cold.</p><p class="go"><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
       <ul class="list wide">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
     </div></div>
   </section>
 </main>
 <footer class="stop end" data-stop="later" data-era="glass">
   <div class="label"><div class="cols">
-    <div><h2>Much later</h2><p>The valley has been glass for a long time. Keep going and the sea comes back for it.</p></div>
+    <div><h2>Much later</h2><p class="aside look">The valley has been glass for a long time. Keep going and the sea comes back for it.</p></div>
     <div><p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="go"><a href="#top">Back to this year</a></p></div>
   </div></div>
 </footer>

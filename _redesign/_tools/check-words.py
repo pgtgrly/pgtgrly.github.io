@@ -16,7 +16,7 @@ old = open(C + '/site.yml', encoding='utf-8').read(); facts = set()
 for p in [C + '/site.yml'] + [f'{C}/{d}/{f}' for d in ('_talks', '_apps') for f in os.listdir(f'{C}/{d}')]:
     s = open(p, encoding='utf-8').read(); s2 = '\n'.join(line(l) for l in s.split('\n')); open(p, 'w', encoding='utf-8').write(s2)
     hidden = re.search(r'(?m)^show: false', s)
-    if not hidden: facts |= {x for x in re.findall(r'"([^"\n]{6,})"', s) if not re.match(r'https?:|/', x)}
+    if not hidden: facts |= {x for x in re.findall(r'"([^"\n]{6,})"', re.sub(r'(?m)^mark:.*', '', s)) if not re.match(r'https?:|/', x)}
 open(C + '/_posts/2025-12-20-a-new-post.md', 'w').write('---\ntitle: Zebra umbrella\ndescription: A new one\n---\nHello.\n'); open(C + '/_talks/a-new-talk.md', 'w').write('---\ntitle: Quokka lantern\nshort: Quokka lantern\nevent: SomeConf\nplace: Nowhere\nwhen: December 2025\nyear: 2025\ndate: 2025-12-20\nlink: "https://example.com/quokka"\n---\n')
 r = subprocess.run(['bundle', 'exec', 'jekyll', 'build', '-q', '-d', O], cwd=A, env=env, capture_output=True, text=True)
 if not os.path.exists(O + '/index.html'): sys.exit('did not build\n' + r.stderr[-1500:])

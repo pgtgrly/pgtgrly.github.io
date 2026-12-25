@@ -16,7 +16,7 @@ layout: null
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>
   <div class="board marquee" data-board="marquee"><p>{{ t.bio }}</p></div>
-  <p class="hint">Scroll to walk. Drag to look around, and tap things.</p>
+  <p class="hint aside">Scroll to walk. Drag to look around, and tap things.</p>
 </header>
 <main id="walk">
   <section class="stop" data-stop="studio" aria-labelledby="h-studio">
@@ -34,7 +34,7 @@ layout: null
   <section class="stop" data-stop="talks" aria-labelledby="h-talks">
     <div class="board enamel" data-board="enamel">
       <h2 id="h-talks">{{ t.job }}</h2>
-      <p>{{ t.talking }} Pick one and its train comes in.</p>
+      <p>{{ t.talking }}</p><p class="aside moves">Pick a talk and its train comes in.</p>
       <ul class="lines">{% for k in t.talks %}<li data-train="{{ forloop.index0 }}" data-place="{{ k.place }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
     </div>
   </section>

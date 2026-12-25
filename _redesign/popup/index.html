@@ -16,7 +16,7 @@ layout: null
 <main id="book" tabindex="-1">
   <section class="spread s-name" aria-label="Pranav Garg"><div class="sheet-in ivory">
     <div class="l"><h1 class="vh">Pranav Garg</h1><p class="lede">{{ t.bio }}</p></div>
-    <div class="r"><p class="live">This is a pop-up book. Turn the page by its corner, with the arrow keys, or by scrolling.</p><p><button type="button" data-do="pull">Pull the red tab</button></p></div>
+    <div class="r"><p class="live aside">This is a pop-up book. Turn the page by its corner, with the arrow keys, or by scrolling.</p><p><button type="button" data-do="pull">Pull the red tab</button></p></div>
   </div></section>
   <section class="spread s-studio" aria-labelledby="h-studio"><div class="sheet-in ivory">
     <div class="l"><h2 id="h-studio" data-ink="mark">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
@@ -30,7 +30,7 @@ layout: null
     <ul class="r list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><br><span>{{ k.event }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="spread s-type" aria-labelledby="h-type"><div class="sheet-in dark">
-    <div class="l"><h2 id="h-type" data-ink>Writing</h2><p class="live">The typewriter works. Use your keyboard, or press its keys.</p><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
+    <div class="l"><h2 id="h-type" data-ink>Writing</h2><p class="live aside">The typewriter works. Use your keyboard, or press its keys.</p><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
     <ul class="r list tight">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="spread s-city" aria-labelledby="h-city"><div class="sheet-in ivory">

@@ -14,7 +14,7 @@ layout: null
     <h1>{{ t.name }}</h1>
     <p class="lede">{{ t.bio }}</p>
     <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
-    <p class="note" data-hush>It’s asleep. Stroke it if you like, and scroll quietly.</p>
+    <p class="note aside" data-hush>It’s asleep. Stroke it if you like, and scroll quietly.</p>
   </div></header>
   <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="text">
     <h2 id="h-s">{{ t.studio.name }}</h2>
@@ -30,11 +30,11 @@ layout: null
     <h2 id="h-t">Talks</h2>
     <p>{{ t.talking }}</p>
     <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
-    <p class="note">When it’s dark you can see its dreams through the skin.</p>
+    <p class="note aside look">When it’s dark you can see its dreams through the skin.</p>
   </div></section>
   <section class="stop work" id="work" aria-labelledby="h-w"><div class="text">
     <h2 id="h-w">{{ t.job }}</h2>
-    <p class="note">The house is the usual size.</p>
+    <p class="note aside look">The house is the usual size.</p>
   </div></section>
   <section class="stop writing" id="writing" aria-labelledby="h-b"><div class="text">
     <h2 id="h-b">Writing</h2>
@@ -44,7 +44,7 @@ layout: null
   <section class="stop links" id="links" aria-labelledby="h-l"><div class="text">
     <h2 id="h-l">Elsewhere</h2>
     <ul class="row">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
-    <p class="note" data-eye>Keep still for a moment.</p>
+    <p class="note aside look" data-eye>Keep still for a moment.</p>
   </div></section>
 </main>
 <script type="module" src="/assets/site/main.js"></script>

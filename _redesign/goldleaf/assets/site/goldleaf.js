@@ -16,7 +16,8 @@ const $ = (s, e = document) => e.querySelector(s),
   calm = still || matchMedia('(prefers-reduced-motion: reduce)').matches,
   stops = $$('.stop'),
   LAST = stops.length - 1,
-  view = canvas.dataset.view;
+  views = canvas.dataset.view?.split(' '), // a post has three to choose from, by the length of its title
+  view = views?.[canvas.dataset.pick % views.length || 0];
 const fail = (e) => {
   console.info(
     'The picture could not start, so the page is showing its words alone.',
