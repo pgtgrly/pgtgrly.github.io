@@ -400,3 +400,11 @@ html:not(.js) .front h1::after {
   border-bottom: 1px solid var(--line);
   background: #fbfcfa;
 }
+
+/* a small phone held sideways: under the sound button */
+@media (max-width: 43rem) and (max-height: 30rem) {
+  .front {
+    --exits-top: 3.1rem;
+    --exits-side: var(--gutter);
+  }
+}
