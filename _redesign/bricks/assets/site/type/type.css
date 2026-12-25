@@ -1,4 +1,11 @@
-/* This design's own type. The licences are beside the files. */
+/* This design's own type. Stud is laid out of bricks by _src/face, for the headings; Fredoka is for everything that is read. The licences are beside the files. */
+@font-face {
+  font-family: 'Stud';
+  src: url('/assets/site/type/stud.woff2') format('woff2');
+  font-weight: 100 900; /* one weight for everything, so browsers do not fake a bold */
+  font-style: normal;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Fredoka';
   src: url('/assets/site/type/fredoka.woff2') format('woff2');

@@ -2,9 +2,8 @@ title: "Toy bricks"
 says: "One box of toy bricks by a window, rebuilt into every part of the site." # both are for the page with all the worlds
 kit: true
 theme_color: "#5fa3b4"
-og_alt: "The name Pranav Garg built as a sign as tall as a child's table lamp out of thousands of shiny coloured toy bricks, on a green studded plate, with a brick cat sitting on top."
-modules: [bricks, builds, plastic, sound, words, kit/three.min, kit/look, kit/shape]
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+og_alt: "The name Pranav Garg built as a sign as tall as a child's table lamp out of thousands of shiny coloured toy bricks, on a green studded plate, with an orange brick robot looking over the top and a small white brick dog sitting in front."
+modules: [bricks, bricks/animals, bricks/apps, bricks/booklet, bricks/botch, bricks/box, bricks/builds/board, bricks/builds/name, bricks/builds/rainbow, bricks/builds/rocket, bricks/builds/stage, bricks/builds/studio, bricks/builds/writer, bricks/buttons, bricks/crew, bricks/dog, bricks/doings, bricks/dots, bricks/falling, bricks/flight, bricks/hand, bricks/letters, bricks/loose, bricks/now, bricks/order, bricks/pieces, bricks/plastic, bricks/room, bricks/scene, bricks/set, bricks/sorting, bricks/sounds, bricks/support, bricks/tiles, bricks/typing, bricks/view, tune, words, apps, marks, changes, sound/sound, kit/three.min, kit/look, kit/shape]
+pair: 12
 apps: drop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
-type: [fredoka.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+type: [fredoka.woff2, stud.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
