@@ -1,0 +1,9 @@
+title: "%TITLE%"
+says: "A plain floor, five things on it, and an evening that comes on as you scroll." # CHANGE FIRST: one line for the page with all the worlds
+kit: true
+theme_color: "#e9e2d5"
+og_alt: "The name Pranav Garg in thick red letters standing on a pale floor, with soft shadows behind them." # what the share picture shows: describe it again after `worlds picture`
+pair: %PAIR% # which of the game’s word pairs it shows. No other world has this one
+type: [schibsted-grotesk.woff2] # its typeface: these files load first, assets/site/type/type.css has the rest
+apps: slide # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene has no sound button of its own, so the page gets one beside the two links

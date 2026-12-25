@@ -25,7 +25,8 @@
     try { sessionStorage.setItem('from', d.referrer); } catch (e) {} // this page is only passed through, so where the visitor came from is handed on
     root.style.visibility = 'hidden'; setTimeout(function () { root.style.visibility = ''; }, 4000); location.replace((n === 'plain' ? '/plain/' : '/looks/' + n + '/') + location.search.replace(/([?&])look=(another|plain)&?/, '$1').replace(/[?&]$/, '') + location.hash); return;
   }
-  if (n === 'plain') { window.putLook = function () {}; return d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">'); }
+  var badge = function (at) { return '<link rel="icon" href="' + at + '.png" type="image/png" sizes="180x180"><link rel="icon" href="' + at + '.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="' + at + '.png">'; }; // the little picture in the tab
+  if (n === 'plain') { window.putLook = function () {}; return d.write(badge('/icon') + '<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">'); }
   // a blog page: the design's colours, and the picture it puts at the top and the end
   window.putLook = function (i) {
     var s = window.LOOK && LOOK.parts[page.kind][i]; if (!s) return;
@@ -38,6 +39,6 @@
     if (L.hold) { root.classList.add('hold'); var show = function () { root.classList.remove('hold'); }; addEventListener('DOMContentLoaded', show); setTimeout(show, 1500); }
     addEventListener('error', function (e) { if (up && c && /\/looks\//.test(e.filename || (e.target && e.target.src))) root.classList.remove(c); }, true); addEventListener('load', function () { up = 0; });
   };
-  d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/' + n + '/site.css"><script src="/looks/' + n + '/blog-pages.js"><\/script><script>dressLook()<\/script>');
+  d.write(badge('/looks/' + n + '/icon') + '<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/' + n + '/site.css"><script src="/looks/' + n + '/blog-pages.js"><\/script><script>dressLook()<\/script>');
 })(document, {{ site.data.looks | jsonify }}, {% if page.plain %}"plain"{% else %}{{ page.look.name | jsonify }}{% endif %}, {% if page.url == '/' or page.url == '/index.html' %}1{% else %}0{% endif %}, { kind: {% if page.layout == 'post' %}'post'{% elsif page.url == '/blog/' %}'blog'{% else %}'lost'{% endif %}, says: [/*ASKS*/] });
 </script>

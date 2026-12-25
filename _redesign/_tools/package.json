@@ -1,0 +1,9 @@
+{
+  "name": "worlds-tools",
+  "private": true,
+  "description": "What _redesign/_tools/worlds needs to open worlds in a browser. The site itself needs none of this.",
+  "type": "module",
+  "dependencies": {
+    "playwright": "^1.55.0"
+  }
+}

@@ -3,15 +3,22 @@
 
     _redesign/_tools/assemble.py <folder>        write the whole site there, ready for Jekyll
     _redesign/_tools/assemble.py <folder> a b c  the same, with only these designs
+    --link   pictures and typefaces become links to the ones in the repo: for trying things out, never for the real site
 
 The result has one place for words (content/) and one folder per design (looks/).
 """
 import os, re, sys, json, shutil, subprocess
+sys.dont_write_bytecode = True
+from lib import squeeze
+LINK = '--link' in sys.argv; sys.argv = [a for a in sys.argv if a != '--link']
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); SRC = os.path.join(ROOT, '_redesign'); OUT = os.path.abspath(sys.argv[1]); LIVE = os.path.join(SRC, '_live')
 names = sys.argv[2:] or sorted(d for d in os.listdir(SRC) if d[0] not in '_.' and os.path.exists(f'{SRC}/{d}/_data/look.yml') and os.path.exists(f'{SRC}/{d}/index.html'))
 read = lambda p: open(p, encoding='utf-8').read()
 def put(p, s):
-    p = os.path.join(OUT, p); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(s)
+    p = os.path.join(OUT, p); assert not os.path.islink(p), p; os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(s)
+STILL = ('.jpg', '.jpeg', '.png', '.gif', '.webp', '.ico', '.pdf', '.mp4', '.mp3', '.woff', '.woff2', '.ttf', '.otf') # nothing on the way changes these
+def bring(a, b):
+    os.makedirs(os.path.dirname(b), exist_ok=True); os.symlink(a, b) if LINK and a.endswith(STILL) else shutil.copy2(a, b)
 def yml(p): return json.loads(subprocess.run(['ruby', '-ryaml', '-rjson', '-e', 'puts JSON.generate(YAML.load(File.read(ARGV[0])))', p], capture_output=True, text=True, check=True).stdout) # Ruby is here for Jekyll already
 
 # --- words: the designs are written against _data/things.yml; on the site the same words live in content/
@@ -33,7 +40,7 @@ FIND = '{%- include content.html -%}'
 # --- the repo as it is, without the redesigns
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 for f in subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\0'):
-    if f and not f.startswith('_redesign/') and f not in ('assets/site/life.js', '_src/life.js', 'assets/site/site.css') and os.path.exists(f'{ROOT}/{f}'): os.makedirs(os.path.dirname(f'{OUT}/{f}'), exist_ok=True); shutil.copy2(f'{ROOT}/{f}', f'{OUT}/{f}')
+    if f and not f.startswith('_redesign/') and f not in ('assets/site/life.js', '_src/life.js', 'assets/site/site.css') and os.path.exists(f'{ROOT}/{f}'): bring(f'{ROOT}/{f}', f'{OUT}/{f}')
 # the first time, the words come from _redesign/_content and the posts move in beside them; after that, content/ is what counts
 AGAIN = os.path.exists(f'{OUT}/content/site.yml')
 if not AGAIN: shutil.copytree(f'{SRC}/_content', f'{OUT}/content'); shutil.move(f'{OUT}/_posts', f'{OUT}/content/_posts')
@@ -59,6 +66,9 @@ head = words(read(f'{B}/_includes/site-head.html')); early = re.search(r'\{%- as
 head = head.replace(early.group(0), '').replace('site.data.look.', 'page.look.')
 head = head.replace('{{ site.url }}/assets/site/og.jpg', "{{ site.url }}{% if page.look %}/looks/{{ page.look.name }}{% else %}/looks{% endif %}/og.jpg").replace("{%- assign here = site.url | append: page.url | replace: 'index.html', '' %}", "{%- assign here = site.url | append: page.url | replace: 'index.html', '' %}{% if page.look or page.plain == true %}{% assign here = site.url | append: '/' %}{% endif %}")
 head = head.replace('{{ page.look.og_alt | escape }}', "{% if page.look %}{{ page.look.og_alt | escape }}{% else %}{{ site.data.site.name }}{% endif %}").replace('<meta name="theme-color" content="{{ page.look.theme_color }}">\n', '')
+# the little picture in the tab: a world has its own, the plain page and the front page have the site's. A blog page gets its world's from pick.html
+icons = re.search(r'(<link rel="[\w-]*icon" [^\n]*\n)+', head).group(0); assert icons.count('/assets/site/icon.') == 3; own, sites = icons.replace('/assets/site/', '/looks/{{ page.look.name }}/'), icons.replace('/assets/site/', '/')
+head = head.replace(icons, "{% if page.look %}" + own + "{% elsif page.plain or page.pick == false or here_is_front %}" + sites + "{% else %}<noscript>" + sites + "</noscript>{% endif %}")
 css = '<link rel="stylesheet" href="/assets/site/base.css">\n<link rel="stylesheet" href="/assets/site/site.css">\n'; assert css in head
 head = head.replace(css, '''{% if page.look %}<meta name="theme-color" content="{{ page.look.theme_color }}">
 {% include pick.html %}
@@ -80,6 +90,9 @@ had = read(f'{OUT}/llms.txt') if os.path.exists(f'{OUT}/llms.txt') else '' # wha
 for f in ('index.html', 'robots.txt', 'llms.txt', 'llms-full.txt'): put(f, read(f'{LIVE}/{f}'))
 if '\n## ' in had: put('llms.txt', read(f'{LIVE}/llms.txt').rstrip('\n') + '\n\n## ' + had.split('\n## ', 1)[1].replace('\n## Optional', '\n## More apps'))
 put('looks/plain.css', read(f'{LIVE}/plain.css')); shutil.copy(f'{B}/assets/site/base.css', f'{OUT}/looks/base.css')
+for f in ('icon.svg', 'icon.png', 'favicon.png', 'favicon.ico'):
+    if os.path.lexists(f'{OUT}/{f}'): os.remove(f'{OUT}/{f}') # with --link the old one is a link into the repo: never write through it
+    shutil.copy(f'{LIVE}/{f}', f'{OUT}/{f}')
 if os.path.exists(f'{LIVE}/og.jpg'): shutil.copy(f'{LIVE}/og.jpg', f'{OUT}/looks/og.jpg')
 for f in SHARED: shutil.copy(f'{B}/assets/site/{f}.js', f'{OUT}/looks/{f}.js')
 shutil.copy(f'{B}/assets/site/studio-mark.svg', f'{OUT}/looks/studio-mark.svg')
@@ -132,13 +145,17 @@ for n in names:
         for f in fs:
             p = os.path.join(d, f); r = os.path.relpath(p, A); own.add(r); assert r not in ('blog-pages.js', 'index.html', 'start-kit.js'), (n, 'has a file with a name this script needs', r)
             if f.endswith(('.js', '.mjs', '.css', '.json', '.svg')) and 'three' not in f: t = read(p); t = path(liquid(t) if t.startswith('---\n') else t, f.endswith(('.js', '.mjs'))); put(f'looks/{n}/{r}', re.sub(r'^---\n', '---\n', t))
-            else: os.makedirs(os.path.dirname(f'{OUT}/looks/{n}/{r}'), exist_ok=True); shutil.copy(p, f'{OUT}/looks/{n}/{r}')
+            else: bring(p, f'{OUT}/looks/{n}/{r}')
     assert not own & {f + '.js' for f in SHARED}, (n, 'has a file with the name of a shared one', own & {f + '.js' for f in SHARED})
     if kit and 'scene.js' in own: put(f'looks/{n}/start-kit.js', START.replace("import('../scene.js')", f"import('/looks/{n}/scene.js')"))
     for f in os.listdir(f'{D}/assets') if os.path.isdir(f'{D}/assets') else []: assert f == 'site', (n, 'has files outside assets/site', f)
     if 'og.jpg' in own: small(f'{A}/og.jpg', f'{OUT}/looks/{n}/small.jpg')
     listed.append(n)
-had = [l[1:].strip() for l in read(f'{OUT}/content/looks.yml').splitlines() if l.startswith('-')] if AGAIN else []
-if not AGAIN: put('content/looks.yml', '# The designs that visitors can get. Take a line out to rest a design, and put it back to bring it back.\n' + ''.join(f'- {n}\n' for n in listed))
-elif set(listed) - set(had): print('Not in content/looks.yml, so nobody gets them yet:', ', '.join(sorted(set(listed) - set(had))))
+# which of them visitors get: looks.yml, where a # in front of a line means that the world rests (see `worlds rest`)
+LOOKS = f'{OUT}/content/looks.yml'; said = read(LOOKS) if os.path.exists(LOOKS) else ''; lines = ''.join(f'- {n}\n' for n in listed); new = [n for n in listed if not re.search(rf'(?m)^(#\s*)?-\s*{n}\s*$', said)]
+if sys.argv[2:]: put('content/looks.yml', lines) # a few asked for by name: only those
+elif not said: put('content/looks.yml', '# The worlds that visitors can get, one to a line. A # in front of a line rests that world.\n' + lines)
+elif new and not AGAIN: put('content/looks.yml', said + ''.join(f'- {n}\n' for n in new))
+elif new: print('Not in content/looks.yml, so nobody gets them yet:', ', '.join(new), ' Put them in with: _redesign/_tools/worlds wake', ' '.join(new))
+squeeze.folder(f'{OUT}/looks') # smaller scripts and styles: no comments, no spare spaces, every line where it was
 put('_includes/pick.html', read(f'{LIVE}/pick.html').replace('/*ASKS*/', ', '.join('{{ ' + e + ' | jsonify }}' for e in asks))); print(len(listed), 'designs in', OUT)

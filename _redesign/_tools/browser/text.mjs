@@ -1,0 +1,205 @@
+// Can every line on the screen be read? Finds text that is cut off, covers other text, is too small, or too faint.
+const SMALLEST = 13.5; // px
+const FAINT = 4.5; // how far text must stand out from what is behind it (WCAG AA)
+const FAINT_LARGE = 3; // the same for text over 24 px, or 18.5 px and bold
+
+// Runs in the page: one entry for every line of text in view.
+function lines() {
+  const W = innerWidth,
+    H = innerHeight,
+    out = [],
+    brush = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+  const rgba = (css) => {
+    brush.clearRect(0, 0, 1, 1);
+    brush.fillStyle = css;
+    brush.fillRect(0, 0, 1, 1);
+    return [...brush.getImageData(0, 0, 1, 1).data];
+  };
+  // how strongly an element shows, and the box that cuts it off
+  const around = (e) => {
+    let shows = 1,
+      box = [0, 0, W, H],
+      blends = false;
+    for (let a = e; a && a !== document.documentElement; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      shows *= +s.opacity;
+      blends ||= s.mixBlendMode !== 'normal';
+      if (s.clipPath !== 'none' || s.clip !== 'auto') shows = 0;
+      if (a === document.body) continue;
+      const z = a.getBoundingClientRect();
+      if (/hidden|clip/.test(s.overflowX + s.overflowY)) {
+        if (z.width < 4 || z.height < 4) shows = 0;
+        box = [
+          Math.max(box[0], z.left),
+          Math.max(box[1], z.top),
+          Math.min(box[2], z.right),
+          Math.min(box[3], z.bottom),
+        ];
+      }
+      if (/auto|scroll/.test(s.overflowX) && a.scrollWidth > a.clientWidth + 2)
+        [box[0], box[2]] = [-1e9, 1e9];
+    }
+    return { shows, box, blends };
+  };
+  const scale = (e) => {
+    while (e && !e.offsetWidth) e = e.parentElement;
+    if (!e) return 1;
+    const r = e.getBoundingClientRect();
+    const by = Math.sqrt((r.width * r.height) / (e.offsetWidth * e.offsetHeight));
+    return Math.abs(by - 1) < 0.02 ? 1 : by; // offsetWidth is a round number: that little says nothing
+  };
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const ids = new Map();
+  for (let t; (t = texts.nextNode()); ) {
+    const e = t.parentElement;
+    if (!t.data.trim() || e.closest('script, style, noscript, template, svg, .skip, .vh, dialog:not([open])'))
+      continue;
+    if (!e.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) continue;
+    const { shows, box, blends } = around(e);
+    if (shows < 0.3) continue;
+    const s = getComputedStyle(e),
+      px = parseFloat(s.fontSize) * scale(e),
+      colour = rgba(s.webkitTextFillColor),
+      range = document.createRange();
+    if (!ids.has(e)) ids.set(e, ids.size);
+    range.selectNodeContents(t);
+    for (const q of range.getClientRects()) {
+      if (q.width < 3 || q.bottom < box[1] + 2 || q.top > box[3] - 2 || q.left >= box[2] || q.right <= box[0])
+        continue;
+      out.push({
+        id: ids.get(e),
+        says: t.data.trim().replace(/\s+/g, ' ').slice(0, 40),
+        at: [q.left, q.top, q.right, q.bottom],
+        box,
+        px,
+        colour,
+        shows,
+        large: px >= 24 || (px >= 18.5 && +s.fontWeight >= 700),
+        painted: blends || s.webkitBackgroundClip === 'text', // drawn in some other way than in one colour
+      });
+    }
+  }
+  // which elements sit inside which: a word in bold does not cover its own sentence
+  const list = [...ids.keys()];
+  for (const line of out)
+    line.inside = list.flatMap((e, i) => (e !== list[line.id] && e.contains(list[line.id]) ? [i] : []));
+  return out;
+}
+
+function cutOff({ at, box, says }) {
+  const over = Math.max(at[2] - box[2], box[0] - at[0]);
+  return over > 2 ? [`“${says}” is cut off by ${Math.round(over)} px`] : [];
+}
+
+function covers(a, b) {
+  if (a.id === b.id || a.inside.includes(b.id) || b.inside.includes(a.id)) return false;
+  // a line's box is taller than its letters: count the part where the letters are
+  const tall = ({ at }) => [at[1] + (at[3] - at[1]) * 0.16, at[3] - (at[3] - at[1]) * 0.12],
+    [p, q] = [tall(a), tall(b)],
+    x = Math.min(a.at[2], b.at[2]) - Math.max(a.at[0], b.at[0]),
+    y = Math.min(p[1], q[1]) - Math.max(p[0], q[0]),
+    low = Math.min(p[1] - p[0], q[1] - q[0]);
+  return x > 6 && y > low * 0.45;
+}
+
+// Runs in the page: buttons and links that lie partly under another one, so that a press goes to the wrong one.
+function buried() {
+  const says = (e) => (e.ariaLabel || e.textContent).trim().replace(/\s+/g, ' ').slice(0, 40);
+  const out = [];
+  for (const e of document.querySelectorAll('a[href], button')) {
+    const r = e.getClientRects()[0];
+    if (!r || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    for (const along of [0.25, 0.5, 0.75]) {
+      const top = document
+        .elementFromPoint(r.left + r.width * along, r.top + r.height / 2)
+        ?.closest('a[href], button');
+      if (!top || top === e || top.contains(e) || e.contains(top)) continue;
+      out.push(`“${says(top)}” covers part of “${says(e)}”`);
+      break;
+    }
+  }
+  return out;
+}
+
+// Runs in an empty page: how far each line stands out from what is behind its letters. `shown` and `hidden` are pictures of
+// the screen with and without the letters: where the two differ, there is a letter. Counts the worst tenth of those places.
+async function contrasts({ shown, hidden, list }) {
+  const pixels = async (png) => {
+    const picture = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob()),
+      c = new OffscreenCanvas(picture.width, picture.height).getContext('2d', { willReadFrequently: true });
+    c.drawImage(picture, 0, 0);
+    return c;
+  };
+  const [A, B] = [await pixels(shown), await pixels(hidden)],
+    { width, height } = A.canvas,
+    part = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
+    light = (r, g, b) => 0.2126 * part(r / 255) + 0.7152 * part(g / 255) + 0.0722 * part(b / 255);
+  return list.map(({ at: [x0, y0, x1, y1], colour: [r, g, b, a] }) => {
+    const h = y1 - y0,
+      X = Math.max(0, Math.round(x0)),
+      Y = Math.max(0, Math.round(y0 + h * 0.18)), // the middle of the line, clear of an underline
+      w = Math.min(width, Math.round(x1)) - X,
+      v = Math.min(height, Math.round(y1 - h * 0.18)) - Y;
+    if (w < 2 || v < 2) return 99;
+    const with_ = A.getImageData(X, Y, w, v).data,
+      ground = B.getImageData(X, Y, w, v).data,
+      o = a / 255,
+      all = [],
+      letters = [];
+    for (let i = 0; i < ground.length; i += 4) {
+      const [R, G, Z] = [ground[i], ground[i + 1], ground[i + 2]],
+        back = light(R, G, Z),
+        text = light(r * o + R * (1 - o), g * o + G * (1 - o), b * o + Z * (1 - o)),
+        far = (Math.max(back, text) + 0.05) / (Math.min(back, text) + 0.05);
+      all.push(far);
+      if (Math.abs(with_[i] - R) + Math.abs(with_[i + 1] - G) + Math.abs(with_[i + 2] - Z) > 60)
+        letters.push(far);
+    }
+    // too few: the letters can hardly be seen. Too many: the picture moved in between. Then the whole line counts
+    const counted = letters.length > all.length * 0.02 && letters.length < all.length * 0.6 ? letters : all;
+    return counted.sort((p, q) => p - q)[Math.floor(counted.length / 10)];
+  });
+}
+
+const HIDE =
+  '*, *::before, *::after { -webkit-text-fill-color: transparent !important; transition: none !important; }';
+
+// The lines that are too faint. `desk` is an empty page to work the pictures out in.
+async function faint(page, desk, all) {
+  const list = all.filter((t) => t.shows > 0.9 && t.colour[3] > 100 && !t.painted);
+  if (!list.length) return [];
+  const picture = async () => (await page.screenshot({ scale: 'css', timeout: 60000 })).toString('base64');
+  const shown = await picture();
+  // not page.addStyleTag: on a page without scripts it waits for ever
+  const style = await page.evaluateHandle(
+    (css) => document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css })),
+    HIDE,
+  );
+  const hidden = await picture();
+  await style.evaluate((s) => s.remove());
+  const by = await desk.evaluate(contrasts, { shown, hidden, list });
+  return list.flatMap((t, i) => {
+    const need = t.large ? FAINT_LARGE : FAINT;
+    return by[i] < need - 0.05 ? [`“${t.says}” is too faint: ${by[i].toFixed(1)}, should be ${need}`] : [];
+  });
+}
+
+// Everything that is wrong with the text on the screen right now.
+export async function read(page, { desk, only = null } = {}) {
+  const all = await page.evaluate(lines),
+    overlap = await page.evaluate(buried),
+    out = { 'cut off': all.flatMap(cutOff), overlap, 'text size': [], contrast: [], sideways: [] };
+  all.forEach((a, i) => {
+    for (const b of all.slice(i + 1))
+      if (covers(a, b)) out.overlap.push(`“${a.says}” and “${b.says}” lie on top of each other`);
+  });
+  for (const t of all)
+    if (t.shows > 0.9 && t.px < SMALLEST - 0.1)
+      out['text size'].push(`“${t.says}” is ${t.px.toFixed(1)} px, should be ${SMALLEST}`);
+  if (desk) out.contrast = await faint(page, desk, all);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (wide > 1) out.sideways.push(`the page is ${wide} px wider than the screen`);
+  return Object.entries(out)
+    .filter(([kind]) => !only || only.includes(kind))
+    .flatMap(([kind, list]) => [...new Set(list)].map((what) => [kind, what]));
+}

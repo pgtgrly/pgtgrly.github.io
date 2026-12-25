@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Everything there is to do with the worlds, in one command.
+
+    _redesign/_tools/worlds <what> [names]
+
+    list              every world: its size, when it was checked and timed, and whether it rests
+    see [name]        look at them in your browser, or on a phone on the same wifi
+    new <name>        a new world that already runs, ready to be changed. --flat without 3D, --like <world> from another one
+    check [names]     find faults. --changed for what you touched
+    time [names]      how fast each one is on this computer. --phone for a phone
+    shrink [names]    what makes a world heavy, and what can safely go. --do does it
+    picture <names>   take the picture for shared links again
+    font <name> "…"    give a world a typeface of its own
+    rest, wake        take a world out of the rotation, and put it back
+    tidy              clear the trial builds that these commands leave in the temporary folder
+    put               put the whole site in place in this repo, ready to commit
+
+`worlds help <what>` says more about one of them.
+"""
+import importlib
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+MODULE = {"list": "listing", "see": "see", "new": "new", "check": "check", "time": "timing", "shrink": "shrink", "picture": "picture", "rest": "rest", "wake": "rest", "put": "put", "font": "font", "tidy": "tidy"}
+
+
+def main(args):
+    asked = args[0] if args else "help"
+    if asked in ("help", "-h", "--help") and len(args) < 2:
+        print(__doc__.strip())
+        return 0
+    wants_help = asked == "help" or "--help" in args or "-h" in args
+    what = args[1] if asked == "help" else asked
+    if what not in MODULE:
+        print(f"There is no `worlds {what}`.\n\n{__doc__.strip()}")
+        return 1
+    module = importlib.import_module("lib." + MODULE[what])
+    if wants_help:
+        print(module.__doc__.strip())
+        return 0
+    if what in ("rest", "wake"):
+        return module.run(args[1:], what == "rest")
+    return module.run(args[1:])
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(line_buffering=True)  # every line shows at once, also in a file
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit("\nStopped.")

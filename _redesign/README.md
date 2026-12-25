@@ -2,14 +2,39 @@
 
 90 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. None of it is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published until you put it in place.
 
-## See it
+## Do things with the worlds
 
-    _redesign/_tools/preview.sh          every world, one per visit
-    _redesign/_tools/preview.sh blink    just that one
+Everything is one command, and none of it needs an assistant. From the top of the repo:
 
-Then open <http://localhost:4000>. It builds in a temporary folder and leaves this repo alone. You need Python 3, Ruby and Bundler; the first run fetches the gems.
+    _redesign/_tools/worlds <what> [names]
 
-While previewing, or on the live site later, add `?look=blink` to the front page to ask for one world. Add `?still` to see a page at rest, with its opening animation finished.
+| I want to… | Type this after `worlds` |
+|---|---|
+| see the site, here and on my phone | `see`, or `see blink` for one world |
+| know how they all are | `list`, or `list --todo` for the ones that need something |
+| add a world | `new mill`, `new mill --flat` without 3D, `new mill --like library` from another one |
+| give it a typeface | `font mill "Vollkorn"` |
+| take its picture for shared links | `picture mill` |
+| know if I broke something | `check --changed`, or `check mill` |
+| check everything | `check`. It takes a while; `check --read` takes a minute or two and leaves the browser out |
+| know what is slow | `time`, or `time --phone` with a phone on the same wifi |
+| know if it got faster | `time --compare` |
+| make one lighter | `shrink` to see what can go, `shrink mill --do` to do it |
+| rest a world, or bring it back | `rest mill`, `wake mill` |
+| get my disk space back | `tidy` |
+| put the site in place | `put`, then look at `git status` and commit |
+
+`worlds help check` says more about any of them. Leave out the names and it does all worlds.
+
+What it needs: Python 3, Ruby and Bundler for all of it. For anything that opens a browser, also [Node](https://nodejs.org) and, once, `cd _redesign/_tools && npm install && npx playwright install chromium`. For cutting typefaces, `pip3 install fonttools brotli`. When something is missing, the command says so and how to get it.
+
+- **It works on a copy** in your temporary folder: at most five trial builds, about 60 MB each for the whole site. `worlds tidy` clears them. Only `new`, `font`, `picture`, `shrink --do`, `rest`, `wake` and `put` change the repo, and none of them commits.
+- **`check` finds faults**, and ends with an error if there are any. A slow world is not a fault: `time` marks it, and says how far over budget it is. The budgets are in `_tools/budgets.json`.
+- **`time` needs a real screen and a graphics card.** Leave its window in front. The numbers are kept in `_tools/times.json`, so commit that file to compare later.
+- **Scripts and styles are made smaller by themselves** when the site is put together: comments and spare spaces go. Line numbers stay, so an error that Analytics reports points at the right line of your file.
+- **To make a good one,** read [MAKING.md](MAKING.md) first. It's short.
+
+While looking around, here or on the live site, add `?look=blink` to the front page to ask for one world. Add `?still` to see a page at rest, with its opening animation finished.
 
 ## Change what it says
 
@@ -22,7 +47,7 @@ All the words are in one place, and every world reads them from there. Once the 
 | Talks | `content/_talks/`, one file each. The newest comes first |
 | Apps | `content/_apps/`, one file each. Every world shows them all, and people move between them |
 | Which app comes first | `studio: featured:` in `site.yml`, the name of its file |
-| Which worlds are in rotation | `content/looks.yml`, one name per line |
+| Which worlds are in rotation | `content/looks.yml`, one name per line. A `#` in front rests that world. `worlds rest` and `worlds wake` do it for you |
 
 Edit, commit, push. GitHub Pages rebuilds and every world has the change. There is nothing to run.
 
@@ -39,9 +64,7 @@ The studio's robot and dog are Botch and Fetch. They belong to the studio, so th
 
 The big letters of your name are part of each picture, so they don't come from there. Lines about a world's own scene, like "Tap the bomb", are in that world's `index.html`. They're set apart on the page, small and with a sign in front, so nobody takes them for your words.
 
-To check that nothing is left behind, this changes every line, adds a post and a talk, builds the site and lists anything that still says the old thing:
-
-    _redesign/_tools/assemble.py /tmp/site && _redesign/_tools/check-words.py /tmp/site
+`worlds check` makes sure that nothing is left behind: it builds the site with every line changed and longer lists, and says which world still has an old word in it.
 
 ## Changing between worlds
 
@@ -92,11 +115,11 @@ The site keeps using the property you have. Each visit counts once, under the wo
 | `settled`, `speed` | How long the picture took to run smoothly, in milliseconds, and its frames a second |
 | `exception`, `picture_lost` | Something broke, or the browser couldn't draw the picture |
 
-Nothing anyone types is sent. To rest a world that runs badly, take its line out of `content/looks.yml`.
+Nothing anyone types is sent. To rest a world that runs badly: `worlds rest <name>`.
 
 ## Put it in place
 
-    _redesign/_tools/apply.sh
+    _redesign/_tools/worlds put
 
 This puts the whole thing in your working copy: `content/`, `looks/`, and new copies of the front page, the blog, the post layout and the 404 page. It doesn't commit or push. Look at `git status`, and commit when you're happy. The site goes live when that reaches `master`. The script won't run if you have other uncommitted changes, so undoing it is simple, and it prints how.
 
@@ -125,13 +148,13 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 
 `_data/look.yml` in each world says who it is: its title and line for `/worlds/`, the colour of the browser's bar, the picture's description, which word pair it builds, how its apps change (`apps:`), what plays its music (`music:`) and which typeface loads first (`type:`).
 
-- **Rest a world:** take its line out of `content/looks.yml`. Its own address keeps working.
-- **Remove one for good:** delete its folder here and run `apply.sh` again.
-- **Add one:** copy a folder that comes close, change `look.yml`, and draw something else. Run `_redesign/_tools/preview.sh <name>`.
+- **Rest a world:** `worlds rest <name>`. Its own address keeps working.
+- **Remove one for good:** delete its folder here and run `worlds put` again.
+- **Add one:** `worlds new <name>`, and read [MAKING.md](MAKING.md).
 - **Sound and music:** the instruments are in `_base/assets/site/sound/voices.js`, and `score.js` plays them from a tune written as chords and notes. In `look.yml`, `music: along` starts the tune with the world's own sound button. `music: alone` gives a world without one a **Sound on** button next to the two links.
 - **Botch and Fetch:** `_kit/assets/site/kit/mascot.js` has them in the round, with joints and poses. A world passes its own material, or its own pieces, and every pose still works. `mascot-flat.js` draws them flat, and `mascot-sdf.js` is for worlds drawn in a shader.
 - **Typefaces:** every world has its own. Many of the big letters were drawn for one world only. The text faces are free ones, kept in the world's folder with their licence, so nothing is fetched from anybody else.
-- **Checks:** run `npm install` once in `_redesign/`, then `npm run check`. `npm run format` tidies the layout of the code.
+- **The layout of the code:** run `npm install` once in `_redesign/`, then `npm run check` or `npm run format`.
 
 ## The worlds
 

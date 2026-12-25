@@ -26,10 +26,16 @@ plain: page
 // How many this visitor has seen, and which. pick.html keeps the list, in this browser only
 (function (d) {
   var cards = [].slice.call(d.querySelectorAll('.all [data-name]')), so = d.querySelector('.so-far'), dots = so.querySelector('.dots'), only = so.querySelector('button'), go = d.querySelector('[data-another]');
+  // one place for each world, which holds its icon once it has been seen
+  function mark(place, name) {
+    if (!name === !place.firstChild) return;
+    if (!name) return place.removeChild(place.firstChild);
+    var icon = place.appendChild(new Image()); icon.alt = ''; icon.src = '/looks/' + name + '/icon.svg';
+  }
   function look() {
     var seen = [], n;
     try { seen = (JSON.parse(localStorage.getItem('looks')) || {}).seen || []; } catch (e) {}
-    cards.forEach(function (li, i) { var had = seen.indexOf(li.dataset.name) > -1; li.classList.toggle('seen', had); li.querySelector('small').hidden = !had; dots.children[i].classList.toggle('on', had); });
+    cards.forEach(function (li, i) { var had = seen.indexOf(li.dataset.name) > -1; li.classList.toggle('seen', had); li.querySelector('small').hidden = !had; mark(dots.children[i], had && li.dataset.name); });
     n = d.querySelectorAll('.all .seen').length;
     so.hidden = !n; so.querySelector('b').textContent = n < cards.length ? 'You\u2019ve seen ' + n + ' of ' + cards.length + '.' : 'You\u2019ve seen all ' + n + '.';
     only.hidden = n === cards.length; if (only.hidden) d.body.classList.remove('unseen'); if (n && !only.hidden) go.textContent = 'Show me a new one';

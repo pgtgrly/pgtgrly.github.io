@@ -1,0 +1,17 @@
+{
+  "asleep": { "warm": 140 },
+  "casino": { "warm": 120 },
+  "cola": { "warm": 160 },
+  "colony": { "warm": 90 },
+  "culture": { "warm": 160 },
+  "exhibit": { "warm": 90 },
+  "goldleaf": { "warm": 150 },
+  "instant": { "warm": 160 },
+  "kitchen": { "warm": 240 },
+  "latecolour": { "warm": 120 },
+  "loading": { "warm": 160 },
+  "pour": { "warm": 150 },
+  "varnish": { "warm": 80 },
+  "walkers": { "warm": 170 },
+  "woods": { "warm": 80 }
+}

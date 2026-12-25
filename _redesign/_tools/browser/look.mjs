@@ -1,0 +1,209 @@
+// Looks at worlds in a real browser and says what is wrong, one JSON line for each fault: { world, kind, where, what }.
+//
+//   node look.mjs '{"names": ["cola"], "sites": {"now": "http://…", "many": "http://…"}, "quick": false, "atOnce": 2}'
+//
+// `worlds check` starts this. sites: the site with today's words, and with other words and lists (lib/variants.py).
+import process from 'node:process';
+import { browser, GONE, held, ready, screens, SIZES, stops, visit } from './open.mjs';
+import { read } from './text.mjs';
+import { apps, buttons, keyboard, names } from './hands.mjs';
+
+const job = JSON.parse(process.argv[2]);
+const { now, many, few, none } = job.sites;
+const say = (o) => console.log(JSON.stringify(o));
+const LAYOUT = ['cut off', 'overlap', 'sideways'];
+
+// A round is one visit. Each gets: name, fault(kind, what, where), the browser, and an empty page for pictures.
+const rounds = {
+  // every stop, with today's words, at one size
+  async stops({ name, fault, b, desk }, size, only) {
+    await visit(b, held(now, name), { size }, fault, async (page) => {
+      if (!(await ready(page))) fault('start', 'the world did not start within two minutes');
+      if (!only) await names(page, fault);
+      await stops(page, async (u) => {
+        for (const [kind, what] of await read(page, { desk: only ? null : desk, only }))
+          fault(kind, what, `${size}, stop ${u + 1}`);
+      });
+    });
+  },
+  // twelve posts, six talks, six apps and other words
+  async lists({ name, fault, b }, size) {
+    await visit(b, held(many, name), { size }, fault, async (page) => {
+      if (!(await ready(page))) fault('start', 'with long lists the world did not start within two minutes');
+      await stops(page, async (u) => {
+        for (const [kind, what] of await read(page, { only: LAYOUT }))
+          fault(kind, what, `long lists, ${size}, stop ${u + 1}`);
+      });
+    });
+  },
+  // the page as plain words: no script, no 3D, or somebody who asked for less movement
+  async plain({ name, fault, b, desk }, what, how) {
+    await visit(b, `${now}/looks/${name}/`, how, fault, async (page) => {
+      await page.waitForTimeout(1500);
+      await screens(page, async (i) => {
+        for (const [kind, line] of await read(page, { desk })) fault(kind, line, `${what}, screen ${i + 1}`);
+      });
+      const hidden = await page.evaluate(() => {
+        const shows = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+        return [...document.querySelectorAll('main h1, main h2, main h3, main a[href]')]
+          .filter((e) => !e.closest('.app, .vh') && !shows(e))
+          .map((e) => e.textContent.trim().slice(0, 40));
+      });
+      if (hidden.length)
+        fault('without', `${what}, these can't be seen: ${[...new Set(hidden)].slice(0, 5).join(', ')}`);
+    });
+  },
+  async still({ name, fault, b }) {
+    await visit(b, held(now, name), { still: true }, fault, async (page) => {
+      if (!(await ready(page)))
+        fault('start', 'with less movement the world did not start within two minutes');
+    });
+  },
+  async keyboard({ name, fault, b }) {
+    await visit(b, `${now}/looks/${name}/`, {}, fault, async (page) => {
+      await page
+        .waitForFunction(() => document.documentElement.className.match(/\b(lit|ready|flat|still)\b/), null, {
+          timeout: 60000,
+        })
+        .catch(() => {});
+      await page.waitForTimeout(800);
+      await keyboard(page, fault);
+    });
+  },
+  // every button, and the apps in turn, with one set of words
+  async hands({ name, fault, b }, words, site) {
+    await visit(
+      b,
+      held(site, name, 0, 4),
+      {},
+      (kind, what) => fault(kind, what, words),
+      async (page) => {
+        if (!(await ready(page))) return fault('start', 'the world did not start within two minutes', words);
+        await buttons(page, (kind, what) => fault(kind, what, words));
+        if (words !== 'without apps') await apps(page, (kind, what) => fault(kind, what, words));
+      },
+    );
+  },
+  // the blog, a post and the page for a wrong address, in this world's clothes
+  async inside({ name, fault, b, desk }, size) {
+    for (const [what, path] of [
+      ['blog', '/blog/'],
+      ['post', job.post],
+      ['wrong address', '/404.html'],
+    ]) {
+      const quiet = (kind, line) =>
+        what !== 'post' || !/other sites|console|missing file/.test(kind)
+          ? fault(kind, line, `${what}, ${size}`)
+          : 0;
+      await visit(b, `${many}${path}?look=${name}`, { size }, quiet, async (page) => {
+        await page.waitForTimeout(1200);
+        await screens(
+          page,
+          async () => {
+            for (const [kind, line] of await read(page, { desk })) quiet(kind, line);
+          },
+          2,
+        );
+      });
+    }
+  },
+};
+
+// the pages that belong to no world
+async function shared(b, desk) {
+  const start = Date.now();
+  for (const [path, size] of ['/plain/', '/worlds/', '/about/'].flatMap((p) => [
+    [p, 'desktop'],
+    [p, 'phone'],
+  ])) {
+    const fault = (kind, what) => say({ world: 'site', kind, where: `${path}, ${size}`, what });
+    await visit(b, now + path, { size }, fault, async (page) => {
+      await page.waitForTimeout(800);
+      if (size === 'desktop') await names(page, fault);
+      await screens(page, async () => {
+        for (const [kind, what] of await read(page, { desk })) fault(kind, what);
+      });
+    });
+  }
+  say({ world: 'site', done: true, seconds: Math.round((Date.now() - start) / 1000) });
+}
+
+function plan(quick) {
+  const first = [
+    ['stops', 'desktop'],
+    ['stops', 'phone'],
+  ];
+  if (quick) return first;
+  return [
+    ...first,
+    ...Object.keys(SIZES)
+      .filter((s) => s !== 'desktop' && s !== 'phone')
+      .map((s) => ['stops', s, LAYOUT]),
+    ['lists', 'desktop'],
+    ['lists', 'phone'],
+    ['plain', 'without a script', { script: false }],
+    ['plain', 'without a script on a phone', { script: false, size: 'phone' }],
+    ['plain', 'without 3D', { flat: true }],
+    ['still'],
+    ['keyboard'],
+    ['hands', 'today’s words', now],
+    ['hands', 'other words', many],
+    ['hands', 'one of everything', few],
+    ['hands', 'without apps', none],
+    ['inside', 'desktop'],
+    ['inside', 'phone'],
+  ];
+}
+
+// One browser, and an empty page in it for looking at pictures. It is started again when it dies.
+async function start() {
+  const b = await browser();
+  return { b, desk: await b.newPage() };
+}
+
+// Runs one round. When the browser dies in the middle, once more in a new one.
+async function round(with_, what, name, fault, how) {
+  try {
+    await rounds[what]({ name, fault, ...with_.at }, ...how);
+  } catch (e) {
+    if (!GONE.test(e.message)) throw e;
+    with_.at = await start();
+    await rounds[what]({ name, fault, ...with_.at }, ...how);
+  }
+}
+
+async function world(name, with_) {
+  const seen = new Set();
+  const began = Date.now();
+  for (const [what, ...how] of plan(job.quick)) {
+    if (job.rounds && !job.rounds.includes(what)) continue;
+    const fault = (kind, says, where = [what, how[0]].filter((x) => typeof x === 'string').join(', ')) => {
+      if (seen.has(kind + says)) return; // said once, at the first place it shows
+      seen.add(kind + says);
+      say({ world: name, kind, where, what: says });
+    };
+    const t = Date.now();
+    await round(with_, what, name, fault, how);
+    if (job.slow)
+      say({ world: name, took: `${what} ${how[0] ?? ''}`, s: Math.round((Date.now() - t) / 1000) });
+  }
+  say({ world: name, done: true, seconds: Math.round((Date.now() - began) / 1000) });
+}
+
+// Each worker has a browser of its own, so that one that dies takes nothing else with it.
+const left = [...job.names];
+async function worker(first) {
+  const with_ = { at: await start() };
+  if (first && job.shared) await shared(with_.at.b, with_.at.desk);
+  for (let name; (name = left.shift()); ) {
+    try {
+      await world(name, with_);
+    } catch (e) {
+      say({ world: name, broke: e.message.split('\n')[0].slice(0, 160) });
+      with_.at = await start();
+    }
+  }
+  await with_.at.b.close().catch(() => {});
+}
+
+await Promise.all(Array.from({ length: job.atOnce || 1 }, (_, i) => worker(!i)));

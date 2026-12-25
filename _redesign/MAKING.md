@@ -1,0 +1,50 @@
+# Making a world
+
+A world is the whole site in one look: the same words, somewhere else. These are the rules all of them keep. To have one made for you, tell any assistant: "Read `_redesign/MAKING.md`, run `_redesign/_tools/worlds new <name>`, and turn it into <your idea>."
+
+## The idea
+
+- **One idea that no other world has.** Look at them all first: `worlds see`, then `/worlds/`. If the new one is an old one in other colours, find another idea.
+- **It's a place where something happens**, not a page with a picture behind it. The name is made of what the world is made of. Things move for a reason, and there is something to touch at every stop.
+- **Everything is code.** No photos, no models, no recordings, nothing from another site. The only files are typefaces, each with its licence beside it, and `og.jpg`, the picture for shared links.
+
+## The words
+
+- **His words come from the data.** In the page: `{{ t.bio }}`, `{{ k.short }}`. In a scene: `import words, { cast, tiles } from './words.js'`. Never type a name, a number, a job or an app into a world.
+- **The scene's words are set apart.** What to touch or what to look at goes in `<p class="aside">` or `<p class="aside look">`, one short sentence, in another colour or face than his words. The scene never says "I", "me" or "my".
+- **Lists grow.** A world must look right with one post and with twelve, with one talk and with six, and with titles of 90 characters.
+- Plain sentences. No long dashes. No email address anywhere.
+
+## The studio
+
+- **All the apps are there**, the featured one first, one at a time. `apps:` in `look.yml` names the way one gives way to the next. The scene changes too: `apps.on(…)` in `apps.js` tells it when, and `marks.js` gives each app's picture as an outline to build. Next year there will be other apps, so nothing may depend on which they are.
+- **The word game's letters** come from `tiles` in `words.js`: two to eight of them, or none. Every world has a pair of words of its own, `pair:` in `look.yml`. With a game that spells nothing, or no app at all, there must be no hole and no error.
+- **Botch and Fetch belong to the studio.** Botch is a small orange robot: a big round head that is mostly a dark screen, two tall pale eyes, one bent antenna. Fetch is his dog, ivory and dark teal: a small screen, one floppy ear, an orange collar, a tail of bent wire. Make them out of what your world is made of. They're big, they're busy with something that belongs there, and they answer when somebody presses. Their names come from `cast`.
+
+## How it looks and sounds
+
+- **A typeface of its own**, two families at most: `worlds font <name> "<Family>"`. Easy to read at 16 px.
+- **Text is 13.5 px or more** at every size of window, stands out from what is behind it (4.5 to 1), and is never cut off or covered.
+- **A tune of its own** in `tune.js`: a melody, a bass, a harmony that moves, 45 seconds before it comes round again. Nothing taken from a piece that exists. What a visitor does makes the sound of what it's made of. Nothing is heard until somebody asks.
+
+## For everybody
+
+- Without a script and without 3D it's a plain page with all the words. With less movement asked for, nothing moves by itself.
+- The Tab key reaches everything, in order, and shows where it is.
+- It runs well on a phone. The first picture comes within 2.5 seconds on a computer and 4 on a phone. The other budgets are in `_tools/budgets.json`.
+
+## The code
+
+- One file, one job, and a line at the top that says which. Functions you can see whole on a screen. Numbers that matter have a name, at the top.
+- No leftovers. If nothing loads a file, `worlds shrink` finds it.
+- What every world needs is in `_base/`, what 3D worlds need is in `_kit/`. Change those only for all of them.
+
+## The way there
+
+1. `worlds new mill` (or `--flat`, or `--like library`). It runs at once and passes every check.
+2. `worlds see mill`, and leave it open. Save a file, reload the page.
+3. Make the first picture and the studio's stop before anything else. If those two don't make you want to see the rest, change the idea.
+4. Look at every stop yourself, on a computer and on a phone. A check can say that text is readable. It can't say that a picture is good.
+5. `worlds picture mill`, then describe that picture in `og_alt`.
+6. `worlds check mill`, then `worlds time mill`.
+7. Commit the folder. `worlds put` puts it into the site.

@@ -1,0 +1,164 @@
+// Opens a browser and pages in it, and keeps what goes wrong while a page is open.
+import process from 'node:process';
+export const SIZES = {
+  desktop: { width: 1280, height: 800 },
+  laptop: { width: 1440, height: 900 },
+  big: { width: 1920, height: 1080 },
+  phone: { width: 390, height: 844, phone: true },
+  'small phone': { width: 360, height: 640, phone: true },
+  'low phone': { width: 375, height: 667, phone: true },
+};
+
+const GET = 'Get it with: cd _redesign/_tools && npm install && npx playwright install chromium';
+
+export async function browser() {
+  const { chromium } = await import('playwright').catch(() => {
+    console.error('Playwright is missing. ' + GET);
+    process.exit(3);
+  });
+  // Linux without a graphics card draws in software; a Mac uses its own card
+  const soft = [
+    '--use-gl=angle',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
+  ];
+  const args = process.platform === 'darwin' ? ['--use-angle=metal'] : soft;
+  return chromium.launch({ args }).catch((e) => {
+    console.error(
+      /Executable doesn't exist/.test(e.message)
+        ? 'The browser for the checks is missing. ' + GET
+        : e.message,
+    );
+    process.exit(3);
+  });
+}
+
+// what a page says that isn't about the page
+const NOISE = /GPU stall|ReadPixels|GL Driver|swiftshader|software WebGL|ERR_ABORTED/i;
+
+// what Playwright says when the browser itself is gone, mostly because the computer has no memory left
+export const GONE = /crashed|has been closed|Failed to find context|Target closed|Protocol error/i;
+
+// Opens an address and hands the page to `use`. Whatever breaks on the way goes to `fault`.
+export async function visit(
+  b,
+  url,
+  { size = 'desktop', script = true, still = false, flat = false },
+  fault,
+  use,
+) {
+  const { phone, ...viewport } = SIZES[size];
+  const context = await b.newContext({
+    viewport,
+    isMobile: !!phone,
+    hasTouch: !!phone,
+    javaScriptEnabled: script,
+    reducedMotion: still ? 'reduce' : 'no-preference',
+  });
+  const page = await context.newPage();
+  const home = new URL(url).origin;
+  page.on('pageerror', (e) => fault('error', e.message.slice(0, 200)));
+  page.on('console', (m) => {
+    if (['error', 'warning'].includes(m.type()) && !NOISE.test(m.text()))
+      fault('console', m.text().slice(0, 200));
+  });
+  page.on('response', (r) => r.status() >= 400 && fault('missing file', new URL(r.url()).pathname));
+  await context.route(
+    (u) => u.origin !== home && /^http/.test(u.protocol),
+    (route) => {
+      fault('other sites', 'the page asks for ' + route.request().url().slice(0, 120));
+      route.abort();
+    },
+  );
+  if (flat) await context.addInitScript(without3d);
+  try {
+    await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+    return await use(page);
+  } catch (e) {
+    if (GONE.test(e.message)) throw e; // that's the browser, not the page: whoever called may try again
+    fault('error', e.message.split('\n')[0].slice(0, 200));
+  } finally {
+    await context.close().catch(() => {});
+  }
+}
+
+function without3d() {
+  delete globalThis.WebGL2RenderingContext;
+  delete globalThis.WebGLRenderingContext;
+  for (const C of [HTMLCanvasElement, globalThis.OffscreenCanvas]) {
+    const get = C.prototype.getContext;
+    C.prototype.getContext = function (kind, ...more) {
+      return /webgl|webgpu/.test(kind) ? null : get.call(this, kind, ...more);
+    };
+  }
+}
+
+/* ---- going through a world ---- */
+// With ?u= a world holds still at one stop, and says in the title when it is there.
+export const held = (base, name, u = 0, warm = 2) => `${base}/looks/${name}/?u=${u}&warm=${warm}`;
+export const ready = (page, ms = 120000) =>
+  page
+    .waitForFunction(() => / ready$/.test(document.title), null, { timeout: ms })
+    .then(
+      () => true,
+      () => false,
+    );
+
+// Waits until nothing fades or slides any more, for three seconds at most.
+const calm = async (page, ms = 300) => {
+  await page.waitForTimeout(ms);
+  await page
+    .waitForFunction(
+      () => !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === 'running'),
+      null,
+      { timeout: 3000 },
+    )
+    .catch(() => {});
+};
+
+// Calls `at(stop)` at every stop of a world that is held still.
+export async function stops(page, at) {
+  let before = -1;
+  for (let u = 0; u < 26; u++) {
+    if (u && !(await go(page, u, before))) return u;
+    before = await page.evaluate(() => scrollY);
+    await at(u);
+  }
+  return 26;
+}
+
+async function go(page, u, before) {
+  const moved = await page.evaluate(
+    (u) => window.photograph && Promise.resolve(window.photograph(u, 4)).then(() => true),
+    u,
+  );
+  await calm(page, 500);
+  if (moved && (await page.evaluate(() => scrollY)) > before) return true;
+  // this one doesn't scroll the page by itself: go to that part of it
+  const there = await page.evaluate((u) => {
+    const named = [...document.querySelectorAll('.stop')];
+    const part = (
+      named.length > 2 ? named : [...document.querySelectorAll('main > *, main > div > section')]
+    )[u];
+    if (!part) return false;
+    const r = part.getBoundingClientRect();
+    scrollTo({ top: scrollY + r.top + Math.max(0, r.height - innerHeight) / 2, behavior: 'instant' });
+    return true;
+  }, u);
+  if (there) await calm(page, 700);
+  return there && (await page.evaluate(() => scrollY)) > before;
+}
+
+// Goes down an ordinary page, one screen at a time.
+export async function screens(page, at, most = 12) {
+  for (let i = 0; i < most; i++) {
+    const more = await page.evaluate((i) => {
+      scrollTo({ top: i * innerHeight * 0.9, behavior: 'instant' });
+      return (i + 1) * innerHeight * 0.9 < document.documentElement.scrollHeight - innerHeight * 0.1;
+    }, i);
+    await page.waitForTimeout(250);
+    await at(i);
+    if (!more) return;
+  }
+}

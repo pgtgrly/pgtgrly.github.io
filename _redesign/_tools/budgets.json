@@ -1,0 +1,5 @@
+{
+  "desktop": { "first": 2.5, "fps": 55, "worst": 50, "triangles": 1500000, "download": 1500000 },
+  "phone": { "first": 4, "fps": 40, "worst": 80, "triangles": 600000, "download": 1500000 },
+  "files": { "picture": 300000, "font": 60000, "fonts": 160000 }
+}

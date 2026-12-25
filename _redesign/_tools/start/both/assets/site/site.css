@@ -1,0 +1,221 @@
+/* How the words look and where they stand. The picture is behind them on one canvas that stays put.
+   CHANGE FIRST: the colours and the typeface in :root. Text needs 13.5 px and a contrast of 4.5 wherever it stands. */
+:root {
+  --bg: #e9e2d5; /* seen before the picture is there, without 3D and without a script. The same as `theme_color` in look.yml */
+  --ink: #221c16;
+  --link: #8a2f0c;
+  --focus: #221c16;
+  --paper: #fffaf0; /* what the words stand on */
+  --soft: #5a4d3f; /* asides, dates and places */
+  --body: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --head: var(--body);
+  --head-w: 700;
+  --exits-ink: var(--ink);
+}
+.front {
+  overflow-x: clip;
+  background: var(--bg);
+}
+.world {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.lit .world {
+  opacity: 1;
+}
+
+/* ---- the stops ---- */
+/* Each is taller than the window, so there is time to look. Its words stay in view while it passes. */
+.stop {
+  position: relative;
+  min-height: 150svh;
+  padding: 0 var(--gutter);
+  pointer-events: none; /* a touch beside the words goes to the picture */
+}
+.stop :is(a, button, .card) {
+  pointer-events: auto;
+}
+.top {
+  display: flex;
+  gap: 1.4rem;
+  padding-top: 1.2rem;
+}
+.top a {
+  font-weight: 700;
+  text-decoration: none;
+}
+.top a:hover {
+  text-decoration: underline;
+}
+.card {
+  position: sticky;
+  top: 16svh;
+  width: min(25rem, 100%);
+  margin-top: 22svh;
+  padding: 1.4rem 1.6rem 1.5rem;
+  background: var(--paper);
+  border-radius: 4px;
+  line-height: 1.45;
+}
+[data-side='right'] .card {
+  margin-left: auto;
+}
+.js .hail .card {
+  margin-top: calc(100svh - 14rem);
+  top: calc(100svh - 14rem);
+}
+/* the name is in the picture: here it is for people who listen to the page */
+.lit h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- the words ---- */
+h1 {
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 1;
+}
+.card h2 {
+  font-size: 1.6rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.card h3 {
+  font-size: 1.2rem;
+}
+.card :is(p, ul, ol, .apps) {
+  margin-top: 0.7rem;
+}
+.card > :first-child {
+  margin-top: 0;
+}
+.card :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.card li + li {
+  margin-top: 0.6rem;
+}
+.card li span {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--soft);
+}
+.card a {
+  color: var(--link);
+  font-weight: 700;
+}
+.lead {
+  font-size: 1.2rem;
+}
+/* what the scene says, not him: it must be told apart at a glance */
+.card .aside {
+  --aside-size: 0.9rem;
+  font-style: italic;
+  color: var(--soft);
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+.ways li + li {
+  margin: 0;
+}
+.outs a {
+  margin-right: 1rem;
+}
+[data-bang] {
+  font: inherit;
+  font-weight: 700;
+  padding: 0.55rem 1.1rem;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  border-radius: 4px;
+}
+[data-bang]:hover {
+  background: var(--link);
+}
+html:not(.lit) [data-bang] {
+  display: none; /* there is nothing to set off without the picture */
+}
+
+/* ---- without the picture the stops are a plain page ---- */
+html:not(.js) .stop,
+html:not(.js) .card {
+  position: static;
+  min-height: 0;
+  margin: 1.5rem 0 0;
+}
+html:not(.js) h1 {
+  margin-top: 1.5rem;
+}
+html:not(.js) .aside {
+  display: none; /* there is nothing to touch */
+}
+
+/* ---- phones: the words along the bottom, the picture above them ---- */
+@media (max-width: 40rem) {
+  .stop {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .top {
+    position: absolute;
+    top: 0;
+    left: var(--gutter);
+    right: var(--gutter);
+    padding-top: 2.6rem; /* under the two small links */
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+  .js .stop .card {
+    top: auto;
+    bottom: 1rem;
+    margin: 50svh 0 1rem;
+    padding: 1rem 1.1rem 1.1rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .js .hail {
+    min-height: 100svh;
+  }
+  .card h2 {
+    font-size: 1.3rem;
+  }
+  .card h3 {
+    font-size: 1.05rem;
+  }
+  .card :is(p, ul, ol, .apps) {
+    margin-top: 0.4rem;
+  }
+  html:not(.js) .top {
+    position: static;
+  }
+}
+/* the button goes beside the arrows, as long as there are few enough apps to leave room for it */
+@media (min-width: 24rem) and (max-width: 40rem) {
+  .one-by-one:has(.apps-nav):not(:has([data-app='4'])) ~ .bang {
+    margin-top: -2.5rem;
+    text-align: right;
+  }
+  .bang [data-bang] {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world {
+    transition: none;
+  }
+}
