@@ -369,6 +369,10 @@ html.js {
 .tools [hidden] {
   display: none !important;
 }
+/* the hint keeps to three lines, clear of the pads below it */
+html:not(.tall) .how {
+  --aside-w: 46ch;
+}
 /* the main line, small: six pads you can jump to */
 .line {
   position: fixed;
