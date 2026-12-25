@@ -374,13 +374,17 @@ function step(dt) {
 }
 function keys() {
   const li = $$('.keys li');
-  if (!li.length || !w?.cam || w.at.key !== 'links') return;
+  if (!li.length || !w?.cam || w.at.key !== 'links' || !root.classList.contains('lit')) return;
   const F = w.at.F;
+  // out of the row first: moved while still in it, they stick out to the right and a phone zooms out
+  li[0].parentElement.classList.add('set');
   li.forEach((e, i) => {
     const [x, y] = w.toScreen(F.at[0] + (i - 2) * F.gap, F.at[1] - 0.78, 0);
     e.style.transform = `translate(-50%, 0) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
   });
-  li[0].parentElement.classList.add('set');
+  // the way to the other worlds goes in a row of its own under them
+  $('.outs').style.top =
+    `${(w.toScreen(F.at[0], F.at[1] - 0.78, 0)[1] + li[0].offsetHeight * 1.3).toFixed(1)}px`;
 }
 function camera(dt) {
   const k = 1 - Math.exp(-dt * 2.5),
@@ -433,8 +437,8 @@ function frame(now) {
       stillAt = st.key;
       dirty = false;
       w.draw();
-      keys();
       lit();
+      keys();
     }
     return;
   }
@@ -474,11 +478,12 @@ const run = (n) => {
     camera(0.05);
   }
   w.draw();
-  keys();
   lit();
+  keys();
   return 'ok';
 };
 function pinned(u, warm) {
+  measure();
   scrollTo({ top: yOf(u), behavior: 'instant' });
   const k = ORDER[clamp(Math.round(u), 0, 5)],
     st = w.go(k);
@@ -488,8 +493,8 @@ function pinned(u, warm) {
   if (STILL) {
     settle(st);
     w.draw();
-    keys();
     lit();
+    keys();
     return;
   }
   return run(warm);
@@ -536,6 +541,7 @@ async function begin() {
   if (PIN) {
     const k = $('.keys');
     if (k) k.style.transition = 'none';
+    await D.fonts?.ready;
     pinned(+Q.get('u'), +(Q.get('warm') || 40));
     window.photograph = pinned;
     D.title = title + ' ready';

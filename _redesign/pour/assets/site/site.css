@@ -285,6 +285,23 @@
   left: 0;
   top: 0;
 }
+.outs {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem 1.6rem;
+  margin: 0;
+}
+.lit .outs {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.outs a {
+  padding: 0.5rem 0.4rem;
+  color: #ffd9cf;
+  text-decoration-color: #ff5b49;
+  text-underline-offset: 0.25em;
+}
 .keys a {
   display: block;
   padding: 0.5rem 0.8rem;
