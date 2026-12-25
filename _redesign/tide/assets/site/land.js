@@ -7,6 +7,8 @@ import { distance, write } from './kit/strokes.js';
 import { solid } from './kit/letters.js';
 import { bomb, BRAND } from './kit/studio.js';
 import { WHEN } from './time.js';
+// foam: torn lace, thick where there is a lot of it and threads where there is little
+const LACE = 'float lace(vec2 p,float t,float k){if(k<.004)return 0.;p+=(vec2(wn(vec3(p*.55,t*.3)),wn(vec3(p*.55+17.,t*.3)))-.5)*2.6;float big=wn(vec3(p*.33,t*.2)),a=0.,b=.533;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<4;i++){a+=b*(1.-abs(wn(vec3(p,t*.5+float(i)))*2.-1.));p=r*p*2.07+3.1;b*=.5;}float lo=mix(.9,.38,clamp(k*(.45+1.1*big),0.,1.));return smoothstep(lo,lo+.2,a)*smoothstep(0.,.2,k);}\n';
 
 export const H = 12.5, SPOT = { bomb: [53, 6], blocks: [53, 19] }; // one square, which belongs to the studio
 const wet = (x, z) => { const a = x + Math.sin(z * .11) * 3, b = z + Math.cos(x * .09) * 3; return Math.abs(b - 21.5 - 9 * Math.sin(a * .045 + 1.2) - 5 * Math.sin(a * .11)); }; // about how far the river is
@@ -23,7 +25,9 @@ export function build(w, time) {
 
   /* the ground: near it is even, far away it runs out to hills */
   const far = t => Math.sign(t) * (Math.abs(t) * 78 + 760 * Math.abs(t) ** 7), G = Math.round(190 * (D < 1 ? .7 : 1)), land = sheet(G, G, (i, j) => { const x = far(i * 2 - 1), z = far(j * 2 - 1) - 14, r = Math.hypot(x, z + 14), up = smooth(95, 330, r); return [x, up * (10 + 58 * Math.max(0, fbm(x * .006 + 3, z * .006, 1.7) + .1) * smooth(110, 420, r) * 1.6) * (z > 60 ? .3 : 1) - up * 9, z]; }); { const n = land.attributes.normal; if (n.getY(0) < 0) { const I = land.index.array; for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; } land.computeVertexNormals(); }
-  const ground = mesh(land, stuff(soil, { map: 'flat', scale: .085, vary: .22, key: 'land', uniforms: { ...uni, uBomb: { value: V(SPOT.bomb[0], 0, SPOT.bomb[1]) } }, vhead: WHEN, vert: 'transformed.y+=when(position.xz).b*1.6;', head: WHEN + `uniform vec3 uBomb;
+  const ground = mesh(land, stuff(soil, { map: 'flat', scale: .085, vary: .22, key: 'land', uniforms: { ...uni, uBomb: { value: V(SPOT.bomb[0], 0, SPOT.bomb[1]) } }, vhead: WHEN, vert: 'transformed.y+=when(position.xz).b*1.6;', head: WHEN + LACE + `uniform vec3 uBomb;
+// sunlight gathered by waves into a moving net on the sea floor
+float net(vec2 uv,float t){vec2 p=mod(uv*6.2832,6.2832)-250.,i=p;float c=1.;for(int n=0;n<4;n++){float k=t*(1.-3.5/float(n+1));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)/.005),p.y/(cos(i.y+k)/.005)));}c=1.17-pow(c/4.,1.4);return min(pow(abs(c),8.),1.6);}
 vec3 streets(vec2 p,out float road){vec2 q=p/5.2,g=abs(fract(q)-.5),i=floor(q);float m=max(g.x,g.y);road=smoothstep(.405,.425,m);vec3 l=vec3(0.);float lane=g.x>g.y?1.:0.;float al=lane>.5?p.y:p.x,ln=lane>.5?floor(q.x+.5):floor(q.y+.5),sd=lane>.5?fract(q.x)-.5:fract(q.y)-.5;float dir=sd>0.?1.:-1.;float v=fract(al*.11*dir-uT*(.16+.1*hs(vec2(ln,4.)))+hs(vec2(ln,dir)));float car=smoothstep(.05,.0,abs(v-.5))+smoothstep(.03,.0,abs(v-.12));float w=smoothstep(.02,.0,abs(abs(sd)-.462)-.006);l+=(dir>0.?vec3(1.,.86,.6):vec3(1.,.12,.05))*car*w*4.;float lamp=smoothstep(.16,.0,length(vec2(fract(al/2.6)-.5,(m-.42)*4.)));l+=vec3(1.,.55,.2)*lamp*road*.9;return l;}`,
     extra: `{vec4 t4=when(W.xz+(wn(W*.9)-.5)*1.6);float a=t4.r,I=eIce(a),M=eMead(a),C=eCity(a),N=eNight(a),L=eGlass(a),Z=eSea(a),sum=I+M+C+L+Z+1e-3;float road;vec3 lit=streets(W.xz,road);float b1=wn(W*.16),b2=wn(W*.55+7.);
 float crack=smoothstep(.05,.0,abs(wn(W*.22+3.)-.5))+.7*smoothstep(.06,.0,abs(wn(W*.61)-.5));vec3 ice=mix(vec3(.66,.83,.95),vec3(.93,.97,1.),smoothstep(.35,.7,b1))*(1.-.42*min(crack,1.)*vec3(1.,.62,.32));
@@ -34,13 +38,13 @@ vec3 sea=mix(vec3(.004,.03,.05),vec3(.01,.09,.11),b1);
 vec3 base=(ice*I+mead*M+city*C+gls*L+sea*Z)/sum;c=c*base;rough=mix(rough,.16,I*(1.-min(crack,1.)));rough=mix(rough,.12,clamp(canal*(C+M),0.,1.));rough=mix(rough,.09,Z);
 if(Z>.01){vec2 q=W.xz;vec3 wv=vec3(0.);for(int i=0;i<4;i++){float f=.35*pow(1.9,float(i)),an=float(i)*1.7+.6;vec2 dd=vec2(cos(an),sin(an));float ph=dot(q,dd)*f+uT*(.7+.35*float(i))+wn(W*.2)*4.;wv.xz+=dd*cos(ph)*.055/(1.+float(i)*.35);}n=normalize(mix(n,vec3(-wv.x,1.,-wv.z),Z));}
 if(I>.01)n=normalize(mix(n,vec3(0.,1.,0.),.55*I));if(canal*(M+C)>.01){float rp=sin(W.x*2.1+uT*1.6+b2*9.)*.05+sin(W.x*4.7-W.z*1.9+uT*2.3)*.03;n=normalize(mix(n,vec3(rp,1.,rp*.6),canal*(M+C)));}
-c*=mix(vec3(1.),day(a)*mix(vec3(1.),vec3(.55,.75,1.4),N),1.);glow+=lit*N*(1.-canal);glow+=vec3(.1,.5,.6)*Z*smoothstep(.62,.86,wn(vec3(W.x*1.8,uT*.12,W.z*1.8)))*.5;
+c*=mix(vec3(1.),day(a)*mix(vec3(1.),vec3(.55,.75,1.4),N),1.);glow+=lit*N*(1.-canal);if(Z>.01){vec2 nw=W.xz+vec2(wn(W*.11),wn(W*.11+9.))*9.;float nt=net(nw*.043,uT*.5+3.)*.75+net(nw.yx*.071+.3,uT*.42+8.)*.35;glow+=Z*(vec3(.004,.045,.065)*(.5+b1)+vec3(.10,.62,.66)*nt*(.35+.75*b1)*.62);}
 float bd=length(W.xz-uBomb.xz),late=smoothstep(1.7,2.2,a);vec3 disc=bd<8.1?vec3(1.,.13,.012):vec3(.88,.84,.74);float pl=smoothstep(9.5,9.35,bd)*late*(1.-Z);c=mix(c,disc*mix(1.,.42,N)*(.85+.3*b2),pl);glow*=1.-pl;glow+=vec3(1.,.35,.08)*exp(-bd*.13)*.32*N;
-float fo=t4.g*(.55+.75*wn(vec3(W.xz*3.2,uT*1.2)))*smoothstep(.3,.62,wn(vec3(W.xz*1.4,uT*.6))+t4.g*.35);c=mix(c,vec3(1.),clamp(fo,0.,1.)*.5);glow+=mix(vec3(1.,.93,.78),vec3(.65,.9,1.),step(2.5,a))*fo*mix(.42,1.5,1.-day(a));}` }), { cast: false }); S.add(ground); out.ground = ground;
+float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);c=mix(c,vec3(1.),clamp(fo,0.,1.)*.5);glow+=mix(vec3(1.,.93,.78),vec3(.65,.9,1.),step(2.5,a))*fo*mix(.42,1.5,1.-day(a));}` }), { cast: false }); S.add(ground); out.ground = ground;
 
   /* the name, which is in every age */
   const text = solid(['PRANAV', 'GARG'], { height: H, weight: .145, depth: .46, bevel: .014, gap: .33, lead: 1.42, steps: 1 }), body = join(text.letters.map(l => l.g)); body.rotateX(-Math.PI / 2); body.translate(0, H * .23, 0); out.box = text.box; out.high = H * .46;
-  const name = mesh(body, stuff(fine, { scale: .16, vary: .12, key: 'name', uniforms: uni, vhead: WHEN, vert: 'transformed.y+=when(position.xz).b*1.2;', head: WHEN, extra: `{vec4 t4=when(W.xz+(wn(W*1.3)-.5)*.9);float a=t4.r,I=eIce(a),M=eMead(a),C=eCity(a),N=eNight(a),L=eGlass(a),Z=eSea(a),sum=I+M+C+L+Z+1e-3,up=smoothstep(.4,.75,G.y),h=W.y/${(H * .46).toFixed(2)};float b1=wn(W*.7),b2=wn(W*2.3);vec2 sd=vec2(abs(G.x)>abs(G.z)?W.z:W.x,W.y);
+  const name = mesh(body, stuff(fine, { scale: .16, vary: .12, key: 'name', uniforms: uni, vhead: WHEN, vert: 'transformed.y+=when(position.xz).b*1.2;', head: WHEN + LACE, extra: `{vec4 t4=when(W.xz+(wn(W*1.3)-.5)*.9);float a=t4.r,I=eIce(a),M=eMead(a),C=eCity(a),N=eNight(a),L=eGlass(a),Z=eSea(a),sum=I+M+C+L+Z+1e-3,up=smoothstep(.4,.75,G.y),h=W.y/${(H * .46).toFixed(2)};float b1=wn(W*.7),b2=wn(W*2.3);vec2 sd=vec2(abs(G.x)>abs(G.z)?W.z:W.x,W.y);
 vec3 ice=mix(mix(vec3(.3,.58,.82),vec3(.8,.92,1.),h*.7+b1*.35),vec3(.84,.93,1.),up);
 vec3 mead=mix(mix(vec3(.50,.36,.22),vec3(.96,.92,.82),smoothstep(.0,.5,h+(b1-.5)*.4)),vec3(1.,.965,.88),up);mead=mix(mead,vec3(.16,.27,.06),(1.-up)*smoothstep(.16,.02,h+(b2-.5)*.2));mead*=1.-.16*(1.-up)*smoothstep(.4,.6,sin(sd.y*7.+b1*3.));
 vec2 wi=vec2(sd.x*1.15,sd.y*1.75),wf=fract(wi),wc=floor(wi);float pane=step(.16,wf.x)*step(wf.x,.84)*step(.22,wf.y)*step(wf.y,.86);vec3 city=mix(vec3(.86,.7,.52),mix(vec3(.1,.24,.27),vec3(.7,.42,.25),step(.8,hs(wc))),pane*(1.-up));vec2 tg=W.xz*.72,tf_=abs(fract(tg)-.5);float bed=step(max(tf_.x,tf_.y),.33)*step(.72,hs(floor(tg)));city=mix(city,mix(vec3(.88,.76,.6),vec3(.16,.42,.22),bed),up);
@@ -49,7 +53,7 @@ c=c*(ice*I+mead*M+city*C+gls*L+sea*Z)/sum;c*=mix(day(a),1.,0.);rough=mix(rough,.
 vec3 V_=normalize(cameraPosition-W);float fr=pow(1.-max(dot(V_,n),0.),3.);
 glow+=N*mix(vec3(1.,.62,.27)*pane*step(.36,hs(wc+3.))*(.5+1.2*hs(wc+9.))*(.2+.8*(1.-up)),vec3(1.,.8,.52)*(.52+.62*smoothstep(.36,.3,max(tf_.x,tf_.y))),up)*mix(.95,1.,up);
 glow+=L*(.5+.5*cos(6.283*(fr*1.6+W.y*.12+vec3(0.,.33,.67))))*(fr*.8+.03)*vec3(.7,1.,.95);glow+=Z*(up*vec3(.5,.95,1.)*(.5+.2*sin(uT*.8+W.x*.15))+(1.-up)*vec3(.05,.8,.9)*exp(-W.y*1.4)*.8);
-float fo=t4.g*smoothstep(.25,.6,wn(vec3(W.xz*2.4,uT))+t4.g*.3);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.2,1.-day(a));o=mix(o,1.,.3);}` })); name.frustumCulled = false; S.add(name); out.name = name;
+float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.2,1.-day(a));o=mix(o,1.,.3);}` })); name.frustumCulled = false; S.add(name); out.name = name;
   const ink = distance(text.text.strokes), clear = (x, z) => ink(x, -z) - .145 * H;
 
   /* a city, planted on its streets */
