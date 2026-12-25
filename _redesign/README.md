@@ -177,7 +177,7 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | `murmur` | A flock at dusk that writes every word on the page. | Your pointer is a falcon. |
 | `scope` | One beam of light draws everything, and the sound is the same signal. | Turn the knobs, play notes, draw on the glass, play tennis. |
 | `powder` | One sheet of falling grains with real chemistry: the name in wood, ice, wax, sandstone, leaves and glass over a lake of lava, and chambers below that everything falls through. | Pour sand, water, oil, lava, acid, seeds, powder, fire or frost anywhere, also on Botch and Fetch, who turn into it; tilt the page, light the fuse, wait for Fetch to dig up the late letters, and see at the bottom what you poured. |
-| `kinegram` | Plaster discs that come alive at the right speed. | Drag, flick or hold one, and change its speed. |
+| `kinegram` | Plaster discs that come alive at the right speed. | Drag, flick or hold one, change its speed, or switch the strobe off. Turn Botch and Fetch backwards, stop at either word, set the bombs off. |
 | `fireworks` | A display over a river city, like a long exposure, with a crowd on the bank. | Type a word and it goes up. Tap for a shell, drag for a sparkler. |
 | `soap` | An old wash house in the early morning, where soap films hang in the window light with their colours worked out from the physics. | Stir a film, blow a bubble, pull the rings apart. |
 | `ascii` | A seaside place you walk through, typed live from your own blog. | Walk with W, A, S and D, read the walls, bring rain or night, follow the cat. |
