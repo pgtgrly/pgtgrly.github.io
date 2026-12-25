@@ -1,0 +1,8 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Linden Hill';
+  src: url('/assets/site/type/linden-hill-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

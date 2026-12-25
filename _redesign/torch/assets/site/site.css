@@ -1,0 +1,555 @@
+/* Everything written here is limewash on a dark wall: one old book face, one bone colour, and the scene's own notes in the red-yellow of ochre. */
+:root {
+  --bone: #f3e7cd;
+  --dim: #cdb995;
+  --ochre: #e6a45a;
+  --head: 'Linden Hill', 'Iowan Old Style', Palatino, Georgia, serif;
+  --body: var(--head);
+  --edge: clamp(1.4rem, 3.2vw, 3.4rem);
+  --aside-ink: var(--ochre);
+  --aside-mark: var(--ochre);
+  --aside-size: 1.12rem;
+  --aside-gap: 1.9rem;
+  --aside-w: 26rem;
+  /* the two ways out, a second line under the menu */
+  --exits-top: 2.7rem;
+  --exits-side: var(--edge);
+  --exits-ink: var(--dim);
+  --exits-halo: 0 0 0.5em rgb(20 10 4 / 0.9);
+}
+body.front {
+  margin: 0;
+  background: #080504;
+  color: var(--bone);
+  font: 1.3rem/1.42 var(--body);
+}
+.front h1,
+.front h2,
+.front h3 {
+  font-weight: 400;
+  line-height: 1.06;
+  margin: 0;
+  letter-spacing: -0.005em;
+}
+.front a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(230 164 90 / 0.75);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+.front a:hover {
+  color: #ffd89a;
+  text-decoration-color: currentColor;
+}
+.front :focus-visible {
+  outline: 2px solid #ffd89a;
+  outline-offset: 0.3em;
+  border-radius: 2px;
+}
+.tomb {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.ready .tomb {
+  opacity: 1;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.top {
+  position: fixed;
+  z-index: 3;
+  top: 1.35rem;
+  right: var(--edge);
+  display: flex;
+  gap: 1.8rem;
+  font-size: 1.2rem;
+}
+.tools {
+  position: fixed;
+  z-index: 3;
+  left: var(--edge);
+  bottom: 1.3rem;
+}
+.front button {
+  font: inherit;
+  font-size: 1.1rem;
+  color: var(--bone);
+  background: rgb(10 6 4 / 0.62);
+  border: 1px solid rgb(230 164 90 / 0.6);
+  border-radius: 3px;
+  padding: 0.38em 0.85em 0.42em;
+  cursor: pointer;
+}
+.front button:hover {
+  background: rgb(120 58 20 / 0.62);
+  color: #ffe2b0;
+}
+
+/* a long walk, one room after another. The words wait at the right, over the dark */
+.stop {
+  position: relative;
+  padding: 3rem var(--edge);
+}
+.words p {
+  margin: 0.7rem 0 0;
+}
+.words h2 {
+  font-size: clamp(2.3rem, 3.4vw, 3.3rem);
+}
+.words h3 {
+  font-size: 1.9rem;
+}
+.words .big {
+  font-size: clamp(1.75rem, 2.35vw, 2.35rem);
+  line-height: 1.17;
+}
+.words .apps {
+  margin-top: 1.5rem;
+}
+.words ul,
+.words ol {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+}
+.words li {
+  padding: 0.34em 0;
+  line-height: 1.24;
+}
+.words li span {
+  display: block;
+  color: var(--dim);
+  font-size: 1.08rem;
+}
+.bye.seen,
+.caught .bye:not(.seen) {
+  display: none;
+}
+.burst #studio .aside {
+  visibility: hidden;
+}
+.caught .bye.seen {
+  display: block;
+}
+.js .stop {
+  overflow-x: clip;
+  height: 190svh;
+  padding: 0;
+}
+.js footer.stop {
+  height: 252svh;
+}
+.js .words {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  height: 100svh;
+  margin-left: auto;
+  width: min(31rem, 100%);
+  padding: 5rem var(--edge) 2.4rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-shadow:
+    0 0 0.7em #000,
+    0 0 0.3em rgb(0 0 0 / 0.7);
+  opacity: var(--in, 1);
+}
+.js .words::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 18% -4rem -3rem -9rem;
+  background: radial-gradient(
+    ellipse 60% 62% at 62% 72%,
+    rgb(6 3 2 / 0.8),
+    rgb(6 3 2 / 0.56) 55%,
+    transparent 80%
+  );
+}
+/* a longer list needs more of the dark behind it */
+.js #writing .words::before {
+  inset: 4% -4rem -3rem -12rem;
+  background: radial-gradient(
+    ellipse 62% 72% at 64% 62%,
+    rgb(6 3 2 / 0.9),
+    rgb(6 3 2 / 0.72) 58%,
+    transparent 84%
+  );
+}
+.js #name .words h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 760px), (max-aspect-ratio: 86/100) {
+  :root {
+    --app-gap: 0.7rem;
+    --edge: 1.3rem;
+    --aside-size: 1.02rem;
+    --aside-gap: 1.3rem;
+  }
+  body.front {
+    font-size: 1.16rem;
+  }
+  .top {
+    left: var(--edge);
+    right: auto;
+    top: 1rem;
+    gap: 1.35rem;
+    font-size: 1.08rem;
+  }
+  .js .words {
+    width: 100%;
+    padding: 5rem var(--edge) 4.6rem;
+  }
+  .js .words::before,
+  .js #writing .words::before {
+    inset: 38% 0 0;
+    background: linear-gradient(transparent, rgb(6 3 2 / 0.62) 34%, rgb(6 3 2 / 0.8));
+  }
+  .words .big {
+    font-size: 1.68rem;
+  }
+  #studio h2 {
+    font-size: 1.92rem;
+  }
+  #studio p {
+    margin-top: 0.35rem;
+    font-size: 1.08rem;
+  }
+  #studio .aside {
+    margin-top: 0.8rem;
+    font-size: 1.02rem;
+  }
+  .words li {
+    padding: 0.26em 0;
+  }
+  .words li span {
+    font-size: 1rem;
+  }
+  #writing li:nth-child(n + 5) {
+    display: none;
+  }
+  .tools {
+    bottom: 1rem;
+  }
+}
+
+/* the last words are on the rock itself, beside the way in */
+.js #end .words {
+  justify-content: center;
+  padding-bottom: 11rem;
+}
+@media (max-width: 760px), (max-aspect-ratio: 86/100) {
+  .js #end .words {
+    justify-content: flex-start;
+    padding-top: 5.2rem;
+  }
+  .js #end .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.3rem;
+    margin-top: 0.4rem;
+  }
+  .js #end .aside {
+    margin-top: 0.7rem;
+  }
+}
+
+/* outside, in the first sun: the same words, dark on the pale rock */
+.day {
+  --bone: #2a1509;
+  --dim: #5b3a1f;
+  --aside-ink: #6d2404;
+  --aside-mark: #6d2404;
+}
+.day a {
+  text-decoration-color: rgb(123 47 12 / 0.7);
+}
+.day a:hover {
+  color: #8a2f08;
+}
+.day.js .words {
+  text-shadow: 0 0 0.6em rgb(255 226 178 / 0.55);
+}
+.day.js .words::before {
+  display: none;
+}
+.front.front .tools button,
+.day .tools button {
+  color: #f3e7cd;
+}
+/* outside, the menu lies on pale rock */
+.day .top {
+  text-shadow:
+    0 0 0.5em rgb(244 209 156),
+    0 0 0.9em rgb(244 209 156);
+}
+.js:not(.day) .top {
+  text-shadow: 0 0 0.5em rgb(20 10 4 / 0.8);
+}
+
+/* ---- no script, or no way to draw the tomb: the same words down one painted wall ---- */
+html:not(.js) :is(.tomb, .tools, #last, #name .aside, #work .aside, #studio .aside) {
+  display: none;
+}
+html:not(.js) .front {
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.5), transparent 22%, transparent 78%, rgb(0 0 0 / 0.5)),
+    radial-gradient(120% 50rem at 50% 0, #3a2110, #0b0705 80%), #0b0705;
+}
+html:not(.js) .top {
+  position: absolute;
+  text-shadow:
+    0 0 0.5em #000,
+    0 0 0.3em #000;
+}
+html:not(.js) #name {
+  padding: 0;
+}
+html:not(.js) #name::before {
+  content: '';
+  display: block;
+  height: min(52vw, 72vh);
+  background:
+    linear-gradient(transparent 70%, #1b0f07),
+    url(og.jpg) center / cover;
+}
+html:not(.js) .words {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+html:not(.js) #name .words {
+  width: min(44rem, 100% - 2 * var(--edge));
+  padding-top: 1.6rem;
+}
+html:not(.js) h1 {
+  font-size: clamp(2.6rem, 7vw, 4.6rem);
+}
+html:not(.js) .stop + .stop,
+html:not(.js) footer.stop {
+  padding: 3.4rem var(--edge) 0;
+}
+html:not(.js) .stop + .stop::before,
+html:not(.js) footer.stop::before {
+  content: '';
+  display: block;
+  max-width: 44rem;
+  height: 0.85rem;
+  margin: 0 auto 2rem;
+  opacity: 0.8;
+  border-block: 2px solid #1d1712;
+  background: repeating-linear-gradient(
+    90deg,
+    #2b5f92 0 1.1rem,
+    #1d1712 0 1.25rem,
+    #d8a23a 0 1.6rem,
+    #1d1712 0 1.75rem,
+    #a2432a 0 2.85rem,
+    #1d1712 0 3rem,
+    #d8a23a 0 3.35rem,
+    #1d1712 0 3.5rem,
+    #4e8a63 0 4.6rem,
+    #1d1712 0 4.75rem,
+    #d8a23a 0 5.1rem,
+    #1d1712 0 5.25rem
+  );
+}
+html:not(.js) footer.stop {
+  padding-bottom: 4rem;
+}
+
+/* ---- the blog: a painted band by torchlight, and under it a roll of papyrus ---- */
+body.inner {
+  --ink: #2b1709;
+  --bg: #0b0705;
+  --link: #7a2c0b;
+  --line: rgb(90 52 22 / 0.35);
+  --tint: rgb(140 92 40 / 0.16);
+  --code-bg: #24150b;
+  --code-ink: #f0dfba;
+  --round: 3px;
+  --gutter: clamp(1.3rem, 5vw, 4rem);
+  --measure: 40rem;
+  --head-w: 400;
+  margin: 0;
+  background: var(--bg);
+  color: var(--bone);
+  font: 1.22rem/1.5 var(--body);
+}
+.inner .skip {
+  background: var(--bone);
+  color: #1a0d06;
+}
+.frieze {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(10.5rem, 24vw, 17rem);
+  overflow: hidden;
+  --x: 72%;
+  --y: 44%;
+}
+.frieze canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.frieze.lit canvas {
+  opacity: 1;
+}
+/* what the torch does not reach */
+.frieze::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 84%, var(--bg)), linear-gradient(rgb(8 5 3 / 0.66), transparent 5.5rem),
+    radial-gradient(
+      circle 34rem at var(--x) var(--y),
+      rgb(255 170 80 / 0.12),
+      rgb(30 14 5 / 0.34) 24%,
+      rgb(12 6 3 / 0.82) 62%,
+      rgb(8 5 3 / 0.94)
+    );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frieze canvas {
+    animation: flicker 3.1s infinite alternate ease-in-out;
+  }
+  @keyframes flicker {
+    0%,
+    100% {
+      filter: brightness(1);
+    }
+    31% {
+      filter: brightness(0.93);
+    }
+    46% {
+      filter: brightness(1.02);
+    }
+    70% {
+      filter: brightness(0.96);
+    }
+  }
+}
+.inner .nav {
+  position: relative;
+  text-shadow:
+    0 0 0.5em #0b0705,
+    0 0 0.2em #0b0705;
+}
+.inner .nav a {
+  color: var(--bone);
+}
+.inner .nav .me {
+  font-weight: 400;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+.inner .mast-in {
+  position: relative;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: clamp(7.6rem, 19vw, 14rem) var(--gutter) 2rem;
+}
+.inner h1 {
+  font-size: clamp(2.3rem, 5vw, 3.9rem);
+  letter-spacing: -0.008em;
+  max-width: 24ch;
+  overflow-wrap: break-word;
+}
+.inner .meta {
+  color: var(--dim);
+}
+.inner .sheet {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 62rem;
+  margin: 0 auto 3rem;
+  color: var(--ink);
+  background:
+    linear-gradient(
+      rgb(60 32 12 / 0.75),
+      rgb(255 235 180 / 0.35) 0.5rem,
+      rgb(70 38 14 / 0.6) 1.15rem,
+      transparent 1.7rem
+    ),
+    linear-gradient(
+      0deg,
+      rgb(60 32 12 / 0.75),
+      rgb(255 235 180 / 0.35) 0.5rem,
+      rgb(70 38 14 / 0.6) 1.15rem,
+      transparent 1.7rem
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(120 80 34 / 0.07) 0 1px,
+      transparent 1px 5px,
+      rgb(255 240 200 / 0.09) 5px 7px,
+      transparent 7px 13px
+    ),
+    repeating-linear-gradient(
+      0.4deg,
+      rgb(120 80 34 / 0.09) 0 1px,
+      transparent 1px 4px,
+      rgb(255 240 200 / 0.08) 4px 6px,
+      transparent 6px 11px
+    ),
+    #dcc495;
+  box-shadow: 0 1.4rem 3rem rgb(0 0 0 / 0.6);
+}
+.inner.index .sheet,
+.inner.post .sheet {
+  padding-top: clamp(2.8rem, 5vw, 4rem);
+}
+.inner.lost .sheet {
+  padding: 2.4rem var(--gutter) 2.6rem;
+}
+.inner.lost .foot {
+  margin-top: 0;
+}
+.inner.post .sheet,
+.inner.post .mast-in {
+  max-width: 50rem;
+}
+.inner .sheet a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+}
+.inner .sheet a:hover {
+  color: #4a1604;
+}
+.prose {
+  font-size: 1.26rem;
+  line-height: 1.58;
+}
+.posts li a {
+  font-size: 1.4rem;
+}
+.posts li {
+  border-bottom: 1px solid var(--line);
+}
+.inner :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 0.25em;
+  border-radius: 2px;
+}

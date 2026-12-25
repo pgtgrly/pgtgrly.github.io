@@ -1,0 +1,10 @@
+title: By torchlight
+says: A painted tomb with one flame to see it by, and somebody else is down there.
+kit: true
+gl: true
+early: js # set at once where WebGL works; without it the page stands on its own words
+theme_color: "#0b0705"
+og_alt: "The name Pranav Garg cut deep into the painted wall of an old tomb, with gold in the cuts, lit by one torch."
+apps: iris # the light leaves the old words and finds the new ones
+pair: 88 # which of the game’s word pairs it shows: TOMB, TOMBOLA
+type: [linden-hill-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
