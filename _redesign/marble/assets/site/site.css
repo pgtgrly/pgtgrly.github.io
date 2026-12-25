@@ -553,7 +553,7 @@ html:not(.js) .inner .mast::before {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 29px;
+    --exits-top: 40px;
     --exits-side: 18px;
   }
 }
