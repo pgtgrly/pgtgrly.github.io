@@ -22,7 +22,11 @@ export class Cast {
     const [gx, gz] = plan.gate;
     this.places = [
       { u: 0, at: [on(b), on(f)], size: [b[2], f[2]] },
-      { u: 1, at: inn.sides.map((p) => ground(p[0], p[2])), size: world.wide ? [4.3, 3.8] : [6.4, 5.8] },
+      {
+        u: 1,
+        at: inn.sides.map((p) => ground(p[0], p[2])),
+        size: (world.wide ? [4.3, 3.8] : [6.4, 5.8]).map((v) => v * (inn.small ?? 1)),
+      },
       {
         u: 2,
         at: [ground(gx - 1.6, gz + 0.9), ground(gx - (world.wide ? 4.2 : 5.4), gz + 1.4)],

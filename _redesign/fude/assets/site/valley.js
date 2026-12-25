@@ -349,6 +349,12 @@ export function valley(wide, talks) {
   );
   // with so many talks that they stand in a list on the left, Botch comes over to Fetch's side
   if (wide && talks > 4) inn.sides[0] = inn.sides[0].map((v, i) => mix(v, inn.sides[1][i], 0.62));
+  // on a phone the list is above them: they come nearer, and stand below it
+  if (!wide && talks > 4) {
+    const eye = plan.stops.find((s) => s.u === 1).at;
+    inn.sides = inn.sides.map((p, k) => p.map((v, i) => (i < 3 ? mix(v, eye[i], k ? 0.25 : 0.3) : v)));
+    inn.small = 0.7;
+  }
   const yard = new Yard({ ...plan.yard, at: ground(...plan.yard.at), small: !wide });
   const shed = { out: [], index: [] };
   heap((pad) => void yard.build(pad, shed), shed);
