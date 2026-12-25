@@ -42,13 +42,14 @@
 .front :is(p, h1, h2) {
   margin: 0;
 }
-.js .page {
+.js:not(.plain) .page {
+  position: relative;
   min-height: 190svh;
 }
-.js :is(.studio, .back) {
+.js:not(.plain) :is(.studio, .back) {
   min-height: 270svh;
 }
-.js .end {
+.js:not(.plain) .end {
   min-height: 100svh;
 }
 .lit .board {
@@ -60,6 +61,9 @@
   transform-origin: 0 0;
 }
 .lit .page:not(.on) .board {
+  position: absolute;
+  height: 100%;
+  transform: none !important;
   pointer-events: none;
   z-index: 0;
   clip-path: inset(50%);
@@ -67,47 +71,86 @@
 .lit .front {
   touch-action: pan-y;
 }
-.lit [data-at] {
+/* one of the page's own elements, on top of the cards that spell it. site's script gives it its place and size */
+.lit .front .said.said.said.said {
   position: absolute;
+  box-sizing: border-box;
   margin: 0;
-  padding: 0;
-  font: 700 var(--pt)/calc(var(--rh) * 2) var(--body);
+  padding-block: 0;
+  padding-right: 0;
+  max-width: none;
+  font-family: var(--body);
   letter-spacing: 0;
   white-space: nowrap;
   color: transparent;
   background: none;
   border: 0;
-  text-align: left;
   text-decoration: none;
   cursor: inherit;
   caret-color: transparent;
 }
-.lit :is(a, button)[data-at] {
+.lit .front :is(a, button).said.said.said.said {
   cursor: pointer;
 }
-.lit input[data-at] {
+.lit .front input.said.said.said.said {
   cursor: text;
-  outline-offset: 2px;
 }
-.lit input::placeholder {
+.lit .said::placeholder {
   color: transparent;
 }
-.lit [data-at]::selection {
+.lit .said::selection {
   background: #fff7;
   color: transparent;
 }
-.lit :is(a, button, input)[data-at]:focus-visible {
+.lit .front :is(a, button, input).said:focus-visible,
+.lit .apps-nav button:focus-visible {
   outline: 3px solid #111215;
   box-shadow: 0 0 0 6px #fff;
   outline-offset: 1px;
 }
-.lit .page:not(.on) [data-at]:focus-visible {
+.lit .page:not(.on) .said:focus-visible {
   outline: 0;
   box-shadow: none;
 }
-.lit .page:not(.back) .board :is(nav, ul, li, p, form):not([data-at]) {
+/* the small hand or eye before a note: drawn on the page, right where the cards leave room for it */
+.lit .front .aside.said.said.said::before {
+  top: calc((1lh - 1.3em) / 2);
+  background: var(--note, #2a1216);
+}
+.lit.spelling .front .aside.said.said.said::before {
+  visibility: hidden;
+}
+/* everything else round them takes no room */
+.lit .page:not(.back) .board :is(nav, ul, li, p, form, div):not(.said) {
+  position: static;
   width: 0;
   height: 0;
+  margin: 0;
+}
+.lit .exits.exits.exits {
+  position: static;
+  width: 0;
+  height: 0;
+}
+.lit .apps {
+  overflow: visible;
+}
+.lit .front .apps-nav.said.said {
+  display: flex;
+  width: auto;
+  align-items: stretch;
+  pointer-events: auto;
+}
+.lit .apps > .apps-nav.said > button {
+  width: var(--arrow);
+  height: 100%;
+}
+.lit .apps > .apps-nav.said > .dot {
+  width: var(--dot);
+}
+.lit .apps-nav.said > button > svg,
+.lit .apps-nav.said > .dot::before {
+  visibility: hidden;
 }
 @media (min-width: 620px) {
   .front .skip {
@@ -120,6 +163,8 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+  font-size: 1px;
+  line-height: 1;
   white-space: nowrap;
 }
 .lit .back .board {
@@ -131,13 +176,14 @@
   top: 0;
   transform-origin: 0 0;
   color: #f8ecd4;
+  --aside-mark: #ffc93c;
   font: 600 1.32rem/1.4 var(--body);
 }
 .lit .sign > * + * {
   margin-top: 1rem;
 }
 .lit .sign h2 {
-  font: 700 2.9rem/1.02 var(--body);
+  font: 700 2.7rem/1.02 var(--body);
   letter-spacing: -0.03em;
   color: #ffc93c;
 }
@@ -183,10 +229,6 @@ html:not(.lit) .studio {
   background: #ff5a1f;
   color: #111215;
 }
-html:not(.lit) .pop {
-  background: #a5dcf6;
-  color: #13225a;
-}
 html:not(.lit) .talks {
   background: #0f3d37;
   color: #f8ecd4;
@@ -196,8 +238,8 @@ html:not(.lit) .writing {
   color: #1a2f9e;
 }
 html:not(.lit) .end {
-  background: #2340d6;
-  color: #f8ecd4;
+  background: #a5dcf6;
+  color: #13225a;
 }
 html:not(.lit) .back {
   display: none;
@@ -229,7 +271,7 @@ html:not(.lit) .studio .big span {
   margin: 0.12em 0;
 }
 html:not(.lit) h1 {
-  --fs: min(25vw, 40svh);
+  --fs: min(22vw, 38svh);
   padding: 1rem 0 0.4rem;
 }
 html:not(.lit) h1 span + span {
@@ -270,6 +312,9 @@ html:not(.lit) .board > .top + h1 {
 html:not(.lit) li + li {
   margin-top: 0.6rem;
 }
+html:not(.lit) .about + .go {
+  margin-top: 1rem;
+}
 html:not(.lit) li span {
   display: block;
 }
@@ -278,9 +323,6 @@ html:not(.lit) .find {
   flex-wrap: wrap;
   gap: 0.4rem 1.5rem;
   font-size: 1.2rem;
-}
-html:not(.lit) .find li {
-  margin: 0;
 }
 html:not(.lit) .moves {
   display: none;
@@ -350,38 +392,24 @@ html:not(.js) .inner .nav {
   }
 }
 
-/* the two links at the top (exits.html): where they stand, and their ink */
+/* the two links at the top (exits.html), as long as the wall isn't up. Then they are printed on it like the others */
 :root {
   --exits-ink: #33201f;
-  --exits-chip: linear-gradient(#f4d8d2, #f4d8d2) center / 100% 1.55rem no-repeat; /* a label of their own: the picture behind is busy */
-  --exits-pad: 0.6rem;
-  --exits-gap: 0.35rem;
-  --exits-round: 0;
-  --exits-top: 14px;
-  --exits-side: 89px;
+  --exits-face: var(--body);
+  --exits-weight: 700;
+  --exits-size: 1rem;
+  --exits-top: 0.45rem;
+  --exits-side: 50%;
+}
+html:not(.lit) .exits {
+  transform: translateX(50%);
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 4px;
-    --exits-side: 16px;
+    --exits-top: 2.6rem;
+    --exits-side: max(var(--gutter), 3vw);
+  }
+  html:not(.lit) .exits {
+    transform: none;
   }
 }
-@media (max-width: 23.4rem) {
-  :root {
-    --exits-top: 41px;
-    --exits-side: 16px;
-  }
-}
-@media (max-width: 375px) {
-  :root {
-    --exits-top: 154px;
-    --exits-side: 12px;
-  }
-}
-@media (min-width: 861px) and (max-width: 961px) {
-  :root {
-    --exits-top: 2px;
-    --exits-side: 41px;
-  }
-}
-/* end */
