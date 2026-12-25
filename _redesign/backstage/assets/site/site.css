@@ -892,4 +892,11 @@ html:not(.live) .ways {
     --exits-side: 16px;
   }
 }
+/* a phone held sideways: on the empty part of the page, whether it stands straight or turned */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 128px;
+    --exits-side: 23vw;
+  }
+}
 /* end */
