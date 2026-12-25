@@ -207,6 +207,24 @@ main {
   width: fit-content;
   margin-top: 1em;
 }
+/* an ordinary laptop: everything about the studio in one window */
+@media (min-width: 60rem) and (max-height: 56rem) {
+  .deep .studio {
+    grid-template-rows: auto auto auto auto;
+    align-content: center;
+    padding-block: 3vh;
+  }
+  .studio [data-spot='tiles'] {
+    height: 5em;
+    margin-top: 0.6em;
+  }
+  .deep .studio .light {
+    margin-top: 0.4em;
+  }
+  .studio h3 {
+    margin-top: 0.9em;
+  }
+}
 .deep .work {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
