@@ -1,0 +1,664 @@
+/* Words on primed cotton. The painting is on the canvas; the words stand where the cloth was left bare.
+   --unit is one unit of the painting in pixels (scene.js), so whatever is measured in it stays with the paint. */
+:root {
+  --bg: #f1e8d4;
+  --ink: #26222c;
+  --link: #8c1f43;
+  --tint: #e6d9bd;
+  --line: #b98a4a;
+  --focus: #b3341f;
+  --code-bg: #1a2148;
+  --code-ink: #f8f3e7;
+  --body: 'Inknut Antiqua', Georgia, 'Times New Roman', serif;
+  --head: 'Inknut Antiqua', Georgia, 'Times New Roman', serif;
+  --head-w: 700;
+  --unit: min(10vh, 6.33vw);
+  --side: clamp(1.1rem, 3.4vw, 4rem);
+}
+.front {
+  /* the menu and the two ways out lie on the silk */
+  --exits-top: calc(0.31 * var(--unit) - 1.29rem);
+  --exits-side: var(--side);
+  --exits-ink: #fff4dc;
+  --exits-chip: linear-gradient(rgb(23 36 92 / 0.45) 0 0);
+  --aside-ink: #7a1a32;
+  --aside-mark: #b3341f;
+  --aside-size: 0.9375rem;
+  --aside-w: 29ch;
+  --aside-gap: 0;
+  background: var(--bg);
+  line-height: 1.55;
+}
+.panel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  max-width: none;
+  touch-action: pan-y;
+  /* before anything is painted: the silk, and the cloth with its ruled lines */
+  background:
+    linear-gradient(#17245c 0 calc(0.72 * var(--unit)), transparent 0),
+    repeating-linear-gradient(90deg, rgb(185 138 74 / 0.2) 0 1px, var(--bg) 1px calc(2 * var(--unit))) 50% 0;
+}
+.top {
+  position: absolute;
+  z-index: 2;
+  top: calc(0.31 * var(--unit) - 1.4rem);
+  left: var(--side);
+  display: flex;
+  gap: clamp(0.7rem, 1.7vw, 1.7rem);
+  background: linear-gradient(90deg, transparent, rgb(23 36 92 / 0.45) 6% 94%, transparent);
+  color: #fff4dc;
+  white-space: nowrap;
+}
+.top a,
+.top button {
+  padding: 0.7rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 clamp(0.76rem, 0.3rem + 1.9vw, 0.95rem) / 1.4 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.top a:hover,
+.top button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* ---- the stops ---- */
+.stop {
+  position: relative;
+  min-height: calc(10 * var(--unit));
+  box-sizing: border-box;
+  padding: 0 var(--side);
+  pointer-events: none;
+}
+.stop :is(a, button, p, h2, h3, li, .apps),
+.front .aside {
+  pointer-events: auto;
+}
+.stop > * {
+  margin: 0;
+}
+.stop h2 {
+  margin: 0 0 0.2rem;
+  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
+  line-height: 1.25;
+}
+.stop p {
+  margin: 0;
+}
+.stop a {
+  color: var(--link);
+}
+.s-name {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.lede {
+  position: absolute;
+  left: var(--side);
+  bottom: 2rem;
+  max-width: 25ch;
+  font-size: clamp(1.1rem, 1.55vw, 1.5rem);
+}
+.front .aside {
+  position: absolute;
+}
+.s-name .aside {
+  right: calc(var(--side) + 0.5rem);
+  bottom: 2.2rem;
+}
+@media (hover: hover) {
+  .thumb {
+    display: none;
+  }
+}
+@media (hover: none) {
+  .front .mouse {
+    display: none;
+  }
+}
+html:not(.lit) .live,
+html.flat .live,
+html.calm .aside.live {
+  display: none;
+}
+/* no graphics card: the canvas is as long as the page */
+html.flat .front {
+  position: relative;
+}
+html.flat .panel {
+  position: absolute;
+  height: 100%;
+}
+
+/* talks: each beside its dragon, now on one side of the falls and now on the other */
+.s-talks {
+  padding-top: calc(1.5 * var(--unit));
+  padding-bottom: calc(1.4 * var(--unit));
+}
+.job {
+  width: 21rem;
+  max-width: 100%;
+  font-size: 1.1rem;
+}
+.head {
+  position: absolute;
+  right: calc(50% - 6.6 * var(--unit));
+  top: calc(1.5 * var(--unit));
+  width: 17.5rem;
+  font-size: 1.1rem;
+}
+.talks {
+  list-style: none;
+  margin: calc(1.9 * var(--unit)) auto 0;
+  padding: 0;
+  width: calc(13.4 * var(--unit));
+}
+.talks li {
+  display: flex;
+  align-items: center;
+  min-height: calc(4.3 * var(--unit));
+}
+.talks li div {
+  width: calc(4.6 * var(--unit));
+  min-width: 17rem;
+}
+.talks li:nth-child(odd) {
+  justify-content: flex-end;
+}
+.talks a {
+  display: block;
+  font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.talks span {
+  display: block;
+  margin-top: 0.3rem;
+}
+.s-talks .aside {
+  left: calc(50% - 6.7 * var(--unit));
+  bottom: calc(1.1 * var(--unit));
+}
+
+/* writing: long leaves between two boards */
+.s-writing {
+  padding-top: calc(1 * var(--unit));
+  padding-bottom: calc(1.6 * var(--unit));
+}
+.s-writing h2,
+.s-writing .more {
+  width: max-content;
+  margin-left: max(0px, calc(50% - 6.9 * var(--unit)));
+}
+.leaves {
+  list-style: none;
+  width: min(100%, calc(9 * var(--unit)));
+  margin: calc(0.95 * var(--unit)) 0 calc(1 * var(--unit)) max(0px, calc(50% - 7.1 * var(--unit)));
+  padding: 0;
+}
+.leaves li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4rem;
+  box-sizing: border-box;
+  min-height: calc(1.06 * var(--unit));
+  padding: 0.9rem calc(0.66 * var(--unit));
+  transform: translate(var(--slide, 0), var(--lift, 0));
+}
+.leaves li + li {
+  margin-top: calc(0.12 * var(--unit));
+}
+.leaves a {
+  font-size: clamp(1.02rem, 1.25vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.leaves time {
+  flex: none;
+  font-size: 0.95rem;
+}
+.more {
+  font-weight: 700;
+}
+
+/* the studio: its words on the left, the canvas on its frame and what it shows on the right */
+.s-studio {
+  display: grid;
+  grid-template-columns: minmax(0, calc(5.7 * var(--unit))) calc(3.6 * var(--unit)) minmax(
+      0,
+      calc(4.1 * var(--unit))
+    );
+  justify-content: center;
+  align-items: start;
+  gap: calc(0.5 * var(--unit));
+  padding-top: calc(1.1 * var(--unit));
+  padding-bottom: calc(6.9 * var(--unit));
+}
+.s-studio > * {
+  min-width: 0;
+}
+.studio h2 {
+  margin-bottom: 1rem;
+}
+.easel {
+  height: calc(4.4 * var(--unit));
+}
+.line {
+  color: #7a1a32;
+  font-weight: 700;
+}
+.line span {
+  display: inline-block;
+}
+.s-studio .studio p + p {
+  margin-top: 0.45rem;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+  font-weight: 700;
+}
+.go button {
+  padding: 0.35rem 0.9rem;
+  border: 2px solid #7a1a32;
+  border-radius: 0.3rem;
+  background: #c7331f;
+  color: #fff9ec;
+  font: 700 1rem/1.5 var(--body);
+  cursor: pointer;
+}
+.go button:hover {
+  background: #a92716;
+}
+.games {
+  padding-top: calc(0.3 * var(--unit));
+}
+.games h3 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.3rem, 1.9vw, 1.8rem);
+  line-height: 1.3;
+}
+.games .go {
+  margin-top: 0.4rem;
+}
+.apps-nav {
+  --dot: #b98a4a;
+  color: #7a1a32;
+}
+
+/* the end: a flag for every link */
+.s-end {
+  padding-top: calc(1.2 * var(--unit));
+}
+.s-end h2 {
+  width: max-content;
+  margin-left: max(0px, calc(50% - 6.9 * var(--unit)));
+}
+.flags {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: start;
+  gap: calc(1.15 * var(--unit)) calc(0.5 * var(--unit));
+  width: calc(12.6 * var(--unit));
+  max-width: 100%;
+  margin: calc(0.8 * var(--unit)) auto 0;
+  padding: 0;
+}
+.flags a {
+  display: grid;
+  place-items: end center;
+  height: calc(1.95 * var(--unit));
+  padding: 0 0.7rem calc(0.36 * var(--unit));
+  color: #fffaf0;
+  font-size: clamp(1.02rem, 1.4vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  background: linear-gradient(transparent, transparent); /* its colour is the painted flag's */
+}
+.flags a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.flags li:nth-child(5n + 2) a {
+  color: #1a2148;
+}
+.flags li:nth-child(5n + 5) a {
+  color: #4a1022;
+}
+.flags .own a {
+  align-items: end;
+  height: calc(2.95 * var(--unit));
+  color: #1a2148;
+}
+.s-end .aside {
+  left: calc(50% - 6.9 * var(--unit));
+  bottom: calc(1.6 * var(--unit));
+}
+
+@media (max-aspect-ratio: 85/100) {
+  :root {
+    --unit: 13.51vw;
+  }
+  .front {
+    --exits-top: 0.1rem;
+    --exits-side: 1rem;
+    --side: 1.2rem;
+    --aside-w: 31ch;
+  }
+  .top {
+    top: 2.75rem;
+    left: 1rem;
+    gap: 1.1rem;
+    background: none;
+  }
+  .top :is(a, button) {
+    background: linear-gradient(rgb(23 36 92 / 0.35) 0 0);
+    font-size: 0.86rem;
+  }
+  /* on a line with the two ways out */
+  .top button {
+    position: absolute;
+    left: 0;
+    top: -2.55rem;
+  }
+  .stop {
+    min-height: calc(12 * var(--unit));
+  }
+  .s-name {
+    min-height: max(100svh, calc(13.2 * var(--unit)));
+  }
+  .lede {
+    bottom: 6.4rem;
+    max-width: 28ch;
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+  .s-name .aside {
+    right: auto;
+    left: var(--side);
+    bottom: 1.2rem;
+  }
+  .job {
+    width: auto;
+    font-size: 1rem;
+  }
+  .head {
+    position: static;
+    width: auto;
+    margin-top: calc(2.7 * var(--unit));
+    font-size: 1rem;
+  }
+  :is(.job, .head) h2 {
+    margin-bottom: 0.55rem;
+  }
+  .talks {
+    width: auto;
+    margin-top: 0;
+  }
+  .talks li {
+    padding-top: calc(4.7 * var(--unit));
+    min-height: 0;
+  }
+  .talks li div {
+    width: 100%;
+  }
+  .talks li:nth-child(odd) div {
+    text-align: right;
+  }
+  .talks a {
+    font-size: 1.15rem;
+  }
+  .s-talks {
+    padding-bottom: calc(3.2 * var(--unit));
+  }
+  .s-talks .aside {
+    left: var(--side);
+  }
+  .s-writing {
+    padding: calc(1 * var(--unit)) 0.5rem calc(6.4 * var(--unit));
+  }
+  .s-writing h2,
+  .s-writing .more {
+    margin-left: 0.8rem;
+  }
+  .leaves {
+    width: auto;
+    margin-inline: 0;
+  }
+  .leaves li {
+    display: grid;
+    align-content: center;
+    justify-content: start;
+    gap: 0;
+    padding: 0.75rem calc(0.62 * var(--unit));
+  }
+  .leaves a {
+    font-size: 1rem;
+  }
+  .leaves time {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.9rem;
+  }
+  .s-studio {
+    display: block;
+    padding-bottom: calc(8.6 * var(--unit));
+  }
+  .easel {
+    height: calc(5.6 * var(--unit));
+    margin: calc(0.5 * var(--unit)) 0 0;
+  }
+  .flags {
+    grid-template-columns: repeat(2, 1fr);
+    gap: calc(0.8 * var(--unit)) calc(0.45 * var(--unit));
+    width: auto;
+  }
+  .flags a {
+    height: calc(1.85 * var(--unit));
+    padding: 0 0.3rem calc(0.27 * var(--unit));
+    font-size: 1.05rem;
+  }
+  .s-end {
+    padding-bottom: calc(5.4 * var(--unit));
+  }
+  .s-end .aside {
+    left: var(--side);
+    bottom: calc(1.2 * var(--unit));
+  }
+}
+
+@media (max-width: 345px) {
+  .top {
+    gap: 0.75rem;
+  }
+  .top :is(a, button) {
+    font-size: 0.78rem;
+  }
+}
+/* a tablet held upright: the phone's page, with larger words */
+@media (max-aspect-ratio: 85/100) and (min-width: 600px) {
+  html:has(.front) {
+    font-size: 132%;
+  }
+}
+
+/* ---- without a script: one still picture of the painting, and the words on the cloth under it ---- */
+html:not(.js) .front {
+  background: #f1e8d4 repeating-linear-gradient(90deg, rgb(185 138 74 / 0.16) 0 1px, transparent 1px 6rem) 50%
+    0;
+}
+html:not(.js) :is(.panel, [data-sound]) {
+  display: none;
+}
+html:not(.js) .s-name {
+  min-height: 0;
+  padding-top: 52.5vw;
+  background:
+    url(/assets/site/og.jpg) 50% var(--silk, 0) / 100vw auto no-repeat,
+    linear-gradient(#141f50 0 0) 0 0 / 100% calc(var(--silk, 0px) + 3.4rem) no-repeat;
+}
+html:not(.js) :is(.lede, .head) {
+  position: static;
+}
+html:not(.js) .lede {
+  max-width: 40ch;
+  margin: 2.5rem auto;
+  text-align: center;
+}
+html:not(.js) .stop {
+  min-height: 0;
+}
+html:not(.js) :is(.s-talks, .s-writing, .s-studio, .s-end) {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2.5rem var(--side);
+  border-top: 5px double #b3341f;
+}
+html:not(.js) :is(.head, .job) {
+  width: auto;
+  margin-bottom: 1.5rem;
+}
+html:not(.js) .talks {
+  width: auto;
+  margin: 0;
+}
+html:not(.js) .talks li {
+  display: block;
+  min-height: 0;
+  padding: 0.6rem 0;
+}
+html:not(.js) .talks li div {
+  width: auto;
+}
+html:not(.js) .leaves {
+  width: auto;
+  margin: 1rem 0;
+}
+html:not(.js) .leaves li {
+  min-height: 0;
+  padding: 0.8rem 1.4rem;
+  border: 1px solid #c9834a;
+  outline: 1px solid #c9834a;
+  outline-offset: -7px;
+  background: linear-gradient(#f6ebcd, #efdfb6);
+}
+html:not(.js) .s-studio {
+  display: block;
+}
+html:not(.js) .easel {
+  display: none;
+}
+html:not(.js) .flags {
+  width: auto;
+  gap: 1.4rem;
+}
+html:not(.js) .flags a {
+  height: auto;
+  padding: 1.6rem 0.8rem;
+  outline: 2px dashed rgb(255 250 240 / 0.8);
+  outline-offset: -9px;
+  background: #1d489c;
+}
+html:not(.js) .flags li:nth-child(5n + 2) a,
+html:not(.js) .flags li.own:last-child a {
+  outline-color: #1d489c;
+  background: #f8f3e7;
+}
+html:not(.js) .flags li:nth-child(5n + 3) a {
+  background: #c7331f;
+}
+html:not(.js) .flags li:nth-child(5n + 4) a {
+  background: #1f7049;
+}
+html:not(.js) .flags li:nth-child(5n + 5) a {
+  outline-color: #8c1f43;
+  background: #f2b431;
+}
+
+/* ---- the blog, a post, and a page that is not there ---- */
+.inner {
+  --strip: clamp(15rem, 21vw, 21rem);
+  --unit: calc(var(--strip) / 4.7);
+  --silk: 0.72;
+  background: var(--bg) repeating-linear-gradient(90deg, rgb(185 138 74 / 0.13) 0 1px, transparent 1px 6rem)
+    50% 0;
+}
+.inner .band {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--strip);
+  background: linear-gradient(
+    #141f50 0 15.3%,
+    #1d489c 15.3%,
+    #5e97cf calc(100% - 1.5rem),
+    transparent calc(100% - 1.5rem)
+  );
+}
+.inner .mast {
+  position: relative;
+}
+.inner .nav {
+  position: relative;
+  z-index: 1;
+  min-height: calc(var(--silk) * var(--unit));
+  box-sizing: border-box;
+  padding-block: 0;
+  align-items: center;
+}
+.inner .nav a {
+  color: #fff4dc;
+}
+.inner .mast-in {
+  padding-top: calc(var(--strip) - var(--silk) * var(--unit) + 0.6rem);
+}
+.inner h1 {
+  text-wrap: balance;
+}
+.inner > .aside.aside {
+  --aside-side: auto;
+  --aside-gap: 0;
+  padding-bottom: 3rem;
+  --aside-ink: #7a1a32;
+  --aside-mark: #b3341f;
+}
+@media (max-aspect-ratio: 85/100) {
+  html:not(.js) .s-name {
+    --silk: 4.2rem;
+    padding-top: calc(52.5vw + 4.2rem);
+  }
+  .inner {
+    --strip: 15rem;
+    --silk: 0.95;
+  }
+}
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 3px;
+  --exits-side: 28px;
+  --exits-ink: rgb(255, 244, 220);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 14px;
+    --exits-side: 53px;
+  }
+}
+/* end */
