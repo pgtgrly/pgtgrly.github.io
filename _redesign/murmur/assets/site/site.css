@@ -1,453 +1,475 @@
-/* An evening sky. The birds write the headlines; everything else is small type set straight on the air. */
+/* A misty evening over a marsh. The birds are in the picture behind; the words are small type set straight on the air. */
 :root {
-  --bg: #f6d8a4;
-  --ink: #24150a;
-  --link: #24150a;
-  --tint: #f0c987;
-  --line: #24150a55;
-  --focus: #24150a;
-  --code-bg: #24150a;
-  --code-ink: #f9e6c4;
+  --bg: #f1e2d0;
+  --ink: #1c1a22;
+  --link: #1c1a22;
+  --tint: #e6d3bd;
+  --line: #1c1a2255;
+  --focus: #1c1a22;
+  --code-bg: #1c1a22;
+  --code-ink: #f6e9d8;
   --body: 'Newsreader', Georgia, serif;
   --head: var(--body);
   --head-w: 600;
+  --pale: #f7ecdc;
+  --aside-face: var(--body);
+  --aside-size: 0.95rem;
+  --aside-w: 22rem;
+  --exits-ink: #1c1a22;
 }
 .front {
-  background: #f4cd92;
+  background: linear-gradient(#b9c1cb, #e2d8cf 45%, #f3d9be);
+  font-size: 1.14rem;
+  line-height: 1.5;
 }
 .sky {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100lvh;
-  display: block;
   z-index: 0;
+  display: block;
   touch-action: pan-y;
   opacity: 0;
-  transition: opacity 0.9s;
+  transition: opacity 0.7s;
 }
 .lit .sky {
   opacity: 1;
-}
-.skip {
-  top: 4rem;
 }
 .front > :not(.sky, .skip) {
   position: relative;
   z-index: 1;
 }
-.front {
-  text-shadow:
-    0 0 0.3em #fff0d6cc,
-    0 0 1em #fff0d699;
-}
-.late .top,
-.night {
-  text-shadow:
-    0 0 0.2em #0f0716,
-    0 0 0.5em #0f0716d9,
-    0 0 1em #0f0716b3;
-}
-.front .top {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 3;
-  display: flex;
-  gap: 0.3rem 1.8rem;
-  padding: 1.1rem var(--gutter);
-  transition: color 0.8s;
-}
-.top a,
-.top button {
-  padding: 0.35rem 0;
-}
-.top a {
-  text-decoration: none;
-}
-.top a:hover,
-.top button:hover {
-  text-decoration: underline;
-}
-.top a:nth-child(3) {
-  margin-right: auto;
-}
-.front button {
-  background: none;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 0.07em;
-  font-weight: 600;
-}
-.top button {
-  font-weight: 400;
-  text-decoration: none;
-}
+/* one part of the evening each. The picture stays where it is, and so do the words of the part that is on; scrolling is time */
 .act {
-  height: 230svh;
+  height: calc(230svh + var(--more, 0px));
   pointer-events: none;
 }
-.act:has(.end) {
+.act.studio {
+  height: calc(360svh + var(--more, 0px));
+}
+.act.end {
   height: 100svh;
 }
-.act a,
-.act button,
-.act form,
-.act p {
+.front :is(a, button, input, label, .apps) {
   pointer-events: auto;
 }
 .say {
-  position: sticky;
-  font-size: 1.14rem;
-  line-height: 1.5;
-  max-width: 22rem;
-  margin-inline: var(--gutter);
+  position: fixed;
+  top: var(--from, 16svh);
+  left: var(--gutter);
   display: grid;
-  gap: 0.8rem;
-  will-change: opacity;
+  gap: 0.9rem;
+  justify-items: start;
+  width: min(25rem, 38vw);
+  opacity: 0;
+  translate: 0 0;
+  transition: opacity 0.35s;
 }
-.say.low {
-  top: 71svh;
-  margin-left: max(var(--gutter), 17vw);
+.on .say {
+  opacity: 1;
 }
-.say.two {
-  grid-template-columns: 1fr 1fr;
-  max-width: 46rem;
-  gap: 2.5rem;
-}
-.say.wide {
-  max-width: 34rem;
-  gap: 0.5rem;
-  top: 54svh;
-}
-.say.left {
-  top: 24svh;
-}
-.say.mid {
-  top: 10.5svh;
-  width: calc(48vw - var(--gutter));
-  max-width: 44rem;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem 2rem;
-}
-.say.mid > div {
-  display: grid;
-  gap: 0.5rem;
-  align-content: start;
-}
-.say h3 {
-  margin: 0;
-  font: 600 1.5rem/1.2 var(--head);
-}
-.lede span {
-  display: block;
-}
-.row {
-  grid-column: 1 / -1;
-  aspect-ratio: 4.3;
-}
-html:not(.js) .row {
-  display: none;
-}
-.say.under {
-  top: 41svh;
-  max-width: 30rem;
-}
-.say.right {
-  margin-left: auto;
-  margin-right: max(var(--gutter), 12vw);
-}
-.say.end {
-  top: 18svh;
-}
-.say h2 {
-  font: 600 1.5rem/1.2 var(--head);
-}
-.say.mid > div:nth-of-type(-n + 2) {
-  grid-column: 1 / -1;
-}
-.say.mid h2 {
-  font-size: 2.5rem;
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
-}
-.say.mid .lede {
-  font-size: 1.5rem;
-}
-.say.mid .lede span {
-  display: inline;
+.act:not(.on) :is(a, button, input, label, .apps) {
+  pointer-events: none;
 }
 .lede {
-  font-size: 2.1rem;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: 1.62rem;
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
 }
-.say a {
+.lede span {
+  display: inline-block;
+}
+.act h2 {
+  font: 600 1.7rem/1.15 var(--head);
+  letter-spacing: -0.012em;
+}
+.act .big {
+  font-size: clamp(3.4rem, 6.4vw, 5.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.act h3 {
+  font: 600 1.35rem/1.2 var(--head);
+}
+.act a {
   font-weight: 600;
+}
+.act button {
+  background: none;
+  border: 0;
+  padding: 0.3rem 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.07em;
 }
 .go {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem 1.6rem;
+  align-items: baseline;
+  gap: 0.2rem 1.6rem;
 }
-.list span {
+.go a,
+.find a {
+  padding: 0.3rem 0;
+}
+
+/* the name */
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.8rem;
+  padding: 1.1rem var(--gutter);
+}
+.top a {
+  padding: 0.35rem 0;
+  font-weight: 500;
+  text-decoration: none;
+}
+.top a:hover {
+  text-decoration: underline;
+}
+.front h1 {
+  position: absolute;
+  left: 12vw;
+  top: 9svh;
+  font: 700 min(17vw, 32svh)/0.9 var(--head);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.front h1 span {
+  display: block;
+}
+/* once the birds have it, the letters on the page are only for reading aloud */
+.lit .front h1 {
+  color: #0000;
+  user-select: none;
+}
+.name .say {
+  --from: 63.5svh;
+  left: 12vw;
+  width: min(27rem, 38vw);
+  gap: 0.6rem;
+}
+.near .say {
+  --from: 27svh;
+}
+.studio .say {
+  --from: 9svh;
+  width: min(27rem, 40vw);
+  gap: 0.75rem;
+}
+.studio h2 {
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.apps {
+  width: 100%;
+  margin-top: 0.8rem;
+}
+.apps .app {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+.night {
+  color: var(--pale);
+  --aside-mark: var(--pale);
+  --focus: var(--pale);
+}
+.talks .say {
+  --from: 13svh;
+  width: min(29rem, 42vw);
+}
+.act ul {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: 100%;
+}
+.act li a {
+  text-decoration-color: #0000;
+}
+.act li a:hover {
+  text-decoration-color: currentColor;
+}
+.act li span {
   display: block;
   font-size: 1rem;
 }
-.act h1,
-.big {
+/* every talk stands on its own wire, and the wire has guests: see wires.js */
+.wires {
+  position: relative;
+  gap: 0 !important;
+}
+.wires li {
+  padding: 0.5rem 0 2rem;
+}
+.wires canvas {
   position: absolute;
-  margin: 0;
-  font: 600 clamp(3.6rem, 15vw, 13rem)/0.9 var(--head);
-  letter-spacing: -0.03em;
-  left: var(--gutter);
-  top: 9svh;
+  max-width: none;
+  pointer-events: none;
 }
-.big {
-  font-size: clamp(2.4rem, 6vw, 5rem);
+.writing .say {
+  --from: 9svh;
+  width: min(29rem, 42vw);
 }
-.lit .front h1,
-.lit .big {
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.end .say {
+  --from: 34svh;
+  gap: 1.1rem;
 }
-.birds {
-  display: none;
-}
-.night {
-  color: #f6efe3;
-  --focus: #f6efe3;
-}
-.late .top {
-  color: #f3ece0;
+form {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
 }
 form span {
   display: flex;
-  gap: 0.8rem;
-  margin-top: 0.3rem;
+  gap: 1.2rem;
+  align-items: baseline;
 }
-form input {
-  font: inherit;
-  width: 12rem;
-  color: inherit;
-  background: #ffffff14;
+input {
+  width: 100%;
+  min-width: 0;
+  max-width: 17rem;
+  padding: 0.2rem 0;
   border: 0;
   border-bottom: 2px solid currentColor;
-  padding: 0.45rem 0.6rem;
   border-radius: 0;
-  text-transform: uppercase;
+  background: none;
+  color: inherit;
+  font: 600 1.7rem/1.2 var(--body);
 }
-@media (max-width: 53rem) and (orientation: portrait) {
-  .say {
+input:focus-visible {
+  outline: 0;
+  border-bottom-width: 4px;
+  margin-bottom: -2px;
+}
+form button {
+  white-space: nowrap;
+}
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  font-size: 1.25rem;
+}
+.sky.press {
+  cursor: pointer;
+}
+
+/* a phone: what they fly is above, the words are below */
+@media (max-width: 700px), (max-aspect-ratio: 1) {
+  .front {
     font-size: 1.06rem;
-    max-width: none;
+    line-height: 1.42;
+  }
+  .front .say {
+    left: var(--gutter);
+    width: calc(100% - 2 * var(--gutter));
     gap: 0.6rem;
-  }
-  .say.low,
-  .say.wide {
-    top: 60svh;
-    margin-left: var(--gutter);
-  }
-  .say.two {
-    grid-template-columns: 1fr;
-    gap: 0.6rem;
-    max-width: 24rem;
-  }
-  .say.left,
-  .say.mid,
-  .say.right {
-    margin-inline: var(--gutter);
-  }
-  .say.left {
-    top: 57svh;
-  }
-  .say.mid {
-    top: 7svh;
-    height: 69svh;
-    width: auto;
-    max-width: none;
-    grid-template-columns: 1fr;
-    gap: 0.55rem;
-    align-content: end;
-  }
-  .say.mid > div {
-    gap: 0.3rem;
-  }
-  .say.mid h2 {
-    font-size: min(1.8rem, 7.4vw);
-  }
-  .say h3 {
-    font-size: 1.35rem;
-  }
-  .say.mid .lede {
-    font-size: 1.22rem;
-  }
-  .lede span {
-    display: inline;
-  }
-  .row {
-    width: min(100%, 26rem);
-    aspect-ratio: 4.9;
-  }
-  .say.under {
-    top: 34svh;
-  }
-  .say.end {
-    top: 14svh;
   }
   .lede {
-    font-size: 1.6rem;
+    font-size: 1.36rem;
   }
-  .front .top {
-    gap: 0.3rem 0.95rem;
-    font-size: 0.94rem;
-    white-space: nowrap;
+  .act .big {
+    font-size: 3.2rem;
   }
-  .list span {
-    font-size: 0.92rem;
+  .top {
+    gap: 0 1.2rem;
+    padding: 0.7rem var(--gutter);
   }
-  .list {
-    gap: 0.55rem;
+  .front h1 {
+    left: 15px;
+    top: 12svh;
+    font-size: 21vw;
   }
-}
-@media (max-height: 46rem) and (orientation: landscape) {
-  .say.low {
-    margin-left: max(var(--gutter), 14.5vw);
+  .name .say {
+    --from: 51lvh;
   }
-  .say.two {
-    max-width: 41rem;
-    gap: 2rem;
+  .near .say {
+    --from: 54lvh;
   }
-  .say.under {
-    top: 37svh;
-  }
-  .list {
-    gap: 0.55rem;
-  }
-  .list span {
-    font-size: 0.92rem;
-  }
-}
-@media (max-height: 30rem) and (orientation: landscape) {
-  .say {
-    font-size: 0.92rem;
-    line-height: 1.4;
+  .studio .say {
+    --from: 33lvh;
     gap: 0.45rem;
   }
-  .front .top {
-    padding-block: 0.6rem;
+  .studio h2 {
+    font-size: 1.75rem;
   }
-  .say.low {
-    margin-left: max(var(--gutter), 13vw);
+  .studio .lede {
+    font-size: 1.2rem;
   }
-  .say.two {
-    max-width: 33rem;
-    gap: 1.5rem;
+  .apps {
+    margin-top: 0.2rem;
   }
-  .say.mid {
-    top: 3.4rem;
-    gap: 0.5rem 1.4rem;
+  .talks .say {
+    --from: 47.5lvh;
   }
-  .say.mid > div {
-    gap: 0.2rem;
+  .wires li {
+    padding: 0.35rem 0 1.85rem;
+  }
+  .writing .say {
+    --from: 50lvh;
+  }
+  .writing li:nth-child(n + 4) {
+    display: none;
+  }
+  .act ul {
+    gap: 0.6rem;
+  }
+  .end .say {
+    --from: 30lvh;
+  }
+}
+/* a phone with less height, or with its bars showing: the pictures are smaller there (layout.js), and the words begin sooner */
+.short .name .say {
+  --from: 45lvh;
+}
+.short .near .say {
+  --from: 52lvh;
+}
+.short .studio .say {
+  --from: 26lvh;
+  gap: 0.35rem;
+}
+.short .studio h2 {
+  font-size: min(1.75rem, 7.3vw);
+}
+.short .talks .say {
+  --from: 38lvh;
+}
+.short .writing .say {
+  --from: 40lvh;
+}
+.short .end .say {
+  --from: 18lvh;
+}
+@media (max-width: 24rem) {
+  .top {
+    gap: 0 0.9rem;
+    font-size: 0.95rem;
+  }
+  .find {
+    font-size: 0.98em;
+  }
+}
+@media (max-width: 21.5rem) {
+  .top {
+    gap: 0 0.75rem;
+    font-size: 0.86rem;
+  }
+}
+/* a window that is very low */
+@media (max-height: 520px) and (min-aspect-ratio: 1) {
+  .front {
+    font-size: 0.98rem;
+    line-height: 1.36;
+  }
+  .front .say {
+    --from: 3.4rem;
+    gap: 0.4rem;
+  }
+  .front .name .say {
+    --from: 58svh;
   }
   .lede {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
   }
-  .say h2,
-  .say h3 {
-    font-size: 1.1rem;
+  .act .big {
+    font-size: 2.2rem;
   }
-  .say.mid h2 {
-    font-size: 1.4rem;
-  }
-  .say.mid .lede {
-    font-size: 1.05rem;
-  }
-  .row {
-    aspect-ratio: 5.6;
-  }
-  .say.left {
-    top: 20svh;
-  }
-  .say.under {
-    top: 42svh;
-  }
-  .say.under:has(li:nth-child(5)) {
-    grid-template-columns: 1fr 1fr;
-    max-width: 38rem;
-    gap: 0.4rem 1.4rem;
-  }
-  .list span {
-    font-size: 0.85rem;
+  .act ul {
+    gap: 0.35rem;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sky {
-    transition: none;
-  }
-}
-/* without 3D or scripts the evening is a long painted sky, and the birds are drawn, not flying */
-html:not(.js) .front {
-  background: #8f93b5;
-}
-html:not(.js) .act {
-  background: linear-gradient(#8f93b5, #ecd9b4 30%, #f7cf7a);
-}
-html:not(.js) main .act:nth-child(1) {
-  background: linear-gradient(#f7cf7a, #f0bd8c);
-}
-html:not(.js) main .act:nth-child(2) {
-  background: linear-gradient(#f0bd8c, #e89a5e);
-}
-html:not(.js) main .act:nth-child(3) {
-  background: linear-gradient(#e89a5e, #7c3038 4.4rem, #3f2145);
-}
-html:not(.js) main .act:nth-child(4) {
-  background: linear-gradient(#3f2145, #232048);
-}
-html:not(.js) footer.act {
-  background: linear-gradient(#232048, #0b1430);
+
+/* without a script, or without 3D: the same evening in plain colours, and all the words */
+html:not(.lit) {
+  --focus: #1c1a22;
 }
 html:not(.js) .sky,
-html:not(.js) .live {
+.plain .sky,
+html:not(.lit) .live {
   display: none;
 }
-html:not(.js) .front .top,
-html:not(.js) .say {
-  position: static;
+html:not(.lit) .front {
+  background: linear-gradient(
+    #b9c1cb,
+    #ecd6c0 90svh,
+    #f5b98c 210svh,
+    #7d4b52 300svh,
+    #1b2236 360svh,
+    #131b2e
+  );
+}
+html:not(.lit) .act {
+  position: relative;
   height: auto;
+  padding: 0 var(--gutter) 4.5rem;
 }
-html:not(.js) .act {
-  height: auto;
-  padding: 4.5rem 0;
-}
-html:not(.js) .birds {
-  display: block;
-  width: min(100% - 2 * var(--gutter), 70rem);
-  margin: 3rem auto;
-  color: #24150a;
-}
-html:not(.js) h1 {
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-html:not(.js) .big {
+html:not(.lit) .say {
   position: static;
-  margin: 0 var(--gutter) 1.5rem;
+  translate: none;
+  width: min(34rem, 100%);
+  opacity: 1;
 }
-html:not(.js) .say.right {
-  margin-left: var(--gutter);
+html:not(.lit) .act.on .say,
+html:not(.lit) .act :is(a, button, input, .apps) {
+  pointer-events: auto;
 }
-/* the blog, the posts and the lost page: a strip of the same sky over paper the colour of its horizon */
+html:not(.lit) .front h1 {
+  position: static;
+  padding: 5.5rem 0 1.4rem;
+  font-size: min(18.4vw, 32svh);
+  white-space: nowrap;
+}
+/* the sun is the full stop after the name */
+html:not(.lit) .front h1 span:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.1em;
+  border-radius: 50%;
+  background: #ff5a1f;
+  box-shadow: 0 0 0.5em 0.1em #ff9a5a;
+}
+/* the studio's disc */
+html:not(.lit) .act.studio .say::before {
+  content: '';
+  width: 7rem;
+  height: 7rem;
+  margin-bottom: 0.8rem;
+  border: 0.8rem solid #f3e7d0;
+  border-radius: 50%;
+  background: #ff5a1f;
+}
+@media (min-width: 60rem) {
+  html:not(.lit) .act.studio .say::before {
+    position: absolute;
+    right: 14vw;
+    width: 17rem;
+    height: 17rem;
+    border-width: 1.8rem;
+  }
+}
+html:not(.lit) .act:is(.night, .end) {
+  color: var(--pale);
+  background: #131b2e;
+}
+html:not(.lit) .act.talks {
+  padding-top: 4rem;
+}
+
+/* the other pages: a strip of the same sky, with a word of its own */
 .inner {
   --band: clamp(15rem, 46vh, 28rem);
 }
@@ -459,35 +481,39 @@ html:not(.js) .say.right {
 }
 .inner .sky {
   position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
   height: var(--band);
-  -webkit-mask: linear-gradient(#000 62%, #0000);
-  mask: linear-gradient(#000 62%, #0000);
 }
 .inner .mast {
   position: relative;
   z-index: 1;
   padding-top: var(--band);
-  pointer-events: none;
-}
-.inner .mast a {
-  pointer-events: auto;
 }
 .inner .nav {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset: 0 0 auto;
 }
 .inner .mast-in,
 .inner .sheet {
-  max-width: 58rem;
+  max-width: 62rem;
   margin-inline: auto;
 }
 .inner .mast-in {
-  padding-block: 1.2rem 0;
+  padding-block: 2.4rem 1rem;
 }
+html:not(.js) .inner,
+.plain .inner {
+  --band: 5rem;
+}
+.posed :is(.sky, .say) {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky,
+  .say {
+    transition: none;
+  }
+}
+/* the birds have the title of these two already */
 .lit .index h1,
 .lit .lost h1 {
   position: absolute;
@@ -497,40 +523,13 @@ html:not(.js) .say.right {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-html:not(.js) .inner {
-  --band: 5rem;
-}
-
-/* a small phone: the whole menu stays on one line */
-@media (max-width: 26.5rem) {
-  .front .top {
-    font-size: min(0.94rem, 3.7vw);
-    column-gap: min(1rem, 2.6vw);
-  }
-}
-
-/* the two links at the top (exits.html): where they stand, and their ink */
+/* the two links at the top (exits.html): where they stand */
 :root {
   --exits-top: 15px;
-  --exits-side: calc(100vw - 737px);
-  --exits-ink: rgb(36, 21, 10);
-}
-@media (max-width: 64rem) {
-  :root {
-    --exits-top: 46px;
-    --exits-side: 24px;
-  }
+  --exits-side: var(--gutter);
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 36px;
-    --exits-side: 16px;
+    --exits-top: 2.9rem;
   }
 }
-@media (min-width: 341px) and (max-width: 659px) {
-  :root {
-    --exits-top: 34px;
-    --exits-side: 87px;
-  }
-}
-/* end */

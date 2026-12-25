@@ -7,39 +7,61 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
+{% assign mods = "gl,scene,story,layout,hand,flock/flock,flock/birds,flock/shapes,flock/figure,flock/places,marsh/marsh,marsh/sky.glsl,marsh/plants,studio/show,crew/bones,crew/poses,crew/pair,kit/shape" | split: "," %}{% for m in mods %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 {% include exits.html %}
-<canvas class="sky" data-sky="evening" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" class="live" data-sound aria-pressed="false">Listen</button></nav>
-<header class="act">
-  <h1>Pranav Garg</h1>
-  {% include birds.svg %}
-  <div class="say low two"><p>{{ t.bio }}</p><p class="live aside">These are starlings. Your pointer is a falcon, and they’d rather it wasn’t.</p></div>
+<canvas class="sky" aria-hidden="true"></canvas>
+<header class="act name" data-act="name">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1>{% assign n = t.name | split: " " %}{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
+  <div class="say">
+    <p class="lede">{{ t.bio }}</p>
+    <p class="live aside">Starlings are mimics. Press {{ cast.dog }} on the jetty, and see who copies him.</p>
+    <p class="live go"><button type="button" data-sound aria-pressed="false">Sound on</button></p>
+  </div>
 </header>
 <main id="more">
-  <section class="act" aria-label="The day job">
-    <div class="say left"><p>{{ site.data.things.job }}</p><p class="live aside look">Nobody leads a flock like this. Each bird keeps an eye on the ones beside it, and when one takes fright the fright runs through all of them.</p></div>
+  <section class="act near" data-act="near" aria-label="The day job">
+    <div class="say">
+      <p class="lede">{{ t.job }}</p>
+      <p class="live aside">Each bird minds the seven nearest to it, and no other. Press one to see how news gets round.</p>
+    </div>
   </section>
-  <section class="act" aria-labelledby="h-s">
-    <div class="say mid"><div><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for x in t.studio.line %}<span>{{ x }}</span> {% endfor %}</p></div><div><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-bang>Set it off</button></p></div>
-      {% if game %}<b data-featured class="row" aria-hidden="true"></b>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><div><h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game.when }}.</p></div>
-      <div><p>{{ game_line }}</p><p class="go"><a href="{{ game.link }}">{{ game.name }}</a></p></div></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
+  <section class="act studio" data-act="studio" aria-labelledby="h-s">
+    <div class="say">
+      <h2 id="h-s">{{ t.studio.name }}</h2>
+      <p class="lede">{% for x in t.studio.line %}<span>{{ x }}</span> {% endfor %}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="live" data-bang data-featured>Light the fuse</button></p>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+    </div>
   </section>
-  <section class="act night" aria-labelledby="h-t">
-    <h2 id="h-t" class="big">Talks</h2>
-    <ul class="say list right under">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+  <section class="act talks night" data-act="talks" aria-labelledby="h-t">
+    <div class="say">
+      <h2 id="h-t" class="big">Talks</h2>
+      <ul class="wires">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+      <p class="live aside">{{ cast.dog }} has the sun. Press it and he’ll let go.</p>
+    </div>
   </section>
-  <section class="act night" aria-labelledby="h-b">
-    <h2 id="h-b" class="big">Writing</h2>
-    <ul class="say list left under">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul>
+  <section class="act writing night" data-act="writing" aria-labelledby="h-b">
+    <div class="say">
+      <h2 id="h-b" class="big">Writing</h2>
+      <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p>
+      <p class="live aside look">It cools down at night. He keeps hold of it anyway.</p>
+    </div>
   </section>
 </main>
-<footer class="act night">
-  <div class="say left end"><p class="live aside look">When it’s dark enough they stop, all at once, and drop into the reeds.</p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p>
-  <form class="live" data-ask><label for="ask">Give them one more word</label><span><input id="ask" maxlength="16" autocomplete="off" spellcheck="false"><button>Fly it</button></span></form><p class="go"><a href="#top">Back to the afternoon</a></p></div>
+<footer class="act end" data-act="end">
+  <div class="say">
+    <form class="live" data-ask><label for="ask" class="aside">Give them a word, or one of the two names, and they’ll fly it.</label><span><input id="ask" maxlength="14" autocomplete="off" spellcheck="false"><button>Fly it</button></span></form>
+    <p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></p>
+    <p class="go"><a href="#top">Back to the afternoon</a></p>
+  </div>
 </footer>
 <script type="module" src="/assets/site/murmur.js"></script>
 </body>
