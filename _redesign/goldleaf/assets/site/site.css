@@ -488,4 +488,11 @@ html:not(.deep) .inner .nav {
     --exits-side: 16px;
   }
 }
+/* a phone held sideways: on the bare vellum under the words */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 146px;
+    --exits-side: calc(38vw - 158px);
+  }
+}
 /* end */
