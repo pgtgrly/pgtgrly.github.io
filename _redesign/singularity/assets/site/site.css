@@ -534,3 +534,23 @@ html:not(.js) .inner .mast {
 .mid .copy {
   --aside-side: auto;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 15px;
+  --exits-side: 883px;
+  --exits-ink: rgb(238, 243, 251);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 15px;
+    --exits-side: 315px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 30px;
+    --exits-side: 18px;
+  }
+}
+/* end */

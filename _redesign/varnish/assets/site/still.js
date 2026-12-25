@@ -21,6 +21,7 @@ import { clamp, mix, noise, fbm, rng, smooth, smin, smax, egg, bone, TAU } from 
 import { write, ink } from './kit/strokes.js';
 import { bomb } from './kit/studio.js';
 import { slab } from './roman.js';
+import { tiles } from './words.js';
 
 // a camera that looks straight ahead through a window [x0, y0, x1, y1] in the plane z = 0, so the ledge stays square to the picture
 export function through(win, eye, far = 60) {
@@ -960,35 +961,24 @@ export function* still(w, { tall = false, first = false, words = null, win: stri
     }
   }
   yield;
-  /* letter blocks. Two of them were painted out */
+  /* the word game's letter blocks. The late ones were painted out: only a cleaning or a bang shows them */
   {
-    const L = tall
-        ? [
-            ['C', -3.75],
-            ['A', -2.62],
-            ['T', -1.5],
-            ['E', -0.38],
-            ['R', 0.74],
-          ]
-        : [
-            ['C', 2.35],
-            ['A', 3.47],
-            ['T', 4.6],
-            ['E', 5.73],
-            ['R', 6.86],
-          ],
+    const n = tiles.length,
+      few = Math.min(1, 5 / Math.max(1, n)),
+      mid = tall ? -1.505 : 4.605,
       z = tall ? -0.95 : -0.85;
-    hit.blocks = L.map(([, x]) => [x, 0.5, z]);
     S.userData.er = new T.Group();
-    L.forEach(([c, x], i) => {
-      const b = block(c, i % 2 === 1);
+    hit.late = [];
+    tiles.forEach(({ letter, late }, i) => {
+      const b = block(letter, i % 2 === 1),
+        x = mid + (i - (n - 1) / 2) * 1.1225 * few;
       b.position.set(x, 0, z + (i % 2 ? 0.08 : 0));
-      b.rotation.y = [0.16, -0.12, 0.1, -0.17, 0.12][i];
-      if (i < 3) S.add(b);
-      else {
-        S.userData.er.add(b);
-      }
+      b.rotation.y = [0.16, -0.12, 0.1, -0.17, 0.12][i % 5];
+      b.scale.setScalar(few);
+      (late ? S.userData.er : S).add(b);
+      if (late) hit.late.push([x, 0.5 * few, z]);
     });
+    hit.block = few; // how big they are: 1 is the size of five in a row
     S.add(S.userData.er);
     S.userData.er.visible = first;
   }

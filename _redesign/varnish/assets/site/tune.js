@@ -36,19 +36,17 @@ export const plan = {
         near: 'D4',
         play: (band, when, n) =>
           n.notes.forEach((h, i) =>
-            band
-              .pan(i * 0.6 - 0.6)
-              .blown(when, {
-                hz: h,
-                len: n.len * 0.96,
-                attack: 0.12,
-                release: 0.25,
-                gain: 0.05,
-                shape: 'sawtooth',
-                cut: clean(n.mood) * 0.8,
-                breath: 0.03,
-                vibrato: 7,
-              }),
+            band.pan(i * 0.6 - 0.6).blown(when, {
+              hz: h,
+              len: n.len * 0.96,
+              attack: 0.12,
+              release: 0.25,
+              gain: 0.05,
+              shape: 'sawtooth',
+              cut: clean(n.mood) * 0.8,
+              breath: 0.03,
+              vibrato: 7,
+            }),
           ),
       },
       {

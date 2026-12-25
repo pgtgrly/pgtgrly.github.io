@@ -1,6 +1,7 @@
 // What people do with the page, for Google Analytics. Every design loads this by itself (telemetry.html); a design adds nothing.
 //
 //   select_content  a link was followed: content_type is post, app, page or outside, content_id is its text
+//   pick_version    someone chose how the site looks: content_id is a design's folder name, another, plain, or all (the page of versions)
 //   app_shown       someone moved on to another of the studio's apps: content_id is its name
 //   press           a button was used: content_id is what the button says
 //   touch_scene     the picture itself was touched, once a visit
@@ -20,6 +21,13 @@ const kindOf = (a) => {
   if (a.origin !== location.origin) return 'outside';
   return /^\/blog\/./.test(a.pathname) ? 'post' : 'page';
 };
+// a link to a version of the site: which one, or ''
+const versionOf = (a) => {
+  if (a.origin !== location.origin) return '';
+  if (a.pathname === '/plain/') return 'plain';
+  if (a.pathname === '/versions/') return 'all';
+  return /^\/looks\/([\w-]+)\/$/.exec(a.pathname)?.[1] || new URLSearchParams(a.search).get('look') || '';
+};
 addEventListener(
   'click',
   (e) => {
@@ -28,7 +36,9 @@ addEventListener(
     const says = cut(on.getAttribute('aria-label') || on.textContent);
     if (on.matches('a')) {
       if (on.getAttribute('href').startsWith('#')) return;
-      count('select_content', { content_type: kindOf(on), content_id: says, link_url: cut(on.href) });
+      const version = versionOf(on);
+      if (version) count('pick_version', { content_type: 'version', content_id: cut(version) });
+      else count('select_content', { content_type: kindOf(on), content_id: says, link_url: cut(on.href) });
     } else if (!on.closest('.apps-nav'))
       count('press', { content_type: 'button', content_id: on.closest('form, output') ? '' : says });
   },

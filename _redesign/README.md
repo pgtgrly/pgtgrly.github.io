@@ -1,58 +1,208 @@
 # Redesigns for pranavgarg.in
 
-Twenty-five complete designs for this site. Each one covers the front page, the blog, every post and the 404 page, on desktop and phone. None of them is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published.
+83 complete designs for this site, made so that each visit gets a different one. None of it is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published until you put it in place.
 
-## See one
+## See it
 
-    _redesign/_tools/preview.sh ink
+    _redesign/_tools/preview.sh          every design, one per visit
+    _redesign/_tools/preview.sh blink    just that one
 
-Then open <http://localhost:4000>. It builds in a temporary folder and leaves this repo alone. You need Ruby and Bundler; the first run fetches the gems.
+Then open <http://localhost:4000>. It builds in a temporary folder and leaves this repo alone. You need Python 3, Ruby and Bundler; the first run fetches the gems.
 
-Add `?still` to an address to see a page at rest, with its opening animation finished.
+While previewing, or on the live site later, add `?look=blink` to the front page to ask for one design. Add `?still` to see a page at rest, with its opening animation finished.
 
-## Use one
+## Change what it says
 
-    _redesign/_tools/apply.sh ink
+All the words are in one place, and every design reads them from there. Once the site is in place that is `content/`; until then it is `_redesign/_content/`.
 
-This puts the design in place in your working copy. It doesn't commit or push. Look at `git diff`, and commit when you're happy. The site goes live when that reaches `master`. The script won't run if you have other uncommitted changes, so undoing it is simple, and it prints how.
+| What | Where |
+|---|---|
+| Name, bio, job, links, the studio, the wording of shared links | `content/site.yml` |
+| Blog posts | `content/_posts/`, one file each, named `YYYY-MM-DD-title.md` |
+| Talks | `content/_talks/`, one file each. The newest comes first |
+| Apps | `content/_apps/`, one file each. Every design shows them all, and people move between them |
+| Which app comes first | `studio: featured:` in `site.yml`, the name of its file |
+| Which designs are in rotation | `content/looks.yml`, one name per line |
 
-Only one design can be in place at a time. To try another, undo the first.
+Edit, commit, push. GitHub Pages rebuilds and every design has the change. There is nothing to run.
+
+### Apps
+
+- **Add one:** copy a file in `content/_apps/` and change it. The newest `date` comes right after the featured one.
+- **Feature another:** put its file name in `studio: featured:`.
+- **Leave one out:** add `show: false` to its file. Lexora has that now.
+- **When Word Game Pop comes out:** change `intro`, `when` and `link` in `content/_apps/word-game-pop.md`.
+- `mark` is the app's picture: one outline on a square of 100 by 100, as in SVG. Each design makes it out of its own material.
+- `spell` is for a word game: pairs of words, a short one that grows into a longer one. Each design builds one pair in its scene. `guest: fizz` brings Fizz the penguin along. An app without them simply doesn't have those parts.
+
+The studio's robot and dog are Botch and Fetch. To rename them, change `cast` in `site.yml`.
+
+The big letters of your name are part of each picture, so they don't come from there. Lines about a design's own scene, like "Tap the bomb", are in that design's `index.html`.
+
+To check that nothing is left behind, this changes every line, adds a post and a talk, builds the site and lists anything that still says the old thing:
+
+    _redesign/_tools/assemble.py /tmp/site && _redesign/_tools/check-words.py /tmp/site
+
+## Changing between versions
+
+Nothing is fixed on the screen. Every design has the same two links in two places: small, at the top of its first screen, where they scroll away with it, and among the links at its end.
+
+- **All versions** opens `/versions/`: a picture of each design with a line about it, **Surprise me** for another one, and a mark on the ones you've seen.
+- **Plain version** opens `/plain/`: the whole site on one orange page, with no pictures and nothing moving.
+
+A choice lasts for that visit, on the blog too. Half an hour after someone was last here, the next visit gets a new design again.
+
+The names of the two links are in `content/site.yml` under `ways:`. The picture on `/versions/` is made from the design's `og.jpg`, and its title and line are the first two lines of its `_data/look.yml`. Where the links stand in a design, and their ink, are the `--exits-…` lines at the end of its `site.css`.
+
+## Being found
+
+When someone searches for your name, this is what the site does about it:
+
+- The front page is one page with one address. Search engines get it with your words on it and are never sent on to a design, and every design names the front page as its original. So the designs add up to one page instead of competing with each other.
+- Your name comes first in the title, then what you do. Both are in `site.yml` under `search:`, with the description under `summary:`.
+- Each page carries data that says who you are, what you do, that you founded the studio, which GitHub, LinkedIn and X accounts are yours, and that you wrote each post.
+- Old addresses pass their credit on to the new ones. The sitemap lists only pages whose home is here, so not the app pages that now live at damagedcronjob.com.
+- `/about/` answers the questions people type or ask an assistant, such as “Who is Pranav Garg?”, each in a sentence or two that makes sense by itself. The answers are in `site.yml` under `about:`. Keep them short and true, and change them when your job changes.
+- ChatGPT, Claude, Perplexity and the others get the plain words too when they open your site for someone, not a design. `robots.txt` names them and lets them in.
+- `llms.txt` is a short list of your pages for AI tools, and `llms-full.txt` has the text of every post. Both follow `content/`. Google says it doesn't use such files; they cost nothing, and some assistants read them.
+
+What only you can do, most useful first:
+
+1. Link to `https://pranavgarg.in` from every place that is already about you: your GitHub profile, LinkedIn, X, the footer of damagedcronjob.com, and your speaker pages for OpenSearchCon and RubyConf.
+2. In [Google Search Console](https://search.google.com/search-console), ask for the front page to be indexed again after the change and send in `sitemap.xml`. The site is already verified there.
+3. Put a photo of yourself in `img/` and its path in `search: photo:`. It helps tell people with the same name apart.
+4. Add the site to [Bing Webmaster Tools](https://www.bing.com/webmasters) and send in `sitemap.xml` there. Copilot answers from Bing's index, and other assistants use it too.
+5. Write now and then. A post with something people look for brings links, and links are what move a name up.
+
+Nobody can promise first place. Other people have your name, and Google decides.
+
+## What Google Analytics gets
+
+The site keeps using the property you have. Each visit counts once, under the design that visitor got.
+
+| In Analytics | What it is |
+|---|---|
+| Content group | The design. Compare designs with it |
+| `scroll_depth` | How far down people got: 25, 50, 75, 100 |
+| `select_content` | A link they followed. The type is post, app, page or outside |
+| `app_shown` | They moved on to another app |
+| `pick_version` | They changed version themselves: which design they chose, or `another`, `plain` or `all` |
+| `press`, `touch_scene` | They used a button, or touched the picture |
+| `settled`, `speed` | How long the picture took to run smoothly, in milliseconds, and its frames a second |
+| `exception`, `picture_lost` | Something broke, or the browser couldn't draw the picture |
+
+Nothing anyone types is sent. To rest a design that runs badly, take its line out of `content/looks.yml`.
+
+## Put it in place
+
+    _redesign/_tools/apply.sh
+
+This puts the whole thing in your working copy: `content/`, `looks/`, and new versions of the front page, the blog, the post layout and the 404 page. It doesn't commit or push. Look at `git status`, and commit when you're happy. The site goes live when that reaches `master`. The script won't run if you have other uncommitted changes, so undoing it is simple, and it prints how.
+
+Your posts move from `_posts/` to `content/_posts/` and keep their addresses. The app pages, the studio pages and the résumé stay as they are.
+
+If you change a design in `_redesign/` afterwards, run it again. It never overwrites `content/`.
+
+## How a visit works
+
+- The front page picks a design the visitor hasn't had yet, and starts over when they have seen them all. The address stays `pranavgarg.in`.
+- The blog, the posts and the 404 page wear the same design until half an hour has passed without a page. Reloading doesn't change it.
+- What someone has seen is kept in their own browser and nowhere else.
+- Each design also has its own address, such as `pranavgarg.in/looks/blink/`, for sharing that one.
+- Search engines, link previews and people without JavaScript get a plain front page with all the same words.
 
 ## The designs
 
-| Folder | What it is | What a visitor can do |
+| Name | What it is | What a visitor can do |
 |---|---|---|
-| `ink` | Brush lettering in ink on wet paper. Scrolling washes each sheet away and the next one forms. | Stir the water, drop ink, save the last sheet as a picture |
-| `atlas` | A relief map of everything on the site, with a search engine inside. Height is relevance. | Search, and climb to the passage it finds |
-| `garden` | A raked sand garden with the name in moss. The light follows the visitor's clock. | Rake the sand, move the sun, turn on the sound |
-| `crontab` | The name in loose bars, under a cron clock that reads the real time. It mends itself every minute. | Knock it apart |
-| `stepwell` | A sandstone stepwell with the name and every section standing on its terraces. | Walk down to the water and touch it |
-| `ferro` | The name in magnetic liquid, all spikes. It flows into a new shape for each section. | Use the pointer as a magnet |
-| `kolam` | Rice-flour line patterns, poured as you scroll. | Tap between dots to change a pattern; it stays one line |
-| `banknote` | Engraved lettering, portraits and rosettes, like a banknote. | Tilt it, read the small print with a loupe, find the hidden ink with a lamp |
-| `powder` | A small world of falling sand, water and fire, where the name is wax. | Pour things, burn the name, watch it grow back |
-| `popup` | A pop-up book, one spread for each section. | Turn pages, pull the paper tabs |
-| `autoroute` | A circuit board whose copper is routed live between the sections. | Drag a chip and watch it find a new way round |
-| `kinegram` | Four drawings cut into strips. A barred sheet slides over them and they move. | Drag or lift the sheet, or print one |
-| `truck` | The painted backs of Indian lorries. Each section is one you catch up with and pass. | Sound the horn and the one in front gives way |
-| `zoom` | One endless drawing. Scrolling goes into it, eight scenes deep, until it's back at the start. | Keep going |
-| `town` | A small Bangalore, seen from above, where every building is a project. The light is Bangalore's, now. | Look round, go into a building, make it rain |
-| `singularity` | A black hole bending a sky made of words from the site, by the real equations. | Drag it over the name |
-| `shadow` | Leather shadow puppets behind a lamplit cloth, acting out each project. | Pick a puppet up by its rod |
-| `marble` | A marble run down the whole page, through a machine for each section. | Drop marbles, move the yellow parts, follow one down |
-| `morphogen` | Animal skins that grow, by the chemistry Turing proposed. Each section is a different animal. | Touch it and it grows, or wash it off |
-| `anamorph` | Loose blocks that line up into words from one spot. | Move, and they come apart |
-| `scope` | An oscilloscope. One beam draws everything, and the sound is the same signal. | Turn the knobs, draw on the screen, listen |
-| `platformer` | A school notebook with a small person living in it. They can stand on every line of writing. | Run and jump, or just scroll |
-| `caustic` | Sunlight through rippled glass, focused into words on a pink wall. The browser works out the glass. | Slide the glass, write your own word, download it to print in 3D |
-| `planisphere` | A star wheel showing the real sky over each launch, talk and post. | Turn the hours |
-| `colony` | A tour of a living ant colony, from the leaf trail down through the nest and up to the wedding flight. Seven species of ant, and every animal steers itself. | Scatter the name, follow one ant home, start a fight, milk an aphid, drop sugar |
+| `colony` | A tour of a living ant colony, from the leaf trail down through the nest and up to the wedding flight. | Scatter the name, follow one ant home, start a war, set off the bomb. |
+| `shadow` | Leather puppets at night, lit by an oil lamp. | Your pointer is the lamp. Take a puppet by its rod, poke the bomb demon, blow out the light. |
+| `popup` | Five paper spreads on a desk under one lamp. | Turn pages by the corner, pull the bomb’s fuse, type on the paper typewriter. |
+| `singularity` | Real bent light, and you fall in, by way of a small icy moon. | Drag to look round, drop bombs, land on the moon and watch it come apart with the posts on its slabs. |
+| `morphogen` | A leopard, a chameleon, a pufferfish, a zebra and a snake whose patterns really grow. | Stroke one and its pattern grows back, or wash it off. |
+| `loom` | One long cloth that weaves itself as you scroll. | Pull a thread, snip it, move the magnifying glass, watch the fuse burn. |
+| `marble` | A marble run whose rails spell your name. | Ride a marble, shut the gate, set off the bomb. |
+| `stepwell` | A deep Indian stepwell whose walls spell the name. | Walk down through a year, move the sun across the letters, send the langurs about, throw bombs in the water. |
+| `town` | A small city block seen from above, where the buildings spell your name. | Drag it, fly through it, lift a roof, make it rain, change the hour. |
+| `crontab` | A painted clock with little automatons that go off on your own time. | Turn the minute hand, wind the key, pull a rope. |
+| `ferro` | A name made of magnetic liquid, standing in spikes beside a drop of the same stuff. | Lean and pull the spikes, switch the magnet off, type a word, feed the drop, set off the bomb. |
+| `clay` | Letters made of clay holding each other up, twelve frames a second. | Poke anyone, squash things, light the fuse. |
+| `planisphere` | The true night sky over each place and hour of a career, seen from the grass, a boat or a hill. | Turn the hours, drag the sky, join two stars, tap the bomb. |
+| `murmur` | A flock at dusk that writes every word on the page. | Your pointer is a falcon. |
+| `scope` | One beam of light draws everything, and the sound is the same signal. | Turn the knobs, play notes, draw on the glass, play tennis. |
+| `powder` | A page made of grains, in letters of wood, ice, oil and lava. At the bottom everything that fell stands up again as the name. | Pour, burn, freeze and flood it. It grows back. |
+| `kinegram` | Plaster discs that come alive at the right speed. | Drag, flick or hold one, and change its speed. |
+| `fireworks` | A display over a river city, like a long exposure, with a crowd on the bank. | Type a word and it goes up. Tap for a shell, drag for a sparkler. |
+| `soap` | An old wash house in the early morning, where soap films hang in the window light with their colours worked out from the physics. | Stir a film, blow a bubble, pull the rings apart. |
+| `ascii` | A seaside place you walk through, typed live from your own blog. | Walk with W, A, S and D, read the walls, bring rain or night, follow the cat. |
+| `channels` | Nine live programmes in a dark room, with a cat on top. | Change channel, thump the set, pet the cat. |
+| `garden` | A raked garden through a whole year, with your name in the sand and a pond with a heron. | Rake it, and the seasons go by faster. Sit down, knock on the stone, find the cat. |
+| `origami` | One square sheet that folds into six models as you scroll, and is never cut. | Fold a corner yourself, make the frog jump, set off the bomb, turn the sheet over. |
+| `fossil` | A dig in late sun, down through coloured layers of earth. The name is a skeleton. | Brush and dig the sand away, wake the skeleton, light the old bomb, bury it all again. |
+| `blink` | One room at night where nothing moves until you blink. Scrolling shuts your eyes. | Blink and see what moved, hold to keep your eyes shut, switch the lights on, leave the tab and come back. |
+| `flaps` | A split-flap wall in low sun, with letters and pictures that stand out of it, and the machinery behind. | Type and it spells it, light the fuse, go through the hole, turn the drums. |
+| `comic` | A printed comic that is alive, with your name as the cover logo. | Knock the letters, pinch the fuse or let it burn, and see what it does to later panels. |
+| `library` | Every book is one word of your blog. Scroll and they fly off the shelves to make the next picture. | Ask for any word and the books spell it. Light the fuse, find the secret door. |
+| `tide` | A green valley where time moves like water, so every age is there at once. | Throw a stone in and watch the ages ripple. Set off the time bomb. |
+| `rainpane` | A fogged window over a city street at night, with the site written on the glass by finger, until the rain stops. | Write on the glass, breathe on it, open the window at sunrise. |
+| `slime` | A living slime mould that has grown into the name. Then you go down to its own height and it comes at you like a tide. | Feed it oats, salt it, cut its veins, let it eat a bomb. |
+| `kingdom` | Bare rock that builds itself into a kingdom while you watch, where the city wall is the name in stone. | Build houses that are still there next time, send a storm, call the dragon, light the bomb. |
+| `exploded` | A watch that tells your time comes apart into two hundred parts, and goes back together. | Scroll it apart, tap a part, light the fuse, turn it over. |
+| `truck` | A drive behind painted Indian trucks, from desert through rain to night. | Steer, overtake, sound the horn. |
+| `glass` | One great stained-glass window in a dark stone hall. | Lift out panes and recolour them, move the sun, bring a storm, set off the bomb. |
+| `abyss` | The bottom of the sea in total darkness, where the name is a colony of living lights and something very large answers your lamp. | Your pointer is the only torch. See who comes and who flees, set off the old mine, switch the lamp off. |
+| `atlas` | A hand-shaded map on a table whose mountain ranges spell your name. | Type a word and it rises from the sea as land. Move the sun, pour rain, set off the volcano. |
+| `banknote` | One engraved note, cut in live line work, with an octopus reaching through the name. | Turn it over, hold it to the lamp, read its tiny print with a loupe, fold it, crumple it, print a new one. |
+| `platformer` | A pencil figure on a sunlit desk, where the whole site is the level. | Run, jump and swing with the keys or buttons, draw a line to walk on, or just scroll. |
+| `bricks` | One box of toy bricks by a window, rebuilt into every part of the site. | Pull bricks out and stack them, tip things over, sort them by colour, launch the rocket. |
+| `kolam` | One unbroken line of rice flour that draws the whole site by lamplight, until the sun comes up on it. | Draw your own from dot to dot, light the lamps, light the fuse, wash the floor. |
+| `newyork` | A walk from a wet dusk to a snowy dawn, with the site on the signs. | Drag to look round, honk at a cab, call a train, light the fuse and lose the power. |
+| `timessquare` | Times Square at night after rain, where the giant screens light the street and the site is on them. | Type your name, knock the letters into the street, press and hold for a long exposure, drop the ball. |
+| `ink` | Ink in water and brush on wet paper, each page dissolving into the next. | Scroll to wash, press to drip, drag to paint, keep a print. |
+| `anamorph` | A sunlit hall of everyday things on threads that spell the name from one spot only. | Walk round to find the next picture, cut a thread, light the fuse. |
+| `autoroute` | A working circuit board seen up close, with the name in gold. | Drag a part and its wires find a new way round, cut one, overload the bomb. |
+| `piano` | A candlelit piano that plays a paper roll with the site punched into it. | Scroll to play it, play it yourself and hear it back, put out the candles. |
+| `caustic` | Words made only of light, bent through glasses on a dark table. | Push the light about, drag the glasses, hold to burn, crack the tumbler. |
+| `kaleido` | Real mirrors and a cap full of jewels, cogs and letters. | Turn it, catch a piece even by its reflection, choose what goes in. |
+| `spores` | A voyage over five seas of dry spores, with the name grown out of the first one. | Steer the ship, let water fall and see what each sea does with it. |
+| `culture` | The name grown in a glass dish as living colonies, then down the microscope and into the dark. | Spread five living colours, light the fuse, turn the lights off and touch what glows. |
+| `zoom` | One long fall from a printed page into its own full stop, through a city, a theatre, a leaf and a cell, and back to the page. | Scroll or hold to fall in, set the bomb off, applaud the talks, send the ladybird off. |
+| `spray` | One brick wall that keeps getting painted over, from afternoon to a wet night to dawn. | Pick a can and paint, peel back older layers, type letters onto the wall, light the fuse. Your paint is there next time. |
+| `ruins` | A flooded dead city, many building traditions grown together, around a caged star that is nearly out. | Walk in, look around, hold the star to wake it and relight the city, light the fuse. |
+| `trip` | An ordinary sunlit room that slowly stops behaving, then settles back slightly wrong. | Look at things to make them stranger, turn on the radio, light the bomb and turn the room inside out, or calm it down. |
+| `yarn` | One strand of wool, knitted into your name, a jumper, sock puppets and sheep. | Pull the loose end and unravel your name, light the crochet bomb, darn the hole the moth made. |
+| `rivals` | A black cat and a white cat fight over a bomb, on a page split in two that flips every line where the halves meet. | Pull the line, swat the bomb back, cut the rope, pinch out the fuse. |
+| `longcount` | The Maya calendar as a working stone machine, set to today. | Drag a wheel to any day, give it your birthday, let the water in, light the bomb. |
+| `doodles` | One sheet of squared paper with 4.7 million ballpoint doodles on it, every one different, that add up to something. | Tap any doodle to fly to it, search for a snail in a party hat, draw your own and watch the others copy it. |
+| `cola` | Inside a cold glass of cola, seen through a macro lens, with the name written in thousands of living bubbles. | Scroll to drink it. Shake it, crack the ice, blow through the straw, light the fuse. |
+| `air` | An empty page photographed so that the air itself shows. The name is warm wire, and all you see is the heat climbing off it. | Your pointer is a warm hand. Tap to snap your fingers, set off the bomb, switch on the colour filter. |
+| `unseen` | Six flat printed plates. The name, the glow, the turning wheels and the colours are all made by your own eye. | Press Prove it on each one and watch the picture vanish. Stare at the dot for fifteen seconds. |
+| `kitchen` | A photographed kitchen table that really cooks. The name is poured as batter and browns in the pan. | Flip the pancakes, light the chive, stir the soup, ring the bell. |
+| `cutthrough` | Flat coloured paper with shapes cut out of it, and a whole place behind every shape. The cat is a field of poppies. The teapot is a storm at sea. | Put your head through the name, light the bomb, pour the storm, put the two heads together. |
+| `pour` | A dark room, one red, and shapes you only see because something thick is running over them. | Hold anywhere and it pours. Take CAT, or wait. |
+| `erased` | One sheet of charcoal that is never swapped for a clean one. Everything that moves is rubbed out and drawn again, and the paper remembers. | Rub to find what was there before, draw on it, light the bomb, and keep your sheet at the end. |
+| `walkers` | Jelly letters with muscles that have never walked. They work it out in your browser, by trying and falling over. | Watch the name get better. Pick a letter up. Make them forget. Give them ice, steps or the moon. |
+| `loading` | The name is one bent glass tube, and it is the loading bar. As it fills, tiny people live their whole history inside it, one age per letter. | Scroll to fill it. Tap the glass and see what they make of it later. Hold to look closer. Let them out at 100%. |
+| `casino` | One long felt table after midnight, photographed close, with the name in clay chips. | Push the chips about. Light the bomb in the roulette wheel. Flip and riffle the cards, throw the dice. |
+| `pointers` | Where mouse pointers live in the wild: a tidal flat, from a storm to the next sunrise. | Move slowly and arrows follow you. Tap and all of them go up. Light the bomb, look through the search glasses. |
+| `asleep` | The page is the side of something enormous that is asleep. The name is combed into its fur, and you scroll past from tail to face, late afternoon to sunrise. | Stroke it, light the fuse, point at a talk to see the dream, and be quiet enough that it opens one eye gently. |
+| `woods` | An autumn wood that slowly opens up over one day, then lets go. | Put a hand on a tree, touch the puffball, read talks in log rings and posts on stones, find the leaf that falls up. |
+| `instant` | One second at a breakfast table, frozen by flash. | Scroll time both ways, walk round the blast, play it at full speed. |
+| `latecolour` | A flat ink print whose colour cannot keep up with its line. | Chase the bomb, pull the colours loose, let the cat catch it. |
+| `allsides` | One warm room photographed from a hundred places at once, cut into cards. | Point to make the pieces agree, click one to see behind things, blow the picture apart. |
+| `halflight` | A village square where the light decides the medium: photograph, pencil, gouache or blueprint. | Throw sunlight with a mirror, look for the cat that lives in the shade, light the fuse, wait for CATER. |
+| `onelitre` | A white plaster town where only one litre of each colour exists. | Lift colour out of one thing and pour it into another, set off the bomb, stir and comb the letters. |
+| `varnish` | An old master painting of a modern desk, under brown varnish. | Clean it with a swab, switch lamps, blow up the bomb. |
+| `goldleaf` | An illuminated page you walk into, where far things are huge and near things fit in your hand. | Light the bomb that gilds CATER, watch a snail win a joust, pick a place from the hand. |
+| `backstage` | A plain white page that is really a stage flat, held up by wooden stagehands. | Swing it round, tug ropes, drop letters, light the fuse, catch the crew out. |
+| `exhibit` | You are the thing in the glass case. | Move to gather a crowd, keep still to lose it, knock on the glass, ride through five halls. |
+| `insideout` | A ball of cloth that turns itself inside out, through itself, with no cut and no crease. | Scroll to turn it, drag to spin it, sew a thread round it, go inside, set off the bomb. |
+| `overworld` | A 16-bit island map and its levels, played as Fetch the robot dog, carrying Botch’s lamp. | Walk the map, enter a place, dig, bark, race the fuse. |
 
 ## Good to know
 
-- **Nothing to install.** The designs use no libraries or frameworks, except that `colony` uses three.js. A cut-down copy is in the folder with its licence, and `_src/three-lib.js` says how it was made. Lettering and pictures are drawn by code, except that `garden` and `crontab` use open-licensed fonts (licences are beside them) and your app icons.
-- **Each one copes without its effects.** People who ask for less motion get a still version, and the text and links work without WebGL or JavaScript.
-- **The page doesn't jump while it loads.** Each design's `_data/look.yml` says how its script takes over: `early` is the class put on the page before anything is painted, `gl` limits that to browsers with WebGL 2, and `hold` (`hold_inner` on the blog and posts) keeps the text back until the script has run, for 1.5 seconds at most. If you change a design so its script no longer sets heights, take `hold` out.
-- **Your words are in one place.** `_base/_data/things.yml` holds the apps, talks and links for every design except `garden` and `crontab`, which have them in their own `index.html`. Copy that belongs to one design is in that design's `index.html`.
-- **No email address appears** in any of them. They link to GitHub, LinkedIn and X.
-- **Try it on your own phone and computer before choosing.** They were tested in Chromium without a graphics card, never in Safari or Firefox. `stepwell`, `shadow`, `singularity`, `morphogen`, `popup`, `kolam` and `colony` ask the most of the graphics card. `colony` lowers its own resolution when it runs slowly.
+- Everything you see is drawn by code: pictures, lettering, textures and sound. The one outside piece is [three.js](https://threejs.org) (MIT), cut down to what's used, in `_kit/`. The studio's mark is the real one from damagedcronjob.com.
+- Sound never plays until someone asks for it.
+- With reduced motion on, every design is a still page. Without WebGL it is a plain page with all the words.
+- The designs were tested in Chromium on desktop and phone sizes, without a graphics card. They haven't been tried in Safari, in Firefox, on a real phone, or listened to.
+- Studio wording comes from damagedcronjob.com. Word Game Pop is always part of the studio's section, never a section of its own.

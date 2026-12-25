@@ -36,7 +36,7 @@ layout: null
   </section>
 </main>
 <footer class="stop end" data-stop="end">
-  <h2 class="pin moon" data-pin="moon">Find me</h2>
+  <div class="pin moon" data-pin="moon"><h2>Find me</h2><p class="outs">{% for w in site.data.things.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
   <ul>{% for l in t.links %}<li class="pin lamp" data-pin="link{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin lamp" data-pin="link3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
 </footer>
 <button class="sound" type="button" aria-pressed="false">Sound on</button>

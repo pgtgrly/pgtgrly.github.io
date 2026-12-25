@@ -458,18 +458,14 @@ const plan = {
       bomb: proj([S.hit.bomb[0], S.hit.bomb[1], S.hit.bomb[2]]),
       spark: proj(S.hit.spark),
       phone: proj(TALL ? [3.35, 1.8, -7] : [4.3, 1.8, -3.2]),
-      E: proj(S.hit.blocks[3]),
-      R: proj(S.hit.blocks[4]),
+      late: S.hit.late.map(proj), // the letters that were painted out
     };
-    for (const x of ['E', 'R']) w.spots[x][1] += 0.02;
+    for (const p of w.spots.late) p[1] += 0.02;
     a.u.tM.value = mends(
       A,
       5,
       TALL ? [[0.06, 0.3, 0.6, 0.92, 9, 0.034]] : [[0.3, 0.1, 1.52, 0.86, 12, 0.04]],
-      [
-        [...w.spots.E, 0.062, 0.062],
-        [...w.spots.R, 0.062, 0.062],
-      ],
+      w.spots.late.map((p) => [...p, 0.062 * S.hit.block, 0.062 * S.hit.block]),
     );
     w.done = true;
     document.documentElement.classList.add('painted', ...(PIN || w.still ? ['now'] : []));
@@ -495,17 +491,18 @@ const plan = {
           u: 2,
           g: (function* () {
             a.near2 = yield* closer(w, S, one.strokes, near[1], Math.round((TALL ? 1300 : 1500) * big), 12);
+            const late = w.spots.late;
+            if (!late.length) return;
             S.er.visible = true;
-            const e = w.spots.E,
-              r = w.spots.R,
-              m = 0.085,
-              rect = [e[0] - m, e[1] - m, r[0] + m, e[1] + m];
+            const m = 0.085,
+              [x0, y0] = late[0],
+              rect = [x0 - m, y0 - m, late.at(-1)[0] + m, y0 + m];
             a.under = yield* closer(w, S, one.strokes, rect, 420, 13);
             S.er.visible = false;
             a.u.tA3.value = a.under.col;
             a.u.tN3.value = a.under.nor;
             a.u.uR3.value.copy(a.under.view);
-            w.cater = true;
+            w.found = true;
           })(),
         },
         {
@@ -735,7 +732,7 @@ function life(w, a, b, c) {
     crack = () => {
       if (boom >= 0) return;
       if (w.still) {
-        if (w.cater) a.u.uFl.value = 1;
+        if (w.found) a.u.uFl.value = 1;
         again();
       } else boom = 0;
     };
@@ -886,10 +883,10 @@ function life(w, a, b, c) {
           blown = true;
           const r = w.rand;
           for (let n = 0; n < 60; n++) bits.fire(bx, by, 3.2);
-          if (w.cater)
-            for (const L of ['E', 'R'])
+          if (w.found)
+            for (const p of w.spots.late)
               for (let n = 0; n < 34; n++) {
-                const [x, y] = a.toWall(w.spots[L][0] + (r() - 0.5) * 0.1, w.spots[L][1] + (r() - 0.5) * 0.1);
+                const [x, y] = a.toWall(p[0] + (r() - 0.5) * 0.1, p[1] + (r() - 0.5) * 0.1);
                 bits.chip(
                   x,
                   y,
@@ -906,7 +903,7 @@ function life(w, a, b, c) {
         gs = 0.5;
         gc = [3, 1.7, 0.7];
         a.u.uSoot.value = 1.5 * smooth(0, 0.1, t) * smooth(7, 1.2, t);
-        if (w.cater) a.u.uFl.value = Math.max(a.u.uFl.value, smooth(0.05, 1.1, t));
+        if (w.found) a.u.uFl.value = Math.max(a.u.uFl.value, smooth(0.05, 1.1, t));
         if (t > 7) {
           boom = -1;
           blown = false;

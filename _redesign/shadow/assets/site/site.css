@@ -375,3 +375,31 @@ html:not(.lit) .moves {
 .board {
   --aside-side: auto;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 2px;
+  --exits-side: 548px;
+  --exits-ink: rgb(255, 227, 173);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 3px;
+    --exits-side: 16px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 67px;
+    --exits-side: 103px;
+    --exits-ink: rgb(255, 227, 173);
+    --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 186px;
+    --exits-side: 35px;
+  }
+}
+/* end */

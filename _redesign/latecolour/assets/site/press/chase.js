@@ -643,7 +643,7 @@ export class Chase {
       this.face = -side;
       if (this.stop === 2) {
         cx = this.town.mark.x + (this.tall ? -4.6 : 1.4);
-        cy = this.town.deck + (this.tall && this.town.tiles[1].k ? this.town.tiles[1].h : 0);
+        cy = this.town.deck + (this.tall && this.town.tiles[1]?.k ? this.town.tiles[1].h : 0);
         cz = 0.1;
         this.face = this.tall ? 1 : 1;
       }
@@ -916,49 +916,53 @@ export class Chase {
   }
 }
 
-// C, A and T as one unbroken line, the way the cat was
+// one stroke for each capital: x, y, x, y… in hundredths, from the left and from the foot
+const ONE = Object.fromEntries(
+  Object.entries({
+    A: '5 2 28 50 50 98 72 50 86 10 62 36 28 36 50 32 95 2',
+    B: '12 2 14 50 12 96 55 96 76 76 50 54 18 52 60 50 84 26 58 3 14 4',
+    C: '86 74 62 96 28 86 12 50 26 14 60 3 88 22',
+    D: '14 4 12 50 14 96 56 92 86 52 58 6 12 4 92 6',
+    E: '88 94 50 96 16 92 14 54 62 54 16 48 14 8 50 3 92 6',
+    F: '14 2 16 50 60 54 18 54 14 94 50 96 90 92',
+    G: '84 80 58 97 24 84 12 48 28 10 62 3 86 20 84 46 56 44 92 44',
+    H: '12 96 12 50 12 2 14 52 50 54 86 52 88 97 87 50 88 2',
+    I: '24 94 76 94 50 92 50 50 50 6 22 4 80 4',
+    J: '40 94 90 94 68 90 68 40 58 6 30 4 12 26',
+    K: '14 97 14 50 14 2 16 46 50 62 84 96 48 58 66 30 92 2',
+    L: '16 97 14 50 14 6 50 4 92 8',
+    M: '8 2 14 50 20 96 36 60 50 30 64 60 80 96 86 50 92 2',
+    N: '12 2 12 50 14 96 38 62 62 34 86 4 87 50 88 97',
+    O: '60 96 28 90 10 50 28 8 58 3 86 34 84 74 58 97 40 95',
+    P: '14 2 14 50 12 96 52 97 84 78 60 52 16 48',
+    Q: '96 0 56 34 72 14 58 3 28 8 10 50 28 90 58 97 84 74 86 34 74 14',
+    R: '14 2 14 50 12 96 54 97 82 76 56 52 22 50 54 46 92 2',
+    S: '84 84 54 97 20 82 32 58 66 44 84 22 54 3 12 14',
+    T: '5 92 50 96 95 90 60 90 50 60 48 30 52 2',
+    U: '12 96 12 40 28 6 58 3 84 24 88 96 87 50 92 3',
+    V: '6 96 28 46 50 3 70 46 94 97',
+    W: '4 96 16 46 28 4 40 40 50 66 62 40 74 4 84 46 96 97',
+    X: '10 96 50 50 90 4 52 48 10 4 48 52 90 97',
+    Y: '8 96 30 70 50 50 70 72 92 97 52 50 50 26 50 2',
+    Z: '10 92 50 95 90 92 50 48 12 6 50 4 92 8',
+  }).map(([c, line]) => {
+    const n = line.split(' ').map((v) => v / 100);
+    return [c, n.filter((_, i) => i % 2 === 0).map((x, i) => [x, n[i * 2 + 1]])];
+  }),
+);
+// the first word as one unbroken line, the way the cat was. Each letter is one stroke that never leaves the paper, in a square of 1 by 1
 export function wordLine(town, at, k, face) {
-  const T = town.tiles.slice(0, 3),
-    G = {
-      C: [
-        [0.86, 0.74],
-        [0.62, 0.96],
-        [0.28, 0.86],
-        [0.12, 0.5],
-        [0.26, 0.14],
-        [0.6, 0.03],
-        [0.88, 0.22],
-      ],
-      A: [
-        [0.05, 0.02],
-        [0.28, 0.5],
-        [0.5, 0.98],
-        [0.72, 0.5],
-        [0.86, 0.1],
-        [0.62, 0.36],
-        [0.28, 0.36],
-        [0.5, 0.32],
-        [0.95, 0.02],
-      ],
-      T: [
-        [0.05, 0.92],
-        [0.5, 0.96],
-        [0.95, 0.9],
-        [0.6, 0.9],
-        [0.5, 0.6],
-        [0.48, 0.3],
-        [0.52, 0.02],
-      ],
-    };
+  const T = town.tiles.filter((t) => !t.late);
   const q = [];
   T.forEach((t, i) => {
-    const g = G[t.c] || G.C;
+    const g = ONE[t.c] || ONE.O;
     for (const [x, y] of g)
       q.push([
         ((t.x0 + t.w * (0.14 + 0.72 * x) - at.x) / k) * face,
         (t.dy + t.y - t.h / 2 + t.h * (0.14 + 0.72 * y) - at.y) / k,
       ]);
   });
+  if (!q.length) return null; // nothing to spell
   return even(curve(q, 0.04), N);
 }
 export { N as POINTS };

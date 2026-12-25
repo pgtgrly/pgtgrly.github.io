@@ -8,7 +8,7 @@ import { U, Strand, along } from './wool.js';
 import { name, blanket, woolBall, chain, label, needle, hook, poms, wood } from './make.js';
 import { kitten, penguin, sheep, moth, puppet, jumper, bomb, granny, hat, swatch } from './toys.js';
 import { sounds } from './sound.js';
-import words from './words.js';
+import words, { tiles as LETTERS } from './words.js';
 
 const root = document.documentElement,
   cv = document.querySelector('.wool'),
@@ -314,7 +314,8 @@ function* make() {
   yield;
   G.bomb = bomb();
   yield;
-  G.tiles = [...'CATER'].map((c, i) => granny(c, i > 2));
+  G.tiles = LETTERS.map((t) => Object.assign(granny(t.letter, t.late), { late: t.late }));
+  G.lates = G.tiles.filter((t) => t.late); // these are only crocheted while you watch
   G.tiles.forEach((t) => scene.add(t.g));
   yield;
   G.fizz = penguin();
@@ -524,12 +525,13 @@ function lay() {
   }
   {
     const p = P('tiles')[0],
-      s = Math.min(p.w / 23.4, p.h / (4.5 * cosL(2)));
+      n = G.tiles.length,
+      s = Math.min(p.w / Math.max(23.4, n * 4.72 - 0.2), p.h / (4.5 * cosL(2)));
     G.tiles.forEach((t, i) => {
       put(t, p, s);
-      t.home.x = t.g.position.x = p.p.x + (i - 2) * 4.72 * s;
-      t.home.z = t.g.position.z = p.p.z + [0.1, -0.18, 0.12, -0.1, 0.14][i] * s;
-      t.g.rotation.y = t.ry = [0.05, -0.04, 0.03, 0.05, -0.06][i];
+      t.home.x = t.g.position.x = p.p.x + (i - (n - 1) / 2) * 4.72 * s;
+      t.home.z = t.g.position.z = p.p.z + [0.1, -0.18, 0.12, -0.1, 0.14][i % 5] * s;
+      t.g.rotation.y = t.ry = [0.05, -0.04, 0.03, 0.05, -0.06][i % 5];
     });
   }
   P('sock').forEach((p, i) => {
@@ -1116,7 +1118,7 @@ const POP = ['#ff5a1f', '#f6b52c', '#f4f0e6', '#e0457b', '#2d8f97', '#7fc6a4'];
 const keeps = (k) =>
   (BM.keep ||= [
     ...movers.filter((m) => m.i === 2).map((m) => [m.c.x, m.c.z, m.w / 2, m.d / 2]),
-    [G.tiles[2].home.x, G.tiles[2].home.z, 11.9 * k, 2.5 * k],
+    ...G.tiles.map((t) => [t.home.x, t.home.z, 2.6 * t.s, 2.5 * t.s]),
     ...G.sewn.filter((s) => s.i === 2).map((s) => [s.g.g.position.x, s.z, s.g.box.w / 2, s.d + 0.3]),
   ]);
 const lands = (h, a, e, up, q, s) => {
@@ -1318,9 +1320,11 @@ function studio(dt, on) {
     f.S.hop = Math.max(0, f.S.hop + (f.vy * dt) / f.s);
     if (f.S.hop === 0 && f.vy < 0) f.vy = Math.abs(f.vy) > 3 ? -f.vy * 0.3 : 0;
   }
-  // the last two letters are still being made
-  if (BM.er < 1 && !still && on > 0.9) {
-    BM.er = Math.min(1, BM.er + dt / 13);
+  // the late letters are still being made, one after another
+  const L = G.lates;
+  if (!L.length) BM.er = 1;
+  else if (BM.er < 1 && !still && on > 0.9) {
+    BM.er = Math.min(1, BM.er + dt / (6.5 * L.length));
     if (BM.er >= 1) {
       BM.wait = 0;
       snd.boing();
@@ -1331,19 +1335,16 @@ function studio(dt, on) {
     BM.wait = (BM.wait || 0) + dt;
     if (BM.wait > 16 && BM.t < 0) BM.er = 0;
   }
-  const e = clamp(BM.er * 2),
-    e2 = clamp(BM.er * 2 - 1);
-  if (on > 0.98) {
-    G.tiles[3].grow(0.12 + 0.88 * e);
-    G.tiles[4].grow(e2);
-  }
-  const w0 = BM.er < 0.5 ? 3 : 4,
-    T0 = G.tiles[w0],
-    part = T0.parts.find((p) => (w0 === 3 ? 0.12 + 0.88 * e : e2) * T0.n < p.b) || T0.parts[1];
-  part.K.where(clamp((w0 === 3 ? 0.12 + 0.88 * e : e2) * T0.n - part.a, 0, part.K.n - 1), A);
+  const done = (i) => (i ? 0 : 0.12) + (i ? 1 : 0.88) * clamp(BM.er * L.length - i); // the first one is never quite gone
+  if (on > 0.98) L.forEach((t, i) => t.grow(done(i)));
+  G.hook.visible = on > 0.5 && BM.er < 1;
+  if (!G.hook.visible) return;
+  const now = Math.min(L.length - 1, Math.floor(BM.er * L.length)),
+    T0 = L[now],
+    part = T0.parts.find((p) => done(now) * T0.n < p.b) || T0.parts[1];
+  part.K.where(clamp(done(now) * T0.n - part.a, 0, part.K.n - 1), A);
   T0.g.updateMatrixWorld();
   A.applyMatrix4(T0.g.matrixWorld);
-  G.hook.visible = on > 0.5 && BM.er < 1;
   const st = Math.sin(w.t * 9);
   G.hook.position.copy(A).add(B.set(0.1, 0.2 + st * 0.3, 0).multiplyScalar(k));
   G.hook.scale.setScalar(k);
@@ -1537,7 +1538,7 @@ function shoot(dt) {
 }
 
 const all = () =>
-  band ? [] : [G.jumper, G.bomb, ...G.tiles.slice(0, 3), G.fizz, ...G.socks, G.swatch, ...G.sheep];
+  band ? [] : [G.jumper, G.bomb, ...G.tiles.filter((t) => !t.late), G.fizz, ...G.socks, G.swatch, ...G.sheep];
 function words3d() {
   for (const m of movers) {
     const near = 1 - smooth(0.46, 0.6, Math.abs(u - m.i)),
@@ -1757,7 +1758,7 @@ function things(edge, dt) {
     if (t !== G.swatch && t.p < 1) t.p = p;
     if (near && t.pose) t.pose(w.t + (t.i || 0), dt);
   }
-  for (const t of G.tiles.slice(3)) t.g.visible = Math.abs(u - 2) < 0.8 && edge > t.home.z + 4;
+  for (const t of G.lates) t.g.visible = Math.abs(u - 2) < 0.8 && edge > t.home.z + 4;
   G.daisy.visible = Math.abs(u - LAST) < 0.5 && edge > LAST * stride + 8;
   for (const s of G.sewn) {
     const p = clamp((edge - s.z + s.d + 1) / (s.d * 2 + 12));

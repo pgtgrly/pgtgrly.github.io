@@ -427,18 +427,20 @@ a {
   top: var(--exits-top, 0.35rem);
   right: var(--exits-side, max(0.8rem, env(safe-area-inset-right)));
   display: flex;
-  gap: 1.1rem;
+  gap: var(--exits-gap, 1.1rem);
   width: auto;
   max-width: none;
   margin: 0;
   padding: 0;
-  font: 500 0.9rem/1.2 var(--exits-face, var(--body, inherit));
+  font: var(--exits-weight, 500) var(--exits-size, 0.9rem) / 1.2 var(--exits-face, var(--body, inherit));
   letter-spacing: normal;
   text-transform: none;
 }
 .exits.exits.exits a {
   display: block;
-  padding: 0.75rem 0.1rem; /* room for a fingertip */
+  padding: 0.75rem var(--exits-pad, 0.1rem); /* room for a fingertip */
+  background: var(--exits-chip, none); /* where the menu's links have a label behind them, so do these */
+  border-radius: var(--exits-round, 0.2rem);
   color: var(--exits-ink, inherit);
   text-decoration: underline;
   text-decoration-thickness: 1px;

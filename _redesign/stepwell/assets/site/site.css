@@ -527,3 +527,17 @@ html:not(.js) .hero {
     --aside-pad-x: 4.2rem;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 12px;
+  --exits-side: 554px;
+  --exits-ink: rgb(248, 239, 223);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 61px;
+    --exits-side: 120px;
+  }
+}
+/* end */

@@ -408,3 +408,27 @@ html:not(.js) .ant {
   --aside-pad-x: 1rem;
   --aside-pad-y: 0.6rem;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 16px;
+  --exits-side: 539px;
+  --exits-ink: rgb(29, 26, 22);
+  --exits-chip: rgb(255, 255, 255);
+  --exits-pad: 0.8rem;
+  --exits-gap: 0.25rem;
+  --exits-round: 0px;
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 42px;
+    --exits-side: 58px;
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 32px;
+    --exits-side: 129px;
+  }
+}
+/* end */

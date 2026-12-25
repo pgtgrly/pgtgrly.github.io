@@ -7,6 +7,7 @@ import { court, POOL, XM, XT, XH, Y0, ZW } from './court.js';
 import { S } from './stone.js';
 import { canopy, shaft, dust, pool, sky, rain, flies, view } from './air.js';
 import { beasts } from './beasts.js';
+import { tiles } from './words.js';
 import { noises } from './sound.js';
 
 const root = document.documentElement,
@@ -597,7 +598,7 @@ async function start() {
       tick(0.001);
     }
   });
-  /* the bang: a tooth goes, the days run wild, and five blocks land */
+  /* the bang: a tooth goes, the days run wild, and the blocks land, all of them */
   const fuse = $('[data-bang]');
   let act = null,
     broken = false;
@@ -628,28 +629,30 @@ async function start() {
     broken = gone;
     dirty = true;
   }
+  const TURN = [0.05, -0.04, 0.03, -0.06, 0.04], // no two stand quite alike
+    FIRST = tiles.filter((t) => !t.late).length;
   const rowX = (i, k) => XM + 0.02 + (i - (k - 1) / 2) * A.side * 1.12;
   function lay() {
     whole = null;
     broken = false;
     act = null;
-    row(3, 1);
+    row(FIRST);
     A.bomb.visible = true;
     A.star.value = 0;
     A.fizz.visible = false;
     A.chips.visible = false;
     if (fuse) fuse.textContent = 'Light the bomb';
   }
-  function row(k, all) {
+  function row(k) {
     A.blocks.forEach((b, i) => {
       b.visible = i < k;
       const y = 0.235 + A.side / 2;
       b.position.set(rowX(i, k), y, 1.5 + 0.012 * (i % 2));
-      b.rotation.set(0, [0.05, -0.04, 0.03, -0.06, 0.04][i], 0);
+      b.rotation.set(0, TURN[i % 5], 0);
     });
   }
   function after() {
-    row(5);
+    row(A.blocks.length);
     A.bomb.visible = false;
     A.fizz.visible = true;
     A.chips.visible = false;
@@ -681,7 +684,6 @@ async function start() {
     noise.fuse();
   });
   const BOOM = 1.25,
-    LAND = [4.5, 4.78, 5.06, 5.34, 5.62],
     E3 = V(),
     M4 = new T.Matrix4(),
     Q4 = new T.Quaternion(),
@@ -768,8 +770,8 @@ async function start() {
     }
     A.blocks.forEach((b, i) => {
       if (s < 2.6) {
-        if (i < 3) {
-          const k = [1.05, 1.25, 0.95][i],
+        if (i < FIRST) {
+          const k = [1.05, 1.25, 0.95][i % 3],
             air = Math.max(0, 3.4 * k * s - 4.9 * s * s);
           b.position.y =
             0.235 +
@@ -777,7 +779,7 @@ async function start() {
             air +
             (s > 0.72 && s < 1.0 ? 0.05 * Math.sin(((s - 0.72) / 0.28) * Math.PI) : 0);
           b.rotation.x = -s * 5 * (air > 0 ? 1 : 0);
-          b.rotation.z = (i - 1) * 0.3 * Math.min(1, s * 2);
+          b.rotation.z = (i - (FIRST - 1) / 2) * 0.3 * Math.min(1, s * 2);
           if (s > 1.5) {
             b.position.y -= 3 * (s - 1.5) ** 2;
             b.position.z = 1.5 + 0.9 * (s - 1.5);
@@ -786,18 +788,18 @@ async function start() {
         }
         return;
       }
-      const q = t - LAND[i],
+      const q = t - 4.5 - (i * 1.12) / Math.max(1, A.blocks.length - 1),
         y0 = 0.235 + A.side / 2;
       b.visible = q > -0.42;
       b.position.set(
-        rowX(i, 5),
+        rowX(i, A.blocks.length),
         q < 0 ? y0 + 4.9 * q * q * 2.4 + -q * 1.0 : y0 + 0.07 * Math.abs(Math.sin(q * 13)) * Math.exp(-q * 9),
         1.5 + 0.012 * (i % 2),
       );
       b.rotation.set(
         q < 0 ? q * 0.9 : 0,
-        [0.05, -0.04, 0.03, -0.06, 0.04][i],
-        q < 0 ? q * [1, -1, 1, -1, 1][i] * 0.8 : 0.05 * Math.sin(q * 22) * Math.exp(-q * 7),
+        TURN[i % 5],
+        q < 0 ? q * (i % 2 ? -0.8 : 0.8) : 0.05 * Math.sin(q * 22) * Math.exp(-q * 7),
       );
       if (q > 0 && act.did < i + 3) {
         act.did = i + 3;

@@ -754,3 +754,23 @@ html:not(.js) .orange::after {
 .inner.index .posts {
   font-size: 1.3rem;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 17px;
+  --exits-side: 549px;
+  --exits-ink: rgb(18, 10, 12);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 17px;
+    --exits-side: 28px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 26px;
+    --exits-side: 66px;
+  }
+}
+/* end */

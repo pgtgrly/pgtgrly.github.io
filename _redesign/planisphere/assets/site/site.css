@@ -717,3 +717,38 @@ html:not(.js) .inner .mast {
 .prose pre {
   border-radius: 0;
 }
+
+/* a small phone: the whole menu stays on one line */
+@media (max-width: 26.5rem) {
+  .front .top {
+    justify-content: space-between;
+    font-size: min(0.94rem, 3.7vw);
+    column-gap: min(1rem, 2.6vw);
+  }
+}
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 3px;
+  --exits-side: 1072px;
+  --exits-ink: rgb(255, 250, 240);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 39px;
+    --exits-side: 223px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 3px;
+    --exits-side: 16px;
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 27px;
+    --exits-side: 26px;
+  }
+}
+/* end */

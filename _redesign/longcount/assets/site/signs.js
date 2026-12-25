@@ -1,4 +1,5 @@
 // The signs, drawn as cutting instructions on a block 100 across (y goes down). They are my own simplified versions of the well known forms.
+import words, { after } from './words.js';
 // Each instruction is a letter for what the chisel does, a letter for the shape, then numbers:
 //   what: + the block itself, o a part left standing proud, - a groove, x cut right away
 //   shape: b box (middle, half sizes, corner, turn), e oval (middle, radii, turn), l line (from, to, half width), a arc (middle, radius, from, to in degrees, half width), c ring, f frame (box outline), s spiral (middle, radius from, to, degrees from, to, half width)
@@ -153,6 +154,23 @@ export const LETTERS = {
   C: L + 'xb 72 50 34 15 13;' + PIPS(18, 50),
   T: L + 'xb 12 78 20 40 11;xb 88 78 20 40 11;' + PIPS(50, 74),
   E: L + 'xb 72 33 30 7 7;xb 72 67 30 7 7;' + PIPS(18, 50),
+  B: L + 'xb 60 31 15 7 6;xb 60 69 15 7 6;xe 103 50 13 7;' + PIPS(20, 50),
+  D: '+b 34 50 32 48 14;+e 52 50 46 48;xb 55 50 12 24 11;' + PIPS(20, 50),
+  F: L + 'xb 74 32 28 7 7;xb 78 80 32 24 12;' + PIPS(18, 50),
+  H: L + 'xb 50 14 10 25 7;xb 50 86 10 25 7;' + PIPS(18, 50) + PIPS(82, 50),
+  I: L + 'xb 8 50 20 22 10;xb 92 50 20 22 10;' + PIPS(50, 50),
+  J: L + 'xb 22 22 30 28 10;xb 47 56 8 18 7;' + PIPS(77, 46),
+  K: L + 'xb 50 12 9 28 6 24;xb 50 88 9 28 6 -24;xe 104 50 24 13;' + PIPS(18, 50),
+  L: L + 'xb 74 30 34 36 12;' + PIPS(20, 40),
+  M: L + 'xb 33 82 7 40 6;xb 67 82 7 40 6;xb 50 4 14 18 8;' + PIPS(14, 50) + PIPS(86, 50),
+  O: L + 'xb 50 50 11 26 9;' + PIPS(20, 50) + PIPS(80, 50),
+  Q: L + 'xb 48 44 11 22 9;xb 72 84 6 22 5 -38;' + PIPS(20, 46) + PIPS(80, 40),
+  S: L + 'xb 74 33 31 7 7;xb 26 67 31 7 7;' + PIPS(50, 50, 3, 9, 0),
+  U: L + 'xb 50 28 11 38 9;' + PIPS(18, 44) + PIPS(82, 44),
+  W: L + 'xb 33 18 7 40 6;xb 67 18 7 40 6;xb 50 96 14 18 8;' + PIPS(14, 50) + PIPS(86, 50),
+  X: L + 'xe 50 2 15 32;xe 50 98 15 32;xe 0 50 26 13;xe 100 50 26 13;-c 50 50 7 1.5;',
+  Y: '+l 21 14 50 58 19;+l 79 14 50 58 19;+b 50 76 18 22 9;xb 50 0 9.5 30 5;' + PIPS(50, 78),
+  Z: L + 'xl 0 30 46 30 7;xl 3 62 46 32 8;xl 100 70 54 70 7;xl 97 38 54 68 8;',
 };
 // a few more for the edges of things
 export const EXTRA = {
@@ -167,26 +185,27 @@ export const EXTRA = {
   fret: '+b 50 50 50 50 1;ob 50 88 46 8 1;ob 12 56 8 38 1;ob 44 22 38 7 1;ob 76 42 7 26 1;ob 56 62 26 7 1;ob 37 52 7 16 1',
   scroll: '+b 50 50 50 50 2;s 40 50 32 5 180 620 5.4;oa 86 82 20 180 280 5;oe 82 26 6 6;oe 90 44 4 4',
 };
+// the sheet holds eighty: the letters it needs are those of the name and of the word game's words
+const NEED = [...new Set([...(words.name ?? '').toUpperCase(), ...after])]
+  .filter((c) => LETTERS[c])
+  .slice(0, 13);
 export const LIST = [
   ...NUMBERS,
   ...DAYS,
   ...MONTHS,
   ...UNITS,
-  ...'PRANVGCTE'
-    .split('')
-    .filter((c, i, a) => a.indexOf(c) === i)
-    .map((c) => LETTERS[c]),
   EXTRA.flower,
   EXTRA.fret,
   EXTRA.scroll,
+  ...NEED.map((c) => LETTERS[c]),
 ];
 export const CELL = {
   number: 0,
   day: 20,
   month: 40,
   unit: 59,
-  letter: Object.fromEntries('PRANVGCTE'.split('').map((c, i) => [c, 64 + i])),
-  flower: 73,
-  fret: 74,
-  scroll: 75,
+  flower: 64,
+  fret: 65,
+  scroll: 66,
+  letter: Object.fromEntries(NEED.map((c, i) => [c, 67 + i])),
 };

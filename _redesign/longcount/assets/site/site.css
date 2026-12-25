@@ -17,6 +17,7 @@
   background: #2a2a1e;
   color: #f7ead0;
   --focus: #ffd890;
+  --aside-mark: #ffc46b;
 }
 .js .front {
   overflow-x: hidden;

@@ -1448,17 +1448,18 @@ export function town(things, { tall = false, words, band = null }) {
     };
   }
   p.o = 0;
-  // C A T, and later E R: nothing of them shows until the bang
+  // the word game's letters, the late ones last: nothing of them shows until the bang
   {
-    const word = (words.next || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER',
-      h = tall ? 1.7 : 2.55,
-      g = tall ? 0.14 : 0.22,
+    const row = words.tiles || [],
+      few = Math.min(1, 5 / Math.max(1, row.length)),
+      h = (tall ? 1.7 : 2.55) * few,
+      g = (tall ? 0.14 : 0.22) * few,
       W = h * 1.0,
-      x0 = t2 + (tall ? -(W * 5 + g * 4) / 2 : -9.6);
-    [...word].forEach((c, i) => {
+      x0 = t2 + (tall ? -(W * row.length + g * (row.length - 1)) / 2 : -9.6);
+    row.forEach(({ letter: c, late }, i) => {
       const a = x0 + i * (W + g),
         y = sets.deck + 0.02,
-        t = things.add(a + W / 2, y + h / 2, 0.05, { kind: 'tile', c, x0: a, w: W, h });
+        t = things.add(a + W / 2, y + h / 2, 0.05, { kind: 'tile', c, late, x0: a, w: W, h });
       t.k = 0;
       p.o = t.id;
       const q = box(a, y, a + W, y + h),

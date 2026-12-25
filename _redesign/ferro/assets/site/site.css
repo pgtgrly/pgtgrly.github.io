@@ -376,3 +376,25 @@ html:not(.js) header .copy.right {
 .pinned .drop {
   transition: none;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 16px;
+  --exits-side: 552px;
+  --exits-ink: rgb(20, 10, 6);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 16px;
+    --exits-side: 322px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 28px;
+    --exits-side: 18px;
+    --exits-ink: rgb(20, 10, 6);
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  }
+}
+/* end */

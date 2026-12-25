@@ -803,3 +803,26 @@ html:not(.js) .board {
   --aside-pad-x: 1.5rem;
   --aside-pad-y: 0.7rem;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 21px;
+  --exits-side: 28px;
+  --exits-ink: rgb(255, 250, 240);
+  --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 49px;
+    --exits-side: 205px;
+    --exits-ink: rgb(255, 255, 255);
+    --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 44px;
+    --exits-side: 175px;
+  }
+}
+/* end */

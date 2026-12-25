@@ -624,3 +624,13 @@ html:not(.js) .shop h2 {
     display: none !important;
   }
 }
+
+/* a small phone: the whole menu stays on one line */
+@media (max-width: 26.5rem) {
+  .top,
+  .tall .top {
+    padding-inline: 0.7rem;
+    font-size: min(0.82rem, 3.4vw);
+    column-gap: min(0.3rem, 1vw);
+  }
+}

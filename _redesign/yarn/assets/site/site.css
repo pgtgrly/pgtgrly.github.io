@@ -113,6 +113,10 @@
 .note h3 + p {
   margin-top: 0.2em;
 }
+/* each app has a pocket of its own, sewn on with blue thread */
+.lit .note .app {
+  padding: 0 1.1em 0.4em;
+}
 .note a {
   color: var(--link);
   font-weight: 700;

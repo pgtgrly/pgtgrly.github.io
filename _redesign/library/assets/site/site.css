@@ -757,3 +757,11 @@ html:not(.js) .five {
 .shelf {
   --aside-side: auto;
 }
+
+/* a small phone: the whole menu stays on one line */
+@media (max-width: 26.5rem) {
+  .top {
+    font-size: min(0.94rem, 3.7vw);
+    column-gap: min(1rem, 2.6vw);
+  }
+}

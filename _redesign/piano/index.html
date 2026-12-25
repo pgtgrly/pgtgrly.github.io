@@ -49,7 +49,7 @@ layout: null
   </div></section>
 </main>
 <div class="stops"><button type="button" data-do="play" aria-pressed="false">Play the roll</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></div>
-<button type="button" class="keys" aria-label="Piano keys. Click or touch them, or press the letters A to P on your keyboard"></button>
+<button type="button" class="keys" aria-label="Piano keys. Touch them, or press the letters A to P on your keyboard"></button>
 <footer class="slip"><p>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a class="rewind" href="#top">Rewind the roll</a></p></footer>
 <script type="module" src="/assets/site/piano.js"></script>
 </body>

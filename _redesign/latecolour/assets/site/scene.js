@@ -4,7 +4,7 @@ import { Pen, curve, ring, blot } from './press/pen.js';
 import { town, X, INKS } from './press/town.js';
 import { Chase, catLine, wordLine } from './press/chase.js';
 import { clamp, mix, smooth, TAU, rng } from './kit/shape.js';
-import words from './words.js';
+import words, { tiles as LETTERS } from './words.js';
 
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -28,7 +28,7 @@ const live = !still && !pinned,
   T = town(things, {
     tall,
     band: band ? cv.dataset.word || '' : null,
-    words: { next: words.studio?.apps?.[0]?.line, name: words.name },
+    words: { tiles: LETTERS, name: words.name },
   });
 cv.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
 cv.addEventListener('webglcontextrestored', () => location.reload());
@@ -563,7 +563,8 @@ function flock(dt) {
 
 // --- at the studio the cat does catch it
 const bang = { t: -1, wait: 0, n: 0 };
-const TILE = T.tiles;
+const TILE = T.tiles,
+  FIRST = Math.max(1, TILE.filter((t) => !t.late).length); // so many are there before the bang
 function boom() {
   if (bang.t >= 0) return;
   bang.t = 0;
@@ -586,7 +587,7 @@ function catching(dt) {
   if (b < 1.62) {
     C.pose = (c) => {
       const s = clamp(b / 0.55),
-        f = [M.x + (tall ? -4.6 : 1.4), T.deck + (tall && TILE[1].k ? TILE[1].h : 0), 0.1];
+        f = [M.x + (tall ? -4.6 : 1.4), T.deck + (tall && TILE[1]?.k ? TILE[1].h : 0), 0.1];
       if (b < 0.55) {
         c.sit = 0;
         c.air = 1;
@@ -675,6 +676,8 @@ function catching(dt) {
           const g = i / bang.from.length,
             e = g * 23 + C.beat * 0.6,
             m = smooth(g * 0.35, 0.65 + g * 0.35, k);
+          if (!to)
+            return [p[0] + Math.sin(e) * loose * 1.5, p[1] + Math.cos(e * 1.3) * loose * 1.1 + loose * 0.8];
           return [
             mix(p[0], to[i][0], m) + Math.sin(e) * loose * 1.5 + Math.cos(e * 0.37) * loose * 0.8,
             mix(p[1], to[i][1], m) + Math.cos(e * 1.3) * loose * 1.1 + loose * 0.8,
@@ -683,17 +686,19 @@ function catching(dt) {
       C.morph = { p: P, word: 1 };
     }
     TILE.forEach((t, i) => {
-      const s = i < 3 ? 3.5 + i * 0.16 : 5.6 + (i - 3) * 0.9;
+      const s = t.late
+        ? 5.6 + (i - FIRST) * (1.8 / Math.max(1, TILE.length - FIRST))
+        : 3.5 + i * (0.48 / FIRST);
       if (hit(s)) {
         t.k = 1;
         t.shake = 1;
         for (let j = 0; j < 8; j++) {
           const p = j >> 1;
-          t.o[j * 4 + 1] = i < 3 ? -2.2 - p * 0.8 : -3.2 - p;
+          t.o[j * 4 + 1] = t.late ? -3.2 - p : -2.2 - p * 0.8;
           t.o[j * 4] = (rand() - 0.5) * 2;
           t.v[j * 4] = t.v[j * 4 + 1] = 0;
         }
-        t.soft = i < 3 ? 1 : 0.5;
+        t.soft = t.late ? 0.5 : 1;
         t.awake = true;
         snd?.tick();
       }
@@ -985,12 +990,12 @@ function freeze(i) {
     TILE.forEach((t, k) => {
       t.k = 1;
       t.o.fill(0);
-      if (k === 3)
+      if (k === FIRST)
         for (let j = 0; j < 8; j++) {
           t.o[j * 4 + 1] = -0.5 - (j >> 1) * 0.4;
           t.o[j * 4] = 0.3 + (j >> 1) * 0.15;
         }
-      if (k === 4) for (let j = 0; j < 8; j++) t.o[j * 4 + 1] = -40;
+      if (k > FIRST) for (let j = 0; j < 8; j++) t.o[j * 4 + 1] = -40;
     });
     for (let j = 0; j < 7; j++) {
       const e = j * 1.1,
@@ -1003,13 +1008,13 @@ function freeze(i) {
     tick(0.033, true);
     if (i === 2)
       TILE.forEach((t, k) => {
-        if (k < 3) return;
+        if (k < FIRST) return;
         for (let j = 0; j < 8; j++) {
           t.v[j * 4] = t.v[j * 4 + 1] = 0;
-          t.o[j * 4 + 1] = k === 3 ? -0.5 - (j >> 1) * 0.4 : -40;
-          t.o[j * 4] = k === 3 ? 0.3 + (j >> 1) * 0.15 : 0;
+          t.o[j * 4 + 1] = k === FIRST ? -0.5 - (j >> 1) * 0.4 : -40;
+          t.o[j * 4] = k === FIRST ? 0.3 + (j >> 1) * 0.15 : 0;
         }
-        t.cap = k === 4 ? 60 : 2.6;
+        t.cap = k > FIRST ? 60 : 2.6;
         t.awake = true;
       });
   }

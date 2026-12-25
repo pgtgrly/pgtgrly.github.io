@@ -423,3 +423,17 @@ html.filling:not(.js) .front .bar {
     position: static !important;
   }
 }
+
+/* a small phone: the little name makes room for the buttons */
+@media (max-width: 26.5rem) {
+  .js .bar {
+    grid-template-columns: auto 1fr;
+    column-gap: 0.6rem;
+  }
+  .js .bar .mini {
+    display: none;
+  }
+  .tools {
+    gap: 1em;
+  }
+}

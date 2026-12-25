@@ -6,6 +6,7 @@ import { bomb } from './kit/studio.js';
 import { S, solid, plate, LIGHT } from './stone.js';
 import { XM, XT, XH, Y0, POOL, slab } from './court.js';
 import { CELL } from './signs.js';
+import { tiles } from './words.js';
 const u = (value) => ({ value }),
   P = (g, c, ro = 0.6, glow = 0) => {
     const n = g.attributes.position.count,
@@ -77,14 +78,14 @@ export function beasts(C, { tall, soft }) {
   /* the blocks, cut and painted in gold and white */
   const TILE = (c) =>
       `uniform vec2 uSize;void main(){vec2 p=(vUv-.5)*uSize,q=vUv;float E=-bx(p,uSize*.5-.004,.05),h=.030*sqrt(clamp(E/.05,0.,1.)),m=0.;vec2 o=sg(${c}.,(q-.5)/.80+.5);h+=.034*o.x;if(o.x>.05)m=1.;gl_FragColor=vec4(h-.018,m,0.,1.);}`,
-    side = 0.44 * k0,
+    side = 0.44 * k0 * Math.min(1, 5 / Math.max(1, tiles.length)), // five stand side by side; more of them are cut smaller
     gold = [0.8, 0.42, 0.045],
     white = [0.8, 0.74, 0.6];
-  out.blocks = [...'CATER'].map((c, i) => {
+  out.blocks = tiles.map(({ letter: c, late }, i) => {
     const map = chisel.plate(
         256,
         256,
-        TILE(CELL.letter[c]),
+        TILE(CELL.letter[c] ?? CELL.flower),
         { uSize: { value: new T.Vector2(0.44, 0.44) } },
         0.9,
       ),
@@ -96,9 +97,9 @@ export function beasts(C, { tall, soft }) {
         moss: 0,
         ink: [0.008, 0.03, 0.16],
       }),
-      x = add('tile' + c, slab(0.44, 0.44, 0.4, 56, 56), m);
-    x.scale.setScalar(k0);
-    x.visible = i < 3;
+      x = add('tile' + i, slab(0.44, 0.44, 0.4, 56, 56), m);
+    x.scale.setScalar(side / 0.44);
+    x.visible = !late;
     return x;
   });
   out.side = side;

@@ -3,6 +3,21 @@ layout: null
 sitemap: false
 ---
 {%- include content.html -%}{%- include game.html -%}{%- assign t = site.data.site -%}
+{%- capture gap2 %}
+
+{% endcapture %}{% capture gap3 %}
+
+
+{% endcapture %}{% capture gap4 %}
+
+
+
+{% endcapture %}{% capture gap5 %}
+
+
+
+
+{% endcapture -%}
 # {{ t.name }}
 
 > {{ t.summary }}
@@ -27,5 +42,5 @@ sitemap: false
 {{ p.content | replace: site.email, "" | replace: "</p>", "</p>
 
 " | replace: "</li>", "</li>
-" | strip_html | strip }}
+" | strip_html | replace: "&lt;", "<" | replace: "&gt;", ">" | replace: "&amp;", "&" | replace: gap5, gap2 | replace: gap4, gap2 | replace: gap3, gap2 | replace: gap3, gap2 | strip }}
 {% endfor %}
