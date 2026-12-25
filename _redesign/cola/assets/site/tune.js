@@ -1,10 +1,12 @@
 // A jukebox ballad heard through the side of the glass. The bubbles are the backing singers.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';
+import { can } from './can.js';
 
 export const plan = {
   room: { size: 1.1, wet: 0.2, dull: 0.35 },
   places: { fizz: { what: 'fizz', gain: 0.018 } },
+  opens: { play: 'can', wait: 1.5 }, // the sound comes on: somebody opens one
   music: song({
     bpm: 76,
     steps: 12,
@@ -58,6 +60,7 @@ export const plan = {
     ],
   }),
   effects: {
+    can,
     hello: (band, when, o) =>
       ['E6', 'A6'].forEach((n, i) =>
         band.drip(when + i * 0.1, { hz: hz(n) / 2, gain: 0.34 * o.gain, len: 0.09 }),

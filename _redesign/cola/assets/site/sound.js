@@ -55,7 +55,7 @@ export function start() {
   }
   ac.resume();
   sound.on = true;
-  out.gain.setTargetAtTime(0.8, ac.currentTime, 0.05);
+  out.gain.setTargetAtTime(0.8, ac.currentTime + 0.5, 0.35); // a can is opened first: see can.js. The glass comes in as it settles
 }
 export function stop() {
   sound.on = false;
