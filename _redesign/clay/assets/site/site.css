@@ -1,511 +1,755 @@
-/* Coloured paper on a table. The words sit straight on the paper beside the clay, and change on twos like the film does. */
+/* A clay film. His words are plain and lie where the picture is calm, or on paper that lies in it; what the film has to say for
+   itself is printed on lolly sticks. */
 :root {
-  --bg: #ffb52e;
-  --ink: #1c1710;
-  --link: #1c1710;
-  --tint: #ffd27a;
-  --line: #1c1710;
-  --focus: #1c1710;
-  --code-bg: #221c16;
-  --code-ink: #fff3da;
-  --body: 'Nunito', Arial, sans-serif;
-  --head: 'Grandstander', Arial, sans-serif;
+  --bg: #1f1510;
+  --ink: #fff3dc;
+  --link: #ffc978;
+  --tint: #2c1e16;
+  --line: #5a4030;
+  --focus: #8fe6d4;
+  --code-bg: #17100c;
+  --code-ink: #fff3dc;
+  --body: 'Nunito', 'Trebuchet MS', sans-serif;
+  --head: 'Grandstander', 'Trebuchet MS', sans-serif;
   --head-w: 800;
   --round: 14px;
+  --dark: 31 21 16;
+  --clay: #e25a1c;
+  --edge: clamp(1.2rem, 3.2vw, 3rem);
+  --aside-ink: #4a2710;
+  --aside-mark: #a83a12;
+  --aside-size: 0.95rem;
+  --aside-w: 25rem;
+  --aside-face: var(--head);
+  --aside-gap: 0;
+  --exits-top: 1.35rem;
+  --exits-side: var(--edge);
+  --exits-ink: #fff8ea;
+  --exits-halo: 0 1px 5px #1d2f4d;
+  color-scheme: dark;
 }
 .front {
+  margin: 0;
   background: var(--bg);
+  color: var(--ink);
+  font: 600 1.08rem/1.5 var(--body);
   overflow-x: clip;
-  touch-action: pan-y;
-  font-weight: 500;
 }
-.film {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100lvh;
-  display: block;
-  z-index: 0;
-  touch-action: pan-y;
-  opacity: 0;
-  transition: opacity 0.3s steps(3);
-  -webkit-user-select: none;
-  user-select: none;
+.front :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
-.lit .film {
-  opacity: 1;
+.front a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
 }
-.clayey,
-.clayey body {
-  cursor: pointer;
+.front .skip {
+  color: var(--bg);
 }
-.front > :not(.film, .skip) {
-  position: relative;
-  z-index: 1;
+.front h2,
+.front h3 {
+  font: var(--head-w) 1.95rem/1.18 var(--head);
+  letter-spacing: 0;
+  margin: 0 0 0.6rem;
+  text-wrap: balance;
 }
-.front .top {
-  position: absolute;
-  inset: 0 0 auto;
-  display: flex;
-  gap: 0.3rem 1.9rem;
-  padding: 1.1rem var(--gutter);
-  font-weight: 700;
-  font-size: 1.05rem;
+.front h3 {
+  font-size: 1.7rem;
+  margin-bottom: 0.3rem;
 }
-.top a {
-  text-decoration: none;
-  padding: 0.3rem 0;
+.front p {
+  margin: 0 0 0.6rem;
+  text-wrap: pretty;
 }
-.top a:hover,
-.top button:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
+.front ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
-.top button {
-  margin-left: auto;
-  font-weight: 700;
-  background: none;
+/* a button is a flat piece of clay: it has a thick edge, and it goes down */
+.front button:not(:where(.apps-nav *)) {
+  font: 800 1rem/1.2 var(--head);
+  color: #fff6e4;
+  background: linear-gradient(#d9501a, #c2410f);
   border: 0;
-  padding: 0.3rem 0;
-  min-width: 5.4rem;
-  text-align: right;
+  border-radius: 1.1rem 1.3rem 1.15rem 1.35rem / 1.2rem 1.05rem 1.3rem 1.1rem;
+  padding: 0.85rem 1.25rem 0.75rem;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 1px rgb(255 214 168 / 0.45),
+    inset 0 -3px 3px rgb(90 24 0 / 0.35),
+    0 4px 0 #7c2607,
+    0 7px 9px rgb(0 0 0 / 0.35);
+  text-shadow: 0 1px 1px #7c2607;
 }
-html:not(.lit) .sound {
+.front button:not(:where(.apps-nav *)):hover {
+  background: linear-gradient(#e55c22, #cc4712);
+}
+.front button:not(:where(.apps-nav *)):active {
+  transform: translateY(3px) scale(1.02, 0.97);
+  box-shadow:
+    inset 0 2px 3px rgb(90 24 0 / 0.5),
+    0 1px 0 #7c2607;
+}
+/* a lolly stick, with something printed on it */
+.front .aside.aside.aside {
+  padding: 0.62rem 1.5rem 0.55rem 3rem;
+  font-weight: 600;
+  line-height: 1.3;
+  background:
+    repeating-linear-gradient(
+      1.2deg,
+      rgb(150 94 40 / 0.13) 0 1px,
+      transparent 1px 4px,
+      rgb(150 94 40 / 0.08) 4px 6px,
+      transparent 6px 11px
+    ),
+    linear-gradient(#f3d9a4, #e5bf80);
+  border-radius: 3rem;
+  box-shadow:
+    inset 0 1px 0 #fdeecb,
+    inset 0 -2px 2px rgb(140 84 34 / 0.35),
+    0 3px 7px rgb(0 0 0 / 0.38);
+  transform: rotate(-0.8deg);
+}
+.front .aside.aside.aside::before {
+  left: 1.25rem;
+  top: 0.64rem;
+}
+
+.world {
   display: none;
 }
-.act {
-  height: 210svh;
-  pointer-events: none;
+.js .world {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
 }
-header.act {
-  height: 175svh;
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  gap: 1.8rem;
+  padding: 1.2rem var(--edge);
 }
-.studio {
-  height: 260svh;
+.top a,
+.exits a {
+  text-shadow: 0 1px 5px #1d2f4d;
 }
-.last {
-  height: 100svh;
+.top a {
+  color: #fff8ea;
+  text-decoration: none;
+  padding: 0.2rem 0;
 }
-.copy {
+.top a:hover {
+  text-decoration: underline;
+}
+
+/* ---- with the film: each shot holds still while its row goes by ---- */
+.js .row {
+  height: 230svh;
+}
+.js .row.name,
+.js .row.end {
+  height: 180svh;
+}
+.js .row.studio {
+  height: 290svh;
+}
+/* the ground of a light picture, for its words to stand on until the picture is there. It lies under the film */
+.js .row.name {
+  background: linear-gradient(#2b4566 16svh, #9c6b96 40svh, #d9b97c 70svh);
+}
+.js .row.apps-shot {
+  background: #8fcabf;
+}
+.js .row.writing {
+  background: #e4ddc6;
+}
+.js .row.end {
+  background: #e6c998;
+}
+.js .hold {
   position: sticky;
   top: 0;
   height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: min(33%, 30rem);
-  margin-inline: var(--gutter) auto;
-  font-size: 1.25rem;
-  line-height: 1.42;
+  overflow: clip;
 }
-.right .copy {
-  margin-inline: auto var(--gutter);
-}
-.copy > * {
-  pointer-events: auto;
-  margin: 0 0 0.9rem;
-  text-wrap: pretty;
-}
-.lede {
-  font-size: clamp(1.7rem, 2.55vw, 2.6rem);
-  line-height: 1.12;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.copy a,
-.copy button {
-  font-weight: 800;
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.2em;
-}
-.copy a:hover,
-.copy button:hover {
-  text-decoration-thickness: 6px;
-}
-.copy button {
-  background: none;
-  border: 0;
-  padding: 0.2rem 0;
-}
-.copy h3 {
-  font-size: clamp(1.7rem, 2.55vw, 2.6rem);
-  line-height: 1.05;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  margin-top: 0.5rem;
-}
-.studio .copy > * {
-  margin-bottom: 0.6rem;
-}
-.studio .copy h2 {
-  font-size: clamp(2.2rem, 3.7vw, 3.7rem);
-  line-height: 0.96;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-}
-.studio .lede {
-  font-size: clamp(1.35rem, 1.75vw, 1.8rem);
-}
-.copy ul {
-  list-style: none;
-  padding: 0;
-}
-.copy li + li {
-  margin-top: 0.8rem;
-}
-.copy li {
-  line-height: 1.24;
-}
-.copy li a {
-  font-size: 1.32rem;
-}
-.copy li span {
-  display: block;
-  font-size: 1.05rem;
-  margin-top: 0.15rem;
-}
-.title .copy,
-.last .copy {
-  width: auto;
-  margin-inline: var(--gutter);
-  justify-content: flex-end;
-  align-items: center;
-  text-align: center;
-  padding-bottom: 1.6rem;
-}
-.title .lede {
-  font-size: clamp(1.4rem, 1.95vw, 2rem);
-  max-width: 48rem;
-  margin-bottom: 0.3rem;
-}
-.title .hands {
-  margin: 0;
-}
-.find a {
-  font-size: clamp(1.5rem, 2.4vw, 2.3rem);
-  margin: 0 0.7rem;
-  display: inline-block;
-}
-.lit .act:not(.studio) .copy h2,
-.lit .front h1 {
+.js .front h1 {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-  white-space: nowrap;
-  margin: 0;
 }
-.lit .copy {
-  opacity: 0;
-  transform: translateY(14px) rotate(-0.6deg);
-  transition:
-    opacity 0.25s steps(3),
-    transform 0.25s steps(3);
+.lit .hold {
+  opacity: var(--seen, 1);
 }
-.lit .on .copy {
+.lit .hold:has(:focus-visible) {
   opacity: 1;
-  transform: none;
 }
-.lit .act:not(.on) .copy > * {
+
+/* the patch behind words on a dark picture: dark in the middle, gone at the edge */
+.js .copy {
+  position: absolute;
+  z-index: 1;
+  left: var(--edge);
+  width: min(22rem, calc(100vw - 2 * var(--edge)));
+}
+.js .copy::before {
+  content: '';
+  position: absolute;
+  inset: -4rem -5rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(var(--dark) / 0.8), rgb(var(--dark) / 0.55) 55%, transparent);
   pointer-events: none;
 }
-.front h1 {
-  font: 800 clamp(4rem, 17vw, 15rem)/0.86 var(--head);
-  letter-spacing: -0.045em;
+/* where the picture is pale there is dark ink and no patch */
+.name .copy,
+.apps-shot .copy,
+.paper {
+  --ink: #2a1c14;
+  --link: #742604;
+  --focus: #0b5f5a;
+  color: var(--ink);
+}
+.js :is(.name, .apps-shot) .copy::before {
+  content: none;
+}
+.js .name .copy {
+  bottom: 4.2svh;
+  width: min(25rem, 36vw);
+}
+.name .copy p {
+  font: 700 1.45rem/1.28 var(--head);
   margin: 0;
+}
+.js .job .copy {
+  top: 17svh;
+  width: min(23rem, 33vw);
+}
+.js .studio .copy {
+  top: 44%;
+  transform: translateY(-50%);
+  width: min(23rem, 31vw);
+}
+.studio .line {
+  font: 700 1.3rem/1.3 var(--head);
+}
+.js .apps-shot .copy {
+  top: 46%;
+  transform: translateY(-50%);
+  width: min(21rem, 28vw);
+}
+.apps-shot .apps {
+  margin: 0 0 1.4rem;
+}
+.apps-shot .apps-nav {
+  position: relative;
+  z-index: 2;
+}
+.js .talks .copy {
+  top: 45%;
+  transform: translateY(-50%);
+  width: min(22rem, 24vw);
+}
+.talks li {
+  margin: 0.75rem 0 0;
+  padding-left: 0.9rem;
+  border-left: 4px solid transparent;
+  line-height: 1.35;
+}
+.js .talks li[data-on] {
+  border-color: var(--clay);
+}
+.talks li span {
+  display: block;
+  font-size: 0.95rem;
+  color: #ecd2ab;
+}
+.talks details {
+  margin-top: 1rem;
+}
+.talks details ul {
+  max-height: 24svh;
+  overflow-y: auto;
+}
+.talks summary {
+  color: var(--link);
+  cursor: pointer;
+}
+
+/* what the visitor can do in a shot, bottom left, and a note next to it */
+.js .act {
   position: absolute;
-  top: 16svh;
+  z-index: 2;
+  left: var(--edge);
+  bottom: 5svh;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+.act button {
+  flex: none;
+}
+.js .name .act {
+  left: auto;
+  right: var(--edge);
+  bottom: 4svh;
+}
+
+/* words that lie on paper in the picture: page.js bends them to fit */
+.js .paper {
+  position: absolute;
   left: 0;
-  right: 0;
-  text-align: center;
+  top: 0;
+  z-index: 1;
+  width: 34rem;
+  transform-origin: 0 0;
+  box-sizing: border-box;
 }
-.js:not(.lit) .front h1 {
-  opacity: 0;
-  animation: late 0s 1.4s forwards;
+.js .writing .paper {
+  padding: 0.7rem 1.8rem;
 }
-@keyframes late {
-  to {
-    opacity: 1;
+.paper h2 {
+  color: #a83a12;
+}
+.writing .paper {
+  font-weight: 700;
+}
+.writing li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.4rem;
+  padding: 0.62rem 0;
+  border-top: 2px solid rgb(120 82 40 / 0.28);
+  line-height: 1.28;
+}
+.paper a {
+  color: var(--ink);
+  text-decoration-color: rgb(168 58 18 / 0.55);
+}
+.paper a:hover {
+  color: var(--link);
+}
+.writing li span {
+  flex: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #6a4a30;
+}
+.js .end .paper {
+  width: 26rem;
+  padding: 0.9rem 1.4rem;
+}
+.end .paper h2 {
+  font-size: 2.5rem;
+  margin-bottom: 0.3rem;
+}
+.end .paper ul {
+  columns: 2;
+  column-gap: 1rem;
+}
+.end .paper li {
+  break-inside: avoid;
+}
+.end .paper a {
+  font: 700 1.75rem/1.55 var(--head);
+}
+.end .paper .way a {
+  font: 600 1.15rem/2.2 var(--body);
+  color: #6a4a30;
+  text-decoration-thickness: 1px;
+}
+.sound {
+  display: none;
+}
+.js .front .sound.sound.sound {
+  display: block;
+  position: fixed;
+  z-index: 4;
+  right: var(--edge);
+  bottom: 1.1rem;
+  background: rgb(var(--dark) / 0.8);
+  box-shadow: none;
+  text-shadow: none;
+  font-size: 0.92rem;
+  padding: 0.65rem 0.95rem 0.55rem;
+}
+.front .sound.sound.sound[aria-pressed='true'] {
+  background: #7c2607;
+}
+.js .name .act {
+  right: calc(var(--edge) + 8.2rem);
+}
+
+/* ---- a small window: a shorter lolly stick next to his line ---- */
+@media (max-width: 72rem) {
+  .name .act {
+    --aside-w: 17rem;
   }
 }
-@media (max-aspect-ratio: 85/100) {
-  .copy,
-  .right .copy,
-  .title .copy,
-  .last .copy {
-    width: auto;
-    margin-inline: var(--gutter);
-    justify-content: flex-start;
-    padding: 63svh 0 0;
-    font-size: 1.08rem;
-    line-height: 1.34;
+
+/* ---- a squarer window: the picture is as wide as the window, so the lawn ends higher up, and his line and the button stand
+   one above the other on the sand ---- */
+@media (max-aspect-ratio: 7/5) {
+  .js .name .copy {
+    top: calc(50svh + 24vw);
+    bottom: auto;
+    width: min(50rem, 90vw);
   }
-  .copy > * {
-    margin-bottom: 0.55rem;
+  .js .name .act {
+    --aside-w: 25rem;
+    top: calc(50svh + 24vw + 2.8rem);
+    bottom: auto;
+    left: var(--edge);
+    right: auto;
   }
-  .lede {
+}
+
+/* ---- a tall window ---- */
+@media (max-aspect-ratio: 4/5) {
+  :root {
+    --exits-top: 3.1rem; /* under the menu */
+    --aside-size: 0.9rem;
+  }
+  .front {
+    font-size: 1rem;
+  }
+  .front h2 {
     font-size: 1.5rem;
   }
-  .title .copy {
-    padding-top: 74svh;
+  .front h3 {
+    font-size: 1.4rem;
   }
-  .title .lede {
-    font-size: 1.32rem;
-  }
-  .last .copy {
-    padding-top: 76svh;
-  }
-  .copy h3 {
-    font-size: 1.5rem;
-    margin-top: 0.2rem;
-  }
-  .studio .copy {
-    padding-top: 57svh;
-  }
-  .studio .copy > * {
-    margin-bottom: 0.35rem;
-  }
-  .studio .copy h2 {
-    font-size: 2.05rem;
-  }
-  .studio .lede {
-    font-size: 1.16rem;
-  }
-  .copy li a {
-    font-size: 1.1rem;
-  }
-  .copy li + li {
-    margin-top: 0.5rem;
-  }
-  .copy li span {
+  .top {
+    justify-content: space-between;
+    gap: 0.6rem;
     font-size: 0.95rem;
-    margin-top: 0.2rem;
+    white-space: nowrap;
   }
-  #h-b ~ ul span {
+  .js .copy::before {
+    inset: -3rem -2rem;
+    background: linear-gradient(
+      transparent,
+      rgb(var(--dark) / 0.78) 3rem,
+      rgb(var(--dark) / 0.78) calc(100% - 3rem),
+      transparent
+    );
+  }
+  .js .row .copy {
+    width: auto;
+    right: var(--edge);
+    transform: none;
+    top: auto;
+    bottom: 8.6rem;
+  }
+  .js .name .copy {
+    bottom: 10.4rem;
+  }
+  .name .copy p {
+    font-size: 1.2rem;
+  }
+  /* there is room for three talks and the stage: the earlier ones take the place of the newest while they are open */
+  .js .talks .copy:has(details[open]) > ul {
     display: none;
   }
-  .front .top {
-    gap: 0.2rem 1.1rem;
-    font-size: 0.96rem;
-    white-space: nowrap;
-    padding-top: 0.7rem;
-    flex-wrap: wrap;
+  .talks details ul {
+    max-height: none;
   }
-  .top button {
-    min-width: 0;
-    margin: 0;
+  .js .job .copy {
+    top: 8svh;
+    bottom: auto;
   }
-  .find a {
-    font-size: 1.4rem;
-    margin: 0 0.4rem 0.3rem;
+  .js .apps-shot .copy {
+    bottom: 4.4rem;
   }
-}
-@media (max-width: 26rem) {
-  .front .top {
-    gap: 0.2rem 0.85rem;
-    font-size: 0.9rem;
+  .js .act,
+  .js .name .act {
+    left: var(--edge);
+    right: var(--edge);
+    top: auto;
+    bottom: 4.6rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
   }
-}
-@media (max-height: 42rem) {
-  .copy {
-    font-size: 1.05rem;
+  .js .act:has(.aside) {
+    bottom: 1.1rem;
   }
-  .lede {
-    font-size: 1.5rem;
+  .act .aside {
+    order: -1;
   }
-  .copy li a {
-    font-size: 1.12rem;
+  .front .act .aside.aside.aside {
+    padding-right: 1.2rem;
   }
-  .copy li + li {
-    margin-top: 0.45rem;
+  .js .paper {
+    width: 22.5rem;
   }
-  .title .lede {
+  .js .writing .paper {
+    padding: 0.4rem 1rem;
+  }
+  .writing li {
+    display: block;
+    padding: 0.5rem 0;
+  }
+  .writing li span {
+    display: block;
+    font-size: 0.875rem;
+  }
+  /* the newest three; the last line goes to all of them */
+  .js .writing li:nth-child(n + 4):not(:last-child) {
+    display: none;
+  }
+  .js .end .paper {
+    width: 17.5rem;
+    padding: 0.5rem 0.6rem;
+  }
+  .end .paper h2 {
+    font-size: 1.7rem;
+  }
+  .end .paper a {
     font-size: 1.25rem;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .film,
-  .lit .copy {
-    transition: none;
+
+/* a short phone: larger writing on the paper, and room for two */
+@media (max-aspect-ratio: 4/5) and (max-height: 46rem) {
+  .js .writing .paper {
+    width: 19rem;
+  }
+  .js .writing li:nth-child(n + 3):not(:last-child) {
+    display: none;
   }
 }
-/* without a graphics chip or scripts: the same film in cut paper, one colour to a scene */
-html:not(.js) .film {
-  display: none;
+
+/* ---- a phone on its side: little height, so less is said at once ---- */
+@media (max-height: 30rem) and (min-aspect-ratio: 5/4) {
+  .front {
+    font-size: 0.95rem;
+  }
+  .front h2 {
+    font-size: 1.4rem;
+  }
+  .front h3 {
+    font-size: 1.35rem;
+  }
+  .studio .line {
+    font-size: 1.1rem;
+  }
+  .js .act {
+    --aside-w: 17rem;
+    bottom: 0.9rem;
+  }
+  .js .name .copy {
+    bottom: 0.5rem;
+    width: min(33rem, 100vw - 19.5rem);
+  }
+  .name .copy p {
+    font-size: 1.05rem;
+  }
+  .js .name .act {
+    bottom: 0.5rem;
+  }
+  .name .aside.aside.aside,
+  .talks .copy > h2 + p {
+    display: none;
+  }
+  .front button:not(:where(.apps-nav *)) {
+    padding: 0.6rem 1rem 0.5rem;
+  }
+  .js .talks .copy {
+    top: 41%;
+    width: 30vw;
+  }
+  .talks li {
+    margin-top: 0.4rem;
+    font-size: 0.88rem;
+    line-height: 1.25;
+  }
+  .talks li span {
+    font-size: 0.82rem;
+  }
+  .talks details {
+    margin-top: 0.4rem;
+  }
+  .js .talks .copy:has(details[open]) > ul {
+    display: none;
+  }
+  /* on the paper in the picture the list would be too small to read or to press */
+  .js .writing .paper {
+    --ink: #fff3dc;
+    top: 0.6rem;
+    left: var(--edge);
+    width: 34vw;
+    padding: 0;
+    transform: none !important;
+  }
+  .js .writing .paper::before {
+    content: '';
+    position: absolute;
+    inset: -1rem -4rem -30rem -2rem;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(var(--dark) / 0.92) 70%, transparent);
+  }
+  .js .writing .paper h2 {
+    color: inherit;
+  }
+  .writing li {
+    padding: 0.42rem 0;
+    line-height: 1.2;
+  }
+  .writing li span {
+    display: none;
+  }
+  .js .end .paper {
+    width: 20rem;
+    padding: 0.7rem 1.1rem;
+  }
+  .js .writing li:nth-child(n + 4):not(:last-child) {
+    display: none;
+  }
 }
-html:not(.js) .act {
-  height: auto;
-  padding: clamp(3rem, 8vw, 6rem) 0;
+
+/* ---- without the film: the same words, on the dark ---- */
+html:not(.js) .front {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--edge) 4rem;
 }
-html:not(.js) .copy {
+html:not(.js) .top {
   position: static;
-  height: auto;
-  width: auto;
-  max-width: 46rem;
-  margin: 0 var(--gutter);
-  padding: 0;
-  text-align: left;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  padding: 0 0 1.4rem;
 }
-html:not(.js) .hands {
-  display: none;
-}
-html:not(.js) .copy h2 {
-  font: 800 clamp(2.6rem, 8vw, 6rem)/0.94 var(--head);
-  letter-spacing: -0.04em;
-  position: static;
-  width: auto;
-  height: auto;
-  clip-path: none;
-  overflow: visible;
-  white-space: normal;
-  text-wrap: balance;
-}
-html:not(.js) header.act {
-  min-height: 92vh;
-  display: grid;
-  align-content: center;
-  gap: 2.4rem;
-}
+/* a still of the name in clay. The heading's own words are there for those who can't see it */
 html:not(.js) .front h1 {
-  position: static;
-  text-align: left;
-  margin: 0 var(--gutter);
-  max-width: 6ch;
+  aspect-ratio: 1200 / 630;
+  margin: 0 0 1.4rem;
+  overflow: hidden;
+  text-indent: 110%;
+  white-space: nowrap;
+  border-radius: var(--round);
+  background: #2c1e16 url(og.jpg) center / cover;
 }
-html:not(.js) main .act:nth-of-type(1) {
-  background: #7cc9f3;
+html:not(.js) .row {
+  padding: 1.4rem 0;
 }
-html:not(.js) main .act:nth-of-type(2) {
-  background: #a5e88f;
+@media (max-aspect-ratio: 4/5) {
+  html:not(.js) .front {
+    padding-top: 0;
+  }
+  html:not(.js) .top {
+    padding: 0.3rem 0 3.6rem; /* the two small links stand under the menu */
+  }
 }
-html:not(.js) main .act:nth-of-type(3) {
-  background: #bfe6fb;
+html:not(.js) :is(.name .copy, .apps-shot .copy, .paper) {
+  --ink: #fff3dc;
+  --link: #ffc978;
 }
-html:not(.js) main .act:nth-of-type(4) {
-  background: #ff9fb8;
+html:not(.js) .paper h2 {
+  color: inherit;
 }
-html:not(.js) main .act:nth-of-type(5) {
-  background: #c7b3f5;
+html:not(.js) .end .paper .way a {
+  color: var(--link);
 }
-html:not(.js) footer.act {
-  background: #ff9068;
+html:not(.js) .writing li span {
+  color: #ecd2ab;
 }
-/* the blog, posts and the lost page: a small set at the top, then plain words on the paper */
+html:not(.js) .front button:not(:where(.apps-nav *)),
+html:not(.js) .aside {
+  display: none;
+}
+
+/* ---- the blog: one shot of the film across the top ---- */
 .inner {
-  --band: clamp(14rem, 44vh, 26rem);
-  background: var(--bg);
+  position: relative;
+  font-family: var(--body);
+  font-weight: 400;
 }
-.inner.post {
-  --band: clamp(10rem, 30vh, 17rem);
-}
-.inner.index {
-  --bg: #c7b3f5;
-  --tint: #ddd0fb;
-}
-.inner.lost {
-  --bg: #ff9fb8;
-  --tint: #ffc2d2;
-  --band: 66vh;
-}
-.inner .film {
+.js .inner .band {
   position: absolute;
   inset: 0 0 auto;
-  width: 100%;
-  height: var(--band);
-  -webkit-mask-image: linear-gradient(#000 76%, transparent);
-  mask-image: linear-gradient(#000 76%, transparent);
+  height: 27rem;
+  opacity: 0;
+  transition: opacity 0.6s;
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+.lit .inner .band {
+  opacity: 1;
 }
 .inner .mast {
   position: relative;
-  z-index: 1;
-  padding-top: var(--band);
-  pointer-events: none;
+  min-height: 25rem;
 }
-.inner .mast a {
-  pointer-events: auto;
+.inner .nav,
+.inner .mast-in {
+  position: relative;
 }
 .inner .nav {
-  position: absolute;
-  inset: 0 0 auto;
-  font-weight: 700;
-}
-.inner .mast-in,
-.inner .sheet {
-  max-width: 60rem;
-  margin-inline: auto;
+  background: linear-gradient(rgb(var(--dark) / 0.85), transparent);
 }
 .inner .mast-in {
-  padding-block: 1.6rem 0;
+  max-width: min(44rem, 60vw);
+  padding-top: 3.2rem;
+  isolation: isolate;
+}
+.inner .mast-in::before {
+  content: '';
+  position: absolute;
+  inset: -3rem -8rem -3rem -4rem;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--dark) / 0.88),
+    rgb(var(--dark) / 0.62) 60%,
+    transparent
+  );
 }
 .inner h1 {
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
+  line-height: 1.18;
+  letter-spacing: 0;
+  max-width: 24ch;
 }
-.lit .index h1,
-.lit .lost h1 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.inner a {
+  color: var(--link);
 }
-.inner .posts li + li {
-  border-top: 3px solid var(--line);
+.inner .nav a {
+  color: var(--ink);
 }
-.prose a,
-.foot a {
-  font-weight: 700;
-  text-decoration-thickness: 2px;
+.inner .posts li {
+  border-top: 1px solid var(--line);
 }
-html:not(.js) .inner .mast {
-  padding-top: 5rem;
+.inner .posts li a {
+  text-decoration-thickness: 1px;
 }
-
-/* the notes: see .aside in base.css */
-.title .copy,
-.last .copy {
-  --aside-side: auto;
+.inner .posts time {
+  color: #ecd2ab;
 }
-
-/* the two links at the top (exits.html): where they stand, and their ink */
-:root {
-  --exits-top: 14px;
-  --exits-side: 548px;
-  --exits-ink: rgb(28, 23, 16);
-}
-@media (max-width: 64rem) {
-  :root {
-    --exits-top: 7px;
-    --exits-side: 28px;
+@media (max-aspect-ratio: 4/5) {
+  .js .inner .band {
+    height: 34rem;
+  }
+  .js .inner .mast {
+    min-height: 33rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .inner .mast-in {
+    max-width: none;
+    padding-top: 1rem;
+  }
+  .inner .mast-in::before {
+    inset: -2.4rem -2rem 0; /* no further down: the page's own words begin there */
+    background: linear-gradient(transparent, rgb(var(--dark) / 0.9) 3.2rem, rgb(var(--dark)));
   }
 }
-@media (max-width: 40rem) {
-  :root {
-    --exits-top: 28px;
-    --exits-side: 89px;
-  }
-}
-@media (max-width: 23.4rem) {
-  :root {
-    --exits-top: 28px;
-    --exits-side: 59px;
-  }
-}
-@media (min-width: 411px) and (max-width: 659px) {
-  :root {
-    --exits-top: 38px;
-    --exits-side: 104px;
-  }
-}
-@media (min-width: 962px) and (max-width: 1190px) {
-  :root {
-    --exits-top: 40px;
-    --exits-side: 624px;
-  }
-}
-/* end */

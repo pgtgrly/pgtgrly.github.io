@@ -1,9 +1,11 @@
 title: "Clay stop-motion"
-says: "Letters made of clay holding each other up, twelve frames a second." # both are for the page with all the worlds
+says: "A clay film that runs only while you scroll. Press the clay and it keeps your thumb print."
 kit: true
-theme_color: "#ffb52e"
-og_alt: "Fat clay letters with worried and cheerful faces spell Pranav Garg on a yellow paper set: four of them hold up a wooden ruler and six more stand on top."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
-apps: pop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
-type: [nunito.woff2, grandstander.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+early: js # the class that makes room for the pictures; not there without WebGL
+early_inner: js
+gl: true
+theme_color: "#1f1510"
+og_alt: "The name Pranav Garg in big clay letters on a lawn at dusk, standing on a wooden ruler that a clay robot and a clay dog help to hold up."
+pair: 84 # which of the game’s word pairs it shows
+apps: swing # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [nunito.woff2, grandstander.woff2] # its own typefaces: these load first
