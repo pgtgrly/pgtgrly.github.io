@@ -88,12 +88,12 @@ export function ledges() {
 export function room() {
   $$('.words').forEach((e) => {
     let k = 1;
-    e.style.removeProperty('--k');
+    e.style.removeProperty('--fit');
     const over = () => {
-      const b = e.getBoundingClientRect();
-      return Math.max(...[...e.children].map((c) => c.getBoundingClientRect().bottom)) - b.bottom;
+      const lines = [...e.children].map((c) => c.getBoundingClientRect());
+      return Math.max(...lines.map((r) => r.bottom)) - Math.min(...lines.map((r) => r.top)) - e.clientHeight;
     };
-    while (over() > -16 && k > 0.82) e.style.setProperty('--k', (k = +(k - 0.03).toFixed(2)));
+    while (over() > -16 && k > 0.82) e.style.setProperty('--fit', (k = +(k - 0.03).toFixed(2)));
   });
 }
 export function fit() {
