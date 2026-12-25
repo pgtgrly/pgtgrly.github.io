@@ -1,0 +1,11 @@
+modules: [scene, easel, still, roman, panel, church, rack, hand, wall, kit/three.min, kit/world, kit/look, kit/shape, kit/geo, kit/life, kit/strokes, kit/studio]
+hint: Rub the brown off.
+touch: Rub sideways to take the brown off.
+lamp: Lamp
+lamps: [Daylight, Side light, Ultraviolet, Infrared]
+stops:
+  - { id: about, kind: about, note: "This was painted by code when you opened the page. Then it got four hundred years older." }
+  - { id: studio, kind: studio, side: right, bang: Light the bomb., note: "Something next to CAT was painted out." }
+  - { id: job, kind: job, title: The day job, note: "The pillars are server racks." }
+  - { id: writing, kind: writing, side: right, title: Writing, note: "Five letters, one for each post." }
+end: { title: The back, text: "This is the other side of the first picture.", brown: Let it all go brown again, again: Back to the top }
