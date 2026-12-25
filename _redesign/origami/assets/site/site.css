@@ -10,13 +10,15 @@
   --code-ink: #fff3df;
   --body: 'Zen Kaku Gothic New', Arial, sans-serif;
   --head: var(--body);
-  --head-w: 800;
+  --head-w: 700;
+  --side: clamp(1.4rem, 4.4vw, 5rem);
 }
 .front {
   margin: 0;
   background: #ffd23c;
   color: var(--ink);
-  font: 500 clamp(1rem, 1.25vw, 1.2rem)/1.45 var(--body);
+  font: 400 clamp(1rem, 1.25vw, 1.2rem) / 1.45 var(--body);
+  touch-action: pan-y;
 }
 .front a {
   color: inherit;
@@ -31,25 +33,50 @@
   outline-offset: 4px;
   border-radius: 2px;
 }
-.a0 {
+.front button {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+.front button:not(.apps-nav button) {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.08em;
+}
+.front button:not(.apps-nav button):hover {
+  text-decoration-thickness: 0.16em;
+}
+.front [hidden] {
+  display: none !important;
+}
+
+/* every stop is a page of another colour. The scene reads the colours from here */
+.at-name {
   background: #ffb3d4;
 }
-.a1 {
+.at-job {
   background: #ffd23c;
 }
-.a2 {
+.at-talks {
   background: #9fe3b4;
 }
-.a3 {
+.at-writing {
   background: #7fd0ff;
 }
-.a4 {
+.at-frog {
   background: #c9b6ff;
 }
-.a5 {
+.at-studio {
+  background: #45cdbd;
+}
+.at-apps {
   background: #ff6a2e;
 }
-.a6 {
+.at-end {
   background: #ffd23c;
 }
 .act {
@@ -60,62 +87,27 @@
   min-height: 100vh;
   min-height: 100svh;
   box-sizing: border-box;
-  padding: 5.5rem clamp(1.4rem, 4.4vw, 5rem) 3rem;
+  padding: 5.5rem var(--side) 3rem;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 4vw;
 }
+
+/* the words */
 .top {
   position: absolute;
   z-index: 3;
-  left: clamp(1.4rem, 4.4vw, 5rem);
+  left: var(--side);
   top: 1.5rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.1rem 1.5rem;
-  max-width: 40vw;
+  max-width: 44vw;
   font-weight: 700;
 }
-.top a,
-.top button {
+.top a {
   padding: 0.35rem 0;
-}
-.front button {
-  font: inherit;
-  font-weight: 700;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 0.35rem 0;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 0.08em;
-}
-.front button:hover {
-  text-decoration-thickness: 0.16em;
-}
-.front [hidden] {
-  display: none !important;
-}
-.table {
-  display: none;
-}
-.live {
-  display: none !important;
-}
-.js .live {
-  display: inline-block !important;
-}
-.js p.live {
-  display: block !important;
-}
-.js .go.live {
-  display: flex !important;
-}
-.js .live[hidden] {
-  display: none !important;
 }
 .say {
   max-width: 40rem;
@@ -124,44 +116,39 @@
 .say > * {
   margin: 0 0 1.1rem;
 }
+.say > .aside + * {
+  margin-top: 1.1rem;
+}
+.say > :last-child {
+  margin-bottom: 0;
+}
 .front h1 {
-  font: 800 clamp(3.4rem, 8vw, 8rem)/0.92 var(--head);
+  font: 700 clamp(3.4rem, 8vw, 8rem) / 0.92 var(--head);
   letter-spacing: -0.03em;
 }
 .front h2 {
-  font: 800 clamp(2.5rem, 5.6vw, 5.8rem)/0.98 var(--head);
+  font: 700 clamp(2.5rem, 5.2vw, 5.4rem) / 1 var(--head);
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
+.front h3 {
+  font: 700 clamp(2rem, 3.8vw, 4rem) / 1.04 var(--head);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
 .big {
-  font: 700 clamp(1.6rem, 3vw, 3.1rem)/1.12 var(--head);
+  font: 700 clamp(1.6rem, 2.7vw, 2.8rem) / 1.14 var(--head);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.a0 .big,
-.a1 .big,
-.a4 .big {
-  font-size: clamp(1.9rem, 4.1vw, 4.5rem);
-  line-height: 1.03;
-  font-weight: 800;
-  letter-spacing: -0.032em;
+.at-name .big,
+.at-job .big {
+  font-size: clamp(1.9rem, 3.9vw, 4.3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
 }
-.a5 h2 {
+.at-studio h2 {
   font-size: clamp(2.1rem, 4.3vw, 4.6rem);
-}
-.front h3 {
-  font-size: clamp(1.25rem, 1.9vw, 1.9rem);
-  line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin: 1.6rem 0 0.5rem;
-}
-.a5 .flat {
-  display: flex;
-  gap: 1rem;
-}
-.a5 .flat svg {
-  width: 50%;
 }
 .list {
   list-style: none;
@@ -178,15 +165,15 @@
 .list p {
   margin: 0.1rem 0 0;
 }
-.a3 .list {
+.at-writing .list {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.7rem 2rem;
 }
-.a3 .list a {
+.at-writing .list a {
   font-size: 1.06em;
 }
-.a3 .list li {
+.at-writing .list li {
   margin: 0;
 }
 .go {
@@ -195,31 +182,89 @@
   gap: 0.3rem 1.7rem;
   font-weight: 700;
 }
-.go a,
-.go button {
+.go a {
   padding: 0.35rem 0;
 }
-/* the words sit on the side the paper leaves free */
+/* the last links in two rows that are about as long as each other */
+.at-end .go {
+  max-width: 25rem;
+}
+.app {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+}
+.app p {
+  margin: 0;
+}
+
+/* the scene's own words: lighter, with a mark in front. See .aside in base.css */
+.front {
+  --aside-ink: #15183a;
+  --aside-mark: #15183a;
+  --aside-size: 1em;
+  --aside-w: 25rem;
+  --aside-gap: 1.1rem;
+}
+.at-frog {
+  --aside-size: 1.35em;
+  --aside-w: 27rem;
+}
+
+/* the pictures that are there without the scene */
 .flat svg {
   display: block;
   width: min(100%, 78vh);
   height: auto;
   margin: auto;
   overflow: visible;
+  filter: drop-shadow(18px 22px 12px rgba(20, 20, 40, 0.3));
 }
-.a0 .flat,
-.a2 .flat,
-.a4 .flat,
-.a6 .flat {
+.at-name .flat,
+.at-talks .flat,
+.at-frog .flat,
+.at-apps .flat {
   order: 2;
 }
-.js .act {
-  height: 230vh;
+.at-end .flat svg {
+  width: min(100%, 60vh);
+  transform: rotate(4deg);
 }
-.js .a0 {
+
+/* the scene: a stop stays put while the paper changes, and the canvas lies over all of them */
+.table,
+.live {
+  display: none !important;
+}
+.js .live {
+  display: inline-block !important;
+}
+.js p.live {
+  display: block !important;
+}
+.js .go.live {
+  display: flex !important;
+}
+.js .live[hidden] {
+  display: none !important;
+}
+.js .table {
+  display: block !important;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 2;
+  pointer-events: none;
+}
+.js .act {
+  height: 240vh;
+}
+.js .at-name {
   height: 170vh;
 }
-.js .a6 {
+.js .at-end {
   height: 100vh;
   height: 100svh;
 }
@@ -232,25 +277,7 @@
 .js .flat {
   visibility: hidden;
 }
-.js .a1 .say,
-.js .a3 .say,
-.js .a5 .say {
-  grid-column: 2;
-}
-.js .a6 .still {
-  display: grid;
-}
-.js .table {
-  display: block;
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100lvh;
-  z-index: 2;
-  pointer-events: none;
-}
-.js .a0 h1 {
+.js .at-name h1 {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -258,23 +285,20 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.js .a0 .still {
+.js .at-name .still {
   grid-template-columns: 38vw 1fr;
 }
-.js .a0 .say {
+.js .at-name .say {
   max-width: 36vw;
 }
-.js .a1 .still,
-.js .a3 .still,
-.js .a5 .still {
+.js :is(.at-job, .at-writing, .at-studio, .at-end) .still {
   grid-template-columns: 50vw 1fr;
 }
-.a6 .flat svg {
-  width: min(100%, 60vh);
-  transform: rotate(4deg);
+.js .at-apps .say {
+  max-width: 38vw;
 }
 /* before the paper is there: a plain sheet in its place */
-.js:not(.lit) .a0 .flat {
+.js:not(.lit) .at-name .flat {
   visibility: visible;
 }
 .holding,
@@ -283,13 +307,7 @@
   user-select: none;
   -webkit-user-select: none;
 }
-.front {
-  touch-action: pan-y;
-}
 @keyframes jolt {
-  0% {
-    transform: none;
-  }
   15% {
     transform: translate(14px, -9px) rotate(1.4deg);
   }
@@ -299,13 +317,11 @@
   60% {
     transform: translate(5px, -3px) rotate(0.5deg);
   }
-  100% {
-    transform: none;
-  }
 }
 .jolt {
   animation: jolt 0.55s ease-out;
 }
+/* for pictures: see pose in origami.js */
 .pinned .act {
   position: fixed;
   inset: 0;
@@ -314,40 +330,45 @@
 }
 .pinned .act.here {
   visibility: visible;
+  background: none;
 }
 .pinned,
 .pinned body {
   background: var(--page) !important;
 }
-.pinned .act.here {
-  background: none;
-}
-.pinned .js .flat {
-  visibility: hidden;
-}
+
+/* phones: the paper above, the words below */
 @media (max-aspect-ratio: 82/100) {
   .front {
     font-size: 1.02rem;
+    --side: 1.3rem;
   }
   .still,
-  .js .a0 .still,
-  .js .a1 .still,
-  .js .a3 .still,
-  .js .a5 .still,
-  .js .a6 .still {
+  .js .act .still {
     display: block;
-    padding: 5rem 1.3rem 2rem;
+    padding: 5rem var(--side) 2rem;
   }
-  .js .still {
-    padding-top: 0;
-  }
-  .js .say,
-  .js .a0 .say {
+  .js .act .say {
     position: absolute;
-    left: 1.3rem;
-    right: 1.3rem;
+    left: var(--side);
+    right: var(--side);
     top: 56vh;
     max-width: none;
+  }
+  .js .at-name .say {
+    top: 64vh;
+  }
+  .js .at-talks .say {
+    top: 50vh;
+  }
+  .js .at-talks.full .say {
+    top: 33vh;
+  }
+  .js .at-writing .say {
+    top: 41vh;
+  }
+  .js .at-studio .say {
+    top: 51vh;
   }
   .say > * {
     margin-bottom: 0.7rem;
@@ -360,144 +381,109 @@
   }
   .top {
     max-width: none;
-    left: 1.3rem;
     right: 0.6rem;
     gap: 0.1rem 0.72rem;
     font-size: 0.82rem;
     top: 0.9rem;
   }
-  .a0 .big,
-  .a1 .big,
-  .a4 .big {
-    font-size: 2rem;
+  .at-name .big,
+  .at-job .big {
+    font-size: 1.95rem;
   }
   .front h2 {
     font-size: 2.7rem;
   }
-  .a5 h2 {
+  .at-studio h2 {
     font-size: 2.15rem;
   }
+  .front h3 {
+    font-size: 2rem;
+  }
   .big {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
   }
   .list a {
     font-size: 1.05em;
   }
-  .js .a2 .say {
-    top: 50vh;
-  }
-  .js .a3 .say {
-    top: 41vh;
-  }
-  .js .a3 .list {
-    grid-template-columns: 1fr;
-    gap: 0.45rem;
-  }
-  .js .a0 .say {
-    top: 64vh;
-  }
-  .js .a5 .say {
-    top: 48vh;
-  }
-  .front h3 {
-    font-size: 1.35rem;
-    margin: 1rem 0 0.3rem;
-  }
-  .a5 .say > p,
-  .a5 .say > h2 {
-    margin-bottom: 0.45rem;
-  }
   .list li {
     margin-bottom: 0.5rem;
   }
+  .js .at-writing .list {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+  .at-frog {
+    --aside-size: 1.2em;
+  }
 }
+/* low windows: everything a stop says has to fit, because it stays put while the paper folds */
 @media (max-height: 44rem) and (min-aspect-ratio: 82/100) {
-  .front h2 {
-    font-size: clamp(1.9rem, 4.6vw, 2.6rem);
+  .front h2,
+  .at-studio h2 {
+    font-size: clamp(1.7rem, 4.2vw, 2.6rem);
   }
-  .a5 h2 {
-    font-size: clamp(1.5rem, 4.1vw, 2.6rem);
+  .front h3 {
+    font-size: 2rem;
   }
-  .a3 .list {
+  .at-writing .list {
     font-size: 0.94rem;
   }
-  .a0 .big,
-  .a1 .big,
-  .a4 .big {
-    font-size: clamp(1.5rem, 3.5vw, 2.8rem);
+  .at-name .big,
+  .at-job .big {
+    font-size: clamp(1.5rem, 3.4vw, 2.8rem);
   }
   .big {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
   }
   .still {
     padding-top: 4rem;
     padding-bottom: 1.5rem;
   }
 }
-/* small windows: everything a section says has to fit, because the section stays put while the paper folds */
 @media (max-aspect-ratio: 82/100) and (max-height: 43rem) {
   .front {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
+    --aside-size: 0.86rem;
   }
   .front h2,
-  .js .a5 h2 {
+  .at-studio h2 {
     font-size: 1.75rem;
   }
   .big {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
   }
-  .a0 .big,
-  .a1 .big,
-  .a4 .big {
-    font-size: 1.55rem;
-  }
-  .js .a2 .go.live,
-  .js .a3 .go.live,
-  .js .a3 li:nth-child(4),
-  .js .a3 li:nth-child(5) {
-    display: none !important;
-  }
-  .js .a2 .say {
-    top: 44vh;
-  }
-  .js .a0 .say {
-    top: 66vh;
-  }
-}
-@media (max-aspect-ratio: 82/100) and (max-height: 36rem) {
-  .front {
-    font-size: 0.8rem;
-  }
-  .front h2,
-  .js .a5 h2 {
+  .at-name .big,
+  .at-job .big {
     font-size: 1.5rem;
   }
-  .big {
-    font-size: 1.05rem;
+  .js :is(.at-talks, .at-writing) .go.live,
+  .js .at-writing li:nth-child(n + 4):not(:last-child) {
+    display: none !important;
   }
-  .a0 .big,
-  .a1 .big,
-  .a4 .big {
-    font-size: 1.35rem;
+  .js .at-talks .say {
+    top: 44vh;
   }
-  .js .a0 .say {
-    top: 69vh;
+  .js .at-talks.full .say {
+    top: 31vh;
+  }
+  .js .at-name .say {
+    top: 66vh;
   }
 }
 @media (min-aspect-ratio: 82/100) and (max-height: 34rem) {
   .front {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
+    --aside-size: 0.86rem;
   }
   .front h2,
-  .a5 h2 {
+  .at-studio h2 {
     font-size: 1.7rem;
   }
   .big {
     font-size: 1.15rem;
   }
-  .a0 .big,
-  .a1 .big,
-  .a4 .big {
+  .at-name .big,
+  .at-job .big {
     font-size: 1.5rem;
   }
   .say > * {
@@ -510,22 +496,15 @@
     padding-top: 2rem;
     padding-bottom: 1rem;
   }
-  .a0 .still {
+  .at-name .still {
     padding-top: 5.2rem;
   }
   .top {
     top: 0.7rem;
   }
-  .js .a2 .go.live,
-  .js .a3 .go.live,
-  .js .a3 li:nth-child(4),
-  .js .a3 li:nth-child(5) {
+  .js :is(.at-talks, .at-writing) .go.live,
+  .js .at-writing li:nth-child(n + 4):not(:last-child) {
     display: none !important;
-  }
-}
-@media (min-aspect-ratio: 82/100) {
-  .js .a6 .say {
-    max-width: 40vw;
   }
 }
 /* with reduced motion the paper keeps still, so nothing offers to make it move */
@@ -533,12 +512,7 @@
   .jolt {
     animation: none;
   }
-  .js [data-act='flap'],
-  .js [data-act='ears'],
-  .js [data-act='blow'],
-  .js [data-act='jump'],
-  .js [data-act='bang'],
-  .js .a4 p.live {
+  .js :is([data-act='flap'], [data-act='ears'], [data-act='blow'], [data-act='jump'], [data-act='pull']) {
     display: none !important;
   }
 }
@@ -678,10 +652,6 @@
     height: 5rem;
   }
 }
-.flat svg {
-  filter: drop-shadow(18px 22px 12px rgba(20, 20, 40, 0.3));
-}
-
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
   --exits-top: 20px;
@@ -690,26 +660,8 @@
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 30px;
-    --exits-side: 194px;
-  }
-}
-@media (max-width: 23.4rem) {
-  :root {
-    --exits-top: 30px;
-    --exits-side: 164px;
-  }
-}
-@media (max-width: 340px) {
-  :root {
-    --exits-top: 32px;
-    --exits-side: 56px;
-  }
-}
-@media (min-width: 456px) and (max-width: 659px) {
-  :root {
-    --exits-top: 38px;
-    --exits-side: 216px;
+    --exits-top: 40px;
+    --exits-side: 21px;
   }
 }
 /* end */
