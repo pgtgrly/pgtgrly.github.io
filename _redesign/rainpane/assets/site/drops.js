@@ -101,15 +101,16 @@ export class Drops {
   }
   shake() {
     for (const d of this.a)
-      if (d.R > 0.0045) {
+      if (d.R > 0.006) {
         d.run = true;
         d.vt = 0.5 + r() * 1.3;
         d.tick = 0.6 + r();
         d.kick = 1;
       }
   }
+  // everything that hangs near x, y, except what somebody is holding
   near(x, y, R, f) {
-    for (const d of this.a) if (!d.fixed && (d.x - x) ** 2 + (d.y - y) ** 2 < R * R) f(d);
+    for (const d of this.a) if (!d.held && (d.x - x) ** 2 + (d.y - y) ** 2 < R * R) f(d);
   }
   step(dt, A, rain) {
     const a = this.a;
@@ -137,7 +138,7 @@ export class Drops {
     for (const d of a) {
       if (d.gone) continue;
       d.age += dt;
-      if (d.fixed) continue;
+      if (d.held) continue;
       if (!d.run) {
         d.R += dt * 0.00022 * rain * (d.R > 0.005 ? 1 : 0.3);
         if (d.wait != null) {
@@ -176,8 +177,8 @@ export class Drops {
             oy - d.R * 0.4,
             d.x,
             d.y,
-            d.R * (d.slow ? 0.8 : 0.62),
-            d.slow ? 0.95 : this.quiet(d.x, d.y) ? 0.12 : 0.9,
+            d.R * (d.slow ? 0.8 : 0.5),
+            d.slow ? 0.95 : this.quiet(d.x, d.y) ? 0.08 : 0.62,
             0,
           );
         const run = Math.hypot(d.x - d.lx, d.y - d.ly);
@@ -206,7 +207,7 @@ export class Drops {
             const c = grid.get(key(d.x + i * G, d.y + j * G));
             if (c)
               for (const e of c)
-                if (e !== d && !e.gone && !e.fixed) {
+                if (e !== d && !e.gone && !e.held) {
                   const m = d.R + e.R * 0.75;
                   if ((d.x - e.x) ** 2 + (d.y - e.y) ** 2 < m * m) {
                     const [big, lost] = d.R >= e.R ? [d, e] : [e, d];
@@ -245,8 +246,8 @@ export class Drops {
       b[i + 3] = 1;
       b[i + 4] = d.s;
       b[i + 5] = d.seed;
-      b[i + 6] = d.fixed ? 1 : 0;
-      b[i + 7] = d.fixed ? 0 : d.odd * (d.run ? 0.35 : 1);
+      b[i + 6] = d.held ? 1 : 0;
+      b[i + 7] = d.held ? 0 : d.odd * (d.run ? 0.35 : 1);
     }
     return n;
   }

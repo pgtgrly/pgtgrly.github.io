@@ -64,10 +64,10 @@ void main(){vec2 s=q;s=R(uMore.z)*s;float px=uPx/uAt.z;
 
 const N = 4;
 export class Sill {
-  constructor(gx, r, snd) {
+  constructor(gx, r, sound) {
     this.gx = gx;
     this.r = r;
-    this.snd = snd;
+    this.sound = sound; // sound('sash', { gain })
     const mk = (v, f) => gx.make(v, f);
     this.stone = mk(...STONE);
     this.birdP = mk(...BIRD);
@@ -146,7 +146,7 @@ export class Sill {
   }
   open(k = this.want < 0.5 ? 1 : 0) {
     this.want = k;
-    if (k === 1) this.snd.sash?.();
+    if (k === 1) this.sound('sash');
     this.fright(0.35);
     return k;
   }
@@ -169,7 +169,7 @@ export class Sill {
         b.wait = 1 + this.r() * 2.2 + b.i * 0.6;
         far++;
       }
-    if (far) this.snd.wings?.(far);
+    if (far) this.sound('wings', { gain: 0.3 + far * 0.2 });
     return far;
   }
   feed() {
@@ -363,7 +363,7 @@ export class Sill {
             b.lean = k < 0.16 ? Math.sin((k / 0.16) * Math.PI) * 0.34 : 0;
             if (k < 0.16 && !b.tk) {
               b.tk = 1;
-              this.snd.tap?.();
+              this.sound('peck');
               this.tapped = [this.eye[0] + b.X / b.Z, this.yn - this.unit * 0.75];
             }
             if (k > 0.2) b.tk = 0;
@@ -439,7 +439,7 @@ export class Sill {
         // the head goes in jerks, and stays level; it likes to know what the pointer is doing
         if ((b.look -= dt) < 0) {
           b.look = 0.25 + r() * 1.1;
-          if (r() < 0.13) this.snd.chirp?.();
+          if (r() < 0.13) this.sound('chirp', { pan: (this.eye[0] + b.X / b.Z) / this.A - 0.5 });
           if (S.hand && r() < 0.75) {
             const dx = S.hand[0] - (this.eye[0] + b.X / b.Z),
               dy = S.hand[1] - (this.yn - this.unit * 0.7);
@@ -489,6 +489,7 @@ export class Sill {
         Math.hypot(this.eye[0] + b.X / b.Z - x, this.yn - this.unit * 0.5 - y) < this.unit * 0.6,
     );
     if (b) this.fright(0.2, x);
+    return !!b;
   }
   at(b) {
     return [this.eye[0] + b.X / b.Z, this.eye[1] - b.Y / b.Z, (this.unit * b.size * 1.12) / b.Z];

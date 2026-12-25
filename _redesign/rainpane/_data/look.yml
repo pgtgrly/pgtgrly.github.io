@@ -3,7 +3,7 @@ says: "A fogged window over a city street at night, with the site written on the
 kit: true
 theme_color: "#141a26"
 og_alt: "A city street at night seen from inside through a wet, fogged window. The name Pranav Garg has been written on the fogged glass with a finger, and the street lights glow through the letters and the raindrops."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 61 # RAIN, and RAINBOW after the bang
 apps: melt # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [klee-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [scene, kit/shape, page, hours, town, kit/strokes, glass, gl, street, mist, pane, frame, drops, written, script, hand, breath, sign, storm, crew, crew-form, idle, doodles, fingers, controls, heard, sound/sound, sound/voices, sound/theory, tune, sound/score, stops, drop, studio, apps, words, changes, marks, talks, race, hello, sill] # asked for at once, instead of one after another as each is found

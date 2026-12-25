@@ -273,7 +273,7 @@ export class Town {
     this.put(x, y, z, c, g, 1, size, wide);
     this.put(x, -y * 0.9, z, c, g * 0.5, -1, size, wide);
   }
-  go(dt, t, u, snd) {
+  go(dt, t, u, say) {
     for (const c of this.cars) {
       c.z += (c.away ? 1 : -1) * c.v * dt;
       if (c.z > 450) c.z = 12;
@@ -300,31 +300,25 @@ export class Town {
     if (this.blue > 0) this.blue -= dt * 30;
     else if (X() < dt / 50) {
       this.blue = 400;
-      snd.siren();
+      say('siren');
     }
   }
-  // what shines at this hour: n the hour, on 0..1 the power, icy 0..1 the colours of the word game
-  shine(n, t, u, on, icy) {
+  // what shines at this hour: n the hour, on 0..1 the power
+  shine(n, t, u, on) {
     this.nl = this.nb = this.nm = 0;
     const K = this.K,
       day = smooth(4.3, 5, u),
       dark = 1 - day,
-      cool = (c, r) =>
-        icy > 0.01
-          ? c.map((v, i) =>
-              mix(v, (r < 0.4 ? [0.12, 0.6, 1] : r < 0.75 ? [0.62, 0.9, 1] : [1, 0.66, 0.1])[i], icy),
-            )
-          : c,
       narrow = K < 1;
-    const flick = (r, k) => (r < k ? (Math.sin(t * 31 + r * 90) * Math.sin(t * 7.3) > -0.2 ? 1 : 0.12) : 1);
+    const flick = (r, k) => (r < k ? 0.6 + 0.4 * Math.sin(t * 1.9 + r * 90) : 1); // some old tubes breathe
     for (const [x, y, z] of this.lamps)
       this.both(x * K, y, z, WARM, 1.5 * on * dark, 0.03, 0.62 + (0.5 * (z % 7)) / 7);
     for (const [k, s] of this.shops.entries())
       if (s[5] < 0.45 + n.win && !(narrow && k % 3))
-        this.both(s[0] * 12.3 * K, s[1], s[2], cool(s[3], s[5]), s[4] * 0.9 * on * dark, 0.0, s[6]);
+        this.both(s[0] * 12.3 * K, s[1], s[2], s[3], s[4] * 0.9 * on * dark, 0.0, s[6]);
     for (const [k, s] of this.wins.entries())
       if (s[5] < n.win * 1.3 && !(narrow && k % 3))
-        this.put(s[0] * 12.4 * K, s[1], s[2], cool(s[3], s[5]), s[4] * 0.55 * on, 2, 0, s[6]);
+        this.put(s[0] * 12.4 * K, s[1], s[2], s[3], s[4] * 0.55 * on, 2, 0, s[6]);
     for (const s of this.signs) {
       const g = s.g * on * mix(1, 0.14, day) * (s.f < 0.2 + n.win * 1.6 ? 1 : 0.12) * flick(s.r, 0.07),
         z = s.z,
@@ -346,8 +340,8 @@ export class Town {
         B[i + 7] = 0;
       }
       const box = SIGNS[s.cell][1],
-        col = cool(hex(SIGNS[s.cell][2]), s.r),
-        two = cool(hex(SIGNS[s.cell][3]), 1 - s.r),
+        col = hex(SIGNS[s.cell][2]),
+        two = hex(SIGNS[s.cell][3]),
         m = narrow
           ? z < 60
             ? 2
@@ -376,19 +370,10 @@ export class Town {
     }
     for (const [x, z, c, g, r, s] of this.wet)
       if (!(narrow && r > 0.6))
-        this.put(
-          x * K,
-          0,
-          z,
-          cool(c, r),
-          g * on * dark * (0.55 + 0.45 * Math.sin(t * (1 + r * 2) + r * 40)),
-          2,
-          0,
-          s,
-        );
+        this.put(x * K, 0, z, c, g * on * dark * (0.55 + 0.45 * Math.sin(t * (1 + r * 2) + r * 40)), 2, 0, s);
     for (const [x, y, z, r] of this.bulbs) {
       const g = (r > 0.93 ? 0.1 : 1) * on * dark;
-      this.put(x * K, y, z, cool([1, 0.6, 0.22], r), 1.15 * g, 1, 0.017, 0.46 + 0.3 * r);
+      this.put(x * K, y, z, [1, 0.6, 0.22], 1.15 * g, 1, 0.017, 0.46 + 0.3 * r);
     }
     const sig = Math.floor(t / 6) % 2;
     for (const z of [58, 128, 230])

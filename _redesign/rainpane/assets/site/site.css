@@ -1,6 +1,7 @@
 /* Everything is written on the inside of a wet window. The canvas is the glass; the words lie on it where a finger has cleared the fog. */
 :root {
   --bg: #c9d0da;
+  --mist: #eef4ff; /* small print on the dark mist */
   --ink: #10151f;
   --link: #12356e;
   --tint: #dde2e9;
@@ -28,7 +29,8 @@
   transition: opacity 0.5s;
 }
 .front {
-  background: linear-gradient(#6f86a6, #93a7c2 70%, #8296b2) fixed #8296b2;
+  --focus: var(--mist);
+  background: linear-gradient(#0c1a3c, #1d3264 70%, #16264d) fixed #16264d;
   overflow-x: clip;
 }
 .lit:not(.drawn) [data-text] {
@@ -39,7 +41,7 @@
 .lit:not(.drawn) h1.write {
   font-size: min(17vw, 27svh);
   line-height: 1;
-  color: #1b2740;
+  color: #b9ccf5;
   padding-top: 3svh;
 }
 .lit .part {
@@ -138,13 +140,40 @@
   text-decoration: underline;
 }
 .lit [data-text] {
-  color: #0b0f18;
+  color: var(--mist);
+  --aside-mark: currentColor; /* the small hand has the colour of its hint */
   -webkit-mask: linear-gradient(100deg, #000 calc(var(--p, 1) * 130% - 30%), #0000 calc(var(--p, 1) * 130%));
   mask: linear-gradient(100deg, #000 calc(var(--p, 1) * 130% - 30%), #0000 calc(var(--p, 1) * 130%));
+}
+.lit #hello [data-text] {
+  --focus: #10151f;
+  color: #0b0f18;
 }
 .lit .on [data-text] :is(a, button) {
   pointer-events: auto;
 }
+.lit #talks li {
+  width: fit-content;
+}
+.lit #talks li:nth-child(even) {
+  margin-left: 2.4rem;
+}
+.lit #talks li + li {
+  margin-top: 2.3em;
+}
+.lit #talks .aside {
+  margin-top: 2em;
+}
+/* many talks stand closer together, and each on one line where there is room */
+@media (min-aspect-ratio: 19/20) {
+  .lit #talks .note:has(li:nth-child(5)) {
+    max-width: 38rem;
+  }
+  .lit #talks ul:has(li:nth-child(5)) li + li {
+    margin-top: 1.35em;
+  }
+}
+.note ul + p,
 .note p + p,
 .list li + li {
   margin-top: 0.7em;
@@ -199,6 +228,25 @@
 .links a {
   display: inline-block;
   margin: 0 1.1em 0.35em 0;
+}
+@media (max-aspect-ratio: 19/20) {
+  .lit .part#studio .write {
+    height: 11.5svh;
+  }
+  .lit #studio .doodle {
+    margin-top: 12svh;
+  }
+  .lit #studio .glass {
+    padding-bottom: 0.9rem;
+  }
+  .lit #studio .note {
+    font-size: 0.94rem;
+    line-height: 1.36;
+  }
+  #studio .note p + p,
+  #studio .note .app {
+    margin-top: 0.4em;
+  }
 }
 .front .skip {
   background: #f2f5f9;
@@ -260,26 +308,26 @@ html:not(.js) .pane {
   display: none;
 }
 html:not(.lit) .front {
-  color: #0b0f18;
+  color: var(--mist);
   background:
     radial-gradient(circle at 93% 31rem, #ff8f4a99 0 2.6rem, #0000 2.7rem),
     radial-gradient(circle at 84% 36rem, #ff4a5acc 0 3rem, #0000 3.1rem),
     radial-gradient(circle at 96% 41rem, #5cc8ffaa 0 2.2rem, #0000 2.3rem),
     radial-gradient(circle at 88% 46rem, #ffd88aaa 0 3.4rem, #0000 3.5rem),
     radial-gradient(circle at 97% 55rem, #b56bffaa 0 2.4rem, #0000 2.5rem),
-    linear-gradient(#8ea3c0, #b9c7da 40rem, #c3ccd8 70%, #f0c79a);
+    linear-gradient(#16264d, #2b3872 40rem, #43365f 70%, #7a4a3c);
 }
 html:not(.lit) h1.write {
   width: fit-content;
   padding-bottom: 0.16em !important;
   margin-bottom: 0;
-  color: #0f1830;
+  color: #dbe6ff;
   background:
     radial-gradient(circle at 30% 42%, #ff2f6d 0 0.16em, #0000 0.3em),
     radial-gradient(circle at 12% 80%, #12b4e8 0 0.1em, #0000 0.28em),
     radial-gradient(circle at 57% 70%, #ff9a1f 0 0.13em, #0000 0.28em),
     radial-gradient(circle at 78% 30%, #18c78a 0 0.1em, #0000 0.26em),
-    radial-gradient(circle at 92% 66%, #ff3b22 0 0.13em, #0000 0.3em), linear-gradient(#16264d, #0b1226);
+    radial-gradient(circle at 92% 66%, #ff3b22 0 0.13em, #0000 0.3em), linear-gradient(#f3f7ff, #b9ccf5);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: #0000;
@@ -383,7 +431,7 @@ html:not(.lit) :is(button, .tools) {
 :root {
   --exits-top: 14px;
   --exits-side: 874px;
-  --exits-ink: rgb(11, 15, 24);
+  --exits-ink: #eef4ff;
 }
 @media (max-width: 64rem) {
   :root {
