@@ -113,4 +113,6 @@ spell:
   - [LED, LEDGER]
   - [ISLE, ISLET]
   - [WICK, WICKET]
+  - [CAVE, CAVERN]
+  - [SNOW, SNOWMAN]
 ---

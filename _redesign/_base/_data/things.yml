@@ -149,6 +149,8 @@ studio:
         - [LED, LEDGER]
         - [ISLE, ISLET]
         - [WICK, WICKET]
+        - [CAVE, CAVERN]
+        - [SNOW, SNOWMAN]
     - slug: magnet-mob
       name: Magnet Mob
       line: "Grow an army through the number gates, then bend the battle with a magnet."
