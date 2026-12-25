@@ -123,19 +123,21 @@ export const layout = () => {
   // the page
   const aw = asp * roomy,
     m = tall ? 0.055 : 0.1,
-    wide = Math.min(2 * (aw - m), tall ? 9 : 3.9),
+    low = !tall && !band && vh <= 480, // a phone held sideways: the name on the left, the words in a column of their own
+    wide = low ? 1.28 * aw : Math.min(2 * (aw - m), tall ? 9 : 3.9),
+    left = low ? m - aw : -wide / 2,
     cap = tall ? 0.46 : 0.72,
     t1 = write('PRANAV', { gap: tall ? 0.36 : 0.33 }),
     t2 = write('GARG', { gap: tall ? 0.36 : 0.33 }),
-    st = tall ? 0.044 : 0.15,
+    st = tall ? 0.044 : low ? 0.12 : 0.15,
     sx = (wide - st) / t1.box.w,
-    x0 = -wide / 2 + st / 2,
+    x0 = left + st / 2,
     y1 = tall ? 0.585 : 0.47,
     y2 = y1 - cap - st - (tall ? 0.05 : 0.055),
     g2 = t2.box.w * sx,
     r0 = tall ? 0.038 : 0.086,
     stop = [x0 + g2 + st / 2 + r0 + (tall ? 0.035 : 0.07), y2 - cap / 2 - st / 2 + r0, r0];
-  const box = [0, (y1 + y2) / 2, wide / 2 + 0.08, (y1 - y2) / 2 + cap / 2 + st / 2 + 0.08];
+  const box = [left + wide / 2, (y1 + y2) / 2, wide / 2 + 0.08, (y1 - y2) / 2 + cap / 2 + st / 2 + 0.08];
   if (tName) gl.deleteTexture(tName);
   tName = letters(
     (x, at, k) => {
@@ -149,6 +151,7 @@ export const layout = () => {
     tall ? 768 : 1024,
   );
   root.style.setProperty('--dot', vw / 2 + ((stop[0] + r0) * vh) / 2 / roomy + 'px');
+  root.style.setProperty('--side', vw / 2 + ((left + wide) * vh) / 2 / roomy + 'px');
   root.style.setProperty('--foot', vh / 2 - ((y2 - cap / 2 - st / 2) * vh) / 2 / roomy + 'px');
   const edge = [aw * 1.24 + 0.06, roomy * (tall ? 1.1 : 1.24)];
   plan[0] = {

@@ -110,6 +110,13 @@ html {
   font-size: clamp(0.95rem, min(1.36vw, 2.15vh), 1.9rem);
   line-height: 1.38;
 }
+@media (min-aspect-ratio: 95/100) and (max-height: 480px) {
+  .deep .page .copy {
+    left: calc(var(--side, 66vw) + 2.4vw);
+    bottom: auto;
+    top: 3rem;
+  }
+}
 .page .lede {
   font-size: 1.22em;
   line-height: 1.28;
