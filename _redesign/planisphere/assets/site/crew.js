@@ -145,7 +145,7 @@ export class Crew {
   }
   // who is under the finger
   at(m, x, y) {
-    if (m.land[0] !== 'hill' || m.land[1] !== 'hill') return null;
+    if (m.land[m.swap < 0.5 ? 0 : 1] !== 'hill') return null;
     const hit = (p, r) => {
       const c = project(m, this.inSky(p)),
         e = project(m, this.inSky(add(p, [0, 0, r])));
