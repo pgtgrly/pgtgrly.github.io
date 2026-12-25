@@ -648,4 +648,16 @@ html:not(.js) .front .name .copy {
     --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
   }
 }
+@media (min-width: 660px) and (max-width: 794px) {
+  :root {
+    --exits-top: 40px;
+    --exits-side: 24px;
+  }
+}
+@media (min-width: 1062px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 40px;
+    --exits-side: 43px;
+  }
+}
 /* end */

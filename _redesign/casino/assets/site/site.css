@@ -277,7 +277,7 @@ html:not(.lit) .tools {
     font-size: 1.62em;
   }
 }
-@media (max-width: 560px) {
+@media (max-width: 40rem) {
   .front .top {
     gap: 0.95rem;
     padding: 0.45rem 0.9rem 1.3rem;
@@ -613,12 +613,6 @@ html:not(.lit) .ways a {
   :root {
     --exits-top: 24px;
     --exits-side: 44px;
-  }
-}
-@media (min-width: 571px) and (max-width: 659px) {
-  :root {
-    --exits-top: 32px;
-    --exits-side: 24px;
   }
 }
 /* end */
