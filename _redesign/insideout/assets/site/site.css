@@ -1,5 +1,6 @@
 /* One ball of cloth in a quiet room. The words are printed on it. */
 :root {
+  --aside-mark: currentColor;
   --bg: #f1e2d6;
   --ink: #2a1210;
   --link: #a30f18;
