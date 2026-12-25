@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/deep.js"><link rel="modulepreload" href="/assets/site/life.js"><link rel="modulepreload" href="/assets/site/flesh.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
+<link rel="modulepreload" href="/assets/site/deep.js"><link rel="modulepreload" href="/assets/site/life.js"><link rel="modulepreload" href="/assets/site/flesh.js"><link rel="modulepreload" href="/assets/site/vista.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#below">Skip to the words</a>
@@ -36,6 +36,7 @@ layout: null
     <h2 id="h-t" class="big">Talks</h2>
     <p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
     <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <p class="go tell moves"><button type="button" data-call>Flash the lamp</button> <span>Flash it a few times. Something large answers.</span></p>
   </div></section>
   <section class="stop writing" aria-labelledby="h-b"><div class="words seen">
     <h2 id="h-b" class="big">Writing</h2>
