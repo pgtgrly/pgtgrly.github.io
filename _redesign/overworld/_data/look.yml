@@ -1,0 +1,6 @@
+kit: true
+theme_color: "#1850b0"
+og_alt: "The name Pranav Garg as big orange letters of land with grass on top, standing in a blue sea in 16-bit pixel art, with a small robot dog on the shore."
+pair: 85 # which of the game’s word pairs it shows
+type: [small.woff2, title.woff2]
+apps: pixels # how the words of one app give way to the next (changes.js)
