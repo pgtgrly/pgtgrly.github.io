@@ -14,7 +14,8 @@ const epoxy = (g) => P(g, BLACK, 0.52),
   tin = (g, r = 0.24) => P(g, SILVER, r, 1),
   gold = (g, r = 0.24) => P(g, GOLD, r, 1),
   solder = (x, z, a, b, h) => tin(at(ball(1, 12, 6), x, 0, z, 0, 0, 0, [a, h, b]), 0.16);
-const flat = (pts, d, b = 0.12) => {
+// a flat shape cut out of something d thick, with its edges eased
+export const flat = (pts, d, b = 0.12) => {
   const s = Array.isArray(pts) ? new T.Shape(pts.map((p) => new T.Vector2(p[0], p[1]))) : pts,
     g = new T.ExtrudeGeometry(s, {
       depth: Math.max(0.01, d - 2 * b),
@@ -1218,45 +1219,6 @@ export function studio(s) {
     r: s / 2,
     R,
   };
-}
-const oval = (a, b, n = 40, p = 2) =>
-  [...Array(n)].map((_, i) => {
-    const t = (i / n) * TAU,
-      c = Math.cos(t),
-      s = Math.sin(t);
-    return [a * Math.sign(c) * Math.abs(c) ** (2 / p), b * Math.sign(s) * Math.abs(s) ** (2 / p)];
-  });
-export function penguin() {
-  const e = (pts, x, z, y, d, c, r = 0.18) => P(at(flat(pts, d, Math.min(0.3, d * 0.3)), x, y, z), c, r),
-    B = '#2f7df0',
-    D = '#1b4fc4';
-  return join([
-    e(oval(3.3, 1.7), -3.6, 12.6, 0, 1, '#ffb21f'),
-    e(oval(3.3, 1.7), 3.6, 12.6, 0, 1, '#ffb21f'),
-    e(oval(2.4, 6.4), -9, 2, 0.4, 1.2, D),
-    e(oval(2.4, 6.4), 9, 2, 0.4, 1.2, D),
-    e(oval(9.2, 12.8, 48, 2.3), 0, 0, 0.3, 2, B),
-    e(oval(6.4, 7.2, 40), 0, 4.6, 2.2, 0.7, '#ffffff'),
-    e(oval(3.5, 3.7), -2.9, -4.6, 2.2, 0.7, '#ffffff'),
-    e(oval(3.5, 3.7), 2.9, -4.6, 2.2, 0.7, '#ffffff'),
-    e(oval(1.25, 1.6, 24), -2.2, -4.4, 2.8, 0.5, '#101c4a'),
-    e(oval(1.25, 1.6, 24), 2.2, -4.4, 2.8, 0.5, '#101c4a'),
-    e(oval(0.42, 0.5, 14), -1.8, -5, 3.2, 0.3, '#ffffff'),
-    e(oval(0.42, 0.5, 14), 2.6, -5, 3.2, 0.3, '#ffffff'),
-    e(
-      [
-        [-2, -1.6],
-        [0, -2.3],
-        [2, -1.6],
-        [0, 0.9],
-      ],
-      0,
-      0,
-      2.7,
-      1.3,
-      '#ffb21f',
-    ),
-  ]);
 }
 export const tileBody = (s, c) =>
   join([

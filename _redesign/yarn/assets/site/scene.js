@@ -6,7 +6,8 @@ import { Look } from './kit/look.js';
 import { write } from './kit/strokes.js';
 import { U, Strand, along } from './wool.js';
 import { name, blanket, woolBall, chain, label, needle, hook, poms, wood } from './make.js';
-import { kitten, penguin, sheep, moth, puppet, jumper, bomb, granny, hat, swatch } from './toys.js';
+import { crew } from './crew.js';
+import { kitten, sheep, moth, puppet, jumper, bomb, granny, hat, swatch } from './toys.js';
 import { sounds } from './sound.js';
 import words, { tiles as LETTERS } from './words.js';
 
@@ -318,11 +319,11 @@ function* make() {
   G.lates = G.tiles.filter((t) => t.late); // these are only crocheted while you watch
   G.tiles.forEach((t) => scene.add(t.g));
   yield;
-  G.fizz = penguin();
+  G.crew = crew();
   G.fhat = hat('#25232e', '#ff5a1f', '#f4f0e6');
-  G.fizz.body.add(G.fhat.g);
-  G.fhat.g.position.set(0, 3.55, 0);
-  G.fhat.g.scale.setScalar(0.8);
+  G.crew.head.add(G.fhat.g);
+  G.fhat.g.position.set(-0.25, 0.8, 0);
+  G.fhat.g.scale.setScalar(0.75);
   G.fhat.g.visible = false;
   G.hook = hook(4.6, 0.17);
   scene.add(G.hook);
@@ -358,7 +359,7 @@ function* make() {
   G.sheep.forEach((s) => scene.add(s.g));
   G.daisy = poms(tall ? 22 : 34);
   scene.add(G.daisy);
-  for (const t of [G.jumper, G.bomb, G.fizz, ...G.socks, G.swatch]) scene.add(t.g);
+  for (const t of [G.jumper, G.bomb, G.crew, ...G.socks, G.swatch]) scene.add(t.g);
   yield;
 }
 
@@ -483,7 +484,7 @@ function lay() {
     }
     for (const e of $$('[data-put]', part)) {
       const kind = e.dataset.put,
-        foot = ['sock', 'fizz'].includes(kind),
+        foot = ['sock', 'crew'].includes(kind),
         o = spot(e, foot);
       o.i = i;
       o.kind = kind;
@@ -520,8 +521,9 @@ function lay() {
     G.bomb.home.copy(G.bomb.g.position);
   }
   {
-    const p = P('fizz')[0];
-    put(G.fizz, p, Math.min(p.w / 3.6, p.h / (4.6 * sinL(2) + 2.6 * cosL(2))));
+    const p = P('crew')[0];
+    put(G.crew, p, Math.min(p.w / 6.7, p.h / (4.9 * sinL(2) + 2.6 * cosL(2))));
+    G.crew.g.position.x = G.crew.home.x -= tall ? 0 : p.w * 0.1;
   }
   {
     const p = P('tiles')[0],
@@ -1181,7 +1183,7 @@ function burst() {
     t.spin = (r() < 0.5 ? -1 : 1) * TAU * (1 + (i % 2));
     t.fly = 1e-3;
   });
-  G.fizz.vy = 9 * s;
+  G.crew.vy = 9 * s;
 }
 function recolour(k) {
   BM.paint = k;
@@ -1213,7 +1215,7 @@ function studio(dt, on) {
       b.fuse(1 - t / 1.25);
       s.shake = smooth(0.2, 1.2, t);
       s.squash = 0.16 * smooth(0.7, 1.2, t);
-      G.fizz.S.flap = smooth(0.4, 1, t) * 0.7;
+      G.crew.S.flap = smooth(0.4, 1, t) * 0.7;
     } else if (!BM.done) {
       BM.done = true;
       burst();
@@ -1225,7 +1227,7 @@ function studio(dt, on) {
       if (BM.kind === 1 && t > 2.0) {
         const f = clamp((t - 2) / 0.55);
         G.fhat.g.visible = true;
-        G.fhat.g.position.y = 3.55 + 9 * (1 - f) ** 2 + (f >= 1 ? 0 : 0);
+        G.fhat.g.position.y = 0.8 + 9 * (1 - f) ** 2;
       }
       if (BM.kind === 2) recolour(clamp((t - 1.4) / 1.6));
       if (t > 4.6) {
@@ -1244,7 +1246,7 @@ function studio(dt, on) {
         b.grow(1);
         b.fuse(1);
       }
-      G.fizz.S.flap *= 1 - Math.min(1, dt * 0.9);
+      G.crew.S.flap *= 1 - Math.min(1, dt * 0.9);
     }
   }
   for (const [i, p] of BM.v.entries()) {
@@ -1314,7 +1316,7 @@ function studio(dt, on) {
       if (t.hop <= 0) t.g.position.y = 0;
     } else t.vy0 = 0;
   });
-  const f = G.fizz;
+  const f = G.crew;
   if (f.vy) {
     f.vy -= 30 * k * dt;
     f.S.hop = Math.max(0, f.S.hop + (f.vy * dt) / f.s);
@@ -1329,7 +1331,7 @@ function studio(dt, on) {
       BM.wait = 0;
       snd.boing();
       G.tiles.forEach((t, i) => (t.hop = 1 + i * 0.22));
-      G.fizz.vy = 8 * k;
+      G.crew.vy = 8 * k;
     }
   } else if (BM.er >= 1 && !still) {
     BM.wait = (BM.wait || 0) + dt;
@@ -1538,7 +1540,7 @@ function shoot(dt) {
 }
 
 const all = () =>
-  band ? [] : [G.jumper, G.bomb, ...G.tiles.filter((t) => !t.late), G.fizz, ...G.socks, G.swatch, ...G.sheep];
+  band ? [] : [G.jumper, G.bomb, ...G.tiles.filter((t) => !t.late), G.crew, ...G.socks, G.swatch, ...G.sheep];
 function words3d() {
   for (const m of movers) {
     const near = 1 - smooth(0.46, 0.6, Math.abs(u - m.i)),
@@ -2045,9 +2047,9 @@ function touch(x, y) {
     A.y += 3 * G.bomb.s;
     if (near(x, y, A, 4.4 * G.bomb.s * px)) return 'bomb';
     for (const t of G.tiles) if (near(x, y, t.home, 2.2 * t.s * px)) return t;
-    A.copy(G.fizz.home);
-    A.y += 2 * G.fizz.s;
-    if (near(x, y, A, 2.2 * G.fizz.s * px)) return 'fizz';
+    A.copy(G.crew.home);
+    A.y += 2 * G.crew.s;
+    if (near(x, y, A, 2.2 * G.crew.s * px)) return 'crew';
   }
   if (Math.abs(u - 3) < 0.4)
     for (const [i, s] of G.socks.entries()) {
@@ -2098,11 +2100,11 @@ function act(k) {
     snd.boing();
   }
   if (k === 'bomb') boom();
-  if (k === 'fizz') {
-    G.fizz.vy = 11 * G.fizz.s;
-    G.fizz.S.flap = 1;
+  if (k === 'crew') {
+    G.crew.vy = 11 * G.crew.s;
+    G.crew.S.flap = 1;
     G.fhat.g.visible = false;
-    setTimeout(() => (G.fizz.S.flap = 0), 900);
+    setTimeout(() => (G.crew.S.flap = 0), 900);
     snd.boing();
   }
   if (k === 'moth') {

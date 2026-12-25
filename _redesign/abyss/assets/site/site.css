@@ -94,7 +94,7 @@ html:not(.js) .sea {
   letter-spacing: -0.012em;
 }
 .front h3 {
-  margin: 0.9rem 0 -0.35rem;
+  margin: 0.9rem 0 0.1rem;
   font-size: 1.75em;
   line-height: 1.1;
   font-weight: 600;
@@ -166,6 +166,9 @@ html:not(.js) .sea {
 .front :is(a, button):focus-visible {
   outline: 3px solid #ffcf7a;
   outline-offset: 3px;
+}
+.apps .apps-nav {
+  color: #d6f6f8;
 }
 .go {
   display: flex;

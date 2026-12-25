@@ -143,6 +143,16 @@ export const MOVE = {
       ...(c > 0.5 || o.shut ? { lid: {} } : {}),
     };
   },
+  fetch: (t, o) => {
+    const c = o.duck || 0;
+    return {
+      tail: { r: (o.glad ? 0.55 : 0.2) * sin(t * (o.glad ? 15 : 5.5)) - c * 0.6 },
+      body: { r: wob(t, 1.1, 0.012, o.seed) },
+      head: { r: wob(t, 0.6, 0.12, o.seed * 3) - c * 0.25, y: -c * 14 + wob(t, 1.9, 1.2, o.seed) },
+      ...blink(t, 1, o.seed),
+      ...(c > 0.5 ? { lid: {} } : {}),
+    };
+  },
   moth: (t, o) => {
     const f = abs(cos(t * (o.rest ? 1.3 : 9) + o.seed * 9));
     return { wingL: { kx: 0.12 + 0.88 * f }, wingR: { kx: 0.12 + 0.88 * f } };
@@ -163,6 +173,6 @@ for (const [a, b] of [
   ['mason', 'bunny'],
   ['hare', 'bunny'],
   ['scribe', 'penguin'],
-  ['fizz', 'penguin'],
+  ['botch', 'penguin'],
 ])
   MOVE[a] = MOVE[b];

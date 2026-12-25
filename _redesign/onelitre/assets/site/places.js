@@ -1,4 +1,5 @@
 // What stands where on the wall. Each stop is its own stretch of plaster, and says what it would like to hold.
+import { botch, fetch } from './crew.js';
 import { mix, rng } from './kit/shape.js';
 import { Place } from './plaster.js';
 import { EACH } from './ledger.js';
@@ -497,7 +498,7 @@ function first(A, H, tall) {
     .filter((a) => T.X(a[0]) < A * 0.97)
     .map(([x, y, z]) => [T.X(x), T.Y(y), z * s]);
   p.hop = 0.0074 * s;
-  // someone's washing, and someone's cat
+  // someone's washing, and a dog
   {
     const a = [0.862, 0.092],
       b = [0.985, 0.098],
@@ -538,58 +539,12 @@ function first(A, H, tall) {
         );
       });
     }
+    // Fetch on the bridge, watching the trams that never come. His tail is the part that moves
     const cx = 0.478,
       cy = 0.079,
-      e = 1.3;
-    p.tail = [T.X(cx - 0.047), T.Y(cy + 0.052), 0.026 * s, 0.042 * s];
-    const id = coat(p, 'cat', 40, parts('orange', 38), [0, 0, 0]),
-      c = (x, y, rx, ry, h) =>
-        p.dome(T.X(cx + x * e), T.Y(cy + y * e), rx * e * s, ry * e * s, {
-          z: 0.046 * s,
-          h: h * s,
-          id,
-          hand: 0,
-        }),
-      ear = (k) =>
-        T.q(
-          [
-            [0.0062, 0.044],
-            [0.0062, 0.044],
-            [0.0102, 0.027],
-            [-0.0006, 0.031],
-          ].flatMap(([a, b]) => [cx + (0.012 + k * a) * e, cy + b * e]),
-          { z: 0.05, h: 0.012, bevel: 0.0022, id, hand: 0 },
-        );
-    p.rod(T.X(cx - 0.013), T.Y(cy + 0.005), T.X(cx - 0.033), T.Y(cy + 0.012), 0.003 * s, {
-      z: 0.046 * s,
-      h: 0.007 * s,
-      id,
-      hand: 0,
-    });
-    p.rod(T.X(cx - 0.033), T.Y(cy + 0.012), T.X(cx - 0.03), T.Y(cy + 0.034), 0.003 * s, {
-      z: 0.046 * s,
-      h: 0.007 * s,
-      r1: 0.0022 * s,
-      id,
-      hand: 0,
-    });
-    c(0, 0.01, 0.0155, 0.0125, 0.014);
-    ear(-1);
-    ear(1);
-    c(0.012, 0.0245, 0.0098, 0.0088, 0.018);
-    for (const k of [-1, 1])
-      p.dome(T.X(cx + (0.0135 + k * 0.0036) * e), T.Y(cy + 0.0258 * e), 0.0017 * s, 0.0021 * s, {
-        z: 0.063 * s,
-        h: -0.006 * s,
-        id,
-        hand: 0,
-      });
-    p.dome(T.X(cx + 0.0135 * e), T.Y(cy + 0.0222 * e), 0.0015 * s, 0.001 * s, {
-      z: 0.066 * s,
-      h: 0.003 * s,
-      id,
-      hand: 0,
-    });
+      e = 0.052;
+    p.tail = [T.X(cx - e * 0.62), T.Y(cy + e * 0.56), e * 0.34 * s, e * 0.5 * s];
+    fetch(p, T.X(cx), T.Y(cy), e * s, -1, coat(p, 'dog', 40, [0, 0, 36], [0, 0, 0]), 0, 0);
   }
   // the still life on the sill, and the bare wall under it
   p.box(-0.2, sill + 0.01, A + 0.4, 1, { z: 0, h: 0.0005, bevel: 0.01, hand: 2 });
@@ -745,39 +700,7 @@ const words = (p, rows, wish, cap, o = {}) => {
   );
 };
 
-/* the studio: its mark, its bird, and a cat who could be more */
-function fizz(p, x, y, s, blue, orange, eye) {
-  const Y = (v) => y - v * s;
-  for (const k of [-1, 1])
-    p.dome(x + k * 0.15 * s, Y(0.035), 0.13 * s, 0.05 * s, { z: 0.03, h: 0.06 * s, id: orange, hand: 0 });
-  for (const k of [-1, 1])
-    p.dome(x + k * 0.345 * s, Y(0.52), 0.085 * s, 0.26 * s, {
-      rot: k * 0.32,
-      z: 0.024,
-      h: 0.08 * s,
-      id: blue,
-      hand: 0,
-    });
-  p.dome(x, Y(0.45), 0.36 * s, 0.44 * s, { z: 0.03, h: 0.2 * s, id: blue, hand: 0 });
-  p.dome(x, Y(0.98), 0.275 * s, 0.255 * s, { z: 0.034, h: 0.19 * s, id: blue, hand: 0 });
-  p.dome(x, Y(0.38), 0.245 * s, 0.335 * s, { z: 0.03 + 0.13 * s, h: 0.1 * s, hand: 0 });
-  for (const k of [-1, 1]) {
-    p.dome(x + k * 0.095 * s, Y(1.0), 0.105 * s, 0.125 * s, { z: 0.034 + 0.11 * s, h: 0.09 * s, hand: 0 });
-    p.dome(x + k * 0.07 * s, Y(0.995), 0.04 * s, 0.052 * s, {
-      z: 0.034 + 0.185 * s,
-      h: 0.03 * s,
-      id: eye,
-      hand: 0,
-    });
-  }
-  p.quad([x - 0.085 * s, Y(0.945), x + 0.085 * s, Y(0.945), x + 0.005 * s, Y(0.8), x - 0.005 * s, Y(0.8)], {
-    z: 0.034 + 0.15 * s,
-    h: 0.08 * s,
-    bevel: 0.05 * s,
-    id: orange,
-    hand: 0,
-  });
-}
+/* the studio: its mark, its two, and a small word that could be a longer one */
 function mark(p, cx, cy, R, disc, bomb, seed) {
   p.dome(cx, cy, R, R, { z: 0, h: 0.03, bevel: 0.016, flat: 1, hand: 0 });
   p.dome(cx, cy, R * 0.845, R * 0.845, { z: 0.03, h: -0.024, bevel: 0.008, flat: 1, hand: 0 });
@@ -839,9 +762,10 @@ function studio(A, H, tall, w) {
   const disc = bowl(p, 'disc', 420, [0, 0, 0], parts('orange', 400), { round: 0.05, lit: [0, 0, 0] }),
     bomb = coat(p, 'bomb', 270, [0, 0, 0], [85, 85, 85], { lit: [0, 0, 0] }),
     seed = coat(p, 'spark', 14, [0, 0, 0], parts('orange', 12), { lit: [0, 0, 0] }),
-    blue = coat(p, 'bird', 210, [0, 0, 0], [0, 0, 200]),
-    eye = coat(p, 'eye', 12, [0, 0, 0], [4, 4, 4]),
-    bill = coat(p, 'bill', 46, [0, 0, 0], [0, 0, 0], { lit: parts('orange', 44) });
+    robot = coat(p, 'robot', 150, [0, 0, 0], parts('orange', 145)),
+    dog = coat(p, 'dog', 100, [0, 0, 0], [0, 0, 95]),
+    dark = coat(p, 'screens', 24, [0, 0, 0], [7, 7, 7]),
+    lamp = coat(p, 'lamps', 20, [0, 0, 0], [0, 0, 0], { lit: parts('orange', 18) });
   const R = tall ? Math.min(0.094, A * 0.21) : Math.min(0.232, A * 0.175),
     cx = tall ? 0.034 + R : A * 0.055 + R,
     cy = tall ? 0.178 + R : 0.625;
@@ -849,13 +773,13 @@ function studio(A, H, tall, w) {
   mark(p, cx, cy, R, disc, bomb, seed);
   const y = tall ? cy + R + 0.022 : 0.372,
     x0 = tall ? 0.03 : A * 0.055 + 2 * R + A * 0.045,
-    x1 = tall ? A - 0.03 : A - 0.05 * A - 0.15,
+    s = tall ? R * 1.3 : 0.124,
+    x1 = tall ? A - 0.03 : A - 0.05 * A - 0.015 - s * 1.95,
     many = Math.max(5, tiles.length),
     t = Math.min((x1 - x0) / many - 0.012, tall ? 0.1 : 0.165),
     h = Math.min(t * (tall ? 0.96 : 1.12), 0.18),
     gx = tall ? (x1 - x0 - t * many) / (many - 1) : 0.014,
-    X = (i) => x0 + i * (t + gx),
-    s = tall ? R * 1.52 : 0.165;
+    X = (i) => x0 + i * (t + gx);
   const ledge = y + h + 0.016;
   tiles.forEach(({ letter: c, i, late }) => {
     p.box(X(i), y, t, h, { z: 0, h: 0.034, bevel: 0.01 });
@@ -872,8 +796,12 @@ function studio(A, H, tall, w) {
   gutter(p, ledge, tall ? {} : { x0: x0 - 0.03 });
   if (tall)
     (p.box(cx + R + 0.03, y - 0.02, A, 0.012, { z: 0, h: 0.04, bevel: 0.004 }),
-      fizz(p, cx + R + (A - cx - R) * 0.54, y - 0.016, s, blue, bill, eye));
-  else fizz(p, A - 0.05 * A - 0.055, ledge - 0.01, s, blue, bill, eye);
+      fetch(p, cx + R + (A - cx - R) * 0.27, y - 0.016, s, 1, dog, dark, lamp),
+      botch(p, cx + R + (A - cx - R) * 0.7, y - 0.016, s, robot, dark, lamp));
+  else {
+    fetch(p, A * 0.95 - s * 1.55, ledge - 0.01, s, 1, dog, dark, lamp);
+    botch(p, A * 0.95 - s * 0.52, ledge - 0.01, s, robot, dark, lamp);
+  }
   feet(p, H - 0.055);
   return p;
 }

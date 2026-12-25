@@ -1,4 +1,5 @@
 // The workbench: the board, everything on it, the light and a close-up lens whose sharp plane lies along the board.
+import { botch, fetch } from './crew.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { V, drawn, box } from './kit/geo.js';
@@ -11,7 +12,6 @@ import {
   lid,
   screen,
   studio,
-  penguin,
   tileBody,
   plate,
   socket,
@@ -259,11 +259,11 @@ export class Bench {
       this.scene.add(g);
       return { g, s, home, out, f, late, in: !late, t: 1, x: 0, z: 0, y: 0, r: 0 };
     });
-    const [fx, fz, fs] = b.fizz;
-    this.fizz = this.one(penguin(), this.lacquer);
-    this.fizz.scale.setScalar(fs);
-    this.fizz.position.set(fx, 3.2, fz);
-    this.fizzHome = [fx, 3.2, fz];
+    // Fetch, then Botch: where each lies, and how high it has hopped off the plate
+    this.crew = [fetch, botch].map((make, i) => {
+      const [x, z, size] = b.crew[i];
+      return { m: this.one(make(), this.lacquer), at: [x, 3.2, z], size, y: 0, v: 0, w: 0, a: 0, t: 3 + i * 1.7 };
+    });
     const r = rng(3);
     for (let i = 0; i < (wide ? 34 : 22); i++) {
       const E = B.edge,

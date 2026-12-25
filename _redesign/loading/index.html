@@ -32,7 +32,7 @@ layout: null
     <ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}" data-post="{{ forloop.index0 }}">{{ p.title }}</a> <span class="dim date">{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="stop" id="studio" style="--p:.665" aria-labelledby="h-studio"><div class="words">
-    <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="links"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="links"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
     {% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p class="links"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}

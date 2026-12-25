@@ -26,7 +26,7 @@ layout: null
     <ul class="papers">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
     <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div></section>
   <section class="part studio" aria-labelledby="h-studio"><div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
-      <p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      <p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>

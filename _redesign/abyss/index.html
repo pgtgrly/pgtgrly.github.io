@@ -26,7 +26,7 @@ layout: null
   <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="words seen">
     <h2 id="h-s">{{ t.studio.name }}</h2>
     <p class="says"><span>{{ t.studio.line[0] }}</span> <span>{{ t.studio.line[1] }}</span></p>
-    <p>{{ t.studio.about }}</p>
+    <p>{{ t.studio.about }} {{ cast_line }}</p>
     <p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" class="moves" data-blow>Set the mine off</button></p>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}

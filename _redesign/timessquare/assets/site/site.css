@@ -411,3 +411,17 @@ html:not(.lit) .hint {
   --aside-pad-x: 1.1rem;
   --aside-pad-y: 0.6rem;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 10px;
+  --exits-side: 553px;
+  --exits-ink: rgb(255, 255, 255);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 30px;
+    --exits-side: 12px;
+  }
+}
+/* end */

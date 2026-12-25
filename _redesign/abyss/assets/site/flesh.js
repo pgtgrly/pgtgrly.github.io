@@ -168,7 +168,7 @@ export function sheets(list) {
   return { v: new Float32Array(v), i: new Uint32Array(idx) };
 }
 
-const arc = (a, b, c, n = 12) =>
+export const arc = (a, b, c, n = 12) =>
   Array.from({ length: n + 1 }, (_, i) => {
     const t = i / n,
       k = 1 - t;
@@ -478,36 +478,6 @@ export function angler() {
       1,
     ]);
   }
-  return p.done();
-}
-
-export function penguin() {
-  const p = pile(); // Fizz
-  p.orb(
-    [0, 0, 0],
-    [0.46, 0.62, 0.44],
-    (d) => [d[2] > 0.3 && d[1] < 0.4 && Math.abs(d[0]) < 0.66 - Math.max(0, d[1]) * 0.5 ? M.white : M.blue],
-    22,
-    (d) => 1 + 0.06 * d[1] * -1,
-  );
-  p.orb(
-    [0, 0.56, 0.02],
-    [0.36, 0.34, 0.34],
-    (d) => [
-      d[2] > 0.28 && d[1] < 0.52 - 0.5 * Math.max(0, 0.22 - Math.abs(d[0])) && Math.abs(d[0]) < 0.8
-        ? M.white
-        : M.blue,
-    ],
-    20,
-  );
-  for (const s of [1, -1]) {
-    p.orb([s * 0.135, 0.61, 0.29], [0.068, 0.088, 0.05], [M.dark], 9);
-    p.orb([s * 0.115, 0.64, 0.335], 0.02, [M.white, 1], 5);
-    p.orb([s * 0.49, 0.1, 0], [0.075, 0.36, 0.19], (d) => [M.blue, 0, 0.5 - d[1] * 0.5, s > 0 ? 1 : 2], 12);
-    p.orb([s * 0.19, -0.62, 0.16], [0.15, 0.055, 0.22], [M.orange], 9);
-  }
-  p.orb([0, 0.5, 0.36], [0.095, 0.058, 0.13], [M.orange], 9);
-  p.tube(arc([0, 0.86, 0], [0.02, 1.0, 0], [0.1, 1.02, -0.02], 5), (k) => 0.03 * (1 - k * 0.8), 5, [M.blue]);
   return p.done();
 }
 

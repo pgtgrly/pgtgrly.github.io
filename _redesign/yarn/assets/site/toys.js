@@ -6,18 +6,18 @@ import { write } from './kit/strokes.js';
 import { Knit, Strand, along } from './wool.js';
 import { Thing, round, egg, cord, chart, button, pom, skin, ease } from './make.js';
 
-const lin = (c) => new T.Color(c),
-  UP = V(0, 1, 0),
-  lay = (o) => o.set(o.x, -o.z, o.y),
-  fine = { seg: 11, sides: 5, hairs: 9, joints: 2 },
-  soft = { ...fine, hairs: 15, long: 0.85, thin: 0.021 }; // lay: a profile that stood up now lies along z
-const eye = (r, at0, d, ...a) => {
+export const lin = (c) => new T.Color(c);
+const UP = V(0, 1, 0),
+  lay = (o) => o.set(o.x, -o.z, o.y); // a profile that stood up now lies along z
+export const fine = { seg: 11, sides: 5, hairs: 9, joints: 2 },
+  soft = { ...fine, hairs: 15, long: 0.85, thin: 0.021 };
+export const eye = (r, at0, d, ...a) => {
   const b = button(r, ...a);
   b.position.copy(at0);
   b.quaternion.setFromUnitVectors(UP, d.clone().normalize());
   return b;
 };
-const limb = (r, len, c, tip, w = 0.34) => {
+export const limb = (r, len, c, tip, w = 0.34) => {
   const K = new Knit({ kind: 'crochet', ...soft }),
     core = round(
       K,
@@ -209,116 +209,6 @@ export function kitten() {
   };
   h.S = S;
   h.pose(0, 1);
-  return h;
-}
-
-/* Fizz, in blue wool */
-export function penguin() {
-  const h = new Thing(),
-    B = lin('#2a78e0'),
-    B2 = lin('#1d55b8'),
-    I = lin('#f6efdf'),
-    O = lin('#f79a1e'),
-    g = h.g,
-    body = new T.Group();
-  g.add(body);
-  const K = new Knit({ kind: 'crochet', ...soft }),
-    prof = (t) => {
-      const y = t * 4.1,
-        r =
-          t < 0.14
-            ? mix(1.12, 1.52, Math.sqrt(t / 0.14))
-            : t < 0.5
-              ? mix(1.52, 1.3, smooth(0.14, 0.5, t))
-              : 1.3 * Math.sqrt(Math.max(0.0004, 1 - ((t - 0.5) / 0.5) ** 2.6));
-      return [r, y];
-    };
-  h.add(
-    K,
-    round(K, prof, {
-      w: 0.38,
-      c: 0.33,
-      colour: (t, a, j, o, n) =>
-        (o.z > 0.35 && (o.x / 0.95) ** 2 + ((o.y - 1.45) / 1.35) ** 2 < 1) ||
-        (o.z > 0.4 && ((Math.abs(o.x) - 0.46) / 0.5) ** 2 + ((o.y - 3.0) / 0.56) ** 2 < 1)
-          ? I
-          : B,
-    }),
-    body,
-  );
-  body.position.y = 0.22;
-  for (const s of [-1, 1])
-    body.add(eye(0.25, V(s * 0.46, 3.14, 1.22), V(s * 0.38, 0.34, 1), '#101623', '#f6efdf'));
-  const A = new Knit({ kind: 'crochet', ...fine });
-  h.add(
-    A,
-    round(A, (t) => [0.46 * (1 - t) ** 0.8 + 0.03, t * 0.9], {
-      w: 0.24,
-      c: 0.2,
-      warp: (o) => {
-        lay(o);
-        o.y *= 0.62;
-        o.z += 1.12;
-        o.y += 2.72;
-        return o;
-      },
-      colour: () => O,
-    }),
-    body,
-  );
-  const wings = [-1, 1].map((s) => {
-    const W = new Knit({ kind: 'crochet', ...soft }),
-      o = new T.Group();
-    h.add(
-      W,
-      round(W, (t) => [0.52 * Math.sin(Math.PI * (0.12 + 0.86 * t)) + 0.02, -t * 1.9], {
-        w: 0.3,
-        c: 0.26,
-        warp: (p) => {
-          const x = p.x;
-          p.x = p.z * 0.36;
-          p.z = x;
-          return p;
-        },
-        colour: () => B2,
-      }),
-      o,
-    );
-    o.position.set(s * 1.26, 2.45, 0.1);
-    o.rotation.z = s * 0.32;
-    body.add(o);
-    return o;
-  });
-  for (const s of [-1, 1]) {
-    const F = new Knit({ kind: 'crochet', ...fine });
-    h.add(
-      F,
-      round(F, (t) => [0.62 * Math.sqrt(1 - t * t * 0.98), t * 0.3], {
-        w: 0.26,
-        c: 0.22,
-        colour: () => O,
-        warp: (o) => {
-          o.z *= 1.35;
-          return o;
-        },
-      }),
-    );
-    F.g.position.set(s * 0.66, 0.02, 0.72);
-  }
-  h.S = { hop: 0, flap: 0, turn: 0, wave: 0 };
-  h.pose = (t) => {
-    const { hop, flap, wave } = h.S;
-    body.position.y = 0.22 + hop;
-    body.rotation.z = 0.045 * Math.sin(t * 1.7);
-    body.rotation.y = 0.16 * Math.sin(t * 0.63) + h.S.turn;
-    body.rotation.x = -0.4;
-    const f = flap * Math.sin(t * 21) * 0.55;
-    wings[0].rotation.z = -0.32 - flap * 0.8 - f - wave * (1.7 + 0.3 * Math.sin(t * 9));
-    wings[1].rotation.z = 0.32 + flap * 0.8 + f;
-    body.scale.y = 1 + 0.012 * Math.sin(t * 2.6) - clamp(-h.S.squash || 0);
-  };
-  h.wings = wings;
-  h.body = body;
   return h;
 }
 

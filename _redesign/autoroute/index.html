@@ -29,7 +29,7 @@ layout: null
 <section class="stop" id="studio" aria-labelledby="h-studio"><div class="copy">
   <div class="shop" data-at="shop"><h2 id="h-studio">{{ s.name }}</h2>
     <p class="lede">{{ s.line | join: " " }}</p>
-    <p>{{ s.about }}</p>
+    <p>{{ s.about }} {{ cast_line }}</p>
     <p class="go"><button type="button" class="over moves">Overload it</button> <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
     <p class="after moves" role="status"></p></div>
   {% if game %}{% if game_later %}{% assign spelt = game_later | split: "" %}<p class="five" aria-hidden="true">{% for c in spelt %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>{% endif %}<div class="next" data-at="next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>

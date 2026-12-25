@@ -1,6 +1,8 @@
 // Everybody who lives on the page. Each one is a handful of painted parts on pins, so that it can move.
 // A part is [name, box on the drawing, where its pin goes, how to paint it, the part it hangs from]. Units are quill widths; y goes down; the ground is at the bottom.
 import { poly, curve, rng, TAU, mix } from './pen.js';
+import { ALL } from './shapes.js';
+import { botch, fetch } from './crew.js';
 const lens = (x, y, r) =>
   `M${x - r * 1.5},${y + r * 0.1} Q${x},${y - r * 1.55} ${x + r * 1.5},${y + r * 0.1} Q${x},${y + r * 1.2} ${x - r * 1.5},${y + r * 0.1} Z`;
 const eye = (s, x, y, r, look = 1) => {
@@ -44,7 +46,6 @@ const trefoil = (s, list, k, pig) => {
     }
   s.fill(q, pig);
 };
-const ALL = 'M-50,-50H700V700H-50Z';
 
 const snailBody = (s) => {
   s.shape(
@@ -308,7 +309,7 @@ const catHead = (s) => {
   s.line('M160,126 v7 M160,133 q-7,7 -14,2 M160,133 q7,7 14,2', 'ink', 1.8);
 };
 
-// a scribe. The blue one is Fizz
+// a scribe
 const penguin = (back, dark, lit, o = {}) => ({
   w: 180,
   h: 240,
@@ -981,7 +982,8 @@ export const RIGS = {
     ],
   },
   scribe: penguin('black', 'ink', 'grey'),
-  fizz: penguin('#3f8fdc', 'lapis', 'ice'),
+  botch,
+  fetch,
   moth: {
     w: 90,
     h: 80,

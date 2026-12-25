@@ -68,7 +68,7 @@ export function plan(W, H) {
     ];
     P.half = 63;
     P.floe = [960, C + 462, 500, 250];
-    P.fizz = [1120, C + 416, 742, C + 612];
+    P.dog = [1120, C + 416, 742, C + 612];
     D = C + 940;
     E = D;
     put('work', 60, E + 184, 430);
@@ -228,7 +228,7 @@ export function plan(W, H) {
     ];
     P.half = 74;
     P.floe = [470, C + 1080, 700, 230];
-    P.fizz = [716, C + 1040, 852, C + 1404];
+    P.dog = [716, C + 1040, 852, C + 1404];
     put('game', 44, C + 1194, 800);
     D = C + 1770;
     E = D;

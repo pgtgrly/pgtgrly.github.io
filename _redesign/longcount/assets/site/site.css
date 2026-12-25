@@ -541,3 +541,17 @@ html:not(.js) .inner .paper,
 .noband .inner .paper {
   display: none;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 24px;
+  --exits-side: 550px;
+  --exits-ink: rgb(247, 234, 208);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 39px;
+    --exits-side: 54px;
+  }
+}
+/* end */

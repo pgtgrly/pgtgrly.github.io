@@ -846,3 +846,29 @@
 .hint {
   --aside-gap: 0;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 12px;
+  --exits-side: 546px;
+  --exits-ink: rgb(243, 233, 216);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 21px;
+    --exits-side: 316px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 28px;
+    --exits-side: 20px;
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 43px;
+    --exits-side: 142px;
+  }
+}
+/* end */

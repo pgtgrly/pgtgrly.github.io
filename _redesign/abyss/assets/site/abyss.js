@@ -3,6 +3,7 @@ import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { write, ink } from './kit/strokes.js';
 import { water } from './deep.js';
 import { LIFE, EMPTY } from './life.js';
+import * as crew from './crew.js';
 import * as flesh from './flesh.js';
 import { DEEP, vista } from './vista.js';
 import { before, mixed, read, tiles } from './words.js';
@@ -506,8 +507,10 @@ async function start() {
       b.g = 0;
     });
     L.boxes = herd('box', Math.max(1, tiles.length), { y: [Y[1] - 6, Y[1] + 6] });
-    L.fizz = { p: [9, Y[1], 1], v: [0, 0, 0], off: [0, 0, 0], spin: 0, t: 99, s: T(0.86, 0.5) };
-    L.fizzes = herd('hard', 1, { key: 'fizz', geo: flesh.penguin, y: [Y[1] - 6, Y[1] + 6] });
+    L.dog = { p: [9, Y[1], 1], v: [0, 0, 0], off: [0, 0, 0], spin: 0, t: 99, s: T(0.86, 0.5) };
+    L.dogs = herd('hard', 1, { key: 'fetch', geo: crew.fetch, y: [Y[1] - 6, Y[1] + 6] });
+    L.bots = herd('hard', 1, { key: 'botch', geo: crew.botch, y: [Y[1] - 6, Y[1] + 6] });
+    L.bot = { p: [12, Y[1] - 1, 0], q: 0 };
     L.bubbles = Array.from({ length: 70 }, () => ({ p: [0, -999, 0], v: 0, s: 0.01, h: R() }));
     L.air = herd('puff', 70);
     L.nb = 0;
@@ -1128,10 +1131,10 @@ async function start() {
       );
     });
   }
-  // The short word now, or wait for the long one. The letters live in box jellies; Fizz pushes the late ones in; the mine throws the lot about, and they come home in some other order
+  // The short word now, or wait for the long one. The letters live in box jellies; Fetch pushes the late ones in; the mine throws the lot about, and they come home in some other order
   function letterStep(dt) {
     const w = L.word,
-      f = L.fizz;
+      f = L.dog;
     w.t += dt;
     const go = w.want === 'whole' && w.t < 9;
     if (go && w.t > 1.5) w.spell = WHOLE;
@@ -1235,7 +1238,15 @@ async function start() {
     }
     p = add(p, f.off);
     f.p = p;
-    L.fizzes.put(0, p, f.s, q, [0, flap, 0, 0]);
+    L.dogs.put(0, p, f.s, q, [0, flap, 0, 0]);
+    // Botch comes along behind, and has to work for it
+    const g = L.bot,
+      to = add(p, [T(0.35, -1.45) * f.s, T(1.85, -0.35) * f.s - 0.12 * Math.sin(t * 2.1), -0.5]),
+      near = 1 - Math.exp(-dt * 1.5);
+    if (still) g.p = to;
+    else g.p = g.p.map((v, k) => v + (to[k] - v) * near);
+    g.q += (clamp((to[0] - g.p[0]) * -0.35, -0.6, 0.6) - g.q) * near;
+    L.bots.put(0, g.p, f.s * 0.9, ro(0.1, 0.35 + 0.15 * Math.sin(t * 0.6), g.q + 0.07 * Math.sin(t * 1.3)), [0, flap, 0, 0]);
     if (Math.abs(p[0]) < hw + 2) light(add(p, [-0.2, 0.5 * f.s, 0.9 * f.s]), 0.4 * f.s, [0.55, 0.75, 1]);
     f.b = (f.b || 0) + dt * (flap > 0.6 ? 16 : 2.5);
     while (f.b > 1) {
@@ -1287,8 +1298,8 @@ async function start() {
       w.t = 0;
       w.back = 2.2;
       w.spell = [];
-      L.fizz.v = far(L.fizz.p);
-      L.fizz.spin = 6;
+      L.dog.v = far(L.dog.p);
+      L.dog.spin = 6;
       for (let i = 0; i < 46; i++)
         bubble(
           add(m.p, [(R() - 0.5) * 2 * m.s, (R() - 0.5) * 2 * m.s, R()]),

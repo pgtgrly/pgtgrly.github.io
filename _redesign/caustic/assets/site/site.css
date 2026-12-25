@@ -548,3 +548,30 @@ html:not(.js) .game {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 13px;
+  --exits-side: 546px;
+  --exits-ink: rgb(240, 211, 160);
+  --exits-face: Marcellus, "Trebuchet MS", sans-serif;
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 36px;
+    --exits-side: 460px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 37px;
+    --exits-side: 186px;
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 6px;
+    --exits-side: 22px;
+  }
+}
+/* end */

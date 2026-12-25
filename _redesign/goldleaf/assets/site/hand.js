@@ -1,6 +1,7 @@
 // Versals: capitals that were never written, but drawn with a quill as an outline and then filled in. Height 1, y goes down.
 // k squeezes a letter without thinning its stems; t is how heavy the stems are.
 import { canvas } from './pen.js';
+import { CAPITALS } from './capitals.js';
 const kit = (x, k, T) => {
   const X = (u) => u * k,
     go = (f) => {
@@ -123,144 +124,9 @@ const kit = (x, k, T) => {
     });
   return { X, go, stem, bowl, slant, foot, moon, drop, T };
 };
-const L = {
-  P: [
-    0.7,
-    ({ stem, bowl, T }) => {
-      stem(0.21, T, 0, 1, [0.085, 0, 0.085, 0.085]);
-      bowl(0.21, -0.008, 0.57, 0.49, T * 1.12);
-    },
-  ],
-  R: [
-    0.86,
-    ({ X, go, stem, bowl, T }, c) => {
-      stem(0.21, T, 0, 1, [0.085, 0, 0.085, 0.06]);
-      bowl(0.21, -0.008, 0.53, 0.46, T * 1.08);
-      go(() => {
-        c.moveTo(X(0.24), 0.505);
-        c.bezierCurveTo(X(0.42), 0.5, X(0.4), 0.74, X(0.48), 0.87);
-        c.bezierCurveTo(X(0.57), 1.05, X(0.78), 1.06, X(0.93), 0.93);
-        c.lineTo(X(0.905), 0.905);
-        c.bezierCurveTo(X(0.79), 0.985, X(0.73), 0.9, X(0.69), 0.77);
-        c.bezierCurveTo(X(0.63), 0.56, X(0.52), 0.5, X(0.38), 0.495);
-      });
-    },
-  ],
-  A: [
-    0.88,
-    ({ X, go, stem, foot, T }, c) => {
-      stem(0.64, T, 0.0, 1, [0.0, 0.05, 0.07, 0.085]);
-      go(() => {
-        c.moveTo(X(0.64), -0.01);
-        c.bezierCurveTo(X(0.34), 0.02, X(0.17), 0.4, X(0.13), 0.97);
-        c.lineTo(X(0.13) + T * 0.62, 0.97);
-        c.bezierCurveTo(X(0.13) + T * 0.62, 0.55, X(0.4), 0.12, X(0.64), 0.055);
-      });
-      foot(0.13, 1, 1, 0.075, T * 0.62 + 0.075);
-      go(() => {
-        c.moveTo(X(0.64), -0.01);
-        c.lineTo(X(0.2), -0.01);
-        c.bezierCurveTo(X(0.06), -0.01, X(0.05), 0.1, X(0.09), 0.165);
-        c.bezierCurveTo(X(0.12), 0.2, X(0.19), 0.185, X(0.185), 0.125);
-        c.bezierCurveTo(X(0.18), 0.09, X(0.14), 0.075, X(0.17), 0.04);
-        c.quadraticCurveTo(X(0.19), 0.026, X(0.25), 0.026);
-        c.lineTo(X(0.64), 0.026);
-      });
-      go(() => {
-        c.moveTo(X(0.22), 0.575);
-        c.quadraticCurveTo(X(0.33), 0.6, X(0.43), 0.665);
-        c.quadraticCurveTo(X(0.53), 0.6, X(0.64), 0.575);
-        c.lineTo(X(0.64), 0.612);
-        c.quadraticCurveTo(X(0.54), 0.645, X(0.43), 0.73);
-        c.quadraticCurveTo(X(0.31), 0.64, X(0.21), 0.612);
-      });
-    },
-  ],
-  N: [
-    0.92,
-    ({ X, go, stem, slant, foot, T }, c) => {
-      stem(0.17, 0.068, 0, 1, [0.1, 0, 0.085, 0.085], 0);
-      stem(0.77, 0.068, 0, 1, [0.085, 0.085, 0, 0], 0);
-      go(() => {
-        const a = X(0.17),
-          b = X(0.77);
-        c.moveTo(a - 0.06, -0.01);
-        c.lineTo(a + T * 0.62, -0.01);
-        c.bezierCurveTo(a + T * 0.9, 0.3, b - T * 0.18, 0.66, b + 0.034, 0.93);
-        c.lineTo(b + 0.034, 1.012);
-        c.lineTo(b - T * 0.42, 1.012);
-        c.bezierCurveTo(b - T * 1.15, 0.72, a + T * 0.1, 0.36, a - 0.02, 0.06);
-      });
-    },
-  ],
-  V: [
-    0.86,
-    ({ X, go, foot, T }, c) => {
-      go(() => {
-        const a = X(0.17);
-        c.moveTo(a - T / 2, 0.0);
-        c.bezierCurveTo(a - T * 0.3, 0.42, X(0.36) - T * 0.2, 0.74, X(0.45), 1.02);
-        c.lineTo(X(0.45) + 0.055, 1.02);
-        c.bezierCurveTo(X(0.62), 0.72, X(0.76), 0.44, X(0.745), 0.02);
-        c.lineTo(X(0.745) - 0.058, 0.02);
-        c.bezierCurveTo(X(0.7), 0.36, X(0.62), 0.6, X(0.47) + 0.045, 0.82);
-        c.bezierCurveTo(X(0.4) + T * 0.25, 0.6, a + T * 0.55, 0.36, a + T / 2, 0.0);
-      });
-      foot(0.17, 0, -1, T / 2 + 0.075, T / 2 + 0.065);
-      foot(0.745, 0, -1, 0.125, 0.065);
-    },
-  ],
-  G: [
-    0.9,
-    ({ X, go, moon, stem, drop, T }) => {
-      moon(0.47, 0.43, T * 1.22);
-      stem(0.755, T * 0.9, 0.53, 0.93, [0.075, 0.07, 0, 0], 0.6);
-      drop(0.835, 0.055, 0.235);
-    },
-  ],
-  C: [
-    0.84,
-    ({ X, go, moon, drop, T }) => {
-      moon(0.47, 0.43, T * 1.22);
-      drop(0.835, 0.055, 0.235);
-      drop(0.86, 0.925, 0.16, -1);
-    },
-  ],
-  E: [
-    0.82,
-    ({ X, go, moon, drop, T }, c) => {
-      moon(0.47, 0.43, T * 1.22);
-      drop(0.835, 0.055, 0.2);
-      drop(0.86, 0.925, 0.16, -1);
-      go(() => {
-        c.moveTo(X(0.2), 0.478);
-        c.quadraticCurveTo(X(0.45), 0.47, X(0.66), 0.455);
-        c.quadraticCurveTo(X(0.74), 0.44, X(0.77), 0.39);
-        c.quadraticCurveTo(X(0.8), 0.5, X(0.77), 0.6);
-        c.quadraticCurveTo(X(0.73), 0.545, X(0.66), 0.53);
-        c.quadraticCurveTo(X(0.45), 0.515, X(0.2), 0.522);
-      });
-    },
-  ],
-  T: [
-    0.8,
-    ({ X, go, stem, T }, c) => {
-      stem(0.4, T, 0.02, 1, [0, 0, 0.085, 0.085]);
-      go(() => {
-        c.moveTo(X(0.015), 0.215);
-        c.bezierCurveTo(X(0.03), 0.06, X(0.1), -0.03, X(0.21), -0.012);
-        c.quadraticCurveTo(X(0.4), 0.045, X(0.59), -0.012);
-        c.bezierCurveTo(X(0.7), -0.03, X(0.77), 0.06, X(0.785), 0.215);
-        c.bezierCurveTo(X(0.72), 0.1, X(0.66), 0.085, X(0.56), 0.092);
-        c.lineTo(X(0.24), 0.092);
-        c.bezierCurveTo(X(0.14), 0.085, X(0.08), 0.1, X(0.015), 0.215);
-      });
-    },
-  ],
-};
 // draw it large, then walk round its edge: one clean outline, holes and all
 export function versal(ch, { k = 1, t = 0.19, res = 300 } = {}) {
-  const [w0, f] = L[ch],
+  const [w0, f] = CAPITALS[ch],
     w = w0 * k,
     pad = 0.12,
     S = res,

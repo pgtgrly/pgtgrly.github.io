@@ -467,26 +467,33 @@ async function start() {
           );
         }
     }
-    // Fizz, with a light
-    const fk = (L.bas.h / (L.tall ? 380 : 285)) * v,
+    // Botch, with a light, and Fetch, who would rather have the stick
+    const fk = (L.bas.h / (L.tall ? 400 : 300)) * v,
       fx = L.tall ? b.x - r * 1.75 : b.x - r * 1.72,
       sc = S.scare;
-    stage.walk('fizz', fx, L.bas.y, fk, {
-      id: 'fizz',
+    stage.walk('botch', fx, L.bas.y, fk, {
+      id: 'botch',
       duck: sc,
       flipB: S.joy ? 2.2 + 0.4 * Math.sin(t * 13) : 1.05 + 0.06 * Math.sin(t * 1.7),
       flipF: S.joy ? -2.2 - 0.4 * Math.sin(t * 13) : undefined,
       seed: 1,
     });
+    stage.walk('fetch', L.tall ? b.x + r * 1.7 : fx - 175 * fk, L.bas.y, fk * 0.86, {
+      id: 'fetch',
+      flip: L.tall ? 1 : 0,
+      duck: sc,
+      glad: S.joy,
+      seed: 2,
+    });
     if (sc < 0.3 && !S.joy) {
-      stage.page('brush', fx + 74 * fk, L.bas.y - 142 * fk, fk * 0.62, {
+      stage.page('brush', fx + 92 * fk, L.bas.y - 148 * fk, fk * 0.62, {
         rot: -0.55 + 0.06 * Math.sin(t * 1.7),
         py: 0.1,
       });
       stage.page(
         'star',
-        fx + 74 * fk + 46 * fk,
-        L.bas.y - 142 * fk - 74 * fk,
+        fx + 92 * fk + 46 * fk,
+        L.bas.y - 148 * fk - 74 * fk,
         fk * 0.5 * (1 + 0.12 * Math.sin(t * 21)),
         { rot: t * 3, py: 0.5 },
       );
@@ -834,7 +841,7 @@ async function start() {
       stage.poke[h.id] = S.T;
       snd.play(h.kind);
       if (h.id === 'walker') S.hoist += 0.12;
-      if (h.id === 'fizz') light();
+      if (h.id === 'botch') light();
       if (calm) return;
     }
   });

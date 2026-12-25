@@ -444,3 +444,21 @@ html:not(.lit) .hero .bio {
 .inner .posts li + li {
   border-top: 1px solid #c6cbc3;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 12px;
+  --exits-side: 537px;
+  --exits-ink: rgb(21, 24, 27);
+  --exits-chip: rgb(251, 252, 249);
+  --exits-pad: 0.8rem;
+  --exits-gap: 0.25rem;
+  --exits-round: 0px;
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 28px;
+    --exits-side: 14px;
+  }
+}
+/* end */

@@ -309,7 +309,7 @@ function start() {
         t.from = [t.x, t.z, t.y, t.r];
       }
     });
-    hop(S.fizzV, 60);
+    jump(60);
   }
   plug?.addEventListener('click', () => {
     if (still) {
@@ -326,9 +326,7 @@ function start() {
     say(reads());
   });
   $('.over')?.addEventListener('click', overload);
-  const hop = (o, v) => {
-    if (o) o.v = v;
-  };
+  const jump = (v) => S.crew.forEach((o, i) => (o.v = v * (1 - i * 0.15)));
   function bang() {
     over = null;
     S.letters(after);
@@ -350,8 +348,8 @@ function start() {
       }
     }
     modules(!whole);
-    S.fizzV.v = 130;
-    S.fizzV.w = 7;
+    S.crew.forEach((o, i) => (o.w = i ? -6 : 7));
+    jump(130);
     const f = B.parts.find((p) => p.kind === 'fuse');
     S.spark(f.x, 4, f.z, 24, 60);
     setTimeout(() => {
@@ -522,10 +520,8 @@ function start() {
       t.f.material.emissiveIntensity = 0.06 + on * (0.42 + (over || 0) * 0.3);
     });
   }
-  const drawFizz = (dt) => {
-    const f = (S.fizzV ||= { y: 0, v: 0, w: 0, a: 0, t: 3 }),
-      m = S.fizz,
-      h = S.fizzHome;
+  const drawCrew = (f, dt) => {
+    const { m, at: h, size } = f;
     if (!still) {
       f.t -= dt;
       if (f.t < 0 && f.y <= 0) {
@@ -552,11 +548,7 @@ function start() {
     m.position.set(h[0], h[1] + f.y, h[2]);
     m.rotation.set(0, Math.sin(time * 1.3) * 0.05 * (still ? 0 : 1), f.a);
     const q = clamp(-f.v * 0.0012, -0.1, 0.1);
-    m.scale.set(
-      S.B.big.fizz[2] * (1 + q),
-      S.B.big.fizz[2] * (1 + Math.min(0.8, f.y * 0.02)),
-      S.B.big.fizz[2] * (1 - q),
-    );
+    m.scale.set(size * (1 + q), size * (1 + Math.min(0.8, f.y * 0.02)), size * (1 - q));
   };
 
   /* ---------- lamps, wires and the meter ---------- */
@@ -872,7 +864,7 @@ function start() {
       whole = S.tiles.every((q) => q.in);
       label();
       if (t.in && !was) {
-        hop(S.fizzV, 60);
+        jump(60);
         say(whole ? reads() : '');
       }
     } else if (!ptr.moved && e.type === 'pointerup') tap();
@@ -896,10 +888,10 @@ function start() {
       overload();
       return;
     }
-    const f = S.fizz.position;
-    if (Math.hypot(x - f.x, z - f.z) < 13 * B.big.fizz[2]) {
-      S.fizzV.v = 90;
-      S.fizzV.w = r() < 0.5 ? 9 : -9;
+    const o = S.crew.find((o) => Math.hypot(x - o.at[0], z - o.at[2]) < 13 * o.size);
+    if (o) {
+      o.v = 90;
+      o.w = r() < 0.5 ? 9 : -9;
       sound?.squeak();
       return;
     }
@@ -1068,7 +1060,7 @@ function start() {
     }
     strange(dt);
     move(dt);
-    drawFizz(dt);
+    for (const o of S.crew) drawCrew(o, dt);
     tiles(dt);
     if (list.length) {
       for (const n of list) B.route(n);

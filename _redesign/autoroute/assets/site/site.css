@@ -599,3 +599,23 @@ html:not(.js) .ports li {
     display: none !important;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 13px;
+  --exits-side: 534px;
+  --exits-ink: rgb(241, 237, 224);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 13px;
+    --exits-side: 233px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 35px;
+    --exits-side: 98px;
+  }
+}
+/* end */

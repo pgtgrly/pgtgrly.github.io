@@ -89,7 +89,7 @@ const s = {
   word: '',
   last: 0,
   shake: 0,
-  fizz: 0,
+  ran: 0,
   slid: 0,
   glee: 0,
   dip: -1,
@@ -581,15 +581,24 @@ function life() {
     L.stops[2] + (L.small ? 260 : 240) + Math.sin(s.t * 0.8) * 3,
     140 * K,
   );
-  const f = P.fizz,
-    sl = s.fizz > 0 && s.fizz < 1,
+  const f = P.dog,
+    sl = s.ran > 0 && s.ran < 1,
     hop = !sl && s.t % 5 < 0.5;
   stamp(
     sl ? 'slide' : s.glee > 0 ? 'cheer' : s.t % 3 < 1.5 ? 'stand' : 'step',
-    mix(f[0], f[2], smooth(0, 1, s.fizz)),
-    mix(f[1], f[3], smooth(0, 1, s.fizz)) - (hop ? Math.sin(((s.t % 5) / 0.5) * Math.PI) * 12 : 0),
+    mix(f[0], f[2], smooth(0, 1, s.ran)),
+    mix(f[1], f[3], smooth(0, 1, s.ran)) - (hop ? Math.sin(((s.t % 5) / 0.5) * Math.PI) * 12 : 0),
     L.small ? 178 : 118,
     { flip: f[2] > f[0] && sl ? 1 : sl ? -1 : 1 },
+  );
+  // Botch is on his way, and always will be
+  const [vx, vy, R] = P.vol;
+  stamp(
+    'row',
+    vx + R * 0.86 + Math.sin(s.t * 0.21) * 16,
+    vy + R * 1.22 + Math.sin(s.t * 0.9) * 2.5,
+    L.small ? 176 : 124,
+    { turn: Math.sin(s.t * 1.1) * 0.05 },
   );
   for (let i = 0; i < 3; i++)
     stamp(
@@ -728,7 +737,7 @@ function tick(dt) {
     if (on) dirty.push(sheetOf());
   }
   const fz = s.spell || s.slid ? 1 : 0;
-  s.fizz = calm ? fz : fz ? Math.min(1, s.fizz + dt * 0.7) : Math.max(0, s.fizz - dt * 0.7);
+  s.ran = calm ? fz : fz ? Math.min(1, s.ran + dt * 0.7) : Math.max(0, s.ran - dt * 0.7);
   if (!calm) {
     ship.t += dt * 0.022;
     const p = loop(L.P.ship, ship.t % L.P.ship.length),
@@ -1213,8 +1222,8 @@ addEventListener('keydown', (e) => {
 function touch(x, y) {
   const P = L.P,
     [vx, vy, R] = P.vol,
-    f = P.fizz,
-    F = smooth(0, 1, s.fizz);
+    f = P.dog,
+    F = smooth(0, 1, s.ran);
   if (Math.hypot(x - mix(f[0], f[2], F), y - mix(f[1], f[3], F)) < P.half * 0.8) {
     s.slid = s.slid ? 0 : 1;
     if (s.spell) {

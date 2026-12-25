@@ -27,7 +27,7 @@ layout: null
   <section class="stop studio" id="studio" tabindex="-1" aria-labelledby="h-s">
     <div class="house"><h2 id="h-s">{{ t.studio.name }}</h2>
     <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
-    <p>{{ t.studio.about }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    <p>{{ t.studio.about }} {{ cast_line }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
     {% if game %}<div class="next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}

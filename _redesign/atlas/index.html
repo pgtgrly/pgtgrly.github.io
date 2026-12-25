@@ -36,7 +36,7 @@ layout: null
     <img class="plain-only" src="/assets/site/studio-mark.svg" width="200" height="200" alt="">
     <div class="note" data-at="studio"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " <br>" }}</p>
-      <p>{{ t.studio.about }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Set off the volcano</button></p></div>
     {% if game %}<div class="note game" data-at="game">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>

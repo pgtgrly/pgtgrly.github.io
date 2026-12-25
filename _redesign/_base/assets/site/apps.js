@@ -155,7 +155,7 @@ for (const box of boxes) {
   box.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.go) apps[b.dataset.go > 0 ? 'next' : 'prev']();
+    if (b.dataset.step) apps[b.dataset.step > 0 ? 'next' : 'prev']();
     else if (b.dataset.app) apps.go(Number(b.dataset.app));
   });
   box.querySelector('.apps-nav')?.addEventListener('keydown', (e) => {

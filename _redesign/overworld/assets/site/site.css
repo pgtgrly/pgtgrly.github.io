@@ -284,7 +284,7 @@
 .front .apps-nav svg {
   display: none;
 }
-.front .apps-nav [data-go]::before {
+.front .apps-nav [data-step]::before {
   content: '';
   width: calc(4 * var(--px));
   height: calc(7 * var(--px));
@@ -308,7 +308,7 @@
     0 100%
   );
 }
-.front .apps-nav [data-go='-1']::before {
+.front .apps-nav [data-step='-1']::before {
   transform: scaleX(-1);
 }
 .front .apps-nav .dot {

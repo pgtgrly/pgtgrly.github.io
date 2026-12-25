@@ -818,22 +818,25 @@ function props(P) {
         { uTint: bomb.fuse ? [1.6, 0.9, 0.3, 1] : [1, 0.5, 0.16, 1] },
       );
     }
-    const fx = slim ? 24.75 : 26.4,
-      scared = bomb.fuse || (bomb.t >= 0 && bomb.t < 4),
-      step = scared ? 0 : t * 1.6,
-      px = fx + (scared ? 0.9 : 0.55 * Math.sin(t * 0.18)),
-      pz = slim ? 3.4 : 3.2,
-      py = topAt(px, pz) + 0.38 + breathAt(px, 11) + 0.06 * Math.abs(Math.sin(step));
-    I(
-      place.fizz,
-      frame(
-        [px, py, pz],
-        slim ? 1.15 : 1.25,
-        scared ? -0.9 : 0.5 * Math.cos(t * 0.18) - 0.25,
-        scared ? -0.18 : 0.1,
-        0.09 * Math.sin(step),
-      ),
-    );
+    // Fetch goes ahead along its back and Botch comes after; when the fuse is lit they stand off and stare at it
+    const scared = bomb.fuse || (bomb.t >= 0 && bomb.t < 4);
+    place.crew.forEach((who, i) => {
+      const w = t * 0.18 - i * 0.7,
+        step = scared ? i : t * (1.9 - i * 0.4) + i,
+        px = (slim ? 24.4 : 25.9) + i * (slim ? 1.0 : 1.35) + (scared ? 0.7 : (slim ? 0.3 : 0.5) * Math.sin(w)),
+        pz = (slim ? 3.4 : 3.2) - i * 0.15,
+        py = topAt(px, pz) + 0.36 + breathAt(px, 11) + 0.06 * Math.abs(Math.sin(step));
+      I(
+        who,
+        frame(
+          [px, py, pz],
+          (slim ? 1.05 : 1.3) * (1 + i * 0.12),
+          scared ? -0.9 : 0.5 * Math.cos(w) - 0.25,
+          scared ? -0.18 : 0.08,
+          0.08 * Math.sin(step),
+        ),
+      );
+    });
     letters.forEach((l, i) => {
       if (!l.on || !place.tiles[i]) return;
       const few = Math.min(1, 5.5 / letters.length), // more than five of them are smaller

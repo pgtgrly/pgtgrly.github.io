@@ -17,7 +17,7 @@ import {
   EYES,
   TR,
   PUFF,
-  FIZZ,
+  CREW,
   LOG,
   puffAt,
   logAt,
@@ -584,8 +584,10 @@ function begin() {
     ball(p.at, p.r * 1.12, { puff: true });
     const l = logAt();
     ball(l.at, l.r * 0.9, { log: true });
-    const f = [Math.sin(FIZZ.yaw * RAD) * FIZZ.d, 0, -Math.cos(FIZZ.yaw * RAD) * FIZZ.d];
-    ball([f[0], high(f[0], f[2]) + FIZZ.s * 0.5, f[2]], FIZZ.s * 0.42, { fizz: true });
+    for (const o of CREW) {
+      const f = [Math.sin(o.yaw * RAD) * o.d, 0, -Math.cos(o.yaw * RAD) * o.d];
+      ball([f[0], high(f[0], f[2]) + o.s * 0.55, f[2]], o.s * 0.5, { crew: true });
+    }
     const g = ground(d);
     if (g) near.push([Math.hypot(g[0], g[1] - EYE[1], g[2]) + 0.03, { ground: g }]);
     near.sort((a, b) => a[0] - b[0]);

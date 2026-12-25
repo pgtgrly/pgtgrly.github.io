@@ -607,3 +607,23 @@ html:not(.js) .inner .mast::before {
     margin: 0 0 0.8rem;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 4px;
+  --exits-side: 552px;
+  --exits-ink: rgb(255, 250, 240);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 3px;
+    --exits-side: 321px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 44px;
+    --exits-side: 16px;
+  }
+}
+/* end */

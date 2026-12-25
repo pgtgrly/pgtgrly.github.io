@@ -600,3 +600,31 @@ html:not(.js) .studio .room::after {
 .foot {
   font-weight: 650;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 18px;
+  --exits-side: 477px;
+  --exits-ink: rgb(20, 16, 13);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 31px;
+    --exits-side: 33px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 31px;
+    --exits-side: 18px;
+    --exits-ink: rgb(20, 16, 13);
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 55px;
+    --exits-side: 80px;
+  }
+}
+/* end */

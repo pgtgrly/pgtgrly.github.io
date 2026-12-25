@@ -22,7 +22,7 @@ layout: null
 <main id="more">
   <section class="act studio" data-place="studio" aria-labelledby="h-s">
     <h2 id="h-s">{{ t.studio.name }}</h2>
-    <div class="copy"><p class="line"><span>{{ t.studio.line[0] }}</span> {{ t.studio.line[1] }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    <div class="copy"><p class="line"><span>{{ t.studio.line[0] }}</span> {{ t.studio.line[1] }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
     {% if game %}<div class="copy right">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="both"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}

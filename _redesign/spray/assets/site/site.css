@@ -769,3 +769,27 @@
 .inner h1 {
   letter-spacing: -0.02em;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 5px;
+  --exits-side: 565px;
+  --exits-ink: rgb(23, 22, 28);
+  --exits-face: "Sedgwick Ave Display", Arial, sans-serif;
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 1px;
+    --exits-side: 216px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 23px;
+    --exits-side: 20px;
+    --exits-ink: rgb(20, 16, 13);
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+    --exits-face: "Sedgwick Ave Display", Arial, sans-serif;
+  }
+}
+/* end */

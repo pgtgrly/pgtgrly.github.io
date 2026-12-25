@@ -469,3 +469,17 @@ html:has(.inner) {
   --aside-pad-y: 0.5rem;
   --aside-w: calc(100vw - 2rem);
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 9px;
+  --exits-side: 551px;
+  --exits-ink: rgb(255, 255, 255);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 29px;
+    --exits-side: 13px;
+  }
+}
+/* end */

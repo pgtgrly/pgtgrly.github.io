@@ -30,12 +30,15 @@ export function front(w, b, y, L, signs, gh) {
   const win = narrow ? [3.7, 7.3, top + 0.45, gh - 1.15] : [0.55, 5.75, 0.62, 3.25];
   b.box(W / 2, gh - 0.95, 0.06, W, 0.95, 0.3, ink, K.metal, { no: 'b' });
   for (const h of [gh - 0.97, gh - 0.02]) b.box(W / 2, h, 0.1, W, 0.05, 0.34, o, K.metal, { no: 'b' });
-  const sw = narrow ? 4.4 : 9;
+  // the name over the window, clear of the board
+  const sw = narrow ? 4.4 : 5.5,
+    sx = narrow ? 5.5 : 3.15,
+    sh = (sw * 64) / 900;
   b.wall(
-    (narrow ? 5.5 : W / 2) - sw / 2,
-    gh - 0.8,
-    (narrow ? 5.5 : W / 2) + sw / 2,
-    gh - 0.8 + (sw * 64) / 900,
+    sx - sw / 2,
+    narrow ? gh - 0.8 : gh - 0.47 - sh / 2,
+    sx + sw / 2,
+    narrow ? gh - 0.8 + sh : gh - 0.47 + sh / 2,
     0.225,
     '#ffffff',
     K.sign,

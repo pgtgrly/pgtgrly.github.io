@@ -4,6 +4,7 @@ import { nave, lin, CORNICE, RIM } from './halls.js';
 import { TAU, rng, mix, unit, clamp, smooth } from './clay.js';
 import { picture } from './props.js';
 import { Q, mat } from './players.js';
+import { botch, fetch } from './crew.js';
 import { font, loaded } from '../faces.js';
 import { before, tiles } from '../words.js';
 await loaded;
@@ -1418,47 +1419,6 @@ function starMesh() {
   bead(b, 0, 0, 0.03, 0.085, 1);
   return b.done();
 }
-function fizz() {
-  const b = new Mason(),
-    blue = lin('#2f73d8'),
-    deep = lin('#1b4fae'),
-    S = (c, x, y, z, rx, ry, rz, g = 0.5) => {
-      b.as(M.plain, c, g);
-      const n = b.n,
-        o = b.at;
-      b.lathe(
-        Array.from({ length: 15 }, (_, i) => {
-          const a = (i / 14) * Math.PI;
-          return [Math.max(0.0005, Math.sin(a)), -Math.cos(a)];
-        }),
-        { seg: 22 },
-      );
-      for (let i = n; i < b.n; i++) {
-        const k = i * 14,
-          v = b.v;
-        v[k] = (v[k] - o[0]) * rx + x + o[0];
-        v[k + 1] = (v[k + 1] - o[1]) * ry + y + o[1];
-        v[k + 2] = (v[k + 2] - o[2]) * rz + z + o[2];
-        const q = unit([v[k + 3] / rx, v[k + 4] / ry, v[k + 5] / rz]);
-        v[k + 3] = q[0];
-        v[k + 4] = q[1];
-        v[k + 5] = q[2];
-      }
-    };
-  S(blue, 0, 0.3, 0, 0.235, 0.3, 0.2);
-  S(blue, 0, 0.6, 0.01, 0.2, 0.185, 0.18);
-  S(lin('#f4fbff'), 0, 0.27, 0.055, 0.185, 0.25, 0.17);
-  S(lin('#f4fbff'), -0.075, 0.6, 0.055, 0.095, 0.115, 0.14);
-  S(lin('#f4fbff'), 0.075, 0.6, 0.055, 0.095, 0.115, 0.14);
-  for (const s of [-1, 1]) {
-    S([0.01, 0.012, 0.03], s * 0.075, 0.625, 0.178, 0.028, 0.036, 0.018, 1);
-    S([0.9, 0.9, 0.9], s * 0.066, 0.64, 0.194, 0.009, 0.01, 0.006, 0.5);
-    S(lin('#f6a823'), s * 0.095, 0.02, 0.1, 0.085, 0.028, 0.12);
-    S(deep, s * 0.235, 0.36, 0.01, 0.05, 0.17, 0.09);
-  }
-  S(lin('#f6a823'), 0, 0.565, 0.205, 0.055, 0.032, 0.07);
-  return b.done();
-}
 function rotunda() {
   const b = new Mason(),
     R = 6.4,
@@ -1744,10 +1704,11 @@ function rotunda() {
   const jump = (t, d, h) => (t < 0 || t > d ? 0 : 4 * h * (t / d) * (1 - t / d)),
     bump = (t, d, h) =>
       jump(t, d, h) + jump(t - d, d * 0.5, h * 0.22) + jump(t - d * 1.5, d * 0.28, h * 0.06),
-    F0 = [3.18, 2.02, -3.62];
+    F0 = [3.18, 2.02, -3.62],
+    B0 = [4.05, 0, -3.0]; // where the two of them stand
   return {
     mesh: b.done(),
-    kit: { bomb: bombMesh(), star: starMesh(), fizz: fizz(), puff: puff.done(), ...T5 },
+    kit: { bomb: bombMesh(), star: starMesh(), botch: botch(), fetch: fetch(), puff: puff.done(), ...T5 },
     paint: tilePaint,
     live: true,
     yaw: 0,
@@ -1884,10 +1845,23 @@ function rotunda() {
         bump(dt, 0.45, 0.2) +
         (t > 14.8 || t < BANG - 2.2 ? 0 : 0) +
         jump((T % 3.1) - 0.2, 0.3, dt > 1 && dt < 6 ? 0.1 : 0);
-      o.push({
-        k: 'fizz',
-        m: mat({ t: [F0[0], F0[1] + hop, F0[2]], q: Q.xyz(0, -0.38, 0.05 * Math.sin(ph)) }, 1.08),
-      });
+      o.push(
+        // Fetch on the column, holding the letters that come later on his head
+        {
+          k: 'fetch',
+          m: mat({ t: [F0[0], F0[1] + hop, F0[2]], q: Q.xyz(0, -0.38, 0.05 * Math.sin(ph)) }, 1),
+        },
+        {
+          k: 'botch',
+          m: mat(
+            {
+              t: [B0[0], B0[1] + bump(dt - 0.1, 0.4, 0.12), B0[2]],
+              q: Q.xyz(0, -0.5, 0.035 * Math.sin(ph * 0.7 + 1)),
+            },
+            1.25,
+          ),
+        },
+      );
       if (dt > 0 && dt < 3)
         for (let i = 0; i < 14; i++) {
           const a = i * 2.4,

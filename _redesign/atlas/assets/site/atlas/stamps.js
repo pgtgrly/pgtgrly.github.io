@@ -1,7 +1,8 @@
-// Small engravings for the sea and the ice: a compass, a ship, a whale, a lighthouse and Fizz. Ink on white; the white disappears when it is printed.
+// Small engravings for the sea and the ice: a compass, a ship, a whale, a lighthouse and the studio's two. Ink on white; the white disappears when it is printed.
 import { TAU } from '../kit/shape.js';
 import { ink, write } from '../kit/strokes.js';
 import { tiles } from '../words.js';
+import { crew } from './crew.js';
 export const CELL = {
   rose: [0, 0, 512],
   ship: [512, 0, 256],
@@ -15,6 +16,7 @@ export const CELL = {
   light: [0, 768, 256],
   serpent: [256, 768, 256],
   gull: [512, 768, 128],
+  row: [768, 768, 256],
 };
 const INK = '#2b2730',
   SEA = '#3c6f8c';
@@ -210,79 +212,7 @@ export function stamps() {
     x.strokeStyle = SEA;
     path('M60 182C80 172 96 188 118 180C140 172 160 188 180 180C192 176 204 184 214 181', null, 2.6);
   });
-  const NAVY = '#17325f',
-    BLUE = '#4aa3d8',
-    PALE = '#eaf6fb',
-    GOLD = '#f2b233';
-  const fizz = (n, turn, y, wing, foot, eye) =>
-    cell(n, () => {
-      x.translate(128, 134 + y);
-      x.rotate(turn);
-      x.strokeStyle = NAVY;
-      x.lineWidth = 5;
-      for (const s of [-1, 1]) {
-        x.save();
-        x.fillStyle = GOLD;
-        x.beginPath();
-        x.ellipse(
-          s * 26 + (s > 0 ? foot : 0),
-          86 - (s > 0 ? Math.abs(foot) * 0.5 : 0),
-          22,
-          10,
-          s * 0.15,
-          0,
-          TAU,
-        );
-        x.fill();
-        x.stroke();
-        x.restore();
-      }
-      for (const s of [-1, 1]) {
-        x.save();
-        x.translate(s * 50, -4);
-        x.rotate(-s * wing);
-        x.fillStyle = '#2f83bd';
-        x.beginPath();
-        x.ellipse(s * 8, 26, 13, 36, 0, 0, TAU);
-        x.fill();
-        x.stroke();
-        x.restore();
-      }
-      path(
-        'M0 -94C40 -94 58 -62 60 -14C64 40 52 84 0 86C-52 84 -64 40 -60 -14C-58 -62 -40 -94 0 -94Z',
-        BLUE,
-        5,
-      );
-      path(
-        'M0 -46C14 -66 42 -58 42 -30C42 -14 38 -8 40 12C42 52 32 76 0 76C-32 76 -42 52 -40 12C-38 -8 -42 -14 -42 -30C-42 -58 -14 -66 0 -46Z',
-        PALE,
-        0,
-      );
-      path('M-6 -94C-14 -110 -2 -116 2 -106C6 -118 18 -112 8 -94Z', BLUE, 4);
-      x.fillStyle = NAVY;
-      for (const s of [-1, 1]) {
-        if (eye) {
-          x.beginPath();
-          x.arc(s * 20, -30, 9, Math.PI, TAU);
-          x.stroke();
-        } else {
-          x.beginPath();
-          x.ellipse(s * 20, -32, 8, 10, 0, 0, TAU);
-          x.fill();
-          x.save();
-          x.fillStyle = '#fff';
-          x.beginPath();
-          x.arc(s * 20 + 3, -36, 3, 0, TAU);
-          x.fill();
-          x.restore();
-        }
-      }
-      path('M-13 -18C-6 -24 6 -24 13 -18C8 -4 -8 -4 -13 -18Z', GOLD, 4);
-    });
-  fizz('stand', 0, 0, 0.25, 0, 0);
-  fizz('step', 0.1, -3, 0.5, 10, 0);
-  fizz('slide', 1.35, 20, 1.2, 0, 1);
-  fizz('cheer', -0.06, -14, 2.3, 0, 1);
+  crew(x, { cell, path, hatch });
   cell('light', () => {
     path('M70 214C90 196 170 194 190 214C180 222 82 222 70 214Z', '#fff', 2.6);
     hatch('M70 214C90 196 170 194 190 214C180 222 82 222 70 214Z', 6, 0.3, 2);
