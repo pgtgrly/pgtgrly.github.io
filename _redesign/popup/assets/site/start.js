@@ -18,7 +18,7 @@ const able = () => {
 };
 const go = () => {
   if (!innerWidth || !innerHeight) return addEventListener('resize', go, { once: true });
-  import('./book.js').then((m) => m.start()).catch(plain);
+  import('./scene.js').catch(plain);
 };
 if (able()) go();
 else plain();

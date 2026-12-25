@@ -7,31 +7,32 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/book.js"><link rel="modulepreload" href="/assets/site/spreads.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
+
 </head>
-<body class="front" id="top">
+<body class="front" id="top" style="--who: '{{ t.name | replace: " ", "\A " }}'">
 <a class="skip" href="#book">Skip to the pages</a>
+<button type="button" class="sound" data-sound aria-pressed="false">Sound on</button>
 {% include exits.html %}
 <canvas class="book" data-book="all" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <main id="book" tabindex="-1">
-  <section class="spread s-name" aria-label="Pranav Garg"><div class="sheet-in ivory">
-    <div class="l"><h1 class="vh">Pranav Garg</h1><p class="lede">{{ t.bio }}</p></div>
-    <div class="r"><p class="live aside">This is a pop-up book. Turn the page by its corner, with the arrow keys, or by scrolling.</p><p><button type="button" data-do="pull">Pull the red tab</button></p></div>
+  <section class="spread s-name" aria-label="{{ t.name }}"><div class="sheet-in ivory">
+    <div class="l"><h1 class="vh">{{ t.name }}</h1><p class="lede">{{ t.bio }}</p></div>
+    <div class="r"><p class="live aside">Turn the page by its corner, with the arrow keys, or by scrolling.</p><p><button type="button" data-do="pull">Pull the red tab</button></p></div>
   </div></section>
   <section class="spread s-studio" aria-labelledby="h-studio"><div class="sheet-in ivory">
-    <div class="l"><h2 id="h-studio" data-ink="mark">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    <div class="l"><h2 id="h-studio" data-ink="mark">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
     {% if game %}<div class="r">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3 data-ink>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured><button type="button" data-do="pull">Pull the fuse</button> <button type="button" data-do="wait" data-on="Put two letters back">Wait for two more letters</button></p></div>{% endif %}
+      <p data-featured><button type="button" data-do="pull">Pull the fuse</button>{% if game_later != game_now %} <button type="button" data-do="wait" data-on="Put the last letters back">Wait for the last letters</button>{% endif %}</p></div>{% endif %}
   </div></section>
   <section class="spread s-stage" aria-labelledby="h-stage"><div class="sheet-in dark">
     <div class="l"><h2 id="h-stage" data-ink>The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p><button type="button" data-do="pull" data-on="Close the curtains">Open the curtains</button> <button type="button" data-do="wheel">Next slide</button></p></div>
-    <ul class="r list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><br><span>{{ k.event }}</span></li>{% endfor %}</ul>
+    <ul class="r list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <br><span>{{ k.event }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="spread s-type" aria-labelledby="h-type"><div class="sheet-in dark">
-    <div class="l"><h2 id="h-type" data-ink>Writing</h2><p class="live aside">The typewriter works. Use your keyboard, or press its keys.</p><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
+    <div class="l"><h2 id="h-type" data-ink>Writing</h2><p class="live aside">The typewriter works, with your keyboard or with its own keys.</p><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
     <ul class="r list tight">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="spread s-city" aria-labelledby="h-city"><div class="sheet-in ivory">

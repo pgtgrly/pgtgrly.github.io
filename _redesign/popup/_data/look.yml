@@ -3,7 +3,7 @@ says: "Five paper spreads on a desk under one lamp." # both are for the page wit
 kit: true
 theme_color: "#1b110c"
 og_alt: "A pop-up book open on a dark desk under a lamp. White cut-paper letters stand up from the pages and spell Pranav Garg in front of a pleated paper sun."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 58
 apps: fold # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [sorts-mill-goudy-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [scene, leaves, state, lamp, view, page, kit/shape, turning, hands, print, apps, noise, place, kit/three.min, kit/geo, kit/look, stock, desk, faces, paper, kit/studio, kit/strokes, words, changes, sound/sound, tune, spreads, kit/letters, sound/voices, sound/theory, sound/score, first, studio, stage, typewriter, city, pop, cut, birds, bomb, blast, dog, fizz, letters, snow, mood, robot, standing, crowd, slides, speaker, keys, sheet, marks, carton] # asked for at once, instead of one after another as each is found

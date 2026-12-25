@@ -1,0 +1,159 @@
+// The book lies on the desk and opens.
+import { sheets, fonts, wipe } from './leaves.js';
+import { state } from './state.js';
+import { look, lamps, wob, w, scene, cam, tight } from './lamp.js';
+import { fit } from './view.js';
+import { band, q, root, still } from './page.js';
+import { clamp } from './kit/shape.js';
+import { ease, tick } from './turning.js';
+import { hands, run } from './hands.js';
+import { reprint, snug } from './print.js';
+import { apps } from './apps.js';
+import { sound } from './noise.js';
+import { build, N, pops, step, where } from './place.js';
+
+// without motion, a blast is only seen once it is over
+
+/* wrap the printed words so the page shows the print, while links, selection and readers keep the text */
+for (const el of sheets) {
+  const W0 = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
+    L = [];
+  while (W0.nextNode()) if (W0.currentNode.data.trim()) L.push(W0.currentNode);
+  for (const n of L) {
+    const s = document.createElement('span');
+    s.className = 'pr';
+    n.replaceWith(s);
+    s.append(n);
+  }
+}
+// another app: its words are printed at once, and the page changes from the old print to the new one, slat by slat
+apps.words = async (old) => {
+  reprint();
+  if (still || state.pin != null) {
+    wipe.value = 1;
+    later(40);
+  }
+  old.removeAttribute('data-going');
+};
+w.sound = (what, o) => sound.play(what, o);
+state.last = 0;
+state.slow = 0;
+state.t0 = 0;
+const adapt = (raw) => {
+  if (raw > 1.5 || document.hidden) return;
+  raw = Math.min(raw, 0.5);
+  state.slow = raw > 1 / 38 ? state.slow + raw : Math.max(0, state.slow - raw * 0.5);
+  if (state.slow > 1.4 && look.scale > 0.5) {
+    state.slow = -1;
+    look.scale = Math.max(0.5, look.scale * 0.82);
+    if (look.scale < 0.75) look.samples = 2;
+    fit();
+  } else if (state.slow > 3 && lamps.filter((l) => l.castShadow).length > 1) {
+    state.slow = 0;
+    const l = lamps.findLast((l) => l.castShadow);
+    l.castShadow = false;
+    l.visible = false;
+    const on = lamps.filter((l) => l.visible);
+    on.forEach((l) => (l.userData.k = 7.0 / on.length));
+  }
+};
+const frame = (now) => {
+  const raw = Math.max(0, now - state.last) / 1000;
+  state.last = now;
+  if (!(band && scrollY > state.H + 40)) {
+    const dt = Math.min(0.05, raw);
+    if (state.open < 1) {
+      state.t0 += Math.min(raw, 0.3);
+      state.open = clamp((state.t0 - 0.35) / 1.5);
+      state.open = state.open < 1 ? ease(state.open) : 1;
+      if (state.open === 1) wob.v += 9;
+    }
+    hands(dt);
+    tick(dt);
+    adapt(raw);
+  }
+  requestAnimationFrame(frame);
+};
+state.queued = 0;
+export const later = (n = 2) => {
+  cancelAnimationFrame(state.queued);
+  state.queued = requestAnimationFrame(() => run(n));
+};
+const begin = () => {
+  snug();
+  fit();
+  build(0);
+  state.version++;
+  if (state.pin != null) {
+    state.open = 1;
+    for (let i = 0; i < N; i++) build(i);
+    state.pos = state.pin;
+    const pre = +(q.get('pull') ?? 0);
+    run(+(q.get('warm') || 40));
+    root.classList.add('lit');
+    window.world = { run, w, pops, bang: () => pops[1].bang() };
+    window.photograph = (u, n = 20) => {
+      state.pin = state.pos = u;
+      scrollTo({ top: u * step(), behavior: 'instant' });
+      if (pops[Math.round(u)]?.finish) pops[Math.round(u)].finish();
+      run(n);
+      return [look.tris, look.calls];
+    };
+    if (pre) {
+      pops[Math.round(state.pin)].pull = pre;
+      run(20);
+    }
+    pops[Math.round(state.pin)].finish?.();
+    run(1);
+    document.title += ' ready';
+    return;
+  }
+  state.open = still || scrollY > innerHeight * 0.5 || band ? 1 : 0;
+  state.pos = where();
+  if (still) {
+    run(band ? 6 : 24);
+    root.classList.add('lit');
+    window.world = { run };
+    addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(state.queued);
+        state.queued = requestAnimationFrame(() => {
+          const i = Math.round(where()),
+            first = !pops[i]?.seen;
+          build(i).seen = true;
+          pops[i].finish?.();
+          run(first ? 24 : 1);
+        });
+      },
+      { passive: true },
+    );
+  } else {
+    tick(0.016);
+    root.classList.add('lit');
+    state.last = performance.now();
+    requestAnimationFrame(frame);
+    window.world = { run };
+  }
+  const rest = (i) => {
+    if (i >= N) return;
+    (window.requestIdleCallback || ((f) => setTimeout(f, 30)))(() => {
+      build(i);
+      look.warm(scene, cam);
+      rest(i + 1);
+    });
+  };
+  if (!band) setTimeout(() => rest(1), still ? 50 : 1900);
+};
+addEventListener('resize', () => {
+  if (!band && innerWidth < innerHeight * 0.95 !== tight) return location.reload();
+  fit();
+  if (still || state.pin != null) later();
+  else if (state.W) tick(0.001);
+});
+document.addEventListener('visibilitychange', () => {
+  state.last = performance.now();
+});
+Promise.race([Promise.all([fonts]), new Promise((r) => setTimeout(r, state.pin != null ? 4000 : 700))]).then(
+  begin,
+);

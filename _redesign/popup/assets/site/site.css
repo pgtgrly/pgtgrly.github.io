@@ -77,7 +77,7 @@ main:focus {
 }
 /* the closed book, until the drawn one is ready */
 .js:not(.lit) .front::before {
-  content: 'Pranav\A Garg' / '';
+  content: var(--who, '') / '';
   white-space: pre;
   position: fixed;
   left: 50%;
@@ -114,7 +114,7 @@ main:focus {
   transform-origin: 0 0;
   transform: scale(0.4);
   color: var(--c);
-  font-size: 37px;
+  font-size: calc(37px * var(--fit, 1));
   line-height: 1.3;
 }
 .js .sheet-in a,
@@ -135,9 +135,6 @@ main:focus {
 .js .pr {
   opacity: 0;
 }
-.js .sheet-in:not(.here) .aside::before {
-  opacity: 0; /* the words are printed on the page itself, the little hand is not */
-}
 .js .sheet-in > * {
   position: absolute;
   bottom: 48px;
@@ -148,14 +145,14 @@ main:focus {
 }
 .js .r {
   left: 1080px;
-  width: 700px;
+  width: 760px;
 }
 .js .sheet-in p + p,
 .js .list li + li {
-  margin-top: 17px;
+  margin-top: calc(17px * var(--fit, 1));
 }
 .js .lede {
-  font-size: 45px;
+  font-size: calc(45px * var(--fit, 1));
   line-height: 1.24;
 }
 .js [data-ink] {
@@ -171,14 +168,17 @@ main:focus {
   color: #a9e0fa;
 }
 .js .list {
-  font-size: 32px;
+  font-size: calc(32px * var(--fit, 1));
   line-height: 1.25;
 }
 .js .list a {
   font-weight: 700;
 }
 .js .tight {
-  font-size: 31px;
+  font-size: calc(31px * var(--fit, 1));
+}
+.js .list span {
+  display: inline-block;
 }
 .js .big {
   font-size: 46px;
@@ -203,11 +203,22 @@ button {
   outline: 5px solid var(--c);
   outline-offset: 6px;
 }
-.js .s-studio .sheet-in {
-  font-size: calc(37px * var(--k, 1));
+/* many talks: the place and the year go on in the same line */
+.js .s-stage .list:has(li:nth-child(5)) br {
+  display: none;
 }
-.js .s-studio .lede {
-  font-size: calc(45px * var(--k, 1));
+.js .s-studio .r {
+  width: 830px;
+}
+.js .sheet-in p {
+  text-wrap: pretty;
+}
+.js .sheet-in .app p {
+  text-wrap: balance;
+}
+.js .big a {
+  display: inline-block;
+  white-space: nowrap;
 }
 .js .s-stage .r {
   width: 690px;
@@ -225,7 +236,7 @@ button {
   .js .sheet-in {
     width: 1480px;
     height: 2740px;
-    font-size: 76px;
+    font-size: calc(76px * var(--fit, 1));
     line-height: 1.3;
   }
   .js .sheet-in > .l,
@@ -240,11 +251,12 @@ button {
     padding: 0 74px 70px;
   }
   .js .lede {
-    font-size: 84px;
+    font-size: calc(84px * var(--fit, 1));
   }
   .js .r {
     margin-top: 34px;
   }
+  .js .s-studio .r,
   .js .s-stage .r,
   .js .s-type .r {
     width: auto;
@@ -261,21 +273,15 @@ button {
     height: 116px;
     margin-bottom: 14px;
   }
-  .js .s-studio .sheet-in {
-    font-size: calc(76px * var(--k, 1));
-  }
-  .js .s-studio .lede {
-    font-size: calc(84px * var(--k, 1));
-  }
   .js .list {
-    font-size: 68px;
+    font-size: calc(68px * var(--fit, 1));
     line-height: 1.22;
   }
   .js .tight {
-    font-size: 65px;
+    font-size: calc(65px * var(--fit, 1));
   }
   .js .list span {
-    font-size: 60px;
+    font-size: calc(60px * var(--fit, 1));
   }
   .js .big {
     font-size: 96px;
@@ -441,46 +447,100 @@ html:not(.js) .big a {
   }
 }
 
-/* the two links at the top (exits.html): where they stand, and their ink */
+/* the two links at the top (exits.html) and the sound button: left of the menu, on a phone in a line under it */
 :root {
-  --exits-top: 10px;
-  --exits-side: 1053px;
-  --exits-ink: rgb(246, 236, 217);
+  --exits-top: 0.42rem;
+  --exits-side: auto;
+  --exits-size: 1rem;
+  --exits-ink: #f6ecd9;
+  --exits-halo: 0 1px 6px #000;
+  /* a note is a slip of paper that somebody glued in */
+  --aside-ink: #33211a;
+  --aside-pad-x: 0.7em;
+  --aside-pad-y: 0.42em;
+  --aside-mark: #a5311f;
+  --aside-size: 0.86em;
+  --aside-gap: 0;
 }
-@media (max-width: 64rem) {
-  :root {
-    --exits-top: 9px;
-    --exits-side: 237px;
+.exits.exits.exits {
+  left: 7.2rem;
+  right: auto;
+  white-space: nowrap;
+}
+.sound {
+  position: absolute;
+  z-index: 60;
+  top: 0.42rem;
+  left: 1.4rem;
+  padding: 0.75rem 0.1rem;
+  font: 500 1rem/1.2 var(--body);
+  color: #f6ecd9;
+  text-shadow: 0 1px 6px #000;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+html:not(.lit) .sound {
+  visibility: hidden;
+}
+.aside.aside.aside {
+  padding-block: 0.42em;
+  padding-right: 0.9em;
+  background: #f7e7b4;
+}
+/* on the book it is printed with everything else, and only the little hand is real */
+.js .sheet-in .aside {
+  background: none;
+}
+.js .sheet-in .aside::before {
+  transition: opacity 0.15s;
+}
+.js:not(.flat) .sheet-in .aside::before,
+.js .sheet-in:not(.here) .aside::before {
+  opacity: 0;
+}
+/* the way from app to app is printed too; the buttons over it are clear */
+.js .apps-nav > button {
+  color: #ffd465;
+}
+.js .apps-nav > button > svg,
+.js .apps > .apps-nav > .dot::before {
+  opacity: 0;
+}
+.js .sheet-in:not(.here) .apps-nav {
+  visibility: hidden;
+}
+/* a page that is not open is not there for the pointer or the eye, only for the tab key and a reader */
+.js .sheet-in:not(.here) {
+  opacity: 0;
+}
+.js .sheet-in .apps {
+  --app-size: 62px;
+}
+@media (max-aspect-ratio: 95/100) {
+  .js .sheet-in .apps {
+    --app-size: 150px;
+  }
+  .sound {
+    top: 2.5rem;
+    left: 1rem;
+  }
+  .exits.exits.exits {
+    --exits-top: 2.5rem;
+    left: auto;
+    right: 1rem;
   }
 }
-@media (max-width: 40rem) {
-  :root {
-    --exits-top: 34px;
-    --exits-side: 16px;
+/* the narrowest phones: the menu stays on one line */
+@media (max-width: 375px) {
+  .top {
+    gap: 0.6rem;
+    font-size: clamp(0.8rem, 4.2vw, 0.95rem);
+    white-space: nowrap;
+  }
+  .sound {
+    font-size: 0.9rem;
+  }
+  .exits.exits.exits {
+    --exits-size: 0.9rem;
   }
 }
-@media (max-width: 23.4rem) {
-  :root {
-    --exits-top: 60px;
-    --exits-side: 79px;
-  }
-}
-@media (max-width: 340px) {
-  :root {
-    --exits-top: 64px;
-    --exits-side: 39px;
-  }
-}
-@media (min-width: 660px) and (max-width: 860px) {
-  :root {
-    --exits-top: 38px;
-    --exits-side: 16px;
-  }
-}
-@media (min-width: 962px) and (max-width: 1360px) {
-  :root {
-    --exits-top: 40px;
-    --exits-side: 22px;
-  }
-}
-/* end */
