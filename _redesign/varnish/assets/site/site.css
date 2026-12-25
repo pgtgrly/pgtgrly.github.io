@@ -1,5 +1,6 @@
 /* A dark green wall, gold, and paper that has gone the colour of tea. */
 :root {
+  --aside-mark: var(--gold);
   --bg: #f3ead6;
   --ink: #2a1c10;
   --link: #7d3412;
@@ -328,6 +329,20 @@ html {
   .pile {
     left: 58%;
     width: 20rem;
+  }
+}
+/* a laptop's window: the studio's words end above the shelf */
+@media (max-height: 54rem) {
+  .mark {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 0.5rem;
+  }
+  .label .studio {
+    margin-bottom: 0.6rem;
+  }
+  .label h3 {
+    margin-top: 1rem;
   }
 }
 @media (max-height: 34rem) {
