@@ -6,5 +6,4 @@ theme_color: "#0b1315"
 og_alt: "An old tiled wash house early in the morning. Letters bent from wire hang over a copper tub of foam and spell PRANAV GARG. Each letter holds a film of soap with bands of straw, magenta and green, and the arched windows show in it."
 pair: 67 # which of the game’s word pairs it shows
 apps: iris # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
-type: [varela-round-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+type: [eyelet-400.woff2, eyelet-title.woff2, eyelet-700.woff2] # its own typeface, drawn by _src/face: these files load first, assets/site/type/type.css has the rest

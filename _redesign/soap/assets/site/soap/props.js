@@ -1,11 +1,11 @@
 // The few solid things in the room: letter tiles, a penguin and the studio's bomb.
 import * as T from '../kit/three.min.js';
-import { paint, at, join, ball, can, box, ring, blob } from '../kit/geo.js';
+import { paint, at, join, ball, box, blob } from '../kit/geo.js';
 import { smin } from '../kit/shape.js';
 import { bomb, BRAND } from '../kit/studio.js';
 import { solid } from './optics.js';
 import { tiles as spelt } from '../words.js';
-import { font, loaded } from '../faces.js';
+import { body as words, font, loaded } from '../faces.js';
 await loaded;
 
 export function props(u) {
@@ -19,7 +19,7 @@ export function props(u) {
   x.fillStyle = '#fff';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  x.font = font(100, 700);
+  x.font = font(100, 700, words);
   spelt.forEach((l) => x.fillText(l.letter, l.i * 128 + 64, 69, 104));
   const tex = new T.CanvasTexture(c);
   tex.anisotropy = 4;
@@ -88,13 +88,6 @@ export function props(u) {
   spark.position.copy(b.end);
   body.add(spark);
   body.end = spark;
-  const badge = new T.Mesh(
-    join([
-      paint(at(can(1.52, 1.52, 0.14, 72), 0, 0, 0, Math.PI / 2), BRAND.orange, 0.3),
-      paint(at(ring(1.62, 0.13, 72, 12), 0, 0, 0.02), BRAND.ivory, 0.3),
-    ]),
-    plain,
-  );
   const mini = new T.Mesh(join([paint(bomb({ fine: 0.4 }).body, '#15171c', 0.12)]), plain);
-  return { tiles, fizz, body, badge, plain, mini };
+  return { tiles, fizz, body, plain, mini };
 }

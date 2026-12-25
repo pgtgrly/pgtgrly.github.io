@@ -1,9 +1,22 @@
-/* This design's own type. The licences are beside the files. */
+/* This design's own type, drawn by _src/face: letters bent from one round wire. In the cut for titles every free end is turned back into an eyelet. */
 @font-face {
-  font-family: 'Varela Round';
-  src: url('/assets/site/type/varela-round-400.woff2') format('woff2');
+  font-family: 'Eyelet';
+  src: url('/assets/site/type/eyelet-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  size-adjust: 94%;
+}
+@font-face {
+  font-family: 'Eyelet';
+  src: url('/assets/site/type/eyelet-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Eyelet Title';
+  src: url('/assets/site/type/eyelet-title.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }

@@ -6,22 +6,8 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<link rel="modulepreload" href="/assets/site/scene.js">
-<link rel="modulepreload" href="/assets/site/kit/three.min.js">
-<link rel="modulepreload" href="/assets/site/kit/geo.js">
-<link rel="modulepreload" href="/assets/site/kit/shape.js">
-<link rel="modulepreload" href="/assets/site/kit/studio.js">
-<link rel="modulepreload" href="/assets/site/soap/morning.js">
-<link rel="modulepreload" href="/assets/site/soap/house.js">
-<link rel="modulepreload" href="/assets/site/soap/lens.js">
-<link rel="modulepreload" href="/assets/site/soap/optics.js">
-<link rel="modulepreload" href="/assets/site/soap/flow.js">
-<link rel="modulepreload" href="/assets/site/soap/wire.js">
-<link rel="modulepreload" href="/assets/site/soap/foam.js">
-<link rel="modulepreload" href="/assets/site/soap/frames.js">
-<link rel="modulepreload" href="/assets/site/soap/props.js">
-<link rel="modulepreload" href="/assets/site/soap/sound.js">
-</head>
+{% assign modules = "scene,kit/three.min,kit/geo,kit/shape,kit/studio,kit/mascot,soap/stage,soap/state,soap/morning,soap/noise,soap/house,soap/lens,soap/optics,soap/flow,soap/wire,soap/foam,soap/frames,soap/props,soap/sound,soap/letters,soap/hung,soap/blow,soap/studio,soap/crew,soap/mark,soap/shots,soap/picture,soap/hands,sound/sound,tune" | split: "," %}{% for m in modules %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">
+{% endfor %}</head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 {% include exits.html %}
@@ -43,7 +29,7 @@ layout: null
     <div class="copy"><img class="mark" src="/assets/site/studio-mark.svg" width="150" height="150" alt="">
       <h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " <br>" }}</p>
-      <p>{{ t.studio.about }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Set it off</button></p>
 {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>
@@ -67,7 +53,7 @@ layout: null
   </section>
 </main>
 <div class="desk js-only" role="group" aria-label="Controls for the soap">
-  <button type="button" data-do="blow">Blow</button><button type="button" data-do="dip">Dip again</button><button type="button" data-do="sound" aria-pressed="false">Sound</button>
+  <button type="button" data-do="blow">Blow</button><button type="button" data-do="dip">Dip again</button><button type="button" data-sound aria-pressed="false">Sound on</button>
 </div>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
