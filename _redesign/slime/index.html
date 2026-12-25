@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/dish.js"><link rel="modulepreload" href="/assets/site/mould.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
+<link rel="modulepreload" href="/assets/site/dish.js"><link rel="modulepreload" href="/assets/site/mould.js"><link rel="modulepreload" href="/assets/site/light.js"><link rel="modulepreload" href="/assets/site/trek.js"><link rel="modulepreload" href="/assets/site/land.js"><link rel="modulepreload" href="/assets/site/words.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -20,22 +20,22 @@ layout: null
 </header>
 <main id="more">
   <section class="plate studio" aria-labelledby="h-s">
-    <div class="grown cat" data-word="CATER" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+    {% if game_later %}<div class="grown cat" aria-hidden="true"></div>{% endif %}<div class="grain" aria-hidden="true"></div>
     <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a class="oat" href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
-      <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a class="oat" href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p><p class="hands">It shouldn’t have eaten that. <button class="again" type="button">Feed it another</button></p></div>
+      {% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a class="oat" href="{{ game.url }}">{{ game.when }}</a></p>{% endif %}<p class="hands">It shouldn’t have eaten that. <button class="again" type="button">Feed it another</button></p></div>
   </section>
-  <section class="plate talks" aria-labelledby="h-t">
+  <section class="talks" aria-labelledby="h-t"><div class="stage">
     <div class="say"><h2 id="h-t">Talks</h2><p class="lede">{{ site.data.things.job }}</p><p>{{ site.data.things.talking }}</p></div>
-    {% for k in t.talks %}<p class="spot s{{ forloop.index }}"><a class="oat{% if forloop.index > 1 %} red{% endif %}" href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></p>{% endfor %}
-  </section>
-  <section class="plate posts-map" aria-labelledby="h-b">
+    {% for k in t.talks %}<p class="spot"><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></p>{% endfor %}
+  </div></section>
+  <section class="posts-map" aria-labelledby="h-b"><div class="stage">
     <div class="say"><h2 id="h-b">Writing</h2></div>
-    {% for q in site.posts limit: 5 %}<p class="spot s{{ forloop.index }}"><a class="oat" href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></p>{% endfor %}
-    <p class="spot s6"><a class="oat" href="/blog/">{{ site.data.things.say.posts }}</a></p>
-  </section>
+    {% for q in site.posts limit: 5 %}<p class="spot"><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></p>{% endfor %}
+    <p class="spot"><a href="/blog/">{{ site.data.things.say.posts }}</a></p>
+  </div></section>
 </main>
-<footer class="plate last">
-  <div class="say"><h2>Find me</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p class="hands">It has run out of food, so it makes spores. <a href="#top">Start again from one</a></p></div>
+<footer class="last">
+  <div class="stage"><div class="say"><h2>Find me</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p class="hands">It has run out of food, so it makes spores. <a href="#top">Start again from one</a></p></div></div>
 </footer>
 <div class="tools" role="group" aria-label="What a click puts down"><button type="button" data-tool="oat" aria-pressed="true">Oats</button><button type="button" data-tool="salt" aria-pressed="false">Salt</button></div>
 <script type="module" src="/assets/site/slime.js"></script>
