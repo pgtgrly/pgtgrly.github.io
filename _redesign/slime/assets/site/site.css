@@ -616,7 +616,9 @@ html:not(.js) .inner .mast {
   --exits-top: 12px;
   --exits-side: 377px;
   --exits-ink: rgb(241, 234, 217);
-  --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+  --exits-chip: linear-gradient(rgb(20 14 6 / 0.76), rgb(20 14 6 / 0.76)) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.3rem;
 }
 @media (max-width: 64rem) {
   :root {

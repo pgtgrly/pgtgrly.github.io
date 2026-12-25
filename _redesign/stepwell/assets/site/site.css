@@ -533,6 +533,9 @@ html:not(.js) .hero {
   --exits-top: 12px;
   --exits-side: 554px;
   --exits-ink: rgb(248, 239, 223);
+  --exits-chip: linear-gradient(rgb(58 38 24 / 0.72), rgb(58 38 24 / 0.72)) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.3rem;
 }
 @media (max-width: 40rem) {
   :root {

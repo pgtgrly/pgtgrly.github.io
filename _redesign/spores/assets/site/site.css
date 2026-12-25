@@ -492,6 +492,9 @@ html:not(.lit) .pin span {
   --exits-top: 13px;
   --exits-side: 479px;
   --exits-ink: rgb(255, 246, 226);
+  --exits-chip: linear-gradient(rgb(30 52 70 / 0.62), rgb(30 52 70 / 0.62)) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.3rem;
 }
 @media (max-width: 64rem) {
   :root {
