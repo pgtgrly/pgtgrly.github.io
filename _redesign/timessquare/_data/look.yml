@@ -1,6 +1,6 @@
 kit: true
 theme_color: "#07060b"
 og_alt: "Times Square at night after rain. The name Pranav Garg leans out of a huge screen in giant coloured foil letters, and the wet road below holds all of it upside down."
-pair: 72 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: roll # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [archivo.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

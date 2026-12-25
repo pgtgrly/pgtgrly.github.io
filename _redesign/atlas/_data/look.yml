@@ -2,6 +2,6 @@ kit: true
 early: js
 theme_color: "#4a2d1a"
 og_alt: "A hand-shaded relief map on a wooden table. The mountain ranges on it spell PRANAV GARG, with rock faces, snow, green lowland, rivers and a pale blue bay."
-pair: 7 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 type: [eb-garamond.woff2, im-fell-english-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 apps: unroll # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js

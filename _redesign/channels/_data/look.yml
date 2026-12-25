@@ -1,6 +1,6 @@
 kit: true
 theme_color: "#0b0a10"
 og_alt: "An old television in a dark living room, a ginger cat asleep on top of it. The screen shows a station ident: PRANAV GARG in chrome letters."
-pair: 15 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: slip # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [barlow-400.woff2, barlow-700.woff2, unica-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

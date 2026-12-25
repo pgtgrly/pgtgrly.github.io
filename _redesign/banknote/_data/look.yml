@@ -2,6 +2,6 @@ kit: true
 early: js
 theme_color: "#16241e"
 og_alt: "An engraved note that fills the picture. PRANAV GARG is cut in large chiselled letters, and an octopus made of fine lines reaches its arms round them, over lace that runs from sea green to red."
-pair: 10 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: sweep # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [old-standard-tt-400.woff2, old-standard-tt-700.woff2, bodoni-moda.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

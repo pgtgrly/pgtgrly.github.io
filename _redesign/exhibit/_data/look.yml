@@ -2,6 +2,6 @@ kit: true
 early: js
 theme_color: "#1a120b"
 og_alt: "Seen from inside a museum case: tall soft creatures in good coats lean in to look, with PRANAV GARG in gold leaf across the glass."
-pair: 25 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: lift # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [baskervville.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

@@ -1,4 +1,10 @@
 /* Structure only. Looks come from each concept's site.css through these variables. */
+/* for code in the blog. It loads only on a page that has some */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('fonts/jetbrains-mono-400.woff2') format('woff2');
+  font-display: swap;
+}
 :root {
   --bg: #fff;
   --ink: #111;
@@ -10,7 +16,7 @@
   --body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   --head: var(--body);
   --head-w: 750;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
   --round: 0px;
   --measure: 66ch;
   --gutter: clamp(1.15rem, 4vw, 3.5rem);
@@ -386,6 +392,7 @@ a {
   text-align: left;
   text-indent: 0;
   letter-spacing: normal;
+  text-wrap: balance;
   font-family: var(--aside-face, inherit);
   font-size: var(--aside-size, max(0.84em, 0.84rem));
   font-weight: 400;

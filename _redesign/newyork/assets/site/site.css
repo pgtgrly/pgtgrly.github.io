@@ -11,7 +11,7 @@
   --body: 'Libre Franklin', Arial, sans-serif;
   --head: var(--body);
   --head-w: 700;
-  --serif: 'Times New Roman', Times, 'Nimbus Roman', 'Liberation Serif', serif;
+  --serif: 'Newsreader', 'Times New Roman', serif; /* the newspaper */
 }
 html {
   background: var(--bg);

@@ -1,5 +1,5 @@
 theme_color: "#050206"
 og_alt: "The view into a kaleidoscope: PRANAV GARG in gold and cut glass among loose jewels, repeated in its mirrors."
-pair: 38 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 type: [josefin-sans.woff2, poiret-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 apps: spin # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js

@@ -1,6 +1,6 @@
 kit: true
 theme_color: "#ffb52e"
 og_alt: "Fat clay letters with worried and cheerful faces spell Pranav Garg on a yellow paper set: four of them hold up a wooden ruler and six more stand on top."
-pair: 16 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: pop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [nunito.woff2, grandstander.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

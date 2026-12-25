@@ -135,6 +135,9 @@ main:focus {
 .js .pr {
   opacity: 0;
 }
+.js .sheet-in:not(.here) .aside::before {
+  opacity: 0; /* the words are printed on the page itself, the little hand is not */
+}
 .js .sheet-in > * {
   position: absolute;
   bottom: 48px;

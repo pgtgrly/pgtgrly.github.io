@@ -1,6 +1,6 @@
 kit: true
 theme_color: "#ffd8cb"
 og_alt: "Pranav Garg in huge red letters standing in a meadow by the sea, the whole view typed out in small characters on pink paper."
-pair: 5 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: scramble # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [ibm-plex-mono-400.woff2, ibm-plex-mono-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

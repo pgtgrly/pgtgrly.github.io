@@ -225,14 +225,29 @@
 @media (min-width: 1001px) {
   .s-studio {
     padding-bottom: calc(5 * var(--px));
+    line-height: calc(12 * var(--px));
   }
+  /* low and wide, so that the workshop above it stays in sight */
   .s-studio .box {
-    position: relative;
+    padding-block: calc(4 * var(--px)) calc(6 * var(--px));
+  }
+  .s-studio .box > * + *,
+  .s-studio .cols > * > * + *,
+  .s-studio .app > * + * {
+    margin-top: calc(2 * var(--px));
+  }
+  .s-studio .app > .go,
+  .s-studio .cols .go {
+    margin-top: calc(4 * var(--px));
+  }
+  .front .s-studio h2 {
+    line-height: calc(18 * var(--px));
   }
   .line {
     position: absolute;
-    top: calc(5 * var(--px));
+    top: calc(1 * var(--px));
     right: calc(9 * var(--px));
+    line-height: calc(11 * var(--px));
     text-align: right;
   }
   .line span {
@@ -499,8 +514,8 @@
   }
   .cols:has(.game) {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: calc(14 * var(--px));
+    grid-template-columns: 1.2fr 1fr;
+    gap: calc(10 * var(--px));
   }
   .s-end .box {
     max-width: calc(330 * var(--px));

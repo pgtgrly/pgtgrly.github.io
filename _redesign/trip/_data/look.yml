@@ -2,6 +2,6 @@ kit: true
 theme_color: "#b9bd9f"
 og_alt: "A sunlit living room with an armchair, a low table and a plant. The name Pranav Garg stands on the back wall in fat enamelled letters, and the stripes of the wallpaper bend to follow them."
 modules: [trip, type, room, light, skin, trail, sound, words, kit/three.min, kit/look, kit/shape, kit/geo, kit/studio]
-pair: 74 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: melt # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [outfit.woff2, caprasimo-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

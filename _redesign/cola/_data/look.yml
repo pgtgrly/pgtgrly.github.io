@@ -1,5 +1,5 @@
 theme_color: "#1a0804"
 og_alt: "PRANAV GARG spelled in thousands of bubbles inside a cold glass of cola, with amber light and a slice of lime behind it and water drops on the outside."
-pair: 17 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: pop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [quicksand.woff2, bowlby-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

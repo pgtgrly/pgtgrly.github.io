@@ -547,7 +547,6 @@
 .inner {
   position: relative;
   overflow-x: clip;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --round: 0px;
 }
 .inner.index {

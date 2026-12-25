@@ -1,6 +1,6 @@
 kit: true
 theme_color: "#07070c"
 og_alt: "A great stained-glass window seen from inside a dark stone hall. The name Pranav Garg is leaded into it, and its colours lie across the floor."
-pair: 32 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: swing # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [vitreous-700.woff2, vitreous-400.woff2] # its own typeface: these files load first

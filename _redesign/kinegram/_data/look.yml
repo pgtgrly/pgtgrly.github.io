@@ -2,6 +2,6 @@ kit: true
 theme_color: "#ffc21f"
 og_alt: "A big red zoetrope disc on a blue table in a yellow studio, with the name Pranav Garg standing round it in white plaster letters caught mid-jump."
 modules: [discs, kit/three.min, kit/look, kit/geo, kit/shape, kit/letters, kit/strokes, kit/studio]
-pair: 39 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: slats # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [epilogue.woff2, krona-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

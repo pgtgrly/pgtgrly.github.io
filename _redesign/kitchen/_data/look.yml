@@ -2,6 +2,6 @@ kit: true
 early: js
 theme_color: "#0f0d0c"
 og_alt: "A black iron pan on a gas flame, seen from right above. PRANAV GARG is written in it in golden pancake batter."
-pair: 41 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: drop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [karla.woff2, young-serif-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

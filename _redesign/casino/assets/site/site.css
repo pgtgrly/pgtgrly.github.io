@@ -356,14 +356,7 @@ html:not(.lit) .hero::before {
 }
 html:not(.lit) .hero h1 {
   margin: 0;
-  font:
-    900 min(25svh, 21vw)/0.94 Rockwell,
-    'Rockwell Extra Bold',
-    'Roboto Slab',
-    'Bookman Old Style',
-    'URW Bookman',
-    Georgia,
-    serif;
+  font: 700 min(25svh, 21vw)/0.94 var(--head);
   letter-spacing: 0.01em;
   text-transform: uppercase;
   max-width: 5.6em;

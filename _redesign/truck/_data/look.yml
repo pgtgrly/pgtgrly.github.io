@@ -1,6 +1,6 @@
 kit: true
 theme_color: "#c9141b"
 og_alt: "Driving behind a painted goods truck. Its back is covered in peacocks, roses and little mirrors, and says Pranav Garg in hand-lettered signwriting."
-pair: 75 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: slide # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [enamel-700.woff2, enamel-400.woff2] # its own typeface: these files load first

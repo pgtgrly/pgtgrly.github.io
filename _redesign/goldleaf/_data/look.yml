@@ -1,6 +1,6 @@
 kit: true
 theme_color: "#e9dcc0"
 og_alt: "A page of an illuminated book: the name Pranav Garg in painted and gilded capitals standing on a road that gets wider the further away it is, under a sky of gold leaf."
-pair: 33 # which of the game’s word pairs it shows
+pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: sweep # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [grenze.woff2, grenze-gotisch.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
