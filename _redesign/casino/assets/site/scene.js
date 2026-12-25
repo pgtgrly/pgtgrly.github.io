@@ -163,7 +163,7 @@ const PAGE = {
   },
   wide: {
     bio: { at: 'name', x: -28, z: 0, w: 56, h: 9, px: 20, tall: 1.5, from: -1, to: 0.5 },
-    studio: { x: X(1) + 0.9, z: -1.6, w: 11.8, h: 10.6, px: 43, tall: 1.34 },
+    studio: { x: X(1) + 0.9, z: -2.75, w: 11.8, h: 10.6, px: 43, tall: 1.34 },
     job: { at: 'work', x: X(2) - 11.5, z: -14.8, w: 16.5, h: 8, px: 30, tall: 1.42 },
     writing: { x: X(3) - 12.6, z: -5.6, w: 14, h: 5, px: 33, tall: 1.4 },
     end: { x: X(4) - 13, z: -5.3, w: 12, h: 5.6, px: 35, tall: 1.7 },
