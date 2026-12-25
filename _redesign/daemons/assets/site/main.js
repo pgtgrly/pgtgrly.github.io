@@ -185,7 +185,7 @@ function size() {
     if (me === sized) {
       front.set(t, q, W, VH, lip, tall, low);
       // the first line stands above the letters, or beside them where the window is too low for that
-      const above = (VH - lip - t.last.h - t.first.h + 39 * q) * k > 84;
+      const above = (VH - lip - t.last.h - t.first.h + 39 * q) * k > 56;
       root.style.setProperty('--tip', above ? '17rem' : max(120, ((W - t.first.w) / 2) * k - 26) + 'px');
       note('letters');
       if (!calm) root.classList.add('ready');
