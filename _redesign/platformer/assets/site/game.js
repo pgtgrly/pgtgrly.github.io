@@ -9,6 +9,7 @@ import { makeLevel } from './level.js';
 import { addZones } from './zones.js';
 import { Route, Ledge } from './route.js';
 import { Hero } from './hero.js';
+import { apps } from './apps.js';
 
 const smooth = (k) => k * k * (3 - 2 * k);
 const root = document.documentElement,
@@ -177,18 +178,23 @@ export async function start(fonts) {
     if (b.lh) el.style.lineHeight = b.lh * 50 + 'px';
     boxes.push({ ...b, el, key: '' });
   }
-  const write = () => {
-    for (const b of boxes) {
+  // only what shows: the studio's other apps wait their turn, unseen
+  const shows = ({ parentElement: e }) =>
+    !e.closest('.one-by-one .app:not([data-on])') &&
+    (e.checkVisibility?.({ visibilityProperty: true }) ?? true);
+  const write = (some = boxes) => {
+    for (const b of some) {
       b.el.style.transform = 'none';
+      b.key = '';
       if (b.h) {
         let k = b.fs || (tall ? 37 : 26);
         while (b.el.offsetHeight > b.h * 50 && k > 17) b.el.style.setProperty('--fs', --k + 'px');
       }
       if (!b.d) {
-        b.d = new Drawing({ seed: 40 + boxes.indexOf(b) });
+        b.d = new Drawing({ seed: 40 + boxes.indexOf(b), max: b.el.querySelector('.apps') ? 9000 : 0 });
         b.d.boil = 0;
       }
-      const d = b.d;
+      const d = b.d.clear();
       d.z = b.z;
       const base = b.el.getBoundingClientRect(),
         R = document.createRange(),
@@ -197,7 +203,8 @@ export async function start(fonts) {
       b.h1 = base.height;
       b.words = [];
       const nodes = [];
-      while (walk.nextNode()) if (walk.currentNode.data.trim()) nodes.push(walk.currentNode);
+      while (walk.nextNode())
+        if (walk.currentNode.data.trim() && shows(walk.currentNode)) nodes.push(walk.currentNode);
       const X = (v) => b.x + (v - base.left) / 50,
         Y = (v) => b.y - (v - base.top) / 50;
       let order = 0;
@@ -233,7 +240,7 @@ export async function start(fonts) {
             asc = (c.height - fs * 1.16) / 2 + fs * 0.86,
             y = Y(c.top + asc);
           if (run && abs(run.y - y) > 0.05) under();
-          d.clock = order++ * 0.016 + (b.wait || 0);
+          d.clock = order++ * 0.016 + (b.wait || 0) + (b.from || 0);
           d.speed = 220;
           const word = { x0, x1, y, size, s: m[0] };
           b.words.push(word);
@@ -247,9 +254,16 @@ export async function start(fonts) {
         b.m.renderOrder = b.zone.i + 0.5;
         ink.add(b.m);
         b.zone.art.push(d);
-      }
+      } else d.send();
       b.zone.onwords?.(b, G);
     }
+  };
+  // another app: its words are written where the last one's were
+  apps.words = async () => {
+    const some = boxes.filter((b) => b.el.querySelector('.apps'));
+    for (const b of some) b.from = max(0, b.zone.seen || 0);
+    write(some);
+    if (still) settle();
   };
   // lay the real text exactly over the written text, through the same lens
   const v3 = V(),

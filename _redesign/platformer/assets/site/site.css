@@ -436,7 +436,7 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
   --exits-top: 9px;
   --exits-side: 502px;
   --exits-ink: rgb(38, 38, 44);
-  --exits-face: Hand, "Segoe Print", "Bradley Hand", "Comic Sans MS", Literata, Georgia, serif;
+  --exits-face: Hand, 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', Literata, Georgia, serif;
 }
 @media (max-width: 64rem) {
   :root {
