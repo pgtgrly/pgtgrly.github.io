@@ -4,7 +4,7 @@
 .front { overflow-x: clip; } .front ul { margin: 0; padding: 0; list-style: none; } .front a { font-weight: 700; text-decoration-thickness: .1em; } .front a:hover { text-decoration-thickness: .2em; }
 .stop { position: relative; min-height: 100vh; min-height: 100svh; padding: clamp(1.4rem, 5vw, 5.5rem); color: var(--ink); background: var(--paper); font-size: clamp(1.06rem, .62rem + .74vw, 1.75rem); line-height: 1.42; overflow: hidden; isolation: isolate; } .stop:focus { outline: none; }
 .stop > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: none; } .deep .stop > canvas { display: block; }
-.moves { display: none; } .deep .moves { display: revert; } .front h2 { font: 800 2.7em/1.02 var(--head); letter-spacing: -.045em; text-wrap: balance; } .front h3 { font: 800 1.55em/1.1 var(--head); letter-spacing: -.03em; } .copy > * + * { margin-top: .6em; }
+.moves { display: none; } .deep .moves { display: revert; } .front h2 { font: 800 2.7em/1.02 var(--head); letter-spacing: -.045em; text-wrap: balance; } .front .copy h2 + ul { margin-top: .62em; } .front h3 { font: 800 1.55em/1.1 var(--head); letter-spacing: -.03em; } .copy > * + * { margin-top: .6em; }
 .front button { font: inherit; font-weight: 750; font-size: .94em; background: var(--ink); color: var(--paper); border: 0; border-radius: 99em; padding: .42em 1.05em .46em; min-height: 2.5em; white-space: nowrap; } .front button:hover { box-shadow: 0 0 0 .18em var(--paper), 0 0 0 .3em var(--ink); }
 .odd { font-weight: 600; } .odd button { margin-left: .5em; } .odd button:first-child { margin-left: 0; } .say { min-height: 1.5em; font-weight: 600; font-variant-numeric: tabular-nums; } .row { display: flex; flex-wrap: wrap; gap: .3em 1.3em; }
 
