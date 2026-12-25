@@ -634,4 +634,11 @@ html:not(.js) .ports li {
     --exits-side: 337px;
   }
 }
+/* a phone held sideways: between the menu and "Sound" */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 13px;
+    --exits-side: 110px;
+  }
+}
 /* end */
