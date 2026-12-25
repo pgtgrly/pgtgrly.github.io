@@ -9,7 +9,7 @@
   --code-bg: #1d0d08;
   --code-ink: #f6dfb4;
   --body: 'Crimson Text', Georgia, serif;
-  --head: 'Playfair Display', Georgia, serif;
+  --head: 'Stardos Stencil', Georgia, serif;
   --head-w: 700;
 }
 .front {
@@ -73,7 +73,7 @@
 }
 .leaf h2 {
   font: 700 2.35em/1.02 var(--head);
-  letter-spacing: -0.012em;
+  letter-spacing: 0.005em;
   margin: 0 0 0.32em;
   color: #120502;
 }
@@ -102,17 +102,21 @@
   padding-top: calc(var(--pw, 860px) * 0.012);
 }
 .cut.name {
-  height: calc(var(--pw, 860px) * 0.374);
+  height: calc(var(--pw, 860px) * 0.34);
   margin: 0 calc(var(--pw, 860px) * -0.01);
 }
 .first .bio {
-  font: 700 1.42em/1.18 var(--head);
-  margin-top: 0.5em;
+  font: 700 1.3em/1.16 var(--head);
+  margin-top: 0.42em;
   max-width: 27em;
 }
-.first .how {
-  max-width: 38em;
-  margin-top: calc(var(--pw, 860px) * 0.014);
+/* what the scene says: a note in red pencil, not in print */
+.leaf .aside {
+  --aside-ink: #7d160c;
+  --aside-mark: #7d160c;
+  --aside-gap: 0.7em;
+  --aside-w: 96ch;
+  font-style: italic;
 }
 .js .day {
   position: relative;
@@ -135,64 +139,165 @@
   min-height: 0;
   padding-bottom: calc(var(--wh, 480px) * 1.25);
 }
-.studio {
-  display: grid;
-  grid-template-columns: 1.08fr 1fr;
-  gap: calc(var(--pw, 860px) * 0.032) 1.9em;
-  align-items: center;
-}
-.cut.mark {
-  height: calc(var(--pw, 860px) * 0.375);
-}
-.cut.mark svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.studio h2 {
-  font-size: 1.92em;
-}
-.maker {
-  align-self: start;
-}
-.maker p + p {
-  margin-top: 0.3em;
-}
-.after {
-  min-height: 1.5em;
-  font-style: italic;
-}
 .leaf h3 {
-  font: 700 1.62em/1.04 var(--head);
-  margin: 0 0 0.22em;
+  font: 700 1.42em/1.05 var(--head);
+  margin: 0 0 0.2em;
   color: #120502;
 }
-.say p + p {
-  margin-top: 0.2em;
-}
 .leaf button {
-  margin-top: 0.9em;
   font: 700 1em/1 var(--body);
   color: #210c06;
   background: none;
   border: 2px solid #210c06;
   border-radius: 3px;
-  padding: 0.62em 1em 0.66em;
+  padding: 0.5em 0.7em 0.54em;
+  white-space: nowrap;
 }
 .leaf button:hover {
   background: #210c06;
   color: #fbeccb;
 }
-.cut.tiles {
-  height: calc(var(--pw, 860px) * 0.135);
-  margin: 0 0 0 calc(var(--pw, 860px) * -0.02);
+/* the studio: its words printed above, and below them the moving picture, as wide as the paper */
+.studio {
+  display: grid;
+  position: relative;
+  grid-template: auto minmax(0, 1fr) / 6.7em 1.16fr 1fr;
+  gap: 0.6em 1.15em;
+  padding-inline: calc(var(--pw, 860px) * 0.03);
+  font-size: 0.95em;
+  line-height: 1.32;
 }
-.cut.penguin {
-  grid-column: 2;
-  height: calc(var(--wh, 480px) * 0.93);
-  width: calc(var(--pw, 860px) * 0.42);
-  margin-top: calc(var(--pw, 860px) * 0.03);
-  justify-self: center;
+.js .roll .studio {
+  height: calc(var(--wh, 480px) + var(--pw, 860px) * 0.3 - 10px);
+  min-height: 0;
+}
+.bomb {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.5em;
+}
+.maker h2 {
+  font-size: 1.4em;
+  margin: 0 0 0.2em;
+  white-space: nowrap;
+}
+.maker .lk {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.2em;
+}
+.label {
+  position: relative;
+  width: 6.3em;
+  aspect-ratio: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: sepia(0.28) brightness(0.93);
+}
+.label img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, #fff6, #fff0 40%, #3a120024 78%);
+}
+.label[data-state='gone'] {
+  visibility: hidden;
+}
+.label[data-state='mended'] {
+  rotate: -9deg;
+}
+/* two strips of gummed tape, now that there is a hole under it */
+.label[data-state='mended']::before {
+  content: '';
+  position: absolute;
+  inset: -11%;
+  background:
+    linear-gradient(#c79a5ae8, #b98a49e8) 4% 0/34% 13% no-repeat,
+    linear-gradient(#c79a5ae8, #b98a49e8) 97% 100%/36% 13% no-repeat;
+  z-index: 1;
+}
+.say {
+  --app-w: 0px;
+  --app-size: 1.9rem;
+  --app-dot: 0.5rem;
+  align-self: start;
+  padding-right: 0.9em; /* clear of the holes along the edge of the paper */
+}
+/* the arrows are the ends of two ivory keys, the dots are holes */
+.leaf .apps > .apps-nav {
+  margin: 0.35em 0 0;
+  gap: 0.15rem;
+  color: #210c06;
+}
+.leaf .apps > .apps-nav > [data-step] {
+  width: 1.7rem;
+  background: linear-gradient(#fff6e0, #ead6aa);
+  border-radius: 2px 2px 5px 5px;
+  box-shadow:
+    0 0 0 1.5px #210c06,
+    0 3px 0 1px #210c0677;
+}
+.leaf .apps > .apps-nav > [data-step]:hover {
+  background: #fffaf0;
+}
+.leaf .apps > .apps-nav > [data-step]:active {
+  transform: translateY(2px);
+}
+.leaf .apps > .apps-nav > .dot::before {
+  width: 0.42rem;
+  height: 0.9rem;
+  border-radius: 1rem;
+}
+.cut.stage {
+  position: relative;
+  grid-column: 1 / -1;
+  margin: 0 calc(var(--pw, 860px) * -0.03);
+}
+.js .cut.stage button {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.cut.stage [data-who='robot'] {
+  left: 5%;
+  width: 30%;
+}
+.cut.stage [data-who='dog'] {
+  right: 4%;
+  width: 34%;
+}
+.js .cut.stage svg {
+  display: none;
+}
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.js .hint.hint {
+  position: absolute;
+  left: calc(var(--pw, 860px) * 0.055);
+  bottom: calc(var(--pw, 860px) * 0.3 - 6em);
+}
+/* the button under the printed bomb is no wider than it */
+.bomb button {
+  font-size: 0.92em;
+  padding-inline: 0.5em;
 }
 .js .shot {
   position: fixed;
@@ -505,14 +610,6 @@
   .cut.name {
     height: calc(var(--pw) * 0.56);
   }
-  .day,
-  .studio {
-    grid-template-columns: 1fr;
-    gap: 1.6em;
-  }
-  .studio {
-    gap: 1.1em;
-  }
   .js .day {
     display: flex;
     flex-direction: column;
@@ -535,30 +632,64 @@
   .pic .cut {
     height: calc(var(--pw) * 1.08);
   }
-  .cut.mark {
-    height: min(calc(var(--pw) * 0.58), calc(var(--wh) * 0.44));
+  .js .roll .studio {
+    height: auto;
   }
-  .cut.tiles {
-    order: 0;
-    height: calc(var(--pw) * 0.2);
-    margin: 0 calc(var(--pw) * -0.025);
+  .studio {
+    grid-template: auto auto auto auto auto auto / 4.8em 1fr;
+    gap: 0.5em 0.9em;
+    padding-inline: calc(var(--pw) * 0.055);
+    font-size: 1em;
   }
-  .maker,
-  .say {
-    order: 1;
+  .js :is(.bomb, .maker, .maker .lk) {
+    display: contents;
   }
-  .cut.penguin {
-    order: 2;
-    grid-column: 1;
-    width: calc(var(--pw) * 0.62);
-    height: calc(var(--pw) * 0.78);
-    margin-top: calc(var(--pw) * 0.34);
+  .studio > * {
+    grid-column: 1 / -1;
+  }
+  .js .label {
+    grid-area: 1 / 1;
+    width: 100%;
+  }
+  .js .maker h2 {
+    grid-area: 1 / 2;
+    align-self: center;
+    white-space: normal;
+  }
+  .js .about {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .js .maker .lk a {
+    grid-area: 3 / 1 / 4 / 3;
+    place-self: center start;
+  }
+  .js .studio [data-do='fuse'] {
+    grid-area: 3 / 1 / 4 / 3;
+    place-self: center end;
+  }
+  .js .cut.stage {
+    grid-row: 4;
+    height: calc(var(--pw) * 0.52);
+    margin-inline: calc(var(--pw) * -0.055);
+  }
+  .js .say {
+    grid-row: 5;
+    padding-right: 0;
+  }
+  .js .studio [data-do='call'] {
+    grid-area: 5 / 1 / 6 / 3;
+    place-self: end;
+  }
+  .js .hint.hint {
+    position: relative;
+    inset: auto;
+    grid-row: 6;
   }
   .leaf h2 {
     font-size: 1.85em;
   }
-  .studio h2 {
-    font-size: 1.62em;
+  .maker h2 {
+    font-size: 1.55em;
   }
   .js .talks {
     padding: 6.5rem 1.25rem 1.5rem;
@@ -661,89 +792,183 @@
   .js .roll {
     transition: none;
   }
-  .js [data-do='play'],
-  .js .leaf [data-do='fuse'] {
+  .js [data-do='play'] {
     display: none;
   }
 }
-/* no piano: the roll laid out flat */
+/* no piano: the roll laid out flat on the wood, lamplight in the part that is cut, and a stretch of keys under it */
+.js .board-end {
+  display: none;
+}
 html:not(.js) .piano,
 html:not(.js) .keys,
 html:not(.js) .stops,
 html:not(.js) .leaf button,
-html:not(.js) .how,
-html:not(.js) .cut,
-html:not(.js) .after {
+html:not(.js) .leaf .aside,
+html:not(.js) .said,
+html:not(.js) .cut:not(.stage),
+html:not(.js) .pic,
+html:not(.js) .rewind {
   display: none;
 }
 html:not(.js) .front {
   background: #1a0a06 repeating-linear-gradient(91deg, #2a100966 0 3px, #0000 3px 11px);
 }
+html:not(.js) :is(.board, .slip, main) {
+  max-width: 56rem;
+  margin: 0 auto;
+}
 html:not(.js) .board {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1.8rem;
-  max-width: 56rem;
-  margin: 0 auto;
   padding: 1rem 1.6rem;
 }
 html:not(.js) .board .wide {
   display: inline;
 }
 html:not(.js) .front main {
-  max-width: 56rem;
-  margin: 0 auto;
+  position: relative;
   background:
     radial-gradient(circle at 50% 50%, #1a0a06 0 3.2px, #0000 3.8px) 0.55rem 0/1rem 1rem repeat-y,
     radial-gradient(circle at 50% 50%, #1a0a06 0 3.2px, #0000 3.8px) calc(100% - 0.55rem) 0/1rem 1rem repeat-y,
     linear-gradient(90deg, #d9bd86, #f1e0bb 12% 88%, #d9bd86);
   box-shadow: 0 0 60px #000;
-}
-html:not(.js) .front main {
   font: 400 1.14rem/1.42 var(--body);
   color: #1d0b06;
+}
+/* the brass bar */
+html:not(.js) .front main::before {
+  content: '';
+  position: absolute;
+  inset: 0 -0.7rem auto;
+  height: 0.8rem;
+  border-radius: 0.4rem;
+  background:
+    radial-gradient(circle, #160703 0 1.6px, #0000 2.2px) 0 50%/9px 9px repeat-x,
+    linear-gradient(#ffe9a8, #c98f2c 45%, #6d420f);
+  box-shadow: 0 3px 9px #0009;
 }
 html:not(.js) .paper {
   font-size: 1em;
 }
-html:not(.js) .say {
-  margin-top: 1.5rem;
-}
 html:not(.js) .leaf {
+  height: auto;
+  padding: 2.6rem clamp(1.8rem, 7vw, 4.4rem) 1.2rem;
+}
+html:not(.js) .leaf:not(.studio, .pic) {
   display: block;
-  padding: 2.4rem clamp(1.8rem, 7vw, 4.4rem) 1rem;
 }
-html:not(.js) .leaf + .leaf {
+html:not(.js) .leaf + .leaf:not(.pic) {
   border-top: 1px solid #a5855a88;
-}
-html:not(.js) .pic {
-  display: none;
-}
-html:not(.js) .leaf.shot {
-  border-top: 1px solid #a5855a88;
-}
-html:not(.js) .slip {
-  max-width: 56rem;
-  margin: 0 auto;
-  padding: 1.6rem 1rem 2.4rem;
-}
-html:not(.js) .rewind {
-  display: none;
 }
 html:not(.js) .leaf p {
   max-width: 34em;
 }
 html:not(.js) h1 {
-  font: 700 clamp(4.2rem, 19vw, 11.4rem)/0.86 var(--body);
-  letter-spacing: -0.05em;
+  margin: 0.2rem 0 1.2rem;
+  font: 700 clamp(3.7rem, 17.5vw, 10rem)/0.88 var(--head);
   text-transform: uppercase;
-  margin: 0 0 1.4rem -0.04em;
-  background:
-    radial-gradient(circle, #6e2408 0 45%, #0000 56%) 0 0/7px 7px,
-    #6e240844;
-  -webkit-background-clip: text;
-  background-clip: text;
   color: #0000;
+  background:
+    linear-gradient(#f1e0bb 0 1.5px, #0000 1.5px) 0 0/100% 1.35rem,
+    repeating-linear-gradient(90deg, #7c2a08 0 4px, #e9d2a2 4px 6px);
+  background-clip: text;
+}
+html:not(.js) .studio {
+  grid-template: auto auto auto auto / auto 1fr;
+  gap: 1.2rem 1.6rem;
+  padding-bottom: 0;
+  font-size: 1em;
+}
+html:not(.js) .label {
+  width: clamp(4.6rem, 20vw, 9rem);
+}
+html:not(.js) .maker h2 {
+  white-space: normal;
+}
+html:not(.js) .say {
+  grid-column: 1 / -1;
+}
+html:not(.js) .cut.stage {
+  height: auto;
+  margin: 0 calc(-1 * clamp(1.8rem, 7vw, 4.4rem));
+  padding: 1.6rem clamp(1rem, 6vw, 4rem) 1.1rem;
+  background: radial-gradient(ellipse at 50% 60%, #5c2208, #2a0d04 62%, #1a0803);
+  box-shadow: inset 0 0 22px #000;
+}
+.pair {
+  display: block;
+  width: 100%;
+}
+html:not(.js) .studio .board-end {
+  --key: clamp(1.9rem, 7.2vw, 3.2rem);
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  max-width: none;
+  height: calc(var(--key) * 3.4);
+  margin: -1.2rem calc(-1 * clamp(1.8rem, 7vw, 4.4rem)) 0;
+  padding-bottom: calc(var(--key) * 0.32);
+  background:
+    linear-gradient(#8e1410, #5a0a08) 0 0/100% 0.5rem no-repeat,
+    linear-gradient(
+        90deg,
+        #0000 10%,
+        #150c09 10% 18.4%,
+        #0000 18.4% 24.4%,
+        #150c09 24.4% 32.8%,
+        #0000 32.8% 52.8%,
+        #150c09 52.8% 61.2%,
+        #0000 61.2% 67.1%,
+        #150c09 67.1% 75.5%,
+        #0000 75.5% 81.4%,
+        #150c09 81.4% 89.8%,
+        #0000 89.8%
+      )
+      50% 0 / calc(var(--key) * 7) 58% repeat-x,
+    repeating-linear-gradient(90deg, #f3e7ca 0 calc(var(--key) - 2px), #7d5a35 0 var(--key)) 50% 0 /
+      calc(var(--key) * 7) 100%;
+}
+.board-end b {
+  display: grid;
+  place-items: center;
+  width: calc(var(--key) * 0.86);
+  height: calc(var(--key) * 0.86);
+  margin: 0 calc(var(--key) * 0.07);
+  border-radius: 4px;
+  background: #fffaf0;
+  color: #0d1640;
+  font: 700 calc(var(--key) * 0.6)/1 var(--head);
+  box-shadow: 0 3px 0 #b9a67f;
+}
+.board-end .late {
+  background: #f2a52b;
+}
+html:not(.js) .slip {
+  padding: 1.6rem 1rem 2.4rem;
+}
+@media (max-width: 700px) {
+  html:not(.js) {
+    --exits-top: 0.2rem;
+    --exits-side: 1.6rem;
+    --exits-ink: rgb(255, 250, 240);
+    --exits-halo: none;
+  }
+  html:not(.js) .board {
+    padding-top: 2.9rem;
+  }
+  html:not(.js) .studio {
+    display: block;
+  }
+  html:not(.js) .bomb {
+    float: left;
+    margin: 0 1rem 0.3rem 0;
+  }
+  html:not(.js) .say {
+    margin: 1.2rem 0;
+  }
 }
 /* inner pages: the end of the roll, still on the piano */
 .inner {
@@ -811,7 +1036,11 @@ html:not(.js) h1 {
     --exits-top: 11px;
     --exits-side: 103px;
     --exits-ink: rgb(20, 16, 13);
-    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+    --exits-chip: rgb(
+      222 188 128 / 0.92
+    ); /* a strip of the same paper, so nothing can shine through behind them */
+    --exits-pad: 0.35rem;
+    --exits-gap: 0.4rem;
   }
 }
 /* end */

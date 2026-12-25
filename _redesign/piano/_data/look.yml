@@ -1,9 +1,9 @@
 title: "Player piano"
-says: "A candlelit piano that plays a paper roll with the site punched into it." # both are for the page with all the worlds
+says: "A candlelit piano that plays a paper roll with the whole site punched into it." # both are for the page with all the worlds
 kit: true
 theme_color: "#140805"
 og_alt: "A player piano by candlelight. The name PRANAV GARG is punched through its paper roll and lamplight shows through the holes."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 54 # PI and PIANO
 apps: lift # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
-type: [crimson-text-400.woff2, crimson-text-700.woff2, playfair-display.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+type: [crimson-text-400.woff2, crimson-text-700.woff2, stardos-stencil-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [main, start, front, page, kit/shape, gl, faces, world, way, stage, duo, tiles, run, bang, hands, sound/sound, tune, apps, shaders/common, place, keys, roll, tape, bar, room, draw, pictures, figures, words, sound/voices, sound/theory, sound/score, changes, punch, shaders/room, shaders/act, shaders/keys, shaders/paper, shaders/candle, shaders/under, shaders/look, through, kit/strokes, marks, shaders/above, shaders/inside, shaders/lens, shaders/free]

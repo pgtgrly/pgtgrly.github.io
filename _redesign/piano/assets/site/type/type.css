@@ -24,10 +24,9 @@
   size-adjust: 114%;
 }
 @font-face {
-  font-family: 'Playfair Display';
-  src: url('/assets/site/type/playfair-display.woff2') format('woff2');
-  font-weight: 400 900;
+  font-family: 'Stardos Stencil';
+  src: url('/assets/site/type/stardos-stencil-700.woff2') format('woff2');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
-  size-adjust: 94%;
 }
