@@ -11,6 +11,8 @@ import { sights } from './sights.js';
 import { barges } from './barges.js';
 import { quay } from './quay.js';
 import { boats } from './boats.js';
+import { lots, reach } from './lots.js';
+import { thin } from './thin.js';
 export { S, row };
 
 export const RIVER = 560,
@@ -74,9 +76,9 @@ class Shapes {
         nor[k],
         nor[k + 1],
         nor[k + 2],
-        part ? part(pos[k], pos[k + 1], pos[k + 2]) : 0,
+        part ? part(pos[k], pos[k + 1], pos[k + 2], k / 3) : 0,
       );
-    this.list[name] = { first: this.i.length, count: idx.length, copies: [] };
+    this.list[name] = { first: this.i.length, count: idx.length, far: reach(pos), copies: [] };
     for (const k of idx) this.i.push(k + base);
   }
   // a grid of points wrapped round something: f(u, v) gives position and normal
@@ -96,7 +98,16 @@ class Shapes {
       for (let j = 0; j < nv; j++)
         for (let i = 0; i < nu; i++) {
           const a = b + j * (nu + 1) + i;
-          I.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1);
+          for (const t of [
+            [a, a + 1, a + nu + 1],
+            [a + 1, a + nu + 2, a + nu + 1],
+          ])
+            if (
+              t.every((p, i) =>
+                [0, 1, 2].some((c) => Math.abs(P[p * 3 + c] - P[t[(i + 1) % 3] * 3 + c]) > 1e-9),
+              )
+            )
+              I.push(...t);
         }
     }
     this.add(name, P, N, I);
@@ -122,14 +133,14 @@ export function world({ rich = true } = {}) {
       [0, 0, -1],
     ];
   const { wheel, POSE, person, kid } = meshes({ g, face });
-  for (const k in POSE) {
-    const [m, p] = person(k, rich ? 0.064 : 0.074);
+  // every body twice: as it is close by, and with fewer sides for the rows further on
+  const body = (k, [m, p]) => {
+    const s = thin(m, p, 300);
     g.add(k, m.pos, m.nor, m.idx, p);
-  }
-  {
-    const [m, p] = kid(rich ? 0.056 : 0.064);
-    g.add('kid', m.pos, m.nor, m.idx, p);
-  }
+    g.add(`${k}1`, s.pos, s.nor, s.idx, (x, y, z, i) => s.part[i]);
+  };
+  for (const k in POSE) body(k, person(k, rich ? 0.064 : 0.074));
+  body('kid', kid(rich ? 0.056 : 0.064));
   const { put, lamp, WARM, BULB, COLD, RED, bar } = hands({ g, r, lamps });
   ground({ g, put });
   const { B, onBridge } = streets({ r, wheel, put, lamp, WARM, RED, bar });
@@ -137,28 +148,21 @@ export function world({ rich = true } = {}) {
   barges({ r, put, lamp, RED, bar });
   quay({ r, crowd, put, lamp, BULB, COLD, bar, onBridge });
   boats({ g, put, lamp, BULB, bar, B });
-  const sets = [];
-  for (const k in g.list) {
-    const m = g.list[k],
-      one = (copies, part) => {
-        if (copies?.length)
-          sets.push({
-            name: k,
-            part,
-            first: m.first,
-            count: m.count,
-            n: copies.length / 16,
-            data: new Float32Array(copies),
-          });
-      };
-    const split = [[], [], []];
-    for (let i = 0; i < m.copies.length; i += 16) {
-      const c = m.copies.slice(i, i + 16),
-        z = c[11];
-      split[c[13] === 0.99 ? 1 : z < -20 ? 0 : z > 440 ? 2 : 1].push(c);
-    }
-    split.forEach((s, i) => one(s.flat(), i));
-  }
+  const sets = [],
+    one = (name, copies, end) => {
+      if (!copies.length) return;
+      const people = !!POSE[name] || name === 'kid',
+        { data, list } = lots(copies, people ? 'crowd' : name, g.list[name].far);
+      sets.push({
+        name,
+        people,
+        end,
+        data,
+        lots: list,
+        levels: [0, 1, 2].map((i) => g.list[name + (i || '')]),
+      });
+    };
+  for (const k in g.list) one(k, g.list[k].copies);
   // the people round us at the end stand on the flat, further along, behind a low rail. Until their own shapes arrive they borrow the plain ones
   {
     const kin = {};
@@ -170,16 +174,7 @@ export function world({ rich = true } = {}) {
           ...row(x, LAND + 1.52 * s, z - 0.09, 0.92, 0.92, 0.92, yaw, [S.person, id, 2.4, 0]),
         );
     }
-    for (const k in kin)
-      sets.push({
-        name: k,
-        end: 'plain',
-        part: 1,
-        first: g.list[k].first,
-        count: g.list[k].count,
-        n: kin[k].length / 16,
-        data: new Float32Array(kin[k]),
-      });
+    for (const k in kin) one(k, kin[k], 'plain');
   }
   return {
     stride: 28,

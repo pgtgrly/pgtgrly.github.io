@@ -2,6 +2,7 @@
 // Every burning shell is also a lamp: the ten brightest light the smoke, the stone, the faces and the barge in their own colour.
 import { CAM, VERT, FRAG } from './stars.js';
 import { world } from './city.js';
+import { lots, reach, sides, pick } from './lots.js';
 export const NL = 10;
 const FULL = `#version 300 es
 out vec2 uv; void main(){ uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.; gl_Position=vec4(uv*2.-1.,0.,1.); }`,
@@ -132,6 +133,8 @@ void main(){ vec2 n=uv*2.-1.,p=1./res; vec3 c=texture(pic,uv).rgb; float a=lu(te
   vec4 s=texture(smoke,uv); c=c*(1.-s.a)+s.rgb; vec3 gw=texture(glow,uv).rgb*.080; float gl=max(gw.r,max(gw.g,gw.b)); c+=texture(star,uv).rgb*(1.-s.a*.45)+gw*gl/(gl+.075); float k=smoothstep(-uInk.y,-uInk.z,n.y)*mix(1.,smoothstep(uSide.x,uSide.y,n.x),uSide.z); c*=mix(1.,uInk.x,k); c/=1.+max(c.r,max(c.g,c.b))*7.*k*step(uInk.x,.7); float cap=smoothstep(uTop,1.,n.y)*step(uInk.x,.7); c*=1.-.55*cap; c/=1.+max(c.r,max(c.g,c.b))*5.*cap;
   vec2 v=n*vec2(.80,.88); c*=1.-.30*dot(v,v)*.8; c=film(c*uInk.w); c+=(h2(gl_FragCoord.xy+fract(uWhen.y)*61.*(1.-still))-.5)*.018*(1.-.5*c.g); o=vec4(c,1.); }`;
 
+// so many pixels high and smaller, a shape can do with fewer sides, and with fewer still
+const STEPS = { ball: [34, 13], drum: [26], tube: [11], people: [560] };
 export class Sky {
   constructor(canvas, { soft = false, still = false, rich = true } = {}) {
     const gl = (this.gl = canvas.getContext('webgl2', {
@@ -226,11 +229,20 @@ export class Sky {
       n = data.length / 16,
       s = this.sets.find((q) => q.own === key);
     if (s) {
-      s.n = n;
+      s.lots[0].n = n;
       if (!n) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, s.buf);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-    } else if (n) this.sets.push({ ...this.set({ ...this.shapes[name], name, data, part: 1, n }), own: key });
+    } else if (n)
+      this.sets.push(
+        this.set({
+          name,
+          own: key,
+          data,
+          levels: [this.shapes[name]],
+          lots: [{ from: 0, n, always: true, size: Infinity, mid: [0, 0, 0], half: [0, 0, 0] }],
+        }),
+      );
   }
   // what stands on the raft: lists of copies, by shape
   props(sets) {
@@ -266,20 +278,11 @@ export class Sky {
     this.at(0, 3, 28, 0, 0);
     this.at(1, 3, 28, 12, 0);
     this.at(6, 1, 28, 24, 0);
-    const buf = this.buffer(s.data, gl.DYNAMIC_DRAW);
+    const { data, ...rest } = s,
+      buf = this.buffer(data, gl.DYNAMIC_DRAW);
     for (let i = 0; i < 4; i++) this.at(2 + i, 4, 64, i * 16, 1);
     gl.bindVertexArray(this.none);
-    return {
-      name: s.name,
-      first: s.first,
-      count: s.count,
-      n: s.n,
-      part: s.part,
-      end: s.end,
-      vao,
-      buf,
-      people: !s.end && /rest|film|high|point|near|awe|carry|cheer|kid/.test(s.name),
-    };
+    return { ...rest, vao, buf };
   }
   mesh(w) {
     const gl = this.gl,
@@ -296,22 +299,15 @@ export class Sky {
       this.met = true;
       return;
     }
-    const data = out[m.name];
-    if (data)
-      this.sets.push(
-        this.set(
-          {
-            name: m.name,
-            end: 'fine',
-            part: 1,
-            first: 0,
-            count: m.i.length,
-            n: data.length / 16,
-            data: new Float32Array(data),
-          },
-          ...this.mesh(m),
-        ),
-      );
+    if (!out[m.name]) return;
+    const far = reach(m.v.filter((_, i) => i % 7 < 3)),
+      { data, list } = lots(out[m.name], 'crowd', far);
+    this.sets.push(
+      this.set(
+        { name: m.name, end: 'fine', data, lots: list, levels: [{ first: 0, count: m.i.length }] },
+        ...this.mesh(m),
+      ),
+    );
   }
   build(w) {
     const gl = this.gl;
@@ -493,23 +489,30 @@ export class Sky {
         uFilm: [0.5 + 0.5 * this.film.lens[3], this.H / 2],
       },
     );
-    const F = this.axes[8],
-      skip = F > 0.68 && E[2] > -20 ? 0 : F < -0.68 && E[2] < 440 ? 2 : -1;
-    for (const q of this.sets) {
-      if (
-        !q.n ||
-        (q.people && !crowd) ||
-        q.part === skip ||
-        (q.end && q.end !== end) ||
-        (far && (q.name === 'tube' || (q.name === 'ball' && q.part === 1)))
-      )
-        continue;
-      const s = q,
-        n = far && flip && q.name === 'ball' ? q.n >> 1 : q.n;
+    // the river shows half as many pixels
+    const view = sides({
+      eye: E,
+      axes: this.axes,
+      lens: this.lens,
+      flip: flip ? -1 : 1,
+      high: flip ? this.H / 2 : this.H,
+    });
+    for (const s of this.sets) {
+      if ((s.end ? s.end !== end : s.people && !crowd) || (far && s.name === 'tube')) continue;
+      let list = s.lots;
+      if (far && s.name === 'ball') list = list.filter(({ mid }) => mid[2] < -20 || mid[2] > 440);
+      const runs = pick(list, view, s.people ? STEPS.people : STEPS[s.name] || []);
+      if (!runs.length) continue;
       gl.bindVertexArray(s.vao);
-      gl.drawElementsInstanced(gl.TRIANGLES, s.count, gl.UNSIGNED_INT, s.first * 4, n);
-      this.calls++;
-      this.tris += (s.count / 3) * n;
+      gl.bindBuffer(gl.ARRAY_BUFFER, s.buf);
+      for (const { from, n, level } of runs) {
+        const { first, count } = s.levels[level];
+        for (let i = 0; i < 4; i++)
+          gl.vertexAttribPointer(2 + i, 4, gl.FLOAT, false, 64, (from * 4 + i) * 16);
+        gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4, n);
+        this.calls++;
+        this.tris += (count / 3) * n;
+      }
     }
   }
   stars(list, cam, to) {

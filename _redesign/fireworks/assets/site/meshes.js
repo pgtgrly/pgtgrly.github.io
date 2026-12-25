@@ -26,56 +26,53 @@ function box(g, face) {
   }
   g.add('box', P, N, I);
 }
-// barrels, pipes, heads of trees, domes
+// barrels, pipes, heads of trees, domes. A shape with a number behind its name is the same with fewer sides, for far away
 function round(g) {
-  g.skin('drum', [
-    [
-      12,
+  const side = (nu, a, b) => [
+      nu,
       1,
       (u, v) => {
         const [c, s] = wheel(u);
         return [
-          [c * 0.5, v, s * 0.5],
-          [c, 0, s],
+          [c * a, v, s * a],
+          [c * b, 0, s * b],
         ];
       },
     ],
-    [
-      12,
-      1,
-      (u, v) => {
-        const [c, s] = wheel(u);
-        return [
-          [c * 0.5 * v, 1, s * 0.5 * v],
-          [0, 1, 0],
-        ];
-      },
-    ],
-  ]);
-  g.skin('tube', [
-    [
-      14,
-      1,
-      (u, v) => {
-        const [c, s] = wheel(u);
-        return [
-          [c * 0.5, v, s * 0.5],
-          [c, 0, s],
-        ];
-      },
-    ],
-    [
-      14,
+    lid = (nu, y, a, b = 0) => [
+      nu,
       1,
       (u, v) => {
         const [c, s] = wheel(u),
-          q = mix(0.5, 0.4, v);
+          q = mix(a, b, v);
         return [
-          [c * q, 1, s * q],
+          [c * q, y, s * q],
           [0, 1, 0],
         ];
       },
     ],
+    drum = (nu, r) => [side(nu, r, 1), lid(nu, 1, 0, r)],
+    ball = (nu, nv, r) => [
+      [
+        nu,
+        nv,
+        (u, v) => {
+          const [c, s] = wheel(u),
+            a = v * Math.PI,
+            q = Math.sin(a),
+            y = -Math.cos(a);
+          return [
+            [c * q * r, y * 0.5 + 0.5, s * q * r],
+            [c * q, y, s * q],
+          ];
+        },
+      ],
+    ];
+  g.skin('drum', drum(12, 0.5));
+  g.skin('drum1', drum(6, 0.525));
+  g.skin('tube', [
+    side(14, 0.5, 1),
+    lid(14, 1, 0.5, 0.4),
     [
       14,
       1,
@@ -87,34 +84,12 @@ function round(g) {
         ];
       },
     ],
-    [
-      14,
-      1,
-      (u, v) => {
-        const [c, s] = wheel(u);
-        return [
-          [c * 0.4 * v, 0.56, s * 0.4 * v],
-          [0, 1, 0],
-        ];
-      },
-    ],
+    lid(14, 0.56, 0, 0.4),
   ]);
-  g.skin('ball', [
-    [
-      8,
-      5,
-      (u, v) => {
-        const [c, s] = wheel(u),
-          a = v * Math.PI,
-          q = Math.sin(a),
-          y = -Math.cos(a);
-        return [
-          [c * q * 0.5, y * 0.5 + 0.5, s * q * 0.5],
-          [c * q, y, s * q],
-        ];
-      },
-    ],
-  ]);
+  g.skin('tube1', [side(6, 0.525, 1), lid(6, 0.79, 0, 0.525)]);
+  g.skin('ball', ball(8, 5, 0.5));
+  g.skin('ball1', ball(6, 4, 0.52));
+  g.skin('ball2', ball(5, 3, 0.55));
   g.skin('dome', [
     [
       20,
