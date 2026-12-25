@@ -1,5 +1,6 @@
 /* Buff stone, green water, and the shade of a flight of stairs that the words stand in. */
 :root {
+  --aside-mark: currentColor;
   --bg: #f6efe2;
   --ink: #2a1c14;
   --link: #8a3b16;
