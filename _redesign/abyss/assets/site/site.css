@@ -469,4 +469,11 @@ html:not(.js) .inner {
     --exits-side: 44px;
   }
 }
+/* a phone held sideways */
+@media (min-width: 35rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 4px;
+    --exits-side: calc(100vw - 271px);
+  }
+}
 /* end */
