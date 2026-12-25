@@ -7,6 +7,7 @@
 //     places: { sea: { what: 'sea', gain: 0.08 } },       steady background noises
 //     music: song({ … }),                                 see score.js; or { bpm, steps, play(step, when, band) { band.pluck(…) } }
 //     effects: { knock: (band, when, o) => band.tap(when, { what: 'wood', gain: o.gain }) },
+//     opens: { play: 'knock', wait: 1.5 },                 a noise that is heard first when the sound comes on; the music waits that long
 //   });
 //   sound.play('knock', { gain: 0.5, pan: -0.3 });       also: pitch, wait (seconds until it sounds), gap (least time between two)
 //   sound.mood(2);                                        where the visitor is; read it in `play` as band.mood
@@ -157,6 +158,7 @@ export class Sound {
     if (on) {
       if (!this.desk) this.#open(new AudioContext({ latencyHint: 'interactive' }));
       await this.desk.ctx.resume();
+      this.#hello();
       this.#run();
     } else this.#rest();
   }
@@ -216,6 +218,16 @@ export class Sound {
     out.gain.setTargetAtTime(this.#plan.level ?? 0.8, ctx.currentTime, 0.25);
     clearInterval(this.#timer);
     this.#timer = setInterval(() => this.#write(ctx.currentTime + LOOK), 40);
+  }
+  #hello() {
+    const { play, wait = 1 } = this.#plan.opens ?? {};
+    if (!play) return;
+    const { ctx, out } = this.desk;
+    const now = ctx.currentTime;
+    out.gain.cancelScheduledValues(now);
+    out.gain.setValueAtTime(this.#plan.level ?? 0.8, now); // at full strength at once: the start is the best of it
+    this.#effect(play, now + 0.03, { gain: 1, pan: 0, pitch: 1 });
+    this.next = Math.max(this.next, now + wait);
   }
   #rest() {
     clearInterval(this.#timer);
