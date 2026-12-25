@@ -8,9 +8,7 @@ import { tall, B, mis, real } from './stage.js';
 import { NOW } from './moods.js';
 import { eye } from './gaze.js';
 import { bang } from './bang.js';
-
-const M0 = new T.Matrix4();
-/* the word on the shelf: CAT and a lamp, or CATER and a penguin */
+import { guest } from './words.js';
 
 export const show = (n, on) => {
     for (const m of real[n] || []) m.visible = on;
@@ -23,23 +21,20 @@ export const show = (n, on) => {
       m.updateMatrixWorld();
     }
   };
+/* Which word it is. A guest of the game's own (the penguin) takes the lamp's place for as long as the longer one stands. */
+const penguin = guest === 'fizz';
 export function setWord() {
-  const P = B.plan;
-  for (let i = 0; i < 5; i++) {
-    const [x, y, z, r] = P.tileAt(i);
-    place('tile' + i, x, y, z, r);
-    show('tile' + i, i < 3 || state.wk > 0.02);
-    if (i > 2) place('tile' + i, x, y - P.tile * 0.5 * (1 - state.wk), z, r, Math.max(0.01, state.wk));
+  const P = B.plan,
+    k = penguin ? state.wk : 0;
+  show('lamp', k < 0.98);
+  if (penguin) {
+    show('fizz', k > 0.02);
+    place('fizz', P.lampAt[0], P.shelf, P.lampAt[2] + 0.02, -0.12, Math.max(0.01, k));
   }
-  show('lamp', state.wk < 0.98);
-  show('fizz', state.wk > 0.02);
-  place('fizz', P.lampAt[0], P.shelf, P.lampAt[2] + 0.02, -0.12, Math.max(0.01, state.wk));
-  mis.lamp
-    .copy(M0.makeTranslation(P.lampAt[0], P.shelf, P.lampAt[2]))
-    .multiply(M0.makeScale(1 - state.wk * 0.99, 1 - state.wk * 0.99, 1 - state.wk * 0.99))
-    .multiply(M0.makeTranslation(-P.lampAt[0], -P.shelf, -P.lampAt[2]));
-  U.uLit.value = 1 - state.wk;
+  about(mis.lamp, P.lampAt[0], P.shelf, P.lampAt[2], 1 - k * 0.99);
+  U.uLit.value = 1 - k;
   U.uLamp.value.set(...P.lampAt, 1);
+  U.uFly.value = state.wk * (1 - state.calmK); // the rug likes the longer word
   const b = !bang || bang.t < 1.1 || bang.t > 6.6;
   show('bomb', b);
   show('star', b);
@@ -108,7 +103,7 @@ export function things(dt) {
         : state.wk + Math.sign(state.word - state.wk) * Math.min(Math.abs(state.word - state.wk), dt * 1.5);
     setWord();
   }
-  if (state.word)
+  if (state.word && penguin)
     place(
       'fizz',
       P.lampAt[0],

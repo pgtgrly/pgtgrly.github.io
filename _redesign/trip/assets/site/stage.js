@@ -10,6 +10,7 @@ import { U, skin, speckle, BEHIND } from './skin.js';
 import { trails } from './trail.js';
 import { still, pin, V } from './page.js';
 import { setWord } from './things.js';
+import { tiles } from './words.js';
 
 export const canvas = document.querySelector('.stage'),
   $ = (s) => document.querySelector(s),
@@ -68,13 +69,12 @@ export const behind = new T.Mesh(
     depthTest: false,
   }),
 );
-const TINT = {
-  tile0: [0.8, 0.46, 0.07],
-  tile1: [0.88, 0.84, 0.74],
-  tile2: [0.8, 0.46, 0.07],
-  tile3: [0.88, 0.84, 0.74],
-  tile4: [0.8, 0.46, 0.07],
-};
+// whoever is in the room as well: the room is built again when a phone is turned, and they are not
+export const guests = [];
+// the letter tiles, by turns
+const GOLD = [0.8, 0.46, 0.07],
+  IVORY = [0.88, 0.84, 0.74],
+  tint = (name) => (/^tile\d*[13579]$/.test(name) ? IVORY : /^tile/.test(name) ? GOLD : undefined);
 export function build() {
   tall = innerWidth / innerHeight < 0.9;
   for (const m of meshes) {
@@ -91,7 +91,7 @@ export function build() {
   const P = B.plan;
   scene.add(behind);
   const add = (name, g, mat, own) => {
-    const m = new T.Mesh(g, skin(mat, { mis: (mis[name] ||= new T.Matrix4()), tint: TINT[name], own }));
+    const m = new T.Mesh(g, skin(mat, { mis: (mis[name] ||= new T.Matrix4()), tint: tint(name), own }));
     m.lit = m.material;
     m.frustumCulled = false;
     m.name = name;
@@ -132,6 +132,7 @@ export function build() {
   }
   U.uField.value = B.field;
   U.uLetters.value = B.letters;
+  U.uMany.value = Math.max(1, tiles.length);
   [U.uR.value, U.uG.value, U.uB.value] = bounce(B.boxes, 112);
   U.uRug.value.set(...P.rug);
   U.uPic.value.set(...P.picture);
@@ -176,8 +177,9 @@ export function shade() {
   sunCam.top = hi.y;
   sunCam.updateProjectionMatrix();
   U.uSunM.value.multiplyMatrices(sunCam.projectionMatrix, inv);
-  const was = meshes.map((m) => m.visible);
-  for (const m of meshes) {
+  const all = [...meshes, ...guests],
+    was = all.map((m) => m.visible);
+  for (const m of all) {
     m.material = m.lit.dark;
     if (!m.casts) m.visible = false;
   }
@@ -186,7 +188,7 @@ export function shade() {
   look.r.clear();
   look.r.render(scene, sunCam);
   look.r.setRenderTarget(null);
-  meshes.forEach((m, i) => {
+  all.forEach((m, i) => {
     m.material = m.lit;
     m.visible = was[i];
   });

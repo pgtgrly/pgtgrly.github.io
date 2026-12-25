@@ -3,6 +3,26 @@ import { sheet } from '../kit/geo.js';
 import { HW, ZB, WIN } from '../light.js';
 import { between, flat } from './blocks.js';
 
+// the television and the footstool
+const friends = (plan, S) => {
+  const [bx, bz, , b] = plan.botch,
+    [fx, fz, , f] = plan.fetch;
+  return [
+    S(
+      'botch',
+      [bx - 0.26 * b, 0.23 * b, bz - 0.16 * b],
+      [bx + 0.26 * b, 0.68 * b, bz + 0.18 * b],
+      [0.66, 0.26, 0.1],
+    ),
+    S(
+      'fetch',
+      [fx - 0.22 * f, 0.18 * f, fz - 0.22 * f],
+      [fx + 0.22 * f, 0.4 * f, fz + 0.26 * f],
+      [0.62, 0.33, 0.08],
+    ),
+  ];
+};
+
 export function solids({ plan, add, cloth, tx, tz, TH, SH, px, pz }) {
   {
     const zc = -1.52,
@@ -49,6 +69,7 @@ export function solids({ plan, add, cloth, tx, tz, TH, SH, px, pz }) {
         [0.05, 0.05, 0.06],
       ),
       S('cup', [tx + 0.16, TH, tz + 0.02], [tx + 0.32, TH + 0.08, tz + 0.18], [0.8, 0.75, 0.65]),
+      ...friends(plan, S),
       S('pot', [px - 0.15, 0, pz - 0.15], [px + 0.15, 0.3, pz + 0.15], [0.5, 0.2, 0.1]),
       S(
         'plant',
@@ -66,8 +87,8 @@ export function solids({ plan, add, cloth, tx, tz, TH, SH, px, pz }) {
       ),
       S(
         'tiles',
-        [plan.block - 0.08, SH, ZB + 0.07],
-        [plan.block + plan.pitch * 2.5, SH + plan.tile, ZB + 0.22],
+        [plan.letters[0], SH, ZB + 0.07],
+        [plan.letters[1], SH + (plan.tile ?? 0), ZB + 0.22],
         [0.8, 0.6, 0.25],
       ),
       S(

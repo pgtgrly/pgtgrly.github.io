@@ -14,8 +14,9 @@ export const PLAN = (tall) =>
         chair: [0.8, -1.02, -0.62],
         pot: [1.32, -2.02],
         rug: [0.12, -0.55, 1.12, 0.84],
-        block: -0.44,
-        pitch: 0.165,
+        letters: [-0.523, 0.335, 0.165], // from, to, and how far apart at most
+        botch: [-0.32, -1.78, 0.12, 0.8], // x, z, which way he faces, how big
+        fetch: [0.19, -1.44, -0.5, 0.9],
         lamp: 0.46,
         radio: -0.8,
         books: 5,
@@ -31,8 +32,9 @@ export const PLAN = (tall) =>
         chair: [1.02, -1.0, -0.62],
         pot: [1.86, -1.98],
         rug: [0.24, -0.74, 1.2, 0.8],
-        block: -0.34,
-        pitch: 0.172,
+        letters: [-0.426, 0.61, 0.172],
+        botch: [-0.24, -1.74, 0.06, 0.86],
+        fetch: [0.36, -1.44, -0.62, 1],
         lamp: 0.74,
         radio: -0.8,
         books: 1.08,

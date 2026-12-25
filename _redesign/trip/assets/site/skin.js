@@ -23,6 +23,12 @@ export const U = {
   uWarm: { value: 1 },
   uSea: { value: 0 },
   uEnd: { value: 0 },
+  uMany: { value: 1 }, // how many letters are drawn side by side in uLetters
+  uFly: { value: 0 }, // how much the rug would like to leave
+  uTv: { value: v4() },
+  uEyes: { value: v4(0, 0, 1, 0) },
+  uShown: { value: 0 },
+  uPict: { value: null },
   uBreath: { value: 0 },
   uTwist: { value: 0 },
   uLong: { value: 0 },
@@ -102,8 +108,8 @@ export function speckle(N = 256) {
 
 const F = (n) => Number(n).toFixed(4),
   SHARED = `precision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;precision highp sampler2DShadow;
-uniform float uT,uS,uInk,uFlow,uRun,uClimb,uGrow,uPour,uLace,uPuff,uLit,uWarm,uBreath,uTwist,uLong,uCurl,uRound,uOut,uSwim,uYaw,uSea,uEnd;uniform vec3 uEye,uPal[6],uObs[6];uniform vec4 uHot[4],uRing[6],uFace[4],uTurn[4],uRug,uPic,uFieldAt,uHub,uLamp;
-uniform sampler2D uField,uLetters,uFaceT,uNz;uniform sampler3D uR,uG,uB;uniform sampler2DShadow uSunT;uniform mat4 uSunM;
+uniform float uT,uS,uInk,uFlow,uRun,uClimb,uGrow,uPour,uLace,uPuff,uLit,uWarm,uBreath,uTwist,uLong,uCurl,uRound,uOut,uSwim,uYaw,uSea,uEnd,uMany,uFly,uShown;uniform vec3 uEye,uPal[6],uObs[6];uniform vec4 uHot[4],uRing[6],uFace[4],uTurn[4],uRug,uPic,uFieldAt,uHub,uLamp,uTv,uEyes;
+uniform sampler2D uPict,uField,uLetters,uFaceT,uNz;uniform sampler3D uR,uG,uB;uniform sampler2DShadow uSunT;uniform mat4 uSunM;
 const float HW=${F(HW)},HT=${F(HT)},ZB=${F(ZB)},ZF=${F(ZF)};const vec3 SUN=vec3(${SUN.map(F)});
 float heat(vec3 W){float h=0.;for(int i=0;i<4;i++){vec3 d=W-uHot[i].xyz;h+=uHot[i].w*exp(-dot(d,d)*1.9);}return h;}
 // curtains: folds, and the faces behind them. x is across the wall, y up; g is start, end and a number of its own
@@ -150,6 +156,9 @@ vec4 w=modelMatrix*vec4(p,1.);n=normalize(mat3(modelMatrix)*n);
 #ifdef CURTAIN
 {float m;w.x+=cloth(w.zy,aM,m);}
 #endif
+#ifdef RUG
+{vec2 e=abs(w.xz-uRug.xy)/uRug.zw;float k=smoothstep(.62,1.,max(e.x,e.y))*uFly;w.y+=k*(.05+.035*sin(uT*2.3+w.x*5.)+.03*sin(uT*1.7-w.z*6.));}
+#endif
 #ifdef PUFF
 w.xyz+=n*uPuff*(.5+.5*sin(uT*.95))*.035*smoothstep(.15,.5,w.y);
 #endif
@@ -173,6 +182,7 @@ vec3 rugC(float s,float st){float i=floor(s),f=s-i,w=clamp(fwidth(s)*1.2,.02,1.)
 float rugD(vec2 q){vec2 d=abs(q-uRug.xy)-uRug.zw;return length(max(d,0.))+min(max(d.x,d.y),0.);}
 float climb(vec3 W){float d=max(rugD(W.xz),0.);return uClimb*1.35-W.y-d*4.4+(nz(vec2(atan(W.z-uRug.y,W.x-uRug.x)*3.,W.y*4.)).r-.5)*.34*uClimb;}
 float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+${mat === 'screen' ? SCREEN : ''}
 void main(){vec3 W=vW,G=normalize(vN),N=G,V=normalize(uEye-W);float st=clamp(uS+heat(W)*uOwn,0.,1.2);vec3 c=uTint,glow=vec3(0.),thru=vec3(0.);float rough=.6,dull=1.,metal=0.,f0=.04,own=1.,cutS=0.,flatK=smoothstep(.45,1.05,st)*uInk;float I=0.;bool inked=false;
 {${surface}}
 vec3 E=irr(W+G*.06,N),S=sun(W,G,st)*max(dot(N,-SUN),0.);vec3 lp=uLamp.xyz-W;float ld=dot(lp,lp);vec3 LL=vec3(1.,.55,.22)*uLit*uLamp.w*(.35+.65*max(dot(N,lp)/sqrt(ld+1e-4),0.))/(ld*16.+.22);vec3 D=E+S+LL;
@@ -183,6 +193,19 @@ vec3 R=reflect(-V,N);float nv=max(dot(N,V),0.),fr=pow(1.-nv,5.)*(1.-rough*.75)*d
 {vec3 H=normalize(V-SUN);float a=max(rough*rough,.012),nh=max(dot(N,H),0.),d=nh*nh*(a*a-1.)+1.;col+=S*F*min(a*a/(3.14*d*d),40.)*.35;}
 col+=glow+thru*c;gl_FragColor=vec4(max(col,0.),1.);}`;
 
+/* corduroy: u counts along the cloth, X is the way across its ribs. The rug's pattern climbs up it */
+const CORDUROY = `float s=u/.0125,w=fwidth(s),rb=.5+.5*sin(s*6.2832);rb=mix(rb,.5,smoothstep(.35,.9,w));c=vec3(.62,.29,.035)*(.50+.62*rb)*(.86+.28*nz(W.xy*3.+W.z).r);N=normalize(N+X*cos(s*6.2832)*.35*(1.-smoothstep(.2,.7,w)));rough=.9;f0=.02;dull=0.;float ed=pow(1.-max(dot(G,V),0.),3.);c+=vec3(.25,.12,.03)*ed;
+{float f=climb(W);if(uClimb>.01&&f>-.06){float s=rugS(W);float k=smoothstep(0.,.02,f);c=mix(c,rugC(s,smoothstep(.45,1.,st))*(.7+.4*rb),k);c=mix(c,vec3(.95,.70,.30),smoothstep(.022,.0,abs(f))*.85);inked=k>.5;}}`;
+/* the television's glass. uTv: how warm it is, how far the picture has slipped, snow, the picture of an app (1 fills the glass, 0 sits in its corner).
+   uEyes: where they look, how open, how glad */
+const SCREEN = `
+float eyes(vec2 r){vec2 p=vec2(abs(r.x-uEyes.x*.3)-.37,r.y-uEyes.y*.2);vec2 d=abs(p)-vec2(mix(.15,.045,uEyes.z),.24*uEyes.z);float o=length(max(d,0.))+min(max(d.x,d.y),0.)-.055;vec2 h=p+vec2(0.,.12);float g=max(abs(length(h)-.2)-.055,-.03-h.y);return mix(o,g,uEyes.w);}
+vec3 tube(vec2 q,float st){vec2 r=q;r.y=mod(r.y+1.25+uTv.y*2.5,2.5)-1.25;r.x+=(uTv.z*.5+.02*st)*(nz(vec2(q.y*7.,uT*5.)).r-.5);
+float L=length(r);vec3 g=mix(vec3(.010,.055,.060),vec3(.035,.17,.165),smoothstep(1.5,.1,L));g=mix(g,bands(L*4.2-uFlow*2.4)*.42,max(smoothstep(.3,.7,st)*.75,smoothstep(.25,.9,uTv.w)));
+float big=smoothstep(0.,1.,uTv.w),z=mix(.40,1.15,big);vec2 c=mix(vec2(.74,-.66),vec2(0.),big),u=(r-c)/z*.5+.5;float mark=u.x<0.||u.y<0.||u.x>1.||u.y>1.?0.:texture2D(uPict,u).r*uShown;
+vec3 e;for(int i=0;i<3;i++){float d=eyes(r+vec2((float(i)-1.)*.022*(1.+2.*uTv.z),0.));e[i]=smoothstep(.02,-.02,d)+.35*exp(-max(d,0.)*9.);}
+g+=vec3(1.,.74,.36)*e*1.15*(1.-big);g=mix(g,vec3(1.,.90,.66)*mix(.45,1.2,big),mark);
+float bar=smoothstep(.10,.0,abs(r.y+1.25));g*=1.-.9*bar;return g;}`;
 /* one for each kind of thing: sets c, rough, N and so on. st is how strange it is right here */
 const SURF = {
   wall: `vec2 X=vT;vec4 a=nz(X*.8+vec2(uT*.018,0.)),b=nz(X*.55-vec2(0.,uT*.015)+5.);vec2 Q=X+(vec2(a.r,b.g)-.5)*.42*st*st;vec2 fu=(Q-uFieldAt.xy)/uFieldAt.zw,fc=clamp(fu,.004,.996);float e=-texture2D(uField,fc).r;e=length(vec2(max(e,0.),length((fu-fc)*uFieldAt.zw)))+min(e,0.);
@@ -208,8 +231,9 @@ if(m>.02){vec2 ce=vec2(floor(psi/.62),floor(z/1.15)),fr2=vec2(fract(psi/.62),fra
 {float f=climb(W);if(uClimb>.01&&f>-.05){float s=rugS(W);float k=smoothstep(0.,.02,f);c=mix(c,rugC(s,smoothstep(.42,.95,st))*(.62+.42*nz(W.xz*38.).r+.22*nz(W.xz*vec2(90.,82.)).g),k);rough=mix(rough,.95,k);dull=1.-k;N=normalize(mix(N,G,k));c=mix(c,vec3(.85,.62,.25),smoothstep(.02,.0,abs(f))*.8);}}
 flatK=r;if(uLace>.001){float l=fract(L*.5),z=uLace*.55*smoothstep(1.6,-.5,W.z);if(l<z)discard;}`,
   rug: `float s=rugS(W)-uFlow*smoothstep(.1,.5,st);inked=true;I=s;c=rugC(s,smoothstep(.42,.95,st));float bd=-rugD(W.xz);vec3 bc=mix(vec3(.10,.035,.02),vec3(.76,.62,.40),smoothstep(.0,.004,abs(bd-.075)-.012));c=mix(c,bc,(1.-smoothstep(.108,.112,bd))*(1.-smoothstep(.05,.5,st)));float pile=nz(W.xz*38.).r,p2=nz(W.xz*vec2(90.,82.)).g;c*=.62+.42*pile+.22*p2;N=normalize(N+vec3(pile-.5,0.,p2-.5)*.5);rough=.95;f0=.02;dull=0.;`,
-  cloth: `float cy=cos(uYaw),sy=sin(uYaw);vec3 X=vec3(cy,0.,-sy);float ax=abs(dot(G,X)),u=ax>.72?dot(W,vec3(sy,0.,cy)):dot(W,X);float s=u/.0125,w=fwidth(s),rb=.5+.5*sin(s*6.2832);rb=mix(rb,.5,smoothstep(.35,.9,w));c=vec3(.62,.29,.035)*(.50+.62*rb)*(.86+.28*nz(W.xy*3.+W.z).r);N=normalize(N+(ax>.72?vec3(sy,0.,cy):X)*cos(s*6.2832)*.35*(1.-smoothstep(.2,.7,w)));rough=.9;f0=.02;dull=0.;float ed=pow(1.-max(dot(G,V),0.),3.);c+=vec3(.25,.12,.03)*ed;
-{float f=climb(W);if(uClimb>.01&&f>-.06){float s=rugS(W);float k=smoothstep(0.,.02,f);c=mix(c,rugC(s,smoothstep(.45,1.,st))*(.7+.4*rb),k);c=mix(c,vec3(.95,.70,.30),smoothstep(.022,.0,abs(f))*.85);inked=k>.5;}}`,
+  cloth: `float cy=cos(uYaw),sy=sin(uYaw);vec3 X=vec3(cy,0.,-sy);float ax=abs(dot(G,X)),u=ax>.72?dot(W,vec3(sy,0.,cy)):dot(W,X);if(ax>.72)X=vec3(sy,0.,cy);${CORDUROY}`,
+  // the same cloth on something that walks about: its ribs are counted on the thing itself
+  cord: `float u=vT.x;vec3 X=normalize(dFdx(W)*dFdx(u)+dFdy(W)*dFdy(u)+vec3(1e-9));${CORDUROY}`,
   curtain: `float m,m1;vec2 q=W.zy;float e=.006,h=cloth(q,vM,m),hx=cloth(q+vec2(e,0.),vM,m1),hy=cloth(q+vec2(0.,e),vM,m1);N=normalize(vec3(1.,-(hx-h)/e,-(hy-h)/e));bool back=dot(V,vec3(1.,0.,0.))<0.;if(back)N=-N;G=N;float wv=nz(q*vec2(80.,70.)).r;c=vec3(.72,.42,.17)*(.86+.2*wv);float hem=smoothstep(.012,.008,abs(q.y-.12));c*=1.-.3*hem;rough=.88;f0=.02;dull=0.;
 float ws=max(win(q,vec4(${WIN[0].z0},${WIN[0].y0},${WIN[0].z1},${WIN[0].y1}),.13),win(q,vec4(${WIN[1].z0},${WIN[1].y0},${WIN[1].z1},${WIN[1].y1}),.13));float dep=clamp(h*9.+.55,.12,1.);thru=vec3(1.10,.86,.52)*ws*(.30+.75*dep)*uWarm*(1.-.35*m);c*=.78+.62*clamp(dot(N,normalize(vec3(.55,.45,.72))),0.,1.)+.25*m;I=h*24.+q.y*2.-uFlow;inked=true;float k=smoothstep(.45,1.,st)*uInk;float s=mix(h*30.,(h+.02)*26./max(.3,1.),1.)+q.y*1.2-uFlow*.8;c=mix(c,bands(s),k);flatK=k*.6;thru*=1.-.4*k;`,
   leaf: `float a=abs(vT.x),y=vT.y;if(dot(G,V)<0.){G=-G;N=G;}float mid=smoothstep(.055,.02,a*(1.2-y)),vs=y*8.5-a*2.2,vn=smoothstep(.09,.02,abs(fract(vs)-.5)*(1.+3.*a))*.6;c=mix(vec3(.030,.115,.030),vec3(.075,.215,.050),nz(vT*vec2(1.5,3.)+vL.y*9.).r);c*=.8+.5*fract(vL.y*17.);c=mix(c,vec3(.24,.36,.12),max(mid,vn*.45));N=normalize(N+vec3(0.,1.,0.)*(fract(vs)-.5)*.16);rough=.34;f0=.045;thru=vec3(.55,.85,.18)*sun(W,-SUN,st)*max(dot(-G,-SUN),0.)*.55;
@@ -217,12 +241,13 @@ float k=smoothstep(.14,.60,st+.25*step(0.,vL.x));float ed=1.-a;float s=min(ed*.9
   stem: `if(vT.y>-.5&&vT.y>uGrow)discard;c=vT.y<-.5?vec3(.10,.16,.05):vec3(.12,.20,.06);rough=.6;float s=vT.y*46.-uFlow*2.;if(vT.y>-.5){c=mix(c,bands(s),smoothstep(.2,.8,st));inked=true;}`,
   wood: `float gr=nz(vec2(vT.x*26.+W.y*3.,vT.y*1.6)).r,gf=nz(vec2(vT.x*110.,vT.y*6.)).g,ct=vT.x*22.+2.4*nz(vec2(vT.x*4.,vT.y*.9)).b;float rg=.5+.5*sin(ct*6.28);rg=mix(rg,.5,smoothstep(.2,.7,fwidth(ct)));c=mix(vec3(.125,.048,.018),vec3(.30,.135,.050),gr*.7+.3*rg)*(.8+.35*gf);rough=.26+.12*gr;f0=.05;{float m=smoothstep(.2,.8,st);float s=vT.x*26.+2.*nz(vec2(vT.x*3.,vT.y*1.2-uRun*.6)).r;vec3 wd=mix(vec3(.13,.045,.016),vec3(.52,.27,.11),smoothstep(.3,.7,fract(s)));c=mix(c,wd,m*.8);}
 {float f=climb(W);if(uClimb>.01&&f>-.05){float s=rugS(W);float k=smoothstep(0.,.02,f);c=mix(c,rugC(s,smoothstep(.45,1.,st)),k);rough=mix(rough,.85,k);inked=k>.5;}}`,
+  screen: `vec2 q=(vT-.5)*vec2(2.3,2.);vec3 g=tube(q,st);float n=fract(sin(dot(floor(q*vec2(44.,36.)),vec2(12.99,78.23))+floor(uT*18.)*1.7)*43758.55);g=mix(g,vec3(.62,.66,.60)*n,uTv.z*.8);float s=vT.y*88.,w=fwidth(s);g*=1.-.34*(.5+.5*sin(s*6.2832))*(1.-smoothstep(.3,.8,w));g*=smoothstep(1.55,.75,length(q*vec2(.92,1.)));c=vec3(.012,.016,.015);glow=g*uTv.x;rough=.07;f0=.055;inked=true;flatK=0.;`,
   gloss: `c=vC;rough=vM.x;metal=vM.y;glow=vC*vM.z;own=.75;`,
   plain: `c=vC*(.95+.08*nz(W.xz*3.+W.y*4.).r);rough=.42;f0=.045;`,
   ceil: `c=vec3(.80,.76,.66)*(.97+.05*nz(W.xz*7.).r);rough=.9;float r=length((W.xz-vec2(-.3,-.2))*vec2(1.,.9)),a=atan(W.z+.2,W.x+.3);float s=r*7.+.9*sin(a*6.+r*2.-uT*.2)*st-uFlow+1.4*nz(W.xz*.7+uT*.012).r*st;I=s;inked=true;float k=smoothstep(.28,.8,st);c=mix(c,bands(s),k);flatK=k*uInk;if(uLace>.001){float l=fract(s*.5),z=uLace*.72;if(l<z)discard;c*=.55+.45*smoothstep(0.,.05,l-z);}`,
   shade: `float r=fract(atan(W.x-uLamp.x,W.z-uLamp.z)*13.)-.5;c=vec3(.86,.72,.48);rough=.9;glow=vec3(1.5,.82,.34)*uLit*(.50+.35*smoothstep(.13,.0,abs(W.y-uLamp.y-.01)))*(.90+.2*abs(r));`,
   tea: `vec2 p=W.xz;c=vec3(.23,.07,.012);rough=.05;f0=.06;N=normalize(N+vec3(sin(p.x*160.+uT*1.9),0.,cos(p.y*140.-uT*1.6))*(.04+.2*st));`,
-  tile: `c=uTint;rough=.22;f0=.05;if(vT.x>-.5){float d=texture2D(uLetters,vec2(vT.x/5.,vT.y)).r,w=max(fwidth(d),.004);c=mix(c,vec3(.018,.045,.16),smoothstep(-w,w,d));}own=.35;`,
+  tile: `c=uTint;rough=.22;f0=.05;if(vT.x>-.5){float d=texture2D(uLetters,vec2(vT.x/uMany,vT.y)).r,w=max(fwidth(d),.004);c=mix(c,vec3(.018,.045,.16),smoothstep(-w,w,d));}own=.35;`,
   art: `vec2 p=vT;float hz=.46+.02*sin(uT*.3);vec3 sky=mix(vec3(.93,.62,.25),vec3(.60,.70,.62),smoothstep(hz,1.,p.y));float sd=length((p-vec2(.63,.66))*vec2(1.45,1.));sky=mix(sky,vec3(.90,.30,.07),smoothstep(.105,.10,sd));float hl=hz+.10+.07*sin(p.x*6.+1.)+.03*sin(p.x*15.);sky=mix(sky,vec3(.25,.33,.18),smoothstep(.004,-.004,p.y-hl));float hm=hz+.05+.05*sin(p.x*4.+3.);sky=mix(sky,vec3(.12,.22,.13),smoothstep(.004,-.004,p.y-hm));float dpt=(hz-p.y),ws=p.x*9.+1.6*nz(vec2(p.x*2.,p.y*3.+uT*(.04+.2*uPour))).r+3.*dpt*sin(uT*.5+p.x*5.);float wv=sin((p.y*46./(1.+dpt*3.))+1.3*sin(p.x*9.+uT*.7)+uT*(.6+uPour));vec3 sea=mix(vec3(.02,.20,.26),vec3(.05,.36,.40),.5+.5*wv);sea=mix(sea,vec3(.80,.78,.62),smoothstep(.82,.95,wv));vec3 fall=mix(mix(vec3(.02,.20,.26),vec3(.05,.36,.40),smoothstep(.3,.7,fract(ws*.5))),vec3(.80,.78,.62),smoothstep(.40,.47,abs(fract(ws)-.5))*.8);sea=mix(sea,fall,uPour*smoothstep(.1,.42,dpt));c=mix(sky,sea,smoothstep(.003,-.003,p.y-hz));c*=.9+.15*nz(p*30.).r;rough=.5;inked=true;flatK*=.2;`,
 };
 // the garden outside, out of focus, then something else
@@ -233,6 +258,7 @@ const DEF = {
   curtain: { CURTAIN: 1 },
   leaf: { LEAF: 1 },
   cloth: { PUFF: 1 },
+  rug: { RUG: 1 },
 };
 export function skin(mat, { mis = new T.Matrix4(), tint = [1, 1, 1], own = 1 } = {}) {
   const defines = { ...(DEF[mat] || {}) },

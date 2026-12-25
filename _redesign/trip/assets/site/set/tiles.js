@@ -1,13 +1,16 @@
-// The letters on the shelf, and the penguin.
+// The game's letters on the shelf, and its penguin.
 import * as T from '../kit/three.min.js';
 import { clamp } from '../kit/shape.js';
 import { at, ball, paint } from '../kit/geo.js';
+import { guest, tiles as word } from '../words.js';
 import { brick } from './blocks.js';
 
 export function tiles({ plan, things, SH, SZ }) {
-  {
-    // five rounded tiles in golden and white, letters in navy; the letters come from the same alphabet as the name
-    const w = plan.pitch * 0.885;
+  if (word.length) {
+    // rounded tiles in golden and white, letters in navy; the letters come from the same alphabet as the name
+    const [from, to, most] = plan.letters,
+      pitch = Math.min(most, (to - from) / word.length),
+      w = pitch * 0.885;
     plan.tile = w;
     const g = brick(w, w, w * 0.8, w * 0.16, 0.05),
       p = g.attributes.position,
@@ -15,16 +18,16 @@ export function tiles({ plan, things, SH, SZ }) {
       n = g.attributes.normal;
     for (let i = 0; i < p.count; i++)
       uv.setXY(i, n.getZ(i) > 0.55 ? p.getX(i) / w + 0.5 : -9, p.getY(i) / w + 0.5);
-    [...'CATER'].forEach((l, i) => {
+    word.forEach(({ i }) => {
       const h = g.clone(),
         a = h.attributes.uv;
       for (let k = 0; k < a.count; k++) if (a.getX(k) > -5) a.setX(k, clamp(a.getX(k), 0.02, 0.98) + i);
       things['tile' + i] = { tile: [h], solo: true };
     });
-    plan.tileAt = (i) => [plan.block + i * plan.pitch, SH + w / 2, SZ + 0.02, i % 2 ? 0.06 : -0.05];
+    plan.tileAt = (i) => [from + (i + 0.5) * pitch, SH + w / 2, SZ + 0.02, i % 2 ? 0.06 : -0.05];
   }
-  {
-    // Fizz
+  if (guest === 'fizz') {
+    // the game's own penguin, who comes and goes with it
     const E = (r, x, y, z, s, c, ro = 0.45, rx = 0, rz = 0) =>
         paint(at(ball(r, 28, 20), x, y, z, rx, 0, rz, s), c, ro),
       B = '#2f86d6',

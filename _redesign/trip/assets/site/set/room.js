@@ -10,6 +10,7 @@ import { table } from './table.js';
 import { shelf } from './shelf.js';
 import { fuse } from './fuse.js';
 import { tiles } from './tiles.js';
+import { tiles as word } from '../words.js';
 import { plant } from './plant.js';
 import { solids } from './solids.js';
 import './blocks.js';
@@ -32,7 +33,7 @@ export function furnish(tall) {
   tiles({ plan, things, SH, SZ });
   const { px, pz, leaves, leaf } = plant({ tall, plan, add });
   const { boxes } = solids({ plan, add, cloth, tx, tz, TH, SH, px, pz });
-  // how far every bit of wall is from a letter, and the five tile letters, as pictures of distance
+  // how far every bit of wall is from a letter, and the letters on the tiles, as pictures of distance
   const tex = (a, W, H) => {
       const d = new Uint16Array(W * H);
       for (let i = 0; i < d.length; i++) d[i] = half(a[i]);
@@ -42,8 +43,8 @@ export function furnish(tall) {
       return t;
     },
     G = field(
-      [...'CATER'].map((l, i) => [l, i + 0.21, 0.8, 0.58, 0.6, 0]),
-      { x0: 0, x1: 5, y0: 0, y1: 1, k: 96 },
+      word.map(({ letter }, i) => [letter, i + 0.21, 0.8, 0.58, 0.6, 0]),
+      { x0: 0, x1: Math.max(1, word.length), y0: 0, y1: 1, k: 96 },
     );
   for (const t of Object.values(things)) for (const k in t) if (k !== 'solo') t[k] = join(t[k]);
   return { plan, things, leaf, leaves, boxes, field: tex(F.a, F.W, F.H), letters: tex(G.a, G.W, G.H), F };

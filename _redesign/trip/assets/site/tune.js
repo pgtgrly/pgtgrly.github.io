@@ -39,6 +39,7 @@ export const plan = {
         in: [1, 2, 3, 4, 5, 6],
         pan: 0.5,
         play: (band, when, n) => {
+          plan.heard?.(); // the room draws a ring on the wallpaper for it
           band.pluck(when, { hz: n.hz, len: 1.6, gain: 0.17 * n.loud, bright: 1 });
           band.pan(-0.8).pluck(when + 0.29, { hz: n.hz, len: 1, gain: 0.05, bright: 0.6 });
         },
@@ -76,6 +77,51 @@ export const plan = {
     ],
   }),
   effects: {
+    touch: (band, when, o) =>
+      band.struck(when, { hz: 247 * o.pitch, len: 1.4, gain: 0.24 * o.gain, kind: 'glass' }),
+    click: (band, when, o) =>
+      [0, 0.05].forEach((d) => band.tap(when + d, { what: 'plastic', size: 0.8, gain: 0.3 * o.gain })),
+    // between two channels
+    snow: (band, when, o) => {
+      band.brush(when, { gain: 0.22 * o.gain, len: 0.45, hz: 2400 });
+      band.keys(when + 0.42, { hz: hz('D5'), len: 0.9, gain: 0.14 * o.gain });
+      band.keys(when + 0.56, { hz: hz('A5'), len: 1.2, gain: 0.12 * o.gain });
+    },
+    // a door stop, let go
+    boing: (band, when, o) =>
+      Array.from({ length: 13 }, (_, i) =>
+        band.pluck(when + i * 0.055, {
+          hz: 118 * (1 + 0.05 * (i % 2)),
+          len: 0.16,
+          gain: 0.4 * o.gain * 0.84 ** i,
+          bright: 0.9,
+        }),
+      ),
+    fuse: (band, when, o) => band.whoosh(when, { len: 1.15, gain: 0.12 * o.gain, from: 3200, to: 5200 }),
+    whoomp: (band, when, o) => {
+      band.duck(when, 0.2, 3.4);
+      band.boom(when, { gain: 0.6 * o.gain, len: 2.2 });
+      band.blown(when, {
+        hz: 294,
+        from: 73,
+        len: 1.9,
+        attack: 0.5,
+        release: 0.4,
+        gain: 0.2 * o.gain,
+        breath: 0.2,
+        vibrato: 30,
+      });
+      band.blown(when + 1.9, {
+        hz: 73,
+        from: 294,
+        len: 2.4,
+        attack: 0.1,
+        release: 1.2,
+        gain: 0.2 * o.gain,
+        breath: 0.2,
+        vibrato: 30,
+      });
+    },
     hello: (band, when, o) =>
       band.blown(when, {
         hz: hz('A5'),

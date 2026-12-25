@@ -2,11 +2,12 @@
 import { state } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { U } from './skin.js';
-import { noises } from './sound.js';
+import { Sound } from './sound/sound.js';
+import { plan } from './tune.js';
+import { apps } from './apps.js';
 import { root, q, slow, pin, KEEP } from './page.js';
 import {
   canvas,
-  $,
   acts,
   leaves,
   LAST,
@@ -29,18 +30,21 @@ import { eye, seen, gaze } from './gaze.js';
 import { curtains } from './curtains.js';
 import { bang, bangB, swap, boom } from './bang.js';
 import { things } from './things.js';
+import { letters } from './letters.js';
+import { channel, company } from './crew/company.js';
 import { point, poke, calmB, calmed } from './hands.js';
 
 behind.frustumCulled = false;
 behind.renderOrder = -10;
 
-/* sound, and the colour it makes on the wall */
-export const sound = noises($('[data-sound]'), (n) => {
+/* sound, and the colour it makes on the wall: some of the notes leave a ring on the wallpaper, round the radio */
+export const sound = new Sound(plan);
+plan.heard = () => {
   const P = B.plan,
-    r = U.uRing.value,
     i = state.ring++ % 6;
-  r[i].set(P.radio, P.shelf + 0.1, state.time, n % 6);
-});
+  U.uRing.value[i].set(P.radio, P.shelf + 0.1, state.time, i);
+};
+apps.on(({ app, d }) => channel(app, d));
 
 /* where the reader is */
 let pinned = pin || 0;
@@ -135,8 +139,10 @@ function tick(dt, shown = true) {
   curtains(dt);
   boom(dt);
   things(dt);
+  company(dt);
+  letters();
   words(go);
-  sound.at(NOW.s, state.u, state.calmK);
+  if (sound.at !== Math.round(state.u)) sound.mood(Math.round(state.u));
   if (shown) draw();
 }
 calmed();

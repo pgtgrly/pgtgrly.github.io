@@ -2,8 +2,8 @@ title: "Psychedelic room"
 says: "An ordinary sunlit room that slowly stops behaving, then settles back slightly wrong." # both are for the page with all the worlds
 kit: true
 theme_color: "#b9bd9f"
-og_alt: "A sunlit living room with an armchair, a low table and a plant. The name Pranav Garg stands on the back wall in fat enamelled letters, and the stripes of the wallpaper bend to follow them."
-modules: [trip, page, type, light, skin, trail, sound, words, kit/three.min, kit/look, kit/shape, kit/geo, kit/studio, scene, state, stage, moods, camera, gaze, curtains, things, bang, hands, face, set/room, set/plan, set/blocks, set/lettering, set/shell, set/drapes, set/seat, set/table, set/shelf, set/fuse, set/tiles, set/plant, set/solids]
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+og_alt: "A sunlit living room with an armchair, an old television and a plant. The name Pranav Garg stands on the back wall in fat enamelled letters, and the stripes of the wallpaper bend to follow them."
+modules: [trip, page, type, light, skin, trail, words, kit/three.min, kit/look, kit/shape, kit/geo, kit/studio, scene, state, stage, moods, camera, gaze, curtains, things, letters, bang, hands, face, tune, apps, changes, marks, sound/sound, sound/score, sound/theory, sound/voices, crew/company, crew/telly, crew/pouf, crew/picture, crew/wear, kit/mascot, kit/mascot-flat, set/room, set/plan, set/blocks, set/lettering, set/shell, set/drapes, set/seat, set/table, set/shelf, set/fuse, set/tiles, set/plant, set/solids]
+pair: 91 # which of the game’s word pairs it shows: CAR, CARPET
 apps: melt # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [outfit.woff2, caprasimo-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

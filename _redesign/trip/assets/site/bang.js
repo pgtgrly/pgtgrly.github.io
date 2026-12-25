@@ -12,7 +12,7 @@ export const bangB = document.querySelector('[data-bang]');
 bangB?.addEventListener('click', () => {
   if (bang) return;
   bang = { t: 0 };
-  sound.fuse();
+  sound.play('fuse');
   if (!state.live) {
     bang = { t: 9 };
     swap();
@@ -36,7 +36,7 @@ export function boom(dt) {
   const t = bang.t;
 
   if (w < 1.1 && t >= 1.1) {
-    sound.whoomp();
+    sound.play('whoomp');
     show('bomb', false);
     show('star', false);
     state.dirty = true;
