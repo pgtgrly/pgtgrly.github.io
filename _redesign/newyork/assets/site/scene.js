@@ -250,8 +250,10 @@ const plan = {
       if (!b) return [0, 0];
       const near = smooth(0.3, 0.06, Math.abs(b.stop - u)),
         t = Math.tan((w.cam.fov * Math.PI) / 360) * w.dist0,
-        r = b.reach / t / (w.W / w.H);
-      return [(-near * Math.max(0, r - 0.93)) / 2, 0];
+        r = b.reach / t / (w.W / w.H),
+        high = 0.5 + (w.cam.position.y - b.o[1]) / (2 * t);
+      // a board with a long list on it starts under the menu, not behind it
+      return [(-near * Math.max(0, r - 0.93)) / 2, near * Math.min(0, high - 66 / w.H)];
     }
     const l = clamp(1.25 - Math.abs(u - Math.round(u) - 0.08) * 2.6) * (Math.round(u) > 0 ? 0.17 : 0),
       b = w.boards?.list.find((b) => b.stop && Math.abs(b.stop - u) < 0.5);

@@ -42,7 +42,8 @@ const rounds = {
     await visit(b, `${now}/looks/${name}/`, how, fault, async (page) => {
       await page.waitForTimeout(1500);
       await screens(page, async (i) => {
-        for (const [kind, line] of await read(page, { desk })) fault(kind, line, `${what}, screen ${i + 1}`);
+        for (const [kind, line] of await read(page, { desk, passing: i > 0 }))
+          fault(kind, line, `${what}, screen ${i + 1}`);
       });
       // .live: a part that can only be used with the script, so it is right to leave it out here
       const hidden = await page.evaluate(() => {
@@ -101,8 +102,8 @@ const rounds = {
         await page.waitForTimeout(1200);
         await screens(
           page,
-          async () => {
-            for (const [kind, line] of await read(page, { desk })) quiet(kind, line);
+          async (i) => {
+            for (const [kind, line] of await read(page, { desk, passing: i > 0 })) quiet(kind, line);
           },
           2,
         );
@@ -122,8 +123,8 @@ async function shared(b, desk) {
     await visit(b, now + path, { size }, fault, async (page) => {
       await page.waitForTimeout(800);
       if (size === 'desktop') await names(page, fault);
-      await screens(page, async () => {
-        for (const [kind, what] of await read(page, { desk })) fault(kind, what);
+      await screens(page, async (i) => {
+        for (const [kind, what] of await read(page, { desk, passing: i > 0 })) fault(kind, what);
       });
     });
   }

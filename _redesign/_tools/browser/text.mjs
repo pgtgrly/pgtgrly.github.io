@@ -3,8 +3,9 @@ const SMALLEST = 13.5; // px
 const FAINT = 4.5; // how far text must stand out from what is behind it (WCAG AA)
 const FAINT_LARGE = 3; // the same for text over 24 px, or 18.5 px and bold
 
-// Runs in the page: one entry for every line of text in view.
-function lines() {
+// Runs in the page: one entry for every line of text in view. `passing`: the page is on its way down, and words
+// that are just going under a bar that stays where it is will come out again.
+function lines(passing) {
   const W = innerWidth,
     H = innerHeight,
     out = [],
@@ -48,6 +49,12 @@ function lines() {
     const by = Math.sqrt((r.width * r.height) / (e.offsetWidth * e.offsetHeight));
     return Math.abs(by - 1) < 0.02 ? 1 : by; // offsetWidth is a round number: that little says nothing
   };
+  const under = (e, x, ys) =>
+    ys.some((y) => {
+      let a = document.elementFromPoint(x, y);
+      while (a && !/fixed|sticky/.test(getComputedStyle(a).position)) a = a.parentElement;
+      return a && !a.contains(e);
+    });
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const ids = new Map();
   for (let t; (t = texts.nextNode()); ) {
@@ -67,6 +74,7 @@ function lines() {
       const [left, right] = [Math.max(q.left, strip[0]), Math.min(q.right, strip[1])];
       if (right - left < 3 || q.bottom < box[1] + 2 || q.top > box[3] - 2 || left >= box[2] || right <= box[0])
         continue;
+      if (passing && under(e, (left + right) / 2, [q.top + 1, (q.top + q.bottom) / 2, q.bottom - 1])) continue;
       out.push({
         id: ids.get(e),
         says: t.data.trim().replace(/\s+/g, ' ').slice(0, 40),
@@ -104,8 +112,12 @@ function covers(a, b) {
 }
 
 // Runs in the page: buttons and links that lie partly under another one, so that a press goes to the wrong one.
-function buried() {
+function buried(passing) {
   const says = (e) => (e.ariaLabel || e.textContent).trim().replace(/\s+/g, ' ').slice(0, 40);
+  const stays = (a) => {
+    while (a && !/fixed|sticky/.test(getComputedStyle(a).position)) a = a.parentElement;
+    return a;
+  };
   const out = [];
   for (const e of document.querySelectorAll('a[href], button')) {
     const r = e.getClientRects()[0];
@@ -115,6 +127,7 @@ function buried() {
         .elementFromPoint(r.left + r.width * along, r.top + r.height / 2)
         ?.closest('a[href], button');
       if (!top || top === e || top.contains(e) || e.contains(top)) continue;
+      if (passing && stays(top) && !stays(top).contains(e)) continue;
       out.push(`“${says(top)}” covers part of “${says(e)}”`);
       break;
     }
@@ -192,9 +205,9 @@ async function faint(page, desk, all) {
 }
 
 // Everything that is wrong with the text on the screen right now.
-export async function read(page, { desk, only = null } = {}) {
-  const all = await page.evaluate(lines),
-    overlap = await page.evaluate(buried),
+export async function read(page, { desk, only = null, passing = false } = {}) {
+  const all = await page.evaluate(lines, passing),
+    overlap = await page.evaluate(buried, passing),
     out = { 'cut off': all.flatMap(cutOff), overlap, 'text size': [], contrast: [], sideways: [] };
   all.forEach((a, i) => {
     for (const b of all.slice(i + 1))
