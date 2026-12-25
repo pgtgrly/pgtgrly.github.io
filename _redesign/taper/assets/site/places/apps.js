@@ -1,0 +1,212 @@
+// The sixth table: a mould. For every app it closes, wax is poured in, and it opens again on that app's picture, which is a candle.
+import * as T from '../kit/three.min.js';
+import { apps } from '../apps.js';
+import { Half, mapOf } from '../mould.js';
+import { $, calm, clamp, smooth } from '../page.js';
+import { dish, metal } from '../stuff.js';
+import { wax } from '../wax/matter.js';
+import { Place } from './place.js';
+
+const KINDS = {
+  wide: {
+    rise: 5.4,
+    front: 3.8,
+    frame: { at: [0, 2.15, 1.6], pitch: 8, wide: 9.4, high: 5.4, blur: 0.5 },
+    text: [-4.2, 3.95, 3.9],
+    aside: [-3.5, -0.12, 3.2],
+    x: 1.25,
+    size: 2.3,
+    open: 2.05,
+    small: { x: -1.75, z: 2.2, r: 0.17, tall: 0.95 },
+  },
+  tall: {
+    rise: 9,
+    front: 3.4,
+    frame: { at: [0, 3.8, 1.5], pitch: 8, wide: 4.2, high: 8.5, blur: 0.46 },
+    text: [-1.82, 6.75, 3.6],
+    aside: [-1.6, -0.3, 2.6],
+    x: -0.35,
+    size: 2.1,
+    open: 1.95,
+    small: { x: -1.62, z: 2.6, r: 0.12, tall: 0.5 },
+  },
+};
+const Z = 1.2; // how far in front of the step behind it the mould stands
+const EDGE = 0.36; // iron round the picture
+const DEEP = 0.24;
+const THICK = 0.4; // the candle
+const [SHUT, POUR, SET, OPEN] = [0.55, 1.0, 0.25, 0.75]; // seconds that each part takes
+
+export class Apps extends Place {
+  constructor(world) {
+    super(world, 'apps');
+    this.set = KINDS[this.kind];
+    this.frame = this.set.frame;
+    this.key = 14;
+    this.gate = 1; // how far the mould is open
+    this.t = null;
+  }
+  plan() {
+    this.rise = this.set.rise;
+    this.front = this.set.front;
+  }
+  build() {
+    const { set, group } = this;
+    const [tx, ty, tw] = set.text;
+    this.pin($('[data-pin="app"]'), tw, [tx, ty, 0.02]);
+    const [ax, ay, aw] = set.aside;
+    this.pin($('.aside', this.el), aw, [ax, ay, this.front + 0.01]);
+    const iron = metal([0.2, 0.17, 0.15], 0.34);
+    const [w, h] = [set.size + EDGE * 2, set.size + EDGE * 1.7];
+    this.back = new Half(w, h, DEEP, iron);
+    this.back.group.position.set(set.x, 0, Z);
+    this.lid = new Half(w, h, DEEP, iron);
+    // the lid turns round its right side
+    this.hinge = new T.Group();
+    this.hinge.position.set(set.x + w / 2 + 0.02, 0, Z + 0.02);
+    this.lid.group.position.x = -w / 2 - 0.02;
+    this.lid.group.rotation.y = Math.PI;
+    this.hinge.add(this.lid.group);
+    group.add(this.back.group, this.hinge);
+    for (const y of [0.2, 0.8]) {
+      const knuckle = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.34, 18), metal());
+      knuckle.position.set(set.x + w / 2 + 0.03, h * y, Z + 0.01);
+      group.add(knuckle);
+    }
+    this.top = h;
+    // what is poured: a thin stream from somewhere above
+    this.stream = new T.Mesh(new T.CylinderGeometry(0.035, 0.022, 1, 14, 10), wax({ glow: 1.6, rough: 0.1 }));
+    this.stream.visible = false;
+    group.add(this.stream);
+    this.cast(apps.app);
+    this.stub(set.small);
+    this.off?.();
+    this.off = apps.on(({ app }) => this.change(app));
+  }
+  // a candle to work by, which burns while the mould is shut
+  stub({ x, z, r, tall }) {
+    const plate = dish(r);
+    plate.position.set(x, 0, z);
+    this.group.add(plate);
+    this.small = this.candle(
+      'work',
+      { shape: 'round', r, tall, cell: 0.026, seed: 61, low: 0.3, fresh: 0.05, runs: 10, fat: 0.8 },
+      [x, 0.02, z],
+      { give: 2.6, size: 0.9, from: 0.9 },
+    );
+  }
+  cast(app) {
+    if (!app) return;
+    const { set, world } = this;
+    const map = mapOf(app, set.size);
+    this.back.cut(map);
+    this.lid.cut(map, true);
+    const old = this.picture;
+    if (old) {
+      this.group.remove(old.mesh);
+      old.lump.drop();
+      for (const f of old.burning) f.size = f.light = 0;
+      this.candles.splice(this.candles.indexOf(old), 1);
+    }
+    this.count = (this.count ?? 0) + 1;
+    const spec = {
+      shape: 'map',
+      held: true,
+      map,
+      tall: map.top,
+      thick: THICK,
+      cell: world.tall ? 0.03 : 0.028,
+      seed: 12 + this.count,
+      low: 0.5,
+      fresh: 0.05,
+      runs: 15,
+    };
+    this.picture = this.candle(`picture ${this.count}`, spec, [set.x, 0.02, Z + 0.04], {
+      give: 1.25,
+      from: old ? null : 0.93,
+    });
+    this.app = app;
+  }
+  // a new app: close (from wherever the lid is), pour, wait, open
+  change(app) {
+    this.goal1 = app;
+    if (calm() || !this.near) {
+      this.cast(app);
+      this.goal1 = null;
+      return;
+    }
+    if (this.t === null || this.t > SHUT + POUR + SET) this.t = SHUT * (1 - this.gate);
+    else if (this.t > SHUT) this.t = SHUT;
+  }
+  goal() {
+    const f = this.picture?.burning.find((b) => b.size > 0);
+    return f ? [f.x, f.y, f.z] : [this.o.x + this.set.x, this.o.y + 2, this.o.z + Z];
+  }
+  streams() {
+    const x = this.set.x;
+    return [
+      { x, long: 1 },
+      { x: x - 0.5, long: 0.5, born: 0.1, lasts: 0.8 },
+      { x: x + 0.45, long: 0.25, born: 0.2, lasts: 0.6, fat: 0.07 },
+    ];
+  }
+  tap(x, y) {
+    if (Math.abs(x - this.set.x) > this.set.size / 2 + EDGE || y - this.o.y > this.top || y < this.o.y)
+      return false;
+    if (apps.list.length < 2) return false;
+    apps.next();
+    return true;
+  }
+  step(part, dt, time) {
+    this.near = part.come > 0.6 && part.go < 0.4 && part.seen;
+    const { set, stream, picture } = this;
+    if (this.t !== null) this.move(dt);
+    this.gate =
+      this.t === null
+        ? 1
+        : this.t < SHUT
+          ? 1 - smooth(0, SHUT, this.t)
+          : smooth(SHUT + POUR + SET, SHUT + POUR + SET + OPEN, this.t);
+    this.hinge.rotation.y = set.open * this.gate;
+    const pouring =
+      this.t === null
+        ? 0
+        : smooth(SHUT, SHUT + 0.2, this.t) * (1 - smooth(SHUT + POUR - 0.15, SHUT + POUR, this.t));
+    stream.visible = pouring > 0;
+    if (stream.visible) {
+      const from = this.top + 3.2;
+      const end = this.t < SHUT + POUR / 2 ? from - (from - this.top * 0.9) * pouring : this.top * 0.9;
+      const top = this.t < SHUT + POUR / 2 ? from : from - (from - end) * (1 - pouring);
+      stream.scale.y = Math.max(0.01, top - end);
+      stream.position.set(set.x + 0.012 * Math.sin(time * 5), (top + end) / 2, Z + 0.02);
+      stream.material.own.uWick.value[0].set(
+        this.o.x + set.x,
+        this.o.y + this.top + 0.5,
+        this.o.z + Z + 0.1,
+        1.1,
+      );
+    }
+    this.small.lump.want = clamp(0.04 + 0.3 * part.read + 0.3 * part.go);
+    this.tend(this.small, part, time);
+    if (!picture) return;
+    picture.mesh.visible = this.gate > 0.02;
+    // it only burns once it is out
+    picture.ready = this.t === null ? 1 : smooth(0.75, 0.95, this.gate);
+    picture.lump.want = clamp(0.02 + 0.3 * part.read + 0.25 * part.go);
+    this.tend(picture, part, time);
+  }
+  move(dt) {
+    const before = this.t;
+    this.t += dt;
+    const past = (at) => before < at && this.t >= at;
+    const side = this.world.side(this.set.x);
+    if (past(SHUT)) {
+      this.world.sound('shut', side);
+      if (this.goal1) this.cast(this.goal1);
+      this.goal1 = null;
+      this.world.sound('pour', side);
+    }
+    if (past(SHUT + POUR + SET)) this.world.sound('open', side);
+    if (this.t > SHUT + POUR + SET + OPEN) this.t = null;
+  }
+}

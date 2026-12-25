@@ -1,0 +1,22 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Brygada 1918';
+  src: url('/assets/site/type/brygada-1918.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Brygada 1918';
+  src: url('/assets/site/type/brygada-1918-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Corben';
+  src: url('/assets/site/type/corben-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
