@@ -69,7 +69,7 @@ head = head.replace(css, '''{% if page.look %}<meta name="theme-color" content="
 {% elsif page.pick != false %}{% include pick.html %}
 <noscript><link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css"></noscript>
 {% endif %}'''); head = head.replace('{% include telemetry.html %}', "{% unless page.url == '/' or page.url == '/index.html' %}{% include telemetry.html %}{% endunless %}") # the front page hands over to a design, which counts the visit
-assert head.count('/assets/site/type/') == 2; head = head.replace('/assets/site/type/', '/looks/{{ page.look.name }}/type/'); assert '/assets/site/' not in head, head
+assert head.count('/assets/site/type/') == 2; head = head.replace('/assets/site/type/', '/looks/{{ page.look.name }}/type/').replace('/assets/site/sound/', '/looks/sound/').replace('/assets/site/tune.js', '/looks/{{ page.look.name }}/tune.js'); assert '/assets/site/' not in head, head
 put('_includes/site-head.html', FIND + head)
 for f in ('_layouts/post.html', 'blog/index.html', '404.html'):
     s = words(read(f'{B}/{f}')); assert '{% include inner-top.html %}' in s and '{% include inner-end.html %}' in s

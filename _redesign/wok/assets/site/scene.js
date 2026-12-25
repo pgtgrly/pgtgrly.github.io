@@ -131,7 +131,7 @@ function size() {
     h = innerHeight;
   if (!w || !h) return false;
   const dpr = Math.min(devicePixelRatio || 1, 2) * scale;
-  phone = w / h < 0.8;
+  phone = w / h <= 0.8;
   gl.setPixelRatio(1);
   gl.setSize(Math.round(w * dpr), Math.round(h * dpr), false);
   lens.size(Math.round(w * dpr), Math.round(h * dpr));

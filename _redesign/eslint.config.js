@@ -10,7 +10,7 @@ export default [
     rules: {
       // a missing canvas or a blocked store is not worth a message, only a fallback
       'no-empty': ['error', { allowEmptyCatch: true }],
-      'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
+      'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', ignoreRestSiblings: true, varsIgnorePattern: '^_$' }],
     },
   },
 ];
