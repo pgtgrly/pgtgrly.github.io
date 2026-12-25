@@ -1,8 +1,9 @@
 title: "Old television"
-says: "Nine live programmes in a dark room, with a cat on top." # both are for the page with all the worlds
+says: "Eight live programmes in a dark room, with a robot dog asleep on top." # both are for the page with all the worlds
 kit: true
 theme_color: "#0b0a10"
-og_alt: "An old television in a dark living room, a ginger cat asleep on top of it. The screen shows a station ident: PRANAV GARG in chrome letters."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+og_alt: "An old television in a dark living room, a small robot dog asleep on top of it with his tail over the picture. The screen shows a station ident: PRANAV GARG in chrome letters."
+pair: 15
 apps: slip # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [barlow-400.woff2, barlow-700.woff2, unica-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [main, faces, sound/sound, tune, gl, place, shaders/look, room, tube, programmes, evening, dial, show, dog, hands, sound/voices, sound/theory, sound/score, shaders/common, kit/shape, shaders/bake, shaders/cable, shaders/shows/ident, shaders/shows/weather, shaders/shows/whale, shaders/shows/text, shaders/shows/snow, shaders/shows/card, shaders/picture, shaders/puppets/stage, apps, letters, words, shaders/dog, shaders/things, shaders/puppets/solid, shaders/puppets/paint, changes, kit/strokes, marks]

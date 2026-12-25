@@ -65,7 +65,7 @@
 }
 /* on the glass */
 .js.lit .front main {
-  height: calc(90svh * 8.9 + 10svh);
+  height: calc(90svh * 10.6 + 10svh); /* the lengths in dial.js, and 0.9 of a channel to switch off */
 }
 .js .air {
   position: fixed;
@@ -101,7 +101,7 @@
 .js:not(.lit) .air {
   opacity: 0;
 }
-.air.on::after {
+.air.on:not(.toon)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -143,8 +143,76 @@
 .air h3 span {
   color: #ffe45c;
 }
+/* the studio's words stand beside the puppets, on their own side of the picture */
 .js .toon {
-  font-size: calc(var(--sw) * 0.032);
+  width: calc(var(--sw) * 0.455);
+  overflow: visible;
+  padding-right: 0;
+  font-size: max(0.86rem, calc(var(--sw) * 0.0212));
+  gap: 0.42em;
+  border-radius: 0;
+}
+.js .toon h2:not(.vh) {
+  margin-bottom: 0.1em;
+}
+.js .toon h2 span {
+  font-size: 1.56em;
+  line-height: 1.22;
+  white-space: nowrap;
+}
+.js .toon h3 {
+  margin: 0.2em 0 0.24em;
+}
+.js .toon h3 span {
+  font-size: 1.4em;
+}
+.toon .app p + p {
+  margin-top: 0.36em;
+}
+.toon .light,
+.toon .pair {
+  display: none;
+}
+/* the little eye before a note is on a caption box of its own */
+.air > .aside > span::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -0.12em auto auto -0.3em;
+  width: 1.9em;
+  height: 1.55em;
+  background: #050507;
+}
+.air > .aside {
+  isolation: isolate;
+}
+/* the arrows are keys, like the ones on the remote */
+.toon {
+  --app-size: 2.3rem;
+}
+.toon .apps > .apps-nav {
+  margin: 0.5rem 0 0;
+  gap: 0.3rem;
+}
+.toon .apps > .apps-nav > [data-step] {
+  background: linear-gradient(#34323a, #1b1a1f);
+  color: #ffe45c;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 #ffffff30,
+    0 0 0 2px #050507,
+    0 3px 0 #000;
+}
+.toon .apps > .apps-nav > [data-step]:hover {
+  color: #fff;
+}
+.toon .apps > .apps-nav > [data-step]:active {
+  transform: translateY(2px);
+}
+.toon .apps > .apps-nav > .dot {
+  height: 1.6rem;
+  color: #fff;
+  background: #050507;
 }
 .air p > a {
   color: #6ff0ff;
@@ -218,6 +286,10 @@
 .talks li + li {
   margin-top: 0.62em;
 }
+/* five talks or more: smaller type, so that the page still ends above the four colours */
+.js .talks:has(li:nth-child(5)) {
+  font-size: calc(var(--sw) * 0.025);
+}
 .talks li a {
   display: inline-block;
 }
@@ -231,7 +303,7 @@
 .js .card {
   align-items: center;
   justify-content: center;
-  padding: calc(var(--sh) * 0.16) calc(var(--sw) * 0.21) 0;
+  padding: calc(var(--sh) * 0.54) calc(var(--sw) * 0.14) 0;
   text-align: center;
   gap: 0.3em;
 }
@@ -280,6 +352,43 @@
   transform: translateY(1px);
   filter: brightness(0.75);
 }
+.walking .remote,
+.walking .meet {
+  visibility: hidden;
+}
+.remote > * {
+  transition: opacity 0.3s;
+}
+[data-other-app] .remote [data-featured] {
+  visibility: visible;
+  opacity: 0.35;
+  pointer-events: none;
+}
+/* the same as a click on each of them, for whoever goes by keyboard */
+.meet {
+  margin: 0;
+}
+.meet button {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 9px;
+  background: #1a191d;
+  color: #ffd166;
+  font: 700 1rem/1 var(--body);
+}
+.meet button:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .remote [aria-current] {
   color: #ffb14a;
   box-shadow: inset 0 0 0 1.5px #ffb14a;
@@ -290,7 +399,7 @@
     gap: 1.1rem;
   }
   .js.lit .front main {
-    height: calc(82svh * 8.9 + 18svh);
+    height: calc(82svh * 10.6 + 18svh);
   }
   .js .air {
     font-size: calc(var(--sw) * 0.042);
@@ -299,7 +408,7 @@
     gap: 0.16em;
   }
   .js .text {
-    font-size: calc(var(--sw) * 0.0378);
+    font-size: calc(var(--sw) * 0.0408);
     line-height: 1.19;
   }
   .js .air.text h2 {
@@ -315,14 +424,111 @@
   .talks li + li {
     margin-top: 0.3em;
   }
+  .js .talks:has(li:nth-child(5)) {
+    font-size: calc(var(--sw) * 0.0308);
+  }
   .air h2 span {
     font-size: 1.3em;
   }
+  /* on a phone the studio is in the listings, and those lie on top of the remote */
   .js .toon {
-    font-size: calc(var(--sw) * 0.0375);
+    left: 0.8rem;
+    right: 0.8rem;
+    width: auto;
+    top: auto;
+    bottom: 0.7rem;
+    height: auto;
+    padding: 0.8rem 1rem 0.9rem;
+    border-radius: 3px;
+    background: radial-gradient(120% 90% at 50% 0, #0000 60%, #5a3c1426), #e8dcc0;
+    color: #1d1a22;
+    box-shadow: 0 6px 26px #000c;
+    font-size: 1rem;
+    line-height: 1.32;
+    transform-origin: 50% 100%;
+    gap: 0.3em;
+  }
+  .js .toon span,
+  .js .toon p > a {
+    background: none;
+    color: inherit;
+    padding: 0;
+    text-shadow: none;
+  }
+  .js .toon p > a {
+    color: #a52c04;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .js .toon h2 span {
+    font-size: 1.62em;
+    line-height: 1.05;
+    color: #a52c04;
+  }
+  .js .toon h3 {
+    margin: 0;
+  }
+  .js .toon h3 span {
+    color: #0b4f4c;
+  }
+  .js .toon .apps {
+    border-top: 2px solid #1d1a22;
+    width: 100%;
+    padding-top: 0.35rem;
+  }
+  .toon .apps > .apps-nav > .dot {
+    background: none;
+    color: #1d1a22;
+  }
+  [data-on='puppets'] .remote.remote > * {
+    opacity: 0;
+    visibility: hidden;
+  }
+  /* the remote is out of reach, so its best button is printed on the page */
+  .js .toon .out {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin: -0.35rem 0 0.3rem;
+  }
+  .js .toon .light {
+    display: block;
+    padding: 0.72rem 0.95rem;
+    border: 0;
+    border-radius: 4px;
+    background: #a52c04;
+    color: #fff3da;
+    font: 700 1rem/1.1 var(--body);
+    cursor: pointer;
   }
   .js .ident p {
     font-size: 0.96em;
+  }
+}
+/* a short phone: smaller print, and the links follow the words */
+@media (max-width: 43.7rem) and (max-height: 43rem) {
+  .js .toon {
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.27;
+    padding: 0.55rem 0.8rem 0.6rem;
+  }
+  .js .toon h2 span {
+    font-size: 1.45em;
+  }
+  .js .toon .app p {
+    display: inline;
+  }
+  .js .toon .apps {
+    margin-top: 0.4rem;
+    --app-size: 2.35rem;
+  }
+  .js .toon .out {
+    margin: 0.1rem 0 0.35rem;
+  }
+  .js .toon .light {
+    padding: 0.55rem 0.8rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -368,6 +574,16 @@ html:not(.js) .air span,
 html:not(.js) .air a {
   text-shadow: none;
 }
+html:not(.js) .pair {
+  display: block;
+  width: min(100%, 27rem);
+  height: auto;
+  margin: 0 0 1.4rem;
+  border-radius: 1.6rem;
+}
+html:not(.js) .card {
+  --aside-side: 0;
+}
 html:not(.js) .ends {
   justify-content: flex-start;
 }
@@ -387,7 +603,7 @@ html:not(.js) h1 {
 }
 html:not(.js) .vh,
 html:not(.js) .vh + p,
-html:not(.js) section:has(.vh) {
+html:not(.js) section:has(h2.vh) {
   display: none;
 }
 html:not(.js) .air p + p {
@@ -401,6 +617,14 @@ html:not(.js) .air h2 span {
   background: none;
   padding: 0;
   font-size: 2.4rem;
+}
+html:not(.js) .air h3 span {
+  background: none;
+  padding: 0;
+  font-size: 1.6rem;
+}
+html:not(.js) .toon .apps {
+  margin-top: 1.4rem;
 }
 html:not(.js) .air p > span {
   background: none;
@@ -497,8 +721,8 @@ html:not(.js) .inner .mast {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 36px;
-    --exits-side: calc(100vw - 212px);
+    --exits-top: 38px;
+    --exits-side: 1.1rem;
   }
 }
 /* end */

@@ -7,13 +7,12 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/tv.js"><link rel="modulepreload" href="/assets/site/room.js"><link rel="modulepreload" href="/assets/site/shows.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#ch2">Skip to the work</a>
 {% include exits.html %}
 <canvas class="set" data-set="room" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <main>
   <header class="air ident" id="ch1">
     <h1>Pranav Garg</h1>
@@ -21,13 +20,18 @@ layout: null
   </header>
   <section class="air" id="ch2" tabindex="-1" aria-labelledby="h2">
     <h2 id="h2"><span>Day job</span></h2>
-    <p><span>{{ site.data.things.job }}</span></p>
+    <p><span>{{ t.job }}</span></p>
   </section>
   <section class="air toon" id="ch3" aria-labelledby="h3">
+    {% include pair.html %}
     <h2 id="h3"><span>{{ t.studio.name }}</span></h2>
-    <p><span>{{ t.studio.line | join: " " }} {{ t.studio.about }}</span> <a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
+    <p><span>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</span></p>
+    <div class="out"><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      {% if game_now %}<button type="button" class="light" data-do="bang" data-featured>Light the fuse</button>{% endif %}</div>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><span>{{ game.name }}</span></h3>
-      <p><span>{{ game_line }} {{ game.when }}.</span> <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+      <p><span>{{ game_line }} {{ game.when }}.</span></p>
+      <p><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+    <p class="told vh" role="status"></p>
   </section>
   <section class="air" id="ch4" aria-labelledby="h4">
     <h2 class="vh" id="h4">A film about the sea</h2>
@@ -36,23 +40,24 @@ layout: null
   <section class="air text talks" id="ch5" aria-labelledby="h5">
     <p class="line"><b>P500</b> <span class="now"></span></p>
     <h2 id="h5">Talks</h2>
-    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+    <ul>{% for k in t.talks %}<li data-place="{{ k.place | escape }}"><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
   </section>
   <section class="air text writing" id="ch6" aria-labelledby="h6">
     <p class="line"><b>P600</b> <span class="now"></span></p>
     <h2 id="h6">Writing</h2>
-    <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%b %Y" }}</span></li>{% endfor %}<li class="all"><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul>
+    <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%b %Y" }}</span></li>{% endfor %}<li class="all"><a href="/blog/">{{ t.say.posts }}</a></li></ul>
   </section>
   <section class="air" id="ch7" aria-labelledby="h7">
     <h2 class="vh" id="h7">No signal</h2>
     <p class="aside look"><span>Nothing on. Put a hand on the glass.</span></p>
   </section>
   <footer class="air card" id="ch8">
-    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p>
     <p class="aside look"><span>That’s everything for tonight.</span></p>
   </footer>
 </main>
-<nav class="remote" aria-label="Remote control"><a href="#ch1" aria-label="1, Pranav Garg">1</a><a href="#ch2" aria-label="2, day job">2</a><a href="#ch3" aria-label="3, {{ t.studio.name }}">3</a><a href="#ch4" aria-label="4, a film about the sea">4</a><a href="#ch5" aria-label="5, talks">5</a><a href="#ch6" aria-label="6, writing">6</a><a href="#ch7" aria-label="7, no signal">7</a><a href="#ch8" aria-label="8, links">8</a><button type="button" data-do="bang">Bang</button><button type="button" data-do="next">Next</button><button type="button" data-do="back">Back</button><button type="button" data-do="thump">Thump</button><button type="button" data-do="degauss">Degauss</button><button type="button" data-do="lamp" aria-pressed="true">Lamp</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></nav>
-<script type="module" src="/assets/site/tv.js"></script>
+<nav class="remote" aria-label="Remote control"><a href="#ch1" aria-label="1, Pranav Garg">1</a><a href="#ch2" aria-label="2, day job">2</a><a href="#ch3" aria-label="3, {{ t.studio.name }}">3</a><a href="#ch4" aria-label="4, a film about the sea">4</a><a href="#ch5" aria-label="5, talks">5</a><a href="#ch6" aria-label="6, writing">6</a><a href="#ch7" aria-label="7, no signal">7</a><a href="#ch8" aria-label="8, links">8</a><button type="button" data-do="bang" data-featured>Bang</button><button type="button" data-do="next">Next</button><button type="button" data-do="back">Back</button><button type="button" data-do="thump">Thump</button><button type="button" data-do="degauss">Degauss</button><button type="button" data-do="lamp" aria-pressed="true">Lamp</button><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+<p class="meet"><button type="button" data-do="hello">Say hello to {{ t.studio.cast.robot }}</button><button type="button" data-do="bark">Let {{ t.studio.cast.dog }} bark</button><button type="button" data-do="pet">Stroke the dog on the television</button></p>
+<script type="module" src="/assets/site/main.js"></script>
 </body>
 </html>
