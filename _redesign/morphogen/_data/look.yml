@@ -3,7 +3,7 @@ says: "A leopard, a chameleon, a pufferfish, a zebra and a snake whose patterns 
 kit: true
 theme_color: "#ff4a87"
 og_alt: "A leopard lying along the edge of a bright pink page, looking at you. The name Pranav Garg has grown in the spots on its side."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 49 # which of the game’s word pairs it shows
 apps: dots # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [rubik.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [main, set, page, layout, cast, places, burst, pointing, studio, knob, chips, noises, tune, coat, dial, brand, sdf, forms/index, forms/leopard, forms/zebra, forms/puffer, forms/box, forms/chameleon, forms/python, forms/crew, forms/flounder, animals/parts, animals/touch, animals/leopard, animals/zebra, animals/puffer, animals/boxfish, animals/chameleon, animals/python, animals/crew, animals/flounder, words, apps, marks, changes, sound/sound, sound/voices, sound/score, sound/theory, kit/three.min, kit/shape] # loaded ahead, so that nothing waits for its neighbour

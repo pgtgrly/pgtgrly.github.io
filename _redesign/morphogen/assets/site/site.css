@@ -62,6 +62,7 @@
   --c: var(--wall, #00c296);
   transition: background-color 0.9s;
   min-height: 118svh;
+  padding-bottom: min(20vw, 32svh); /* however long the list, the chameleon stands below it */
 }
 .orange {
   --c: #ff5a1f;
@@ -129,8 +130,13 @@
   letter-spacing: 0;
   margin-top: 0.15rem;
 }
+/* between the leopard's tail and its paw, which hang over this wall: --leo is the leopard's size (see places.js) */
+.green {
+  --leo: min(8.4vw, max(13.4svh, 5rem));
+}
 .green h2 {
-  font-size: clamp(3.2rem, 15.8vw, 20rem);
+  font-size: calc(var(--leo) * 1.46);
+  margin-left: calc(50vw - var(--leo) * 4.86 - var(--gutter));
 }
 /* the first wall */
 .top {
@@ -139,18 +145,22 @@
   padding: 1.3rem 0;
   font-weight: 700;
 }
-.top a {
+.top a,
+.top button {
   text-decoration: none;
   padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
 }
-.top a:hover {
+.top a:hover,
+.top button:hover,
+.top [aria-pressed='true'] {
   text-decoration: underline;
 }
-.top a:last-child {
+.top .sound {
   margin-left: auto;
-}
-.js .top a:last-child {
-  margin-left: 0;
 }
 .bio {
   font-size: clamp(1.6rem, 2.75vw, 3.1rem);
@@ -190,7 +200,7 @@
 .green .copy {
   max-width: 25rem;
   margin-top: 8vh;
-  margin-left: 12vw;
+  margin-left: calc(50vw - var(--leo) * 4.05 - var(--gutter));
 }
 .yellow .copy {
   max-width: 34rem;
@@ -200,6 +210,7 @@
   max-width: 26rem;
 }
 .chips {
+  max-width: 17rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -207,9 +218,6 @@
 }
 .chips .moves {
   width: 100%;
-}
-.chips {
-  max-width: 19rem;
 }
 .chips button,
 .tiles button,
@@ -352,13 +360,20 @@
   padding: 1rem 1.3rem;
   margin-right: 1rem;
 }
+/* another app has nothing to light, and leaves no hole */
+[data-other-app] .fuse {
+  display: none;
+}
 .fuse:hover {
   background: #fff;
   color: #111215;
 }
 .after {
-  min-height: 1.4em;
-  font-weight: 700;
+  min-height: 2.8em;
+}
+.after:empty,
+[data-other-app] .after {
+  visibility: hidden;
 }
 .yellow h2 {
   font-size: clamp(6rem, 31vw, 36rem);
@@ -487,14 +502,18 @@
     min-height: 80svh;
   }
   .top {
-    gap: 0.3rem 1rem;
+    gap: 0.3rem;
+    justify-content: space-between;
     padding: 0.7rem 0;
-    font-size: 0.95rem;
+    font-size: min(0.86rem, 3.8vw);
     white-space: nowrap;
+  }
+  .top .sound {
+    margin-left: 0;
   }
   .bio {
     font-size: 1.95rem;
-    margin-top: 0.6rem;
+    margin-top: 2.2rem;
   }
   .how {
     font-size: 1.02rem;
@@ -512,6 +531,7 @@
     line-height: 0.8;
   }
   .green h2 {
+    margin-left: 0;
     font-size: 16.2vw;
     margin-top: 5.5rem;
   }
@@ -631,6 +651,7 @@ html:not(.js) .wall {
 }
 html:not(.js) .pink {
   min-height: 100svh;
+  padding-top: 0;
   display: flex;
   flex-direction: column;
 }
@@ -761,22 +782,16 @@ html:not(.js) .orange::after {
   --exits-side: 549px;
   --exits-ink: rgb(18, 10, 12);
 }
-@media (max-width: 64rem) {
+@media (max-width: 1190px) {
   :root {
-    --exits-top: 17px;
-    --exits-side: 28px;
+    --exits-side: 145px;
   }
 }
-@media (max-width: 40rem) {
+/* a phone: under the menu, in line with the words */
+@media (max-width: 43.7rem) {
   :root {
-    --exits-top: 26px;
-    --exits-side: 66px;
-  }
-}
-@media (min-width: 1062px) and (max-width: 1190px) {
-  :root {
-    --exits-top: 16px;
-    --exits-side: 16px;
+    --exits-top: 38px;
+    --exits-side: calc(100vw - 171px);
   }
 }
 /* end */

@@ -1,12 +1,12 @@
 // The leopard, lying along the edge of a wall. Built from the inside out: spine, ribs, hips, shoulder blades, then the
 // muscles over them. It lies on its elbows and one hip; whatever hangs over the edge hangs from a joint.
-import { mix, smooth, noise } from './kit/shape.js';
-import { smin, smax, len, egg, bone, lin, lay, chain, curve, inside, frame, eyeOf } from './sdf.js';
+import { mix, smooth, noise } from '../kit/shape.js';
+import { smin, smax, len, egg, bone, lin, lay, chain, curve, inside, frame, eyeOf } from '../sdf.js';
 
 const { abs, min, max, sqrt, sin, cos } = Math;
 export const HEAD = { x: 3.3, y: 1.02, z: 0.5, k: 1.16 }; // where the head sits, and how much bigger than one it is
-export const CAT = { at: [0.375, 0.2, 0.6], r: 0.2, lid: 1.07, yaw: 0.3, tilt: 0.2, open: [0.9, 0.3, 0.46] };
-const eye = eyeOf(CAT);
+export const LEYE = { at: [0.375, 0.2, 0.6], r: 0.2, lid: 1.07, yaw: 0.3, tilt: 0.2, open: [0.9, 0.3, 0.46] };
+const eye = eyeOf(LEYE);
 
 /* ---------- the head, looking along +z, about 1.9 wide ---------- */
 function head(x, y, z) {
@@ -23,7 +23,7 @@ function head(x, y, z) {
   d = smin(d, egg(X, y + 0.055, z - 1.3, 0.185, 0.1, 0.12), 0.055); // nose leather
   {
     const e = eye(X, y, z),
-      r = CAT.r * CAT.lid;
+      r = LEYE.r * LEYE.lid;
     if (e[0] < r * 3) {
       d = smax(d, -(e[0] - r * 1.18), 0.16);
       d = smin(d, e[0] - r, 0.045);
@@ -182,7 +182,6 @@ export const leopard = {
     sx: 0.52,
     gap: 0.19,
     halo: 0.17,
-    lines: ['PRANAV GARG'],
     small: {
       at: [-0.12, -1.5],
       height: 1.0,
@@ -191,7 +190,7 @@ export const leopard = {
       lead: 1.3,
       weight: 0.18,
       clear: 0.85,
-      lines: ['PRANAV', 'GARG'],
+      stacked: true, // one word under the other
     },
   },
   f(x, y, z) {
@@ -280,9 +279,9 @@ export const leopard = {
       const Y = hy,
         Z = hz,
         e = eye(X, Y, Z),
-        R = CAT.r,
+        R = LEYE.r,
         D = e[0] / R,
-        h1 = max(0, 1 - (e[1] / (CAT.open[0] + 0.16)) ** 2);
+        h1 = max(0, 1 - (e[1] / (LEYE.open[0] + 0.16)) ** 2);
       lay(c, CREAM, smooth(-0.12 + n, -0.36, Y) * smooth(0.45, 0.95, Z) * H);
       lay(c, CREAM, smooth(-0.5, -0.75, Y) * smooth(-0.2, 0.5, Z) * H * 0.9);
       lay(
@@ -294,7 +293,7 @@ export const leopard = {
       lay(c, CREAM, smooth(0.12, 0.05, len((X - 0.38) * 0.5, Y + 0.06, (Z - 0.85) * 0.4)) * 0.85); // pale above the eye and under it
       if (D < 1.9 && e[3] > -0.2) {
         const s = e[2],
-          al = s > 0 ? s - (CAT.open[1] + 0.1) * h1 : -s - (CAT.open[2] + 0.42) * h1;
+          al = s > 0 ? s - (LEYE.open[1] + 0.1) * h1 : -s - (LEYE.open[2] + 0.42) * h1;
         lay(c, BLACK, smooth(0.13, 0.0, al) * smooth(1.6, 1.3, D));
       }
       lay(c, BLACK, smooth(0.055, 0.02, bone(X, Y, Z, 0.24, 0.1, 0.86, 0.2, -0.14, 1.1, 0.012, 0.008)) * 0.9); // kohl, and the line down to the nose

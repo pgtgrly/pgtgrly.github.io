@@ -13,9 +13,10 @@ vec2 grains(vec3 p,float s,float j,float k){p*=s;vec3 i=floor(p-.5),f=p-i,b=vec3
 void rough(vec3 p,vec3 s,float k){vec3 q=p*s;float a=vn(q);sG+=vec3(vn(q+vec3(.2,0.,0.))-a,vn(q+vec3(0.,.2,0.))-a,vn(q+vec3(0.,0.,.2))-a)*5.*s*k;}
 `;
 /* pose: GLSL that moves a resting point p by the weights w and may turn n. coat: GLSL that sets c (and may set ro, bump h) from the base colour, the pattern a, the mask k, the resting place R. */
-/* head: helpers for the coat; own: uniforms it declares itself; trim: how much of a hair rooted at R is left, 0 to 1 */
+/* lib: helpers for the pose; head: helpers for the coat; own: uniforms it declares itself; trim: how much of a hair rooted at R is left, 0 to 1 */
 export function hide({
   pose = '',
+  lib = '',
   coat = '',
   head = '',
   own = [],
@@ -35,7 +36,7 @@ export function hide({
           `uniform ${u.value.isVector4 ? 'vec4' : u.value.isVector3 || u.value.isColor ? 'vec3' : u.value.isVector2 ? 'vec2' : 'float'} ${n};`,
       )
       .join('');
-  const POSE = COMMON + decl + `void pose(inout vec3 p,inout vec3 n,vec4 w){${pose}}`,
+  const POSE = COMMON + decl + lib + `void pose(inout vec3 p,inout vec3 n,vec4 w){${pose}}`,
     COAT =
       decl +
       COMMON +

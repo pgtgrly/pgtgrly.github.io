@@ -86,16 +86,6 @@ export const plan = {
       },
     ],
   }),
-  // what the visitor does, and the noise it makes (see sound/along.js)
-  on: {
-    '.fuse': ['fuse', ['burst', { wait: 2.2 }]],
-    '.wash': 'water',
-    '[data-wall]': 'dab',
-    scene: 'dab',
-    stroke: 'fur',
-    stop: 'roll',
-    app: 'dab',
-  },
   effects: {
     dab: (band, when, o) =>
       band.tap(when, { what: 'skin', size: 0.7 + band.dice() * 0.3, gain: 0.34 * o.gain }),
@@ -110,7 +100,11 @@ export const plan = {
         band.drip(when + d, { hz: 500 + band.dice() * 500, gain: 0.2 * o.gain }),
       );
     },
-    fuse: (band, when, o) => band.brush(when, { hz: 5200, len: 2.1, gain: 0.2 * o.gain }),
+    bubble: (band, when, o) =>
+      [0, 0.07, 0.17].forEach((d) =>
+        band.drip(when + d, { hz: 700 + band.dice() * 600, gain: 0.24 * o.gain }),
+      ),
+    fuse: (band, when, o) => band.brush(when, { hz: 5200, len: 2.6, gain: 0.2 * o.gain }),
     burst: (band, when, o) => {
       band.duck(when);
       band.boom(when, { gain: 0.6 * o.gain, len: 1.1 });

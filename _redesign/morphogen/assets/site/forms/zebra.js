@@ -1,7 +1,7 @@
 // The zebra, head and neck, nose along +z. A heavy round jaw, a long dished face, a hollow over the eye, a throat that
 // goes in under the jaw, and a neck that is deep from crest to windpipe but thin from side to side.
-import { clamp, mix, smooth, noise } from './kit/shape.js';
-import { smin, smax, len, egg, bone, lin, lay, eyeOf } from './sdf.js';
+import { clamp, mix, smooth, noise } from '../kit/shape.js';
+import { smin, smax, len, egg, bone, lin, lay, eyeOf } from '../sdf.js';
 
 const { abs, min, max, sin, cos, atan2, PI } = Math;
 export const ZEYE = {
