@@ -229,6 +229,7 @@ export function plan(W, H) {
     P.half = 74;
     P.floe = [470, C + 1080, 700, 230];
     P.dog = [716, C + 1040, 852, C + 1404];
+    P.row = [800, C + 62];
     put('game', 44, C + 1194, 800);
     D = C + 1770;
     E = D;

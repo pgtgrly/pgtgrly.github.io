@@ -7,6 +7,7 @@ import { V, at, box, ball, turn, join, mesh, Many, sheet, drawn, face } from './
 import { solid } from './kit/letters.js';
 import { Water, motes, Sparks, beam } from './kit/nature.js';
 import { bomb, BRAND } from './kit/studio.js';
+import { afloat } from './crew.js';
 import { Limbs, Birds, Flock, Fish, person } from './kit/life.js';
 import { R, N, DH, HALL, FLOOR, half, carve, stone, well, names, U } from './well.js';
 import { land } from './land.js';
@@ -1137,6 +1138,9 @@ const plan = {
         },
       });
     wp.group.add(...tiles);
+    const bowl = afloat({ phone: w.phone, level: U.uLevel, drop: (x, z) => water.drop(x, z, 0.35, 0.02) });
+    bowl.part = w.part({ from: 6.5, to: 7.45, update: (dt, u, t) => bowl.tick(dt, t, w.shake) });
+    bowl.part.group.add(bowl.group);
     yield 7;
 
     /* under the water: fish, a turtle, light */

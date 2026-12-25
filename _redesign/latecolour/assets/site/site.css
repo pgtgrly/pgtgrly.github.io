@@ -488,3 +488,9 @@ html:not(.lit) .stop ol {
   }
 }
 /* end */
+/* two passengers sit at the end of the studio's carriage: the app's words stop before their windows */
+@media (min-aspect-ratio: 9/10) {
+  .pin.side .app p {
+    max-width: 19.6em;
+  }
+}

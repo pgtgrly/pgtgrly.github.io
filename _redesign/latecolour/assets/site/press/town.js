@@ -1,5 +1,6 @@
 // The town the chase goes through, drawn once with the pen. One street, 270 metres long, five places to stop.
 import { Pen, ring, box, letter } from './pen.js';
+import { passengers } from './crew.js';
 import { clamp, mix, TAU } from '../kit/shape.js';
 
 export const X = [0, 62, 128, 196, 262]; // where the stops are along the street
@@ -1422,7 +1423,7 @@ export function town(things, { tall = false, words, band = null }) {
     const R = tall ? 1.95 : 2.35,
       ox = tall ? t2 + 2.3 : t2 + 7.4,
       oy = tall ? cy + 3.3 : cy + 3.72;
-    if (tall) for (const a of [-4.2, -2.1]) pane(t2 + a, cy + 1.75, 1.6, 2.5, 'sash');
+    passengers(p, tall ? [t2 - 4.35, cy + 1.6, 1.75, 2.3, 2.1] : [x0 + 10.85, cy + 1.2, 1.95, 2.15, 2.35]);
     sets.mark = { x: ox, y: oy, R };
     p.front(0.02).fill(ring(ox, oy, R * 1.12, R * 1.12, 48), I.paper, { z: 0.03 });
     p.fill(ring(ox, oy, R, R, 48), [1, 0.72, 0, 0], { z: 0.05, loose: 0.6, strings: 4 });

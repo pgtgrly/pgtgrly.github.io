@@ -592,11 +592,12 @@ function life() {
     { flip: f[2] > f[0] && sl ? 1 : sl ? -1 : 1 },
   );
   // Botch is on his way, and always will be
-  const [vx, vy, R] = P.vol;
+  const [vx, vy, R] = P.vol,
+    [rx, ry] = P.row || [vx + R * 0.86, vy + R * 1.22];
   stamp(
     'row',
-    vx + R * 0.86 + Math.sin(s.t * 0.21) * 16,
-    vy + R * 1.22 + Math.sin(s.t * 0.9) * 2.5,
+    rx + Math.sin(s.t * 0.21) * 16,
+    ry + Math.sin(s.t * 0.9) * 2.5,
     L.small ? 176 : 124,
     { turn: Math.sin(s.t * 1.1) * 0.05 },
   );

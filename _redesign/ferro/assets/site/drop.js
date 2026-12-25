@@ -6,6 +6,7 @@ import words, { before as now, after as later } from './words.js';
 import { open } from './gpu.js';
 import { QUAD, SPLATV, SPLAT, SKIN, TALL, STAIN, SHEET, BLENDIN, BLUR, FINISH } from './light.js';
 import { DROP, SHADE, SEEDS } from './forms.js';
+import { PAIR } from './crew.js';
 import { seats, Liquid } from './liquid.js';
 
 const root = document.documentElement,
@@ -52,6 +53,7 @@ const WIDE = {
       [-0.92, 0.3, 0.36, 0.04],
     ],
     drop: [0.62, 0.02, 0.86, 1.7],
+    crew: [0.45, -0.72, 0.74, -0.76, 0.33], // where the robot stands, where the dog sits, how tall: parts of the picture
     pitch: 48,
   },
   lens: {
@@ -92,6 +94,7 @@ const TALL_ = {
       [-0.9, 0.9, 0.63, 0.48],
     ],
     drop: [-0.1, 0.085, 0.64, 0.36],
+    crew: [0.49, -0.05, 0.75, -0.07, 0.155],
     pitch: 52,
   },
   lens: {
@@ -126,6 +129,7 @@ function begin() {
     shade: G.prog(QUAD, SHADE),
     sheet: G.prog(QUAD, SHEET),
     drop: G.prog(QUAD, DROP),
+    pair: G.prog(QUAD, PAIR),
     mixin: G.prog(QUAD, BLENDIN),
     blur: G.prog(QUAD, BLUR),
     finish: G.prog(QUAD, FINISH),
@@ -786,6 +790,24 @@ function begin() {
     gl.disable(gl.BLEND);
     return cell;
   }
+  // Botch and Fetch, out of the sheet while the bomb is near; they look at the magnet, and jump up when it goes off
+  function company(C, jit) {
+    const up = bombAt < 0 ? 0 : smooth(0.62, 0.22, Math.abs(u - bombAt)),
+      Q = up > 0 && set_[bombAt].p.crew;
+    if (!Q) return null;
+    const a = at(C, Q[0], Q[1]),
+      b = at(C, Q[2], Q[3]),
+      high = (Q[4] * K * see(C, a)[2]) / Math.cos(Math.abs(C.pitch)) / 1.2,
+      face = (p) => Math.atan2((m.on > 0 ? ptr[0] : C.eye[0]) - p[0], 2.6),
+      since = t - bang0;
+    return {
+      uJit: jit,
+      uBot: [a[0], 0, a[2], high],
+      uDog: [b[0], 0, b[2], high],
+      uUp: [up * (2 - up), smooth(0, 0.35, up), smooth(0, 0.15, since) * smooth(2.4, 1.6, since)],
+      uFace: [face(a), face(b)],
+    };
+  }
   function render(dt, passes = 1) {
     if (!W) return;
     const cell = liquidPass(dt),
@@ -850,9 +872,24 @@ function begin() {
         uPtr: [ptr[0], ptr[1], 0.55 * ptr[2] * (1 + press * 0.5), 0],
       });
       full();
+      const two = company(cam, jit);
+      if (two) {
+        // their shadow darkens the sheet that is already there
+        gl.depthMask(false);
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.DST_COLOR, gl.ZERO, gl.ZERO, gl.ONE);
+        set(P.pair, com, two, { uUnder: 1 });
+        full();
+        gl.disable(gl.BLEND);
+        gl.depthMask(true);
+      }
       gl.depthFunc(gl.LESS);
       set(P.drop, com, { uJit: jit });
       full();
+      if (two) {
+        set(P.pair, com, two, { uUnder: 0 });
+        full();
+      }
       gl.disable(gl.DEPTH_TEST);
       const [a, b] = turn & 1 ? [T.a, T.b] : [T.b, T.a];
       onto(b);

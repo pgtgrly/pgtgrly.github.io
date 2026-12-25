@@ -305,7 +305,7 @@ function light() {
     bomb.burn = 0;
   }
 }
-const BOMB = () => (slim ? [22.9, 8.7] : [29.6, 9.1]);
+const BOMB = () => (slim ? [22.4, 10.15] : [29.6, 9.1]);
 let bz = 0;
 function skinZ(x, y) {
   let z = 17;
@@ -842,7 +842,7 @@ function props(P) {
       const few = Math.min(1, 5.5 / letters.length), // more than five of them are smaller
         g = (slim ? 0.84 : 1.12) * few,
         x0 = (slim ? 21.7 : 27.0) + i * g,
-        y0 = slim ? 6.75 : 6.6,
+        y0 = slim ? 8.3 : 6.6,
         z = skinZ(x0, y0) + 0.34 + breathAt(x0, y0);
       I(
         place.tiles[i],
