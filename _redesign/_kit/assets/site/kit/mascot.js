@@ -486,9 +486,9 @@ export function frozen(puppet, dress = (g) => g) {
 
 /* The two of them as one thing to place: const two = duo({ mat }); group.add(two.group); two.tick(dt).
    `dog` is where Fetch stands beside Botch: x, y, z, which way he faces, and how big. */
-export function duo({ mat, dog = [1.35, 0, 0.15, -0.3, 0.9], mug = false, skins = {} } = {}) {
-  const bot = robot({ mat, mug, skin: skins.robot }).pose('wave');
-  const pup = fetch({ mat, skin: skins.fetch }).pose('sit');
+export function duo({ mat, dress, dog = [1.35, 0, 0.15, -0.3, 0.9], mug = false, skins = {} } = {}) {
+  const bot = robot({ mat, dress, mug, skin: skins.robot }).pose('wave');
+  const pup = fetch({ mat, dress, skin: skins.fetch }).pose('sit');
   const group = new T.Group();
   const [x, y, z, turn, size] = dog;
   pup.group.position.set(x, y, z);

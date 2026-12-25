@@ -7,6 +7,7 @@ import { piece } from './wood.js';
 import { outline, plate, scaled } from './glyph.js';
 import { beam, castor, bag, Mark, HANDWRITING } from './parts.js';
 import './crew.js';
+import { Partners } from './partners.js';
 import { sit, swing, lift, haul, idle, shove, wave, loop } from './moves.js';
 import { Act, ease, out } from './board.js';
 import { before, tiles } from './words.js';
@@ -223,6 +224,15 @@ export class Studio extends Act {
     tag.mesh.scale.setScalar(0.62);
     N.add(tag.mesh);
     this.tag = tag.mesh;
+    // the studio's own two, on a swing in the gap between the flat and the bomb
+    const edge = F.x + F.w / 2,
+      gap = mx - rr - edge;
+    this.pair = new Partners(
+      this,
+      thin
+        ? { x: -w * 0.24, y: my - rr * 0.98, z: 0.1, size: 0.41 }
+        : { x: edge + gap * 0.5, y: my - rr * 0.5, z: 0.25, size: clamp(gap / 2.75, 0.4, 0.62) },
+    );
     // a rider, a man on the rope, one who stands exactly there, one in the hatch, and the ones who move the flat
     this.rider = this.one(9, { size: 0.86 * Math.min(1, R / 0.95), job: (f, t) => this.ride(f, t) });
     this.prop('match', this.rider, (m, f) => {
@@ -480,6 +490,12 @@ export class Studio extends Act {
     this.mark.position.set(this.mx, this.my + by, 0);
     this.bomb.position.set(0.0, back * this.h * 0.8, 0.35);
     this.bomb.visible = !(s > 0 && s < 5.2);
+    this.pair.tick(dt, t, {
+      lift: by,
+      top: this.thin ? F.y - F.h / 2 + 0.06 : this.cy + this.h,
+      push: s > 0 && s < 0.25 ? -1 : 0,
+      glad: s > 0 && s < 6 ? 1 : 0,
+    });
     const lit = this.fuse > 0 && t - this.fuse > 0.55 && s < 0,
       k = lit ? 1 + 0.05 * Math.sin(t * 38) * smooth(-1.2, 0, s) + 0.14 * smooth(-0.5, 0, s) : 1;
     this.bomb.scale.setScalar(this.br * k);
@@ -563,6 +579,7 @@ export class Studio extends Act {
       L = this.local(h.L),
       r = this.local(h.R),
       rr = this.rr;
+    this.pair.rig(R);
     for (const s of [-1, 1])
       R.put(
         [
