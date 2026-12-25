@@ -298,6 +298,16 @@ html {
   .board h2 {
     font-size: 1.5rem;
   }
+  /* the fuse sits at the right of the app's link, above the arrows, so that the shop's window gets more of the screen */
+  .shop .one-by-one:has(.apps-nav) ~ [data-featured] {
+    justify-content: flex-end;
+    margin-top: -5.9rem;
+    padding-bottom: 3.3rem;
+    pointer-events: none;
+  }
+  .lit .shop.near [data-featured] button {
+    pointer-events: auto;
+  }
 }
 .say {
   position: fixed;
@@ -476,16 +486,15 @@ html:has(.inner) {
   --exits-side: 551px;
   --exits-ink: rgb(255, 255, 255);
 }
-@media (max-width: 40rem) {
+/* where there is no room beside the menu, they hang under it on the same black */
+@media (max-width: 724px) {
   :root {
-    --exits-top: 29px;
-    --exits-side: 13px;
-  }
-}
-@media (min-width: 660px) and (max-width: 724px) {
-  :root {
-    --exits-top: 30px;
-    --exits-side: 19px;
+    --exits-top: 50px;
+    --exits-side: 0px;
+    --exits-gap: 0;
+    --exits-pad: 0.7rem;
+    --exits-chip: #0c0c0e;
+    --exits-round: 0;
   }
 }
 /* end */

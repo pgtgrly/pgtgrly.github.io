@@ -465,6 +465,12 @@ const plan = {
         P.z -= b.n[2] * D * (1 - f);
         w.dist0 = D * f;
         b.reach = Math.abs((P.x - b.o[0]) * b.x[0] + (P.z - b.o[2]) * b.x[2] - b.m);
+        // on a phone the shop's window is above its board: stand level with it, or the sill hides who is inside
+        if (narrow && b.stop === 1 && w.shop) {
+          const up = (w.shop.win[2] + 0.8 - P.y) * near;
+          P.y += up;
+          A.y += up;
+        }
       }
     }
     const m = (w.turn ||= { y: 0, p: 0 });
@@ -524,7 +530,7 @@ if (!world.band) {
     },
     { passive: true },
   );
-  document.querySelector('[data-light]').addEventListener('click', () => {
+  document.querySelector('[data-light]')?.addEventListener('click', () => {
     world.win?.light();
     if (world.still) world.run(60);
   });

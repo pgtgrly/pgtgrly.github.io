@@ -17,6 +17,7 @@ export class Boards {
     const el = document.querySelector(`[data-board="${name}"]`);
     if (!el) return { s: m / px, m, h: m * 0.7 };
     el.style.setProperty('--w', px + 'px');
+    el.style.width = px + 'px'; // measured before the page is lit, when the style sheet doesn't say so yet
     return { el, s: m / px, m, h: (el.offsetHeight * m) / px };
   }
   // at: the middle of its top edge. turn: which way it faces (0 is towards +z)
