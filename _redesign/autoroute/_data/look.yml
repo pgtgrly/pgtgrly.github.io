@@ -5,4 +5,5 @@ theme_color: "#04120e"
 og_alt: "Pranav Garg in wide gold copper on a dark green circuit board, with light running through the letters and small parts all round."
 pair: 8 # which of the game’s word pairs it shows
 apps: wipe # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [share-tech-mono-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

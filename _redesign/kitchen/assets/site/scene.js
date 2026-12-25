@@ -216,7 +216,7 @@ function measure() {
     soup.at = b;
     soup.egg = [...spot(p, '.egg'), 5.9];
     soup.pot = [...spot(p, '.pot'), 5];
-    soup.fizz = [...spot(p, '.fizz'), -0.22];
+    soup.timer = [...spot(p, '.timer'), -0.22];
     soup.keep = p.keep;
     soup.deep = p.h / K;
     p.cloth = phone
@@ -884,7 +884,7 @@ addEventListener('pointerdown', (e) => {
   if (p === part.soup) {
     const [a, b] = place(p, x, y, 2),
       d = (q, r) => Math.hypot(a - q[0], b - q[1]) < r;
-    if (d(soup.fizz, 3.4)) {
+    if (d(soup.timer, 3.4)) {
       soup.left = Math.max(0.001, soup.left - 0.25);
       sound.tick();
     } else if (d(soup.egg, 5.4) || d(soup.pot, 5)) DO.bomb();

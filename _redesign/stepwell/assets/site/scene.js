@@ -1109,7 +1109,9 @@ const plan = {
             const { late } = letters[i],
               rise = late ? smooth(-0.25, 0.55, Math.sin(t * 0.42 - (i - before.length) * 0.22 - 0.9)) : 1,
               x =
-                (i - last / 2 + (late ? 0 : (1 - smooth(-0.25, 0.3, Math.sin(t * 0.42 - 0.9))) * apart * 0.66)) *
+                (i -
+                  last / 2 +
+                  (late ? 0 : (1 - smooth(-0.25, 0.3, Math.sin(t * 0.42 - 0.9))) * apart * 0.66)) *
                   1.98 *
                   size +
                 0.1;

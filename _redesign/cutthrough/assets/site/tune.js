@@ -66,7 +66,49 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-light]': ['fuse', ['burst', { wait: 2 }]],
+    '[data-pour]': 'pour',
+    '[data-door]': 'door',
+    '[data-through], [data-together]': 'snip',
+    scene: 'snip',
+    stop: 'sheet',
+    app: 'sheet',
+  },
   effects: {
+    snip: (band, when, o) =>
+      [0, 0.07].forEach((d) => {
+        band.tap(when + d, { what: 'metal', size: 0.4, gain: 0.09 * o.gain });
+        band.brush(when + d, { hz: 4200, len: 0.07, gain: 0.24 * o.gain });
+      }),
+    sheet: (band, when, o) => {
+      band.whoosh(when, { from: 900, to: 2800, len: 0.34, gain: 0.24 * o.gain });
+      band.tap(when + 0.3, { what: 'paper', size: 1.4, gain: 0.4 * o.gain });
+    },
+    door: (band, when, o) => {
+      band.blown(when, {
+        hz: 340,
+        from: 210,
+        len: 0.5,
+        gain: 0.1 * o.gain,
+        shape: 'sawtooth',
+        cut: 1500,
+        breath: 0.3,
+        vibrato: 90,
+      });
+      band.tap(when + 0.6, { what: 'wood', size: 1.8, gain: 0.3 * o.gain });
+    },
+    pour: (band, when, o) => {
+      for (let i = 0; i < 9; i++)
+        band.drip(when + i * 0.11, { hz: 380 + i * 45, len: 0.1, gain: 0.2 * o.gain });
+    },
+    fuse: (band, when, o) => band.brush(when, { hz: 5600, len: 1.9, gain: 0.18 * o.gain }),
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.55 * o.gain, len: 1 });
+      [0.2, 0.3, 0.44].forEach((d) => band.tap(when + d, { what: 'paper', gain: 0.4 * o.gain }));
+    },
     hello: (band, when, o) =>
       ['Eb5', 'Ab5', 'C6'].forEach((n, i) =>
         band.struck(when + i * 0.08, {

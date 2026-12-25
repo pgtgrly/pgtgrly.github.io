@@ -3,6 +3,7 @@ import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { V, at, ball, turn, pipe, sheet, join } from './kit/geo.js';
 import { bomb } from './kit/studio.js';
+import { robot, fetch, frozen } from './kit/mascot.js';
 import { S, solid, plate, LIGHT } from './stone.js';
 import { XM, XT, XH, Y0, POOL, slab } from './court.js';
 import { CELL } from './signs.js';
@@ -103,38 +104,42 @@ export function beasts(C, { tall, soft }) {
     return x;
   });
   out.side = side;
-  /* Fizz, carved and painted */
-  const B = '#1f78c8',
-    W = '#f3efe2',
-    fz = add(
-      'fizz',
+  /* Botch and Fetch, carved in stone and painted: orange, cream and the old blue */
+  const cut = (puppet, x, z, size, turn) => {
+      const g = at(frozen(puppet), 0, 0, 0, 0, turn).scale(size, size, size).translate(x, 0, z),
+        M = g.attributes.aM;
+      for (let k = 0; k < M.count; k++) M.setXYZ(k, Math.max(0.5, M.getX(k)), M.getZ(k) * 0.35, 0); // rough, then how much it shines by itself
+      return g;
+    },
+    two = add(
+      'crew',
       join([
-        egg(0, 0.3, 0, [0.215, 0.265, 0.195], B),
-        egg(0, 0.57, 0.01, [0.178, 0.165, 0.165], B),
-        egg(0, 0.27, 0.062, [0.165, 0.225, 0.155], W),
-        egg(-0.062, 0.572, 0.078, [0.09, 0.112, 0.1], W),
-        egg(0.062, 0.572, 0.078, [0.09, 0.112, 0.1], W),
-        P(at(new T.ConeGeometry(0.05, 0.11, 22), 0, 0.53, 0.2, Math.PI / 2 + 0.1), '#f29a1b', 0.5),
-        egg(-0.095, 0.024, 0.1, [0.078, 0.03, 0.115], '#f29a1b'),
-        egg(0.095, 0.024, 0.1, [0.078, 0.03, 0.115], '#f29a1b'),
-        egg(-0.225, 0.32, 0.01, [0.042, 0.155, 0.085], B, 0.6, 0, 0, -0.38),
-        egg(0.232, 0.345, 0.01, [0.042, 0.155, 0.085], B, 0.6, 0, 0, 0.72),
-        egg(-0.062, 0.588, 0.173, [0.025, 0.033, 0.013], '#101b30', 0.1),
-        egg(0.062, 0.588, 0.173, [0.025, 0.033, 0.013], '#101b30', 0.1),
-        egg(-0.055, 0.601, 0.184, [0.008, 0.008, 0.006], '#ffffff', 0.2),
-        egg(0.069, 0.601, 0.184, [0.008, 0.008, 0.006], '#ffffff', 0.2),
-        egg(0, 0.73, -0.01, [0.02, 0.05, 0.03], B, 0.6, -0.4),
-        egg(0.022, 0.725, -0.01, [0.018, 0.042, 0.026], B, 0.6, -0.3, 0, -0.5),
+        cut(
+          robot({ mug: false, skin: { shell: '#c9561d', light: '#e8b45a', dark: '#7a2f14' } }).pose('cheer', {
+            snap: true,
+          }),
+          -0.13,
+          0,
+          0.27,
+          0.1,
+        ),
+        cut(
+          fetch({ skin: { body: '#1f5f8f', ear: '#1f5f8f', tail: '#1f5f8f' } }).pose('sit', { snap: true }),
+          0.33,
+          0.02,
+          0.27,
+          -0.5,
+        ),
       ]),
       solid({
         frag: 'vec3 rc,rn;float rp;rock(vP*2.3,g,rc,rn,rp);if(rough>.4){g=normalize(g+rn*.42);c*=mix(.62,1.06,rp)*(.78+.4*fb(vP*14.));c=mix(c,vec3(.46,.41,.32),smoothstep(.57,.70,fb(vP*11.+2.))*.75);}',
       }),
     );
-  fz.scale.setScalar(0.92 * k0);
-  fz.position.set(XM + 0.02, top, 1.1);
-  fz.rotation.y = -0.2;
-  fz.visible = false;
-  out.fizz = fz;
+  two.scale.setScalar(k0);
+  two.position.set(XM + 0.02, top, 1.1);
+  two.rotation.y = -0.2;
+  two.visible = false;
+  out.crew = two;
   /* chips of stone thrown by the bang, and the tooth that comes off */
   const n = 46,
     chips = new T.InstancedMesh(

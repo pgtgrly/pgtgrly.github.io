@@ -378,3 +378,23 @@ html:not(.lit) :is(button, .tools) {
 .inner .posts li + li {
   border-top: 1px solid var(--line);
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 14px;
+  --exits-side: 874px;
+  --exits-ink: rgb(11, 15, 24);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 19px;
+    --exits-side: 315px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 15px;
+    --exits-side: 100px;
+  }
+}
+/* end */

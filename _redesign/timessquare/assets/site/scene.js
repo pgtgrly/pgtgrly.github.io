@@ -1,5 +1,4 @@
 // One spot in Times Square, at night, after rain. You stand on the red steps; scrolling turns you round and, at the end, lifts you off your feet.
-import * as T from './kit/three.min.js';
 import { start } from './kit/world.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { V, painted } from './kit/geo.js';
@@ -8,7 +7,8 @@ import { Signs } from './square/signs.js';
 import { Boards } from './square/boards.js';
 import { Ads, AD } from './square/ads.js';
 import { square, plan as size, WALL, Z0, BACK } from './square/place.js';
-import { Name, Studio, Drop, phones, fizz } from './square/show.js';
+import { Name, Studio, Drop, phones } from './square/show.js';
+import { robot, fetch } from './kit/mascot.js';
 import { Cars, Crowd, steam, Birds, Flock } from './square/life.js';
 import { Touch } from './square/touch.js';
 import { Noise } from './square/noise.js';
@@ -126,10 +126,16 @@ function evening(w, { uL }) {
     steam(w, [9.6, 1.2, -15.5], { n: 14, rise: 3, wide: 1, alpha: 0.26, tint: [0.7, 0.6, 0.5] }),
     steam(w, [24, 0.1, -52], { n: 16, rise: 7, wide: 3, alpha: 0.3 }),
   );
-  // somebody in a penguin suit, waving at everybody
-  const suit = (w.suit = new T.Mesh(fizz(), painted({ coat: 0.2 })));
-  w.stuff.people(suit.material, uL);
-  suit.scale.setScalar(1.95);
+  // Botch, waving at everybody, and Fetch, who has never seen so many people
+  const mat = w.stuff.people(painted({ coat: 0.2 }), uL),
+    bot = robot({ mat, mug: false }).pose('wave'),
+    dog = fetch({ mat }),
+    suit = (w.suit = bot.group);
+  suit.scale.setScalar(0.92);
+  dog.group.scale.setScalar(0.8);
+  dog.group.position.set(-4.1, 0.15, -14.0);
+  dog.group.rotation.y = 0.7;
+  G.add(dog.group);
   suit.position.set(-5.2, 0.15, -14.4);
   G.add(suit);
   w.every((dt0) => {
@@ -149,7 +155,9 @@ function evening(w, { uL }) {
     birds.begin();
     flock.draw(birds, 1.15);
     birds.end();
-    suit.rotation.set(0, 0.35 + Math.sin(w.t * 0.5) * 0.5, Math.sin(w.t * 3.2) * 0.07);
+    suit.rotation.set(0, 0.35 + Math.sin(w.t * 0.5) * 0.5, Math.sin(w.t * 3.2) * 0.03);
+    bot.tick(dt0);
+    dog.pose(w.t % 11 > 8 ? 'bow' : 'stand').tick(dt0);
     suit.position.y = 0.15 + Math.abs(Math.sin(w.t * 3.2)) * 0.09;
   });
 }
@@ -388,8 +396,8 @@ const plan = {
     yield 'open';
     yield 1;
     if (!w.band) {
-      w.fizz = new Studio(w, uL);
-      w.every((dt) => w.fizz.update(dt));
+      w.display = new Studio(w, uL);
+      w.every((dt) => w.display.update(dt));
       w.drop = new Drop(w, uL);
       w.every((dt) => w.drop.update(dt));
       w.touch = new Touch(w);
@@ -518,7 +526,7 @@ if (!world.band) {
     { passive: true },
   );
   document.querySelector('[data-light]').addEventListener('click', () => {
-    world.fizz?.light();
+    world.display?.light();
     if (world.still) world.run(140);
   });
   const drop = () => {

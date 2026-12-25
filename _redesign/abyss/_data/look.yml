@@ -5,4 +5,5 @@ theme_color: "#000306"
 og_alt: "The name Pranav Garg grown from glowing blue and green coral polyps in black water, lit by one diver's lamp."
 pair: 1 # which of the game’s word pairs it shows
 apps: sink # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [saira.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

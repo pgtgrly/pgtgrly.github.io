@@ -2,7 +2,8 @@ title: "Varnish"
 says: "An old master painting of a modern desk, under brown varnish." # both are for the page with all the versions
 kit: true
 theme_color: "#1a120c"
-og_alt: "An old still life in a carved gold frame, half cleaned of its brown varnish, with a laptop, a pear, a penguin and a bomb, and the name Pranav Garg cut in the stone ledge."
+og_alt: "An old still life in a carved gold frame, half cleaned of its brown varnish, with a laptop, a pear, a small robot dog and a bomb, and the name Pranav Garg cut in the stone ledge."
 pair: 12 # STUD and STUDIO
 apps: melt # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [cardo-400.woff2, cardo-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

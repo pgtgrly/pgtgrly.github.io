@@ -26,17 +26,15 @@ export const plan = {
         near: 'B3',
         play: (band, when, n) =>
           n.notes.forEach((h, i) =>
-            band
-              .pan(i * 0.5 - 0.75)
-              .pad(when, {
-                hz: h,
-                len: n.len * 0.8,
-                gain: 0.034,
-                attack: 1.4,
-                release: 2,
-                cut: 800,
-                open: 1.8,
-              }),
+            band.pan(i * 0.5 - 0.75).pad(when, {
+              hz: h,
+              len: n.len * 0.8,
+              gain: 0.034,
+              attack: 1.4,
+              release: 2,
+              cut: 800,
+              open: 1.8,
+            }),
           ),
       },
       {
@@ -81,7 +79,29 @@ export const plan = {
     ],
   }),
   moved: (places, mood, when) => places.tide.level([1.5, 0.8, 0.6, 0.6, 0.8, 1][Math.min(5, mood)], when, 3),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: { '[data-light]': ['fuse', ['burst', { wait: 2 }]], scene: 'click', stop: 'flock', app: 'flock' },
   effects: {
+    click: (band, when, o) => {
+      band.tap(when, { what: 'plastic', size: 0.55, gain: 0.36 * o.gain });
+      band.tap(when + 0.07, { what: 'plastic', size: 0.7, gain: 0.24 * o.gain });
+      band.drip(when + 0.1, { hz: 700, gain: 0.12 * o.gain });
+    },
+    flock: (band, when, o) => {
+      band.whoosh(when, { from: 700, to: 1700, len: 0.9, gain: 0.2 * o.gain });
+      for (let i = 0; i < 7; i++)
+        band.tap(when + 0.1 + i * 0.07 + band.dice() * 0.04, {
+          what: 'plastic',
+          size: 0.4,
+          gain: 0.1 * o.gain,
+        });
+    },
+    fuse: (band, when, o) => band.brush(when, { hz: 5600, len: 1.9, gain: 0.16 * o.gain }),
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.5 * o.gain, len: 1.2 });
+      band.whoosh(when + 0.2, { from: 500, to: 2200, len: 1.3, gain: 0.24 * o.gain });
+    },
     hello: (band, when, o) =>
       ['B5', 'E6'].forEach((n, i) =>
         band.pluck(when + i * 0.1, { hz: hz(n), len: 0.6, gain: 0.3 * o.gain, bright: 0.6 }),

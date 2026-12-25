@@ -63,7 +63,35 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-fuse]': 'alarm',
+    '[data-prev], [data-next]': 'wind',
+    '[data-shut]': 'snap',
+    scene: 'tick',
+    stop: 'wind',
+    app: 'wind',
+  },
   effects: {
+    tick: (band, when, o) => band.tap(when, { what: 'metal', size: 0.5, gain: 0.2 * o.gain }),
+    wind: (band, when, o) =>
+      [0, 0.045, 0.09, 0.135, 0.18, 0.225].forEach((d) =>
+        band.tap(when + d, { what: 'metal', size: 0.42, gain: 0.13 * o.gain }),
+      ),
+    snap: (band, when, o) => {
+      band.tap(when, { what: 'metal', size: 1.7, gain: 0.34 * o.gain });
+      band.tap(when + 0.02, { what: 'glass', size: 1.4, gain: 0.14 * o.gain });
+    },
+    alarm: (band, when, o) => {
+      band.duck(when);
+      for (let i = 0; i < 18; i++)
+        band.struck(when + i * 0.055, {
+          hz: i % 2 ? 2093 : 2349,
+          kind: 'bell',
+          len: 0.25,
+          gain: 0.13 * o.gain,
+        });
+    },
     hello: (band, when, o) =>
       ['A5', 'D6'].forEach((n, i) =>
         band.struck(when + i * 0.1, { hz: hz(n), kind: 'glass', len: 0.5, gain: 0.26 * o.gain }),

@@ -57,15 +57,18 @@ Stuff build(vec2 p,out float k){ float burn=uEggS.x,hop=uEggS.y,heat=uEggS.z; k=
 const LID = OUT(
   `Stuff build(vec2 p,out float k){ float a=uAt.w; vec2 q=p; float ti=uAt.z>5.6?min(.8,(uAt.z-5.4)*.10):0.; vec2 tx=vec2(cos(a*.7),sin(a*.7)); float r=length(q+tx*dot(q,tx)*ti*.35),R=4.75; k=smoothstep(R,R-.04,r); float x=r/R; Stuff s=Stuff(vec3(.36,.63,.80),.10,0.,.05,uAt.z+1.0*sqrt(max(0.,1.-x*x*.9))+dot(q,tx)*ti); s.h-=.12*(smoothstep(R-.7,R-.55,r)-smoothstep(R-.55,R-.4,r)); s.c=mix(s.c,vec3(.016,.040,.115),smoothstep(R-.36,R-.30,r)); vec4 ch=cell(p*.55+9.); s.c=mix(s.c,vec3(.02),smoothstep(.13,.10,ch.x+.05*vn(p*7.))*step(.86,h1(ch.zw))); float kn=length(q); if(kn<1.02){ s=Stuff(vec3(.013,.012,.012),.16,0.,0.,uAt.z+1.75+.55*sqrt(max(0.,1.-kn*kn/1.05))); s.h-=.12*smoothstep(.34,.2,kn); } return s; }`,
 );
-// Fizz, a wind-up timer lying on its back: the belly is the dial
-const FIZZ =
-  OUT(`uniform vec4 uFz; Stuff build(vec2 p,out float k){ vec2 q=rot(uAt.w)*p; k=0.; Stuff s=Stuff(vec3(.05,.22,.52),.13,0.,.1,0.); vec3 blue=vec3(.030,.170,.48),deep=vec3(.012,.05,.17);
- for(int i=0;i<2;i++){ float sg=i==0?-1.:1.; vec2 f=q-vec2(sg*1.05,3.35); float d=length(f*vec2(1.,1.25))-.78+.10*cos(atan(f.y,f.x)*3.); if(d<0.){ k=1.; s=Stuff(vec3(.95,.42,.02),.2,0.,.4,.25+dome(d,.5)); } vec2 w=rot(sg*(.42+uFz.y*.5))*(q-vec2(sg*2.45,.6)); float e=length(w*vec2(1.7,.72))-1.15; if(e<0.){ k=1.; s=Stuff(deep,.14,0.,.1,.6+dome(e,.8)*.8); } }
- float hd=length((q-vec2(0.,-2.35))*vec2(.96,1.))-1.92,bd=length((q-vec2(0.,.85))*vec2(1.,.93))-2.62; float d=min(hd,bd); d=min(d,-log(exp(-hd*3.)+exp(-bd*3.))/3.); if(d<0.){ k=1.; s=Stuff(blue,.11,0.,.12,.4+2.1*sqrt(clamp(-d/1.7,0.,1.)*(2.-clamp(-d/1.7,0.,1.))));
-  float fa=min(length((q-vec2(-.62,-2.35))*vec2(1.,.92))-.98,length((q-vec2(.62,-2.35))*vec2(1.,.92))-.98); s.c=mix(s.c,vec3(.86,.90,.92),smoothstep(.03,-.03,fa));
-  vec2 b=q-vec2(0.,.95); float l=length(b); if(l<2.12){ s=Stuff(vec3(.86,.90,.92),.14,0.,.1,2.62); s.h-=.16*smoothstep(2.12,2.0,l); float a=atan(b.y,b.x),tk=abs(fract(a/6.2831853*12.)-.5)*2.; float t2=abs(fract(a/6.2831853*60.)-.5)*2.; float mk=max(smoothstep(.90,.93,tk)*step(1.42,l),smoothstep(.86,.95,t2)*step(1.72,l))*step(l,1.93); s.c=mix(s.c,deep,mk); float left=uFz.x; float an=mod(a+1.5707963+6.2831853,6.2831853)/6.2831853; float we=step(an,left)*step(l,1.34); s.c=mix(s.c,vec3(.95,.62,.03),we); vec2 hn=rot(-(left*6.2831853-1.5707963))*b; float n=max(abs(hn.y)-.09,max(-hn.x-.2,hn.x-1.62)); if(n<0.) { s.c=vec3(.75,.03,.02); s.h+=.10; } if(l<.42){ s=Stuff(vec3(.95,.62,.03),.12,0.,.1,2.75+.4*sqrt(1.-l*l/.18)); } }
-  for(int i=0;i<2;i++){ float sg=i==0?-1.:1.; float e=length(q-vec2(sg*.66,-2.62)); float bl=uFz.z; float ey=mix(e,abs(q.y+2.62)*3.5+step(.34,abs(q.x-sg*.66)),bl); if(ey<.31){ s.c=vec3(.008,.010,.02); s.r=.05; if(length(q-vec2(sg*.66-.10,-2.74))<.09&&bl<.5) s.c=vec3(1.); } }
-  float bk=length((q-vec2(0.,-1.98))*vec2(.78,1.05))-.42; if(bk<0.){ s=Stuff(vec3(.97,.44,.02),.12,0.,.5,2.7+dome(bk,.36)*1.3); } }
+// Botch, a wind-up timer lying on his back: his belly is the dial
+const TIMER =
+  OUT(`uniform vec4 uFz; float slab(vec2 p,vec2 b,float r){ vec2 d=abs(p)-b+r; return length(max(d,0.))+min(max(d.x,d.y),0.)-r; } float arm(vec2 p,vec2 a,vec2 b){ vec2 u=p-a,v=b-a; return length(u-v*clamp(dot(u,v)/dot(v,v),0.,1.)); }
+Stuff build(vec2 p,out float k){ vec2 q=rot(uAt.w)*p,m=vec2(abs(q.x),q.y); k=0.; Stuff s=Stuff(vec3(.72,.17,.025),.13,0.,.1,0.); vec3 shell=vec3(.72,.17,.025),pale=vec3(.95,.48,.13),dark=vec3(.20,.055,.015),deep=vec3(.05,.030,.022); float d;
+ d=slab(m-vec2(1.02,3.62),vec2(.80,.62),.34); if(d<0.){ k=1.; s=Stuff(shell,.16,0.,.2,.3+dome(d,.5)); }
+ vec2 hand=vec2(3.05,1.25-uFz.y*1.9); d=arm(m,vec2(2.0,.35),hand)-.34; if(d<0.){ k=1.; s=Stuff(dark,.2,0.,.1,.45+dome(d,.34)*1.6); } d=length(m-hand)-.56; if(d<0.){ k=1.; s=Stuff(pale,.14,0.,.2,.6+dome(d,.5)*1.6); }
+ d=arm(q,vec2(-.95,-4.1),vec2(-1.35,-4.75))-.10; if(d<0.){ k=1.; s=Stuff(vec3(.35,.36,.35),.2,1.,0.,.9); } d=slab(q-vec2(-1.40,-5.02),vec2(.34),.12); if(d<0.){ k=1.; s=Stuff(vec3(.25,.75,.36),.2,0.,.6,1.+dome(d,.2)); }
+ d=length((m-vec2(2.72,-2.42))*vec2(1.7,1.))-.88; if(d<0.){ k=1.; s=Stuff(dark,.16,0.,.1,.9+dome(d,.5)); }
+ d=slab(q-vec2(0.,1.22),vec2(2.2,2.05),.95); if(d<0.){ k=1.; s=Stuff(shell,.11,0.,.12,.5+2.0*sqrt(clamp(-d/1.1,0.,1.)*(2.-clamp(-d/1.1,0.,1.))));
+  vec2 b=(q-vec2(0.,1.25))*1.24; float l=length(b); if(l<2.12){ s=Stuff(vec3(.93,.88,.74),.14,0.,.1,2.62); s.h-=.16*smoothstep(2.12,2.0,l); float a=atan(b.y,b.x),tk=abs(fract(a/6.2831853*12.)-.5)*2.; float t2=abs(fract(a/6.2831853*60.)-.5)*2.; float mk=max(smoothstep(.90,.93,tk)*step(1.42,l),smoothstep(.86,.95,t2)*step(1.72,l))*step(l,1.93); s.c=mix(s.c,deep,mk); float left=uFz.x; float an=mod(a+1.5707963+6.2831853,6.2831853)/6.2831853; float we=step(an,left)*step(l,1.34); s.c=mix(s.c,vec3(.95,.62,.03),we); vec2 hn=rot(-(left*6.2831853-1.5707963))*b; float n=max(abs(hn.y)-.09,max(-hn.x-.2,hn.x-1.62)); if(n<0.) { s.c=vec3(.75,.03,.02); s.h+=.10; } if(l<.42){ s=Stuff(pale,.12,0.,.1,2.75+.4*sqrt(1.-l*l/.18)); } } }
+ d=slab(q-vec2(0.,-2.42),vec2(2.62,1.80),.88); if(d<0.){ k=1.; s=Stuff(shell,.11,0.,.12,.7+2.2*sqrt(clamp(-d/1.1,0.,1.)*(2.-clamp(-d/1.1,0.,1.))));
+  float e=slab(q-vec2(0.,-2.40),vec2(2.10,1.32),.42); s.c=mix(s.c,pale,smoothstep(.02,-.02,e)); e+=.20; if(e<0.){ s=Stuff(vec3(.008,.011,.018),.045,0.,.0,2.78-.05*smoothstep(-.2,.0,e)); vec2 y=vec2(abs(q.x)-.86,q.y+2.40); y.y/=max(1.-uFz.z,.14); float lit=smoothstep(.05,-.05,slab(y,vec2(.21,.62),.12)); s.c=mix(s.c,vec3(.55,1.15,.66),lit); s.r=mix(s.r,.5,lit); } }
  s.h+=uAt.z; return s; }`);
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 // how much room each pasta letter of the word needs, and how much smaller they are when the word is a long one
@@ -83,7 +86,7 @@ export class Soup {
       broth: new Program(QUAD_V, BROTH),
       egg: new Program(QUAD_V, EGG),
       lid: new Program(QUAD_V, LID),
-      fizz: new Program(QUAD_V, FIZZ),
+      timer: new Program(QUAD_V, TIMER),
     };
     // every letter as a small map of how far it is to the nearest stroke
     const T = 56,
@@ -487,14 +490,14 @@ export class Soup {
       uWob: this.wob.slice(0, 3),
     });
     square();
-    const [fx, fy, fa] = this.fizz,
+    const [fx, fy, fa] = this.timer,
       sh =
         this.ring > 0
           ? Math.sin(this.t * 60) * 0.06
           : this.t % 1 < 0.06 && this.left > 0 && !this.blown
             ? 0.012
             : 0;
-    this.p.fizz.use({
+    this.p.timer.use({
       uRect: [fx - 5, fy - 5.5, 10, 11],
       uView: V,
       uAt: [fx + sh * 2, fy, this.ring > 0 ? 0.3 * Math.abs(Math.sin(this.t * 25)) : 0, fa + sh],

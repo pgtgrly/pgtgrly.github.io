@@ -18,18 +18,16 @@ export const plan = {
         near: 'F4',
         play: (band, when, n) =>
           n.notes.forEach((h, i) =>
-            band
-              .pan(i * 0.4 - 0.8)
-              .pad(when + i * 0.8, {
-                hz: h * (i > 2 ? 2 : 1),
-                len: n.len - i * 0.7,
-                gain: 0.036,
-                attack: 2.4,
-                release: 3.4,
-                cut: 900 + i * 300,
-                open: 2,
-                spread: 7,
-              }),
+            band.pan(i * 0.4 - 0.8).pad(when + i * 0.8, {
+              hz: h * (i > 2 ? 2 : 1),
+              len: n.len - i * 0.7,
+              gain: 0.036,
+              attack: 2.4,
+              release: 3.4,
+              cut: 900 + i * 300,
+              open: 2,
+              spread: 7,
+            }),
           ),
       },
       {
@@ -42,15 +40,13 @@ export const plan = {
         hand: '. 5 . . 7 . . . 6 . . . 8 . . 5 . . . . 9 . .',
         near: 'F5',
         play: (band, when, n) =>
-          band
-            .pan(band.dice() * 1.8 - 0.9)
-            .struck(when + band.dice() * 0.7, {
-              hz: n.hz,
-              kind: 'glass',
-              len: 2.8,
-              gain: 0.09,
-              attack: 0.004,
-            }),
+          band.pan(band.dice() * 1.8 - 0.9).struck(when + band.dice() * 0.7, {
+            hz: n.hz,
+            kind: 'glass',
+            len: 2.8,
+            gain: 0.09,
+            attack: 0.004,
+          }),
       },
       {
         hits: 'x . . . . . . .',

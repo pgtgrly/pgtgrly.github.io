@@ -8,6 +8,7 @@ const FALL = Array.from({ length: 14 }, (_, bar) => {
 }).join(' | ');
 export const plan = {
   room: { size: 2.6, wet: 0.3, dull: 0.4 },
+  bright: 11, // a soft, low tune: lift the top so a small speaker has something to play
   music: song({
     bpm: 88,
     steps: 8,

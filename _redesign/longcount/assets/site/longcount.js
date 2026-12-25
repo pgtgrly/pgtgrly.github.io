@@ -639,7 +639,7 @@ async function start() {
     row(FIRST);
     A.bomb.visible = true;
     A.star.value = 0;
-    A.fizz.visible = false;
+    A.crew.visible = false;
     A.chips.visible = false;
     if (fuse) fuse.textContent = 'Light the bomb';
   }
@@ -654,7 +654,7 @@ async function start() {
   function after() {
     row(A.blocks.length);
     A.bomb.visible = false;
-    A.fizz.visible = true;
+    A.crew.visible = true;
     A.chips.visible = false;
     if (!broken) chipTooth(true);
     if (fuse) fuse.textContent = 'Light it again';
@@ -666,7 +666,7 @@ async function start() {
   fuse?.addEventListener('click', () => {
     if (act) return;
     if (!live) {
-      const on = A.fizz.visible;
+      const on = A.crew.visible;
       if (on) {
         chipTooth(false);
         lay();
@@ -809,22 +809,22 @@ async function start() {
     });
     const f = t - 6.0;
     if (f > 0) {
-      if (!A.fizz.visible) {
-        A.fizz.visible = true;
+      if (!A.crew.visible) {
+        A.crew.visible = true;
         noise.cheer();
       }
       const y = A.bowls ? (tall ? 0.645 : 0.65) : 0.65;
-      A.fizz.position.y =
+      A.crew.position.y =
         y +
         (f < 0.5
           ? 1.1 * (1 - f / 0.5) ** 2 * 1.4
           : 0.16 * Math.abs(Math.sin((f - 0.5) * 6.5)) * Math.exp(-(f - 0.5) * 1.6));
-      A.fizz.rotation.y = -0.2 + 0.5 * Math.sin(f * 7) * Math.exp(-f * 1.3);
+      A.crew.rotation.y = -0.2 + 0.5 * Math.sin(f * 7) * Math.exp(-f * 1.3);
     }
     if (t > 9) {
-      const keep = A.fizz.rotation.y;
+      const keep = A.crew.rotation.y;
       after();
-      A.fizz.rotation.y = keep;
+      A.crew.rotation.y = keep;
     }
   }
   function settle() {

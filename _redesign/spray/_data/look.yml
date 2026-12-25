@@ -6,4 +6,5 @@ theme_color: "#3a2620"
 og_alt: "A brick wall in low sun. PRANAV GARG is sprayed across it in big slanted letters, yellow running into turquoise and blue, with red sides and a black outline, over the edges of older paint."
 pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: rub # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [archivo-narrow.woff2, sedgwick-ave-display-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

@@ -459,3 +459,29 @@ html:not(.js) .inner {
 html:not(.js) .inner .shelf {
   display: none;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 17px;
+  --exits-side: 549px;
+  --exits-ink: rgb(11, 26, 34);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 12px;
+    --exits-side: 278px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 76px;
+    --exits-side: 190px;
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 75px;
+    --exits-side: 62px;
+  }
+}
+/* end */

@@ -5,4 +5,5 @@ theme_color: "#cbbba3"
 og_alt: "A raked sand garden from above in low morning sun. The name Pranav Garg is raked deep into the sand, with grooves running round every letter and round some mossy stones. A ginger cat walks past and a few cherry petals lie about."
 pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: grow # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [shippori-mincho-400.woff2, shippori-mincho-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

@@ -4,6 +4,7 @@ import { hz } from './sound/theory.js';
 
 export const plan = {
   room: { size: 4, wet: 0.42, dull: 0.45 },
+  bright: 11, // a soft, low tune: lift the top so a small speaker has something to play
   places: {
     air: { what: { kind: 'pink', type: 'bandpass', hz: 700, q: 0.5, sway: [0.05, 380] }, gain: 0.05 },
   },

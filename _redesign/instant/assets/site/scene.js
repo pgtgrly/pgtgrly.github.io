@@ -27,7 +27,7 @@ import {
 } from './instant/gl.js';
 import { ROOM, SPILL, SOFT, FILM } from './instant/light.js';
 import { BOX_V, BALL, BOWL, TOASTER, TOAST, BOMB, CAT, TUMBLER, JAR, BULB, SLUG } from './instant/things.js';
-import { FIZZ, TILE, FIRE, FRONT, SPARK_V, SPARK_F, FLARE_V, FLARE_F } from './instant/blast.js';
+import { BOTCH, TILE, FIRE, FRONT, SPARK_V, SPARK_F, FLARE_V, FLARE_F } from './instant/blast.js';
 import { DROP_V, DROP_F } from './instant/drops.js';
 import { letters, spray, pour, burst, seen } from './instant/name.js';
 import {
@@ -44,7 +44,7 @@ import {
   front,
   fire,
   boom,
-  fizz,
+  botch,
   tiles,
 } from './instant/second.js';
 import { sound } from './instant/sound.js';
@@ -76,7 +76,7 @@ const P = {
   tumbler: box(TUMBLER),
   jar: box(JAR),
   bulb: box(BULB),
-  fizz: box(FIZZ),
+  botch: box(BOTCH),
   tile: box(TILE),
   flare: new Program(FLARE_V, FLARE_F),
   spill: new Program(WHOLE, SPILL),
@@ -427,9 +427,9 @@ function solids(t) {
   };
   cats(t);
   if (trail) for (const d of [0.075, 0.15]) if (t - d > 0.2) cats(t - d);
-  const f = fizz(t),
+  const f = botch(t),
     q = both(spin([0, 1, 0], f.turn), spin([0.15, 0.1, 1], f.tilt || 0));
-  thing(P.fizz, place(f.p, q), [-0.02, 1.02, 0], [0.95, 1.15, 1.38], {
+  thing(P.botch, place(f.p, q), [0, 1.04, 0], [0.62, 1.12, 0.95], {
     uA: [f.fly, f.kick, f.cry, 0],
     uB: [0, 0, -0.1, 0.1 * mouse.ey],
   });

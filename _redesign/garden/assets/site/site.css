@@ -586,3 +586,28 @@ html:not(.lit) .links a {
   translate: -50% 0;
   white-space: nowrap;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink. Placed by hand */
+:root {
+  --exits-top: 24px;
+  --exits-side: calc(100vw - 530px);
+  --exits-ink: #e9dfcf;
+  --exits-chip: linear-gradient(#2b2723, #2b2723) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.7rem;
+  --exits-gap: 0.5rem;
+  --exits-round: 0.7rem;
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: -3px;
+    --exits-side: calc(50vw - 115px);
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: -5px;
+    --exits-side: calc(50vw - 110px);
+    --exits-pad: 0.6rem;
+  }
+}
+/* end */

@@ -6,4 +6,5 @@ theme_color: "#1a120b"
 og_alt: "Seen from inside a museum case: tall soft creatures in good coats lean in to look, with PRANAV GARG in gold leaf across the glass."
 pair: 25 # which of the game’s word pairs it shows
 apps: lift # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [baskervville.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

@@ -6,6 +6,7 @@ import { mix, smooth, noise, fbm, rng } from './kit/shape.js';
 import { distance } from './kit/strokes.js';
 import { solid } from './kit/letters.js';
 import { bomb, BRAND } from './kit/studio.js';
+import { robot, fetch, frozen } from './kit/mascot.js';
 import { WHEN } from './time.js';
 import { font, loaded } from './faces.js';
 import { tiles } from './words.js';
@@ -557,29 +558,18 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
     S.add(o);
     return o;
   });
-  {
-    const e = 'smoothstep(1.7,2.1,ia)',
-      B = '#1e63d8',
-      p = (g, c, r = 0.8) => paint(g, c, r),
-      L = [
-        p(at(ball(1, 26, 18), 0, 1.5, 0, 0, 0, 0, [1.05, 1.5, 0.95]), B),
-        p(at(ball(1, 22, 16), 0, 1.25, 0.22, 0, 0, 0, [0.8, 1.12, 0.82]), '#fbf7ec'),
-        p(at(ball(1, 14, 10), 0, 2.2, 0.92, 0.15, 0, 0, [0.2, 0.11, 0.28]), '#ff9a1f'),
-      ];
-    for (const s of [-1, 1])
-      L.push(
-        p(at(ball(1, 14, 10), s * 0.28, 2.38, 0.62, 0, 0, 0, [0.27, 0.32, 0.2]), '#fbf7ec'),
-        p(at(ball(0.09, 10, 8), s * 0.29, 2.42, 0.84), '#0b0c10', 0.2),
-        p(at(ball(1, 14, 10), s * 1.06, 1.45, 0.05, 0, 0, s * 0.4, [0.15, 0.72, 0.36]), B),
-        p(at(ball(1, 12, 8), s * 0.42, 0.1, 0.45, 0, 0, 0, [0.36, 0.13, 0.48]), '#ff9a1f'),
-      );
-    const m = dress(mesh(join(L), painted({ ...upTo(e), key: 'fizz' })), e);
-    m.scale.setScalar(1.35);
-    m.position.set(SPOT.blocks[0] - 5, 4.4, SPOT.blocks[1]);
-    m.rotation.y = 0.3;
+  /* the studio's two, up on the blocks for the view */
+  const e = 'smoothstep(1.7,2.1,ia)';
+  [
+    [robot({ mug: false }).pose('wave', { snap: true }), 1, 2.2, 0.3],
+    [fetch().look(0.5, 0.2).pose('sit', { snap: true }), 0, 2.6, 0.7],
+  ].forEach(([who, block, size, turn]) => {
+    const m = dress(mesh(frozen(who), painted({ ...upTo(e), key: 'crew' })), e);
+    m.scale.setScalar((size * apart) / 5);
+    m.position.set(out.blocks[block].position.x, (4.4 * apart) / 5, SPOT.blocks[1]);
+    m.rotation.y = turn;
     S.add(m);
-    out.fizz = m;
-  }
+  });
   return out;
 }
 const paintUV = (g, v) => {

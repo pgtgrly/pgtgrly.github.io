@@ -77,7 +77,27 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: { scene: 'dig', stroke: 'legs', stop: 'crumble', app: 'line' },
   effects: {
+    dig: (band, when, o) =>
+      [0, 0.05, 0.11].forEach((d) =>
+        band.tap(when + d, { what: 'stone', size: 0.5 + band.dice() * 0.4, gain: 0.3 * o.gain }),
+      ),
+    legs: (band, when, o) =>
+      [0, 0.03, 0.06, 0.1].forEach((d) =>
+        band.tap(when + d + band.dice() * 0.02, { what: 'wood', size: 0.3, gain: 0.12 * o.gain }),
+      ),
+    crumble: (band, when, o) => {
+      band.brush(when, { hz: 1400, len: 0.5, gain: 0.16 * o.gain });
+      [0.1, 0.17, 0.3, 0.36].forEach((d) =>
+        band.tap(when + d, { what: 'stone', size: 0.7, gain: 0.14 * o.gain }),
+      );
+    },
+    line: (band, when, o) =>
+      [0, 0.06, 0.12, 0.18, 0.24].forEach((d) =>
+        band.tap(when + d, { what: 'wood', size: 0.35, gain: 0.2 * o.gain }),
+      ),
     hello: (band, when, o) =>
       ['A5', 'D6'].forEach((n, i) =>
         band.struck(when + i * 0.08, { hz: hz(n), kind: 'kalimba', len: 0.4, gain: 0.3 * o.gain }),

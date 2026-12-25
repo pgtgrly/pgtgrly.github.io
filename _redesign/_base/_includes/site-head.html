@@ -42,4 +42,7 @@
 {%- endif %}
 <link rel="stylesheet" href="/assets/site/base.css">
 <link rel="stylesheet" href="/assets/site/site.css">
+{%- if site.data.look.music %}{% unless page.layout or page.url contains '/blog/' or page.url contains '404' %}
+<script type="module" src="/assets/site/sound/along.js" data-music="/assets/site/tune.js"></script>
+{%- endunless %}{% endif %}
 {% include telemetry.html %}

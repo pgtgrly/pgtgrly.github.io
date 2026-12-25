@@ -5,4 +5,5 @@ theme_color: "#1b1712"
 og_alt: "A colossal ruined gate at the last light, mixing Egyptian, Moorish, Gothic and Indian building. The name Pranav Garg is cut into it and filled with blue tile, and a small dying star hangs beyond the door."
 pair: 62 # which of the game’s word pairs it shows
 apps: smoke # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [philosopher-400.woff2, philosopher-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

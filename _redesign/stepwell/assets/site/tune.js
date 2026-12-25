@@ -55,7 +55,18 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: { 'button': 'step', scene: 'stone', stop: 'down', app: 'stone' },
   effects: {
+    step: (band, when, o) => band.tap(when, { what: 'stone', size: 1, gain: 0.4 * o.gain }),
+    stone: (band, when, o) => {
+      band.tap(when, { what: 'stone', size: 1.5, gain: 0.34 * o.gain });
+      band.drip(when + 0.5, { hz: 420, len: 0.2, gain: 0.2 * o.gain });
+    },
+    down: (band, when, o) =>
+      [0, 0.24, 0.48].forEach((d, i) =>
+        band.tap(when + d, { what: 'stone', size: 1.1 + i * 0.2, gain: (0.3 - i * 0.07) * o.gain }),
+      ),
     hello: (band, when, o) =>
       [0, 0.2].forEach((d, i) =>
         band.pluck(when + d, { hz: hz(i ? 'A5' : 'D5'), len: 1.2, gain: 0.3 * o.gain, bright: 0.6 }),

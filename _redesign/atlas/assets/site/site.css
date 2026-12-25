@@ -595,3 +595,25 @@ html:not(.lit) .studio .game {
 .inner .sheet {
   min-height: 40vh;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 16px;
+  --exits-side: 558px;
+  --exits-ink: rgb(36, 31, 36);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 38px;
+    --exits-side: 328px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 47px;
+    --exits-side: 187px;
+    --exits-ink: rgb(20, 16, 13);
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  }
+}
+/* end */

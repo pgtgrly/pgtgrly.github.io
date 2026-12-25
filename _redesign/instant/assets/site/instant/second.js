@@ -295,8 +295,8 @@ export const B0 = [11.75, 1.24, 0.1],
     return d.map((v) => v / l);
   })([0.86, 0.4, 0.3]);
 export const boom = (s) => [B0[0], B0[1] + 5.5 * s, B0[2]];
-// a penguin, who lit it, and has been walking away since. After 0.700 it is always just ahead of the front
-export const fizz = (t) => {
+// Botch, who lit it, and has been walking away since. After 0.700 it is always just ahead of the front
+export const botch = (t) => {
   const w = clamp((t - 0.3) / 0.4),
     hop = Math.abs(Math.sin(w * 15)),
     x = 13.75 + 0.75 * w,

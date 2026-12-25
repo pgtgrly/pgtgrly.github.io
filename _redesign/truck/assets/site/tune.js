@@ -58,7 +58,30 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: { '[data-pass]': 'gear', '[data-go]': 'indicator', scene: 'chain', stop: 'gear', app: 'indicator' },
   effects: {
+    chain: (band, when, o) =>
+      [0, 0.05, 0.12].forEach((d) =>
+        band.tap(when + d, { what: 'metal', size: 0.7 + band.dice() * 0.3, gain: 0.14 * o.gain }),
+      ),
+    gear: (band, when, o) => {
+      band.tap(when, { what: 'metal', size: 2.8, gain: 0.3 * o.gain });
+      band.blown(when + 0.1, {
+        hz: 96,
+        from: 62,
+        len: 0.9,
+        gain: 0.2 * o.gain,
+        shape: 'sawtooth',
+        cut: 700,
+        breath: 0.4,
+        vibrato: 40,
+      });
+    },
+    indicator: (band, when, o) =>
+      [0, 0.34, 0.68].forEach((d, i) =>
+        band.tap(when + d, { what: 'plastic', size: i % 2 ? 0.9 : 0.7, gain: 0.3 * o.gain }),
+      ),
     hello: (band, when, o) =>
       ['G4', 'B4', 'D5', 'B4', 'G5'].forEach((n, i) =>
         band.blown(when + i * 0.1, {

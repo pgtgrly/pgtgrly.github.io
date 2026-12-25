@@ -1,8 +1,9 @@
-// The studio's place at the table: a wheel whose ball is a lit bomb, and Fizz's letter machine.
+// The studio's place at the table: a wheel whose ball is a lit bomb, and a letter machine with Botch and Fetch on top.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, mix, rng } from './kit/shape.js';
 import { V, at, box, ball, can, ring, turn, join, mesh } from './kit/geo.js';
 import { bomb } from './kit/studio.js';
+import { robot, fetch } from './kit/mascot.js';
 import { Sparks } from './kit/nature.js';
 import { write } from './kit/strokes.js';
 import words, { before, after, tiles } from './words.js';
@@ -23,6 +24,7 @@ import {
   REEL,
   REEL2,
   GLOW,
+  PLAIN,
   IVORY,
   ICE,
 } from './stuff.js';
@@ -490,78 +492,21 @@ function machine(w, g) {
   g.add(lever);
   return { F, reels, lever };
 }
-function penguin(w) {
-  const M = w.M.stuff,
-    F = new T.Group(),
-    blue = '#2a6fc4',
-    b = (c) => enamel(c, blue, 0.12),
-    wh = (c) => enamel(c, '#f6f3e8', 0.14),
-    or = (c) => enamel(c, '#f0912c', 0.14);
-  F.add(
-    mesh(
-      join([
-        b(
-          at(
-            turn(
-              [
-                [0, 0],
-                [0.36, 0.02],
-                [0.5, 0.2],
-                [0.53, 0.48],
-                [0.46, 0.8],
-                [0.4, 1.02],
-                [0.35, 1.2],
-                [0.2, 1.36],
-                [0, 1.4],
-              ],
-              28,
-            ),
-            0,
-            0.06,
-            0,
-          ),
-        ),
-        wh(at(ball(0.42, 24, 16), 0, 0.54, 0.17, 0, 0, 0, [0.92, 1.12, 0.92])),
-        ...[-1, 1].flatMap((s) => [
-          wh(at(ball(0.13, 14, 10), s * 0.14, 1.1, 0.3, 0, 0, 0, [1, 1.15, 0.5])),
-          or(at(ball(0.18, 14, 8), s * 0.21, 0.04, 0.14, 0, 0, 0, [1, 0.32, 1.35])),
-        ]),
-        or(
-          at(
-            turn(
-              [
-                [0.12, 0],
-                [0.13, 0.03],
-                [0.05, 0.2],
-                [0, 0.27],
-              ],
-              12,
-            ),
-            0,
-            0.96,
-            0.36,
-            PI / 2,
-          ),
-        ),
-        brass(at(ring(0.41, 0.05, 26, 8), 0, 0.92, 0.02, PI / 2 + 0.1), '#d9a24b', 0.16),
-      ]),
-      M,
-    ),
-  );
-  const eyes = mesh(
-    join([-1, 1].map((s) => enamel(at(ball(0.06, 10, 8), s * 0.13, 1.11, 0.355), '#0a0c14', 0.08))),
-    M,
-    { cast: false },
-  );
-  F.add(eyes);
-  const wings = [-1, 1].map((s) => {
-    const o = new T.Group();
-    o.position.set(s * 0.44, 0.98, 0.02);
-    o.add(mesh(b(at(ball(0.115, 14, 10), s * 0.05, -0.3, 0, 0, 0, s * 0.1, [0.6, 3.0, 1.35])), M));
-    F.add(o);
-    return o;
-  });
-  return { F, eyes, wings };
+// Botch and Fetch in enamel, on top of the machine
+function crew(w) {
+  const dress = (g, name, role) => {
+    const M = g.attributes.aM;
+    for (let i = 0; i < M.count; i++)
+      M.setXYZ(i, Math.min(0.2, M.getX(i)), 0, role === 'glow' ? GLOW : PLAIN); // roughness, metal, kind: see stuff.js
+    return mesh(g, w.M.stuff);
+  };
+  const bot = robot({ dress, mug: false }).pose('wave'),
+    dog = fetch({ dress }).pose('sit'),
+    F = new T.Group();
+  dog.group.position.set(1.5, 0, 0.1);
+  dog.group.rotation.y = -0.35;
+  F.add(bot.group, dog.group);
+  return { F, bot, dog };
 }
 export class Studio {
   constructor(w, group, X, P, bodies, say) {
@@ -588,10 +533,9 @@ export class Studio {
     m.rotation.y = P.mach[3] || 0;
     group.add(m);
     Object.assign(this, machine(w, m));
-    const f = penguin(w);
-    this.fizz = f;
+    const f = (this.crew = crew(w));
     f.F.position.set(-1.35, 3.42, -3.45);
-    f.F.scale.setScalar(1.55);
+    f.F.scale.setScalar(0.98);
     f.F.rotation.y = 0.1;
     m.add(f.F);
     this.jump = 0;
@@ -920,20 +864,14 @@ export class Studio {
       }
     this.pull = Math.max(0, this.pull - dt * 1.4);
     this.lever.rotation.x = Math.sin(Math.min(1, this.pull) * PI) * 1.1;
-    const f = this.fizz;
+    const f = this.crew;
     this.jump = Math.max(0, this.jump - dt * 1.1);
     const j = Math.abs(Math.sin(this.jump * PI * 2)) * Math.min(1, this.jump * 2);
-    f.F.position.y = 3.42 + (still ? 0 : j * 0.9 + Math.abs(Math.sin(t * 2.2)) * 0.03);
-    f.F.rotation.z = still ? 0 : Math.sin(t * 2.2) * 0.04;
-    f.wings.forEach(
-      (o, i) =>
-        (o.rotation.z =
-          (i ? 1 : -1) *
-          (0.14 +
-            (still ? 0 : 0.08 * Math.sin(t * 2.2)) +
-            (this.fuse >= 0 ? 1.8 + 0.25 * Math.sin(t * 28) : 0) +
-            j * 1.9)),
-    );
-    f.eyes.position.x = w.pointing() ? clamp(w.mouse.px, -1, 1) * 0.035 : Math.sin(t * 0.8) * 0.03;
+    f.F.position.y = 3.42 + (still ? 0 : j * 0.9);
+    const glad = this.fuse >= 0 || this.jump > 0;
+    f.bot.pose(glad ? 'cheer' : 'wave');
+    f.dog.pose(glad ? 'bow' : 'sit');
+    if (w.pointing()) f.bot.look(clamp(w.mouse.px, -1, 1) * 0.5, 0);
+    if (!still) for (const c of [f.bot, f.dog]) c.tick(dt);
   }
 }

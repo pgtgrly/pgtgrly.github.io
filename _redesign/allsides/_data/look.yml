@@ -6,4 +6,5 @@ theme_color: "#1d2a22"
 og_alt: A warm room cut into facets, each seen from its own side, with Pranav Garg standing on a dresser between a cello and a double bass.
 pair: 3 # which of the game’s word pairs it shows
 apps: flip # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [bricolage-grotesque.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

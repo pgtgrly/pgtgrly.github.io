@@ -729,8 +729,8 @@ html:not(.js) .inner .mast {
 
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
-  --exits-top: 3px;
-  --exits-side: 1072px;
+  --exits-top: 11px;
+  --exits-side: calc(100vw - 208px);
   --exits-ink: rgb(255, 250, 240);
 }
 @media (max-width: 64rem) {
@@ -741,14 +741,14 @@ html:not(.js) .inner .mast {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 3px;
+    --exits-top: 40px;
     --exits-side: 16px;
   }
 }
 @media (max-width: 23.4rem) {
   :root {
-    --exits-top: 27px;
-    --exits-side: 26px;
+    --exits-top: 38px;
+    --exits-side: 16px;
   }
 }
 /* end */

@@ -1,2 +1,5 @@
-{%- comment -%} The way out of a design, at the top of its first screen. It isn't fixed there: it scrolls away with the page. Colour and place: --exits-ink, --exits-top, --exits-side in a design's site.css {%- endcomment -%}
-<p class="exits">{% for w in site.data.things.ways reversed %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}</p>
+{%- comment -%}
+The way out of a design, at the top of its first screen. It isn't fixed there: it scrolls away with the page.
+Colour and place: --exits-ink, --exits-top, --exits-side in a design's site.css. A design with no sound button of its own (`music: alone` in look.yml) gets one here.
+{%- endcomment -%}
+<p class="exits">{% for w in site.data.things.ways reversed %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}{% if site.data.look.music == 'alone' %}<button type="button" data-tune aria-pressed="false" hidden>Sound on</button>{% endif %}</p>

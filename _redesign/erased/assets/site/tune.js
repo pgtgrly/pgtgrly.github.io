@@ -55,7 +55,33 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-light]': ['fuse', ['burst', { wait: 2 }]],
+    '[data-tool]': 'pick',
+    '[data-keep], [data-all]': 'sheet',
+    scene: 'mark',
+    stroke: 'rub',
+    stop: 'rub',
+    app: 'rub',
+  },
   effects: {
+    mark: (band, when, o) => band.brush(when, { hz: 2300, len: 0.14, gain: 0.34 * o.gain }),
+    rub: (band, when, o) => {
+      band.brush(when, { hz: 900, len: 0.16, gain: 0.3 * o.gain });
+      band.brush(when + 0.15, { hz: 1100, len: 0.14, gain: 0.24 * o.gain });
+    },
+    pick: (band, when, o) => band.tap(when, { what: 'wood', size: 0.5, gain: 0.3 * o.gain }),
+    sheet: (band, when, o) => {
+      band.brush(when, { hz: 2600, len: 0.3, gain: 0.24 * o.gain });
+      band.tap(when + 0.28, { what: 'paper', gain: 0.3 * o.gain });
+    },
+    fuse: (band, when, o) => band.brush(when, { hz: 5000, len: 1.9, gain: 0.18 * o.gain }),
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.55 * o.gain, len: 1.2 });
+      band.brush(when + 0.1, { hz: 1500, len: 0.9, gain: 0.3 * o.gain });
+    },
     hello: (band, when, o) =>
       ['E4', 'A4'].forEach((n, i) =>
         band.pluck(when + i * 0.16, { hz: hz(n), len: 0.8, gain: 0.4 * o.gain, bright: 0.2 }),

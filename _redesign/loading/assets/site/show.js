@@ -55,35 +55,39 @@ export function tile(y, ch, x, yy, z, s, tilt = 0, col = '#fbf8ee') {
     });
   });
 }
-export function fizz(y, x, yy, z, s, ry, t, wave) {
-  const w = Math.sin(t * 9) * 0.12;
+// Fetch, who brings things. He looks towards minus x; run: how far his legs swing
+export function fetch(y, x, yy, z, s, ry, t, run) {
+  const shell = '#d3d4b6',
+    pale = '#f7f0cf',
+    coat = '#23595c',
+    step = Math.sin(t * 14) * 0.16 * run,
+    wag = Math.sin(t * 11) * 0.12;
   y.at(x, yy, z, ry, s, (q) => {
-    q.ball(0, 0, 0, 0.62, '#2f7fd8', { h: 0.9, d: 0.56 })
-      .ball(0, 0.05, 0.12, 0.46, '#f4f8fb', { h: 0.62, d: 0.4 })
-      .ball(0, 0.62, 0.02, 0.5, '#2f7fd8', { h: 0.46, d: 0.46 })
-      .ball(-0.1, 0.74, 0.2, 0.15, '#ffffff')
-      .ball(0.1, 0.74, 0.2, 0.15, '#ffffff')
-      .ball(-0.09, 0.77, 0.26, 0.07, '#10151e')
-      .ball(0.09, 0.77, 0.26, 0.07, '#10151e')
-      .cone(0, 0.74, 0.24, 0.16, 0.2, '#f59a23', { rx: 1.57 })
-      .ball(-0.15, -0.05, 0.12, 0.22, '#f59a23', { h: 0.1, d: 0.3 })
-      .ball(0.15, -0.05, 0.12, 0.22, '#f59a23', { h: 0.1, d: 0.3 });
-    seg(
-      q,
-      [0.28, 0.55, 0],
-      [0.28 + 0.3 * Math.cos(wave), 0.55 + 0.3 * Math.sin(wave) + w, 0.1],
-      0.12,
-      '#2768b8',
-      { s: 3, d: 0.08 },
-    );
-    seg(
-      q,
-      [-0.28, 0.55, 0],
-      [-0.28 - 0.3 * Math.cos(wave), 0.55 + 0.3 * Math.sin(wave) - w, 0.1],
-      0.12,
-      '#2768b8',
-      { s: 3, d: 0.08 },
-    );
+    for (const [lx, side, k] of [
+      [-0.2, 1, 1],
+      [-0.2, -1, -1],
+      [0.24, 1, -1],
+      [0.24, -1, 1],
+    ]) {
+      seg(q, [lx + step * k, 0.04, side * 0.13], [lx, 0.4, side * 0.13], 0.09, side > 0 ? shell : '#8b9482', { d: 0.09 });
+      q.box(lx + step * k - 0.03, 0, side * 0.13, 0.17, 0.09, 0.12, pale);
+    }
+    q.box(0.02, 0.32, 0, 0.66, 0.28, 0.34, coat).box(0.02, 0.5, 0, 0.56, 0.13, 0.36, shell);
+    seg(q, [-0.24, 0.5, 0], [-0.36, 0.8, 0], 0.2, coat, { d: 0.2 });
+    q.box(-0.33, 0.66, 0, 0.27, 0.07, 0.27, '#e67a2b')
+      .box(-0.44, 0.78, 0, 0.44, 0.38, 0.38, shell)
+      .box(-0.7, 0.8, 0, 0.18, 0.15, 0.22, pale)
+      .ball(-0.79, 0.88, 0, 0.09, '#10151e')
+      .box(-0.46, 0.88, 0.186, 0.3, 0.2, 0.03, '#10151e')
+      .box(-0.53, 0.92, 0.2, 0.045, 0.12, 0.02, '#d6f2d0', { em: 0.8 })
+      .box(-0.4, 0.92, 0.2, 0.045, 0.12, 0.02, '#d6f2d0', { em: 0.8 })
+      .box(-0.25, 0.78, 0.2, 0.12, 0.34, 0.07, '#2d7f78')
+      .box(-0.25, 0.78, -0.2, 0.12, 0.34, 0.07, '#2d7f78')
+      .box(-0.4, 1.16, 0, 0.03, 0.12, 0.03, '#8b9482')
+      .box(-0.4, 1.27, 0, 0.1, 0.1, 0.1, '#e67a2b');
+    seg(q, [0.34, 0.55, 0], [0.5, 0.78, wag * 0.5], 0.05, '#4aa186', { d: 0.05 });
+    seg(q, [0.5, 0.78, wag * 0.5], [0.48, 0.98, wag], 0.05, '#4aa186', { d: 0.05 });
+    q.ball(0.48, 0.96, wag, 0.1, '#a9e3bc');
   });
 }
 const out = (u) => 1 - (1 - clamp(u)) ** 3;
@@ -294,7 +298,7 @@ export class Show {
           i === 1 ? '#f7c437' : '#fbf8ee',
         ),
       );
-    // Fizz brings the rest, in his own time
+    // Fetch brings the rest, in his own time
     const rest = tiles.filter((l) => l.late),
       each = 1.2 / Math.max(1, rest.length - 1),
       back = on ? smooth(19, 21, s) : 0;
@@ -316,15 +320,15 @@ export class Show {
     });
     const fx = on ? mix(1.75, 0.15, smooth(3.4, 4.6, s) * (1 - smooth(6.6, 7.6, s))) : 1.75;
     y.at(0, 0, 0, 0, 1, (q) =>
-      fizz(
+      fetch(
         q,
         w.x - B.x + fx,
         w.y - B.c.y - 0.34 + Math.abs(Math.sin(t * (on ? 7 : 1.2))) * (on ? 0.07 : 0.012),
         0.34,
-        0.42,
-        on && s > 3.4 && s < 7.6 ? -0.5 : -0.7 + 0.3 * Math.sin(t * 0.5),
+        0.52,
+        on && s > 3.4 && s < 7.6 ? 0.45 : 0.75 + 0.2 * Math.sin(t * 0.5),
         t,
-        on && s > 6.8 && s < 13 ? 1.1 : -0.5,
+        on && ((s > 3.4 && s < 4.6) || (s > 6.6 && s < 7.6)) ? 1 : 0,
       ),
     );
     // dinner is served

@@ -469,3 +469,40 @@ export function towards(puppet, point) {
   const eye = puppet.joints.body.userData.home.y + 0.9;
   return puppet.look(Math.atan2(q.x, q.z) / (TAU / 4), Math.atan2(q.y - eye, Math.hypot(q.x, q.z)));
 }
+
+/* For a picture that holds still: the puppet as it stands, as one geometry (without the eyes it is not showing). */
+export function frozen(puppet, dress = (g) => g) {
+  const parts = [];
+  puppet.group.updateMatrixWorld(true);
+  const back = puppet.group.matrixWorld.clone().invert();
+  const walk = (o) => {
+    if (!o.visible) return;
+    if (o.isMesh) parts.push(dress(o.geometry.clone(), o.name).applyMatrix4(back.clone().multiply(o.matrixWorld)));
+    o.children.forEach(walk);
+  };
+  walk(puppet.group);
+  return join(parts);
+}
+
+/* The two of them as one thing to place: const two = duo({ mat }); group.add(two.group); two.tick(dt).
+   `dog` is where Fetch stands beside Botch: x, y, z, which way he faces, and how big. */
+export function duo({ mat, dog = [1.35, 0, 0.15, -0.3, 0.9], mug = false, skins = {} } = {}) {
+  const bot = robot({ mat, mug, skin: skins.robot }).pose('wave');
+  const pup = fetch({ mat, skin: skins.fetch }).pose('sit');
+  const group = new T.Group();
+  const [x, y, z, turn, size] = dog;
+  pup.group.position.set(x, y, z);
+  pup.group.rotation.y = turn;
+  pup.group.scale.setScalar(size);
+  group.add(bot.group, pup.group);
+  return {
+    group,
+    bot,
+    dog: pup,
+    // glad: 0 waving and waiting, 1 beside themselves
+    tick(dt, glad = 0) {
+      bot.pose(glad > 0.02 ? 'cheer' : 'wave').tick(dt);
+      pup.pose(glad > 0.02 ? 'bow' : 'sit').tick(dt);
+    },
+  };
+}

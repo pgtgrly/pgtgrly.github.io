@@ -5,4 +5,5 @@ theme_color: "#e9e2d2"
 og_alt: "Pranav Garg carved into a long plaster wall, half of it lit by the sun and half of it a pencil drawing."
 pair: 34 # which of the game’s word pairs it shows
 apps: wipe # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [quattrocento-sans-400.woff2, quattrocento-sans-700.woff2, quattrocento-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

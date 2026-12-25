@@ -765,3 +765,23 @@ html:not(.js) .five {
     column-gap: min(1rem, 2.6vw);
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 15px;
+  --exits-side: 550px;
+  --exits-ink: rgb(240, 223, 189);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 15px;
+    --exits-side: 239px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 26px;
+    --exits-side: 112px;
+  }
+}
+/* end */

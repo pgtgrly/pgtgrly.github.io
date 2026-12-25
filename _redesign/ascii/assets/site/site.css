@@ -356,3 +356,23 @@ html:not(.lit) .touch {
     height: 3.4rem;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 6px;
+  --exits-side: 527px;
+  --exits-ink: rgb(59, 13, 63);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 4px;
+    --exits-side: 252px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 69px;
+    --exits-side: 75px;
+  }
+}
+/* end */

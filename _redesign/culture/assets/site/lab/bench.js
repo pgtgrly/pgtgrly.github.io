@@ -1,7 +1,8 @@
-// Everything on the light box that isn't alive: dishes and their lids, tubes, a wire loop, the studio's bomb, and Fizz.
+// Everything on the light box that isn't alive: dishes and their lids, tubes, a wire loop, the studio's bomb, and its robot and dog.
 import * as T from '../kit/three.min.js';
 import { V, paint, at, ball, box, can, join, turn, pipe, painted, ring, sheet, Many } from '../kit/geo.js';
 import { bomb } from '../kit/studio.js';
+import { duo } from '../kit/mascot.js';
 import { rng } from '../kit/shape.js';
 import { clear, broth, jelly, bench, pad, frame, LAMP, PAD } from './skin.js';
 import { SIDE } from './grow.js';
@@ -234,32 +235,12 @@ export class Bench {
     this.g.add(g);
     return { g, star, end: q.end, r };
   }
-  fizz(x, z, s) {
-    const B = '#2f7fdc',
-      D = '#1d58ab',
-      I = '#fdf8ee',
-      O = '#ff8a1f',
-      p = (g, c, r = 0.34) => paint(g, c, r),
-      o = new T.Mesh(
-        join([
-          p(at(ball(0.36, 40, 28), 0, 0.38, 0, 0, 0, 0, [1, 1.08, 0.94]), B),
-          p(at(ball(0.27, 36, 24), 0, 0.72, 0), B),
-          p(at(ball(0.3, 36, 24), 0, 0.34, 0.1, 0, 0, 0, [0.92, 1.05, 0.9]), I),
-          p(at(ball(0.105, 20, 14), -0.095, 0.76, 0.2, 0, 0, 0, [1, 1.15, 0.7]), I),
-          p(at(ball(0.105, 20, 14), 0.095, 0.76, 0.2, 0, 0, 0, [1, 1.15, 0.7]), I),
-          p(at(ball(0.045, 16, 10), -0.075, 0.77, 0.275), '#101114', 0.1),
-          p(at(ball(0.045, 16, 10), 0.075, 0.77, 0.275), '#101114', 0.1),
-          p(at(new T.ConeGeometry(0.07, 0.16, 20), 0, 0.675, 0.31, Math.PI / 2), O),
-          ...[-1, 1].flatMap((q) => [
-            p(at(ball(0.12, 18, 14), q * 0.37, 0.42, 0.02, 0, 0, q * 0.35, [0.42, 1.9, 0.9]), D),
-            p(at(ball(0.11, 18, 12), q * 0.15, 0.03, 0.12, 0, 0, 0, [1, 0.35, 1.4]), O),
-          ]),
-        ]),
-        (this.solid ||= painted()),
-      );
-    o.position.set(x, 0, z);
-    o.scale.setScalar(s);
-    this.g.add(o);
-    return o;
+  // the studio's two, come to see how it is growing
+  crew(x, z, s) {
+    const two = duo({ mat: (this.solid ||= painted()) });
+    two.group.position.set(x, 0, z);
+    two.group.scale.setScalar(s);
+    this.g.add(two.group);
+    return two;
   }
 }

@@ -5,4 +5,5 @@ theme_color: "#f4f4f2"
 og_alt: "A wristwatch on white paper. Its blue enamel dial says Pranav Garg in silver letters, and a blue penguin with the word CAT looks out of a small window."
 pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: through # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [dm-mono-400.woff2, dm-sans.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

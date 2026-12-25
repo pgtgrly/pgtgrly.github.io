@@ -1,9 +1,10 @@
-// The two displays with their fronts cut off: the ten letters of the name in one, the studio's bomb and penguin in the other. And the ball on its pole.
+// The two displays with their fronts cut off: the ten letters of the name in one, the studio's bomb and robot in the other. And the ball on its pole.
 import * as T from '../kit/three.min.js';
 import { LIGHT } from './stuff.js';
-import { V, paint, at, ball, join, blob, box, drawn, Many } from '../kit/geo.js';
+import { V, paint, join, blob, box, drawn, Many } from '../kit/geo.js';
 import { GLYPH } from '../kit/strokes.js';
 import { bomb, BRAND } from '../kit/studio.js';
+import { robot, fetch } from '../kit/mascot.js';
 import { Sparks } from '../kit/nature.js';
 import { clamp, mix, smooth, smin, rng } from '../kit/shape.js';
 import { WALL, Z0 } from './place.js';
@@ -384,28 +385,7 @@ export class Name {
   }
 }
 
-/* The studio's display: a bomb, and Fizz looking out */
-export function fizz() {
-  const B = '#2f7fdc',
-    D = '#1d58ab',
-    I = '#fdf8ee',
-    O = '#ff8a1f',
-    p = (g, c, r = 0.3) => paint(g, c, r);
-  return join([
-    p(at(ball(0.36, 40, 28), 0, 0.38, 0, 0, 0, 0, [1, 1.08, 0.94]), B),
-    p(at(ball(0.27, 36, 24), 0, 0.72, 0), B),
-    p(at(ball(0.3, 36, 24), 0, 0.34, 0.1, 0, 0, 0, [0.92, 1.05, 0.9]), I),
-    p(at(ball(0.105, 20, 14), -0.095, 0.76, 0.2, 0, 0, 0, [1, 1.15, 0.7]), I),
-    p(at(ball(0.105, 20, 14), 0.095, 0.76, 0.2, 0, 0, 0, [1, 1.15, 0.7]), I),
-    p(at(ball(0.045, 16, 10), -0.075, 0.77, 0.275), '#101114', 0.1),
-    p(at(ball(0.045, 16, 10), 0.075, 0.77, 0.275), '#101114', 0.1),
-    p(at(new T.ConeGeometry(0.07, 0.16, 20), 0, 0.675, 0.31, Math.PI / 2), O),
-    ...[-1, 1].flatMap((s) => [
-      p(at(ball(0.12, 18, 14), s * 0.37, 0.42, 0.02, 0, 0, s * 0.35, [0.42, 1.9, 0.9]), D),
-      p(at(ball(0.11, 18, 12), s * 0.15, 0.03, 0.12, 0, 0, 0, [1, 0.35, 1.4]), O),
-    ]),
-  ]);
-}
+/* The studio's display: a bomb, with Botch and Fetch looking out */
 export class Studio {
   constructor(w, uL) {
     this.w = w;
@@ -445,8 +425,14 @@ export class Studio {
     this.bomb.position.copy(this.home);
     R.g.add(this.bomb);
     const k = (this.k = Math.min(hy * 0.92, hx * 0.98));
-    this.pal = new T.Mesh(fizz(), mat);
-    this.pal.scale.setScalar(k);
+    this.crew = [robot({ mat, mug: false }).pose('wave'), fetch({ mat }).pose('sit')];
+    const [bot, dog] = this.crew;
+    this.pal = bot.group;
+    this.pal.scale.setScalar(k * 0.48);
+    dog.group.scale.setScalar(k * 0.4);
+    dog.group.position.set(hx * 0.02, -hy, 0.1);
+    dog.group.rotation.y = 0.5;
+    R.g.add(dog.group);
     this.palAt = V(-hx * 0.42, -hy, -0.4);
     this.pal.position.copy(this.palAt);
     R.g.add(this.pal);
@@ -547,7 +533,9 @@ export class Studio {
     this.pal.position.x = this.palAt.x * (1 - (this.up / this.size) * 0.75);
     this.pal.position.y =
       this.palAt.y + this.up + Math.abs(Math.sin(this.hop * 7)) * R * 0.5 * Math.min(1, this.hop);
-    const lean = 0.1 + 0.06 * Math.sin(w.t * 0.8);
+    this.crew[0].pose(this.hop > 0 ? 'cheer' : 'wave');
+    for (const c of this.crew) c.tick(dt);
+    const lean = 0.04 + 0.03 * Math.sin(w.t * 0.8);
     this.pal.rotation.set(
       lean,
       (w.narrow ? 0.12 : 0.55) + 0.24 * Math.sin(w.t * 0.37) + (w.mouse.on ? w.mouse.px * 0.3 : 0),

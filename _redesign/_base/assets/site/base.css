@@ -436,7 +436,18 @@ a {
   letter-spacing: normal;
   text-transform: none;
 }
-.exits.exits.exits a {
+.exits.exits.exits [data-tune] {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.exits.exits.exits [data-tune][hidden] {
+  visibility: hidden; /* it keeps its place until there is something behind it */
+}
+.exits.exits.exits :is(a, [data-tune]) {
   display: block;
   padding: 0.75rem var(--exits-pad, 0.1rem); /* room for a fingertip */
   background: var(--exits-chip, none); /* where the menu's links have a label behind them, so do these */
@@ -447,7 +458,7 @@ a {
   text-underline-offset: 0.25em;
   text-shadow: var(--exits-halo, none);
 }
-.exits.exits.exits a:hover {
+.exits.exits.exits :is(a, [data-tune]):hover {
   text-decoration-thickness: 2px;
 }
 /* the same two among a design's last links, where they stand in a line of their own */

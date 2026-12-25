@@ -514,3 +514,24 @@ html:not(.js) .name {
 .copy.mid {
   --aside-side: auto;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 27px;
+  --exits-side: 1074px;
+  --exits-ink: rgb(255, 250, 240);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 7px;
+    --exits-side: 56px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 31px;
+    --exits-side: 45px;
+    --exits-ink: rgb(29, 36, 80);
+  }
+}
+/* end */

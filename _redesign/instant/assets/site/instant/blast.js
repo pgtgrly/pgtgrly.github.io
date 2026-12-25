@@ -1,22 +1,17 @@
-// The studio's end of the table: the fire, the front of the blast, a penguin who is just ahead of it, and five letters.
+// The studio's end of the table: the fire, the front of the blast, a robot who is just ahead of it, and five letters.
 import { solid, HEAD, CLEAR, BOX_V } from './things.js';
+import { CREW } from '../kit/mascot-sdf.js';
 import './light.js';
 export { BOX_V };
-export const FIZZ = solid(
+// Botch, made for one height of 1.2 and used at 1.75 times that; he faces along x here. uA: how far he is flying, how far his legs have run, fright
+export const BOTCH = solid(
   `
-float fl(vec3 p,vec3 a,vec3 b){vec3 q=p-a,d=b-a;float k=sat(dot(q,d)/dot(d,d));vec3 e=q-d*k;return length(e*vec3(1.9,1.,1.))/1.5-mix(.13,.09,k)*(1.+.5*sin(k*3.1));}
-float map(vec3 p){id=0;float f=uA.x;vec3 m=vec3(p.xy,abs(p.z));float d=length((p-vec3(0.,.72,0.))*vec3(1.06,.86,1.))-.60;d=smin(d,length((p-vec3(.05,1.40,0.))*vec3(1.,1.04,.96))-.485,.22);
- d=smin(d,cap(p,vec3(-.40,.32,0.),vec3(-.72,.20+.10*f,0.),.16,.05),.12);
- vec3 sh=vec3(-.02,1.02,.50),ha=mix(vec3(.16,1.56,.62),vec3(-.42,1.62+.10*sin(uA.y+sign(p.z)),1.18),f);d=smin(d,fl(m,sh,ha),.07);
- float t=min(cap(p,vec3(-.02,1.84,0.),vec3(-.22-.10*f,2.08,.03),.055,.018),cap(p,vec3(.04,1.84,.02),vec3(-.06-.12*f,2.14,-.05),.05,.016));d=smin(d,t,.05);
- float kick=sin(uA.y*1.0+(p.z>0.?0.:3.1))*.30*f;vec3 h=vec3(.02-.10*f+kick,.16,.27),fo=h+vec3(.24*(1.-f)-.10*f,-.09-.16*f,.03);put(d,cap(m,h,fo,.075,.06),1);vec3 q=m-fo-vec3(.05,0.,.02);q.xy=rot(-1.0*f)*q.xy;put(d,length(q*vec3(.62,1.7,.8))/1.5-.088,1);
- vec3 b=p-vec3(.50,1.33,0.);float up=length((b-vec3(.03,.045+.03*uA.z,0.))*vec3(.72,1.7,1.05))/1.5-.095,lo=length((b-vec3(-.02,-.05-.10*uA.z,0.))*vec3(.85,1.9,1.15))/1.5-.075;put(d,min(up,lo),2);put(d,length((b-vec3(-.03,-.02,0.))*vec3(1.,.8,1.))-.105*uA.z,5);
- put(d,length((m-vec3(.375,1.60,.185))*vec3(1.05,.88,1.))-.165,3);return d*.86;}`,
+${CREW}
+vec3 own(vec3 p){return vec3(-p.z,p.y,p.x)/1.75;}
+float map(vec3 p){vec2 r=bot(own(p),vec4(mix(.35,2.35+.16*sin(uA.y),uA.x),mix(.35,2.1-.16*sin(uA.y),uA.x),sin(uA.y)*mix(.9,1.5,uA.x),0.));id=int(r.y+.5);return r.x*1.6;}`,
   `
-vec3 paint(vec3 p,vec3 n,vec3 w,vec3 N,vec3 V,float ao,vec3 sh,mat3 R){vec3 m=vec3(p.xy,abs(p.z));if(id==1||id==2)return shade(w,N,V,Mat(vec3(.98,.40,.035),.30,0.,.35,.6),ao,sh);if(id==5)return shade(w,N,V,Mat(vec3(.35,.03,.05),.5,0.,.2,0.),ao,sh);
- if(id==3){vec3 q=normalize(m-vec3(.375,1.60,.185));vec3 ax=normalize(vec3(.93,.06+uB.w,.16+uB.z*sign(p.z)));float a=acos(sat(dot(q,ax)));vec3 c=mix(vec3(.010,.020,.075),vec3(.93,.94,.92),smoothstep(.33,.37,a));c=mix(c,vec3(1.),smoothstep(.12,.08,length(q-normalize(ax+vec3(-.02,.18,.10*sign(p.z))))));return shade(w,N,V,Mat(c,.06,0.,.2,1.),ao,vec3(1.));}
- float belly=smoothstep(.05,-.03,max(length((p-vec3(.42,.70,0.))*vec3(.8,.86,1.08))-.50,-(p.x-.10)));float face=smoothstep(.04,-.03,length((m-vec3(.40,1.52,.17))*vec3(.9,.88,1.))-.285);float wh=max(belly,face);
- float down=n4(p*34.).x;vec3 c=mix(vec3(.10,.42,.86)*(.82+.36*down),vec3(.93,.95,.96)*(.86+.16*down),wh);c=mix(c,vec3(.035,.085,.30),smoothstep(.98,1.12,m.z)*(1.-wh));float rim=pow(1.-sat(dot(N,V)),2.4);return shade(w,N,V,Mat(c,.62,0.,.42,.12),ao,sh)+c*rim*(C1*sat(dot(N,L1)+.5)+C2*sat(dot(N,L2)+.5))*.8;}`,
+vec3 paint(vec3 p,vec3 n,vec3 w,vec3 N,vec3 V,float ao,vec3 sh,mat3 R){vec4 c=botSkin(float(id),own(p),vec3(-uB.z*4.,uB.w*4.,0.));vec3 q=own(p);bool screen=id==4&&q.z>.02;
+ return shade(w,N,V,Mat(c.rgb*(1.-c.a*.3),screen?.05:.24,0.,.18,screen?1.:.55),ao,sh)+c.rgb*c.a*.9;}`,
   60,
   0.9,
 );

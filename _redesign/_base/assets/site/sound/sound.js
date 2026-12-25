@@ -127,7 +127,14 @@ export class Sound {
     this.musicLevel = plan.musicLevel ?? 0.6;
     this.at = 0;
     this.on = false;
-    if (!plan.offline) this.#wire(document.querySelectorAll(plan.button ?? '[data-sound]'));
+    this.buttons = [];
+    if (plan.offline) return;
+    if (!plan.follow) this.#wire(document.querySelectorAll(plan.button ?? '[data-sound]')); // `follow`: someone else has the button (along.js)
+    document.addEventListener('visibilitychange', () => {
+      if (!this.on) return;
+      if (document.hidden) (this.#rest(), this.desk.ctx.suspend());
+      else this.desk.ctx.resume().then(() => this.#run());
+    });
   }
 
   /* ---- for the page ---- */
@@ -241,10 +248,5 @@ export class Sound {
       addEventListener('pointerdown', start);
       addEventListener('keydown', start);
     }
-    document.addEventListener('visibilitychange', () => {
-      if (!this.on) return;
-      if (document.hidden) (this.#rest(), this.desk.ctx.suspend());
-      else this.desk.ctx.resume().then(() => this.#run());
-    });
   }
 }

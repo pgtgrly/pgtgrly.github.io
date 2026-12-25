@@ -777,3 +777,23 @@ html.js:not(.lit) .front .top {
     background-position: 50% 28%;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 20px;
+  --exits-side: 551px;
+  --exits-ink: rgb(241, 239, 232);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 12px;
+    --exits-side: 246px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 37px;
+    --exits-side: 34px;
+  }
+}
+/* end */

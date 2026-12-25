@@ -172,8 +172,8 @@ const SCENES = [
   {
     // the bomb: a lot of charcoal, and then all of it
     start(a) {
-      const b = slim ? [W * 0.46, H * 0.245] : [W * 0.705, H * 0.54];
-      a.size = slim ? Math.min(W * 0.3, H * 0.165) : Math.min(W * 0.19, H * 0.335);
+      const b = slim ? [W * 0.495, H * 0.245] : [W * 0.7, H * 0.54];
+      a.size = slim ? Math.min(W * 0.29, H * 0.165) : Math.min(W * 0.165, H * 0.335);
       a.at = b;
       a.bomb = F.bomb();
       a.on = 0;
@@ -278,7 +278,18 @@ const SCENES = [
             hold: 1,
             build: 1,
           }
-        : { ...a.bomb, scene: 4, gone: 0, hold: 1 };
+        : {
+            ...a.bomb,
+            // whose studio it is: one waves, one waits for something to fetch
+            bones: [
+              ...a.bomb.bones,
+              ...F.botch(a.t, slim ? -1.2 : -1.27, -0.84, slim ? 0.66 : 0.84),
+              ...F.fetch(a.t, slim ? 1.24 : 1.25, -0.84, slim ? 0.68 : 0.82),
+            ],
+            scene: 4,
+            gone: 0,
+            hold: 1,
+          };
     },
   },
   {
@@ -496,7 +507,7 @@ const SCENES = [
     },
   },
   {
-    // down the road, and a cat to see them off
+    // down the road, and Fetch to see them off
     start(a) {
       a.size = H * (slim ? 0.25 : 0.36);
       a.at = [W * 0.5, H * (slim ? 0.74 : 0.96)];
@@ -519,7 +530,7 @@ const SCENES = [
         v = slim ? 0.1 : 0.38,
         x = v + (slim ? 0 : 0.1) * (1 - s) - 0.16 * s,
         w = F.walker(a.step, { scale: s, x, y: hz - (0.7 * s) / 0.94 - 0.06, turn: -Math.PI / 2 + 0.12 }),
-        c = F.cat(a.t, slim ? 0.5 : 1.16, slim ? 0.22 : 0.26, slim ? 0.46 : 0.74);
+        c = F.fetch(a.t, slim ? 0.5 : 1.16, slim ? 0.22 : 0.26, slim ? 0.46 : 0.74);
       return {
         bones: [...w.bones, ...c],
         lamp: [v, hz],

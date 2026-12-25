@@ -1,5 +1,6 @@
 /* Time as a tide. The words arrive as a wave at the foot of the screen, in the colours of the age they came from. */
 :root {
+  --aside-mark: #ff9a3d;
   --bg: #fdf6ee;
   --ink: #2b0f12;
   --link: #a02617;
@@ -484,3 +485,27 @@ html:not(.js) .front .top {
   color: #8f2415;
   letter-spacing: -0.015em;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 15px;
+  --exits-side: 537px;
+  --exits-ink: rgb(43, 15, 18);
+  --exits-chip: rgb(255, 243, 230);
+  --exits-pad: 0.8rem;
+  --exits-gap: 0.25rem;
+  --exits-round: 99px;
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 8px;
+    --exits-side: 24px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 50px;
+    --exits-side: 69px;
+  }
+}
+/* end */

@@ -5,6 +5,7 @@ import { hz } from './sound/theory.js';
 const near = [0, 1, 2, 3, 4, 5, 6];
 export const plan = {
   room: { size: 2.2, wet: 0.24, dull: 0.35 },
+  bright: 11, // a soft, low tune: lift the top so a small speaker has something to play
   places: { hum: { what: { kind: 'brown', type: 'bandpass', hz: 110, q: 6, sway: [0.2, 24] }, gain: 0.06 } },
   music: song({
     bpm: 118,
@@ -67,7 +68,47 @@ export const plan = {
       { hits: '. . x . . . x . . . x . . . x .', play: (band, when) => band.hat(when, { gain: 0.05 }) },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-do="bang"]': [
+      ['pull', {}],
+      ['burst', { wait: 0.5 }],
+    ],
+    '[data-do="magnet"]': 'clunk',
+    scene: 'spike',
+    stroke: 'spike',
+    stop: 'pull',
+    app: 'pull',
+  },
   effects: {
+    spike: (band, when, o) =>
+      band.struck(when, { hz: 1500 + band.dice() * 900, kind: 'glass', len: 0.35, gain: 0.16 * o.gain }),
+    pull: (band, when, o) => {
+      band.blown(when, {
+        hz: 220,
+        from: 70,
+        len: 0.5,
+        gain: 0.2 * o.gain,
+        shape: 'sawtooth',
+        cut: 1400,
+        breath: 0.1,
+        vibrato: 0,
+      });
+      [0.3, 0.36, 0.41, 0.45, 0.5].forEach((d) =>
+        band.tap(when + d, { what: 'metal', size: 0.5, gain: 0.08 * o.gain }),
+      );
+    },
+    clunk: (band, when, o) => {
+      band.tap(when, { what: 'metal', size: 2.6, gain: 0.4 * o.gain });
+      band.kick(when, { hz: 60, gain: 0.4 * o.gain, len: 0.3 });
+    },
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.6 * o.gain, len: 1.2 });
+      [0.2, 0.3, 0.38, 0.5, 0.7].forEach((d) =>
+        band.drip(when + d, { hz: 240 + band.dice() * 200, gain: 0.24 * o.gain }),
+      );
+    },
     hello: (band, when, o) =>
       band.blown(when, {
         hz: hz('B4'),

@@ -20,18 +20,16 @@ export const plan = {
         near: 'G3',
         play: (band, when, n) =>
           n.notes.forEach((h, i) =>
-            band
-              .pan(i * 0.6 - 0.9)
-              .pad(when + i * 0.3, {
-                hz: h,
-                len: n.len * 0.9,
-                gain: 0.05,
-                attack: 1.8,
-                release: 3,
-                cut: 420 - n.mood * 30,
-                open: 2.6,
-                spread: 11,
-              }),
+            band.pan(i * 0.6 - 0.9).pad(when + i * 0.3, {
+              hz: h,
+              len: n.len * 0.9,
+              gain: 0.05,
+              attack: 1.8,
+              release: 3,
+              cut: 420 - n.mood * 30,
+              open: 2.6,
+              spread: 11,
+            }),
           ),
       },
       {
@@ -66,7 +64,25 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: { '[data-drop]': 'fall', scene: 'ping', stop: 'pass', app: 'ping' },
   effects: {
+    ping: (band, when, o) =>
+      band.struck(when, { hz: 1320 * o.pitch, kind: 'glass', len: 2.4, gain: 0.16 * o.gain }),
+    fall: (band, when, o) => {
+      band.blown(when, {
+        hz: 90,
+        from: 900,
+        len: 2.6,
+        gain: 0.2 * o.gain,
+        shape: 'sine',
+        cut: 1800,
+        breath: 0.2,
+        vibrato: 30,
+      });
+      band.boom(when + 2.5, { gain: 0.35 * o.gain, len: 2.2, hz: 36 });
+    },
+    pass: (band, when, o) => band.whoosh(when, { from: 260, to: 900, len: 1.6, gain: 0.2 * o.gain }),
     hello: (band, when, o) =>
       ['G5', 'C6'].forEach((n, i) =>
         band.keys(when + i * 0.18, { hz: hz(n), len: 1.2, gain: 0.2 * o.gain, bite: 0.8 }),

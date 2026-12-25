@@ -5,4 +5,5 @@ theme_color: "#0b0a08"
 og_alt: "Glossy golden slime mould on black glass, grown into the letters of the name Pranav Garg, with thin veins running between them to oat flakes."
 pair: 66 # which of the game’s word pairs it shows
 apps: grow # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [baloo-2.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

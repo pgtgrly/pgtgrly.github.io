@@ -5,4 +5,5 @@ theme_color: "#2a120a"
 og_alt: "The name Pranav Garg woven in gold thread into red Kanchipuram silk, still on the loom, with a brass pick glass lying on the cloth."
 pair: 47 # which of the game’s word pairs it shows
 apps: weave # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [hind-400.woff2, hind-700.woff2, rozha-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

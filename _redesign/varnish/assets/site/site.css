@@ -704,3 +704,13 @@ html:not(.js) .hero h1 {
   --aside-gap: 0;
   --aside-side: auto;
 }
+/* the two links at the top (exits.html): where they stand, and their ink. Placed by hand */
+:root {
+  --exits-top: 2px;
+  --exits-side: 14px;
+  --exits-ink: #f0dfbd;
+  --exits-chip: linear-gradient(rgb(22 15 10 / 0.86), rgb(22 15 10 / 0.86)) center / 100% 1.65rem no-repeat; /* a label on the gold */
+  --exits-pad: 0.6rem;
+  --exits-gap: 0;
+}
+/* end */

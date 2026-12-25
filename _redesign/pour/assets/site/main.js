@@ -2,7 +2,7 @@
 import { clamp, mix, smooth } from './kit/shape.js';
 import { ORDER } from './forms.js';
 import { World, STEP } from './world.js';
-import { before as now, after as later } from './words.js';
+import { before as now, after as later, cast } from './words.js';
 const D = document,
   root = D.documentElement,
   $ = (q, e = D) => e.querySelector(q),
@@ -147,7 +147,7 @@ function settle(st) {
   for (let i = 0; i < 560; i++) st.step(STEP);
 }
 
-// the studio: take the short word now, or wait for Fizz to drop the other letters. The thud lights the fuse, and what goes off is not what you would expect
+// the studio: take the short word now, or wait for Botch to drop the other letters. The thud lights the fuse, and what goes off is not what you would expect
 const G = { mode: 'idle', t: 0 };
 const tell = (m) => {
   if (after) after.textContent = m;
@@ -156,8 +156,8 @@ function setup(st) {
   const F = st.F,
     [rx, ry] = F.row;
   st.er = { kind: [5, 6], b: [rx + 0.645, ry + 0.335, 0.43, 0.56], d: [0, F.fly, 0], on: true };
-  st.cat = { kind: [4], b: [rx - 0.43, ry, 0.645, 0.218], d: [0, 0, 0], on: false };
-  st.moves = [st.er, st.cat];
+  st.now = { kind: [4], b: [rx - 0.43, ry, 0.645, 0.218], d: [0, 0, 0], on: false };
+  st.moves = [st.er, st.now];
   st.spark = [F.at[0] + 0.47, F.at[1] + 0.44, 0.2];
   G.mode = 'idle';
   tell('');
@@ -175,7 +175,7 @@ const act = (m) => {
 function game(dt, st) {
   G.t += dt;
   const e = st.er,
-    c = st.cat,
+    c = st.now,
     fly = st.F.fly;
   if (G.mode === 'wait') {
     if (G.t < 0.35) e.d[1] = fly + 0.05 * Math.sin((G.t / 0.35) * Math.PI);
@@ -259,7 +259,7 @@ function game(dt, st) {
         G.t = 0;
       }
     }
-  } else if (G.mode === 'cat') {
+  } else if (G.mode === 'take') {
     c.on = true;
     if (G.t < 1.5) {
       c.d[1] = -0.62 * smooth(0, 1.4, G.t) ** 1.5;
@@ -270,7 +270,7 @@ function game(dt, st) {
           w.splash(st.F.row[0] + x, 0.4, 1e-4, 1.2);
           w.splash(st.F.row[0] + x, 0, 1e-4, 1.2);
         }
-        tell(`You took ${now}. Fizz still has the rest.`);
+        tell(`You took ${now}. ${cast.robot} still has the rest.`);
       }
     } else if (G.t > 3.6) {
       c.d[1] = -0.62 * (1 - smooth(3.6, 6, G.t));
@@ -354,7 +354,7 @@ function input() {
       a.addEventListener(n, () => {
         if (!STILL && w.at?.ready && a.closest('.stop').id === w.at.key) w.at.wash(+a.dataset.wash);
       });
-  $('.cat')?.addEventListener('click', () => act('cat'));
+  $('.take')?.addEventListener('click', () => act('take'));
   $('.wait')?.addEventListener('click', () => act('wait'));
   const b = $('.sound');
   b?.addEventListener('click', async () => {

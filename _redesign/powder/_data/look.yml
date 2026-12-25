@@ -5,4 +5,5 @@ theme_color: "#120d14"
 og_alt: "Pranav Garg in giant letters of wood, ice, wax, sandstone, leaves and glass above a lake of lava, all of it made of small grains."
 pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: sand # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [overlock-400.woff2, overlock-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

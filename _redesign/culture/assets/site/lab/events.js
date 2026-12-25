@@ -23,11 +23,12 @@ export class Studio {
     this.x = x;
     this.t = -1;
     this.bomb = w.bench.bomb(x, TOP + 0.02, 0, 0.82);
-    this.fizz = w.bench.fizz(x + 4.3, 4.25, 1.9);
+    this.crew = w.bench.crew(x + 3.7, 4.25, 0.82);
+    this.pal = this.crew.group;
     this.face = -0.2;
-    this.fizz.rotation.order = 'YXZ';
-    this.fizz.rotation.x = -0.42;
-    this.fizz.rotation.y = this.face;
+    this.pal.rotation.order = 'YXZ';
+    this.pal.rotation.x = -0.42;
+    this.pal.rotation.y = this.face;
     this.hop = 0;
     this.sp = new Sparks(w, 900, { gravity: -7, drag: 1.1, stretch: 0.05 });
     w.bench.g.add(this.sp.mesh);
@@ -132,9 +133,10 @@ export class Studio {
     this.last = t;
     if (t > 14) this.t = -1;
     this.hop = Math.max(0, this.hop - dt * 0.8);
-    this.fizz.position.y = Math.abs(Math.sin(w.t * 7)) * this.hop * 0.8;
-    this.fizz.rotation.y +=
-      ((this.t >= 0 ? -1.1 : this.face + 0.2 * Math.sin(w.t * 0.5)) - this.fizz.rotation.y) *
+    this.crew.tick(dt, this.hop);
+    this.pal.position.y = Math.abs(Math.sin(w.t * 7)) * this.hop * 0.8;
+    this.pal.rotation.y +=
+      ((this.t >= 0 ? -0.8 : this.face + 0.2 * Math.sin(w.t * 0.5)) - this.pal.rotation.y) *
       Math.min(1, dt * 4);
   }
 }

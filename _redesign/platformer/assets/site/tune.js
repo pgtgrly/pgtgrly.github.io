@@ -64,7 +64,40 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-key="jump"]': 'jump',
+    '[data-do="bomb"]': ['fuse', ['burst', { wait: 2 }]],
+    '[data-do="cat"], [data-do="cater"]': 'pick',
+    scene: 'pencil',
+    stroke: 'pencil',
+    stop: 'ruler',
+    app: 'ruler',
+  },
   effects: {
+    jump: (band, when, o) =>
+      band.blown(when, { hz: 780, from: 390, len: 0.09, gain: 0.2 * o.gain, breath: 0.5, vibrato: 0 }),
+    pencil: (band, when, o) => band.brush(when, { hz: 3100, len: 0.12, gain: 0.24 * o.gain }),
+    pick: (band, when, o) =>
+      ['E5', 'A5'].forEach((n, i) =>
+        band.pluck(when + i * 0.09, { hz: hz(n), len: 0.8, gain: 0.26 * o.gain, bright: 0.7 }),
+      ),
+    ruler: (band, when, o) => {
+      for (let i = 0; i < 9; i++)
+        band.tap(when + 0.045 * i * (1 - i * 0.03), {
+          what: 'wood',
+          size: 1.3 - i * 0.07,
+          gain: 0.2 * o.gain * (1 - i * 0.09),
+        });
+    },
+    fuse: (band, when, o) => band.brush(when, { hz: 5600, len: 1.9, gain: 0.18 * o.gain }),
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.55 * o.gain, len: 0.9 });
+      [0.2, 0.32, 0.41, 0.6].forEach((d) =>
+        band.tap(when + d, { what: 'wood', size: 0.5, gain: 0.24 * o.gain }),
+      );
+    },
     hello: (band, when, o) =>
       ['D5', 'G5', 'B5'].forEach((n, i) =>
         band.pluck(when + i * 0.05, { hz: hz(n), len: 0.5, gain: 0.3 * o.gain, bright: 0.7 }),

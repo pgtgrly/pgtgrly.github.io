@@ -5,4 +5,5 @@ theme_color: "#1c5560"
 og_alt: "The name Pranav Garg as fat stuffed knitted letters in red, pink, orange, yellow and cream wool, lying on a giant hand-knitted teal blanket. One letter wears a bobble hat, a crocheted grey kitten sits by a ball of wool, and the loose end of the strand runs from the last letter to the ball."
 pair: 80 # WOOL and WOOLLY
 apps: weave # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [delius-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

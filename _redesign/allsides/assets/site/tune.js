@@ -87,7 +87,31 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-light]': ['fuse', ['burst', { wait: 2 }]],
+    '[data-agree]': 'gather',
+    scene: 'card',
+    stop: 'gather',
+    app: 'gather',
+  },
   effects: {
+    card: (band, when, o) => {
+      band.tap(when, { what: 'paper', size: 0.9, gain: 0.4 * o.gain });
+      band.pan(-0.6).tap(when + 0.05, { what: 'paper', size: 1.1, gain: 0.2 * o.gain });
+      band.pan(0.6).tap(when + 0.1, { what: 'paper', size: 1.3, gain: 0.14 * o.gain });
+    },
+    gather: (band, when, o) => {
+      for (let i = 0; i < 8; i++)
+        band
+          .pan(Math.sin(i * 2.4) * 0.7 * (1 - i / 9))
+          .tap(when + i * 0.055, { what: 'paper', size: 0.7 + band.dice() * 0.5, gain: 0.24 * o.gain });
+    },
+    fuse: (band, when, o) => band.brush(when, { hz: 5400, len: 1.9, gain: 0.16 * o.gain }),
+    burst: (band, when, o) => {
+      band.duck(when);
+      [-0.7, 0, 0.7].forEach((s, i) => band.pan(s).boom(when + i * 0.09, { gain: 0.34 * o.gain, len: 1 }));
+    },
     hello: (band, when, o) =>
       ['A4', 'D5'].forEach((n, i) =>
         band.blown(when + i * 0.13, { hz: hz(n), len: 0.1, gain: 0.22 * o.gain, shape: 'square', cut: 1600 }),

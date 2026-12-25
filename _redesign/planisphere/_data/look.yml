@@ -5,4 +5,5 @@ theme_color: "#070b16"
 og_alt: "The name Pranav Garg written in star dust across a real night sky, above dark hills, a lake and a small lit tent."
 pair: 55 # which of the game’s word pairs it shows
 apps: sweep # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [cormorant-garamond.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

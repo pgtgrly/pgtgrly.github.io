@@ -2,8 +2,9 @@
 import * as T from '../kit/three.min.js';
 import { K } from './stuff.js';
 import { DARK } from './build.js';
-import { V, ball, box, join, paint, at, painted, drawn } from '../kit/geo.js';
+import { V, box, join, paint, painted, drawn } from '../kit/geo.js';
 import { bomb, BRAND } from '../kit/studio.js';
+import { robot, fetch } from '../kit/mascot.js';
 import { Sparks } from '../kit/nature.js';
 import { smooth, rng } from '../kit/shape.js';
 import { font, loaded } from '../faces.js';
@@ -162,28 +163,6 @@ function tile(c, back = '#fdf6e3') {
     x.fillText(c, w / 2, h / 2 + 5);
   });
 }
-export function fizz() {
-  const B = '#2f7fdc',
-    D = '#1d58ab',
-    I = '#fdf8ee',
-    O = '#ff8a1f',
-    p = (g, c, r = 0.45) => paint(g, c, r);
-  return join([
-    p(at(ball(0.36, 28, 20), 0, 0.38, 0, 0, 0, 0, [1, 1.08, 0.94]), B),
-    p(at(ball(0.27, 24, 16), 0, 0.72, 0), B),
-    p(at(ball(0.3, 24, 16), 0, 0.34, 0.1, 0, 0, 0, [0.92, 1.05, 0.9]), I),
-    p(at(ball(0.105, 16, 12), -0.095, 0.76, 0.2, 0, 0, 0, [1, 1.15, 0.7]), I),
-    p(at(ball(0.105, 16, 12), 0.095, 0.76, 0.2, 0, 0, 0, [1, 1.15, 0.7]), I),
-    p(at(ball(0.045, 12, 8), -0.075, 0.77, 0.275), '#101114', 0.2),
-    p(at(ball(0.045, 12, 8), 0.075, 0.77, 0.275), '#101114', 0.2),
-    p(at(new T.ConeGeometry(0.07, 0.16, 12), 0, 0.675, 0.31, Math.PI / 2), O),
-    ...[-1, 1].flatMap((s) => [
-      p(at(ball(0.12, 14, 10), s * 0.37, 0.42, 0.02, 0, 0, s * 0.35, [0.42, 1.9, 0.9]), D),
-      p(at(ball(0.11, 14, 8), s * 0.15, 0.03, 0.12, 0, 0, 0, [1, 0.35, 1.4]), O),
-    ]),
-  ]);
-}
-
 // what moves in the window, the fuse, and what the bang does to the street
 export class Window {
   constructor(w, group, uL) {
@@ -245,12 +224,22 @@ export class Window {
       G.add(o);
       return o;
     });
-    this.pal = new T.Mesh(fizz(), mat);
+    // the studio's two keep the window: Botch waves, Fetch waits for something to be thrown
+    this.crew = [robot({ mat, mug: false }).pose('wave'), fetch({ mat }).pose('sit')];
+    const [bot, dog] = this.crew;
+    this.pal = bot.group;
     this.palAt = V(narrow ? e - 0.5 : e - 0.55, lo, narrow ? -1.1 : -1.25);
     this.pal.position.copy(this.palAt);
     this.pal.rotation.y = -0.25;
-    if (!narrow) this.pal.scale.setScalar(1.12);
-    G.add(this.pal);
+    this.pal.scale.setScalar(narrow ? 0.5 : 0.58);
+    dog.group.scale.setScalar(narrow ? 0.46 : 0.56);
+    // he has a stand of his own, or the letters would hide him
+    const high = narrow ? 0.1 : s * 1.25,
+      stand = new T.Mesh(paint(box(0.62, high, 0.5, 0.03), BRAND.ivory, 0.45), mat);
+    stand.position.set(narrow ? a + 0.5 : mid + 0.72, lo + high / 2, narrow ? -1.05 : -1.3);
+    dog.group.position.copy(stand.position).setY(lo + high);
+    dog.group.rotation.y = narrow ? 0.55 : -0.15;
+    G.add(this.pal, stand, dog.group);
     this.sp = new Sparks(w, 900, { stretch: 0.05, gravity: -6, drag: 1.2 });
     this.sp.mesh.userData.noMirror = true;
     group.add(this.sp.mesh);
@@ -277,7 +266,9 @@ export class Window {
     this.star.rotation.z += dt * 0.8;
     const p = this.pal.position;
     p.y = this.palAt.y + Math.abs(Math.sin(this.hop * 9)) * 0.16 * Math.min(1, this.hop);
-    this.pal.rotation.z = Math.sin(w.t * 1.7) * 0.03;
+    this.crew[0].pose(this.hop > 0 ? 'cheer' : 'wave');
+    this.crew[1].pose(this.hop > 0 ? 'bow' : 'sit');
+    for (const c of this.crew) c.tick(dt);
     let glow = 0;
     if (this.t >= 0) {
       const was = this.t;

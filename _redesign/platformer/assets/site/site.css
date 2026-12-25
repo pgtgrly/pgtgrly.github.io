@@ -430,3 +430,24 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
     font-size: 1.05rem;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 9px;
+  --exits-side: 502px;
+  --exits-ink: rgb(38, 38, 44);
+  --exits-face: Hand, "Segoe Print", "Bradley Hand", "Comic Sans MS", Literata, Georgia, serif;
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 29px;
+    --exits-side: 16px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 29px;
+    --exits-side: 16px;
+  }
+}
+/* end */

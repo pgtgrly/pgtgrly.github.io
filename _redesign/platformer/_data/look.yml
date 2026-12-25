@@ -5,4 +5,5 @@ theme_color: "#efe9d8"
 og_alt: "A squared notebook page on a sunlit desk with the name Pranav Garg drawn on it as a street of block letters. A line of fire is crossing the page and turning the pencil drawing into crayon."
 pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: drop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [hand-700.woff2, hand-400.woff2, literata.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

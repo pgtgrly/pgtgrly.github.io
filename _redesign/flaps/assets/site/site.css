@@ -349,3 +349,26 @@ html:not(.js) .inner .nav {
     display: none !important;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 14px;
+  --exits-side: 89px;
+  --exits-ink: rgba(0, 0, 0, 0);
+  --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 4px;
+    --exits-side: 16px;
+    --exits-ink: rgb(20, 16, 13);
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 41px;
+    --exits-side: 16px;
+  }
+}
+/* end */

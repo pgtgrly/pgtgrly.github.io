@@ -39,7 +39,29 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-do="pull"]': 'slide',
+    '[data-do="wheel"]': 'turn',
+    '[data-do="wait"]': 'slide',
+    scene: 'card',
+    stop: 'page',
+    app: 'turn',
+  },
   effects: {
+    card: (band, when, o) => band.tap(when, { what: 'paper', size: 0.8, gain: 0.5 * o.gain }),
+    slide: (band, when, o) => {
+      band.brush(when, { hz: 2400, len: 0.3, gain: 0.3 * o.gain });
+      band.tap(when + 0.26, { what: 'paper', size: 1.2, gain: 0.4 * o.gain });
+    },
+    turn: (band, when, o) => {
+      band.brush(when, { hz: 1900, len: 0.2, gain: 0.26 * o.gain });
+      band.tap(when + 0.2, { what: 'wood', size: 0.6, gain: 0.2 * o.gain });
+    },
+    page: (band, when, o) => {
+      band.whoosh(when, { from: 700, to: 2600, len: 0.5, gain: 0.3 * o.gain });
+      [0.4, 0.47, 0.56].forEach((d) => band.tap(when + d, { what: 'paper', size: 1, gain: 0.3 * o.gain }));
+    },
     hello: (band, when, o) =>
       [0, 0.1, 0.2].forEach((d, i) =>
         band.struck(when + d, {

@@ -5,4 +5,5 @@ theme_color: "#ff4a87"
 og_alt: "A leopard lying along the edge of a bright pink page, looking at you. The name Pranav Garg has grown in the spots on its side."
 pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: dots # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [rubik.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

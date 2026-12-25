@@ -452,3 +452,32 @@ html:not(.lit) .lines {
 .inner h1 {
   letter-spacing: -0.03em;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 23px;
+  --exits-side: 28px;
+  --exits-ink: rgb(255, 250, 240);
+  --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 125px;
+    --exits-side: 472px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 54px;
+    --exits-side: 42px;
+    --exits-ink: rgb(20, 16, 13);
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 53px;
+    --exits-side: 12px;
+  }
+}
+/* end */

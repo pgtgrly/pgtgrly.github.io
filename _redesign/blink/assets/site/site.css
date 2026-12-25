@@ -624,3 +624,29 @@ html:not(.lit) .papers .all {
 .say {
   --aside-side: auto;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 12px;
+  --exits-side: 549px;
+  --exits-ink: rgb(243, 236, 217);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 4px;
+    --exits-side: 18px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 74px;
+    --exits-side: 63px;
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 74px;
+    --exits-side: 33px;
+  }
+}
+/* end */

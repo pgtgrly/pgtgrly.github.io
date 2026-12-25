@@ -4,6 +4,7 @@ import { hz } from './sound/theory.js';
 
 export const plan = {
   room: { size: 1.2, wet: 0.16, dull: 0.5 },
+  bright: 11, // a soft, low tune: lift the top so a small speaker has something to play
   places: { warm: { what: 'wind', gain: 0.03 } },
   music: song({
     bpm: 114,
@@ -85,7 +86,38 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '.fuse': ['fuse', ['burst', { wait: 2.2 }]],
+    '.wash': 'water',
+    '[data-wall]': 'dab',
+    scene: 'dab',
+    stroke: 'fur',
+    stop: 'roll',
+    app: 'dab',
+  },
   effects: {
+    dab: (band, when, o) =>
+      band.tap(when, { what: 'skin', size: 0.7 + band.dice() * 0.3, gain: 0.34 * o.gain }),
+    fur: (band, when, o) => band.brush(when, { hz: 1700, len: 0.16, gain: 0.2 * o.gain }),
+    roll: (band, when, o) =>
+      [0, 0.09, 0.18, 0.3].forEach((d, i) =>
+        band.tap(when + d, { what: 'skin', size: 1.3 - i * 0.2, gain: 0.26 * o.gain }),
+      ),
+    water: (band, when, o) => {
+      band.whoosh(when, { from: 2600, to: 600, len: 0.9, gain: 0.3 * o.gain });
+      [0.5, 0.66, 0.9, 1.1].forEach((d) =>
+        band.drip(when + d, { hz: 500 + band.dice() * 500, gain: 0.2 * o.gain }),
+      );
+    },
+    fuse: (band, when, o) => band.brush(when, { hz: 5200, len: 2.1, gain: 0.2 * o.gain }),
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.6 * o.gain, len: 1.1 });
+      [0.1, 0.2, 0.34, 0.5].forEach((d) =>
+        band.tap(when + d, { what: 'skin', size: 0.6, gain: 0.3 * o.gain }),
+      );
+    },
     hello: (band, when, o) =>
       ['F5', 'Bb5'].forEach((n, i) =>
         band.struck(when + i * 0.1, { hz: hz(n), kind: 'marimba', len: 0.4, gain: 0.4 * o.gain }),

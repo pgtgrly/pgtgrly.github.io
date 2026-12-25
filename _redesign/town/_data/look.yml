@@ -6,4 +6,5 @@ theme_color: "#2b2622"
 og_alt: "A tiny Bangalore neighbourhood seen from above through a tilted lens. Ten blocks of flats are shaped like the letters PRANAV GARG, with buses and autorickshaws between them."
 pair: 0 # CAT and CATER, until the letters in its scene come from the words too
 apps: page # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [cabin-condensed-400.woff2, cabin-condensed-700.woff2, league-gothic-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

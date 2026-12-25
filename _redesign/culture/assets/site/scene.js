@@ -235,7 +235,7 @@ const world = await start({
     b.dish(L, X[1]);
     b.spot(X[1], 0, 4.75, 0.1);
     w.studio = new Studio(w, L, X[1]);
-    b.spot(w.studio.fizz.position.x, w.studio.fizz.position.z, 0.8, 0.5);
+    b.spot(w.studio.pal.position.x + 0.6, w.studio.pal.position.z, 1.5, 0.5);
     L.coat();
     w.dishes.push({ c: L, k: 1, from: 0.35, to: 1.6, need: now ? 120 : 0 });
     w.every((dt, u) => u > 0.3 && u < 1.6 && w.studio.update(dt));

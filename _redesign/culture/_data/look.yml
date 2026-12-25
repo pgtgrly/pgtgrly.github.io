@@ -5,4 +5,5 @@ theme_color: "#eceee9"
 og_alt: "A glass dish on a light box. The name Pranav Garg has grown in it as thick, glossy colonies of bacteria, every letter a different colour and a different way of growing."
 pair: 21 # which of the game’s word pairs it shows
 apps: grow # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [ibm-plex-sans.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

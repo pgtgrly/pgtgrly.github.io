@@ -51,7 +51,31 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-clear]': 'sweep',
+    '[data-light], [data-do="bang"], [data-boom]': 'rocket',
+    scene: 'star',
+    stop: 'sweep',
+    app: 'join',
+  },
   effects: {
+    star: (band, when, o) =>
+      band.struck(when, {
+        hz: hz(['A5', 'C6', 'E6', 'G6'][Math.floor(band.dice() * 4)]),
+        kind: 'glass',
+        len: 1.8,
+        gain: 0.18 * o.gain,
+      }),
+    join: (band, when, o) =>
+      ['A5', 'E6', 'C6', 'G6'].forEach((n, i) =>
+        band.struck(when + i * 0.11, { hz: hz(n), kind: 'glass', len: 1.4, gain: 0.13 * o.gain }),
+      ),
+    sweep: (band, when, o) => band.whoosh(when, { from: 500, to: 1500, len: 1.2, gain: 0.16 * o.gain }),
+    rocket: (band, when, o) => {
+      band.whoosh(when, { from: 600, to: 3200, len: 1.1, gain: 0.3 * o.gain });
+      band.boom(when + 1.2, { gain: 0.4 * o.gain, len: 1.4 });
+    },
     hello: (band, when, o) =>
       ['C#6', 'F#6'].forEach((n, i) =>
         band.struck(when + i * 0.13, { hz: hz(n), kind: 'glass', len: 1, gain: 0.24 * o.gain }),

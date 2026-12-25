@@ -3,7 +3,7 @@
 import { gl, soft, Program, Sheet, WHOLE, cover, rng, TAU } from './gl.js';
 const NOISE = `uniform sampler2D uTooth; float tooth(vec2 px){ return textureLod(uTooth, px / 512., 0.).x; } float grain(vec2 px){ return textureLod(uTooth, px / 512., 0.).y; } float slow(vec2 px){ return textureLod(uTooth, px / 512., 0.).z; }
 float streak(vec2 px, vec2 d){ float s = 0.; for (int i = -6; i <= 6; i++) s += grain(px * .82 + d * float(i) * 3.1); return clamp((s / 13. - .5) * 3.4 + .5, 0., 1.); }`;
-const MAX = 44;
+const MAX = 60; // bones in one picture: three lists of this many still fit in what every phone allows (224)
 // the model: bones joined softly, looked at straight on, and turned into how dark, which way the stick goes, and how far
 const FORM = `in vec2 vU; layout(location = 0) out vec4 oA; layout(location = 1) out vec4 oB; uniform vec2 uRes, uAt, uLamp; uniform float uSize, uTurn, uNight, uFloor, uSeed, uBuild, uHold, uFoot; uniform vec4 uBB; uniform int uN, uScene; uniform vec4 uP[${MAX}], uQ[${MAX}], uM[${MAX}], uBox, uBoxS;
 float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); }

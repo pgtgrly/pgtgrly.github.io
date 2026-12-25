@@ -21,6 +21,7 @@ const turned = (stop) => {
 };
 export const plan = {
   room: { size: 1.5, wet: 0.22, dull: 0.4 },
+  bright: 11, // a soft, low tune: lift the top so a small speaker has something to play
   music: song({
     bpm: 89,
     steps: 8,

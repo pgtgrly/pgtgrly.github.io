@@ -67,7 +67,42 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-light]': ['fuse', ['burst', { wait: 2 }]],
+    '[data-run]': 'whistle',
+    '[data-forget]': 'wobble',
+    '[data-how]': 'wobble',
+    scene: 'boing',
+    stop: 'boing',
+    app: 'wobble',
+  },
   effects: {
+    boing: (band, when, o) =>
+      band.blown(when, {
+        hz: 210 + band.dice() * 80,
+        from: 420,
+        len: 0.16,
+        gain: 0.3 * o.gain,
+        shape: 'sine',
+        cut: 1600,
+        breath: 0.1,
+        vibrato: 120,
+      }),
+    wobble: (band, when, o) =>
+      [0, 0.11, 0.22].forEach((d, i) =>
+        band.drip(when + d, { hz: 210 + i * 70, len: 0.12, gain: 0.34 * o.gain }),
+      ),
+    whistle: (band, when, o) =>
+      [0, 0.17].forEach((d) =>
+        band.blown(when + d, { hz: 2100, len: 0.1, gain: 0.12 * o.gain, breath: 0.6, vibrato: 200 }),
+      ),
+    fuse: (band, when, o) => band.brush(when, { hz: 5600, len: 1.9, gain: 0.18 * o.gain }),
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.55 * o.gain, len: 0.9 });
+      [0.3, 0.42, 0.6].forEach((d) => band.drip(when + d, { hz: 240, gain: 0.3 * o.gain }));
+    },
     hello: (band, when, o) =>
       ['C5', 'F5'].forEach((n, i) =>
         band.struck(when + i * 0.14, { hz: hz(n), kind: 'marimba', len: 0.4, gain: 0.4 * o.gain }),

@@ -681,3 +681,23 @@
 .flat svg {
   filter: drop-shadow(18px 22px 12px rgba(20, 20, 40, 0.3));
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 20px;
+  --exits-side: 28px;
+  --exits-ink: rgb(21, 24, 58);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 30px;
+    --exits-side: 194px;
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 30px;
+    --exits-side: 164px;
+  }
+}
+/* end */

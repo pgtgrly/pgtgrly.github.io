@@ -53,7 +53,36 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-do="bang"]': 'burst',
+    '[data-do="pour"], [data-do="back"]': 'pour',
+    '[data-do="comb"]': 'stir',
+    '[data-do="apples"]': 'plop',
+    scene: 'plop',
+    stop: 'pour',
+    app: 'plop',
+  },
   effects: {
+    plop: (band, when, o) => {
+      band.drip(when, { hz: 240 + band.dice() * 120, len: 0.17, gain: 0.44 * o.gain });
+      band.drip(when + 0.14, { hz: 620, gain: 0.14 * o.gain });
+    },
+    pour: (band, when, o) => {
+      for (let i = 0; i < 10; i++)
+        band.drip(when + i * 0.1, { hz: 260 + i * 38 + band.dice() * 30, len: 0.12, gain: 0.2 * o.gain });
+    },
+    stir: (band, when, o) =>
+      [0, 0.3, 0.6].forEach((d) => {
+        band.whoosh(when + d, { from: 500, to: 1100, len: 0.36, gain: 0.2 * o.gain });
+        band.tap(when + d + 0.2, { what: 'wood', size: 0.8, gain: 0.12 * o.gain });
+      }),
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.5 * o.gain, len: 0.9 });
+      for (let i = 0; i < 8; i++)
+        band.drip(when + 0.2 + band.dice() * 0.8, { hz: 260 + band.dice() * 500, gain: 0.2 * o.gain });
+    },
     hello: (band, when, o) =>
       ['F#5', 'B5'].forEach((n, i) =>
         band.pluck(when + i * 0.09, { hz: hz(n), len: 0.5, gain: 0.34 * o.gain, bright: 0.9 }),

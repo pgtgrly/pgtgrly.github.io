@@ -28,7 +28,7 @@ layout: null
   </div></section>
   <section class="part studio" id="studio" aria-labelledby="h2"><div class="plot">
     <h2 class="torn" id="h2" data-tear="{{ site.data.things.studio.name | replace: 'CronJob ', '|CronJob|' }}">{{ t.studio.name }}</h2>
-    <div class="say"><p class="big"><span>{{ t.studio.line | join: " " }}</span></p><p><span>{{ t.studio.about }}</span></p>
+    <div class="say"><p class="big"><span>{{ t.studio.line | join: " " }}</span></p><p><span>{{ t.studio.about }} {{ cast_line }}</span></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><span><a href="{{ game.link }}">{{ game.name }}</a></span></h3>
       <p class="after"><span><em>{{ game_line }}</em> {{ game.when }}.</span></p></div>{% endfor %}{% include apps-end.html %}
       <p><span><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" data-boom data-featured>Let it go off</button></span></p>{% endif %}</div>

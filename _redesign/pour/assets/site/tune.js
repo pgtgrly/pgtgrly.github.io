@@ -4,6 +4,7 @@ import { hz } from './sound/theory.js';
 
 export const plan = {
   room: { size: 3, wet: 0.3, dull: 0.7 },
+  bright: 11, // a soft, low tune: lift the top so a small speaker has something to play
   places: { dark: { what: 'room', gain: 0.26 } },
   music: song({
     bpm: 50,

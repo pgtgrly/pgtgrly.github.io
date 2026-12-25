@@ -4,6 +4,7 @@ import { hz } from './sound/theory.js';
 
 export const plan = {
   room: { size: 1.3, wet: 0.2, dull: 0.6 },
+  bright: 11, // a soft, low tune: lift the top so a small speaker has something to play
   places: { wet: { what: 'underwater', gain: 0.1 } },
   music: song({
     bpm: 74,
@@ -70,7 +71,36 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-tool]': 'plop',
+    '.again': 'plop',
+    scene: 'plop',
+    stroke: 'ooze',
+    stop: 'ooze',
+    app: 'ooze',
+    '[data-boom], [data-light], [data-do="bomb"]': 'splat',
+  },
   effects: {
+    plop: (band, when, o) => band.drip(when, { hz: 180 + band.dice() * 160, len: 0.16, gain: 0.5 * o.gain }),
+    ooze: (band, when, o) =>
+      band.blown(when, {
+        hz: 170 + band.dice() * 60,
+        from: 90,
+        len: 0.28,
+        gain: 0.2 * o.gain,
+        shape: 'sine',
+        cut: 900,
+        breath: 0.6,
+        vibrato: 60,
+      }),
+    splat: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.5 * o.gain, len: 0.8 });
+      [0.06, 0.13, 0.21, 0.34].forEach((d) =>
+        band.drip(when + d, { hz: 200 + band.dice() * 400, gain: 0.3 * o.gain }),
+      );
+    },
     hello: (band, when, o) =>
       band.blown(when, {
         hz: hz('C5'),

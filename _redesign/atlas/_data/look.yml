@@ -7,3 +7,4 @@ og_alt: "A hand-shaded relief map on a wooden table. The mountain ranges on it s
 pair: 7 # which of the game’s word pairs it shows
 type: [eb-garamond.woff2, im-fell-english-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 apps: unroll # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js

@@ -5,4 +5,5 @@ theme_color: "#f4ede1"
 og_alt: "Cream paper with the letters of Pranav Garg cut out of it. Through the letters you see one mountain valley at first light. A cat walks past, and it is a hole on to a field of poppies."
 pair: 22 # which of the game’s word pairs it shows
 apps: wipe # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [jost.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

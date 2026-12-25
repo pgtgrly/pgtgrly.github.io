@@ -2,6 +2,7 @@
 // Nothing here is ever drawn: the liquid finds it.
 import { write, ink } from './kit/strokes.js';
 import { before, after } from './words.js';
+import { CREW } from './kit/mascot-sdf.js';
 const G = `uniform vec4 uFl;
 float ro(vec3 q,vec3 b,float r){q=abs(q)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 d=b-a;p-=a;return length(p-d*clamp(dot(p,d)/dot(d,d),0.,1.))-r;}
@@ -76,7 +77,7 @@ float K(vec3 p){return p.y>uAt.y+.62?1.:(p.x-uAt.x>.36?3.:2.);}`,
       words: [{ x: 0, y: 0.84, w: 2.36, h: 0.62, sel: '#h-work', bold: 0.145 }],
     }),
   },
-  // the studio's mark in the round: a cracked bomb on its disc, with an asterisk for a spark. Five letters and a penguin
+  // the studio's mark in the round: a cracked bomb on its disc, with an asterisk for a spark. Five letters, and Botch at the end of the row
   studio: {
     glsl: `uniform vec3 uAt,uRow;
 float star(vec2 p){float d=9.;for(int i=0;i<3;i++){float a=float(i)*1.0472;vec2 q=rot(a)*p;d=min(d,length(vec2(q.x,max(abs(q.y)-.085,0.)))-.026);}return d;}
@@ -84,10 +85,9 @@ float bombs(vec3 q){float d=disc(q-vec3(0.,0.,-.20),.60,.05,.03);d=min(d,hoop(q-
 b=smax(b,-(cap(c,vec3(-.02,.40,.36),vec3(.03,.18,.40),.018)),.01);b=smax(b,-(cap(c,vec3(.03,.18,.40),vec3(-.10,.07,.42),.018)),.01);b=smax(b,-(cap(c,vec3(-.10,.07,.42),vec3(.02,-.10,.42),.016)),.01);
 b=smax(b,-(length(c-vec3(-.17,.10,.335))-.052),.012);b=smax(b,-(length(c-vec3(.17,.10,.335))-.052),.012);b=smax(b,-(cap(c,vec3(-.13,-.14,.345),vec3(0.,-.19,.37),.022)),.01);b=smax(b,-(cap(c,vec3(0.,-.19,.37),vec3(.14,-.13,.345),.022)),.01);
 vec3 n=normalize(vec3(.5,.86,.06));b=min(b,cap(c,n*.36,n*.44,.105)-.012);b=min(b,cap(c,n*.44,vec3(.33,.52,.05),.030));b=min(b,cap(c,vec3(.33,.52,.05),vec3(.44,.545,.07),.028));vec3 s=c-vec3(.53,.52,.12);b=min(b,length(vec2(max(star(s.xy),0.),max(abs(s.z)-.02,0.)))+min(star(s.xy),0.)*.0-.014);return min(d,b);}
-float fizz(vec3 q){float d=egg(q-vec3(0.,.24,0.),vec3(.165,.225,.15));d=smin(d,length(q-vec3(0.,.47,.01))-.128,.07);d=min(d,egg(q-vec3(0.,.445,.14),vec3(.045,.03,.075)));vec3 e=q;e.x=abs(e.x);d=smax(d,-(length(e-vec3(.052,.505,.128))-.021),.01);
-d=smin(d,cone(e,vec3(.14,.34,.01),vec3(.255,.20,.05),.042,.022),.03);d=min(d,egg(e-vec3(.075,.022,.07),vec3(.075,.03,.105)));d=smin(d,cap(q,vec3(0.,.58,0.),vec3(-.035,.655,-.01),.012),.03);return d;}
+${CREW}
 float F(vec3 p){float d=word(p,.12,.028);d=min(d,bombs(p-uAt));vec3 t=p-uRow;float i=clamp(floor(t.x/.43+.5),-2.,2.);vec3 r=vec3(t.x-i*.43,t.yz);float b=ro(r,vec3(.198,.205,.17),.035);float g=flat2(p.xy);b=max(b,-max(g,-(r.z-.142)));b=min(b,length(vec2(max(g+.012,0.),max(abs(r.z-.16)-.028,0.)))-.012);d=min(d,b);
-return min(d,fizz(p-uRow-vec3(.645,.205,.0)));}
+return min(d,bot((p-uRow-vec3(.645,.205,0.))/.58,vec4(2.1,.25,0.,0.)).x*.58);}
 float K(vec3 p){vec3 t=p-uRow;if(t.y<.215&&abs(t.x)<1.1)return t.x<.215?4.:5.;if(abs(t.x-.645)<.3&&t.y<.9&&t.y>.2)return 6.;return 3.;}`,
     wide: one({
       at: [0.22, 0.02, 0],

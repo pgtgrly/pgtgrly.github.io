@@ -722,20 +722,21 @@ const light = () => {
 const by = (n) => meshes.filter((m) => m.name === n);
 function props() {
   const B = by('bomb')[0],
-    F = by('fizz')[0],
+    F = by('crew'),
     T = by('tile'),
     b = bomb.t;
   if (B) {
     const s = b >= 0 ? smooth(6.4, 7.4, b) : 1;
     B.do = [Math.max(0.001, s), bomb.fuse ? 1 : 0, 0, 0];
   }
-  if (F)
-    F.do = [
-      bomb.fuse || (b >= 0 && b < 1) ? 0.25 * Math.abs(Math.sin(t * 9)) : 0,
+  F.forEach((m, i) => {
+    m.do = [
+      bomb.fuse || (b >= 0 && b < 1) ? 0.25 * Math.abs(Math.sin(t * 9 + i)) : 0,
       bomb.fuse ? -0.12 : 0,
       0,
       0,
     ];
+  });
   T.forEach((m, i) => {
     const late = i > 2,
       p = b < 0 ? 0 : clamp((b - 1.9 - (i - 3) * 0.3) / 0.5),

@@ -42,7 +42,42 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-fuse]': ['fuse', ['burst', { wait: 2 }]],
+    '[data-night]': 'switch',
+    '[data-rain]': 'switch',
+    scene: 'key',
+    stroke: 'type',
+    stop: 'print',
+    app: 'print',
+  },
   effects: {
+    key: (band, when, o) => {
+      band.tap(when, { what: 'plastic', size: 0.8, gain: 0.34 * o.gain });
+      band.chip(when, { hz: 660 + 220 * Math.floor(band.dice() * 3), len: 0.05, gain: 0.07 * o.gain });
+    },
+    type: (band, when, o) =>
+      band.tap(when, { what: 'plastic', size: 0.5 + band.dice() * 0.3, gain: 0.2 * o.gain }),
+    print: (band, when, o) =>
+      [0, 0.05, 0.1, 0.15, 0.2, 0.25].forEach((d) =>
+        band.chip(when + d, {
+          hz: 1200 + 300 * Math.floor(band.dice() * 4),
+          len: 0.025,
+          gain: 0.05 * o.gain,
+          duty: 0.125,
+        }),
+      ),
+    switch: (band, when, o) => {
+      band.tap(when, { what: 'plastic', size: 1.6, gain: 0.4 * o.gain });
+      band.chip(when + 0.06, { hz: 330, slide: 2, len: 0.14, gain: 0.08 * o.gain });
+    },
+    fuse: (band, when, o) => band.brush(when, { hz: 6000, len: 1.9, gain: 0.16 * o.gain }),
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.6 * o.gain, len: 1 });
+      band.chip(when, { hz: 880, slide: 0.08, len: 0.7, gain: 0.12 * o.gain, duty: 0.5 });
+    },
     hello: (band, when, o) =>
       [0, 0.07, 0.14].forEach((d, i) =>
         band.chip(when + d, { hz: hz(['G5', 'B5', 'D6'][i]), len: 0.06, gain: 0.09 * o.gain }),

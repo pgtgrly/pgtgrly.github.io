@@ -90,7 +90,18 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: { 'button': 'stone', scene: 'stone', stop: 'wave', app: 'wave' },
   effects: {
+    stone: (band, when, o) => {
+      band.tap(when, { what: 'stone', size: 1.2, gain: 0.24 * o.gain });
+      band.drip(when + 0.09, { hz: 300, len: 0.2, gain: 0.4 * o.gain });
+      [0.2, 0.31].forEach((d) => band.drip(when + d, { hz: 700, gain: 0.16 * o.gain }));
+    },
+    wave: (band, when, o) => {
+      band.whoosh(when, { from: 400, to: 1500, len: 1.1, gain: 0.3 * o.gain });
+      band.whoosh(when + 0.8, { from: 2200, to: 500, len: 1.4, gain: 0.16 * o.gain });
+    },
     hello: (band, when, o) =>
       ['E5', 'B5'].forEach((n, i) =>
         band.blown(when + i * 0.14, { hz: hz(n), len: 0.12, gain: 0.2 * o.gain, shape: 'sine', breath: 0.8 }),

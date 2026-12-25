@@ -10,6 +10,7 @@ const GROWTH = [
 ];
 export const plan = {
   room: { size: 1.2, wet: 0.2, dull: 0.4 },
+  bright: 11, // a soft, low tune: lift the top so a small speaker has something to play
   places: {
     hood: { what: { kind: 'pink', type: 'bandpass', hz: 320, q: 1.2, sway: [0.06, 30] }, gain: 0.05 },
   },

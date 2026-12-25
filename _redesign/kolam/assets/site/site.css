@@ -874,3 +874,17 @@ html:not(.js) .front::before,
     margin-left: -4.8rem;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 14px;
+  --exits-side: 28px;
+  --exits-ink: rgb(247, 240, 225);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 35px;
+    --exits-side: 134px;
+  }
+}
+/* end */

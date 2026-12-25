@@ -5,4 +5,5 @@ theme_color: "#efece5"
 og_alt: "A small town cast in white plaster in morning light, its colours running down over a window sill and filling the name Pranav Garg, cut into the wall below, with red, orange, yellow, green, blue and violet."
 pair: 52 # which of the game’s word pairs it shows
 apps: iris # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [gabarito.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

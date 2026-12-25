@@ -24,7 +24,7 @@ layout: null
     <div class="board" data-board="studio">
       <h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="lede">{{ t.studio.line | join: " " }}</p>
-      <p>{{ t.studio.about }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>

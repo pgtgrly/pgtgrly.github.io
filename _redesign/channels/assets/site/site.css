@@ -483,3 +483,22 @@ html:not(.js) .inner .mast {
 .card {
   --aside-side: auto;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink. Placed by hand */
+:root {
+  --exits-top: 15px;
+  --exits-side: calc(100vw - 372px);
+  --exits-ink: rgb(243, 230, 204);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-side: calc(100vw - 350px);
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 36px;
+    --exits-side: calc(100vw - 212px);
+  }
+}
+/* end */

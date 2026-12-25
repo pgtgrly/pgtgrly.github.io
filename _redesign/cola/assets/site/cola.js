@@ -767,8 +767,7 @@ function begin() {
     hand.y = y;
     hand.t = e.timeStamp;
     hand.moved = 0;
-    const f = fizzAt();
-    if (f && Math.hypot(x - f[0], y - f[1]) < f[2]) {
+    if ([crewAt(0), crewAt(1)].some((f) => f && Math.hypot(x - f[0], y - f[1]) < f[2])) {
       hopV = 1.25;
       blink = 0;
       S.ping(0.02);
@@ -856,13 +855,20 @@ function begin() {
       render(passesFor());
     }
   });
-  const fizzAt = () => {
+  // where Botch (0) and Fetch (1) stand: x, y, how big, how far their ice leans
+  const crewAt = (who) => {
     if (U < 1.2 || U > 2.8) return null;
     const s = phone ? 0.125 : 0.162,
       k = phone ? 0 : smooth(longer),
-      a = cubes[phone ? 0 : 1],
-      b = cubes[2];
-    return [mix(a.p[0], b.p[0], k), mix(a.p[1] + a.h * 0.93, b.p[1] + b.h * 0.93, k) + s * 0.52 + hop, s];
+      seat = phone ? 0 : 1,
+      a = cubes[who ? 1 - seat : seat],
+      b = cubes[who ? 3 : 2];
+    return [
+      mix(a.p[0], b.p[0], k),
+      mix(a.p[1] + a.h * 0.93, b.p[1] + b.h * 0.93, k) + s * (who ? 0.5 : 0.56) + hop * (who ? 0.6 : 1),
+      s * (who ? 0.9 : 1),
+      a.a[2],
+    ];
   };
   // --- one step of time
   function advance(dt, jump = false) {
@@ -1334,25 +1340,31 @@ function begin() {
         full();
       }
     }
-    const fz = fizzAt();
-    if (fz) {
+    // Botch on one piece of ice, Fetch on the next
+    [crewAt(0), crewAt(1)].forEach((at, i) => {
+      if (!at) return;
+      const glad = hop > 0.01;
       set(P.toy, {
         ...base,
-        uAt: [fz[0], fz[1], fz[2] / 1.0, 0],
-        uR: turned(-hopV * 0.06, look[0] * 0.5, Math.sin(time * 1.3) * 0.03 + cubes[1].a[2] * 0.5),
-        uKind: 0,
+        uAt: [at[0], at[1], at[2], 0],
+        uR: turned(-hopV * 0.06, look[0] * 0.5, Math.sin(time * 1.3 + i) * 0.03 + at[3] * 0.5),
+        uKind: i ? 2 : 0,
         uAct: [
-          hop > 0.01 ? 0.5 + 0.5 * Math.sin(time * 26) : 0.1 + 0.05 * Math.sin(time * 1.7),
+          i
+            ? time * (glad ? 1 : 0.35)
+            : glad
+              ? 0.8 + 0.2 * Math.sin(time * 26)
+              : 0.75 + 0.18 * Math.sin(time * 5),
           clamp(blink / 0.05),
           look[0],
           look[1],
         ],
         tMark,
         uVeil: [1, 1, 1],
-        uPxT: px / fz[2],
+        uPxT: px / at[2],
       });
       full();
-    }
+    });
     set(P.froth, {
       ...scene,
       tMap,

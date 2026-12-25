@@ -3,6 +3,7 @@ import * as T from './kit/three.min.js';
 import { at, join, paint, box, ball, can, turn, pipe, sheet, ring, mesh, drawn } from './kit/geo.js';
 import { mix, smooth, noise, TAU } from './kit/shape.js';
 import { bomb, BRAND } from './kit/studio.js';
+import { fetch, frozen } from './kit/mascot.js';
 import { body, font, loaded } from './faces.js';
 await loaded;
 
@@ -307,80 +308,10 @@ export const occupied = (M) =>
     M.linen,
   );
 
+// Fetch, the studio's dog, as a wind-up toy with its two lights still on
 export function toy(M) {
-  // Fizz, as a soft toy
-  const B = '#1d55c4',
-    W = '#f1ede2',
-    O = '#f28a1a',
-    K = '#0b0c10',
-    p = (g, c, r = 0.95) => paint(g, c, r),
-    L = [];
-  const body = ball(1, 40, 30),
-    P = body.attributes.position;
-  for (let i = 0; i < P.count; i++) {
-    const y = P.getY(i),
-      k = 1 - 0.2 * smooth(-0.1, 0.9, y);
-    P.setXYZ(i, P.getX(i) * 0.15 * k, 0.2 + y * 0.205, P.getZ(i) * 0.132 * k);
-  }
-  body.computeVertexNormals();
-  const c = new Float32Array(P.count * 3),
-    m = new Float32Array(P.count * 3),
-    b = new T.Color(B),
-    w = new T.Color(W);
-  for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i),
-      y = P.getY(i),
-      z = P.getZ(i),
-      belly = z > 0.02 && Math.hypot(x / 0.1, (y - 0.15) / 0.125) < 1,
-      face =
-        z > 0.02 &&
-        Math.min(
-          Math.hypot((x - 0.038) / 0.05, (y - 0.315) / 0.055),
-          Math.hypot((x + 0.038) / 0.05, (y - 0.315) / 0.055),
-        ) < 1,
-      q = belly || face ? w : b;
-    c.set([q.r, q.g, q.b], i * 3);
-    m.set([0.95, 0, 0], i * 3);
-  }
-  body.setAttribute('color', new T.BufferAttribute(c, 3));
-  body.setAttribute('aM', new T.BufferAttribute(m, 3));
-  L.push(body);
-  for (const s of [-1, 1])
-    L.push(
-      p(at(ball(1, 20, 14), s * 0.15, 0.2, 0.01, 0, 0, s * 0.42, [0.022, 0.092, 0.05]), B),
-      p(at(ball(1, 18, 12), s * 0.062, 0.018, 0.06, 0, 0, 0, [0.05, 0.02, 0.068]), O),
-      p(at(ball(1, 18, 12), s * 0.037, 0.322, 0.113, 0, 0, 0, [0.0155, 0.0185, 0.009]), K, 0.12),
-      p(at(ball(0.004, 8, 6), s * 0.037 + 0.005, 0.329, 0.1215), '#fff', 0.3),
-    );
-  L.push(
-    p(at(ball(1, 18, 12), 0, 0.288, 0.122, 0.2, 0, 0, [0.026, 0.014, 0.032]), O),
-    p(
-      at(
-        pipe(
-          [
-            [-0.01, 0, 0],
-            [0, 0.02, 0],
-            [0.012, 0.035, 0],
-          ],
-          (t) => 0.007 * (1 - t * 0.7),
-          6,
-          8,
-        ),
-        0,
-        0.4,
-        0,
-      ),
-      B,
-    ),
-  );
-  for (let i = 0; i < 9; i++)
-    L.push(
-      p(
-        at(can(0.0014, 0.0014, 0.014, 5), 0, 0.08 + i * 0.02, 0.135 - Math.abs(i - 3.4) * 0.0032, 0, 0, 1.4),
-        '#2a2a2a',
-      ),
-    );
-  return mesh(join(L), M.toy);
+  const dog = fetch({ skin: { shell: '#b9b39a', paw: '#cfc8ab' } }).pose('sit', { snap: true });
+  return mesh(frozen(dog).scale(0.3, 0.3, 0.3), M.toy);
 }
 
 export function table(M) {

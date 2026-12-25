@@ -5,6 +5,7 @@ import { V, at, box, ball, can, join, turn, mesh } from './kit/geo.js';
 import { Sparks } from './kit/nature.js';
 import { Limbs, Birds, Flock, beast, sized } from './kit/life.js';
 import { bomb, BRAND } from './kit/studio.js';
+import { duo } from './kit/mascot.js';
 import { U, STAR } from './stone.js';
 import { edges } from './font.js';
 import { plate } from './shapes.js';
@@ -311,14 +312,14 @@ export function beasts(w, r, water) {
   };
 }
 
-/* the studio's corner of the foundry: a bomb in a cradle, letters on a hoist, and Fizz, who is not careful */
+/* the studio's corner of the foundry: a bomb in a cradle, letters on a hoist, and two who are not careful */
 export function studio(w, r, M, say, tall) {
   const at2 = tall
     ? {
         seat: [10, 0.75, 7.62],
         wheel: [11, 0.75, 7.72],
         hang: [11.6, 0, 12.75],
-        fizz: [9.8, -1.75, 6.92],
+        crew: [9.8, -1.75, 6.92],
         light: [8.4, 0.4, 9.2],
         k: 0.64,
         cx: 1,
@@ -328,7 +329,7 @@ export function studio(w, r, M, say, tall) {
         seat: [11.6, -2.3, 2.55],
         wheel: [13, -2.3, 3.1],
         hang: [15.6, -3.3, 9.6],
-        fizz: [10.4, -4.75, 0.42],
+        crew: [10.4, -4.75, 0.42],
         light: [9.6, -2.5, 4.4],
         k: 1,
       };
@@ -477,86 +478,13 @@ export function studio(w, r, M, say, tall) {
     });
   let long = 0,
     spread = 0;
-  /* Fizz */
-  const F = new T.Group();
-  F.position.copy(q(...at2.fizz));
-  F.scale.setScalar(tall ? 0.82 : 1);
+  /* Botch and Fetch, who are not careful */
+  const two = duo({ mat: en('#ffffff', { vertexColors: true, roughness: 0.5 }) }),
+    F = two.group;
+  F.position.copy(q(...at2.crew));
+  F.scale.setScalar(tall ? 0.52 : 0.64);
   F.rotation.y = yaw + 0.35;
   g.add(F);
-  const blue = en('#1f78d8', { roughness: 0.5 }),
-    belly = en('#f4f7fb', { roughness: 0.6 }),
-    beak = en('#ff8a1c'),
-    ink = en('#0a0c14', { roughness: 0.15 });
-  add(
-    at(
-      turn(
-        [
-          [0, 0],
-          [0.34, 0.02],
-          [0.47, 0.2],
-          [0.5, 0.48],
-          [0.44, 0.8],
-          [0.38, 1.02],
-          [0.33, 1.2],
-          [0.18, 1.34],
-          [0, 1.38],
-        ],
-        28,
-      ),
-      0,
-      0.06,
-      0,
-    ),
-    blue,
-    F,
-  );
-  add(at(ball(0.4, 24, 16), 0, 0.52, 0.17, 0, 0, 0, [0.92, 1.12, 0.92]), belly, F);
-  const eyes = new T.Group();
-  eyes.position.set(0, 1.06, 0.29);
-  F.add(eyes);
-  for (const s of [-1, 1]) {
-    add(at(ball(0.125, 16, 12), s * 0.135, 0.04, 0, 0, 0, 0, [1, 1.15, 0.5]), belly, F).position.set(
-      0,
-      1.06,
-      0.29,
-    );
-    add(at(ball(0.055, 12, 8), s * 0.11, 0.03, 0.06), ink, eyes);
-    add(at(ball(0.17, 14, 8), s * 0.2, 0.03, 0.12, 0, 0, 0, [1, 0.3, 1.35]), beak, F);
-  }
-  add(
-    at(
-      turn(
-        [
-          [0, 0.26],
-          [0.05, 0.2],
-          [0.13, 0.03],
-          [0.12, 0],
-        ],
-        12,
-      ),
-      0,
-      0.95,
-      0.34,
-      PI / 2,
-    ),
-    beak,
-    F,
-  );
-  const wings = [-1, 1].map((s) => {
-    const o = new T.Group();
-    o.position.set(s * 0.42, 0.95, 0.02);
-    add(at(ball(0.11, 14, 10), s * 0.05, -0.3, 0, 0, 0, s * 0.1, [0.6, 3.0, 1.35]), blue, o);
-    F.add(o);
-    return o;
-  });
-  add(
-    join([
-      at(new T.TorusGeometry(0.4, 0.075, 8, 26), 0, 0.93, 0.02, PI / 2 + 0.1),
-      at(box(0.16, 0.5, 0.07, 0.03, 1), 0.22, 0.7, 0.43, 0.12, 0, -0.15),
-    ]),
-    ice,
-    F,
-  );
   const sparks = new Sparks(w, 900, { gravity: -7, drag: 1.1, soft: 0.7 }),
     puff = new Sparks(w, 260, { glow: false, gravity: 0.7, drag: 1.8, soft: 1 });
   w.scene.add(sparks.mesh, puff.mesh);
@@ -583,7 +511,13 @@ export function studio(w, r, M, say, tall) {
       jump = 1;
       w.shake = 1;
       long = 1 - long;
-      say(!after ? 'Bang.' : long ? `Bang. ${before} has become ${after}.` : `Bang. ${after} is ${before} again.`);
+      say(
+        !after
+          ? 'Bang.'
+          : long
+            ? `Bang. ${before} has become ${after}.`
+            : `Bang. ${after} is ${before} again.`,
+      );
       w.boomed?.();
       const p = B.position;
       for (let i = 0; i < 420; i++) {
@@ -700,15 +634,9 @@ export function studio(w, r, M, say, tall) {
     if (!w.still) place(Math.min(1, dt * 5));
     jump = Math.max(0, jump - dt * 0.9);
     const j = jump > 0 ? Math.sin(jump * PI) : 0;
-    F.position.y = at2.fizz[2] + j * 1.1 + Math.abs(Math.sin(t * 2.2)) * 0.03;
-    F.rotation.z = Math.sin(t * 2.2) * 0.04 + j * 0.3;
-    wings.forEach(
-      (o, i) =>
-        (o.rotation.z =
-          (i ? 1 : -1) *
-          (0.12 + 0.08 * Math.sin(t * 2.2) + (fuse >= 0 ? 1.7 + 0.3 * Math.sin(t * 30) : 0) + j * 1.9)),
-    );
-    eyes.position.x = (w.pointing() ? clamp(w.mouse.px + 0.7, -1, 1) : Math.sin(t * 0.8)) * 0.035;
+    F.position.y = at2.crew[2] + j * 0.7;
+    two.tick(dt, fuse >= 0 || jump > 0 ? 1 : 0);
+    if (w.pointing()) two.bot.look(clamp(w.mouse.px + 0.7, -1, 1), 0);
   });
   return st;
 }

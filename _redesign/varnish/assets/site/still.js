@@ -20,6 +20,7 @@ import {
 import { clamp, mix, noise, fbm, rng, smooth, smin, smax, egg, bone, TAU } from './kit/shape.js';
 import { write, ink } from './kit/strokes.js';
 import { bomb } from './kit/studio.js';
+import { fetch, frozen } from './kit/mascot.js';
 import { slab } from './roman.js';
 import { tiles } from './words.js';
 
@@ -141,103 +142,8 @@ export function pear(bite = true) {
       parts.push(paint(at(ball(1, 8, 6), a * 0.72, b, 0.3, 0, 0, 0.3, [0.035, 0.07, 0.03]), '#2a140a', 0.3));
   return join(parts);
 }
-export function penguin(look = 0, eyes = 1) {
-  const blue = lin('#1c57b8'),
-    dark = lin('#0d2a66'),
-    white = lin('#f4ead4'),
-    q = (x, y, z) => {
-      let d = egg(x, y, z, 0, 1.05, 0, 0.68, 1.0, 0.6);
-      d = smin(d, egg(x, y, z, 0, 2.08, 0.06, 0.5, 0.47, 0.48), 0.34);
-      for (const s of [-1, 1]) {
-        const u = s * x;
-        d = smin(
-          d,
-          egg(u * 0.94 - (y - 1.2) * 0.3, (y - 1.2) * 0.95 + u * 0.3, z, 0.7, -0.06, -0.02, 0.12, 0.66, 0.27),
-          0.1,
-        );
-      }
-      return smin(d, egg(x, y, z, 0, 0.28, -0.62, 0.22, 0.12, 0.34), 0.16);
-    };
-  const g = blob(q, [-1.3, -0.1, -1.15], [1.3, 2.75, 0.8], 0.05);
-  colours(g, (x, y, z, nx, ny, nz) => {
-    const belly = smooth(1.06, 0.92, Math.hypot(x / 0.5, (y - 0.98) / 0.88)) * smooth(-0.02, 0.16, z),
-      hx = x,
-      face =
-        Math.max(
-          ...[-1, 1].map((s) => smooth(1.1, 0.9, Math.hypot((hx - s * 0.2) / 0.245, (y - 2.02) / 0.3))),
-        ) * smooth(0.1, 0.25, z),
-      chin = smooth(1.1, 0.9, Math.hypot(x / 0.3, (y - 1.82) / 0.22)) * smooth(0.1, 0.3, z),
-      w = Math.max(belly, face, chin),
-      fl = Math.abs(x) > 0.6 && y < 1.75;
-    const b = lerp(
-      blue,
-      dark,
-      smooth(0.2, 0.9, -nz * 0.5 + (fl ? 0.5 : 0) + noise(x * 6, y * 6, z * 6) * 0.3),
-    );
-    return [
-      ...lerp(b, lerp(white, lin('#e7b45a'), smooth(1.62, 1.78, y) * smooth(1.98, 1.8, y) * 0.55), w),
-      0.62,
-    ];
-  });
-  const P = [
-    g,
-    paint(
-      at(
-        blob(
-          (x, y, z) => egg(x, y + Math.max(0, z) * 0.22, z, 0, 0, 0, 0.135, 0.085, 0.26),
-          [-0.2, -0.2, -0.3],
-          [0.2, 0.15, 0.32],
-          0.03,
-        ),
-        0,
-        1.99,
-        0.6,
-      ),
-      '#ee8a14',
-      0.35,
-    ),
-  ];
-  for (const s of [-1, 1]) {
-    P.push(
-      paint(
-        at(
-          ball(1, 16, 12),
-          s * 0.19,
-          2.13,
-          0.475,
-          0,
-          s * 0.3,
-          0,
-          eyes ? [0.066, 0.078, 0.045] : [0.075, 0.014, 0.05],
-        ),
-        '#07070a',
-        0.08,
-      ),
-    );
-    if (eyes)
-      P.push(
-        paint(at(ball(0.018, 8, 6), s * 0.19 - 0.02 + look * 0.01, 2.165, 0.522), '#ffffff', 0.2, 0, 0.8),
-      );
-    for (const k of [-1, 0, 1])
-      P.push(
-        paint(
-          at(
-            ball(1, 10, 8),
-            s * 0.28 + k * 0.11,
-            0.06,
-            0.5 + (k ? -0.02 : 0.05),
-            0,
-            k * 0.35,
-            0,
-            [0.075, 0.06, 0.26],
-          ),
-          '#ee8a14',
-          0.5,
-        ),
-      );
-  }
-  return at(join(P), 0, 0, 0, 0, look);
-}
+// Fetch, the studio's dog, in the colours an old painter had on the board: lead white, umber, vermilion
+const OLD = { shell: '#d8cdb0', body: '#5a3a24', collar: '#a83218', tip: '#c98a1c' };
 function skull() {
   // what was there first
   const f = (x, y, z) => {
@@ -754,8 +660,10 @@ export function* still(w, { tall = false, first = false, words = null, win: stri
         72,
       );
     put(mesh(paint(dish, '#b9b5a8', 0.34, 0.45), plain), x, 0.06, z);
-    if (!first) put(mesh(penguin(-0.18), plain), x, 0.24, z, -0.1, tall ? 1.36 : 1.4);
-    else {
+    if (!first) {
+      const sat = fetch({ skin: OLD, seed: 3 }).look(-0.25, 0.1).pose('sit', { snap: true });
+      put(mesh(frozen(sat), shiny), x, 0.2, z, 0.45, tall ? 1.7 : 1.75);
+    } else {
       const L = [];
       for (let i = 0; i < 5; i++)
         L.push(
@@ -768,7 +676,6 @@ export function* still(w, { tall = false, first = false, words = null, win: stri
       L.push(paint(at(ball(0.52, 20, 14), 0, 1.15, 0), '#c07a2a', 0.5));
       put(mesh(join(L), plain), x, 0.1, z);
     }
-    hit.penguin = [x, 2, z];
   }
   yield;
   /* a lemon with its peel hanging over the edge */

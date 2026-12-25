@@ -45,7 +45,7 @@ export class Touch {
       return true;
     }
     const S = w.studio,
-      F = w.fizz,
+      F = w.display,
       d = this.hit(r, [WALL - 6, S.lo, S.z - S.w / 2], [WALL, S.hi, S.z + S.w / 2]);
     if (d < 90) {
       if (p.z < S.z) {

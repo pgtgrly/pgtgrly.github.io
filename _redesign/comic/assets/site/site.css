@@ -1077,3 +1077,27 @@ html:not(.inked) .splash h1 {
   font-size: clamp(5rem, 15vw, 10rem);
   margin: 0.1em 0 0.22em 0.3em;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 5px;
+  --exits-side: 554px;
+  --exits-ink: rgb(21, 18, 22);
+  --exits-face: Inkhand, "Comic Neue", "Chalkboard SE", "Comic Sans MS", cursive;
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 26px;
+    --exits-side: 393px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 20px;
+    --exits-side: 32px;
+    --exits-ink: rgb(20, 16, 13);
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+    --exits-face: Inkhand, "Comic Neue", "Chalkboard SE", "Comic Sans MS", cursive;
+  }
+}
+/* end */

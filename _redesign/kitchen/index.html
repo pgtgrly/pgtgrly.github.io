@@ -24,11 +24,11 @@ layout: null
 </header>
 <main id="words" tabindex="-1">
   <section class="part soup" aria-labelledby="h-studio">
-    <div class="spot bowl" aria-hidden="true"></div><div class="spot egg" aria-hidden="true"></div><div class="spot pot" aria-hidden="true"></div><div class="spot fizz" aria-hidden="true"></div>
+    <div class="spot bowl" aria-hidden="true"></div><div class="spot egg" aria-hidden="true"></div><div class="spot pot" aria-hidden="true"></div><div class="spot timer" aria-hidden="true"></div>
     <img class="mark" src="/assets/site/studio-mark.svg" width="240" height="240" alt="">
     <div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " <br>" }}</p>
-      <p>{{ t.studio.about }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the chive</button></p></div>
     {% if game %}<div class="copy next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>

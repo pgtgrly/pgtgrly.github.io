@@ -66,7 +66,41 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '[data-do="bomb"]': 'burst',
+    '[data-do="fresh"]': 'wash',
+    '[data-do="keep"]': 'sheet',
+    '[data-do="cat"], [data-do="cater"]': 'stamp',
+    '[data-ink]': 'dip',
+    scene: 'drop',
+    stroke: 'brush',
+    stop: 'wash',
+    app: 'sheet',
+  },
   effects: {
+    drop: (band, when, o) => band.drip(when, { hz: 520 + band.dice() * 220, len: 0.14, gain: 0.34 * o.gain }),
+    dip: (band, when, o) => {
+      band.tap(when, { what: 'stone', size: 0.7, gain: 0.2 * o.gain });
+      band.drip(when + 0.08, { hz: 420, gain: 0.24 * o.gain });
+    },
+    brush: (band, when, o) => band.brush(when, { hz: 1300, len: 0.2, gain: 0.2 * o.gain }),
+    wash: (band, when, o) => {
+      band.whoosh(when, { from: 1800, to: 500, len: 1.1, gain: 0.2 * o.gain });
+      [0.4, 0.7, 0.95].forEach((d) =>
+        band.drip(when + d, { hz: 600 + band.dice() * 300, gain: 0.16 * o.gain }),
+      );
+    },
+    stamp: (band, when, o) => band.tap(when, { what: 'wood', size: 1.6, gain: 0.4 * o.gain }),
+    sheet: (band, when, o) => {
+      band.brush(when, { hz: 2600, len: 0.34, gain: 0.24 * o.gain });
+      band.tap(when + 0.3, { what: 'paper', gain: 0.3 * o.gain });
+    },
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.5 * o.gain, len: 1.6, hz: 38 });
+      band.whoosh(when + 0.1, { from: 1500, to: 260, len: 1.6, gain: 0.24 * o.gain });
+    },
     hello: (band, when, o) =>
       band.blown(when, {
         hz: hz('D5'),

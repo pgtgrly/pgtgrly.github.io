@@ -80,7 +80,32 @@ export const plan = {
       },
     ],
   }),
+  // what the visitor does, and the noise it makes (see sound/along.js)
+  on: {
+    '.bang': ['fuse', ['burst', { wait: 2 }]],
+    '.brown': 'pour',
+    scene: 'swab',
+    stroke: 'swab',
+    stop: 'lamp',
+    app: 'lamp',
+    'button': 'lamp',
+  },
   effects: {
+    swab: (band, when, o) => band.brush(when, { hz: 1500, len: 0.2, gain: 0.26 * o.gain }),
+    lamp: (band, when, o) => {
+      band.tap(when, { what: 'metal', size: 1.1, gain: 0.12 * o.gain });
+      band.tap(when + 0.01, { what: 'wood', size: 0.8, gain: 0.3 * o.gain });
+    },
+    pour: (band, when, o) => {
+      for (let i = 0; i < 8; i++)
+        band.drip(when + i * 0.12, { hz: 300 + i * 30, len: 0.13, gain: 0.2 * o.gain });
+    },
+    fuse: (band, when, o) => band.brush(when, { hz: 5000, len: 1.9, gain: 0.16 * o.gain }),
+    burst: (band, when, o) => {
+      band.duck(when);
+      band.boom(when, { gain: 0.5 * o.gain, len: 1.2 });
+      [0.3, 0.38, 0.5].forEach((d) => band.tap(when + d, { what: 'wood', size: 0.6, gain: 0.2 * o.gain }));
+    },
     hello: (band, when, o) =>
       ['D5', 'G5'].forEach((n, i) =>
         band.blown(when + i * 0.17, {

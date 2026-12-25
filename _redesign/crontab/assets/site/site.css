@@ -437,9 +437,11 @@ html:not(.lit) .leaves {
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
   --exits-top: 12px;
-  --exits-side: 794px;
-  --exits-ink: rgb(20, 35, 58);
-  --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  --exits-side: calc(100vw - 510px);
+  --exits-ink: #14233a;
+  --exits-chip: linear-gradient(#f3e6c8, #f3e6c8) center / 100% 1.5rem no-repeat; /* a paper label, like the menu's */
+  --exits-pad: 0.6rem;
+  --exits-gap: 0.3rem;
 }
 @media (max-width: 64rem) {
   :root {
@@ -449,10 +451,8 @@ html:not(.lit) .leaves {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 29px;
+    --exits-top: 26px;
     --exits-side: 32px;
-    --exits-ink: rgb(255, 250, 240);
-    --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
   }
 }
 /* end */
