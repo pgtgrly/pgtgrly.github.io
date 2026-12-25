@@ -24,6 +24,7 @@ const POST = [-1.05, 0.5]; // where the line is tied that hauls it in
 const COMES = 1.7; // seconds an island takes
 const FLIES = 1.2; // seconds the rubble is in the air
 const BACK = 0.4; // seconds for all of it when the film is wound back
+const ASKEW = { size: 0.84, turn: 0.055, fade: 0.8, wash: [0.8, 0.62, 0.55] }; // the slide in a broken lantern
 const THROWS = 1.5; // seconds until all the late letters are down
 const LAMP = [1, 0.62, 0.26];
 const SPARK = [FUSE[0] / 64 - 0.5, 0.5 - FUSE[1] / 64].map((v) => v * BOMB);
@@ -275,7 +276,7 @@ export class Picture {
             about: [j.box[0] + 0.3, j.box[3] - 0.3],
           });
       }
-      if (b.lantern !== undefined) this.#screen(cam, stop.stands[b.lantern], on);
+      if (b.lantern !== undefined) this.#screen(cam, stop.stands[b.lantern], on, stop.views);
       if (b.id === 'bridge' && on > 0.02)
         stop.pages.forEach(
           (p, e) => p.missing && this.#put(cam, `page${e}`, 0, (1 - on) * -0.8, { wash, fade: on }),
@@ -285,12 +286,16 @@ export class Picture {
     if (stop.lifts) this.#lift(cam, stop, wash);
   }
 
-  /** A slide on its screen, and the beam that puts it there. */
-  #screen(cam, stand, on) {
-    if (on < 0.02) return;
+  /**
+   * A slide on its screen, and the beam that puts it there. Where the slides are views and have no words on them, a
+   * lantern that is not mended yet still shows something: its slide, dim, small and askew.
+   */
+  #screen(cam, stand, on, views) {
     const { film } = this;
     const [x, y] = stand.screen;
     const j = this.#pic(`screen${stand.talk}`);
+    if (views && on < 1) this.#askew(cam, stand, j, 1 - on);
+    if (on < 0.02) return;
     const a = on * (0.95 + 0.05 * Math.sin(this.time * 31 + x));
     if (j) film.lay(cam, j.pic.tex, j.box, { fade: a * 0.97 });
     film.light(cam, x, y - 0.6, 3.6, [1, 0.66, 0.34, 0.13 * a]);
@@ -304,6 +309,22 @@ export class Picture {
         0.13 * a * (1 - t * 0.6),
       ]);
     }
+  }
+
+  /** What a broken lantern makes of its slide. */
+  #askew(cam, { at, screen: [x, y] }, j, k) {
+    if (!j) return;
+    const { film } = this;
+    const low = k * (0.93 + 0.07 * Math.sin(this.time * 2.3 + x));
+    const box = j.box.map((v, e) => (e % 2 ? y : x) + (v - (e % 2 ? y : x)) * ASKEW.size);
+    film.lay(cam, j.pic.tex, box, {
+      wash: ASKEW.wash,
+      fade: low * ASKEW.fade,
+      turn: ASKEW.turn,
+      about: [x, y],
+    });
+    film.light(cam, x, y - 0.3, 3, [1, 0.6, 0.3, 0.12 * low]);
+    film.light(cam, at[0] - 0.5, at[1] + 1, 0.8, [1, 0.62, 0.28, 0.4 * low]);
   }
 
   #lift(cam, stop, wash) {

@@ -15,6 +15,7 @@ export class Page {
       stop: this.stops.indexOf(el.closest('[data-stop]')),
     }));
     this.fuse = document.querySelector('.fuse');
+    this.said = this.fuse?.textContent; // while the bomb is still there
     this.put = null; // where the page was put last, while it follows a game
     this.measure();
     // whoever goes through the links with the keyboard gets to see where they are
@@ -109,6 +110,8 @@ export class Page {
       classList.toggle('on', !!place.on);
     }
     if (!this.fuse || !places.bomb) return;
+    const says = places.bomb.on ? this.fuse.dataset.again : this.said;
+    if (this.fuse.textContent !== says) this.fuse.textContent = says;
     const [x, y] = spot(places.bomb.at);
     this.fuse.style.setProperty('--x', `${Math.max(90, Math.min(innerWidth - 90, x)).toFixed(1)}px`);
     this.fuse.style.setProperty('--y', `${y.toFixed(1)}px`);

@@ -193,7 +193,10 @@ function places() {
     (stop.bells ?? []).forEach(
       (b, i) => (out[`bell${i}`] = { at: [b.at[0], b.at[1] - 0.85], swing: picture.swings[i].a * -9 }),
     );
-    if (stop.bomb) out.bomb = { at: [stop.bomb[0], stop.bomb[1] - 0.3] };
+    if (stop.bomb) {
+      const bomb = world.broken.find((b) => b.id === 'bomb');
+      out.bomb = { at: [stop.bomb[0], stop.bomb[1] - 0.3], on: bomb.mended && !bomb.burning };
+    }
   }
   return out;
 }
