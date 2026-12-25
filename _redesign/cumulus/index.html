@@ -1,0 +1,55 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/scene.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+<canvas class="painted" aria-hidden="true"></canvas>
+<canvas class="world" data-world="page" aria-hidden="true"></canvas>
+{% include exits.html %}
+<header class="stop" data-stop="name"><div class="view">
+  <h1>Pranav Garg</h1>
+  <div class="words bio"><p>{{ t.bio }}</p><p class="aside"><span class="mouse">Scroll to fly. The mouse is the wind.</span><span class="thumb">Scroll to fly. Your finger is the wind.</span></p></div>
+</div></header>
+<main id="more">
+  <section class="stop" data-stop="job" aria-labelledby="h-j"><div class="view">
+    <div class="words job"><h2 id="h-j">{{ t.job }}</h2><p>{{ t.talking }}</p></div>
+  </div></section>
+  <section class="stop" data-stop="talks" aria-labelledby="h-t"><div class="view">
+    <div class="words"><h2 id="h-t">Talks</h2>
+    <ul class="talks{% if t.talks.size > 3 %} many{% endif %}">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+    <p class="aside look">One flicker in the storm for every talk.</p></div>
+  </div></section>
+  <section class="stop" data-stop="writing" data-posts="{{ site.posts.size }}" aria-labelledby="h-w"><div class="view">
+    <div class="words writing"><h2 id="h-w">Writing</h2><ol>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </div></section>
+  <section aria-labelledby="h-s">
+    <div class="stop" data-stop="studio"><div class="view">
+      <div class="words about"><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      <p class="aside">{{ t.studio.cast.robot }} throws where you point and press.</p></div>
+    </div></div>
+    {% if game %}<div class="stop" data-stop="apps"><div class="view">
+      <div class="words shown">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      {% if game_now %}<p class="fuse" data-featured><button type="button" data-light data-again="Light it again">Light the fuse</button></p>{% endif %}</div>
+    </div></div>{% endif %}
+  </section>
+</main>
+<footer class="stop" data-stop="end"><div class="view">
+  <div class="words find"><h2>Find me</h2>
+  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+  <p class="aside look">The name throws its shadow down there. So do you, in the middle of the ring.</p>
+  <p class="aside look kinds">The clouds, in order: cumulus, altocumulus, cumulonimbus with its anvil, stratus, and stratocumulus below. The ring is a glory.</p></div>
+</div></footer>
+<div class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>

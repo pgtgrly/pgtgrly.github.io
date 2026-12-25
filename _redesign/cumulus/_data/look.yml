@@ -1,0 +1,10 @@
+title: "Above the clouds"
+says: "The best window seat there is: my name as a bank of cumulus at the end of the day, and clouds that nearly turn into things." # both are for the page with all the worlds
+kit: true
+early: js
+gl: true
+theme_color: "#3d5678"
+og_alt: "The name Pranav Garg as two rows of towering cumulus above a sea of cloud, each letter gold on the side of the low sun and violet on the other."
+pair: 5 # which of the game’s word pairs it shows
+apps: smoke # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [mulish.woff2, tenor-sans-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
