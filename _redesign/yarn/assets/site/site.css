@@ -729,4 +729,10 @@ html:not(.lit) :is(.top a, .links a):focus-visible {
     --exits-side: 68px;
   }
 }
+/* a small phone held sideways: between Résumé and the studio */
+@media (min-width: 40.01rem) and (max-width: 46rem) and (max-height: 30rem) {
+  :root {
+    --exits-side: 266px;
+  }
+}
 /* end */
