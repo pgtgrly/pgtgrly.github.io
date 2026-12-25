@@ -14,6 +14,7 @@
 }
 html {
   background: #120d14;
+  overflow-x: clip;
 }
 .front {
   background: none;
@@ -62,6 +63,14 @@ html {
   padding: 0.7rem max(var(--gutter), 2.6vw);
   z-index: 3;
   font-weight: 700;
+}
+.top::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -3rem;
+  z-index: -1;
+  background: linear-gradient(rgb(14 8 22 / 0.7) 45%, transparent);
+  pointer-events: none;
 }
 .top a {
   text-decoration: none;
@@ -212,10 +221,10 @@ main {
 }
 .fizz {
   position: absolute;
-  left: 58vw;
-  width: 31vw;
+  left: 50vw;
+  width: 8vw;
   bottom: 3.4svh;
-  height: 19svh;
+  height: 15svh;
 }
 .studio .copy {
   max-width: none;
@@ -423,7 +432,7 @@ main {
     padding-bottom: 19rem;
   }
   .studio .cave {
-    height: 56svh;
+    height: 68svh;
   }
   .studio .big span {
     left: 7vw;
@@ -431,33 +440,52 @@ main {
     height: 8.4svh;
   }
   .studio .big span:nth-child(1) {
-    top: 5svh;
+    top: 4.6svh;
   }
   .studio .big span:nth-child(2) {
-    top: 15svh;
+    top: 14.4svh;
   }
   .bomb {
     left: 12vw;
     right: auto;
     width: 74vw;
-    top: 22.5svh;
-    height: 24.5svh;
+    top: 24svh;
+    height: 23svh;
   }
   .tiles {
-    left: 6vw;
+    left: 5vw;
     width: 84vw;
-    bottom: 2.6svh;
-    height: 7.6svh;
+    top: 48.5svh;
+    bottom: auto;
+    height: 6.6svh;
+  }
+  .tiles:not(:last-child) {
+    width: 66vw;
   }
   .fizz {
-    left: 64vw;
-    width: 19vw;
-    bottom: 2.2svh;
-    height: 11svh;
+    left: 74vw;
+    width: 14vw;
+    top: 47svh;
+    bottom: auto;
+    height: 8.1svh;
   }
+  /* the app comes right under the studio's name, so that its arrows and the disc are in the window together */
   .studio .copy {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+  .studio .copy > div:first-child {
+    display: contents;
+  }
+  .studio .copy > div:last-child {
+    order: 1;
+    align-self: stretch;
+    margin-bottom: 0.9rem;
+  }
+  .studio .copy > div:first-child > :not(h2) {
+    order: 2;
   }
   .copy h2 {
     font-size: 1.6rem;
@@ -477,8 +505,8 @@ main {
   .talks .big span {
     left: 6vw;
     right: 6vw;
-    top: 15%;
-    height: 44%;
+    top: 21%;
+    height: 42%;
   }
   .ink .big span {
     left: 3vw;
@@ -663,13 +691,13 @@ html:not(.js) .inner .mast {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 28px;
+    --exits-top: 39px;
     --exits-side: 209px;
   }
 }
 @media (max-width: 23.4rem) {
   :root {
-    --exits-top: 28px;
+    --exits-top: 39px;
     --exits-side: 21px;
   }
 }

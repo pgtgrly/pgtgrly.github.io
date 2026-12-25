@@ -7,41 +7,42 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/rules.js"><link rel="modulepreload" href="/assets/site/paint.js"><link rel="modulepreload" href="/assets/site/world.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
+<link rel="modulepreload" href="/assets/site/gpu.js"><link rel="modulepreload" href="/assets/site/grains.js"><link rel="modulepreload" href="/assets/site/painter.js"><link rel="modulepreload" href="/assets/site/look/chem.js"><link rel="modulepreload" href="/assets/site/look/surfaces.js"><link rel="modulepreload" href="/assets/site/world/plan.js"><link rel="modulepreload" href="/assets/site/show/crew.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#below">Skip to the words</a>
 {% include exits.html %}
 <canvas class="grains" data-grains="front" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+{%- assign who = t.name | upcase | split: " " -%}
 <header class="room first">
   <div class="cave">
-    <h1><span class="w1" data-word="PRANAV" data-stuff="name1" data-gap=".31">Pranav</span> <span class="w2" data-word="GARG" data-stuff="name2" data-gap=".36">Garg</span></h1>
-    <div class="copy slab"><p class="lede">{{ t.bio }}</p><p class="moves aside">This page is made of grains, and so is the name. Pick something and pour it on. It burns, melts, floods and grows back.</p></div>
+    <h1><span class="w1" data-word="{{ who[0] }}" data-stuff="name1" data-gap=".31">{{ t.name | split: " " | first }}</span> <span class="w2" data-word="{{ who | shift | join: ' ' }}" data-stuff="name2" data-gap=".36">{{ t.name | split: " " | shift | join: " " }}</span></h1>
+    <div class="copy slab"><p class="lede">{{ t.bio }}</p><p class="moves aside">Pick something below and pour it on the name.</p></div>
   </div>
 </header>
 <main id="below">
   <section class="room studio" aria-labelledby="h-s">
     {%- assign g = t.studio.line[0] | remove: "." | split: " " %}
-    <div class="cave" data-shaft=".88"><p class="big"><span data-word="{{ g[0] | upcase }}" data-name="small" data-stuff="ice">{{ g[0] }}</span> <span data-word="{{ g | shift | join: ' ' | upcase }}" data-name="games" data-stuff="ice">{{ g | shift | join: " " }}.</span></p><div class="bomb" data-spot="bomb"></div><div class="tiles" data-spot="tiles"></div><div class="fizz" data-spot="fizz"></div></div>
-    <div class="copy"><div><h2 id="h-s">{{ t.studio.name }}</h2><p>{{ t.studio.about }} {{ t.studio.line[1] }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="moves" data-fuse>Light the fuse</button></p></div>
+    <div class="cave" data-shaft=".52"><p class="big"><span data-word="{{ g[0] | upcase }}" data-name="small" data-stuff="ice">{{ g[0] }}</span> <span data-word="{{ g | shift | join: ' ' | upcase }}" data-name="games" data-stuff="ice">{{ g | shift | join: " " }}.</span></p><div class="bomb" data-spot="bomb"></div>{% if game.spell %}<div class="tiles" data-spot="tiles"></div>{% endif %}{% if game.guest == 'fizz' %}<div class="fizz" data-spot="fizz"></div>{% endif %}</div>
+    <div class="copy"><div><h2 id="h-s">{{ t.studio.name }}</h2><p>{{ t.studio.about }} {{ t.studio.line[1] }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p><p class="moves aside">The robot and the dog turn into whatever lands on them.</p></div>
     {% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      {% if game_now %}<p class="go moves" data-featured><button type="button" data-take="cat">Take {{ game_now }} now</button><button type="button" data-take="cater">Wait for {{ game_later }}</button></p>{% endif %}</div>{% endif %}</div>
+      <p class="go moves" data-featured><button type="button" data-fuse>Light the fuse</button>{% if game_now %}<button type="button" data-take="now">Take {{ game_now }} now</button><button type="button" data-take="later">Wait for {{ game_later }}</button>{% endif %}</p></div>{% endif %}</div>
   </section>
   <section class="room talks" aria-labelledby="h-t">
     <div class="cave" data-shaft=".80"><h2 id="h-t" class="big"><span data-word="TALKS" data-name="talks" data-stuff="wood">Talks</span></h2></div>
-    <div class="copy"><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
+    <div class="copy"><p>{{ t.job }} {{ t.talking }}</p>
     <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="room ink" aria-labelledby="h-b">
     <div class="cave" data-shaft=".84"><h2 id="h-b" class="big"><span data-word="WRITING" data-name="ink" data-stuff="ink">Writing</span></h2></div>
-    <div class="copy"><ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul></div>
+    <div class="copy"><ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ t.say.posts }}</a></li></ul></div>
   </section>
 </main>
 <footer class="room end">
   <div class="cave" data-shaft=".80"></div>
-  <div class="copy"><p class="lede moves aside look">This is the bottom. Whatever you spilled ends up here.</p><p class="mine moves aside look">These hills are what fell. Pour higher up and it lands on top.</p><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="#top">Back to the top</a></p></div>
+  <div class="copy"><p class="mine moves aside look">These hills are what fell. Pour higher up and it lands on top.</p><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a><a href="#top">Back to the top</a></p></div>
 </footer>
 <div class="tray moves" role="group" aria-label="What to pour">{% assign tools = "sand,water,oil,lava,acid,seeds,powder,fire,frost,wind,tilt" | split: "," %}{% for k in tools %}<button type="button" data-tool="{{ k }}" aria-pressed="{% if k == 'sand' %}true{% else %}false{% endif %}"><i></i>{{ k | capitalize }}</button>{% endfor %}<button type="button" class="quiet" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/assets/site/powder.js"></script>
