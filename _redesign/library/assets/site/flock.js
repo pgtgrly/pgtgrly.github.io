@@ -184,7 +184,7 @@ p=w0+X*l.x+Y*l.y+Z*l.z;n=X*n2.x+Y*n2.y+Z*n2.z;vB=vec4(s.x,s.y,0.,mx<.5?sA.w:sB.w
   }
   /* a picture that is simply standing there: the same books, none of the sums for flying, and light from one wall only */
   still(pic) {
-    let o = this.set.get(pic.id);
+    let o = this.set.get(name(pic));
     if (!o || o.userData.of !== pic.slots) {
       const F = 5,
         n = pic.slots.length,
@@ -234,7 +234,7 @@ p=w0+X*l.x+Y*l.y+Z*l.z;n=X*n2.x+Y*n2.y+Z*n2.z;vB=vec4(s.x,s.y,0.,mx<.5?sA.w:sB.w
         o.frustumCulled = false;
         o.userData.wave = m;
         this.scene.add(o);
-        this.set.set(pic.id, o);
+        this.set.set(name(pic), o);
       }
       o.geometry = g;
       o.userData.of = pic.slots;
@@ -301,7 +301,7 @@ p=w0+X*l.x+Y*l.y+Z*l.z;n=X*n2.x+Y*n2.y+Z*n2.z;vB=vec4(s.x,s.y,0.,mx<.5?sA.w:sB.w
     return L;
   }
   make(a, b, how, keep = true) {
-    const key = a.id + '>' + (b?.id ?? '-');
+    const key = between(a, b);
     let L = keep && this.kept.get(key);
     if (!L) {
       const A = this.read(a, a.slots),
@@ -341,10 +341,11 @@ p=w0+X*l.x+Y*l.y+Z*l.z;n=X*n2.x+Y*n2.y+Z*n2.z;vB=vec4(s.x,s.y,0.,mx<.5?sA.w:sB.w
             far: 1,
           };
         },
-        n = Math.max(SA.length, SB.length);
+        n = Math.max(SA.length, SB.length),
+        same = a.slots === b?.slots; // the same books, in another order
       if (!SB.length) for (const o of SA) recs.push([o, o, R(), 0]);
       else
-        for (const dark of [0, 1])
+        for (const dark of same ? [0] : [0, 1])
           for (let j = 0; j < n; j++) {
             const x = SA[Math.floor(j * (SA.length > SB.length ? 1 : SA.length / SB.length))],
               y = SB[Math.floor(j * (SB.length > SA.length ? 1 : SB.length / SA.length))],
@@ -406,7 +407,9 @@ p=w0+X*l.x+Y*l.y+Z*l.z;n=X*n2.x+Y*n2.y+Z*n2.z;vB=vec4(s.x,s.y,0.,mx<.5?sA.w:sB.w
     for (const o of this.set.values()) o.userData.of = null;
   }
 }
-const none = v4(0, 0, 1, 0);
+const none = v4(0, 0, 1, 0),
+  name = (pic) => pic.key ?? pic.id; // the end wall has more than one picture
+export const between = (a, b) => `${name(a)}>${b ? name(b) : '-'}`;
 // where along its picture a book stands, for the waves: round the glass, out from the fuse, up the tower, along the ink, through the letters
 const phase = (p, X, Y) =>
   p.id === 1

@@ -2,7 +2,7 @@
 import * as T from './kit/three.min.js';
 import { rng, clamp } from './kit/shape.js';
 import { hall, U, BAY, WIDE, ROWS, RH, Y0, UP0, UPROWS, TALL, TROWS } from './light.js';
-import { WALLS, RINGS } from './pics.js';
+import { WALLS } from './pics.js';
 import { body, loaded } from './faces.js';
 await loaded;
 
@@ -255,8 +255,7 @@ vL=vec3(p.x*iB.x*zs,p.y*h,p.z*iB.z*zs);vNl=n;vec3 q=vL;q.z+=o+smoothstep(0.,.3,z
         row = r1 - 1 - r,
         open = named && M.wide(k, row),
         far = mode === 2 && r > 30,
-        jz = Z.map((_, i) => rng(r * 91 + i * 17 + 5)() * 0.34),
-        dark = named ? 0.24 + 0.15 * R() : 1;
+        jz = Z.map((_, i) => rng(r * 91 + i * 17 + 5)() * 0.34);
       let x = open && k > -1 ? 0.002 : 0.085;
       const end = open && k < 1 ? BAY - 0.002 : BAY - 0.085,
         tall = 0.2 + R() * 0.035;
@@ -268,7 +267,6 @@ vL=vec3(p.x*iB.x*zs,p.y*h,p.z*iB.z*zs);vNl=n;vec3 q=vL;q.z+=o+smoothstep(0.,.3,z
         rh = 0,
         rw = 0,
         was = false;
-      const ring = mode === 2 && RINGS.includes(r);
       while (x < end - 0.012) {
         const quiet = P.length > 0 || (wall === 'S' && this.plan.ask[0].near(k * BAY, k * BAY + BAY));
         if (run <= 0 && R() < 0.06 && !quiet && end - x > 0.5) x += 0.03 + R() * 0.16;

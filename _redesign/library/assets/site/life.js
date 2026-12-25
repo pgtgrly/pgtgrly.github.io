@@ -3,7 +3,7 @@ import * as T from './kit/three.min.js';
 import { V, at, join, ball, blob, paint, pipe, turn, can, box } from './kit/geo.js';
 import { smin, egg, rng } from './kit/shape.js';
 import { hall, U, TX, TZ, TR, TTOP, BAY, RH, Y0 } from './light.js';
-import { solid } from './hall.js';
+import { solid } from './timber.js';
 import { WALLS } from './pics.js';
 import { BOOK, pick, words } from './stack.js';
 import { body, loaded } from './faces.js';
@@ -146,6 +146,33 @@ export function moths(n = 16) {
   return o;
 }
 /* an announcer's microphone, let down on its cable from the skylight */
+// a board on four ropes, for sending books up the tower
+export function lift() {
+  const wood = (g, c = '#6b3519') => paint(g, c, 0.4, 0, 1),
+    rope = (a, b) => paint(pipe([a, b], 0.018, 5, 3), '#b48a52', 0.9, 0, 3),
+    L = [-0.25, 0, 0.25].map((z, i) =>
+      wood(at(box(1.16, 0.05, 0.2, 0.02, 2), 0, -0.025, z), ['#a4683a', '#8f5730', '#a96f40'][i]),
+    );
+  for (const x of [-0.44, 0.44]) L.push(wood(at(box(0.08, 0.06, 0.78, 0.02, 1), x, -0.08, 0), '#5d3018'));
+  for (const [x, z] of [
+    [-0.5, -0.34],
+    [0.5, -0.34],
+    [-0.5, 0.34],
+    [0.5, 0.34],
+  ])
+    L.push(rope(V(x, -0.12, z), V(0, 2.5, 0)));
+  L.push(
+    rope(V(0, 2.5, 0), V(0, 26, 0)),
+    paint(at(ball(0.07, 14, 10), 0, 2.5, 0), '#e8a83c', 0.3, 1, 3),
+    // what has been sent for so far
+    paint(at(box(0.24, 0.09, 0.36, 0.012, 2), 0.42, 0.045, -0.06, 0, 0.3), '#7a1d1a', 0.5, 0, 3),
+    paint(at(box(0.22, 0.07, 0.33, 0.012, 2), 0.43, 0.125, -0.06, 0, -0.1), '#1d5148', 0.5, 0, 3),
+    paint(at(box(0.21, 0.1, 0.3, 0.012, 2), 0.41, 0.21, -0.06, 0, 0.5), '#b0782e', 0.5, 0, 3),
+  );
+  const G = new T.Group();
+  G.add(new T.Mesh(join(L), solid()));
+  return G;
+}
 export function mic() {
   const G = new T.Group(),
     L = [],

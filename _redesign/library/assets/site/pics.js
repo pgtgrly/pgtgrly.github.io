@@ -339,6 +339,7 @@ export function plan(narrow, small) {
   st.late = (X, Y) => S.t && X > late && Y < S.t.y + S.t.h && Y > S.t.y - 0.1;
   st.at = [S.b.x, S.b.y];
   st.tiles = S.t;
+  st.where = S;
   const ri = new Pic(3, ['T0', 'T1', 'T2', 'T3'], 0, Y0, 7.2, 24 * RH, 24).paint((g) => {
     RINGS.forEach((r, i) => {
       g.fillStyle = ['#fff2cf', '#ffe9b8', '#ffe2a6'][i % 3];
@@ -346,7 +347,7 @@ export function plan(narrow, small) {
     });
   });
   const q = narrow
-      ? { nib: [11.9, 5.62], tip: [15.6, 9.72], from: 10.3, h: 0.62, pen: 0.17, wide: 0.16 }
+      ? { nib: [12.75, 6.82], tip: [15.7, 9.95], from: 10.35, h: 0.62, pen: 0.17, wide: 0.16 }
       : { nib: [16.35, 1.42], tip: [21.5, 9.8], from: 9.95, h: 1.05, pen: 0.26, wide: 0.19 },
     qu = new Pic(4, ['N'], narrow ? 10 : 9.75, Y0, narrow ? 6.2 : 11.75, YT - Y0, K).paint((g) =>
       quill(g, q),

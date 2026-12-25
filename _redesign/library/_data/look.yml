@@ -5,5 +5,5 @@ theme_color: "#140a06"
 og_alt: "A tall wall of old books at night, lit by brass lamps. The pale spines among the dark ones spell Pranav Garg."
 pair: 44 # which of the game’s word pairs it shows
 apps: page # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [libre-caslon-text-400.woff2, libre-caslon-text-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [main, scene, state, room, light, hall, timber, furniture, pics, name, stack, flock, boards, life, crew, round, company, stand, panels, crossing, pointing, bomb, weather, asking, search, noises, tune, sound/sound, sound/voices, sound/score, sound/theory, apps, marks, changes, words, kit/three.min, kit/look, kit/geo, kit/shape, kit/strokes, kit/studio, kit/mascot] # loaded ahead, so that nothing waits for its neighbour

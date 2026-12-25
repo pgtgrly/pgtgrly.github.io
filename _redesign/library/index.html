@@ -1,21 +1,21 @@
 ---
 layout: null
 ---
-{%- assign t = site.data.things -%}{%- assign s = t.studio -%}{%- assign mods = "main,light,hall,pics,name,stack,flock,life,search,sound,kit/three.min,kit/look,kit/geo,kit/shape,kit/strokes,kit/studio" | split: "," -%}
+{%- assign t = site.data.things -%}{%- assign s = t.studio -%}
 <!doctype html>
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
+{% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
 <a class="skip" href="#find">Skip to the search</a>
 {% include exits.html %}
 <canvas class="hall" aria-hidden="true"></canvas>
 <header class="stop first" data-stop="0">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" aria-pressed="false">Sound</button></nav>
-  <h1>Pranav Garg</h1>
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+  <h1>{{ t.name }}</h1>
   <div class="hello"><p class="bio">{{ t.bio }}</p>
   <p class="how moves aside">Every book here is one word of the blog. Scroll and they fly, or ask for any word and they’ll spell it.</p></div>
 </header>
@@ -25,9 +25,9 @@ layout: null
   <p class="aside look">This library has a search engine too.</p></div></section>
 <section class="stop" id="studio" data-stop="2" aria-labelledby="h-studio"><div class="shelf"><h2 id="h-studio">{{ s.name }}</h2>
   <p class="lede">{{ s.line | join: " <br>" }}</p>
-  <p>{{ s.about }}</p>
-  <p class="go"><button type="button" class="fuse moves">Light the fuse</button> <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
-  <p class="after moves" role="status"></p>
+  <p>{{ s.about }} {{ cast_line }}</p>
+  <p class="go"><button type="button" class="fuse moves"{% if game %} data-featured{% endif %}>Light the fuse</button> <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
+  <p class="after aside look moves" role="status"></p>
 {% if game %}<div class="new">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="take">{{ game_line }}</p>
       <p>{{ game.text }} {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}</div>

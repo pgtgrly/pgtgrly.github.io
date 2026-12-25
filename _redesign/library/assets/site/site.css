@@ -178,6 +178,10 @@
   gap: 0.5em 1.4em;
   align-items: center;
 }
+/* with another app on the wall there is no fuse, and the link takes its place */
+[data-other-app] .go .fuse {
+  display: none;
+}
 .shelf button {
   appearance: none;
   border: 0;
@@ -200,8 +204,10 @@
 }
 #studio .after {
   min-height: 1.34em;
-  font-style: italic;
   margin-top: 0.3em;
+}
+#studio .after:empty {
+  visibility: hidden;
 }
 .js #studio h2 {
   font-size: 2.95em;
@@ -403,14 +409,17 @@
   .js #studio h2 {
     font-size: 2.1em;
   }
-  #studio .after {
-    min-height: 0;
+  .js #studio .shelf {
+    line-height: 1.28;
+  }
+  .js #studio .shelf p.after {
+    margin-top: 0.1em;
   }
   .js #studio .shelf p + p {
     margin-top: 0.45em;
   }
   .js .new {
-    margin-top: 0.5em;
+    margin-top: 0.15em;
   }
   .js #work .shelf {
     text-align: center;
@@ -451,6 +460,12 @@
 @media (max-height: 46rem) and (max-width: 43.7rem) {
   .how {
     display: none;
+  }
+}
+/* a low, wide window: the note takes one line, so that the words above it stay clear of the letters */
+@media (max-height: 48rem) and (min-width: 60rem) {
+  .hello {
+    --aside-w: 60rem;
   }
 }
 /* a phone on its side: words on the left, the drawer on the right */
