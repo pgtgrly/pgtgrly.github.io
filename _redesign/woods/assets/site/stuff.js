@@ -65,20 +65,6 @@ void place(out vec3 P, out vec3 N) { float s = a0.y, x = a0.z, y = a0.w, sd = a0
     `Mat look() { Mat m; float x = vS.x, y = vS.y, s = vS.z, r = h11(vI.x * 3.); vec3 c = mix(vec3(.060, .125, .022), vec3(.145, .225, .036), r * .6 + .5 * s) * (.8 + .4 * ns(vec2(x, s * 9.) * .7 + r).r); c = mix(c, vec3(.30, .20, .05), step(.86, h11(vI.x * 11.)) * .8 * smoothstep(.2, .9, x + s * .4)); c = mix(c * 1.35, c, smoothstep(.0, .22, abs(y))); m.al = c; m.tr = c * vec3(1.55, 1.55, .5) * 1.15; if (vS.w > .5) { m.al = vec3(.13, .10, .035); m.tr = vec3(0.); } m.n = normalize(vN); m.ro = .5; m.sp = .55; m.id = 4.; m.s = vec2(x, s); return m; }`,
 };
 // everything solid: trunks, twigs, stones, mushrooms, the ground
-export const SOLID = {
-  ground: 0,
-  oak: 1,
-  beech: 2,
-  rings: 3,
-  stone: 4,
-  cap: 5,
-  stem: 6,
-  puff: 7,
-  paint: 8,
-  twig: 9,
-  bed: 10,
-  tile: 11,
-};
 const BARK = `uniform vec4 uEyes[6]; float calm(vec2 p, float w) { float k = 0.; for (int i = 0; i < 6; i++) { if (uEyes[i].z <= 0. || abs(uEyes[i].w - w) > .5) continue; vec2 q = (p - uEyes[i].xy) / uEyes[i].z; k = max(k, smoothstep(1.9, .9, length(q * vec2(.75, 1.1)))); } return k; }
 float oak(vec2 p) { vec2 q = vec2(p.x * 2.3 + .16 * texture(uN, p * vec2(.6, .5)).a, p.y * .52 + .3 * texture(uN, p * vec2(1.7, .4)).r); float r = texture(uN, q).g, r2 = texture(uN, q * vec2(2.3, 3.1) + .31).g; return smoothstep(.95, .10, r * .8 + .35 * r2) * .85 + .20 * texture(uN, p * vec2(4.1, 2.3)).r + .10 * texture(uN, p * vec2(11., 5.)).r; }
 float beech(vec2 p) { return .5 * texture(uN, p * vec2(.7, .45)).a + .22 * texture(uN, p * vec2(1.1, 3.6)).r + .05 * texture(uN, p * vec2(5., 9.)).b; }

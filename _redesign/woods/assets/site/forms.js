@@ -1,6 +1,6 @@
 // Round things, built point by point: a skin over any formula, tubes, eggs, and several welded into one.
 import { TAU } from './kit/shape.js';
-import { SOLID } from './stuff.js';
+import { SOLID } from './solid.js';
 import { cross, norm } from './see.js';
 
 export const gridOf = (nu, nv, f, parts = 1) => {
@@ -28,14 +28,12 @@ export function tube(pts, nu, mat, { amp = 1, moss = 0, flare = null, tag = 0 } 
     N = [],
     X = [],
     I = [];
-  let len = 0,
-    a0 = [0, 0, 1];
+  let a0 = [0, 0, 1];
   for (let j = 0; j < n; j++) {
     const p = pts[j],
       q = pts[Math.min(j + 1, n - 1)],
       o = pts[Math.max(j - 1, 0)],
       T = norm([q[0] - o[0], q[1] - o[1], q[2] - o[2]]);
-    if (j) len += Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]) * (j < n - 1 ? 0.5 : 1);
     const A = norm(cross(a0, T)),
       B = cross(T, A);
     a0 = norm(cross(T, A).map((v, i) => v));

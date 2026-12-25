@@ -442,7 +442,7 @@ export function makeLight(gl, { big = 2048 } = {}) {
     gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     if (!i)
-      for (const [a, f, m] of [
+      for (const [, f, m] of [
         [1, p.fG, gl.COLOR_ATTACHMENT1],
         [2, p.fN, gl.COLOR_ATTACHMENT2],
       ]) {

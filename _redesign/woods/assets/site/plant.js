@@ -1,7 +1,7 @@
 // Where everything stands. The wood is the same every time; only what the eye can see from where it sits is planted closely.
 import { mix, smooth, rng, noise, TAU } from './kit/shape.js';
 import { write, ink, GLYPH } from './kit/strokes.js';
-import { SOLID } from './stuff.js';
+import { SOLID } from './solid.js';
 import { frame, norm, cross } from './see.js';
 import { gridOf, tube, weld } from './forms.js';
 import { botch, fetch } from './crew.js';
