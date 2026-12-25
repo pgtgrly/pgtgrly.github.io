@@ -45,16 +45,13 @@
   text-decoration: none;
   padding: 0.3rem 0;
 }
-.top a:last-child {
-  margin-left: auto;
-}
 .top a:hover {
   text-decoration: underline;
 } /* little enamel signs on the wall, readable whatever the sun does behind them */
 .lit .top a {
   color: #14233a;
   font-size: 0.95rem;
-  padding: 0.3rem 0.85rem 0.34rem;
+  padding: 0.4rem 0.85rem 0.24rem;
   border-radius: 0.3rem;
   background: linear-gradient(168deg, #fffaf0, #efe2c8 62%, #e4d3b2);
   box-shadow:
@@ -71,7 +68,8 @@
   background: linear-gradient(168deg, #f3dfb8, #dcbf8c);
 }
 .tall.lit .top {
-  padding-top: 0.1rem;
+  padding: 2.45rem 0.9rem 0;
+  justify-content: space-between;
 }
 .lit .top {
   transition:
@@ -85,21 +83,15 @@
 .tall.lit .wide {
   display: none;
 }
-.tall.lit .top a:last-child {
-  display: none;
-}
-.tall.lit .top a:nth-child(2) {
-  margin-left: auto;
-}
 .lit .job {
-  height: 200svh;
+  height: calc(200svh + var(--over, 0px));
   position: relative;
 }
 .lit header.job {
-  height: 150svh;
+  height: calc(150svh + var(--over, 0px));
 }
 .lit .job:last-child {
-  height: 100svh;
+  height: calc(100svh + var(--over, 0px));
 }
 .lit .job h1 {
   position: absolute;
@@ -126,7 +118,7 @@
   width: var(--w);
   height: var(--h);
   padding: calc(var(--w) * 0.13) calc(var(--w) * 0.1) calc(var(--w) * 0.11) calc(var(--w) * 0.12);
-  font-size: calc(var(--w) * var(--fs, 0.064));
+  font-size: var(--size, 1rem);
   line-height: 1.36;
   color: var(--navy);
   opacity: 0;
@@ -143,8 +135,7 @@
   transform: none !important;
 }
 .tall.lit .leaves {
-  padding: calc(var(--w) * 0.1) calc(var(--w) * 0.09);
-  --fs: 0.046;
+  padding: calc(var(--w) * 0.1) calc(var(--w) * 0.08);
 }
 .tall.lit .leaf + .leaf {
   margin-top: 0.7em;
@@ -180,7 +171,7 @@
   align-self: end;
 }
 .tall.lit .flap {
-  padding: calc(var(--w) * 0.07) calc(var(--w) * 0.09) calc(var(--w) * 0.05);
+  padding: calc(var(--w) * 0.065) calc(var(--w) * 0.08) calc(var(--w) * 0.055);
 }
 .on.leaf,
 .on.leaves,
@@ -267,12 +258,20 @@
   text-align: center;
   opacity: var(--o, 1);
 }
+.lit .plate[data-plate='bio'] {
+  padding: 0 calc(var(--w) * 0.03);
+}
+.lit .plate .tools {
+  margin-top: 0.1rem;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
 .plate button {
+  font: inherit;
   font-weight: 700;
-  font-size: 0.94em;
   background: none;
   border: 0;
-  padding: 0.45em 0.3em;
+  padding: 0.2rem 0.4rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
   color: var(--link);
@@ -296,7 +295,7 @@
   display: grid;
   place-items: center;
   text-decoration: none;
-  font-size: calc(var(--h) * 0.52);
+  font-size: calc(var(--h) * 0.56);
   white-space: nowrap;
   opacity: var(--o, 1);
 }
@@ -317,33 +316,53 @@ html:not(.js) .clock {
   display: none;
 }
 html:not(.lit) .front {
-  background: #1d4a4c;
+  background: linear-gradient(100deg, #0000 40%, #ffffff14 50%, #0000 62%), #1d4a4c;
   color: #f6ecd6;
+}
+html:not(.lit) .front > :is(header, main) {
+  max-width: 70rem;
+  margin-inline: auto;
 }
 html:not(.lit) .top {
   position: static;
 }
+html:not(.lit) header.job {
+  padding: 0 var(--gutter);
+}
 html:not(.lit) .job h1 {
-  font: 700 clamp(3.4rem, 15vw, 13rem)/0.86 var(--head);
-  letter-spacing: -0.04em;
-  padding: 4vh var(--gutter) 3vh;
+  font: 700 clamp(3.4rem, 15.5vw, 11.5rem)/0.86 var(--head);
+  letter-spacing: -0.045em;
+  text-align: center;
+  padding: 0.3em 0.1em 0.4em;
+  color: #fbf4e4;
+  text-shadow:
+    0.012em 0.012em 0 #c79a45,
+    0.024em 0.024em 0 #8a6323,
+    0.04em 0.05em 0.03em #000a;
+  border: 0.45rem ridge #c79a45;
+  border-radius: 1rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 340' preserveAspectRatio='xMidYMid slice'%3E%3Cg transform='translate(90 120)' stroke='%236f5423' fill='none'%3E%3Ccircle r='92' stroke-width='7' stroke-dasharray='7.226 7.226'/%3E%3Ccircle r='85' stroke-width='9'/%3E%3Cpath d='M0 0V-86' transform='rotate(40)' stroke-width='10.1'/%3E%3Cpath d='M0 0V-86' transform='rotate(100)' stroke-width='10.1'/%3E%3Cpath d='M0 0V-86' transform='rotate(160)' stroke-width='10.1'/%3E%3Cpath d='M0 0V-86' transform='rotate(220)' stroke-width='10.1'/%3E%3Cpath d='M0 0V-86' transform='rotate(280)' stroke-width='10.1'/%3E%3Cpath d='M0 0V-86' transform='rotate(340)' stroke-width='10.1'/%3E%3Ccircle r='15.6' fill='%23173f8f' stroke-width='4'/%3E%3C/g%3E%3Cg transform='translate(262 250)' stroke='%235f3a22' fill='none'%3E%3Ccircle r='118' stroke-width='7' stroke-dasharray='7.129 7.129'/%3E%3Ccircle r='111' stroke-width='9'/%3E%3Cpath d='M0 0V-112' transform='rotate(52)' stroke-width='13.0'/%3E%3Cpath d='M0 0V-112' transform='rotate(112)' stroke-width='13.0'/%3E%3Cpath d='M0 0V-112' transform='rotate(172)' stroke-width='13.0'/%3E%3Cpath d='M0 0V-112' transform='rotate(232)' stroke-width='13.0'/%3E%3Cpath d='M0 0V-112' transform='rotate(292)' stroke-width='13.0'/%3E%3Cpath d='M0 0V-112' transform='rotate(352)' stroke-width='13.0'/%3E%3Ccircle r='20.1' fill='%23173f8f' stroke-width='4'/%3E%3C/g%3E%3Cg transform='translate(470 110)' stroke='%236f5423' fill='none'%3E%3Ccircle r='112' stroke-width='7' stroke-dasharray='7.330 7.330'/%3E%3Ccircle r='105' stroke-width='9'/%3E%3Cpath d='M0 0V-106' transform='rotate(48)' stroke-width='12.3'/%3E%3Cpath d='M0 0V-106' transform='rotate(108)' stroke-width='12.3'/%3E%3Cpath d='M0 0V-106' transform='rotate(168)' stroke-width='12.3'/%3E%3Cpath d='M0 0V-106' transform='rotate(228)' stroke-width='12.3'/%3E%3Cpath d='M0 0V-106' transform='rotate(288)' stroke-width='12.3'/%3E%3Cpath d='M0 0V-106' transform='rotate(348)' stroke-width='12.3'/%3E%3Ccircle r='19.0' fill='%23173f8f' stroke-width='4'/%3E%3C/g%3E%3Cg transform='translate(642 262)' stroke='%237a5b26' fill='none'%3E%3Ccircle r='98' stroke-width='7' stroke-dasharray='7.330 7.330'/%3E%3Ccircle r='91' stroke-width='9'/%3E%3Cpath d='M0 0V-92' transform='rotate(42)' stroke-width='10.8'/%3E%3Cpath d='M0 0V-92' transform='rotate(102)' stroke-width='10.8'/%3E%3Cpath d='M0 0V-92' transform='rotate(162)' stroke-width='10.8'/%3E%3Cpath d='M0 0V-92' transform='rotate(222)' stroke-width='10.8'/%3E%3Cpath d='M0 0V-92' transform='rotate(282)' stroke-width='10.8'/%3E%3Cpath d='M0 0V-92' transform='rotate(342)' stroke-width='10.8'/%3E%3Ccircle r='16.7' fill='%23173f8f' stroke-width='4'/%3E%3C/g%3E%3Cg transform='translate(812 128)' stroke='%235f3a22' fill='none'%3E%3Ccircle r='110' stroke-width='7' stroke-dasharray='7.199 7.199'/%3E%3Ccircle r='103' stroke-width='9'/%3E%3Cpath d='M0 0V-104' transform='rotate(48)' stroke-width='12.1'/%3E%3Cpath d='M0 0V-104' transform='rotate(108)' stroke-width='12.1'/%3E%3Cpath d='M0 0V-104' transform='rotate(168)' stroke-width='12.1'/%3E%3Cpath d='M0 0V-104' transform='rotate(228)' stroke-width='12.1'/%3E%3Cpath d='M0 0V-104' transform='rotate(288)' stroke-width='12.1'/%3E%3Cpath d='M0 0V-104' transform='rotate(348)' stroke-width='12.1'/%3E%3Ccircle r='18.7' fill='%23173f8f' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E")
+    center / cover #10282a;
+  box-shadow: inset 0 0.8rem 2rem #000a;
+}
+html:not(.lit) header.job::after {
+  content: '';
+  display: block;
+  aspect-ratio: 5;
+  margin-top: 1.2rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23f6dc9a'/%3E%3Cstop offset='.5' stop-color='%23b98b38'/%3E%3Cstop offset='1' stop-color='%236b4a17'/%3E%3C/linearGradient%3E%3CradialGradient id='f' cx='.4' cy='.35'%3E%3Cstop offset='.5' stop-color='%23fffdf6'/%3E%3Cstop offset='1' stop-color='%23e2d6bd'/%3E%3C/radialGradient%3E%3Cg id='d'%3E%3Ccircle r='46' cy='2.500' fill='%230006'/%3E%3Ccircle r='45' fill='url(%23g)'/%3E%3Ccircle r='40' fill='url(%23f)'/%3E%3C/g%3E%3C/defs%3E%3Cg transform='translate(50 50)'%3E%3Cuse href='%23d'/%3E%3Ccircle r='36' fill='none' stroke='%2314233a' stroke-width='5' stroke-dasharray='1 17.850' stroke-dashoffset='.5'/%3E%3Cpath d='M-8 9h16v14h-16z' fill='%23fff' stroke='%23c79a45'/%3E%3Cpath d='M0 11.500v9M-4 13.700l8 4.600M4 13.700l-8 4.600' stroke='%23c8472a' stroke-width='1.900'/%3E%3Cpath d='M0 5V-31' transform='rotate(200)' stroke='%23173f8f' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle r='3.400' fill='%23c79a45'/%3E%3C/g%3E%3Cg transform='translate(150 50)'%3E%3Cuse href='%23d'/%3E%3Ccircle r='36' fill='none' stroke='%2314233a' stroke-width='5' stroke-dasharray='1 17.850' stroke-dashoffset='.5'/%3E%3Cpath d='M-8 9h16v14h-16z' fill='%23fff' stroke='%23c79a45'/%3E%3Cpath d='M0 11.500v9M-4 13.700l8 4.600M4 13.700l-8 4.600' stroke='%23c8472a' stroke-width='1.900'/%3E%3Cpath d='M0 5V-22' transform='rotate(62)' stroke='%23173f8f' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle r='3.400' fill='%23c79a45'/%3E%3C/g%3E%3Cg transform='translate(250 50)'%3E%3Cuse href='%23d'/%3E%3Ccircle r='36' fill='none' stroke='%2314233a' stroke-width='5' stroke-dasharray='1 6.297' stroke-dashoffset='.5'/%3E%3Cpath d='M-8 9h16v14h-16z' fill='%23fff' stroke='%23c79a45'/%3E%3Cpath d='M0 11.500v9M-4 13.700l8 4.600M4 13.700l-8 4.600' stroke='%23c8472a' stroke-width='1.900'/%3E%3Cpath d='M0 5V-30' transform='rotate(285)' stroke='%23173f8f' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle r='3.400' fill='%23c79a45'/%3E%3C/g%3E%3Cg transform='translate(350 50)'%3E%3Cuse href='%23d'/%3E%3Ccircle r='36' fill='none' stroke='%2314233a' stroke-width='5' stroke-dasharray='1 17.850' stroke-dashoffset='.5'/%3E%3Cpath d='M-8 9h16v14h-16z' fill='%23fff' stroke='%23c79a45'/%3E%3Cpath d='M0 11.500v9M-4 13.700l8 4.600M4 13.700l-8 4.600' stroke='%23c8472a' stroke-width='1.900'/%3E%3Cpath d='M0 5V-27' transform='rotate(330)' stroke='%23173f8f' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle r='3.400' fill='%23c79a45'/%3E%3C/g%3E%3Cg transform='translate(450 50)'%3E%3Cuse href='%23d'/%3E%3Ccircle r='36' fill='none' stroke='%2314233a' stroke-width='5' stroke-dasharray='1 31.314' stroke-dashoffset='.5'/%3E%3Cpath d='M-8 9h16v14h-16z' fill='%23fff' stroke='%23c79a45'/%3E%3Cpath d='M0 11.500v9M-4 13.700l8 4.600M4 13.700l-8 4.600' stroke='%23c8472a' stroke-width='1.900'/%3E%3Cpath d='M0 5V-24' transform='rotate(110)' stroke='%23173f8f' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle r='3.400' fill='%23c79a45'/%3E%3C/g%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 html:not(.lit) .plate {
-  margin: 0 var(--gutter) 1.5rem;
-  max-width: 34rem;
+  margin: -0.7rem auto 0;
+  max-width: 38rem;
+  text-align: center;
+  position: relative;
 }
-html:not(.lit) .ropes,
-html:not(.lit) .tools {
+html:not(.lit) :is(.ropes, .moves, .plate[data-plate='how']) {
   display: none;
 }
-html:not(.lit) .moves {
-  display: none;
-}
-html:not(.lit) .plate[data-plate='how'] {
-  display: none;
-}
-html:not(.lit) .plate,
-html:not(.lit) .leaf {
+html:not(.lit) :is(.plate, .leaf) {
   background:
     radial-gradient(circle at 0.75rem 0.75rem, #c79a45 0.28rem, #0000 0.3rem),
     radial-gradient(circle at calc(100% - 0.75rem) 0.75rem, #c79a45 0.28rem, #0000 0.3rem),
@@ -358,8 +377,17 @@ html:not(.lit) .leaf {
   padding: 1.8rem 2rem;
   font-size: 1.15rem;
 }
-html:not(.lit) .job:not(header) {
-  padding: 1.4rem var(--gutter);
+html:not(.lit) main .job {
+  padding: 1.1rem var(--gutter);
+}
+html:not(.lit) .job:last-child {
+  padding-bottom: 4rem;
+}
+@media (max-aspect-ratio: 95/100) {
+  html:not(.lit) .top {
+    justify-content: center;
+    padding-top: 3rem;
+  }
 }
 html:not(.lit) .leaves {
   display: grid;
@@ -432,27 +460,22 @@ html:not(.lit) .leaves {
 /* the notes: see .aside in base.css */
 .lit .plate {
   --aside-side: auto;
+  --aside-gap: 0;
 }
 
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
-  --exits-top: 12px;
-  --exits-side: calc(100vw - 510px);
+  --exits-top: 1.05rem;
+  --exits-side: var(--gutter);
   --exits-ink: #14233a;
   --exits-chip: linear-gradient(#f3e6c8, #f3e6c8) center / 100% 1.5rem no-repeat; /* a paper label, like the menu's */
   --exits-pad: 0.6rem;
   --exits-gap: 0.3rem;
 }
-@media (max-width: 64rem) {
+@media (max-aspect-ratio: 95/100) {
   :root {
-    --exits-top: 0px;
-    --exits-side: 283px;
-  }
-}
-@media (max-width: 40rem) {
-  :root {
-    --exits-top: 26px;
-    --exits-side: 32px;
+    --exits-top: 0;
+    --exits-side: calc(50vw - 6.3rem);
   }
 }
 /* end */

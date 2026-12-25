@@ -2,8 +2,15 @@ title: "Cron clock"
 says: "A painted clock with little automatons that go off on your own time." # both are for the page with all the worlds
 kit: true
 theme_color: "#1d4a4c"
-og_alt: "A tall mechanical clock in dark green enamel and brass. The name Pranav Garg stands in white enamel letters in front of its turning gears, over five dials for minute, hour, day, month and weekday, and a row of small doors with painted figures behind them."
+og_alt: "A tall mechanical clock in dark green enamel and brass, with a tin robot and a tin dog at the bell on its roof. The name Pranav Garg stands in white enamel letters in front of its turning gears, over five dials for minute, hour, day, month and weekday, and a row of small doors with painted figures behind them."
 pair: 20 # which of the game’s word pairs it shows
 apps: page # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [courier-prime-400.woff2, courier-prime-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: # all of them are asked for at once
+  [
+    scene, apps, jobs/stage, clock/case, clock/dials, clock/hands, clock/it, clock/page, clock/rooms, clock/step, clock/stuffs, clock/time, clock/tour,
+    clock/words, clock/workshop, words, changes, kit/shape, kit/geo, crew/botch, crew/fetch, clock/name, clock/works, clock/sound, jobs/set,
+    jobs/letters, jobs/signs, parts/shapes, parts/enamel, clock/places, kit/three.min, clock/roof, clock/cloths, clock/doors, jobs/tinkerer,
+    jobs/speaker, jobs/writer, jobs/post, clock/daylight, clock/moon, kit/look, parts/dolls, crew/tin, parts/slab, parts/wheels, sound/sound, tune,
+    kit/studio, jobs/props, marks, jobs/cut, kit/strokes, sound/voices, sound/theory, sound/score, kit/nature
+  ]
