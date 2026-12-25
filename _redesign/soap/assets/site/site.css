@@ -497,7 +497,7 @@ html:not(.lit) :is(.js-only, .lit-only) {
   position: absolute;
   top: calc(100vh - 8.2rem);
   left: 0;
-  padding: 0;
+  padding: 0 0 0 1.9em; /* room for the little hand */
   background: none;
 }
 .lit.low .desk {
@@ -742,6 +742,20 @@ html.js:not(.lit) .front .top {
   :root {
     --exits-top: 52px;
     --exits-side: 41px;
+  }
+}
+/* a phone held sideways: left of the menu, and the hint keeps to one half of the bottom line */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 20px;
+    --exits-side: calc(100vw - 184px);
+  }
+  .lit .stop .copy.hint {
+    max-width: calc(100vw - 26rem);
+  }
+  .lit.low .stop .copy.hint {
+    top: auto;
+    bottom: 0.7rem;
   }
 }
 /* end */
