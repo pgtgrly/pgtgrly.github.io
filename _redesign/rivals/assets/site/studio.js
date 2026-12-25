@@ -1,5 +1,7 @@
-// The studio. Nobody wants the bomb. Three blocks say CAT; the bang makes them CATER, and turns each cat into the other colour.
-import { Scene, Blocks } from './scene.js';
+// The studio. Nobody wants the bomb. The blocks spell the short word; the bang makes them the long one, and turns each cat into the other colour.
+import { Scene } from './scene.js';
+import { Blocks } from './blocks.js';
+import { apps } from './apps.js';
 import { botch, fetch } from './crew.js';
 import { poly } from './props.js';
 import { wait, go, jump, all } from './actor.js';
@@ -20,9 +22,10 @@ export class Studio extends Scene {
     this.cx = w / 2;
     this.fuse ??= 1;
     this.lit ??= 1;
-    const word = this.bl?.word || 'CAT';
-    this.bl = new Blocks(this, this.u, this.fy);
-    this.bl.lay(word, this.cx);
+    const long = !!this.bl?.long;
+    this.bl = new Blocks(this, this.u, this.fy, w * (tall ? 0.64 : 0.5));
+    this.bl.lay(long, this.cx);
+    this.hears ??= apps.on(() => (this.other = true));
     if (this.on) this.pose();
   }
   paint(x) {
@@ -136,6 +139,7 @@ export class Studio extends Scene {
   enter(dir) {
     this.on = true;
     this.wish = false;
+    this.up = false;
     this.pose();
     const { W, B } = this;
     if (dir) {
@@ -146,12 +150,17 @@ export class Studio extends Scene {
     this.script = this.play(dir);
   }
   landed(b, f) {
-    this.fx.puff(b.x - this.u * 0.4, this.fy, this.s * 0.7, -20);
-    this.fx.puff(b.x + this.u * 0.4, this.fy, this.s * 0.7, 20);
+    this.fx.puff(b.x - this.bl.u * 0.4, this.fy, this.s * 0.7, -20);
+    this.fx.puff(b.x + this.bl.u * 0.4, this.fy, this.s * 0.7, 20);
     this.show.sound('block');
     if (f.fall) this.main.kick(this.m, this.fy - 30, 240, 4);
   }
   go(dt) {
+    // another app was asked for: not while the cats stand on the blocks
+    if (this.other && !this.up) {
+      this.other = false;
+      this.bl.turn(this.cx);
+    }
     this.bl.tick(dt);
   }
   *toss(A, Z, T) {
@@ -208,15 +217,14 @@ export class Studio extends Scene {
         yield* wait(mix(0.34, 0.03, i / N));
       }
       // both on the blocks, both holding it
-      const at = bl.word === 'CAT' ? [0, 2] : [1, 3],
-        pl = bl.a[at[0]],
-        pr = bl.a[at[1]],
+      const [pl, pr] = bl.ends,
         L = this.W,
         Rr = this.B,
-        top = this.fy - this.u;
+        top = this.fy - this.bl.u;
       this.fuse = 0.4;
       Z.to('rage', 0.2);
       yield* wait(0.45);
+      this.up = true;
       const o = { up: 62, dur: 0.5, land: 'crouch', after: null, quiet: 1 };
       const lx = Math.min(pl.x, this.cx - 34 * s),
         rx = Math.max(pr.x, this.cx + 34 * s);
@@ -283,10 +291,10 @@ export class Studio extends Scene {
     }
   }
   *bang(L, R) {
-    const { fx, s, bl, w } = this,
+    const { fx, s, bl } = this,
       me = this,
       x0 = this.cx,
-      y0 = this.ball?.y ?? this.fy - this.u - 40 * s,
+      y0 = this.ball?.y ?? this.fy - this.bl.u - 40 * s,
       big = this.tall ? Math.min(s * 0.9, (y0 - this.room.y) / 260) : s * 0.82; // on a phone the cloud stays below the words
     this.ball = null;
     this.lit = 0;
@@ -298,30 +306,7 @@ export class Studio extends Scene {
     this.main.kick(x0, y0 + 60, -1700, 3);
     L.grit = R.grit = false;
     // blocks go up, and come down as another word
-    const cat = bl.word === 'CAT',
-      next = cat ? 'CATER' : 'CAT',
-      H = this.tall ? (this.fy - this.u * 1.2 - this.room.y) * 1.55 : this.fy - 40;
-    bl.a.forEach((b, i) => {
-      if (cat || i < 3)
-        bl.send(b, bl.at(i, next.length, x0), 1.15 + i * 0.17, H * (0.5 + 0.12 * (i % 2)), i - 1 || 1);
-      else {
-        bl.send(b, b.x + w * 0.55, 1.0, H * 0.5, 2);
-        b.f.gone = 1;
-      }
-    });
-    if (cat)
-      [
-        ['E', 3, 2.15],
-        ['R', 4, 2.75],
-      ].forEach(([c, i, t]) => {
-        const b = bl.drop(c, bl.at(i, 5, x0), t, -this.u * 0.5);
-        if (this.tall) {
-          b.x = w + this.u;
-          b.y = this.fy;
-          bl.send(b, bl.at(i, 5, x0), 0.7, H * 0.5, -1, t - 0.15);
-        }
-      });
-    bl.word = next;
+    bl.bang(x0, this.tall ? (this.fy - this.bl.u * 1.2 - this.room.y) * 1.55 : this.fy - 40, this.tall);
     yield* wait(0.1);
     this.soot(L);
     this.soot(R);
@@ -346,6 +331,7 @@ export class Studio extends Scene {
         c.dizzy = 0;
       })();
     yield* all(out(L, this.xl), out(R, this.xr));
+    this.up = false;
     // the colour has changed. They notice
     L.grip('mitt');
     R.grip('mitt');
@@ -448,7 +434,13 @@ export class Studio extends Scene {
   behind(x) {
     this.shades(x);
     for (const b of this.bl.a)
-      this.shade(x, b.x + this.u * 0.08, this.fy, this.u * 0.66, 1 / (1 + Math.max(0, this.fy - b.y) / 160));
+      this.shade(
+        x,
+        b.x + this.bl.u * 0.08,
+        this.fy,
+        this.bl.u * 0.66,
+        1 / (1 + Math.max(0, this.fy - b.y) / 160),
+      );
     this.two((q, K, L) => this.bl.draw(q, K, L));
     if (this.shut > 0) this.shut -= 1 / 24;
     const X = this.tall ? this.w - 44 : this.w * 0.925;
@@ -466,7 +458,7 @@ export class Studio extends Scene {
         : this.has
           ? this.hand(this.has)
           : this.bl.a.at(-1)
-            ? [this.bl.a.at(-1).x, this.bl.a.at(-1).y - this.u / 2]
+            ? [this.bl.a.at(-1).x, this.bl.a.at(-1).y - this.bl.u / 2]
             : [this.cx, y - 40],
       o = {
         t: this.t,
@@ -514,13 +506,13 @@ export class Studio extends Scene {
     this.on = true;
     this.pose();
     const { W, B, s } = this;
-    this.bl.lay('CATER', this.cx);
+    this.bl.lay(true, this.cx);
     this.give(null);
     W.set('toss');
     B.set('reach');
     this.ball = {
       x: this.cx - 30 * s,
-      y: this.fy - this.u - 62 * s,
+      y: this.fy - this.bl.u - 62 * s,
       vx: 600,
       vy: -100,
       a: 0.4,

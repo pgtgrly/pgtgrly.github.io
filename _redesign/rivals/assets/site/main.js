@@ -8,6 +8,7 @@ import { End } from './end.js';
 import { play, toggle } from './sound.js';
 import { loaded } from './faces.js';
 import { clamp } from './ink.js';
+import { apps } from './apps.js';
 const root = document.documentElement,
   q = new URLSearchParams(location.search),
   calm = matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -317,6 +318,7 @@ const start = () => {
   if (!show.stages.some((s) => s.w)) return false;
   if (still) {
     root.classList.add('still');
+    apps.on(() => requestAnimationFrame(() => fit(true))); // nothing moves, so the blocks are painted again
     addEventListener('scroll', () => fit(), { passive: true });
     addEventListener('resize', () => fit(true));
   } else if (pin != null) {

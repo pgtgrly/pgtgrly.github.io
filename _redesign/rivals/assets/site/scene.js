@@ -1,9 +1,8 @@
 // What the stages below the poster share: the line running down the middle, a floor, the tally, and a bomb that flies.
 import { Stage } from './stage.js';
 import { Line } from './line.js';
-import { bomb, GREY, poly } from './props.js';
-import { glyph } from './letters.js';
-import { TAU, clamp, mix, limb, stroke, rng } from './ink.js';
+import { bomb, GREY } from './props.js';
+import { TAU, mix, limb, stroke, rng } from './ink.js';
 export class Scene extends Stage {
   // from: 'right' comes in from the right edge under the poster; otherwise it comes straight down
   rope(from) {
@@ -234,128 +233,5 @@ export class Scene extends Stage {
       }
     x.fillStyle = '#000';
     x.fill(p);
-  }
-}
-
-// Letter blocks: solid, heavy, and they land where they are told to
-export class Blocks {
-  constructor(sc, u, y) {
-    this.sc = sc;
-    this.u = u;
-    this.y = y;
-    this.a = [];
-  }
-  lay(word, mid) {
-    const n = word.length;
-    this.word = word;
-    this.a = [...word].map((c, i) => ({ c, x: this.at(i, n, mid), y: this.y, a: 0, sq: 1, sv: 0, seen: 1 }));
-  }
-  at(i, n, mid) {
-    return mid + (i - (n - 1) / 2) * this.u * 1.07;
-  }
-  send(b, x, T, up, turns, wait = 0) {
-    b.f = { x0: b.x, y0: b.y, x1: x, T, up, turns, t: -wait, a0: b.a };
-  }
-  drop(c, x, wait, from) {
-    const b = {
-      c,
-      x,
-      y: from,
-      a: 0,
-      sq: 1,
-      sv: 0,
-      seen: 1,
-      f: { x0: x, y0: from, x1: x, T: 0.55, fall: 1, turns: 0, t: -wait, a0: 0 },
-    };
-    this.a.push(b);
-    return b;
-  }
-  tick(dt) {
-    for (const b of this.a) {
-      const f = b.f;
-      if (f) {
-        f.t += dt;
-        if (f.t > 0) {
-          const k = Math.min(1, f.t / f.T);
-          b.x = mix(f.x0, f.x1, k);
-          b.y = f.fall ? mix(f.y0, this.y, k * k) : mix(f.y0, this.y, k) - 4 * f.up * k * (1 - k);
-          b.a = f.a0 + f.turns * k * TAU;
-          if (k >= 1) {
-            b.f = null;
-            b.a = 0;
-            b.y = this.y;
-            b.sv = -5.5;
-            this.sc.landed(b, f);
-            if (f.gone) b.seen = 0;
-          }
-        }
-      }
-      b.sv += (1 - b.sq) * 620 * dt - b.sv * 13 * dt;
-      b.sq = clamp(b.sq + b.sv * dt, 0.55, 1.4);
-    }
-    this.a = this.a.filter((b) => b.seen);
-  }
-  hit(px, py) {
-    return this.a.find(
-      (b) => Math.abs(px - b.x) < this.u / 2 && Math.abs(py - b.y + this.u / 2) < this.u / 2,
-    );
-  }
-  draw(q, K, L) {
-    const u = this.u,
-      d = u * 0.17;
-    for (const b of [...this.a].sort((a, c) => c.x - a.x)) {
-      q.save();
-      q.translate(b.x, b.y);
-      q.scale(1 / Math.sqrt(b.sq), b.sq);
-      q.translate(0, -u / 2);
-      q.rotate(b.a);
-      q.lineJoin = 'round';
-      const h = u / 2,
-        all = poly([
-          [-h, h],
-          [-h, -h],
-          [-h + d, -h - d],
-          [h + d, -h - d],
-          [h + d, h - d],
-          [h, h],
-        ]);
-      q.strokeStyle = L;
-      q.lineWidth = u * 0.11;
-      q.stroke(all);
-      q.fillStyle = L;
-      q.fill(all);
-      q.fillStyle = K;
-      q.fill(
-        poly([
-          [h, -h],
-          [h + d, -h - d],
-          [h + d, h - d],
-          [h, h],
-        ]),
-      );
-      q.strokeStyle = K;
-      q.lineWidth = u * 0.045;
-      q.stroke(all);
-      q.strokeRect(-h, -h, u, u);
-      const T = new Path2D();
-      for (let i = 0; i < 6; i++) {
-        const X = -h + u * (0.14 + i * 0.15);
-        stroke(
-          T,
-          [
-            [X + d * 0.15, -h - d * 0.15],
-            [X + d * 0.82, -h - d * 0.82],
-          ],
-          u * 0.022,
-          { tip: 0.3 },
-        );
-      }
-      q.fill(T);
-      const gw = u * 0.58,
-        gh = u * 0.7;
-      q.translate(-gw / 2, -gh / 2);
-      q.fill((b.p ||= glyph(b.c, gw, gh, u * 0.2, u * 0.155)));
-      q.restore();
-    }
   }
 }
