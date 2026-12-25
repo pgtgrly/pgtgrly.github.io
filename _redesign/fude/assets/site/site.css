@@ -1,0 +1,398 @@
+/* A sheet of washi. The painting lies under the words, and the words stand where a painter leaves the paper empty for them. */
+:root {
+  --bg: #f2e9d6;
+  --ink: #221f20;
+  --link: #1f5a86;
+  --tint: #e9dcc1;
+  --line: #c9b792;
+  --focus: #1f5a86;
+  --code-bg: #e9dcc1;
+  --code-ink: #221f20;
+  --body: 'Averia Serif Libre', Georgia, 'Times New Roman', serif;
+  --head: var(--body);
+  --head-w: 700;
+  --side: clamp(1.25rem, 4.5vw, 5rem);
+  --halo: 0 0 0.35em #f4ecda, 0 0 0.7em #f4ecda, 0 0 1.1em #f4ecda;
+  --aside-face: 'Averia Sans Libre', var(--body);
+  --aside-ink: #7a3115;
+  --aside-mark: #b4481c;
+  --aside-size: 0.98rem;
+  --aside-w: 13.5rem;
+  --aside-gap: 0;
+  --exits-ink: #221f20;
+  --exits-halo: var(--halo);
+  --exits-top: 0.35rem;
+  --exits-side: calc(100% - var(--side) - 15.6rem); /* after the sound button */
+}
+#sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.front {
+  font-size: 1.12rem;
+  line-height: 1.5;
+}
+.painted {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2 {
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h2 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.7rem, 2.7vw, 2.7rem);
+}
+h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.4rem;
+}
+.words > p {
+  margin: 0 0 0.8rem;
+}
+.words ul,
+.words ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.words li span {
+  display: block;
+  color: #4b4443;
+  font-size: 1rem;
+}
+.words a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.07em;
+}
+
+/* a stop is taller than the window; what it holds stays in place while the page scrolls by */
+.painted .stop {
+  position: relative;
+  height: 165svh;
+  margin-bottom: 85svh;
+}
+.painted .stop.end {
+  height: 130svh;
+  margin-bottom: 0;
+}
+.painted .hold {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  height: 100svh;
+}
+.painted .stop.long {
+  height: auto;
+}
+.painted .long .hold {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+}
+.painted .words {
+  position: absolute;
+  z-index: 2;
+  text-shadow: var(--halo);
+}
+.painted .long .words {
+  position: relative;
+}
+.hold > .aside.aside.aside {
+  z-index: 2;
+  background: #f5edddd9; /* a patch of paper nobody painted on */
+  box-shadow: 0 0 0.6rem 0.55rem #f5edddd9;
+  border-radius: 1rem;
+}
+.painted .hold > .aside.aside.aside {
+  position: absolute;
+}
+
+/* the name is in the fields; its heading is for those who listen */
+.painted h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.first .lede {
+  max-width: 17.5em;
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.painted .first .words {
+  left: var(--side);
+  top: min(10.5vh, 6rem);
+}
+.links a {
+  margin-right: 1.1rem;
+  font-size: 1.05rem;
+}
+.painted .first .aside.aside.aside {
+  left: 58vw;
+  top: 88svh;
+}
+
+.painted .talks .words {
+  left: var(--side);
+  top: 14vh;
+  width: min(24rem, 30vw);
+}
+
+.on-scrolls .talks .words {
+  width: auto;
+}
+.scrolls li {
+  margin-bottom: 1rem;
+}
+.scrolls a {
+  font-size: 1.18rem;
+}
+/* on the storyteller's scrolls: every talk is a piece of paper of its own, laid over the painted one */
+.on-scrolls .scrolls li {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  transform-origin: 0 0;
+  text-align: center;
+  text-shadow: none;
+}
+.on-scrolls .scrolls a {
+  font-size: 1.6rem;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.on-scrolls .scrolls span {
+  margin-top: 0.5rem;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.painted .job .words {
+  left: var(--side);
+  top: 15vh;
+  width: min(27rem, 34vw);
+}
+.painted .job .aside.aside.aside {
+  left: 62vw;
+  top: 86svh;
+}
+
+.painted .writing .words {
+  left: 32vw;
+  top: 13vh;
+  width: min(40rem, 56vw);
+}
+.boats li {
+  margin-bottom: clamp(0.7rem, 2.6vh, 1.7rem);
+}
+.boats a {
+  display: inline-block;
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+  line-height: 1.3;
+}
+
+.painted .studio .words {
+  left: var(--side);
+  top: 11vh;
+  width: min(28rem, 34vw);
+}
+.studio .lede {
+  font-size: 1.3rem;
+}
+.fire {
+  margin-top: 0.4rem;
+  padding: 0.5rem 1.1rem 0.55rem;
+  border: 0;
+  border-radius: 0.5rem 0.9rem 0.6rem 1rem;
+  background: #1c1a1d;
+  color: #f7efdf;
+  font: 700 1.05rem/1.3 var(--body);
+  cursor: pointer;
+}
+.fire:hover {
+  background: #a83b12;
+}
+
+.painted .end .words {
+  left: var(--side);
+  top: 10vh;
+}
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  max-width: 30rem;
+}
+.notes a {
+  font-size: 1.3rem;
+}
+
+/* one of the links at the top, but it stays when they scroll away */
+.tools {
+  position: fixed;
+  z-index: 6;
+  left: var(--side);
+  top: var(--exits-top);
+}
+.tools button {
+  appearance: none;
+  margin: 0;
+  padding: 0.75rem 0.1rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 0.9rem/1.2 var(--body);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-shadow: var(--halo);
+  cursor: pointer;
+}
+.tools button:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* the brush in the visitor's hand */
+.brush {
+  position: fixed;
+  z-index: 9;
+  left: -28px;
+  top: -116px;
+  width: 60px;
+  height: 150px;
+  pointer-events: none;
+  transform-origin: 28px 116px;
+}
+.brush[hidden] {
+  display: none;
+}
+.brushes,
+.brushes .stop {
+  cursor: none;
+}
+.brushes .words :is(p, h2, h3, li) {
+  cursor: text;
+}
+
+@media (max-aspect-ratio: 9/10) {
+  :root {
+    --exits-top: 0.35rem;
+    --aside-size: 0.92rem;
+  }
+  .painted .first .words {
+    top: 3.2rem;
+    right: var(--side);
+  }
+  .first .lede {
+    max-width: none;
+    font-size: 1.42rem;
+  }
+  .painted .first .aside.aside.aside {
+    left: var(--side);
+    top: 93svh;
+  }
+  .painted .talks .words,
+  .painted .job .words,
+  .painted .writing .words,
+  .painted .studio .words {
+    left: var(--side);
+    right: var(--side);
+    top: 3.4rem;
+    width: auto;
+  }
+  .painted .writing .words {
+    left: calc(var(--side) + 3.4rem);
+  }
+  .painted .job .aside.aside.aside {
+    left: var(--side);
+    top: 92svh;
+  }
+  .painted .end .words {
+    bottom: auto;
+    top: 3.4rem;
+  }
+}
+
+/* no painting: the words on a sheet of paper, one under the other */
+.plain .stop,
+html:not(.js) .stop {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2.4rem var(--side) 1.2rem;
+}
+.plain .first,
+html:not(.js) .first {
+  padding-top: 4.5rem;
+}
+/* one picture of the valley, painted before */
+.plain .first .hold::before,
+html:not(.js) .first .hold::before {
+  content: '';
+  display: block;
+  aspect-ratio: 1200 / 630;
+  margin: 0 calc(-0.6 * var(--side)) 1.4rem;
+  background: url(og.jpg) center / cover;
+  mix-blend-mode: multiply;
+  -webkit-mask: linear-gradient(90deg, #0000, #000 8% 92%, #0000);
+  mask: linear-gradient(90deg, #0000, #000 8% 92%, #0000);
+}
+.plain h1,
+html:not(.js) h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.6rem, 9vw, 5rem);
+}
+.plain li,
+html:not(.js) li {
+  margin-bottom: 0.9rem;
+}
+.plain .hold > .aside,
+.plain .fire,
+.plain .tools,
+html:not(.js) :is(#sheet, .hold > .aside, .fire, .tools) {
+  display: none;
+}
+
+/* a scroll that is far away: nothing to see and nothing to press, but the keyboard still finds it */
+.on-scrolls .scrolls .away {
+  left: 100vw;
+  transform: none !important; /* over the last place the scene gave it */
+  opacity: 0;
+  pointer-events: none;
+}
+/* the blog: a ridge with one mountain for every post */
+.ridge {
+  display: block;
+  width: 100%;
+  height: clamp(9rem, 24vw, 15rem);
+}
+.ridge use {
+  --rock: #2c5c8c;
+}
+.ridge use:nth-of-type(even) {
+  --rock: #2f7a5f;
+}
+.ridge .mist {
+  fill: #6a90a8;
+  opacity: 0.6;
+}
+.ridge.asleep use,
+.ridge.one use:not(.lit) {
+  filter: grayscale(1);
+  opacity: 0.32;
+}

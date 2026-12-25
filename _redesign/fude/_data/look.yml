@@ -1,0 +1,9 @@
+title: "Brush and ink"
+says: "A valley drawn with a brush, with my name in its fields. It wakes up where you paint." # both are for the page with all the worlds
+kit: true
+gl: true
+theme_color: "#f2e9d6"
+og_alt: "A brush and ink painting of a mountain valley. PRANAV GARG is written across the valley floor as rice fields with earth banks, beside a stream and a thatched mill."
+pair: 74 # which of the game’s word pairs it shows
+type: [averia-serif-libre-400.woff2, averia-serif-libre-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+apps: rub # how the words of one app give way to the next
