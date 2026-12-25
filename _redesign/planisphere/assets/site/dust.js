@@ -3,6 +3,7 @@
 import { TAU } from './kit/shape.js';
 import { ribbon, lay } from './letters.js';
 import { after } from './words.js';
+import { draw } from './marks.js';
 const INK = '#111215',
   IVORY = '#f4f0e6',
   ORANGE = '#ff5a1f';
@@ -288,3 +289,10 @@ export const PICTURES = {
   ),
 };
 export const picture = (id, px) => sheet(PICTURES[id][0], PICTURES[id][1], px, PICTURES[id][2]);
+// the mark of an app, 1 from its middle to its side
+export const markOf = (app, px) =>
+  sheet(1.2, 1.2, px, (g) => {
+    g.fillStyle = '#fff';
+    g.scale(1, -1);
+    draw(g, app, 0, 0, 2);
+  });

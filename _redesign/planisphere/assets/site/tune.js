@@ -51,14 +51,6 @@ export const plan = {
       },
     ],
   }),
-  // what the visitor does, and the noise it makes (see sound/along.js)
-  on: {
-    '[data-clear]': 'sweep',
-    '[data-light], [data-do="bang"], [data-boom]': 'rocket',
-    scene: 'star',
-    stop: 'sweep',
-    app: 'join',
-  },
   effects: {
     star: (band, when, o) =>
       band.struck(when, {

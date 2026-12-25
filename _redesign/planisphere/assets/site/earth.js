@@ -14,14 +14,18 @@ const LIGHT =
   HUSH +
   `
 uniform highp sampler2DShadow uShade;uniform mat4 uSun4;uniform float uShadeOn;
+// Botch and Fetch are a few balls to the light: they throw a shadow along d, and it is darker close to them
+uniform vec4 uBall[4];uniform int uBalls,uOwn;
+float past(vec3 P,vec3 d,float far){float s=1.;for(int i=0;i<4;i++){vec3 q=uBall[i].xyz-P;float r=uBall[i].w,t=dot(q,d);if(t<r*.5||t>far)continue;s*=smoothstep(r*.55,r*1.1+t*.12,length(q-d*t));}return s;}
+float close(vec3 P,vec3 N){float s=1.;for(int i=0;i<4;i++){vec3 q=uBall[i].xyz-P;float d=dot(q,q),r=uBall[i].w;s*=1.-.85*max(dot(N,q)/sqrt(d),0.)*min(r*r/d,1.);}return s;}
 float shade(vec3 P,vec3 N){if(uShadeOn<.5)return 1.;vec3 q=(uSun4*vec4(P+N*.05,1.)).xyz*.5+.5;if(any(lessThan(q,vec3(.004)))||any(greaterThan(q,vec3(.996))))return 1.;float s=0.,a=h1(gl_FragCoord.xy)*6.283;for(int i=0;i<8;i++){float t=a+float(i)*2.399,r=sqrt(float(i)+.5)*.62/2048.*uSoft;s+=texture(uShade,vec3(q.xy+vec2(cos(t),sin(t))*r,q.z-.0012));}return s*.125;}
 // everything that falls on a surface facing N at P. soft lets light creep round the edge, thru lets it come through a leaf
-vec3 fall(vec3 P,vec3 N,float ao,float soft,float thru,float sh){vec3 e=(mix(uSide,uUp,N.z*.5+.5)+uCityC*2.2*pow(.5+.5*dot(N.xy,uCityD),2.))*ao;float k=dot(N,uKey);e+=uKeyC*(max((k+soft)/(1.+soft),0.)+max(-k,0.)*thru)*sh*mix(ao,1.,.5);e+=uNovaC*max(dot(N,uNovaD)*.6+.4,0.)*ao;for(int i=0;i<uLampN;i++){vec3 r=uLampP[i].xyz-P;float d2=dot(r,r),c=dot(N,r)/sqrt(d2);e+=uLampC[i].rgb*uLampK*(max((c+soft*.6)/(1.+soft*.6),0.)+max(-c,0.)*thru)*uLampP[i].w/(d2+uLampP[i].w*.06)*smoothstep(uLampC[i].w,uLampC[i].w*.3,d2);}return e;}
+vec3 fall(vec3 P,vec3 N,float ao,float soft,float thru,float sh){bool by=uBalls>0&&distance(P,uBall[0].xyz)<3.5;if(by){ao*=close(P,N);sh*=past(P,uKey,6.);}vec3 e=(mix(uSide,uUp,N.z*.5+.5)+uCityC*2.2*pow(.5+.5*dot(N.xy,uCityD),2.))*ao;float k=dot(N,uKey);e+=uKeyC*(max((k+soft)/(1.+soft),0.)+max(-k,0.)*thru)*sh*mix(ao,1.,.5);e+=uNovaC*max(dot(N,uNovaD)*.6+.4,0.)*ao;for(int i=0;i<uLampN;i++){vec3 r=uLampP[i].xyz-P;float d2=dot(r,r),c=dot(N,r)/sqrt(d2),v=by&&i>=uOwn?past(P,r/sqrt(d2),sqrt(d2)):1.;e+=v*uLampC[i].rgb*uLampK*(max((c+soft*.6)/(1.+soft*.6),0.)+max(-c,0.)*thru)*uLampP[i].w/(d2+uLampP[i].w*.06)*smoothstep(uLampC[i].w,uLampC[i].w*.3,d2);}return e;}
 vec3 shine(vec3 P,vec3 N,float hard){vec3 V=-normalize(P),e=uKeyC*pow(max(dot(N,normalize(V+uKey)),0.),hard)*shade(P,N);for(int i=0;i<uLampN;i++){vec3 r=uLampP[i].xyz-P;float d2=dot(r,r);e+=uLampC[i].rgb*uLampK*pow(max(dot(N,normalize(V+r/sqrt(d2))),0.),hard)*uLampP[i].w/(d2+uLampP[i].w*.06);}return e;}
 `;
 const SOLID_V =
   SHARE +
-  `in vec3 p;in vec4 n;in vec4 c;in vec4 e;uniform mat4 uBone[4];out vec3 vP,vN;out vec4 vC,vE;out vec3 vL;flat out int vM;
+  `in vec3 p;in vec4 n;in vec4 c;in vec4 e;uniform mat4 uBone[30];out vec3 vP,vN;out vec4 vC,vE;out vec3 vL;flat out int vM;
 void main(){vec3 q=p,N=n.xyz;int b=int(e.w*255.+.5);if(b>0){q=(uBone[b]*vec4(q,1.)).xyz;N=mat3(uBone[b])*N;}if(e.y>0.){float w=e.y*e.y;vec2 g=vec2(sin(uT*.9+q.x*.35+q.y*.22+e.z*3.),sin(uT*.7+q.y*.4+e.z*5.));q.xy+=(g*.5+.35*sin(uT*2.3+e.z*40.+q.x))*w*(.02+.09*smoothstep(3.,0.,length(q)));}vP=q;vN=N;vC=c;vE=e;vL=p;vM=int(n.w*127.+.5);if(uMirror>.5)q.z=2.*uWater-q.z;gl_Position=seat(q,uView);}`;
 const SOLID_F = (tentCaps) =>
   SHARE +
@@ -129,23 +133,55 @@ export function earth(gl, { HEAD, make, use, buf, phone, soft, rich }) {
     waiting = {};
   let worker = null,
     later = null;
-  const arrive = (kind, d) => {
-    const o = { ...d },
-      v = gl.createVertexArray();
-    gl.bindVertexArray(v);
-    buf(d.m.v);
+  const skin = ({ v, i }) => {
+    const a = gl.createVertexArray();
+    gl.bindVertexArray(a);
+    buf(v);
     [
       [0, 3, gl.FLOAT, false, 0],
       [1, 4, gl.BYTE, true, 12],
       [2, 4, gl.UNSIGNED_BYTE, true, 16],
       [3, 4, gl.UNSIGNED_BYTE, true, 20],
-    ].forEach(([i, n, t, k, at]) => {
-      gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, n, t, k, SIZE, at);
+    ].forEach(([n, count, type, whole, at]) => {
+      gl.enableVertexAttribArray(n);
+      gl.vertexAttribPointer(n, count, type, whole, SIZE, at);
     });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, d.m.i, gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i, gl.STATIC_DRAW);
+    return a;
+  };
+  // far lights, and the glow round near ones: where, how large, which way they drive, colour
+  const lightsOf = (data) => {
+    const l = gl.createVertexArray(),
+      b = (gl.bindVertexArray(l), buf(data));
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 28, 16);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 28, 24);
+    return [l, b];
+  };
+  const HALOS = 4,
+    haloF = new Float32Array(HALOS * 7),
+    haloC = new Uint8Array(haloF.buffer),
+    [haloV, haloB] = lightsOf(haloF);
+  const shineRound = (list) => {
+    list.forEach(([p, size, c], i) => {
+      haloF.set([...p, size, 0, 0], i * 7);
+      haloC.set([...c, 0], i * 28 + 24);
+    });
+    gl.bindVertexArray(haloV);
+    gl.bindBuffer(gl.ARRAY_BUFFER, haloB);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, haloF);
+    gl.drawArrays(gl.POINTS, 0, list.length);
+  };
+  const NO_BALLS = new Float32Array(16);
+  const arrive = (kind, d) => {
+    const o = { ...d },
+      v = skin(d.m);
     o.v = v;
+    if (d.crew) o.crew.skin = skin(d.crew);
     if (d.grass) {
       o.gb = buf(d.grass.v);
       o.gv = d.grass.at.slice(0, -1).map((from, s) => {
@@ -164,18 +200,7 @@ export function earth(gl, { HEAD, make, use, buf, phone, soft, rich }) {
         return [g, d.grass.at[s + 1] - from];
       });
     }
-    {
-      const l = gl.createVertexArray();
-      gl.bindVertexArray(l);
-      buf(d.lights.v);
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0);
-      gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 28, 16);
-      gl.enableVertexAttribArray(2);
-      gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 28, 24);
-      o.lv = l;
-    }
+    [o.lv] = lightsOf(d.lights.v);
     gl.bindVertexArray(null);
     delete o.m.v;
     o.since = -1;
@@ -361,11 +386,13 @@ export function earth(gl, { HEAD, make, use, buf, phone, soft, rich }) {
         if (b > a) gl.drawElements(gl.TRIANGLES, b - a, gl.UNSIGNED_INT, a * 4);
       }
     };
-    const L = P.lamps,
+    const crew = P.crew && s.crew,
+      own = P.lamps.length, // from here on the lamps are Botch's and Fetch's
+      L = [...P.lamps, ...(crew ? crew.lamps : [])],
       lp = new Float32Array(48),
       lc = new Float32Array(48);
     L.forEach((l, i) => {
-      const k = s.lampOn?.(l.id) ?? 1;
+      const k = l.id ? (s.lampOn?.(l.id) ?? 1) : 1;
       lp.set([...l.p, l.k], i * 4);
       lc.set([l.c[0] * k, l.c[1] * k, l.c[2] * k, l.k * 260], i * 4);
     });
@@ -386,6 +413,9 @@ export function earth(gl, { HEAD, make, use, buf, phone, soft, rich }) {
         uLampP: lp,
         uLampC: lc,
         uLampN: L.length,
+        uOwn: own,
+        uBalls: crew ? 4 : 0,
+        uBall: crew ? crew.balls : NO_BALLS,
         uLampK: s.lamp,
         uHush: s.hush ?? 0.3,
         uHaze: P.haze,
@@ -437,6 +467,11 @@ export function earth(gl, { HEAD, make, use, buf, phone, soft, rich }) {
     gl.bindVertexArray(P.v);
     use(solid, U);
     solidSlices();
+    if (crew) {
+      use(solid, { uBone: crew.bones });
+      gl.bindVertexArray(P.crew.skin);
+      gl.drawElements(gl.TRIANGLES, P.crew.i.length, gl.UNSIGNED_INT, 0);
+    }
     if (P.gv) {
       use(blade, { ...U, uBladeA: P.blade[0], uBladeB: P.blade[1] });
       for (const i of list) {
@@ -458,6 +493,7 @@ export function earth(gl, { HEAD, make, use, buf, phone, soft, rich }) {
     use(dots, U);
     gl.bindVertexArray(P.lv);
     gl.drawArrays(gl.POINTS, 0, P.lights.n);
+    if (crew) shineRound(crew.halos);
     gl.depthMask(true);
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
