@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/sand.js"><link rel="modulepreload" href="/assets/site/things.js">
+<link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/sand.js"><link rel="modulepreload" href="/assets/site/things.js"><link rel="modulepreload" href="/assets/site/pond.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -20,9 +20,9 @@ layout: null
 </div></header>
 <main>
   <section class="part work" data-part="1" id="work" aria-labelledby="h1"><div class="plot">
-    <div class="rock" data-rock="heron"></div>
+    <div class="pond" data-pond></div>
     <h2 class="raked" id="h1" data-rake="DAY JOB">Day job</h2>
-    <div class="note" data-on="sand"><p class="big">{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
+    <div class="note" data-on="sand"><p class="big">{{ site.data.things.job }} {{ site.data.things.talking }}</p><p class="how">The heron is at work too. It has been looking for one gold fish since morning. <button type="button" data-tap>Tap the water</button></p></div>
   </div></section>
   <section class="part talks" data-part="2" id="talks" aria-labelledby="h2"><div class="plot">
     <h2 class="raked" id="h2" data-rake="TALKS">Talks</h2>

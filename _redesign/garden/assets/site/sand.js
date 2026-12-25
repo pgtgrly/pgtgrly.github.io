@@ -27,7 +27,7 @@ float swept(vec2 p){return .92*smoothstep(.03,-.05,far4(p).r);}
 vec2 raw(vec2 p){vec4 D=far4(p);float h=(fb(p*.9)-.5)*.085+(fb(p*4.3+9.)-.5)*.040;float q=cush(p*1.3+4.);h-=.02*smoothstep(.75,1.,q);h=mix(h,h*.4,smoothstep(.1,-.1,D.b));float e=D.a+(fb(p*2.6)-.5)*.30;return e<0.?plan(p):vec2(h,0.);}`.replaceAll('GAP_', GAP.toFixed(3));
 
 export class Sand {
-  constructor(look, { soft = false } = {}) { this.look = look; this.soft = soft; this.u = { uS: { value: null }, uD: { value: null }, uW: { value: new T.Vector4(1, 1, .01, .01) }, uG: { value: new T.Vector4(1, 0, 1, .5) }, uSnow: { value: 0 }, uFront: { value: new T.Vector4(-99, 0, 0, 0) }, uSunH: { value: new T.Vector3(.7, .3, .5) }, uSeas: { value: 0 }, uRim: { value: new T.Vector4(0, 0, -9, 0) }, uSpark: { value: 1 }, uFar: { value: -1e4 } };
+  constructor(look, { soft = false } = {}) { this.look = look; this.soft = soft; this.u = { uS: { value: null }, uD: { value: null }, uW: { value: new T.Vector4(1, 1, .01, .01) }, uG: { value: new T.Vector4(1, 0, 1, .5) }, uSnow: { value: 0 }, uFront: { value: new T.Vector4(-99, 0, 0, 0) }, uSunH: { value: new T.Vector3(.7, .3, .5) }, uSeas: { value: 0 }, uRim: { value: new T.Vector4(0, 0, -9, 0) }, uSpark: { value: 1 }, uFar: { value: -1e4 }, uPT: { value: null }, uPB: { value: new T.Vector4() } }; { const t = this.u.uPT.value = new T.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1); t.needsUpdate = true; }
     this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.scene = new T.Scene(); this.stamps = []; this.busy = 0; this.box = null; }
   /* the plan of the whole garden: every shape is stamped as a distance, and the nearest wins */
   map(shapes, width, z0, length, letters) {
@@ -69,11 +69,13 @@ if(k<1.5||k>3.5)al*=mix(k<.5?.16:.6,1.,smoothstep(-.05,.10,D.b));al*=1.-solid;gl
   settle(k) { if (!this.mFill) this.mFill = new T.ShaderMaterial({ uniforms: { ...this.u, uR: { value: new T.Vector4() }, uTurn: { value: 0 }, uK: { value: 0 } }, vertexShader: this.mCopy.vertexShader, fragmentShader: 'varying vec2 q;uniform float uK;' + N2 + PLAN + 'void main(){gl_FragColor=vec4(1.,1.,mix(1.-uK,1.,smoothstep(.04,-.02,far4(q).r)),1.);}', depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: 202 }); this.mFill.uniforms.uK.value = k; const w = this.wide / 2; this.draw(this.mFill, this.a, -w, this.z0, w, this.z0 + this.deep); this.look.r.setRenderTarget(null); }
   // what it looks like
   // under words a shadow is never more than half as deep
-  skin(tile) { const m = stuff(tile, { map: 'flat', scale: .55, rough: 1, bump: .62, vary: .10, uniforms: this.u, key: 'sand', head: `${N2}uniform sampler2D uS,uD;uniform vec4 uW,uG,uFront,uRim;uniform float uSnow,uSeas,uSpark;uniform vec3 uSunH;uniform float uFar;float gS;vec4 gD;
+  skin(tile) { const m = stuff(tile, { map: 'flat', scale: .55, rough: 1, bump: .62, vary: .10, uniforms: this.u, key: 'sand', head: `${N2}uniform sampler2D uS,uD;uniform vec4 uW,uG,uFront,uRim;uniform float uSnow,uSeas,uSpark;uniform vec3 uSunH;uniform float uFar;uniform sampler2D uPT;uniform vec4 uPB;float gS;vec4 gD;
+// how far it is to the pond, if there is one
+float pondAt(vec2 p){vec2 q=(p-uPB.xy)*uPB.zw;return uPB.z<=0.||q.x<0.||q.y<0.||q.x>1.||q.y>1.?.5:texture2D(uPT,q).r-.5;}
 float lvl(vec2 p){return -.075+uSnow*.21+(vn(p*.8)-.5)*.05*(1.-uSnow*.4)+(vn(p*3.1)-.5)*.018;}
 vec2 h0(vec2 p){vec4 t=texture2D(uS,vec2(p.x/uW.x+.5,p.y/uW.y));float h=t.r,f=p.y-uFront.x;if(abs(f-.16)<.5)h+=uFront.y*exp(-pow((f-.17-.05*vn(p*2.))/.12,2.))*(.7+.6*vn(p*4.));return vec2(h,t.b);}
 float hs(vec2 p){vec2 v=h0(p);float h=v.x;if(uSnow>.002){float l=lvl(p)-v.y*.20,k=clamp(.5+.5*(h-l)/.022,0.,1.);h=mix(l,h,k)+.022*k*(1.-k);}return h;}`,
-      extra: `{vec2 P=W.xz,e=uW.zw*1.1;vec4 s0=texture2D(uS,vec2(P.x/uW.x+.5,P.y/uW.y));gD=texture2D(uD,vec2(P.x/uG.x+.5,(P.y-uG.y)/uG.z));float H=hs(P),hr=h0(P).x,a1=hs(P+vec2(e.x,0.)),a2=hs(P-vec2(e.x,0.)),b1=hs(P+vec2(0.,e.y)),b2=hs(P-vec2(0.,e.y));vec2 g=vec2((a1-a2)/(2.*e.x),(b1-b2)/(2.*e.y))*smoothstep(.11,.035,max(fwidth(P.x),fwidth(P.y)));float outer=max(smoothstep(uW.x*.5-.35,uW.x*.5-.1,abs(P.x)),smoothstep(uFar+.25,uFar-.15,P.y+fb(vec2(P.x*.8,3.))*1.6));
+      extra: `{vec2 P=W.xz,e=uW.zw*1.1;float pd=pondAt(P);if(pd<-.012)discard;vec4 s0=texture2D(uS,vec2(P.x/uW.x+.5,P.y/uW.y));gD=texture2D(uD,vec2(P.x/uG.x+.5,(P.y-uG.y)/uG.z));float H=hs(P),hr=h0(P).x,a1=hs(P+vec2(e.x,0.)),a2=hs(P-vec2(e.x,0.)),b1=hs(P+vec2(0.,e.y)),b2=hs(P-vec2(0.,e.y));vec2 g=vec2((a1-a2)/(2.*e.x),(b1-b2)/(2.*e.y))*smoothstep(.11,.035,max(fwidth(P.x),fwidth(P.y)));float outer=max(smoothstep(uW.x*.5-.35,uW.x*.5-.1,abs(P.x)),smoothstep(uFar+.25,uFar-.15,P.y+fb(vec2(P.x*.8,3.))*1.6));
 float fz=fb(P*2.6),ms=max(outer,smoothstep(.02,-.05,gD.a+(fz-.5)*.30)),sn=uSnow>.002?smoothstep(-.004,.010,lvl(P)-s0.b*.20-hr):0.;
 // grains: each its own colour, and here and there one that throws the light back
 vec2 gp=P*46.;vec3 gr=h23(floor(gp)+3.),gr2=h23(floor(P*23.+7.));c*=.86+.30*gr.x;c=mix(c,c*vec3(.60,.53,.48),step(.965,gr2.y)*smoothstep(.5,.3,length(fract(P*23.+7.)-.5))*.7);c=mix(c,vec3(.95,.92,.86)*.8,step(.955,gr.z)*.55);
@@ -81,6 +83,8 @@ c*=mix(1.,.40,clamp(s0.g,0.,1.));c*=.90+.2*vn(P*.45);rough=mix(rough,.62,s0.g);
 vec3 gn=n-G;n=normalize(vec3(-g.x,1.,-g.y)+gn*mix(mix(1.,.5,s0.g),1.6,ms)*(1.-sn*.75));
 // moss
 if(ms>.001){float q=vn(P*31.),q2=vn(P*11.);vec3 mo=mix(vec3(.050,.074,.018),vec3(.185,.225,.055),clamp((H-.06)*2.4+(q-.5)*.55+(q2-.5)*.5,0.,1.));float aut=smoothstep(1.6,2.3,uSeas)*smoothstep(3.7,3.,uSeas);mo=mix(mo,mo*vec3(1.45,.95,.6),aut*.75);c=mix(c,mo*(.65+.8*gr.x),ms);n=normalize(n+(h23(floor(P*52.))-.5)*.9*ms*(1.-sn));rough=mix(rough,.95,ms);}
+// damp by the water
+{float k=smoothstep(.16,-.01,pd+(q0.z-.5)*.05);c*=1.-.52*k;rough=mix(rough,.5,k*(1.-ms));}
 // snow lies in the grooves first
 if(sn>.001){vec3 w=vec3(.80,.86,.94)*(.94+.10*vn(P*24.));c=mix(c,w,sn);rough=mix(rough,.72,sn);n=normalize(n+(gr-.5)*.10*sn);}
 float sp=step(.988,h21(floor(P*90.)))*pow(max(0.,1.-length(fract(P*90.)-.5)*2.),2.);glow+=uSpark*sp*(sn*vec3(.55,.62,.75)+(1.-sn)*(1.-ms)*vec3(.55,.46,.32))*step(.72,fract(h21(floor(P*90.)+3.)+dot(cameraPosition.xz,vec2(.7,.9))));
