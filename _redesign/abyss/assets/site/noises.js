@@ -35,6 +35,7 @@ export function noises() {
     o.start();
   }
   const tone = (f0, f1, len, v, type = 'sine') => {
+    if (a.state === 'closed') return; // the sound was switched off between two notes
     const o = a.createOscillator(),
       w = a.createGain(),
       t0 = a.currentTime;
@@ -64,6 +65,7 @@ export function noises() {
   }, 2600);
   return {
     boom() {
+      if (a.state === 'closed') return;
       tone(95, 24, 2.6, 0.9);
       const s = a.createBufferSource(),
         f = a.createBiquadFilter(),
