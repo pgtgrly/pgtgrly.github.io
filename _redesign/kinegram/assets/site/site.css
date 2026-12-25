@@ -11,13 +11,13 @@
   --body: 'Epilogue', 'Trebuchet MS', sans-serif;
   --head: 'Krona One', Arial, sans-serif;
   --head-w: 700;
-}
-.front {
-  background: #ffc21f;
-  color: #1b1330;
+  --paint: #fff8ea; /* what the words on the table's edge are painted with */
+  --sky: #ffb81c; /* the paper behind the disc in front: scene.js keeps it up to date */
 }
 .front {
   --bar: 3.7rem;
+  background: #ffc21f;
+  color: #1b1330;
 }
 .stage {
   position: fixed;
@@ -30,7 +30,7 @@
   touch-action: pan-y;
   cursor: grab;
   opacity: 0;
-  transition: opacity 0.5s;
+  transition: opacity 0.4s;
 }
 .lit .stage {
   opacity: 1;
@@ -38,18 +38,35 @@
 .stage.grab {
   cursor: grabbing;
 }
+
+/* the bar along the top: the menu on the left, the turntable's controls on the right */
 .skip {
   top: 4rem;
 }
-.front .top {
+.front::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--bar);
+  z-index: 1;
+  background: color-mix(in srgb, var(--sky) 88%, white);
+  transition: background 0.5s;
+}
+html:not(.js) .front::after {
+  display: none;
+}
+.front .top,
+.deck {
   position: fixed;
   top: 0;
-  left: 0;
   z-index: 3;
   display: flex;
-  gap: 0.3rem 1.7rem;
   padding: 1.1rem var(--gutter);
   font-weight: 600;
+}
+.front .top {
+  left: 0;
+  gap: 0.3rem 1.7rem;
 }
 .top a {
   color: inherit;
@@ -59,40 +76,10 @@
 .top a:hover {
   text-decoration: underline;
 }
-.front::after {
-  content: '';
-  position: fixed;
-  inset: 0 0 auto;
-  height: var(--bar);
-  z-index: 1;
-  background: #ffc21f;
-  transition: background 0.5s;
-}
-html:not(.js) .front::after {
-  display: none;
-}
-[data-stop='1'] .front::after {
-  background: #ffabc6;
-}
-[data-stop='2'] .front::after {
-  background: #c0f79e;
-}
-[data-stop='3'] .front::after {
-  background: #7fe0d6;
-}
-[data-stop='4'] .front::after {
-  background: #ffc6a0;
-}
 .deck {
-  position: fixed;
-  top: 0;
   right: 0;
-  z-index: 3;
-  display: flex;
   align-items: center;
   gap: 0.3rem 1.1rem;
-  padding: 1.1rem var(--gutter);
-  font-weight: 600;
 }
 .deck label {
   display: flex;
@@ -103,11 +90,6 @@ html:not(.js) .front::after {
   width: 6.6em;
   font-weight: 400;
 }
-.deck button {
-  padding: 0.35rem 0;
-  min-width: 5.4rem;
-  text-align: left;
-}
 .front button {
   background: none;
   border: 0;
@@ -116,13 +98,13 @@ html:not(.js) .front::after {
   font-weight: 600;
   cursor: pointer;
 }
-.front button:hover {
-  text-decoration: underline;
+.deck button {
+  padding: 0.35rem 0;
+  min-width: 5.4rem;
+  text-align: left;
 }
-.edge button {
+.deck button:hover {
   text-decoration: underline;
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 0.07em;
 }
 .deck input {
   -webkit-appearance: none;
@@ -150,6 +132,8 @@ html:not(.js) .front::after {
   background: #1b1330;
   border: 0;
 }
+
+/* the stops: a stretch of scroll each. Their words stand still on the screen, and edge.js lays them round the table */
 .act {
   height: 210svh;
 }
@@ -162,16 +146,12 @@ main .act:last-of-type {
 .js .front .act {
   pointer-events: none;
 }
-.edge a,
-.edge button {
-  pointer-events: auto;
-}
 .edge {
-  color: #fff8ea;
-  --focus: #fff8ea;
+  color: var(--paint);
+  --focus: var(--paint);
   text-align: center;
-  line-height: 1.45;
   font-size: 1.08rem;
+  line-height: 1.45;
 }
 .edge > * {
   margin-inline: auto;
@@ -180,37 +160,32 @@ main .act:last-of-type {
   color: inherit;
   font-weight: 600;
 }
+.edge button {
+  padding: 0.1em 0;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.07em;
+}
 .edge p {
   max-width: 46rem;
+}
+#studio p:not(.aside) {
+  max-width: 64rem;
 }
 .edge h2 {
   font: 700 clamp(1.5rem, 2.5vw, 2.3rem)/1.15 var(--head);
   margin: 0;
   letter-spacing: -0.01em;
 }
+.edge h3 {
+  margin: 0;
+  font: 700 clamp(1.4rem, 2.2vw, 2rem)/1.2 var(--head);
+}
 .edge .big {
   font-size: clamp(1.35rem, 1.95vw, 1.95rem);
   line-height: 1.2;
   font-weight: 600;
   max-width: 76rem;
-}
-.a5 {
-  font-size: 1.2rem;
-}
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem 3.5rem;
-  max-width: 66rem;
-}
-.pair > div {
-  display: grid;
-  gap: 0.4rem;
-  align-content: start;
-}
-.edge h3 {
-  margin: 0;
-  font: 700 1.3rem/1.2 var(--head);
 }
 .go {
   display: flex;
@@ -234,19 +209,61 @@ main .act:last-of-type {
   font-size: 0.98rem;
 }
 .five li {
-  flex-basis: 23rem;
+  flex-basis: 18rem;
 }
 .five {
   gap: 0.5rem 2rem;
-  max-width: 84rem;
+  max-width: 62rem;
 }
-.five li:last-child {
+.five .all {
   flex-basis: 8rem;
 }
+#end .edge {
+  font-size: 1.2rem;
+  --aside-gap: 0;
+}
+#end .go {
+  margin-top: 0.7rem;
+  max-width: 24rem; /* the table is far away here, and its edge soon turns round */
+}
+#end .aside {
+  --aside-w: 34ch;
+}
+
+/* the scene's own words: thinner, in the colour of the lamp, and marked. See .aside in base.css */
+.edge {
+  --aside-side: auto;
+  --aside-ink: #ffe9b0;
+  --aside-mark: #ffd23c;
+  --aside-gap: 1.1em;
+  --aside-w: 44ch;
+  --aside-size: 0.98rem;
+}
+.edge .aside {
+  text-align: left;
+}
+
+/* the apps, one at a time */
+.apps {
+  --app-w: 18rem;
+  width: min(100%, 46rem);
+}
+.apps > .apps-nav {
+  justify-content: center;
+  margin: 0.2rem 0 0;
+}
+.apps .app {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+  align-content: start;
+}
+
 .js .edge {
   position: fixed;
   left: 0;
   right: 0;
+  top: var(--at);
   z-index: 2;
   padding: 1.3rem var(--gutter) 0;
   display: grid;
@@ -254,8 +271,27 @@ main .act:last-of-type {
   pointer-events: none;
   transform: translateX(-200vw);
 }
-.js:not(.lit) .a0 {
-  transform: none;
+.js #name .edge {
+  --at: 79%;
+}
+.js #job .edge {
+  --at: 76%;
+}
+.js #studio .edge {
+  --at: 65%;
+  --aside-w: 52ch;
+}
+.js #apps .edge {
+  --at: 70%;
+}
+.js #talks .edge {
+  --at: 70%;
+}
+.js #writing .edge {
+  --at: 62%;
+}
+.js #end .edge {
+  --at: 76%;
 }
 .w {
   display: inline-block;
@@ -264,26 +300,14 @@ main .act:last-of-type {
 .on .w {
   pointer-events: auto;
 }
-.js .a0 {
-  top: 79%;
-}
-.js .a1 {
-  top: 76%;
-}
-.js .a2 {
-  top: 66%;
-}
-.js .a3 {
-  top: 70%;
-}
-.js .a4 {
-  top: 62%;
-}
-.js .a5 {
-  top: 76%;
-}
-.js:not(.lit) .front {
+
+/* the paper and the table, under the picture and before it is there */
+.js .front {
   background: linear-gradient(#ffc21f 76%, #1833a8 0) fixed;
+}
+/* until the first disc is there, the name is simply printed */
+.js:not(.lit) #name .edge {
+  transform: none;
 }
 .js:not(.lit) .front h1 {
   position: fixed;
@@ -304,6 +328,7 @@ main .act:last-of-type {
   white-space: nowrap;
   margin: 0;
 }
+
 @media (max-width: 74rem) {
   .deck label span {
     position: absolute;
@@ -325,16 +350,6 @@ main .act:last-of-type {
   .front {
     --bar: 5.3rem;
   }
-  .front .deck {
-    white-space: nowrap;
-  }
-  .deck label span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .front .top {
     gap: 0.3rem 1.1rem;
     font-size: min(0.98rem, 4vw);
@@ -348,6 +363,7 @@ main .act:last-of-type {
     gap: 0.3rem 0.6rem;
     font-size: min(0.88rem, 3.55vw);
     padding-top: 0.4rem;
+    white-space: nowrap;
   }
   .deck input {
     width: 5.6rem;
@@ -361,75 +377,66 @@ main .act:last-of-type {
   .edge {
     font-size: 1rem;
     line-height: 1.4;
+    --aside-size: 0.92rem;
+  }
+  .js .edge {
+    padding-top: 1.1rem;
+    gap: 0.45rem;
   }
   .cols {
     gap: 0.6rem;
   }
   .cols li,
   .five li,
-  .five li:last-child {
+  .five .all {
     flex: 1 1 100%;
   }
   .cols p {
     font-size: 0.92rem;
   }
-  .js .edge {
-    padding-top: 1.1rem;
-    gap: 0.45rem;
+  #end .edge {
+    font-size: 1.05rem;
   }
-  .js .a0 {
-    top: 66%;
+  #end .go {
+    max-width: 15.5rem;
   }
-  .js .a1 {
-    top: 64%;
+  #end .aside {
+    --aside-w: 25ch;
   }
-  .js .a2 {
-    top: 49%;
+  .js #name .edge {
+    --at: 68%;
   }
-  .js .a3 {
-    top: 56%;
+  .js #job .edge {
+    --at: 66%;
   }
-  .js .a4 {
-    top: 48%;
+  .js #studio .edge {
+    --at: 56%;
   }
-  .js .a5 {
-    top: 70%;
+  .js #apps .edge {
+    --at: 60%;
   }
-  .pair {
-    grid-template-columns: 1fr;
-    gap: 0.6rem;
+  .js #talks .edge {
+    --at: 56%;
   }
-  .pair > div {
-    gap: 0.2rem;
+  .js #writing .edge {
+    --at: 48%;
   }
-  .a2 p {
-    font-size: 0.97rem;
-    line-height: 1.35;
-  }
-  .edge.a2 .big {
-    font-size: 1.12rem;
-  }
-  .a2 .go {
-    gap: 0.1rem 1.2rem;
+  .js #end .edge {
+    --at: 66%;
   }
 }
-@media (max-height: 45rem) {
-  .front [data-hold='2'] {
-    display: none;
-  }
-  .js .a2 .go {
-    gap: 0 1.2rem;
+@media (max-width: 23.4rem) and (orientation: portrait) {
+  #end .go {
+    max-width: 13.5rem;
   }
 }
 @media (max-height: 45rem) and (orientation: landscape) {
-  .js .a2 {
-    top: 61%;
-  }
   .edge {
     font-size: 0.98rem;
   }
-  .edge h2 {
-    font-size: 1.7rem;
+  .edge h2,
+  .edge h3 {
+    font-size: 1.6rem;
   }
   .edge .big {
     font-size: 1.25rem;
@@ -437,27 +444,19 @@ main .act:last-of-type {
   .js .edge {
     gap: 0.3rem;
   }
+  .js #studio .edge {
+    --at: 62%;
+  }
 }
 @media (max-height: 45rem) and (max-width: 53rem) and (orientation: portrait) {
-  .js .a2 {
-    top: 45%;
+  .js #studio .edge {
+    --at: 50%;
   }
-  .edge.a2 {
-    font-size: 0.92rem;
-  }
-  .edge.a2 h2 {
-    font-size: 1.35rem;
-  }
-  .edge.a2 .big {
-    font-size: 1.05rem;
-  }
-  .edge.a2 h3 {
-    font-size: 1.12rem;
-  }
-  .a2 p {
-    font-size: 0.9rem;
+  #studio .edge {
+    font-size: 0.94rem;
   }
 }
+
 /* no scripts or no 3D: the discs seen flat from above, as printed zoetrope cards, with the words beside them */
 html:not(.js) .live,
 html:not(.js) .stage {
@@ -476,6 +475,9 @@ html:not(.js) .act {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  --c1: #1833a8;
+  --c2: #ffc21f;
+  --c3: #1c3fd0;
 }
 html:not(.js) .act::before {
   content: '';
@@ -490,9 +492,9 @@ html:not(.js) .act::before {
   background:
     radial-gradient(
       circle,
-      var(--c1) 0 34%,
-      var(--c2) 34.2% 35%,
-      #0000 35.2% 66%,
+      var(--c1) 0 48%,
+      var(--c2) 48.2% 49.2%,
+      #0000 49.4% 66%,
       var(--c2) 66.2% 70%,
       #0000 70.2%
     ),
@@ -509,11 +511,6 @@ html:not(.js) h1 {
   text-transform: uppercase;
   margin: 0;
 }
-html:not(.js) .act {
-  --c1: #1833a8;
-  --c2: #ffc21f;
-  --c3: #1c3fd0;
-}
 html:not(.js) #job {
   --c1: #0b5c43;
   --c2: #ff9fbd;
@@ -523,6 +520,11 @@ html:not(.js) #studio {
   --c1: #111215;
   --c2: #ff5a1f;
   --c3: #22242a;
+}
+html:not(.js) #apps {
+  --c1: #43258f;
+  --c2: #ffcf33;
+  --c3: #5330ad;
 }
 html:not(.js) #talks {
   --c1: #b0260f;
@@ -534,6 +536,7 @@ html:not(.js) #writing {
   --c2: #ffb98a;
   --c3: #8f1a57;
 }
+
 /* the blog, the posts and the lost page */
 .inner {
   --band: clamp(13rem, 40vh, 24rem);
@@ -573,39 +576,21 @@ html:not(.js) .inner {
   --band: 4.5rem;
 }
 
-/* the notes: see .aside in base.css */
-.edge {
-  --aside-side: auto;
-}
-
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
   --exits-top: 16px;
   --exits-side: 656px;
   --exits-ink: rgb(27, 19, 48);
 }
-@media (max-width: 64rem) {
+@media (max-width: 1259px) {
   :root {
-    --exits-top: 15px;
-    --exits-side: 258px;
+    --exits-top: 76px;
+    --exits-side: 35px;
   }
 }
-@media (max-width: 40rem) {
+@media (max-width: 53rem) and (orientation: portrait) {
   :root {
-    --exits-top: 78px;
-    --exits-side: 54px;
-  }
-}
-@media (min-width: 660px) and (max-width: 794px) {
-  :root {
-    --exits-top: 16px;
-    --exits-side: 16px;
-  }
-}
-@media (min-width: 861px) and (max-width: 1190px) {
-  :root {
-    --exits-top: 36px;
-    --exits-side: 620px;
+    --exits-side: 14px; /* clear of the post in the middle of the table */
   }
 }
 /* end */

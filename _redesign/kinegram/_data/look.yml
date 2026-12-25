@@ -2,9 +2,8 @@ title: "Zoetropes"
 says: "Plaster discs that come alive at the right speed." # both are for the page with all the worlds
 kit: true
 theme_color: "#ffc21f"
-og_alt: "A big red zoetrope disc on a blue table in a yellow studio, with the name Pranav Garg standing round it in white plaster letters caught mid-jump."
-modules: [discs, kit/three.min, kit/look, kit/geo, kit/shape, kit/letters, kit/strokes, kit/studio]
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
-apps: slats # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
+og_alt: "A round zoetrope in orange, blue and yellow on a blue table, with the name Pranav Garg standing on it in white plaster letters, caught mid-jump."
+modules: [page, scene, turntable, plaster, parts, disc, signs, discs/index, discs/name, discs/job, discs/studio, discs/apps, discs/bang, discs/fizz, discs/letters, discs/talks, discs/writing, cast/botch, cast/fetch, cast/eyes, figures/botch, figures/fetch, figures/clay, change, deck, edge, eye, hand, pace, room, sculptor, stops, views, tune, sound/sound, sound/score, sound/theory, sound/voices, marks, words, faces, apps, changes, kit/three.min, kit/look, kit/geo, kit/shape, kit/letters, kit/strokes, kit/studio]
+pair: 56 # JUMP, JUMPER
+apps: slide # without the scene. With it, the words go round the table’s edge: change.js and edge.js
 type: [epilogue.woff2, krona-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
