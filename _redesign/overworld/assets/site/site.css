@@ -715,4 +715,16 @@ html:not(.js) [data-sound] {
     --exits-side: 132px;
   }
 }
+@media (min-width: 571px) and (max-width: 724px) {
+  :root {
+    --exits-top: 130px;
+    --exits-side: 84px;
+  }
+}
+@media (min-width: 1062px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 30px;
+    --exits-side: 144px;
+  }
+}
 /* end */

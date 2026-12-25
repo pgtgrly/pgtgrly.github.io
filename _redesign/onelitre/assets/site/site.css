@@ -502,4 +502,10 @@ html:not(.js) .front .top {
     --exits-side: 18px;
   }
 }
+@media (min-width: 1062px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 36px;
+    --exits-side: 55px;
+  }
+}
 /* end */

@@ -448,7 +448,7 @@
   .js .front .top {
     top: 0;
   }
-  .js .front button {
+  .js .front button:not(.apps-nav > *) {
     padding: 0 0.7rem;
     font-size: 0.9rem;
   }
