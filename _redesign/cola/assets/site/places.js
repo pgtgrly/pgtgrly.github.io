@@ -105,7 +105,7 @@ function plan(k) {
     };
   const h = m ? mix(0.158, 0.108, state.longer) : mix(0.15, 0.135, state.longer),
     step = h * 2.13,
-    x0 = m ? mix(-0.37, -0.452, state.longer) : mix(-0.02, -0.445, state.longer),
+    x0 = m ? mix(-0.37, -0.452, state.longer) : mix(0.035, -0.445, state.longer),
     y = L2 + h * 0.3,
     e = (state.longer - 1) * ((m ? 0.6 : 0.86) * state.asp + 0.26);
   if (k === 2)
