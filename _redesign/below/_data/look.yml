@@ -1,0 +1,9 @@
+title: "The town below"
+says: "A quiet town under a town, painted on sheets one behind another, with my name far down in the mist."
+kit: true
+theme_color: "#1a0d12"
+og_alt: "A tram stop deep under a town, inked and painted, with a small orange robot, his dog, and huge ruined letters far away in the mist."
+pair: 54
+type: [cellar-hook-700.woff2, averia-serif-libre-400.woff2, averia-serif-libre-700.woff2]
+apps: soak # the words blur and come back, as the eye goes from one shop to the next
+modules: [kit/start, scene, words, apps, faces, glass, paint, kit/shape, pages, painter, pen, curve, things/all, things/iron, things/town, things/growth, things/rock, things/street, things/alphabet, things/exchange, things/garden, things/house, things/shops, things/shore, crew, place, stack, places/shaft, places/column, town, places/rim, places/exchange, places/tram, places/garden, places/workshop, places/shops, places/water, mood, timeline, way, walkers, cars, far, front, signs, hands, bang, sound/sound, tune, sound/score, sound/theory] # asked for early, so that the scene starts sooner
