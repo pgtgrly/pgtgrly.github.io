@@ -1,0 +1,8 @@
+title: "Carry-on bag"
+says: "A suitcase as an airport X-ray sees it. My name is packed out of the things inside." # both are for the page with all the worlds
+kit: true
+theme_color: "#fbfcfa"
+og_alt: "An X-ray picture of a suitcase in orange, green and blue. The things in it spell Pranav Garg."
+pair: 26 # which of the game’s word pairs it shows
+type: [overpass.woff2, overpass-mono-500.woff2]
+apps: slide
