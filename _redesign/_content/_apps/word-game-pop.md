@@ -115,4 +115,5 @@ spell:
   - [WICK, WICKET]
   - [CAVE, CAVERN]
   - [SNOW, SNOWMAN]
+  - [WALK, WALKER]
 ---

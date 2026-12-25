@@ -3,7 +3,7 @@ says: "Jelly letters with muscles that have never walked. They work it out in yo
 kit: true
 theme_color: "#e7e2d4"
 og_alt: "The letters of Pranav Garg as translucent jelly bodies with muscles inside, learning to walk on small treadmills in a pale hall."
-pair: 0 # which of the game’s word pairs it shows. The first word needs letters that already know how to walk: see walk/school.js
+pair: 100 # which of the game’s word pairs it shows. The first word needs letters that already know how to walk: see walk/school.js
 apps: swing # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [lexend.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
