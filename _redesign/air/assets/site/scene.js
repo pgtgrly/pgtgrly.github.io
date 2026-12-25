@@ -91,7 +91,9 @@ function shape() {
   tiles.forEach(({ letter, i, late }) => put('l' + i, T.letter(letter, late), box.letters[i]));
   // Botch and Fetch stand by the bomb: a few drawings each, shown in turn
   const [bx, by, bw, bh] = box.bomb;
-  box.crew = [bx + bw * 0.78, by + bh * 0.68, bw * 0.5, bh * 0.36];
+  box.crew = slim
+    ? [bx + bw * 0.98, by + bh * 0.42, W * 0.44, W * 0.33]
+    : [bx + bw * 0.78, by + bh * 0.68, bw * 0.5, bh * 0.36];
   for (let i = 0; i < CREW; i++)
     for (const glad of [0, 1]) put('crew' + glad + i, T.crew(i / 4, glad), box.crew);
   const hs = clamp(Math.min(W, H) * (slim ? 0.54 : 0.42), 170, 520);

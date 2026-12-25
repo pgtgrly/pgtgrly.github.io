@@ -263,8 +263,10 @@ html,
 }
 .slim.deep .studio [data-spot='bomb'] {
   order: -1;
-  height: 32vh;
-  width: 30vh;
+  height: 24vh;
+  width: 23vh;
+  max-width: 48%;
+  justify-self: start;
 }
 .slim.deep .studio [data-spot='tiles'] {
   width: 88%;

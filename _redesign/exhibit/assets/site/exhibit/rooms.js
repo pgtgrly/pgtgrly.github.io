@@ -1705,7 +1705,7 @@ function rotunda() {
     bump = (t, d, h) =>
       jump(t, d, h) + jump(t - d, d * 0.5, h * 0.22) + jump(t - d * 1.5, d * 0.28, h * 0.06),
     F0 = [3.18, 2.02, -3.62],
-    B0 = [4.05, 0, -3.0]; // where the two of them stand
+    B0 = [0.04, 0.05, -2.8]; // where the two of them stand
   return {
     mesh: b.done(),
     kit: { bomb: bombMesh(), star: starMesh(), botch: botch(), fetch: fetch(), puff: puff.done(), ...T5 },
@@ -1856,7 +1856,7 @@ function rotunda() {
           m: mat(
             {
               t: [B0[0], B0[1] + bump(dt - 0.1, 0.4, 0.12), B0[2]],
-              q: Q.xyz(0, -0.5, 0.035 * Math.sin(ph * 0.7 + 1)),
+              q: Q.xyz(0, 0.32, 0.035 * Math.sin(ph * 0.7 + 1)),
             },
             1.25,
           ),
