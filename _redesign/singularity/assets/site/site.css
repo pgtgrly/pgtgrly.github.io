@@ -540,6 +540,9 @@ html:not(.js) .inner .mast {
   --exits-top: 15px;
   --exits-side: 883px;
   --exits-ink: rgb(238, 243, 251);
+  --exits-chip: linear-gradient(rgb(4 6 14 / 0.72), rgb(4 6 14 / 0.72)) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.3rem;
 }
 @media (max-width: 64rem) {
   :root {
@@ -549,19 +552,19 @@ html:not(.js) .inner .mast {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 30px;
+    --exits-top: 37px;
     --exits-side: 18px;
   }
 }
 @media (min-width: 660px) and (max-width: 724px) {
   :root {
-    --exits-top: 30px;
+    --exits-top: 37px;
     --exits-side: 27px;
   }
 }
 @media (min-width: 1062px) and (max-width: 1360px) {
   :root {
-    --exits-top: 38px;
+    --exits-top: 44px;
     --exits-side: 44px;
   }
 }

@@ -158,7 +158,9 @@ body:not(.front) {
   --exits-ink: var(--link);
   --exits-top: 0.6rem;
   --exits-side: calc(var(--gutter) + 7.6rem);
-  --exits-halo: 0 0 0.35em #2b2017, 0 0 0.8em #2b2017;
+  --exits-chip: linear-gradient(rgb(43 32 23 / 0.72), rgb(43 32 23 / 0.72)) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.3rem;
 }
 .front .top {
   position: absolute;
