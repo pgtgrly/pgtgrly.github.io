@@ -1,7 +1,6 @@
 // The visitor's can. Every stroke is kept as a few numbers, so the wall can be painted again exactly as they left it.
-import { clamp, mix, TAU, rng } from './gl.js';
-import { PAINTS } from './props.js';
-import { hex } from './pieces.js';
+import { clamp, mix, TAU, rng, hex } from './gl.js';
+import { PAINTS } from './tins.js';
 export const CAPS = [
     ['Fat cap', 92, 1],
     ['Skinny cap', 27, 1.25],

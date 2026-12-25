@@ -6,6 +6,8 @@ export const TAU = Math.PI * 2,
     v = clamp((v - a) / (b - a));
     return v * v * (3 - 2 * v);
   };
+// a colour as three numbers
+export const hex = (c, k = 1) => [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255) * k);
 export const rng = (s) => () => {
   s = (s + 0x6d2b79f5) | 0;
   let t = Math.imul(s ^ (s >>> 15), 1 | s);

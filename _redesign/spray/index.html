@@ -6,9 +6,7 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<link rel="modulepreload" href="/assets/site/scene.js">
-{% assign parts = 'gl,wall,paint,light,letters,art,mark,pieces,props,can,sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="/assets/site/spray/{{ f }}.js">
-{% endfor -%}
+{% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -25,12 +23,13 @@ layout: null
     <img class="mark" src="/assets/site/studio-mark.svg" width="240" height="240" alt="">
     <div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " <br>" }}</p>
-      <p>{{ t.studio.about }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the fuse</button></p></div>
     {% if game %}<div class="copy next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>
       {% if game.text %}<p class="more">{{ game.text }}</p>{% endif %}
-      <p class="go"><a href="{{ game.link }}">See the game</a><span>{{ game.when }}</span></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+      <p class="go"><a href="{{ game.link }}">See the game</a><span>{{ game.when }}</span></p></div>{% endfor %}{% include apps-end.html %}
+    {% if game_later %}{% assign letters = game_later | split: "" %}<p data-featured class="five" aria-hidden="true">{% for c in letters %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>{% endif %}</div>{% endif %}
   </div></section>
   <section class="stop work" aria-labelledby="h-work"><div class="words">
     <div class="copy"><h2 id="h-work">By day</h2>
