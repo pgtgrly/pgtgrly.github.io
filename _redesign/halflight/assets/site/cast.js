@@ -1,5 +1,6 @@
 // Everybody and everything in the square that moves.
 import { M, sub, mul, unit, clamp, mix, smooth, TAU, PI } from './gl.js';
+import { botch, fetch } from './crew.js';
 import { MAT, letters } from './make.js';
 import { person, walk, sit } from './people.js';
 import { FRAME } from './square.js';
@@ -311,7 +312,7 @@ export class Cast {
       ],
       { col: '#ff5a1f', mat: MAT.metal, n: 9, ink: null, paint: null },
     );
-    // the letter cart, with Fizz behind it
+    // the letter cart, with Botch and Fetch at the end of it
     mk.bone = 0;
     const C = (this.cart = M.mul(W, t ? M.all(M.at(3.95, 0, 1.75), M.size(0.85)) : M.at(4.95, 0, 1.85))),
       was = mk.m;
@@ -388,73 +389,7 @@ export class Cast {
     this.edge = 0;
     this.wait = 0;
     this.took = 0;
-    {
-      const f = (this.fizz = [bone()]),
-        B = '#6cc3f0',
-        o2 = { mat: MAT.skin, n: 14, ink: { gap: 0.035, span: 0.7, layers: 2 }, paint: { size: 0.1 } };
-      mk.loft(
-        [
-          ring(0, 0.12, 0.11),
-          ring(0.05, 0.19, 0.17),
-          ring(0.2, 0.225, 0.2),
-          ring(0.38, 0.2, 0.175),
-          ring(0.5, 0.175, 0.16),
-          ring(0.62, 0.17, 0.16),
-          ring(0.72, 0.12, 0.115),
-          ring(0.77, 0.03, 0.03),
-        ],
-        { col: B, ...o2 },
-      );
-      mk.loft(
-        [
-          ring(0.05, 0.11, 0.04, 0, 0.125),
-          ring(0.2, 0.16, 0.05, 0, 0.16),
-          ring(0.36, 0.14, 0.05, 0, 0.135),
-          ring(0.46, 0.06, 0.03, 0, 0.12),
-        ],
-        { col: '#f6fbff', ...o2, n: 12 },
-      );
-      for (const s of [-1, 1]) {
-        mk.loft(
-          [ring(-0.052, 0.02, 0.008), ring(0, 0.056, 0.022), ring(0.052, 0.02, 0.008)].map((r) => ({
-            ...r,
-            p: [s * 0.072, 0.6 + r.p[1], 0.142],
-          })),
-          { col: '#ffffff', mat: MAT.skin, n: 10, ink: null, paint: { size: 0.05 } },
-        );
-        mk.loft(
-          [ring(-0.026, 0.008, 0.006), ring(0, 0.026, 0.012), ring(0.026, 0.008, 0.006)].map((r) => ({
-            ...r,
-            p: [s * 0.064, 0.6 + r.p[1], 0.164],
-          })),
-          { col: '#17305a', mat: MAT.black, n: 8, ink: null, paint: null },
-        );
-        mk.loft(
-          [
-            along(0.02, 0.012, 0.05, 0.02),
-            along(0.12, 0.012, 0.075, 0.018),
-            along(0.17, 0.008, 0.05, 0.008),
-          ].map((r) => ({ ...r, p: [s * 0.09, r.p[1], r.p[2]] })),
-          { col: '#f59a2c', mat: MAT.skin, n: 8, ink: null, paint: { size: 0.05 } },
-        );
-      }
-      mk.loft(
-        [along(0.14, 0.53, 0.05, 0.028), along(0.2, 0.525, 0.03, 0.018), along(0.24, 0.52, 0.006, 0.005)],
-        { col: '#f59a2c', mat: MAT.skin, n: 8, ink: null, paint: { size: 0.05 } },
-      );
-      for (const s of [-1, 1]) {
-        f.push(bone());
-        mk.loft(
-          [
-            ring(-0.24, 0.015, 0.03),
-            ring(-0.16, 0.028, 0.065),
-            ring(-0.05, 0.026, 0.06),
-            ring(0, 0.012, 0.03),
-          ],
-          { col: '#4aa9de', ...o2, n: 8 },
-        );
-      }
-    }
+    this.crew = [botch(mk, bone), fetch(mk, bone)];
     this.cat(mk, bone);
     this.birds = Array.from({ length: 6 }, (_, i) => this.bird(mk, bone, i));
     this.hands = [
@@ -932,18 +867,17 @@ export class Cast {
         );
       });
       this.tileN = n;
-      const j = this.took > 0 ? Math.abs(Math.sin(t * 7)) * 0.12 : 0,
-        wave = this.took > 0 ? 2.2 + Math.sin(t * 16) * 0.4 : 0.25 + 0.1 * Math.sin(t * 1.6),
-        F = M.all(
-          this.cart,
-          M.at(o.tall ? -0.36 : -0.42, j, o.tall ? 0.66 : -0.05),
-          M.ry(0.22 + 0.1 * Math.sin(t * 0.5)),
-          S(o.tall ? 0.95 : 1.35),
-        );
-      draw.bone(this.fizz[0], F);
-      [-1, 1].forEach((s, i) =>
-        draw.bone(this.fizz[i + 1], M.all(F, M.at(s * 0.2, 0.43, 0), M.rz(s * wave))),
-      );
+      const glad = this.took > 0 ? 1 : 0,
+        hop = (e) => glad * Math.abs(Math.sin(t * 7 + e)) * 0.12,
+        size = o.tall ? 0.8 : 1.12;
+      [
+        [o.tall ? -0.4 : -0.44, o.tall ? 0.5 : -0.12, 0.22],
+        [o.tall ? 0.16 : -0.98, o.tall ? 0.78 : 0.06, 0.5],
+      ].forEach(([x, z, turn], i) => {
+        const F = M.all(this.cart, M.at(x, hop(i), z), M.ry(turn + 0.08 * Math.sin(t * 0.5 + i)), S(size)),
+          c = this.crew[i];
+        c.pose(F, t + i, glad).forEach((m, k) => draw.bone(c.bones[k], m));
+      });
     }
     this.tickCat(dt, u, c);
     this.birds.forEach((b) => this.tickBird(b, dt, c));

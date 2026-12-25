@@ -1,6 +1,7 @@
 // Writing. A cabinet with a drawer for every post, a long fuse, and somebody reading who has not noticed yet.
 import { Scene } from './scene.js';
-import { fizz, poly } from './props.js';
+import { fetch } from './crew.js';
+import { poly } from './props.js';
 import { wait, go, jump, all } from './actor.js';
 import { TAU, clamp, mix, smooth, stroke, limb, dab, shape } from './ink.js';
 const N = 44;
@@ -782,7 +783,7 @@ export class Writing extends Scene {
     });
     const X = tall ? this.w - 58 : this.cx,
       at = this.spark ? this.fire() : this.on ? this.S.spot(0, 80) : [this.cx, fy];
-    fizz(x, X, cab.y - 9, s * (tall ? 0.62 : 0.72), {
+    fetch(x, X, cab.y - 9, s * (tall ? 0.62 : 0.72), {
       t: this.t,
       shut: this.nap > 0,
       look: [clamp((at[0] - X) / 200, -1, 1), clamp((at[1] - cab.y) / 260, -0.4, 1)],

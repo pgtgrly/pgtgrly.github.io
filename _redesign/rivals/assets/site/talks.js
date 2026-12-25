@@ -1,6 +1,7 @@
 // Talks. Three doors, a fish on a seesaw, and an anvil on a rope. The lever is worked out properly, so nobody knows who will get it.
 import { Scene } from './scene.js';
-import { fizz, anvil, wheel, fish, door, eyes, cleat, poly } from './props.js';
+import { botch } from './crew.js';
+import { anvil, wheel, fish, door, eyes, cleat, poly } from './props.js';
 import { wait, go, jump, all } from './actor.js';
 import { clamp, mix, smooth, stroke, rng } from './ink.js';
 export class Talks extends Scene {
@@ -685,7 +686,7 @@ export class Talks extends Scene {
       x.rect(cx - dw / 2, fy - dh, dw, dh);
       x.clip();
       const v = [this.S, this.V].find((c) => c?.vis);
-      fizz(x, cx + dw * 0.06, fy, s * 1.05, {
+      botch(x, cx + dw * 0.04, fy, s * 0.92, {
         t: this.t,
         look: [clamp(((v?.x ?? cx) - cx) / 200, -1, 1), 0.2],
         arms: this.want[1] ? 0.7 + 0.3 * Math.sin(this.t * 9) : 0,

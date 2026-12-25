@@ -1,6 +1,7 @@
 // The end. For about four seconds they sit on the same side of the page.
 import { Scene } from './scene.js';
-import { fizz, bomb } from './props.js';
+import { botch, fetch } from './crew.js';
+import { bomb } from './props.js';
 import { wait, go, all } from './actor.js';
 import { TAU, clamp, mix, smooth, stroke, feather, rng } from './ink.js';
 // a television aerial: a mast that leans a little, a boom, and four bars across it, long at the back and short in front, none quite straight
@@ -380,12 +381,11 @@ export class End extends Scene {
     this.shades(x);
     const { s, fy } = this,
       X = this.tall ? 40 : this.w * 0.14,
-      at = this.on ? this.B.spot(0, 80) : [this.cx, fy];
-    fizz(x, X, fy, s * 0.66, {
-      t: this.t,
-      shut: this.nap > 0 || (this.peace && this.t % 3 < 1.2),
-      look: [clamp((at[0] - X) / 300, -1, 1), clamp((at[1] - fy + 60 * s) / 300, -0.6, 0.6)],
-    });
+      at = this.on ? this.B.spot(0, 80) : [this.cx, fy],
+      look = [clamp((at[0] - X) / 300, -1, 1), clamp((at[1] - fy + 60 * s) / 300, -0.6, 0.6)],
+      shut = this.nap > 0 || (this.peace && this.t % 3 < 1.2);
+    if (!this.tall) botch(x, X - 46 * s, fy, s * 0.7, { t: this.t, look, shut, arms: this.peace ? 1 : 0 });
+    fetch(x, X, fy, s * 0.66, { t: this.t, look, shut });
   }
   actors(x) {
     const a = this.peace ? [this.B, this.W] : [this.W, this.B];

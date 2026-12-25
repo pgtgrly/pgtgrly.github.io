@@ -1,5 +1,6 @@
 // Nothing here has a surface. Every thing is a flat opening cut in the page, and behind each opening there is a place. The places hold still; only the openings move.
 import { open, gl, soft } from './cut/gl.js';
+import * as C from './cut/crew.js';
 import { Paper } from './cut/paper.js';
 import * as S from './cut/shapes.js';
 import { write, nameLines } from './kit/strokes.js';
@@ -43,7 +44,7 @@ let W = 0,
 const lean = { x: 0, y: 0, tx: 0, ty: 0 },
   hand = { x: -1, y: -1, live: false },
   name = { t: still || pinned ? 9 : 0, in: 0, want: 0 },
-  cat = { x: -1, step: 0, v: 0, face: 1, turn: 1, go: 0 },
+  dog = { x: -1, step: 0, v: 0, face: 1, turn: 1, go: 0 },
   blast = { t: -1, fuse: -1 },
   word = { t: -1 },
   talk = { k: 0, want: 0 },
@@ -108,7 +109,7 @@ function lay() {
     canvas.width = cw;
     canvas.height = ch;
   }
-  if (cat.x < 0) cat.x = b.x + b.w * (slim ? 0.8 : 0.895);
+  if (dog.x < 0) dog.x = b.x + b.w * (slim ? 0.8 : 0.895);
 }
 const at = (shape, x, y) => S.put(shape, x, y);
 // a place is hung behind the page so that it looks right through its own opening when that opening is at rest
@@ -130,18 +131,18 @@ function move(dt) {
   if (on(0) || name.t > 0) name.t += dt;
   name.in = clamp(name.in + (Math.sign(name.want - name.in) * dt) / 1.7);
   {
-    const s = cats(),
+    const s = dogs(),
       home = box.name.x + box.name.w * (slim ? 0.8 : 0.895),
       goal = clamp(hand.live && on(0) ? hand.x : home, s, W - s),
-      d = goal - cat.x,
-      far = Math.abs(d) > s * (cat.go > 0.1 ? 0.12 : 0.75),
+      d = goal - dog.x,
+      far = Math.abs(d) > s * (dog.go > 0.1 ? 0.12 : 0.75),
       v = far ? Math.sign(d) * Math.min(1.25, 0.35 + Math.abs(d) / s / 3) : 0;
-    cat.v = ease(cat.v, v, 4);
-    cat.x += cat.v * s * dt;
-    cat.step += (Math.abs(cat.v) * dt) / 0.97;
-    cat.go = ease(cat.go, clamp(Math.abs(cat.v) * 2.2), 6);
-    if (Math.abs(d) > s * 0.5 && far) cat.face = Math.sign(d);
-    cat.turn = ease(cat.turn, cat.face, 7);
+    dog.v = ease(dog.v, v, 4);
+    dog.x += dog.v * s * dt;
+    dog.step += (Math.abs(dog.v) * dt) / 0.97;
+    dog.go = ease(dog.go, clamp(Math.abs(dog.v) * 2.2), 6);
+    if (Math.abs(d) > s * 0.5 && far) dog.face = Math.sign(d);
+    dog.turn = ease(dog.turn, dog.face, 7);
   }
   if (blast.fuse >= 0) {
     blast.fuse += dt;
@@ -164,7 +165,7 @@ function move(dt) {
   door.k = ease(door.k, on(5) || pinned ? door.want : 0.1, 2.2);
   coat.arm = ease(coat.arm, hand.live ? clamp((H * 0.5 - hand.y) / H, -0.5, 0.5) * 0.22 : 0, 3);
 }
-const cats = () => (slim ? 0.3 : 0.36) * (font.sy + font.f) * 0.82;
+const dogs = () => (slim ? 0.3 : 0.36) * (font.sy + font.f) * 0.82;
 function draw() {
   const y = scrollY,
     items = [],
@@ -225,10 +226,10 @@ function draw() {
       flat(S.put(sh, 10 + 30 * a, 16 + 44 * a), [0.1, 0.06, 0.12, 0.2 * (1 - a / 1.7)], { within: w });
       flat(sh, dark(SHEET[0], 0.93), { within: w });
     }
-    const s = cats();
+    const s = dogs();
     add(
       0,
-      S.put(S.cat({ step: cat.step, go: cat.go, t, look: 0 }), cat.x, font.floor - y + 3, s, 0, cat.turn, s),
+      S.put(C.fetch({ step: dog.step, go: dog.go, t }), dog.x, font.floor - y + 3, s, 0, dog.turn, s),
       'poppies',
       { within: w, deep: 0.8 },
     );
@@ -458,8 +459,10 @@ function draw() {
     const kn = inner(0.88, 0.95, 0.4, 0.435);
     flat([S.solid(kn)], hex('#ffd9a0'));
     const s = Math.min(h * 0.25, W * 0.2),
-      cx = Math.min(x + w * 1.0 + s * 0.34, W - s * 0.5);
-    add(5, S.put(S.sitting({ t }), cx, foot + 2, s, 0, -1, s), 'poppies', { deep: 0.8 });
+      room = W - (x + w), // to the right of the door
+      cx = Math.min(x + w + s * 0.4, W - s * 0.5);
+    if (room > s * 2.1) add(5, S.put(C.botch({ t, arm: door.k }), x + w + s * 1.5, foot + 2, s, 0, -1, s), 'poppies', { deep: 0.8 });
+    add(5, S.put(C.sitting({ t }), cx, foot + 2, s, 0, -1, s), 'poppies', { deep: 0.8 });
     if (!frames.poppies) {
       frames.poppies = hang({ ...b, cy: foot + y - s * 0.74 }, 5, s * 0.88);
       frames.poppies.mid[0] = cx + s * 0.3;

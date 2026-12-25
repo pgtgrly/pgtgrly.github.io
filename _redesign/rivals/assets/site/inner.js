@@ -2,7 +2,7 @@
 import { Actor, wait, go } from './actor.js';
 import { Stage } from './stage.js';
 import { Line } from './line.js';
-import { fizz } from './props.js';
+import { botch, fetch } from './crew.js';
 import { mix } from './ink.js';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches,
   el = document.querySelector('.band'),
@@ -53,8 +53,10 @@ class Ledge extends Stage {
     this.main.tick(dt);
   }
   behind(x) {
-    const X = this.w * (this.w < 700 ? 0.9 : 0.93);
-    fizz(x, X, this.fy, this.s * 0.62, { t: this.t, look: [-1, -0.3] });
+    const X = this.w * (this.w < 700 ? 0.9 : 0.93),
+      o = { t: this.t, look: [-1, -0.3] };
+    if (this.w > 1000) botch(x, X - 44 * this.s, this.fy, this.s * 0.66, o);
+    fetch(x, X, this.fy, this.s * 0.62, o);
   }
   art(x) {
     x.fillStyle = '#000';

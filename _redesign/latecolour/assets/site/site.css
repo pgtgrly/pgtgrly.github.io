@@ -466,3 +466,25 @@ html:not(.lit) .stop ol {
 .inner .prose a {
   color: var(--link);
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 11px;
+  --exits-side: 897px;
+  --exits-ink: rgb(21, 17, 43);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 6px;
+    --exits-side: 313px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 47px;
+    --exits-side: 14px;
+    --exits-ink: rgb(21, 17, 43);
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  }
+}
+/* end */

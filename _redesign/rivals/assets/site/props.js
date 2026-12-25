@@ -1,7 +1,6 @@
 // Things the cats use. K is the ink and L the paper, whichever side of the line they are on.
 import { TAU, mix, shape, limb, stroke, dab, feather, wet } from './ink.js';
-export const GREY = '#808080',
-  BLUE = '#2f9be6';
+export const GREY = '#808080';
 const both = (x, K, L, w, ...ps) => {
   x.lineJoin = 'round';
   x.strokeStyle = L;
@@ -83,111 +82,6 @@ export const poly = (q) => {
   return p;
 };
 
-// Fizz, the only colour there is. Stands on (cx, cy); s is the size of one unit, and he is 60 units high.
-export function fizz(x, cx, cy, s, { look = [0, 0], t = 0, up = 1, hop = 0, arms = 0, shut = 0 } = {}) {
-  x.save();
-  x.translate(cx, cy - hop * s);
-  x.scale(s, s * up);
-  const a = wet.amp;
-  wet.amp = 0.25;
-  x.lineJoin = 'round';
-  const b = Math.sin(t * 2.2) * 0.5;
-  const wing = (d, u) =>
-      shape([
-        [d * 14, -34 - b],
-        [d * (21 + u * 6), -27 - u * 11 - b],
-        [d * (23 + u * 10), -17 - u * 21 - b],
-        [d * (18 + u * 5), -15 - u * 9],
-        [d * 14, -20],
-      ]),
-    body = shape([
-      [0, -60 - b],
-      [12, -56 - b],
-      [16, -44 - b],
-      [18.5, -24],
-      [15, -5],
-      [0, -2],
-      [-15, -5],
-      [-18.5, -24],
-      [-16, -44 - b],
-      [-12, -56 - b],
-    ]),
-    feet = [-1, 1].map((d) =>
-      shape([
-        [d * 3, -3],
-        [d * 8, -5.4],
-        [d * 14, -2],
-        [d * 13, 0],
-        [d * 4, 0],
-      ]),
-    ),
-    lx = look[0],
-    ly = look[1];
-  x.save();
-  x.globalAlpha = 1;
-  for (const p of [...feet, wing(-1, arms), wing(1, arms), body]) {
-    x.strokeStyle = '#fff';
-    x.lineWidth = 6;
-    x.stroke(p);
-  }
-  x.restore();
-  for (const p of feet) ink2(p, '#000');
-  for (const d of [-1, 1]) ink2(wing(d, arms), BLUE);
-  ink2(body, BLUE);
-  function ink2(p, f) {
-    x.strokeStyle = '#000';
-    x.lineWidth = 2.6;
-    x.stroke(p);
-    x.fillStyle = f;
-    x.fill(p);
-  }
-  x.save();
-  x.clip(body);
-  x.fillStyle = '#fff';
-  x.fill(
-    shape([
-      [lx * 3, -52 - b],
-      [9 + lx * 3, -51 - b],
-      [11 + lx * 3, -42 - b],
-      [9 + lx * 2, -36],
-      [13, -24],
-      [10, -7],
-      [0, -4],
-      [-10, -7],
-      [-13, -24],
-      [-9 + lx * 2, -36],
-      [-11 + lx * 3, -42 - b],
-      [-9 + lx * 3, -51 - b],
-    ]),
-  );
-  x.restore();
-  x.fillStyle = '#000';
-  for (const d of [-1, 1]) {
-    const p = new Path2D();
-    if (shut)
-      stroke(
-        p,
-        [
-          [d * 5.2 + lx * 5 - 2.4, -45.4 - b],
-          [d * 5.2 + lx * 5, -44.6 - b],
-          [d * 5.2 + lx * 5 + 2.4, -45.4 - b],
-        ],
-        1.6,
-        { tip: 0.5 },
-      );
-    else dab(p, d * 5.2 + lx * 5, -45.5 - b + ly * 2.4, 2, 2.7);
-    x.fill(p);
-  }
-  const bk = shape([
-    [lx * 7 - 4, -40.6 - b + ly * 2, 1],
-    [lx * 8, -42.6 - b + ly * 2],
-    [lx * 7 + 4, -40.6 - b + ly * 2, 1],
-    [lx * 9, -36.6 - b + ly * 3, 1],
-  ]);
-  x.fill(bk);
-  wet.amp = a;
-  x.restore();
-}
 const out = (x, K, L, w, p, fill = K) => {
   x.lineJoin = 'round';
   x.strokeStyle = L;

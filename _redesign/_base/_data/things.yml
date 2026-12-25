@@ -168,10 +168,10 @@ links:
   - { name: GitHub, url: "https://github.com/pgtgrly" }
   - { name: LinkedIn, url: "https://in.linkedin.com/in/pranavgarg1997" }
   - { name: X, url: "https://twitter.com/pgtgrly" }
-# the two ways out that every design offers at its top and among its last links: a page with all the versions of this site, and the plain one
+# the two ways out that every design offers at its top and among its last links: a page with all the worlds of this site, and the plain page
 ways:
-  - { name: All versions, url: /versions/ }
-  - { name: Plain version, url: /plain/ }
+  - { name: All worlds, url: /worlds/ }
+  - { name: Plain page, url: /plain/ }
 # The /about/ page: the questions people type, each with an answer that makes sense by itself, because search engines and AI tools quote them one at a time.
 # `list` puts talks, apps, posts or links under the answer, from their own folders.
 about:

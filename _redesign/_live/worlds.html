@@ -1,7 +1,7 @@
 ---
 layout: null
-title: All versions
-description: "The same website, drawn in many ways. Pick one, or take the plain one."
+title: All worlds
+description: "The same website in many different worlds. Pick one, or take the plain page."
 plain: page
 ---
 {%- include content.html -%}
@@ -11,12 +11,12 @@ plain: page
 <head>
 {% include site-head.html %}
 </head>
-<body class="plain versions">
+<body class="plain worlds">
 <main>
   <p class="out"><a href="/">{{ t.name }}</a></p>
-  <h1>All {{ site.data.looks.size }} versions</h1>
+  <h1>All {{ site.data.looks.size }} worlds</h1>
   <p class="lede">The words are the same in all of them. You get a different one each time you visit, or you can pick one here.</p>
-  <p class="out"><a class="go" href="/?look=another">Surprise me</a> <a class="go" href="/plain/">Plain version</a></p>
+  <p class="out"><a class="go" href="/?look=another">Surprise me</a> <a class="go" href="/plain/">Plain page</a></p>
   <ul class="all">{% for n in site.data.looks %}{% capture at %}/looks/{{ n }}/{% endcapture %}{% assign p = site.pages | where: "url", at | first %}
     <li data-name="{{ n }}"><a href="{{ at }}"><img src="/looks/{{ n }}/small.jpg" alt="" width="480" height="252" loading="{% if forloop.index > 6 %}lazy{% else %}eager{% endif %}" decoding="async"><b>{{ p.look.title | default: n }}</b></a>{% if p.look.says %}<p>{{ p.look.says }}</p>{% endif %}</li>{% endfor %}
   </ul>

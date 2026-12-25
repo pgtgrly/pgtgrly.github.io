@@ -1,6 +1,7 @@
 // The studio. Nobody wants the bomb. Three blocks say CAT; the bang makes them CATER, and turns each cat into the other colour.
 import { Scene, Blocks } from './scene.js';
-import { fizz, poly } from './props.js';
+import { botch, fetch } from './crew.js';
+import { poly } from './props.js';
 import { wait, go, jump, all } from './actor.js';
 import { TAU, clamp, mix, stroke, limb } from './ink.js';
 export class Studio extends Scene {
@@ -452,14 +453,14 @@ export class Studio extends Scene {
     if (this.shut > 0) this.shut -= 1 / 24;
     const X = this.tall ? this.w - 44 : this.w * 0.925,
       at = this.ball ? [this.ball.x, this.ball.y] : this.has ? this.hand(this.has) : [this.cx, this.fy - 40];
-    this.fizzAt = [X, this.fy];
+    this.crewAt = X;
     if (!this.tall) this.shade(x, X, this.fy, 22 * this.s * 0.55);
   }
   ahead(x) {
     this.bombs(x);
   }
   over(x) {
-    const X = this.fizzAt[0],
+    const X = this.crewAt,
       y = this.tall ? this.room.y + 44 : this.fy + 26,
       at = this.ball
         ? [this.ball.x, this.ball.y]
@@ -467,12 +468,16 @@ export class Studio extends Scene {
           ? this.hand(this.has)
           : this.bl.a.at(-1)
             ? [this.bl.a.at(-1).x, this.bl.a.at(-1).y - this.u / 2]
-            : [this.cx, y - 40];
-    fizz(x, X, y, this.s * (this.tall ? 0.6 : 0.62), {
-      t: this.t,
-      shut: this.shut > 0,
-      look: [clamp((at[0] - X) / 160, -1, 1), clamp((at[1] - y + 40) / 260, -1, 0.8)],
-    });
+            : [this.cx, y - 40],
+      o = {
+        t: this.t,
+        shut: this.shut > 0,
+        look: [clamp((at[0] - X) / 160, -1, 1), clamp((at[1] - y + 40) / 260, -1, 0.8)],
+        arms: this.ball ? 1 : 0, // up they go while it is in the air
+      },
+      k = this.s * (this.tall ? 0.58 : 0.66);
+    botch(x, X - 44 * k, y - (this.tall ? 0 : 7), k, o);
+    fetch(x, X + 4 * k, y, k, o);
   }
   art(x) {
     if (!this.tall) this.tally(x, this.h * 0.235, 1);

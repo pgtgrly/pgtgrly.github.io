@@ -437,3 +437,17 @@ html.filling:not(.js) .front .bar {
     gap: 1em;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 3px;
+  --exits-side: 16px;
+  --exits-ink: rgb(20, 16, 13);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 3px;
+    --exits-side: 16px;
+  }
+}
+/* end */

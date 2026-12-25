@@ -419,7 +419,7 @@ a {
 }
 
 /* ---- the ways out ----
-   Two small links in the corner of the first screen: all the versions of this site, and the plain one (exits.html).
+   Two small links in the corner of the first screen: all the worlds of this site, and the plain page (exits.html).
    They are part of the page, not fixed on it, so they are gone as soon as someone scrolls. */
 .exits.exits.exits {
   position: absolute;

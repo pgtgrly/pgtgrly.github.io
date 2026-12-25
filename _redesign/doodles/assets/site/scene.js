@@ -6,7 +6,7 @@ import { LIST, Page, Patch, hatching, block, bomb, bang, tile } from './doodles/
 import { portrait, eyes, nose, mouth, tip } from './doodles/cat.js';
 import { nameLines } from './kit/strokes.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
-import { before, tiles } from './words.js';
+import { before, cast, tiles } from './words.js';
 
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -259,7 +259,9 @@ function visit(d, secs) {
         ? 'An '
         : name === 'music'
           ? 'Some '
-          : 'A ') +
+          : /^robot/.test(name)
+            ? (/^robot dog/.test(name) ? cast.dog : cast.robot) + ', a '
+            : 'A ') +
       name +
       '.';
   tag.hidden = false;
@@ -268,7 +270,7 @@ function visit(d, secs) {
 
 /* ---- doodles that get up and walk about ---- */
 const LEGS =
-    /^(cat|penguin|octopus|robot|alien|round|hairy|dinosaur|crab|bird|hedgehog|elephant|rabbit|bear|stick man|ladybird|snail|frog)/,
+    /^(cat|octopus|robot|alien|round|hairy|dinosaur|crab|bird|hedgehog|elephant|rabbit|bear|stick man|ladybird|snail|frog)/,
   free = Array.from({ length: 6 }, () => ({ on: false, wait: 1 + Math.random() * 3 }));
 function stroll(dt) {
   const px = W / cam[2];
@@ -911,7 +913,7 @@ function opening() {
   const v = views[0],
     want = new Uint8Array(MAIN);
   LIST.forEach((d, i) => {
-    if (/^(cat|round fellow|snail|penguin)/.test(d.name) && d.wear >= 0) want[i] = 1;
+    if (/^(cat|round fellow|snail|robot dog)/.test(d.name) && d.wear >= 0) want[i] = 1;
   });
   const d = nearest(want, Math.round(v[0]), Math.round(v[1] - ((v[2] * H) / W) * 0.1), 0, [
     v[0] - 30,

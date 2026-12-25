@@ -15,5 +15,5 @@
   <h2><a href="/blog/">{{ t.say.blog }}</a></h2>
   <ul>{% for p in site.posts limit: 12 %}<li><a href="{{ p.url }}">{{ p.title }}</a>, <time datetime="{{ p.date | date: "%Y-%m-%d" }}">{{ p.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
   <p><a href="/blog/">{{ t.say.posts }}</a></p>
-  <p class="out"><a href="{{ t.resume }}">{{ t.say.resume }}</a>{% for l in t.links %} <a rel="me" href="{{ l.url }}">{{ l.name }}</a>{% endfor %} <a href="/about/">About {{ t.name }}</a> <a href="/versions/">All {{ site.data.looks.size }} versions</a></p>
+  <p class="out"><a href="{{ t.resume }}">{{ t.say.resume }}</a>{% for l in t.links %} <a rel="me" href="{{ l.url }}">{{ l.name }}</a>{% endfor %} <a href="/about/">About {{ t.name }}</a> <a href="/worlds/">All {{ site.data.looks.size }} worlds</a></p>
 </main>

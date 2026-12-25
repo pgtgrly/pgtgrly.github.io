@@ -1,5 +1,5 @@
 title: "Town"
-says: "A small city block seen from above, where the buildings spell my name." # both are for the page with all the versions
+says: "A small city block seen from above, where the buildings spell my name." # both are for the page with all the worlds
 kit: true
 early: js
 theme_color: "#2b2622"

@@ -24,7 +24,7 @@ layout: null
     <div class="copy" data-card>
       <h2 id="h-s">{{ t.studio.name }}</h2>
       <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
-      <p>{{ t.studio.about }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>

@@ -359,3 +359,18 @@ html:not(.deep) .inner .nav {
   letter-spacing: -0.02em;
   line-height: 1.05;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 3px;
+  --exits-side: 16px;
+  --exits-ink: rgb(20, 16, 13);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 251px;
+    --exits-side: 65px;
+    --exits-ink: rgb(29, 23, 18);
+  }
+}
+/* end */

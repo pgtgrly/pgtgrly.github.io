@@ -43,16 +43,16 @@ To check that nothing is left behind, this changes every line, adds a post and a
 
     _redesign/_tools/assemble.py /tmp/site && _redesign/_tools/check-words.py /tmp/site
 
-## Changing between versions
+## Changing between worlds
 
 Nothing is fixed on the screen. Every design has the same two links in two places: small, at the top of its first screen, where they scroll away with it, and among the links at its end.
 
-- **All versions** opens `/versions/`: a picture of each design with a line about it, **Surprise me** for another one, and a mark on the ones you've seen.
-- **Plain version** opens `/plain/`: the whole site on one orange page, with no pictures and nothing moving.
+- **All worlds** opens `/worlds/`: a picture of each design with a line about it, **Surprise me** for another one, and a mark on the ones you've seen.
+- **Plain page** opens `/plain/`: the whole site on one orange page, with no pictures and nothing moving.
 
 A choice lasts for that visit, on the blog too. Half an hour after someone was last here, the next visit gets a new design again.
 
-The names of the two links are in `content/site.yml` under `ways:`. The picture on `/versions/` is made from the design's `og.jpg`, and its title and line are the first two lines of its `_data/look.yml`. Where the links stand in a design, and their ink, are the `--exits-…` lines at the end of its `site.css`.
+The names of the two links are in `content/site.yml` under `ways:`. The picture on `/worlds/` is made from the design's `og.jpg`, and its title and line are the first two lines of its `_data/look.yml`. Where the links stand in a design, and their ink, are the `--exits-…` lines at the end of its `site.css`.
 
 ## Being found
 
@@ -86,7 +86,7 @@ The site keeps using the property you have. Each visit counts once, under the de
 | `scroll_depth` | How far down people got: 25, 50, 75, 100 |
 | `select_content` | A link they followed. The type is post, app, page or outside |
 | `app_shown` | They moved on to another app |
-| `pick_version` | They changed version themselves: which design they chose, or `another`, `plain` or `all` |
+| `pick_world` | They changed world themselves: which design they chose, or `another`, `plain` or `all` |
 | `press`, `touch_scene` | They used a button, or touched the picture |
 | `settled`, `speed` | How long the picture took to run smoothly, in milliseconds, and its frames a second |
 | `exception`, `picture_lost` | Something broke, or the browser couldn't draw the picture |
@@ -97,7 +97,7 @@ Nothing anyone types is sent. To rest a design that runs badly, take its line ou
 
     _redesign/_tools/apply.sh
 
-This puts the whole thing in your working copy: `content/`, `looks/`, and new versions of the front page, the blog, the post layout and the 404 page. It doesn't commit or push. Look at `git status`, and commit when you're happy. The site goes live when that reaches `master`. The script won't run if you have other uncommitted changes, so undoing it is simple, and it prints how.
+This puts the whole thing in your working copy: `content/`, `looks/`, and new copies of the front page, the blog, the post layout and the 404 page. It doesn't commit or push. Look at `git status`, and commit when you're happy. The site goes live when that reaches `master`. The script won't run if you have other uncommitted changes, so undoing it is simple, and it prints how.
 
 Your posts move from `_posts/` to `content/_posts/` and keep their addresses. The app pages, the studio pages and the résumé stay as they are.
 

@@ -75,7 +75,7 @@ for f in ('_layouts/post.html', 'blog/index.html', '404.html'):
     s = words(read(f'{B}/{f}')); assert '{% include inner-top.html %}' in s and '{% include inner-end.html %}' in s
     put(f, s.replace('{% include inner-top.html %}', '<script>putLook(0)</script>').replace('{% include inner-end.html %}', '<script>putLook(1)</script>'))
 for f in ('front.html', 'about-data.html'): put('_includes/' + f, read(f'{LIVE}/{f}'))
-for f in ('plain', 'versions', 'about'): put(f + '/index.html', read(f'{LIVE}/{f}.html')) # pages of their own, always in the plain look
+for f in ('plain', 'worlds', 'about'): put(f + '/index.html', read(f'{LIVE}/{f}.html')) # pages of their own, always in the plain look
 had = read(f'{OUT}/llms.txt') if os.path.exists(f'{OUT}/llms.txt') else '' # what the site already told AI tools about the apps stays, below the new part
 for f in ('index.html', 'robots.txt', 'llms.txt', 'llms-full.txt'): put(f, read(f'{LIVE}/{f}'))
 if '\n## ' in had: put('llms.txt', read(f'{LIVE}/llms.txt').rstrip('\n') + '\n\n## ' + had.split('\n## ', 1)[1].replace('\n## Optional', '\n## More apps'))

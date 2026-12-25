@@ -471,3 +471,31 @@
     white-space: nowrap;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 11px;
+  --exits-side: 544px;
+  --exits-ink: rgb(243, 246, 246);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 8px;
+    --exits-side: 314px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 29px;
+    --exits-side: 179px;
+    --exits-ink: rgb(243, 246, 246);
+    --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 29px;
+    --exits-side: 147px;
+  }
+}
+/* end */

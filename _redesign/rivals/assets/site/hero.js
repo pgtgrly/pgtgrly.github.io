@@ -2,7 +2,8 @@
 import { Stage } from './stage.js';
 import { Line } from './line.js';
 import { glyph, row } from './letters.js';
-import { bomb, fizz } from './props.js';
+import { fetch } from './crew.js';
+import { bomb } from './props.js';
 import { wait, go, jump, all } from './actor.js';
 import { clamp, mix, smooth, limb, stroke } from './ink.js';
 export class Hero extends Stage {
@@ -296,7 +297,7 @@ export class Hero extends Stage {
       b = this.ball,
       G = this.letters.at(-1),
       at = b ? [b.x, b.y] : [this.cx, this.y];
-    fizz(x, f.x, f.y + (G.hop || 0), this.s * (this.tall ? 0.62 : 0.5), {
+    fetch(x, f.x, f.y + (G.hop || 0), this.s * (this.tall ? 0.62 : 0.5), {
       t: this.t,
       look: [clamp((at[0] - f.x) / 200, -1, 1), clamp((at[1] - f.y) / 200, -0.6, 1)],
     });

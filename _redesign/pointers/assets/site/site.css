@@ -304,3 +304,26 @@ html:not(.deep) .intro h1 {
   letter-spacing: -0.028em;
   line-height: 1.05;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 0px;
+  --exits-side: 990px;
+  --exits-ink: rgb(255, 250, 240);
+  --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 3px;
+    --exits-side: 16px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 13px;
+    --exits-side: 16px;
+    --exits-ink: rgb(20, 16, 13);
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  }
+}
+/* end */
