@@ -56,7 +56,9 @@ export function draw() {
         w = v * (1 + 0.55 * v * (1 - v));
       if (v > 0.02) j === 2 ? studio(w) : below(stage, j, w, S);
     }
-    const p = S.u / Math.max(1, LAST),
+    // the snail is as far along as the reader, but dawdles before the studio: the arrows of its apps are just ahead
+    const wait = state.L.tall ? 0 : 0.1 * smooth(0, 1, 1 - Math.abs(S.u - 2)),
+      p = S.u / Math.max(1, LAST) - wait,
       k = state.L.turf * 0.3,
       x0 = (state.L.short ? state.L.bas.x0 : state.L.box[0]) + 130 * k,
       x1 = (state.L.short ? state.L.bas.x1 : state.L.box[2]) - 130 * k;
