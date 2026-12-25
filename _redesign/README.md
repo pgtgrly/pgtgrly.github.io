@@ -1,30 +1,30 @@
 # Redesigns for pranavgarg.in
 
-83 complete designs for this site, made so that each visit gets a different one. None of it is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published until you put it in place.
+90 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. None of it is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published until you put it in place.
 
 ## See it
 
-    _redesign/_tools/preview.sh          every design, one per visit
+    _redesign/_tools/preview.sh          every world, one per visit
     _redesign/_tools/preview.sh blink    just that one
 
 Then open <http://localhost:4000>. It builds in a temporary folder and leaves this repo alone. You need Python 3, Ruby and Bundler; the first run fetches the gems.
 
-While previewing, or on the live site later, add `?look=blink` to the front page to ask for one design. Add `?still` to see a page at rest, with its opening animation finished.
+While previewing, or on the live site later, add `?look=blink` to the front page to ask for one world. Add `?still` to see a page at rest, with its opening animation finished.
 
 ## Change what it says
 
-All the words are in one place, and every design reads them from there. Once the site is in place that is `content/`; until then it is `_redesign/_content/`.
+All the words are in one place, and every world reads them from there. Once the site is in place that is `content/`; until then it is `_redesign/_content/`.
 
 | What | Where |
 |---|---|
 | Name, bio, job, links, the studio, the wording of shared links | `content/site.yml` |
 | Blog posts | `content/_posts/`, one file each, named `YYYY-MM-DD-title.md` |
 | Talks | `content/_talks/`, one file each. The newest comes first |
-| Apps | `content/_apps/`, one file each. Every design shows them all, and people move between them |
+| Apps | `content/_apps/`, one file each. Every world shows them all, and people move between them |
 | Which app comes first | `studio: featured:` in `site.yml`, the name of its file |
-| Which designs are in rotation | `content/looks.yml`, one name per line |
+| Which worlds are in rotation | `content/looks.yml`, one name per line |
 
-Edit, commit, push. GitHub Pages rebuilds and every design has the change. There is nothing to run.
+Edit, commit, push. GitHub Pages rebuilds and every world has the change. There is nothing to run.
 
 ### Apps
 
@@ -32,12 +32,12 @@ Edit, commit, push. GitHub Pages rebuilds and every design has the change. There
 - **Feature another:** put its file name in `studio: featured:`.
 - **Leave one out:** add `show: false` to its file. Lexora has that now.
 - **When Word Game Pop comes out:** change `intro`, `when` and `link` in `content/_apps/word-game-pop.md`.
-- `mark` is the app's picture: one outline on a square of 100 by 100, as in SVG. Each design makes it out of its own material.
-- `spell` is for a word game: pairs of words, a short one that grows into a longer one. Each design builds one pair in its scene. `guest: fizz` brings Fizz the penguin along. An app without them simply doesn't have those parts.
+- `mark` is the app's picture: one outline on a square of 100 by 100, as in SVG. Each world makes it out of its own material.
+- `spell` is for a word game: pairs of words, a short one that grows into a longer one. Each world builds one pair in its scene. `guest: fizz` brings Fizz the penguin along. An app without them simply doesn't have those parts.
 
-The studio's robot and dog are Botch and Fetch. To rename them, change `cast` in `site.yml`.
+The studio's robot and dog are Botch and Fetch. They belong to the studio, so they're in every world, drawn the way that world is drawn, and they stay when the apps change. To rename them, change `cast` in `site.yml`.
 
-The big letters of your name are part of each picture, so they don't come from there. Lines about a design's own scene, like "Tap the bomb", are in that design's `index.html`.
+The big letters of your name are part of each picture, so they don't come from there. Lines about a world's own scene, like "Tap the bomb", are in that world's `index.html`. They're set apart on the page, small and with a sign in front, so nobody takes them for your words.
 
 To check that nothing is left behind, this changes every line, adds a post and a talk, builds the site and lists anything that still says the old thing:
 
@@ -45,25 +45,25 @@ To check that nothing is left behind, this changes every line, adds a post and a
 
 ## Changing between worlds
 
-Nothing is fixed on the screen. Every design has the same two links in two places: small, at the top of its first screen, where they scroll away with it, and among the links at its end.
+Nothing is fixed on the screen. Every world has the same two links in two places: small, at the top of its first screen, where they scroll away with it, and among the links at its end.
 
-- **All worlds** opens `/worlds/`: a picture of each design with a line about it, **Surprise me** for another one, and a mark on the ones you've seen.
+- **All worlds** opens `/worlds/`: a picture of each world with a line about it, **Surprise me** for another one, and a mark on the ones you've seen.
 - **Plain page** opens `/plain/`: the whole site on one orange page, with no pictures and nothing moving.
 
-A choice lasts for that visit, on the blog too. Half an hour after someone was last here, the next visit gets a new design again.
+A choice lasts for that visit, on the blog too. Half an hour after someone was last here, the next visit gets a new world again.
 
-The names of the two links are in `content/site.yml` under `ways:`. The picture on `/worlds/` is made from the design's `og.jpg`, and its title and line are the first two lines of its `_data/look.yml`. Where the links stand in a design, and their ink, are the `--exits-…` lines at the end of its `site.css`.
+The names of the two links are in `content/site.yml` under `ways:`. The picture on `/worlds/` is made from the world's `og.jpg`, and its title and line are the first two lines of its `_data/look.yml`. Where the links stand in a world, and their ink, are the `--exits-…` lines at the end of its `site.css`.
 
 ## Being found
 
 When someone searches for your name, this is what the site does about it:
 
-- The front page is one page with one address. Search engines get it with your words on it and are never sent on to a design, and every design names the front page as its original. So the designs add up to one page instead of competing with each other.
+- The front page is one page with one address. Search engines get it with your words on it and are never sent on to a world, and every world names the front page as its original. So the worlds add up to one page instead of competing with each other.
 - Your name comes first in the title, then what you do. Both are in `site.yml` under `search:`, with the description under `summary:`.
 - Each page carries data that says who you are, what you do, that you founded the studio, which GitHub, LinkedIn and X accounts are yours, and that you wrote each post.
 - Old addresses pass their credit on to the new ones. The sitemap lists only pages whose home is here, so not the app pages that now live at damagedcronjob.com.
 - `/about/` answers the questions people type or ask an assistant, such as “Who is Pranav Garg?”, each in a sentence or two that makes sense by itself. The answers are in `site.yml` under `about:`. Keep them short and true, and change them when your job changes.
-- ChatGPT, Claude, Perplexity and the others get the plain words too when they open your site for someone, not a design. `robots.txt` names them and lets them in.
+- ChatGPT, Claude, Perplexity and the others get the plain words too when they open your site for someone, not a world. `robots.txt` names them and lets them in.
 - `llms.txt` is a short list of your pages for AI tools, and `llms-full.txt` has the text of every post. Both follow `content/`. Google says it doesn't use such files; they cost nothing, and some assistants read them.
 
 What only you can do, most useful first:
@@ -78,20 +78,20 @@ Nobody can promise first place. Other people have your name, and Google decides.
 
 ## What Google Analytics gets
 
-The site keeps using the property you have. Each visit counts once, under the design that visitor got.
+The site keeps using the property you have. Each visit counts once, under the world that visitor got.
 
 | In Analytics | What it is |
 |---|---|
-| Content group | The design. Compare designs with it |
+| Content group | The world. Compare worlds with it |
 | `scroll_depth` | How far down people got: 25, 50, 75, 100 |
 | `select_content` | A link they followed. The type is post, app, page or outside |
 | `app_shown` | They moved on to another app |
-| `pick_world` | They changed world themselves: which design they chose, or `another`, `plain` or `all` |
+| `pick_world` | They changed world themselves: which one they chose, or `another`, `plain` or `all` |
 | `press`, `touch_scene` | They used a button, or touched the picture |
 | `settled`, `speed` | How long the picture took to run smoothly, in milliseconds, and its frames a second |
 | `exception`, `picture_lost` | Something broke, or the browser couldn't draw the picture |
 
-Nothing anyone types is sent. To rest a design that runs badly, take its line out of `content/looks.yml`.
+Nothing anyone types is sent. To rest a world that runs badly, take its line out of `content/looks.yml`.
 
 ## Put it in place
 
@@ -101,17 +101,37 @@ This puts the whole thing in your working copy: `content/`, `looks/`, and new co
 
 Your posts move from `_posts/` to `content/_posts/` and keep their addresses. The app pages, the studio pages and the résumé stay as they are.
 
-If you change a design in `_redesign/` afterwards, run it again. It never overwrites `content/`.
+If you change a world in `_redesign/` afterwards, run it again. It never overwrites `content/`.
 
 ## How a visit works
 
-- The front page picks a design the visitor hasn't had yet, and starts over when they have seen them all. The address stays `pranavgarg.in`.
-- The blog, the posts and the 404 page wear the same design until half an hour has passed without a page. Reloading doesn't change it.
+- The front page picks a world the visitor hasn't had yet, and starts over when they have seen them all. The address stays `pranavgarg.in`.
+- The blog, the posts and the 404 page wear the same world until half an hour has passed without a page. Reloading doesn't change it.
 - What someone has seen is kept in their own browser and nowhere else.
-- Each design also has its own address, such as `pranavgarg.in/looks/blink/`, for sharing that one.
+- Each world also has its own address, such as `pranavgarg.in/looks/blink/`, for sharing that one.
 - Search engines, link previews and people without JavaScript get a plain front page with all the same words.
 
-## The designs
+## What a world is made of
+
+A world is one folder in `_redesign/`. It's laid over two shared ones, so it only holds what is its own.
+
+| Folder | What's in it |
+|---|---|
+| `_base/` | What every world shares: the page heads, the words, the studio's apps and how they change, the music, Analytics, the two links |
+| `_kit/` | Tools for drawing: Botch and Fetch, shapes, light, letters. A world asks for it with `kit: true` |
+| `yarn/` and the others | One world each: `index.html`, its scene in `assets/site/`, its typeface in `assets/site/type/`, its tune in `tune.js` |
+
+`_data/look.yml` in each world says who it is: its title and line for `/worlds/`, the colour of the browser's bar, the picture's description, which word pair it builds, how its apps change (`apps:`), what plays its music (`music:`) and which typeface loads first (`type:`).
+
+- **Rest a world:** take its line out of `content/looks.yml`. Its own address keeps working.
+- **Remove one for good:** delete its folder here and run `apply.sh` again.
+- **Add one:** copy a folder that comes close, change `look.yml`, and draw something else. Run `_redesign/_tools/preview.sh <name>`.
+- **Sound and music:** the instruments are in `_base/assets/site/sound/voices.js`, and `score.js` plays them from a tune written as chords and notes. In `look.yml`, `music: along` starts the tune with the world's own sound button. `music: alone` gives a world without one a **Sound on** button next to the two links.
+- **Botch and Fetch:** `_kit/assets/site/kit/mascot.js` has them in the round, with joints and poses. A world passes its own material, or its own pieces, and every pose still works. `mascot-flat.js` draws them flat, and `mascot-sdf.js` is for worlds drawn in a shader.
+- **Typefaces:** every world has its own. Many of the big letters were drawn for one world only. The text faces are free ones, kept in the world's folder with their licence, so nothing is fetched from anybody else.
+- **Checks:** run `npm install` once in `_redesign/`, then `npm run check`. `npm run format` tidies the layout of the code.
+
+## The worlds
 
 | Name | What it is | What a visitor can do |
 |---|---|---|
@@ -178,7 +198,7 @@ If you change a design in `_redesign/` afterwards, run it again. It never overwr
 | `air` | An empty page photographed so that the air itself shows. The name is warm wire, and all you see is the heat climbing off it. | Your pointer is a warm hand. Tap to snap your fingers, set off the bomb, switch on the colour filter. |
 | `unseen` | Six flat printed plates. The name, the glow, the turning wheels and the colours are all made by your own eye. | Press Prove it on each one and watch the picture vanish. Stare at the dot for fifteen seconds. |
 | `kitchen` | A photographed kitchen table that really cooks. The name is poured as batter and browns in the pan. | Flip the pancakes, light the chive, stir the soup, ring the bell. |
-| `cutthrough` | Flat coloured paper with shapes cut out of it, and a whole place behind every shape. The cat is a field of poppies. The teapot is a storm at sea. | Put your head through the name, light the bomb, pour the storm, put the two heads together. |
+| `cutthrough` | Flat coloured paper with shapes cut out of it, and a whole place behind every shape. The teapot is a storm at sea. | Put your head through the name, light the bomb, pour the storm, put the two heads together. |
 | `pour` | A dark room, one red, and shapes you only see because something thick is running over them. | Hold anywhere and it pours. Take CAT, or wait. |
 | `erased` | One sheet of charcoal that is never swapped for a clean one. Everything that moves is rubbed out and drawn again, and the paper remembers. | Rub to find what was there before, draw on it, light the bomb, and keep your sheet at the end. |
 | `walkers` | Jelly letters with muscles that have never walked. They work it out in your browser, by trying and falling over. | Watch the name get better. Pick a letter up. Make them forget. Give them ice, steps or the moon. |
@@ -198,11 +218,18 @@ If you change a design in `_redesign/` afterwards, run it again. It never overwr
 | `exhibit` | You are the thing in the glass case. | Move to gather a crowd, keep still to lose it, knock on the glass, ride through five halls. |
 | `insideout` | A ball of cloth that turns itself inside out, through itself, with no cut and no crease. | Scroll to turn it, drag to spin it, sew a thread round it, go inside, set off the bomb. |
 | `overworld` | A 16-bit island map and its levels, played as Fetch the robot dog, carrying Botch’s lamp. | Walk the map, enter a place, dig, bark, race the fuse. |
+| `daemons` | A first-person level from the early 90s, drawn by its own little renderer. Its map spells the name. | Scroll and it walks itself, or take over with the arrow keys or your thumbs. |
+| `mainframe` | The inside of a computer as 90s films imagined it, a night city of glass towers. | Search every post by flying to it, repaint the city, light the fuse, wake Fetch. |
+| `kabuto` | A dark room, one flame, and the name laced in silk into a suit of armour. | Carry the light, pull a cord, blow out the candle, type Botch or Fetch to call them. |
+| `outbreak` | An old computer whose loose windows write the name with their trails. It’s only a picture, and there’s a button to clean it up. | Drag a window, set off the bomb, let it out of the jar. |
+| `petrichor` | Rain on a dry stone floor brings up a pattern nobody could see before. | Pour water, search the marks, turn the stones, wake the tortoise. |
+| `wok` | Noodles and an omelette cooked at a night stall in slow motion, with the name thrown out of the pan as noodles. | Pull a letter apart with chopsticks, pour in an egg, cut the omelette open, toss the wok, light the dumpling. |
+| `tether` | A hand-painted platform game about a robot and a dog on one lead. | Scroll to watch them rebuild the name, or press an arrow key and play it yourself. |
 
 ## Good to know
 
 - Everything you see is drawn by code: pictures, lettering, textures and sound. The one outside piece is [three.js](https://threejs.org) (MIT), cut down to what's used, in `_kit/`. The studio's mark is the real one from damagedcronjob.com.
 - Sound never plays until someone asks for it.
-- With reduced motion on, every design is a still page. Without WebGL it is a plain page with all the words.
-- The designs were tested in Chromium on desktop and phone sizes, without a graphics card. They haven't been tried in Safari, in Firefox, on a real phone, or listened to.
+- With reduced motion on, every world is a still page. Without WebGL it is a plain page with all the words.
+- The worlds were tested in Chromium on desktop and phone sizes, without a graphics card. They haven't been tried in Safari, in Firefox, on a real phone, or listened to.
 - Studio wording comes from damagedcronjob.com. Word Game Pop is always part of the studio's section, never a section of its own.

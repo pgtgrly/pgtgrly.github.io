@@ -1,7 +1,7 @@
 {
   "name": "redesign",
   "private": true,
-  "description": "Keeps the designs readable. The site itself needs none of this: it is plain files that Jekyll copies.",
+  "description": "Keeps the worlds readable. The site itself needs none of this: it is plain files that Jekyll copies.",
   "type": "module",
   "scripts": {
     "format": "prettier --write \"**/*.{js,css}\"",
