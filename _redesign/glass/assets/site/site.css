@@ -215,7 +215,8 @@ body {
   outline: 3px solid #1f49c8;
   outline-offset: 3px;
 }
-.flat {
+.flat,
+.flat span {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -236,7 +237,7 @@ body {
   color: #10204e;
   outline: 3px solid #07070c;
 }
-.flat b:nth-of-type(n + 4) {
+.flat .late {
   background: linear-gradient(150deg, #ffd873, #f2a91e);
 }
 .lit .flat {
@@ -247,6 +248,9 @@ body {
     width: 4.4rem;
     height: 4.4rem;
     margin-right: 0.2rem;
+  }
+  .flat span {
+    min-width: 0;
   }
   .flat b {
     flex: 0 1 2.1rem;
@@ -363,6 +367,17 @@ body {
   text-align: center;
   text-wrap: balance;
   opacity: 0;
+}
+.lit .apps-nav {
+  justify-content: center;
+}
+/* more than a slab can hold: it scrolls */
+.lit .slab .text.long {
+  justify-content: safe center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #7a0f1c transparent;
 }
 .lit .slab.on .text {
   pointer-events: auto;
@@ -752,6 +767,7 @@ body {
   --exits-top: 3px;
   --exits-side: 16px;
   --exits-ink: rgb(255, 250, 240);
+  --exits-halo: 0 0 4px #000, 0 0 10px rgb(0 0 0 / 0.8);
 }
 @media (max-width: 40rem) {
   :root {

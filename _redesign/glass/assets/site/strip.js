@@ -1,5 +1,8 @@
 // The other pages: one long light of the same glass, and what it throws on the paper. Drawn once; a tap gives a pane another colour.
-import { Cartoon, SHELF } from './cartoon.js';
+import { Cartoon } from './drawing/cartoon.js';
+import { find } from './drawing/panes.js';
+import { PICTURES } from './drawing/pictures.js';
+import { SHELF } from './drawing/shelf.js';
 import { clamp } from './kit/shape.js';
 
 const band = document.querySelector('.band'),
@@ -98,14 +101,12 @@ function make() {
       tall: W < 8,
       sun: [-W * 0.27, 0.15],
       far: W * 0.82,
-      slabs: [],
-      eyes: [],
-      scene: null,
       open: [{ kind: 'name', word, pts, at: [-half, 0, W, H], y0: -9 }],
     },
     px,
+    PICTURES,
   );
-  car.find();
+  find(car);
   cv.width = car.w;
   cv.height = car.h;
   ctx = cv.getContext('2d');
@@ -137,7 +138,7 @@ if (cv && cv.getContext) {
     P.jar = ((P.jar ?? P.id) + 1) % JARS.length;
     P.c = JARS[P.jar];
     P.rgb = SHELF[P.c].slice();
-    const { k, h, p } = car,
+    const { k, h, plan: p } = car,
       [a, b, c, d] = P.box;
     paint(
       Math.floor((a + p.half) * k) - 6,

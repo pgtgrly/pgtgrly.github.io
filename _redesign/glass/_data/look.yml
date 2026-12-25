@@ -3,7 +3,7 @@ says: "One great stained-glass window in a dark stone hall." # both are for the 
 kit: true
 theme_color: "#07070c"
 og_alt: "A great stained-glass window seen from inside a dark stone hall. The name Pranav Garg is leaded into it, and its colours lie across the floor."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 32 # which of the game’s word pairs it shows
 apps: swing # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [federo-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [kit/three.min, kit/look, kit/shape, kit/nature, kit/geo, apps, words, changes, faces, sound/sound, sound/voices, sound/theory, tune, sound/score, page, world, drawing/cartoon, drawing/letters, drawing/shelf, drawing/panes, drawing/pictures, drawing/plan, drawing/emblems, drawing/scene, marks, hall/light, hall/hall, hall/matter, hall/stone, hall/oak, hall/dust, window/window, window/sheet, window/shaders, window/loose, crew/crew, crew/figure, crew/actor, crew/mesh, crew/sheet, crew/botch, crew/fetch, studio, window/chips, sky/hours, sky/daylight, sky/weather, sky/birds, view/camera, view/slabs, hands, keys, bench, stops] # asked for all at once

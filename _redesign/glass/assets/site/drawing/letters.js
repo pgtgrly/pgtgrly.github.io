@@ -1,4 +1,4 @@
-// The signwriter's letters: a centre line, a flat brush, and a flick at the end of every stroke. The words on the page use a font made from the same drawing (_src/font.js).
+// The signwriter’s letters: a centre line, a flat brush, and a flick at the end of every stroke.
 const TAU = Math.PI * 2;
 const O = 'M6.8 6.6A3.4 3.4 0 1 1 0 6.6A3.4 3.4 0 1 1 6.8 6.6',
   OO = 'M9.4 5A4.7 5 0 1 1 0 5A4.7 5 0 1 1 9.4 5';
@@ -332,5 +332,3 @@ export const step = (s, i, half) =>
       : half * 2.02 + 0.75 + (POST_R.includes(s[i]) ? 0.75 : 0) + (POST_L.includes(s[i + 1]) ? 0.75 : 0),
   span = (s, half) =>
     [...s].reduce((n, q, i) => n + (GL[q] || GL[' '])[0] + (i < s.length - 1 ? step(s, i, half) : 0), 0);
-
-/* ---------- the same letters as a font, built in memory, for all the ordinary text ---------- */
