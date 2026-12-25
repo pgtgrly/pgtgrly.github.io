@@ -509,4 +509,11 @@ html:not(.js) .inner .mast {
     --exits-side: 73px;
   }
 }
+/* a phone held sideways: under the menu, on the bare wall */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 46px;
+    --exits-side: calc(100vw - 172px);
+  }
+}
 /* end */
