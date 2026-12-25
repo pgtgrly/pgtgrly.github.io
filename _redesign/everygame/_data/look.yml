@@ -6,3 +6,4 @@ og_alt: "One room cut into ten upright strips, each drawn by a newer game machin
 pair: 78 # which of the game’s word pairs it shows
 apps: pixels # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [now.woff2] # its own typefaces: type.css has the others
+modules: [main, ages, apps, hands, marks, place, plain, players, rally, sheets, shelf, show, sound/sound, stage, tune, words, changes, sound/voices, sound/theory, sound/score]
