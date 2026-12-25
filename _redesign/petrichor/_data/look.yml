@@ -1,0 +1,8 @@
+title: "Rain on stone"
+says: "Rain falls on a dry stone floor. Whatever is waxed stays pale, so the water brings up my name and a few drawings." # both are for the page with all the versions
+kit: true
+theme_color: "#b99a75"
+og_alt: "Rain darkening a sandstone floor, and the name Pranav Garg staying pale and dry in it."
+pair: 82 # which of the game’s word pairs it shows
+type: [forum-400.woff2, quattrocento-400.woff2]
+apps: soak
