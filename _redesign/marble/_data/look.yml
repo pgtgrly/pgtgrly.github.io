@@ -4,6 +4,6 @@ kit: true
 theme_color: "#0c2b29"
 og_alt: "The name Pranav Garg bent out of steel rails on a dark green workshop wall, with glass marbles racing through the letters."
 pair: 48 # which of the game’s word pairs it shows
-apps: soak # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
+apps: flip # how one of the studio’s apps gives way to the next when the scene does not do it itself: see _base/assets/site/changes.js
 type: [signika.woff2, bree-serif-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [scene, shared, play, tune, faces, words, apps, marks, run/track, run/letters, run/lay, run/mini, run/rails, run/marbles, run/loose, run/glass, room/stuff, room/tools, room/wall, room/workshop, stops/gate, stops/post, stops/shelf, stops/word, stops/bells, stops/bomb, stops/smoke, stops/board, stops/showing, stops/wheel, stops/beams, stops/funnel, stops/lift, crew/crew, crew/botch, crew/fetch, crew/wood, view/camera, view/signs, sound/sound, kit/three.min, kit/world, kit/look, kit/geo, kit/shape, kit/studio, kit/mascot] # asked for all at once by the front page

@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/track.js"><link rel="modulepreload" href="/assets/site/glass.js"><link rel="modulepreload" href="/assets/site/loose.js"><link rel="modulepreload" href="/assets/site/sound.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/kit/world.js"><link rel="modulepreload" href="/assets/site/kit/look.js">
+{% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
@@ -25,7 +25,7 @@ layout: null
   </div></section>
   <section class="stop" data-stop="studio" aria-labelledby="h-studio"><div class="sign orange" data-at="2" data-plate="orange">
     <h2 id="h-studio" class="studio">{{ t.studio.name }}</h2>
-    <p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    <p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p><p class="aside">Tap {{ cast.robot }} for one more marble.</p>
   </div>{% if game %}<div class="sign ice" data-at="2" data-plate="ice" data-spot="hung">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}</section>
@@ -42,7 +42,7 @@ layout: null
   <h2>That’s the bottom</h2><p class="aside look">The lift takes the marbles back up. You can go with them.</p>
   <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p><p class="go"><a href="#top">Back to the top</a></p></div>
 </footer>
-<p class="keys"><button type="button" data-do="ride" aria-pressed="false">Ride a marble</button><button type="button" data-do="gate">Shut the gate</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></p>
+<p class="keys"><button type="button" data-do="ride" aria-pressed="false">Ride a marble</button><button type="button" data-do="gate">Shut the gate</button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>

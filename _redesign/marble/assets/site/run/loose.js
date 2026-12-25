@@ -1,5 +1,5 @@
 // Marbles that have come off the rails: they fall, knock into each other, roll along the wires and bounce off the signs.
-import { rng } from './kit/shape.js';
+import { rng } from '../kit/shape.js';
 export class Loose {
   constructor(n, wires, boxes, { wall, front, r }) {
     this.n = n;

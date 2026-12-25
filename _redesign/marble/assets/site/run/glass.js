@@ -1,5 +1,5 @@
 // Glass marbles. Each one is worked out per pixel: light bends in, passes the coloured glass inside, and bends out again.
-import * as T from './kit/three.min.js';
+import * as T from '../kit/three.min.js';
 
 // the workshop as light sees it: a tall window up on the left behind the camera, a lamp on the right, a dark green wall ahead. The metal and the glass both look into this room.
 export const ROOM = `uniform float uDay,uLamp;
