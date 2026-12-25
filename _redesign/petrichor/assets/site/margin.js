@@ -17,6 +17,7 @@ let fallen = 0,
   wide = 0,
   most = 0,
   paws = [],
+  damp = 0, // how many of the prints have water round them
   joints = [];
 
 // a drop on sandstone has a ragged edge, because it creeps along the grain
@@ -34,6 +35,12 @@ const rain = () => {
   const y = Math.random() ** 2.1 * HIGH;
   drop(Math.random() * wide, y, 4 + Math.random() ** 2 * 13);
   fallen++;
+  // water creeps up to the wax and stops: one by one the prints get a damp patch to show against
+  const paw = paws[damp];
+  if (paw && fallen > (damp / paws.length) * most * 0.6) {
+    drop(paw[0] + 5 * Math.cos(paw[2]), paw[1] + 5 * Math.sin(paw[2]), 23);
+    damp++;
+  }
 };
 // uneven six-sided slabs: a honeycomb with every corner pushed a little
 function pave() {
@@ -52,25 +59,26 @@ function pave() {
 // one dog, walking across from left to right
 function walk() {
   paws = [];
-  const from = [wide * 0.34, 176],
-    to = [wide + 20, 92],
-    n = Math.round((to[0] - from[0]) / 46),
+  damp = 0;
+  const from = [wide * 0.34, 158],
+    to = [wide + 20, 84],
+    n = Math.round((to[0] - from[0]) / 52),
     turn = Math.atan2(to[1] - from[1], to[0] - from[0]);
   for (let i = 0; i < n; i++) {
     const f = i / n,
       side = i % 2 ? 1 : -1,
       x = mix(from[0], to[0], f),
-      y = mix(from[1], to[1], f) + Math.sin(f * 7) * 12 + side * 11;
+      y = mix(from[1], to[1], f) + Math.sin(f * 7) * 12 + side * 13;
     paws.push([x, y, turn + Math.cos(f * 7) * 0.25]);
   }
 }
 function print([x, y, a]) {
   for (const [p, q, r] of [
-    [0, 0, 6.4],
-    [9.5, -6.6, 2.9],
-    [12, -2.3, 3.1],
-    [12, 2.3, 3.1],
-    [9.5, 6.6, 2.9],
+    [0, 0, 8.4],
+    [12.6, -8.9, 3.9],
+    [16, -3.1, 4.1],
+    [16, 3.1, 4.1],
+    [12.6, 8.9, 3.9],
   ]) {
     stone.beginPath();
     stone.ellipse(
