@@ -339,6 +339,13 @@ main > .part {
 .js .front .end h2 {
   font-size: min(2rem, 5vh);
 }
+.js .front .end .aside {
+  --aside-gap: 0;
+  --aside-mark: #8c2f1f;
+}
+.js .front .end .aside + ul {
+  margin-top: 0.7rem;
+}
 .js .front .end .copy::before {
   content: '';
   position: absolute;
