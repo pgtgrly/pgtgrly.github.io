@@ -508,4 +508,10 @@ html:not(.js) .front .top {
     --exits-side: 55px;
   }
 }
+/* a small phone held sideways: clear of Résumé */
+@media (min-width: 40.01rem) and (max-width: 44rem) and (max-height: 30rem) {
+  :root {
+    --exits-side: 266px;
+  }
+}
 /* end */
