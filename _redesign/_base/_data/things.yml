@@ -147,6 +147,8 @@ studio:
         - [SEA, SEASHELL]
         - [PEA, PEACOCK]
         - [LED, LEDGER]
+        - [ISLE, ISLET]
+        - [WICK, WICKET]
     - slug: magnet-mob
       name: Magnet Mob
       line: "Grow an army through the number gates, then bend the battle with a magnet."

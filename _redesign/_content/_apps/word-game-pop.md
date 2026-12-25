@@ -111,4 +111,6 @@ spell:
   - [SEA, SEASHELL]
   - [PEA, PEACOCK]
   - [LED, LEDGER]
+  - [ISLE, ISLET]
+  - [WICK, WICKET]
 ---
