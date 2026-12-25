@@ -1,5 +1,6 @@
 // carves the room away from the page, one thing at a time; and finds out what each card is looking at
-import { furnish, shell, shade, measure, ROOM } from './things.js';
+import { furnish, shell, shade, measure } from './things.js';
+import { ROOM } from './thing.js';
 let L = null;
 const BUNDLE = 420;
 function bundles(o) {

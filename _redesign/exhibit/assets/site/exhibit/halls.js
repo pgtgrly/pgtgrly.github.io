@@ -239,8 +239,7 @@ export function nave() {
     wall = lin('#a98f6b'),
     pale = lin('#c9b28a'),
     marb = lin('#a88f78'),
-    gold = lin('#b98a3e'),
-    dark = lin('#6d5943');
+    gold = lin('#b98a3e');
   for (let i = 0; i < N; i++) {
     const z = z0 - BAY * (i + 0.5);
     for (const s of [-1, 1]) {

@@ -1,7 +1,7 @@
 // A visitor who can stand, lean, look, reach and blink. Bones are turns about their joints; arms find their own elbows.
 import { gl } from './gl.js';
+import { CAST } from './cast.js';
 import {
-  CAST,
   hand,
   fur,
   FINGERS,
@@ -16,7 +16,7 @@ import {
   EAR,
   EAR2,
   HAT,
-} from './cast.js';
+} from './sewing.js';
 import { skin, clamp, mix, unit, cross, dot, sub } from './clay.js';
 export const Q = {
   one: [0, 0, 0, 1],

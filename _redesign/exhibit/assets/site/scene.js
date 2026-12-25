@@ -848,8 +848,7 @@ function size() {
   return true;
 }
 let dirty = 3,
-  shown = 0,
-  started = false;
+  shown = 0;
 window.world = {
   hold: false,
   A,
@@ -894,7 +893,6 @@ settle(shown);
 render();
 root.classList.add('lit');
 document.title = title + ' ready';
-started = pin === null;
 
 addEventListener('resize', () => {
   if (size()) {
