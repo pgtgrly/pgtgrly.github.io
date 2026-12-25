@@ -3,13 +3,16 @@ import { lantern } from '../art/parts.js';
 import { P } from '../art/paints.js';
 import { Lamps } from '../art/lamps.js';
 import { Sheet, clamp } from '../art/sheet.js';
+import { boulder } from '../art/stone.js';
 import { bridge, bush, island } from './ground.js';
 import { around, home, ORB, pillar } from './home.js';
 import { house } from './houses.js';
 import { jetty, shore } from './jetty.js';
 import { hooks, lanternTree } from './lanterns.js';
 import { stage, wings } from './stage.js';
+import { steps } from './steps.js';
 import { HEAD, tower } from './tower.js';
+import { stream } from './water.js';
 
 const GAP = 76; // sky between two places
 // a long phone has room for more sky: everything stands this much lower in it
@@ -27,23 +30,32 @@ function village(w, X, say) {
   const ground = rows.map((_, i) => first + i * down);
   const starts = rows.map((r, i) => (i === 0 ? (tall ? 4 : 12) : W - r.length * pitch - (tall ? 8 : 18)));
   const houses = [];
+  const lands = [];
   let n = 0;
   rows.forEach((row, i) => {
     const [x0, y] = [X + starts[i], ground[i]];
     const x1 = x0 + row.length * pitch + 4;
-    island(sheet, {
-      x0: x0 - 9,
-      x1: i === rows.length - 1 ? X + W + 4 : x1 + 10,
-      y: y - 1,
-      front: i ? 17 : 12,
-      deep: i ? 64 : 24,
-      seed: 3 + i,
-      wild: 0.8,
-    });
+    lands.push(
+      island(sheet, {
+        x0: x0 - 9,
+        x1: i === rows.length - 1 ? X + W + 4 : x1 + 10,
+        y: y - 1,
+        front: i ? 19 : 14,
+        deep: i ? 64 : 30,
+        seed: 3 + i,
+        wild: 0.8,
+        shelves: i ? 1 : 0,
+      }),
+    );
     row.forEach((letter, k) => houses.push(house(sheet, lamps, letter, n++, Math.round(x0 + k * pitch), y)));
   });
   const last = rows.length - 1;
   lantern(sheet, lamps, X + starts[last] - 4, ground[last] - 14, { post: 10 });
+  // a spring in front of the upper houses, over the edge and down past the lower ones
+  const u = Math.round(X + starts[last] - (tall ? 46 : 34));
+  const edge = lands[0].lip(u) + 1;
+  stream(sheet, u - 16, ground[0] + 4, u + 5, edge, 10);
+  w.falls.push({ x: u, y: edge, w: 10, h: (tall ? ground[last] + 96 : H - 7) - edge });
   return {
     houses,
     ground,
@@ -65,6 +77,7 @@ export function world(W, H, tall, say) {
     lamps: new Lamps(sheet),
     x: [0, 1, 2, 3, 4, 5].map((i) => i * pitch),
     path: new Float32Array(sheet.w).fill(NaN),
+    falls: [],
   };
   const { lamps, x } = w;
   const y = tall ? Math.round(clamp(H * 0.36, 196, 262)) + lower(H) : Math.round(H * 0.7);
@@ -73,8 +86,8 @@ export function world(W, H, tall, say) {
   const path = (x0, x1, f) => {
     for (let u = Math.max(0, Math.floor(x0)); u <= Math.min(sheet.w - 1, x1); u++) w.path[u] = f(u);
   };
-  const place = (i, x0, x1, seed) => {
-    const land = island(sheet, { x0: x[i] + x0, x1: x[i] + x1, y, front: 15, deep, seed });
+  const place = (i, x0, x1, seed, front = 17) => {
+    const land = island(sheet, { x0: x[i] + x0, x1: x[i] + x1, y, front, deep, seed, hill: 7 });
     path(x[i] + x0, x[i] + x1, () => y + 9);
     return land;
   };
@@ -84,12 +97,31 @@ export function world(W, H, tall, say) {
 
   // the studio
   const left = tall ? 4 : Math.round(W * 0.42);
-  const shop = x[1] + (tall ? 96 : W - 218);
+  const shop = x[1] + (tall ? 96 : W - 202);
   if (!tall) around(sheet, shop, y);
-  place(1, left, W + 4, 21);
+  const land = place(1, left, W + 4, 21, 22);
+  const down = tall ? 6 : 9;
+  if (!tall)
+    island(sheet, {
+      x0: shop - 22,
+      x1: x[1] + W + 4,
+      y: (u) => y + 53 - 11 * clamp((u - shop - 40) / 150) ** 1.4,
+      front: 15,
+      deep: 46,
+      seed: 27,
+      shelves: 0,
+      wild: 2,
+    });
   w.home = { ...home(sheet, lamps, shop, y + 3), x: shop, y: y + 3 };
-  const orb = x[1] + left + (tall ? 34 : 26);
+  const orb = x[1] + left + (tall ? 28 : 20);
   pillar(sheet, orb, y + 7);
+  w.home.lamps.push(...steps(sheet, lamps, shop + 56, y + 8, { n: down, wide: 38, dx: -5, dy: 5, seed: 4 }));
+  const spring = shop - (tall ? 30 : 32);
+  const edge = land.lip(spring + 6) + 1;
+  boulder(sheet, spring - 18, y + 13, 18, 9, 5);
+  boulder(sheet, spring - 4, y + 9, 13, 8, 8);
+  stream(sheet, spring - 6, y + 10, spring + 7, edge, 13);
+  w.falls.push({ x: spring, y: edge, w: 13, h: (tall ? y + 150 : H - 6) - edge });
   w.orb = { x: orb, y: y + 7 - ORB, lamp: lamps.add('orb', [[orb, y + 7 - ORB, 74, 2.6, 1]], true) };
 
   // the lighthouse

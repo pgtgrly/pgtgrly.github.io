@@ -267,7 +267,7 @@ const STREET = [
     },
   },
   {
-    stuff: 'blush',
+    stuff: 'clay',
     roof: 'teal',
     room: 'bed',
     panes: [
@@ -324,7 +324,7 @@ const STREET = [
     },
   },
   {
-    stuff: 'mint',
+    stuff: 'casing',
     roof: 'tile',
     room: 'music',
     panes: [

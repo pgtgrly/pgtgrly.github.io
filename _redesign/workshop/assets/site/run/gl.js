@@ -1,5 +1,5 @@
 // The picture is made small, one shader pass for each depth, then laid together at the screen's own size.
-// A pixel's lamp light only ever moves it along its paint's eight steps, with a fine fixed grain where two steps meet.
+// A pixel's lamp light only ever moves it along its paint's eight steps, in clean flat pools. Only the glow round the moon has a grain.
 import { chart, NAMES, P, STEPS } from '../art/paints.js';
 import { CELL } from './light.js';
 
@@ -45,7 +45,7 @@ void main(){
     add = min(add, 2.6); cool = add > .001 ? cool / max(add, .001) : 0.;
     light += add - (1. - uAwake) * 1.1; tint = mix(mix(vec3(.84, .94, 1.1), vec3(1.), uAwake), mix(vec3(1.13, 1.0, .84), vec3(.86, 1.05, 1.04), clamp(cool, 0., 1.)), min(add, 1.) * .8);
   } else if (row == ${P.lamp}) light += (rnd(vec2(floor(float(q.x) / 6.), floor(uT * 5.))) - .5) * .22;
-  vec3 c = min(vec3(1.), paint(row, light, .42, q) * tint); if (uWrap < .5) { vec4 b = shafts(vec2(q) + .5, q); c = mix(c, min(vec3(1.), c * 1.2 + b.rgb * .5), b.a * .8); }
+  vec3 c = min(vec3(1.), paint(row, light, 0., q) * tint); if (uWrap < .5) { vec4 b = shafts(vec2(q) + .5, q); c = mix(c, min(vec3(1.), c * 1.2 + b.rgb * .5), b.a * .8); }
   o = vec4(c, 1.);
 }`;
 
@@ -57,12 +57,12 @@ void main(){
   if (row == ${P.moon} && quiet(p, q)) { row = ${P.sky}; light = 0.; }
   if (row == ${P.moon}) { float s = rnd(vec2(q)); light = max(0., light + sin(uT * (.5 + s * 1.7) + s * 40.) * 1.1 + (1. - uAwake) * 1.4); if (uDawn > .1) light -= uDawn * 4. * (p.y / uSize.y + .3); if (light < .4) { row = ${P.sky}; light = 0.; } }
   vec2 d = p - uMoon.xy; float r = length(d) / uMoon.z;
-  if (row != ${P.moon}) { light += max(0., 1.7 - r * .72) * 1.7; float low = p.y / uSize.y; if (uDawn > .001) { light += uDawn * smoothstep(.25, 1., low) * 3.2; } }
+  if (row == ${P.sky} && r < 2.15 - speck(q) * .8) { row = ${P.dusk}; light = (2.5 - r) * 1.15 - .35; } else if (row != ${P.moon}) { light += max(0., 1.7 - r * .72) * 1.7; float low = p.y / uSize.y; if (uDawn > .001) { light += uDawn * smoothstep(.25, 1., low) * 3.2; } }
   vec3 c = paint(row, light, row == ${P.moon} ? 0. : .95, q);
-  if (r < 1.) { vec2 u = d / uMoon.z; float s = 5.6 - (u.x * .5 + u.y * .9) * .7;
+  if (r < 1.) { vec2 u = (floor(d / 2.) * 2. + 1.) / uMoon.z; float s = 5.6 - (u.x * .5 + u.y * .9) * .7;
     vec2 cell = floor(d / max(1., uMoon.z / 17.)); 
-    for (int i = 0; i < 11; i++) { float a = rnd(vec2(float(i), 3.)) * 6.28, w = sqrt(rnd(vec2(float(i), 5.))) * .84, big = .1 + .2 * rnd(vec2(float(i), 7.)); vec2 m = u - vec2(cos(a), sin(a)) * w; float e = length(m * vec2(1., 1.25)) + (rnd(cell) - .5) * .06; if (e < big) s -= big > .2 ? 1.9 : 1.2; else if (e < big + .045 && m.y > 0.) s += .7; }
-    if (r > .94) s -= 1.; c = paint(${P.moon}, clamp(s, 2.4, 7.), .3, q); }
+    for (int i = 0; i < 11; i++) { float a = rnd(vec2(float(i), 3.)) * 6.28, w = sqrt(rnd(vec2(float(i), 5.))) * .84, big = .1 + .2 * rnd(vec2(float(i), 7.)); vec2 m = u - vec2(cos(a), sin(a)) * w; vec2 k = abs(m * vec2(1., 1.2)); float e = mix(length(k), max(k.x, k.y), .65) + (rnd(cell) - .5) * .05; if (e < big) s -= big > .2 ? 1.9 : 1.2; else if (e < big + .045 && m.y > 0.) s += .7; }
+    if (r > .94) s -= 1.; c = paint(${P.moon}, clamp(s, 2.4, 7.), 0., q); }
   vec4 b = shafts(p, q); c = mix(c, min(vec3(1.), c + b.rgb * .75), b.a * .55);
   o = vec4(c, 1.);
 }`;

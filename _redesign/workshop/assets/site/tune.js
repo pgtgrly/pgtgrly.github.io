@@ -32,7 +32,8 @@ export const plan = {
       {
         hold: 'x - - - - - - - - - - -',
         near: 'A3',
-        play: (band, when, n) => n.notes.forEach((f) => band.pad(when, { hz: f, len: n.len * 1.04, gain: 0.028 })),
+        play: (band, when, n) =>
+          n.notes.forEach((f) => band.pad(when, { hz: f, len: n.len * 1.04, gain: 0.028 })),
       },
       {
         bass: 'x - - - - - . . . 4 - -',

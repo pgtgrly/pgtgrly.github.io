@@ -12,6 +12,7 @@ import { sky, drift } from '../place/sky.js';
 import { Tube, Word } from '../place/spell.js';
 import { lectern } from '../place/stage.js';
 import { Theatre } from '../place/theatre.js';
+import { fall, splash } from '../place/water.js';
 import { world } from '../place/world.js';
 import { spelling } from '../words.js';
 import { frame } from './frame.js';
@@ -226,6 +227,11 @@ export class Scene {
     over.from(EDGE - near, 0);
     const asleep = s.awake < 0.5;
     star(over, t, view, f.H);
+    for (const f of w.falls)
+      if (f.x > view[0] - 40 && f.x < view[1] + 40) {
+        fall(over, t, f);
+        splash(over, t, f);
+      }
     if (this.near(2)) this.search.draw(over, t, asleep);
     if (this.near(1)) {
       this.tube.draw(over, t, s);

@@ -36,6 +36,14 @@ export class Sheet {
     this.h = h;
     this.px = new Uint8Array(w * h * 4);
     this.ox = this.oy = 0;
+    this.slope = this.pivot = 0;
+  }
+
+  // things drawn inside go up (or down) by this much for every pixel to the right of pivot
+  slant(slope, pivot, draw) {
+    [this.slope, this.pivot] = [slope, pivot];
+    draw();
+    this.slope = 0;
   }
 
   // everything after this is measured from here
@@ -46,6 +54,7 @@ export class Sheet {
   }
 
   at(x, y) {
+    if (this.slope) y += Math.round((Math.round(x) - this.pivot) * this.slope);
     x = Math.round(x) + this.ox;
     y = Math.round(y) + this.oy;
     return x < 0 || y < 0 || x >= this.w || y >= this.h ? -1 : (y * this.w + x) * 4;

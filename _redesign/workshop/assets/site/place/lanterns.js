@@ -2,7 +2,7 @@
 import { P } from '../art/paints.js';
 import { lantern } from '../art/parts.js';
 import { hash, mix } from '../art/sheet.js';
-import { clump } from '../art/plants.js';
+import { foliage } from '../art/leaves.js';
 import { bush } from './ground.js';
 
 // where the lanterns hang, spread over the crown so that none covers another
@@ -62,8 +62,17 @@ function crown(sheet, x, y) {
   limb(x, y, x - 2, y - 46, 14, 11, 0);
   for (const [u, v] of CROWN.slice(0, 7))
     limb(x - 2 + u * 0.05, y - 44 - Math.abs(u) * 0.1, x + u, y - v + 4, 7, 2, 9);
-  for (const [i, [u, v, r]] of CROWN.entries())
-    clump(sheet, x + u, y - v, r, 300 + i * 7, { squash: 0.62, light: 4.1 - (i > 6 ? 0.5 : 0) });
+  foliage(
+    sheet,
+    CROWN.slice(7).map(([u, v, r]) => [x + u, y - v, r, 0.62]),
+    300,
+    { light: -0.7 },
+  );
+  foliage(
+    sheet,
+    CROWN.slice(0, 7).map(([u, v, r]) => [x + u, y - v, r, 0.66]),
+    307,
+  );
 }
 
 // the desk under it, with a typewriter and a pile of paper. It is drawn again over whoever stands behind it.

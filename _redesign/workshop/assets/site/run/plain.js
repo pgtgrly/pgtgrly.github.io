@@ -3,6 +3,24 @@ import { COLOURS, P } from '../art/paints.js';
 import { clamp } from '../art/sheet.js';
 import { EDGE } from './gl.js';
 
+// the moon's grey seas, as squares: where, and how big, in moons
+const SEAS = [
+  [-0.4, -0.5, 0.26],
+  [0.1, -0.4, 0.2],
+  [0.45, -0.1, 0.16],
+  [-0.1, 0.15, 0.24],
+  [0.4, 0.42, 0.2],
+  [-0.55, 0.2, 0.13],
+  [0, 0.66, 0.14],
+];
+const face = (x, y, r) => {
+  const [u, v] = [(Math.floor(x / 2) * 2 + 1) / r, (Math.floor(y / 2) * 2 + 1) / r];
+  const sea = SEAS.some(
+    ([a, b, big]) => Math.max(Math.abs(u - a), Math.abs(v - b)) + Math.hypot(u - a, v - b) * 0.4 < big,
+  );
+  return 5.9 - u * 0.3 - v * 0.6 - (sea ? 1.6 : 0);
+};
+
 const GRAIN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => n / 16 - 0.47);
 
 export function plainPainter(canvas) {
@@ -62,25 +80,22 @@ export function plainPainter(canvas) {
               ) -
               (1 - scene.awake) * 1.1;
           }
-          light += g * 0.42;
         } else {
           const w = all.far.w;
           k = (v * w + ((((u + far) % w) + w) % w)) * 4;
           if (all.far.px[k + 3])
-            [row, light] = [all.far.px[k], all.far.px[k + 1] / 32 + g * 0.42 - (1 - scene.awake) * 1.1];
+            [row, light] = [all.far.px[k], all.far.px[k + 1] / 32 - (1 - scene.awake) * 1.1];
           else {
             k = (v * sky.w + u) * 4;
             const r = Math.hypot(u - mx, v - my) / mr;
-            [row, light] =
-              r < 1
-                ? [P.moon, 5.8 - ((u - mx) * 0.3 + (v - my) * 0.6) / mr + g * 0.3]
-                : [sky.px[k], sky.px[k + 1] / 32];
-            if (row !== P.moon)
-              light +=
-                Math.max(0, 1.7 - r * 0.72) * 1.7 +
-                beams(scene, a, b, g) * 4 +
-                g * 0.95 +
-                scene.dawn * Math.max(0, v / H - 0.25) * 4;
+            const beam = beams(scene, a, b, g) * 4;
+            if (r < 1) [row, light] = [P.moon, face(u - mx, v - my, mr)];
+            else if (r < 2.15 - g * 0.8 && sky.px[k] === P.sky)
+              [row, light] = [P.dusk, (2.5 - r) * 1.15 - 0.35 + g * 0.95 + beam];
+            else {
+              const glow = Math.max(0, 1.7 - r * 0.72) * 1.7 + scene.dawn * Math.max(0, v / H - 0.25) * 4;
+              [row, light] = [sky.px[k], sky.px[k + 1] / 32 + glow + beam + g * 0.95];
+            }
           }
         }
         const c = COLOURS[row][clamp(Math.floor(light + 0.5), 0, 7)];

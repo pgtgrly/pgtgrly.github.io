@@ -28,7 +28,7 @@ export class Lamps {
     if (i < 0) return;
     this.sheet.put(x, y, ...(lamp.on ? lit : dark));
     lamp.px.set(i, [dark, lit]);
-    const [X, Y] = [Math.round(x) + this.sheet.ox, Math.round(y) + this.sheet.oy];
+    const [X, Y] = [(i / 4) % this.sheet.w, Math.floor(i / 4 / this.sheet.w)];
     const b = lamp.box;
     lamp.box = [Math.min(b[0], X), Math.min(b[1], Y), Math.max(b[2], X + 1), Math.max(b[3], Y + 1)];
   }

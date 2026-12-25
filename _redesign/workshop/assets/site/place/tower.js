@@ -4,7 +4,8 @@ import { lantern, pane } from '../art/parts.js';
 import { clump, hang, mushroom } from '../art/plants.js';
 import { Sheet, clamp, dice, hash } from '../art/sheet.js';
 import { STUFF } from '../art/stuff.js';
-import { boulder, bush } from './ground.js';
+import { boulder } from '../art/stone.js';
+import { bush } from './ground.js';
 
 export const HEAD = 104; // how high over the ground its lamp is
 

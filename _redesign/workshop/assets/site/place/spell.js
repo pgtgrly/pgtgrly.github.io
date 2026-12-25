@@ -3,7 +3,7 @@ import { GLYPH, distance } from '../kit/strokes.js';
 import { draw } from '../marks.js';
 import { P } from '../art/paints.js';
 import { Sheet, clamp, hash, mix } from '../art/sheet.js';
-import { SCREEN } from './home.js';
+import { SCREEN } from './shell.js';
 import { crumb } from './tower.js';
 
 const SIDE = 17; // a block is this wide
@@ -55,7 +55,7 @@ export class Word {
     const n = after.length;
     const pitch = Math.min(27, (w.W - 20) / Math.max(1, n));
     const mid = w.tall ? w.x[1] + w.W / 2 : w.home.x + 34;
-    const top = w.tall ? 30 : Math.max(8, w.home.y - 176 - 0.4 * Math.max(0, w.H - 300));
+    const top = w.tall ? 30 : Math.max(5, w.home.y - 186 - 0.4 * Math.max(0, w.H - 300));
     this.blocks = [...after].map((letter, i) => {
       const late = i >= before.length;
       const spot = (k, count) => [
@@ -114,13 +114,10 @@ export class Word {
 export class Tube {
   constructor(w) {
     // the glass, as far as nothing has grown over it
-    const x0 = w.home.x + 6 + SCREEN.x;
-    const y0 = w.home.y - 122 + SCREEN.y;
     this.lamp = w.home.screen;
-    this.glass = [...this.lamp.px.keys()].map((i) => {
-      const [x, y] = [(i / 4) % w.sheet.w, Math.floor(i / 4 / w.sheet.w)];
-      return [x, y, x - x0, y - y0];
-    });
+    this.glass = [...this.lamp.glass]
+      .filter(([i]) => this.lamp.px.has(i))
+      .map(([i, uv]) => [(i / 4) % w.sheet.w, Math.floor(i / 4 / w.sheet.w), ...uv]);
     this.pictures = new Map();
     this.roll = 0; // how far the picture has slipped, in screens
     this.fuzz = 0;
