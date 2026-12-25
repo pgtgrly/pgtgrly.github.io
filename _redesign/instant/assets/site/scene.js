@@ -45,8 +45,10 @@ import {
   fire,
   boom,
   botch,
-  tiles,
 } from './instant/second.js';
+import { cut, tiles } from './instant/tiles.js';
+import { apps } from './apps.js';
+import { loaded } from './faces.js';
 import { sound } from './instant/sound.js';
 
 const root = document.documentElement,
@@ -95,6 +97,8 @@ const main = new Sheet({ deep: true, many: true, mip: true }),
   sharp = new Sheet({ mip: true }),
   glow = new Sheet({ mip: true }),
   noise = grain();
+await loaded;
+let signs = cut(apps.app); // what the letter tiles say
 let W = 0,
   H = 0,
   dpr = 1,
@@ -433,9 +437,11 @@ function solids(t) {
     uA: [f.fly, f.kick, f.cry, 0],
     uB: [0, 0, -0.1, 0.1 * mouse.ey],
   });
-  tiles(t, phone ? [10.9, 7.4, 2.9] : undefined).forEach((k, i) =>
+  tiles(t, signs, phone ? [12.6, 7.4, 2.9] : undefined).forEach((k, i) =>
     thing(P.tile, place(k.p, k.q), [0, 0, 0], [0.44, 0.44, 0.19], {
-      uB: [i, i < 3 || t > 0.775 ? 1 : 0, 0, 0],
+      uB: [i, i < signs.early || t > 0.775 ? 1 : 0, 0, 0],
+      uN: signs.count,
+      tL: signs.tL,
     }),
   );
   gl.disable(gl.CULL_FACE);
@@ -948,6 +954,12 @@ if (!still) {
   addEventListener('pointerup', up);
   addEventListener('pointercancel', up);
 }
+// another app: a flash goes off, and the tiles in mid-air say something else
+apps.on(({ app }) => {
+  signs = cut(app, signs);
+  if (!still) flash = 0.5;
+  dirty = 2;
+});
 if (pin === null) {
   let then = performance.now(),
     slowOnes = 0,

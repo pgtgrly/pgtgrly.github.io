@@ -368,6 +368,12 @@
     margin-top: 1rem;
     font-size: 1.3rem;
   }
+  .front .studio h2 {
+    font-size: min(1.95rem, 6.6vw);
+  }
+  .js .front .studio .copy {
+    top: 45vh;
+  }
   .front p {
     margin-top: 0.45rem;
   }

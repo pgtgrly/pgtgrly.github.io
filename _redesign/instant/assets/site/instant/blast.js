@@ -1,4 +1,4 @@
-// The studio's end of the table: the fire, the front of the blast, a robot who is just ahead of it, and five letters.
+// The studio's end of the table: the fire, the front of the blast, a robot who is just ahead of it, and the letter tiles.
 import { solid, HEAD, CLEAR, BOX_V } from './things.js';
 import { CREW } from '../kit/mascot-sdf.js';
 import './light.js';
@@ -18,12 +18,9 @@ vec3 paint(vec3 p,vec3 n,vec3 w,vec3 N,vec3 V,float ao,vec3 sh,mat3 R){vec4 c=bo
 
 export const TILE = solid(
   `
-float sg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*sat(dot(q,d)/dot(d,d)));}
-float ar(vec2 p,float r,float a){p.x*=-1.;float t=atan(abs(p.y),p.x);return t<a?abs(length(p)-r):length(vec2(p.x,abs(p.y))-r*vec2(cos(a),sin(a)));}
-float glyph(vec2 p,int c){p*=1.06;if(c==0)return ar(p-vec2(.015,0.),.215,2.35);if(c==1)return min(min(sg(p,vec2(-.20,-.23),vec2(0.,.24)),sg(p,vec2(.20,-.23),vec2(0.,.24))),sg(p,vec2(-.12,-.07),vec2(.12,-.07)));if(c==2)return min(sg(p,vec2(-.20,.23),vec2(.20,.23)),sg(p,vec2(0.,.23),vec2(0.,-.24)));
- if(c==3)return min(min(sg(p,vec2(-.14,-.23),vec2(-.14,.23)),sg(p,vec2(-.14,.23),vec2(.16,.23))),min(sg(p,vec2(-.14,0.),vec2(.12,0.)),sg(p,vec2(-.14,-.23),vec2(.16,-.23))));
- float d=min(sg(p,vec2(-.15,-.23),vec2(-.15,.23)),sg(p,vec2(-.02,-.01),vec2(.17,-.23)));d=min(d,min(sg(p,vec2(-.15,.23),vec2(.03,.23)),sg(p,vec2(-.15,-.01),vec2(.03,-.01))));vec2 q=p-vec2(.03,.11);return min(d,q.x>0.?abs(length(q)-.12):1e3);}
-float map(vec3 p){id=0;p/=.76;float d=box(p,vec3(.42,.42,.17),.11);vec2 q=vec2(p.x*sign(p.z),p.y);float g=glyph(q,int(uB.x))-.052;loc.x=g;return max(d,-max(g,.150-abs(p.z)))*.68;}`,
+uniform sampler2D tL; uniform float uN;
+float glyph(vec2 p){return textureLod(tL,vec2((clamp(p.x/.84+.5,.01,.99)+uB.x)/uN,clamp(p.y/.84+.5,.01,.99)),0.).r;}
+float map(vec3 p){id=0;p/=.76;float d=box(p,vec3(.42,.42,.17),.11);vec2 q=vec2(p.x*sign(p.z),p.y);float g=glyph(q)-.006;loc.x=g;return max(d,-max(g,.150-abs(p.z)))*.68;}`,
   `
 vec3 paint(vec3 p,vec3 n,vec3 w,vec3 N,vec3 V,float ao,vec3 sh,mat3 R){float ink=smoothstep(.012,-.004,loc.x)*step(.076,abs(p.z));vec3 c=mix(mix(vec3(.90,.89,.85),vec3(.98,.56,.055),uB.y),vec3(.018,.035,.16),ink);return shade(w,N,V,Mat(c,.14,0.,.35*(1.-ink),1.),ao,sh);}`,
   44,

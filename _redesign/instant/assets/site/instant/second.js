@@ -328,30 +328,3 @@ export const botch = (t) => {
     tilt: -1.05 * k + s * 1.6,
   };
 };
-// five letters. Three are light and go up first; the other two are after them
-const SET = [
-  [8.75, 2.35, 0.1],
-  [9.45, 2.5, -0.16],
-  [10.15, 2.45, 0.08],
-  [11.15, 2.6, -0.12],
-  [11.85, 2.5, 0.15],
-];
-export const tiles = (t, row = [9.9, 7.9, 2.9], pitch = 0.86) =>
-  SET.map(([x, z, a], i) => {
-    const s = Math.max(0, t - HIT.bomb - 0.002),
-      f = 1 - Math.exp(-s * (i < 3 ? 52 : 16)),
-      late = Math.max(0, s - 0.19),
-      to = [row[0] + i * pitch, row[1], row[2]],
-      y = 0.32 + (to[1] - 0.32) * f - G * 0.3 * s * s;
-    return {
-      p: [x + (to[0] - x) * f + (i > 2 ? 5.6 * f * (1 - f) : 0), Math.max(0.32, y), z + (to[2] - z) * f],
-      q: both(
-        spin(
-          [((i * 7) % 5) * 0.2 - 0.4, 0.5 - i * 0.22, i % 2 ? 1 : -1],
-          TAU2 * (i < 3 ? f : 1 - Math.exp(-s * 58)),
-        ),
-        both(spin([1, i - 2, 0.4], late * 5), spin([0, 1, 0], a * (1 - f))),
-      ),
-    };
-  });
-const TAU2 = Math.PI * 2;
