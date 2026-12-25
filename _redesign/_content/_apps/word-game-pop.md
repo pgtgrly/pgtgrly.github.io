@@ -106,4 +106,5 @@ spell:
   - [TOMB, TOMBOLA]
   - [CUP, CUPID]
   - [TAR, TARDY]
+  - [CAR, CARPET]
 ---

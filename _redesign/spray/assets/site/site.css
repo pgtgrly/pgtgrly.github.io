@@ -776,6 +776,9 @@
   --exits-side: 565px;
   --exits-ink: rgb(23, 22, 28);
   --exits-face: "Sedgwick Ave Display", Arial, sans-serif;
+  --exits-chip: linear-gradient(rgb(240 238 232 / 0.86), rgb(240 238 232 / 0.86)) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.3rem;
 }
 @media (max-width: 64rem) {
   :root {

@@ -19,20 +19,18 @@ export const plan = {
         play: (band, when, n) =>
           n.notes.forEach((h, i) => {
             const k = LEAN[Math.min(7, n.mood)] * (i - 1);
-            band
-              .pan(i - 1)
-              .blown(when, {
-                hz: h * (1 + k),
-                from: h,
-                len: n.len * 0.95,
-                attack: 0.05,
-                release: 0.3,
-                gain: 0.05,
-                shape: 'square',
-                cut: 900 + 200 * n.mood,
-                breath: 0.03,
-                vibrato: 6 + 8 * n.mood,
-              });
+            band.pan(i - 1).blown(when, {
+              hz: h * (1 + k),
+              from: h,
+              len: n.len * 0.95,
+              attack: 0.05,
+              release: 0.3,
+              gain: 0.05,
+              shape: 'square',
+              cut: 900 + 200 * n.mood,
+              breath: 0.03,
+              vibrato: 6 + 8 * n.mood,
+            });
           }),
       },
       {

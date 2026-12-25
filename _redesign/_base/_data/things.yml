@@ -142,6 +142,7 @@ studio:
         - [TOMB, TOMBOLA]
         - [CUP, CUPID]
         - [TAR, TARDY]
+        - [CAR, CARPET]
     - slug: magnet-mob
       name: Magnet Mob
       line: "Grow an army through the number gates, then bend the battle with a magnet."
