@@ -6,6 +6,7 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/cola.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/state.js"><link rel="modulepreload" href="/assets/site/stage.js"><link rel="modulepreload" href="/assets/site/places.js"><link rel="modulepreload" href="/assets/site/bomb.js"><link rel="modulepreload" href="/assets/site/hands.js"><link rel="modulepreload" href="/assets/site/step.js"><link rel="modulepreload" href="/assets/site/draw.js">
 <script>document.documentElement.classList.add('js')</script>
 {% assign parts = "cola,glass,optics,beads,froth,toys,letters,bubbles,flow,pictures,mark,sound" | split: "," %}{% for f in parts %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
 </head>
