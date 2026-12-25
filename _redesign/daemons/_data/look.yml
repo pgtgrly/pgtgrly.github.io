@@ -1,0 +1,8 @@
+title: "First-person level"
+says: "A walk through a level like the first 3D games had, with a map that spells my name." # both are for the page with all the versions
+kit: false
+theme_color: "#1a0e24"
+og_alt: "A painted title picture in chunky pixels: PRANAV GARG in battered teal metal letters above a furnace, two blue creatures and a clockwork dog climbing over the top, and a small orange robot and his robot dog standing below."
+pair: 45 # which of the game’s word pairs it shows
+apps: pixels # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [daemons.woff2, sometype-mono.woff2] # its own typeface

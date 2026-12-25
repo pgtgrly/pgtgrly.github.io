@@ -1,0 +1,14 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Sometype Mono';
+  src: url('/assets/site/type/sometype-mono.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+/* Drawn for this design, one square for each pixel; tools/makefont.py made the file. Sizes should be a multiple of 10 screen pixels. */
+@font-face {
+  font-family: 'Daemons';
+  src: url('/assets/site/type/daemons.woff2') format('woff2');
+  font-display: swap;
+}
