@@ -6,7 +6,7 @@ import { V } from './kit/geo.js';
 import { Time, year } from './time.js';
 import { build, SPOT } from './land.js';
 
-const TALL = innerWidth < innerHeight * .9, away = k => { const f = TALL ? { 1: 1.2, 2: 1.36, 3: 1.15, 4: 1.35, 5: 1.85 }[Math.round(k[0])] || 1 : 1; k[1] = k[1].map((v, i) => k[2][i] + (v - k[2][i]) * f); return k; }; // a tall screen stands further back
+const TALL = innerWidth < innerHeight * .9, away = k => { const f = TALL ? { 1: 1.2, 2: 1.36, 3: 1.15, 4: 1.35, 5: 2.12 }[Math.round(k[0])] || 1 : 1; k[1] = k[1].map((v, i) => k[2][i] + (v - k[2][i]) * f); return k; }; // a tall screen stands further back
 const WAYS = [[-.5, 1], [1, .3], [-1, -.35], [.3, 1], [.1, -1]], r = rng(5), labels = [...document.querySelectorAll('.label')];
 let time, land, odd = [0, 0, 0], fuse = 9, next = 2.4, age = 1, asked = 0, kind = 0, trail = null, boomAt = -9;
 const drop = (x, z, a, rad) => time.drop(x, z, a, rad);
