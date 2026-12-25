@@ -7,7 +7,6 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/fireworks.js"><link rel="modulepreload" href="/assets/site/sky.js"><link rel="modulepreload" href="/assets/site/show.js"><link rel="modulepreload" href="/assets/site/city.js">
 </head>
 <body class="front">
 <a class="skip" href="#display">Skip to the words</a>
@@ -16,15 +15,15 @@ layout: null
 {% include poster.html %}
 <nav class="fuse" aria-label="Tonight’s programme"><ol><li style="--i:0"><a href="#name"><span>The name</span></a></li><li style="--i:1"><a href="#studio"><span>The studio</span></a></li><li style="--i:2"><a href="#talks"><span>The day job</span></a></li><li style="--i:3"><a href="#writing"><span>Writing</span></a></li><li style="--i:4"><a href="#yours"><span>Your turn</span></a></li><li style="--i:5"><a href="#last"><span>The finale</span></a></li></ol><i class="spark" aria-hidden="true"></i></nav>
 <main id="display" tabindex="-1">
-  <section class="cue" id="name" aria-label="Pranav Garg"><div class="words">
-    <div><h1 class="vh">Pranav Garg</h1><p class="lede">{{ t.bio }}</p><p class="links"><a href="/blog/">{{ site.data.things.say.blog }}</a> <a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p></div>
-    <div class="live"><p class="aside"><span class="hover">Type a word and it goes up over the river. Touch the sky for a shell, or drag to draw with a sparkler.</span><span class="touch">Tap the sky for a shell, tap the river, or drag across to draw with a sparkler.</span></p><p><button type="button" data-do="sound" aria-pressed="false">Turn the sound on</button></p></div>
+  <section class="cue" id="name" aria-label="{{ t.name }}"><div class="words">
+    <div><h1 class="vh">{{ t.name }}</h1><p class="lede">{{ t.bio }}</p><p class="links"><a href="/blog/">{{ site.data.things.say.blog }}</a> <a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p></div>
+    <div class="live"><p class="aside"><span class="hover">Type a word and it goes up over the river, or drag to draw with a sparkler.</span><span class="touch">Tap the sky for a shell, or drag across it to draw with a sparkler.</span></p><p class="links"><button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
   </div></section>
   <section class="cue" id="studio" aria-labelledby="h-studio"><div class="words">
-    <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="links"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="links"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
     <div>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
-      <p class="links"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="links live"><button type="button" data-do="light">Light the fuse</button>{% if game_now %} <button type="button" data-do="take">Take {{ game_now }}</button> <button type="button" data-do="wait">Wait</button>{% endif %}</p></div>
+      <p class="links"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="links live" data-featured><button type="button" data-do="light">Light the fuse</button>{% if game_now %} <button type="button" data-do="take">Take {{ game_now }}</button> <button type="button" data-do="wait">Wait</button>{% endif %}</p></div>
   </div></section>
   <section class="cue" id="talks" aria-labelledby="h-talks"><div class="words">
     <div><h2 id="h-talks">The day job</h2><p>{{ site.data.things.job }}</p></div>

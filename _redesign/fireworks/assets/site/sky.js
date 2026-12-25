@@ -182,8 +182,8 @@ export class Sky {
       glim: this.program(GLIM, FRAG),
       show: this.program(FULL, SHOW),
     };
-    this.pts = new Float32Array(1024 * 100 * 4);
-    this.ptsT = this.texture(1024, 100, gl.RGBA32F, gl.RGBA, gl.FLOAT, this.pts, gl.NEAREST);
+    this.pts = new Float32Array(1024 * 160 * 4);
+    this.ptsT = this.texture(1024, 160, gl.RGBA32F, gl.RGBA, gl.FLOAT, this.pts, gl.NEAREST);
     this.nz = this.texture(
       256,
       256,
@@ -212,17 +212,36 @@ export class Sky {
           : [c * b.w, 0, s * d, at[0], 0, b.h, 0, at[1], -s * b.w, 0, c * d, at[2]];
       f.push([b.round ? 'drum' : 'box', [...m, b.deck ? 9 : 0, 0.1, b.deck ? 0.25 : 0.012, 0]]);
     }
+    for (const name of ['drum', 'box'])
+      this.own(
+        name,
+        name,
+        f.filter((q) => q[0] === name).flatMap((q) => q[1]),
+      );
+  }
+  // copies of a shape that may change from one picture to the next: they have a set to themselves, known by its key
+  own(key, name, list) {
+    const gl = this.gl,
+      data = new Float32Array(list),
+      n = data.length / 16,
+      s = this.sets.find((q) => q.own === key);
+    if (s) {
+      s.n = n;
+      if (!n) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, s.buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+    } else if (n) this.sets.push({ ...this.set({ ...this.shapes[name], name, data, part: 1, n }), own: key });
+  }
+  // what stands on the raft: lists of copies, by shape
+  props(sets) {
+    for (const name in sets) this.own(`raft ${name}`, name, sets[name]);
+  }
+  // one row of points, as it is
+  strip(row, data) {
     const gl = this.gl;
-    for (const name of ['drum', 'box']) {
-      const own = this.sets.find((s) => s.own === name),
-        src = this.sets.find((s) => s.name === name),
-        data = new Float32Array(f.filter((q) => q[0] === name).flatMap((q) => q[1]));
-      if (own) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, own.buf);
-        gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-        own.n = data.length / 16;
-      } else this.sets.push({ ...this.set({ ...src, data, part: 1 }), own: name, n: data.length / 16 });
-    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.ptsT);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, 1024, 1, gl.RGBA, gl.FLOAT, data);
   }
   buffer(data, use) {
     const gl = this.gl,
@@ -297,6 +316,7 @@ export class Sky {
   build(w) {
     const gl = this.gl;
     [this.meshV, this.meshE] = this.mesh(w);
+    this.shapes = w.shapes;
     this.sets = w.sets.map((s) => this.set(s));
     this.lampV = gl.createVertexArray();
     gl.bindVertexArray(this.lampV);
@@ -477,6 +497,7 @@ export class Sky {
       skip = F > 0.68 && E[2] > -20 ? 0 : F < -0.68 && E[2] < 440 ? 2 : -1;
     for (const q of this.sets) {
       if (
+        !q.n ||
         (q.people && !crowd) ||
         q.part === skip ||
         (q.end && q.end !== end) ||

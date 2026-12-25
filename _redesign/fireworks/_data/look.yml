@@ -5,5 +5,5 @@ theme_color: "#05070f"
 og_alt: "The name Pranav Garg burns in gold sparks across a dark river at night, with a lit bridge and city behind it. A blue, a gold and a red shell open above, and the crowd on the near bank raises its hands."
 pair: 28 # which of the game’s word pairs it shows
 apps: pop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [alegreya-sans-400.woff2, alegreya-sans-700.woff2, kalnia.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [scene, state, crowd, kit/shape, figures, land, heads, limbs, page, sky, stars, city, meshes, puppet, bits, ground, streets, sights, barges, quay, boats, show, writing, kit/strokes, words, letters, lances, studio, pictures, marks, programme, pieces, raft, acting, dog, robot, sound/sound, sound/voices, sound/theory, tune, sound/score, plan, places, walk, moment, fuse, glass, sparkler, stills, hands, apps, changes] # asked for early, so that the scene starts sooner

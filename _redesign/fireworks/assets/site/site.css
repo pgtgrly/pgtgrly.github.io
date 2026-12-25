@@ -99,7 +99,7 @@ main:focus {
   line-height: 1.3;
 }
 .dim {
-  color: #c4bba9;
+  color: #d6cdbb;
 }
 .date {
   white-space: nowrap;
@@ -191,6 +191,10 @@ button[aria-pressed='true'] {
   .js #studio h2 {
     font-size: 2.7em;
     white-space: nowrap;
+  }
+  /* the cord stops where the two links begin */
+  .js .fuse {
+    right: calc(max(4vw, 26px) + 13.5rem);
   }
 }
 /* the fuse: burnt behind you, cord ahead */
@@ -320,6 +324,7 @@ button[aria-pressed='true'] {
   .fuse {
     left: 18px;
     right: 18px;
+    container-type: inline-size;
   }
   .fuse a {
     width: 34px;
@@ -349,8 +354,7 @@ button[aria-pressed='true'] {
   .fuse a[aria-current] span {
     position: absolute;
     top: 20px;
-    left: calc(var(--i) * 34px / 5);
-    transform: translateX(calc(var(--i) * -20%));
+    left: calc(var(--i) * (34px - 100cqw) / 5); /* always at the left: the two links have the right */
     font-size: 1.02rem;
     white-space: nowrap;
   }
@@ -468,16 +472,39 @@ html:not(.js) .list {
   transition: none !important;
 }
 
-/* the two links at the top (exits.html): where they stand, and their ink */
+/* what the display says for itself, never his words: a small set piece, a frame of dots of fire */
 :root {
-  --exits-top: 36px;
-  --exits-side: 16px;
+  --aside-ink: #ffdca6;
+  --aside-mark: #ffb65a;
+  --aside-gap: 0;
+  --aside-pad-x: 0.9em;
+  --aside-pad-y: 0.55em;
+  --aside-w: 34ch;
+}
+.js .aside.aside.aside {
+  padding: 0.55em 1em 0.6em calc(0.9em + 1.9em);
+  border: 2.5px dotted #ffb65a;
+  border-radius: 0.8em;
+  background: #05070fb8;
+}
+:is(#writing, #yours) {
+  --aside-w: 14.5em;
+}
+.js .words * + .aside.aside.aside {
+  margin-top: 0.7em;
+}
+
+/* the two links at the top (exits.html): where they stand, and their ink. Placed by hand */
+:root {
+  --exits-top: 14px;
+  --exits-side: max(4vw, 26px);
+  --exits-size: 0.95rem;
   --exits-ink: rgb(255, 250, 240);
 }
-@media (max-width: 40rem) {
+@media (max-aspect-ratio: 112/100) {
   :root {
-    --exits-top: 12px;
-    --exits-side: 16px;
+    --exits-top: 11px;
+    --exits-side: 18px;
   }
 }
 /* end */

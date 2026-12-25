@@ -1,4 +1,4 @@
-// The way in. Without WebGL 2, or if anything goes wrong, the page stays a flat book of coloured pages.
+// The way in. Without WebGL 2, or if anything goes wrong, the page shows its words alone, in the dark.
 const root = document.documentElement,
   plain = (e) => {
     console.info('The display could not start, so the page is showing its words alone.', e || '');
@@ -18,7 +18,7 @@ const able = () => {
 };
 const go = () => {
   if (!innerWidth || !innerHeight) return addEventListener('resize', go, { once: true });
-  import('./fireworks.js').then((m) => m.start()).catch(plain);
+  import('./scene.js').catch(plain);
 };
 if (able()) go();
 else plain();

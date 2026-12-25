@@ -1,8 +1,11 @@
 // The people round us at the end. We stand among them, so they are seen from behind: coats, hoods, hats and hair, arms that go up, phones held over heads.
 // Each is put together from a body, a head and two arms, so a few shapes give a whole crowd. The shapes are cut in a worker while the show runs.
-import { rng, nets, smin, egg, bone, ball } from './kit/shape.js';
+import { rng, nets, smin, egg, bone } from './kit/shape.js';
 import { figures, quick } from './figures.js';
 import { LAND, HERE } from './land.js';
+import { heads } from './heads.js';
+import { limbs } from './limbs.js';
+export { HELD };
 
 // where a hand that holds a phone has it, seen from the shoulder
 const HELD = [0.03, 0.625, 0.118];
@@ -19,150 +22,7 @@ function shapes() {
     ct = Math.cos(TIP),
     st = Math.sin(TIP),
     tip = (y, z) => [y * ct - (z + 0.01) * st, y * st + (z + 0.01) * ct];
-  const skin = (hair) => (x, y, z) =>
-      Math.min(headAt(x, y, z, 0, 1, hair)[0], bone(x, y, z, 0, -0.08, -0.015, 0, 0.05, -0.005, 0.056, 0.05)),
-    hair0 = (x, y, z) => headAt(x, y, z, 0, 1, 0)[1],
-    on = (f) => (x, y, z) => {
-      const [Y, Z] = tip(y, z);
-      return f(x, Y, Z);
-    };
-  const long = on((x, Y, Z) =>
-      smin(
-        Math.max(egg(x, Y, Z, 0, 0.186, -0.014, 0.094, 0.108, 0.11), -(Y - 0.205 + (0.055 - Z) * 0.9)),
-        egg(x, Y, Z, 0, 0.045, -0.066, 0.104, 0.205, 0.062),
-        0.04,
-      ),
-    ),
-    wool = on((x, Y, Z) => {
-      const cut = Y - 0.17 + (0.055 - Z) * 0.32;
-      return Math.min(
-        Math.max(egg(x, Y, Z, 0, 0.186, -0.012, 0.098, 0.13, 0.117), -cut),
-        Math.max(egg(x, Y, Z, 0, 0.18, -0.012, 0.108, 0.14, 0.127), Math.abs(cut - 0.01) - 0.024),
-      );
-    });
-  const H = {
-    short: [
-      [1, skin(0)],
-      [2, hair0],
-    ],
-    long: [
-      [1, skin(0)],
-      [2, long],
-    ],
-    tail: [
-      [1, skin(0)],
-      [
-        2,
-        on((x, Y, Z) =>
-          smin(
-            smin(
-              Math.max(egg(x, Y, Z, 0, 0.188, -0.012, 0.089, 0.105, 0.107), -(Y - 0.205 + (0.055 - Z) * 0.9)),
-              bone(x, Y, Z, 0, 0.235, -0.1, 0, 0.245, -0.15, 0.026, 0.03),
-              0.02,
-            ),
-            smin(
-              bone(x, Y, Z, 0, 0.245, -0.15, 0, 0.13, -0.185, 0.034, 0.036),
-              bone(x, Y, Z, 0, 0.13, -0.185, 0.012, -0.03, -0.16, 0.036, 0.012),
-              0.02,
-            ),
-            0.012,
-          ),
-        ),
-      ],
-    ],
-    bun: [
-      [1, skin(0)],
-      [
-        2,
-        on((x, Y, Z) =>
-          Math.min(
-            Math.max(egg(x, Y, Z, 0, 0.188, -0.012, 0.089, 0.105, 0.107), -(Y - 0.205 + (0.055 - Z) * 0.9)),
-            ball(x, Y, Z, 0, 0.292, -0.075, 0.05),
-          ),
-        ),
-      ],
-    ],
-    curls: [
-      [1, skin(0)],
-      [
-        9,
-        on((x, Y, Z) =>
-          Math.max(
-            egg(x, Y, Z, 0, 0.178, -0.03, 0.142, 0.142, 0.138),
-            -egg(x, Y, Z, 0, 0.13, 0.115, 0.088, 0.115, 0.105),
-          ),
-        ),
-      ],
-    ],
-    pom: [
-      [1, skin(0)],
-      [2, long],
-      [4, wool],
-      [6, on((x, Y, Z) => ball(x, Y, Z, 0, 0.345, -0.045, 0.044))],
-    ],
-    knit: [
-      [1, skin(0)],
-      [2, hair0],
-      [4, wool],
-    ],
-    bear: [
-      [1, skin(0)],
-      [4, wool],
-      [6, on((x, Y, Z) => egg(Math.abs(x), Y, Z, 0.078, 0.285, -0.015, 0.034, 0.036, 0.02))],
-    ],
-    hood: [
-      [1, skin(0)],
-      [
-        5,
-        on((x, Y, Z) =>
-          Math.max(
-            smin(
-              egg(x, Y, Z, 0, 0.17, -0.036, 0.122, 0.152, 0.142),
-              bone(x, Y, Z, 0, 0.05, -0.05, 0, -0.05, -0.03, 0.108, 0.125),
-              0.06,
-            ),
-            -egg(x, Y, Z, 0, 0.145, 0.115, 0.086, 0.13, 0.115),
-          ),
-        ),
-      ],
-      [
-        6,
-        on((x, Y, Z) =>
-          Math.max(
-            egg(x, Y, Z, 0, 0.16, 0.05, 0.134, 0.17, 0.036),
-            -egg(x, Y, Z, 0, 0.145, 0.09, 0.088, 0.13, 0.13),
-          ),
-        ),
-      ],
-    ],
-    cap: [
-      [1, skin(0)],
-      [2, hair0],
-      [
-        7,
-        on((x, Y, Z) =>
-          Math.min(
-            Math.max(egg(x, Y, Z, 0, 0.196, -0.008, 0.094, 0.108, 0.112), 0.192 - Y),
-            egg(x, Y, Z, 0, 0.2, 0.13, 0.072, 0.009, 0.09),
-          ),
-        ),
-      ],
-    ],
-    brim: [
-      [1, skin(0)],
-      [2, long],
-      [
-        7,
-        on((x, Y, Z) =>
-          smin(
-            Math.hypot(Math.max(Math.hypot(x, Z + 0.008) - 0.15, 0), Y - 1.6 * x * x - 0.212) - 0.0125,
-            Math.max(egg(x, Y, Z, 0, 0.215, -0.008, 0.094, 0.118, 0.11), Y - 0.312),
-            0.016,
-          ),
-        ),
-      ],
-    ],
-  };
+  const { H } = heads({ headAt, tip });
   const trunk = (x, y, z) =>
       smin(
         bone(x, y, z, 0, 1.27, -0.015, 0, 0.72, 0, 0.17, 0.195),
@@ -208,76 +68,7 @@ function shapes() {
       ],
     ],
   };
-  const sleeve = (a, b) => (x, y, z) =>
-      Math.min(
-        smin(bone(x, y, z, 0, 0, 0, ...a, 0.07, 0.057), bone(x, y, z, ...a, ...b, 0.055, 0.041), 0.02),
-        bone(x, y, z, b[0] * 0.985 + a[0] * 0.015, b[1] - 0.018, b[2] - 0.002, ...b, 0.045, 0.044),
-      ),
-    UP = [
-      [0.085, 0.26, 0.02],
-      [0.045, 0.485, 0.06],
-    ],
-    HOLD = [
-      [0.095, 0.25, 0.055],
-      [0.045, 0.47, 0.118],
-    ];
-  const open = (x, y, z) => {
-    x -= 0.04;
-    y -= 0.552;
-    z -= 0.072;
-    let d = Math.min(
-      egg(x, y, z, 0, 0, 0, 0.043, 0.053, 0.019),
-      bone(x, y, z, 0, -0.075, -0.01, 0, -0.03, -0.003, 0.027, 0.028),
-    );
-    [
-      [-0.031, 0.075, -0.022],
-      [-0.011, 0.092, -0.006],
-      [0.01, 0.088, 0.01],
-      [0.03, 0.07, 0.024],
-    ].forEach(([a, l, t]) => {
-      d = Math.min(d, bone(x, y, z, a, 0.035, 0.002, a + t, 0.035 + l, 0.004, 0.0112, 0.0088));
-    });
-    return smin(d, bone(x, y, z, -0.03, -0.012, 0.004, -0.076, 0.03, 0.01, 0.0135, 0.0105), 0.01);
-  };
-  const point = (x, y, z) => {
-    x -= 0.04;
-    y -= 0.535;
-    z -= 0.075;
-    return Math.min(
-      smin(
-        egg(x, y, z, 0, 0, 0.004, 0.04, 0.044, 0.03),
-        bone(x, y, z, 0, -0.06, -0.012, 0, -0.02, 0, 0.027, 0.029),
-        0.01,
-      ),
-      bone(x, y, z, -0.022, 0.028, 0.006, -0.026, 0.125, 0.012, 0.0125, 0.0095),
-      bone(x, y, z, -0.03, -0.01, -0.022, 0.006, 0.022, -0.032, 0.012, 0.01),
-    );
-  };
-  const mitt = (x, y, z) => {
-    x -= 0.042;
-    y -= 0.545;
-    z -= 0.07;
-    return smin(
-      egg(x, y, z, 0, 0.012, 0, 0.044, 0.072, 0.026),
-      bone(x, y, z, -0.03, -0.01, 0, -0.066, 0.026, 0.004, 0.018, 0.015),
-      0.012,
-    );
-  };
-  const grip = (x, y, z) => {
-    x -= HELD[0];
-    y -= HELD[1] - 0.042;
-    z -= HELD[2];
-    let d = Math.min(
-      egg(x, y, z, 0.008, -0.022, 0.034, 0.04, 0.054, 0.02),
-      bone(x, y, z, 0.014, -0.1, 0.006, 0.01, -0.055, 0.024, 0.027, 0.027),
-    );
-    for (let i = 0; i < 4; i++)
-      d = Math.min(
-        d,
-        bone(x, y, z, 0.0, -0.03 + i * 0.02, 0.034, -0.048, -0.026 + i * 0.02, 0.004, 0.0095, 0.0085),
-      );
-    return Math.min(d, bone(x, y, z, 0.046, -0.04, 0.018, 0.043, 0.018, -0.012, 0.0125, 0.0095));
-  };
+  const { sleeve, UP, HOLD, open, point, mitt, grip } = limbs();
   const kid = (x, y, z) => {
     const s = Math.abs(x);
     return smin(
@@ -407,14 +198,10 @@ export function* pieces() {
   }
 }
 
-/* who stands where. The nearest are placed by hand, so that we look between them at the river; the rest fill the terrace down to the rail */
-export function gather() {
-  const r = rng(4417),
-    out = {},
-    plain = [],
-    pick = (a) => a[(r() * a.length) | 0];
-  // a copy: place, turn, lean to the side, tilt forward, size
-  const put = (name, [x, y, z], yaw, lean, tilt, [a, b, c], m) => {
+// a copy: place, turn, lean to the side, tilt forward, size
+const copies =
+  (out) =>
+  (name, [x, y, z], yaw, lean, tilt, [a, b, c], m) => {
     const cy = Math.cos(yaw),
       sy = Math.sin(yaw),
       cl = Math.cos(lean),
@@ -445,11 +232,13 @@ export function gather() {
       z + X[2] * a * p + Y[2] * b * q + Z[2] * c * t,
     ];
   };
-  const BODY = 14,
-    ARM = 15,
-    REST = 9;
-  // arms: what the right and the left one do. Down unless the crowd cheers; up always; pointing; holding a phone upright or on its side
-  const person = (
+const BODY = 14,
+  ARM = 15,
+  REST = 9;
+// arms: what the right and the left one do. Down unless the crowd cheers; up always; pointing; holding a phone upright or on its side
+const somebody =
+  ({ r, pick, put, plain }) =>
+  (
     x,
     d,
     {
@@ -566,48 +355,55 @@ export function gather() {
       !!kid,
     ]);
   };
-  const DD = ['down', 'down'],
-    near = [
-      // close beside us, on the same step, at the edges of the picture
-      [-1.02, 1.22, { head: 'hood', body: 'coat', s: 1.05, yaw: 0.1, look: 0.1, id: 0.13, lift: 0.34 }],
-      [1.36, 1.3, { head: 'long', body: 'parka', s: 1.0, yaw: -0.12, look: -0.36, id: 0.62, lift: 0.36 }],
-      // the one who films it, and the child on somebody's shoulders
-      [
-        -0.6,
-        1.95,
-        { head: 'pom', body: 'parka', s: 0.98, yaw: 0.05, look: 0, id: 0.41, arms: ['phone', 'down'] },
-      ],
-      [
-        0.66,
-        2.15,
-        {
-          head: 'cap',
-          body: 'coat',
-          s: 1.03,
-          yaw: -0.05,
-          look: 0.1,
-          id: 0.27,
-          arms: ['hold', 'hold'],
-          kid: 'bear',
-        },
-      ],
-      [-1.95, 1.9, { head: 'curls', body: 'coat', s: 1.0, id: 0.83, look: 0.3 }],
-      [2.05, 2.0, { head: 'knit', body: 'pack', s: 1.05, id: 0.55, look: -0.2 }],
-      // two who look at each other for a moment
-      [-1.62, 2.8, { head: 'tail', body: 'coat', s: 0.96, yaw: 0.5, look: 0.95, id: 0.335, arms: DD }],
-      [-1.0, 2.86, { head: 'short', body: 'pack', s: 1.03, yaw: -0.5, look: -0.95, id: 0.72, arms: DD }],
-      [0.02, 2.78, { head: 'bun', body: 'coat', s: 0.92, id: 0.47, look: 0.1 }],
-      [1.42, 2.85, { head: 'brim', body: 'coat', s: 0.97, id: 0.215, arms: ['phone', 'down'] }],
-      [2.55, 2.75, { head: 'pom', body: 'parka', s: 0.97, id: 0.91 }],
-      [-2.75, 2.75, { head: 'hood', body: 'coat', s: 1.0, id: 0.05, arms: ['wide', 'wide'] }],
-      [-2.25, 3.5, { head: 'knit', body: 'coat', id: 0.67, arms: ['up', 'down'] }],
-      [-0.52, 3.55, { head: 'hood', body: 'coat', s: 0.98, id: 0.38 }],
-      [0.62, 3.5, { head: 'long', body: 'coat', s: 0.95, id: 0.87, arms: ['down', 'up'] }],
-      [1.98, 3.55, { head: 'short', body: 'pack', s: 1.04, id: 0.31 }],
-      [3.25, 3.45, { head: 'cap', id: 0.59, arms: ['up', 'up'] }],
-      [-3.45, 3.5, { head: 'long', id: 0.74 }],
-    ];
-  for (const [x, d, o] of near) person(x, d, o);
+const DD = ['down', 'down'],
+  NEAR = [
+    // close beside us, on the same step, at the edges of the picture
+    [-1.02, 1.22, { head: 'hood', body: 'coat', s: 1.05, yaw: 0.1, look: 0.1, id: 0.13, lift: 0.34 }],
+    [1.36, 1.3, { head: 'long', body: 'parka', s: 1.0, yaw: -0.12, look: -0.36, id: 0.62, lift: 0.36 }],
+    // the one who films it, and the child on somebody's shoulders
+    [
+      -0.6,
+      1.95,
+      { head: 'pom', body: 'parka', s: 0.98, yaw: 0.05, look: 0, id: 0.41, arms: ['phone', 'down'] },
+    ],
+    [
+      0.66,
+      2.15,
+      {
+        head: 'cap',
+        body: 'coat',
+        s: 1.03,
+        yaw: -0.05,
+        look: 0.1,
+        id: 0.27,
+        arms: ['hold', 'hold'],
+        kid: 'bear',
+      },
+    ],
+    [-1.95, 1.9, { head: 'curls', body: 'coat', s: 1.0, id: 0.83, look: 0.3 }],
+    [2.05, 2.0, { head: 'knit', body: 'pack', s: 1.05, id: 0.55, look: -0.2 }],
+    // two who look at each other for a moment
+    [-1.62, 2.8, { head: 'tail', body: 'coat', s: 0.96, yaw: 0.5, look: 0.95, id: 0.335, arms: DD }],
+    [-1.0, 2.86, { head: 'short', body: 'pack', s: 1.03, yaw: -0.5, look: -0.95, id: 0.72, arms: DD }],
+    [0.02, 2.78, { head: 'bun', body: 'coat', s: 0.92, id: 0.47, look: 0.1 }],
+    [1.42, 2.85, { head: 'brim', body: 'coat', s: 0.97, id: 0.215, arms: ['phone', 'down'] }],
+    [2.55, 2.75, { head: 'pom', body: 'parka', s: 0.97, id: 0.91 }],
+    [-2.75, 2.75, { head: 'hood', body: 'coat', s: 1.0, id: 0.05, arms: ['wide', 'wide'] }],
+    [-2.25, 3.5, { head: 'knit', body: 'coat', id: 0.67, arms: ['up', 'down'] }],
+    [-0.52, 3.55, { head: 'hood', body: 'coat', s: 0.98, id: 0.38 }],
+    [0.62, 3.5, { head: 'long', body: 'coat', s: 0.95, id: 0.87, arms: ['down', 'up'] }],
+    [1.98, 3.55, { head: 'short', body: 'pack', s: 1.04, id: 0.31 }],
+    [3.25, 3.45, { head: 'cap', id: 0.59, arms: ['up', 'up'] }],
+    [-3.45, 3.5, { head: 'long', id: 0.74 }],
+  ];
+/* who stands where. The nearest are placed by hand, so that we look between them at the river; the rest fill the terrace down to the rail */
+export function gather() {
+  const r = rng(4417),
+    out = {},
+    plain = [],
+    pick = (a) => a[(r() * a.length) | 0],
+    person = somebody({ r, pick, put: copies(out), plain });
+  for (const [x, d, o] of NEAR) person(x, d, o);
   for (const [d, w] of [
     [4.25, 6.4],
     [4.95, 7.6],
