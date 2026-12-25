@@ -8,7 +8,7 @@ layout: null
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
 {% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
-{% endfor %}<script type="application/json" id="worlds">[{% for l in site.data.looks %}{"name":{{ l.name | jsonify }},"title":{{ l.title | jsonify }},"says":{{ l.says | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+{% endfor %}<script type="application/json" id="worlds">[{% for l in site.data.looks %}{% assign one = l.name | default: l %}{% capture at %}/looks/{{ one }}/{% endcapture %}{% assign p = site.pages | where: "url", at | first %}{% assign it = p.look | default: l %}{"name":{{ one | jsonify }},"title":{{ it.title | jsonify }},"says":{{ it.says | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
