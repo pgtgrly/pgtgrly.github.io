@@ -203,7 +203,7 @@ async function start() {
     clock += dt * (1 + same.uBusy * 1.5);
     quiet = words();
     for (const t of towers) {
-      t.quiet += ((t.hush ? 0.13 : 1) - t.quiet) * (1 - Math.exp(-dt * 6));
+      t.quiet += ((t.hush ? 0.13 : 1 - 0.86 * ride.hush) - t.quiet) * (1 - Math.exp(-dt * 9));
       t.lit += ((t.glow ?? 1) - t.lit) * (1 - Math.exp(-dt * (t.glow > t.lit ? 14 : 2.4)));
       t.glow = 1;
     }

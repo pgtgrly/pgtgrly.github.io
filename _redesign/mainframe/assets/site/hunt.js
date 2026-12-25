@@ -160,7 +160,7 @@ export class Hunt {
       if (Math.abs(t.z + t.d - dog.at[2]) < 20) {
         if (!run[t.shelf]) this.play('pass', { pan: t.side * 0.7, gain: 0.7 });
         run[t.shelf] = true;
-        t.glow = 2.6;
+        t.glow = 1.7;
       }
     if (run.k === 1) this.arrive();
   }

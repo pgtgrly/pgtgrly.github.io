@@ -175,6 +175,7 @@ export class Ride {
     this.speed = 0; // stops a second
     this.off = null; // a flight away from the rail: { from, to, k, secs }
     this.away = 0; // how far it is from the rail, 0 to 1
+    this.hush = 0; // how far the city has turned its lights down for a flight. Bright walls rushing by would flicker
     this.lift = 0; // how far a long text of this stop has been scrolled over the picture, in half windows
     this.shift = 0; // metres the studio has moved the camera down the avenue, from one app to the next
     this.measure(false);
@@ -232,6 +233,7 @@ export class Ride {
     this.u += (u - this.u) * (1 - Math.exp(-dt * 5.5));
     if (Math.abs(u - this.u) < 0.0004) this.u = u;
     this.speed = dt > 0 ? (this.u - was) / dt : 0;
+    this.hush += ((this.off && this.off.k < 0.74 ? 1 : 0) - this.hush) * (1 - Math.exp(-dt * 8));
     const rail_ = this.at(this.u);
     rail_.eye[2] += this.shift;
     this.lift += ((this.lifted ?? 0) - this.lift) * (1 - Math.exp(-dt * 9));
@@ -241,9 +243,10 @@ export class Ride {
       o.k = Math.min(1, o.k + dt / o.secs);
       const k = smooth(0, 1, smooth(0, 1, o.k) * 0.6 + o.k * 0.4);
       this.pose = between(o.from, o.to ?? rail_, k);
-      this.pose.eye[1] +=
-        Math.sin(k * Math.PI) *
-        Math.min(9, Math.hypot(...o.from.eye.map((v, i) => v - (o.to ?? rail_).eye[i])) * 0.09);
+      const far = Math.hypot(...o.from.eye.map((v, i) => v - (o.to ?? rail_).eye[i]));
+      this.pose.eye[1] += Math.sin(k * Math.PI) * Math.min(9, far * 0.09);
+      // down the middle of the avenue: along the walls every tower would sweep across the whole picture
+      this.pose.eye[0] *= 1 - 0.9 * smooth(0, 0.2, Math.min(k, 1 - k)) * Math.min(1, far / 70);
       this.pose.read =
         Math.max(0, 1 - 4 * Math.min(k, 1 - k)) * (k < 0.5 ? o.from.read : (o.to ?? rail_).read);
       this.away = o.to ? k : 1 - k;
@@ -252,12 +255,14 @@ export class Ride {
       this.pose = rail_;
       this.away = 0;
     }
+    this.pose.glow *= 1 - 0.7 * this.hush;
     return this.pose;
   }
   // stand there at once
   jump(u) {
     this.u = u;
     this.off = null;
+    this.hush = 0;
     this.speed = 0;
     this.pose = this.at(u);
   }
