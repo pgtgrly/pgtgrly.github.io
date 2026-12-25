@@ -44,7 +44,7 @@ def head(path, page, home):
     title, says = one(page, "<title>(.*?)</title>"), one(page, '<meta name="description" content="(.*?)">')
     original = one(page, '<link rel="canonical" href="(.*?)">')
     want = f"{home}/" if path in CREDIT_TO_FRONT else f"{home}/{path.removesuffix('index.html')}"
-    if not title or read.his_name() not in title:
+    if not title or read.owner() not in title:
         yield "should have one title, with Pranav's name in it"
     if not says:
         yield "should have one description"
@@ -93,7 +93,7 @@ def lists(site, home, seen):
         u = f"{home}/{path.removesuffix('index.html')}"
         if path not in (*CREDIT_TO_FRONT, "404.html") and u not in mapped:
             yield f"the sitemap is without /{path}"
-    if read.his_name() not in repo.read(site + "/llms.txt"):
+    if read.owner() not in repo.read(site + "/llms.txt"):
         yield "llms.txt does not say whose site this is"
 
 
