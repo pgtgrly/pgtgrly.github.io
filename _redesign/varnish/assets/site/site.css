@@ -3,7 +3,7 @@
 html { scroll-behavior: smooth; scroll-padding: 2rem 0 6rem; } .front { background: var(--wall); color: var(--cream); --ink: var(--cream); --focus: #ffd27a; }
 .world { position: fixed; inset: 0; width: 100vw; height: 100lvh; display: block; z-index: 0; background: var(--wall); touch-action: pan-y; opacity: 0; transition: opacity .7s; } .lit .world { opacity: 1; }
 .front > :not(.world, .skip) { position: relative; } .front a { color: inherit; text-decoration-color: var(--gold); }
-.stop { position: relative; min-height: 245vh; pointer-events: none; z-index: 1; } .hero { min-height: 165vh; } .hint { display: none; } #work { scroll-margin-top: -78vh; }
+.stop { position: relative; min-height: 245vh; pointer-events: none; z-index: 1; } .hero { min-height: 165vh; } .stop.end { min-height: 178vh; } .hint { display: none; } #work { scroll-margin-top: -78vh; }
 /* until the paint is on, the name is only chalked on the ground */
 .hero h1 { position: absolute; left: 0; right: 0; top: var(--y, 66vh); margin: 0; transform: translateY(-50%); text-align: center; font: 600 var(--s, clamp(2.6rem, 7.4vw, 8rem))/var(--l, 1) var(--head); text-transform: uppercase; color: #ecd9b0; opacity: .8; transition: opacity .8s; } .painted .hero h1 { opacity: 0; } .now .hero h1 { transition: none; } .hint { transition: opacity .3s; } .away .hint, .away .hero h1 { opacity: 0; }
 /* the shelf in front of the wall. The lamps are switched from here, and used swabs land on it */
@@ -25,7 +25,7 @@ html { scroll-behavior: smooth; scroll-padding: 2rem 0 6rem; } .front { backgrou
 @media (max-width: 48rem) and (orientation: portrait) {
   :root { --shelf: 3.5rem; } .front .shelf { display: block; padding: 0; } .front .shelf .top { position: fixed; top: 0; left: 0; right: 0; justify-content: flex-start; gap: 1.2rem; padding: .5rem var(--gutter); font-size: 1.02rem; background: linear-gradient(#170d05, #26160a 70%, #2c1b0e calc(100% - 6px), #6b4a26 calc(100% - 3px), #3a2412); box-shadow: 0 .6rem 1.2rem rgba(0, 0, 0, .5); } .front .shelf .top a:last-child { margin-left: auto; }
   .lamps { justify-content: space-between; margin: 0; height: 100%; padding: 5px .5rem 0; gap: 0; } .lamps button { padding: .4rem .35rem; gap: .35rem; font-size: .92rem; } .pile { left: auto; right: 0; transform: none; width: 15rem; height: 5rem; }
-  .hint { display: block; position: absolute; left: 0; right: 0; top: calc(100svh - 7rem); text-align: center; color: var(--soft); text-shadow: 0 1px 4px #000; margin: 0; } .hero h1 { --s: 17vw; padding: 0 12vw; } .stop { min-height: 260vh; } .hero { min-height: 160vh; }
+  .hint { display: block; position: absolute; left: 0; right: 0; top: calc(100svh - 7rem); text-align: center; color: var(--soft); text-shadow: 0 1px 4px #000; margin: 0; } .hero h1 { --s: 17vw; padding: 0 12vw; } .stop { min-height: 260vh; } .stop.end { min-height: 192vh; } .hero { min-height: 160vh; }
   .label, .right .label { left: 0; right: 0; width: 100%; padding: 0 var(--gutter); top: 142vh; } .mark { width: 64px; height: 64px; } .label h2 { font-size: 2.5rem; margin-bottom: .5rem; } .label .lede { font-size: 1.7rem; } .label p { font-size: 1.12rem; } .label p + p, .label ul + p, .label p + ul { margin-top: .7rem; }
 }
 @media (prefers-reduced-motion: reduce) { .world, .hero h1 { transition: none; } html { scroll-behavior: auto; } .front .hint, .front .brown { display: none; } }
