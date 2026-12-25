@@ -142,6 +142,7 @@ const SCENES = [
         s += d * 0.92;
       }
       a.done = s;
+      a.back = g.paths.map(() => 0);
       put(line([-10, floor + 4], [W + 10, floor + 7], 30), 0.5, 0.8, 7, 0.4);
     },
     move(a, dt) {
@@ -154,19 +155,18 @@ const SCENES = [
         return false;
       }
       a.x += dt * v * 1.033;
-      if (a.x > W / a.size + 1.2) {
-        a.away = 4.2;
-        let s = a.t + 0.2;
-        a.T.paths.forEach((P) => {
-          put(P, s, 0.16, a.wide, 0.82);
-          s += 0.09;
-        });
-      }
+      // whatever he has rubbed out is drawn again as soon as he is past it
+      a.T.paths.forEach((P, i) => {
+        const past = Math.max(...P.map(([x]) => x)) < (a.x - 0.95) * a.size;
+        if (past && !a.back[i]) put(P, a.t + 0.1, 0.3, a.wide, 0.95);
+        a.back[i] = past;
+      });
+      if (a.x > W / a.size + 1.2) a.away = 4.2;
       return true;
     },
     cast(a) {
       const w = F.walker(a.step, { x: a.x });
-      return { ...w, scene: 1, foot: a.x, gone: a.beat % 5 ? 0.95 : 0.7, hold: 0 };
+      return { ...w, scene: 1, foot: a.x, gone: a.beat % 5 ? 0.95 : 0.7, fade: 0.02, hold: 0 };
     },
   },
   {
@@ -648,7 +648,14 @@ function beat(dt) {
     a.last = a.at.slice();
     const l = Math.hypot(...d) || 1,
       k = Math.min(1, 40 / l);
-    o = { form: 1, gone: m.gone, stay: m.stay ?? 1, line: m.line ?? 1, move: d.map((v) => v * k) };
+    o = {
+      form: 1,
+      gone: m.gone,
+      stay: m.stay ?? 1,
+      fade: m.fade ?? 0,
+      line: m.line ?? 1,
+      move: d.map((v) => v * k),
+    };
     a.had = true;
   } else if (a.had && !moving) {
     paper.model({ bones: [], at: a.at, size: a.size });

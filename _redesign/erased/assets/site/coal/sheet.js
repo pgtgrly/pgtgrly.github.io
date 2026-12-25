@@ -26,7 +26,7 @@ void main(){ vec2 px = vec2(vU.x, 1. - vU.y) * uRes, p = vec2(px.x - uAt.x, uAt.
     if (uScene == 6) { float a = atan(p.y, p.x), rr = uLamp.x * (1. + .16 * sin(a * 9. + uSeed * 20.) + .10 * sin(a * 23.)); tone = smoothstep(rr, rr * .82, length(p)) * .985; ang = a; wipe = smoothstep(rr, rr * .8, length(p)); } }
   oA = vec4(tone * uBuild, fract(ang / 3.14159265), mask, hold); oB = vec4(wipe, blue, depth, 1.); }`;
 // what happens to the paper in one beat
-const WORK = `in vec2 vU; out vec4 oC; uniform sampler2D uS, uA, uB, uA0, uMk; uniform vec2 uRes; uniform vec4 uRag, uPal; uniform vec3 uRagK, uPalK, uMode; uniform float uForm, uGone, uStay, uMarks, uSeed, uLine, uPx; uniform vec2 uMove;
+const WORK = `in vec2 vU; out vec4 oC; uniform sampler2D uS, uA, uB, uA0, uMk; uniform vec2 uRes; uniform vec4 uRag, uPal; uniform vec3 uRagK, uPalK, uMode; uniform float uForm, uGone, uStay, uFade, uMarks, uSeed, uLine, uPx; uniform vec2 uMove;
 ${NOISE}
 float seg(vec2 p, vec4 s){ vec2 a = s.xy, b = s.zw - a; float h = clamp(dot(p - a, b) / max(dot(b, b), 1e-4), 0., 1.); return length(p - a - b * h); }
 vec4 at(vec2 px){ return textureLod(uS, vec2(px.x, uRes.y - px.y) / uRes, 0.); } vec4 fm(sampler2D s, vec2 px){ return textureLod(s, vec2(px.x, uRes.y - px.y) / uRes, 0.); }
@@ -41,7 +41,7 @@ void main(){ vec2 px = vec2(vU.x, 1. - vU.y) * uRes, q = px / uPx; float h = too
   if (uMarks > 0.) { vec4 m = textureLod(uMk, vec2(px.x, px.y) / uRes, 0.); if (uForm > 0.) m.xz *= 1. - .95 * smoothstep(.4, .7, fm(uA, px).z); if (m.y > .01) { float e = clamp(m.y * (1.05 + .25 * h), 0., .985), was = s.x; s.x *= 1. - e; s.y = min(.62, s.y + was * e * .05) * (1. - e * .72); s.z *= 1. - e * .55; } if (m.x > .01) { float d = smoothstep(h * .86 - .16, h * .86 + .26, m.x) * (.38 + .68 * m.x); s.x = max(s.x, min(d, 1.)); } if (m.z > .01) { float d = smoothstep(h * .86 - .16, h * .86 + .26, m.z) * (.35 + .65 * m.z); s.z = max(s.z, d); } }
   // your hand
   if (uPalK.x > 0.) { float d = seg(px, uPal) / uPalK.x, k = smoothstep(1., .25, d) * uPalK.y; if (k > 0.) { vec2 dir = uPal.zw - uPal.xy; float l = length(dir); dir /= max(l, .01); if (uMode.x > .5) { float g = .55 * h + .45 * streak(q, dir); float c = smoothstep(g - .14, g + .25, k * uMode.z) * (.4 + .6 * k); if (uMode.x < 1.5) s.x = 1. - (1. - s.x) * (1. - c); else s.z = 1. - (1. - s.z) * (1. - c); } else { vec4 b = at(px - dir * min(l * 1.4, uPalK.x * .7)); float was = s.x, e = k * uMode.y; s.x = mix(s.x, b.x, k * .75) * (1. - e * (.7 + .5 * h)); s.y = min(.62, s.y + max(was - s.x, 0.) * .10); s.z = mix(s.z, b.z, k * .5) * (1. - e * .25); s.w = min(1., s.w + e * 1.6); } } }
-  s.w *= .9994; oC = clamp(s, 0., 1.); }`;
+  s.y -= max(s.y - .10, 0.) * uFade; s.w *= .9994; oC = clamp(s, 0., 1.); }`;
 // how it looks on the wall
 const SEE = `in vec2 vU; out vec4 oC; uniform sampler2D uS; uniform vec2 uRes; uniform float uPx, uDust, uAll; uniform vec4 uCalm[3]; uniform float uCalmK[3];
 ${NOISE}
@@ -208,6 +208,7 @@ export class Paper {
     form = 0,
     gone = 0,
     stay = 1,
+    fade = 0, // how much of an old trace goes at every beat: where somebody keeps walking the paper would fill up
     move = [0, 0],
     line = 0,
     marks = null,
@@ -245,6 +246,7 @@ export class Paper {
       uForm: form,
       uGone: gone,
       uStay: stay,
+      uFade: fade,
       uMove: move.map((v) => v * k),
       uLine: line,
       uMarks: marks ? 1 : 0,
