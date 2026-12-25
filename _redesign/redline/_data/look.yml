@@ -1,0 +1,9 @@
+title: "One red line"
+says: "Put your face to the visor. It is black in there, and my name hangs in front of you in red light, with real depth. All of it is one line of lamps and a mirror." # both are for the page with all the worlds
+kit: true
+early: js
+theme_color: "#000000"
+og_alt: "The name Pranav Garg in enormous hollow letters of red light, hanging in the dark above a red grid."
+pair: 95 # which of the game’s word pairs it shows
+apps: slats # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [redline-700.woff2, oxanium.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

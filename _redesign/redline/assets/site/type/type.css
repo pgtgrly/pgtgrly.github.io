@@ -1,0 +1,16 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Oxanium';
+  src: url('/assets/site/type/oxanium.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+/* drawn for this design: the same capitals hang in the dark as solid letters (glyphs.js) */
+@font-face {
+  font-family: 'Redline';
+  src: url('/assets/site/type/redline-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

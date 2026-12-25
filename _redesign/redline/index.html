@@ -1,0 +1,55 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/scene.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+<canvas class="world" data-world="page" aria-hidden="true"></canvas>
+{% include exits.html %}
+<header class="stop" data-stop="name"><div class="view">
+  <h1>Pranav Garg</h1>
+  <div class="words bio"><p>{{ t.bio }}</p><label class="dial">Mirror <input type="range" min="0" max="100" value="100" data-mirror></label><p class="aside">Slow the mirror down, and see what all this is made of.</p></div>
+</div></header>
+<main id="more">
+  <section class="stop" data-stop="job" aria-labelledby="h-j"><div class="view">
+    <div class="words job"><h2 id="h-j">{{ t.job }}</h2><p>{{ t.talking }}</p><p class="aside look">A sheet of light goes down between the cards, and one of them answers.</p></div>
+  </div></section>
+  <section class="stop" data-stop="talks" aria-labelledby="h-t"><div class="view">
+    <div class="words"><h2 id="h-t">Talks</h2>
+    <ul class="talks">{% for k in t.talks %}<li data-town="{{ k.place }}"><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul><p class="aside look">One planet for each talk, with the name of the town going round it.</p></div>
+  </div></section>
+  <section class="stop" data-stop="writing" aria-labelledby="h-w"><div class="view">
+    <div class="words writing"><h2 id="h-w">Writing</h2><ol>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol><p><a href="/blog/">{{ t.say.posts }}</a></p><p class="aside"><span class="desk">Point at a title, and its page comes to the front.</span><span class="hand">Stay for a moment, and the next page comes forward.</span></p></div>
+  </div></section>
+  <section aria-labelledby="h-s">
+    <div class="stop" data-stop="studio"><div class="view">
+      <div class="words about"><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p><p class="aside">Press one of the two, and see what they do.</p></div>
+    </div></div>
+    {% if game %}<div class="stop" data-stop="apps"><div class="view">
+      <div class="words shown">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      {% if game_now %}<p class="fuse" data-featured><button type="button" data-light data-again="Light it again">Light the fuse</button></p>{% endif %}</div>
+    </div></div>{% endif %}
+  </section>
+</main>
+<footer class="stop" data-stop="end"><div class="view">
+  <div class="words find"><h2>Find me</h2>
+  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul><p class="aside look">The mirror is running down. This line is all there ever was.</p></div>
+</div></footer>
+<p class="aside hint" data-hint hidden><span class="desk">Cross your eyes until two pictures become three, then look at the middle one.</span><span class="hand">Put the phone in a viewer, or look far through it until two pictures become three.</span><span class="upright">Turn the phone on its side.</span></p>
+<div class="tools">
+  <button type="button" data-eyes aria-pressed="false">Both eyes</button>
+  <button type="button" data-rest aria-pressed="false">Rest your eyes</button>
+  <button type="button" data-sound aria-pressed="false">Sound on</button>
+</div>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>
