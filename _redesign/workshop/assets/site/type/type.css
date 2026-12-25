@@ -1,0 +1,23 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/assets/site/type/atkinson-hyperlegible-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/assets/site/type/atkinson-hyperlegible-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+/* Drawn for this world, twelve pixels to the line: set it at 12, 24 or 36 and every pixel is square. */
+@font-face {
+  font-family: 'Keeper';
+  src: url('/assets/site/type/keeper.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}

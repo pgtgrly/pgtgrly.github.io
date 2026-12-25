@@ -1,0 +1,12 @@
+title: "Workshop"
+says: "The studio's own floating night island, grown into a whole village whose houses spell a name." # both are for the page with all the worlds
+kit: true
+theme_color: "#0d1223"
+og_alt: "Pixel art of floating islands at night, with ten little lit houses built in the shapes of the letters of Pranav Garg."
+pair: 96 # which of the game’s word pairs floats over the workshop
+apps: roll # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
+type: [keeper.woff2, atkinson-hyperlegible-400.woff2, atkinson-hyperlegible-700.woff2] # its own typefaces: these files load first, assets/site/type/type.css has the rest
+modules: [main, words, apps, changes, marks, kit/strokes, art/paints, art/sheet, art/stuff, art/letters, art/lamps, art/plants, art/parts,
+  place/world, place/ground, place/houses, place/home, place/tower, place/stage, place/theatre, place/lanterns, place/jetty, place/sky, place/spell, place/search, place/air, place/blast,
+  crew/botch, crew/fetch, crew/mover, crew/acts, run/page, run/frame, run/road, run/light, run/gl, run/plain, run/scene, run/bang, run/touch] # asked for all at once

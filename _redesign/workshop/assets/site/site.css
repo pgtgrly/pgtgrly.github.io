@@ -1,0 +1,308 @@
+/* One night, one set of paints (art/paints.js), and headings whose pixels are the size of the picture's. */
+:root {
+  --bg: #10172b;
+  --ink: #fff0c8;
+  --link: #ffd371;
+  --tint: #1b2941;
+  --line: #5b788a;
+  --focus: #ffd371;
+  --code-bg: #0d1223;
+  --code-ink: #dcebd2;
+  --body: 'Atkinson Hyperlegible', Arial, sans-serif;
+  --head: 'Keeper', 'Courier New', monospace;
+  --head-w: 400;
+  --px: 3px; /* one pixel of the picture: run/frame.js keeps it right */
+  --exits-ink: #fff0c8;
+  --exits-top: 0.5rem;
+  --exits-side: var(--gutter);
+}
+html {
+  overflow-x: clip;
+}
+.front {
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: clamp(1.02rem, 0.72rem + 0.5vw, 1.4rem);
+  line-height: 1.45;
+}
+.night {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100lvh;
+  display: none;
+  touch-action: pan-y;
+  image-rendering: pixelated;
+}
+.lit .night {
+  display: block;
+}
+.top {
+  position: absolute;
+  z-index: 3;
+  top: 0.5rem;
+  left: var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.3rem;
+}
+.top a {
+  padding: 0.35rem 0;
+}
+.front a {
+  color: inherit;
+  text-decoration-color: var(--link);
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.2em;
+}
+.front a:hover {
+  color: var(--link);
+}
+.front ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+main {
+  position: relative;
+  pointer-events: none;
+}
+.copy {
+  pointer-events: auto;
+}
+.stop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 4.5rem var(--gutter);
+}
+.stop:focus {
+  outline: none;
+}
+.stop + .stop {
+  margin-top: 65svh;
+}
+.copy {
+  width: min(35vw, 30em);
+}
+.right .copy {
+  margin-left: auto;
+  width: min(34vw, 30em);
+}
+.narrow .copy {
+  width: 28.5vw;
+}
+.last .copy {
+  width: 25vw;
+}
+#studio,
+#writing {
+  align-items: flex-start;
+}
+.copy > * + * {
+  margin-top: 0.7em;
+}
+.front h1,
+.front h2 {
+  font: 400 calc(var(--px) * 12) / 1.1 var(--head);
+  text-wrap: balance;
+}
+.front h3 {
+  font: 400 calc(var(--px) * 8) / 1.1 var(--head);
+  margin-top: 0.9em;
+}
+.lit h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lede {
+  font-size: 1.22em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.line {
+  font-weight: 700;
+}
+.app > p {
+  margin-top: 0.35em;
+}
+li + li {
+  margin-top: 0.7em;
+}
+li span {
+  display: block;
+  color: #cfe3cb;
+  font-size: 0.9em;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em 1.3em;
+}
+.row li + li {
+  margin-top: 0;
+}
+.row a {
+  display: inline-block;
+  padding-block: 0.15em;
+}
+
+#writing {
+  padding-top: 3rem;
+}
+#writing li + li {
+  margin-top: 0.5em;
+}
+/* room between a list and what is above it */
+.front .copy > ul {
+  margin-top: 0.9em;
+}
+
+/* the village's own remarks, not his */
+.front .aside {
+  color: #afe3cb;
+  font-size: 0.94em;
+  max-width: 24em;
+}
+.copy button {
+  font: 700 0.95em/1 var(--body);
+  color: #fff0c8;
+  background: #1d5266;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 #1d5266,
+    0 var(--px) 0 #1d5266,
+    inset 0 calc(var(--px) * -1) 0 #122c40;
+  padding: 0.8em 1.1em;
+  min-height: 2.8em;
+}
+.copy button:hover {
+  background: #633542;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 #633542,
+    0 var(--px) 0 #633542,
+    inset 0 calc(var(--px) * -1) 0 #3a2038;
+}
+.do {
+  margin-top: 1em;
+}
+
+/* the word on its islands, for a browser that runs no scripts */
+.five {
+  display: flex;
+  gap: 0.35em;
+  font: 400 calc(var(--px) * 8) / 1 var(--head);
+}
+.five b {
+  font-weight: 400;
+  padding: 0.35em 0.45em;
+  color: #0d1223;
+  background: #e8d5b0;
+  border-bottom: calc(var(--px) * 2) solid #4c8b6b;
+}
+.five .late {
+  background: #f39c60;
+}
+.lit .five {
+  display: none;
+}
+
+/* the first stop: the words stand in the gap under the upper street */
+.lit .first {
+  align-items: flex-end;
+}
+.lit .first .copy {
+  width: min(43vw, 31em);
+}
+
+/* a phone sees the picture first; the words come up over it on a bank of cloud */
+.tall .front {
+  font-size: clamp(1rem, 4.1vw, 1.5rem);
+}
+.tall .stop {
+  display: block;
+  min-height: 0;
+  padding: var(--ground) 0 0;
+}
+.tall .stop#writing {
+  padding-top: var(--ground);
+}
+.tall .stop + .stop {
+  margin-top: 0;
+}
+.tall .copy,
+.tall .right .copy,
+.tall .narrow .copy,
+.tall .last .copy,
+.tall .first .copy {
+  position: relative;
+  width: 100%;
+  min-height: calc(100svh - var(--ground));
+  padding: 0.6rem var(--gutter) 2.6rem;
+  background: var(--bg);
+}
+.tall .copy::before,
+.tall .copy::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(var(--px) * 12);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 12' shape-rendering='crispEdges'%3E%3Cpath fill='%2310172b' d='M0 12V7H4V5H9V3H15V2H24V3H29V5H33V8H37V6H42V4H47V5H52V8H57V10H61V8H65V5H69V3H74V1H86V3H91V4H95V7H99V9H104V7H108V5H114V6H119V8H124V9H128V12Z'/%3E%3C/svg%3E")
+    0 0 / calc(var(--px) * 128) 100%;
+}
+.tall .copy::after {
+  bottom: auto;
+  top: calc(100% - 1px);
+  transform: scaleY(-1);
+}
+.tall .last .copy::after {
+  display: none;
+}
+.tall h1,
+.tall h2 {
+  font-size: calc(var(--px) * 24);
+}
+.tall h3 {
+  font-size: calc(var(--px) * 18);
+}
+.tall .aside {
+  max-width: none;
+}
+.tall .top {
+  top: 2.3rem;
+}
+
+/* the blog */
+.inner {
+  background: var(--bg);
+  color: var(--ink);
+}
+.inner h1 {
+  letter-spacing: 0;
+}
+.inner :is(h2, h3) {
+  font-family: var(--head);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.strip {
+  position: relative;
+  height: 168px;
+  overflow: hidden;
+  background: #0d1223;
+}
+.strip canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}

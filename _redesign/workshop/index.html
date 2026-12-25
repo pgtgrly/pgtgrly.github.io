@@ -1,0 +1,63 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+{% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
+<noscript><style>.front{background:#0d1223 url(/assets/site/og.jpg) center top/min(100%,1200px) auto no-repeat}.stop:first-child{padding-top:min(52vw,40rem)}</style></noscript>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#me">Skip to the words</a>
+{% include exits.html %}
+<canvas class="night" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<main>
+  <header class="stop first" id="me" tabindex="-1"><div class="copy">
+    <h1>{{ t.name }}</h1>
+    <p class="lede">{{ t.bio }}</p>
+    <p class="aside">Every window works. Put one out, and somebody will notice.</p>
+    <p class="do"><button type="button" data-lights data-wake="Wake them up" hidden>Put them all to bed</button></p>
+  </div></header>
+  <section class="stop left" id="studio" aria-labelledby="h-s"><div class="copy">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="line">{{ t.studio.line | join: "<br>" }}</p>
+    <p>{{ t.studio.about }} {{ cast_line }}</p>
+    <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+    {% if game_later %}{% assign letters = game_later | split: "" %}<p data-featured class="five" aria-hidden="true">{% for c in letters %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>{% endif %}
+    <p class="do"><button type="button" data-fuse hidden>Light the fuse</button></p>
+    <p class="aside">The bright ball on the pillar puts this place to bed, and wakes it up again.</p>
+  </div></section>
+  <section class="stop right seek" id="work" aria-labelledby="h-w"><div class="copy">
+    <h2 id="h-w">The day job</h2>
+    <p class="lede">{{ t.job }}</p>
+    <p class="aside look">{{ cast.dog }} thinks of something. The lamp finds every island that has one.</p>
+  </div></section>
+  <section class="stop left narrow" id="talks" aria-labelledby="h-t"><div class="copy">
+    <h2 id="h-t">Talks</h2>
+    <p>{{ t.talking }}</p>
+    <ul class="given">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+    <p class="aside look">{{ cast.dog }} is the projector.</p>
+  </div></section>
+  <section class="stop right" id="writing" aria-labelledby="h-b"><div class="copy">
+    <h2 id="h-b">Writing</h2>
+    <ul class="hung">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p><a href="/blog/">{{ t.say.posts }}</a></p>
+    <p class="aside look">A lantern hangs in the tree for every post.</p>
+  </div></section>
+  <section class="stop left last" id="links" aria-labelledby="h-l"><div class="copy">
+    <h2 id="h-l">Find me</h2>
+    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li> <li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+    <p class="aside look">They stay up for the first light most nights.</p>
+    <p class="do"><a href="#top">Walk back</a></p>
+  </div></section>
+</main>
+<script type="application/json" id="say">{"name":{{ t.name | split: " " | jsonify }},"posts":{{ site.posts.size }},"talks":{{ t.talks.size }}}</script>
+<script type="module" src="/assets/site/main.js"></script>
+</body>
+</html>
