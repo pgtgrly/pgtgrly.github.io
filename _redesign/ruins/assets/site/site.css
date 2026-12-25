@@ -403,6 +403,9 @@ html:not(.lit) .front .top {
   --exits-top: 10px;
   --exits-side: 551px;
   --exits-ink: rgb(243, 192, 99);
+  --exits-chip: linear-gradient(rgb(20 16 10 / 0.74), rgb(20 16 10 / 0.74)) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.3rem;
 }
 @media (max-width: 40rem) {
   :root {

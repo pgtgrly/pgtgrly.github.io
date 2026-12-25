@@ -324,6 +324,9 @@ html:not(.deep) .intro h1 {
   --exits-top: 3px;
   --exits-side: 16px;
   --exits-ink: rgb(255, 250, 240);
+  --exits-chip: linear-gradient(rgb(30 22 20 / 0.66), rgb(30 22 20 / 0.66)) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.3rem;
 }
 @media (max-width: 40rem) {
   :root {
