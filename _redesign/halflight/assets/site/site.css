@@ -544,3 +544,27 @@ html:not(.lit) .front .top {
     display: none !important;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 2px;
+  --exits-side: 534px;
+  --exits-ink: rgb(38, 36, 42);
+  --exits-chip: rgb(241, 234, 217);
+  --exits-pad: 0.8rem;
+  --exits-gap: 0.25rem;
+  --exits-round: 1px;
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 31px;
+    --exits-side: 29px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 33px;
+    --exits-side: 17px;
+  }
+}
+/* end */

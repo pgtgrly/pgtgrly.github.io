@@ -22,19 +22,17 @@ export const plan = {
         near: 'A4',
         play: (band, when, n) =>
           n.notes.forEach((h, i) =>
-            band
-              .pan(i * 0.5 - 0.75)
-              .blown(when + i * 0.55, {
-                hz: h,
-                len: n.len * 0.8,
-                attack: 2.2,
-                release: 3,
-                gain: 0.05,
-                shape: 'sine',
-                cut: 5000,
-                breath: 0.15,
-                vibrato: 5,
-              }),
+            band.pan(i * 0.5 - 0.75).blown(when + i * 0.55, {
+              hz: h,
+              len: n.len * 0.8,
+              attack: 2.2,
+              release: 3,
+              gain: 0.05,
+              shape: 'sine',
+              cut: 5000,
+              breath: 0.15,
+              vibrato: 5,
+            }),
           ),
       },
       {

@@ -855,3 +855,29 @@ html:not(.live) .ways {
 .inner .year {
   letter-spacing: -0.03em;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 35px;
+  --exits-side: 725px;
+  --exits-ink: rgb(17, 17, 17);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 32px;
+    --exits-side: 302px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 8px;
+    --exits-side: 228px;
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 18px;
+    --exits-side: 60px;
+  }
+}
+/* end */

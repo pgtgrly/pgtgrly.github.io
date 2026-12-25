@@ -1,5 +1,6 @@
 // The things nobody can see. Each is a picture of warmth only: red for how warm it is, green for how cold. No outline, no colour, no light of their own.
 import { write } from '../kit/strokes.js';
+import { draw } from '../kit/mascot-flat.js';
 import { picture } from './gl.js';
 const sheet = (w, h, f) => {
   const c = document.createElement('canvas');
@@ -79,6 +80,45 @@ export const letter = (c, warm) => (w, h) =>
     x.roundRect(w * 0.04, h * 0.04, w * 0.92, h * 0.92, w * 0.17);
     x.fill();
     wires(x, [c], [w * 0.25, h * 0.22, w * 0.5, h * 0.56], { fat: 0.2, tone: NONE, stretch: 1.4 });
+  });
+// Botch runs warm. Fetch keeps cool, all but his nose and his tail.
+const all = (tone, of) => Object.fromEntries(Object.entries(of).map(([k, v]) => [k, tone(v)])),
+  BOTCH = {
+    ...all(hot, {
+      shell: 0.6,
+      dark: 0.25,
+      light: 0.85,
+      belly: 0.95,
+      glow: 1,
+      lamp: 1,
+      steel: 0.4,
+      sole: 0.8,
+    }),
+    screen: NONE,
+  },
+  FETCH = {
+    ...all(cold, { shell: 0.6, light: 0.9, body: 0.75, ear: 0.4, joint: 0.3, collar: 0.1, paw: 0.9 }),
+    ...all(hot, { glow: 1, nose: 1, tail: 0.7, tip: 1 }),
+    screen: NONE,
+  };
+export const crew = (time, glad) => (w, h) =>
+  sheet(w, h, (x) => {
+    draw(x, 'robot', {
+      x: w * 0.27,
+      y: h * 0.97,
+      height: h * 0.94,
+      pose: glad ? 'cheer' : 'wave',
+      time,
+      skin: BOTCH,
+    });
+    draw(x, 'fetch', {
+      x: w * 0.74,
+      y: h * 0.97,
+      height: h * 0.66,
+      pose: glad ? 'stand' : 'sit',
+      time,
+      skin: FETCH,
+    });
   });
 // a hand held up, palm out: the pointer is the tip of its first finger
 export const TIP = [0.392, 0.035];

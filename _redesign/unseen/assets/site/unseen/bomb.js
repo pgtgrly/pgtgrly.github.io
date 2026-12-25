@@ -1,6 +1,7 @@
 // The studio's bomb. The rings behind it crawl inwards for a while and stop. Then the bomb swells, except that it does not. Two letters are not there either.
 import { Plate, letters, clamp, smooth, TAU, still, wake } from './bench.js';
 import { write } from '../kit/strokes.js';
+import { draw, FETCH } from '../kit/mascot-flat.js';
 const BG = '#ff5a1f',
   DARK = '#111215',
   IVORY = '#f4f0e6';
@@ -13,6 +14,37 @@ const MARK = [
   SPARK = new Path2D(
     'M48.8 8.1L48.8 12.4L52.5 10.2Q53.2 9.9 53.9 10.1Q54.6 10.3 55 10.9Q55.3 11.5 55.1 12.3Q55 13 54.3 13.4L50.6 15.5L54.3 17.6Q55 18 55.1 18.7Q55.3 19.5 55 20.1Q54.6 20.7 53.9 20.9Q53.2 21.1 52.5 20.8L48.8 18.6L48.8 22.9Q48.8 23.6 48.3 24.2Q47.7 24.7 47 24.7Q46.3 24.7 45.7 24.2Q45.2 23.6 45.2 22.9L45.2 18.6L41.5 20.8Q40.8 21.1 40.1 20.9Q39.4 20.7 39 20.1Q38.7 19.5 38.9 18.7Q39 18 39.7 17.6L43.4 15.5L39.7 13.4Q39 13 38.9 12.3Q38.7 11.5 39 10.9Q39.4 10.3 40.1 10.1Q40.8 9.9 41.5 10.2L45.2 12.4L45.2 8.1Q45.2 7.4 45.7 6.8Q46.3 6.3 47 6.3Q47.7 6.3 48.3 6.8Q48.8 7.4 48.8 8.1Z',
   );
+// Botch is printed. Fetch is not: stripes stop where he would be, and only his eyes are ink. Take the stripes away and he has gone.
+const BOTCH = {
+    shell: IVORY,
+    light: IVORY,
+    belly: BG,
+    glow: IVORY,
+    lamp: IVORY,
+    dark: DARK,
+    steel: DARK,
+    sole: DARK,
+    screen: DARK,
+  },
+  NOBODY = { ...Object.fromEntries(Object.keys(FETCH).map((k) => [k, BG])), glow: DARK };
+function pair(x, [cx, cy, R], low, gone) {
+  const h = R * (low ? 0.44 : 0.54),
+    y = cy + R * (low ? 1.3 : -0.47),
+    dx = R * (low ? 0.84 : 1.13);
+  draw(x, 'robot', { x: cx - dx, y, height: h, pose: 'wave', time: 0.4, skin: BOTCH });
+  const w = h * 1.12,
+    gap = h * 0.052;
+  x.save();
+  x.beginPath();
+  x.roundRect(cx + dx - w / 2, y - h, w, h * 1.03, h * 0.12);
+  x.clip();
+  x.globalAlpha = 1 - gone;
+  x.fillStyle = DARK;
+  for (let v = y - h; v < y + h * 0.03; v += gap) x.fillRect(cx + dx - w / 2, v, w, gap * 0.45);
+  x.globalAlpha = 1;
+  draw(x, 'fetch', { x: cx + dx, y: y - gap, height: h * 0.86, pose: 'sit', time: 0.4, skin: NOBODY });
+  x.restore();
+}
 export const HOLD = 14; // seconds the rings move
 export function bomb(section, spelt) {
   let at = -1,
@@ -103,6 +135,7 @@ export function bomb(section, spelt) {
         x.restore();
         x.stroke();
       }
+      pair(x, B, !p.slim, smooth(0, 1, proof));
       // The short word is printed. The letters that come later are only the corners of tiles that nobody drew.
       const n = Math.max(5, spelt.length),
         S = Math.min(tiles[2] / (n * 1.5 - 0.5), tiles[3]),

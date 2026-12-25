@@ -47,6 +47,7 @@ const hand = { x: 0, y: 0, vx: 0, vy: 0, on: 0, seen: false, moved: 0, tx: 0, ty
   boom = { t: -1 },
   wick = { lit: 1, back: 0 },
   talk = { loud: 0, beat: 0, next: 0, push: 0, who: 0 };
+const CREW = 4; // drawings of Botch and Fetch in each mood
 const DT = soft ? 1 / 30 : 1 / 60;
 
 /* ---- where the things are on the page ---- */
@@ -88,6 +89,11 @@ function shape() {
   };
   for (const k in PICS) put(k, PICS[k](), box[k], slim);
   tiles.forEach(({ letter, i, late }) => put('l' + i, T.letter(letter, late), box.letters[i]));
+  // Botch and Fetch stand by the bomb: a few drawings each, shown in turn
+  const [bx, by, bw, bh] = box.bomb;
+  box.crew = [bx + bw * 0.78, by + bh * 0.68, bw * 0.5, bh * 0.36];
+  for (let i = 0; i < CREW; i++)
+    for (const glad of [0, 1]) put('crew' + glad + i, T.crew(i / 4, glad), box.crew);
   const hs = clamp(Math.min(W, H) * (slim ? 0.54 : 0.42), 170, 520);
   hand.w = hs * 0.6;
   hand.h = hs;
@@ -168,6 +174,7 @@ function step(dt) {
   }
   const gone = boom.t >= BANG && boom.t < 9.4;
   if (!gone) put('bomb', b, 0.82, 1);
+  put('crew' + (gone ? 1 : 0) + (still ? 1 : Math.floor(t * 5) % CREW), box.crew, 0.9, 1);
   box.letters.forEach((r, i) => {
     if (!tiles[i].late) return put('l' + i, r, 1, 1);
     const k =

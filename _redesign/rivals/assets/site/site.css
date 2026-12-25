@@ -106,8 +106,8 @@
 .hint {
   width: 13em;
   flex: none;
-  text-align: right;
-  margin-right: 13.5rem;
+  --aside-gap: 0;
+  --aside-side: 13.5rem; /* clear of the buttons in the corner */
   line-height: 1.35;
 }
 .thin {
@@ -363,7 +363,8 @@ html:not(.js) .studio .room::after {
   gap: 0.4rem 2.5rem;
 }
 .front .ways a {
-  font: 400 clamp(2.9rem, 6vw, 7rem)/1.1 var(--head);
+  font: 400 clamp(2.4rem, 4.7vw, 5.6rem)/1.1 var(--head);
+  white-space: nowrap;
   text-decoration: none;
   background: linear-gradient(#fff, #fff) 0 96% / 100% 0.07em no-repeat;
 }
@@ -430,6 +431,7 @@ html:not(.js) .studio .room::after {
     bottom: 4.4rem;
   }
   .hint {
+    --aside-side: 0;
     text-align: left;
     margin: 0;
     width: auto;

@@ -692,3 +692,25 @@ html:not(.js) [data-sound] {
     display: inline;
   }
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 6px;
+  --exits-side: 1084px;
+  --exits-ink: rgb(255, 255, 255);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 29px;
+    --exits-side: 144px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 61px;
+    --exits-side: 132px;
+    --exits-ink: rgb(20, 16, 13);
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  }
+}
+/* end */

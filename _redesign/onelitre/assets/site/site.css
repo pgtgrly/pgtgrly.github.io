@@ -477,3 +477,29 @@ html:not(.js) .front .top {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 13px;
+  --exits-side: 833px;
+  --exits-ink: rgb(29, 26, 23);
+}
+@media (max-width: 64rem) {
+  :root {
+    --exits-top: 6px;
+    --exits-side: 294px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 36px;
+    --exits-side: 141px;
+  }
+}
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: 36px;
+    --exits-side: 18px;
+  }
+}
+/* end */
