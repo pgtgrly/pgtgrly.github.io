@@ -10,7 +10,7 @@
     time [names]      how fast each one is on this computer. --phone for a phone
     shrink [names]    what makes a world heavy, and what can safely go. --do does it
     picture <names>   take the picture for shared links again
-    icon [names]      make the icon for phones from the one for browser tabs, and see them all on one sheet
+    icon [names]      make the icon for phones from the PG you drew for browser tabs, and see them all on one sheet
     font <name> "…"    give a world a typeface of its own
     rest, wake        take a world out of the rotation, and put it back
     tidy              clear the trial builds that these commands leave in the temporary folder

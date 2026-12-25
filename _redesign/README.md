@@ -15,7 +15,7 @@ Everything is one command, and none of it needs an assistant. From the top of th
 | add a world | `new mill`, `new mill --flat` without 3D, `new mill --like library` from another one |
 | give it a typeface | `font mill "Vollkorn"` |
 | take its picture for shared links | `picture mill` |
-| give it an icon for browser tabs | draw its `icon.svg`, then `icon mill` |
+| give it an icon for browser tabs | draw PG its own way in `icon.svg`, then `icon mill` |
 | know if I broke something | `check --changed`, or `check mill` |
 | check everything | `check`. It takes a while; `check --read` takes a minute or two and leaves the browser out |
 | know what is slow | `time`, or `time --phone` with a phone on the same wifi |

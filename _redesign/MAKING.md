@@ -14,6 +14,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 - **The scene's words are set apart.** What to touch or what to look at goes in `<p class="aside">` or `<p class="aside look">`, one short sentence, in another colour or face than Pranav's words. The scene never says "I", "me" or "my".
 - **Lists grow.** A world must look right with one post and with twelve, with one talk and with six, and with titles of 90 characters.
 - Plain sentences. No long dashes. No email address anywhere.
+- Nothing is left for whoever built it: no stray output for the browser's console, no test buttons.
 
 ## The studio
 
@@ -23,7 +24,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 ## How it looks and sounds
 
-- **An icon of its own**, `icon.svg`: one thing from your world, readable at 16 px, on light and dark. Shapes only, no text. `worlds icon <name>` makes the one for phones and shows you both.
+- **An icon of its own**, `icon.svg`: PG in your world's own way, readable at 16 px, on light and dark. As shapes, no text element, with `id="pg"` on what holds the letters. `worlds icon <name>` makes the one for phones and shows you both.
 - **A typeface of its own**, two families at most: `worlds font <name> "<Family>"`. Easy to read at 16 px.
 - **Text is 13.5 px or more** at every size of window, stands out from what is behind it (4.5 to 1), and is never cut off or covered.
 - **A tune of its own** in `tune.js`: a melody, a bass, a harmony that moves, 45 seconds before it comes round again. Nothing taken from a piece that exists. What a visitor does makes the sound of what it's made of. Nothing is heard until somebody asks.
@@ -46,6 +47,6 @@ A world is the whole site in one look: the same words, somewhere else. These are
 2. `worlds see mill`, and leave it open. Save a file, reload the page.
 3. Make the first picture and the studio's stop before anything else. If those two don't make you want to see the rest, change the idea.
 4. Look at every stop yourself, on a computer and on a phone. A check can say that text is readable. It can't say that a picture is good.
-5. `worlds picture mill`, then describe that picture in `og_alt`. Draw `icon.svg`, then `worlds icon mill`.
+5. `worlds picture mill`, then describe that picture in `og_alt`. Draw PG your world's way in `icon.svg`, then `worlds icon mill`.
 6. `worlds check mill`, then `worlds time mill`.
 7. Commit the folder. `worlds put` puts it into the site.

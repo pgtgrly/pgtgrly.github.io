@@ -59,6 +59,17 @@ def own_files(name, _):
     return bad + [f"{by} asks for {what}, which is not there" for what, by in missing]
 
 
+def notes(name, _):
+    """Lines that were only there for whoever built it: they write to the browser's console, or stop in it."""
+    out = []
+    for f in repo.files(f"{repo.SRC}/{name}"):
+        if f.endswith((".js", ".html")) and not f.endswith(".min.js"):
+            for i, line in enumerate(repo.read(f"{repo.SRC}/{name}/{f}").splitlines(), 1):
+                if re.search(r"^(?!\s*(//|\*)).*(\bconsole\.\w+|^\s*debugger\b)", line):
+                    out.append(f"{f}:{i} writes to the browser's console: {line.strip()[:60]}")
+    return out
+
+
 def dashes(name, _):
     out = []
     for f in repo.files(f"{repo.SRC}/{name}"):
@@ -177,7 +188,7 @@ def no_address(name, site):
     return bad
 
 
-CHECKS = {"look.yml": about, "files": own_files, "share picture": picture, "icon": icons, "dashes": dashes, "Pranav's words": voices, "letters": letters, "links": links, "telemetry": telemetry, "search data": data, "head": head, "email": no_address}
+CHECKS = {"look.yml": about, "files": own_files, "share picture": picture, "icon": icons, "dashes": dashes, "notes to self": notes, "Pranav's words": voices, "letters": letters, "links": links, "telemetry": telemetry, "search data": data, "head": head, "email": no_address}
 
 
 def world(name, site, changed_site, find):
