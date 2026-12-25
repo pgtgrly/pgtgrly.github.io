@@ -190,7 +190,7 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | `comic` | A printed comic that is alive, with your name as the cover logo. | Knock the letters, pinch the fuse or let it burn, and see what it does to later panels. |
 | `library` | Every book is one word of your blog. Scroll and they fly off the shelves to make the next picture. | Ask for any word and the books spell it. Light the fuse, find the secret door. |
 | `tide` | A green valley where time moves like water, so every age is there at once. | Throw a stone in and watch the ages ripple. Set off the time bomb. |
-| `rainpane` | A fogged window over a city street at night, with the site written on the glass by finger, until the rain stops. | Write on the glass, breathe on it, open the window at sunrise. |
+| `rainpane` | A fogged window over a rainy city street, with the site written on the glass by finger, until the sun comes up. | Push the big drop until it runs, knock for Botch and Fetch, touch the sign, cheer on a racing drop. |
 | `slime` | A living slime mould that has grown into the name. Then you go down to its own height and it comes at you like a tide. | Feed it oats, salt it, cut its veins, let it eat a bomb. |
 | `kingdom` | Bare rock that builds itself into a kingdom while you watch, where the city wall is the name in stone. | Build houses that are still there next time, send a storm, call the dragon, light the bomb. |
 | `exploded` | A watch that tells your time comes apart into two hundred parts, and goes back together, with Botch on the bomb and Fetch on the letter disc. | Scroll it apart, tap a part, tap Fetch to turn the disc, light the fuse, turn it over. |
