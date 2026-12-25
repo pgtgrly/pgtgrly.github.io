@@ -63,40 +63,65 @@ export const plan = {
       },
     ],
   }),
-  // what the visitor does, and the noise it makes (see sound/along.js)
-  on: {
-    '[data-fuse]': 'alarm',
-    '[data-prev], [data-next]': 'wind',
-    '[data-shut]': 'snap',
-    scene: 'tick',
-    stop: 'wind',
-    app: 'wind',
-  },
   effects: {
-    tick: (band, when, o) => band.tap(when, { what: 'metal', size: 0.5, gain: 0.2 * o.gain }),
-    wind: (band, when, o) =>
-      [0, 0.045, 0.09, 0.135, 0.18, 0.225].forEach((d) =>
-        band.tap(when + d, { what: 'metal', size: 0.42, gain: 0.13 * o.gain }),
-      ),
-    snap: (band, when, o) => {
-      band.tap(when, { what: 'metal', size: 1.7, gain: 0.34 * o.gain });
-      band.tap(when + 0.02, { what: 'glass', size: 1.4, gain: 0.14 * o.gain });
+    // one beat of the balance: tick, then tock
+    tick: (band, when, o) =>
+      band.tap(when, { what: 'metal', size: o.pitch > 1 ? 0.42 : 0.5, hard: 0.9, gain: 0.15 * o.gain }),
+    take: (band, when, o) => {
+      band.tap(when, { what: 'metal', size: 0.6, gain: 0.26 * o.gain });
+      band.struck(when + 0.02, { hz: hz('A5'), kind: 'glass', len: 0.9, gain: 0.1 * o.gain });
     },
-    alarm: (band, when, o) => {
-      band.duck(when);
-      for (let i = 0; i < 18; i++)
-        band.struck(when + i * 0.055, {
-          hz: i % 2 ? 2093 : 2349,
-          kind: 'bell',
-          len: 0.25,
-          gain: 0.13 * o.gain,
+    put: (band, when, o) => {
+      band.tap(when + 0.62, { what: 'metal', size: 1.5, gain: 0.32 * o.gain });
+      band.tap(when + 0.64, { what: 'glass', size: 1.4, gain: 0.12 * o.gain });
+    },
+    clink: (band, when, o) =>
+      band.struck(when, { hz: hz('D5'), kind: 'bell', len: 0.5, gain: 0.16 * o.gain }),
+    // the ratchet, when the letter disc turns over
+    ratchet: (band, when, o) => {
+      for (let i = 0; i < 15; i++)
+        band.tap(when + 1.4 * (0.5 - Math.cos((i / 14) * Math.PI) / 2), {
+          what: 'metal',
+          size: 0.42,
+          gain: 0.15 * o.gain,
         });
+      band.tap(when + 1.46, { what: 'metal', size: 1.3, gain: 0.3 * o.gain });
     },
+    spark: (band, when, o) => band.brush(when, { gain: 0.09 * o.gain, len: 0.12, hz: 4200 * o.pitch }),
+    bang: (band, when, o) => {
+      band.duck(when, 0.12, 2.4);
+      band.boom(when, { gain: 0.8 * o.gain, len: 1.6, hz: 48 });
+      band.snare(when, { gain: 0.32 * o.gain, len: 0.35, hz: 170 });
+      ['D4', 'A4', 'E5', 'B5'].forEach((n, i) =>
+        band.struck(when + i * 0.012, { hz: hz(n), kind: 'bell', len: 1.8, gain: 0.1 * o.gain }),
+      );
+      // two hundred parts find their places again: a few at first, then all at once
+      for (let i = 0; i < 26; i++)
+        band.pan(Math.sin(i * 2.4) * 0.8).tap(when + 2.9 + 2.5 * (i / 26) ** 0.7, {
+          what: i % 4 ? 'metal' : 'glass',
+          size: 0.5 + ((i * 7) % 10) / 9,
+          gain: (0.1 + i * 0.006) * o.gain,
+        });
+      band.tap(when + 5.6, { what: 'metal', size: 1.8, gain: 0.42 * o.gain });
+    },
+    // a small bell, struck twice: the hour, for somebody he likes
     hello: (band, when, o) =>
       ['A5', 'D6'].forEach((n, i) =>
-        band.struck(when + i * 0.1, { hz: hz(n), kind: 'glass', len: 0.5, gain: 0.26 * o.gain }),
+        band.struck(when + i * 0.13, { hz: hz(n), kind: 'bell', len: 0.7, gain: 0.42 * o.gain }),
       ),
+    // a dog wound up with a key
     bark: (band, when, o) =>
-      [0, 0.12].forEach((d) => band.tap(when + d, { what: 'metal', size: 1.4, gain: 0.4 * o.gain })),
+      [0, 0.15].forEach((d) => {
+        band.blown(when + d, {
+          hz: 380,
+          from: 620,
+          len: 0.07,
+          gain: 0.17 * o.gain,
+          shape: 'square',
+          cut: 1700,
+          breath: 0.2,
+        });
+        band.tap(when + d, { what: 'metal', size: 1.2, gain: 0.22 * o.gain });
+      }),
   },
 };

@@ -146,7 +146,6 @@ export const M = {
   steel: () => finish('steel', { color: [0.86, 0.865, 0.875], rough: 0.025 }),
   brushed: () => finish('brushed', { color: [0.8, 0.81, 0.83], rough: 0.16, fin: 2 }),
   straight: () => finish('straight', { color: [0.8, 0.81, 0.83], rough: 0.16, fin: 3 }),
-  dark: () => finish('dark', { color: [0.3, 0.31, 0.33], rough: 0.15, fin: 2 }),
   casing: () => finish('casing', { color: [0.84, 0.845, 0.86], rough: 0.1, fin: 8, edge: 0.02, shade: 0.55 }),
   gilt: () => finish('gilt', { color: [0.96, 0.6, 0.245], rough: 0.14, fin: 1, f: [0, 0, 0, 0.34] }),
   turned: () => finish('turned', { color: [0.96, 0.6, 0.245], rough: 0.14, fin: 2 }),

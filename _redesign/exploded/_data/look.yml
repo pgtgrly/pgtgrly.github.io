@@ -2,8 +2,8 @@ title: "Exploded watch"
 says: "A watch that tells your time comes apart into two hundred parts, and goes back together." # both are for the page with all the worlds
 kit: true
 theme_color: "#f4f4f2"
-og_alt: "A wristwatch on white paper. Its blue enamel dial says Pranav Garg in silver letters, and a blue penguin with the word CAT looks out of a small window."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+og_alt: "A wristwatch on white paper. Its blue enamel dial says Pranav Garg in silver letters, and four letter tiles and a blue penguin look out of a small window at six."
+pair: 59 # DROP, and DROPLET after the bang
 apps: through # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [dm-mono-400.woff2, dm-sans.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [watch, kit/three.min, kit/shape, sound/sound, sound/voices, sound/theory, apps, words, changes, tune, sound/score, parts, kit/geo, faces, parts/front, kit/strokes, metal, finish, kit/look, parts/dial, parts/where, parts/window, parts/ice, parts/letters, parts/guest, parts/works, parts/jewels, parts/stranger, kit/studio, parts/bridges, parts/outside, parts/strap, stage, clockwork, turntable, marks, crew, place, crew/botch, crew/toy, crew/fetch, fuse, sparks, hand, parts/say, notes, poses] # asked for at once, instead of one after another as each is found

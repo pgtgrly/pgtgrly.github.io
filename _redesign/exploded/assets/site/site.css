@@ -217,35 +217,40 @@ main {
   top: max(11.5rem, 27vh);
   max-width: 17rem;
 }
-[data-act='train'] .k1 {
+.lit .talks {
+  position: absolute;
   right: var(--gutter);
   top: 9vh;
-  max-width: 14.5rem;
-}
-[data-act='train'] .k2 {
-  right: var(--gutter);
-  top: 42vh;
-  max-width: 14.5rem;
-}
-[data-act='train'] .k3 {
-  right: var(--gutter);
   bottom: 9vh;
-  max-width: 14.5rem;
+  width: 14.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.lit .talks .note {
+  position: static;
+}
+.lit .many p {
+  font-size: 0.82rem;
+}
+html:not(.lit) .talks {
+  display: contents;
 }
 [data-act='beat'] .a {
   right: var(--gutter);
   top: 14vh;
   max-width: 25rem;
 }
-[data-act='studio'] .a {
-  left: var(--gutter);
-  top: max(11.5rem, 24vh);
-  max-width: 21rem;
+.lit [data-act='studio'] .hold {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.7rem;
+  padding: max(11rem, 21svh) var(--gutter) 1rem;
 }
-[data-act='studio'] .b {
-  left: var(--gutter);
-  bottom: 9vh;
-  max-width: 21rem;
+.lit [data-act='studio'] .note {
+  position: static;
+  max-width: clamp(19rem, 36vw, 27rem);
 }
 .bench h3 {
   margin: 0 0 0.4rem;
@@ -302,7 +307,7 @@ main {
   .lit .act .note.a {
     left: 1.15rem;
     right: 1.15rem;
-    top: 5.4rem;
+    top: 4.2rem;
     bottom: auto;
   }
   .lit [data-act='dial'] .note.a {
@@ -314,24 +319,49 @@ main {
   [data-act='dial'] .a button {
     margin-top: 0.4rem;
   }
-  .lit [data-act='train'] .note:not(.a) {
+  .lit .talks {
     left: 1.15rem;
     right: 1.15rem;
     top: auto;
-  }
-  .lit [data-act='train'] .k1 {
-    bottom: 11.4rem;
-  }
-  .lit [data-act='train'] .k2 {
-    bottom: 5.2rem;
-  }
-  .lit [data-act='train'] .k3 {
     bottom: 1.4rem;
+    width: auto;
+    gap: 1.1rem;
   }
-  .lit [data-act='studio'] .note.b {
-    left: 1.15rem;
-    right: 1.15rem;
-    bottom: 1.5rem;
+  /* more than three of them lie over the works, on paper of their own */
+  .lit .talks.many {
+    gap: 0.5rem;
+  }
+  .many .note {
+    background: #ecedefe0;
+    box-shadow: 0 0 0 0.35rem #ecedefe0;
+  }
+  .lit [data-act='studio'] .hold {
+    justify-content: space-between;
+    padding: 4.2rem 1.15rem 1.2rem;
+  }
+  .lit [data-act='studio'] .a {
+    opacity: calc(var(--on, 0) * (1 - var(--second, 0)));
+  }
+  .lit [data-act='studio'] .b {
+    opacity: calc(var(--on, 0) * var(--second, 0));
+  }
+  [data-act='studio'] .a p {
+    font-size: 0.94rem;
+  }
+  [data-act='studio'] .a .lede {
+    font-size: 1rem;
+  }
+  @media (max-width: 23rem) {
+    [data-act='studio'] .a :is(p, .lede) {
+      font-size: 0.88rem;
+    }
+  }
+  .lit [data-act='studio'].second .a,
+  .lit [data-act='studio']:not(.second) .b {
+    visibility: hidden;
+  }
+  .bench .top a:nth-child(3) {
+    display: none;
   }
   .lit [data-act='back'] .note.a {
     top: auto;
@@ -380,9 +410,6 @@ html:not(.lit) h1 {
 html:not(.lit) .moves,
 html:not(.lit) [data-act='front'],
 html:not(.lit) .turned {
-  display: none;
-}
-.lit .plain {
   display: none;
 }
 html:not(.lit) .watch,
@@ -462,30 +489,13 @@ html:not(.lit) .lines {
   --exits-pad: 0.5rem;
   --exits-gap: 0.3rem;
 }
-@media (max-width: 64rem) {
-  :root {
-    --exits-top: 125px;
-    --exits-side: 472px;
-  }
-}
-@media (max-width: 40rem) {
+@media (max-width: 52rem) {
   :root {
     --exits-top: 54px;
-    --exits-side: 42px;
-    --exits-ink: rgb(20, 16, 13);
-    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
-  }
-}
-@media (max-width: 23.4rem) {
-  :root {
-    --exits-top: 53px;
-    --exits-side: 12px;
-  }
-}
-@media (min-width: 660px) and (max-width: 724px) {
-  :root {
-    --exits-top: 2px;
     --exits-side: 16px;
+    --exits-ink: rgb(22 24 29);
+    --exits-chip: linear-gradient(rgb(244 244 242 / 0.88), rgb(244 244 242 / 0.88)) center / 100% 1.6rem
+      no-repeat;
   }
 }
 /* end */

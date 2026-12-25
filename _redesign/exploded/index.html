@@ -6,37 +6,37 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+{% for m in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">{% endfor %}
 </head>
 <body class="bench" id="top">
 <a class="skip" href="#show">Skip to the words</a>
 {% include exits.html %}
 <canvas class="watch" aria-hidden="true"></canvas>
 <svg class="lines" aria-hidden="true"></svg>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-tick hidden>Turn on the ticking</button></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <main id="show">
   <section class="act" data-act="dial">
     <h1>Pranav Garg</h1>
-    <div class="note a"><p class="lede">{{ t.bio }}</p><p class="moves aside">Scroll to take it apart.<br>Tap a part to have a look at it.</p></div>
+    <div class="note a"><p class="lede">{{ t.bio }}</p><p class="moves aside">Scroll to take it apart. Tap a part to look at it.</p></div>
   </section>
   <section class="act" data-act="front">
-    <div class="note a" data-to="minute"><h2>It’s set to your time</h2><p class="aside look">A watch with <span data-count>a lot of</span> parts, all of them drawn by code. The wheels have the right number of teeth, so it really does tell the time.</p><p class="moves aside look">One of them is not a watch part.</p></div>
+    <div class="note a" data-to="minute"><p class="aside look">A watch with <span data-count>a lot of</span> parts, set to your time. One of them is not a watch part.</p></div>
   </section>
   <section class="act" data-act="train" aria-labelledby="h-t">
     <div class="note a" data-to="mainspring"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
-    {% assign wheels = "center,third,fourth" | split: "," %}{% for k in t.talks %}<div class="note k{{ forloop.index }}" data-to="{{ wheels[forloop.index0] }}"><p><a href="{{ k.url }}">{{ k.short }}</a><br>{{ k.event }}</p></div>
-    {% endfor %}
+    {% assign wheels = "center,third,fourth,escape,fork,balance" | split: "," %}<div class="talks{% if t.talks.size > 3 %} many{% endif %}">{% for k in t.talks limit: 6 %}<div class="note" data-to="{{ wheels[forloop.index0] }}"><p><a href="{{ k.url }}">{{ k.short }}</a><br>{{ k.event }}</p></div>{% endfor %}</div>
   </section>
   <section class="act" data-act="beat" aria-labelledby="h-b">
     <div class="note a" data-to="balance"><h2 id="h-b">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><br>{{ q.date | date: "%B %Y" }}</li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
   </section>
   <section class="act" data-act="studio" aria-labelledby="h-s">
-    <div class="note a"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><button type="button" data-fuse hidden>Light the fuse</button></p></div>
+    <div class="note a"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
     {% if game %}<div class="note b" data-to="letters">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
-      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}<p class="aside moves">Tap the dog, and he turns the disc.<span data-featured> <button type="button" data-fuse hidden>Light the fuse</button> and the whole watch goes.</span></p></div>{% endif %}
   </section>
   <section class="act last" data-act="back" aria-labelledby="h-e">
-    <div class="note a"><h2 id="h-e"><span class="turned">And back together</span><span class="plain">Elsewhere</span></h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="turned"><a href="#top">Turn it over</a></p></div>
+    <div class="note a"><h2 id="h-e">Elsewhere</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="aside turned"><a href="#top">Turn it over</a>, and it starts again.</p></div>
   </section>
 </main>
 <aside class="tag" hidden><div aria-live="polite"><h2 data-name></h2><p data-say></p></div><p><button type="button" data-prev>Previous part</button><button type="button" data-next>Next part</button><button type="button" data-shut>Put it back</button></p></aside>

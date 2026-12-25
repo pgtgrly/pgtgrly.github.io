@@ -1,4 +1,6 @@
 // The rest of the site gets the drawing instead of the watch: a real gear train in thin lines, turning. The lost page gets a watch that has stopped.
+import { dog, robot } from './sketch.js';
+
 const box = document.querySelector('.wheels'),
   cv = box?.querySelector('canvas'),
   c = cv?.getContext('2d'),
@@ -117,12 +119,16 @@ function train(t) {
     c.fill();
     line(1, INK);
   });
+  const i = W < 640 ? 1 : 3, // the wheel that Fetch runs on, in front of all the others
+    [X, Y, A] = P[i],
+    r = (N[i] * m) / 2;
+  dog(c, X, Y - r - m * 0.9, H * 0.34, (A * r) / (H * 0.12), t);
 }
 // four minutes past four, and it has been for a while
 function stopped(t) {
-  const r = Math.min(W * 0.42, H * 0.4),
+  const r = Math.min(W * 0.42, H * 0.385),
     x = W / 2,
-    y = H * 0.53,
+    y = H * 0.575,
     L = (a, r0, r1, w, s) => {
       c.beginPath();
       c.moveTo(x + Math.sin(a) * r0, y - Math.cos(a) * r0);
@@ -153,6 +159,7 @@ function stopped(t) {
   c.fillStyle = '#fff';
   c.fill();
   line(1.4, INK);
+  robot(c, x + r * 0.5, y - r * 0.94, r * 0.42, t);
 }
 const draw = (t) => {
   c.clearRect(0, 0, W, H);

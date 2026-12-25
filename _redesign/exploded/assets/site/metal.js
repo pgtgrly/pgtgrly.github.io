@@ -339,7 +339,7 @@ export function teeth(n, m, deep = 1.15) {
     }
   return L;
 }
-export function arms(n, r0, r1, w, off = 0) {
+function arms(n, r0, r1, w, off = 0) {
   return Array.from({ length: n }, (_, k) => {
     const a = off + (k / n) * TAU,
       b = off + ((k + 1) / n) * TAU,
