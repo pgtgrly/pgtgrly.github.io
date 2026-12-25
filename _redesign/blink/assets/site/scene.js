@@ -435,11 +435,12 @@ function set(k) {
       z = tall ? 0.5 : 0.66,
       w = boomed ?? mixed(0).slice(0, n % 2 ? tiles.length : shortWord.length),
       long = w.length > shortWord.length;
-    const by = tall ? 1.1 : 0.74;
+    const by = tall ? 1.22 : 0.74,
+      high = tall ? 1.6 : 1; // on a phone the chest is taller, so that the letters stand clear of the words under them
     put(m.table, bx, by - 0.74, z);
     put(b, bx - 0.03, by, z, -0.12);
     b.scale.setScalar(tall ? 1.05 : 1.25);
-    if (!tall || F.h > 4.4) put(b.plate, bx, tall ? 1.56 : 1.26, 0.16, 0, 0, -0.12);
+    if (!tall || F.h > 4.4) put(b.plate, bx, tall ? 1.7 : 1.26, 0.16, 0, 0, -0.12);
     // the letters are kept on a low chest beside it. The late ones come when nobody is looking, and a bang puts them in another order
     const cz = tall ? 0.82 : 0.46,
       ex = eyeX(2),
@@ -448,12 +449,12 @@ function set(k) {
       c1 = tall ? on(Rr - 0.07) : bx - 0.47,
       cw = c1 - c0,
       cx = (c0 + c1) / 2,
-      h = (tall ? 0.62 : 0.5) * (tall ? 1.3 : 1),
+      h = (tall ? 0.62 : 0.5) * high,
       s = Math.min(tall ? 1.3 : 1.5, cw / (w.length + (long ? 0.25 : tall ? 1.4 : 2.4)) / 0.33),
       gap = 0.335 * s,
       from = long ? cx - ((w.length - 1) / 2) * gap : c0 + 0.2 * s;
     put(chest, cx, 0, cz);
-    chest.scale.set(cw / chest.wide, tall ? 1.3 : 1, 1);
+    chest.scale.set(cw / chest.wide, high, 1);
     w.forEach((k, i) =>
       put(
         blocks[k],
