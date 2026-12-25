@@ -1,5 +1,5 @@
 // The end cap: a flat box of thick oil, walled by the mirrors. Things in it sink, roll, lean on one another and are carried round when you turn it.
-import { clamp, mix, TAU, rng } from './things.js';
+import { clamp, mix, TAU, rng } from '../tools.js';
 const r = rng(23);
 export function rot(m, x, y, z) {
   // turn a 3 by 3 matrix (columns) a little about an axis in the room

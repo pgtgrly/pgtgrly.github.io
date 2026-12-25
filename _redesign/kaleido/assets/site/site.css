@@ -134,9 +134,24 @@
   font-size: 1.16rem;
 }
 .js .studio .in {
-  width: 33rem;
-  text-align: center;
-  transform: translate(-50%, -58%);
+  --big: min(13rem, 16vw);
+  display: grid;
+  grid-template-columns: calc(var(--big) * 2.1) 1fr;
+  gap: 0.9rem 1.6rem;
+  align-items: center;
+  width: min(56rem, 75vw);
+}
+.js .studio .in > :is(.top, .row) {
+  grid-column: 1;
+}
+.js .studio .in > :is(.maker, .game, .aside) {
+  grid-column: 2;
+}
+.js .top {
+  grid-row: 1 / 3;
+}
+.js .row {
+  grid-row: 3 / 5;
 }
 .spot {
   display: none;
@@ -145,27 +160,34 @@
   display: block;
 }
 .js .spot[data-home='mark'] {
-  width: 11.4rem;
-  height: 11.4rem;
-  margin: 0 auto 0.5rem;
+  width: var(--big);
+  height: var(--big);
 }
+.top,
 .row {
   display: none;
 }
+.js .top,
 .js .row {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.6rem;
-  margin: 0.7rem 0 0.5rem;
+}
+.js .top {
+  gap: calc(var(--big) * 0.04);
 }
 .js .spot[data-home='tiles'] {
-  width: 23rem;
-  height: 4.6rem;
+  width: calc(var(--big) * 2.1);
+  height: calc(var(--big) * 0.42);
 }
-.js .spot[data-home='fizz'] {
-  width: 4.4rem;
-  height: 5.6rem;
+.js .spot[data-home='robot'],
+.js .spot[data-home='dog'] {
+  width: calc(var(--big) * 0.52);
+  height: calc(var(--big) * 0.68);
+  margin-top: 1rem;
+}
+.studio .aside {
+  margin-top: 0.5rem;
 }
 .studio h2 {
   font-size: 1.75rem;
@@ -175,18 +197,11 @@
   font-size: 1.04rem;
   line-height: 1.36;
 }
-.maker p {
-  max-width: 29rem;
-  margin-inline: auto;
-}
 .go {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem 1.1rem;
-}
-.js .studio .go {
-  justify-content: center;
 }
 .job .go {
   justify-content: center;
@@ -403,25 +418,31 @@
     font-size: 1.7rem;
   }
   .js .studio .in {
+    --big: 8rem;
+    display: block;
     width: 20.4rem;
+    text-align: center;
     transform: translate(-50%, -54%);
   }
-  .js .spot[data-home='mark'] {
-    width: 8rem;
-    height: 8rem;
+  .js .studio .go {
+    justify-content: center;
+  }
+  .js .top {
+    gap: 0.8rem;
     margin-bottom: 0.3rem;
   }
   .js .row {
-    gap: 0.3rem;
     margin: 0.5rem 0 0.4rem;
   }
   .js .spot[data-home='tiles'] {
     width: 15.4rem;
     height: 3.1rem;
   }
-  .js .spot[data-home='fizz'] {
-    width: 3.3rem;
-    height: 4.2rem;
+  .js .spot[data-home='robot'],
+  .js .spot[data-home='dog'] {
+    width: 4.6rem;
+    height: 5.8rem;
+    margin-top: 1.6rem;
   }
   .studio h2 {
     font-size: 1.36rem;
@@ -544,45 +565,31 @@
     width: 24rem;
   }
   .js .studio .in {
+    --big: 7.6rem;
     width: 39rem;
-    display: grid;
     grid-template-columns: 17.5rem 1fr;
     gap: 0.3rem 1.2rem;
-    align-items: center;
     transform: translate(-50%, -48%);
-    text-align: left;
   }
-  .js .studio .go {
-    justify-content: flex-start;
-  }
-  .js .spot[data-home='mark'] {
-    width: 7.6rem;
-    height: 7.6rem;
-    margin: 0 auto;
+  .js .top {
+    gap: 0.2rem;
+    margin: 0;
   }
   .js .row {
     margin: 0;
-    gap: 0.3rem;
   }
   .js .spot[data-home='tiles'] {
     width: 13.4rem;
     height: 2.7rem;
   }
-  .js .spot[data-home='fizz'] {
-    width: 3rem;
-    height: 3.9rem;
+  .js .spot[data-home='robot'],
+  .js .spot[data-home='dog'] {
+    width: 4.2rem;
+    height: 5.4rem;
+    margin-top: 1rem;
   }
   .maker p {
     margin: 0;
-  }
-  .js .maker {
-    grid-area: 1 / 2;
-  }
-  .js .row {
-    grid-area: 2 / 1;
-  }
-  .js .game {
-    grid-area: 2 / 2;
   }
   .js .talks .in,
   .js .writing .in {

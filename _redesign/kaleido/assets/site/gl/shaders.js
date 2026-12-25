@@ -47,14 +47,14 @@ void main(){float r=length(q),cov=sat((1.-r)/(uPx*1.4)+.5);if(r>1.){float sh=smo
  c+=room(R)*F*1.35;o=mix(o,vec4(c*uLit,1.),cov);}`;
 
 export const BAKED = `${HEAD}${ROOM}
-in vec2 q;in vec2 at;out vec4 o;uniform sampler2D tA,tB,tBack;uniform vec4 uUV;uniform vec4 uTurn;uniform vec3 uCol;uniform float uLit,uPx,uHot,uT,uSeed,uTall;uniform vec2 uE;
-// uTurn: cos, sin, and a lean out of the page
+in vec2 q;in vec2 at;out vec4 o;uniform sampler2D tA,tB,tBack;uniform vec4 uUV;uniform vec4 uTurn;uniform vec3 uCol;uniform float uLit,uPx,uHot,uT,uSeed,uTall,uFlip;uniform vec2 uE;
+// uFlip: 1, or -1 for its mirror image, or in between while it goes round like a coin. uTurn: cos, sin, and a lean out of the page
 vec3 look(vec3 w,float l){return room(w)+(w.z<0.?texture(tBack,vec2(at.x+w.x*80.,-at.y+w.y*80.)/uE*.5+.5,l).rgb*.6:vec3(0));}
 vec2 cell(vec2 p){return uUV.xy+(clamp(p,-.995,.995)*vec2(.5,-.5)+.5)*uUV.z;}
-void main(){vec2 sq=vec2(1.,1./uTall)/max(vec2(.22),cos(uTurn.zw));vec2 r=vec2(uTurn.x*q.x+uTurn.y*q.y,-uTurn.y*q.x+uTurn.x*q.y),p=r*sq;vec2 sp=(r-vec2(uTurn.x*.05+uTurn.y*-.09,-uTurn.y*.05+uTurn.x*-.09))*sq*.96;
+void main(){vec2 sq=vec2(1./uFlip,1./uTall)/max(vec2(.22),cos(uTurn.zw));vec2 r=vec2(uTurn.x*q.x+uTurn.y*q.y,-uTurn.y*q.x+uTurn.x*q.y),p=r*sq;vec2 sp=(r-vec2(uTurn.x*.05+uTurn.y*-.09,-uTurn.y*.05+uTurn.x*-.09))*sq*.96;
  float sh=max(abs(sp.x),abs(sp.y))<1.?textureLod(tA,cell(sp),3.6).a*.62:0.;if(max(abs(p.x),abs(p.y))>1.){o=vec4(0,0,0,sh);return;}
  vec2 uv=cell(p);vec4 a=texture(tA,uv);if(a.a<.02){o=vec4(0,0,0,sh);return;}vec4 b=texture(tB,uv);vec2 jt=vec2(h21(gl_FragCoord.xy),h21(gl_FragCoord.yx+7.3))-.5;int m=int(texelFetch(tB,ivec2(uv*vec2(textureSize(tB,0))+jt),0).a*255./32.+.5);
- vec3 n=vec3(a.xy*2.-1.004,0);if(m==2){vec2 g=vec2(p.x+p.y*uTall,p.x-p.y*uTall)*3.3;g=fract(g)-.5;vec2 k=abs(g.x)>abs(g.y)?vec2(sign(g.x),0):vec2(0,sign(g.y));n.xy=n.xy*.72+vec2(k.x+k.y,k.x-k.y)*.707*.34*smoothstep(.035,.012,uPx);}n.xy+=sin(uTurn.zw)*vec2(1,1);n.z=sqrt(max(.03,1.-dot(n.xy,n.xy)));n=normalize(n);vec3 N=vec3(uTurn.x*n.x-uTurn.y*n.y,uTurn.y*n.x+uTurn.x*n.y,n.z);vec3 col=b.rgb*b.rgb,V=vec3(0,0,1),R=reflect(-V,N),l=normalize(vec3(-.46,.56,.68)),c;float h=a.z,nv=N.z,dl=sat(dot(N,l)),ao=mix(.55,1.,sat(h*5.+.3));
+ vec3 n=vec3(a.xy*2.-1.004,0);n.x*=sign(uFlip);if(m==2){vec2 g=vec2(p.x+p.y*uTall,p.x-p.y*uTall)*3.3;g=fract(g)-.5;vec2 k=abs(g.x)>abs(g.y)?vec2(sign(g.x),0):vec2(0,sign(g.y));n.xy=n.xy*.72+vec2(k.x+k.y,k.x-k.y)*.707*.34*smoothstep(.035,.012,uPx);}n.xy+=sin(uTurn.zw)*vec2(1,1);n.z=sqrt(max(.03,1.-dot(n.xy,n.xy)));n=normalize(n);vec3 N=vec3(uTurn.x*n.x-uTurn.y*n.y,uTurn.y*n.x+uTurn.x*n.y,n.z);vec3 col=b.rgb*b.rgb,V=vec3(0,0,1),R=reflect(-V,N),l=normalize(vec3(-.46,.56,.68)),c;float h=a.z,nv=N.z,dl=sat(dot(N,l)),ao=mix(.55,1.,sat(h*5.+.3));
  if(m==1){vec3 e=room(R)*.9+room(vec3(R.xy*1.0,-abs(R.z)-.1))*.55;float br=.5+.5*ns(r*vec2(9.,160.));c=mix(col,vec3(1),pow(1.-nv,4.)*.6)*(e*(.8+.3*br)+dl*dl*.55*uKey+.05)*ao;}
  else if(m==2){vec3 d=refract(-V,N,1./1.62);float t=(h+.10)/max(.3,-d.z);vec3 e=refract(d,vec3(0,0,1),1.62);if(dot(e,e)<.01)e=vec3(d.xy*1.5,-.35);vec3 d2=refract(-V,N,1./1.70);vec3 e2=refract(d2,vec3(0,0,1),1.70);if(dot(e2,e2)<.01)e2=vec3(d2.xy*1.5,-.35);vec3 tr=exp(log(uCol+.004)*t*2.4);vec3 L1=min(look(normalize(e),4.),2.),L2=min(look(normalize(e2),4.),2.);c=vec3(L1.r,mix(L1.g,L2.g,.5),L2.b)*tr;c=c*(.10+c*.26)+uCol*(.09+.42*pow(dl,5.))*uKey*.62;c+=room(R)*fres(nv,.08)*1.2;}
  else if(m==3){c=col*(.09+1.02*dl+.16*(1.-nv))*mix(vec3(1),uKey,.6)*ao+room(R)*fres(nv,.05)*1.1;}
@@ -73,17 +73,17 @@ void main(){vec2 w=(uv*2.-1.)*uE*vec2(1,-1);w=vec2(uC.z*w.x-uC.w*w.y,uC.w*w.x+uC
 
 // down the tube
 export const TUBE = `${HEAD}
-in vec2 uv;out vec4 o;uniform vec2 uR,uE,uMid;uniform vec4 uW[8];uniform int uN;uniform float uH,uHole,uTilt,uCrack,uT,uOpen,uSoft,uRound,uText,uPage,uTexK;uniform vec2 uPhi,uPg;uniform vec4 uHit;uniform sampler2D tC,tT,tP;uniform vec2 uTx;
+in vec2 uv;out vec4 o;uniform vec2 uR,uE,uMid;uniform vec4 uW[8];uniform int uN;uniform float uH,uHole,uCrack,uT,uOpen,uSoft,uRound,uText,uPage,uTexK;uniform vec2 uPhi,uPg;uniform vec4 uHit;uniform sampler2D tC,tT,tP;uniform vec2 uTx;
 vec3 cellAt(vec2 p,float l,float k){vec3 c;if(uPage>.5){vec2 u=(p+uPg)/vec2(textureSize(tP,0))*uTexK*1.6;c=textureLod(tP,u+.5,l).rgb;c*=c;c*=.62;}else c=textureLod(tC,vec2(p.x,-p.y)/uE*.5+.5,l).rgb;
  if(uText>.0&&k>.5){vec2 w=vec2(uPhi.x*p.x-uPhi.y*p.y,uPhi.y*p.x+uPhi.x*p.y);vec2 u=w/uTx+.5;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=textureLod(tT,u,max(0.,l))*.42;c=c*(1.-t.a*uText)+t.rgb*t.rgb*uText*.8;}}return c;}
 void main(){vec2 s=(vec2(uv.x,1.-uv.y)*uR-uMid);float rr=length(s);vec2 q=vec2(uPhi.x*s.x+uPhi.y*s.y,-uPhi.y*s.x+uPhi.x*s.y);
  vec3 P=vec3(0,0,uH),D=normalize(vec3(q,-uH));float lit=1.,k=0.;vec3 tint=vec3(1);float seam=1.;bool out_=false;float path=0.;vec2 crk=vec2(0);
  for(int b=0;b<15;b++){float t=-P.z/D.z;if(D.z>=-1e-4)t=1e9;int hit=-1;
   if(uRound>0.){float A=dot(D.xy,D.xy),B=dot(P.xy,D.xy),C=dot(P.xy,P.xy)-uRound*uRound;float u=(-B+sqrt(max(0.,B*B-A*C)))/max(A,1e-9);if(u<t){t=u;hit=20;}}
-  else for(int i=0;i<uN;i++){float dn=dot(D.xy,uW[i].xy)-uTilt*D.z;if(dn>1e-6){float u=(uW[i].z+uTilt*P.z-dot(P.xy,uW[i].xy))/dn;if(u<t&&u>1e-3){t=u;hit=i;}}}
+  else for(int i=0;i<uN;i++){float dn=dot(D.xy,uW[i].xy);if(dn>1e-6){float u=(uW[i].z-dot(P.xy,uW[i].xy))/dn;if(u<t&&u>1e-3){t=u;hit=i;}}}
   if(t>1e8){out_=true;break;}P+=D*t;path+=t;if(hit<0)break;vec3 n;
   if(hit==20){n=vec3(normalize(P.xy),0);seam*=smoothstep(.0,1.,P.z/(length(D.xy)*uH*.004+.6)*.5+.35);}
-  else{n=normalize(vec3(uW[hit].xy,-uTilt));float g=1e9;for(int i=0;i<uN;i++)if(i!=hit)g=min(g,uW[i].z+uTilt*P.z-dot(P.xy,uW[i].xy));float w=.8+uSoft;seam*=mix(.25,1.,smoothstep(w*.4,w*1.6,g));float zz=P.z*length(D.xy)/max(.001,-D.z);seam*=mix(.30,1.,smoothstep(.3,1.5+uSoft,zz));
+  else{n=vec3(uW[hit].xy,0);float g=1e9;for(int i=0;i<uN;i++)if(i!=hit)g=min(g,uW[i].z-dot(P.xy,uW[i].xy));float w=.8+uSoft;seam*=mix(.25,1.,smoothstep(w*.4,w*1.6,g));float zz=P.z*length(D.xy)/max(.001,-D.z);seam*=mix(.30,1.,smoothstep(.3,1.5+uSoft,zz));
    if(uCrack>0.){vec2 m=vec2(dot(P.xy,vec2(-uW[hit].y,uW[hit].x)),P.z)*.012+float(hit)*7.3;vec2 c0=floor(m);float d1=9.,d2=9.;vec2 id=c0;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 c=c0+vec2(x,y),z=c+vec2(h21(c),h21(c+9.7));float e=distance(m,z);if(e<d1){d2=d1;d1=e;id=c;}else d2=min(d2,e);}n=normalize(n+(vec3(h21(id+1.3),h21(id+4.1),h21(id+6.6))-.5)*uCrack*.34);seam*=mix(1.,smoothstep(.0,.07,d2-d1),sat(uCrack*1.5));}}
   D=reflect(D,n);k+=1.;tint*=vec3(.915,.935,.925);if(b==14)out_=true;}
  vec3 c=vec3(0);if(!out_){vec2 p=P.xy;vec2 dx=dFdx(p),dy=dFdy(p);float l=.5*log2(max(1e-6,min(dot(dx,dx),dot(dy,dy))))+uHit.w;c=cellAt(p,clamp(l,0.,5.),k);}
