@@ -1,9 +1,6 @@
 // The way in. Without WebGL 2, or if anything goes wrong, the page stays a page of plain words.
 const root = document.documentElement,
-  plain = (e) => {
-    console.info('The tube could not start, so the page is showing its words alone.', e || '');
-    root.classList.remove('js', 'lit');
-  };
+  plain = () => root.classList.remove('js', 'lit');
 const able = () => {
   try {
     const gl = document.createElement('canvas').getContext('webgl2');
@@ -18,7 +15,7 @@ const able = () => {
 };
 const go = () => {
   if (!innerWidth || !innerHeight) return addEventListener('resize', go, { once: true });
-  import('./scope.js').then((m) => m.start()).catch(plain);
+  import('./scene.js').catch(plain);
 };
 if (able()) go();
 else plain();

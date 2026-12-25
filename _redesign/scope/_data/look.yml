@@ -3,7 +3,7 @@ says: "One beam of light draws everything, and the sound is the same signal." # 
 kit: true
 theme_color: "#050709"
 og_alt: "A large oscilloscope in a dark lab. Its blue beam winds into glowing coils that spell Pranav Garg on the curved glass, and the light spills onto a row of black knobs."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 63
 apps: wipe # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
-type: [chakra-petch-400.woff2, chakra-petch-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+type: [beam.woff2, chakra-petch-400.woff2] # its own typefaces: these files load first, assets/site/type/type.css has the rest
+modules: [scene, moment, page, state, tuner, box, tube, kit/three.min, kit/look, kit/shape, front, kit/geo, turned, engraving, signal, kit/strokes, small, knobs, paint, phosphor, touch, dials, noise, sound/sound, sound/voices, sound/theory, tune, sound/score, beam, writing, apps, words, changes, sweep, curves, figures, coil, studio, marks, bomb, botch, fetch, fizz, tiles, story, radar, wave, play, tennis, heard, plan, faces] # asked for at once, instead of one after another as each is found

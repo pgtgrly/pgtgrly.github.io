@@ -7,23 +7,23 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/scope.js"><link rel="modulepreload" href="/assets/site/tube.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
+
 </head>
 <body class="front" id="top">
 <a class="skip" href="#screen">Skip to the words</a>
 {% include exits.html %}
 <canvas class="tube" data-tube="all" aria-hidden="true"></canvas>
 <main id="screen" tabindex="-1">
-  <section class="ch c-name" aria-label="Pranav Garg"><div class="glass">
+  <section class="ch c-name" aria-label="{{ t.name }}"><div class="glass">
     <nav class="nav" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
-    <h1 class="vh">Pranav Garg</h1>
-    <div class="low"><p class="lede">{{ t.bio }}</p><p class="live dim aside">One beam draws all of this. Turn the knobs, or scroll to change the channel.</p></div>
+    <h1 class="vh">{{ t.name }}</h1>
+    <div class="low"><p class="lede">{{ t.bio }}</p><p class="live aside">One beam draws all of this, and the sound is the same signal. Tap a letter, or turn a knob.</p></div>
   </div></section>
   <section class="ch c-studio" aria-labelledby="h-studio"><div class="glass">
-    <div class="low two"><div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>{% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    <div class="low two"><div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>{% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured><button type="button" data-do="light">Light the fuse</button> <button type="button" data-do="take">Take {{ game_now }}</button> <button type="button" data-do="wait">Wait</button></p></div>{% endif %}</div>
+      <p data-featured><button type="button" data-do="light">Light the fuse</button>{% if game_later != game_now %} <button type="button" data-do="wait" data-on="Back to noise">Wait for the rest</button>{% endif %}</p></div>{% endif %}</div>
   </div></section>
   <section class="ch c-radar" aria-labelledby="h-talks"><div class="glass">
     <div class="side"><h2 id="h-talks">The day job</h2><p>{{ site.data.things.job }}</p><ol class="list">{% for k in t.talks %}<li><a href="{{ k.url }}" data-pick="{{ forloop.index0 }}">{{ k.short }}</a> <br><span class="dim">{{ k.event }}</span></li>{% endfor %}</ol></div>
@@ -32,7 +32,7 @@ layout: null
     <div class="low two"><div><h2 id="h-writing">Writing</h2><p class="live aside">The line above is a title, turned into a wave letter by letter. Point at another one.</p><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div><ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}" data-wave data-pick="{{ forloop.index0 }}">{{ p.title }}</a> <br><span class="dim date">{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul></div>
   </div></section>
   <section class="ch c-play" aria-labelledby="h-play"><div class="glass">
-    <div class="low"><h2 id="h-play">Your turn</h2><p class="live aside">Press two letters. One note moves the beam across, the next moves it up. Or draw on the glass.</p><p class="live notes" role="group" aria-label="Notes">{% assign keys = "A S D F G H J K" | split: " " %}{% for k in keys %}<button type="button" data-do="note" data-note="{{ forloop.index0 }}" aria-label="Note {{ k }}">{{ k }}</button> {% endfor %}</p><p class="live"><button type="button" data-do="sound" aria-pressed="false">Hear the beam</button> <button type="button" data-do="clear">Clear the glass</button> <button type="button" data-do="reset">Reset the knobs</button></p></div>
+    <div class="low"><h2 id="h-play">Your turn</h2><p class="live aside">Press two letters: the first moves the beam across, the second moves it up. Or draw on the glass.</p><p class="live notes" role="group" aria-label="Notes">{% assign keys = "A S D F G H J K" | split: " " %}{% for k in keys %}<button type="button" data-do="note" data-note="{{ forloop.index0 }}" aria-label="Note {{ k }}">{{ k }}</button> {% endfor %}</p><p class="live"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-do="clear">Clear the glass</button> <button type="button" data-do="reset">Reset the knobs</button></p></div>
   </div></section>
   <section class="ch c-tennis" aria-labelledby="h-tennis"><div class="glass">
     <div class="low two"><div><h2 id="h-tennis">Tennis</h2><p class="live aside">In 1958 a game much like this one ran on an oscilloscope. Tap the glass or press space when the ball comes back.</p><p class="live"><button type="button" data-do="hit">Hit the ball</button></p></div><div><p class="links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p><a href="#top">Back to channel one</a></p></div></div>
@@ -47,7 +47,7 @@ layout: null
   <input type="range" data-knob="focus" aria-label="Focus" min="0" max="1" step=".01" value="0">
   <input type="range" data-knob="glow" aria-label="Glow" min="0" max="1" step=".01" value=".35">
   <input type="range" data-knob="volume" aria-label="Volume" min="0" max="1" step=".01" value=".5">
-  <button type="button" data-knob="sound" aria-label="Sound" aria-pressed="false"></button>
+  <button type="button" data-knob="sound" data-sound aria-label="Sound" aria-pressed="false"></button>
 </div>
 <script type="module" src="/assets/site/start.js"></script>
 </body>

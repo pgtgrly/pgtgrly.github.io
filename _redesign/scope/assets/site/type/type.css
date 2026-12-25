@@ -1,4 +1,12 @@
-/* This design's own type. The licences are beside the files. */
+/* This design's own type. Beam is the beam's handwriting as a font, drawn for this site from the lines in small.js and
+   kit/strokes.js; the licence of the other one is beside its files. */
+@font-face {
+  font-family: 'Beam';
+  src: url('/assets/site/type/beam.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Chakra Petch';
   src: url('/assets/site/type/chakra-petch-400.woff2') format('woff2');
