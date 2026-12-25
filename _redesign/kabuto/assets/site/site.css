@@ -1,0 +1,674 @@
+/* A dark room and one flame. The words keep to the parts of the room the flame leaves alone. */
+:root {
+  --bg: #0a0706;
+  --ink: #f3e7d0;
+  --link: #f6b45c;
+  --tint: #1b1210;
+  --line: #5a3f2c;
+  --focus: #ffd38a;
+  --code-bg: #171010;
+  --code-ink: #f3e7d0;
+  --body: 'Kaisei Tokumin', Georgia, 'Times New Roman', serif;
+  --head: var(--body);
+  --head-w: 800;
+  --laced: 'Laced', var(--head);
+  --silk: linear-gradient(#f2b04a, #ef8a26 45%, #d9481d);
+  --side: clamp(1.4rem, 5.5vw, 6rem);
+  --aside-ink: #33180e;
+  --aside-mark: #a3230f;
+  --aside-size: 0.98rem;
+  --aside-w: 24rem;
+  --aside-gap: 0;
+  --exits-ink: #f3e7d0;
+  --exits-halo: 0 0 0.5em #050303, 0 0 0.9em #050303, 0 1px 2px #050303;
+}
+.world,
+.js-only,
+.short {
+  display: none;
+}
+html:not(.lit) :is(.js-only, .lit-only) {
+  display: none !important;
+}
+.lit .js-only {
+  display: flex;
+}
+
+/* ---- words ---- */
+.front {
+  font-size: 1.09rem;
+  line-height: 1.6;
+}
+.front h2 {
+  font: var(--head-w) clamp(2.2rem, 3.7vw, 3.5rem) / 1.12 var(--head);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.front p {
+  margin-top: 0.85rem;
+  text-wrap: pretty;
+}
+.front .big {
+  margin-top: 1rem;
+  font-size: clamp(1.25rem, 1.75vw, 1.6rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.top {
+  position: fixed;
+  z-index: 5;
+  right: var(--side);
+  top: 1rem;
+  display: flex;
+  gap: 1.6rem;
+}
+.top a {
+  padding: 0.7rem 0;
+  text-decoration: none;
+}
+.front :is(.top a, .links a, .talks a, .posts-list a, .app a):hover {
+  text-decoration: underline;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1rem;
+}
+.front .go {
+  margin-top: 1.3rem;
+}
+/* a button is a lacquered tag on a cord */
+.go a,
+.go button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.9rem;
+  padding: 0.1rem 1.3rem 0;
+  border: 1px solid #0000;
+  border-radius: 4px;
+  background:
+    linear-gradient(#ffffff2e, #fff0 42%) padding-box,
+    linear-gradient(#a3230f, #861a0b) padding-box,
+    linear-gradient(#ffd99a, #9a6a2c) border-box;
+  color: #fff3dc;
+  font: 800 1.05rem/1.2 var(--body);
+  text-decoration: none;
+}
+.go button {
+  background:
+    linear-gradient(#ffffff26, #fff0 42%) padding-box,
+    linear-gradient(#2b211d, #15100e) padding-box,
+    linear-gradient(#ffd99a, #9a6a2c) border-box;
+}
+.go :is(a, button):hover {
+  filter: brightness(1.18);
+}
+.talks a,
+.posts-list a {
+  display: block;
+  padding: 0.1rem 0;
+  font-weight: 800;
+  line-height: 1.32;
+  text-decoration: none;
+}
+.talks span,
+.posts-list time {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: #dcc9a8;
+}
+.studio h2 {
+  font-size: clamp(1.95rem, 2.75vw, 2.7rem);
+}
+.studio .big {
+  margin-top: 0.4rem;
+}
+.studio .go {
+  margin-top: min(1rem, 1.5vh);
+}
+.apps {
+  --app-size: 2.3rem;
+  --app-dot: 0.7rem;
+  margin-top: 1.5rem;
+}
+.app h3 {
+  font: 800 clamp(1.55rem, 2vw, 2rem) / 1.15 var(--head);
+  color: #ffbf66;
+}
+.front .app p {
+  margin-top: 0.4rem;
+}
+.app .line {
+  font-size: 1.18rem;
+  line-height: 1.45;
+}
+.app .when a {
+  display: inline-block;
+  padding: 0.3rem 0;
+  font-weight: 800;
+  color: var(--link);
+}
+/* the dots are gilt rivets */
+.apps > .apps-nav > .dot::before {
+  border: 1.5px solid #e3b160;
+}
+.apps > .apps-nav > .dot[aria-current]::before {
+  background: radial-gradient(circle at 36% 30%, #fff0c8, #e9ad50 55%, #a86f24);
+}
+.links {
+  display: grid;
+  gap: 0.3rem 1rem;
+  margin-top: 0.9rem;
+}
+.links a {
+  display: inline-block;
+  padding: 0.35rem 0;
+  font: 800 clamp(1.35rem, 1.9vw, 1.75rem) / 1.2 var(--head);
+  text-decoration: none;
+}
+.front h1 {
+  font: 400 clamp(3.4rem, 15vw, 12rem) / 0.92 var(--laced);
+  text-transform: uppercase;
+}
+
+/* ---- in the room: each stop holds still for a while, then the camera walks on ---- */
+.lit {
+  --exits-top: 1rem;
+  --exits-side: calc(
+    100% - var(--side) - 10.5rem
+  ); /* their own width, so they start where the words below do */
+  background: #050303;
+}
+.lit body.front {
+  background: none;
+}
+.lit .world {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+.ready .world {
+  opacity: 1;
+}
+.posed .world {
+  transition: none;
+}
+.touchable {
+  cursor: pointer;
+}
+.silk {
+  cursor: grab;
+}
+.lit:not(.narrow) {
+  font-size: clamp(87.5%, 2.25vh, 100%); /* a low window gets slightly smaller words */
+}
+.lit .stop {
+  height: calc(180vh + var(--over, 0px));
+}
+.lit .stop.first {
+  height: 135vh;
+}
+.lit .stop.about {
+  height: calc(230vh + var(--over, 0px));
+}
+.lit .copy {
+  position: sticky;
+  top: calc(-1 * var(--over, 0px));
+  height: calc(100vh + var(--over, 0px));
+  height: calc(100svh + var(--over, 0px));
+  overflow: clip;
+  opacity: var(--see, 0);
+  pointer-events: none;
+  text-shadow:
+    0 0 0.5em #050303cc,
+    0 1px 2px #050303;
+}
+/* the light keeps off the wall behind the words */
+.lit .words::before,
+.lit :is(.talks, .posts-list) li::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3.5rem -4.5rem;
+  background: radial-gradient(closest-side, #050303b8 45%, #05030300);
+}
+.lit :is(.talks, .posts-list) li::before {
+  inset: -1.6rem -1.4rem -2rem;
+  background: radial-gradient(closest-side, #050303d0 50%, #05030300);
+}
+.lit .top::before,
+.desk::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1.3rem -4rem;
+  background: radial-gradient(closest-side, #050303c8 60%, #05030300);
+}
+
+.lit .here .copy > *,
+.lit .here .words > * {
+  pointer-events: auto;
+}
+.lit .here .words {
+  pointer-events: none;
+}
+.lit .words {
+  position: absolute;
+  top: 50%;
+  left: 57%;
+  width: min(33rem, 36vw);
+  transform: translateY(-50%);
+}
+.lit h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* what the room says for itself is written on a paper tag, the kind tied to a thing in a storehouse */
+.tag {
+  position: absolute;
+  bottom: 1.3rem;
+  left: var(--side);
+  padding: 0.6rem 1.1rem 0.6rem 2.1rem;
+  background: linear-gradient(100deg, #cdb88f, #e6d6b2 22%, #dfcda6);
+  clip-path: polygon(0 0.8rem, 0.8rem 0, 100% 0, 100% 100%, 0.8rem 100%, 0 calc(100% - 0.8rem));
+  text-shadow: none;
+}
+.tag::after {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  top: calc(50% - 0.45rem);
+  width: 0.9rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #120a07 30%, #a3230f 34% 60%, #7c1808 66%);
+}
+.tag button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8a1d0b;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lit .mark {
+  display: none;
+}
+.lit .work .words {
+  top: 47%;
+  left: var(--side);
+  width: min(25rem, 25vw);
+}
+.lit :is(.talks, .posts-list) {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+}
+.lit .talks {
+  top: var(--talks-y);
+  left: var(--talks-x);
+  width: var(--talks-w);
+}
+.lit .talks-more {
+  position: absolute;
+  left: var(--talks-x);
+  bottom: 4.4rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem 1.8rem;
+  width: var(--talks-w);
+  padding: 0 0.9rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.talks-more a {
+  display: block;
+  line-height: 1.3;
+}
+.talks-more span {
+  display: block;
+  line-height: 1.35;
+  color: #dcc9a8;
+  font-size: 0.94rem;
+}
+.lit .posts-list {
+  top: calc(var(--posts-y) + 0.6rem);
+  left: var(--posts-x);
+  width: var(--posts-w);
+}
+.lit :is(.talks, .posts-list) li {
+  position: relative;
+  display: block;
+  padding: 0 0.9rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.lit .writing .words {
+  top: 1.1rem;
+  left: var(--side);
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  width: auto;
+  transform: none;
+}
+.lit .writing .go {
+  margin: 0;
+}
+.lit .studio .words {
+  left: 62%;
+  width: min(30rem, 33vw);
+}
+.lit .last .words {
+  left: 68%;
+  width: min(24rem, 27vw);
+}
+.desk {
+  position: fixed;
+  z-index: 6;
+  right: var(--side);
+  bottom: 0.8rem;
+  gap: 1.4rem;
+}
+.desk button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--body);
+  text-shadow: 0 0 0.5em #050303;
+}
+.desk button:hover {
+  text-decoration: underline;
+}
+.skip {
+  top: 4.4rem;
+}
+/* a wide window too low for the words: the menu stays at the top of the page, and the words go by under the two buttons */
+.low .top {
+  position: absolute;
+}
+.low .top::before {
+  right: calc(-1 * var(--side));
+}
+.low .desk::before {
+  inset: -1.4rem calc(-1 * var(--side)) -0.8rem -3rem;
+  background: linear-gradient(#05030300, #050303 45%);
+  mask: linear-gradient(90deg, #0000, #000 3rem);
+}
+.js:not(.lit) :is(h1, main) {
+  visibility: hidden;
+}
+
+/* ---- a phone: the picture above, the words below ---- */
+.narrow .stop {
+  height: calc(175vh + var(--over, 0px));
+}
+.narrow .stop.first {
+  height: 130vh;
+}
+.narrow .stop.writing {
+  height: calc(260vh + var(--over, 0px));
+}
+.narrow .copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: min(16rem, 34svh) 1.3rem 4.2rem;
+}
+.narrow :is(.words, .talks, .talks-more, .posts-list),
+.narrow :is(.about, .studio, .last, .work, .writing) :is(.words, .talks, .talks-more, .posts-list) {
+  position: relative;
+  inset: auto;
+  width: auto;
+  transform: none;
+}
+.narrow :is(.talks, .talks-more, .posts-list) {
+  grid-template-columns: 1fr;
+  padding: 0;
+  text-align: left;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.narrow :is(.talks, .posts-list) li {
+  padding: 0;
+  text-align: left;
+}
+.narrow :is(.talks span, .posts-list time) {
+  margin-top: 0.05rem;
+}
+.narrow .words {
+  position: relative;
+}
+.narrow .words::before {
+  inset: -2.5rem -1.3rem -30rem;
+  background: linear-gradient(#05030300, #050303a8 3.5rem);
+}
+.narrow :is(.talks, .posts-list) li::before {
+  display: none;
+}
+.narrow .front {
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.narrow .front h2 {
+  font-size: 1.95rem;
+}
+.narrow .front p {
+  margin-top: 0.55rem;
+}
+.narrow .front .big {
+  margin-top: 0.6rem;
+  font-size: 1.22rem;
+}
+.narrow .studio h2 {
+  font-size: min(1.68rem, 7.3vw);
+  white-space: nowrap;
+}
+.narrow .front .studio .big {
+  margin-top: 0.2rem;
+}
+.narrow .app .line {
+  font-size: 1.1rem;
+}
+.narrow .apps {
+  margin-top: 0.9rem;
+}
+.narrow .front .go {
+  margin-top: 0.8rem;
+}
+.narrow .studio [data-featured] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.narrow .writing .words {
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.narrow .writing .words h2 {
+  font-size: min(1.7rem, 6.6vw);
+  white-space: nowrap;
+}
+.narrow .writing .go a {
+  padding: 0 0.8rem;
+  min-height: 2.6rem;
+  white-space: nowrap;
+}
+.narrow .posts-list {
+  gap: 0.55rem;
+}
+.narrow :is(.talks, .posts-list) a {
+  line-height: 1.25;
+}
+.narrow {
+  --exits-top: 3rem;
+  --exits-side: 1.3rem;
+}
+.narrow .links {
+  grid-template-columns: 1fr 1fr;
+}
+.narrow .top {
+  position: absolute;
+  left: 1.3rem;
+  right: 1.3rem;
+  top: 0.4rem;
+  justify-content: space-between;
+}
+.narrow .long {
+  display: none;
+}
+.narrow .short {
+  display: inline;
+}
+.narrow .desk {
+  left: 1.3rem;
+  right: 1.3rem;
+  bottom: 0.4rem;
+  justify-content: space-between;
+}
+.narrow .tag {
+  left: 1.3rem;
+  right: 1.3rem;
+  bottom: 4.4rem;
+}
+.narrow .about .tag {
+  position: relative;
+  inset: auto;
+  margin-top: 1.7rem;
+}
+/* words that go by do so under the menu and under the two buttons */
+.narrow .copy {
+  height: auto;
+  min-height: 100svh;
+  top: calc(-1 * var(--over, 0px));
+}
+.narrow .top::before {
+  inset: -0.5rem -1.3rem -3.4rem;
+  background: linear-gradient(#050303e6 45%, #05030300);
+}
+.narrow .desk::before {
+  inset: -1.4rem -1.3rem -0.5rem;
+  background: linear-gradient(#05030300, #050303 45%);
+}
+
+/* ---- without the room: the same words on a page the colour of old lacquer ---- */
+html:not(.lit) .front {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 3.2rem var(--gutter) 4rem;
+  background: radial-gradient(60rem 40rem at 30% -8rem, #3a2013, #0a0706) no-repeat var(--bg);
+}
+html:not(.lit) .top {
+  position: static;
+  justify-content: flex-end;
+}
+html:not(.lit) .front h1 {
+  padding: 3rem 0 1rem;
+  background: var(--silk);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #0000;
+}
+html:not(.lit) .stop:not(.first) {
+  padding: 2.4rem 0;
+  border-top: 1px solid var(--line);
+}
+html:not(.lit) :is(.talks, .talks-more, .posts-list, .links) {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 1.2rem;
+}
+html:not(.lit) .mark {
+  float: right;
+  margin: 0 0 1rem 1.5rem;
+}
+
+/* ---- the blog and its posts: the lacing goes by overhead, and the words are on the dark side of it ---- */
+.inner .mast {
+  background:
+    linear-gradient(90deg, #0a0706 18%, #0a070600 62%),
+    url('/assets/site/lacing.svg') right top / max(62rem, 78vw) auto no-repeat;
+}
+.inner .nav a {
+  text-shadow: 0 0 0.5em #050303;
+}
+.inner .nav a:not(.me) {
+  padding-inline: 0.7rem;
+  margin-inline: -0.7rem;
+  border-radius: 4px;
+  background: #0a0706cc;
+}
+.inner .nav .me {
+  font-weight: 800;
+}
+.inner h1 {
+  text-shadow: 0 0 0.35em #050303;
+}
+.inner.index h1,
+.inner.lost h1 {
+  font: 400 clamp(4rem, 15vw, 9rem) / 0.95 var(--laced);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #f0a63c;
+}
+.inner .meta,
+.posts time {
+  color: #dcc9a8;
+}
+.inner .mast-in {
+  text-shadow: 0 0 0.6em #050303;
+}
+.posts li + li {
+  border-top: 1px solid #3a281d;
+}
+.year,
+.prose :is(h2, h3, h4) {
+  color: #ffbf66;
+}
+.posts li a {
+  text-decoration: none;
+}
+.posts li a:hover {
+  text-decoration: underline;
+}
+.prose hr {
+  height: 6px;
+  width: 9rem;
+  border: 0;
+  background: repeating-linear-gradient(90deg, #c8461f 0 9px, #1b2847 9px 18px);
+}
+@media (max-width: 45rem) {
+  .inner .mast {
+    background: url('/assets/site/lacing.svg') right top / auto 15rem no-repeat;
+  }
+  .inner .nav .me {
+    padding-inline: 0.7rem;
+    margin-inline: -0.7rem auto;
+    border-radius: 4px;
+    background: #0a0706cc;
+  }
+  .inner .mast-in {
+    padding-top: 9rem;
+  }
+}
+@media (forced-colors: active) {
+  html:not(.lit) .front h1 {
+    color: CanvasText;
+  }
+}
