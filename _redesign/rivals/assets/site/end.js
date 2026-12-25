@@ -383,9 +383,11 @@ export class End extends Scene {
       X = this.tall ? 40 : this.w * 0.14,
       at = this.on ? this.B.spot(0, 80) : [this.cx, fy],
       look = [clamp((at[0] - X) / 300, -1, 1), clamp((at[1] - fy + 60 * s) / 300, -0.6, 0.6)],
-      shut = this.nap > 0 || (this.peace && this.t % 3 < 1.2);
-    if (!this.tall) botch(x, X - 46 * s, fy, s * 0.7, { t: this.t, look, shut, arms: this.peace ? 1 : 0 });
-    fetch(x, X, fy, s * 0.66, { t: this.t, look, shut });
+      shut = this.nap > 0 || (this.peace && this.t % 3 < 1.2),
+      swap = this.B.K === '#fff';
+    if (!this.tall)
+      botch(x, X - 46 * s, fy, s * 0.7, { t: this.t, look, shut, arms: this.peace ? 1 : 0, swap });
+    fetch(x, X, fy, s * 0.66, { t: this.t, look, shut, swap });
   }
   actors(x) {
     const a = this.peace ? [this.B, this.W] : [this.W, this.B];

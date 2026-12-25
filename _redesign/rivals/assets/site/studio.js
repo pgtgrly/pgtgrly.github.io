@@ -473,6 +473,7 @@ export class Studio extends Scene {
         shut: this.shut > 0,
         look: [clamp((at[0] - X) / 160, -1, 1), clamp((at[1] - y + 40) / 260, -1, 0.8)],
         arms: this.ball ? 1 : 0, // up they go while it is in the air
+        swap: this.B.K === '#fff', // the bang turned the cats round, and these two with them
       },
       k = this.s * (this.tall ? 0.58 : 0.66);
     botch(x, X - 44 * k, y - (this.tall ? 0 : 7), k, o);
