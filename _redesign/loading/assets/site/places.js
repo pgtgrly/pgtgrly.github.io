@@ -5,9 +5,10 @@ import { lens } from './glass.js';
 import { STOPS, HOLD } from './loading.js';
 import { pl, tall, two, look, K } from './stage.js';
 
+const WORDS = 388; // on a phone the words need at least this many pixels, foot included; a short screen gives the picture less
 // between which heights the name hangs, at the top of the page and at its end, where the words need more room
-const FIRST = { phone: [0.07, 0.57], two: [0.062, 0.768], one: [0.1, 0.66] },
-  LAST = { phone: [0.1, 0.62], two: [0.07, 0.62], one: [0.1, 0.66] };
+const FIRST = { two: [0.062, 0.768], one: [0.1, 0.66] },
+  LAST = { two: [0.07, 0.62], one: [0.1, 0.66] };
 
 /* where to look */
 const focusOf = (t) => {
@@ -45,7 +46,7 @@ export const views = () => {
   const L = pl.L,
     mid = (k) => L[k].x + L[k].w / 2,
     a = state.w / state.h,
-    band = tall ? 0.54 : 0.63,
+    band = tall ? 1 - Math.max(0.46, WORDS / state.h) : 0.63,
     U = tall
       ? Math.min(state.w / 8.6, (state.h * band) / 10.7)
       : Math.min((state.h * band) / 10.7, state.w / 15),
@@ -58,7 +59,8 @@ export const views = () => {
       ay: 1 - top - low,
       flat: 1,
     }),
-    shape = tall ? 'phone' : two ? 'two' : 'one',
+    first = tall ? [0.07, band * 1.185 - 0.07] : two ? FIRST.two : FIRST.one,
+    last = tall ? [0.1, band * 1.33 - 0.1] : two ? LAST.two : LAST.one,
     at = (x, y) => ({ x, y: y + 4, tall: T, ay: 1 - band - 0.012, flat: 0 }),
     inside = tall
       ? [at(mid(1) - 0.2, 0), at(mid(2), 0), at(mid(4), 0), at(mid(6), L[6].y), at(mid(8), L[8].y)]
@@ -69,7 +71,7 @@ export const views = () => {
           { ...at(mid(6) + 0.25, L[6].y - 1.75), tall: T / 1.42 },
           at((mid(7) + mid(8)) / 2, L[8].y),
         ];
-  return [whole(FIRST[shape]), ...inside, whole(LAST[shape])];
+  return [whole(first), ...inside, whole(last)];
 };
 function view(q) {
   const V = views();
