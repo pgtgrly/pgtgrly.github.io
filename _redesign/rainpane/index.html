@@ -38,7 +38,7 @@ layout: null
   </div></section>
   <section class="part" data-part="5" id="hello" aria-labelledby="h5"><div class="glass">
     <h2 class="write" id="h5" data-write="HELLO">Hello</h2><div class="doodle" data-doodle="sun"></div>
-    <div class="note" data-text><p class="big links">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a> <a href="#top">Back to the evening</a></p></div>
+    <div class="note" data-text><p class="big links">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a> <a href="#top">Back to the evening</a></p><p class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-window>Open the window</button> <button type="button" data-crumbs style="visibility:hidden">Leave some crumbs</button></p></div>
   </div></section>
 </main>
 <script type="module" src="/assets/site/kit/start.js"></script>
