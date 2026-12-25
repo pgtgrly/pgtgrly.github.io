@@ -1,5 +1,6 @@
 /* One wall that keeps getting painted over. */
 :root {
+  --aside-mark: currentColor;
   --bg: #ddd2bb;
   --ink: #17161c;
   --link: #a3200f;
