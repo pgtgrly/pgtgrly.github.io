@@ -26,7 +26,7 @@ layout: null
   </section>
   <section class="face talks" id="talks" data-act="talks" aria-labelledby="h-talks">
     <div class="card job"><h2 id="h-talks">{{ t.job }}</h2><p>{{ t.talking }}</p></div>
-    {% for k in t.talks %}<article class="card sign"><h3><a href="{{ k.url }}">{{ k.short }}</a></h3><p>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</p></article>{% endfor %}
+    {% for k in t.talks %}<article class="card sign"><h3><a href="{{ k.url }}">{{ k.short }}</a></h3><p>{{ k.event }}, {{ k.place }}</p></article>{% endfor %}
   </section>
   <section class="face writing" id="writing" data-act="writing" aria-labelledby="h-writing">
     <div class="card head"><h2 id="h-writing">Writing</h2><p><a href="/blog/">{{ t.say.posts }}</a></p></div>

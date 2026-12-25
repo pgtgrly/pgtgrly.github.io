@@ -22,7 +22,7 @@ layout: null
 <main>
   <section class="part talks" id="talks" aria-labelledby="h1"><div class="plot">
     <h2 class="torn" id="h1" data-tear="TALKS">Talks</h2>
-    <ul class="frames">{% for k in t.talks %}<li data-on="frame"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="frames">{% for k in t.talks %}<li data-on="frame"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span></li>{% endfor %}</ul>
     <div class="say"><p class="big"><span>{{ site.data.things.job }} {{ site.data.things.talking }}</span></p></div>
   </div></section>
   <section class="part studio" id="studio" aria-labelledby="h2"><div class="plot">

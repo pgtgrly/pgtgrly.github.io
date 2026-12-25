@@ -3,7 +3,6 @@
 title: "Creating an API Definition for OpenSearch Retroactively"
 short: "Creating an API definition for OpenSearch, retroactively"
 event: "OpenSearchCon Europe 2025"
-with: "Sachet Jayaram Alva"
 place: "Amsterdam"
 when: "1 May 2025"
 year: 2025

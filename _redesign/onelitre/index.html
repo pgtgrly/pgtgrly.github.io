@@ -32,7 +32,7 @@ layout: null
   <section class="act talks" data-place="talks" aria-labelledby="h-t">
     <h2 id="h-t" class="vh">Talks</h2>
     <p class="copy said">{{ t.talking }}</p>
-    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
   </section>
   <section class="act writing" data-place="writing" aria-labelledby="h-b">
     <h2 id="h-b" class="vh">Writing</h2>

@@ -21,7 +21,7 @@ layout: null
   <section class="stop" data-stop="day" data-era="city" aria-labelledby="h-day">
     <div class="label"><div class="cols">
       <div><h2 id="h-day">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
-      <ul class="list wide">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+      <ul class="list wide">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span></li>{% endfor %}</ul>
     </div></div>
   </section>
   <section class="stop" data-stop="studio" data-era="night" aria-labelledby="h-studio">

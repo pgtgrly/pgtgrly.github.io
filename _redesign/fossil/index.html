@@ -45,7 +45,7 @@ layout: null
   <section class="stop work" aria-labelledby="h-work">
     <div class="tag" style="--a:.8deg"><h2 id="h-work">By day</h2>
       <p class="big">{{ t.job }} {{ t.talking }}</p>
-      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
     <div class="spot" data-find="walker"></div>
     <div class="tag small js-only" style="--a:-2deg"><p>About 70 million years down. Brush the sand off and it gets up.</p><p class="go"><button type="button" data-do="wake">Brush it for me</button></p></div>
     <div class="spot" data-find="amber"></div>

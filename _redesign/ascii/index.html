@@ -21,7 +21,7 @@ layout: null
     <div class="note"><h2 id="h-b">Writing</h2><p class="moves">There’s a post on every wall along here.</p><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
   </section>
   <section class="act" data-act="harbour" aria-labelledby="h-t">
-    <div class="note"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }} It finds things in the dark, too. {{ site.data.things.talking }}</p><ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+    <div class="note"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }} It finds things in the dark, too. {{ site.data.things.talking }}</p><ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="act" data-act="hill" aria-labelledby="h-s">
     <div class="note"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><button type="button" data-fuse hidden>Light the fuse</button></p>

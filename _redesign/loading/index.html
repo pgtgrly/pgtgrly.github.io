@@ -24,7 +24,7 @@ layout: null
   </div></section>
   <section class="stop" id="talks" style="--p:.29" aria-labelledby="h-talks"><div class="words">
     <div><h2 id="h-talks">The day job</h2><p>{{ t.job }} {{ t.talking }}</p></div>
-    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}" data-talk="{{ forloop.index0 }}">{{ k.short }}</a> <span class="dim">{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}" data-talk="{{ forloop.index0 }}">{{ k.short }}</a> <span class="dim">{{ k.event }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="stop" id="writing" style="--p:.47" aria-labelledby="h-writing"><div class="words">
     <div><h2 id="h-writing">Writing</h2><p class="links"><a href="/blog/">{{ t.say.posts }}</a></p></div>

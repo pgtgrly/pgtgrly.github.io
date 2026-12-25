@@ -18,7 +18,7 @@ layout: null
   <section class="load" data-kind="work" aria-labelledby="h-work">
     <div class="text"><h2 id="h-work">The day job</h2>
       <p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
-      <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+      <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="load" data-kind="posts" aria-labelledby="h-posts">
     <div class="text"><h2 id="h-posts">Writing</h2>

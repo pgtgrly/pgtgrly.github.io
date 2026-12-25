@@ -40,7 +40,7 @@ layout: null
   <section class="stop talks" id="talks" aria-labelledby="h-t">
     <canvas aria-hidden="true"></canvas>
     <div class="copy"><h2 id="h-t">Talks</h2><p>{{ t.talking }}</p></div>
-    <ul class="three">{% for k in t.talks %}<li><div class="wheel" aria-hidden="true"></div><p><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></p></li>{% endfor %}</ul>
+    <ul class="three">{% for k in t.talks %}<li><div class="wheel" aria-hidden="true"></div><p><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></p></li>{% endfor %}</ul>
     <p class="moves odd">Nothing here is turning. <button type="button" data-prove="wheels" aria-pressed="false">Prove it</button></p>
   </section>
   <section class="stop writing" id="writing" aria-labelledby="h-b">

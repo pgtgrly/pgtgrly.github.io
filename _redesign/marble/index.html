@@ -31,7 +31,7 @@ layout: null
   </div></section>
   <section class="stop" data-stop="talks" aria-labelledby="h-talks"><div class="sign black" data-at="3" data-plate="black">
     <h2 id="h-talks">Talks</h2>
-    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="stop" data-stop="writing" aria-labelledby="h-writing">
     <div class="sign cream slim" data-at="4" data-plate="cream"><h2 id="h-writing">Writing</h2><p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>

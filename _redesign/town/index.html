@@ -49,7 +49,7 @@ layout: null
   <section class="stop" data-stop="work" aria-labelledby="h-work"><div class="board work">
     <h2 id="h-work">By day</h2>
     <p class="big">{{ t.job }} {{ t.talking }}</p>
-    <ul class="bills">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="bills">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="stop" data-stop="books" aria-labelledby="h-books"><div class="board books">
     <h2 id="h-books">Things I’ve written</h2>

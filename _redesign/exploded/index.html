@@ -22,7 +22,7 @@ layout: null
   </section>
   <section class="act" data-act="train" aria-labelledby="h-t">
     <div class="note a" data-to="mainspring"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
-    {% assign wheels = "center,third,fourth" | split: "," %}{% for k in t.talks %}<div class="note k{{ forloop.index }}" data-to="{{ wheels[forloop.index0] }}"><p><a href="{{ k.url }}">{{ k.short }}</a><br>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</p></div>
+    {% assign wheels = "center,third,fourth" | split: "," %}{% for k in t.talks %}<div class="note k{{ forloop.index }}" data-to="{{ wheels[forloop.index0] }}"><p><a href="{{ k.url }}">{{ k.short }}</a><br>{{ k.event }}</p></div>
     {% endfor %}
   </section>
   <section class="act" data-act="beat" aria-labelledby="h-b">

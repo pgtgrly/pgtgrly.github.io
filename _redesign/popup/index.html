@@ -24,7 +24,7 @@ layout: null
   </div></section>
   <section class="spread s-stage" aria-labelledby="h-stage"><div class="sheet-in dark">
     <div class="l"><h2 id="h-stage" data-ink>The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p><button type="button" data-do="pull" data-on="Close the curtains">Open the curtains</button> <button type="button" data-do="wheel">Next slide</button></p></div>
-    <ul class="r list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><br><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="r list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><br><span>{{ k.event }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="spread s-type" aria-labelledby="h-type"><div class="sheet-in dark">
     <div class="l"><h2 id="h-type" data-ink>Writing</h2><p class="live">The typewriter works. Use your keyboard, or press its keys.</p><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>

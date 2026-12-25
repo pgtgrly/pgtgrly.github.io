@@ -38,7 +38,7 @@ layout: null
     <div class="spot" data-spot="head" aria-hidden="true"></div>
     <div class="copy"><div data-calm>
       <h2 id="h-t">Talks</h2><p>{{ t.talking }}</p>
-      <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+      <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
     </div></div>
   </section>
   <section class="stop writing" id="writing" aria-labelledby="h-b">

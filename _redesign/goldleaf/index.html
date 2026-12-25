@@ -35,7 +35,7 @@ layout: null
   <section class="stop talks" id="talks" tabindex="-1" aria-labelledby="h-t">
     <h2 id="h-t">Talks</h2>
     <p class="lede">{{ t.talking }}</p>
-    <ul class="cloths">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="cloths">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
     <p class="moves how">The rabbit is sure about it this time.</p>
   </section>
   <section class="stop writing" id="writing" tabindex="-1" aria-labelledby="h-b">

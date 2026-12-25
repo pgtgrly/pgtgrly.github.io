@@ -23,7 +23,7 @@ layout: null
   <h2 id="h-work">{{ site.data.things.project }}</h2>
   <div class="copy">
     <p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
-    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
     <p class="chips" role="group" aria-label="Paint the wall"><span class="moves">Paint the wall and wait:</span> <button type="button" data-wall="#00c296" aria-pressed="true">Green</button><button type="button" data-wall="#ff8d76" aria-pressed="false">Coral</button><button type="button" data-wall="#62bdff" aria-pressed="false">Sky</button><button type="button" data-wall="#c3dc1c" aria-pressed="false">Lime</button><button type="button" data-wall="#ff9ccb" aria-pressed="false">Rose</button></p>
   </div>
 </section>

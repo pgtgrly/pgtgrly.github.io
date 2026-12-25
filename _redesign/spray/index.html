@@ -39,7 +39,7 @@ layout: null
   <section class="stop talk" aria-labelledby="h-talks"><div class="words">
     <div class="copy"><h2 id="h-talks">Talks</h2>
       <p>{{ t.talking }}</p>
-      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
   </div></section>
   <section class="stop written" aria-labelledby="h-posts"><div class="words">
     <div class="copy"><h2 id="h-posts">Things I’ve written</h2>

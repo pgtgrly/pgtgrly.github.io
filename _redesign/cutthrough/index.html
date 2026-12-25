@@ -39,7 +39,7 @@ layout: null
   </section>
   <section class="stop talks" id="talks" aria-labelledby="h-t">
     <div class="copy"><h2 id="h-t">Talks</h2><p>{{ t.talking }}</p></div>
-    <ul class="three">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="three">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
     <div class="spot" data-spot="heads" aria-hidden="true"></div>
     <p class="moves"><button type="button" data-together aria-pressed="false">Put their heads together</button></p>
   </section>

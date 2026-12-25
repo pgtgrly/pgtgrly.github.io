@@ -20,7 +20,7 @@ layout: null
 <main id="more">
   <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
     <div class="job"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p></div>
-    <ul>{% for k in t.talks %}<li class="pin" data-pin="lamp{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul>{% for k in t.talks %}<li class="pin" data-pin="lamp{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
   </section>
   <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
     <div class="pin sail" data-pin="sail"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>

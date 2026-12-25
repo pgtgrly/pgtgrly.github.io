@@ -45,7 +45,7 @@ layout: null
   <section class="work" aria-labelledby="h-work">
     <div class="note" data-at="work"><h2 id="h-work">By day</h2>
       <p class="big">{{ t.job }} {{ t.talking }}</p></div>
-    <ul>{% for k in t.talks %}<li class="town" data-at="talk{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul>{% for k in t.talks %}<li class="town" data-at="talk{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
   </section>
   <section class="written" aria-labelledby="h-posts">
     <div class="note" data-at="posts"><h2 id="h-posts">Things I’ve written</h2><p>One post to a village. <a href="/blog/">{{ t.say.posts }}</a></p></div>

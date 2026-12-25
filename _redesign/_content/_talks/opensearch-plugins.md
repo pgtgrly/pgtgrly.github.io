@@ -3,7 +3,6 @@
 title: "A Deep Dive Into OpenSearch Plugin Architecture and Introducing Hot Reload Functionality"
 short: "OpenSearch plugin architecture, and hot reload"
 event: "OpenSearchCon North America 2025"
-with: "Aman Kumar"
 place: "San Jose"
 when: "September 2025"
 year: 2025

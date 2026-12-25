@@ -42,7 +42,7 @@ layout: null
   {% include edge.html id="talks" %}
   <h2 id="h-talks">Talks</h2>
   <div class="text"><div class="say"><p>{{ t.talking }}</p>
-  <ul>{% for k in t.talks %}<li><a data-wash="{{ forloop.index | plus: 1 }}" href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div></div>
+  <ul>{% for k in t.talks %}<li><a data-wash="{{ forloop.index | plus: 1 }}" href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div></div>
 </div></section>
 <section class="stop" id="blog" aria-labelledby="h-blog"><div class="copy">
   {% include edge.html id="blog" %}

@@ -21,7 +21,7 @@ layout: null
     <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
   </section>
   <section class="act" data-act="herb" aria-labelledby="h-t">
-    <div class="board"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }} In the old story a monkey is sent for one herb and brings back the whole mountain. I try to bring back just the herb.</p><p>{{ site.data.things.talking }}</p><ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+    <div class="board"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }} In the old story a monkey is sent for one herb and brings back the whole mountain. I try to bring back just the herb.</p><p>{{ site.data.things.talking }}</p><ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="act right" data-act="scribe" aria-labelledby="h-b">
     <div class="board"><h2 id="h-b">Writing</h2><ul class="list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>

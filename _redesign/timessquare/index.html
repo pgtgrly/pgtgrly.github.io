@@ -34,7 +34,7 @@ layout: null
     <div class="board stage" data-board="stage">
       <h2 id="h-talks">{{ t.job }}</h2>
       <p>{{ t.talking }}</p>
-      <ul class="lines">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+      <ul class="lines">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
     </div>
   </section>
   <section class="stop" data-stop="writing" aria-labelledby="h-writing">

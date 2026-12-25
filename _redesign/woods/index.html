@@ -31,8 +31,8 @@ layout: null
   </div></section>
   <section class="stop talks" id="talks" data-stop="3" aria-labelledby="h-t">
     <div class="copy flat"><h2 id="h-t">Talks</h2>
-    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
-    <svg class="rings" role="group" aria-label="Talks">{% for k in t.talks %}<path id="ring-a{{ forloop.index0 }}" fill="none"/><path id="ring-b{{ forloop.index0 }}" fill="none"/>{% endfor %}<text class="mid" x="0" y="0">Talks</text>{% for k in t.talks %}<a href="{{ k.url }}"><text class="ta"><textPath href="#ring-a{{ forloop.index0 }}" startOffset="50%">{{ k.short }}</textPath></text></a><text class="tb"><textPath href="#ring-b{{ forloop.index0 }}" startOffset="50%">{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</textPath></text>{% endfor %}</svg>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
+    <svg class="rings" role="group" aria-label="Talks">{% for k in t.talks %}<path id="ring-a{{ forloop.index0 }}" fill="none"/><path id="ring-b{{ forloop.index0 }}" fill="none"/>{% endfor %}<text class="mid" x="0" y="0">Talks</text>{% for k in t.talks %}<a href="{{ k.url }}"><text class="ta"><textPath href="#ring-a{{ forloop.index0 }}" startOffset="50%">{{ k.short }}</textPath></text></a><text class="tb"><textPath href="#ring-b{{ forloop.index0 }}" startOffset="50%">{{ k.event }}</textPath></text>{% endfor %}</svg>
   </section>
   <section class="stop writing" id="writing" data-stop="5" aria-labelledby="h-b"><div class="copy">
     <h2 id="h-b">Writing</h2>

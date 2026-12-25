@@ -20,7 +20,7 @@ layout: null
 <main id="words" tabindex="-1">
   <section class="part work" aria-labelledby="h-work"><div class="copy"><h2 id="h-work">Day job</h2><p class="big">{{ t.job }}</p>
     <h3>Talks</h3><p>{{ t.talking }}</p>
-    <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div></section>
+    <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div></section>
   <section class="part moths" aria-labelledby="h-posts"><div class="copy"><h2 id="h-posts">Writing</h2>
     <ul class="papers">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
     <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div></section>

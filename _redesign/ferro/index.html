@@ -31,7 +31,7 @@ layout: null
   <section class="act" data-form="wave" data-wall="TALKS" aria-labelledby="h-t">
     <h2 id="h-t" class="vh">Talks</h2>
     <div class="copy"><p>{{ t.talking }}</p></div>
-    <ul class="copy right list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="copy right list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
   </section>
   <section class="act" data-form="nib" data-wall="WRITING" aria-labelledby="h-b">
     <h2 id="h-b" class="vh">Writing</h2>

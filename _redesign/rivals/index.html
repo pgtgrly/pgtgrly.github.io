@@ -28,7 +28,7 @@ layout: null
   <section class="stage talks" id="talks" aria-labelledby="h-talks">
     <canvas aria-hidden="true"></canvas>
     <div class="flip one"><h2 id="h-talks">{{ t.job }}</h2><p class="lede">{{ t.talking }}</p></div>
-    <ul class="flip doors">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul class="flip doors">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
     <div class="room"></div>
     <p class="acts flip"><button type="button" data-do="rope">Cut the rope</button></p>
   </section>

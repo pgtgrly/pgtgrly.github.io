@@ -25,7 +25,7 @@ layout: null
   </section>
   <section class="s-job" aria-labelledby="h-job">
     <h2 id="h-job" data-brush="1">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
-    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span class="small">{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span class="small">{{ k.event }}</span></li>{% endfor %}</ul>
   </section>
   <section class="s-posts" aria-labelledby="h-posts">
     <h2 id="h-posts" data-brush="1">Writing</h2>

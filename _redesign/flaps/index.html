@@ -24,7 +24,7 @@ layout: null
   <section class="page talks" data-page="talks" aria-labelledby="h-t"><div class="board">
     <h2 id="h-t" class="big">Talks</h2>
     <p data-at="38,4,43" data-tall="1,11,34">{{ t.job }} {{ t.talking }}</p>
-    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}" data-at="3,40" data-ink="butter">{{ k.short }}</a> <span data-at="3,+0">{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+    <ul>{% for k in t.talks %}<li><a href="{{ k.url }}" data-at="3,40" data-ink="butter">{{ k.short }}</a> <span data-at="3,+0">{{ k.event }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="page writing" data-page="writing" aria-labelledby="h-b"><div class="board">
     <h2 id="h-b" class="big">Writing</h2>

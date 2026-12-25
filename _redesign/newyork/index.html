@@ -34,7 +34,7 @@ layout: null
     <div class="board enamel" data-board="enamel">
       <h2 id="h-talks">{{ t.job }}</h2>
       <p>{{ t.talking }} Pick one and its train comes in.</p>
-      <ul class="lines">{% for k in t.talks %}<li data-train="{{ forloop.index0 }}" data-place="{{ k.place }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+      <ul class="lines">{% for k in t.talks %}<li data-train="{{ forloop.index0 }}" data-place="{{ k.place }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
     </div>
   </section>
   <section class="stop" data-stop="writing" aria-labelledby="h-writing">

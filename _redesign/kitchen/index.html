@@ -39,7 +39,7 @@ layout: null
       <p class="big">{{ t.job }}</p>
       <p>{{ t.talking }}</p></div>
     <h2 class="vh" id="h-talks">Talks</h2>
-    <ul class="tickets">{% for k in t.talks %}<li><div class="slip"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span><span>{{ k.place }}</span>{% if k.with %}<span>With {{ k.with }}</span>{% endif %}</div></li>{% endfor %}</ul>
+    <ul class="tickets">{% for k in t.talks %}<li><div class="slip"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span><span>{{ k.place }}</span></div></li>{% endfor %}</ul>
     <div class="spot plate" aria-hidden="true"></div><div class="spot bell" aria-hidden="true"></div><div class="spot salt" aria-hidden="true"></div>
     <p class="ding js-only"><button type="button" data-do="bell">Ring the bell</button></p>
   </section>

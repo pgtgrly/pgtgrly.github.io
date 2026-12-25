@@ -29,8 +29,8 @@ layout: null
     <div class="leaf"><h3>{{ t.studio.next.name }}</h3><p class="big">{{ t.studio.next.line }}</p><p>{{ t.studio.next.when }}. <a href="{{ t.studio.next.url }}">See the game</a></p><p class="due" data-due="2">It never runs on time.</p></div>
   </div></section>
   <section class="job" data-job="3" id="talks" aria-labelledby="h3"><div class="leaves">
-    <div class="leaf"><h2 id="h3">Talks</h2>{% for k in t.talks limit: 1 %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></p>{% endfor %}</div>
-    <div class="leaf">{% for k in t.talks offset: 1 %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></p>{% endfor %}</div>
+    <div class="leaf"><h2 id="h3">Talks</h2>{% for k in t.talks limit: 1 %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span></p>{% endfor %}</div>
+    <div class="leaf">{% for k in t.talks offset: 1 %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span></p>{% endfor %}</div>
   </div></section>
   <section class="job" data-job="4" id="writing" aria-labelledby="h4"><div class="leaves">
     <div class="leaf"><h2 id="h4">Writing</h2>{% for q in site.posts limit: 2 %}<p><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></p>{% endfor %}</div>

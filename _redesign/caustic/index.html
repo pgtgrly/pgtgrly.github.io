@@ -30,7 +30,7 @@ layout: null
   </section>
   <section class="lay talks" data-cloth="3">
     <div class="view"><i class="stand" data-glass="crystal" data-gain="9"></i><i class="glow" data-word="talks"></i></div>
-    <div class="say"><h2 class="lit-as">Talks</h2><ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+    <div class="say"><h2 class="lit-as">Talks</h2><ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="lay writing flip" data-cloth="4">
     <div class="view"><i class="stand" data-glass="wine" data-gain="2"></i><i class="glow" data-word="writing"></i></div>
