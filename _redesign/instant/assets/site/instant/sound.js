@@ -62,7 +62,7 @@ const bake = (rate) => {
   ring(HIT.bomb, 62, 1.1, 5, -0.5);
   noise(HIT.bomb, 0.05, 1.2, 60, 0.9);
   ring(0.985, 1420, 0.05, 6);
-  let y = 0;
+
   for (let i = 0; i < n; i++) d[i] = Math.tanh(d[i] * 0.9) * 0.8;
   return d;
 };

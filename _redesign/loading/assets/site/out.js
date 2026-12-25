@@ -70,8 +70,7 @@ export class Out {
         c > 0 && c < 0.35
           ? Math.sin(c * 90) * 0.05
           : push * 0.07 * Math.max(0, Math.sin(t * 5.3)) ** 6 * (1 + 0.3 * Math.sin(t * 60)),
-      land = this.floor ?? end[1] - 9,
-      vy = u < 1.6 ? 0 : 0;
+      land = this.floor ?? end[1] - 9;
     let x = end[0] - 0.52 - sh,
       yy = end[1],
       a = 1.57;
@@ -163,7 +162,6 @@ export class Out {
         slow = m.fly < 0.34 ? 2 : m.fly < 0.62 ? 1 : 0,
         sink = Math.max(0.9, drop / (slow === 2 ? 3.0 : slow === 1 ? 4.4 : 7.5)),
         T2 = T1 + sink,
-        run = Math.abs(tx - jx),
         glide = slow === 2 ? 0.92 : slow === 1 ? 0.55 : 0.12,
         gx = mix(jx, tx, glide),
         left = Math.abs(tx - gx),

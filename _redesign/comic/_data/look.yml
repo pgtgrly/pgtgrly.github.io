@@ -2,3 +2,5 @@ kit: true
 theme_color: "#ebe2cc"
 og_alt: "The cover of a printed comic. Pranav Garg stands in huge yellow and orange letters, with a small tinkerer in goggles on the right and a round black bomb on the left."
 pair: 19 # which of the game’s word pairs it shows
+apps: page # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [inkhand-800.woff2, inkhand-400.woff2, comic-neue-400.woff2, comic-neue-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

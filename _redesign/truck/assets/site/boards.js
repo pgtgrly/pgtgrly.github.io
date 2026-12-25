@@ -1,7 +1,6 @@
 // What is painted on each truck. A board is measured in centimetres, so the same painting fits a wide truck and a tall one.
 import * as A from './paint.js';
-const { RED, DEEP, VERM, ORG, YEL, LEM, GRN, DGR, LIM, TUR, COB, NAVY, MAG, PNK, PUR, ICE, SKY, W, K, TAU } =
-  A;
+const { RED, VERM, ORG, YEL, LEM, GRN, DGR, LIM, TUR, COB, NAVY, MAG, PNK, PUR, ICE, W, K } = A;
 // the plain place where the real words go: deep colour, a worn sheen, a fine double line, and corners of leaves
 export function plank(x, y, w, h, col, edge = YEL, R = 5) {
   A.fill(A.rp(x - 2.4, y - 2.4, w + 4.8, h + 4.8, R + 2), K);

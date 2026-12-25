@@ -25,7 +25,9 @@ layout: null
     <i class="spot" data-home="mark"></i>
     <div class="maker"><h2>{{ t.studio.name }}</h2><p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" data-do="fuse">Light the fuse</button></p></div>
     <div class="row"><i class="spot" data-home="tiles"></i><i class="spot" data-home="fizz"></i></div>
-    {% if game %}<div class="game"><h3>{{ game.name }}</h3><p>{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.url }}">See {{ game.name }}</a></p></div>{% endif %}
+    {% if game %}<div class="game">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }} {{ game.when }}.</p>
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
   </div></section>
   <section class="stop talks" data-mirrors="8"><div class="in">
     <h2>Talks</h2>

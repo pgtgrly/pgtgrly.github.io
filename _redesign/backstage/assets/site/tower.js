@@ -7,7 +7,7 @@ import './parts.js';
 const BK = Math.PI;
 export class Tower extends Act {
   set() {
-    const { thin, w, h } = this;
+    const { thin } = this;
     this.head = this.board(this.cards[0], { deep: 0.1 });
     this.planks = this.cards.slice(1).map((el, i) =>
       Object.assign(this.board(el, { deep: 0.13, frame: false, back: '#d9c09b' }), {
@@ -28,7 +28,6 @@ export class Tower extends Act {
             const G = b.g,
               tilt = G.rotation.z,
               x = s * (b.w / 2 - 0.55 * Math.min(1, b.w / 5)),
-              z = -0.02,
               c = Math.cos(tilt),
               sn = Math.sin(tilt),
               gx = G.position.x,

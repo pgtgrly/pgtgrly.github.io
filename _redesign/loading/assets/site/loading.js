@@ -39,7 +39,6 @@ export async function start() {
     h = 0,
     tall = null,
     cam,
-    lift = 1,
     look = { on: 0, x: 0, y: 0, z: 1 },
     taps = [],
     told = [],

@@ -123,7 +123,6 @@ export function bench(env) {
     { gap = 0.115, lid = null, mood = 0, shut = false, wide = 1, brow = null, lx, ly } = {},
   ) => {
     const g = env.look,
-      px = clamp(lx ?? g[0]) || (lx ?? g[0]),
       X = clamp(lx ?? g[0], -1, 1),
       Y = clamp(ly ?? g[1], -1, 1),
       r = 0.098 * s * wide;
@@ -580,8 +579,7 @@ export function name(b, t, env) {
       );
   });
   [...top].forEach((c, i) => {
-    const w = FAT[c][0],
-      sq = on === i ? imp : 0,
+    const sq = on === i ? imp : 0,
       y = y1 + X[i] * an,
       up = [clamp((bx - X[i]) * 0.8, -1, 1), clamp((by - y1 - 0.6 * T) * 1.2, -1, 1)],
       see = by > 1.5 && !env.awake ? { eye: { lx: up[0], ly: up[1] } } : {},
@@ -1273,7 +1271,6 @@ const tiles = (b, text, t, env, { rain = 0, shake = 0 } = {}) => {
           sx: 1 + (h.sq + land) * 0.12,
         },
         () => {
-          const e = 0.3;
           for (const k of [-1, 1, 0]) {
             b.line(
               extra ? '#d3e6f2' : C.amber,

@@ -2,7 +2,8 @@
 import * as T from '../kit/three.min.js';
 import { V } from '../kit/geo.js';
 import { clamp, mix } from '../kit/shape.js';
-import { NOISE, ROOM, FILM, THREAD } from './optics.js';
+import { ROOM, FILM, THREAD } from './optics.js';
+import { NOISE } from './noise.js';
 const MAX = 80,
   any = Math.random;
 

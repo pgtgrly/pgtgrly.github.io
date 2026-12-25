@@ -316,8 +316,7 @@ function fill() {
     put(n.geometry, nm.x, nm.y, small ? 3 : 0);
     land.u_sandy.value[0] = small ? 4 : clamp(fit * 0.011, 3, 6);
     lettersAt = { ...n, x: nm.x, y: nm.y, h: fit };
-    const L = lettersAt.x - (small ? nm.w : Math.min(nm.w, fit * 2.12)) / 2;
-    const by = nm.y + fit / 2;
+
     if (!small) {
       {
         const x = T0.x + T0.w / 2 + 160;
@@ -778,8 +777,7 @@ function work(dt) {
     m.scale.setScalar(s * h.lift);
     if (k === 'blower') m.scale.x *= 1 - 0.16 * Math.abs(Math.sin(h.blow * 9)) * (h.blow < 3 ? 1 : 0);
     m.rotation.set(0, 0, a);
-    const c = Math.cos(-a),
-      n = Math.sin(-a);
+
     u.uBend.value.set(h.bend.x, -h.bend.y);
   }
   root.classList.toggle('brushing', !!show && !h.touch);
@@ -1053,8 +1051,7 @@ function game(dt) {
   }
 }
 function route(k) {
-  const s = big.s,
-    L = big.L,
+  const L = big.L,
     x = big.x,
     Y = big.y,
     R = W + L * 0.75;
@@ -1316,8 +1313,7 @@ function studio(dt) {
     const lit = b.t >= 0;
     s.scale.setScalar(1 + (lit ? 0.3 * any() : 0.06 * Math.sin(t * 4)));
     if (lit) {
-      const f = 1 - b.t / 1.9,
-        x = s.position.x,
+      const x = s.position.x,
         py = -s.position.y;
       u.uBoom.value.set(x, py, 70 + any() * 40, 0);
       u.uFlash.value = 0.35 + any() * 0.3;

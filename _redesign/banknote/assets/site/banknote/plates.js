@@ -286,8 +286,7 @@ export function studio(W, H, small, seed) {
   };
 }
 export function light(W, H, small, seed) {
-  const w = W / 2,
-    h = H / 2;
+  const w = W / 2;
   return {
     moth: small ? V(0, H * 0.17, W * 0.86) : V(-W * 0.1, H * 0.03, H * 0.82),
     thread: small ? -w + 58 : W * 0.125,
@@ -314,8 +313,6 @@ export function tiny(W, H, small, seed) {
   };
 }
 export function last(W, H, small, seed) {
-  const w = W / 2,
-    h = H / 2;
   return {
     press: small ? V(0, H * 0.165, (W / 378) * 0.62) : V(-W * 0.225, -H * 0.01, (H / 760) * 1.02),
     quiet: small ? [V(0, -H * 0.25, W * 0.5, H * 0.17)] : [V(W * 0.27, 0, W * 0.19, H * 0.34)],

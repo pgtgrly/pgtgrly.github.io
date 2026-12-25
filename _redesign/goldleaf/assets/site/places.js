@@ -267,7 +267,6 @@ export function castle(S, x, s, k, o = {}) {
 // the pattern a versal is filled with: a white line inside the edge, and little white stems and berries
 function letterFront(s, g, pig, o = {}) {
   const p = g.path,
-    ev = { rule: 'evenodd' },
     deep = { red: 'wine', lapis: 'night', gold: 'ochre', green: 'moss' }[pig],
     lit = { red: 'coral', lapis: 'sky', green: 'leaf' }[pig];
   s.line(p, 'ink', 0.05);
@@ -603,8 +602,7 @@ export const bridge = (S, x, s, w, d) => {
 };
 // the castle they have not finished
 export const works = (S, x, s, k) => {
-  const W = 'stone',
-    f = {};
+  const W = 'stone';
   S.tower(x - 1.15 * k, 0, s + 0.5 * k, 0.24 * k, 1.42 * k, 0, W)
     .tower(x - 1.15 * k, 1.42 * k, s + 0.5 * k, 0.3 * k, 0.1 * k, 3, W)
     .cone(x - 1.15 * k, 1.52 * k, s + 0.5 * k, 0.32 * k, 0.6 * k, 1, 'lapis');

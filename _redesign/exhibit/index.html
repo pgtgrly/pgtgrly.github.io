@@ -26,7 +26,9 @@ layout: null
     <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div></section>
   <section class="part studio" aria-labelledby="h-studio"><div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.url }}">See {{ game.name }}</a></p>{% endif %}</div></section>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }} {{ game.when }}.</p>
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>
   <section class="part end" aria-labelledby="h-links"><div class="copy"><h2 id="h-links">Closing time</h2><p>Back to the storeroom. If you want to see me again, ask here.</p>
       <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div></section>
 </main>

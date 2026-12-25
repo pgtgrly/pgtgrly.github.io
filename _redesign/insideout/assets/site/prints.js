@@ -1,5 +1,7 @@
 // What is printed on the cloth. The page's own words are copied from where the browser put them, so the print and the real text are in the same place to the pixel; the big letters are cut here, by hand, and wrap round the ball.
-const { PI, sin, cos, min, max } = Math;
+import { loaded } from './faces.js';
+await loaded;
+const { PI, sin, cos, max } = Math;
 // words in an element, as the browser laid them out, on a canvas of w × h css pixels
 export function pagePrint(el, w, h, dpr, box) {
   const c = document.createElement('canvas'),

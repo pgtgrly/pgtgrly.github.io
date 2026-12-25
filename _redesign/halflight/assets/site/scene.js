@@ -8,7 +8,7 @@ import { Leaves, leafShape } from './tree.js';
 import { square, sill, FRAME, SILL } from './square.js';
 import { Cast } from './cast.js';
 import { Print } from './print.js';
-import { fonts } from './font.js';
+import { loaded } from './faces.js';
 import { lane, hour, rim, leanN, leanE } from './light.js';
 const t0 = performance.now(),
   root = document.documentElement,
@@ -323,11 +323,9 @@ function hit(x, y) {
   return add(e, d, Math.min(best, 40));
 }
 function mirror(dt) {
-  const live = (ptr.on && ptr.idle < 6) || ptr.keys || ptr.aim,
-    night = u > 2.75;
+  const live = (ptr.on && ptr.idle < 6) || ptr.keys || ptr.aim;
   let want = null,
-    from,
-    size = 1;
+    from;
   if (live) {
     let x = ptr.x,
       y = ptr.y;
@@ -736,7 +734,7 @@ $$('a[href^="#"]').forEach((a) =>
 await build();
 root.classList.add('lit');
 fit();
-await Promise.race([fonts, new Promise((r) => setTimeout(r, 1200))]);
+await loaded;
 fit();
 u = target();
 const warm = q.has('warm') ? +q.get('warm') : 0;

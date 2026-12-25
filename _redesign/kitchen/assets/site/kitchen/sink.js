@@ -228,7 +228,6 @@ export class Last {
   }
   wiped() {
     const s = this.s[0],
-      n = 24,
       f = new Uint8Array(4),
       read = (this.pix ||= new Uint8Array(s.w * s.h * 4));
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.f);

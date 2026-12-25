@@ -630,7 +630,7 @@ export const tile = (a, i) => {
   const o = pile(),
     h = a / 2;
   face(o, i, a, a, h * 0.42, 0);
-  const st = o.v.length;
+
   face(o, i, a, a, h * 0.42, Math.PI);
   box(o, [0, 0, 0], [a * 0.9, a * 0.9, a * 0.4], { kind: i < 3 ? 1 : 0, tone: 1.1 }, a * 0.12);
   return o;
@@ -1053,7 +1053,6 @@ export class Snail extends Ropes {
 // ---- a star-wheel press, the kind that prints from cut copper
 export function press() {
   const o = pile(),
-    Z = [0, 0, 1],
     bar = (x0, y0, x1, y1, z, r) =>
       rope(
         o,

@@ -2,3 +2,5 @@ kit: true
 theme_color: "#efe9d8"
 og_alt: "A squared notebook page on a sunlit desk with the name Pranav Garg drawn on it as a street of block letters. A line of fire is crossing the page and turning the pencil drawing into crayon."
 pair: 56 # which of the game’s word pairs it shows
+apps: drop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [hand-700.woff2, hand-400.woff2, literata.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

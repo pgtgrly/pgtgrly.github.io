@@ -25,10 +25,10 @@ layout: null
       <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
       <p>{{ t.studio.about }}</p>
       <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}<h3>{{ game.name }}</h3>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
-      <p><a href="{{ game.url }}">{{ game.when }}</a></p>
-      <div class="tiles" aria-hidden="true"></div>{% endif %}
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <div data-featured class="tiles" aria-hidden="true"></div>{% endif %}
     </div>
     <div class="side"><div class="spot" aria-hidden="true"></div><p class="moves odd"><button type="button" data-light>Light the fuse</button> <button type="button" data-prove="bomb" aria-pressed="false">Measure it</button></p><p class="moves say" role="status" data-say></p></div>
   </section>

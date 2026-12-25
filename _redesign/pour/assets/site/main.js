@@ -175,8 +175,7 @@ function game(dt, st) {
   G.t += dt;
   const e = st.er,
     c = st.cat,
-    fly = st.F.fly,
-    P = st.F.pool;
+    fly = st.F.fly;
   if (G.mode === 'wait') {
     if (G.t < 0.35) e.d[1] = fly + 0.05 * Math.sin((G.t / 0.35) * Math.PI);
     else {

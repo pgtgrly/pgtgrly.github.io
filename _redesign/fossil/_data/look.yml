@@ -3,3 +3,5 @@ early: js
 theme_color: "#c99c66"
 og_alt: "An excavation seen from above in low desert sun. Bones, backbones, a wide open jaw and two coiled shells lie in dark earth and spell PRANAV GARG, with white strings, a brush and a bucket around them."
 pair: 30 # which of the game’s word pairs it shows
+apps: rub # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [zilla-slab-400.woff2, zilla-slab-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

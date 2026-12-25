@@ -87,7 +87,6 @@ export function cloths() {
         const c = u * 12,
           r = v * 16,
           x = (c % 1) - 0.5,
-          s = x < 0 ? -1 : 1,
           q = ((r + Math.abs(x) * 1.25) % 1) - 0.5;
         return (
           0.15 +

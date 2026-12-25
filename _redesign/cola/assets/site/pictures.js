@@ -1,7 +1,8 @@
 // Pictures the light can read: words to freeze into ice, a slice of lime, the studio's mark on a sweet.
 import { MARK } from './mark.js';
-const face = (s, w = 800) =>
-  `${w} ${s}px ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", Nunito, "Varela Round", "Trebuchet MS", "DejaVu Sans", sans-serif`;
+import { font, loaded } from './faces.js';
+await loaded;
+const face = (s, w = 400) => font(s, w);
 const sheet = (w, h) => {
   const c = document.createElement('canvas');
   c.width = w;

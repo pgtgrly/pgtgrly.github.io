@@ -102,7 +102,6 @@ export function start() {
         VW = VH * a,
         TH = 6.12,
         TW = clamp((VW - 6.7) / 2, 5, TH * 1.62),
-        side = VW - 2 * TW - 0.92,
         left = Math.max(0.42, (VW - 2 * TW - 0.92 - 5.9) * 0.4),
         cx = VW / 2 - TW - 0.46 - left,
         x0 = TW + 0.46,
@@ -162,7 +161,7 @@ export function start() {
     tube.lookY = L.cy;
     tube.build(L);
     w.wide = TW * 2 - 1.6;
-    const nk = Math.min((TW * 2 - 1.3) / 12.3, tall ? 1 : 1);
+
     w.lines = band && a > 1.6 ? [w.word] : band ? [w.word] : ['PRANAV', 'GARG'];
     if (!band) {
       const g = 0.3,
@@ -232,7 +231,7 @@ export function start() {
     W = canvas.clientWidth;
     H = canvas.clientHeight;
     if (!W || !H) return false;
-    const a = W / H;
+
     if (band && !w.word)
       w.word =
         (document.querySelector('.inner h1')?.textContent || 'Blog')
@@ -388,7 +387,7 @@ export function start() {
     used = trip(i, A);
     if (e > 0.001 && i < N - 1) {
       trip(i + 1, B);
-      const k = Math.sin(e * Math.PI);
+
       for (let j = 0; j < NN; j++) {
         const g = j / NN,
           a = clamp(e * 1.5 - g * 0.5 * 1),
@@ -402,7 +401,7 @@ export function start() {
       }
     }
     // knobs, the magnet in your hand, noises, faults: all just more voltage
-    const { TW, TH } = L,
+    const { TW } = L,
       ca = Math.cos(seen.turn),
       sa = Math.sin(seen.turn),
       sw = seen.sweep,
@@ -564,8 +563,7 @@ export function start() {
       mouse['s' + k] = Math.abs(d) < 0.002 ? mouse[k] : mouse['s' + k] + d * Math.min(1, dt * 2.5);
     }
     compose(shown);
-    const f = knob.focus,
-      base = Math.max(tall ? 0.021 : 0.0185, 0.95 / (tube.look.H / L.VH)),
+    const base = Math.max(tall ? 0.021 : 0.0185, 0.95 / (tube.look.H / L.VH)),
       sig = mix(base, 0.13, seen.focus ** 1.4);
     tube.expose(out, {
       sigma: sig,

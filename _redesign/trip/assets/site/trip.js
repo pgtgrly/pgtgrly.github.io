@@ -87,14 +87,12 @@ function start() {
     B,
     meshes = [],
     mis = {},
-    real = {},
-    tris = 0;
-  const dark = [],
-    sunT = new T.WebGLRenderTarget(phone ? 1024 : 2048, phone ? 1024 : 2048, {
-      depthBuffer: true,
-      minFilter: T.NearestFilter,
-      magFilter: T.NearestFilter,
-    });
+    real = {};
+  const sunT = new T.WebGLRenderTarget(phone ? 1024 : 2048, phone ? 1024 : 2048, {
+    depthBuffer: true,
+    minFilter: T.NearestFilter,
+    magFilter: T.NearestFilter,
+  });
   sunT.depthTexture = new T.DepthTexture(sunT.width, sunT.height, T.UnsignedIntType);
   sunT.depthTexture.compareFunction = 515;
   sunT.depthTexture.minFilter = sunT.depthTexture.magFilter = T.LinearFilter;
@@ -706,7 +704,7 @@ function start() {
     const w = bang.t;
     bang.t += dt;
     const t = bang.t;
-    const P = B.plan;
+
     if (w < 1.1 && t >= 1.1) {
       sound.whoomp();
       show('bomb', false);
@@ -741,7 +739,6 @@ function start() {
       m.premultiply(M1);
     };
   let cupBig = 0,
-    spin = 0,
     clockAt = 34680;
   function things(dt) {
     const P = B.plan,

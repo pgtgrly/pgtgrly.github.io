@@ -5,6 +5,8 @@ import { smin } from '../kit/shape.js';
 import { bomb, BRAND } from '../kit/studio.js';
 import { solid } from './optics.js';
 import { tiles as spelt } from '../words.js';
+import { font, loaded } from '../faces.js';
+await loaded;
 
 export function props(u) {
   const c = document.createElement('canvas');
@@ -17,8 +19,7 @@ export function props(u) {
   x.fillStyle = '#fff';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  x.font =
-    '800 100px "Arial Rounded MT Bold", Nunito, "Varela Round", Inter, "Helvetica Neue", Arial, sans-serif';
+  x.font = font(100, 700);
   spelt.forEach((l) => x.fillText(l.letter, l.i * 128 + 64, 69, 104));
   const tex = new T.CanvasTexture(c);
   tex.anisotropy = 4;

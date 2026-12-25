@@ -8,9 +8,7 @@
   --focus: #1d5b4a;
   --code-bg: #241910;
   --code-ink: #f3e6c8;
-  --body:
-    'Iowan Old Style', 'Palatino Nova', 'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua',
-    Georgia, serif;
+  --body: 'Cardo', Georgia, serif;
   --head: var(--body);
   --head-w: 600;
   --cream: #f4e7c8;

@@ -431,7 +431,6 @@ export class Yard {
   // steps up to a parlour floor, with iron rails
   stoop(w, gh, brick, trim, list) {
     const b = this.b,
-      r = this.r,
       x = w * (list.length > 2 ? 0.8 : 0.72),
       hi = 1.6,
       n = 9,

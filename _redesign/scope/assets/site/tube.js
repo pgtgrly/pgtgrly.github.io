@@ -388,7 +388,7 @@ c*=smoothstep(.02,-.55,ed)*.75+.25;c+=uHue*h1*.12*smoothstep(-.25,0.,ed);c+=uFla
       }
       const f = g.toNonIndexed();
       f.computeVertexNormals();
-      return T.BufferGeometryUtils ? f : f;
+      return f;
     };
     for (const q of knobs) {
       const o = new T.Group();

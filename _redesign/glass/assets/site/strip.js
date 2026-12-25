@@ -1,6 +1,5 @@
 // The other pages: one long light of the same glass, and what it throws on the paper. Drawn once; a tap gives a pane another colour.
 import { Cartoon, SHELF } from './cartoon.js';
-import { fonts } from './font.js';
 import { clamp } from './kit/shape.js';
 
 const band = document.querySelector('.band'),
@@ -122,7 +121,6 @@ function make() {
   spill.classList.add('set');
 }
 if (cv && cv.getContext) {
-  void fonts;
   make();
   let tm;
   addEventListener('resize', () => {

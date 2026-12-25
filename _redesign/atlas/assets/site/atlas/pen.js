@@ -91,8 +91,7 @@ export function rivers(list, k, big = 1) {
   const pen = new Pen(),
     blue = [0.24, 0.49, 0.66, 0.95];
   for (const r of list) {
-    const p = soft(three(r), 3).map((q) => [q[0] * k, q[1] * k, q[2]]),
-      n = p.length;
+    const p = soft(three(r), 3).map((q) => [q[0] * k, q[1] * k, q[2]]);
     pen.line(p, (t, i) => wide(p[i][2]) * big * Math.min(1, 0.35 + i / 5), blue, { kind: 1 });
   }
   return pen;
@@ -206,11 +205,6 @@ export function engrave(pen, text, curve, size, c, { slant = 0, weight = 1, halo
         return [p[0] + X * k - Y * s, p[1] + X * s + Y * k];
       };
     for (const st of (GLYPH[ch] || GLYPH[' '])[1]) {
-      for (let e = 1; e < st.length; e++) {
-        const u = st[e - 1],
-          v = st[e],
-          l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1;
-      }
       const f = [];
       for (let e = 0; e < st.length; e++) {
         if (e) {

@@ -8,10 +8,10 @@
   --focus: #6fe3ff;
   --code-bg: #06050a;
   --code-ink: #9ff0b8;
-  --body: 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', 'Segoe UI', source-sans-pro, sans-serif;
-  --head: 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', 'Segoe UI', source-sans-pro, sans-serif;
+  --body: 'Barlow', 'Trebuchet MS', sans-serif;
+  --head: 'Unica One', 'Trebuchet MS', sans-serif;
   --head-w: 700;
-  --tele: 'Courier New', ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+  --tele: 'VT323', 'Courier New', monospace;
 }
 .front {
   background: #08070b;

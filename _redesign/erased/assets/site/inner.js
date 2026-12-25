@@ -46,8 +46,7 @@ if (word && able())
         t = 0,
         last = 0,
         wait = 0,
-        seen = true,
-        n = 0;
+        seen = true;
       const put = (P, at, secs, width, how) =>
           script.push({ P, at, secs, width, how, seed: 1 + r() * 999, u: 0 }),
         wob = (P, k) => P.map(([x, y]) => [x + (r() - 0.5) * k, y + (r() - 0.5) * k]);

@@ -796,8 +796,7 @@ const scribe = {
     E.a = Math.sin(t * 0.9) * 0.012;
     E.set('head', -0.08 + Math.sin(t * 0.7) * 0.05).set('ear', Math.sin(t * 1.7) * 0.22 - 0.06);
     // the trunk goes where the word goes
-    const N = m.leaf.by[m.words[i]],
-      u = prog % 1,
+    const u = prog % 1,
       busy = k > 1.3 && k < 12.1 && !m.leaf.held;
     let g = busy
       ? m.leaf.point(m.words[i], -20 + u * 40, Math.sin(t * 31) * 5)

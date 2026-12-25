@@ -151,8 +151,7 @@ export class Bench {
     const mp = pinsOf('memory', m);
     // the wires that fan out from the big chips, each to its own hole
     B.vias = [];
-    const n = {},
-      count = {};
+
     for (const [ps, cx, cz, few] of [
       [cp, b.chip[0], b.chip[1], 1],
       [mp, b.memory[0], b.memory[1], 1],
@@ -370,7 +369,6 @@ export class Bench {
   }
   /* letters on the tiles: navy bars on a lit face, sixteen of them, like a real letter display */
   letters(t) {
-    const SEG = { A: [[0.2, 0, 0.8, 0]], a1: 0 };
     this.word = t;
     const L = {
         tl: [0, 0, 0.5, 0],

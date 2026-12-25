@@ -342,8 +342,7 @@ const scarfF = (x, y, z) => {
 let kit; // carved once, used by every figure
 const Kit = () => {
   if (kit) return kit;
-  const I = INKS,
-    line = { line: 1 };
+  const I = INKS;
   const seat = newId();
   const gog = [];
   for (const s of [-1, 1]) {
@@ -366,10 +365,13 @@ const Kit = () => {
       { id: 65 },
     ),
   );
-  const legs = [],
-    belt = P(at(ring(0.215, 0.03, 40, 8), 0, -0.1, 0, Math.PI / 2, 0, 0, [1.07, 1, 0.92]), tint(30, 70, 90), {
+  const belt = P(
+    at(ring(0.215, 0.03, 40, 8), 0, -0.1, 0, Math.PI / 2, 0, 0, [1.07, 1, 0.92]),
+    tint(30, 70, 90),
+    {
       id: 71,
-    });
+    },
+  );
   return (kit = {
     head: carve(headF, [-0.45, -0.45, -0.42], [0.45, 0.45, 0.52], 0.021, I.skin, { id: 51 }),
     hair: carve(hairF, [-0.5, -0.32, -0.62], [0.6, 0.76, 0.42], 0.023, I.hair, {

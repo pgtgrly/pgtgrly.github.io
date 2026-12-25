@@ -10,8 +10,7 @@ export function seats(rows, foot, R, { across = 3, pen = 0.185, written = false,
   const made = rows.map((r) => {
     const t = write(r.s, { height: 1, gap: r.gap ?? 0.34 }),
       H = r.base - r.top;
-    let sx = (r.x1 - r.x0) / (t.box.w + pen * 1.1),
-      sz = H;
+    let sx = (r.x1 - r.x0) / (t.box.w + pen * 1.1);
     if (sx > H * 1.25) sx = H * 1.25;
     const w = Math.min(H * pen, sx * pen * 1.12);
     return { ...r, t, sx, w, sz: H - w, cz: (r.top + r.base) / 2, cx: r.x0 + (t.box.w * sx + w) / 2 };

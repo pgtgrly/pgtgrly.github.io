@@ -597,8 +597,7 @@ export class Trail {
     for (const r of this.riders) {
       const a = r.on;
       if (!a.leaf) continue;
-      const c = bits.Y,
-        h = a.leaf * 0.88,
+      const h = a.leaf * 0.88,
         w = Math.sin(this.t * 0.7 + r.seed * 9) * 0.22 * a.leaf,
         y = a.lean + 0.09 * Math.sin(a.ph * 12.6),
         up = {

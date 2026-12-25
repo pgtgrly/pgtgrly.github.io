@@ -108,7 +108,7 @@ export class Mason {
   }
   // turned on a lathe: rows of [radius, height]; flutes cut hollows into it
   lathe(rows, o = {}) {
-    const { seg = 20, x = 0, y = 0, z = 0, a0 = 0, a1 = TAU, flute = 0, sq = 0 } = o;
+    const { seg = 20, x = 0, y = 0, z = 0, a0 = 0, a1 = TAU, flute = 0 } = o;
     const id = [];
     for (let r = 0; r < rows.length; r++) {
       const [R, h] = rows[r],

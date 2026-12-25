@@ -9,10 +9,10 @@
   --code-bg: #030706;
   --code-ink: #dfe9dd;
   --round: 2px;
-  --type: 'American Typewriter', 'Courier Prime', 'Courier New', Courier, monospace;
-  --cap: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif;
-  --body: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --head: var(--type);
+  --type: var(--head);
+  --cap: var(--body);
+  --body: 'Spectral', Georgia, serif;
+  --head: 'Special Elite', Arial, sans-serif;
   --head-w: 700;
   --side: clamp(1.1rem, 4vw, 4rem);
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='180'%3E%3Cg fill='none' stroke='%23224a3a' stroke-width='4'%3E%3Cpath d='M60 0C60 40 0 50 0 90S60 140 60 180M60 0C60 40 120 50 120 90S60 140 60 180'/%3E%3C/g%3E%3Cg fill='%23224a3a'%3E%3Cg id='a'%3E%3Cellipse cx='60' cy='92' rx='13' ry='17'/%3E%3Cpath d='M60 58q7 9 0 18q-7-9 0-18M47 62q9 5 9 14q-10-3-9-14M73 62q-9 5-9 14q10-3 9-14M60 112q6 9 0 18q-6-9 0-18M36 84q-4 30 24 34q-20-10-18-30zM84 84q4 30-24 34q20-10 18-30z'/%3E%3Ccircle cx='38' cy='80' r='5'/%3E%3Ccircle cx='82' cy='80' r='5'/%3E%3Ccircle cx='60' cy='50' r='4'/%3E%3C/g%3E%3Cg transform='translate(-60 90)'%3E%3Cellipse cx='60' cy='92' rx='13' ry='17'/%3E%3Cpath d='M60 58q7 9 0 18q-7-9 0-18M73 62q-9 5-9 14q10-3 9-14M84 84q4 30-24 34q20-10 18-30z'/%3E%3Ccircle cx='82' cy='80' r='5'/%3E%3C/g%3E%3Cg transform='translate(-60 -90)'%3E%3Cellipse cx='60' cy='92' rx='13' ry='17'/%3E%3Cpath d='M60 112q6 9 0 18q-6-9 0-18M84 84q4 30-24 34q20-10 18-30z'/%3E%3Ccircle cx='82' cy='80' r='5'/%3E%3C/g%3E%3Cg transform='translate(60 90)'%3E%3Cellipse cx='60' cy='92' rx='13' ry='17'/%3E%3Cpath d='M60 58q7 9 0 18q-7-9 0-18M47 62q9 5 9 14q-10-3-9-14M36 84q-4 30 24 34q-20-10-18-30z'/%3E%3Ccircle cx='38' cy='80' r='5'/%3E%3C/g%3E%3Cg transform='translate(60 -90)'%3E%3Cellipse cx='60' cy='92' rx='13' ry='17'/%3E%3Cpath d='M60 112q6 9 0 18q-6-9 0-18M36 84q-4 30 24 34q-20-10-18-30z'/%3E%3Ccircle cx='38' cy='80' r='5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");

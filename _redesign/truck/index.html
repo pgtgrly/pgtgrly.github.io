@@ -28,7 +28,9 @@ layout: null
   <section class="load" data-kind="studio" aria-labelledby="h-studio">
     <div class="text"><div class="shop"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
-      {% if game %}<div class="next"><h3>{{ game.name }}</h3><p class="big">{{ game_line }}</p><p><a href="{{ game.url }}">{{ game.when }}</a></p></div>{% endif %}</div>
+      {% if game %}<div class="next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="big">{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}</div>
   </section>
   <section class="load" data-kind="links" aria-labelledby="h-links">
     <div class="text"><h2 id="h-links">Elsewhere</h2>

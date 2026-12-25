@@ -183,10 +183,8 @@ async function raise(
   if (more) more(b);
 }
 const wood = (b, amount) => {
-  const { w, d, h, veg, x0, y0 } = b;
+  const { w, d, h, veg } = b;
   for (let i = 0; i < w * d; i++) {
-    const x = i % w,
-      y = (i - x) / w;
     veg[i] = h[i] > 0.1 ? clamp(amount) : 0;
   }
 };

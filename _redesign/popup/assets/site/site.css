@@ -8,9 +8,7 @@
   --focus: #ffcf6b;
   --code-bg: #100a07;
   --code-ink: #f6ecd9;
-  --body:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', 'Source Serif 4',
-    Georgia, serif;
+  --body: 'Sorts Mill Goudy', Georgia, serif;
   --head: var(--body);
   --head-w: 700;
   --round: 3px;

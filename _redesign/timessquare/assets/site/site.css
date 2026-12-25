@@ -8,7 +8,7 @@
   --focus: #ffd35c;
   --code-bg: #04040a;
   --code-ink: #f2eefc;
-  --body: 'Helvetica Neue', Helvetica, Arial, 'Nimbus Sans', 'Liberation Sans', sans-serif;
+  --body: 'Archivo', Arial, sans-serif;
   --head: var(--body);
   --head-w: 800;
 }

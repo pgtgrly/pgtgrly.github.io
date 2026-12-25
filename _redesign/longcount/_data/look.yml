@@ -3,3 +3,5 @@ theme_color: "#2a2a1e"
 og_alt: "Two carved limestone wheels, the Maya count of days, mesh like gears in a mossy stone court. A shaft of morning sun rakes across a carved lintel above them that reads Pranav Garg."
 modules: [longcount, count, signs, carve, stone, court, air, beasts, sound, words, kit/three.min, kit/look, kit/shape, kit/geo, kit/studio]
 pair: 46 # which of the game’s word pairs it shows
+apps: spin # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [alegreya-sans-sc-400.woff2, alegreya-sans-sc-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

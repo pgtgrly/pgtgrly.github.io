@@ -1,70 +1,10 @@
 // What the sea sounds like: a slow shanty for a still ship, glass spores ticking, and vines that creak when water falls.
-import { chord, degree, hz, near } from './sound/theory.js';
+import { song } from './sound/score.js';
+import { degree, hz } from './sound/theory.js';
 
-const ROOT = 'D3';
 const MODE = 'dorian';
-// one bar each, as degrees of the scale. The second time round it ends open, so the loop never quite lands
-const CHORDS = [0, 3, 0, 4, 5, 3, 1, 4, 0, 3, 0, 4, 5, 2, 3, 6];
-// the tune, one number per eighth note: a degree, or . for rest
-const TUNE = [
-  '4 . 5 7 . 5',
-  '4 . 2 3 . .',
-  '4 . 5 7 . 9',
-  '8 . 7 5 . .',
-  '7 . 9 10 . 9',
-  '7 . 5 3 . .',
-  '2 . 3 4 . 5',
-  '4 . . . . .',
-  '. . . 4 . 5',
-  '7 . . 5 . 3',
-  '4 . . 2 . 4',
-  '1 . . . . .',
-  '5 . 7 9 . 7',
-  '6 . . 4 . .',
-  '3 . 5 7 . 5',
-  '6 . . . . .',
-].map((bar) => bar.split(' ').map((n) => (n === '.' ? null : Number(n))));
 const STILL = 4; // the last stop: the air has stopped, and so has most of the music
-
-function play(step, when, band) {
-  const bar = Math.floor(step / 6) % CHORDS.length;
-  const eighth = step % 6;
-  const round = Math.floor(step / (6 * CHORDS.length));
-  const still = band.mood >= STILL;
-  if (eighth === 0) {
-    const notes = near(chord(ROOT, MODE, CHORDS[bar], 4), 'A3');
-    band.memory.chord = notes;
-    for (const n of notes)
-      band.pad(when, {
-        hz: hz(n),
-        len: 1.9,
-        gain: still ? 0.05 : 0.075,
-        attack: 0.7,
-        release: 1.4,
-        cut: 520,
-        open: 1.9,
-      });
-    band.bass(when, { hz: hz(degree('D2', MODE, CHORDS[bar])), len: 1.7, gain: still ? 0.1 : 0.19 });
-  }
-  if (still) return;
-  // a hammered harp that rocks like a hull
-  const notes = band.memory.chord;
-  const rock = [0, 2, 3, 1, 3, 2][eighth];
-  band
-    .pan(eighth % 2 ? 0.35 : -0.35)
-    .pluck(when, { hz: hz(notes[rock]), len: 2.2, gain: eighth === 0 ? 0.26 : 0.18, bright: 0.45 });
-  // the whistle rests every third time round, and leaves the harp alone
-  const n = TUNE[bar][eighth];
-  if (n !== null && round % 3 !== 2)
-    band.blown(when, {
-      hz: hz(degree('D4', MODE, n)),
-      len: 0.34 + (TUNE[bar][eighth + 1] === null ? 0.2 : 0),
-      gain: 0.17,
-      breath: 0.22,
-    });
-  if (band.mood >= 1 && (eighth === 0 || eighth === 3))
-    band.kick(when, { hz: 58, gain: eighth ? 0.09 : 0.16, len: 0.2, snap: 1.8 });
-}
+const sailing = [0, 1, 2, 3];
 
 export const plan = {
   room: { size: 2.6, wet: 0.3, dull: 0.6 },
@@ -72,7 +12,67 @@ export const plan = {
     sea: { what: { kind: 'pink', type: 'bandpass', hz: 900, q: 0.4, sway: [0.13, 420] }, gain: 0.05 }, // dry: grains, not water
     wind: { what: 'wind', gain: 0.05 },
   },
-  music: { bpm: 96, steps: 8, play },
+  music: song({
+    bpm: 96,
+    steps: 8,
+    bar: 6,
+    root: 'D3',
+    mode: MODE,
+    // the second time round it ends open, so the loop never quite lands
+    chords: '0 3 0 4 | 5 3 1 4 | 0 3 0 4 | 5 2 3 6',
+    parts: [
+      {
+        hold: 'x - - - - -',
+        size: 4,
+        near: 'A3',
+        play: (band, when, n) =>
+          n.notes.forEach((h) =>
+            band.pad(when, {
+              hz: h,
+              len: n.len,
+              gain: n.mood >= STILL ? 0.05 : 0.075,
+              attack: 0.7,
+              release: 1.4,
+              cut: 520,
+              open: 1.9,
+            }),
+          ),
+      },
+      {
+        bass: 'x - - - - -',
+        root: 'D2',
+        play: (band, when, n) =>
+          band.bass(when, { hz: n.hz, len: n.len * 0.9, gain: n.mood >= STILL ? 0.16 : 0.32 }),
+      },
+      // a hammered harp that rocks like a hull
+      {
+        hand: '0 2 3 1 3 2',
+        size: 4,
+        near: 'A3',
+        in: sailing,
+        play: (band, when, n) =>
+          band
+            .pan(n.step % 2 ? 0.35 : -0.35)
+            .pluck(when, { hz: n.hz, len: 2.2, gain: n.step % 6 ? 0.13 : 0.19, bright: 0.45 }),
+      },
+      // the whistle rests every third time round, and leaves the harp alone
+      {
+        tune: `4 . 5 7 . 5 | 4 . 2 3 . . | 4 . 5 7 . 9 | 8 . 7 5 . . |
+               7 . 9 10 . 9 | 7 . 5 3 . . | 2 . 3 4 . 5 | 4 . . . . . |
+               . . . 4 . 5 | 7 . . 5 . 3 | 4 . . 2 . 4 | 1 . . . . . |
+               5 . 7 9 . 7 | 6 . . 4 . . | 3 . 5 7 . 5 | 6 . . . . .`,
+        root: 'D4',
+        in: sailing,
+        round: (r) => r % 3 !== 2,
+        play: (band, when, n) => band.blown(when, { hz: n.hz, len: 0.4, gain: 0.17, breath: 0.22 }),
+      },
+      {
+        hits: 'x . . o . .',
+        in: [1, 2, 3],
+        play: (band, when, n) => band.kick(when, { hz: 58, gain: 0.17 * n.loud, len: 0.2, snap: 1.8 }),
+      },
+    ],
+  }),
   moved(places, mood, when) {
     places.wind.level(mood >= STILL ? 0.1 : 1, when, 3);
     places.sea.level(mood >= STILL ? 0.15 : 1, when, 3);

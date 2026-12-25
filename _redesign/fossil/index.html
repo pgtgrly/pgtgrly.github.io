@@ -37,10 +37,10 @@ layout: null
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the fuse</button></p></div>
     <div class="ledge" aria-hidden="true"></div>
     <div class="spot" data-find="word"></div>
-    {% if game %}<div class="tag next" style="--a:-1.3deg"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="tag next" style="--a:-1.3deg">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>
-      <p class="more">{{ game.text }}</p>
-      <p class="go"><a href="{{ game.url }}">See the game</a><span>{{ game.when }}</span></p></div>{% endif %}
+      {% if game.text %}<p class="more">{{ game.text }}</p>{% endif %}
+      <p class="go"><a href="{{ game.link }}">See the game</a><span>{{ game.when }}</span></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
   </section>
   <section class="stop work" aria-labelledby="h-work">
     <div class="tag" style="--a:.8deg"><h2 id="h-work">By day</h2>

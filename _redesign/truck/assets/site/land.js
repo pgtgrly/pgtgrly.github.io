@@ -316,7 +316,7 @@ export function props(scene, U, w, low, milestone) {
       q = new T.Object3D(),
       n = Math.min(low ? 380 : 640, Math.floor(t.tips.length * each));
     for (let i = 0; i < n; i++) {
-      const [p, d] = t.tips[Math.floor(r() * t.tips.length)],
+      const [p] = t.tips[Math.floor(r() * t.tips.length)],
         s = mix(size[0], size[1], r()),
         g = lg.clone();
       q.position.set(p.x + (r() - 0.5) * 0.7, p.y + (r() - 0.5) * 0.6, p.z + (r() - 0.5) * 0.7);

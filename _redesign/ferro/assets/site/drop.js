@@ -348,7 +348,6 @@ function begin() {
     stay = 0,
     long = 0,
     cat = 0,
-    taps = 0,
     own = null,
     ownT = 0,
     press = 0,

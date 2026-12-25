@@ -1,3 +1,5 @@
 theme_color: "#f1efe8"
 og_alt: "The name Pranav Garg written large with a wet black brush on handmade paper, in front of a red sun."
 pair: 35 # which of the game’s word pairs it shows
+apps: soak # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [brush-700.woff2, brush-400.woff2, zen-old-mincho-400.woff2, zen-old-mincho-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

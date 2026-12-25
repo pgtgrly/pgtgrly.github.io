@@ -22,7 +22,10 @@ layout: null
   <section class="act" data-form="bomb" data-wall="{{ site.data.things.studio.line[0] | remove: '.' | upcase | replace: ' ', '|' }}" aria-labelledby="h-s">
     <h2 id="h-s" class="vh">{{ t.studio.name }}: {{ t.studio.line | join: " " }}</h2>
     <div class="copy"><p class="name">{{ t.studio.name }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
-    {% if game %}<div class="copy right"><h3 class="name">{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p><p class="both"><a href="{{ game.url }}">See {{ game.name }}</a> <button type="button" class="live" data-do="bang">Set off the bomb</button></p></div>{% endif %}
+    {% if game %}<div class="copy right">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3 class="name">{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
+      <p class="both"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p class="both" data-featured><button type="button" class="live" data-do="bang">Set off the bomb</button></p></div>{% endif %}
   </section>
   <section class="act" data-form="lens" data-wall="{{ t.project }}" aria-labelledby="h-j">
     <h2 id="h-j" class="vh">Day job</h2>

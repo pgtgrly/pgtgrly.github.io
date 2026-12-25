@@ -7,7 +7,7 @@ import words from './words.js';
 import { U, GAP, felt } from './mats.js';
 import { Chips } from './chips.js';
 import { stuff, rail } from './stuff.js';
-import { fonts } from './font.js';
+import { loaded } from './faces.js';
 import { Studio } from './wheel.js';
 import { Print } from './print.js';
 import { Deck, Deal, Hand, Pack, CW, CH } from './cards.js';
@@ -566,7 +566,7 @@ const plan = {
     if (w.prints) for (const p of w.prints) p.place(w.cam, w.W, w.H, u);
   },
 };
-await Promise.race([fonts, new Promise((r) => setTimeout(r, 1200))]);
+await loaded;
 const w = await start(plan);
 const go = (e, f) => {
   const b = $(e);

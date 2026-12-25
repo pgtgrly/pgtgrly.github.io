@@ -1149,8 +1149,7 @@ export function* build(town) {
   town.greens = [];
 
   /* places worth stopping at. Each keeps its land free; places.js builds on it */
-  const N1 = zs[2][1],
-    S0 = zs[5][0],
+  const S0 = zs[5][0],
     S1 = zs[5][1],
     E0 = xs[3][0],
     W1 = xs[1][1];

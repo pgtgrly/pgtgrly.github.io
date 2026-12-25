@@ -82,7 +82,6 @@ function begin() {
     last = null,
     pour = still || pinned || band ? 9 : 0,
     U = 0,
-    sip = 0,
     near = [0, 0];
   const cam = { x: 0, y: 2.5, w: 0.86, d: 7 },
     was = { x: 0, y: 2.5, w: 0.86 };
@@ -1123,8 +1122,7 @@ function begin() {
           [d, g] = world(b.right, b.top);
         return [(a + d) / 2, (c + g) / 2, (d - a) / 2, (g - c) / 2];
       });
-    const full_ = U <= 3 ? mix(lev, 9, cover) : 9,
-      low = U > 3 ? 0 : 0;
+
     for (let j = 0, k = 0; j < ny; j++) {
       const y = y0 + j * hy;
       for (let i = 0; i < nx; i++, k++) {
@@ -1184,7 +1182,6 @@ function begin() {
       iceQ.push(c.s, c.milk, c.crack, c.word);
     }
     const [lx, ly, lz, lr, la, lb, lc] = p.lime,
-      st = U > 1.4 ? smooth(U, 1.5, 2) : 0,
       [tx, ty] = tip(),
       dir = phone ? [0.36, 1, -0.14] : [0.14, 1, -0.2],
       dl = Math.hypot(...dir);
@@ -1414,8 +1411,7 @@ function begin() {
     spray = new Float32Array(300 * 8);
   function onIce(one) {
     for (const c of cubes) {
-      const m = turned(...c.a),
-        f = (cam.d - 1) / (cam.d - c.p[2]);
+      const m = turned(...c.a);
       for (const [a, b, d, r] of c.beads) {
         const x = a * c.h,
           y = b * c.h,

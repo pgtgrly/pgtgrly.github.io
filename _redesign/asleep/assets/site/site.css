@@ -8,8 +8,7 @@
   --focus: #ffd257;
   --code-bg: #1d130d;
   --code-ink: #f6ecdc;
-  --body:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'TeX Gyre Pagella', Georgia, serif;
+  --body: 'Fraunces', Georgia, serif;
   --head: var(--body);
   --head-w: 500;
 }

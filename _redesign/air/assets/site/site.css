@@ -8,7 +8,7 @@
   --focus: #7a1d06;
   --code-bg: #1a2025;
   --code-ink: #e9eef0;
-  --body: Optima, Candara, 'Gill Sans Nova', 'Gill Sans', 'Noto Sans', 'Liberation Sans', sans-serif;
+  --body: 'Commissioner', 'Trebuchet MS', sans-serif;
   --head: var(--body);
   --head-w: 500;
 }

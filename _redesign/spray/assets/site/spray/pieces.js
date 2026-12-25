@@ -433,7 +433,6 @@ function work(W, H, S, B) {
   const A = new Art(W, H, S, 21),
     sm = B.small,
     f = A.f,
-    o = A.o,
     k = B.scale;
   roll(
     A,
@@ -662,7 +661,6 @@ function written(W, H, S, B) {
   const [ux, uy, ur] = B.brolly,
     top = [ux, uy - ur * 0.62],
     P = 8,
-    C = ['#ffc21a', '#f2402a'],
     edge = (i) => {
       const a = Math.PI * (1 - i / P);
       return [ux + Math.cos(a) * ur, uy + Math.sin(a) * ur * 0.1 * 0];
@@ -817,8 +815,6 @@ function written(W, H, S, B) {
 function last(W, H, S, B) {
   const A = new Art(W, H, S, 51),
     sm = B.small,
-    f = A.f,
-    o = A.o,
     k = B.scale;
   roll(
     A,

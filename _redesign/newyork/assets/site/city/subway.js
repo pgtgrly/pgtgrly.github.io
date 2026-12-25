@@ -18,7 +18,6 @@ export function stairs(b, y, L, x, z, { dir = 1, rail = true } = {}) {
     top = 0.15,
     H = top - LOW,
     n = 32,
-    run = 10 / n,
     a = x - w,
     e = x + w;
   b.to(0, 0, 0);
@@ -172,12 +171,6 @@ export function stairs(b, y, L, x, z, { dir = 1, rail = true } = {}) {
   }
   if (rail) {
     const g = '#1d4a39',
-      G = [
-        [a - 0.1, hi],
-        [a - 0.1, lo],
-        [e + 0.1, hi],
-        [e + 0.1, lo],
-      ],
       back = dir > 0 ? lo : hi,
       front = dir > 0 ? hi : lo;
     for (const X of [a - 0.1, e + 0.1]) {
@@ -209,7 +202,6 @@ export function station(w, signs) {
     { narrow, boards } = w,
     F = LOW,
     C = -1.62,
-    Z0 = -72,
     Z1 = -160,
     back = -15.4;
   b.to(0, 0, 0);
@@ -471,7 +463,6 @@ export class Train {
       W = 1.42,
       y0 = -6.05,
       y1 = -3.05,
-      H = y1 - y0,
       len = 15.4,
       id = w.signs.id,
       S = '#b9bfc3';
@@ -666,7 +657,6 @@ export class Train {
     });
     for (const s of [-1, 1]) {
       for (const q of [0.72, 0.98]) {
-        const n = 12;
         for (let i = 0; i < 1; i++)
           b.orb(s * q, y0 + 0.62, 0.06, 0.1, '#fff6dc', K.lamp, 10, { seed: 120, b: 255 });
       }

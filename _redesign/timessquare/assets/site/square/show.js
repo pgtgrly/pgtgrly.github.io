@@ -7,6 +7,8 @@ import { bomb, BRAND } from '../kit/studio.js';
 import { Sparks } from '../kit/nature.js';
 import { clamp, mix, smooth, smin, rng } from '../kit/shape.js';
 import { WALL, Z0 } from './place.js';
+import { font, loaded } from '../faces.js';
+await loaded;
 
 /* A room behind the picture. Shiny things in it see its walls, or the square if they look out of the front */
 const ROOM = `uniform mat4 uInv;uniform vec3 uHalf,uCa,uCb;uniform float uGo;
@@ -459,7 +461,7 @@ export class Studio {
             x.fillStyle = '#122a63';
             x.textAlign = 'center';
             x.textBaseline = 'alphabetic';
-            x.font = '900 200px "Arial Black", "Helvetica Neue", Arial, sans-serif';
+            x.font = font(200, 900);
             const m = x.measureText(c);
             x.fillText(c, W / 2, (W + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
           });

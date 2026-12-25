@@ -107,8 +107,7 @@ export class Sill {
   // where the bars go, in heights of the pane: three lights, the second of which opens
   layout(W, H, tall, note) {
     const A = W / H,
-      V = this.gx.view,
-      L = this;
+      V = this.gx.view;
     this.A = A;
     this.tall = tall;
     this.eye = [((-V[0] / V[2]) * 0.5 + 0.5) * A, 0.5 + (V[1] / V[3]) * 0.5];
@@ -557,7 +556,7 @@ export class Sill {
       p = this.panes;
     if (!p || this.on <= 0) return { uFrame: 0 };
     p.forEach((q, i) => w.set(q, i * 4));
-    const d = this.drip[2];
+
     return {
       uFrame: this.on,
       uPane: w,

@@ -452,7 +452,7 @@ export function radar(s, w) {
   spots.forEach(([t, f], i) => {
     let d = (((a - t) % TAU) + TAU) % TAU;
     d = TAU - d;
-    const age = d === TAU ? 0 : d;
+
     let since = (((t - a) % TAU) + TAU) % TAU;
     if (since < w.dt * 1.4) w.blip?.(i);
     const b = Math.exp(-since * 1.1) * 2.4 + 0.22 + (w.pick === i ? 2 : 0),

@@ -3,7 +3,7 @@ import { rng, clamp, smooth, mix, TAU } from './pen.js';
 import { Stone, castle, gate, mill, bridge, works, desk, shelf } from './places.js';
 import { PLANTS } from './plants.js';
 import { notes } from './margin.js';
-const { sin, cos, abs, floor, max, min, PI, sqrt } = Math,
+const { sin, cos, abs, floor, min, PI } = Math,
   fr = (x) => x - floor(x);
 export const WAY = [0, 10, 20, 30, 40, 52],
   END = 48.9;
@@ -381,7 +381,6 @@ export function play(G, S) {
       go: calm ? 0 : t * 1.4,
     });
     if (!tall) {
-      const g = calm ? 0 : t * 1.2;
       P('goose', 0.735, 7.6, 104, { id: 'goose0', flip: 1, seed: 3 });
       [0, 1, 2].forEach((i) =>
         P('gosling', 0.845 + i * 0.062, 8.2 + i * 0.1, 34, { id: 'g' + i, flip: 1, seed: i }),
@@ -409,7 +408,6 @@ export function play(G, S) {
   {
     const a = smooth(0.0, 0.34, cam / 10),
       w = mix(tall ? 7.6 : 7.0, 1.92, a),
-      e = smooth(40.4, 43, cam),
       s = min(cam + L.D - w, END - 0.55),
       fx = mix(0.1, !tall && cam > 36 && cam < 44 ? 0.9 : floor((cam + 4) / 10) % 2 ? 0.72 : -0.74, a),
       go = calm ? undefined : cam * 2.6 + t * (S.speed > 0.02 ? 1.4 : 0),
@@ -551,8 +549,6 @@ function building(G, S) {
     { x, s, k } = L.work,
     a = spot(L, 1),
     calm = S.calm,
-    tall = L.tall,
-    K = k / 480,
     done = S.u > 1.5,
     B = (kind, dx, y, ds, h, o) =>
       G.beast(
@@ -566,7 +562,6 @@ function building(G, S) {
   // a crane on the keep, walked round by whoever is in the wheel
   const h = calm ? 0.45 : fr(t / 9 + (S.hoist || 0)),
     up = smooth(0.08, 0.55, h),
-    over = smooth(0.58, 0.72, h) - smooth(0.86, 1, h),
     jx = x + 0.38 * k,
     jy = 1.5 * k;
   G.put('jib', jx, jy, s + 0.52 * k, k * 0.003, { px: 40 / 260, flip: 0 });
@@ -643,12 +638,10 @@ export const bay = (L, i) => ({
 });
 function scriptorium(G, S) {
   const { L, t } = G,
-    calm = S.calm,
     k = L.room.k,
     tall = L.tall,
     scare = S.scare || 0,
-    joy = S.joy || 0,
-    B = S.bang || {};
+    joy = S.joy || 0;
   [...'CATER'].forEach((c, i) => {
     const q = bay(L, i),
       wait = i > 2,

@@ -9,14 +9,10 @@
   --code-bg: #0c0a09;
   --code-ink: #f3e9d8;
   --round: 0px;
-  --body:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', 'Bitstream Charter',
-    Charter, Georgia, serif;
-  --head: var(--body);
+  --body: 'Karla', Georgia, serif;
+  --head: 'Young Serif', Arial, sans-serif;
   --head-w: 600;
-  --hand:
-    'Avenir Next Condensed', 'Bahnschrift SemiCondensed', 'Roboto Condensed', 'Arial Narrow',
-    'Liberation Sans Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --hand: var(--body);
 }
 .js-only {
   display: none;

@@ -20,10 +20,10 @@ layout: null
     <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
     <p>{{ t.studio.about }}</p>
     <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-    {% if game %}<h3>{{ game.name }}</h3>
-    <p>{{ game_line }}</p>
-    <p><a href="{{ game.url }}">{{ game.when }}</a></p>
-    <p class="moves"><button type="button" data-light>Light it</button></p>{% endif %}
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p data-featured class="moves"><button type="button" data-light>Light it</button></p>{% endif %}
   </div></section>
   <section class="stop work" id="work" aria-labelledby="h-w"><div class="text"><h2 id="h-w">{{ t.job }}</h2></div></section>
   <section class="stop talks" id="talks" aria-labelledby="h-t"><div class="text">

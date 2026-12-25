@@ -53,14 +53,6 @@ const slope = [
 function wheel(w, g) {
   const M = w.M.stuff,
     S = w.phone ? 56 : 96,
-    flat = (r0, y0, r1, y1, n = S) =>
-      turn(
-        [
-          [r0, y0],
-          [r1, y1],
-        ],
-        n,
-      ),
     L = (p, n = S) => turn(p, n);
   g.add(
     mesh(
@@ -281,7 +273,6 @@ class Ball {
       this.t += h;
       const s = (high(this.r + 0.05) - high(this.r - 0.05)) / 0.1,
         g = 34,
-        wall = this.r > 7.3 ? 0 : 1,
         y0 = high(this.r),
         air = this.y > y0 + 0.02;
       if (!air) {
@@ -634,8 +625,7 @@ export class Studio {
     this.pull = 0;
     this.aimReels();
     {
-      const L = w.phone ? 9.5 : 13,
-        t = write([words.studio?.line?.[1]?.replace(/[^A-Za-z .]/g, '') || 'CATER'], { gap: 0.3 }),
+      const t = write([words.studio?.line?.[1]?.replace(/[^A-Za-z .]/g, '') || 'CATER'], { gap: 0.3 }),
         k = Math.min(1.7, 20 / t.box.w),
         sc = (x, z, s, a) => {
           const c = Math.cos(a),

@@ -20,7 +20,10 @@ layout: null
   </div></section>
   <section class="spread s-studio" aria-labelledby="h-studio"><div class="sheet-in ivory">
     <div class="l"><h2 id="h-studio" data-ink="mark">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    {% if game %}<div class="r"><h3 data-ink>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }}</p><p><a href="{{ game.url }}">{{ game.when }}</a></p><p><button type="button" data-do="pull">Pull the fuse</button> <button type="button" data-do="wait" data-on="Put two letters back">Wait for two more letters</button></p></div>{% endif %}
+    {% if game %}<div class="r">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3 data-ink>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p data-featured><button type="button" data-do="pull">Pull the fuse</button> <button type="button" data-do="wait" data-on="Put two letters back">Wait for two more letters</button></p></div>{% endif %}
   </div></section>
   <section class="spread s-stage" aria-labelledby="h-stage"><div class="sheet-in dark">
     <div class="l"><h2 id="h-stage" data-ink>The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p><button type="button" data-do="pull" data-on="Close the curtains">Open the curtains</button> <button type="button" data-do="wheel">Next slide</button></p></div>

@@ -24,7 +24,7 @@ const hall = new Hall(),
   stops = $$('.stop'),
   texts = stops.map((s) => s.querySelector('.text')),
   N = stops.length,
-  CATER = (words.studio?.next?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER',
+  CATER = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER',
   LINES = nameLines({ narrow: false }),
   NAME = [...LINES.join('')];
 let W = 0,

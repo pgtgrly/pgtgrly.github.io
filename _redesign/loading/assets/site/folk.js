@@ -424,7 +424,6 @@ export class Folk {
       let x = m.px,
         z = m.z,
         yy = m.y,
-        up = 0,
         J,
         q = m.spot;
       const kn = m.seen >= 0 && m.seen < 3.2 && MEANS[m.k];

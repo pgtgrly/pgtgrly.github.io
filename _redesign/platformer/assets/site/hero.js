@@ -398,8 +398,7 @@ export class Hero {
     // head
     {
       const [cx, cy] = Q(J.head),
-        r = 0.3,
-        tilt = (J.head[0] - J.neck[0]) * 0.5 * f;
+        r = 0.3;
       p.line(
         [
           [cx - 0.15, cy],

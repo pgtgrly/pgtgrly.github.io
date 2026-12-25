@@ -1,5 +1,5 @@
 // The other pages: the city from a long way off, in one drawing. Reading sends light down the line; at the end of a page the star has had enough to wake.
-import './font.js';
+import './faces.js';
 const c = document.querySelector('.city'),
   x = c.getContext('2d'),
   still = matchMedia('(prefers-reduced-motion: reduce)').matches;

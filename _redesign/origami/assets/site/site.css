@@ -8,8 +8,8 @@
   --focus: #15183a;
   --code-bg: #15183a;
   --code-ink: #fff3df;
-  --body: 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  --head: 'Avenir Next', Avenir, 'Futura', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --body: 'Zen Kaku Gothic New', Arial, sans-serif;
+  --head: var(--body);
   --head-w: 800;
 }
 .front {

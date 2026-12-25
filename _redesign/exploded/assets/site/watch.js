@@ -523,17 +523,13 @@ function begin() {
     word: () => (w.word || 0) * 27 * deg,
     more: () => mix(-2.05, 0, w.word || 0),
   };
-  const G = new T.Matrix4(),
-    Gi = new T.Matrix4(),
+  const Gi = new T.Matrix4(),
     q0 = new T.Quaternion(),
     q1 = new T.Quaternion(),
     Eu = new T.Euler(),
     tmp = V(),
     tmp2 = V(),
-    Z = V(0, 0, 1),
-    right = V(),
-    up = V(),
-    fwd = V();
+    Z = V(0, 0, 1);
   function advance(dt) {
     w.t += dt;
     const D = w.drag;
@@ -798,7 +794,7 @@ function begin() {
     lens.haze = since < 1 ? Math.max(0, 1 - since * 2.2) ** 1.5 : 0;
     lens.exposure = 1;
     drawSparks();
-    const A = P.al * deg;
+
     w.aim = key.target.position;
     w.R = R;
   }

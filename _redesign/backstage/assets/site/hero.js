@@ -25,7 +25,6 @@ import './moves.js';
 const Z0 = -0.64,
   TH = 0.16,
   DEEP = 0.5,
-  Q = new T.Quaternion(),
   P0 = V(),
   INK = '#111111',
   PAPER = '#ffffff';

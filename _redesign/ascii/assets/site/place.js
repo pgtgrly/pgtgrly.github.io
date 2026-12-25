@@ -22,7 +22,7 @@ export function ground(x, z) {
   y += 15 * Math.exp(-(((z + 21) / 8.5) ** 2)) * smooth(-38, -26, x) * (1 - smooth(25, 34, x));
   if (x < -42) y += Math.min(46, (-42 - x) * 0.34) * (1 - 0.7 * Math.exp(-(((z + 214) / 40) ** 2)));
   y += 25 * Math.exp(-((x - HILL[0]) ** 2 + (z - HILL[1]) ** 2) / 900);
-  const flat = smooth(-48, -40, z) + 1 - smooth(-134, -126, z);
+
   if (s > 0)
     y += noise(x * 0.07, z * 0.07, 3) * 1.3 * smooth(4, 18, s) * (x < -26 ? 1 + (-26 - x) * 0.05 : 0.5);
   return y;
@@ -301,8 +301,7 @@ put(1.-k*.4,k*.22,1.,8.,48.,253.,599.,0.);}`,
     M0 = new Mould(),
     R = rng(11),
     hot = [],
-    walls = [],
-    lampAt = [];
+    walls = [];
   // the walk, as a line on the ground
   const way = [
       [-2, 66],

@@ -1,5 +1,7 @@
 // A camera that sees in letters. The place is drawn small and never shown; each cell of the page looks at its own bit of it and picks a character.
 import * as T from './kit/three.min.js';
+import { body, loaded } from './faces.js';
+await loaded;
 
 export const SX = 4,
   SY = 6,
@@ -18,8 +20,7 @@ export const SX = 4,
   },
   SLOTS = 56,
   LINES = 128;
-const FONT = '"SF Mono", ui-monospace, Menlo, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
-  FULL = `#version 300 es`;
+const FONT = body;
 export const code = (c) => {
   const k =
       {

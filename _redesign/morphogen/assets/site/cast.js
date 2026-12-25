@@ -765,8 +765,7 @@ export class Boxfish {
         y =
           (i > 2 ? b[1] : mix(a[1], b[1], e)) +
           Math.sin(t * 1.3 + i * 1.1) * 0.07 +
-          Math.sin(this.spin * 3.14159) * 0.5 * (i < 3 ? 1 : 0),
-        z = 0;
+          Math.sin(this.spin * 3.14159) * 0.5 * (i < 3 ? 1 : 0);
       const dx = x - look.x * this.half,
         dy = y - look.y * this.high,
         r = Math.hypot(dx, dy);
@@ -927,7 +926,7 @@ export class Chameleon {
     U.uWave.value = Math.min(1, U.uWave.value + dt * 0.55);
     U.uYaw.value = 0.28 + this.look.x * 0.3;
     U.uPitch.value = -this.look.y * 0.14 + Math.sin(t * 0.6) * 0.02;
-    const stop = Math.floor(t * 1.2) / 1.2;
+
     U.uRock.value = Math.sin(t * 2.2) * (0.4 + 0.6 * Math.sin(t * 0.31));
     this.H.U.uBreath.value = breath(t, 3.8);
     this.H.U.uT.value = t;

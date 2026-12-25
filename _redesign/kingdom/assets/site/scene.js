@@ -4,66 +4,542 @@ import { T, U, Eye, sea, measured, touched, hex, groundAt, VIEW } from './kingdo
 import { build, views, AT } from './kingdom/land.js';
 import { Life } from './kingdom/life.js';
 
-const root = document.documentElement, q = new URLSearchParams(location.search), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, still = q.has('still') || reduced, canvas = document.querySelector('.realm'), band = canvas.dataset.realm === 'band', phone = Math.min(innerWidth, innerHeight) < 560, narrow = innerWidth < innerHeight * .9 && !band, KEY = 'kingdom.built', $ = s => [...document.querySelectorAll(s)];
-let pin = q.has('u') ? +q.get('u') : null, W = 0, H = 0, u = 0, tops = [], now = 0, fast = 0, slow = 0, scale = band ? .8 : 1, last = 0, frame = 0, soft = false;
+const root = document.documentElement,
+  q = new URLSearchParams(location.search),
+  reduced = matchMedia('(prefers-reduced-motion: reduce)').matches,
+  still = q.has('still') || reduced,
+  canvas = document.querySelector('.realm'),
+  band = canvas.dataset.realm === 'band',
+  phone = Math.min(innerWidth, innerHeight) < 560,
+  narrow = innerWidth < innerHeight * 0.9 && !band,
+  KEY = 'kingdom.built',
+  $ = (s) => [...document.querySelectorAll(s)];
+let pin = q.has('u') ? +q.get('u') : null,
+  W = 0,
+  H = 0,
+  u = 0,
+  tops = [],
+  now = 0,
+  fast = 0,
+  slow = 0,
+  scale = band ? 0.8 : 1,
+  last = 0,
+  frame = 0,
+  soft = false;
 
 /* the hours of the day, one for each island: light, shade, deep water, shallows, foam, how much night */
-const hour = (...a) => a.map(v => typeof v === 'string' ? hex(v) : v), HOURS = [hour([1.07, 1.02, .93], [.6, .6, .86], '#0d6e96', '#4cc4be', '#f2fffb', 0), hour([1.1, 1.0, .88], [.62, .5, .72], '#0c6789', '#49bdb4', '#fff6e6', 0), hour([1.13, .97, .78], [.56, .5, .78], '#17588c', '#5bb9b4', '#fff0d8', .12), hour([1.03, .86, .92], [.47, .46, .8], '#243f7d', '#6f8ecb', '#f6e6f4', .5), hour([.74, .8, 1.08], [.36, .4, .74], '#13306e', '#2f6fae', '#c4d6ff', 1)];
-function hourAt(u) { const i = clamp(Math.floor(u), 0, 3), k = smooth(.3, .75, u - i), a = HOURS[i], b = HOURS[i + 1], m = (p, r) => p.map((v, j) => mix(v, r[j], k)); [U.uLight, U.uShade, U.uDeep, U.uShoal, U.uFoam].forEach((x, j) => x.value.set(...m(a[j], b[j]))); U.uNight.value = band ? +(canvas.dataset.night || 0) : mix(a[5], b[5], k); }
+const hour = (...a) => a.map((v) => (typeof v === 'string' ? hex(v) : v)),
+  HOURS = [
+    hour([1.07, 1.02, 0.93], [0.6, 0.6, 0.86], '#0d6e96', '#4cc4be', '#f2fffb', 0),
+    hour([1.1, 1.0, 0.88], [0.62, 0.5, 0.72], '#0c6789', '#49bdb4', '#fff6e6', 0),
+    hour([1.13, 0.97, 0.78], [0.56, 0.5, 0.78], '#17588c', '#5bb9b4', '#fff0d8', 0.12),
+    hour([1.03, 0.86, 0.92], [0.47, 0.46, 0.8], '#243f7d', '#6f8ecb', '#f6e6f4', 0.5),
+    hour([0.74, 0.8, 1.08], [0.36, 0.4, 0.74], '#13306e', '#2f6fae', '#c4d6ff', 1),
+  ];
+function hourAt(u) {
+  const i = clamp(Math.floor(u), 0, 3),
+    k = smooth(0.3, 0.75, u - i),
+    a = HOURS[i],
+    b = HOURS[i + 1],
+    m = (p, r) => p.map((v, j) => mix(v, r[j], k));
+  [U.uLight, U.uShade, U.uDeep, U.uShoal, U.uFoam].forEach((x, j) => x.value.set(...m(a[j], b[j])));
+  U.uNight.value = band ? +(canvas.dataset.night || 0) : mix(a[5], b[5], k);
+}
 /* where to stand: middle of the picture, how much of the kingdom fits in half its height, and how far to push it aside for the words */
 const STAND = views(narrow);
 
-const eye = new Eye(canvas, phone), gl = eye.r.getContext(), card = gl.getExtension('WEBGL_debug_renderer_info'); soft = /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); if (soft && !still && pin == null) scale = .5;
-canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait')); canvas.addEventListener('webglcontextrestored', () => location.reload());
-const scene = new T.Scene(), land = build(narrow, canvas.dataset.lost != null); land.at = AT; scene.add(sea); measured(); land.bridges(); touched(); for (const i of land.isles) scene.add(i.done());
-const beam = new T.Mesh((() => { const g = new T.BufferGeometry(), P = [], A = []; for (const s of [-1, 1]) { const n = 6; for (let i = 0; i < n; i++) { const a = (i / n - .5) * .34, b = ((i + 1) / n - .5) * .34; P.push(0, 0, 0, Math.sin(a) * 46 * s, -3, Math.cos(a) * 46 * s, Math.sin(b) * 46 * s, -3, Math.cos(b) * 46 * s); A.push(1, 0, 0, 1, 0, 0, 1, 0, 0); A.splice(-9, 9, 1, 0, 0); } } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); const k = new Float32Array(P.length / 3).map((_, i) => i % 3 ? 0 : 1); g.setAttribute('k', new T.BufferAttribute(k, 1)); return g; })(), new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, vertexShader: 'attribute float k;varying float K;void main(){K=k;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float uNight;varying float K;void main(){gl_FragColor=vec4(vec3(1.,.86,.55)*K*(.22+.5*uNight),1.);}' })); beam.layers.set(1); eye.cam.layers.enable(1); scene.add(beam);
+const eye = new Eye(canvas, phone),
+  gl = eye.r.getContext(),
+  card = gl.getExtension('WEBGL_debug_renderer_info');
+soft = /swiftshader|llvmpipe|software|basic render/i.test(
+  gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+);
+if (soft && !still && pin == null) scale = 0.5;
+canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
+canvas.addEventListener('webglcontextrestored', () => location.reload());
+const scene = new T.Scene(),
+  land = build(narrow, canvas.dataset.lost != null);
+land.at = AT;
+scene.add(sea);
+measured();
+land.bridges();
+touched();
+for (const i of land.isles) scene.add(i.done());
+const beam = new T.Mesh(
+  (() => {
+    const g = new T.BufferGeometry(),
+      P = [],
+      A = [];
+    for (const s of [-1, 1]) {
+      const n = 6;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n - 0.5) * 0.34,
+          b = ((i + 1) / n - 0.5) * 0.34;
+        P.push(
+          0,
+          0,
+          0,
+          Math.sin(a) * 46 * s,
+          -3,
+          Math.cos(a) * 46 * s,
+          Math.sin(b) * 46 * s,
+          -3,
+          Math.cos(b) * 46 * s,
+        );
+        A.push(1, 0, 0, 1, 0, 0, 1, 0, 0);
+        A.splice(-9, 9, 1, 0, 0);
+      }
+    }
+    g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    const k = new Float32Array(P.length / 3).map((_, i) => (i % 3 ? 0 : 1));
+    g.setAttribute('k', new T.BufferAttribute(k, 1));
+    return g;
+  })(),
+  new T.ShaderMaterial({
+    uniforms: U,
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    blending: T.AdditiveBlending,
+    vertexShader:
+      'attribute float k;varying float K;void main(){K=k;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:
+      'uniform float uNight;varying float K;void main(){gl_FragColor=vec4(vec3(1.,.86,.55)*K*(.22+.5*uNight),1.);}',
+  }),
+);
+beam.layers.set(1);
+eye.cam.layers.enable(1);
+scene.add(beam);
 
-const w = { phone: phone || band, narrow, beam, shake: 0, flash: 0, end: 0, tool: 'build', pointer: null, lift: [0, 0, 0], want: [0, 0, 0],
-  age: i => U.uT.value - U.uBorn.value[i],
-  born(x, z) { let b = 0, m = 9; for (let i = 0; i < 4; i++) { const d = Math.hypot(x - AT[i].x, z - AT[i].z) / AT[i].r; if (d < m) { m = d; b = i; } } return w.age(b); }, // how many seconds of building the island under (x, z) has had
-  calm(x, z, y) { const X = x - view.x, Z = z - view.z, a = Math.abs(X - Z) * .707 / (view.half * W / H), b = Math.abs(y * .866 - (X + Z) * .3536) / view.half; return smooth(.86, 1.08, Math.max(narrow ? a * .55 : a, b)); }, // clouds keep to the edges of the picture
-  save: band ? null : l => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch { } } };
-const life = new Life(scene, land, w), view = { x: 0, z: 0, half: 20, wide: 50, deep: 80, p: new T.Vector3() };
-if (!band) try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(l) && l.length) { life.mine = l.filter(b => Array.isArray(b) && b.length === 5 && b.every(Number.isFinite)).slice(-70).map(([x, z, n, isle, y]) => ({ x, z, n: clamp(n, 0, 4), land: !!isle, y, t: still ? -20 : .8 })); life.regrow = true; } } catch { }
-if (life.regrow) { const { stamp, lamp } = await import('./kingdom/engine.js'); for (const b of life.mine) { if (b.land) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (Math.abs(i) + Math.abs(j) < 4) stamp(b.x + i - .5, b.z + j - .5, b.x + i + .5, b.z + j + .5, Math.abs(i) + Math.abs(j) > 2 ? .5 : 1, true); if (b.n) { stamp(b.x - 1, b.z - 1, b.x + 1, b.z + 1, b.y + 1.2); lamp(b.x + 1.6, b.z + 1.6, 4, .8); } } measured(); life.rebuild(); }
+const w = {
+  phone: phone || band,
+  narrow,
+  beam,
+  shake: 0,
+  flash: 0,
+  end: 0,
+  tool: 'build',
+  pointer: null,
+  lift: [0, 0, 0],
+  want: [0, 0, 0],
+  age: (i) => U.uT.value - U.uBorn.value[i],
+  born(x, z) {
+    let b = 0,
+      m = 9;
+    for (let i = 0; i < 4; i++) {
+      const d = Math.hypot(x - AT[i].x, z - AT[i].z) / AT[i].r;
+      if (d < m) {
+        m = d;
+        b = i;
+      }
+    }
+    return w.age(b);
+  }, // how many seconds of building the island under (x, z) has had
+  calm(x, z, y) {
+    const X = x - view.x,
+      Z = z - view.z,
+      a = (Math.abs(X - Z) * 0.707) / ((view.half * W) / H),
+      b = Math.abs(y * 0.866 - (X + Z) * 0.3536) / view.half;
+    return smooth(0.86, 1.08, Math.max(narrow ? a * 0.55 : a, b));
+  }, // clouds keep to the edges of the picture
+  save: band
+    ? null
+    : (l) => {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(l));
+        } catch {}
+      },
+};
+const life = new Life(scene, land, w),
+  view = { x: 0, z: 0, half: 20, wide: 50, deep: 80, p: new T.Vector3() };
+if (!band)
+  try {
+    const l = JSON.parse(localStorage.getItem(KEY) || '[]');
+    if (Array.isArray(l) && l.length) {
+      life.mine = l
+        .filter((b) => Array.isArray(b) && b.length === 5 && b.every(Number.isFinite))
+        .slice(-70)
+        .map(([x, z, n, isle, y]) => ({ x, z, n: clamp(n, 0, 4), land: !!isle, y, t: still ? -20 : 0.8 }));
+      life.regrow = true;
+    }
+  } catch {}
+if (life.regrow) {
+  const { stamp, lamp } = await import('./kingdom/engine.js');
+  for (const b of life.mine) {
+    if (b.land)
+      for (let i = -2; i <= 2; i++)
+        for (let j = -2; j <= 2; j++)
+          if (Math.abs(i) + Math.abs(j) < 4)
+            stamp(
+              b.x + i - 0.5,
+              b.z + j - 0.5,
+              b.x + i + 0.5,
+              b.z + j + 0.5,
+              Math.abs(i) + Math.abs(j) > 2 ? 0.5 : 1,
+              true,
+            );
+    if (b.n) {
+      stamp(b.x - 1, b.z - 1, b.x + 1, b.z + 1, b.y + 1.2);
+      lamp(b.x + 1.6, b.z + 1.6, 4, 0.8);
+    }
+  }
+  measured();
+  life.rebuild();
+}
 
 /* the page */
 const stops = $('.stop');
-let fits = []; const ROOM = [.695, .47, .425, .345, .655]; // how much of a tall phone each stop leaves above its words. A shorter phone leaves less, so there the island is drawn smaller and higher
-function measure() { W = canvas.clientWidth; H = canvas.clientHeight; if (narrow) fits = stops.map((s, i) => { const c = s.querySelector('.copy'), st = getComputedStyle(c), top = st.position === 'sticky' ? innerHeight - parseFloat(st.bottom) - c.offsetHeight : c.getBoundingClientRect().top - s.getBoundingClientRect().top; return clamp(top / H / ROOM[i], .5, 1); }); const y = scrollY; tops = stops.map(s => { const r = s.getBoundingClientRect(); return r.top + y + Math.max(0, r.height - innerHeight) / 2; }); eye.size(W, H, Math.min(devicePixelRatio || 1, still ? 2 : phone ? 2 : 1.75) * scale); }
-function where() { if (pin != null) return pin; if (band || !tops.length) return +(canvas.dataset.at || 0); const y = scrollY; let i = 0; while (i < tops.length - 1 && y >= tops[i + 1]) i++; return i >= tops.length - 1 ? tops.length - 1 : i + clamp((y - tops[i]) / (tops[i + 1] - tops[i])); }
-function stand(dt) { const i = clamp(Math.floor(u), 0, STAND.length - 2), f = u - i, k = smooth(.06, .62, f), a = STAND[i], b = STAND[i + 1], m = a.map((v, j) => mix(v, b[j], k)), hop = Math.sin(clamp((f - .06) / .56) * Math.PI) * (i === 2 ? 5 : 2.5) * (i < 3 ? 1 : 0); let half = m[2] + hop; if (!narrow && !band) half *= Math.max(1, 1.56 / (W / H)); if (band) half = +(canvas.dataset.half || 9); if (narrow) half *= Math.max(1, .455 / (W / H)); const room = fits.length ? mix(fits[i], fits[i + 1], k) : 1; half /= room;
-  view.x = m[0] + (1 - room) * half * 1.414; view.z = m[1] + (1 - room) * half * 1.414; if (!narrow && !band) { const side = [0, -1, 1, -1, 0], over = clamp(520 / W - .36, 0, .3), tight = over * mix(side[i], side[i + 1], k), up = i ? 0 : over * (1 - k); half *= 1 + Math.abs(tight) * .7 + up * 1.4; view.x += up * half * 1.3; view.z += up * half * 1.3; view.x += tight * half * W / H * .8; view.z -= tight * half * W / H * .8; } view.half = half; // a small window: the words take more of it, so the island steps aside
-  if (band) { const [x, z, side] = canvas.dataset.spot.split(',').map(Number), k = (W / H > 1.4 ? half * W / H * side : 0) / Math.SQRT2; view.x = x - k; view.z = z + k; } const a2 = W / H; view.wide = half * a2 * Math.SQRT2 + 7; view.deep = half * 2 * Math.SQRT2 + 26; view.p.set(view.x, 0, view.z); const j = w.shake * half * .02; eye.half = half; eye.to.set(view.x, 1, view.z).addScaledVector(VIEW.r, still ? 0 : j * Math.sin(now * 51)).addScaledVector(VIEW.u, still ? 0 : j * Math.sin(now * 43)); if (!still && !band) eye.to.addScaledVector(VIEW.r, .35 * Math.sin(now * .21)).addScaledVector(VIEW.u, .25 * Math.sin(now * .17)); w.end = smooth(3.3, 3.9, u); w.shake *= Math.exp(-dt * 3.2); eye.aim(); }
+let fits = [];
+const ROOM = [0.695, 0.47, 0.425, 0.345, 0.655]; // how much of a tall phone each stop leaves above its words. A shorter phone leaves less, so there the island is drawn smaller and higher
+function measure() {
+  W = canvas.clientWidth;
+  H = canvas.clientHeight;
+  if (narrow)
+    fits = stops.map((s, i) => {
+      const c = s.querySelector('.copy'),
+        st = getComputedStyle(c),
+        top =
+          st.position === 'sticky'
+            ? innerHeight - parseFloat(st.bottom) - c.offsetHeight
+            : c.getBoundingClientRect().top - s.getBoundingClientRect().top;
+      return clamp(top / H / ROOM[i], 0.5, 1);
+    });
+  const y = scrollY;
+  tops = stops.map((s) => {
+    const r = s.getBoundingClientRect();
+    return r.top + y + Math.max(0, r.height - innerHeight) / 2;
+  });
+  eye.size(W, H, Math.min(devicePixelRatio || 1, still ? 2 : phone ? 2 : 1.75) * scale);
+}
+function where() {
+  if (pin != null) return pin;
+  if (band || !tops.length) return +(canvas.dataset.at || 0);
+  const y = scrollY;
+  let i = 0;
+  while (i < tops.length - 1 && y >= tops[i + 1]) i++;
+  return i >= tops.length - 1 ? tops.length - 1 : i + clamp((y - tops[i]) / (tops[i + 1] - tops[i]));
+}
+function stand(dt) {
+  const i = clamp(Math.floor(u), 0, STAND.length - 2),
+    f = u - i,
+    k = smooth(0.06, 0.62, f),
+    a = STAND[i],
+    b = STAND[i + 1],
+    m = a.map((v, j) => mix(v, b[j], k)),
+    hop = Math.sin(clamp((f - 0.06) / 0.56) * Math.PI) * (i === 2 ? 5 : 2.5) * (i < 3 ? 1 : 0);
+  let half = m[2] + hop;
+  if (!narrow && !band) half *= Math.max(1, 1.56 / (W / H));
+  if (band) half = +(canvas.dataset.half || 9);
+  if (narrow) half *= Math.max(1, 0.455 / (W / H));
+  const room = fits.length ? mix(fits[i], fits[i + 1], k) : 1;
+  half /= room;
+  view.x = m[0] + (1 - room) * half * 1.414;
+  view.z = m[1] + (1 - room) * half * 1.414;
+  if (!narrow && !band) {
+    const side = [0, -1, 1, -1, 0],
+      over = clamp(520 / W - 0.36, 0, 0.3),
+      tight = over * mix(side[i], side[i + 1], k),
+      up = i ? 0 : over * (1 - k);
+    half *= 1 + Math.abs(tight) * 0.7 + up * 1.4;
+    view.x += up * half * 1.3;
+    view.z += up * half * 1.3;
+    view.x += ((tight * half * W) / H) * 0.8;
+    view.z -= ((tight * half * W) / H) * 0.8;
+  }
+  view.half = half; // a small window: the words take more of it, so the island steps aside
+  if (band) {
+    const [x, z, side] = canvas.dataset.spot.split(',').map(Number),
+      k = (W / H > 1.4 ? ((half * W) / H) * side : 0) / Math.SQRT2;
+    view.x = x - k;
+    view.z = z + k;
+  }
+  const a2 = W / H;
+  view.wide = half * a2 * Math.SQRT2 + 7;
+  view.deep = half * 2 * Math.SQRT2 + 26;
+  view.p.set(view.x, 0, view.z);
+  const j = w.shake * half * 0.02;
+  eye.half = half;
+  eye.to
+    .set(view.x, 1, view.z)
+    .addScaledVector(VIEW.r, still ? 0 : j * Math.sin(now * 51))
+    .addScaledVector(VIEW.u, still ? 0 : j * Math.sin(now * 43));
+  if (!still && !band)
+    eye.to
+      .addScaledVector(VIEW.r, 0.35 * Math.sin(now * 0.21))
+      .addScaledVector(VIEW.u, 0.25 * Math.sin(now * 0.17));
+  w.end = smooth(3.3, 3.9, u);
+  w.shake *= Math.exp(-dt * 3.2);
+  eye.aim();
+}
 /* the building: an island's age is set by how far you have scrolled towards it, and only ever goes up. the city builds itself as you arrive */
-const DONE = 3.4, ages = [0, 0, 0, 0]; function grow(dt) { for (let i = 0; i < 4; i++) { let a = ages[i]; if (still || band) a = 30; else if (a < DONE) { if (i === 0) a += dt; else { const p = clamp((u - i + .74) / .66), goal = p * DONE; if (goal > a) a = Math.min(goal, a + dt * 5); if (p > .15 && u - i < .6 || p >= 1) a += dt * (p >= 1 ? 2 : .4); } } else a += dt; ages[i] = a; U.uBorn.value[i] = U.uT.value - a; land.isles[i].group.visible = Math.abs((AT[i].x - AT[i].z) - (view.x - view.z)) < view.wide + AT[i].r * 2.1 && Math.abs((AT[i].x + AT[i].z) - (view.x + view.z)) < view.deep + AT[i].r * 2; } }
+const DONE = 3.4,
+  ages = [0, 0, 0, 0];
+function grow(dt) {
+  for (let i = 0; i < 4; i++) {
+    let a = ages[i];
+    if (still || band) a = 30;
+    else if (a < DONE) {
+      if (i === 0) a += dt;
+      else {
+        const p = clamp((u - i + 0.74) / 0.66),
+          goal = p * DONE;
+        if (goal > a) a = Math.min(goal, a + dt * 5);
+        if ((p > 0.15 && u - i < 0.6) || p >= 1) a += dt * (p >= 1 ? 2 : 0.4);
+      }
+    } else a += dt;
+    ages[i] = a;
+    U.uBorn.value[i] = U.uT.value - a;
+    land.isles[i].group.visible =
+      Math.abs(AT[i].x - AT[i].z - (view.x - view.z)) < view.wide + AT[i].r * 2.1 &&
+      Math.abs(AT[i].x + AT[i].z - (view.x + view.z)) < view.deep + AT[i].r * 2;
+  }
+}
 function step(dt, real = dt) {
-  now += dt; U.uT.value = now + 30; life.t = now + 30 - dt; stand(dt); hourAt(u); if (w.flash > .01) { U.uLight.value.addScalar(w.flash * .16); U.uShade.value.addScalar(w.flash * .2); w.flash *= Math.exp(-dt * 7); }
-  grow(real); for (let i = 0; i < 3; i++) w.lift[i] += (w.want[i] - w.lift[i]) * Math.min(1, dt * 6);
-  if (Math.abs(u - 1) < .2 && !life.bomb.lit && w.age(1) > DONE && !w.rung && !still) { w.wait = (w.wait || 0) + dt; if (w.wait > 7) { w.rung = true; life.light(); } } if (still && !w.rung) { w.rung = true; const L = life.word; L.state = 'long'; for (const c of L.cells) c.p.set(...life.home(c, true)); }
-  life.tick(dt, view); hover(); if (!band) carry();
+  now += dt;
+  U.uT.value = now + 30;
+  life.t = now + 30 - dt;
+  stand(dt);
+  hourAt(u);
+  if (w.flash > 0.01) {
+    U.uLight.value.addScalar(w.flash * 0.16);
+    U.uShade.value.addScalar(w.flash * 0.2);
+    w.flash *= Math.exp(-dt * 7);
+  }
+  grow(real);
+  for (let i = 0; i < 3; i++) w.lift[i] += (w.want[i] - w.lift[i]) * Math.min(1, dt * 6);
+  if (Math.abs(u - 1) < 0.2 && !life.bomb.lit && w.age(1) > DONE && !w.rung && !still) {
+    w.wait = (w.wait || 0) + dt;
+    if (w.wait > 7) {
+      w.rung = true;
+      life.light();
+    }
+  }
+  if (still && !w.rung) {
+    w.rung = true;
+    const L = life.word;
+    L.state = 'long';
+    for (const c of L.cells) c.p.set(...life.home(c, true));
+  }
+  life.tick(dt, view);
+  hover();
+  if (!band) carry();
 }
 
-const boards = $('[data-cloud]'); function carry() { const l = []; for (const b of boards) { const r = b.getBoundingClientRect(); if (r.bottom < -80 || r.top > H + 80 || !r.width) continue; b.k = still ? 1 : clamp((b.k ?? 0) + .035); l.push({ x: r.left, y: r.top, w: r.width, h: r.height, k: smooth(0, 1, b.k) }); } life.carry(l, eye, W, H, now); }
+const boards = $('[data-cloud]');
+function carry() {
+  const l = [];
+  for (const b of boards) {
+    const r = b.getBoundingClientRect();
+    if (r.bottom < -80 || r.top > H + 80 || !r.width) continue;
+    b.k = still ? 1 : clamp((b.k ?? 0) + 0.035);
+    l.push({ x: r.left, y: r.top, w: r.width, h: r.height, k: smooth(0, 1, b.k) });
+  }
+  life.carry(l, eye, W, H, now);
+}
 
 /* what you point at */
-const mouse = { x: 0, y: 0, on: false }, G = hex('#ffd257'), spotAt = (x, y) => eye.spot(x, y);
-function hover() { w.pointer = mouse.on ? spotAt(mouse.x, mouse.y) : null; const p = w.pointer; if (!p || w.tool !== 'build' || still || band) return; const g = groundAt(p.x, p.z), x = Math.round(p.x) + (g > .1 ? .5 : 0), z = Math.round(p.z) + (g > .1 ? .5 : 0), y = Math.max(.1, g) + .06, s = g > .1 ? 1.25 : 2.4; const P = life.pen; for (const [a, b, c, d] of [[0, -s, 2 * s, .12], [0, s, 2 * s, .12], [-s, 0, .12, 2 * s], [s, 0, .12, 2 * s]]) P.put('box', x + a, y, z + b, c, .06, d, G, 22); P.sent(); }
-function act(p, x, y) { const [bx, by, bz] = land.spots.bomb, [X, Y] = eye.on(bx, by + 2.4, bz); if (Math.hypot(x - X, y - Y) < 2.8 * H / 2 / view.half && w.age(1) > 2) return life.light(); if (!p) return; if (land.spots.king && Math.hypot(p.x - land.spots.king[0], p.z - land.spots.king[2]) < 3 && p.y > 4) { life.kingT = life.t + 4; life.dust(...land.spots.king, 14, hex('#ffc93c')); } if (U.uNight.value > .85) { for (let i = 0; i < 9; i++) life.lanterns.push({ x: p.x + (life.r() - .5) * 5, y: p.y + .5 + life.r(), z: p.z + (life.r() - .5) * 5, s: .4 + life.r() * .25, k: life.r() * 9, t: 0 }); } if (w.tool === 'build') life.build(p); else if (w.tool === 'storm') life.storm(p); else life.strike(p); }
-if (!band) { addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = !e.target.closest?.('a, button, .tools, .copy'); }, { passive: true }); document.addEventListener('pointerleave', () => mouse.on = false); addEventListener('click', e => { if (e.target.closest('a, button, label, input, .copy p, .copy li, .copy h2, .copy h3') || getSelection()?.toString()) return; act(spotAt(e.clientX, e.clientY), e.clientX, e.clientY); after(); });
-  const tools = $('.tools button'); for (const b of tools) b.addEventListener('click', () => { w.tool = b.dataset.tool; tools.forEach(o => o.setAttribute('aria-pressed', o === b)); const p = free(); if (w.tool === 'storm') life.storm(p); else if (w.tool === 'build') life.build(p); else if (still) life.strike(p); after(); });
-  function after() { if (!still) return; for (let i = life.bomb.lit ? 120 : 34; i--;) step(.05); paint(); } // without motion you get the next picture, already finished
-  function free() { for (let i = 0; i < 40; i++) { const a = spotAt(W * (.25 + life.r() * .5), H * (.25 + life.r() * .5)); if (a && groundAt(a.x, a.z) > .9 && a.y < groundAt(a.x, a.z) + .1) return a; } return { x: view.x, y: 0, z: view.z }; }
-  $('[data-light]').forEach(b => b.addEventListener('click', () => { life.light(); after(); })); $('[data-ship]').forEach(l => { const i = +l.dataset.ship % 3; for (const [e, v] of [['pointerenter', 1], ['pointerleave', 0], ['focusin', 1], ['focusout', 0]]) l.addEventListener(e, () => w.want[i] = v); });  }
+const mouse = { x: 0, y: 0, on: false },
+  G = hex('#ffd257'),
+  spotAt = (x, y) => eye.spot(x, y);
+function hover() {
+  w.pointer = mouse.on ? spotAt(mouse.x, mouse.y) : null;
+  const p = w.pointer;
+  if (!p || w.tool !== 'build' || still || band) return;
+  const g = groundAt(p.x, p.z),
+    x = Math.round(p.x) + (g > 0.1 ? 0.5 : 0),
+    z = Math.round(p.z) + (g > 0.1 ? 0.5 : 0),
+    y = Math.max(0.1, g) + 0.06,
+    s = g > 0.1 ? 1.25 : 2.4;
+  const P = life.pen;
+  for (const [a, b, c, d] of [
+    [0, -s, 2 * s, 0.12],
+    [0, s, 2 * s, 0.12],
+    [-s, 0, 0.12, 2 * s],
+    [s, 0, 0.12, 2 * s],
+  ])
+    P.put('box', x + a, y, z + b, c, 0.06, d, G, 22);
+  P.sent();
+}
+function act(p, x, y) {
+  const [bx, by, bz] = land.spots.bomb,
+    [X, Y] = eye.on(bx, by + 2.4, bz);
+  if (Math.hypot(x - X, y - Y) < (2.8 * H) / 2 / view.half && w.age(1) > 2) return life.light();
+  if (!p) return;
+  if (land.spots.king && Math.hypot(p.x - land.spots.king[0], p.z - land.spots.king[2]) < 3 && p.y > 4) {
+    life.kingT = life.t + 4;
+    life.dust(...land.spots.king, 14, hex('#ffc93c'));
+  }
+  if (U.uNight.value > 0.85) {
+    for (let i = 0; i < 9; i++)
+      life.lanterns.push({
+        x: p.x + (life.r() - 0.5) * 5,
+        y: p.y + 0.5 + life.r(),
+        z: p.z + (life.r() - 0.5) * 5,
+        s: 0.4 + life.r() * 0.25,
+        k: life.r() * 9,
+        t: 0,
+      });
+  }
+  if (w.tool === 'build') life.build(p);
+  else if (w.tool === 'storm') life.storm(p);
+  else life.strike(p);
+}
+if (!band) {
+  addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'touch') return;
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.on = !e.target.closest?.('a, button, .tools, .copy');
+    },
+    { passive: true },
+  );
+  document.addEventListener('pointerleave', () => (mouse.on = false));
+  addEventListener('click', (e) => {
+    if (
+      e.target.closest('a, button, label, input, .copy p, .copy li, .copy h2, .copy h3') ||
+      getSelection()?.toString()
+    )
+      return;
+    act(spotAt(e.clientX, e.clientY), e.clientX, e.clientY);
+    after();
+  });
+  const tools = $('.tools button');
+  for (const b of tools)
+    b.addEventListener('click', () => {
+      w.tool = b.dataset.tool;
+      tools.forEach((o) => o.setAttribute('aria-pressed', o === b));
+      const p = free();
+      if (w.tool === 'storm') life.storm(p);
+      else if (w.tool === 'build') life.build(p);
+      else if (still) life.strike(p);
+      after();
+    });
+  function after() {
+    if (!still) return;
+    for (let i = life.bomb.lit ? 120 : 34; i--;) step(0.05);
+    paint();
+  } // without motion you get the next picture, already finished
+  function free() {
+    for (let i = 0; i < 40; i++) {
+      const a = spotAt(W * (0.25 + life.r() * 0.5), H * (0.25 + life.r() * 0.5));
+      if (a && groundAt(a.x, a.z) > 0.9 && a.y < groundAt(a.x, a.z) + 0.1) return a;
+    }
+    return { x: view.x, y: 0, z: view.z };
+  }
+  $('[data-light]').forEach((b) =>
+    b.addEventListener('click', () => {
+      life.light();
+      after();
+    }),
+  );
+  $('[data-ship]').forEach((l) => {
+    const i = +l.dataset.ship % 3;
+    for (const [e, v] of [
+      ['pointerenter', 1],
+      ['pointerleave', 0],
+      ['focusin', 1],
+      ['focusout', 0],
+    ])
+      l.addEventListener(e, () => (w.want[i] = v));
+  });
+}
 
 /* the clock */
-const shown = () => { const r = canvas.getBoundingClientRect(); return !document.hidden && r.bottom > 0 && r.top < innerHeight; };
-function paint() { eye.draw(scene, still || !(frame++ % (band ? 4 : slow > 0 ? 2 : 1))); }
-function loop(t) { requestAnimationFrame(loop); if (!shown()) { last = 0; return; } const gap = last ? t - last : 16; last = t; u = where(); step(Math.min(gap, 60) / 1000, Math.min(gap, 400) / 1000); paint(); if (gap < 1500 && now > 3) { if (gap > 26) { slow++; fast = 0; } else { fast++; if (fast > 90) slow = 0; } if (slow > 22 && scale > .45) { scale *= .82; slow = 1; measure(); } } }
-function again() { measure(); if (still || pin != null) { u = where(); step(0); } paint(); } // a picture that stands still has to be drawn again whenever its size changes, or it goes blank
-addEventListener('resize', again); addEventListener('load', again); document.fonts?.ready.then(again);
-measure(); u = where();
-if (still || pin != null) { const warm = still ? 1 : +(q.get('warm') || 60); u = where(); if (pin != null) show(pin); for (let i = 0; i < warm; i++) step(.05); if (still) { measured(); touched(); } paint(); if (still && pin == null && !band) { let was = -1; addEventListener('scroll', () => requestAnimationFrame(() => { u = where(); if (Math.abs(u - was) > .002) { was = u; step(0); paint(); } }), { passive: true }); } } else requestAnimationFrame(loop);
-root.classList.add('lit'); if (pin != null || still) document.title += ' ready';
-function show(v) { const i = Math.min(tops.length - 1, Math.floor(v)); scrollTo(0, mix(tops[i], tops[Math.min(tops.length - 1, i + 1)], v - i)); }
-window.world = { run(n) { for (let i = 0; i < n; i++) step(.05); paint(); }, life, w, eye }; window.photograph = (v, warm = 40) => { pin = v; u = v; show(v); for (let i = 0; i < warm; i++) step(.05); paint(); return [eye.r.info.render.triangles, eye.r.info.render.calls]; };
+const shown = () => {
+  const r = canvas.getBoundingClientRect();
+  return !document.hidden && r.bottom > 0 && r.top < innerHeight;
+};
+function paint() {
+  eye.draw(scene, still || !(frame++ % (band ? 4 : slow > 0 ? 2 : 1)));
+}
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (!shown()) {
+    last = 0;
+    return;
+  }
+  const gap = last ? t - last : 16;
+  last = t;
+  u = where();
+  step(Math.min(gap, 60) / 1000, Math.min(gap, 400) / 1000);
+  paint();
+  if (gap < 1500 && now > 3) {
+    if (gap > 26) {
+      slow++;
+      fast = 0;
+    } else {
+      fast++;
+      if (fast > 90) slow = 0;
+    }
+    if (slow > 22 && scale > 0.45) {
+      scale *= 0.82;
+      slow = 1;
+      measure();
+    }
+  }
+}
+function again() {
+  measure();
+  if (still || pin != null) {
+    u = where();
+    step(0);
+  }
+  paint();
+} // a picture that stands still has to be drawn again whenever its size changes, or it goes blank
+addEventListener('resize', again);
+addEventListener('load', again);
+document.fonts?.ready.then(again);
+measure();
+u = where();
+if (still || pin != null) {
+  const warm = still ? 1 : +(q.get('warm') || 60);
+  u = where();
+  if (pin != null) show(pin);
+  for (let i = 0; i < warm; i++) step(0.05);
+  if (still) {
+    measured();
+    touched();
+  }
+  paint();
+  if (still && pin == null && !band) {
+    let was = -1;
+    addEventListener(
+      'scroll',
+      () =>
+        requestAnimationFrame(() => {
+          u = where();
+          if (Math.abs(u - was) > 0.002) {
+            was = u;
+            step(0);
+            paint();
+          }
+        }),
+      { passive: true },
+    );
+  }
+} else requestAnimationFrame(loop);
+root.classList.add('lit');
+if (pin != null || still) document.title += ' ready';
+function show(v) {
+  const i = Math.min(tops.length - 1, Math.floor(v));
+  scrollTo(0, mix(tops[i], tops[Math.min(tops.length - 1, i + 1)], v - i));
+}
+window.world = {
+  run(n) {
+    for (let i = 0; i < n; i++) step(0.05);
+    paint();
+  },
+  life,
+  w,
+  eye,
+};
+window.photograph = (v, warm = 40) => {
+  pin = v;
+  u = v;
+  show(v);
+  for (let i = 0; i < warm; i++) step(0.05);
+  paint();
+  return [eye.r.info.render.triangles, eye.r.info.render.calls];
+};

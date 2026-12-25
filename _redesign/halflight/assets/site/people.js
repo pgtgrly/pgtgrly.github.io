@@ -21,11 +21,9 @@ export function person(mk, draw, o = {}) {
       sleeve = coat,
       bare = false,
       apron = null,
-      flower = false,
     } = o,
     k = tall / 1.72,
     B = {},
-    r = mk.r,
     bone = (n) => {
       B[n] = mk.bones = (mk.bones || 0) + 1;
       mk.bone = B[n];
@@ -255,8 +253,6 @@ export function person(mk, draw, o = {}) {
       { col: '#dddddd', n: 5, ink: null, paint: null },
     );
     for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * TAU,
-        c = [0.135 + Math.cos(a) * 0.035, 0.415 + Math.sin(a) * 0.035, 0.035];
       mk.turned(
         0,
         0,

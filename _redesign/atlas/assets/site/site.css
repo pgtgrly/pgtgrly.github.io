@@ -11,10 +11,8 @@
   --round: 0px;
   --paper: #f6eedb;
   --water: #1d4a63;
-  --body: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', Georgia, serif;
-  --head:
-    'Hoefler Text', 'Big Caslon', 'Baskerville Old Face', Baskerville, 'Iowan Old Style', 'Palatino Linotype',
-    Palatino, 'URW Palladio L', Georgia, serif;
+  --body: 'EB Garamond', Georgia, serif;
+  --head: 'IM Fell English', Georgia, serif;
   --head-w: 600;
 }
 .js-only {

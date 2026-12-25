@@ -103,7 +103,7 @@ in vec2 uv; out vec4 o;
   };
   const target = (w, h, kind = 'half4', { mips = false, wrap = gl.CLAMP_TO_EDGE, near = false } = {}) => {
     const t = gl.createTexture(),
-      [a, b2, c] = F[kind];
+      [a] = F[kind];
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texStorage2D(gl.TEXTURE_2D, mips ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1, a, w, h);

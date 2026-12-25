@@ -66,9 +66,7 @@ const lin = (c) => new T.Color(c),
   UP = V(0, 1, 0),
   A = V(),
   B = V(),
-  C = V(),
   X = V(),
-  Q = [V(), V(), V(), V()],
   mouse = { x: 0, y: 0, px: 0, py: 0, on: false, at: V(0, 0, 0), sx: 0, sy: 0 };
 
 /* the dye: one long yarn whose colour drifts */
@@ -204,8 +202,7 @@ const G = {},
 let ground = {},
   word = null;
 const table = () => {
-  const n = 9,
-    P = [];
+  const n = 9;
   for (let i = 0; i < n; i++) {
     const m = wood(['#b98a62', '#c79a70', '#ad7f58'][i % 3], 0.25);
     m.map = m.map.clone();
@@ -402,7 +399,7 @@ function lay() {
     };
     $$('[data-on]', part).forEach((e, n) => {
       if (!e.offsetWidth) return;
-      const { b, p, k } = spot(e),
+      const { b } = spot(e),
         paper = e.dataset.on === 'paper',
         y = 0.26,
         c = under(rest, (b.left + b.right) / 2, (b.top + b.bottom) / 2, y).clone(),
@@ -493,7 +490,7 @@ function lay() {
     }
     if (!i) {
       const e = $('[data-name]', part),
-        { b, p, w, h } = spot(e),
+        { p, w, h } = spot(e),
         k = Math.min(w / (word.box.w + word.R * 2.1), h / Math.cos(L) / (word.box.h + word.R * 2.3));
       word.k = k;
       word.g.scale.setScalar(k);
@@ -598,15 +595,13 @@ function lay() {
 function leaflet(w, d, map) {
   const g = new T.Group(),
     s = sheet(24, 30, (u, v) => {
-      const f = Math.abs(((v * 3) % 1) - 0.5) * 2,
-        e = Math.exp(-Math.min(u, 1 - u) * w * 1.2);
+      const e = Math.exp(-Math.min(u, 1 - u) * w * 1.2);
       const p = map(u, v);
       return [p[0], 0.1 + 0.16 * e * e + 0.02 * Math.sin(u * 7 + v * 3), p[1]];
     }),
     m = mesh(s, new T.MeshStandardMaterial({ color: '#fbf4e4', roughness: 0.85, side: T.DoubleSide }));
   m.userData.mine = true;
-  const cell = 0.3 * Math.max(0.6, Z),
-    P = [];
+  const cell = 0.3 * Math.max(0.6, Z);
   const n = Math.floor((d * 0.86) / cell),
     H = new Many(
       new T.PlaneGeometry(cell * 0.86, cell * 0.86).rotateX(-Math.PI / 2),
@@ -615,7 +610,7 @@ function leaflet(w, d, map) {
       { shadow: false, colours: true },
     );
   const c = ['#d8321f', '#f3d9a4', '#1f7280'];
-  let k = 0;
+
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < 2; i++) {
       const p = map((cell * (0.95 + i)) / w, 0.07 + ((j + 0.5) * cell) / d),
@@ -883,7 +878,6 @@ function ropeLay() {
   if (!word) return;
   lastAt(A);
   const e = way.c.getPointAt(0, V()),
-    k = tall ? 0.5 : 1,
     pts = tall
       ? [
           A.clone(),
@@ -921,8 +915,7 @@ function pullOn(dt) {
     live = u < 0.6;
   if (!live && !rope.rest && N.value > 9e8) return;
   const have = N.value > 9e8 ? n0 : N.value,
-    g = -46 * dt * dt,
-    steps = Math.max(1, Math.round(dt / 0.016));
+    g = -46 * dt * dt;
   lastAt(B);
   const ex = way.P;
   for (let i = 1; i < RN - 1; i++) {
@@ -991,7 +984,6 @@ function pullOn(dt) {
     }
   }
   if (rope.held) {
-    let len = 0;
     const k = peg * 3,
       d = Math.hypot(rope.to.x - B.x, rope.to.y - B.y, rope.to.z - B.z),
       over = Math.max(0, d - rope.a * 0.985);
@@ -1088,7 +1080,7 @@ function pullOn(dt) {
 }
 const ropeSpan = () => {
   const p = rope.p;
-  let s = 0;
+
   const k = rope.peg * 3;
   return Math.hypot(p[k] - p[0], p[k + 1] - p[1], p[k + 2] - p[2]);
 };
@@ -1097,7 +1089,6 @@ let clickT = 0,
 const home = V(),
   ballOff = { x: 0, z: 0 },
   ballP = V(),
-  ballQ = new T.Quaternion(),
   tq = new T.Quaternion();
 
 /* the studio: a fuse, a bang, and something odd */
@@ -1191,7 +1182,6 @@ function burst() {
   G.fizz.vy = 9 * s;
 }
 function recolour(k) {
-  const a = BM.paint;
   BM.paint = k;
   const c1 = lin('#f2a4b8'),
     c2 = lin('#ffe27a'),
@@ -1301,7 +1291,7 @@ function studio(dt, on) {
     if (t.fly) {
       t.v.y -= 30 * k * dt;
       t.g.position.addScaledVector(t.v, dt);
-      const f = clamp(t.g.position.y / (3 * k));
+
       if (t.g.position.y <= 0) {
         t.g.position.copy(t.home);
         t.g.rotation.set(0, t.ry + (r() - 0.5) * 0.1, 0);
@@ -1549,7 +1539,6 @@ function shoot(dt) {
 const all = () =>
   band ? [] : [G.jumper, G.bomb, ...G.tiles.slice(0, 3), G.fizz, ...G.socks, G.swatch, ...G.sheep];
 function words3d() {
-  const s = {};
   for (const m of movers) {
     const near = 1 - smooth(0.46, 0.6, Math.abs(u - m.i)),
       o = m.i === 0 ? near : near * clamp((edgeAt(u) - m.c.z - m.d / 2 + 2) / 3);
@@ -1647,7 +1636,7 @@ function draw() {
   if (!band) {
     words3d();
     tagAt();
-    const k = Math.round(u);
+
     plots.forEach((p, i) => {
       const on = Math.abs(u - i) < 0.62;
       if (p._on !== on) {
@@ -1725,8 +1714,7 @@ function hatty(dt) {
   const L = word.letters[7],
     k = word.k,
     wdg = (N.value > 9e8 ? 1 : 0) || word.frac(Math.max(0, N.value - 1)) > 0.69;
-  const y = -L.y * HNsy(),
-    x = L.x * (word.box.w / (word.lw || word.box.w));
+  const y = -L.y * HNsy();
   HT.on += ((wdg ? 1 : 0) - HT.on) * Math.min(1, dt * (wdg ? 5 : 9));
   const g = G.hat.g,
     e = HT.on;
@@ -1971,7 +1959,6 @@ function catHome(o) {
     under(rest, CAT[k][0] * W, CAT[k][1] * H, 0, o);
     o.w0 = CAT[k][2];
   } else {
-    const b = u > k ? -1 : 1;
     o.set(ballP.x - 4.5 * Z * Math.sign(ballP.x || 1), 0, Math.min(ballP.z - 3.5 * Z, edgeAt(u) - 5 * Z));
     o.w0 = 0;
   }
@@ -2097,10 +2084,8 @@ function act(k) {
   }
   if (k === 'jumper') {
     PAT = (PAT + 1) % 4;
-    const K = G.jumper.parts[0].K,
-      a = lin(['#23407c', '#1f7a5c', '#7a2a6a', '#c3281a'][PAT]),
+    const a = lin(['#23407c', '#1f7a5c', '#7a2a6a', '#c3281a'][PAT]),
       n = lin('#23407c'),
-      c = K.C,
       now = new T.Color();
     for (const p of G.jumper.parts)
       for (let i = 0; i < p.K.n; i++) {

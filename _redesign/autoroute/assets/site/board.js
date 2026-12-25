@@ -680,9 +680,7 @@ export function copper(B, probe) {
   for (const p of B.parts) {
     const S = B.spec[p.kind];
     for (const q of S.pins) {
-      const [x, z] = turned(p.r, q[0], q[1]),
-        a = p.r % 2 ? q[3] || q[2] : q[2],
-        b = p.r % 2 ? q[2] : q[3];
+      const [x, z] = turned(p.r, q[0], q[1]);
       if (!q[3]) seg([p.x + x, p.z + z], [p.x + x + 0.001, p.z + z], q[2], KIND.via, 0, 0);
       else pad(p.x + x, p.z + z, p.r % 2 ? q[3] : q[2], p.r % 2 ? q[2] : q[3]);
     }

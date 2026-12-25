@@ -6,6 +6,8 @@ import { boxOfBricks, TYPES, PAINT, T11, print, mulq } from './builds.js';
 import { plastic, heap, plate } from './plastic.js';
 import { noises } from './sound.js';
 import words from './words.js';
+import { loaded } from './faces.js';
+await loaded;
 
 const root = document.documentElement,
   q = new URLSearchParams(location.search),
@@ -267,8 +269,7 @@ vec2 l1=vec2(w.x*.8+w.y*.6,(w.y*.8-w.x*.6)*2.6),l2=vec2(w.x*.7-w.y*.7,(w.y*.7+w.
       return q;
     },
     qa = [0, 0, 0, 1],
-    qb = [0, 0, 0, 1],
-    out = { p: [0, 0, 0], q: [0, 0, 0, 1] };
+    qb = [0, 0, 0, 1];
   // when each brick leaves one build and when it's in the next: the top comes off first, the bottom goes in first
   function plan(A, B) {
     let m = trips.get(A)?.get(B);
@@ -699,7 +700,7 @@ vec2 l1=vec2(w.x*.8+w.y*.6,(w.y*.8-w.x*.6)*2.6),l2=vec2(w.x*.7-w.y*.7,(w.y*.7+w.
     if (b) b.textContent = mended ? 'Build it again' : 'Set it off';
     moved = true;
   };
-  let heapSet = null;
+
   function sortOut() {
     if (fall || trip || Math.abs(u - Math.round(u)) > 0.02) return;
     if (alt) {
@@ -707,7 +708,6 @@ vec2 l1=vec2(w.x*.8+w.y*.6,(w.y*.8-w.x*.6)*2.6),l2=vec2(w.x*.7-w.y*.7,(w.y*.7+w.
       sorting(false);
     } else {
       const i = Math.round(u),
-        S = sets[i],
         Z = sets[5];
       if (i === 5) return;
       alt = { ...Z, groups: [null], G: new Uint8Array(N), box: Z.box };
@@ -825,8 +825,7 @@ vec2 l1=vec2(w.x*.8+w.y*.6,(w.y*.8-w.x*.6)*2.6),l2=vec2(w.x*.7-w.y*.7,(w.y*.7+w.
     return moving;
   }
   function turnTiles() {
-    const f = u - Math.floor(u),
-      i = Math.round(u);
+    const i = Math.round(u);
     if (fall || Math.abs(u - i) > 0.12) return;
     const S = alt || sets[i],
       M = S.mos;
@@ -864,8 +863,7 @@ vec2 l1=vec2(w.x*.8+w.y*.6,(w.y*.8-w.x*.6)*2.6),l2=vec2(w.x*.7-w.y*.7,(w.y*.7+w.
     board: 'READY',
     pose: false,
   };
-  let launch = null,
-    claps = 0;
+  let launch = null;
   function act(dt) {
     state.jump = Math.max(0, state.jump - dt * 1.6);
     state.shock = Math.max(0, state.shock - dt * 0.5);
@@ -1560,7 +1558,6 @@ vec2 l1=vec2(w.x*.8+w.y*.6,(w.y*.8-w.x*.6)*2.6),l2=vec2(w.x*.7-w.y*.7,(w.y*.7+w.
     aimCam(S1);
     look.lens.focus = S1.d - 6;
     const w = Math.max(...[a, b].map((s, n) => (n ? e : 1 - e) * 1)),
-      B = sets[Math.round(u)].box,
       r = Math.max(mix(rad(i), rad(i + 1), e), farK > 0 ? rad(5) : 0, fall ? 78 : 0),
       sc = sun.shadow.camera;
     aim.position.set(S1.c[0], S1.c[1] * 0.8, 2);
@@ -1605,8 +1602,7 @@ vec2 l1=vec2(w.x*.8+w.y*.6,(w.y*.8-w.x*.6)*2.6),l2=vec2(w.x*.7-w.y*.7,(w.y*.7+w.
       o = cam.position,
       qv = [0, 0, 0, 1];
     let best = 1e9,
-      id = -1,
-      side = 1;
+      id = -1;
     for (let i = 0; i < N; i++) {
       if (i === not) continue;
       const k = i * 4,

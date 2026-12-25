@@ -1,0 +1,9 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Baskervville';
+  src: url('/assets/site/type/baskervville.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 111%;
+}

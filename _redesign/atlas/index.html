@@ -37,10 +37,10 @@ layout: null
       <p class="big">{{ t.studio.line | join: " <br>" }}</p>
       <p>{{ t.studio.about }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Set off the volcano</button></p></div>
-    {% if game %}<div class="note game" data-at="game"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="note game" data-at="game">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>
       <p>{{ game.text }} {{ game.when }}.</p>
-      <p class="go"><a href="{{ game.url }}">See the game</a></p></div>{% endif %}
+      <p class="go"><a href="{{ game.link }}">See the game</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
   </section>
   <section class="work" aria-labelledby="h-work">
     <div class="note" data-at="work"><h2 id="h-work">By day</h2>

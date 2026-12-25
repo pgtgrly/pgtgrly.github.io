@@ -8,9 +8,7 @@
   --focus: #1c49b8;
   --code-bg: #1b1815;
   --code-ink: #f0eadd;
-  --body:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', 'Bitstream Charter',
-    Charter, Georgia, serif;
+  --body: 'Goudy Bookletter 1911', Georgia, serif;
   --head: var(--body);
   --head-w: 700;
 }

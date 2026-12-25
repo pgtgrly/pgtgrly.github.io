@@ -8,7 +8,7 @@
   --focus: #b3123a;
   --code-bg: #15181b;
   --code-ink: #eef1ea;
-  --body: 'Helvetica Neue', Helvetica, Arial, 'Nimbus Sans', 'Liberation Sans', sans-serif;
+  --body: 'IBM Plex Sans', Arial, sans-serif;
   --head: var(--body);
   --head-w: 700;
 }

@@ -3,3 +3,5 @@ early: js
 theme_color: "#030607"
 og_alt: "A breakfast table caught by a flash: a cat in mid-air, milk standing up out of its bowl, and drops of water, milk and juice that line up as PRANAV GARG."
 pair: 37 # which of the game’s word pairs it shows
+apps: soak # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [sora.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

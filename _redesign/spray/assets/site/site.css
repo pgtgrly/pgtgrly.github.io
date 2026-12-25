@@ -9,10 +9,8 @@
   --code-bg: #1d1b22;
   --code-ink: #f3ead8;
   --round: 0px;
-  --body: 'Avenir Next', Avenir, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --head:
-    'Avenir Next Condensed', 'Bahnschrift SemiCondensed', 'Roboto Condensed', 'Arial Narrow',
-    'Liberation Sans Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --body: 'Archivo Narrow', Arial, sans-serif;
+  --head: 'Sedgwick Ave Display', Arial, sans-serif;
   --head-w: 800;
 }
 .js-only {

@@ -208,7 +208,6 @@ function measure() {
 const base = () => {
   const i = clamp(Math.floor(pos), 0, N - 2),
     f = pos - i,
-    e = 1.9,
     k = smooth(0.13, 0.87, f);
   return roads[i](k);
 };
@@ -426,7 +425,7 @@ function draw() {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.disable(gl.BLEND);
-  const css = z / V;
+
   G.use({
     uSize: [SW, SH],
     uC: [cx, cy],

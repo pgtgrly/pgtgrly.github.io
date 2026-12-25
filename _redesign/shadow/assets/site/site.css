@@ -8,7 +8,7 @@
   --focus: #fff;
   --code-bg: #0d0402;
   --code-ink: #ffdfae;
-  --body: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Noto Serif', serif;
+  --body: 'Vesper Libre', Georgia, serif;
   --head: var(--body);
   --head-w: 700;
 }

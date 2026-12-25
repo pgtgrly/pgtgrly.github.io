@@ -8,7 +8,7 @@
   --focus: #ffd257;
   --code-bg: #161c22;
   --code-ink: #f1efe8;
-  --body: 'Avenir Next', Avenir, 'Source Sans 3', 'Segoe UI', Carlito, system-ui, sans-serif;
+  --body: 'Atkinson Hyperlegible', Arial, sans-serif;
   --head: var(--body);
   --head-w: 600;
 }

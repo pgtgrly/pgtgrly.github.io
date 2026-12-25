@@ -243,7 +243,7 @@ export class Soup {
   }
   run(dt, stir) {
     this.t += dt;
-    const L = this;
+
     this.left -= this.blown || this.lit ? 0 : dt / 26;
     if (this.left <= 0 && !this.lit && !this.blown) {
       this.left = 0;

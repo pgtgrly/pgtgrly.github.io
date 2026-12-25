@@ -24,7 +24,9 @@ layout: null
     {%- assign g = t.studio.line[0] | remove: "." | split: " " %}
     <div class="cave" data-shaft=".88"><p class="big"><span data-word="{{ g[0] | upcase }}" data-name="small" data-stuff="ice">{{ g[0] }}</span> <span data-word="{{ g | shift | join: ' ' | upcase }}" data-name="games" data-stuff="ice">{{ g | shift | join: " " }}.</span></p><div class="bomb" data-spot="bomb"></div><div class="tiles" data-spot="tiles"></div><div class="fizz" data-spot="fizz"></div></div>
     <div class="copy"><div><h2 id="h-s">{{ t.studio.name }}</h2><p>{{ t.studio.about }} {{ t.studio.line[1] }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="moves" data-fuse>Light the fuse</button></p></div>
-    <div><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} <a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p><p class="go moves"><button type="button" data-take="cat">Take CAT now</button><button type="button" data-take="cater">Wait for CATER</button></p></div></div>
+    {% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      {% if game_now %}<p class="go moves" data-featured><button type="button" data-take="cat">Take {{ game_now }} now</button><button type="button" data-take="cater">Wait for {{ game_later }}</button></p>{% endif %}</div>{% endif %}</div>
   </section>
   <section class="room talks" aria-labelledby="h-t">
     <div class="cave" data-shaft=".80"><h2 id="h-t" class="big"><span data-word="TALKS" data-name="talks" data-stuff="wood">Talks</span></h2></div>

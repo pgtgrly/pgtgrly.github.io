@@ -41,7 +41,7 @@ export class Talks extends Scene {
     }
   }
   paint(x) {
-    const { w, h, fy, s, tall } = this;
+    const { w, fy, s, tall } = this;
     this.floor(x, fy, { boards: tall ? 6 : 10 });
     const p = new Path2D(); // skirting board, and a few bricks showing through the plaster
     for (const [a, b] of [
@@ -305,7 +305,7 @@ export class Talks extends Scene {
     this.show.sound('shut');
   }
   *hoist(S) {
-    const { s, side } = this,
+    const { s } = this,
       a = this.anv;
     if (a.on !== 'rope') {
       a.on = 'rope';
@@ -511,7 +511,7 @@ export class Talks extends Scene {
   }
   // the rope is cut and nothing happens, so the one who cut it goes to see why
   *stuckBit(S, V) {
-    const { side, s } = this;
+    const { side } = this;
     yield* wait(0.55);
     S.to('stand', 0.15, 'out');
     this.dotted = 1;
@@ -658,7 +658,7 @@ export class Talks extends Scene {
     this.tally(x, this.tall ? 15 : this.h * 0.215, this.tall ? 0.7 : 0.9, 5);
   }
   behind(x) {
-    const { s, fy, dw, dh, cx, L, side } = this,
+    const { s, fy, dw, dh, cx, L } = this,
       a = this.anv;
     this.two((q, K, Lt) => {
       this.dx.forEach((X, i) =>
@@ -832,7 +832,6 @@ export class Talks extends Scene {
     });
   }
   actors(x) {
-    const a = this.anv;
     for (const c of [this.V, this.S]) {
       if (!c || !c.vis) continue;
       x.save();
@@ -882,7 +881,7 @@ export class Talks extends Scene {
     this.pose();
     this.o = [0, 0.8, 0];
     this.want = [0, 0.8, 0];
-    const { S, V, s } = this;
+    const { S, V } = this;
     V.x = this.cx - this.L * 0.3;
     V.set('tip1');
     V.y = this.ground(V.x);

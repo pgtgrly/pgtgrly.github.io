@@ -1,5 +1,8 @@
 kit: true
 theme_color: "#0b0d10"
 og_alt: "PRANAV GARG drawn as one looping line of white rice flour on wet black stone at night, filled with coloured powder and lit by oil lamps."
-modules: [start, kolam, knot, flour, floor, things, yard, creatures, sound]
+modules: [start, kolam, thread, knot, flour, floor, things, yard, creatures, sound]
 powders: { white: Rice flour, yellow: Turmeric, red: Vermilion, pink: Pink, blue: Indigo, green: Leaf }
+pair: 42 # which of the game’s word pairs it shows
+apps: dots # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [catamaran.woff2, arima.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

@@ -437,8 +437,7 @@ export function rounded(pts, n = 5) {
       e = [p[0] + ((c[0] - p[0]) / lc) * r, p[1] + ((c[1] - p[1]) / lc) * r];
     for (let k = 0; k <= n; k++) {
       const t = k / n,
-        q = 1 - t,
-        w = 0.586;
+        q = 1 - t;
       const d = q * q + 2 * q * t * 0.707 + t * t;
       out.push([
         (q * q * s[0] + 1.414 * q * t * p[0] + t * t * e[0]) / d,
@@ -491,8 +490,6 @@ export function plan(ch, W, H, t) {
   if (ch === 'A' || ch === 'V') {
     const a = t * 0.5,
       th = t * 1.1,
-      z = ch === 'A' ? 1 : -1,
-      y = (v) => (ch === 'A' ? v : H - v),
       L = (v) => (W / 2 - a) * (1 - v / H) + th,
       c0 = H * 0.64,
       c1 = c0 + t * 0.86,

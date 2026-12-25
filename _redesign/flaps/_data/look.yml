@@ -2,3 +2,5 @@ kit: true
 theme_color: "#f4b4ad"
 og_alt: "A wall of split-flap cards in low sun, seen from the side, with the name Pranav Garg standing out of it in wine-red letters on pink."
 pair: 29 # which of the game’s word pairs it shows
+apps: roll # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [barlow-condensed-400.woff2, barlow-condensed-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

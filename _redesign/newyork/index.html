@@ -25,9 +25,10 @@ layout: null
       <p class="lede">{{ t.studio.line | join: " " }}</p>
       <p>{{ t.studio.about }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}<h3>{{ game.name }}</h3>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
-      <p class="go"><a href="{{ game.url }}">See {{ game.name }}</a><button type="button" data-light>Light the fuse</button></p>{% endif %}
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p class="go" data-featured><button type="button" data-light>Light the fuse</button></p>{% endif %}
     </div>
   </section>
   <section class="stop" data-stop="talks" aria-labelledby="h-talks">

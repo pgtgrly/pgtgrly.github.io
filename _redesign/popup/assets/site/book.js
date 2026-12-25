@@ -7,6 +7,8 @@ import { Look, stuff } from './kit/look.js';
 import { SPREADS } from './spreads.js';
 import { drawMark } from './kit/studio.js';
 import { page, card, strip, smoothed } from './paper.js';
+import { loaded } from './faces.js';
+await loaded;
 
 const root = document.documentElement,
   canvas = document.querySelector('.book'),
@@ -307,7 +309,7 @@ export function start() {
       out();
     }
   }
-  let mid = null;
+
   const printed = new Map(); // each spread is printed once, on one wide sheet, then cut in two
   function print(i, side, P) {
     const key = i + ':' + side + ':' + version;
@@ -691,12 +693,8 @@ export function start() {
     cam.position.copy(aim).addScaledVector(dir, D0);
     return D0;
   };
-  const ease = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2),
-    setPage = (o, a, y) => {
-      o.g.matrix.makeRotationZ(a);
-      o.g.matrix.setPosition(Math.sin(a) * 0, y, 0);
-    };
-  const G = new T.Matrix4();
+  const ease = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2);
+
   function tick(dt, blind) {
     t += dt;
     look.time = t;

@@ -391,8 +391,8 @@ export class Crew {
   #watchMoths() {
     const { fetch, ship, w } = this;
     const tall = w.narrow;
-    fetch.group.position.set(ship.table.x + (tall ? 0.55 : 0.5), ship.table.y, tall ? 1.02 : -0.78);
-    fetch.group.scale.setScalar(tall ? 0.6 : 0.56);
+    fetch.group.position.set(ship.table.x + (tall ? 0.62 : 0.5), ship.table.y, tall ? 1.08 : -0.78);
+    fetch.group.scale.setScalar(tall ? 0.4 : 0.56);
     fetch.group.rotation.y = Math.PI - 0.25;
     if (!this.for.fetch) fetch.pose('sit');
     towards(fetch, w.grow.lure);

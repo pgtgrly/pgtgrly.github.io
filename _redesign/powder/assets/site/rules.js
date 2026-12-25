@@ -1,8 +1,43 @@
 // What a grain is and what it does. Every cell of the page holds one grain: r what it is, g its own shade, b how long it has left
 // (or how long it will burn), a something it carries (which way a liquid is running, the colour of sand, how tall a plant may grow).
 // Heavier things have bigger numbers, so "who sinks" is just a comparison.
-export const M = { air: 0, fire: 1, steam: 2, smoke: 3, oil: 4, melt: 5, water: 6, acid: 7, lava: 8, ash: 9, snow: 10, seed: 11, powder: 12, sand: 13, gold: 14, rubble: 15, scrap: 16, rock: 17, wood: 18, ice: 19, glass: 20, wax: 21, plant: 22, petal: 23, stone: 24, iron: 25, charge: 26, drift: 27, pack: 28, spout: 29, bone: 30, drain: 31 };
-const DEF = Object.entries(M).map(([k, v]) => `const uint ${k.toUpperCase()}=${v}u;`).join('');
+export const M = {
+  air: 0,
+  fire: 1,
+  steam: 2,
+  smoke: 3,
+  oil: 4,
+  melt: 5,
+  water: 6,
+  acid: 7,
+  lava: 8,
+  ash: 9,
+  snow: 10,
+  seed: 11,
+  powder: 12,
+  sand: 13,
+  gold: 14,
+  rubble: 15,
+  scrap: 16,
+  rock: 17,
+  wood: 18,
+  ice: 19,
+  glass: 20,
+  wax: 21,
+  plant: 22,
+  petal: 23,
+  stone: 24,
+  iron: 25,
+  charge: 26,
+  drift: 27,
+  pack: 28,
+  spout: 29,
+  bone: 30,
+  drain: 31,
+};
+const DEF = Object.entries(M)
+  .map(([k, v]) => `const uint ${k.toUpperCase()}=${v}u;`)
+  .join('');
 
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp usampler2D; precision highp sampler2D;
@@ -12,7 +47,9 @@ vec3 rnd(ivec2 p,int t){ return vec3(pcg(uvec3(p,t)))*2.3283064e-10; }
 `;
 
 // Movement. The page is cut into blocks of four cells; each block only ever swaps its own grains, so nothing is lost or made.
-export const MOVE = HEAD + `
+export const MOVE =
+  HEAD +
+  `
 uniform usampler2D uS; uniform ivec2 uOff; uniform int uT, uNw, uNt; uniform ivec4 uReg; uniform vec2 uG; uniform vec4 uW[4], uWd[4], uTile[6]; out uvec4 o;
 float dens(uvec4 s, bool wind){ if(s.r==AIR) return 3.5; if(s.r<=SMOKE) return wind?4.2:float(s.r); if(s.r==ASH) return 4.4; if(s.r==SNOW) return 4.7; if(s.r==SEED) return 5.5; return float(s.r); }
 bool loose(uvec4 s){ return s.r<ROCK; } bool runny(uvec4 s){ return s.r>=OIL&&s.r<=LAVA; }
@@ -44,7 +81,9 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy), b0=((p+uOff)/2)*2-uOff, q=p-b0; uve
   s[ix.x]=A; s[ix.y]=B; s[ix.z]=C; s[ix.w]=D; o=s[q.x+2*q.y]; }`;
 
 // What grains do to each other: burning, melting, freezing, growing, dissolving, healing. Also the visitor's hand.
-export const CHEM = HEAD + `
+export const CHEM =
+  HEAD +
+  `
 uniform usampler2D uS, uH; uniform int uT, uNb, uNt; uniform ivec4 uReg; uniform float uGrow[8]; uniform vec4 uB[10], uBp[10], uTile[6]; uniform float uLevel; uniform ivec2 uMix[32]; out uvec4 o;
 bool hotty(uvec4 s){ return s.r==FIRE||s.r==LAVA||(s.b>0u&&(s.r==WOOD||s.r==OIL||s.r==PLANT||s.r==PETAL)); }
 uvec4 mk(uint id, vec3 r, float hue){ uint g=uint(r.x*255.), b=0u, a=0u; if(id==FIRE) b=26u+uint(r.y*60.); else if(id==STEAM) b=110u+uint(r.y*140.); else if(id==SMOKE) b=60u+uint(r.y*150.); else if(id==SAND||id==SEED) a=uint(clamp(hue+r.z*10.,0.,255.)); else if(id>=OIL&&id<=LAVA) a=uint(r.z*2.)|(uint(hue)<<1u); return uvec4(id,g,b,a); }

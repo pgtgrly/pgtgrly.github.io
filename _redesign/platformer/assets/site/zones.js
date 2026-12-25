@@ -6,17 +6,15 @@ import { stuff } from './kit/look.js';
 import { Drawing, width, LINE, GREY, RED, GOLD, ORANGE, U } from './pen.js';
 import './route.js';
 import words from './words.js';
+import { font, loaded } from './faces.js';
+await loaded;
 
 const { sin, cos, abs, max, min, hypot, PI, floor } = Math,
   smooth = (k) => ((k = clamp(k)), k * k * (3 - 2 * k));
 export function addZones(L, D, scene, { tall, soft }) {
   const { art, ledge, zone, boxed, zones } = L,
     P = (d, p) => (tall ? p : d),
-    r0 = rng(77),
-    late = (f) => {
-      const o = new T.Object3D();
-      return o;
-    };
+    r0 = rng(77);
   const topOf = (x0, x1, y) => [
     [x0, y],
     [x1, y],
@@ -88,8 +86,7 @@ export function addZones(L, D, scene, { tall, soft }) {
       ),
       knots = new Many(ball(0.085, 8, 6), rope.mesh.material, 90);
     scene.add(rope.mesh, knots.mesh);
-    const paperM = D.paper([0.96, 0.95, 0.915], { pat: 1, cell: 0.07 }),
-      shapes = [];
+    const paperM = D.paper([0.96, 0.95, 0.915], { pat: 1, cell: 0.07 });
     boxed(z, '.b-bio', P(cx - 11.6, cx - 5.45), P(Y0 + 2.5, Y0 + 2.6), P(23.4, 11.3), {
       fs: P(60, 55),
       lh: P(4.5, 4.15),
@@ -522,7 +519,7 @@ export function addZones(L, D, scene, { tall, soft }) {
         p.walk(e1, l, 5).do('stomp', 1.0, { f: 1 }).walk(e0, l, 5).mark('end').walk(l.x1, l);
       }
     };
-    const T0 = Y0;
+
     z.exitY = P(1.65, 0);
     L.K1 = () => {
       const l = rows[rows.length - 1]?.led;
@@ -778,7 +775,6 @@ export function addZones(L, D, scene, { tall, soft }) {
     z.marks2 = (m, G) => {
       m.z = zt + 0.01;
       if (phase === 'fuse') {
-        const p = clamp(pt / 1.25);
         for (let i = 0; i < 9; i++) {
           const a = noise(i * 7.1, D.t * 14, 0) * TAU,
             l = 0.5 + 1.2 * abs(noise(i, D.t * 11, 3));
@@ -1059,7 +1055,7 @@ export function addZones(L, D, scene, { tall, soft }) {
           rr(-a / 2, -a / 2, a, a * 0.97, a * 0.2);
           x.fill();
           x.fillStyle = '#14234a';
-          x.font = `800 ${a * 0.66}px "Avenir Next", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif`;
+          x.font = font(a * 0.66, 800, body);
           x.fillText(t.c, 0, a * 0.02);
           x.restore();
         });
@@ -1489,12 +1485,11 @@ export function addZones(L, D, scene, { tall, soft }) {
       };
       m.customProgramCacheKey = () => 'lightbox';
     }
-    const lits = [0, 0, 0],
-      hues = [
-        [0.03, 0.22, 0.3],
-        [0.24, 0.05, 0.2],
-        [0.33, 0.06, 0.03],
-      ];
+    const hues = [
+      [0.03, 0.22, 0.3],
+      [0.24, 0.05, 0.2],
+      [0.33, 0.06, 0.03],
+    ];
     const frameG = (() => {
       const q = new T.Shape(),
         w = S / 2,

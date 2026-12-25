@@ -99,7 +99,7 @@ function sheet(x) {
     x.strokeRect(a + 12, b + 12, w - 24, h - 24);
     x.fillStyle = '#fdf3d6';
     let s = 104;
-    const t = words.studio?.next?.name || '';
+    const t = words.studio?.apps?.[0]?.name || '';
     do x.font = `700 ${(s -= 3)}px Croupier, Georgia, serif`;
     while (x.measureText(t).width > w - 90 && s > 20);
     x.fillText(t, a + w / 2, b + h / 2 + s * 0.34);

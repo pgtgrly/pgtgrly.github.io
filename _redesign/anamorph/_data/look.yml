@@ -1,3 +1,6 @@
 kit: true
 theme_color: "#d9d2c6"
 og_alt: "Pranav Garg in huge letters, made of ladders, kites, lamps, fish and chairs that hang on threads in a sunlit gallery."
+pair: 4 # which of the game’s word pairs it shows
+apps: spin # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [hanken-grotesk.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

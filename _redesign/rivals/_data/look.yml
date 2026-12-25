@@ -1,3 +1,5 @@
 theme_color: "#000000"
 og_alt: "Pranav Garg in tall poster letters, cut in half by the line between a white page and a black page, with a black cat standing on the line and a white cat standing upside down beneath it."
 pair: 0 # which of the game’s word pairs it shows
+apps: flip # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [rivals-400.woff2, league-spartan.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

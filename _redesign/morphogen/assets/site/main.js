@@ -134,8 +134,7 @@ if (r) {
     slow = 0,
     n = 0,
     shake = 0,
-    now = acts[0],
-    sent = 0;
+    now = acts[0];
 
   /* ---------- hire an animal ---------- */
   function hire(c) {

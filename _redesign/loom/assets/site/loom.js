@@ -686,7 +686,6 @@ function begin() {
       const o = beat.p;
       beat.p = Math.min(1, beat.p + dt / beat.len);
       const p = beat.p,
-        S = phone ? 0.7 : 1,
         rest = side + (phone ? 84 : 176),
         a = shut.dir > 0 ? rest : W - rest,
         z = W - a;
@@ -844,8 +843,7 @@ function begin() {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       bits.forEach((b, i) => {
-        const k = smooth(0, 0.15, b.a) * smooth(b.life, b.life * 0.6, b.a),
-          h = b.hot ? 2 : 1;
+        const k = smooth(0, 0.15, b.a) * smooth(b.life, b.life * 0.6, b.a);
         arr.set(
           [
             b.x,

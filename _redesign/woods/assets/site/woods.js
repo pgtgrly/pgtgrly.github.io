@@ -23,6 +23,8 @@ import {
   stoneAt,
   CAPS,
 } from './plant.js';
+import { font, loaded } from './faces.js';
+await loaded;
 const $ = (s, e = document) => e.querySelector(s),
   root = document.documentElement,
   canvas = $('.view'),
@@ -682,7 +684,7 @@ function begin() {
     x.fillStyle = '#000';
     x.fillRect(0, 0, 640, 128);
     x.fillStyle = '#fff';
-    x.font = '900 100px "Arial Rounded MT Bold", "Avenir Next", "Segoe UI", system-ui, sans-serif';
+    x.font = font(100, 700);
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     'CATER'.split('').forEach((l, i) => x.fillText(l, i * 128 + 64, 70));
@@ -1299,8 +1301,7 @@ function begin() {
           0.2 * (1 - q) * smooth(0, 0.1, q),
         );
       }
-    const showing = b ? (t < 5.0 ? 0 : 5) : S.spelt,
-      F = V[2].fr;
+    const F = V[2].fr;
     if (b) {
       const c = [0, 1, 2].map(
           (i) => PF.at[i] + F.F[i] * 0.03 + F.U[i] * (tall ? 0.17 : 0.185) + F.R[i] * (tall ? 0.02 : 0.045),
@@ -1796,7 +1797,7 @@ function begin() {
     wake = () => {
       if (!run && ready && pin == null && !still) run = requestAnimationFrame(loop);
     };
-  let ly = 0;
+
   const point = (e, down) => {
     const x = e.clientX / vw,
       y = 1 - e.clientY / vh,

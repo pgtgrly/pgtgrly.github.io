@@ -8,8 +8,8 @@
   --focus: #ffe2a6;
   --code-bg: #0e0805;
   --code-ink: #f4e8d0;
-  --body: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --head: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --body: 'Baskervville', Georgia, serif;
+  --head: var(--body);
   --head-w: 600;
   --gold: #f0c264;
 }

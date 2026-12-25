@@ -3,6 +3,8 @@ import { Water } from './water.js';
 import { Sheet, letters, span, SUMI, INDIGO, VERM, GOLD, PINE, ink, clamp, mix, TAU } from './paint.js';
 import * as P from './pictures.js';
 import { rng } from './brush.js';
+import { body, loaded } from './faces.js';
+await loaded;
 const $ = (s, e = document) => e.querySelector(s),
   $$ = (s, e = document) => [...e.querySelectorAll(s)],
   root = document.documentElement,
@@ -165,7 +167,7 @@ export async function start(fonts) {
         } else {
           const g = get(bare ? 'bare' : 'ink');
           g.fillStyle = bare ? '#fff' : col;
-          g.font = `${cs.fontWeight} ${size}px Brush, "Iowan Old Style", Palatino, serif`;
+          g.font = `${cs.fontWeight} ${size}px Brush, ${body}`;
           g.fillText(m[0], b.left, y);
           if (bare) {
             g.lineWidth = 0.7;
@@ -222,12 +224,7 @@ export async function start(fonts) {
   };
 
   // ---- the sheets
-  const at = (n, k) => {
-    const b = $(n)?.getBoundingClientRect();
-    return b && b.width
-      ? b
-      : { left: W * 0.1, right: W * 0.6, top: H * 0.2, bottom: H * 0.5, width: W * 0.5, height: H * 0.3 };
-  };
+
   const SCENES = band
     ? [bandScene()]
     : [
@@ -1452,7 +1449,6 @@ export async function start(fonts) {
   let raf = 0,
     was = 0,
     slow = 0,
-    quickly = 0,
     seen = true;
   const busy = () => !document.hidden && seen;
   const loop = (now) => {
@@ -1527,12 +1523,7 @@ export async function start(fonts) {
     });
   theme();
   root.classList.add('ready');
-  const settle = (n, f = 0.033) => {
-    for (let i = 0; i < n; i++) {
-      advance(f);
-      draw(f);
-    }
-  };
+
   const show = (u, warm = 20) => {
     const i = Math.floor(u),
       f = u - i;

@@ -1,0 +1,17 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Zilla Slab';
+  src: url('/assets/site/type/zilla-slab-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 109%;
+}
+@font-face {
+  font-family: 'Zilla Slab';
+  src: url('/assets/site/type/zilla-slab-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 109%;
+}

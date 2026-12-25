@@ -1,0 +1,33 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Zen Old Mincho';
+  src: url('/assets/site/type/zen-old-mincho-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 113%;
+}
+@font-face {
+  font-family: 'Zen Old Mincho';
+  src: url('/assets/site/type/zen-old-mincho-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 113%;
+}
+/* Brush was drawn for this design; _src/ has the drawing */
+@font-face {
+  font-family: 'Brush';
+  src: url('/assets/site/type/brush-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Brush was drawn for this design; _src/ has the drawing */
+@font-face {
+  font-family: 'Brush';
+  src: url('/assets/site/type/brush-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

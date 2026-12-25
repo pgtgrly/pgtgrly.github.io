@@ -4,7 +4,7 @@ import { smooth } from '../kit/shape.js';
 import { F } from './plan.js';
 
 export function fun(town) {
-  const { L, scene, lifts, letters, homes, still } = town,
+  const { L, lifts, homes, still } = town,
     any = Math.random,
     say = (town.sound = sounds(town)),
     A = V(),

@@ -8,8 +8,7 @@ import { F, ROAD, WORDS } from './plan.js';
 
 const say = (w) => WORDS.indexOf(w);
 export function* places(town) {
-  const { L, H, home, plant, washing, board, pole, tank, lamps, scene, r, spots: sp } = town,
-    S1 = L.z[5][1],
+  const { L, H, home, plant, washing, board, pole, lamps, scene, r, spots: sp } = town,
     cyl = can(1, 1, 1, 14),
     dome = ball(1, 18, 12),
     wood = '#7a4b2a';

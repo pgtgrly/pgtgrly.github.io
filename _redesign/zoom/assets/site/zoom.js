@@ -218,7 +218,6 @@ function begin() {
     W = [];
   const want = (i) => W[i] || (W[i] = make(src[i]));
   let noise,
-    area,
     fibre,
     tName,
     tWord,
@@ -864,8 +863,7 @@ function begin() {
     tell = () => {
       if (!much) return;
       const v = cam(z);
-      let m = plan[0].rest.z / v.c.z,
-        i = v.g;
+      let m = plan[0].rest.z / v.c.z;
       const lap0 = Math.floor(z / N) * N;
       for (let g = lap0 + 1; g <= v.g; g++) m /= plan[mod(g)].at[3];
       const r =
@@ -893,20 +891,10 @@ function begin() {
     held = null,
     pin = pinned0;
   const ease = (q) => {
-      const g = Math.floor(q),
-        f = q - g;
-      return g + mix(f, smooth(0.06, 0.94, f), 0.82);
-    },
-    back = (v) => {
-      let a = Math.floor(v),
-        lo = a,
-        hi = a + 1;
-      for (let i = 0; i < 24; i++) {
-        const m = (lo + hi) / 2;
-        ease(m) < v ? (lo = m) : (hi = m);
-      }
-      return lo;
-    };
+    const g = Math.floor(q),
+      f = q - g;
+    return g + mix(f, smooth(0.06, 0.94, f), 0.82);
+  };
   const place = () => {
       if (band) return;
       step = innerHeight * 1.5;

@@ -2,3 +2,5 @@ kit: true
 theme_color: "#ff4a87"
 og_alt: "A leopard lying along the edge of a bright pink page, looking at you. The name Pranav Garg has grown in the spots on its side."
 pair: 49 # which of the game’s word pairs it shows
+apps: dots # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [rubik.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

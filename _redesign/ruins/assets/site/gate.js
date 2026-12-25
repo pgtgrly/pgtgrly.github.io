@@ -142,7 +142,7 @@ export function gate(bag, w, r = rng(5)) {
       if (G.holes[i])
         b.put('gold', plate([...to(h)].reverse(), 0.5, [to(G.holes[i])], 0.05).translate(0, 0, 0.26));
     });
-    const m = 0.5;
+
     b.put(
       'shard',
       at(box((l.e.wide + 3) * l.k, NAME.h + 2.4, 0.2), l.x + (l.e.wide / 2) * l.k, l.y + l.k * 5, -1.05),

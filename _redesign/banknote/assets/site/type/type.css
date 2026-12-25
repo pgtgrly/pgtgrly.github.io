@@ -1,0 +1,25 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Old Standard TT';
+  src: url('/assets/site/type/old-standard-tt-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 106%;
+}
+@font-face {
+  font-family: 'Old Standard TT';
+  src: url('/assets/site/type/old-standard-tt-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 106%;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  src: url('/assets/site/type/bodoni-moda.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 105%;
+}

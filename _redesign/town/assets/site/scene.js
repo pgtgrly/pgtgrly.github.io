@@ -837,7 +837,6 @@ window.photograph = (v, warm = 20) => {
   return [look.tris, look.calls];
 };
 addEventListener('resize', () => {
-  const y = scrollY;
   fit();
   if (ready && still) later();
   else if (ready) tick(0.001);

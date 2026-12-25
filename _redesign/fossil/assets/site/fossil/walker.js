@@ -112,7 +112,6 @@ const X = V(),
   Y = V(),
   Z = V(),
   M = new T.Matrix4(),
-  B = new T.Matrix4(),
   S = V(),
   C = V();
 const lay = (many, p, along, up, sx, sy, sz) => {
@@ -238,8 +237,7 @@ export class Walker {
     const W = (f, l, z, out = V()) => out.set(o.x + c * f - s * l, o.y + s * f + c * l, z);
     const n = NB + NN + NT,
       P = this.pts,
-      U = this.ups,
-      sway = clock * 5;
+      U = this.ups;
     const lieUp = V(-s * side, c * side, 0.16),
       gait = on ? (this.d / (L * 0.235)) * TAU : 0;
     // the backbone: 0 is the hip, positive goes to the head
@@ -344,7 +342,6 @@ export class Walker {
     // legs
     const l1 = L * 0.155,
       l2 = L * 0.165,
-      l3 = L * 0.092,
       k = smooth(0, 1, clamp(e * 1.35));
     for (let j = 0; j < 2; j++) {
       const q = j ? 1 : -1,

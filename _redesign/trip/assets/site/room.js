@@ -105,12 +105,10 @@ export const PLAN = (tall) =>
 
 export function furnish(tall) {
   const plan = PLAN(tall),
-    M = { plain: [], wood: [], gloss: [] },
     things = {},
     add = (name, mat, g) => ((things[name] ||= {})[mat] ||= []).push(g),
     room = (mat, g) => add('room', mat, g);
-  const CREAM = '#e9e2cf',
-    WHITE = '#efe9da',
+  const WHITE = '#efe9da',
     BRASS = '#b98a3e';
   // the lettering decides where the lines on the wall run, so it comes first
   const F = field(plan.rows, { x0: -2.9, x1: 2.9, y0: 0.4, y1: 3.1, k: 150 }),

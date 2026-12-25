@@ -560,7 +560,6 @@ export function barley(r, h, turns = 6) {
   const n = 120,
     s = 28,
     P = [],
-    N = [],
     I = [];
   for (let i = 0; i <= n; i++) {
     const y = i / n,

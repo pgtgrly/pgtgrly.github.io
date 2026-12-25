@@ -8,8 +8,7 @@
   --focus: #b3200f;
   --code-bg: #1d1712;
   --code-ink: #f1e6cd;
-  --body:
-    'Gill Sans', 'Gill Sans Nova', 'Gill Sans MT', Cabin, 'Trebuchet MS', 'Lato', 'Segoe UI', sans-serif;
+  --body: 'Bricolage Grotesque', 'Trebuchet MS', sans-serif;
   --head: var(--body);
   --head-w: 600;
 }

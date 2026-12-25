@@ -11,7 +11,7 @@ export function greys(section, said) {
     T,
     box,
     g;
-  const lens = { x: -1, y: 0, on: 0 };
+
   const plate = new Plate(section, {
     busy: () => gone !== want,
     lay(p) {
@@ -22,7 +22,6 @@ export function greys(section, said) {
         lead: 1.5,
       });
       const slim = p.slim,
-        n = word.length,
         fat = 0.27,
         W = T.box.w + fat,
         sx = box[2] / W,

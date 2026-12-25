@@ -1,37 +1,876 @@
 /* A courtyard floor before dawn. Words are written on wet black stone in rice paste, on brass and on a plantain leaf. */
-:root { --bg: #101215; --ink: #f7f0e1; --link: #ffc65c; --tint: #1c1f23; --line: #4c4a45; --focus: #ffc65c; --code-bg: #1c1f23; --code-ink: #f7f0e1; --body: Optima, "Gill Sans Nova", "Gill Sans", "Gill Sans MT", Candara, "Noto Sans", "Segoe UI", sans-serif; --head: Optima, "Gill Sans Nova", "Gill Sans", "Gill Sans MT", Candara, "Noto Sans", "Segoe UI", sans-serif; --head-w: 600; }
-.front { margin: 0; background: #101215; color: var(--ink); font: 400 clamp(1.06rem, 1.35vw, 1.4rem)/1.5 var(--body); touch-action: pan-y; }
-.front a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: .07em; text-decoration-color: #ffb43c; } .front a:hover { text-decoration-thickness: .16em; } .front :focus-visible { outline: 3px solid #ffc65c; outline-offset: 5px; border-radius: 3px; }
-.front button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline dotted #ffb43c .1em; text-underline-offset: .24em; } .front button:hover { text-decoration-style: solid; } .front button[aria-pressed=true] { text-decoration: underline solid #ffb43c .16em; }
-.front h2, .front p, .front ul { margin: 0; } .front ul { padding: 0; list-style: none; } .front h2 { font: 600 clamp(2.5rem, 5vw, 5rem)/1.04 var(--head); letter-spacing: -.012em; text-wrap: balance; } .big { font-size: clamp(1.45rem, 2.35vw, 2.4rem); line-height: 1.24; text-wrap: balance; }
-.live { display: none !important; } .js .live { display: revert !important; } .js .live[hidden] { display: none !important; } .js .go.live { display: flex !important; }
-.floor { position: fixed; z-index: 0; inset: 0; width: 100%; height: 100vh; height: 100lvh; display: none; pointer-events: none; } .js .floor { display: block; } .floor.wait { opacity: 0; }
-.yard { position: relative; z-index: 1; box-sizing: border-box; min-height: 112vh; padding: 8vh clamp(1.3rem, 5vw, 6rem); display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 5vw; align-items: center; }
-.say { display: grid; gap: 1.15rem; justify-items: start; min-width: 0; max-width: 38rem; } .say.wide { grid-column: 1 / -1; } .go, .tools { display: flex; flex-wrap: wrap; gap: .5rem 1.8rem; } .go a, .go button, .tools button { padding: .35rem 0; }
-.top { display: block; min-height: 100vh; min-height: 100svh; padding-top: 0; padding-bottom: 1rem; }
-.front .nav { position: absolute; left: clamp(1.3rem, 5vw, 6rem); right: 1rem; top: 1.1rem; display: flex; gap: .2rem 1.7rem; flex-wrap: wrap; } .front .nav a, .front .nav button { padding: .3rem 0; }
-.name { margin: 0; } .js .name { box-sizing: content-box; padding: 74px 0 0; height: var(--name-h, 50vh); } .js .name span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.front:not(.x) .name { font: 600 clamp(2rem, 5vw, 4rem)/1 var(--head); } html:not(.js) .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } html:not(.js) .top .plain { padding: 6.5rem 0 1rem; max-width: 62rem; margin: auto; } html:not(.js) .top { min-height: 0; padding-bottom: 12vh; } html:not(.js) .yard { min-height: 0; padding-block: 9vh; } .top .big { font-size: clamp(1.35rem, 2vw, 2.1rem); } .top .say { max-width: none; margin: .9rem auto 0; justify-items: center; text-align: center; gap: .55rem; } .top .go { justify-content: center; }
-.js .plain { display: none; } .plain svg { display: block; width: 100%; height: auto; }
+:root {
+  --bg: #101215;
+  --ink: #f7f0e1;
+  --link: #ffc65c;
+  --tint: #1c1f23;
+  --line: #4c4a45;
+  --focus: #ffc65c;
+  --code-bg: #1c1f23;
+  --code-ink: #f7f0e1;
+  --body: 'Catamaran', 'Trebuchet MS', sans-serif;
+  --head: 'Arima', 'Trebuchet MS', sans-serif;
+  --head-w: 600;
+}
+.front {
+  margin: 0;
+  background: #101215;
+  color: var(--ink);
+  font: 400 clamp(1.06rem, 1.35vw, 1.4rem)/1.5 var(--body);
+  touch-action: pan-y;
+}
+.front a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 0.07em;
+  text-decoration-color: #ffb43c;
+}
+.front a:hover {
+  text-decoration-thickness: 0.16em;
+}
+.front :focus-visible {
+  outline: 3px solid #ffc65c;
+  outline-offset: 5px;
+  border-radius: 3px;
+}
+.front button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline dotted #ffb43c 0.1em;
+  text-underline-offset: 0.24em;
+}
+.front button:hover {
+  text-decoration-style: solid;
+}
+.front button[aria-pressed='true'] {
+  text-decoration: underline solid #ffb43c 0.16em;
+}
+.front h2,
+.front p,
+.front ul {
+  margin: 0;
+}
+.front ul {
+  padding: 0;
+  list-style: none;
+}
+.front h2 {
+  font: 600 clamp(2.5rem, 5vw, 5rem)/1.04 var(--head);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.big {
+  font-size: clamp(1.45rem, 2.35vw, 2.4rem);
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.live {
+  display: none !important;
+}
+.js .live {
+  display: revert !important;
+}
+.js .live[hidden] {
+  display: none !important;
+}
+.js .go.live {
+  display: flex !important;
+}
+.floor {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  display: none;
+  pointer-events: none;
+}
+.js .floor {
+  display: block;
+}
+.floor.wait {
+  opacity: 0;
+}
+/* without the floor: the same words, one after another. With it: every stop is a picture as large as the window that lies on the stone,
+   and the page only says how far along the line we are. --p is one step between two dots */
+.way {
+  position: relative;
+}
+.stop {
+  box-sizing: border-box;
+}
+.front h2 {
+  text-wrap: balance;
+}
+html:not(.js) .stop {
+  position: relative;
+  z-index: 1;
+  padding: 9vh clamp(1.3rem, 6vw, 8rem);
+}
+html:not(.js) .frame {
+  display: grid;
+  gap: 2.4rem;
+}
+.js .way {
+  height: 1500vh;
+}
+.js .stop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  display: block !important;
+}
+.js .frame {
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+.js .frame.here {
+  pointer-events: auto;
+}
+.js {
+  scroll-padding-top: 0;
+}
+.js:not(.lit) .top .frame {
+  opacity: 1;
+}
+.say {
+  display: grid;
+  gap: 1.1rem;
+  justify-items: start;
+  min-width: 0;
+}
+.go,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.6rem;
+}
+.go a,
+.go button,
+.tools button {
+  padding: 0.3rem 0;
+}
+.front .nav {
+  position: absolute;
+  left: clamp(1.3rem, 5vw, 6rem);
+  right: 1rem;
+  top: 1.1rem;
+  display: flex;
+  gap: 0.2rem 1.7rem;
+  flex-wrap: wrap;
+}
+.front .nav a,
+.front .nav button {
+  padding: 0.3rem 0;
+}
+.name {
+  margin: 0;
+}
+.js .name {
+  box-sizing: content-box;
+  padding: var(--head, 74px) 0 0;
+  height: 50vh;
+}
+.js .name span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html:not(.js) .name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html:not(.js) .top .plain {
+  padding: 4.5rem 0 1rem;
+  width: 100%;
+  max-width: 62rem;
+  margin: auto;
+}
+html:not(.js) .top {
+  padding-top: 0;
+}
+.top .big {
+  font-size: clamp(1.35rem, 2vw, 2.1rem);
+}
+.top .say {
+  margin: 0.9rem auto 0;
+  justify-items: center;
+  text-align: center;
+  gap: 0.55rem;
+}
+.top .go {
+  justify-content: center;
+}
+.js .plain {
+  display: none;
+}
+.plain svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 /* headings are written in flour once the floor is there; these stay for everyone who can't see it */
-.lit .flour { opacity: 0; }
-.field { position: relative; width: min(100%, 78vh, 640px); aspect-ratio: 1; margin: auto; touch-action: pan-y; cursor: crosshair; } .bowls { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; max-width: 640px; margin: 1.6rem auto 0; } .front .bowls button { text-align: center; font-size: .84em; line-height: 1.2; padding: var(--bowl, 84px) 0 .2rem; text-decoration-color: transparent; } .front .bowls button:hover { text-decoration-color: #ffb43c; } .front .bowls button[aria-pressed=true] { text-decoration-color: #ffb43c; }
-.count { min-height: 1.5em; } .draw { min-height: 118vh; grid-template-columns: 5fr 7fr; }
-.work { align-content: center; } .plates { grid-column: 1 / -1; display: flex; justify-content: center; gap: clamp(1rem, 2.6vw, 3rem); } .plate { box-sizing: border-box; flex: 0 1 25rem; aspect-ratio: 1; display: grid; place-items: center; text-align: center; border-radius: 50%; color: #1d1004; line-height: 1.25; } .plate > div { width: 66%; display: grid; gap: .6rem; } .plate a { font-weight: 600; font-size: 1.16em; line-height: 1.16; text-wrap: balance; } .front .plate a { text-decoration-color: #7a3d08; } .front .plate a:focus-visible { outline-color: #1d1004; } .plate p { font-size: .92em; text-wrap: balance; } html:not(.lit) .plate { background: radial-gradient(#dcb25a 0 62%, #a9782a 64%, #e6c67a 67%, #c5933a 70%); }
-.studio { min-height: 100vh; min-height: 100svh; padding-top: 5vh; padding-bottom: 5vh; gap: 3rem 4vw; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .stage { position: relative; width: min(100%, 82vh); aspect-ratio: .95; margin: auto; } .mark { position: absolute; left: 0; top: 0; width: 73%; aspect-ratio: 1; } .cat { position: absolute; right: 0; bottom: 0; width: 37%; aspect-ratio: .79; } .studio .say { gap: .85rem; } .studio h2 { font-size: clamp(2.1rem, 4.1vw, 4.3rem); } .front h3 { margin: 0; font: 600 clamp(1.5rem, 2.35vw, 2.4rem)/1.1 var(--head); }
-.front .leaf { grid-column: 1 / -1; box-sizing: border-box; position: relative; width: min(100%, 1180px); margin: 0 auto; min-height: 30rem; padding: 3.4rem 6% 3.4rem 14%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 5.2rem 2.6rem; align-items: center; } .leaf li { max-width: 17rem; } .leaf a { font-weight: 600; font-size: 1.12em; line-height: 1.2; } .leaf p { font-size: .94em; margin-top: .3rem; } html:not(.lit) .leaf { background: #1f4a1e; border-radius: 48% 6rem 6rem 48% / 50%; }
-.tiles { display: flex; align-items: center; gap: .55rem; margin: 1.3rem 0 .5rem .5rem; } .tiles i, .tiles b { width: clamp(2.7rem, 4.9vw, 5rem); aspect-ratio: 1; } .tiles i { display: grid; place-items: center; border-radius: 22%; font: 800 clamp(1.8rem, 3.3vw, 3.4rem)/1 var(--head); color: #12275e; background: #fff; } .tiles b { margin-left: .8rem; } .tiles i:nth-child(2) { background: #ffc93a; } .tiles i:nth-child(n+4) { visibility: hidden; } .lit .tiles i { opacity: 0; }
-.end { min-height: 100vh; min-height: 100svh; align-content: end; padding-top: 3vh; padding-bottom: 5vh; gap: 2.4rem; } .last { grid-column: 1 / -1; min-height: 57vh; } html:not(.js) .last { min-height: 0; }
-@media (max-width: 699px) { .front { font-size: 1.05rem; } .yard { display: block; padding: 12vh 1.25rem; min-height: 0; } .say { gap: .9rem; } .front h2 { font-size: 2.5rem; } .big { font-size: 1.45rem; } .top { padding: 0 1.25rem 1rem; min-height: 100vh; min-height: 100svh; } .front .nav { left: 1.25rem; right: .4rem; gap: .1rem .8rem; font-size: .84rem; } .top .say { margin-top: .9rem; gap: .55rem; } .top .big { font-size: 1.3rem; }
-  .field { width: 100%; margin-top: 1.4rem; } .front .bowls button { font-size: .74rem; padding-top: 58px; } .front .plates { flex-direction: column; align-items: center; gap: 1.6rem; margin-top: 4.2rem; } .plate { flex: none; width: min(86vw, 22rem); font-size: 1rem; } .stage { width: 100%; margin-bottom: 1.3rem; } .front .studio h2 { font-size: 2.15rem; } .studio .say { gap: .6rem; } .front h3 { font-size: 1.5rem; } .front .leaf { display: block; margin-top: 1.6rem; padding: 3rem 1.4rem 3.4rem 3.6rem; min-height: 0; } .leaf li { max-width: none; margin-bottom: 1.5rem; } .leaf li:last-child { margin: 0; } html:not(.lit) .leaf { border-radius: 1.5rem 5rem 5rem 1.5rem; } .tiles { gap: .42rem; margin: .9rem 0 .3rem .45rem; } .tiles i, .tiles b { width: min(2.95rem, 12vw); } .tiles i { font-size: min(1.95rem, 8vw); } .tiles b { margin-left: .5rem; } .end { padding-bottom: 6vh; } .last { min-height: 62vh; } }
-.here { position: absolute; width: 2.2rem; height: 2.2rem; margin: -1.1rem; border: 3px solid #ffc65c; border-radius: 50%; box-sizing: border-box; pointer-events: none; }
-.pouring, .pouring * { cursor: crosshair !important; user-select: none; -webkit-user-select: none; }
-@keyframes jolt { 0% { transform: none; } 15% { transform: translate(12px, -8px) rotate(.7deg); } 35% { transform: translate(-9px, 6px) rotate(-.5deg); } 60% { transform: translate(4px, -3px) rotate(.25deg); } 100% { transform: none; } } .jolt { animation: jolt .55s ease-out; }
+.lit .flour {
+  opacity: 0;
+}
+.js .stop:not(.top):not(.end) {
+  font-size: max(1rem, calc(var(--p, 70px) * 0.242));
+}
+/* the script measures these, finds each a place on the stone and lets the line run round it */
+.js :is(.work .say, .draw .say, .bowls, .field, .talks h2, .plate, .mark, .studio .say, .writing h2, .leaf) {
+  position: absolute;
+  box-sizing: border-box;
+}
+.js .work .say {
+  justify-items: center;
+  text-align: center;
+}
+.js .work h2 {
+  font-size: calc(var(--p) * 0.66);
+  line-height: 1.16;
+}
+html:not(.js) .work h2 {
+  max-width: 18em;
+}
+.js .draw .say {
+  gap: calc(var(--p) * 0.22);
+}
+.js .draw h2 {
+  font-size: calc(var(--p) * 0.62);
+}
+.draw .tools {
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.field {
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.count {
+  min-height: 3em;
+}
+.js .bowls {
+  display: grid;
+  gap: calc(var(--p) * 0.16);
+}
+.front .bowls button {
+  box-sizing: border-box;
+  height: calc(var(--p) * 1.5);
+  padding-left: calc(var(--p) * 1.75);
+  display: grid;
+  align-items: center;
+  text-decoration-color: transparent;
+}
+.front .bowls button:hover,
+.front .bowls button[aria-pressed='true'] {
+  text-decoration-color: #ffb43c;
+}
+.js .talks h2 {
+  text-align: center;
+  font-size: calc(var(--p) * 0.42);
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.plates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1rem, 2.6vw, 3rem);
+}
+.plate {
+  box-sizing: border-box;
+  width: 21rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border-radius: 50%;
+  color: #140a02;
+  line-height: 1.24;
+}
+.plate > div {
+  width: 74%;
+  display: grid;
+  gap: 0.45em;
+}
+.plate a {
+  font-weight: 600;
+  font-size: 1.12em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+.front .plate a {
+  text-decoration-color: #7a3d08;
+}
+.front .plate a:focus-visible {
+  outline-color: #1d1004;
+}
+.plate p {
+  font-size: 0.94em;
+  text-wrap: balance;
+}
+html:not(.lit) .plate {
+  background: radial-gradient(#dcb25a 0 62%, #a9782a 64%, #e6c67a 67%, #c5933a 70%);
+}
+html:not(.js) .stage {
+  position: relative;
+  width: min(100%, 30rem);
+  aspect-ratio: 0.95;
+}
+html:not(.js) .mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 73%;
+}
+html:not(.js) .cat {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 37%;
+}
+.js .studio .say {
+  gap: calc(var(--p) * 0.115);
+}
+.js .studio h2 {
+  font-size: calc(var(--p) * 0.86);
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+.js .studio .big {
+  font-size: calc(var(--p) * 0.4);
+}
+.front h3 {
+  margin: 0;
+  font: 600 clamp(1.5rem, 2.35vw, 2.4rem)/1.1 var(--head);
+}
+.js .front h3 {
+  font-size: calc(var(--p) * 0.46);
+}
+.tiles {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--p, 70px) * 0.08);
+  margin: calc(var(--p, 70px) * 0.16) 0 calc(var(--p, 70px) * 0.16) 0.4rem;
+}
+.tiles i,
+.tiles b {
+  width: calc(var(--p, 70px) * var(--t, 0.62) * min(1, 6 / var(--l, 5)));
+  aspect-ratio: 1;
+}
+.tiles i {
+  display: grid;
+  place-items: center;
+  border-radius: 22%;
+  font: 800 calc(var(--p, 70px) * var(--t, 0.62) * min(1, 6 / var(--l, 5)) * 0.68)/1 var(--head);
+  color: #12275e;
+  background: #fff;
+}
+.tiles b {
+  margin-left: 0.8rem;
+}
+.tiles i:nth-child(2) {
+  background: #ffc93a;
+}
+.tiles .late {
+  visibility: hidden;
+}
+.lit .tiles i {
+  opacity: 0;
+}
+.js .writing h2 {
+  font-size: calc(var(--p) * 1.15);
+  text-align: center;
+  line-height: 1;
+}
+.front .leaf {
+  box-sizing: border-box;
+  padding: 2.4rem 6% 2.4rem 13%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.6rem 2.2rem;
+  align-items: center;
+}
+.js .front .leaf {
+  padding: calc(var(--p) * 0.5) calc(var(--p) * 0.7) calc(var(--p) * 0.5) calc(var(--p) * 2.1);
+  grid-template-rows: 1fr 1fr;
+  gap: calc(var(--p) * 0.75) calc(var(--p) * 0.5);
+}
+.leaf a {
+  font-weight: 600;
+  font-size: 1.1em;
+  line-height: 1.18;
+}
+.leaf p {
+  font-size: 0.94em;
+  margin-top: 0.2rem;
+}
+html:not(.lit) .leaf {
+  background: #1f4a1e;
+  border-radius: 48% 6rem 6rem 48% / 50%;
+}
+/* a phone held upright: one thing under another, nearer to the stone */
+.tall .stop:not(.top):not(.end) {
+  font-size: max(1.02rem, calc(var(--p) * 0.3));
+  line-height: 1.36;
+}
+.tall .work h2 {
+  font-size: calc(var(--p) * 0.82);
+  line-height: 1.14;
+}
+.tall .draw .say {
+  justify-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+.tall .draw h2 {
+  font-size: calc(var(--p) * 1.02);
+}
+.tall .draw .tools {
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.1rem 1.3rem;
+}
+.tall .count {
+  min-height: 1.4em;
+  font-size: 0.94em;
+}
+.tall .bowls {
+  grid-template-columns: repeat(var(--bowls), 1fr);
+  gap: 0;
+}
+.tall .front .bowls button,
+.tall .bowls button {
+  height: calc(var(--p) * 2.3);
+  padding: calc(var(--p) * 1.55) 0 0;
+  justify-items: center;
+  align-items: start;
+  font-size: min(0.83em, 3.5vw);
+  letter-spacing: -0.012em;
+  line-height: 1.1;
+  text-align: center;
+}
+.tall .talks h2 {
+  font-size: calc(var(--p) * 0.74);
+}
+.tall .plate > div {
+  width: 80%;
+  gap: 0.3em;
+}
+.tall .plate a {
+  font-size: 1.05em;
+}
+.tall .plate p {
+  font-size: 0.9em;
+  line-height: 1.2;
+}
+.tall .top .say {
+  padding: 0 2.1rem;
+}
+.studio .say {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tall .studio .say {
+  gap: 0.42rem;
+  --t: 0.84;
+}
+.tall .studio h2 {
+  font-size: calc(var(--p) * 0.95);
+}
+.tall .studio .big {
+  font-size: calc(var(--p) * 0.52);
+}
+.js.tall .front h3 {
+  font-size: calc(var(--p) * 0.66);
+}
+.tall .tiles {
+  margin: 0.3rem 0 0.3rem 0.4rem;
+}
+.tall .writing h2 {
+  font-size: calc(var(--p) * 1.5);
+}
+.js.tall .front .leaf {
+  padding: calc(var(--p) * 1.2) 8% calc(var(--p) * 1.15) 14%;
+  grid-template: none;
+  gap: 0.7rem;
+  align-content: space-evenly;
+}
+.js.tall.short .front .leaf {
+  padding: calc(var(--p) * 0.75) 5% calc(var(--p) * 0.6) 9%;
+  gap: 0.42rem;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.tall.short .leaf a {
+  font-size: 1.02em;
+}
+.tall.short .leaf p {
+  margin-top: 0;
+}
+.tall.short .plate > div {
+  width: 88%;
+}
+.tall.short .plate a {
+  font-size: 1em;
+}
+.tall.short .plate p {
+  font-size: 0.87em;
+  line-height: 1.16;
+  padding: 0 9%;
+}
+.tall.short .studio .say {
+  gap: 0.25rem;
+}
+.tall.short .tiles {
+  margin: 0.35rem 0 0.1rem 0.4rem;
+}
+.tall.short .stop.studio {
+  font-size: 1rem;
+  line-height: 1.28;
+}
+/* a phone held sideways */
+.flat .front {
+  font-size: 1rem;
+  line-height: 1.36;
+}
+.flat .stop:not(.top):not(.end) {
+  font-size: 0.96rem;
+}
+.flat .talks h2 {
+  font-size: 1.1rem;
+}
+.flat .studio h2 {
+  font-size: 1.7rem;
+}
+.flat .studio .big {
+  font-size: 1.12rem;
+}
+.js.flat .front h3 {
+  font-size: 1.15rem;
+}
+.flat .studio .say {
+  gap: 0.25rem;
+}
+.flat .tiles {
+  margin: 0.1rem 0 0.1rem 0.3rem;
+}
+.flat .writing h2 {
+  font-size: 1.7rem;
+}
+.js.flat .front .leaf {
+  gap: 0.7rem 1.2rem;
+  padding: 1rem 1.6rem 1rem 4.4rem;
+}
+.flat .draw h2 {
+  font-size: 1.4rem;
+}
+.flat .draw .say {
+  gap: 0.3rem;
+}
+.flat .work h2 {
+  font-size: 1.36rem;
+}
+.js .end .say {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 0 1.1rem;
+  justify-items: center;
+  gap: 0.5rem;
+}
+.js .end .go {
+  justify-content: center;
+  width: fit-content;
+  text-shadow:
+    0 0 0.3em #1c0e05,
+    0 1px 0.12em #1c0e05;
+}
+.js .end .go:not(.big) {
+  font-weight: 500;
+  text-shadow:
+    0 0 0.8em #1c0e05,
+    0 0 0.5em #1c0e05,
+    0 0 0.3em #1c0e05,
+    0 0 0.15em #1c0e05;
+}
+.js .end .go button {
+  text-shadow: inherit;
+}
+.js .end .big {
+  font-size: clamp(1.5rem, 2.9vw, 3.1rem);
+  gap: 0.1rem 2.2rem;
+  font-weight: 600;
+}
+.js .end .go.live {
+  font-size: clamp(1.05rem, 1.5vw, 1.6rem);
+}
+.js.flat .end .say {
+  gap: 0;
+}
+.js.tall .end .big {
+  font-size: 1.62rem;
+  gap: 0 1.5rem;
+}
+@media (max-width: 699px) {
+  .front {
+    font-size: 1.05rem;
+  }
+  .front h2 {
+    font-size: 2.2rem;
+  }
+  .big {
+    font-size: 1.45rem;
+  }
+  .front .nav {
+    left: 1.25rem;
+    right: 0.4rem;
+    gap: 0.1rem 0.8rem;
+    font-size: 0.84rem;
+  }
+  .top .big {
+    font-size: 1.3rem;
+  }
+  html:not(.js) .leaf {
+    display: block;
+    padding: 3rem 1.4rem 3rem 3.6rem;
+  }
+  html:not(.js) .leaf li {
+    margin-bottom: 1.5rem;
+  }
+}
+.at {
+  position: absolute;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin: -1.1rem;
+  border: 3px solid #ffc65c;
+  border-radius: 50%;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.pouring,
+.pouring * {
+  cursor: crosshair !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
 /* the blog, a post, and the page that isn't there: the same black stone at night, two lamps and a drawing by the door */
-.inner { position: relative; margin: 0; color: var(--ink); overflow-x: clip; line-height: 1.6; background: #101215 linear-gradient(#0000, #0b0d10 90%); --round: 4px; } html:not(.js) .front { position: relative; line-height: 1.6; } html:not(.js) .front::before, .inner::before { content: ""; position: absolute; z-index: 0; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, #0000 0 21.6rem, #050608 21.6rem 21.8rem) 4rem 0, repeating-linear-gradient(#0000 0 13.6rem, #050608 13.6rem 13.8rem), repeating-linear-gradient(97deg, #ffffff05 0 2px, #0000 2px 9px, #ffffff04 9px 10px, #0000 10px 23px), linear-gradient(#1a1c1f, #121417 40rem); }
-.inner .mast, .inner .sheet { position: relative; z-index: 1; } .inner .mast { min-height: 27rem; } .inner .mast-in { padding-right: min(46vw, 36rem); } .inner a { text-underline-offset: .2em; } .inner .nav a { text-decoration: underline; text-decoration-color: #ffb43c; text-decoration-thickness: .07em; color: var(--ink); } .inner .nav a:hover, .inner .nav a[aria-current] { text-decoration-thickness: .16em; } .inner .nav .me { text-decoration: none; }
-.ground { position: absolute; z-index: 0; top: 0; right: 0; width: min(46vw, 40rem); height: 30rem; pointer-events: none; } .ground::before { content: ""; position: absolute; inset: -6rem 0 -8rem -10rem; background: radial-gradient(17rem 13rem at 38% 72%, #ff9a3a5c, #ff8a2a1c 55%, transparent 75%), radial-gradient(18rem 14rem at 92% 60%, #ff9a3a4d, #ff8a2a18 55%, transparent 75%); animation: lamp 5s ease-in-out infinite; } .ground svg { display: block; width: 100%; height: auto; }
-.drawn { position: absolute; right: 7.5rem; top: 5.4rem; width: min(21rem, 27vw); filter: drop-shadow(0 3px 1px #0009); } .lit1, .lit2, .lit3 { width: 3.1rem; } .lit1 { position: absolute; left: 2.2rem; bottom: 2.6rem; transform: rotate(14deg); } .lit2 { position: absolute; right: 2.2rem; bottom: 6.2rem; transform: rotate(-18deg); } .flame { transform-origin: 45px 58px; animation: flame 1.7s ease-in-out infinite; } .lit2 .flame { animation-duration: 2.1s; animation-delay: -.6s; }
-@keyframes flame { 0%, 100% { transform: none; } 25% { transform: scale(.94, 1.06) skewX(3deg); } 55% { transform: scale(1.05, .95) skewX(-4deg); } 80% { transform: scale(.97, 1.03) skewX(2deg); } } @keyframes lamp { 0%, 100% { opacity: .92; } 30% { opacity: 1; } 55% { opacity: .84; } 75% { opacity: .97; } } @media (prefers-reduced-motion: reduce) { .ground::before, .flame, .jolt { animation: none; } }
-.row { position: relative; z-index: 1; display: flex; gap: 2.4rem; align-items: center; justify-content: center; padding: 1rem var(--gutter) 3.5rem; } .row svg { display: block; width: 100%; height: auto; } .last1 { width: 8.5rem; }
-@media (max-width: 60rem) { .inner .mast { min-height: 0; } .inner .mast-in { padding-right: var(--gutter); padding-top: 13.5rem; } .ground { width: 100%; height: 18rem; } .drawn { right: auto; left: 50%; top: 5.2rem; width: 11.5rem; margin-left: -5.75rem; } .lit1 { left: 9%; bottom: 1.6rem; width: 2.4rem; } .lit2 { right: 9%; bottom: 6rem; width: 2.4rem; } .lost .drawn { width: 9.6rem; margin-left: -4.8rem; } }
+.inner {
+  position: relative;
+  margin: 0;
+  color: var(--ink);
+  overflow-x: clip;
+  line-height: 1.6;
+  background: #101215 linear-gradient(#0000, #0b0d10 90%);
+  --round: 4px;
+}
+html:not(.js) .front {
+  position: relative;
+  line-height: 1.6;
+}
+html:not(.js) .front::before,
+.inner::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, #0000 0 21.6rem, #050608 21.6rem 21.8rem) 4rem 0,
+    repeating-linear-gradient(#0000 0 13.6rem, #050608 13.6rem 13.8rem),
+    repeating-linear-gradient(97deg, #ffffff05 0 2px, #0000 2px 9px, #ffffff04 9px 10px, #0000 10px 23px),
+    linear-gradient(#1a1c1f, #121417 40rem);
+}
+.inner .mast,
+.inner .sheet {
+  position: relative;
+  z-index: 1;
+}
+.inner .mast {
+  min-height: 27rem;
+}
+.inner .mast-in {
+  padding-right: min(46vw, 36rem);
+}
+.inner a {
+  text-underline-offset: 0.2em;
+}
+.inner .nav a {
+  text-decoration: underline;
+  text-decoration-color: #ffb43c;
+  text-decoration-thickness: 0.07em;
+  color: var(--ink);
+}
+.inner .nav a:hover,
+.inner .nav a[aria-current] {
+  text-decoration-thickness: 0.16em;
+}
+.inner .nav .me {
+  text-decoration: none;
+}
+.ground {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 0;
+  width: min(46vw, 40rem);
+  height: 30rem;
+  pointer-events: none;
+}
+.ground::before {
+  content: '';
+  position: absolute;
+  inset: -6rem 0 -8rem -10rem;
+  background:
+    radial-gradient(17rem 13rem at 38% 72%, #ff9a3a5c, #ff8a2a1c 55%, transparent 75%),
+    radial-gradient(18rem 14rem at 92% 60%, #ff9a3a4d, #ff8a2a18 55%, transparent 75%);
+  animation: lamp 5s ease-in-out infinite;
+}
+.ground svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.drawn {
+  position: absolute;
+  right: 7.5rem;
+  top: 5.4rem;
+  width: min(21rem, 27vw);
+  filter: drop-shadow(0 3px 1px #0009);
+}
+.lit1,
+.lit2,
+.lit3 {
+  width: 3.1rem;
+}
+.lit1 {
+  position: absolute;
+  left: 2.2rem;
+  bottom: 2.6rem;
+  transform: rotate(14deg);
+}
+.lit2 {
+  position: absolute;
+  right: 2.2rem;
+  bottom: 6.2rem;
+  transform: rotate(-18deg);
+}
+.flame {
+  transform-origin: 45px 58px;
+  animation: flame 1.7s ease-in-out infinite;
+}
+.lit2 .flame {
+  animation-duration: 2.1s;
+  animation-delay: -0.6s;
+}
+@keyframes flame {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: scale(0.94, 1.06) skewX(3deg);
+  }
+  55% {
+    transform: scale(1.05, 0.95) skewX(-4deg);
+  }
+  80% {
+    transform: scale(0.97, 1.03) skewX(2deg);
+  }
+}
+@keyframes lamp {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  30% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.84;
+  }
+  75% {
+    opacity: 0.97;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ground::before,
+  .flame,
+  .jolt {
+    animation: none;
+  }
+}
+.row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 2.4rem;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem var(--gutter) 3.5rem;
+}
+.row svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.last1 {
+  width: 8.5rem;
+}
+@media (max-width: 60rem) {
+  .inner .mast {
+    min-height: 0;
+  }
+  .inner .mast-in {
+    padding-right: var(--gutter);
+    padding-top: 13.5rem;
+  }
+  .ground {
+    width: 100%;
+    height: 18rem;
+  }
+  .drawn {
+    right: auto;
+    left: 50%;
+    top: 5.2rem;
+    width: 11.5rem;
+    margin-left: -5.75rem;
+  }
+  .lit1 {
+    left: 9%;
+    bottom: 1.6rem;
+    width: 2.4rem;
+  }
+  .lit2 {
+    right: 9%;
+    bottom: 6rem;
+    width: 2.4rem;
+  }
+  .lost .drawn {
+    width: 9.6rem;
+    margin-left: -4.8rem;
+  }
+}

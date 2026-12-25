@@ -2,6 +2,8 @@
 import { gl } from './gl.js';
 import { Mason, M } from './mason.js';
 import { rng, noise } from './clay.js';
+import { font, loaded } from '../faces.js';
+await loaded;
 const lin = (h) => [1, 3, 5].map((i) => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2));
 export const PAPER = 13;
 export const stick = () => {
@@ -110,7 +112,7 @@ export const signPaint = (name) =>
     c.textAlign = 'center';
     let s = 62;
     do {
-      c.font = `700 ${s}px Georgia, "Times New Roman", serif`;
+      c.font = font(s, 700);
       s -= 3;
     } while (c.measureText(name).width > w * 0.86);
     c.fillText(name, w / 2, 74);

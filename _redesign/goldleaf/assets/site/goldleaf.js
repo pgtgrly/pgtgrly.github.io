@@ -299,7 +299,6 @@ async function start() {
       book.forEach((e, i) => put(e, { ...L.books[i], big: 19.5, at: L.shelfW }, 200, 0, 95));
     if (S.u > 4.4 && tiny.length) {
       const o = (i) => spot(L, i),
-        z = L.tall ? 1.3 : 1.9,
         T = [
           [0, 0.1, L.D - L.w1 - 1.5, 6.4, 1.9],
           [L.work.x, 0.75 * L.work.k, L.work.s, L.work.k * 3.4, L.work.k * 1.7],
@@ -506,7 +505,7 @@ async function start() {
       if (f.to > 0) {
         const q = bay(L, f.to),
           k = L.room.k,
-          [X, Y, z] = stage.see(q.x + f.ox * 48 * k, q.y + (68 + f.oy * 44) * k, q.s),
+          [X, Y] = stage.see(q.x + f.ox * 48 * k, q.y + (68 + f.oy * 44) * k, q.s),
           u = clamp(f.t / f.d),
           e = 1 - (1 - u) ** 2;
         if (f.t > f.d) continue;

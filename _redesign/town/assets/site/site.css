@@ -9,11 +9,8 @@
   --code-bg: #221b16;
   --code-ink: #f8efdf;
   --round: 3px;
-  --body:
-    'Gill Sans', 'Gill Sans MT', 'Gill Sans Nova', 'Hind', 'Trebuchet MS', 'Noto Sans', system-ui, sans-serif;
-  --head:
-    'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue Condensed', 'Liberation Sans Narrow',
-    'Franklin Gothic Medium', Arial, sans-serif;
+  --body: 'Cabin Condensed', 'Trebuchet MS', sans-serif;
+  --head: 'League Gothic', Arial, sans-serif;
   --head-w: 700;
 }
 
@@ -254,7 +251,7 @@
 }
 .books :is(h2, .was-h2),
 .shelf :is(a, .was-a) {
-  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Charter, Georgia, serif;
+  font-family: var(--body);
 }
 .books :is(h2, .was-h2) {
   font-size: 2.15rem;

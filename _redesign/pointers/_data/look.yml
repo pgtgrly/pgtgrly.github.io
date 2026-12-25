@@ -2,3 +2,5 @@ kit: true
 theme_color: "#27303a"
 og_alt: "A flock of white arrow pointers standing on wet sand under a storm sky, spelling Pranav Garg."
 pair: 57 # which of the game’s word pairs it shows
+apps: stamp # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [atkinson-hyperlegible-400.woff2, atkinson-hyperlegible-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

@@ -2,7 +2,8 @@
 import * as T from './kit/three.min.js';
 import { V, paint, at, ball, can, join } from './kit/geo.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
-import { colours, NOISE, ROOM, FILM, THREAD, solid, Views } from './soap/optics.js';
+import { colours, ROOM, FILM, THREAD, solid, Views } from './soap/optics.js';
+import { NOISE } from './soap/noise.js';
 import { Flow } from './soap/flow.js';
 import { sign, shape, loops, wire } from './soap/wire.js';
 import { Foam, Drops } from './soap/foam.js';

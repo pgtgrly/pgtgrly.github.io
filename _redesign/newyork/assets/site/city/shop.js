@@ -6,6 +6,8 @@ import { V, ball, box, join, paint, at, painted, drawn } from '../kit/geo.js';
 import { bomb, BRAND } from '../kit/studio.js';
 import { Sparks } from '../kit/nature.js';
 import { smooth, rng } from '../kit/shape.js';
+import { font, loaded } from '../faces.js';
+await loaded;
 
 const X = -15,
   Z = -44,
@@ -153,7 +155,7 @@ function tile(c, back = '#fdf6e3') {
     x.fillStyle = back;
     x.fillRect(0, 0, w, h);
     x.fillStyle = NAVY;
-    x.font = '900 104px "Arial Black", "Helvetica Neue", Arial, sans-serif';
+    x.font = font(104, 900);
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.fillText(c, w / 2, h / 2 + 5);
@@ -185,7 +187,7 @@ export function fizz() {
 export class Window {
   constructor(w, group, uL) {
     const { narrow } = w,
-      [a, e, lo, hi] = w.shop.win,
+      [a, e, lo] = w.shop.win,
       G = (this.g = new T.Group());
     this.w = w;
     group.add(G);

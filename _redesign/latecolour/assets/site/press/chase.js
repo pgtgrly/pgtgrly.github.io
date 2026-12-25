@@ -167,7 +167,6 @@ export function catLine({ s = 0, ph = 0, air = 0, sleep = 0, t = 0, look = 0, pu
     };
   }
   const a = ph * TAU,
-    g = 1 - s,
     st = Math.sin(a),
     sp = air > 0.5 ? 1 : Math.cos(a) * 0.5 + 0.5; // sp: 1 stretched out, 0 gathered up
   const hip = [mix(-0.46 - 0.06 * sp, -0.2, s), mix(0.6 + 0.06 * st - 0.04 * sp, 0.27, s)],
@@ -180,8 +179,7 @@ export function catLine({ s = 0, ph = 0, air = 0, sleep = 0, t = 0, look = 0, pu
       const [u, v] = rot(x * 1.42, y * 1.42, ha);
       return [hx + u, hy + v];
     };
-  const reach = air > 0.5 ? 1 : 0,
-    foot = (c, d, lift) => [c, d, lift];
+
   let F1, F2, B1, B2;
   const run = (o, x0, amp) => {
     const q = a + o;
@@ -633,8 +631,7 @@ export class Chase {
       off = this.pose;
     let cx = k.x,
       cy = k.y,
-      cz = k.z,
-      run = k.rest ? 0 : 1;
+      cz = k.z;
     if (k.dir) this.face = k.dir;
     else if (b.x !== k.x) this.face = Math.sign(b.x - k.x) || 1;
     // when both rest they sit a little way apart
@@ -770,8 +767,6 @@ export class Chase {
         s = this.squash || 0,
         sx = 1 + s,
         sy = 1 - s,
-        ca = Math.cos(-this.roll || 0),
-        sa = Math.sin(-this.roll || 0),
         Q = (q) =>
           q.map(([x, y]) => {
             let u = x * R,

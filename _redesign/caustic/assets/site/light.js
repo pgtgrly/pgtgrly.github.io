@@ -542,8 +542,7 @@ function begin() {
     game = 'cat',
     focus = 1,
     bold = 0.85,
-    lastBurn = 0,
-    dim = 0;
+    lastBurn = 0;
   const m = { x: -999, y: -999, px: 0, py: 0, on: false };
   const keyOf = (g) => {
       if (g.key === 'cat') return game;
@@ -761,7 +760,6 @@ function begin() {
       b = boxOf(to.g, to.key),
       wA = wordOf(from.key, asp(a)),
       wB = wordOf(to.key, asp(b)),
-      off = (o) => [0, -sy, 0, 0],
       A = [a[0], a[1] - sy, a[2], a[3]],
       B = [b[0], b[1] - sy, b[2], b[3]],
       slab = things[0]?.name === 'slab' ? things[0] : null;
@@ -779,8 +777,7 @@ function begin() {
       if (o.dirty && (o.seen || (!pinned && !o.T && turn % 40 === 7 && turn > 90))) bake(o);
     }
     gl.disable(gl.BLEND);
-    const still0 = still ? 0 : 1,
-      uH = [U, H];
+    const uH = [U, H];
     let u = use(P.land);
     on(flock);
     const G = (hold && !hold.o) || gather ? [m.x, m.y, Math.max(b[3] * 0.62, U * 1.7), gather] : [0, 0, 1, 0];

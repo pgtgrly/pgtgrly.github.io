@@ -326,7 +326,7 @@ export class Studio extends Side {
   }
   step(t, dt, hand) {
     const { b, plan } = this,
-      [mx, my, R] = plan.mark,
+      [, , R] = plan.mark,
       [wx, wy, A] = plan.wheels;
     if (b.t >= 0) {
       b.t += dt;

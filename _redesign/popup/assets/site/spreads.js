@@ -129,8 +129,7 @@ export class Pop {
   }
   tab(x, z, c, label, key = 'pull', far = 2.1) {
     // a strip that comes out of a slit in the page
-    const { w } = this,
-      g = join([
+    const g = join([
         card(
           [...arc(0, 3.1, 0.62, 180, 0, 16).map(([a, b]) => [a, b]), [0.62, -1], [-0.62, -1]].reverse(),
           c,
@@ -158,8 +157,7 @@ export class Pop {
     this.each((f, dt) => {
       const on = f.th > PI - 0.3;
       this.nudge = on && !this.used ? this.t : 0;
-      const hint = this.used ? 0 : Math.max(0, Math.sin(this.t * 1.7)) ** 6 * 0.12,
-        s = w.tight ? 0.8 : 1;
+      const hint = this.used ? 0 : Math.max(0, Math.sin(this.t * 1.7)) ** 6 * 0.12;
       const base = M.makeBasis(V(1, 0, 0), V(0, 0, 1), V(0, -1, 0));
       m.matrix.makeBasis(
         V(Math.cos(this.right), Math.sin(this.right), 0),
@@ -187,8 +185,7 @@ export class Pop {
     this.right = right;
     this.t += dt;
     this.flat = smooth(1.1, 2.7, f.th);
-    const c = Math.cos(f.th / 2),
-      s1 = Math.sin(right),
+    const s1 = Math.sin(right),
       c1 = Math.cos(right),
       a = right + f.th;
     this.cut[0].normal.set(-s1, c1, 0);
@@ -1569,8 +1566,7 @@ function type(w) {
       x.fillRect(0, 0, 900, 760);
     }),
     lines = [''];
-  let row = 0,
-    carriage = sp(),
+  let carriage = sp(),
     rise = sp(1);
   const paint = () =>
     sheetC.repaint((x) => {
@@ -1589,8 +1585,7 @@ function type(w) {
       last.forEach((l, i) => {
         if (!l.trim()) return;
         const t = write(l, { height: 1, gap: 0.42 }),
-          h = 56,
-          k = 86;
+          h = 56;
         let X = 46;
         for (const c of l) {
           if (c !== ' ') {
@@ -1693,7 +1688,7 @@ function type(w) {
           ].filter(Boolean),
         ),
         k = (keys[ch] = { s: sp(), n: 0 });
-      const place = (m) => () => m;
+
       if (wide) {
         const [L, R] = both([
           [

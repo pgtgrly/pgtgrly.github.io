@@ -2,3 +2,5 @@ kit: true
 theme_color: "#ffffff"
 og_alt: "A plain white web page with Pranav Garg on it, standing ajar like a door. Behind it are plywood, ropes and a crew of small wooden stagehands holding the letters up."
 pair: 9 # which of the game’s word pairs it shows
+apps: drop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [inter-tight.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

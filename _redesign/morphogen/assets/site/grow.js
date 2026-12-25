@@ -378,7 +378,6 @@ function make(name, quality) {
     if (deg[a] < MAX) nb[a * MAX + deg[a]++] = b;
   };
   for (let t = 0; t < I.length; t += 6) {
-    const f1 = I[t + 2] === I[t + 3 + 2] || true;
     const a = I[t],
       q = [I[t], I[t + 1], I[t + 2], I[t + 3], I[t + 4], I[t + 5]];
     const flip = q[4] === q[2] ? 0 : 1,
@@ -575,7 +574,7 @@ const abs = Math.abs,
 // hides have a grain: the inhibitor spreads further along it, and spots become stripes
 function weigh() {
   const M = 6,
-    { P, comb } = st,
+    { P } = st,
     g = mode.grain;
   for (let i = 0; i < N; i++) {
     let s = 0;

@@ -563,8 +563,7 @@ export async function start(fonts) {
       A.vy -= (A.vy > 0 && A.held ? G1 : G2 * (A.vy > 0 ? 1.7 : 1)) * dt;
       A.vy = max(A.vy, -26);
     }
-    const ox = hero.x,
-      oy = hero.y;
+    const oy = hero.y;
     hero.x = clamp(hero.x + A.vx * dt, Z[0].cx - Z[0].bw * 0.47, Z[N - 1].cx + Z[N - 1].bw * 0.46);
     const all = (G.ledges ||= []);
     if (A.on) {
@@ -1132,8 +1131,7 @@ export async function start(fonts) {
       eye.x = clamp((G.bx = mix(G.bx ?? hero.x, hero.x, still ? 1 : 0.03)), -m, m);
     }
     if (A.mode === 'play' && !band) {
-      const z = Z[A.i],
-        o = hero.x - eye.x,
+      const o = hero.x - eye.x,
         m = eye.w * 0.4;
       if (abs(o) > m) eye.x += o - Math.sign(o) * m;
     }

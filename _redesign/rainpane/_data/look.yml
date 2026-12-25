@@ -2,3 +2,5 @@ kit: true
 theme_color: "#141a26"
 og_alt: "A city street at night seen from inside through a wet, fogged window. The name Pranav Garg has been written on the fogged glass with a finger, and the street lights glow through the letters and the raindrops."
 pair: 61 # which of the game’s word pairs it shows
+apps: melt # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [klee-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

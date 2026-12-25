@@ -8,9 +8,7 @@
   --focus: #8fd6ff;
   --code-bg: #0f1526;
   --code-ink: #e9e2d0;
-  --body:
-    'Hoefler Text', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Charter,
-    'Bitstream Charter', Georgia, serif;
+  --body: 'Cormorant Garamond', Georgia, serif;
   --head: var(--body);
   --head-w: 400;
 }

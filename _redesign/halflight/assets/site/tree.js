@@ -134,8 +134,7 @@ export function tree(
       w = r0 * (q < 0.3 ? 1.12 : 1.0),
       c = [x + lean[0] * Math.min(1, q * 1.5), h, z + lean[1] * q],
       R = 0.05 + r() * 0.1;
-    let was = null,
-      first = null;
+    let was = null;
     for (let j = 0; j <= 6; j++) {
       const t = (j / 6) * TAU,
         b = a + Math.cos(t) * R * 1.7,
@@ -165,7 +164,7 @@ export function tree(
     ),
     far = Math.max(...tips.map((t) => len(sub(t[0], mid))));
   for (let i = 0; i < n; i++) {
-    const [p, k] = tips[(r() * tips.length) | 0],
+    const [p] = tips[(r() * tips.length) | 0],
       a = r() * TAU,
       b = Math.acos(r() * 2 - 1),
       q = Math.cbrt(r()) * (0.62 * size),

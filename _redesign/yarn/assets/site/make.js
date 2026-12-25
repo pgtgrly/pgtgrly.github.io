@@ -558,16 +558,15 @@ export function needle(len, r, knob = '#d8321f') {
   return g;
 } // the point is at 0,0,0; the needle goes up
 export function hook(len, r) {
-  const c = '#c7ccd6',
-    pts = [
-      V(0, len, 0),
-      V(0, len * 0.5, 0),
-      V(0, r * 4, 0),
-      V(0, r * 1.2, 0),
-      V(r * 0.5, -r * 0.6, 0),
-      V(r * 1.6, -r * 0.7, 0),
-      V(r * 2.1, r * 0.5, 0),
-    ];
+  const pts = [
+    V(0, len, 0),
+    V(0, len * 0.5, 0),
+    V(0, r * 4, 0),
+    V(0, r * 1.2, 0),
+    V(r * 0.5, -r * 0.6, 0),
+    V(r * 1.6, -r * 0.7, 0),
+    V(r * 2.1, r * 0.5, 0),
+  ];
   const m = new T.MeshPhysicalMaterial({ color: '#cfd6e2', metalness: 0.8, roughness: 0.28, clearcoat: 0.6 }),
     g = new T.Group();
   g.add(
@@ -740,7 +739,7 @@ export function chart(text, cols, rows, thick = 0.5) {
     k = Math.min(cols / (t.box.w + 0.22), rows / 1.22),
     seg = [];
   for (const s of t.strokes) for (let i = 1; i < s.length; i++) seg.push([...s[i - 1], ...s[i]]);
-  const H = 1.22 * k;
+
   return {
     wide: t.box.w * k,
     ok: k > 4.6,

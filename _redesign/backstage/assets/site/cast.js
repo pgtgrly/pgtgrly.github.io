@@ -53,8 +53,7 @@ Hero.prototype.people = function () {
     me = this;
   this.n = 0;
   this.props = [];
-  const by = (n, k) => L.filter((l) => l.line === lines[n])[k],
-    deck = (l) => decks[lines.indexOf(l.line)],
+  const deck = (l) => decks[lines.indexOf(l.line)],
     grip = (l, dx, y = l.hb, z = -0.6) => l.at(l.cx + dx, y, z),
     down = (l) => Math.max(0, -l.y);
   const jobs = {

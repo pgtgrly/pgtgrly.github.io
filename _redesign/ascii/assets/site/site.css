@@ -8,7 +8,7 @@
   --focus: #1d3fd1;
   --code-bg: #1a0a2e;
   --code-ink: #ffc9bd;
-  --body: 'SF Mono', ui-monospace, Menlo, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
+  --body: 'IBM Plex Mono', 'Courier New', monospace;
   --mono: var(--body);
   --head: var(--body);
   --head-w: 700;

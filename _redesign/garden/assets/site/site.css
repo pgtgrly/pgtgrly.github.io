@@ -9,9 +9,7 @@
   --code-bg: #221c16;
   --code-ink: #f0e7d8;
   --round: 5px;
-  --body:
-    'Hiragino Mincho ProN', 'Yu Mincho', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua',
-    Georgia, serif;
+  --body: 'Shippori Mincho', Georgia, serif;
   --head: var(--body);
   --head-w: 600;
   --side: clamp(1.2rem, 5.2vw, 6rem);

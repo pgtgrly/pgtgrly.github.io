@@ -207,8 +207,7 @@ export class Easel {
     const { W, H, col, nn } = ref,
       R = rng(seed * 7919),
       S = H / (view[3] - view[1]),
-      lv = [],
-      fl = [];
+      lv = [];
     {
       const a = new Float32Array(W * H * 3);
       for (let i = 0, j = 0; i < a.length; i += 3, j += 4) {

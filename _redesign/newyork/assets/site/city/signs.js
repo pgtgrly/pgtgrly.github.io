@@ -4,6 +4,8 @@ import { word } from './word.js';
 import { rng } from '../kit/shape.js';
 import { drawMark } from '../kit/studio.js';
 import { destSign } from './subway.js';
+import { font, loaded } from '../faces.js';
+await loaded;
 
 const S = 2048,
   R = 48;
@@ -340,7 +342,7 @@ function paintAll(s) {
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     let z = 58;
-    do x.font = `700 ${z--}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    do x.font = font(z--, 700);
     while (x.measureText(t).width > w - 12 && z > 12);
     x.fillText(t, w / 2, h / 2 + 2);
   });

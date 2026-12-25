@@ -3,3 +3,5 @@ theme_color: "#ffb3d4"
 og_alt: "One square sheet of orange paper lying on a pink page, one corner curling up to show its blue back, with PRANAV GARG printed across it in letters made like folded strips."
 modules: [origami, fold, print, light]
 pair: 53 # which of the game’s word pairs it shows
+apps: fold # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [zen-kaku-gothic-new-400.woff2, zen-kaku-gothic-new-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

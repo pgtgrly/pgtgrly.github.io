@@ -6,6 +6,8 @@ import { solid } from './kit/letters.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
 import { bomb, BRAND } from './kit/studio.js';
 import words from './words.js';
+import { head, loaded } from './faces.js';
+await loaded;
 
 export const RC = 10.2,
   RT = 15.2,
@@ -13,7 +15,7 @@ export const RC = 10.2,
 const S = Math.sin,
   C = Math.cos,
   PLASTER = '#f6efe0',
-  FACE = '"Avenir Next", Futura, "Century Gothic", "Gill Sans", "Trebuchet MS", "DejaVu Sans", sans-serif';
+  FACE = head;
 
 /* flat rings painted in wedges */
 export function wedges(r0, r1, y, cols, n, rough = 0.55, seg = Math.max(2, Math.ceil(120 / n)), y1 = y) {

@@ -20,7 +20,7 @@ export function noises() {
     b.copyToChannel(n.getChannelData(c), 0);
     return b;
   });
-  let next = 0;
+
   const one = (t, v) => {
     const s = a.createBufferSource(),
       g = a.createGain(),

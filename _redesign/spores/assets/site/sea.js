@@ -416,8 +416,7 @@ float b=pow(max(dot(normalize(v.xyz),(viewMatrix*vec4(uSunD,0.)).xyz),0.),3.),sd
   update(dt, ship, u5) {
     const u = this.u,
       a = this.air,
-      look = this.w.look,
-      w = this.w;
+      look = this.w.look;
     this.t += dt * a * 1.05;
     {
       const v = dt * a * 4.4;

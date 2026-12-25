@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('slow')},1500)</script>
-{% assign mods = "scene,body,mats,chips,stuff,wheel,cards,art,end,play,print,font,words,kit/three.min,kit/world,kit/look,kit/shape,kit/geo,kit/strokes,kit/nature,kit/studio" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
+{% assign mods = "scene,body,mats,chips,stuff,wheel,cards,art,end,play,print,words,kit/three.min,kit/world,kit/look,kit/shape,kit/geo,kit/strokes,kit/nature,kit/studio" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
 <a class="skip" href="#studio">Skip to the words</a>
@@ -20,13 +20,15 @@ layout: null
   <div class="print" data-print="bio"><p class="big">{{ t.bio }}</p><p class="moves hint">Push the chips about. Scroll for the next deal.</p></div>
 </header>
 <main>
-  <section class="stop" data-stop="studio" id="studio" aria-labelledby="h-studio"><div class="print" data-print="studio"><h2 id="h-studio">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-fuse>Light the fuse</button></p>{% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }} <span class="moves"><button type="button" data-take>Take {{ game_now }}</button> <button type="button" data-wait>Wait</button></span></p><p><a href="{{ game.url }}">{{ game.when }}</a></p>{% endif %}</div></section>
+  <section class="stop" data-stop="studio" id="studio" aria-labelledby="h-studio"><div class="print" data-print="studio"><h2 id="h-studio">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-fuse>Light the fuse</button></p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p class="moves" data-featured><button type="button" data-take>Take {{ game_now }}</button> <button type="button" data-wait>Wait</button></p>{% endif %}</div></section>
   <section class="stop" data-stop="work" aria-labelledby="h-work"><div class="print" data-print="job"><h2 id="h-work">The day job</h2><p>{{ t.job }} {{ t.talking }}</p></div><ul class="talks">{% for k in t.talks %}<li class="print" data-print="talk{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></section>
   <section class="stop" data-stop="writing" aria-labelledby="h-writing"><div class="print" data-print="writing"><h2 id="h-writing">Writing</h2><p><a href="/blog/">{{ t.say.posts }}</a></p><p class="moves"><label>Shuffle <input type="range" min="0" max="1000" value="0" data-shuffle></label></p></div><ul class="hand">{% for q in site.posts limit: 5 %}<li class="print card" data-post><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul></section>
 </main>
 <footer class="stop end" data-stop="end"><div class="print" data-print="end"><h2>Elsewhere</h2><p><button type="button" class="moves" data-throw>Throw the dice</button> <a href="#top">Deal again</a></p></div><ul class="ways">{% for l in t.links %}<li class="print plaque" data-way><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="print plaque" data-way><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li class="print plaque" data-way><a href="/blog/">{{ t.say.blog }}</a></li></ul></footer>
 <p class="vh" role="status" data-say></p>
-<script type="module" src="/assets/site/font.js"></script>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>

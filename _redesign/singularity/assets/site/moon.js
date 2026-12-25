@@ -238,34 +238,7 @@ export function land(k) {
       .concat([]);
   core.splice(12);
   // a rock or a broken slab: a box with its corners knocked off
-  const lump = (seed, a, b, c, chips = 5, bite = 0.8) => {
-    const q = rng(seed),
-      P = [
-        [1, 0, 0, a],
-        [-1, 0, 0, a],
-        [0, 1, 0, b],
-        [0, -1, 0, b],
-        [0, 0, 1, c],
-        [0, 0, -1, c],
-      ].map(([x, y, z, w], i) => {
-        const flat = i === 4 && chips < 0;
-        const n = unit([
-          x + (flat ? 0 : (q() - 0.5) * 0.34),
-          y + (flat ? 0 : (q() - 0.5) * 0.34),
-          z + (flat ? 0 : (q() - 0.5) * 0.3),
-        ]);
-        return [...n, w];
-      });
-    for (let i = 0; i < Math.abs(chips); i++) {
-      const n = unit([
-        (q() < 0.5 ? -1 : 1) * (0.4 + q()),
-        (q() < 0.5 ? -1 : 1) * (0.4 + q()),
-        (q() - 0.5) * 1.6,
-      ]);
-      P.push([...n, (Math.abs(n[0]) * a + Math.abs(n[1]) * b + Math.abs(n[2]) * c) * (bite + q() * 0.12)]);
-    }
-    return P;
-  };
+
   const boulder = (seed, a, b, c) => {
     const q = rng(seed);
     return Array.from({ length: 12 }, (_, i) => {
@@ -422,8 +395,7 @@ export function land(k) {
       p.late =
         0.07 + 0.22 * (1 - dot(p.s, unit([hole[0], 0.15, hole[2]]))) * 0.5 + (p.s[1] > 0.97 ? 0.05 : 0);
     const breaking = u > 2.12,
-      world = (p) => add(Mc, by(Mm, p)),
-      hf = (p) => p;
+      world = (p) => add(Mc, by(Mm, p));
     const move = (i, u) => {
       const p = plates[i],
         b = go(i, u),
@@ -449,8 +421,7 @@ export function land(k) {
         plates.forEach((p, i) => {
           const m = move(i, u),
             piv = mul(p.s, 0.8),
-            M = times(Mm, m.M),
-            r = i === 0 ? 0.52 : 1.04 * Math.min(1, 0.98);
+            M = times(Mm, m.M);
           if (m.b < 1)
             put(
               sweep(world(add(piv, m.off)), m.a, m.r, m.q),

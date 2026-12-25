@@ -9,9 +9,7 @@
   --code-bg: #141a26;
   --code-ink: #e6ebf3;
   --round: 6px;
-  --body:
-    ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Quicksand, 'Varela Round',
-    'Arial Rounded MT Bold', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --body: 'Klee One', Arial, sans-serif;
   --head: var(--body);
   --head-w: 700;
   --side: clamp(1.15rem, 5.2vw, 5.5rem);

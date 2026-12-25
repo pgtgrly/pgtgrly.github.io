@@ -2,3 +2,5 @@ kit: true
 theme_color: "#e7e2d4"
 og_alt: "The letters of Pranav Garg as translucent jelly bodies with muscles inside, learning to walk on small treadmills in a pale hall."
 pair: 78 # which of the game’s word pairs it shows
+apps: swing # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [lexend.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

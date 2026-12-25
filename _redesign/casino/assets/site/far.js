@@ -1,5 +1,5 @@
 // The other pages: a pack spread along the edge of the table. Run a finger along it and it turns over like a wave.
-import { fonts } from './font.js';
+import { loaded } from './faces.js';
 import { number, back } from './art.js';
 import { rng } from './kit/shape.js';
 const c = document.querySelector('.far canvas'),
@@ -128,7 +128,7 @@ const move = (e) => {
       draw();
     }
   };
-await Promise.race([fonts, new Promise((r) => setTimeout(r, 1200))]);
+await loaded;
 fit();
 c.parentNode.classList.add('on');
 addEventListener('resize', fit);

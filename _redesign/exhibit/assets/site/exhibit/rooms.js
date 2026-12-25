@@ -4,6 +4,8 @@ import { nave, lin, CORNICE, RIM } from './halls.js';
 import { TAU, rng, mix, unit, clamp, smooth } from './clay.js';
 import { picture } from './props.js';
 import { Q, mat } from './players.js';
+import { font, loaded } from '../faces.js';
+await loaded;
 
 const floor_ = (b, W, z0, z1, c = [0.8, 0.74, 0.64]) =>
   b.as(M.floor, c, 0.8).face(
@@ -948,7 +950,7 @@ const mothPaint = () =>
           c.rotate(-a);
           c.scale(s / 100, -1 / 100);
           c.fillStyle = w.ink;
-          c.font = `700 ${R * 150}px Georgia, serif`;
+          c.font = font(R * 150, 700);
           c.textAlign = 'center';
           c.textBaseline = 'middle';
           c.fillText(w.spot, 0, w.spot === '*' ? R * 34 : 0);
@@ -1276,7 +1278,7 @@ const tilePaint = () =>
       c.fillStyle = g;
       c.fillRect(i * 256, 0, 256, 256);
       c.fillStyle = '#12264f';
-      c.font = '700 196px "Arial Rounded MT Bold", "Trebuchet MS", Verdana, sans-serif';
+      c.font = font(196, 700);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText(l, i * 256 + 128, 140);

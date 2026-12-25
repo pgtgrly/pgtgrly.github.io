@@ -8,7 +8,7 @@
   --focus: #b52c12;
   --code-bg: #1f2130;
   --code-ink: #f1efe8;
-  --body: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', Georgia, serif;
+  --body: 'Zen Old Mincho', Georgia, serif;
   --hand: Brush, 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', var(--body);
   --head: var(--hand);
   --head-w: 700;

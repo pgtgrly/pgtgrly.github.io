@@ -425,14 +425,13 @@ export class Pasture {
       }
     }
     for (const a of this.ants) {
-      const { p, n, d } = a;
+      const { p, n } = a;
       let up = 0,
         side = 0,
         v = a.pace;
       a.wait -= dt;
       a.swing = (a.swing || a.seed * 9) + dt;
-      const ang = Math.atan2(n.x, n.z),
-        tx = n.z,
+      const tx = n.z,
         tz = -n.x;
       if (a.job === 'fight') {
         if (bug.state === 'fly' || bug.state === 'away') {

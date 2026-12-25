@@ -333,7 +333,7 @@ export class End {
       p.o.position.set(p.x, 0.02 + (Math.sin(p.o.rotation.x) * P.plaque[1]) / 2, z);
       p.o.updateMatrixWorld(true);
     });
-    const mid = this.plaques[Math.floor((this.plaques.length - 1) / 2)];
+
     if (!(w.play.rk.t < 3)) {
       this.rake.visible = inn > 0.02 && inn < 0.985;
       this.rake.position.set(

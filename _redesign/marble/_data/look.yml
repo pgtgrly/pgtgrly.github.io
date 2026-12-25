@@ -2,3 +2,5 @@ kit: true
 theme_color: "#0c2b29"
 og_alt: "The name Pranav Garg bent out of steel rails on a dark green workshop wall, with glass marbles racing through the letters."
 pair: 48 # which of the game’s word pairs it shows
+apps: soak # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [signika.woff2, bree-serif-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

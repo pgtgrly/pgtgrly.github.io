@@ -41,7 +41,11 @@ layout: null
     <div class="label"><h2 id="h-trap">The jumpers</h2><p>Trap-jaw ants bite the ground so hard that it throws them. It’s how they get out of trouble.</p><p class="ant moves">Tap one.</p></div>
   </section>
   <section class="stop" data-stop="forage" data-side="left" aria-labelledby="h-studio">
-    <div class="label"><img class="mark" src="/assets/site/studio-mark.svg" width="72" height="72" alt=""><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p>{% if game %}<h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <a href="{{ game.url }}">See {{ game.name }}</a></p><p class="ant">The word is sugar, and the ants are taking it home. <span class="moves">Tap the bomb.</span></p>{% endif %}</div>
+    <div class="label"><img class="mark" src="/assets/site/studio-mark.svg" width="72" height="72" alt=""><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
+      <p data-featured class="ant">The word is sugar, and the ants are taking it home. <span class="moves">Tap the bomb.</span></p>{% endif %}</div>
   </section>
   <section class="stop" data-stop="herd" data-side="right" aria-labelledby="h-herd">
     <div class="label"><h2 id="h-herd">Cattle</h2><p>Black garden ants keep aphids. They stroke them for honeydew, and they see off anything that comes to eat the herd.</p><p class="ant">Tap an aphid to milk it.</p></div>

@@ -8,8 +8,8 @@
   --focus: #d8412f;
   --code-bg: #1c2b63;
   --code-ink: #fdf6e8;
-  --body: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
-  --head: Futura, 'Century Gothic', 'URW Gothic', 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
+  --body: 'Jost', Arial, sans-serif;
+  --head: var(--body);
   --head-w: 700;
 }
 .front {

@@ -7,6 +7,8 @@ import { write, distance } from './kit/strokes.js';
 import { bomb } from './kit/studio.js';
 import { plate, round, spin, trace, disc, rod, teeth, wheel, pinion, coil, screw } from './metal.js';
 import { M, finish, glass } from './finish.js';
+import { font, loaded } from './faces.js';
+await loaded;
 
 const P2 = (d, a) => [Math.cos((a / 180) * Math.PI) * d, Math.sin((a / 180) * Math.PI) * d];
 // where things turn, worked out from the teeth
@@ -41,7 +43,7 @@ export const SAY = {
   dial: ['Dial', 'All of the looks and none of the work.'],
   letters: ['Letter disc', 'Turns behind the dial. It has a word on it.'],
   more: ['The other letter disc', 'It has two letters, and takes its time.'],
-  fizz: ['Fizz', `A penguin from ${words.studio.next.name}. Most watches have a moon here.`],
+  fizz: ['Fizz', `A penguin from ${words.studio?.apps?.[0]?.name}. Most watches have a moon here.`],
   hourwheel: ['Hour wheel, 40 teeth', 'One turn in twelve hours.'],
   minutewheel: ['Minute wheel, 36 teeth', 'Passes the time from the minutes to the hours.'],
   cannon: ['Cannon pinion, 12 teeth', 'Carries the minute hand.'],
@@ -97,7 +99,7 @@ export const SAY = {
 export function build(renderScale = 1) {
   const parts = [],
     group = new T.Group();
-  let rank = 0;
+
   // kind, shapes, material, place, distance along the axis, and anything special
   const add = (kind, g, mat, [x, y, z], E, o = {}) => {
     g = Array.isArray(g) ? join(g) : g;
@@ -1187,7 +1189,7 @@ export function build(renderScale = 1) {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const line = (s, r, a0, size, sp = 0.1) => {
-      c.font = `600 ${size * k}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+      c.font = font(size * k, 600);
       const Ws = [...s].map((q) => c.measureText(q).width + sp * k),
         tot = Ws.reduce((a, b) => a + b, 0) / (r * k);
       let a = a0 - tot / 2;
@@ -1403,21 +1405,20 @@ export function build(renderScale = 1) {
   }
   /* rotor */
   {
-    const a0 = Math.PI * 1.06,
-      q = trace(
-        (x, y) => {
-          const r = Math.hypot(x, y),
-            rim = Math.max(Math.abs(r - 12.9) - 1.75, y + 0.35),
-            web = Math.max(r - 12, Math.abs(Math.abs(Math.atan2(x, -y)) - 0.0) * r - Math.max(1.5, r * 0.52)),
-            hollow = Math.max(3.6 - r, r - 10.2, Math.abs(Math.atan2(x, -y)) * r - r * 0.33);
-          return smax(smin(smin(rim, web, 1.2), r - 2.6, 0.8), -hollow, 0.4);
-        },
-        -15.2,
-        -15.2,
-        15.2,
-        3.4,
-        0.17,
-      );
+    const q = trace(
+      (x, y) => {
+        const r = Math.hypot(x, y),
+          rim = Math.max(Math.abs(r - 12.9) - 1.75, y + 0.35),
+          web = Math.max(r - 12, Math.abs(Math.abs(Math.atan2(x, -y)) - 0.0) * r - Math.max(1.5, r * 0.52)),
+          hollow = Math.max(3.6 - r, r - 10.2, Math.abs(Math.atan2(x, -y)) * r - r * 0.33);
+        return smax(smin(smin(rim, web, 1.2), r - 2.6, 0.8), -hollow, 0.4);
+      },
+      -15.2,
+      -15.2,
+      15.2,
+      3.4,
+      0.17,
+    );
     add(
       'rotor',
       [plate(q.outer[0], [...q.holes, round(1.5, 40)], 0, 0.62, 0.16)],
@@ -1609,12 +1610,12 @@ export function build(renderScale = 1) {
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       const round_ = (s, r, a0, size, flip, sp) => {
-        c.font = `500 ${size * k}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+        c.font = font(size * k, 500);
         const long = [...s].reduce((a, q) => a + c.measureText(q).width + sp * k, 0) / (r * k);
         if (long > 1.9) {
           size *= 1.9 / long;
           sp *= 1.9 / long;
-          c.font = `500 ${size * k}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+          c.font = font(size * k, 500);
         }
         const W = [...s].map((q) => c.measureText(q).width + sp * k),
           tot = W.reduce((a, b) => a + b, 0) / (r * k);

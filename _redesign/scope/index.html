@@ -19,7 +19,10 @@ layout: null
     <div class="low"><p class="lede">{{ t.bio }}</p><p class="live dim">One beam draws all of this. Turn the knobs, or scroll to change the channel.</p></div>
   </div></section>
   <section class="ch c-studio" aria-labelledby="h-studio"><div class="glass">
-    <div class="low two"><div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>{% if game %}<div><h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }}</p><p><a href="{{ game.url }}">{{ game.when }}</a></p><p><button type="button" data-do="light">Light the fuse</button> <button type="button" data-do="take">Take {{ game_now }}</button> <button type="button" data-do="wait">Wait</button></p></div>{% endif %}</div>
+    <div class="low two"><div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>{% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p data-featured><button type="button" data-do="light">Light the fuse</button> <button type="button" data-do="take">Take {{ game_now }}</button> <button type="button" data-do="wait">Wait</button></p></div>{% endif %}</div>
   </div></section>
   <section class="ch c-radar" aria-labelledby="h-talks"><div class="glass">
     <div class="side"><h2 id="h-talks">The day job</h2><p>{{ site.data.things.job }} The sweep keeps finding three talks I’ve given.</p><ol class="list">{% for k in t.talks %}<li><a href="{{ k.url }}" data-pick="{{ forloop.index0 }}">{{ k.short }}</a> <br><span class="dim">{{ k.event }}</span></li>{% endfor %}</ol></div>

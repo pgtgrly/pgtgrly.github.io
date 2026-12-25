@@ -895,10 +895,7 @@ const say = (t, place) => {
   say.t = setTimeout(off, place ? 40000 : 9000);
 };
 const places = () => {
-  const P = L.P.places,
-    l = L.L,
-    half = L.small ? 0 : 0,
-    c = (id, x, y) => [l[id].x + l[id].w / 2 + half, l[id].y + (y || 100)];
+  const P = L.P.places;
   const by = (sel, id, kind) =>
     $$(sel).map((e, i) => ({
       name: e.querySelector('a').textContent,

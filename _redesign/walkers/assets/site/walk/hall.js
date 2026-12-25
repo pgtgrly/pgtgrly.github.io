@@ -1,5 +1,7 @@
 // The hall, the treadmills and the jelly. World units are metres; y = 0 is the floor.
 import { gl, soft, Program, Sheet, WHOLE, cover, square, picture } from './gl.js';
+import { font, loaded } from '../faces.js';
+await loaded;
 const LIB = `float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); } float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); } float fb(vec2 p){ return ns(p) * .5 + ns(p * 2.03 + 7.) * .27 + ns(p * 4.1 + 3.) * .15 + ns(p * 8.3) * .08; }
 uniform vec4 uCam; uniform vec2 uRes; uniform float uT, uTall; vec2 world(vec2 u){ return vec2((u.x - .5) * uRes.x / uCam.z + uCam.x, (uCam.w - (1. - u.y)) * uRes.y / uCam.z); }`;
 // late sun through tall windows and a tree outside, falling on plaster
@@ -70,7 +72,7 @@ export class Hall {
     x.fillStyle = '#000';
     x.fillRect(0, 0, 768, 96);
     x.fillStyle = '#fff';
-    x.font = '600 84px "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+    x.font = font(84, 600);
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     [...'0123456789.'].forEach((d, i) => x.fillText(d, i * 64 + 32, 50));

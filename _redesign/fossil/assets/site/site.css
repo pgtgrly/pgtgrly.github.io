@@ -10,9 +10,8 @@
   --code-ink: #f6ead2;
   --round: 2px;
   --paper: #efe3c8;
-  --body: Charter, 'Bitstream Charter', 'Iowan Old Style', 'Sitka Text', Cambria, Georgia, serif;
-  --head:
-    'American Typewriter', Rockwell, 'Rockwell Nova', 'Roboto Slab', 'Courier 10 Pitch', 'Courier New', serif;
+  --body: 'Zilla Slab', Georgia, serif;
+  --head: var(--body);
   --head-w: 600;
 }
 .js-only,

@@ -8,8 +8,7 @@
   --focus: #0a3f92;
   --code-bg: #14202b;
   --code-ink: #f3f2ec;
-  --body:
-    'Avenir Next', 'Nunito Sans', 'Segoe UI', 'Trebuchet MS', 'Helvetica Neue', 'DejaVu Sans', sans-serif;
+  --body: 'Fredoka', Arial, sans-serif;
   --head: var(--body);
   --head-w: 800;
 }

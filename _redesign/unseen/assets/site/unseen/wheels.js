@@ -5,8 +5,7 @@ export const TONES = ['#0b0b12', '#2c46c8', '#ffffff', '#f2c230'],
 export function wheels(section) {
   let flat = 0,
     want = 0,
-    W = [],
-    sprite = [];
+    W = [];
   const plate = new Plate(section, {
     busy: () => flat !== want,
     lay(p) {

@@ -7,6 +7,8 @@ import { distance } from './kit/strokes.js';
 import { solid } from './kit/letters.js';
 import { bomb, BRAND } from './kit/studio.js';
 import { WHEN } from './time.js';
+import { font, loaded } from './faces.js';
+await loaded;
 // foam: torn lace, thick where there is a lot of it and threads where there is little
 const LACE =
   'float lace(vec2 p,float t,float k){if(k<.004)return 0.;p+=(vec2(wn(vec3(p*.55,t*.3)),wn(vec3(p*.55+17.,t*.3)))-.5)*2.6;float big=wn(vec3(p*.33,t*.2)),a=0.,b=.533;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<4;i++){a+=b*(1.-abs(wn(vec3(p,t*.5+float(i)))*2.-1.));p=r*p*2.07+3.1;b*=.5;}float lo=mix(.9,.38,clamp(k*(.45+1.1*big),0.,1.));return smoothstep(lo,lo+.2,a)*smoothstep(0.,.2,k);}\n';
@@ -512,7 +514,7 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
         x.lineWidth = 12;
         x.strokeRect(14, 14, w_ - 28, w_ - 28);
         x.fillStyle = '#14265f';
-        x.font = '900 178px "Arial Rounded MT Bold",Nunito,"Arial Black",Arial,sans-serif';
+        x.font = font(178, 800);
         x.textAlign = 'center';
         x.fillText(ch, w_ / 2, 192);
       });

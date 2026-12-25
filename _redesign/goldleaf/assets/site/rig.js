@@ -1,6 +1,6 @@
 // How they move. A pose is one small turn or shift for each part; everything hangs from its pin, so an ear goes where the head goes.
 import { TAU } from './pen.js';
-const { sin, cos, max, min, abs, floor } = Math;
+const { sin, cos, max, abs } = Math;
 export function pose(R, p, out) {
   const got = {},
     by = R.by || (R.by = Object.fromEntries(R.parts.map((q) => [q[0], q])));

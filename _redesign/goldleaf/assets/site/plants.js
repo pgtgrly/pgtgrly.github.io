@@ -192,8 +192,7 @@ export const PLANTS = {
 };
 // a tree with every leaf painted. Fruit is gold, because it could be
 export function tree(s, seed = 1, pig = 'green', lit = 'leaf') {
-  const r = rng(seed),
-    W = 300;
+  const r = rng(seed);
   s.shape(
     'M136,418 C142,360 138,320 128,280 C112,262 92,254 76,240 L84,232 C104,240 122,246 134,256 C136,220 132,200 128,170 L142,166 C148,196 150,222 152,246 C164,232 184,222 206,212 L212,222 C190,238 170,252 162,280 C156,320 160,366 172,418 C160,410 148,410 136,418 Z',
     'brown',

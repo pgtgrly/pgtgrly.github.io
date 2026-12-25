@@ -4,7 +4,7 @@ import { Paper } from './cut/paper.js';
 import * as S from './cut/shapes.js';
 import { write, nameLines } from './kit/strokes.js';
 import words from './words.js';
-const { clamp, mix, smooth, TAU } = S,
+const { clamp, mix, smooth } = S,
   root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -22,7 +22,7 @@ const paper = new Paper(),
   N = stops.length,
   spots = Object.fromEntries($$('[data-spot]').map((e) => [e.dataset.spot, e])),
   cards = $$('[data-card]'),
-  CATER = (words.studio?.next?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER';
+  CATER = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER';
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255),
   SHEET = stops.map((s) => hex(getComputedStyle(s).getPropertyValue('--paper').trim())),
   dark = (c, k = 0.7) => c.map((v) => v * k),

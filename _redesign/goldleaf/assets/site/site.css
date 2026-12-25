@@ -8,9 +8,8 @@
   --focus: #20418f;
   --code-bg: #e2d2b2;
   --code-ink: #2a1a10;
-  --body:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', P052, Georgia, serif;
-  --head: var(--body);
+  --body: 'Grenze', Georgia, serif;
+  --head: 'Grenze Gotisch', Arial, sans-serif;
   --head-w: 600;
 }
 .front {

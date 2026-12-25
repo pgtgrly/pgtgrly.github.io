@@ -1,0 +1,33 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Crimson Text';
+  src: url('/assets/site/type/crimson-text-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 114%;
+}
+@font-face {
+  font-family: 'Crimson Text';
+  src: url('/assets/site/type/crimson-text-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 114%;
+}
+@font-face {
+  font-family: 'Crimson Text';
+  src: url('/assets/site/type/crimson-text-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 114%;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/assets/site/type/playfair-display.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 94%;
+}

@@ -352,9 +352,8 @@ function start() {
       p.style.transform = 'none';
       stand(shots[i]);
       const o = px(wall(0, 0)),
-        ox = px(wall(0.01, 0)).x,
-        k = (ox - o.x) / 0.01;
-      let ky = 0;
+        ox = px(wall(0.01, 0)).x;
+
       for (const w of words[i]) w.el.style.transform = '';
       const R = words[i].map((w) => w.el.getBoundingClientRect());
       words[i].forEach((w, n) => {
@@ -495,7 +494,7 @@ function start() {
     live = !still,
     time = 0,
     told = '';
-  const flashes = [];
+
   const spinTo = (o, a) => {
     o.shown = a;
     o.spin.rotation.y = a;

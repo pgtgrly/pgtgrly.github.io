@@ -17,7 +17,6 @@ function begin() {
     vh,
     val,
     crowd,
-    board,
     bw = 0,
     seen = true;
   const put = (p) => {

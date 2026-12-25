@@ -3,3 +3,5 @@ theme_color: "#f3cf97"
 og_alt: "Thousands of starlings in a gold evening sky over a marsh, flying in the shape of the name Pranav Garg, with a pier and reeds below."
 modules: [flock, place, sky, marsh, kit/shape, kit/strokes]
 pair: 50 # which of the game’s word pairs it shows
+apps: sand # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [newsreader.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

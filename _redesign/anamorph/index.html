@@ -1,7 +1,7 @@
 ---
 layout: null
 ---
-{%- assign t = site.data.things -%}{%- assign s = t.studio -%}{%- assign mods = "main,hall,light,picture,things,hang,words-on-walls,kit/three.min,kit/look,kit/geo,kit/shape,kit/studio" | split: "," -%}
+{%- assign t = site.data.things -%}{%- assign s = t.studio -%}{%- assign mods = "main,words,hall,light,picture,things,props,hang,words-on-walls,kit/three.min,kit/look,kit/geo,kit/shape,kit/studio" | split: "," -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -18,7 +18,7 @@ layout: null
 <header class="stop" id="name"><div class="copy">
   <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{{ t.name | replace: " ", "<br>" }}</span></h1>
   <p class="bio">{{ t.bio }}</p>
-  <p class="how moves">It’s a room full of ladders, spoons and fish on threads. Move, and they stop being my name. Drag to walk round them, or tap one to cut it down.</p>
+  <p class="how moves">This is hundreds of ladders, spoons and fish on threads. Step aside and they stop being my name. Drag to walk round them, or tap one to cut it down.</p>
 </div></header>
 <section class="stop" id="work" aria-labelledby="h-work"><div class="copy"><div>
   <h2 id="h-work">{{ t.project }}</h2>
@@ -30,15 +30,15 @@ layout: null
     <p class="lede">{{ s.line | join: " <br>" }}</p>
     <p>{{ s.about }}</p>
     <p class="go"><button type="button" class="fuse moves">Light the fuse</button> <a href="{{ s.url }}">{{ t.say.studio }}</a> <span class="after" role="status"></span></p></div>
-  <p class="five" aria-hidden="true"><b>C</b><b>A</b><b>T</b><b>E</b><b>R</b></p>
-  <div class="next"><h3>{{ s.next.name }}</h3>
-    <p class="take">{{ s.next.line }}</p>
-    <p>{{ s.next.text }}</p>
-    <p>{{ s.next.when }}. <a href="{{ s.next.url }}">See {{ s.next.name }}</a></p></div>
-</div></section>
+{% if game %}{% if game_later %}{% assign letters = game_later | split: "" %}  <p data-featured class="five" aria-hidden="true">{% for c in letters %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>
+{% endif %}<div class="next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="take">{{ game_line }}</p>
+      {% if game.text %}    <p>{{ game.text }}</p>
+{% endif %}
+      <p>{{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}</div></section>
 <section class="stop" id="talks" aria-labelledby="h-talks"><div class="copy"><div>
   <h2 id="h-talks">Talks</h2>
-  <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul>
+  <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
 </div></div></section>
 <section class="stop" id="blog" aria-labelledby="h-blog"><div class="copy"><div>
   <h2 id="h-blog">{{ t.say.blog }}</h2>
@@ -47,9 +47,9 @@ layout: null
 </div></div></section>
 <section class="stop" id="links" aria-labelledby="h-links"><div class="copy"><div>
   <h2 id="h-links">Find me</h2>
-  <p class="moves">Nothing lines up from here. Look at the shadow.</p>
+  <p class="moves">From here it’s a tangle. The sun still sees my name.</p></div>
   <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
-</div></div></section>
+</div></section>
 </main>
 <button type="button" class="back moves" hidden>Take me there</button>
 <nav class="plan moves" aria-label="Places to stand"><i class="you" aria-hidden="true"></i><a href="#name">Name</a><a href="#work">Work</a><a href="#studio">Studio</a><a href="#talks">Talks</a><a href="#blog">{{ t.say.blog }}</a><a href="#links">Links</a></nav>

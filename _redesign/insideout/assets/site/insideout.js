@@ -3,7 +3,7 @@ import { stage, m3, m4, unit, cross, sub, LAMP } from './stage.js';
 import { point, shapeAt } from './turn.js';
 import { pagePrint, nameArt, bombArt, boomArt } from './prints.js';
 import { rustle } from './rustle.js';
-const { PI, sin, cos, tan, min, max, hypot, floor, exp, atan2, abs, round, sqrt } = Math,
+const { PI, sin, cos, min, max, hypot, floor, exp, atan2, abs, round, sqrt } = Math,
   root = document.documentElement,
   $ = (s) => document.querySelector(s),
   q = new URLSearchParams(location.search),
@@ -143,8 +143,7 @@ async function begin() {
     acts = [...document.querySelectorAll('.act')],
     live = !calm && !still,
     sound = rustle($('[data-sound]')),
-    note = $('.note'),
-    touch = matchMedia('(hover: none)').matches;
+    note = $('.note');
   let W = 1,
     H = 1,
     dpr = 1,
@@ -624,7 +623,7 @@ async function begin() {
       disc = mix(A.disc ?? 0, B.disc ?? 0, step(0.3, 0.8, t)),
       blowing = a === 2 && b === 'boom',
       solids = [];
-    const cloak = 1;
+
     if ((a === 2 && !band && t < 0.2) || (b === 2 && t > 0.86)) {
       const grow = b === 2 && t > 0 ? step(0.86, 1, t) : blowing ? 0 : step(0.14, 0, t);
       if (grow > 0.01) {
@@ -667,7 +666,6 @@ async function begin() {
         o = point(t, phi, tau),
         [p2, t2] = curve(h + 0.004),
         o2 = point(t, p2, t2),
-        sg = t === 0 || (t < 0.5 && false) ? -1 : 1,
         P = stir(o.p, tip, size, sh),
         P2 = stir(o2.p, tip, size, sh),
         d = unit(sub(P2, P)),

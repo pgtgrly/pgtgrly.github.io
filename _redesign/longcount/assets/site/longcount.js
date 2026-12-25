@@ -442,8 +442,7 @@ async function start() {
     ray = new T.Raycaster(),
     P2 = new T.Vector2(),
     flat = new T.Plane(),
-    hitP = V(),
-    n0 = V(0, 0, 1);
+    hitP = V();
   let touch3 = null,
     stale = 0,
     grip = null,
@@ -494,7 +493,7 @@ async function start() {
     wipe.needsUpdate = true;
   }
   let grow = 0;
-  const busy = (t) => t.closest?.('a,button,input,label,.leaf');
+
   canvas.addEventListener('pointerdown', (e) => {
     const g = wheelAt(e.clientX, e.clientY);
     if (e.pointerType === 'touch') wipeAt(e.clientX, e.clientY);

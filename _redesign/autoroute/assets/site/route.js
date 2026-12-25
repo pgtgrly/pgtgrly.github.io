@@ -117,9 +117,7 @@ export class Router {
         for (let k = q; k >= 0; k = from[k]) out.push(k);
         return out.reverse();
       }
-      const x = q % w,
-        z = (q / w) | 0,
-        d0 = dir[q];
+      const d0 = dir[q];
       for (let d = 0; d < 8; d++) {
         let turn = 0;
         if (d0 >= 0) {

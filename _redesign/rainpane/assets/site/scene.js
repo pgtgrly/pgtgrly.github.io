@@ -1,6 +1,6 @@
 // One window, one night. Scrolling turns the hours from nine in the evening to sunrise; a finger, yours or nobody's, writes on the fogged glass; the rain does the rest.
 import { TAU, clamp, mix, smooth, rng } from './kit/shape.js';
-import { of } from './words.js';
+import { of } from './hand.js';
 import { Town, atlas } from './town.js';
 import { Glass } from './glass.js';
 import { Drops } from './drops.js';
@@ -185,7 +185,6 @@ function write(e) {
   const b = e.getBoundingClientRect(),
     lines = e.dataset.write.split('|'),
     gap = 0.26,
-    right = false,
     name = e.classList.contains('name'),
     wide = (l) => [...l].reduce((a, c) => a + of(c)[0] + gap, -gap),
     ww = Math.max(...lines.map(wide));
@@ -976,8 +975,7 @@ function boom() {
 }
 function step(dt, blind) {
   t += dt;
-  const to = place(),
-    was = u;
+  const to = place();
   u = seen < -1 || still ? to : u + (to - u) * Math.min(1, dt * 4);
   seen = u;
   const n = hour(clamp(u, 0, 5)),
@@ -1056,7 +1054,7 @@ function step(dt, blind) {
   const key = (Math.round(u * 50) / 50).toFixed(2) + black.toFixed(2) + icy.toFixed(2);
   if (key !== cityKey) {
     cityKey = key;
-    const f = 1;
+
     gx.city({
       uTop: n.top,
       uHor: n.hor,

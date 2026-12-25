@@ -978,8 +978,7 @@ export function square(mk, lv, o) {
   const west = FRAME.west,
     east = FRAME.east,
     W = (x, y, w = 1.05, h = 1.55, e = {}) => ({ x, y, w, h, ...e });
-  const sx = tall ? 0 : 4.15,
-    sw = tall ? 8.6 : 4.0;
+
   house(mk, lv[3], west, {
     w: 8.6,
     h: 7.6,

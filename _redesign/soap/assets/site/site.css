@@ -9,7 +9,7 @@
   --code-bg: #14222a;
   --code-ink: #f1efe8;
   --round: 10px;
-  --body: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', 'Helvetica Neue', Inter, 'Noto Sans', sans-serif;
+  --body: 'Varela Round', Arial, sans-serif;
   --head: var(--body);
   --head-w: 300;
 }

@@ -114,7 +114,7 @@ float g=length(q.yz-q.x)/uPx;foam=max(foam,smoothstep(4.5,13.,g)*.55);gl_FragCol
         1,
         this.buf,
       );
-      return T.DataUtils ? T.DataUtils.fromHalfFloat(this.buf[0]) : half(this.buf[0]);
+      return half(this.buf[0]);
     } catch {
       return null;
     } finally {

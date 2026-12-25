@@ -838,8 +838,7 @@ export class Glass {
         uL: [cam.ax, cam.ay, cam.a / cam.g, 1 / cam.g],
       },
       com = { uVP: cam.vp, uP: p, uT: t, uF: cam.f, uD0: D0, uIn: 1, uBox: this.box, ...ray },
-      tube = this.tube.xs[0],
-      un = cam.px / this.dpr0 || 1;
+      tube = this.tube.xs[0];
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
     gl.depthFunc(gl.LESS);

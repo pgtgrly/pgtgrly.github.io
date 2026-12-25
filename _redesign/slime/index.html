@@ -22,7 +22,9 @@ layout: null
   <section class="plate studio" aria-labelledby="h-s">
     {% if game_later %}<div class="grown cat" aria-hidden="true"></div>{% endif %}<div class="grain" aria-hidden="true"></div>
     <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a class="oat" href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
-      {% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a class="oat" href="{{ game.url }}">{{ game.when }}</a></p>{% endif %}<p class="hands">It shouldn’t have eaten that. <button class="again" type="button">Feed it another</button></p></div>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a class="oat" href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands">It shouldn’t have eaten that. <button class="again" type="button">Feed it another</button></p></div>
   </section>
   <section class="talks" aria-labelledby="h-t"><div class="stage">
     <div class="say"><h2 id="h-t">Talks</h2><p class="lede">{{ site.data.things.job }}</p><p>{{ site.data.things.talking }}</p></div>

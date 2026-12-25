@@ -1301,7 +1301,6 @@ const BM = {};
   P.g.rotation.y = 0.35;
   R.g.add(P.g);
   const rw = 1.62 * k,
-    rh = 0.35 * k,
     lx = G.rx - rw / 2 + 0.06,
     q = 0.285 * k,
     gap = 0.305 * k;
@@ -1732,11 +1731,7 @@ const BM = {};
       pt(at(box(0.28, 0.045, 0.2, 0.01), -0.57, 0.665, -0.5, 0, 0.1), '#14233a'),
     ]),
   );
-  const line = 'HELLO',
-    st = [];
-  {
-    const t = [[0]];
-  }
+  const line = 'HELLO';
   const page = drawn(320, 200, (x) => {
       x.fillStyle = '#fffaf0';
       x.fillRect(0, 0, 320, 200);
@@ -2118,7 +2113,6 @@ function light(ms) {
 const P = V(),
   A = V(),
   X = V(),
-  Y = V(),
   pose = (k, o) => {
     const t = Math.tan((cam.fov * Math.PI) / 360),
       a = W / H;
@@ -2347,7 +2341,6 @@ function step(dt, blind) {
   seen = u;
   const T0 = clock(),
     J = first(),
-    S = T0 % 6e4,
     ms = u < 1 ? mix(T0, J, smooth(0, 1, u)) : J + (u - 1) * HOUR,
     now = new Date(ms),
     lt = local(ms),

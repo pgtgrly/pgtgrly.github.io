@@ -1,6 +1,8 @@
 // The name, cut into the wall. For every point of the wall this holds how far it is inside a stroke, and a V-shaped cut goes exactly that deep.
 import { shape, span, step, has, GL } from './font.js';
 import './gl.js';
+import { body, font, loaded } from './faces.js';
+await loaded;
 export function carve(lines, height, lead = 1.42, half = 0.92, sx = 1) {
   const k = height / 10,
     W = Math.max(...lines.map((l) => wide(l, half, sx))) * k,
@@ -20,7 +22,7 @@ export function carve(lines, height, lead = 1.42, half = 0.92, sx = 1) {
   lines.forEach((l, j) => {
     const y0 = pad + j * height * lead;
     if (!has(l)) {
-      x.font = `800 ${height * 1.35 * res}px "Albertus Medium", Optima, Candara, "Noto Sans", sans-serif`;
+      x.font = font(height * 1.35 * res, 700, body);
       x.textBaseline = 'alphabetic';
       x.textAlign = 'center';
       x.fillText(l, cw / 2, (y0 + height) * res);
@@ -103,7 +105,6 @@ export function drawName(mk, c, at, deep = 0.84) {
     r = mk.r,
     P = (x, y, z = 0) => [at[0] + x, at[1] + y, -z * deep];
   for (const poly of c.strokes) {
-    let L = 0;
     const n = poly.length;
     let was = null;
     for (let i = 0; i < n; i++) {

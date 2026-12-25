@@ -8,8 +8,7 @@
   --focus: #ffb36b;
   --code-bg: #0e121d;
   --code-ink: #e4ebf7;
-  --body:
-    'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Inter, 'Noto Sans', 'Liberation Sans', sans-serif;
+  --body: 'Space Grotesk', Arial, sans-serif;
   --head: var(--body);
   --head-w: 600;
 }

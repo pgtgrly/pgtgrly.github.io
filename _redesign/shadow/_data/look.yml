@@ -2,3 +2,5 @@ kit: true
 theme_color: "#1a0803"
 og_alt: "The name Pranav Garg on a large board of black leather punched with thousands of tiny holes, glowing on a lamplit cotton cloth, with the heads of an audience in front."
 pair: 64 # which of the game’s word pairs it shows
+apps: iris # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [vesper-libre-400.woff2, vesper-libre-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

@@ -1,3 +1,6 @@
 kit: true
 theme_color: "#140a06"
 og_alt: "A tall wall of old books at night, lit by brass lamps. The pale spines among the dark ones spell Pranav Garg."
+pair: 44 # which of the game’s word pairs it shows
+apps: page # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [libre-caslon-text-400.woff2, libre-caslon-text-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

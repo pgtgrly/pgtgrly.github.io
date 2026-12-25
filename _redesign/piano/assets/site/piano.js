@@ -232,13 +232,8 @@ function begin() {
     paper = $('.paper')[0],
     C = [],
     fl = [],
-    boxes = {},
-    spool = [1, 1];
-  const px2 = (x, y, z) => {
-      const k = (U * D) / (D - z);
-      return [W / 2 + x * k, eye - y * k];
-    },
-    unpx = (sx, sy, z) => [(((sx - W / 2) / U) * (D - z)) / D, (((eye - sy) / U) * (D - z)) / D, z];
+    boxes = {};
+  const unpx = (sx, sy, z) => [(((sx - W / 2) / U) * (D - z)) / D, (((eye - sy) / U) * (D - z)) / D, z];
   /* where everything stands */
   function layout() {
     phone = W < 700 || W < H * 0.82;
@@ -874,8 +869,7 @@ function begin() {
       fresh.under = true;
     }
   }
-  let t = 0,
-    sec = 0;
+  let t = 0;
   const m = { x: -999, y: -999, vx: 0, on: 0 };
   function advance(dt, jump) {
     t += dt;
@@ -1171,7 +1165,6 @@ function begin() {
       });
       if (at) {
         const k = keysAt(),
-          kp = W / k.n,
           x = k.n / 2 - (phone ? -0.45 : 1.75),
           z = phone ? -1.1 : -1.75,
           w = (i) =>

@@ -143,7 +143,6 @@ export class Cat {
         ),
       A = this.coat,
       D = this.dark,
-      F = this.face,
       W = this.cream,
       add = (a, b, x, y, q) => L.add(a, b, x * k, y * k, q);
     const spine = [

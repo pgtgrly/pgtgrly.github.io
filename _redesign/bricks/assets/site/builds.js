@@ -898,7 +898,6 @@ export const BUILDS = [
     {
       const px = 24,
         fz = 2,
-        up = wrong ? 3 : 0,
         g = o.group([px, 0, fz], (t, s, k) => {
           k.rz = Math.sin(t * 2.6) * 0.05;
           k.y = Math.abs(Math.sin(t * 2.6)) * 0.5 + s.jump * 5;

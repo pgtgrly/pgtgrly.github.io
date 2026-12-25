@@ -8,8 +8,8 @@
   --focus: #fff;
   --code-bg: #120a0c;
   --code-ink: #ffe3ec;
-  --body: 'Helvetica Neue', Helvetica, 'Arial Nova', Arial, 'Liberation Sans', sans-serif;
-  --head: 'Arial Black', 'Helvetica Neue', Helvetica, 'Arial Nova', Arial, 'Liberation Sans', sans-serif;
+  --body: 'Rubik', Arial, sans-serif;
+  --head: var(--body);
   --head-w: 900;
 }
 .front {

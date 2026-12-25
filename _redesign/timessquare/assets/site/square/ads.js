@@ -2,6 +2,8 @@
 import * as T from '../kit/three.min.js';
 import { drawMark } from '../kit/studio.js';
 import { GLSL } from '../kit/look.js';
+import { font, loaded } from '../faces.js';
+await loaded;
 export const AD = {
   silk: 0,
   soda: 1,
@@ -119,7 +121,7 @@ export class Ads {
     x.fillStyle = col;
     x.textAlign = 'center';
     x.textBaseline = 'alphabetic';
-    x.font = `900 ${size}px "Arial Black", "Helvetica Neue", Arial, sans-serif`;
+    x.font = font(size, 900);
     const m = x.measureText(s),
       w = m.width,
       k = Math.min(1, (S * wide) / w),
@@ -184,7 +186,7 @@ export class Ads {
         drawMark(x, W / 2, 212, 270);
         x.fillStyle = '#111215';
         x.textAlign = 'center';
-        x.font = '800 38px "Helvetica Neue", Inter, Arial, sans-serif';
+        x.font = font(38, 800);
         (document.querySelector('#h-studio')?.textContent || '')
           .split(' ')
           .forEach((t, i) => x.fillText(t, W / 2, 424 + i * 44, W * 0.88));
@@ -218,7 +220,7 @@ export class Ads {
               x.fill();
               x.fillStyle = '#122a63';
               x.textAlign = 'center';
-              x.font = '900 86px "Arial Black", "Helvetica Neue", Arial, sans-serif';
+              x.font = font(86, 900);
               x.fillText(c, 0, 31);
             } else {
               x.strokeStyle = '#ffd22e';

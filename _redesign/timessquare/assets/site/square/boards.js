@@ -1,7 +1,8 @@
 // The words are ordinary HTML. Each block of it is pinned to a board in the city, so it moves, turns and shrinks with it.
 import * as T from '../kit/three.min.js';
+import { loaded } from '../faces.js';
+await loaded;
 const M = new T.Matrix4(),
-  P = new T.Vector4(),
   C = new T.Vector3();
 // measured the way it will be shown
 const lit = (f) => {

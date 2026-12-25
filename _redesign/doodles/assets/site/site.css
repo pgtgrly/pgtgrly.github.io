@@ -10,9 +10,7 @@
   --code-ink: #f3f1e6;
   --red: #b8142a;
   --green: #06663d;
-  --body:
-    ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Quicksand, Nunito, 'Varela Round',
-    'Trebuchet MS', 'Noto Sans', 'Liberation Sans', system-ui, sans-serif;
+  --body: 'Shantell Sans', Arial, sans-serif;
   --head: var(--body);
   --head-w: 800;
 }

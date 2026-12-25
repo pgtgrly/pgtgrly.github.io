@@ -151,8 +151,7 @@ const spiral = (x, y, z) => {
       at = t;
     }
   }
-  const ex = X - (0.98 - 0.93) * cos(2.15 - 15),
-    ey = Y - 0.05 * sin(2.15 - 15);
+
   return [max(m, 0) === 0 ? m : m * 0.95, at];
 };
 const cham = {
@@ -210,7 +209,7 @@ const cham = {
       }
     } // small spines
     const leg = (hx, hy, kx, ky, kz, fx) => {
-      const [by, bz] = BR(-fx);
+      const [by] = BR(-fx);
       let l = bone(X, y, Z, hx, hy, 0.2, kx, ky, kz, 0.3, 0.165);
       l = smin(l, bone(X, y, Z, kx, ky, kz, fx, by + 0.22, 0.2, 0.165, 0.11), 0.07);
       l = smin(l, bone(X, y, Z, fx - 0.06, by + 0.2, 0.17, fx - 0.19, by - 0.1, 0.2, 0.115, 0.08), 0.05);
@@ -220,7 +219,7 @@ const cham = {
     d = smin(d, leg(-1.0 - side, -0.3, -0.62 - side, -0.9, 0.6, -1.02 - side), 0.14);
     if (x > 1.1) d = smin(d, bone(X, y, z, -1.25, 0.0, 0, -2.16, -0.16, 0, 0.3, 0.19), 0.12);
     if (x > 1.5) {
-      const [s, t] = spiral(x, y, z);
+      const [s] = spiral(x, y, z);
       d = smin(d, s, 0.06);
     }
     const [by, bz] = BR(x),

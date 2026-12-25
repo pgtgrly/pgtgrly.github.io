@@ -189,8 +189,7 @@ export function* square(w, signs) {
       (o = {}) =>
       (ww) =>
         y.house(ww, { sign: o.sign, floors: o.f || 5, depth: 12, ...o }),
-    T1 = (o) => (ww) => y.tower(ww, o),
-    S = signs.id;
+    T1 = (o) => (ww) => y.tower(ww, o);
   // facing the left avenue, read from the far end towards you. The studio's shop is left open for its own builder
   const SH = narrow ? 8.4 : 4.4;
   const west = [

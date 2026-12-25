@@ -9,9 +9,7 @@
   --code-bg: #1b1713;
   --code-ink: #f3ead9;
   --red: #d8431a;
-  --body:
-    'Gill Sans Nova', 'Gill Sans', 'Gill Sans MT', Seravek, 'Avenir Next', 'Segoe UI', 'Noto Sans',
-    'Liberation Sans', sans-serif;
+  --body: 'Source Serif 4', 'Trebuchet MS', sans-serif;
   --head: var(--body);
   --head-w: 700;
 }

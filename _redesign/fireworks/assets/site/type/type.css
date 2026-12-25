@@ -1,0 +1,25 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('/assets/site/type/alegreya-sans-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('/assets/site/type/alegreya-sans-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: 'Kalnia';
+  src: url('/assets/site/type/kalnia.woff2') format('woff2');
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 94%;
+}

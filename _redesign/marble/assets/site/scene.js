@@ -25,6 +25,8 @@ import { plan as lay, mini, R, GAUGE, SEAT, GAP, STEP, WALL, BACK, cross } from 
 import { glass, ROOM, kinds } from './glass.js';
 import { Loose } from './loose.js';
 import { Sound } from './sound.js';
+import { font, loaded } from './faces.js';
+await loaded;
 
 const S = { uDay: { value: 1 }, uLamp: { value: 0.2 }, uL: { value: V() }, uLC: { value: V(3, 2.6, 2) } },
   NAVY = '#10243f',
@@ -37,8 +39,7 @@ const X = V(),
   Q = new T.Quaternion(),
   O = {},
   O2 = {},
-  M4 = new T.Matrix4(),
-  one = V(1, 1, 1);
+  M4 = new T.Matrix4();
 const HOURS = [
   // the light over one visit: a late morning, an afternoon, an evening with the lamp on
   [
@@ -92,7 +93,6 @@ const plan = {
       narrow = w.narrow && !w.band,
       M = (w.M = w.band ? mini(w.word) : lay(narrow)),
       tr = M.track,
-      D = w.detail,
       boxes = [];
     w.boxes = boxes;
     const put = (g, m, o) => {
@@ -567,7 +567,7 @@ function machine(w) {
     r2 = Math.sqrt(R * R - GAUGE * GAUGE * 0.55),
     lift = tr.marks.lift,
     cz = WALL + 0.04;
-  let hidden = 0;
+
   for (let k = 0; k < w.count; k++) {
     const t = w.clock + k * GAP - w.lag[k];
     tr.at(t, O);
@@ -740,8 +740,7 @@ function signs(w) {
         rx = r3.map((v, i) => (r0[i] + v) * W),
         ry = r3.map((v, i) => (v - r1[i]) * H),
         d = r3[2],
-        cy = ry[2] / d,
-        sh = (s.h * r3[2]) / d;
+        cy = ry[2] / d;
       if (d < 0.5 || cy > w.H * 1.4 || (ry[2] + ry[1] * s.h) / (d + r3[1] * s.h) < -w.H * 0.4) {
         if (!s.off) {
           s.off = true;
@@ -796,7 +795,7 @@ const letter = (c, bg, ink) =>
     x.fillStyle = bg;
     x.fillRect(0, 0, w, w);
     x.fillStyle = ink;
-    x.font = '900 196px "Arial Rounded MT Bold", "Nunito", "Helvetica Neue", Arial, sans-serif';
+    x.font = font(196);
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.lineJoin = 'round';
@@ -1843,7 +1842,6 @@ function controls(w) {
   });
   // the pointer stirs loose marbles
   w.acts.push((dt) => {
-    const m = w.mouse;
     if (!w.pointing() || w.still) return;
     const p = w.floorAt(w.ray());
     if (!p) return;

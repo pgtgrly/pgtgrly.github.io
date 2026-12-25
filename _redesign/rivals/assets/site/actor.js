@@ -116,8 +116,7 @@ export class Actor extends Cat {
   tick(dt) {
     this.t += dt;
     this.n++;
-    const ox = this.x,
-      oy = this.y;
+
     if (this.tw) {
       const w = this.tw;
       w.t = Math.min(1, w.t + dt / w.dur);

@@ -179,8 +179,7 @@ const dist = () => H / U / 2 / Math.tan((FOV * PI) / 360),
   P = new T.Vector3(),
   L = new T.Vector3(),
   P2 = new T.Vector3(),
-  L2 = new T.Vector3(),
-  I = new T.Matrix4();
+  L2 = new T.Vector3();
 let intro = 0;
 function place(dt) {
   const w = W / U,

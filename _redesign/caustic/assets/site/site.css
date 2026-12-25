@@ -8,8 +8,8 @@
   --focus: #8fd3ff;
   --code-bg: #0f0a07;
   --code-ink: #ecdcc2;
-  --body: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --head: Optima, Candara, 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', sans-serif;
+  --body: 'Crimson Pro', Georgia, serif;
+  --head: 'Marcellus', 'Trebuchet MS', sans-serif;
   --head-w: 500;
   color-scheme: dark;
 }

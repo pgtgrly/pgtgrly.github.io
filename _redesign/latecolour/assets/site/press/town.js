@@ -468,7 +468,6 @@ export function town(things, { tall = false, words, band = null }) {
       const g = o.gable,
         e = 0.35,
         A = [x - e, y1, z + e],
-        up = [0, g, -d / 2],
         len = Math.hypot(g, d / 2 + e);
       p.on(A, [1, 0, 0], [0, g / len, -(d / 2 + e) / len]);
       const W = w + e * 2;
@@ -641,8 +640,7 @@ export function town(things, { tall = false, words, band = null }) {
       { holes: S.slice(1), loose: 0.95, step: 0.55, strings: 3 },
     );
     S.forEach((s, k) => {
-      const n = s.length,
-        O = [0, 0, 0];
+      const n = s.length;
       for (let i = 0; i < n; i++) {
         const a = s[i],
           b = s[(i + 1) % n],
@@ -651,7 +649,6 @@ export function town(things, { tall = false, words, band = null }) {
           B = [b[0], b[1], 0],
           dx = b[0] - a[0],
           dy = b[1] - a[1],
-          f = (dx * back[1] - dy * back[0]) * (k ? 1 : 1),
           under = dx < 0 ? 0 : 1;
         quad(
           A,
@@ -772,8 +769,7 @@ export function town(things, { tall = false, words, band = null }) {
 
   // --- stop 1: the market. A wall of shops, awnings to bounce on, three signs that say something
   const m = X[1],
-    M = tall ? [-7, 14] : [-15, 30],
-    ay = 2.5;
+    M = tall ? [-7, 14] : [-15, 30];
   roof(m + M[0], M[1], tall ? 19.6 : 12.3, {
     wall: I.cream,
     skip: (a, b) =>
@@ -904,7 +900,6 @@ export function town(things, { tall = false, words, band = null }) {
     p.o = t.id;
     const n = Math.round(w / 0.8),
       sw = w / n,
-      B = [0, -0.75, z1],
       bl = Math.hypot(0.75, z1);
     p.on([x0, 3.15, 0], [1, 0, 0], [0, -0.75 / bl, z1 / bl]);
     for (let i = 0; i < n; i++) {
@@ -1458,7 +1453,6 @@ export function town(things, { tall = false, words, band = null }) {
     const word = (words.next || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER',
       h = tall ? 1.7 : 2.55,
       g = tall ? 0.14 : 0.22,
-      s = tall ? 1 : 1,
       W = h * 1.0,
       x0 = t2 + (tall ? -(W * 5 + g * 4) / 2 : -9.6);
     [...word].forEach((c, i) => {

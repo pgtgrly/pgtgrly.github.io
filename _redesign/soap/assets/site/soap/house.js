@@ -2,7 +2,7 @@
 import * as T from '../kit/three.min.js';
 import { V, paint, at, join, box, can, ball, pipe, geo, sheet } from '../kit/geo.js';
 import { TAU, noise, smooth } from '../kit/shape.js';
-import { NOISE } from './optics.js';
+import { NOISE } from './noise.js';
 import { DAY, HOUSE as R } from './morning.js';
 
 export const TUB = { x: 0, z: -1150, hx: 1700, hz: 600, r: 380, rim: 900, water: 836 },
@@ -234,7 +234,6 @@ function foam(fine) {
       [-1250, -760, 230, 90],
       [820, -1330, 170, 90],
     ],
-    o = [],
     top = (x, z) => {
       let h = -30;
       for (const [a, b, r, k] of heap) {
@@ -243,11 +242,6 @@ function foam(fine) {
         h = Math.max(h, h * 0.55 + e, e - 24);
       }
       return h;
-    },
-    inside = (x, z, m) => {
-      const dx = Math.max(Math.abs(x - TUB.x) - (TUB.hx - TUB.r), 0),
-        dz = Math.max(Math.abs(z - TUB.z) - (TUB.hz - TUB.r), 0);
-      return Math.hypot(dx, dz) < TUB.r - m && Math.abs(x) < TUB.hx - m && Math.abs(z - TUB.z) < TUB.hz - m;
     },
     g = sheet(fine, Math.round(fine * 0.36), (a, b) => {
       let x = TUB.x + (a * 2 - 1) * (TUB.hx - 26),

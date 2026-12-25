@@ -21,7 +21,10 @@ layout: null
 <main id="work">
   <section class="stop" data-stop="works" aria-labelledby="h-works">
     <div class="copy left" data-cloud><h2 id="h-works">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
-      {% if game %}<h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>{% endif %}<p class="go">{% if game %}<a href="{{ game.url }}">See {{ game.name }}</a>{% endif %}<button type="button" class="moves" data-light>Light the bomb</button></p></div>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+      <p class="go moves"><button type="button" data-light>Light the bomb</button></p></div>
   </section>
   <section class="stop" data-stop="harbour" aria-labelledby="h-harbour">
     <div class="copy right" data-cloud><h2 id="h-harbour" class="vh">Talks</h2><p class="lede">{{ site.data.things.job }}</p><p>{{ site.data.things.talking }} Each one came back with a ship.</p>

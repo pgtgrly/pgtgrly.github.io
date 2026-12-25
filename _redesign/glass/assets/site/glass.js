@@ -9,7 +9,7 @@ import { plan, Cartoon, SHELF } from './cartoon.js';
 import { Light, matter, NOISE, OUTSIDE, LIGHT, LIT } from './light.js';
 import { hall } from './hall.js';
 import { bells } from './bells.js';
-import { fonts } from './font.js';
+import { loaded } from './faces.js';
 
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -120,7 +120,7 @@ const path = (h) => {
 
 async function begin() {
   if (!document.createElement('canvas').getContext('webgl2')) throw 'no WebGL here';
-  await Promise.race([fonts, new Promise((r) => setTimeout(r, 900))]);
+  await loaded;
   const tall = innerWidth / innerHeight < 0.92,
     pl = plan(tall);
   pl.sill = tall ? 0.95 : 1.2;

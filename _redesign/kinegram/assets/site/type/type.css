@@ -1,0 +1,17 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Epilogue';
+  src: url('/assets/site/type/epilogue.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 94%;
+}
+@font-face {
+  font-family: 'Krona One';
+  src: url('/assets/site/type/krona-one-400.woff2') format('woff2');
+  font-weight: 100 900; /* one weight for everything, so browsers do not fake a bold */
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 94%;
+}

@@ -1,7 +1,7 @@
 // The drawing machine: one ball, its shadow, the shade in its folds, the room behind it.
 import { table, FOLDS } from './turn.js';
 import * as G from './cloth.js';
-const { PI, sin, cos, tan, min, max, hypot, round } = Math;
+const { sin, cos, min, max, hypot } = Math;
 export const m3 = {
   mul: (a, b) => {
     const o = [];
@@ -71,8 +71,7 @@ export const m4 = {
   },
   inv: (m) => {
     const o = [],
-      a = m,
-      s = [];
+      a = m;
     const n = 4,
       M = [...Array(4)].map((_, r) =>
         [...Array(4)].map((_, c) => a[c * 4 + r]).concat([0, 1, 2, 3].map((c) => +(c === r))),
@@ -341,7 +340,7 @@ export function stage(gl, soft) {
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     return t;
   };
-  const solids = [];
+
   function solid(pos, nor, ix) {
     const v = gl.createVertexArray();
     gl.bindVertexArray(v);
@@ -375,7 +374,7 @@ export function stage(gl, soft) {
       gl.bindVertexArray(ball);
       gl.drawElementsInstanced(gl.TRIANGLES, COUNT, gl.UNSIGNED_SHORT, 0, FOLDS);
     };
-  let shaped = '';
+
   function draw(s, canvasW, canvasH) {
     // s: everything about this moment
     if (s.turn !== tabAt) {

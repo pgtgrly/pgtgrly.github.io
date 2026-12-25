@@ -315,8 +315,7 @@ function lay() {
   if (band) {
     const zc = 0;
     stand(rest, zc, 34);
-    const P = V(),
-      wide = under(rest, W, H / 2).x,
+    const wide = under(rest, W, H / 2).x,
       k = phone ? 0.95 : 1.15;
     stoneAt('three', wide * 0.46, -0.1, k);
     stoneAt('moss', -wide * 0.62, 0.5, k * 0.8);

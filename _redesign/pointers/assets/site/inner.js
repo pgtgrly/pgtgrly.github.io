@@ -27,7 +27,7 @@ if (able())
     import('./kit/strokes.js'),
   ])
     .then(([G, { Shore }, { Beasts, KIND }, { Flock, seats }, { DAY, grade }, { write }]) => {
-      const { clamp, mix, smooth, rng, Sheet, cover, TAU } = G;
+      const { clamp, mix, smooth, rng, Sheet, cover } = G;
       G.open(canvas);
       const { gl, soft } = G;
       canvas.addEventListener('webglcontextlost', none);

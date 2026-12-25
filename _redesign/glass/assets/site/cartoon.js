@@ -477,7 +477,7 @@ export class Cartoon {
       c.fillStyle = '#000';
       c.fill(P);
     }
-    const { r } = this;
+
     this.clip(P, () => {
       if (o.kind === 'eye') {
         this.rose(o.e, (this.taken = (this.taken || 0) + 1));

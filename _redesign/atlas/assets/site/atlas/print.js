@@ -11,7 +11,7 @@ float crack(vec2 d,float R){return min(min(seg(d,vec2(-.02,-.20)*R,vec2(.07,-.07
 float fuse(vec2 p){float m=1e4;for(int i=0;i<7;i++)m=min(m,seg(p,uFuse[i],uFuse[i+1]));return m;}
 // how far inside a letter island, and which one
 vec4 isle(vec2 p){float best=1e4;vec4 o=vec4(1e4,0.,0.,0.);for(int i=0;i<5;i++){vec4 t=uTile[i];if(t.w<1.)continue;vec2 d=p-t.xy,q=vec2(d.x*uTurn[i].x+d.y*uTurn[i].y,-d.x*uTurn[i].y+d.y*uTurn[i].x);if(max(abs(q.x),abs(q.y))>t.z*2.)continue;vec2 b=abs(q)-t.z*.72;float s=length(max(b,0.))+min(max(b.x,b.y),0.)-t.z*.28;s+=(vn(p*.09+float(i)*9.)-.5)*t.z*.10;if(s<best){best=s;vec2 uv=q/t.z*.5+.5;float l=max(abs(q.x),abs(q.y))<t.z?texture(uSdf,vec2((float(i)+clamp(uv.x,.02,.98))/5.,uv.y)).r:0.;o=vec4(s,l,uUp[i],t.w);}}return o;}`;
-const VERT = `${HEAD}in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+
 const VIEW = `uniform vec4 uView;uniform vec2 uRes;vec2 here(){return uView.xy+vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)*uView.z;}`;
 
 export const HEIGHT = `${HEAD}layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform highp sampler2D uLand;uniform vec2 uGrid;uniform float uCell,uInv,uT;${VIEW}${NOISE}${PLACES}

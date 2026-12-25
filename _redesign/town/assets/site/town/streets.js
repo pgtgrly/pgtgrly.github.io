@@ -90,7 +90,7 @@ class Loop {
 }
 
 export function* streets(town) {
-  const { L, scene, letters, spots: sp, small, H } = town,
+  const { L, scene, letters, spots: sp, small } = town,
     r = rng(77),
     g = vehicles(),
     lite = small ? 0.6 : 1,
@@ -774,8 +774,7 @@ export function* streets(town) {
     VC2 = V(),
     night1 = col('#8fd0ff');
   // paper kites
-  const kites = [],
-    kg = (() => {
+  const kg = (() => {
       const P = [0, 0.62, 0, 0.5, 0, 0.06, 0, -0.62, 0, -0.5, 0, 0.06];
       return geo(P, null, [0, 3, 1, 3, 2, 1], [0.5, 1, 1, 0.5, 0.5, 0, 0, 0.5]);
     })(),
@@ -941,7 +940,7 @@ export function* streets(town) {
     six = false,
     runs = 0,
     shot = null;
-  const trail = [];
+
   town.six = () => {
     six = true;
     ct = Math.max(ct % 9, 0) > 1.4 && ct % 9 < 8 ? 0 : ct;
@@ -1134,7 +1133,7 @@ export function* streets(town) {
     let k = 9.5,
       way = 1;
     tr.position.set(st, y, z);
-    const ease = (q) => q * q * (3 - 2 * q);
+
     town.every((dt) => {
       k += dt;
       const T1 = 11,

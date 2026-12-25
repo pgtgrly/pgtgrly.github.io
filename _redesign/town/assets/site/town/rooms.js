@@ -3,7 +3,7 @@ import { Heap, K, inset, inside, area, V, ball, can, clamp, rng, TAU, T } from '
 import { beast } from '../kit/life.js';
 
 export function rooms(town) {
-  const { lifts, scene, look1: look, pal, busy, mob, skin } = town,
+  const { lifts, scene, look1: look, pal, busy, skin } = town,
     cyl = can(1, 1, 1, 14),
     dome = ball(1, 14, 10),
     wood = '#8a5a34',

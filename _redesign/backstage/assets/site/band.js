@@ -55,7 +55,6 @@ const go = async () => {
     x0 = 0,
     mouse = null,
     seen = true,
-    tiles = [],
     props = [],
     shelf;
   const mesh = (l, to = g) => {
@@ -107,7 +106,7 @@ const go = async () => {
         q.rotation.z = 0.02 * M.wave(t, 0.3, i);
       },
     });
-  const right = (o) => () => w / 2 - o;
+
   if (say === 'BLOG')
     [...'BLOG'].forEach((c, i) => hold(tile(c, i), [6, 3, 0, 4][i], () => x0 + i * 1.02, i));
   else if (say) {

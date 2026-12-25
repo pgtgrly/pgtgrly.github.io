@@ -1,22 +1,10 @@
-// The way in. The writing on the page is a font made here, from the same strokes the big brush uses. Without WebGL 2, or if anything goes wrong, the words stay on the page as plain writing.
-import { makeFont } from './font.js';
+// The way in. Without WebGL 2, or if anything goes wrong, the words stay on the page as plain writing.
+import { loaded } from './faces.js';
 const root = document.documentElement,
   plain = (e) => {
     console.info('The water could not be set up, so the page is showing its words on dry paper.', e || '');
     root.classList.remove('js', 'lit');
   };
-const fonts = [
-  [4.1, '400'],
-  [6.2, '700'],
-].map(([width, weight]) => {
-  try {
-    const f = new FontFace('Brush', makeFont('Brush', { weight: +weight, width, wander: 1 }), { weight });
-    document.fonts.add(f);
-    return f.load().catch(() => {});
-  } catch {
-    return null;
-  }
-});
 const able = () => {
   try {
     const gl = document.createElement('canvas').getContext('webgl2');
@@ -31,7 +19,7 @@ const able = () => {
 };
 const go = () => {
   if (!innerWidth || !innerHeight) return addEventListener('resize', go, { once: true });
-  import('./ink.js').then((m) => m.start(Promise.all(fonts))).catch(plain);
+  import('./ink.js').then((m) => m.start(loaded)).catch(plain);
 };
 if (able()) go();
 else plain();

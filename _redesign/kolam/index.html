@@ -12,29 +12,35 @@ layout: null
 <body class="front">
 <a class="skip" href="#work">Skip to the words</a>
 <canvas class="floor" aria-hidden="true"></canvas>
-<header class="yard top" id="top" data-flour>
-  <nav class="nav" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" class="live" data-sound aria-pressed="false">Sound off</button></nav>
-  <h1 class="name"><span>Pranav Garg</span></h1>
+<div class="way">
+<header class="stop top" id="top" data-at="name"><div class="frame">
+  <nav class="nav" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" class="live" data-sound aria-pressed="false">Sound off</button></nav>
+  <h1 class="name"><span>{{ t.name }}</span></h1>
   <div class="plain">{% include name.svg %}</div>
-  <div class="say"><p class="big">{{ t.bio }}</p><p class="live" data-morning hidden></p><p class="go live"><button type="button" data-lamp>Light a lamp</button><a href="#draw">Draw on the floor</a></p></div>
-</header>
+  <div class="say"><p class="big">{{ t.bio }}</p><p class="go live"><button type="button" data-lamp>Light a lamp</button><a href="#draw">Draw on the floor</a></p></div>
+</div></header>
 <main>
-  <section class="yard draw live" id="draw" data-flour aria-labelledby="h-d">
-    <div class="say"><h2 id="h-d">Draw one yourself</h2><p>Go from dot to dot. The flour follows you, and wherever you stop, the line finds its own way round and closes.</p>
+  <section class="stop work" id="work" data-at="work" aria-labelledby="h-w"><div class="frame"><div class="say"><h2 id="h-w">{{ t.job }}</h2></div></div></section>
+  <section class="stop draw live" id="draw" data-at="draw" aria-labelledby="h-d"><div class="frame">
+    <div class="say"><h2 id="h-d">Draw one yourself</h2><p>Go from dot to dot. The flour follows you, and wherever you stop, the line closes.</p>
       <p class="tools" role="group" aria-label="Copies"><button type="button" data-ways="1" aria-pressed="false">Just me</button><button type="button" data-ways="4" aria-pressed="false">Four ways</button><button type="button" data-ways="8" aria-pressed="true">Eight ways</button></p>
       <p class="tools" role="group" aria-label="More"><button type="button" data-do="mine">Draw me one</button><button type="button" data-do="clear">Wash it off</button></p><p class="count" role="status" data-count></p></div>
-    <div class="side"><div class="field" tabindex="0" role="group" aria-label="A grid of dots. The arrow keys draw from dot to dot."></div>
-      <div class="bowls" role="group" aria-label="Colours. Pick one, then tap a closed shape.">{% for c in site.data.look.powders %}<button type="button" data-powder="{{ c[0] }}" aria-pressed="false"><span>{{ c[1] }}</span></button>{% endfor %}</div></div>
-  </section>
-  <section class="yard work" id="work" data-flour aria-labelledby="h-w"><div class="say wide"><h2 id="h-w">The day job</h2><p class="big">{{ site.data.things.job }}</p><p>{{ site.data.things.talking }}</p></div>
-    <ul class="plates">{% for k in t.talks %}<li class="plate"><div><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</p></div></li>{% endfor %}</ul></section>
-  <section class="yard studio" id="studio" data-flour aria-labelledby="h-s"><div class="stage"><div class="mark"><span class="plain">{% include bomb.svg %}</span></div><div class="cat"><span class="plain">{% include cat.svg %}</span></div></div>
-    <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><button type="button" class="live" data-do="bang">Light the fuse</button></p>
-      <div class="tiles" aria-hidden="true"><i>C</i><i>A</i><i>T</i><i>E</i><i>R</i><b></b></div><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.intro }} {{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">{{ t.studio.next.name }}</a></p></div></section>
-  <section class="yard writing" id="writing" data-flour aria-labelledby="h-b"><div class="say wide"><h2 id="h-b">Writing</h2></div>
-    <ul class="leaf">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul></section>
+    <div class="field" tabindex="0" role="group" aria-label="A grid of dots. The arrow keys draw from dot to dot."></div>
+    <div class="bowls" role="group" aria-label="Colours. Pick one, then tap a closed shape.">{% for c in site.data.look.powders %}<button type="button" data-powder="{{ c[0] }}" aria-pressed="false"><span>{{ c[1] }}</span></button>{% endfor %}</div>
+  </div></section>
+  <section class="stop talks" id="talks" data-at="talks" aria-labelledby="h-t"><div class="frame"><h2 id="h-t">{{ t.talking }}</h2>
+    <ul class="plates">{% for k in t.talks %}<li class="plate"><div><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></div></li>{% endfor %}</ul></div></section>
+  <section class="stop studio" id="studio" data-at="studio" aria-labelledby="h-s"><div class="frame"><div class="stage"><div class="mark"><span class="plain">{% include bomb.svg %}</span></div><div class="cat"><span class="plain">{% include cat.svg %}</span></div></div>
+    <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-do="bang">Light the fuse</button></p>
+{% if game %}{% if game_later %}{% assign spelt = game_later | split: "" %}      <div data-featured class="tiles" aria-hidden="true" style="--l: {{ spelt.size }}">{% for c in spelt %}<i{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</i>{% endfor %}<b></b></div>
+{% endif %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
+      <p class="go"><a href="{{ game.link }}">{{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}    </div></div></section>
+  <section class="stop writing" id="writing" data-at="writing" aria-labelledby="h-b"><div class="frame"><h2 id="h-b">{{ t.say.blog }}</h2>
+    <ul class="leaf">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}<li><a href="/blog/">{{ t.say.posts }}</a></li></ul></div></section>
 </main>
-<footer class="yard end" id="end" data-flour><div class="last"></div><div class="say wide"><p class="big">By now the birds and the ants are eating it. That’s what the flour is for.</p><p class="live">Tomorrow the floor is washed and somebody draws a new one.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="go live"><button type="button" data-do="wash">Wash the floor</button><a href="#top">Back to the start</a></p></div></footer>
+<footer class="stop end" id="end" data-at="end"><div class="frame"><div class="say"><p class="go big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p><p class="go live"><button type="button" data-do="wash">Wash the floor</button><a href="#top">Back to the start</a></p></div></div></footer>
+</div>
 <script type="module" src="/assets/site/start.js"></script>
 </body>
 </html>

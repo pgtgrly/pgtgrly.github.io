@@ -2,6 +2,8 @@
 // One crossing is four bytes: warp thread, weft thread, who is on top, and where on the fuse it is.
 import { clamp, mix, noise, TAU } from './kit/shape.js';
 import { write, ink } from './kit/strokes.js';
+import { body, font, loaded } from './faces.js';
+await loaded;
 
 // colour, and what the thread is: 0 cotton, .5 silk, 1 gold wound on silk
 const C = {
@@ -183,7 +185,7 @@ export const CLOTHS = {
           w = I.green;
           f = I.green;
           up = twill(i, j);
-          const q = m < b + tri && j >= head ? m : j + b;
+
           if (m < b + 1 || j < head) {
             const s = j < head && m >= b ? j : m;
             if (
@@ -582,7 +584,7 @@ function tiles(x, e, extra) {
     x.roundRect(px, py, s, s, q);
     x.fill();
     x.fillStyle = css('navy');
-    x.font = `900 ${s * 0.74}px "Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif`;
+    x.font = font(s * 0.74, 700, body);
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.fillText(c, px + s / 2, py + s * 0.54);

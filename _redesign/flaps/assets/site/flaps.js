@@ -8,6 +8,8 @@ import { tiger, penguin, train, sea } from './film.js';
 import { noises } from './sound.js';
 import { pose, flat, look, ray, along } from './eye.js';
 import facts from './words.js';
+import { body, font, loaded } from './faces.js';
+await loaded;
 
 const root = document.documentElement,
   qs = new URLSearchParams(location.search),
@@ -45,8 +47,6 @@ async function start() {
     now = null,
     time = 0,
     dprS = 1,
-    place,
-    stops = [],
     u = 0;
   const R = rng(11),
     secs = $('.page'),
@@ -84,7 +84,7 @@ async function start() {
     x.textAlign = 'center';
     x.textBaseline = 'alphabetic';
     const px = chp * 0.8;
-    x.font = `700 ${px}px "Helvetica Neue", Helvetica, Inter, "Liberation Sans", Arial, sans-serif`;
+    x.font = font(px, 700);
     [...CHARS].forEach((l, i) => {
       const w = x.measureText(l).width,
         k = Math.min(1, (cwp * 0.92) / w, 1),
@@ -126,7 +126,7 @@ async function start() {
     return c;
   }
   // small print stands on long cards, two rows high, so that no hinge or gap runs through a letter. Each line has its own place in one big sheet of print
-  const FACE = '"Helvetica Neue", Helvetica, Inter, Arial, "Liberation Sans", sans-serif',
+  const FACE = body,
     ruler = document.createElement('canvas').getContext('2d');
   let pt = 16,
     lines = [];
@@ -1703,8 +1703,7 @@ async function start() {
         );
     } else r = along(i === BACK - 1 ? keysIn : keysOut, e);
     if (i === BACK || (e >= 0.0005 && i >= BACK - 1)) {
-      const w = i === BACK && e < 0.0005 ? 1 : 1 - Math.abs(e - 0.5) * 2,
-        q = i === BACK && e < 0.0005 ? 1 : 0.4;
+      const q = i === BACK && e < 0.0005 ? 1 : 0.4;
       r.at = [
         r.at[0],
         r.at[1] + lean.y * 3 * q,
@@ -2115,19 +2114,18 @@ async function start() {
     sound?.clack(60);
   };
   // where the pointer meets the wall, from whichever side
-  const O = band ? cv : root,
-    hit = (e) => {
-      const r = band ? cv.getBoundingClientRect() : { left: 0, top: 0 },
-        q =
-          cam &&
-          ray(
-            cam,
-            ((e.clientX - r.left) / vw) * 2 - 1,
-            1 - ((e.clientY - r.top) / vh) * 2,
-            cam.eye[2] < -1 ? -1.8 : 0,
-          );
-      return q ? [q[0] - 0.5, H - q[1] / ch - 0.5] : null;
-    };
+  const hit = (e) => {
+    const r = band ? cv.getBoundingClientRect() : { left: 0, top: 0 },
+      q =
+        cam &&
+        ray(
+          cam,
+          ((e.clientX - r.left) / vw) * 2 - 1,
+          1 - ((e.clientY - r.top) / vh) * 2,
+          cam.eye[2] < -1 ? -1.8 : 0,
+        );
+    return q ? [q[0] - 0.5, H - q[1] / ch - 0.5] : null;
+  };
   addEventListener(
     'pointermove',
     (e) => {

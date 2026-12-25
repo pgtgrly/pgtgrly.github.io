@@ -297,8 +297,7 @@ export function place(gl, make, w) {
     D = w.D,
     near = [],
     mid = [],
-    add = (l, x, z, h) => l.push(x, z, h, r()),
-    beds = [];
+    add = (l, x, z, h) => l.push(x, z, h, r());
   P.glow = [0, 0, 0, 0];
   P.tips = [];
   P.perches = [];
@@ -385,8 +384,7 @@ export function place(gl, make, w) {
   }
   /* the pier and the two on it */
   const S = shop();
-  let solidN = 0,
-    parts = [0, 0, 0, 0];
+  let solidN = 0;
   const vs = gl.createVertexArray();
   if (!w.band) {
     const q = pier(S, w.tall, D);

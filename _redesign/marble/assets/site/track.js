@@ -588,11 +588,10 @@ export function plan(narrow) {
       ],
       { r: 1.3, vmin: 4, vmax: 8, drag: 0.04 },
     );
-    const time = 8.4,
-      om = [];
+    const time = 8.4;
     let th = th0;
     const q = (k) => R0 * Math.pow(1 - k * 0.985, 0.62) * (1 - k * 0.02) + R1 * k * 0.6;
-    let kk = 0;
+
     const n = Math.round(time / STEP);
     for (let i = 1; i <= n; i++) {
       const k = i / n,

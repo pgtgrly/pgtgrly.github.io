@@ -122,7 +122,6 @@ function begin() {
       e = s?.querySelector('.row');
     if (!e) return;
     const W = canvas.clientWidth,
-      H = innerHeight,
       R = s.getBoundingClientRect(),
       q = e.getBoundingClientRect(),
       top = parseFloat(getComputedStyle(s).top) || 0,
@@ -323,8 +322,7 @@ function begin() {
   let wave = 0.4;
   function advance(dt) {
     w.t += dt;
-    const go = where(),
-      was = u;
+    const go = where();
     u = u < -1 || still || pin != null ? go : u + clamp((go - u) * Math.min(1, dt * 5), -dt * 2.2, dt * 2.2);
     w.u = u;
     const i = clamp(Math.floor(u), 0, LAST),
@@ -461,8 +459,7 @@ function begin() {
       (m.near > 0.5 ? 0.55 : 0.22) *
       (m.near > 0.5 ? 1 : smooth(0.2, 0.6, Math.sin(T * 0.4)));
     ones.length = 0;
-    const hs = Math.hypot(...hawk.v),
-      fast = clamp(1 - hs / 70);
+
     ones.push([...hawk.p, 0], [hawk.v[0] || 1, hawk.v[1], hawk.v[2], hawk.on > 0.02 ? 2.7 : 0]);
     if (!band && u > 2.8 && u < 4.9) {
       const g = ((T * 5.2) % 260) - 130;

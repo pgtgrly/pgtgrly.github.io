@@ -1,6 +1,6 @@
 // The soap inside a film. It is a flat liquid: thick patches sink, thin ones rise along the edges, and everything carries everything else.
 import * as T from '../kit/three.min.js';
-import { NOISE } from './optics.js';
+import { NOISE } from './noise.js';
 
 const quad = new T.Mesh(new T.PlaneGeometry(2, 2)),
   stage = new T.Scene(),

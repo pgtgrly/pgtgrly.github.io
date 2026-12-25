@@ -8,10 +8,8 @@
   --focus: #0b5ed0;
   --code-bg: #1d0d08;
   --code-ink: #f6dfb4;
-  --body: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --head:
-    'Bodoni 72', 'Bodoni MT', Didot, 'Playfair Display', 'Iowan Old Style', 'Palatino Linotype', Georgia,
-    serif;
+  --body: 'Crimson Text', Georgia, serif;
+  --head: 'Playfair Display', Georgia, serif;
   --head-w: 700;
 }
 .front {

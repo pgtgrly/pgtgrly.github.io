@@ -303,7 +303,7 @@ export class Writing extends Scene {
       yield* go(S, this.hole[0] + this.side * 34 * s, 'tiptoe', { speed: 120 });
     }
     for (let n = 0; ; n++) {
-      const { S, V, side, cx } = this;
+      const { S, side, cx } = this;
       this.wet = 0;
       this.noted = false;
       this.pinched = false;
@@ -378,7 +378,7 @@ export class Writing extends Scene {
   }
   // it is noticed in time: round the back, take the end, and give it to its owner
   *trick() {
-    const { S, V, side, cx, s, fx, near } = this,
+    const { S, V, side, cx, s, near } = this,
       me = this;
     V.held = null;
     V.look(null);
@@ -400,7 +400,7 @@ export class Writing extends Scene {
     this.show.sound('pop');
     V.to('proud', 0.15);
     this.speed = Math.min(this.speed, (0.93 - this.burn) / 3.0);
-    let on = true;
+
     const tail = () => S.spot(...S.tail[11]);
     const walk = go(V, S.x - side * 74 * s, 'tiptoe', { speed: v });
     for (let r = walk.next(); !r.done;) {
@@ -494,8 +494,7 @@ export class Writing extends Scene {
   // nobody noticed
   *burst() {
     const { S, V, side, cx, s, fx, cab } = this,
-      me = this,
-      X = this.tall ? cx : this.hole[0] - side * 40 * s;
+      me = this;
     this.spark = 0;
     this.gone = 1;
     this.nap = 1.2;
@@ -556,8 +555,7 @@ export class Writing extends Scene {
   }
   // somebody pinched it out. It is never really out
   *dud() {
-    const { S, V, side, s, fx, cx } = this,
-      me = this;
+    const { S, V, side, s, fx } = this;
     this.wet = 1;
     const p = this.fire();
     fx.puff(p[0], p[1], s * 0.8);

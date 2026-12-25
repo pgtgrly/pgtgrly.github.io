@@ -8,11 +8,8 @@
   --focus: #8c2412;
   --code-bg: #2a140d;
   --code-ink: #f4e8cd;
-  --body:
-    'Avenir Next', 'Gill Sans Nova', 'Gill Sans', 'Segoe UI', 'Helvetica Neue', 'DejaVu Sans', sans-serif;
-  --head:
-    Optima, 'Optima Nova LT', Candara, 'Gill Sans Nova', 'Gill Sans', 'URW Classico', 'DejaVu Sans',
-    sans-serif;
+  --body: 'Alegreya Sans SC', 'Trebuchet MS', sans-serif;
+  --head: var(--body);
   --head-w: 700;
   --slab: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M20 0H100V10H110V20H120V100H110V110H100V120H20V110H10V100H0V20H10V10H20Z' fill='%2341120d'/%3E%3Cpath d='M23.500 5.500H96.500V13.500H106.500V23.500H114.500V96.500H106.500V106.500H96.500V114.500H23.500V106.500H13.500V96.500H5.500V23.500H13.500V13.500H23.500Z' fill='none' stroke='%23d9b98a' stroke-width='1.600'/%3E%3Cpath d='M27 10H93V17H103V27H110V93H103V103H93V110H27V103H17V93H10V27H17V17H27Z' fill='none' stroke='%232f7f8c' stroke-width='1'/%3E%3C/svg%3E");
 }

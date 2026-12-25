@@ -4,7 +4,7 @@ import { Look, stuff } from './kit/look.js';
 import { V, painted, mesh, pipe, join, paint } from './kit/geo.js';
 import { clamp, mix, smooth, rng } from './kit/shape.js';
 import { distance } from './kit/strokes.js';
-import { letter } from './words.js';
+import { letter } from './hand.js';
 import * as P from './props.js';
 
 const root = document.documentElement,
@@ -542,7 +542,6 @@ function set(k) {
     );
   }
   if (k === 4) {
-    const c = tall ? 0.1 : -0.35;
     mood = {
       ...mood,
       moon: tall ? 230 : 190,
@@ -853,8 +852,7 @@ addEventListener(
 let press = 0;
 addEventListener('pointerdown', (e) => {
   if (reduced || e.button || e.target.closest?.('a, button, li, .big, p')) return;
-  const x = e.clientX,
-    y = e.clientY;
+
   press = setTimeout(() => {
     held = 1;
     shut = 0;

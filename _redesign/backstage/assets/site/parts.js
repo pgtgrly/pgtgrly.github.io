@@ -3,6 +3,8 @@ import * as T from './kit/three.min.js';
 import { V, at, ball, box, can, turn, geo } from './kit/geo.js';
 import { TAU, rng } from './kit/shape.js';
 import { piece, join, stock } from './wood.js';
+import { loaded } from './faces.js';
+await loaded;
 const X = V(),
   Y = V(),
   Z = V(),
@@ -341,8 +343,7 @@ export class Mark {
     this.t.needsUpdate = true;
   }
 }
-export const HANDWRITING =
-  '"Bradley Hand", "Segoe Print", "Marker Felt", "Comic Neue", "Chalkboard SE", Inter, "Trebuchet MS", sans-serif';
+export const HANDWRITING = "'Shadows Into Light Two', cursive";
 
 // ropes that hang and pull. Give each one its two ends and how slack it is; or a list of points to run through
 export class Ropes {

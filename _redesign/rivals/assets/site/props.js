@@ -91,17 +91,7 @@ export function fizz(x, cx, cy, s, { look = [0, 0], t = 0, up = 1, hop = 0, arms
   const a = wet.amp;
   wet.amp = 0.25;
   x.lineJoin = 'round';
-  const b = Math.sin(t * 2.2) * 0.5,
-    ink = (p, f) => {
-      x.strokeStyle = '#fff';
-      x.lineWidth = 5.4;
-      x.stroke(p);
-      x.strokeStyle = '#000';
-      x.lineWidth = 2.6;
-      x.stroke(p);
-      x.fillStyle = f;
-      x.fill(p);
-    };
+  const b = Math.sin(t * 2.2) * 0.5;
   const wing = (d, u) =>
       shape([
         [d * 14, -34 - b],

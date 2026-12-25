@@ -221,7 +221,6 @@ export class Thread {
   }
   snap(i, out) {
     const { Y, V, X, Z, vol } = this,
-      n = Y.length,
       t = new Thread(X[i + 1], Y[i + 1], Z[i + 1], {
         land: this.land,
         onland: this.onland,
@@ -362,7 +361,7 @@ export function close(row, n, dy) {
   let d = 9,
     x = 0,
     z = 0;
-  const last = [-1];
+
   for (let k = 0; k < n; k++) {
     const o = k * 4;
     if (row[o] > 0) {

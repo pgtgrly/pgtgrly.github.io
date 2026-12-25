@@ -8,9 +8,7 @@
   --focus: #ffd34d;
   --code-bg: #0a1014;
   --code-ink: #f3f6f6;
-  --body:
-    'Avenir Next', Avenir, 'Segoe UI Variable Text', 'Segoe UI', 'Helvetica Neue', 'Noto Sans', Arial,
-    sans-serif;
+  --body: 'Sora', Arial, sans-serif;
   --head: var(--body);
   --head-w: 700;
 }

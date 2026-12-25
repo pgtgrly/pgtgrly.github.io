@@ -452,7 +452,7 @@ export class Pond {
 
   /* what the sand has to know before anything is built: moss, stones and steps */
   lay(isles, shapes, quiets) {
-    const { k, tall, rim, B } = this,
+    const { k, tall, B } = this,
       at_ = (a, f) => this.rim(a, f),
       add = (p, a, b) => {
         for (const q of this.keep)
@@ -612,7 +612,6 @@ export class Pond {
   build() {
     const { w, S, k, g } = this,
       q = this.where,
-      u = this.u,
       few = w.phone ? 0.6 : 1,
       R = rng(31);
     this.made = true;
@@ -891,7 +890,6 @@ export class Pond {
 
   materials() {
     const { w, u } = this,
-      S = this.S,
       bedTile = w.look.tile({
         size: w.phone ? 512 : 1024,
         bump: 1.2,
@@ -1875,7 +1873,7 @@ if(vFin>.9){vec3 f=mix(c,wh,.45);if(kd>1.5&&kd<2.5)f=mix(gold,wh,.25);float ray=
   }
   // how the cat gets to the other side without wet feet
   way(back) {
-    const [a, b, ux, uz] = this.ends,
+    const [a, b, ux] = this.ends,
       P = this.planks,
       e = this.w.span / 2 + 1.2;
     let L;

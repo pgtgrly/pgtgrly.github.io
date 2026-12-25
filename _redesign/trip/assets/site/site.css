@@ -8,10 +8,8 @@
   --focus: #97300c;
   --code-bg: #2c100b;
   --code-ink: #f6ead0;
-  --body:
-    'Avenir Next', 'Gill Sans Nova', 'Gill Sans', 'Trebuchet MS', 'Segoe UI', 'Helvetica Neue', 'DejaVu Sans',
-    sans-serif;
-  --head: 'Cooper Black', 'Souvenir', 'Bookman Old Style', 'URW Bookman', Bookman, Georgia, serif;
+  --body: 'Outfit', 'Trebuchet MS', sans-serif;
+  --head: 'Caprasimo', Georgia, serif;
   --head-w: 700;
 }
 .front {

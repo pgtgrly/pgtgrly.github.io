@@ -278,7 +278,7 @@ export class Glass {
       gl.deleteFramebuffer(old.fb);
     }
     const tex = gl.createTexture(),
-      [i, f] = fmt === 'RG' ? [gl.RG16F, gl.RG] : [gl.RGBA16F, gl.RGBA];
+      [i] = fmt === 'RG' ? [gl.RG16F, gl.RG] : [gl.RGBA16F, gl.RGBA];
     gl.bindTexture(gl.TEXTURE_2D, tex);
     const L = mips ? 1 + Math.floor(Math.log2(Math.max(w, h))) : 1;
     gl.texStorage2D(gl.TEXTURE_2D, L, i, w, h);
@@ -297,7 +297,6 @@ export class Glass {
     return (this.t[name] = { tex, fb, w, h, fresh: true });
   }
   size(W, H, dpr) {
-    const gl = this.gl;
     this.A = W / H;
     const w = Math.round(W * dpr),
       h = Math.round(H * dpr),

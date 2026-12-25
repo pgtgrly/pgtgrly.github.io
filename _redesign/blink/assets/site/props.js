@@ -3,6 +3,8 @@ import * as T from './kit/three.min.js';
 import { at, join, paint, box, ball, can, turn, pipe, sheet, ring, mesh, drawn } from './kit/geo.js';
 import { mix, smooth, noise, TAU } from './kit/shape.js';
 import { bomb, BRAND } from './kit/studio.js';
+import { body, font, loaded } from './faces.js';
+await loaded;
 
 const keys = (list, t) => {
   let i = 0;
@@ -534,7 +536,7 @@ export function block(M, ch, small = false) {
     }
     x.globalAlpha = 1;
     x.fillStyle = '#12245c';
-    x.font = '900 176px "Arial Rounded MT Bold","Nunito","Arial Black",Arial,sans-serif';
+    x.font = font(176, 700, body);
     x.textAlign = 'center';
     x.textBaseline = 'alphabetic';
     x.fillText(ch, w / 2, 192);

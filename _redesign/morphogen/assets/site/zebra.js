@@ -3,7 +3,7 @@
 import { clamp, mix, smooth, noise } from './kit/shape.js';
 import { smin, smax, len, egg, bone, lin, lay, eyeOf } from './sdf.js';
 
-const { abs, min, max, sqrt, sin, cos, atan2, PI } = Math;
+const { abs, min, max, sin, cos, atan2, PI } = Math;
 export const ZEYE = {
   at: [0.315, 0.72, 0.42],
   r: 0.165,

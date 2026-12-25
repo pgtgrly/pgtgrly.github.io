@@ -13,7 +13,7 @@ const root = document.documentElement,
   title = document.title,
   q = new URLSearchParams(location.search);
 root.classList.add('deep');
-const at = (words.studio?.next?.line || '').match(/\b[A-Z]{4,}\b/)?.[0] || 'CATER';
+const at = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{4,}\b/)?.[0] || 'CATER';
 const all = {
     name: name($('.intro')),
     bomb: bomb($('.studio'), at),

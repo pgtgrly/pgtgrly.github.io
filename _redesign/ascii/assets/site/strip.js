@@ -1,4 +1,6 @@
 // The same place on the other pages, seen from further off, and typed with the words of the page you're reading.
+import { loaded } from './faces.js';
+await loaded;
 import { write, distance } from './kit/strokes.js';
 const box = document.querySelector('.strip'),
   cv = box?.querySelector('canvas'),

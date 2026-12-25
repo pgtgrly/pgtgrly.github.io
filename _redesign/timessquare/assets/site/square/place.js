@@ -183,7 +183,7 @@ export function* square(w, signs) {
   b.to(-tw, t0, Z0 - 2);
   b.box(tw, 0, -11, tw * 2, tall, 22, '#1a1920', K.metal, { no: 'bu' });
   b.to(0, 0, Z0 - 2);
-  const s1 = narrow ? 11 : 13;
+
   if (!narrow) {
     panel(3, 0, t0 + 1.2, tw * 2 - 2.4, 8, { film: AD.smoke, gain: 1.2, light: true });
     panel(4, 0, t0 + 10.8, tw * 2 - 5, 3.2, { film: AD.gem, gain: 1, light: true });

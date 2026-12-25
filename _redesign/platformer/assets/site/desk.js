@@ -107,7 +107,6 @@ vec2 s=vec2(sin(uT*.7+p.y*.06),cos(uT*.53+p.x*.05))*.35+vec2(sin(uT*1.9),0.)*.06
     cu,
   );
   D.light = (x, y, t, spread) => {
-    const g = Math.max(4, spread / 8);
     x = Math.round(x / 0.1) * 0.1;
     y = Math.round(y / 0.1) * 0.1;
     sun.target.position.set(x, y, 0);
@@ -371,8 +370,7 @@ vec2 s=vec2(sin(uT*.7+p.y*.06),cos(uT*.53+p.x*.05))*.35+vec2(sin(uT*1.9),0.)*.06
   };
   // wire along the left edge of a notebook
   D.binding = (x, y0, y1, z) => {
-    const pts = [],
-      n = Math.floor((y1 - y0) / 0.84),
+    const n = Math.floor((y1 - y0) / 0.84),
       ring = join([
         paint(
           pipe(

@@ -1,0 +1,16 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Andada Pro';
+  src: url('/assets/site/type/andada-pro.woff2') format('woff2');
+  font-weight: 400 840;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Londrina Solid';
+  src: url('/assets/site/type/londrina-solid-400.woff2') format('woff2');
+  font-weight: 100 900; /* one weight for everything, so browsers do not fake a bold */
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 97%;
+}

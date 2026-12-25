@@ -398,12 +398,10 @@ export class Pack {
       W = CW * k,
       t = CT * k * 0.82,
       f = i / (n - 1),
-      mid = (n - 1) / 2,
       len = P.len,
       left = i % 2 === 0,
       h = left ? -1 : 1,
       j = i >> 1,
-      half = n >> 1,
       S = (a, b) => smooth(a, b, s);
     const rib = 1 - S(0, 0.14) + S(0.9, 1),
       split = S(0.15, 0.27) * (1 - S(0.6, 0.7)),

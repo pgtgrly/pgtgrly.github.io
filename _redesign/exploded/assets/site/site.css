@@ -8,8 +8,8 @@
   --focus: #173a8c;
   --code-bg: #16181d;
   --code-ink: #f0f0ee;
-  --body: 'Helvetica Neue', 'Segoe UI', 'Avenir Next', Roboto, 'Noto Sans', system-ui, sans-serif;
-  --head: var(--body);
+  --body: 'DM Mono', Arial, sans-serif;
+  --head: 'DM Sans', Arial, sans-serif;
   --head-w: 300;
 }
 body {

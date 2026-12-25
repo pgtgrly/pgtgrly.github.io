@@ -1,0 +1,17 @@
+/* This design's own type. */
+/* Enamel was drawn for this design; _src/ has the drawing */
+@font-face {
+  font-family: 'Enamel';
+  src: url('/assets/site/type/enamel-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Enamel was drawn for this design; _src/ has the drawing */
+@font-face {
+  font-family: 'Enamel';
+  src: url('/assets/site/type/enamel-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

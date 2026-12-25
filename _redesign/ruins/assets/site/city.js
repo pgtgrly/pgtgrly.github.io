@@ -400,8 +400,7 @@ export const KINDS = {
     }
     b.put('pale', mould(rect(w, d), cornice(0.8, 0.7)).translate(0, g - 0.1, 0));
     let y = g + 0.6;
-    const M2 = Math.round(w / 2.6),
-      s2 = w / M2;
+
     for (let f = 0; f < n; f++) {
       const h = 3.7 - f * 0.12;
       b.put('pale', at(box(w, h, d), 0, y + h / 2, 0));
@@ -658,12 +657,7 @@ export const KINDS = {
   // the tower that kept the star cool: a waist of concrete with a tiled hem and somebody's lattice on top
   cool(b, { R = 13, h = 58, r = rng(7), lod = 0 } = {}) {
     const P = (t) => R * Math.sqrt(1 + Math.pow((t - 0.72) / 0.62, 2)) * 0.72,
-      m = lod ? 48 : 20,
-      f = (j, i) => {
-        const t = j,
-          a = i * TAU;
-        return t;
-      };
+      m = lod ? 48 : 20;
     const rings = Array.from({ length: 12 }, (_, j) => [P(j / 11), 6 + ((h - 6) * j) / 11]);
     const g = shaft(rings, (a, t) => 1, { n: m });
     const p = g.attributes.position;

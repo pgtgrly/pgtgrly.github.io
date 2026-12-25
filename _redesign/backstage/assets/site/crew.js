@@ -292,8 +292,7 @@ const a = V(),
   Q2 = new T.Quaternion(),
   E = new T.Euler(),
   S = V(),
-  ONE = V(1, 1, 1),
-  Yy = V(0, 1, 0);
+  ONE = V(1, 1, 1);
 export class Hand {
   constructor(o = {}) {
     Object.assign(

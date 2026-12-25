@@ -6,6 +6,8 @@ import { Flock, LEAN, SIDE, seats } from './wild/flock.js';
 import { DAY, grade } from './wild/day.js';
 import { write, nameLines } from './kit/strokes.js';
 import words from './words.js';
+import { font, loaded } from './faces.js';
+await loaded;
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -26,7 +28,7 @@ const shore = new Shore(),
   stops = $$('.stop'),
   texts = stops.map((s) => s.querySelector('.text')),
   N = stops.length,
-  CATER = (words.studio?.next?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER';
+  CATER = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER';
 const sceneA = new Sheet('four'),
   sceneB = new Sheet('four'),
   GRADE = grade();
@@ -35,7 +37,7 @@ const glyphs = (() => {
   c.width = 1024;
   c.height = 128;
   const g = c.getContext('2d');
-  g.font = '800 104px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+  g.font = font(104, 700);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   [...CATER].slice(0, 8).forEach((l, i) => g.fillText(l, i * 128 + 64, 70));

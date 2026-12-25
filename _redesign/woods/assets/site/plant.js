@@ -832,8 +832,7 @@ export function plant(v, home, much = 1) {
       const d = field.d(q[0], q[1]);
       return d > 0 ? smooth(0, 0.013, d) * (0.02 + 0.008 * q[2]) : 0;
     };
-  const pol = (a, d) => [Math.sin(a) * d, -Math.cos(a) * d],
-    shadowOf = (d) => 0.75 + 0.25 * Math.min(1, d);
+  const pol = (a, d) => [Math.sin(a) * d, -Math.cos(a) * d];
   // the ground
   {
     const nu = v.rough ? 160 : 300,

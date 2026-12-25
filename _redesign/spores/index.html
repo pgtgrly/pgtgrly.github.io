@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="preload" href="/assets/site/type/vollkorn.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site/type/type.css"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
+<link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -15,7 +15,7 @@ layout: null
 <header class="stop hail" data-stop="name">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
   <h1>Pranav Garg</h1>
-  <div class="bio"><p>{{ t.bio }}</p><p class="hint">Click the sea to let a drop of water fall.</p></div>
+  <div class="bio"><p>{{ t.bio }}</p><p class="hint">Touch the sea and a drop of water falls.</p></div>
 </header>
 <main id="more">
   <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
@@ -24,7 +24,9 @@ layout: null
   </section>
   <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
     <div class="pin sail" data-pin="sail"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.url }}">{{ game.when }}</a></p>{% endif %}</div>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
     <button class="fire" type="button">Light the fuse</button>
   </section>
   <section class="stop writing" data-stop="writing" aria-labelledby="h-w">

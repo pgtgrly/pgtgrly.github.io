@@ -19,6 +19,8 @@ import { QUAD, THING, GEM, BEAD, BAKED, OIL, TUBE, DOWN, LOOK } from './shaders.
 import { Chamber, rot } from './chamber.js';
 import { MARK } from './mark.js';
 import { sound, start, stop, chime, bang } from './sound.js';
+import { body, font, loaded } from './faces.js';
+await loaded;
 
 const root = document.documentElement,
   canvas = document.querySelector('.tube'),
@@ -203,7 +205,6 @@ function begin() {
   const cap = new Chamber(),
     T = cap.all,
     tints = Object.values(TINT),
-    names = Object.keys(TINT),
     jewel = (i) => tints[[0, 1, 2, 3, 6, 1, 4, 0, 5, 9, 2, 3, 6, 7, 1, 8, 0][i % 17]],
     one = [[0, 0, 0.92]],
     KINDS = [
@@ -403,7 +404,6 @@ function begin() {
     cell = null,
     view = null,
     half = null,
-    ext = [500, 400],
     uE = [500, 400],
     U = 1,
     picked = -1,
@@ -583,8 +583,7 @@ function begin() {
     const box = el.getBoundingClientRect(),
       d = Math.min(1.5, dpr);
     tx = [Math.ceil(Math.min(W, box.width + 80)), Math.ceil(Math.min(H * 1.2, box.height + 80))];
-    const cx = box.left + box.width / 2,
-      cy = box.top + box.height / 2;
+
     tx = [
       2 * Math.max(Math.abs(box.left - mx), Math.abs(box.right - mx)) + 20,
       2 * Math.max(Math.abs(box.top - my), Math.abs(box.bottom - my)) + 20,
@@ -784,7 +783,7 @@ function begin() {
     while (y < PH + 40) {
       const [s, k] = lines[i++ % lines.length],
         z = k === 2 ? 76 : k ? 34 : 24;
-      x.font = `${k ? 800 : 500} ${z}px Futura, "Trebuchet MS", sans-serif`;
+      x.font = font(z, k ? 700 : 400, body);
       x.fillStyle = k === 2 ? cols[i % 5] : k ? '#14258f' : '#12100e';
       y += z * 1.12;
       let X = -((i * 137) % 300);
@@ -943,8 +942,7 @@ function begin() {
       if (!band) readWords(c);
       settleHomes();
     }
-    const n0 = nOf(cur),
-      nn = extra > 0 && n0 ? n0 + 1 : n0;
+    const n0 = nOf(cur);
     M0 =
       extra > 0 && n0
         ? (() => {
@@ -1079,11 +1077,7 @@ function begin() {
       dy0 = -x * s0 + y * c0;
     let dx = dx0,
       dy = dy0,
-      left = 1,
-      a = 1,
-      b = 0,
-      c = 0,
-      d = 1;
+      left = 1;
     if (!M0) return [x, y, 1, 1];
     for (let k = 0; k < 15 && open < 0.5; k++) {
       let hit = -1,
@@ -1682,7 +1676,6 @@ function begin() {
   }
 
   function settle(n) {
-    const keep = still;
     for (let i = 0; i < n; i++) advance(0.04);
   }
   let before = 0,

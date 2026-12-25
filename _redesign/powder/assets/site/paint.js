@@ -2,10 +2,20 @@
 // ice stain what passes through them, and solid things throw soft shadows (radiance cascades, five of them, each looking four times
 // further than the last with a quarter of the probes). Then every pixel is painted from the grains round it.
 import { HEAD } from './rules.js';
-export const DYE = [[.055, .020, .012], [.012, .075, .085], [.07, .05, .010], [.010, .035, .09], [.075, .012, .035], [.02, .06, .02], [.03, .015, .075]];
-const vec = a => 'vec3(' + a.map(v => v.toFixed(4)).join(',') + ')';
+export const DYE = [
+  [0.055, 0.02, 0.012],
+  [0.012, 0.075, 0.085],
+  [0.07, 0.05, 0.01],
+  [0.01, 0.035, 0.09],
+  [0.075, 0.012, 0.035],
+  [0.02, 0.06, 0.02],
+  [0.03, 0.015, 0.075],
+];
+const vec = (a) => 'vec3(' + a.map((v) => v.toFixed(4)).join(',') + ')';
 
-export const LAMP = HEAD + `
+export const LAMP =
+  HEAD +
+  `
 uniform usampler2D uS, uH; uniform vec2 uO, uWH; uniform vec4 uLamp[12]; uniform vec3 uLampC[12]; uniform int uNl; uniform vec4 uAir[8]; uniform vec4 uTile[6]; uniform int uNt;
 layout(location=0) out vec4 oE; layout(location=1) out vec4 oX;
 const vec3 DYE[7]=vec3[7](${DYE.map(vec).join(',')});
@@ -23,7 +33,9 @@ void main(){ ivec2 b=ivec2(gl_FragCoord.xy)*3+ivec2(uO); vec3 E=vec3(0), X=vec3(
   for(int i=0;i<uNt;i++){ vec4 k=uTile[i]; if(k.z>0.&&c.x>k.x&&c.y>k.y&&c.x<k.x+k.z&&c.y<k.y+k.w){ X=vec3(1.6); firm=9.; } }
   oE=vec4(E/9.,steam/9.); oX=vec4(X/9.,firm/9.); }`;
 
-export const RAYS = HEAD + `
+export const RAYS =
+  HEAD +
+  `
 uniform sampler2D uE, uX, uUp; uniform vec2 uL; uniform int uI, uTop; out vec4 o;
 void main(){ ivec2 px=ivec2(gl_FragCoord.xy); int sq=2<<uI; ivec2 ts=ivec2(uL)>>uI, tile=px/ts, pr=px-tile*ts; int k=tile.x+tile.y*sq; float D=float(sq*sq), a=(float(k)+.5)/D*6.2831853, q=float(1<<(2*uI));
   vec2 dir=vec2(cos(a),sin(a)), at=(vec2(pr)+.5)*float(1<<uI); float t0=1.6*(q-1.)/3., len=1.6*q; int n=uI==0?3:uI==1?5:uI==2?7:8; float ds=len/float(n), lod=max(0.,log2(ds)-.2); vec3 T=vec3(1), R=vec3(0);
@@ -31,7 +43,9 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); int sq=2<<uI; ivec2 ts=ivec2(uL)>>
   if(uI<uTop){ int s2=sq*2; vec2 t2=vec2(ts>>1), c=clamp((vec2(pr)+.5)*.5,vec2(.5),t2-.5); vec3 U=vec3(0); for(int j=0;j<4;j++){ int k2=k*4+j; U+=texture(uUp,(vec2(k2%s2,k2/s2)*t2+c)/(2.*uL)).rgb; } R+=T*U*.25; }
   o=vec4(R,1.); }`;
 
-export const PAINT = HEAD + `
+export const PAINT =
+  HEAD +
+  `
 uniform usampler2D uS, uH; uniform sampler2D uE, uX, uC, uN, uGl; uniform vec2 uO, uL, uView, uRes, uWH; uniform float uPx, uTime; uniform vec4 uCave[8]; uniform vec3 uPal[32]; uniform vec4 uTile[6], uTileC[6], uFizz, uDisc, uStar, uLow[8]; uniform int uNt; out vec4 o;
 const vec3 DYE[7]=vec3[7](${DYE.map(vec).join(',')}); const vec3 INK[7]=vec3[7](vec3(.10,.42,.55),vec3(1.,.13,.10),vec3(.10,.30,1.),vec3(1.,.62,.05),vec3(.12,.85,.45),vec3(.95,.15,.75),vec3(.55,.75,.05));
 vec4 N(vec2 p){ return texture(uN,p); } float h1(vec2 p){ return rnd(ivec2(p),77).x; } vec3 h3(vec2 p){ return rnd(ivec2(p)+9000,91); }

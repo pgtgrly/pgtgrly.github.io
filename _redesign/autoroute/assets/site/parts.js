@@ -649,8 +649,7 @@ export const MAKE = {
   },
   // a valve and a lamp, both lying on their side, so that from above you see what they are
   valve: () => {
-    const L = (g) => at(g, -11, 6, 0, 0, 0, -Math.PI / 2),
-      y = 1;
+    const L = (g) => at(g, -11, 6, 0, 0, 0, -Math.PI / 2);
     return {
       g: join([
         L(

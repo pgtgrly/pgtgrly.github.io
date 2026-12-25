@@ -5,7 +5,7 @@ import { Look } from './kit/look.js';
 import { V } from './kit/geo.js';
 import { motes, Sparks } from './kit/nature.js';
 import { Limbs, person, beast } from './kit/life.js';
-import { fonts } from './font.js';
+import { loaded } from './faces.js';
 import * as A from './paint.js';
 import './boards.js';
 import { truck, bomber, oncoming, enamel, solidM, wind, bump, lampM, amberM, headM, bulbs } from './rig.js';
@@ -34,7 +34,7 @@ const root = document.documentElement,
 
 async function begin() {
   if (!document.createElement('canvas').getContext('webgl2')) throw 'no WebGL 2';
-  await fonts;
+  await loaded;
   const look = new Look(canvas, { still }),
     scene = new T.Scene(),
     cam = new T.PerspectiveCamera(48, 1.6, 0.2, 2600),

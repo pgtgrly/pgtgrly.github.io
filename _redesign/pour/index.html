@@ -31,12 +31,12 @@ layout: null
   <div class="shop"><p class="lede">{{ s.line | join: " " }}</p>
     <p>{{ s.about }}</p>
     <p><a href="{{ s.url }}">{{ t.say.studio }}</a></p></div>
-  {% if game %}<div class="next"><h3>{{ game.name }}</h3>
-    <p class="take">{{ game_line }}</p>
-    <p class="go moves"><button type="button" class="cat">Take {{ game_now }}</button> <button type="button" class="wait">Wait</button></p>
-    <p class="after moves" role="status"></p>
-    <p>{{ game.text }}</p>
-    <p>{{ game.when }}. <a href="{{ game.url }}">See {{ game.name }}</a></p></div>{% endif %}</div></div>
+  {% if game %}<div class="next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="take">{{ game_line }}</p>
+      {% if game.text %}<p>{{ game.text }}</p>{% endif %}
+      <p>{{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p data-featured class="go moves"><button type="button" class="cat">Take {{ game_now }}</button> <button type="button" class="wait">Wait</button></p>
+      <p data-featured class="after moves" role="status"></p></div>{% endif %}</div></div>
 </div></section>
 <section class="stop" id="talks" aria-labelledby="h-talks"><div class="copy">
   {% include edge.html id="talks" %}

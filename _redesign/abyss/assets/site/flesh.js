@@ -279,8 +279,7 @@ export function mine() {
     }
   }
   p.orb(tip, 0.1, [M.ivory, 0.1], 8);
-  const from = p.n,
-    RR = 1.8,
+  const RR = 1.8,
     seen = new Set(),
     key = (x, y) => Math.round(x / 0.062) + ',' + Math.round(y / 0.062);
   let tips = [[0.12, -1.74, 1.57, 0.036]];

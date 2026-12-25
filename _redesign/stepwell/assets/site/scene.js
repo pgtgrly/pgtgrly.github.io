@@ -292,7 +292,6 @@ const plan = {
     yield* well(w);
     yield* land(w);
     const mat = w.stoneMat,
-      tile = w.tile,
       letterMat = w.letterMat,
       flights = w.flights;
     w.birds = new Birds(w, w.phone ? 90 : 190, {
@@ -1205,7 +1204,6 @@ const plan = {
         fish.begin();
         shoal.update(dt, t);
         for (const b of shoal.all) {
-          const m = Math.max(Math.abs(b.p.x), Math.abs(b.p.z));
           if (b.p.y > -9.6) b.v.y -= dt * 3;
           const g = stone(b.p.x, b.p.z) + 0.5;
           if (b.p.y < g) {
@@ -1387,7 +1385,6 @@ const plan = {
         pools.done();
         if (r() < dt * 1.2) water.drop((r() - 0.5) * 20, (r() - 0.5) * 20, 0.12);
         fl.forEach((l, i) => {
-          const f = float[i * 7];
           l.position.set(-3 + i * 3.4, y + 0.8, 1 - i * 3);
           l.intensity = 7 + Math.sin(t * 8 + i * 2);
         });

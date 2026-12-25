@@ -88,7 +88,6 @@ export const land = (x, z) => {
   );
 };
 function fizz() {
-  const eye = (x, y, z, s) => ball(x, y, z, 0.135 * s, 0.87, 0.245, 0.05);
   return new Heap()
     .shape(
       (x, y, z) => {

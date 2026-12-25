@@ -8,8 +8,8 @@
   --focus: #1b1330;
   --code-bg: #1833a8;
   --code-ink: #fff3d6;
-  --body: 'Avenir Next', Futura, 'Century Gothic', 'Gill Sans', 'Trebuchet MS', 'DejaVu Sans', sans-serif;
-  --head: var(--body);
+  --body: 'Epilogue', 'Trebuchet MS', sans-serif;
+  --head: 'Krona One', Arial, sans-serif;
   --head-w: 700;
 }
 .front {

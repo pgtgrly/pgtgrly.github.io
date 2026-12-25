@@ -8,9 +8,7 @@
   --focus: #ffd27a;
   --code-bg: #020a08;
   --code-ink: #d9f5e6;
-  --body:
-    'DIN Alternate', Bahnschrift, 'Barlow', 'Helvetica Neue', Helvetica, Arial, 'Nimbus Sans', system-ui,
-    sans-serif;
+  --body: 'Share Tech Mono', Arial, sans-serif;
   --head: var(--body);
   --head-w: 700;
 }
@@ -280,7 +278,7 @@ html.js {
 }
 .js .screen {
   color: #ffbf63;
-  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  font-family: var(--body);
   letter-spacing: -0.02em;
 }
 .js .screen a {

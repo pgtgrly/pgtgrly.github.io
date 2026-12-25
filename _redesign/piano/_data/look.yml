@@ -2,3 +2,5 @@ kit: true
 theme_color: "#140805"
 og_alt: "A player piano by candlelight. The name PRANAV GARG is punched through its paper roll and lamplight shows through the holes."
 pair: 54 # which of the game’s word pairs it shows
+apps: lift # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [crimson-text-400.woff2, crimson-text-700.woff2, playfair-display.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

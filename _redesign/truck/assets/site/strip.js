@@ -1,5 +1,5 @@
 // A painted plank over the blog, the posts and the lost page. It is painted once, and again if the window changes width.
-import { fonts } from './font.js';
+import { loaded } from './faces.js';
 import * as A from './paint.js';
 const draw = () => {
   for (const e of document.querySelectorAll('.strip')) {
@@ -42,7 +42,7 @@ const draw = () => {
     e.getContext('2d').drawImage(b.paint, 0, 0);
   }
 };
-await fonts;
+await loaded;
 draw();
 document.documentElement.classList.add('painted');
 let was = innerWidth;

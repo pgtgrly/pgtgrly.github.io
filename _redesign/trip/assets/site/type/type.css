@@ -1,0 +1,17 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Outfit';
+  src: url('/assets/site/type/outfit.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: 'Caprasimo';
+  src: url('/assets/site/type/caprasimo-400.woff2') format('woff2');
+  font-weight: 100 900; /* one weight for everything, so browsers do not fake a bold */
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 97%;
+}

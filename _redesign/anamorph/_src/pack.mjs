@@ -1,0 +1,4 @@
+// pack.mjs: sol/*.json -> ../assets/site/hang.js
+import fs from 'fs'; const S = new URL('./sol/', import.meta.url).pathname, X = [-13, 11], Y = [0, 15], Z = [-15, 15], out = [], u = (v, [a, b]) => { const n = Math.round(Math.max(0, Math.min(1, (v - a) / (b - a))) * 65535); out.push(n & 255, n >> 8); };
+for (const L of 'wt') for (let n = 0; n < 7; n++) { const a = JSON.parse(fs.readFileSync(S + L + n + '.json')); if (a.length !== (L === 'w' ? 680 : 510)) throw L + n + ' ' + a.length; for (const [, x, y, z, ...q] of a) { u(x, X); u(y, Y); u(z, Z); for (const c of q) out.push(Math.round((c + 1) * 127.5)); } }
+fs.writeFileSync(new URL('../assets/site/hang.js', import.meta.url), `// Where every thing hangs, for every picture, wide and tall: worked out beforehand by trying some millions of heights and turns for each thread and keeping those that fill the picture.\nexport default '${Buffer.from(out).toString('base64')}';\n`); console.log(out.length);

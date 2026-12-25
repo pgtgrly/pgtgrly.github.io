@@ -4,7 +4,7 @@
   --ink: #1d1a16;
   --link: #7a2d12;
   --tint: #ebe8e0;
-  --body: 'Gill Sans', 'Gill Sans Nova', Optima, Candara, 'Noto Sans', 'Trebuchet MS', sans-serif;
+  --body: 'Cabin', 'Trebuchet MS', sans-serif;
   --head: var(--body);
   --head-w: 600;
   --focus: #b8420c;

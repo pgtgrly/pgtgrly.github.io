@@ -2,3 +2,5 @@ kit: true
 theme_color: "#0b0102"
 og_alt: "Pranav Garg in heavy letters that can only be seen where thick red lacquer is running down them, dripping into a dark red pool."
 pair: 59 # which of the game’s word pairs it shows
+apps: melt # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [ysabeau.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

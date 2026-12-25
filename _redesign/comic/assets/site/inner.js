@@ -1,7 +1,6 @@
 // The other pages: the lettering, and a printed panel behind the title. Flat canvas, no 3D.
-import { letter } from './font.js';
+import { loaded } from './faces.js';
 import { noise } from './kit/shape.js';
-const inked = letter().catch(() => {});
 const host = document.querySelector('.mast-in'),
   lost = document.body.classList.contains('lost');
 if (host) {
@@ -21,8 +20,6 @@ if (host) {
     x.fillStyle = '#efe7d2';
     x.fillRect(0, 0, w, h);
     const p = 5,
-      cx = w * 0.72,
-      cy = h * 0.62,
       bx = w - Math.min(w * 0.17, 190),
       by = h * 0.56,
       R = Math.min(h * 0.27, w * 0.11, 105);
@@ -187,6 +184,6 @@ if (host) {
     }
   };
   paint();
-  inked.then(paint);
+  loaded.then(paint);
   new ResizeObserver(paint).observe(host);
 }

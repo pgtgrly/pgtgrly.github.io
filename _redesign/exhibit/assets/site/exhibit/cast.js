@@ -58,7 +58,6 @@ function coat(o) {
       lumps = 0.018,
       thick = [0.125, 0.105, 0.092, 0.1],
       seed = 1,
-      over = 0.05,
     } = o;
   b.trunk(rows, {
     bones: [
@@ -206,7 +205,7 @@ const dyeCoat =
 // one soft hand: palm, a thumb and three fingers, each with two bones. Fingers up, palm to +z, thumb to -x
 export const FINGERS = 9;
 export function hand(o) {
-  const { size: s = 1, long = 1, fat = 1, tone, pad, tip = tone, hairy = 0 } = o,
+  const { size: s = 1, long = 1, fat = 1, tone, pad, tip = tone } = o,
     b = new Body(0.022 * s),
     J = [[0, 0, 0]],
     F = (x, y, len, r, lean, i) => {
@@ -830,10 +829,8 @@ export const CAST = {
         const lock = noise(x * 13, y * 6, z * 13),
           near = Math.min(...eyesAt.map((e) => Math.hypot(x - e[0], (y - e[1]) * 1.05, z - e[2]))),
           brow = smooth(0.055, 0.11, near),
-          a = Math.atan2(x, z),
           up = smooth(2.12, 2.34, y);
-        const side = x < 0 ? -1 : 1,
-          part = Math.sign(x + 0.012 * Math.sin(y * 30));
+        const part = Math.sign(x + 0.012 * Math.sin(y * 30));
         if (near < 0.07) return null;
         const fringe = y > 2.05 && z > 0.05 && Math.abs(x) < 0.24 ? Math.max(0.022, near - 0.045) : 1;
         return {
@@ -2008,7 +2005,7 @@ export const CAST = {
             smooth(1.52, 1.2, y) +
           (fbm(x * 8, y * 8, z * 8) - 0.5) * 0.02,
         v = Math.abs(x) - 0.035 - (1.48 - y) * 0.52;
-      const open = z > 0 ? smooth(0.02, -0.02, v) : 0;
+
       return Math.max(d - f, -v * (z > 0 ? 1 : -1) * 0.8 - (z > 0 ? 0 : 9));
     };
     return {
@@ -2050,8 +2047,7 @@ export const CAST = {
           cell: 0.0115,
           soft: 0.03,
           paint: (x, y, z, n, ao) => {
-            const a = Math.atan2(x, z),
-              b = smooth(0.35, 0.45, Math.abs(((y * 9 + Math.abs(x) * 2.2) % 1) - 0.5));
+            const b = smooth(0.35, 0.45, Math.abs(((y * 9 + Math.abs(x) * 2.2) % 1) - 0.5));
             return [
               ...shadeOf(
                 dye(wool, ink('#c9a765'), b * 0.55),

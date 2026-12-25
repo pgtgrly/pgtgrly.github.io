@@ -82,7 +82,6 @@ export function sea(W, H, tall, t) {
 // a tiger in cut paper. It watches the pointer, or the butterfly when nobody is there, goes cross-eyed when the butterfly sits on its nose, and yawns
 export function tiger(f, ch, W, H, t, { mouse, yawn, calm }) {
   const asp = (f.h * ch) / f.w,
-    TY = asp - 1.02 - 0.02,
     bt = t % 19,
     sit = smooth(9, 10.4, bt) * (1 - smooth(14, 14.8, bt)),
     gape =
@@ -147,8 +146,7 @@ export function tiger(f, ch, W, H, t, { mouse, yawn, calm }) {
       ax = Math.abs(x),
       s = x < 0 ? 0 : 1,
       dark = x > 0.02 + Math.sin(y * 5 + 1) * 0.03,
-      fur = dark ? C.rust : C.orange,
-      my = y - jaw * 0.16;
+      fur = dark ? C.rust : C.orange;
     // nose, muzzle and the mouth under it
     if (e(x, y - 0.15, 0.115, 0.062) < 1 && y > 0.108 + ax * 0.1 && y < 0.215 - ax * 0.62)
       return y < 0.135 ? C.peach : C.rose;

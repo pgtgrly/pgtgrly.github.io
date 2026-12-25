@@ -28,8 +28,7 @@ export function name(section, { lines: given, spot = 'h1', paper = PAPER, ink = 
       sy = b[3] / H;
     sy = Math.min(sy, sx * (slim ? 1.75 : 1.22));
     sx = Math.min(sx, sy * 1.12);
-    const s = Math.min(sx, sy),
-      wide = fat * (slim ? sx * 1.02 : (sx + sy) / 2),
+    const wide = fat * (slim ? sx * 1.02 : (sx + sy) / 2),
       cx = b[0] + b[2] / 2,
       cy = b[1] + b[3] / 2;
     P = wide / (slim ? 1.45 : 1.42);

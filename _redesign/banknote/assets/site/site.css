@@ -9,11 +9,8 @@
   --code-bg: #14241e;
   --code-ink: #efe6d0;
   --round: 0px;
-  --body:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', P052, Georgia, serif;
-  --head:
-    'Bodoni 72', 'Bodoni MT', Didot, 'Bodoni 72 Oldstyle', 'Playfair Display', 'Libre Bodoni',
-    'Iowan Old Style', 'Palatino Linotype', P052, Georgia, serif;
+  --body: 'Old Standard TT', Georgia, serif;
+  --head: 'Bodoni Moda', Georgia, serif;
   --head-w: 700;
 }
 .js-only {

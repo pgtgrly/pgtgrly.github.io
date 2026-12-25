@@ -777,8 +777,7 @@ function leap(power, to, free) {
     reach = 0.35 + power * 0.9,
     a = Array.isArray(to)
       ? Math.atan2(to[1] - S.at[1] - frog.y, to[0] - S.at[0] - frog.x)
-      : Math.random() * TAU,
-    lim = (v) => clamp(v, -1, 1);
+      : Math.random() * TAU;
   let x = frog.x + Math.cos(a) * reach,
     y = frog.y + Math.sin(a) * reach * 0.8;
   const X = S.at[0],
@@ -898,7 +897,6 @@ let world = null;
 function build() {
   const S = scene,
     m = S.m,
-    st = S.which,
     amp = {},
     on = S.rest,
     w = Math.sin(time * 1.3),
@@ -960,7 +958,7 @@ function build() {
       off[2] = 0.02 * Math.abs(Math.sin(time * 1.7)) * on;
     }
   }
-  const still0 = hand.m || (Math.abs(u - S.near) < 0.015 && (S.near === 0 || S.near === END));
+
   let Q = S.Q,
     c = [0, 0, 0];
   const tilt = qm(qa(1, 0, 0, lean[0] * (m ? 1 : 0.35)), qa(0, 1, 0, lean[1] * (m ? 1 : 0.35)));
@@ -1248,7 +1246,7 @@ function move(e) {
     const p = onSheet(r),
       f = crease(held.c, p);
     if (f.far < 0.04) return;
-    const l = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
+
     try {
       hand.m = handSheet(f);
       hand.k = hand.folds.length;

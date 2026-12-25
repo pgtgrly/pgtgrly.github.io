@@ -8,9 +8,7 @@
   --focus: #8cc4ff;
   --code-bg: #0b1118;
   --code-ink: #cfe3ff;
-  --body:
-    'Avenir Next', Avenir, 'Century Gothic', 'URW Gothic', Futura, 'Nunito Sans', 'Segoe UI', system-ui,
-    sans-serif;
+  --body: 'Chakra Petch', Arial, sans-serif;
   --head: var(--body);
   --head-w: 500;
   --round: 6px;

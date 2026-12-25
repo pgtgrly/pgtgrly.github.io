@@ -803,8 +803,7 @@ function step(dt) {
       run_.stop = sound.whole();
     }
     run_.t += dt;
-    const b = VIEWS[0](),
-      k = clamp(run_.t / 0.001);
+    const b = VIEWS[0]();
     time = run_.t < 1 ? run_.t : run_.t < 1.5 ? 1 : mix(1, clamp(view.t), ease(clamp((run_.t - 1.5) / 1.1)));
     const goBack = run_.t > 1.5 ? ease(clamp((run_.t - 1.5) / 1.1)) : 0;
     if (goBack < 1) {
@@ -889,7 +888,6 @@ document.title = title + ' ready';
 started = pin === null;
 
 addEventListener('resize', () => {
-  const u = shown;
   if (size()) {
     if (pin !== null) {
       put(at);

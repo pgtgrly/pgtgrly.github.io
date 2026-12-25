@@ -2,13 +2,11 @@
 import { Actor, wait, go } from './actor.js';
 import { Stage } from './stage.js';
 import { Line } from './line.js';
-import { letters } from './type.js';
 import { fizz } from './props.js';
 import { mix } from './ink.js';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches,
   el = document.querySelector('.band'),
   kind = el?.dataset.band;
-letters('h1, .year, .posts a, .prose h2, .prose h3').catch(() => {});
 class Ledge extends Stage {
   layout() {
     const { w, h } = this,

@@ -258,8 +258,7 @@ export function roots(from, foot, n, { seed = 1, r0 = 0.34, wide = 7, out = 0.22
   const r = rng(seed * 53),
     L = [];
   const run = (x, y, rad, dir, lv) => {
-    const pts = [],
-      top = y;
+    const pts = [];
     let k = 0;
     while (y > foot && k < 40) {
       pts.push(V(x, y, from[2] + out * (0.6 + rad) + noise(x * 0.7, y * 0.7, seed) * 0.12));

@@ -67,8 +67,7 @@ export function church(w) {
     X = 3.75,
     H = 7.0,
     side = 8.6,
-    DIR = V(-0.8, 0.56, -0.2).normalize(),
-    soft = [];
+    DIR = V(-0.8, 0.56, -0.2).normalize();
   // the floor, black and white, running away
   {
     const P = [],

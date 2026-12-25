@@ -29,7 +29,7 @@ const GRAIN =
   'vec3 rc,rn;float rp;rock(vP*1.7+3.,g,rc,rn,rp);g=normalize(g+rn*.35);c*=mix(.62,1.12,rp)*mix(.8,1.1,vn(vP*6.));';
 
 export function beasts(C, { tall, soft }) {
-  const { add, scene, chisel, stela } = C,
+  const { add, scene, chisel } = C,
     R = rng(77),
     out = {},
     k0 = tall ? 0.8 : 1,
@@ -645,7 +645,6 @@ export function beasts(C, { tall, soft }) {
   kg.visible = false;
   out.kink = kg;
 
-  const hour = { night: 0, rain: 0 };
   let shy = 0;
   // one step of the world: t time, dt, what the hand points at (a place on the stone, or nothing)
   out.step = (t, dt, live, { night, rain, sun, hand, wild }) => {

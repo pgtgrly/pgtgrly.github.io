@@ -22,7 +22,7 @@ const paper = new Paper(),
   stops = $$('.stop'),
   texts = stops.map((s) => s.querySelector('.text')),
   N = stops.length,
-  CATER = (words.studio?.next?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER',
+  CATER = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER',
   POSTS = $$('.writing li a').map((a) => a.textContent.trim());
 let W = 0,
   H = 0,
@@ -554,8 +554,7 @@ function bang(a) {
       0.95,
     );
   }
-  const n = CATER.length,
-    area = slim ? [W * 0.5, H * 0.23, W * 0.86, H * 0.19] : [W * 0.715, H * 0.47, W * 0.46, H * 0.32],
+  const area = slim ? [W * 0.5, H * 0.23, W * 0.86, H * 0.19] : [W * 0.715, H * 0.47, W * 0.46, H * 0.32],
     T = letters([CATER], ...area, { gap: 0.42, tall: 1.7 }),
     w = Math.min(T.sx, T.sy) * 0.3;
   let s = at + 1.5,

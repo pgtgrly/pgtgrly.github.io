@@ -70,8 +70,7 @@ const LINE = {
     ],
   ],
   G: (w, h) => {
-    const r = Math.min(w / 2, h / 2),
-      R = h / 2;
+    const R = h / 2;
     return [[...arc(w / 2, R, w / 2, R, 0.86, TAU - 0.2, 30), [w * 0.6, h * 0.4]]];
   },
 };

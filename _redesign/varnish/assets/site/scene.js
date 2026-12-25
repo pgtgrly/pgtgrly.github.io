@@ -10,6 +10,8 @@ import { church } from './church.js';
 import { rack, LETTERS } from './rack.js';
 import { Hand, Shelf, Fly, Bits } from './hand.js';
 import { wall, back } from './wall.js';
+import { loaded } from './faces.js';
+await loaded;
 
 const q = new URLSearchParams(location.search),
   $ = (s, e = document) => e.querySelector(s),
@@ -225,7 +227,7 @@ function* closer(w, S, strokes, rect, px, seed) {
   // the same hand, nearer: the big strokes again, then smaller ones only a close look would find
   const E = w.easel,
     full = S.cam.win,
-    [X0, Y0, X1, Y1] = full,
+    [X0, Y0, , Y1] = full,
     H = Y1 - Y0,
     win = [X0 + rect[0] * H, Y0 + rect[1] * H, X0 + rect[2] * H, Y0 + rect[3] * H],
     A = (rect[2] - rect[0]) / (rect[3] - rect[1]);
@@ -407,8 +409,7 @@ const plan = {
       look.lens.exposure = 1;
     });
     if (band) return yield* strip(w);
-    const big = w.soft && !FULL ? 0.6 : w.phone ? 0.8 : 1,
-      k = TALL ? 'tall' : 'wide';
+    const big = w.soft && !FULL ? 0.6 : w.phone ? 0.8 : 1;
     const A = TALL ? 9.8 / 14.7 : 1.6,
       pan = (id, A, o = {}) => {
         const [x, y, H] = P0[id],
@@ -621,7 +622,7 @@ const GROUND = () => {
 
 /* everything that goes on once the pictures are up */
 function life(w, a, b, c) {
-  const { hand, shelf, fly, bits, scene } = w,
+  const { hand, shelf, fly, bits } = w,
     all = [a, b, c],
     plane = new T.Plane(V(0, 0, 1), 0),
     hit = V(),

@@ -797,8 +797,7 @@ export class World {
     d2.fill(9);
     map.fill(255);
     const list = s.threads.filter((t) => !t.gone && (t.Y.length > 1 || t.hang > 5e-7)).slice(-ROWS);
-    let n = 0,
-      live = 0;
+    let n = 0;
     rows.fill(0, 0, SAMPLES * 4 * Math.max(list.length, this.lastN || 0));
     this.lastN = list.length;
     const mark = (id, i, j, d) => {

@@ -1,5 +1,5 @@
 // The page: where the panels are, when they are drawn, what the reader's hand is doing, and what follows from it.
-import { letter } from './font.js';
+import { loaded } from './faces.js';
 import * as sound from './sound.js';
 
 const D = document,
@@ -484,7 +484,7 @@ const probe = () => {
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function start() {
-  const F = letter().catch((e) => console.info('system letters', e.message));
+  const F = loaded;
   if (!probe()) {
     root.classList.add('flat');
     await F;

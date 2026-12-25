@@ -136,7 +136,7 @@ export class Studio extends Scene {
     this.on = true;
     this.wish = false;
     this.pose();
-    const { W, B, s } = this;
+    const { W, B } = this;
     if (dir) {
       this.give(null);
       const y = this.fy - this.h * 0.9 * (dir > 0 ? 1 : 0);
@@ -154,7 +154,6 @@ export class Studio extends Scene {
     this.bl.tick(dt);
   }
   *toss(A, Z, T) {
-    const s = this.s;
     A.to('dip', 0.13, 'out');
     Z.to('reach', 0.3);
     yield* wait(0.17);

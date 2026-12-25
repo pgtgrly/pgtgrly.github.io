@@ -79,7 +79,6 @@ function start() {
     hot = null,
     lines = 0,
     volts = 0,
-    dark = '',
     dim = false;
   const ptr = {
       x: 0,

@@ -8,7 +8,7 @@
   --focus: #2f9be6;
   --code-bg: #000;
   --code-ink: #fff;
-  --body: 'Avenir Next', Avenir, 'Century Gothic', 'URW Gothic', Futura, 'Trebuchet MS', sans-serif;
+  --body: 'League Spartan', Arial, sans-serif;
   --head: Rivals, 'Avenir Next Condensed', 'Arial Narrow', Impact, sans-serif;
   --head-w: 400;
 }
@@ -217,7 +217,7 @@ html:not(.js) .name {
   transform: translateY(-50%) scaleY(2.2);
 }
 html:not(.js) .front :is(h2, h3, .ways a) {
-  font-family: 'Arial Narrow', Arial, sans-serif;
+  font-family: var(--body);
   font-weight: 900;
   font-size: 2.7rem;
   letter-spacing: -0.03em;

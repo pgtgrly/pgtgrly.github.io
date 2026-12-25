@@ -8,9 +8,7 @@
   --focus: #24150a;
   --code-bg: #24150a;
   --code-ink: #f9e6c4;
-  --body:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', 'Noto Serif', Georgia,
-    serif;
+  --body: 'Newsreader', Georgia, serif;
   --head: var(--body);
   --head-w: 600;
 }

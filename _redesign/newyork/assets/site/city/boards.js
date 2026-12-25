@@ -1,7 +1,6 @@
 // The words are ordinary HTML. Each block of it is pinned to a board in the city, so it moves, turns and shrinks with it.
 import * as T from '../kit/three.min.js';
 const M = new T.Matrix4(),
-  P = new T.Vector4(),
   C = new T.Vector3();
 export class Boards {
   constructor(w) {

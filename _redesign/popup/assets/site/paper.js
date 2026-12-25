@@ -5,8 +5,7 @@ import { TAU, clamp } from './kit/shape.js';
 import { V, join } from './kit/geo.js';
 import { solid } from './kit/letters.js';
 
-const PI = Math.PI,
-  C = new T.Color();
+const PI = Math.PI;
 export const EDGE = '#fbf6ea';
 
 /* shapes, as lists of points */

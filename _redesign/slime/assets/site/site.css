@@ -8,9 +8,7 @@
   --focus: #8fe0ff;
   --code-bg: #17140e;
   --code-ink: #efe6d0;
-  --body:
-    Optima, 'Optima Nova', Candara, 'Gill Sans Nova', 'Gill Sans', 'Noto Sans', 'Segoe UI', system-ui,
-    sans-serif;
+  --body: 'Baloo 2', 'Trebuchet MS', sans-serif;
   --head: var(--body);
   --head-w: 600;
 }

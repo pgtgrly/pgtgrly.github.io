@@ -60,8 +60,7 @@ export class Cast {
     mk.bones = mk.bones || 0;
     const p = (e) => person(mk, draw, e),
       bone = () => (mk.bone = ++mk.bones),
-      W = FRAME.west,
-      E = FRAME.east;
+      W = FRAME.west;
     this.man = p({
       coat: '#41586f',
       legs: '#5e5046',
@@ -146,7 +145,7 @@ export class Cast {
       mk.force = 0;
       mk.bone = this.stone.B.head;
       mk.only = 1;
-      const m = (q) => q.map(([x, y]) => [x, y]);
+
       for (const e of [-1, 1])
         for (let i = 0; i < 5; i++)
           mk.line(
@@ -317,7 +316,7 @@ export class Cast {
     mk.box(0, 0.5, -0.5, 2.2, 0.52, 0.7, { col: '#cfe9f6', mat: MAT.metal, cell: 1, paint: { size: 0.25 } })
       .box(-0.06, 1.02, -0.56, 2.32, 0.06, 0.82, { col: '#f4d487', mat: MAT.metal, cell: 2 })
       .box(0, 0.44, -0.5, 2.2, 0.06, 0.7, { col: '#17305a', mat: MAT.wood, cell: 9 });
-    letters(mk, words.studio.next.name, [1.1, 0.64, 0.2], X, Y, 0.25, '#17305a', {
+    letters(mk, words.studio?.apps?.[0]?.name, [1.1, 0.64, 0.2], X, Y, 0.25, '#17305a', {
       center: true,
       wide: 1.95,
       half: 1.1,

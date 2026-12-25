@@ -256,7 +256,7 @@ export class Film {
     this.half(dt / 2, o);
   }
   half(dt, { speed = 44, ease = 1 } = {}) {
-    const { W, h, d, mask, gx, gy, th, cells, next, site, sites, cell } = this,
+    const { W, h, d, mask, gx, gy, th, cells, next, sites, cell } = this,
       up = this.up,
       DN = up > 0 ? W : -W,
       V = speed * dt,
@@ -292,8 +292,7 @@ export class Film {
             d[b] += q;
           }
         } else if (up > 0) {
-          const e = next[c],
-            s = site[c];
+          const e = next[c];
           if (e >= 0) {
             let q = k * 0.9;
             if (h[e] < DRY && a < th[e] * soft) q = 0;

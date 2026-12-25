@@ -6,7 +6,7 @@ import { Talks } from './talks.js';
 import { Writing } from './writing.js';
 import { End } from './end.js';
 import { play, toggle } from './sound.js';
-import { letters } from './type.js';
+import { loaded } from './faces.js';
 import { clamp } from './ink.js';
 const root = document.documentElement,
   q = new URLSearchParams(location.search),
@@ -331,10 +331,8 @@ const start = () => {
   document.title += ' ready'.repeat(pin != null || (still && q.has('still')) ? 1 : 0);
   return true;
 };
-await letters().catch((e) => {
-  root.classList.add('lettered');
-  console.info('The heading letters could not be made, so the page uses another font.', e);
-});
+await loaded;
+root.classList.add('lettered');
 if (!start())
   addEventListener('resize', function f() {
     if (start()) removeEventListener('resize', f);

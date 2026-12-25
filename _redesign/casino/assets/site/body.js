@@ -457,7 +457,7 @@ export class Table {
     } else for (let k = 0; k < 8; k++) put(k & 1 ? hx : -hx, k & 2 ? hy : -hy, k & 4 ? hz : -hz);
   }
   tick(h) {
-    const { p, v, w, q, I, state, live } = this;
+    const { p, v, w, q, state, live } = this;
     this.t += h;
     const drag = Math.exp(-h * 0.5);
     let again = false;

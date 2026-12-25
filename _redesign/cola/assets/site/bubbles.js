@@ -111,7 +111,7 @@ export class Fizz {
   }
   // level(x): where the cola ends. drift: +1 and bubbles rise, -1 and they sink
   step(dt, flow, level, rate = 1, live = true, drift = 1) {
-    const { x, y, t, r, a, v, say } = this;
+    const { y, t, r, a, v, say } = this;
     for (let k = 0; k < this.n; k++) {
       if (y[k] > level - 0.012) {
         if (r[k] > 0) {

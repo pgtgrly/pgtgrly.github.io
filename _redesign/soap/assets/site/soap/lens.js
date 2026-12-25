@@ -1,6 +1,6 @@
 // The camera: the room goes soft behind the films, the sun shows in the steam, and bright things glow a little.
 import * as T from '../kit/three.min.js';
-import { NOISE } from './optics.js';
+import { NOISE } from './noise.js';
 import { DAY } from './morning.js';
 import { CAST } from './house.js';
 import { flat, pass } from './flow.js';

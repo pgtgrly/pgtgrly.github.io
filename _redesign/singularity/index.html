@@ -20,7 +20,8 @@ layout: null
 <main id="more">
   <section class="act studio" aria-labelledby="h-s">
     <div class="copy"><h2 id="h-s" class="big">{{ t.studio.name }}</h2><p class="lede"><img src="/assets/site/studio-mark.svg" width="72" height="72" alt=""> <span>{{ t.studio.line[0] }} {{ t.studio.line[1] }}</span></p><p>{{ t.studio.about }}</p><p class="moves">I dropped a bomb in, with a ten second fuse. Near the edge its clock runs slower and its light goes red. <span class="fuse"></span></p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="moves" data-drop>Drop another</button></p>
-    {% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }} <span class="moves more">Wait too long and the hole takes them all.</span> <a href="{{ game.url }}">{{ game.when }}</a></p>{% endif %}</div>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }} <span class="moves more" data-featured>Wait too long and the hole takes them all.</span> <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
   </section>
   <section class="act talks" aria-labelledby="h-t">
     <div class="copy"><h2 id="h-t" class="big">Talks</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>

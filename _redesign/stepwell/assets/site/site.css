@@ -6,8 +6,8 @@
   --tint: #ece0cc;
   --line: #cbb594;
   --focus: #1f6f63;
-  --body: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Noto Serif', Georgia, serif;
-  --head: var(--body);
+  --body: 'Mukta', Georgia, serif;
+  --head: 'Eczar', Arial, sans-serif;
   --head-w: 700;
   --lime: #f8efdf;
   --veil: #2a1f19;

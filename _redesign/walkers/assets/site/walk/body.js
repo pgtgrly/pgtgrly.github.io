@@ -5,7 +5,7 @@ export const R = 0.115,
   G = 9.8;
 const PULL = 3400,
   DRAG = 9,
-  { hypot, sin, max, min, abs } = Math;
+  { hypot, sin, max, min } = Math;
 const thin = (P, gap) => {
   const L = [0];
   for (let i = 1; i < P.length; i++) L.push(L[i - 1] + hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));

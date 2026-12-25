@@ -600,8 +600,7 @@ export class Nursery {
         }
     }
     for (const a of this.nurses) {
-      const f = this.nest.s,
-        goal = a.load ? a.to.p : a.from.p,
+      const goal = a.load ? a.to.p : a.from.p,
         dx = goal.x - a.p.x,
         dy = goal.y - a.p.y,
         dz = goal.z - a.p.z,
@@ -990,7 +989,6 @@ export class Larder {
         b = 0.02 * Math.sin(this.t * 0.8 + i),
         n = a.n,
         d = a.d,
-        wx = -0.1,
         r = p.r * (1 + b);
       p.c = (p.c || new T.Vector3()).set(
         a.p.x + n.x * (0.2 * s + r * 0.93) - d.x * 0.3 * s,

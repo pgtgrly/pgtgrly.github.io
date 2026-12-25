@@ -9,7 +9,7 @@
   --code-bg: #20303a;
   --code-ink: #f6ead2;
   --round: 6px;
-  --body: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --body: 'Delius', Arial, sans-serif;
   --head: var(--body);
   --head-w: 700;
   --side: clamp(1.2rem, 4.4vw, 5rem);

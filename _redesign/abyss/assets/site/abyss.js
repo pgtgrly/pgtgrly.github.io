@@ -321,8 +321,7 @@ async function start() {
     glowC = new Float32Array(24),
     L = {};
   function name() {
-    const w = write(['PRANAV', 'GARG'], { height: 1, gap: T(0.3, 0.34), lead: 1 }),
-      rows = [[], []];
+    const w = write(['PRANAV', 'GARG'], { height: 1, gap: T(0.3, 0.34), lead: 1 });
     const k1 = T(10.4, 3.06) / w.letters.slice(0, 6).reduce((m, l) => Math.max(m, l.x + l.w / 2), 0) / 2,
       hgt = T(1.86, 1.62),
       list = [],
@@ -343,7 +342,7 @@ async function start() {
     w.strokes.forEach((s, si) => {
       const line = w.of[si] > 5 ? 1 : 0,
         P = s.map(([x, y]) => at(x, line ? y : y, line));
-      let d = 0;
+
       const len = P.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - P[i][0], p[1] - P[i][1]), 0),
         n = Math.max(1, Math.round(len / step));
       let j = 1,
@@ -419,8 +418,7 @@ async function start() {
     }));
     L.comb = herd('comb', c.length);
     L.comb.last = 1;
-    const n = 5,
-      far = 26;
+    const far = 26;
     L.crowns = [];
     for (const [x, y, z, s] of [
       [T(-4.6, -1.1), mid(0.3), -2.5, 1.1],
@@ -721,8 +719,7 @@ async function start() {
     roll = 0,
     odds = 0,
     turn = 99,
-    blown = 0,
-    idle = 0;
+    blown = 0;
   const shell = (p) =>
     shock.r > 0 ? Math.exp(-((Math.hypot(...sub(p, shock.p)) - shock.r) ** 2) * 0.12) : 0;
   function stage() {
@@ -1577,7 +1574,6 @@ async function start() {
     );
   }
   function bandSea() {
-    const h = 1;
     L.combs = [
       [hw * 0.55, -0.2, 2.4, 1.25],
       [-hw * 0.62, 0.6, -0.5, 0.9],
@@ -1680,11 +1676,10 @@ async function start() {
     raf = requestAnimationFrame(frame);
   }
   // ---- hands ----
-  const O = band ? cv : root,
-    where = (e) => {
-      const r = band ? cv.getBoundingClientRect() : { left: 0, top: 0, width: vw, height: vh };
-      return [((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2];
-    };
+  const where = (e) => {
+    const r = band ? cv.getBoundingClientRect() : { left: 0, top: 0, width: vw, height: vh };
+    return [((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2];
+  };
   let lx = 0,
     ly = 0;
   addEventListener(
@@ -1812,7 +1807,7 @@ async function start() {
       if (Math.abs(cv.clientWidth - w0) < 2 && Math.abs(cv.clientHeight - h0) < 2) return;
       w0 = cv.clientWidth;
       h0 = cv.clientHeight;
-      const was = tall;
+
       measure();
       size();
       await fill(true);

@@ -15,7 +15,7 @@ import { star, cage } from './star.js';
 import { spot, stone } from './signs.js';
 import { Waking, birds, beasts, studio } from './alive.js';
 import { Sign } from './words3.js';
-import { fonts } from './font.js';
+import { loaded } from './faces.js';
 
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -219,7 +219,6 @@ const plan = {
   offset: (w, u) => [0, tall ? 0 : mix(-0.27, 0, smooth(0, 0.7, u))],
   title: () => ({ w: tall ? 1 : 47, h: 1 }),
   camera(w, P, A, u, dt) {
-    const m = w.mouse;
     look.yaw += (look.to - look.yaw) * Math.min(1, dt * 5);
     if (!look.on) look.to *= Math.exp(-dt * 0.55);
     const c = Math.cos(look.yaw),
@@ -230,7 +229,7 @@ const plan = {
     A.z = P.z - x * s + z * c;
   },
   *build(w) {
-    const { scene, look } = w;
+    const { scene } = w;
     w.star2 = new Waking(w, say);
     w.redraw = () => w.run?.(2);
     w.lens = null;
@@ -732,7 +731,7 @@ const look = { yaw: 0, to: 0, on: false };
   addEventListener('pointerup', up);
   addEventListener('pointercancel', up);
 }
-await Promise.race([fonts, new Promise((r) => setTimeout(r, 1200))]);
+await loaded;
 let woke = 0;
 try {
   woke = +localStorage['ruins-woke'] || 0;

@@ -640,8 +640,7 @@ vec3 c=lit(P,n,V,al,mix(ro,.5,wet),.02,vE.w,vec3(1.-wet))+glow;c+=m*mix(fr*.9+.0
   }
   // every picture: read the hour, and draw the world upside down for the wet ground
   tick(L) {
-    const u = this.u,
-      w = this.w;
+    const u = this.u;
     u.uZen.value.set(...L.zen);
     u.uHor.value.set(...L.hor);
     u.uGlow.value.set(...L.glow);

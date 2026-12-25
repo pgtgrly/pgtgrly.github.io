@@ -9,10 +9,8 @@
   --code-bg: #220d07;
   --code-ink: #fbeedd;
   --round: 0.7rem;
-  --body: 'Avenir Next', Avenir, 'Segoe UI', 'Nunito Sans', 'Helvetica Neue', Arial, sans-serif;
-  --head:
-    ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Hiragino Maru Gothic ProN', Nunito,
-    'Varela Round', 'Trebuchet MS', sans-serif;
+  --body: 'Quicksand', Arial, sans-serif;
+  --head: 'Bowlby One', Arial, sans-serif;
   --head-w: 700;
 }
 .front {

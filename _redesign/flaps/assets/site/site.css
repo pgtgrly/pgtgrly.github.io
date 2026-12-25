@@ -8,8 +8,8 @@
   --focus: #2340d6;
   --code-bg: #0f3d37;
   --code-ink: #f8ecd4;
-  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
-  --body: 'Helvetica Neue', Helvetica, Inter, Arial, 'Liberation Sans', sans-serif;
+  --mono: 'B612 Mono', ui-monospace, Menlo, Consolas, monospace;
+  --body: 'Barlow Condensed', Arial, sans-serif;
   --head: var(--body);
   --head-w: 700;
   --seam: linear-gradient(#0000 calc(50% - 1px), #0007 0 calc(50% + 1px), #0000 0);

@@ -43,7 +43,6 @@ export function walker(step, { lift = 0, scale = 1, x = 0, y = 0, z = 0, lampOn 
   const bob = 0.022 * cos(step * TAU * 2),
     sw = sin(step * TAU),
     out = [],
-    S = 0.92,
     coat = 0.88;
   const foot = (ph) => {
       ph = (((step + ph) % 1) + 1) % 1;

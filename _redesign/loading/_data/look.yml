@@ -1,3 +1,5 @@
 theme_color: "#eff1f2"
 og_alt: "The name Pranav Garg as one bent glass tube, nearly full, with a tiny country in every letter and a cork in the end."
 pair: 45 # which of the game’s word pairs it shows
+apps: type # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [geist.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

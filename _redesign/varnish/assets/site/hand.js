@@ -189,7 +189,6 @@ export class Shelf {
     const n = this.list.length + this.fall.length,
       r = this.r,
       s = this.W < 260 ? 0.8 : 1,
-      row = Math.floor((Math.sqrt(1 + 8 * Math.min(n, 27)) - 1) / 2),
       wide = 6;
     let k = n,
       y = 0,

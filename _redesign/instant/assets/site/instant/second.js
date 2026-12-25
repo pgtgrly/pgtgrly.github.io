@@ -273,8 +273,7 @@ export const cat = (t, small) => {
   a.forEach((p, n) => {
     for (let c = 0; c < 3; c++) out[n * 4 + c] = p[c] + (b[n][c] - p[c]) * k;
   });
-  const s = clamp(t - 0.165, 0, (2 * LEAP[1][1]) / G - 0.012),
-    air = s > 0 ? Math.min(1, s / 0.06) * (1 - clamp((t - 0.8) / 0.05)) : 0;
+  const s = clamp(t - 0.165, 0, (2 * LEAP[1][1]) / G - 0.012);
   return {
     joints: out,
     p: [

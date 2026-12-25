@@ -1,0 +1,8 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Gabarito';
+  src: url('/assets/site/type/gabarito.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}

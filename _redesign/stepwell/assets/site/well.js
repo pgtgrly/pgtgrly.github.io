@@ -387,8 +387,7 @@ export function* well(w) {
   yield;
 
   /* the letters, stone by stone. The joints fall where the wall's joints fall */
-  const made = [],
-    block = box(1, 1, 1, 0.05, 2),
+  const block = box(1, 1, 1, 0.05, 2),
     bp = block.attributes.position.array,
     bn = block.attributes.normal.array,
     P = [],

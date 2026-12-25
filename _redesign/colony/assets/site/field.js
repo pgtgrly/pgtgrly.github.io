@@ -893,7 +893,7 @@ export class Forage {
     this.full = 0;
     this.sent = this.blown ? this.t : -9;
     this.blown = false;
-    const b = this.bomb;
+
     for (const c of word) {
       const l = [],
         w = W(c);

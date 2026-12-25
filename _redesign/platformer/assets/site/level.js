@@ -259,8 +259,7 @@ export function makeLevel(D, scene, { tall, soft }) {
       mid = tall ? 0.6 : -0.85,
       base = tall ? -5.7 : -5.95,
       x0 = tall ? -6.35 : -11.75,
-      rx = x0 + (tall ? 12.5 : 23.3),
-      gx = tall ? rx : x0 + 4 * 3.94 - 0.36;
+      rx = x0 + (tall ? 12.5 : 23.3);
     // paint how dark everything is, then let the pencil shade it
     const K = tall ? 34 : 26,
       B = [PX[0], base - 1.4, PX[1], top + 1.2],
@@ -396,8 +395,7 @@ export function makeLevel(D, scene, { tall, soft }) {
     a2.boil = 1;
     for (const l of letters) {
       a2.clock = 0.15 + l.i * 0.22;
-      const c0 = a2.clock,
-        b = bnd(l),
+      const b = bnd(l),
         side = (k) => (u, v) => {
           const s = look(u, v, 0);
           return s > k ? s : 0;
@@ -436,7 +434,7 @@ export function makeLevel(D, scene, { tall, soft }) {
     const a3 = art(z, 4);
     a3.speed = 90;
     a3.clock = 0.2;
-    const doodle = (d, X, Y, k, o) => a3.path(d, X, Y, k, { w: 0.05, ...o });
+
     for (const y of [0, -0.05])
       a3.rule(PX[0] + 0.9, base + y - 0.02, PX[1] - 0.05, base + y, {
         w: 0.07,
@@ -487,16 +485,14 @@ export function makeLevel(D, scene, { tall, soft }) {
       G2 = letters[9];
     // a window and a door, chimney smoke, a washing line, a flag, a cat
     {
-      const t = tall ? 0.7 : 1,
-        fx = P1.x + P1.w * 0.5;
+      const t = tall ? 0.7 : 1;
       for (const l of [P1, R1]) {
         const h0 = l.p[1],
           cx = (h0[0][0] + h0[1][0]) / 2;
         a3.rule(cx, h0[0][1], cx, h0[4][1], { w: 0.045 });
         a3.rule(h0[0][0], (h0[0][1] + h0[4][1]) / 2, h0[3][0], (h0[0][1] + h0[4][1]) / 2, { w: 0.045 });
       }
-      const dx = R2.x + R2.w * 0.42,
-        dw = 0.36 * t;
+      const dw = 0.36 * t;
       a3.poly(
         [
           [N1.x + 0.24 * t, N1.y],
@@ -510,7 +506,6 @@ export function makeLevel(D, scene, { tall, soft }) {
       const fl = [A2.x + A2.w / 2, A2.y + A2.h];
       z.flag = [fl[0] + (tall ? 0 : 0.0), fl[1]];
       a3.rule(fl[0], fl[1], fl[0], fl[1] + (tall ? 1.5 : 1.35), { w: 0.07 });
-      const c = [A1.x + A1.w * 0.5, A1.y + A1.h * 0.24];
     }
     // sun, cloud and birds up in the margins, a tree at the end of the street
     if (!tall) {
@@ -844,7 +839,6 @@ export function makeLevel(D, scene, { tall, soft }) {
       };
     z.path = (p) => {
       const l = letters,
-        tops = (i) => l[i].x,
         ch = (i) => [l[i].x, l[i].x + l[i].w],
         tx = tall ? 0.5 : 1;
       const c = tall ? 0.34 : 0.56,
@@ -880,7 +874,6 @@ export function makeLevel(D, scene, { tall, soft }) {
         .mark('down');
       p.walk(tall ? 5.2 : 9.2, base).do('idle', 0.8, { f: -1 });
       if (tall) {
-        const u = G2.p[0];
         p.jump(G2.x + G2.w * 0.72, base + 6.3 * 0.47, 0.5);
         p.jump(G2.x + G2.w * 0.55, mid, 0.55);
       } else {

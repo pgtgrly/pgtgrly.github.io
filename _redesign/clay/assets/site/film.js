@@ -106,7 +106,6 @@ function begin() {
     bangF = -1,
     after = -1,
     arrive = 0,
-    cam = null,
     list = [],
     P = null,
     drawn = false;
@@ -327,7 +326,7 @@ function begin() {
       tan: Math.max(w / 2 / (D * asp * aw), (s.h * T * (low ? 1.4 : 1)) / 2 / (D * ah)),
     };
   };
-  const NONE = { rolls: [], paper: PAPER[0] };
+
   const draw = () => {
     const i = clamp(Math.floor(pos + 1e-6), 0, LAST),
       m = clamp(pos - i),

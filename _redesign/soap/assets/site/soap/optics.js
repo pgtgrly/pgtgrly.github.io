@@ -2,6 +2,7 @@
 import * as T from '../kit/three.min.js';
 import { DAY } from './morning.js';
 import { flat, pass } from './flow.js';
+import { NOISE } from './noise.js';
 
 // light bounces off both faces of the film and the two waves add or cancel. For every path difference, add that up over the visible spectrum the way an eye would
 export function colours(n = 1024, far = 4200) {
@@ -41,8 +42,6 @@ export function colours(n = 1024, far = 4200) {
   t.needsUpdate = true;
   return t;
 }
-
-export const NOISE = `float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}`;
 
 // the wash house as a film sees it: a picture of the whole room taken from where the films hang. uEnvS: how fine it is, and whether to allow for a film hanging off its middle
 export const ROOM = `uniform float uTime,uCast;uniform sampler2D uEnv;uniform vec3 uEnvP;uniform vec2 uEnvS;float gIn=0.,gV=0.;

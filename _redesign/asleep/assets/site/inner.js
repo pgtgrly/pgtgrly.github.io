@@ -28,7 +28,7 @@ if (able())
     import('./kit/strokes.js'),
   ])
     .then(([G, L, { Coat, Solid }, { Place, I4 }, { solid, LID, SLAB, fromHead }, { write }]) => {
-      const { clamp, mix, smooth, Sheet, Shade, cover, vec, mul, lens, box, look, frame } = G;
+      const { clamp, smooth, Sheet, Shade, cover, vec, mul, lens, box, look, frame } = G;
       G.open(canvas);
       const { gl, soft } = G;
       canvas.addEventListener('webglcontextlost', none);

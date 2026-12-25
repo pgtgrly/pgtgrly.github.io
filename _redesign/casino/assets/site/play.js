@@ -152,8 +152,7 @@ export class Play {
     });
   }
   point(p, down, dt) {
-    const w = this.w,
-      f = this.f;
+    const f = this.f;
     if (!p) {
       this.f = null;
       return;

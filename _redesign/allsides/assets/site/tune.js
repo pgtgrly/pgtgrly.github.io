@@ -1,0 +1,100 @@
+// The same tune seen from three sides at once: one player at full speed, one at half, one at a quarter.
+import { song } from './sound/score.js';
+import { hz } from './sound/theory.js';
+
+const TUNE = `0 - 2 - 4 - 2 - | 5 - 4 - 2 - - - | 4 - 2 - 0 - 2 - | 4 - - - 2 - - - |
+              4 - 5 - 7 - 5 - | 9 - 7 - 5 - - - | 7 - 5 - 4 - 2 - | 0 - - - - - . .`;
+const words = TUNE.replaceAll('|', ' ').trim().split(/\s+/);
+const slower = (k) =>
+  words.map((n) => (n === '.' ? Array(k).fill('.') : [n, ...Array(k - 1).fill('-')]).join(' ')).join(' ');
+export const plan = {
+  room: { size: 1.1, wet: 0.16, dull: 0.55 },
+  music: song({
+    bpm: 90,
+    steps: 8,
+    bar: 8,
+    root: 'D4',
+    mode: 'pentatonic',
+    chords: '0 0 0 0',
+    parts: [
+      {
+        tune: slower(1),
+        free: true,
+        root: 'D5',
+        round: (r) => r % 8 > 1,
+        pan: 0.55,
+        loose: 0.02,
+        play: (band, when, n) =>
+          band.blown(when, {
+            hz: n.hz,
+            len: n.len * 0.85,
+            attack: 0.03,
+            release: 0.08,
+            gain: 0.09 * n.loud,
+            shape: 'triangle',
+            cut: 4000,
+            breath: 0.35,
+            vibrato: 14,
+          }),
+      },
+      {
+        tune: slower(2),
+        free: true,
+        pan: -0.5,
+        loose: 0.02,
+        play: (band, when, n) =>
+          band.blown(when, {
+            hz: n.hz,
+            len: n.len * 0.9,
+            attack: 0.04,
+            release: 0.12,
+            gain: 0.12 * n.loud,
+            shape: 'square',
+            cut: 1500,
+            breath: 0.12,
+            vibrato: 12,
+          }),
+      },
+      {
+        tune: slower(4),
+        free: true,
+        root: 'D3',
+        in: [1, 2, 3, 4, 5],
+        play: (band, when, n) =>
+          band.blown(when, {
+            hz: n.hz,
+            len: n.len * 0.95,
+            attack: 0.12,
+            release: 0.3,
+            gain: 0.13 * n.loud,
+            shape: 'sawtooth',
+            cut: 900,
+            breath: 0.05,
+            vibrato: 16,
+          }),
+      },
+      {
+        hand: '0 . 1 . 2 . 1 .',
+        near: 'F#4',
+        size: 3,
+        play: (band, when, n) => band.pluck(when, { hz: n.hz, len: 1, gain: 0.13 * n.loud, bright: 0.3 }),
+      },
+      {
+        tune: '0 - - - 4 - - -',
+        root: 'D2',
+        free: true,
+        play: (band, when, n) => band.pluck(when, { hz: n.hz, len: 2, gain: 0.3, bright: 0.12 }),
+      },
+    ],
+  }),
+  effects: {
+    hello: (band, when, o) =>
+      ['A4', 'D5'].forEach((n, i) =>
+        band.blown(when + i * 0.13, { hz: hz(n), len: 0.1, gain: 0.22 * o.gain, shape: 'square', cut: 1600 }),
+      ),
+    bark: (band, when, o) =>
+      [-0.7, 0.7].forEach((side, i) =>
+        band.pan(side).tap(when + i * 0.14, { what: 'wood', size: 1.1, gain: 0.6 * o.gain }),
+      ),
+  },
+};

@@ -8,9 +8,7 @@
   --focus: #a30f18;
   --code-bg: #2a1210;
   --code-ink: #f6ead6;
-  --body:
-    Avenir, 'Avenir Next', 'Gill Sans Nova', Montserrat, Corbel, 'URW Gothic', 'Segoe UI', source-sans-pro,
-    'DejaVu Sans', sans-serif;
+  --body: 'Urbanist', 'Trebuchet MS', sans-serif;
   --head: var(--body);
   --head-w: 800;
 }

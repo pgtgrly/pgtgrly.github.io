@@ -25,8 +25,8 @@ layout: null
   <section class="air toon" id="ch3" aria-labelledby="h3">
     <h2 id="h3"><span>{{ t.studio.name }}</span></h2>
     <p><span>{{ t.studio.line | join: " " }} {{ t.studio.about }}</span> <a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
-    {% if game %}<h3><span>{{ game.name }}</span></h3>
-    <p><span>{{ game_line }} {{ game.when }}.</span> <a href="{{ game.url }}">See {{ game.name }}</a></p>{% endif %}
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><span>{{ game.name }}</span></h3>
+      <p><span>{{ game_line }} {{ game.when }}.</span> <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
   </section>
   <section class="air" id="ch4" aria-labelledby="h4">
     <h2 class="vh" id="h4">A film about the sea</h2>

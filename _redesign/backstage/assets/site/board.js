@@ -11,8 +11,7 @@ const P0 = V(),
   M = new T.Matrix4(),
   Q = new T.Quaternion(),
   E = new T.Euler(),
-  S0 = V(),
-  N0 = V();
+  S0 = V();
 export const ease = (t) => {
     t = clamp(t);
     return t * t * (3 - 2 * t);

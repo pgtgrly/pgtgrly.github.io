@@ -28,7 +28,7 @@ const live = !still && !pinned,
   T = town(things, {
     tall,
     band: band ? cv.dataset.word || '' : null,
-    words: { next: words.studio?.next?.line, name: words.name },
+    words: { next: words.studio?.apps?.[0]?.line, name: words.name },
   });
 cv.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
 cv.addEventListener('webglcontextrestored', () => location.reload());

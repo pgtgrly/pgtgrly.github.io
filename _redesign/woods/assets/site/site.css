@@ -8,8 +8,7 @@
   --focus: #ffd97a;
   --code-bg: #100e09;
   --code-ink: #efe6cf;
-  --body:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', P052, Georgia, serif;
+  --body: 'Bona Nova', Georgia, serif;
   --head: var(--body);
   --head-w: 600;
 }

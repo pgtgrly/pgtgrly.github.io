@@ -31,8 +31,7 @@ export class Marks {
       s0 = a * L,
       s1 = b * L;
     if (s1 <= s0) return;
-    const pts = [],
-      nor = [];
+    const pts = [];
     const at = (s) => {
       let i = 1;
       while (i < S.length - 1 && S[i] < s) i++;

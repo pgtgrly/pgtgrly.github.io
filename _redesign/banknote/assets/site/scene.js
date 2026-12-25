@@ -40,8 +40,7 @@ canvas.addEventListener('webglcontextrestored', () => location.reload());
 const prints = $$('.print'),
   stops = $$('.stop'),
   small = JSON.parse($('#small-print').textContent),
-  say = sounds(),
-  touch = matchMedia('(hover: none)').matches;
+  say = sounds();
 
 /* ---- six sides. The inks: black, two colours (the first can change down the sheet), and three for the lace, side by side ---- */
 const SIDES = [
@@ -573,8 +572,7 @@ function acting(dt) {
 }
 function tick(dt, real = dt) {
   t += dt;
-  const n = stops.length - 1,
-    i0 = Math.floor(uNow);
+  const n = stops.length - 1;
   uAim = pinned ? uAim : clamp(scrollY / H, 0, n);
   uNow = still || pinned ? uAim : mix(uNow, uAim, 1 - Math.exp(-real * 9));
   if (Math.abs(uNow - uAim) < 0.0008) uNow = uAim;

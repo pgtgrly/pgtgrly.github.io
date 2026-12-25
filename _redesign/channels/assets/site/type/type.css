@@ -1,0 +1,32 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Barlow';
+  src: url('/assets/site/type/barlow-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 96%;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('/assets/site/type/barlow-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 96%;
+}
+@font-face {
+  font-family: 'Unica One';
+  src: url('/assets/site/type/unica-one-400.woff2') format('woff2');
+  font-weight: 100 900; /* one weight for everything, so browsers do not fake a bold */
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 94%;
+}
+@font-face {
+  font-family: 'VT323';
+  src: url('/assets/site/type/vt323-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

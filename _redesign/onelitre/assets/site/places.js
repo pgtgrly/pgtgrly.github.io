@@ -136,7 +136,6 @@ function town(p, ox, base, s, { trees, only = () => true } = {}) {
       );
     }
     const zf = z + D,
-      dw = door ? 0.026 : 0,
       dx = door ? x + w * (o.dx ?? 0.5) : 0;
     if (door) {
       p.arch(X(dx), Y(y + 0.034), 0.0135 * s, 0.034 * s, { z: zf * s, h: 0.003 * s, bevel: 0.002 * s });
@@ -337,8 +336,7 @@ function first(A, H, tall) {
   const s = tall ? Math.min(0.62, A * 1.05) : Math.min(1.02, A * 0.655),
     g = tall ? 0.5 : 0.548,
     w = tall ? A / s : 1,
-    T = town(p, tall ? -0.012 : A * 0.028, g, s, { only: (x, w2) => x + w2 < w + 0.06 }),
-    C = { roofs: [], doors: 0 };
+    T = town(p, tall ? -0.012 : A * 0.028, g, s, { only: (x, w2) => x + w2 < w + 0.06 });
   const roof = (n, o) =>
       coat(p, 'roof', (n = Math.round(n * (tall ? 0.9 : 0.6))), [n, 0, 0], o || [0, 0, 0], {
         spare: [1, 0, 0],
@@ -1193,9 +1191,8 @@ function end(A, H, tall, w) {
 function band(A, H, tall, w, el) {
   const p = new Place(A, H);
   plain(p);
-  const W = el.word || '',
-    k = ['red', 'orange', 'blue', 'green', 'yellow', 'violet'];
-  const spare = [1, 1, 1];
+  const W = el.word || '';
+
   if (W) {
     const n = W.length,
       cap = Math.floor((3000 / n) * 1.02),

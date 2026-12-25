@@ -470,7 +470,6 @@ function begin() {
     scale = 1,
     tops = [],
     chain = [],
-    scene,
     L,
     layers = {},
     low = -0.08;
@@ -667,8 +666,6 @@ function begin() {
   /* the bomb, the tiles, the clocks */
   let t = 0,
     u = -9,
-    home = 0,
-    here = 0,
     inside = 0;
   const probe = { on: 0, r: 0, own: 0, dir: [0, 0, 1], since: 0, first: 0, drops: 0 },
     FUSE = 10;
@@ -753,7 +750,7 @@ function begin() {
     return { O, B, n };
   };
   const fmt = (v, d = 1) => v.toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
-  let told = 0;
+
   const tell = () => {
     if (!say || band) return;
     const r = L.r0,

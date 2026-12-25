@@ -2,3 +2,5 @@ kit: true
 theme_color: "#f4ecdb"
 og_alt: "A flat ink print of the name Pranav Garg as huge red block letters on a rooftop. A cat drawn in one black line chases a bomb made of loose yellow, pink and blue ink, and the letters they touch have come out of register."
 pair: 43 # which of the game’s word pairs it shows
+apps: wipe # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [andada-pro.woff2, londrina-solid-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

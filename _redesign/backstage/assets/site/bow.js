@@ -188,7 +188,6 @@ export class Bow extends Act {
       z: 1.35,
       job: (f, t) => {
         const s = t - this.t1,
-          side = 1,
           inn = out((s - 6.4) / 1.6),
           away = ease((s - 13.4) / 2.6),
           gx = this.gx;

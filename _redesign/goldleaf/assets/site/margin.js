@@ -1,13 +1,13 @@
 // The margins. Acanthus climbs both sides, ivy fills what is left, and along the bottom runs a strip of turf where the beasts do as they like.
 import { rng, clamp, smooth, mix, TAU } from './pen.js';
-const { sin, cos, abs, floor, PI, min, max } = Math,
+const { sin, abs, floor, max } = Math,
   fr = (x) => x - floor(x);
 // what stays put, and when in the growing it comes
 export function border(L) {
   const out = [],
     r = rng(5),
     T = L.tk,
-    [x0, y0, x1, y1] = L.box,
+    [x0, y0, x1] = L.box,
     W = L.W,
     H = L.H,
     put = (name, x, y, k, t, o = {}) =>
@@ -110,8 +110,7 @@ export function below(G, j, v, S) {
     X = (f) => B.x0 + w * f,
     k = (q) => (h / q) * v;
   if (v < 0.02) return;
-  const calm = S.calm,
-    pop = (o) => ({ ...o });
+  const calm = S.calm;
   if (j === 0) {
     // apples, and who takes them
     const c = calm ? 9.5 : t % 17,

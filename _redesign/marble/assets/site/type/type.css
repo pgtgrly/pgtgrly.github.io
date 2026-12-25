@@ -1,0 +1,16 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Signika';
+  src: url('/assets/site/type/signika.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bree Serif';
+  src: url('/assets/site/type/bree-serif-400.woff2') format('woff2');
+  font-weight: 100 900; /* one weight for everything, so browsers do not fake a bold */
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 96%;
+}

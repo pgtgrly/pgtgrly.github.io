@@ -1,7 +1,8 @@
 // Wire frames pulled out of soap. The film between the wires is a mesh that keeps shrinking its own area, so it settles into the real minimal surface.
 import * as T from '../kit/three.min.js';
 import { TAU } from '../kit/shape.js';
-import { NOISE, ROOM, FILM, THREAD } from './optics.js';
+import { ROOM, FILM, THREAD } from './optics.js';
+import { NOISE } from './noise.js';
 
 export function skinMaterial(u, soap) {
   return new T.ShaderMaterial({

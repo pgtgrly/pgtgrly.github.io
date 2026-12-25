@@ -28,7 +28,9 @@ layout: null
     <div class="tiles"></div>
     <div class="pair">
       <div class="label" data-c="#131218" data-k="1"><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
-      {% if game %}<div class="label game" data-c="#f4fafc"><h3 class="lede">{{ game.name }}</h3><p>{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.url }}">See {{ game.name }}</a></p></div>{% endif %}
+      {% if game %}<div class="label game" data-c="#f4fafc">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3 class="lede">{{ game.name }}</h3>
+      <p>{{ game_line }} {{ game.when }}.</p>
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
     </div>
   </section>
   <section class="cloth talks" data-cloth="madras" aria-labelledby="h-talks">

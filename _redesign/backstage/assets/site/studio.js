@@ -52,8 +52,7 @@ export class Studio extends Act {
     );
     // the blue bench for the word: its front is the game's own board
     const B = (this.bench = this.board(pe, { c: '#bfe6ff', deep: 0.1, frame: false })),
-      top = B.h / 2,
-      dz = 0.95;
+      top = B.h / 2;
     this.add(
       [
         ...[0, 1, 2].map((i) =>
@@ -128,8 +127,7 @@ export class Studio extends Act {
           y: this.deck,
           z: -0.5,
           job: (f, t) => {
-            const q = f.q ?? 1,
-              run = f.run || 0;
+            const run = f.run || 0;
             f.x = m.x;
             f.y = m.fy ?? this.deck;
             f.yaw = m.yaw || 0;
@@ -294,8 +292,7 @@ export class Studio extends Act {
         job: (f, t, S) => {
           const e = F.g.position.x + F.w / 2,
             v = clamp(Math.abs(this.vx || 0) * 0.9, 0, 2),
-            k = smooth(0.05, 0.4, v),
-            s = 1;
+            k = smooth(0.05, 0.4, v);
           f.x = e + 0.42 + i * 0.1;
           f.yaw = -BK / 2;
           f.walk(-e + i * 0.4, v);

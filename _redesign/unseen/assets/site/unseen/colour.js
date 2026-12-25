@@ -74,8 +74,7 @@ export function colour(section) {
   let at = -1,
     box,
     C,
-    G,
-    grey = null;
+    G;
   const note = section.querySelector('[data-say]');
   const plate = new Plate(section, {
     busy: () => at >= 0 && at < STARE + 12,

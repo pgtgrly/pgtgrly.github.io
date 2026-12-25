@@ -422,8 +422,7 @@ function render() {
     eye = [V.eye[0] + sway[0], V.eye[1] + sway[1], V.eye[2]],
     proj = lens(V.fov, W / H, 0.08, 70); // the window stays where it is; only we move behind it
   {
-    const n = 0.08,
-      d = eye[2],
+    const d = eye[2],
       cy = V.cy;
     proj[0] = d / half[0];
     proj[5] = d / half[1];
@@ -730,7 +729,7 @@ function put(u) {
   const i = Math.min(Math.floor(at), LAST - 1),
     k = at - i;
   caseX = (i + smooth(0.14, 0.86, k)) * SPAN;
-  const g = Math.min(Math.abs(at), 9);
+
   {
     const m = smooth(0.1, 0.62, at),
       s = mix(1, phone ? 0.4 : 0.235, m);

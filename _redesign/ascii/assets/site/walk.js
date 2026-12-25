@@ -586,7 +586,7 @@ function begin() {
     w.scare = Math.max(0, (w.scare || 0) - dt * 0.25);
   }
   function dress() {
-    const [i, h, x] = at,
+    const [i, , x] = at,
       s = i + x,
       dawn = smooth(3.3, 3.75, s);
     U.uT.value = C.uTime.value = w.t;
@@ -636,7 +636,7 @@ function begin() {
       L[k].set(g.position.x - 4, 7.5, g.position.z + 1, 0.9 + u.find * 2.2);
     });
     L[3].set(W.LH.x, 27, W.LH.z, 1.6);
-    const bp = W.bang.g.position;
+
     W.bang.star.getWorldPosition(tmp);
     L[4].set(tmp.x, tmp.y, tmp.z, 9 + 2 * Math.sin(w.t * 17) + (w.lit > 0 ? w.lit * 1.6 : 0));
     L[5].set(1, 11, -72, 0.55);

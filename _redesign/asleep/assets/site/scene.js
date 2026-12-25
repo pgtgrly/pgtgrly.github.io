@@ -50,7 +50,7 @@ const phone = Math.min(innerWidth, innerHeight) < 560,
   stops = $$('.stop'),
   texts = stops.map((s) => s.querySelector('.text')),
   N = stops.length,
-  CATER = (words.studio?.next?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER';
+  CATER = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER';
 place.letters(CATER);
 const AA = Math.min(most, 4),
   view = new Sheet({ deep: true }),

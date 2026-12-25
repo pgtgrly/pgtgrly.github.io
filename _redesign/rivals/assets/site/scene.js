@@ -7,7 +7,7 @@ import { TAU, clamp, mix, limb, stroke, rng } from './ink.js';
 export class Scene extends Stage {
   // from: 'right' comes in from the right edge under the poster; otherwise it comes straight down
   rope(from) {
-    const { w, h, tall } = this;
+    const { tall } = this;
     this.m = this.mid();
     const l = (this.main = new Line(tall ? 56 : 72));
     this.from = from;

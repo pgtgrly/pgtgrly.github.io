@@ -213,7 +213,7 @@ export class Hero extends Stage {
     if (this.scars.length > 14) this.scars.shift();
   }
   art(x) {
-    const { LH, shiftA } = this;
+    const { LH } = this;
     for (const o of this.letters) {
       const y = o.y - LH / 2;
       x.save();
@@ -318,11 +318,9 @@ export class Hero extends Stage {
   }
   // the line threw a cat off
   interrupt(c, v) {
-    const other = c === this.top ? this.low : this.top;
     this.script = this.thrown(c, clamp(v / 9, 60, 190));
   }
   *thrown(c, up) {
-    const me = this;
     const o = c === this.top ? this.low : this.top;
     if (this.has === c) this.loose((Math.random() - 0.5) * 160, -c.up * 700);
     c.to('fright', 0.08, 'out');
