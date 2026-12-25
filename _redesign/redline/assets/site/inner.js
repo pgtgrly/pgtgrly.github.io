@@ -40,9 +40,11 @@ function paint(canvas, { lamps, w }, [across, down], weight = () => 1) {
 
 /* ---- the strip at the top ---- */
 
+const lost = body.contains('lost');
+
 /** The place that belongs to this page. */
 function place() {
-  if (body.contains('lost')) return new End(false, { name: { letterings() {} } });
+  if (lost) return new End(false, { name: { letterings() {} } });
   const listed = [...document.querySelectorAll('.posts li')].map((li) => ({
     title: text(li.querySelector('a')),
     date: `${text(li.querySelector('time'))} ${text(li.closest('ul').previousElementSibling)}`,
@@ -55,12 +57,14 @@ const still = place();
 const strip = Object.assign(document.createElement('canvas'), { className: 'strip', ariaHidden: 'true' });
 mast.prepend(strip);
 function top() {
-  const [across, down] = LAMP.strip.map((v) => v * SHARP);
+  // on a phone the lamps are half the size, so that a whole hanging page fits under the words
+  const phone = matchMedia('(max-width: 48rem)').matches;
+  const [across, down] = LAMP.strip.map((v) => Math.round(v * SHARP * (phone ? 0.5 : 1)));
   const tube = new Tube(Math.ceil((mast.clientWidth * SHARP) / across));
   const eye = still.eye([0, 0]);
   const at = { ...eye, way: turned(eye.yaw, eye.pitch), columns: tube.w, ratio: across / down };
-  // the picture is made for a window: in a strip its middle is further to the right
-  tube.begin(eyeAt({ ...at, push: tube.w * SHARP * 2 > 1500 ? 0.27 : 0 }), DARK);
+  // the picture is made for a window: beside words its middle is further to the right, and Botch and Fetch stand to the right already
+  tube.begin(eyeAt({ ...at, push: (phone ? 0 : 0.22) - (lost ? 0.25 : 0) }), DARK);
   shine(tube, stars(260, 3));
   still.draw(tube, { time: 0 });
   paint(strip, tube, [across, down]);

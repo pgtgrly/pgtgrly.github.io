@@ -355,16 +355,21 @@ html:not(.js) :is(.fuse, .aside) {
   content: '';
   pointer-events: none;
 }
+/* on a phone the still has a place of its own, under the words */
 @media (max-width: 48rem) {
+  .inner .mast {
+    display: flex;
+    flex-direction: column;
+  }
   .inner .mast-in {
     max-width: none;
-    padding-bottom: 17rem;
   }
   .strip {
-    top: auto;
-    bottom: -13rem;
+    position: static;
+    order: 1;
+    margin: -1rem 0 -2rem;
     transform: none;
-    mask-image: linear-gradient(transparent 34%, #000 48%);
+    mask-image: none;
   }
 }
 /* a small phone: the note would go under the buttons */
