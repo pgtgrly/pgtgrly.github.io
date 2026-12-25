@@ -502,6 +502,7 @@ export async function start(plan) {
     last = now;
     if (!(band && scrollY > H + 40)) {
       tick(Math.min(0.05, raw));
+      canvas.style.opacity = ''; // there is a picture on it now
       adapt(raw);
     }
     requestAnimationFrame(frame);
@@ -594,6 +595,7 @@ export async function start(plan) {
   const make = () => {
     const r = slice(!ready ? 24 : waiting(u) ? 40 : 7);
     if (r === 'open') {
+      if (!still) canvas.style.opacity = '0'; // an empty canvas is black, and the first picture can take a second
       show();
       if (still) draw();
       else {
