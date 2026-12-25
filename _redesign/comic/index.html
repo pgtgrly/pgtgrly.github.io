@@ -1,7 +1,7 @@
 ---
 layout: null
 ---
-{%- assign t = site.data.things -%}{%- assign s = t.studio -%}{%- assign mods = "main,ink,cast,scenes,sound,kit/three.min,kit/geo,kit/shape,kit/strokes,kit/letters" | split: "," -%}
+{%- assign t = site.data.things -%}{%- assign s = t.studio -%}{%- assign mods = "main,paper,comic,book,measure,balloons,controls,photo,hand,story,press,pen,glsl,tune,sound/sound,sound/score,sound/theory,sound/voices,words,apps,changes,marks,cast/bomb,cast/dog,cast/face,cast/figure,cast/fizz,cast/gear,cast/gloves,cast/hero,cast/limb,cast/robot,cast/screen,panels/chase,panels/crowd,panels/finale,panels/hay,panels/index,panels/lens,panels/lettering,panels/letters,panels/mail,panels/prints,panels/props,panels/splash,panels/stage,panels/strip,panels/studio,kit/three.min,kit/geo,kit/shape,kit/strokes,kit/letters" | split: "," -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -15,10 +15,10 @@ layout: null
 <div class="comic">
 <canvas class="press" aria-hidden="true"></canvas>
 <header class="page cover" data-stop="0">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><span class="gap"></span><button type="button" class="sound moves" aria-pressed="false">Sound</button><span class="plates moves" role="group" aria-label="Printing inks"><button type="button" data-ink="0" aria-pressed="true"><span class="vh">Cyan</span></button><button type="button" data-ink="1" aria-pressed="true"><span class="vh">Magenta</span></button><button type="button" data-ink="2" aria-pressed="true"><span class="vh">Yellow</span></button><button type="button" data-ink="3" aria-pressed="true"><span class="vh">Black</span></button></span></nav>
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><span class="gap"></span><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button><span class="plates moves" role="group" aria-label="Printing inks"><button type="button" data-ink="0" aria-pressed="true"><span class="vh">Cyan</span></button><button type="button" data-ink="1" aria-pressed="true"><span class="vh">Magenta</span></button><button type="button" data-ink="2" aria-pressed="true"><span class="vh">Yellow</span></button><button type="button" data-ink="3" aria-pressed="true"><span class="vh">Black</span></button></span></nav>
   <div class="panel splash" data-scene="splash" data-cut="0,4 0,-4 -5,0 5,3" data-m="34">
     <h1>Pranav Garg</h1>
-    <p class="say hello moves" data-say="say" data-from="hero" data-until="5"><span class="was">Oh, hello. Mind the letters.</span></p>
+    <p class="say hello moves" data-say="say" data-from="hero"><span>Oh, hello. Mind the letters.</span></p>
     <p class="cap bio" data-say="cap" data-col="0,0,0">{{ t.bio }}</p>
   </div>
 </header>
@@ -37,14 +37,15 @@ layout: null
   <div class="panel wide" data-scene="studio" data-cut="0,0 0,5 0,-3 4,0">
     <div class="words"><h2 id="h-studio">{{ s.name }}</h2>
     <p class="line">{% for l in s.line %}{{ l }}{% unless forloop.last %}<br>{% endunless %}{% endfor %}</p>
-    <p>{{ s.about }}</p>
+    <p>{{ s.about }} {{ cast_line }}</p>
     <p class="act"><button type="button" class="key moves" data-do="fuse"><span class="if-lit">Pinch the fuse</span><span class="if-out">Light it again</span></button><a href="{{ s.url }}">{{ site.data.things.say.studio }}</a></p></div>
   </div>
-  <div class="next">
+  {%- assign wins = game_later | size -%}{%- if wins == 0 -%}{%- assign wins = 5 -%}{%- endif -%}{%- assign cuts = "0,3 0,0 3,0 0,0|0,0 0,4 0,0 3,3|0,4 0,0 -3,0 0,0|0,0 3,3 0,4 -3,0|3,3 0,0 0,0 0,4" | split: "|" -%}
+  <div class="next{% unless game %} alone{% endunless %}">
     {% if game %}<div class="words">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="line">{{ game_line }}</p>
-      <p>{{ game.text }} {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
-    <div class="panel five" data-scene="cater" aria-hidden="true"><i class="win" data-cut="0,3 0,0 3,0 0,0"></i><i class="win" data-cut="0,0 0,4 0,0 3,3"></i><i class="win" data-cut="0,4 0,0 -3,0 0,0"></i><i class="win" data-cut="0,0 3,3 0,4 -3,0"></i><i class="win" data-cut="3,3 0,0 0,0 0,4"></i></div>
+      <p>{{ game.text }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+    <div class="panel windows" data-scene="strip" aria-hidden="true">{% for n in (1..wins) %}{% assign k = forloop.index0 | modulo: 5 %}<i class="win{% if forloop.index > game_now.size %} late{% endif %}" data-cut="{{ cuts[k] }}" data-l="{{ game_later | slice: forloop.index0 | upcase }}"></i>{% endfor %}</div>
   </div>
 </section>
 <section class="page talks" id="talks" data-stop="3" aria-labelledby="h-talks">
@@ -54,7 +55,7 @@ layout: null
   </div>
 </section>
 <section class="page letters" id="blog" data-stop="4" aria-labelledby="h-blog">
-  <div class="panel strip" data-scene="mail" data-cut="0,2 0,-2 -4,0 0,4" aria-hidden="true"></div>
+  <div class="panel post" data-scene="mail" data-cut="0,2 0,-2 -4,0 0,4" aria-hidden="true"></div>
   <div class="mailbag"><div class="lead"><h2 id="h-blog">{{ site.data.things.say.blog }}</h2><p class="aside look">Posts, mostly about code.</p><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
   <ol class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%B %Y" }}</time></li>{% endfor %}</ol></div>
 </section>

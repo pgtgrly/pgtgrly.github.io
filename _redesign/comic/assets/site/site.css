@@ -344,18 +344,6 @@ button {
   height: clamp(21rem, 49vh, 34rem);
   margin-bottom: clamp(12px, 1.3vw, 18px);
 }
-.strip {
-  height: clamp(13rem, 33vh, 21rem);
-}
-.strip .cap {
-  left: 1rem;
-  top: 0.8rem;
-}
-.win {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-}
 .wide .words {
   position: absolute;
   right: 4%;
@@ -416,11 +404,14 @@ button {
   transform: translate(4px, 4px);
   box-shadow: none;
 }
+.talks .wide {
+  height: auto;
+  min-height: clamp(28rem, 80vh, 50rem);
+  padding: 3.4vw 2.4vw 5vw;
+}
 .talks ul {
-  position: absolute;
-  right: 2.4vw;
-  top: 3.4vw;
-  width: min(41%, 33rem);
+  width: min(43%, 33rem);
+  margin-left: auto;
   display: grid;
   gap: clamp(0.5rem, 1.6vh, 1.1rem);
 }
@@ -442,26 +433,19 @@ button {
   gap: clamp(1rem, 2.4vw, 2.4rem);
   align-items: center;
 }
-.five {
+.next.alone {
+  grid-template-columns: 1fr;
+}
+/* a strip of narrow windows, as many as the featured word has letters */
+.windows {
   height: clamp(17rem, 43vh, 31rem);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 14px;
 }
-.five .win {
-  width: calc(20% - 11px);
-}
-.five .win:nth-child(2) {
-  left: calc(20% + 2.75px);
-}
-.five .win:nth-child(3) {
-  left: calc(40% + 5.5px);
-}
-.five .win:nth-child(4) {
-  left: calc(60% + 8.25px);
-}
-.five .win:nth-child(5) {
-  left: calc(80% + 11px);
-}
-.five .win:nth-child(1) {
-  left: 0;
+.win {
+  position: relative;
 }
 .next .words {
   font-size: clamp(1.02rem, 1.3vw, 1.25rem);
@@ -482,7 +466,7 @@ button {
 .next .words a {
   font-weight: 800;
 }
-.letters .strip {
+.post {
   height: clamp(14rem, 44vh, 25rem);
 }
 .mailbag {
@@ -565,9 +549,8 @@ button {
 .panel {
   --p: #8fc9d8;
 }
-html:not(.inked) .panel:not(.five, [data-scene='mail']),
-html:not(.inked) .win,
-html:not(.inked) .strip[data-scene='mail'] {
+html:not(.inked) .panel:not(.windows),
+html:not(.inked) .win {
   border: 3px solid var(--ink);
   color: #1b8fb5;
   background:
@@ -615,7 +598,7 @@ html:not(.inked) .talks .wide {
     var(--dots) 0 0 / 7px 7px,
     #c4163f !important;
 }
-html:not(.inked) .strip[data-scene='mail'] {
+html:not(.inked) .front .post {
   color: #e0447a;
   background:
     var(--dots) 0 0 / 9px 9px,
@@ -628,8 +611,8 @@ html:not(.inked) .back .wide {
     var(--dots) 0 0 / 7px 7px,
     #f0a07a !important;
 }
-html:not(.js) :is(.moves, .panel.b, .strip),
-.flat :is(.moves, .panel.b, .strip) {
+html:not(.js) :is(.moves, .panel.b, .post),
+.flat :is(.moves, .panel.b, .post) {
   display: none !important;
 }
 html:not(.js) .work,
@@ -651,15 +634,15 @@ html:not(.js) .studio .wide,
     url(/assets/site/studio-mark.svg) 7% 50% / auto 72% no-repeat,
     #17141a !important;
 }
-html:not(.js) .five .win::after,
-.flat .five .win::after {
-  content: 'C';
+html:not(.js) .win:not([data-l=''])::after,
+.flat .win:not([data-l=''])::after {
+  content: attr(data-l);
   position: absolute;
   left: 50%;
   bottom: 8%;
   transform: translateX(-50%) rotate(-3deg);
   width: 1.5em;
-  font: 800 clamp(2rem, 5vw, 4.4rem)/1.45 var(--hand);
+  font: 800 clamp(1.7rem, 4.2vw, 4rem)/1.45 var(--hand);
   text-align: center;
   color: #123a86;
   background: #ffc52e;
@@ -667,18 +650,8 @@ html:not(.js) .five .win::after,
   border-radius: 0.22em;
   box-shadow: 4px 4px 0 var(--ink);
 }
-:is(html:not(.js), .flat) .five .win:nth-child(2)::after {
-  content: 'A';
-}
-:is(html:not(.js), .flat) .five .win:nth-child(3)::after {
-  content: 'T';
-}
-:is(html:not(.js), .flat) .five .win:nth-child(4)::after {
-  content: 'E';
-  background: #fffaf0;
-}
-:is(html:not(.js), .flat) .five .win:nth-child(5)::after {
-  content: 'R';
+html:not(.js) .win.late::after,
+.flat .win.late::after {
   background: #fffaf0;
 }
 html:not(.inked) .splash h1 {
@@ -786,7 +759,7 @@ html:not(.inked) .splash h1 {
     bottom: 0.8rem;
   }
   .studio .wide {
-    height: 27.5rem;
+    height: 29rem;
   }
   .wide .words {
     right: 1.1rem;
@@ -811,13 +784,11 @@ html:not(.inked) .splash h1 {
     white-space: nowrap;
   }
   .talks .wide {
-    height: max(46rem, 98vh);
+    min-height: max(46rem, 98vh);
+    padding: 4.6rem 0.6rem 27rem; /* room for the stage under the last balloon */
   }
   .talks ul {
-    left: 0.6rem;
-    right: 0.6rem;
     width: auto;
-    top: 4.6rem;
     gap: 0.35rem;
   }
   .talks li {
@@ -831,29 +802,15 @@ html:not(.inked) .splash h1 {
     grid-template-columns: 1fr;
     gap: 0.7rem;
   }
-  .five {
-    height: 12.2rem;
+  .windows {
+    height: 13rem;
     order: -1;
-  }
-  .five .win {
-    width: calc(20% - 6px);
-  }
-  .five .win:nth-child(2) {
-    left: calc(20% + 1.5px);
-  }
-  .five .win:nth-child(3) {
-    left: calc(40% + 3px);
-  }
-  .five .win:nth-child(4) {
-    left: calc(60% + 4.5px);
-  }
-  .five .win:nth-child(5) {
-    left: calc(80% + 6px);
+    gap: 7px;
   }
   .next h3 {
     font-size: 2.3rem;
   }
-  .letters .strip {
+  .post {
     height: 17rem;
   }
   .mailbag {
@@ -892,14 +849,15 @@ html:not(.inked) .splash h1 {
   }
   html:not(.js) .talks .wide,
   .flat .talks .wide {
-    height: 34rem;
+    min-height: 34rem;
+    padding-bottom: 1rem;
   }
   html:not(.js) .cover,
   .flat .cover {
     height: 78svh;
   }
-  html:not(.js) .five,
-  .flat .five {
+  html:not(.js) .windows,
+  .flat .windows {
     height: 11rem;
   }
 }
@@ -1087,7 +1045,7 @@ html:not(.inked) .splash h1 {
   --exits-round: 3px 6px 2px 7px / 6px 3px 7px 2px;
   --exits-top: 5px;
   --exits-side: 554px;
-  --exits-face: Inkhand, "Comic Neue", "Chalkboard SE", "Comic Sans MS", cursive;
+  --exits-face: Inkhand, 'Comic Neue', 'Chalkboard SE', 'Comic Sans MS', cursive;
 }
 @media (max-width: 64rem) {
   :root {
@@ -1097,9 +1055,15 @@ html:not(.inked) .splash h1 {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 20px;
-    --exits-side: 32px;
-    --exits-face: Inkhand, "Comic Neue", "Chalkboard SE", "Comic Sans MS", cursive;
+    --exits-top: 32px;
+    --exits-side: 8px;
+  }
+  .top {
+    margin-bottom: 26px; /* room for them between the menu and the first panel */
+  }
+  .plates,
+  .sound {
+    top: 5.2rem;
   }
 }
 @media (min-width: 1062px) and (max-width: 1190px) {

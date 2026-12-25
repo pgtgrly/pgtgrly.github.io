@@ -2,8 +2,7 @@ title: "Living comic"
 says: "A printed comic that is alive, with my name as the cover logo." # both are for the page with all the worlds
 kit: true
 theme_color: "#ebe2cc"
-og_alt: "The cover of a printed comic. Pranav Garg stands in huge yellow and orange letters, with a small tinkerer in goggles on the right and a round black bomb on the left."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+og_alt: "The cover of a printed comic. Pranav Garg stands in huge yellow and orange letters, with a small tinkerer in goggles on the right, and a robot dog sniffing at a round black bomb on the left."
+pair: 19
 apps: page # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [inkhand-800.woff2, inkhand-400.woff2, comic-neue-400.woff2, comic-neue-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
