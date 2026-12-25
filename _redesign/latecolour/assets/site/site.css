@@ -493,6 +493,20 @@ html:not(.lit) .stop ol {
     --exits-side: 26px;
   }
 }
+/* a phone held sideways: between Résumé and the sound, or on the sky where there is no room */
+@media (min-width: 45.01rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 8px;
+    --exits-side: calc(100vw - 360px);
+  }
+}
+@media (min-width: 40.01rem) and (max-width: 45rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 58px;
+    --exits-side: 26px;
+    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  }
+}
 /* end */
 /* two passengers sit at the end of the studio's carriage: the app's words stop before their windows */
 @media (min-aspect-ratio: 9/10) {
