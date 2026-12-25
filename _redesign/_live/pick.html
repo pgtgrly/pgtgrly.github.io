@@ -1,17 +1,21 @@
 <script>
-/* Which design you get. A new visit gets one you haven't seen; the next pages of the same visit keep it, and so does a choice someone made themselves.
-   ?look=name asks for one, ?look=another for any other. 'plain' is the page with the words alone. */
+/* Which world you get.
+   The front page gives one you haven't seen each time you come to it from outside, reload it or type its address. A link inside the site, and the back button, keep the one you're in.
+   The blog and the posts wear the world of the visit, which goes on for half an hour after the last page was opened, or for as long as someone reads and then follows a link.
+   ?look=name asks for one, ?look=another for any other. 'plain' is the page with the words alone; someone who chose it keeps it for the visit.
+   `seen` has every world this browser has opened, the latest one last. When all of them are in it, the ones from longest ago come round again. */
 (function (d, all, here, home, page) {
   var root = d.documentElement, now = Date.now(), keep = {}, n, q = (/[?&]look=([\w-]+)/.exec(location.search) || [])[1], has = function (x) { return all.indexOf(x) > -1; };
   try { keep = JSON.parse(localStorage.getItem('looks')) || {}; } catch (e) {}
-  var seen = (keep.seen || []).filter(has);
-  if (here) n = here; else if (q === 'plain' || has(q)) n = q; else if (q !== 'another' && (keep.now === 'plain' || has(keep.now)) && now - keep.at < 18e5) n = keep.now;
+  var seen = (keep.seen || []).filter(has), inside = d.referrer.indexOf(location.origin + '/') === 0, way = window.performance && performance.getEntriesByType && (performance.getEntriesByType('navigation')[0] || {}).type;
+  var afresh = home && !d.wasDiscarded && (way === 'reload' || !inside && way !== 'back_forward'), visit = inside || now - keep.at < 18e5;
+  if (here) n = here; else if (q === 'plain' || has(q)) n = q; else if (q !== 'another' && visit && (keep.now === 'plain' || has(keep.now) && !afresh)) n = keep.now;
   else {
-    var left = all.filter(function (x) { return seen.indexOf(x) < 0; });
-    if (!left.length) { seen = seen.slice(-1); left = all.filter(function (x) { return x !== seen[0]; }); }
+    var left = all.filter(function (x) { return seen.indexOf(x) < 0 && x !== keep.now; });
+    if (!left.length) left = seen.slice(0, Math.ceil(seen.length / 3));
     n = left[Math.floor(Math.random() * left.length)] || all[0];
   }
-  if (n !== 'plain') { seen = seen.filter(function (x) { return x !== n; }); seen.push(n); }
+  if (has(here)) { seen = seen.filter(function (x) { return x !== n; }); seen.push(n); }
   try { localStorage.setItem('looks', JSON.stringify({ now: n, at: now, seen: seen })); } catch (e) {}
   root.dataset.look = n;
   if (here === 'plain') return;

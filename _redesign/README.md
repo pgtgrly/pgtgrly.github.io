@@ -47,10 +47,10 @@ To check that nothing is left behind, this changes every line, adds a post and a
 
 Nothing is fixed on the screen. Every world has the same two links in two places: small, at the top of its first screen, where they scroll away with it, and among the links at its end.
 
-- **All worlds** opens `/worlds/`: a picture of each world with a line about it, **Surprise me** for another one, and a mark on the ones you've seen.
+- **All worlds** opens `/worlds/`: a picture of each world with a line about it, **Surprise me** for another one, how many you've seen so far, a mark on each of those, and a button that hides them.
 - **Plain page** opens `/plain/`: the whole site on one orange page, with no pictures and nothing moving.
 
-A choice lasts for that visit, on the blog too. Half an hour after someone was last here, the next visit gets a new world again.
+A choice lasts while someone goes around the site, on the blog too. Opening or reloading the front page gives them a world they haven't seen. Someone who chose the plain page keeps it for the visit.
 
 The names of the two links are in `content/site.yml` under `ways:`. The picture on `/worlds/` is made from the world's `og.jpg`, and its title and line are the first two lines of its `_data/look.yml`. Where the links stand in a world, and their ink, are the `--exits-…` lines at the end of its `site.css`.
 
@@ -86,6 +86,7 @@ The site keeps using the property you have. Each visit counts once, under the wo
 | `scroll_depth` | How far down people got: 25, 50, 75, 100 |
 | `select_content` | A link they followed. The type is post, app, page or outside |
 | `app_shown` | They moved on to another app |
+| `worlds_seen` | They opened a world. The value is how many different ones they've seen so far |
 | `pick_world` | They changed world themselves: which one they chose, or `another`, `plain` or `all` |
 | `press`, `touch_scene` | They used a button, or touched the picture |
 | `settled`, `speed` | How long the picture took to run smoothly, in milliseconds, and its frames a second |
@@ -105,8 +106,9 @@ If you change a world in `_redesign/` afterwards, run it again. It never overwri
 
 ## How a visit works
 
-- The front page picks a world the visitor hasn't had yet, and starts over when they have seen them all. The address stays `pranavgarg.in`.
-- The blog, the posts and the 404 page wear the same world until half an hour has passed without a page. Reloading doesn't change it.
+- The front page picks a world the visitor hasn't seen each time they come to it from outside, reload it or type the address. When they have seen them all, the ones from longest ago come round again. The address stays `pranavgarg.in`.
+- Links inside the site, and the back button, keep the world they're in.
+- The blog, the posts and the 404 page wear the world of the visit, and reloading them doesn't change it. A visit ends when half an hour has passed without a page.
 - What someone has seen is kept in their own browser and nowhere else.
 - Each world also has its own address, such as `pranavgarg.in/looks/blink/`, for sharing that one.
 - Search engines, link previews and people without JavaScript get a plain front page with all the same words.

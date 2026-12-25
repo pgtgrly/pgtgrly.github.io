@@ -2,6 +2,7 @@
 //
 //   select_content  a link was followed: content_type is post, app, page or outside, content_id is its text
 //   pick_world      someone chose how the site looks: content_id is a design's folder name, another, plain, or all (the page of worlds)
+//   worlds_seen     a world was opened: value is how many different ones this browser has seen so far
 //   app_shown       someone moved on to another of the studio's apps: content_id is its name
 //   press           a button was used: content_id is what the button says
 //   touch_scene     the picture itself was touched, once a visit
@@ -53,6 +54,17 @@ addEventListener('pointerup', function touch(e) {
   removeEventListener('pointerup', touch);
   count('touch_scene');
 });
+
+/* ---- how many worlds ---- */
+if (/^\/(looks\/.*)?$/.test(location.pathname) && document.documentElement.dataset.look !== 'plain') {
+  let seen = 0;
+  try {
+    seen = JSON.parse(localStorage.getItem('looks')).seen.length;
+  } catch {
+    // no storage here, so nothing is known
+  }
+  if (seen) count('worlds_seen', { value: seen });
+}
 
 /* ---- how far down ---- */
 const marks = [25, 50, 75, 100];
