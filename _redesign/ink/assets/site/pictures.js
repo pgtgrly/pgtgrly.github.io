@@ -1,5 +1,5 @@
 // Everything that is painted rather than written. Each picture is a handful of strokes in the order a hand would make them, so it can be painted slowly, moved while it is wet, and washed away.
-import { SUMI, INDIGO, VERM, GOLD, PINE, ROSE, SEPIA, ink, clamp, mix, TAU } from './paint.js';
+import { SUMI, INDIGO, VERM, GOLD, PINE, SEPIA, ink, clamp, mix, TAU } from './paint.js';
 import { rng } from './brush.js';
 const L = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)],
   wave1 = (x, s) =>
@@ -659,142 +659,8 @@ export function boat(S, x, y, s, { c = SUMI } = {}) {
     );
 }
 
-// Sitting, looking at you. tail: swing, look: -1..1, blink: 0..1
-export function cat(
-  S,
-  x,
-  y,
-  s,
-  { c = SUMI, eye = GOLD, tail = 0, look = [0, 0], blink = 0, at = 0, happy = 0 } = {},
-) {
-  const o = { at, take: 0.25 },
-    P = (a, b, p = 1) => [x + a * s, y + b * s, p],
-    tw = Math.sin(tail) * 0.06,
-    bare = { soft: -0.1, resist: 1, k: 1, ...o };
-  S.stroke(
-    [
-      P(0.2, -0.06, 0.7),
-      P(0.46, -0.02, 0.9),
-      P(0.7, -0.14, 0.9),
-      P(0.76 + tw, -0.38, 0.85),
-      P(0.62 + tw * 2, -0.56, 0.7),
-      P(0.7 + tw * 3, -0.74, 0.3),
-    ],
-    { w: s * 0.13, c, dry: 0.85, ...o },
-  );
-  S.stroke([P(0.02, -0.78, 0.55), P(0.04, -0.55, 0.72), P(0.07, -0.28, 1), P(0.06, -0.12, 0.95)], {
-    w: s * 0.66,
-    c,
-    dry: 0.25,
-    ...o,
-    seed: 3,
-  });
-  S.stroke([P(0.0, -0.8, 0.6), P(0.01, -0.4, 0.9), P(0.0, -0.02, 0.9)], {
-    w: s * 0.3,
-    c,
-    dry: 0.2,
-    ...o,
-    seed: 5,
-  });
-  S.stroke([P(0.3, -0.3, 0.7), P(0.35, -0.12, 1), P(0.18, -0.01, 0.8), P(0.06, 0.0, 0.4)], {
-    w: s * 0.24,
-    c,
-    dry: 0.3,
-    ...o,
-    seed: 6,
-  });
-  for (const m of [-1, 1])
-    S.stroke([P(m * 0.09 - 0.02, -0.42, 0.5), P(m * 0.1 - 0.03, -0.16, 0.9), P(m * 0.12 - 0.04, 0.0, 1)], {
-      w: s * 0.13,
-      c,
-      dry: 0.15,
-      ...o,
-      seed: 7 + m,
-    });
-  S.stroke([P(-0.13, -0.9, 0.95), P(0.0, -0.885, 1), P(0.13, -0.9, 0.95)], {
-    w: s * 0.4,
-    c,
-    dry: 0,
-    ...o,
-    seed: 2,
-  });
-  for (const m of [-1, 1])
-    S.stroke([P(m * 0.15, -0.98, 1), P(m * 0.2, -1.1, 0.8), P(m * 0.235 + tw * 0.15, -1.23, 0.1)], {
-      w: s * 0.2,
-      c,
-      dry: 0,
-      ...o,
-      seed: 4 + m,
-    });
-  const op = 1 - blink;
-  for (const m of [-1, 1]) {
-    const ex = m * 0.112,
-      ey = -0.915;
-    if (op > 0.25 && !happy) {
-      S.stroke(
-        [P(ex - 0.052, ey + m * 0.008, 0.55), P(ex, ey - 0.008, 1), P(ex + 0.052, ey - m * 0.008, 0.55)],
-        { w: s * 0.105 * op, ...bare },
-      );
-      S.stroke(
-        [P(ex - 0.046, ey + m * 0.008, 0.5), P(ex, ey - 0.006, 1), P(ex + 0.046, ey - m * 0.008, 0.5)],
-        { w: s * 0.092 * op, c: eye, soft: -0.3, k: 0.6, ...o },
-      );
-      S.stroke(
-        [
-          P(ex + look[0] * 0.022, ey - 0.03 * op + look[1] * 0.01, 0.8),
-          P(ex + look[0] * 0.022, ey + 0.026 * op + look[1] * 0.01, 0.8),
-        ],
-        { w: s * 0.034, c, dry: 0, ...o, step: 1 },
-      );
-    } else
-      S.stroke(
-        [
-          P(ex - 0.055, ey + (happy ? 0.015 : -0.01), 0.3),
-          P(ex, ey + (happy ? -0.022 : 0.018), 0.8),
-          P(ex + 0.055, ey + (happy ? 0.015 : -0.01), 0.3),
-        ],
-        { w: s * 0.022, ...bare },
-      );
-    S.stroke([P(m * 0.165, -1.0, 0.8), P(m * 0.195, -1.09, 0.5), P(m * 0.215, -1.16, 0.1)], {
-      w: s * 0.05,
-      ...bare,
-      soft: 0.2,
-      k: 0.35,
-    });
-    for (let i = 0; i < 3; i++) {
-      S.stroke(
-        [
-          P(m * 0.07, -0.825 + i * 0.012, 0.5),
-          P(m * 0.2, -0.835 + i * 0.026, 0.6),
-          P(m * 0.36, -0.86 + i * 0.055, 0.1),
-        ],
-        { w: s * 0.01, ...bare },
-      );
-      S.stroke(
-        [
-          P(m * 0.17, -0.832 + i * 0.024, 0.4),
-          P(m * 0.27, -0.845 + i * 0.04, 0.6),
-          P(m * 0.4, -0.87 + i * 0.062, 0.1),
-        ],
-        { w: s * 0.011, c, dry: 0.2, ...o },
-      );
-    }
-  }
-  S.stroke([P(-0.018, -0.846, 1), P(0.018, -0.846, 1)], { w: s * 0.034, ...bare });
-  S.stroke([P(-0.016, -0.846, 1), P(0.016, -0.846, 1)], { w: s * 0.03, c: ROSE, k: 0.9, soft: -0.1, ...o });
-  for (const m of [-1, 1])
-    S.stroke([P(0, -0.826, 0.5), P(m * 0.022, -0.8, 0.7), P(m * 0.05, -0.81, 0.2)], {
-      w: s * 0.012,
-      ...bare,
-    });
-  S.stroke([P(-0.015, -0.3, 0.4), P(-0.022, -0.12, 0.7), P(-0.012, 0.0, 0.3)], {
-    w: s * 0.014,
-    ...bare,
-    k: 0.7,
-  });
-}
-
-export function fizz(S, x, y, s, { hop = 0, at = 0, fish = 0, dir = 1 } = {}) {
+// Fizz, a penguin, who belongs to one of the apps. hop: 0..1, dir: which way he faces
+export function fizz(S, x, y, s, { hop = 0, at = 0, dir = 1 } = {}) {
   const c = ink('#2f86c9'),
     d = ink('#163a6b'),
     o = { at, take: 0.2 },
@@ -829,19 +695,6 @@ export function fizz(S, x, y, s, { hop = 0, at = 0, fish = 0, dir = 1 } = {}) {
   S.stroke(bk, { w: s * 0.1, c: GOLD, dry: 0, ...o });
   for (const a of [-0.06, 0.0, 0.06])
     S.stroke([P(a * 0.5, -1.06, 0.6), P(a * 1.6 - 0.04, -1.2, 0.1)], { w: s * 0.05, c: d, dry: 0.2, ...o });
-  if (fish) {
-    const f = (a, b, p) => [x + (a * 0.8 + 0.62) * s * dir, y + (b * 0.8 - 0.34) * s, p],
-      e = f(-0.26, -0.03);
-    S.stroke([f(-0.42, 0, 0.1), f(-0.1, -0.03, 1), f(0.2, 0, 0.8), f(0.4, 0.02, 0.15)], {
-      w: s * 0.2,
-      c: VERM,
-      dry: 0.3,
-      ...o,
-    });
-    for (const m of [-1, 1])
-      S.stroke([f(0.36, 0.01, 0.4), f(0.52, m * 0.1, 0.8)], { w: s * 0.08, c: VERM, dry: 0.6, ...o });
-    disc(S, e[0], e[1], s * 0.016, { soft: -0.1, c: SUMI, k: 1, ...o });
-  }
 }
 
 // The studio's mark: a cracked black bomb on an orange disc in an ivory ring. t: seconds since the fuse was lit

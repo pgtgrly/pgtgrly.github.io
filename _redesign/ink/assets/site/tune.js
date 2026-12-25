@@ -71,7 +71,7 @@ export const plan = {
     '[data-do="bomb"]': 'burst',
     '[data-do="fresh"]': 'wash',
     '[data-do="keep"]': 'sheet',
-    '[data-do="cat"], [data-do="cater"]': 'stamp',
+    '[data-do="now"]': 'stamp',
     '[data-ink]': 'dip',
     scene: 'drop',
     stroke: 'brush',

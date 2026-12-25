@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/ink.js"><link rel="modulepreload" href="/assets/site/water.js"><link rel="modulepreload" href="/assets/site/paint.js"><link rel="modulepreload" href="/assets/site/pictures.js">
+<link rel="modulepreload" href="/assets/site/ink.js"><link rel="modulepreload" href="/assets/site/water.js"><link rel="modulepreload" href="/assets/site/paint.js"><link rel="modulepreload" href="/assets/site/studio.js"><link rel="modulepreload" href="/assets/site/pictures.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -20,11 +20,11 @@ layout: null
   </section>
   <section class="s-bio" aria-label="About"><p class="big" data-brush=".9">{{ t.bio }}</p></section>
   <section class="s-studio" aria-labelledby="h-studio">
-    <div class="night"><svg class="flat mark" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="31.5" fill="#f4f0e6"/><circle r="26" fill="#ff5a1f"/><g fill="#111215"><circle cx="-3.5" cy="4" r="16.6"/><path d="M1-14l11.500 7.600 4-6L5-20z"/></g><path d="M8.900-6L5.700-2.700 2.200-2.600-.6 1.500-2.300 1.900" fill="none" stroke="#f4f0e6" stroke-width="1.500" stroke-linejoin="round"/><g stroke-linecap="round" fill="none"><path stroke="#111215" stroke-width="7.200" d="M15-23.700v14.400M8.800-20.100l12.400 7.200M21.200-20.100L8.800-12.900"/><path stroke="#f4f0e6" stroke-width="3.600" d="M15-23.700v14.400M8.800-20.100l12.400 7.200M21.200-20.100L8.800-12.900"/></g><circle cx="15" cy="-16.500" r="1.700" fill="#ff5a1f"/></svg><h2 id="h-studio" data-brush="1">{{ t.studio.name | replace: " ", " <wbr>" }}</h2><p class="lede" data-brush=".95">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="row"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" data-do="bomb">Light the fuse</button></p></div>
+    <div class="night"><svg class="flat mark" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="31.5" fill="#f4f0e6"/><circle r="26" fill="#ff5a1f"/><g fill="#111215"><circle cx="-3.5" cy="4" r="16.6"/><path d="M1-14l11.500 7.600 4-6L5-20z"/></g><path d="M8.900-6L5.700-2.700 2.200-2.600-.6 1.500-2.300 1.900" fill="none" stroke="#f4f0e6" stroke-width="1.500" stroke-linejoin="round"/><g stroke-linecap="round" fill="none"><path stroke="#111215" stroke-width="7.200" d="M15-23.700v14.400M8.800-20.100l12.400 7.200M21.200-20.100L8.800-12.900"/><path stroke="#f4f0e6" stroke-width="3.600" d="M15-23.700v14.400M8.800-20.100l12.400 7.200M21.200-20.100L8.800-12.900"/></g><circle cx="15" cy="-16.500" r="1.700" fill="#ff5a1f"/></svg><h2 id="h-studio" data-brush="1">{{ t.studio.name | replace: " ", " <wbr>" }}</h2><p class="lede" data-brush=".95">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="row"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" data-do="bomb">Light the fuse</button></p></div>
     {% if game %}<div class="snow">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3 data-brush="1">{{ game.name }}</h3>
       <p class="lede" data-brush=".95">{{ game_line }}</p>
       <p>{{ game.text }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured class="row"><button type="button" data-do="cat">Take {{ game_now }}</button> <button type="button" data-do="cater">Wait for {{ game_later }}</button></p></div>{% endif %}
+      {% if game_now %}<p data-featured class="row"><button type="button" data-do="now">Take {{ game_now }}</button> <button type="button" data-do="later">Wait for {{ game_later }}</button></p>{% endif %}</div>{% endif %}
     <p class="vh" role="status"></p>
   </section>
   <section class="s-job" aria-labelledby="h-job">

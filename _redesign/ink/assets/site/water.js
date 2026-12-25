@@ -201,7 +201,7 @@ export class Water {
     this.fresh = 1;
   }
   // paint a scene into the page that is leaving (A) or arriving (B): washes and drawings, then the words, which are ink on bare paper or bare paper in a wash
-  layer(which, sheets, T, words) {
+  layer(which, sheets, T, words, soak = 1) {
     const G = this.G,
       gl = this.gl,
       t = this[which];
@@ -213,22 +213,45 @@ export class Water {
     if (words) {
       this.wp ||= G.program(
         'words',
-        `uniform sampler2D uW; uniform float uIn; void main(){ vec4 c=texture(uW,vec2(uv.x,1.-uv.y)); vec3 k=c.a>.002?c.rgb/c.a:vec3(1.); vec3 a=-log(max(vec3(.012),pow(k,vec3(2.2)))); o=vec4(a*c.a*uIn,c.a); }`,
+        `uniform sampler2D uW,uPaper; uniform float uIn; void main(){ vec4 c=texture(uW,vec2(uv.x,1.-uv.y)); vec3 k=c.a>.002?c.rgb/c.a:vec3(1.); vec3 a=-log(max(vec3(.012),pow(k,vec3(2.2)))); float here=uIn>=1.?1.:smoothstep(0.,.35,uIn*1.35-(texture(uPaper,uv*vec2(2.1,1.3)).b*.55+uv.x*.45)); o=vec4(a*c.a*here,c.a*here); }`,
       );
       gl.enable(gl.BLEND);
       for (const [cv, bare] of words) {
-        this.wt = this.picture(cv, this.wt);
+        const t2 = this.lettered(cv, which);
         if (bare) {
           gl.blendEquation(gl.FUNC_ADD);
           gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
         } else gl.blendEquation(gl.MAX);
-        G.pass(this.wp, { uW: this.wt, uIn: 1 }, t);
+        G.pass(this.wp, { uW: t2, uPaper: this.paper, uIn: soak }, t);
       }
       gl.blendEquation(gl.FUNC_ADD);
       gl.disable(gl.BLEND);
     }
     G.mip(t);
     this[{ A: 'hasA', B: 'hasB', LA: 'liveA', LB: 'liveB' }[which]] = 1;
+  }
+  // set text as a texture. What is on a living layer is painted again for every moment, so its picture is kept
+  lettered(canvas, which) {
+    if (which.length < 2) return (this.wt = this.picture(canvas, this.wt));
+    const had = (this.kept ||= {});
+    if (had.canvas !== canvas) Object.assign(had, { canvas, picture: this.picture(canvas, had.picture) });
+    return had.picture;
+  }
+  // writing that lets go of the paper all at once: from now on it is ink in the water
+  loosen(sheets, words) {
+    const { G, gl } = this,
+      t = this.D.a;
+    G.onto(t);
+    for (const s of sheets) this.paint.draw(s, [this.w, this.h], t.w / this.w, 1e6, this.paper);
+    if (this.wp && words.length) {
+      gl.enable(gl.BLEND);
+      gl.blendEquation(gl.MAX);
+      for (const [cv] of words)
+        G.pass(this.wp, { uW: this.lettered(cv, 'dye'), uPaper: this.paper, uIn: 1 }, t);
+      gl.blendEquation(gl.FUNC_ADD);
+      gl.disable(gl.BLEND);
+    }
+    G.mip(t);
   }
   trade() {
     [this.A, this.B, this.LA, this.LB, this.hasA, this.hasB, this.liveA, this.liveB] = [

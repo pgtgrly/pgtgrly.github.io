@@ -13,9 +13,9 @@ export const SUMI = ink('#17161b'),
   VERM = ink('#d33a1c'),
   SEPIA = ink('#6d4323'),
   GOLD = ink('#d79a1c'),
-  SKY = ink('#7fc4e6'),
-  PINE = ink('#2f6b52'),
-  ROSE = ink('#e58f8a');
+  PINE = ink('#2f6b52');
+// a ribbon is cut a little wider than the brush, so that ink which creeps past the edge is not cut off straight
+const EDGE = 1.14;
 const N = 16,
   VERT = `#version 300 es
 layout(location=0) in vec4 a; layout(location=1) in vec4 b; layout(location=2) in vec4 c; layout(location=3) in vec4 d;
@@ -103,14 +103,13 @@ export class Sheet {
     let part = this.parts[this.parts.length - 1];
     if (!part || part.add !== kind) this.parts.push((part = { add: kind, from: this.n, n: 0 }));
     const V = this.v;
-    let d0 = at0(0);
     const row = (x, y, dx, dy, h, sl, p, t) => {
         for (const m of [-1, 1]) {
           const o = this.n * N;
-          V[o] = x - dy * h * m;
-          V[o + 1] = y + dx * h * m;
+          V[o] = x - dy * h * m * EDGE;
+          V[o + 1] = y + dx * h * m * EDGE;
           V[o + 2] = (sl + long) / Math.max(4, w * 0.5);
-          V[o + 3] = m;
+          V[o + 3] = m * EDGE;
           V[o + 4] = (sl + long) / h;
           V[o + 5] = open ? 9 : (L - sl) / h;
           V[o + 6] = t;

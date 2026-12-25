@@ -86,6 +86,16 @@ main:focus {
 .js .pr {
   opacity: 0;
 }
+/* arrows, dots and the notes' little hand aren't lettering, so no brush brings them: they come and go with their sheet */
+.js main > section .apps-nav,
+.js main > section .aside.aside.aside::before {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.js main > section.here .apps-nav,
+.js main > section.here .aside.aside.aside::before {
+  opacity: 1;
+}
 .js main > section {
   pointer-events: none;
 }
@@ -129,7 +139,7 @@ main:focus {
   color: inherit;
   cursor: pointer;
 }
-.js .front button {
+.js .front button:not(.apps-nav > *) {
   padding: 0.3em 0.75em;
   margin: 0;
 }
@@ -202,7 +212,8 @@ main:focus {
   margin: 0.35em 0 0.5em;
 }
 .js .night p:not(.lede, .row) {
-  width: 25em;
+  width: 29em;
+  text-wrap: pretty;
 }
 .js .snow {
   left: 6vw;
@@ -272,8 +283,8 @@ main:focus {
 .js .desk {
   left: 56vw;
   top: 53svh;
-  width: 22vw;
-  min-width: 17em;
+  width: 25vw;
+  min-width: 19.5em;
 }
 
 .tall main {
@@ -388,11 +399,15 @@ main:focus {
   font-size: 1.9em;
 }
 .js.tall .links {
-  left: 15vw;
-  width: 70vw;
-  top: 24svh;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.55em;
+  left: 17vw;
+  width: 66vw;
+  top: 24.5svh;
   font-size: 1.35em;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 .js.tall .desk {
   left: 6vw;
@@ -401,6 +416,9 @@ main:focus {
 }
 .js.tall .desk .row {
   gap: 0.6em 1em;
+}
+.js.tall .desk .inks {
+  max-width: 13em;
 }
 
 /* the inner pages: a strip of wet paper along the top */
@@ -567,7 +585,7 @@ html:not(.js) .snow {
   --exits-top: 7px;
   --exits-side: 497px;
   --exits-ink: rgb(23, 22, 27);
-  --exits-face: Brush, "Segoe Print", "Bradley Hand", "Chalkboard SE", "Zen Old Mincho", Georgia, serif;
+  --exits-face: Brush, 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Zen Old Mincho', Georgia, serif;
 }
 @media (max-width: 64rem) {
   :root {

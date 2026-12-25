@@ -12,6 +12,8 @@
 //       app: 'flip',                                         another of the studio's apps
 //     },
 //
+//                                     and the scene can ask for one itself: document.dispatchEvent(new CustomEvent('noise', { detail: 'bark' }))
+//
 // Nothing is loaded until somebody asks for sound.
 const CONTROL = 'a, button, input, textarea, select, summary, dialog, label';
 const own = document.querySelector('[data-tune]');
@@ -85,6 +87,7 @@ async function start(options) {
       },
       { passive: true },
     );
+  document.addEventListener('noise', (e) => play(e.detail)); // the scene asks for one by name
   if (on.app)
     import('../apps.js').then(({ apps }) => apps.on(({ was }) => was && play(on.app))).catch(() => {});
   return sound;
