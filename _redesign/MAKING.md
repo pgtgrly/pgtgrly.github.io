@@ -31,7 +31,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 ## For everybody
 
-- Without a script and without 3D it's a plain page with all the words. With less movement asked for, nothing moves by itself.
+- Without a script and without 3D it's a plain page with all the words. A part that can only be used with the script gets the class `live` and is left out there. With less movement asked for, nothing moves by itself.
 - The Tab key reaches everything, in order, and shows where it is.
 - It runs well on a phone. The first picture comes within 2.5 seconds on a computer and 4 on a phone. The other budgets are in `_tools/budgets.json`.
 

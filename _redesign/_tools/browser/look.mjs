@@ -12,6 +12,7 @@ const job = JSON.parse(process.argv[2]);
 const { now, many, few, none } = job.sites;
 const say = (o) => console.log(JSON.stringify(o));
 const LAYOUT = ['cut off', 'overlap', 'sideways'];
+process.on('SIGTERM', () => process.exit(143)); // stopped means stopped, not a dead browser to start again
 
 // A round is one visit. Each gets: name, fault(kind, what, where), the browser, and an empty page for pictures.
 const rounds = {
@@ -43,10 +44,11 @@ const rounds = {
       await screens(page, async (i) => {
         for (const [kind, line] of await read(page, { desk })) fault(kind, line, `${what}, screen ${i + 1}`);
       });
+      // .live: a part that can only be used with the script, so it is right to leave it out here
       const hidden = await page.evaluate(() => {
         const shows = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
         return [...document.querySelectorAll('main h1, main h2, main h3, main a[href]')]
-          .filter((e) => !e.closest('.app, .vh') && !shows(e))
+          .filter((e) => !e.closest('.app, .vh, .live') && !shows(e))
           .map((e) => e.textContent.trim().slice(0, 40));
       });
       if (hidden.length)
@@ -161,13 +163,21 @@ async function start() {
   return { b, desk: await b.newPage() };
 }
 
+// closes a browser, but doesn't wait for one that no longer answers
+const shut = (b) => Promise.race([b.close(), new Promise((r) => setTimeout(r, 8000))]).catch(() => {});
+
+async function renew(with_) {
+  await shut(with_.at.b);
+  with_.at = await start();
+}
+
 // Runs one round. When the browser dies in the middle, once more in a new one.
 async function round(with_, what, name, fault, how) {
   try {
     await rounds[what]({ name, fault, ...with_.at }, ...how);
   } catch (e) {
     if (!GONE.test(e.message)) throw e;
-    with_.at = await start();
+    await renew(with_);
     await rounds[what]({ name, fault, ...with_.at }, ...how);
   }
 }
@@ -186,6 +196,8 @@ async function world(name, with_) {
     await round(with_, what, name, fault, how);
     if (job.slow)
       say({ world: name, took: `${what} ${how[0] ?? ''}`, s: Math.round((Date.now() - t) / 1000) });
+    // every other round would wait those two minutes too
+    if ([...seen].some((s) => s.startsWith('start') && s.includes('did not start'))) break;
   }
   say({ world: name, done: true, seconds: Math.round((Date.now() - began) / 1000) });
 }
@@ -200,10 +212,11 @@ async function worker(first) {
       await world(name, with_);
     } catch (e) {
       say({ world: name, broke: e.message.split('\n')[0].slice(0, 160) });
-      with_.at = await start();
+      await renew(with_);
     }
   }
-  await with_.at.b.close().catch(() => {});
+  await shut(with_.at.b);
 }
 
 await Promise.all(Array.from({ length: job.atOnce || 1 }, (_, i) => worker(!i)));
+process.exit(); // whatever a dead browser left behind doesn't keep this open

@@ -100,6 +100,8 @@ def by_looking(names, faults, quick, at_once, now, many):
                 keep(name, faults[name], quick)
         elif "broke" in line:
             print(f"? {name}: the browser stopped twice, so it was not looked at to the end ({line['broke']})")
+            if faults[name]:
+                tell(name, faults[name])
         elif "took" in line:
             print(f"    {name}: {line['took']} took {line['s']} s")
         else:
@@ -148,5 +150,5 @@ def sum_up(faults, whole, seconds):
     bad = [n for n in faults if faults[n]]
     named = ", ".join(bad[:12]) + (" ..." if len(bad) > 12 else "")
     looked = "Shared pages" if set(faults) == {SITE} else table.count(len(faults) - (SITE in faults), "world") + (" and the shared pages" if SITE in faults else "")
-    print(f"\n{looked} in {seconds / 60:.1f} minutes: " + (f"faults in {len(bad)} ({named})." if bad else "no faults."))
+    print(f"\n{looked} in {seconds / 60:.1f} minutes: " + (f"faults in {len(bad)} ({named})." if bad else "no faults." if whole else "no faults so far, but not everything was looked at."))
     return 1 if bad or not whole else 0

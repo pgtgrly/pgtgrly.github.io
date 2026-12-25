@@ -15,10 +15,11 @@ function lines() {
     brush.fillRect(0, 0, 1, 1);
     return [...brush.getImageData(0, 0, 1, 1).data];
   };
-  // how strongly an element shows, and the box that cuts it off
+  // how strongly an element shows, the box that cuts it off, and the part that shows of a strip that scrolls sideways
   const around = (e) => {
     let shows = 1,
       box = [0, 0, W, H],
+      strip = null,
       blends = false;
     for (let a = e; a && a !== document.documentElement; a = a.parentElement) {
       const s = getComputedStyle(a);
@@ -36,10 +37,9 @@ function lines() {
           Math.min(box[3], z.bottom),
         ];
       }
-      if (/auto|scroll/.test(s.overflowX) && a.scrollWidth > a.clientWidth + 2)
-        [box[0], box[2]] = [-1e9, 1e9];
+      if (/auto|scroll/.test(s.overflowX) && a.scrollWidth > a.clientWidth + 2) strip = [z.left, z.right];
     }
-    return { shows, box, blends };
+    return { shows, box, strip: strip || [-1e9, 1e9], blends };
   };
   const scale = (e) => {
     while (e && !e.offsetWidth) e = e.parentElement;
@@ -55,7 +55,7 @@ function lines() {
     if (!t.data.trim() || e.closest('script, style, noscript, template, svg, .skip, .vh, dialog:not([open])'))
       continue;
     if (!e.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) continue;
-    const { shows, box, blends } = around(e);
+    const { shows, box, strip, blends } = around(e);
     if (shows < 0.3) continue;
     const s = getComputedStyle(e),
       px = parseFloat(s.fontSize) * scale(e),
@@ -64,12 +64,13 @@ function lines() {
     if (!ids.has(e)) ids.set(e, ids.size);
     range.selectNodeContents(t);
     for (const q of range.getClientRects()) {
-      if (q.width < 3 || q.bottom < box[1] + 2 || q.top > box[3] - 2 || q.left >= box[2] || q.right <= box[0])
+      const [left, right] = [Math.max(q.left, strip[0]), Math.min(q.right, strip[1])];
+      if (right - left < 3 || q.bottom < box[1] + 2 || q.top > box[3] - 2 || left >= box[2] || right <= box[0])
         continue;
       out.push({
         id: ids.get(e),
         says: t.data.trim().replace(/\s+/g, ' ').slice(0, 40),
-        at: [q.left, q.top, q.right, q.bottom],
+        at: [left, q.top, right, q.bottom],
         box,
         px,
         colour,
@@ -122,15 +123,16 @@ function buried() {
 }
 
 // Runs in an empty page: how far each line stands out from what is behind its letters. `shown` and `hidden` are pictures of
-// the screen with and without the letters: where the two differ, there is a letter. Counts the worst tenth of those places.
-async function contrasts({ shown, hidden, list }) {
+// the screen with and without the letters, `again` a later one with them: where they differ, there is a letter. Counts the
+// worst tenth of those places.
+async function contrasts({ shown, hidden, again, list }) {
   const pixels = async (png) => {
     const picture = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob()),
       c = new OffscreenCanvas(picture.width, picture.height).getContext('2d', { willReadFrequently: true });
     c.drawImage(picture, 0, 0);
     return c;
   };
-  const [A, B] = [await pixels(shown), await pixels(hidden)],
+  const [A, B, C] = [await pixels(shown), await pixels(hidden), again && (await pixels(again))],
     { width, height } = A.canvas,
     part = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
     light = (r, g, b) => 0.2126 * part(r / 255) + 0.7152 * part(g / 255) + 0.0722 * part(b / 255);
@@ -143,6 +145,7 @@ async function contrasts({ shown, hidden, list }) {
     if (w < 2 || v < 2) return 99;
     const with_ = A.getImageData(X, Y, w, v).data,
       ground = B.getImageData(X, Y, w, v).data,
+      later = (C || A).getImageData(X, Y, w, v).data,
       o = a / 255,
       all = [],
       letters = [];
@@ -152,8 +155,10 @@ async function contrasts({ shown, hidden, list }) {
         text = light(r * o + R * (1 - o), g * o + G * (1 - o), b * o + Z * (1 - o)),
         far = (Math.max(back, text) + 0.05) / (Math.min(back, text) + 0.05);
       all.push(far);
-      if (Math.abs(with_[i] - R) + Math.abs(with_[i + 1] - G) + Math.abs(with_[i + 2] - Z) > 60)
-        letters.push(far);
+      // a letter brings its place nearer to its own colour; anything else that changed is the picture moving
+      const off = (p, q, s) => Math.abs(p - r) + Math.abs(q - g) + Math.abs(s - b);
+      const nearer = (P) => off(R, G, Z) - off(P[i], P[i + 1], P[i + 2]) > 60;
+      if (nearer(with_) && nearer(later)) letters.push(far);
     }
     // too few: the letters can hardly be seen. Too many: the picture moved in between. Then the whole line counts
     const counted = letters.length > all.length * 0.02 && letters.length < all.length * 0.6 ? letters : all;
@@ -176,12 +181,14 @@ async function faint(page, desk, all) {
     HIDE,
   );
   const hidden = await picture();
+  await style.evaluate((s) => (s.textContent = '*, *::before, *::after { transition: none !important; }'));
+  const need = (t) => (t.large ? FAINT_LARGE : FAINT),
+    poor = (by) => list.flatMap((t, i) => (by[i] < need(t) - 0.05 ? [[t, by[i]]] : []));
+  let found = poor(await desk.evaluate(contrasts, { shown, hidden, list }));
+  // to be sure, one more picture with the letters: a lamp that blinks beside them is not a letter
+  if (found.length) found = poor(await desk.evaluate(contrasts, { shown, hidden, again: await picture(), list }));
   await style.evaluate((s) => s.remove());
-  const by = await desk.evaluate(contrasts, { shown, hidden, list });
-  return list.flatMap((t, i) => {
-    const need = t.large ? FAINT_LARGE : FAINT;
-    return by[i] < need - 0.05 ? [`“${t.says}” is too faint: ${by[i].toFixed(1)}, should be ${need}`] : [];
-  });
+  return found.map(([t, far]) => `“${t.says}” is too faint: ${far.toFixed(1)}, should be ${need(t)}`);
 }
 
 // Everything that is wrong with the text on the screen right now.

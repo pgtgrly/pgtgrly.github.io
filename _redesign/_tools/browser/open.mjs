@@ -37,6 +37,8 @@ export async function browser() {
 // what a page says that isn't about the page
 const NOISE = /GPU stall|ReadPixels|GL Driver|swiftshader|software WebGL|ERR_ABORTED/i;
 
+const BROKE = /\b[A-Z]\w*Error\b/;
+
 // what Playwright says when the browser itself is gone, mostly because the computer has no memory left
 export const GONE = /crashed|has been closed|Failed to find context|Target closed|Protocol error/i;
 
@@ -60,8 +62,11 @@ export async function visit(
   const home = new URL(url).origin;
   page.on('pageerror', (e) => fault('error', e.message.slice(0, 200)));
   page.on('console', (m) => {
-    if (['error', 'warning'].includes(m.type()) && !NOISE.test(m.text()))
-      fault('console', m.text().slice(0, 200));
+    const text = m.text();
+    if (NOISE.test(text)) return;
+    if (['error', 'warning'].includes(m.type())) fault('console', text.slice(0, 200));
+    // a world that breaks shows its words alone and says why, quietly. Without 3D that is right; here it is not
+    else if (!flat && BROKE.test(text)) fault('start', text.split('\n')[0].slice(0, 200));
   });
   page.on('response', (r) => r.status() >= 400 && fault('missing file', new URL(r.url()).pathname));
   await context.route(
@@ -105,36 +110,38 @@ export const ready = (page, ms = 120000) =>
       () => false,
     );
 
-// Waits until nothing fades or slides any more, for three seconds at most.
+// Everything that fades or slides goes straight to where it ends. Waiting would not do: a heavy world draws a frame in seconds here,
+// so a fade may not even have begun.
 const calm = async (page, ms = 300) => {
   await page.waitForTimeout(ms);
-  await page
-    .waitForFunction(
-      () => !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === 'running'),
-      null,
-      { timeout: 3000 },
-    )
-    .catch(() => {});
+  await page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    for (let i = 0; i < 2; i++) {
+      await frame();
+      await frame();
+      for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
+    }
+  });
 };
 
-// Calls `at(stop)` at every stop of a world that is held still.
+// Calls `at(stop)` at every stop of a world that is held still, until it says true.
 export async function stops(page, at) {
   let before = -1;
   for (let u = 0; u < 26; u++) {
     if (u && !(await go(page, u, before))) return u;
     before = await page.evaluate(() => scrollY);
-    await at(u);
+    if (await at(u)) return u;
   }
   return 26;
 }
 
 async function go(page, u, before) {
-  const moved = await page.evaluate(
-    (u) => window.photograph && Promise.resolve(window.photograph(u, 4)).then(() => true),
-    u,
-  );
+  // asked for a stop after its last one, a world may break. Then there is no such part of the page either
+  const moved = await page
+    .evaluate((u) => window.photograph && Promise.resolve(window.photograph(u, 4)).then(() => true), u)
+    .catch((e) => e);
   await calm(page, 500);
-  if (moved && (await page.evaluate(() => scrollY)) > before) return true;
+  if (moved === true && (await page.evaluate(() => scrollY)) > before) return true;
   // this one doesn't scroll the page by itself: go to that part of it
   const there = await page.evaluate((u) => {
     const named = [...document.querySelectorAll('.stop')];
@@ -146,6 +153,7 @@ async function go(page, u, before) {
     scrollTo({ top: scrollY + r.top + Math.max(0, r.height - innerHeight) / 2, behavior: 'instant' });
     return true;
   }, u);
+  if (there && moved instanceof Error) throw moved;
   if (there) await calm(page, 700);
   return there && (await page.evaluate(() => scrollY)) > before;
 }

@@ -8,6 +8,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -80,10 +81,23 @@ def fresh(top, names, kind):
     return set(names) <= set(last["names"]) <= set(repo.worlds()) and made_from(last["names"], kind) == last["state"]
 
 
+def readable(names):
+    """Stops when a data file has a mistake in it, and says where."""
+    tops = [f"{repo.SRC}/{n}/_data" for n in [*names, *repo.SHARED]] + [repo.content()]
+    data = [f"{top}/{f}" for top in tops for f in sorted(repo.files(top)) if f.endswith(".yml")]
+    look = "ARGV.each { |f| begin; YAML.parse_file(f); rescue Psych::SyntaxError => e; puts e.message; end }"
+    wrong = subprocess.run(["ruby", "-ryaml", "-e", look, *data], capture_output=True, text=True).stdout.strip()
+    if wrong:
+        repo.stop("There is a mistake in a data file:\n" + wrong.replace(f"{repo.ROOT}/", ""))
+
+
 def step(command, says, **where):
     done = subprocess.run(command, capture_output=True, text=True, **where)
     if done.returncode:
-        repo.stop(f"{says}:\n{(done.stderr or done.stdout)[-1500:]}")
+        # Ruby says why first, and then for fifty lines how it got there. Python does it the other way round
+        lines = [n for n in (done.stderr or done.stdout).splitlines() if not re.search(r"^\s+from |warning: |silence this warning", n)]
+        why = lines[-3:] if any(n.startswith("Traceback") for n in lines) else lines[:12]
+        repo.stop(f"{says}:\n" + "\n".join(why)[:1500])
 
 
 def site(names, kind="now", quiet=False):
@@ -96,6 +110,7 @@ def site(names, kind="now", quiet=False):
     every = sorted(names) == repo.worlds()
     if not quiet:
         print(f"Building {'every world' if every else ', '.join(names)}{variants.SAYS.get(kind, '')} ...", flush=True)
+    readable(names)
     state = made_from(names, kind)
     repo.write(f"{top}/made-from", json.dumps({"names": [], "state": ""}))  # not finished yet
     step([sys.executable, f"{repo.TOOLS}/assemble.py", "--link", f"{top}/source", *([] if every else names)], "The site could not be put together")

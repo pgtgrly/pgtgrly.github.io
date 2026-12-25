@@ -1,4 +1,5 @@
 // Can the page be used? The Tab key, every button, and the studio's apps one after another.
+import { stops } from './open.mjs';
 
 const PRESSABLE = 'button:not([data-sound]):not([data-tune])';
 
@@ -113,6 +114,9 @@ export async function apps(page, fault) {
   if (!(await arrow.count())) return; // this world shows all of them at once
   await arrow.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForTimeout(800);
+  // words that stand still in front of a moving scene can only be seen at their own stop
+  const inSight = async () => (await page.evaluate(shownApps)).length > 0;
+  if (!(await inSight())) await stops(page, inSight);
   for (let i = 1; i <= names.length; i++) {
     const next = names[i % names.length];
     await arrow.evaluate((e) => e.click());
