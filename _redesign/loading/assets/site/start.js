@@ -52,7 +52,7 @@ const able = () => {
 };
 const go = () => {
   if (!innerWidth || !innerHeight) return addEventListener('resize', go, { once: true });
-  import('./loading.js').then((m) => m.start()).catch(plain);
+  import('./scene.js').catch(plain);
 };
 if (!document.querySelector('.front')) fill();
 else if (able()) go();

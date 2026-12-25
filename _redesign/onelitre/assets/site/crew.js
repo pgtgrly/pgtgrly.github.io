@@ -3,8 +3,10 @@ export function botch(p, x, y, s, skin, dark, light) {
   const X = (v) => x + v * s,
     Y = (v) => y - v * s,
     Z = 0.028,
-    box = (cx, cy, w, h, o) => p.box(X(cx - w / 2), Y(cy + h / 2), w * s, h * s, { hand: 0, bevel: 0.05 * s, ...o }),
-    rod = (a, b, r, o) => p.rod(X(a[0]), Y(a[1]), X(b[0]), Y(b[1]), r * s, { hand: 0, z: Z, h: 0.09 * s, ...o });
+    box = (cx, cy, w, h, o) =>
+      p.box(X(cx - w / 2), Y(cy + h / 2), w * s, h * s, { hand: 0, bevel: 0.05 * s, ...o }),
+    rod = (a, b, r, o) =>
+      p.rod(X(a[0]), Y(a[1]), X(b[0]), Y(b[1]), r * s, { hand: 0, z: Z, h: 0.09 * s, ...o });
   for (const k of [-1, 1]) {
     rod([k * 0.13, 0.26], [k * 0.14, 0.08], 0.065);
     p.dome(X(k * 0.16), Y(0.05), 0.13 * s, 0.065 * s, { z: Z, h: 0.08 * s, id: skin, hand: 0 });
@@ -22,8 +24,7 @@ export function botch(p, x, y, s, skin, dark, light) {
   for (const k of [-1, 1]) box(k * 0.42, 0.94, 0.12, 0.22, { z: Z, h: 0.12 * s, bevel: 0.04 * s });
   box(0, 0.94, 0.78, 0.56, { z: Z, h: 0.22 * s, bevel: 0.1 * s, id: skin });
   box(0, 0.94, 0.58, 0.37, { z: Z + 0.22 * s, h: -0.05 * s, bevel: 0.03 * s, id: dark });
-  for (const k of [-1, 1])
-    rod([k * 0.11, 0.98], [k * 0.11, 0.89], 0.036, { z: Z + 0.17 * s, h: 0.05 * s });
+  for (const k of [-1, 1]) rod([k * 0.11, 0.98], [k * 0.11, 0.89], 0.036, { z: Z + 0.17 * s, h: 0.05 * s });
   rod([0.06, 1.22], [0.09, 1.33], 0.022, { h: 0.06 * s });
   rod([0.09, 1.33], [0.2, 1.38], 0.022, { h: 0.06 * s });
   box(0.24, 1.41, 0.12, 0.12, { z: Z, h: 0.11 * s, bevel: 0.03 * s, id: light });
@@ -36,7 +37,8 @@ export function fetch(p, x, y, s, flip, skin, dark, light) {
     dome = (cx, cy, rx, ry, o) => p.dome(X(cx), Y(cy), rx * s, ry * s, { z: Z, h: 0.12 * s, hand: 0, ...o }),
     box = (cx, cy, w, h, o) =>
       p.box(X(cx) - (w * s) / 2, Y(cy + h / 2), w * s, h * s, { hand: 0, bevel: 0.05 * s, ...o }),
-    rod = (a, b, r, o) => p.rod(X(a[0]), Y(a[1]), X(b[0]), Y(b[1]), r * s, { hand: 0, z: Z, h: 0.09 * s, ...o });
+    rod = (a, b, r, o) =>
+      p.rod(X(a[0]), Y(a[1]), X(b[0]), Y(b[1]), r * s, { hand: 0, z: Z, h: 0.09 * s, ...o });
   rod([0.36, 0.16], [0.52, 0.32], 0.034, { id: skin });
   rod([0.52, 0.32], [0.53, 0.47], 0.034, { id: skin, r1: 0.05 * s });
   dome(0.17, 0.2, 0.26, 0.2, { h: 0.16 * s, id: skin });
@@ -59,7 +61,8 @@ export function fetch(p, x, y, s, flip, skin, dark, light) {
     );
   box(0, 0.8, 0.58, 0.44, { z: Z + 0.03 * s, h: 0.2 * s, bevel: 0.09 * s });
   box(0, 0.86, 0.44, 0.22, { z: Z + 0.23 * s, h: -0.05 * s, bevel: 0.03 * s, id: dark });
-  for (const k of [-1, 1]) rod([k * 0.09 - 0.03, 0.89], [k * 0.09 - 0.03, 0.83], 0.03, { z: Z + 0.18 * s, h: 0.05 * s });
+  for (const k of [-1, 1])
+    rod([k * 0.09 - 0.03, 0.89], [k * 0.09 - 0.03, 0.83], 0.03, { z: Z + 0.18 * s, h: 0.05 * s });
   dome(-0.03, 0.67, 0.15, 0.085, { z: Z + 0.16 * s, h: 0.1 * s });
   dome(-0.03, 0.705, 0.05, 0.036, { z: Z + 0.25 * s, h: 0.04 * s, id: dark });
   rod([0.1, 1.02], [0.12, 1.12], 0.018, { h: 0.06 * s });

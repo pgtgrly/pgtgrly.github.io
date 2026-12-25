@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
-{% assign mods = "loading,tube,glass,things,ages,folk,show,out,bell" | split: "," %}{% for f in mods %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
+{% assign mods = "scene,state,loading,stage,places,draw,text,hands,tube,glass,layout,things,ages,folk,show,out,bell" | split: "," %}{% for f in mods %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
 </head>
 <body class="front">
 <a class="skip" href="#page">Skip to the words</a>

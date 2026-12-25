@@ -6,6 +6,7 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/onelitre.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/state.js"><link rel="modulepreload" href="/assets/site/stage.js"><link rel="modulepreload" href="/assets/site/measure.js"><link rel="modulepreload" href="/assets/site/step.js"><link rel="modulepreload" href="/assets/site/draw.js"><link rel="modulepreload" href="/assets/site/pace.js"><link rel="modulepreload" href="/assets/site/doings.js">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">{% assign early = "gpu,light,plaster,pigment,ledger,places,words" | split: "," %}{% for f in early %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
 </head>

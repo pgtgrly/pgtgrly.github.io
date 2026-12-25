@@ -11,4 +11,6 @@ export const tube = (x0, y0, x1, y1, r) => {
 };
 // eyes shut with pleasure: two small arches
 export const eyes = (s, xs, y, r, pig = 'lemon') =>
-  xs.forEach((x) => s.line(`M${x - r},${y + r * 0.35} Q${x},${y - r} ${x + r},${y + r * 0.35}`, pig, r * 0.42));
+  xs.forEach((x) =>
+    s.line(`M${x - r},${y + r * 0.35} Q${x},${y - r} ${x + r},${y + r * 0.35}`, pig, r * 0.42),
+  );

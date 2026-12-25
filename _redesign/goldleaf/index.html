@@ -6,6 +6,7 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/goldleaf.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/state.js"><link rel="modulepreload" href="/assets/site/desk.js"><link rel="modulepreload" href="/assets/site/sheet.js"><link rel="modulepreload" href="/assets/site/bomb.js"><link rel="modulepreload" href="/assets/site/studio.js"><link rel="modulepreload" href="/assets/site/draw.js"><link rel="modulepreload" href="/assets/site/step.js">
 {% assign mods = "press,plates,pen,hand,plants,beasts,rig,props,places,stage,margin,acts,sound" | split: "," %}{% for m in mods %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">{% endfor %}
 </head>
 <body class="front" id="top">

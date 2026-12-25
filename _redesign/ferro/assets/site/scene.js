@@ -1,0 +1,126 @@
+// The drop of black liquid: the clock, and how the page keeps up with it.
+import { state } from './state.js';
+import { root, canvas, band, q, pin, still, acts, world } from './drop.js';
+import { G, P, soft, liquid, spread } from './stage.js';
+import { cam, see, fit } from './places.js';
+import { m, pos, bang } from './hands.js';
+import { advance } from './step.js';
+import { render } from './draw.js';
+import { again, settle, smoothFill } from './pace.js';
+
+let last = 0,
+  slow = 0;
+const frame = (now) => {
+  const raw = Math.max(0, now - last) / 1000;
+  last = now;
+  if (!(band && scrollY > canvas.clientHeight) && !document.hidden) {
+    const dt = Math.min(0.2, raw),
+      n = Math.max(1, Math.ceil(dt / 0.022));
+    for (let i = 0; i < n; i++) advance(dt / n);
+    render(dt);
+    if (raw < 1.5) {
+      slow = raw > 1 / 38 ? slow + Math.min(raw, 0.2) : Math.max(0, slow - raw * 0.5);
+      if (slow > 1.2 && state.scale > 0.36) {
+        state.scale = Math.max(0.36, state.scale * 0.8);
+        slow = -1.5;
+        fit();
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+};
+const start = () => {
+  if (!pin && G.busy(P)) return setTimeout(start, 40);
+  if (!fit()) return addEventListener('resize', start, { once: true });
+  spread();
+  addEventListener('resize', () => {
+    const r = fit();
+    if (r === 2) {
+      state.here = -1;
+      const f = liquid.fill;
+      advance(0.016);
+      liquid.settle([pos[0], pos[2]], Math.min(f || 1, smoothFill()));
+    }
+    if (still && r) again(true);
+  });
+  canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  document.fonts?.ready.then(() => {
+    for (const c of document.querySelectorAll('.copy')) c.style.setProperty('--h', c.offsetHeight + 'px');
+    state.tops = acts.map((a) => a.getBoundingClientRect().top + scrollY);
+  });
+  Object.assign(world, { advance, liquid, cam, pos, m, bang, live: 0, see: (p) => see(cam, p) });
+  Object.defineProperty(world, 'state', {
+    get() {
+      return {
+        t: state.t,
+        u: state.u,
+        here: state.here,
+        fill: liquid.fill,
+        count: liquid.count,
+        inside: liquid.in,
+        flow: liquid.flow,
+        held: liquid.held.length,
+        cat: state.cat,
+        scale: state.scale,
+        top: liquid.top,
+        eaten: liquid.eaten,
+        own: state.own,
+      };
+    },
+  });
+  if (pin) {
+    root.classList.add('pinned');
+    const PASS = +(q.get('n') || 12);
+    world.run = (n, passes = PASS) => {
+      for (let i = 0; i < n; i++) advance(0.05);
+      render(0.05, passes);
+    };
+    world.settle = settle;
+    world.to = (v) => {
+      world.live = 1;
+      state.pinned = v;
+    };
+    world.hand = (x, y, down) => {
+      m.x = x;
+      m.y = y;
+      m.on = 99;
+      if (down !== undefined) m.down = down;
+    };
+    window.photograph = (v, w = 20) => {
+      state.pinned = v;
+      scrollTo({
+        top: (state.tops[Math.min(acts.length - 1, Math.floor(v))] || 0) + (v ? 40 : 0),
+        behavior: 'instant',
+      });
+      state.here = -1;
+      settle(Math.max(1, w));
+      state.fresh = 1;
+      render(0.05, PASS);
+      return [0, 0];
+    };
+    photograph(state.pinned, +(q.get('warm') || 30));
+    root.classList.add('lit');
+    document.title += ' ready';
+    return;
+  }
+  if (still) {
+    settle();
+    render(0.016, soft ? 4 : 8);
+    root.classList.add('lit');
+    state.more = 2;
+    addEventListener('scroll', () => again(), { passive: true });
+    again();
+    return;
+  }
+  if (scrollY > innerHeight) {
+    settle(20);
+  }
+  last = performance.now();
+  advance(0.016);
+  render(0.016);
+  root.classList.add('lit');
+  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => (last = performance.now()));
+};
+start();
