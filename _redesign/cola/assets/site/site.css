@@ -1,5 +1,6 @@
 /* One glass of cola. Dark while it is full, bright once it is empty. */
 :root {
+  --aside-mark: currentColor;
   --bg: #f1f3f3;
   --ink: #23100a;
   --link: #9a3008;
