@@ -312,6 +312,8 @@ function begin() {
         uArea: tall ? [0, 0, 1.75, 2.5] : [0, 0, 3.0, 1.95],
         uBox: words1 ? spot(words1, 1) : [9, 9, 0.1, 0.1],
         uStar: [b[0] + br * 1.46, b[1] + br * 1.24, 0.3],
+        uBot: tall ? [0.37, 0.52, 0.07, 0.2] : [b[0] - 0.61, -0.8, 0.08, 0.26],
+        uDog: tall ? [0.69, 0.5, 0.07, 0.19] : [b[0] + 0.76, -0.8, 0.08, 0.25],
         uWb: tName.box,
       },
       full: (c) => c.hx < plan[1].u.uArea[2] - 0.7 && c.hy < plan[1].u.uArea[3] - 0.75,
@@ -319,8 +321,8 @@ function begin() {
       ap: 0.06,
       f: 0.12,
       tiles: tall
-        ? { x: -0.55, y: 0.13, d: 0.255 * few, s: 0.11 * few }
-        : { x: b[0] - 0.47, y: -0.7, d: 0.235 * few, s: 0.102 * few },
+        ? { x: -0.55, y: 0.31, d: 0.255 * few, s: 0.11 * few }
+        : { x: b[0] - 0.36, y: -0.7, d: 0.235 * few, s: 0.102 * few },
     };
     // the city
     const cc = [0.38, 0.205],

@@ -482,7 +482,7 @@ export function studio(w, r, M, say, tall) {
   const two = duo({ mat: en('#ffffff', { vertexColors: true, roughness: 0.5 }) }),
     F = two.group;
   F.position.copy(q(...at2.crew));
-  F.scale.setScalar(tall ? 0.52 : 0.64);
+  F.scale.setScalar(tall ? 0.6 : 0.82);
   F.rotation.y = yaw + 0.35;
   g.add(F);
   const sparks = new Sparks(w, 900, { gravity: -7, drag: 1.1, soft: 0.7 }),

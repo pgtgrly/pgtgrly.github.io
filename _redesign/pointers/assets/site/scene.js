@@ -747,6 +747,12 @@ function set() {
     if (!slim) {
       upright(FAR + 0.02, 0, 12.0, 1.55, KIND.hand, 0.04, 0.5 * Math.sin(t * 0.7), 0, 0, 0);
     }
+    // Botch and Fetch, drawn the way a pointer is drawn: white, with a black edge
+    const [bx, bz, fx, fz] = slim ? [1.75, 14.6, 2.8, 14.3] : [5.4, 13.8, 6.4, 13.4],
+      wink = (k) => (Math.sin(t * 0.83 + k) > 0.985 ? 0.12 : 1),
+      jump = bomb.t >= 0 && bomb.t < 2.4 ? Math.abs(Math.sin(bomb.t * 7)) * 0.28 : 0; // they enjoy a bang
+    upright(FAR + bx, jump, bz, 1.35, KIND.robot, 0.02 * Math.sin(t * 1.9), t * (jump ? 16 : 6), wink(0));
+    upright(FAR + fx, jump * 0.7, fz, 1.2, KIND.dog, 0, Math.sin(t * (jump ? 22 : 9)), wink(2));
     for (const f of flies) upright(f.x, f.y, f.z, 0.55, KIND.cross, 0);
     pulls.slice(0, 2).forEach((o) => {
       const L = 0.62 + 0.32 * Math.sin(t * 1.6 + o.t);

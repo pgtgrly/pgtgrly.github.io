@@ -1214,7 +1214,7 @@ async function start() {
       const k = still ? 0.56 : (t * 0.038 + 0.15) % 1,
         full = w.spell.length > before.length,
         hx = full ? w.x + w.shift + ((tiles.length - 1) / 2) * w.gap : w.x + (before.length + 0.35) * w.gap,
-        hy = w.y + (full ? T(-1.25, 0.92) : T(-0.28, 0.1)),
+        hy = w.y + (full ? T(-1.25, 0.92) : T(-0.28, 0.62)),
         away = k > 0.86 ? ((k - 0.86) * 8) ** 2 * 3 : 0;
       p = [
         mix(hw + 2, hx, smooth(0, 0.2, k)) + away,
@@ -1241,7 +1241,7 @@ async function start() {
     L.dogs.put(0, p, f.s, q, [0, flap, 0, 0]);
     // Botch comes along behind, and has to work for it
     const g = L.bot,
-      to = add(p, [T(0.35, -1.45) * f.s, T(1.85, -0.35) * f.s - 0.12 * Math.sin(t * 2.1), -0.5]),
+      to = add(p, [T(0.35, 0.1) * f.s, T(1.85, -1.75) * f.s - 0.12 * Math.sin(t * 2.1), -0.5]),
       near = 1 - Math.exp(-dt * 1.5);
     if (still) g.p = to;
     else g.p = g.p.map((v, k) => v + (to[k] - v) * near);
