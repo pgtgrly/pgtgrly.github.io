@@ -1,0 +1,9 @@
+title: "Cave"
+says: "Animals painted on rock. Carry the lamp past them and they run." # both are for the page with all the worlds
+kit: true
+theme_color: "#0b0806"
+og_alt: "A rock wall lit by one lamp of fat. The name Pranav Garg stands on it in blown red earth, with the shape of a hand in every letter, beside a galloping red horse with a black mane."
+pair: 98 # which of the game’s word pairs it shows
+apps: soak # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+modules: [kit/three.min, page, stone/noise, stone/bake, stone/wall, stone/light, stone/surface, film, lamp, stage, stone/columns, fire, layout, tour, writing, pace, aim, fingers, sound/sound, sound/theory, sound/score, tune, heard, ending, speed, apps, hand/sheet, people/hands, stone/paint, people/mine, hand/letters, beasts/gait, beasts/beast, beasts/horse, beasts/bison, beasts/ibex, beasts/cat, people/fetch, people/botch, beasts/herd, words, stops/name, marks, stops/studio, stops/job, people/shadows, stops/talks, stops/clay, stops/end, stops/between, scene]
+type: [lampblack.woff2, manuale.woff2] # its own typefaces: these load first, assets/site/type/type.css has the rest

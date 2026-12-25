@@ -1,0 +1,52 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+{% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#studio">Skip to the words</a>
+{% include exits.html %}
+<canvas class="wall" aria-hidden="true"></canvas>
+<header class="stop s-name" data-stop="name">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+  <h1>{{ t.name }}</h1>
+  {% include horse.html %}  <div class="words"><p class="lede">{{ t.bio }}</p>
+  <p class="aside">Move the lamp and look at the legs.</p><p class="aside calm">Every set of legs shows at once here, because your device asks for little movement.</p></div>
+</header>
+<main>
+  <section class="stop s-studio" data-stop="studio" id="studio" aria-labelledby="h-s">{% include pair.html %}  <div class="words">
+    <h2 id="h-s" tabindex="-1">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p>
+      <p><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+  </div></section>
+  <section class="stop s-job" data-stop="job" id="job" aria-labelledby="h-j"><div class="words">
+    <h2 id="h-j" tabindex="-1">Day job</h2><p class="lede">{{ t.job }}</p>
+    <p class="aside">A few finger marks lead to the one somebody was looking for.</p>
+  </div></section>
+  <section class="stop s-talks" data-stop="talks" id="talks" aria-labelledby="h-t"><div class="words">
+    <h2 id="h-t" tabindex="-1">Talks</h2><p>{{ t.talking }}</p>
+    <ol class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}{% if k.place %}, {{ k.place }}{% endif %}</span></li>{% endfor %}</ol>
+  </div></section>
+  <section class="stop s-writing" data-stop="writing" id="writing" aria-labelledby="h-w"><div class="words">
+    <h2 id="h-w" tabindex="-1">Writing</h2>
+    <ol class="list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol>
+    <p><a href="/blog/">{{ t.say.posts }}</a></p>
+    <p class="aside">The clay is still wet enough for three more fingers.</p>
+  </div></section>
+  <section class="stop s-end" data-stop="end" id="hello" aria-labelledby="h-e"><div class="words">
+    <h2 id="h-e" tabindex="-1">Say hello</h2>
+    <p class="links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="#top">Back to the name</a></p>
+    <p class="aside">Press on the rock and hold, and your hand stays there.</p>
+    <button type="button" class="wash" hidden>Wash your hands off the wall</button>
+  </div></section>
+</main>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>

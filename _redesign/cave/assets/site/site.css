@@ -1,0 +1,322 @@
+/* The words are written with white clay on rock that was blackened for them. */
+:root {
+  --bg: #0d0906;
+  --ink: #f3e9d6;
+  --link: #ffc27a;
+  --tint: #1b130d;
+  --line: #6d5136;
+  --focus: #ffd9a0;
+  --code-bg: #1b1410;
+  --code-ink: #f3e9d6;
+  --body: 'Manuale', Georgia, serif;
+  --head: 'Lampblack', 'Trebuchet MS', sans-serif;
+  --head-w: 400;
+  --aside-ink: #e6cfa6;
+  --aside-w: 34ch;
+  /* the two links at the top (exits.html) */
+  --exits-ink: #f3e9d6;
+  --exits-top: 0.68rem;
+  --exits-side: 1.4rem;
+}
+.front {
+  background: var(--bg);
+  overflow-x: clip;
+}
+.words h2,
+.front h1,
+.words h3,
+.inner h1,
+.inner h2,
+.inner h3 {
+  font-family: var(--head);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.words h2 {
+  font-size: 2.3em;
+  line-height: 1.06;
+  margin: 0 0 0.36em;
+  outline: none;
+}
+.words h3 {
+  font-size: 1.5em;
+  line-height: 1.12;
+  margin: 0.75em 0 0.25em;
+}
+.words p,
+.words ol {
+  margin: 0 0 0.7em;
+}
+.words > :last-child {
+  margin-bottom: 0;
+}
+.words .lede {
+  font-size: 1.24em;
+  line-height: 1.34;
+}
+.words .aside {
+  margin-top: 1.1em;
+}
+.list {
+  list-style: none;
+  padding: 0;
+}
+.list li {
+  margin-bottom: 0.55em;
+}
+.list span {
+  display: block;
+  font-size: 0.92em;
+  color: #dcc9aa;
+}
+.links a {
+  margin-right: 1em;
+  white-space: nowrap;
+}
+.top {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  padding: 0.72rem 1.4rem;
+  display: flex;
+  gap: 1.15rem;
+}
+.top :is(a, button) {
+  color: var(--ink);
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
+}
+.wash {
+  margin-top: 0.4em;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 1px solid #a98458;
+  border-radius: 0.5em;
+  padding: 0.35em 0.8em;
+  cursor: pointer;
+}
+.wash:hover {
+  background: #3a291b;
+}
+.aside.calm {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit .aside.calm {
+    display: block;
+  }
+  .lit .aside:has(+ .calm) {
+    display: none;
+  }
+}
+
+/* the wall behind it all */
+.wall {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100lvh;
+  display: block;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.lit .wall {
+  opacity: 1;
+}
+.lit .stop {
+  height: calc(210svh + var(--over, 0px));
+  position: relative;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.lit .stop:last-child {
+  height: calc(100svh + var(--over, 0px));
+}
+.lit .front h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lit :is(.run, .pair) {
+  display: none;
+}
+.lit .words {
+  position: fixed;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  font-size: var(--size, 1rem);
+  line-height: 1.46;
+  color: var(--ink);
+  user-select: text;
+}
+.lit.press {
+  cursor: pointer;
+}
+
+/* without the scene: one lit place on a dark wall, and the words under it */
+.js:not(.lit) .front > :not(.wall, .skip) {
+  animation: soon 0s 1.6s both;
+}
+@keyframes soon {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+html:not(.lit) .front {
+  background:
+    radial-gradient(60rem 40rem at 50% 17rem, #e2bd7f 0, #b98848 34%, #6b4522 62%, #23160c 84%, #0d0906 100%)
+      no-repeat top / 100% 62rem,
+    var(--bg);
+  color: var(--ink);
+}
+html:not(.lit) .s-name {
+  display: grid;
+  justify-items: center;
+  padding: 5.4rem var(--gutter) 2.5rem;
+}
+html:not(.lit) h1 {
+  margin: 0;
+  color: #7f2410;
+  font-size: clamp(3.6rem, 15vw, 9.5rem);
+  line-height: 0.92;
+  text-align: center;
+}
+.run {
+  width: min(38rem, 88vw);
+  height: auto;
+  margin: 1.5rem 0 3.4rem;
+}
+.pair {
+  display: block;
+  width: min(30rem, 88vw);
+  height: auto;
+  margin: 0 auto 1.6rem;
+  padding: 1.2rem 2.4rem 1rem;
+  box-sizing: border-box;
+  background: radial-gradient(closest-side, #d3a568 0, #a8773f 55%, #5a381a 82%, #0d090600 100%);
+}
+.run .legs {
+  opacity: 0.34;
+}
+.run .legs:nth-child(4) {
+  opacity: 1;
+}
+html:not(.lit) .words {
+  max-width: 44rem;
+  margin-inline: auto;
+  font-size: 1.12rem;
+}
+html:not(.lit) .s-name .words {
+  background: #140d08;
+  border-radius: 1.4rem 2.2rem 1.2rem 2rem / 2rem 1.3rem 2.1rem 1.4rem;
+  padding: 1.1rem 1.6rem;
+  box-shadow: 0 0 1.4rem 0.9rem #140d08;
+}
+html:not(.lit) .front main .stop {
+  padding: 2.4rem var(--gutter);
+}
+html:not(.lit) .front main {
+  padding-bottom: 4rem;
+}
+html:not(.js) .apps-row {
+  display: grid;
+  gap: 0.4rem 2.4rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  overflow: visible;
+}
+html:not(.lit) :is([data-sound], .front .aside) {
+  display: none;
+}
+html:not(.lit) .top {
+  color: var(--ink);
+}
+html:not(.lit) .front {
+  --exits-chip: #140d08;
+}
+html:not(.lit) :is(.top, .front .exits) a {
+  background: #140d08;
+  box-shadow: 0 0 0.5rem 0.4rem #140d08;
+}
+
+/* a phone: the picture above, the words under it */
+.tall .top {
+  padding: 0.6rem 1rem;
+  gap: 0.95rem;
+}
+.tall .top :is(a, button) {
+  font-size: 0.95rem;
+}
+@media (max-width: 700px) {
+  :root {
+    --exits-top: 0.44rem;
+    --exits-side: 1rem;
+    --exits-gap: 0.95rem;
+  }
+}
+
+/* blog, posts, 404: the words on the left, whoever runs beside them on the right */
+.inner {
+  background: var(--bg);
+  color: var(--ink);
+}
+.inner :is(.nav, .mast-in, .sheet) {
+  position: relative;
+  z-index: 1;
+}
+.inner h1 {
+  color: #f7ead0;
+  font-size: clamp(2.3rem, 5vw, 3.9rem);
+  line-height: 1.04;
+}
+.inner .nav .me {
+  font-family: var(--head);
+  font-size: 1.2em;
+}
+.inner .posts li + li {
+  border-top: 1px solid #4b3522;
+}
+.inner .posts a {
+  font-family: var(--head);
+}
+@media (min-width: 1000px) {
+  .inner :is(.nav, .mast-in, .sheet) {
+    max-width: none;
+    width: min(46rem, 100vw - 25rem);
+    margin-inline: clamp(1.4rem, 5vw, 6rem) auto;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 999px) {
+  .inner .wall {
+    position: absolute;
+    height: 46svh;
+    mask: linear-gradient(#000 62%, #0000 98%);
+  }
+  .lit .inner .mast-in {
+    padding-top: calc(46svh - 4rem);
+  }
+  .inner .nav a {
+    text-shadow:
+      0 0 0.5rem #0d0906,
+      0 0 0.9rem #0d0906;
+  }
+}
+@media (max-width: 375px) {
+  :root {
+    --exits-top: 32px;
+    --exits-side: 16px;
+  }
+}
+/* end */

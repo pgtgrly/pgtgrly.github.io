@@ -1,0 +1,15 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Manuale';
+  src: url('/assets/site/type/manuale.woff2') format('woff2');
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lampblack'; /* drawn for this world: a finger dipped in soot */
+  src: url('/assets/site/type/lampblack.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
