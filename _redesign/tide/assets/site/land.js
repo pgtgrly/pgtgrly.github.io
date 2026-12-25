@@ -1,6 +1,6 @@
 // What stands on the land. Everything is planted once; the age of its spot decides whether it is there.
 import * as T from './kit/three.min.js';
-import { V, at, join, paint, painted, box, ball, turn, pipe, sheet, mesh, drawn } from './kit/geo.js';
+import { V, at, geo, join, paint, painted, box, ball, turn, pipe, sheet, mesh, drawn } from './kit/geo.js';
 import { stuff } from './kit/look.js';
 import { mix, smooth, noise, fbm, rng } from './kit/shape.js';
 import { distance } from './kit/strokes.js';
@@ -8,6 +8,7 @@ import { solid } from './kit/letters.js';
 import { bomb, BRAND } from './kit/studio.js';
 import { robot, fetch, frozen } from './kit/mascot.js';
 import { WHEN } from './time.js';
+import { plots } from './plots.js';
 import { font, loaded } from './faces.js';
 import { tiles } from './words.js';
 await loaded;
@@ -41,26 +42,6 @@ const planted = (env) => ({
   vhead: WHEN + 'varying float vIA;varying float vHi;',
   vert: `vec3 ip=instanceMatrix[3].xyz;float jj=hs(ip.xz*3.7);vec4 wn4=when(ip.xz);vIA=wn4.r;float ia=wn4.r+(jj-.5)*.34;float s=${env};vHi=position.y;transformed.xz*=mix(.35,1.,smoothstep(0.,.7,s));transformed.y*=s;if(s<.012)transformed*=0.;transformed.y+=wn4.b*1.6/length(instanceMatrix[1].xyz);`,
 });
-const many = (g, list) => {
-  const m = new T.InstancedMesh(g, null, list.length),
-    M = new T.Matrix4(),
-    Q = new T.Quaternion(),
-    E = new T.Euler();
-  list.forEach((p, i) =>
-    m.setMatrixAt(
-      i,
-      M.compose(
-        V(p[0], p[1], p[2]),
-        Q.setFromEuler(E.set(p[4] || 0, p[3], p[5] || 0)),
-        V(p[6], p[7], p[8] ?? p[6]),
-      ),
-    ),
-  );
-  m.frustumCulled = false;
-  m.castShadow = m.receiveShadow = true;
-  return m;
-};
-
 export function build(w, time) {
   const { look } = w,
     uni = time.uni,
@@ -82,7 +63,7 @@ export function build(w, time) {
 
   /* the ground: near it is even, far away it runs out to hills */
   const far = (t) => Math.sign(t) * (Math.abs(t) * 78 + 760 * Math.abs(t) ** 7),
-    G = Math.round(190 * (D < 1 ? 0.7 : 1)),
+    G = w.phone ? 112 : 150,
     land = sheet(G, G, (i, j) => {
       const x = far(i * 2 - 1),
         z = far(j * 2 - 1) - 14,
@@ -123,9 +104,9 @@ export function build(w, time) {
 float net(vec2 uv,float t){vec2 p=mod(uv*6.2832,6.2832)-250.,i=p;float c=1.;for(int n=0;n<4;n++){float k=t*(1.-3.5/float(n+1));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)/.005),p.y/(cos(i.y+k)/.005)));}c=1.17-pow(c/4.,1.4);return min(pow(abs(c),8.),1.6);}
 vec3 streets(vec2 p,out float road){vec2 q=p/5.2,g=abs(fract(q)-.5),i=floor(q);float m=max(g.x,g.y);road=smoothstep(.405,.425,m);vec3 l=vec3(0.);float lane=g.x>g.y?1.:0.;float al=lane>.5?p.y:p.x,ln=lane>.5?floor(q.x+.5):floor(q.y+.5),sd=lane>.5?fract(q.x)-.5:fract(q.y)-.5;float dir=sd>0.?1.:-1.;float v=fract(al*.11*dir-uT*(.16+.1*hs(vec2(ln,4.)))+hs(vec2(ln,dir)));float car=smoothstep(.05,.0,abs(v-.5))+smoothstep(.03,.0,abs(v-.12));float w=smoothstep(.02,.0,abs(abs(sd)-.462)-.006);l+=(dir>0.?vec3(1.,.86,.6):vec3(1.,.12,.05))*car*w*4.;float lamp=smoothstep(.16,.0,length(vec2(fract(al/2.6)-.5,(m-.42)*4.)));l+=vec3(1.,.55,.2)*lamp*road*.9;return l;}`,
       extra: `{vec4 t4=when(W.xz+(wn(W*.9)-.5)*1.6);float a=t4.r,I=eIce(a),M=eMead(a),C=eCity(a),N=eNight(a),L=eGlass(a),Z=eSea(a),sum=I+M+C+L+Z+1e-3;float road;vec3 lit=streets(W.xz,road);float b1=wn(W*.16),b2=wn(W*.55+7.);
-float crack=smoothstep(.05,.0,abs(wn(W*.22+3.)-.5))+.7*smoothstep(.06,.0,abs(wn(W*.61)-.5));vec3 ice=mix(vec3(.66,.83,.95),vec3(.93,.97,1.),smoothstep(.35,.7,b1))*(1.-.42*min(crack,1.)*vec3(1.,.62,.32));
+float crack=smoothstep(.05,.0,abs(wn(W*.22+3.)-.5))+.7*smoothstep(.06,.0,abs(wn(W*.61)-.5));vec3 ice=mix(vec3(.24,.50,.68),vec3(.55,.76,.88),smoothstep(.35,.7,b1))*(1.-.42*min(crack,1.)*vec3(1.,.62,.32));
 float bk=bank(W.xz),canal=smoothstep(2.7,2.1,bk);vec3 mead=mix(vec3(.085,.19,.035),vec3(.27,.36,.075),b1)*(.7+.55*b2);mead=mix(mead,vec3(.46,.42,.13),smoothstep(.6,.8,b2)*.4);mead=mix(mead,wn(vec3(W.xz*.05,20.))>.5?vec3(.62,.58,.40):vec3(.55,.16,.14),smoothstep(.50,.66,wn(vec3(W.xz*.10,8.)))*smoothstep(.45,.75,wn(W*3.1))*.75);mead=mix(mead,vec3(.62,.51,.33),smoothstep(3.9,2.9,bk+b2*.8));mead=mix(mead,mix(vec3(.10,.34,.36),vec3(.012,.12,.17),smoothstep(2.6,.6,bk)),canal);
-vec3 city=mix(vec3(.66,.52,.4),vec3(.3,.23,.2),road);city=mix(city,mix(vec3(.66,.6,.5),vec3(.02,.2,.22),canal),smoothstep(3.1,2.8,bk));road*=1.-smoothstep(3.1,2.8,bk);ice=mix(ice,vec3(.30,.55,.74),canal*.8);
+vec3 city=mix(vec3(.50,.37,.28),vec3(.22,.17,.16),road);city=mix(city,mix(vec3(.66,.6,.5),vec3(.02,.2,.22),canal),smoothstep(3.1,2.8,bk));road*=1.-smoothstep(3.1,2.8,bk);ice=mix(ice,vec3(.30,.55,.74),canal*.8);
 vec3 gls=mix(vec3(.36,.2,.52),vec3(.72,.46,.66),smoothstep(.3,.75,b1+.25*sin(W.z*1.1+b2*9.+W.x*.35)*.5));
 vec3 sea=mix(vec3(.004,.03,.05),vec3(.01,.09,.11),b1);
 vec3 base=(ice*I+mead*M+city*C+gls*L+sea*Z)/sum;c=c*base;rough=mix(rough,.16,I*(1.-min(crack,1.)));rough=mix(rough,.12,clamp(canal*(C+M),0.,1.));rough=mix(rough,.09,Z);
@@ -166,9 +147,9 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);c=mix(c,vec3(1.),clamp(fo,0.,1.)*.5
       vert: 'transformed.y+=when(position.xz).b*1.2;',
       head: WHEN + LACE,
       extra: `{vec4 t4=when(W.xz+(wn(W*1.3)-.5)*.9);float a=t4.r,I=eIce(a),M=eMead(a),C=eCity(a),N=eNight(a),L=eGlass(a),Z=eSea(a),sum=I+M+C+L+Z+1e-3,up=smoothstep(.4,.75,G.y),h=W.y/${(H * 0.46).toFixed(2)};float b1=wn(W*.7),b2=wn(W*2.3);vec2 sd=vec2(abs(G.x)>abs(G.z)?W.z:W.x,W.y);
-vec3 ice=mix(mix(vec3(.3,.58,.82),vec3(.8,.92,1.),h*.7+b1*.35),vec3(.84,.93,1.),up);
+vec3 ice=mix(mix(vec3(.3,.58,.82),vec3(.8,.92,1.),h*.7+b1*.35),vec3(.96,.985,1.),up);
 vec3 mead=mix(mix(vec3(.50,.36,.22),vec3(.96,.92,.82),smoothstep(.0,.5,h+(b1-.5)*.4)),vec3(1.,.965,.88),up);mead=mix(mead,vec3(.16,.27,.06),(1.-up)*smoothstep(.16,.02,h+(b2-.5)*.2));mead*=1.-.16*(1.-up)*smoothstep(.4,.6,sin(sd.y*7.+b1*3.));
-vec2 wi=vec2(sd.x*1.15,sd.y*1.75),wf=fract(wi),wc=floor(wi);float pane=step(.16,wf.x)*step(wf.x,.84)*step(.22,wf.y)*step(wf.y,.86);vec3 city=mix(vec3(.86,.7,.52),mix(vec3(.1,.24,.27),vec3(.7,.42,.25),step(.8,hs(wc))),pane*(1.-up));vec2 tg=W.xz*.72,tf_=abs(fract(tg)-.5);float bed=step(max(tf_.x,tf_.y),.33)*step(.72,hs(floor(tg)));city=mix(city,mix(vec3(.88,.76,.6),vec3(.16,.42,.22),bed),up);
+vec2 wi=vec2(sd.x*1.15,sd.y*1.75),wf=fract(wi),wc=floor(wi);float pane=step(.16,wf.x)*step(wf.x,.84)*step(.22,wf.y)*step(wf.y,.86);vec3 city=mix(vec3(.86,.7,.52),mix(vec3(.1,.24,.27),vec3(.7,.42,.25),step(.8,hs(wc))),pane*(1.-up));vec2 tg=W.xz*.72,tf_=abs(fract(tg)-.5);float bed=step(max(tf_.x,tf_.y),.33)*step(.86,hs(floor(tg)));city=mix(city,mix(vec3(1.,.93,.80),vec3(.16,.42,.22),bed),up);
 vec3 gls=mix(vec3(.42,.86,.78),vec3(.98,.95,1.),up*.75+.2*b1);vec3 sea=mix(vec3(.02,.05,.06),vec3(.9,.95,.95),up);
 c=c*(ice*I+mead*M+city*C+gls*L+sea*Z)/sum;c*=mix(day(a),1.,0.);rough=mix(rough,.12,clamp(L+I*.4,0.,1.));
 vec3 V_=normalize(cameraPosition-W);float fr=pow(1.-max(dot(V_,n),0.),3.);
@@ -213,26 +194,9 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
         towers[Math.floor(R() * 3)].push([X, -0.1, Z, (Math.floor(R() * 4) * Math.PI) / 2, 0, 0, r, h]);
       }
     }
-  const ringed = (rows, n) => {
-      const g = turn(rows, n);
-      return T.toCreasedNormals(g, 0.6);
-    },
-    gA = ringed(
-      [
-        [1, 0],
-        [1, 0.5],
-        [0.86, 0.52],
-        [0.86, 0.74],
-        [0.62, 0.77],
-        [0.6, 0.9],
-        [0.2, 0.93],
-        [0.05, 1.12],
-        [0.001, 1.13],
-      ],
-      8,
-    ),
-    gB = (() => {
-      const g = new T.BoxGeometry(1.7, 1, 1.7, 2, 22, 2).translate(0, 0.5, 0),
+  const ringed = (rows, n) => T.toCreasedNormals(turn(rows, n), 0.6),
+    twisted = (steps) => {
+      const g = new T.BoxGeometry(1.7, 1, 1.7, 1, steps, 1).translate(0, 0.5, 0),
         p = g.attributes.position;
       for (let i = 0; i < p.count; i++) {
         const y = p.getY(i),
@@ -243,21 +207,85 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
         p.setZ(i, x * Math.sin(a) + z * Math.cos(a));
       }
       return T.toCreasedNormals(g, 0.9);
-    })(),
-    gC = ringed(
-      [
-        [0.5, 0],
-        [0.4, 0.3],
-        [0.36, 0.62],
-        [0.6, 0.74],
-        [1.12, 0.82],
-        [1.16, 0.87],
-        [0.9, 0.96],
-        [0.4, 1],
-        [0.001, 1.01],
-      ],
-      12,
-    );
+    },
+    // each of the three as it looks close by, from far off, and as a shadow
+    stepped = [
+      ringed(
+        [
+          [1, 0],
+          [1, 0.5],
+          [0.86, 0.52],
+          [0.86, 0.74],
+          [0.62, 0.77],
+          [0.6, 0.9],
+          [0.2, 0.93],
+          [0.05, 1.12],
+          [0.001, 1.13],
+        ],
+        8,
+      ),
+      ringed(
+        [
+          [1, 0],
+          [1, 0.5],
+          [0.86, 0.52],
+          [0.86, 0.74],
+          [0.62, 0.77],
+          [0.6, 0.9],
+          [0.2, 0.93],
+          [0.001, 1.13],
+        ],
+        8,
+      ),
+      ringed(
+        [
+          [1, 0],
+          [1, 0.5],
+          [0.86, 0.74],
+          [0.6, 0.9],
+          [0.001, 1.1],
+        ],
+        8,
+      ),
+    ],
+    turned = [twisted(14), twisted(8), twisted(5)],
+    capped = [
+      ringed(
+        [
+          [0.5, 0],
+          [0.4, 0.3],
+          [0.36, 0.62],
+          [0.6, 0.74],
+          [1.12, 0.82],
+          [1.16, 0.87],
+          [0.9, 0.96],
+          [0.4, 1],
+          [0.001, 1.01],
+        ],
+        12,
+      ),
+      ringed(
+        [
+          [0.5, 0],
+          [0.36, 0.62],
+          [0.6, 0.74],
+          [1.12, 0.82],
+          [1.16, 0.87],
+          [0.9, 0.96],
+          [0.001, 1.01],
+        ],
+        11,
+      ),
+      ringed(
+        [
+          [0.5, 0],
+          [0.36, 0.62],
+          [1.16, 0.85],
+          [0.001, 1],
+        ],
+        9,
+      ),
+    ];
   const city = planted('smoothstep(1.3,2.05,ia)*smoothstep(3.95,3.45,ia)'),
     tower = stuff(fine, {
       scale: 0.3,
@@ -270,31 +298,35 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
       extra: `{float a=vIA,N=eNight(a),up=smoothstep(.6,.8,G.y);vec3 pal=vK<.34?vec3(.92,.8,.62):vK<.56?vec3(.82,.33,.17):vK<.74?vec3(.1,.38,.4):vK<.88?vec3(.94,.62,.42):vec3(.95,.92,.86);vec2 q=vec2(vT.x*12.,W.y*2.1),f=fract(q),i=floor(q);float pane=step(.14,f.x)*step(f.x,.8)*step(.2,f.y)*step(f.y,.84)*(1.-up);c*=mix(pal,vec3(.06,.12,.14),pane*.75);c*=.72+.4*smoothstep(0.,3.,W.y);c*=day(a);glow+=N*pane*step(.42,hs(i+vK*91.))*mix(vec3(1.,.55,.2),vec3(.55,.85,1.),step(.82,hs(i.yx+vK*37.)))*(.6+1.6*hs(i+5.));glow+=N*up*step(.9,vHi)*(vK<.3?vec3(2.4,.25,.1)*(.5+.5*sin(uT*2.+vK*60.)):vec3(.2,.5,.6)*.5);}`,
     });
   const cityD = depth(uni, city.vhead, city.vert);
-  out.city = [gA, gB, gC].map((g, i) => {
-    const m = many(g, towers[i]);
-    m.material = tower;
-    m.customDepthMaterial = cityD;
-    S.add(m);
-    return m;
-  });
+  [stepped, turned, capped].forEach((shapes, i) => plots(w, shapes, towers[i], tower, cityD));
 
   /* the meadow */
   const tufts = [],
-    blades = join(
-      [0, 1, 2, 3, 4].map((i) => {
-        const a = i * 2.4,
-          s = 0.5 + (0.5 * ((i * 7) % 5)) / 5;
-        return sheet(1, 3, (u, v) => {
-          const k = v * v * 0.5 * s,
-            r = 0.12 + 0.05 * i;
-          return [
-            Math.cos(a) * (r + k) + (u - 0.5) * 0.15 * (1 - v * 0.85) * -Math.sin(a),
-            v * s,
-            Math.sin(a) * (r + k) + (u - 0.5) * 0.15 * (1 - v * 0.85) * Math.cos(a),
-          ];
-        });
-      }),
-    );
+    // five blades to a tuft, each a strip that ends in a point. rows: how high up it has corners
+    blades = (rows, wide) =>
+      join(
+        [0, 1, 2, 3, 4].map((i) => {
+          const a = i * 2.4,
+            s = 0.5 + (0.5 * ((i * 7) % 5)) / 5,
+            P = [],
+            I = [];
+          rows.forEach((v, k) => {
+            const out = 0.12 + 0.05 * i + v * v * 0.5 * s,
+              half = v < 1 ? 0.075 * wide * (1 - v * 0.85) : 0;
+            for (const e of v < 1 ? [-1, 1] : [0])
+              P.push(
+                Math.cos(a) * out - e * half * Math.sin(a),
+                v * s,
+                Math.sin(a) * out + e * half * Math.cos(a),
+              );
+            if (!k) return;
+            const q = 2 * k;
+            I.push(q - 2, q - 1, q);
+            if (v < 1) I.push(q - 1, q + 1, q);
+          });
+          return geo(P, null, I);
+        }),
+      );
   for (let i = 0; i < 24000 * D; i++) {
     const x = (R() - 0.5) * 156,
       z = -92 + R() * 154;
@@ -305,38 +337,38 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
   const mead = planted('smoothstep(.36,.95,ia)*smoothstep(1.85,1.3,ia)*(1.+uOdd.z*3.)*step(3.3,bank(ip.xz))'),
     sway =
       'transformed.xz+=vec2(sin(uT*1.6+ip.x*.22+ip.z*.1),cos(uT*1.3+ip.z*.2))*.16*position.y*position.y;',
-    grass = many(blades, tufts);
-  grass.material = stuff(fine, {
-    scale: 0.2,
-    vary: 0.15,
-    key: 'grass',
-    side: T.DoubleSide,
-    uniforms: uni,
-    vhead: mead.vhead,
-    vert: mead.vert + sway,
-    head: WHEN + 'varying float vIA;varying float vHi;',
-    extra: `{vec3 g1=mix(vec3(.05,.13,.025),vec3(.30,.46,.10),vHi);vec3 g2=mix(vec3(.09,.16,.03),vec3(.62,.64,.20),vHi);vec3 g=mix(g1,g2,smoothstep(.35,.7,wn(vec3(W.xz*.09,3.))+(vK-.5)*.25));float fl=smoothstep(.47,.60,wn(vec3(W.xz*.10,8.)))*step(.3,vK)*smoothstep(.34,.55,vHi);vec3 pt=wn(vec3(W.xz*.05,20.))>.5?mix(vec3(1.,.96,.9),vec3(.98,.72,.12),step(.7,vK)):mix(vec3(.93,.10,.06),vec3(.93,.42,.72),step(.72,vK));c*=mix(g*(.62+.6*vHi),pt,fl);n=normalize(mix(n,vec3(0.,1.,0.),.6));c*=day(vIA);}`,
-  });
-  grass.castShadow = false;
-  S.add(grass);
-  const treeG = join([
-      paintUV(
-        pipe(
-          [
-            [0, 0, 0],
-            [0.06, 0.4, 0.03],
-            [0.02, 0.8, 0],
-          ],
-          (t) => 0.07 - 0.03 * t,
-          7,
-          8,
+    grass = stuff(fine, {
+      scale: 0.2,
+      vary: 0.15,
+      key: 'grass',
+      side: T.DoubleSide,
+      uniforms: uni,
+      vhead: mead.vhead,
+      vert: mead.vert + sway,
+      head: WHEN + 'varying float vIA;varying float vHi;',
+      extra: `{vec3 g1=mix(vec3(.05,.13,.025),vec3(.30,.46,.10),vHi);vec3 g2=mix(vec3(.09,.16,.03),vec3(.62,.64,.20),vHi);vec3 g=mix(g1,g2,smoothstep(.35,.7,wn(vec3(W.xz*.09,3.))+(vK-.5)*.25));float fl=smoothstep(.47,.60,wn(vec3(W.xz*.10,8.)))*step(.3,vK)*smoothstep(.34,.55,vHi);vec3 pt=wn(vec3(W.xz*.05,20.))>.5?mix(vec3(1.,.96,.9),vec3(.98,.72,.12),step(.7,vK)):mix(vec3(.93,.10,.06),vec3(.93,.42,.72),step(.72,vK));c*=mix(g*(.62+.6*vHi),pt,fl);n=normalize(mix(n,vec3(0.,1.,0.),.6));c*=day(vIA);}`,
+    });
+  plots(w, [blades([0, 0.5, 1], 1.1), blades([0, 1], 1.3)], tufts, grass);
+  // a trunk and three balls of leaves, round enough for where they are seen from
+  const treeG = ([sides, steps], ...balls) =>
+      join([
+        paintUV(
+          pipe(
+            [
+              [0, 0, 0],
+              [0.06, 0.4, 0.03],
+              [0.02, 0.8, 0],
+            ],
+            (t) => 0.07 - 0.03 * t,
+            sides,
+            steps,
+          ),
+          0,
         ),
-        0,
-      ),
-      paintUV(at(ball(1, 14, 9), 0.02, 0.86, 0, 0, 0, 0, [0.52, 0.4, 0.52]), 1),
-      paintUV(at(ball(1, 12, 8), 0.3, 0.7, 0.16, 0, 0, 0.1, [0.34, 0.27, 0.34]), 1),
-      paintUV(at(ball(1, 12, 8), -0.26, 0.74, -0.2, 0, 0, -0.1, [0.32, 0.24, 0.32]), 1),
-    ]),
+        paintUV(at(ball(1, ...balls[0]), 0.02, 0.86, 0, 0, 0, 0, [0.52, 0.4, 0.52]), 1),
+        paintUV(at(ball(1, ...balls[1]), 0.3, 0.7, 0.16, 0, 0, 0.1, [0.34, 0.27, 0.34]), 1),
+        paintUV(at(ball(1, ...balls[1]), -0.26, 0.74, -0.2, 0, 0, -0.1, [0.32, 0.24, 0.32]), 1),
+      ]),
     trees = [];
   for (let i = 0; i < 1500 * D; i++) {
     const x = (R() - 0.5) * 158,
@@ -348,33 +380,38 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
   const treeP = planted(
       'smoothstep(.5,1.02,ia)*smoothstep(2.0,1.45,ia)*(1.+uOdd.z*1.4)*step(4.2,bank(ip.xz))',
     ),
-    tm = many(treeG, trees);
-  tm.material = stuff(fine, {
-    scale: 0.25,
-    vary: 0.2,
-    key: 'tree',
-    uniforms: uni,
-    vhead: treeP.vhead,
-    vert: treeP.vert,
-    head: WHEN + 'varying float vIA;varying float vHi;',
-    extra: `{c*=vT.x>.5?(vK>.90?vec3(.95,.55,.62):vK>.82?vec3(.86,.52,.10):mix(vec3(.075,.19,.045),vec3(.27,.38,.07),fract(vK*7.)))*(.62+.62*wn(W*1.7))*(.7+.45*smoothstep(-.4,.9,n.y)):vec3(.16,.09,.05);c*=day(vIA);}`,
-  });
-  tm.customDepthMaterial = depth(uni, treeP.vhead, treeP.vert);
-  S.add(tm);
+    treeM = stuff(fine, {
+      scale: 0.25,
+      vary: 0.2,
+      key: 'tree',
+      uniforms: uni,
+      vhead: treeP.vhead,
+      vert: treeP.vert,
+      head: WHEN + 'varying float vIA;varying float vHi;',
+      extra: `{c*=vT.x>.5?(vK>.90?vec3(.95,.55,.62):vK>.82?vec3(.86,.52,.10):mix(vec3(.075,.19,.045),vec3(.27,.38,.07),fract(vK*7.)))*(.62+.62*wn(W*1.7))*(.7+.45*smoothstep(-.4,.9,n.y)):vec3(.16,.09,.05);c*=day(vIA);}`,
+    });
+  plots(
+    w,
+    [treeG([6, 5], [14, 9], [12, 7]), treeG([4, 2], [12, 7], [9, 6]), treeG([3, 1], [9, 5], [7, 4])],
+    trees,
+    treeM,
+    depth(uni, treeP.vhead, treeP.vert),
+  );
 
   /* glass, and ice */
-  const spike = T.toCreasedNormals(
-      turn(
-        [
-          [0.5, 0],
-          [0.62, 0.55],
-          [0.44, 0.82],
-          [0.001, 1],
-        ],
-        5,
+  const spike = () =>
+      T.toCreasedNormals(
+        turn(
+          [
+            [0.5, 0],
+            [0.62, 0.55],
+            [0.44, 0.82],
+            [0.001, 1],
+          ],
+          5,
+        ),
+        0.2,
       ),
-      0.2,
-    ),
     cr = [];
   for (let i = 0; i < 2300 * D; i++) {
     const x = (R() - 0.5) * 156,
@@ -387,20 +424,18 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
   const glassP = planted(
       'max(smoothstep(3.4,3.95,ia)*smoothstep(4.75,4.3,ia),.3*smoothstep(.5,.1,ia)*step(.5,jj))',
     ),
-    cm = many(spike, cr);
-  cm.material = stuff(fine, {
-    scale: 0.3,
-    vary: 0.1,
-    key: 'glass',
-    coat: 0.6,
-    uniforms: uni,
-    vhead: glassP.vhead,
-    vert: glassP.vert,
-    head: WHEN + 'varying float vIA;varying float vHi;',
-    extra: `{float I=eIce(vIA);vec3 V_=normalize(cameraPosition-W);float fr=1.-max(dot(V_,n),0.);vec3 ir=.5+.5*cos(6.283*(fr*1.2+vK*.7+vHi*.3+vec3(0.,.33,.67)));c*=mix(mix(vec3(.3,.8,.72),vec3(.75,.4,.9),vK),vec3(.75,.9,1.),I);rough=.1;glow+=(ir*.28*fr+mix(vec3(.35,1.,.75),vec3(1.,.45,.8),vK)*(1.-vHi)*(1.-vHi)*.35)*(1.-I);}`,
-  });
-  cm.customDepthMaterial = depth(uni, glassP.vhead, glassP.vert);
-  S.add(cm);
+    glass = stuff(fine, {
+      scale: 0.3,
+      vary: 0.1,
+      key: 'glass',
+      coat: 0.6,
+      uniforms: uni,
+      vhead: glassP.vhead,
+      vert: glassP.vert,
+      head: WHEN + 'varying float vIA;varying float vHi;',
+      extra: `{float I=eIce(vIA);vec3 V_=normalize(cameraPosition-W);float fr=1.-max(dot(V_,n),0.);vec3 ir=.5+.5*cos(6.283*(fr*1.2+vK*.7+vHi*.3+vec3(0.,.33,.67)));c*=mix(mix(vec3(.3,.8,.72),vec3(.75,.4,.9),vK),vec3(.75,.9,1.),I);rough=.1;glow+=(ir*.28*fr+mix(vec3(.35,1.,.75),vec3(1.,.45,.8),vK)*(1.-vHi)*(1.-vHi)*.35)*(1.-I);}`,
+    });
+  plots(w, [spike(), spike(), spike()], cr, glass, depth(uni, glassP.vhead, glassP.vert));
 
   /* lights that fly over the city, and over the last sea */
   const NF = Math.round(1500 * D),
@@ -558,15 +593,20 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
     S.add(o);
     return o;
   });
-  /* the studio's two, up on the blocks for the view */
+  /* the studio's two, up on the blocks for the view, or on the square when there are none */
   const e = 'smoothstep(1.7,2.1,ia)';
   [
     [robot({ mug: false }).pose('wave', { snap: true }), 1, 2.2, 0.3],
     [fetch().look(0.5, 0.2).pose('sit', { snap: true }), 0, 2.6, 0.7],
   ].forEach(([who, block, size, turn]) => {
-    const m = dress(mesh(frozen(who), painted({ ...upTo(e), key: 'crew' })), e);
+    const on = out.blocks[block],
+      m = dress(mesh(frozen(who), painted({ ...upTo(e), key: 'crew' })), e);
     m.scale.setScalar((size * apart) / 5);
-    m.position.set(out.blocks[block].position.x, (4.4 * apart) / 5, SPOT.blocks[1]);
+    m.position.set(
+      on ? on.position.x : SPOT.blocks[0] - 2 + block * 4,
+      on ? (4.4 * apart) / 5 : 0,
+      SPOT.blocks[1],
+    );
     m.rotation.y = turn;
     S.add(m);
   });

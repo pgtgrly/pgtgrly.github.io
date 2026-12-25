@@ -353,6 +353,24 @@ html {
     font-size: 1.25rem;
   }
 }
+/* a low, wide window: the words lie side by side under the letters */
+@media (min-width: 52rem) and (max-height: 720px) {
+  .intro {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    max-width: 46rem;
+    padding: 0.8rem 1.4rem;
+  }
+  .intro .lede {
+    flex: 0 0 20rem;
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  .intro .aside {
+    margin: 0;
+  }
+}
 @media (max-width: 52rem) and (max-height: 700px) {
   .js [data-stop='studio'] .lede {
     display: none;

@@ -31,7 +31,7 @@ layout: null
       {% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured class="aside look">The other letters belong to a later year. Set off the bomb and the wave brings them.</p></div>{% endif %}
+      <p data-featured class="aside look">{% if game_now %}The other letters belong to a later year. Set off the bomb and the wave brings them.{% else %}Set off the bomb and see what the wave brings.{% endif %}</p></div>{% endif %}
     </div></div>
   </section>
   <section class="stop" data-stop="writing" data-era="ice" aria-labelledby="h-writing">
