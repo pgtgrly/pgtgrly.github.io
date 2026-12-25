@@ -284,48 +284,75 @@ function paintAll(s) {
       X += W + 2;
     }
   });
-  s.add('cat', 250, 400, (x, w, h) => {
-    bg(x, w, h, '#f4e6c8');
-    x.fillStyle = '#d9402b';
-    x.beginPath();
-    x.arc(w / 2, 190, 104, 0, 7);
-    x.fill();
-    x.fillStyle = '#17151c';
-    x.beginPath();
-    x.moveTo(52, h + 6);
-    x.bezierCurveTo(40, 260, 92, 236, 84, 180);
-    x.lineTo(74, 96);
-    x.lineTo(112, 126);
-    x.lineTo(142, 126);
-    x.lineTo(178, 94);
-    x.lineTo(170, 182);
-    x.bezierCurveTo(164, 236, 214, 262, 202, h + 6);
-    x.fill();
-    for (const k of [102, 150]) {
-      x.fillStyle = '#f7d038';
-      x.beginPath();
-      x.ellipse(k, 166, 15, 17, 0, 0, 7);
-      x.fill();
-      x.fillStyle = '#17151c';
-      x.beginPath();
-      x.ellipse(k, 166, 4, 14, 0, 0, 7);
-      x.fill();
-    }
-    x.strokeStyle = '#f4e6c8';
-    x.lineWidth = 2.5;
-    for (const s of [-1, 1])
-      for (let i = 0; i < 3; i++) {
+  // the studio's dog, back with the ball
+  s.add('fetch', 250, 400, (x, w, h) => {
+    const IVORY = '#f6ead0',
+      SHADE = '#e2cfa8',
+      TEAL = '#0f6d72',
+      ORANGE = '#f2702a',
+      blob = (c, path) => {
+        x.fillStyle = c;
         x.beginPath();
-        x.moveTo(126 + s * 16, 196 + i * 5);
-        x.lineTo(126 + s * 64, 186 + i * 13);
-        x.stroke();
-      }
-    x.fillStyle = '#e88a8a';
+        path();
+        x.fill();
+      },
+      round = (c, X, Y, W, H, r) => blob(c, () => x.roundRect(X, Y, W, H, r)),
+      dot = (c, X, Y, r) => blob(c, () => x.arc(X, Y, r, 0, 7));
+    bg(x, w, h, '#23355c');
+    dot('#f4b43a', w / 2, 178, 112);
+    x.lineCap = 'round';
+    // its tail is a bent wire
+    x.strokeStyle = SHADE;
+    x.lineWidth = 8;
     x.beginPath();
-    x.moveTo(119, 188);
-    x.lineTo(133, 188);
-    x.lineTo(126, 197);
-    x.fill();
+    x.moveTo(190, 372);
+    x.quadraticCurveTo(236, 352, 214, 318);
+    x.quadraticCurveTo(204, 300, 226, 286);
+    x.stroke();
+    dot(IVORY, 226, 284, 9);
+    // sitting up, seen from the front
+    blob(IVORY, () => {
+      x.moveTo(40, h + 6);
+      x.bezierCurveTo(40, 318, 84, 296, 88, 212);
+      x.lineTo(162, 212);
+      x.bezierCurveTo(166, 296, 210, 318, 210, h + 6);
+    });
+    round(SHADE, 121, 330, 8, 76, 4);
+    round(TEAL, 176, 338, 9, 31, 2);
+    round(TEAL, 165, 349, 31, 9, 2);
+    round(ORANGE, 80, 240, 90, 19, 9);
+    dot('#ffd45e', 125, 264, 11);
+    // the bent aerial
+    x.strokeStyle = SHADE;
+    x.lineWidth = 7;
+    x.beginPath();
+    x.moveTo(125, 108);
+    x.lineTo(125, 84);
+    x.lineTo(143, 62);
+    x.stroke();
+    dot(ORANGE, 145, 58, 12);
+    round(IVORY, 56, 98, 138, 126, 40);
+    for (const s of [-1, 1])
+      blob(TEAL, () => {
+        x.moveTo(125 + s * 38, 97);
+        x.bezierCurveTo(125 + s * 92, 84, 125 + s * 108, 134, 125 + s * 92, 190);
+        x.bezierCurveTo(125 + s * 84, 210, 125 + s * 62, 200, 125 + s * 62, 172);
+        x.bezierCurveTo(125 + s * 62, 140, 125 + s * 56, 116, 125 + s * 38, 97);
+      });
+    round('#14262e', 77, 116, 96, 58, 20);
+    round('#eafff6', 97, 130, 13, 29, 6);
+    round('#eafff6', 140, 130, 13, 29, 6);
+    // the ball, held under the nose
+    dot('#e4452c', 125, 212, 29);
+    x.strokeStyle = '#ffe9c4';
+    x.lineWidth = 5;
+    for (const s of [-1, 1]) {
+      x.beginPath();
+      x.arc(125 + s * 34, 212, 23, s < 0 ? -0.9 : 2.24, s < 0 ? 0.9 : 4.04);
+      x.stroke();
+    }
+    round(SHADE, 84, 176, 82, 25, 12);
+    round('#14262e', 113, 173, 24, 14, 6);
   });
   s.add('mark', 256, 256, (x, w, h) => {
     bg(x, w, h, '#0c0d11');

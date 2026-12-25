@@ -152,7 +152,7 @@ export function* square(w, signs) {
       q ? K.shop : K.sign,
       q
         ? { uv: [-1, -1, 1, 1], seed: 70 + i, a: ((dw - 0.2) / 8) * 255, b: (4.45 / 8) * 255 }
-        : { seed: 1, a: signs.id[['pigeon', 'cup', 'cat'][Math.floor(i / 3)]], b: 9 },
+        : { seed: 1, a: signs.id[['pigeon', 'cup', 'fetch'][Math.floor(i / 3)]], b: 9 },
     );
     b.box(a, 0, -0.1, 0.2, 5, 0.4, '#7b5a22', K.metal, { no: 'u' });
   }
@@ -274,7 +274,7 @@ export function* square(w, signs) {
   y.blade(16, 6, 0.4, 'eat', 6, [24, 14, 4]);
   y.blade(42, 6, 0.4, 'bar', 5, [20, 6, 14]);
   y.poster(-22, 9, 0.6, 'hotdog', 15, 9.4, 15, 60, [1, 0.75, 0.35]);
-  y.poster(4, 8, 0.6, 'cat', 7, 11.2, 13, 34);
+  y.poster(4, 8, 0.6, 'fetch', 7, 11.2, 13, 34);
   b.to(WALL, 0, 0, -Math.PI / 2);
   y.blade(-14, 7, 0.4, 'jazz', 8, [6, 16, 28]);
   y.blade(24, 7, 0.4, 'hotel', 8, [26, 7, 5]);
