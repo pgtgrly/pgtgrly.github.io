@@ -655,4 +655,14 @@ html:not(.lit) .papers .all {
     --exits-side: 655px;
   }
 }
+/* a phone held sideways: under the buttons */
+@media (min-width: 35rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 38px;
+    --exits-side: 18px;
+  }
+  .lit .heard {
+    top: 4.6rem;
+  }
+}
 /* end */
