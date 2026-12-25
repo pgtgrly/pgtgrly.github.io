@@ -1,5 +1,6 @@
 /* Signs of a town: enamel, painted tin, paper and paste. */
 :root {
+  --aside-mark: currentColor;
   --bg: #efe3cb;
   --ink: #241c15;
   --link: #7d2a10;
