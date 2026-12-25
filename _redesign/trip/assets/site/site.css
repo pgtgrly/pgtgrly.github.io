@@ -519,4 +519,11 @@ html:not(.js) .inner .paper {
     --exits-side: 340px;
   }
 }
+/* a phone held sideways: on the wall under the right-hand panel */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 62px;
+    --exits-side: 14px;
+  }
+}
 /* end */
