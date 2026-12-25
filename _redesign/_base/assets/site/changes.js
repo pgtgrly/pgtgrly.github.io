@@ -13,7 +13,7 @@ const back = (frames) => [...frames].reverse();
 // moves with a mask need one number that a browser knows how to animate
 let canMask = false;
 try {
-  CSS.registerProperty({ name: '--k', syntax: '<percentage>', inherits: false, initialValue: '100%' });
+  CSS.registerProperty({ name: '--change-by', syntax: '<percentage>', inherits: false, initialValue: '100%' });
   canMask = true;
 } catch {
   canMask = typeof CSS !== 'undefined' && 'registerProperty' in CSS;
@@ -23,12 +23,12 @@ const masked = (mask, size = 'auto', ms = 520) => {
   const looks = { maskImage: mask, webkitMaskImage: mask, maskSize: size, webkitMaskSize: size };
   return {
     leave: () => [
-      { '--k': '100%', ...looks },
-      { '--k': '0%', ...looks },
+      { '--change-by': '100%', ...looks },
+      { '--change-by': '0%', ...looks },
     ],
     arrive: () => [
-      { '--k': '0%', ...looks },
-      { '--k': '100%', ...looks },
+      { '--change-by': '0%', ...looks },
+      { '--change-by': '100%', ...looks },
     ],
     ms,
     after: 0.75,
@@ -271,28 +271,28 @@ export const moves = {
     () => clip('inset(0 0 100% 0)', 'inset(0 0 0 0)'),
     { ms: 520, after: 0.9 },
   ),
-  slats: masked('repeating-linear-gradient(90deg,#000 0 var(--k),transparent var(--k) 100%)', '1.6rem 100%'),
+  slats: masked('repeating-linear-gradient(90deg,#000 0 var(--change-by),transparent var(--change-by) 100%)', '1.6rem 100%'),
   weave: masked(
-    'linear-gradient(90deg,#000 var(--k),transparent var(--k)),linear-gradient(0deg,#000 var(--k),transparent var(--k))',
+    'linear-gradient(90deg,#000 var(--change-by),transparent var(--change-by)),linear-gradient(0deg,#000 var(--change-by),transparent var(--change-by))',
     '.7rem .7rem',
     620,
   ),
   dots: masked(
-    'radial-gradient(circle,#000 calc(var(--k) * .74),transparent calc(var(--k) * .74 + 2%))',
+    'radial-gradient(circle,#000 calc(var(--change-by) * .74),transparent calc(var(--change-by) * .74 + 2%))',
     '.55rem .55rem',
   ),
   sand: masked(
-    'radial-gradient(circle at 30% 60%,#000 calc(var(--k) * .8),transparent calc(var(--k) * .95)),radial-gradient(circle at 75% 20%,#000 calc(var(--k) * .8),transparent calc(var(--k) * .95))',
+    'radial-gradient(circle at 30% 60%,#000 calc(var(--change-by) * .8),transparent calc(var(--change-by) * .95)),radial-gradient(circle at 75% 20%,#000 calc(var(--change-by) * .8),transparent calc(var(--change-by) * .95))',
     '5px 7px,7px 5px',
     700,
   ),
   rub: masked(
-    'repeating-linear-gradient(115deg,#000 0 var(--k),transparent calc(var(--k) + 6%) 100%)',
+    'repeating-linear-gradient(115deg,#000 0 var(--change-by),transparent calc(var(--change-by) + 6%) 100%)',
     '100% 1.1rem',
     640,
   ),
   sweep: masked(
-    'conic-gradient(from -90deg at 0% 100%,#000 calc(var(--k) * .26),transparent calc(var(--k) * .26 + .5%))',
+    'conic-gradient(from -90deg at 0% 100%,#000 calc(var(--change-by) * .26),transparent calc(var(--change-by) * .26 + .5%))',
   ),
   /* ---- things a machine does ---- */
   cut: both(
