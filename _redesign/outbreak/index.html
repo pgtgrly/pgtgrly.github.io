@@ -1,0 +1,87 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+{% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the words</a>
+{% include exits.html %}
+<div class="run">
+<div class="view">
+<canvas class="tube" aria-hidden="true"></canvas>
+
+<header class="stop hello" data-stop="name">
+  <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{% assign parts = t.name | split: ' ' %}{% for part in parts %}<b>{{ part }}</b> {% endfor %}</span></h1>
+  <div class="win paper" data-tint="plum" data-only="tall">
+    <p class="bio">{{ t.bio }}</p>
+    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  </div>
+</header>
+
+<main id="work">
+  <section class="stop job" data-stop="job" aria-labelledby="h-j">
+    <div class="win find" data-tint="blue">
+      <p class="bar painted" aria-hidden="true">Find</p>
+      <h2 id="h-j">{{ t.job }}</h2>
+      <p class="seek" aria-hidden="true"><span class="for"></span></p>
+      <p class="press"><button class="btn" type="button" data-close>Close a window</button></p>
+    </div>
+  </section>
+
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="player" aria-hidden="true"></div>
+    <div class="win list" data-tint="violet">
+      <h2 class="bar" id="h-t">Talks</h2>
+      <p>{{ t.talking }}</p>
+      <ul>{% for k in t.talks limit: 4 %}<li><a href="{{ k.url }}" data-talk="{{ forloop.index0 }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+    </div>
+  </section>
+
+  <section class="stop files" data-stop="writing" aria-labelledby="h-w">
+    <ol>{% for q in site.posts limit: 5 %}<li class="win file" data-tint="green"><p class="bar">{{ q.date | date: "%B %Y" }}</p><a href="{{ q.url }}">{{ q.title }}</a></li>{% endfor %}</ol>
+    <div class="win all" data-tint="green"><h2 class="bar" id="h-w">Writing</h2><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </section>
+
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="win house" data-tint="orange">
+      <h2 class="bar" id="h-s">{{ t.studio.name }}</h2>
+      <p class="lede">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    </div>
+    <div class="picture" aria-hidden="true"></div>
+    {% if game %}<div class="win games" data-tint="plum">
+      {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+    </div>{% endif %}
+    {% if game %}<p class="win fire" data-tint="orange" data-stays data-featured><button class="btn" type="button" data-bomb>Set it off</button></p>{% endif %}
+  </section>
+</main>
+
+<footer class="stop end" data-stop="end">
+  <h2 class="label">Find me</h2>
+  <ul class="sign">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+  <p class="out"><button class="key" type="button" data-out>Let it out again</button></p>
+</footer>
+</div>
+</div>
+<div class="chin">
+  <p class="aside look strip">It’s only a picture of a computer. Nothing here touches yours.</p>
+  <button class="key" type="button" data-clean aria-pressed="false">Clean it up</button>
+  <button class="key" type="button" data-sound aria-pressed="false">Sound on</button>
+</div>
+{%- assign firms = 'Google,AWS,Amazon,Apple,iPhone,App Store,Microsoft,GitHub,LinkedIn' | split: ',' -%}
+{%- capture lines -%}{{ t.name }}|{{ t.bio }}|{{ t.job }}|{{ t.studio.name }}|{{ t.studio.line | join: ' ' }}|{{ t.studio.about }}|{{ t.talking }}{% for k in t.talks %}|{{ k.short }}|{{ k.place }}{% endfor %}{% for p in site.posts limit: 5 %}|{{ p.title }}{% endfor %}{% for a in apps %}|{{ a.name }}{% endfor %}|{{ t.say.blog }}|{{ t.say.resume }}{%- endcapture -%}
+{%- assign lines = lines | split: '|' -%}{%- assign said = '' | split: '' -%}
+{%- for line in lines -%}{%- assign free = true -%}{%- for firm in firms -%}{%- if line contains firm -%}{%- assign free = false -%}{%- endif -%}{%- endfor -%}{%- if free -%}{%- assign said = said | push: line -%}{%- endif -%}{%- endfor %}
+<script type="application/json" id="sayings">{{ said | jsonify }}</script>
+<script type="module" src="/assets/site/kit/start.js"></script>
+</body>
+</html>

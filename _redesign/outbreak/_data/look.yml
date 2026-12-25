@@ -1,0 +1,9 @@
+title: "Window trouble"
+says: "An old computer on a desk whose windows have got loose, and they write my name with their own trails." # both are for the page with all the versions
+kit: true
+theme_color: "#120d22"
+og_alt: "An old beige computer on a dark desk beside a lit lamp. On its curved screen, thousands of small overlapping windows sweep round to write PRANAV GARG."
+pair: 86 # which of the game’s word pairs it shows
+type: [sickbay-400.woff2, sickbay-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+apps: type # how the words of one app give way to the next; the picture changes in studio.js
+modules: [kit/three.min, scene, screen, tube, room, machine, matter, jar, stand, panels, hand, loose, pen, hues, glsl, sheet, crew, tiny, desktops, name, find, talks, files, studio, painter, end, clean, tune, faces, words, apps, marks, changes, kit/look, kit/shape, kit/geo, kit/studio, kit/strokes, sound/sound, sound/voices, sound/score, sound/theory] # asked for early, so that the scene starts sooner
