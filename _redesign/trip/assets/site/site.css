@@ -1,5 +1,6 @@
 /* A sunlit room; the words sit in steady poster shapes in front of it and never move. */
 :root {
+  --aside-mark: #f2b35a;
   --bg: #f1e7cf;
   --ink: #2c100b;
   --link: #97300c;
