@@ -266,6 +266,8 @@ export class Trolley {
   napkins() {
     const n = tiles.length;
     this.cloths = [];
+    this.order = tiles.map((t) => t.i);
+    this.open = false; // are the late ones here?
     if (!n) return;
     const wide = Math.min(0.132, (LONG - 0.08) / n);
     const high = Math.min(0.2, wide * 1.5);
@@ -326,8 +328,6 @@ export class Trolley {
       return { one, tile, x: 0, to: 0, y: 0, air: 0, from: 0 };
     });
     this.step1 = step;
-    this.order = tiles.map((t) => t.i);
-    this.open = false; // are the late ones here?
     this.line(true);
   }
   // where each one belongs, in the order they stand in now
