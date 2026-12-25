@@ -3,7 +3,11 @@ import { state } from './state.js';
 import { clamp, mix, smooth } from './tube.js';
 import { lens } from './glass.js';
 import { STOPS, HOLD } from './loading.js';
-import { pl, tall, look, K } from './stage.js';
+import { pl, tall, two, look, K } from './stage.js';
+
+// between which heights the name hangs, at the top of the page and at its end, where the words need more room
+const FIRST = { phone: [0.07, 0.57], two: [0.062, 0.768], one: [0.1, 0.66] },
+  LAST = { phone: [0.1, 0.62], two: [0.07, 0.62], one: [0.1, 0.66] };
 
 /* where to look */
 const focusOf = (t) => {
@@ -46,25 +50,26 @@ export const views = () => {
       ? Math.min(state.w / 8.6, (state.h * band) / 10.7)
       : Math.min((state.h * band) / 10.7, state.w / 15),
     T = state.h / U,
-    all = {
+    // the whole name, as large as it goes between two heights on the page
+    whole = ([top, low]) => ({
       x: (pl.x0 + pl.x1) / 2,
       y: (pl.y0 + pl.y1) / 2,
-      tall: (pl.x1 - pl.x0) / (tall ? 0.955 : 0.94) / a,
-      ay: tall ? 0.28 : 0.24,
+      tall: Math.max((pl.x1 - pl.x0) / (tall ? 0.955 : 0.94) / a, (pl.y1 - pl.y0) / (low - top)),
+      ay: 1 - top - low,
       flat: 1,
-    },
-    at = (x, y = 0) => ({ x, y: y + 4, tall: T, ay: 1 - band - 0.012, flat: 0 });
-  return tall
-    ? [all, at(mid(1) - 0.2), at(mid(2)), at(mid(4)), at(mid(6), L[6].y), at(mid(8), L[8].y), all]
-    : [
-        all,
-        at((L[0].x + L[1].x + L[1].w) / 2 + 1.5),
-        at(mid(2)),
-        at(mid(4)),
-        { ...at(mid(6) + 0.25, -1.75), tall: T / 1.42 },
-        at((mid(7) + mid(8)) / 2),
-        all,
-      ];
+    }),
+    shape = tall ? 'phone' : two ? 'two' : 'one',
+    at = (x, y) => ({ x, y: y + 4, tall: T, ay: 1 - band - 0.012, flat: 0 }),
+    inside = tall
+      ? [at(mid(1) - 0.2, 0), at(mid(2), 0), at(mid(4), 0), at(mid(6), L[6].y), at(mid(8), L[8].y)]
+      : [
+          at((L[0].x + L[1].x + L[1].w) / 2 + 1.5, 0),
+          at(mid(2), 0),
+          at(mid(4), 0),
+          { ...at(mid(6) + 0.25, L[6].y - 1.75), tall: T / 1.42 },
+          at((mid(7) + mid(8)) / 2, L[8].y),
+        ];
+  return [whole(FIRST[shape]), ...inside, whole(LAST[shape])];
 };
 function view(q) {
   const V = views();
@@ -95,7 +100,7 @@ function view(q) {
     v.y = mix(close.y, far.y, s);
   }
   const o = V[0],
-    b_ = tall ? smooth(0.548, 0.564, q) * (1 - smooth(0.584, 0.604, q)) : 0;
+    b_ = two ? smooth(0.548, 0.564, q) * (1 - smooth(0.584, 0.604, q)) : 0;
   const R = {
     x: mix(v.x, f[0], dive),
     y: mix(v.y, f[1] + 0.1, dive),
@@ -115,7 +120,7 @@ function view(q) {
   return R;
 }
 export function aim() {
-  const v = look.view ? { ...views()[0], ...look.view } : view(state.p),
+  const v = look.view ? { ...views()[0], ...look.view } : view(state.at),
     z = look.z,
     L0 = lens({ ...v, pitch: mix(0.115, 0.03, v.flat), yaw: 0 }, state.w, state.h);
   if (z > 1.001) {

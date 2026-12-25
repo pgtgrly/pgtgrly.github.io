@@ -25,7 +25,8 @@ export let pl,
   folk,
   show,
   out,
-  tall = null,
+  tall = null, // is the window a phone’s?
+  two = null, // is the name on two lines?
   look = { on: 0, x: 0, y: 0, z: 1 },
   sizeAt = 0;
 try {
@@ -52,13 +53,15 @@ W.scare = (x, y) => {
 export const K = [0, ...SPAN.slice(1).map(([a], i) => (a + SPAN[i][1]) / 2)],
   pal = new Float32Array(AIR.flat(2));
 export let rate;
+const WIDE = 2.1; // from this shape on, one line is as large as two
 
 // everything that depends on whether the name is written on one line or two
 export function make() {
-  const t = innerWidth / innerHeight < 1;
-  if (t === tall) return;
-  tall = t;
-  pl = plan(tall);
+  const a = innerWidth / innerHeight;
+  tall = a < 1;
+  if (two === a < WIDE) return;
+  two = a < WIDE;
+  pl = plan(two);
   cells = storeys(pl);
   W.talks = [];
   W.posts = [];

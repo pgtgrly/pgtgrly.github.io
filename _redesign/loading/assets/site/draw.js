@@ -2,9 +2,11 @@
 import { state } from './state.js';
 import { mix, smooth } from './tube.js';
 import { pen, blank } from './things.js';
-import { fixed, still, G, W, pl, folk, out, tall, look, sizeAt, K, pal, rate } from './stage.js';
+import { fixed, still, G, W, pl, folk, out, two, look, sizeAt, K, pal, rate } from './stage.js';
 import { aim } from './places.js';
 import { PAGE } from './text.js';
+
+const NEVER = -400; // below everything: nothing is cut off
 
 /* one picture */
 export const taps4 = new Float32Array(24),
@@ -118,9 +120,9 @@ export function draw(dt) {
     taps: taps4,
     sway: [look.x, look.y],
     hand: hand4,
-    cut: tall
-      ? mix(mix(-1.15, -24, smooth(0.553, 0.572, state.p)), -60, smooth(0.25, 0.75, state.cam.flat))
-      : -60,
+    cut: two
+      ? mix(mix(-1.15, -24, smooth(0.553, 0.572, state.at)), NEVER, smooth(0.25, 0.75, state.cam.flat))
+      : NEVER,
     out: out.buf,
     outN,
     away,

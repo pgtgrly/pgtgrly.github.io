@@ -482,7 +482,8 @@ void main(){ vec3 rd=ray(uv); vec2 p=(uEye-rd*uEye.z/rd.z).xy; vec2 rip=vec2(0.)
   vec4 g=tube(p); float q=far_(p); int k=age(g.z); float s=(uP+.0005*sin(uT*2.1+p.x*3.)-g.z)*uRate[k]; float full=smoothstep(0.,.02+uPxl,s),near_=exp(-max(s,0.)*1.5)*full; vec3 lo=pal[k*4+2],md=pal[k*4+1],hi=pal[k*4];
   // the paper: what the tube keeps back and what it lets through, spread softly. Down to the right lies its shadow, with the bright line glass always makes
   vec4 sh=soft(p+vec2(-.50,.70),.46),gw=soft(p+vec2(-.12,.2),1.7); float cv=sh.a,hq=far_(p+vec2(-.50,.70)); vec3 pg=uPage*(1.-.020*dot(uv-.5,uv-.5)*4.); vec3 lit=cv>.004?sh.rgb/cv:vec3(1.); pg*=mix(vec3(1.),lit*(1.-.30*cv),min(1.,cv*1.25)); pg*=1.+(.20+.10*smoothstep(.98,.6,min(lit.r,min(lit.g,lit.b))))*exp(-hq*hq*7.)*smoothstep(.35,.8,cv); if(gw.a>.004){ vec3 gl=gw.rgb/gw.a; pg*=mix(vec3(1.),gl,min(.40,gw.a*.62)); } pg*=1.-.20*exp(-max(q-1.,0.)*9.);
-  float aa=uPxl/g.w*1.1; float in_=1.-smoothstep(1.-aa,1.+aa*.4,q); vec3 c=pg; if(in_>0.){ float Q=min(q,1.),nz=sqrt(max(0.,1.-Q*Q)); vec3 n=vec3(g.xy/max(length(g.xy),1e-4)*Q,nz); n=normalize(n+vec3(rip*.35,0.)); vec2 dir=n.xy/max(length(n.xy),1e-4); float ww=clamp(uPxl/g.w,0.,.5);
+  float aa=uPxl/g.w*1.1; float in_=q>1.5?0.:1.-smoothstep(1.-aa,1.+aa*.4,q); // far from the glass, halfway between two tubes, g.w means nothing
+  vec3 c=pg; if(in_>0.){ float Q=min(q,1.),nz=sqrt(max(0.,1.-Q*Q)); vec3 n=vec3(g.xy/max(length(g.xy),1e-4)*Q,nz); n=normalize(n+vec3(rip*.35,0.)); vec2 dir=n.xy/max(length(n.xy),1e-4); float ww=clamp(uPxl/g.w,0.,.5);
     // empty: white seen through a clear wall, dark where the wall turns away
     float wall=smoothstep(.80-ww,.86+ww*.5,Q),side=dot(dir,vec2(.58,-.81)); float e=1.-.035-.075*Q*Q; e*=mix(1.,.84,wall); e*=1.-.86*smoothstep(.905-ww,.985,Q); e*=1.-.62*exp(-pow((Q-.835)/(.020+ww*.6),2.)); e*=1.-.13*smoothstep(.05,.8,side*Q)*(1.-wall); e+=.16*exp(-pow((Q-.74)/(.05+ww),2.))*smoothstep(.0,1.,side); e+=.12*exp(-pow((Q-.89)/(.02+ww*.5),2.)); vec3 emp=mix(uPage,pg,.22)*e*mix(vec3(1.),vec3(.84,.95,.94),wall*.75+.25*Q)*(1.02+.07*(1.-Q*Q));
     // full: the world, magnified by its own round window
@@ -713,7 +714,8 @@ export class Glass {
       }
       this.use(this.P.bake, {
         uBox: this.box,
-        uQ: L.k ? [L.x - 7, L.y - 5, L.x + L.w + 7, L.y + 13.5] : [B[0], L.y - 5, L.x + L.w + 7, L.y + 13.5],
+        // the tube on the left of the first letter and the one between two lines reach further than the letters do
+        uQ: [L.k ? L.x - 7 : B[0], L.y - 5, pl.two && L.k === 6 ? B[2] : L.x + L.w + 7, L.y + 13.5],
         S,
         I,
         N: all,

@@ -1,20 +1,26 @@
 // The page is a loading bar and the scroll is its clock: one step of time, and how the page keeps up with it.
 import { state } from './state.js';
 import { clamp, smooth } from './tube.js';
-import { root, $, $$, Q, STOPS } from './loading.js';
+import { root, $, $$, Q, STOPS, STUCK } from './loading.js';
 import { canvas, fixed, still, G, W, stops, bell, pl, folk, show, out, look } from './stage.js';
 import { draw } from './draw.js';
 import { text, raw, ledges, room, fit } from './text.js';
 import { held, point, tap, DO, goTo } from './hands.js';
 
+const TOP = 0.012, // as long as one is this near the top, the bar is stuck
+  RUSH = 1.15; // how much of the tube fills or empties in a second when it starts again
 let idle = 0;
 export function tick(dt) {
   state.now += dt;
   const t = clamp(raw());
   const goal = still ? STOPS.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a)) : t;
-  idle = t > 0 ? 0 : idle + dt;
-  const g2 = goal + (fixed || still || idle < 2.5 ? 0 : 0.0165 * smooth(0, 1, Math.sin((idle - 2.5) * 0.55)));
-  state.p = fixed || still ? goal : state.p + (g2 - state.p) * (1 - Math.exp(-dt * (idle ? 2.4 : 7)));
+  state.at = fixed || still ? goal : state.at + (goal - state.at) * (1 - Math.exp(-dt * 7));
+  // stuck, it creeps on a little and slips back
+  const top = state.at < TOP;
+  idle = top ? idle + dt : 0;
+  const full = top ? STUCK + (fixed || still ? 0 : 0.007 * smooth(-0.2, 1, Math.sin(idle * 0.7))) : state.at,
+    gap = full - state.p;
+  state.p = fixed || still || Math.abs(gap) < RUSH * dt ? full : state.p + Math.sign(gap) * RUSH * dt;
   const e = 1 - Math.exp(-dt * 5);
   look.x += (look.tx || 0) * e - look.x * e;
   look.y += (look.ty || 0) * e - look.y * e;
@@ -116,7 +122,8 @@ if (location.hash && !fixed) {
   const i = stops.findIndex((s) => '#' + s.id === location.hash);
   if (i > 0) goTo(i, false);
 }
-state.p = still && !fixed ? state.p : clamp(raw());
+state.at = clamp(raw());
+state.p = state.at < TOP ? STUCK : state.at;
 const run = (n) => {
   for (let i = 0; i < n; i++) tick(0.05);
   draw(0.6);
@@ -192,6 +199,8 @@ if (fixed) {
   );
 } else {
   run(20);
+  if (state.at < TOP) state.p = 0; // and there it goes
+  draw(0.6);
   root.classList.add('lit');
   const wake = () => {
     cancelAnimationFrame(asked);

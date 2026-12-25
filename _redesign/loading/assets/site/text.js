@@ -14,9 +14,9 @@ export const text = () => {
   root.classList.toggle('deep', !!state.cam && state.cam.flat < 0.3);
   let best = -1;
   words.forEach((e, i) => {
-    const d = Math.abs(state.p - STOPS[i]),
+    const d = Math.abs(state.at - STOPS[i]),
       a = reduced || still ? +(d < 0.02) : 1 - smooth(HOLD * 0.62, HOLD, d),
-      v = i === 6 ? smooth(0.982, 0.992, state.p) : i ? a : 1 - smooth(0.017, 0.03, state.p);
+      v = i === 6 ? smooth(0.982, 0.992, state.at) : i ? a : 1 - smooth(0.017, 0.03, state.at);
     if (v > 0.4) best = i;
     const o = v.toFixed(2);
     if (e.dataset.o !== o) {
@@ -28,8 +28,8 @@ export const text = () => {
   if (best !== shown) {
     shown = best;
   }
-  root.classList.toggle('away', state.p > 0.022);
-  const c = Math.round(clamp(raw()) * 100) + '%';
+  root.classList.toggle('away', state.at > 0.022);
+  const c = Math.round(state.p * 100) + '%';
   if (count.textContent !== c) count.textContent = c;
   for (const e of mini) {
     const k = clamp((state.p - e.a) / (e.b - e.a)),

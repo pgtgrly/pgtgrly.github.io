@@ -96,7 +96,7 @@ const lift0 = (e) => {
   root.classList.toggle('near', state.closer);
   if (e.type === 'pointerup' && !d.used && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9) {
     const q = onPage(state.cam, (e.clientX / state.w) * 2 - 1, 1 - (e.clientY / state.h) * 2);
-    if (!tap(...q) && state.p < 0.01)
+    if (!tap(...q) && state.at < 0.01)
       scrollBy({ top: innerHeight * 0.9, behavior: still ? 'auto' : 'smooth' });
   }
   if (e.pointerType !== 'mouse') look.over = false;

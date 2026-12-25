@@ -295,6 +295,22 @@ button {
 .mini a:is(:hover, :focus-visible) {
   line-height: 0;
 }
+/* the name on two lines, as large as the window allows. places.js draws it in the same place */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 21/10) {
+  .js .front .tube.wide {
+    display: none;
+  }
+  .js .front .tube.tall {
+    display: block;
+  }
+  .js .name0 {
+    top: 41.5svh;
+    width: min(95vw, 155svh);
+  }
+  .js #name .words {
+    align-items: end;
+  }
+}
 @media (max-aspect-ratio: 1/1) {
   .tube.wide {
     display: none;
@@ -328,6 +344,14 @@ button {
   .js #studio .links {
     gap: 0 1.4em;
   }
+  /* the fuse goes beside the arrows, not under them */
+  .js #studio [data-featured] {
+    width: fit-content;
+    margin: -2.15em 0 0 auto;
+  }
+  .js #studio .words:has(.apps-nav button:nth-of-type(9)) [data-featured] {
+    margin: 0.5em 0 0; /* unless the row of apps is long */
+  }
   .words h3 {
     font-size: 1.35em;
   }
@@ -343,6 +367,7 @@ button {
     justify-self: center;
   }
   .js .name0 {
+    top: 32svh;
     width: 95vw;
   }
   .list li + li {

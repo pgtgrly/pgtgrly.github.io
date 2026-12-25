@@ -2,7 +2,8 @@
 export const state = {
   pin: null,
   now: 40,
-  p: 0,
+  at: 0, // how far down the page
+  p: 0, // how full the tube is: the same, but for the top of the page
   w: 0,
   h: 0,
   cam: undefined,

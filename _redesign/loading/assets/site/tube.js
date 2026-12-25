@@ -181,7 +181,7 @@ export const NAME = 'PRANAVGARg',
   FLOOR = -0.55,
   STEP = 2;
 
-export function plan(tall) {
+export function plan(two) {
   const L = [],
     links = [];
   let x = 0,
@@ -190,7 +190,7 @@ export function plan(tall) {
   [...NAME].forEach((c, k) => {
     const S = SHAPE[c];
     if (k === 6) {
-      if (tall) {
+      if (two) {
         x = 5.2;
         y = -12.6;
       } else x += 2.7;
@@ -246,7 +246,7 @@ export function plan(tall) {
   for (let k = 1; k < 10; k++) {
     const a = L[k - 1],
       b = L[k];
-    if (tall && k === 6)
+    if (two && k === 6)
       thin(
         k,
         [
@@ -279,7 +279,7 @@ export function plan(tall) {
   const last = L[9].strokes[1].P,
     end = last[last.length - 1];
   return {
-    tall,
+    two,
     L,
     links,
     end,
