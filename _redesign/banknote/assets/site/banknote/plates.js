@@ -50,8 +50,11 @@ export function front(W, H, small, seed) {
   const w = W / 2,
     h = H / 2;
   if (small) {
-    const cap = Math.min(W * 0.235, H * 0.125),
-      y = h - 92 - cap - 12;
+    const cap = Math.min(W * 0.235, H * 0.11),
+      y = h - 104 - cap - 12,
+      u = Math.min(1, (H - 310) / 510), // on a short phone the animal is smaller, or it would hide the name
+      at = y - cap * 1.8 - 90 * u,
+      A = (a, b, z) => V(a * u, at + (b + 29) * u, z);
     return {
       lines: ['PRANAV', 'GARG'],
       width: W * 0.8,
@@ -63,71 +66,71 @@ export function front(W, H, small, seed) {
       fat: 0.8,
       deep: 11,
       octo: {
-        k: (W / 378) * 0.74,
-        at: V(8, -H * 0.035, 6),
+        k: (W / 378) * 0.74 * u,
+        at: V(8 * u, at, 6),
         lean: -0.18,
         side: [1, -1, -1, 1, -1, -1, 1, 1],
         r0: [25, 23, 25, 25, 23, 26, 26, 26],
         arms: [
           [
-            V(-14, -88, 0),
-            V(-90, -78, 12),
-            V(-140, -10, 22),
-            V(-w + 52, 70, 26),
-            V(-w + 40, 130, 28),
-            V(-w + 66, 160, 28),
-            V(-w + 86, 138, 28),
-            V(-w + 72, 120, 28),
+            A(-14, -88, 0),
+            A(-90, -78, 12),
+            A(-140, -10, 22),
+            V(-w + 52, at + (70 + 29) * u, 26),
+            V(-w + 40, at + (130 + 29) * u, 28),
+            V(-w + 66, at + (160 + 29) * u, 28),
+            V(-w + 86, at + (138 + 29) * u, 28),
+            V(-w + 72, at + (120 + 29) * u, 28),
           ],
           [
-            V(-6, -60, -20),
-            V(-70, 40, -40),
-            V(-86, 120, -45),
+            A(-6, -60, -20),
+            A(-70, 40, -40),
+            A(-86, 120, -45),
             V(-50, y - cap * 0.66, -40),
-            V(-30, y + 6, 20),
-            V(-54, y + 16, 32),
-            V(-62, y - 2, 32),
+            V(-30, y + 6 * u, 20),
+            V(-54, y + 16 * u, 32),
+            V(-62, y - 2 * u, 32),
           ],
           [
-            V(20, -60, -20),
-            V(110, 30, -40),
-            V(120, 110, -45),
+            A(20, -60, -20),
+            A(110, 30, -40),
+            A(120, 110, -45),
             V(94, y - cap * 0.7, -40),
-            V(100, y + 4, 20),
-            V(128, y + 14, 32),
-            V(136, y - 6, 32),
+            V(100, y + 4 * u, 20),
+            V(128, y + 14 * u, 32),
+            V(136, y - 6 * u, 32),
           ],
           [
-            V(26, -88, 0),
-            V(100, -86, 12),
-            V(150, -20, 22),
-            V(w - 44, 40, 26),
-            V(w - 36, 104, 28),
-            V(w - 62, 134, 28),
-            V(w - 80, 112, 28),
-            V(w - 64, 96, 28),
+            A(26, -88, 0),
+            A(100, -86, 12),
+            A(150, -20, 22),
+            V(w - 44, at + (40 + 29) * u, 26),
+            V(w - 36, at + (104 + 29) * u, 28),
+            V(w - 62, at + (134 + 29) * u, 28),
+            V(w - 80, at + (112 + 29) * u, 28),
+            V(w - 64, at + (96 + 29) * u, 28),
           ],
           [
-            V(20, -92, 10),
-            V(96, -130, 24),
-            V(150, -112, 26),
-            V(168, -70, 26),
-            V(148, -48, 26),
-            V(130, -64, 26),
+            A(20, -92, 10),
+            A(96, -130, 24),
+            A(150, -112, 26),
+            A(168, -70, 26),
+            A(148, -48, 26),
+            A(130, -64, 26),
           ],
           [
-            V(-10, -92, 10),
-            V(-90, -132, 24),
-            V(-150, -118, 26),
-            V(-166, -74, 26),
-            V(-144, -54, 26),
-            V(-128, -72, 26),
+            A(-10, -92, 10),
+            A(-90, -132, 24),
+            A(-150, -118, 26),
+            A(-166, -74, 26),
+            A(-144, -54, 26),
+            A(-128, -72, 26),
           ],
-          [V(-4, -92, 14), V(-34, -146, 28), V(-90, -168, 28), V(-128, -150, 28), V(-112, -130, 28)],
-          [V(14, -92, 14), V(44, -148, 28), V(98, -170, 28), V(130, -152, 28), V(116, -134, 28)],
+          [A(-4, -92, 14), A(-34, -146, 28), A(-90, -168, 28), A(-128, -150, 28), A(-112, -130, 28)],
+          [A(14, -92, 14), A(44, -148, 28), A(98, -170, 28), A(130, -152, 28), A(116, -134, 28)],
         ],
       },
-      scarab: V(w - 66, -h + 208, 0.4),
+      scarab: V(w - 62, -h + Math.max(222, H * 0.275), 0.4),
       strip: V(w - 9999, 0, 0, 0),
       quiet: [V(0, -h + 146, w - 50, 74)],
       lace: [
@@ -254,34 +257,40 @@ export function front(W, H, small, seed) {
   };
 }
 
-export function studio(W, H, small, seed) {
-  const u = small ? W / 378 : H / 760,
-    R = small ? W * 0.262 : H * 0.232,
-    a = small ? W * 0.118 : Math.min(H * 0.108, W * 0.068);
-  const cx = small ? -W * 0.02 : -W * 0.225,
-    wx = small ? -W * 0.072 : -W * 0.262,
-    wy = small ? H * 0.108 : -H * 0.235;
+// n: how many wheels the machine has
+export function studio(W, H, small, seed, n = 5) {
+  const long = 5 / Math.max(5, n);
+  // on a phone the picture takes what the words leave of the height
+  const w = small ? Math.min(W, (H * 0.475 - 80) / 0.84) : W;
+  const a = small ? w * 0.1 * long : Math.min(H * 0.108, W * 0.062 * long);
+  const [bx, by, R] = small
+    ? [-w * 0.2, H / 2 - 36 - w * 0.225, w * 0.225]
+    : [-W * 0.3, H * 0.175, Math.min(H * 0.225, W * 0.135)];
+  const wide = a * (n * 1.02 + 2.44); // with its frame and its plate
+  const wx = (small ? -w * 0.01 : -W * 0.205) - a * 0.76;
+  const wy = small ? by - R - w * 0.03 - a * 1.14 : -H * 0.235;
+  const roof = wy + a * 1.14;
+  const s = small ? w * 0.15 : Math.min(H * 0.165, W * 0.1);
+  const ends = wx + (a * (n * 1.02 + 0.02)) / 2;
+  const [x2, y2, r2] = small ? [W * 0.1, -H * 0.22, W * 0.6] : [W * 0.27, -H * 0.06, H * 0.52];
   return {
-    mark: V(cx, small ? H * 0.315 : H * 0.175, R),
+    mark: V(bx, by, R),
     wheels: V(wx, wy, a),
-    fizz: V(wx + a * 3.52, wy - a * 1.02, a * 1.24),
-    k: u,
-    split: V(wy + a * 1.1, wy + a * 1.5),
-    quiet: small ? [V(0, -H * 0.235, W * 0.5, H * 0.215)] : [V(W * 0.245, H * 0.02, W * 0.19, H * 0.4)],
-    sets: [0, 1, 2, 3, 4].map((n) => [
-      ...rosette(cx, small ? H * 0.315 : H * 0.175, R * (small ? 1.9 : 2.1), seed + 40 + n * 17, {
+    wide,
+    botch: V(bx + R + s * 0.62, roof, s),
+    dog: a * 1.28,
+    coin: a * 1.2,
+    split: V(roof - a * 0.06, roof - a * 0.02),
+    side: V(ends + a * 0.2, wx),
+    quiet: small ? [V(0, -H * 0.2, W * 0.5, H * 0.25)] : [V(W * 0.245, H * 0.02, W * 0.19, H * 0.4)],
+    sets: [0, 1, 2, 3, 4].map((k) => [
+      ...rosette(bx, by, R * (small ? 1.9 : 2.1), seed + 40 + k * 17, {
         rings: small ? 4 : 5,
         hole: 0.3,
         a: 0.95,
         w: 1.1,
       }),
-      ...rosette(
-        small ? W * 0.1 : W * 0.27,
-        small ? -H * 0.22 : -H * 0.06,
-        small ? W * 0.6 : H * 0.52,
-        seed + 71 + n * 13,
-        { rings: 4, hole: 0.1, a: 0.6 },
-      ),
+      ...rosette(x2, y2, r2, seed + 71 + k * 13, { rings: 4, hole: 0.1, a: 0.6 }),
     ]),
   };
 }
@@ -313,11 +322,12 @@ export function tiny(W, H, small, seed) {
   };
 }
 export function last(W, H, small, seed) {
+  const u = Math.min(W / 378, (H - 215) / 610);
   return {
-    press: small ? V(0, H * 0.165, (W / 378) * 0.62) : V(-W * 0.225, -H * 0.01, (H / 760) * 1.02),
+    press: small ? V(0, H / 2 - 34 - 226 * u, u * 0.62) : V(-W * 0.225, -H * 0.01, (H / 760) * 1.02),
     quiet: small ? [V(0, -H * 0.25, W * 0.5, H * 0.17)] : [V(W * 0.27, 0, W * 0.19, H * 0.34)],
     lace: [
-      ...rosette(small ? 0 : -W * 0.225, small ? H * 0.17 : 0, small ? W * 0.55 : H * 0.52, seed + 81, {
+      ...rosette(small ? 0 : -W * 0.225, small ? H / 2 - 230 * u : 0, small ? 208 * u : H * 0.52, seed + 81, {
         rings: 5,
         hole: 0.1,
         a: 0.9,

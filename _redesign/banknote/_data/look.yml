@@ -4,7 +4,6 @@ kit: true
 early: js
 theme_color: "#16241e"
 og_alt: "An engraved note that fills the picture. PRANAV GARG is cut in large chiselled letters, and an octopus made of fine lines reaches its arms round them, over lace that runs from sea green to red."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 10
 apps: sweep # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
-type: [old-standard-tt-400.woff2, old-standard-tt-700.woff2, bodoni-moda.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+type: [plate-proof-400.woff2, plate-proof-700.woff2, plate-proof-open.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

@@ -13,7 +13,7 @@ export function setting(el) {
     r = document.createRange();
   for (const e of el.querySelectorAll('.go a, .go button')) {
     const s = getComputedStyle(e);
-    if (s.display === 'none' || !e.offsetParent) continue;
+    if (s.display === 'none' || !e.offsetParent || e.closest('[inert]')) continue;
     out.push({
       box: box(e, base),
       fill: s.backgroundColor,
@@ -25,7 +25,7 @@ export function setting(el) {
     const n = walk.currentNode,
       p = n.parentElement,
       text = n.nodeValue;
-    if (!text.trim() || p.closest('.vh, h1') || !p.offsetParent) continue;
+    if (!text.trim() || p.closest('.vh, h1, [inert]') || !p.offsetParent) continue; // an app that is not shown is inert
     const s = getComputedStyle(p),
       font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`,
       under = p.closest('a') && !p.closest('.go, .top') ? 1 : 0;

@@ -1,25 +1,22 @@
-/* This design's own type. The licences are beside the files. */
+/* This design's own type, drawn by _src/face: letters as they are cut in copper, with a swelling stroke and thin feet. The cut for titles is open, and shaded with ruled lines that get heavier towards the foot. */
 @font-face {
-  font-family: 'Old Standard TT';
-  src: url('/assets/site/type/old-standard-tt-400.woff2') format('woff2');
+  font-family: 'Plate Proof';
+  src: url('/assets/site/type/plate-proof-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  size-adjust: 106%;
 }
 @font-face {
-  font-family: 'Old Standard TT';
-  src: url('/assets/site/type/old-standard-tt-700.woff2') format('woff2');
+  font-family: 'Plate Proof';
+  src: url('/assets/site/type/plate-proof-700.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  size-adjust: 106%;
 }
 @font-face {
-  font-family: 'Bodoni Moda';
-  src: url('/assets/site/type/bodoni-moda.woff2') format('woff2');
-  font-weight: 400 900;
+  font-family: 'Plate Proof Open';
+  src: url('/assets/site/type/plate-proof-open.woff2') format('woff2');
+  font-weight: 100 900; /* one weight for everything, so browsers do not fake a bold */
   font-style: normal;
   font-display: swap;
-  size-adjust: 105%;
 }

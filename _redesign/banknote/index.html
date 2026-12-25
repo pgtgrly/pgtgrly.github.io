@@ -7,7 +7,9 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <link rel="modulepreload" href="/assets/site/scene.js">
-{% assign parts = 'gl,cut,burin,sheet,forms,plates,scenes,type,sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="/assets/site/banknote/{{ f }}.js">
+{% assign parts = 'words,apps,faces,marks,tune,sound/sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="/assets/site/{{ f }}.js">
+{% endfor -%}
+{% assign parts = 'gl,note,cut,burin,sheet,plates,forms,rig,scenes,side,front,octopus,studio,bomb,machine,wheels,coin,botch,dog,guest,bodies,light,vine,dark,glow,tiny,snail,last,press,printing,type,folding,doings,hand,memory,sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="/assets/site/banknote/{{ f }}.js">
 {% endfor -%}
 </head>
 <body class="front" id="top">
@@ -15,7 +17,7 @@ layout: null
 {% include exits.html %}
 <div class="table" aria-hidden="true"><canvas class="world"></canvas></div>
 <header class="stop first" id="front"><div class="print">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
   <h1>Pranav Garg</h1>
   <div class="copy"><p class="big">{{ t.bio }}</p>
   <p class="js-only on-mouse aside">Move to tilt it. Press anywhere for the loupe. Scroll to turn it over.</p><p class="js-only on-touch aside">Hold a finger on it for the loupe. Swipe up to turn it over.</p></div>
@@ -25,7 +27,8 @@ layout: null
     <img class="mark" src="/assets/site/studio-mark.svg" width="240" height="240" alt="">
     <div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " <br>" }}</p>
-      <p>{{ t.studio.about }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="js-only aside look">Light the fuse and the colours jump off their lines. {{ t.studio.cast.robot }} pushes them back.</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the fuse</button></p></div>
     {% if game %}<div class="copy next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>
@@ -55,7 +58,7 @@ layout: null
   </div></section>
 </main>
 <div class="desk js-only" role="group" aria-label="Things to do to the note">
-  <button type="button" data-do="turn">Turn over</button><button type="button" data-do="fold">Fold</button><button type="button" data-do="crumple">Crumple</button><button type="button" data-do="spill">Spill</button><button type="button" class="on-touch" data-do="tilt" aria-pressed="false">Tilt</button><button type="button" data-do="sound" aria-pressed="false">Sound</button>
+  <button type="button" data-do="turn">Turn over</button><button type="button" data-do="fold">Fold</button><button type="button" data-do="crumple">Crumple</button><button type="button" data-do="spill">Spill</button><button type="button" class="on-touch" data-do="tilt" aria-pressed="false">Tilt</button><button type="button" data-sound aria-pressed="false">Sound on</button>
 </div>
 <script type="application/json" id="small-print">{"posts":[{% for q in site.posts limit: 5 %}{{ q.title | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],"talks":[{% for k in t.talks %}{{ k.short | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>
 <script type="module" src="/assets/site/kit/start.js"></script>

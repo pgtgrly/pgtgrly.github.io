@@ -1,6 +1,5 @@
 // The punch cutter: fat roman capitals, rounded tile letters, small print, and how far every point is from an edge.
 import { TAU, clamp, picture, rng } from './gl.js';
-import { GLYPH } from '../kit/strokes.js';
 const poly = (g, ...p) => {
   g.beginPath();
   p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
@@ -254,30 +253,26 @@ export function title(lines, width, cap, lead, pad = 60, per = 1.6, old) {
   return { tex: picture(f.d, { w: f.w, h: f.h, half: true, old }), W, H, at };
 }
 
-// round letters for the tiles, six in a row: C A T E R and the asterisk
-export function tiles() {
-  const N = 128,
-    [c, g] = canvas(N * 6, N);
-  g.lineCap = g.lineJoin = 'round';
-  g.lineWidth = 17;
-  [...'CATER'].forEach((ch, i) => {
-    const [w, st] = GLYPH[ch],
-      s = 60;
-    g.beginPath();
-    for (const l of st)
-      l.forEach(([x, y], j) =>
-        g[j ? 'lineTo' : 'moveTo'](N * (i + 0.5) + (x - w / 2) * s, N / 2 - (y - 0.5) * s),
-      );
-    g.stroke();
-  });
+// the letters for the wheels, in the design's own type, one square each, and a star after the last
+export function tiles(letters, font) {
+  const N = 128;
+  const n = letters.length;
+  const [c, g] = canvas(N * (n + 1), N);
+  g.font = font(104);
+  g.textAlign = 'center';
+  const mid = (ch) => {
+    const m = g.measureText(ch);
+    return N / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  };
+  letters.forEach((ch, i) => g.fillText(ch, N * (i + 0.5), mid(ch), N * 0.8));
+  g.lineCap = 'round';
   g.lineWidth = 15;
   g.beginPath();
   for (let i = 0; i < 3; i++) {
-    const a = (i * TAU) / 6 + TAU / 12,
-      x = Math.cos(a) * 31,
-      y = Math.sin(a) * 31;
-    g.moveTo(N * 5.5 - x, N / 2 - y);
-    g.lineTo(N * 5.5 + x, N / 2 + y);
+    const a = (i * TAU) / 6 + TAU / 12;
+    const [x, y] = [Math.cos(a) * 31, Math.sin(a) * 31];
+    g.moveTo(N * (n + 0.5) - x, N / 2 - y);
+    g.lineTo(N * (n + 0.5) + x, N / 2 + y);
   }
   g.stroke();
   const f = field(c, N);

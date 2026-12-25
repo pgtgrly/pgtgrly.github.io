@@ -297,3 +297,5 @@ export const M4 = {
     m[3] * x + m[7] * y + m[11] * z + m[15],
   ],
 };
+// one picture for the whole page, opened before anything else is made
+open(document.querySelector('.world'));

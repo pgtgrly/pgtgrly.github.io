@@ -9,11 +9,14 @@
   --code-bg: #14241e;
   --code-ink: #efe6d0;
   --round: 0px;
-  --body: 'Old Standard TT', Georgia, serif;
-  --head: 'Bodoni Moda', Georgia, serif;
-  --head-w: 700;
+  --body: 'Plate Proof', Georgia, serif;
+  --head: 'Plate Proof Open', 'Plate Proof', Georgia, serif;
+  --head-w: 400;
 }
 .js-only {
+  display: none;
+}
+:root:not(.lit) .js-only {
   display: none;
 }
 .lit .js-only {
@@ -34,12 +37,11 @@
   }
 }
 .front h2 {
-  font: 700 clamp(1.8rem, 2.7vw, 2.5rem)/1.08 var(--head);
-  letter-spacing: -0.012em;
+  font: 400 clamp(1.9rem, 2.85vw, 2.7rem)/1.06 var(--head);
   text-wrap: balance;
 }
 .front h3 {
-  font: 700 clamp(1.5rem, 2.1vw, 1.95rem)/1.12 var(--head);
+  font: 400 clamp(1.6rem, 2.25vw, 2.1rem)/1.1 var(--head);
 }
 .front p {
   margin-top: 0.7rem;
@@ -70,7 +72,7 @@
   border: 2px solid var(--ink);
   background: none;
   color: var(--ink);
-  font: 700 1.05rem/1 var(--head);
+  font: 700 1.05rem/1 var(--body);
   text-decoration: none;
 }
 .go a {
@@ -92,12 +94,16 @@
 }
 .top {
   display: flex;
-  gap: 0.3rem 1rem;
+  gap: 0.3rem 0.35rem;
 }
 .top a {
-  padding: 0.6rem 0;
-  font: 700 1.05rem/1.2 var(--head);
+  padding: 0.6rem 0.6rem;
+  background: linear-gradient(#ece9d3, #ece9d3) center / 100% 1.65rem no-repeat; /* a label of their own: an arm may lie under them */
+  font: 700 1.05rem/1.2 var(--body);
   text-decoration: none;
+}
+.top .short {
+  display: none;
 }
 .top a:hover {
   text-decoration: underline;
@@ -136,7 +142,7 @@
 .links a {
   display: inline-block;
   padding: 0.5rem 0;
-  font: 700 1.3rem/1.2 var(--head);
+  font: 700 1.3rem/1.2 var(--body);
 }
 
 .table {
@@ -242,7 +248,7 @@
   border: 0;
   background: none;
   color: var(--ink);
-  font: 700 1.02rem/1 var(--head);
+  font: 700 1.02rem/1 var(--body);
   white-space: nowrap;
 }
 .desk button:hover {
@@ -315,19 +321,25 @@
 }
 
 @media (max-aspect-ratio: 95/100) {
+  .top .long {
+    display: none;
+  }
+  .top .short {
+    display: inline;
+  }
   .lit .top {
     left: 0;
     right: 0;
-    top: 44px;
+    top: 34px;
     justify-content: center;
   }
   .front .top a {
-    padding: 7px 0;
+    padding: 7px 10px;
     font-size: 17px;
   }
   .lit .first .copy {
-    left: 12%;
-    right: 12%;
+    left: 9%;
+    right: 9%;
     width: auto;
     bottom: 4.5rem;
     text-align: center;
@@ -337,32 +349,39 @@
   }
   .front .first .big {
     font-size: 1.12rem;
+    text-wrap: balance;
   }
   .lit .desk {
     bottom: 14px;
   }
   .desk button {
-    padding: 0 0.56rem;
-    font-size: 0.98rem;
+    padding: 0 0.5rem;
+    font-size: 0.96rem;
+  }
+  /* the studio's words stand on the desk, one under the other, and the picture has what is left above them */
+  .lit .studio .print {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 6% 4.1rem max(11.5%, 50% - 15rem);
   }
   .lit .studio .copy {
-    left: max(11.5%, 50% - 15rem);
-    right: 9%;
+    position: static;
     width: auto;
-    top: 48.6%;
+    max-width: 30rem;
   }
   .lit .studio .next {
-    top: 71%;
+    margin-top: 1rem;
   }
   .studio br,
   .studio .more {
     display: none;
   }
   .front .studio h2 {
-    font-size: 1.5rem;
+    font: 700 1.5rem/1.1 var(--body); /* too small here for the open letters */
   }
   .front .studio h3 {
-    font-size: 1.34rem;
+    font: 700 1.3rem/1.1 var(--body);
   }
   .front .studio p {
     margin-top: 0.35rem;
@@ -378,10 +397,12 @@
     flex-wrap: nowrap;
   }
   .studio .go > * {
+    flex: none;
     padding: 0 0.7rem;
     font-size: 1rem;
   }
   .studio .go span {
+    flex: 0 1 auto;
     padding: 0;
   }
   .lit .light .copy,
@@ -428,6 +449,44 @@
     font-size: 1.2rem;
   }
 }
+/* a long list stands closer together */
+.lit .full p {
+  margin-top: 0.4rem;
+}
+.lit .full ul {
+  margin-top: 0.5rem;
+}
+.lit .full li + li {
+  margin-top: 0.32rem;
+}
+.lit .full li a {
+  font-size: 1rem;
+  line-height: 1.24;
+}
+.lit .full :is(span, time) {
+  font-size: 0.96rem;
+  line-height: 1.25;
+}
+@media (max-aspect-ratio: 95/100) and (max-height: 740px) {
+  .lit .front .studio .aside.aside {
+    display: none;
+  }
+  .lit .studio .next {
+    margin-top: 0.6rem;
+  }
+  .lit .small .copy {
+    top: 52%;
+  }
+  .front .small h2 {
+    font-size: 1.6rem;
+  }
+  .small .posts-list {
+    margin-top: 0.6rem;
+  }
+  .small .posts-list li + li {
+    margin-top: 0.3rem;
+  }
+}
 
 /* without the engraving: one long sheet, the picture on top */
 .js:not(.lit) .front :is(.stop, main) {
@@ -460,7 +519,7 @@
   padding: clamp(2.2rem, 6vw, 4rem) clamp(2rem, 7vw, 5rem);
 }
 :root:not(.lit) .front h1 {
-  font: 700 clamp(2.2rem, 5vw, 3.4rem)/1 var(--head);
+  font: 400 clamp(2.4rem, 5.4vw, 3.8rem)/1 var(--head);
   margin: 0.8rem 0 1rem;
 }
 :root:not(.lit) .copy {
@@ -512,9 +571,6 @@
   mask-image: linear-gradient(100deg, transparent 42%, #000 92%);
   -webkit-mask-image: linear-gradient(100deg, transparent 42%, #000 92%);
 }
-.inner h1 {
-  letter-spacing: -0.02em;
-}
 
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
@@ -522,10 +578,10 @@
   --exits-chip: linear-gradient(#ece9d3, #ece9d3) center / 100% 1.55rem no-repeat; /* a label of their own: the picture behind is busy */
   --exits-pad: 0.6rem;
   --exits-gap: 0.35rem;
+  --exits-weight: 700;
   --exits-round: 0;
   --exits-top: 66px;
-  --exits-side: 1064px;
-  --exits-face: "Bodoni Moda", Georgia, serif;
+  --exits-side: calc(100% - 13.5rem); /* so they stand on the left */
 }
 @media (max-width: 64rem) {
   :root {
@@ -535,15 +591,14 @@
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 79px;
-    --exits-side: 174px;
-    --exits-face: "Bodoni Moda", Georgia, serif;
+    --exits-top: 72px;
+    --exits-side: 108px;
   }
 }
 @media (min-width: 660px) and (max-width: 794px) {
   :root {
-    --exits-top: 50px;
-    --exits-side: 16px;
+    --exits-top: 35px;
+    --exits-side: 44px;
   }
 }
 @media (min-width: 962px) and (max-width: 1190px) {
