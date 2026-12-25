@@ -1,7 +1,7 @@
 // The studio's place at the table: a wheel whose ball is a lit bomb, and a letter machine with Botch and Fetch on top.
 import * as T from './kit/three.min.js';
-import { TAU, clamp, mix, rng } from './kit/shape.js';
-import { V, at, box, ball, can, ring, turn, join, mesh } from './kit/geo.js';
+import { TAU, clamp, mix } from './kit/shape.js';
+import { V, at, box, ball, can, turn, join, mesh } from './kit/geo.js';
 import { bomb } from './kit/studio.js';
 import { robot, fetch } from './kit/mascot.js';
 import { Sparks } from './kit/nature.js';
@@ -598,8 +598,7 @@ export class Studio {
             w: 0.2,
           });
         }
-      const r = rng(4),
-        foot = [];
+      const foot = [];
       for (let i = 0; i < 9; i++) {
         const x = X + mix(P.foot[0], P.foot[2], i / 8),
           z = mix(P.foot[1], P.foot[3], i / 8) + (i % 2 ? 0.35 : -0.35);
@@ -798,7 +797,6 @@ export class Studio {
   update(dt, u) {
     const w = this.w,
       b = this.ball,
-      t = w.t,
       still = w.still;
     this.rotor.rotation.y += still ? 0 : dt * w.spinning;
     if (!still) {

@@ -134,7 +134,7 @@ export class Green {
         k = Math.ceil(L / gap);
       for (let i = 0; i < k; i++) {
         const p = c.getPoint(i / k);
-        for (const s of [0, 1]) {
+        for (const _ of [0, 1]) {
           const q = r() * TAU,
             z2 = mix(size[0], size[1], r()) * mix(1, 0.55, i / k);
           m.aim(

@@ -48,8 +48,7 @@ const bead = (mk, [x, y, z], r, col, o = {}) =>
     { col, n: 12, ...SMALL, ...o },
   );
 const eyes = (mk, y, z, gap, w, h) => {
-  for (const s of [-1, 1])
-    plate(mk, [s * gap, y, z], w, h, '#ffffff', { sq: 0, paint: { size: 0.03 } });
+  for (const s of [-1, 1]) plate(mk, [s * gap, y, z], w, h, '#ffffff', { sq: 0, paint: { size: 0.03 } });
 };
 
 export function fetch(mk, bone) {
@@ -60,11 +59,14 @@ export function fetch(mk, bone) {
     [-0.1, -0.2],
     [0.1, -0.2],
   ])
-    mk.loft([ring(0, 0.055, 0.065, x, z + 0.015), ring(0.05, 0.05, 0.055, x, z), ring(0.2, 0.045, 0.045, x, z)], {
-      col: z > 0 ? CREAM : TEAL,
-      n: 10,
-      ...SMALL,
-    });
+    mk.loft(
+      [ring(0, 0.055, 0.065, x, z + 0.015), ring(0.05, 0.05, 0.055, x, z), ring(0.2, 0.045, 0.045, x, z)],
+      {
+        col: z > 0 ? CREAM : TEAL,
+        n: 10,
+        ...SMALL,
+      },
+    );
   tin(mk, [0, 0.25, -0.05], 0.155, 0.11, 0.23, TEAL);
   tin(mk, [0, 0.27, 0.17], 0.1, 0.085, 0.03, CREAM, SMALL);
   bones.push(bone()); // the head, about the neck
@@ -110,7 +112,12 @@ export function fetch(mk, bone) {
   return {
     bones,
     pose(F, t, k) {
-      const head = M.all(F, M.at(0, 0.36, 0.14), M.ry(0.2 * Math.sin(t * 0.7)), M.rz(0.09 * Math.sin(t * 0.9)));
+      const head = M.all(
+        F,
+        M.at(0, 0.36, 0.14),
+        M.ry(0.2 * Math.sin(t * 0.7)),
+        M.rz(0.09 * Math.sin(t * 0.9)),
+      );
       return [
         F,
         head,
@@ -194,9 +201,18 @@ export function botch(mk, bone) {
     pose(F, t, k) {
       return [
         F,
-        M.all(F, M.at(0, 0.57, 0), M.ry(0.16 * Math.sin(t * 0.5 + 1)), M.rz(-0.06 + 0.05 * Math.sin(t * 0.8))),
+        M.all(
+          F,
+          M.at(0, 0.57, 0),
+          M.ry(0.16 * Math.sin(t * 0.5 + 1)),
+          M.rz(-0.06 + 0.05 * Math.sin(t * 0.8)),
+        ),
         // one hand waves, the other keeps hold of the cart
-        M.all(F, M.at(-0.215, 0.47, 0), M.rz(-(k ? 2.3 + Math.sin(t * 14) * 0.35 : 0.25 + 0.1 * Math.sin(t * 1.6)))),
+        M.all(
+          F,
+          M.at(-0.215, 0.47, 0),
+          M.rz(-(k ? 2.3 + Math.sin(t * 14) * 0.35 : 0.25 + 0.1 * Math.sin(t * 1.6))),
+        ),
         M.all(F, M.at(0.215, 0.47, 0), M.rz(0.95), M.rx(-0.35)),
       ];
     },

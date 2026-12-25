@@ -694,8 +694,7 @@ const plan = {
       }
       w.shake = Math.min(1, w.shake + 0.55);
       {
-        const i = (w.dyed = ((w.dyed ?? -1) + 1) % 8),
-          z = Math.max(-half(0), Math.min(p.z, -12));
+        const i = (w.dyed = ((w.dyed ?? -1) + 1) % 8);
         U.uDye.value[i].set(p.x, p.y + 0.4, p.z, 2.6 + r() * 1.6);
         U.uDyeC.value[i].set(c[0] * 0.8 + 0.02, c[1] * 0.8 + 0.02, c[2] * 0.8 + 0.02, 1);
       }

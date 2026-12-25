@@ -3,7 +3,7 @@ import { M, sub, mul, unit, clamp, mix, smooth, TAU, PI } from './gl.js';
 import { botch, fetch } from './crew.js';
 import { MAT, letters } from './make.js';
 import { person, walk, sit } from './people.js';
-import { FRAME } from './square.js';
+import { FRAME } from './house.js';
 import { before, tiles } from './words.js';
 // the letters on the cart: where each stands, and how much smaller they are when there are many
 const FEW = Math.min(1, 5 / Math.max(1, tiles.length));
@@ -15,8 +15,7 @@ const P3 = (m, p) => M.point(m, p).slice(0, 3),
   ring = (y, x, z = x, dx = 0, dz = 0) => ({ p: [dx, y, dz], x, z, f: Z, s: X }),
   along = (z, y, x, h) => ({ p: [0, y, z], x, z: h, f: Y, s: X });
 const world = (m, p) => P3(m, p),
-  face = (m, a = 0) => Math.atan2(m[8], m[10]) + a,
-  gone = M.all(M.at(0, -60, 0), M.size(0.001));
+  face = (m, a = 0) => Math.atan2(m[8], m[10]) + a;
 // a way through the square, walked at an even pace: goes round corners instead of turning on the spot
 const route = (P) => {
   const Q = [];

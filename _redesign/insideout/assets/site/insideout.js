@@ -537,7 +537,6 @@ async function begin() {
     turnNow = t;
     const A = C(a),
       B = C(b),
-      m = step(0, 1, t),
       mid = sin(PI * t) ** 2,
       tip = tipAt(t, way),
       [sx_, sz_, far_] = shapeAt(t),

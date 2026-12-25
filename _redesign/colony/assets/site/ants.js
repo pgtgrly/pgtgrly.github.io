@@ -1,7 +1,8 @@
 // What an ant does. Every animal decides for itself each frame from what is near it; nothing here is a recorded animation.
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, TAU } from './shape.js';
-import { CYCLE, stand } from './insects.js';
+import { CYCLE } from './species.js';
+import { stand } from './insects.js';
 import { leafy } from './look.js';
 import { biteGeo, ROAD } from './land.js';
 

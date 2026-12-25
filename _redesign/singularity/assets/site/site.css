@@ -553,12 +553,6 @@ html:not(.js) .inner .mast {
     --exits-side: 18px;
   }
 }
-@media (max-width: 375px) {
-  :root {
-    --exits-top: 70px;
-    --exits-side: 18px;
-  }
-}
 @media (min-width: 660px) and (max-width: 724px) {
   :root {
     --exits-top: 30px;

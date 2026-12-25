@@ -1,7 +1,8 @@
 // The drawings on one big page, the hatching, and the two pictures that need sharp edges: the name and the studio.
 import { gl, Program, picture, square } from './gl.js';
 import { MAIN, SMALL, OWN } from './sheet.js';
-import { drawings, draw, pen } from './kinds.js';
+import { drawings, draw } from './kinds.js';
+import { pen } from './pen.js';
 import { write } from '../kit/strokes.js';
 import { rng, TAU, mix, clamp } from '../kit/shape.js';
 export const LIST = drawings(MAIN);

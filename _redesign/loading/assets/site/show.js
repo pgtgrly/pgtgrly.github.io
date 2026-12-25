@@ -93,7 +93,9 @@ export function fetch(y, x, yy, z, s, ry, t, run) {
       [0.24, 1, -1],
       [0.24, -1, 1],
     ]) {
-      seg(q, [lx + step * k, 0.04, side * 0.13], [lx, 0.4, side * 0.13], 0.09, side > 0 ? shell : '#8b9482', { d: 0.09 });
+      seg(q, [lx + step * k, 0.04, side * 0.13], [lx, 0.4, side * 0.13], 0.09, side > 0 ? shell : '#8b9482', {
+        d: 0.09,
+      });
       q.box(lx + step * k - 0.03, 0, side * 0.13, 0.17, 0.09, 0.12, pale);
     }
     q.box(0.02, 0.32, 0, 0.66, 0.28, 0.34, coat).box(0.02, 0.5, 0, 0.56, 0.13, 0.36, shell);

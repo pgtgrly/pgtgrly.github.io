@@ -5,7 +5,8 @@ import { Make } from './make.js';
 import { Draw } from './draw.js';
 import { setts, settMap } from './ground.js';
 import { Leaves, leafShape } from './tree.js';
-import { square, sill, FRAME, SILL } from './square.js';
+import { square, sill, SILL } from './square.js';
+import { FRAME } from './house.js';
 import { Cast, letterAt } from './cast.js';
 import { Print } from './print.js';
 import { loaded } from './faces.js';
@@ -351,7 +352,7 @@ function mirror(dt) {
     const k = still || !seen || glow < 0.05 ? 1 : Math.min(1, dt * (live ? 14 : 2.2)),
       was = [...spot];
     for (let i = 0; i < 3; i++) spot[i] = mix(spot[i], want[i], k);
-    const mv = len(sub(spot, was));
+
     st.mirTurn += (clamp((spot[0] - was[0]) * 1.6, -0.5, 0.5) + 0.16 - st.mirTurn) * Math.min(1, dt * 4);
     const d = len(sub(spot, from));
     st.mirFov = clamp(
@@ -493,7 +494,7 @@ function paint(dt) {
   if (cast.burst) {
     st.blast = [...cast.burstAt, cast.burst];
   } else st.blast = [0, 0, 0, 0];
-  const f = unit(sub(st.at, st.eye));
+
   st.shadeAt = u > 3.4 ? [0, 2, 9] : u < 0.5 ? [0, 3, 5] : [clamp(st.at[0] * 0.55, -5, 5), 2, 7.5];
   st.shadeR = u > 3.4 ? 25 : u < 0.5 ? 17 : 19;
   st.skip = u < 0.8;

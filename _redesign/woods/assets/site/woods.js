@@ -625,8 +625,8 @@ function begin() {
   const caps = (() => {
     const f = nameField(asp, tall),
       r = rng(23),
-      out = [],
-      keep = aim(HOME.yaw, HOME.pitch, HOME.fov);
+      out = [];
+    aim(HOME.yaw, HOME.pitch, HOME.fov);
     for (let k = 0; k < 9000 && out.length < (tall ? 30 : 38); k++) {
       const nx = r() * 2 - 1,
         ny = r() * 2 - 1;

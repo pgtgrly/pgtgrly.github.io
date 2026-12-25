@@ -514,7 +514,7 @@ export function town(things, { tall = false, words, band = null }) {
   };
 
   // --- the far town: colour alone, no line at all
-  for (const [z, y, c, hh, n] of [
+  for (const [z, y, c, hh] of [
     [-88, -6, [0, 0.1, 0.16, 0.16], 26, 1],
     [-62, -6, [0.1, 0.22, 0.1, 0.1], 19, 2],
   ]) {
@@ -757,7 +757,7 @@ export function town(things, { tall = false, words, band = null }) {
       a += t.w + gap;
     });
   }
-  for (const t of sets.letters) {
+  for (const _ of sets.letters) {
     p.front(-3.4);
     p.o = 0;
   }

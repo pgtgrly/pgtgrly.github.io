@@ -36,7 +36,9 @@ const block = (h, on, [x, y, z], colour, face, w = 0.33) => {
           return o;
         },
         colour: (t, a, j, o, n) =>
-          face && n.z > 0.35 && Math.abs(o.x) < face[0] && o.y > face[1] && o.y < face[2] ? NIGHT : colour(o, n),
+          face && n.z > 0.35 && Math.abs(o.x) < face[0] && o.y > face[1] && o.y < face[2]
+            ? NIGHT
+            : colour(o, n),
       },
     ),
     on,

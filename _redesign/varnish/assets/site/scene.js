@@ -422,8 +422,8 @@ const plan = {
       },
       a = pan('still', A, { shell: TALL ? 1 : 2 }),
       b = pan('church', 0.782),
-      c = pan('rack', 1.261),
-      all = (w.panels = [a, b, c]);
+      c = pan('rack', 1.261);
+    w.panels = [a, b, c];
     scene.add(wall(0, TALL ? -68 : -28, TALL ? 60 : 90, TALL ? 230 : 110));
     {
       const [x, y, H] = P0.back,
@@ -628,7 +628,6 @@ function life(w, a, b, c) {
     SX = V(),
     tally = $('.tally');
   let total = 0,
-    byYou = false,
     boom = -1,
     blown = false,
     buzz = 3,
@@ -796,7 +795,6 @@ function life(w, a, b, c) {
     // the swab
     const ready = w.done && !a.ageing && recede < 0;
     hand.hide(still || !ready || (i > 4 && !w.pointing()));
-    let mine = false;
     if (ready && !still) {
       ray();
       const m = w.mouse,
@@ -804,8 +802,6 @@ function life(w, a, b, c) {
       w.canvas.style.cursor = over && !w.phone ? 'none' : '';
       const R = ((TALL ? 30 : 40) / w.H) * at.h;
       if (over || (w.pointing() && !w.over)) {
-        mine = !!over;
-        if (over) byYou = true;
         hand.move(
           dt,
           hit.x,

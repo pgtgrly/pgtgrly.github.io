@@ -498,4 +498,10 @@
     --exits-side: 147px;
   }
 }
+@media (min-width: 660px) and (max-width: 724px) {
+  :root {
+    --exits-top: 6px;
+    --exits-side: 16px;
+  }
+}
 /* end */

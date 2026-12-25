@@ -918,7 +918,6 @@ function begin() {
       }
     },
     comb() {
-      const i = acts.findIndex((a) => a.dataset.place === 'job');
       comb[2] = comb[2] ? 0 : 1;
       if (still) for (const o of led.things) if (o?.comb) o.stir = comb[2];
       label();

@@ -581,16 +581,16 @@ html:not(.js) .snow {
     --exits-side: 20px;
   }
 }
-@media (min-width: 571px) and (max-width: 659px) {
+@media (max-width: 340px) {
   :root {
-    --exits-top: 32px;
-    --exits-side: 30px;
+    --exits-top: 44px;
+    --exits-side: 67px;
   }
 }
-@media (min-width: 1761px) {
+@media (min-width: 511px) and (max-width: 659px) {
   :root {
-    --exits-top: 30px;
-    --exits-side: 24px;
+    --exits-top: 32px;
+    --exits-side: 27px;
   }
 }
 /* end */

@@ -299,8 +299,7 @@ export function word(
       );
     }
     for (let d = 0; d < len; d += 0.45) {
-      const p = at(d),
-        q = dir(d);
+      const p = at(d);
       sideOf(d);
       for (const e of [-1, 1])
         if (S.y * e < 0.35)

@@ -547,8 +547,7 @@ function lay() {
     put(G.swatch, p, Math.min(p.w / G.swatch.size[0], p.h / (G.swatch.size[1] * cosL(4))));
   }
   {
-    const p = P('field')[0],
-      Zc = LAST * stride,
+    const Zc = LAST * stride,
       spots = tall
         ? [
             [-3.6, 0.4, 0.9],
@@ -1555,7 +1554,7 @@ function words3d() {
       const t = m3(m.e, m.qd, m.w0, m.h0);
       if (t !== m.was) {
         m.was = t;
-        
+
         m.e.style.transform = `translate(${-m.x0}px, ${-m.y0}px) ` + t;
       }
     }
@@ -1716,7 +1715,7 @@ const HT = { on: 1, y: 0, vy: 0, a: 0 };
 function hatty(dt) {
   const k = word.k,
     wdg = (N.value > 9e8 ? 1 : 0) || word.frac(Math.max(0, N.value - 1)) > 0.69;
-  
+
   HT.on += ((wdg ? 1 : 0) - HT.on) * Math.min(1, dt * (wdg ? 5 : 9));
   const g = G.hat.g,
     e = HT.on;
@@ -1732,15 +1731,15 @@ function hatty(dt) {
   g.rotation.set(-1.02 - 0.18 * e, 0.15 + (1 - e) * 0.9, 0.2 - (1 - e) * 0.5);
 }
 const hatSpot = () => {
-    let top = null;
-    for (const [a, b] of word.parts)
-      for (let i = a; i < b; i += 3) {
-        word.K.where(i, B);
-        const f = word.frac(i);
-        if (f > 0.62 && f < 0.75 && (!top || B.z < top.z)) top = B.clone();
-      }
-    return V(top.x + 0.05, 0.62, top.z + (tall ? 2.5 : 1.75));
-  };
+  let top = null;
+  for (const [a, b] of word.parts)
+    for (let i = a; i < b; i += 3) {
+      word.K.where(i, B);
+      const f = word.frac(i);
+      if (f > 0.62 && f < 0.75 && (!top || B.z < top.z)) top = B.clone();
+    }
+  return V(top.x + 0.05, 0.62, top.z + (tall ? 2.5 : 1.75));
+};
 
 /* everything else lying about */
 let tipT = 0;

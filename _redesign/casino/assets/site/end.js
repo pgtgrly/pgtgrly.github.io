@@ -82,7 +82,7 @@ export class End {
       return { o, x: X + x, z, yaw, tip: P.tip, k: 0 };
     });
     /* the rake that pushes them is the one that tidies the rest of the table */
-    const R = (this.rake = w.play.R);
+    this.rake = w.play.R;
     /* dice */
     const g = box(DIE * 2, DIE * 2, DIE * 2, 0.09, 2);
     this.dice = [0, 1].map((i) => {

@@ -880,4 +880,16 @@ html:not(.live) .ways {
     --exits-side: 60px;
   }
 }
+@media (min-width: 660px) and (max-width: 794px) {
+  :root {
+    --exits-top: 30px;
+    --exits-side: 16px;
+  }
+}
+@media (min-width: 1062px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 30px;
+    --exits-side: 16px;
+  }
+}
 /* end */

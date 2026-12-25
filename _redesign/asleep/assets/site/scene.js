@@ -284,10 +284,7 @@ const topAt = (x, z, from = 14.5) => {
 flock.forEach((s) => {
   s.y = topAt(s.x, s.z);
 });
-const nests = fowl.map((b) => {
-  b.nest[1] = topAt(b.nest[0], b.nest[2]) + 0.3;
-  return b.nest;
-});
+for (const { nest } of fowl) nest[1] = topAt(nest[0], nest[2]) + 0.3;
 function birdsUp() {
   for (const b of fowl)
     if (!b.on) {

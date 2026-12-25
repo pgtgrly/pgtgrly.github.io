@@ -77,7 +77,6 @@ export class Hero extends Stage {
   }
   black() {
     if (!this.tall) {
-      const q = this.main.path();
       return this.fill(this.main, [
         [this.w + 24, this.h + 24],
         [-24, this.h + 24],

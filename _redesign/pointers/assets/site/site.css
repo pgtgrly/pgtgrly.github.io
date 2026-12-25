@@ -326,4 +326,10 @@ html:not(.deep) .intro h1 {
     --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
   }
 }
+@media (min-width: 1025px) and (max-width: 1279px) {
+  :root {
+    --exits-top: 30px;
+    --exits-side: 16px;
+  }
+}
 /* end */

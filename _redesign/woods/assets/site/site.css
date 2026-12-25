@@ -559,15 +559,9 @@ html:not(.deep) :is(.talks, .writing) li :is(a, span) {
     --exits-side: 16px;
   }
 }
-@media (min-width: 660px) and (max-width: 724px) {
+@media (min-width: 641px) and (max-width: 740px) {
   :root {
-    --exits-top: 258px;
-    --exits-side: 270px;
-  }
-}
-@media (min-width: 962px) and (max-width: 1061px) {
-  :root {
-    --exits-top: 258px;
+    --exits-top: 30px;
     --exits-side: 16px;
   }
 }

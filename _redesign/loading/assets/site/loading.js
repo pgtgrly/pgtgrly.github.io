@@ -2,7 +2,7 @@
 // so going back up takes everything back down.
 import { plan, storeys, clamp, mix, smooth, SPAN } from './tube.js';
 import { Glass, lens, onPage } from './glass.js';
-import { build, AIR } from './ages.js';
+import { build, AIR } from './layout.js';
 import { Folk } from './folk.js';
 import { Show } from './show.js';
 import { Out } from './out.js';

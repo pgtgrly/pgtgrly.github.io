@@ -424,13 +424,7 @@ html:not(.lit) .hint {
     --exits-side: 12px;
   }
 }
-@media (max-width: 455px) {
-  :root {
-    --exits-top: 160px;
-    --exits-side: 12px;
-  }
-}
-@media (min-width: 660px) and (max-width: 961px) {
+@media (min-width: 660px) and (max-width: 724px) {
   :root {
     --exits-top: 28px;
     --exits-side: 32px;

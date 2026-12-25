@@ -600,8 +600,7 @@ function barkMaterial() {
   return m;
 }
 export function blade(seed, bend, n = 12) {
-  const R = rng(seed),
-    P = [],
+  const P = [],
     N = [],
     U = [],
     I = [];

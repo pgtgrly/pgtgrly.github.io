@@ -139,7 +139,6 @@ export function stage(gl, soft) {
       last: prog(G.FULL, G.LAST),
     };
   const ext = gl.getExtension('KHR_parallel_shader_compile');
-  let isUp = false;
   const ready = async () => {
     if (ext)
       while (jobs.some((j) => !gl.getProgramParameter(j.p, ext.COMPLETION_STATUS_KHR)))
@@ -165,7 +164,6 @@ export function stage(gl, soft) {
         }
       }
     }
-    isUp = true;
   };
   const set = (P, o) => {
     for (const k in o) {

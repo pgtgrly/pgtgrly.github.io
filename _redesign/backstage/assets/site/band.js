@@ -9,11 +9,11 @@ const go = async () => {
     { Crew },
     { LOOKS },
     { G, crate, beam },
-    { piece, join, stock, front },
+    { piece, join, stock },
     { outline, plate, scaled },
-    { box, can, at },
+    { box },
     M,
-    { clamp, mix, smooth },
+    { clamp, mix },
   ] = await Promise.all(
     [
       './kit/three.min.js',
@@ -154,28 +154,28 @@ const go = async () => {
         if (M.loop(t, 9) > 7) f.look = look();
       },
     });
-    const a = one(4, {
-        z: 0.22,
-        job: (f, t) => {
-          f.x = w / 2 - 2.5;
-          f.y = 0;
-          M.sit(f, 0.01, { out: 0.28, feet: -0.16 });
-          f.fl[1] = f.fr[1] = -0.2;
-          M.swing(f, t, 0.06);
-          f.set({ lx: 0.2, ly: 0.2, lz: -0.02, rx: -0.2, ry: 0.2, rz: -0.02, mouth: 0.7 });
-          f.look = look();
-        },
-      }),
-      b = one(11, {
-        z: -0.25,
-        job: (f, t) => {
-          f.x = w / 2 - 3.5;
-          f.yaw = 0.3;
-          M.idle(f, t);
-          M.drink(f, t, 9, 5);
-          if (M.loop(t, 9) < 4.5) f.look = [w / 2 - 1.1, 0.7, 0];
-        },
-      });
+    one(4, {
+      z: 0.22,
+      job: (f, t) => {
+        f.x = w / 2 - 2.5;
+        f.y = 0;
+        M.sit(f, 0.01, { out: 0.28, feet: -0.16 });
+        f.fl[1] = f.fr[1] = -0.2;
+        M.swing(f, t, 0.06);
+        f.set({ lx: 0.2, ly: 0.2, lz: -0.02, rx: -0.2, ry: 0.2, rz: -0.02, mouth: 0.7 });
+        f.look = look();
+      },
+    });
+    const b = one(11, {
+      z: -0.25,
+      job: (f, t) => {
+        f.x = w / 2 - 3.5;
+        f.yaw = 0.3;
+        M.idle(f, t);
+        M.drink(f, t, 9, 5);
+        if (M.loop(t, 9) < 4.5) f.look = [w / 2 - 1.1, 0.7, 0];
+      },
+    });
     props.push(
       [
         mesh(G.paper()),

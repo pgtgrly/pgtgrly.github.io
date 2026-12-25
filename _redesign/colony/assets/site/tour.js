@@ -7,7 +7,9 @@ import { Land, PLACE, ROAD } from './land.js';
 import { Name, Trail, Bits } from './ants.js';
 import { Nest, Traffic, First, Nursery, Garden, Larder } from './nest.js';
 import { War, Trap, Forage } from './field.js';
-import { Plant, Pasture, Tailors, Raid, Flight } from './canopy.js';
+import { Plant, Pasture, Tailors } from './canopy.js';
+import { Raid } from './raid.js';
+import { Flight } from './flight.js';
 
 let pin = null;
 const query = new URLSearchParams(location.search),

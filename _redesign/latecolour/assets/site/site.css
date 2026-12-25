@@ -487,6 +487,12 @@ html:not(.lit) .stop ol {
     --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
   }
 }
+@media (min-width: 962px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 32px;
+    --exits-side: 26px;
+  }
+}
 /* end */
 /* two passengers sit at the end of the studio's carriage: the app's words stop before their windows */
 @media (min-aspect-ratio: 9/10) {

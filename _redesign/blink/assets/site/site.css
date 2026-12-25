@@ -649,16 +649,10 @@ html:not(.lit) .papers .all {
     --exits-side: 33px;
   }
 }
-@media (max-width: 455px) {
-  :root {
-    --exits-top: 120px;
-    --exits-side: 121px;
-  }
-}
 @media (min-width: 962px) and (max-width: 1061px) {
   :root {
-    --exits-top: 46px;
-    --exits-side: 16px;
+    --exits-top: 40px;
+    --exits-side: 655px;
   }
 }
 /* end */

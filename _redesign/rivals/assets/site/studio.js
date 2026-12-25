@@ -451,8 +451,7 @@ export class Studio extends Scene {
       this.shade(x, b.x + this.u * 0.08, this.fy, this.u * 0.66, 1 / (1 + Math.max(0, this.fy - b.y) / 160));
     this.two((q, K, L) => this.bl.draw(q, K, L));
     if (this.shut > 0) this.shut -= 1 / 24;
-    const X = this.tall ? this.w - 44 : this.w * 0.925,
-      at = this.ball ? [this.ball.x, this.ball.y] : this.has ? this.hand(this.has) : [this.cx, this.fy - 40];
+    const X = this.tall ? this.w - 44 : this.w * 0.925;
     this.crewAt = X;
     if (!this.tall) this.shade(x, X, this.fy, 22 * this.s * 0.55);
   }

@@ -784,28 +784,10 @@ html:not(.js) .five {
     --exits-side: 112px;
   }
 }
-@media (min-width: 341px) and (max-width: 375px) {
+@media (min-width: 660px) and (max-width: 794px) {
   :root {
-    --exits-top: 68px;
-    --exits-side: 16px;
-  }
-}
-@media (min-width: 376px) and (max-width: 455px) {
-  :root {
-    --exits-top: 142px;
-    --exits-side: 16px;
-  }
-}
-@media (min-width: 511px) and (max-width: 570px) {
-  :root {
-    --exits-top: 38px;
-    --exits-side: 16px;
-  }
-}
-@media (min-width: 620px) and (max-width: 794px) {
-  :root {
-    --exits-top: 46px;
-    --exits-side: 16px;
+    --exits-top: 36px;
+    --exits-side: 362px;
   }
 }
 /* end */

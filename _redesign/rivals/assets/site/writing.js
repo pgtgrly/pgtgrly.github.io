@@ -379,8 +379,7 @@ export class Writing extends Scene {
   }
   // it is noticed in time: round the back, take the end, and give it to its owner
   *trick() {
-    const { S, V, side, cx, s, near } = this,
-      me = this;
+    const { S, V, side, cx, s, near } = this;
     V.held = null;
     V.look(null);
     V.to('stand', 0.12, 'out', { eo: 1.2, yaw: 0.1, e1: 0, hy: 27, cy: 57 });

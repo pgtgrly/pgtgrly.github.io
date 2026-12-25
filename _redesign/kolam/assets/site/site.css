@@ -887,10 +887,16 @@ html:not(.js) .front::before,
     --exits-side: 134px;
   }
 }
-@media (min-width: 571px) and (max-width: 659px) {
+@media (max-width: 340px) {
   :root {
-    --exits-top: 114px;
-    --exits-side: 16px;
+    --exits-top: 38px;
+    --exits-side: 64px;
+  }
+}
+@media (min-width: 411px) and (max-width: 619px) {
+  :root {
+    --exits-top: 42px;
+    --exits-side: 174px;
   }
 }
 /* end */

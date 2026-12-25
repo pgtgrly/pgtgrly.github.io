@@ -198,8 +198,6 @@ export class Talks extends Act {
       s.g.position.z = 0.02 + s.i * 0.01;
     }
     for (const s of this.signs) {
-      const inn = ease((a + 0.95) / 0.3),
-        off = ease((a - 0.55) / 0.3);
       s.x1;
     }
     this.g.position.x = 0;

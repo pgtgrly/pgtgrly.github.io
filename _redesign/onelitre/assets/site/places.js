@@ -749,8 +749,7 @@ function mark(p, cx, cy, R, disc, bomb, seed) {
 function studio(A, H, tall, w) {
   const p = new Place(A, H),
     one = w.studio?.line?.[0]?.replace(/[.!]+$/, '').toUpperCase() || 'GAMES',
-    rows = one.split(' '),
-    o = parts('orange', 1);
+    rows = one.split(' ');
   plain(p);
   const n = one.replace(/ /g, '').length,
     k = rows[0].length,

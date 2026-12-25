@@ -39,7 +39,7 @@ export class Room {
       for (let i = 0; i < 3; i++) {
         const x0 = s * (w * 0.62 + 1.2 + i * 0.9),
           z = -2.5 - i * 3.6;
-        const d = add(
+        add(
           piece(
             sheet(120, 3, (a, b) => {
               const x = (a - 0.5) * 7;
