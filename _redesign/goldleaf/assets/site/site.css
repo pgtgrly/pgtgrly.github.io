@@ -263,6 +263,17 @@
   .studio .next p + p {
     padding-right: 9em;
   }
+  /* the arrows stand beside the app's name: the grass below is the snail's */
+  .studio .apps {
+    --app-size: 2.3rem;
+    position: relative;
+  }
+  .studio .apps > .apps-nav {
+    position: absolute;
+    top: -0.95rem;
+    right: -0.4rem;
+    margin: 0;
+  }
   .stop h2 {
     font-size: 1.42em;
   }
