@@ -1,0 +1,11 @@
+title: "Rubber-hose cartoon"
+says: "A cartoon short of about 1933: ink drawings dancing in front of a real miniature town that turns as you scroll."
+kit: true
+early: js # the class that makes room for the pictures; not there without WebGL
+early_inner: js
+gl: true
+theme_color: "#1a1310"
+og_alt: "The ten letters of Pranav Garg, with hands, feet and pie-cut eyes, lined up in the street of a crooked miniature town."
+pair: 92 # which of the game’s word pairs it shows
+type: [domine.woff2, showcard.woff2] # its own typefaces: these load first
+apps: iris # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
