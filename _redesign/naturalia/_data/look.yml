@@ -1,0 +1,12 @@
+title: "A book of plates"
+says: "Old engravings you can pick up and turn."
+early: js
+early_inner: js
+hold: true # the plates lie where the script puts them, so the page waits for it a moment
+gl: true
+theme_color: "#e9dcc0"
+og_alt: "A black engraved plate, coloured by hand, on which ten strange animals stand so that they spell PRANAV GARG."
+pair: 93 # which of the game’s word pairs it shows
+apps: unroll # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+
+type: [taille-douce-700.woff2, taille-douce-400.woff2, taille-douce-400-italic.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

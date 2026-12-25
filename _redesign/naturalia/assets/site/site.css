@@ -1,0 +1,667 @@
+/* A folio of hand-coloured plates. The canvas behind the words is the paper; everything here is where things lie on it. */
+:root {
+  --bg: #e9ddc1;
+  --ink: #241a13;
+  --link: #7d2718;
+  --tint: #dfd0ae;
+  --line: #b39c70;
+  --focus: #7d2718;
+  --code-bg: #2a211b;
+  --code-ink: #efe4cb;
+  --body: 'Taille Douce', Georgia, serif;
+  --head: var(--body);
+  --head-w: 700;
+  --side: clamp(1.6rem, 3.4vw, 3.6rem);
+  /* the scene's words: the engraver's italic, in brown ink */
+  --aside-ink: #6b4022;
+  --aside-face: var(--body);
+  --aside-mark: #a2461f;
+  --aside-size: 1.02rem;
+  --aside-w: 30ch;
+  --app-w: 0rem;
+  --app-size: 2.4rem;
+}
+.front {
+  position: relative;
+  overflow-x: clip;
+}
+.aside.aside.aside {
+  font-style: italic;
+}
+
+/* ---- without a script or a graphics card: the text of the book, printed from plates all the same ---- */
+.lit-only,
+.plate:empty {
+  display: none;
+}
+html:not(.lit) .front {
+  background:
+    radial-gradient(60rem 40rem at 12% 8%, #f6ecd2aa, transparent),
+    radial-gradient(50rem 44rem at 92% 60%, #d3bd8e66, transparent), var(--bg);
+}
+html:not(.lit) .stop {
+  max-width: 66rem;
+  margin: 0 auto 2.6rem;
+  padding: clamp(1.6rem, 4.5vw, 3.4rem);
+  border-radius: 6px;
+  box-shadow:
+    inset 2px 2px 3px #8a744a80,
+    inset -2px -2px 2px #fffaeacc;
+}
+html:not(.lit) :is(.first, main) {
+  width: calc(100% - 2 * var(--side));
+}
+html:not(.lit) main {
+  max-width: 66rem;
+  margin: 0 auto;
+}
+/* the name on its black plate */
+html:not(.lit) .front {
+  padding-top: 3.6rem;
+}
+html:not(.lit) .first {
+  margin-top: 0;
+  background:
+    repeating-linear-gradient(97deg, #ffffff07 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(7deg, #ffffff06 0 1px, transparent 1px 4px), #1f1814;
+  color: #efe2c4;
+  --link: #f0c79c;
+}
+html:not(.lit) .first h1 {
+  margin: 14vh 0 2.4rem;
+}
+html:not(.lit) .talks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.4rem 2.4rem;
+}
+.front h1 {
+  font: 700 clamp(3.4rem, 13vw, 9rem) / 0.92 var(--head);
+}
+.front h2 {
+  font: 700 clamp(2.2rem, 3.9vw, 3.5rem) / 1.04 var(--head);
+  margin-bottom: 0.9rem;
+  text-wrap: balance;
+}
+.front h3 {
+  font: 700 2rem/1.1 var(--head);
+}
+.front p {
+  max-width: 42ch;
+  text-wrap: pretty;
+}
+.big {
+  font-size: clamp(1.35rem, 1.95vw, 1.75rem);
+  line-height: 1.36;
+}
+.words > p + p {
+  margin-top: 0.9rem;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.6rem;
+}
+.top .short {
+  display: none;
+}
+.talks li {
+  padding: 0.7rem 0;
+}
+.talks span,
+.plants time {
+  display: block;
+}
+.links {
+  columns: 2;
+  max-width: 28rem;
+  line-height: 2.2;
+}
+.go {
+  margin-top: 1rem;
+}
+
+/* ---- the book ---- */
+.lit .lit-only {
+  display: revert;
+}
+.table {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+}
+.world.held {
+  position: fixed;
+}
+html:not(.lit) .world {
+  display: none;
+}
+.lit :is(.stage, .last) {
+  touch-action: pan-y pinch-zoom;
+}
+.lit .plate {
+  display: block;
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.lit .stop {
+  max-width: none;
+  margin: 0;
+  border: 0;
+  padding: 0 var(--side);
+}
+
+/* the name */
+.lit .first {
+  height: 300vh;
+  padding: 0;
+}
+.lit.still .first {
+  height: auto;
+}
+.stage {
+  position: relative;
+}
+.lit .stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+}
+.lit .first h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lit .first .plate {
+  position: absolute;
+  top: 58px;
+  right: var(--side);
+  bottom: 104px;
+  left: var(--side);
+}
+.lit .top,
+.exits {
+  position: absolute;
+  top: 1.05rem;
+  z-index: 2;
+  display: flex;
+  gap: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.lit .top {
+  left: var(--side);
+}
+.exits {
+  --exits-side: var(--side);
+  --exits-top: 1.05rem;
+}
+.lit .stage :is(.top, .under) {
+  opacity: calc(1 - var(--off, 0));
+}
+.under {
+  display: flex;
+  align-items: baseline;
+  gap: 2rem 4rem;
+}
+.lit .under {
+  position: absolute;
+  right: var(--side);
+  bottom: 0;
+  left: var(--side);
+  height: 104px;
+  align-items: center;
+  justify-content: space-between;
+}
+.under .big {
+  max-width: none;
+}
+.under .aside.aside.aside {
+  margin: 0;
+  flex: none;
+}
+.lit .copper.copper.copper {
+  --aside-ink: #f0c79c;
+  --aside-mark: #ff9a58;
+  position: absolute;
+  bottom: 40px;
+  left: var(--side);
+  margin: 0;
+  max-width: none;
+  opacity: var(--on, 0);
+}
+
+.top [data-sound] {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.07em;
+}
+
+.bare :is(.top, .exits, .aside) {
+  visibility: hidden;
+}
+
+/* the job: a plate folded in four */
+.lit .work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  column-gap: clamp(2rem, 6vw, 6rem);
+  padding-top: 90px;
+}
+.lit .work .words {
+  position: sticky;
+  top: 24vh;
+  align-self: start;
+  padding-left: clamp(0rem, 5vw, 5rem);
+  padding-bottom: 6vh;
+}
+.lit .work .big {
+  max-width: 21ch;
+  font-size: clamp(1.6rem, 2.9vw, 2.75rem);
+  line-height: 1.2;
+}
+.lit .long {
+  height: clamp(1500px, 268vh, 2900px);
+}
+
+/* the talks: one twig */
+.lit .talking {
+  padding-top: 120px;
+}
+.lit .talking .words {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem 3rem;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.lit .talking h2 {
+  margin: 0;
+}
+.lit .talks {
+  display: grid;
+  grid-template-columns: repeat(var(--across, 3), minmax(0, 1fr));
+  gap: 0 1.5rem;
+  padding: 0 1.6rem 1.7rem calc(var(--start, 24%) + 1.6rem);
+}
+.lit .talks .perch {
+  display: block;
+  height: clamp(290px, 47vh, 440px);
+}
+.lit .talks li {
+  padding: 0;
+  text-align: center;
+}
+.lit .talks a {
+  font-size: 1.22rem;
+  line-height: 1.3;
+}
+.lit .talks span {
+  margin-top: 0.25rem;
+}
+
+/* the posts: things that grow */
+.lit .writing {
+  padding-top: 130px;
+}
+.lit .plants {
+  display: grid;
+  grid-template-columns: 1.55fr repeat(2, 1fr);
+  gap: 34px 2rem;
+  margin-top: 26px;
+}
+.lit .plants li {
+  display: flex;
+  flex-direction: column;
+}
+.lit .plants li:first-child {
+  grid-row: span 2;
+}
+.lit .plants .plate {
+  height: clamp(250px, 41vh, 380px);
+  margin-bottom: 0.7rem;
+}
+.lit .plants li:first-child .plate {
+  flex: 1 0 clamp(250px, 41vh, 380px);
+}
+.lit .plants li:only-child {
+  grid-column: span 2;
+}
+.lit .plants li:only-child .plate {
+  flex-basis: 64vh;
+}
+.plants a {
+  font-size: 1.14rem;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.plants time {
+  margin-top: 0.2rem;
+}
+.lit .writing .words {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.lit .writing h2 {
+  margin: 0;
+}
+
+/* the studio: words on the left, and on the right the fruit with the shells under it */
+.lit .studio {
+  display: grid;
+  grid-template:
+    'words fruit' minmax(390px, 53vh) 'shown shells' minmax(250px, 33.5vh) / minmax(0, 0.74fr)
+    minmax(0, 1.26fr);
+  gap: 20px clamp(2rem, 4vw, 4rem);
+  padding-top: 118px;
+}
+.lit .studio > .words:first-child {
+  grid-area: words;
+  align-self: center;
+}
+.studio h2 {
+  font-size: clamp(2.1rem, 3.7vw, 3.5rem);
+}
+.lit .studio [data-plate='fruit'] {
+  grid-area: fruit;
+}
+.lit .studio [data-plate='shells'] {
+  grid-area: shells;
+}
+.lit .studio .shown {
+  grid-area: shown;
+  align-self: center;
+}
+/* a button is a small printed ticket */
+.lit .btn {
+  padding: 0.5rem 1.15rem 0.55rem;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+  background: #f4ead2;
+  color: var(--ink);
+  font: 1.06rem/1.3 var(--body);
+  cursor: pointer;
+}
+.lit .btn:hover {
+  background: var(--ink);
+  color: #f4ead2;
+}
+.lit .btn:focus-visible {
+  outline: 3px solid var(--focus);
+}
+.moves {
+  margin-top: 1.1rem;
+}
+.cast {
+  display: block;
+  margin-top: 0.5rem;
+}
+.shown .line {
+  margin: 0.35rem 0 0.2rem;
+}
+
+/* the end */
+.lit .last {
+  min-height: 100vh;
+  margin-top: 110px;
+  display: grid;
+  place-items: center;
+}
+.lit .label {
+  padding: 2.6rem 3rem;
+}
+
+/* ---- the blog, a post, and a page that isn't there ---- */
+.inner {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.inner > * {
+  flex: none;
+}
+.inner .world {
+  display: none;
+}
+.js .inner .world {
+  display: block;
+  width: 100%;
+  z-index: -1;
+  mask-image: linear-gradient(#000 calc(100% - 90px), transparent);
+}
+.js .inner .plate {
+  display: block;
+}
+.inner .mast {
+  --head-w: 700;
+}
+.inner h1 {
+  letter-spacing: 0;
+}
+.inner.index h1,
+.inner.lost h1 {
+  font-size: clamp(4rem, 11vw, 9rem);
+}
+.inner .nav .me {
+  font-weight: 400;
+}
+.inner .sheet .meta,
+.posts time {
+  color: #5d4630;
+}
+.posts li {
+  border-bottom: 1px solid var(--line);
+}
+.posts li a {
+  font-weight: 400;
+  text-decoration-color: var(--line);
+}
+.posts li a:hover {
+  text-decoration-color: currentColor;
+}
+.prose img {
+  padding: 0.7rem;
+  border-radius: 4px;
+  box-shadow:
+    inset 1px 1px 2px #8a744a99,
+    inset -1px -1px 2px #fffaeacc;
+}
+.prose blockquote {
+  border-left: 3px double var(--ink);
+  background: none;
+}
+.lost .aside.aside.aside {
+  margin: 0 var(--gutter) 3rem;
+  order: 1;
+}
+.heads {
+  display: none;
+}
+@media (min-width: 720px) {
+  .js .inner .heads {
+    display: flex;
+    gap: 1.3rem;
+    position: absolute;
+    top: 5.4rem;
+    right: var(--gutter);
+    width: 27vw;
+    height: 27rem;
+  }
+  .js .inner:is(.index, .lost) .heads {
+    width: 47vw;
+    height: 21rem;
+  }
+  .heads .plate {
+    flex: 1;
+  }
+  .js .lost .aside.aside.aside {
+    position: absolute;
+    top: 28.4rem;
+    left: calc(53vw - var(--gutter) + 22vw);
+    margin: 0;
+  }
+  .js .inner .mast {
+    min-height: 33rem;
+  }
+  .js .inner:is(.index, .lost) .mast {
+    min-height: 28rem;
+  }
+  .js .inner .mast-in {
+    padding-right: calc(27vw + 2 * var(--gutter));
+  }
+  .js .inner:is(.index, .lost) .mast-in {
+    padding-right: calc(47vw + 1.6 * var(--gutter));
+  }
+}
+
+/* ---- phones ---- */
+@media (max-width: 719px) {
+  :root {
+    --side: 1rem;
+    --aside-size: 0.98rem;
+  }
+  .js .inner .heads {
+    display: flex;
+    gap: 0.7rem;
+    order: 1;
+    margin: 0 12px 2rem;
+    height: 92vw;
+  }
+  .js .inner:is(.index, .lost) .heads {
+    height: 56vw;
+  }
+  .heads .plate {
+    flex: 1;
+  }
+  .inner .sheet {
+    order: 2;
+  }
+  .lost .aside.aside.aside {
+    margin-top: 1.1rem;
+  }
+  .top .long {
+    display: none;
+  }
+  .top .short {
+    display: inline;
+  }
+  .lit .top {
+    top: auto;
+    bottom: 1.1rem;
+    left: 1.2rem;
+  }
+  .lit .first .plate {
+    right: 10px;
+    left: 10px;
+    bottom: auto;
+    top: 54px;
+    height: min(calc((100vw - 20px) * 1.29), calc(100svh - 54px - 200px));
+  }
+  .lit .under {
+    display: block;
+    top: calc(54px + min((100vw - 20px) * 1.29, 100svh - 54px - 200px) + 20px);
+    right: 1.2rem;
+    left: 1.2rem;
+    height: auto;
+  }
+  .lit .under .big {
+    font-size: clamp(1.3rem, 6vw, 1.7rem);
+    line-height: 1.32;
+  }
+  .under .aside.aside.aside {
+    margin-top: 0.9rem;
+  }
+  .lit .work,
+  .lit .studio {
+    display: block;
+    padding-top: 84px;
+  }
+  .lit .work .words {
+    position: static;
+    padding: 0 0.2rem 26px;
+  }
+  .lit .long {
+    height: 236vw;
+  }
+  .lit .plate {
+    margin-right: -6px;
+    margin-left: -6px;
+  }
+  .lit .first .plate {
+    margin: 0;
+  }
+  .lit .talks {
+    --across: 1 !important;
+    padding: 52vw 1rem 1.4rem 0.4rem;
+    grid-template-columns: 1fr;
+  }
+  .lit .talks li {
+    display: grid;
+    grid-template-columns: 54% 1fr;
+    align-items: center;
+    text-align: left;
+  }
+  .lit .talks .perch {
+    height: 56vw;
+    grid-row: span 2;
+  }
+  .lit .talks a {
+    align-self: end;
+  }
+  .lit .talks span {
+    align-self: start;
+  }
+  .lit .plants {
+    display: block;
+  }
+  .lit .plants li {
+    margin-top: 30px;
+  }
+  .lit .plants li:first-child .plate {
+    flex: none;
+    height: 112vw;
+  }
+  .lit .plants .plate {
+    height: 84vw;
+  }
+  .lit .studio {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .lit .studio .plate {
+    height: 104vw;
+    margin-top: 20px;
+  }
+  .lit .studio [data-plate='shells'] {
+    order: 1;
+    height: 78vw;
+  }
+  .lit .studio > .words:first-child {
+    align-self: auto;
+  }
+  .lit .studio .shown {
+    align-self: stretch;
+    margin-top: 18px;
+  }
+}
