@@ -1,0 +1,27 @@
+---
+layout: null
+sitemap: false
+---
+{%- include content.html -%}{%- include game.html -%}{%- assign t = site.data.site -%}
+# {{ t.name }}
+
+> {{ t.summary }}
+
+- [{{ t.name }}]({{ site.url }}/): the front page
+- [Résumé]({{ site.url }}{{ t.resume }}){% for l in t.links %}
+- [{{ l.name }}]({{ l.url }}){% endfor %}
+
+## {{ t.studio.name }}
+
+{{ t.studio.about }}
+
+- [{{ t.studio.name }}]({{ t.studio.url }}){% for a in apps %}
+- [{{ a.name }}]({{ a.link }}): {{ a.when }}{% endfor %}
+
+## Talks
+{% for k in talks %}
+- [{{ k.title }}]({{ k.link }}): {{ k.event }}, {{ k.when }}{% endfor %}
+
+## Blog
+{% for p in site.posts %}
+- [{{ p.title }}]({{ site.url }}{{ p.url }}): {{ p.date | date: "%-d %B %Y" }}{% endfor %}

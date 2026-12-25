@@ -1,0 +1,5 @@
+{%- comment -%} What a blog post is and who wrote it, for search engines. {%- endcomment -%}
+{%- assign who = site.data.things -%}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"url":"{{ site.url }}{{ page.url }}","mainEntityOfPage":"{{ site.url }}{{ page.url }}","datePublished":"{{ page.date | date_to_xmlschema }}"{% if page.last_modified_at %},"dateModified":"{{ page.last_modified_at | date_to_xmlschema }}"{% endif %},"inLanguage":"en","author":{"@type":"Person","@id":"{{ site.url }}/#person","name":{{ who.name | jsonify }},"url":"{{ site.url }}/"}}
+</script>

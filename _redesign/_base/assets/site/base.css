@@ -383,11 +383,16 @@ a {
    What Pranav says comes from content/ and has the main place on the page. Whatever a design adds itself (what to touch,
    what you are looking at, a joke) goes in its own <p class="aside">, never inside one of his paragraphs and never
    speaking as "I". It always looks like a note in the margin: apart, smaller, with a small hand in front of a thing to
-   do or an eye in front of a thing to notice (class="aside look"). A design dresses it with the variables below. */
+   do or an eye in front of a thing to notice (class="aside look"). A design dresses it with the variables below:
+   --aside-side: auto centres it, --aside-pad-x and --aside-pad-y are its padding when it has a panel of its own. */
+:where(.aside) {
+  position: relative; /* a design may pin its note to a corner: then it also sets --aside-gap: 0 */
+  color: var(--aside-ink, inherit);
+}
 .aside.aside.aside {
-  position: relative;
-  margin: var(--aside-gap, 1.5em) 0 0;
-  padding-left: 1.9em;
+  margin: var(--aside-gap, 1.5em) var(--aside-side, 0) 0;
+  padding-left: calc(var(--aside-pad-x, 0px) + 1.9em);
+  width: fit-content;
   max-width: var(--aside-w, 36ch);
   text-align: left;
   text-indent: 0;
@@ -397,13 +402,12 @@ a {
   font-size: var(--aside-size, max(0.84em, 0.84rem));
   font-weight: 400;
   line-height: 1.4;
-  color: var(--aside-ink, inherit);
 }
 .aside.aside.aside::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 0.05em;
+  left: var(--aside-pad-x, 0px);
+  top: calc(var(--aside-pad-y, 0px) + 0.05em);
   width: 1.3em;
   height: 1.3em;
   background: var(--aside-mark, var(--link, currentColor));

@@ -1,8 +1,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {%- assign head_title = page.title | default: site.title -%}
-{%- if page.title and page.url != "/" %}{% assign full = page.title | append: " · " | append: site.title %}{% else %}{% assign full = site.title %}{% endif -%}
-{%- assign head_text = page.description | default: site.data.things.summary | strip_html | normalize_whitespace | truncate: 200 -%}
+{%- if page.title and page.url != "/" %}{% assign full = page.title | append: " · " | append: site.title %}{% else %}{% assign full = site.data.things.search.title | default: site.title %}{% endif -%}
+{%- if page.layout == 'post' %}{% assign own_text = page.description | default: page.excerpt %}{% else %}{% assign own_text = page.description %}{% endif -%}
+{%- assign head_text = own_text | default: site.data.things.summary | strip_html | normalize_whitespace | truncate: 200 -%}
 {%- assign here = site.url | append: page.url | replace: 'index.html', '' %}
 <title>{{ full }}</title>
 <meta name="description" content="{{ head_text | escape }}">

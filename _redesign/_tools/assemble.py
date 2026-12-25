@@ -53,7 +53,7 @@ put('_config.yml', c)
 B = f'{SRC}/_base'; SHARED = ('words', 'apps', 'changes', 'marks', 'faces', 'telemetry') # small modules that every design reads from the same place
 shared = lambda s: re.sub(rf'/assets/site/({"|".join(SHARED)})\.js', r'/looks/\1.js', s).replace('/assets/site/studio-mark.svg', '/looks/studio-mark.svg')
 put('_includes/apps.html', read(f'{LIVE}/apps.html'))
-for f in ('person.html', 'inner-nav.html', 'game.html', 'app.html', 'app-words.html', 'apps-start.html', 'apps-end.html'): put('_includes/' + f, shared(words(read(f'{B}/_includes/{f}'))).replace('site.data.look.', 'page.look.'))
+for f in ('person.html', 'post-data.html', 'inner-nav.html', 'game.html', 'app.html', 'app-words.html', 'apps-start.html', 'apps-end.html'): put('_includes/' + f, shared(words(read(f'{B}/_includes/{f}'))).replace('site.data.look.', 'page.look.'))
 put('_includes/content.html', read(f'{LIVE}/content.html')); put('_includes/telemetry.html', shared(read(f'{B}/_includes/telemetry.html')))
 head = words(read(f'{B}/_includes/site-head.html')); early = re.search(r'\{%- assign early = .*?\{%- endif %\}\n', head, flags=re.S); assert early
 head = head.replace(early.group(0), '').replace('site.data.look.', 'page.look.')
@@ -72,7 +72,7 @@ put('_includes/site-head.html', FIND + head)
 for f in ('_layouts/post.html', 'blog/index.html', '404.html'):
     s = words(read(f'{B}/{f}')); assert '{% include inner-top.html %}' in s and '{% include inner-end.html %}' in s
     put(f, s.replace('{% include inner-top.html %}', '<script>putLook(0)</script>').replace('{% include inner-end.html %}', '<script>putLook(1)</script>'))
-put('index.html', read(f'{LIVE}/index.html')); put('looks/plain.css', read(f'{LIVE}/plain.css')); shutil.copy(f'{B}/assets/site/base.css', f'{OUT}/looks/base.css')
+put('index.html', read(f'{LIVE}/index.html')); put('llms.txt', read(f'{LIVE}/llms.txt')); put('looks/plain.css', read(f'{LIVE}/plain.css')); shutil.copy(f'{B}/assets/site/base.css', f'{OUT}/looks/base.css')
 if os.path.exists(f'{LIVE}/og.jpg'): shutil.copy(f'{LIVE}/og.jpg', f'{OUT}/looks/og.jpg')
 for f in SHARED: shutil.copy(f'{B}/assets/site/{f}.js', f'{OUT}/looks/{f}.js')
 shutil.copy(f'{B}/assets/site/studio-mark.svg', f'{OUT}/looks/studio-mark.svg')

@@ -29,6 +29,13 @@ defaults:
     values:
       layout: post
       permalink: /blog/:year/:month/:day/:title/
+  # These three have their home at damagedcronjob.com now and say so in their pages, so the map for search engines leaves them out.
+  - scope: { path: "magnetmob" }
+    values: { sitemap: false }
+  - scope: { path: "drizzl" }
+    values: { sitemap: false }
+  - scope: { path: "afterarc" }
+    values: { sitemap: false }
 timezone: Asia/Kolkata
 
 # Build settings

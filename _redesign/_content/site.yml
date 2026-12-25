@@ -10,6 +10,13 @@ project: OpenSearch
 
 # for search engines and link previews
 summary: "Pranav Garg likes to tinker, make games and work on hard engineering problems. Software engineer at AWS on OpenSearch; small games as damagedCronJob Studios."
+# What a search result shows for the front page. Keep the name first: it is what people type.
+search:
+  title: "Pranav Garg · Software engineer and game maker"
+  job: Software engineer
+  also: pgtgrly # the name used on GitHub and X
+  knows: [OpenSearch, Search engines, Open source, Game development]
+  photo: # a photo of you, such as /img/me.jpg. Search engines use it to tell people with the same name apart
 
 resume: /files/resume.pdf
 links:

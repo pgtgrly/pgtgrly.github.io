@@ -1,4 +1,11 @@
+{%- comment -%} Who the site is about, for search engines: one person, one page about them, one site. The words are in site.yml. {%- endcomment -%}
+{%- assign who = site.data.things -%}
 <meta name="google-site-verification" content="lcweaalFgeX14Q4eC4tNalBo0Isn8y9_zpm4U8-MkLE">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":{{ site.data.things.name | jsonify }},"url":"https://pranavgarg.in/","jobTitle":"Software engineer","worksFor":{"@type":"Organization","name":"Amazon Web Services"},"sameAs":{{ site.data.things.links | map: "url" | jsonify }}}
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"{{ site.url }}/#site","url":"{{ site.url }}/","name":{{ who.name | jsonify }},"alternateName":{{ who.search.also | jsonify }},"inLanguage":"en","publisher":{"@id":"{{ site.url }}/#person"}},
+{"@type":"ProfilePage","@id":"{{ site.url }}/#page","url":"{{ site.url }}/","name":{{ who.search.title | jsonify }},"isPartOf":{"@id":"{{ site.url }}/#site"},"dateModified":"{{ site.time | date_to_xmlschema }}","mainEntity":{"@id":"{{ site.url }}/#person"}},
+{"@type":"Person","@id":"{{ site.url }}/#person","name":{{ who.name | jsonify }},"alternateName":{{ who.search.also | jsonify }},"url":"{{ site.url }}/","description":{{ who.summary | jsonify }},{% if who.search.photo %}"image":"{{ site.url }}{{ who.search.photo }}",{% endif %}"jobTitle":{{ who.search.job | jsonify }},"worksFor":{"@type":"Organization","name":"Amazon Web Services","alternateName":{{ who.employer | jsonify }}},"knowsAbout":{{ who.search.knows | jsonify }},"sameAs":{{ who.links | map: "url" | jsonify }}},
+{"@type":"Organization","name":{{ who.studio.name | jsonify }},"url":{{ who.studio.url | jsonify }},"founder":{"@id":"{{ site.url }}/#person"}}
+]}
 </script>
