@@ -1,15 +1,33 @@
 // A town on a table, photographed with a tilted lens. The page is the map: scrolling flies between districts, dragging moves the map.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
-import { clamp, mix, smooth, rng } from './kit/shape.js';
+import { clamp, mix, rng } from './kit/shape.js';
 import { V } from './kit/geo.js';
 import { skin, U, lampMap, inside } from './town/make.js';
-import { layout, build, signs, ROAD, F } from './town/plan.js';
+import { layout, signs, ROAD, F } from './town/plan.js';
+import { at, sunAt } from './town/hours.js';
+import { homes } from './town/homes.js';
+import { ground } from './town/ground.js';
+import { name } from './town/name.js';
+import { blocks } from './town/blocks.js';
 import { makeTrees } from './town/trees.js';
-import { places } from './town/places.js';
-import { streets } from './town/streets.js';
+import { boards as hang } from './town/boards.js';
+import { stand } from './town/stand.js';
+import { studio } from './town/studio.js';
+import { others } from './town/places.js';
+import { sights } from './town/sights.js';
+import { traffic } from './town/traffic.js';
+import { people } from './town/people.js';
+import { cattle } from './town/cows.js';
+import { cricket } from './town/cricket.js';
+import { sky } from './town/sky.js';
 import { rooms } from './town/rooms.js';
-import { fun } from './town/fun.js';
+import { hear } from './town/sound.js';
+import { letters } from './town/letters.js';
+import { crew } from './town/crew.js';
+import { odd } from './town/odd.js';
+import { bang } from './town/bang.js';
+import { touch } from './town/touch.js';
 
 const root = document.documentElement,
   canvas = document.querySelector('.world'),
@@ -77,195 +95,7 @@ const lifts = (town.lifts = new Float32Array(256 * 4)),
 liftT.needsUpdate = true;
 
 /* ---- the hour ---- */
-const HOURS = [
-  // hour, sun colour, strength, sky above, sky low, ground light, env strength, night, exposure, warm, shade tint, light tint
-  [
-    0,
-    [0.35, 0.48, 0.85],
-    0.42,
-    [0.012, 0.02, 0.055],
-    [0.03, 0.045, 0.1],
-    [0.02, 0.02, 0.03],
-    0.75,
-    1,
-    1.5,
-    0,
-    [0.82, 0.92, 1.2],
-    [1.04, 1, 0.96],
-  ],
-  [
-    4.6,
-    [0.35, 0.48, 0.85],
-    0.42,
-    [0.012, 0.02, 0.055],
-    [0.035, 0.05, 0.11],
-    [0.02, 0.02, 0.03],
-    0.75,
-    1,
-    1.5,
-    0,
-    [0.82, 0.92, 1.2],
-    [1.04, 1, 0.96],
-  ],
-  [
-    5.8,
-    [0.6, 0.5, 0.65],
-    0.3,
-    [0.06, 0.1, 0.24],
-    [0.5, 0.3, 0.28],
-    [0.08, 0.07, 0.08],
-    0.8,
-    0.75,
-    1.25,
-    0.1,
-    [0.85, 0.93, 1.16],
-    [1.05, 1, 0.95],
-  ],
-  [
-    6.5,
-    [1, 0.56, 0.3],
-    2.6,
-    [0.14, 0.26, 0.52],
-    [0.95, 0.62, 0.42],
-    [0.14, 0.12, 0.11],
-    0.75,
-    0.25,
-    1.05,
-    0.25,
-    [0.88, 0.95, 1.12],
-    [1.06, 1, 0.93],
-  ],
-  [
-    8,
-    [1, 0.8, 0.58],
-    4.5,
-    [0.14, 0.31, 0.62],
-    [0.8, 0.8, 0.8],
-    [0.28, 0.22, 0.17],
-    0.85,
-    0,
-    1.06,
-    0.16,
-    [0.93, 0.98, 1.08],
-    [1.04, 1, 0.96],
-  ],
-  [
-    12,
-    [1, 0.95, 0.86],
-    4.7,
-    [0.14, 0.32, 0.66],
-    [0.7, 0.8, 0.92],
-    [0.3, 0.25, 0.2],
-    0.85,
-    0,
-    1,
-    0.05,
-    [0.94, 0.98, 1.08],
-    [1.03, 1, 0.97],
-  ],
-  [
-    15.6,
-    [1, 0.86, 0.66],
-    4.8,
-    [0.14, 0.3, 0.6],
-    [0.78, 0.8, 0.82],
-    [0.3, 0.24, 0.18],
-    0.85,
-    0,
-    1.04,
-    0.14,
-    [0.92, 0.97, 1.1],
-    [1.05, 1, 0.95],
-  ],
-  [
-    17.2,
-    [1, 0.68, 0.38],
-    5,
-    [0.16, 0.28, 0.52],
-    [1, 0.78, 0.56],
-    [0.3, 0.22, 0.16],
-    0.95,
-    0.06,
-    1.2,
-    0.24,
-    [0.86, 0.94, 1.14],
-    [1.07, 1, 0.92],
-  ],
-  [
-    18.1,
-    [1, 0.46, 0.2],
-    2.4,
-    [0.1, 0.17, 0.4],
-    [1, 0.5, 0.3],
-    [0.14, 0.1, 0.1],
-    0.8,
-    0.5,
-    1.12,
-    0.2,
-    [0.84, 0.92, 1.18],
-    [1.07, 1, 0.93],
-  ],
-  [
-    18.8,
-    [0.5, 0.5, 0.85],
-    0.5,
-    [0.05, 0.09, 0.26],
-    [0.5, 0.26, 0.3],
-    [0.06, 0.05, 0.07],
-    0.95,
-    0.92,
-    1.32,
-    0.05,
-    [0.82, 0.92, 1.2],
-    [1.05, 1, 0.95],
-  ],
-  [
-    20,
-    [0.35, 0.48, 0.85],
-    0.42,
-    [0.014, 0.025, 0.07],
-    [0.05, 0.06, 0.13],
-    [0.02, 0.02, 0.03],
-    0.8,
-    1,
-    1.5,
-    0,
-    [0.82, 0.92, 1.2],
-    [1.04, 1, 0.96],
-  ],
-  [
-    24,
-    [0.35, 0.48, 0.85],
-    0.42,
-    [0.012, 0.02, 0.055],
-    [0.03, 0.045, 0.1],
-    [0.02, 0.02, 0.03],
-    0.75,
-    1,
-    1.5,
-    0,
-    [0.82, 0.92, 1.2],
-    [1.04, 1, 0.96],
-  ],
-];
-const lerp = (a, b, k) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], k)) : mix(a, b, k)),
-  at = (h) => {
-    let i = 0;
-    while (i < HOURS.length - 2 && h > HOURS[i + 1][0]) i++;
-    const a = HOURS[i],
-      b = HOURS[i + 1],
-      k = smooth(a[0], b[0], h);
-    return a.map((v, j) => lerp(v, b[j], k));
-  },
-  dir = V();
-const sunAt = (h) => {
-  const day = h > 5.9 && h < 18.35,
-    a = day ? ((h - 12) / 6.2) * 86 : 38 + (h > 12 ? h - 21 : h + 3) * 5,
-    el = day ? 8 + 56 * Math.pow(Math.max(0, Math.cos((((h - 12) / 6.4) * Math.PI) / 2)), 0.85) : 46,
-    z = (-a * Math.PI) / 180,
-    e = (el * Math.PI) / 180;
-  return dir.set(Math.sin(z) * Math.cos(e), Math.sin(e), Math.cos(z) * Math.cos(e));
-};
+const dir = V();
 let envAt = null;
 function light() {
   const h = ((town.hour % 24) + 24) % 24,
@@ -277,7 +107,7 @@ function light() {
     const k = at(bucket % 100),
       g = wet > 0.5 ? 0.55 : 0,
       grey = (v) => v.map((x) => mix(x, ((v[0] + v[1] + v[2]) / 3) * 0.8, g));
-    S.uSun.value.copy(sunAt(bucket % 100));
+    S.uSun.value.copy(sunAt(bucket % 100, dir));
     S.uZen.value.set(...grey(k[3]));
     S.uHor.value.set(...grey(k[4]));
     S.uLow.value.set(...k[5]);
@@ -290,7 +120,7 @@ function light() {
   }
   const k = at(h),
     l = look.lens;
-  sunAt(h);
+  sunAt(h, dir);
   sun.color.setRGB(...k[1]);
   sun.intensity = k[2] * mix(1, 0.16, wet);
   scene.environmentIntensity = k[6] * mix(1, 0.95, wet);
@@ -784,8 +614,18 @@ function* make() {
   town.skin = s;
   U.uSigns.value = signs();
   yield;
-  yield* build(town);
-  yield* places(town);
+  // what one of them makes and the next one needs goes round in a bag
+  const land = {};
+  homes(town, land);
+  yield* ground(town, land);
+  yield* name(town, land);
+  yield* blocks(town, land);
+  const site = {};
+  hang(town, site);
+  yield* stand(town, site);
+  yield* studio(town, site);
+  yield* others(town, site);
+  yield* sights(town, site);
   U.uSpan.value = Math.max(...L.end.map(Math.abs));
   U.uLamps.value = lampMap(town.lamps, U.uSpan.value);
   for (const h of town.heaps.values())
@@ -796,13 +636,19 @@ function* make() {
   yield;
   makeTrees(town, town.wind, town.bark, small);
   yield;
-  yield* streets(town);
+  const life = {};
+  yield* traffic(town, life);
+  yield* people(town, life);
+  cattle(town, life);
+  yield* cricket(town, life);
+  yield* sky(town, life);
   rooms(town);
-  fun(town);
+  for (const f of [hear, odd, letters, crew, bang, touch]) f(town);
 }
 const work = make(),
   open = () => {
     root.classList.add('lit');
+    root.classList.toggle('still', still);
     W = 0;
     fit();
     ready = true;

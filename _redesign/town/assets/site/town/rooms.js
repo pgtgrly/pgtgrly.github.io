@@ -1,10 +1,9 @@
 // What is under the roofs. A home is furnished the first time somebody lifts its lid.
-import { Heap, K, inset, inside, area, V, ball, can, clamp, rng, TAU, T } from './make.js';
+import { Heap, K, inset, inside, area, V, ball, clamp, rng, TAU, T } from './make.js';
 import { beast } from '../kit/life.js';
 
 export function rooms(town) {
   const { lifts, scene, look1: look, pal, busy, skin } = town,
-    cyl = can(1, 1, 1, 14),
     dome = ball(1, 14, 10),
     wood = '#8a5a34',
     pets = [],

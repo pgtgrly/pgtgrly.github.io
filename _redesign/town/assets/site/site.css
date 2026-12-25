@@ -9,9 +9,9 @@
   --code-bg: #221b16;
   --code-ink: #f8efdf;
   --round: 3px;
-  --body: 'Cabin Condensed', 'Trebuchet MS', sans-serif;
-  --head: 'League Gothic', Arial, sans-serif;
-  --head-w: 700;
+  --body: 'Ring Road', 'Arial Narrow', Arial, sans-serif;
+  --head: 'Ring Road Lanes', 'Ring Road', 'Arial Narrow', Arial, sans-serif;
+  --head-w: 400;
 }
 
 /* ---- the boards ---- */
@@ -39,8 +39,7 @@
 }
 .board h2,
 .was-h2 {
-  font: 700 2.1rem/1.06 var(--head);
-  letter-spacing: -0.005em;
+  font: 400 2.8rem/1 var(--head);
   text-wrap: balance;
 }
 .board p {
@@ -52,7 +51,7 @@
 }
 .board a,
 .was-a {
-  font-weight: 650;
+  font-weight: 700;
 }
 .was-a {
   text-decoration: underline;
@@ -84,7 +83,7 @@
   border: 2px solid;
   background: none;
   color: inherit;
-  font: 650 1.03rem/1.2 var(--body);
+  font: 700 1.03rem/1.2 var(--body);
   text-decoration: none;
   border-radius: 3px;
 }
@@ -104,7 +103,7 @@
   padding: 1.9rem 2.1rem 2rem;
 }
 .station :is(h2, .was-h2) {
-  font-size: 2.5rem;
+  font-size: 3.2rem;
 }
 .board.studio {
   --off: #111215;
@@ -122,20 +121,22 @@
   padding: 1.2rem 1rem 1.2rem 1.5rem;
 }
 .tin .mark {
-  grid-row: 1 / 3;
   width: 72px;
   height: 72px;
   align-self: center;
 }
 .studio :is(h2, .was-h2) {
   color: #ff7d4a;
-  font-size: 1.55rem;
-  align-self: end;
+  grid-area: 1 / 1 / 2 / -1;
+  margin-bottom: 0.7rem;
+  font-size: 2.2rem;
+  white-space: nowrap;
 }
 .board .tin .big {
-  margin-top: 0.2rem;
-  font-size: 1.08rem;
-  line-height: 1.3;
+  align-self: center;
+  margin: 0;
+  font-size: 1.24rem;
+  line-height: 1.25;
 }
 .studio .go {
   flex-wrap: nowrap;
@@ -170,12 +171,7 @@
 }
 .bill :is(h3, .was-h3) {
   display: block;
-  font:
-    800 2.2rem/1 'Arial Rounded MT Bold',
-    'Nunito',
-    'Varela Round',
-    var(--body);
-  letter-spacing: -0.03em;
+  font: 700 2.4rem/1 var(--body);
   white-space: nowrap;
   text-shadow:
     0 0.05em 0 #ffd95a,
@@ -237,7 +233,7 @@
   font-size: 0.96rem;
 }
 .bills :is(a, .was-a) {
-  font: 700 1.16rem/1.25 var(--head);
+  font: 700 1.16rem/1.2 var(--body);
 }
 .work .big {
   font-size: 1.13rem;
@@ -248,13 +244,6 @@
   box-shadow:
     inset 0 0 0 5px #0f3a2b,
     inset 0 0 0 7px #c9a24a;
-}
-.books :is(h2, .was-h2),
-.shelf :is(a, .was-a) {
-  font-family: var(--body);
-}
-.books :is(h2, .was-h2) {
-  font-size: 2.15rem;
 }
 .shelf li {
   padding: 0.42rem 0 0.42rem 0.8rem;
@@ -299,7 +288,7 @@
   align-items: center;
   gap: 0.6rem;
   min-height: 2.9rem;
-  font: 700 1.42rem/1.1 var(--head);
+  font: 700 1.42rem/1.1 var(--body);
   text-decoration: none;
 }
 .ways :is(a, .was-a)::before {
@@ -341,15 +330,17 @@ html:not(.lit) .js-only {
 }
 .front .top a {
   padding: 0.6rem 0;
-  font-weight: 650;
+  font-weight: 700;
+}
+.top .short {
+  display: none;
 }
 .front > header {
   padding: clamp(2rem, 9vh, 6rem) var(--gutter) 2.5rem;
 }
 .front h1 {
-  font: 700 clamp(3.4rem, 15.5vw, 13.5rem)/0.8 var(--head);
+  font: 400 clamp(3.4rem, 15.5vw, 13.5rem)/0.84 var(--head);
   text-transform: uppercase;
-  letter-spacing: -0.035em;
   color: #fdf6e4;
   text-shadow:
     0.012em 0.012em 0 #d9523f,
@@ -377,7 +368,7 @@ html:not(.js) .front > header {
   padding: 0 var(--gutter);
 }
 html:not(.js) .front h1 {
-  font: 700 clamp(1.7rem, 4vw, 2.6rem)/1 var(--head);
+  font: 400 clamp(2.4rem, 5vw, 3.4rem)/1 var(--head);
   letter-spacing: 0;
   text-transform: none;
   text-shadow: none;
@@ -587,6 +578,12 @@ html:not(.js) .board {
   color: #ffe9ad;
 }
 @media (max-width: 40rem) {
+  .top .long {
+    display: none;
+  }
+  .top .short {
+    display: inline;
+  }
   .lit .board,
   .lit .studio,
   .lit .books,
@@ -601,12 +598,11 @@ html:not(.js) .board {
   .station {
     padding: 1.6rem 1.7rem;
   }
-  .board h2,
-  .books h2 {
-    font-size: 1.85rem;
+  .board :is(h2, .was-h2) {
+    font-size: 2.4rem;
   }
   .station :is(h2, .was-h2) {
-    font-size: 2.1rem;
+    font-size: 2.75rem;
   }
   .board .big {
     font-size: 1.14rem;
@@ -633,15 +629,16 @@ html:not(.js) .board {
     grid-template-columns: minmax(0, 1fr);
   }
   .tin {
-    padding: 1.1rem 1.1rem 0.8rem;
+    padding: 0.9rem 1.1rem 0.7rem;
     column-gap: 0.85rem;
   }
   .tin .mark {
-    width: 64px;
-    height: 64px;
+    width: 54px;
+    height: 54px;
   }
-  .studio :is(h2, .was-h2) {
-    font-size: 1.45rem;
+  .board.studio :is(h2, .was-h2) {
+    margin-bottom: 0.4rem;
+    font-size: min(2.2rem, 9.4vw);
   }
   .board .tin .big {
     font-size: 1.04rem;
@@ -659,7 +656,7 @@ html:not(.js) .board {
     padding: 0.7rem 1rem 0.8rem;
   }
   .bill :is(h3, .was-h3) {
-    font-size: 1.9rem;
+    font-size: 1.8rem;
   }
   .board .bill .big {
     margin-top: 0.3rem;
@@ -709,6 +706,11 @@ html:not(.js) .board {
 }
 
 /* ---- blog, posts, 404: a photograph of the town, and a painted board under it ---- */
+/* the white line needs room: smaller headings go without it */
+.inner :is(h2, h3, h4, .year, .posts li a) {
+  font-family: var(--body);
+  font-weight: 700;
+}
 .inner {
   position: relative;
   --ph: clamp(225px, 27vw, 330px);
@@ -733,7 +735,7 @@ html:not(.js) .board {
     inset 0 -7px 0 #e8eef6;
 }
 .inner .nav a {
-  font-weight: 650;
+  font-weight: 700;
 }
 .inner .mast-in {
   position: relative;
@@ -751,7 +753,7 @@ html:not(.js) .board {
   color: inherit;
 }
 .inner h1 {
-  font-size: clamp(2rem, 4.8vw, 3.5rem);
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
 }
 .inner .sheet {
   max-width: 70rem;
@@ -816,14 +818,16 @@ html:not(.js) .board {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 49px;
-    --exits-side: 205px;
+    --exits-top: 20px;
+    --exits-side: 10px;
+    --exits-pad: 0.42rem;
   }
 }
 @media (max-width: 23.4rem) {
   :root {
     --exits-top: 44px;
     --exits-side: 175px;
+    --exits-pad: 0.6rem;
   }
 }
 /* end */

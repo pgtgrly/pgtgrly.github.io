@@ -1,23 +1,22 @@
-/* This design's own type. The licences are beside the files. */
+/* This design's own type, drawn by _src/face: the narrow, square-shouldered letters of road signs. In the cut for titles every stroke is a street, with its broken white line. */
 @font-face {
-  font-family: 'Cabin Condensed';
-  src: url('/assets/site/type/cabin-condensed-400.woff2') format('woff2');
+  font-family: 'Ring Road';
+  src: url('/assets/site/type/ring-road-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Cabin Condensed';
-  src: url('/assets/site/type/cabin-condensed-700.woff2') format('woff2');
+  font-family: 'Ring Road';
+  src: url('/assets/site/type/ring-road-700.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'League Gothic';
-  src: url('/assets/site/type/league-gothic-400.woff2') format('woff2');
+  font-family: 'Ring Road Lanes';
+  src: url('/assets/site/type/ring-road-lanes.woff2') format('woff2');
   font-weight: 100 900; /* one weight for everything, so browsers do not fake a bold */
   font-style: normal;
   font-display: swap;
-  size-adjust: 94%;
 }

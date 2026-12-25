@@ -11,17 +11,31 @@ layout: null
 <link rel="modulepreload" href="/assets/site/kit/look.js">
 <link rel="modulepreload" href="/assets/site/town/make.js">
 <link rel="modulepreload" href="/assets/site/town/plan.js">
-<link rel="modulepreload" href="/assets/site/town/places.js">
-<link rel="modulepreload" href="/assets/site/town/streets.js">
-<link rel="modulepreload" href="/assets/site/town/rooms.js">
-<link rel="modulepreload" href="/assets/site/town/fun.js">
+<link rel="modulepreload" href="/assets/site/town/homes.js">
+<link rel="modulepreload" href="/assets/site/town/ground.js">
+<link rel="modulepreload" href="/assets/site/town/name.js">
+<link rel="modulepreload" href="/assets/site/town/blocks.js">
 <link rel="modulepreload" href="/assets/site/town/trees.js">
+<link rel="modulepreload" href="/assets/site/town/boards.js">
+<link rel="modulepreload" href="/assets/site/town/stand.js">
+<link rel="modulepreload" href="/assets/site/town/studio.js">
+<link rel="modulepreload" href="/assets/site/town/places.js">
+<link rel="modulepreload" href="/assets/site/town/sights.js">
+<link rel="modulepreload" href="/assets/site/town/traffic.js">
+<link rel="modulepreload" href="/assets/site/town/people.js">
+<link rel="modulepreload" href="/assets/site/town/cows.js">
+<link rel="modulepreload" href="/assets/site/town/cricket.js">
+<link rel="modulepreload" href="/assets/site/town/sky.js">
+<link rel="modulepreload" href="/assets/site/town/rooms.js">
+<link rel="modulepreload" href="/assets/site/town/letters.js">
+<link rel="modulepreload" href="/assets/site/town/crew.js">
+<link rel="modulepreload" href="/assets/site/town/touch.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 {% include exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
 <header class="stop" data-stop="name">
   <h1>Pranav Garg</h1>
   <p class="hint aside">Drag the town around, or scroll to fly through it. Tap a building to lift its roof.</p>
@@ -37,7 +51,7 @@ layout: null
       <img class="mark" src="/assets/site/studio-mark.svg" width="76" height="76" alt="">
       <h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: "<br>" }}</p>
-      <p>{{ t.studio.about }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Hit the big sign</button></p>
     </div>
     {% if game %}<div class="bill">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
@@ -62,7 +76,7 @@ layout: null
 </main>
 <div class="desk js-only" role="group" aria-label="Controls for the town">
   <button type="button" data-do="in" aria-label="Zoom in">+</button><button type="button" data-do="out" aria-label="Zoom out">−</button>
-  <button type="button" data-do="rain" aria-pressed="false">Rain</button><button type="button" data-do="roofs" aria-pressed="false">Roofs</button><button type="button" data-do="sound" aria-pressed="false">Sound</button>
+  <button type="button" data-do="rain" aria-pressed="false">Rain</button><button type="button" data-do="roofs" aria-pressed="false">Roofs</button><button type="button" data-sound aria-pressed="false">Sound on</button>
   <label><span>Time</span> <input type="range" min="0" max="24" step="0.1" value="17" data-hour></label>
 </div>
 <script type="module" src="/assets/site/kit/start.js"></script>
