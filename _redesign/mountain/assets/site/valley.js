@@ -456,19 +456,23 @@ export function valley({ narrow, fits, score, letters, box, talks, stones, shop 
 
   /* ---- the top: everything they came through is under them ---- */
   stop(5);
+  // on a phone the two words share what is left between the menu and the hill with the links on it, and there is room under them for
+  // Botch and Fetch, so that nobody stands in front of a letter
+  const low = narrow ? (box('.last .words', cloth.home, 2.6).top - eye[1]) / 2.6 + 0.055 + 0.066 : 0;
+  const high = Math.min(big, (0.385 - 62 / (1.3 * innerHeight) - low) / 0.285);
   const last = narrow
     ? [
         put(10.6, 0.15, 0.02, 'flute5', [0.5, 0.05, 0.1, 0.02], {
           off: -0.9,
           gold: 1.2,
           print: 0,
-          ...word(0, 10.6, -0.163 * big, 0.158 + 0.12 * (big - 1), (10.6 * 0.326 * big) / one),
+          ...word(0, 10.6, -0.163 * high, low + 0.148 * high, (10.6 * 0.326 * high) / one),
         }),
-        mist(10, 0.13, 1.3, 0.2, 0.01, 'horns4', { dye: DYE.plain }),
+        mist(10, low + 0.12 * high, 1.3, 0.2, 0.01, 'horns4', { dye: DYE.plain }),
         put(9.4, 0.0, 0.02, 'flute5', [0.26, 0.05, 0.3, 0.02], {
           off: -1.5,
           gold: 1.2,
-          ...word(1, 9.4, -0.16 * big, 0.006 - 0.04 * (big - 1), (9.4 * 0.32 * big) / two),
+          ...word(1, 9.4, -0.16 * high, low, (9.4 * 0.32 * high) / two),
         }),
       ]
     : (() => {
@@ -499,16 +503,16 @@ export function valley({ narrow, fits, score, letters, box, talks, stones, shop 
     peak: [-0.42, 0.08, 0.36],
   });
   mist(7.3, -0.11, 0.8, -0.5, 0.05, 'flute2');
-  const ridge5 = put(6.2, narrow ? -0.085 : -0.17, 0.06, 'flute5', 'marigold', {
+  const ridge5 = put(6.2, narrow ? low - 0.12 : -0.17, narrow ? 0.03 : 0.06, 'flute5', 'marigold', {
     wide: 2.6,
     off: -0.2,
     gold: 0.5,
     rough: 0.05,
     print: 0.5,
-    peak: [0.5, 0.1, 0.36],
+    peak: [0.5, narrow ? 0.03 : 0.1, 0.36],
   });
   mist(5.4, -0.19, 0.6, 0.6, 0.06, 'horns5');
-  ground('.last .words', 2.6, {
+  const foot = ground('.last .words', 2.6, {
     side: -1,
     dye: narrow ? [0.15, 0.022, 0.062, 0.004] : [0.24, 0.035, 0.09, 0.007],
     who: 'deep5',
@@ -677,7 +681,7 @@ export function valley({ narrow, fits, score, letters, box, talks, stones, shop 
       : along(2, low2, ...(narrow ? [-0.1, 0.02, 0.058] : [0.05, 0.3, 0.07])),
     narrow ? {} : along(3, ridge3, -0.37, -0.25, 0.07), // on a phone the stones have all the room there is
     {},
-    along(5, ridge5, ...(narrow ? [-0.1, 0.02, 0.06] : [0.1, 0.4, 0.066]), 'sit'),
+    narrow ? along(5, foot, -0.13, 0.0, 0.043, 'sit') : along(5, ridge5, 0.1, 0.4, 0.066, 'sit'),
   ];
   return { cloth, named, last, near, street, rocks, slope, ahead, lamps, paths, narrow, FAR };
 }
