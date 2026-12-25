@@ -547,6 +547,9 @@ html:not(.js) .inner .paper,
   --exits-top: 24px;
   --exits-side: 550px;
   --exits-ink: rgb(247, 234, 208);
+  --exits-chip: linear-gradient(rgb(40 28 18 / 0.76), rgb(40 28 18 / 0.76)) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.3rem;
 }
 @media (max-width: 40rem) {
   :root {

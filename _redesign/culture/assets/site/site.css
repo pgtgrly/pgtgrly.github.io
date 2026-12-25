@@ -457,8 +457,8 @@ html:not(.lit) .hero .bio {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 28px;
-    --exits-side: 14px;
+    --exits-top: 52px;
+    --exits-side: 6px;
   }
 }
 /* end */

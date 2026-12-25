@@ -46,7 +46,7 @@ export function rustle(button) {
   button?.addEventListener('click', () => {
     on = !on;
     button.setAttribute('aria-pressed', on);
-    button.textContent = on ? 'Sound on' : 'Sound off';
+    button.textContent = on ? 'Sound off' : 'Sound on';
     if (on && !ac) start();
     on ? ac.resume() : ac?.suspend();
   });

@@ -143,6 +143,10 @@ studio:
         - [CUP, CUPID]
         - [TAR, TARDY]
         - [CAR, CARPET]
+        - [FOX, FOXTROT]
+        - [SEA, SEASHELL]
+        - [PEA, PEACOCK]
+        - [LED, LEDGER]
     - slug: magnet-mob
       name: Magnet Mob
       line: "Grow an army through the number gates, then bend the battle with a magnet."

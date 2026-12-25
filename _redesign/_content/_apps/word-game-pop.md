@@ -107,4 +107,8 @@ spell:
   - [CUP, CUPID]
   - [TAR, TARDY]
   - [CAR, CARPET]
+  - [FOX, FOXTROT]
+  - [SEA, SEASHELL]
+  - [PEA, PEACOCK]
+  - [LED, LEDGER]
 ---
