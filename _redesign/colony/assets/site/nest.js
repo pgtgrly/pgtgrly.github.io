@@ -1,5 +1,5 @@
 // Underground. The nest is one solid block of earth with rooms subtracted from it, cut open down the front.
-import * as T from './three.min.js';
+import * as T from './kit/three.min.js';
 import {
   clamp,
   mix,

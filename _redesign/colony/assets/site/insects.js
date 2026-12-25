@@ -1,6 +1,6 @@
 // Every animal on the page comes from one rig. A species is a handful of distance functions, some lengths and a palette.
 // The legs are solved on the graphics card for each animal: a tripod gait, feet that stay where they land, knees that bend to suit.
-import * as T from './three.min.js';
+import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, rng, noise, smin, smax, egg, ball, bone, nets, TAU } from './shape.js';
 
 const C = (h) => {

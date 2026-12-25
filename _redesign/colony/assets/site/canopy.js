@@ -1,5 +1,5 @@
 // Up the plant: a herd, a tailor's shop, a raid, and the wedding flight.
-import * as T from './three.min.js';
+import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, rng, noise, smin, TAU } from './shape.js';
 import { stand, buildWings } from './insects.js';
 import { leafy, dirt } from './look.js';

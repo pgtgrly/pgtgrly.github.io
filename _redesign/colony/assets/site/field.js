@@ -1,5 +1,6 @@
 // Three meetings on open ground: a war, an escape, and a search for sugar.
-import * as T from './three.min.js';
+import * as T from './kit/three.min.js';
+import { Toys } from './toys.js';
 import { clamp, smooth, rng, TAU } from './shape.js';
 import { stand } from './insects.js';
 import { PLACE, rock, pebbleMaterial } from './land.js';
@@ -796,8 +797,11 @@ export class Forage {
     const slim = n < 150;
     if (slim) this.wide = 0.4;
     this.bomb = slim
-      ? new Bomb(land, this.x + 4.4, this.z + 6.4, 1.8)
+      ? new Bomb(land, this.x + 5.2, this.z - 14.6, 1.7)
       : new Bomb(land, this.x + 10.5, this.z + 2.2, 2.1);
+    this.toys = slim
+      ? new Toys(land, [this.x - 0.4, this.z - 13], [this.x - 4.2, this.z - 13.8], 1.35)
+      : new Toys(land, [this.x + 9.6, this.z + 9.2], [this.x + 13.4, this.z + 7.6], 1.75);
     this.spell();
     this.drop(this.x + (slim ? -5 : 3), this.z + (slim ? 6 : 10), 60);
     this.ants = Array.from({ length: n }, () => {
@@ -881,6 +885,7 @@ export class Forage {
   bang() {
     const b = this.bomb;
     this.blown = true;
+    this.toys.bang();
     this.spell();
     for (const a of this.ants)
       if (!a.hide && Math.hypot(a.p.x - b.x, a.p.z - b.z) < 17) a.fear = rnd(1.2, 2.6);
@@ -903,6 +908,7 @@ export class Forage {
     this.t += dt;
     const bm = this.bomb;
     bm.step(dt, () => this.bang());
+    this.toys.step(dt);
     this.here = Math.abs(u) < 0.45 && dt < 0.05 ? (this.here || 0) + dt : 0;
     if (this.here > 14) {
       this.here = 0;

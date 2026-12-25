@@ -1,5 +1,5 @@
 // The camera side of things: soil, sky, light, and a macro lens. Everything is drawn by shaders; no pictures are loaded.
-import * as T from './three.min.js';
+import * as T from './kit/three.min.js';
 import './shape.js';
 
 const QUAD = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';

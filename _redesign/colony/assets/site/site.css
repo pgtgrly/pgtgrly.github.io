@@ -421,8 +421,8 @@ html:not(.js) .ant {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 42px;
-    --exits-side: 58px;
+    --exits-top: 46px;
+    --exits-side: 49px;
   }
 }
 @media (max-width: 23.4rem) {

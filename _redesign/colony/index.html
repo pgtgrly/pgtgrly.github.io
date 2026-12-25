@@ -42,7 +42,7 @@ layout: null
     <div class="label"><h2 id="h-trap">The jumpers</h2><p class="aside look">Trap-jaw ants bite the ground so hard that it throws them. It’s how they get out of trouble.</p><p class="ant moves aside">Tap one.</p></div>
   </section>
   <section class="stop" data-stop="forage" data-side="left" aria-labelledby="h-studio">
-    <div class="label"><img class="mark" src="/assets/site/studio-mark.svg" width="72" height="72" alt=""><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    <div class="label"><img class="mark" src="/assets/site/studio-mark.svg" width="72" height="72" alt=""><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
       <p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>

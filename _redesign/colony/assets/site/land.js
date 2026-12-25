@@ -1,5 +1,5 @@
 // The meadow at ant height. One unit is one worker, about eight millimetres.
-import * as T from './three.min.js';
+import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, rng, noise, fbm, TAU } from './shape.js';
 import { earth, leafy, dirt } from './look.js';
 
@@ -49,7 +49,7 @@ const seg = (x, z, [ax, az, bx, bz]) => {
   return Math.hypot(x - ax - dx * t, z - az - dz * t);
 };
 const inWord = (x, z) =>
-  Math.abs(x - PLACE.forage[0] - 3.4) < 14 && z < PLACE.forage[1] - 3.8 && z > PLACE.forage[1] - 12.6; // where the sugar is spelled out
+  Math.abs(x - PLACE.forage[0] - 3.4) < 14 && z < PLACE.forage[1] - 3.8 && z > PLACE.forage[1] - 17.5; // where the sugar is spelled out
 export const open = (x, z) => {
   let d = 1e9;
   for (const [cx, cz, r, w] of CLEAR) d = Math.min(d, Math.hypot((x - cx) / w, z - cz) - r);

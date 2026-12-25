@@ -28,7 +28,7 @@ const sized = () =>
 if (able()) {
   // ask for every part at once, so the browser doesn't have to open one file to find out about the next
   for (const n of [
-    'three.min',
+    'kit/three.min',
     'tour',
     'shape',
     'insects',
@@ -38,6 +38,8 @@ if (able()) {
     'nest',
     'field',
     'canopy',
+    'toys',
+    'kit/mascot',
   ]) {
     const l = document.createElement('link');
     l.rel = 'modulepreload';
