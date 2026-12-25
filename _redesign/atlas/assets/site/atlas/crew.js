@@ -101,7 +101,15 @@ export function crew(x, { cell, path, hatch }) {
     for (const s of [-1, 1]) path(box(s * 17 - 5, -60, 10, 25, 4), PALE, 0);
     // the boat, and the oars he has
     path('M-98 48C-60 66 60 66 98 48C92 84 70 104 40 104L-40 104C-70 104 -92 84 -98 48Z', WOOD, 5);
-    hatch('M-98 48C-60 66 60 66 98 48C92 84 70 104 40 104L-40 104C-70 104 -92 84 -98 48Z', 6, 0.5, 1.6, NAVY, -200, 100);
+    hatch(
+      'M-98 48C-60 66 60 66 98 48C92 84 70 104 40 104L-40 104C-70 104 -92 84 -98 48Z',
+      6,
+      0.5,
+      1.6,
+      NAVY,
+      -200,
+      100,
+    );
     path('M-94 66C-58 80 58 80 94 66', null, 3);
     for (const s of [-1, 1]) {
       limb(`M${s * 34} 28Q${s * 62} 24 ${s * 60} 46`, 12, ORANGE);
