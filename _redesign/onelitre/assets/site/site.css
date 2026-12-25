@@ -137,6 +137,10 @@ html:not(.js) .live {
 .town .copy p + p {
   margin-top: 0.25em;
 }
+.town .aside {
+  --aside-gap: 0.15em;
+  --aside-w: 44ch;
+}
 .count {
   display: flex;
   flex-wrap: wrap;
