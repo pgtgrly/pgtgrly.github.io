@@ -1,5 +1,6 @@
 /* Two colours, one grey, and one blue bird. Words are white in "difference", so they turn over by themselves where the line crosses them. */
 :root {
+  --aside-mark: currentColor;
   --bg: #fff;
   --ink: #000;
   --link: #000;
