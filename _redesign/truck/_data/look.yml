@@ -3,7 +3,7 @@ says: "A drive behind painted Indian trucks, from desert through rain to night."
 kit: true
 theme_color: "#c9141b"
 og_alt: "Driving behind a painted goods truck. Its back is covered in peacocks, roses and little mirrors, and says Pranav Garg in hand-lettered signwriting."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
-apps: slide # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
+pair: 43 # RUN and RUNAWAY: which of the game’s word pairs its crates spell
+apps: slide # how one app gives way to the next when there is no road: on the road they are tailgates (studio/tailgate.js)
 type: [palanquin-400.woff2, palanquin-700.woff2, mogra-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [drive, page, words, photo, fleet, frame, driving, kit/shape, land/shape, trucks/tassels, kit/three.min, kit/geo, world, kit/look, apps, changes, crew/crew, crew/botch, kit/mascot, kit/mascot-flat, trucks/materials, trucks/shapes, crew/coats, paint, paint/board, paint/flowers, paint/bands, paint/creatures, paint/places, paint/sign, paint/font, crew/fetch, faces, hands, land/crops, land/ground, land/props, kit/nature, land/trees, land/row, land/roadside, land/town, loads, bent, loop, road/air, road/life, kit/life, road/marigolds, view/bloom, road/signs, noise, sound/sound, sound/voices, sound/theory, tune, sound/score, studio/letters, marks, studio/odd, studio/ride, studio/tanker, kit/studio, trucks/truck, boards/back, boards/plank, boards/trims, studio/tailgate, trucks/eyelids, trucks/oncoming, view/cab, view/eye, view/light, land/hours, view/size, view/windscreen] # asked for all at once, so the road opens sooner

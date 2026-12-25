@@ -76,6 +76,9 @@ body {
   pointer-events: auto;
 }
 .driving .text {
+  position: absolute;
+  left: 0;
+  top: 0;
   --u: 1;
   --f: 17px;
   transform-origin: 0 0;
@@ -147,12 +150,6 @@ body {
 }
 .driving [data-kind='studio'] .text {
   --f: 15px;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 56fr 44fr;
-  align-items: center;
-}
-.driving [data-kind='studio'] .text > div {
   padding: 0 0.9em;
 }
 .driving [data-kind='studio'] .shop h2,
@@ -162,8 +159,24 @@ body {
 .driving [data-kind='studio'] h2 {
   font-size: 1.55em;
 }
-.driving .next {
+.driving .text.next {
   color: #14205a;
+}
+.driving .next .apps {
+  --app-w: 0;
+  --app-size: 2.3em;
+  --app-dot: 0.66em;
+}
+.driving .next .apps-row {
+  align-items: center;
+}
+.driving .next .apps-nav {
+  justify-content: center;
+  margin: 0.3em 0 0;
+  color: #0b3fa8;
+}
+.driving .next .app[data-going] {
+  will-change: transform;
 }
 .driving .next h3 {
   margin: 0 0 0.28em;
@@ -311,12 +324,6 @@ body {
     font-size: 1.05rem;
     padding: 0.7rem 1.2rem 0.56rem;
   }
-  .driving [data-kind='studio'] .text {
-    grid-template: 58.5fr 41.5fr / 1fr;
-  }
-  .driving [data-kind='studio'] .text > div {
-    padding: 0 0.7em;
-  }
   .driving .text {
     --f: 14px;
     padding: 0 1em;
@@ -330,9 +337,33 @@ body {
   }
   .driving [data-kind='studio'] .text {
     --f: 15px;
+    padding: 0 0.7em;
   }
   .driving [data-kind='links'] .text {
     --f: 16px;
+  }
+}
+/* a phone held sideways */
+@media (max-height: 30rem) and (min-aspect-ratio: 17 / 20) {
+  .dash {
+    height: 4.2rem;
+    padding: 0 1rem 0.8rem;
+    flex-direction: row;
+    align-items: end;
+    justify-content: space-between;
+  }
+  .dash nav {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.7rem;
+  }
+  .dash nav [data-go='name'],
+  .pedals p {
+    display: none;
+  }
+  .pedals {
+    gap: 2.4rem;
+    padding-right: 2.4rem;
   }
 }
 /* the same boards on paper, when there is no road */
@@ -498,7 +529,36 @@ html:not(.driving) [data-kind='studio'] a {
   line-height: 1.62;
 }
 
+/* the sound button, on a label like the two links across from it */
+.tools {
+  position: fixed;
+  z-index: 3;
+  left: var(--exits-side);
+  top: var(--exits-top);
+}
+.tools button {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  padding: 0.75rem var(--exits-pad);
+  border-radius: var(--exits-round);
+  background: var(--exits-chip);
+  color: var(--exits-ink);
+  font: 500 0.9rem/1.2 var(--body);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.tools button:hover {
+  text-decoration-thickness: 2px;
+}
+
 /* the notes: see .aside in base.css */
+:root:not([data-truck='studio']) .pedals [data-at],
+[data-truck='studio'] .pedals p:not([data-at]) {
+  display: none;
+}
 .pedals p {
   --aside-gap: 0;
   --aside-mark: #ffc917;
