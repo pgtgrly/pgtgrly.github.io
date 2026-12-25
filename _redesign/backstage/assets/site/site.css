@@ -1,0 +1,84 @@
+/* The front is a plain white page, set as well as I can. Everything else on the site is what holds it up. */
+:root { --bg: #fff; --ink: #111; --link: #111; --tint: #f3efe7; --line: #d9b98a; --focus: #1a5fd0; --code-bg: #1b1712; --code-ink: #f6efe2; --body: "Helvetica Neue", Inter, "Segoe UI", Roboto, Arial, sans-serif; --head: var(--body); --head-w: 700; --ply: #d8ac70; }
+.front { --em: min(30.4vw, 45svh); --edge: repeating-linear-gradient(#e6c391 0 2px, #b98a4e 2px 4px, #e0ba85 4px 7px, #a87a42 7px 8px); }
+.front { background: #fff; overflow-x: clip; }
+.face { --u: calc(var(--z, 1) * min(12.4svh, max(calc(var(--em) / 4), min(100px, 16vw)))); } .talks { --z: 1.18; } .end { --z: 1.34; }
+.front p, .front li { line-height: 1.38; }
+.front a { text-decoration-thickness: .07em; text-underline-offset: .17em; }
+.set { display: none; }
+.hero .page { position: relative; min-height: 100svh; padding: 1.7rem var(--gutter) 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 1.5rem; }
+.top { display: flex; flex-wrap: wrap; gap: .2rem 1.7rem; align-content: start; font-weight: 500; } .top a { text-decoration: none; padding: .6rem .3rem; margin: -.25rem -.3rem; position: relative; z-index: 1; } .top a:hover { text-decoration: underline; }
+.say { max-width: 25em; font-size: clamp(1.15rem, 1.72vw, 1.9rem); letter-spacing: -.012em; padding-top: .22rem; } .front .bio { line-height: 1.28; text-wrap: balance; }
+.name { grid-column: 1 / -1; align-self: end; font: 700 var(--em)/.815 var(--head); letter-spacing: -.055em; margin-left: -.065em; padding-bottom: .25em; font-kerning: normal; } .name span { display: block; white-space: nowrap; }
+.front h2 { font: 700 clamp(2.4rem, 5.2vw, 5.6rem)/.94 var(--head); letter-spacing: -.045em; } .front h3 { font: 700 1.6rem/1.08 var(--head); letter-spacing: -.025em; }
+.tips { display: none; }
+.live .set { display: block; position: fixed; inset: 0; } .live .set canvas { display: block; width: 100%; height: 100%; }
+.live body.front { height: 840svh; background: #fff; }
+.live .face { position: fixed; inset: 0; pointer-events: none; } .live .face :is(a, p, h2, h3, .ln) { pointer-events: auto; } .live .card { position: absolute; transform-origin: 0 0; } .live .hero .page { inset: 0; transform-style: preserve-3d; } .live .hero .page > * { transform-style: preserve-3d; } .live .name { opacity: 0; }
+.live .top a, .ln { display: inline-block; white-space: nowrap; }
+.live .off, .live .off :is(a, p, h2, h3, .ln) { opacity: 0; pointer-events: none; }
+.live .set { cursor: default; } .live[data-at="0"] .set { cursor: grab; } .live.pulling, .live.pulling * { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+
+/* the words on the boards */
+.front .card :is(p, a, span) { font-size: 1.12rem; } .front .card h2 a, .front .card h3 a { font-size: inherit; } .front .face:not(.hero) a:not(:hover) { text-decoration-thickness: .06em; }
+.front .hero .card :is(a, p, span) { font-size: inherit; } .front .hero .top { font-size: 1.0625rem; } .front .name span { font-size: inherit; }
+.front .flat .lede { font: 700 clamp(1.5rem, 2.75vw, 2.9rem)/1.08 var(--head); letter-spacing: -.035em; } .front .flat p:not(.lede), .front .flat p a { font-size: clamp(1.12rem, 1.5vw, 1.5rem); }
+.front .flat { display: flex; flex-direction: column; gap: clamp(1rem, 2.6svh, 1.9rem); } .front .flat h2 { font-size: clamp(2.3rem, 4.75vw, 5rem); }
+.front .pop h3 { font-size: clamp(1.7rem, 2.7vw, 2.7rem); letter-spacing: -.035em; } .front .pop { color: #0c2348; }
+.front .job h2 { font-size: clamp(1.9rem, 4vw, 4.2rem); line-height: 1; text-wrap: balance; } .front .job p { margin-top: .9rem; }
+.front .sign h3 { font-size: clamp(1.12rem, 1.6vw, 1.6rem); line-height: 1.14; } .front .sign a { text-decoration: none; } .front .sign a:hover { text-decoration: underline; } .front .sign p { margin-top: .45rem; font-size: clamp(1rem, 1.08vw, 1.4rem); }
+.front .plank a { font-weight: 700; letter-spacing: -.015em; text-decoration: none; } .front .plank a:hover { text-decoration: underline; } .front .plank span { font-size: clamp(1rem, 1.08vw, 1.4rem); white-space: nowrap; } .front .plank a { font-size: clamp(1.12rem, 1.25vw, 1.6rem); } .front .pop :is(p, p a), .front .job p { font-size: clamp(1.12rem, 1.3vw, 1.6rem); }
+.front .held a { font: 700 clamp(1.15rem, 1.8vw, 1.8rem)/1 var(--head); letter-spacing: -.03em; text-decoration: none; } .front .held a:hover { text-decoration: underline; }
+.live .card a::after { content: ""; position: absolute; inset: 0; } .live .hero a::after, .live .flat a::after, .live .head a::after, .live .pop a::after { content: none; }
+
+/* where the boards stand. The floor line is 13% up from the bottom (10% on a phone) */
+.live { --f: 13svh; }
+.live .flat { left: var(--gutter); width: min(45vw, 780px); top: 8svh; bottom: calc(var(--f) + .3 * var(--u)); padding: clamp(1.3rem, 2.4vw, 2.6rem); }
+.live .pop { right: var(--gutter); width: min(39vw, 660px); bottom: calc(var(--f) + .42 * var(--u)); padding: 1.1rem 1.6rem 1.2rem; display: grid; gap: .3rem; }
+.live .job { left: var(--gutter); top: 13svh; width: min(62vw, 1050px); padding: 1.7rem 2rem; }
+.live .sign { width: 27vw; padding: 1.1rem 1.3rem 1.2rem; } .live .sign:nth-of-type(1) { left: var(--gutter); top: 50svh; } .live .sign:nth-of-type(2) { left: 36.5vw; top: 45svh; } .live .sign:nth-of-type(3) { right: var(--gutter); top: 52svh; }
+.live .writing .head { left: var(--gutter); top: 9svh; padding: 1.6rem 2rem 1.7rem; width: 27vw; min-width: 17rem; } .live .writing .head p { margin-top: .8rem; }
+.live .plank { right: var(--gutter); width: min(56vw, 900px); height: calc(.56 * var(--u)); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0 1.4rem; }
+.live .plank:nth-child(1) { bottom: calc(var(--f) + 5.44 * var(--u)); } .live .plank:nth-child(2) { bottom: calc(var(--f) + 3.94 * var(--u)); } .live .plank:nth-child(3) { bottom: calc(var(--f) + 2.44 * var(--u)); } .live .plank:nth-child(4) { bottom: calc(var(--f) + .94 * var(--u)); }
+.live .end .head { left: 50%; width: 26rem; margin-left: -13rem; top: 19svh; padding: 1.5rem 1rem 1.7rem; text-align: center; }
+.live .held { bottom: calc(var(--f) + .2 * var(--u)); width: 16.4vw; height: calc(.74 * var(--u)); display: grid; place-items: center; } .live .held:nth-child(1) { left: 6vw; } .live .held:nth-child(2) { left: 23.9vw; } .live .held:nth-child(3) { left: 41.8vw; } .live .held:nth-child(4) { left: 59.7vw; } .live .held:nth-child(5) { left: 77.6vw; }
+
+/* the few buttons are strips of tape */
+.live .tips { display: block; position: fixed; left: 0; right: 0; bottom: max(1.4svh, env(safe-area-inset-bottom)); z-index: 5; pointer-events: none; transition: opacity .5s; } .tip { display: flex; justify-content: center; gap: .7rem; } .tip[hidden] { display: none; }
+.tips button { pointer-events: auto; border: 0; min-height: 44px; padding: .5rem 1.15rem; background: #f3e4b2; color: #201a10; font: 600 1rem/1.1 var(--body); box-shadow: 0 1px 3px #0006; clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 12%, 100% 25%, calc(100% - 3px) 38%, 100% 50%, calc(100% - 3px) 62%, 100% 75%, calc(100% - 3px) 88%, 100% 100%, 0 100%, 3px 88%, 0 75%, 3px 62%, 0 50%, 3px 38%, 0 25%, 3px 12%); } .tips button:hover { background: #ffeeb4; } .tips button:focus-visible { outline-offset: -6px; }
+.hush { position: absolute; right: var(--gutter); bottom: 0; } .live:not(.known) .tips:not(:focus-within) { opacity: 0; } .live:not(.known) .tips:not(:focus-within) button { pointer-events: none; } .live.still .tip, .live.still .hush { display: none; }
+
+@media (max-width: 759px) {
+  .hero .page { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; } .live .name { padding-bottom: calc(.25em + 3.3rem); } .say { padding-top: 1.6rem; font-size: 1.32rem; } .top { gap: .1rem 1.3rem; }
+  .live { --f: 10svh; } .live .face { --g: 1rem; --z: 1; } .live .end { --z: 1.3; }
+  .live .flat { left: var(--g); right: var(--g); width: auto; top: 4svh; bottom: auto; min-height: calc(5 * var(--u)); padding: 1.1rem 1.2rem; gap: .6rem; } .front .flat h2 { font-size: 2.35rem; } .live .flat .lede { font-size: 1.35rem; } .live .flat p:nth-of-type(n + 2) { max-width: 13.4rem; font-size: 1rem; }
+  .live .pop { left: var(--g); right: var(--g); width: auto; bottom: calc(var(--f) + .3 * var(--u)); padding: .7rem 1rem .8rem; } .live .pop p { max-width: 15rem; font-size: 1rem; line-height: 1.25; }
+  .live .job { left: var(--g); right: var(--g); width: auto; top: 9svh; padding: .9rem 1.2rem; } .live .job p { font-size: 1rem; }
+  .live .sign:nth-of-type(n) { left: var(--g); right: var(--g); width: auto; padding: .7rem 1rem .75rem; } .live .sign:nth-of-type(1) { top: 32svh; } .live .sign:nth-of-type(2) { top: 47svh; } .live .sign:nth-of-type(3) { top: 62svh; } .live .sign p { margin-top: .25rem; font-size: .94rem; }
+  .live .writing .head { left: var(--g); top: 3.5svh; width: auto; padding: .8rem 1.2rem 1rem; } .live .writing .head p { margin-top: .4rem; }
+  .live .plank { left: var(--g); right: var(--g); width: auto; height: calc(1.04 * var(--u)); flex-direction: column; align-items: flex-start; justify-content: center; gap: .12rem; padding: 0 .9rem; } .live .plank a { font-size: .98rem; line-height: 1.12; } .live .plank span { font-size: .86rem; line-height: 1.1; }
+  .live .plank:nth-child(1) { bottom: calc(var(--f) + 7.06 * var(--u)); } .live .plank:nth-child(2) { bottom: calc(var(--f) + 5.04 * var(--u)); } .live .plank:nth-child(3) { bottom: calc(var(--f) + 3.02 * var(--u)); } .live .plank:nth-child(4) { bottom: calc(var(--f) + 1 * var(--u)); }
+  .live .end .head { left: 50%; width: 15rem; margin-left: -7.5rem; top: 15svh; }
+  .live .held { width: 28.5vw; bottom: calc(var(--f) + .2 * var(--u)); height: calc(.8 * var(--u)); } .live .held:nth-child(4) { left: 4vw; } .live .held:nth-child(5) { left: 35.8vw; } .live .held:nth-child(3) { left: 67.5vw; } .live .held:nth-child(1) { left: 12vw; } .live .held:nth-child(2) { left: 50vw; width: 36vw; } .live .held:nth-child(-n + 2) { bottom: calc(var(--f) + 1.62 * var(--u)); }
+  .tips .tip { justify-content: flex-start; padding-left: 1rem; } .tips button { padding: .5rem .85rem; } .hush { right: 1rem; } .tip { gap: .45rem; } .tips button { padding: .5rem .72rem; }
+}
+
+@media (max-width: 384px) { .hush { bottom: 50px; } }
+@media (min-width: 760px) and (max-width: 940px) and (min-height: 721px) { .live .plank { width: 61vw; } .live .plank a { font-size: 1rem; line-height: 1.14; } .live .writing .head { min-width: 0; padding: 1.3rem 1.4rem; } .live .flat { bottom: auto; min-height: calc(5.2 * var(--u)); } }
+@media (min-width: 760px) and (max-height: 720px) { .live .plank { padding: 0 1.1rem; } .live .plank a { font-size: 1rem; line-height: 1.14; } }
+@media (min-width: 760px) and (max-height: 520px) {
+  .live .flat { top: 4svh; padding: .8rem 1.2rem; gap: .45rem; } .front .flat h2 { font-size: 1.9rem; } .front .flat .lede { font-size: 1.15rem; } .front .flat p:not(.lede), .front .flat p a { font-size: 1rem; line-height: 1.25; } .live .pop { padding: .6rem 1.1rem .7rem; gap: .1rem; } .front .pop h3 { font-size: 1.4rem; }
+  .live .job { top: 5svh; padding: .9rem 1.3rem; } .front .job h2 { font-size: 1.7rem; } .front .job p { margin-top: .4rem; } .live .sign { padding: .6rem .9rem .7rem; } .front .sign h3 { font-size: 1rem; } .front .sign p { font-size: .88rem; margin-top: .2rem; }
+  .live .writing .head { padding: .7rem 1.2rem .9rem; min-width: 13rem; } .live .plank { width: 60vw; padding: 0 .8rem; gap: .9rem; } .live .plank a { font-size: .82rem; line-height: 1.05; } .live .plank span { font-size: .82rem; } .live .end .head { padding: .6rem 1rem .8rem; }
+}
+
+/* no script, or no graphics: the same white boards, standing in the ordinary way */
+html:not(.live) .face:not(.hero) { padding: clamp(2.5rem, 7vw, 6rem) var(--gutter); } html:not(.live) .face { position: relative; padding-bottom: 10px; } html:not(.live) .face::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--edge); }
+html:not(.live) .face:not(.hero) { padding-bottom: clamp(2.5rem, 7vw, 6rem); background: var(--tint); } html:not(.live) .studio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem; align-items: end; }
+html:not(.live) .face:not(.hero) .card { position: relative; background: #fff; padding: 1.5rem 1.6rem 2rem; box-shadow: 0 14px 22px -14px #5a3d1a80; } html:not(.live) .face:not(.hero) .card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--edge); } html:not(.live) .face .pop.card { background: #bfe6ff; } html:not(.live) .pop p { margin-top: .5rem; }
+html:not(.live) .talks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.6rem; align-items: start; } html:not(.live) .job { grid-column: 1 / -1; } @media (min-width: 60rem) { html:not(.live) .talks { grid-template-columns: repeat(3, 1fr); } } @media (max-width: 759px) { html:not(.live) .flat h2 { font-size: min(2.1rem, 8.4vw); } } html:not(.live) .posts { max-width: 60rem; margin-top: 1.6rem; } html:not(.live) .plank { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1.5rem; margin-top: 1rem; } html:not(.live) .head { max-width: 26rem; } html:not(.live) .head p { margin-top: .7rem; }
+html:not(.live) .ways { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1.6rem; }
+
+/* the blog, the posts and the page that isn't there: white, and resting on one length of ply */
+.inner { display: flex; flex-direction: column; background: #fff; min-height: 100vh; } .inner .mast { order: 1; } .crew { order: 2; display: block; width: 100%; height: 11px; background: var(--edge) bottom / 100% 11px no-repeat; } .js .crew { height: clamp(150px, 15vw, 200px); } .crew.up { background: none; } .inner .sheet { order: 3; }
+.inner h1 { font-weight: 700; letter-spacing: -.045em; line-height: 1; font-size: clamp(2.3rem, 6vw, 5rem); } .inner .mast-in { padding-bottom: 1rem; } .inner .prose :is(h2, h3) { letter-spacing: -.03em; } .inner .prose a { text-decoration-color: #c98f4c; text-decoration-thickness: .12em; } .inner .posts a { text-decoration: none; letter-spacing: -.02em; } .inner .posts a:hover { text-decoration: underline; } .inner .posts li { border-top: 1px solid #e8dcc8; } .inner .year { letter-spacing: -.03em; }

@@ -1,0 +1,51 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}{%- assign n = t.studio.next -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/assets/site/start.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#studio">Skip to the words</a>
+<div class="set" aria-hidden="true"><canvas></canvas></div>
+<header class="face hero" data-act="hero">
+  <div class="card page">
+    <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+    <div class="say"><p class="bio">{{ t.bio }}</p></div>
+    <h1 class="name">{% assign w = t.name | split: " " %}{% for x in w %}<span>{{ x }}</span>{% unless forloop.last %}{{ " " }}{% endunless %}{% endfor %}</h1>
+  </div>
+</header>
+<main>
+  <section class="face studio" id="studio" data-act="studio" aria-labelledby="h-studio">
+    <div class="card flat"><h2 id="h-studio">{{ t.studio.name | replace: "CronJob ", "CronJob<br>" }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    <div class="card pop"><h3>{{ n.name }}</h3><p>{{ n.line }}</p><p><a href="{{ n.url }}">{{ n.when }}</a></p></div>
+  </section>
+  <section class="face talks" id="talks" data-act="talks" aria-labelledby="h-talks">
+    <div class="card job"><h2 id="h-talks">{{ t.job }}</h2><p>{{ t.talking }}</p></div>
+    {% for k in t.talks %}<article class="card sign"><h3><a href="{{ k.url }}">{{ k.short }}</a></h3><p>{{ k.event }}, {{ k.place }}{% if k.with %}, with {{ k.with }}{% endif %}</p></article>{% endfor %}
+  </section>
+  <section class="face writing" id="writing" data-act="writing" aria-labelledby="h-writing">
+    <div class="card head"><h2 id="h-writing">Writing</h2><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
+    <ol class="posts">{% for q in site.posts limit: 4 %}<li class="card plank"><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol>
+  </section>
+  <section class="face end" id="find" data-act="end" aria-labelledby="h-find">
+    <div class="card head"><h2 id="h-find">Find me</h2></div>
+    <ul class="ways">{% for l in t.links %}<li class="card held"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="card held"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li class="card held"><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+  </section>
+</main>
+<div class="tips" role="group" aria-label="The stage">
+  <p class="tip" data-at="0"><button type="button" data-do="turn">Turn the page round</button></p>
+  <p class="tip" data-at="1"><button type="button" data-do="tug">Tug a rope</button><button type="button" data-do="front">Back to the front</button></p>
+  <p class="tip" data-at="2"><button type="button" data-do="fuse">Light the fuse</button></p>
+  <p class="tip" data-at="3"><button type="button" data-do="drop">Let one go</button></p>
+  <p class="tip" data-at="4"><button type="button" data-do="wobble">Give it a nudge</button></p>
+  <p class="tip" data-at="5"><button type="button" data-do="bow">Again</button></p>
+  <button type="button" class="hush" data-sound aria-pressed="false">Sound on</button>
+</div>
+<script type="module" src="/assets/site/start.js"></script>
+</body>
+</html>
