@@ -31,7 +31,7 @@ export class Talks extends Scene {
       this.bound = true;
       this.el.querySelectorAll('.doors li').forEach((li, i) => {
         const f = (v) => () => {
-          this.want[i] = v;
+          this.want[i % 3] = v; // three doors, however many talks
           this.dirty = true;
         };
         li.addEventListener('pointerenter', f(1));

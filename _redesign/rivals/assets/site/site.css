@@ -318,6 +318,51 @@ html:not(.js) .studio .room::after {
 .doors li:nth-child(3) {
   left: 81.5%;
 }
+/* more than three talks stand in rows over the same three doors */
+@media (min-aspect-ratio: 9/10) {
+  .doors.many {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.7rem 1.2vw;
+    padding: 0 3.2vw;
+    align-items: start;
+  }
+  .doors.many li {
+    position: static;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+  .doors.many a {
+    font-size: 0.98rem;
+  }
+  .doors.many span {
+    margin-top: 0.1rem;
+    font-size: 0.92rem;
+  }
+  .doors.lots {
+    row-gap: 0.35rem;
+  }
+  .doors.lots span {
+    display: none;
+  }
+}
+/* a low window has room for their names only */
+@media (min-aspect-ratio: 9/10) and (max-height: 46rem) {
+  .doors.many {
+    row-gap: 0.4rem;
+  }
+  .doors.many span {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 9/10) and (max-height: 30rem) {
+  .doors.many a {
+    font-size: 0.9rem;
+    line-height: 1.15;
+  }
+}
 .doors a {
   font-size: 1.25rem;
   font-weight: 700;
@@ -615,18 +660,14 @@ html:not(.js) .studio .room::after {
     --exits-side: 33px;
   }
 }
-@media (max-width: 40rem) {
+/* a phone: in the black at the bottom, beside the two buttons. Under the menu they lay on the name and took taps meant for the studio */
+@media (max-width: 40rem) and (max-aspect-ratio: 9/10) {
   :root {
-    --exits-top: 31px;
-    --exits-side: 18px;
-    --exits-ink: rgb(20, 16, 13);
-    --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
-  }
-}
-@media (max-width: 23.4rem) {
-  :root {
-    --exits-top: 55px;
-    --exits-side: 80px;
+    --exits-top: calc(100svh - 57px);
+    --exits-side: 13px;
+    --exits-gap: 0.75rem;
+    --exits-size: 0.86rem;
+    --exits-ink: #fff;
   }
 }
 @media (min-width: 962px) and (max-width: 1190px) {
