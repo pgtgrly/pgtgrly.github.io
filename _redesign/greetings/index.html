@@ -1,0 +1,78 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+{% include person.html %}
+{% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="home">
+<a class="skip" href="#job">Skip to the words</a>
+<div class="window" aria-hidden="true"><canvas id="view"></canvas></div>
+<main id="words">
+<header class="stop front" data-stop="front" id="top">
+<div class="board"><nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+{% include exits.html %}</div>
+<h1 class="vh">{{ t.name }}</h1>
+<div class="margin"><p class="bio">{{ t.bio }}</p>
+<p class="aside first">Hold the card to see the back.</p><p class="aside look last" aria-hidden="true">Do come again.</p></div>
+</header>
+<section class="stop place" data-stop="job" id="job" aria-labelledby="h-job">
+<div class="sheet"><h2 id="h-job">{{ t.project }}</h2><p>{{ t.job }}</p>
+<p class="go"><button type="button" data-scope aria-expanded="false">Look through the telescope</button></p>
+<p class="aside look">A fine clear day at the lookout.</p></div>
+<div class="ticket" role="group" aria-label="Telescope" hidden><p class="aside" role="status" data-find></p><button type="button" data-shut>Step back</button></div>
+</section>
+<section class="stop place" data-stop="talks" id="talks" aria-labelledby="h-talks">
+<div class="sheet"><h2 id="h-talks">Talks</h2><p>{{ t.talking }}</p>
+<ul class="list">
+{%- for k in t.talks %}
+<li data-place="{{ k.place }}"><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>
+{%- endfor %}
+</ul>
+<p class="aside look">There is always a band on Sundays.</p></div>
+</section>
+<section id="studio" aria-labelledby="h-studio">
+<div class="stop place" data-stop="studio"><div class="sheet"><h2 id="h-studio">{{ t.studio.name }}</h2>
+<p class="motto">{{ t.studio.line | join: " " }}</p>
+<p>{{ t.studio.about }} {{ cast_line }}</p>
+<p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+<p class="aside look">The show starts while it is still light.</p></div></div>
+{% if game %}<div class="stop place" data-stop="apps"><div class="sheet">{% include apps-start.html %}
+{%- for game in apps %}{% include app.html %}
+<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }} {{ game.text }}</p><p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>
+{%- endfor %}
+{% include apps-end.html %}
+<p class="go" data-featured><button type="button" data-fuse>Play with the bomb</button><span class="vh" role="status" data-says></span></p>
+<p class="aside look">Fresh popcorn, sold by the letter.</p></div></div>{% endif %}
+</section>
+<section class="stop" data-stop="writing" id="writing" aria-labelledby="h-writing">
+<div class="sheet"><h2 id="h-writing">Writing</h2>
+<ul class="list">
+{%- for q in site.posts limit: 5 %}
+<li><a href="{{ q.url }}">{{ q.title }}</a> <time datetime="{{ q.date | date: '%Y-%m-%d' }}" data-mark="{{ q.date | date: '%-d %b|%Y' }}">{{ q.date | date: "%B %Y" }}</time></li>
+{%- endfor %}
+</ul>
+<p class="go"><a href="/blog/">{{ t.say.posts }}</a></p>
+<p class="aside look">Wish you were here.</p></div>
+</section>
+<section class="stop place" data-stop="end" id="end" aria-labelledby="h-end">
+<div class="sheet"><h2 id="h-end">Find me</h2>
+<ul class="links">
+{%- for l in ends %}
+<li><a href="{{ l.url }}">{{ l.name }}</a></li>
+{%- endfor %}
+<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+<li><a href="/blog/">{{ t.say.blog }}</a></li>
+</ul>
+<p class="aside look">There is always a room for one more.</p></div>
+</section>
+<div class="stop again" data-stop="again"></div>
+</main>
+<script type="module" src="/assets/site/main.js"></script>
+</body>
+</html>

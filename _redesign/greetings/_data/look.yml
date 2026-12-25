@@ -1,0 +1,10 @@
+title: "Greetings from the lake"
+says: "A rack of sunny postcards from a lakeside town that is very pleased you are looking." # both are for the page with all the worlds
+kit: true
+theme_color: "#f3e2bd"
+og_alt: "A large-letter postcard on linen card. PRANAV GARG in fat block letters, each letter a window on a different corner of a sunny lakeside town."
+pair: 17 # which of the game’s word pairs it shows
+apps: slide # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [lakeside.woff2, lakeside-bold.woff2, wishyou.woff2] # its own typefaces
+music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
+modules: [scene, kit/three.min, kit/shape, paint, paintings, desk, flight, heads, press, scope, show, stops, town/banners, town/land, walk, kit/geo, sun, town/crowd, town/town, fish, cast, views, words, back, card, rack, town/plan, apps, film, stall, town/build, town/folk, town/shore, town/things, kit/mascot, town/stand, alphabet, changes, marks, kit/mascot-flat, kit/studio]
