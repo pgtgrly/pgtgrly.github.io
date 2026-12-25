@@ -1,0 +1,4 @@
+kit: true
+theme_color: "#e9d5c6"
+og_alt: "One large ball of poppy red satin in a quiet, pale room, lit by a single soft lamp. The name Pranav Garg is sewn round it in fat ivory letters."
+modules: [insideout, stage, cloth, turn, path, prints, rustle]
