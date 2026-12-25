@@ -1,5 +1,5 @@
 // The hall, the treadmills and the jelly. World units are metres; y = 0 is the floor.
-import { gl, soft, Program, Sheet, WHOLE, cover, square, picture, rng } from './gl.js';
+import { gl, soft, Program, Sheet, WHOLE, cover, square, picture } from './gl.js';
 const LIB = `float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); } float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); } float fb(vec2 p){ return ns(p) * .5 + ns(p * 2.03 + 7.) * .27 + ns(p * 4.1 + 3.) * .15 + ns(p * 8.3) * .08; }
 uniform vec4 uCam; uniform vec2 uRes; uniform float uT, uTall; vec2 world(vec2 u){ return vec2((u.x - .5) * uRes.x / uCam.z + uCam.x, (uCam.w - (1. - u.y)) * uRes.y / uCam.z); }`;
 // late sun through tall windows and a tree outside, falling on plaster
@@ -31,7 +31,8 @@ const FIELD = `const int N = 44, MU = 12; uniform int uN, uM; uniform vec4 uS[N]
 uniform float uG[N];
 // the nearest point of each stroke counts once, and strokes melt into each other where they meet
 vec3 field(vec2 p, float k){ float s = 0., best = 1e9, run = uG[0]; vec2 g = vec2(0.), bg = vec2(0.); for (int i = 0; i <= uN; i++) { if (i == uN || uG[i] != run) { float d = sqrt(best), w = exp(-d / k); s += w; g += w * bg / max(d, 1e-4); if (i == uN) break; best = 1e9; run = uG[i]; } vec2 a = uS[i].xy, b = uS[i].zw - a, e = p - a; e -= b * clamp(dot(e, b) / max(dot(b, b), 1e-6), 0., 1.); float d = dot(e, e); if (d < best) { best = d; bg = e; } } return vec3(-k * log(max(s, 1e-30)), g / max(s, 1e-30)); }`;
-const SHADE = () => `in vec2 vP; out vec4 oC; ${FIELD}${DISC} uniform vec3 uTint; uniform float uSoft; uniform vec2 uOff; void main(){ float d = field(vP - uOff, .04).x; if (uHub.w > .5) { vec2 e; d = min(d, uR + (disc(vP - uOff, e) - 1.) * .6); } float k = smoothstep(uR + uSoft, uR - uSoft, d), core = smoothstep(uR * .8, 0., d); vec3 m = mix(vec3(1.), mix(vec3(.50, .52, .58), uTint * .55 + .42, .72) + core * uTint * .16, k); oC = vec4(m, 1.); }`;
+const SHADE = () =>
+  `in vec2 vP; out vec4 oC; ${FIELD}${DISC} uniform vec3 uTint; uniform float uSoft; uniform vec2 uOff; void main(){ float d = field(vP - uOff, .04).x; if (uHub.w > .5) { vec2 e; d = min(d, uR + (disc(vP - uOff, e) - 1.) * .6); } float k = smoothstep(uR + uSoft, uR - uSoft, d), core = smoothstep(uR * .8, 0., d); vec3 m = mix(vec3(1.), mix(vec3(.50, .52, .58), uTint * .55 + .42, .72) + core * uTint * .16, k); oC = vec4(m, 1.); }`;
 // the bomb is solid: how far its skin is from its middle, all the way round
 const DISC = `uniform float uDisc[12]; uniform vec4 uHub; float disc(vec2 p, out vec2 e){ e = p - uHub.xy; float l = length(e), a = fract((atan(e.y, e.x) - uHub.z) / 6.2831853) * 12.; int i = int(a) % 12, j = (i + 1) % 12; float f = a - floor(a); e /= max(l, 1e-4); return l / (mix(uDisc[i], uDisc[j], f * f * (3. - 2. * f)) + uR); }`;
 const JELLY = `in vec2 vP; out vec4 oC; ${LIB}${SUN}${FIELD}${DISC} uniform sampler2D uBack; uniform vec3 uTint; uniform float uGhost, uSeed;
@@ -52,18 +53,241 @@ const FINAL = `in vec2 vU; out vec4 oC; ${LIB}${SUN} uniform sampler2D uScene; u
   vec2 v = vU - vec2(.42, .60); c *= 1.06 - .42 * dot(v, v); c = c / (1. + .16 * c) * 1.10; c = mix(c, c * c * (3. - 2. * c), .35); float gr = h2(gl_FragCoord.xy + fract(uT) * 71.) - .5; c += gr * uGrain; oC = vec4(c, 1.); }`;
 
 export class Hall {
-  constructor() { this.hall = new Program(WHOLE, HALL); this.belt = new Program(RECT, BELT); this.shade = new Program(RECT, SHADE()); this.jelly = new Program(RECT, JELLY); this.line = new Program(LINE, LINK); this.final = new Program(WHOLE, FINAL); this.roll = new Program(RECT, ROLL); this.back = new Sheet('col'); this.scene = new Sheet('col'); const c = document.createElement('canvas'); c.width = 768; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 768, 96); x.fillStyle = '#fff'; x.font = '600 84px "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; [...'0123456789.'].forEach((d, i) => x.fillText(d, i * 64 + 32, 50)); this.digits = picture(c, { mip: true }); this.vao = gl.createVertexArray(); this.buf = gl.createBuffer(); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); this.S = new Float32Array(176); this.F = new Float32Array(48); this.K = new Float32Array(24); this.R = new Float32Array(44); }
-  size(w, h) { this.back.size(w, h); this.scene.size(w, h); }
+  constructor() {
+    this.hall = new Program(WHOLE, HALL);
+    this.belt = new Program(RECT, BELT);
+    this.shade = new Program(RECT, SHADE());
+    this.jelly = new Program(RECT, JELLY);
+    this.line = new Program(LINE, LINK);
+    this.final = new Program(WHOLE, FINAL);
+    this.roll = new Program(RECT, ROLL);
+    this.back = new Sheet('col');
+    this.scene = new Sheet('col');
+    const c = document.createElement('canvas');
+    c.width = 768;
+    c.height = 96;
+    const x = c.getContext('2d');
+    x.fillStyle = '#000';
+    x.fillRect(0, 0, 768, 96);
+    x.fillStyle = '#fff';
+    x.font = '600 84px "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    [...'0123456789.'].forEach((d, i) => x.fillText(d, i * 64 + 32, 50));
+    this.digits = picture(c, { mip: true });
+    this.vao = gl.createVertexArray();
+    this.buf = gl.createBuffer();
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    for (let i = 0; i < 2; i++) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16);
+      gl.vertexAttribDivisor(i, 1);
+    }
+    gl.bindVertexArray(null);
+    this.S = new Float32Array(176);
+    this.F = new Float32Array(48);
+    this.K = new Float32Array(24);
+    this.R = new Float32Array(44);
+  }
+  size(w, h) {
+    this.back.size(w, h);
+    this.scene.size(w, h);
+  }
   // everything in one picture. belts: { x, y, w, legs, roll, num, tint, glow, paper }, bodies: { b (Body), dx, dy, tint, r }, lines: [{ list, tint, w }], ghosts
-  draw({ cam, W, H, t, rolls = [], belts = [], bodies = [], lines = [], long = 0, tall = 3.75, target = null, w, h }) { const u = { uCam: [cam.x, 0, cam.s, cam.f], uRes: [W, H], uT: t, uTall: tall }; this.back.begin(); gl.disable(gl.BLEND); this.hall.use(u); cover(); gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const o of rolls) { this.roll.use(u, { uBox: [o.x - o.w / 2, o.y - o.h / 2, o.x + o.w / 2, o.y + o.h / 2], uAt: [o.x, o.y, o.w, o.h], uRoll: o.roll % 1000 }); square(); } gl.blendFunc(gl.DST_COLOR, gl.ZERO); this.shade.use(u); for (const o of bodies) this.one(this.shade, o, { uSoft: .055, uOff: [.20, -.13], uTint: o.tint }, .55); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    for (const l of lines.filter(l => l.back)) this.lines(l, u);
-    this.belt.use(u, { uDigits: this.digits }); for (const b of belts) { this.belt.set({ uBox: [b.x - b.w / 2 - .02, b.y - .16 - (b.legs ?? .1), b.x + b.w / 2 + .02, b.y + Math.max(.06, (b.bump || 0) + .04)], uAt: [b.x, b.y, b.w, b.legs ?? .1], uRoll: b.roll % 1000, uNum: b.num ?? -1, uTint: b.tint || [1, .5, .4], uGlow: b.glow || 0, uPaper: b.paper || 0, uIce: b.ice || 0, uBump: b.bump || 0 }); square(); }
-    for (const l of lines.filter(l => !l.back)) this.lines(l, u);
-    this.scene.begin(); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.back.f); gl.blitFramebuffer(0, 0, this.back.w, this.back.h, 0, 0, this.back.w, this.back.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.f); this.jelly.use(u, { uBack: this.back }); for (const o of bodies) this.one(this.jelly, o, { uTint: o.tint }, .16);
-    gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0, 0, w, h); this.final.use(u, { uScene: this.scene, uGrain: .030, uLong: long }); cover(); }
-  one(prog, o, more, pad) { const b = o.b, p = b.p, dx = o.dx || 0, dy = o.dy || 0, S = this.S, F = this.F, K = this.K, R = this.R; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < p.n; i++) { const x = b.x[i] + dx, y = b.y[i] + dy; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } const cut = o.fine ?? (soft ? 2 : 3); let k = 0; const put = (a, b, c, d) => { if (k < 44) { S[k * 4] = a; S[k * 4 + 1] = b; S[k * 4 + 2] = c; S[k * 4 + 3] = d; R[k] = run; k++; } }; let run = 0; for (const w of p.runs) { run++; const n = w.length, ring = w[0] === w[n - 1] && n > 3; for (let i = 0; i < n - 1; i++) { const q = j => ring ? w[((j % (n - 1)) + n - 1) % (n - 1)] : w[j < 0 ? 0 : j >= n ? n - 1 : j], a = q(i - 1), c = w[i], d = w[i + 1], e = q(i + 2); let px = b.x[c], py = b.y[c]; for (let m = 1; m <= cut; m++) { const u = m / cut, u2 = u * u, u3 = u2 * u, A = -.5 * u + u2 - .5 * u3, B = 1 - 2.5 * u2 + 1.5 * u3, C = .5 * u + 2 * u2 - 1.5 * u3, D = -.5 * u2 + .5 * u3, X = A * b.x[a] + B * b.x[c] + C * b.x[d] + D * b.x[e], Y = A * b.y[a] + B * b.y[c] + C * b.y[d] + D * b.y[e]; put(px + dx, py + dy, X + dx, Y + dy); px = X; py = Y; } } } if (!k) put(b.x[0] + dx, b.y[0] + dy, b.x[0] + dx + 1e-3, b.y[0] + dy);
-    const hub = [0, 0, 0, 0], D = this.D ||= new Float32Array(12); if (p.letter === '*') { for (let i = 0; i < 12; i++) { hub[0] += b.x[i] / 12; hub[1] += b.y[i] / 12; } const a0 = Math.atan2(b.y[0] - hub[1], b.x[0] - hub[0]); for (let i = 0; i < 12; i++) D[i] = Math.hypot(b.x[i] - hub[0], b.y[i] - hub[1]); hub[0] += dx; hub[1] += dy; hub[2] = a0; hub[3] = 1; }
-    const show = o.show || p.show.slice(0, 12), m = Math.min(12, show.length); for (let j = 0; j < m; j++) { const q = show[j], s = p.springs[q]; F[j * 4] = b.x[s.a] + dx; F[j * 4 + 1] = b.y[s.a] + dy; F[j * 4 + 2] = b.x[s.b] + dx; F[j * 4 + 3] = b.y[s.b] + dy; K[j * 2] = 1; K[j * 2 + 1] = Math.max(-.3, -b.pull[q] * 1.5); } prog.set({ uBox: [x0 - pad, y0 - pad, x1 + pad, y1 + pad], uN: k, uM: m, uS: S, uG: R, uF: F, uFk: K, uR: o.r || .115, uHub: hub, uDisc: D }, more); square(); }
-  lines({ list, tint, w }, u) { const n = list.length / 8; if (!n) return; this.line.use(u, { uTint: tint, uW: w }); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
+  draw({
+    cam,
+    W,
+    H,
+    t,
+    rolls = [],
+    belts = [],
+    bodies = [],
+    lines = [],
+    long = 0,
+    tall = 3.75,
+    target = null,
+    w,
+    h,
+  }) {
+    const u = { uCam: [cam.x, 0, cam.s, cam.f], uRes: [W, H], uT: t, uTall: tall };
+    this.back.begin();
+    gl.disable(gl.BLEND);
+    this.hall.use(u);
+    cover();
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    for (const o of rolls) {
+      this.roll.use(u, {
+        uBox: [o.x - o.w / 2, o.y - o.h / 2, o.x + o.w / 2, o.y + o.h / 2],
+        uAt: [o.x, o.y, o.w, o.h],
+        uRoll: o.roll % 1000,
+      });
+      square();
+    }
+    gl.blendFunc(gl.DST_COLOR, gl.ZERO);
+    this.shade.use(u);
+    for (const o of bodies)
+      this.one(this.shade, o, { uSoft: 0.055, uOff: [0.2, -0.13], uTint: o.tint }, 0.55);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    for (const l of lines.filter((l) => l.back)) this.lines(l, u);
+    this.belt.use(u, { uDigits: this.digits });
+    for (const b of belts) {
+      this.belt.set({
+        uBox: [
+          b.x - b.w / 2 - 0.02,
+          b.y - 0.16 - (b.legs ?? 0.1),
+          b.x + b.w / 2 + 0.02,
+          b.y + Math.max(0.06, (b.bump || 0) + 0.04),
+        ],
+        uAt: [b.x, b.y, b.w, b.legs ?? 0.1],
+        uRoll: b.roll % 1000,
+        uNum: b.num ?? -1,
+        uTint: b.tint || [1, 0.5, 0.4],
+        uGlow: b.glow || 0,
+        uPaper: b.paper || 0,
+        uIce: b.ice || 0,
+        uBump: b.bump || 0,
+      });
+      square();
+    }
+    for (const l of lines.filter((l) => !l.back)) this.lines(l, u);
+    this.scene.begin();
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.back.f);
+    gl.blitFramebuffer(
+      0,
+      0,
+      this.back.w,
+      this.back.h,
+      0,
+      0,
+      this.back.w,
+      this.back.h,
+      gl.COLOR_BUFFER_BIT,
+      gl.NEAREST,
+    );
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.f);
+    this.jelly.use(u, { uBack: this.back });
+    for (const o of bodies) this.one(this.jelly, o, { uTint: o.tint }, 0.16);
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+    gl.viewport(0, 0, w, h);
+    this.final.use(u, { uScene: this.scene, uGrain: 0.03, uLong: long });
+    cover();
+  }
+  one(prog, o, more, pad) {
+    const b = o.b,
+      p = b.p,
+      dx = o.dx || 0,
+      dy = o.dy || 0,
+      S = this.S,
+      F = this.F,
+      K = this.K,
+      R = this.R;
+    let x0 = 1e9,
+      y0 = 1e9,
+      x1 = -1e9,
+      y1 = -1e9;
+    for (let i = 0; i < p.n; i++) {
+      const x = b.x[i] + dx,
+        y = b.y[i] + dy;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    const cut = o.fine ?? (soft ? 2 : 3);
+    let k = 0;
+    const put = (a, b, c, d) => {
+      if (k < 44) {
+        S[k * 4] = a;
+        S[k * 4 + 1] = b;
+        S[k * 4 + 2] = c;
+        S[k * 4 + 3] = d;
+        R[k] = run;
+        k++;
+      }
+    };
+    let run = 0;
+    for (const w of p.runs) {
+      run++;
+      const n = w.length,
+        ring = w[0] === w[n - 1] && n > 3;
+      for (let i = 0; i < n - 1; i++) {
+        const q = (j) => (ring ? w[((j % (n - 1)) + n - 1) % (n - 1)] : w[j < 0 ? 0 : j >= n ? n - 1 : j]),
+          a = q(i - 1),
+          c = w[i],
+          d = w[i + 1],
+          e = q(i + 2);
+        let px = b.x[c],
+          py = b.y[c];
+        for (let m = 1; m <= cut; m++) {
+          const u = m / cut,
+            u2 = u * u,
+            u3 = u2 * u,
+            A = -0.5 * u + u2 - 0.5 * u3,
+            B = 1 - 2.5 * u2 + 1.5 * u3,
+            C = 0.5 * u + 2 * u2 - 1.5 * u3,
+            D = -0.5 * u2 + 0.5 * u3,
+            X = A * b.x[a] + B * b.x[c] + C * b.x[d] + D * b.x[e],
+            Y = A * b.y[a] + B * b.y[c] + C * b.y[d] + D * b.y[e];
+          put(px + dx, py + dy, X + dx, Y + dy);
+          px = X;
+          py = Y;
+        }
+      }
+    }
+    if (!k) put(b.x[0] + dx, b.y[0] + dy, b.x[0] + dx + 1e-3, b.y[0] + dy);
+    const hub = [0, 0, 0, 0],
+      D = (this.D ||= new Float32Array(12));
+    if (p.letter === '*') {
+      for (let i = 0; i < 12; i++) {
+        hub[0] += b.x[i] / 12;
+        hub[1] += b.y[i] / 12;
+      }
+      const a0 = Math.atan2(b.y[0] - hub[1], b.x[0] - hub[0]);
+      for (let i = 0; i < 12; i++) D[i] = Math.hypot(b.x[i] - hub[0], b.y[i] - hub[1]);
+      hub[0] += dx;
+      hub[1] += dy;
+      hub[2] = a0;
+      hub[3] = 1;
+    }
+    const show = o.show || p.show.slice(0, 12),
+      m = Math.min(12, show.length);
+    for (let j = 0; j < m; j++) {
+      const q = show[j],
+        s = p.springs[q];
+      F[j * 4] = b.x[s.a] + dx;
+      F[j * 4 + 1] = b.y[s.a] + dy;
+      F[j * 4 + 2] = b.x[s.b] + dx;
+      F[j * 4 + 3] = b.y[s.b] + dy;
+      K[j * 2] = 1;
+      K[j * 2 + 1] = Math.max(-0.3, -b.pull[q] * 1.5);
+    }
+    prog.set(
+      {
+        uBox: [x0 - pad, y0 - pad, x1 + pad, y1 + pad],
+        uN: k,
+        uM: m,
+        uS: S,
+        uG: R,
+        uF: F,
+        uFk: K,
+        uR: o.r || 0.115,
+        uHub: hub,
+        uDisc: D,
+      },
+      more,
+    );
+    square();
+  }
+  lines({ list, tint, w }, u) {
+    const n = list.length / 8;
+    if (!n) return;
+    this.line.use(u, { uTint: tint, uW: w });
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+  }
 }

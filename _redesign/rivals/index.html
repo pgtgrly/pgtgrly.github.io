@@ -21,7 +21,7 @@ layout: null
   <section class="stage studio" id="studio" aria-labelledby="h-studio">
     <canvas aria-hidden="true"></canvas>
     <div class="flip one"><h2 id="h-studio">{{ t.studio.name | replace: "CronJob ", "CronJob<br>" }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    <div class="flip two"><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+    {% if game %}<div class="flip two"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.url }}">{{ game.when }}</a></p></div>{% endif %}
     <div class="room"></div>
     <p class="acts flip"><button type="button" data-do="fuse">Let it go off</button></p>
   </section>

@@ -1,0 +1,16 @@
+{
+  "name": "redesign",
+  "private": true,
+  "description": "Keeps the designs readable. The site itself needs none of this: it is plain files that Jekyll copies.",
+  "type": "module",
+  "scripts": {
+    "format": "prettier --write \"**/*.{js,css}\"",
+    "check": "prettier --check \"**/*.{js,css}\" && eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.0.0"
+  }
+}

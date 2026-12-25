@@ -1,6 +1,7 @@
 // How a crossing of two threads looks. One pass spins and lays the threads into a picture as wide as the screen, once for each row;
 // the other hangs that picture, lights it, and draws the loom below it.
-export const VERT = '#version 300 es\nin vec2 p;uniform vec4 uBox;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(mix(uBox.xy,uBox.zw,uv)*2.-1.,0.,1.);}';
+export const VERT =
+  '#version 300 es\nin vec2 p;uniform vec4 uBox;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(mix(uBox.xy,uBox.zw,uv)*2.-1.,0.,1.);}';
 const BASE = `#version 300 es
 precision highp float;precision highp int;in vec2 uv;
 uniform sampler2D tP;uniform vec4 uPal[48];uniform ivec2 uN;uniform float uPitch,uBurn,uT;uniform vec4 uHole[6];
@@ -32,7 +33,9 @@ Y weave(vec2 x){
   o.c=col;o.n=W?n:vec3(n.y,n.x,n.z);o.kind=mix(M.a,0.,ch);o.dir=W?1.:0.;return o;}
 `;
 // threads -> two pictures: colour and shade; which way the surface faces, how it shines, which way the thread runs
-export const spin = fuse => BASE.replace('FUSE', fuse.toFixed(1)) + `uniform vec4 uArea;uniform vec4 uLab[14];uniform vec4 uTint[14];uniform float uFine;layout(location=0)out vec4 a;layout(location=1)out vec4 b;
+export const spin = (fuse) =>
+  BASE.replace('FUSE', fuse.toFixed(1)) +
+  `uniform vec4 uArea;uniform vec4 uLab[14];uniform vec4 uTint[14];uniform float uFine;layout(location=0)out vec4 a;layout(location=1)out vec4 b;
 float sd(vec2 p,vec2 h,float r){vec2 q=abs(p)-h+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 Y label(vec2 p,int i,vec2 s,inout float hit){vec4 L=uLab[i],T=uTint[i];Y o;vec2 q=(p-L.xy),m=q-L.zw*.5;float e=sd(m,L.zw*.5,T.a>1.5?9.:3.);hit=1.;
 if(T.a>1.5){float n=fb(p*.05)+.5*vn(p*.9);o.c=T.rgb*(.82+.3*n)*(1.-.25*smoothstep(.62,.7,vn(p*vec2(.7,.09)+3.)));o.n=normalize(vec3((vn(p*.8)-.5)*.35,(vn(p*.8+9.)-.5)*.35,1.));o.ao=1.;o.kind=0.;o.dir=1.;float h=length(q-vec2(L.z*.5,20.));if(h<6.){o.c=vec3(.01);o.ao=.1;}else if(h<11.){o.c=vec3(.62,.38,.13);o.kind=1.;o.n=normalize(vec3((q-vec2(L.z*.5,20.))/11.,.7));}if(e>-1.5)o.c*=1.25;return o;}
@@ -42,7 +45,9 @@ if(abs(r-7.)<1.5){float al=abs(m.x)/L.z>abs(m.y)/L.w?p.y:p.x;float g=fract(al/9.
 void main(){vec2 p=mix(uArea.xy,uArea.zw,uv);vec4 A=vec4(0.),B=vec4(0.);vec2 px=vec2(dFdx(p.x),dFdy(p.y));for(int i=0;i<4;i++){vec2 s=p+(vec2(float(i&1),float(i>>1))-.5+vec2(float(i>>1)-.5,.5-float(i&1))*.5)*.5*px;Y y;float hit=0.,sh=1.;for(int k=0;k<14;k++){if(uLab[k].z<=0.)continue;vec4 L=uLab[k];float e=sd(s-L.xy-L.zw*.5,L.zw*.5,uTint[k].a>1.5?9.:3.);if(e<0.){y=label(s,k,px,hit);}else if(e<26.){float f=sd(s-vec2(4.,6.)-L.xy-L.zw*.5,L.zw*.5,3.);sh=min(sh,mix(.42,1.,smoothstep(-3.,13.,f)));if(e<1.4)sh*=.55;}}
 if(hit<.5){y=weave(s/uPitch);y.ao*=sh;}A+=vec4(sqrt(y.c),y.ao);B+=vec4(y.n.xy*.5+.5,y.kind,y.dir);}a=A*.25;b=B*.25;}`;
 
-export const hang = fuse => BASE.replace('FUSE', fuse.toFixed(1)) + `out vec4 o;uniform sampler2D tA,tB,tW;uniform vec2 uR;uniform float uDpr,uRing,uY,uFell,uEnd,uCut,uBeam,uSide,uReed,uShed,uScale,uBand,uLoom,uFlash,uBase,uWind;uniform vec4 uShut;uniform vec3 uShutC,uBg;uniform vec4 uGlass;uniform vec4 uPull;uniform vec4 uPull2;uniform vec2 uTip;uniform vec4 uEmber;
+export const hang = (fuse) =>
+  BASE.replace('FUSE', fuse.toFixed(1)) +
+  `out vec4 o;uniform sampler2D tA,tB,tW;uniform vec2 uR;uniform float uDpr,uRing,uY,uFell,uEnd,uCut,uBeam,uSide,uReed,uShed,uScale,uBand,uLoom,uFlash,uBase,uWind;uniform vec4 uShut;uniform vec3 uShutC,uBg;uniform vec4 uGlass;uniform vec4 uPull;uniform vec4 uPull2;uniform vec2 uTip;uniform vec4 uEmber;
 const vec3 L=vec3(-.633,-.510,.582);
 vec3 env(vec3 r){float a=max(dot(r,L),0.),b=max(dot(r,vec3(.72,-.25,.65)),0.);return vec3(2.6,2.05,1.45)*(pow(a,9.)+.35*pow(a,40.))*1.5+vec3(.55,.7,.95)*pow(b,7.)*.8+mix(vec3(.05,.025,.012),vec3(.34,.27,.20),clamp(.5-r.y*.6,0.,1.));}
 // late sun through a barred window

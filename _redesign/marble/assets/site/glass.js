@@ -10,7 +10,9 @@ if(d.y>.05){vec2 q=d.xz/d.y-vec2(.75,.55);float r=length(q*vec2(1.,1.3));c+=vec3
 return c;}
 `;
 export function glass(shared) {
-  return new T.ShaderMaterial({ uniforms: { ...shared, uL: shared.uL, uLC: shared.uLC }, vertexShader: `attribute vec4 aS;varying vec3 vP,vC,vN;varying vec3 vA,vB,vD;varying vec4 vS;varying float vR;void main(){mat3 m=mat3(instanceMatrix);vR=length(m[0]);m/=vR;vA=m[0];vB=m[1];vD=m[2];vS=aS;vC=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;vN=m*normalize(position);vP=vC+vN*vR;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+  return new T.ShaderMaterial({
+    uniforms: { ...shared, uL: shared.uL, uLC: shared.uLC },
+    vertexShader: `attribute vec4 aS;varying vec3 vP,vC,vN;varying vec3 vA,vB,vD;varying vec4 vS;varying float vR;void main(){mat3 m=mat3(instanceMatrix);vR=length(m[0]);m/=vR;vA=m[0];vB=m[1];vD=m[2];vS=aS;vC=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;vN=m*normalize(position);vP=vC+vN*vR;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
     fragmentShader: `${ROOM}varying vec3 vP,vC,vN;varying vec3 vA,vB,vD;varying vec4 vS;varying float vR;uniform vec3 uL,uLC;
 vec3 hue(float h){h=fract(h)*8.;vec3 a=vec3(.78,.05,.03);if(h>1.)a=vec3(.95,.33,.02);if(h>2.)a=vec3(.96,.66,.05);if(h>3.)a=vec3(.04,.42,.16);if(h>4.)a=vec3(.02,.46,.5);if(h>5.)a=vec3(.02,.12,.62);if(h>6.)a=vec3(.33,.05,.42);if(h>7.)a=vec3(.93,.9,.84);return a;}
 float hh(vec3 p){return fract(sin(dot(floor(p),vec3(12.99,78.23,37.72)))*43758.5);}
@@ -28,6 +30,10 @@ float l=-2.*dot(T,N),st=l/14.;vec3 col=vec3(0.);float al=1.;mat3 m=mat3(vA,vB,vD
 for(int i=0;i<14;i++){vec3 p=N+T*(float(i)+.5)*st;vec4 s=inside(p*m,k,a,b);if(s.a>.01){float o=1.-exp(-s.a*st);float d=.35+.65*clamp(dot(normalize(p+1e-3),uL)*.6+.5,0.,1.);col+=al*o*s.rgb*(uLC*d*.36*light+amb);al*=1.-o;if(al<.03)break;}}
 vec3 E=N+T*l,Ne=normalize(E),O=refract(T,-Ne,1.5);if(dot(O,O)<.1)O=reflect(T,-Ne);vec3 through=room(O)*pow(tint,vec3(l*2.2));
 float cz=pow(max(dot(Ne,-uL),0.),7.);through+=uLC*tint*cz*1.5+uLC*pow(max(dot(Ne,-uL),0.),60.)*2.2; // light gathers on the far side
-col+=al*through;vec3 rf=room(R)+uLC*22.*pow(max(dot(R,uL),0.),1400.);col=mix(col,rf,F)*(1.-.55*pow(1.-c,3.)*(1.-F));col*=.55+.45*smoothstep(-1.,.1,N.y);gl_FragColor=vec4(col,1.);}` });
+col+=al*through;vec3 rf=room(R)+uLC*22.*pow(max(dot(R,uL),0.),1400.);col=mix(col,rf,F)*(1.-.55*pow(1.-c,3.)*(1.-F));col*=.55+.45*smoothstep(-1.,.1,N.y);gl_FragColor=vec4(col,1.);}`,
+  });
 }
-export const kinds = r => { const x = r(); return x < .3 ? 0 : x < .52 ? 1 : x < .74 ? 2 : x < .88 ? 3 : 5; };
+export const kinds = (r) => {
+  const x = r();
+  return x < 0.3 ? 0 : x < 0.52 ? 1 : x < 0.74 ? 2 : x < 0.88 ? 3 : 5;
+};

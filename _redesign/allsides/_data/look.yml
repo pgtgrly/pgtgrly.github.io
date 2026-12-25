@@ -2,3 +2,4 @@ name: allsides
 kit: true
 theme_color: "#1d2a22"
 og_alt: A warm room cut into facets, each seen from its own side, with Pranav Garg standing on a dresser between a cello and a double bass.
+pair: 3 # which of the game’s word pairs it shows

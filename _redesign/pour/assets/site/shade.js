@@ -1,6 +1,10 @@
 // The picture: light followed through a box of distances (the thing), a map of depth (the coat on it), and a row for every falling thread.
 import { TH, DRY } from './film.js';
-export const ROWS = 126, SAMPLES = 420, BLOBS = 24, MW = 176, MH = 120;
+export const ROWS = 126,
+  SAMPLES = 420,
+  BLOBS = 24,
+  MW = 176,
+  MH = 120;
 const COMMON = `
 float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h11(float n){return fract(sin(n*127.1)*43758.5453);}
@@ -8,10 +12,14 @@ float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i)
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 `;
 // fill the box with the thing's distances and the way its surface faces
-export const bake = form => `uniform float uK;uniform vec3 uBc,uBh;uniform sampler2D uFlat;uniform float uTall;${COMMON}${form}
+export const bake = (
+  form,
+) => `uniform float uK;uniform vec3 uBc,uBh;uniform sampler2D uFlat;uniform float uTall;${COMMON}${form}
 void main(){vec3 p=uBc+(vec3(uv,uK)*2.-1.)*uBh;float d=F(p);vec2 k=vec2(1.,-1.);const float e=.007;vec3 n=k.xyy*F(p+k.xyy*e)+k.yyx*F(p+k.yyx*e)+k.yxy*F(p+k.yxy*e)+k.xxx*F(p+k.xxx*e);o=vec4(n/max(length(n),1e-5),d);}`;
 // what the liquid finds when it looks straight at the front of the thing
-export const front = form => `uniform vec4 uFr;uniform vec3 uBc,uBh;uniform vec2 uSize;uniform sampler2D uFlat;uniform float uTall;${COMMON}${form}
+export const front = (
+  form,
+) => `uniform vec4 uFr;uniform vec3 uBc,uBh;uniform vec2 uSize;uniform sampler2D uFlat;uniform float uTall;${COMMON}${form}
 void main(){vec2 c=gl_FragCoord.xy-.5;vec3 p=vec3(uFr.x+c.x*uFr.z,uFr.y-c.y*uFr.z,uBc.z+uBh.z);float end=uBc.z-uBh.z;bool hit=false;for(int i=0;i<90;i++){float d=F(p);if(d<.002){hit=true;break;}p.z-=max(d*.9,.002);if(p.z<end)break;}
 if(!hit){o=vec4(0.,0.,-9.,0.);return;}vec2 k=vec2(1.,-1.);const float e=.012;vec3 n=normalize(k.xyy*F(p+k.xyy*e)+k.yyx*F(p+k.yyx*e)+k.yxy*F(p+k.yxy*e)+k.xxx*F(p+k.xxx*e));o=vec4(n.xy,p.z,K(p));}`;
 export const MAIN = `

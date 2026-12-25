@@ -20,7 +20,114 @@ studio:
   line: [Small games., Strange consequences.]
   text: "Games, little experiments, and happy accidents."
   about: "My studio. I make small mobile games there, and they’re free on iPhone and iPad."
-  next: { name: Word Game Pop, intro: My next one., url: "https://damagedcronjob.com/wordgamepop/", when: Coming soon to iPhone, line: "Take CAT now or wait for CATER?", text: "A word puzzle with falling blocks. Fizz the penguin drops the letters and you steer them." }
+  # The studio's own two, who turn up in every design: a small orange robot and his robot dog. Rename them here and every design follows.
+  # Botch: a bot, from a botched (damaged) job; and in old English, to botch was to mend. Fetch brings things.
+  cast:
+    robot: Botch
+    dog: Fetch
+    line: "The robot is {robot}. The dog is {dog}."
+  # The game on show, in one place in every design. Swap it for the next one, or take the whole block out and every design goes on without a game.
+  next:
+    name: Word Game Pop
+    intro: My next one.
+    url: "https://damagedcronjob.com/wordgamepop/"
+    when: Coming soon to iPhone
+    line: "Take {now} now or wait for {later}?"
+    text: "A word puzzle with falling blocks. Fizz the penguin drops the letters and you steer them."
+    # A character of the game's own that the designs know how to draw. Leave it out for a game without one, and he is gone from all of them.
+    guest: fizz
+    # What the letter tiles say before and after the bang. Each design shows one pair (`pair` in its look.yml, counting round when there are fewer).
+    # Two words of 2 to 8 letters, the second starting with the first. Leave the list out for a game that has nothing to spell, and the tiles stay away.
+    spell:
+      - [CAT, CATER]
+      - [SEA, SEAL]
+      - [FAN, FANCY]
+      - [SIDE, SIDECAR]
+      - [HALL, HALLWAY]
+      - [KEY, KEYPAD]
+      - [NAP, NAPKIN]
+      - [MAP, MAPLE]
+      - [CHIP, CHIPMUNK]
+      - [PROP, PROPEL]
+      - [MINT, MINTY]
+      - [DOOR, DOORMAT]
+      - [STUD, STUDIO]
+      - [CARD, CARDIGAN]
+      - [ICE, ICEBERG]
+      - [SHOW, SHOWER]
+      - [POT, POTATO]
+      - [POP, POPCORN]
+      - [ANT, ANTLER]
+      - [HERO, HEROIC]
+      - [TIME, TIMER]
+      - [CELL, CELLO]
+      - [SAW, SAWDUST]
+      - [PEN, PENGUIN]
+      - [RUB, RUBBER]
+      - [ODD, ODDITY]
+      - [GEAR, GEARBOX]
+      - [IRON, IRONIC]
+      - [STAR, STARTLE]
+      - [GATE, GATEAU]
+      - [DIG, DIGIT]
+      - [LEAF, LEAFLET]
+      - [JAR, JARGON]
+      - [GOLD, GOLDFISH]
+      - [HALF, HALFWAY]
+      - [INK, INKLING]
+      - [BALL, BALLOON]
+      - [BOWL, BOWLER]
+      - [GEM, GEMSTONE]
+      - [LINE, LINEN]
+      - [KING, KINGDOM]
+      - [PAN, PANCAKE]
+      - [DOT, DOTTED]
+      - [RUN, RUNAWAY]
+      - [BOOK, BOOKWORM]
+      - [WAIT, WAITER]
+      - [CORN, CORNER]
+      - [MAT, MATERIAL]
+      - [ROLL, ROLLER]
+      - [SPOT, SPOTLESS]
+      - [BIRD, BIRDSONG]
+      - [CAB, CABINET]
+      - [RED, REDWOOD]
+      - [FOLD, FOLDER]
+      - [PI, PIANO]
+      - [ORB, ORBIT]
+      - [JUMP, JUMPER]
+      - [HAND, HANDLE]
+      - [PAGE, PAGEANT]
+      - [DROP, DROPLET]
+      - [SAND, SANDWICH]
+      - [RAIN, RAINBOW]
+      - [VINE, VINEGAR]
+      - [WAVE, WAVER]
+      - [PUP, PUPPET]
+      - [MASS, MASSIVE]
+      - [GOO, GOOSE]
+      - [TUB, TUBA]
+      - [SEED, SEEDLING]
+      - [WALL, WALLET]
+      - [WELL, WELLY]
+      - [SHIP, SHIPYARD]
+      - [SIGN, SIGNAL]
+      - [BUS, BUSTLE]
+      - [FLOW, FLOWER]
+      - [HORN, HORNET]
+      - [SEE, SEESAW]
+      - [ART, ARTIST]
+      - [LEG, LEGEND]
+      - [WOOD, WOODLAND]
+      - [WOOL, WOOLLY]
+      - [BEE, BEETLE]
+      - [ROCK, ROCKET]
+      - [EGG, EGGPLANT]
+      - [FORK, FORKLIFT]
+      - [FIN, FINISH]
+      - [BUG, BUGLE]
+      - [NET, NETWORK]
+      - [TOMB, TOMBOLA]
 apps:
   - { id: magnetmob, name: Magnet Mob, kind: Game, year: 2026, date: 2026-11-20, page: "https://damagedcronjob.com/magnetmob/", store: "https://apps.apple.com/us/app/magnet-mob-crowd-army-runner/id6829205314?pt=128357174&ct=mmhome2026&mt=8", line: "Grow an army through the number gates, then bend the battle with a magnet." }
   - { id: drizzl, name: Drizzl, kind: Game, year: 2025, date: 2025-12-17, page: "https://damagedcronjob.com/drizzl/", store: "https://apps.apple.com/us/app/drizzl-asmr-sandbox/id6756356975?pt=128357174&ct=dzhome2026&mt=8", line: "A sand and fluid playground. Pour it, tilt it, and listen." }

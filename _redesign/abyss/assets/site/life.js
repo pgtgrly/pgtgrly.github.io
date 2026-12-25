@@ -5,11 +5,22 @@ import { sheets } from './flesh.js';
 const IN = `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aU; layout(location=3) in vec4 iA; layout(location=4) in vec4 iB; layout(location=5) in vec4 iC; out vec3 vP, vN, vL; out vec4 vU; flat out vec4 vI; vec4 X; uniform vec4 uMe;
 float ring(vec3 p){ float s=0.; for(int i=0;i<12;i++){ float a=uT-uWake[i].w; if(a<5.){ float d=distance(p.xy,uWake[i].xy)-a*2.6; s+=exp(-d*d*(d>0.?16.:2.6))*exp(-a*.75); } } return s; }
 `;
-const SHEET = (S, way = 1) => HEAD + IN + (S.includes('void pre()') ? '' : 'void pre(){}') + S + `
+const SHEET = (S, way = 1) =>
+  HEAD +
+  IN +
+  (S.includes('void pre()') ? '' : 'void pre(){}') +
+  S +
+  `
 void main(){ pre(); float e=.012; vec2 q=aP.xy; float s=q.x>.98?-1.:1.; vec3 a=S(q,aP.z); vec4 x=X; vec3 b=S(q+vec2(e*s,0.),aP.z), c=S(q+vec2(0.,e),aP.z), n=cross(b-a,c-a)*s*${way.toFixed(1)}; n=dot(n,n)>1e-14?normalize(n):vec3(0.,1.,0.); vU=x; vI=iC; vL=a; vP=qr(iB,a*iA.w)+iA.xyz; vN=qr(iB,n); gl_Position=uVP*vec4(vP,1.); }`;
-const BODY = pose => HEAD + IN + `void pose(inout vec3 p,inout vec3 n){ ${pose} }
+const BODY = (pose) =>
+  HEAD +
+  IN +
+  `void pose(inout vec3 p,inout vec3 n){ ${pose} }
 void main(){ vec3 p=aP, n=aN; X=aU; pose(p,n); vU=X; vI=iC; vL=aP; vP=qr(iB,p*iA.w)+iA.xyz; vN=qr(iB,normalize(n)); gl_Position=uVP*vec4(vP,1.); }`;
-const SKIN = f => HEAD + LIT + `in vec3 vP, vN, vL; in vec4 vU; flat in vec4 vI; uniform vec4 uMe; uniform float uOdd; out vec4 o; vec3 bio(vec3 c){ return mix(c,vec3(c.b*1.25+c.r*.4,c.g*.30+c.r*.25,c.g*.42+c.r*.2),uOdd); } vec4 skin(vec3 N,vec3 V,bool inside){ ${f} }
+const SKIN = (f) =>
+  HEAD +
+  LIT +
+  `in vec3 vP, vN, vL; in vec4 vU; flat in vec4 vI; uniform vec4 uMe; uniform float uOdd; out vec4 o; vec3 bio(vec3 c){ return mix(c,vec3(c.b*1.25+c.r*.4,c.g*.30+c.r*.25,c.g*.42+c.r*.2),uOdd); } vec4 skin(vec3 N,vec3 V,bool inside){ ${f} }
 void main(){ vec3 N=normalize(vN), V=normalize(uCam-vP); bool in1=dot(N,V)<0.; vec4 c=skin(in1?-N:N,V,in1); o=vec4(veil(max(c.rgb,0.),vP),c.a); }`;
 const NONE = `#version 300 es
 void main(){}`;
@@ -48,9 +59,13 @@ const BOXSKIN = `bool wh=vI.y>2.5; vec3 g=wh?vec3(.80,.90,1.):vec3(1.,.60,.07), 
 // ---- siphonophore: one animal, longer than a whale, made of thousands
 const ROPE = `uniform vec4 uRope; vec3 rope(float s){ float y=uRope.x-s*uRope.y, a=s*uRope.y*uRope.z; vec3 p=vec3(uRope.w*cos(a)+.5*sin(s*.47+uT*.1),y+.8*sin(s*.41+uT*.12),-3.4-2.6*cos(a)); p+=vec3(sin(s*.7-uT*.35),cos(s*.53-uT*.3)*.6,sin(s*.61-uT*.27))*.30; return p; }
 float beat(float s){ float w=pow(.5+.5*sin(s*.30-uT*1.0),10.)+.7*pow(.5+.5*sin(s*.13+uT*.6+2.),16.); return .20+w*1.5+uDark*.55; }`;
-const STEM = ROPE + `vec3 S(vec2 q,float part){ float s=q.x*uMe.x+uMe.y, a=q.y*TAU; vec3 p=rope(s), t=normalize(rope(s+.05)-p), b=normalize(cross(t,vec3(0.,0.,1.))), c=cross(b,t); X=vec4(s,q.y,beat(s),0.); return p+(b*cos(a)+c*sin(a))*.028; }`;
+const STEM =
+  ROPE +
+  `vec3 S(vec2 q,float part){ float s=q.x*uMe.x+uMe.y, a=q.y*TAU; vec3 p=rope(s), t=normalize(rope(s+.05)-p), b=normalize(cross(t,vec3(0.,0.,1.))), c=cross(b,t); X=vec4(s,q.y,beat(s),0.); return p+(b*cos(a)+c*sin(a))*.028; }`;
 const STEMSKIN = `return vec4(lit(vec3(.9,.45,.30),N,vP,.5,.5,.6,.6)+bio(vec3(.04,.45,1.))*vU.z*.55,1.);`;
-const ZOOID = ROPE + `float gl; vec3 o, t, d, e; void pre(){ float s=iC.x; o=rope(s); t=normalize(rope(s+.05)-o); vec3 b=normalize(cross(t,vec3(0.,0.,1.))), c=cross(b,t); float an=iC.y*TAU; gl=beat(s)+1.5*wake(o,.8)+1.6*ring(o)+(uShock.w>0.?exp(-pow(distance(o,uShock.xyz)-uShock.w,2.)*.2)*2.:0.); d=b*cos(an)+c*sin(an); e=cross(d,t); }
+const ZOOID =
+  ROPE +
+  `float gl; vec3 o, t, d, e; void pre(){ float s=iC.x; o=rope(s); t=normalize(rope(s+.05)-o); vec3 b=normalize(cross(t,vec3(0.,0.,1.))), c=cross(b,t); float an=iC.y*TAU; gl=beat(s)+1.5*wake(o,.8)+1.6*ring(o)+(uShock.w>0.?exp(-pow(distance(o,uShock.xyz)-uShock.w,2.)*.2)*2.:0.); d=b*cos(an)+c*sin(an); e=cross(d,t); }
 vec3 S(vec2 q,float part){ float s=iC.x, k=iC.y; float a=q.y*TAU, u=q.x, big=iC.z; vec3 p;
   if(part<.5){ float bt=.5+.5*sin(uT*2.2+s*3.+k*9.), r=.115*big*pow(sin(PI*(u*.72+.02)),.7)*(1.-.12*bt); p=o+d*(.03+u*.26*big)+(t*cos(a)+e*sin(a))*r; X=vec4(u,0.,gl,k); }
   else if(part<1.5){ float r=.036*big*sin(PI*u); p=o+d*(.02+u*.13)+(t*cos(a)+e*sin(a))*r; X=vec4(u,1.,gl,k); }
@@ -101,7 +116,8 @@ vec3 S(vec2 q,float part){ float u=q.x, a=q.y*TAU, h=iC.y, out1=1.-sh; vec3 b=ve
 const WORMSKIN = `float u=vU.x; if(vU.z<.5) return vec4(lit(mix(vec3(.85,.80,.70),vec3(.55,.42,.30),smoothstep(.35,.7,fb(vL*2.+vI.x)))*(.85+.15*sin(u*60.)),N,vP,.5,.5,.3,.2),1.); float f=.5+.5*sin(vU.y*TAU*11.+u*22.); return vec4(lit(mix(vec3(.85,.02,.03),vec3(1.,.22,.14),f),N,vP,.6,.8,.5,.6)*(.55+.6*f)+vec3(.20,.004,.008)*(1.+f)*(1.-.6*u)+bio(vec3(.0,.10,.3))*uDark*.3*u,1.);`;
 
 // ---- everything that is hard
-const HARD = BODY(`float id=X.x; if(id>3.5&&id<7.5||id>18.5&&id<19.5){ float jw=X.z*(id>18.5?0.:1.), op=iC.w, a=jw*(op-.42)*.62; vec2 h=vec2(.02,-.12); p.xy=h+ro(a)*(p.xy-h); n.xy=ro(a)*n.xy; float t=uT*1.6+iC.x; if(id<7.5&&X.w>0.){ float k=X.w; p.y+=.055*sin(t*1.3-k*2.)*k; p.x+=.05*sin(t*.9-k)*k; p.z+=.10*sin(t*.7-k*1.5)*k; } if(id>18.5){ float k=X.z, r=X.w<1.5?sin(uT*4.+p.y*3.)*.22:sin(uT*2.1)*.30; p.z+=r*k*k*(X.w<1.5?sign(p.z):1.); } float bk=smoothstep(-.2,-1.9,p.x); p.z+=sin(uT*2.1-bk*1.8)*.22*bk*bk; }
+const HARD =
+  BODY(`float id=X.x; if(id>3.5&&id<7.5||id>18.5&&id<19.5){ float jw=X.z*(id>18.5?0.:1.), op=iC.w, a=jw*(op-.42)*.62; vec2 h=vec2(.02,-.12); p.xy=h+ro(a)*(p.xy-h); n.xy=ro(a)*n.xy; float t=uT*1.6+iC.x; if(id<7.5&&X.w>0.){ float k=X.w; p.y+=.055*sin(t*1.3-k*2.)*k; p.x+=.05*sin(t*.9-k)*k; p.z+=.10*sin(t*.7-k*1.5)*k; } if(id>18.5){ float k=X.z, r=X.w<1.5?sin(uT*4.+p.y*3.)*.22:sin(uT*2.1)*.30; p.z+=r*k*k*(X.w<1.5?sign(p.z):1.); } float bk=smoothstep(-.2,-1.9,p.x); p.z+=sin(uT*2.1-bk*1.8)*.22*bk*bk; }
   else if(id<8.5&&id>7.5&&X.w>.5){ float s=X.w<1.5?1.:-1., a=s*(.35+.55*sin(uT*7.+iC.x)*iC.y+.5*iC.y)*X.z*1.6; vec2 h=vec2(s*.42,.36); p.xy=h+ro(a)*(p.xy-h); n.xy=ro(a)*n.xy; }
   else if(id>11.5&&id<12.5&&X.w>.5){ float ph=uT*3.*iC.y+X.w*2.4; p.y+=max(0.,sin(ph))*.16*X.z*iC.y; p.z+=cos(ph)*.12*X.z*iC.y; }
   else if(id>12.5&&id<13.5&&X.w>.5){ float ph=uT*2.+X.w*1.7; p.y+=max(0.,sin(ph))*.05*X.z; p.x+=cos(ph)*.05*X.z; }
@@ -132,21 +148,141 @@ const GROUND = BODY('');
 const GROUNDSKIN = `float n=fb(vP*.071), m=fb(vP*.23+3.), f=fb(vP*.83), cr=abs(fb(vP*.15+1.7)-.5)*2., cr2=abs(fb(vP*.47+5.)-.5)*2.; float st=smoothstep(.86,.55,abs(vN.y)), hole=smoothstep(.0,.17,cr)*mix(1.,smoothstep(.0,.22,cr2),.75); vec3 al=mix(vec3(.24,.19,.14),vec3(.40,.34,.26),m)*(.62+.7*f); al=mix(al,mix(vec3(.085,.075,.07),vec3(.20,.13,.09),n)*(.55+1.*m),st); al=mix(al,vec3(.62,.27,.07),smoothstep(.54,.72,n3(vP*.063).b)*uMe.x*(.35+.6*f)); al=mix(al,vec3(.80,.74,.55),smoothstep(.62,.70,fb(vP*.34+9.))*uMe.x*.55*(.5+f)); al=mix(al,vec3(.42,.06,.09),smoothstep(.60,.68,fb(vP*.27+21.))*uMe.x*.6*st); al*=mix(1.,.18+.82*hole,mix(.45,1.,st)); vec3 b=(n3(vP*.31).rgb-.5)*.9+(n3(vP*.97).gbr-.5)*.75+(n3(vP*2.6).brg-.5)*.55; vec3 c=lit(al,normalize(N+b*(.7+.7*st)),vP,.38,.30,.12,0.); vec3 q=vP*3.1, id=floor(q), h=h3(dot(id,vec3(1.,57.,113.))); float d=length(q-id-.25-.5*h); c+=bio(mix(vec3(.01,.45,.95),vec3(.02,.95,.45),h.x))*smoothstep(.13,.02,d)*step(.80,h.z)*(.25+uDark*2.6+5.*wake(vP,.6))*(.5+.5*sin(uT*1.3+h.y*40.)); return vec4(c,1.);`;
 
 export const LIFE = {
-  polyp: { v: SHEET(POLYP), f: SKIN(POLYPSKIN), geo: () => sheets([[7, 9, 0], [5, 1, 1, 12]]), own: ['uOpen'] },
-  hard: { v: HARD, f: SKIN(HARDSKIN) }, ground: { v: GROUND, f: SKIN(GROUNDSKIN) },
-  comb: { v: SHEET(COMB, -1), f: SKIN(COMBSKIN), geo: () => sheets([[40, 72, 0], [20, 10, 1], [90, 1, 2], [90, 1, 3]]), glass: 1 },
-  crown: { v: SHEET(CROWN, -1), f: SKIN(CROWNSKIN), geo: () => sheets([[28, 88, 0], [8, 24, 1], [18, 1, 2, 22]]) },
-  box: { v: SHEET(BOX, -1), f: SKIN(BOXSKIN), geo: () => sheets([[40, 48, 0], [16, 1, 1, 12]]) },
-  stem: { v: SHEET(STEM), f: SKIN(STEMSKIN), geo: () => sheets([[900, 5, 0]]) }, zooid: { v: SHEET(ZOOID, -1).replace('vP=qr(iB,a*iA.w)+iA.xyz; vN=qr(iB,n)', 'vP=a; vN=n'), f: SKIN(ZOOIDSKIN), geo: () => sheets([[7, 9, 0], [5, 6, 1], [26, 1, 2, 2]]), glass: 1 },
-  fish: { v: SHEET(FISH, -1), f: SKIN(FISHSKIN), geo: () => sheets([[18, 12, 0], [3, 6, 1], [2, 5, 2], [2, 5, 3], [6, 8, 4], [6, 8, 5]]) },
-  ceph: { v: SHEET(CEPH, -1), f: SKIN(CEPHSKIN), geo: () => sheets([[44, 96, 0], [10, 8, 1], [10, 8, 2], [20, 28, 3], [20, 28, 4]]) },
-  squid: { v: SHEET(SQUID, -1), f: SKIN(SQUIDSKIN), geo: () => sheets([[28, 24, 0], [8, 18, 1], [8, 18, 2], [12, 18, 3], [20, 28, 4], [20, 28, 5], [26, 5, 6, 10]]) },
-  sponge: { v: SHEET(SPONGE), f: SKIN(SPONGESKIN), geo: () => sheets([[30, 34, 0], [6, 1, 1, 26]]) },
-  vent: { v: SHEET(VENT), f: SKIN(VENTSKIN), geo: () => sheets([[80, 48, 0]]) }, worm: { v: SHEET(WORM), f: SKIN(WORMSKIN), geo: () => sheets([[8, 7, 0], [12, 12, 1]]) },
+  polyp: {
+    v: SHEET(POLYP),
+    f: SKIN(POLYPSKIN),
+    geo: () =>
+      sheets([
+        [7, 9, 0],
+        [5, 1, 1, 12],
+      ]),
+    own: ['uOpen'],
+  },
+  hard: { v: HARD, f: SKIN(HARDSKIN) },
+  ground: { v: GROUND, f: SKIN(GROUNDSKIN) },
+  comb: {
+    v: SHEET(COMB, -1),
+    f: SKIN(COMBSKIN),
+    geo: () =>
+      sheets([
+        [40, 72, 0],
+        [20, 10, 1],
+        [90, 1, 2],
+        [90, 1, 3],
+      ]),
+    glass: 1,
+  },
+  crown: {
+    v: SHEET(CROWN, -1),
+    f: SKIN(CROWNSKIN),
+    geo: () =>
+      sheets([
+        [28, 88, 0],
+        [8, 24, 1],
+        [18, 1, 2, 22],
+      ]),
+  },
+  box: {
+    v: SHEET(BOX, -1),
+    f: SKIN(BOXSKIN),
+    geo: () =>
+      sheets([
+        [40, 48, 0],
+        [16, 1, 1, 12],
+      ]),
+  },
+  stem: { v: SHEET(STEM), f: SKIN(STEMSKIN), geo: () => sheets([[900, 5, 0]]) },
+  zooid: {
+    v: SHEET(ZOOID, -1).replace('vP=qr(iB,a*iA.w)+iA.xyz; vN=qr(iB,n)', 'vP=a; vN=n'),
+    f: SKIN(ZOOIDSKIN),
+    geo: () =>
+      sheets([
+        [7, 9, 0],
+        [5, 6, 1],
+        [26, 1, 2, 2],
+      ]),
+    glass: 1,
+  },
+  fish: {
+    v: SHEET(FISH, -1),
+    f: SKIN(FISHSKIN),
+    geo: () =>
+      sheets([
+        [18, 12, 0],
+        [3, 6, 1],
+        [2, 5, 2],
+        [2, 5, 3],
+        [6, 8, 4],
+        [6, 8, 5],
+      ]),
+  },
+  ceph: {
+    v: SHEET(CEPH, -1),
+    f: SKIN(CEPHSKIN),
+    geo: () =>
+      sheets([
+        [44, 96, 0],
+        [10, 8, 1],
+        [10, 8, 2],
+        [20, 28, 3],
+        [20, 28, 4],
+      ]),
+  },
+  squid: {
+    v: SHEET(SQUID, -1),
+    f: SKIN(SQUIDSKIN),
+    geo: () =>
+      sheets([
+        [28, 24, 0],
+        [8, 18, 1],
+        [8, 18, 2],
+        [12, 18, 3],
+        [20, 28, 4],
+        [20, 28, 5],
+        [26, 5, 6, 10],
+      ]),
+  },
+  sponge: {
+    v: SHEET(SPONGE),
+    f: SKIN(SPONGESKIN),
+    geo: () =>
+      sheets([
+        [30, 34, 0],
+        [6, 1, 1, 26],
+      ]),
+  },
+  vent: { v: SHEET(VENT), f: SKIN(VENTSKIN), geo: () => sheets([[80, 48, 0]]) },
+  worm: {
+    v: SHEET(WORM),
+    f: SKIN(WORMSKIN),
+    geo: () =>
+      sheets([
+        [8, 7, 0],
+        [12, 12, 1],
+      ]),
+  },
   // drifting things, drawn as soft spots
-  snow: { v: HEAD + `layout(location=0) in vec2 aP; uniform vec4 uMe, uLens; uniform float uFall; out vec2 vQ; flat out vec4 vC; flat out float vK; void main(){ float i=float(gl_InstanceID); vec3 h=h3(i), g=h3(i+.5), box=vec3(22.,15.,24.); vec3 dr=vec3(sin(uT*.11+h.x*40.)*.5+uT*.05,-uFall*(.4+h.y),cos(uT*.09+h.y*40.)*.4); vec3 c=uCam+vec3(0.,0.,-10.2), p=mod(h*box+dr-c+box*.5,box)-box*.5+c; p+=(n3(p*.05+uT*.01).rgb-.5)*1.2; vec4 q=uVP*vec4(p,1.); float s=mix(.008,.026,pow(g.x,3.)), blur=abs(1./max(q.w,.1)-1./10.)*uLens.x, r=s+blur*q.w; float a=s*s/(r*r); vec3 L=lampAt(p)*shadow(p); vec3 col=L*.75*vec3(.95,.92,.82); if(uShock.w>0.) col+=uShockC*shell(p)*.8; for(int k=0;k<8;k++){ vec4 e=uGlow[k]; if(e.w<=0.) continue; vec3 v=e.xyz-p; float d2=dot(v,v); col+=uGlowC[k]*e.w*e.w/(d2+.05)*.10*exp(-K*sqrt(d2)); } float wk=wake(p,1.6), sp=step(.70,g.y); col+=vec3(.05,.60,1.4)*(wk*2.6*(.35+uDark)*(.6+.4*sin(uT*9.+i))+uDark*sp*pow(.5+.5*sin(uT*(.5+g.z)+i),24.)*1.3); col=veil(col,p); vC=vec4(col*a*1.15,g.z); vK=clamp(blur*q.w/s*.3,0.,1.); vQ=aP; float fade=smoothstep(.35,1.1,q.w)*smoothstep(box.z,box.z-5.,c.z+box.z*.5-p.z); vC.rgb*=fade; if(max(vC.r,max(vC.g,vC.b))<.0004) r=0.; gl_Position=q+vec4(aP*r*uLens.y*vec2(1./uLens.w,1.),0.,0.); }`,
+  snow: {
+    v:
+      HEAD +
+      `layout(location=0) in vec2 aP; uniform vec4 uMe, uLens; uniform float uFall; out vec2 vQ; flat out vec4 vC; flat out float vK; void main(){ float i=float(gl_InstanceID); vec3 h=h3(i), g=h3(i+.5), box=vec3(22.,15.,24.); vec3 dr=vec3(sin(uT*.11+h.x*40.)*.5+uT*.05,-uFall*(.4+h.y),cos(uT*.09+h.y*40.)*.4); vec3 c=uCam+vec3(0.,0.,-10.2), p=mod(h*box+dr-c+box*.5,box)-box*.5+c; p+=(n3(p*.05+uT*.01).rgb-.5)*1.2; vec4 q=uVP*vec4(p,1.); float s=mix(.008,.026,pow(g.x,3.)), blur=abs(1./max(q.w,.1)-1./10.)*uLens.x, r=s+blur*q.w; float a=s*s/(r*r); vec3 L=lampAt(p)*shadow(p); vec3 col=L*.75*vec3(.95,.92,.82); if(uShock.w>0.) col+=uShockC*shell(p)*.8; for(int k=0;k<8;k++){ vec4 e=uGlow[k]; if(e.w<=0.) continue; vec3 v=e.xyz-p; float d2=dot(v,v); col+=uGlowC[k]*e.w*e.w/(d2+.05)*.10*exp(-K*sqrt(d2)); } float wk=wake(p,1.6), sp=step(.70,g.y); col+=vec3(.05,.60,1.4)*(wk*2.6*(.35+uDark)*(.6+.4*sin(uT*9.+i))+uDark*sp*pow(.5+.5*sin(uT*(.5+g.z)+i),24.)*1.3); col=veil(col,p); vC=vec4(col*a*1.15,g.z); vK=clamp(blur*q.w/s*.3,0.,1.); vQ=aP; float fade=smoothstep(.35,1.1,q.w)*smoothstep(box.z,box.z-5.,c.z+box.z*.5-p.z); vC.rgb*=fade; if(max(vC.r,max(vC.g,vC.b))<.0004) r=0.; gl_Position=q+vec4(aP*r*uLens.y*vec2(1./uLens.w,1.),0.,0.); }`,
     f: `#version 300 es
-precision highp float; in vec2 vQ; flat in vec4 vC; flat in float vK; out vec4 o; void main(){ float r=length(vQ*vec2(1.,1.+vC.w*.5*(1.-vK))); float a=mix(exp(-r*r*3.2)*step(r,1.),smoothstep(1.,.86,r)*(.62+.38*smoothstep(.55,.95,r)),vK); o=vec4(vC.rgb*a,0.); }`, spot: 1, glass: 1, own: ['uLens', 'uFall'] },
-  puff: { v: HEAD + `layout(location=0) in vec2 aP; layout(location=3) in vec4 iA; layout(location=5) in vec4 iC; uniform vec4 uMe, uLens; out vec2 vQ; out vec3 vP; flat out vec4 vI; void main(){ vec3 p=iA.xyz; vQ=aP; vI=iC; vec4 q=uVP*vec4(p,1.); vec4 r=uVP*vec4(p+vec3(0.,iA.w,0.),1.); float s=distance(r.xy,q.xy); vP=p+vec3(aP*iA.w,0.); gl_Position=q+vec4(aP*s*vec2(1./uLens.w,1.),0.,0.); }`, f: HEAD + LIT + `in vec2 vQ; in vec3 vP; flat in vec4 vI; uniform vec4 uMe; out vec4 o; void main(){ float r=length(vQ); if(r>1.) discard; if(vI.w>.5){ float e=pow(r,5.); vec3 N=normalize(vec3(vQ,sqrt(max(0.,1.-r*r)))); vec3 c=lit(vec3(.02),N,vP,.95,2.2,.3,.4)+(lampAt(vP)*.35+vec3(.01,.03,.05))*e; o=vec4(veil(c,vP)*smoothstep(1.,.93,r),.05+.2*e); return; } vec3 w=vec3(vQ*.42,vI.x*9.)+vec3(0.,-uT*.10,uT*.05); float n=n3(w).r*.55+n3(w*2.3+.4).g*.45, a=smoothstep(.30,.72,n+.42*(1.-r)-.22)*smoothstep(1.,.35,r)*vI.y; vec3 N=normalize(vec3(vQ+(n3(w*1.7).rg-.5)*2.2,.75)); vec3 c=lit(vec3(.10,.095,.09),N,vP,.1,0.,.6,.5)+vec3(.85,.09,.01)*vI.z*n; o=vec4(veil(c,vP)*a,a); }`, spot: 1, glass: 1, own: ['uLens'] }
+precision highp float; in vec2 vQ; flat in vec4 vC; flat in float vK; out vec4 o; void main(){ float r=length(vQ*vec2(1.,1.+vC.w*.5*(1.-vK))); float a=mix(exp(-r*r*3.2)*step(r,1.),smoothstep(1.,.86,r)*(.62+.38*smoothstep(.55,.95,r)),vK); o=vec4(vC.rgb*a,0.); }`,
+    spot: 1,
+    glass: 1,
+    own: ['uLens', 'uFall'],
+  },
+  puff: {
+    v:
+      HEAD +
+      `layout(location=0) in vec2 aP; layout(location=3) in vec4 iA; layout(location=5) in vec4 iC; uniform vec4 uMe, uLens; out vec2 vQ; out vec3 vP; flat out vec4 vI; void main(){ vec3 p=iA.xyz; vQ=aP; vI=iC; vec4 q=uVP*vec4(p,1.); vec4 r=uVP*vec4(p+vec3(0.,iA.w,0.),1.); float s=distance(r.xy,q.xy); vP=p+vec3(aP*iA.w,0.); gl_Position=q+vec4(aP*s*vec2(1./uLens.w,1.),0.,0.); }`,
+    f:
+      HEAD +
+      LIT +
+      `in vec2 vQ; in vec3 vP; flat in vec4 vI; uniform vec4 uMe; out vec4 o; void main(){ float r=length(vQ); if(r>1.) discard; if(vI.w>.5){ float e=pow(r,5.); vec3 N=normalize(vec3(vQ,sqrt(max(0.,1.-r*r)))); vec3 c=lit(vec3(.02),N,vP,.95,2.2,.3,.4)+(lampAt(vP)*.35+vec3(.01,.03,.05))*e; o=vec4(veil(c,vP)*smoothstep(1.,.93,r),.05+.2*e); return; } vec3 w=vec3(vQ*.42,vI.x*9.)+vec3(0.,-uT*.10,uT*.05); float n=n3(w).r*.55+n3(w*2.3+.4).g*.45, a=smoothstep(.30,.72,n+.42*(1.-r)-.22)*smoothstep(1.,.35,r)*vI.y; vec3 N=normalize(vec3(vQ+(n3(w*1.7).rg-.5)*2.2,.75)); vec3 c=lit(vec3(.10,.095,.09),N,vP,.1,0.,.6,.5)+vec3(.85,.09,.01)*vI.z*n; o=vec4(veil(c,vP)*a,a); }`,
+    spot: 1,
+    glass: 1,
+    own: ['uLens'],
+  },
 };
 export const EMPTY = NONE;

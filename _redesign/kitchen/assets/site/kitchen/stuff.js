@@ -35,7 +35,10 @@ export const BERRY = `vec4 berry(vec2 q,float R,float id,inout vec3 c,inout floa
  else { float a=atan(q.y,q.x); float cr=smoothstep(.10,.0,abs(l/R-.30-.05*cos(a*5.+id))); c=mix(vec3(.030,.040,.105),vec3(.115,.150,.270),smoothstep(.3,.8,fb3(q*2.4+id*9.))); c=mix(c,vec3(.018,.016,.035),cr); if(l<R*.28) { z-=.12; c*=.55; } ro=.46; ss=.2; } return vec4(z,0.,0.,1.); }
 `;
 // lays one part of the kitchen on the table: main() gets a place in centimetres and passes on three pictures
-export const BAKE = (body, u = '') => `${NOISE}${KIT} in vec2 vU; layout(location=0) out vec4 oC; layout(location=1) out vec4 oM; layout(location=2) out float oH; uniform vec4 uBox; uniform vec2 uSize; float gCov=1.; ${u}
+export const BAKE = (
+  body,
+  u = '',
+) => `${NOISE}${KIT} in vec2 vU; layout(location=0) out vec4 oC; layout(location=1) out vec4 oM; layout(location=2) out float oH; uniform vec4 uBox; uniform vec2 uSize; float gCov=1.; ${u}
 ${body}
 void main(){ vec2 p=uBox.xy+vU*uBox.zw; Stuff s=build(p); oC=vec4(sqrt(clamp(s.c,0.,1.)),1.)*gCov; oM=vec4(s.r,s.m,s.s,1.)*gCov; oH=s.h; }`;
 export const SLOPE = `out vec4 o; uniform sampler2D uH; uniform float uE; void main(){ ivec2 i=ivec2(gl_FragCoord.xy),m=textureSize(uH,0)-1; float a=texelFetch(uH,min(i+ivec2(1,0),m),0).r,b=texelFetch(uH,max(i-ivec2(1,0),ivec2(0)),0).r,c=texelFetch(uH,min(i+ivec2(0,1),m),0).r,d=texelFetch(uH,max(i-ivec2(0,1),ivec2(0)),0).r; vec2 g=vec2(a-b,c-d)*uE; o=vec4(g*min(1.,7./max(length(g),.001)),texelFetch(uH,i,0).r,1.); }`;

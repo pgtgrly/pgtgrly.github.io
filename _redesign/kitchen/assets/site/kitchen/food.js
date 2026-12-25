@@ -1,5 +1,9 @@
 // What fruit and bread look like inside, wherever you cut them. q is the place on the cut, 1 at the skin; x is how far along the cut is, in centimetres.
-export const TOMATO = 1, CARROT = 2, ONION = 3, CUCUMBER = 4, LOAF = 0;
+export const TOMATO = 1,
+  CARROT = 2,
+  ONION = 3,
+  CUCUMBER = 4,
+  LOAF = 0;
 export const INSIDE = `
 struct Bite{ vec3 c; float r,s,h; };
 Bite inside(float kind,vec2 q,float x){ float r=length(q),a=atan(q.y,q.x); Bite b=Bite(vec3(0.),.3,.8,0.);

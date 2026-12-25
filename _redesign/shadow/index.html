@@ -18,7 +18,7 @@ layout: null
   </section>
   <section class="act right" data-act="studio" aria-labelledby="h-s">
     <div class="board"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><span class="moves"> He goes off if you poke him.</span></p>
-    <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+    {% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.url }}">{{ game.when }}</a></p>{% endif %}</div>
   </section>
   <section class="act" data-act="herb" aria-labelledby="h-t">
     <div class="board"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }} In the old story a monkey is sent for one herb and brings back the whole mountain. I try to bring back just the herb.</p><p>{{ site.data.things.talking }}</p><ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>

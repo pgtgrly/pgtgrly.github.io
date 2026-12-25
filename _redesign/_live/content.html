@@ -1,3 +1,3 @@
 {%- comment -%} what every page can say: `site.data.site` is content/site.yml, `talks` is content/_talks, newest first, and `game` is the one the studio is showing {%- endcomment -%}
 {%- assign talks = site.talks | sort: "date" | reverse -%}
-{%- assign game = site.games | where: "slug", site.data.site.studio.next | first -%}
+{%- assign game = nil -%}{%- if site.data.site.studio.next -%}{%- assign game = site.games | where: "slug", site.data.site.studio.next | first -%}{%- endif -%}

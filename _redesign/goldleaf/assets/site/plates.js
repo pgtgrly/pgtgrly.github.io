@@ -1,7 +1,11 @@
 // The plates: how each kind of thing on the page is painted. Solid walls, painted figures, the land and its sky, the frame, and the stems in the margin.
 import { V, F } from './press.js';
-export const SOLID_V = V + `layout(location=0) in vec3 p; layout(location=1) in vec2 u; layout(location=2) in vec2 z; layout(location=3) in vec4 k; layout(location=4) in vec3 c; layout(location=5) in vec2 n; uniform vec3 uOff; uniform float uHor; out vec2 vU, vP; flat out vec2 vZ, vN; flat out vec4 vK; flat out vec3 vC; out float vW; void main() { float w = uCen.z + uCam.x - p.z - uOff.z; gl_Position = lay(p + uOff - vec3(0., uCam.z * max(0., 1. - w / uHor) * step(.2, w), 0.), w); vU = u; vZ = z; vK = k; vC = c; vN = n; vW = w; vP = p.xy; }`;
-export const SOLID_F = F + `in vec2 vU, vP; flat in vec2 vZ, vN; flat in vec4 vK; flat in vec3 vC; in float vW; uniform vec2 uRise;
+export const SOLID_V =
+  V +
+  `layout(location=0) in vec3 p; layout(location=1) in vec2 u; layout(location=2) in vec2 z; layout(location=3) in vec4 k; layout(location=4) in vec3 c; layout(location=5) in vec2 n; uniform vec3 uOff; uniform float uHor; out vec2 vU, vP; flat out vec2 vZ, vN; flat out vec4 vK; flat out vec3 vC; out float vW; void main() { float w = uCen.z + uCam.x - p.z - uOff.z; gl_Position = lay(p + uOff - vec3(0., uCam.z * max(0., 1. - w / uHor) * step(.2, w), 0.), w); vU = u; vZ = z; vK = k; vC = c; vN = n; vW = w; vP = p.xy; }`;
+export const SOLID_F =
+  F +
+  `in vec2 vU, vP; flat in vec2 vZ, vN; flat in vec4 vK; flat in vec3 vC; in float vW; uniform vec2 uRise;
 void main() { vec2 q = pageAt(); if (vK.z < .5 && outside(q)) discard; vec2 e2 = min(vU, vZ - vU); bool round_ = fract(vK.x) > .3; int kind = int(vK.x); float ed = round_ ? min(vU.y, vZ.y - vU.y) : min(e2.x, e2.y), px = vW / uCam.w, lw = max(.0055, px * .7); if (kind == 1 && round_) ed = min(vU.y, 9.); if (kind == 2) ed = min(vU.y, vZ.y - vU.y);
   vec3 c = vC; float g = 0., ink = 0., pale = 0.; vec2 n = vN * .12; vec2 seed = vec2(vK.w * 1.7, vK.w * .9); vec4 t = N(vU * .9 + seed), t2 = N(vU * 3.1 + seed); float fade = smoothstep(.030, .010, px);
   if (kind == 0) { float ch = .062, r = floor(vU.y / ch); vec2 b = vec2(vU.x / (ch * 2.1) + .5 * mod(r, 2.) + h1(vec2(r, 3.)) * .3, vU.y / ch), i = floor(b), f = fract(b); f += (t2.ba - .5) * .08; float m = min(min(f.x, 1. - f.x) * 2.1, min(f.y, 1. - f.y)); float id = h1(i + seed); c *= .86 + .22 * id; c = mix(c, vec3(.80, .62, .60), step(.86, id) * .55); c = mix(c, vec3(.62, .66, .72), step(id, .12) * .6); ink = smoothstep(.10, .05, m) * .50 * fade; pale = smoothstep(.10, .16, m) * smoothstep(.26, .18, m) * step(f.y, .9) * step(.5, f.y) * .8 * fade; }
@@ -12,10 +16,15 @@ void main() { vec2 q = pageAt(); if (vK.z < .5 && outside(q)) discard; vec2 e2 =
   c *= .93 + .14 * t.g; c = mix(c, c * c * .75, clamp((1. - vK.y) * 1.7, 0., 1.)); c = mix(c, vec3(.96, .92, .80), clamp((vK.y - 1.) * 1.6, 0., .5)); c = mix(c, vec3(.96, .93, .86), pale * .7 * clamp(vK.y, 0., 1.)); float hat = smoothstep(.40, .10, abs(fract((vU.x + vU.y * .9) * 42.) - .5)) * step(vK.y, .84) * step(kind == 2 ? 1. : 0., .5) * fade; ink = max(ink, hat * .22); float line = smoothstep(lw * 1.5, lw * .7, ed); ink = max(ink, line);
   float p = painted(vW, vP * 1.3 + seed); if (uRise.y > .5) p = min(p, smoothstep(.02, -.02, vP.y - uRise.x + (N(vP * .9).g - .5) * .30)); vec3 gc = c; float gg = g; vec2 gn = n; if (g > .5 || p < 1.) { gg = 1.; leaf(vU * 1.1 + seed, .12, gc, gg, gn); } if (g < .5) { vec2 tool = vec2(dFdx(ink + pale * .5), dFdy(ink + pale * .5)) * .5; gn += tool; gc = mix(gc, gc * .80, ink * .7); c = mix(mix(c, INK, ink), gc, 1. - p); g = mix(0., gg, 1. - p); n = mix(n, gn, 1. - p); } else { c = mix(gc * (.7 + .3 * vK.y), INK, line * .9); g = gg * (1. - line); n = gn + vN * .22; }
   A = vec4(c, 1.); B = vec4(g, clamp(n * .5 + .5, 0., 1.), 1.); }`;
-export const SEG = 7, STRIP = (SEG + 1) * 2;
-export const SPR_V = V + `layout(location=0) in vec4 i0; layout(location=1) in vec4 i1; layout(location=2) in vec4 i2; layout(location=3) in vec4 i3; layout(location=4) in vec4 i4; uniform float uT; out vec2 vU, vP; flat out vec4 vF, vG; out float vW; flat out vec2 vT;
+export const SEG = 7,
+  STRIP = (SEG + 1) * 2;
+export const SPR_V =
+  V +
+  `layout(location=0) in vec4 i0; layout(location=1) in vec4 i1; layout(location=2) in vec4 i2; layout(location=3) in vec4 i3; layout(location=4) in vec4 i4; uniform float uT; out vec2 vU, vP; flat out vec4 vF, vG; out float vW; flat out vec2 vT;
 void main() { vec2 c = vec2(float(gl_VertexID >> 1) / ${SEG}., gl_VertexID & 1), l = (c - i1.zw) * i1.xy; float cs = cos(i0.w), sn = sin(i0.w); if (i4.x > 0.) { float far = abs(c.x - i1.z); l.y += i4.x * i1.y * (sin(far * 6.5 - uT * 5.2 + i3.w) * far - far * far * .25); } l = vec2(l.x * cs - l.y * sn, l.x * sn + l.y * cs); vec2 u = c; if (i3.z > .5) u.x = 1. - u.x; vU = mix(i2.xw, i2.zy, u); vF = i3; vG = i4; vT = vec2(cs, sn); if (i3.x > 1.5) { gl_Position = flat_(i0.xy + l * vec2(1., -1.), i0.z); vW = 9.; vP = (i0.xy + l) * .006; } else { float w; gl_Position = lay(vec3(i0.xy + l, i0.z), w); vW = w; vP = i0.xy + l; } }`;
-export const SPR_F = F + `in vec2 vU, vP; flat in vec4 vF, vG; in float vW; flat in vec2 vT; uniform sampler2D tA, tM, tA2, tM2;
+export const SPR_F =
+  F +
+  `in vec2 vU, vP; flat in vec4 vF, vG; in float vW; flat in vec2 vT; uniform sampler2D tA, tM, tA2, tM2;
 vec4 col(vec2 u) { return vG.y > .5 ? texture(tA2, u) : texture(tA, u); } vec4 mat(vec2 u) { return vG.y > .5 ? texture(tM2, u) : texture(tM, u); }
 void main() { vec4 a = col(vU); if (a.a < .01) discard; vec2 q = pageAt(); if ((vF.x < .5 || vF.x > 2.5) && outside(q)) discard; vec3 c = a.rgb / a.a; vec4 m = mat(vU); vec2 ts = 1.4 / vec2(textureSize(tM, 0)); ts = max(ts, fwidth(vU) * .7); float al = a.a * vF.y;
   vec2 n = vec2(mat(vU + vec2(ts.x, 0.)).g - mat(vU - vec2(ts.x, 0.)).g, mat(vU - vec2(0., ts.y)).g - mat(vU + vec2(0., ts.y)).g) * -.85; float g = smoothstep(.35, .75, m.r / max(a.a, .01)); vec2 sd = vec2(vF.w, vF.w * .37); vec4 t = N(vP * 1.7 + sd); float blue = smoothstep(.0, .25, c.b - c.r), wet = N(vP * 6. + sd).g; c *= 1. + (t.g - .5) * .30 + (wet - .5) * (.12 + .28 * blue); if (vF.z > .5) n.x = -n.x; n = vec2(n.x * vT.x - n.y * vT.y, n.x * vT.y + n.y * vT.x);
@@ -23,7 +32,9 @@ void main() { vec4 a = col(vU); if (a.a < .01) discard; vec2 q = pageAt(); if ((
   if (p < 1.) { float l0 = dot(c, vec3(.4)); vec2 tl = vec2(dFdx(l0 * a.a), dFdy(l0 * a.a)) * -.35; vec3 tc = mix(gc * .72, gc, smoothstep(.05, .40, l0)); c = mix(tc, mix(c, gc * mix(1., .4, 1. - smoothstep(.2, .5, dot(c, vec3(.4)))), g), p); n = mix(gn + tl + n * .6, n + gn * g, p); g = mix(gg, g * gg, p); al *= smoothstep(.0, .25, a.a); } else { c = mix(c, gc, g); n += gn * g; g *= gg; }
   c += vG.w * .10; A = vec4(c, al); B = vec4(g, clamp(n * .5 + .5, 0., 1.), al); }`;
 // the land and the gold behind it: for each point of the page, where on the land it is. The land is laid in humps, one behind the other, and every hump is hatched by hand
-export const LAND_F = F + `uniform float uHor; uniform vec4 uGo, uRiv, uEnd;
+export const LAND_F =
+  F +
+  `uniform float uHor; uniform vec4 uGo, uRiv, uEnd;
 float wheel(vec2 z) { vec2 k = vec2(z.x + z.y * .62, z.x - z.y * .62) * 4.6, f = fract(k) - .5, i = floor(k); float di = min(.5 - abs(f.x), .5 - abs(f.y)), ln = smoothstep(.040, .012, abs(di - .030)) * .8, odd = mod(i.x + i.y, 2.); vec2 v = vec2(f.x + f.y, f.x - f.y); float r = length(v), an = atan(v.y, v.x); if (odd > .5) { float ro = r - (.21 + .10 * cos(an * 4.)); return clamp(ln + smoothstep(.034, .010, abs(ro)) * .8 + smoothstep(.055, .035, r), 0., 1.); } float a8 = (fract(an / TAU * 8.) - .5) * TAU / 8.; vec2 d8 = vec2(cos(a8), sin(a8)) * r - vec2(.24, 0.); return clamp(ln + smoothstep(.038, .022, length(d8)) + smoothstep(.030, .010, abs(r - .12)) * .8, 0., 1.); }
 float road(float s) { return uGo.z * sin(s * .31) * smoothstep(9., 13., s); }
 // strokes of a fine brush, one to a cell, each its own length and lean. x: how much of a stroke is here, y: which one
@@ -45,9 +56,15 @@ void main() { vec2 q = pageAt(); if (outside(q)) discard; float up = uCen.y - q.
     float rv = abs(s - uRiv.x - .28 * sin(x * .8) - .10 * sin(x * 2.1)) - uRiv.y; if (rv < .12) { float y = s * 9. + sin(x * 3.1 + s * 2.) * 1.1 + sin(x * 7. + uT * .9) * .35 - uT * .25, wv = abs(fract(y) - .5); vec3 wa = mix(vec3(.13, .28, .60), vec3(.36, .58, .82), smoothstep(-uRiv.y, .0, rv) * .8 + .2 * b.g); wa = mix(wa, vec3(.95, .96, .94), smoothstep(.42 - ps * 6., .47, wv) * step(.30, N(vec2(x * .7 + floor(y) * .37, floor(y) * .13)).g) * .9 * fine); wa = mix(wa, vec3(.09, .17, .42), smoothstep(.12, .04, wv) * .55 * fine); gd = mix(gd, wa, smoothstep(ps, -ps, rv)); gd = mix(gd, mix(vec3(.72, .54, .33), INK, smoothstep(.03, .0, abs(rv - .10))), smoothstep(-ps, ps, rv) * smoothstep(.12, .10, rv)); gd = mix(gd, INK, smoothstep(ps * 1.6 + .008, ps * .5, abs(rv)) * .8); }
     gd = mix(gd, INK, smoothstep(2.4, 1.2, edge) * .9); float on = smoothstep(-.6, .6, edge); c = mix(c, gd, on); g *= 1. - on; n = mix(n, (N(P * 2.7).ba - .5) * .08, on); }
   A = vec4(c, 1.); B = vec4(g, clamp(n * .5 + .5, 0., 1.), 1.); }`;
-export const RULE_F = F + `uniform float uTk; uniform vec4 uGo;
+export const RULE_F =
+  F +
+  `uniform float uTk; uniform vec4 uGo;
 void main() { vec2 q = pageAt(), m = (uBox.xy + uBox.zw) * .5, h = (uBox.zw - uBox.xy) * .5; vec2 d2 = abs(q - m) - h; float d = max(d2.x, d2.y), T = uTk; if (d < -.8 || d > T + .8) discard; float t = clamp(d / T, 0., 1.); bool side = d2.x > d2.y; float u = side ? q.y - m.y : q.x - m.x, seg = T * 9., k = floor(u / seg + .5), f = (u / seg + .5 - k) * seg - seg * .5; vec3 c = GOLD; float g = 1.; vec2 n = vec2(0.); vec2 nn = side ? vec2(sign(q.x - m.x), 0.) : vec2(0., -sign(q.y - m.y)); float corner = step(-T * .2, min(d2.x, d2.y)); leaf(q / uGo.x * .8, .16, c, g, n);
   float in_ = min(t - .26, .74 - t) * T; if (in_ > 0. && corner < .5 && abs(f) < seg * .5 - T * .5) { c = mod(k, 2.) > .5 ? vec3(.125, .255, .56) : vec3(.70, .24, .22); g = 0.; n = vec2(0.); float wv = (t - .5) * T - sin(u / T * 2.6) * T * .10; c = mix(c, vec3(.96, .93, .86), smoothstep(.9, .2, abs(wv))); vec2 dt = vec2(mod(u, T * 1.208) - T * .604, (t - .5) * T); c = mix(c, vec3(.96, .93, .86), smoothstep(1.3, .6, length(dt)) * .8); } else n += nn * (t < .26 || t > .74 ? (fract((t < .5 ? t : t - .74) / .26) - .5) * .9 : 0.);
   float il = min(min(abs(d), abs(d - T)), abs(in_)); if (corner > .5) il = min(min(abs(d), abs(d - T)), 9.); float ink = smoothstep(1.0, .35, il); c = mix(c, INK, ink * .92); g *= 1. - ink; float al = smoothstep(-.6, .2, d) * smoothstep(T + .6, T - .2, d); A = vec4(c, al); B = vec4(g, clamp(n * .5 + .5, 0., 1.), al); }`;
-export const VINE_V = V + `layout(location=0) in vec4 p; layout(location=1) in vec4 c; out float vT; flat out vec4 vC; void main() { gl_Position = flat_(p.xy, 0.); vT = p.z; vC = c; }`;
-export const VINE_F = F + `in float vT; flat in vec4 vC; uniform float uGrow; void main() { if (vT > uGrow) discard; vec3 c = vC.rgb; float g = vC.a; vec2 n = vec2(0.); if (g > .5) leaf(pageAt() * .01, .1, c, g, n); A = vec4(c, 1.); B = vec4(g, clamp(n * .5 + .5, 0., 1.), 1.); }`;
+export const VINE_V =
+  V +
+  `layout(location=0) in vec4 p; layout(location=1) in vec4 c; out float vT; flat out vec4 vC; void main() { gl_Position = flat_(p.xy, 0.); vT = p.z; vC = c; }`;
+export const VINE_F =
+  F +
+  `in float vT; flat in vec4 vC; uniform float uGrow; void main() { if (vT > uGrow) discard; vec3 c = vC.rgb; float g = vC.a; vec2 n = vec2(0.); if (g > .5) leaf(pageAt() * .01, .1, c, g, n); A = vec4(c, 1.); B = vec4(g, clamp(n * .5 + .5, 0., 1.), 1.); }`;

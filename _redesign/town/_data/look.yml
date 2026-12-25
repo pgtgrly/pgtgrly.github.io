@@ -2,3 +2,4 @@ kit: true
 early: js
 theme_color: "#2b2622"
 og_alt: "A tiny Bangalore neighbourhood seen from above through a tilted lens. Ten blocks of flats are shaped like the letters PRANAV GARG, with buses and autorickshaws between them."
+pair: 73 # which of the game’s word pairs it shows

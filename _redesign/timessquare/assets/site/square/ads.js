@@ -2,7 +2,24 @@
 import * as T from '../kit/three.min.js';
 import { drawMark } from '../kit/studio.js';
 import { GLSL } from '../kit/look.js';
-export const AD = { silk: 0, soda: 1, smoke: 2, gem: 3, sunset: 4, gold: 5, cove: 6, studio: 7, stage: 8, card: 9, C: 10, A: 11, T: 12, E: 13, R: 14, number: 15 };
+export const AD = {
+  silk: 0,
+  soda: 1,
+  smoke: 2,
+  gem: 3,
+  sunset: 4,
+  gold: 5,
+  cove: 6,
+  studio: 7,
+  stage: 8,
+  card: 9,
+  C: 10,
+  A: 11,
+  T: 12,
+  E: 13,
+  R: 14,
+  number: 15,
+};
 const HEAD = `${GLSL.NOISE}uniform float uT,uAsp,uK;uniform vec3 uA,uB;uniform sampler2D uCards;
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.7;a*=.5;}return s;}
@@ -37,23 +54,212 @@ void film(vec2 p,out vec3 c){vec2 e=vec2(.012,0.);float h=H(p);vec3 n=normalize(
 const S = 512;
 export class Ads {
   constructor(w) {
-    this.w = w; const r = this.rt = new T.WebGLRenderTarget(S * 4, S * 4, { type: T.HalfFloatType, depthBuffer: false, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true }); r.texture.anisotropy = 4; const c = this.c = document.createElement('canvas'); c.width = S * 4; c.height = S * 2; this.x = c.getContext('2d'); this.tex = new T.CanvasTexture(c); this.tex.colorSpace = T.NoColorSpace; this.tex.generateMipmaps = false; this.tex.minFilter = T.LinearFilter;
-    const mk = (f, asp = 1, o = {}) => w.look.mat(HEAD + FILMS[f] + 'void main(){vec2 p=(vUv*2.-1.)*vec2(uAsp,1.);vec3 c=vec3(0.);film(p,c);gl_FragColor=vec4(clamp(c,0.,6.),1.);}', { uT: { value: 0 }, uAsp: { value: asp }, uK: { value: o.k || 0 }, uA: { value: new T.Vector3(...(o.a || [1, 1, 1])) }, uB: { value: new T.Vector3(...(o.b || [0, 0, 0])) }, uCards: { value: this.tex } });
-    this.f = [mk('silk', .7), mk('soda', .8), mk('smoke', .65, { a: [1., .06, .42], b: [.03, .5, 1.] }), mk('gem', .9), mk('sunset', 1.2), mk('gold', 1, { a: [1., .52, .12], b: [1., .36, .1] }), mk('cove', 1.7, { a: [1., .3, .18], b: [.3, .02, .16] }), mk('studio', 1), mk('stage', 1.65), mk('card', .7), ...[0, 1, 2, 3, 4, 5].map(k => mk('letter', .7, { k }))]; this.at = 0; this.t = 3; this.letters('CATER'); this.number('3'); this.posters();
+    this.w = w;
+    const r = (this.rt = new T.WebGLRenderTarget(S * 4, S * 4, {
+      type: T.HalfFloatType,
+      depthBuffer: false,
+      minFilter: T.LinearMipmapLinearFilter,
+      magFilter: T.LinearFilter,
+      generateMipmaps: true,
+    }));
+    r.texture.anisotropy = 4;
+    const c = (this.c = document.createElement('canvas'));
+    c.width = S * 4;
+    c.height = S * 2;
+    this.x = c.getContext('2d');
+    this.tex = new T.CanvasTexture(c);
+    this.tex.colorSpace = T.NoColorSpace;
+    this.tex.generateMipmaps = false;
+    this.tex.minFilter = T.LinearFilter;
+    const mk = (f, asp = 1, o = {}) =>
+      w.look.mat(
+        HEAD +
+          FILMS[f] +
+          'void main(){vec2 p=(vUv*2.-1.)*vec2(uAsp,1.);vec3 c=vec3(0.);film(p,c);gl_FragColor=vec4(clamp(c,0.,6.),1.);}',
+        {
+          uT: { value: 0 },
+          uAsp: { value: asp },
+          uK: { value: o.k || 0 },
+          uA: { value: new T.Vector3(...(o.a || [1, 1, 1])) },
+          uB: { value: new T.Vector3(...(o.b || [0, 0, 0])) },
+          uCards: { value: this.tex },
+        },
+      );
+    this.f = [
+      mk('silk', 0.7),
+      mk('soda', 0.8),
+      mk('smoke', 0.65, { a: [1, 0.06, 0.42], b: [0.03, 0.5, 1] }),
+      mk('gem', 0.9),
+      mk('sunset', 1.2),
+      mk('gold', 1, { a: [1, 0.52, 0.12], b: [1, 0.36, 0.1] }),
+      mk('cove', 1.7, { a: [1, 0.3, 0.18], b: [0.3, 0.02, 0.16] }),
+      mk('studio', 1),
+      mk('stage', 1.65),
+      mk('card', 0.7),
+      ...[0, 1, 2, 3, 4, 5].map((k) => mk('letter', 0.7, { k })),
+    ];
+    this.at = 0;
+    this.t = 3;
+    this.letters('CATER');
+    this.number('3');
+    this.posters();
   }
-  cell(k, f) { const x = this.x; x.save(); x.translate(k % 4 * S, (k >> 2) * S); x.beginPath(); x.rect(0, 0, S, S); x.clip(); f(x, S); x.restore(); this.tex.needsUpdate = true; }
-  type(x, s, size, col, y = S / 2, wide = .86) { x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = `900 ${size}px "Arial Black", "Helvetica Neue", Arial, sans-serif`; const m = x.measureText(s), w = m.width, k = Math.min(1, S * wide / w), a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent; x.save(); x.translate(S / 2, y); x.scale(k, 1); x.fillText(s, 0, (a - d) / 2); x.restore(); }
-  letters(word) { [...word].forEach((c, i) => this.cell(i, x => { const hot = i > 2; x.fillStyle = hot ? '#ffd22e' : '#f7f1e2'; x.fillRect(0, 0, S, S); this.type(x, c, 470, '#122a63'); })); }
-  number(s, back = '#e4141c', ink = '#ffffff') { this.cell(5, x => { const g = x.createRadialGradient(S / 2, S / 2, 40, S / 2, S / 2, S * .8); g.addColorStop(0, back); g.addColorStop(1, '#2a0208'); x.fillStyle = g; x.fillRect(0, 0, S, S); this.type(x, String(s), String(s).length > 2 ? 300 : 460, ink, S / 2, .9); }); }
+  cell(k, f) {
+    const x = this.x;
+    x.save();
+    x.translate((k % 4) * S, (k >> 2) * S);
+    x.beginPath();
+    x.rect(0, 0, S, S);
+    x.clip();
+    f(x, S);
+    x.restore();
+    this.tex.needsUpdate = true;
+  }
+  type(x, s, size, col, y = S / 2, wide = 0.86) {
+    x.fillStyle = col;
+    x.textAlign = 'center';
+    x.textBaseline = 'alphabetic';
+    x.font = `900 ${size}px "Arial Black", "Helvetica Neue", Arial, sans-serif`;
+    const m = x.measureText(s),
+      w = m.width,
+      k = Math.min(1, (S * wide) / w),
+      a = m.actualBoundingBoxAscent,
+      d = m.actualBoundingBoxDescent;
+    x.save();
+    x.translate(S / 2, y);
+    x.scale(k, 1);
+    x.fillText(s, 0, (a - d) / 2);
+    x.restore();
+  }
+  letters(word) {
+    [...word].forEach((c, i) =>
+      this.cell(i, (x) => {
+        const hot = i > 2;
+        x.fillStyle = hot ? '#ffd22e' : '#f7f1e2';
+        x.fillRect(0, 0, S, S);
+        this.type(x, c, 470, '#122a63');
+      }),
+    );
+  }
+  number(s, back = '#e4141c', ink = '#ffffff') {
+    this.cell(5, (x) => {
+      const g = x.createRadialGradient(S / 2, S / 2, 40, S / 2, S / 2, S * 0.8);
+      g.addColorStop(0, back);
+      g.addColorStop(1, '#2a0208');
+      x.fillStyle = g;
+      x.fillRect(0, 0, S, S);
+      this.type(x, String(s), String(s).length > 2 ? 300 : 460, ink, S / 2, 0.9);
+    });
+  }
   // two still posters for one tall screen, .7 as wide as it is high: the studio's mark, and three tiles with room for two more
   posters() {
-    const W = S * .7, tall = f => x => { x.save(); x.scale(1 / .7, 1); f(x); x.restore(); };
-    this.cell(6, tall(x => { x.fillStyle = '#ff5a1f'; x.fillRect(0, 0, W, S); x.save(); x.translate(W / 2, 212); for (let i = 0; i < 28; i++) { x.rotate(Math.PI / 14); x.fillStyle = '#ff8140'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-26, -460); x.lineTo(26, -460); x.fill(); } x.restore(); x.fillStyle = 'rgba(80,16,0,.35)'; x.beginPath(); x.ellipse(W / 2 + 10, 226, 137, 137, 0, 0, 7); x.fill(); drawMark(x, W / 2, 212, 270); x.fillStyle = '#111215'; x.textAlign = 'center'; x.font = '800 38px "Helvetica Neue", Inter, Arial, sans-serif'; (document.querySelector('#h-studio')?.textContent || '').split(' ').forEach((t, i) => x.fillText(t, W / 2, 424 + i * 44, W * .88)); }));
-    this.cell(7, tall(x => { const g = x.createLinearGradient(0, 0, 0, S); g.addColorStop(0, '#0d7f86'); g.addColorStop(1, '#083a5c'); x.fillStyle = g; x.fillRect(0, 0, W, S); const z = 116, tile = (cx, cy, a, c) => { x.save(); x.translate(cx, cy); x.rotate(a); if (c) { x.fillStyle = 'rgba(0,20,34,.4)'; x.beginPath(); x.roundRect(-z / 2 + 9, -z / 2 + 13, z, z, 18); x.fill(); x.fillStyle = '#cbbf9f'; x.beginPath(); x.roundRect(-z / 2, -z / 2 + 7, z, z, 18); x.fill(); x.fillStyle = '#f8f1df'; x.beginPath(); x.roundRect(-z / 2, -z / 2, z, z - 3, 18); x.fill(); x.fillStyle = '#122a63'; x.textAlign = 'center'; x.font = '900 86px "Arial Black", "Helvetica Neue", Arial, sans-serif'; x.fillText(c, 0, 31); } else { x.strokeStyle = '#ffd22e'; x.lineWidth = 6; x.setLineDash([15, 12]); x.beginPath(); x.roundRect(-z / 2, -z / 2, z, z, 18); x.stroke(); } x.restore(); }; tile(92, 88, -.12, 'C'); tile(206, 154, .1, 'A'); tile(108, 236, -.06, 'T'); tile(226, 318, .13); tile(128, 414, -.1); }));
+    const W = S * 0.7,
+      tall = (f) => (x) => {
+        x.save();
+        x.scale(1 / 0.7, 1);
+        f(x);
+        x.restore();
+      };
+    this.cell(
+      6,
+      tall((x) => {
+        x.fillStyle = '#ff5a1f';
+        x.fillRect(0, 0, W, S);
+        x.save();
+        x.translate(W / 2, 212);
+        for (let i = 0; i < 28; i++) {
+          x.rotate(Math.PI / 14);
+          x.fillStyle = '#ff8140';
+          x.beginPath();
+          x.moveTo(0, 0);
+          x.lineTo(-26, -460);
+          x.lineTo(26, -460);
+          x.fill();
+        }
+        x.restore();
+        x.fillStyle = 'rgba(80,16,0,.35)';
+        x.beginPath();
+        x.ellipse(W / 2 + 10, 226, 137, 137, 0, 0, 7);
+        x.fill();
+        drawMark(x, W / 2, 212, 270);
+        x.fillStyle = '#111215';
+        x.textAlign = 'center';
+        x.font = '800 38px "Helvetica Neue", Inter, Arial, sans-serif';
+        (document.querySelector('#h-studio')?.textContent || '')
+          .split(' ')
+          .forEach((t, i) => x.fillText(t, W / 2, 424 + i * 44, W * 0.88));
+      }),
+    );
+    this.cell(
+      7,
+      tall((x) => {
+        const g = x.createLinearGradient(0, 0, 0, S);
+        g.addColorStop(0, '#0d7f86');
+        g.addColorStop(1, '#083a5c');
+        x.fillStyle = g;
+        x.fillRect(0, 0, W, S);
+        const z = 116,
+          tile = (cx, cy, a, c) => {
+            x.save();
+            x.translate(cx, cy);
+            x.rotate(a);
+            if (c) {
+              x.fillStyle = 'rgba(0,20,34,.4)';
+              x.beginPath();
+              x.roundRect(-z / 2 + 9, -z / 2 + 13, z, z, 18);
+              x.fill();
+              x.fillStyle = '#cbbf9f';
+              x.beginPath();
+              x.roundRect(-z / 2, -z / 2 + 7, z, z, 18);
+              x.fill();
+              x.fillStyle = '#f8f1df';
+              x.beginPath();
+              x.roundRect(-z / 2, -z / 2, z, z - 3, 18);
+              x.fill();
+              x.fillStyle = '#122a63';
+              x.textAlign = 'center';
+              x.font = '900 86px "Arial Black", "Helvetica Neue", Arial, sans-serif';
+              x.fillText(c, 0, 31);
+            } else {
+              x.strokeStyle = '#ffd22e';
+              x.lineWidth = 6;
+              x.setLineDash([15, 12]);
+              x.beginPath();
+              x.roundRect(-z / 2, -z / 2, z, z, 18);
+              x.stroke();
+            }
+            x.restore();
+          };
+        tile(92, 88, -0.12, 'C');
+        tile(206, 154, 0.1, 'A');
+        tile(108, 236, -0.06, 'T');
+        tile(226, 318, 0.13);
+        tile(128, 414, -0.1);
+      }),
+    );
   }
   // a few films move on in every picture; when the page is still they all do
   update(dt, all) {
-    this.t += dt; const { look } = this.w, n = all ? 16 : 4; for (let i = 0; i < n; i++) { const k = this.at = (this.at + 1) % 16, m = this.f[k]; if (!all && k > 9 && !this.busy && this.drawn > 40) continue; m.uniforms.uT.value = this.t; if (k === 9) m.uniforms.uK.value = this.t / 7; this.rt.viewport.set(k % 4 * S, (k >> 2) * S, S, S); this.rt.scissor.copy(this.rt.viewport); this.rt.scissorTest = true; this.rt.texture.generateMipmaps = i === n - 1; look.blit(m, this.rt); this.drawn = (this.drawn || 0) + 1; }
-    if (!this.rt.texture.generateMipmaps) { this.rt.texture.generateMipmaps = true; look.blit(this.f[this.at], this.rt); } look.r.setRenderTarget(null);
+    this.t += dt;
+    const { look } = this.w,
+      n = all ? 16 : 4;
+    for (let i = 0; i < n; i++) {
+      const k = (this.at = (this.at + 1) % 16),
+        m = this.f[k];
+      if (!all && k > 9 && !this.busy && this.drawn > 40) continue;
+      m.uniforms.uT.value = this.t;
+      if (k === 9) m.uniforms.uK.value = this.t / 7;
+      this.rt.viewport.set((k % 4) * S, (k >> 2) * S, S, S);
+      this.rt.scissor.copy(this.rt.viewport);
+      this.rt.scissorTest = true;
+      this.rt.texture.generateMipmaps = i === n - 1;
+      look.blit(m, this.rt);
+      this.drawn = (this.drawn || 0) + 1;
+    }
+    if (!this.rt.texture.generateMipmaps) {
+      this.rt.texture.generateMipmaps = true;
+      look.blit(this.f[this.at], this.rt);
+    }
+    look.r.setRenderTarget(null);
   }
 }

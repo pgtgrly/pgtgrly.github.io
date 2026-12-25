@@ -1,8 +1,21 @@
 // What light does here: copper under lacquer, bare gold, holes you can look down into, small lamps, glass. No pictures, only sums.
 import * as T from './kit/three.min.js';
 
-export const LAMPS = 14, NETS = 320;
-export const U = { tCu: { value: null }, tSk: { value: null }, tNet: { value: null }, uPx: { value: new T.Vector2() }, uTime: { value: 0 }, uLp: { value: Array.from({ length: LAMPS }, () => new T.Vector4()) }, uLc: { value: Array.from({ length: LAMPS }, () => new T.Vector4()) }, uSweep: { value: new T.Vector3(0, 0, 1) }, uName: { value: new T.Vector4(3, 0, 1e4, 1) }, uDim: { value: 1 }, uFlash: { value: new T.Vector4() } };
+export const LAMPS = 14,
+  NETS = 320;
+export const U = {
+  tCu: { value: null },
+  tSk: { value: null },
+  tNet: { value: null },
+  uPx: { value: new T.Vector2() },
+  uTime: { value: 0 },
+  uLp: { value: Array.from({ length: LAMPS }, () => new T.Vector4()) },
+  uLc: { value: Array.from({ length: LAMPS }, () => new T.Vector4()) },
+  uSweep: { value: new T.Vector3(0, 0, 1) },
+  uName: { value: new T.Vector4(3, 0, 1e4, 1) },
+  uDim: { value: 1 },
+  uFlash: { value: new T.Vector4() },
+};
 
 // the room round the board: a dark studio with a big soft lamp overhead and two strips of coloured light
 export const ROOM = `
@@ -16,35 +29,120 @@ const GLOWS = `uniform vec4 uLp[${LAMPS}],uLc[${LAMPS}],uFlash;uniform float uDi
 float sq(float x){return x*x;}
 vec3 lamps(vec3 P,vec3 N,vec3 Vd,vec3 alb,vec3 spec,float rough){vec3 s=vec3(0.);float pw=mix(260.,10.,sqrt(rough)),nk=(pw+8.)*.02;for(int i=0;i<${LAMPS};i++){vec4 c=uLc[i];if(c.a<=.001)continue;vec3 L=uLp[i].xyz-P;float d2=dot(L,L),a=uLp[i].w,f=c.a/(a*a*.35+d2);L*=inversesqrt(d2);float nl=max(dot(N,L)*.85+.15,0.);vec3 H=normalize(L+Vd);s+=c.rgb*f*(alb*nl+spec*pow(max(dot(N,H),0.),pw)*nk*nl);}if(uFlash.w>.01){vec3 L=uFlash.xyz-P;float d2=dot(L,L);L*=inversesqrt(d2);s+=vec3(1.,.72,.4)*uFlash.w/(30.+d2)*(alb+spec*2.)*max(dot(N,L)*.8+.2,0.);}return s;}`;
 
-const base = (o = {}) => new T.MeshPhysicalMaterial({ vertexColors: !o.board, roughness: 1, metalness: 1, clearcoat: o.coat || 0, clearcoatRoughness: .12, side: o.side || T.FrontSide });
+const base = (o = {}) =>
+  new T.MeshPhysicalMaterial({
+    vertexColors: !o.board,
+    roughness: 1,
+    metalness: 1,
+    clearcoat: o.coat || 0,
+    clearcoatRoughness: 0.12,
+    side: o.side || T.FrontSide,
+  });
 /* everything that stands on the board. Copies carry aOn: how brightly their lamp burns. */
 export function skin({ coat = 0, frag = '', key = '', uniforms = {}, side } = {}) {
-  const m = base({ coat, side }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U, uniforms);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aM;\n#ifdef USE_INSTANCING\nattribute float aOn;\n#endif\nvarying vec3 vM,vWp,vWn,vO;varying float vOn;').replace('#include <project_vertex>', `#include <project_vertex>
+  const m = base({ coat, side });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U, uniforms);
+    s.vertexShader = s.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute vec3 aM;\n#ifdef USE_INSTANCING\nattribute float aOn;\n#endif\nvarying vec3 vM,vWp,vWn,vO;varying float vOn;',
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
 {vec4 q=vec4(transformed,1.);vec3 g=objectNormal;vM=aM;vO=position;vOn=1.;
 #ifdef USE_INSTANCING
 q=instanceMatrix*q;g=mat3(instanceMatrix)*g;vOn=aOn;
 #endif
-vWp=(modelMatrix*q).xyz;vWn=mat3(modelMatrix)*g;}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vM,vWp,vWn,vO;varying float vOn;vec3 gl=vec3(0.);${NOISE}${GLOWS}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat pr=vM.x,pm=vM.y;{float g=n2(vO.xz*9.+vO.y*7.),k=h2(floor(vO.xz*14.)+floor(vO.y*14.)*3.1);pr=clamp(pr*(.86+.3*g),.05,1.);if(pm<.5&&pr>.4)diffuseColor.rgb*=.86+.28*k;}gl=diffuseColor.rgb*vM.z*vOn*uDim;${frag}`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=pr;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=pm;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{vec3 N=normalize(vWn);if(!gl_FrontFacing)N=-N;vec3 a=diffuseColor.rgb;totalEmissiveRadiance+=gl+lamps(vWp,N,normalize(cameraPosition-vWp),a*(1.-pm)*.32,mix(vec3(.05),a,pm),pr);}'); };
-  m.customProgramCacheKey = () => 'skin' + coat + frag.length + key; return m; }
+vWp=(modelMatrix*q).xyz;vWn=mat3(modelMatrix)*g;}`,
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>\nvarying vec3 vM,vWp,vWn,vO;varying float vOn;vec3 gl=vec3(0.);${NOISE}${GLOWS}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>\nfloat pr=vM.x,pm=vM.y;{float g=n2(vO.xz*9.+vO.y*7.),k=h2(floor(vO.xz*14.)+floor(vO.y*14.)*3.1);pr=clamp(pr*(.86+.3*g),.05,1.);if(pm<.5&&pr>.4)diffuseColor.rgb*=.86+.28*k;}gl=diffuseColor.rgb*vM.z*vOn*uDim;${frag}`,
+      )
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=pr;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=pm;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n{vec3 N=normalize(vWn);if(!gl_FrontFacing)N=-N;vec3 a=diffuseColor.rgb;totalEmissiveRadiance+=gl+lamps(vWp,N,normalize(cameraPosition-vWp),a*(1.-pm)*.32,mix(vec3(.05),a,pm),pr);}',
+      );
+  };
+  m.customProgramCacheKey = () => 'skin' + coat + frag.length + key;
+  return m;
+}
 
 /* first pass: copper as distance to the nearest edge, written for every pixel you can see */
 const QUADV = `attribute vec4 aS,aK;varying vec2 vP;varying vec4 vS,vKk;uniform float uGrow;void main(){vec2 a=aS.xy,b=aS.zw,d=b-a;float l=length(d);d=l>1e-5?d/l:vec2(1.,0.);vec2 n=vec2(-d.y,d.x);float R=aK.x+uGrow;vec2 p=mix(a-d*R,b+d*R,position.x)+n*R*position.y;vP=p;vS=aS;vKk=aK;gl_Position=projectionMatrix*viewMatrix*vec4(p.x,.0,p.y,1.);}`;
-const quad = mat => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const m = new T.Mesh(g, mat); m.frustumCulled = false; m.fill = a => { const b = new T.InstancedInterleavedBuffer(a, 8); g.dispose(); g.setAttribute('aS', new T.InterleavedBufferAttribute(b, 4, 0)); g.setAttribute('aK', new T.InterleavedBufferAttribute(b, 4, 4)); g.instanceCount = a.length / 8; }; return m; };
-export const copperMesh = () => quad(new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { uGrow: { value: 1.9 } }, vertexShader: QUADV, fragmentShader: `varying vec2 vP;varying vec4 vS,vKk;void main(){vec2 a=vS.xy,e=vS.zw-a,p=vP-a;float l=length(e),t=clamp(dot(p,e)/max(l*l,1e-9),0.,1.);vec2 q=p-e*t;float d=length(q),D=d-vKk.x;if(D>1.9)discard;float sd=e.x*p.y-e.y*p.x;gl_FragColor=vec4(D,vKk.z+t*l,vKk.y,atan(q.y,q.x+1e-7)+(sd<0.?10.:0.));float pad=vKk.y>=320.&&D<0.?.2:0.;gl_FragDepth=clamp(.5+D*.03-pad,0.,1.);}` }));
-export const printMesh = () => quad(new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, blending: T.CustomBlending, blendEquation: 104 /* keep the brighter */, blendSrc: T.OneFactor, blendDst: T.OneFactor, depthTest: false, depthWrite: false, uniforms: { uGrow: { value: .22 } }, vertexShader: QUADV, fragmentShader: `varying vec2 vP;varying vec4 vS,vKk;void main(){vec2 a=vS.xy,e=vS.zw-a,p=vP-a;float t=clamp(dot(p,e)/max(dot(e,e),1e-9),0.,1.),D=length(p-e*t)-vKk.x;gl_FragColor=vec4(clamp(.5-D*2.4,0.,1.));}` }));
+const quad = (mat) => {
+  const g = new T.InstancedBufferGeometry();
+  g.setAttribute(
+    'position',
+    new T.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3),
+  );
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  const m = new T.Mesh(g, mat);
+  m.frustumCulled = false;
+  m.fill = (a) => {
+    const b = new T.InstancedInterleavedBuffer(a, 8);
+    g.dispose();
+    g.setAttribute('aS', new T.InterleavedBufferAttribute(b, 4, 0));
+    g.setAttribute('aK', new T.InterleavedBufferAttribute(b, 4, 4));
+    g.instanceCount = a.length / 8;
+  };
+  return m;
+};
+export const copperMesh = () =>
+  quad(
+    new T.ShaderMaterial({
+      side: T.DoubleSide,
+      uniforms: { uGrow: { value: 1.9 } },
+      vertexShader: QUADV,
+      fragmentShader: `varying vec2 vP;varying vec4 vS,vKk;void main(){vec2 a=vS.xy,e=vS.zw-a,p=vP-a;float l=length(e),t=clamp(dot(p,e)/max(l*l,1e-9),0.,1.);vec2 q=p-e*t;float d=length(q),D=d-vKk.x;if(D>1.9)discard;float sd=e.x*p.y-e.y*p.x;gl_FragColor=vec4(D,vKk.z+t*l,vKk.y,atan(q.y,q.x+1e-7)+(sd<0.?10.:0.));float pad=vKk.y>=320.&&D<0.?.2:0.;gl_FragDepth=clamp(.5+D*.03-pad,0.,1.);}`,
+    }),
+  );
+export const printMesh = () =>
+  quad(
+    new T.ShaderMaterial({
+      side: T.DoubleSide,
+      transparent: true,
+      blending: T.CustomBlending,
+      blendEquation: 104 /* keep the brighter */,
+      blendSrc: T.OneFactor,
+      blendDst: T.OneFactor,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: { uGrow: { value: 0.22 } },
+      vertexShader: QUADV,
+      fragmentShader: `varying vec2 vP;varying vec4 vS,vKk;void main(){vec2 a=vS.xy,e=vS.zw-a,p=vP-a;float t=clamp(dot(p,e)/max(dot(e,e),1e-9),0.,1.),D=length(p-e*t)-vKk.x;gl_FragColor=vec4(clamp(.5-D*2.4,0.,1.));}`,
+    }),
+  );
 
 /* the board itself */
 export function board() {
-  const m = base({ board: true }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>', '#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWp;uniform sampler2D tCu,tSk,tNet;uniform vec2 uPx;uniform float uTime;uniform vec3 uSweep;uniform vec4 uName;vec3 gl=vec3(0.),bN;float bGold;${NOISE}${GLOWS}${ROOM}`)
-      .replace('#include <color_fragment>', `
+  const m = base({ board: true });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;',
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vWp;uniform sampler2D tCu,tSk,tNet;uniform vec2 uPx;uniform float uTime;uniform vec3 uSweep;uniform vec4 uName;vec3 gl=vec3(0.),bN;float bGold;${NOISE}${GLOWS}${ROOM}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `
 vec2 W=vWp.xz,su=gl_FragCoord.xy*uPx;vec3 Vd=normalize(cameraPosition-vWp);vec4 q=texture2D(tCu,su);float d=q.x,px=clamp(length(vec2(length(dFdx(W)),length(dFdy(W))))*.55,.004,.6);
 int code=int(q.z+.5),kind=code/320,net=code-kind*320;float ang=q.w,sd=1.;if(ang>5.){ang-=10.;sd=-1.;}vec2 dir=vec2(cos(ang),sin(ang)),run=vec2(-dir.y,dir.x)*sd;
 vec4 n0=texelFetch(tNet,ivec2(net,0),0),n1=texelFetch(tNet,ivec2(net,1),0);float s=q.y,cut=0.;
@@ -72,21 +170,66 @@ if(kind>0){float hw=kind==3?uName.x:0.;g=smoothstep(px,-px,d);float rim=smoothst
 }
 float dust=smoothstep(.965,1.,h2(floor(W*7.)))*smoothstep(.2,.02,length(fract(W*7.)-.5-.25*(vec2(h2(floor(W*7.)+3.),h2(floor(W*7.)+8.))-.5)));col=mix(col,vec3(.5,.48,.43),dust*.55);ro=mix(ro,.9,dust);me*=1.-dust;
 float sk=texture2D(tSk,su).x;sk=smoothstep(.5-2.4*px,.5+2.4*px,sk)*(1.-g)*(.86+.14*spk);col=mix(col,vec3(.72,.71,.66),sk);ro=mix(ro,.62,sk);
-diffuseColor.rgb=col;gl=lit*uDim;bN=normalize(vec3(tilt.x,1.,tilt.y));bGold=me;float pr=clamp(ro,.06,1.),pm=me;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=pr;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=pm;').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(bN,0.)).xyz);')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-{vec3 a=diffuseColor.rgb,R=reflect(-Vd,bN);vec3 sp=mix(vec3(.045),a,pm);float fr=pow(clamp(1.-dot(bN,Vd),0.,1.),5.);vec2 p=R.xz/max(R.y,.05);float st=exp(-sq((p.x*.94+p.y*.34-uSweep.x)*(5.-3.*pr)))*uSweep.z;totalEmissiveRadiance+=gl+lamps(vWp,bN,Vd,a*(1.-pm)*.34,sp,pr)+(sp+fr*.5)*st*(.3+.9*pm)*vec3(1.,.9,.72);}`); };
-  m.customProgramCacheKey = () => 'board'; return m; }
+diffuseColor.rgb=col;gl=lit*uDim;bN=normalize(vec3(tilt.x,1.,tilt.y));bGold=me;float pr=clamp(ro,.06,1.),pm=me;`,
+      )
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=pr;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=pm;')
+      .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(bN,0.)).xyz);')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+{vec3 a=diffuseColor.rgb,R=reflect(-Vd,bN);vec3 sp=mix(vec3(.045),a,pm);float fr=pow(clamp(1.-dot(bN,Vd),0.,1.),5.);vec2 p=R.xz/max(R.y,.05);float st=exp(-sq((p.x*.94+p.y*.34-uSweep.x)*(5.-3.*pr)))*uSweep.z;totalEmissiveRadiance+=gl+lamps(vWp,bN,Vd,a*(1.-pm)*.34,sp,pr)+(sp+fr*.5)*st*(.3+.9*pm)*vec3(1.,.9,.72);}`,
+      );
+  };
+  m.customProgramCacheKey = () => 'board';
+  return m;
+}
 
 /* thin glass: only what it reflects */
-export function glass({ tint = [1, 1, 1], strong = 1 } = {}) { return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { uTint: { value: new T.Vector3(...tint) }, uK: { value: strong }, ...U }, vertexShader: 'varying vec3 vN,vWp;void main(){vec4 q=vec4(position,1.);vec3 n=normal;\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;n=mat3(instanceMatrix)*n;\n#endif\nq=modelMatrix*q;vWp=q.xyz;vN=mat3(modelMatrix)*n;gl_Position=projectionMatrix*viewMatrix*q;}', fragmentShader: `varying vec3 vN,vWp;uniform vec3 uTint;uniform float uK;${GLOWS}${ROOM}void main(){vec3 V=normalize(cameraPosition-vWp),N=normalize(vN);if(dot(N,V)<0.)N=-N;float f=.05+.95*pow(clamp(1.-dot(N,V),0.,1.),4.);vec3 R=reflect(-V,N);vec3 c=room(R,.02)*f*1.5+lamps(vWp,N,V,vec3(0.),vec3(.12),.1);gl_FragColor=vec4(c*uTint*uK,clamp(f*.55,0.,.6));}` }); }
+export function glass({ tint = [1, 1, 1], strong = 1 } = {}) {
+  return new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    blending: T.CustomBlending,
+    blendSrc: T.OneFactor,
+    blendDst: T.OneMinusSrcAlphaFactor,
+    uniforms: { uTint: { value: new T.Vector3(...tint) }, uK: { value: strong }, ...U },
+    vertexShader:
+      'varying vec3 vN,vWp;void main(){vec4 q=vec4(position,1.);vec3 n=normal;\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;n=mat3(instanceMatrix)*n;\n#endif\nq=modelMatrix*q;vWp=q.xyz;vN=mat3(modelMatrix)*n;gl_Position=projectionMatrix*viewMatrix*q;}',
+    fragmentShader: `varying vec3 vN,vWp;uniform vec3 uTint;uniform float uK;${GLOWS}${ROOM}void main(){vec3 V=normalize(cameraPosition-vWp),N=normalize(vN);if(dot(N,V)<0.)N=-N;float f=.05+.95*pow(clamp(1.-dot(N,V),0.,1.),4.);vec3 R=reflect(-V,N);vec3 c=room(R,.02)*f*1.5+lamps(vWp,N,V,vec3(0.),vec3(.12),.1);gl_FragColor=vec4(c*uTint*uK,clamp(f*.55,0.,.6));}`,
+  });
+}
 
 /* the little screen: a grid of dots with a voice running along the bottom */
-export const oled = () => new T.ShaderMaterial({ uniforms: { uSize: { value: new T.Vector2(1, 1) }, uLev: { value: 1 }, uVoice: { value: 0 }, uHot: { value: new T.Vector4(0, 0, 0, 0) }, ...U }, vertexShader: 'varying vec2 vUv;varying vec3 vWp;void main(){vUv=uv;vec4 q=modelMatrix*vec4(position,1.);vWp=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}', fragmentShader: `varying vec2 vUv;varying vec3 vWp;uniform vec2 uSize;uniform float uLev,uVoice,uTime;uniform vec4 uHot;${NOISE}${GLOWS}${ROOM}void main(){vec2 p=vec2(vUv.x,1.-vUv.y)*uSize,c=floor(p/.62),f=fract(p/.62)-.5;float dotm=smoothstep(.46,.34,max(abs(f.x),abs(f.y)));vec3 k=vec3(.0035,.005,.0055);float row=uSize.y/.62-c.y,a=(.5+.5*sin(c.x*.21+uTime*2.1))*(.5+.5*sin(c.x*.083-uTime*1.3))*(.45+.55*n2(vec2(c.x*.35,uTime*3.)))*uVoice,h=1.+a*(uSize.y>uSize.x?uSize.y*.11:uSize.y*.23),on=step(row,h)*step(1.5,row);vec3 col=mix(vec3(1.,.5,.08),vec3(1.,.2,.12),smoothstep(0.,uSize.y*.2,row));k+=dotm*(.012*vec3(1.,.6,.25)+on*col*.75)*uLev;vec2 hq=abs(p-uHot.xy)-uHot.zw;k+=dotm*step(max(hq.x,hq.y),0.)*vec3(.16,.075,.012)*uLev;vec3 V=normalize(cameraPosition-vWp),R=reflect(-V,vec3(0.,1.,0.));k+=room(R,.05)*.018;gl_FragColor=vec4(k,1.);}` });
+export const oled = () =>
+  new T.ShaderMaterial({
+    uniforms: {
+      uSize: { value: new T.Vector2(1, 1) },
+      uLev: { value: 1 },
+      uVoice: { value: 0 },
+      uHot: { value: new T.Vector4(0, 0, 0, 0) },
+      ...U,
+    },
+    vertexShader:
+      'varying vec2 vUv;varying vec3 vWp;void main(){vUv=uv;vec4 q=modelMatrix*vec4(position,1.);vWp=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+    fragmentShader: `varying vec2 vUv;varying vec3 vWp;uniform vec2 uSize;uniform float uLev,uVoice,uTime;uniform vec4 uHot;${NOISE}${GLOWS}${ROOM}void main(){vec2 p=vec2(vUv.x,1.-vUv.y)*uSize,c=floor(p/.62),f=fract(p/.62)-.5;float dotm=smoothstep(.46,.34,max(abs(f.x),abs(f.y)));vec3 k=vec3(.0035,.005,.0055);float row=uSize.y/.62-c.y,a=(.5+.5*sin(c.x*.21+uTime*2.1))*(.5+.5*sin(c.x*.083-uTime*1.3))*(.45+.55*n2(vec2(c.x*.35,uTime*3.)))*uVoice,h=1.+a*(uSize.y>uSize.x?uSize.y*.11:uSize.y*.23),on=step(row,h)*step(1.5,row);vec3 col=mix(vec3(1.,.5,.08),vec3(1.,.2,.12),smoothstep(0.,uSize.y*.2,row));k+=dotm*(.012*vec3(1.,.6,.25)+on*col*.75)*uLev;vec2 hq=abs(p-uHot.xy)-uHot.zw;k+=dotm*step(max(hq.x,hq.y),0.)*vec3(.16,.075,.012)*uLev;vec3 V=normalize(cameraPosition-vWp),R=reflect(-V,vec3(0.,1.,0.));k+=room(R,.05)*.018;gl_FragColor=vec4(k,1.);}`,
+  });
 /* a memory chip with its lid off: thousands of cells in long rows, coloured only by the angle you look from */
-export const silicon = () => new T.ShaderMaterial({ uniforms: { uSize: { value: new T.Vector2(1, 1) }, uLev: { value: 1 }, uHot: { value: new T.Vector4(0, 0, 0, 0) }, ...U }, vertexShader: 'varying vec2 vUv;varying vec3 vWp;void main(){vUv=uv;vec4 q=modelMatrix*vec4(position,1.);vWp=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}', fragmentShader: `varying vec2 vUv;varying vec3 vWp;uniform vec2 uSize;uniform float uLev,uTime;uniform vec4 uHot;${NOISE}${GLOWS}${ROOM}
+export const silicon = () =>
+  new T.ShaderMaterial({
+    uniforms: {
+      uSize: { value: new T.Vector2(1, 1) },
+      uLev: { value: 1 },
+      uHot: { value: new T.Vector4(0, 0, 0, 0) },
+      ...U,
+    },
+    vertexShader:
+      'varying vec2 vUv;varying vec3 vWp;void main(){vUv=uv;vec4 q=modelMatrix*vec4(position,1.);vWp=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+    fragmentShader: `varying vec2 vUv;varying vec3 vWp;uniform vec2 uSize;uniform float uLev,uTime;uniform vec4 uHot;${NOISE}${GLOWS}${ROOM}
 vec3 hue(float t){return .5+.5*cos(6.2832*(t+vec3(0.,.33,.62)));}
 void main(){vec2 p=vec2(vUv.x,1.-vUv.y)*uSize,e=min(p,uSize-p);float m=min(e.x,e.y);vec3 V=normalize(cameraPosition-vWp),R=reflect(-V,vec3(0.,1.,0.));vec2 bk=vec2(uSize.x/6.,uSize.y/7.),b=floor(p/bk),f=(fract(p/bk)-.5)*bk;float in_=smoothstep(.42,.36,max(abs(f.x)-bk.x*.5+.9,abs(f.y)-bk.y*.5+.9));float ln=.5+.5*sin(p.x*38.),ln2=.5+.5*sin(p.y*31.),px=length(fwidth(p));float fade=smoothstep(.16,.05,px);float ph=dot(V.xz,vec2(1.7,1.2))*1.25+h2(b)*.13+p.x*.006+p.y*.011;vec3 ir=hue(ph);vec3 c=vec3(.006,.007,.012);c+=ir*vec3(.05,.045,.07)*in_*(1.-fade*.55+fade*(.6*ln*ln2));float bus=step(abs(fract(p.y/bk.y)-.5),.02)*0.+(1.-in_);c+=bus*vec3(.024,.018,.011)*(.6+.4*sin(p.y*9.)*sin(p.x*9.));
 float cell=h2(floor(p/vec2(.55,.42))+floor(uTime*3.+h2(b)*7.)*.37);c+=in_*step(.9965,cell)*hue(h2(b)*.4+.1)*.9*uLev;float sc=exp(-abs(p.y-mod(uTime*9.+0.,uSize.y+30.)+6.)*1.4);c+=in_*sc*vec3(.05,.16,.2)*uLev;
 vec2 hq=abs(p-uHot.xy)-uHot.zw;float hb=smoothstep(.3,-.3,max(hq.x,hq.y));c+=hb*ir*vec3(.03,.06,.075)+smoothstep(.22,.0,abs(max(hq.x,hq.y)))*step(.1,uHot.z)*vec3(.4,.9,1.)*.5;
-float pad=step(.7,m)*step(m,1.7);vec2 pq=fract((e.x<e.y?p.yy:p.xx)/2.4)-.5;c=mix(c,vec3(.75,.55,.24)*(.25+room(R,.3)*.7),pad*step(abs(pq.x),.24));c+=(room(R,.06)*.055*(.5+ir*.8));gl_FragColor=vec4(c,1.);}` });
+float pad=step(.7,m)*step(m,1.7);vec2 pq=fract((e.x<e.y?p.yy:p.xx)/2.4)-.5;c=mix(c,vec3(.75,.55,.24)*(.25+room(R,.3)*.7),pad*step(abs(pq.x),.24));c+=(room(R,.06)*.055*(.5+ir*.8));gl_FragColor=vec4(c,1.);}`,
+  });

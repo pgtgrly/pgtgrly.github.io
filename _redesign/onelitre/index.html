@@ -22,7 +22,7 @@ layout: null
   <section class="act studio" data-place="studio" aria-labelledby="h-s">
     <h2 id="h-s">{{ t.studio.name }}</h2>
     <div class="copy"><p class="line"><span>{{ t.studio.line[0] }}</span> {{ t.studio.line[1] }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    <div class="copy right"><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.intro }} {{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p class="both"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a> <button type="button" class="live" data-do="bang" data-on="Put the orange back">Set off the bomb</button></p></div>
+    {% if game %}<div class="copy right"><h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p><p class="both"><a href="{{ game.url }}">See {{ game.name }}</a> <button type="button" class="live" data-do="bang" data-on="Put the orange back">Set off the bomb</button></p></div>{% endif %}
   </section>
   <section class="act job" data-place="job" aria-labelledby="h-j">
     <h2 id="h-j" class="vh">Day job</h2>

@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#2b211e"
 og_alt: "The name Pranav Garg, built from the same sandstone blocks as the walls of a deep Indian stepwell, in low sun above green water."
+pair: 70 # which of the game’s word pairs it shows

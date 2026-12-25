@@ -2,56 +2,480 @@
 import * as T from '../kit/three.min.js';
 import { GLSL } from '../kit/look.js';
 
-export const K = { plain: 0, brick: 1, stone: 2, wall: 3, pane: 4, shop: 5, lamp: 6, metal: 7, sign: 8, car: 9, curtain: 10, tile: 11, led: 12, wood: 13, news: 14, train: 15, road: 20, walk: 21, cobble: 22, floor: 23 };
+export const K = {
+  plain: 0,
+  brick: 1,
+  stone: 2,
+  wall: 3,
+  pane: 4,
+  shop: 5,
+  lamp: 6,
+  metal: 7,
+  sign: 8,
+  car: 9,
+  curtain: 10,
+  tile: 11,
+  led: 12,
+  wood: 13,
+  news: 14,
+  train: 15,
+  road: 20,
+  walk: 21,
+  cobble: 22,
+  floor: 23,
+};
 
-const seen = new Map(), rgb = c => { if (Array.isArray(c)) return c; let v = seen.get(c); if (!v) { const n = parseInt(c.slice(1), 16); seen.set(c, v = [n >> 16, n >> 8 & 255, n & 255]); } return v; };
+const seen = new Map(),
+  rgb = (c) => {
+    if (Array.isArray(c)) return c;
+    let v = seen.get(c);
+    if (!v) {
+      const n = parseInt(c.slice(1), 16);
+      seen.set(c, (v = [n >> 16, (n >> 8) & 255, n & 255]));
+    }
+    return v;
+  };
 /* A bag of faces. "to" sets a place and a turn, and everything after it is measured from there: x to the right, y up, z towards you. */
 export class Bag {
-  constructor(n = 1 << 14) { this.n = 0; this.m = 0; this.size(n); this.I = new Uint32Array(n * 2); this.to(0, 0, 0); this.rand = Math.random; }
-  size(n) { const g = (A, k, o) => { const a = new A(n * k); if (o) a.set(o); return a; }; this.cap = n; this.P = g(Float32Array, 3, this.P); this.N = g(Int8Array, 4, this.N); this.C = g(Uint8Array, 4, this.C); this.U = g(Float32Array, 2, this.U); this.E = g(Uint8Array, 4, this.E); }
-  to(x, y, z, turn = 0) { this.x = x; this.y = y; this.z = z; this.c = Math.round(Math.cos(turn) * 1e6) / 1e6; this.s = Math.round(Math.sin(turn) * 1e6) / 1e6; return this; }
-  out(x, y, z) { return [this.x + x * this.c + z * this.s, this.y + y, this.z - x * this.s + z * this.c]; }
-  face(p, n, col, kind, uv, seed = 0, a = 0, b = 0, ao = 255) { // four corners, anticlockwise from the bottom left
-    if (this.n + 4 > this.cap) this.size(this.cap * 2); if (this.m + 6 > this.I.length) { const I = new Uint32Array(this.I.length * 2); I.set(this.I); this.I = I; }
-    const { c, s } = this, q = rgb(col), nx = n[0] * c + n[2] * s, nz = -n[0] * s + n[2] * c, v = this.n, U = uv || [0, 0, 1, 1], aoT = Array.isArray(ao) ? ao : [ao, ao, ao, ao];
-    for (let i = 0; i < 4; i++) { const j = v + i, r = p[i]; this.P[j * 3] = this.x + r[0] * c + r[2] * s; this.P[j * 3 + 1] = this.y + r[1]; this.P[j * 3 + 2] = this.z - r[0] * s + r[2] * c; this.N[j * 4] = nx * 127; this.N[j * 4 + 1] = n[1] * 127; this.N[j * 4 + 2] = nz * 127; this.C[j * 4] = q[0]; this.C[j * 4 + 1] = q[1]; this.C[j * 4 + 2] = q[2]; this.C[j * 4 + 3] = kind; this.U[j * 2] = i === 0 || i === 3 ? U[0] : U[2]; this.U[j * 2 + 1] = i < 2 ? U[1] : U[3]; this.E[j * 4] = seed; this.E[j * 4 + 1] = a; this.E[j * 4 + 2] = b; this.E[j * 4 + 3] = aoT[i]; }
-    const I = this.I, m = this.m; I[m] = v; I[m + 1] = v + 1; I[m + 2] = v + 2; I[m + 3] = v; I[m + 4] = v + 2; I[m + 5] = v + 3; this.n += 4; this.m += 6; return this;
+  constructor(n = 1 << 14) {
+    this.n = 0;
+    this.m = 0;
+    this.size(n);
+    this.I = new Uint32Array(n * 2);
+    this.to(0, 0, 0);
+    this.rand = Math.random;
+  }
+  size(n) {
+    const g = (A, k, o) => {
+      const a = new A(n * k);
+      if (o) a.set(o);
+      return a;
+    };
+    this.cap = n;
+    this.P = g(Float32Array, 3, this.P);
+    this.N = g(Int8Array, 4, this.N);
+    this.C = g(Uint8Array, 4, this.C);
+    this.U = g(Float32Array, 2, this.U);
+    this.E = g(Uint8Array, 4, this.E);
+  }
+  to(x, y, z, turn = 0) {
+    this.x = x;
+    this.y = y;
+    this.z = z;
+    this.c = Math.round(Math.cos(turn) * 1e6) / 1e6;
+    this.s = Math.round(Math.sin(turn) * 1e6) / 1e6;
+    return this;
+  }
+  out(x, y, z) {
+    return [this.x + x * this.c + z * this.s, this.y + y, this.z - x * this.s + z * this.c];
+  }
+  face(p, n, col, kind, uv, seed = 0, a = 0, b = 0, ao = 255) {
+    // four corners, anticlockwise from the bottom left
+    if (this.n + 4 > this.cap) this.size(this.cap * 2);
+    if (this.m + 6 > this.I.length) {
+      const I = new Uint32Array(this.I.length * 2);
+      I.set(this.I);
+      this.I = I;
+    }
+    const { c, s } = this,
+      q = rgb(col),
+      nx = n[0] * c + n[2] * s,
+      nz = -n[0] * s + n[2] * c,
+      v = this.n,
+      U = uv || [0, 0, 1, 1],
+      aoT = Array.isArray(ao) ? ao : [ao, ao, ao, ao];
+    for (let i = 0; i < 4; i++) {
+      const j = v + i,
+        r = p[i];
+      this.P[j * 3] = this.x + r[0] * c + r[2] * s;
+      this.P[j * 3 + 1] = this.y + r[1];
+      this.P[j * 3 + 2] = this.z - r[0] * s + r[2] * c;
+      this.N[j * 4] = nx * 127;
+      this.N[j * 4 + 1] = n[1] * 127;
+      this.N[j * 4 + 2] = nz * 127;
+      this.C[j * 4] = q[0];
+      this.C[j * 4 + 1] = q[1];
+      this.C[j * 4 + 2] = q[2];
+      this.C[j * 4 + 3] = kind;
+      this.U[j * 2] = i === 0 || i === 3 ? U[0] : U[2];
+      this.U[j * 2 + 1] = i < 2 ? U[1] : U[3];
+      this.E[j * 4] = seed;
+      this.E[j * 4 + 1] = a;
+      this.E[j * 4 + 2] = b;
+      this.E[j * 4 + 3] = aoT[i];
+    }
+    const I = this.I,
+      m = this.m;
+    I[m] = v;
+    I[m + 1] = v + 1;
+    I[m + 2] = v + 2;
+    I[m + 3] = v;
+    I[m + 4] = v + 2;
+    I[m + 5] = v + 3;
+    this.n += 4;
+    this.m += 6;
+    return this;
   }
   // a flat piece facing you, from x0,y0 to x1,y1, standing at z
-  wall(x0, y0, x1, y1, z, col, kind = 0, o = {}) { return x1 - x0 < 1e-4 || y1 - y0 < 1e-4 ? this : this.face([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [0, 0, 1], col, kind, o.uv, o.seed, o.a, o.b, o.ao); }
+  wall(x0, y0, x1, y1, z, col, kind = 0, o = {}) {
+    return x1 - x0 < 1e-4 || y1 - y0 < 1e-4
+      ? this
+      : this.face(
+          [
+            [x0, y0, z],
+            [x1, y0, z],
+            [x1, y1, z],
+            [x0, y1, z],
+          ],
+          [0, 0, 1],
+          col,
+          kind,
+          o.uv,
+          o.seed,
+          o.a,
+          o.b,
+          o.ao,
+        );
+  }
   // a block: x and z are its middle, y its underside. "no" leaves faces out: f b l r t u
   box(x, y, z, w, h, d, col, kind = 0, o = {}) {
-    const a = x - w / 2, b = x + w / 2, e = z - d / 2, f = z + d / 2, t = y + h, no = o.no || '', q = (p, n) => this.face(p, n, col, kind, o.uv, o.seed, o.a, o.b, o.ao);
-    if (!no.includes('f')) q([[a, y, f], [b, y, f], [b, t, f], [a, t, f]], [0, 0, 1]); if (!no.includes('b')) q([[b, y, e], [a, y, e], [a, t, e], [b, t, e]], [0, 0, -1]); if (!no.includes('r')) q([[b, y, f], [b, y, e], [b, t, e], [b, t, f]], [1, 0, 0]); if (!no.includes('l')) q([[a, y, e], [a, y, f], [a, t, f], [a, t, e]], [-1, 0, 0]);
-    if (!no.includes('t')) q([[a, t, f], [b, t, f], [b, t, e], [a, t, e]], [0, 1, 0]); if (!no.includes('u')) q([[a, y, e], [b, y, e], [b, y, f], [a, y, f]], [0, -1, 0]); return this;
+    const a = x - w / 2,
+      b = x + w / 2,
+      e = z - d / 2,
+      f = z + d / 2,
+      t = y + h,
+      no = o.no || '',
+      q = (p, n) => this.face(p, n, col, kind, o.uv, o.seed, o.a, o.b, o.ao);
+    if (!no.includes('f'))
+      q(
+        [
+          [a, y, f],
+          [b, y, f],
+          [b, t, f],
+          [a, t, f],
+        ],
+        [0, 0, 1],
+      );
+    if (!no.includes('b'))
+      q(
+        [
+          [b, y, e],
+          [a, y, e],
+          [a, t, e],
+          [b, t, e],
+        ],
+        [0, 0, -1],
+      );
+    if (!no.includes('r'))
+      q(
+        [
+          [b, y, f],
+          [b, y, e],
+          [b, t, e],
+          [b, t, f],
+        ],
+        [1, 0, 0],
+      );
+    if (!no.includes('l'))
+      q(
+        [
+          [a, y, e],
+          [a, y, f],
+          [a, t, f],
+          [a, t, e],
+        ],
+        [-1, 0, 0],
+      );
+    if (!no.includes('t'))
+      q(
+        [
+          [a, t, f],
+          [b, t, f],
+          [b, t, e],
+          [a, t, e],
+        ],
+        [0, 1, 0],
+      );
+    if (!no.includes('u'))
+      q(
+        [
+          [a, y, e],
+          [b, y, e],
+          [b, y, f],
+          [a, y, f],
+        ],
+        [0, -1, 0],
+      );
+    return this;
   }
   // a square bar from one point to another
   bar(p, q, r, col, kind = 7, o = {}) {
-    const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d) || 1, z = d.map(v => v / l), u = Math.abs(z[1]) > .95 ? [1, 0, 0] : [0, 1, 0], x = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]], lx = Math.hypot(...x), X = x.map(v => v / lx), Y = [z[1] * X[2] - z[2] * X[1], z[2] * X[0] - z[0] * X[2], z[0] * X[1] - z[1] * X[0]];
-    const at = (o, a, b) => [o[0] + (X[0] * a + Y[0] * b) * r, o[1] + (X[1] * a + Y[1] * b) * r, o[2] + (X[2] * a + Y[2] * b) * r], c = [[1, -1], [1, 1], [-1, 1], [-1, -1]]; for (let i = 0; i < 4; i++) { const [a, b] = c[i], [e, f] = c[(i + 1) % 4], n = i === 0 ? X : i === 1 ? Y : i === 2 ? X.map(v => -v) : Y.map(v => -v); this.face([at(p, a, b), at(p, e, f), at(q, e, f), at(q, a, b)].reverse(), n, col, kind, o.uv, o.seed, o.a, o.b, o.ao); } return this;
+    const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]],
+      l = Math.hypot(...d) || 1,
+      z = d.map((v) => v / l),
+      u = Math.abs(z[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0],
+      x = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]],
+      lx = Math.hypot(...x),
+      X = x.map((v) => v / lx),
+      Y = [z[1] * X[2] - z[2] * X[1], z[2] * X[0] - z[0] * X[2], z[0] * X[1] - z[1] * X[0]];
+    const at = (o, a, b) => [
+        o[0] + (X[0] * a + Y[0] * b) * r,
+        o[1] + (X[1] * a + Y[1] * b) * r,
+        o[2] + (X[2] * a + Y[2] * b) * r,
+      ],
+      c = [
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+        [-1, -1],
+      ];
+    for (let i = 0; i < 4; i++) {
+      const [a, b] = c[i],
+        [e, f] = c[(i + 1) % 4],
+        n = i === 0 ? X : i === 1 ? Y : i === 2 ? X.map((v) => -v) : Y.map((v) => -v);
+      this.face(
+        [at(p, a, b), at(p, e, f), at(q, e, f), at(q, a, b)].reverse(),
+        n,
+        col,
+        kind,
+        o.uv,
+        o.seed,
+        o.a,
+        o.b,
+        o.ao,
+      );
+    }
+    return this;
   }
   // a round post, cone or drum standing at x,z
-  drum(x, y, z, r0, r1, h, col, kind = 0, n = 12, o = {}) { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, m = (a + b) / 2, k = (r0 - r1) / h, l = Math.hypot(1, k); this.face([[x + Math.sin(a) * r0, y, z + Math.cos(a) * r0], [x + Math.sin(b) * r0, y, z + Math.cos(b) * r0], [x + Math.sin(b) * r1, y + h, z + Math.cos(b) * r1], [x + Math.sin(a) * r1, y + h, z + Math.cos(a) * r1]], [Math.sin(m) / l, k / l, Math.cos(m) / l], col, kind, o.uv, o.seed, o.a, o.b, o.ao); if (r1 > .01 && !o.open) this.face([[x, y + h, z], [x + Math.sin(a) * r1, y + h, z + Math.cos(a) * r1], [x + Math.sin(b) * r1, y + h, z + Math.cos(b) * r1], [x, y + h, z]], [0, 1, 0], col, kind, o.uv, o.seed, o.a, o.b, o.ao); } return this; }
-  orb(x, y, z, r, col, kind = 6, n = 10, o = {}) { const m = Math.ceil(n * .6), p = (i, j) => { const a = i / n * 6.2832, b = (j / m - .5) * Math.PI; return [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)]; }, sq = o.flat || 1; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const c = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)], k = p(i + .5, j + .5); this.face(c.map(v => [x + v[0] * r, y + v[1] * r * sq, z + v[2] * r]), k, col, kind, o.uv, o.seed, o.a, o.b, o.ao); } return this; }
+  drum(x, y, z, r0, r1, h, col, kind = 0, n = 12, o = {}) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.2832,
+        b = ((i + 1) / n) * 6.2832,
+        m = (a + b) / 2,
+        k = (r0 - r1) / h,
+        l = Math.hypot(1, k);
+      this.face(
+        [
+          [x + Math.sin(a) * r0, y, z + Math.cos(a) * r0],
+          [x + Math.sin(b) * r0, y, z + Math.cos(b) * r0],
+          [x + Math.sin(b) * r1, y + h, z + Math.cos(b) * r1],
+          [x + Math.sin(a) * r1, y + h, z + Math.cos(a) * r1],
+        ],
+        [Math.sin(m) / l, k / l, Math.cos(m) / l],
+        col,
+        kind,
+        o.uv,
+        o.seed,
+        o.a,
+        o.b,
+        o.ao,
+      );
+      if (r1 > 0.01 && !o.open)
+        this.face(
+          [
+            [x, y + h, z],
+            [x + Math.sin(a) * r1, y + h, z + Math.cos(a) * r1],
+            [x + Math.sin(b) * r1, y + h, z + Math.cos(b) * r1],
+            [x, y + h, z],
+          ],
+          [0, 1, 0],
+          col,
+          kind,
+          o.uv,
+          o.seed,
+          o.a,
+          o.b,
+          o.ao,
+        );
+    }
+    return this;
+  }
+  orb(x, y, z, r, col, kind = 6, n = 10, o = {}) {
+    const m = Math.ceil(n * 0.6),
+      p = (i, j) => {
+        const a = (i / n) * 6.2832,
+          b = (j / m - 0.5) * Math.PI;
+        return [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)];
+      },
+      sq = o.flat || 1;
+    for (let j = 0; j < m; j++)
+      for (let i = 0; i < n; i++) {
+        const c = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)],
+          k = p(i + 0.5, j + 0.5);
+        this.face(
+          c.map((v) => [x + v[0] * r, y + v[1] * r * sq, z + v[2] * r]),
+          k,
+          col,
+          kind,
+          o.uv,
+          o.seed,
+          o.a,
+          o.b,
+          o.ao,
+        );
+      }
+    return this;
+  }
   // any other shape, painted one colour
-  shape(g, col, kind = 0, o = {}) { const p = g.attributes.position, n = g.attributes.normal, idx = g.index?.array, k = idx ? idx.length : p.count, q = rgb(col); while (this.n + p.count > this.cap) this.size(this.cap * 2); while (this.m + k > this.I.length) { const I = new Uint32Array(this.I.length * 2); I.set(this.I); this.I = I; }
-    const v = this.n, { c, s } = this; for (let i = 0; i < p.count; i++) { const j = v + i, x = p.getX(i), z = p.getZ(i), nx = n.getX(i), nz = n.getZ(i); this.P[j * 3] = this.x + x * c + z * s; this.P[j * 3 + 1] = this.y + p.getY(i); this.P[j * 3 + 2] = this.z - x * s + z * c; this.N[j * 4] = (nx * c + nz * s) * 127; this.N[j * 4 + 1] = n.getY(i) * 127; this.N[j * 4 + 2] = (-nx * s + nz * c) * 127; const w = o.by ? rgb(o.by(x, p.getY(i), z, nx, n.getY(i), nz) || col) : q; this.C[j * 4] = w[0]; this.C[j * 4 + 1] = w[1]; this.C[j * 4 + 2] = w[2]; this.C[j * 4 + 3] = kind; this.U[j * 2] = o.uv?.[0] || 0; this.U[j * 2 + 1] = o.uv?.[1] || 0; this.E[j * 4] = o.seed || 0; this.E[j * 4 + 1] = o.a || 0; this.E[j * 4 + 2] = o.b || 0; this.E[j * 4 + 3] = o.ao ?? 255; }
-    for (let i = 0; i < k; i++) this.I[this.m + i] = v + (idx ? idx[i] : i); this.n += p.count; this.m += k; return this; }
-  done() { const g = new T.BufferGeometry(), n = this.n, a = (k, A, s, norm) => g.setAttribute(k, new T.BufferAttribute(A.slice(0, n * s), s, norm)); a('position', this.P, 3); a('normal', this.N, 4, true); a('aC', this.C, 4, true); a('aU', this.U, 2); a('aE', this.E, 4, true); g.setIndex(new T.BufferAttribute(this.I.slice(0, this.m), 1)); g.computeBoundingSphere(); this.P = this.N = this.C = this.U = this.E = this.I = null; return g; }
+  shape(g, col, kind = 0, o = {}) {
+    const p = g.attributes.position,
+      n = g.attributes.normal,
+      idx = g.index?.array,
+      k = idx ? idx.length : p.count,
+      q = rgb(col);
+    while (this.n + p.count > this.cap) this.size(this.cap * 2);
+    while (this.m + k > this.I.length) {
+      const I = new Uint32Array(this.I.length * 2);
+      I.set(this.I);
+      this.I = I;
+    }
+    const v = this.n,
+      { c, s } = this;
+    for (let i = 0; i < p.count; i++) {
+      const j = v + i,
+        x = p.getX(i),
+        z = p.getZ(i),
+        nx = n.getX(i),
+        nz = n.getZ(i);
+      this.P[j * 3] = this.x + x * c + z * s;
+      this.P[j * 3 + 1] = this.y + p.getY(i);
+      this.P[j * 3 + 2] = this.z - x * s + z * c;
+      this.N[j * 4] = (nx * c + nz * s) * 127;
+      this.N[j * 4 + 1] = n.getY(i) * 127;
+      this.N[j * 4 + 2] = (-nx * s + nz * c) * 127;
+      const w = o.by ? rgb(o.by(x, p.getY(i), z, nx, n.getY(i), nz) || col) : q;
+      this.C[j * 4] = w[0];
+      this.C[j * 4 + 1] = w[1];
+      this.C[j * 4 + 2] = w[2];
+      this.C[j * 4 + 3] = kind;
+      this.U[j * 2] = o.uv?.[0] || 0;
+      this.U[j * 2 + 1] = o.uv?.[1] || 0;
+      this.E[j * 4] = o.seed || 0;
+      this.E[j * 4 + 1] = o.a || 0;
+      this.E[j * 4 + 2] = o.b || 0;
+      this.E[j * 4 + 3] = o.ao ?? 255;
+    }
+    for (let i = 0; i < k; i++) this.I[this.m + i] = v + (idx ? idx[i] : i);
+    this.n += p.count;
+    this.m += k;
+    return this;
+  }
+  done() {
+    const g = new T.BufferGeometry(),
+      n = this.n,
+      a = (k, A, s, norm) => g.setAttribute(k, new T.BufferAttribute(A.slice(0, n * s), s, norm));
+    a('position', this.P, 3);
+    a('normal', this.N, 4, true);
+    a('aC', this.C, 4, true);
+    a('aU', this.U, 2);
+    a('aE', this.E, 4, true);
+    g.setIndex(new T.BufferAttribute(this.I.slice(0, this.m), 1));
+    g.computeBoundingSphere();
+    this.P = this.N = this.C = this.U = this.E = this.I = null;
+    return g;
+  }
 }
 
 /* Lamplight, worked out once for a box of air: how much falls on each spot, and mostly from where. */
-const half = (() => { const f = new Float32Array(1), i = new Int32Array(f.buffer); return v => { f[0] = v; const x = i[0], e = (x >> 23 & 255) - 112; return e <= 0 ? 0 : e > 30 ? 31743 : e << 10 | x >> 13 & 1023; }; })();
+const half = (() => {
+  const f = new Float32Array(1),
+    i = new Int32Array(f.buffer);
+  return (v) => {
+    f[0] = v;
+    const x = i[0],
+      e = ((x >> 23) & 255) - 112;
+    return e <= 0 ? 0 : e > 30 ? 31743 : (e << 10) | ((x >> 13) & 1023);
+  };
+})();
 export class Lamps {
-  constructor(lo, hi, cell = 1.6) { this.lo = lo; this.cell = cell; this.d = hi.map((h, i) => Math.max(2, Math.ceil((h - lo[i]) / cell))); const n = this.d[0] * this.d[1] * this.d[2]; this.L = new Float32Array(n * 3); this.D = new Float32Array(n * 3); this.count = 0; }
-  // a lamp at p. c is its colour and strength; size softens it close up; n is the way a sign faces (none: it shines all round)
-  add(p, c, size = .6, reach = 26, n = null) {
-    const { lo, d, cell, L, D } = this, r = [0, 1, 2].map(i => [Math.max(0, Math.floor((p[i] - reach - lo[i]) / cell)), Math.min(d[i] - 1, Math.ceil((p[i] + reach - lo[i]) / cell))]), R2 = reach * reach, s2 = size * size + .3; this.count++;
-    for (let z = r[2][0]; z <= r[2][1]; z++) { const dz = p[2] - (lo[2] + (z + .5) * cell); for (let y = r[1][0]; y <= r[1][1]; y++) { const dy = p[1] - (lo[1] + (y + .5) * cell), b = dz * dz + dy * dy; if (b > R2) continue; let o = (z * d[1] + y) * d[0] + r[0][0]; for (let x = r[0][0]; x <= r[0][1]; x++, o++) { const dx = p[0] - (lo[0] + (x + .5) * cell), l2 = b + dx * dx; if (l2 > R2) continue; let w = 1 / (l2 + s2) * (1 - l2 / R2) ** 2; const l = Math.sqrt(l2) + .001; if (n) { const f = -(dx * n[0] + dy * n[1] + dz * n[2]) / l; w *= f > 0 ? f * 1.6 + .015 : .015; } const i = o * 3, k = w * (c[0] + c[1] + c[2]); L[i] += c[0] * w; L[i + 1] += c[1] * w; L[i + 2] += c[2] * w; D[i] += dx / l * k; D[i + 1] += dy / l * k; D[i + 2] += dz / l * k; } } }
+  constructor(lo, hi, cell = 1.6) {
+    this.lo = lo;
+    this.cell = cell;
+    this.d = hi.map((h, i) => Math.max(2, Math.ceil((h - lo[i]) / cell)));
+    const n = this.d[0] * this.d[1] * this.d[2];
+    this.L = new Float32Array(n * 3);
+    this.D = new Float32Array(n * 3);
+    this.count = 0;
   }
-  at(x, y, z) { const { lo, d, cell, L } = this, i = [x, y, z].map((v, k) => Math.min(d[k] - 1, Math.max(0, Math.floor((v - lo[k]) / cell)))), o = ((i[2] * d[1] + i[1]) * d[0] + i[0]) * 3; return [L[o], L[o + 1], L[o + 2]]; }
-  done() { const n = this.d[0] * this.d[1] * this.d[2], A = new Uint16Array(n * 4), B = new Uint8Array(n * 4), { L, D } = this; for (let i = 0; i < n; i++) { const a = i * 3, b = i * 4, s = L[a] + L[a + 1] + L[a + 2] + 1e-6; for (let k = 0; k < 3; k++) { A[b + k] = half(L[a + k]); B[b + k] = Math.max(0, Math.min(255, 127.5 + 127 * D[a + k] / s)); } }
-    const mk = (d, type) => { const t = new T.Data3DTexture(d, ...this.d); t.format = T.RGBAFormat; t.type = type; t.minFilter = t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = t.wrapR = T.ClampToEdgeWrapping; t.unpackAlignment = 4; t.needsUpdate = true; return t; }; const u = { uLA: { value: mk(A, T.HalfFloatType) }, uLB: { value: mk(B, T.UnsignedByteType) }, uLo: { value: new T.Vector3(...this.lo) }, uLs: { value: new T.Vector3(...this.d.map(v => 1 / (v * this.cell))) } }; this.D = null; return u; }
+  // a lamp at p. c is its colour and strength; size softens it close up; n is the way a sign faces (none: it shines all round)
+  add(p, c, size = 0.6, reach = 26, n = null) {
+    const { lo, d, cell, L, D } = this,
+      r = [0, 1, 2].map((i) => [
+        Math.max(0, Math.floor((p[i] - reach - lo[i]) / cell)),
+        Math.min(d[i] - 1, Math.ceil((p[i] + reach - lo[i]) / cell)),
+      ]),
+      R2 = reach * reach,
+      s2 = size * size + 0.3;
+    this.count++;
+    for (let z = r[2][0]; z <= r[2][1]; z++) {
+      const dz = p[2] - (lo[2] + (z + 0.5) * cell);
+      for (let y = r[1][0]; y <= r[1][1]; y++) {
+        const dy = p[1] - (lo[1] + (y + 0.5) * cell),
+          b = dz * dz + dy * dy;
+        if (b > R2) continue;
+        let o = (z * d[1] + y) * d[0] + r[0][0];
+        for (let x = r[0][0]; x <= r[0][1]; x++, o++) {
+          const dx = p[0] - (lo[0] + (x + 0.5) * cell),
+            l2 = b + dx * dx;
+          if (l2 > R2) continue;
+          let w = (1 / (l2 + s2)) * (1 - l2 / R2) ** 2;
+          const l = Math.sqrt(l2) + 0.001;
+          if (n) {
+            const f = -(dx * n[0] + dy * n[1] + dz * n[2]) / l;
+            w *= f > 0 ? f * 1.6 + 0.015 : 0.015;
+          }
+          const i = o * 3,
+            k = w * (c[0] + c[1] + c[2]);
+          L[i] += c[0] * w;
+          L[i + 1] += c[1] * w;
+          L[i + 2] += c[2] * w;
+          D[i] += (dx / l) * k;
+          D[i + 1] += (dy / l) * k;
+          D[i + 2] += (dz / l) * k;
+        }
+      }
+    }
+  }
+  at(x, y, z) {
+    const { lo, d, cell, L } = this,
+      i = [x, y, z].map((v, k) => Math.min(d[k] - 1, Math.max(0, Math.floor((v - lo[k]) / cell)))),
+      o = ((i[2] * d[1] + i[1]) * d[0] + i[0]) * 3;
+    return [L[o], L[o + 1], L[o + 2]];
+  }
+  done() {
+    const n = this.d[0] * this.d[1] * this.d[2],
+      A = new Uint16Array(n * 4),
+      B = new Uint8Array(n * 4),
+      { L, D } = this;
+    for (let i = 0; i < n; i++) {
+      const a = i * 3,
+        b = i * 4,
+        s = L[a] + L[a + 1] + L[a + 2] + 1e-6;
+      for (let k = 0; k < 3; k++) {
+        A[b + k] = half(L[a + k]);
+        B[b + k] = Math.max(0, Math.min(255, 127.5 + (127 * D[a + k]) / s));
+      }
+    }
+    const mk = (d, type) => {
+      const t = new T.Data3DTexture(d, ...this.d);
+      t.format = T.RGBAFormat;
+      t.type = type;
+      t.minFilter = t.magFilter = T.LinearFilter;
+      t.wrapS = t.wrapT = t.wrapR = T.ClampToEdgeWrapping;
+      t.unpackAlignment = 4;
+      t.needsUpdate = true;
+      return t;
+    };
+    const u = {
+      uLA: { value: mk(A, T.HalfFloatType) },
+      uLB: { value: mk(B, T.UnsignedByteType) },
+      uLo: { value: new T.Vector3(...this.lo) },
+      uLs: { value: new T.Vector3(...this.d.map((v) => 1 / (v * this.cell))) },
+    };
+    this.D = null;
+    return u;
+  }
 }
 
 /* the code every surface shares */
@@ -128,11 +552,56 @@ float up=smoothstep(.35,.8,N.y);if(uSnow>0.&&vK!=${K.lamp}&&vK!=${K.sign}){float
 ro=mix(ro,ro*.55,uWet*(.35+.65*up)*step(float(vK),8.5));vec3 c=lit(P,n,V,al,ro,f0,ao,sheen)+glow;gl_FragColor=vec4(max(c,0.),1.);}`;
 
 export class Stuff {
-  constructor(w, atlas) { this.w = w; const N = v => ({ value: v }), V3 = () => ({ value: new T.Vector3() }); this.u = { uZen: V3(), uHor: V3(), uGlow: V3(), uSunD: { value: w.dir }, uSunC: V3(), uDark: N(new T.Vector4(0, 0, -1, -1)), uStreet: N(new T.Vector4(-37, 15, 30, 40)), uDyn: N(Array.from({ length: 4 }, () => new T.Vector4())), uDynC: N(Array.from({ length: 4 }, () => new T.Vector4())), uEnv: N(1), uTime: w.time, uLit: N(.5), uSnow: N(0), uWet: N(1), uShade: N(60), uPower: N(1), uSkyIn: N(1), uAtlas: N(atlas.texture), uRect: N(atlas.rects), uSwap: N(0), uOn: N(1), uEye: N(new T.Vector2()) }; this.mir = { uMir: N(null), uMat: N(new T.Matrix4()), uRain: N(0) }; }
+  constructor(w, atlas) {
+    this.w = w;
+    const N = (v) => ({ value: v }),
+      V3 = () => ({ value: new T.Vector3() });
+    this.u = {
+      uZen: V3(),
+      uHor: V3(),
+      uGlow: V3(),
+      uSunD: { value: w.dir },
+      uSunC: V3(),
+      uDark: N(new T.Vector4(0, 0, -1, -1)),
+      uStreet: N(new T.Vector4(-37, 15, 30, 40)),
+      uDyn: N(Array.from({ length: 4 }, () => new T.Vector4())),
+      uDynC: N(Array.from({ length: 4 }, () => new T.Vector4())),
+      uEnv: N(1),
+      uTime: w.time,
+      uLit: N(0.5),
+      uSnow: N(0),
+      uWet: N(1),
+      uShade: N(60),
+      uPower: N(1),
+      uSkyIn: N(1),
+      uAtlas: N(atlas.texture),
+      uRect: N(atlas.rects),
+      uSwap: N(0),
+      uOn: N(1),
+      uEye: N(new T.Vector2()),
+    };
+    this.mir = { uMir: N(null), uMat: N(new T.Matrix4()), uRain: N(0) };
+  }
   // the same material for each place, with that place's own lamplight
-  city(lamps, side = T.FrontSide, more = {}) { return new T.ShaderMaterial({ uniforms: { ...this.u, ...lamps, ...more }, vertexShader: VERT, fragmentShader: LIGHT + FRAG, side }); }
+  city(lamps, side = T.FrontSide, more = {}) {
+    return new T.ShaderMaterial({
+      uniforms: { ...this.u, ...lamps, ...more },
+      vertexShader: VERT,
+      fragmentShader: LIGHT + FRAG,
+      side,
+    });
+  }
   // streets, pavements, platforms: wet, so they hold the whole scene upside down
-  ground(lamps, paint = '') { return new T.ShaderMaterial({ uniforms: { ...this.u, ...lamps, ...this.mir }, vertexShader: VERT.replace('void main(){', 'varying vec4 vS;uniform mat4 uMat;void main(){').replace('gl_Position=', 'vS=uMat*p;gl_Position='), fragmentShader: LIGHT + `varying vec3 vP,vN,vC,vL,vO;varying vec2 vU;varying vec4 vE,vS;flat varying int vK;uniform sampler2D uMir;uniform float uRain;
+  ground(lamps, paint = '') {
+    return new T.ShaderMaterial({
+      uniforms: { ...this.u, ...lamps, ...this.mir },
+      vertexShader: VERT.replace('void main(){', 'varying vec4 vS;uniform mat4 uMat;void main(){').replace(
+        'gl_Position=',
+        'vS=uMat*p;gl_Position=',
+      ),
+      fragmentShader:
+        LIGHT +
+        `varying vec3 vP,vN,vC,vL,vO;varying vec2 vU;varying vec4 vE,vS;flat varying int vK;uniform sampler2D uMir;uniform float uRain;
 vec2 rings(vec2 p){vec2 s=vec2(0.);for(int k=0;k<2;k++){vec2 g=p*(1.6+float(k)*1.1)+float(k)*9.,i=floor(g);vec3 r=h23(i+float(k)*31.);float t=fract(uTime*.9+r.z);vec2 d=fract(g)-.25-.5*r.xy;float l=length(d),a=smoothstep(.07,.0,abs(l-t*.42))*(1.-t);s+=d/(l+1e-3)*a;}return s;}
 void main(){vec3 P=vP,N=normalize(vN),V=normalize(cameraPosition-P),al=vC,glow=vec3(0.);vec2 p=P.xz;float dist=distance(cameraPosition,P),aa=max(fwidth(p.x),fwidth(p.y)),ro=.9,wet=uWet,pud=0.;vec2 b=vec2(0.);float big=fb(p*.32),mid=fb(p*1.9+7.);
 if(vK==${K.road}){float gr=vn(p*46.)*.6+vn(p*21.)*.4;al*=(.62+.62*gr*(1.-smoothstep(.02,.1,aa)))*(.72+.5*big);float crack=smoothstep(.018,.004,abs(fb(p*.55+2.)-.47))*(1.-smoothstep(.03,.12,aa));al*=1.-.6*crack;b=(vec2(vn(p*31.),vn(p*31.+9.))-.5)*.5;${paint}pud=smoothstep(.52,.62,big+.1*mid);}
@@ -142,15 +611,99 @@ else{vec2 g=p/.3,e=fract(g)-.5;float m=smoothstep(.5,.46-aa*2.,max(abs(e.x),abs(
 float sn=0.;if(uSnow>0.&&P.y>-1.){float path=vK==${K.walk}?smoothstep(.2,.75,abs(p.x-uStreet.x*.5-uStreet.y*.5)/(uStreet.y-uStreet.x)*2.):1.;float tr=vK==${K.cobble}||vK==${K.road}?smoothstep(.06,.2,abs(abs(abs(p.x-(uStreet.x+uStreet.y)*.5)-1.6)-.76)+.12*mid):1.;sn=clamp(uSnow*1.7*(.45+.55*tr)-.55*(1.-tr)-.5+.7*big+.2*mid,0.,1.);sn=smoothstep(.15,.6,sn);al=mix(al,vec3(.86,.9,.97)*(.86+.2*mid),sn);ro=mix(ro,1.,sn);b=mix(b,(vec2(vn(p*3.),vn(p*3.+4.))-.5)*.5,sn);wet*=1.-sn;}
 pud*=wet;b*=1.-pud;b*=1./(1.+dist*.05);if(uRain>0.)b+=rings(p)*.35*uRain*(.3+.7*pud)*(1.-smoothstep(8.,26.,dist));vec3 n=normalize(N+vec3(b.x,0.,b.y));al*=mix(1.,.5,wet*(1.-pud*.2));float nv=max(dot(n,V),0.),fr=.03+.97*pow(1.-nv,5.);
 vec2 s=vS.xy/vS.w+b*vec2(.05,.16);float rough=mix(.62,.05,pud);float len=mix(.11,.012,pud)*clamp(7./dist,.12,1.4),j=h21(gl_FragCoord.xy);vec3 m=vec3(0.);float W=0.;for(int i=0;i<7;i++){float k=(float(i)+j)/7.*2.-1.;float g=1.-k*k*.8;m+=textureLod(uMir,clamp(s+vec2((j-.5)*.006*rough,k*len),vec2(.002),vec2(.998)),rough*4.5).rgb*g;W+=g;}m=min(m/W,vec3(14.));
-vec3 c=lit(P,n,V,al,mix(ro,.5,wet),.02,vE.w,vec3(1.-wet))+glow;c+=m*mix(fr*.9+.05,fr*1.1+.09,pud)*wet*(1.25);gl_FragColor=vec4(max(c,0.),1.);}` }); }
+vec3 c=lit(P,n,V,al,mix(ro,.5,wet),.02,vE.w,vec3(1.-wet))+glow;c+=m*mix(fr*.9+.05,fr*1.1+.09,pud)*wet*(1.25);gl_FragColor=vec4(max(c,0.),1.);}`,
+    });
+  }
   // people and animals are drawn by the kit; this gives them the same lamplight
-  people(m, lamps) { const old = m.onBeforeCompile, key = m.customProgramCacheKey?.() || ''; m.onBeforeCompile = sh => { old(sh); Object.assign(sh.uniforms, this.u, lamps); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LIGHT.replace(/float h11[^\n]*\n[^\n]*\n/, m => m)).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{vec3 wp=(inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz,wn2=normalize((inverse(viewMatrix)*vec4(normal,0.)).xyz),wv=normalize(cameraPosition-wp);totalEmissiveRadiance+=lit(wp,wn2,wv,diffuseColor.rgb,.7,.04,1.,vec3(1.));diffuseColor.rgb*=0.;}').replace('#include <opaque_fragment>', 'outgoingLight=totalEmissiveRadiance;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'ny' + key; return m; }
+  people(m, lamps) {
+    const old = m.onBeforeCompile,
+      key = m.customProgramCacheKey?.() || '';
+    m.onBeforeCompile = (sh) => {
+      old(sh);
+      Object.assign(sh.uniforms, this.u, lamps);
+      sh.fragmentShader = sh.fragmentShader
+        .replace(
+          '#include <common>',
+          '#include <common>\n' + LIGHT.replace(/float h11[^\n]*\n[^\n]*\n/, (m) => m),
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          '#include <emissivemap_fragment>\n{vec3 wp=(inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz,wn2=normalize((inverse(viewMatrix)*vec4(normal,0.)).xyz),wv=normalize(cameraPosition-wp);totalEmissiveRadiance+=lit(wp,wn2,wv,diffuseColor.rgb,.7,.04,1.,vec3(1.));diffuseColor.rgb*=0.;}',
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          'outgoingLight=totalEmissiveRadiance;\n#include <opaque_fragment>',
+        );
+    };
+    m.customProgramCacheKey = () => 'ny' + key;
+    return m;
+  }
   // every picture: read the hour, and draw the world upside down for the wet ground
-  tick(L) { const u = this.u, w = this.w; u.uZen.value.set(...L.zen); u.uHor.value.set(...L.hor); u.uGlow.value.set(...L.glow); u.uSunC.value.set(...L.sunC).multiplyScalar(L.sunI); u.uEnv.value = L.env; for (const k of ['lit', 'snow', 'wet', 'skyIn']) u['u' + k[0].toUpperCase() + k.slice(1)].value = L[k]; u.uShade.value = L.sunFrom; this.mir.uRain.value = L.rain; }
-  mirror(y, hide, res = .5) {
-    const { w } = this, r = w.look.r, W = Math.max(2, Math.round(w.look.W * res)), H = Math.max(2, Math.round(w.look.H * res)); if (!this.t || this.t.width !== W || this.t.height !== H) { this.t?.dispose(); this.t = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); }
-    const c = w.cam, m = this.cam ||= new T.PerspectiveCamera(); m.copy(c, false); m.matrixAutoUpdate = false; const F = new T.Matrix4().set(1, 0, 0, 0, 0, -1, 0, 2 * y, 0, 0, 1, 0, 0, 0, 0, 1), X = new T.Matrix4().makeScale(1, -1, 1); m.matrixWorld.copy(F).multiply(c.matrixWorld).multiply(X); m.matrixWorldInverse.copy(m.matrixWorld).invert(); m.projectionMatrix.copy(c.projectionMatrix); m.position.setFromMatrixPosition(m.matrixWorld);
-    const pl = new T.Plane(new T.Vector3(0, 1, 0), -y - .02).applyMatrix4(m.matrixWorldInverse), P = m.projectionMatrix, e = P.elements, k = new T.Vector4((Math.sign(pl.normal.x) + e[8]) / e[0], (Math.sign(pl.normal.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]), d = 2 / (pl.normal.x * k.x + pl.normal.y * k.y + pl.normal.z * k.z + pl.constant * k.w); e[2] = pl.normal.x * d; e[6] = pl.normal.y * d; e[10] = pl.normal.z * d + 1; e[14] = pl.constant * d; m.projectionMatrixInverse.copy(P).invert();
-    this.mir.uMat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(P).multiply(m.matrixWorldInverse); const hid = hide.filter(o => o.visible); w.scene.traverse(o => { if (o.userData.noMirror && o.visible) hid.push(o); }); for (const o of hid) o.visible = false; r.setRenderTarget(this.t); r.setClearColor(0, 1); r.clear(); r.render(w.scene, m); for (const o of hid) o.visible = true; r.setRenderTarget(null); this.mir.uMir.value = this.t.texture;
+  tick(L) {
+    const u = this.u,
+      w = this.w;
+    u.uZen.value.set(...L.zen);
+    u.uHor.value.set(...L.hor);
+    u.uGlow.value.set(...L.glow);
+    u.uSunC.value.set(...L.sunC).multiplyScalar(L.sunI);
+    u.uEnv.value = L.env;
+    for (const k of ['lit', 'snow', 'wet', 'skyIn']) u['u' + k[0].toUpperCase() + k.slice(1)].value = L[k];
+    u.uShade.value = L.sunFrom;
+    this.mir.uRain.value = L.rain;
+  }
+  mirror(y, hide, res = 0.5) {
+    const { w } = this,
+      r = w.look.r,
+      W = Math.max(2, Math.round(w.look.W * res)),
+      H = Math.max(2, Math.round(w.look.H * res));
+    if (!this.t || this.t.width !== W || this.t.height !== H) {
+      this.t?.dispose();
+      this.t = new T.WebGLRenderTarget(W, H, {
+        type: T.HalfFloatType,
+        generateMipmaps: true,
+        minFilter: T.LinearMipmapLinearFilter,
+      });
+    }
+    const c = w.cam,
+      m = (this.cam ||= new T.PerspectiveCamera());
+    m.copy(c, false);
+    m.matrixAutoUpdate = false;
+    const F = new T.Matrix4().set(1, 0, 0, 0, 0, -1, 0, 2 * y, 0, 0, 1, 0, 0, 0, 0, 1),
+      X = new T.Matrix4().makeScale(1, -1, 1);
+    m.matrixWorld.copy(F).multiply(c.matrixWorld).multiply(X);
+    m.matrixWorldInverse.copy(m.matrixWorld).invert();
+    m.projectionMatrix.copy(c.projectionMatrix);
+    m.position.setFromMatrixPosition(m.matrixWorld);
+    const pl = new T.Plane(new T.Vector3(0, 1, 0), -y - 0.02).applyMatrix4(m.matrixWorldInverse),
+      P = m.projectionMatrix,
+      e = P.elements,
+      k = new T.Vector4(
+        (Math.sign(pl.normal.x) + e[8]) / e[0],
+        (Math.sign(pl.normal.y) + e[9]) / e[5],
+        -1,
+        (1 + e[10]) / e[14],
+      ),
+      d = 2 / (pl.normal.x * k.x + pl.normal.y * k.y + pl.normal.z * k.z + pl.constant * k.w);
+    e[2] = pl.normal.x * d;
+    e[6] = pl.normal.y * d;
+    e[10] = pl.normal.z * d + 1;
+    e[14] = pl.constant * d;
+    m.projectionMatrixInverse.copy(P).invert();
+    this.mir.uMat.value
+      .set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1)
+      .multiply(P)
+      .multiply(m.matrixWorldInverse);
+    const hid = hide.filter((o) => o.visible);
+    w.scene.traverse((o) => {
+      if (o.userData.noMirror && o.visible) hid.push(o);
+    });
+    for (const o of hid) o.visible = false;
+    r.setRenderTarget(this.t);
+    r.setClearColor(0, 1);
+    r.clear();
+    r.render(w.scene, m);
+    for (const o of hid) o.visible = true;
+    r.setRenderTarget(null);
+    this.mir.uMir.value = this.t.texture;
   }
 }

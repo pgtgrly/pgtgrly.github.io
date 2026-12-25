@@ -28,8 +28,8 @@ layout: null
   <section class="part studio" id="studio" aria-labelledby="h2"><div class="plot">
     <h2 class="torn" id="h2" data-tear="{{ site.data.things.studio.name | replace: 'CronJob ', '|CronJob|' }}">{{ t.studio.name }}</h2>
     <div class="say"><p class="big"><span>{{ t.studio.line | join: " " }}</span></p><p><span>{{ t.studio.about }}</span></p>
-      <h3><span><a href="{{ t.studio.next.url }}">{{ t.studio.next.name }}</a></span></h3><p class="after"><span>is the next one. <em>{{ t.studio.next.line }}</em> {{ t.studio.next.when }}.</span></p>
-      <p><span><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" data-boom>Let it go off</button></span></p></div>
+      {% if game %}<h3><span><a href="{{ game.url }}">{{ game.name }}</a></span></h3><p class="after"><span>is the next one. <em>{{ game_line }}</em> {{ game.when }}.</span></p>
+      <p><span><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" data-boom>Let it go off</button></span></p>{% endif %}</div>
   </div></section>
   <section class="part writing" id="writing" aria-labelledby="h3"><div class="plot">
     <h2 class="torn" id="h3" data-tear="WRITING">Writing</h2>

@@ -1,7 +1,7 @@
 ---
 layout: null
 ---
-{%- include content.html -%}
+{%- include content.html -%}{%- include game.html -%}
 {%- assign t = site.data.site -%}
 <!doctype html>
 <html lang="en">
@@ -14,8 +14,8 @@ layout: null
   <p class="lede">{{ t.bio }}</p>
   <p>{{ t.job }} {{ t.talking }}</p>
   <h2><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2>
-  <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
-  <p><a href="{{ game.link }}">{{ game.name }}</a>. {{ game.intro }} {{ game.line }} {{ game.when }}.</p>
+  <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
+{% if game %}  <p><a href="{{ game.link }}">{{ game.name }}</a>. {{ game.intro }} {{ game_line }} {{ game.when }}.</p>{% endif %}
   <h2>Talks</h2>
   <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a>, {{ k.event }}</li>{% endfor %}</ul>
   <h2><a href="/blog/">{{ t.say.blog }}</a></h2>

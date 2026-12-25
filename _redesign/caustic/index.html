@@ -26,7 +26,7 @@ layout: null
   <section class="lay studio" data-cloth="1">
     <div class="say maker"><h2>{{ t.studio.name }}</h2><p>{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="lk"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p><p class="do"><button type="button" data-do="fuse">Light the fuse</button></p><p class="after" aria-live="polite"></p></div>
     <div class="view"><i class="pool" data-cloth="2"></i><i class="stand" data-glass="tumbler" data-gain="2.2"></i><i class="glow" data-word="cat" data-gain=".40"></i></div>
-    <div class="say game"><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.text }} {{ t.studio.next.when }}.</p><p class="do"><span>{{ t.studio.next.line }}</span> <button type="button" data-do="take">Take CAT</button></p><p class="lk"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a></p></div>
+    {% if game %}<div class="say game"><h3>{{ game.name }}</h3><p>{{ game.text }} {{ game.when }}.</p><p class="do"><span>{{ game_line }}</span> <button type="button" data-do="take">Take {{ game_now }}</button></p><p class="lk"><a href="{{ game.url }}">See {{ game.name }}</a></p></div>{% endif %}
   </section>
   <section class="lay talks" data-cloth="3">
     <div class="view"><i class="stand" data-glass="crystal" data-gain="9"></i><i class="glow" data-word="talks"></i></div>

@@ -1,5 +1,5 @@
 // A light box in a lab. The name grows in the first dish, and the rest of the site is further along the bench.
-import * as T from './kit/three.min.js';
+
 import { start } from './kit/world.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { V } from './kit/geo.js';
@@ -7,48 +7,317 @@ import { Culture } from './lab/grow.js';
 import { LAMP } from './lab/skin.js';
 import { Bench, TOP, NEXT, FLOOR } from './lab/bench.js';
 import { Boards } from './lab/boards.js';
-import { name, word, INKS } from './lab/plant.js';
+import { name, word } from './lab/plant.js';
 import { Studio, Five, Shine, FIVE } from './lab/events.js';
 import { Cells } from './lab/cells.js';
 import { Touch } from './lab/touch.js';
 
-const el = document.querySelector('.world'), band = el.dataset.world === 'band', narrow = () => innerWidth < innerHeight * .9, FOV = 24;
-const X = [0, NEXT, NEXT, NEXT * 2, NEXT * 3], S = {};
-const lens = (w, k) => Math.tan(FOV * Math.PI / 360) * (w.narrow ? k < .5 ? 1 : 1.7 : 1);
+const el = document.querySelector('.world'),
+  band = el.dataset.world === 'band',
+  narrow = () => innerWidth < innerHeight * 0.9,
+  FOV = 24;
+const X = [0, NEXT, NEXT, NEXT * 2, NEXT * 3],
+  S = {};
+const lens = (w, k) => Math.tan((FOV * Math.PI) / 360) * (w.narrow ? (k < 0.5 ? 1 : 1.7) : 1);
 // where the camera stands for each stop: what has to fit, how it is laid out, and how far it leans over
 function views(w) {
-  const { W, H } = w, B = w.labels || {}, small = w.narrow, out = []; const side = (k, el, px, right) => { const b = B[k], sn = Math.sin(el), high = b ? w.boards.size(b, px) : 0, s = Math.min((W * .955 - px) / 11.8, H * .9 / (9.7 * sn + .5)), m = px / s, x = X[k], cx = right ? x + .35 + m / 2 : x - .35 - m / 2; if (b) { b.s = 1 / s; b.k = 1 / sn; b.o = [right ? x + 5.7 : x - 5.7 - m, FLOOR + .03, -high / s / 2 / sn]; } return { c: V(cx, 0, 0), s, el }; };
-  const below = (k, el, px, room, gap, foot, wide) => { const b = B[k], sn = Math.sin(el), cs = Math.cos(el), high = b ? w.boards.size(b, px) : 0, s = Math.min(W / wide, (H - high - foot - room) / ((small ? 9.5 : 9.8) * sn)), d = H / (2 * s * lens(w, k)), out = Y => Y * d / (sn * s * d + Y * cs), end = out(H / 2 - foot), top = out(H / 2 - foot - high), m = px / s / (1 + end * cs / d) * .985; if (b) { b.s = m / px; b.k = (end - top) / high / b.s; b.o = [X[k] - m / 2, FLOOR + .03, gap]; } return { c: V(X[k], 0, gap - top), s, el }; };
-  if (w.band) return [{ c: V(0, TOP, w.word ? .1 : -.4), s: w.word ? Math.min(W / 7.5, H / 3.5) : Math.max(H / 6, Math.min(W / 9.4, H / 3.6)), el: .95 }];
-  out[0] = small ? below(0, 1.02, Math.min(W - 26, 360), 40, 5.6, 124, 10.7) : below(0, .86, 610, 74, 5.75, 40, 13.4);
-  const px = Math.min(470, W * .4), full = Math.min(W - 24, 420), n = k => below(k, 1.12, full, -40, 5.6, 66, 10.7);
-  out[1] = small ? n(1) : side(1, 1.1, px, true); out[2] = { ...out[1] }; out[3] = small ? n(3) : side(3, 1.14, px, false); out[4] = small ? n(4) : side(4, 1.05, Math.min(400, W * .36), true); return out;
+  const { W, H } = w,
+    B = w.labels || {},
+    small = w.narrow,
+    out = [];
+  const side = (k, el, px, right) => {
+    const b = B[k],
+      sn = Math.sin(el),
+      high = b ? w.boards.size(b, px) : 0,
+      s = Math.min((W * 0.955 - px) / 11.8, (H * 0.9) / (9.7 * sn + 0.5)),
+      m = px / s,
+      x = X[k],
+      cx = right ? x + 0.35 + m / 2 : x - 0.35 - m / 2;
+    if (b) {
+      b.s = 1 / s;
+      b.k = 1 / sn;
+      b.o = [right ? x + 5.7 : x - 5.7 - m, FLOOR + 0.03, -high / s / 2 / sn];
+    }
+    return { c: V(cx, 0, 0), s, el };
+  };
+  const below = (k, el, px, room, gap, foot, wide) => {
+    const b = B[k],
+      sn = Math.sin(el),
+      cs = Math.cos(el),
+      high = b ? w.boards.size(b, px) : 0,
+      s = Math.min(W / wide, (H - high - foot - room) / ((small ? 9.5 : 9.8) * sn)),
+      d = H / (2 * s * lens(w, k)),
+      out = (Y) => (Y * d) / (sn * s * d + Y * cs),
+      end = out(H / 2 - foot),
+      top = out(H / 2 - foot - high),
+      m = (px / s / (1 + (end * cs) / d)) * 0.985;
+    if (b) {
+      b.s = m / px;
+      b.k = (end - top) / high / b.s;
+      b.o = [X[k] - m / 2, FLOOR + 0.03, gap];
+    }
+    return { c: V(X[k], 0, gap - top), s, el };
+  };
+  if (w.band)
+    return [
+      {
+        c: V(0, TOP, w.word ? 0.1 : -0.4),
+        s: w.word ? Math.min(W / 7.5, H / 3.5) : Math.max(H / 6, Math.min(W / 9.4, H / 3.6)),
+        el: 0.95,
+      },
+    ];
+  out[0] = small
+    ? below(0, 1.02, Math.min(W - 26, 360), 40, 5.6, 124, 10.7)
+    : below(0, 0.86, 610, 74, 5.75, 40, 13.4);
+  const px = Math.min(470, W * 0.4),
+    full = Math.min(W - 24, 420),
+    n = (k) => below(k, 1.12, full, -40, 5.6, 66, 10.7);
+  out[1] = small ? n(1) : side(1, 1.1, px, true);
+  out[2] = { ...out[1] };
+  out[3] = small ? n(3) : side(3, 1.14, px, false);
+  out[4] = small ? n(4) : side(4, 1.05, Math.min(400, W * 0.36), true);
+  return out;
 }
 const world = await start({
-  seed: 4, far: 400, near: .3, shadows: false, shift: 0, sway: .25, settle: 34, lens: { ao: [.8, .55, 60] }, sky: { extra: 'c=mix(vec3(.42,.43,.45),vec3(.62,.64,.68),clamp(d.y,0.,1.));if(d.y<0.)c=vec3(1.05,1.02,.97);c+=vec3(5.,5.3,5.8)*smoothstep(.86,.93,dot(d,normalize(vec3(-.5,.62,-.6))));' },
-  routes: [{ to: 1.5, keys: [[0, [0, 20, 20], [0, 0, 0], FOV, 1.5, 1, 30]] }, { from: 1.5, to: 2.5, keys: [[2, [0, 20, 20], [0, 0, 0], FOV, 1.7, 1.15, 30]] }, { from: 2.5, keys: [[3, [0, 20, 20], [0, 0, 0], FOV, .3, 1, 30]] }],
-  light: [[0, { sun: [-140, 48], sunC: [.95, .98, 1.05], sunI: 1.6, env: .9, vignette: .55, bloom: .5, sat: 1.12, grain: .02, fog: [1, 1, 1, 0] }]],
+  seed: 4,
+  far: 400,
+  near: 0.3,
+  shadows: false,
+  shift: 0,
+  sway: 0.25,
+  settle: 34,
+  lens: { ao: [0.8, 0.55, 60] },
+  sky: {
+    extra:
+      'c=mix(vec3(.42,.43,.45),vec3(.62,.64,.68),clamp(d.y,0.,1.));if(d.y<0.)c=vec3(1.05,1.02,.97);c+=vec3(5.,5.3,5.8)*smoothstep(.86,.93,dot(d,normalize(vec3(-.5,.62,-.6))));',
+  },
+  routes: [
+    { to: 1.5, keys: [[0, [0, 20, 20], [0, 0, 0], FOV, 1.5, 1, 30]] },
+    { from: 1.5, to: 2.5, keys: [[2, [0, 20, 20], [0, 0, 0], FOV, 1.7, 1.15, 30]] },
+    { from: 2.5, keys: [[3, [0, 20, 20], [0, 0, 0], FOV, 0.3, 1, 30]] },
+  ],
+  light: [
+    [
+      0,
+      {
+        sun: [-140, 48],
+        sunC: [0.95, 0.98, 1.05],
+        sunI: 1.6,
+        env: 0.9,
+        vignette: 0.55,
+        bloom: 0.5,
+        sat: 1.12,
+        grain: 0.02,
+        fog: [1, 1, 1, 0],
+      },
+    ],
+  ],
   band: band ? { u: 0 } : null,
-  offset: (w, u, tall) => [0, tall && !w.band ? -clamp(1.25 - Math.abs(u - Math.round(u) - .08) * 2.6) * (Math.round(u) > 0 ? .17 : 0) : 0],
+  offset: (w, u, tall) => [
+    0,
+    tall && !w.band
+      ? -clamp(1.25 - Math.abs(u - Math.round(u) - 0.08) * 2.6) * (Math.round(u) > 0 ? 0.17 : 0)
+      : 0,
+  ],
   camera(w, P, A, u, dt, pose) {
-    if (w.vw !== w.W + 'x' + w.H) { w.vw = w.W + 'x' + w.H; w.narrow = !w.band && w.W < w.H * .9; w.views = views(w); } const a = w.views, i = Math.min(a.length - 1, Math.floor(Math.max(0, u))), j = Math.min(a.length - 1, i + 1), t = smooth(.2, .8, Math.max(0, u) - i), p = a[i], q = a[j], C = p.c.clone().lerp(q.c, t); let el = mix(p.el, q.el, t), s = Math.exp(mix(Math.log(p.s), Math.log(q.s), t));
-    if (i === 0 && j === 1) s *= 1 - .3 * Math.sin(Math.PI * t); if (i === 3) s *= 1 - .25 * Math.sin(Math.PI * t); // step back to walk along the bench
-    const dive = smooth(1.14, 1.52, u) * (u < 1.5 ? 1 : 0) + smooth(2.86, 2.48, u) * (u > 2.5 ? 1 : 0); if (dive > 0) { const X0 = u < 2 ? X[1] : X[3]; C.lerp(V(X0 + (u < 2 ? 2.2 : -2.9), TOP, u < 2 ? 1.2 : 2.9), smooth(0, .5, dive)); s *= Math.exp(dive * 3.6); }
-    const open = w.still || w.band || new URLSearchParams(location.search).has('u') ? 0 : (1 - smooth(.3, 5.4, (performance.now() - (w.born ||= performance.now())) / 1000)) * (1 - smooth(0, .25, u)); if (open > 0) { C.lerp(V(-2.35, TOP, -.4), Math.sqrt(open)); s *= Math.exp(open * 1.45); el -= open * .38; } w.dive = dive; if (u > 1.5 && u < 2.5) { const k = (u - 2) * 2, a = -.35 + k * .4, D = (w.narrow ? 21 : 17) - 3 * k; A.set(w.narrow ? 0 : 2.6, 0, w.narrow ? 2.4 : .6); P.set(A.x + Math.sin(a) * D * .72, D * .66, A.z + Math.cos(a) * D * .72); return; } const tall = w.W / w.H < .9 && !w.band, wide = tall ? mix(u < .5 ? 1 : 1.2, 1.7, smooth(.55, .9, u)) : 1, tan = Math.tan(FOV * Math.PI / 360) * wide, d = w.H / (2 * s * tan); A.copy(C); P.set(C.x, C.y + d * Math.sin(el), C.z + d * Math.cos(el)); w.scale = s;
+    if (w.vw !== w.W + 'x' + w.H) {
+      w.vw = w.W + 'x' + w.H;
+      w.narrow = !w.band && w.W < w.H * 0.9;
+      w.views = views(w);
+    }
+    const a = w.views,
+      i = Math.min(a.length - 1, Math.floor(Math.max(0, u))),
+      j = Math.min(a.length - 1, i + 1),
+      t = smooth(0.2, 0.8, Math.max(0, u) - i),
+      p = a[i],
+      q = a[j],
+      C = p.c.clone().lerp(q.c, t);
+    let el = mix(p.el, q.el, t),
+      s = Math.exp(mix(Math.log(p.s), Math.log(q.s), t));
+    if (i === 0 && j === 1) s *= 1 - 0.3 * Math.sin(Math.PI * t);
+    if (i === 3) s *= 1 - 0.25 * Math.sin(Math.PI * t); // step back to walk along the bench
+    const dive = smooth(1.14, 1.52, u) * (u < 1.5 ? 1 : 0) + smooth(2.86, 2.48, u) * (u > 2.5 ? 1 : 0);
+    if (dive > 0) {
+      const X0 = u < 2 ? X[1] : X[3];
+      C.lerp(V(X0 + (u < 2 ? 2.2 : -2.9), TOP, u < 2 ? 1.2 : 2.9), smooth(0, 0.5, dive));
+      s *= Math.exp(dive * 3.6);
+    }
+    const open =
+      w.still || w.band || new URLSearchParams(location.search).has('u')
+        ? 0
+        : (1 - smooth(0.3, 5.4, (performance.now() - (w.born ||= performance.now())) / 1000)) *
+          (1 - smooth(0, 0.25, u));
+    if (open > 0) {
+      C.lerp(V(-2.35, TOP, -0.4), Math.sqrt(open));
+      s *= Math.exp(open * 1.45);
+      el -= open * 0.38;
+    }
+    w.dive = dive;
+    if (u > 1.5 && u < 2.5) {
+      const k = (u - 2) * 2,
+        a = -0.35 + k * 0.4,
+        D = (w.narrow ? 21 : 17) - 3 * k;
+      A.set(w.narrow ? 0 : 2.6, 0, w.narrow ? 2.4 : 0.6);
+      P.set(A.x + Math.sin(a) * D * 0.72, D * 0.66, A.z + Math.cos(a) * D * 0.72);
+      return;
+    }
+    const tall = w.W / w.H < 0.9 && !w.band,
+      wide = tall ? mix(u < 0.5 ? 1 : 1.2, 1.7, smooth(0.55, 0.9, u)) : 1,
+      tan = Math.tan((FOV * Math.PI) / 360) * wide,
+      d = w.H / (2 * s * tan);
+    A.copy(C);
+    P.set(C.x, C.y + d * Math.sin(el), C.z + d * Math.cos(el));
+    w.scale = s;
   },
   focus: (w, u, d) => d,
-  tap: w => w.touch?.tap(),
+  tap: (w) => w.touch?.tap(),
   *build(w) {
-    w.narrow = !band && narrow(); S.w = w; if (!band) { w.veil = document.createElement('div'); w.veil.className = 'veil'; w.canvas.after(w.veil); } w.boards = new Boards(w); w.labels = band ? {} : { 0: w.boards.add('bio', 0, -1, .62), 1: w.boards.add('studio', 1, .4, 1.36), 3: w.boards.add('writing', 3, 2.62, 3.6), 4: w.boards.add('end', 4, 3.42, 9) };
-    const b = w.bench = new Bench(w), Q = new URLSearchParams(location.search), now = w.fixed = w.still || Q.has('u'), weak = w.weak = w.soft && !Q.has('u') && !Q.has('still'), n = +Q.get('n') || (weak ? 400 : w.phone ? 640 : w.still && !Q.has('still') ? 900 : 1152); w.dishes = []; yield;
-    const A = new Culture(w, { n }); if (band) { word(A, [[w.word || 'PG', w.word ? 6.6 : 4, w.word ? 2.6 : 3, .1]], { seed: 5 }); } else name(A, w.narrow); A.step(now ? 60 : 24); A.coat(); b.dish(A, X[0]); b.spot(0, 0, 4.75, .1); w.dishes.push({ c: A, k: 0, from: -9, to: .85, need: now ? 270 : 0 }); w.pre.push(() => A.coat()); const c = [[.95, .1, .12], [.98, .72, .16], [.12, .62, .42], [.2, .34, .85], [.62, .2, .72]]; if (!band) { b.tubes(X[4] + (w.narrow ? .6 : 8.8), w.narrow ? -12.2 : -8.4, [c[3], c[2], c[4], c[0]], { turn: w.narrow ? .3 : -.3 }); } if (w.narrow) { b.tubes(1.2, -11.6, c, { turn: .32 }); b.lid(-4.6, FLOOR, -11.8, 3.4); } else { b.tubes(8.6, -4.2, c, { turn: -.35 }); if (!band) { b.lid(-9.4, FLOOR, 1.2, 4.6); b.lid(-8.8, FLOOR + .8, -7.6, 4.6, 0, 0); } } yield 'open'; if (band) return;
-    const m = +Q.get('n') || (weak ? 352 : w.phone ? 512 : w.still && !Q.has('still') ? 720 : 896); w.pre0 = 40; const L = new Culture(w, { n: m }); b.dish(L, X[1]); b.spot(X[1], 0, 4.75, .1); w.studio = new Studio(w, L, X[1]); b.spot(w.studio.fizz.position.x, w.studio.fizz.position.z, .8, .5); L.coat(); w.dishes.push({ c: L, k: 1, from: .35, to: 1.6, need: now ? 120 : 0 }); w.every((dt, u) => u > .3 && u < 1.6 && w.studio.update(dt)); yield 1;
-    w.cells = new Cells(w, w.phone ? 230 : 420); for (let i = 0; i < 26; i++) { w.cells.update(.35, 5); if (i % 5 === 4) yield; } w.every((dt, u) => { const on = u > 1.5 && u < 2.5; w.cells.g.visible = on; b.g.visible = !on; if (on) w.cells.update(dt); }); yield 2;
-    const F = new Culture(w, { n: m, walls: FIVE }); w.posts = new Five(w, F, X[3]); w.five = b.dish(F, X[3], 0, { lift: w.posts.lift }); F.step(60); F.coat(); w.dishes.push({ c: F, k: 2, from: 2.4, to: 3.6, need: now ? 560 : 0 }); w.every((dt, u) => u > 2.4 && u < 3.7 && w.posts.update(dt)); yield 3;
-    const E = new Culture(w, { n: m }); b.dish(E, X[4]); b.spot(X[4], 0, 4.75, .1); w.glow = new Shine(w, E, X[4]); E.step(80); E.coat(); w.dishes.push({ c: E, k: 3, from: 3.3, to: 9, need: now ? 640 : 0 }); w.every((dt, u) => u > 3.3 && w.glow.update(dt)); w.touch = new Touch(w); w.every((dt, u) => w.touch.update(dt, u)); for (const d of w.dishes.slice(1)) w.pre.push(() => d.c.coat()); yield 4;
+    w.narrow = !band && narrow();
+    S.w = w;
+    if (!band) {
+      w.veil = document.createElement('div');
+      w.veil.className = 'veil';
+      w.canvas.after(w.veil);
+    }
+    w.boards = new Boards(w);
+    w.labels = band
+      ? {}
+      : {
+          0: w.boards.add('bio', 0, -1, 0.62),
+          1: w.boards.add('studio', 1, 0.4, 1.36),
+          3: w.boards.add('writing', 3, 2.62, 3.6),
+          4: w.boards.add('end', 4, 3.42, 9),
+        };
+    const b = (w.bench = new Bench(w)),
+      Q = new URLSearchParams(location.search),
+      now = (w.fixed = w.still || Q.has('u')),
+      weak = (w.weak = w.soft && !Q.has('u') && !Q.has('still')),
+      n = +Q.get('n') || (weak ? 400 : w.phone ? 640 : w.still && !Q.has('still') ? 900 : 1152);
+    w.dishes = [];
+    yield;
+    const A = new Culture(w, { n });
+    if (band) {
+      word(A, [[w.word || 'PG', w.word ? 6.6 : 4, w.word ? 2.6 : 3, 0.1]], { seed: 5 });
+    } else name(A, w.narrow);
+    A.step(now ? 60 : 24);
+    A.coat();
+    b.dish(A, X[0]);
+    b.spot(0, 0, 4.75, 0.1);
+    w.dishes.push({ c: A, k: 0, from: -9, to: 0.85, need: now ? 270 : 0 });
+    w.pre.push(() => A.coat());
+    const c = [
+      [0.95, 0.1, 0.12],
+      [0.98, 0.72, 0.16],
+      [0.12, 0.62, 0.42],
+      [0.2, 0.34, 0.85],
+      [0.62, 0.2, 0.72],
+    ];
+    if (!band) {
+      b.tubes(X[4] + (w.narrow ? 0.6 : 8.8), w.narrow ? -12.2 : -8.4, [c[3], c[2], c[4], c[0]], {
+        turn: w.narrow ? 0.3 : -0.3,
+      });
+    }
+    if (w.narrow) {
+      b.tubes(1.2, -11.6, c, { turn: 0.32 });
+      b.lid(-4.6, FLOOR, -11.8, 3.4);
+    } else {
+      b.tubes(8.6, -4.2, c, { turn: -0.35 });
+      if (!band) {
+        b.lid(-9.4, FLOOR, 1.2, 4.6);
+        b.lid(-8.8, FLOOR + 0.8, -7.6, 4.6, 0, 0);
+      }
+    }
+    yield 'open';
+    if (band) return;
+    const m = +Q.get('n') || (weak ? 352 : w.phone ? 512 : w.still && !Q.has('still') ? 720 : 896);
+    w.pre0 = 40;
+    const L = new Culture(w, { n: m });
+    b.dish(L, X[1]);
+    b.spot(X[1], 0, 4.75, 0.1);
+    w.studio = new Studio(w, L, X[1]);
+    b.spot(w.studio.fizz.position.x, w.studio.fizz.position.z, 0.8, 0.5);
+    L.coat();
+    w.dishes.push({ c: L, k: 1, from: 0.35, to: 1.6, need: now ? 120 : 0 });
+    w.every((dt, u) => u > 0.3 && u < 1.6 && w.studio.update(dt));
+    yield 1;
+    w.cells = new Cells(w, w.phone ? 230 : 420);
+    for (let i = 0; i < 26; i++) {
+      w.cells.update(0.35, 5);
+      if (i % 5 === 4) yield;
+    }
+    w.every((dt, u) => {
+      const on = u > 1.5 && u < 2.5;
+      w.cells.g.visible = on;
+      b.g.visible = !on;
+      if (on) w.cells.update(dt);
+    });
+    yield 2;
+    const F = new Culture(w, { n: m, walls: FIVE });
+    w.posts = new Five(w, F, X[3]);
+    w.five = b.dish(F, X[3], 0, { lift: w.posts.lift });
+    F.step(60);
+    F.coat();
+    w.dishes.push({ c: F, k: 2, from: 2.4, to: 3.6, need: now ? 560 : 0 });
+    w.every((dt, u) => u > 2.4 && u < 3.7 && w.posts.update(dt));
+    yield 3;
+    const E = new Culture(w, { n: m });
+    b.dish(E, X[4]);
+    b.spot(X[4], 0, 4.75, 0.1);
+    w.glow = new Shine(w, E, X[4]);
+    E.step(80);
+    E.coat();
+    w.dishes.push({ c: E, k: 3, from: 3.3, to: 9, need: now ? 640 : 0 });
+    w.every((dt, u) => u > 3.3 && w.glow.update(dt));
+    w.touch = new Touch(w);
+    w.every((dt, u) => w.touch.update(dt, u));
+    for (const d of w.dishes.slice(1)) w.pre.push(() => d.c.coat());
+    yield 4;
   },
   tick(w, dt, u) {
-    LAMP.uT.value = w.t; const base = smooth(3.45, 3.85, u), want = w.lampOff === undefined ? base : w.lampOff ? 1 : 0; if (w.fixed) w.dark = want; w.dark = (w.dark ?? want) + (want - (w.dark ?? want)) * Math.min(1, dt * 5); LAMP.uDark.value = w.dark; LAMP.uFlash.value *= Math.exp(-dt * 3.2); w.trip = Math.max(0, (w.trip || 0) - dt / 2.6); LAMP.uLamp.value = (1 - w.dark) * (1 - .93 * smooth(0, .35, w.trip) * smooth(0, .9, w.trip + .2)); w.sun.intensity *= 1 - w.dark; w.scene.environmentIntensity *= 1 - w.dark * .97;
-    w.beat = (w.beat || 0) + Math.min(dt, .05) * 60; const k = Math.min(w.weak ? 2 : 3, Math.floor(w.beat)); w.beat = Math.min(3, w.beat - k); for (const d of w.dishes) if (u > d.from && u < d.to) { if (d.need) { d.c.step(Math.round(d.need * d.c.n / 1000)); d.need = 0; } d.c.step(Math.max(1, k), 1 / 60); if (w.dark > .3 && d.k === 0 && w.t > (w.nextPoke || 0)) { w.nextPoke = w.t + .7; d.c.poke((w.rand() - .5) * 7, (w.rand() - .5) * 4, .4); } } w.boards?.update(u); if (w.veil) { const z = u < 2 ? smooth(1.36, 1.485, u) * (1 - smooth(1.5, 1.64, u)) : smooth(2.36, 2.49, u) * (1 - smooth(2.505, 2.64, u)); if (z !== w.veiled) { w.veiled = z; w.veil.style.opacity = z; w.veil.style.visibility = z ? 'visible' : 'hidden'; } } const slide = Math.abs(u - 2) < .36; if (slide !== w.slide) { w.slide = slide; document.querySelector('.slide')?.classList.toggle('near', slide); }
-  }
-}).catch(e => { throw e; });
+    LAMP.uT.value = w.t;
+    const base = smooth(3.45, 3.85, u),
+      want = w.lampOff === undefined ? base : w.lampOff ? 1 : 0;
+    if (w.fixed) w.dark = want;
+    w.dark = (w.dark ?? want) + (want - (w.dark ?? want)) * Math.min(1, dt * 5);
+    LAMP.uDark.value = w.dark;
+    LAMP.uFlash.value *= Math.exp(-dt * 3.2);
+    w.trip = Math.max(0, (w.trip || 0) - dt / 2.6);
+    LAMP.uLamp.value = (1 - w.dark) * (1 - 0.93 * smooth(0, 0.35, w.trip) * smooth(0, 0.9, w.trip + 0.2));
+    w.sun.intensity *= 1 - w.dark;
+    w.scene.environmentIntensity *= 1 - w.dark * 0.97;
+    w.beat = (w.beat || 0) + Math.min(dt, 0.05) * 60;
+    const k = Math.min(w.weak ? 2 : 3, Math.floor(w.beat));
+    w.beat = Math.min(3, w.beat - k);
+    for (const d of w.dishes)
+      if (u > d.from && u < d.to) {
+        if (d.need) {
+          d.c.step(Math.round((d.need * d.c.n) / 1000));
+          d.need = 0;
+        }
+        d.c.step(Math.max(1, k), 1 / 60);
+        if (w.dark > 0.3 && d.k === 0 && w.t > (w.nextPoke || 0)) {
+          w.nextPoke = w.t + 0.7;
+          d.c.poke((w.rand() - 0.5) * 7, (w.rand() - 0.5) * 4, 0.4);
+        }
+      }
+    w.boards?.update(u);
+    if (w.veil) {
+      const z =
+        u < 2
+          ? smooth(1.36, 1.485, u) * (1 - smooth(1.5, 1.64, u))
+          : smooth(2.36, 2.49, u) * (1 - smooth(2.505, 2.64, u));
+      if (z !== w.veiled) {
+        w.veiled = z;
+        w.veil.style.opacity = z;
+        w.veil.style.visibility = z ? 'visible' : 'hidden';
+      }
+    }
+    const slide = Math.abs(u - 2) < 0.36;
+    if (slide !== w.slide) {
+      w.slide = slide;
+      document.querySelector('.slide')?.classList.toggle('near', slide);
+    }
+  },
+}).catch((e) => {
+  throw e;
+});

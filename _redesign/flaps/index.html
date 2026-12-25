@@ -36,10 +36,10 @@ layout: null
     <h2 id="h-s" data-size="2.15" data-at="4,-16" data-tall="2,-25" data-on="ink" data-ink="ivory">{{ t.studio.name }}</h2>
     <p data-at="4,+0,27" data-tall="2,+0,32" data-on="ink" data-ink="ivory">{{ t.studio.about }}</p>
     <p class="go"><a href="{{ t.studio.url }}" data-at="4,+1" data-tall="2,+1" data-on="wine" data-ink="ivory">{{ t.say.studio }}</a><button type="button" class="moves" data-fuse data-at="20,+-2" data-tall="18,+-2" data-on="ivory" data-ink="ink">Light the fuse</button></p>
-    <h3 data-size="1.4" data-at="35,-11,27" data-tall="2,+1,32" data-on="butter" data-ink="navy">{{ t.studio.next.name }}</h3>
-    <p data-at="35,+0,27" data-tall="2,+0,32" data-on="butter" data-ink="navy">{{ t.studio.next.line }}</p>
-    <p class="go"><a href="{{ t.studio.next.url }}" data-at="35,+0,27" data-tall="2,+0,32" data-on="butter" data-ink="cobalt">{{ t.studio.next.when }}</a></p>
-    <p class="go moves"><button type="button" data-take="cat" data-at="35,-3" data-tall="2,+1" data-on="navy" data-ink="white">Take CAT now</button><button type="button" data-take="cater" data-at="49,+-2" data-tall="17,+-2" data-on="white" data-ink="navy">Wait for CATER</button></p>
+    {% if game %}<h3 data-size="1.4" data-at="35,-11,27" data-tall="2,+1,32" data-on="butter" data-ink="navy">{{ game.name }}</h3>
+    <p data-at="35,+0,27" data-tall="2,+0,32" data-on="butter" data-ink="navy">{{ game_line }}</p>
+    <p class="go"><a href="{{ game.url }}" data-at="35,+0,27" data-tall="2,+0,32" data-on="butter" data-ink="cobalt">{{ game.when }}</a></p>
+    <p class="go moves"><button type="button" data-take="cat" data-at="35,-3" data-tall="2,+1" data-on="navy" data-ink="white">Take {{ game_now }} now</button><button type="button" data-take="cater" data-at="49,+-2" data-tall="17,+-2" data-on="white" data-ink="navy">Wait for {{ game_later }}</button></p>{% endif %}
   </div></section>
   <section class="page back" data-page="back" aria-labelledby="h-r"><div class="board">
     <div class="sign"><h2 id="h-r">The back of the wall</h2>

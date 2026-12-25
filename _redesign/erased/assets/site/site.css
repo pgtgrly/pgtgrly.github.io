@@ -1,20 +1,292 @@
 /* One sheet of paper. The words are printed on it, and everything else is charcoal. */
-:root { --bg: #e9e3d6; --ink: #17130f; --link: #17130f; --tint: #f3eee2; --line: #17130f; --focus: #1c49b8; --code-bg: #1b1815; --code-ink: #f0eadd; --body: "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", "Book Antiqua", "Bitstream Charter", Charter, Georgia, serif; --head: var(--body); --head-w: 700; }
-.front { overflow-x: clip; touch-action: pan-y; } .front ul { margin: 0; padding: 0; list-style: none; } .front a { color: inherit; text-decoration-thickness: .06em; text-underline-offset: .18em; } .front a:hover { text-decoration-thickness: .14em; }
-.view { position: fixed; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; } .deep .view { display: block; } main { position: relative; }
-.stop { position: relative; padding: clamp(1.4rem, 4vw, 4rem); font-size: clamp(1.1rem, .70rem + .66vw, 1.6rem); line-height: 1.42; } .stop:focus { outline: none; } .front h2 { font: 700 2.5em/1.04 var(--head); letter-spacing: -.02em; text-wrap: balance; } .front h3 { font: 700 1.5em/1.12 var(--head); letter-spacing: -.012em; margin-top: 1.1em; } .text > * + * { margin-top: .55em; } .front .text > * + ul { margin-top: .5em; } .text h3 + p { margin-top: .2em; }
-.front button { font: 600 .92em/1 var(--body); color: var(--ink); background: none; border: .11em solid var(--ink); border-radius: .3em .5em .35em .45em; padding: .68em 1em; min-height: 2.75em; } .front button:hover { background: var(--ink); color: #f3eee2; } .front button[aria-pressed="true"] { background: var(--ink); color: #f3eee2; }
-.moves, .tools { display: none; } .deep .moves { display: flex; flex-wrap: wrap; gap: .5em; } .front li span { display: block; font-size: .9em; } .front li + li { margin-top: .7em; } .row { display: flex; flex-wrap: wrap; gap: .3em 1.3em; } .row li + li { margin-top: 0 !important; } .row a { display: inline-block; padding-block: .15em; }
-.lede { font: 700 1.5em/1.2 var(--head); letter-spacing: -.012em; text-wrap: balance; max-width: 24em; } .intro nav { display: flex; flex-wrap: wrap; gap: .2em 1.3em; }
-.deep .stop { height: 175svh; padding-block: 0; } .deep .stop:last-child { height: 118svh; } .deep .text { position: sticky; top: 50svh; transform: translateY(-50%); width: min(37%, 30em); opacity: 0; transition: opacity .3s; } .deep .text.on { opacity: 1; transition-delay: .25s; }
-.deep .intro .text { top: calc(100svh - 3.2vh); transform: translateY(-100%); width: min(100%, 60rem); } .deep .intro h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .deep .work .text { width: min(33%, 26em); top: 30svh; }
-.deep .tools { position: fixed; right: clamp(1rem, 2.4vw, 2.4rem); bottom: 1.4rem; font-size: 1rem; gap: 0; display: flex; background: var(--bg); border-radius: .45em; } .tools button { border-radius: 0; } .tools button + button { border-left: 0; } .tools button:first-child { border-radius: .4em 0 0 .35em; } .tools button:last-child { border-radius: 0 .45em .4em 0; }
-@media (max-width: 759px) {
-  .stop { font-size: clamp(1.02rem, 4.3vw, 1.5rem); padding-inline: 1.3rem; } .front h2 { font-size: 1.95em; } .lede { font-size: 1.26em; } .deep .text, .deep .intro .text, .deep .work .text { top: calc(100svh - 4.6rem); transform: translateY(-100%); width: auto; } .deep .tools { left: 50%; right: auto; transform: translateX(-50%); bottom: .8rem; font-size: .92rem; } .front h3 { margin-top: .7em; } .links button { font-size: .82em; padding-inline: .75em; } .front li + li { margin-top: .5em; }
+:root {
+  --bg: #e9e3d6;
+  --ink: #17130f;
+  --link: #17130f;
+  --tint: #f3eee2;
+  --line: #17130f;
+  --focus: #1c49b8;
+  --code-bg: #1b1815;
+  --code-ink: #f0eadd;
+  --body:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', 'Bitstream Charter',
+    Charter, Georgia, serif;
+  --head: var(--body);
+  --head-w: 700;
 }
-html:not(.deep) .stop { padding-block: clamp(2rem, 6vw, 4.5rem); max-width: 60rem; } html:not(.deep) .intro { padding-top: 14vh; } html:not(.deep) .intro h1 { font: 700 clamp(3.4rem, 13vw, 11rem)/.9 var(--head); letter-spacing: -.045em; margin-bottom: 1.4rem; }
+.front {
+  overflow-x: clip;
+  touch-action: pan-y;
+}
+.front ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.front a {
+  color: inherit;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.18em;
+}
+.front a:hover {
+  text-decoration-thickness: 0.14em;
+}
+.view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  pointer-events: none;
+}
+.deep .view {
+  display: block;
+}
+main {
+  position: relative;
+}
+.stop {
+  position: relative;
+  padding: clamp(1.4rem, 4vw, 4rem);
+  font-size: clamp(1.1rem, 0.7rem + 0.66vw, 1.6rem);
+  line-height: 1.42;
+}
+.stop:focus {
+  outline: none;
+}
+.front h2 {
+  font: 700 2.5em/1.04 var(--head);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.front h3 {
+  font: 700 1.5em/1.12 var(--head);
+  letter-spacing: -0.012em;
+  margin-top: 1.1em;
+}
+.text > * + * {
+  margin-top: 0.55em;
+}
+.front .text > * + ul {
+  margin-top: 0.5em;
+}
+.text h3 + p {
+  margin-top: 0.2em;
+}
+.front button {
+  font: 600 0.92em/1 var(--body);
+  color: var(--ink);
+  background: none;
+  border: 0.11em solid var(--ink);
+  border-radius: 0.3em 0.5em 0.35em 0.45em;
+  padding: 0.68em 1em;
+  min-height: 2.75em;
+}
+.front button:hover {
+  background: var(--ink);
+  color: #f3eee2;
+}
+.front button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #f3eee2;
+}
+.moves,
+.tools {
+  display: none;
+}
+.deep .moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+.front li span {
+  display: block;
+  font-size: 0.9em;
+}
+.front li + li {
+  margin-top: 0.7em;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 1.3em;
+}
+.row li + li {
+  margin-top: 0 !important;
+}
+.row a {
+  display: inline-block;
+  padding-block: 0.15em;
+}
+.lede {
+  font: 700 1.5em/1.2 var(--head);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  max-width: 24em;
+}
+.intro nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.3em;
+}
+.deep .stop {
+  height: 175svh;
+  padding-block: 0;
+}
+.deep .stop:last-child {
+  height: 118svh;
+}
+.deep .text {
+  position: sticky;
+  top: 50svh;
+  transform: translateY(-50%);
+  width: min(37%, 30em);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.deep .text.on {
+  opacity: 1;
+  transition-delay: 0.25s;
+}
+.deep .intro .text {
+  top: calc(100svh - 3.2vh);
+  transform: translateY(-100%);
+  width: min(100%, 60rem);
+}
+.deep .intro h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.deep .work .text {
+  width: min(33%, 26em);
+  top: 30svh;
+}
+.deep .tools {
+  position: fixed;
+  right: clamp(1rem, 2.4vw, 2.4rem);
+  bottom: 1.4rem;
+  font-size: 1rem;
+  gap: 0;
+  display: flex;
+  background: var(--bg);
+  border-radius: 0.45em;
+}
+.tools button {
+  border-radius: 0;
+}
+.tools button + button {
+  border-left: 0;
+}
+.tools button:first-child {
+  border-radius: 0.4em 0 0 0.35em;
+}
+.tools button:last-child {
+  border-radius: 0 0.45em 0.4em 0;
+}
+@media (max-width: 759px) {
+  .stop {
+    font-size: clamp(1.02rem, 4.3vw, 1.5rem);
+    padding-inline: 1.3rem;
+  }
+  .front h2 {
+    font-size: 1.95em;
+  }
+  .lede {
+    font-size: 1.26em;
+  }
+  .deep .text,
+  .deep .intro .text,
+  .deep .work .text {
+    top: calc(100svh - 4.6rem);
+    transform: translateY(-100%);
+    width: auto;
+  }
+  .deep .tools {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 0.8rem;
+    font-size: 0.92rem;
+  }
+  .front h3 {
+    margin-top: 0.7em;
+  }
+  .links button {
+    font-size: 0.82em;
+    padding-inline: 0.75em;
+  }
+  .front li + li {
+    margin-top: 0.5em;
+  }
+}
+html:not(.deep) .stop {
+  padding-block: clamp(2rem, 6vw, 4.5rem);
+  max-width: 60rem;
+}
+html:not(.deep) .intro {
+  padding-top: 14vh;
+}
+html:not(.deep) .intro h1 {
+  font: 700 clamp(3.4rem, 13vw, 11rem)/0.9 var(--head);
+  letter-spacing: -0.045em;
+  margin-bottom: 1.4rem;
+}
 
 /* the blog, the posts and the lost page: one word in charcoal across the top */
-.inner { --band: clamp(13rem, 42vh, 26rem); background: var(--bg); } .inner.lost { --band: 64vh; } .inner .strip { position: absolute; inset: 0 0 auto; height: var(--band); overflow: hidden; -webkit-mask: linear-gradient(#000 86%, #0000); mask: linear-gradient(#000 86%, #0000); } .inner .strip .view { position: absolute; display: block; }
-.inner .mast { position: relative; padding-top: var(--band); } .inner .nav { position: absolute; z-index: 1; top: 0; left: 0; right: 0; padding-top: 1.1rem; } .inner .nav a { font-weight: 700; } .inner :is(.mast-in, .sheet) { max-width: 62rem; margin-inline: auto; } .inner .mast-in { padding-block: 1.2rem .6rem; } .inner h1 { letter-spacing: -.02em; line-height: 1.05; }
-.wired .index h1, .wired .lost h1, .index.wired h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.inner {
+  --band: clamp(13rem, 42vh, 26rem);
+  background: var(--bg);
+}
+.inner.lost {
+  --band: 64vh;
+}
+.inner .strip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--band);
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 86%, #0000);
+  mask: linear-gradient(#000 86%, #0000);
+}
+.inner .strip .view {
+  position: absolute;
+  display: block;
+}
+.inner .mast {
+  position: relative;
+  padding-top: var(--band);
+}
+.inner .nav {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-top: 1.1rem;
+}
+.inner .nav a {
+  font-weight: 700;
+}
+.inner :is(.mast-in, .sheet) {
+  max-width: 62rem;
+  margin-inline: auto;
+}
+.inner .mast-in {
+  padding-block: 1.2rem 0.6rem;
+}
+.inner h1 {
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.wired .index h1,
+.wired .lost h1,
+.index.wired h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

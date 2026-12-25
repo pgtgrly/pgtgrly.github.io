@@ -54,7 +54,7 @@ vec3 trace(vec3 p,inout vec3 rd,float lam,float far){thr=vec3(1);add=vec3(0);stu
    if(tir){rd=reflect(rd,n);p=x-rd*0.+n*.005;}else{thr*=1.-F;rd=t;p=x-n*.005;m=m2;}a=q(p);if(a.y!=m)a=vec2(.004,m);if(++ev>10){thr*=.0;break;}}
  }return p;}`;
 
-export const OBJ = k => `#version 300 es
+export const OBJ = (k) => `#version 300 es
 precision highp float;precision highp int;
 #define KIND ${k}
 #define STEPS 300
@@ -70,7 +70,7 @@ void main(){vec2 s=mix(uPart.xy,uPart.zw,vec2(uv.x,1.-uv.y));
 }`;
 
 // the lamp's photons through a glass: a sheet of them, GRID across, each followed down to the table
-export const PHOTON = k => `#version 300 es
+export const PHOTON = (k) => `#version 300 es
 precision highp float;precision highp int;
 #define KIND ${k}
 #define STEPS 420

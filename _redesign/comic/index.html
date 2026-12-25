@@ -1,7 +1,7 @@
 ---
 layout: null
 ---
-{%- assign t = site.data.things -%}{%- assign s = t.studio -%}{%- assign g = s.next -%}{%- assign mods = "main,font,ink,cast,scenes,sound,kit/three.min,kit/geo,kit/shape,kit/strokes,kit/letters" | split: "," -%}
+{%- assign t = site.data.things -%}{%- assign s = t.studio -%}{%- assign mods = "main,font,ink,cast,scenes,sound,kit/three.min,kit/geo,kit/shape,kit/strokes,kit/letters" | split: "," -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -40,9 +40,9 @@ layout: null
     <p class="act"><button type="button" class="key moves" data-do="fuse"><span class="if-lit">Pinch the fuse</span><span class="if-out">Light it again</span></button><a href="{{ s.url }}">{{ site.data.things.say.studio }}</a></p></div>
   </div>
   <div class="next">
-    <div class="words"><h3>{{ g.name }}</h3>
-    <p class="line">{{ g.line }}</p>
-    <p>{{ g.text }} {{ g.when }}. <a href="{{ g.url }}">See {{ g.name }}</a></p></div>
+    {% if game %}<div class="words"><h3>{{ game.name }}</h3>
+    <p class="line">{{ game_line }}</p>
+    <p>{{ game.text }} {{ game.when }}. <a href="{{ game.url }}">See {{ game.name }}</a></p></div>{% endif %}
     <div class="panel five" data-scene="cater" aria-hidden="true"><i class="win" data-cut="0,3 0,0 3,0 0,0"></i><i class="win" data-cut="0,0 0,4 0,0 3,3"></i><i class="win" data-cut="0,4 0,0 -3,0 0,0"></i><i class="win" data-cut="0,0 3,3 0,4 -3,0"></i><i class="win" data-cut="3,3 0,0 0,0 0,4"></i></div>
   </div>
 </section>

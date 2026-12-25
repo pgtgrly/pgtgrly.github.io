@@ -30,7 +30,7 @@ layout: null
   </section>
   <section class="act" data-act="studio" aria-labelledby="h-s">
     <div class="note a"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><button type="button" data-fuse hidden>Light the fuse</button></p></div>
-    <div class="note b" data-to="letters"><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+    {% if game %}<div class="note b" data-to="letters"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.url }}">{{ game.when }}</a></p></div>{% endif %}
   </section>
   <section class="act last" data-act="back" aria-labelledby="h-e">
     <div class="note a"><h2 id="h-e"><span class="turned">And back together</span><span class="plain">Elsewhere</span></h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="turned"><a href="#top">Turn it over</a></p></div>

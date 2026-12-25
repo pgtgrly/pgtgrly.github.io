@@ -1,9 +1,15 @@
 // The last morning. You step back and there is a window round the glass; the sun dries it; and somebody small lives on the sill outside.
 import { TAU, clamp, mix, smooth } from './kit/shape.js';
 
-const HEAD = '#version 300 es\nprecision highp float;\n', NOISE = `float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);} float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}`;
+const HEAD = '#version 300 es\nprecision highp float;\n',
+  NOISE = `float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);} float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}`;
 // the stone outside, still wet: it shows the sky, a long glare from the sun, and whoever is standing on it
-const STONE = [HEAD + `in vec2 p;uniform vec4 uBox;uniform float uA;out vec2 w;void main(){w=mix(uBox.xy,uBox.zw,p*.5+.5);gl_Position=vec4(w.x/uA*2.-1.,1.-w.y*2.,0,1);}`, HEAD + NOISE + `
+const STONE = [
+  HEAD +
+    `in vec2 p;uniform vec4 uBox;uniform float uA;out vec2 w;void main(){w=mix(uBox.xy,uBox.zw,p*.5+.5);gl_Position=vec4(w.x/uA*2.-1.,1.-w.y*2.,0,1);}`,
+  HEAD +
+    NOISE +
+    `
 in vec2 w;uniform vec4 uBox,uWho[4],uCrumb[14],uEye;uniform vec3 uDrip;uniform float uSoft,uPx;out vec4 o; // uEye: vanishing point x and y, the sill's height, where the sun stands
 void main(){float dy=w.y-uEye.y,Z=uEye.z/dy,X=(w.x-uEye.x)*Z;float far=1.36,e=max(uPx*1.4,uSoft*.03);float a=smoothstep(uEye.z/far-e,uEye.z/far+e,dy);if(a<=0.)discard;
  vec2 q=vec2(X,Z)*vec2(9.,7.);float n=fb(q),m=vn(vec2(X*90.,Z*70.)),pud=smoothstep(.40,.58,fb(vec2(X,Z)*vec2(4.6,8.)+2.7));float ring=0.;{vec2 d=vec2(X-uDrip.x,(Z-uDrip.y)*1.);float r=length(d),t=uDrip.z;ring=t<1.?sin((r-t*.16)*170.)*exp(-pow((r-t*.16)*34.,2.))*(1.-t):0.;}
@@ -13,9 +19,15 @@ void main(){float dy=w.y-uEye.y,Z=uEye.z/dy,X=(w.x-uEye.x)*Z;float far=1.36,e=ma
  c+=vec3(1.,.70,.36)*.9*smoothstep(1.30,1.36,Z);
  for(int i=0;i<4;i++){vec4 b=uWho[i];if(b.z<=0.)continue;vec2 d=vec2(X-b.x-(b.x-(uEye.w-uEye.x))*(b.y-Z)*.55,Z-b.y);float down=clamp(-d.y/(b.z*2.2),0.,1.);float s=exp(-pow(d.x/(b.z*(.10+.36*smoothstep(.05,.45,down)+uSoft)),2.))*smoothstep(.05,-.02,d.y)*(1.-.35*down);s=max(s,.8*exp(-dot(d*vec2(1.,1.4),d*vec2(1.,1.4))/(b.z*b.z*.030)));c*=1.-.86*s*b.w;}
  for(int i=0;i<14;i++){vec4 b=uCrumb[i];if(b.z<=0.)continue;vec2 d=vec2(w.x-(uEye.x+b.x/b.y),w.y-(uEye.y+uEye.z/b.y)+b.w);float r=length(d*vec2(1.,1.35))/b.z;float k=smoothstep(1.,.70,r+.35*(vn(w*900.+b.x*50.)-.5));c*=1.-.55*exp(-pow(length((d-vec2(0.,b.w+b.z*.8))*vec2(1.,2.2))/b.z*.8,2.));c=mix(c,mix(vec3(.42,.25,.10),vec3(1.7,1.12,.55),smoothstep(.3,-.9,d.y/b.z)),k);}
- o=vec4(c*a,a);}`];
+ o=vec4(c*a,a);}`,
+];
 // a sparrow, worked out like a little sculpture for every picture: head, body, folded or beating wings, against the light
-const BIRD = [HEAD + `in vec2 p;uniform vec4 uAt;uniform vec2 uHalf;uniform float uA;out vec2 q;void main(){q=p*uHalf;vec2 w=uAt.xy+vec2(q.x,-q.y)*uAt.z;gl_Position=vec4(w.x/uA*2.-1.,1.-w.y*2.,0,1);}`, HEAD + NOISE + `
+const BIRD = [
+  HEAD +
+    `in vec2 p;uniform vec4 uAt;uniform vec2 uHalf;uniform float uA;out vec2 q;void main(){q=p*uHalf;vec2 w=uAt.xy+vec2(q.x,-q.y)*uAt.z;gl_Position=vec4(w.x/uA*2.-1.,1.-w.y*2.,0,1);}`,
+  HEAD +
+    NOISE +
+    `
 in vec2 q;uniform vec4 uAt,uPose,uWing,uMore;uniform float uSoft,uPx;out vec4 o; // uPose: heading, lean, head round, head down. uWing: open, beat, puffed up, which bird. uMore: legs, blink, roll, to the sun
 mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);} float el(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/max(b,1e-4);} float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;} float cap(vec3 p,vec3 a,vec3 b,float r){vec3 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.))-r;}
 vec3 A,H,WN;float dh,dw,kind;
@@ -47,46 +59,514 @@ void main(){vec2 s=q;s=R(uMore.z)*s;float px=uPx/uAt.z;
  float up=N.y,face=max(N.z,0.),rim=pow(1.-face,2.2);vec3 Li=vec3(.52,.58,.76)*(.42+.58*max(up,0.))+vec3(.40,.31,.26)*face*.46+vec3(.95,.52,.22)*max(-up,0.)*.42;vec3 col=c*Li*1.35;
  float sun=.22+.78*smoothstep(-.45,.55,up)*(.7+.3*N.x*uMore.w);col+=(c*2.0+.16)*vec3(1.,.60,.26)*rim*2.7*sun;if(K<.5)col+=vec3(1.,.55,.22)*pow(rim,3.)*1.3*sun;if(!hit)col+=vec3(1.,.62,.28)*.55*sun;
  if(K>1.5&&K<2.5){col=vec3(.012)+vec3(.9,.95,1.)*smoothstep(.93,.985,dot(N,normalize(vec3(-.30,.52,.80))))*1.5+vec3(1.,.6,.3)*rim*.8;if(uMore.y>.5)col=vec3(.24,.21,.19);}
- col*=mix(.45,1.,smoothstep(-.52,-.05,s.y));o=vec4(col*cov*uAt.w,cov*uAt.w);}`];
+ col*=mix(.45,1.,smoothstep(-.52,-.05,s.y));o=vec4(col*cov*uAt.w,cov*uAt.w);}`,
+];
 
 const N = 4;
 export class Sill {
-  constructor(gx, r, snd) { this.gx = gx; this.r = r; this.snd = snd; const mk = (v, f) => gx.make(v, f); this.stone = mk(...STONE); this.birdP = mk(...BIRD); this.lift = 0; this.want = 0; this.speed = 0; this.burn = 0; this.on = 0; this.crumbs = []; this.drip = [0, 1.2, 9]; this.next = 1; this.who = Array.from({ length: N }, (_, i) => ({ i, st: 'away', wait: .2 + i * .9, X: 0, Y: 0, Z: 9, h: 0, hx: 0, hy: 0, ht: 0, hd: 0, lean: 0, wing: 0, beat: 0, puff: 0, girl: [0, 1, 0, 1][i], t: 0, look: 0, act: 1 + i, roll: 0, size: [1, .95, 1.05, .92][i] })); this.uni = { who: new Float32Array(16), crumb: new Float32Array(56) }; }
+  constructor(gx, r, snd) {
+    this.gx = gx;
+    this.r = r;
+    this.snd = snd;
+    const mk = (v, f) => gx.make(v, f);
+    this.stone = mk(...STONE);
+    this.birdP = mk(...BIRD);
+    this.lift = 0;
+    this.want = 0;
+    this.speed = 0;
+    this.burn = 0;
+    this.on = 0;
+    this.crumbs = [];
+    this.drip = [0, 1.2, 9];
+    this.next = 1;
+    this.who = Array.from({ length: N }, (_, i) => ({
+      i,
+      st: 'away',
+      wait: 0.2 + i * 0.9,
+      X: 0,
+      Y: 0,
+      Z: 9,
+      h: 0,
+      hx: 0,
+      hy: 0,
+      ht: 0,
+      hd: 0,
+      lean: 0,
+      wing: 0,
+      beat: 0,
+      puff: 0,
+      girl: [0, 1, 0, 1][i],
+      t: 0,
+      look: 0,
+      act: 1 + i,
+      roll: 0,
+      size: [1, 0.95, 1.05, 0.92][i],
+    }));
+    this.uni = { who: new Float32Array(16), crumb: new Float32Array(56) };
+  }
   // where the bars go, in heights of the pane: three lights, the second of which opens
-  layout(W, H, tall, note) { const A = W / H, V = this.gx.view, L = this; this.A = A; this.tall = tall; this.eye = [(-V[0] / V[2] * .5 + .5) * A, .5 + V[1] / V[3] * .5]; this.sun = [((.016 - V[0]) / V[2] * .5 + .5) * A, .5 - (.095 - V[1]) / V[3] * .5]; if (tall) { const m = .020, b = Math.min(.80, note.top / H - .030); this.panes = [[m, .022, A - m, .262], [m, .284, A - m, b - .020], [m, b, A - m, .978]]; this.mid = [A / 2, .14]; } else { const m = .036, k = A / 2; this.panes = [[m, .040, k - .020, .912], [k + .020, .040, A - m, .912], [-9, -9, -8, -8]]; this.mid = [A * .26, .46]; }
-    const [x0, y0, x1, y1] = this.panes[1]; this.yn = y1 + (tall ? .004 : .010); this.h = this.yn - this.eye[1]; this.x0 = x0; this.x1 = x1; this.n = tall ? 3 : 4; this.unit = tall ? .122 : .152; this.full = (y1 - y0) * (tall ? .80 : .74); this.sash = tall ? [.013, .030] : [.018, .042]; }
-  place(z, m = 1) { return [mix(this.x0 + .055 * m, this.x1 - .055 * m, this.r()) - this.eye[0], z]; }
-  open(k = this.want < .5 ? 1 : 0) { this.want = k; if (k === 1) this.snd.sash?.(); this.fright(.35); return k; }
-  fright(p = 1, x = null) { let far = 0; for (const b of this.who) if (b.st === 'sit' && (x === null || Math.abs(this.eye[0] + b.X / b.Z - x) < .16 || this.r() < p * .4)) { if (this.r() > p && x === null) { b.puff = 0; b.act = .3; continue; } b.st = 'up'; b.t = -this.r() * .16; b.from = [b.X, b.Y, b.Z]; b.to = [(this.r() - .5) * 9, 3 + this.r() * 3, 13]; b.wait = 1 + this.r() * 2.2 + b.i * .6; far++; } if (far) this.snd.wings?.(far); return far; }
-  feed() { for (let i = 0; i < 7; i++) { const [X, Z] = this.place(1.06 + this.r() * .20, 1.4); if (this.crumbs.length > 13) this.crumbs.shift(); this.crumbs.push({ X: X * Z, Z, s: mix(.0055, .0095, this.r()), y: .16 + this.r() * .1, v: 0 }); } for (const b of this.who) { if (b.st === 'away') b.wait = Math.min(b.wait, .3 + this.r() * 1.4); b.act = .15 + this.r() * .4; } }
-  sit(b, X, Z) { Object.assign(b, { st: 'sit', X, Z, Y: -this.h, wing: 0, t: 0, act: .4 + this.r(), hop: null, peck: 0, lean: 0, roll: 0, legs: 1 }); }
+  layout(W, H, tall, note) {
+    const A = W / H,
+      V = this.gx.view,
+      L = this;
+    this.A = A;
+    this.tall = tall;
+    this.eye = [((-V[0] / V[2]) * 0.5 + 0.5) * A, 0.5 + (V[1] / V[3]) * 0.5];
+    this.sun = [(((0.016 - V[0]) / V[2]) * 0.5 + 0.5) * A, 0.5 - ((0.095 - V[1]) / V[3]) * 0.5];
+    if (tall) {
+      const m = 0.02,
+        b = Math.min(0.8, note.top / H - 0.03);
+      this.panes = [
+        [m, 0.022, A - m, 0.262],
+        [m, 0.284, A - m, b - 0.02],
+        [m, b, A - m, 0.978],
+      ];
+      this.mid = [A / 2, 0.14];
+    } else {
+      const m = 0.036,
+        k = A / 2;
+      this.panes = [
+        [m, 0.04, k - 0.02, 0.912],
+        [k + 0.02, 0.04, A - m, 0.912],
+        [-9, -9, -8, -8],
+      ];
+      this.mid = [A * 0.26, 0.46];
+    }
+    const [x0, y0, x1, y1] = this.panes[1];
+    this.yn = y1 + (tall ? 0.004 : 0.01);
+    this.h = this.yn - this.eye[1];
+    this.x0 = x0;
+    this.x1 = x1;
+    this.n = tall ? 3 : 4;
+    this.unit = tall ? 0.122 : 0.152;
+    this.full = (y1 - y0) * (tall ? 0.8 : 0.74);
+    this.sash = tall ? [0.013, 0.03] : [0.018, 0.042];
+  }
+  place(z, m = 1) {
+    return [mix(this.x0 + 0.055 * m, this.x1 - 0.055 * m, this.r()) - this.eye[0], z];
+  }
+  open(k = this.want < 0.5 ? 1 : 0) {
+    this.want = k;
+    if (k === 1) this.snd.sash?.();
+    this.fright(0.35);
+    return k;
+  }
+  fright(p = 1, x = null) {
+    let far = 0;
+    for (const b of this.who)
+      if (
+        b.st === 'sit' &&
+        (x === null || Math.abs(this.eye[0] + b.X / b.Z - x) < 0.16 || this.r() < p * 0.4)
+      ) {
+        if (this.r() > p && x === null) {
+          b.puff = 0;
+          b.act = 0.3;
+          continue;
+        }
+        b.st = 'up';
+        b.t = -this.r() * 0.16;
+        b.from = [b.X, b.Y, b.Z];
+        b.to = [(this.r() - 0.5) * 9, 3 + this.r() * 3, 13];
+        b.wait = 1 + this.r() * 2.2 + b.i * 0.6;
+        far++;
+      }
+    if (far) this.snd.wings?.(far);
+    return far;
+  }
+  feed() {
+    for (let i = 0; i < 7; i++) {
+      const [X, Z] = this.place(1.06 + this.r() * 0.2, 1.4);
+      if (this.crumbs.length > 13) this.crumbs.shift();
+      this.crumbs.push({ X: X * Z, Z, s: mix(0.0055, 0.0095, this.r()), y: 0.16 + this.r() * 0.1, v: 0 });
+    }
+    for (const b of this.who) {
+      if (b.st === 'away') b.wait = Math.min(b.wait, 0.3 + this.r() * 1.4);
+      b.act = 0.15 + this.r() * 0.4;
+    }
+  }
+  sit(b, X, Z) {
+    Object.assign(b, {
+      st: 'sit',
+      X,
+      Z,
+      Y: -this.h,
+      wing: 0,
+      t: 0,
+      act: 0.4 + this.r(),
+      hop: null,
+      peck: 0,
+      lean: 0,
+      roll: 0,
+      legs: 1,
+    });
+  }
   // everyone where they would be after a while: for a picture that stands still
-  settle(open) { this.want = this.lift = open; this.burn = 1; const xs = this.tall ? [.20, .52, .80] : [.17, .40, .62, .86], hs = [.35, 2.45, 1.15, 2.9]; this.who.forEach((b, i) => { if (i >= this.n) return; const x = mix(this.x0, this.x1, xs[i]) - this.eye[0], Z = [1.10, 1.17, 1.07, 1.20][i]; this.sit(b, x * Z, Z); b.h = hs[i]; b.hx = b.ht = [.7, -.4, .35, -.9][i]; b.hy = b.hd = [0, .1, -.08, 0][i]; b.puff = [0, .8, .1, .3][i]; }); }
-  step(dt, S) { this.on = S.on; if (S.on <= 0) { if (this.lift || this.burn || this.crumbs.length) { this.lift = this.want = this.burn = 0; this.crumbs = []; this.touched = 0; for (const b of this.who) { b.st = 'away'; b.wait = .2 + b.i * .8; } this.say?.(0); } return; }
-    const r = this.r, was = this.lift; this.speed += ((this.want - this.lift) * 26 - this.speed * 9.2) * dt; this.lift = clamp(this.lift + this.speed * dt, -.01, 1.03); if (S.dry) this.burn = Math.min(1, this.burn + dt * (this.lift > .3 ? .6 : .30)); if (Math.abs(this.speed) > 1.2 && was < .8) this.fright(dt * 3);
-    this.drip[2] += dt * 1.1; if ((this.next -= dt) < 0) { this.next = 1.6 + r() * 3.5; const [X, Z] = this.place(1.05 + r() * .25); this.drip = [X * Z, Z, 0]; }
-    for (const c of this.crumbs) if (c.y > 0) { c.v += dt * 1.6; c.y = Math.max(0, c.y - c.v * dt); }
-    for (const b of this.who) { if (b.i >= this.n) continue; b.t += dt; const ease = (k, v, s) => b[k] += (v - b[k]) * Math.min(1, dt * s);
-      if (b.st === 'away') { if (S.on > .95 && this.burn > .25 && (b.wait -= dt) < 0) { let X, Z, tries = 0; do { [X, Z] = this.place(1.06 + r() * .16); X *= Z; } while (tries++ < 9 && this.who.some(o => o !== b && (o.st === 'sit' || o.st === 'in') && Math.abs((o.st === 'in' ? o.to[0] : o.X) - X) < this.unit * .95)); b.st = 'in'; b.t = 0; b.from = [mix(-2.4, 2.4, r()), 2.4 + r() * 2.4, 13]; b.to = [X, -this.h, Z]; } }
-      else if (b.st === 'in' || b.st === 'up') { const inn = b.st === 'in', T = inn ? 2.0 : 1.5, k0 = clamp(b.t / T), k = inn ? 1 - (1 - k0) ** 1.7 : k0 ** 1.45, f = b.from, g = b.to, q = mix(1 / f[2], 1 / g[2], k); const x0 = b.X / b.Z; b.Z = 1 / q; const sx = mix(f[0] / f[2], g[0] / g[2], inn ? k : k ** .8) + Math.sin(k0 * 9 + b.i) * .02 * (1 - k0), sy = mix(f[1] / f[2], g[1] / g[2], inn ? k : k ** .7) + Math.sin(k0 * Math.PI) * (inn ? .11 : .10); b.X = sx * b.Z; b.Y = sy * b.Z; const vx = (sx - x0) / Math.max(dt, 1e-3); b.wing = 1; const glide = Math.sin(k0 * 17 + b.i) > .55 && k0 < .7 && inn; b.beat = glide ? -.35 : Math.sin(b.t * 62 + b.i) * 1.15 - .15; b.legs = inn ? smooth(.75, .95, k0) : smooth(.22, .08, k0); b.lean = inn ? mix(.55, -.55, smooth(.70, .97, k0)) : mix(-.45, .35, smooth(0, .3, k0)); const head = inn ? (vx > 0 ? .75 : 2.4) : (b.to[0] > b.X ? -.7 : 3.8); ease('h', head, 9); b.hx *= 1 - Math.min(1, dt * 8); if (k0 >= 1) { if (inn) { this.sit(b, g[0], g[2]); b.dip = 1; if (b.h > Math.PI) b.h -= TAU; } else { b.st = 'away'; b.Z = 20; } } }
-      else { // standing about: quick turns of the head, short hops, a look at you, a crumb
-        b.dip = (b.dip || 0) * Math.exp(-dt * 9); if (b.hop) { const h = b.hop; h.k = Math.min(1, h.k + dt / h.T); b.X = mix(h.a[0], h.b[0], h.k); b.Z = mix(h.a[1], h.b[1], h.k); b.Y = -this.h + Math.sin(h.k * Math.PI) * h.up; b.lean = -.25 * Math.sin(h.k * Math.PI); ease('h', h.h, 16); if (h.k >= 1) { b.hop = null; b.dip = .7; } }
-        else if (b.peck > 0) { b.peck -= dt; const k = Math.sin(clamp(b.peck / .5) * Math.PI * 2 - .4); b.lean = Math.max(0, .5 + .62 * k); b.hd = .5; if (b.peck <= 0) { b.lean = 0; b.hd = -.1; if (b.eat) { this.crumbs = this.crumbs.filter(c => c !== b.eat); b.eat = null; } } }
-        else { ease('lean', b.dip * .3, 14); let c = null, m = 9; for (const q of this.crumbs) if (q.y <= 0 && !this.who.some(o => o !== b && (o.eat === q || o.goal === q))) { const d = Math.hypot(q.X - b.X, q.Z - b.Z); if (d < m && !this.who.some(o => o !== b && o.st === 'sit' && Math.abs(o.X - q.X) < Math.min(d, this.unit * .62))) { m = d; c = q; } } b.goal = c;
-          if (b.knock) { b.knock -= dt; ease('h', 1.45, 8); b.ht = 0; const k = b.knock % .55; b.lean = k < .16 ? Math.sin(k / .16 * Math.PI) * .34 : 0; if (k < .16 && !b.tk) { b.tk = 1; this.snd.tap?.(); this.tapped = [this.eye[0] + b.X / b.Z, this.yn - this.unit * .75]; } if (k > .2) b.tk = 0; if (b.knock <= 0) b.knock = 0; }
-          else if (c && (b.act -= dt) < 0) { const dx = c.X - b.X, dz = c.Z - b.Z, reach = this.unit * .40; if (Math.abs(dx) < reach * 1.25 && Math.abs(dz) < .05) { b.h = dx > 0 ? .25 : Math.PI - .25; b.eat = c; b.peck = 1.0; b.act = .25 + r() * .5; } else { const tx = c.X - Math.sign(dx || 1) * reach, k = Math.min(1, .085 / Math.max(.01, Math.hypot(tx - b.X, dz))); b.hop = { k: 0, T: .17, a: [b.X, b.Z], b: [mix(b.X, tx, k), mix(b.Z, c.Z, k)], up: .022, h: dx > 0 ? .25 : Math.PI - .25 }; b.act = .10 + r() * .12; } }
-          else if (!c && (b.act -= dt) < 0) { b.act = .7 + r() * 3; const k = r(); if (k < .42) { const dir = r() < .5 ? -1 : 1, X = b.X + dir * mix(.03, .08, r()), Z = clamp(b.Z + (r() - .5) * .08, 1.05, 1.24), sx = this.eye[0] + X / Z; if (sx > this.x0 + .06 && sx < this.x1 - .06 && !this.who.some(o => o !== b && o.st !== 'away' && Math.abs(o.X - X) < this.unit * .72 && Math.abs(o.X - X) < Math.abs(o.X - b.X))) b.hop = { k: 0, T: .18, a: [b.X, b.Z], b: [X, Z], up: .026, h: dir > 0 ? .1 + r() * .8 : Math.PI - .1 - r() * .8 }; } else if (k < .58) b.want = .3 + r() * 2.5; else if (k < .74) b.shake = .7; else if (k < .86) { b.peck = .5; } else b.want = 1.5; }
-          if (b.want != null) { ease('h', b.want, 10); if (Math.abs(b.h - b.want) < .05) b.want = null; } if (b.shake > 0) { b.shake -= dt; b.puff = Math.sin(clamp(b.shake / .7) * Math.PI); b.roll = Math.sin(b.t * 70) * .05 * b.puff; } else { ease('puff', b.i === 1 ? .6 : .1, 1.5); b.roll = 0; } }
+  settle(open) {
+    this.want = this.lift = open;
+    this.burn = 1;
+    const xs = this.tall ? [0.2, 0.52, 0.8] : [0.17, 0.4, 0.62, 0.86],
+      hs = [0.35, 2.45, 1.15, 2.9];
+    this.who.forEach((b, i) => {
+      if (i >= this.n) return;
+      const x = mix(this.x0, this.x1, xs[i]) - this.eye[0],
+        Z = [1.1, 1.17, 1.07, 1.2][i];
+      this.sit(b, x * Z, Z);
+      b.h = hs[i];
+      b.hx = b.ht = [0.7, -0.4, 0.35, -0.9][i];
+      b.hy = b.hd = [0, 0.1, -0.08, 0][i];
+      b.puff = [0, 0.8, 0.1, 0.3][i];
+    });
+  }
+  step(dt, S) {
+    this.on = S.on;
+    if (S.on <= 0) {
+      if (this.lift || this.burn || this.crumbs.length) {
+        this.lift = this.want = this.burn = 0;
+        this.crumbs = [];
+        this.touched = 0;
+        for (const b of this.who) {
+          b.st = 'away';
+          b.wait = 0.2 + b.i * 0.8;
+        }
+        this.say?.(0);
+      }
+      return;
+    }
+    const r = this.r,
+      was = this.lift;
+    this.speed += ((this.want - this.lift) * 26 - this.speed * 9.2) * dt;
+    this.lift = clamp(this.lift + this.speed * dt, -0.01, 1.03);
+    if (S.dry) this.burn = Math.min(1, this.burn + dt * (this.lift > 0.3 ? 0.6 : 0.3));
+    if (Math.abs(this.speed) > 1.2 && was < 0.8) this.fright(dt * 3);
+    this.drip[2] += dt * 1.1;
+    if ((this.next -= dt) < 0) {
+      this.next = 1.6 + r() * 3.5;
+      const [X, Z] = this.place(1.05 + r() * 0.25);
+      this.drip = [X * Z, Z, 0];
+    }
+    for (const c of this.crumbs)
+      if (c.y > 0) {
+        c.v += dt * 1.6;
+        c.y = Math.max(0, c.y - c.v * dt);
+      }
+    for (const b of this.who) {
+      if (b.i >= this.n) continue;
+      b.t += dt;
+      const ease = (k, v, s) => (b[k] += (v - b[k]) * Math.min(1, dt * s));
+      if (b.st === 'away') {
+        if (S.on > 0.95 && this.burn > 0.25 && (b.wait -= dt) < 0) {
+          let X,
+            Z,
+            tries = 0;
+          do {
+            [X, Z] = this.place(1.06 + r() * 0.16);
+            X *= Z;
+          } while (
+            tries++ < 9 &&
+            this.who.some(
+              (o) =>
+                o !== b &&
+                (o.st === 'sit' || o.st === 'in') &&
+                Math.abs((o.st === 'in' ? o.to[0] : o.X) - X) < this.unit * 0.95,
+            )
+          );
+          b.st = 'in';
+          b.t = 0;
+          b.from = [mix(-2.4, 2.4, r()), 2.4 + r() * 2.4, 13];
+          b.to = [X, -this.h, Z];
+        }
+      } else if (b.st === 'in' || b.st === 'up') {
+        const inn = b.st === 'in',
+          T = inn ? 2.0 : 1.5,
+          k0 = clamp(b.t / T),
+          k = inn ? 1 - (1 - k0) ** 1.7 : k0 ** 1.45,
+          f = b.from,
+          g = b.to,
+          q = mix(1 / f[2], 1 / g[2], k);
+        const x0 = b.X / b.Z;
+        b.Z = 1 / q;
+        const sx =
+            mix(f[0] / f[2], g[0] / g[2], inn ? k : k ** 0.8) + Math.sin(k0 * 9 + b.i) * 0.02 * (1 - k0),
+          sy =
+            mix(f[1] / f[2], g[1] / g[2], inn ? k : k ** 0.7) + Math.sin(k0 * Math.PI) * (inn ? 0.11 : 0.1);
+        b.X = sx * b.Z;
+        b.Y = sy * b.Z;
+        const vx = (sx - x0) / Math.max(dt, 1e-3);
+        b.wing = 1;
+        const glide = Math.sin(k0 * 17 + b.i) > 0.55 && k0 < 0.7 && inn;
+        b.beat = glide ? -0.35 : Math.sin(b.t * 62 + b.i) * 1.15 - 0.15;
+        b.legs = inn ? smooth(0.75, 0.95, k0) : smooth(0.22, 0.08, k0);
+        b.lean = inn ? mix(0.55, -0.55, smooth(0.7, 0.97, k0)) : mix(-0.45, 0.35, smooth(0, 0.3, k0));
+        const head = inn ? (vx > 0 ? 0.75 : 2.4) : b.to[0] > b.X ? -0.7 : 3.8;
+        ease('h', head, 9);
+        b.hx *= 1 - Math.min(1, dt * 8);
+        if (k0 >= 1) {
+          if (inn) {
+            this.sit(b, g[0], g[2]);
+            b.dip = 1;
+            if (b.h > Math.PI) b.h -= TAU;
+          } else {
+            b.st = 'away';
+            b.Z = 20;
+          }
+        }
+      } else {
+        // standing about: quick turns of the head, short hops, a look at you, a crumb
+        b.dip = (b.dip || 0) * Math.exp(-dt * 9);
+        if (b.hop) {
+          const h = b.hop;
+          h.k = Math.min(1, h.k + dt / h.T);
+          b.X = mix(h.a[0], h.b[0], h.k);
+          b.Z = mix(h.a[1], h.b[1], h.k);
+          b.Y = -this.h + Math.sin(h.k * Math.PI) * h.up;
+          b.lean = -0.25 * Math.sin(h.k * Math.PI);
+          ease('h', h.h, 16);
+          if (h.k >= 1) {
+            b.hop = null;
+            b.dip = 0.7;
+          }
+        } else if (b.peck > 0) {
+          b.peck -= dt;
+          const k = Math.sin(clamp(b.peck / 0.5) * Math.PI * 2 - 0.4);
+          b.lean = Math.max(0, 0.5 + 0.62 * k);
+          b.hd = 0.5;
+          if (b.peck <= 0) {
+            b.lean = 0;
+            b.hd = -0.1;
+            if (b.eat) {
+              this.crumbs = this.crumbs.filter((c) => c !== b.eat);
+              b.eat = null;
+            }
+          }
+        } else {
+          ease('lean', b.dip * 0.3, 14);
+          let c = null,
+            m = 9;
+          for (const q of this.crumbs)
+            if (q.y <= 0 && !this.who.some((o) => o !== b && (o.eat === q || o.goal === q))) {
+              const d = Math.hypot(q.X - b.X, q.Z - b.Z);
+              if (
+                d < m &&
+                !this.who.some(
+                  (o) => o !== b && o.st === 'sit' && Math.abs(o.X - q.X) < Math.min(d, this.unit * 0.62),
+                )
+              ) {
+                m = d;
+                c = q;
+              }
+            }
+          b.goal = c;
+          if (b.knock) {
+            b.knock -= dt;
+            ease('h', 1.45, 8);
+            b.ht = 0;
+            const k = b.knock % 0.55;
+            b.lean = k < 0.16 ? Math.sin((k / 0.16) * Math.PI) * 0.34 : 0;
+            if (k < 0.16 && !b.tk) {
+              b.tk = 1;
+              this.snd.tap?.();
+              this.tapped = [this.eye[0] + b.X / b.Z, this.yn - this.unit * 0.75];
+            }
+            if (k > 0.2) b.tk = 0;
+            if (b.knock <= 0) b.knock = 0;
+          } else if (c && (b.act -= dt) < 0) {
+            const dx = c.X - b.X,
+              dz = c.Z - b.Z,
+              reach = this.unit * 0.4;
+            if (Math.abs(dx) < reach * 1.25 && Math.abs(dz) < 0.05) {
+              b.h = dx > 0 ? 0.25 : Math.PI - 0.25;
+              b.eat = c;
+              b.peck = 1.0;
+              b.act = 0.25 + r() * 0.5;
+            } else {
+              const tx = c.X - Math.sign(dx || 1) * reach,
+                k = Math.min(1, 0.085 / Math.max(0.01, Math.hypot(tx - b.X, dz)));
+              b.hop = {
+                k: 0,
+                T: 0.17,
+                a: [b.X, b.Z],
+                b: [mix(b.X, tx, k), mix(b.Z, c.Z, k)],
+                up: 0.022,
+                h: dx > 0 ? 0.25 : Math.PI - 0.25,
+              };
+              b.act = 0.1 + r() * 0.12;
+            }
+          } else if (!c && (b.act -= dt) < 0) {
+            b.act = 0.7 + r() * 3;
+            const k = r();
+            if (k < 0.42) {
+              const dir = r() < 0.5 ? -1 : 1,
+                X = b.X + dir * mix(0.03, 0.08, r()),
+                Z = clamp(b.Z + (r() - 0.5) * 0.08, 1.05, 1.24),
+                sx = this.eye[0] + X / Z;
+              if (
+                sx > this.x0 + 0.06 &&
+                sx < this.x1 - 0.06 &&
+                !this.who.some(
+                  (o) =>
+                    o !== b &&
+                    o.st !== 'away' &&
+                    Math.abs(o.X - X) < this.unit * 0.72 &&
+                    Math.abs(o.X - X) < Math.abs(o.X - b.X),
+                )
+              )
+                b.hop = {
+                  k: 0,
+                  T: 0.18,
+                  a: [b.X, b.Z],
+                  b: [X, Z],
+                  up: 0.026,
+                  h: dir > 0 ? 0.1 + r() * 0.8 : Math.PI - 0.1 - r() * 0.8,
+                };
+            } else if (k < 0.58) b.want = 0.3 + r() * 2.5;
+            else if (k < 0.74) b.shake = 0.7;
+            else if (k < 0.86) {
+              b.peck = 0.5;
+            } else b.want = 1.5;
+          }
+          if (b.want != null) {
+            ease('h', b.want, 10);
+            if (Math.abs(b.h - b.want) < 0.05) b.want = null;
+          }
+          if (b.shake > 0) {
+            b.shake -= dt;
+            b.puff = Math.sin(clamp(b.shake / 0.7) * Math.PI);
+            b.roll = Math.sin(b.t * 70) * 0.05 * b.puff;
+          } else {
+            ease('puff', b.i === 1 ? 0.6 : 0.1, 1.5);
+            b.roll = 0;
+          }
+        }
         // the head goes in jerks, and stays level; it likes to know what the pointer is doing
-        if ((b.look -= dt) < 0) { b.look = .25 + r() * 1.1; if (r() < .13) this.snd.chirp?.(); if (S.hand && r() < .75) { const dx = S.hand[0] - (this.eye[0] + b.X / b.Z), dy = S.hand[1] - (this.yn - this.unit * .7); b.ht = clamp(Math.atan2(.20, dx) - b.h, -1.7, 1.7); b.hd = clamp(dy * 1.1, -.45, .4); } else { b.ht = (r() - .5) * 2.2; b.hd = (r() - .6) * .35; } } b.blink = b.look < .07 && b.i % 2 ? 1 : 0; b.hx += (b.ht - b.hx) * Math.min(1, dt * 22); b.hy += (b.hd - b.hy) * Math.min(1, dt * 18); b.legs = 1; } }
-    if (!this.touched && this.want < .5 && S.dry && this.burn >= 1) { this.idle = (this.idle || 0) + dt; const b = this.who.find(b => b.st === 'sit' && !b.hop); if (this.idle > 3.2 && b && !this.knocked) { this.knocked = 1; b.knock = 1.6; } if (this.idle > 9) { this.idle = 0; this.touched = 1; this.open(1); this.say?.(1); } } else this.idle = 0; if (this.want > .5) this.knocked = 0; }
+        if ((b.look -= dt) < 0) {
+          b.look = 0.25 + r() * 1.1;
+          if (r() < 0.13) this.snd.chirp?.();
+          if (S.hand && r() < 0.75) {
+            const dx = S.hand[0] - (this.eye[0] + b.X / b.Z),
+              dy = S.hand[1] - (this.yn - this.unit * 0.7);
+            b.ht = clamp(Math.atan2(0.2, dx) - b.h, -1.7, 1.7);
+            b.hd = clamp(dy * 1.1, -0.45, 0.4);
+          } else {
+            b.ht = (r() - 0.5) * 2.2;
+            b.hd = (r() - 0.6) * 0.35;
+          }
+        }
+        b.blink = b.look < 0.07 && b.i % 2 ? 1 : 0;
+        b.hx += (b.ht - b.hx) * Math.min(1, dt * 22);
+        b.hy += (b.hd - b.hy) * Math.min(1, dt * 18);
+        b.legs = 1;
+      }
+    }
+    if (!this.touched && this.want < 0.5 && S.dry && this.burn >= 1) {
+      this.idle = (this.idle || 0) + dt;
+      const b = this.who.find((b) => b.st === 'sit' && !b.hop);
+      if (this.idle > 3.2 && b && !this.knocked) {
+        this.knocked = 1;
+        b.knock = 1.6;
+      }
+      if (this.idle > 9) {
+        this.idle = 0;
+        this.touched = 1;
+        this.open(1);
+        this.say?.(1);
+      }
+    } else this.idle = 0;
+    if (this.want > 0.5) this.knocked = 0;
+  }
   // what is under a finger: a bar, the rail with its two lifts, open air, or glass (then how far that glass has gone up)
-  hit(x, y) { if (this.on < .9) return 0; const e = this.panes.findIndex(p => x > p[0] && x < p[2] && y > p[1] && y < p[3]); if (e < 0) return 'bar'; if (e !== 1) return 0; const up = this.lift * this.full, b = this.panes[1][3] - up; return y > b + .004 ? 'air' : y > b - this.sash[1] - .012 ? 'rail' : up; }
-  near(x, y) { const b = this.who.find(b => b.st === 'sit' && Math.hypot(this.eye[0] + b.X / b.Z - x, this.yn - this.unit * .5 - y) < this.unit * .6); if (b) this.fright(.2, x); }
-  at(b) { return [this.eye[0] + b.X / b.Z, this.eye[1] - b.Y / b.Z, this.unit * b.size * 1.12 / b.Z]; }
+  hit(x, y) {
+    if (this.on < 0.9) return 0;
+    const e = this.panes.findIndex((p) => x > p[0] && x < p[2] && y > p[1] && y < p[3]);
+    if (e < 0) return 'bar';
+    if (e !== 1) return 0;
+    const up = this.lift * this.full,
+      b = this.panes[1][3] - up;
+    return y > b + 0.004 ? 'air' : y > b - this.sash[1] - 0.012 ? 'rail' : up;
+  }
+  near(x, y) {
+    const b = this.who.find(
+      (b) =>
+        b.st === 'sit' &&
+        Math.hypot(this.eye[0] + b.X / b.Z - x, this.yn - this.unit * 0.5 - y) < this.unit * 0.6,
+    );
+    if (b) this.fright(0.2, x);
+  }
+  at(b) {
+    return [this.eye[0] + b.X / b.Z, this.eye[1] - b.Y / b.Z, (this.unit * b.size * 1.12) / b.Z];
+  }
   // who: 0 the sharp street, 1 the soft one
-  draw(to, soft) { if (this.on < .5 || !this.panes) return; const gl = this.gx.gl, over = [gl.ONE, gl.ONE_MINUS_SRC_ALPHA], u = this.uni, px = 1 / to.h; u.who.fill(0); u.crumb.fill(0); const L = this.who.slice(0, this.n).filter(b => b.st !== 'away'); L.forEach((b, i) => { const up = b.Y + this.h; u.who.set([b.X, b.Z, this.unit * b.size * 1.05, clamp(1 - up * 7)], i * 4); }); this.crumbs.forEach((c, i) => u.crumb.set([c.X, c.Z, c.s, c.y], i * 4));
-    const out = L.filter(b => b.Z > 1.36), here = L.filter(b => b.Z <= 1.36).sort((a, b) => b.Z - a.Z), bird = b => { const [x, y, s] = this.at(b), fly = b.wing > .5; if (s < .004) return; this.gx.use(this.birdP, to, { uAt: [x, y - s * .492, s, 1], uHalf: fly ? [.98, .98] : [.80, .70], uA: this.A, uPose: [b.h, b.lean, b.hx, b.hy], uWing: [b.wing, b.beat, b.puff, b.girl], uMore: [b.legs, b.blink || 0, b.roll, x > this.sun[0] ? -1 : 1], uSoft: soft ? .10 : 0, uPx: px }, over); this.gx.quad(); };
-    out.forEach(bird); this.gx.use(this.stone, to, { uBox: [this.x0 - .01, this.eye[1] + this.h / 1.40, this.x1 + .01, this.yn + .03], uA: this.A, uWho: u.who, uCrumb: u.crumb, uEye: [...this.eye, this.h, this.sun[0]], uDrip: this.drip, uSoft: soft ? 1 : 0, uPx: px }, over); this.gx.quad(); here.forEach(bird); }
-  get uniforms() { const u = this.uni; const w = this.w ||= new Float32Array(12), p = this.panes; if (!p || this.on <= 0) return { uFrame: 0 }; p.forEach((q, i) => w.set(q, i * 4)); const d = this.drip[2]; return { uFrame: this.on, uPane: w, uMid: this.mid, uSash: [this.lift * this.full, ...this.sash, this.burn], uSunP: this.sun, uSillY: [this.tall ? .978 : .912, this.tall ? 1 : 0], uGuest: u.who, uEyeX: this.eye[0] }; }
+  draw(to, soft) {
+    if (this.on < 0.5 || !this.panes) return;
+    const gl = this.gx.gl,
+      over = [gl.ONE, gl.ONE_MINUS_SRC_ALPHA],
+      u = this.uni,
+      px = 1 / to.h;
+    u.who.fill(0);
+    u.crumb.fill(0);
+    const L = this.who.slice(0, this.n).filter((b) => b.st !== 'away');
+    L.forEach((b, i) => {
+      const up = b.Y + this.h;
+      u.who.set([b.X, b.Z, this.unit * b.size * 1.05, clamp(1 - up * 7)], i * 4);
+    });
+    this.crumbs.forEach((c, i) => u.crumb.set([c.X, c.Z, c.s, c.y], i * 4));
+    const out = L.filter((b) => b.Z > 1.36),
+      here = L.filter((b) => b.Z <= 1.36).sort((a, b) => b.Z - a.Z),
+      bird = (b) => {
+        const [x, y, s] = this.at(b),
+          fly = b.wing > 0.5;
+        if (s < 0.004) return;
+        this.gx.use(
+          this.birdP,
+          to,
+          {
+            uAt: [x, y - s * 0.492, s, 1],
+            uHalf: fly ? [0.98, 0.98] : [0.8, 0.7],
+            uA: this.A,
+            uPose: [b.h, b.lean, b.hx, b.hy],
+            uWing: [b.wing, b.beat, b.puff, b.girl],
+            uMore: [b.legs, b.blink || 0, b.roll, x > this.sun[0] ? -1 : 1],
+            uSoft: soft ? 0.1 : 0,
+            uPx: px,
+          },
+          over,
+        );
+        this.gx.quad();
+      };
+    out.forEach(bird);
+    this.gx.use(
+      this.stone,
+      to,
+      {
+        uBox: [this.x0 - 0.01, this.eye[1] + this.h / 1.4, this.x1 + 0.01, this.yn + 0.03],
+        uA: this.A,
+        uWho: u.who,
+        uCrumb: u.crumb,
+        uEye: [...this.eye, this.h, this.sun[0]],
+        uDrip: this.drip,
+        uSoft: soft ? 1 : 0,
+        uPx: px,
+      },
+      over,
+    );
+    this.gx.quad();
+    here.forEach(bird);
+  }
+  get uniforms() {
+    const u = this.uni;
+    const w = (this.w ||= new Float32Array(12)),
+      p = this.panes;
+    if (!p || this.on <= 0) return { uFrame: 0 };
+    p.forEach((q, i) => w.set(q, i * 4));
+    const d = this.drip[2];
+    return {
+      uFrame: this.on,
+      uPane: w,
+      uMid: this.mid,
+      uSash: [this.lift * this.full, ...this.sash, this.burn],
+      uSunP: this.sun,
+      uSillY: [this.tall ? 0.978 : 0.912, this.tall ? 1 : 0],
+      uGuest: u.who,
+      uEyeX: this.eye[0],
+    };
+  }
 }

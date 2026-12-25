@@ -1,48 +1,602 @@
 /* Two colours, one grey, and one blue bird. Words are white in "difference", so they turn over by themselves where the line crosses them. */
-:root { --bg: #fff; --ink: #000; --link: #000; --tint: #ececec; --line: #000; --focus: #2f9be6; --code-bg: #000; --code-ink: #fff; --body: "Avenir Next", Avenir, "Century Gothic", "URW Gothic", Futura, "Trebuchet MS", sans-serif; --head: Rivals, "Avenir Next Condensed", "Arial Narrow", Impact, sans-serif; --head-w: 400; }
-.front { background: #fff; overflow-x: clip; }
-.stage { position: relative; height: 100svh; min-height: 40rem; overflow: clip; isolation: isolate; background: linear-gradient(90deg, #000 50%, #fff 50%); touch-action: pan-y; }
-.stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.js .stage:not(.drawn) > canvas { visibility: hidden; }
-.flip { mix-blend-mode: difference; color: #fff; position: absolute; z-index: 1; }
-.front a { text-decoration-thickness: .09em; text-underline-offset: .16em; } .front .flip a:hover, .front .flip a:focus-visible { background: #fff; color: #000; text-decoration: none; box-shadow: 0 0 0 .22em #fff; outline-offset: .3em; }
-.front h2, .front h3 { font: 400 clamp(2.6rem, 5vw, 5rem)/.94 var(--head); letter-spacing: -.005em; } .front h3 { font-size: clamp(2rem, 3.7vw, 3.7rem); }
-.front p { font-weight: 500; }
-.top { left: var(--gutter); right: var(--gutter); top: 1.3rem; display: flex; justify-content: space-between; gap: 1rem; font-weight: 650; } .top a { text-decoration: none; padding: .3rem 0; }
-.hero { background: linear-gradient(#fff 50%, #000 50%); } .js .name { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
-.say { left: var(--gutter); right: var(--gutter); bottom: 1.7rem; display: flex; justify-content: space-between; align-items: end; gap: 2rem; } .bio { font-size: clamp(1.15rem, 1.65vw, 1.6rem); line-height: 1.3; font-weight: 650; max-width: 24em; } .hint { width: 13em; flex: none; text-align: right; margin-right: 13.5rem; line-height: 1.35; }
-.thin { display: none; } @media (hover: none), (max-width: 760px) { .thin { display: inline; } .wide { display: none; } }
-.room { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
-.front button { font: 650 1rem/1 var(--body); border: 0; background: #fff; color: #000; padding: .72rem 1rem; } .front .keys { mix-blend-mode: normal; } .front .keys button { box-shadow: inset 0 0 0 .15rem #000, 0 0 0 .15rem #fff; } .front .keys button:hover, .front .keys button[aria-pressed=true] { background: #000; color: #fff; box-shadow: inset 0 0 0 .15rem #000, 0 0 0 .15rem #fff; }
-.front .acts button.waiting { transform: translateY(3px) scale(.97); }
-.front .acts button.waiting, .front .acts button:hover, .front .acts button:focus-visible { background: #000; color: #fff; box-shadow: inset 0 0 0 .18rem #fff; } .acts { bottom: 1.5rem; left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; }
-.keys { position: fixed; right: var(--gutter); bottom: 1.4rem; z-index: 5; display: flex; gap: .5rem; } .keys button { font-size: .92rem; padding: .6rem .8rem; } html:not(.live) .keys, html:not(.live) .acts, html:not(.live) .hint, .still .acts, .still .hint, .still .keys { display: none; }
-/* the heading letters are made on the spot; until then the headings wait, but never for long */
-.js:not(.lettered) .front :is(h2, h3, .ways a) { animation: wait 1.6s steps(1) both; } @keyframes wait { from { visibility: hidden; } to { visibility: visible; } }
-/* without scripts the name is set in whatever tall face there is, and the line still cuts it in two */
-html:not(.js) .name { --n: 12.6vw; left: 0; right: 0; top: 50%; text-align: center; text-transform: uppercase; white-space: nowrap; font: 900 var(--n)/1 "Arial Narrow", Arial, Helvetica, sans-serif; letter-spacing: -.05em; transform: translateY(-50%) scaleY(2.2); }
-html:not(.js) .front :is(h2, h3, .ways a) { font-family: "Arial Narrow", Arial, sans-serif; font-weight: 900; font-size: 2.7rem; letter-spacing: -.03em; } html:not(.js) .talks h2 { font-size: 3.6vw; }
-html:not(.js) .drawers li { box-shadow: 0 0 0 3px #fff; } html:not(.js) .drawers li + li { margin-top: 9px; } html:not(.js) .doors li::after { content: ""; display: block; box-sizing: border-box; width: min(9.5rem, 17svh); height: min(15rem, 27svh); margin: 1.2rem auto 0; border: solid #fff; border-width: 8px 8px 0; background: radial-gradient(circle at 84% 52%, #fff 7px, #0000 8px), linear-gradient(#fff, #fff) 50% 18% / 56% 34% no-repeat, linear-gradient(#fff, #fff) 50% 86% / 56% 34% no-repeat; } html:not(.js) .doors { bottom: 14%; border-bottom: 5px solid #fff; }
-html:not(.js) .studio .room { visibility: visible; mix-blend-mode: difference; color: #fff; } html:not(.js) .studio .room::after { content: "CATER"; position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); font: 900 min(15vw, 9rem)/1 "Arial Narrow", Arial, sans-serif; letter-spacing: .06em; border-bottom: 5px solid; }
-.lede { font-size: 1.35rem; line-height: 1.3; font-weight: 650 !important; }
-.one { left: var(--gutter); top: 9vh; width: 40vw; max-width: 34rem; } .one > * + * { margin-top: .9rem; } .two { left: 57vw; top: 9vh; width: 38vw; max-width: 30rem; } .two > * + * { margin-top: .7rem; }
-.talks .one { right: var(--gutter); width: auto; max-width: none; } .talks h2 { font-size: clamp(2.6rem, 4.9vw, 6rem); }
-.doors { inset: auto 0 59.6% 0; height: 0; } .doors li { position: absolute; bottom: 0; left: 18.5%; width: 25vw; max-width: 23rem; transform: translateX(-50%); text-align: center; line-height: 1.35; } .doors li:nth-child(2) { left: 50%; } .doors li:nth-child(3) { left: 81.5%; } .doors a { font-size: 1.25rem; font-weight: 700; display: inline-block; } .doors span, .drawers span { display: block; margin-top: .3rem; }
-.drawers { left: 50%; bottom: 16.5%; width: min(46vw, 42rem); transform: translateX(-50%); } .drawers li { min-height: 9vh; padding: .5rem 5.5rem .5rem 1.1rem; display: flex; flex-direction: column; justify-content: center; line-height: 1.25; } .drawers li + li { margin-top: 6px; } .drawers a { font-size: 1.12rem; font-weight: 700; align-self: start; } .drawers span { margin-top: .15rem; font-size: .95rem; }
-.ways { left: var(--gutter); right: var(--gutter); top: calc(9vh + 5.8rem); display: flex; justify-content: space-between; gap: .4rem 2.5rem; } .front .ways a { font: 400 clamp(2.9rem, 6vw, 7rem)/1.1 var(--head); text-decoration: none; background: linear-gradient(#fff, #fff) 0 96% / 100% .07em no-repeat; } .front .ways a:hover, .front .ways a:focus-visible { background: #fff; } .end h2 { left: var(--gutter); top: 9vh; }
-@media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  .drawers { transform: none; margin-top: 1.4rem; } .drawers li { min-height: 3.3rem; padding: .32rem 3.4rem .32rem .8rem; } .stage.writing > .room { flex-basis: 14.2rem; } .drawers a { font-size: 1.02rem; } .drawers span { font-size: .9rem; margin-top: 0; }
-  .ways { flex-direction: column; margin-top: 1rem; gap: .5rem; } .front .ways a { font-size: 3.2rem; }
-  .doors { height: auto; margin-top: 1.3rem; } .doors li { position: static; transform: none; text-align: left; width: auto; max-width: none; } .doors li + li { margin-top: .95rem; } .doors a { font-size: 1.1rem; } .doors span { margin-top: .1rem; font-size: .95rem; }
-  .say { flex-direction: column; align-items: start; gap: .5rem; bottom: 4.4rem; } .hint { text-align: left; margin: 0; width: auto; } .bio { max-width: none; }
-  .stage:not(.hero) { display: flex; flex-direction: column; padding: 3.4rem var(--gutter) 4.6rem; height: auto; min-height: max(100svh, 40rem); } .stage:not(.hero) > .flip { position: relative; left: auto; right: auto; top: auto; width: auto; max-width: none; } .stage > .room { position: relative; flex: 1 0 15.5rem; inset: auto; } .two { margin-top: 1.6rem; } .front .acts { position: absolute !important; left: auto !important; right: var(--gutter); bottom: 1rem; transform: none; }
-  html:not(.js) .hero { --r: 25vw; background: linear-gradient(#fff calc(50% - var(--r)), #000 0 50%, #fff 0 calc(50% + var(--r)), #000 0); } html:not(.js) .name { --n: 25vw; line-height: 1.2; white-space: normal; word-spacing: 100vw; transform: translateY(-50%) scaleY(1.667); } html:not(.js) .talks h2 { font-size: 2.2rem; } html:not(.js) .doors { border: 0; } html:not(.js) .doors li::after { display: none; } html:not(.js) .stage:is(.talks, .writing, .end) { min-height: 0; } html:not(.js) .stage:is(.talks, .writing, .end) .room { display: none; }
-  .top { font-size: .95rem; top: .9rem; } .keys { bottom: 1rem; left: var(--gutter); right: auto; }
-  /* both rows of buttons share one line: the page's own on the left, the scene's on the right */
-  .keys { gap: .4rem; } .front .keys button, .front .acts button { font-size: .86rem; padding: .74rem .62rem; } .stage:not(.hero) > .acts { position: absolute; left: auto; right: var(--gutter); bottom: 1rem; transform: none; }
-  @media (max-width: 356px) { .stage:not(.hero) > .acts { bottom: 4rem; } }
+:root {
+  --bg: #fff;
+  --ink: #000;
+  --link: #000;
+  --tint: #ececec;
+  --line: #000;
+  --focus: #2f9be6;
+  --code-bg: #000;
+  --code-ink: #fff;
+  --body: 'Avenir Next', Avenir, 'Century Gothic', 'URW Gothic', Futura, 'Trebuchet MS', sans-serif;
+  --head: Rivals, 'Avenir Next Condensed', 'Arial Narrow', Impact, sans-serif;
+  --head-w: 400;
 }
-.band { position: relative; height: clamp(9rem, 26vh, 15rem); isolation: isolate; background: linear-gradient(90deg, #000 50%, #fff 50%); border-bottom: 3px solid #000; } .post .band { height: clamp(7rem, 17vh, 10rem); } .band canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.inner .nav { font-weight: 650; } .inner .nav a:hover, .inner .nav a[aria-current] { background: #000; color: #fff; text-decoration: none; box-shadow: 0 0 0 .3rem #000; } .inner .mast { max-width: 76rem; margin: 0 auto; } .inner .sheet { max-width: 76rem; margin: 0 auto; } .inner .mast-in { padding-top: clamp(1.4rem, 4vw, 3rem); }
-.inner h1 { font-size: clamp(2.9rem, 6.4vw, 5.6rem); line-height: .98; letter-spacing: -.005em; } .year { font-size: 2.2rem; } .posts li { border-top: 2px solid #000; } .posts li a { font-size: 1.62rem; line-height: 1.12; text-decoration: none; background: linear-gradient(#000, #000) 0 100% / 100% .06em no-repeat; } .posts li a:hover, .posts li a:focus-visible { background: #000; color: #fff; box-shadow: 0 0 0 .2em #000; } .prose h2, .prose h3 { font-size: 2.2rem; line-height: 1.05; } .prose h3 { font-size: 1.8rem; } .prose blockquote { border: 2px solid #000; background: #fff; }
-.foot { font-weight: 650; }
+.front {
+  background: #fff;
+  overflow-x: clip;
+}
+.stage {
+  position: relative;
+  height: 100svh;
+  min-height: 40rem;
+  overflow: clip;
+  isolation: isolate;
+  background: linear-gradient(90deg, #000 50%, #fff 50%);
+  touch-action: pan-y;
+}
+.stage > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.js .stage:not(.drawn) > canvas {
+  visibility: hidden;
+}
+.flip {
+  mix-blend-mode: difference;
+  color: #fff;
+  position: absolute;
+  z-index: 1;
+}
+.front a {
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.16em;
+}
+.front .flip a:hover,
+.front .flip a:focus-visible {
+  background: #fff;
+  color: #000;
+  text-decoration: none;
+  box-shadow: 0 0 0 0.22em #fff;
+  outline-offset: 0.3em;
+}
+.front h2,
+.front h3 {
+  font: 400 clamp(2.6rem, 5vw, 5rem)/0.94 var(--head);
+  letter-spacing: -0.005em;
+}
+.front h3 {
+  font-size: clamp(2rem, 3.7vw, 3.7rem);
+}
+.front p {
+  font-weight: 500;
+}
+.top {
+  left: var(--gutter);
+  right: var(--gutter);
+  top: 1.3rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 650;
+}
+.top a {
+  text-decoration: none;
+  padding: 0.3rem 0;
+}
+.hero {
+  background: linear-gradient(#fff 50%, #000 50%);
+}
+.js .name {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+}
+.say {
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 1.7rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 2rem;
+}
+.bio {
+  font-size: clamp(1.15rem, 1.65vw, 1.6rem);
+  line-height: 1.3;
+  font-weight: 650;
+  max-width: 24em;
+}
+.hint {
+  width: 13em;
+  flex: none;
+  text-align: right;
+  margin-right: 13.5rem;
+  line-height: 1.35;
+}
+.thin {
+  display: none;
+}
+@media (hover: none), (max-width: 760px) {
+  .thin {
+    display: inline;
+  }
+  .wide {
+    display: none;
+  }
+}
+.room {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.front button {
+  font: 650 1rem/1 var(--body);
+  border: 0;
+  background: #fff;
+  color: #000;
+  padding: 0.72rem 1rem;
+}
+.front .keys {
+  mix-blend-mode: normal;
+}
+.front .keys button {
+  box-shadow:
+    inset 0 0 0 0.15rem #000,
+    0 0 0 0.15rem #fff;
+}
+.front .keys button:hover,
+.front .keys button[aria-pressed='true'] {
+  background: #000;
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 0.15rem #000,
+    0 0 0 0.15rem #fff;
+}
+.front .acts button.waiting {
+  transform: translateY(3px) scale(0.97);
+}
+.front .acts button.waiting,
+.front .acts button:hover,
+.front .acts button:focus-visible {
+  background: #000;
+  color: #fff;
+  box-shadow: inset 0 0 0 0.18rem #fff;
+}
+.acts {
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  white-space: nowrap;
+}
+.keys {
+  position: fixed;
+  right: var(--gutter);
+  bottom: 1.4rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.5rem;
+}
+.keys button {
+  font-size: 0.92rem;
+  padding: 0.6rem 0.8rem;
+}
+html:not(.live) .keys,
+html:not(.live) .acts,
+html:not(.live) .hint,
+.still .acts,
+.still .hint,
+.still .keys {
+  display: none;
+}
+/* the heading letters are made on the spot; until then the headings wait, but never for long */
+.js:not(.lettered) .front :is(h2, h3, .ways a) {
+  animation: wait 1.6s steps(1) both;
+}
+@keyframes wait {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+/* without scripts the name is set in whatever tall face there is, and the line still cuts it in two */
+html:not(.js) .name {
+  --n: 12.6vw;
+  left: 0;
+  right: 0;
+  top: 50%;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font:
+    900 var(--n)/1 'Arial Narrow',
+    Arial,
+    Helvetica,
+    sans-serif;
+  letter-spacing: -0.05em;
+  transform: translateY(-50%) scaleY(2.2);
+}
+html:not(.js) .front :is(h2, h3, .ways a) {
+  font-family: 'Arial Narrow', Arial, sans-serif;
+  font-weight: 900;
+  font-size: 2.7rem;
+  letter-spacing: -0.03em;
+}
+html:not(.js) .talks h2 {
+  font-size: 3.6vw;
+}
+html:not(.js) .drawers li {
+  box-shadow: 0 0 0 3px #fff;
+}
+html:not(.js) .drawers li + li {
+  margin-top: 9px;
+}
+html:not(.js) .doors li::after {
+  content: '';
+  display: block;
+  box-sizing: border-box;
+  width: min(9.5rem, 17svh);
+  height: min(15rem, 27svh);
+  margin: 1.2rem auto 0;
+  border: solid #fff;
+  border-width: 8px 8px 0;
+  background:
+    radial-gradient(circle at 84% 52%, #fff 7px, #0000 8px),
+    linear-gradient(#fff, #fff) 50% 18% / 56% 34% no-repeat,
+    linear-gradient(#fff, #fff) 50% 86% / 56% 34% no-repeat;
+}
+html:not(.js) .doors {
+  bottom: 14%;
+  border-bottom: 5px solid #fff;
+}
+html:not(.js) .studio .room {
+  visibility: visible;
+  mix-blend-mode: difference;
+  color: #fff;
+}
+html:not(.js) .studio .room::after {
+  content: 'CATER';
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  font:
+    900 min(15vw, 9rem)/1 'Arial Narrow',
+    Arial,
+    sans-serif;
+  letter-spacing: 0.06em;
+  border-bottom: 5px solid;
+}
+.lede {
+  font-size: 1.35rem;
+  line-height: 1.3;
+  font-weight: 650 !important;
+}
+.one {
+  left: var(--gutter);
+  top: 9vh;
+  width: 40vw;
+  max-width: 34rem;
+}
+.one > * + * {
+  margin-top: 0.9rem;
+}
+.two {
+  left: 57vw;
+  top: 9vh;
+  width: 38vw;
+  max-width: 30rem;
+}
+.two > * + * {
+  margin-top: 0.7rem;
+}
+.talks .one {
+  right: var(--gutter);
+  width: auto;
+  max-width: none;
+}
+.talks h2 {
+  font-size: clamp(2.6rem, 4.9vw, 6rem);
+}
+.doors {
+  inset: auto 0 59.6% 0;
+  height: 0;
+}
+.doors li {
+  position: absolute;
+  bottom: 0;
+  left: 18.5%;
+  width: 25vw;
+  max-width: 23rem;
+  transform: translateX(-50%);
+  text-align: center;
+  line-height: 1.35;
+}
+.doors li:nth-child(2) {
+  left: 50%;
+}
+.doors li:nth-child(3) {
+  left: 81.5%;
+}
+.doors a {
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: inline-block;
+}
+.doors span,
+.drawers span {
+  display: block;
+  margin-top: 0.3rem;
+}
+.drawers {
+  left: 50%;
+  bottom: 16.5%;
+  width: min(46vw, 42rem);
+  transform: translateX(-50%);
+}
+.drawers li {
+  min-height: 9vh;
+  padding: 0.5rem 5.5rem 0.5rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.25;
+}
+.drawers li + li {
+  margin-top: 6px;
+}
+.drawers a {
+  font-size: 1.12rem;
+  font-weight: 700;
+  align-self: start;
+}
+.drawers span {
+  margin-top: 0.15rem;
+  font-size: 0.95rem;
+}
+.ways {
+  left: var(--gutter);
+  right: var(--gutter);
+  top: calc(9vh + 5.8rem);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem 2.5rem;
+}
+.front .ways a {
+  font: 400 clamp(2.9rem, 6vw, 7rem)/1.1 var(--head);
+  text-decoration: none;
+  background: linear-gradient(#fff, #fff) 0 96% / 100% 0.07em no-repeat;
+}
+.front .ways a:hover,
+.front .ways a:focus-visible {
+  background: #fff;
+}
+.end h2 {
+  left: var(--gutter);
+  top: 9vh;
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .drawers {
+    transform: none;
+    margin-top: 1.4rem;
+  }
+  .drawers li {
+    min-height: 3.3rem;
+    padding: 0.32rem 3.4rem 0.32rem 0.8rem;
+  }
+  .stage.writing > .room {
+    flex-basis: 14.2rem;
+  }
+  .drawers a {
+    font-size: 1.02rem;
+  }
+  .drawers span {
+    font-size: 0.9rem;
+    margin-top: 0;
+  }
+  .ways {
+    flex-direction: column;
+    margin-top: 1rem;
+    gap: 0.5rem;
+  }
+  .front .ways a {
+    font-size: 3.2rem;
+  }
+  .doors {
+    height: auto;
+    margin-top: 1.3rem;
+  }
+  .doors li {
+    position: static;
+    transform: none;
+    text-align: left;
+    width: auto;
+    max-width: none;
+  }
+  .doors li + li {
+    margin-top: 0.95rem;
+  }
+  .doors a {
+    font-size: 1.1rem;
+  }
+  .doors span {
+    margin-top: 0.1rem;
+    font-size: 0.95rem;
+  }
+  .say {
+    flex-direction: column;
+    align-items: start;
+    gap: 0.5rem;
+    bottom: 4.4rem;
+  }
+  .hint {
+    text-align: left;
+    margin: 0;
+    width: auto;
+  }
+  .bio {
+    max-width: none;
+  }
+  .stage:not(.hero) {
+    display: flex;
+    flex-direction: column;
+    padding: 3.4rem var(--gutter) 4.6rem;
+    height: auto;
+    min-height: max(100svh, 40rem);
+  }
+  .stage:not(.hero) > .flip {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    width: auto;
+    max-width: none;
+  }
+  .stage > .room {
+    position: relative;
+    flex: 1 0 15.5rem;
+    inset: auto;
+  }
+  .two {
+    margin-top: 1.6rem;
+  }
+  .front .acts {
+    position: absolute !important;
+    left: auto !important;
+    right: var(--gutter);
+    bottom: 1rem;
+    transform: none;
+  }
+  html:not(.js) .hero {
+    --r: 25vw;
+    background: linear-gradient(#fff calc(50% - var(--r)), #000 0 50%, #fff 0 calc(50% + var(--r)), #000 0);
+  }
+  html:not(.js) .name {
+    --n: 25vw;
+    line-height: 1.2;
+    white-space: normal;
+    word-spacing: 100vw;
+    transform: translateY(-50%) scaleY(1.667);
+  }
+  html:not(.js) .talks h2 {
+    font-size: 2.2rem;
+  }
+  html:not(.js) .doors {
+    border: 0;
+  }
+  html:not(.js) .doors li::after {
+    display: none;
+  }
+  html:not(.js) .stage:is(.talks, .writing, .end) {
+    min-height: 0;
+  }
+  html:not(.js) .stage:is(.talks, .writing, .end) .room {
+    display: none;
+  }
+  .top {
+    font-size: 0.95rem;
+    top: 0.9rem;
+  }
+  .keys {
+    bottom: 1rem;
+    left: var(--gutter);
+    right: auto;
+  }
+  /* both rows of buttons share one line: the page's own on the left, the scene's on the right */
+  .keys {
+    gap: 0.4rem;
+  }
+  .front .keys button,
+  .front .acts button {
+    font-size: 0.86rem;
+    padding: 0.74rem 0.62rem;
+  }
+  .stage:not(.hero) > .acts {
+    position: absolute;
+    left: auto;
+    right: var(--gutter);
+    bottom: 1rem;
+    transform: none;
+  }
+  @media (max-width: 356px) {
+    .stage:not(.hero) > .acts {
+      bottom: 4rem;
+    }
+  }
+}
+.band {
+  position: relative;
+  height: clamp(9rem, 26vh, 15rem);
+  isolation: isolate;
+  background: linear-gradient(90deg, #000 50%, #fff 50%);
+  border-bottom: 3px solid #000;
+}
+.post .band {
+  height: clamp(7rem, 17vh, 10rem);
+}
+.band canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.inner .nav {
+  font-weight: 650;
+}
+.inner .nav a:hover,
+.inner .nav a[aria-current] {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 0 0 0.3rem #000;
+}
+.inner .mast {
+  max-width: 76rem;
+  margin: 0 auto;
+}
+.inner .sheet {
+  max-width: 76rem;
+  margin: 0 auto;
+}
+.inner .mast-in {
+  padding-top: clamp(1.4rem, 4vw, 3rem);
+}
+.inner h1 {
+  font-size: clamp(2.9rem, 6.4vw, 5.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.005em;
+}
+.year {
+  font-size: 2.2rem;
+}
+.posts li {
+  border-top: 2px solid #000;
+}
+.posts li a {
+  font-size: 1.62rem;
+  line-height: 1.12;
+  text-decoration: none;
+  background: linear-gradient(#000, #000) 0 100% / 100% 0.06em no-repeat;
+}
+.posts li a:hover,
+.posts li a:focus-visible {
+  background: #000;
+  color: #fff;
+  box-shadow: 0 0 0 0.2em #000;
+}
+.prose h2,
+.prose h3 {
+  font-size: 2.2rem;
+  line-height: 1.05;
+}
+.prose h3 {
+  font-size: 1.8rem;
+}
+.prose blockquote {
+  border: 2px solid #000;
+  background: #fff;
+}
+.foot {
+  font-weight: 650;
+}

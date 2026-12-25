@@ -4,7 +4,9 @@ import * as T from './kit/three.min.js';
 import { clamp, mix, noise, rng, smooth } from './kit/shape.js';
 import { GLSL } from './kit/look.js';
 
-const SEG = 9, V2 = T.Vector2, V4 = T.Vector4;
+const SEG = 9,
+  V2 = T.Vector2,
+  V4 = T.Vector4;
 const STROKE_V = `precision highp float;in vec2 position;in vec4 a0,a1,a2,a3;uniform vec4 uView;out vec2 vS;out vec4 vC,vL;
 vec2 P(int i){return i<=0?a0.xy:i==1?a0.zw:i==2?a1.xy:a1.zw;}
 void main(){float t=position.x*3.;int i=int(min(2.,floor(t)));t-=float(i);vec2 b=P(i),c=P(i+1),a=i==0?2.*b-c:P(i-1),d=i==2?2.*c-b:P(i+2);float t2=t*t,t3=t2*t;
@@ -34,60 +36,487 @@ float n=0.;for(int i=0;i<8;i++){float a=float(i)*.785;n+=texture2D(tB,vUv+vec2(c
 OUT}`;
 
 export class Easel {
-  constructor(w) { this.w = w; this.look = w.look; this.r = w.look.r; const P = [], I = []; for (let i = 0; i <= SEG; i++) P.push(i / SEG, -1, i / SEG, 1); for (let i = 0; i < SEG; i++) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } this.rib = [new Float32Array(P), I];
-    this.view = { value: new V4(0, 0, 1, 1) }; this.brush = new T.RawShaderMaterial({ glslVersion: '300 es', vertexShader: STROKE_V, fragmentShader: STROKE_F, uniforms: { uView: this.view }, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor });
-    this.flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.form = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { uN: { value: new V2(1, 60) } }, vertexShader: 'varying vec3 n;varying float z;void main(){vec3 transformed=position,objectNormal=normal;\n#ifdef USE_INSTANCING\ntransformed=(instanceMatrix*vec4(position,1.)).xyz;objectNormal=mat3(instanceMatrix)*normal;\n#endif\nn=normalMatrix*objectNormal;vec4 p=modelViewMatrix*vec4(transformed,1.);z=-p.z;gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec3 n;varying float z;uniform vec2 uN;void main(){vec3 q=normalize(n);if(!gl_FrontFacing)q=-q;gl_FragColor=vec4(q*.5+.5,clamp((z-uN.x)/(uN.y-uN.x),0.,1.));}' });
-    const L = this.look; this.mAdd = L.mat('uniform sampler2D t;uniform float k;void main(){gl_FragColor=vec4(min(texture2D(t,vUv).rgb,vec3(30.))*k,1.);}', { t: { value: null }, k: { value: 1 } }); Object.assign(this.mAdd, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendEquation: T.AddEquation });
+  constructor(w) {
+    this.w = w;
+    this.look = w.look;
+    this.r = w.look.r;
+    const P = [],
+      I = [];
+    for (let i = 0; i <= SEG; i++) P.push(i / SEG, -1, i / SEG, 1);
+    for (let i = 0; i < SEG; i++) {
+      const a = i * 2;
+      I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+    this.rib = [new Float32Array(P), I];
+    this.view = { value: new V4(0, 0, 1, 1) };
+    this.brush = new T.RawShaderMaterial({
+      glslVersion: '300 es',
+      vertexShader: STROKE_V,
+      fragmentShader: STROKE_F,
+      uniforms: { uView: this.view },
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      side: T.DoubleSide,
+      blending: T.CustomBlending,
+      blendEquation: T.AddEquation,
+      blendSrc: T.SrcAlphaFactor,
+      blendDst: T.OneMinusSrcAlphaFactor,
+      blendSrcAlpha: T.OneFactor,
+      blendDstAlpha: T.OneMinusSrcAlphaFactor,
+    });
+    this.flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.form = new T.ShaderMaterial({
+      side: T.DoubleSide,
+      uniforms: { uN: { value: new V2(1, 60) } },
+      vertexShader:
+        'varying vec3 n;varying float z;void main(){vec3 transformed=position,objectNormal=normal;\n#ifdef USE_INSTANCING\ntransformed=(instanceMatrix*vec4(position,1.)).xyz;objectNormal=mat3(instanceMatrix)*normal;\n#endif\nn=normalMatrix*objectNormal;vec4 p=modelViewMatrix*vec4(transformed,1.);z=-p.z;gl_Position=projectionMatrix*p;}',
+      fragmentShader:
+        'varying vec3 n;varying float z;uniform vec2 uN;void main(){vec3 q=normalize(n);if(!gl_FrontFacing)q=-q;gl_FragColor=vec4(q*.5+.5,clamp((z-uN.x)/(uN.y-uN.x),0.,1.));}',
+    });
+    const L = this.look;
+    this.mAdd = L.mat(
+      'uniform sampler2D t;uniform float k;void main(){gl_FragColor=vec4(min(texture2D(t,vUv).rgb,vec3(30.))*k,1.);}',
+      { t: { value: null }, k: { value: 1 } },
+    );
+    Object.assign(this.mAdd, {
+      transparent: true,
+      blending: T.CustomBlending,
+      blendSrc: T.OneFactor,
+      blendDst: T.OneFactor,
+      blendEquation: T.AddEquation,
+    });
     this.mTone = L.mat(TONE, { t: { value: null }, k: { value: 1 }, uG: { value: new V4(1.35, 1.1, 0, 0) } });
-    const fu = { tA: { value: null }, tB: { value: null }, uView: this.view, uPx: { value: new V2() }, uAge: { value: 1 } }; this.mCol = L.mat(FINISH.replace('OUT', 'float gr=.62+.75*fbn(p*2.1+9.)+.35*low+.25*k.x-.12;gr*=.86+.28*tn(vec2(p.x*46.,p.y*2.2),4096.);gl_FragColor=vec4(A.rgb,clamp(gr*.62,0.,1.));'), fu); this.mNor = L.mat(FINISH.replace('OUT', 'gl_FragColor=vec4(clamp(-g*.5+.5,0.,1.),k.x,low);'), fu); this.fu = fu; }
+    const fu = {
+      tA: { value: null },
+      tB: { value: null },
+      uView: this.view,
+      uPx: { value: new V2() },
+      uAge: { value: 1 },
+    };
+    this.mCol = L.mat(
+      FINISH.replace(
+        'OUT',
+        'float gr=.62+.75*fbn(p*2.1+9.)+.35*low+.25*k.x-.12;gr*=.86+.28*tn(vec2(p.x*46.,p.y*2.2),4096.);gl_FragColor=vec4(A.rgb,clamp(gr*.62,0.,1.));',
+      ),
+      fu,
+    );
+    this.mNor = L.mat(FINISH.replace('OUT', 'gl_FragColor=vec4(clamp(-g*.5+.5,0.,1.),k.x,low);'), fu);
+    this.fu = fu;
+  }
 
-  rt(w, h, o = {}) { const t = new T.WebGLRenderTarget(w, h, { type: T.UnsignedByteType, depthBuffer: false, ...o }); for (const x of t.textures || [t.texture]) x.anisotropy = o.generateMipmaps ? 8 : 1; return t; }
+  rt(w, h, o = {}) {
+    const t = new T.WebGLRenderTarget(w, h, { type: T.UnsignedByteType, depthBuffer: false, ...o });
+    for (const x of t.textures || [t.texture]) x.anisotropy = o.generateMipmaps ? 8 : 1;
+    return t;
+  }
   // look at a scene in soft light: the lamp is moved a little for every pass, and some passes only gather the shade that falls between things
-  *look_at(scene, cam, { W, H, sun, from, soft = .16, key = 14, dome = 8, power = 4, fill = .42, fillC = '#8fa0b4', lit = null, grade = [1.15, 1.14] }) {
-    const r = this.r, tmp = this.rt(W, H, { type: T.HalfFloatType, depthBuffer: true }), acc = this.rt(W, H, { type: T.HalfFloatType }), out = this.rt(W, H), nor = this.rt(W, H, { depthBuffer: true }), R = rng(5), d = new T.Vector3(), keep = sun.color.clone(), n = key + dome, reach = sun.userData.reach || 40; r.setRenderTarget(acc); r.setClearColor(0, 1); r.clear(); scene.updateMatrixWorld();
-    for (let i = 0; i < n; i++) { const k = i < key; if (k) { const a = (i + .5) / key, q = i * 2.39996, s = Math.sqrt(a) * soft; d.set(from[0] + Math.cos(q) * s, from[1] + Math.sin(q) * s, from[2] + Math.sin(q * 1.7) * s * .5).normalize(); sun.color.copy(keep); sun.intensity = power; } else { const j = i - key, y = (j + .5) / dome, q = j * 2.39996, s = Math.sqrt(1 - y * y); d.set(Math.cos(q) * s, y * .9 + .1, Math.sin(q) * s * .7 + .3).normalize(); sun.color.set(fillC); sun.intensity = fill; }
-      sun.position.copy(sun.target.position).addScaledVector(d, reach); lit?.(k, i); cam.setViewOffset(W, H, R() - .5, R() - .5, W, H); cam.updateMatrixWorld(); r.setRenderTarget(tmp); r.setClearColor(0, 1); r.clear(); r.render(scene, cam); this.mAdd.uniforms.t.value = tmp.texture; this.mAdd.uniforms.k.value = 1 / (k ? key : dome); this.look.blit(this.mAdd, acc); yield; }
-    sun.color.copy(keep); cam.clearViewOffset(); this.mTone.uniforms.t.value = acc.texture; this.mTone.uniforms.uG.value.set(grade[0], grade[1], grade[2] ?? .45, 0); this.look.blit(this.mTone, out); this.form.uniforms.uN.value.set(cam.near, cam.userData.far || cam.far); scene.overrideMaterial = this.form; r.setRenderTarget(nor); r.setClearColor(0x8080ff, 1); r.clear(); r.render(scene, cam); scene.overrideMaterial = null; r.setClearColor(0, 1); yield;
-    const col = new Uint8Array(W * H * 4), nn = new Uint8Array(W * H * 4); r.readRenderTargetPixels(out, 0, 0, W, H, col); r.readRenderTargetPixels(nor, 0, 0, W, H, nn); r.setRenderTarget(null); tmp.dispose(); acc.dispose(); return { W, H, col, nn, tex: out, form: nor };
+  *look_at(
+    scene,
+    cam,
+    {
+      W,
+      H,
+      sun,
+      from,
+      soft = 0.16,
+      key = 14,
+      dome = 8,
+      power = 4,
+      fill = 0.42,
+      fillC = '#8fa0b4',
+      lit = null,
+      grade = [1.15, 1.14],
+    },
+  ) {
+    const r = this.r,
+      tmp = this.rt(W, H, { type: T.HalfFloatType, depthBuffer: true }),
+      acc = this.rt(W, H, { type: T.HalfFloatType }),
+      out = this.rt(W, H),
+      nor = this.rt(W, H, { depthBuffer: true }),
+      R = rng(5),
+      d = new T.Vector3(),
+      keep = sun.color.clone(),
+      n = key + dome,
+      reach = sun.userData.reach || 40;
+    r.setRenderTarget(acc);
+    r.setClearColor(0, 1);
+    r.clear();
+    scene.updateMatrixWorld();
+    for (let i = 0; i < n; i++) {
+      const k = i < key;
+      if (k) {
+        const a = (i + 0.5) / key,
+          q = i * 2.39996,
+          s = Math.sqrt(a) * soft;
+        d.set(
+          from[0] + Math.cos(q) * s,
+          from[1] + Math.sin(q) * s,
+          from[2] + Math.sin(q * 1.7) * s * 0.5,
+        ).normalize();
+        sun.color.copy(keep);
+        sun.intensity = power;
+      } else {
+        const j = i - key,
+          y = (j + 0.5) / dome,
+          q = j * 2.39996,
+          s = Math.sqrt(1 - y * y);
+        d.set(Math.cos(q) * s, y * 0.9 + 0.1, Math.sin(q) * s * 0.7 + 0.3).normalize();
+        sun.color.set(fillC);
+        sun.intensity = fill;
+      }
+      sun.position.copy(sun.target.position).addScaledVector(d, reach);
+      lit?.(k, i);
+      cam.setViewOffset(W, H, R() - 0.5, R() - 0.5, W, H);
+      cam.updateMatrixWorld();
+      r.setRenderTarget(tmp);
+      r.setClearColor(0, 1);
+      r.clear();
+      r.render(scene, cam);
+      this.mAdd.uniforms.t.value = tmp.texture;
+      this.mAdd.uniforms.k.value = 1 / (k ? key : dome);
+      this.look.blit(this.mAdd, acc);
+      yield;
+    }
+    sun.color.copy(keep);
+    cam.clearViewOffset();
+    this.mTone.uniforms.t.value = acc.texture;
+    this.mTone.uniforms.uG.value.set(grade[0], grade[1], grade[2] ?? 0.45, 0);
+    this.look.blit(this.mTone, out);
+    this.form.uniforms.uN.value.set(cam.near, cam.userData.far || cam.far);
+    scene.overrideMaterial = this.form;
+    r.setRenderTarget(nor);
+    r.setClearColor(0x8080ff, 1);
+    r.clear();
+    r.render(scene, cam);
+    scene.overrideMaterial = null;
+    r.setClearColor(0, 1);
+    yield;
+    const col = new Uint8Array(W * H * 4),
+      nn = new Uint8Array(W * H * 4);
+    r.readRenderTargetPixels(out, 0, 0, W, H, col);
+    r.readRenderTargetPixels(nor, 0, 0, W, H, nn);
+    r.setRenderTarget(null);
+    tmp.dispose();
+    acc.dispose();
+    return { W, H, col, nn, tex: out, form: nor };
   }
 
   // decide every stroke. view: which part of the painting this reference shows, in painting heights
   *decide(ref, view, layers, seed = 1, { where = null, each = null } = {}) {
-    const { W, H, col, nn } = ref, R = rng(seed * 7919), S = H / (view[3] - view[1]), lv = [], fl = []; { const a = new Float32Array(W * H * 3); for (let i = 0, j = 0; i < a.length; i += 3, j += 4) { a[i] = col[j] / 255; a[i + 1] = col[j + 1] / 255; a[i + 2] = col[j + 2] / 255; } lv.push({ w: W, h: H, a }); }
-    const down = q => { const w = q.w >> 1, h = q.h >> 1, a = new Float32Array(w * h * 3), b = q.a, s = q.w * 3; for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 3) { const i = (y * 2 * q.w + x * 2) * 3; for (let c = 0; c < 3; c++) a[o + c] = (b[i + c] + b[i + 3 + c] + b[i + s + c] + b[i + s + 3 + c]) * .25; } return { w, h, a }; };
-    while (lv.length < 7) lv.push(down(lv.at(-1))); yield; const q = lv[1], E = { w: q.w, h: q.h, a: new Float32Array(q.a.length) }, F = { w: q.w, h: q.h, a: new Float32Array(q.a.length) }, lum = (i) => q.a[i] * .35 + q.a[i + 1] * .5 + q.a[i + 2] * .15;
-    for (let y = 1; y < q.h - 1; y++) for (let x = 1; x < q.w - 1; x++) { const o = (y * q.w + x) * 3, gx = lum(o + 3) - lum(o - 3), gy = lum(o + q.w * 3) - lum(o - q.w * 3), n = (y * 2 * W + x * 2) * 4, nx = nn[n] / 127.5 - 1, ny = nn[n + 1] / 127.5 - 1; E.a[o] = gy * gy - gx * gx; E.a[o + 1] = -2 * gx * gy; E.a[o + 2] = gx * gx + gy * gy; F.a[o] = ny * ny - nx * nx; F.a[o + 1] = -2 * nx * ny; }
-    const ev = [E], fv = [F]; while (ev.length < 6) { ev.push(down(ev.at(-1))); fv.push(down(fv.at(-1))); } yield;
-    const tap = (q, x, y, o) => { const s = q.w / W; x = clamp(x * s - .5, 0, q.w - 1.01); y = clamp(y * s - .5, 0, q.h - 1.01); const i = x | 0, j = y | 0, u = x - i, v = y - j, k = (j * q.w + i) * 3, w = q.w * 3, a = q.a; for (let c = 0; c < 3; c++) o[c] = (a[k + c] * (1 - u) + a[k + 3 + c] * u) * (1 - v) + (a[k + w + c] * (1 - u) + a[k + w + 3 + c] * u) * v; return o; };
-    const e = [0, 0, 0], f = [0, 0, 0], c0 = [0, 0, 0], c1 = [0, 0, 0], c2 = [0, 0, 0], all = []; const way = (l, x, y) => { tap(ev[Math.min(5, l)], x, y, e); tap(fv[Math.min(5, l)], x, y, f); const k = Math.min(1, e[2] * 260) / (e[2] + 1e-6), t = .55 + .7 * noise(x / H * 2.3 + seed, y / H * 2.3, seed), a = e[0] * k + f[0] * .8 + Math.cos(t * 2) * .07, b = e[1] * k + f[1] * .8 + Math.sin(t * 2) * .07; return Math.atan2(b, a) / 2; };
-    let done = 0; for (const [li, L] of layers.entries()) { const r = L.r * S, l = clamp(Math.round(Math.log2(Math.max(1, r * .8))), 0, 6), g = r * L.step, list = [], nx = Math.ceil(W / g), ny = Math.ceil(H / g);
-      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = (i + R()) * g, y = (j + R()) * g; if (++done % 6000 === 0) yield; if (x >= W || y >= H) continue; if (where && !where(view[0] + x / S, view[1] + y / S)) continue; tap(lv[l], x, y, c0); if (L.thr) { tap(lv[Math.min(6, l + 2)], x, y, c1); const d = Math.abs(c0[0] - c1[0]) + Math.abs(c0[1] - c1[1]) + Math.abs(c0[2] - c1[2]); if (d < L.thr * (.6 + .8 * R())) continue; }
-        // feel along the form both ways until the colour changes
-        const pts = [[x, y]], st = r * 1.25; for (const dir of [1, -1]) { let px = x, py = y, a0 = null; for (let n = 0; n < L.len / 2; n++) { let a = way(l, px, py), dx = Math.cos(a), dy = Math.sin(a); if (a0 ? dx * a0[0] + dy * a0[1] < 0 : dir < 0) { dx = -dx; dy = -dy; } if (a0) { dx = dx * .7 + a0[0] * .3; dy = dy * .7 + a0[1] * .3; } a0 = [dx, dy]; px += dx * st; py += dy * st; if (px < -r || py < -r || px > W + r || py > H + r) break; tap(lv[l], px, py, c2); if (Math.abs(c2[0] - c0[0]) + Math.abs(c2[1] - c0[1]) + Math.abs(c2[2] - c0[2]) > (L.keep || .22)) break; dir > 0 ? pts.push([px, py]) : pts.unshift([px, py]); } }
-        if (pts.length < 2) { const a = way(l, x, y); pts.push([x + Math.cos(a) * st, y + Math.sin(a) * st]); } if (R() < .5) pts.reverse(); const m = pts.length - 1, at = t => { const k = t * m, i = Math.min(m - 1, k | 0), u = k - i; return [view[0] + mix(pts[i][0], pts[i + 1][0], u) / S, view[1] + mix(pts[i][1], pts[i + 1][1], u) / S]; }, lu = c0[0] * .35 + c0[1] * .5 + c0[2] * .15, v = 1 + (R() - .5) * .07, h = (R() - .5) * .03, wd = L.r * (.75 + .5 * R()) * (1 - .25 * smooth(.5, 0, m / L.len));
-        list.push([lu, [...at(0), ...at(1 / 3), ...at(2 / 3), ...at(1), clamp(c0[0] * v + h), clamp(c0[1] * v), clamp(c0[2] * v - h), wd, (.07 + 1.05 * smooth(.30, .86, lu)) * L.load, R(), m * 1.25, (L.a || .95) * mix(.80, 1, smooth(.1, .5, lu))]]); }
-      list.sort((a, b) => a[0] - b[0] + (R() - .5) * .12); for (const s of list) all.push(s[1]); if (each) { const o = new Float32Array(list.length * 16); list.forEach((s, i) => o.set(s[1], i * 16)); yield* each(o, li); } yield; }
-    const out = new Float32Array(all.length * 16); all.forEach((s, i) => out.set(s, i * 16)); return out;
+    const { W, H, col, nn } = ref,
+      R = rng(seed * 7919),
+      S = H / (view[3] - view[1]),
+      lv = [],
+      fl = [];
+    {
+      const a = new Float32Array(W * H * 3);
+      for (let i = 0, j = 0; i < a.length; i += 3, j += 4) {
+        a[i] = col[j] / 255;
+        a[i + 1] = col[j + 1] / 255;
+        a[i + 2] = col[j + 2] / 255;
+      }
+      lv.push({ w: W, h: H, a });
+    }
+    const down = (q) => {
+      const w = q.w >> 1,
+        h = q.h >> 1,
+        a = new Float32Array(w * h * 3),
+        b = q.a,
+        s = q.w * 3;
+      for (let y = 0, o = 0; y < h; y++)
+        for (let x = 0; x < w; x++, o += 3) {
+          const i = (y * 2 * q.w + x * 2) * 3;
+          for (let c = 0; c < 3; c++)
+            a[o + c] = (b[i + c] + b[i + 3 + c] + b[i + s + c] + b[i + s + 3 + c]) * 0.25;
+        }
+      return { w, h, a };
+    };
+    while (lv.length < 7) lv.push(down(lv.at(-1)));
+    yield;
+    const q = lv[1],
+      E = { w: q.w, h: q.h, a: new Float32Array(q.a.length) },
+      F = { w: q.w, h: q.h, a: new Float32Array(q.a.length) },
+      lum = (i) => q.a[i] * 0.35 + q.a[i + 1] * 0.5 + q.a[i + 2] * 0.15;
+    for (let y = 1; y < q.h - 1; y++)
+      for (let x = 1; x < q.w - 1; x++) {
+        const o = (y * q.w + x) * 3,
+          gx = lum(o + 3) - lum(o - 3),
+          gy = lum(o + q.w * 3) - lum(o - q.w * 3),
+          n = (y * 2 * W + x * 2) * 4,
+          nx = nn[n] / 127.5 - 1,
+          ny = nn[n + 1] / 127.5 - 1;
+        E.a[o] = gy * gy - gx * gx;
+        E.a[o + 1] = -2 * gx * gy;
+        E.a[o + 2] = gx * gx + gy * gy;
+        F.a[o] = ny * ny - nx * nx;
+        F.a[o + 1] = -2 * nx * ny;
+      }
+    const ev = [E],
+      fv = [F];
+    while (ev.length < 6) {
+      ev.push(down(ev.at(-1)));
+      fv.push(down(fv.at(-1)));
+    }
+    yield;
+    const tap = (q, x, y, o) => {
+      const s = q.w / W;
+      x = clamp(x * s - 0.5, 0, q.w - 1.01);
+      y = clamp(y * s - 0.5, 0, q.h - 1.01);
+      const i = x | 0,
+        j = y | 0,
+        u = x - i,
+        v = y - j,
+        k = (j * q.w + i) * 3,
+        w = q.w * 3,
+        a = q.a;
+      for (let c = 0; c < 3; c++)
+        o[c] =
+          (a[k + c] * (1 - u) + a[k + 3 + c] * u) * (1 - v) +
+          (a[k + w + c] * (1 - u) + a[k + w + 3 + c] * u) * v;
+      return o;
+    };
+    const e = [0, 0, 0],
+      f = [0, 0, 0],
+      c0 = [0, 0, 0],
+      c1 = [0, 0, 0],
+      c2 = [0, 0, 0],
+      all = [];
+    const way = (l, x, y) => {
+      tap(ev[Math.min(5, l)], x, y, e);
+      tap(fv[Math.min(5, l)], x, y, f);
+      const k = Math.min(1, e[2] * 260) / (e[2] + 1e-6),
+        t = 0.55 + 0.7 * noise((x / H) * 2.3 + seed, (y / H) * 2.3, seed),
+        a = e[0] * k + f[0] * 0.8 + Math.cos(t * 2) * 0.07,
+        b = e[1] * k + f[1] * 0.8 + Math.sin(t * 2) * 0.07;
+      return Math.atan2(b, a) / 2;
+    };
+    let done = 0;
+    for (const [li, L] of layers.entries()) {
+      const r = L.r * S,
+        l = clamp(Math.round(Math.log2(Math.max(1, r * 0.8))), 0, 6),
+        g = r * L.step,
+        list = [],
+        nx = Math.ceil(W / g),
+        ny = Math.ceil(H / g);
+      for (let j = 0; j < ny; j++)
+        for (let i = 0; i < nx; i++) {
+          const x = (i + R()) * g,
+            y = (j + R()) * g;
+          if (++done % 6000 === 0) yield;
+          if (x >= W || y >= H) continue;
+          if (where && !where(view[0] + x / S, view[1] + y / S)) continue;
+          tap(lv[l], x, y, c0);
+          if (L.thr) {
+            tap(lv[Math.min(6, l + 2)], x, y, c1);
+            const d = Math.abs(c0[0] - c1[0]) + Math.abs(c0[1] - c1[1]) + Math.abs(c0[2] - c1[2]);
+            if (d < L.thr * (0.6 + 0.8 * R())) continue;
+          }
+          // feel along the form both ways until the colour changes
+          const pts = [[x, y]],
+            st = r * 1.25;
+          for (const dir of [1, -1]) {
+            let px = x,
+              py = y,
+              a0 = null;
+            for (let n = 0; n < L.len / 2; n++) {
+              let a = way(l, px, py),
+                dx = Math.cos(a),
+                dy = Math.sin(a);
+              if (a0 ? dx * a0[0] + dy * a0[1] < 0 : dir < 0) {
+                dx = -dx;
+                dy = -dy;
+              }
+              if (a0) {
+                dx = dx * 0.7 + a0[0] * 0.3;
+                dy = dy * 0.7 + a0[1] * 0.3;
+              }
+              a0 = [dx, dy];
+              px += dx * st;
+              py += dy * st;
+              if (px < -r || py < -r || px > W + r || py > H + r) break;
+              tap(lv[l], px, py, c2);
+              if (
+                Math.abs(c2[0] - c0[0]) + Math.abs(c2[1] - c0[1]) + Math.abs(c2[2] - c0[2]) >
+                (L.keep || 0.22)
+              )
+                break;
+              dir > 0 ? pts.push([px, py]) : pts.unshift([px, py]);
+            }
+          }
+          if (pts.length < 2) {
+            const a = way(l, x, y);
+            pts.push([x + Math.cos(a) * st, y + Math.sin(a) * st]);
+          }
+          if (R() < 0.5) pts.reverse();
+          const m = pts.length - 1,
+            at = (t) => {
+              const k = t * m,
+                i = Math.min(m - 1, k | 0),
+                u = k - i;
+              return [
+                view[0] + mix(pts[i][0], pts[i + 1][0], u) / S,
+                view[1] + mix(pts[i][1], pts[i + 1][1], u) / S,
+              ];
+            },
+            lu = c0[0] * 0.35 + c0[1] * 0.5 + c0[2] * 0.15,
+            v = 1 + (R() - 0.5) * 0.07,
+            h = (R() - 0.5) * 0.03,
+            wd = L.r * (0.75 + 0.5 * R()) * (1 - 0.25 * smooth(0.5, 0, m / L.len));
+          list.push([
+            lu,
+            [
+              ...at(0),
+              ...at(1 / 3),
+              ...at(2 / 3),
+              ...at(1),
+              clamp(c0[0] * v + h),
+              clamp(c0[1] * v),
+              clamp(c0[2] * v - h),
+              wd,
+              (0.07 + 1.05 * smooth(0.3, 0.86, lu)) * L.load,
+              R(),
+              m * 1.25,
+              (L.a || 0.95) * mix(0.8, 1, smooth(0.1, 0.5, lu)),
+            ],
+          ]);
+        }
+      list.sort((a, b) => a[0] - b[0] + (R() - 0.5) * 0.12);
+      for (const s of list) all.push(s[1]);
+      if (each) {
+        const o = new Float32Array(list.length * 16);
+        list.forEach((s, i) => o.set(s[1], i * 16));
+        yield* each(o, li);
+      }
+      yield;
+    }
+    const out = new Float32Array(all.length * 16);
+    all.forEach((s, i) => out.set(s, i * 16));
+    return out;
   }
 
   // a sheet to paint on: what is wet, and what it looks like once it is dry
-  sheet(view, W, H, ground = [.34, .235, .15]) {
-    const wet = this.rt(W, H, { count: 2 }); wet.textures[1].type = T.HalfFloatType; const clear = this.mGround ||= new T.RawShaderMaterial({ glslVersion: '300 es', vertexShader: 'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float;uniform vec3 c;layout(location=0) out vec4 a;layout(location=1) out vec4 b;void main(){a=vec4(c,1.);b=vec4(.03,0.,0.,1.);}', uniforms: { c: { value: new T.Vector3() } }, depthTest: false, depthWrite: false }); clear.uniforms.c.value.set(...ground); this.look.blit(clear, wet); this.r.setRenderTarget(null);
-    const mip = { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter }, A = this.rt(W, H, mip), N = this.rt(W, H, mip); return { wet, A, N, W, H, view: new V4(...view), col: A.texture, nor: N.texture, n: 0 };
+  sheet(view, W, H, ground = [0.34, 0.235, 0.15]) {
+    const wet = this.rt(W, H, { count: 2 });
+    wet.textures[1].type = T.HalfFloatType;
+    const clear = (this.mGround ||= new T.RawShaderMaterial({
+      glslVersion: '300 es',
+      vertexShader: 'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:
+        'precision highp float;uniform vec3 c;layout(location=0) out vec4 a;layout(location=1) out vec4 b;void main(){a=vec4(c,1.);b=vec4(.03,0.,0.,1.);}',
+      uniforms: { c: { value: new T.Vector3() } },
+      depthTest: false,
+      depthWrite: false,
+    }));
+    clear.uniforms.c.value.set(...ground);
+    this.look.blit(clear, wet);
+    this.r.setRenderTarget(null);
+    const mip = { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter },
+      A = this.rt(W, H, mip),
+      N = this.rt(W, H, mip);
+    return { wet, A, N, W, H, view: new V4(...view), col: A.texture, nor: N.texture, n: 0 };
   }
   *put(c, strokes) {
-    const r = this.r, scene = this.bench ||= new T.Scene(), v = c.view, BATCH = 5000; let s = strokes; { const keep = [], m = .02; for (let i = 0; i < s.length; i += 16) { const x = (s[i] + s[i + 6]) / 2, y = (s[i + 1] + s[i + 7]) / 2, l = Math.abs(s[i] - s[i + 6]) + Math.abs(s[i + 1] - s[i + 7]) + s[i + 11] + m; if (x + l > v.x && x - l < v.z && y + l > v.y && y - l < v.w) keep.push(i); } if (keep.length * 16 < s.length) { const o = new Float32Array(keep.length * 16); keep.forEach((k, i) => o.set(s.subarray(k, k + 16), i * 16)); s = o; } } c.n += s.length / 16;
-    for (let k = 0; k < s.length / 16; k += BATCH) { const n = Math.min(BATCH, s.length / 16 - k), g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.rib[0], 2)); g.setIndex(this.rib[1]); const b = new T.InstancedInterleavedBuffer(s.subarray(k * 16, (k + n) * 16), 16); for (let i = 0; i < 4; i++) g.setAttribute('a' + i, new T.InterleavedBufferAttribute(b, 4, i * 4)); g.instanceCount = n; g.boundingSphere = new T.Sphere(); const m = new T.Mesh(g, this.brush); m.frustumCulled = false; scene.add(m); this.view.value.copy(v); r.setRenderTarget(c.wet); r.render(scene, this.flat); scene.remove(m); g.dispose(); r.setRenderTarget(null); yield; }
+    const r = this.r,
+      scene = (this.bench ||= new T.Scene()),
+      v = c.view,
+      BATCH = 5000;
+    let s = strokes;
+    {
+      const keep = [],
+        m = 0.02;
+      for (let i = 0; i < s.length; i += 16) {
+        const x = (s[i] + s[i + 6]) / 2,
+          y = (s[i + 1] + s[i + 7]) / 2,
+          l = Math.abs(s[i] - s[i + 6]) + Math.abs(s[i + 1] - s[i + 7]) + s[i + 11] + m;
+        if (x + l > v.x && x - l < v.z && y + l > v.y && y - l < v.w) keep.push(i);
+      }
+      if (keep.length * 16 < s.length) {
+        const o = new Float32Array(keep.length * 16);
+        keep.forEach((k, i) => o.set(s.subarray(k, k + 16), i * 16));
+        s = o;
+      }
+    }
+    c.n += s.length / 16;
+    for (let k = 0; k < s.length / 16; k += BATCH) {
+      const n = Math.min(BATCH, s.length / 16 - k),
+        g = new T.InstancedBufferGeometry();
+      g.setAttribute('position', new T.BufferAttribute(this.rib[0], 2));
+      g.setIndex(this.rib[1]);
+      const b = new T.InstancedInterleavedBuffer(s.subarray(k * 16, (k + n) * 16), 16);
+      for (let i = 0; i < 4; i++) g.setAttribute('a' + i, new T.InterleavedBufferAttribute(b, 4, i * 4));
+      g.instanceCount = n;
+      g.boundingSphere = new T.Sphere();
+      const m = new T.Mesh(g, this.brush);
+      m.frustumCulled = false;
+      scene.add(m);
+      this.view.value.copy(v);
+      r.setRenderTarget(c.wet);
+      r.render(scene, this.flat);
+      scene.remove(m);
+      g.dispose();
+      r.setRenderTarget(null);
+      yield;
+    }
   }
   // age 0: painted this morning. 1: cracked all over
-  dry(c, age = 1, done = true) { const u = this.fu; this.view.value.copy(c.view); u.tA.value = c.wet.textures[0]; u.tB.value = c.wet.textures[1]; u.uPx.value.set(1 / c.W, 1 / c.H); u.uAge.value = age; this.look.blit(this.mCol, c.A); this.look.blit(this.mNor, c.N); this.r.setRenderTarget(null); if (done) c.wet.dispose(); return c; }
+  dry(c, age = 1, done = true) {
+    const u = this.fu;
+    this.view.value.copy(c.view);
+    u.tA.value = c.wet.textures[0];
+    u.tB.value = c.wet.textures[1];
+    u.uPx.value.set(1 / c.W, 1 / c.H);
+    u.uAge.value = age;
+    this.look.blit(this.mCol, c.A);
+    this.look.blit(this.mNor, c.N);
+    this.r.setRenderTarget(null);
+    if (done) c.wet.dispose();
+    return c;
+  }
   // the first idea, before any colour: charcoal lines looking for the edges, and a little shade rubbed in
-  sketch(ref, more = null) { const { W, H } = ref, t = this.rt(W * 2, H * 2, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter }), blank = more || (() => { const d = new T.DataTexture(new Uint8Array(4), 1, 1); d.needsUpdate = true; return d; })();
-    this.look.blit(this.look.mat(`${GLSL.NOISE}uniform sampler2D tF,tC,tM;uniform vec2 uP;float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1)),f.x),f.y);}
+  sketch(ref, more = null) {
+    const { W, H } = ref,
+      t = this.rt(W * 2, H * 2, {
+        generateMipmaps: true,
+        minFilter: T.LinearMipmapLinearFilter,
+        magFilter: T.LinearFilter,
+      }),
+      blank =
+        more ||
+        (() => {
+          const d = new T.DataTexture(new Uint8Array(4), 1, 1);
+          d.needsUpdate = true;
+          return d;
+        })();
+    this.look.blit(
+      this.look.mat(
+        `${GLSL.NOISE}uniform sampler2D tF,tC,tM;uniform vec2 uP;float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1)),f.x),f.y);}
 float edge(vec2 u,float w){vec2 e=uP*w;vec4 a=texture2D(tF,u+vec2(e.x,0.)),b=texture2D(tF,u-vec2(e.x,0.)),c=texture2D(tF,u+vec2(0.,e.y)),d=texture2D(tF,u-vec2(0.,e.y));float k=length(a.xyz-b.xyz)+length(c.xyz-d.xyz)+18.*(abs(a.w-b.w)+abs(c.w-d.w));vec3 q=texture2D(tC,u+e).rgb-texture2D(tC,u-e).rgb;return smoothstep(.22,.75,k+length(q)*.5);}
-void main(){vec2 p=vUv/uP,w=vec2(n(p*.021),n(p*.021+40.))-.5,w2=vec2(n(p*.012+9.),n(p*.012+70.))-.5;float a=edge(vUv+w*uP*4.,1.3)*(.55+.75*n(p*.03+5.)),b=edge(vUv+w2*uP*22.+uP*vec2(3.,-2.),1.1)*.55*n(p*.02+3.);float l=dot(texture2D(tC,vUv+w*uP*6.).rgb,vec3(.33));vec2 h=vec2(p.x+p.y,p.x-p.y)*.7071;float ha=smoothstep(.50,.10,l)*smoothstep(.42,.62,n(vec2(h.x*.055+n(p*.01)*6.,h.y*.42)))*.62;float tooth=n(p*1.1)*.6+n(p*2.6)*.4;float c=max(max(a,b),ha);c=max(c,texture2D(tM,vUv).r*.8);c*=smoothstep(.10,.62,tooth+c*.55);gl_FragColor=vec4(clamp(c,0.,1.),0.,0.,1.);}`, { tF: { value: ref.form.texture }, tC: { value: ref.tex.texture }, tM: { value: blank }, uP: { value: new V2(1 / W, 1 / H) } }), t); this.r.setRenderTarget(null); return t.texture; }
+void main(){vec2 p=vUv/uP,w=vec2(n(p*.021),n(p*.021+40.))-.5,w2=vec2(n(p*.012+9.),n(p*.012+70.))-.5;float a=edge(vUv+w*uP*4.,1.3)*(.55+.75*n(p*.03+5.)),b=edge(vUv+w2*uP*22.+uP*vec2(3.,-2.),1.1)*.55*n(p*.02+3.);float l=dot(texture2D(tC,vUv+w*uP*6.).rgb,vec3(.33));vec2 h=vec2(p.x+p.y,p.x-p.y)*.7071;float ha=smoothstep(.50,.10,l)*smoothstep(.42,.62,n(vec2(h.x*.055+n(p*.01)*6.,h.y*.42)))*.62;float tooth=n(p*1.1)*.6+n(p*2.6)*.4;float c=max(max(a,b),ha);c=max(c,texture2D(tM,vUv).r*.8);c*=smoothstep(.10,.62,tooth+c*.55);gl_FragColor=vec4(clamp(c,0.,1.),0.,0.,1.);}`,
+        {
+          tF: { value: ref.form.texture },
+          tC: { value: ref.tex.texture },
+          tM: { value: blank },
+          uP: { value: new V2(1 / W, 1 / H) },
+        },
+      ),
+      t,
+    );
+    this.r.setRenderTarget(null);
+    return t.texture;
+  }
 }
 // how a finished picture is built up. r is the brush's half width in painting heights
-export const HAND = [{ r: .050, step: 1.0, len: 5, load: .35, keep: .5 }, { r: .027, step: .95, len: 7, load: .6, keep: .3 }, { r: .0145, step: 1.0, len: 8, load: .8, keep: .2 }, { r: .0080, step: 1.05, len: 9, load: .9, thr: .05, keep: .16 }, { r: .0044, step: 1.1, len: 10, load: 1, thr: .07, keep: .16 }, { r: .0025, step: 1.25, len: 11, load: 1.1, thr: .10, keep: .18 }];
+export const HAND = [
+  { r: 0.05, step: 1.0, len: 5, load: 0.35, keep: 0.5 },
+  { r: 0.027, step: 0.95, len: 7, load: 0.6, keep: 0.3 },
+  { r: 0.0145, step: 1.0, len: 8, load: 0.8, keep: 0.2 },
+  { r: 0.008, step: 1.05, len: 9, load: 0.9, thr: 0.05, keep: 0.16 },
+  { r: 0.0044, step: 1.1, len: 10, load: 1, thr: 0.07, keep: 0.16 },
+  { r: 0.0025, step: 1.25, len: 11, load: 1.1, thr: 0.1, keep: 0.18 },
+];
 
-export const FINE = [{ r: .0024, step: 1.15, len: 11, load: .9, thr: .05, keep: .16 }, { r: .00135, step: 1.2, len: 12, load: 1, thr: .055, keep: .15 }]; // for a close look
+export const FINE = [
+  { r: 0.0024, step: 1.15, len: 11, load: 0.9, thr: 0.05, keep: 0.16 },
+  { r: 0.00135, step: 1.2, len: 12, load: 1, thr: 0.055, keep: 0.15 },
+]; // for a close look

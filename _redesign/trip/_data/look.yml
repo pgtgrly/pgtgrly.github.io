@@ -2,3 +2,4 @@ kit: true
 theme_color: "#b9bd9f"
 og_alt: "A sunlit living room with an armchair, a low table and a plant. The name Pranav Garg stands on the back wall in fat enamelled letters, and the stripes of the wallpaper bend to follow them."
 modules: [trip, type, room, light, skin, trail, sound, words, kit/three.min, kit/look, kit/shape, kit/geo, kit/studio]
+pair: 74 # which of the game’s word pairs it shows

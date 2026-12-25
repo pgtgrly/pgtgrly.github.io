@@ -1,0 +1,16 @@
+import js from '@eslint/js';
+import globals from 'globals';
+
+export default [
+  { ignores: ['node_modules/**', '**/*.min.js'] },
+  js.configs.recommended,
+  {
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.browser, ...globals.worker, world: 'readonly', photograph: 'readonly' }, // every design puts these two on window, for taking pictures of it
+    },
+    rules: {
+      // a missing canvas or a blocked store is not worth a message, only a fallback
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
+    },
+  },
+];

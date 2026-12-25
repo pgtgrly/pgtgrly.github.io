@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#e9dcc0"
 og_alt: "A page of an illuminated book: the name Pranav Garg in painted and gilded capitals standing on a road that gets wider the further away it is, under a sky of gold leaf."
+pair: 33 # which of the game’s word pairs it shows

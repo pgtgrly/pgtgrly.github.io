@@ -2,3 +2,4 @@ kit: true
 early: js
 theme_color: "#c99c66"
 og_alt: "An excavation seen from above in low desert sun. Bones, backbones, a wide open jaw and two coiled shells lie in dark earth and spell PRANAV GARG, with white strings, a brush and a bucket around them."
+pair: 30 # which of the game’s word pairs it shows

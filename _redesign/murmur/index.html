@@ -24,7 +24,7 @@ layout: null
   </section>
   <section class="act" aria-labelledby="h-s">
     <div class="say mid"><div><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for x in t.studio.line %}<span>{{ x }}</span> {% endfor %}</p></div><div><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-bang>Set it off</button></p></div>
-      <b class="row" aria-hidden="true"></b><div><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.intro }} {{ t.studio.next.when }}.</p></div><div><p>{{ t.studio.next.line }}</p><p class="go"><a href="{{ t.studio.next.url }}">{{ t.studio.next.name }}</a></p></div></div>
+      {% if game %}<b class="row" aria-hidden="true"></b><div><h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game.when }}.</p></div><div><p>{{ game_line }}</p><p class="go"><a href="{{ game.url }}">{{ game.name }}</a></p></div>{% endif %}</div>
   </section>
   <section class="act night" aria-labelledby="h-t">
     <h2 id="h-t" class="big">Talks</h2>

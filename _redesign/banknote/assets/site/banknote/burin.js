@@ -82,4 +82,10 @@ const DISC = `in vec2 vX; out vec4 o; uniform float uRad, uT; ${LINES} void main
   a = max(a, smoothstep(1.5, .6, abs(r - R + 1.3))); a = max(a, smoothstep(1.9, .9, abs(r - out1))); o = vec4(a, g, 0., 1.); }`;
 // ---- fire: strokes thrown out from a point
 const BURST = `in vec2 vX; out vec4 o; uniform float uRad, uT, uIn, uAmt, uSeed; ${LINES} float h1(float n) { return fract(sin(n * 91.7 + uSeed * 7.1) * 4373.5); } void main() { float r = length(vX), th = atan(vX.y, vX.x) / 6.2831853 + .5; if (r > uRad) discard; float a = 0., g = 0.; for (int l = 0; l < 3; l++) { float n = float(l) * 22. + 26., i = floor(th * n), f = fract(th * n) - .5, h = h1(i + float(l) * 57.), len = uRad * (.35 + .65 * h), st = uIn * (.75 + .5 * h1(i + 9.)); float w = r * 6.2831 / n, k = (r - st) / max(len - st, 1.); if (k < 0. || k > 1.) continue; float hw = w * .42 * (1. - k) * smoothstep(0., .12, k) * (.4 + .6 * h), d = abs(f) * w; float c = clamp((hw - d) * uPx + .5, 0., 1.); if (l == 1) a = max(a, c); else g = max(g, c); } if (max(a, g) * uAmt < .02) discard; o = vec4(a * uAmt, g * uAmt, 0., max(a, g) * uAmt); }`;
-export const make = () => ({ disc: new Program(QUAD, DISC), burst: new Program(QUAD, BURST), skin: new Program(VS, FS), title: new Program(TITLE, TITLE_F), ground: new Program(WHOLE, GROUND) });
+export const make = () => ({
+  disc: new Program(QUAD, DISC),
+  burst: new Program(QUAD, BURST),
+  skin: new Program(VS, FS),
+  title: new Program(TITLE, TITLE_F),
+  ground: new Program(WHOLE, GROUND),
+});

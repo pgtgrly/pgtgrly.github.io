@@ -23,7 +23,15 @@ studio:
   line: ["Small games.", "Strange consequences."]
   about: "My studio. I make small mobile games there, and they’re free on iPhone and iPad."
   text: "Games, little experiments, and happy accidents."
-  next: word-game-pop # the file in _games/ that the studio's part of every design shows
+  # The studio's own two, who turn up in every design: a small orange robot and his robot dog. Rename them here and every design follows.
+  # Botch: a bot, from a botched (damaged) job; and in old English, to botch was to mend. Fetch brings things.
+  cast:
+    robot: Botch
+    dog: Fetch
+    line: "The robot is {robot}. The dog is {dog}."
+  # The game on show: a file in _games/. For the next one, add its file and put its name here.
+  # Leave this empty and every design goes on without a game.
+  next: word-game-pop
 
 # the words on links and buttons that every design has
 say:

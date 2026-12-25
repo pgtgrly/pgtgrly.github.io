@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#3a2417"
 og_alt: "The side of an enormous sleeping cat, filling the picture with ginger fur, with Pranav Garg combed into it."
+pair: 6 # which of the game’s word pairs it shows

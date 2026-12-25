@@ -2,3 +2,4 @@ kit: true
 early: js
 theme_color: "#3a2620"
 og_alt: "A brick wall in low sun. PRANAV GARG is sprayed across it in big slanted letters, yellow running into turquoise and blue, with red sides and a black outline, over the edges of older paint."
+pair: 69 # which of the game’s word pairs it shows

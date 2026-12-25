@@ -37,9 +37,9 @@ layout: null
   </div>
   <div class="pool" data-cast="boxfish">
     <p class="five" aria-hidden="true"><b>C</b><b>A</b><b>T</b><b>E</b><b>R</b></p>
-    <div class="copy"><h3>{{ s.next.name }}</h3>
-    <p class="lede">{{ s.next.line }}</p>
-    <p>{{ s.next.text }} {{ s.next.when }}. <a href="{{ s.next.url }}">See {{ s.next.name }}</a></p></div>
+    {% if game %}<div class="copy"><h3>{{ game.name }}</h3>
+    <p class="lede">{{ game_line }}</p>
+    <p>{{ game.text }} {{ game.when }}. <a href="{{ game.url }}">See {{ game.name }}</a></p></div>{% endif %}
   </div>
 </section>
 <section class="wall yellow" data-cast="zebra" aria-labelledby="h-blog">

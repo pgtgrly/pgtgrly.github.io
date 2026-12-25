@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#f4b4ad"
 og_alt: "A wall of split-flap cards in low sun, seen from the side, with the name Pranav Garg standing out of it in wine-red letters on pink."
+pair: 29 # which of the game’s word pairs it shows

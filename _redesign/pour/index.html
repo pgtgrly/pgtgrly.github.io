@@ -31,12 +31,12 @@ layout: null
   <div class="shop"><p class="lede">{{ s.line | join: " " }}</p>
     <p>{{ s.about }}</p>
     <p><a href="{{ s.url }}">{{ t.say.studio }}</a></p></div>
-  <div class="next"><h3>{{ s.next.name }}</h3>
-    <p class="take">{{ s.next.line }}</p>
-    <p class="go moves"><button type="button" class="cat">Take CAT</button> <button type="button" class="wait">Wait</button></p>
+  {% if game %}<div class="next"><h3>{{ game.name }}</h3>
+    <p class="take">{{ game_line }}</p>
+    <p class="go moves"><button type="button" class="cat">Take {{ game_now }}</button> <button type="button" class="wait">Wait</button></p>
     <p class="after moves" role="status"></p>
-    <p>{{ s.next.text }}</p>
-    <p>{{ s.next.when }}. <a href="{{ s.next.url }}">See {{ s.next.name }}</a></p></div></div></div>
+    <p>{{ game.text }}</p>
+    <p>{{ game.when }}. <a href="{{ game.url }}">See {{ game.name }}</a></p></div>{% endif %}</div></div>
 </div></section>
 <section class="stop" id="talks" aria-labelledby="h-talks"><div class="copy">
   {% include edge.html id="talks" %}

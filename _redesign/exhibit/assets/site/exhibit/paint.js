@@ -1,6 +1,6 @@
 // How everything is lit and coloured: low sun behind, the lamp of the case in front, a cool sky at the side, a warm floor below.
 import { gl, rng } from './gl.js';
-import { noise, fbm, clamp } from './clay.js';
+import { clamp } from './clay.js';
 
 export const LIGHT = `
 uniform vec3 uE, uSun, uSunC, uLamp, uLampC, uSkyD, uSkyC, uUp, uDown; uniform mat4 uSV, uSF; uniform sampler2DShadow tS, tH; uniform sampler3D tN; uniform sampler2DArray tW; uniform float uT, uPx, uShade; uniform sampler2D tL; uniform float uGold; uniform vec4 uText, uPt[4]; uniform vec3 uPtC[4];
@@ -40,7 +40,8 @@ void main(){ vec3 G = normalize(vN), V = normalize(uE - vP), M = normalize(vM); 
   vec3 c = sq(vC.rgb); c *= .80 + .40 * t.z; c = mix(c, c * mix(vec3(.72, .80, 1.12), vec3(1.22, 1.03, .78), t.w), k == 0 ? .35 : .55); c *= .90 + .20 * b2.z;
   Stuff m; m.col = c; m.gloss = vC.a * (k == 0 ? .8 + .5 * t.z : 1.); m.fuzz = vX.y; m.thin = vX.x; m.ao = clamp(vX.z, 0., 1.) * mix(1., .55 + .45 * t.z, k == 0 ? .3 : .75); m.soft = k == 0 ? .42 : .22; m.under = k == 0 ? pow(c, vec3(.55)) * vec3(1.25, .78, .60) : pow(c, vec3(.7));
   oC = vec4(lit(vP, N, G, V, m), 1.); }`;
-export const SHADE_V = `in vec3 aA; in vec4 aD; in uvec4 aE; uniform mat4 uVP; ${BONES} void main(){ gl_Position = uVP * vec4(bend(aA, aD, aE), 1.); }`, SHADE_F = 'out vec4 oC; void main(){ oC = vec4(1.); }';
+export const SHADE_V = `in vec3 aA; in vec4 aD; in uvec4 aE; uniform mat4 uVP; ${BONES} void main(){ gl_Position = uVP * vec4(bend(aA, aD, aE), 1.); }`,
+  SHADE_F = 'out vec4 oC; void main(){ oC = vec4(1.); }';
 
 // hairs: a ribbon each, five points, bent by weight and a little air
 export const HAIR_V = `in vec4 aA; in vec4 aB; in vec4 aC; in vec4 aD; in vec4 aE; in uvec4 aF; uniform mat4 uVP; uniform vec3 uE; uniform float uT, uPx, uWide; uniform sampler3D tN; ${BONES}
@@ -65,21 +66,90 @@ export const LID_F = `in vec3 vP, vN, vL; out vec4 oC; ${LIGHT} uniform vec3 uIr
 
 // eight small patterns that repeat: slope across, slope up, height, tint
 export function cloths() {
-  const n = 256, t = gl.createTexture(), H = [
-    (u, v, r) => .5 + .5 * (per(u, v, 24, 1) - .5) + .35 * (per(u, v, 60, 2) - .5), // skin
-    (u, v) => .30 + .35 * Math.abs(Math.sin((u + v) * Math.PI * 26)) + .55 * (per(u, v, 40, 3) - .4) + .25 * per(u, v, 11, 4), // wool
-    (u, v) => { const a = Math.abs(((u * 8) % 1) - .5) * 2, k = Math.sin((v * 34 + a * 4.2) * Math.PI * 2); return .5 + .32 * k + .30 * (per(u, v, 70, 5) - .5) - .25 * Math.max(0, 1 - Math.min(a, 1 - a) * 16); }, // herringbone
-    (u, v) => .5 + .9 * (per(u, v, 52, 6) - .5) * .7 + .3 * (per(u, v, 9, 7) - .5), // nap
-    (u, v) => { const c = u * 12, r = v * 16, x = (c % 1) - .5, s = x < 0 ? -1 : 1, q = ((r + Math.abs(x) * 1.25) % 1) - .5; return .15 + .95 * Math.max(0, 1 - (Math.pow((Math.abs(x) - .24) / .27, 2) + Math.pow(q / .56, 2))) + .16 * (per(u, v, 60, 8) - .5); }, // knit
-    (u, v) => { const a = per(u, v, 22, 9); return .35 + .6 * Math.pow(Math.abs(a - .5) * 2, .5) + .15 * per(u, v, 50, 10); }, // hide
-    (u, v) => .5 + .42 * Math.sin(u * Math.PI * 2 * 22) + .2 * (per(u, v, 60, 11) - .5), // cord
-    (u, v) => .5 + .2 * (per(u, v, 40, 12) - .5)];
-  gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 9, gl.RGBA8, n, n, H.length); const h = new Float32Array(n * n), o = new Uint8Array(n * n * 4);
-  H.forEach((f, l) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) h[y * n + x] = f(x / n, y / n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, dx = h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n], dy = h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]; o[i * 4] = clamp(.5 - dx * .7) * 255; o[i * 4 + 1] = clamp(.5 - dy * .7) * 255; o[i * 4 + 2] = clamp(h[i]) * 255; o[i * 4 + 3] = clamp(.5 + 1.6 * (per(x / n, y / n, 30, 20 + l) - .5) + .8 * (per(x / n, y / n, 6, 30 + l) - .5)) * 255; } gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, l, n, n, 1, gl.RGBA, gl.UNSIGNED_BYTE, o); });
-  gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameterf(gl.TEXTURE_2D_ARRAY, x.TEXTURE_MAX_ANISOTROPY_EXT, 4); return t;
+  const n = 256,
+    t = gl.createTexture(),
+    H = [
+      (u, v, r) => 0.5 + 0.5 * (per(u, v, 24, 1) - 0.5) + 0.35 * (per(u, v, 60, 2) - 0.5), // skin
+      (u, v) =>
+        0.3 +
+        0.35 * Math.abs(Math.sin((u + v) * Math.PI * 26)) +
+        0.55 * (per(u, v, 40, 3) - 0.4) +
+        0.25 * per(u, v, 11, 4), // wool
+      (u, v) => {
+        const a = Math.abs(((u * 8) % 1) - 0.5) * 2,
+          k = Math.sin((v * 34 + a * 4.2) * Math.PI * 2);
+        return (
+          0.5 + 0.32 * k + 0.3 * (per(u, v, 70, 5) - 0.5) - 0.25 * Math.max(0, 1 - Math.min(a, 1 - a) * 16)
+        );
+      }, // herringbone
+      (u, v) => 0.5 + 0.9 * (per(u, v, 52, 6) - 0.5) * 0.7 + 0.3 * (per(u, v, 9, 7) - 0.5), // nap
+      (u, v) => {
+        const c = u * 12,
+          r = v * 16,
+          x = (c % 1) - 0.5,
+          s = x < 0 ? -1 : 1,
+          q = ((r + Math.abs(x) * 1.25) % 1) - 0.5;
+        return (
+          0.15 +
+          0.95 * Math.max(0, 1 - (Math.pow((Math.abs(x) - 0.24) / 0.27, 2) + Math.pow(q / 0.56, 2))) +
+          0.16 * (per(u, v, 60, 8) - 0.5)
+        );
+      }, // knit
+      (u, v) => {
+        const a = per(u, v, 22, 9);
+        return 0.35 + 0.6 * Math.pow(Math.abs(a - 0.5) * 2, 0.5) + 0.15 * per(u, v, 50, 10);
+      }, // hide
+      (u, v) => 0.5 + 0.42 * Math.sin(u * Math.PI * 2 * 22) + 0.2 * (per(u, v, 60, 11) - 0.5), // cord
+      (u, v) => 0.5 + 0.2 * (per(u, v, 40, 12) - 0.5),
+    ];
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 9, gl.RGBA8, n, n, H.length);
+  const h = new Float32Array(n * n),
+    o = new Uint8Array(n * n * 4);
+  H.forEach((f, l) => {
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) h[y * n + x] = f(x / n, y / n);
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const i = y * n + x,
+          dx = h[y * n + ((x + 1) % n)] - h[y * n + ((x + n - 1) % n)],
+          dy = h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x];
+        o[i * 4] = clamp(0.5 - dx * 0.7) * 255;
+        o[i * 4 + 1] = clamp(0.5 - dy * 0.7) * 255;
+        o[i * 4 + 2] = clamp(h[i]) * 255;
+        o[i * 4 + 3] =
+          clamp(
+            0.5 + 1.6 * (per(x / n, y / n, 30, 20 + l) - 0.5) + 0.8 * (per(x / n, y / n, 6, 30 + l) - 0.5),
+          ) * 255;
+      }
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, l, n, n, 1, gl.RGBA, gl.UNSIGNED_BYTE, o);
+  });
+  gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  const x = gl.getExtension('EXT_texture_filter_anisotropic');
+  if (x) gl.texParameterf(gl.TEXTURE_2D_ARRAY, x.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+  return t;
 }
-const tables = {}; function per(u, v, n, seed) { // noise that repeats every whole number
-  const T = tables[n + '.' + seed] ||= (() => { const r = rng(seed * 977 + n), a = new Float32Array(n * n); for (let i = 0; i < a.length; i++) a[i] = r(); return a; })(); let x = u * n, y = v * n; const i = Math.floor(x), j = Math.floor(y); x -= i; y -= j; x = x * x * (3 - 2 * x); y = y * y * (3 - 2 * y); const g = (a, b) => T[(b % n) * n + a % n], p = g(i, j) + (g(i + 1, j) - g(i, j)) * x, q = g(i, j + 1) + (g(i + 1, j + 1) - g(i, j + 1)) * x; return p + (q - p) * y;
+const tables = {};
+function per(u, v, n, seed) {
+  // noise that repeats every whole number
+  const T = (tables[n + '.' + seed] ||= (() => {
+    const r = rng(seed * 977 + n),
+      a = new Float32Array(n * n);
+    for (let i = 0; i < a.length; i++) a[i] = r();
+    return a;
+  })());
+  let x = u * n,
+    y = v * n;
+  const i = Math.floor(x),
+    j = Math.floor(y);
+  x -= i;
+  y -= j;
+  x = x * x * (3 - 2 * x);
+  y = y * y * (3 - 2 * y);
+  const g = (a, b) => T[(b % n) * n + (a % n)],
+    p = g(i, j) + (g(i + 1, j) - g(i, j)) * x,
+    q = g(i, j + 1) + (g(i + 1, j + 1) - g(i, j + 1)) * x;
+  return p + (q - p) * y;
 }
 
 // after the picture: the paint itself. Each spot takes the calmest of eight wedges round it, stretched along the form

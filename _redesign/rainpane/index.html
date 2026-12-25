@@ -25,8 +25,8 @@ layout: null
   <section class="part long" data-part="2" id="studio" aria-labelledby="h2"><div class="glass">
     <h2 class="write" id="h2" data-write="{{ site.data.things.studio.name | replace: 'CronJob ', '|CronJob|' }}">{{ t.studio.name }}</h2><div class="doodle" data-doodle="hole"></div>
     <div class="note" data-text><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p>
-      <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} <span class="when">{{ t.studio.next.when }}.</span></p>
-      <p class="tools"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <a href="{{ t.studio.next.url }}">See the game</a> <button type="button" data-boom>Touch the sign</button></p></div>
+      {% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }} <span class="when">{{ game.when }}.</span></p>
+      <p class="tools"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <a href="{{ game.url }}">See the game</a> <button type="button" data-boom>Touch the sign</button></p>{% endif %}</div>
   </div></section>
   <section class="part right" data-part="3" id="talks" aria-labelledby="h3"><div class="glass">
     <h2 class="write" id="h3" data-write="TALKS">Talks</h2><div class="doodle" data-doodle="mic"></div>

@@ -1,6 +1,7 @@
 // The room. It is worked out once, by following rays through solid shapes, and what is kept is not a picture but how much of
 // each light reaches every spot: the television, the lamp, the street outside. So the room can answer the programme every frame.
-export const VERT = '#version 300 es\nin vec2 p;uniform vec4 uBox;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(mix(uBox.xy,uBox.zw,uv)*2.-1.,0.,1.);}';
+export const VERT =
+  '#version 300 es\nin vec2 p;uniform vec4 uBox;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(mix(uBox.xy,uBox.zw,uv)*2.-1.,0.,1.);}';
 export const HEAD = `#version 300 es
 precision highp float;precision highp int;in vec2 uv;
 #define PI 3.14159265
@@ -20,7 +21,11 @@ float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h
 const CAM = `uniform vec2 uR,uC;uniform float uK,uD;uniform vec2 uEye;
 vec3 eye(){return vec3(uEye,uD);}vec3 ray(vec2 px){return normalize(vec3((px.x-uC.x)/uK,-(px.y-uC.y)/uK,0.)-eye());}
 `;
-export const BAKE = HEAD + SOLID + CAM + `
+export const BAKE =
+  HEAD +
+  SOLID +
+  CAM +
+  `
 uniform float uSeed,uPh;uniform vec4 uArea;uniform vec4 uRem;uniform vec4 uKeys[15];
 layout(location=0)out vec4 oA;layout(location=1)out vec4 oB;layout(location=2)out vec4 oC;layout(location=3)out vec4 oD;
 const vec3 WL=vec3(-.572,.436,.695);const vec3 LAMP=vec3(.655,.035,-.37);
@@ -80,7 +85,10 @@ void main(){vec2 px=mix(uArea.xy,uArea.zw,uv);vec3 ro=eye(),rd=ray(px),p;float t
  oA=vec4(al,em);oB=vec4(tl,bounce,lm);oC=vec4(win,wv,0.);oD=rf;}`;
 
 // the picture tube, and the room by the light of it
-export const LOOK = HEAD + CAM + `
+export const LOOK =
+  HEAD +
+  CAM +
+  `
 out vec4 o;uniform sampler2D tA,tB,tC,tD,tV;uniform float uT,uDpr,uOn,uLamp,uShake,uGauss,uStill,uFlash;uniform vec4 uScr;uniform float uRain;
 float rain(vec2 w){vec2 g=w*vec2(26.,8.);g.x+=.4*vn(w*vec2(9.,14.));float i=floor(g.x),s=h1(i*1.7),y=w.y*(1.2+s)+uT*(.10+.22*s)*(1.+.5*sin(uT*.6+i));float d=smoothstep(.72,.98,vn(vec2(i*7.3,y*7.)))*smoothstep(.5,.1,abs(fract(g.x)-.5));float drops=smoothstep(.70,.86,vn(w*95.+vec2(0.,floor(uT*.7)*.0)));return .78+.5*d-.32*drops*(.6+.4*vn(w*40.+uT*.2))+.16*vn(w*vec2(14.,5.)+vec2(0.,uT*.7));}
 vec3 V(vec2 u,float l){return textureLod(tV,clamp(u,.004,.996),l).rgb;}
@@ -105,7 +113,11 @@ void main(){vec2 fc=gl_FragCoord.xy,px=vec2(fc.x,uR.y*uDpr-fc.y)/uDpr;vec2 u=vec
  k*=1.-.55*smoothstep(.45,1.15,length((px/uR-vec2(uC.x/uR.x*.5+.25,.46))*vec2(1.12,1.)));k*=1.55;k=(k*(2.51*k+.03))/(k*(2.43*k+.59)+.14);k=pow(clamp(k,0.,1.),vec3(1./2.2));k+=(h2(fc+fract(uT*7.)*113.*(1.-uStill))-.5)*(.034-.018*C.w);o=vec4(k,1.);}`;
 
 // the cat, alive: worked out again every frame, in its own small window
-export const CAT = HEAD + SOLID + CAM + `
+export const CAT =
+  HEAD +
+  SOLID +
+  CAM +
+  `
 out vec4 o;uniform sampler2D tV;uniform float uT,uDpr,uOn,uLamp,uWag,uLookX,uLookY,uBlink,uFear,uSleep,uRain;uniform vec4 uArea;
 vec3 lin(vec3 c){return c*c*(c*.3+.7);}const vec3 O=vec3(.185,.288,-.13);
 vec3 hd(vec3 p){vec3 q=p-O-vec3(-.088,.098+.012*uFear-.026*uSleep,.050);q.xz=rot(uLookX*.55)*q.xz;q.yz=rot(-uLookY*.4-.10-.25*uSleep)*q.yz;q.xy=rot(.07*sin(uT*.31)*(1.-uSleep))*q.xy;return q;}

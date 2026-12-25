@@ -25,9 +25,83 @@ float shape(vec2 q){ float k=vB.x,id=vB.z; q=rot(vB.y)*q; cov=1.; ss=.2; ro=.5; 
 void main(){ float R=vA.w,e=.045,h=shape(vQ),v=cov; vec3 cc=c; float r=ro,s=ss; if(v<.5) discard; float a=shape(vQ+vec2(e,0.)); if(cov<.5) a=0.; float b=shape(vQ-vec2(e,0.)); if(cov<.5) b=0.; float d=shape(vQ+vec2(0.,e)); if(cov<.5) d=0.; float f=shape(vQ-vec2(0.,e)); if(cov<.5) f=0.; vec2 g=vec2(a-b,d-f)/(2.*e); g*=min(1.,2.6/max(.001,length(g))); cc=mix(cc,vec3(.012,.010,.009),vB.w); oC=vec4(sqrt(clamp(cc,0.,1.)),1.); oG=vec4(g,vA.z+h*R,1.); oM=vec4(r,0.,s,1.); }`;
 export const KIND = { popcorn: 0, kernel: 1, salt: 2, pepper: 3, crumb: 4, leaf: 5, burnt: 6, berry: 7 };
 export class Bits {
-  constructor(max = 260) { this.list = []; this.max = max; this.p = new Program(V, F); this.vao = gl.createVertexArray(); this.buf = gl.createBuffer(); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); }
-  add(kind, x, y, z, r, v = [0, 0, 0], more = {}) { const b = { kind, x, y, z, r, v, a: Math.random() * 6.3, w: (Math.random() - .5) * 9, id: Math.floor(Math.random() * 97), burn: 0, down: false, ...more }; this.list.push(b); if (this.list.length > this.max) this.list.shift(); return b; }
+  constructor(max = 260) {
+    this.list = [];
+    this.max = max;
+    this.p = new Program(V, F);
+    this.vao = gl.createVertexArray();
+    this.buf = gl.createBuffer();
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    for (let i = 0; i < 2; i++) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16);
+      gl.vertexAttribDivisor(i, 1);
+    }
+    gl.bindVertexArray(null);
+  }
+  add(kind, x, y, z, r, v = [0, 0, 0], more = {}) {
+    const b = {
+      kind,
+      x,
+      y,
+      z,
+      r,
+      v,
+      a: Math.random() * 6.3,
+      w: (Math.random() - 0.5) * 9,
+      id: Math.floor(Math.random() * 97),
+      burn: 0,
+      down: false,
+      ...more,
+    };
+    this.list.push(b);
+    if (this.list.length > this.max) this.list.shift();
+    return b;
+  }
   // floor(x, y, bit) says how high the ground is there; hit(bit, speed) hears about landings and may take the bit away
-  run(dt, floor, hit) { let n = 0; for (const b of this.list) { if (!b.down) { b.v[2] -= 260 * dt * (b.slow || 1); b.x += b.v[0] * dt; b.y += b.v[1] * dt; b.z += b.v[2] * dt; b.a += b.w * dt; if (b.z > 10.4) { b.z = 10.4; b.v[2] = Math.min(b.v[2], 0); } const f = floor(b.x, b.y, b); if (b.z <= f && b.v[2] < 0) { const s = -b.v[2]; b.z = f; if (hit && hit(b, s) === false) continue; if (s < 26) { b.down = true; b.v = [0, 0, 0]; } else { b.v[2] = s * .34; b.v[0] *= .55; b.v[1] *= .55; b.w *= .5; } } } this.list[n++] = b; } this.list.length = n; }
-  draw(view, off = [0, 0]) { if (!this.list.length) return; const s = this.list.slice().sort((a, b) => a.z - b.z), f = new Float32Array(s.length * 8); s.forEach((b, i) => f.set([b.x, b.y, b.z, b.r, b.kind, b.a, b.id, b.burn], i * 8)); this.p.use({ uView: view, uOff: off }); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferData(gl.ARRAY_BUFFER, f, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.length); }
+  run(dt, floor, hit) {
+    let n = 0;
+    for (const b of this.list) {
+      if (!b.down) {
+        b.v[2] -= 260 * dt * (b.slow || 1);
+        b.x += b.v[0] * dt;
+        b.y += b.v[1] * dt;
+        b.z += b.v[2] * dt;
+        b.a += b.w * dt;
+        if (b.z > 10.4) {
+          b.z = 10.4;
+          b.v[2] = Math.min(b.v[2], 0);
+        }
+        const f = floor(b.x, b.y, b);
+        if (b.z <= f && b.v[2] < 0) {
+          const s = -b.v[2];
+          b.z = f;
+          if (hit && hit(b, s) === false) continue;
+          if (s < 26) {
+            b.down = true;
+            b.v = [0, 0, 0];
+          } else {
+            b.v[2] = s * 0.34;
+            b.v[0] *= 0.55;
+            b.v[1] *= 0.55;
+            b.w *= 0.5;
+          }
+        }
+      }
+      this.list[n++] = b;
+    }
+    this.list.length = n;
+  }
+  draw(view, off = [0, 0]) {
+    if (!this.list.length) return;
+    const s = this.list.slice().sort((a, b) => a.z - b.z),
+      f = new Float32Array(s.length * 8);
+    s.forEach((b, i) => f.set([b.x, b.y, b.z, b.r, b.kind, b.a, b.id, b.burn], i * 8));
+    this.p.use({ uView: view, uOff: off });
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    gl.bufferData(gl.ARRAY_BUFFER, f, gl.DYNAMIC_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.length);
+  }
 }

@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#f6c62f"
 og_alt: "Rows of dark discs on yellow paper, some with bites taken out. Between them you can read Pranav Garg, although no letter is drawn."
+pair: 76 # which of the game’s word pairs it shows

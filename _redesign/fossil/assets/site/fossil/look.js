@@ -1,6 +1,6 @@
 // How it is seen: straight down, in low sun. Finds are drawn into two pictures (height and direction, then colour), and one shader lights ground and finds together.
 import * as T from '../kit/three.min.js';
-import { NS, NT, NOISE, HASH, LAND, flat } from './ground.js';
+import { NOISE, HASH, LAND, flat } from './ground.js';
 
 const N3 = `float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}float f3(vec3 p){return n3(p)*.55+n3(p*2.1+3.)*.28+n3(p*4.3+9.)*.17;}`;
 const VERT = `attribute vec3 aM;varying vec3 vC,vN,vM,vO,vW;uniform vec2 uBend;void main(){mat4 m=modelMatrix;
@@ -10,7 +10,13 @@ m=m*instanceMatrix;
 vec3 q=position;vC=color;vM=aM;float s=length(m[0].xyz)*.5+length(m[1].xyz)*.5;vO=position*s;vec4 w=m*vec4(q,1.);if(aM.x>4.5&&aM.x<5.5){float t=1.-clamp(position.y/60.,0.,1.);w.xy+=uBend*t*t;}vW=w.xyz;vN=normalize(transpose(inverse(mat3(m)))*normal);`;
 // finds, tools and creatures
 export function skin(u, above = 0) {
-  return new T.ShaderMaterial({ glslVersion: '300 es', vertexColors: true, side: T.DoubleSide, uniforms: { ...u, uAbove: { value: above } }, vertexShader: VERT + 'gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;varying vec3 vC,vN,vM,vO,vW;uniform float uAbove,uT;${N3}
+  return new T.ShaderMaterial({
+    glslVersion: '300 es',
+    vertexColors: true,
+    side: T.DoubleSide,
+    uniforms: { ...u, uAbove: { value: above } },
+    vertexShader: VERT + 'gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;varying vec3 vC,vN,vM,vO,vW;uniform float uAbove,uT;${N3}
 vec3 bump(vec3 N,float h){vec3 a=dFdx(vW),b=dFdy(vW);vec3 r1=cross(b,N),r2=cross(N,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*N-g);}
 void main(){vec3 c=vC,N=normalize(vN);if(N.z<0.)N=-N;float k=floor(vM.x+.5),gl=vM.y,h=0.;vec3 o=vO;
 if(k==1.){float a=f3(o*.035+3.),b=f3(o*.19),w=n3(o*vec3(.12,.028,.12)+5.),cr=smoothstep(.022,.0,abs(w-.5))*smoothstep(.5,.72,n3(o*.03+1.));float pit=smoothstep(.62,.8,n3(o*.55+2.));c=mix(c,c*vec3(.60,.42,.25),smoothstep(.42,.72,a)*.85);c=mix(c,c*vec3(1.1,1.08,1.05),smoothstep(.5,.3,a)*.6);c*=.74+.5*b;c*=1.-.62*cr;c*=1.-.32*pit;h=b*1.7-cr*1.3-pit*.8;}
@@ -25,19 +31,47 @@ else if(k==9.){float f=n3(vec3(o.x*1.6,o.y*.06,o.z*1.6));c*=.8+.35*f;c=mix(c,vec
 else if(k==10.){float a=n3(o*vec3(.9,.9,.5));c*=.8+.3*a;c*=.75+.5*f3(o*.035);h=a*.5;}
 else if(k==11.){float a=f3(o*.09);c*=.6+.9*a;h=a*.7;}
 else if(k==12.){c*=.85+.3*n3(o*.3);}
-if(h!=0.)N=bump(N,h);if(N.z<0.02)N=normalize(vec3(N.xy,.02));o0=vec4(vW.z,N.xy,1.+uAbove+min(.45,vM.z*.45));o1=vec4(sqrt(clamp(c,0.,1.)),gl);}` });
+if(h!=0.)N=bump(N,h);if(N.z<0.02)N=normalize(vec3(N.xy,.02));o0=vec4(vW.z,N.xy,1.+uAbove+min(.45,vM.z*.45));o1=vec4(sqrt(clamp(c,0.,1.)),gl);}`,
+  });
 }
-export const tall = u => new T.ShaderMaterial({ vertexColors: true, side: T.DoubleSide, uniforms: u, vertexShader: VERT + 'gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying vec3 vW;void main(){gl_FragColor=vec4(vW.z,0.,0.,1.);}' });
+export const tall = (u) =>
+  new T.ShaderMaterial({
+    vertexColors: true,
+    side: T.DoubleSide,
+    uniforms: u,
+    vertexShader: VERT + 'gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: 'varying vec3 vW;void main(){gl_FragColor=vec4(vW.z,0.,0.,1.);}',
+  });
 // the same things squashed along the sunlight onto the ground
-export const cast = u => new T.ShaderMaterial({ vertexColors: true, side: T.DoubleSide, uniforms: u, vertexShader: 'uniform vec3 uSun;varying float vH;' + VERT + 'vH=w.z;w.xy-=uSun.xy/uSun.z*w.z;w.z=0.;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying float vH;void main(){gl_FragColor=vec4(1.,vH/200.,0.,1.);}' });
+export const cast = (u) =>
+  new T.ShaderMaterial({
+    vertexColors: true,
+    side: T.DoubleSide,
+    uniforms: u,
+    vertexShader:
+      'uniform vec3 uSun;varying float vH;' +
+      VERT +
+      'vH=w.z;w.xy-=uSun.xy/uSun.z*w.z;w.z=0.;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: 'varying float vH;void main(){gl_FragColor=vec4(1.,vH/200.,0.,1.);}',
+  });
 
 const VIEW = `uniform sampler2D uS,uB;uniform vec2 uView;uniform float uBase;vec2 pv(vec2 v){return vec2(v.x*uPage.x,uView.x+(1.-v.y)*uView.y);}vec2 tu(vec2 p){return vec2(p.x,uPage.y-p.y)/uPage;}`;
-export const heights = u => flat(`${LAND}${VIEW}void main(){vec2 p=pv(v),t=tu(p);vec4 s=texture2D(uS,t);gl_FragColor=vec4(s.r+s.g+texture2D(uB,t).r+lev(p.y)-uBase,0.,0.,1.);}`, u);
+export const heights = (u) =>
+  flat(
+    `${LAND}${VIEW}void main(){vec2 p=pv(v),t=tu(p);vec4 s=texture2D(uS,t);gl_FragColor=vec4(s.r+s.g+texture2D(uB,t).r+lev(p.y)-uBase,0.,0.,1.);}`,
+    u,
+  );
 // how much sun and how much sky gets to each place, at half the size
-export const reach = (u, steps) => flat(`uniform sampler2D uH,uMask;uniform vec3 uSun;uniform vec2 uView;uniform vec2 uPage;${HASH}
+export const reach = (u, steps) =>
+  flat(
+    `uniform sampler2D uH,uMask;uniform vec3 uSun;uniform vec2 uView;uniform vec2 uPage;${HASH}
 float shade(vec2 w,float h,float j){vec2 d=normalize(uSun.xy)/vec2(uPage.x,uView.y);float tn=uSun.z/length(uSun.xy),t=1.6+j*1.6,o=0.;for(int i=0;i<${steps};i++){float H=textureLod(uH,w+d*t,min(2.,t*.02)).r;o=max(o,(H-h-t*tn)/(1.4+t*.085));t*=1.38;}return 1.-clamp(o,0.,1.);}
-void main(){float h=textureLod(uH,v,0.).r,j=h1(floor(gl_FragCoord.xy)+3.),sun=shade(v,h+.5,j),mk=0.;for(int i=0;i<4;i++){float a=float(i)*1.57+j*6.,r=1.4+float(i)*1.;mk+=texture2D(uMask,v+vec2(cos(a),sin(a))*r/vec2(uPage.x,uView.y)).r;}float a1=textureLod(uH,v,2.6).r,a2=textureLod(uH,v,4.6).r;gl_FragColor=vec4(sun,1.-.92*mk/4.,a1/64.+.5,a2/64.+.5);}`, u);
-export const light = u => flat(`
+void main(){float h=textureLod(uH,v,0.).r,j=h1(floor(gl_FragCoord.xy)+3.),sun=shade(v,h+.5,j),mk=0.;for(int i=0;i<4;i++){float a=float(i)*1.57+j*6.,r=1.4+float(i)*1.;mk+=texture2D(uMask,v+vec2(cos(a),sin(a))*r/vec2(uPage.x,uView.y)).r;}float a1=textureLod(uH,v,2.6).r,a2=textureLod(uH,v,4.6).r;gl_FragColor=vec4(sun,1.-.92*mk/4.,a1/64.+.5,a2/64.+.5);}`,
+    u,
+  );
+export const light = (u) =>
+  flat(
+    `
 uniform sampler2D uG0,uG1,uReach;uniform vec3 uSun,uSunC;uniform vec3 cSand[3],cEarth[3],cRock[3];uniform vec3 uSlab;uniform vec4 uGrid,uNear[2];uniform vec2 uPix,uTop;uniform ivec2 uTags;uniform float uT,uFlash;uniform vec4 uBoom;${NOISE}${LAND}${VIEW}
 float k1,k2;float past(vec4 s,vec2 p){return s.y>0.?smoothstep(-1.,1.,p.y-s.x+sin(p.x*.013+s.x)*3.):0.;}vec3 pal(vec3 c[3]){return mix(mix(c[0],c[1],k1),c[2],k2);}float low(float y){return uTop.x-(uNear[0].y>0.?uNear[0].y*smoothstep(-uNear[0].z,uNear[0].z,y-uNear[0].x):0.)-(uNear[1].y>0.?uNear[1].y*smoothstep(-uNear[1].z,uNear[1].z,y-uNear[1].x):0.);}
 vec4 stones(vec2 p,float sz,float dens,out float drop){vec4 o=vec4(0.);drop=1.;vec2 c=floor(p/sz-.5),L=normalize(uSun.xy)*vec2(1.,-1.);for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec2 g=c+vec2(i,j);vec3 r=vec3(h2(g),h1(g+17.));if(r.z>dens)continue;vec2 d=p-(g+.2+.6*r.xy)*sz;float R=sz*(.05+.17*r.z*r.z/(dens*dens)),a=r.x*6.28;vec2 q=vec2(d.x*cos(a)+d.y*sin(a),(-d.x*sin(a)+d.y*cos(a))*1.35);R*=1.+.24*(vn(q/R*1.3+g)-.5);float l=length(q)/R;if(l<1.){float z=sqrt(1.-l*l);o=vec4(d/R*vec2(1.,-1.),z,.55+.45*r.y);}vec2 s=d+L*R*1.1;drop=min(drop,mix(.35,1.,smoothstep(.55,1.25,length(s)/R)));}return o;}
@@ -69,14 +103,105 @@ vec3 c=mix(mix(cr3,ce,me),cs,ms);vec2 mn=mix(mix(mr,me2,me),mg,ms);float drop,gl
 col=lit(c,N,gl,sun,ao,1.);float sp=h1(floor(p*uPix)+71.);col+=uSunC*sun*step(.9975,sp)*(.5+.5*sin(uT*1.5+sp*4e4))*.55*ms;}
 if(ti>=0&&td>0.&&td<7.&&!above)col*=mix(.62,1.,smoothstep(0.,6.,td));
 if(uFlash>.004){float d=length(p-uBoom.xy);col+=vec3(1.,.55,.2)*uFlash*exp(-d*d/(uBoom.z*uBoom.z))*3.;}
-col=col*(1.+col*.10)/(1.+col*.66);col=pow(max(col*1.1,0.),vec3(1./2.2));col=mix(col,col*col*(3.-2.*col),.38);gl_FragColor=vec4(col,alpha);}`, u);
+col=col*(1.+col*.10)/(1.+col*.66);col=pow(max(col*1.1,0.),vec3(1./2.2));col=mix(col,col*col*(3.-2.*col),.38);gl_FragColor=vec4(col,alpha);}`,
+    u,
+  );
 
 // grains and puffs of dust in the air
 export class Dust {
   constructor(u, n = 1500) {
-    this.n = n; this.k = 0; this.P = new Float32Array(n * 3); this.V = new Float32Array(n * 3); this.L = new Float32Array(n * 2); this.A = new Float32Array(n * 4); this.C = new Float32Array(n * 3); const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.a = new T.InstancedBufferAttribute(this.A, 4).setUsage(T.DynamicDrawUsage); this.c = new T.InstancedBufferAttribute(this.C, 3).setUsage(T.DynamicDrawUsage); this.q = new T.InstancedBufferAttribute(new Float32Array(n * 2), 2).setUsage(T.DynamicDrawUsage); g.setAttribute('a', this.a); g.setAttribute('c', this.c); g.setAttribute('q', this.q); g.instanceCount = 0;
-    this.mesh = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: u, vertexShader: 'attribute vec4 a;attribute vec3 c;attribute vec2 q;varying vec2 v;varying vec3 vC;varying vec2 vQ;varying float vI;void main(){v=position.xy;vI=mod(float(gl_InstanceID),97.);vC=c;vQ=q;gl_Position=projectionMatrix*viewMatrix*vec4(a.xy+position.xy*a.w,0.,1.);}', fragmentShader: `varying vec2 v,vQ;varying vec3 vC;varying float vI;uniform float uT;${NOISE}void main(){float r=length(v);if(r>1.)discard;if(vQ.y>.5){float n=fb(v*1.3+vI*3.7),n2=fb(v*.6+vI*5.1);float a=smoothstep(1.,.45,r)*smoothstep(.95,0.,r+(n2-.47)*1.9+(n-.47)*.8)*vQ.x*(.2+1.2*n);vec3 c=pow(vC*1.02,vec3(1./2.2));gl_FragColor=vec4(c*a,a);}else{float l=.55+.6*clamp(dot(normalize(vec3(v,sqrt(max(0.,1.-r*r)))),vec3(-.5,.55,.65)),0.,1.);float a=smoothstep(1.,.7,r)*vQ.x;gl_FragColor=vec4(pow(vC*l,vec3(1./2.2))*a,a);}}` })); this.mesh.frustumCulled = false; this.alive = 0;
+    this.n = n;
+    this.k = 0;
+    this.P = new Float32Array(n * 3);
+    this.V = new Float32Array(n * 3);
+    this.L = new Float32Array(n * 2);
+    this.A = new Float32Array(n * 4);
+    this.C = new Float32Array(n * 3);
+    const g = new T.InstancedBufferGeometry();
+    g.setAttribute(
+      'position',
+      new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3),
+    );
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    this.a = new T.InstancedBufferAttribute(this.A, 4).setUsage(T.DynamicDrawUsage);
+    this.c = new T.InstancedBufferAttribute(this.C, 3).setUsage(T.DynamicDrawUsage);
+    this.q = new T.InstancedBufferAttribute(new Float32Array(n * 2), 2).setUsage(T.DynamicDrawUsage);
+    g.setAttribute('a', this.a);
+    g.setAttribute('c', this.c);
+    g.setAttribute('q', this.q);
+    g.instanceCount = 0;
+    this.mesh = new T.Mesh(
+      g,
+      new T.ShaderMaterial({
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        blending: T.CustomBlending,
+        blendSrc: T.OneFactor,
+        blendDst: T.OneMinusSrcAlphaFactor,
+        uniforms: u,
+        vertexShader:
+          'attribute vec4 a;attribute vec3 c;attribute vec2 q;varying vec2 v;varying vec3 vC;varying vec2 vQ;varying float vI;void main(){v=position.xy;vI=mod(float(gl_InstanceID),97.);vC=c;vQ=q;gl_Position=projectionMatrix*viewMatrix*vec4(a.xy+position.xy*a.w,0.,1.);}',
+        fragmentShader: `varying vec2 v,vQ;varying vec3 vC;varying float vI;uniform float uT;${NOISE}void main(){float r=length(v);if(r>1.)discard;if(vQ.y>.5){float n=fb(v*1.3+vI*3.7),n2=fb(v*.6+vI*5.1);float a=smoothstep(1.,.45,r)*smoothstep(.95,0.,r+(n2-.47)*1.9+(n-.47)*.8)*vQ.x*(.2+1.2*n);vec3 c=pow(vC*1.02,vec3(1./2.2));gl_FragColor=vec4(c*a,a);}else{float l=.55+.6*clamp(dot(normalize(vec3(v,sqrt(max(0.,1.-r*r)))),vec3(-.5,.55,.65)),0.,1.);float a=smoothstep(1.,.7,r)*vQ.x;gl_FragColor=vec4(pow(vC*l,vec3(1./2.2))*a,a);}}`,
+      }),
+    );
+    this.mesh.frustumCulled = false;
+    this.alive = 0;
   }
-  add(x, y, z, vx, vy, vz, size, life, c, puff = 0) { const i = this.k++ % this.n, P = this.P, V = this.V; P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; V[i * 3] = vx; V[i * 3 + 1] = vy; V[i * 3 + 2] = vz; this.L[i * 2] = life; this.L[i * 2 + 1] = life; this.A[i * 4 + 3] = size; this.C.set(c, i * 3); this.q.array[i * 2 + 1] = puff; this.c.needsUpdate = true; this.alive = Math.max(this.alive, life); }
-  step(dt, up = 1) { if (this.alive <= 0) { this.mesh.visible = false; return; } this.alive -= dt; this.mesh.visible = true; const { P, V, L, A, q } = this, n = Math.min(this.k, this.n); for (let i = 0; i < n; i++) { const l = L[i * 2]; if (l <= 0) { q.array[i * 2] = 0; continue; } const puff = q.array[i * 2 + 1] > .5, a = i * 3; L[i * 2] -= dt; const dr = Math.exp(-dt * (puff ? 2.2 : .7)); V[a] = V[a] * dr + (puff ? 16 * dt : 0); V[a + 1] *= dr; V[a + 2] = V[a + 2] * dr - (puff ? 0 : 620 * dt * up); for (let j = 0; j < 3; j++) P[a + j] += V[a + j] * dt; if (!puff && P[a + 2] < 0 && up > 0) { P[a + 2] = 0; V[a] = V[a + 1] = V[a + 2] = 0; L[i * 2] = Math.min(L[i * 2], .25); } if (puff) A[i * 4 + 3] += dt * 30; A[i * 4] = P[a]; A[i * 4 + 1] = P[a + 1] + P[a + 2] * .12; A[i * 4 + 2] = P[a + 2]; const t = 1 - l / L[i * 2 + 1]; q.array[i * 2] = puff ? .34 * Math.min(1, t * 6) * (1 - t) ** 1.3 : Math.min(1, l * 5); } this.mesh.geometry.instanceCount = n; this.a.needsUpdate = q.needsUpdate = true; }
+  add(x, y, z, vx, vy, vz, size, life, c, puff = 0) {
+    const i = this.k++ % this.n,
+      P = this.P,
+      V = this.V;
+    P[i * 3] = x;
+    P[i * 3 + 1] = y;
+    P[i * 3 + 2] = z;
+    V[i * 3] = vx;
+    V[i * 3 + 1] = vy;
+    V[i * 3 + 2] = vz;
+    this.L[i * 2] = life;
+    this.L[i * 2 + 1] = life;
+    this.A[i * 4 + 3] = size;
+    this.C.set(c, i * 3);
+    this.q.array[i * 2 + 1] = puff;
+    this.c.needsUpdate = true;
+    this.alive = Math.max(this.alive, life);
+  }
+  step(dt, up = 1) {
+    if (this.alive <= 0) {
+      this.mesh.visible = false;
+      return;
+    }
+    this.alive -= dt;
+    this.mesh.visible = true;
+    const { P, V, L, A, q } = this,
+      n = Math.min(this.k, this.n);
+    for (let i = 0; i < n; i++) {
+      const l = L[i * 2];
+      if (l <= 0) {
+        q.array[i * 2] = 0;
+        continue;
+      }
+      const puff = q.array[i * 2 + 1] > 0.5,
+        a = i * 3;
+      L[i * 2] -= dt;
+      const dr = Math.exp(-dt * (puff ? 2.2 : 0.7));
+      V[a] = V[a] * dr + (puff ? 16 * dt : 0);
+      V[a + 1] *= dr;
+      V[a + 2] = V[a + 2] * dr - (puff ? 0 : 620 * dt * up);
+      for (let j = 0; j < 3; j++) P[a + j] += V[a + j] * dt;
+      if (!puff && P[a + 2] < 0 && up > 0) {
+        P[a + 2] = 0;
+        V[a] = V[a + 1] = V[a + 2] = 0;
+        L[i * 2] = Math.min(L[i * 2], 0.25);
+      }
+      if (puff) A[i * 4 + 3] += dt * 30;
+      A[i * 4] = P[a];
+      A[i * 4 + 1] = P[a + 1] + P[a + 2] * 0.12;
+      A[i * 4 + 2] = P[a + 2];
+      const t = 1 - l / L[i * 2 + 1];
+      q.array[i * 2] = puff ? 0.34 * Math.min(1, t * 6) * (1 - t) ** 1.3 : Math.min(1, l * 5);
+    }
+    this.mesh.geometry.instanceCount = n;
+    this.a.needsUpdate = q.needsUpdate = true;
+  }
 }

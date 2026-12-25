@@ -1,20 +1,306 @@
 /* A wildlife photograph with the caption printed on it. */
-:root { --bg: #27303a; --ink: #f4f3ee; --link: #f4f3ee; --tint: #333d48; --line: #f4f3ee; --focus: #ffd257; --code-bg: #161c22; --code-ink: #f1efe8; --body: "Avenir Next", Avenir, "Source Sans 3", "Segoe UI", Carlito, system-ui, sans-serif; --head: var(--body); --head-w: 600; }
-.front { overflow-x: clip; background: var(--bg); color: var(--ink); } html { overflow-x: clip; } .front ul { margin: 0; padding: 0; list-style: none; } .front a { color: inherit; font-weight: 600; text-decoration-thickness: .07em; text-underline-offset: .19em; } .front a:hover { text-decoration-thickness: .17em; }
-.view { position: fixed; inset: 0; width: 100%; height: 100%; display: none; } .deep .view { display: block; } main { position: relative; overflow-x: clip; }
-.stop { position: relative; padding: clamp(1.2rem, 3.4vw, 3.4rem); font-size: clamp(1.02rem, .72rem + .52vw, 1.4rem); line-height: 1.42; } .stop:focus { outline: none; } .front h2 { font: 600 2.3em/1.05 var(--head); letter-spacing: -.025em; text-wrap: balance; } .front h3 { font: 600 1.4em/1.15 var(--head); letter-spacing: -.015em; margin-top: 1em; } .text > * + * { margin-top: .55em; } .front .text > * + ul { margin-top: .5em; } .text h3 + p { margin-top: .15em; } .note { font-size: .92em; max-width: 27em; }
-.front button { font: 650 .92em/1 var(--body); color: #14181c; background: #fbfaf5; border: 0; border-radius: .3em; padding: .8em 1.1em; min-height: 2.75em; } .front button:hover { background: #ffe08a; }
-.moves { display: none; } .deep .moves { display: flex; gap: .5em; margin-top: .9em; } .front li span { display: block; font-size: .9em; } .front li + li { margin-top: .6em; } .row { display: flex; flex-wrap: wrap; gap: .3em 1.3em; } .row li + li { margin-top: 0 !important; } .row a { display: inline-block; padding-block: .15em; }
-.lede { font: 600 1.5em/1.18 var(--head); letter-spacing: -.02em; text-wrap: balance; } .intro nav { display: flex; flex-wrap: wrap; gap: .2em 1.2em; }
-.deep .stop { height: 185svh; padding-block: 0; } .deep .stop:first-child { height: 150svh; } .deep .stop:last-child { height: 140svh; } .deep .text { position: sticky; top: calc(50svh - var(--h, 20rem) / 2); transform: translate(var(--x, 0), 0); width: min(34%, 29em); } .deep .text::before { content: ""; position: absolute; z-index: -1; inset: -3.5em -5em -3.5em -8em; background: radial-gradient(closest-side, var(--under, #10171fcc) 35%, #0000); }
-.deep .intro .text { top: calc(95svh - var(--h, 20rem)); margin-left: auto; width: min(27.4%, 24.5em); } .deep .intro h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .deep .work .text { top: 8vh; width: min(44%, 34em); } .deep .links .text { top: calc(93svh - var(--h, 12rem)); width: fit-content; }
-.deep :is(.studio, .talks, .writing) { color: #14202a; } .deep .studio { --under: #f6ead6c9; } .deep .talks { --under: #fbe6d2c9; } .deep .writing { --under: #eef2f1cc; } .deep :is(.studio, .talks, .writing) button { color: #fff; background: #14202a; }
-@media (max-width: 759px), (max-aspect-ratio: 17/20) {
-  .stop { font-size: clamp(.98rem, 4.05vw, 1.4rem); padding-inline: 1.1rem; } .front h2 { font-size: 1.7em; } .lede { font-size: 1.22em; } .deep .stop .text { top: calc(100svh - 1.3rem - var(--h, 20rem)); width: auto; } .deep .text::before { inset: -3.5em -3em -4em; background: linear-gradient(#0000, var(--under, #10171fcc) 24%); } .front h3 { margin-top: .7em; } .text > * + * { margin-top: .42em; } .front li + li { margin-top: .42em; } .note { font-size: .9em; }
+:root {
+  --bg: #27303a;
+  --ink: #f4f3ee;
+  --link: #f4f3ee;
+  --tint: #333d48;
+  --line: #f4f3ee;
+  --focus: #ffd257;
+  --code-bg: #161c22;
+  --code-ink: #f1efe8;
+  --body: 'Avenir Next', Avenir, 'Source Sans 3', 'Segoe UI', Carlito, system-ui, sans-serif;
+  --head: var(--body);
+  --head-w: 600;
 }
-html:not(.deep) .stop { padding-block: clamp(2rem, 5vw, 4rem); max-width: 60rem; } html:not(.deep) .note { display: none; } html:not(.deep) .intro { padding-top: 14vh; } html:not(.deep) .intro h1 { font: 600 clamp(3.4rem, 13vw, 11rem)/.9 var(--head); letter-spacing: -.055em; margin-bottom: 1.4rem; }
+.front {
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+}
+html {
+  overflow-x: clip;
+}
+.front ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.front a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.19em;
+}
+.front a:hover {
+  text-decoration-thickness: 0.17em;
+}
+.view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+.deep .view {
+  display: block;
+}
+main {
+  position: relative;
+  overflow-x: clip;
+}
+.stop {
+  position: relative;
+  padding: clamp(1.2rem, 3.4vw, 3.4rem);
+  font-size: clamp(1.02rem, 0.72rem + 0.52vw, 1.4rem);
+  line-height: 1.42;
+}
+.stop:focus {
+  outline: none;
+}
+.front h2 {
+  font: 600 2.3em/1.05 var(--head);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.front h3 {
+  font: 600 1.4em/1.15 var(--head);
+  letter-spacing: -0.015em;
+  margin-top: 1em;
+}
+.text > * + * {
+  margin-top: 0.55em;
+}
+.front .text > * + ul {
+  margin-top: 0.5em;
+}
+.text h3 + p {
+  margin-top: 0.15em;
+}
+.note {
+  font-size: 0.92em;
+  max-width: 27em;
+}
+.front button {
+  font: 650 0.92em/1 var(--body);
+  color: #14181c;
+  background: #fbfaf5;
+  border: 0;
+  border-radius: 0.3em;
+  padding: 0.8em 1.1em;
+  min-height: 2.75em;
+}
+.front button:hover {
+  background: #ffe08a;
+}
+.moves {
+  display: none;
+}
+.deep .moves {
+  display: flex;
+  gap: 0.5em;
+  margin-top: 0.9em;
+}
+.front li span {
+  display: block;
+  font-size: 0.9em;
+}
+.front li + li {
+  margin-top: 0.6em;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 1.3em;
+}
+.row li + li {
+  margin-top: 0 !important;
+}
+.row a {
+  display: inline-block;
+  padding-block: 0.15em;
+}
+.lede {
+  font: 600 1.5em/1.18 var(--head);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.intro nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.2em;
+}
+.deep .stop {
+  height: 185svh;
+  padding-block: 0;
+}
+.deep .stop:first-child {
+  height: 150svh;
+}
+.deep .stop:last-child {
+  height: 140svh;
+}
+.deep .text {
+  position: sticky;
+  top: calc(50svh - var(--h, 20rem) / 2);
+  transform: translate(var(--x, 0), 0);
+  width: min(34%, 29em);
+}
+.deep .text::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3.5em -5em -3.5em -8em;
+  background: radial-gradient(closest-side, var(--under, #10171fcc) 35%, #0000);
+}
+.deep .intro .text {
+  top: calc(95svh - var(--h, 20rem));
+  margin-left: auto;
+  width: min(27.4%, 24.5em);
+}
+.deep .intro h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.deep .work .text {
+  top: 8vh;
+  width: min(44%, 34em);
+}
+.deep .links .text {
+  top: calc(93svh - var(--h, 12rem));
+  width: fit-content;
+}
+.deep :is(.studio, .talks, .writing) {
+  color: #14202a;
+}
+.deep .studio {
+  --under: #f6ead6c9;
+}
+.deep .talks {
+  --under: #fbe6d2c9;
+}
+.deep .writing {
+  --under: #eef2f1cc;
+}
+.deep :is(.studio, .talks, .writing) button {
+  color: #fff;
+  background: #14202a;
+}
+@media (max-width: 759px), (max-aspect-ratio: 17/20) {
+  .stop {
+    font-size: clamp(0.98rem, 4.05vw, 1.4rem);
+    padding-inline: 1.1rem;
+  }
+  .front h2 {
+    font-size: 1.7em;
+  }
+  .lede {
+    font-size: 1.22em;
+  }
+  .deep .stop .text {
+    top: calc(100svh - 1.3rem - var(--h, 20rem));
+    width: auto;
+  }
+  .deep .text::before {
+    inset: -3.5em -3em -4em;
+    background: linear-gradient(#0000, var(--under, #10171fcc) 24%);
+  }
+  .front h3 {
+    margin-top: 0.7em;
+  }
+  .text > * + * {
+    margin-top: 0.42em;
+  }
+  .front li + li {
+    margin-top: 0.42em;
+  }
+  .note {
+    font-size: 0.9em;
+  }
+}
+html:not(.deep) .stop {
+  padding-block: clamp(2rem, 5vw, 4rem);
+  max-width: 60rem;
+}
+html:not(.deep) .note {
+  display: none;
+}
+html:not(.deep) .intro {
+  padding-top: 14vh;
+}
+html:not(.deep) .intro h1 {
+  font: 600 clamp(3.4rem, 13vw, 11rem)/0.9 var(--head);
+  letter-spacing: -0.055em;
+  margin-bottom: 1.4rem;
+}
 
-.calm :is(.intro, .talks, .writing) .note { display: none; }
+.calm :is(.intro, .talks, .writing) .note {
+  display: none;
+}
 /* the blog, the posts and the lost page: a narrow window on the same flats */
-.inner { --bg: #f7f6f2; --ink: #17202a; --link: #17202a; --tint: #e7e8e6; --line: #17202a; --focus: #a3470a; --band: clamp(13rem, 42vh, 26rem); background: var(--bg); color: var(--ink); } .inner.lost { --band: 62vh; } .inner .strip { position: absolute; inset: 0 0 auto; height: var(--band); overflow: hidden; background: #46525e; } .inner.index .strip { background: #cfd6d6; } .inner .strip .view { position: absolute; }
-.inner .mast { position: relative; padding-top: var(--band); pointer-events: none; } .inner .mast :is(a, .mast-in) { pointer-events: auto; } .inner .nav { position: absolute; z-index: 1; top: 0; left: 0; right: 0; padding-block: .8rem; color: #fff; text-shadow: 0 0 .5em #0f1820; } .inner .nav a { font-weight: 650; color: inherit; } .inner.index .nav { color: #17202a; text-shadow: 0 0 .5em #eef2f1; } .inner :is(.mast-in, .sheet) { max-width: 62rem; margin-inline: auto; } .inner .mast-in { padding-block: 1.6rem .6rem; } .inner h1 { letter-spacing: -.028em; line-height: 1.05; }
+.inner {
+  --bg: #f7f6f2;
+  --ink: #17202a;
+  --link: #17202a;
+  --tint: #e7e8e6;
+  --line: #17202a;
+  --focus: #a3470a;
+  --band: clamp(13rem, 42vh, 26rem);
+  background: var(--bg);
+  color: var(--ink);
+}
+.inner.lost {
+  --band: 62vh;
+}
+.inner .strip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--band);
+  overflow: hidden;
+  background: #46525e;
+}
+.inner.index .strip {
+  background: #cfd6d6;
+}
+.inner .strip .view {
+  position: absolute;
+}
+.inner .mast {
+  position: relative;
+  padding-top: var(--band);
+  pointer-events: none;
+}
+.inner .mast :is(a, .mast-in) {
+  pointer-events: auto;
+}
+.inner .nav {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-block: 0.8rem;
+  color: #fff;
+  text-shadow: 0 0 0.5em #0f1820;
+}
+.inner .nav a {
+  font-weight: 650;
+  color: inherit;
+}
+.inner.index .nav {
+  color: #17202a;
+  text-shadow: 0 0 0.5em #eef2f1;
+}
+.inner :is(.mast-in, .sheet) {
+  max-width: 62rem;
+  margin-inline: auto;
+}
+.inner .mast-in {
+  padding-block: 1.6rem 0.6rem;
+}
+.inner h1 {
+  letter-spacing: -0.028em;
+  line-height: 1.05;
+}

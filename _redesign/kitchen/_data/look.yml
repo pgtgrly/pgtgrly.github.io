@@ -2,3 +2,4 @@ kit: true
 early: js
 theme_color: "#0f0d0c"
 og_alt: "A black iron pan on a gas flame, seen from right above. PRANAV GARG is written in it in golden pancake batter."
+pair: 41 # which of the game’s word pairs it shows

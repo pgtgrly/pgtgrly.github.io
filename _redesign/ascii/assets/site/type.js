@@ -1,10 +1,42 @@
 // A camera that sees in letters. The place is drawn small and never shown; each cell of the page looks at its own bit of it and picks a character.
 import * as T from './kit/three.min.js';
-import { clamp } from './kit/shape.js';
 
-export const SX = 4, SY = 6, KIND = { blank: 0, words: 1, water: 2, grass: 3, leaf: 4, solid: 5, rune: 6, dots: 7, sky: 8, beam: 9, block: 10 }, SLOTS = 56, LINES = 128;
-const FONT = '"SF Mono", ui-monospace, Menlo, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace', FULL = `#version 300 es`;
-export const code = c => { const k = ({ '’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '.', 'é': 'e', '\u00a0': ' ', '→': '>' })[c] || c, n = k.charCodeAt(0) - 32; return n < 0 || n > 94 ? 0 : n; };
+export const SX = 4,
+  SY = 6,
+  KIND = {
+    blank: 0,
+    words: 1,
+    water: 2,
+    grass: 3,
+    leaf: 4,
+    solid: 5,
+    rune: 6,
+    dots: 7,
+    sky: 8,
+    beam: 9,
+    block: 10,
+  },
+  SLOTS = 56,
+  LINES = 128;
+const FONT = '"SF Mono", ui-monospace, Menlo, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
+  FULL = `#version 300 es`;
+export const code = (c) => {
+  const k =
+      {
+        '’': "'",
+        '‘': "'",
+        '“': '"',
+        '”': '"',
+        '–': '-',
+        '—': '-',
+        '…': '.',
+        'é': 'e',
+        '\u00a0': ' ',
+        '→': '>',
+      }[c] || c,
+    n = k.charCodeAt(0) - 32;
+  return n < 0 || n > 94 ? 0 : n;
+};
 export const HASH = `float h1(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}`;
 
 const CELL = `precision highp float;precision highp int;precision highp sampler2D;layout(location=0) out vec4 o;uniform sampler2D tA,tB,tText,tLine,tOver;uniform vec2 uCells;uniform float uTime,uFront,uDusk,uRain,uAspect,uLamp;uniform vec4 uSlot[${SLOTS}];uniform vec4 uHole[8];uniform float uHoleA[8];uniform vec3 uMouse;
@@ -53,33 +85,278 @@ void main(){int id=gl_InstanceID;ivec2 c=ivec2(id%int(uCells.x),id/int(uCells.x)
  for(int i=0;i<4;i++){vec4 q=uRing[i];if(q.w<=0.)continue;vec2 d=mid-q.xy;float L=length(d)+.1,x=(L-q.z)/(uRes.y*.05);off+=d/L*exp(-x*x)*q.w*uRes.y*.03;}
  vec2 k=position.xy*uCell*sz;float cs=cos(rot),sn=sin(rot);k=mat2(cs,sn,-sn,cs)*k;vec2 px=mid+off+k;gl_Position=vec4(px/uRes*2.-1.,0.,1.);vU=vec2(float(g%16)+position.x+.5,float(g/16+w*8)+.5-position.y)*uCell;vC=vec4((int(v.a*255.+.5)&127)>70?uPaper[n]:uInk[ik+n*8],v.g);}`;
 const GLYPHF = `precision highp float;precision highp sampler2D;in vec2 vU;in vec4 vC;layout(location=0) out vec4 o;uniform sampler2D tAtlas;void main(){float a=texture(tAtlas,vU/vec2(textureSize(tAtlas,0))).r*vC.a;o=vec4(vC.rgb*a,a);}`;
-const hex = s => { const n = parseInt(s.slice(1), 16); return new T.Vector3((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
+const hex = (s) => {
+  const n = parseInt(s.slice(1), 16);
+  return new T.Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+};
 
 export class Type {
   constructor(canvas, { day, night, keep }) {
     if (!document.createElement('canvas').getContext('webgl2')) throw 'no WebGL 2';
-    const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: keep }); r.autoClear = false; r.outputColorSpace = T.LinearSRGBColorSpace; r.info.autoReset = false; r.debug.onShaderError = (g, p, v, f) => { console.info(g.getShaderInfoLog(v), g.getShaderInfoLog(f)); this.broken = true; };
-    const V = T.Vector4, U = this.U = { tA: { value: null }, tB: { value: null }, tC: { value: null }, tText: { value: null }, tLine: { value: null }, tOver: { value: null }, tAtlas: { value: null }, uCells: { value: new T.Vector2 }, uCell: { value: new T.Vector2 }, uRes: { value: new T.Vector2 }, uH: { value: 0 }, uTime: { value: 0 }, uFront: { value: 0 }, uDusk: { value: 0 }, uRain: { value: 0 }, uAspect: { value: 1.8 }, uLamp: { value: 0 }, uSlot: { value: Array.from({ length: SLOTS }, () => new V) }, uHole: { value: Array.from({ length: 8 }, () => new V) }, uHoleA: { value: new Float32Array(8) }, uMouse: { value: new T.Vector3(-99, -99, 0) }, uBang: { value: 99 }, uBangN: { value: 0 }, uBangP: { value: new T.Vector2 }, uRing: { value: Array.from({ length: 4 }, () => new V) }, uPaper: { value: [hex(day.paper), hex(night.paper)] }, uInk: { value: [...day.ink, ...night.ink].map(hex) } };
-    const raw = (v, f, o = {}) => new T.RawShaderMaterial({ glslVersion: '300 es', vertexShader: v, fragmentShader: f, uniforms: U, depthTest: false, depthWrite: false, ...o }), tri = new T.BufferGeometry(); tri.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const VS = 'precision highp float;in vec3 position;void main(){gl_Position=vec4(position,1.);}', one = m => { const s = new T.Scene(), k = new T.Mesh(tri, m); k.frustumCulled = false; s.add(k); return s; };
-    this.sCell = one(raw(VS, CELL)); this.sPaper = one(raw(VS, PAPER)); const q = new T.InstancedBufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0]), 3)); q.setIndex([0, 1, 2, 0, 2, 3]); this.quads = q; const m = new T.Mesh(q, raw(GLYPHV, GLYPHF, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor })); m.frustumCulled = false; this.sGlyph = new T.Scene(); this.sGlyph.add(m); this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.atlas = document.createElement('canvas'); this.pages = [];
+    const r = (this.r = new T.WebGLRenderer({
+      canvas,
+      antialias: false,
+      alpha: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: keep,
+    }));
+    r.autoClear = false;
+    r.outputColorSpace = T.LinearSRGBColorSpace;
+    r.info.autoReset = false;
+    r.debug.onShaderError = (g, p, v, f) => {
+      console.info(g.getShaderInfoLog(v), g.getShaderInfoLog(f));
+      this.broken = true;
+    };
+    const V = T.Vector4,
+      U = (this.U = {
+        tA: { value: null },
+        tB: { value: null },
+        tC: { value: null },
+        tText: { value: null },
+        tLine: { value: null },
+        tOver: { value: null },
+        tAtlas: { value: null },
+        uCells: { value: new T.Vector2() },
+        uCell: { value: new T.Vector2() },
+        uRes: { value: new T.Vector2() },
+        uH: { value: 0 },
+        uTime: { value: 0 },
+        uFront: { value: 0 },
+        uDusk: { value: 0 },
+        uRain: { value: 0 },
+        uAspect: { value: 1.8 },
+        uLamp: { value: 0 },
+        uSlot: { value: Array.from({ length: SLOTS }, () => new V()) },
+        uHole: { value: Array.from({ length: 8 }, () => new V()) },
+        uHoleA: { value: new Float32Array(8) },
+        uMouse: { value: new T.Vector3(-99, -99, 0) },
+        uBang: { value: 99 },
+        uBangN: { value: 0 },
+        uBangP: { value: new T.Vector2() },
+        uRing: { value: Array.from({ length: 4 }, () => new V()) },
+        uPaper: { value: [hex(day.paper), hex(night.paper)] },
+        uInk: { value: [...day.ink, ...night.ink].map(hex) },
+      });
+    const raw = (v, f, o = {}) =>
+        new T.RawShaderMaterial({
+          glslVersion: '300 es',
+          vertexShader: v,
+          fragmentShader: f,
+          uniforms: U,
+          depthTest: false,
+          depthWrite: false,
+          ...o,
+        }),
+      tri = new T.BufferGeometry();
+    tri.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+    const VS = 'precision highp float;in vec3 position;void main(){gl_Position=vec4(position,1.);}',
+      one = (m) => {
+        const s = new T.Scene(),
+          k = new T.Mesh(tri, m);
+        k.frustumCulled = false;
+        s.add(k);
+        return s;
+      };
+    this.sCell = one(raw(VS, CELL));
+    this.sPaper = one(raw(VS, PAPER));
+    const q = new T.InstancedBufferGeometry();
+    q.setAttribute(
+      'position',
+      new T.BufferAttribute(new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0]), 3),
+    );
+    q.setIndex([0, 1, 2, 0, 2, 3]);
+    this.quads = q;
+    const m = new T.Mesh(
+      q,
+      raw(GLYPHV, GLYPHF, {
+        transparent: true,
+        blending: T.CustomBlending,
+        blendSrc: T.OneFactor,
+        blendDst: T.OneMinusSrcAlphaFactor,
+      }),
+    );
+    m.frustumCulled = false;
+    this.sGlyph = new T.Scene();
+    this.sGlyph.add(m);
+    this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.atlas = document.createElement('canvas');
+    this.pages = [];
   }
   // the words. pages: a list of strings; each gets a row of line starts so it can be set to any width
-  texts(list) { const all = []; this.pages = list.map(s => { const g = [...s.replace(/\s+/g, ' ').trim() + '  '].map(code), at = all.length; all.push(...g); return { g, at, n: g.length, width: -1 }; }); const h = Math.ceil(all.length / 1024), t = new Uint8Array(1024 * h); t.set(all); const X = new T.DataTexture(t, 1024, h, T.RedFormat); X.needsUpdate = true; this.U.tText.value = X; this.line = new Uint8Array((LINES + 1) * SLOTS * 4); const L = this.U.tLine.value = new T.DataTexture(this.line, LINES + 1, SLOTS); L.needsUpdate = true; this.pages.forEach((p, i) => { const o = (i * (LINES + 1) + LINES) * 4; this.line.set([p.at >> 8, p.at & 255, p.n >> 8, p.n & 255], o); }); if (all.length > 65535) console.info('too many words', all.length); }
+  texts(list) {
+    const all = [];
+    this.pages = list.map((s) => {
+      const g = [...(s.replace(/\s+/g, ' ').trim() + '  ')].map(code),
+        at = all.length;
+      all.push(...g);
+      return { g, at, n: g.length, width: -1 };
+    });
+    const h = Math.ceil(all.length / 1024),
+      t = new Uint8Array(1024 * h);
+    t.set(all);
+    const X = new T.DataTexture(t, 1024, h, T.RedFormat);
+    X.needsUpdate = true;
+    this.U.tText.value = X;
+    this.line = new Uint8Array((LINES + 1) * SLOTS * 4);
+    const L = (this.U.tLine.value = new T.DataTexture(this.line, LINES + 1, SLOTS));
+    L.needsUpdate = true;
+    this.pages.forEach((p, i) => {
+      const o = (i * (LINES + 1) + LINES) * 4;
+      this.line.set([p.at >> 8, p.at & 255, p.n >> 8, p.n & 255], o);
+    });
+    if (all.length > 65535) console.info('too many words', all.length);
+  }
   // set a page to a width, breaking lines between words
-  wrap(i, w) { const p = this.pages[i]; if (!p || p.width === w) return; p.width = w; let k = 0; for (let l = 0; l < LINES; l++) { while (p.g[k % p.n] === 0 && k % p.n) k++; let s = k % p.n, e = Math.min(w, p.n - s), n = e; if (s + e < p.n && p.g[s + e] !== 0) { while (n > 0 && p.g[s + n - 1] !== 0) n--; if (n < w * .4) n = e; } n = Math.min(255, Math.max(1, n)); const o = (i * (LINES + 1) + l) * 4, a = p.at + s; this.line[o] = a >> 8; this.line[o + 1] = a & 255; this.line[o + 2] = n; k = s + n; if (k >= p.n) k = 0; } this.U.tLine.value.needsUpdate = true; }
+  wrap(i, w) {
+    const p = this.pages[i];
+    if (!p || p.width === w) return;
+    p.width = w;
+    let k = 0;
+    for (let l = 0; l < LINES; l++) {
+      while (p.g[k % p.n] === 0 && k % p.n) k++;
+      let s = k % p.n,
+        e = Math.min(w, p.n - s),
+        n = e;
+      if (s + e < p.n && p.g[s + e] !== 0) {
+        while (n > 0 && p.g[s + n - 1] !== 0) n--;
+        if (n < w * 0.4) n = e;
+      }
+      n = Math.min(255, Math.max(1, n));
+      const o = (i * (LINES + 1) + l) * 4,
+        a = p.at + s;
+      this.line[o] = a >> 8;
+      this.line[o + 1] = a & 255;
+      this.line[o + 2] = n;
+      k = s + n;
+      if (k >= p.n) k = 0;
+    }
+    this.U.tLine.value.needsUpdate = true;
+  }
   // letters are drawn afresh at the exact size of a cell, so they are always sharp
   size(w, h, dpr, across) {
-    const r = this.r, U = this.U, X = Math.round(w * dpr), Y = Math.round(h * dpr), cw = Math.max(4, Math.round(X / across)), ch = Math.round(cw * 1.8), cols = Math.ceil(X / cw), rows = Math.ceil(Y / ch); if (this.key === [X, Y, cw].join()) return; this.key = [X, Y, cw].join(); Object.assign(this, { X, Y, cw, ch, cols, rows, dpr }); r.setPixelRatio(1); r.setSize(X, Y, false); U.uRes.value.set(X, Y); U.uCell.value.set(cw, ch); U.uCells.value.set(cols, rows); U.uH.value = Y - rows * ch; U.uAspect.value = ch / cw; const near = { minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false };
-    if (!this.scene) { this.scene = new T.WebGLRenderTarget(cols * SX, rows * SY, { count: 2, ...near }); this.cells = new T.WebGLRenderTarget(cols, rows, { depthBuffer: false, ...near }); U.tA.value = this.scene.textures[0]; U.tB.value = this.scene.textures[1]; U.tC.value = this.cells.texture; } else { this.scene.setSize(cols * SX, rows * SY); this.cells.setSize(cols, rows); }
-    this.quads.instanceCount = cols * rows; const over = this.over = new Uint8Array(cols * rows * 4); U.tOver.value?.dispose(); U.tOver.value = new T.DataTexture(over, cols, rows); U.tOver.value.needsUpdate = true;
-    const A = this.atlas, c = A.getContext('2d', { willReadFrequently: false }); A.width = cw * 16; A.height = ch * 32; c.fillStyle = '#000'; c.fillRect(0, 0, A.width, A.height); c.fillStyle = c.strokeStyle = '#fff'; c.textBaseline = 'alphabetic'; c.font = `100px ${FONT}`; const fs = cw / (c.measureText('M').width / 100) * 1.02; c.lineJoin = 'round';
-    for (let k = 0; k < 4; k++) { c.font = `${k ? k > 1 ? 700 : 500 : 400} ${fs}px ${FONT}`; for (let g = 1; g < 95; g++) { const x = (g % 16) * cw, y = (k * 8 + (g >> 4)) * ch; c.save(); c.beginPath(); c.rect(x, y, cw, ch); c.clip(); const dy = g === 10 ? fs * .17 : 0; c.fillText(String.fromCharCode(g + 32), x, y + ch * .74 + dy); if (k > 2) { c.lineWidth = fs * .055; c.strokeText(String.fromCharCode(g + 32), x, y + ch * .74 + dy); } c.restore(); }
+    const r = this.r,
+      U = this.U,
+      X = Math.round(w * dpr),
+      Y = Math.round(h * dpr),
+      cw = Math.max(4, Math.round(X / across)),
+      ch = Math.round(cw * 1.8),
+      cols = Math.ceil(X / cw),
+      rows = Math.ceil(Y / ch);
+    if (this.key === [X, Y, cw].join()) return;
+    this.key = [X, Y, cw].join();
+    Object.assign(this, { X, Y, cw, ch, cols, rows, dpr });
+    r.setPixelRatio(1);
+    r.setSize(X, Y, false);
+    U.uRes.value.set(X, Y);
+    U.uCell.value.set(cw, ch);
+    U.uCells.value.set(cols, rows);
+    U.uH.value = Y - rows * ch;
+    U.uAspect.value = ch / cw;
+    const near = { minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false };
+    if (!this.scene) {
+      this.scene = new T.WebGLRenderTarget(cols * SX, rows * SY, { count: 2, ...near });
+      this.cells = new T.WebGLRenderTarget(cols, rows, { depthBuffer: false, ...near });
+      U.tA.value = this.scene.textures[0];
+      U.tB.value = this.scene.textures[1];
+      U.tC.value = this.cells.texture;
+    } else {
+      this.scene.setSize(cols * SX, rows * SY);
+      this.cells.setSize(cols, rows);
+    }
+    this.quads.instanceCount = cols * rows;
+    const over = (this.over = new Uint8Array(cols * rows * 4));
+    U.tOver.value?.dispose();
+    U.tOver.value = new T.DataTexture(over, cols, rows);
+    U.tOver.value.needsUpdate = true;
+    const A = this.atlas,
+      c = A.getContext('2d', { willReadFrequently: false });
+    A.width = cw * 16;
+    A.height = ch * 32;
+    c.fillStyle = '#000';
+    c.fillRect(0, 0, A.width, A.height);
+    c.fillStyle = c.strokeStyle = '#fff';
+    c.textBaseline = 'alphabetic';
+    c.font = `100px ${FONT}`;
+    const fs = (cw / (c.measureText('M').width / 100)) * 1.02;
+    c.lineJoin = 'round';
+    for (let k = 0; k < 4; k++) {
+      c.font = `${k ? (k > 1 ? 700 : 500) : 400} ${fs}px ${FONT}`;
+      for (let g = 1; g < 95; g++) {
+        const x = (g % 16) * cw,
+          y = (k * 8 + (g >> 4)) * ch;
+        c.save();
+        c.beginPath();
+        c.rect(x, y, cw, ch);
+        c.clip();
+        const dy = g === 10 ? fs * 0.17 : 0;
+        c.fillText(String.fromCharCode(g + 32), x, y + ch * 0.74 + dy);
+        if (k > 2) {
+          c.lineWidth = fs * 0.055;
+          c.strokeText(String.fromCharCode(g + 32), x, y + ch * 0.74 + dy);
+        }
+        c.restore();
+      }
       // our own / \ | _ - that reach the edges of the cell and join up
-      const lw = Math.max(1, cw * [.11, .145, .19, .24][k]); for (const [g, L] of [[96, [.5, 0, .5, 1]], [97, [0, 1, 1, 0]], [98, [0, 0, 1, 1]], [99, [0, .94, 1, .94]], [100, [0, .5, 1, .5]], [101, [0, .06, 1, .06]]]) { const x = (g % 16) * cw, y = (k * 8 + (g >> 4)) * ch; c.save(); c.beginPath(); c.rect(x, y, cw, ch); c.clip(); c.lineWidth = lw; c.beginPath(); c.moveTo(x + L[0] * cw, y + L[1] * ch); c.lineTo(x + L[2] * cw, y + L[3] * ch); c.stroke(); c.restore(); } }
-    U.tAtlas.value?.dispose(); const X2 = new T.CanvasTexture(A); X2.flipY = false; X2.generateMipmaps = false; X2.minFilter = X2.magFilter = T.LinearFilter; X2.colorSpace = T.NoColorSpace; U.tAtlas.value = X2;
+      const lw = Math.max(1, cw * [0.11, 0.145, 0.19, 0.24][k]);
+      for (const [g, L] of [
+        [96, [0.5, 0, 0.5, 1]],
+        [97, [0, 1, 1, 0]],
+        [98, [0, 0, 1, 1]],
+        [99, [0, 0.94, 1, 0.94]],
+        [100, [0, 0.5, 1, 0.5]],
+        [101, [0, 0.06, 1, 0.06]],
+      ]) {
+        const x = (g % 16) * cw,
+          y = (k * 8 + (g >> 4)) * ch;
+        c.save();
+        c.beginPath();
+        c.rect(x, y, cw, ch);
+        c.clip();
+        c.lineWidth = lw;
+        c.beginPath();
+        c.moveTo(x + L[0] * cw, y + L[1] * ch);
+        c.lineTo(x + L[2] * cw, y + L[3] * ch);
+        c.stroke();
+        c.restore();
+      }
+    }
+    U.tAtlas.value?.dispose();
+    const X2 = new T.CanvasTexture(A);
+    X2.flipY = false;
+    X2.generateMipmaps = false;
+    X2.minFilter = X2.magFilter = T.LinearFilter;
+    X2.colorSpace = T.NoColorSpace;
+    U.tAtlas.value = X2;
   }
   // words said out loud, straight onto the page
-  shout(list) { this.over.fill(0); for (const { x, y, s, ink = 2, clear = 1 } of list) { const x0 = Math.round(x - s.length / 2), y0 = Math.round(y); for (let i = -clear; i < s.length + clear; i++) { const X = x0 + i; if (X < 0 || X >= this.cols || y0 < 0 || y0 >= this.rows) continue; const o = (y0 * this.cols + X) * 4; this.over[o] = code(s[i] || ' ') || 127; this.over[o + 1] = ink; } } this.U.tOver.value.needsUpdate = true; }
-  draw(scene, cam) { const r = this.r; r.info.reset(); r.setRenderTarget(this.scene); r.clear(true, true, false); r.render(scene, cam); this.tris = r.info.render.triangles; r.setRenderTarget(this.cells); r.render(this.sCell, this.cam); r.setRenderTarget(null); r.render(this.sPaper, this.cam); r.render(this.sGlyph, this.cam); }
+  shout(list) {
+    this.over.fill(0);
+    for (const { x, y, s, ink = 2, clear = 1 } of list) {
+      const x0 = Math.round(x - s.length / 2),
+        y0 = Math.round(y);
+      for (let i = -clear; i < s.length + clear; i++) {
+        const X = x0 + i;
+        if (X < 0 || X >= this.cols || y0 < 0 || y0 >= this.rows) continue;
+        const o = (y0 * this.cols + X) * 4;
+        this.over[o] = code(s[i] || ' ') || 127;
+        this.over[o + 1] = ink;
+      }
+    }
+    this.U.tOver.value.needsUpdate = true;
+  }
+  draw(scene, cam) {
+    const r = this.r;
+    r.info.reset();
+    r.setRenderTarget(this.scene);
+    r.clear(true, true, false);
+    r.render(scene, cam);
+    this.tris = r.info.render.triangles;
+    r.setRenderTarget(this.cells);
+    r.render(this.sCell, this.cam);
+    r.setRenderTarget(null);
+    r.render(this.sPaper, this.cam);
+    r.render(this.sGlyph, this.cam);
+  }
 }

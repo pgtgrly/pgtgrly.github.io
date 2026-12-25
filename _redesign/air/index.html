@@ -24,9 +24,9 @@ layout: null
       <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
       <p>{{ t.studio.about }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-light>Set it off</button></p>
-      <h3>{{ t.studio.next.name }}</h3>
-      <p>{{ t.studio.next.line }}</p>
-      <p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p>
+      {% if game %}<h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.url }}">{{ game.when }}</a></p>{% endif %}
     </div></div>
     <div class="spot" data-spot="bomb" aria-hidden="true"></div><div class="spot" data-spot="tiles" aria-hidden="true"></div>
   </section>

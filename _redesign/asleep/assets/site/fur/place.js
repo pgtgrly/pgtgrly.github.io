@@ -1,38 +1,493 @@
 // Where it sleeps: the sky, the meadow, a house for scale, and the small things that live on it.
-import { gl, Program, Shade, WHOLE, cover, rng, mix, clamp, smooth, picture, frame } from './gl.js';
+import { Program, WHOLE, rng, mix, clamp, smooth, frame } from './gl.js';
 import { nets, smin, smax, egg, bone, ball, fbm, noise } from '../kit/shape.js';
 import { GLYPH } from '../kit/strokes.js';
 import { Solid, MESH_VS, STUFF, LIGHT, DREAM } from './coat.js';
 import { LID, nose, toHead, NOSE } from './beast.js';
-const block = (x, y, z, cx, cy, cz, a, b, c, r = 0) => { const X = Math.abs(x - cx) - a + r, Y = Math.abs(y - cy) - b + r, Z = Math.abs(z - cz) - c + r; return Math.hypot(Math.max(X, 0), Math.max(Y, 0), Math.max(Z, 0)) + Math.min(Math.max(X, Y, Z), 0) - r; };
+const block = (x, y, z, cx, cy, cz, a, b, c, r = 0) => {
+  const X = Math.abs(x - cx) - a + r,
+    Y = Math.abs(y - cy) - b + r,
+    Z = Math.abs(z - cz) - c + r;
+  return Math.hypot(Math.max(X, 0), Math.max(Y, 0), Math.max(Z, 0)) + Math.min(Math.max(X, Y, Z), 0) - r;
+};
 // meshes put together from shapes. paint(x, y, z, nx, ny, nz) says [r, g, b, stuff, weight]
-export class Heap { constructor() { this.pos = []; this.ex = []; this.col = []; this.prt = []; this.idx = []; }
-  shape(f, min, max, cell, paint) { const m = nets(f, min, max, cell), b = this.pos.length / 3; for (let i = 0; i < m.pos.length; i += 3) { const [x, y, z] = [m.pos[i], m.pos[i + 1], m.pos[i + 2]], n = [m.nor[i], m.nor[i + 1], m.nor[i + 2]], c = paint(x, y, z, ...n), s = clamp(f(x + n[0] * .25, y + n[1] * .25, z + n[2] * .25) / .25); this.pos.push(x, y, z); this.ex.push(...n.map(v => v * 127), 0); this.col.push(c[0] * 255, c[1] * 255, c[2] * 255, (.35 + .65 * s) * 255); this.prt.push(0, (c[4] || 0) * 255, c[3] ?? 1, 0); } for (const i of m.idx) this.idx.push(i + b); return this; }
-  tri(P, c, w = [0, 0, 0]) { const b = this.pos.length / 3; for (let s = 0; s < 1; s++) P.forEach((p, i) => { this.pos.push(...p); this.ex.push(0, 127, 0, 0); this.col.push(...c.map(v => v * 255), 255); this.prt.push(0, w[i] * 255, 1, 0); }); for (let i = 1; i < P.length - 1; i++) this.idx.push(b, b + i, b + i + 1); return this; }
-  copy(o, p, s, yaw) { const b = this.pos.length / 3, c = Math.cos(yaw), q = Math.sin(yaw); for (let i = 0; i < o.pos.length; i += 3) { const x = o.pos[i] * s, y = o.pos[i + 1] * s, z = o.pos[i + 2] * s, j = i / 3 * 4; this.pos.push(p[0] + x * c + z * q, p[1] + y, p[2] - x * q + z * c); this.ex.push(o.ex[j] * c + o.ex[j + 2] * q, o.ex[j + 1], -o.ex[j] * q + o.ex[j + 2] * c, 0); for (let k = 0; k < 4; k++) { this.col.push(o.col[j + k]); this.prt.push(o.prt[j + k]); } } for (const i of o.idx) this.idx.push(i + b); return this; }
-  done() { return new Solid({ pos: new Float32Array(this.pos), ex: new Int8Array(this.ex), col: new Uint8Array(this.col), prt: new Uint8Array(this.prt), idx: new Uint32Array(this.idx) }); } }
+export class Heap {
+  constructor() {
+    this.pos = [];
+    this.ex = [];
+    this.col = [];
+    this.prt = [];
+    this.idx = [];
+  }
+  shape(f, min, max, cell, paint) {
+    const m = nets(f, min, max, cell),
+      b = this.pos.length / 3;
+    for (let i = 0; i < m.pos.length; i += 3) {
+      const [x, y, z] = [m.pos[i], m.pos[i + 1], m.pos[i + 2]],
+        n = [m.nor[i], m.nor[i + 1], m.nor[i + 2]],
+        c = paint(x, y, z, ...n),
+        s = clamp(f(x + n[0] * 0.25, y + n[1] * 0.25, z + n[2] * 0.25) / 0.25);
+      this.pos.push(x, y, z);
+      this.ex.push(...n.map((v) => v * 127), 0);
+      this.col.push(c[0] * 255, c[1] * 255, c[2] * 255, (0.35 + 0.65 * s) * 255);
+      this.prt.push(0, (c[4] || 0) * 255, c[3] ?? 1, 0);
+    }
+    for (const i of m.idx) this.idx.push(i + b);
+    return this;
+  }
+  tri(P, c, w = [0, 0, 0]) {
+    const b = this.pos.length / 3;
+    for (let s = 0; s < 1; s++)
+      P.forEach((p, i) => {
+        this.pos.push(...p);
+        this.ex.push(0, 127, 0, 0);
+        this.col.push(...c.map((v) => v * 255), 255);
+        this.prt.push(0, w[i] * 255, 1, 0);
+      });
+    for (let i = 1; i < P.length - 1; i++) this.idx.push(b, b + i, b + i + 1);
+    return this;
+  }
+  copy(o, p, s, yaw) {
+    const b = this.pos.length / 3,
+      c = Math.cos(yaw),
+      q = Math.sin(yaw);
+    for (let i = 0; i < o.pos.length; i += 3) {
+      const x = o.pos[i] * s,
+        y = o.pos[i + 1] * s,
+        z = o.pos[i + 2] * s,
+        j = (i / 3) * 4;
+      this.pos.push(p[0] + x * c + z * q, p[1] + y, p[2] - x * q + z * c);
+      this.ex.push(o.ex[j] * c + o.ex[j + 2] * q, o.ex[j + 1], -o.ex[j] * q + o.ex[j + 2] * c, 0);
+      for (let k = 0; k < 4; k++) {
+        this.col.push(o.col[j + k]);
+        this.prt.push(o.prt[j + k]);
+      }
+    }
+    for (const i of o.idx) this.idx.push(i + b);
+    return this;
+  }
+  done() {
+    return new Solid({
+      pos: new Float32Array(this.pos),
+      ex: new Int8Array(this.ex),
+      col: new Uint8Array(this.col),
+      prt: new Uint8Array(this.prt),
+      idx: new Uint32Array(this.idx),
+    });
+  }
+}
 
 /* ---- small things ---- */
-export const land = (x, z) => { const d = Math.max(0, Math.hypot(x - 22, (z - 4) * 1.15) - 30); return (d * .05 + 3.2 * smooth(0, 50, d) * noise(x * .025, 0, z * .025) + 1.2 * smooth(4, 30, d) * noise(x * .07, 3, z * .07)) * smooth(0, 14, d); };
-function fizz() { const eye = (x, y, z, s) => ball(x, y, z, .135 * s, .87, .245, .05); return new Heap().shape((x, y, z) => { const m = Math.abs(x); let d = smin(egg(x, y, z, 0, .42, 0, .30, .40, .27), egg(x, y, z, 0, .84, .02, .235, .22, .225), .16); d = smin(d, bone(m, y, z, .27, .60, 0, .50, .40, -.03, .075, .045), .06); d = Math.min(d, bone(x, y, z, 0, .80, .22, 0, .76, .38, .075, .02)); d = Math.min(d, bone(m, y, z, .12, .035, .02, .14, .03, .22, .055, .07)); return d; }, [-.65, -.06, -.4], [.65, 1.15, .5], .045, (x, y, z) => { const m = Math.abs(x); if (y < .09 && z > -.06) return [.96, .55, .14]; if (z > .225 && y > .7 && y < .86 && m < .09) return [.98, .60, .15]; if (Math.hypot(m - .10, y - .885) < .045 && z > .1) return [.02, .02, .03, 3]; if (z > .04 && (Math.hypot(x / .24, (y - .42) / .33) < 1 || Math.hypot(m - .085, (y - .85)) < .125)) return [.97, .95, .90]; return [.09, .15, .27]; }).done(); }
-function bomb() { const cap = [.55, .83], st = [1.42, 1.80]; return new Heap().shape((x, y, z) => { let d = ball(x, y, z, 0, 0, 0, 1); const a = x * cap[0] + y * cap[1], r = Math.hypot(x - a * cap[0], y - a * cap[1], z); d = Math.min(d, smax(r - .36, Math.abs(a - 1.08) - .20, .05)); d = Math.min(d, bone(x, y, z, .68, 1.03, 0, .94, 1.44, 0, .10, .085), bone(x, y, z, .94, 1.44, 0, 1.24, 1.60, 0, .085, .08), bone(x, y, z, 1.24, 1.60, 0, st[0], st[1], 0, .08, .07)); return d; }, [-1.1, -1.1, -1.1], [1.6, 1.95, 1.1], .07, (x, y, z) => { if (x * cap[0] + y * cap[1] > 1.34) return [.55, .45, .33]; const k = [[.62, .5], [.5, .36], [.66, .3], [.52, .12], [.6, .06], [.44, -.1]].map(([u, v]) => [Math.sin(u * 1.1) * Math.cos(v), Math.sin(v), Math.cos(u * 1.1) * Math.cos(v)]); for (let i = 0; i < 5; i++) if (bone(x, y, z, ...k[i], ...k[i + 1], .035, .035) < .01) return [.96, .94, .9]; return [.045, .048, .058, 3]; }).done(); }
-const spark = () => new Heap().shape((x, y, z) => { let d = 9; for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; d = Math.min(d, bone(x, y, z, -Math.cos(a) * .34, -Math.sin(a) * .34, 0, Math.cos(a) * .34, Math.sin(a) * .34, 0, .085, .085)); } return d; }, [-.5, -.5, -.15], [.5, .5, .15], .05, () => [1, .55, .18, 4]).done();
-function tile(l, c) { const S = GLYPH[l]; const w = S[0], seg = []; for (const s of S[1]) for (let i = 1; i < s.length; i++) seg.push([s[i - 1], s[i]]); const line = (x, y) => { let m = 9; for (const [a, b] of seg) { const ax = (a[0] - w / 2) * .56, ay = (a[1] - .5) * .56, dx = (b[0] - a[0]) * .56, dy = (b[1] - a[1]) * .56, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)); m = Math.min(m, Math.hypot(x - ax - dx * t, y - ay - dy * t)); } return m; }; return new Heap().shape((x, y, z) => Math.min(block(x, y, z, 0, 0, 0, .5, .5, .13, .1), smax(line(x, y) - .065, Math.abs(z - .13) - .035, .02)), [-.56, -.56, -.2], [.56, .56, .24], .038, (x, y, z) => line(x, y) < .085 && z > .10 ? [.07, .07, .08] : c).done(); }
-function sheep() { return new Heap().shape((x, y, z) => { let d = egg(x, y, z, 0, .30, 0, .27, .19, .17) - .035 * noise(x * 11, y * 11, z * 11); d = Math.min(d, egg(x, y, z, .31, .34, 0, .10, .075, .065)); const m = Math.abs(z); return Math.min(d, bone(Math.abs(x + .01), y, m, .15, .18, .09, .15, .02, .09, .03, .025)); }, [-.36, -.03, -.24], [.46, .56, .24], .038, (x, y) => x > .24 || y < .13 ? [.10, .09, .10] : [.96, .93, .86]).done(); }
-function bird() { return new Heap().shape((x, y, z) => smin(egg(x, y, z, 0, 0, 0, .06, .05, .15), ball(x, y, z, 0, .02, .15, .045), .04), [-.1, -.1, -.24], [.1, .1, .24], .035, () => [.22, .20, .24]).tri([[.03, .02, .07], [.03, .02, -.08], [.34, .02, -.12], [.30, .02, .02]], [.26, .24, .28], [0, 0, 1, 1]).tri([[-.03, .02, .07], [-.03, .02, -.08], [-.34, .02, -.12], [-.30, .02, .02]], [.26, .24, .28], [0, 0, 1, 1]).done(); }
-function house() { const roof = (x, y, z) => { const e = 1.02 - Math.abs(z) * .95; return smax(smax((y - 1.0 - e * .82) * .74, 1.0 - y - .06, .03), Math.abs(x) - 1.14, .03); }; return new Heap().shape((x, y, z) => { let d = block(x, y, z, 0, .55, 0, 1, .58, .82, .03); d = smin(d, Math.max(roof(x, y, z), Math.abs(z) - 1.02), .01); d = Math.min(d, block(x, y, z, .58, 1.72, -.18, .13, .42, .13, .02)); d = Math.max(d, -block(x, y, z, -.05, .40, .84, .17, .36, .06)); d = Math.max(d, -Math.min(block(x, y, z, -.62, .62, .84, .17, .17, .05), block(x, y, z, .56, .62, .84, .17, .17, .05))); d = Math.min(d, block(x, y, z, -.05, .02, 1.0, .28, .04, .16, .01)); return d; }, [-1.3, -.08, -1.15], [1.3, 2.3, 1.2], .036, (x, y, z, nx, ny, nz) => { if (z > .74 && z < .83 && Math.abs(y - .62) < .17 && (Math.abs(x + .62) < .17 || Math.abs(x - .56) < .17)) return Math.abs(Math.abs(x) - .59) < .022 || Math.abs(y - .62) < .02 ? [.3, .18, .1] : [1, .74, .36, 4]; if (z > .7 && Math.abs(x + .05) < .17 && y < .76 && z < .83) return [.16, .34, .36]; if (y > 1.02 && !(Math.abs(x - .58) < .16 && Math.abs(z + .18) < .16)) return [.50, .20, .13].map(v => v * (.8 + .3 * noise(x * 7, y * 9, z * 9))); if (y > 1.1) return [.55, .32, .24]; return [.93, .89, .80].map(v => v * (.94 + .1 * noise(x * 5, y * 5, z * 5))); }).done(); }
-function tree(seed, cell = .13) { const r = rng(seed), B = Array.from({ length: 6 }, (_, i) => [(r() - .5) * .7, .95 + r() * .75, (r() - .5) * .7, .34 + r() * .16]); return new Heap().shape((x, y, z) => { let d = 9; for (const b of B) d = smin(d, ball(x, y, z, ...b), .12); d -= .09 * noise(x * 6 + seed, y * 6, z * 6); return Math.min(d, bone(x, y, z, 0, 0, 0, 0, 1.0, 0, .075, .05)); }, [-1, -.04, -1], [1, 2.4, 1], cell, (x, y, z) => y < .72 && Math.hypot(x, z) < .12 ? [.30, .21, .14] : [...[.36, .47, .21].map(v => v * (.66 + .34 * y / 2 + .34 * noise(x * 4, y * 4, z * 4))), 7]); }
-function snout() { const { f, min, max } = nose(); return new Heap().shape(f, min, max, .034, (x, y, z) => { const [a, b, c] = toHead(x, y, z), m = Math.abs(c), hole = smooth(.13, .06, bone(a, b, m, NOSE[0] + .26, NOSE[1] - .02, .20, NOSE[0] + .10, NOSE[1] - .10, .50, .02, .02)); return [...[.80, .43, .37].map((v, i) => mix(v * (.94 + .08 * noise(x * 14, y * 14, z * 14)), [.16, .06, .06][i], hole)), 6]; }).done(); }
+export const land = (x, z) => {
+  const d = Math.max(0, Math.hypot(x - 22, (z - 4) * 1.15) - 30);
+  return (
+    (d * 0.05 +
+      3.2 * smooth(0, 50, d) * noise(x * 0.025, 0, z * 0.025) +
+      1.2 * smooth(4, 30, d) * noise(x * 0.07, 3, z * 0.07)) *
+    smooth(0, 14, d)
+  );
+};
+function fizz() {
+  const eye = (x, y, z, s) => ball(x, y, z, 0.135 * s, 0.87, 0.245, 0.05);
+  return new Heap()
+    .shape(
+      (x, y, z) => {
+        const m = Math.abs(x);
+        let d = smin(
+          egg(x, y, z, 0, 0.42, 0, 0.3, 0.4, 0.27),
+          egg(x, y, z, 0, 0.84, 0.02, 0.235, 0.22, 0.225),
+          0.16,
+        );
+        d = smin(d, bone(m, y, z, 0.27, 0.6, 0, 0.5, 0.4, -0.03, 0.075, 0.045), 0.06);
+        d = Math.min(d, bone(x, y, z, 0, 0.8, 0.22, 0, 0.76, 0.38, 0.075, 0.02));
+        d = Math.min(d, bone(m, y, z, 0.12, 0.035, 0.02, 0.14, 0.03, 0.22, 0.055, 0.07));
+        return d;
+      },
+      [-0.65, -0.06, -0.4],
+      [0.65, 1.15, 0.5],
+      0.045,
+      (x, y, z) => {
+        const m = Math.abs(x);
+        if (y < 0.09 && z > -0.06) return [0.96, 0.55, 0.14];
+        if (z > 0.225 && y > 0.7 && y < 0.86 && m < 0.09) return [0.98, 0.6, 0.15];
+        if (Math.hypot(m - 0.1, y - 0.885) < 0.045 && z > 0.1) return [0.02, 0.02, 0.03, 3];
+        if (
+          z > 0.04 &&
+          (Math.hypot(x / 0.24, (y - 0.42) / 0.33) < 1 || Math.hypot(m - 0.085, y - 0.85) < 0.125)
+        )
+          return [0.97, 0.95, 0.9];
+        return [0.09, 0.15, 0.27];
+      },
+    )
+    .done();
+}
+function bomb() {
+  const cap = [0.55, 0.83],
+    st = [1.42, 1.8];
+  return new Heap()
+    .shape(
+      (x, y, z) => {
+        let d = ball(x, y, z, 0, 0, 0, 1);
+        const a = x * cap[0] + y * cap[1],
+          r = Math.hypot(x - a * cap[0], y - a * cap[1], z);
+        d = Math.min(d, smax(r - 0.36, Math.abs(a - 1.08) - 0.2, 0.05));
+        d = Math.min(
+          d,
+          bone(x, y, z, 0.68, 1.03, 0, 0.94, 1.44, 0, 0.1, 0.085),
+          bone(x, y, z, 0.94, 1.44, 0, 1.24, 1.6, 0, 0.085, 0.08),
+          bone(x, y, z, 1.24, 1.6, 0, st[0], st[1], 0, 0.08, 0.07),
+        );
+        return d;
+      },
+      [-1.1, -1.1, -1.1],
+      [1.6, 1.95, 1.1],
+      0.07,
+      (x, y, z) => {
+        if (x * cap[0] + y * cap[1] > 1.34) return [0.55, 0.45, 0.33];
+        const k = [
+          [0.62, 0.5],
+          [0.5, 0.36],
+          [0.66, 0.3],
+          [0.52, 0.12],
+          [0.6, 0.06],
+          [0.44, -0.1],
+        ].map(([u, v]) => [Math.sin(u * 1.1) * Math.cos(v), Math.sin(v), Math.cos(u * 1.1) * Math.cos(v)]);
+        for (let i = 0; i < 5; i++)
+          if (bone(x, y, z, ...k[i], ...k[i + 1], 0.035, 0.035) < 0.01) return [0.96, 0.94, 0.9];
+        return [0.045, 0.048, 0.058, 3];
+      },
+    )
+    .done();
+}
+const spark = () =>
+  new Heap()
+    .shape(
+      (x, y, z) => {
+        let d = 9;
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI) / 3;
+          d = Math.min(
+            d,
+            bone(
+              x,
+              y,
+              z,
+              -Math.cos(a) * 0.34,
+              -Math.sin(a) * 0.34,
+              0,
+              Math.cos(a) * 0.34,
+              Math.sin(a) * 0.34,
+              0,
+              0.085,
+              0.085,
+            ),
+          );
+        }
+        return d;
+      },
+      [-0.5, -0.5, -0.15],
+      [0.5, 0.5, 0.15],
+      0.05,
+      () => [1, 0.55, 0.18, 4],
+    )
+    .done();
+function tile(l, c) {
+  const S = GLYPH[l];
+  const w = S[0],
+    seg = [];
+  for (const s of S[1]) for (let i = 1; i < s.length; i++) seg.push([s[i - 1], s[i]]);
+  const line = (x, y) => {
+    let m = 9;
+    for (const [a, b] of seg) {
+      const ax = (a[0] - w / 2) * 0.56,
+        ay = (a[1] - 0.5) * 0.56,
+        dx = (b[0] - a[0]) * 0.56,
+        dy = (b[1] - a[1]) * 0.56,
+        t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1));
+      m = Math.min(m, Math.hypot(x - ax - dx * t, y - ay - dy * t));
+    }
+    return m;
+  };
+  return new Heap()
+    .shape(
+      (x, y, z) =>
+        Math.min(
+          block(x, y, z, 0, 0, 0, 0.5, 0.5, 0.13, 0.1),
+          smax(line(x, y) - 0.065, Math.abs(z - 0.13) - 0.035, 0.02),
+        ),
+      [-0.56, -0.56, -0.2],
+      [0.56, 0.56, 0.24],
+      0.038,
+      (x, y, z) => (line(x, y) < 0.085 && z > 0.1 ? [0.07, 0.07, 0.08] : c),
+    )
+    .done();
+}
+function sheep() {
+  return new Heap()
+    .shape(
+      (x, y, z) => {
+        let d = egg(x, y, z, 0, 0.3, 0, 0.27, 0.19, 0.17) - 0.035 * noise(x * 11, y * 11, z * 11);
+        d = Math.min(d, egg(x, y, z, 0.31, 0.34, 0, 0.1, 0.075, 0.065));
+        const m = Math.abs(z);
+        return Math.min(d, bone(Math.abs(x + 0.01), y, m, 0.15, 0.18, 0.09, 0.15, 0.02, 0.09, 0.03, 0.025));
+      },
+      [-0.36, -0.03, -0.24],
+      [0.46, 0.56, 0.24],
+      0.038,
+      (x, y) => (x > 0.24 || y < 0.13 ? [0.1, 0.09, 0.1] : [0.96, 0.93, 0.86]),
+    )
+    .done();
+}
+function bird() {
+  return new Heap()
+    .shape(
+      (x, y, z) => smin(egg(x, y, z, 0, 0, 0, 0.06, 0.05, 0.15), ball(x, y, z, 0, 0.02, 0.15, 0.045), 0.04),
+      [-0.1, -0.1, -0.24],
+      [0.1, 0.1, 0.24],
+      0.035,
+      () => [0.22, 0.2, 0.24],
+    )
+    .tri(
+      [
+        [0.03, 0.02, 0.07],
+        [0.03, 0.02, -0.08],
+        [0.34, 0.02, -0.12],
+        [0.3, 0.02, 0.02],
+      ],
+      [0.26, 0.24, 0.28],
+      [0, 0, 1, 1],
+    )
+    .tri(
+      [
+        [-0.03, 0.02, 0.07],
+        [-0.03, 0.02, -0.08],
+        [-0.34, 0.02, -0.12],
+        [-0.3, 0.02, 0.02],
+      ],
+      [0.26, 0.24, 0.28],
+      [0, 0, 1, 1],
+    )
+    .done();
+}
+function house() {
+  const roof = (x, y, z) => {
+    const e = 1.02 - Math.abs(z) * 0.95;
+    return smax(smax((y - 1.0 - e * 0.82) * 0.74, 1.0 - y - 0.06, 0.03), Math.abs(x) - 1.14, 0.03);
+  };
+  return new Heap()
+    .shape(
+      (x, y, z) => {
+        let d = block(x, y, z, 0, 0.55, 0, 1, 0.58, 0.82, 0.03);
+        d = smin(d, Math.max(roof(x, y, z), Math.abs(z) - 1.02), 0.01);
+        d = Math.min(d, block(x, y, z, 0.58, 1.72, -0.18, 0.13, 0.42, 0.13, 0.02));
+        d = Math.max(d, -block(x, y, z, -0.05, 0.4, 0.84, 0.17, 0.36, 0.06));
+        d = Math.max(
+          d,
+          -Math.min(
+            block(x, y, z, -0.62, 0.62, 0.84, 0.17, 0.17, 0.05),
+            block(x, y, z, 0.56, 0.62, 0.84, 0.17, 0.17, 0.05),
+          ),
+        );
+        d = Math.min(d, block(x, y, z, -0.05, 0.02, 1.0, 0.28, 0.04, 0.16, 0.01));
+        return d;
+      },
+      [-1.3, -0.08, -1.15],
+      [1.3, 2.3, 1.2],
+      0.036,
+      (x, y, z, nx, ny, nz) => {
+        if (
+          z > 0.74 &&
+          z < 0.83 &&
+          Math.abs(y - 0.62) < 0.17 &&
+          (Math.abs(x + 0.62) < 0.17 || Math.abs(x - 0.56) < 0.17)
+        )
+          return Math.abs(Math.abs(x) - 0.59) < 0.022 || Math.abs(y - 0.62) < 0.02
+            ? [0.3, 0.18, 0.1]
+            : [1, 0.74, 0.36, 4];
+        if (z > 0.7 && Math.abs(x + 0.05) < 0.17 && y < 0.76 && z < 0.83) return [0.16, 0.34, 0.36];
+        if (y > 1.02 && !(Math.abs(x - 0.58) < 0.16 && Math.abs(z + 0.18) < 0.16))
+          return [0.5, 0.2, 0.13].map((v) => v * (0.8 + 0.3 * noise(x * 7, y * 9, z * 9)));
+        if (y > 1.1) return [0.55, 0.32, 0.24];
+        return [0.93, 0.89, 0.8].map((v) => v * (0.94 + 0.1 * noise(x * 5, y * 5, z * 5)));
+      },
+    )
+    .done();
+}
+function tree(seed, cell = 0.13) {
+  const r = rng(seed),
+    B = Array.from({ length: 6 }, (_, i) => [
+      (r() - 0.5) * 0.7,
+      0.95 + r() * 0.75,
+      (r() - 0.5) * 0.7,
+      0.34 + r() * 0.16,
+    ]);
+  return new Heap().shape(
+    (x, y, z) => {
+      let d = 9;
+      for (const b of B) d = smin(d, ball(x, y, z, ...b), 0.12);
+      d -= 0.09 * noise(x * 6 + seed, y * 6, z * 6);
+      return Math.min(d, bone(x, y, z, 0, 0, 0, 0, 1.0, 0, 0.075, 0.05));
+    },
+    [-1, -0.04, -1],
+    [1, 2.4, 1],
+    cell,
+    (x, y, z) =>
+      y < 0.72 && Math.hypot(x, z) < 0.12
+        ? [0.3, 0.21, 0.14]
+        : [
+            ...[0.36, 0.47, 0.21].map((v) => v * (0.66 + (0.34 * y) / 2 + 0.34 * noise(x * 4, y * 4, z * 4))),
+            7,
+          ],
+  );
+}
+function snout() {
+  const { f, min, max } = nose();
+  return new Heap()
+    .shape(f, min, max, 0.034, (x, y, z) => {
+      const [a, b, c] = toHead(x, y, z),
+        m = Math.abs(c),
+        hole = smooth(
+          0.13,
+          0.06,
+          bone(a, b, m, NOSE[0] + 0.26, NOSE[1] - 0.02, 0.2, NOSE[0] + 0.1, NOSE[1] - 0.1, 0.5, 0.02, 0.02),
+        );
+      return [
+        ...[0.8, 0.43, 0.37].map((v, i) =>
+          mix(v * (0.94 + 0.08 * noise(x * 14, y * 14, z * 14)), [0.16, 0.06, 0.06][i], hole),
+        ),
+        6,
+      ];
+    })
+    .done();
+}
 export const HOUSE = [35.6, 0, 13.4];
 export class Place {
-  constructor(small) { this.house = house(); this.snout = snout(); this.fizz = fizz(); this.bomb = bomb(); this.spark = spark(); this.sheep = sheep(); this.bird = bird(); this.tiles = null;
-    const r = rng(77); let T = [tree(3), tree(8), tree(15)], h = new Heap(), n = 0; const spot = (x, z, s) => { h.copy(T[n++ % 3], [x, land(x, z) - .03, z], s, r() * 6.3); }; for (const [x, z, s] of [[33.4, 11.2, .95], [38.6, 12.6, 1.15], [39.8, 14.8, .9], [37.6, 16.2, .8], [25.8, 12.4, 1.1], [24.2, 14.6, .9], [22.4, 13.4, 1.25], [19.6, 15.2, 1], [-3.4, 10, 1.2], [-4.6, 7.2, 1.35], [51.6, 9.4, 1.2], [53.4, 12.2, 1], [50.6, 3.6, 1.1]]) spot(x, z, s); this.trees = h.done(); h = new Heap(); T = [tree(3, .19), tree(8, .19), tree(15, .19)]; for (let i = 0; i < (small ? 80 : 160); i++) { const a = r() * 6.283, d = 30 + 60 * r() ** .8, x = 22 + Math.cos(a) * d, z = 4 - Math.abs(Math.sin(a)) * d * .95 - 6; if (noise(x * .05, 1, z * .05) < -.25) continue; spot(x, z, 1.1 + r() * 1.1); } this.woods = h.done();
-    const g = new Heap(), N = small ? 60 : 90, at = (i, j) => { const u = (i / N - .5) * 2, v = (j / N - .5) * 2; return [22 + Math.sign(u) * (Math.abs(u) ** 1.8) * 170, 0, 4 + Math.sign(v) * (Math.abs(v) ** 1.8) * 170]; }; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const p = at(i, j), y = land(p[0], p[2]), e = .6, n = [land(p[0] - e, p[2]) - land(p[0] + e, p[2]), 2 * e, land(p[0], p[2] - e) - land(p[0], p[2] + e)], l = Math.hypot(...n), k = .75 + .35 * fbm(p[0] * .06, 0, p[2] * .06, 3), under = smooth(9, 4, Math.hypot((p[0] - 20) * .32, p[2] + 1)); g.pos.push(p[0], y, p[2]); g.ex.push(...n.map(v => v / l * 127), 0); g.col.push(.45 * k * 255, .54 * k * 255, .235 * k * 255, 255 * (1 - .6 * under)); g.prt.push(0, 0, 5, 0); if (i && j) { const a = j * (N + 1) + i; g.idx.push(a - N - 2, a - 1, a, a - N - 2, a, a - N - 1); } } this.ground = g.done();
-    this.p = new Program(MESH_VS, SOLID, STUFF); this.s = new Program(MESH_VS, 'void main(){}', STUFF); this.sky = new Program(WHOLE, SKY); this.eye = new Program(BALL_VS, BALL_FS, ['aP']); this.ball = (() => { const P = [], I = [], a = 40, b = 26; for (let j = 0; j <= b; j++) for (let i = 0; i <= a; i++) { const u = i / a * 6.28319, v = j / b * 3.14159; P.push(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u)); if (i && j) { const q = j * (a + 1) + i; I.push(q - a - 2, q - 1, q, q - a - 2, q, q - a - 1); } } const z = new Uint8Array(P.length / 3 * 4); return new Solid({ pos: new Float32Array(P), ex: new Int8Array(z.length), col: z, prt: z, idx: new Uint32Array(I) }); })(); }
-  letters(word) { this.tiles = [...word].map((l, i) => GLYPH[l]?.[1]?.length ? tile(l, [[.96, .94, .88], [1, .42, .16], [.76, .95, .64], [.98, .80, .30], [.62, .78, .98]][i % 5]) : null); }
-  item(mesh, M, u = {}) { this.p.set({ uM: M, uTint: [1, 1, 1, 0], uFlap: 0, ...u }); mesh.draw(); }
+  constructor(small) {
+    this.house = house();
+    this.snout = snout();
+    this.fizz = fizz();
+    this.bomb = bomb();
+    this.spark = spark();
+    this.sheep = sheep();
+    this.bird = bird();
+    this.tiles = null;
+    const r = rng(77);
+    let T = [tree(3), tree(8), tree(15)],
+      h = new Heap(),
+      n = 0;
+    const spot = (x, z, s) => {
+      h.copy(T[n++ % 3], [x, land(x, z) - 0.03, z], s, r() * 6.3);
+    };
+    for (const [x, z, s] of [
+      [33.4, 11.2, 0.95],
+      [38.6, 12.6, 1.15],
+      [39.8, 14.8, 0.9],
+      [37.6, 16.2, 0.8],
+      [25.8, 12.4, 1.1],
+      [24.2, 14.6, 0.9],
+      [22.4, 13.4, 1.25],
+      [19.6, 15.2, 1],
+      [-3.4, 10, 1.2],
+      [-4.6, 7.2, 1.35],
+      [51.6, 9.4, 1.2],
+      [53.4, 12.2, 1],
+      [50.6, 3.6, 1.1],
+    ])
+      spot(x, z, s);
+    this.trees = h.done();
+    h = new Heap();
+    T = [tree(3, 0.19), tree(8, 0.19), tree(15, 0.19)];
+    for (let i = 0; i < (small ? 80 : 160); i++) {
+      const a = r() * 6.283,
+        d = 30 + 60 * r() ** 0.8,
+        x = 22 + Math.cos(a) * d,
+        z = 4 - Math.abs(Math.sin(a)) * d * 0.95 - 6;
+      if (noise(x * 0.05, 1, z * 0.05) < -0.25) continue;
+      spot(x, z, 1.1 + r() * 1.1);
+    }
+    this.woods = h.done();
+    const g = new Heap(),
+      N = small ? 60 : 90,
+      at = (i, j) => {
+        const u = (i / N - 0.5) * 2,
+          v = (j / N - 0.5) * 2;
+        return [22 + Math.sign(u) * Math.abs(u) ** 1.8 * 170, 0, 4 + Math.sign(v) * Math.abs(v) ** 1.8 * 170];
+      };
+    for (let j = 0; j <= N; j++)
+      for (let i = 0; i <= N; i++) {
+        const p = at(i, j),
+          y = land(p[0], p[2]),
+          e = 0.6,
+          n = [
+            land(p[0] - e, p[2]) - land(p[0] + e, p[2]),
+            2 * e,
+            land(p[0], p[2] - e) - land(p[0], p[2] + e),
+          ],
+          l = Math.hypot(...n),
+          k = 0.75 + 0.35 * fbm(p[0] * 0.06, 0, p[2] * 0.06, 3),
+          under = smooth(9, 4, Math.hypot((p[0] - 20) * 0.32, p[2] + 1));
+        g.pos.push(p[0], y, p[2]);
+        g.ex.push(...n.map((v) => (v / l) * 127), 0);
+        g.col.push(0.45 * k * 255, 0.54 * k * 255, 0.235 * k * 255, 255 * (1 - 0.6 * under));
+        g.prt.push(0, 0, 5, 0);
+        if (i && j) {
+          const a = j * (N + 1) + i;
+          g.idx.push(a - N - 2, a - 1, a, a - N - 2, a, a - N - 1);
+        }
+      }
+    this.ground = g.done();
+    this.p = new Program(MESH_VS, SOLID, STUFF);
+    this.s = new Program(MESH_VS, 'void main(){}', STUFF);
+    this.sky = new Program(WHOLE, SKY);
+    this.eye = new Program(BALL_VS, BALL_FS, ['aP']);
+    this.ball = (() => {
+      const P = [],
+        I = [],
+        a = 40,
+        b = 26;
+      for (let j = 0; j <= b; j++)
+        for (let i = 0; i <= a; i++) {
+          const u = (i / a) * 6.28319,
+            v = (j / b) * 3.14159;
+          P.push(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u));
+          if (i && j) {
+            const q = j * (a + 1) + i;
+            I.push(q - a - 2, q - 1, q, q - a - 2, q, q - a - 1);
+          }
+        }
+      const z = new Uint8Array((P.length / 3) * 4);
+      return new Solid({
+        pos: new Float32Array(P),
+        ex: new Int8Array(z.length),
+        col: z,
+        prt: z,
+        idx: new Uint32Array(I),
+      });
+    })();
+  }
+  letters(word) {
+    this.tiles = [...word].map((l, i) =>
+      GLYPH[l]?.[1]?.length
+        ? tile(
+            l,
+            [
+              [0.96, 0.94, 0.88],
+              [1, 0.42, 0.16],
+              [0.76, 0.95, 0.64],
+              [0.98, 0.8, 0.3],
+              [0.62, 0.78, 0.98],
+            ][i % 5],
+          )
+        : null,
+    );
+  }
+  item(mesh, M, u = {}) {
+    this.p.set({ uM: M, uTint: [1, 1, 1, 0], uFlap: 0, ...u });
+    mesh.draw();
+  }
 }
-const I4 = frame([0, 0, 0]); export { I4 };
+const I4 = frame([0, 0, 0]);
+export { I4 };
 
 const SOLID = `in vec3 vW, vN; in vec4 vC; flat in float vM; out vec4 oC; uniform float uT, uWindow, uOwn, uBare; uniform vec4 uTint; uniform sampler2D uGrain; ${LIGHT}${DREAM}
 void main(){ vec3 N = normalize(vN), V = normalize(uEye - vW), C = vC.rgb * vC.rgb; int m = int(vM + .5); if (uOwn < .5 && m == 1 && dot(N, V) < 0. && vN.y > .99) N = -N; float ao = vC.a, nl = dot(N, uSun), sh = seen(vW + N * .06, .05); vec3 sky = mix(uLowC, uSkyC, N.y * .5 + .5); vec3 c;
@@ -59,4 +514,11 @@ void main(){ vec3 N = normalize(vN), V = normalize(uEye - vW), F = normalize(uLo
   float depth = .80, t = (depth - dot(N, F)) / min(-.05, dot(R, F)); vec3 q = N + R * max(t, 0.); vec2 p = vec2(dot(q, S), dot(q, U)); float r = length(p), an = atan(p.y, p.x); float fib = texture(uGrain, vec2(an * 1.6, r * .35)).g * .55 + texture(uGrain, vec2(an * 4.5, r * .9 + .3)).b * .45; vec3 iris = mix(vec3(.95, .62, .10), vec3(.42, .58, .16), smoothstep(.16, .62, r + (fib - .5) * .25)); iris *= .35 + 1.15 * fib; iris = mix(iris, vec3(.10, .07, .02), smoothstep(.56, .70, r)); iris += vec3(.9, .6, .15) * smoothstep(.26, .10, r) * .35;
   float slit = length(vec2(p.x / max(.02, uPupil * (1. - .25 * p.y * p.y)), p.y / .60)) - 1.; float pu = smoothstep(.10, -.02, slit * max(.12, uPupil)); iris = mix(iris, vec3(.003, .003, .006), pu); float rim = smoothstep(.74, .66, r) * smoothstep(.45, .62, b); vec3 white = vec3(.78, .60, .42) * (.6 + .3 * fib); c = mix(white * .5, iris, rim);
   float shade = smoothstep(-.2, .5, dot(N, uSun)), top = smoothstep(uLidA - .02, uLidA - .42, asin(clamp(dot(N, U), -1., 1.))); vec3 caus = uSunC * pow(max(0., dot(normalize(vec3(p.x, p.y, .5).x * S + p.y * U + F * .6), -uSun) + 1.), 2.) * .18; c *= (uSunC * (.35 + .45 * shade) + uSkyC * .75 + caus) * mix(.18, 1., top); vec3 H = normalize(V + uSun), Q = reflect(-V, N); float fr = .035 + .75 * pow(1. - max(0., dot(N, V)), 5.); vec3 sky = mix(uLowC * .5, uSkyC * 2.2, smoothstep(-.05, .30, Q.y + .05 * texture(uGrain, Q.xz * .3).r)); c += sky * fr * mix(.4, 1., top) + sky * .07 * smoothstep(.1, .5, Q.y) * top; c += uSunC * (smoothstep(.9965, .9985, dot(N, H)) * 5. + pow(max(0., dot(N, H)), 60.) * .10); oC = vec4(air(c, vW), 1.); }`;
-export const eyes = (P, u, o) => { P.eye.use(u); for (const [i, L] of LID.entries()) { if (o.far && i) continue; P.eye.set({ uAt: [...L.c, L.r], uLook: o.look[i], uUpE: L.v, uPupil: o.pupil, uLidA: o.lid }); P.ball.draw(); } };
+export const eyes = (P, u, o) => {
+  P.eye.use(u);
+  for (const [i, L] of LID.entries()) {
+    if (o.far && i) continue;
+    P.eye.set({ uAt: [...L.c, L.r], uLook: o.look[i], uUpE: L.v, uPupil: o.pupil, uLidA: o.lid });
+    P.ball.draw();
+  }
+};

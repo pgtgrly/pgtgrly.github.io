@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#5f7f2f"
 og_alt: "A valley seen from high above, with the name Pranav Garg standing across it in enormous letters. Rings spread over the land like ripples on a pond, and inside each ring it is a different age: a green meadow with a river, ice, a city by day, the same city lit up at night, and glass."
+pair: 71 # which of the game’s word pairs it shows

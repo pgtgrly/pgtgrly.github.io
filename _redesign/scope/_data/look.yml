@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#050709"
 og_alt: "A large oscilloscope in a dark lab. Its blue beam winds into glowing coils that spell Pranav Garg on the curved glass, and the light spills onto a row of black knobs."
+pair: 63 # which of the game’s word pairs it shows

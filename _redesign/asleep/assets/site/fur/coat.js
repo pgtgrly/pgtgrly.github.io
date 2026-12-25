@@ -17,7 +17,9 @@ vec3 lamp(vec3 p, vec3 n){ vec3 d = uLamp.xyz - p; float r = dot(d, d); return u
 vec3 air(vec3 c, vec3 p){ float d = length(p - uEye); vec3 v = (p - uEye) / d; float k = 1. - exp(-pow(d * uFog.x, 1.4)); k *= mix(1., .35, smoothstep(0., 30., p.y)); float g = pow(max(dot(v, uSun), 0.), 5.); return mix(c, uFogC + uSunC * g * .16, k); }`;
 export const DREAM = `uniform sampler2D uDreams; uniform vec4 uDream[6]; uniform vec4 uDreamC[6];
 vec3 dream(vec3 p){ vec3 c = vec3(0.); for (int i = 0; i < 6; i++) { vec4 d = uDream[i], k = uDreamC[i]; if (k.w < .004) continue; vec2 q = (p.xy - d.xy) / d.z; q.y += .10 * sin(q.x * 3.2 - uT * 2.1 + d.w) * (.5 - q.x); if (abs(q.x) > 1. || abs(q.y) > 1.) continue; float f = float(i), a = dot(texture(uDreams, (vec2(mod(f, 3.), floor(f / 3.)) + vec2(q.x, -q.y) * .5 + .5) / vec2(3., 2.)).rg, vec2(1., .38)); c += k.rgb * k.w * a; } return c; }`;
-const VS = seg => `in vec4 aA, aN, aT, aC, aP; out vec3 vW, vT, vN; out vec2 vQ; flat out vec3 vC; flat out vec4 vI; out vec3 vG; uniform float uWide, uThick, uUp, uNap, uPart; uniform vec4 uWave, uWind; uniform sampler2D uComb; uniform vec4 uCombAt; ${MOVE}${LIGHT}${DREAM}
+const VS = (
+  seg,
+) => `in vec4 aA, aN, aT, aC, aP; out vec3 vW, vT, vN; out vec2 vQ; flat out vec3 vC; flat out vec4 vI; out vec3 vG; uniform float uWide, uThick, uUp, uNap, uPart; uniform vec4 uWave, uWind; uniform sampler2D uComb; uniform vec4 uCombAt; ${MOVE}${LIGHT}${DREAM}
 void main(){ float row = float(gl_VertexID >> 1), side = float(gl_VertexID & 1) * 2. - 1., v = row / ${seg}.; vec3 p = aA.xyz, n = normalize(aN.xyz), t = normalize(aT.xyz + 1e-4); pose(p, n, t, aP.x * 255., aP.y); float L = aA.w, seed = aN.w * .5 + .5;
   vec4 comb = texture(uComb, (aA.xy - uCombAt.xy) / uCombAt.zw); comb *= step(-1., aA.z); vec3 cd = comb.xyz - n * dot(comb.xyz, n); float press = clamp(length(cd) * .9 + comb.w, 0., 1.), rise = uUp + uWave.x * exp(-pow((p.x - uWave.y) / uWave.z, 2.)); rise = clamp(rise * (.75 + .5 * seed), 0., 1.3);
   float gust = sin(p.x * .55 + uT * uWind.y + p.y * .3) * .5 + sin(p.x * 1.7 - uT * uWind.y * 1.7 + p.z + seed) * .3; t = normalize(t + cd * 1.9 + vec3(uWind.x * gust, .03 * gust, 0.)); t = normalize(t - n * dot(t, n)); L *= (1. + .22 * rise) * mix(1., .92, press); 
@@ -38,13 +40,83 @@ void main(){ float seed = vI.x * 977.; bool lone = vI.w > 1.9; float x = lone ? 
 export const MESH_VS = `in vec3 aP; in vec4 aN, aC, aQ; out vec3 vW, vN; out vec4 vC; flat out float vM; uniform mat4 uM; uniform float uPuff, uOwn, uFlap; ${MOVE}
 void main(){ vec3 p = (uM * vec4(aP, 1.)).xyz, n = normalize(mat3(uM) * aN.xyz + 1e-5), t = vec3(1., 0., 0.); if (uOwn > .5) { pose(p, n, t, aQ.x * 255., aQ.y); p += n * uPuff; } else p.y += aQ.y * uFlap; vW = p; vN = n; vC = aC; vM = aQ.z * 255.; gl_Position = uVP * vec4(p, 1.); }`;
 export class Coat {
-  constructor({ seg = 4 } = {}) { this.seg = seg; const names = ['aA', 'aN', 'aT', 'aC', 'aP']; this.p = new Program(VS(seg), FS, names); this.slabs = new Map(); this.skins = new Map(); }
-  add(k, { buf, n, keep = 0 }) { this.drop(k); const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW); [[4, gl.FLOAT, false, 0], [4, gl.BYTE, true, 16], [4, gl.BYTE, true, 20], [4, gl.UNSIGNED_BYTE, true, 24], [4, gl.UNSIGNED_BYTE, true, 28]].forEach(([s, t, z, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, t, z, 32, o); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null); this.slabs.set(k, { vao, b, n, keep }); }
-  drop(k) { const s = this.slabs.get(k); if (s) { gl.deleteVertexArray(s.vao); gl.deleteBuffer(s.b); this.slabs.delete(k); } }
-  draw(u, show, share = 1) { this.p.use(u); let n = 0; for (const [k, s] of this.slabs) { const part = +show(k); if (!part) continue; const m = Math.floor((s.n - s.keep) * share * part); this.p.set({ uWide: u.uWide / (share * part) ** .6, uThick: u.uWide }); gl.bindVertexArray(s.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (this.seg + 1), s.keep + m); n += s.keep + m; } return n; }
+  constructor({ seg = 4 } = {}) {
+    this.seg = seg;
+    const names = ['aA', 'aN', 'aT', 'aC', 'aP'];
+    this.p = new Program(VS(seg), FS, names);
+    this.slabs = new Map();
+    this.skins = new Map();
+  }
+  add(k, { buf, n, keep = 0 }) {
+    this.drop(k);
+    const vao = gl.createVertexArray(),
+      b = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+    [
+      [4, gl.FLOAT, false, 0],
+      [4, gl.BYTE, true, 16],
+      [4, gl.BYTE, true, 20],
+      [4, gl.UNSIGNED_BYTE, true, 24],
+      [4, gl.UNSIGNED_BYTE, true, 28],
+    ].forEach(([s, t, z, o], i) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, s, t, z, 32, o);
+      gl.vertexAttribDivisor(i, 1);
+    });
+    gl.bindVertexArray(null);
+    this.slabs.set(k, { vao, b, n, keep });
+  }
+  drop(k) {
+    const s = this.slabs.get(k);
+    if (s) {
+      gl.deleteVertexArray(s.vao);
+      gl.deleteBuffer(s.b);
+      this.slabs.delete(k);
+    }
+  }
+  draw(u, show, share = 1) {
+    this.p.use(u);
+    let n = 0;
+    for (const [k, s] of this.slabs) {
+      const part = +show(k);
+      if (!part) continue;
+      const m = Math.floor((s.n - s.keep) * share * part);
+      this.p.set({ uWide: u.uWide / (share * part) ** 0.6, uThick: u.uWide });
+      gl.bindVertexArray(s.vao);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (this.seg + 1), s.keep + m);
+      n += s.keep + m;
+    }
+    return n;
+  }
 }
-export class Solid { // a mesh: positions, normals, colour + sky, part + weight + stuff
-  constructor({ pos, ex, col, prt, idx }) { this.n = idx.length; this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); [[pos, 3, gl.FLOAT, false], [ex, 4, gl.BYTE, true], [col, 4, gl.UNSIGNED_BYTE, true], [prt, 4, gl.UNSIGNED_BYTE, true]].forEach(([d, s, t, z], i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, t, z, 0, 0); }); const i = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null); }
-  draw() { gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.n, gl.UNSIGNED_INT, 0); }
+export class Solid {
+  // a mesh: positions, normals, colour + sky, part + weight + stuff
+  constructor({ pos, ex, col, prt, idx }) {
+    this.n = idx.length;
+    this.vao = gl.createVertexArray();
+    gl.bindVertexArray(this.vao);
+    [
+      [pos, 3, gl.FLOAT, false],
+      [ex, 4, gl.BYTE, true],
+      [col, 4, gl.UNSIGNED_BYTE, true],
+      [prt, 4, gl.UNSIGNED_BYTE, true],
+    ].forEach(([d, s, t, z], i) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, s, t, z, 0, 0);
+    });
+    const i = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+  }
+  draw() {
+    gl.bindVertexArray(this.vao);
+    gl.drawElements(gl.TRIANGLES, this.n, gl.UNSIGNED_INT, 0);
+  }
 }
 export const STUFF = ['aP', 'aN', 'aC', 'aQ'];

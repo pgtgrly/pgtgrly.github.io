@@ -27,9 +27,9 @@ layout: null
     <div class="house"><h2 id="h-s">{{ t.studio.name }}</h2>
     <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
     <p>{{ t.studio.about }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    <div class="next"><h3>{{ t.studio.next.name }}</h3>
-    <p>{{ t.studio.next.line }}</p>
-    <p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+    {% if game %}<div class="next"><h3>{{ game.name }}</h3>
+    <p>{{ game_line }}</p>
+    <p><a href="{{ game.url }}">{{ game.when }}</a></p></div>{% endif %}
     <button type="button" class="moves bomb" aria-label="Light the fuse"></button>
   </section>
   <section class="stop talks" id="talks" tabindex="-1" aria-labelledby="h-t">

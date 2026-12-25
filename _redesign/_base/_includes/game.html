@@ -1,0 +1,5 @@
+{%- comment -%} The game on show, for any page: `game` (nil when there is none), `game_line`, and the two words its tiles spell, `game_now` and `game_later` 
+   and the studio's robot and dog: `cast_line` says who they are {%- endcomment -%}
+{%- assign cast = site.data.things.studio.cast -%}{%- assign cast_line = cast.line | replace: '{robot}', cast.robot | replace: '{dog}', cast.dog -%}
+{%- assign game = site.data.things.studio.next -%}{%- assign game_line = game.line -%}{%- assign game_now = nil -%}{%- assign game_later = nil -%}
+{%- if game.spell -%}{%- assign game_pair = site.data.look.pair | default: 0 | modulo: game.spell.size -%}{%- assign game_now = game.spell[game_pair][0] -%}{%- assign game_later = game.spell[game_pair][1] -%}{%- assign game_line = game.line | replace: '{now}', game_now | replace: '{later}', game_later -%}{%- endif -%}

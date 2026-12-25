@@ -20,7 +20,7 @@ def words(s):
     A = set(re.findall(r'assign (\w+) = site\.data\.things\s*-?%', s)) | {r'site\.data\.things'}; a = '(?:' + '|'.join(sorted(A, key=len, reverse=True)) + ')'
     B = set(re.findall(r'assign (\w+) = ' + a + r'\.studio\s*-?%', s)); b = '(?:' + '|'.join([a + r'\.studio', *B]) + ')'
     C = set(re.findall(r'assign (\w+) = ' + b + r'\.next\s*-?%', s)); w = r'(?<![\w.])'
-    s = subs(w + b + r'\.next\.', 'game.', s); s = subs(r'(assign \w+ = )' + b + r'\.next(\s*-?%)', r'\1game\2', s)
+    s = subs(w + b + r'\.next\b', 'game', s)
     s = subs(r'(?<![\w.])(' + '|'.join(['game', *C]) + r')\.url', r'\1.link', s); s = subs(w + a + r'\.talks', 'talks', s); s = s.replace('site.data.things', 'site.data.site')
     out, i = '', 0 # inside a loop over the talks, and where one talk is picked out, their address is `link`
     for m in re.finditer(r'\{%-?\s*for (\w+) in talks\b.*?%\}', s):
@@ -54,7 +54,7 @@ put('_config.yml', c)
 
 # --- what every page shares
 B = f'{SRC}/_base'
-for f in ('person.html', 'inner-nav.html'): put('_includes/' + f, words(read(f'{B}/_includes/{f}')))
+for f in ('person.html', 'inner-nav.html', 'game.html'): put('_includes/' + f, words(read(f'{B}/_includes/{f}')).replace('site.data.look.', 'page.look.'))
 put('_includes/content.html', read(f'{LIVE}/content.html'))
 head = words(read(f'{B}/_includes/site-head.html')); early = re.search(r'\{%- assign early = .*?\{%- endif %\}\n', head, flags=re.S); assert early
 head = head.replace(early.group(0), '').replace('site.data.look.', 'page.look.')
@@ -74,6 +74,7 @@ for f in ('_layouts/post.html', 'blog/index.html', '404.html'):
     put(f, s.replace('{% include inner-top.html %}', '<script>putLook(0)</script>').replace('{% include inner-end.html %}', '<script>putLook(1)</script>'))
 put('index.html', read(f'{LIVE}/index.html')); put('looks/plain.css', read(f'{LIVE}/plain.css')); shutil.copy(f'{B}/assets/site/base.css', f'{OUT}/looks/base.css')
 if os.path.exists(f'{LIVE}/og.jpg'): shutil.copy(f'{LIVE}/og.jpg', f'{OUT}/looks/og.jpg')
+shutil.copytree(f'{B}/assets/site/sound', f'{OUT}/looks/sound')
 if os.path.isdir(f'{B}/assets/site/fonts'): shutil.copytree(f'{B}/assets/site/fonts', f'{OUT}/looks/fonts')
 KIT = f'{SRC}/_kit/assets/site/kit'; shutil.copytree(KIT, f'{OUT}/looks/kit', ignore=shutil.ignore_patterns('start.js')); START = read(f'{KIT}/start.js'); assert "import('../scene.js')" in START
 
@@ -82,8 +83,8 @@ listed, asks = [], {}
 for n in names:
     D = f'{SRC}/{n}'; look = yml(f'{D}/_data/look.yml'); kit = look.pop('kit', False); extra = [f[:-4] for f in os.listdir(f'{D}/_data') if f != 'look.yml' and f.endswith('.yml')]
     def path(s, js=False):
-        s = s.replace('/assets/site/kit/start.js', f'/looks/{n}/start-kit.js').replace('/assets/site/kit/', '/looks/kit/').replace('/assets/site/base.css', '/looks/base.css').replace(r'\/assets\/site\/', r'\/looks\/').replace('/assets/site/', f'/looks/{n}/')
-        return re.sub(r'''(['"`])(?:\./|(?:\.\./)+)kit/''', r'\1/looks/kit/', s) if js else s
+        s = s.replace('/assets/site/kit/start.js', f'/looks/{n}/start-kit.js').replace('/assets/site/kit/', '/looks/kit/').replace('/assets/site/sound/', '/looks/sound/').replace('/assets/site/base.css', '/looks/base.css').replace(r'\/assets\/site\/', r'\/looks\/').replace('/assets/site/', f'/looks/{n}/')
+        return re.sub(r'''(['"`])(?:\./|(?:\.\./)+)(kit|sound)/''', r'\1/looks/\2/', s) if js else s # both are shared
     # Liquid files: words from content/, this design's own files, its own data
     inc = {f for f in os.listdir(f'{D}/_includes')} if os.path.isdir(f'{D}/_includes') else set()
     def liquid(s):

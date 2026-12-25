@@ -1,7 +1,7 @@
 ---
 layout: null
 ---
-{%- assign t = site.data.things -%}{%- assign n = t.studio.next -%}
+{%- assign t = site.data.things -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -22,7 +22,7 @@ layout: null
 <main>
   <section class="face studio" id="studio" data-act="studio" aria-labelledby="h-studio">
     <div class="card flat"><h2 id="h-studio">{{ t.studio.name | replace: "CronJob ", "CronJob<br>" }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    <div class="card pop"><h3>{{ n.name }}</h3><p>{{ n.line }}</p><p><a href="{{ n.url }}">{{ n.when }}</a></p></div>
+    {% if game %}<div class="card pop"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.url }}">{{ game.when }}</a></p></div>{% endif %}
   </section>
   <section class="face talks" id="talks" data-act="talks" aria-labelledby="h-talks">
     <div class="card job"><h2 id="h-talks">{{ t.job }}</h2><p>{{ t.talking }}</p></div>

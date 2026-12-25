@@ -2,7 +2,8 @@
 import { gl, Program, Sheet, WHOLE, cover, square, clamp, mix, smooth, rng, TAU } from './gl.js';
 import { NOISE, QUAD_V } from './stuff.js';
 import { write } from '../kit/strokes.js';
-export const SIDE = 25.4, FLOOR = 12.25; // centimetres of pan floor the sheets cover, and its radius
+export const SIDE = 25.4,
+  FLOOR = 12.25; // centimetres of pan floor the sheets cover, and its radius
 const COVER = `${NOISE} in vec2 vU; uniform float uDt; `;
 const GRAIN = `${NOISE} in vec2 vU; out vec4 o; void main(){ vec2 p=vU*${SIDE}; float a=fb(p*1.15),b=fb(p*3.4+5.),v=abs(vn(p*2.1+9.)-.5)*2.,d=vn(p*7.5); vec4 c=cell(p*1.55+vn(p*2.)*.6); o=vec4(smoothstep(.22,.72,a*.62+b*.38),smoothstep(0.,.35,v)*.7+.3*d,smoothstep(.02,.30,c.y-c.x),fb(p*.55+3.)); }`;
 const HEAT = `${COVER} out float o; uniform sampler2D uH,uN; uniform float uAim; void main(){ vec2 e=1./vec2(textureSize(uH,0)); float t=texture(uH,vU).r,l=texture(uH,vU+vec2(e.x,0.)).r+texture(uH,vU-vec2(e.x,0.)).r+texture(uH,vU+vec2(0.,e.y)).r+texture(uH,vU-vec2(0.,e.y)).r-4.*t; float r=length(vU-.5)*${SIDE}; float ring=.38+.52*exp(-pow((r-7.4)/5.6,2.))+.12*exp(-r*r/50.); float g=texture(uN,vU).g; o=clamp(t+uDt*(.42*(24.+(uAim-24.)*ring-t)-g*52.)+.12*l,20.,420.); }`;
@@ -49,52 +50,554 @@ void main(){ float back=step(uTurn.x,0.); vec2 u=uFrom.xy+vec2(back>0.?1.-vU.x:v
 
 export class Pan {
   constructor(n, fine) {
-    this.n = n; this.p = { grain: new Program(WHOLE, GRAIN), heat: new Program(WHOLE, HEAT), step: new Program(WHOLE, STEP), near: new Program(WHOLE, NEAR), blob: new Program(BLOB_V, BLOB), dome: new Program(BLOB_V, DOME), lift: new Program(LIFT_V, LIFT), fill: new Program(QUAD_V, FILL), fly: new Program(FLY_V, FLY) };
-    const two = () => new Sheet('four', 'four').size(n, n); this.a = two(); this.b = two(); this.air = two(); this.bub = new Sheet('one').size(n, n); this.heat = [0, 1].map(() => new Sheet('one').size(64, 64)); this.near = new Sheet('four').size(96, 96); this.grain = new Sheet('col').size(n, n).begin(); this.p.grain.use(); cover();
-    this.tag = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tag); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, 96, 96); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    this.vao = gl.createVertexArray(); this.buf = gl.createBuffer(); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null);
-    this.r = rng(7); this.path = letters(); this.clean();
+    this.n = n;
+    this.p = {
+      grain: new Program(WHOLE, GRAIN),
+      heat: new Program(WHOLE, HEAT),
+      step: new Program(WHOLE, STEP),
+      near: new Program(WHOLE, NEAR),
+      blob: new Program(BLOB_V, BLOB),
+      dome: new Program(BLOB_V, DOME),
+      lift: new Program(LIFT_V, LIFT),
+      fill: new Program(QUAD_V, FILL),
+      fly: new Program(FLY_V, FLY),
+    };
+    const two = () => new Sheet('four', 'four').size(n, n);
+    this.a = two();
+    this.b = two();
+    this.air = two();
+    this.bub = new Sheet('one').size(n, n);
+    this.heat = [0, 1].map(() => new Sheet('one').size(64, 64));
+    this.near = new Sheet('four').size(96, 96);
+    this.grain = new Sheet('col').size(n, n).begin();
+    this.p.grain.use();
+    cover();
+    this.tag = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this.tag);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, 96, 96);
+    for (const [k, v] of [
+      [gl.TEXTURE_MIN_FILTER, gl.NEAREST],
+      [gl.TEXTURE_MAG_FILTER, gl.NEAREST],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    ])
+      gl.texParameteri(gl.TEXTURE_2D, k, v);
+    this.vao = gl.createVertexArray();
+    this.buf = gl.createBuffer();
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    for (let i = 0; i < 2; i++) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16);
+      gl.vertexAttribDivisor(i, 1);
+    }
+    gl.bindVertexArray(null);
+    this.r = rng(7);
+    this.path = letters();
+    this.clean();
   }
-  clean() { this.a.begin([0, 0, 0, 0], [0, 0, .62, 0]); this.near.begin([0, 0, 0, 0]); this.heat.forEach(h => h.begin([150, 0, 0, 1])); this.bub.begin([0, 0, 0, 0]); this.t = 0; this.fire = this.flame = .55; this.drops = []; this.seeds = []; this.fly = null; this.jug = null; this.pats = []; this.at = 0; this.side = 0; this.turns = 0; this.wait = 0; this.smoke = this.wet = 0; this.auto = true; this.mine = false; this.left = 0; this.hand = this.ladle = null; }
+  clean() {
+    this.a.begin([0, 0, 0, 0], [0, 0, 0.62, 0]);
+    this.near.begin([0, 0, 0, 0]);
+    this.heat.forEach((h) => h.begin([150, 0, 0, 1]));
+    this.bub.begin([0, 0, 0, 0]);
+    this.t = 0;
+    this.fire = this.flame = 0.55;
+    this.drops = [];
+    this.seeds = [];
+    this.fly = null;
+    this.jug = null;
+    this.pats = [];
+    this.at = 0;
+    this.side = 0;
+    this.turns = 0;
+    this.wait = 0;
+    this.smoke = this.wet = 0;
+    this.auto = true;
+    this.mine = false;
+    this.left = 0;
+    this.hand = this.ladle = null;
+  }
   // off the pan and down onto the plate; the fat stays
-  toss(then) { const gone = () => { this.at = this.path.length; this.done = this.t; this.auto = false; this.mine = true; this.turns = 0; then?.(); }; this.at = this.path.length; this.seeds.length = 0; if (this.fly) return false; if (!this.flip()) { gone(); return true; } this.auto = false; Object.assign(this.fly, { out: true, then: gone }); return true; }
-  round(x, y) { this.ladle = { x, y, t: 0, n: 0 }; }
-  stamps(list) { if (!list.length) return; gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length / 8); }
+  toss(then) {
+    const gone = () => {
+      this.at = this.path.length;
+      this.done = this.t;
+      this.auto = false;
+      this.mine = true;
+      this.turns = 0;
+      then?.();
+    };
+    this.at = this.path.length;
+    this.seeds.length = 0;
+    if (this.fly) return false;
+    if (!this.flip()) {
+      gone();
+      return true;
+    }
+    this.auto = false;
+    Object.assign(this.fly, { out: true, then: gone });
+    return true;
+  }
+  round(x, y) {
+    this.ladle = { x, y, t: 0, n: 0 };
+  }
+  stamps(list) {
+    if (!list.length) return;
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length / 8);
+  }
   // batter leaves the jug: x, y in centimetres from the middle, how much, how wide
-  pour(x, y, v = .11, r = .66) { if (Math.hypot(x, y) > FLOOR - r * .7) return; this.drops.push(x, y, r, 0, v, 0, 0, 0); const n = this.r() < .8 ? 1 : 2; for (let i = 0; i < n; i++) { const a = this.r() * TAU, d = Math.sqrt(this.r()) * r * .86; this.seeds.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, at: this.t + 1.4 + this.r() * 6.5, r: .045 + .13 * this.r() ** 2.4, t: 0, up: .5 + this.r() * .9 }); } if (this.seeds.length > 900) this.seeds.splice(0, this.seeds.length - 900); }
-  butter(x = 3.3, y = -3.3) { if (this.pats.length < 6) this.pats.push({ x, y, m: 1, a: this.r() * 3, h: 3, v: 0, dx: (this.r() - .5) * .5, dy: .2 + this.r() * .3 }); }
-  melt(dt) { let n = 0; for (const b of this.pats) { b.v += 30 * dt; b.h = Math.max(.42, b.h - b.v * dt); if (b.h <= .42) { b.v = 0; b.m -= dt * (.035 + .16 * this.flame); const s = smooth(.9, .2, b.m); b.x += b.dx * dt * s; b.y += b.dy * dt * s; const a = this.r() * TAU, d = this.r() * 1.1; this.drops.push(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d, .5 + this.r() * .6, 0, dt * (1.6 + 5 * this.flame), 0, 0, 2); } if (b.m > .04) this.pats[n++] = b; } this.pats.length = n; }
-  look() { const f = this.pix ||= new Float32Array(96 * 96 * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, this.near.f); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels(0, 0, 96, 96, gl.RGBA, gl.FLOAT, f); let c = 0, w = 0, s = 0, d = 0; for (let i = 0; i < f.length; i += 4) { c += f[i]; w += f[i + 1]; s += f[i + 2]; d += f[i + 3]; } this.dose = c > 20 ? d / c : 0; this.cover = c / 5500; this.wet = w / 5500; this.smoke = s / 5500; return f; }
+  pour(x, y, v = 0.11, r = 0.66) {
+    if (Math.hypot(x, y) > FLOOR - r * 0.7) return;
+    this.drops.push(x, y, r, 0, v, 0, 0, 0);
+    const n = this.r() < 0.8 ? 1 : 2;
+    for (let i = 0; i < n; i++) {
+      const a = this.r() * TAU,
+        d = Math.sqrt(this.r()) * r * 0.86;
+      this.seeds.push({
+        x: x + Math.cos(a) * d,
+        y: y + Math.sin(a) * d,
+        at: this.t + 1.4 + this.r() * 6.5,
+        r: 0.045 + 0.13 * this.r() ** 2.4,
+        t: 0,
+        up: 0.5 + this.r() * 0.9,
+      });
+    }
+    if (this.seeds.length > 900) this.seeds.splice(0, this.seeds.length - 900);
+  }
+  butter(x = 3.3, y = -3.3) {
+    if (this.pats.length < 6)
+      this.pats.push({
+        x,
+        y,
+        m: 1,
+        a: this.r() * 3,
+        h: 3,
+        v: 0,
+        dx: (this.r() - 0.5) * 0.5,
+        dy: 0.2 + this.r() * 0.3,
+      });
+  }
+  melt(dt) {
+    let n = 0;
+    for (const b of this.pats) {
+      b.v += 30 * dt;
+      b.h = Math.max(0.42, b.h - b.v * dt);
+      if (b.h <= 0.42) {
+        b.v = 0;
+        b.m -= dt * (0.035 + 0.16 * this.flame);
+        const s = smooth(0.9, 0.2, b.m);
+        b.x += b.dx * dt * s;
+        b.y += b.dy * dt * s;
+        const a = this.r() * TAU,
+          d = this.r() * 1.1;
+        this.drops.push(
+          b.x + Math.cos(a) * d,
+          b.y + Math.sin(a) * d,
+          0.5 + this.r() * 0.6,
+          0,
+          dt * (1.6 + 5 * this.flame),
+          0,
+          0,
+          2,
+        );
+      }
+      if (b.m > 0.04) this.pats[n++] = b;
+    }
+    this.pats.length = n;
+  }
+  look() {
+    const f = (this.pix ||= new Float32Array(96 * 96 * 4));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.near.f);
+    gl.readBuffer(gl.COLOR_ATTACHMENT0);
+    gl.readPixels(0, 0, 96, 96, gl.RGBA, gl.FLOAT, f);
+    let c = 0,
+      w = 0,
+      s = 0,
+      d = 0;
+    for (let i = 0; i < f.length; i += 4) {
+      c += f[i];
+      w += f[i + 1];
+      s += f[i + 2];
+      d += f[i + 3];
+    }
+    this.dose = c > 20 ? d / c : 0;
+    this.cover = c / 5500;
+    this.wet = w / 5500;
+    this.smoke = s / 5500;
+    return f;
+  }
   // every loose piece gets a number, so each turns over by itself
-  pieces() { const f = this.look(), N = 96, id = new Uint8Array(N * N), out = []; for (let s = 0; s < N * N && out.length < 60; s++) { if (id[s] || f[s * 4] < .5) continue; const k = out.length + 1, q = [s], b = [N, N, 0, 0]; id[s] = k; let n = 0; while (q.length) { const c = q.pop(), x = c % N, y = c / N | 0; n++; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy, m = Y * N + X; if (X < 0 || Y < 0 || X >= N || Y >= N || id[m] || f[m * 4] < .5) continue; id[m] = k; q.push(m); } } out.push({ id: k, b, n }); }
+  pieces() {
+    const f = this.look(),
+      N = 96,
+      id = new Uint8Array(N * N),
+      out = [];
+    for (let s = 0; s < N * N && out.length < 60; s++) {
+      if (id[s] || f[s * 4] < 0.5) continue;
+      const k = out.length + 1,
+        q = [s],
+        b = [N, N, 0, 0];
+      id[s] = k;
+      let n = 0;
+      while (q.length) {
+        const c = q.pop(),
+          x = c % N,
+          y = (c / N) | 0;
+        n++;
+        b[0] = Math.min(b[0], x);
+        b[1] = Math.min(b[1], y);
+        b[2] = Math.max(b[2], x);
+        b[3] = Math.max(b[3], y);
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
+          const X = x + dx,
+            Y = y + dy,
+            m = Y * N + X;
+          if (X < 0 || Y < 0 || X >= N || Y >= N || id[m] || f[m * 4] < 0.5) continue;
+          id[m] = k;
+          q.push(m);
+        }
+      }
+      out.push({ id: k, b, n });
+    }
     // widen every number by three cells so soft edges come along
-    for (let g = 0; g < 3; g++) { const c = id.slice(); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (c[i]) continue; id[i] = (x && c[i - 1]) || (x < N - 1 && c[i + 1]) || (y && c[i - N]) || (y < N - 1 && c[i + N]) || 0; } }
-    gl.bindTexture(gl.TEXTURE_2D, this.tag); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RED, gl.UNSIGNED_BYTE, id); return out.map(p => { const x0 = Math.max(0, p.b[0] - 3) / N, y0 = Math.max(0, p.b[1] - 3) / N, x1 = Math.min(N, p.b[2] + 4) / N, y1 = Math.min(N, p.b[3] + 4) / N; return { id: p.id, box: [x0, y0, x1 - x0, y1 - y0] }; }); }
-  flip() { if (this.fly || !this.seeds) return false; const list = this.pieces(); if (!list.length) return false; const t = this.air; this.air = this.a; this.a = t; this.a.begin([0, 0, 0, 0], [0, 0, 0, 0]); // the fat stays where it was
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.air.f); this.p.keep ||= new Program(WHOLE, `in vec2 vU; layout(location=0) out vec4 a; layout(location=1) out vec4 b; uniform sampler2D uB; void main(){ a=vec4(0.); b=vec4(0.,0.,texture(uB,vU).z,0.); }`); this.a.begin(); this.p.keep.use({ uB: this.air.t[1] }); cover(); this.on?.flip?.(); this.fly = { t: 0, list: list.map((p, i) => ({ ...p, at: (p.box[0] + p.box[2] / 2) * .42 + p.box[1] * .16 + this.r() * .06, up: 5.2 + this.r() * 1.6, down: false })) }; this.seeds.length = 0; this.turns++; return true; }
-  land(p) { this.on?.slap?.();  gl.bindFramebuffer(gl.FRAMEBUFFER, this.a.f); gl.viewport(0, 0, this.n, this.n); this.p.lift.use({ uA: this.air.t[0], uB: this.air.t[1], uL: this.tag, uId: p.id, uFrom: p.box, uTo: p.box, uMirror: 1 }); square(); }
-  run(dt, fine = 1) { dt = Math.min(dt, .1); this.t += dt; this.flame += (this.fire - this.flame) * (1 - Math.exp(-dt * 5)); gl.disable(gl.BLEND);
+    for (let g = 0; g < 3; g++) {
+      const c = id.slice();
+      for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++) {
+          const i = y * N + x;
+          if (c[i]) continue;
+          id[i] =
+            (x && c[i - 1]) || (x < N - 1 && c[i + 1]) || (y && c[i - N]) || (y < N - 1 && c[i + N]) || 0;
+        }
+    }
+    gl.bindTexture(gl.TEXTURE_2D, this.tag);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RED, gl.UNSIGNED_BYTE, id);
+    return out.map((p) => {
+      const x0 = Math.max(0, p.b[0] - 3) / N,
+        y0 = Math.max(0, p.b[1] - 3) / N,
+        x1 = Math.min(N, p.b[2] + 4) / N,
+        y1 = Math.min(N, p.b[3] + 4) / N;
+      return { id: p.id, box: [x0, y0, x1 - x0, y1 - y0] };
+    });
+  }
+  flip() {
+    if (this.fly || !this.seeds) return false;
+    const list = this.pieces();
+    if (!list.length) return false;
+    const t = this.air;
+    this.air = this.a;
+    this.a = t;
+    this.a.begin([0, 0, 0, 0], [0, 0, 0, 0]); // the fat stays where it was
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.air.f);
+    this.p.keep ||= new Program(
+      WHOLE,
+      `in vec2 vU; layout(location=0) out vec4 a; layout(location=1) out vec4 b; uniform sampler2D uB; void main(){ a=vec4(0.); b=vec4(0.,0.,texture(uB,vU).z,0.); }`,
+    );
+    this.a.begin();
+    this.p.keep.use({ uB: this.air.t[1] });
+    cover();
+    this.on?.flip?.();
+    this.fly = {
+      t: 0,
+      list: list.map((p, i) => ({
+        ...p,
+        at: (p.box[0] + p.box[2] / 2) * 0.42 + p.box[1] * 0.16 + this.r() * 0.06,
+        up: 5.2 + this.r() * 1.6,
+        down: false,
+      })),
+    };
+    this.seeds.length = 0;
+    this.turns++;
+    return true;
+  }
+  land(p) {
+    this.on?.slap?.();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.a.f);
+    gl.viewport(0, 0, this.n, this.n);
+    this.p.lift.use({
+      uA: this.air.t[0],
+      uB: this.air.t[1],
+      uL: this.tag,
+      uId: p.id,
+      uFrom: p.box,
+      uTo: p.box,
+      uMirror: 1,
+    });
+    square();
+  }
+  run(dt, fine = 1) {
+    dt = Math.min(dt, 0.1);
+    this.t += dt;
+    this.flame += (this.fire - this.flame) * (1 - Math.exp(-dt * 5));
+    gl.disable(gl.BLEND);
     // where the jug is
-    const P = this.path; if (this.ladle) { const l = this.ladle; l.t += dt; const k = Math.min(1, l.t / 1.5); for (; l.n < 132 * k; l.n++) { const rim = l.n > 62, a = rim ? (l.n - 62) / 70 * TAU : l.n * 2.4, d = (rim ? 2.72 : 2.35 * Math.sqrt(l.n / 62)) * (1 + .05 * Math.sin(2 * a + l.x) + .03 * Math.sin(3 * a + l.y)); this.pour(l.x + Math.cos(a) * d, l.y + Math.sin(a) * d, .118, .6); } this.jug = { x: l.x, y: l.y, on: 1, k: Math.min(1, (this.jug?.k || 0) + dt * 6), flow: 1 }; if (k >= 1) { this.ladle = null; this.jug.on = 0; } } else if (this.hand && this.at >= P.length) { const h = this.hand, d = Math.hypot(h.x - h.px, h.y - h.py), n = Math.max(1, Math.ceil(d / .3)); for (let i = 1; i <= n; i++) this.pour(mix(h.px, h.x, i / n), mix(h.py, h.y, i / n), Math.min(.12, (d > .05 ? .10 : 1.5 * dt) ), .62); h.px = h.x; h.py = h.y; this.jug = { x: h.x, y: h.y, on: 1, k: Math.min(1, (this.jug?.k || 0) + dt * 6), flow: 1 }; this.mine = true; this.left = this.t; } else if (this.at < P.length) { const speed = 34, end = Math.min(P.length, this.at + dt * speed / .28); for (let i = Math.floor(this.at); i < Math.floor(end); i++) { const q = P[i]; if (q[2]) this.pour(q[0], q[1], .118, .64); } this.at = end; const q = P[Math.min(P.length - 1, Math.floor(end))]; this.jug = { x: q[0], y: q[1], on: q[2], k: 1, flow: clamp((this.jug?.flow || 0) + (q[2] ? 9 : -9) * dt) }; if (this.at >= P.length) this.done = this.t; } else if (this.jug && !this.jug.hand) { this.jug.k -= dt * 1.5; this.jug.flow = Math.max(0, this.jug.flow - dt * 6); if (this.jug.k <= 0) this.jug = null; }
-    if (this.drops.length) { gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE); gl.bindFramebuffer(gl.FRAMEBUFFER, this.a.f); gl.viewport(0, 0, this.n, this.n); this.p.blob.use(); this.stamps(this.drops); this.drops = []; gl.disable(gl.BLEND); }
+    const P = this.path;
+    if (this.ladle) {
+      const l = this.ladle;
+      l.t += dt;
+      const k = Math.min(1, l.t / 1.5);
+      for (; l.n < 132 * k; l.n++) {
+        const rim = l.n > 62,
+          a = rim ? ((l.n - 62) / 70) * TAU : l.n * 2.4,
+          d =
+            (rim ? 2.72 : 2.35 * Math.sqrt(l.n / 62)) *
+            (1 + 0.05 * Math.sin(2 * a + l.x) + 0.03 * Math.sin(3 * a + l.y));
+        this.pour(l.x + Math.cos(a) * d, l.y + Math.sin(a) * d, 0.118, 0.6);
+      }
+      this.jug = { x: l.x, y: l.y, on: 1, k: Math.min(1, (this.jug?.k || 0) + dt * 6), flow: 1 };
+      if (k >= 1) {
+        this.ladle = null;
+        this.jug.on = 0;
+      }
+    } else if (this.hand && this.at >= P.length) {
+      const h = this.hand,
+        d = Math.hypot(h.x - h.px, h.y - h.py),
+        n = Math.max(1, Math.ceil(d / 0.3));
+      for (let i = 1; i <= n; i++)
+        this.pour(
+          mix(h.px, h.x, i / n),
+          mix(h.py, h.y, i / n),
+          Math.min(0.12, d > 0.05 ? 0.1 : 1.5 * dt),
+          0.62,
+        );
+      h.px = h.x;
+      h.py = h.y;
+      this.jug = { x: h.x, y: h.y, on: 1, k: Math.min(1, (this.jug?.k || 0) + dt * 6), flow: 1 };
+      this.mine = true;
+      this.left = this.t;
+    } else if (this.at < P.length) {
+      const speed = 34,
+        end = Math.min(P.length, this.at + (dt * speed) / 0.28);
+      for (let i = Math.floor(this.at); i < Math.floor(end); i++) {
+        const q = P[i];
+        if (q[2]) this.pour(q[0], q[1], 0.118, 0.64);
+      }
+      this.at = end;
+      const q = P[Math.min(P.length - 1, Math.floor(end))];
+      this.jug = {
+        x: q[0],
+        y: q[1],
+        on: q[2],
+        k: 1,
+        flow: clamp((this.jug?.flow || 0) + (q[2] ? 9 : -9) * dt),
+      };
+      if (this.at >= P.length) this.done = this.t;
+    } else if (this.jug && !this.jug.hand) {
+      this.jug.k -= dt * 1.5;
+      this.jug.flow = Math.max(0, this.jug.flow - dt * 6);
+      if (this.jug.k <= 0) this.jug = null;
+    }
+    if (this.drops.length) {
+      gl.enable(gl.BLEND);
+      gl.blendEquation(gl.FUNC_ADD);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.a.f);
+      gl.viewport(0, 0, this.n, this.n);
+      this.p.blob.use();
+      this.stamps(this.drops);
+      this.drops = [];
+      gl.disable(gl.BLEND);
+    }
     this.melt(dt);
     // heat, then the food
-    this.heat[1].begin(); this.p.heat.use({ uH: this.heat[0].t[0], uN: this.near.t[0], uDt: dt, uAim: 24 + (this.flame < .02 ? 0 : 84 + 290 * this.flame) }); cover(); this.heat.reverse();
-    const n = Math.max(1, Math.min(5, Math.ceil(dt / .034))) * fine; for (let i = 0; i < n; i++) { this.b.begin(); this.p.step.use({ uA: this.a.t[0], uB: this.a.t[1], uH: this.heat[0].t[0], uG: this.grain.t[0], uDt: dt / n, uFlow: 1.7 * (this.n / 512) ** 2, uBoost: this.auto ? this.turns ? 2.3 : 1.7 : 1, uPress: this.turns % 2 }); cover(); const s = this.a; this.a = this.b; this.b = s; }
+    this.heat[1].begin();
+    this.p.heat.use({
+      uH: this.heat[0].t[0],
+      uN: this.near.t[0],
+      uDt: dt,
+      uAim: 24 + (this.flame < 0.02 ? 0 : 84 + 290 * this.flame),
+    });
+    cover();
+    this.heat.reverse();
+    const n = Math.max(1, Math.min(5, Math.ceil(dt / 0.034))) * fine;
+    for (let i = 0; i < n; i++) {
+      this.b.begin();
+      this.p.step.use({
+        uA: this.a.t[0],
+        uB: this.a.t[1],
+        uH: this.heat[0].t[0],
+        uG: this.grain.t[0],
+        uDt: dt / n,
+        uFlow: 1.7 * (this.n / 512) ** 2,
+        uBoost: this.auto ? (this.turns ? 2.3 : 1.7) : 1,
+        uPress: this.turns % 2,
+      });
+      cover();
+      const s = this.a;
+      this.a = this.b;
+      this.b = s;
+    }
     // bubbles: small domes that swell and go; once the batter holds, the hole stays
-    const dome = [], hole = []; let keep = 0; for (const s of this.seeds) { if (this.t < s.at) { this.seeds[keep++] = s; continue; } s.t += dt * s.up * (.35 + this.flame); const k = s.t; if (k < 1) { const e = smooth(0, 1, k); dome.push(s.x, s.y, s.r * (.5 + .8 * e), 0, s.r * (.12 + .62 * e), 0, 0, 0); this.seeds[keep++] = s; } else { const old = this.t - (this.done || 0); if (this.at >= P.length && old > 1.6 + s.r * 2 || this.mine) hole.push(s.x, s.y, s.r * .95, 0, .9, 0, 0, 1); if (old < 2.5) { s.at = this.t + 1 + this.r() * 3; s.t = 0; this.seeds[keep++] = s; } } } this.seeds.length = keep;
-    this.bub.begin([0, 0, 0, 0]); if (dome.length) { gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); this.p.dome.use(); this.stamps(dome); gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); }
-    if (hole.length) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindFramebuffer(gl.FRAMEBUFFER, this.a.f); gl.viewport(0, 0, this.n, this.n); this.p.blob.use(); this.stamps(hole); gl.disable(gl.BLEND); }
-    this.near.begin(); this.p.near.use({ uA: this.a.t[0], uB: this.a.t[1], uH: this.heat[0].t[0] }); cover();
-    if (this.fly) { const f = this.fly; f.t += dt; let left = 0; for (const p of f.list) { const k = clamp((f.t - p.at) / .74); if (k >= 1 && !p.down) { p.down = true; if (!f.out) this.land(p); } if (!p.down) left++; } if (!left) { this.fly = null; this.landed = this.t; f.then?.(); } }
+    const dome = [],
+      hole = [];
+    let keep = 0;
+    for (const s of this.seeds) {
+      if (this.t < s.at) {
+        this.seeds[keep++] = s;
+        continue;
+      }
+      s.t += dt * s.up * (0.35 + this.flame);
+      const k = s.t;
+      if (k < 1) {
+        const e = smooth(0, 1, k);
+        dome.push(s.x, s.y, s.r * (0.5 + 0.8 * e), 0, s.r * (0.12 + 0.62 * e), 0, 0, 0);
+        this.seeds[keep++] = s;
+      } else {
+        const old = this.t - (this.done || 0);
+        if ((this.at >= P.length && old > 1.6 + s.r * 2) || this.mine)
+          hole.push(s.x, s.y, s.r * 0.95, 0, 0.9, 0, 0, 1);
+        if (old < 2.5) {
+          s.at = this.t + 1 + this.r() * 3;
+          s.t = 0;
+          this.seeds[keep++] = s;
+        }
+      }
+    }
+    this.seeds.length = keep;
+    this.bub.begin([0, 0, 0, 0]);
+    if (dome.length) {
+      gl.enable(gl.BLEND);
+      gl.blendEquation(gl.MAX);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      this.p.dome.use();
+      this.stamps(dome);
+      gl.blendEquation(gl.FUNC_ADD);
+      gl.disable(gl.BLEND);
+    }
+    if (hole.length) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.a.f);
+      gl.viewport(0, 0, this.n, this.n);
+      this.p.blob.use();
+      this.stamps(hole);
+      gl.disable(gl.BLEND);
+    }
+    this.near.begin();
+    this.p.near.use({ uA: this.a.t[0], uB: this.a.t[1], uH: this.heat[0].t[0] });
+    cover();
+    if (this.fly) {
+      const f = this.fly;
+      f.t += dt;
+      let left = 0;
+      for (const p of f.list) {
+        const k = clamp((f.t - p.at) / 0.74);
+        if (k >= 1 && !p.down) {
+          p.down = true;
+          if (!f.out) this.land(p);
+        }
+        if (!p.down) left++;
+      }
+      if (!left) {
+        this.fly = null;
+        this.landed = this.t;
+        f.then?.();
+      }
+    }
     // the first helping looks after itself
-    if (this.auto && this.done && !this.fly) { const s = this.t - this.done; if (!this.turns && s > 5.6) this.flip(); else if (this.turns === 1 && this.t - this.landed > 2.3) this.flip(); else if (this.turns === 2 && this.landed && this.t - this.landed > .2) { this.auto = false; this.fire = Math.min(this.fire, .3); this.ready = true; this.butter(); this.butter(-8.2, 3.3); } }
+    if (this.auto && this.done && !this.fly) {
+      const s = this.t - this.done;
+      if (!this.turns && s > 5.6) this.flip();
+      else if (this.turns === 1 && this.t - this.landed > 2.3) this.flip();
+      else if (this.turns === 2 && this.landed && this.t - this.landed > 0.2) {
+        this.auto = false;
+        this.fire = Math.min(this.fire, 0.3);
+        this.ready = true;
+        this.butter();
+        this.butter(-8.2, 3.3);
+      }
+    }
   }
   // into the view: at = the middle of the pan in centimetres on the page part, view = what the lens can see
-  draw(at, view, time, cell) { this.p.fill.use({ uRect: [at[0] - 12.7, at[1] - 12.7, 25.4, 25.4], uView: view, uAt: at, uA: this.a.t[0], uB: this.a.t[1], uN: this.near.t[0], uBub: this.bub.t[0], uG: this.grain.t[0], uH: this.heat[0].t[0], uT: time, uCell: cell }); square();
-    if (this.fly) for (const p of this.fly.list) { if (p.down) continue; const k = clamp((this.fly.t - p.at) / .74), out = this.fly.out ? k : 0, a = k * Math.PI * (out ? 1.4 : 1), h = out ? .5 + 9 * Math.sin(k * 1.7) : 4 * k * (1 - k) * p.up; const [x, y, w, d] = p.box; this.p.fly.use({ uRect: [at[0] + (x - .5) * SIDE * (1 - out * .4), at[1] + (y - .5) * SIDE + 27 * out * out, w * SIDE, d * SIDE], uView: view, uTurn: [Math.cos(a), Math.sin(a), h, 0], uFrom: p.box, uA: this.air.t[0], uB: this.air.t[1], uL: this.tag, uG: this.grain.t[0], uId: p.id }); square(); }
+  draw(at, view, time, cell) {
+    this.p.fill.use({
+      uRect: [at[0] - 12.7, at[1] - 12.7, 25.4, 25.4],
+      uView: view,
+      uAt: at,
+      uA: this.a.t[0],
+      uB: this.a.t[1],
+      uN: this.near.t[0],
+      uBub: this.bub.t[0],
+      uG: this.grain.t[0],
+      uH: this.heat[0].t[0],
+      uT: time,
+      uCell: cell,
+    });
+    square();
+    if (this.fly)
+      for (const p of this.fly.list) {
+        if (p.down) continue;
+        const k = clamp((this.fly.t - p.at) / 0.74),
+          out = this.fly.out ? k : 0,
+          a = k * Math.PI * (out ? 1.4 : 1),
+          h = out ? 0.5 + 9 * Math.sin(k * 1.7) : 4 * k * (1 - k) * p.up;
+        const [x, y, w, d] = p.box;
+        this.p.fly.use({
+          uRect: [
+            at[0] + (x - 0.5) * SIDE * (1 - out * 0.4),
+            at[1] + (y - 0.5) * SIDE + 27 * out * out,
+            w * SIDE,
+            d * SIDE,
+          ],
+          uView: view,
+          uTurn: [Math.cos(a), Math.sin(a), h, 0],
+          uFrom: p.box,
+          uA: this.air.t[0],
+          uB: this.air.t[1],
+          uL: this.tag,
+          uG: this.grain.t[0],
+          uId: p.id,
+        });
+        square();
+      }
   }
 }
 // the name as one long pour: narrow tall letters in two rows, with the jug tipped up between strokes
-function letters() { const out = [], row = (word, wide, y0, y1, air) => { const t = write([word], { gap: 0 }), one = t.letters, sum = one.reduce((a, l) => a + l.w, 0), gap = air, k = (wide - 1.15 - gap * (word.length - 1)) / sum; let x = -(wide - 1.15) / 2; one.forEach((l, i) => { const left = l.x - l.w / 2; t.strokes.forEach((s, j) => { if (t.of[j] !== i) return; const p = s.map(([a, b]) => [x + (a - left) * k, mix(y1, y0, b + .5)]); const n = []; for (let q = 1; q < p.length; q++) { const [ax, ay] = p[q - 1], [bx, by] = p[q], d = Math.hypot(bx - ax, by - ay), m = Math.max(1, Math.round(d / .28)); for (let g = q === 1 ? 0 : 1; g <= m; g++) n.push([ax + (bx - ax) * g / m, ay + (by - ay) * g / m, 1]); } const last = out.at(-1); if (last) { const d = Math.hypot(n[0][0] - last[0], n[0][1] - last[1]), m = Math.round(d / 1.1); for (let g = 1; g < m; g++) out.push([mix(last[0], n[0][0], g / m), mix(last[1], n[0][1], g / m), 0]); } out.push(...n); }); x += l.w * k + gap; }); };
-  row('PRANAV', 20.9, -5.95, -.95, 1.5); row('GARG', 17.6, .95, 6.1, 1.9); return out; }
+function letters() {
+  const out = [],
+    row = (word, wide, y0, y1, air) => {
+      const t = write([word], { gap: 0 }),
+        one = t.letters,
+        sum = one.reduce((a, l) => a + l.w, 0),
+        gap = air,
+        k = (wide - 1.15 - gap * (word.length - 1)) / sum;
+      let x = -(wide - 1.15) / 2;
+      one.forEach((l, i) => {
+        const left = l.x - l.w / 2;
+        t.strokes.forEach((s, j) => {
+          if (t.of[j] !== i) return;
+          const p = s.map(([a, b]) => [x + (a - left) * k, mix(y1, y0, b + 0.5)]);
+          const n = [];
+          for (let q = 1; q < p.length; q++) {
+            const [ax, ay] = p[q - 1],
+              [bx, by] = p[q],
+              d = Math.hypot(bx - ax, by - ay),
+              m = Math.max(1, Math.round(d / 0.28));
+            for (let g = q === 1 ? 0 : 1; g <= m; g++)
+              n.push([ax + ((bx - ax) * g) / m, ay + ((by - ay) * g) / m, 1]);
+          }
+          const last = out.at(-1);
+          if (last) {
+            const d = Math.hypot(n[0][0] - last[0], n[0][1] - last[1]),
+              m = Math.round(d / 1.1);
+            for (let g = 1; g < m; g++)
+              out.push([mix(last[0], n[0][0], g / m), mix(last[1], n[0][1], g / m), 0]);
+          }
+          out.push(...n);
+        });
+        x += l.w * k + gap;
+      });
+    };
+  row('PRANAV', 20.9, -5.95, -0.95, 1.5);
+  row('GARG', 17.6, 0.95, 6.1, 1.9);
+  return out;
+}

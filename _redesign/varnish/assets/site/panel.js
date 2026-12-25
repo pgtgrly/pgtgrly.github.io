@@ -1,17 +1,26 @@
 // A finished painting on the wall, seen under one of four lamps, and the brown on top of it that a wet swab takes away.
 import * as T from './kit/three.min.js';
-import { mesh, sheet, paint, join, painted, geo, at, ball } from './kit/geo.js';
+import { mesh, sheet, join, painted, geo, at, ball } from './kit/geo.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
 import { GLSL } from './kit/look.js';
 
-const v = x => ({ value: x }), V3 = T.Vector3, V4 = T.Vector4;
-export const U = { uMode: v(new V4(1, 0, 0, 0)), uLamp: v(new V3(-5, 9, 13)), uT: v(0), uSwA: v(new V3(99, 99, 99)), uSwB: v(new V3(99, 99, 99)) };
+const v = (x) => ({ value: x }),
+  V3 = T.Vector3,
+  V4 = T.Vector4;
+export const U = {
+  uMode: v(new V4(1, 0, 0, 0)),
+  uLamp: v(new V3(-5, 9, 13)),
+  uT: v(0),
+  uSwA: v(new V3(99, 99, 99)),
+  uSwB: v(new V3(99, 99, 99)),
+};
 // the camera's film bends colours; this bends them back, so a painted red arrives as that red
 export const FILM = `vec3 film(vec3 c){c=clamp(c,0.,.94);mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);vec3 y=clamp(inverse(B)*c,0.,.965),a=1.-.983729*y,b=.0245786-.4329510*y,d=-(.000090537+.238081*y);return max(inverse(A)*((-b+sqrt(max(b*b-4.*a*d,0.)))/(2.*a)),0.)/1.35;}`;
 // one tall window with a tree outside it, thrown on to the wall again and again as you go down
-const TALL = innerWidth < innerHeight * .9;
+const TALL = innerWidth < innerHeight * 0.9;
 export const WINDOW = `float wh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1)),f.x),f.y);}float pane(vec2 q,float t){float id=floor((q.y+9.)/22.);vec2 p=vec2(0.,mod(q.y+9.,22.)-11.);p.x=q.x-p.y*.32-${TALL ? '(-1.)' : '(mod(id,2.)*18.-9.)'};vec2 a=abs(p-vec2(-1.5,0.)),b=smoothstep(vec2(4.4,8.3),vec2(3.5,7.2),a);float k=b.x*b.y;vec2 g=abs(fract(p/vec2(2.3,3.7)+.5)-.5)*vec2(2.3,3.7);k*=smoothstep(.02,.22,g.x)*smoothstep(.02,.24,g.y);vec2 l=p*.55+vec2(sin(t*.31+p.y*.2),sin(t*.23+p.x*.3))*.22;float n=wn(l*1.3)*.5+wn(l*2.9+3.)*.3+wn(l*6.1+vec2(t*.05,0.))*.2;return k*(.10+.90*smoothstep(.70,.46,n+.16*smoothstep(-7.,7.,p.y)))${TALL ? '*step(-9.,q.y)' : ''};}`;
-const VERT = 'varying vec2 vU;varying vec3 vP;void main(){vU=uv;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
+const VERT =
+  'varying vec2 vU;varying vec3 vP;void main(){vU=uv;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
 const FRAG = `${GLSL.NOISE}${FILM}${WINDOW}varying vec2 vU;varying vec3 vP;uniform sampler2D tA,tN,tA2,tN2,tA3,tN3,tV,tI,tM;uniform vec4 uMode,uR2,uR3;uniform vec3 uLamp,uSwA,uSwB;uniform float uT,uK2,uFl,uAsp,uHw,uOld,uSoot,uYears;uniform vec2 uGl,uGp;uniform vec3 uGc;
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1)),f.x),f.y);}float vf(vec2 p){return vn(p)*.5+vn(p*2.1+7.)*.27+vn(p*4.3+3.)*.15+vn(p*9.+5.)*.08;}
 void over(inout vec4 a,inout vec4 n,sampler2D A,sampler2D N,vec4 R,vec2 p,float k,float f){if(k<=0.)return;vec2 q=(p-R.xy)/(R.zw-R.xy);vec2 e=min(q,1.-q);float m=min(e.x,e.y);if(m<=0.)return;k*=smoothstep(0.,f,m);vec4 b=texture2D(A,q),c=texture2D(N,q);a.rgb=mix(a.rgb,b.rgb,k);n=mix(n,c,k);}
@@ -29,31 +38,309 @@ vec3 V=normalize(cameraPosition-vP),Hh=normalize(L+V);float gl=mix(mix(.16,.75,d
 if(uMode.z>0.){vec4 m=texture2D(tM,vU);float g=(.30+1.4*vf(p*3.+3.))*(1.-exp(-(d+.03)*1.3));vec3 f=vec3(.13,.34,.20)*g*1.35;f+=pow(lum,.8)*vec3(.20,.17,.62)*(1.-dirt)*1.2+vec3(.012,.006,.045);f*=mix(1.,.22,m.g*(1.-dirt*.4));f+=m.r*vec3(.62,1.,.28)*.95*(1.-dirt*.72);f*=.75+.4*df*.5;f*=mix(1.,.4,cr);col=mix(col,f*fr,uMode.z);}
 if(uMode.w>0.){vec4 I=texture2D(tI,vU);float b=.30+.50*pow(lum,.42);b*=1.-.05*cr;b*=mix(1.,.10,I.r);b*=.93+.10*vn(gl_FragCoord.xy*.7);col=mix(col,vec3(b*b)*vec3(.98,1.,.99)*fr,uMode.w);}
 gl_FragColor=vec4(film(col),1.);}`;
-const NONE = () => { const t = new T.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); t.needsUpdate = true; return t; };
-export class Panel { // A: width over height; H: height on the wall; x, y: its middle
-  constructor(w, { A, H, x, y, z = 0, frame }) { const n = NONE(), L = w.look; Object.assign(this, { w, A, H, x, y, z }); this.group = new T.Group(); this.group.position.set(x, y, z); const cw = 640, ch = Math.round(cw / A); this.cover = [0, 1].map(() => new T.WebGLRenderTarget(cw, ch, { depthBuffer: false })); for (const t of this.cover) { w.look.r.setRenderTarget(t); w.look.r.setClearColor(0, 1); w.look.r.clear(); } w.look.r.setRenderTarget(null);
-    this.u = { ...U, tA: v(n), tN: v(n), tA2: v(n), tN2: v(n), tA3: v(n), tN3: v(n), tV: v(this.cover[0].texture), tI: v(n), tM: v(n), uR2: v(new V4()), uR3: v(new V4()), uK2: v(0), uFl: v(0), uAsp: v(A), uHw: v(H), uOld: v(0), uSoot: v(0), uYears: v(1), uGp: v(new T.Vector2()), uGl: v(new T.Vector2()), uGc: v(new V3()) }; this.mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u }); this.mesh = new T.Mesh(new T.PlaneGeometry(A * H, H), this.mat); this.group.add(this.mesh); this.jobs = [];
-    this.dab ||= L.mat(`${GLSL.NOISE}uniform sampler2D tV;uniform vec4 uA,uB;uniform vec2 uS;uniform float uAsp;float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1)),f.x),f.y);}
-void main(){vec4 c=texture2D(tV,vUv);vec2 p=vec2(vUv.x*uAsp,vUv.y),a=uA.xy,b=uA.zw,ab=b-a,ap=p-a;float t=clamp(dot(ap,ab)/max(dot(ab,ab),1e-7),0.,1.),r=length(ap-ab*t);r+=(vn(p*34.)-.5)*uB.x*.55+(vn(p*110.)-.5)*uB.x*.30;float k=1.-smoothstep(uB.x*.62,uB.x*1.12,r);c.r=min(1.,c.r+k*uB.y);c.g=max(max(0.,c.g-uS.x),k*uB.z);gl_FragColor=vec4(c.rgb,1.);}`, { tV: v(null), uA: v(new V4()), uB: v(new V4()), uS: v(new T.Vector2()), uAsp: v(A) }); this.gx = Math.round(40 * A); this.est = new Float32Array(this.gx * 40); this.dry = 0; }
+const NONE = () => {
+  const t = new T.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+  t.needsUpdate = true;
+  return t;
+};
+export class Panel {
+  // A: width over height; H: height on the wall; x, y: its middle
+  constructor(w, { A, H, x, y, z = 0, frame }) {
+    const n = NONE(),
+      L = w.look;
+    Object.assign(this, { w, A, H, x, y, z });
+    this.group = new T.Group();
+    this.group.position.set(x, y, z);
+    const cw = 640,
+      ch = Math.round(cw / A);
+    this.cover = [0, 1].map(() => new T.WebGLRenderTarget(cw, ch, { depthBuffer: false }));
+    for (const t of this.cover) {
+      w.look.r.setRenderTarget(t);
+      w.look.r.setClearColor(0, 1);
+      w.look.r.clear();
+    }
+    w.look.r.setRenderTarget(null);
+    this.u = {
+      ...U,
+      tA: v(n),
+      tN: v(n),
+      tA2: v(n),
+      tN2: v(n),
+      tA3: v(n),
+      tN3: v(n),
+      tV: v(this.cover[0].texture),
+      tI: v(n),
+      tM: v(n),
+      uR2: v(new V4()),
+      uR3: v(new V4()),
+      uK2: v(0),
+      uFl: v(0),
+      uAsp: v(A),
+      uHw: v(H),
+      uOld: v(0),
+      uSoot: v(0),
+      uYears: v(1),
+      uGp: v(new T.Vector2()),
+      uGl: v(new T.Vector2()),
+      uGc: v(new V3()),
+    };
+    this.mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u });
+    this.mesh = new T.Mesh(new T.PlaneGeometry(A * H, H), this.mat);
+    this.group.add(this.mesh);
+    this.jobs = [];
+    this.dab ||= L.mat(
+      `${GLSL.NOISE}uniform sampler2D tV;uniform vec4 uA,uB;uniform vec2 uS;uniform float uAsp;float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1)),f.x),f.y);}
+void main(){vec4 c=texture2D(tV,vUv);vec2 p=vec2(vUv.x*uAsp,vUv.y),a=uA.xy,b=uA.zw,ab=b-a,ap=p-a;float t=clamp(dot(ap,ab)/max(dot(ab,ab),1e-7),0.,1.),r=length(ap-ab*t);r+=(vn(p*34.)-.5)*uB.x*.55+(vn(p*110.)-.5)*uB.x*.30;float k=1.-smoothstep(uB.x*.62,uB.x*1.12,r);c.r=min(1.,c.r+k*uB.y);c.g=max(max(0.,c.g-uS.x),k*uB.z);gl_FragColor=vec4(c.rgb,1.);}`,
+      { tV: v(null), uA: v(new V4()), uB: v(new V4()), uS: v(new T.Vector2()), uAsp: v(A) },
+    );
+    this.gx = Math.round(40 * A);
+    this.est = new Float32Array(this.gx * 40);
+    this.dry = 0;
+  }
   // rub from a to b (painting heights). Returns how much brown came off
-  rub(ax, ay, bx, by, r = .05, k = .5, wet = 1) { this.jobs.push([ax, ay, bx, by, r, k, wet]); let got = 0; const g = this.gx, s = 40, x0 = Math.max(0, Math.floor((Math.min(ax, bx) - r) * s)), x1 = Math.min(g - 1, Math.ceil((Math.max(ax, bx) + r) * s)), y0 = Math.max(0, Math.floor((Math.min(ay, by) - r) * s)), y1 = Math.min(39, Math.ceil((Math.max(ay, by) + r) * s)), dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1e-9; for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const px = (i + .5) / s - ax, py = (j + .5) / s - ay, t = clamp((px * dx + py * dy) / l), d = Math.hypot(px - dx * t, py - dy * t); if (d < r) { const o = j * g + i, a = Math.min(1 - this.est[o], k); this.est[o] += a; got += a; } } return got / 1600; }
-  get clean() { let s = 0; for (const e of this.est) s += e; return s / this.est.length; }
-  update(dt) { this.dry += dt * .16; const dry = Math.floor(this.dry * 255) / 255; if (!this.jobs.length && dry < 2 / 255) return; const m = this.dab, u = m.uniforms; let first = true; if (!this.jobs.length) this.jobs.push([-9, -9, -9, -9, .001, 0, 0]); for (const [a, b, c, d, r, k, wet] of this.jobs.splice(0, 24)) { u.tV.value = this.cover[0].texture; u.uA.value.set(a, b, c, d); u.uB.value.set(r, k, wet, 0); u.uS.value.set(first ? dry : 0, 0); first = false; this.w.look.blit(m, this.cover[1]); this.cover.reverse(); } this.dry -= dry; this.w.look.r.setRenderTarget(null); this.u.tV.value = this.cover[0].texture; }
-  wear(s) { this.u.tA.value = s.col; this.u.tN.value = s.nor; }
-  toPaint(x, y) { return [(x - this.x) / this.H + this.A / 2, (y - this.y) / this.H + .5]; }
-  toWall(px, py) { return [this.x + (px - this.A / 2) * this.H, this.y + (py - .5) * this.H]; }
+  rub(ax, ay, bx, by, r = 0.05, k = 0.5, wet = 1) {
+    this.jobs.push([ax, ay, bx, by, r, k, wet]);
+    let got = 0;
+    const g = this.gx,
+      s = 40,
+      x0 = Math.max(0, Math.floor((Math.min(ax, bx) - r) * s)),
+      x1 = Math.min(g - 1, Math.ceil((Math.max(ax, bx) + r) * s)),
+      y0 = Math.max(0, Math.floor((Math.min(ay, by) - r) * s)),
+      y1 = Math.min(39, Math.ceil((Math.max(ay, by) + r) * s)),
+      dx = bx - ax,
+      dy = by - ay,
+      l = dx * dx + dy * dy || 1e-9;
+    for (let j = y0; j <= y1; j++)
+      for (let i = x0; i <= x1; i++) {
+        const px = (i + 0.5) / s - ax,
+          py = (j + 0.5) / s - ay,
+          t = clamp((px * dx + py * dy) / l),
+          d = Math.hypot(px - dx * t, py - dy * t);
+        if (d < r) {
+          const o = j * g + i,
+            a = Math.min(1 - this.est[o], k);
+          this.est[o] += a;
+          got += a;
+        }
+      }
+    return got / 1600;
+  }
+  get clean() {
+    let s = 0;
+    for (const e of this.est) s += e;
+    return s / this.est.length;
+  }
+  update(dt) {
+    this.dry += dt * 0.16;
+    const dry = Math.floor(this.dry * 255) / 255;
+    if (!this.jobs.length && dry < 2 / 255) return;
+    const m = this.dab,
+      u = m.uniforms;
+    let first = true;
+    if (!this.jobs.length) this.jobs.push([-9, -9, -9, -9, 0.001, 0, 0]);
+    for (const [a, b, c, d, r, k, wet] of this.jobs.splice(0, 24)) {
+      u.tV.value = this.cover[0].texture;
+      u.uA.value.set(a, b, c, d);
+      u.uB.value.set(r, k, wet, 0);
+      u.uS.value.set(first ? dry : 0, 0);
+      first = false;
+      this.w.look.blit(m, this.cover[1]);
+      this.cover.reverse();
+    }
+    this.dry -= dry;
+    this.w.look.r.setRenderTarget(null);
+    this.u.tV.value = this.cover[0].texture;
+  }
+  wear(s) {
+    this.u.tA.value = s.col;
+    this.u.tN.value = s.nor;
+  }
+  toPaint(x, y) {
+    return [(x - this.x) / this.H + this.A / 2, (y - this.y) / this.H + 0.5];
+  }
+  toWall(px, py) {
+    return [this.x + (px - this.A / 2) * this.H, this.y + (py - 0.5) * this.H];
+  }
 }
 
 /* A carved frame: a moulding with beads, a hollow, a run of leaves and a rope, gilded over red clay and worn where people have held it */
-const leaf = (x, y) => { const s = Math.abs(x), wf = .50 * Math.pow(Math.sin(Math.PI * Math.pow(clamp(y), .72)), .75) * (1 + .20 * Math.sin(y * 21 - 1.2)); const k = 1 - s / Math.max(wf, .001); if (k < 0) return 0; return Math.pow(k, .45) * .72 + .16 * Math.cos((s * 2.6 - y * 3.1) * TAU) * k + .24 * Math.exp(-((x / .035) ** 2)); };
-const PROF = [[0, -.02], [.03, .16], [.07, .22], [.10, .16], [.17, .20], [.24, .16], [.27, .10], [.36, .02], [.46, .10], [.54, .30], [.66, .52], [.78, .56], [.84, .46], [.88, .50], [.94, .46], [1, .20], [1.02, -.30]]; const prof = t => { let i = 0; while (i < PROF.length - 2 && t > PROF[i + 1][0]) i++; const [a, b] = PROF[i], [c, d] = PROF[i + 1], k = clamp((t - a) / (c - a)); return mix(b, d, k * k * (3 - 2 * k)); };
-function relief(a, t, W, plain) { let z = prof(t); if (t > .12 && t < .245) { const p = .20 * W, u = ((a / p) % 1 + 1) % 1 - .5, q = (t - .182) / .062; z += .085 * Math.sqrt(Math.max(0, 1 - (u * u * 4.6 + q * q))); } if (!plain && t > .44 && t < .86) { const p = .92 * W, u = ((a / p) % 1 + 1) % 1 - .5, y = (t - .44) / .42; z += .20 * leaf(u, y) + .13 * leaf(((u + 1) % 1) - .5, y * 1.35) - .04; } if (t > .84 && t < .985) { const q = (t - .912) / .07, u = a / (.16 * W) + q * .55; z += .05 * Math.max(0, 1 - q * q) * (Math.abs(Math.sin(u * Math.PI)) * 1.5 - .6); } return z; }
-const GOLD = () => painted({ key: 'gold', uniforms: { uT: U.uT }, head: 'uniform float uT;' + WINDOW + 'float hh(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.7)))*43758.5);}float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1)),f.x),f.y),f.z);}', frag: 'float w0=nn(vWp*2.3)*.6+nn(vWp*9.)*.4,w1=nn(vWp*24.);float rub=smoothstep(.56,.80,w0+.25*vM.z)*.8,dirt2=smoothstep(.62,.30,vM.z)*.85;diffuseColor.rgb*=.82+.36*w1;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.062,.026),rub*.55);pm=mix(pm,.15,rub*.6);pr=mix(pr+.12*w1,.62,rub);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.026,.012),dirt2);pm*=1.-dirt2*.9;pr=mix(pr,.9,dirt2);diffuseColor.rgb*=.80+.50*pane(vWp.xy,uT);glowC=vec3(0.);' }); let gold = null;
-export function frame(w, h, { W = 1.3, fine = .036, plain = false, shell = true } = {}) {
-  const L = [], n = 58, put = (P, C, M, x, y, z, t) => { P.push(x, y, z); const c = plain ? [.62, .40, .13] : [1.0, .68, .25]; C.push(...c); const base = prof(t), k = clamp(.55 + (z / W - base) * 3.2 + (t > .24 && t < .44 ? -.22 : 0)); M.push(.30, 1, k); }; for (let s = 0; s < 4; s++) { const len = s % 2 ? h : w, off = s % 2 ? w / 2 : h / 2, nx = Math.max(8, Math.round((len + W * 2) / fine)), P = [], C = [], M = [], I = []; for (let j = 0; j <= n; j++) { const t = j / n * 1.02, o = t * W; for (let i = 0; i <= nx; i++) { const a = (i / nx * 2 - 1) * (len / 2 + o), z = relief(a, t, W, plain) * W, y = off + o; const [X, Y] = s === 0 ? [a, y] : s === 1 ? [y, -a] : s === 2 ? [-a, -y] : [-y, a]; put(P, C, M, X, Y, z, t); } } for (let j = 0; j < n; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } const g = geo(P, null, I); g.setAttribute('color', new T.BufferAttribute(new Float32Array(C), 3)); g.setAttribute('aM', new T.BufferAttribute(new Float32Array(M), 3)); L.push(g); }
-  const boss = (x, y, rz, s) => { const out = []; { const n = 21; out.push(sheet(72, n, (u, v) => { const th = (u - .5) * 4.2, ribs = Math.abs(Math.cos(th * 5.5)), R = 1.45 * (.86 + .14 * Math.sqrt(ribs)) * smooth(2.35, 1.3, Math.abs(th)), q = Math.min(1, v * (n / (n - 1))), r = q * R, z = v > .999 ? -.5 : .24 + .42 * Math.sqrt(Math.max(0, 1 - q * q)) + .14 * ribs * smooth(.1, .8, q) * (1 - q * .4) + .04 * Math.sin(q * 9); return [Math.sin(th) * r, Math.cos(th) * r - .55, z]; })); }
-    for (const k of [-1, 1]) out.push(sheet(46, 17, (u, v) => { const a = (1 - u) * TAU, q = Math.min(1, v * 17 / 16), r = q * .56, X = Math.cos(a) * r, Y = Math.sin(a) * r; return [k * .78 + X, -.72 + Y, v > .999 ? -.5 : .30 + .34 * Math.sqrt(Math.max(0, 1 - q * q)) + .085 * Math.sin(Math.atan2(Y, X * k) + r * 11) * smooth(0, .2, q)]; })); out.push(at(ball(.30, 22, 14), 0, -.75, .50));
-    const g = join(out), p = g.attributes.position, C = new Float32Array(p.count * 3), M = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { C.set([1, .68, .25], i * 3); M.set([.28, 1, clamp(.30 + p.getZ(i) * .75)], i * 3); } g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aM', new T.BufferAttribute(M, 3)); return at(g, x, y, W * .12, 0, 0, rz, s); };
-  if (shell) { const X = w / 2 + W * .52, Y = h / 2 + W * .52, k = W * .82; L.push(boss(X, Y, -Math.PI / 4, k), boss(-X, Y, Math.PI / 4, k), boss(X, -Y, -Math.PI * .75, k), boss(-X, -Y, Math.PI * .75, k)); if (shell > 1) L.push(boss(0, Y + W * .22, 0, k * .9), boss(0, -Y - W * .22, Math.PI, k * .9)); }
-  return mesh(join(L), gold ||= GOLD());
+const leaf = (x, y) => {
+  const s = Math.abs(x),
+    wf =
+      0.5 * Math.pow(Math.sin(Math.PI * Math.pow(clamp(y), 0.72)), 0.75) * (1 + 0.2 * Math.sin(y * 21 - 1.2));
+  const k = 1 - s / Math.max(wf, 0.001);
+  if (k < 0) return 0;
+  return (
+    Math.pow(k, 0.45) * 0.72 +
+    0.16 * Math.cos((s * 2.6 - y * 3.1) * TAU) * k +
+    0.24 * Math.exp(-((x / 0.035) ** 2))
+  );
+};
+const PROF = [
+  [0, -0.02],
+  [0.03, 0.16],
+  [0.07, 0.22],
+  [0.1, 0.16],
+  [0.17, 0.2],
+  [0.24, 0.16],
+  [0.27, 0.1],
+  [0.36, 0.02],
+  [0.46, 0.1],
+  [0.54, 0.3],
+  [0.66, 0.52],
+  [0.78, 0.56],
+  [0.84, 0.46],
+  [0.88, 0.5],
+  [0.94, 0.46],
+  [1, 0.2],
+  [1.02, -0.3],
+];
+const prof = (t) => {
+  let i = 0;
+  while (i < PROF.length - 2 && t > PROF[i + 1][0]) i++;
+  const [a, b] = PROF[i],
+    [c, d] = PROF[i + 1],
+    k = clamp((t - a) / (c - a));
+  return mix(b, d, k * k * (3 - 2 * k));
+};
+function relief(a, t, W, plain) {
+  let z = prof(t);
+  if (t > 0.12 && t < 0.245) {
+    const p = 0.2 * W,
+      u = ((((a / p) % 1) + 1) % 1) - 0.5,
+      q = (t - 0.182) / 0.062;
+    z += 0.085 * Math.sqrt(Math.max(0, 1 - (u * u * 4.6 + q * q)));
+  }
+  if (!plain && t > 0.44 && t < 0.86) {
+    const p = 0.92 * W,
+      u = ((((a / p) % 1) + 1) % 1) - 0.5,
+      y = (t - 0.44) / 0.42;
+    z += 0.2 * leaf(u, y) + 0.13 * leaf(((u + 1) % 1) - 0.5, y * 1.35) - 0.04;
+  }
+  if (t > 0.84 && t < 0.985) {
+    const q = (t - 0.912) / 0.07,
+      u = a / (0.16 * W) + q * 0.55;
+    z += 0.05 * Math.max(0, 1 - q * q) * (Math.abs(Math.sin(u * Math.PI)) * 1.5 - 0.6);
+  }
+  return z;
+}
+const GOLD = () =>
+  painted({
+    key: 'gold',
+    uniforms: { uT: U.uT },
+    head:
+      'uniform float uT;' +
+      WINDOW +
+      'float hh(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.7)))*43758.5);}float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1)),f.x),f.y),f.z);}',
+    frag: 'float w0=nn(vWp*2.3)*.6+nn(vWp*9.)*.4,w1=nn(vWp*24.);float rub=smoothstep(.56,.80,w0+.25*vM.z)*.8,dirt2=smoothstep(.62,.30,vM.z)*.85;diffuseColor.rgb*=.82+.36*w1;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.062,.026),rub*.55);pm=mix(pm,.15,rub*.6);pr=mix(pr+.12*w1,.62,rub);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.026,.012),dirt2);pm*=1.-dirt2*.9;pr=mix(pr,.9,dirt2);diffuseColor.rgb*=.80+.50*pane(vWp.xy,uT);glowC=vec3(0.);',
+  });
+let gold = null;
+export function frame(w, h, { W = 1.3, fine = 0.036, plain = false, shell = true } = {}) {
+  const L = [],
+    n = 58,
+    put = (P, C, M, x, y, z, t) => {
+      P.push(x, y, z);
+      const c = plain ? [0.62, 0.4, 0.13] : [1.0, 0.68, 0.25];
+      C.push(...c);
+      const base = prof(t),
+        k = clamp(0.55 + (z / W - base) * 3.2 + (t > 0.24 && t < 0.44 ? -0.22 : 0));
+      M.push(0.3, 1, k);
+    };
+  for (let s = 0; s < 4; s++) {
+    const len = s % 2 ? h : w,
+      off = s % 2 ? w / 2 : h / 2,
+      nx = Math.max(8, Math.round((len + W * 2) / fine)),
+      P = [],
+      C = [],
+      M = [],
+      I = [];
+    for (let j = 0; j <= n; j++) {
+      const t = (j / n) * 1.02,
+        o = t * W;
+      for (let i = 0; i <= nx; i++) {
+        const a = ((i / nx) * 2 - 1) * (len / 2 + o),
+          z = relief(a, t, W, plain) * W,
+          y = off + o;
+        const [X, Y] = s === 0 ? [a, y] : s === 1 ? [y, -a] : s === 2 ? [-a, -y] : [-y, a];
+        put(P, C, M, X, Y, z, t);
+      }
+    }
+    for (let j = 0; j < n; j++)
+      for (let i = 0; i < nx; i++) {
+        const a = j * (nx + 1) + i,
+          b = a + nx + 1;
+        I.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+    const g = geo(P, null, I);
+    g.setAttribute('color', new T.BufferAttribute(new Float32Array(C), 3));
+    g.setAttribute('aM', new T.BufferAttribute(new Float32Array(M), 3));
+    L.push(g);
+  }
+  const boss = (x, y, rz, s) => {
+    const out = [];
+    {
+      const n = 21;
+      out.push(
+        sheet(72, n, (u, v) => {
+          const th = (u - 0.5) * 4.2,
+            ribs = Math.abs(Math.cos(th * 5.5)),
+            R = 1.45 * (0.86 + 0.14 * Math.sqrt(ribs)) * smooth(2.35, 1.3, Math.abs(th)),
+            q = Math.min(1, v * (n / (n - 1))),
+            r = q * R,
+            z =
+              v > 0.999
+                ? -0.5
+                : 0.24 +
+                  0.42 * Math.sqrt(Math.max(0, 1 - q * q)) +
+                  0.14 * ribs * smooth(0.1, 0.8, q) * (1 - q * 0.4) +
+                  0.04 * Math.sin(q * 9);
+          return [Math.sin(th) * r, Math.cos(th) * r - 0.55, z];
+        }),
+      );
+    }
+    for (const k of [-1, 1])
+      out.push(
+        sheet(46, 17, (u, v) => {
+          const a = (1 - u) * TAU,
+            q = Math.min(1, (v * 17) / 16),
+            r = q * 0.56,
+            X = Math.cos(a) * r,
+            Y = Math.sin(a) * r;
+          return [
+            k * 0.78 + X,
+            -0.72 + Y,
+            v > 0.999
+              ? -0.5
+              : 0.3 +
+                0.34 * Math.sqrt(Math.max(0, 1 - q * q)) +
+                0.085 * Math.sin(Math.atan2(Y, X * k) + r * 11) * smooth(0, 0.2, q),
+          ];
+        }),
+      );
+    out.push(at(ball(0.3, 22, 14), 0, -0.75, 0.5));
+    const g = join(out),
+      p = g.attributes.position,
+      C = new Float32Array(p.count * 3),
+      M = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      C.set([1, 0.68, 0.25], i * 3);
+      M.set([0.28, 1, clamp(0.3 + p.getZ(i) * 0.75)], i * 3);
+    }
+    g.setAttribute('color', new T.BufferAttribute(C, 3));
+    g.setAttribute('aM', new T.BufferAttribute(M, 3));
+    return at(g, x, y, W * 0.12, 0, 0, rz, s);
+  };
+  if (shell) {
+    const X = w / 2 + W * 0.52,
+      Y = h / 2 + W * 0.52,
+      k = W * 0.82;
+    L.push(
+      boss(X, Y, -Math.PI / 4, k),
+      boss(-X, Y, Math.PI / 4, k),
+      boss(X, -Y, -Math.PI * 0.75, k),
+      boss(-X, -Y, Math.PI * 0.75, k),
+    );
+    if (shell > 1) L.push(boss(0, Y + W * 0.22, 0, k * 0.9), boss(0, -Y - W * 0.22, Math.PI, k * 0.9));
+  }
+  return mesh(join(L), (gold ||= GOLD()));
 }

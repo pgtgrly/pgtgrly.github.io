@@ -2,3 +2,4 @@ kit: true
 early: js
 theme_color: "#030607"
 og_alt: "A breakfast table caught by a flash: a cat in mid-air, milk standing up out of its bowl, and drops of water, milk and juice that line up as PRANAV GARG."
+pair: 37 # which of the game’s word pairs it shows

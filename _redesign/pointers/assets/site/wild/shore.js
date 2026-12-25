@@ -34,6 +34,35 @@ float fbm(vec2 p, float m, float s){ float a = .5, r = 0.; for (int i = 0; i < 6
 float rip(vec2 p){ vec2 w = vec2(fbm(p, 4., 3.), fbm(p, 4., 9.)) - .5, w2 = vec2(fbm(p, 10., 21.), fbm(p, 10., 29.)) - .5; float t = p.y * 13. + w.x * 2.7 + w2.x * .75 + sin(p.x * 6.2831853) * .5, c = fract(t); float r = c < .68 ? smoothstep(0., .68, c) : 1. - smoothstep(.68, 1., c); return r * (.72 + .5 * w.y) + (fbm(p, 24., 40.) - .5) * .30; }
 void main(){ if (uKind < .5) { oC = vec4(smoothstep(.18, .82, fbm(vU, 4., 1.)), smoothstep(.18, .82, fbm(vU, 6., 50.)), smoothstep(.2, .8, fbm(vU, 12., 90.)), smoothstep(.2, .8, fbm(vU, 12., 130.))); return; } float e = 1. / 700., a = rip(vU), x = rip(vU + vec2(e, 0.)), y = rip(vU + vec2(0., e)); vec2 n = vec2(a - x, a - y) / e * .030; oC = vec4(clamp(n * .5 + .5, 0., 1.), clamp(a, 0., 1.), fbm(vU, 170., 7.)); }`;
 export class Shore {
-  constructor() { this.land = new Program(WHOLE, LAND); const bake = new Program(WHOLE, NOISE); const tile = (n, kind) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, Math.log2(n) + 1, gl.RGBA8, n, n); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, n, n); gl.disable(gl.BLEND); bake.use({ uKind: kind }); cover(); gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x && kind) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 4); gl.deleteFramebuffer(f); return t; }; this.noise = tile(512, 0); this.grit = tile(1024, 1); }
-  draw(u) { gl.disable(gl.BLEND); this.land.use(u, { uNoise: this.noise, uGrit: this.grit }); cover(); }
+  constructor() {
+    this.land = new Program(WHOLE, LAND);
+    const bake = new Program(WHOLE, NOISE);
+    const tile = (n, kind) => {
+      const t = gl.createTexture(),
+        f = gl.createFramebuffer();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texStorage2D(gl.TEXTURE_2D, Math.log2(n) + 1, gl.RGBA8, n, n);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      gl.viewport(0, 0, n, n);
+      gl.disable(gl.BLEND);
+      bake.use({ uKind: kind });
+      cover();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      const x = gl.getExtension('EXT_texture_filter_anisotropic');
+      if (x && kind) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+      gl.deleteFramebuffer(f);
+      return t;
+    };
+    this.noise = tile(512, 0);
+    this.grit = tile(1024, 1);
+  }
+  draw(u) {
+    gl.disable(gl.BLEND);
+    this.land.use(u, { uNoise: this.noise, uGrit: this.grit });
+    cover();
+  }
 }

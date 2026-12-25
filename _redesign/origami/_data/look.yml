@@ -2,3 +2,4 @@ kit: false
 theme_color: "#ffb3d4"
 og_alt: "One square sheet of orange paper lying on a pink page, one corner curling up to show its blue back, with PRANAV GARG printed across it in letters made like folded strips."
 modules: [origami, fold, print, light]
+pair: 53 # which of the game’s word pairs it shows

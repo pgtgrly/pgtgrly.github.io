@@ -9,7 +9,8 @@ void main(){float s=uT-aA.w,k=aC.x;float r=aB.w*smoothstep(0.,k<2.5?.045:.004,s)
  if(s<=0.||k<uKinds.x-.5||k>uKinds.y+.5||p.y<-14.){gl_Position=vec4(2.,2.,2.,1.);vW=vC=vD=vec3(0);vK=vec4(0);vL=0.;return;}
  vec3 z=normalize(uE-p),x=normalize(cross(vec3(0.,1.,.001),z)),y=cross(z,x);vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float big=r*(land>0.?1.75:1.42);
  vW=p+(x*q.x+y*q.y)*big+z*r*.0;vC=p;vD=land>0.?vec3(0.,1.,0.):normalize(v);vK=vec4(k,aC.y,aC.z*(land>0.?s-land:s),r);vL=land;gl_Position=uVP*vec4(vW,1.);}`;
-export const DROP_F = `in vec3 vW; flat in vec3 vC,vD; flat in vec4 vK; flat in float vL; out vec4 o; uniform float uCut; ${COMMON}${CLEAR}
+export const DROP_F =
+  `in vec3 vW; flat in vec3 vC,vD; flat in vec4 vK; flat in float vL; out vec4 o; uniform float uCut; ${COMMON}${CLEAR}
 const vec3 LOOPS[4]=vec3[4](vec3(.82,.42,.10),vec3(.80,.16,.12),vec3(.86,.66,.14),vec3(.36,.55,.16));
 void main(){vec3 rd=normalize(vW-uE);float r=vK.w,seed=vK.y,k=vK.x;vec3 oc=uE-vC;float pxl=length(oc)*uPx;vec3 N,P;float a=1.;Mat m;
  if(k<2.5){ // liquid: a ball pulled about by its own skin
@@ -34,9 +35,14 @@ void main(){vec3 rd=normalize(vW-uE);float r=vK.w,seed=vK.y,k=vK.x;vec3 oc=uE-vC
  else if(k<4.5){vec3 c=LOOPS[int(mod(seed*7.,4.))];float g=n4(p*9.+seed).x;c*=.72+.5*g;m=Mat(c,.55,0.,.3,.25);float ao=smoothstep(.2,.75,length(p.xz)+abs(p.y));o=vec4(shade(P,N,V,m,mix(.45,1.,ao),vec3(1.)),a);}
  else if(k<5.5){m=Mat(vec3(.86,.88,.92),.12,0.,.55,1.);vec3 d2=refract(rd,N,.65);o=vec4(shade(P,N,V,m,1.,vec3(1.))*.75+env(d2,.1)*.5,a);}
  else{float nv=abs(dot(N,V)),F=.05+.95*pow(1.-nv,4.);float edge=smoothstep(.10,.02,abs(shardEdge(p,seed)));vec3 c=env(reflect(rd,N),0.)*F*1.3+env(rd,0.)*.06+edge*(env(refract(rd,N,.66),.2)*.8+vec3(.10,.16,.15));o=vec4(c,a*mix(.5,1.,max(edge,F)));}
- gl_FragDepth=depthOf(P);}`.replace(/#define SHAPE\(p\)[^\n]*\n/, '').replace('void main(){', `float crumb(vec3 p,float s){vec3 q=p/vec3(1.,.55+.4*h11(s+2.),.6+.4*h11(s+4.));return (length(q)-.80-.55*(n4(p*1.6+s).x-.5)-.22*(n4(p*4.3+s).y-.5))*.48;}
+ gl_FragDepth=depthOf(P);}`
+    .replace(/#define SHAPE\(p\)[^\n]*\n/, '')
+    .replace(
+      'void main(){',
+      `float crumb(vec3 p,float s){vec3 q=p/vec3(1.,.55+.4*h11(s+2.),.6+.4*h11(s+4.));return (length(q)-.80-.55*(n4(p*1.6+s).x-.5)-.22*(n4(p*4.3+s).y-.5))*.48;}
 float cube(vec3 p){vec3 q=abs(p)-vec3(.62,.54,.70);return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-.035;}
 float shardEdge(vec3 p,float s){float a=h11(s)*6.28,d=-1e3;for(int i=0;i<4;i++){float b=a+float(i)*1.57+h11(s+float(i))*1.1;d=max(d,dot(p.xz,vec2(cos(b),sin(b)))-(.34+.6*h11(s*3.+float(i))));}return d;}
 float shard(vec3 p,float s){float c=p.y-.22*dot(p.xz,p.xz)+.08;return max(shardEdge(p,s),abs(c)-.028)*.8;}
 float SHAPE_(vec3 p,float k,float s){return k<3.5?crumb(p,s):k<4.5?(length(vec2(length(p.xz)-.66,p.y))-.30-.05*(n4(p*4.+s).x-.5))*.9:k<5.5?cube(p):shard(p,s);}
-void main(){`);
+void main(){`,
+    );

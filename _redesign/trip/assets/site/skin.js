@@ -2,18 +2,106 @@
 import * as T from './kit/three.min.js';
 import { rng } from './kit/shape.js';
 import { HW, HT, ZB, ZF, SUN, WIN } from './light.js';
-const v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), v4 = (x = 0, y = 0, z = 0, w = 0) => new T.Vector4(x, y, z, w), list = (n, f) => ({ value: Array.from({ length: n }, f) });
+const v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
+  v4 = (x = 0, y = 0, z = 0, w = 0) => new T.Vector4(x, y, z, w),
+  list = (n, f) => ({ value: Array.from({ length: n }, f) });
 /* the numbers every surface reads */
 export const U = {
-  uT: { value: 0 }, uS: { value: 0 }, uInk: { value: 0 }, uEye: { value: v3() }, uFlow: { value: 0 }, uRun: { value: 0 }, uClimb: { value: 0 }, uGrow: { value: 0 }, uPour: { value: 0 }, uLace: { value: 0 }, uPuff: { value: 0 }, uLamp: { value: v4() }, uLit: { value: 1 }, uWarm: { value: 1 }, uSea: { value: 0 }, uEnd: { value: 0 },
-  uBreath: { value: 0 }, uTwist: { value: 0 }, uLong: { value: 0 }, uCurl: { value: 0 }, uRound: { value: 0 }, uOut: { value: 0 }, uHub: { value: v4(0, 1, -.8, 1.8) }, uSwim: { value: 0 },
-  uHot: list(4, () => v4(0, -9, 0, 0)), uRing: list(6, () => v4(0, 0, -99, 0)), uPal: list(6, () => v3(.5, .5, .5)), uFace: list(4, () => v4(0, 1, .3, 0)), uTurn: list(4, () => v4()), uObs: list(6, () => v3(0, 0, .02)),
-  uRug: { value: v4() }, uPic: { value: v4() }, uYaw: { value: 0 }, uFieldAt: { value: v4(-2.9, .4, 5.8, 2.7) }, uField: { value: null }, uLetters: { value: null }, uFaceT: { value: null }, uNz: { value: null }, uR: { value: null }, uG: { value: null }, uB: { value: null }, uSunT: { value: null }, uSunM: { value: new T.Matrix4() },
+  uT: { value: 0 },
+  uS: { value: 0 },
+  uInk: { value: 0 },
+  uEye: { value: v3() },
+  uFlow: { value: 0 },
+  uRun: { value: 0 },
+  uClimb: { value: 0 },
+  uGrow: { value: 0 },
+  uPour: { value: 0 },
+  uLace: { value: 0 },
+  uPuff: { value: 0 },
+  uLamp: { value: v4() },
+  uLit: { value: 1 },
+  uWarm: { value: 1 },
+  uSea: { value: 0 },
+  uEnd: { value: 0 },
+  uBreath: { value: 0 },
+  uTwist: { value: 0 },
+  uLong: { value: 0 },
+  uCurl: { value: 0 },
+  uRound: { value: 0 },
+  uOut: { value: 0 },
+  uHub: { value: v4(0, 1, -0.8, 1.8) },
+  uSwim: { value: 0 },
+  uHot: list(4, () => v4(0, -9, 0, 0)),
+  uRing: list(6, () => v4(0, 0, -99, 0)),
+  uPal: list(6, () => v3(0.5, 0.5, 0.5)),
+  uFace: list(4, () => v4(0, 1, 0.3, 0)),
+  uTurn: list(4, () => v4()),
+  uObs: list(6, () => v3(0, 0, 0.02)),
+  uRug: { value: v4() },
+  uPic: { value: v4() },
+  uYaw: { value: 0 },
+  uFieldAt: { value: v4(-2.9, 0.4, 5.8, 2.7) },
+  uField: { value: null },
+  uLetters: { value: null },
+  uFaceT: { value: null },
+  uNz: { value: null },
+  uR: { value: null },
+  uG: { value: null },
+  uB: { value: null },
+  uSunT: { value: null },
+  uSunM: { value: new T.Matrix4() },
 };
 // smooth noise that repeats, four kinds at once, small enough to make on the spot
-export function speckle(N = 256) { const d = new Uint8Array(N * N * 4), r = rng(3); for (let c = 0; c < 4; c++) { const f = new Float32Array(N * N); for (const [cells, amp] of [[8, .5], [16, .27], [32, .15], [64, .08]]) { const g = Float32Array.from({ length: cells * cells }, r), s = cells / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i * s, y = j * s, a = x | 0, b = y | 0, u = x - a, v = y - b, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v), G = (m, n) => g[(n % cells) * cells + m % cells]; f[j * N + i] += amp * ((G(a, b) * (1 - p) + G(a + 1, b) * p) * (1 - q) + (G(a, b + 1) * (1 - p) + G(a + 1, b + 1) * p) * q); } } let lo = 9, hi = -9; for (const v of f) { lo = Math.min(lo, v); hi = Math.max(hi, v); } for (let i = 0; i < f.length; i++) d[i * 4 + c] = (f[i] - lo) / (hi - lo) * 255; } const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; }
+export function speckle(N = 256) {
+  const d = new Uint8Array(N * N * 4),
+    r = rng(3);
+  for (let c = 0; c < 4; c++) {
+    const f = new Float32Array(N * N);
+    for (const [cells, amp] of [
+      [8, 0.5],
+      [16, 0.27],
+      [32, 0.15],
+      [64, 0.08],
+    ]) {
+      const g = Float32Array.from({ length: cells * cells }, r),
+        s = cells / N;
+      for (let j = 0; j < N; j++)
+        for (let i = 0; i < N; i++) {
+          const x = i * s,
+            y = j * s,
+            a = x | 0,
+            b = y | 0,
+            u = x - a,
+            v = y - b,
+            p = u * u * (3 - 2 * u),
+            q = v * v * (3 - 2 * v),
+            G = (m, n) => g[(n % cells) * cells + (m % cells)];
+          f[j * N + i] +=
+            amp *
+            ((G(a, b) * (1 - p) + G(a + 1, b) * p) * (1 - q) +
+              (G(a, b + 1) * (1 - p) + G(a + 1, b + 1) * p) * q);
+        }
+    }
+    let lo = 9,
+      hi = -9;
+    for (const v of f) {
+      lo = Math.min(lo, v);
+      hi = Math.max(hi, v);
+    }
+    for (let i = 0; i < f.length; i++) d[i * 4 + c] = ((f[i] - lo) / (hi - lo)) * 255;
+  }
+  const t = new T.DataTexture(d, N, N, T.RGBAFormat);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.magFilter = T.LinearFilter;
+  t.minFilter = T.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 8;
+  t.needsUpdate = true;
+  return t;
+}
 
-const F = n => Number(n).toFixed(4), SHARED = `precision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;precision highp sampler2DShadow;
+const F = (n) => Number(n).toFixed(4),
+  SHARED = `precision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;precision highp sampler2DShadow;
 uniform float uT,uS,uInk,uFlow,uRun,uClimb,uGrow,uPour,uLace,uPuff,uLit,uWarm,uBreath,uTwist,uLong,uCurl,uRound,uOut,uSwim,uYaw,uSea,uEnd;uniform vec3 uEye,uPal[6],uObs[6];uniform vec4 uHot[4],uRing[6],uFace[4],uTurn[4],uRug,uPic,uFieldAt,uHub,uLamp;
 uniform sampler2D uField,uLetters,uFaceT,uNz;uniform sampler3D uR,uG,uB;uniform sampler2DShadow uSunT;uniform mat4 uSunM;
 const float HW=${F(HW)},HT=${F(HT)},ZB=${F(ZB)},ZF=${F(ZF)};const vec3 SUN=vec3(${SUN.map(F)});
@@ -78,7 +166,7 @@ vec3 sun(vec3 W,vec3 N,float st){vec4 c=uSunM*vec4(W+N*.014,1.);vec3 q=c.xyz*.5+
 float win(vec2 q,vec4 w,float b){vec2 a=smoothstep(w.xy-b,w.xy+b,q)*smoothstep(w.zw+b,w.zw-b,q);float m=1.;if(b<.12){vec2 f=(q-w.xy)/(w.zw-w.xy)*vec2(4.,3.);vec2 g=abs(fract(f+.5)-.5);m=1.-(1.-smoothstep(.0,.05+b*2.,min(g.x,g.y)))*(1.-b*8.);}return a.x*a.y*max(m,.2);}
 // what a shiny thing sees: the box of the room, its windows, and the light on its walls
 vec3 face(vec3 W,vec3 R,float t,int ax){vec3 h=W+R*t,n=vec3(0.),c=vec3(.55,.58,.44);if(ax==0)n.x=-sign(R.x);else if(ax==1){n.y=-sign(R.y);c=R.y>0.?vec3(.8,.77,.68):vec3(.34,.19,.09);}else n.z=-sign(R.z);h=clamp(h,vec3(-HW,0.,ZB),vec3(HW,HT,ZF));return c*irr(h+n*.15,n);}
-vec3 room(vec3 W,vec3 R,float rough){vec3 v=(vec3(R.x>0.?HW:-HW,R.y>0.?HT:0.,R.z>0.?ZF:ZB)-W)/(R+sign(R)*1e-4);float t=min(v.x,min(v.y,v.z));vec3 h=W+R*t;int ax=t==v.x?0:t==v.y?1:2;float t2=ax==0?min(v.y,v.z):ax==1?min(v.x,v.z):min(v.x,v.y);vec3 L=face(W,R,t,ax);float k=.5*smoothstep(.04+rough*1.1,0.,(t2-t)/max(t,.05));if(k>.01)L=mix(L,face(W,R,t2,t2==v.x?0:t2==v.y?1:2),k);if(t==v.x&&R.x<0.){float b=.012+rough*t*.45;L=mix(L,vec3(3.4,3.9,4.3)*uWarm,max(win(h.zy,vec4(${WIN[0].z0 + .28},${WIN[0].y0},${WIN[0].z1 - .3},${WIN[0].y1}),b),win(h.zy,vec4(${WIN[1].z0 + .2},${WIN[1].y0},${WIN[1].z1 - .25},${WIN[1].y1}),b)));}return L;}
+vec3 room(vec3 W,vec3 R,float rough){vec3 v=(vec3(R.x>0.?HW:-HW,R.y>0.?HT:0.,R.z>0.?ZF:ZB)-W)/(R+sign(R)*1e-4);float t=min(v.x,min(v.y,v.z));vec3 h=W+R*t;int ax=t==v.x?0:t==v.y?1:2;float t2=ax==0?min(v.y,v.z):ax==1?min(v.x,v.z):min(v.x,v.y);vec3 L=face(W,R,t,ax);float k=.5*smoothstep(.04+rough*1.1,0.,(t2-t)/max(t,.05));if(k>.01)L=mix(L,face(W,R,t2,t2==v.x?0:t2==v.y?1:2),k);if(t==v.x&&R.x<0.){float b=.012+rough*t*.45;L=mix(L,vec3(3.4,3.9,4.3)*uWarm,max(win(h.zy,vec4(${WIN[0].z0 + 0.28},${WIN[0].y0},${WIN[0].z1 - 0.3},${WIN[0].y1}),b),win(h.zy,vec4(${WIN[1].z0 + 0.2},${WIN[1].y0},${WIN[1].z1 - 0.25},${WIN[1].y1}),b)));}return L;}
 // the rug's pattern, which goes on past its edges and up whatever stands on it
 float rugS(vec3 W){vec2 x=W.xz-uRug.xy;x.y*=1.45;float h=W.y*1.1,r=length(x)+h,a=atan(x.y,x.x);float s=r+.085*cos(a*10.+sin(r*3.)*uS)*smoothstep(.08,.5,r);s+=.05*uS*sin(a*5.-uT*.4+r*6.);return s/.118;}
 vec3 rugC(float s,float st){float i=floor(s),f=s-i,w=clamp(fwidth(s)*1.2,.02,1.);vec3 K[6]=vec3[6](vec3(.50,.10,.03),vec3(.76,.62,.40),vec3(.66,.30,.05),vec3(.10,.035,.02),vec3(.72,.20,.035),vec3(.80,.68,.46));int k=int(mod(i,6.)),j=int(mod(i+1.,6.));vec3 c=mix(K[k],K[j],smoothstep(1.-w,1.,f));c=mix(c,vec3(.55,.28,.14),smoothstep(.5,1.4,fwidth(s)));return mix(c,bands(s),st);}
@@ -139,11 +227,34 @@ float k=smoothstep(.14,.60,st+.25*step(0.,vL.x));float ed=1.-a;float s=min(ed*.9
 };
 // the garden outside, out of focus, then something else
 SURF.out = `vec2 p=W.zy;float a=nz(p*.9).r,b=nz(p*2.3+3.).g;vec3 sky=mix(vec3(1.9,2.0,1.8),vec3(.75,1.25,1.95),smoothstep(1.0,3.0,p.y));vec3 gr=mix(vec3(.10,.28,.05),vec3(.75,1.0,.22),smoothstep(.3,.72,a*.6+b*.45));vec3 o=mix(gr,sky,smoothstep(.40,.62,a*.5+(p.y-.5)*.22+b*.12));vec3 sea=mix(vec3(.02,.22,.30),vec3(.10,.62,.60),smoothstep(.2,2.8,p.y)+.3*(a-.5));sea+=vec3(.5,.7,.5)*pow(nz(p*vec2(1.7,.9)+vec2(uT*.02,uT*.011)).r,5.)*2.;vec2 f=vec2(fract((p.x*.6+uT*.045))-.5,(p.y-1.55-.25*sin(uT*.21))*1.7);float fd=length(f*vec2(1.,2.1))-.10,tl=max(abs(f.y)-(-.10-f.x)*.7,abs(f.x+.16)-.06);sea=mix(sea,vec3(.95,.34,.07),smoothstep(.02,-.01,min(fd,tl)));o=mix(o,sea*1.3,uSea);float s=a*7.+p.y*2.-uFlow*.45;o=mix(o,mix(bands(s),vec3(.55,.42,.30),.35)*1.1,uInk*uS*(1.-uSea));gl_FragColor=vec4(o*mix(1.,.8,uS)*uWarm,1.);return;`;
-const DEF = { gloss: { HASC: 1 }, plain: { HASC: 1 }, curtain: { CURTAIN: 1 }, leaf: { LEAF: 1 }, cloth: { PUFF: 1 } };
+const DEF = {
+  gloss: { HASC: 1 },
+  plain: { HASC: 1 },
+  curtain: { CURTAIN: 1 },
+  leaf: { LEAF: 1 },
+  cloth: { PUFF: 1 },
+};
 export function skin(mat, { mis = new T.Matrix4(), tint = [1, 1, 1], own = 1 } = {}) {
-  const defines = { ...(DEF[mat] || {}) }, uniforms = { ...U, uMis: { value: mis }, uTint: { value: v3(...tint) }, uOwn: { value: own } }, side = T.DoubleSide;
-  const m = new T.ShaderMaterial({ defines, uniforms, side, vertexShader: VERT(mat), fragmentShader: FRAG(mat, SURF[mat]) }); m.name = mat;
-  const cut = mat === 'stem' ? 'if(vT.y>-.5&&vT.y>uGrow)discard;' : ''; m.dark = new T.ShaderMaterial({ defines, uniforms, side, vertexShader: VERT(mat, true), fragmentShader: `${SHARED}varying vec2 vT;void main(){${cut}gl_FragColor=vec4(1.);}` }); return m;
+  const defines = { ...(DEF[mat] || {}) },
+    uniforms = { ...U, uMis: { value: mis }, uTint: { value: v3(...tint) }, uOwn: { value: own } },
+    side = T.DoubleSide;
+  const m = new T.ShaderMaterial({
+    defines,
+    uniforms,
+    side,
+    vertexShader: VERT(mat),
+    fragmentShader: FRAG(mat, SURF[mat]),
+  });
+  m.name = mat;
+  const cut = mat === 'stem' ? 'if(vT.y>-.5&&vT.y>uGrow)discard;' : '';
+  m.dark = new T.ShaderMaterial({
+    defines,
+    uniforms,
+    side,
+    vertexShader: VERT(mat, true),
+    fragmentShader: `${SHARED}varying vec2 vT;void main(){${cut}gl_FragColor=vec4(1.);}`,
+  });
+  return m;
 }
 /* behind everything, for when the walls open */
 export const BEHIND = `${SHARED}varying vec2 vUv;uniform float uAsp;vec4 nz(vec2 p){return texture2D(uNz,p*.125);}vec3 pal(float i){int k=int(mod(i,6.));return uPal[k];}void main(){vec2 p=(vUv-.5)*vec2(uAsp,1.)*2.6;for(int i=0;i<3;i++){vec4 a=nz(p*.8+vec2(uT*.02,-uT*.013)+float(i)*3.);p+=(a.xy-.5)*1.5;}float s=p.x*1.6+p.y*2.3+nz(p*.6).b*4.-uFlow*.6,i=floor(s),f=s-i,w=clamp(fwidth(s)*1.4,.02,1.);vec3 c=mix(pal(i),pal(i+1.),smoothstep(1.-w,1.,f));gl_FragColor=vec4(c*(.62+.25*f),1.);}`;

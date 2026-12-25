@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in "scene,time,land,kit/three.min,kit/world,kit/look,kit/shape,kit/geo,kit/letters,kit/strokes,kit/studio" | split: "," %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
+{% assign mods = "scene,time,land,kit/three.min,kit/world,kit/look,kit/shape,kit/geo,kit/letters,kit/strokes,kit/studio" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
@@ -27,7 +27,7 @@ layout: null
   <section class="stop" data-stop="studio" data-era="night" aria-labelledby="h-studio">
     <div class="label"><div class="cols">
       <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
-      <div><h3>{{ t.studio.next.name }}</h3><p>{{ site.data.things.studio.next.intro }} {{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p>E and R belong to a later year. Set off the bomb and the wave brings them.</p><p class="go"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a></p></div>
+      {% if game %}<div><h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p><p>E and R belong to a later year. Set off the bomb and the wave brings them.</p><p class="go"><a href="{{ game.url }}">See {{ game.name }}</a></p></div>{% endif %}
     </div></div>
   </section>
   <section class="stop" data-stop="writing" data-era="ice" aria-labelledby="h-writing">

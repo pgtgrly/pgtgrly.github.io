@@ -21,9 +21,9 @@ layout: null
     <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
     <p>{{ t.studio.about }}</p>
     <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><span class="moves">, or <button type="button" data-blow>set the bomb off</button> and see what it does to the letters.</span></p>
-    <h3>{{ t.studio.next.name }}</h3>
-    <p>{{ t.studio.next.line }} <a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p>
-    <p class="news moves" role="status"></p>
+    {% if game %}<h3>{{ game.name }}</h3>
+    <p>{{ game_line }} <a href="{{ game.url }}">{{ game.when }}</a></p>
+    <p class="news moves" role="status"></p>{% endif %}
   </div></section>
   <section class="stop job" id="work" data-stop="2" aria-labelledby="h-w"><div class="copy">
     <h2 id="h-w" class="vh">{{ t.project }}</h2>

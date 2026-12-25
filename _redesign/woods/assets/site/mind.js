@@ -5,12 +5,24 @@ export { QUAD };
 const GRP = `float grp(float d) { d = floor(d + .5); return d == 0. ? 0. : d == 1. || d == 3. || d == 10. || d == 20. || d == 19. || d == 15. || d == 16. ? 1. : d == 11. || d == 12. ? 2. : d == 4. ? 3. : d == 2. ? 4. : d == 13. ? 5. : d == 14. ? 6. : d == 17. ? 7. : 8.; }
 `;
 // one picture out of the three that were taken: skylight, morning sun, evening sun
-export const DEVELOP = HEAD + `in vec2 uv; out vec4 o; uniform sampler2D a, b, c; uniform vec3 k, tint, wA, wB; void main() { vec4 s = texture(a, uv) * k.x; o = vec4(s.rgb * tint + texture(b, uv).rgb * k.y * wA + texture(c, uv).rgb * k.z * wB, s.a); }`;
-export const AVERAGE = HEAD + `in vec2 uv; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2; uniform sampler2D a, b, c; uniform vec3 k; void main() { o0 = texture(a, uv) * k.x; o1 = texture(b, uv) * k.y; o2 = texture(c, uv) * k.z; }`;
+export const DEVELOP =
+  HEAD +
+  `in vec2 uv; out vec4 o; uniform sampler2D a, b, c; uniform vec3 k, tint, wA, wB; void main() { vec4 s = texture(a, uv) * k.x; o = vec4(s.rgb * tint + texture(b, uv).rgb * k.y * wA + texture(c, uv).rgb * k.z * wB, s.a); }`;
+export const AVERAGE =
+  HEAD +
+  `in vec2 uv; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2; uniform sampler2D a, b, c; uniform vec3 k; void main() { o0 = texture(a, uv) * k.x; o1 = texture(b, uv) * k.y; o2 = texture(c, uv) * k.z; }`;
 // how far every point is from the edge of the thing it belongs to: nothing is allowed to slide over an edge
-export const EDGE = HEAD + GRP + `in vec2 uv; out vec4 o; uniform sampler2D t; uniform vec2 dir; uniform float first; void main() { float R = 14., b = first > .5 ? 1. : texture(t, uv).r, g = first > .5 ? grp(texture(t, uv).z) : 0., m = first > .5 ? 1. : b; for (float i = 1.; i <= R; i++) for (float s = -1.; s < 2.; s += 2.) { vec2 q = uv + dir * i * s; if (first > .5) { if (grp(texture(t, q).z) != g) m = min(m, i / R); } else { float v = texture(t, q).r; m = min(m, sqrt(v * v + i * i / R / R)); } } o = vec4(clamp(m, 0., 1.)); }`;
-export const FACE = HEAD + `in vec2 uv; out vec4 o; uniform sampler2D t; uniform float face; uniform vec3 uF, uR, uU; uniform vec2 uTan; void main() { vec2 q = uv * 2. - 1.; vec3 d = face < .5 ? vec3(1., -q.y, -q.x) : face < 1.5 ? vec3(-1., -q.y, q.x) : face < 2.5 ? vec3(q.x, 1., q.y) : face < 3.5 ? vec3(q.x, -1., -q.y) : face < 4.5 ? vec3(q.x, -q.y, 1.) : vec3(-q.x, -q.y, -1.); float w = dot(d, uF); o = texture(t, vec2(dot(d, uR), dot(d, uU)) / (w * uTan) * .5 + .5); }`;
-export const SEE = HEAD + GRP + `in vec2 uv; out vec4 o; precision highp samplerCube;
+export const EDGE =
+  HEAD +
+  GRP +
+  `in vec2 uv; out vec4 o; uniform sampler2D t; uniform vec2 dir; uniform float first; void main() { float R = 14., b = first > .5 ? 1. : texture(t, uv).r, g = first > .5 ? grp(texture(t, uv).z) : 0., m = first > .5 ? 1. : b; for (float i = 1.; i <= R; i++) for (float s = -1.; s < 2.; s += 2.) { vec2 q = uv + dir * i * s; if (first > .5) { if (grp(texture(t, q).z) != g) m = min(m, i / R); } else { float v = texture(t, q).r; m = min(m, sqrt(v * v + i * i / R / R)); } } o = vec4(clamp(m, 0., 1.)); }`;
+export const FACE =
+  HEAD +
+  `in vec2 uv; out vec4 o; uniform sampler2D t; uniform float face; uniform vec3 uF, uR, uU; uniform vec2 uTan; void main() { vec2 q = uv * 2. - 1.; vec3 d = face < .5 ? vec3(1., -q.y, -q.x) : face < 1.5 ? vec3(-1., -q.y, q.x) : face < 2.5 ? vec3(q.x, 1., q.y) : face < 3.5 ? vec3(q.x, -1., -q.y) : face < 4.5 ? vec3(q.x, -q.y, 1.) : vec3(-q.x, -q.y, -1.); float w = dot(d, uF); o = texture(t, vec2(dot(d, uR), dot(d, uU)) / (w * uTan) * .5 + .5); }`;
+export const SEE =
+  HEAD +
+  GRP +
+  `in vec2 uv; out vec4 o; precision highp samplerCube;
 uniform sampler2D tPh, tPh2, tG, tNo, tD, tE, tNet, uN; uniform samplerCube tB0, tB1;
 uniform mat3 uRay; uniform vec3 uEye, uF, uR, uU, uF2, uR2, uU2, uC, uCT, uCB, uHand; uniform vec2 uTan, uTan2, uW, uSlide, uGaze, uLook; uniform vec4 uEyes[6]; uniform float uLid[6];
 uniform float uMip, uT, uEve, uBase, uCol, uSwell, uFlow, uRim, uFold, uForm, uTwist, uNet, uTun, uAt, uWater, uGlow, uPop, uAsp; uniform vec4 uShade, uPuff, uLog; uniform float uDark, uHeld, uHush;
@@ -62,11 +74,17 @@ vec3 deep(vec3 rd) {
 void main() { vec2 s = uv * 2. - 1.; vec3 rd = normalize(uRay * vec3(s, 1.)), c; float mv = length(uSlide);
   if (mv > .0004 || uW.x < .999) { c = vec3(0.); float j = h21(gl_FragCoord.xy) - .5; for (int i = 0; i < 6; i++) { float k = (float(i) + .5 + j) / 6. - .5; c += plain(normalize(uRay * vec3(s + uSlide * k, 1.))); } c /= 6.; } else c = deep(rd);
   vec2 q = (uv - uShade.xy) / uShade.zw; c *= 1. - uDark * smoothstep(1., .25, dot(q, q) * (.85 + .3 * no(uv * .7).a)); o = vec4(max(c, 0.), 1.); }`;
-export const FILM = HEAD + `in vec2 uv; out vec4 o; uniform sampler2D t; uniform float ex, sd, open; uniform vec2 px;
+export const FILM =
+  HEAD +
+  `in vec2 uv; out vec4 o; uniform sampler2D t; uniform float ex, sd, open; uniform vec2 px;
 vec3 tone(vec3 x) { vec3 n = x * (2.51 * x + .03), d = x * (2.43 * x + .59) + .14; return clamp(n / d, 0., 1.); }
 void main() { vec3 c = texture(t, uv).rgb, b = vec3(0.); for (int i = 0; i < 8; i++) { float a = float(i) * 2.4, r = 3. + float(i) * 2.6; b += max(texture(t, uv + vec2(cos(a), sin(a)) * r * px * 2.).rgb - 1.5, 0.); } c += min(b / 8., 1.) * .16; vec2 q = uv - .5; c *= 1. - .55 * dot(q, q); float y = abs(uv.y - .5) * 2.; c *= mix(1., smoothstep(open * 1.6, open * 1.6 - .6, y + .25 * (1. - 4. * q.x * q.x) * (1. - open)), step(open, .999)); c = tone(c * ex); c = pow(c, vec3(1. / 2.2)); c += (h21(gl_FragCoord.xy + sd) - .5) * .022 * (1. - .5 * c); o = vec4(c, 1.); }`;
 // things that move: they are drawn over the photograph, in its light, and know what stands in front of them
 export const LIVE = `out vec4 o; uniform sampler2D tD, tG1; uniform vec3 uSun, uSunC, uSkyC, uEyeP, uEm; uniform vec2 uRes; uniform float uA, uBias; uniform vec3 uPoolL;
 void main() { Mat m = look(); vec3 V = normalize(uEyeP - vP), n = m.n; if (dot(n, V) < 0. && max(m.tr.r, m.tr.g) > .01) n = -n; float d = dot(n, uSun), D = texture(tD, gl_FragCoord.xy / uRes).r; if (D > 0. && distance(vP, uEyeP) > D + uBias) discard; vec2 q = vP.xz + uSun.xz / max(uSun.y, .1) * 9.; float s = mix(textureLod(tG1, q * .105, 1.).r * .7, 1., .55 * smoothstep(uPoolL.z, uPoolL.z * .4, length(vP.xz - uPoolL.xy))); vec3 li = uSunC * s; vec3 c = m.al * (max(d, 0.) * li + uSkyC * (.55 + .45 * n.y)) + m.tr * max(-d, 0.) * li * .8; vec3 H = normalize(uSun + V); float a2 = pow(m.ro, 4.), nh = max(dot(n, H), 0.), k = nh * nh * (a2 - 1.) + 1.; c += li * min(a2 / (k * k * 3.14) * .06 * m.sp * max(d, 0.), 2.); o = vec4((c + uEm + EM) * uA, uA); }`;
-export const DOTS_V = HEAD + `layout(location=0) in vec4 a; layout(location=1) in vec4 b; uniform mat4 uVP; uniform vec2 uRes; uniform vec3 uEyeP; out vec4 k; out float dist; void main() { gl_Position = uVP * vec4(a.xyz, 1.); dist = distance(a.xyz, uEyeP); gl_PointSize = clamp(a.w * uRes.y / gl_Position.w, 1., 160.); k = b; }`;
-export const DOTS_F = HEAD + `in vec4 k; in float dist; out vec4 o; uniform sampler2D tD; uniform vec2 uRes; void main() { float D = texture(tD, gl_FragCoord.xy / uRes).r; if (D > 0. && dist > D + .02) discard; vec2 q = gl_PointCoord * 2. - 1.; float a = smoothstep(1., .25, dot(q, q)) * k.a; o = vec4(k.rgb * a, a); }`;
+export const DOTS_V =
+  HEAD +
+  `layout(location=0) in vec4 a; layout(location=1) in vec4 b; uniform mat4 uVP; uniform vec2 uRes; uniform vec3 uEyeP; out vec4 k; out float dist; void main() { gl_Position = uVP * vec4(a.xyz, 1.); dist = distance(a.xyz, uEyeP); gl_PointSize = clamp(a.w * uRes.y / gl_Position.w, 1., 160.); k = b; }`;
+export const DOTS_F =
+  HEAD +
+  `in vec4 k; in float dist; out vec4 o; uniform sampler2D tD; uniform vec2 uRes; void main() { float D = texture(tD, gl_FragCoord.xy / uRes).r; if (D > 0. && dist > D + .02) discard; vec2 q = gl_PointCoord * 2. - 1.; float a = smoothstep(1., .25, dot(q, q)) * k.a; o = vec4(k.rgb * a, a); }`;

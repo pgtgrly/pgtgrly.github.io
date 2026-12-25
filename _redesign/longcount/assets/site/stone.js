@@ -1,9 +1,34 @@
 // Light and stone. Every surface in the court is lit here: one sun through a gap in the leaves, the sky above the walls, the light that comes back off the sunny stone, and small fires at night.
 import * as T from './kit/three.min.js';
 import { RELIEF, RING } from './carve.js';
-const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), u = value => ({ value });
-export const S = { uSun: u(v(-.8, .4, .3)), uSunC: u(v(9, 7.6, 5.4)), uSky: u(v(.55, .72, .85)), uLow: u(v(.05, .07, .035)), uEye: u(v()), uT: u(0), uShM: u(new T.Matrix4()), uShT: u(null), uShPx: u(1 / 2048), uLeafT: u(null), uGapO: u(v()), uGapU: u(v(1, 0, 0)), uGapV: u(v(0, 1, 0)), uGap: u(new T.Vector4(6, 1.5, 0, 0)),
-  uFire: u([new T.Vector4(0, -9, 0, 0), new T.Vector4(0, -9, 0, 0), new T.Vector4(0, -9, 0, 0)]), uFireC: u(v(5, 2, .55)), uWet: u(.3), uRain: u(0), uWipeT: u(null), uRock: u(null), uRockN: u(null), uClip: u(-99), uBack: u(1), uLit: u(1) };
+const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
+  u = (value) => ({ value });
+export const S = {
+  uSun: u(v(-0.8, 0.4, 0.3)),
+  uSunC: u(v(9, 7.6, 5.4)),
+  uSky: u(v(0.55, 0.72, 0.85)),
+  uLow: u(v(0.05, 0.07, 0.035)),
+  uEye: u(v()),
+  uT: u(0),
+  uShM: u(new T.Matrix4()),
+  uShT: u(null),
+  uShPx: u(1 / 2048),
+  uLeafT: u(null),
+  uGapO: u(v()),
+  uGapU: u(v(1, 0, 0)),
+  uGapV: u(v(0, 1, 0)),
+  uGap: u(new T.Vector4(6, 1.5, 0, 0)),
+  uFire: u([new T.Vector4(0, -9, 0, 0), new T.Vector4(0, -9, 0, 0), new T.Vector4(0, -9, 0, 0)]),
+  uFireC: u(v(5, 2, 0.55)),
+  uWet: u(0.3),
+  uRain: u(0),
+  uWipeT: u(null),
+  uRock: u(null),
+  uRockN: u(null),
+  uClip: u(-99),
+  uBack: u(1),
+  uLit: u(1),
+};
 export const LIGHT = `precision highp float;precision highp sampler2DShadow;uniform vec3 uSun,uSunC,uSky,uLow,uEye,uGapO,uGapU,uGapV,uFireC;uniform vec4 uGap,uFire[3];uniform float uT,uShPx,uWet,uRain,uClip,uBack,uLit;uniform mat4 uShM;uniform sampler2DShadow uShT;uniform sampler2D uLeafT,uWipeT,uRock,uRockN;
 float h1(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1)),f.x),f.y),f.z);}
@@ -37,7 +62,8 @@ vec3 thin(vec3 c,vec3 w){return c;}
 `;
 const VSO = `varying vec3 vW,vG,vP,vN;varying vec2 vQ;varying float vS;`;
 // a carved plate: a flat face pushed out by its own depth map, with straight sides
-export const PLATE_V = dark => `${VSO}attribute float aSide;uniform sampler2D tH;uniform vec2 uSz;void main(){vec3 p=position;vQ=p.xy;vS=aSide;if(aSide<.5)p.z+=textureLod(tH,vQ/uSz+.5,0.).r;vP=p;vN=normal;vG=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+export const PLATE_V = (dark) =>
+  `${VSO}attribute float aSide;uniform sampler2D tH;uniform vec2 uSz;void main(){vec3 p=position;vQ=p.xy;vS=aSide;if(aSide<.5)p.z+=textureLod(tH,vQ/uSz+.5,0.).r;vP=p;vN=normal;vG=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const PLATE_F = `${LIGHT}${VSO}uniform sampler2D tH;uniform vec2 uSz;uniform mat4 modelMatrix;uniform vec3 uAng,uWash,uWash2,uInk;uniform float uOwn,uPaint,uSpin,uTx,uMoss,uWipe;
 vec2 place(vec2 q){
 #ifdef RINGS
@@ -66,37 +92,127 @@ float run=smoothstep(.40,.72,fb(vW*vec3(2.6,.30,2.6)+vec3(0.,uT*.02*uRain,0.))),
 float s=dot(g,uSun)>-.15?gap(vW):0.;if(s>.003)s*=lets(vW,g);
 if(vS<.5&&s>.003){vec3 L=uSun*F;if(L.z<=.02)s=0.;else{L.z=max(L.z,.10);vec2 d=L.xy/L.z;float top=${RELIEF}+.012-h,j=ign(gl_FragCoord.xy),r=1.;for(int i=0;i<STEPS;i++){float f=(float(i)+.35+.65*j)/float(STEPS);f*=mix(f,1.,.45);float k=top*f,x=HM(q+d*k,1.).x-h-k;r=min(r,1.-x/(k*.16+.0035));if(r<=0.)break;}s*=clamp(r,0.,1.);}}s=clamp(q2(s),0.,1.);
 vec3 o=lit(c,ns,vW,rough,ao,s,own>1.5?.055:mix(.035,.045,wet));gl_FragColor=vec4(o,1.);}`;
-export function plate(map, w, h, { rings = false, wheel = false, own = 0, wash = [.30, .05, .03], wash2 = [.05, .20, .24], paint = .7, moss = 1, wipe = 0, ang = null, steps = 20, ink = [.035, .24, .30] } = {}) {
-  const defines = { STEPS: steps, ...(rings ? { RINGS: 1 } : {}), ...(wheel ? { WHEEL: 1 } : {}) }, uniforms = { ...S, tH: { value: map.t }, uSz: u(new T.Vector2(w, h)), uAng: ang || u(v()), uOwn: u(own), uWash: u(v(...wash)), uWash2: u(v(...wash2)), uInk: u(v(...ink)), uPaint: u(paint), uSpin: u(0), uTx: u(map.t.image.width / w), uMoss: u(moss), uWipe: u(wipe) };
-  const m = new T.ShaderMaterial({ defines, uniforms, vertexShader: PLATE_V(), fragmentShader: PLATE_F, side: T.FrontSide }); m.dark = new T.ShaderMaterial({ uniforms, vertexShader: PLATE_V(), fragmentShader: 'void main(){gl_FragColor=vec4(1.);}', side: T.DoubleSide }); return m; }
+export function plate(
+  map,
+  w,
+  h,
+  {
+    rings = false,
+    wheel = false,
+    own = 0,
+    wash = [0.3, 0.05, 0.03],
+    wash2 = [0.05, 0.2, 0.24],
+    paint = 0.7,
+    moss = 1,
+    wipe = 0,
+    ang = null,
+    steps = 20,
+    ink = [0.035, 0.24, 0.3],
+  } = {},
+) {
+  const defines = { STEPS: steps, ...(rings ? { RINGS: 1 } : {}), ...(wheel ? { WHEEL: 1 } : {}) },
+    uniforms = {
+      ...S,
+      tH: { value: map.t },
+      uSz: u(new T.Vector2(w, h)),
+      uAng: ang || u(v()),
+      uOwn: u(own),
+      uWash: u(v(...wash)),
+      uWash2: u(v(...wash2)),
+      uInk: u(v(...ink)),
+      uPaint: u(paint),
+      uSpin: u(0),
+      uTx: u(map.t.image.width / w),
+      uMoss: u(moss),
+      uWipe: u(wipe),
+    };
+  const m = new T.ShaderMaterial({
+    defines,
+    uniforms,
+    vertexShader: PLATE_V(),
+    fragmentShader: PLATE_F,
+    side: T.FrontSide,
+  });
+  m.dark = new T.ShaderMaterial({
+    uniforms,
+    vertexShader: PLATE_V(),
+    fragmentShader: 'void main(){gl_FragColor=vec4(1.);}',
+    side: T.DoubleSide,
+  });
+  return m;
+}
 /* rough stone: blocks, floor, steps. Carries its own facing; dents and pits come from the rock tile. flat: 1 for a floor that holds puddles */
 export function block({ flat = 0, moss = 1, tone = [1, 1, 1], wipe = 0, inst = false } = {}) {
-  const uniforms = { ...S, uTone: u(v(...tone)), uMoss: u(moss), uWipe: u(wipe) }, VS = `varying vec3 vW,vG,vP;varying float vK;void main(){vP=position;vec4 q=vec4(position,1.);vec3 n=normal;vK=0.;
+  const uniforms = { ...S, uTone: u(v(...tone)), uMoss: u(moss), uWipe: u(wipe) },
+    VS = `varying vec3 vW,vG,vP;varying float vK;void main(){vP=position;vec4 q=vec4(position,1.);vec3 n=normal;vK=0.;
 #ifdef USE_INSTANCING
 q=instanceMatrix*q;n=mat3(instanceMatrix)*n;vK=fract(sin(dot(instanceMatrix[3].xyz,vec3(12.98,78.23,37.72)))*43758.5);vP+=vK*17.;
 #endif
 vec4 w=modelMatrix*q;vW=w.xyz;vG=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
-  const m = new T.ShaderMaterial({ defines: { FLAT: flat }, uniforms, vertexShader: VS, fragmentShader: `${LIGHT}varying vec3 vW,vG,vP;varying float vK;uniform vec3 uTone;uniform float uMoss,uWipe;void main(){if(vW.y<uClip)discard;vec3 g=normalize(vG),c,dn;float pit;rock(vW+vK*7.,g,c,dn,pit);float e=.05;vec3 p=vW*1.9+vK*31.;float a0=fb(p);vec3 k=vec3(fb(p+vec3(e,0.,0.)),fb(p+vec3(0.,e,0.)),fb(p+vec3(0.,0.,e)))-a0;vec3 n=normalize(g+dn*.8-(k-g*dot(k,g))*2.6);float rough=.88;c*=uTone*vec3(1.04,1.0,.90)*(.78+.34*vK);float clean=uWipe*texture2D(uWipeT,vec2((vW.x+6.)/12.,vW.y/6.5)).r;age(c,rough,vW,normalize(n+g*.4),.2,clean,uMoss);c*=mix(1.,pit,.6);
+  const m = new T.ShaderMaterial({
+    defines: { FLAT: flat },
+    uniforms,
+    vertexShader: VS,
+    fragmentShader: `${LIGHT}varying vec3 vW,vG,vP;varying float vK;uniform vec3 uTone;uniform float uMoss,uWipe;void main(){if(vW.y<uClip)discard;vec3 g=normalize(vG),c,dn;float pit;rock(vW+vK*7.,g,c,dn,pit);float e=.05;vec3 p=vW*1.9+vK*31.;float a0=fb(p);vec3 k=vec3(fb(p+vec3(e,0.,0.)),fb(p+vec3(0.,e,0.)),fb(p+vec3(0.,0.,e)))-a0;vec3 n=normalize(g+dn*.8-(k-g*dot(k,g))*2.6);float rough=.88;c*=uTone*vec3(1.04,1.0,.90)*(.78+.34*vK);float clean=uWipe*texture2D(uWipeT,vec2((vW.x+6.)/12.,vW.y/6.5)).r;age(c,rough,vW,normalize(n+g*.4),.2,clean,uMoss);c*=mix(1.,pit,.6);
 float run=smoothstep(.42,.72,fb(vW*vec3(1.7,.25,1.7)+4.)),wet=clamp(uWet*(.5+.7*run)+uRain*.5,0.,1.);vec3 ns=n;
 #if FLAT==1
 float pool=smoothstep(.47,.40,fb(vec3(vW.xz*.62,3.))-.16*uRain-.06*uWet);wet=max(wet,pool);rough=mix(rough,.30,wet);c*=mix(1.,.5,wet);vec2 rp=vec2(0.);if(uRain>.01)for(int i=0;i<2;i++){vec2 q=vW.xz*(3.1+float(i)*1.3)+float(i)*7.,ic=floor(q);float r=h1(vec3(ic,float(i))),t=fract(uT*(.8+r*.5)+r*7.);vec2 d=fract(q)-.5-(vec2(h1(vec3(ic,3.)),h1(vec3(ic,5.)))-.5)*.5;float l=length(d);rp+=d/max(l,.02)*sin((l-t*.45)*60.)*smoothstep(.09,.0,abs(l-t*.45))*(1.-t);}ns=normalize(mix(n,vec3(rp.x*.22*uRain,1.,rp.y*.22*uRain),max(pool,wet*.55)));rough=mix(rough,.035,pool);
 #else
 c*=mix(1.,.5,wet);rough=mix(rough,.24,wet);ns=normalize(mix(n,g,wet*.4));
 #endif
-float s=gap(vW);if(s>.003)s*=lets(vW,g);s=clamp(q2(s),0.,1.);gl_FragColor=vec4(lit(c,ns,vW,rough,mix(.62,1.,pit),s,.04),1.);}` });
-  m.dark = new T.ShaderMaterial({ uniforms, vertexShader: VS, fragmentShader: 'void main(){gl_FragColor=vec4(1.);}', side: T.DoubleSide }); return m; }
+float s=gap(vW);if(s>.003)s*=lets(vW,g);s=clamp(q2(s),0.,1.);gl_FragColor=vec4(lit(c,ns,vW,rough,mix(.62,1.,pit),s,.04),1.);}`,
+  });
+  m.dark = new T.ShaderMaterial({
+    uniforms,
+    vertexShader: VS,
+    fragmentShader: 'void main(){gl_FragColor=vec4(1.);}',
+    side: T.DoubleSide,
+  });
+  return m;
+}
 /* painted things: animals, the bomb, jade. Colour, and in aM: how rough, light of its own, 0 */
-export function solid({ vert = '', vhead = '', uniforms = {}, side = T.FrontSide, frag = '' } = {}) { const un = { ...S, ...uniforms }, VS = `varying vec3 vW,vG,vC,vM,vP;attribute vec3 aM;${vhead}void main(){vC=color;vM=aM;vec3 p=position,n=normal;vP=p;${vert}
+export function solid({ vert = '', vhead = '', uniforms = {}, side = T.FrontSide, frag = '' } = {}) {
+  const un = { ...S, ...uniforms },
+    VS = `varying vec3 vW,vG,vC,vM,vP;attribute vec3 aM;${vhead}void main(){vC=color;vM=aM;vec3 p=position,n=normal;vP=p;${vert}
 #ifdef USE_INSTANCING
 p=(instanceMatrix*vec4(p,1.)).xyz;n=mat3(instanceMatrix)*n;
 #endif
 vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vG=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
-  const m = new T.ShaderMaterial({ uniforms: un, vertexColors: true, side, vertexShader: VS, fragmentShader: `${LIGHT}varying vec3 vW,vG,vC,vM,vP;void main(){if(vW.y<uClip)discard;vec3 g=normalize(vG)*(gl_FrontFacing?1.:-1.),c=vC;float rough=vM.x,glow=vM.y;${frag}float s=gap(vW);if(s>.003)s*=lets(vW,g);gl_FragColor=vec4(lit(c,g,vW,rough,.9,s,rough<.4?.05:.03)+vC*glow,1.);}` }); m.dark = new T.ShaderMaterial({ uniforms: un, vertexShader: VS, vertexColors: true, fragmentShader: 'void main(){gl_FragColor=vec4(1.);}', side: T.DoubleSide }); return m; }
+  const m = new T.ShaderMaterial({
+    uniforms: un,
+    vertexColors: true,
+    side,
+    vertexShader: VS,
+    fragmentShader: `${LIGHT}varying vec3 vW,vG,vC,vM,vP;void main(){if(vW.y<uClip)discard;vec3 g=normalize(vG)*(gl_FrontFacing?1.:-1.),c=vC;float rough=vM.x,glow=vM.y;${frag}float s=gap(vW);if(s>.003)s*=lets(vW,g);gl_FragColor=vec4(lit(c,g,vW,rough,.9,s,rough<.4?.05:.03)+vC*glow,1.);}`,
+  });
+  m.dark = new T.ShaderMaterial({
+    uniforms: un,
+    vertexShader: VS,
+    vertexColors: true,
+    fragmentShader: 'void main(){gl_FragColor=vec4(1.);}',
+    side: T.DoubleSide,
+  });
+  return m;
+}
 /* leaves: light comes through them */
-export function leafy({ sway = 1, tone = [1, 1, 1] } = {}) { const uniforms = { ...S, uTone: u(v(...tone)), uSway: u(sway) }, VS = `varying vec3 vW,vG;varying vec2 vU;varying float vK;uniform float uSway,uT;void main(){vU=uv;vec3 p=position;vK=0.;vec4 q=vec4(p,1.);vec3 n=normal;
+export function leafy({ sway = 1, tone = [1, 1, 1] } = {}) {
+  const uniforms = { ...S, uTone: u(v(...tone)), uSway: u(sway) },
+    VS = `varying vec3 vW,vG;varying vec2 vU;varying float vK;uniform float uSway,uT;void main(){vU=uv;vec3 p=position;vK=0.;vec4 q=vec4(p,1.);vec3 n=normal;
 #ifdef USE_INSTANCING
 vK=fract(sin(dot(instanceMatrix[3].xyz,vec3(12.98,78.23,37.72)))*43758.5);float a=uv.y*uv.y;p.y+=a*uSway*.045*sin(uT*(1.1+vK)+vK*20.);p.x+=a*uSway*.03*sin(uT*(.8+vK*.6)+vK*40.);q=instanceMatrix*vec4(p,1.);n=mat3(instanceMatrix)*n;
 #endif
 vec4 w=modelMatrix*q;vW=w.xyz;vG=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
-  const m = new T.ShaderMaterial({ uniforms, side: T.DoubleSide, vertexShader: VS, fragmentShader: `${LIGHT}varying vec3 vW,vG;varying vec2 vU;varying float vK;uniform vec3 uTone;void main(){if(vW.y<uClip)discard;vec3 g=normalize(vG);if(!gl_FrontFacing)g=-g;float x=abs(vU.x-.5)*2.,rib=smoothstep(.05,.0,x),vein=smoothstep(.12,.0,abs(fract((vU.y*9.-x*2.2))-.5)-.38);vec3 c=mix(vec3(.018,.055,.012),vec3(.075,.15,.022),vK*.7+.3*vn(vW*9.))*uTone;c=mix(c,c*1.9+vec3(.02,.02,0.),max(rib,vein*.35));c=mix(c,vec3(.22,.13,.03),smoothstep(.80,1.,vK)*smoothstep(.55,1.,vU.y+.3*vn(vW*14.))*.7);g=normalize(g+vec3(vein*.10));float s=gap(vW);if(s>.003)s*=lets(vW,uSun);float b=max(-dot(g,uSun),0.);vec3 o=lit(c,g,vW,mix(.50,.36,uWet),.75,s*(1.-.6*uGap.z),.04);o+=uSunC*s*b*c*vec3(.62,.72,.10)*1.1+c*uSky*.10;gl_FragColor=vec4(o,1.);}` });
-  m.dark = new T.ShaderMaterial({ uniforms, side: T.DoubleSide, vertexShader: VS, fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' }); return m; }
+  const m = new T.ShaderMaterial({
+    uniforms,
+    side: T.DoubleSide,
+    vertexShader: VS,
+    fragmentShader: `${LIGHT}varying vec3 vW,vG;varying vec2 vU;varying float vK;uniform vec3 uTone;void main(){if(vW.y<uClip)discard;vec3 g=normalize(vG);if(!gl_FrontFacing)g=-g;float x=abs(vU.x-.5)*2.,rib=smoothstep(.05,.0,x),vein=smoothstep(.12,.0,abs(fract((vU.y*9.-x*2.2))-.5)-.38);vec3 c=mix(vec3(.018,.055,.012),vec3(.075,.15,.022),vK*.7+.3*vn(vW*9.))*uTone;c=mix(c,c*1.9+vec3(.02,.02,0.),max(rib,vein*.35));c=mix(c,vec3(.22,.13,.03),smoothstep(.80,1.,vK)*smoothstep(.55,1.,vU.y+.3*vn(vW*14.))*.7);g=normalize(g+vec3(vein*.10));float s=gap(vW);if(s>.003)s*=lets(vW,uSun);float b=max(-dot(g,uSun),0.);vec3 o=lit(c,g,vW,mix(.50,.36,uWet),.75,s*(1.-.6*uGap.z),.04);o+=uSunC*s*b*c*vec3(.62,.72,.10)*1.1+c*uSky*.10;gl_FragColor=vec4(o,1.);}`,
+  });
+  m.dark = new T.ShaderMaterial({
+    uniforms,
+    side: T.DoubleSide,
+    vertexShader: VS,
+    fragmentShader: 'void main(){gl_FragColor=vec4(1.);}',
+  });
+  return m;
+}

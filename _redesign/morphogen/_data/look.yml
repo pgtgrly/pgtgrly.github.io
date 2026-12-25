@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#ff4a87"
 og_alt: "A leopard lying along the edge of a bright pink page, looking at you. The name Pranav Garg has grown in the spots on its side."
+pair: 49 # which of the game’s word pairs it shows

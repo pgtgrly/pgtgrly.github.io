@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#1b110c"
 og_alt: "A pop-up book open on a dark desk under a lamp. White cut-paper letters stand up from the pages and spell Pranav Garg in front of a pleated paper sun."
+pair: 58 # which of the game’s word pairs it shows

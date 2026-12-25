@@ -1,5 +1,5 @@
 // The note itself: cotton, light, and whatever has been done to it.
-import { Program, BEHIND, WHOLE } from './gl.js';
+import { Program, BEHIND } from './gl.js';
 const GRID = `layout(location = 0) in vec3 aP; uniform mat4 uM; uniform vec2 uNote, uView; uniform float uD, uBall, uLimp; uniform vec4 uBend; uniform vec4 uF[8]; uniform vec4 uK[8]; uniform sampler2D uCr; uniform vec4 uLine[10]; uniform float uSnap; out vec2 vF; out vec3 vN, vW; out float vZ;
 vec3 turn(vec3 p, vec2 a, vec2 n, float t) { vec2 d = vec2(-n.y, n.x), q = p.xy - a; float u = dot(q, n), v = dot(q, d), c = cos(t), s = sin(t); return vec3(a + n * (u * c - p.z * s) + d * v, u * s + p.z * c); }
 float tri(float x) { return abs(fract(x) - .5) * 2.; }
@@ -65,5 +65,22 @@ void main() { vec2 p = vX * uLens.z * 3.1; float r = length(p), R = uLens.z, rim
   if (uUV > 0. && r < R) { vec2 q = p / R; vec2 uv = q * (1. - .10 * pow(dot(q, q), 3.)) * .5 + .5; vec4 i = texture(uLI, uv); vec3 d = vec3(.012, .02, .07) + vec3(.75, 1., .22) * i.r + vec3(1., .25, .09) * i.g + vec3(.12, .75, 1.) * i.b; vec4 tx = uHasX > 0. ? texture(uLX, uv) : vec4(0.); d += tx.rgb * tx.rgb * .8; c.rgb = mix(c.rgb, d, uUV); } if (uBack > 0. && r < R) { vec2 q = p / R; vec2 f = uAt + q * (1. - .10 * pow(dot(q, q), 3.)) * uSpan; float m = 0.; for (int i = 0; i < 7; i++) if (uMoth[i].z > 0.) m = max(m, moth(f, uMoth[i], uMothK[i])); float d = m > .004 ? mix(.60, 1.5, m) : 1.; if (abs(f.x - uThread) < 3.6) { float ty = (f.x - uThread) / 7.2 + .5; d *= mix(.24, 1.1, texture(uPrint, vec2(-f.y / (7.2 * 64.), 1. - (2. + 1. - ty) / uRows)).r); } c.rgb = mix(c.rgb, c.rgb * vec3(1.18, .86, .47) * d, uBack); }
   { float s = (r - R - rim * .5) / (rim * .62); if (abs(s) < 1.) { vec3 n = vec3(normalize(p) * s, sqrt(1. - s * s)); float knurl = 1. + .13 * step(.55, s) * sin(atan(p.y, p.x) * 220.); vec3 m = metal(n, vec3(.66, .45, .17)) * knurl; m *= 1. - .5 * smoothstep(.12, .0, abs(s + .35)); float a = smoothstep(1., 1. - px / rim, abs(s)); c = vec4(mix(c.rgb, m, a), max(c.a, a)); } }
   if (c.a < .004) discard; o = vec4(pow(max(c.rgb, 0.), vec3(1. / 2.2)) * uSeen * c.a, c.a * uSeen); }`;
-export const make = () => ({ shade: new Program(GRID, 'out vec4 o; void main() { o = vec4(1.); }'), face: new Program(GRID, FACE), desk: new Program(BEHIND, DESK), lens: new Program(LENS, LENS_F) });
-export function grid(nx, ny) { const v = [], i = []; for (let y = 0; y <= ny; y++) for (let x = 0; x <= nx; x++) v.push(x / nx - .5, y / ny - .5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const a = y * (nx + 1) + x, b = a + nx + 1; i.push(a, a + 1, b, a + 1, b + 1, b); } return { v, i }; }
+export const make = () => ({
+  shade: new Program(GRID, 'out vec4 o; void main() { o = vec4(1.); }'),
+  face: new Program(GRID, FACE),
+  desk: new Program(BEHIND, DESK),
+  lens: new Program(LENS, LENS_F),
+});
+export function grid(nx, ny) {
+  const v = [],
+    i = [];
+  for (let y = 0; y <= ny; y++)
+    for (let x = 0; x <= nx; x++) v.push(x / nx - 0.5, y / ny - 0.5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0);
+  for (let y = 0; y < ny; y++)
+    for (let x = 0; x < nx; x++) {
+      const a = y * (nx + 1) + x,
+        b = a + nx + 1;
+      i.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+  return { v, i };
+}

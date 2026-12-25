@@ -123,5 +123,22 @@ vec3 world(vec2 p){ vec3 ro = vec3(uE.x * 1.6, 1.05 + uE.y * .8, T * .12), rd = 
   for (int i = 0; i < 58; i++) { vec3 q = ro + rd * t; if (o.a > .985 || t > 44. || (rd.y > 0. && q.y > 1.8)) break; float d = q.y > 1.7 ? 0. : D(q, t < 14. ? 1 : 0); if (d > .01) { float l = clamp((d - D(q + SUN * .42 + vec3(0., .10, 0.), 0)) * 2.6 + .18, 0., 1.); vec3 c = mix(vec3(.10, .07, .24), vec3(2.9, 1.12, .50), l * l); c += vec3(2.6, 1.05, .35) * pow(g, 14.) * (1. - d) * .9; c *= mix(1.15, .42, d) * 1.25; c = mix(c, vec3(1.35, .46, .30), 1. - exp(-t * .024)); float a = d * (1. - exp(-.16 * max(t, 1.) )) * 1.6; a = min(a, 1.); o += vec4(c * a, a) * (1. - o.a); } t += max(.11, .052 * t); }
   return o.rgb + s * (1. - o.a); }`,
 };
-const GRADE = { valley: [.40, 1.30], poppies: [.50, 1.22], sun: [.34, 1.1], balloons: [.58, 1.2], forest: [.20, 1.12], reef: [.40, 1.2], dunes: [.46, 1.12], storm: [.50, 1.2], clouds: [.42, 1.15] }; // how bright, how strong the colour
-export const source = n => LIB.replace('#define T uT', `#define T uT\n#define EX ${GRADE[n][0].toFixed(3)}\n#define SAT ${GRADE[n][1].toFixed(3)}`) + WORLDS[n] + '\n' + END;
+const GRADE = {
+  valley: [0.4, 1.3],
+  poppies: [0.5, 1.22],
+  sun: [0.34, 1.1],
+  balloons: [0.58, 1.2],
+  forest: [0.2, 1.12],
+  reef: [0.4, 1.2],
+  dunes: [0.46, 1.12],
+  storm: [0.5, 1.2],
+  clouds: [0.42, 1.15],
+}; // how bright, how strong the colour
+export const source = (n) =>
+  LIB.replace(
+    '#define T uT',
+    `#define T uT\n#define EX ${GRADE[n][0].toFixed(3)}\n#define SAT ${GRADE[n][1].toFixed(3)}`,
+  ) +
+  WORLDS[n] +
+  '\n' +
+  END;

@@ -10,40 +10,90 @@ mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 export const QUAD = `#version 300 es
 out vec2 uv; void main() { uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = vec4(uv * 2. - 1., 0., 1.); }`;
 // noise that repeats: r soft, g ridges, b fine, a very soft
-export const NOISE = HEAD + `in vec2 uv; out vec4 o; vec2 gr(vec2 i, float n, float s) { float a = h21(mod(i, n) + s) * TAU; return vec2(cos(a), sin(a)); }
+export const NOISE =
+  HEAD +
+  `in vec2 uv; out vec4 o; vec2 gr(vec2 i, float n, float s) { float a = h21(mod(i, n) + s) * TAU; return vec2(cos(a), sin(a)); }
 float gn(vec2 p, float n, float s) { vec2 i = floor(p), f = p - i, u = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(dot(gr(i, n, s), f), dot(gr(i + vec2(1, 0), n, s), f - vec2(1, 0)), u.x), mix(dot(gr(i + vec2(0, 1), n, s), f - vec2(0, 1)), dot(gr(i + 1., n, s), f - 1.), u.x), u.y); }
 void main() { float a = 0., w = .5, n = 8.; for (int i = 0; i < 5; i++) { a += w * gn(uv * n, n, float(i) * 7.); w *= .5; n *= 2.; } float r = 0.; w = .5; n = 6.; float q = 1.; for (int i = 0; i < 5; i++) { float g = 1. - abs(gn(uv * n, n, 40. + float(i) * 7.)) * 2.4; g *= g; r += g * w * q; q = clamp(g * 1.4, 0., 1.); w *= .5; n *= 2.; } float b = 0.; w = .5; n = 48.; for (int i = 0; i < 3; i++) { b += w * gn(uv * n, n, 80. + float(i) * 7.); w *= .5; n *= 2.; } float c = 0.; w = .5; n = 3.; for (int i = 0; i < 3; i++) { c += w * gn(uv * n, n, 120. + float(i) * 7.); w *= .5; n *= 2.; } o = vec4(a * 1.05 + .5, r * .95, b * 1.1 + .5, c * 1.1 + .5); }`;
-const VERT = HEAD + `layout(location=0) in vec4 a0; layout(location=1) in vec4 a1; layout(location=2) in vec4 a2; layout(location=4) in vec4 i0; layout(location=5) in vec4 i1; layout(location=6) in vec4 i2;
+const VERT =
+    HEAD +
+    `layout(location=0) in vec4 a0; layout(location=1) in vec4 a1; layout(location=2) in vec4 a2; layout(location=4) in vec4 i0; layout(location=5) in vec4 i1; layout(location=6) in vec4 i2;
 uniform mat4 uVP; uniform sampler2D uN; out vec3 vP, vN; out vec4 vS; flat out vec4 vI; vec3 qr(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
-`, END = `void main() { vS = vec4(0.); vI = i2; place(vP, vN); gl_Position = uVP * vec4(vP, 1.); }`;
-const FRAG = HEAD + `in vec3 vP, vN; in vec4 vS; flat in vec4 vI; uniform sampler2D uN; struct Mat { vec3 al, tr, n; float ro, sp, id; vec2 s; }; vec3 EM = vec3(0.); float RN = 0.;
+`,
+  END = `void main() { vS = vec4(0.); vI = i2; place(vP, vN); gl_Position = uVP * vec4(vP, 1.); }`;
+const FRAG =
+  HEAD +
+  `in vec3 vP, vN; in vec4 vS; flat in vec4 vI; uniform sampler2D uN; struct Mat { vec3 al, tr, n; float ro, sp, id; vec2 s; }; vec3 EM = vec3(0.); float RN = 0.;
 vec4 ns(vec2 p) { return texture(uN, p); }
 `;
 export const KINDS = {};
 // a beech leaf: dry on the ground, or green on its twig
-KINDS.leaf = { v: VERT + `vec3 blade(vec2 p, float s, float dry) { float v = max(p.y, 0.), w = p.y < 0. ? .012 : .33 * pow(max(sin(3.1416 * pow(v, .84)), 0.), .78) * (1. + .05 * sin(v * 50. + s * 9.) * abs(p.x)) + .008 * (1. - v); float r1 = h11(s + 1.), r2 = h11(s + 2.), r3 = h11(s + 3.), c = mix(.35, 2.3, r1 * r1) * dry + .25, cup = mix(-.5, 1.5, r2) * dry + .22, x = p.x * w; float a = c * (p.y - .25), y = (sin(a) + sin(c * .25)) / c, z = (1. - cos(a)) / c * (r3 > .24 ? 1. : -1.); z += cup * x * x * 2.6 + dry * .05 * sin(p.y * 7. + s * 20.) * p.x; x *= 1. - .25 * abs(cup) * dry * p.x * p.x; return vec3(x, y - .45, z); }
-void place(out vec3 P, out vec3 N) { float s = i2.x, dry = i2.y < .5 ? 1. - i2.y * 2.4 : .35; vec2 p = a0.xy; vec3 q = blade(p, s, dry), du = blade(p + vec2(.05, 0.), s, dry) - blade(p - vec2(.05, 0.), s, dry), dv = blade(p + vec2(0., .03), s, dry) - blade(p - vec2(0., .03), s, dry); P = i0.xyz + qr(i1, q) * i0.w; N = normalize(qr(i1, cross(du, dv) + vec3(0., 0., 1e-7))); vS.xy = p; }` + END,
-f: FRAG + `Mat look() { Mat m; vec2 p = vS.xy; float s = vI.x, u = abs(p.x), v = p.y; m.n = normalize(vN); float q = v * 8.5 - u * 1.7, tri = abs(fract(q) - .5) * 2., vein = smoothstep(.80, 1., tri) * step(0., v), mid = smoothstep(.075, .02, u * .33); vec3 T = normalize(dFdx(vP) * dFdy(v) - dFdy(vP) * dFdx(v) + 1e-9); m.n = normalize(m.n + T * cos(q * TAU) * .22 * step(0., v)); vec4 a = ns(p * vec2(.10, .3) + s * 7.13), b = ns(p * vec2(.35, .9) + s * 3.7); float r = h11(s * 3.1 + .7), r2 = h11(s * 5.3 + .2);
+KINDS.leaf = {
+  v:
+    VERT +
+    `vec3 blade(vec2 p, float s, float dry) { float v = max(p.y, 0.), w = p.y < 0. ? .012 : .33 * pow(max(sin(3.1416 * pow(v, .84)), 0.), .78) * (1. + .05 * sin(v * 50. + s * 9.) * abs(p.x)) + .008 * (1. - v); float r1 = h11(s + 1.), r2 = h11(s + 2.), r3 = h11(s + 3.), c = mix(.35, 2.3, r1 * r1) * dry + .25, cup = mix(-.5, 1.5, r2) * dry + .22, x = p.x * w; float a = c * (p.y - .25), y = (sin(a) + sin(c * .25)) / c, z = (1. - cos(a)) / c * (r3 > .24 ? 1. : -1.); z += cup * x * x * 2.6 + dry * .05 * sin(p.y * 7. + s * 20.) * p.x; x *= 1. - .25 * abs(cup) * dry * p.x * p.x; return vec3(x, y - .45, z); }
+void place(out vec3 P, out vec3 N) { float s = i2.x, dry = i2.y < .5 ? 1. - i2.y * 2.4 : .35; vec2 p = a0.xy; vec3 q = blade(p, s, dry), du = blade(p + vec2(.05, 0.), s, dry) - blade(p - vec2(.05, 0.), s, dry), dv = blade(p + vec2(0., .03), s, dry) - blade(p - vec2(0., .03), s, dry); P = i0.xyz + qr(i1, q) * i0.w; N = normalize(qr(i1, cross(du, dv) + vec3(0., 0., 1e-7))); vS.xy = p; }` +
+    END,
+  f:
+    FRAG +
+    `Mat look() { Mat m; vec2 p = vS.xy; float s = vI.x, u = abs(p.x), v = p.y; m.n = normalize(vN); float q = v * 8.5 - u * 1.7, tri = abs(fract(q) - .5) * 2., vein = smoothstep(.80, 1., tri) * step(0., v), mid = smoothstep(.075, .02, u * .33); vec3 T = normalize(dFdx(vP) * dFdy(v) - dFdy(vP) * dFdx(v) + 1e-9); m.n = normalize(m.n + T * cos(q * TAU) * .22 * step(0., v)); vec4 a = ns(p * vec2(.10, .3) + s * 7.13), b = ns(p * vec2(.35, .9) + s * 3.7); float r = h11(s * 3.1 + .7), r2 = h11(s * 5.3 + .2);
   if (vI.y < .5) { vec3 c = r < .30 ? vec3(.33, .135, .050) : r < .55 ? vec3(.44, .235, .100) : r < .74 ? vec3(.20, .085, .040) : r < .90 ? vec3(.53, .375, .205) : vec3(.47, .29, .060); c *= .62 + .75 * a.r; c = mix(c, c * vec3(.32, .26, .24), smoothstep(.50, .72, b.r + .22 * r2 - .06)); c = mix(c, vec3(.05, .026, .016), smoothstep(.70, .78, b.b + .1 * r) * .7); c = mix(c, c * 1.55 + .02, max(vein * .45, mid * .8)); c *= mix(.55, 1., vI.z); c *= .8 + .2 * smoothstep(1., .8, u); m.al = c; m.tr = c * vec3(1.5, .82, .34) * (1. - .55 * max(vein, mid)) * .75; m.ro = mix(.62, .36, vI.w); m.sp = .55 + vI.w; }
   else { vec3 c = mix(vec3(.060, .145, .018), vec3(.13, .24, .028), r) * (.75 + .5 * a.r); c = mix(c, c * 1.5 + .012, max(vein * .35, mid * .6)); m.al = c; m.tr = vec3(.30, .52, .045) * (.55 + .9 * r2) * (1. - .45 * max(vein, mid)); m.ro = .42; m.sp = .9; }
-  m.id = vI.y < .5 ? 1. : 2.; m.s = p; return m; }` };
+  m.id = vI.y < .5 ? 1. : 2.; m.s = p; return m; }`,
+};
 // one shoot of moss, seen from above it is a small star
-KINDS.moss = { v: VERT + `void place(out vec3 P, out vec3 N) { float s = i2.x, k = a0.x, n = a0.w, t = a0.z, hk = (k + .5) / n, az = k * 2.39996 + s * 40., E = mix(-.05, 1.25, hk * hk) + .25 * (h11(k + s * 91.) - .5), l = mix(.62, .40, hk) * (.8 + .4 * h11(k * 3. + s)); vec3 d = vec3(cos(az) * cos(E), sin(E), sin(az) * cos(E)), side = vec3(-sin(az), 0., cos(az)); float bend = h11(s + 5.) - .5; vec3 q = vec3(bend * hk * hk * .5, hk * .92, (h11(s + 6.) - .5) * hk * hk * .5) + d * l * t + side * a0.y * .085 * (1. - t * .9); q.y -= t * t * .16 * (1. - hk); P = i0.xyz + qr(i1, q) * i0.w; N = normalize(qr(i1, cross(side, d) * -1. + side * a0.y * .5)); vS = vec4(a0.y, t, hk, 0.); }` + END,
-f: FRAG + `Mat look() { Mat m; float t = vS.y, h = vS.z, s = vI.x; vec3 tip = mix(vec3(.17, .31, .032), vec3(.33, .43, .055), h11(s * 7.) * .8 + .2 * h), lo = vec3(.030, .060, .010); m.al = mix(lo, tip, smoothstep(.0, 1., h * .65 + t * .5)) * mix(vec3(1.), vec3(1.15, .92, .6), vI.z) * vI.w; m.tr = m.al * vec3(1.15, 1.25, .45) * 1.15; m.n = normalize(vN); m.ro = .5; m.sp = .35; m.id = 3.; m.s = vP.xz; return m; }` };
+KINDS.moss = {
+  v:
+    VERT +
+    `void place(out vec3 P, out vec3 N) { float s = i2.x, k = a0.x, n = a0.w, t = a0.z, hk = (k + .5) / n, az = k * 2.39996 + s * 40., E = mix(-.05, 1.25, hk * hk) + .25 * (h11(k + s * 91.) - .5), l = mix(.62, .40, hk) * (.8 + .4 * h11(k * 3. + s)); vec3 d = vec3(cos(az) * cos(E), sin(E), sin(az) * cos(E)), side = vec3(-sin(az), 0., cos(az)); float bend = h11(s + 5.) - .5; vec3 q = vec3(bend * hk * hk * .5, hk * .92, (h11(s + 6.) - .5) * hk * hk * .5) + d * l * t + side * a0.y * .085 * (1. - t * .9); q.y -= t * t * .16 * (1. - hk); P = i0.xyz + qr(i1, q) * i0.w; N = normalize(qr(i1, cross(side, d) * -1. + side * a0.y * .5)); vS = vec4(a0.y, t, hk, 0.); }` +
+    END,
+  f:
+    FRAG +
+    `Mat look() { Mat m; float t = vS.y, h = vS.z, s = vI.x; vec3 tip = mix(vec3(.17, .31, .032), vec3(.33, .43, .055), h11(s * 7.) * .8 + .2 * h), lo = vec3(.030, .060, .010); m.al = mix(lo, tip, smoothstep(.0, 1., h * .65 + t * .5)) * mix(vec3(1.), vec3(1.15, .92, .6), vI.z) * vI.w; m.tr = m.al * vec3(1.15, 1.25, .45) * 1.15; m.n = normalize(vN); m.ro = .5; m.sp = .35; m.id = 3.; m.s = vP.xz; return m; }`,
+};
 // a fern's frond, every leaflet cut into leaflets
-KINDS.fern = { v: VERT + `vec3 stalk(float s, out vec2 T) { float e = i2.y - i2.z * s, b = max(i2.z, .01); T = vec2(cos(e), sin(e)); return vec3((sin(i2.y) - sin(e)) / b, (cos(e) - cos(i2.y)) / b, 0.); }
-void place(out vec3 P, out vec3 N) { float s = a0.y, x = a0.z, y = a0.w, sd = a0.x; vec2 T; vec3 c = stalk(s, T); float bare = smoothstep(.12, .22, s), pl = .235 * bare * pow(max(1. - s, 0.), .72) * (1. + .5 * s) * (.80 + .32 * h11(floor(s * 40.) * 3. + sd + i2.x * 9.)) + .004, pn = pl * .19 * (1. - x * .82) + .002; vec3 tn = vec3(T, 0.), up = vec3(-T.y, T.x, 0.), ot = vec3(0., 0., sd); float wob = h11(floor(s * 40.) + sd * 7. + i2.x * 5.) - .5, le = .34 + .34 * wob; vec3 dir = normalize(ot + tn * le), acr = normalize(tn - ot * le); vec3 q = c + dir * x * pl + acr * y * pn + up * (.10 * pl * x - (.38 + .5 * wob) * pl * x * x - abs(y) * pn * .25 + .03 * sin(s * 30. + i2.x * 50.) * x * pl); if (a1.x > .5) q = c + (up * cos(a0.z * TAU) + vec3(0., 0., 1.) * sin(a0.z * TAU)) * mix(.008, .0015, s); P = i0.xyz + qr(i1, q) * i0.w; N = normalize(qr(i1, a1.x > .5 ? up * cos(a0.z * TAU) + vec3(0., 0., 1.) * sin(a0.z * TAU) : up + dir * .18 * (x - .4) + acr * y * .35)); vS = vec4(x, y, s, a1.x); }` + END,
-f: FRAG + `Mat look() { Mat m; float x = vS.x, y = vS.y, s = vS.z, r = h11(vI.x * 3.); vec3 c = mix(vec3(.060, .125, .022), vec3(.145, .225, .036), r * .6 + .5 * s) * (.8 + .4 * ns(vec2(x, s * 9.) * .7 + r).r); c = mix(c, vec3(.30, .20, .05), step(.86, h11(vI.x * 11.)) * .8 * smoothstep(.2, .9, x + s * .4)); c = mix(c * 1.35, c, smoothstep(.0, .22, abs(y))); m.al = c; m.tr = c * vec3(1.55, 1.55, .5) * 1.15; if (vS.w > .5) { m.al = vec3(.13, .10, .035); m.tr = vec3(0.); } m.n = normalize(vN); m.ro = .5; m.sp = .55; m.id = 4.; m.s = vec2(x, s); return m; }` };
+KINDS.fern = {
+  v:
+    VERT +
+    `vec3 stalk(float s, out vec2 T) { float e = i2.y - i2.z * s, b = max(i2.z, .01); T = vec2(cos(e), sin(e)); return vec3((sin(i2.y) - sin(e)) / b, (cos(e) - cos(i2.y)) / b, 0.); }
+void place(out vec3 P, out vec3 N) { float s = a0.y, x = a0.z, y = a0.w, sd = a0.x; vec2 T; vec3 c = stalk(s, T); float bare = smoothstep(.12, .22, s), pl = .235 * bare * pow(max(1. - s, 0.), .72) * (1. + .5 * s) * (.80 + .32 * h11(floor(s * 40.) * 3. + sd + i2.x * 9.)) + .004, pn = pl * .19 * (1. - x * .82) + .002; vec3 tn = vec3(T, 0.), up = vec3(-T.y, T.x, 0.), ot = vec3(0., 0., sd); float wob = h11(floor(s * 40.) + sd * 7. + i2.x * 5.) - .5, le = .34 + .34 * wob; vec3 dir = normalize(ot + tn * le), acr = normalize(tn - ot * le); vec3 q = c + dir * x * pl + acr * y * pn + up * (.10 * pl * x - (.38 + .5 * wob) * pl * x * x - abs(y) * pn * .25 + .03 * sin(s * 30. + i2.x * 50.) * x * pl); if (a1.x > .5) q = c + (up * cos(a0.z * TAU) + vec3(0., 0., 1.) * sin(a0.z * TAU)) * mix(.008, .0015, s); P = i0.xyz + qr(i1, q) * i0.w; N = normalize(qr(i1, a1.x > .5 ? up * cos(a0.z * TAU) + vec3(0., 0., 1.) * sin(a0.z * TAU) : up + dir * .18 * (x - .4) + acr * y * .35)); vS = vec4(x, y, s, a1.x); }` +
+    END,
+  f:
+    FRAG +
+    `Mat look() { Mat m; float x = vS.x, y = vS.y, s = vS.z, r = h11(vI.x * 3.); vec3 c = mix(vec3(.060, .125, .022), vec3(.145, .225, .036), r * .6 + .5 * s) * (.8 + .4 * ns(vec2(x, s * 9.) * .7 + r).r); c = mix(c, vec3(.30, .20, .05), step(.86, h11(vI.x * 11.)) * .8 * smoothstep(.2, .9, x + s * .4)); c = mix(c * 1.35, c, smoothstep(.0, .22, abs(y))); m.al = c; m.tr = c * vec3(1.55, 1.55, .5) * 1.15; if (vS.w > .5) { m.al = vec3(.13, .10, .035); m.tr = vec3(0.); } m.n = normalize(vN); m.ro = .5; m.sp = .55; m.id = 4.; m.s = vec2(x, s); return m; }`,
+};
 // everything solid: trunks, twigs, stones, mushrooms, the ground
-export const SOLID = { ground: 0, oak: 1, beech: 2, rings: 3, stone: 4, cap: 5, stem: 6, puff: 7, paint: 8, twig: 9, bed: 10, tile: 11 };
+export const SOLID = {
+  ground: 0,
+  oak: 1,
+  beech: 2,
+  rings: 3,
+  stone: 4,
+  cap: 5,
+  stem: 6,
+  puff: 7,
+  paint: 8,
+  twig: 9,
+  bed: 10,
+  tile: 11,
+};
 const BARK = `uniform vec4 uEyes[6]; float calm(vec2 p, float w) { float k = 0.; for (int i = 0; i < 6; i++) { if (uEyes[i].z <= 0. || abs(uEyes[i].w - w) > .5) continue; vec2 q = (p - uEyes[i].xy) / uEyes[i].z; k = max(k, smoothstep(1.9, .9, length(q * vec2(.75, 1.1)))); } return k; }
 float oak(vec2 p) { vec2 q = vec2(p.x * 2.3 + .16 * texture(uN, p * vec2(.6, .5)).a, p.y * .52 + .3 * texture(uN, p * vec2(1.7, .4)).r); float r = texture(uN, q).g, r2 = texture(uN, q * vec2(2.3, 3.1) + .31).g; return smoothstep(.95, .10, r * .8 + .35 * r2) * .85 + .20 * texture(uN, p * vec2(4.1, 2.3)).r + .10 * texture(uN, p * vec2(11., 5.)).r; }
 float beech(vec2 p) { return .5 * texture(uN, p * vec2(.7, .45)).a + .22 * texture(uN, p * vec2(1.1, 3.6)).r + .05 * texture(uN, p * vec2(5., 9.)).b; }
 `;
 const CRACK = `float cr(vec2 p) { vec2 v[14]; v[0] = vec2(.70, .62); v[1] = vec2(.47, .30); v[2] = vec2(.20, .36); v[3] = vec2(-.02, .02); v[4] = vec2(-.30, .06); v[5] = vec2(-.52, -.40); v[6] = vec2(-.36, -.12); v[7] = vec2(-.40, -.16); v[8] = vec2(-.06, -.17); v[9] = vec2(.28, .13); v[10] = vec2(.50, .08); v[11] = vec2(.80, .42); v[12] = vec2(.78, .52); v[13] = vec2(.74, .58); float d = dot(p - v[0], p - v[0]), s = 1.; for (int i = 0, j = 13; i < 14; j = i, i++) { vec2 e = v[j] - v[i], w = p - v[i], b = w - e * clamp(dot(w, e) / dot(e, e), 0., 1.); d = min(d, dot(b, b)); bvec3 c = bvec3(p.y >= v[i].y, p.y < v[j].y, e.x * w.y > e.y * w.x); if (all(c) || all(not(c))) s = -s; } return s * sqrt(d); }
 `;
-KINDS.solid = { v: VERT + BARK + `void place(out vec3 P, out vec3 N) { vec3 p = a0.xyz, n = a1.xyz; float k = a2.x; vec2 uv = vec2(a0.w, a1.w); if (k == 1.) { float e = a2.w > .5 ? calm(uv, a2.w) : 0.; p += n * mix((oak(uv) - .70) * .042 * a2.y, .012, e); } else if (k == 2.) p += n * (beech(uv) - .4) * .018 * a2.y; P = i0.xyz + qr(i1, p) * i0.w; N = normalize(qr(i1, n)); vS = vec4(uv, a2.yz); vI = vec4(i2.x, k, i2.z, k == 11. ? i2.w : a2.w); }` + END,
-f: FRAG + BARK + CRACK + `uniform sampler2D uGl; vec3 bump(vec3 n, vec3 T, vec3 B, vec2 g) { return normalize(n - T * g.x - B * g.y); }
+KINDS.solid = {
+  v:
+    VERT +
+    BARK +
+    `void place(out vec3 P, out vec3 N) { vec3 p = a0.xyz, n = a1.xyz; float k = a2.x; vec2 uv = vec2(a0.w, a1.w); if (k == 1.) { float e = a2.w > .5 ? calm(uv, a2.w) : 0.; p += n * mix((oak(uv) - .70) * .042 * a2.y, .012, e); } else if (k == 2.) p += n * (beech(uv) - .4) * .018 * a2.y; P = i0.xyz + qr(i1, p) * i0.w; N = normalize(qr(i1, n)); vS = vec4(uv, a2.yz); vI = vec4(i2.x, k, i2.z, k == 11. ? i2.w : a2.w); }` +
+    END,
+  f:
+    FRAG +
+    BARK +
+    CRACK +
+    `uniform sampler2D uGl; vec3 bump(vec3 n, vec3 T, vec3 B, vec2 g) { return normalize(n - T * g.x - B * g.y); }
 void knots(vec2 p, inout vec3 c, inout vec2 g) { for (int i = 0; i < 6; i++) { vec2 q = (p - uEyes[i].xy) / uEyes[i].z; if (uEyes[i].z <= 0. || abs(uEyes[i].w - vI.w) > .5 || abs(q.x) > 2.6 || abs(q.y) > 2.) continue; float lid = .74 * cos(clamp(q.x * 1.15, -1.57, 1.57)), in_ = max(q.y - lid, -q.y - lid * .62), r = length(q * vec2(1., 1.25)), ang = atan(q.y, q.x), near = smoothstep(1.25, .5, max(in_, 0.) + .35 * max(abs(q.x) - .9, 0.)); vec4 w = ns(vec2(ang * .22 + .3, r * .16)), z = ns(q * .5 + .2);
     g *= 1. - near; vec2 dir = normalize(vec2(q.x * .5, q.y) + 1e-4); float o = max(in_, 0.); float ridge = cos(o * 21. - 1.35) * exp(-o * 3.2); g += dir * ridge * .85 * near * step(0., in_); vec3 bark = mix(vec3(.085, .062, .044), vec3(.33, .265, .19), .5 + .5 * sin(o * 21. + .2 + w.r * 3.)) * (.7 + .6 * z.r); c = mix(c, bark, near * step(0., in_) * .9);
     float ins = smoothstep(.015, -.02, in_); vec3 ball = mix(vec3(.23, .165, .10), vec3(.10, .065, .038), smoothstep(.35, .95, abs(q.x))) * (.8 + .4 * z.b); float it = smoothstep(.43, .40, r), ring = .5 + .5 * sin(r * 62. + w.r * 5.); ball = mix(ball, mix(vec3(.20, .10, .032), vec3(.62, .36, .11), ring * .55 + .5 * w.g) * mix(1.15, .55, smoothstep(.26, .42, r)), it); ball = mix(ball, vec3(.006), smoothstep(.175, .15, r)); c = mix(c, ball, ins); g *= 1. - ins; g += dir * ins * -.10; } }
@@ -61,4 +111,5 @@ Mat look() { Mat m; float k = vI.y; vec2 p = vS.xy; m.n = normalize(vN); m.tr = 
   else if (k == 11.) { vec2 u = p * .5 + .5; float g = texture(uGl, vec2((vI.z + u.x) / 5., u.y)).r * step(.6, m.n.y); m.al = mix(vI.w > .5 ? vec3(.78, .43, .06) : vec3(.62, .61, .57), vec3(.006, .012, .045), g); m.ro = .3; m.sp = .9; }
   else if (k == 9.) { vec4 a = ns(p * vec2(3., 1.4)); m.al = mix(vec3(.050, .034, .024), vec3(.20, .15, .11), a.r) * (.7 + .6 * vI.x); }
   else { m.al = vec3(vS.zw, vI.w); EM = max(m.al - 1., 0.); m.ro = .34; m.sp = .9; }
-  return m; }` };
+  return m; }`,
+};

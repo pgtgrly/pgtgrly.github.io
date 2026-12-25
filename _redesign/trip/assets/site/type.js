@@ -12,21 +12,149 @@ export const GLYPH = {
   E: 'M0 0H98C94 10 94 20 97 32C82 24 62 23 41 24V40C58 41 68 40 78 36C75 44 75 54 78 64C68 60 58 59 41 60V77C62 78 84 77 99 68C96 80 97 90 101 100H-1C6 82 6 18 0 0Z',
 };
 // a number in 16 bits, for the card
-export const half = v => { if (v === 0) return 0; const s = v < 0 ? 0x8000 : 0; v = Math.abs(v); if (v < 6.1e-5) return s | Math.round(v / 5.96e-8); if (v > 65000) v = 65000; const e = Math.floor(Math.log2(v)), m = Math.round((v / 2 ** e - 1) * 1024); return s | ((e + 15) << 10) + m; };
+export const half = (v) => {
+  if (v === 0) return 0;
+  const s = v < 0 ? 0x8000 : 0;
+  v = Math.abs(v);
+  if (v < 6.1e-5) return s | Math.round(v / 5.96e-8);
+  if (v > 65000) v = 65000;
+  const e = Math.floor(Math.log2(v)),
+    m = Math.round((v / 2 ** e - 1) * 1024);
+  return s | (((e + 15) << 10) + m);
+};
 // rows: [text, x, y (top, metres), letter width, height, gap]
-export function drawRows(x, rows, k, x0, y1) { for (const [text, X, Y, w, h, gap] of rows) [...text].forEach((l, i) => { x.save(); x.translate((X + i * (w + gap) - x0) * k, (y1 - Y) * k); x.scale(w * k / 100, h * k / 100); x.fill(new Path2D(GLYPH[l]), 'evenodd'); x.restore(); }); }
+export function drawRows(x, rows, k, x0, y1) {
+  for (const [text, X, Y, w, h, gap] of rows)
+    [...text].forEach((l, i) => {
+      x.save();
+      x.translate((X + i * (w + gap) - x0) * k, (y1 - Y) * k);
+      x.scale((w * k) / 100, (h * k) / 100);
+      x.fill(new Path2D(GLYPH[l]), 'evenodd');
+      x.restore();
+    });
+}
 /* How far every point of a sheet is from the nearest edge: inside is positive, in metres. */
 export function field(rows, { x0, x1, y0, y1, k }) {
-  const W = Math.round((x1 - x0) * k), H = Math.round((y1 - y0) * k), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; drawRows(x, rows, k, x0, y1); const d = x.getImageData(0, 0, W, H).data, INF = 1e12, out = new Float64Array(W * H), inn = new Float64Array(W * H), n = Math.max(W, H), f = new Float64Array(n), z = new Float64Array(n + 1), v = new Uint16Array(n);
-  for (let i = 0; i < W * H; i++) { const a = d[i * 4 + 3] / 255; if (a === 0) { out[i] = INF; inn[i] = 0; } else if (a === 1) { out[i] = 0; inn[i] = INF; } else { const q = .5 - a; out[i] = q > 0 ? q * q : 0; inn[i] = q < 0 ? q * q : 0; } }
-  const line = (g, o, s, m) => { v[0] = 0; z[0] = -INF; z[1] = INF; f[0] = g[o]; for (let q = 1, k = 0; q < m; q++) { f[q] = g[o + q * s]; let t; do { const r = v[k]; t = (f[q] - f[r] + q * q - r * r) / (q - r) / 2; } while (t <= z[k] && --k > -1); k++; v[k] = q; z[k] = t; z[k + 1] = INF; } for (let q = 0, k = 0; q < m; q++) { while (z[k + 1] < q) k++; const r = v[k], e = q - r; g[o + q * s] = f[r] + e * e; } };
-  for (const g of [out, inn]) { for (let i = 0; i < W; i++) line(g, i, W, H); for (let j = 0; j < H; j++) line(g, j * W, 1, W); }
-  const a = new Float32Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const s = j * W + i; a[(H - 1 - j) * W + i] = (Math.sqrt(inn[s]) - Math.sqrt(out[s])) / k; }
-  const at = (X, Y) => { const u = Math.max(0, Math.min(W - 1.001, (X - x0) * k - .5)), v = Math.max(0, Math.min(H - 1.001, (Y - y0) * k - .5)), i = u | 0, j = v | 0, p = u - i, q = v - j, o = j * W + i; return (a[o] * (1 - p) + a[o + 1] * p) * (1 - q) + (a[o + W] * (1 - p) + a[o + W + 1] * p) * q; };
+  const W = Math.round((x1 - x0) * k),
+    H = Math.round((y1 - y0) * k),
+    c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#fff';
+  drawRows(x, rows, k, x0, y1);
+  const d = x.getImageData(0, 0, W, H).data,
+    INF = 1e12,
+    out = new Float64Array(W * H),
+    inn = new Float64Array(W * H),
+    n = Math.max(W, H),
+    f = new Float64Array(n),
+    z = new Float64Array(n + 1),
+    v = new Uint16Array(n);
+  for (let i = 0; i < W * H; i++) {
+    const a = d[i * 4 + 3] / 255;
+    if (a === 0) {
+      out[i] = INF;
+      inn[i] = 0;
+    } else if (a === 1) {
+      out[i] = 0;
+      inn[i] = INF;
+    } else {
+      const q = 0.5 - a;
+      out[i] = q > 0 ? q * q : 0;
+      inn[i] = q < 0 ? q * q : 0;
+    }
+  }
+  const line = (g, o, s, m) => {
+    v[0] = 0;
+    z[0] = -INF;
+    z[1] = INF;
+    f[0] = g[o];
+    for (let q = 1, k = 0; q < m; q++) {
+      f[q] = g[o + q * s];
+      let t;
+      do {
+        const r = v[k];
+        t = (f[q] - f[r] + q * q - r * r) / (q - r) / 2;
+      } while (t <= z[k] && --k > -1);
+      k++;
+      v[k] = q;
+      z[k] = t;
+      z[k + 1] = INF;
+    }
+    for (let q = 0, k = 0; q < m; q++) {
+      while (z[k + 1] < q) k++;
+      const r = v[k],
+        e = q - r;
+      g[o + q * s] = f[r] + e * e;
+    }
+  };
+  for (const g of [out, inn]) {
+    for (let i = 0; i < W; i++) line(g, i, W, H);
+    for (let j = 0; j < H; j++) line(g, j * W, 1, W);
+  }
+  const a = new Float32Array(W * H);
+  for (let j = 0; j < H; j++)
+    for (let i = 0; i < W; i++) {
+      const s = j * W + i;
+      a[(H - 1 - j) * W + i] = (Math.sqrt(inn[s]) - Math.sqrt(out[s])) / k;
+    }
+  const at = (X, Y) => {
+    const u = Math.max(0, Math.min(W - 1.001, (X - x0) * k - 0.5)),
+      v = Math.max(0, Math.min(H - 1.001, (Y - y0) * k - 0.5)),
+      i = u | 0,
+      j = v | 0,
+      p = u - i,
+      q = v - j,
+      o = j * W + i;
+    return (a[o] * (1 - p) + a[o + 1] * p) * (1 - q) + (a[o + W] * (1 - p) + a[o + W + 1] * p) * q;
+  };
   return { a, W, H, x0, x1, y0, y1, at };
 }
 /* The letters as a skin: a net of small squares, cut along the edge. Returns places on the wall and how deep inside each one is. */
-export function cut(F, { x0, x1, y0, y1 }, s) { const nx = Math.ceil((x1 - x0) / s), ny = Math.ceil((y1 - y0) / s), D = new Float32Array((nx + 1) * (ny + 1)), P = [], I = [], E = new Map(); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) D[j * (nx + 1) + i] = F.at(x0 + i * s, y0 + j * s);
-  const id = (key, x, y, d) => { let n = E.get(key); if (n === undefined) { n = P.length / 3; P.push(x, y, Math.max(0, d)); E.set(key, n); } return n; }, node = (i, j) => id((j * (nx + 1) + i) * 3, x0 + i * s, y0 + j * s, D[j * (nx + 1) + i]), edge = (i, j, u, v) => { const a = j * (nx + 1) + i, b = v * (nx + 1) + u, t = D[a] / (D[a] - D[b]), lo = Math.min(a, b); return id(lo * 3 + (i === u ? 1 : 2), x0 + (i + (u - i) * t) * s, y0 + (j + (v - j) * t) * s, 0); };
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const C = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], on = C.map(([a, b]) => D[b * (nx + 1) + a] > 0); if (!on[0] && !on[1] && !on[2] && !on[3]) continue; const R = []; for (let q = 0; q < 4; q++) { const n = (q + 1) % 4; if (on[q]) R.push(node(...C[q])); if (on[q] !== on[n]) R.push(edge(...C[q], ...C[n])); } for (let q = 1; q + 1 < R.length; q++) I.push(R[0], R[q], R[q + 1]); }
-  return { P: new Float32Array(P), I: new Uint32Array(I) }; }
+export function cut(F, { x0, x1, y0, y1 }, s) {
+  const nx = Math.ceil((x1 - x0) / s),
+    ny = Math.ceil((y1 - y0) / s),
+    D = new Float32Array((nx + 1) * (ny + 1)),
+    P = [],
+    I = [],
+    E = new Map();
+  for (let j = 0; j <= ny; j++)
+    for (let i = 0; i <= nx; i++) D[j * (nx + 1) + i] = F.at(x0 + i * s, y0 + j * s);
+  const id = (key, x, y, d) => {
+      let n = E.get(key);
+      if (n === undefined) {
+        n = P.length / 3;
+        P.push(x, y, Math.max(0, d));
+        E.set(key, n);
+      }
+      return n;
+    },
+    node = (i, j) => id((j * (nx + 1) + i) * 3, x0 + i * s, y0 + j * s, D[j * (nx + 1) + i]),
+    edge = (i, j, u, v) => {
+      const a = j * (nx + 1) + i,
+        b = v * (nx + 1) + u,
+        t = D[a] / (D[a] - D[b]),
+        lo = Math.min(a, b);
+      return id(lo * 3 + (i === u ? 1 : 2), x0 + (i + (u - i) * t) * s, y0 + (j + (v - j) * t) * s, 0);
+    };
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const C = [
+          [i, j],
+          [i + 1, j],
+          [i + 1, j + 1],
+          [i, j + 1],
+        ],
+        on = C.map(([a, b]) => D[b * (nx + 1) + a] > 0);
+      if (!on[0] && !on[1] && !on[2] && !on[3]) continue;
+      const R = [];
+      for (let q = 0; q < 4; q++) {
+        const n = (q + 1) % 4;
+        if (on[q]) R.push(node(...C[q]));
+        if (on[q] !== on[n]) R.push(edge(...C[q], ...C[n]));
+      }
+      for (let q = 1; q + 1 < R.length; q++) I.push(R[0], R[q], R[q + 1]);
+    }
+  return { P: new Float32Array(P), I: new Uint32Array(I) };
+}

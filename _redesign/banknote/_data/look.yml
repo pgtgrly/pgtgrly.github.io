@@ -2,3 +2,4 @@ kit: true
 early: js
 theme_color: "#16241e"
 og_alt: "An engraved note that fills the picture. PRANAV GARG is cut in large chiselled letters, and an octopus made of fine lines reaches its arms round them, over lace that runs from sea green to red."
+pair: 10 # which of the game’s word pairs it shows

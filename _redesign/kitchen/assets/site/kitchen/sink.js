@@ -1,5 +1,5 @@
 // Last thing at night: the plate, the crumbs, a wet cloth.
-import { gl, Program, Sheet, WHOLE, cover, square, clamp, mix, smooth, rng, TAU } from './gl.js';
+import { gl, Program, Sheet, WHOLE, cover, square, clamp, smooth, rng, TAU } from './gl.js';
 import { BAKE, QUAD_V, NOISE, LINEN, BERRY } from './stuff.js';
 import { OUT } from './props.js';
 import { FOOD } from './pan.js';
@@ -34,25 +34,257 @@ Stuff build(vec2 p,out float k){ k=0.; Stuff s=Stuff(vec3(0.),.3,0.,.3,0.); floa
  { vec2 q=rot(.5)*(p-vec2(.35,-.5)); float d=box(q,vec2(1.05,.95),.34); if(d<0.&&eaten>.3){ s=Stuff(vec3(.93,.70,.26),.11,0.,.95,base+3.35+.55*sqrt(clamp(1.-pow(1.-clamp(-d/.4,0.,1.),2.),0.,1.))); k=1.; } }
  vec3 c; float ro,ss; for(int i=0;i<4;i++){ vec2 o=i==0?vec2(-1.7,.9):i==1?vec2(-.55,1.95):i==2?vec2(1.75,1.35):vec2(-2.35,-.75); float id=i==0?6.:i==1?21.:i==2?11.:33.; vec2 q=p-o; if(eaten<.5+.0||length(q)>1.1) continue; vec4 z=berry(q,i==0||i==2?1.05:.86,id,c,ro,ss); if(z.w>0.&&base+3.2+z.x*.95>s.h){ s=Stuff(c,ro,0.,ss,base+3.2+z.x*.95); k=1.; } }
  return s; }`);
-const CLOTH = OUT(`uniform vec4 uCl; ${LINEN} Stuff build(vec2 p,out float k){ vec2 q=rot(uAt.w)*p; vec2 wv=(vec2(vn(q*.45+2.),vn(q*.45+7.))-.5)*.9; float d=box(q+wv,vec2(4.4,3.5),1.0); k=smoothstep(.03,-.03,d); Stuff s=linen(q*1.0+vec2(1.5,0.),q*1.0+vec2(5.8,0.),vec4(9.,8.,0.,0.)); float f=dot(q,normalize(vec2(.8,.6)))+.7*vn(q*.6); float bu=.55*pow(abs(sin(f*.95+uCl.x*.2)),2.2)+.45*fb3(q*.42+uCl.xy*.05); s.h=uAt.z+.35+1.15*bu*smoothstep(0.,1.6,-d)+.35*sqrt(clamp(-d/.6,0.,1.))+(s.h-.16)*.12; float wt=.62; s.c*=mix(1.,.62,wt); s.r=.7; return s; }`);
+const CLOTH = OUT(
+  `uniform vec4 uCl; ${LINEN} Stuff build(vec2 p,out float k){ vec2 q=rot(uAt.w)*p; vec2 wv=(vec2(vn(q*.45+2.),vn(q*.45+7.))-.5)*.9; float d=box(q+wv,vec2(4.4,3.5),1.0); k=smoothstep(.03,-.03,d); Stuff s=linen(q*1.0+vec2(1.5,0.),q*1.0+vec2(5.8,0.),vec4(9.,8.,0.,0.)); float f=dot(q,normalize(vec2(.8,.6)))+.7*vn(q*.6); float bu=.55*pow(abs(sin(f*.95+uCl.x*.2)),2.2)+.45*fb3(q*.42+uCl.xy*.05); s.h=uAt.z+.35+1.15*bu*smoothstep(0.,1.6,-d)+.35*sqrt(clamp(-d/.6,0.,1.))+(s.h-.16)*.12; float wt=.62; s.c*=mix(1.,.62,wt); s.r=.7; return s; }`,
+);
 export class Last {
-  constructor() { this.p = { spill: new Program(WHOLE, SPILL), wipe: new Program(WHOLE, WIPE), film: new Program(QUAD_V, FILM), stack: new Program(QUAD_V, STACK), cloth: new Program(QUAD_V, CLOTH) }; this.s = [new Sheet('col'), new Sheet('col')]; this.bits = new Bits(110); this.r = rng(12); this.bites = []; this.done = 1.6; this.cloth = { x: 60, y: 20, a: .3, px: 60, py: 20, sx: 0, sy: 0, z: 0 }; this.off = 0; this.t = 0; }
-  place(box, keep, plate, rest) { this.box = box; this.keep = keep; this.plate = plate; this.rest = rest; if (!this.held) { this.cloth.x = this.cloth.px = rest[0]; this.cloth.y = this.cloth.py = rest[1]; } const w = Math.min(420, box[2] * 9), h = w * box[3] / box[2]; this.s.forEach(s => s.size(w, h)); this.old = true; }
-  mess() { this.old = false; gl.disable(gl.BLEND); this.s[0].begin(); this.p.spill.use({ uBox: this.box, uKeep: this.keep }); cover(); this.clean = 0; this.left = null; this.off = 0; }
+  constructor() {
+    this.p = {
+      spill: new Program(WHOLE, SPILL),
+      wipe: new Program(WHOLE, WIPE),
+      film: new Program(QUAD_V, FILM),
+      stack: new Program(QUAD_V, STACK),
+      cloth: new Program(QUAD_V, CLOTH),
+    };
+    this.s = [new Sheet('col'), new Sheet('col')];
+    this.bits = new Bits(110);
+    this.r = rng(12);
+    this.bites = [];
+    this.done = 1.6;
+    this.cloth = { x: 60, y: 20, a: 0.3, px: 60, py: 20, sx: 0, sy: 0, z: 0 };
+    this.off = 0;
+    this.t = 0;
+  }
+  place(box, keep, plate, rest) {
+    this.box = box;
+    this.keep = keep;
+    this.plate = plate;
+    this.rest = rest;
+    if (!this.held) {
+      this.cloth.x = this.cloth.px = rest[0];
+      this.cloth.y = this.cloth.py = rest[1];
+    }
+    const w = Math.min(420, box[2] * 9),
+      h = (w * box[3]) / box[2];
+    this.s.forEach((s) => s.size(w, h));
+    this.old = true;
+  }
+  mess() {
+    this.old = false;
+    gl.disable(gl.BLEND);
+    this.s[0].begin();
+    this.p.spill.use({ uBox: this.box, uKeep: this.keep });
+    cover();
+    this.clean = 0;
+    this.left = null;
+    this.off = 0;
+  }
   // whatever happened further up the page is down here now
-  crumbs({ popcorn = 0, burnt = 0, cuts = 0 } = {}) { const r = this.r, B = this.bits, [, , w, h] = this.box, put = (k, s, n) => { for (let i = 0; i < n; i++) { let x, y, g = 0; do { x = r() * w + this.box[0]; y = r() * h + this.box[1]; } while (g++ < 12 && (Math.hypot(x - this.plate[0], y - this.plate[1]) < this.plate[2] + .6 || Math.abs(x - this.keep[0]) < this.keep[2] + .6 && Math.abs(y - this.keep[1]) < this.keep[3] + .6)); B.add(k, x, y, .05, s * (.7 + .7 * r()), [0, 0, 0], { down: true, a: r() * TAU, id: Math.floor(r() * 97) }); } }; B.list = []; put(KIND.crumb, .24, 34); put(KIND.pepper, .10, 14); put(KIND.leaf, .5, 3 + Math.min(6, cuts / 3)); put(KIND.popcorn, .72, popcorn); put(KIND.burnt, .34, burnt); }
-  bite(x, y) { if (this.bites.length >= 7) { this.bites = []; return 'more'; } const [px, py] = this.plate; if (x === undefined) { const a = -.5 + this.bites.length * .92; x = px + Math.cos(a) * 4.7; y = py + Math.sin(a) * 4.7; } const d = Math.max(.01, Math.hypot(x - px, y - py)), k = Math.max(d, 4.0 - this.bites.length * .32) / d; this.bites.push([(x - px) * k, (y - py) * k, 1.75 + .35 * this.r(), 0]); for (let i = 0; i < 7; i++) this.bits.add(KIND.crumb, x, y, 3, .10 + .12 * this.r(), [(this.r() - .5) * 44, (this.r() - .3) * 44, 24 * this.r()]); return 'bite'; }
-  wipe(x, y, on = true) { this.held = on ? 1.2 : 0; this.to = [x, y]; }
-  auto() { const [bx, by, w, h] = this.box; this.way = []; const rows = Math.ceil(h / 4.2); for (let i = 0; i < rows; i++) { const y = by + (i + .5) * h / rows, a = [bx + 2, y], b = [bx + w - 2, y]; this.way.push(...(i % 2 ? [b, a] : [a, b])); } }
-  run(dt, here) { this.t += dt; if (this.old) this.mess(); const c = this.cloth; if (this.way?.length) { const [x, y] = this.way[0], dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy), s = 62 * dt; if (d < s) this.way.shift(); this.to = [c.x + dx / (d || 1) * Math.min(d, s), c.y + dy / (d || 1) * Math.min(d, s)]; this.held = .3; c.x = this.to[0]; c.y = this.to[1]; }
-    if (this.held > 0) { this.held -= dt; if (this.to && !this.way?.length) { const k = 1 - Math.exp(-dt * 24); c.x += (this.to[0] - c.x) * k; c.y += (this.to[1] - c.y) * k; } } else if (this.home) { const k = 1 - Math.exp(-dt * 2.2); c.x += (this.rest[0] - c.x) * k; c.y += (this.rest[1] - c.y) * k; }
-    const vx = c.x - c.px, vy = c.y - c.py, sp = Math.hypot(vx, vy), pushing = sp > .01; c.sx += vx; c.sy += vy; c.a += clamp(vx * .02, -.05, .05) - (c.a - .3) * dt * .8;
-    if (here || pushing) { gl.disable(gl.BLEND); this.s[1].begin(); this.p.wipe.use({ uS: this.s[0].t[0], uBox: this.box, uFrom: [c.px, c.py, c.x, c.y], uDt: dt, uOn: pushing ? 1 : 0 }); cover(); this.s.reverse(); }
-    if (pushing) for (const b of this.bits.list) { const dx = b.x - c.x, dy = b.y - c.y; if (Math.abs(dx) < 4.6 && Math.abs(dy) < 3.8 && b.z < 1.2) { b.x += vx * 1.02 + Math.sign(dx) * .06; b.y += vy * 1.02; b.a += sp * .3; } } c.px = c.x; c.py = c.y;
-    const [bx, by, bw, bh] = this.box; this.bits.list = this.bits.list.filter(b => b.x > bx - .5 && b.x < bx + bw + .5 && b.y > by - .5 && b.y < by + bh + .5); this.bits.run(dt, (x, y) => { const d = Math.hypot(x - this.plate[0], y - this.plate[1]); return d < this.plate[2] ? .85 + 1.1 * smooth(.7, 1, d / this.plate[2]) : .05; }, (b, s) => this.on?.land?.(b, s));
-    this.poll = (this.poll || 0) - dt; if (this.poll < 0 && here && this.wiped()) { this.poll = 1; } }
-  wiped() { const s = this.s[0], n = 24, f = new Uint8Array(4), read = this.pix ||= new Uint8Array(s.w * s.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.readPixels(0, 0, s.w, s.h, gl.RGBA, gl.UNSIGNED_BYTE, read); let m = 0; for (let i = 0; i < read.length; i += 4 * 7) m += read[i] + read[i + 1] * 2; if (this.left === null) this.left = Math.max(1, m); this.clean = 1 - m / this.left; return true; }
-  draw(p, V, time) { if (this.old) { const f = gl.getParameter(gl.FRAMEBUFFER_BINDING), v = gl.getParameter(gl.VIEWPORT); this.mess(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(...v); } gl.disable(gl.BLEND); const S = this.box; this.p.film.use({ uRect: p.box, uBox: S, uView: V, uS: this.s[0].t[0], uC: p.a.t[0], uG: p.g.t[0], uM: p.a.t[1], uT: time }); square(); gl.enable(gl.BLEND);
-    const [x, y] = this.plate, b = new Float32Array(28); this.bites.forEach((q, i) => b.set(q, i * 4)); if (this.bites.length < 7) { this.p.stack.use({ uRect: [x - 8.2, y - 8.2, 16.4, 16.4], uView: V, uAt: [x, y, 0, 0], uBite: b, uDone: this.done, uSyr: 1, uT: time }); square(); }
-    this.bits.draw(V); const c = this.cloth; this.p.cloth.use({ uRect: [c.x - 5.8, c.y - 5.2, 11.6, 10.4], uView: V, uAt: [c.x, c.y, 0, c.a], uCl: [c.sx * .4, c.sy * .4, 0, 0], uT: time }); square(); }
+  crumbs({ popcorn = 0, burnt = 0, cuts = 0 } = {}) {
+    const r = this.r,
+      B = this.bits,
+      [, , w, h] = this.box,
+      put = (k, s, n) => {
+        for (let i = 0; i < n; i++) {
+          let x,
+            y,
+            g = 0;
+          do {
+            x = r() * w + this.box[0];
+            y = r() * h + this.box[1];
+          } while (
+            g++ < 12 &&
+            (Math.hypot(x - this.plate[0], y - this.plate[1]) < this.plate[2] + 0.6 ||
+              (Math.abs(x - this.keep[0]) < this.keep[2] + 0.6 &&
+                Math.abs(y - this.keep[1]) < this.keep[3] + 0.6))
+          );
+          B.add(k, x, y, 0.05, s * (0.7 + 0.7 * r()), [0, 0, 0], {
+            down: true,
+            a: r() * TAU,
+            id: Math.floor(r() * 97),
+          });
+        }
+      };
+    B.list = [];
+    put(KIND.crumb, 0.24, 34);
+    put(KIND.pepper, 0.1, 14);
+    put(KIND.leaf, 0.5, 3 + Math.min(6, cuts / 3));
+    put(KIND.popcorn, 0.72, popcorn);
+    put(KIND.burnt, 0.34, burnt);
+  }
+  bite(x, y) {
+    if (this.bites.length >= 7) {
+      this.bites = [];
+      return 'more';
+    }
+    const [px, py] = this.plate;
+    if (x === undefined) {
+      const a = -0.5 + this.bites.length * 0.92;
+      x = px + Math.cos(a) * 4.7;
+      y = py + Math.sin(a) * 4.7;
+    }
+    const d = Math.max(0.01, Math.hypot(x - px, y - py)),
+      k = Math.max(d, 4.0 - this.bites.length * 0.32) / d;
+    this.bites.push([(x - px) * k, (y - py) * k, 1.75 + 0.35 * this.r(), 0]);
+    for (let i = 0; i < 7; i++)
+      this.bits.add(KIND.crumb, x, y, 3, 0.1 + 0.12 * this.r(), [
+        (this.r() - 0.5) * 44,
+        (this.r() - 0.3) * 44,
+        24 * this.r(),
+      ]);
+    return 'bite';
+  }
+  wipe(x, y, on = true) {
+    this.held = on ? 1.2 : 0;
+    this.to = [x, y];
+  }
+  auto() {
+    const [bx, by, w, h] = this.box;
+    this.way = [];
+    const rows = Math.ceil(h / 4.2);
+    for (let i = 0; i < rows; i++) {
+      const y = by + ((i + 0.5) * h) / rows,
+        a = [bx + 2, y],
+        b = [bx + w - 2, y];
+      this.way.push(...(i % 2 ? [b, a] : [a, b]));
+    }
+  }
+  run(dt, here) {
+    this.t += dt;
+    if (this.old) this.mess();
+    const c = this.cloth;
+    if (this.way?.length) {
+      const [x, y] = this.way[0],
+        dx = x - c.x,
+        dy = y - c.y,
+        d = Math.hypot(dx, dy),
+        s = 62 * dt;
+      if (d < s) this.way.shift();
+      this.to = [c.x + (dx / (d || 1)) * Math.min(d, s), c.y + (dy / (d || 1)) * Math.min(d, s)];
+      this.held = 0.3;
+      c.x = this.to[0];
+      c.y = this.to[1];
+    }
+    if (this.held > 0) {
+      this.held -= dt;
+      if (this.to && !this.way?.length) {
+        const k = 1 - Math.exp(-dt * 24);
+        c.x += (this.to[0] - c.x) * k;
+        c.y += (this.to[1] - c.y) * k;
+      }
+    } else if (this.home) {
+      const k = 1 - Math.exp(-dt * 2.2);
+      c.x += (this.rest[0] - c.x) * k;
+      c.y += (this.rest[1] - c.y) * k;
+    }
+    const vx = c.x - c.px,
+      vy = c.y - c.py,
+      sp = Math.hypot(vx, vy),
+      pushing = sp > 0.01;
+    c.sx += vx;
+    c.sy += vy;
+    c.a += clamp(vx * 0.02, -0.05, 0.05) - (c.a - 0.3) * dt * 0.8;
+    if (here || pushing) {
+      gl.disable(gl.BLEND);
+      this.s[1].begin();
+      this.p.wipe.use({
+        uS: this.s[0].t[0],
+        uBox: this.box,
+        uFrom: [c.px, c.py, c.x, c.y],
+        uDt: dt,
+        uOn: pushing ? 1 : 0,
+      });
+      cover();
+      this.s.reverse();
+    }
+    if (pushing)
+      for (const b of this.bits.list) {
+        const dx = b.x - c.x,
+          dy = b.y - c.y;
+        if (Math.abs(dx) < 4.6 && Math.abs(dy) < 3.8 && b.z < 1.2) {
+          b.x += vx * 1.02 + Math.sign(dx) * 0.06;
+          b.y += vy * 1.02;
+          b.a += sp * 0.3;
+        }
+      }
+    c.px = c.x;
+    c.py = c.y;
+    const [bx, by, bw, bh] = this.box;
+    this.bits.list = this.bits.list.filter(
+      (b) => b.x > bx - 0.5 && b.x < bx + bw + 0.5 && b.y > by - 0.5 && b.y < by + bh + 0.5,
+    );
+    this.bits.run(
+      dt,
+      (x, y) => {
+        const d = Math.hypot(x - this.plate[0], y - this.plate[1]);
+        return d < this.plate[2] ? 0.85 + 1.1 * smooth(0.7, 1, d / this.plate[2]) : 0.05;
+      },
+      (b, s) => this.on?.land?.(b, s),
+    );
+    this.poll = (this.poll || 0) - dt;
+    if (this.poll < 0 && here && this.wiped()) {
+      this.poll = 1;
+    }
+  }
+  wiped() {
+    const s = this.s[0],
+      n = 24,
+      f = new Uint8Array(4),
+      read = (this.pix ||= new Uint8Array(s.w * s.h * 4));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, s.f);
+    gl.readPixels(0, 0, s.w, s.h, gl.RGBA, gl.UNSIGNED_BYTE, read);
+    let m = 0;
+    for (let i = 0; i < read.length; i += 4 * 7) m += read[i] + read[i + 1] * 2;
+    if (this.left === null) this.left = Math.max(1, m);
+    this.clean = 1 - m / this.left;
+    return true;
+  }
+  draw(p, V, time) {
+    if (this.old) {
+      const f = gl.getParameter(gl.FRAMEBUFFER_BINDING),
+        v = gl.getParameter(gl.VIEWPORT);
+      this.mess();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.viewport(...v);
+    }
+    gl.disable(gl.BLEND);
+    const S = this.box;
+    this.p.film.use({
+      uRect: p.box,
+      uBox: S,
+      uView: V,
+      uS: this.s[0].t[0],
+      uC: p.a.t[0],
+      uG: p.g.t[0],
+      uM: p.a.t[1],
+      uT: time,
+    });
+    square();
+    gl.enable(gl.BLEND);
+    const [x, y] = this.plate,
+      b = new Float32Array(28);
+    this.bites.forEach((q, i) => b.set(q, i * 4));
+    if (this.bites.length < 7) {
+      this.p.stack.use({
+        uRect: [x - 8.2, y - 8.2, 16.4, 16.4],
+        uView: V,
+        uAt: [x, y, 0, 0],
+        uBite: b,
+        uDone: this.done,
+        uSyr: 1,
+        uT: time,
+      });
+      square();
+    }
+    this.bits.draw(V);
+    const c = this.cloth;
+    this.p.cloth.use({
+      uRect: [c.x - 5.8, c.y - 5.2, 11.6, 10.4],
+      uView: V,
+      uAt: [c.x, c.y, 0, c.a],
+      uCl: [c.sx * 0.4, c.sy * 0.4, 0, 0],
+      uT: time,
+    });
+    square();
+  }
 }

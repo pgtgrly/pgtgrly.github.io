@@ -25,10 +25,10 @@ layout: null
   <section class="stop" data-stop="studio" aria-labelledby="h-studio"><div class="sign orange" data-at="2" data-plate="orange">
     <h2 id="h-studio" class="studio">{{ t.studio.name }}</h2>
     <p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-  </div><div class="sign ice" data-at="2" data-plate="ice" data-spot="hung">
-    <h3>{{ t.studio.next.name }}</h3>
-    <p>{{ t.studio.next.line }} {{ t.studio.next.when }}.</p><p class="go"><a href="{{ t.studio.next.url }}">See {{ t.studio.next.name }}</a></p>
-  </div></section>
+  </div>{% if game %}<div class="sign ice" data-at="2" data-plate="ice" data-spot="hung">
+    <h3>{{ game.name }}</h3>
+    <p>{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.url }}">See {{ game.name }}</a></p>
+  </div>{% endif %}</section>
   <section class="stop" data-stop="talks" aria-labelledby="h-talks"><div class="sign black" data-at="3" data-plate="black">
     <h2 id="h-talks">Talks</h2>
     <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>

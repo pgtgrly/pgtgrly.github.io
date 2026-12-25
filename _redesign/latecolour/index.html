@@ -24,7 +24,7 @@ layout: null
   </section>
   <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
     <div class="pin side" data-pin="studio"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} <a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+      {% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }} <a href="{{ game.url }}">{{ game.when }}</a></p>{% endif %}</div>
     <button class="catch" type="button">Let the cat catch it</button>
   </section>
   <section class="stop writing" data-stop="writing" aria-labelledby="h-w">

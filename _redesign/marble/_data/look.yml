@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#0c2b29"
 og_alt: "The name Pranav Garg bent out of steel rails on a dark green workshop wall, with glass marbles racing through the letters."
+pair: 48 # which of the game’s word pairs it shows

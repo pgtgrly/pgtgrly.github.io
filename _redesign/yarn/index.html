@@ -29,7 +29,7 @@ layout: null
     <div class="put bang" data-put="bomb"></div>
     <div class="put tiles" data-put="tiles"></div>
     <div class="put fizz" data-put="fizz"></div>
-    <div class="note" data-on="label"><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" data-boom>Light the fuse</button></p><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }} {{ t.studio.next.when }}. <a href="{{ t.studio.next.url }}">See the game</a></p></div>
+    <div class="note" data-on="label"><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" data-boom>Light the fuse</button></p>{% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }} {{ game.when }}. <a href="{{ game.url }}">See the game</a></p>{% endif %}</div>
   </div></section>
   <section class="part talks" data-part="3" id="talks" aria-labelledby="h3"><div class="plot">
     <h2 class="sewn" id="h3" data-chain>Talks</h2>

@@ -2,7 +2,8 @@
 // until there is one long relief with a height, a name for each thing that can hold colour, and how far its edge is.
 import { write, ink } from './kit/strokes.js';
 
-export const QUAD = '#version 300 es\nin vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+export const QUAD =
+  '#version 300 es\nin vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 export const CASTV = `#version 300 es
 in vec2 p;in vec4 iP,iQ,iA,iB,iC,iD,iR;out vec2 w;flat out vec4 P,Q,A,B,C,D;uniform vec2 uSize;
 void main(){P=iP;Q=iQ;A=iA;B=iB;C=iC;D=iD;w=mix(iR.xy,iR.zw,p*.5+.5);gl_Position=vec4(w/uSize*2.-1.,0.,1.);}`;
@@ -66,30 +67,237 @@ precision highp float;precision highp sampler2D;in vec2 uv;out vec4 o;uniform sa
 
 // how far every point is from the edge of a drawing (inside is positive)
 function edges(a, w, h) {
-  const far = 1e9, run = (f, n, v, z, d) => { let k = 0; v[0] = 0; z[0] = -far; z[1] = far; for (let q = 1; q < n; q++) { let s; do { const r = v[k]; s = (f[q] + q * q - f[r] - r * r) / (2 * q - 2 * r); } while (s <= z[k] && --k > -1); k++; v[k] = q; z[k] = s; z[k + 1] = far; } k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) ** 2 + f[v[k]]; } };
-  const go = inside => { const g = new Float32Array(w * h), N = Math.max(w, h), f = new Float32Array(N), d = new Float32Array(N), v = new Int32Array(N), z = new Float32Array(N + 1); for (let i = 0; i < w * h; i++) { const c = a[i] / 255, m = inside ? 1 - c : c; g[i] = m >= 1 ? 0 : m <= 0 ? far : Math.max(0, .5 - m) ** 2; } for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = g[y * w + x]; run(f, h, v, z, d); for (let y = 0; y < h; y++) g[y * w + x] = d[y]; } for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) f[x] = g[y * w + x]; run(f, w, v, z, d); for (let x = 0; x < w; x++) g[y * w + x] = d[x]; } return g; };
-  const i = go(true), o = go(false), r = new Float32Array(w * h); for (let k = 0; k < w * h; k++) r[k] = Math.sqrt(i[k]) - Math.sqrt(o[k]); return r;
+  const far = 1e9,
+    run = (f, n, v, z, d) => {
+      let k = 0;
+      v[0] = 0;
+      z[0] = -far;
+      z[1] = far;
+      for (let q = 1; q < n; q++) {
+        let s;
+        do {
+          const r = v[k];
+          s = (f[q] + q * q - f[r] - r * r) / (2 * q - 2 * r);
+        } while (s <= z[k] && --k > -1);
+        k++;
+        v[k] = q;
+        z[k] = s;
+        z[k + 1] = far;
+      }
+      k = 0;
+      for (let q = 0; q < n; q++) {
+        while (z[k + 1] < q) k++;
+        d[q] = (q - v[k]) ** 2 + f[v[k]];
+      }
+    };
+  const go = (inside) => {
+    const g = new Float32Array(w * h),
+      N = Math.max(w, h),
+      f = new Float32Array(N),
+      d = new Float32Array(N),
+      v = new Int32Array(N),
+      z = new Float32Array(N + 1);
+    for (let i = 0; i < w * h; i++) {
+      const c = a[i] / 255,
+        m = inside ? 1 - c : c;
+      g[i] = m >= 1 ? 0 : m <= 0 ? far : Math.max(0, 0.5 - m) ** 2;
+    }
+    for (let x = 0; x < w; x++) {
+      for (let y = 0; y < h; y++) f[y] = g[y * w + x];
+      run(f, h, v, z, d);
+      for (let y = 0; y < h; y++) g[y * w + x] = d[y];
+    }
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) f[x] = g[y * w + x];
+      run(f, w, v, z, d);
+      for (let x = 0; x < w; x++) g[y * w + x] = d[x];
+    }
+    return g;
+  };
+  const i = go(true),
+    o = go(false),
+    r = new Float32Array(w * h);
+  for (let k = 0; k < w * h; k++) r[k] = Math.sqrt(i[k]) - Math.sqrt(o[k]);
+  return r;
 }
 
 // a small blur, or the steps of the drawing show in the shine
-function calm(a, w, h) { const b = new Float32Array(a.length), K = [.06, .24, .40, .24, .06]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let i = -2; i <= 2; i++) s += K[i + 2] * a[y * w + Math.min(w - 1, Math.max(0, x + i))]; b[y * w + x] = s; } const c = new Float32Array(a.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let i = -2; i <= 2; i++) s += K[i + 2] * b[Math.min(h - 1, Math.max(0, y + i)) * w + x]; c[y * w + x] = s; } return c; }
+function calm(a, w, h) {
+  const b = new Float32Array(a.length),
+    K = [0.06, 0.24, 0.4, 0.24, 0.06];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let s = 0;
+      for (let i = -2; i <= 2; i++) s += K[i + 2] * a[y * w + Math.min(w - 1, Math.max(0, x + i))];
+      b[y * w + x] = s;
+    }
+  const c = new Float32Array(a.length);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let s = 0;
+      for (let i = -2; i <= 2; i++) s += K[i + 2] * b[Math.min(h - 1, Math.max(0, y + i)) * w + x];
+      c[y * w + x] = s;
+    }
+  return c;
+}
 
 // one stretch of wall, y counted downwards from its top
 export class Place {
-  constructor(A, H) { this.A = A; this.H = H; this.list = []; this.holds = []; this.lines = []; this.gutters = []; this.wick = A - .035; }
-  hold(name, cap, o = {}) { this.holds.push({ name, cap, deep: 0, ...o }); return this.holds.length; }
-  put(t, box, { P = [0, 0, 0, 0], Q = [0, 0, 0, 0], z = 0, h = .01, bevel = .006, gx = 0, gy = 0, id = 0, pat = 0, C = [0, 0, 0, 0], rot = 0, k = .01, flat = 0, hand = 1 } = {}) { this.list.push([...P, ...Q, t, z, h, bevel, gx, gy, id, pat, ...C, rot, k, flat, hand, ...box]); return this; }
-  quad(p, o = {}) { const X = [p[0], p[2], p[4], p[6]], Y = [p[1], p[3], p[5], p[7]], x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), e = .004; return this.put(0, [x0 - e, y0 - e, x1 + e, y1 + e], { P: p.slice(0, 4), Q: p.slice(4), C: [(x0 + x1) / 2, (y0 + y1) / 2, 0, 0], ...o }); }
-  box(x, y, w, h, o = {}) { return this.quad([x, y, x + w, y, x + w, y + h, x, y + h], o); }
-  dome(x, y, rx, ry, o = {}) { const r = Math.max(rx, ry) + .004; return this.put(1, o.rot ? [x - r, y - r, x + r, y + r] : [x - rx - .004, y - ry - .004, x + rx + .004, y + ry + .004], { C: [x, y, rx, ry], ...o }); }
-  rod(x0, y0, x1, y1, r, o = {}) { const s = o.r1 ?? r, m = Math.max(r, s) + .004; return this.put(2, [Math.min(x0, x1) - m, Math.min(y0, y1) - m, Math.max(x0, x1) + m, Math.max(y0, y1) + m], { P: [x0, y0, x1, y1], C: [0, 0, r, s], ...o }); }
-  arch(x, y, r, down, o = {}) { return this.put(4, [x - r - .004, y - r - .004, x + r + .004, y + down + .004], { C: [x, y, r, down], ...o }); }
-  cloud(x, y, s, o = {}) { return this.put(6, [x - s * 2.3, y - s * 1.5, x + s * 2.3, y + s * 1.4], { C: [x, y, s, 0], ...o }); }
-  ring(x, y, R, r, o = {}) { const m = R + r + .004; return this.put(5, [x - m, y - m, x + m, y + m], { C: [x, y, R, r], bevel: 0, ...o }); }
+  constructor(A, H) {
+    this.A = A;
+    this.H = H;
+    this.list = [];
+    this.holds = [];
+    this.lines = [];
+    this.gutters = [];
+    this.wick = A - 0.035;
+  }
+  hold(name, cap, o = {}) {
+    this.holds.push({ name, cap, deep: 0, ...o });
+    return this.holds.length;
+  }
+  put(
+    t,
+    box,
+    {
+      P = [0, 0, 0, 0],
+      Q = [0, 0, 0, 0],
+      z = 0,
+      h = 0.01,
+      bevel = 0.006,
+      gx = 0,
+      gy = 0,
+      id = 0,
+      pat = 0,
+      C = [0, 0, 0, 0],
+      rot = 0,
+      k = 0.01,
+      flat = 0,
+      hand = 1,
+    } = {},
+  ) {
+    this.list.push([...P, ...Q, t, z, h, bevel, gx, gy, id, pat, ...C, rot, k, flat, hand, ...box]);
+    return this;
+  }
+  quad(p, o = {}) {
+    const X = [p[0], p[2], p[4], p[6]],
+      Y = [p[1], p[3], p[5], p[7]],
+      x0 = Math.min(...X),
+      x1 = Math.max(...X),
+      y0 = Math.min(...Y),
+      y1 = Math.max(...Y),
+      e = 0.004;
+    return this.put(0, [x0 - e, y0 - e, x1 + e, y1 + e], {
+      P: p.slice(0, 4),
+      Q: p.slice(4),
+      C: [(x0 + x1) / 2, (y0 + y1) / 2, 0, 0],
+      ...o,
+    });
+  }
+  box(x, y, w, h, o = {}) {
+    return this.quad([x, y, x + w, y, x + w, y + h, x, y + h], o);
+  }
+  dome(x, y, rx, ry, o = {}) {
+    const r = Math.max(rx, ry) + 0.004;
+    return this.put(
+      1,
+      o.rot ? [x - r, y - r, x + r, y + r] : [x - rx - 0.004, y - ry - 0.004, x + rx + 0.004, y + ry + 0.004],
+      { C: [x, y, rx, ry], ...o },
+    );
+  }
+  rod(x0, y0, x1, y1, r, o = {}) {
+    const s = o.r1 ?? r,
+      m = Math.max(r, s) + 0.004;
+    return this.put(
+      2,
+      [Math.min(x0, x1) - m, Math.min(y0, y1) - m, Math.max(x0, x1) + m, Math.max(y0, y1) + m],
+      { P: [x0, y0, x1, y1], C: [0, 0, r, s], ...o },
+    );
+  }
+  arch(x, y, r, down, o = {}) {
+    return this.put(4, [x - r - 0.004, y - r - 0.004, x + r + 0.004, y + down + 0.004], {
+      C: [x, y, r, down],
+      ...o,
+    });
+  }
+  cloud(x, y, s, o = {}) {
+    return this.put(6, [x - s * 2.3, y - s * 1.5, x + s * 2.3, y + s * 1.4], { C: [x, y, s, 0], ...o });
+  }
+  ring(x, y, R, r, o = {}) {
+    const m = R + r + 0.004;
+    return this.put(5, [x - m, y - m, x + m, y + m], { C: [x, y, R, r], bevel: 0, ...o });
+  }
   // a line of letters cut into the wall. ids(letter number) says what each one can hold
-  letters(s, x0, x1, y0, y1, { pen = .2, gap = .34, z = 0, h = -.034, hold, bevel = .012, align = 0, like = 9 } = {}) { const H = y1 - y0, W = H * pen; let t, sx; const set = () => { t = write(s, { height: 1, gap }); sx = Math.min((x1 - x0 - W) / t.box.w, H * 1.06, like); }; set(); while (gap * sx < W * 1.42 && gap < 1.1) { gap += .06; set(); } const cx = align < 0 ? x0 + (t.box.w * sx + W) / 2 : align > 0 ? x1 - (t.box.w * sx + W) / 2 : (x0 + x1) / 2, cy = (y0 + y1) / 2; this.lines.push({ t, cx, cy, sx, sy: H - W, W, box: [cx - t.box.w * sx / 2 - W, y0 - .02, cx + t.box.w * sx / 2 + W, y1 + .02] }); const out = [];
-    t.letters.forEach((l, i) => { const id = hold ? hold(l.c, i, t.letters.length) : 0, X = cx + l.x * sx, m = l.w * sx / 2 + W * .5 + .012; out.push({ id, x: X, w: l.w * sx + W, c: l.c }); this.put(3, [X - m, y0 - .016, X + m, y1 + .016], { z, h, bevel, id, hand: 1 }); }); return out; }
+  letters(
+    s,
+    x0,
+    x1,
+    y0,
+    y1,
+    { pen = 0.2, gap = 0.34, z = 0, h = -0.034, hold, bevel = 0.012, align = 0, like = 9 } = {},
+  ) {
+    const H = y1 - y0,
+      W = H * pen;
+    let t, sx;
+    const set = () => {
+      t = write(s, { height: 1, gap });
+      sx = Math.min((x1 - x0 - W) / t.box.w, H * 1.06, like);
+    };
+    set();
+    while (gap * sx < W * 1.42 && gap < 1.1) {
+      gap += 0.06;
+      set();
+    }
+    const cx =
+        align < 0 ? x0 + (t.box.w * sx + W) / 2 : align > 0 ? x1 - (t.box.w * sx + W) / 2 : (x0 + x1) / 2,
+      cy = (y0 + y1) / 2;
+    this.lines.push({
+      t,
+      cx,
+      cy,
+      sx,
+      sy: H - W,
+      W,
+      box: [cx - (t.box.w * sx) / 2 - W, y0 - 0.02, cx + (t.box.w * sx) / 2 + W, y1 + 0.02],
+    });
+    const out = [];
+    t.letters.forEach((l, i) => {
+      const id = hold ? hold(l.c, i, t.letters.length) : 0,
+        X = cx + l.x * sx,
+        m = (l.w * sx) / 2 + W * 0.5 + 0.012;
+      out.push({ id, x: X, w: l.w * sx + W, c: l.c });
+      this.put(3, [X - m, y0 - 0.016, X + m, y1 + 0.016], { z, h, bevel, id, hand: 1 });
+    });
+    return out;
+  }
   // the letters as distances, on one picture
-  drawing(res) { if (!this.lines.length) return null; const b = [1e9, 1e9, -1e9, -1e9]; for (const l of this.lines) { b[0] = Math.min(b[0], l.box[0]); b[1] = Math.min(b[1], l.box[1]); b[2] = Math.max(b[2], l.box[2]); b[3] = Math.max(b[3], l.box[3]); } const w = Math.ceil((b[2] - b[0]) * res), h = Math.ceil((b[3] - b[1]) * res), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.strokeStyle = '#fff'; for (const l of this.lines) ink(x, l.t, (l.cx - b[0]) * res, (l.cy - b[1]) * res, l.sx * res, l.sy * res, l.W * res); const px = x.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) a[i] = px[i * 4 + 3]; const d = calm(calm(edges(a, w, h), w, h), w, h), o = new Float32Array(w * h * 4); for (let i = 0; i < w * h; i++) o[i * 4] = d[i] / res; return { w, h, data: o, box: [b[0], b[1], w / res, h / res] }; }
-  get data() { return new Float32Array(this.list.flat()); }
+  drawing(res) {
+    if (!this.lines.length) return null;
+    const b = [1e9, 1e9, -1e9, -1e9];
+    for (const l of this.lines) {
+      b[0] = Math.min(b[0], l.box[0]);
+      b[1] = Math.min(b[1], l.box[1]);
+      b[2] = Math.max(b[2], l.box[2]);
+      b[3] = Math.max(b[3], l.box[3]);
+    }
+    const w = Math.ceil((b[2] - b[0]) * res),
+      h = Math.ceil((b[3] - b[1]) * res),
+      c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.strokeStyle = '#fff';
+    for (const l of this.lines)
+      ink(x, l.t, (l.cx - b[0]) * res, (l.cy - b[1]) * res, l.sx * res, l.sy * res, l.W * res);
+    const px = x.getImageData(0, 0, w, h).data,
+      a = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) a[i] = px[i * 4 + 3];
+    const d = calm(calm(edges(a, w, h), w, h), w, h),
+      o = new Float32Array(w * h * 4);
+    for (let i = 0; i < w * h; i++) o[i * 4] = d[i] / res;
+    return { w, h, data: o, box: [b[0], b[1], w / res, h / res] };
+  }
+  get data() {
+    return new Float32Array(this.list.flat());
+  }
 }

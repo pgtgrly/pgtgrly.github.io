@@ -51,18 +51,234 @@ void main(){ vec2 px = vec2(vU.x, 1. - vU.y) * uRes, q = px / uPx; vec4 s = text
   vec3 paper = vec3(.925, .902, .850) * (.965 + .05 * lo) + ((h - hx) * .6 + (h - hy) * .8) * .085 * (1. - .6 * min(d, 1.)); vec2 v = vU - vec2(.36, .70); paper *= 1.03 - .15 * dot(v, v); float fib = smoothstep(.80, .97, grain(q * vec2(.12, .9) + 40.)) * .018; paper -= fib;
   vec3 c = paper * exp(-d * vec3(2.75, 2.85, 2.95)); c += .030 * smoothstep(.5, 1., d) * (grain(q * 1.3) - .35); vec3 bl = vec3(.10, .27, .72); c = mix(c, c * bl * 1.5 + bl * .10, clamp(b * 1.05, 0., 1.)); oC = vec4(pow(clamp(c, 0., 1.), vec3(1.)) + (grain(q * 1.7) - .5) * .008, 1.); }`;
 
-function tooth() { // rough paper: a woven bed, lumps of pulp, and dust-fine noise
-  const n = 512, d = new Uint8Array(n * n * 4), r = rng(11), g = (c) => { const v = Float32Array.from({ length: c * c }, () => r()); return (x, y) => { x = x / n * c; y = y / n * c; const i = Math.floor(x), j = Math.floor(y), f = x - i, h = y - j, u = f * f * (3 - 2 * f), w = h * h * (3 - 2 * h), a = (p, q) => v[(p % c) + (q % c) * c]; return (a(i, j) * (1 - u) + a(i + 1, j) * u) * (1 - w) + (a(i, j + 1) * (1 - u) + a(i + 1, j + 1) * u) * w; }; }, A = g(256), B = g(128), C = g(64), D = g(16), E = g(6), F = g(32); const H = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) H[y * n + x] = A(x, y) * .44 + B(x, y) * .40 + C(x, y) * .10 + (.5 + .25 * Math.sin(x * TAU / 4) + .25 * Math.sin(y * TAU / 4)) * .06; const S = Float32Array.from(H).sort(); // spread evenly, so that pressure means what it says
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, v = H[i]; let a = 0, b = S.length; while (a < b) { const m = a + b >> 1; if (S[m] < v) a = m + 1; else b = m; } d[i * 4] = a / S.length * 255; d[i * 4 + 1] = r() * 255; d[i * 4 + 2] = Math.min(255, Math.max(0, ((D(x, y) * .55 + E(x, y) * .25 + F(x, y) * .20 - .5) * 1.7 + .5) * 255)); d[i * 4 + 3] = 255; }
-  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; }
+function tooth() {
+  // rough paper: a woven bed, lumps of pulp, and dust-fine noise
+  const n = 512,
+    d = new Uint8Array(n * n * 4),
+    r = rng(11),
+    g = (c) => {
+      const v = Float32Array.from({ length: c * c }, () => r());
+      return (x, y) => {
+        x = (x / n) * c;
+        y = (y / n) * c;
+        const i = Math.floor(x),
+          j = Math.floor(y),
+          f = x - i,
+          h = y - j,
+          u = f * f * (3 - 2 * f),
+          w = h * h * (3 - 2 * h),
+          a = (p, q) => v[(p % c) + (q % c) * c];
+        return (
+          (a(i, j) * (1 - u) + a(i + 1, j) * u) * (1 - w) + (a(i, j + 1) * (1 - u) + a(i + 1, j + 1) * u) * w
+        );
+      };
+    },
+    A = g(256),
+    B = g(128),
+    C = g(64),
+    D = g(16),
+    E = g(6),
+    F = g(32);
+  const H = new Float32Array(n * n);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++)
+      H[y * n + x] =
+        A(x, y) * 0.44 +
+        B(x, y) * 0.4 +
+        C(x, y) * 0.1 +
+        (0.5 + 0.25 * Math.sin((x * TAU) / 4) + 0.25 * Math.sin((y * TAU) / 4)) * 0.06;
+  const S = Float32Array.from(H).sort(); // spread evenly, so that pressure means what it says
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const i = y * n + x,
+        v = H[i];
+      let a = 0,
+        b = S.length;
+      while (a < b) {
+        const m = (a + b) >> 1;
+        if (S[m] < v) a = m + 1;
+        else b = m;
+      }
+      d[i * 4] = (a / S.length) * 255;
+      d[i * 4 + 1] = r() * 255;
+      d[i * 4 + 2] = Math.min(
+        255,
+        Math.max(0, ((D(x, y) * 0.55 + E(x, y) * 0.25 + F(x, y) * 0.2 - 0.5) * 1.7 + 0.5) * 255),
+      );
+      d[i * 4 + 3] = 255;
+    }
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
+  for (const [k, v] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.REPEAT],
+    [gl.TEXTURE_WRAP_T, gl.REPEAT],
+  ])
+    gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t;
+}
 
-const around = B => { const o = [9, 9, -9, -9]; for (const b of B || []) for (const [p, r] of [[b.a, b.r], [b.b, b.s ?? b.r]]) { o[0] = Math.min(o[0], p[0] - r - .1); o[1] = Math.min(o[1], p[1] - r - .1); o[2] = Math.max(o[2], p[0] + r + .1); o[3] = Math.max(o[3], p[1] + r + .1); } return o; };
+const around = (B) => {
+  const o = [9, 9, -9, -9];
+  for (const b of B || [])
+    for (const [p, r] of [
+      [b.a, b.r],
+      [b.b, b.s ?? b.r],
+    ]) {
+      o[0] = Math.min(o[0], p[0] - r - 0.1);
+      o[1] = Math.min(o[1], p[1] - r - 0.1);
+      o[2] = Math.max(o[2], p[0] + r + 0.1);
+      o[3] = Math.max(o[3], p[1] + r + 0.1);
+    }
+  return o;
+};
 export class Paper {
-  constructor() { this.form = new Program(WHOLE, FORM); this.work = new Program(WHOLE, WORK); this.see = new Program(WHOLE, SEE); this.tooth = tooth(); this.s = [new Sheet('four'), new Sheet('four')]; this.f = [new Sheet('col', 'col'), new Sheet('col', 'col')]; this.mk = gl.createTexture(); this.n = 0; this.k = 0; }
-  size(W, H, K) { this.W = W; this.H = H; this.K = K; const w = Math.round(W * K), h = Math.round(H * K); if (this.s[0].w === w && this.s[0].h === h) return; const old = this.s[this.n], fresh = [new Sheet('four'), new Sheet('four')]; fresh.forEach(s => s.size(w, h).begin([0, 0, 0, 0])); if (old.f) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, old.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fresh[0].f); gl.blitFramebuffer(0, 0, old.w, old.h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.LINEAR); this.s.forEach(s => s.free()); } this.s = fresh; this.n = 0; const r = soft ? .5 : Math.min(1, .62 * K); this.f.forEach(f => f.size(W * r, H * r).begin([0, 0, 0, 0], [0, 0, 0, 0])); }
+  constructor() {
+    this.form = new Program(WHOLE, FORM);
+    this.work = new Program(WHOLE, WORK);
+    this.see = new Program(WHOLE, SEE);
+    this.tooth = tooth();
+    this.s = [new Sheet('four'), new Sheet('four')];
+    this.f = [new Sheet('col', 'col'), new Sheet('col', 'col')];
+    this.mk = gl.createTexture();
+    this.n = 0;
+    this.k = 0;
+  }
+  size(W, H, K) {
+    this.W = W;
+    this.H = H;
+    this.K = K;
+    const w = Math.round(W * K),
+      h = Math.round(H * K);
+    if (this.s[0].w === w && this.s[0].h === h) return;
+    const old = this.s[this.n],
+      fresh = [new Sheet('four'), new Sheet('four')];
+    fresh.forEach((s) => s.size(w, h).begin([0, 0, 0, 0]));
+    if (old.f) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, old.f);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fresh[0].f);
+      gl.blitFramebuffer(0, 0, old.w, old.h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+      this.s.forEach((s) => s.free());
+    }
+    this.s = fresh;
+    this.n = 0;
+    const r = soft ? 0.5 : Math.min(1, 0.62 * K);
+    this.f.forEach((f) => f.size(W * r, H * r).begin([0, 0, 0, 0], [0, 0, 0, 0]));
+  }
   // draw the model into the "form" picture
-  model(m) { this.k ^= 1; const f = this.f[this.k]; f.begin([0, 0, 0, 0], [0, 0, 0, 0]); const P = new Float32Array(MAX * 4), Q = new Float32Array(MAX * 4), M = new Float32Array(MAX * 4); (m.bones || []).slice(0, MAX).forEach((b, i) => { P.set([...b.a, b.r], i * 4); Q.set([...b.b, b.s ?? b.r], i * 4); M.set([b.d ?? .3, b.k ?? .05, b.z ?? 1, 0], i * 4); }); gl.disable(gl.BLEND); this.form.use({ uRes: [this.W, this.H], uAt: m.at, uSize: m.size, uTurn: m.turn || 0, uLamp: m.lamp || [0, 9], uNight: m.night ? 1 : 0, uFloor: m.floor || 0, uHold: m.hold ?? 1, uFoot: m.foot || 0, uSeed: m.seed || 0, uBB: around(m.bones), uN: Math.min(MAX, (m.bones || []).length), uScene: m.scene || 0, uP: P, uQ: Q, uM: M, uBox: m.box || [0, 0, 0, 0], uBoxS: m.boxSize ? [...m.boxSize, 0] : [0, 0, 0, 0], uBuild: m.build ?? 1 }); cover(); }
-  beat({ form = 0, gone = 0, stay = 1, move = [0, 0], line = 0, marks = null, rag = null, palm = null, seed = 0 }) { const a = this.s[this.n], b = this.s[this.n ^= 1], k = this.K; if (marks) { gl.bindTexture(gl.TEXTURE_2D, this.mk); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, marks); for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v); }
-    b.begin(); gl.disable(gl.BLEND); const F = this.f[this.k], F0 = this.f[this.k ^ 1]; this.work.use({ uS: a, uA: F.t[0], uB: F.t[1], uA0: F0.t[0], uMk: marks ? this.mk : this.tooth, uTooth: this.tooth, uRes: [b.w, b.h], uPx: k, uForm: form, uGone: gone, uStay: stay, uMove: move.map(v => v * k), uLine: line, uMarks: marks ? 1 : 0, uSeed: seed, uRag: rag ? rag.s.map(v => v * k) : [0, 0, 0, 0], uRagK: rag ? [rag.r * k, rag.k, 0] : [0, 0, 0], uPal: palm ? palm.s.map(v => v * k) : [0, 0, 0, 0], uPalK: palm ? [palm.r * k, palm.k, 0] : [0, 0, 0], uMode: palm ? palm.mode : [0, 0, 0] }); cover(); }
-  show(calm, dust, all = 0, target = null) { gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0, 0, this.s[0].w, this.s[0].h); const R = new Float32Array(12), k = new Float32Array(3); calm.slice(0, 3).forEach((c, i) => { R.set(c.r.map(v => v * this.K), i * 4); k[i] = c.k; }); this.see.use({ uS: this.s[this.n], uTooth: this.tooth, uRes: [this.s[0].w, this.s[0].h], uPx: this.K, uDust: dust, uAll: all, uCalm: R, uCalmK: k }); cover(); }
+  model(m) {
+    this.k ^= 1;
+    const f = this.f[this.k];
+    f.begin([0, 0, 0, 0], [0, 0, 0, 0]);
+    const P = new Float32Array(MAX * 4),
+      Q = new Float32Array(MAX * 4),
+      M = new Float32Array(MAX * 4);
+    (m.bones || []).slice(0, MAX).forEach((b, i) => {
+      P.set([...b.a, b.r], i * 4);
+      Q.set([...b.b, b.s ?? b.r], i * 4);
+      M.set([b.d ?? 0.3, b.k ?? 0.05, b.z ?? 1, 0], i * 4);
+    });
+    gl.disable(gl.BLEND);
+    this.form.use({
+      uRes: [this.W, this.H],
+      uAt: m.at,
+      uSize: m.size,
+      uTurn: m.turn || 0,
+      uLamp: m.lamp || [0, 9],
+      uNight: m.night ? 1 : 0,
+      uFloor: m.floor || 0,
+      uHold: m.hold ?? 1,
+      uFoot: m.foot || 0,
+      uSeed: m.seed || 0,
+      uBB: around(m.bones),
+      uN: Math.min(MAX, (m.bones || []).length),
+      uScene: m.scene || 0,
+      uP: P,
+      uQ: Q,
+      uM: M,
+      uBox: m.box || [0, 0, 0, 0],
+      uBoxS: m.boxSize ? [...m.boxSize, 0] : [0, 0, 0, 0],
+      uBuild: m.build ?? 1,
+    });
+    cover();
+  }
+  beat({
+    form = 0,
+    gone = 0,
+    stay = 1,
+    move = [0, 0],
+    line = 0,
+    marks = null,
+    rag = null,
+    palm = null,
+    seed = 0,
+  }) {
+    const a = this.s[this.n],
+      b = this.s[(this.n ^= 1)],
+      k = this.K;
+    if (marks) {
+      gl.bindTexture(gl.TEXTURE_2D, this.mk);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, marks);
+      for (const [p, v] of [
+        [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+        [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+        [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+      ])
+        gl.texParameteri(gl.TEXTURE_2D, p, v);
+    }
+    b.begin();
+    gl.disable(gl.BLEND);
+    const F = this.f[this.k],
+      F0 = this.f[this.k ^ 1];
+    this.work.use({
+      uS: a,
+      uA: F.t[0],
+      uB: F.t[1],
+      uA0: F0.t[0],
+      uMk: marks ? this.mk : this.tooth,
+      uTooth: this.tooth,
+      uRes: [b.w, b.h],
+      uPx: k,
+      uForm: form,
+      uGone: gone,
+      uStay: stay,
+      uMove: move.map((v) => v * k),
+      uLine: line,
+      uMarks: marks ? 1 : 0,
+      uSeed: seed,
+      uRag: rag ? rag.s.map((v) => v * k) : [0, 0, 0, 0],
+      uRagK: rag ? [rag.r * k, rag.k, 0] : [0, 0, 0],
+      uPal: palm ? palm.s.map((v) => v * k) : [0, 0, 0, 0],
+      uPalK: palm ? [palm.r * k, palm.k, 0] : [0, 0, 0],
+      uMode: palm ? palm.mode : [0, 0, 0],
+    });
+    cover();
+  }
+  show(calm, dust, all = 0, target = null) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+    gl.viewport(0, 0, this.s[0].w, this.s[0].h);
+    const R = new Float32Array(12),
+      k = new Float32Array(3);
+    calm.slice(0, 3).forEach((c, i) => {
+      R.set(
+        c.r.map((v) => v * this.K),
+        i * 4,
+      );
+      k[i] = c.k;
+    });
+    this.see.use({
+      uS: this.s[this.n],
+      uTooth: this.tooth,
+      uRes: [this.s[0].w, this.s[0].h],
+      uPx: this.K,
+      uDust: dust,
+      uAll: all,
+      uCalm: R,
+      uCalmK: k,
+    });
+    cover();
+  }
 }

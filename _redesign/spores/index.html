@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
+<link rel="preload" href="/assets/site/type/vollkorn.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site/type/type.css"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -23,8 +23,8 @@ layout: null
     <ul>{% for k in t.talks %}<li class="pin" data-pin="lamp{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
   </section>
   <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
-    <div class="pin sail" data-pin="sail"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div>
+    <div class="pin sail" data-pin="sail"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      {% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.url }}">{{ game.when }}</a></p>{% endif %}</div>
     <button class="fire" type="button">Light the fuse</button>
   </section>
   <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
@@ -35,7 +35,7 @@ layout: null
   <div class="job"><h2>Find me</h2><p class="air">The air has stopped, so the sea has set. <button class="breathe" type="button">Let it breathe</button></p></div>
   <ul>{% for l in t.links %}<li class="pin" data-pin="flag{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin" data-pin="flag3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
 </footer>
-<div class="tools"><p class="hush" aria-hidden="true">The air has stopped. Wait for it.</p><button class="rain" type="button">Let it rain</button></div>
+<div class="tools"><p class="hush" aria-hidden="true">The air has stopped. Wait for it.</p><button type="button" data-sound aria-pressed="false">Sound on</button><button class="rain" type="button">Let it rain</button></div>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>

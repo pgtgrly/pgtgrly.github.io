@@ -11,6 +11,9 @@ layout: null
 <link rel="modulepreload" href="/assets/site/kit/geo.js">
 <link rel="modulepreload" href="/assets/site/kit/shape.js">
 <link rel="modulepreload" href="/assets/site/kit/studio.js">
+<link rel="modulepreload" href="/assets/site/soap/morning.js">
+<link rel="modulepreload" href="/assets/site/soap/house.js">
+<link rel="modulepreload" href="/assets/site/soap/lens.js">
 <link rel="modulepreload" href="/assets/site/soap/optics.js">
 <link rel="modulepreload" href="/assets/site/soap/flow.js">
 <link rel="modulepreload" href="/assets/site/soap/wire.js">
@@ -21,54 +24,49 @@ layout: null
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
-<canvas class="wall" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<canvas class="world" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
 <header class="stop first">
   <h1>Pranav Garg</h1>
-  <div class="hold" data-frame="name"></div>
-  <p class="hint">Stir a film with the pointer. Hold still and blow, and a bubble comes off.</p>
+  <div class="photo-front" aria-hidden="true"></div>
+  <p class="copy hint">Stir the films. Press and hold to blow a bubble.</p>
 </header>
 <main id="words" tabindex="-1">
-  <section class="stop left" aria-labelledby="h-about">
-    <div class="say"><h2 id="h-about">Hello, I’m Pranav</h2>
+  <section class="stop east" aria-labelledby="h-about">
+    <div class="copy"><h2 id="h-about">Hello, I’m Pranav</h2>
       <p class="big">{{ t.bio }}</p>
-      <p>Every film here is worked out from how light and soap behave. Pull the rings apart and see how far the waist will stretch.</p>
+      <p class="lit-only">Every film here is worked out from how light and soap behave. Pull the rings apart and see how far the waist will stretch.</p>
       <p class="go js-only"><button type="button" data-do="pull" aria-pressed="false">Pull the rings</button></p></div>
-    <div class="hold" data-frame="rings"></div>
   </section>
-  <section class="stop right studio" aria-labelledby="h-studio">
-    <div class="shop"><div class="hold" data-spot="bomb"><img src="/assets/site/studio-mark.svg" width="220" height="220" alt=""></div><div class="hold js-only" data-spot="word"></div></div>
-    <div class="say"><h2 id="h-studio">{{ t.studio.name }}</h2>
+  <section class="stop east studio" aria-labelledby="h-studio">
+    <div class="copy"><img class="mark" src="/assets/site/studio-mark.svg" width="150" height="150" alt="">
+      <h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " <br>" }}</p>
       <p>{{ t.studio.about }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Set it off</button></p>
-      <h3>{{ t.studio.next.name }}</h3>
-      <p class="big">{{ t.studio.next.line }}</p>
-      <p class="more">{{ t.studio.next.text }}</p>
-      <p class="go"><a href="{{ t.studio.next.url }}">See the game</a><span>{{ t.studio.next.when }}</span></p></div>
+{% if game %}      <h3>{{ game.name }}</h3>
+      <p class="big">{{ game_line }}</p>
+{% if game.text != game_line %}      <p class="more">{{ game.text }}</p>
+{% endif %}      <p class="go"><a href="{{ game.url }}">See the game</a><span>{{ game.when }}</span></p>{% endif %}</div>
   </section>
-  <section class="stop left" aria-labelledby="h-work">
-    <div class="say"><h2 id="h-work">By day</h2>
+  <section class="stop west" aria-labelledby="h-work">
+    <div class="copy"><h2 id="h-work">By day</h2>
       <p class="big">{{ t.job }} {{ t.talking }}</p>
-      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}{% if k.with %}. With {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
-    <div class="hold" data-frame="cube"></div>
+      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
   </section>
-  <section class="stop right posts-stop" aria-labelledby="h-posts">
-    <div class="hold" data-frame="helix"></div>
-    <div class="say"><h2 id="h-posts">Things I’ve written</h2>
+  <section class="stop west" aria-labelledby="h-posts">
+    <div class="copy"><h2 id="h-posts">Things I’ve written</h2>
       <ul class="posts-list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
       <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
   </section>
-  <section class="stop last" aria-labelledby="h-links">
-    <div class="hold js-only small" data-frame="tetra" aria-hidden="true"></div>
-    <h2 id="h-links">Find me</h2>
-    <ul class="raft">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+  <section class="stop west last" aria-labelledby="h-links">
+    <div class="copy"><h2 id="h-links">Find me</h2>
+    <ul class="raft">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div>
   </section>
 </main>
 <div class="desk js-only" role="group" aria-label="Controls for the soap">
   <button type="button" data-do="blow">Blow</button><button type="button" data-do="dip">Dip again</button><button type="button" data-do="sound" aria-pressed="false">Sound</button>
 </div>
-<canvas class="world" aria-hidden="true"></canvas>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>

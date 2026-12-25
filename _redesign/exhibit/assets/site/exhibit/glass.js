@@ -2,28 +2,225 @@
 import { gl } from './gl.js';
 import { LIGHT } from './paint.js';
 // Letters drawn for this glass: tall, thick and thin, with small sharp feet. 100 high, y up.
-const foot = (c, x0, x1, y, up, e = 8, h = 3.2, b = 9) => { const s = up ? 1 : -1; c.moveTo(x0 - e, y); c.lineTo(x1 + e, y); c.lineTo(x1 + e, y + s * h); c.quadraticCurveTo(x1 + 1, y + s * (h + 1), x1, y + s * (h + b)); c.lineTo(x0, y + s * (h + b)); c.quadraticCurveTo(x0 - 1, y + s * (h + 1), x0 - e, y + s * h); c.closePath(); };
-const poly = (c, ...p) => { c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); };
+const foot = (c, x0, x1, y, up, e = 8, h = 3.2, b = 9) => {
+  const s = up ? 1 : -1;
+  c.moveTo(x0 - e, y);
+  c.lineTo(x1 + e, y);
+  c.lineTo(x1 + e, y + s * h);
+  c.quadraticCurveTo(x1 + 1, y + s * (h + 1), x1, y + s * (h + b));
+  c.lineTo(x0, y + s * (h + b));
+  c.quadraticCurveTo(x0 - 1, y + s * (h + 1), x0 - e, y + s * h);
+  c.closePath();
+};
+const poly = (c, ...p) => {
+  c.moveTo(p[0], p[1]);
+  for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+  c.closePath();
+};
 const INK = {
-  P(c) { poly(c, 13, 0, 41, 0, 41, 100, 13, 100); foot(c, 13, 41, 0, 1); foot(c, 13, 41, 100, 0, 8); c.moveTo(36, 100); c.lineTo(58, 100); c.bezierCurveTo(88, 100, 101, 90, 101, 72); c.bezierCurveTo(101, 53, 86, 43, 57, 43); c.lineTo(36, 43); c.lineTo(36, 48); c.lineTo(52, 48); c.bezierCurveTo(66, 48, 71, 57, 71, 72); c.bezierCurveTo(71, 87, 66, 95, 53, 95); c.lineTo(36, 95); c.closePath(); return 107; },
-  R(c) { poly(c, 13, 0, 41, 0, 41, 100, 13, 100); foot(c, 13, 41, 0, 1); foot(c, 13, 41, 100, 0, 8); c.moveTo(36, 100); c.lineTo(60, 100); c.bezierCurveTo(88, 100, 100, 91, 100, 75); c.bezierCurveTo(100, 62, 91, 53, 76, 50); c.bezierCurveTo(92, 47, 95, 37, 97, 22); c.bezierCurveTo(98.5, 9, 103, 5, 112, 6); c.lineTo(112, 2); c.bezierCurveTo(107, -1.5, 100, -2, 93, -2); c.bezierCurveTo(74, -2, 69, 8, 68, 24); c.bezierCurveTo(67, 40, 63, 47, 50, 47.5); c.lineTo(36, 47.5); c.lineTo(36, 52.5); c.lineTo(53, 52.5); c.bezierCurveTo(66, 52.5, 70, 60, 70, 74); c.bezierCurveTo(70, 88, 66, 95, 54, 95); c.lineTo(36, 95); c.closePath(); return 113; },
-  A(c) { poly(c, 47, 102, 65, 102, 107, 0, 76, 0); poly(c, 49, 97, 56, 97, 25, 0, 15, 0); poly(c, 28, 26, 88, 26, 86, 32, 30, 32); foot(c, 14, 26, 0, 1, 9); foot(c, 78, 104, 0, 1, 9); return 117; },
-  N(c) { poly(c, 13, 0, 24, 0, 24, 100, 13, 100); poly(c, 92, 0, 103, 0, 103, 100, 92, 100); poly(c, 13, 100, 43, 100, 103, -2, 92, -2); foot(c, 13, 24, 0, 1, 9); foot(c, 92, 103, 100, 0, 9); poly(c, 3, 100, 30, 100, 24, 90, 15, 96.8, 3, 96.8); return 116; },
-  V(c) { poly(c, 6, 100, 38, 100, 69, 2, 60, -2, 51, -2); poly(c, 88, 100, 99, 100, 65, -2, 56, 8); foot(c, 9, 35, 100, 0, 9); foot(c, 88, 99, 100, 0, 9); return 106; },
-  G(c) { c.moveTo(93, 72); c.bezierCurveTo(86, 88, 76, 96, 64, 96); c.bezierCurveTo(46, 96, 39, 78, 39, 50); c.bezierCurveTo(39, 20, 46, 4, 64, 4); c.bezierCurveTo(73, 4, 78, 10, 78, 20); c.lineTo(78, 44); c.lineTo(105, 44); c.lineTo(105, 12); c.bezierCurveTo(94, 3, 80, -2, 62, -2); c.bezierCurveTo(28, -2, 8, 18, 8, 50); c.bezierCurveTo(8, 82, 28, 102, 60, 102); c.bezierCurveTo(72, 102, 82, 98, 90, 92); c.lineTo(94, 102); c.lineTo(98, 102); c.lineTo(98, 72); c.closePath(); foot(c, 78, 105, 44, 0, 8); return 116; },
+  P(c) {
+    poly(c, 13, 0, 41, 0, 41, 100, 13, 100);
+    foot(c, 13, 41, 0, 1);
+    foot(c, 13, 41, 100, 0, 8);
+    c.moveTo(36, 100);
+    c.lineTo(58, 100);
+    c.bezierCurveTo(88, 100, 101, 90, 101, 72);
+    c.bezierCurveTo(101, 53, 86, 43, 57, 43);
+    c.lineTo(36, 43);
+    c.lineTo(36, 48);
+    c.lineTo(52, 48);
+    c.bezierCurveTo(66, 48, 71, 57, 71, 72);
+    c.bezierCurveTo(71, 87, 66, 95, 53, 95);
+    c.lineTo(36, 95);
+    c.closePath();
+    return 107;
+  },
+  R(c) {
+    poly(c, 13, 0, 41, 0, 41, 100, 13, 100);
+    foot(c, 13, 41, 0, 1);
+    foot(c, 13, 41, 100, 0, 8);
+    c.moveTo(36, 100);
+    c.lineTo(60, 100);
+    c.bezierCurveTo(88, 100, 100, 91, 100, 75);
+    c.bezierCurveTo(100, 62, 91, 53, 76, 50);
+    c.bezierCurveTo(92, 47, 95, 37, 97, 22);
+    c.bezierCurveTo(98.5, 9, 103, 5, 112, 6);
+    c.lineTo(112, 2);
+    c.bezierCurveTo(107, -1.5, 100, -2, 93, -2);
+    c.bezierCurveTo(74, -2, 69, 8, 68, 24);
+    c.bezierCurveTo(67, 40, 63, 47, 50, 47.5);
+    c.lineTo(36, 47.5);
+    c.lineTo(36, 52.5);
+    c.lineTo(53, 52.5);
+    c.bezierCurveTo(66, 52.5, 70, 60, 70, 74);
+    c.bezierCurveTo(70, 88, 66, 95, 54, 95);
+    c.lineTo(36, 95);
+    c.closePath();
+    return 113;
+  },
+  A(c) {
+    poly(c, 47, 102, 65, 102, 107, 0, 76, 0);
+    poly(c, 49, 97, 56, 97, 25, 0, 15, 0);
+    poly(c, 28, 26, 88, 26, 86, 32, 30, 32);
+    foot(c, 14, 26, 0, 1, 9);
+    foot(c, 78, 104, 0, 1, 9);
+    return 117;
+  },
+  N(c) {
+    poly(c, 13, 0, 24, 0, 24, 100, 13, 100);
+    poly(c, 92, 0, 103, 0, 103, 100, 92, 100);
+    poly(c, 13, 100, 43, 100, 103, -2, 92, -2);
+    foot(c, 13, 24, 0, 1, 9);
+    foot(c, 92, 103, 100, 0, 9);
+    poly(c, 3, 100, 30, 100, 24, 90, 15, 96.8, 3, 96.8);
+    return 116;
+  },
+  V(c) {
+    poly(c, 6, 100, 38, 100, 69, 2, 60, -2, 51, -2);
+    poly(c, 88, 100, 99, 100, 65, -2, 56, 8);
+    foot(c, 9, 35, 100, 0, 9);
+    foot(c, 88, 99, 100, 0, 9);
+    return 106;
+  },
+  G(c) {
+    c.moveTo(93, 72);
+    c.bezierCurveTo(86, 88, 76, 96, 64, 96);
+    c.bezierCurveTo(46, 96, 39, 78, 39, 50);
+    c.bezierCurveTo(39, 20, 46, 4, 64, 4);
+    c.bezierCurveTo(73, 4, 78, 10, 78, 20);
+    c.lineTo(78, 44);
+    c.lineTo(105, 44);
+    c.lineTo(105, 12);
+    c.bezierCurveTo(94, 3, 80, -2, 62, -2);
+    c.bezierCurveTo(28, -2, 8, 18, 8, 50);
+    c.bezierCurveTo(8, 82, 28, 102, 60, 102);
+    c.bezierCurveTo(72, 102, 82, 98, 90, 92);
+    c.lineTo(94, 102);
+    c.lineTo(98, 102);
+    c.lineTo(98, 72);
+    c.closePath();
+    foot(c, 78, 105, 44, 0, 8);
+    return 116;
+  },
 };
 const NEAR = { AV: -26, VA: -26, RA: -4, PR: 0, AR: 4, GA: 0, AN: 4, NA: 2 }; // letters that sit into each other
-export function gild(lines, w, h, px = 2048) { // -> a picture: leaf, soft height, outline, painted shade
-  const cv = document.createElement('canvas'); cv.width = px; cv.height = Math.round(px * h / w); const c = cv.getContext('2d', { willReadFrequently: true }), K = px / w, out = new Uint8Array(cv.width * cv.height * 4);
+export function gild(lines, w, h, px = 2048) {
+  // -> a picture: leaf, soft height, outline, painted shade
+  const cv = document.createElement('canvas');
+  cv.width = px;
+  cv.height = Math.round((px * h) / w);
+  const c = cv.getContext('2d', { willReadFrequently: true }),
+    K = px / w,
+    out = new Uint8Array(cv.width * cv.height * 4);
   // every stroke of a letter is kept as its own shape, so where they overlap they simply add up
-  const strokes = {}, cut = g => strokes[g] ||= (() => { const l = []; let p; const t = {}; for (const k of ['moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo']) t[k] = (...v) => { if (k === 'moveTo') p = new Path2D(); p[k](...v); }; t.closePath = () => { p.closePath(); l.push(p); }; l.wide = INK[g](t); return l; })();
-  const unit = lines[0].cap * K / 100, pen = (dx, fat) => { for (const L of lines) { const sy = L.cap / 100 * K; let wide = 0; const at = []; [...L.text].forEach((g, i) => { if (g === ' ') { wide += 40; return; } wide += NEAR[(L.text[i - 1] || '') + g] || 0; at.push([g, wide]); wide += cut(g).wide; }); const sx = L.wide * K / wide; for (const [g, X] of at) { const m = new DOMMatrix([sx, 0, 0, -sy, L.x * K + X * sx + dx, cv.height - L.y * K + dx]), q = new Path2D(); for (const p of cut(g)) q.addPath(p, m); for (const p of cut(g)) { const o = new Path2D(); o.addPath(p, m); c.fill(o); if (fat) { c.lineWidth = fat; c.lineJoin = 'round'; c.stroke(o); } } } } };
-  const spread = (o, k, r, from = k) => { const W = cv.width, H = cv.height, a = new Float32Array(W * H), b = new Float32Array(W * H); for (let i = 0; i < a.length; i++) a[i] = o[i * 4 + from]; for (let n = 0; n < 2; n++) { for (let y = 0; y < H; y++) { let s = 0; for (let x = -r; x < W; x++) { if (x + r < W) s += a[y * W + x + r]; if (x - r - 1 >= 0) s -= a[y * W + x - r - 1]; if (x >= 0) b[y * W + x] = s / (2 * r + 1); } } for (let x = 0; x < W; x++) { let s = 0; for (let y = -r; y < H; y++) { if (y + r < H) s += b[(y + r) * W + x]; if (y - r - 1 >= 0) s -= b[(y - r - 1) * W + x]; if (y >= 0) a[y * W + x] = s / (2 * r + 1); } } } for (let i = 0; i < a.length; i++) o[i * 4 + k] = a[i]; };
-  const grab = k => { const d = c.getImageData(0, 0, cv.width, cv.height).data; for (let i = 0; i < d.length; i += 4) out[i + k] = d[i]; }, clear = () => { c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = c.strokeStyle = '#fff'; };
-  clear(); pen(0, 0); grab(0);
+  const strokes = {},
+    cut = (g) =>
+      (strokes[g] ||= (() => {
+        const l = [];
+        let p;
+        const t = {};
+        for (const k of ['moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo'])
+          t[k] = (...v) => {
+            if (k === 'moveTo') p = new Path2D();
+            p[k](...v);
+          };
+        t.closePath = () => {
+          p.closePath();
+          l.push(p);
+        };
+        l.wide = INK[g](t);
+        return l;
+      })());
+  const unit = (lines[0].cap * K) / 100,
+    pen = (dx, fat) => {
+      for (const L of lines) {
+        const sy = (L.cap / 100) * K;
+        let wide = 0;
+        const at = [];
+        [...L.text].forEach((g, i) => {
+          if (g === ' ') {
+            wide += 40;
+            return;
+          }
+          wide += NEAR[(L.text[i - 1] || '') + g] || 0;
+          at.push([g, wide]);
+          wide += cut(g).wide;
+        });
+        const sx = (L.wide * K) / wide;
+        for (const [g, X] of at) {
+          const m = new DOMMatrix([sx, 0, 0, -sy, L.x * K + X * sx + dx, cv.height - L.y * K + dx]),
+            q = new Path2D();
+          for (const p of cut(g)) q.addPath(p, m);
+          for (const p of cut(g)) {
+            const o = new Path2D();
+            o.addPath(p, m);
+            c.fill(o);
+            if (fat) {
+              c.lineWidth = fat;
+              c.lineJoin = 'round';
+              c.stroke(o);
+            }
+          }
+        }
+      }
+    };
+  const spread = (o, k, r, from = k) => {
+    const W = cv.width,
+      H = cv.height,
+      a = new Float32Array(W * H),
+      b = new Float32Array(W * H);
+    for (let i = 0; i < a.length; i++) a[i] = o[i * 4 + from];
+    for (let n = 0; n < 2; n++) {
+      for (let y = 0; y < H; y++) {
+        let s = 0;
+        for (let x = -r; x < W; x++) {
+          if (x + r < W) s += a[y * W + x + r];
+          if (x - r - 1 >= 0) s -= a[y * W + x - r - 1];
+          if (x >= 0) b[y * W + x] = s / (2 * r + 1);
+        }
+      }
+      for (let x = 0; x < W; x++) {
+        let s = 0;
+        for (let y = -r; y < H; y++) {
+          if (y + r < H) s += b[(y + r) * W + x];
+          if (y - r - 1 >= 0) s -= b[(y - r - 1) * W + x];
+          if (y >= 0) a[y * W + x] = s / (2 * r + 1);
+        }
+      }
+    }
+    for (let i = 0; i < a.length; i++) o[i * 4 + k] = a[i];
+  };
+  const grab = (k) => {
+      const d = c.getImageData(0, 0, cv.width, cv.height).data;
+      for (let i = 0; i < d.length; i += 4) out[i + k] = d[i];
+    },
+    clear = () => {
+      c.fillStyle = '#000';
+      c.fillRect(0, 0, cv.width, cv.height);
+      c.fillStyle = c.strokeStyle = '#fff';
+    };
+  clear();
+  pen(0, 0);
+  grab(0);
   spread(out, 1, Math.max(2, Math.round(unit * 3.2)), 0);
-  clear(); pen(0, unit * 1.9); grab(2); clear(); pen(0, unit * 15); grab(3); spread(out, 3, Math.round(unit * 5));
-  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); const row = cv.width * 4, up = new Uint8Array(out.length); for (let y = 0; y < cv.height; y++) up.set(out.subarray(y * row, y * row + row), (cv.height - 1 - y) * row); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cv.width, cv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, up); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t;
+  clear();
+  pen(0, unit * 1.9);
+  grab(2);
+  clear();
+  pen(0, unit * 15);
+  grab(3);
+  spread(out, 3, Math.round(unit * 5));
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  const row = cv.width * 4,
+    up = new Uint8Array(out.length);
+  for (let y = 0; y < cv.height; y++) up.set(out.subarray(y * row, y * row + row), (cv.height - 1 - y) * row);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cv.width, cv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, up);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
 }
 export const PANE_V = `uniform mat4 uVP; uniform vec4 uPane; out vec3 vP; out vec2 vU; void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1); vU = p; vP = vec3(uPane.xy + p * uPane.zw, 0.); gl_Position = uVP * vec4(vP, 1.); }`;
 // breath grows and fades; a pressed nose stays
@@ -58,9 +255,86 @@ export const CASE_F = `in vec3 vP, vN, vU; in vec4 vC; flat in int vK; out vec4 
 // the frame: a rounded lip at the glass, a hollow, a broad band with screws, and the velvet we stand on
 import { Mason, M } from './mason.js';
 export function frame_(hx, hy, cy, lo, phone) {
-  const b = new Mason(), x = hx * (phone ? .975 : .984), hi = cy + hy * 1.15, k = phone ? .8 : 1, br = [.80, .50, .185], P = [[0, -.02, .3], [0, .004, .5], [.003, .010, 1], [.008, .013, 1], [.013, .010, .8], [.015, .004, .25], [.018, .004, .3], [.020, .012, .9], [.024, .020, 1], [.034, .024, 1], [.050, .0245, 1], [.066, .024, 1], [.070, .019, 1], [.073, .008, .5], [.30, .004, .4]].map(([a, h, o]) => [a * k, h, o]), up = [0, 0, 1]; b.as(M.gilt, br, .8);
-  const side = (a, c, out) => b.run(P, Array.from({ length: 13 }, (_, i) => ({ p: a.map((v, j) => v + (c[j] - v) * i / 12), out, up, u: i }))); side([-x, hi, 0], [-x, lo, 0], [-1, 0, 0]); side([x, lo, 0], [x, hi, 0], [1, 0, 0]);
-  { const l = [-x - .35, lo, .0005], r = [x + .35, lo, .0005]; side(l, r, [0, -1, 0]); } const screw = (X, Y) => b.lathe([[.0052 * k, 0, .6], [.0050 * k, .0016, 1], [.0030 * k, .0026, 1], [.0001, .0028, 1]].map(q => q), { x: 0, y: 0, z: 0, seg: 14 });
-  for (const s of [-1, 1]) for (const [X, Y] of [[s * (x + .050 * k), lo + .12], [s * (x + .050 * k), cy + hy * .55], [s * x * .97, lo - .050 * k], [s * x * .33, lo - .050 * k]]) { const n = b.v.length / 14; screw(); for (let i = n; i < b.v.length / 14; i++) { const o = i * 14, [px, py, pz, nx, ny, nz] = b.v.slice(o, o + 6); b.v[o] = X + px; b.v[o + 1] = Y - pz; b.v[o + 2] = .0245 + py; b.v[o + 3] = nx; b.v[o + 4] = -nz; b.v[o + 5] = ny; } }
-  const y = lo - .073 * k; b.as(M.velvet, [.075, .010, .013], .02).face([[-3, y, .008], [3, y, .008], [3, y - .16, 1.35], [-3, y - .16, 1.35]], { n: [0, 1, 0], ao: [.35, .35, 1, 1] }); return b.done();
+  const b = new Mason(),
+    x = hx * (phone ? 0.975 : 0.984),
+    hi = cy + hy * 1.15,
+    k = phone ? 0.8 : 1,
+    br = [0.8, 0.5, 0.185],
+    P = [
+      [0, -0.02, 0.3],
+      [0, 0.004, 0.5],
+      [0.003, 0.01, 1],
+      [0.008, 0.013, 1],
+      [0.013, 0.01, 0.8],
+      [0.015, 0.004, 0.25],
+      [0.018, 0.004, 0.3],
+      [0.02, 0.012, 0.9],
+      [0.024, 0.02, 1],
+      [0.034, 0.024, 1],
+      [0.05, 0.0245, 1],
+      [0.066, 0.024, 1],
+      [0.07, 0.019, 1],
+      [0.073, 0.008, 0.5],
+      [0.3, 0.004, 0.4],
+    ].map(([a, h, o]) => [a * k, h, o]),
+    up = [0, 0, 1];
+  b.as(M.gilt, br, 0.8);
+  const side = (a, c, out) =>
+    b.run(
+      P,
+      Array.from({ length: 13 }, (_, i) => ({
+        p: a.map((v, j) => v + ((c[j] - v) * i) / 12),
+        out,
+        up,
+        u: i,
+      })),
+    );
+  side([-x, hi, 0], [-x, lo, 0], [-1, 0, 0]);
+  side([x, lo, 0], [x, hi, 0], [1, 0, 0]);
+  {
+    const l = [-x - 0.35, lo, 0.0005],
+      r = [x + 0.35, lo, 0.0005];
+    side(l, r, [0, -1, 0]);
+  }
+  const screw = (X, Y) =>
+    b.lathe(
+      [
+        [0.0052 * k, 0, 0.6],
+        [0.005 * k, 0.0016, 1],
+        [0.003 * k, 0.0026, 1],
+        [0.0001, 0.0028, 1],
+      ].map((q) => q),
+      { x: 0, y: 0, z: 0, seg: 14 },
+    );
+  for (const s of [-1, 1])
+    for (const [X, Y] of [
+      [s * (x + 0.05 * k), lo + 0.12],
+      [s * (x + 0.05 * k), cy + hy * 0.55],
+      [s * x * 0.97, lo - 0.05 * k],
+      [s * x * 0.33, lo - 0.05 * k],
+    ]) {
+      const n = b.v.length / 14;
+      screw();
+      for (let i = n; i < b.v.length / 14; i++) {
+        const o = i * 14,
+          [px, py, pz, nx, ny, nz] = b.v.slice(o, o + 6);
+        b.v[o] = X + px;
+        b.v[o + 1] = Y - pz;
+        b.v[o + 2] = 0.0245 + py;
+        b.v[o + 3] = nx;
+        b.v[o + 4] = -nz;
+        b.v[o + 5] = ny;
+      }
+    }
+  const y = lo - 0.073 * k;
+  b.as(M.velvet, [0.075, 0.01, 0.013], 0.02).face(
+    [
+      [-3, y, 0.008],
+      [3, y, 0.008],
+      [3, y - 0.16, 1.35],
+      [-3, y - 0.16, 1.35],
+    ],
+    { n: [0, 1, 0], ao: [0.35, 0.35, 1, 1] },
+  );
+  return b.done();
 }

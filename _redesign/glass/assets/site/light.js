@@ -2,9 +2,10 @@
 // we walk back towards the sun, see where that line crosses the window, and take the colour of the glass there.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';
-import { V } from './kit/geo.js';
 
-export const NOISE = GLSL.NOISE + `
+export const NOISE =
+  GLSL.NOISE +
+  `
 uniform float uT;
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1)),f.x),f.y);}
 float f2(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}`;
@@ -35,22 +36,111 @@ return alb*(D*mix(1.,o,.4)+A*o)+R*o;}`;
 
 export class Light {
   constructor(look, win) {
-    this.look = look; const v3 = (a = 0, b = 0, c = 0) => ({ value: new T.Vector3(a, b, c) }), list = n => ({ value: Array.from({ length: n }, () => new T.Vector3()) }); this.res = win.tall ? 640 : 1024; const w = this.res, h = Math.round(w * win.H / win.W);
-    this.win = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter }); this.sh = new T.WebGLRenderTarget(1024, 1024, { depthTexture: new T.DepthTexture(1024, 1024, T.UnsignedIntType) }); this.sh.depthTexture.minFilter = this.sh.depthTexture.magFilter = T.NearestFilter;
-    this.u = { uWin: { value: this.win.texture }, uSh: { value: this.sh.depthTexture }, uWR: { value: new T.Vector4(win.W / 2, win.H, win.sill, w / win.W) }, uS: v3(0, .7, -.7), uS2: v3(.5, .5, -.7), uSC: v3(4, 4, 4), uSC2: v3(), uAmb: list(6), uAmbP: list(6), uPool: v3(0, 0, 4), uPoolC: v3(), uCan: list(4), uCanC: v3(), uFill: v3(), uWinL: v3(1, 1, 1), uShM: { value: new T.Matrix4() }, uZen: v3(.3, .5, .9), uHor: v3(.9, .95, 1), uDisc: v3(8, 7, 6), uLand: v3(.1, .15, .08), uWx: { value: new T.Vector4() }, uT: { value: 0 }, uFlash: { value: 0 }, uStar: { value: 0 }, uDust: { value: 1 }, uCamP: v3() };
-    this.cam = new T.OrthographicCamera(-9, 9, 9, -9, 1, 46); this.black = new T.MeshBasicMaterial({ side: T.DoubleSide }); this.black.colorWrite = false;
+    this.look = look;
+    const v3 = (a = 0, b = 0, c = 0) => ({ value: new T.Vector3(a, b, c) }),
+      list = (n) => ({ value: Array.from({ length: n }, () => new T.Vector3()) });
+    this.res = win.tall ? 640 : 1024;
+    const w = this.res,
+      h = Math.round((w * win.H) / win.W);
+    this.win = new T.WebGLRenderTarget(w, h, {
+      type: T.HalfFloatType,
+      depthBuffer: false,
+      generateMipmaps: true,
+      minFilter: T.LinearMipmapLinearFilter,
+      magFilter: T.LinearFilter,
+    });
+    this.sh = new T.WebGLRenderTarget(1024, 1024, {
+      depthTexture: new T.DepthTexture(1024, 1024, T.UnsignedIntType),
+    });
+    this.sh.depthTexture.minFilter = this.sh.depthTexture.magFilter = T.NearestFilter;
+    this.u = {
+      uWin: { value: this.win.texture },
+      uSh: { value: this.sh.depthTexture },
+      uWR: { value: new T.Vector4(win.W / 2, win.H, win.sill, w / win.W) },
+      uS: v3(0, 0.7, -0.7),
+      uS2: v3(0.5, 0.5, -0.7),
+      uSC: v3(4, 4, 4),
+      uSC2: v3(),
+      uAmb: list(6),
+      uAmbP: list(6),
+      uPool: v3(0, 0, 4),
+      uPoolC: v3(),
+      uCan: list(4),
+      uCanC: v3(),
+      uFill: v3(),
+      uWinL: v3(1, 1, 1),
+      uShM: { value: new T.Matrix4() },
+      uZen: v3(0.3, 0.5, 0.9),
+      uHor: v3(0.9, 0.95, 1),
+      uDisc: v3(8, 7, 6),
+      uLand: v3(0.1, 0.15, 0.08),
+      uWx: { value: new T.Vector4() },
+      uT: { value: 0 },
+      uFlash: { value: 0 },
+      uStar: { value: 0 },
+      uDust: { value: 1 },
+      uCamP: v3(),
+    };
+    this.cam = new T.OrthographicCamera(-9, 9, 9, -9, 1, 46);
+    this.black = new T.MeshBasicMaterial({ side: T.DoubleSide });
+    this.black.colorWrite = false;
     // shafts: walk each line of sight through the dusty air and add up the light met on the way
-    const U = look.U; look.mRays = look.mat(NOISE + 'uniform vec3 uS,uWinL;' + LIGHT + `uniform sampler2D tD;uniform mat4 uInv,uCam;uniform float uDust;uniform vec4 uWx;void main(){vec4 a=uInv*vec4(vec3(vUv,texture2D(tD,vUv).x)*2.-1.,1.);vec3 e=(uCam*vec4(a.xyz/a.w,1.)).xyz,o=uCam[3].xyz;vec3 d=e-o;float L=length(d);d/=L;L=min(L,40.);if(d.z<0.)L=min(L,(o.z-.02)/-d.z);float t0=max(0.,(o.z-13.)/max(-d.z,.01));float n=${win.tall ? '22.' : '28.'},st=max(L-t0,0.)/n,j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.0058)))+uT*.37);vec3 s=vec3(0.);float mu=max(dot(d,uS),0.),ph=.35+1.5*pow(mu,3.)+2.2*pow(mu,24.);for(float i=0.;i<n;i++){vec3 p=o+d*(t0+(i+j)*st);if(p.y<0.||p.z<.02)continue;float k=.55+.9*n2(p.xy*.8+vec2(p.z*.7,uT*.05))*n2(p.zy*1.7+vec2(uT*.04,-uT*.03));s+=beam(p,uS,.5)*shade(p)*k*exp(-p.y*.05);
-if(uSC2.r>0.)s+=beam(p,uS2,2.)*uSC2/max(uSC.g,.05)*.4;}vec3 g=vec3(0.);for(int i=0;i<4;i++){vec3 q=uCan[i]-o;float b=clamp(dot(q,d),0.,L);g+=uCanC*.012/(dot(q-d*b,q-d*b)+.02);}s=max(vec3(0.),mix(vec3(dot(s,vec3(.3,.55,.15))),s,1.9))*mix(.42,1.,smoothstep(.0,.35,e.z));gl_FragColor=vec4(s*st*uSC*ph*uDust+g,1.);}`, { ...this.u, tD: U.tD, uInv: U.uInv, uCam: U.uCam });
+    const U = look.U;
+    look.mRays = look.mat(
+      NOISE +
+        'uniform vec3 uS,uWinL;' +
+        LIGHT +
+        `uniform sampler2D tD;uniform mat4 uInv,uCam;uniform float uDust;uniform vec4 uWx;void main(){vec4 a=uInv*vec4(vec3(vUv,texture2D(tD,vUv).x)*2.-1.,1.);vec3 e=(uCam*vec4(a.xyz/a.w,1.)).xyz,o=uCam[3].xyz;vec3 d=e-o;float L=length(d);d/=L;L=min(L,40.);if(d.z<0.)L=min(L,(o.z-.02)/-d.z);float t0=max(0.,(o.z-13.)/max(-d.z,.01));float n=${win.tall ? '22.' : '28.'},st=max(L-t0,0.)/n,j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.0058)))+uT*.37);vec3 s=vec3(0.);float mu=max(dot(d,uS),0.),ph=.35+1.5*pow(mu,3.)+2.2*pow(mu,24.);for(float i=0.;i<n;i++){vec3 p=o+d*(t0+(i+j)*st);if(p.y<0.||p.z<.02)continue;float k=.55+.9*n2(p.xy*.8+vec2(p.z*.7,uT*.05))*n2(p.zy*1.7+vec2(uT*.04,-uT*.03));s+=beam(p,uS,.5)*shade(p)*k*exp(-p.y*.05);
+if(uSC2.r>0.)s+=beam(p,uS2,2.)*uSC2/max(uSC.g,.05)*.4;}vec3 g=vec3(0.);for(int i=0;i<4;i++){vec3 q=uCan[i]-o;float b=clamp(dot(q,d),0.,L);g+=uCanC*.012/(dot(q-d*b,q-d*b)+.02);}s=max(vec3(0.),mix(vec3(dot(s,vec3(.3,.55,.15))),s,1.9))*mix(.42,1.,smoothstep(.0,.35,e.z));gl_FragColor=vec4(s*st*uSC*ph*uDust+g,1.);}`,
+      { ...this.u, tD: U.tD, uInv: U.uInv, uCam: U.uCam },
+    );
   }
   // the hall's own shadows: pews, columns, candlesticks, the cat
-  shadows(scene, hide) { const { cam, u } = this, S = u.uS.value, r = this.look.r; cam.position.set(0, 2.5, 5).addScaledVector(S, 22); cam.up.set(0, 1, 0); cam.lookAt(0, 2.5, 5); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); u.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const was = hide.map(o => o.visible); hide.forEach(o => o.visible = false); scene.overrideMaterial = this.black; r.setRenderTarget(this.sh); r.clear(); r.render(scene, cam); scene.overrideMaterial = null; hide.forEach((o, i) => o.visible = was[i]); r.setRenderTarget(null); }
+  shadows(scene, hide) {
+    const { cam, u } = this,
+      S = u.uS.value,
+      r = this.look.r;
+    cam.position.set(0, 2.5, 5).addScaledVector(S, 22);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(0, 2.5, 5);
+    cam.updateMatrixWorld(true);
+    cam.updateProjectionMatrix();
+    u.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    const was = hide.map((o) => o.visible);
+    hide.forEach((o) => (o.visible = false));
+    scene.overrideMaterial = this.black;
+    r.setRenderTarget(this.sh);
+    r.clear();
+    r.render(scene, cam);
+    scene.overrideMaterial = null;
+    hide.forEach((o, i) => (o.visible = was[i]));
+    r.setRenderTarget(null);
+  }
 }
 // one shader for all that is not glass. aM: roughness, what it is made of, glow. Kinds: 0 cut stone, 1 wall in courses, 2 floor, 3 oak, 4 brass or iron, 5 wax, 6 flame, 7 plain
 export function matter(light, tiles, { extra = '', uniforms = {}, side = T.FrontSide, defines = {} } = {}) {
-  const u = { ...light.u, tSc: { value: tiles.stone.c }, tSn: { value: tiles.stone.n }, tOc: { value: tiles.oak.c }, tOn: { value: tiles.oak.n }, uWet: { value: new T.Vector4(0, 0, 0, 0) }, ...uniforms };
-  return new T.ShaderMaterial({ side, uniforms: u, defines, vertexColors: true, vertexShader: 'attribute vec3 aM;varying vec3 vP,vN,vC,vM,vO;void main(){vec4 w=vec4(position,1.);vec3 n=normal;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;n=mat3(instanceMatrix)*n;\n#endif\nw=modelMatrix*w;vO=position;vP=w.xyz;vN=normalize(mat3(modelMatrix)*n);vC=color;vM=aM;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader: NOISE + 'varying vec3 vP,vN,vC,vM,vO;uniform vec3 uS,uWinL,uCamP;uniform sampler2D tSc,tSn,tOc,tOn;uniform vec4 uWet;' + LIGHT + LIT + `
+  const u = {
+    ...light.u,
+    tSc: { value: tiles.stone.c },
+    tSn: { value: tiles.stone.n },
+    tOc: { value: tiles.oak.c },
+    tOn: { value: tiles.oak.n },
+    uWet: { value: new T.Vector4(0, 0, 0, 0) },
+    ...uniforms,
+  };
+  return new T.ShaderMaterial({
+    side,
+    uniforms: u,
+    defines,
+    vertexColors: true,
+    vertexShader:
+      'attribute vec3 aM;varying vec3 vP,vN,vC,vM,vO;void main(){vec4 w=vec4(position,1.);vec3 n=normal;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;n=mat3(instanceMatrix)*n;\n#endif\nw=modelMatrix*w;vO=position;vP=w.xyz;vN=normalize(mat3(modelMatrix)*n);vC=color;vM=aM;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:
+      NOISE +
+      'varying vec3 vP,vN,vC,vM,vO;uniform vec3 uS,uWinL,uCamP;uniform sampler2D tSc,tSn,tOc,tOn;uniform vec4 uWet;' +
+      LIGHT +
+      LIT +
+      `
 void grain(sampler2D C,sampler2D N,vec3 p,vec3 g,float s,float b,out vec3 c,out vec3 n,out float o,out float h){vec3 w=pow(abs(g),vec3(6.));w/=w.x+w.y+w.z;vec4 x=texture2D(C,p.zy*s),y=texture2D(C,p.xz*s+.3),z=texture2D(C,p.xy*s+.6),a=texture2D(N,p.zy*s),d=texture2D(N,p.xz*s+.3),e=texture2D(N,p.xy*s+.6);c=x.rgb*x.rgb*w.x+y.rgb*y.rgb*w.y+z.rgb*z.rgb*w.z;vec3 t=vec3(0.,a.y*2.-1.,a.x*2.-1.)*w.x+vec3(d.x*2.-1.,0.,d.y*2.-1.)*w.y+vec3(e.x*2.-1.,e.y*2.-1.,0.)*w.z;n=normalize(g+t*b);o=a.z*w.x+d.z*w.y+e.z*w.z;h=a.w*w.x+d.w*w.y+e.w*w.z;}
 // joints between blocks: how deep, which block, and which way the edge leans
 float joint(vec2 q,vec2 s,float gap,out vec2 id,out vec2 lean){float r=floor(q.y/s.y);q.x+=mod(r,2.)*s.x*.5+h11(r)*.3;id=vec2(floor(q.x/s.x),r);vec2 f=vec2(fract(q.x/s.x)*s.x,fract(q.y/s.y)*s.y);vec2 a=min(f,s-f);lean=vec2(a.x<gap*2.?sign(f.x-s.x*.5)*smoothstep(gap*2.,gap*.5,a.x):0.,a.y<gap*2.?sign(f.y-s.y*.5)*smoothstep(gap*2.,gap*.5,a.y):0.);return smoothstep(gap,gap*.35,min(a.x,a.y));}
@@ -61,6 +151,7 @@ else if(k<3.5){grain(tOc,tOn,vP.zxy*vec3(1.,1.,1.),g.zxy,.7,.5,c,n,o,h);n=n.yzx;
 else{c=vC;n=g;sh=k<4.5?3.:.3;}
 if(k>4.5&&k<5.5)gl+=c*uCanC*.05*smoothstep(-.35,.0,vO.y);if(k>5.5&&k<6.5){float y=clamp(vO.y*3.2+.5,0.,1.);gl=mix(vec3(.25,.45,1.2),vec3(2.6,1.35,.34),smoothstep(0.,.35,y))*uCanC*1.1*(1.05-y*.5);c=vec3(0.);}
 ${extra}
-gl_FragColor=vec4(lit(vP+g*.004,n,v,c,r,sh,o)+gl,1.);}` });
+gl_FragColor=vec4(lit(vP+g*.004,n,v,c,r,sh,o)+gl,1.);}`,
+  });
 }
 export { LIT };

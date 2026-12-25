@@ -1,7 +1,24 @@
 // The animals. Every one is a flat shape worked out as distances (white, black outline), given a place, an axis and a side, so it can stand, bank, flap or lie down. Being distances, they go soft out of focus the way a long lens does it.
 import { gl, Program, Sheet } from './gl.js';
 import { VIEW } from './shore.js';
-export const KIND = { arrow: 0, hand: 1, beam: 2, star: 3, cross: 4, wait: 5, glass: 6, post: 7, no: 8, egg: 9, bomb: 10, stretch: 11, dot: 12, track: 13, weed: 14, burst: 15 };
+export const KIND = {
+  arrow: 0,
+  hand: 1,
+  beam: 2,
+  star: 3,
+  cross: 4,
+  wait: 5,
+  glass: 6,
+  post: 7,
+  no: 8,
+  egg: 9,
+  bomb: 10,
+  stretch: 11,
+  dot: 12,
+  track: 13,
+  weed: 14,
+  burst: 15,
+};
 const SIZE = 20;
 const VS = `in vec4 aA, aB, aC, aD, aE; out vec2 vP; out vec3 vW; flat out vec4 vD, vE; flat out float vK, vPx; out float vLit; out vec2 vS; flat out vec2 vFace; ${VIEW}
 uniform vec4 uSunDir; uniform float uPass; uniform vec2 uFocus;
@@ -17,7 +34,9 @@ void main(){ int v = gl_VertexID, half_ = v / 6; vec2 c = vec2[6](vec2(0, 0), ve
 export const SHAPES = `float cap(vec2 p, vec2 a, vec2 b, float r){ vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / max(dot(d, d), 1e-6), 0., 1.)) - r; } float bx(vec2 p, vec2 c, vec2 h, float r){ p = abs(p - c) - h + r; return length(max(p, 0.)) + min(max(p.x, p.y), 0.) - r; } float seg(vec2 p, vec2 a, vec2 b){ return cap(p, a, b, 0.); } float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
 float arrow(vec2 p){ p.x = abs(p.x); vec2 T = vec2(0., 1.), B = vec2(.307, .262), N = vec2(.066, .362), E = vec2(.066, 0.); float d = min(min(seg(p, T, B), seg(p, B, N)), min(seg(p, N, E), seg(p, E, vec2(0.)))); float up = 1. - p.x * (.738 / .307), lo = p.x > .066 ? .362 - (p.x - .066) * (.100 / .241) : 0.; return (p.y < up && p.y > lo && p.x < .307) ? -d : d; }
 float tri(vec2 p, vec2 tip, vec2 dir, float l, float w){ vec2 q = tip - p; float a = dot(q, dir), b = abs(dot(q, vec2(-dir.y, dir.x))); return max(a - l, (b - a * w / l) * l / length(vec2(l, w))); }`;
-const FS = (glass) => `in vec2 vP; in vec3 vW; flat in vec4 vD, vE; flat in float vK, vPx; in float vLit; in vec2 vS; flat in vec2 vFace; out vec4 oC; ${VIEW}${SHAPES}
+const FS = (
+  glass,
+) => `in vec2 vP; in vec3 vW; flat in vec4 vD, vE; flat in float vK, vPx; in float vLit; in vec2 vS; flat in vec2 vFace; out vec4 oC; ${VIEW}${SHAPES}
 uniform vec3 uMid, uHor, uSun, uTop; uniform float uPass; uniform sampler2D uGlyph; uniform vec4 uInk; ${glass ? 'uniform sampler2D uSee;' : ''}
 void main(){ if (vW.y < (vK == 10. && uPass < .5 ? -1.4 : -.012) && vK != 3. && vK != 13.) discard; if (uPass < .5 && vK == 6. && ${glass ? 'false' : 'true'}) discard; int k = int(vK + .5); vec2 p = vP; float fw = length(vec2(length(dFdx(p)), length(dFdy(p)))) * .7071, e = fw * vPx, t = max(.052, min(.076, fw * .9)), A = vE.x; vec3 col = vec3(0.); float cov = 0., white = 0., soft_ = 0.; vec3 base = vec3(.93, .935, .93); float inner = 0.;
   float d = 1e3;
@@ -52,15 +71,159 @@ void main(){ if (vW.y < (vK == 10. && uPass < .5 ? -1.4 : -.012) && vK != 3. && 
   float a = cov; c = c * a; if (k == 1) { a = max(a, soft_); } else if (k == 6 || k == 10) { c += col * soft_ * (1. - a); a += soft_ * (1. - a); }
   c = haze(c / max(a, 1e-4), max(vW.z, 1.)) * a; if (uPass > .5) { c *= .86; } if (k == 10 && vW.y < .02 && uPass < .5) { float dp = clamp(-vW.y, 0., 1.4); c = mix(c * vec3(.13, .30, .30), uMid * vec3(.03, .16, .13) * a, .25 + .55 * dp); float al = smoothstep(1.25, .25, dp) * .92; oC = vec4(c, a) * al * A; oC.rgb += uHor * .35 * smoothstep(.05, .0, abs(vW.y)) * a; return; } oC = vec4(c, a) * A * smoothstep(-.012, .02, vW.y + (k == 3 || k == 13 ? 1. : 0.)); }`;
 export class Beasts {
-  constructor(max) { this.max = max; this.n = 0; this.d = new Float32Array(max * SIZE); this.o = new Float32Array(max * SIZE); this.next = new Int32Array(max); this.head = new Int32Array(512); this.all = new Program(VS, FS(false)); this.see = new Program(VS, FS(true)); this.lens = new Float32Array(40 * SIZE); this.lenses = 0; const make = n => { const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, n * SIZE * 4, gl.DYNAMIC_DRAW); for (let i = 0; i < 5; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, SIZE * 4, i * 16); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); return { vao, b }; }; this.main = make(max); this.extra = make(40); this.mirror = new Sheet('four'); this.shade = new Sheet('col'); }
-  clear() { this.n = 0; this.lenses = 0; }
+  constructor(max) {
+    this.max = max;
+    this.n = 0;
+    this.d = new Float32Array(max * SIZE);
+    this.o = new Float32Array(max * SIZE);
+    this.next = new Int32Array(max);
+    this.head = new Int32Array(512);
+    this.all = new Program(VS, FS(false));
+    this.see = new Program(VS, FS(true));
+    this.lens = new Float32Array(40 * SIZE);
+    this.lenses = 0;
+    const make = (n) => {
+      const vao = gl.createVertexArray(),
+        b = gl.createBuffer();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, n * SIZE * 4, gl.DYNAMIC_DRAW);
+      for (let i = 0; i < 5; i++) {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, 4, gl.FLOAT, false, SIZE * 4, i * 16);
+        gl.vertexAttribDivisor(i, 1);
+      }
+      gl.bindVertexArray(null);
+      return { vao, b };
+    };
+    this.main = make(max);
+    this.extra = make(40);
+    this.mirror = new Sheet('four');
+    this.shade = new Sheet('col');
+  }
+  clear() {
+    this.n = 0;
+    this.lenses = 0;
+  }
   // place, size, axis, fold, side, kind, four numbers of its own, how solid
-  put(x, y, z, size, fx, fy, fz, fold, sx, sy, sz, kind, a = 0, b = 0, c = 0, d = 0, solid = 1, seed = 0, e = 0, f = 0) { const glass = kind === 6; if (glass) { if (this.lenses >= 40) return; } if (this.n >= this.max) return; const w = D => { const D_ = D === this.lens ? this.lenses : this.n; let i = D_ * SIZE; D[i++] = x; D[i++] = y; D[i++] = z; D[i++] = size; D[i++] = fx; D[i++] = fy; D[i++] = fz; D[i++] = fold; D[i++] = sx; D[i++] = sy; D[i++] = sz; D[i++] = kind; D[i++] = a; D[i++] = b; D[i++] = c; D[i++] = d; D[i++] = solid; D[i++] = seed; D[i++] = e; D[i] = f; }; w(this.d); this.n++; if (glass) { w(this.lens); this.lenses++; } }
+  put(
+    x,
+    y,
+    z,
+    size,
+    fx,
+    fy,
+    fz,
+    fold,
+    sx,
+    sy,
+    sz,
+    kind,
+    a = 0,
+    b = 0,
+    c = 0,
+    d = 0,
+    solid = 1,
+    seed = 0,
+    e = 0,
+    f = 0,
+  ) {
+    const glass = kind === 6;
+    if (glass) {
+      if (this.lenses >= 40) return;
+    }
+    if (this.n >= this.max) return;
+    const w = (D) => {
+      const D_ = D === this.lens ? this.lenses : this.n;
+      let i = D_ * SIZE;
+      D[i++] = x;
+      D[i++] = y;
+      D[i++] = z;
+      D[i++] = size;
+      D[i++] = fx;
+      D[i++] = fy;
+      D[i++] = fz;
+      D[i++] = fold;
+      D[i++] = sx;
+      D[i++] = sy;
+      D[i++] = sz;
+      D[i++] = kind;
+      D[i++] = a;
+      D[i++] = b;
+      D[i++] = c;
+      D[i++] = d;
+      D[i++] = solid;
+      D[i++] = seed;
+      D[i++] = e;
+      D[i] = f;
+    };
+    w(this.d);
+    this.n++;
+    if (glass) {
+      w(this.lens);
+      this.lenses++;
+    }
+  }
   // furthest first, by dropping them into 512 boxes
-  sort() { const { head, next, d, o, n } = this; head.fill(-1); for (let i = 0; i < n; i++) { const z = d[i * SIZE + 2], k = d[i * SIZE + 11], b = Math.max(0, Math.min(511, Math.log2(Math.max(.5, z + (k === 13 || k === 3 ? .6 : 0))) * 56 | 0)); next[i] = head[b]; head[b] = i; } let j = 0; for (let b = 511; b >= 0; b--) for (let i = head[b]; i >= 0; i = next[i]) { const s = i * SIZE, t = j++ * SIZE; for (let k = 0; k < SIZE; k++) o[t + k] = d[s + k]; } gl.bindBuffer(gl.ARRAY_BUFFER, this.main.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, o.subarray(0, n * SIZE)); }
-  size(w, h, k) { this.mirror.size(w * k, h * k); this.shade.size(w * k, h * k); }
-  go(p, u, pass, set, n) { p.use(u, { uPass: pass }); gl.bindVertexArray(set.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 12, n); }
-  before(u) { this.sort(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.mirror.begin([0, 0, 0, 0]); this.go(this.all, u, 1, this.main, this.n); this.shade.begin([0, 0, 0, 0]); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); this.go(this.all, u, 2, this.main, this.n); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.BLEND); }
-  draw(u) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.go(this.all, u, 0, this.main, this.n); gl.disable(gl.BLEND); }
-  glasses(u, see) { if (!this.lenses) return; gl.bindBuffer(gl.ARRAY_BUFFER, this.extra.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.lens.subarray(0, this.lenses * SIZE)); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.go(this.see, { ...u, uSee: see }, 0, this.extra, this.lenses); gl.disable(gl.BLEND); }
+  sort() {
+    const { head, next, d, o, n } = this;
+    head.fill(-1);
+    for (let i = 0; i < n; i++) {
+      const z = d[i * SIZE + 2],
+        k = d[i * SIZE + 11],
+        b = Math.max(
+          0,
+          Math.min(511, (Math.log2(Math.max(0.5, z + (k === 13 || k === 3 ? 0.6 : 0))) * 56) | 0),
+        );
+      next[i] = head[b];
+      head[b] = i;
+    }
+    let j = 0;
+    for (let b = 511; b >= 0; b--)
+      for (let i = head[b]; i >= 0; i = next[i]) {
+        const s = i * SIZE,
+          t = j++ * SIZE;
+        for (let k = 0; k < SIZE; k++) o[t + k] = d[s + k];
+      }
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.main.b);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, o.subarray(0, n * SIZE));
+  }
+  size(w, h, k) {
+    this.mirror.size(w * k, h * k);
+    this.shade.size(w * k, h * k);
+  }
+  go(p, u, pass, set, n) {
+    p.use(u, { uPass: pass });
+    gl.bindVertexArray(set.vao);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 12, n);
+  }
+  before(u) {
+    this.sort();
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.mirror.begin([0, 0, 0, 0]);
+    this.go(this.all, u, 1, this.main, this.n);
+    this.shade.begin([0, 0, 0, 0]);
+    gl.blendEquation(gl.MAX);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    this.go(this.all, u, 2, this.main, this.n);
+    gl.blendEquation(gl.FUNC_ADD);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.disable(gl.BLEND);
+  }
+  draw(u) {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.go(this.all, u, 0, this.main, this.n);
+    gl.disable(gl.BLEND);
+  }
+  glasses(u, see) {
+    if (!this.lenses) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.extra.b);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.lens.subarray(0, this.lenses * SIZE));
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.go(this.see, { ...u, uSee: see }, 0, this.extra, this.lenses);
+    gl.disable(gl.BLEND);
+  }
 }

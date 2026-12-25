@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#0c2418"
 og_alt: "Pranav Garg spelled in stacks of clay chips on green felt, under one low warm lamp."
+pair: 13 # which of the game’s word pairs it shows

@@ -1,19 +1,94 @@
 // What everything back here is made of. One material that knows pine, plywood, beech, paint, rope, sacking and iron, drawn by the shader from the piece's own grain.
 import * as T from './kit/three.min.js';
 
-export const KIND = { paint: 0, beech: 1, pine: 2, ply: 3, edge: 4, rope: 5, sack: 6, iron: 7, letter: 8, page: 9, ivory: 10 };
-const col = c => c.isColor ? c : new T.Color(c); let nth = 0;
+export const KIND = {
+  paint: 0,
+  beech: 1,
+  pine: 2,
+  ply: 3,
+  edge: 4,
+  rope: 5,
+  sack: 6,
+  iron: 7,
+  letter: 8,
+  page: 9,
+  ivory: 10,
+};
+const col = (c) => (c.isColor ? c : new T.Color(c));
+let nth = 0;
 // one piece of stock: colour, kind, and which way its grain runs. Do this before moving the piece into place
-export function piece(g, { c = '#fff', k = 'pine', rough = .7, metal = 0, glow = 0, dir = 'x', shift = (nth++ * .618) % 1 * 7 } = {}) {
-  const p = g.attributes.position, n = p.count, C = new Float32Array(n * 3), M = new Float32Array(n * 3), G = new Float32Array(n * 4), q = col(c), id = typeof k === 'number' ? k : KIND[k], get = { x: i => [p.getX(i), p.getY(i), p.getZ(i)], y: i => [p.getY(i), p.getX(i), p.getZ(i)], z: i => [p.getZ(i), p.getX(i), p.getY(i)] }[dir];
-  for (let i = 0; i < n; i++) { const a = get(i); C[i * 3] = q.r; C[i * 3 + 1] = q.g; C[i * 3 + 2] = q.b; M[i * 3] = rough; M[i * 3 + 1] = metal; M[i * 3 + 2] = glow; G[i * 4] = a[0] + shift; G[i * 4 + 1] = a[1]; G[i * 4 + 2] = a[2]; G[i * 4 + 3] = id; }
-  g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aM', new T.BufferAttribute(M, 3)); g.setAttribute('aG', new T.BufferAttribute(G, 4)); return g;
+export function piece(
+  g,
+  {
+    c = '#fff',
+    k = 'pine',
+    rough = 0.7,
+    metal = 0,
+    glow = 0,
+    dir = 'x',
+    shift = ((nth++ * 0.618) % 1) * 7,
+  } = {},
+) {
+  const p = g.attributes.position,
+    n = p.count,
+    C = new Float32Array(n * 3),
+    M = new Float32Array(n * 3),
+    G = new Float32Array(n * 4),
+    q = col(c),
+    id = typeof k === 'number' ? k : KIND[k],
+    get = {
+      x: (i) => [p.getX(i), p.getY(i), p.getZ(i)],
+      y: (i) => [p.getY(i), p.getX(i), p.getZ(i)],
+      z: (i) => [p.getZ(i), p.getX(i), p.getY(i)],
+    }[dir];
+  for (let i = 0; i < n; i++) {
+    const a = get(i);
+    C[i * 3] = q.r;
+    C[i * 3 + 1] = q.g;
+    C[i * 3 + 2] = q.b;
+    M[i * 3] = rough;
+    M[i * 3 + 1] = metal;
+    M[i * 3 + 2] = glow;
+    G[i * 4] = a[0] + shift;
+    G[i * 4 + 1] = a[1];
+    G[i * 4 + 2] = a[2];
+    G[i * 4 + 3] = id;
+  }
+  g.setAttribute('color', new T.BufferAttribute(C, 3));
+  g.setAttribute('aM', new T.BufferAttribute(M, 3));
+  g.setAttribute('aG', new T.BufferAttribute(G, 4));
+  return g;
 }
 export function join(list) {
-  list = list.flat(9).filter(Boolean); const W = { position: 3, normal: 3, uv: 2, color: 3, aM: 3, aG: 4 }; let nv = 0, ni = 0; for (const g of list) { if (!g.index) { const n = g.attributes.position.count, i = new Uint32Array(n); for (let k = 0; k < n; k++) i[k] = k; g.setIndex(new T.BufferAttribute(i, 1)); } nv += g.attributes.position.count; ni += g.index.count; }
-  const out = new T.BufferGeometry(), I = new Uint32Array(ni); for (const k in W) out.setAttribute(k, new T.BufferAttribute(new Float32Array(nv * W[k]), W[k])); let v = 0, o = 0;
-  for (const g of list) { for (const k in W) if (g.attributes[k]) out.attributes[k].array.set(g.attributes[k].array, v * W[k]); const x = g.index.array; for (let i = 0; i < x.length; i++) I[o + i] = x[i] + v; o += x.length; v += g.attributes.position.count; g.dispose(); }
-  out.setIndex(new T.BufferAttribute(I, 1)); return out;
+  list = list.flat(9).filter(Boolean);
+  const W = { position: 3, normal: 3, uv: 2, color: 3, aM: 3, aG: 4 };
+  let nv = 0,
+    ni = 0;
+  for (const g of list) {
+    if (!g.index) {
+      const n = g.attributes.position.count,
+        i = new Uint32Array(n);
+      for (let k = 0; k < n; k++) i[k] = k;
+      g.setIndex(new T.BufferAttribute(i, 1));
+    }
+    nv += g.attributes.position.count;
+    ni += g.index.count;
+  }
+  const out = new T.BufferGeometry(),
+    I = new Uint32Array(ni);
+  for (const k in W) out.setAttribute(k, new T.BufferAttribute(new Float32Array(nv * W[k]), W[k]));
+  let v = 0,
+    o = 0;
+  for (const g of list) {
+    for (const k in W) if (g.attributes[k]) out.attributes[k].array.set(g.attributes[k].array, v * W[k]);
+    const x = g.index.array;
+    for (let i = 0; i < x.length; i++) I[o + i] = x[i] + v;
+    o += x.length;
+    v += g.attributes.position.count;
+    g.dispose();
+  }
+  out.setIndex(new T.BufferAttribute(I, 1));
+  return out;
 }
 
 export const NOISE = `float hh(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -39,22 +114,77 @@ if(kind<7.5){float b=vn(vec3(g.x*2.,g.yz*110.)),r=smoothstep(.55,.8,fb(g*4.+s*9.
 if(kind<8.5){vec3 c=pine(g,s,8.,vec3(.84,.62,.37),vec3(.62,.37,.17));float z=uv.y-.03*vn(vec3(uv.x*7.,s*9.,1.))-.05*smoothstep(.62,.9,vn(vec3(uv.x*2.6,s*5.,3.)));c=mix(c,vec3(.8,.58,.345),.42);float k=smoothstep(.3,.27,z*.9+.06*vn(vec3(uv.x*1.3,s,7.)));rough=mix(rough,.42,k);hgt*=1.-k;return mix(c,vec3(.006,.006,.007),k);}
 return tone;}`;
 /* The material. "frag" may change c (linear colour), rough, metal and glowC; vO is the piece in its own space */
-export function stock({ coat = 0, side = T.FrontSide, vhead = '', vert = '', head = '', frag = '', end = '', uniforms = {}, key = '', inst = false, bump = 1 } = {}) {
-  const m = new T.MeshPhysicalMaterial({ vertexColors: true, side, clearcoat: coat, clearcoatRoughness: .28, roughness: 1, metalness: 1 }); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 aM;attribute vec4 aG;${inst ? 'attribute vec4 aI;' : ''}varying vec3 vM,vO;varying vec4 vG,vI;varying vec2 vR;${vhead}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvM=aM;vG=aG;vO=position;vR=uv;vI=${inst ? 'aI' : 'vec4(0.)'};${vert}`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vM,vO;varying vec4 vG,vI;varying vec2 vR;vec3 glowC=vec3(0.);${NOISE}${STOCK}${head}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat rough=vM.x,metal=vM.y;{float kind=vG.w;${inst ? 'if(vI.x>=0.)kind=vI.x;' : ''}vec3 c=grain(diffuseColor.rgb,vG.xyz,kind,${inst ? 'vI.y' : '.37'},vR,rough,metal);glowC=c*vM.z;${frag}diffuseColor.rgb=c;}`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(rough,.06,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metal;')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 dh=clamp(vec2(dFdx(hgt),dFdy(hgt)),-.6,.6)*${(.006 * bump).toFixed(4)};vec3 r1=cross(py,normal),r2=cross(normal,px);float d=dot(px,r1);vec3 gr=sign(d)*(dh.x*r1+dh.y*r2);normal=normalize(abs(d)*normal-gr);}`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=glowC;').replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${end}`); };
-  m.customProgramCacheKey = () => ['stock', inst, bump, vert, frag.length, head.length, end.length, key].join(); return m;
+export function stock({
+  coat = 0,
+  side = T.FrontSide,
+  vhead = '',
+  vert = '',
+  head = '',
+  frag = '',
+  end = '',
+  uniforms = {},
+  key = '',
+  inst = false,
+  bump = 1,
+} = {}) {
+  const m = new T.MeshPhysicalMaterial({
+    vertexColors: true,
+    side,
+    clearcoat: coat,
+    clearcoatRoughness: 0.28,
+    roughness: 1,
+    metalness: 1,
+  });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>\nattribute vec3 aM;attribute vec4 aG;${inst ? 'attribute vec4 aI;' : ''}varying vec3 vM,vO;varying vec4 vG,vI;varying vec2 vR;${vhead}`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>\nvM=aM;vG=aG;vO=position;vR=uv;vI=${inst ? 'aI' : 'vec4(0.)'};${vert}`,
+      );
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>\nvarying vec3 vM,vO;varying vec4 vG,vI;varying vec2 vR;vec3 glowC=vec3(0.);${NOISE}${STOCK}${head}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>\nfloat rough=vM.x,metal=vM.y;{float kind=vG.w;${inst ? 'if(vI.x>=0.)kind=vI.x;' : ''}vec3 c=grain(diffuseColor.rgb,vG.xyz,kind,${inst ? 'vI.y' : '.37'},vR,rough,metal);glowC=c*vM.z;${frag}diffuseColor.rgb=c;}`,
+      )
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(rough,.06,1.);')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metal;')
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>\n{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 dh=clamp(vec2(dFdx(hgt),dFdy(hgt)),-.6,.6)*${(0.006 * bump).toFixed(4)};vec3 r1=cross(py,normal),r2=cross(normal,px);float d=dot(px,r1);vec3 gr=sign(d)*(dh.x*r1+dh.y*r2);normal=normalize(abs(d)*normal-gr);}`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=glowC;',
+      )
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${end}`);
+  };
+  m.customProgramCacheKey = () =>
+    ['stock', inst, bump, vert, frag.length, head.length, end.length, key].join();
+  return m;
 }
 
 /* The painted front. While keep is 1 it leaves the lens as the exact white and black of the web page, with only soft shadows on it; at 0 it is a painted board in a theatre */
 export const dim = { value: 1 };
-export const front = keep => stock({ key: 'front', uniforms: { uKeep: keep, uDim: dim }, head: 'uniform float uKeep,uDim;', frag: 'float wv=vn(vec3(vG.xy*vec2(26.,30.),1.));hgt=wv*.5;c*=1.-.05*wv*(1.-uKeep);', bump: .7, end: `float sh=1.;
+export const front = (keep) =>
+  stock({
+    key: 'front',
+    uniforms: { uKeep: keep, uDim: dim },
+    head: 'uniform float uKeep,uDim;',
+    frag: 'float wv=vn(vec3(vG.xy*vec2(26.,30.),1.));hgt=wv*.5;c*=1.-.05*wv*(1.-uKeep);',
+    bump: 0.7,
+    end: `float sh=1.;
 #if NUM_DIR_LIGHT_SHADOWS>0
 DirectionalLightShadow ds=directionalLightShadows[0];sh=0.;for(int i=0;i<4;i++){vec4 q=vDirectionalShadowCoord[0];q.xy+=(vec2(i&1,i>>1)-.5)*5./ds.shadowMapSize*q.w;sh+=.25*getShadow(directionalShadowMap[0],ds.shadowMapSize,ds.shadowIntensity,ds.shadowBias,ds.shadowRadius,q);}
 #endif
 sh=vG.w>9.5?1.:smoothstep(.0,.7,sh);
-gl_FragColor=mix(vec4(gl_FragColor.rgb,1.),vec4(vColor.rgb*mix(.68,1.,sh)*uDim,0.),uKeep);` });
+gl_FragColor=mix(vec4(gl_FragColor.rgb,1.),vec4(vColor.rgb*mix(.68,1.,sh)*uDim,0.),uKeep);`,
+  });

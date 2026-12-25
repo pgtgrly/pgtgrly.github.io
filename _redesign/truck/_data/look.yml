@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#c9141b"
 og_alt: "Driving behind a painted goods truck. Its back is covered in peacocks, roses and little mirrors, and says Pranav Garg in hand-lettered signwriting."
+pair: 75 # which of the game’s word pairs it shows

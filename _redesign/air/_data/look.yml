@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#c3c9cd"
 og_alt: "Pranav Garg, seen only as heat. The letters are warm wires in still air, photographed so that the air itself shows, with plumes climbing off them."
+pair: 2 # which of the game’s word pairs it shows

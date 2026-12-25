@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#040509"
 og_alt: "Pranav Garg in giant letters of ice behind a black hole, lit from below by the glowing disc of gas around it."
+pair: 65 # which of the game’s word pairs it shows

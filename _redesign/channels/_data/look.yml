@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#0b0a10"
 og_alt: "An old television in a dark living room, a ginger cat asleep on top of it. The screen shows a station ident: PRANAV GARG in chrome letters."
+pair: 15 # which of the game’s word pairs it shows

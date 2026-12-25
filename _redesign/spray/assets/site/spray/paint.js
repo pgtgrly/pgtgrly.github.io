@@ -2,7 +2,8 @@
 import { NOISE } from './wall.js';
 const DAB = `layout(location=0) in vec4 aA; layout(location=1) in vec4 aB; layout(location=2) in vec4 aC; uniform vec2 uSize; out vec2 vP; flat out vec4 vA,vB,vC;
 void main(){ vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.,d=aA.zw-aA.xy; float l=length(d); vec2 u=l>1e-3?d/l:vec2(1.,0.),n=vec2(-u.y,u.x); float e=aB.z*.5*__GROW__+1.5; vec2 p=mix(aA.xy,aA.zw,c.x*.5+.5)+u*c.x*e+n*c.y*e; vP=p; vA=aA; vB=aB; vC=aC; gl_Position=vec4(p/uSize*2.-1.,0.,1.); }`;
-export const DAB_V = DAB.replace('__GROW__', '1.'), WIDE_V = DAB.replace('__GROW__', '1.6');
+export const DAB_V = DAB.replace('__GROW__', '1.'),
+  WIDE_V = DAB.replace('__GROW__', '1.6');
 const ALONG = `vec2 d=vA.zw-vA.xy,q=vP-vA.xy; float l=max(length(d),1e-3),s=dot(q,d)/(l*l),k=clamp(s,0.,1.); vec2 u=d/l;`;
 // aA from and to; aB start, end, width, softness; aC kind and colour. The smallest time wins, and so does the smallest minus-cover
 export const WHEN = `in vec2 vP; flat in vec4 vA,vB,vC; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;

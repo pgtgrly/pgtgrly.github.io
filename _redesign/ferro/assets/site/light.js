@@ -1,5 +1,6 @@
 // The orange sheet, the lamps over it, and the liquid lying on it.
-export const QUAD = '#version 300 es\nin vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+export const QUAD =
+  '#version 300 es\nin vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 export const HEAD = `#version 300 es
 precision highp float;precision highp sampler2D;
 #define PI 3.14159265

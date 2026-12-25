@@ -18,7 +18,7 @@ layout: null
       <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div></section>
   <section class="slab wide" data-k="studio"><h2><button type="button">{{ t.studio.name }}</button></h2>
     <div class="text"><p class="flat" aria-hidden="true"><img src="/assets/site/studio-mark.svg" alt="" width="120" height="120" loading="lazy"><b>C</b><b>A</b><b>T</b><b>E</b><b>R</b></p><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><button type="button" class="fuse" data-fuse hidden>Light the fuse</button></p>
-      <h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.line }}</p><p><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p></div></section>
+      {% if game %}<h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.url }}">{{ game.when }}</a></p>{% endif %}</div></section>
   <section class="slab" data-k="posts"><h2><button type="button">Writing</button></h2>
     <div class="text"><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
       <p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div></section>

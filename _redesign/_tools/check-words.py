@@ -6,7 +6,7 @@
 import os, re, sys, shutil, subprocess, codecs, html, tempfile
 W = os.path.abspath(sys.argv[1]); env = {**os.environ, **({'BUNDLE_GEMFILE': os.path.abspath(sys.argv[2])} if len(sys.argv) > 2 else {})}; A = tempfile.mkdtemp(prefix='words-'); O = A + '/_site'
 shutil.copytree(W, A, dirs_exist_ok=True, ignore=shutil.ignore_patterns('.jekyll-cache', '_site')); C = A + '/content'
-rot = lambda s: ''.join(codecs.encode(k, 'rot13') if k.isascii() else k for k in s) # same length and shape, no word left as it was
+rot = lambda s: ''.join(p if p[:1] == '{' and p[-1:] == '}' else codecs.encode(p, 'rot13') for p in re.split(r'(\{\w+\})', s)) # same length and shape, no word left as it was
 KEEP = ('url', 'link', 'store', 'date', 'year', 'next', 'resume')
 def line(l, inside=''):
     m = re.match(r'^(\s*(?:- )?)(\w+)(:\s+)(.*?)(\s+#.*)?$', l)

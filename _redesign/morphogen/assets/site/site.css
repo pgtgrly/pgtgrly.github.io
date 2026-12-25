@@ -1,47 +1,756 @@
 /* Flat studio walls, one colour each, and very big black type that the animals stand in front of. */
-:root { --bg: #ff4a87; --ink: #120a0c; --link: #120a0c; --tint: #ff6a9b; --line: #120a0c; --focus: #fff; --code-bg: #120a0c; --code-ink: #ffe3ec; --body: "Helvetica Neue", Helvetica, "Arial Nova", Arial, "Liberation Sans", sans-serif; --head: "Arial Black", "Helvetica Neue", Helvetica, "Arial Nova", Arial, "Liberation Sans", sans-serif; --head-w: 900; }
-.front { overflow-x: clip; background: #2146ff; position: relative; }
-/* the canvas is taller than the window, so at the foot of the page it would make the page longer, and its shadow would end above the edge */
-.rail { position: absolute; inset: 0; overflow: hidden; overflow: clip; z-index: 2; pointer-events: none; }
-.set { position: absolute; left: 0; top: 0; width: 100%; height: 128svh; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s; will-change: transform; } .lit .set { opacity: 1; }
-.onfur { cursor: grab; -webkit-user-select: none; user-select: none; }
-.wall { position: relative; background: var(--c); min-height: 100svh; padding: clamp(4rem, 9vh, 7rem) var(--gutter) 3rem; touch-action: pan-y; }
-.pink { --c: #ff4a87; min-height: max(92svh, 34rem); padding-top: 0; } .green { --c: var(--wall, #00c296); transition: background-color .9s; min-height: 118svh; } .orange { --c: #ff5a1f; --ink: #111215; color: #111215; min-height: max(100svh, 44rem); } .yellow { --c: #ffd400; --focus: #120a0c; min-height: 122svh; } .blue { --c: #2146ff; color: #fff; min-height: 112svh; }
-.front h2 { font: 900 clamp(4rem, 20.5vw, 25rem)/.76 var(--head); letter-spacing: -.075em; margin-left: -.05em; overflow-wrap: normal; } 
-.copy { position: relative; font-size: clamp(1.1rem, 1.35vw, 1.4rem); line-height: 1.36; font-weight: 500; max-width: 31rem; margin-top: clamp(2rem, 6vh, 5rem); } .copy p + p, .copy ul + p, .copy p + ul { margin-top: 1.1rem; } .lede { font-size: clamp(1.7rem, 2.9vw, 3rem); line-height: 1.04; font-weight: 700; letter-spacing: -.035em; } .copy a { font-weight: 700; } .copy a:hover, .ends a:hover, .top a:hover { text-decoration-thickness: .16em; }
-.list li + li { margin-top: .85rem; } .list span { display: block; font-size: .88em; } .says { font-size: clamp(1.25rem, 1.8vw, 1.8rem); line-height: 1.16; letter-spacing: -.02em; } .says span { font-size: 1rem; letter-spacing: 0; margin-top: .15rem; }
-.green h2 { font-size: clamp(3.2rem, 15.8vw, 20rem); }
-/* the first wall */
-.top { display: flex; gap: .3rem 2rem; padding: 1.3rem 0; font-weight: 700; } .top a { text-decoration: none; padding: .2rem 0; } .top a:hover { text-decoration: underline; } .top a:last-child { margin-left: auto; } .js .top a:last-child { margin-left: 0; }
-.bio { font-size: clamp(1.6rem, 2.75vw, 3.1rem); line-height: 1.02; font-weight: 700; letter-spacing: -.04em; max-width: 17em; margin-top: 2.2vh; } .how { margin-top: 1rem; font-weight: 500; font-size: 1.1rem; }
-.front h1 { font: 900 clamp(4rem, 17vw, 21rem)/.8 var(--head); letter-spacing: -.07em; }
-.js .front h1, .js.lit .front h1 { position: absolute; left: 0; width: 66vw; bottom: 9svh; text-align: center; font-size: clamp(3rem, 11vw, 12rem); white-space: nowrap; transition: opacity .8s; } .js.grown .front h1 { opacity: 0; }
-.green .copy, .yellow .copy { margin-left: 8vw; } .green .copy { max-width: 25rem; margin-top: 8vh; margin-left: 12vw; } .yellow .copy { max-width: 34rem; margin-top: 11vh; } .orange .copy { max-width: 26rem; }
-.chips { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } .chips .moves { width: 100%; } .chips { max-width: 19rem; } .chips button, .tiles button, .fuse, .wash { appearance: none; border: 0; font-weight: 700; font-size: 1rem; line-height: 1; padding: .8rem 1rem; border-radius: 0; } .chips button { background: var(--b); color: #120a0c; box-shadow: inset 0 0 0 2px #120a0c; } .chips button[aria-pressed=true] { background: #120a0c; color: #fff; } .chips button:nth-of-type(1) { --b: #00c296; } .chips button:nth-of-type(2) { --b: #ff8d76; } .chips button:nth-of-type(3) { --b: #62bdff; } .chips button:nth-of-type(4) { --b: #c3dc1c; } .chips button:nth-of-type(5) { --b: #ff9ccb; }
-.orange { overflow: hidden; padding-bottom: 0; --rx: 71.5%; --ry: 34svh; --r1: 28svh; --r2: 31svh; background: radial-gradient(circle at var(--rx) var(--ry), #ff5a1f 0 var(--r1), #f4f0e6 calc(var(--r1) + 1px) var(--r2), #ff5a1f calc(var(--r2) + 1px)); } .orange h2 { font-size: clamp(3.6rem, min(11.6vw, 19svh), 16rem); } .cut { display: block; } .orange > .copy { max-width: 23rem; margin-top: clamp(1.4rem, 4svh, 3rem); padding-bottom: 2rem; } .orange > .copy p + p { margin-top: .8rem; } .orange .lede { font-size: clamp(1.5rem, 2.3vw, 2.5rem); }
-/* the pool under the bomb, where the letters live */
-.pool { position: absolute; left: 36%; right: 0; bottom: 0; height: 47svh; min-height: 21rem; color: #0c1b45; --focus: #0c1b45; } .pool::before { content: ''; position: absolute; left: 50%; top: 0; width: 86vw; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: #bfe4ff; }
-.pool .copy { position: absolute; left: 11%; right: 19rem; bottom: 1.8rem; max-width: 30rem; margin: 0; font-size: clamp(1rem, 1.2vw, 1.25rem); } .front .pool h3 { font: 900 clamp(1.9rem, 3.3vw, 3.6rem)/.86 var(--head); letter-spacing: -.055em; } .pool .copy .lede { font-size: clamp(1.15rem, 1.6vw, 1.7rem); margin-top: .7rem; letter-spacing: -.03em; line-height: 1.1; } .pool .copy p + p { margin-top: .5rem; } .js .five { display: none; }
-.five { position: relative; display: flex; gap: .5rem; padding: 3rem 0 0 14%; margin: 0; } .five b { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: .8rem; background: #ffc531; box-shadow: 0 .3rem 0 #d58f00; font: 900 2.1rem/1 var(--head); } .five b:nth-child(even) { background: #fff; box-shadow: 0 .3rem 0 #9cc4e6; }
-.fuse { background: #111215; color: #f4f0e6; padding: 1rem 1.3rem; margin-right: 1rem; } .fuse:hover { background: #fff; color: #111215; } .after { min-height: 1.4em; font-weight: 700; }
-.yellow h2 { font-size: clamp(6rem, 31vw, 36rem); } .blue h2 { font-size: clamp(4rem, 17vw, 21rem); color: #fff; } .ends { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; margin-top: 1.6rem; font-size: clamp(1.4rem, 2.6vw, 2.8rem); font-weight: 700; letter-spacing: -.03em; }
-/* the dial */
-.dial { position: fixed; right: clamp(.8rem, 2vw, 1.8rem); bottom: clamp(.8rem, 2vw, 1.8rem); z-index: 5; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .8rem; background: #120a0c; color: #fff; padding: .55rem 1.1rem .55rem .55rem; border-radius: 4rem; font-weight: 700; }
-.knob { grid-row: 1 / 3; position: relative; width: 4.6rem; height: 4.6rem; border-radius: 50%; cursor: grab; touch-action: none; } .knob canvas { width: 100%; height: 100%; border-radius: 50%; display: block; background: #fff; } .knob i { position: absolute; inset: 27%; border-radius: 50%; background: #120a0c; transform: rotate(var(--a, -100deg)); transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); } .knob i::after { content: ''; position: absolute; left: 50%; top: -42%; width: .42rem; height: 78%; margin-left: -.21rem; background: #ff4a87; border-radius: 1rem; box-shadow: 0 0 0 .16rem #120a0c; }
-.dial label { align-self: end; white-space: nowrap; min-width: 7.6rem; } .dial input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; } .dial:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; } .wash { align-self: start; justify-self: start; background: none; color: #ffb6cf; padding: .45rem 0; font-size: .95rem; } .wash:hover { color: #fff; }
-.banged .wall > * { animation: jolt .7s; } @keyframes jolt { 0%, 100% { transform: none; } 15% { transform: translate(-1.4vw, .8vw) rotate(-1deg); } 40% { transform: translate(1vw, -.9vw) rotate(.8deg); } 70% { transform: translate(-.4vw, .3vw); } }
-@media (max-width: 43.7rem) {
-  .green, .orange, .yellow { min-height: 0; }   .wall { padding-top: 3.4rem; } .pink { padding-top: 0; min-height: 80svh; } .top { gap: .3rem 1rem; padding: .7rem 0; font-size: .95rem; white-space: nowrap; } .bio { font-size: 1.95rem; margin-top: .6rem; } .how { font-size: 1.02rem; margin-top: .7rem; }
-  .js .front h1, .js.lit .front h1 { width: 100%; font-size: 23vw; white-space: normal; bottom: 12svh; }
-  .front h2 { font-size: 21vw; line-height: .8; } .green h2 { font-size: 16.2vw; margin-top: 5.5rem; } .orange h2 { font-size: 17vw; } .yellow h2 { font-size: 42vw; } .blue h2 { font-size: 24vw; }
-  .green .copy,   .yellow .copy { margin-left: 0; margin-top: 3rem; } .copy { margin-top: 1.6rem; font-size: 1.08rem; } .green { padding-bottom: 15.5rem; } .orange { padding-top: 2.4rem; padding-bottom: 21rem; --rx: 77.8%; --ry: 332px; --r1: 19.2vw; --r2: 21vw; } .orange > .copy { padding-bottom: 0; margin-top: 1.1rem; max-width: 52%; } .orange > .copy .lede { font-size: 1.35rem; } .orange .go { display: grid; gap: .7rem; justify-items: start; } .pool { left: 0; height: 20.2rem; min-height: 0; } .pool::before { width: 190vw; } .pool .copy { left: var(--gutter); right: var(--gutter); bottom: 1.1rem; } .pool .copy p:last-child { padding-right: 4.4rem; } .five { padding: 2rem var(--gutter) 0; justify-content: center; } .yellow { padding-bottom: 14rem; } .says { font-size: 1.3rem; } .blue { padding-bottom: 19rem; min-height: 82svh; }
-  .dial { padding: .35rem; right: .6rem; bottom: .6rem; column-gap: 0; } .knob { width: 4.2rem; height: 4.2rem; } .dial label, .wash { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); padding: 0; }
+:root {
+  --bg: #ff4a87;
+  --ink: #120a0c;
+  --link: #120a0c;
+  --tint: #ff6a9b;
+  --line: #120a0c;
+  --focus: #fff;
+  --code-bg: #120a0c;
+  --code-ink: #ffe3ec;
+  --body: 'Helvetica Neue', Helvetica, 'Arial Nova', Arial, 'Liberation Sans', sans-serif;
+  --head: 'Arial Black', 'Helvetica Neue', Helvetica, 'Arial Nova', Arial, 'Liberation Sans', sans-serif;
+  --head-w: 900;
 }
-@media (prefers-reduced-motion: reduce) { .set, .green, .knob i { transition: none; } .how { display: none; } .front h1 { transition: none; } }
+.front {
+  overflow-x: clip;
+  background: #2146ff;
+  position: relative;
+}
+/* the canvas is taller than the window, so at the foot of the page it would make the page longer, and its shadow would end above the edge */
+.rail {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip;
+  z-index: 2;
+  pointer-events: none;
+}
+.set {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 128svh;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s;
+  will-change: transform;
+}
+.lit .set {
+  opacity: 1;
+}
+.onfur {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wall {
+  position: relative;
+  background: var(--c);
+  min-height: 100svh;
+  padding: clamp(4rem, 9vh, 7rem) var(--gutter) 3rem;
+  touch-action: pan-y;
+}
+.pink {
+  --c: #ff4a87;
+  min-height: max(92svh, 34rem);
+  padding-top: 0;
+}
+.green {
+  --c: var(--wall, #00c296);
+  transition: background-color 0.9s;
+  min-height: 118svh;
+}
+.orange {
+  --c: #ff5a1f;
+  --ink: #111215;
+  color: #111215;
+  min-height: max(100svh, 44rem);
+}
+.yellow {
+  --c: #ffd400;
+  --focus: #120a0c;
+  min-height: 122svh;
+}
+.blue {
+  --c: #2146ff;
+  color: #fff;
+  min-height: 112svh;
+}
+.front h2 {
+  font: 900 clamp(4rem, 20.5vw, 25rem)/0.76 var(--head);
+  letter-spacing: -0.075em;
+  margin-left: -0.05em;
+  overflow-wrap: normal;
+}
+.copy {
+  position: relative;
+  font-size: clamp(1.1rem, 1.35vw, 1.4rem);
+  line-height: 1.36;
+  font-weight: 500;
+  max-width: 31rem;
+  margin-top: clamp(2rem, 6vh, 5rem);
+}
+.copy p + p,
+.copy ul + p,
+.copy p + ul {
+  margin-top: 1.1rem;
+}
+.lede {
+  font-size: clamp(1.7rem, 2.9vw, 3rem);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.copy a {
+  font-weight: 700;
+}
+.copy a:hover,
+.ends a:hover,
+.top a:hover {
+  text-decoration-thickness: 0.16em;
+}
+.list li + li {
+  margin-top: 0.85rem;
+}
+.list span {
+  display: block;
+  font-size: 0.88em;
+}
+.says {
+  font-size: clamp(1.25rem, 1.8vw, 1.8rem);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+}
+.says span {
+  font-size: 1rem;
+  letter-spacing: 0;
+  margin-top: 0.15rem;
+}
+.green h2 {
+  font-size: clamp(3.2rem, 15.8vw, 20rem);
+}
+/* the first wall */
+.top {
+  display: flex;
+  gap: 0.3rem 2rem;
+  padding: 1.3rem 0;
+  font-weight: 700;
+}
+.top a {
+  text-decoration: none;
+  padding: 0.2rem 0;
+}
+.top a:hover {
+  text-decoration: underline;
+}
+.top a:last-child {
+  margin-left: auto;
+}
+.js .top a:last-child {
+  margin-left: 0;
+}
+.bio {
+  font-size: clamp(1.6rem, 2.75vw, 3.1rem);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  max-width: 17em;
+  margin-top: 2.2vh;
+}
+.how {
+  margin-top: 1rem;
+  font-weight: 500;
+  font-size: 1.1rem;
+}
+.front h1 {
+  font: 900 clamp(4rem, 17vw, 21rem)/0.8 var(--head);
+  letter-spacing: -0.07em;
+}
+.js .front h1,
+.js.lit .front h1 {
+  position: absolute;
+  left: 0;
+  width: 66vw;
+  bottom: 9svh;
+  text-align: center;
+  font-size: clamp(3rem, 11vw, 12rem);
+  white-space: nowrap;
+  transition: opacity 0.8s;
+}
+.js.grown .front h1 {
+  opacity: 0;
+}
+.green .copy,
+.yellow .copy {
+  margin-left: 8vw;
+}
+.green .copy {
+  max-width: 25rem;
+  margin-top: 8vh;
+  margin-left: 12vw;
+}
+.yellow .copy {
+  max-width: 34rem;
+  margin-top: 11vh;
+}
+.orange .copy {
+  max-width: 26rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.chips .moves {
+  width: 100%;
+}
+.chips {
+  max-width: 19rem;
+}
+.chips button,
+.tiles button,
+.fuse,
+.wash {
+  appearance: none;
+  border: 0;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.8rem 1rem;
+  border-radius: 0;
+}
+.chips button {
+  background: var(--b);
+  color: #120a0c;
+  box-shadow: inset 0 0 0 2px #120a0c;
+}
+.chips button[aria-pressed='true'] {
+  background: #120a0c;
+  color: #fff;
+}
+.chips button:nth-of-type(1) {
+  --b: #00c296;
+}
+.chips button:nth-of-type(2) {
+  --b: #ff8d76;
+}
+.chips button:nth-of-type(3) {
+  --b: #62bdff;
+}
+.chips button:nth-of-type(4) {
+  --b: #c3dc1c;
+}
+.chips button:nth-of-type(5) {
+  --b: #ff9ccb;
+}
+.orange {
+  overflow: hidden;
+  padding-bottom: 0;
+  --rx: 71.5%;
+  --ry: 34svh;
+  --r1: 28svh;
+  --r2: 31svh;
+  background: radial-gradient(
+    circle at var(--rx) var(--ry),
+    #ff5a1f 0 var(--r1),
+    #f4f0e6 calc(var(--r1) + 1px) var(--r2),
+    #ff5a1f calc(var(--r2) + 1px)
+  );
+}
+.orange h2 {
+  font-size: clamp(3.6rem, min(11.6vw, 19svh), 16rem);
+}
+.cut {
+  display: block;
+}
+.orange > .copy {
+  max-width: 23rem;
+  margin-top: clamp(1.4rem, 4svh, 3rem);
+  padding-bottom: 2rem;
+}
+.orange > .copy p + p {
+  margin-top: 0.8rem;
+}
+.orange .lede {
+  font-size: clamp(1.5rem, 2.3vw, 2.5rem);
+}
+/* the pool under the bomb, where the letters live */
+.pool {
+  position: absolute;
+  left: 36%;
+  right: 0;
+  bottom: 0;
+  height: 47svh;
+  min-height: 21rem;
+  color: #0c1b45;
+  --focus: #0c1b45;
+}
+.pool::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 86vw;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: #bfe4ff;
+}
+.pool .copy {
+  position: absolute;
+  left: 11%;
+  right: 19rem;
+  bottom: 1.8rem;
+  max-width: 30rem;
+  margin: 0;
+  font-size: clamp(1rem, 1.2vw, 1.25rem);
+}
+.front .pool h3 {
+  font: 900 clamp(1.9rem, 3.3vw, 3.6rem)/0.86 var(--head);
+  letter-spacing: -0.055em;
+}
+.pool .copy .lede {
+  font-size: clamp(1.15rem, 1.6vw, 1.7rem);
+  margin-top: 0.7rem;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.pool .copy p + p {
+  margin-top: 0.5rem;
+}
+.js .five {
+  display: none;
+}
+.five {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  padding: 3rem 0 0 14%;
+  margin: 0;
+}
+.five b {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 0.8rem;
+  background: #ffc531;
+  box-shadow: 0 0.3rem 0 #d58f00;
+  font: 900 2.1rem/1 var(--head);
+}
+.five b:nth-child(even) {
+  background: #fff;
+  box-shadow: 0 0.3rem 0 #9cc4e6;
+}
+.fuse {
+  background: #111215;
+  color: #f4f0e6;
+  padding: 1rem 1.3rem;
+  margin-right: 1rem;
+}
+.fuse:hover {
+  background: #fff;
+  color: #111215;
+}
+.after {
+  min-height: 1.4em;
+  font-weight: 700;
+}
+.yellow h2 {
+  font-size: clamp(6rem, 31vw, 36rem);
+}
+.blue h2 {
+  font-size: clamp(4rem, 17vw, 21rem);
+  color: #fff;
+}
+.ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.6rem;
+  margin-top: 1.6rem;
+  font-size: clamp(1.4rem, 2.6vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+/* the dial */
+.dial {
+  position: fixed;
+  right: clamp(0.8rem, 2vw, 1.8rem);
+  bottom: clamp(0.8rem, 2vw, 1.8rem);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.8rem;
+  background: #120a0c;
+  color: #fff;
+  padding: 0.55rem 1.1rem 0.55rem 0.55rem;
+  border-radius: 4rem;
+  font-weight: 700;
+}
+.knob {
+  grid-row: 1 / 3;
+  position: relative;
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+.knob canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  background: #fff;
+}
+.knob i {
+  position: absolute;
+  inset: 27%;
+  border-radius: 50%;
+  background: #120a0c;
+  transform: rotate(var(--a, -100deg));
+  transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.knob i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -42%;
+  width: 0.42rem;
+  height: 78%;
+  margin-left: -0.21rem;
+  background: #ff4a87;
+  border-radius: 1rem;
+  box-shadow: 0 0 0 0.16rem #120a0c;
+}
+.dial label {
+  align-self: end;
+  white-space: nowrap;
+  min-width: 7.6rem;
+}
+.dial input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+.dial:has(input:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.wash {
+  align-self: start;
+  justify-self: start;
+  background: none;
+  color: #ffb6cf;
+  padding: 0.45rem 0;
+  font-size: 0.95rem;
+}
+.wash:hover {
+  color: #fff;
+}
+.banged .wall > * {
+  animation: jolt 0.7s;
+}
+@keyframes jolt {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translate(-1.4vw, 0.8vw) rotate(-1deg);
+  }
+  40% {
+    transform: translate(1vw, -0.9vw) rotate(0.8deg);
+  }
+  70% {
+    transform: translate(-0.4vw, 0.3vw);
+  }
+}
+@media (max-width: 43.7rem) {
+  .green,
+  .orange,
+  .yellow {
+    min-height: 0;
+  }
+  .wall {
+    padding-top: 3.4rem;
+  }
+  .pink {
+    padding-top: 0;
+    min-height: 80svh;
+  }
+  .top {
+    gap: 0.3rem 1rem;
+    padding: 0.7rem 0;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .bio {
+    font-size: 1.95rem;
+    margin-top: 0.6rem;
+  }
+  .how {
+    font-size: 1.02rem;
+    margin-top: 0.7rem;
+  }
+  .js .front h1,
+  .js.lit .front h1 {
+    width: 100%;
+    font-size: 23vw;
+    white-space: normal;
+    bottom: 12svh;
+  }
+  .front h2 {
+    font-size: 21vw;
+    line-height: 0.8;
+  }
+  .green h2 {
+    font-size: 16.2vw;
+    margin-top: 5.5rem;
+  }
+  .orange h2 {
+    font-size: 17vw;
+  }
+  .yellow h2 {
+    font-size: 42vw;
+  }
+  .blue h2 {
+    font-size: 24vw;
+  }
+  .green .copy,
+  .yellow .copy {
+    margin-left: 0;
+    margin-top: 3rem;
+  }
+  .copy {
+    margin-top: 1.6rem;
+    font-size: 1.08rem;
+  }
+  .green {
+    padding-bottom: 15.5rem;
+  }
+  .orange {
+    padding-top: 2.4rem;
+    padding-bottom: 21rem;
+    --rx: 77.8%;
+    --ry: 332px;
+    --r1: 19.2vw;
+    --r2: 21vw;
+  }
+  .orange > .copy {
+    padding-bottom: 0;
+    margin-top: 1.1rem;
+    max-width: 52%;
+  }
+  .orange > .copy .lede {
+    font-size: 1.35rem;
+  }
+  .orange .go {
+    display: grid;
+    gap: 0.7rem;
+    justify-items: start;
+  }
+  .pool {
+    left: 0;
+    height: 20.2rem;
+    min-height: 0;
+  }
+  .pool::before {
+    width: 190vw;
+  }
+  .pool .copy {
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 1.1rem;
+  }
+  .pool .copy p:last-child {
+    padding-right: 4.4rem;
+  }
+  .five {
+    padding: 2rem var(--gutter) 0;
+    justify-content: center;
+  }
+  .yellow {
+    padding-bottom: 14rem;
+  }
+  .says {
+    font-size: 1.3rem;
+  }
+  .blue {
+    padding-bottom: 19rem;
+    min-height: 82svh;
+  }
+  .dial {
+    padding: 0.35rem;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    column-gap: 0;
+  }
+  .knob {
+    width: 4.2rem;
+    height: 4.2rem;
+  }
+  .dial label,
+  .wash {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    padding: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .set,
+  .green,
+  .knob i {
+    transition: none;
+  }
+  .how {
+    display: none;
+  }
+  .front h1 {
+    transition: none;
+  }
+}
 /* no 3D or no scripts: the same walls, with patterns made of dots */
-html:not(.js) :is(.set, .dial, .moves, .how) { display: none; } html:not(.js) .wall { min-height: 0; padding-block: 2rem 4rem; } html:not(.js) .pink { min-height: 100svh; display: flex; flex-direction: column; } html:not(.js) .bio { margin-top: 1.4rem; line-height: 1.1; } html:not(.js) .front h1 { margin-top: auto; padding-bottom: .16em; font-size: clamp(5rem, 25vw, 32rem); white-space: normal; } html:not(.js) .chips { display: none; } html:not(.js) .pink { background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27300%27%20height=%27300%27%3E%3Cpath%20fill=%27%23e0285f%27%20fill-rule=%27evenodd%27%20d=%27M103%2045Q107%2050%20102%2054Q97%2059%2092%2061Q86%2063%2080%2065Q74%2067%2071%2062Q68%2056%2067%2050Q66%2044%2070%2041Q73%2038%2080%2036Q86%2034%2093%2036Q100%2039%20103%2045ZM91%2047Q92%2050%2092%2052Q91%2055%2088%2056Q85%2058%2082%2058Q79%2058%2076%2055Q73%2052%2073%2049Q73%2047%2076%2045Q79%2043%2082%2042Q85%2041%2087%2042Q90%2044%2091%2047ZM58%20120Q58%20125%2057%20130Q57%20134%2050%20137Q44%20140%2038%20139Q32%20139%2028%20134Q23%20129%2020%20124Q17%20119%2023%20115Q29%20112%2037%20111Q44%20110%2051%20112Q59%20114%2058%20120ZM49%20123Q49%20125%2048%20128Q47%20130%2045%20131Q42%20131%2040%20132Q37%20133%2034%20130Q31%20128%2031%20125Q30%20123%2034%20120Q37%20117%2040%20117Q43%20116%2046%20119Q49%20121%2049%20123ZM276%20221Q280%20226%20276%20231Q272%20235%20266%20238Q260%20241%20253%20241Q245%20241%20242%20236Q238%20232%20238%20226Q238%20221%20243%20216Q247%20211%20253%20210Q259%20208%20266%20212Q273%20216%20276%20221ZM265%20223Q266%20226%20263%20229Q261%20232%20259%20233Q257%20234%20253%20233Q249%20232%20248%20230Q246%20228%20247%20226Q247%20224%20249%20221Q251%20219%20254%20219Q257%20220%20261%20220Q265%20221%20265%20223ZM233%2076Q234%2080%20234%2084Q234%2089%20227%2090Q220%2092%20213%2093Q206%2094%20204%2089Q202%2084%20201%2079Q200%2074%20203%2070Q206%2066%20213%2064Q220%2061%20226%2066Q231%2072%20233%2076ZM226%2078Q229%2080%20228%2082Q226%2084%20222%2087Q219%2089%20215%2088Q211%2087%20208%2085Q205%2082%20207%2080Q209%2077%20210%2075Q211%2073%20214%2074Q218%2074%20221%2075Q224%2076%20226%2078ZM176%2088Q177%2094%20177%2099Q176%20103%20169%20107Q162%20111%20156%20110Q150%20109%20146%20104Q142%2099%20141%2094Q141%2089%20146%2085Q151%2081%20157%2080Q163%2080%20168%2081Q174%2083%20176%2088ZM170%2091Q171%2094%20169%2097Q168%20100%20164%20100Q161%20100%20158%20101Q155%20102%20153%2099Q150%2096%20151%2093Q152%2091%20153%2089Q154%2088%20158%2086Q161%2085%20165%2087Q168%2088%20170%2091ZM99%20253Q102%20258%2097%20264Q93%20270%2087%20273Q81%20277%2075%20274Q68%20271%2064%20267Q60%20262%2059%20257Q58%20252%2063%20248Q68%20245%2075%20242Q82%20239%2089%20244Q96%20249%2099%20253ZM88%20255Q89%20258%2088%20260Q87%20262%2083%20263Q80%20265%2077%20265Q74%20266%2072%20263Q70%20260%2070%20257Q70%20255%2071%20253Q72%20251%2076%20251Q79%20251%2083%20252Q87%20253%2088%20255ZM120%20177Q121%20182%20119%20187Q117%20193%20111%20197Q105%20200%2099%20197Q92%20195%2087%20190Q81%20186%2080%20181Q80%20176%2087%20171Q94%20166%20100%20166Q106%20165%20113%20169Q119%20173%20120%20177ZM111%20180Q114%20182%20111%20185Q109%20188%20106%20189Q104%20190%20101%20190Q98%20189%2095%20187Q92%20184%2091%20182Q91%20180%2094%20177Q98%20174%20101%20175Q104%20176%20106%20177Q108%20177%20111%20180ZM192%20189Q194%20193%20193%20199Q192%20205%20186%20205Q181%20206%20174%20208Q167%20211%20162%20204Q158%20198%20159%20193Q159%20187%20163%20183Q167%20179%20173%20180Q179%20181%20184%20182Q189%20184%20192%20189ZM184%20191Q185%20193%20185%20196Q185%20199%20182%20201Q178%20202%20175%20201Q173%20200%20171%20198Q169%20196%20167%20193Q166%20191%20169%20188Q172%20185%20175%20184Q178%20184%20181%20186Q184%20189%20184%20191ZM271%20162Q275%20168%20272%20173Q269%20178%20263%20181Q257%20184%20250%20184Q244%20184%20240%20179Q236%20174%20234%20168Q232%20162%20237%20159Q242%20157%20249%20153Q256%20149%20261%20152Q266%20156%20271%20162ZM262%20165Q262%20168%20261%20170Q259%20173%20257%20174Q255%20175%20251%20176Q247%20176%20246%20173Q244%20170%20245%20168Q246%20165%20247%20163Q249%20162%20252%20161Q255%20160%20258%20161Q261%20162%20262%20165ZM54%20177Q55%20182%2051%20187Q48%20192%2043%20195Q39%20198%2032%20195Q26%20193%2019%20190Q12%20188%2014%20182Q15%20177%2021%20174Q26%20171%2033%20168Q39%20166%2046%20168Q52%20171%2054%20177ZM45%20179Q47%20182%2046%20184Q44%20186%2041%20187Q38%20188%2035%20188Q31%20188%2030%20186Q28%20184%2027%20182Q26%20179%2028%20177Q29%20174%2033%20174Q37%20173%2040%20175Q43%20177%2045%20179ZM293%2067Q292%2073%20290%2078Q288%2082%20284%2087Q279%2091%20273%2089Q267%2087%20264%2083Q260%2079%20257%2074Q253%2069%20260%2064Q266%2059%20272%2057Q278%2054%20286%2057Q294%2061%20293%2067ZM285%2071Q287%2073%20285%2076Q284%2080%20280%2080Q277%2080%20273%2080Q269%2080%20268%2078Q267%2076%20266%2073Q264%2071%20267%2069Q270%2068%20273%2066Q277%2065%20280%2067Q283%2068%20285%2071ZM228%20260Q233%20266%20228%20272Q223%20279%20218%20281Q213%20283%20207%20282Q201%20281%20198%20276Q195%20271%20193%20265Q192%20260%20196%20257Q200%20254%20206%20252Q212%20250%20218%20252Q223%20254%20228%20260ZM217%20263Q217%20266%20217%20268Q216%20270%20214%20272Q211%20275%20207%20273Q203%20272%20202%20271Q201%20269%20200%20266Q199%20263%20202%20261Q205%20259%20208%20259Q211%20259%20213%20260Q216%20261%20217%20263ZM51%2028Q53%2033%2049%2038Q46%2044%2040%2045Q35%2047%2027%2048Q19%2050%2015%2044Q11%2038%2011%2033Q12%2028%2016%2022Q21%2016%2027%2016Q34%2016%2042%2020Q49%2023%2051%2028ZM39%2030Q38%2033%2039%2035Q40%2036%2036%2039Q33%2041%2029%2041Q25%2040%2023%2038Q20%2035%2020%2032Q20%2029%2023%2028Q25%2027%2029%2025Q33%2023%2036%2025Q40%2027%2039%2030ZM44%20229Q50%20235%2045%20240Q40%20244%2035%20249Q30%20254%2023%20253Q16%20251%2010%20246Q5%20241%207%20236Q10%20230%2012%20226Q15%20221%2022%20219Q30%20218%2034%20220Q39%20223%2044%20229ZM36%20232Q37%20235%2036%20237Q36%20239%2032%20241Q28%20243%2025%20243Q21%20242%2018%20240Q16%20237%2016%20235Q16%20232%2018%20230Q20%20228%2024%20228Q28%20229%2032%20229Q35%20230%2036%20232ZM150%20236Q149%20240%20150%20245Q152%20250%20144%20252Q137%20253%20131%20252Q125%20251%20121%20249Q118%20246%20118%20240Q117%20234%20121%20231Q125%20227%20131%20227Q136%20226%20143%20229Q150%20231%20150%20236ZM141%20238Q142%20240%20142%20243Q142%20245%20139%20247Q135%20248%20131%20248Q127%20248%20126%20245Q126%20242%20125%20240Q125%20237%20126%20236Q128%20234%20131%20234Q135%20234%20138%20235Q141%20236%20141%20238ZM222%2019Q228%2025%20224%2031Q221%2036%20214%2039Q207%2042%20201%2041Q196%2040%20191%2035Q187%2030%20187%2025Q187%2021%20190%2016Q194%2011%20200%209Q206%206%20212%2010Q217%2013%20222%2019ZM211%2023Q212%2025%20212%2028Q212%2031%20208%2033Q205%2035%20202%2033Q199%2032%20197%2030Q195%2028%20193%2025Q192%2022%20195%2020Q198%2019%20201%2018Q205%2016%20207%2019Q209%2021%20211%2023ZM120%20116Q122%20122%20120%20127Q118%20132%20111%20133Q103%20135%2097%20135Q91%20136%2083%20132Q76%20127%2076%20122Q76%20116%2081%20112Q87%20108%2094%20108Q102%20107%20110%20109Q118%20110%20120%20116ZM109%20120Q110%20122%20109%20125Q108%20128%20104%20129Q101%20130%2098%20128Q95%20127%2092%20126Q90%20124%2089%20122Q89%20119%2091%20116Q93%20114%2097%20115Q101%20115%20104%20116Q107%20118%20109%20120ZM165%2029Q167%2034%20167%2040Q167%2045%20160%2049Q153%2053%20147%2051Q140%2049%20138%2044Q135%2040%20133%2035Q131%2030%20136%2025Q140%2020%20147%2020Q153%2021%20158%2022Q163%2023%20165%2029ZM158%2031Q160%2034%20158%2037Q156%2040%20154%2042Q151%2044%20148%2043Q145%2043%20142%2040Q140%2037%20141%2035Q142%2032%20143%2030Q144%2028%20147%2027Q151%2026%20154%2027Q156%2029%20158%2031ZM218%20128Q219%20132%20217%20138Q216%20144%20210%20146Q204%20147%20199%20147Q193%20146%20187%20142Q182%20138%20184%20132Q186%20127%20190%20123Q193%20119%20199%20116Q205%20113%20211%20118Q218%20124%20218%20128ZM211%20129Q213%20132%20210%20135Q208%20138%20206%20140Q203%20142%20200%20140Q196%20138%20193%20137Q190%20135%20192%20132Q194%20129%20196%20127Q197%20124%20200%20124Q203%20125%20207%20126Q210%20126%20211%20129Z%27/%3E%3C/svg%3E"); } html:not(.js) .ice .copy { margin-top: 2rem; } @media (min-width: 60rem) { html:not(.js) .yellow { background: linear-gradient(90deg, #ffd400 58%, transparent 58%), repeating-linear-gradient(8deg, #120a0c 0 2.6rem, #fbf7ee 2.6rem 5.4rem); } }
-html:not(.js) .orange::after { content: ''; position: absolute; left: var(--rx); top: var(--ry); width: calc(var(--r1) * 1.42); aspect-ratio: 200 / 220; translate: -50% -66%; pointer-events: none; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 220'><path d='M118 34Q124 8 152 12' fill='none' stroke='%232b2d35' stroke-width='9' stroke-linecap='round'/><path d='M168 -2v28M156 5l24 14M180 5l-24 14' stroke='%23f4f0e6' stroke-width='9' stroke-linecap='round'/><rect x='92' y='26' width='46' height='26' rx='4' transform='rotate(12 115 39)' fill='%2326272c'/><circle cx='100' cy='128' r='86' fill='%23111215'/><g fill='%23ff5a1f'><path d='M40 80q14-14 26-6t-4 20-26 2zM96 60q22-8 38 4t-10 14-32-4zM30 128q10-6 14 8t-4 26-14-10zM150 84q18 6 20 22t-14 6-14-20zM60 178q24-10 40 2t-14 18-34-6zM132 160q18-14 30-4t-8 22-28 0zM88 104q12-6 18 6t-6 20-14-8z'/></g><g><circle cx='66' cy='112' r='19' fill='%23f4f0e6'/><circle cx='134' cy='112' r='19' fill='%23f4f0e6'/><circle cx='66' cy='116' r='11' fill='%23ff7a2c'/><circle cx='134' cy='116' r='11' fill='%23ff7a2c'/><circle cx='66' cy='116' r='5'/><circle cx='134' cy='116' r='5'/><path d='M45 112a21 21 0 0 1 42 0zM113 112a21 21 0 0 1 42 0z' fill='%2333343b'/></g><ellipse cx='100' cy='146' rx='13' ry='9' fill='none' stroke='%234a4d58' stroke-width='7'/></svg>") center / contain no-repeat; }
-@media (max-width: 43.7rem) { html:not(.js) .orange::after { content: none; } }
+html:not(.js) :is(.set, .dial, .moves, .how) {
+  display: none;
+}
+html:not(.js) .wall {
+  min-height: 0;
+  padding-block: 2rem 4rem;
+}
+html:not(.js) .pink {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+html:not(.js) .bio {
+  margin-top: 1.4rem;
+  line-height: 1.1;
+}
+html:not(.js) .front h1 {
+  margin-top: auto;
+  padding-bottom: 0.16em;
+  font-size: clamp(5rem, 25vw, 32rem);
+  white-space: normal;
+}
+html:not(.js) .chips {
+  display: none;
+}
+html:not(.js) .pink {
+  background-image: url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27300%27%20height=%27300%27%3E%3Cpath%20fill=%27%23e0285f%27%20fill-rule=%27evenodd%27%20d=%27M103%2045Q107%2050%20102%2054Q97%2059%2092%2061Q86%2063%2080%2065Q74%2067%2071%2062Q68%2056%2067%2050Q66%2044%2070%2041Q73%2038%2080%2036Q86%2034%2093%2036Q100%2039%20103%2045ZM91%2047Q92%2050%2092%2052Q91%2055%2088%2056Q85%2058%2082%2058Q79%2058%2076%2055Q73%2052%2073%2049Q73%2047%2076%2045Q79%2043%2082%2042Q85%2041%2087%2042Q90%2044%2091%2047ZM58%20120Q58%20125%2057%20130Q57%20134%2050%20137Q44%20140%2038%20139Q32%20139%2028%20134Q23%20129%2020%20124Q17%20119%2023%20115Q29%20112%2037%20111Q44%20110%2051%20112Q59%20114%2058%20120ZM49%20123Q49%20125%2048%20128Q47%20130%2045%20131Q42%20131%2040%20132Q37%20133%2034%20130Q31%20128%2031%20125Q30%20123%2034%20120Q37%20117%2040%20117Q43%20116%2046%20119Q49%20121%2049%20123ZM276%20221Q280%20226%20276%20231Q272%20235%20266%20238Q260%20241%20253%20241Q245%20241%20242%20236Q238%20232%20238%20226Q238%20221%20243%20216Q247%20211%20253%20210Q259%20208%20266%20212Q273%20216%20276%20221ZM265%20223Q266%20226%20263%20229Q261%20232%20259%20233Q257%20234%20253%20233Q249%20232%20248%20230Q246%20228%20247%20226Q247%20224%20249%20221Q251%20219%20254%20219Q257%20220%20261%20220Q265%20221%20265%20223ZM233%2076Q234%2080%20234%2084Q234%2089%20227%2090Q220%2092%20213%2093Q206%2094%20204%2089Q202%2084%20201%2079Q200%2074%20203%2070Q206%2066%20213%2064Q220%2061%20226%2066Q231%2072%20233%2076ZM226%2078Q229%2080%20228%2082Q226%2084%20222%2087Q219%2089%20215%2088Q211%2087%20208%2085Q205%2082%20207%2080Q209%2077%20210%2075Q211%2073%20214%2074Q218%2074%20221%2075Q224%2076%20226%2078ZM176%2088Q177%2094%20177%2099Q176%20103%20169%20107Q162%20111%20156%20110Q150%20109%20146%20104Q142%2099%20141%2094Q141%2089%20146%2085Q151%2081%20157%2080Q163%2080%20168%2081Q174%2083%20176%2088ZM170%2091Q171%2094%20169%2097Q168%20100%20164%20100Q161%20100%20158%20101Q155%20102%20153%2099Q150%2096%20151%2093Q152%2091%20153%2089Q154%2088%20158%2086Q161%2085%20165%2087Q168%2088%20170%2091ZM99%20253Q102%20258%2097%20264Q93%20270%2087%20273Q81%20277%2075%20274Q68%20271%2064%20267Q60%20262%2059%20257Q58%20252%2063%20248Q68%20245%2075%20242Q82%20239%2089%20244Q96%20249%2099%20253ZM88%20255Q89%20258%2088%20260Q87%20262%2083%20263Q80%20265%2077%20265Q74%20266%2072%20263Q70%20260%2070%20257Q70%20255%2071%20253Q72%20251%2076%20251Q79%20251%2083%20252Q87%20253%2088%20255ZM120%20177Q121%20182%20119%20187Q117%20193%20111%20197Q105%20200%2099%20197Q92%20195%2087%20190Q81%20186%2080%20181Q80%20176%2087%20171Q94%20166%20100%20166Q106%20165%20113%20169Q119%20173%20120%20177ZM111%20180Q114%20182%20111%20185Q109%20188%20106%20189Q104%20190%20101%20190Q98%20189%2095%20187Q92%20184%2091%20182Q91%20180%2094%20177Q98%20174%20101%20175Q104%20176%20106%20177Q108%20177%20111%20180ZM192%20189Q194%20193%20193%20199Q192%20205%20186%20205Q181%20206%20174%20208Q167%20211%20162%20204Q158%20198%20159%20193Q159%20187%20163%20183Q167%20179%20173%20180Q179%20181%20184%20182Q189%20184%20192%20189ZM184%20191Q185%20193%20185%20196Q185%20199%20182%20201Q178%20202%20175%20201Q173%20200%20171%20198Q169%20196%20167%20193Q166%20191%20169%20188Q172%20185%20175%20184Q178%20184%20181%20186Q184%20189%20184%20191ZM271%20162Q275%20168%20272%20173Q269%20178%20263%20181Q257%20184%20250%20184Q244%20184%20240%20179Q236%20174%20234%20168Q232%20162%20237%20159Q242%20157%20249%20153Q256%20149%20261%20152Q266%20156%20271%20162ZM262%20165Q262%20168%20261%20170Q259%20173%20257%20174Q255%20175%20251%20176Q247%20176%20246%20173Q244%20170%20245%20168Q246%20165%20247%20163Q249%20162%20252%20161Q255%20160%20258%20161Q261%20162%20262%20165ZM54%20177Q55%20182%2051%20187Q48%20192%2043%20195Q39%20198%2032%20195Q26%20193%2019%20190Q12%20188%2014%20182Q15%20177%2021%20174Q26%20171%2033%20168Q39%20166%2046%20168Q52%20171%2054%20177ZM45%20179Q47%20182%2046%20184Q44%20186%2041%20187Q38%20188%2035%20188Q31%20188%2030%20186Q28%20184%2027%20182Q26%20179%2028%20177Q29%20174%2033%20174Q37%20173%2040%20175Q43%20177%2045%20179ZM293%2067Q292%2073%20290%2078Q288%2082%20284%2087Q279%2091%20273%2089Q267%2087%20264%2083Q260%2079%20257%2074Q253%2069%20260%2064Q266%2059%20272%2057Q278%2054%20286%2057Q294%2061%20293%2067ZM285%2071Q287%2073%20285%2076Q284%2080%20280%2080Q277%2080%20273%2080Q269%2080%20268%2078Q267%2076%20266%2073Q264%2071%20267%2069Q270%2068%20273%2066Q277%2065%20280%2067Q283%2068%20285%2071ZM228%20260Q233%20266%20228%20272Q223%20279%20218%20281Q213%20283%20207%20282Q201%20281%20198%20276Q195%20271%20193%20265Q192%20260%20196%20257Q200%20254%20206%20252Q212%20250%20218%20252Q223%20254%20228%20260ZM217%20263Q217%20266%20217%20268Q216%20270%20214%20272Q211%20275%20207%20273Q203%20272%20202%20271Q201%20269%20200%20266Q199%20263%20202%20261Q205%20259%20208%20259Q211%20259%20213%20260Q216%20261%20217%20263ZM51%2028Q53%2033%2049%2038Q46%2044%2040%2045Q35%2047%2027%2048Q19%2050%2015%2044Q11%2038%2011%2033Q12%2028%2016%2022Q21%2016%2027%2016Q34%2016%2042%2020Q49%2023%2051%2028ZM39%2030Q38%2033%2039%2035Q40%2036%2036%2039Q33%2041%2029%2041Q25%2040%2023%2038Q20%2035%2020%2032Q20%2029%2023%2028Q25%2027%2029%2025Q33%2023%2036%2025Q40%2027%2039%2030ZM44%20229Q50%20235%2045%20240Q40%20244%2035%20249Q30%20254%2023%20253Q16%20251%2010%20246Q5%20241%207%20236Q10%20230%2012%20226Q15%20221%2022%20219Q30%20218%2034%20220Q39%20223%2044%20229ZM36%20232Q37%20235%2036%20237Q36%20239%2032%20241Q28%20243%2025%20243Q21%20242%2018%20240Q16%20237%2016%20235Q16%20232%2018%20230Q20%20228%2024%20228Q28%20229%2032%20229Q35%20230%2036%20232ZM150%20236Q149%20240%20150%20245Q152%20250%20144%20252Q137%20253%20131%20252Q125%20251%20121%20249Q118%20246%20118%20240Q117%20234%20121%20231Q125%20227%20131%20227Q136%20226%20143%20229Q150%20231%20150%20236ZM141%20238Q142%20240%20142%20243Q142%20245%20139%20247Q135%20248%20131%20248Q127%20248%20126%20245Q126%20242%20125%20240Q125%20237%20126%20236Q128%20234%20131%20234Q135%20234%20138%20235Q141%20236%20141%20238ZM222%2019Q228%2025%20224%2031Q221%2036%20214%2039Q207%2042%20201%2041Q196%2040%20191%2035Q187%2030%20187%2025Q187%2021%20190%2016Q194%2011%20200%209Q206%206%20212%2010Q217%2013%20222%2019ZM211%2023Q212%2025%20212%2028Q212%2031%20208%2033Q205%2035%20202%2033Q199%2032%20197%2030Q195%2028%20193%2025Q192%2022%20195%2020Q198%2019%20201%2018Q205%2016%20207%2019Q209%2021%20211%2023ZM120%20116Q122%20122%20120%20127Q118%20132%20111%20133Q103%20135%2097%20135Q91%20136%2083%20132Q76%20127%2076%20122Q76%20116%2081%20112Q87%20108%2094%20108Q102%20107%20110%20109Q118%20110%20120%20116ZM109%20120Q110%20122%20109%20125Q108%20128%20104%20129Q101%20130%2098%20128Q95%20127%2092%20126Q90%20124%2089%20122Q89%20119%2091%20116Q93%20114%2097%20115Q101%20115%20104%20116Q107%20118%20109%20120ZM165%2029Q167%2034%20167%2040Q167%2045%20160%2049Q153%2053%20147%2051Q140%2049%20138%2044Q135%2040%20133%2035Q131%2030%20136%2025Q140%2020%20147%2020Q153%2021%20158%2022Q163%2023%20165%2029ZM158%2031Q160%2034%20158%2037Q156%2040%20154%2042Q151%2044%20148%2043Q145%2043%20142%2040Q140%2037%20141%2035Q142%2032%20143%2030Q144%2028%20147%2027Q151%2026%20154%2027Q156%2029%20158%2031ZM218%20128Q219%20132%20217%20138Q216%20144%20210%20146Q204%20147%20199%20147Q193%20146%20187%20142Q182%20138%20184%20132Q186%20127%20190%20123Q193%20119%20199%20116Q205%20113%20211%20118Q218%20124%20218%20128ZM211%20129Q213%20132%20210%20135Q208%20138%20206%20140Q203%20142%20200%20140Q196%20138%20193%20137Q190%20135%20192%20132Q194%20129%20196%20127Q197%20124%20200%20124Q203%20125%20207%20126Q210%20126%20211%20129Z%27/%3E%3C/svg%3E');
+}
+html:not(.js) .ice .copy {
+  margin-top: 2rem;
+}
+@media (min-width: 60rem) {
+  html:not(.js) .yellow {
+    background:
+      linear-gradient(90deg, #ffd400 58%, transparent 58%),
+      repeating-linear-gradient(8deg, #120a0c 0 2.6rem, #fbf7ee 2.6rem 5.4rem);
+  }
+}
+html:not(.js) .orange::after {
+  content: '';
+  position: absolute;
+  left: var(--rx);
+  top: var(--ry);
+  width: calc(var(--r1) * 1.42);
+  aspect-ratio: 200 / 220;
+  translate: -50% -66%;
+  pointer-events: none;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 220'><path d='M118 34Q124 8 152 12' fill='none' stroke='%232b2d35' stroke-width='9' stroke-linecap='round'/><path d='M168 -2v28M156 5l24 14M180 5l-24 14' stroke='%23f4f0e6' stroke-width='9' stroke-linecap='round'/><rect x='92' y='26' width='46' height='26' rx='4' transform='rotate(12 115 39)' fill='%2326272c'/><circle cx='100' cy='128' r='86' fill='%23111215'/><g fill='%23ff5a1f'><path d='M40 80q14-14 26-6t-4 20-26 2zM96 60q22-8 38 4t-10 14-32-4zM30 128q10-6 14 8t-4 26-14-10zM150 84q18 6 20 22t-14 6-14-20zM60 178q24-10 40 2t-14 18-34-6zM132 160q18-14 30-4t-8 22-28 0zM88 104q12-6 18 6t-6 20-14-8z'/></g><g><circle cx='66' cy='112' r='19' fill='%23f4f0e6'/><circle cx='134' cy='112' r='19' fill='%23f4f0e6'/><circle cx='66' cy='116' r='11' fill='%23ff7a2c'/><circle cx='134' cy='116' r='11' fill='%23ff7a2c'/><circle cx='66' cy='116' r='5'/><circle cx='134' cy='116' r='5'/><path d='M45 112a21 21 0 0 1 42 0zM113 112a21 21 0 0 1 42 0z' fill='%2333343b'/></g><ellipse cx='100' cy='146' rx='13' ry='9' fill='none' stroke='%234a4d58' stroke-width='7'/></svg>")
+    center / contain no-repeat;
+}
+@media (max-width: 43.7rem) {
+  html:not(.js) .orange::after {
+    content: none;
+  }
+}
 /* the other pages */
-.inner { --band: clamp(12rem, 42vh, 26rem); } .inner.post { --band: clamp(9rem, 30vh, 18rem); } .inner.lost { --band: 62vh; } .inner.index { --bg: #ffd400; --tint: #ffe04a; --focus: #120a0c; } .inner.lost { --bg: #00c296; --tint: #2ad7ae; } .inner .hide { position: absolute; inset: 0 0 auto; width: 100%; height: var(--band); display: block; } .inner .mast { padding-top: var(--band); position: relative; } .inner .nav { position: absolute; top: 0; left: var(--gutter); right: auto; padding: .1rem 1.2rem; margin-top: 1.2rem; background: #120a0c; color: #fff; font-weight: 700; z-index: 1; gap: 0 1.4rem; } .inner .nav .me { margin-right: 0; }
-.inner .mast-in, .inner .sheet { max-width: 68rem; margin-inline: auto; } .inner .mast-in { padding-block: 2.2rem 0; } .inner h1 { letter-spacing: -.055em; line-height: .92; } .js .index h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .js .index .mast-in { padding: 1.6rem var(--gutter) 0; } .prose pre { border-radius: 0; } .inner .posts a { font-weight: 700; } .inner.index .posts { font-size: 1.3rem; }
+.inner {
+  --band: clamp(12rem, 42vh, 26rem);
+}
+.inner.post {
+  --band: clamp(9rem, 30vh, 18rem);
+}
+.inner.lost {
+  --band: 62vh;
+}
+.inner.index {
+  --bg: #ffd400;
+  --tint: #ffe04a;
+  --focus: #120a0c;
+}
+.inner.lost {
+  --bg: #00c296;
+  --tint: #2ad7ae;
+}
+.inner .hide {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--band);
+  display: block;
+}
+.inner .mast {
+  padding-top: var(--band);
+  position: relative;
+}
+.inner .nav {
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: auto;
+  padding: 0.1rem 1.2rem;
+  margin-top: 1.2rem;
+  background: #120a0c;
+  color: #fff;
+  font-weight: 700;
+  z-index: 1;
+  gap: 0 1.4rem;
+}
+.inner .nav .me {
+  margin-right: 0;
+}
+.inner .mast-in,
+.inner .sheet {
+  max-width: 68rem;
+  margin-inline: auto;
+}
+.inner .mast-in {
+  padding-block: 2.2rem 0;
+}
+.inner h1 {
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+}
+.js .index h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.js .index .mast-in {
+  padding: 1.6rem var(--gutter) 0;
+}
+.prose pre {
+  border-radius: 0;
+}
+.inner .posts a {
+  font-weight: 700;
+}
+.inner.index .posts {
+  font-size: 1.3rem;
+}

@@ -1,3 +1,4 @@
 kit: true
 theme_color: "#04120e"
 og_alt: "Pranav Garg in wide gold copper on a dark green circuit board, with light running through the letters and small parts all round."
+pair: 8 # which of the game’s word pairs it shows

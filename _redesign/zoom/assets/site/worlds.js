@@ -12,18 +12,24 @@ float vn(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); retu
 export const VERT = `#version 300 es
 in vec2 p; out vec2 uv; void main() { uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 // four kinds of noise that repeat, drawn once
-export const NOISE = HEAD + `in vec2 uv; out vec4 o; float pv(vec2 p, float n) { vec2 i = floor(p), f = p - i; f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(h21(mod(i, n)), h21(mod(i + vec2(1, 0), n)), f.x), mix(h21(mod(i + vec2(0, 1), n)), h21(mod(i + 1., n)), f.x), f.y); }
+export const NOISE =
+  HEAD +
+  `in vec2 uv; out vec4 o; float pv(vec2 p, float n) { vec2 i = floor(p), f = p - i; f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(h21(mod(i, n)), h21(mod(i + vec2(1, 0), n)), f.x), mix(h21(mod(i + vec2(0, 1), n)), h21(mod(i + 1., n)), f.x), f.y); }
 float f(vec2 p, float n, int k, float s) { float a = .5, v = 0., t = 0.; for (int i = 0; i < k; i++) { v += a * pv(p * n + s, n); t += a; n *= 2.; a *= .55; s += 7.; } return v / t; }
 void main() { float r = f(uv, 8., 5, 0.), g = 1. - abs(2. * f(uv, 8., 5, 40.) - 1.); o = vec4(r, g, f(uv, 64., 3, 11.), f(uv, 4., 3, 90.)); }`;
 // the fibres of the paper, drawn once: height, which fibre, and how it lies
-export const FIBRES = HEAD + `in vec2 uv; out vec4 o; uniform vec4 uArea; vec4 one(vec2 p) { float best = -.30, id = 0., dir = 0., side = 0.;
+export const FIBRES =
+  HEAD +
+  `in vec2 uv; out vec4 o; uniform vec4 uArea; vec4 one(vec2 p) { float best = -.30, id = 0., dir = 0., side = 0.;
   for (int i = 0; i < 9; i++) { float f = float(i), a = f * 2.399 + .4, w = .155 + .05 * mod(f * 1.7, 2.); vec2 q = rot(a) * p + f * 3.7; q.y += .10 * sin(q.x * 1.3 + f * 2.) + .045 * sin(q.x * 3.7 + f * 5.); float k = floor(q.y / w);
     for (int j = -1; j < 2; j++) { float kk = k + float(j), h = h21(vec2(kk, f + 3.)), g = h21(vec2(kk, f + 57.)); float seg = floor(q.x / 2.6 + g * 9.), on = step(.16, h21(vec2(seg + kk * 7., f))); float r = w * (.13 + .24 * h) * (1. + .18 * sin(q.x * 5. + g * 40.)), v = q.y - (kk + .5) * w - (g - .5) * w * .7 - .03 * sin(q.x * 2.3 + g * 30.); if (abs(v) > r || on < .5) continue;
       float z = -.25 + f * .026 + .05 * (h - .5) + .035 * sin(q.x * 1.9 + h * 50.) + sqrt(r * r - v * v) * .72; float fl = v / r; z -= .010 * smoothstep(.0, .5, 1. - abs(fl * 2.2 - .3 * sin(q.x * 3. + g * 9.))); z -= .11 * smoothstep(.80, 1., abs(fl)); if (z > best) { best = z; id = h21(vec2(kk * 3. + seg, f)); dir = fract((a + .1) / TAU * 2.); side = fl; } } }
   return vec4(best, id, side * .5 + .5, dir); }
 void main() { vec2 p = uArea.xy + (uv * 2. - 1.) * uArea.zw, e = fwidth(p) * 2.1; o = one(p + e * vec2(.12, .37)); o.x = (o.x + one(p + e * vec2(-.37, .12)).x + one(p + e * vec2(.37, -.12)).x + one(p + e * vec2(-.12, -.37)).x) * .25; }`;
 
-const LIB = HEAD + `
+const LIB =
+  HEAD +
+  `
 layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1;
 uniform vec2 uRes, uAp; uniform vec3 uC; uniform float uTan, uFront, uT, uRoll, uFoc; uniform int uAA; uniform vec4 uMouse; uniform sampler2D uN;
 vec4 shade(vec2 q, out float dist);
@@ -44,7 +50,10 @@ float shadow(vec2 p, float t) { vec2 q = rot(-.32) * p; q += .03 * vec2(sin(t * 
 `;
 
 /* 0. the page: a name pressed into cotton paper */
-export const W0 = LIB + PAGE + `uniform vec4 uStop; uniform vec2 uEdge; float tooth(vec2 p, float px) { return texture(uN, p * .31).r * .42 + texture(uN, p * 1.13).g * .20 + texture(uN, p * 4.3).r * .21 * smoothstep(.02, .002, px) + texture(uN, p * 9.7).b * .11 * smoothstep(.008, .001, px); }
+export const W0 =
+  LIB +
+  PAGE +
+  `uniform vec4 uStop; uniform vec2 uEdge; float tooth(vec2 p, float px) { return texture(uN, p * .31).r * .42 + texture(uN, p * 1.13).g * .20 + texture(uN, p * 4.3).r * .21 * smoothstep(.02, .002, px) + texture(uN, p * 9.7).b * .11 * smoothstep(.008, .001, px); }
 float dent(float d) { return smoothstep(-.012, .016, d); }
 vec4 shade(vec2 q, out float dist) { eye(q); vec2 p = at(0.); float px = foot(0.); dist = uC.z; float edge = box2(p, uEdge, .02) + .006 * (vn(p * 9.) - .5); float cov = smoothstep(px, -px, edge); if (cov <= 0.) return vec4(0.); SUN = normalize(vec3(-.58 + uMouse.x * .5, .60 + uMouse.y * .4, .40)); float e = max(px, .0016);
   float t0 = tooth(p, px); vec2 g = vec2(tooth(p + vec2(e, 0.), px), tooth(p + vec2(0., e), px)) - t0; float rough = (texture(uN, p * 5.1).r - .5) * .005 + (texture(uN, p * 17.).b - .5) * .005 * smoothstep(.004, .001, px), d = word(p) + rough, e2 = max(px, .004); vec2 gw = (vec2(word(p + vec2(e2, 0.)), word(p + vec2(0., e2))) - word(p)) / e2; float bev = (dent(d + .004) - dent(d - .004)) / .008;
@@ -61,7 +70,11 @@ vec4 shade(vec2 q, out float dist) { eye(q); vec2 p = at(0.); float px = foot(0.
 export const CRACK = `float crack(vec2 p) { vec2 v[14]; v[0] = vec2(.70, .62); v[1] = vec2(.47, .30); v[2] = vec2(.20, .36); v[3] = vec2(-.02, .02); v[4] = vec2(-.26, .06); v[5] = vec2(-.52, -.40); v[6] = vec2(-.20, -.12); v[7] = vec2(.08, -.19); v[8] = vec2(.28, .13); v[9] = vec2(.57, .06); v[10] = vec2(.86, .46); v[11] = vec2(.80, .50); v[12] = vec2(.76, .56); v[13] = vec2(.72, .60);
   float d = dot(p - v[0], p - v[0]), s = 1.; for (int i = 0, j = 13; i < 14; j = i, i++) { vec2 e = v[j] - v[i], w = p - v[i], b = w - e * clamp(dot(w, e) / dot(e, e), 0., 1.); d = min(d, dot(b, b)); bvec3 c = bvec3(p.y >= v[i].y, p.y < v[j].y, e.x * w.y > e.y * w.x); if (all(c) || all(not(c))) s = -s; } return s * sqrt(d); }
 `;
-export const W1 = LIB + PAGE + CRACK + `uniform sampler2D uF, uG; uniform vec4 uArea, uBomb, uIn, uBox, uBoom; uniform vec4 uTile[5], uTileB[5]; uniform vec3 uStar; uniform float uSpark;
+export const W1 =
+  LIB +
+  PAGE +
+  CRACK +
+  `uniform sampler2D uF, uG; uniform vec4 uArea, uBomb, uIn, uBox, uBoom; uniform vec4 uTile[5], uTileB[5]; uniform vec3 uStar; uniform float uSpark;
 vec4 fib(vec2 p, float lod) { return textureLod(uF, (p - uArea.xy) / uArea.zw * .5 + .5, lod); }
 float calm(vec2 p) { return smoothstep(.16, -.10, box2(p - uBox.xy, uBox.zw, .1)); }
 float ground(vec2 p, float lod) { lod += calm(p) * 2.4; vec2 d = p - uBomb.xy; float r = length(d) / uBomb.z, h = fib(p, lod).x; h = mix(h, -.05, calm(p) * .86); h += .10 * smoothstep(1.55, 1.02, r) - .5 * smoothstep(1.0, .8, r); if (uBoom.z > 0.) { float w = length(p - uBoom.xy) - uBoom.z * 1.9; h += .16 * exp(-w * w * 60.) * exp(-uBoom.z * 1.6); } return h; }
@@ -86,7 +99,10 @@ vec4 shade(vec2 q, out float dist) { eye(q); SUN = normalize(vec3(-.58 + uMouse.
   if (uBoom.z > 0.) { float wv = length(gp - uBoom.xy) - uBoom.z * 1.9; c += al * vec3(1., .5, .16) * (exp(-uBoom.z * 5.) * 3. + exp(-wv * wv * 40.) * exp(-uBoom.z * 2.) * 1.6); } return vec4(c, cov); }`;
 
 /* 2. what is in the bomb: a city on a chip, at night. One word of it is all lit streets */
-export const W2 = LIB + CRACK + `uniform sampler2D uW; uniform vec4 uWb, uBox, uDome, uBeam, uBall; const float C = .050, ZT = -.015, ZG = -.36; float word(vec2 p) { vec2 u = (p - uWb.xy) * uWb.zw + .5; vec2 b = abs(u - .5) - .5; return max(b.x, b.y) > 0. ? -.25 : texture(uW, u).r; }
+export const W2 =
+  LIB +
+  CRACK +
+  `uniform sampler2D uW; uniform vec4 uWb, uBox, uDome, uBeam, uBall; const float C = .050, ZT = -.015, ZG = -.36; float word(vec2 p) { vec2 u = (p - uWb.xy) * uWb.zw + .5; vec2 b = abs(u - .5) - .5; return max(b.x, b.y) > 0. ? -.25 : texture(uW, u).r; }
 float high(vec2 id, out float kind, out float seed) { vec2 c = (id + .5) * C; kind = 0.; seed = 0.; if (box2(c - uBox.xy, uBox.zw + .055, .02) < 0. || length(c - uDome.xy) < uDome.z * 1.62) { kind = 1.; return 0.; } if (word(c) > -.020) { kind = 2.; return 0.; } vec2 m = mod(id + vec2(0., floor(h11(floor(id.x / 7.)) * 5.)), vec2(7., 5.)); if (m.x < 1. || m.y < 1.) { kind = 1.; return 0.; } vec2 k = floor(id / 2.); float big = h21(k + 31.); vec2 b = big > .62 ? k * 2. + 900. : id; seed = h21(b + 5.); float town = texture(uN, c * .16 + .1).a; float h = .035 + (.05 + .34 * smoothstep(.38, .72, town)) * seed * seed * (big > .62 ? 1.25 : .9); h *= mix(.30, 1., smoothstep(.02, .13, -word(c))); return min(h, -ZG + ZT - .004); }
 vec3 glowAt(vec2 p) { float d = word(p); return vec3(1., .60, .24) * exp(min(d, 0.) * 17.) * .55 + vec3(1., .66, .34) * exp(-max(length(p - uDome.xy) - uDome.z * 1.1, 0.) * 11.) * .55; }
 vec4 shade(vec2 q, out float dist) { eye(q); vec2 f0 = at(0.); float px0 = foot(0.); vec2 b = vec2(0.); { vec3 k = RO - uBall.xyz; float h = dot(k, RD), e = h * h - dot(k, k) + uBall.w * uBall.w; b = (RO.xy + RD.xy * (-h - sqrt(max(e, 0.))) - uBall.xy) / uBall.w; } float ck = crack(b) * uBall.w; float cov = uC.z > 0. ? smoothstep(px0, -px0, ck) : 1.; if (cov <= 0.) return vec4(0.); float inner = uC.z > 0. ? smoothstep(.0, -.9, ck) : 1.;
@@ -106,7 +122,9 @@ vec4 shade(vec2 q, out float dist) { eye(q); vec2 f0 = at(0.); float px0 = foot(
   float far = smoothstep(.007, .026, px); if (far > 0.) { vec2 g = hp * .42; float v1 = texture(uN, g * .21).g, v2 = texture(uN, g * .67 + .3).g, tw = texture(uN, g * .11).a; vec3 m = vec3(.010, .022, .040) + vec3(1., .52, .16) * (pow(v1, 9.) * 1.5 + pow(v2, 12.) * .7) * (.25 + 1.5 * tw * tw) + vec3(.10, .55, .62) * pow(texture(uN, g * .33 + .6).g, 14.) * .5 + vec3(1., .74, .42) * exp(-dot(hp, hp) * .55) * .35; float d = word(hp); m += vec3(1., .60, .24) * smoothstep(-.05, .03, d) * 1.5 + gl * .5; if (sb < 0.) m = vec3(.02); c = mix(c, m, far); } c *= mix(.35, 1., inner); return vec4(c, cov); }`;
 
 /* 3. under the glass roof: a theatre in the round, with the words on the stage */
-export const W3 = LIB + `uniform vec4 uPlant, uClap; const float R0 = 1.13, PIT = .185, NR = 9.; vec3 INFO; vec2 LOC;
+export const W3 =
+  LIB +
+  `uniform vec4 uPlant, uClap; const float R0 = 1.13, PIT = .185, NR = 9.; vec3 INFO; vec2 LOC;
 float ell(vec3 p, vec3 r) { float k = length(p / r); return (k - 1.) * min(r.x, min(r.y, r.z)); }
 float rbox(vec3 p, vec3 b, float r) { vec3 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, max(d.y, d.z)), 0.) - r; }
 float seats(vec3 p, out float m) { float r = length(p.xy), k = clamp(floor((r - R0) / PIT), 0., NR - 1.), rc = R0 + (k + .5) * PIT, z0 = .02 + k * .05, n = floor(TAU * rc / .165), a = atan(p.y, p.x), j = floor(a / TAU * n), ac = (j + .5) / n * TAU; float aisle = abs(fract(a / TAU * 6. + .083) - .5) / 6. * TAU * r; m = 1.; float d = p.z - z0; LOC = vec2(0.); if (r < R0) { m = 0.; LOC.y = max(PIT * .5 - R0 + r, 0.); d = max(p.z - (r > R0 - .09 ? -.10 : 0.), -1.); return d; } INFO = vec3(k, j, h21(vec2(k * 7. + 3., j))); if (aisle < .085) { INFO.z = -1.; return d; } vec2 u = vec2(cos(ac), sin(ac)); vec3 q = vec3(dot(p.xy, vec2(-u.y, u.x)), dot(p.xy, u) - rc, p.z - z0); LOC = q.xy; float h = INFO.z; float cu = rbox(q - vec3(0., -.012, .042), vec3(.068, .056, .022), .018), bk = rbox(q - vec3(0., .062, .075), vec3(.068, .014, .062), .013); float s = min(cu, bk); if (s < d) { d = s; m = 2.; }
@@ -127,7 +145,9 @@ vec4 shade(vec2 q, out float dist) { eye(q); vec2 g0 = at(0.); float px0 = foot(
   c = al * (warm * lit * 1.35 * occ + amb * occ * 2.0); c += al * warm * pow(1. - max(n.z, 0.), 2.) * .22 / (1. + r); if (h > .80 && h < .87 && m > 2.5) c += al * vec3(.5, .75, 1.1) * .35; return vec4(c, cov); }`;
 
 /* 4. one leaf of the plant on that stage, after rain, with the sun behind it */
-export const W4 = LIB + `uniform vec4 uDrop[12]; uniform vec4 uBug; uniform float uFly; const float HL = 4.6;
+export const W4 =
+  LIB +
+  `uniform vec4 uDrop[12]; uniform vec4 uBug; uniform float uFly; const float HL = 4.6;
 float half_(float x) { float t = clamp((x + HL) / (2. * HL), 0., 1.); return 5.6 * sqrt(max(0., t * (1. - t))) * (1.12 - .42 * t) * (1. + .012 * sin(x * 16.)); }
 float bendy(vec2 p) { return .10 * sin(p.x * .55 + .4); }
 vec4 veins(vec2 p, float px) { p.y -= bendy(p); float a = abs(p.y), sgn = sign(p.y); float mid = a - .040 * (1. - .10 * p.x) ; float s = p.x + .35 * step(0., -p.y) - a * .62 - a * a * .055, k = s / .92, i = floor(k), d1 = abs(k - i - .5) * .92 * .80 - (.018 - a * .003); float d2 = 1e9; { vec2 q = vec2(s / .92 * 4., a * 2.3 + .4 * sin(i * 9.)); vec2 c = floor(q), f = q - c; float m1 = 9., m2 = 9.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = vec2(x, y), h = o + .15 + .7 * h22(c + o + sgn * 31.) - f; float l = dot(h, h); if (l < m1) { m2 = m1; m1 = l; } else if (l < m2) m2 = l; } d2 = (sqrt(m2) - sqrt(m1)) * .16; } return vec4(mid, d1, d2, s); }
@@ -145,7 +165,9 @@ vec4 shade(vec2 q, out float dist) { eye(q); vec2 p = at(0.); float px = foot(0.
   float ba = bug(p, bc, bz); c = mix(c, bc, ba); return vec4(c, cov); }`;
 
 /* 5. through the drop: living cells, seen by their own glow */
-export const W5 = LIB + `uniform vec4 uNuc, uPull; vec2 WN; vec3 vor(vec2 p, out vec2 cc) { vec2 c = floor(p), f = p - c, mr = vec2(0.), mg = vec2(0.); float md = 9.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(x, y), o = .5 + .36 * sin(h22(c + g) * TAU); if (c + g == vec2(0., 0.)) o = vec2(.5); vec2 r = g + o - f; float d = dot(r, r); if (d < md) { md = d; mr = r; mg = g; } } float e = 9.; for (int y = -2; y < 3; y++) for (int x = -2; x < 3; x++) { vec2 g = mg + vec2(x, y), o = .5 + .36 * sin(h22(c + g) * TAU); if (c + g == vec2(0., 0.)) o = vec2(.5); vec2 r = g + o - f; vec2 dd = r - mr; if (dot(dd, dd) > 1e-5) { float w = dot(.5 * (mr + r), normalize(dd)); if (w < e) { e = w; WN = normalize(dd); } } } cc = c + mg; return vec3(e, mr); }
+export const W5 =
+  LIB +
+  `uniform vec4 uNuc, uPull; vec2 WN; vec3 vor(vec2 p, out vec2 cc) { vec2 c = floor(p), f = p - c, mr = vec2(0.), mg = vec2(0.); float md = 9.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(x, y), o = .5 + .36 * sin(h22(c + g) * TAU); if (c + g == vec2(0., 0.)) o = vec2(.5); vec2 r = g + o - f; float d = dot(r, r); if (d < md) { md = d; mr = r; mg = g; } } float e = 9.; for (int y = -2; y < 3; y++) for (int x = -2; x < 3; x++) { vec2 g = mg + vec2(x, y), o = .5 + .36 * sin(h22(c + g) * TAU); if (c + g == vec2(0., 0.)) o = vec2(.5); vec2 r = g + o - f; vec2 dd = r - mr; if (dot(dd, dd) > 1e-5) { float w = dot(.5 * (mr + r), normalize(dd)); if (w < e) { e = w; WN = normalize(dd); } } } cc = c + mg; return vec3(e, mr); }
 const float S = 1.95; vec3 tissue(vec2 p, out vec2 cc, out vec2 to) { vec2 q = p / S + .5; q += .035 * vec2(sin(p.y * 2.1), sin(p.x * 1.7)); vec3 v = vor(q, cc); to = -v.yz * S; return vec3(v.x * S, 0., 0.); }
 vec4 shade(vec2 q, out float dist) { eye(q); vec2 f0 = at(0.); float px = foot(0.), R = 4.05, r = length(f0) / R; float cov = uC.z > 0. ? smoothstep(1., .965, r) : 1.; if (cov <= 0.) return vec4(0.); dist = uC.z; vec3 c = vec3(.004, .010, .026); vec2 bend = f0 * r * r * r * .14 * step(0., uC.z); float t = uT;
   for (int k = 0; k < 5; k++) { float f = float(k), z = .10 - f * .17; vec2 p = at(z) - bend, cc, to; vec3 v = tissue(p + (f - 1.) * .02, cc, to); float d = v.x, fade = exp(-f * .42), blur = .010 + abs(f - 1.) * .016 + px; // the walls, a sheet at a time
@@ -162,7 +184,9 @@ vec4 shade(vec2 q, out float dist) { eye(q); vec2 f0 = at(0.); float px = foot(0
   return vec4(c, cov); }`;
 
 /* 6. inside the nucleus: the ladder, made of paper. The words are on its rungs, and so is the first page */
-export const W6 = LIB + `uniform vec4 uRung[8]; uniform vec4 uLad; uniform vec2 uSpan; uniform vec4 uNote; uniform vec2 uEdge; const vec3 PAPER = vec3(.905, .862, .785); float twist(float y) { float a = max(y - uSpan.x, 0.), b = max(uSpan.y - y, 0.); return 2.1 * (a * a / (a + .35) - b * b / (b + .35)) + (a > 0. || b > 0. ? .10 * sin(uT * .4) * min(a + b, 1.) : 0.); }
+export const W6 =
+  LIB +
+  `uniform vec4 uRung[8]; uniform vec4 uLad; uniform vec2 uSpan; uniform vec4 uNote; uniform vec2 uEdge; const vec3 PAPER = vec3(.905, .862, .785); float twist(float y) { float a = max(y - uSpan.x, 0.), b = max(uSpan.y - y, 0.); return 2.1 * (a * a / (a + .35) - b * b / (b + .35)) + (a > 0. || b > 0. ? .10 * sin(uT * .4) * min(a + b, 1.) : 0.); }
 float rb(vec3 p, vec3 b, float r) { vec3 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, max(d.y, d.z)), 0.) - r; }
 float map(vec3 p, out float m) { p.x -= uLad.x; float y = p.y; p.xz = rot(-twist(y)) * p.xz; float R = uLad.y; m = 1.; vec3 a = vec3(abs(p.x) - R, 0., p.z); a.x += .010 * sin(y * 7. + sign(p.x)); float d = length(max(abs(a.xz) - vec2(.030, .006), 0.)) - .005; bool in_ = y < uSpan.x + .05 && y > uSpan.y - .05; if (in_) { for (int i = 0; i < 8; i++) { vec4 K = uRung[i]; if (K.y <= 0.) continue; vec3 v = p - vec3(0., K.x, .012 - .035 * p.x * p.x / (R * R) * (.4 + K.w)); v.xy = rot(K.z) * v.xy; float s = rb(v, vec3(R + .045 + .008 * sin(v.y * 40. + K.x * 9.), K.y + .003 * sin(v.x * 17. + K.x * 30.), .006), .004); if (s < d) { d = s; m = 2. + float(i); } } } else { float g = .17, k = floor(y / g + .5) * g; float s = rb(vec3(p.x, y - k, p.z), vec3(R, .030, .005), .004); if (s < d) { d = s; m = 10.; } } return d * .62; }
 vec4 shade(vec2 q, out float dist) { eye(q); vec2 f0 = at(0.); float px = foot(0.), R = 4.2, r = length(f0) / R; float cov = uC.z > 0. ? smoothstep(1., .97, r) : 1.; if (cov <= 0.) return vec4(0.); float t = 0., m = 0.; vec3 p; bool hit = false; for (int i = 0; i < 90; i++) { p = RO + RD * t; float d = map(p, m); if (d < max(.0006, foot(p.z) * .3)) { hit = true; break; } t += d; if (p.z < -1.6) break; }
@@ -173,11 +197,19 @@ vec4 shade(vec2 q, out float dist) { eye(q); vec2 f0 = at(0.); float px = foot(0
   float sh = 1., tt = .02, mk; for (int i = 0; i < 16; i++) { float d = map(p + n * .004 + L * tt, mk); sh = min(sh, 9. * d / tt); tt += clamp(d, .012, .12); if (sh < .02) break; } sh = clamp(sh, 0., 1.); float df = max(dot(n, L), 0.), tr = max(dot(-n, L), 0.); float pool = .62 + .50 * exp(-dot(p.xy - vec2(-.35, .30), p.xy - vec2(-.35, .30)) * .55); vec3 c = al * (vec3(.15, .19, .30) * (.6 + .4 * n.z) + vec3(1.20, 1.07, .86) * df * sh * pool + vec3(.75, .42, .22) * tr * .5); c += vec3(.12, .34, .70) * pow(1. - abs(dot(n, RD)), 3.) * .35; float far = smoothstep(.0, -1.3, p.z); c = mix(c, bg * 1.2, far * .7); return vec4(c, cov); }`;
 
 /* the lens: blur by distance from the plane in focus, then glow, then film */
-export const LENS = HEAD + `in vec2 uv; out vec4 o; uniform sampler2D t, k; uniform float uAsp, uMax; void main() { vec4 c0 = texture(t, uv); float k0 = texture(k, uv).r, a0 = abs(k0); vec3 s = c0.rgb; float w = 1., j = h21(gl_FragCoord.xy) * TAU; for (int i = 0; i < 40; i++) { float r = sqrt((float(i) + .5) / 40.) * uMax, a = float(i) * 2.39996 + j * .25; vec2 u = uv + vec2(cos(a) / uAsp, sin(a)) * r * .5; float kc = texture(k, u).r, ac = abs(kc); if (kc > k0) ac = min(ac, a0 * 1.6); float m = smoothstep(r - .0022, r + .0022, ac); s += min(texture(t, u).rgb, vec3(14.)) * m; w += m; } o = vec4(s / w, 1.); }`;
-export const DOWN = HEAD + `in vec2 uv; out vec4 o; uniform sampler2D t; uniform vec2 px; uniform float first; vec3 S(vec2 d) { vec3 c = texture(t, uv + d * px).rgb; return first > .5 ? max(c - .82, 0.) / (1. + max(c.r, max(c.g, c.b)) * .10) : c; }
+export const LENS =
+  HEAD +
+  `in vec2 uv; out vec4 o; uniform sampler2D t, k; uniform float uAsp, uMax; void main() { vec4 c0 = texture(t, uv); float k0 = texture(k, uv).r, a0 = abs(k0); vec3 s = c0.rgb; float w = 1., j = h21(gl_FragCoord.xy) * TAU; for (int i = 0; i < 40; i++) { float r = sqrt((float(i) + .5) / 40.) * uMax, a = float(i) * 2.39996 + j * .25; vec2 u = uv + vec2(cos(a) / uAsp, sin(a)) * r * .5; float kc = texture(k, u).r, ac = abs(kc); if (kc > k0) ac = min(ac, a0 * 1.6); float m = smoothstep(r - .0022, r + .0022, ac); s += min(texture(t, u).rgb, vec3(14.)) * m; w += m; } o = vec4(s / w, 1.); }`;
+export const DOWN =
+  HEAD +
+  `in vec2 uv; out vec4 o; uniform sampler2D t; uniform vec2 px; uniform float first; vec3 S(vec2 d) { vec3 c = texture(t, uv + d * px).rgb; return first > .5 ? max(c - .82, 0.) / (1. + max(c.r, max(c.g, c.b)) * .10) : c; }
 void main() { vec3 c = S(vec2(0)) * .125 + (S(vec2(-1, -1)) + S(vec2(1, -1)) + S(vec2(-1, 1)) + S(vec2(1, 1))) * .125 + (S(vec2(-2, 0)) + S(vec2(2, 0)) + S(vec2(0, -2)) + S(vec2(0, 2))) * .0625 + (S(vec2(-2, -2)) + S(vec2(2, -2)) + S(vec2(-2, 2)) + S(vec2(2, 2))) * .03125; o = vec4(c, 1.); }`;
-export const UP = HEAD + `in vec2 uv; out vec4 o; uniform sampler2D t; uniform vec2 px; void main() { vec3 c = vec3(0.); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) c += texture(t, uv + vec2(i, j) * px).rgb * float((2 - abs(i)) * (2 - abs(j))); o = vec4(c / 16., 1.); }`;
-export const FILM = HEAD + `in vec2 uv; out vec4 o; uniform sampler2D t, b; uniform vec2 px; uniform float uT, uAsp, uRush, uFlash; vec3 film(vec3 x) { vec3 k = max(x - .62, 0.); return min(x, .62) + .38 * (1. - exp(-k / .38)); }
+export const UP =
+  HEAD +
+  `in vec2 uv; out vec4 o; uniform sampler2D t; uniform vec2 px; void main() { vec3 c = vec3(0.); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) c += texture(t, uv + vec2(i, j) * px).rgb * float((2 - abs(i)) * (2 - abs(j))); o = vec4(c / 16., 1.); }`;
+export const FILM =
+  HEAD +
+  `in vec2 uv; out vec4 o; uniform sampler2D t, b; uniform vec2 px; uniform float uT, uAsp, uRush, uFlash; vec3 film(vec3 x) { vec3 k = max(x - .62, 0.); return min(x, .62) + .38 * (1. - exp(-k / .38)); }
 vec3 T(vec2 d) { return min(texture(t, uv + d * px).rgb, vec3(6.)); } float lu(vec3 c) { return sqrt(min(dot(c, vec3(.3, .59, .11)), 1.)); }
 void main() { vec2 c = uv - .5; vec3 m; if (uRush > .02) { m = vec3(0.); for (int i = 0; i < 9; i++) { float f = (float(i) + h21(gl_FragCoord.xy)) / 9.; m += texture(t, .5 + c * (1. - uRush * f * .11)).rgb; } m /= 9.; } else { vec3 A = T(vec2(-1., -1.)), B = T(vec2(1., -1.)), C = T(vec2(-1., 1.)), D = T(vec2(1., 1.)); m = T(vec2(0.)); float a = lu(A), b_ = lu(B), c_ = lu(C), d = lu(D), e = lu(m), lo = min(e, min(min(a, b_), min(c_, d))), hi = max(e, max(max(a, b_), max(c_, d))), edge = smoothstep(.06, .18, hi - lo);
   vec3 crisp = max(m + (m - (A + B + C + D) * .25) * .22, 0.); vec2 g = vec2(c_ + d - a - b_, a + c_ - b_ - d); g = clamp(g / (min(abs(g.x), abs(g.y)) + max((a + b_ + c_ + d) * .03, .008)), -6., 6.); vec3 n1 = .5 * (T(g * -.1667) + T(g * .1667)), n2 = n1 * .5 + .25 * (T(g * -.5) + T(g * .5)); float l2 = lu(n2); m = mix(crisp, l2 < lo || l2 > hi ? n1 : n2, edge); } m += texture(b, uv).rgb * .11; vec2 v = c * vec2(uAsp, 1.); m *= 1. - .26 * dot(v, v) / (.25 * (1. + uAsp * uAsp)); m += uFlash * vec3(1., .62, .30); m = pow(film(m), vec3(1. / 2.2)); m += (h21(gl_FragCoord.xy + fract(uT) * 91.) - .5) * .020; o = vec4(m, 1.); }`;

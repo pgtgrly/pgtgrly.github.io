@@ -32,7 +32,7 @@ layout: null
   </div></section>
   <section class="stop" id="studio" style="--p:.665" aria-labelledby="h-studio"><div class="words">
     <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="links"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    <div><h3>{{ t.studio.next.name }}</h3><p>{{ t.studio.next.intro }} {{ t.studio.next.line }}</p><p class="links"><a href="{{ t.studio.next.url }}">{{ t.studio.next.when }}</a></p><p class="links live"><button type="button" data-do="light">Light the fuse</button></p></div>
+    {% if game %}<div><h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }}</p><p class="links"><a href="{{ game.url }}">{{ game.when }}</a></p><p class="links live"><button type="button" data-do="light">Light the fuse</button></p></div>{% endif %}
   </div></section>
   <section class="stop live" id="nearly" style="--p:.84" aria-labelledby="h-nearly"><div class="words">
     <div><h2 id="h-nearly">They’ve seen the number</h2></div>

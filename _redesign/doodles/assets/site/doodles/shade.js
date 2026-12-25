@@ -4,7 +4,9 @@ uniform ivec2 uSize; const int SLOTS = 512, MAIN = 480, SMALL = 16, OWN = 511;
 uvec3 mixed(ivec2 p, int c){ uvec3 v = uvec3(uint(p.x), uint(p.y), uint(c)) * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
 ivec3 whose(ivec2 c){ ivec2 a = (c >> 2) << 2, b = (c >> 1) << 1; if ((mixed(a, 4).x >> 8u) % 100u < 5u) return ivec3(a, 4); if ((mixed(b, 2).x >> 8u) % 100u < 34u) return ivec3(b, 2); return ivec3(c, 1); }
 float rnd(uint h, int k){ return float((h >> uint(k)) & 1023u) / 1023.; }`;
-export const VIEW = SAME + `
+export const VIEW =
+  SAME +
+  `
 in vec2 vU; out vec4 col;
 uniform ivec2 uC; uniform vec2 uF, uRes; uniform float uZ, uT, uCell, uBoil, uLife, uGrid, uFar, uDpr;
 uniform sampler2D uAtlas, uHatch, uTone, uPatch; uniform vec4 uRect[2]; // name and studio pictures, in squares

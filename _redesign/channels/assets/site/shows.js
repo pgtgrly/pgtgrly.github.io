@@ -1,6 +1,8 @@
 // Tonight's programmes. Each one is a small picture drawn from arithmetic, then sent down the aerial cable as a real colour signal.
 import { HEAD } from './room.js';
-const S = HEAD + `out vec4 o;uniform float uT,uAge,uHit;uniform vec4 uX;uniform vec3 uM;uniform sampler2D tL,tV;
+const S =
+  HEAD +
+  `out vec4 o;uniform float uT,uAge,uHit;uniform vec4 uX;uniform vec3 uM;uniform sampler2D tL,tV;
 #define TAU 6.2831853
 float sg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
 float bx(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
@@ -105,10 +107,12 @@ vec3 pic(vec2 p,float t){vec2 g=floor(uv*vec2(200.,150.));float d=thing(p,t),in_
  // the clock: the ring and the star from the studio's mark, telling the time
  vec2 q=p-vec2(0.,.62);float d=length(q);on(c,vec3(.05),d-.255);on(c,vec3(.96,.94,.90),d-.243);on(c,vec3(1.,.355,.12),d-.212);float a=mod(atan(q.x,q.y),TAU/12.);on(c,vec3(.07),max(abs(d-.185)-.018,abs(a-TAU/24.)*-1.+TAU/24.-.05));vec2 hh=vec2(sin(uX.x),cos(uX.x)),mm=vec2(sin(uX.y),cos(uX.y)),ss=vec2(sin(uX.z),cos(uX.z));on(c,vec3(.07),sg(q,-hh*.02,hh*.105)-.013);on(c,vec3(.07),sg(q,-mm*.02,mm*.165)-.009);on(c,vec3(.97,.95,.90),star6(rot(-uX.z)*q,.050,.0125));on(c,vec3(.97,.95,.90),sg(q,vec2(0.),ss*.175)-.005);return c;}`,
 };
-export const show = k => S + SHOWS[k];
+export const show = (k) => S + SHOWS[k];
 
 // down the cable: brightness and colour share one wire, so each leaks into the other, and a tired tape makes it worse
-export const CABLE = HEAD + `out vec4 o;uniform sampler2D tS,tO;uniform float uT,uBad,uSw,uFrame,uKeep,uMono;uniform vec3 uPow;uniform vec2 uN;
+export const CABLE =
+  HEAD +
+  `out vec4 o;uniform sampler2D tS,tO;uniform float uT,uBad,uSw,uFrame,uKeep,uMono;uniform vec3 uPow;uniform vec2 uN;
 #define N uN
 vec3 yiq(vec3 c){return vec3(dot(c,vec3(.299,.587,.114)),dot(c,vec3(.596,-.274,-.322)),dot(c,vec3(.211,-.523,.312)));}
 void main(){vec2 v=(uv-.5)/uPow.xy+.5;bool off=max(abs(v.x-.5),abs(v.y-.5))>.5;float ln=floor(v.y*240.);float bad=uBad;float roll=uSw<.55?(.55-uSw)*(.55-uSw)*2.6:0.;v.y=fract(v.y+roll+bad*.10*sin(uT*1.3)*step(.55,bad));
