@@ -699,4 +699,21 @@ html:not(.js) .shop h2 {
     --exits-side: 391px;
   }
 }
+/* a phone held sideways: under the button, clear of the menu */
+@media (min-width: 35rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 54px;
+    --exits-side: 33px;
+  }
+  .js.wide .bio {
+    --x: 300;
+    --y: 680;
+    --w: 720;
+  }
+  .js.wide .how {
+    --x: 1050;
+    --y: 680;
+    --w: 530;
+  }
+}
 /* end */
