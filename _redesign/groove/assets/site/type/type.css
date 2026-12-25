@@ -1,0 +1,16 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  src: url('/assets/site/type/familjen-grotesk.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+/* Drawn for this design: _src/face.py makes it out of letters.js */
+@font-face {
+  font-family: 'Runout';
+  src: url('/assets/site/type/runout-600.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}

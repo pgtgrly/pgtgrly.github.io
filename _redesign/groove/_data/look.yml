@@ -1,0 +1,8 @@
+title: "Down in the groove"
+says: "A record on its deck at night, and then a fall into one groove, where the walls are cut from the tune." # both are for the page with all the worlds
+kit: true
+theme_color: "#120b08"
+og_alt: "A record on a deck in a warm room at night. On its label, in lines of gold foil, it says Pranav Garg."
+pair: 75 # which of the game’s word pairs it shows
+type: [runout-600.woff2, familjen-grotesk.woff2]
+apps: slide
