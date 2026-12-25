@@ -1,5 +1,6 @@
 /* Black water. The words glow faintly by themselves, and turn warm where the lamp falls on them. */
 :root {
+  --aside-mark: currentColor;
   --bg: #000306;
   --ink: #cfe9ea;
   --link: #7fe3f2;
