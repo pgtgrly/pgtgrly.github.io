@@ -2,6 +2,7 @@
 layout: null
 ---
 {%- comment -%} Everything the towers can say: his posts and talks, word for word, however many there are. Anything that looks like an address is left out. {%- endcomment -%}
-[{% for post in site.posts %}{% assign html = post.content %}{% if post.path contains '.md' %}{% assign html = post.content | markdownify %}{% endif %}{% assign words = html | strip_html | normalize_whitespace | split: " " %}{% capture text %}{% for w in words %}{% unless w contains "@" %}{{ w }} {% endunless %}{% endfor %}{% endcapture %}{"kind":"post","title":{{ post.title | jsonify }},"url":{{ post.url | jsonify }},"when":{{ post.date | date: "%B %Y" | jsonify }},"text":{{ text | strip | jsonify }}}{% unless forloop.last and site.data.things.talks.size == 0 %},
+{%- assign spoken = site.data.things.talks | size -%}
+[{% for post in site.posts %}{% assign html = post.content %}{% if post.path contains '.md' %}{% assign html = post.content | markdownify %}{% endif %}{% assign words = html | strip_html | normalize_whitespace | split: " " %}{% capture text %}{% for w in words %}{% unless w contains "@" %}{{ w }} {% endunless %}{% endfor %}{% endcapture %}{"kind":"post","title":{{ post.title | jsonify }},"url":{{ post.url | jsonify }},"when":{{ post.date | date: "%B %Y" | jsonify }},"text":{{ text | strip | jsonify }}}{% unless forloop.last and spoken == 0 %},
 {% endunless %}{% endfor %}{% for talk in site.data.things.talks %}{"kind":"talk","title":{{ talk.title | jsonify }},"url":{{ talk.url | jsonify }},"when":{{ talk.when | jsonify }},"text":{{ talk.title | append: ". " | append: talk.event | append: ", " | append: talk.place | append: ", " | append: talk.when | append: "." | jsonify }}}{% unless forloop.last %},
 {% endunless %}{% endfor %}]
