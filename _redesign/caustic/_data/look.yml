@@ -1,8 +1,9 @@
 title: "Bent light"
 says: "Words made only of light, bent through glasses on a dark table." # both are for the page with all the worlds
+kit: true
 theme_color: "#150b06"
 og_alt: "A dark walnut table by lamplight. Light bent through a thick piece of glass lands on the wood as the name PRANAV GARG."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 14 # ICE and ICEBERG
 apps: sink # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [crimson-pro.woff2, marcellus-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [main, start, front, page, gl, faces, kit/shape, world, studio, duo, stage, hands, sound/sound, tune, glyphs, words, shaders/common, place, light, flock, cloth, glasses, draw, apps, marks, figures, shaders/drawn, sound/voices, sound/theory, sound/score, solve, shaders/flock, shaders/cloth, shaders/glasses, shaders/figures, shaders/show, shaders/table, changes, paint]

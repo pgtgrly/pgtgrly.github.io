@@ -1,0 +1,95 @@
+// Lights the lamp, keeps the picture going, and steps aside for the plain page when there is no 3D.
+import { ask, band, canvas, pinned, root, still } from './page.js';
+import { Card } from './gl.js';
+import { loaded } from './faces.js';
+
+const plain = () => {
+    root.classList.remove('js', 'lit', 'on');
+  },
+  wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+export async function begin(World) {
+  const card = new Card(canvas);
+  if (!card.good) return plain();
+  canvas.addEventListener('webglcontextlost', plain);
+  try {
+    await run(new World(card));
+  } catch (e) {
+    plain();
+    reportError(e);
+  }
+}
+async function run(w) {
+  await loaded; // the print is measured in its own typeface
+  while (!pinned && !w.programs.every((p) => w.card.done(p))) await wait(30);
+  for (const p of w.programs) w.card.use(p);
+  root.classList.add('lit');
+  while (!w.open()) await new Promise((done) => addEventListener('resize', done, { once: true }));
+  while (pinned && w.waiting) await wait(60);
+  w.advance(0, true);
+  if (!pinned && !still) w.rise = 1.1;
+  w.render();
+  root.classList.add('on');
+  follow(w);
+  tools(w);
+  if (pinned) return void (document.title += ' ready');
+  if (still) {
+    addEventListener('scroll', w.redraw, { passive: true });
+    return w.redraw();
+  }
+  go(w);
+}
+
+// what the tools that photograph the page ask for
+function tools(w) {
+  window.world = { w, run: (n) => w.steps(n) };
+  if (band) return void (pinned && w.steps(6));
+  window.photograph = (u, warm = 20) => w.photograph(u, warm);
+  if (!pinned) return;
+  canvas.style.transition = 'none';
+  w.photograph(ask('u', 0), ask('warm', 10));
+}
+
+// another size of window, or words that take more room than they did
+function follow(w) {
+  const again = () => {
+    w.advance(0, true);
+    w.render();
+  };
+  addEventListener('resize', () => {
+    const { W, H } = w.place;
+    if (canvas.clientWidth !== W || Math.abs(canvas.clientHeight - H) > 130) {
+      w.fit();
+      again();
+    }
+  });
+  let high = document.body.offsetHeight;
+  new ResizeObserver(() => {
+    if (Math.abs(document.body.offsetHeight - high) < 2) return;
+    high = document.body.offsetHeight;
+    w.measure();
+    if (still) w.redraw();
+  }).observe(document.body);
+}
+
+function go(w) {
+  let before = performance.now(),
+    slow = 0;
+  const frame = (now) => {
+    const took = Math.max(0, now - before) / 1000;
+    before = now;
+    requestAnimationFrame(frame);
+    if (w.away) return;
+    w.advance(Math.min(0.05, took), false, Math.min(0.5, took));
+    w.render();
+    if (took > 1.5) return;
+    // too slow for a while: fewer pixels
+    slow = took > 1 / 34 ? slow + Math.min(took, 0.5) : Math.max(0, slow - took * 0.5);
+    if (slow < 1.6 || w.scale <= 0.5) return;
+    slow = -2;
+    w.scale = Math.max(0.5, w.scale * 0.8);
+    w.fit();
+  };
+  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => (before = performance.now()));
+}

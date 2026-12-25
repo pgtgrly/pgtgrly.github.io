@@ -1,7 +1,7 @@
 // Which surface sends the light there? Finds the height f of a sheet of glass, on a grid, so that every photon that comes in at x
 // leaves for x + grad f and together they land as bright as the picture asks: det(1 + D2 f) times picture(x + grad f) must be 1 everywhere.
 // Each step measures how far off that is, and lets a Poisson equation say how the glass should give.
-import { paint } from './letters.js';
+import { paint } from './paint.js';
 export const NX = 256,
   NY = 128;
 const N = NX,
@@ -145,11 +145,11 @@ export function solve(
   w,
   tell = () => {},
   steps = 130,
-  over = what.scene ? [5, 0.3, 0.6] : what.pic ? [16, 0.56, 1.2] : [30, 0.45, 1],
+  over = what.lines ? [30, 0.45, 1] : [5, 0.3, 0.6],
 ) {
   const GX = 512,
     GY = 256,
-    { d, c } = paint(what, w, GX, GY),
+    { d, c, mean } = paint(what, w, GX, GY),
     f = new Float64Array(NX * NY),
     hx = w / NX,
     hy = 1 / NY,
@@ -162,8 +162,7 @@ export function solve(
       [0, 0.24],
       [0, 0],
     ];
-  let off = 0,
-    exact = f;
+  let exact = f;
   stages.forEach(([r, part], st) => {
     const g = new Float32Array(d);
     if (r) blur(g, GX, GY, r);
@@ -174,7 +173,6 @@ export function solve(
       cap = last ? over[2] : 0.7; // the last few steps are too bold on purpose: the light folds over itself inside each stroke, as real light does
     for (let it = 0; it < n; it++) {
       let mean = 0;
-      off = 0;
       for (let y = 0; y < NY; y++) {
         const u = y ? -NX : 0,
           o = y < NY - 1 ? NX : 0;
@@ -198,11 +196,9 @@ export function solve(
             k = Math.log(det) + s;
           v[i] = k;
           mean += k;
-          off += Math.abs(k);
         }
       }
       mean /= v.length;
-      off /= v.length;
       for (let i = 0; i < v.length; i++) v[i] = -tau * Math.max(-cap, Math.min(cap, v[i] - mean));
       poisson(v, hx, hy);
       let m = 0;
@@ -211,9 +207,9 @@ export function solve(
       for (let i = 0; i < f.length; i++) f[i] += v[i] - m;
     }
     if (st === 4) exact = f.slice();
-    tell(f, c, st, off, exact);
+    tell(f, c, st, exact, mean);
   });
-  return { f, c, off, exact };
+  return { f, c, exact, mean };
 }
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // both surfaces side by side: the one that is right, and the bold one
@@ -228,11 +224,11 @@ export const pair = (a, b) => {
 if (typeof WorkerGlobalScope !== 'undefined')
   onmessage = (e) => {
     for (const j of e.data)
-      solve(j.what, j.w, (f, c, st, off, exact) => {
+      solve(j.what, j.w, (f, c, st, exact, mean) => {
         if (st === 5 || (j.show && st < 4)) {
           const h = pair(st === 5 ? exact : f, f),
             k = new Uint8Array(c);
-          postMessage({ key: j.key, f: h, c: k, st, w: j.w }, [h.buffer, k.buffer]);
+          postMessage({ key: j.key, f: h, c: k, st, mean }, [h.buffer, k.buffer]);
         }
       });
   };

@@ -145,9 +145,12 @@
   gap: 0.7rem;
   flex-wrap: wrap;
 }
-.after {
-  min-height: 1.6em;
-  font-style: italic;
+.said {
+  min-height: 1.55em; /* what it says must not push the glasses down */
+}
+.front button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 .foot {
   position: relative;
@@ -176,6 +179,25 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+/* until the lamp is lit, the name stands where its light will fall */
+html.js:not(.on) .nm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 32svh;
+  display: grid;
+  place-content: center;
+  width: min(94vw, 100svh);
+  height: 48svh;
+  margin: 0 auto;
+  font: 500 min(20.5vw, 20svh) / 1.02 var(--head);
+  text-align: center;
+  text-transform: uppercase;
+  color: #ffdca0;
+  text-shadow:
+    0 0 0.06em #ffb654,
+    0 0 0.3em #c4570f99;
 }
 /* with the light on */
 .js .first {
@@ -262,9 +284,18 @@
   height: 71svh;
 }
 .js .studio .stand {
-  left: 36%;
+  left: 50%;
   top: 27.5svh;
   height: 22svh;
+}
+.js .studio .stand[data-glass='robot'],
+.js .studio .stand[data-glass='dog'] {
+  left: 16%;
+  top: 28.5svh;
+  height: 26svh;
+}
+.js .studio .stand[data-glass='dog'] {
+  left: 84%;
 }
 .studio .pool {
   position: absolute;
@@ -276,6 +307,28 @@
 }
 .js .game {
   grid-area: 2 / 1;
+}
+/* the two of them: the glass and the light it throws, for a hand */
+.front [data-who] {
+  position: absolute;
+  top: 6svh;
+  left: 0;
+  width: 31%;
+  height: 55svh;
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.front [data-who='dog'] {
+  left: 69%;
+}
+.front [data-who]:hover {
+  background: none;
+}
+.js .studio :is(.mark, .pair, .letters) {
+  display: none;
 }
 .js .talks .stand {
   left: 42%;
@@ -297,7 +350,8 @@
 .js .foot {
   padding: 3svh clamp(1rem, 6vw, 5.4rem) 6svh;
 }
-@media (max-width: 43.7rem) {
+/* a phone, and a tablet held upright (place.js asks the same question) */
+@media (max-width: 43.7rem), (max-aspect-ratio: 1) {
   .front {
     font-size: 1.06rem;
   }
@@ -321,6 +375,10 @@
   }
   .js .first h1 {
     padding-top: 31svh;
+  }
+  html.js:not(.on) .nm {
+    top: 31svh;
+    height: 34svh;
   }
   .js .first .glow {
     width: 97vw;
@@ -364,24 +422,41 @@
   .js .maker {
     padding-top: 6svh;
   }
-  .maker .after {
-    margin: 0;
+  .js main .say {
+    max-width: 38rem;
   }
   .js .studio .view {
     height: 73svh;
+    margin-top: max(1.5rem, min(6.5vw, 5svh)); /* room for the robot's antenna */
   }
   .js .studio .stand {
-    left: 36%;
     top: 17svh;
     height: 16.5svh;
   }
+  .js .studio .stand[data-glass='robot'],
+  .js .studio .stand[data-glass='dog'] {
+    left: 18%;
+    top: 18svh;
+    height: max(18.5svh, min(38vw, 21svh));
+  }
+  .js .studio .stand[data-glass='dog'] {
+    left: 82%;
+  }
   .js .studio .view .glow {
-    top: 16.5svh;
+    top: 17.5svh;
     bottom: auto;
     height: 54svh;
   }
   .js .studio .pool {
-    top: 48svh;
+    top: 48.5svh;
+  }
+  .front [data-who] {
+    top: 2svh;
+    width: 33%;
+    height: 42svh;
+  }
+  .front [data-who='dog'] {
+    left: 67%;
   }
   .js .talks .stand {
     top: 32svh;
@@ -405,8 +480,7 @@
   .light {
     transition: none;
   }
-  .js [data-do='stir'],
-  .js [data-do='take'] {
+  .js [data-do='stir'] {
     display: none;
   }
 }
@@ -415,11 +489,11 @@ html:not(.js) .light,
 html:not(.js) .stand,
 html:not(.js) .glow,
 html:not(.js) .stops,
-html:not(.js) .do button,
-html:not(.js) .maker .do,
-html:not(.js) .after,
+html:not(.js) .do,
+html:not(.js) .said,
+html:not(.js) [data-who],
 html:not(.js) .bandbox,
-html:not(.js) .bio .big + p {
+html:not(.js) .aside {
   display: none;
 }
 html:not(.js) .front {
@@ -451,36 +525,45 @@ html:not(.js) h1 {
     0 0 0.22em #ff9b3acc,
     0 0 0.7em #c4570f99;
 }
-html:not(.js) .lay.studio {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 1.2rem 2rem;
-  padding-bottom: 0;
-}
 html:not(.js) .studio .view {
-  align-self: center;
-  width: 9.5rem;
-  height: 9.5rem;
-  border-radius: 50%;
-  box-shadow: 0 0 2rem #ffb35a88;
-  background:
-    conic-gradient(from 20deg at 47% 58%, #0000 0 38deg, #ffe9c0 41deg 44deg, #0000 47deg) 0 0 / 0 0,
-    radial-gradient(circle at 74% 25%, #fff3d8 0 6%, #120a06 6.6% 10%, #0000 10.6%),
-    radial-gradient(circle at 44% 57%, #120a06 0 37%, #0000 37.6%),
-    radial-gradient(circle, #f0702a 0 54%, #ffe6bd 55% 69%, #0000 70%);
+  display: grid;
+  grid-template-columns: minmax(5rem, 9rem) 1fr;
+  gap: 0.5rem 2rem;
+  align-items: end;
 }
-html:not(.js) .game {
+html:not(.js) .studio .game {
+  padding-top: 1.1rem;
+}
+html:not(.js) .mark {
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  box-shadow: 0 0 2.4rem #ffb35a99;
+}
+html:not(.js) .pair {
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.5rem #ff9b3a88);
+}
+html:not(.js) .letters {
   grid-column: 1 / -1;
-  margin: 0 -1.2rem;
-  padding: 1.4rem 1.2rem 0.8rem;
+  margin: 0.6rem -1.2rem 0;
+  padding: 1.6rem 1.2rem 1.3rem;
+  font: 500 clamp(2.4rem, 13vw, 5.6rem)/1 var(--head);
+  letter-spacing: 0.04em;
+  color: #fff3d8;
+  text-shadow:
+    0 0 0.06em #fff,
+    0 0 0.25em #ffb14acc;
   background:
     repeating-linear-gradient(90deg, #0000 0 2.3rem, #8fd6dc33 2.3rem 2.4rem),
     repeating-linear-gradient(0deg, #0000 0 2.3rem, #8fd6dc33 2.3rem 2.4rem),
     linear-gradient(#0d4350, #072a38);
 }
-@media (max-width: 30rem) {
-  html:not(.js) .lay.studio {
-    grid-template-columns: 1fr;
+@media (max-width: 40rem) {
+  html:not(.js) .studio .view {
+    grid-template-columns: 5rem 1fr;
+    gap: 0.5rem 1.2rem;
   }
 }
 /* inner pages */
@@ -525,6 +608,9 @@ html:not(.js) .game {
 .js .inner .mast {
   padding-top: var(--band);
 }
+.post .bandbox .glow {
+  width: calc(var(--band) * 0.5);
+}
 .inner .nav {
   position: relative;
 }
@@ -554,7 +640,7 @@ html:not(.js) .game {
   --exits-top: 13px;
   --exits-side: 546px;
   --exits-ink: rgb(240, 211, 160);
-  --exits-face: Marcellus, "Trebuchet MS", sans-serif;
+  --exits-face: Marcellus, 'Trebuchet MS', sans-serif;
 }
 @media (max-width: 64rem) {
   :root {
