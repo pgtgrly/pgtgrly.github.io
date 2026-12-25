@@ -115,7 +115,7 @@ h1 {
 .lead {
   font-size: 1.2rem;
 }
-/* what the scene says, not him: it must be told apart at a glance */
+/* what the scene says, not Pranav: it must be told apart at a glance */
 .card .aside {
   --aside-size: 0.9rem;
   font-style: italic;

@@ -1,12 +1,13 @@
-"""Makes a new world that already runs and passes every check, ready to be changed into something of its own.
+"""Makes a new world that already runs, ready to be changed into something of its own.
 
     worlds new mill                  in 3D, with the tools in _kit
     worlds new mill --flat           drawn on a flat canvas
-    worlds new mill --like library   starts as a copy of another world
+    worlds new mill --like library   starts as a copy of another world, icon and all
 
-It has all five stops, his words from the data, Botch and Fetch with the word game, all the studio's apps, sound, a
-typeface, telemetry, a page that works without 3D and without a script, and a share picture. The files say what to change
-first. What makes a world good is in _redesign/MAKING.md.
+It has all five stops, Pranav's words from the data, Botch and Fetch with the word game, all the studio's apps, sound, a
+typeface, telemetry, a page that works without 3D and without a script, a share picture and an icon. The files say what to
+change first. `worlds check` finds one fault in it: every world needs an icon of its own. What makes a world good is in
+_redesign/MAKING.md.
 """
 import os
 import re
@@ -83,5 +84,6 @@ def run(args):
     repo.look.cache_clear()
     print(f"Made _redesign/{name}/" + (f", a copy of {like}" if like else "") + (f". Its word pair is {' and '.join(words)}." if words[0] else "."))
     first = "index.html, _data/look.yml and assets/site/scene.js" if like else f"the files in _redesign/{name}/ (each says at the top what to change first)"
+    print(f"Its icon is still {f'the one of {like}' if like else 'the one that new worlds start with'}, and that has to change: draw assets/site/icon.svg, then run `worlds icon {name}`.")
     print(f"Next: run `_redesign/_tools/worlds see {name}`, change {first}, and when it looks right run `worlds picture {name}` and `worlds check {name}`.")
     return 0

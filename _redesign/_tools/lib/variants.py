@@ -52,7 +52,7 @@ def turned_line(line):
 
 
 def word_files(folder):
-    """The files with his own lines: site.yml, the talks and the apps. Posts are left alone."""
+    """The files with Pranav's own lines: site.yml, the talks and the apps. Posts are left alone."""
     yield f"{folder}/site.yml"
     for d in ("_talks", "_apps"):
         for f in sorted(os.listdir(f"{folder}/{d}")):

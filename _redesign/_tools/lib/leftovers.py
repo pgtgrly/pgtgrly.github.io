@@ -1,4 +1,4 @@
-"""Are any of his words typed into a world? Compares the words in content/ with a site where every one of them was changed."""
+"""Are any of Pranav's words typed into a world? Compares the words in content/ with a site where every one of them was changed."""
 import html
 import os
 import re
@@ -6,7 +6,7 @@ import re
 from . import repo, variants
 
 SCRIPTS = (".js", ".mjs")
-SENTENCE = 4  # this many of his words in a row are no accident
+SENTENCE = 4  # this many of Pranav's words in a row are no accident
 
 
 def values(path):
@@ -21,7 +21,7 @@ def values(path):
 
 
 def facts(folder):
-    """What only the data should say: the names of apps, the studio, employers and events, and his sentences.
+    """What only the data should say: the names of apps, the studio, employers and events, and Pranav's sentences.
 
     Not the places: a world may know how to draw Amsterdam, as long as it can draw a place it doesn't know."""
     names, sentences, posts = set(), set(), runs(repo.posts())
@@ -69,7 +69,7 @@ class Finder:
         self.names = re.compile("|".join(rf"\b{re.escape(n)}\b" for n in sorted(names, key=len, reverse=True)), re.I)
 
     def __call__(self, text):
-        """Everything of his in a piece of text that has no business there."""
+        """Every word of Pranav's in a piece of text that has no business there."""
         text = re.sub(r"https?://\S+|[\w-]+\.(?:com|in|org)\S*", " ", text)
         found = {m[0].lower(): m[0] for m in self.names.finditer(text)}
         words = re.findall(r"[\w’']+", text)

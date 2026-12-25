@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- CHANGE THIS: one thing from your world, that you still recognise at 16 pixels on a light tab and on a dark one -->
+  <rect width="32" height="32" rx="7" fill="#c8452f" />
+  <path d="M12 25V8h5.5a5 5 0 0 1 0 10H12" fill="none" stroke="#fff8ea" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

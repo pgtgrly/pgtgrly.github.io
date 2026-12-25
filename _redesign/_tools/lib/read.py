@@ -5,9 +5,10 @@ import os
 import re
 import struct
 
-from . import graph, leftovers, repo
+from . import graph, icon, leftovers, repo
 
 FILES_ALLOWED = (".js", ".mjs", ".css", ".html", ".yml", ".txt", ".svg", ".json")
+PICTURES_ALLOWED = ("assets/site/og.jpg", "assets/site/icon.png")
 SCENE_MAY_SAY = {"button", "label", "nav", "h1", "h2", "h3", "output", "legend", "summary", "dt", "figcaption", "a", "script", "style", "title", "svg", "noscript", "template"}
 VOID = set("area base br col embed hr img input link meta source track wbr path use".split())
 
@@ -48,11 +49,11 @@ def about(name, _):
 
 
 def own_files(name, _):
-    """Everything is code: the only other files are the share picture and typefaces that came with a licence."""
+    """Everything is code: the only other files are the share picture, the icon for phones and typefaces that came with a licence."""
     top, bad = f"{repo.SRC}/{name}", []
     for f in repo.files(top):
         licensed = f.endswith(".woff2") and any("LICEN" in x.upper() or "OFL" in x for x in os.listdir(os.path.dirname(f"{top}/{f}")))
-        if not f.endswith(FILES_ALLOWED) and not f.endswith("site/og.jpg") and not licensed and not f.startswith("_src/"):
+        if not f.endswith(FILES_ALLOWED) and f not in PICTURES_ALLOWED and not licensed and not f.startswith("_src/"):
             bad.append(f"{f} is not code" + (" and has no licence beside it" if f.endswith(".woff2") else ""))
     _, missing = graph.walk(name)
     return bad + [f"{by} asks for {what}, which is not there" for what, by in missing]
@@ -66,7 +67,7 @@ def dashes(name, _):
     return out
 
 
-# ---- his words and the scene's
+# ---- Pranav's words and the scene's
 def sentences(page):
     """Every piece of text typed into a page, with the tags and classes around it. What Liquid fills in is \x01."""
     page = re.sub(r"^---.*?---\n|\{%-? *comment.*?endcomment *-?%\}", "", page, flags=re.S)
@@ -86,21 +87,25 @@ def sentences(page):
 
 
 def voices(name, _):
-    """Lines that belong to the scene stand apart (class="aside") and never speak as him."""
+    """Lines that belong to the scene stand apart (class="aside") and never speak as Pranav."""
     bad = []
     for text, around in sentences(repo.read(f"{repo.SRC}/{name}/index.html")):
         tags, classes = {t for t, _ in around}, {c for _, cs in around for c in cs}
         said = text.replace("\x01", "…")[:70]
         if "aside" in classes:
             if re.search(r"\b(I|I[’']m|I[’']ve|me|my|mine)\b", text):
-                bad.append(f"the scene speaks as him: “{said}”")
+                bad.append(f"the scene speaks as Pranav: “{said}”")
         elif not tags & SCENE_MAY_SAY and not classes & {"skip", "vh", "painted", "says", "say", "cap", "tools", "count"}:
-            bad.append(f"“{said}” stands among his words. Give it a <p class=\"aside\"> of its own")
+            bad.append(f"“{said}” stands among Pranav's words. Give it a <p class=\"aside\"> of its own")
     return bad
 
 
 def letters(name, _):
     return leftovers.letters(name)
+
+
+def icons(name, _):
+    return icon.faults(name)
 
 
 # ---- the finished page
@@ -154,12 +159,12 @@ def head(name, site):
     h1 = re.findall(r"<h1\b.*?</h1>", page, flags=re.S)
     if len(h1) != 1:
         bad.append(f"the page has {len(h1)} main headings (h1), not one")
-    elif re.sub(r"<(\w+)[^>]*aria-hidden=\"true\".*?</\1>|<[^>]+>|\W", "", html.unescape(h1[0]), flags=re.S) != re.sub(r"\W", "", his_name()):
-        bad.append("the main heading (h1) is not his name")
+    elif re.sub(r"<(\w+)[^>]*aria-hidden=\"true\".*?</\1>|<[^>]+>|\W", "", html.unescape(h1[0]), flags=re.S) != re.sub(r"\W", "", owner()):
+        bad.append("the main heading (h1) is not Pranav's name")
     return bad
 
 
-def his_name():
+def owner():
     return re.search(r"(?m)^name: (.*)$", repo.read(repo.content() + "/site.yml"))[1].strip('" ')
 
 
@@ -172,7 +177,7 @@ def no_address(name, site):
     return bad
 
 
-CHECKS = {"look.yml": about, "files": own_files, "share picture": picture, "dashes": dashes, "his words": voices, "letters": letters, "links": links, "telemetry": telemetry, "search data": data, "head": head, "email": no_address}
+CHECKS = {"look.yml": about, "files": own_files, "share picture": picture, "icon": icons, "dashes": dashes, "Pranav's words": voices, "letters": letters, "links": links, "telemetry": telemetry, "search data": data, "head": head, "email": no_address}
 
 
 def world(name, site, changed_site, find):

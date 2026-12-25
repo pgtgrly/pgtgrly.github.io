@@ -10,7 +10,7 @@
     --at-once 3    how many worlds to open at the same time
 
 It looks at the real site, built in a temporary folder, with today's words and with other words and long lists. It checks:
-links, files, words typed into the code, his words and the scene's, the picture for shared links, search data, telemetry,
+links, files, words typed into the code, Pranav's words and the scene's, the picture for shared links, the icons, search data, telemetry,
 email addresses and dashes; then, in a browser, text that is cut off, covered, small or faint at six sizes, the page
 without a script, without 3D and with less movement, the keyboard, every button, the apps, errors and requests to other
 sites. Slow worlds are not faults: that is what `worlds time` is for.

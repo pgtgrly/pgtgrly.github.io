@@ -45,7 +45,7 @@ def head(path, page, home):
     original = one(page, '<link rel="canonical" href="(.*?)">')
     want = f"{home}/" if path in CREDIT_TO_FRONT else f"{home}/{path.removesuffix('index.html')}"
     if not title or read.his_name() not in title:
-        yield "should have one title, with his name in it"
+        yield "should have one title, with Pranav's name in it"
     if not says:
         yield "should have one description"
     if len(re.findall(r"<h1[ >]", page)) != 1:
@@ -108,7 +108,7 @@ def faults(site):
             continue
         seen.append(path)
         titles[one(page, "<title>(.*?)</title>")].append(at)
-        old_post = path.startswith("blog/2")  # his words and pictures from years ago: only our part of the page counts
+        old_post = path.startswith("blog/2")  # Pranav's words and pictures from years ago: only our part of the page counts
         found = [*head(path, page, home), *data(page), *([] if old_post else links(site, page))]
         out += [("shared pages", "", f"{at} {what}") for what in found]
     out += [("shared pages", "", f"{' and '.join(where)} have the same title") for title, where in titles.items() if title and len(where) > 1 and "/plain/" not in where]

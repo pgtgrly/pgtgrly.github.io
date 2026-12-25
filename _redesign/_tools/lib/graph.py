@@ -35,7 +35,7 @@ def entries(name):
     listed = look.get("modules") or []
     yield from (f"assets/site/{m}.js" for m in ([listed] if isinstance(listed, str) else listed))
     yield from (f"assets/site/type/{f}" for f in look.get("type") or [])
-    yield from ("assets/site/site.css", "assets/site/type/type.css", "assets/site/tune.js", "assets/site/og.jpg")
+    yield from ("assets/site/site.css", "assets/site/type/type.css", "assets/site/tune.js", "assets/site/og.jpg", "assets/site/icon.svg", "assets/site/icon.png")
     if look.get("kit"):
         yield "assets/site/scene.js"
     for part in ("index.html", "_includes/inner-top.html", "_includes/inner-end.html"):

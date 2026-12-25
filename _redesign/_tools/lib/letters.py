@@ -5,7 +5,7 @@ from . import repo
 
 GET = "fontTools is missing. It cuts typefaces. Get it with: pip3 install fonttools brotli"
 
-# what his words can ever need: English, names with accents, and the marks around them
+# what Pranav's words can ever need: English, names with accents, and the marks around them
 LATIN = "".join(map(chr, range(32, 127))) + (
     "\u00a0éèêëáàâäåãçíìîïñóòôöõøúùûüýÿÉÈÊËÁÀÂÄÅÃÇÍÌÎÏÑÓÒÔÖÕØÚÙÛÜÝßæÆœŒ¡¿‘’“”«»\u2013\u2014…·•×÷±°©®™€£¥§¶†‡←→↑↓−′″¼½¾"
 )
