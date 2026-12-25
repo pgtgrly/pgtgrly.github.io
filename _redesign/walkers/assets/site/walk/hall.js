@@ -153,7 +153,7 @@ export class Hall {
       });
       square();
     }
-    for (const l of lines.filter((l) => !l.back)) this.lines(l, u);
+    for (const l of lines.filter((l) => !l.back && !l.front)) this.lines(l, u);
     this.scene.begin();
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.back.f);
     gl.blitFramebuffer(
@@ -171,6 +171,7 @@ export class Hall {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.f);
     this.jelly.use(u, { uBack: this.back });
     for (const o of bodies) this.one(this.jelly, o, { uTint: o.tint }, 0.16);
+    for (const l of lines.filter((l) => l.front)) this.lines(l, u);
     gl.disable(gl.BLEND);
     gl.bindFramebuffer(gl.FRAMEBUFFER, target);
     gl.viewport(0, 0, w, h);

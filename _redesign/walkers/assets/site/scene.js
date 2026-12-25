@@ -5,6 +5,7 @@ import { Runner, TINTS, row, wide } from './walk/runner.js';
 import { nameLines } from './kit/strokes.js';
 import { School } from './walk/learn.js';
 import READY, { TOGETHER } from './walk/school.js';
+import { LEARNED, face } from './walk/crew.js';
 import { tiles as spelt } from './words.js';
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -127,6 +128,21 @@ const name = NAME.map(
       }),
   ),
   learners = tiles.filter((r, i) => spelt[i].late || !made(spelt[i].letter)),
+  // Botch and Fetch have finished school, and keep the bomb company
+  crew = [
+    new Runner('botch', {
+      tint: [0.98, 0.66, 0.16],
+      id: 'c0',
+      genes: Float32Array.from(LEARNED.botch),
+      wait: 0.6,
+    }),
+    new Runner('fetch', {
+      tint: [0.24, 0.66, 0.64],
+      id: 'c1',
+      genes: Float32Array.from(LEARNED.fetch),
+      wait: 0.3,
+    }),
+  ],
   bomb = new Runner('*', { tint: [0.42, 0.44, 0.6], id: 'b', genes: made('*'), rate: 0.8 }),
   talk = [...'TALKS'].map(
     (l, i) =>
@@ -246,13 +262,16 @@ const SETS = [
         y = 2.18;
       const x0 = FAR;
       row(tiles, x0, y);
+      const [b, f] = crew;
+      b.y = f.y = bomb.y = 0.36;
       bomb.x = x0 + w * 0.44;
-      bomb.y = 0.36;
+      b.x = bomb.x - (bomb.p.w + b.p.w) / 2 - 0.42;
+      f.x = bomb.x + (bomb.p.w + f.p.w) / 2 + 0.42;
       return slim
         ? { s: fits(w + 0.12, 3.6), x: x0 + w / 2 }
         : { s: Math.min((W * 0.565) / w, (H * 0.82) / 3.62), right: 0.025, end: x0 + w, f: 0.885 };
     },
-    who: () => (burst.t >= 0 && burst.t < 4.4 ? tiles : [...tiles, bomb]),
+    who: () => (burst.t >= 0 && burst.t < 4.4 ? [...tiles, ...crew] : [...tiles, bomb, ...crew]),
     move(dt) {
       if (burst.fuse >= 0) {
         burst.fuse += dt;
@@ -293,6 +312,7 @@ const SETS = [
       }
     },
     lines(L) {
+      for (const r of crew) face(r, L.face, t);
       if (burst.t >= 0 && burst.t < 4.4) return;
       const b = bomb.b,
         p = bomb.p,
@@ -670,7 +690,16 @@ function draw() {
   cam.x = mix(X(a), X(b), k);
   const j = shake * shake * 0.05;
   const c = { x: cam.x + Math.sin(t * 71) * j, s: cam.s, f: cam.f + Math.sin(t * 57) * j * 0.3 };
-  const L = { ink: [], hot: [], faint: [], old: [], pen: [], rope: [], wire: [] },
+  const L = {
+      ink: [],
+      hot: [],
+      faint: [],
+      old: [],
+      pen: [],
+      rope: [],
+      wire: [],
+      face: { dark: [], glow: [], trim: [] },
+    },
     belts = [],
     bodies = [],
     rolls = [];
@@ -717,6 +746,9 @@ function draw() {
       { list: L.rope, tint: [0.8, 0.72, 0.56], w: 0.015 },
       { list: L.ink, tint: [0.1, 0.1, 0.11], w: 0.017 },
       { list: L.hot, tint: [1, 0.72, 0.25], w: 0.021 },
+      { list: L.face.trim, tint: [0.1, 0.36, 0.36], w: 0.03, front: true },
+      { list: L.face.dark, tint: [0.05, 0.06, 0.08], w: 0.02, front: true },
+      { list: L.face.glow, tint: [0.84, 1, 0.86], w: 0.021, front: true },
     ],
     w: canvas.width,
     h: canvas.height,

@@ -1,6 +1,7 @@
 // What is printed on the cloth. The page's own words are copied from where the browser put them, so the print and the real text are in the same place to the pixel; the big letters are cut here, by hand, and wrap round the ball.
 import { font, loaded } from './faces.js';
 import { before, after } from './words.js';
+import { draw, BOX, ROBOT, FETCH } from './kit/mascot-flat.js';
 await loaded;
 const { PI, sin, cos, max } = Math;
 // words in an element, as the browser laid them out, on a canvas of w × h css pixels
@@ -290,11 +291,49 @@ const tiles = (q, word, lat, whole, back, ink, edge) => {
     x += wp + g;
   }
 };
+// Botch and Fetch, sewn on: an ivory backing with a stitched edge, and thread running over all of it
+const badge = (q, who, pose, lon, lat, size) => {
+  const [bw, bh] = BOX[who],
+    h = (size / 2) * H,
+    [x, y] = at(lon, lat - size / 2),
+    pad = h * 0.3,
+    c = document.createElement('canvas');
+  c.width = Math.ceil((h * bw) / bh + pad * 2);
+  c.height = Math.ceil(h + pad * 2);
+  const g = c.getContext('2d'),
+    put = (dx, dy, skin) =>
+      draw(g, who, { x: c.width / 2 + dx, y: pad + h + dy, height: h, pose, time: 0.4, skin });
+  const plain = (tone) =>
+    Object.fromEntries(Object.keys(who === 'robot' ? ROBOT : FETCH).map((k) => [k, tone]));
+  const rim = (r, tone) => {
+    for (let i = 0; i < 28; i++) put(cos((i / 28) * 2 * PI) * r, sin((i / 28) * 2 * PI) * r, plain(tone));
+  };
+  rim(h * 0.085, '#c9b48a');
+  rim(h * 0.07, '#f4f0e6');
+  put(0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  g.lineWidth = Math.max(1, h * 0.008);
+  for (let i = -c.height; i < c.width; i += h * 0.022) {
+    g.strokeStyle = (i / (h * 0.022)) & 1 ? '#0000001c' : '#ffffff24';
+    g.beginPath();
+    g.moveTo(i, c.height);
+    g.lineTo(i + c.height, 0);
+    g.stroke();
+  }
+  q.save();
+  q.shadowColor = '#000a';
+  q.shadowBlur = h * 0.05;
+  q.shadowOffsetY = h * 0.02;
+  q.drawImage(c, x - c.width / 2, y - pad - h);
+  q.restore();
+};
 export const TILE = { lat: 0, size: 0.23 };
 export const bombArt = (tall) =>
   art((q) => {
     crack(q, W * 0.8, H * 0.13, H * 0.1, '#f4f0e6', 9);
     tiles(q, before, TILE.lat, tall ? 0.18 : TILE.size, '#f4f0e6', '#111215', '#c9b48a');
+    badge(q, 'robot', 'wave', tall ? -0.64 : -0.7, tall ? -0.62 : -0.42, tall ? 0.24 : 0.36);
+    badge(q, 'fetch', 'sit', tall ? 0.64 : 0.7, tall ? -0.62 : -0.43, tall ? 0.2 : 0.29);
   });
 export const boomArt = (tall) =>
   art((q) => {

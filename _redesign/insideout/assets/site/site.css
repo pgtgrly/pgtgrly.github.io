@@ -192,6 +192,10 @@ footer.act {
   opacity: 0;
   pointer-events: none;
 }
+.leaf .apps .apps-nav {
+  justify-content: center;
+  margin-left: 0;
+}
 .js .leaf.on,
 html.late:not(.lit) .zero {
   opacity: 1;
@@ -492,3 +496,17 @@ html:not(.js) .inner .mast {
 .js:not(.short) .leaf {
   --aside-side: auto;
 }
+
+/* the two links at the top (exits.html): where they stand, and their ink */
+:root {
+  --exits-top: 12px;
+  --exits-side: 24px;
+  --exits-ink: rgb(42, 18, 16);
+}
+@media (max-width: 40rem) {
+  :root {
+    --exits-top: 33px;
+    --exits-side: 73px;
+  }
+}
+/* end */

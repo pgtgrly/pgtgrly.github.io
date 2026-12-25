@@ -1,5 +1,6 @@
 // A letter as a soft body: points joined by springs, some of which are muscles. Heights are in metres, a letter is one metre tall.
 import { GLYPH } from '../kit/strokes.js';
+import { CREW } from './crew.js';
 export const R = 0.115,
   STEP = 1 / 240,
   G = 9.8;
@@ -52,6 +53,7 @@ const bowl = [
   ],
   OWN = {
     '*': ROUND,
+    ...CREW,
     V: [
       [
         [0, 1],
