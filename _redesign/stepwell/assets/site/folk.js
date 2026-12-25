@@ -5,10 +5,15 @@ import { V } from './kit/geo.js';
 import { Limbs, person } from './kit/life.js';
 import { half, stone } from './well.js';
 import { langur, troop } from './langur.js';
+import { thinner } from './lighter.js';
 
 export function* folk({ w, scene, r, flights }) {
   const limbs = (w.limbs = troop(w, w.phone ? 14 : 24));
   scene.add(limbs.mesh);
+  const pack = new T.Sphere(); // all of them together, so that nothing is drawn when they are out of sight
+  limbs.mesh.geometry.boundingSphere = pack;
+  limbs.mesh.frustumCulled = true;
+  w.every((dt, u) => (limbs.mesh.visible = u < 4.1)); // they are gone once the air is thick with dust
   w.mob = Array.from({ length: w.phone ? 14 : 24 }, (_, i) => ({
     p: V(-15 - r() * 2, 0, -14 + r() * 13),
     d: V(0, 0, 1),
@@ -93,9 +98,11 @@ export function* folk({ w, scene, r, flights }) {
         langur(limbs, m, m.go, w.t);
       }
       limbs.end();
+      pack.setFromPoints(w.mob.map((m) => m.p));
+      pack.radius += 2.5;
     },
     tap(ray) {
-      const h = w.hit([flights.mesh], ray);
+      const h = w.hit(flights, ray);
       if (!h) return;
       w.goal = h.point;
       for (const m of w.mob) {
@@ -114,6 +121,7 @@ export function* folk({ w, scene, r, flights }) {
       { s: 3.6, top: new T.Color(0.7, 0.4, 0.03), legs: new T.Color(0.03, 0.3, 0.2) },
     ],
     walkers = new Limbs(w, 120);
+  thinner(w, walkers, 10, 5);
   const wg = w.part({
     to: 1.75,
     update(dt, u, t) {

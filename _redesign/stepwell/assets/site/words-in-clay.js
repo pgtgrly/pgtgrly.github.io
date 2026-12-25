@@ -68,7 +68,7 @@ export function* clayWord({ w, r, letterMat, water, tiles }) {
         return true;
       },
     });
-  wp.group.add(...tiles);
+  if (tiles.length) wp.group.add(...tiles); // there may be no such game yet
   const bowl = afloat({ phone: w.phone, level: U.uLevel, drop: (x, z) => water.drop(x, z, 0.35, 0.02) });
   bowl.part = w.part({ from: 6.5, to: 7.45, update: (dt, u, t) => bowl.tick(dt, t, w.shake) });
   bowl.part.group.add(bowl.group);

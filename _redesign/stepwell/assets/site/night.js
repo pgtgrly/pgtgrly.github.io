@@ -1,7 +1,8 @@
 // One night: a lamp for every step.
 import * as T from './kit/three.min.js';
 import { TAU } from './kit/shape.js';
-import { V, at, join, Many, sheet } from './kit/geo.js';
+import { V, at, join, turn, Many, sheet } from './kit/geo.js';
+import { thinner } from './lighter.js';
 import { Limbs, person } from './kit/life.js';
 import { N, DH, HALL, half, names, U } from './well.js';
 
@@ -26,8 +27,26 @@ export function night({ w, r, water, skin, women, flameG, flameM, clay, cup }) {
       }
     }
   spots.push(...w.steps);
-  const lf2 = new Many(flameG, flameM, spots.length, { shadow: false, receive: false }),
-    lc2 = new Many(cup, clay, spots.length, { shadow: false });
+  // hundreds of them, all far off, so with few sides
+  const flame2 = turn(
+      [
+        [0, 0],
+        [0.026, 0.055],
+        [0.009, 0.17],
+        [0, 0.22],
+      ],
+      5,
+    ),
+    cup2 = turn(
+      [
+        [0.07, 0],
+        [0.13, 0.08],
+        [0, 0.045],
+      ],
+      6,
+    ),
+    lf2 = new Many(flame2, flameM, spots.length, { shadow: false, receive: false }),
+    lc2 = new Many(cup2, clay, spots.length, { shadow: false });
   for (const [x, y, z] of spots) {
     lf2.put(x, y + 0.06, z);
     lc2.put(x, y, z);
@@ -73,7 +92,7 @@ export function night({ w, r, water, skin, women, flameG, flameM, clay, cup }) {
       FL,
       { shadow: false },
     ),
-    folk = new Limbs(w, 420),
+    folk = new Limbs(w, 420, { a: 8, b: 3 }),
     fl = [0, 1, 2].map(() => new T.PointLight('#ff8a3a', 9, 9, 2)),
     sit = [
       [-7.4, 0],
@@ -82,6 +101,8 @@ export function night({ w, r, water, skin, women, flameG, flameM, clay, cup }) {
       [5.6, 0],
       [9, 1],
     ];
+  thinner(w, folk, 8, 3);
+  lc2.mesh.userData.noMirror = true;
   const np = w.part({
     from: 8.6,
     to: 99,

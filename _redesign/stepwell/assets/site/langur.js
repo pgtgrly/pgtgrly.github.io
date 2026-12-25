@@ -3,6 +3,7 @@ import * as T from './kit/three.min.js';
 import { mix, TAU } from './kit/shape.js';
 import { V, bend } from './kit/geo.js';
 import { Limbs } from './kit/life.js';
+import { thinner } from './lighter.js';
 
 const COAT = new T.Color(0.4, 0.335, 0.25),
   PALE = new T.Color(0.62, 0.56, 0.45),
@@ -10,7 +11,11 @@ const COAT = new T.Color(0.4, 0.335, 0.25),
   EYE = new T.Color(0.16, 0.07, 0.02);
 // fur in the shader: fine hairs along each limb, clumped, darker along the back and pale below
 const FUR = `if(vLs<.05&&vLc.r>.1){float fa=atan(vLp.y,vLp.x),cl=ln(vec2(fa*3.,vLp.z*3.+4.)),hr=ln(vec2(fa*46.+cl*7.,vLp.z*5.))*.6+ln(vec2(fa*90.+cl*9.,vLp.z*9.))*.4;diffuseColor.rgb*=(.62+.55*hr)*(.8+.4*cl);diffuseColor.rgb*=mix(vec3(1.22,1.22,1.22),vec3(.62,.56,.50),smoothstep(-.35,.85,vLp.y));}`;
-export const troop = (w, n) => new Limbs(w, n * 38, { rough: 0.88, sheen: 0.55, frag: FUR, a: 12 });
+export function troop(w, n) {
+  const all = new Limbs(w, n * 38, { rough: 0.88, sheen: 0.55, frag: FUR, a: 10, b: 3 });
+  thinner(w, all, 10, 3);
+  return all;
+}
 
 const P = Array.from({ length: 48 }, () => V()),
   O = V(),

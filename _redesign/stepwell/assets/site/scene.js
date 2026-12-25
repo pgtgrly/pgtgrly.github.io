@@ -3,7 +3,8 @@ import { start } from './kit/world.js';
 import { clamp, mix, smooth, rng } from './kit/shape.js';
 import { Water } from './kit/nature.js';
 import { Birds, Flock } from './kit/life.js';
-import { carve, well, names, U } from './well.js';
+import { DH, half, carve, well, names, U } from './well.js';
+import { mirrored } from './lighter.js';
 import { land } from './land.js';
 import { gallery } from './gallery.js';
 import { folk } from './folk.js';
@@ -85,6 +86,7 @@ const plan = {
       belly: '#8d95a1',
     });
     w.birds.mesh.receiveShadow = false;
+    w.birds.mesh.userData.noMirror = true;
     scene.add(w.birds.mesh);
     w.flock = new Flock(w.phone ? 80 : 170, {
       mid: [0, 6, -10],
@@ -118,6 +120,7 @@ const plan = {
         'c+=mir*vec3(.10,.13,.10)*uHas*step(vW.y,cameraPosition.y);if(cameraPosition.y<vW.y){vec3 q=refract(-v,-n,1.33);float k=dot(q,q)>0.?1.:0.;vec3 s=mix(vec3(.5,.75,.62),vec3(1.1,1.35,1.1),clamp(q.y,0.,1.))*(1.+1.6*pow(max(dot(q,uSunD),0.),24.));c=mix(uDeep*1.6+uShal*(.3+.5*h),s,k*pow(max(dot(-v,vec3(0.,1.,0.)),0.),1.2));}',
     }));
     scene.add(water.mesh);
+    mirrored(w, water, () => half(Math.floor(-water.y / DH)) + 6); // and some way in under the arches
     yield 'open';
     const { lampsIn } = yield* gallery({ w, scene, mat });
     const { skin, women } = yield* folk({ w, scene, r, flights });

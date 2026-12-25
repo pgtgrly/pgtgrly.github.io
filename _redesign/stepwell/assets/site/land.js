@@ -5,6 +5,7 @@ import { mix, smooth, clamp, fbm, rng, TAU } from './kit/shape.js';
 import { V, at, box, can, turn, join, mesh, Many, sheet, rock, drawn } from './kit/geo.js';
 import { tree, thinStuff, blade } from './kit/nature.js';
 import { R, U, HEAD } from './well.js';
+import { still, bare } from './lighter.js';
 
 // one twig: a stalk with a row of narrow leaves on each side, the way a neem grows
 const twig = (r) =>
@@ -78,7 +79,7 @@ export function* land(w) {
     O = 260;
   for (let s = 0; s < 4; s++)
     L.push(
-      sheet(70, 46, (u, v) => {
+      sheet(48, 34, (u, v) => {
         const d = R + Math.pow(v, 3) * O,
           x = (u * 2 - 1) * d,
           p = [
@@ -98,21 +99,21 @@ export function* land(w) {
       'c=mix(vec3(.45,.34,.21),vec3(.62,.49,.32),tf(p,6.));if(id.x>0.)c=mix(c,vec3(.45,.36,.27)*(.5+id.y),.6);rough=.95;',
   });
   // near the rim the ground is paved
-  scene.add(
-    mesh(
-      join(L),
-      stuff(earth, {
-        map: 'flat',
-        scale: 0.16,
-        vary: 0.3,
-        head: HEAD,
-        uniforms: U,
-        extra: `float m=max(abs(W.x),abs(W.z)),pv=smoothstep(${R + 3.6},${R + 2.4},m+1.2*wn(W*.7));vec2 f=abs(fract(vec2(W.x/1.7+.5*mod(floor(W.z/1.1),2.),W.z/1.1))-.5);float j=smoothstep(.47,.49,max(f.x*1.02,f.y));c=mix(c,vec3(.52,.40,.27)*(.75+.5*hs(floor(vec2(W.x/1.7+.5*mod(floor(W.z/1.1),2.),W.z/1.1))))*(1.-.55*j),pv);c*=1.-.4*uWet;c=mix(c,vec3(.10,.15,.035)*(.7+h),uGreen*smoothstep(.3,.6,wn(W*.4)));`,
-        key: 'land',
-      }),
-      { cast: false },
-    ),
+  const ground = mesh(
+    join(L),
+    stuff(earth, {
+      map: 'flat',
+      scale: 0.16,
+      vary: 0.3,
+      head: HEAD,
+      uniforms: U,
+      extra: `float m=max(abs(W.x),abs(W.z)),pv=smoothstep(${R + 3.6},${R + 2.4},m+1.2*wn(W*.7));vec2 f=abs(fract(vec2(W.x/1.7+.5*mod(floor(W.z/1.1),2.),W.z/1.1))-.5);float j=smoothstep(.47,.49,max(f.x*1.02,f.y));c=mix(c,vec3(.52,.40,.27)*(.75+.5*hs(floor(vec2(W.x/1.7+.5*mod(floor(W.z/1.1),2.),W.z/1.1))))*(1.-.55*j),pv);c*=1.-.4*uWet;c=mix(c,vec3(.10,.15,.035)*(.7+h),uGreen*smoothstep(.3,.6,wn(W*.4)));`,
+      key: 'land',
+    }),
+    { cast: false },
   );
+  ground.userData.noMirror = true;
+  scene.add(ground);
   yield;
 
   /* a low wall, and a small pavilion on each corner */
@@ -129,7 +130,7 @@ export function* land(w) {
         ][s];
       par.push(
         at(
-          box(3.06, 0.42, 0.62, 0.05),
+          box(3.06, 0.42, 0.62, 0.05, 1),
           p[0],
           0.21 + (r() - 0.5) * 0.03,
           p[1],
@@ -139,7 +140,7 @@ export function* land(w) {
       );
     }
   const post = join([
-      at(box(0.5, 0.34, 0.5, 0.03), 0, 0.17, 0),
+      at(box(0.5, 0.34, 0.5, 0.03, 1), 0, 0.17, 0),
       at(
         turn(
           [
@@ -158,9 +159,9 @@ export function* land(w) {
         0,
         0,
       ),
-      at(box(0.62, 0.16, 0.62, 0.03), 0, 2.16, 0),
+      at(box(0.62, 0.16, 0.62, 0.03, 1), 0, 2.16, 0),
     ]),
-    kiosk = [at(box(4.6, 0.5, 4.6, 0.06), 0, 0.25, 0), at(box(4.1, 0.3, 4.1, 0.05), 0, 0.62, 0)];
+    kiosk = [at(box(4.6, 0.5, 4.6, 0.06, 1), 0, 0.25, 0), at(box(4.1, 0.3, 4.1, 0.05, 1), 0, 0.62, 0)];
   for (const a of [-1, 0, 1])
     for (const b of [-1, 0, 1]) if (a || b) kiosk.push(at(post.clone(), a * 1.6, 0.76, b * 1.6));
   for (let q = 0; q < 4; q++)
@@ -178,7 +179,7 @@ export function* land(w) {
       ),
     );
   kiosk.push(
-    at(box(3.9, 0.34, 3.9, 0.04), 0, 3.17, 0),
+    at(box(3.9, 0.34, 3.9, 0.04, 1), 0, 3.17, 0),
     at(can(1.72, 1.8, 0.42, 28), 0, 3.5, 0),
     at(
       turn(
@@ -208,15 +209,22 @@ export function* land(w) {
     const a = (i / 16) * TAU;
     kiosk.push(at(box(0.05, 0.06, 1.0, 0.02, 1), Math.sin(a) * 1.35, 4.95, Math.cos(a) * 1.35, 0.95, a));
   }
-  const K = new Many(join(kiosk), mat, 6);
+  const pavilion = join(kiosk);
   for (const [x, z, s] of [
     [-22.6, -29, 1.15],
     [22.6, -29, 1.15],
     [-29, 6, 1.1],
     [29, 26, 1.1],
-  ])
-    K.put(x, lie(x, z) - 0.1, z, 0, 0, 0, s);
-  scene.add(mesh(join(par), mat), K.done().mesh);
+  ]) {
+    const m = mesh(pavilion, mat);
+    m.position.set(x, lie(x, z) - 0.1, z);
+    m.scale.setScalar(s);
+    scene.add(m);
+    still(w, m);
+  }
+  const wall = mesh(join(par), mat);
+  scene.add(wall);
+  still(w, wall);
   yield;
 
   /* trees: the wood grows by dividing, and every twig on it is a small card cut to the shape of its leaves */
@@ -240,13 +248,14 @@ export function* land(w) {
       alphaTest: 0.42,
       side: T.DoubleSide,
     });
-  const card = sheet(2, 2, (a, b) => {
-    const x = a - 0.5;
-    return [x * (0.92 - 0.1 * b), b * (1 - 0.16 * b), -0.3 * b * b - Math.abs(x) * 0.22];
-  });
-  const crown = (t, n, { size = [0.8, 1.5], loose = 0.5, flat = 0, seed = 5 } = {}) => {
+  const card = (across, along) =>
+    sheet(across, along, (a, b) => {
+      const x = a - 0.5;
+      return [x * (0.92 - 0.1 * b), b * (1 - 0.16 * b), -0.3 * b * b - Math.abs(x) * 0.22];
+    });
+  const crown = (t, n, fold, { size = [0.8, 1.5], loose = 0.5, flat = 0, seed = 5 } = {}) => {
     const q = rng(seed),
-      m = new Many(card, leafM, n, { colours: true }),
+      m = new Many(card(...fold), leafM, n, { colours: true }),
       c = V(),
       hi = t.tips.reduce((a, p) => Math.max(a, p[0].y), 0);
     for (const p of t.tips) c.add(p[0]);
@@ -278,8 +287,8 @@ export function* land(w) {
       const v = mix(0.42, 1.12, out * 0.55 + up * 0.45) * mix(0.85, 1.15, q());
       m.tint(i, new T.Color(v * mix(1, 1.12, up), v, v * 0.8));
     }
-    m.mesh.customDepthMaterial = depth;
-    return m.done().mesh;
+    m.done().mesh.computeBoundingSphere();
+    return m.mesh;
   };
   const neem = tree({
       seed: 11,
@@ -303,9 +312,11 @@ export function* land(w) {
       twist: 0.6,
       bare: 0.34,
     });
+  bare(neem.wood, 0.03);
+  bare(thorn.wood, 0.03);
   yield;
-  const cn = crown(neem, Math.round(5200 * D), { size: [0.9, 1.7], loose: 0.9 }),
-    ct = crown(thorn, Math.round(3000 * D), { size: [0.5, 1], loose: 0.6, flat: 1, seed: 8 });
+  const cn = crown(neem, Math.round(5200 * D), [2, 1], { size: [0.9, 1.7], loose: 0.9 }),
+    ct = crown(thorn, Math.round(3000 * D), [1, 1], { size: [0.5, 1], loose: 0.6, flat: 1, seed: 8 });
   yield;
   const plant = (t, c, x, z, s, q, near = false) => {
     const o = new T.Group(),
@@ -313,16 +324,17 @@ export function* land(w) {
     k.instanceMatrix = c.instanceMatrix;
     k.instanceColor = c.instanceColor;
     k.count = c.count;
-    k.frustumCulled = false;
     k.castShadow = near;
     k.receiveShadow = true;
     k.customDepthMaterial = depth;
-    o.add(mesh(t.wood, bark), k);
+    const wood = mesh(t.wood, bark);
+    o.add(wood, k);
     o.position.set(x, lie(x, z) - 0.1, z);
     o.rotation.y = q;
     Array.isArray(s) ? o.scale.set(...s) : o.scale.setScalar(s);
     scene.add(o);
-    return o;
+    still(w, wood);
+    still(w, k, c.boundingSphere);
   };
   plant(neem, cn, -33, -40, 1.2, 0.6);
   plant(neem, cn, 13, -50, 1.05, 2.4);
@@ -342,13 +354,8 @@ export function* land(w) {
   ])
     plant(thorn, ct, x, z, s, q);
   yield;
-  const tuft = new Many(
-    join(
-      Array.from({ length: 7 }, (_, i) =>
-        at(blade(0.035, 0.5, 3), (r() - 0.5) * 0.3, 0, (r() - 0.5) * 0.3, 0, i * 0.9, 0, 0.6 + r() * 0.6),
-      ),
-    ),
-    thinStuff(w.wind, {
+  // dry grass: whole tufts by the rim, a few straws each further out
+  const straw = thinStuff(w.wind, {
       color: '#a59360',
       sway: 0.16,
       vary: 0.3,
@@ -356,19 +363,42 @@ export function* land(w) {
       head: 'uniform float uGreen;',
       cut: 'diffuseColor.rgb*=.4+.7*vL.y;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.24,.04)*(.5+vL.y),uGreen);',
     }),
-    Math.round(2000 * D),
-    { shadow: false },
-  );
-  for (let i = 0; i < tuft.n; i++) {
+    n = Math.round(2000 * D),
+    tuft = (blades, bends) =>
+      new Many(
+        join(
+          Array.from({ length: blades }, (_, i) =>
+            at(
+              blade(0.035 * (bends < 2 ? 1.6 : 1), 0.5, bends),
+              (r() - 0.5) * 0.3,
+              0,
+              (r() - 0.5) * 0.3,
+              0,
+              i * 0.9,
+              0,
+              0.6 + r() * 0.6,
+            ),
+          ),
+        ),
+        straw,
+        n,
+        { shadow: false },
+      ),
+    near = tuft(7, 2),
+    away = tuft(4, 1),
+    grass = new T.Group();
+  for (let i = 0; i < n; i++) {
     const a = r() * TAU,
       d = R + 3.4 + Math.pow(r(), 2) * 60,
       x = Math.cos(a) * d * 1.35,
       z = Math.sin(a) * d * 1.35;
     if (Math.max(Math.abs(x), Math.abs(z)) < R + 3) continue;
-    tuft.put(x, lie(x, z), z, 0, r() * 6, 0, 0.4 + r() * 0.6);
+    (d < R + 15 ? near : away).put(x, lie(x, z), z, 0, r() * 6, 0, 0.4 + r() * 0.6);
   }
-  scene.add(tuft.done().mesh);
-  const rocks = new Many(rock(3, 3), mat, 60);
+  grass.add(near.done().mesh, away.done().mesh);
+  for (const m of grass.children) m.userData.noMirror = true;
+  scene.add(grass);
+  const rocks = new Many(rock(3, 2), mat, 60);
   for (let i = 0; i < 60; i++) {
     const a = r() * TAU,
       d = 38 + r() * 60,
@@ -377,5 +407,8 @@ export function* land(w) {
       s = 0.3 + r() * r() * 1.7;
     rocks.put(x, lie(x, z), z, r(), r() * 6, 0, s);
   }
+  rocks.mesh.castShadow = false;
   scene.add(rocks.done().mesh);
+  still(w, rocks.mesh);
+  w.every((dt, u) => (grass.visible = rocks.mesh.visible = ground.visible = u < 2.2 || u > 8.5)); // from down in the well you don't see the ground above
 }

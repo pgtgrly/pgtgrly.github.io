@@ -4,6 +4,7 @@ import { stuff } from './kit/look.js';
 import { mix, rng } from './kit/shape.js';
 import { V, box, join, mesh, Many, sheet } from './kit/geo.js';
 import { GLYPH } from './kit/strokes.js';
+import { still, twice } from './lighter.js';
 
 // the well narrows by one ledge every floor. A course is a third of a metre, a stone is about one metre
 export const R = 24,
@@ -184,11 +185,12 @@ export const WELL = (
 ) => `float ax=abs(W.x),az=abs(W.z),m=max(ax,az),up=smoothstep(.55,.95,G.y),inside=step(m,${R + 0.1})*step(W.y,-.01),fw=length(fwidth(W))*.6;
 float al=G.y>.6?(ax>az?W.z:W.x):(abs(G.x)>abs(G.z)?W.z:W.x),row=floor(W.y*3.+.002),cx=al/${BL}+.5*mod(row,2.)+.13*sin(row*7.);float r0=up>.5?floor(m*1.4)+90.:row,i0=floor(cx),lost=gone(i0,r0),side=step(.5,fract(cx));vec2 id=vec2(i0-lost,r0);float bq=hs(id),bq2=hs(id+7.3);
 c*=mix(vec3(1.1,.93,.8),vec3(.83,.93,1.03),bq)*(.74+.5*bq2);
+${name ? 'c=mix(c,vec3(.93,.78,.56)*(.84+.24*bq2),.68*smoothstep(.12,.5,h*.6+.55*wn(W*1.1)));' : ''}
 float hy=fract(-W.y*.5+.0005),k=floor(-W.y*.5-.002);
 vec2 f=vec2((.5-abs(fract(cx)-.5))*${BL},(.5-abs(fract(W.y*3.+.002)-.5))/3.);float wd=.006+.013*wn(W*2.3),jx=(1.-smoothstep(wd,wd+.012+fw,f.x))*(1.-mix(lost,gone(i0+1.,r0),side)),j=up>.5?jx:max(jx,1.-smoothstep(wd,wd+.012+fw,f.y));j*=wd/(wd+fw*.7);c*=1.-.58*j*(.6+.6*wn(W*3.1));o*=1.-.5*j;
 float big=wn(W*.35),run=wn(vec3(al*2.6,W.y*.22,m*.6)),stain=smoothstep(.46,.78,run*.75+.25*big)*(1.-up)*mix(1.,.35,hy);c=mix(c,c*vec3(.30,.27,.26),stain*${name ? '.55' : '.8'});
 c=mix(c,c*1.22+vec3(.05,.035,.02),up*smoothstep(.3,.8,wn(W*1.7)));
-${name ? '' : `for(int i=0;i<2;i++){vec4 b=uName[i];float s=smoothstep(b.x+.5,b.x-.4,ax)*step(b.y-.02,W.y)*step(W.y,b.z-.02)*step(W.z,-9.)*step(ax,az);c*=mix(1.,mix(.40,.62,up),s);c=mix(c,vec3(.035,.05,.018),s*.35*smoothstep(.4,.7,wn(W*1.3)));o*=mix(1.,.72,s);}`}
+${name ? '' : `for(int i=0;i<2;i++){vec4 b=uName[i];float s=smoothstep(b.x+.5,b.x-.4,ax)*step(b.y-.02,W.y)*step(W.y,b.z-.02)*step(W.z,-9.)*step(ax,az);c*=mix(1.,mix(.26,.5,up),s);c=mix(c,vec3(.035,.05,.018),s*.35*smoothstep(.4,.7,wn(W*1.3)));o*=mix(1.,.72,s);}`}
 float over=W.y-uLevel,age=clamp(over/9.,0.,1.);
 if(inside>.5){float ln=0.;for(int i=0;i<4;i++){float y=-10.35-float(i)*1.9-.7*sin(float(i)*4.1)+.10*wn(vec3(al*.7,float(i)*9.,m))-W.y;ln+=smoothstep(.07+fw,.0,abs(y))*(.5+.5*wn(vec3(al*3.,float(i),1.)));}c=mix(c,vec3(.62,.56,.46),clamp(ln,0.,1.)*.42*(1.-up)*(1.-uGreen));
 float alg=smoothstep(.95,.1,age+.35*(wn(W*vec3(.7,.35,.7))-.5));c=mix(c,vec3(.055,.085,.028)*(.6+.9*h),alg*.62*mix(1.,.6,up));}
@@ -201,12 +203,11 @@ float under=step(over,0.)*exp(over*.16)*inside;if(under>0.)glow+=c*under*uSunny*
 ${name ? `if(uLamp>0.)for(int i=0;i<2;i++){vec2 e=W.xy-(i==0?vL4.xy:vL4.zw)-vec2(0.,.10);float d=dot(e,e),fl=.8+.2*sin(uT*9.+vL4.x*5.3+float(i)*2.);glow+=c*vec3(3.4,1.32,.34)*uLamp*fl/(.05+d*2.4)*.15;}` : ''}
 if(uLamp>0.&&W.y<.3${name ? '&&up>2.' : ''}){vec3 e=vec3(m-(${R}.-k*${LED}-.98),W.y+(k+1.)*2.-.16,(fract(al/1.2)-.5)*1.2);float d=dot(e,e),fl=.8+.2*sin(uT*9.+floor(al/1.2)*5.3+k*3.);glow+=c*vec3(3.4,1.32,.34)*uLamp*fl/(.045+d*2.6)*.16*step(uLevel,W.y+.1);}`;
 
-// two short flights that meet at a landing. Only the sides you can see, with a worn front edge
-function flight() {
+// two short flights that meet at a landing. Only the sides you can see, with a worn front edge. C is how worn
+function flight(C) {
   const P = [],
     N3 = [],
     I = [],
-    C = 0.035,
     Z = 0.62,
     h = (i) => (Math.abs(i) > 6 ? 0 : DH * (1 - Math.abs(i) / 7)),
     q = (a, b, c, d, n) => {
@@ -224,7 +225,7 @@ function flight() {
       x1 = x + w,
       y = h(i);
     q([x0, 0, Z], [x1, 0, Z], [x1, y - C, Z], [x0, y - C, Z], [0, 0, 1]);
-    q([x0, y - C, Z], [x1, y - C, Z], [x1, y, Z - C], [x0, y, Z - C], [0, d, d]);
+    if (C) q([x0, y - C, Z], [x1, y - C, Z], [x1, y, Z - C], [x0, y, Z - C], [0, d, d]);
     q([x0, y, Z - C], [x1, y, Z - C], [x1, y, 0], [x0, y, 0], [0, 1, 0]);
     for (const e of i ? [s] : [-1, 1]) {
       const X = x + e * w,
@@ -234,6 +235,7 @@ function flight() {
         c = [X, y - C, 0],
         f = [X, y - C, Z - C];
       e > 0 ? q(a, b, c, f, [1, 0, 0]) : q(b, a, f, c, [-1, 0, 0]);
+      if (!C) continue;
       q(
         ...(e > 0
           ? [
@@ -275,6 +277,29 @@ function flight() {
   g.setIndex(I);
   return g;
 }
+
+// the parts of a worn block that show when its back is against something. hid: which of its right, left, top and bottom have a
+// neighbour; of those only the worn front edge is left
+function showing(g, worn, hid = []) {
+  const p = g.attributes.position,
+    I = g.index.array,
+    keep = [];
+  g.computeBoundingBox();
+  const back = g.boundingBox.min.z + worn - 1e-4,
+    front = g.boundingBox.max.z - worn + 1e-4;
+  for (let i = 0; i < I.length; i += 3) {
+    const t = [I[i], I[i + 1], I[i + 2]],
+      z = t.map((v) => p.getZ(v));
+    if (Math.min(...z) > back && (!hid[Math.floor(t[0] / 16)] || Math.max(...z) > front)) keep.push(...t);
+  }
+  return keep;
+}
+// the same block with square edges
+const square = (w = 1, h = 1, d = 1) => {
+  const g = new T.BoxGeometry(w, h, d);
+  g.setIndex([...g.index.array.slice(0, 30)]);
+  return g;
+};
 
 export function* well(w) {
   const { look, scene } = w,
@@ -352,10 +377,23 @@ export function* well(w) {
     inWord = (s, x, k, pad) =>
       s === 0 &&
       NAME.words.some((q) => k >= q.top && k < q.top + q.floors && Math.abs(x) < q.width / 2 + pad);
-  const unit = flight(),
-    flights = (w.flights = new Many(unit, mat, 440));
-  for (let k = 0; k < N; k++)
-    for (let s = 0; s < 4; s++) {
+  const stairs = flight(0.035),
+    cut = stairs.index.count,
+    unit = join([stairs, flight(0)]),
+    edge = box(1.07, 0.15, 0.4, 0.035, 1);
+  edge.setIndex(showing(edge, 0.035, [1, 1, 0, 1]));
+  const worn = edge.index.count,
+    lipG = join([edge, square(1.07, 0.15, 0.4)]);
+  // one lot for each side of the well, so that the side behind you isn't drawn
+  const side = (g, n, each) =>
+    [0, 1, 2, 3].map((s) => {
+      const m = new Many(g, mat, 440);
+      each(s, m);
+      scene.add(m.done().mesh);
+      return still(w, twice(w, m.mesh, n));
+    });
+  w.flights = side(unit, cut, (s, flights) => {
+    for (let k = 0; k < N; k++) {
       const a = half(k),
         off = ((k % 2) * UW) / 2;
       for (let x = -Math.ceil(a / UW) * UW + UW / 2 - off; x < a; x += UW) {
@@ -364,11 +402,10 @@ export function* well(w) {
         flights.put(p[0], -(k + 1) * DH, p[1], 0, spin[s]);
       }
     }
-  scene.add(flights.done().mesh);
+  });
   yield;
-  const lip = new Many(box(1.07, 0.15, 0.4, 0.035, 1), mat, 1700);
-  for (let k = 0; k < N; k++)
-    for (let s = 0; s < 4; s++) {
+  side(lipG, worn, (s, lip) => {
+    for (let k = 0; k < N; k++) {
       const a = half(k + 1);
       for (let x = -a + 0.5; x < a; x += 1.1) {
         if (s === 1 && Math.abs(x) < HALL) continue;
@@ -383,19 +420,28 @@ export function* well(w) {
         );
       }
     }
-  scene.add(lip.done().mesh);
+  });
   yield;
 
   /* the letters, stone by stone. The joints fall where the wall's joints fall */
-  const block = box(1, 1, 1, 0.05, 2),
+  const block = box(1, 1, 1, 0.05, 1),
     bp = block.attributes.position.array,
     bn = block.attributes.normal.array,
     P = [],
     Nn = [],
     Ix = [],
     Lm = [],
-    bi = block.index.array;
-  let count = 0;
+    parts = Array.from({ length: 16 }, (_, i) =>
+      showing(
+        block,
+        0.05,
+        [1, 2, 4, 8].map((b) => i & b),
+      ),
+    ),
+    plain = square(),
+    pp = plain.attributes.position.array,
+    pn = plain.attributes.normal.array,
+    slabs = [];
   w.homes = [];
   for (let i = 0; i < 26; i++) w.homes.push(V((r() - 0.5) * 40, 0.53, i % 2 ? 24.55 : -24.55));
   w.steps = [];
@@ -431,7 +477,9 @@ export function* well(w) {
   }
   for (const q of NAME.words) {
     U.uName.value[NAME.words.indexOf(q)].set(q.width / 2, q.y1, q.y0, 0);
+    // every stone gets its size and its missing corners first: what shows of one depends on what its neighbours lost
     for (const c of q.courses) {
+      c.laid = [];
       const row = Math.round(c.y * 3),
         sh = shift(row),
         z0 = -half(c.k);
@@ -475,15 +523,40 @@ export function* well(w) {
             Nn.push(bn[v], bn[v + 1], bn[v + 2]);
             Lm.push(l1[0], l1[1], l2[0], l2[1]);
           }
-          for (const n of bi) Ix.push(n + v0);
-          count++;
+          c.laid.push({ x0, x1, chip, v0, first: i === 1, last: i === cuts.length - 1 });
+          slabs.push([(x0 + x1) / 2, c.y + ROW / 2, z0 - 0.1 + D / 2, L, H, D, ...l1, ...l2]);
         }
         if (c === q.courses[0])
           for (let x = a + 0.2; x < b - 0.15; x += 0.3 + r() * r() * 1.8)
             w.homes.push(V(x, c.y + ROW + 0.1, -q.face(c.k) - 0.12 - r() * r() * 2));
       }
     }
+    const tight = (o, ...at) => at.every((n) => o.chip[n] < 0.02),
+      meets = (o, c, d, ...at) =>
+        d?.k === c.k &&
+        d.runs.some(([a, b]) => a < o.x0 && b > o.x1) &&
+        d.laid.every((e) => e.x1 < o.x0 || e.x0 > o.x1 || tight(e, ...at));
+    q.courses.forEach((c, n) =>
+      c.laid.forEach((o, i) => {
+        const hid =
+          (!o.last && tight(o, 5, 7) && tight(c.laid[i + 1], 4, 6) ? 1 : 0) |
+          (!o.first && tight(o, 4, 6) && tight(c.laid[i - 1], 5, 7) ? 2 : 0) |
+          (tight(o, 6, 7) && meets(o, c, q.courses[n - 1], 4, 5) ? 4 : 0) |
+          (tight(o, 4, 5) && meets(o, c, q.courses[n + 1], 6, 7) ? 8 : 0);
+        for (const m of parts[hid]) Ix.push(m + o.v0);
+      }),
+    );
     yield;
+  }
+  const real = Ix.length;
+  for (const [x, y, z, L, H, D, ...lamp] of slabs) {
+    const v0 = P.length / 3;
+    for (let v = 0; v < 60; v += 3) {
+      P.push(x + pp[v] * L, y + pp[v + 1] * H, z + pp[v + 2] * D);
+      Nn.push(pn[v], pn[v + 1], pn[v + 2]);
+      Lm.push(...lamp);
+    }
+    for (const n of plain.index.array) Ix.push(n + v0);
   }
   const lg = new T.BufferGeometry();
   lg.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
@@ -491,7 +564,7 @@ export function* well(w) {
   lg.setAttribute('uv', new T.BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
   lg.setAttribute('aL', new T.BufferAttribute(new Float32Array(Lm), 4));
   lg.setIndex(Ix);
-  w.letters = mesh(lg, let2);
-  scene.add(w.letters);
-  w.blocks = count;
+  const letters = mesh(lg, let2);
+  scene.add(letters);
+  still(w, twice(w, letters, real));
 }

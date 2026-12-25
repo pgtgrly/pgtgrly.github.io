@@ -45,11 +45,11 @@ const bowlShape = () =>
 
 // one marigold: a ball of frills
 function marigold() {
-  const g = new T.SphereGeometry(1, 14, 9),
+  const g = new T.SphereGeometry(1, 10, 6),
     p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const a = Math.atan2(p.getZ(i), p.getX(i)),
-      k = 1 + 0.16 * Math.sin(a * 9 + p.getY(i) * 13) + 0.1 * Math.sin(p.getY(i) * 24);
+      k = 1 + 0.2 * Math.cos(a * 5 + p.getY(i) * 13) + 0.1 * Math.sin(p.getY(i) * 24);
     p.setXYZ(i, p.getX(i) * k, p.getY(i) * 0.72 * k, p.getZ(i) * k);
   }
   g.computeVertexNormals();
