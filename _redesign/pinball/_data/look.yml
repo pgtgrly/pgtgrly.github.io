@@ -1,0 +1,8 @@
+title: "The machine"
+says: "A pinball machine that somebody built about me. My name lights up when the ball rolls through it." # both are for the page with all the worlds
+gl: true
+theme_color: "#120d0a"
+og_alt: "A close photograph of an old wooden pinball table with its lamps on. PRANAV GARG is set into the wood in glowing orange plastic."
+pair: 15 # which of the game’s word pairs it shows
+apps: flip # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [chango-400.woff2, overpass.woff2] # its own typefaces: these files load first, assets/site/type/type.css has the rest
