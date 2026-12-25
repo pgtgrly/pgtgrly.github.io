@@ -76,7 +76,7 @@ function begin(box) {
   box.addEventListener('pointerdown', () => pair.hop(t));
   requestAnimationFrame(function loop(now) {
     requestAnimationFrame(loop);
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
     last = now;
     if (!seen || document.hidden) return;
     t += dt;
