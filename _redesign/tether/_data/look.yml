@@ -1,0 +1,9 @@
+title: "Hand-painted platformer"
+says: "A hand-painted game about a robot and his dog on one lead, who put my name back together. It plays itself until somebody takes over." # both are for the page with all the versions
+early: js
+gl: true
+theme_color: "#0d2734"
+og_alt: "The name Pranav Garg as big wooden letters floating above a sea of cloud at dusk, with grass and lit windows in them. A small orange robot stands on the last letter and lets his robot dog down on a lead to the row below."
+pair: 84 # which of the game’s word pairs it shows
+apps: lift # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [bellota-text-400.woff2, bellota-text-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
