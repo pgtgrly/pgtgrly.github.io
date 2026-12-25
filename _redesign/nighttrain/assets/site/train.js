@@ -1,0 +1,192 @@
+// The journey: this file keeps the clock, the speed and the place on the way, and says which stop is drawn.
+import { Look } from './kit/look.js';
+import { clamp } from './kit/shape.js';
+import { Page } from './page.js';
+import { Tunnel } from './tunnel.js';
+import { STOPS } from './stops.js';
+
+const query = new URLSearchParams(location.search);
+const html = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const frozen = query.has('still');
+let pinned = query.has('u') ? Number(query.get('u')) : null;
+const small = Math.min(innerWidth, innerHeight) < 600;
+const SPEED = 24; // metres in a second
+const STEP = 1.9; // how many screens there are from one stop to the next
+const REST = 0.23; // how far along that is when the words have just arrived
+const LAST = STOPS.length - 1;
+
+/* where the visitor is: 2 is the middle of the third stop, 2.5 the middle of the tunnel to the next */
+const reading = () => clamp(scrollY / (innerHeight * STEP) - REST, -REST, LAST + 0.4);
+const spot = (u) => (u + REST) * innerHeight * STEP;
+
+const look = new Look(document.querySelector('.window'), { still: frozen });
+const page = new Page();
+const tunnel = new Tunnel(look);
+/* what every stop is given */
+const stage = {
+  look,
+  small,
+  query,
+  frozen,
+  speed: SPEED,
+  time: 0,
+  hand: page.hand,
+  calm: () => reduce.matches,
+  sound: (name, o) => page.sound(name, o),
+  redraw: () => running || world.run(30),
+};
+const places = [];
+const place = (i) => {
+  if (!places[i]) {
+    places[i] = new STOPS[i](stage);
+    page.meet(i, places[i]);
+  }
+  return places[i];
+};
+
+/* ---- one moment ---- */
+let now = -1; // which stop is on show
+let was = null; // where the visitor was a moment ago
+let rush = 0; // how much the scrolling adds to the speed
+function enter(i) {
+  if (i === now) return;
+  places[now]?.drop?.();
+  now = i;
+  const p = place(i);
+  p.size(look.W, look.H, look.dpr * look.scale);
+  page.enter(i, p);
+}
+function step(dt) {
+  const u = pinned ?? reading();
+  const i = clamp(Math.round(u), 0, LAST);
+  enter(i);
+  const moved = was === null || dt <= 0 ? 0 : Math.abs(u - was) / dt;
+  was = u;
+  rush += (Math.min(46, moved * 70) - rush) * (1 - Math.exp(-dt * 4));
+  tunnel.at(u, LAST);
+  const p = places[i];
+  const pace = p.pace ?? 1;
+  // out of a halt, a tunnel is where the train gets up to speed again
+  stage.speed = SPEED * (pace + (1 - pace) * tunnel.dark) + rush;
+  stage.time += dt;
+  look.time = stage.time;
+  if (!reduce.matches) tunnel.step(dt, stage.speed);
+  p.step(dt, u - i, reduce.matches ? 0 : tunnel.dark);
+  page.step({ u, i, v: u - i, dt, speed: stage.speed, dark: tunnel.dark, calm: reduce.matches });
+}
+function draw() {
+  if (!tunnel.full || reduce.matches) places[now].draw(reduce.matches ? 0 : tunnel.dark);
+  if (!reduce.matches) tunnel.draw();
+}
+
+/* ---- size, speed, and when to rest ---- */
+let scale = 1;
+function size() {
+  if (!innerWidth || !innerHeight) return false;
+  look.scale = scale;
+  look.size(innerWidth, innerHeight, Math.min(devicePixelRatio, small ? 2 : 1.75));
+  places[now]?.size(look.W, look.H, look.dpr * scale);
+  return true;
+}
+let slow = 0;
+let quick = 0;
+function pace(ms) {
+  if (frozen || pinned !== null || ms > 1500) return;
+  slow = ms > 34 ? slow + 1 : Math.max(0, slow - 0.5);
+  quick = ms < 15 ? quick + 1 : 0;
+  const next = slow > 14 ? Math.max(0.42, scale * 0.8) : quick > 400 ? Math.min(1, scale * 1.12) : scale;
+  if (next === scale) return;
+  scale = next;
+  slow = quick = 0;
+  size();
+}
+/* work for a quiet moment: have the next stop ready before you get there */
+let idle = 0;
+function ahead(dt) {
+  if ((idle += dt) < 1.2 || rush > 1) return;
+  idle = 0;
+  const next = [now + 1, now - 1, ...STOPS.keys()].find((k) => k >= 0 && k <= LAST && !places[k]);
+  if (next === undefined) idle = -1e9;
+  else {
+    const p = place(next);
+    if (p.scene) look.warm(p.scene, p.cam);
+  }
+}
+let last = 0;
+let running = 0;
+function frame(t) {
+  running = requestAnimationFrame(frame);
+  const ms = Math.max(0, t - last);
+  last = t;
+  const dt = Math.min(0.05, ms / 1000);
+  step(dt);
+  draw();
+  pace(ms);
+  ahead(dt);
+}
+function start() {
+  if (running || document.hidden || frozen || pinned !== null || reduce.matches) return;
+  last = performance.now();
+  running = requestAnimationFrame(frame);
+}
+function stop() {
+  cancelAnimationFrame(running);
+  running = 0;
+}
+/* for somebody who asked for less movement: one picture for each stop */
+let asked = 0;
+function still() {
+  if (!reduce.matches || asked || pinned !== null) return;
+  asked = requestAnimationFrame(() => {
+    asked = 0;
+    const before = now;
+    step(0.05);
+    if (before !== now) world.run(30);
+  });
+}
+document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+reduce.addEventListener('change', () => (reduce.matches ? (stop(), still()) : start()));
+addEventListener('scroll', still, { passive: true });
+addEventListener('resize', () => {
+  if (!size()) return;
+  step(0.001);
+  draw();
+});
+
+/* for the cameras that check the page */
+const world = (window.world = {
+  look,
+  stage,
+  page,
+  tunnel,
+  places,
+  place,
+  get at() {
+    return places[now];
+  },
+  lamp: (on) => page.lamp(on),
+  // go to another place
+  go(u, n = 40) {
+    pinned = u;
+    scrollTo({ top: spot(u), behavior: 'instant' });
+    was = null;
+    this.run(n);
+  },
+  run(n) {
+    for (let i = 0; i < n; i++) step(0.05);
+    draw();
+  },
+});
+window.photograph = (u, warm = 40) => world.go(u, Math.min(warm, 60));
+function go() {
+  if (!size()) return addEventListener('resize', go, { once: true });
+  if (pinned !== null) scrollTo({ top: spot(pinned), behavior: 'instant' });
+  step(0.001);
+  if (pinned !== null || frozen || reduce.matches) for (let k = 0; k < 40; k++) step(0.05);
+  draw();
+  html.classList.add('ready');
+  start();
+  document.title += ' ready';
+}
+go();

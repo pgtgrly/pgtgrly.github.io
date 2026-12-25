@@ -1,0 +1,8 @@
+/* This design's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Rosario';
+  src: url('/assets/site/type/rosario.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}

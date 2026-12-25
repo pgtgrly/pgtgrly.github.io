@@ -1,0 +1,11 @@
+title: Night train
+says: A train window after dark, with my name written in the breath on the glass.
+kit: true
+gl: true
+modules: [main, train, kit/look, kit/shape, page, tunnel, stops, kit/three.min, sound/sound, apps, tune, window, corridor, platform, bunk, dining, tail, sound/voices, sound/theory, words, changes, sound/score, breath, glass, land, room, water, hand, kit/geo, pane, place, stock, yard, faces, weather, standing, boards, left, town, crew, misted, trolley, car, dawn, cutouts, folk, capitals, digits, floods, shunt, kit/mascot, marks, kit/studio, china, kit/mascot-flat]
+early: js # set at once where WebGL works; without it the page stands on its own words
+theme_color: "#0a0f16"
+og_alt: "The name Pranav Garg written by a finger in the breath on a train window at night, with lights going past outside."
+apps: iris
+pair: 39 # which of the game’s word pairs it shows: LINE, LINEN
+type: [rosario.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
