@@ -4,6 +4,9 @@ import { Light } from './light.js';
 import { setRes } from './hide.js';
 import { Puppet } from './puppet.js';
 import * as C from './cast.js';
+import { STANDS } from './cast/botch.js';
+import { TALL } from './cast/fetch.js';
+import { Beat } from './drum.js';
 
 const root = document.documentElement,
   cv = document.querySelector('.bill canvas'),
@@ -28,19 +31,20 @@ function begin() {
   const all = [];
   const man = C.person({ kind: 'turban', prop: 'hammer' });
   let walkers = [];
+  const beat = new Beat({ on: false }); // the strip is silent, but he drums all the same
   if (lost) all.push(man);
   else {
     const E = C.elephant(),
       M = C.monkey(),
-      cat = C.cat(),
-      F = C.penguin(),
+      fetch = new C.Fetch(),
+      botch = new C.Botch(),
       lady = C.person({ kind: 'bun', lady: true, cloth: C.DY.green, trim: C.DY.red });
     walkers = [
       [E, 0, 1.3, 2.04, 'four'],
       [man, -4.6, 1.15, 2.0, 'two'],
       [lady, -6.9, 1.1, 2.0, 'two'],
-      [cat, -10, 1.2, 1.12, 'cat'],
-      [F, -13.2, 1.3, 0.32, 'wad'],
+      [fetch, -10, 1.2, TALL / 100, 'dog'],
+      [botch, -13.2, 1.15, STANDS / 100, 'drum'],
       [M, -16.4, 1.15, 2.0, 'two'],
     ];
     all.push(...walkers.map((q) => q[0]));
@@ -109,30 +113,22 @@ function begin() {
           if (P.by.tail0)
             for (let i = 0; i < 11; i++)
               P.set('tail' + i, i ? Math.sin(t * 2.2 - i * 0.5) * 0.18 - 0.2 : 1.9);
-        } else if (how === 'wad') {
-          P.a = Math.sin(t * 6) * 0.1;
-          P.y += Math.abs(Math.sin(t * 6)) * 0.06;
-          P.set('wr', Math.sin(t * 6) * 0.5)
-            .set('wl', -Math.sin(t * 6) * 0.5)
-            .set('fr', -0.6)
-            .set('fl', 0.5);
-        } else {
+        } else if (how === 'drum') {
+          P.y += Math.abs(Math.sin(ph * 1.6)) * 0.05;
+          P.live(dt, t, { beats: beat.step(dt), walk: ph * 1.6 });
+        } else if (how === 'dog') P.live(dt, t);
+        else {
           [
             ['A', 0],
             ['B', Math.PI],
-            ['C', how === 'cat' ? Math.PI : 1.6],
-            ['D', how === 'cat' ? 0 : 4.7],
+            ['C', 1.6],
+            ['D', 4.7],
           ].forEach(([q, o]) => {
             const a = ph * 2 + o;
             P.set('leg' + q, Math.sin(a) * 0.36).set('foot' + q, Math.max(0, Math.cos(a)) * 0.5);
           });
-          if (how === 'cat') {
-            for (let i = 0; i < 7; i++) P.set('tail' + i, i ? Math.sin(t * 2.3 - i * 0.55) * 0.26 : 2.5);
-            P.by.tray.fade = P.by.hat.fade = 1;
-          } else {
-            P.set('ear', Math.sin(t * 1.7) * 0.2);
-            P.curl('trunk', 9, 30, P.x + 3.0 * s, P.y + (0.3 + Math.sin(t * 0.9)) * s, dt);
-          }
+          P.set('ear', Math.sin(t * 1.7) * 0.2);
+          P.curl('trunk', 9, 30, P.x + 3.0 * s, P.y + (0.3 + Math.sin(t * 0.9)) * s, dt);
         }
       }
       if (lost) {

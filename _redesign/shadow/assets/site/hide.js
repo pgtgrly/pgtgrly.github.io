@@ -17,6 +17,8 @@ export const DYE = {
   rose: '#ee6a3c',
   skin: '#e79a4a',
   orange: '#ff5a1f',
+  teal: '#138f86',
+  ivory: '#ffeccb',
 };
 const HOLE = '#fff';
 let RES = 1;
@@ -357,7 +359,6 @@ export class Hide {
   }
 }
 
-export const made = { list: [] };
 // make one piece. draw gets a Hide; the box is in its own units
 export function piece([x0, y0, x1, y1], draw, { res = 1, pad = 10, front = false, keep = false } = {}) {
   const cv = document.createElement('canvas');
@@ -378,7 +379,5 @@ export function piece([x0, y0, x1, y1], draw, { res = 1, pad = 10, front = false
   c.scale(cv.width / (x1 - x0), cv.height / (y1 - y0));
   c.translate(-x0, -y0);
   draw(new Hide(c));
-  const p = { cv, x: x0, y: y0, w: x1 - x0, h: y1 - y0, front, keep };
-  made.list.push(p);
-  return p;
+  return { cv, x: x0, y: y0, w: x1 - x0, h: y1 - y0, front, keep };
 }

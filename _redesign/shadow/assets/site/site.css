@@ -219,10 +219,8 @@ body.theatre h1 {
     padding: 0.4rem 1rem;
     font-size: 0.95rem;
   }
-  .top button {
-    flex-basis: 100%;
-    text-align: left;
-    margin: 0;
+  .top a:nth-of-type(3) {
+    display: none; /* the studio is the next thing on the page */
   }
   .act {
     min-height: 195svh;
@@ -257,6 +255,11 @@ body.theatre h1 {
   }
   [data-act='studio'] .board p + p {
     margin-top: 0.5rem;
+  }
+  /* a long board goes on up until there is room for the play under it */
+  .act:not(.wide) .board {
+    top: min(3.6rem, calc(51svh - var(--h, 24rem)));
+    margin-top: 3.6rem;
   }
   .list li + li {
     margin-top: 0.32rem;
@@ -378,42 +381,25 @@ html:not(.lit) .moves {
 
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
-  --exits-top: 2px;
+  --exits-top: 6px;
   --exits-side: 548px;
   --exits-ink: rgb(255, 227, 173);
 }
-@media (max-width: 64rem) {
+@media (max-width: 1190px) {
+  /* no room for them in the menu's line: they hang under it, on labels of the same dark leather */
   :root {
-    --exits-top: 3px;
-    --exits-side: 16px;
-  }
-}
-@media (max-width: 40rem) {
-  :root {
-    --exits-top: 67px;
-    --exits-side: 103px;
-    --exits-ink: rgb(255, 227, 173);
+    --exits-top: 48px;
+    --exits-side: 14px;
     --exits-chip: linear-gradient(rgb(44 14 6 / 0.76), rgb(44 14 6 / 0.76)) center / 100% 1.6rem no-repeat;
     --exits-pad: 0.5rem;
     --exits-gap: 0.3rem;
   }
-}
-@media (max-width: 23.4rem) {
-  :root {
-    --exits-top: 186px;
-    --exits-side: 35px;
+  /* they, and a long board on a phone, go by behind the menu */
+  .theatre .exits.exits.exits {
+    z-index: 2;
   }
-}
-@media (min-width: 376px) and (max-width: 659px) {
-  :root {
-    --exits-top: 72px;
-    --exits-side: 65px;
-  }
-}
-@media (min-width: 861px) and (max-width: 1190px) {
-  :root {
-    --exits-top: 40px;
-    --exits-side: 497px;
+  .lit .top {
+    background: linear-gradient(#1a0b09f5 74%, #1a0b0900);
   }
 }
 /* end */

@@ -6,31 +6,32 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+{% for m in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">{% endfor %}
 </head>
 <body class="theatre" id="top">
 <a class="skip" href="#show">Skip to the words</a>
 {% include exits.html %}
 <canvas class="cloth" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-drum hidden>Turn on the drums</button></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <main id="show">
   <section class="act wide" data-act="name">
     <h1>Pranav Garg</h1>
     <div class="board"><p class="lede">{{ t.bio }}</p><p class="moves aside"><span class="mouse">Your pointer is the lamp. Press to bring it closer.</span><span class="touch">Your finger is the lamp. Press to bring it closer.</span></p></div>
   </section>
   <section class="act right" data-act="studio" aria-labelledby="h-s">
-    <div class="board"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p><p class="aside moves">Poke the bomb and he goes off.</p>
+    <div class="board"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
-      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="aside moves">Pick up the robot or the dog.<span data-featured> Poke the bomb, and he goes off.</span></p></div>
   </section>
   <section class="act" data-act="herb" aria-labelledby="h-t">
-    <div class="board"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }}</p><p>{{ site.data.things.talking }}</p><ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
+    <div class="board"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }}</p><p>{{ site.data.things.talking }}</p><ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul><p class="aside look">He was sent for one herb, and he brought the mountain.</p></div>
   </section>
   <section class="act right" data-act="scribe" aria-labelledby="h-b">
     <div class="board"><h2 id="h-b">Writing</h2><ul class="list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
   </section>
   <section class="act wide last" data-act="bow" aria-labelledby="h-e">
-    <div class="board"><h2 id="h-e">That’s everyone</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p><a href="#top">Start the play again</a></p><p class="aside moves">Hold anywhere to blow out the lamp.</p></div>
+    <div class="board"><h2 id="h-e">That’s everyone</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p><a href="#top">Start the play again</a></p><p class="aside moves">Hold anywhere to blow out the lamp.</p></div>
   </section>
 </main>
 <script type="module" src="/assets/site/play.js"></script>

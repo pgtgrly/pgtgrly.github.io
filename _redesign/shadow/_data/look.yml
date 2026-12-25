@@ -3,6 +3,7 @@ says: "Leather puppets at night, lit by an oil lamp." # both are for the page wi
 kit: true
 theme_color: "#1a0803"
 og_alt: "The name Pranav Garg on a large board of black leather punched with thousands of tiny holes, glowing on a lamplit cotton cloth, with the heads of an audience in front."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 64 # PUP, and PUPPET after the bang
 apps: iris # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [vesper-libre-400.woff2, vesper-libre-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [play, kit/shape, light, hide, puppet, cast/frame, cast/store, cast/crowd, cast/things, kit/strokes, acts, acts/name, cast, cast/sign, cast/people, cast/demon, cast/botch, cast/fetch, cast/elephant, cast/beasts, acts/common, acts/studio, words, apps, changes, cast/shield, marks, acts/bomb, acts/letters, acts/burst, acts/errand, acts/herb, acts/scribe, acts/bow, boards, lamp, hand, drum, tune, sound/score, sound/theory, sound/sound, sound/voices] # asked for at once, instead of one after another as each is found
