@@ -10,8 +10,8 @@ layout: null
 <link rel="modulepreload" href="/assets/site/light.js"><link rel="modulepreload" href="/assets/site/glass.js"><link rel="modulepreload" href="/assets/site/solve.js"><link rel="modulepreload" href="/assets/site/letters.js"><link rel="modulepreload" href="/assets/site/ring.js">
 </head>
 <body class="front" id="top">
-{% include exits.html %}
 <a class="skip" href="#work">Skip to the work</a>
+{% include exits.html %}
 <canvas class="light" data-light="front" aria-hidden="true"></canvas>
 <header class="lay first" data-cloth="0">
   <nav class="nav" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a><span class="stops"><button type="button" data-do="stir">Stir the light</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></span></nav>

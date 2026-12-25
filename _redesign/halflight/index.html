@@ -10,8 +10,8 @@ layout: null
 {% assign mods = "scene,gl,make,draw,look,ground,tree,people,square,name,cast,print,light,font,words" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
-{% include exits.html %}
 <a class="skip" href="#studio">Skip to the words</a>
+{% include exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <div class="tools moves"><button type="button" data-mirror aria-pressed="false">Mirror</button><button type="button" data-sound aria-pressed="false" hidden>Sound</button></div>

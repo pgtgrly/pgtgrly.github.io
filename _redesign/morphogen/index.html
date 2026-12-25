@@ -10,8 +10,8 @@ layout: null
 {% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
-{% include exits.html %}
 <a class="skip" href="#work">Skip to the work</a>
+{% include exits.html %}
 <div class="rail" aria-hidden="true"><canvas class="set"></canvas></div>
 <header class="wall pink" data-cast="leopard">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a></nav>

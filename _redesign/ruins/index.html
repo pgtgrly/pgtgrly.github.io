@@ -10,8 +10,8 @@ layout: null
 {% assign mods = "scene,stone,shapes,gate,city,places,green,star,alive,signs,font,words3,words,kit/three.min,kit/world,kit/look,kit/shape,kit/geo,kit/nature,kit/life,kit/studio" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
-{% include exits.html %}
 <a class="skip" href="#about">Skip to the words</a>
+{% include exits.html %}
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false" hidden>Sound</button></nav>
 <header class="stop hero" data-stop="gate">

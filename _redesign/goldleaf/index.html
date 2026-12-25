@@ -9,8 +9,8 @@ layout: null
 {% assign mods = "press,plates,pen,hand,plants,beasts,rig,props,places,stage,margin,acts,sound" | split: "," %}{% for m in mods %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
-{% include exits.html %}
 <a class="skip" href="#me">Skip to the words</a>
+{% include exits.html %}
 <canvas class="leafage" aria-hidden="true"></canvas>
 <main>
   <header class="stop me" id="me" tabindex="-1">

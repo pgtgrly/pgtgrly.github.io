@@ -10,8 +10,8 @@ layout: null
 {% assign files = "scene,kingdom/engine,kingdom/land,kingdom/life,kit/three.min,kit/shape" | split: "," %}{% for n in files %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
-{% include exits.html %}
 <a class="skip" href="#work">Skip to the work</a>
+{% include exits.html %}
 <canvas class="realm" data-realm="tour" aria-hidden="true"></canvas>
 <nav class="top" data-cloud aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="stop hero" data-stop="city">

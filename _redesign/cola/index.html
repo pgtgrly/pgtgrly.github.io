@@ -10,8 +10,8 @@ layout: null
 {% assign parts = "cola,glass,optics,beads,froth,toys,letters,bubbles,flow,pictures,mark,sound" | split: "," %}{% for f in parts %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
-{% include exits.html %}
 <a class="skip" href="#work">Skip to the work</a>
+{% include exits.html %}
 <canvas class="drink" data-drink="front" aria-hidden="true"></canvas>
 <nav class="nav" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="stop first"><div class="in">

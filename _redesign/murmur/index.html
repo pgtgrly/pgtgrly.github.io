@@ -10,8 +10,8 @@ layout: null
 {% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
-{% include exits.html %}
 <a class="skip" href="#more">Skip to the words</a>
+{% include exits.html %}
 <canvas class="sky" data-sky="evening" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" class="live" data-sound aria-pressed="false">Listen</button></nav>
 <header class="act">

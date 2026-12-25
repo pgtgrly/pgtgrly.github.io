@@ -10,8 +10,8 @@ layout: null
 {% assign mods = "loading,tube,glass,things,ages,folk,show,out,bell" | split: "," %}{% for f in mods %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
 </head>
 <body class="front">
-{% include exits.html %}
 <a class="skip" href="#page">Skip to the words</a>
+{% include exits.html %}
 <canvas class="glass" aria-hidden="true"></canvas>
 <div class="name0" aria-hidden="true">{% include tube.html %}</div>
 <main id="page" tabindex="-1">

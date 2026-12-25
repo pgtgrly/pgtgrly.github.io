@@ -10,8 +10,8 @@ layout: null
 {% assign mods = "board,art,hall,film,sound,eye,kit/shape,kit/strokes" | split: "," %}{% for m in mods %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
-{% include exits.html %}
 <a class="skip" href="#below">Skip to the words</a>
+{% include exits.html %}
 <canvas class="wall" aria-hidden="true"></canvas>
 <header class="page name on" data-page="name"><div class="board">
   <nav class="top" aria-label="Site"><a href="/blog/" data-at="3,1" data-tall="1,1" data-ink="night">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}" data-at="9,1" data-tall="6,1" data-ink="night">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}" data-at="-3,1" data-tall="-2,1" data-ink="night">{{ t.studio.name }}</a></nav>

@@ -10,8 +10,8 @@ layout: null
 {% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
 </head>
 <body class="front">
-{% include exits.html %}
 <a class="skip" href="#job">Skip to the words</a>
+{% include exits.html %}
 <canvas class="stage" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <div class="deck live" role="group" aria-label="The turntable"><label><span>Speed</span> <input type="range" min="-200" max="300" step="5" value="100" data-speed></label><span class="says" data-say>Just right</span><button type="button" data-strobe aria-pressed="true">Strobe on</button><button type="button" data-sound aria-pressed="false">Sound off</button></div>
