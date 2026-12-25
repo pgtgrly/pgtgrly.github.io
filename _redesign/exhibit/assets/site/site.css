@@ -238,9 +238,16 @@ main > .part {
 .js .front .name .big {
   font-size: max(1rem, 2.35vh);
 }
+/* one line under the other on the strip of velvet: it is no taller than that */
 .js .front .name .hint {
+  --aside-w: none;
   font-size: max(0.88rem, 1.9vh);
   color: #e9d6b4;
+}
+@media (max-width: 1080px) and (min-aspect-ratio: 82/100) {
+  .js .front .name .hint {
+    display: none;
+  }
 }
 .js .front h1 {
   position: absolute;
@@ -632,7 +639,9 @@ html:not(.js) .front .name .copy {
   --exits-top: 14px;
   --exits-side: 1082px;
   --exits-ink: rgb(20, 16, 13);
-  --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+  --exits-chip: linear-gradient(rgb(246 238 222 / 0.86), rgb(246 238 222 / 0.86)) center / 100% 1.6rem no-repeat;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.3rem;
 }
 @media (max-width: 64rem) {
   :root {
@@ -642,21 +651,21 @@ html:not(.js) .front .name .copy {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 39px;
+    --exits-top: 45px;
     --exits-side: 24px;
     --exits-ink: rgb(255, 250, 240);
-    --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+    --exits-chip: linear-gradient(rgb(24 16 10 / 0.74), rgb(24 16 10 / 0.74)) center / 100% 1.6rem no-repeat;
   }
 }
 @media (min-width: 660px) and (max-width: 794px) {
   :root {
-    --exits-top: 40px;
+    --exits-top: 46px;
     --exits-side: 24px;
   }
 }
 @media (min-width: 1062px) and (max-width: 1190px) {
   :root {
-    --exits-top: 40px;
+    --exits-top: 46px;
     --exits-side: 43px;
   }
 }
