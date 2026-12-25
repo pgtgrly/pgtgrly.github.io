@@ -1,8 +1,13 @@
 // An isometric kingdom. Scrolling goes round its islands and builds them, and you are in charge of it.
+import { home } from './kingdom/works.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { T, U, Eye, sea, measured, touched, hex, groundAt, VIEW } from './kingdom/engine.js';
-import { build, views, AT } from './kingdom/land.js';
+import { build } from './kingdom/land.js';
+import { views, AT } from './kingdom/map.js';
 import { Life } from './kingdom/life.js';
+import { apps } from './apps.js';
+import { Sound } from './sound/sound.js';
+import { plan } from './tune.js';
 
 const root = document.documentElement,
   q = new URLSearchParams(location.search),
@@ -25,7 +30,8 @@ let pin = q.has('u') ? +q.get('u') : null,
   scale = band ? 0.8 : 1,
   last = 0,
   frame = 0,
-  soft = false;
+  soft = false,
+  here = -1;
 
 /* the hours of the day, one for each island: light, shade, deep water, shallows, foam, how much night */
 const hour = (...a) => a.map((v) => (typeof v === 'string' ? hex(v) : v)),
@@ -58,7 +64,8 @@ if (soft && !still && pin == null) scale = 0.5;
 canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
 canvas.addEventListener('webglcontextrestored', () => location.reload());
 const scene = new T.Scene(),
-  land = build(narrow, canvas.dataset.lost != null);
+  talks = $('[data-ship]').map((l) => l.textContent),
+  land = build(narrow, canvas.dataset.lost != null, talks.length ? talks : ['', '', '']);
 land.at = AT;
 scene.add(sea);
 measured();
@@ -111,7 +118,9 @@ beam.layers.set(1);
 eye.cam.layers.enable(1);
 scene.add(beam);
 
+const sound = band ? null : new Sound(plan);
 const w = {
+  say: (name, o) => sound?.play(name, o),
   phone: phone || band,
   narrow,
   beam,
@@ -120,8 +129,8 @@ const w = {
   end: 0,
   tool: 'build',
   pointer: null,
-  lift: [0, 0, 0],
-  want: [0, 0, 0],
+  lift: [], // how far each ship's flags are out, and how far they should be
+  want: [],
   age: (i) => U.uT.value - U.uBorn.value[i],
   born(x, z) {
     let b = 0,
@@ -306,8 +315,8 @@ function step(dt, real = dt) {
     w.flash *= Math.exp(-dt * 7);
   }
   grow(real);
-  for (let i = 0; i < 3; i++) w.lift[i] += (w.want[i] - w.lift[i]) * Math.min(1, dt * 6);
-  if (Math.abs(u - 1) < 0.2 && !life.bomb.lit && w.age(1) > DONE && !w.rung && !still) {
+  w.want.forEach((v, i) => (w.lift[i] = mix(w.lift[i] ?? 0, v, Math.min(1, dt * 6))));
+  if (Math.abs(u - 1) < 0.2 && !life.bomb.lit && !life.bomb.away && w.age(1) > DONE && !w.rung && !still) {
     w.wait = (w.wait || 0) + dt;
     if (w.wait > 7) {
       w.rung = true;
@@ -318,7 +327,7 @@ function step(dt, real = dt) {
     w.rung = true;
     const L = life.word;
     L.state = 'long';
-    for (const c of L.cells) c.p.set(...life.home(c, true));
+    for (const c of L.cells) c.p.set(...home(life, c, true));
   }
   life.tick(dt, view);
   hover();
@@ -362,14 +371,20 @@ function hover() {
 }
 function act(p, x, y) {
   const [bx, by, bz] = land.spots.bomb,
-    [X, Y] = eye.on(bx, by + 2.4, bz);
-  if (Math.hypot(x - X, y - Y) < (2.8 * H) / 2 / view.half && w.age(1) > 2) return life.light();
+    [X, Y] = eye.on(bx, by + 2.4, bz),
+    unit = H / 2 / view.half; // one tile on the screen
+  if (w.age(1) > 2) {
+    if (life.duo.tapped(x, y, unit, eye)) return;
+    if (Math.hypot(x - X, y - Y) < 2.8 * unit) return life.bomb.away ? life.ripple() : life.light();
+  }
   if (!p) return;
   if (land.spots.king && Math.hypot(p.x - land.spots.king[0], p.z - land.spots.king[2]) < 3 && p.y > 4) {
     life.kingT = life.t + 4;
+    life.say('king', ...[0, 2].map((i) => land.spots.king[i]));
     life.dust(...land.spots.king, 14, hex('#ffc93c'));
   }
   if (U.uNight.value > 0.85) {
+    life.say('lantern', p.x, p.z);
     for (let i = 0; i < 9; i++)
       life.lanterns.push({
         x: p.x + (life.r() - 0.5) * 5,
@@ -416,9 +431,9 @@ if (!band) {
       else if (still) life.strike(p);
       after();
     });
-  function after() {
+  function after(n = 34) {
     if (!still) return;
-    for (let i = life.bomb.lit ? 120 : 34; i--;) step(0.05);
+    for (let i = life.bomb.lit ? 120 : n; i--;) step(0.05);
     paint();
   } // without motion you get the next picture, already finished
   function free() {
@@ -435,14 +450,22 @@ if (!band) {
     }),
   );
   $('[data-ship]').forEach((l) => {
-    const i = +l.dataset.ship % 3;
+    const i = +l.dataset.ship;
     for (const [e, v] of [
       ['pointerenter', 1],
       ['pointerleave', 0],
       ['focusin', 1],
       ['focusout', 0],
     ])
-      l.addEventListener(e, () => (w.want[i] = v));
+      l.addEventListener(e, () => {
+        if (v && !w.want[i]) w.say('ship');
+        w.want[i] = v;
+      });
+  });
+  const featured = apps.app;
+  apps.on(({ app }) => {
+    life.show(app, app === featured);
+    if (still) after(30);
   });
 }
 
@@ -463,6 +486,7 @@ function loop(t) {
   const gap = last ? t - last : 16;
   last = t;
   u = where();
+  if (Math.round(u) !== here) sound?.mood((here = Math.round(u)));
   step(Math.min(gap, 60) / 1000, Math.min(gap, 400) / 1000);
   paint();
   if (gap < 1500 && now > 3) {

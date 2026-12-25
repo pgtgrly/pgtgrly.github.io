@@ -45,7 +45,8 @@ html {
   flex-wrap: wrap;
   gap: 0.2rem 1.8rem;
 }
-.top a {
+.top a,
+.top button {
   padding: 0.5rem 0;
   text-decoration: none;
   font-weight: 600;
@@ -53,7 +54,13 @@ html {
     0 0 12px rgb(var(--sea) / 0.9),
     0 0 3px rgb(var(--sea));
 }
-.top a:hover {
+.top button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.top :is(a, button):hover {
   text-decoration: underline;
 }
 .stop {
@@ -256,11 +263,14 @@ html:not(.js) .moves {
     left: 1.2rem;
     right: 1.2rem;
     top: 0.5rem;
-    justify-content: center;
-    gap: 0 1.3rem;
-    flex-wrap: nowrap;
+    gap: 0 1.5rem;
     font-size: 0.97rem;
     white-space: nowrap;
+  }
+  .top button {
+    /* on the line of the two links */
+    margin: -0.55rem auto 0 0;
+    padding-block: 0.1rem 0.4rem;
   }
   .stop {
     padding: 5rem 1.15rem 6.5rem;
@@ -311,6 +321,12 @@ html:not(.js) .moves {
   }
   .list span {
     font-size: 0.95rem;
+  }
+  /* the fuse is lit from the line with the arrows */
+  .copy > .go.moves {
+    position: absolute;
+    right: 0;
+    bottom: 0;
   }
   .tools {
     bottom: 0.9rem;
@@ -396,11 +412,19 @@ html:not(.js) .moves {
 .lit .copy a {
   color: #2a3fb0;
 }
+.lit .copy {
+  --aside-ink: #46406f;
+  --aside-mark: #c2410c;
+}
+.lit .end .copy {
+  --aside-ink: #121844;
+  --aside-mark: #121844;
+}
 .lit .end .copy,
 .lit .end .copy a {
   color: #121844;
 }
-.lit .top a {
+.lit .top :is(a, button) {
   text-shadow: none;
 }
 .lit .end .copy {
@@ -517,14 +541,14 @@ html:not(.js) .name {
 
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
-  --exits-top: 27px;
-  --exits-side: 1074px;
+  --exits-top: 29px;
+  --exits-side: 1101px;
   --exits-ink: rgb(255, 250, 240);
 }
 @media (max-width: 64rem) {
   :root {
-    --exits-top: 7px;
-    --exits-side: 56px;
+    --exits-top: 31px;
+    --exits-side: 501px;
   }
 }
 @media (max-width: 40rem) {
@@ -532,6 +556,24 @@ html:not(.js) .name {
     --exits-top: 31px;
     --exits-side: 45px;
     --exits-ink: rgb(29, 36, 80);
+  }
+}
+@media (max-width: 340px) {
+  :root {
+    --exits-top: 4px;
+    --exits-side: 16px;
+  }
+}
+@media (min-width: 456px) and (max-width: 619px) {
+  :root {
+    --exits-top: 32px;
+    --exits-side: 274px;
+  }
+}
+@media (min-width: 861px) and (max-width: 1190px) {
+  :root {
+    --exits-top: 32px;
+    --exits-side: 574px;
   }
 }
 /* end */

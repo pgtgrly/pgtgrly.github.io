@@ -154,7 +154,7 @@ if(part>2.5&&part<4.5){float mode=floor(aux.w*.1),ph=aux.w-mode*10.,o=p.x<0.?-1.
  if(part<3.5)turn(p,.25,mode==3.?-1.45:mode<.5?.62*sin(ph)*o:0.);else turn(p,.57,mode<.5?-.6*sin(ph)*o:mode==1.?(o>0.?-1.7-1.*sin(ph):-.95):mode==2.?-2.75+.3*sin(ph+o):mode==3.?-.75:mode==4.?-1.35:-.12); }
 vec4 w=M*vec4(p,1.);w.y+=drop; if(aux.w!=0.&&(kind<19.5||kind>20.5)){float a=uT*1.4+w.x*.35+w.z*.3;w.xz+=abs(aux.w)*(aux.w<0.?1.-p.y:max(p.y,0.))*s.y*vec2(sin(a)+.4*sin(a*2.7),.6*cos(a*.8));}
 W=w.xyz;N=mat3(M)*(normal/(s*s));C=tint;X=aux;P=position;S=s;gl_Position=projectionMatrix*viewMatrix*w; }`;
-// kinds: 0 land, 1 beach, 2 plain, 3 stone, 4 roof, 5 window, 6 wood, 7 leaves, 8 lamp, 9 flag, 10 hedge, 11 glazed tile, 12 snowy roof, 13 letters, 20 person, 21 puff, 22 fire, 23 cloud, 24 creature, 25 cloud under words, 26 painted sign or sail, hardly shaded
+// kinds: 0 land, 1 beach, 2 plain, 3 stone, 4 roof, 5 window, 6 wood, 7 leaves, 8 lamp, 9 flag, 10 hedge, 11 glazed tile, 12 snowy roof, 13 letters, 14 stone that walks, 20 person, 21 puff, 22 fire, 23 cloud, 24 creature, 25 cloud under words, 26 painted sign or sail, hardly shaded
 const FRAG =
   HEAD +
   `varying vec3 W,N,C,P,S; varying vec4 X; varying float G;
@@ -169,6 +169,7 @@ if(kind<1.5){ if(up>.5){ float a=vn(W.xz*.42)+.35*vn(W.xz*1.9);c*=a>.82?1.07:a<.
    if(G<1.){float r=hash(floor(W.xz)+3.),v=vn(W.xz*2.7);vec3 b=vec3(.62,.57,.60)*(.9+.2*r)*(v>.74?1.1:v<.3?.86:1.);c=mix(b,c,smoothstep(.1,.6,G));} }
   else { float y=W.y+.35*vn(vec2(al*.9,3.)),k=floor(y*1.25);vec3 e=mix(vec3(.55,.40,.38),C,.22);e=mix(e,vec3(.80,.62,.48),.5*hash(vec2(k,7.)));c=e*(.92+.16*hash(vec2(floor(al*1.1+k*.5),k)));c=mix(c,C*.86,step(P.y*S.y+.18*vn(vec2(al*4.,1.)),1e9)*step(S.y-P.y*S.y,.16+.14*vn(vec2(al*3.,W.y*0.)))); } }
 else if((kind==3.||kind==13.)&&up<.5){ float r=W.y*2.2,k=floor(r),bx=al*1.05+.5*mod(k,2.);float l=max(line(r,.045),line(bx,.028));float t=hash(vec2(floor(bx),k));c*=1.+(t>.86?-.09:t<.1?.06:0.)*(1.-far);c*=1.-.13*l*(1.-far); }
+else if(kind==14.){ vec3 q=abs(P-vec3(0.,.5,0.));float u=q.x>.495?P.z*S.z:P.x*S.x;if(q.y<.495){float r=P.y*S.y*2.6,k=floor(r),bx=u*1.5+.5*mod(k,2.);c*=1.-.13*max(line(r,.05),line(bx,.035))*(1.-far);float t=hash(vec2(floor(bx),k));c*=1.+(t>.86?-.08:t<.12?.07:0.)*(1.-far);} }
 else if(kind>3.5&&kind<4.5){ float r=W.y*3.4,k=floor(r);c*=1.-.16*line(r,.08)*(1.-far);float t=hash(vec2(floor(al*2.4+.5*mod(k,2.)),k));c*=1.+(t>.8?.1:t<.2?-.08:0.)*(1.-far); }
 else if(kind>11.5&&kind<12.5){ if(up>.2)c=mix(c,vec3(.95,.97,1.),smoothstep(.18,.24,P.y+.12*vn(vec2(al*2.,W.y)))); }
 else if(kind>4.5&&kind<5.5){ float on=step(hash(vec2(X.z,3.)),uNight*1.1-.02);vec2 q=vec2(al*2.,W.y*2.);c=mix(vec3(.18,.22,.38),vec3(1.,.78,.36),on);glow=on;c*=1.-.35*line(P.y*2.+.5,.06); }
@@ -180,7 +181,7 @@ else if(kind==20.&&G>.5){ float r=X.z; if(G<1.5)c=r<.34?vec3(.96,.79,.65):r<.67?
 else if(kind>10.5&&kind<11.5){ vec3 q=abs(P-vec3(0,.5,0));float e=up>.5?max(q.x,q.z):abs(n.x)>.5?max(q.y,q.z):max(q.y,q.x);c*=1.-.12*smoothstep(.42,.46,e); }
 if(kind<19.5&&kind!=7.){ // the soft dark where things meet
   vec2 q=W.xz+n.xz*.2;float o=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.4,r=i-(i/2)*2==0?.45:1.1;float h=hAt(q+vec2(cos(a),sin(a))*r);o+=clamp((h-W.y-.05)*.9,0.,1.)*(r<.6?1.:.6);}ao=1.-.62*clamp(o/6.4,0.,1.);if(up<.5)ao*=mix(.74,1.,smoothstep(-.05,1.1,W.y-hAt(W.xz+n.xz*.5))); }
-if(kind==2.||kind==3.||kind==6.||kind==11.||kind==4.){ // a bright worn edge along the top, the way it would be painted
+if(kind==2.||kind==3.||kind==6.||kind==11.||kind==4.||kind==14.){ // a bright worn edge along the top, the way it would be painted
   float ed=(1.-P.y)*S.y,w=uPx*1.1+.012;if(up<.5&&kind!=4.)c=mix(c,c*1.2+.05,1.-smoothstep(w*.7,w*1.3,ed));if(up>.5){vec2 q=(.5-abs(P.xz))*S.xz;if(kind!=4.)c=mix(c,c*1.1+.03,(1.-smoothstep(w*.7,w*1.3,min(q.x,q.y))));} }
 float tone=.5*smoothstep(-.03,.08,nl)+.5*smoothstep(.3,.6,nl); if(kind==7.||kind>22.5)tone=.35*smoothstep(-.35,-.28,nl)+.4*smoothstep(.12,.2,nl)+.25*smoothstep(.62,.7,nl); if(kind>24.5)tone=.93+.07*smoothstep(.6,.9,nl);if(kind>25.5)tone=.8+.2*smoothstep(.0,.5,nl); if(kind==21.)tone=.5+.5*smoothstep(.1,.3,nl);if(kind==13.){tone=face==3.?.6:1.;sh=face==3.?1.:max(sh,.82);ao=mix(1.,ao,.5);}
 if(kind<20.5)sh=min(sh,1.-.45*cloudy(W.xz)*(1.-uNight)); if(kind>22.5&&kind<23.5)sh=max(sh,.6);if(kind>24.5)sh=kind>25.5?max(sh,.74):1.;
@@ -519,6 +520,11 @@ export class Pen {
   }
   home() {
     FR.identity();
+    return this;
+  }
+  // stand in a frame of somebody else's making
+  on(matrix) {
+    FR.copy(matrix);
     return this;
   }
   at(x, y, z, ry = 0, s = 1, rx = 0, rz = 0) {
