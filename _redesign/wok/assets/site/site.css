@@ -1,0 +1,620 @@
+/* Night at the stall. His words are cream on the dark; the stall's own notes are written on strips of masking tape. */
+:root {
+  --bg: #0c0705;
+  --ink: #fff3df;
+  --link: #ffc46b;
+  --tint: #1d120b;
+  --line: #4a3526;
+  --focus: #7fe0d2;
+  --code-bg: #150d09;
+  --code-ink: #fff3df;
+  --body: 'Zen Maru Gothic', 'Trebuchet MS', sans-serif;
+  --head: 'Potta One', 'Trebuchet MS', sans-serif;
+  --head-w: 400;
+  --round: 10px;
+  --edge: clamp(1.2rem, 3vw, 2.6rem);
+  --aside-ink: #2b1608;
+  --aside-mark: #8c1f12;
+  --aside-size: 0.95rem;
+  --aside-w: 23rem;
+  --exits-top: 0.7rem;
+  --exits-side: var(--edge);
+  --exits-ink: var(--ink);
+  --exits-halo: 0 0 6px #0c0705;
+  color-scheme: dark;
+}
+.front {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 700 1.06rem/1.5 var(--body);
+  overflow-x: clip;
+}
+.front :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.front a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+.front h2,
+.front h3 {
+  font: var(--head-w) 1.7rem/1.25 var(--head);
+  margin: 0 0 0.6rem;
+  text-wrap: balance;
+}
+.front h3 {
+  font-size: 1.35rem;
+  margin-bottom: 0.25rem;
+}
+.front .skip {
+  color: var(--bg);
+}
+.front p {
+  margin: 0 0 0.6rem;
+  text-wrap: pretty;
+}
+.front ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.front button:not(:where(.apps-nav *)) {
+  font: 700 1rem/1.2 var(--body);
+  color: #1b0d05;
+  background: #ffc46b;
+  border: 0;
+  border-radius: 0.7rem;
+  padding: 0.75rem 1.1rem;
+  cursor: pointer;
+}
+.front button:not(:where(.apps-nav *)):hover {
+  background: #ffd894;
+}
+
+.world {
+  display: none;
+}
+.js .world {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  gap: 1.8rem;
+  padding: 1.2rem var(--edge) 2.4rem;
+  background: linear-gradient(rgb(12 7 5 / 0.72), transparent);
+}
+.top a {
+  color: var(--ink);
+  text-decoration: none;
+  padding: 0.2rem 0;
+}
+.top a:hover {
+  color: var(--link);
+}
+
+/* masking tape: torn at both ends */
+.front .aside.aside.aside {
+  margin: 0;
+  padding: 0.6rem 1.3rem 0.65rem 2.9rem;
+  font-weight: 700;
+  background: linear-gradient(178deg, #f0e0b6, #dfc88f 60%, #e9d7a6);
+  transform: rotate(-1deg);
+  clip-path: polygon(
+    0 4%,
+    0.4rem 14%,
+    0 30%,
+    0.35rem 46%,
+    0.05rem 63%,
+    0.4rem 80%,
+    0.1rem 98%,
+    30% 100%,
+    70% 98.5%,
+    calc(100% - 0.3rem) 100%,
+    100% 84%,
+    calc(100% - 0.4rem) 68%,
+    100% 51%,
+    calc(100% - 0.35rem) 34%,
+    100% 18%,
+    calc(100% - 0.25rem) 0,
+    60% 1.5%,
+    25% 0
+  );
+}
+.front .aside.aside.aside::before {
+  left: 1.15rem;
+  top: 0.62rem;
+}
+
+/* ---- with the pictures: each shot holds still while its row goes by ---- */
+.row {
+  position: relative;
+}
+.js .row {
+  height: 190svh;
+}
+.js .row.name,
+.js .row.end {
+  height: 160svh;
+}
+.js .hold {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip; /* pinned words may stand outside the window until their shot comes */
+}
+.js .front h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.lit .hold {
+  opacity: var(--seen, 1);
+}
+.lit .hold:has(:focus-visible) {
+  opacity: 1;
+}
+
+/* the patch behind words: dark in the middle, gone at the edge */
+.js .copy {
+  position: absolute;
+  z-index: 1;
+  left: var(--edge);
+  width: min(21rem, calc(100vw - 2 * var(--edge)));
+}
+.js .copy::before {
+  content: '';
+  position: absolute;
+  inset: -4rem -5rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(12 7 5 / 0.82), rgb(12 7 5 / 0.62) 55%, transparent);
+  pointer-events: none;
+}
+.js .name .copy {
+  left: auto;
+  right: var(--edge);
+  bottom: 17svh;
+  width: min(19rem, 24vw);
+}
+.name .copy p {
+  font-size: 1.3rem;
+  line-height: 1.35;
+}
+.js .egg .copy {
+  top: 15svh;
+  width: min(25rem, 34vw);
+}
+.js .studio .copy {
+  top: 48%;
+  transform: translateY(-50%);
+  width: min(22rem, 31vw);
+}
+.js .talks .copy {
+  top: 7svh;
+}
+.js .writing .copy {
+  top: 13svh;
+  width: auto;
+}
+.studio .apps {
+  margin: 1rem 0;
+}
+
+/* what the visitor can do in a shot, bottom left; notes about it, on tape, next to it or bottom right */
+.js .act {
+  position: absolute;
+  z-index: 2;
+  left: var(--edge);
+  bottom: 5svh;
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+.js .studio .aside.aside.aside {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--edge) + 0.5rem);
+  bottom: 12svh;
+}
+
+/* words on things: page.js says where */
+.js [data-pin] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  transform: translate(var(--x, -200vw), var(--y, 0)) translate(-50%, -50%) rotate(var(--turn, 0));
+}
+.bowls a {
+  display: block;
+  text-decoration-thickness: 1px;
+}
+.bowls span,
+.talks details span {
+  font-weight: 400;
+}
+.js .bowls li {
+  width: min(17.5rem, 25vw);
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.35;
+}
+.js .bowls li::before {
+  content: '';
+  position: absolute;
+  inset: -2.4rem -2.6rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(12 7 5 / 0.85), rgb(12 7 5 / 0.6) 58%, transparent);
+}
+.talks details {
+  max-height: 40svh;
+  overflow-y: auto;
+}
+.talks details li {
+  margin: 0.7rem 0 0;
+  font-size: 0.95rem;
+}
+.talks summary {
+  color: var(--link);
+  cursor: pointer;
+}
+.js .tags li {
+  width: calc(var(--size, 7) * 94px);
+  padding: 0 0.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.2rem;
+  line-height: 1.3;
+  text-shadow: 0 1px 2px #0009;
+}
+.tags a {
+  color: var(--ink);
+  text-decoration-color: rgb(255 196 107 / 0.6);
+  text-decoration-thickness: 1px;
+  text-wrap: balance;
+}
+.tags a:hover {
+  color: var(--link);
+}
+.tags span {
+  flex: none;
+  font-weight: 400;
+  font-size: 0.95rem;
+  color: #e8c79a;
+}
+/* painted in gold at the bottom of the bowl: there once the bowl is empty */
+.js .bottom {
+  width: 16rem;
+  text-align: center;
+  opacity: var(--size, 0);
+}
+.js .bottom:focus-within {
+  opacity: 1;
+}
+.bottom h2 {
+  color: var(--link);
+}
+.bottom a {
+  font: 400 min(1.4rem, 3.1svh) / 1.6 var(--head);
+  text-decoration: none;
+}
+.bottom a:hover {
+  text-decoration: underline;
+}
+
+.tools {
+  display: none;
+}
+.js .tools {
+  position: fixed;
+  z-index: 4;
+  right: var(--edge);
+  bottom: 1.1rem;
+  display: flex;
+  gap: 0.6rem;
+}
+.front .tools button {
+  background: rgb(20 12 8 / 0.78);
+  color: var(--ink);
+  font-size: 0.95rem;
+  padding: 0.6rem 0.9rem;
+}
+.front .tools button:hover {
+  background: #3a2415;
+}
+.front .tools [aria-pressed='true'] {
+  background: #6b2410;
+}
+[data-shot='plate'] .flame,
+[data-shot='studio'] .flame,
+[data-shot='talks'] .flame,
+[data-shot='end'] .flame {
+  visibility: hidden;
+}
+
+/* ---- a tall window ---- */
+@media (max-aspect-ratio: 4/5) {
+  :root {
+    --exits-top: 2.9rem; /* under the menu */
+  }
+  html:not(.js) {
+    --exits-top: 4.9rem;
+  }
+  html:not(.js) .front .top {
+    padding-bottom: 3.6rem;
+  }
+  .front {
+    font-size: 1rem;
+  }
+  .front h2 {
+    font-size: 1.45rem;
+  }
+  .top {
+    justify-content: space-between;
+    gap: 0.6rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .js .copy::before {
+    inset: -3.5rem -2rem;
+    background: linear-gradient(
+      transparent,
+      rgb(12 7 5 / 0.8) 3.5rem,
+      rgb(12 7 5 / 0.8) calc(100% - 3.5rem),
+      transparent
+    );
+  }
+  .js .name .copy {
+    left: var(--edge);
+    right: var(--edge);
+    bottom: 5.2rem;
+    width: auto;
+  }
+  .name .copy p {
+    font-size: 1.12rem;
+  }
+  .js .egg .copy {
+    width: auto;
+    right: var(--edge);
+    top: 9svh;
+  }
+  .js .act {
+    bottom: 5.2rem;
+  }
+  .js .studio .copy {
+    right: var(--edge);
+    top: auto;
+    bottom: 4.6rem;
+    width: auto;
+    transform: none;
+  }
+  .js .studio .aside.aside.aside {
+    left: var(--edge);
+    right: auto;
+    top: 1rem;
+    bottom: auto;
+    font-size: 0.875rem;
+  }
+  .js .talks .copy,
+  .js .writing .copy {
+    top: 3svh;
+    right: var(--edge);
+    width: auto;
+  }
+  .js .bowls li {
+    width: 39vw;
+    text-align: left;
+    font-size: 0.95rem;
+  }
+  .js .tags li {
+    display: block;
+    line-height: 1.25;
+  }
+  .tags li span {
+    display: block;
+    font-size: 0.875rem;
+  }
+  .tools {
+    font-size: 0.9rem;
+  }
+  /* seven links are too tall a list for this bowl */
+  .js .bottom {
+    width: 15.5rem;
+  }
+  .js .bottom ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 1.3rem;
+  }
+  .js .bottom a {
+    font-size: 1.25rem;
+    line-height: 1.75;
+  }
+}
+/* and a short one: smaller words, so that things stay in sight behind them */
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+  .js .name .copy,
+  .js .studio .copy {
+    bottom: 3.7rem;
+  }
+  .js .bottom {
+    width: 13.5rem;
+  }
+  .js .bottom a {
+    font-size: 1.1rem;
+  }
+  .js .bottom ul {
+    gap: 0 1rem;
+  }
+  .js .bowls li,
+  .js .tags li {
+    font-size: 0.875rem;
+    line-height: 1.22;
+  }
+  .js .bowls li {
+    width: 42vw;
+  }
+  .js .tags li span {
+    display: inline;
+    margin-left: 0.4rem;
+  }
+  .studio .copy p,
+  .studio .apps {
+    margin-block: 0.3rem;
+  }
+  .js .studio .aside.aside.aside {
+    top: 0.5rem;
+  }
+}
+
+/* ---- without the pictures: the same words, on the dark ---- */
+html:not(.js) .front {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--edge) 4rem;
+}
+html:not(.js) .top {
+  position: static;
+  padding: 0 0 1.4rem;
+  background: none;
+}
+/* the name in noodles all the same, as a photograph. The heading's own words are there for those who can't see it */
+html:not(.js) .front h1 {
+  aspect-ratio: 1200 / 630;
+  margin: 0 0 1.4rem;
+  overflow: hidden;
+  text-indent: 110%;
+  white-space: nowrap;
+  border-radius: var(--round);
+  background: #1d120b url(og.jpg) center / cover;
+}
+html:not(.js) .row {
+  padding: 1.4rem 0;
+}
+html:not(.js) .row.plate,
+html:not(.js) .row.toss,
+html:not(.js) .front button:not(:where(.apps-nav *)),
+html:not(.js) .aside {
+  display: none;
+}
+html:not(.js) :is(.bowls, .tags) li {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+html:not(.js) :is(.bowls, .tags) span {
+  display: block;
+}
+html:not(.js) .bottom ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.6rem;
+}
+
+/* the arrows stay on top of a card that is still on its way */
+.studio .apps-nav {
+  position: relative;
+  z-index: 2;
+}
+
+/* a hint for a mouse. On a phone the same pull would scroll the page */
+@media (hover: none), (max-aspect-ratio: 4/5) {
+  .front .aside.hover.hover.hover {
+    display: none;
+  }
+}
+
+/* ---- the blog: one bowl at the top, next to the title ---- */
+.inner {
+  position: relative;
+  font-family: var(--body);
+  font-weight: 400;
+}
+.js .inner .band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 27rem;
+  opacity: 0;
+  transition: opacity 0.8s;
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.lit .inner .band {
+  opacity: 1;
+}
+.inner .mast {
+  position: relative;
+  min-height: 25rem;
+}
+.inner .nav,
+.inner .mast-in {
+  position: relative;
+}
+.inner .nav {
+  background: linear-gradient(rgb(12 7 5 / 0.8), transparent);
+}
+.inner .mast-in {
+  max-width: min(46rem, 66vw);
+  padding-top: 3.2rem;
+}
+.inner .mast-in::before {
+  content: '';
+  position: absolute;
+  inset: -3rem -8rem -3rem -4rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(12 7 5 / 0.85), rgb(12 7 5 / 0.6) 60%, transparent);
+}
+.inner h1 {
+  font-size: clamp(1.8rem, 3.8vw, 3.1rem);
+  line-height: 1.18;
+  letter-spacing: 0;
+  color: var(--link);
+  max-width: 24ch;
+}
+.inner a {
+  color: var(--link);
+}
+.inner .nav a {
+  color: var(--ink);
+}
+.inner .posts li {
+  border-top: 1px solid var(--line);
+}
+.inner .posts li a {
+  text-decoration-thickness: 1px;
+}
+.inner .posts time {
+  color: #e8c79a;
+}
+@media (max-aspect-ratio: 4/5) {
+  .js .inner .band {
+    height: 34rem;
+  }
+  .js .inner .mast {
+    min-height: 33rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .inner .mast-in {
+    max-width: none;
+    padding-top: 1rem;
+  }
+  .inner .mast-in::before {
+    inset: -4rem 0 -1rem;
+    background: linear-gradient(transparent, rgb(12 7 5 / 0.88) 4rem);
+  }
+}

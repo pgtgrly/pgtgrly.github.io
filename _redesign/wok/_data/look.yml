@@ -1,0 +1,11 @@
+title: Night noodles
+says: "My name thrown out of a wok as noodles, and an omelette that cooks as you scroll, at a stall at night."
+kit: true
+early: js # the class that makes room for the pictures; not there without WebGL
+early_inner: js
+gl: true
+theme_color: "#0c0705"
+og_alt: "Noodles thrown out of a black iron wok over a fire at night, making the name Pranav Garg in the air."
+pair: 83 # which of the game’s word pairs it shows
+type: [potta-one-400.woff2, zen-maru-gothic-700.woff2, zen-maru-gothic-400.woff2] # its own typefaces: these load first
+apps: lift # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
