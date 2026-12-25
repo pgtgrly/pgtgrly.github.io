@@ -255,6 +255,13 @@ function draw() {
       spark = S.put(B.spark, cx, cy, s * sw),
       w = [tops[1] - y, tops[2] - y];
     add(1, [...body, ...spark], 'sun', { deep: 1.5, within: w });
+    // Botch stands on it, and waves for as long as the fuse burns
+    const bs = s * 7.6,
+      bx = cx - 6.5 * s,
+      by = cy - 12.9 * s * sw,
+      rider = S.put(C.botch({ t, arm: smooth(0, 0.25, hot) }), bx, by, bs);
+    add(1, rider, 'poppies', { deep: 0.8, within: w });
+    frames.poppies ??= { mid: [bx, by - bs * 0.9], size: bs * 1.05 };
     const e = blast.t < 0 ? 0 : smooth(0, 1.1, blast.t),
       out = blast.t < 0 ? 0 : smooth(5.6, 7.4, blast.t),
       far = Math.hypot(W, H) * 1.05,
@@ -296,7 +303,7 @@ function draw() {
       items.push({ shape: ring, world: 'sun', within: w });
       const clip = [cx, cy, r0, r1],
         c = { clip, within: w };
-      flat([...body, ...spark], IVORY, c);
+      flat([...body, ...spark, ...rider], IVORY, c);
       flat(T, IVORY, c);
       for (const [x, Y, a, h] of card) {
         const p = slim ? 12 : 22;
