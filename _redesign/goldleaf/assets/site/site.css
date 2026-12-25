@@ -246,12 +246,12 @@
     right: calc(4.2vw + 5px);
     height: clamp(270px, 36.8vh, 470px);
     padding-top: calc(9px + 2.1vh);
-    font-size: clamp(1rem, 4.2vw, 1.55rem);
+    font-size: clamp(1rem, min(4.2vw, 2.4vh), 1.55rem);
     line-height: 1.32;
   }
   .deep .studio {
     display: block;
-    font-size: clamp(0.95rem, 3.85vw, 1.4rem);
+    font-size: clamp(0.95rem, min(3.85vw, 2.2vh), 1.4rem);
     line-height: 1.28;
   }
   .studio .next {
@@ -272,6 +272,20 @@
   .tools {
     right: calc(4.2vw + 8px);
     bottom: calc(clamp(270px, 36.8vh, 470px) + 8px);
+  }
+}
+/* a short phone: the arrows under the app stay on the page */
+@media (max-aspect-ratio: 8/10) and (max-height: 700px) {
+  .deep .stop {
+    padding-top: 12px;
+  }
+  .deep .studio {
+    font-size: 0.88rem;
+    line-height: 1.2;
+  }
+  .studio .next {
+    margin-top: 0.3em !important;
+    padding-top: 0.3em;
   }
 }
 .books.small li span {
