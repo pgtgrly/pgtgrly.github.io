@@ -1,0 +1,62 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/scene.js">
+<link rel="modulepreload" href="/assets/site/cloth.js">
+<link rel="modulepreload" href="/assets/site/valley.js">
+<link rel="modulepreload" href="/assets/site/tune.js">
+<link rel="modulepreload" href="/assets/site/sound/sound.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<header class="stop first">
+  <div class="copy">
+    <h1>{{ t.name }}</h1>
+    <div class="words"><p class="big">{{ t.bio }}</p></div>
+    <p class="aside lit-only">Touch the cloth and it lifts.</p>
+  </div>
+</header>
+<main id="words" tabindex="-1">
+  <section class="stop work" aria-labelledby="h-work">
+    <div class="copy"><div class="words"><h2 id="h-work">By day</h2>
+      <p class="big">{{ t.job }}</p></div>
+      <p class="aside look lit-only">Somebody is still up. Touch the other houses to wake them.</p></div>
+  </section>
+  <section class="stop talking" aria-labelledby="h-talks">
+    <div class="copy"><div class="words"><h2 id="h-talks">Talks</h2>
+      <p>{{ t.talking }}</p></div>
+      <ul class="talks" data-total="{{ t.talks.size }}">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+  </section>
+  <section class="stop writing" aria-labelledby="h-posts">
+    <div class="copy"><div class="words"><h2 id="h-posts">Things I’ve written</h2>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+      <ul class="stones" data-total="{{ site.posts.size }}">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul></div>
+  </section>
+  <section class="stop studio" aria-labelledby="h-studio">
+    <div class="copy"><div class="words"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " " }}</p>
+      <p>{{ t.studio.about }} <span class="cast">{{ cast_line }}</span></p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="line">{{ game_line }}</p>
+      <p class="when"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+      <p class="aside lit-only">The kettle is on a bomb. <button type="button" data-do="bang">Light the fuse</button></p></div></div>
+  </section>
+  <section class="stop last" aria-labelledby="h-links">
+    <div class="copy"><div class="words"><h2 id="h-links">Find me</h2>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+      <p class="go lit-only"><button type="button" data-sound aria-pressed="false" hidden>Sound on</button></p></div></div>
+  </section>
+</main>
+<div class="stop round lit-only"><div class="copy"><p class="aside look">The lamps went up ahead of you all the way. <a href="#top">Go round again</a></p></div></div>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>

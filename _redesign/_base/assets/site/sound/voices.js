@@ -283,6 +283,301 @@ export function chip(ctx, out, when, { hz = 440, len = 0.12, gain = 0.16, duty =
   if (slide !== 1) o.frequency.exponentialRampToValueAtTime(hz * slide, when + len);
 }
 
+/* ---- instruments that play long lines ---- */
+// a string over a wide, curved bridge. It keeps touching the bone, so its overtones come out one after another, the highest first,
+// and the note opens like a door while it rings. buzz 0..1; bright 0..1; from: the note it is pulled up (or down) from, in `slide` seconds;
+// shake: cents the finger rocks it; ring: notes of other strings (hz) that nobody touches and that answer by themselves
+export function string(
+  ctx,
+  out,
+  when,
+  {
+    hz = 147,
+    len = 5,
+    gain = 0.3,
+    buzz = 0.7,
+    bright = 0.5,
+    from = 0,
+    slide = 0.14,
+    shake = 0,
+    ring = null,
+    ringing = 0.5,
+  } = {},
+) {
+  const near = 440 * 2 ** (Math.round(4 * Math.log2(hz / 440)) / 4); // one recording serves three notes
+  const b = keep(ctx, `string${near.toFixed(1)}/${len}/${buzz}/${bright}`, () =>
+    bowed(ctx, near, len, buzz, bright),
+  );
+  const s = ctx.createBufferSource();
+  const g = ctx.createGain();
+  const rate = hz / near;
+  s.buffer = b;
+  g.gain.value = gain;
+  s.playbackRate.setValueAtTime(from ? (rate * from) / hz : rate, when);
+  if (from) s.playbackRate.setTargetAtTime(rate, when + slide * 0.35, slide * 0.3);
+  if (shake) {
+    const deep = ctx.createGain();
+    deep.gain.setValueAtTime(0, when);
+    deep.gain.linearRampToValueAtTime(rate * (2 ** (shake / 1200) - 1), when + 0.5);
+    deep.connect(s.playbackRate);
+    wave(ctx, deep, when, when + len, 'sine', 4.4);
+  }
+  s.connect(g).connect(out);
+  if (ring) {
+    const send = ctx.createGain();
+    send.gain.value = ringing;
+    g.connect(send).connect(halo(ctx, out, ring));
+  }
+  s.start(when);
+  s.stop(when + len);
+}
+// the sound of one such string, worked out overtone by overtone
+function bowed(ctx, hz, len, buzz, bright) {
+  const rate = 24000;
+  const b = ctx.createBuffer(1, Math.ceil(rate * len), rate);
+  const d = b.getChannelData(0);
+  const count = Math.min(44, Math.floor(9800 / hz));
+  const r = dice(Math.round(hz * 7));
+  const block = 96;
+  for (let n = 1; n <= count; n++) {
+    const turn = (2 * Math.PI * hz * n * Math.sqrt(1 + 0.00002 * n * n)) / rate;
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    const start = r() * 6.283;
+    let [x, y] = [Math.cos(start), Math.sin(start)];
+    const plain = (Math.abs(Math.sin(n * 0.37)) + 0.12) / n ** (1.5 - bright * 0.8);
+    const fade = (1.6 + (0.22 - bright * 0.1) * n) / (len * 0.42);
+    const at = (t) => {
+      const open = 3 + 19 * Math.exp(-t / (len * 0.17)); // which overtone is touching the bone now
+      const touch = Math.exp(-(Math.log(n / open) ** 2) / 0.32) / n ** 0.3;
+      const edge = Math.min(1, t / 0.0025);
+      return edge * (plain * Math.exp(-t * fade) + buzz * 0.55 * touch * Math.exp((-t * 1.7) / (len * 0.42)));
+    };
+    let a = at(0);
+    for (let i = 0; i < d.length; i += block) {
+      const to = at((i + block) / rate);
+      const step = (to - a) / block;
+      for (let k = i, z = Math.min(d.length, i + block); k < z; k++) {
+        d[k] += y * a;
+        a += step;
+        const nx = x * c - y * s;
+        y = x * s + y * c;
+        x = nx;
+      }
+      a = to;
+    }
+  }
+  const top = d.reduce((m, v) => Math.max(m, Math.abs(v)), 0.01);
+  const tail = Math.floor(rate * 0.25);
+  for (let i = 0; i < d.length; i++) d[i] *= Math.min(1, (d.length - i) / tail) / top;
+  return b;
+}
+// strings nobody touches: they ring when something near them plays one of their notes
+function halo(ctx, out, notes) {
+  if (!halos.has(out)) halos.set(out, new Map());
+  const mine = halos.get(out);
+  const key = notes.map((h) => h.toFixed(0)).join();
+  if (mine.has(key)) return mine.get(key);
+  const c = ctx.createConvolver();
+  const rate = ctx.sampleRate;
+  const n = Math.ceil(rate * 3.4);
+  const b = ctx.createBuffer(2, n, rate);
+  for (const side of [0, 1]) {
+    const d = b.getChannelData(side);
+    const r = dice(31 + side * 17);
+    for (const hz of notes)
+      for (let k = 1; k <= 5; k++) {
+        const turn = (2 * Math.PI * hz * k * (1 + (r() - 0.5) * 0.0012)) / rate;
+        const [cs, sn] = [Math.cos(turn), Math.sin(turn)];
+        const [loud, fade] = [(0.4 + r()) / k ** 1.1, Math.exp(-(1.5 + k * 0.7) / rate)];
+        let [x, y, a] = [1, 0, loud];
+        for (let i = 0; i < n; i++) {
+          d[i] += y * a * Math.min(1, i / 900);
+          a *= fade;
+          const nx = x * cs - y * sn;
+          y = x * sn + y * cs;
+          x = nx;
+        }
+      }
+  }
+  c.buffer = b;
+  c.connect(out);
+  mine.set(key, c);
+  return c;
+}
+const halos = new WeakMap();
+
+// a bamboo flute: one breath that goes from note to note without letting go. A note that follows close on another slides there.
+// from: a note it leans on first; sway: how far it trembles once it has settled, in cents; breath 0..1
+export function flute(
+  ctx,
+  out,
+  when,
+  { hz = 587, len = 1, gain = 0.2, slide = 0.09, from = 0, sway = 16, breath = 0.35 } = {},
+) {
+  if (!flutes.has(out)) flutes.set(out, reed(ctx, out, when));
+  const f = flutes.get(out);
+  const bound = when - f.end < 0.06;
+  for (const p of [f.level.gain, f.air.gain, f.sway.gain, f.note.frequency, f.near.frequency])
+    p.cancelScheduledValues(when - 0.002);
+  const to = (p, v, at, soon) => p.setTargetAtTime(v, at, soon);
+  if (bound) {
+    to(f.note.frequency, hz, when - 0.001, slide / 2.6);
+    to(f.level.gain, gain * 0.8, when - 0.001, 0.03);
+  } else {
+    f.note.frequency.setValueAtTime(from || hz * 0.972, when);
+    to(f.note.frequency, hz, when + (from ? 0.075 : 0), from ? 0.028 : 0.03);
+    to(f.level.gain, gain * 0.86, when, 0.045);
+  }
+  to(f.near.frequency, hz, when, 0.03);
+  // the breath leads, swells into the note and leaves it
+  to(f.air.gain, breath * gain * (bound ? 1.3 : 2.6), when, 0.02);
+  to(f.air.gain, breath * gain, when + 0.09, 0.08);
+  if (len > 0.5) {
+    to(f.level.gain, gain, when + len * 0.22, len * 0.14);
+    to(f.level.gain, gain * 0.66, when + len * 0.62, len * 0.2);
+  }
+  to(f.sway.gain, 2, when, 0.04);
+  if (len > 0.7) to(f.sway.gain, sway, when + 0.45, 0.35);
+  to(f.level.gain, 0, when + len, 0.07);
+  to(f.air.gain, 0, when + len, 0.09);
+  f.end = when + len;
+}
+const flutes = new WeakMap();
+function reed(ctx, out, when) {
+  const level = ctx.createGain();
+  const air = ctx.createGain();
+  const sway = ctx.createGain();
+  const note = ctx.createOscillator();
+  level.gain.value = air.gain.value = sway.gain.value = 0;
+  note.setPeriodicWave(
+    ctx.createPeriodicWave(
+      new Float32Array(9),
+      new Float32Array([0, 1, 0.46, 0.3, 0.1, 0.075, 0.03, 0.022, 0.01]),
+    ),
+  );
+  note.connect(filter(ctx, level, 'lowpass', 3400, 0.4));
+  level.connect(out);
+  const hush = (type, hz, q, loud) => {
+    const g = ctx.createGain();
+    g.gain.value = loud;
+    g.connect(out);
+    const f = filter(ctx, g, type, hz, q);
+    air.connect(f);
+    return f;
+  };
+  const near = hush('bandpass', 587, 9, 2.4); // the part of the breath the pipe catches
+  hush('bandpass', 2900, 0.6, 0.34); // and the part that misses it
+  const s = ctx.createBufferSource();
+  s.buffer = hiss(ctx, 'pink');
+  s.loop = true;
+  s.connect(air);
+  s.start(when);
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = 4.7;
+  lfo.connect(sway).connect(note.detune);
+  lfo.start(when);
+  note.start(when);
+  return { level, air, sway, note, near, end: -9 };
+}
+// lean on every flute that is playing: cents up or down, reached in about `slide` seconds
+export function bend(ctx, out, when, { cents = 0, slide = 0.2 } = {}) {
+  flutes.get(out)?.note.detune.setTargetAtTime(cents, when, slide / 3);
+}
+
+// low horns: the harder they blow the brighter they are
+export function horn(
+  ctx,
+  out,
+  when,
+  { hz = 110, len = 2, gain = 0.16, attack = 0.22, release = 0.4, bright = 5 } = {},
+) {
+  const end = when + len + release;
+  const g = env(ctx, out, when, {
+    attack,
+    hold: Math.max(0, len - attack),
+    decay: release,
+    gain,
+    curve: 'line',
+  });
+  const f = filter(ctx, g, 'lowpass', hz * 1.4, 0.8);
+  f.frequency.setValueAtTime(hz * 1.4, when);
+  f.frequency.linearRampToValueAtTime(hz * bright, when + attack * 1.4);
+  f.frequency.linearRampToValueAtTime(hz * bright * 0.6, when + len);
+  f.frequency.linearRampToValueAtTime(hz, end);
+  for (const c of [-7, 1, 6]) {
+    const o = wave(ctx, f, when, end + 0.02, 'sawtooth', hz, c - 30);
+    o.detune.setTargetAtTime(c, when, 0.05); // lips finding the note
+  }
+}
+
+// a pair of hand drums. kind: 'ring' the small one struck and let go, a clear note; 'dry' the same one held down; 'deep' the big one, whose note rises as the heel of the hand presses
+export function drum(ctx, out, when, { hz = 294, kind = 'ring', gain = 0.4 } = {}) {
+  const tip = (cut, last, loud) =>
+    noise(
+      ctx,
+      filter(ctx, env(ctx, out, when, { attack: 0.0008, decay: last, gain: gain * loud }), 'bandpass', cut, 0.8),
+      when,
+      when + last + 0.02,
+    );
+  if (kind === 'deep') {
+    for (const [ratio, loud, last] of [
+      [1, 1, 0.62],
+      [1.92, 0.3, 0.24],
+      [2.9, 0.14, 0.12],
+    ]) {
+      const o = wave(
+        ctx,
+        env(ctx, out, when, { attack: 0.002, decay: last, gain: gain * loud }),
+        when,
+        when + last + 0.02,
+        'sine',
+        hz * ratio * 1.5,
+      );
+      o.frequency.exponentialRampToValueAtTime(hz * ratio, when + 0.045);
+      o.frequency.linearRampToValueAtTime(hz * ratio * 1.3, when + 0.34);
+    }
+    return tip(620, 0.04, 0.8);
+  }
+  const dry = kind === 'dry';
+  const all = dry
+    ? [
+        [1.5, 0.5, 0.05],
+        [2.44, 0.6, 0.045],
+        [3.3, 0.4, 0.035],
+      ]
+    : [
+        [1, 0.45, 0.6],
+        [2, 0.75, 0.5],
+        [3.01, 0.42, 0.34],
+        [4.02, 0.18, 0.2],
+        [5.05, 0.1, 0.12],
+      ];
+  for (const [ratio, loud, last] of all)
+    wave(
+      ctx,
+      env(ctx, out, when, { attack: 0.001, decay: last, gain: gain * loud * 0.6 }),
+      when,
+      when + last + 0.02,
+      'sine',
+      hz * ratio,
+    );
+  tip(dry ? 1900 : 2900, dry ? 0.03 : 0.014, dry ? 1.1 : 0.7);
+}
+
+// people clapping: `hands` of them, nobody quite together, standing in a half circle
+export function clap(ctx, out, when, { gain = 0.3, hands = 6, loose = 0.026 } = {}) {
+  const r = dice(Math.round(when * 997));
+  for (let i = 0; i < hands; i++) {
+    const at = when + r() * loose;
+    const last = 0.05 + r() * 0.07;
+    const side = ctx.createStereoPanner();
+    side.pan.value = (i / Math.max(1, hands - 1) - 0.5) * 1.5;
+    side.connect(out);
+    const e = env(ctx, side, at, { attack: 0.001, decay: last, gain: (gain * (0.6 + r() * 0.6)) / hands ** 0.55 });
+    noise(ctx, filter(ctx, e, 'bandpass', 850 + r() * 1500, 1.5), at, at + last + 0.02);
+  }
+}
+
 /* ---- drums ---- */
 export function kick(ctx, out, when, { hz = 48, gain = 0.7, len = 0.32, snap = 3.2 } = {}) {
   const e = env(ctx, out, when, { attack: 0.002, decay: len, gain });

@@ -1,0 +1,10 @@
+title: "Mountain of cloth"
+says: "Forty sheets of dyed cloth, hung one behind another, with my name along the ridge." # both are for the page with all the worlds
+early: js
+gl: true
+theme_color: "#0c0e22"
+og_alt: "Hanging sheets of thin dyed cloth, one behind another, lit from behind before sunrise. The crest of the furthest dark ridge is cut into the letters PRANAV GARG."
+pair: 53 # which of the game’s word pairs it shows
+apps: fold # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+
+type: [buenard.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
