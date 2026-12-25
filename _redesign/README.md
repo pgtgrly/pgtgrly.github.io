@@ -1,6 +1,6 @@
 # Redesigns for pranavgarg.in
 
-109 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. None of it is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published until you put it in place.
+110 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. None of it is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published until you put it in place.
 
 ## Do things with the worlds
 
@@ -270,6 +270,7 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | `workshop` | The studio's own floating night island, grown into a village of ten little houses that spell the name. | Put the windows out one by one, or all of them. Light the fuse and see who brings it back. Point the lamp, light a lantern for a post, sit on the jetty. |
 | `taper` | The name cast as ten tall candles that burn down as you scroll, and what runs down becomes the next picture. | Lean in and the flames bend, sweep to blow them out, press the seals, set off the bomb candle, light them all again at the end. |
 | `globes` | A snow globe maker’s workshop at night. Every other world sits in a globe of its own, and together they spell the name on the wall. | Brush the globes and it snows, take one down and shake it, send Fetch for another, light the fuse, go into the last globe. |
+| `foxtrot` | A cartoon short of about 1933: ink drawings dance in front of a real miniature town that turns as you scroll. The name is ten letters that find their hands and feet, jump off their board and line up in the street. | Press a letter. Squirt the clock. Send for the next number. Run the film once more, faster. At the end, let the iris close. |
 
 ## Good to know
 
