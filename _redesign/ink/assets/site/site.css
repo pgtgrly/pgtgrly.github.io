@@ -180,6 +180,12 @@ main:focus {
   width: min(19em, 27vw);
   font-size: 1.02em;
 }
+/* a small phone held sideways: the G stands closer, so the hint is narrower */
+@media (max-width: 50rem) and (max-height: 30rem) {
+  .js.js .how.how {
+    width: 10.5em;
+  }
+}
 .taps {
   display: none;
 }
