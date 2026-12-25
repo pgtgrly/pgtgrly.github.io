@@ -208,7 +208,7 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | `anamorph` | Hundreds of painted ladders, spoons and fish on threads in an old gymnasium, which line up into words only from the right spot. | Drag to walk round them, tap a thing to cut its thread, light the fuse, wave at Botch and Fetch, jump around on the floor plan, watch the sun write the name at the end. |
 | `autoroute` | A working circuit board seen up close, with the name in gold. | Drag a part and its wires find a new way round, cut one, overload the bomb. |
 | `piano` | A player piano by candlelight: the page is the paper roll, and the tune is the holes that cross the bar. | Play the keys, start the roll, light the fuse, call Fetch, punch a tune of your own and hear it played back. |
-| `caustic` | Words made only of light, bent through glasses on a dark table. | Push the light about, drag the glasses, hold to burn, crack the tumbler. |
+| `caustic` | Words made only of light, bent through glasses on a dark table. | Push and gather the light, ring the glasses, light the fuse, call Fetch. |
 | `kaleido` | Real mirrors and a cap full of jewels, cogs and letters. | Turn it, catch a piece even by its reflection, choose what goes in. |
 | `spores` | A voyage over five seas of dry spores, with the name grown out of the first one. | Steer the ship, let water fall and see what each sea does with it. |
 | `culture` | The name grown in a glass dish as living colonies, then down the microscope and into the dark. | Spread five living colours, light the fuse, turn the lights off and touch what glows. |
