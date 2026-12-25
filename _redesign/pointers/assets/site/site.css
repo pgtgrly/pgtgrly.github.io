@@ -1,5 +1,6 @@
 /* A wildlife photograph with the caption printed on it. */
 :root {
+  --aside-mark: currentColor;
   --bg: #27303a;
   --ink: #f4f3ee;
   --link: #f4f3ee;
