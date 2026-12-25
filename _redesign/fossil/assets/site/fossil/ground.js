@@ -116,7 +116,7 @@ if(uMode==3){vec2 f=vec2(dot(d,vec2(-uDir.y,uDir.x)),dot(d,uDir))/uR;float m=0.;
 return exp(-r*r*2.4)*uF*(uMode==4?1.:.55+.8*vn(q*.05+uSeed));}
 void main(){vec4 s=texture2D(uS,v);vec2 q=pg(v),o=q;float J=1.;if(uMode==0||uMode==1){o=uP.xy+(q-uDir*uR*(uMode==1?1.25:.95)-uP.xy)/1.32;J=.574;}else if(uMode==3){o=uP.xy+(q-uP.xy)/1.7;J=.346;}else{o=uP.xy+(q-uP.xy)/1.5;J=.444;}
 float m=mask(q);vec2 ov=vec2(o.x,uPage.y-o.y)/uPage;vec4 s2=texture2D(uS,ov);float m2=mask(o);
-if(uMode==5){s.r+=uF*uP.z*exp(-dot(q-uP.xy,q-uP.xy)/(uR*uR));}else{float keep=uMode==3?.72:1.;float take=min(s.r,s.r*m*keep),give=s2.r*m2*keep*J;if(uMode==1||uMode==4){float dg=min(s.g,uP.z*m),dg2=min(s2.g,uP.z*m2);s.g-=dg;give+=dg2*J*1.15;s.b=max(s.b,min(1.,m*1.4)*step(.02,dg));}if(uMode==3){s.g=max(0.,s.g-1.2*m);}s.r+=give-take;s.a*=1.-min(1.,max(m,m2*.8)*1.1);}
+if(uMode==6){vec4 b=texture2D(uB,v);float left=1.-uF*smoothstep(1.,.62,length(q-uP.xy)/uR);s.r*=left;if(b.r>b.g+.3)s.g*=left;}else if(uMode==5){s.r+=uF*uP.z*exp(-dot(q-uP.xy,q-uP.xy)/(uR*uR));}else{float keep=uMode==3?.72:1.;float take=min(s.r,s.r*m*keep),give=s2.r*m2*keep*J;if(uMode==1||uMode==4){float dg=min(s.g,uP.z*m),dg2=min(s2.g,uP.z*m2);s.g-=dg;give+=dg2*J*1.15;s.b=max(s.b,min(1.,m*1.4)*step(.02,dg));}if(uMode==3){s.g=max(0.,s.g-1.2*m);}s.r+=give-take;s.a*=1.-min(1.,max(m,m2*.8)*1.1);}
 gl_FragColor=vec4(max(0.,s.r),s.gba);}`,
       u,
     );
@@ -147,7 +147,7 @@ gl_FragColor=vec4(max(0.,s.r),s.gba);}`,
     t.scissorTest = on;
     if (on) t.scissor.set(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0));
   }
-  // modes: 0 brush, 1 trowel, 2 breath, 3 foot, 4 blast, 5 pour
+  // modes: 0 brush, 1 trowel, 2 breath, 3 foot, 4 blast, 5 pour, 6 a wind that takes the sand along, and the earth on a find
   touch(mode, x, y, dx, dy, R, f, dig = 0) {
     const u = this.u,
       c = this.cell,

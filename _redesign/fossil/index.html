@@ -11,18 +11,42 @@ layout: null
 <link rel="modulepreload" href="/assets/site/kit/geo.js">
 <link rel="modulepreload" href="/assets/site/kit/shape.js">
 <link rel="modulepreload" href="/assets/site/kit/studio.js">
+<link rel="modulepreload" href="/assets/site/kit/mascot.js">
+<link rel="modulepreload" href="/assets/site/apps.js">
+<link rel="modulepreload" href="/assets/site/faces.js">
+<link rel="modulepreload" href="/assets/site/marks.js">
+<link rel="modulepreload" href="/assets/site/words.js">
+<link rel="modulepreload" href="/assets/site/sound/sound.js">
+<link rel="modulepreload" href="/assets/site/tune.js">
+<link rel="modulepreload" href="/assets/site/fossil/stage.js">
 <link rel="modulepreload" href="/assets/site/fossil/ground.js">
 <link rel="modulepreload" href="/assets/site/fossil/look.js">
 <link rel="modulepreload" href="/assets/site/fossil/bones.js">
 <link rel="modulepreload" href="/assets/site/fossil/name.js">
+<link rel="modulepreload" href="/assets/site/fossil/plan.js">
+<link rel="modulepreload" href="/assets/site/fossil/finds.js">
 <link rel="modulepreload" href="/assets/site/fossil/walker.js">
+<link rel="modulepreload" href="/assets/site/fossil/beasts.js">
 <link rel="modulepreload" href="/assets/site/fossil/tools.js">
+<link rel="modulepreload" href="/assets/site/fossil/tiles.js">
+<link rel="modulepreload" href="/assets/site/fossil/letters.js">
+<link rel="modulepreload" href="/assets/site/fossil/botch.js">
+<link rel="modulepreload" href="/assets/site/fossil/dog.js">
+<link rel="modulepreload" href="/assets/site/fossil/crew.js">
+<link rel="modulepreload" href="/assets/site/fossil/hands.js">
+<link rel="modulepreload" href="/assets/site/fossil/moves.js">
+<link rel="modulepreload" href="/assets/site/fossil/studio.js">
+<link rel="modulepreload" href="/assets/site/fossil/beetle.js">
+<link rel="modulepreload" href="/assets/site/fossil/wind.js">
+<link rel="modulepreload" href="/assets/site/fossil/frame.js">
+<link rel="modulepreload" href="/assets/site/fossil/doings.js">
 <link rel="modulepreload" href="/assets/site/fossil/sound.js">
+<link rel="modulepreload" href="/assets/site/fossil/state.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 {% include exits.html %}
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
 <header class="stop first">
   <h1>Pranav Garg</h1>
   <div class="spot" data-find="name"></div>
@@ -34,7 +58,7 @@ layout: null
     <div class="spot" data-find="bomb"><img src="/assets/site/studio-mark.svg" width="240" height="240" alt=""></div>
     <div class="tag about" style="--a:1.1deg"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " <br>" }}</p>
-      <p>{{ t.studio.about }}</p><p class="aside look more">The bomb is old, but it still works.</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p><p class="aside look more">The bomb is old, but it still works.</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the fuse</button></p></div>
     <div class="ledge" aria-hidden="true"></div>
     <div class="spot" data-find="word"></div>
@@ -57,13 +81,13 @@ layout: null
     <div class="spot" data-find="fern"></div><div class="spot" data-find="fish"></div>
   </section>
   <section class="stop last" aria-labelledby="h-links">
-    <div class="tag head" style="--a:.9deg"><h2 id="h-links">Find me</h2><p class="outs">{% for w in site.data.things.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p><p class="aside look">About 400 million years down. This was the floor of a sea.</p></div>
-    <ul class="shells">{% for l in t.links %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ l.url }}" style="--a:{% cycle 'x': '-2deg', '1.6deg', '-1deg' %}">{{ l.name }}</a></li>{% endfor %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ t.resume }}" style="--a:2deg">{{ t.say.resume }}</a></li><li><div class="spot" data-find="shell"></div><a class="tag" href="/blog/" style="--a:-1.4deg">{{ t.say.blog }}</a></li></ul>
+    <div class="tag head" style="--a:.9deg"><h2 id="h-links">Find me</h2><p class="aside look">About 400 million years down. This was the floor of a sea.</p></div>
+    <ul class="shells">{% for l in ends %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ l.url }}" style="--a:{% cycle 'x': '-2deg', '1.6deg', '-1deg' %}">{{ l.name }}</a></li>{% endfor %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ t.resume }}" style="--a:2deg">{{ t.say.resume }}</a></li><li><div class="spot" data-find="shell"></div><a class="tag" href="/blog/" style="--a:-1.4deg">{{ t.say.blog }}</a></li></ul>
   </section>
 </main>
 <div class="dig" aria-hidden="true"><canvas class="world"></canvas></div>
 <div class="desk js-only" role="group" aria-label="Controls for the dig">
-  <button type="button" data-do="clear">Brush it all</button><button type="button" data-do="bury">Bury it again</button><button type="button" data-do="sound" aria-pressed="false">Sound</button>
+  <button type="button" data-do="clear">Brush it all</button><button type="button" data-do="bury">Bury it again</button><button type="button" data-sound aria-pressed="false">Sound on</button>
 </div>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>

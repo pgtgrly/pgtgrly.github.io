@@ -10,9 +10,9 @@
   --code-ink: #f6ead2;
   --round: 2px;
   --paper: #efe3c8;
-  --body: 'Zilla Slab', Georgia, serif;
-  --head: var(--body);
-  --head-w: 600;
+  --body: 'Long Bone', 'Trebuchet MS', sans-serif;
+  --head: 'Long Bone Title', 'Long Bone', 'Trebuchet MS', sans-serif;
+  --head-w: 400;
 }
 .js-only,
 .dig {
@@ -39,8 +39,7 @@ body.front {
   clip-path: polygon(17px 0, 100% 0, 100% 100%, 17px 100%, 0 calc(100% - 17px), 0 17px);
 }
 .front h2 {
-  font: 600 clamp(1.75rem, 2.6vw, 2.35rem)/1.12 var(--head);
-  letter-spacing: -0.02em;
+  font: 400 clamp(1.75rem, 2.6vw, 2.35rem)/1.12 var(--head);
   text-wrap: balance;
 }
 .front p {
@@ -69,7 +68,7 @@ body.front {
   border: 2px solid var(--ink);
   background: none;
   color: var(--ink);
-  font: 600 1rem/1 var(--head);
+  font: 700 1rem/1 var(--body);
   text-decoration: none;
 }
 .go a {
@@ -105,8 +104,11 @@ body.front {
 .front .top a {
   padding: 0.72rem 0.8rem;
   color: var(--ink);
-  font: 600 1rem/1.2 var(--head);
+  font: 700 1rem/1.2 var(--body);
   text-decoration: none;
+}
+.top .short {
+  display: none;
 }
 .front .top a:hover {
   text-decoration: underline;
@@ -126,8 +128,7 @@ body.front {
   min-height: 34rem;
 }
 .front h1 {
-  font: 700 clamp(3.4rem, 12vw, 10rem)/0.9 var(--head);
-  letter-spacing: -0.05em;
+  font: 400 clamp(3.4rem, 12vw, 10rem)/0.9 var(--head);
 }
 .hello {
   width: min(33rem, 100%);
@@ -184,8 +185,7 @@ body.front {
   height: 5.5vh;
 }
 .front h3 {
-  font: 600 clamp(1.5rem, 2.1vw, 1.9rem)/1.12 var(--head);
-  letter-spacing: -0.02em;
+  font: 400 clamp(1.5rem, 2.1vw, 1.9rem)/1.12 var(--head);
 }
 .next {
   justify-self: start;
@@ -197,7 +197,7 @@ body.front {
   align-items: center;
 }
 .next .go span {
-  font: 600 1rem/1.25 var(--head);
+  font: 700 1rem/1.25 var(--body);
 }
 .work {
   min-height: 128vh;
@@ -236,7 +236,7 @@ body.front {
 .talks a,
 .slips a {
   display: inline-block;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.1rem;
   line-height: 1.3;
   padding: 0.15rem 0;
@@ -323,7 +323,7 @@ body.front {
   padding-block: 0.9rem;
   margin-top: 1.6rem;
   text-align: center;
-  font: 600 1.15rem/1.3 var(--head);
+  font: 700 1.15rem/1.3 var(--body);
   color: var(--link);
 }
 .lit .desk {
@@ -341,7 +341,7 @@ body.front {
   border: 0;
   background: none;
   color: var(--ink);
-  font: 600 1rem/1 var(--head);
+  font: 700 1rem/1 var(--body);
 }
 .desk button:hover {
   text-decoration: underline;
@@ -491,6 +491,12 @@ html:not(.js) .shells li:nth-child(even) {
   }
 }
 @media (max-width: 47.99rem) {
+  .top .long {
+    display: none;
+  }
+  .top .short {
+    display: inline;
+  }
   .studio,
   .work {
     grid-template-columns: minmax(0, 1fr);
@@ -644,11 +650,8 @@ html:not(.js) .shells li:nth-child(even) {
   background: url(og.jpg) center top / cover;
 }
 .inner .nav {
-  font-family: var(--head);
-  font-weight: 600;
-}
-.inner h1 {
-  letter-spacing: -0.03em;
+  font-family: var(--body);
+  font-weight: 700;
 }
 .inner .mast-in {
   padding-top: clamp(1rem, 3vw, 2.2rem);
@@ -657,38 +660,35 @@ html:not(.js) .shells li:nth-child(even) {
   background: var(--paper);
 }
 .posts li a,
-.year,
+.year {
+  font-family: var(--body);
+  font-weight: 700;
+}
 .prose h2,
 .prose h3 {
   font-family: var(--head);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 /* the two links at the top (exits.html): where they stand, and their ink. Placed by hand */
 :root {
   --exits-top: 15px;
-  --exits-side: 302px;
+  --exits-side: calc(var(--gutter) + 354px);
   --exits-ink: #33241a;
   --exits-chip: linear-gradient(#efe3c6, #efe3c6) center / 100% 1.75rem no-repeat;
   --exits-pad: 0.6rem;
   --exits-gap: 0.35rem;
   --exits-round: 0;
 }
-@media (max-width: 64rem) {
+@media (max-width: 47.99rem) {
   :root {
-    --exits-side: 284px;
+    --exits-side: var(--gutter);
   }
 }
 @media (max-width: 40rem) {
   :root {
     --exits-top: 52px;
     --exits-side: calc(100vw - 246px);
-  }
-}
-@media (min-width: 660px) and (max-width: 724px) {
-  :root {
-    --exits-top: 10px;
-    --exits-side: 16px;
   }
 }
 /* end */

@@ -4,7 +4,6 @@ kit: true
 early: js
 theme_color: "#c99c66"
 og_alt: "An excavation seen from above in low desert sun. Bones, backbones, a wide open jaw and two coiled shells lie in dark earth and spell PRANAV GARG, with white strings, a brush and a bucket around them."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 30
 apps: rub # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
-type: [zilla-slab-400.woff2, zilla-slab-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+type: [long-bone-400.woff2, long-bone-700.woff2, long-bone-title.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

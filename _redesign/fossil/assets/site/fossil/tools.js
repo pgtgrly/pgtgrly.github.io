@@ -3,7 +3,6 @@ import * as T from '../kit/three.min.js';
 import { paint, at, join, ball, can, box, ring, pipe, blob, geo } from '../kit/geo.js';
 import { smin, mix, smooth, clamp, fbm, rng, TAU } from '../kit/shape.js';
 import { bomb, BRAND } from '../kit/studio.js';
-import { solid } from '../kit/letters.js';
 import { K, tube } from './bones.js';
 
 const PI = Math.PI;
@@ -384,26 +383,6 @@ export const cord = (a, b, slack = 0.2, z = 5) => {
 export const loop = (x, y, r, z) => paint(at(ring(r, 1.35, 30, 6), x, y, z), '#efe4c6', K.string);
 
 /* ---- the game ---- */
-export const tile = (c, gold) =>
-  join([
-    paint(box(1, 1, 0.46, 0.16, 4), gold ? '#ffc02e' : '#f6faff', K.plain, 0.62),
-    paint(
-      at(
-        solid([c], { height: 0.56, weight: 0.1, depth: 0.06, bevel: 0.012 }).letters.map((l) => {
-          l.g.computeBoundingBox();
-          const b = l.g.boundingBox;
-          l.g.translate(-(b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2, 0);
-          return l.g;
-        })[0],
-        0,
-        0,
-        0.23,
-      ),
-      '#10265a',
-      K.plain,
-      0.62,
-    ),
-  ]);
 export function fizz() {
   const bl = '#3f97e6',
     body = [

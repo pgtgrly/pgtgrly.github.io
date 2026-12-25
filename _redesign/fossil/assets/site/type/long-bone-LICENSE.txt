@@ -1,0 +1,2 @@
+The typeface in this folder (Long Bone) was drawn in code for this website: see _src/face in this design.
+No outside typeface was used. It comes under the licence of the repository it is in: see LICENCE at its root.
