@@ -28,22 +28,22 @@ const sized = () =>
 if (able()) {
   // ask for every part at once, so the browser doesn't have to open one file to find out about the next
   for (const n of [
-    'kit/three.min',
-    'tour',
-    'shape',
-    'insects',
-    'look',
-    'land',
-    'ants',
-    'nest',
-    'field',
-    'canopy',
-    'toys',
-    'kit/mascot',
+    './kit/three.min',
+    './tour',
+    './shape',
+    './insects',
+    './look',
+    './land',
+    './ants',
+    './nest',
+    './field',
+    './canopy',
+    './toys',
+    './kit/mascot',
   ]) {
     const l = document.createElement('link');
     l.rel = 'modulepreload';
-    l.href = new URL(`./${n}.js`, import.meta.url);
+    l.href = new URL(`${n}.js`, import.meta.url);
     document.head.append(l);
   }
   await sized();

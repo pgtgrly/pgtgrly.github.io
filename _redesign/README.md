@@ -174,7 +174,7 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | `ferro` | A name made of magnetic liquid, standing in spikes beside a drop of the same stuff. | Lean and pull the spikes, switch the magnet off, type a word, feed the drop, set off the bomb. |
 | `clay` | A stop-motion film in seven built sets, shot in soft light: every pose is held, and the picture sharpens while it holds. | Scroll to run the film. Press your thumb into anything clay, squash the name's letters, send Fetch along the cellar, light the fuse, swap Botch's mouth. |
 | `planisphere` | The true night sky over each place and hour of a career, with Botch at a brass telescope and Fetch bringing stars down. | Drag the sky, join two stars, call Fetch, tap the bomb. |
-| `murmur` | A flock at dusk that writes every word on the page. | Your pointer is a falcon. |
+| `murmur` | 20,000 starlings over a marsh, from afternoon to morning, who fly the name and copy Botch and Fetch as giants in the sky. | Be the falcon, press Fetch and see who copies him, light the fuse, make him drop the sun, and give the birds a word to fly. |
 | `scope` | One beam of light draws everything, and the sound is the same signal. | Turn the knobs, tap a letter to hear it, light the fuse, draw on the glass, play tennis against Botch. |
 | `powder` | One sheet of falling grains with real chemistry: the name in wood, ice, wax, sandstone, leaves and glass over a lake of lava, and chambers below that everything falls through. | Pour sand, water, oil, lava, acid, seeds, powder, fire or frost anywhere, also on Botch and Fetch, who turn into it; tilt the page, light the fuse, wait for Fetch to dig up the late letters, and see at the bottom what you poured. |
 | `kinegram` | Plaster discs that come alive at the right speed. | Drag, flick or hold one, change its speed, or switch the strobe off. Turn Botch and Fetch backwards, stop at either word, set the bombs off. |
@@ -183,7 +183,7 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | `ascii` | A seaside place you walk through, typed live from your own blog. | Walk with W, A, S and D, read the walls, bring rain or night, follow the cat. |
 | `channels` | Eight live programmes on an old television, with a robot dog asleep on top. | Change channel, thump the set, stroke Fetch, light the fuse. |
 | `garden` | A raked garden through a whole year, with your name in the sand and a pond with a heron. | Rake it, and the seasons go by faster. Sit down, knock on the stone, find the cat. |
-| `origami` | One square sheet that folds into six models as you scroll, and is never cut. | Fold a corner yourself, make the frog jump, set off the bomb, turn the sheet over. |
+| `origami` | One square sheet that folds into a crane, a fox, a boat, a frog and a robot as you scroll. | Fold a corner yourself, make the frog jump, let Fetch pull Botch's head open, set off the bomb, turn the last sheet over. |
 | `fossil` | A dig in late sun, down through coloured layers of earth. The name is a skeleton. | Brush and dig the sand away, wake the skeleton, light the old bomb, bury it all again. |
 | `blink` | One room at night where nothing moves until you blink. Scrolling shuts your eyes. | Blink and see what moved, hold to keep your eyes shut, switch the lights on, leave the tab and come back. |
 | `flaps` | A wall of thousands of split-flap cards in low sun, and the works behind it. | Type and the wall spells it, blow a hole in it, walk through and see Fetch turning it all in a treadwheel. |

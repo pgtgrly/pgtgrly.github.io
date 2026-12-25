@@ -109,11 +109,14 @@ def small(a, b): # the picture of a design on the page with all of them
 listed, asks = [], {}
 for n in names:
     D = f'{SRC}/{n}'; look = yml(f'{D}/_data/look.yml'); kit = look.pop('kit', False); extra = [f[:-4] for f in os.listdir(f'{D}/_data') if f != 'look.yml' and f.endswith('.yml')]
-    def path(s, js=False):
+    def path(s, js=False, at=''):
         s = s.replace('/assets/site/kit/start.js', f'/looks/{n}/start-kit.js').replace('/assets/site/kit/', '/looks/kit/').replace('/assets/site/sound/', '/looks/sound/').replace('/assets/site/base.css', '/looks/base.css').replace(r'\/assets\/site\/', r'\/looks\/')
         s = shared(s).replace('/assets/site/', f'/looks/{n}/')
-        s = re.sub(rf'''(['"`])(?:\./|(?:\.\./)+)({"|".join(SHARED)})\.js''', r'\1/looks/\2.js', s) if js else s
-        return re.sub(r'''(['"`])(?:\./|(?:\.\./)+)(kit|sound)/''', r'\1/looks/\2/', s) if js else s # both are shared
+        # a script names other files from where it stands itself: only what lies at the top is shared, not a file of the same name in a folder of its own
+        def beside(m):
+            to = os.path.normpath(os.path.join(os.path.dirname(at), m[2])); top = to.split('/')[0]
+            return f"{m[1]}/looks/{to}" if top in ('kit', 'sound') or to in {f + '.js' for f in SHARED} else m[0]
+        return re.sub(r"""(['"`])(\.\.?/[\w./-]*)""", beside, s) if js else s
     # Liquid files: words from content/, this design's own files, its own data
     inc = {f for f in os.listdir(f'{D}/_includes')} if os.path.isdir(f'{D}/_includes') else set()
     def liquid(s):
@@ -144,7 +147,7 @@ for n in names:
     for d, _, fs in os.walk(A):
         for f in fs:
             p = os.path.join(d, f); r = os.path.relpath(p, A); own.add(r); assert r not in ('blog-pages.js', 'index.html', 'start-kit.js'), (n, 'has a file with a name this script needs', r)
-            if f.endswith(('.js', '.mjs', '.css', '.json', '.svg')) and 'three' not in f: t = read(p); t = path(liquid(t) if t.startswith('---\n') else t, f.endswith(('.js', '.mjs'))); put(f'looks/{n}/{r}', re.sub(r'^---\n', '---\n', t))
+            if f.endswith(('.js', '.mjs', '.css', '.json', '.svg')) and 'three' not in f: t = read(p); t = path(liquid(t) if t.startswith('---\n') else t, f.endswith(('.js', '.mjs')), r); put(f'looks/{n}/{r}', re.sub(r'^---\n', '---\n', t))
             else: bring(p, f'{OUT}/looks/{n}/{r}')
     assert not own & {f + '.js' for f in SHARED}, (n, 'has a file with the name of a shared one', own & {f + '.js' for f in SHARED})
     if kit and 'scene.js' in own: put(f'looks/{n}/start-kit.js', START.replace("import('../scene.js')", f"import('/looks/{n}/scene.js')"))
@@ -158,4 +161,7 @@ elif not said: put('content/looks.yml', '# The worlds that visitors can get, one
 elif new and not AGAIN: put('content/looks.yml', said + ''.join(f'- {n}\n' for n in new))
 elif new: print('Not in content/looks.yml, so nobody gets them yet:', ', '.join(new), ' Put them in with: _redesign/_tools/worlds wake', ' '.join(new))
 squeeze.folder(f'{OUT}/looks') # smaller scripts and styles: no comments, no spare spaces, every line where it was
+if shutil.which('node'): # does every import lead somewhere? A world with a broken one shows only its words
+    broken = subprocess.run(['node', '--experimental-vm-modules', '--no-warnings', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib', 'imports.mjs'), OUT], capture_output=True, text=True); assert broken.returncode == 0, broken.stdout + broken.stderr
+else: print('node is not installed, so the imports between scripts were not checked')
 put('_includes/pick.html', read(f'{LIVE}/pick.html').replace('/*ASKS*/', ', '.join('{{ ' + e + ' | jsonify }}' for e in asks))); print(len(listed), 'designs in', OUT)
