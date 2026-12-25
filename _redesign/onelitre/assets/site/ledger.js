@@ -18,7 +18,8 @@ export class Ledger {
   aims(get) { const T = this.things.slice(1); for (let k = 0; k < 3; k++) { let s = 0; for (const t of T) { const w = get(t); t.aim[k] = w ? Math.round(w[k]) : 0; t.asked = !!w; s += t.aim[k]; }
       // what nobody asked for may stay where it is, in the things that can spare the room
       if (s < EACH) for (const t of T.filter(t => t.asked && t.spare?.[k]).sort((a, b) => b.n[k] - a.n[k])) { const d = clamp(EACH - s, 0, Math.max(0, t.cap - sum(t.aim))); t.aim[k] += d; s += d; }
-      if (s && s !== EACH) { const f = EACH / s, L = T.filter(t => t.aim[k]); s = 0; for (const t of L) { const v = t.aim[k] * f; t.aim[k] = Math.floor(v); t.rest = v - t.aim[k]; s += t.aim[k]; } L.sort((a, b) => b.rest - a.rest); for (let i = 0; s < EACH; i++, s++) L[i % L.length].aim[k]++; } } }
+      // the rest is shared out, each by its size. Too little is never made up by what is full already
+      if (s && s !== EACH) { let L = T.filter(t => t.aim[k] && !(s < EACH && t.spare?.[k])); if (!L.length) L = T.filter(t => t.aim[k]); const mine = L.reduce((a, t) => a + t.aim[k], 0), f = (EACH - s + mine) / mine; s -= mine; for (const t of L) { const v = t.aim[k] * f; t.aim[k] = Math.floor(v); t.rest = v - t.aim[k]; s += t.aim[k]; } L.sort((a, b) => b.rest - a.rest); for (let i = 0; s < EACH; i++, s++) L[i % L.length].aim[k]++; } } }
   // everything where it should be, at once
   rest() { const T = this.things.slice(1), pool = [[], [], []]; for (let i = 0; i < N; i++) pool[this.hue(i)].push(i); for (const t of T) { t.in = [[], [], []]; t.n = [0, 0, 0]; t.due = [0, 0, 0]; } this.moving.length = this.held.length = 0; for (const t of T) for (let k = 0; k < 3; k++) for (let q = Math.min(t.aim[k], pool[k].length); q > 0; q--) this.put(t, pool[k].pop()); for (const L of pool) while (L.length) this.put(T[0], L.pop()); for (const t of T) { t.a = t.n.slice(); t.high = 0; } }
 
