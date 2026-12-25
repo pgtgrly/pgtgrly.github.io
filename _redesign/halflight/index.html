@@ -7,7 +7,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('slow')},1500)</script>
-{% assign mods = "scene,gl,make,draw,look,ground,tree,people,square,name,cast,print,light,font,words" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
+{% assign mods = "scene,gl,make,draw,look,ground,tree,people,square,name,cast,print,light,font,words,wall,tower,houses,stand,middle,setts,chalk" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
 <a class="skip" href="#studio">Skip to the words</a>
