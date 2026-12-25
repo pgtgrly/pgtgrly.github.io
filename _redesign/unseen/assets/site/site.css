@@ -260,6 +260,7 @@
   width: min(100%, 150vh);
 }
 .writing {
+  --aside-mark: #fff;
   --paper: #0c0c0d;
   --ink: #fff;
 }

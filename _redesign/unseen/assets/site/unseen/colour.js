@@ -38,36 +38,50 @@ const scene = (x, w, h) => {
     x.bezierCurveTo(w * 0.25, h * 0.76, w * 0.55, h * 0.86, w, h * 0.84);
     x.lineTo(w, h);
   });
-  // a cat, watching
-  const k = u * 0.4,
-    X = w * 0.27,
-    B = h * 0.845;
+  // the robot dog, sitting and watching the sun: a square head, a hanging ear, an aerial, a tail of bent wire
+  const k = u * 0.37,
+    X = w * 0.28,
+    B = h * 0.85,
+    DOG = '#e0246a',
+    bar = (left, top, wide, high, round) => shape(DOG, () => x.roundRect(left, top, wide, high, round)),
+    wire = (thick, ...points) => {
+      x.lineWidth = thick;
+      x.beginPath();
+      for (const [px, py] of points) x.lineTo(px, py);
+      x.stroke();
+    };
   x.save();
   x.translate(X, B);
   x.scale(k, k);
-  shape('#e0246a', () => {
-    x.moveTo(-0.27, 0);
-    x.bezierCurveTo(-0.36, -0.22, -0.25, -0.46, -0.13, -0.6);
-    x.lineTo(0.13, -0.6);
-    x.bezierCurveTo(0.27, -0.44, 0.34, -0.2, 0.27, 0);
+  x.strokeStyle = DOG;
+  x.lineCap = x.lineJoin = 'round';
+  shape(DOG, () => {
+    // from the neck down the back, round the haunch, under the belly, and the front leg
+    x.moveTo(-0.08, -0.66);
+    x.bezierCurveTo(-0.16, -0.46, -0.4, -0.4, -0.4, -0.16);
+    x.bezierCurveTo(-0.4, -0.05, -0.35, 0, -0.26, 0);
+    x.lineTo(0.02, 0);
+    x.bezierCurveTo(0.07, -0.08, 0.02, -0.16, 0.03, -0.2);
+    x.lineTo(0.11, -0.24);
+    x.lineTo(0.11, 0);
+    x.lineTo(0.32, 0);
+    x.bezierCurveTo(0.32, -0.07, 0.27, -0.08, 0.24, -0.08);
+    x.lineTo(0.26, -0.5);
+    x.lineTo(0.2, -0.7);
     x.closePath();
-    x.moveTo(0.195, -0.72);
-    x.ellipse(0, -0.72, 0.195, 0.172, 0, 0, TAU);
   });
-  for (const m of [-1, 1])
-    shape('#e0246a', () => {
-      x.moveTo(m * 0.188, -0.74);
-      x.lineTo(m * 0.176, -0.985);
-      x.lineTo(m * 0.035, -0.87);
-      x.closePath();
-    });
-  x.strokeStyle = '#e0246a';
-  x.lineWidth = 0.085;
-  x.lineCap = 'round';
-  x.beginPath();
-  x.moveTo(0.18, -0.045);
-  x.bezierCurveTo(0.46, 0.0, 0.6, -0.1, 0.55, -0.3);
-  x.stroke();
+  bar(-0.13, -1.04, 0.42, 0.4, 0.1); // head
+  bar(0.2, -0.86, 0.32, 0.2, 0.075); // muzzle
+  bar(0.46, -0.9, 0.09, 0.09, 0.045); // nose
+  x.save();
+  x.translate(-0.08, -1);
+  x.rotate(0.42);
+  bar(-0.08, 0, 0.16, 0.42, 0.08); // ear
+  x.restore();
+  wire(0.045, [0.1, -1.02], [0.1, -1.18]);
+  bar(0.035, -1.27, 0.13, 0.125, 0.03);
+  wire(0.07, [-0.34, -0.06], [-0.52, -0.09], [-0.59, -0.36]);
+  shape(DOG, () => x.arc(-0.59, -0.38, 0.07, 0, TAU));
   x.restore();
 };
 export function colour(section) {
