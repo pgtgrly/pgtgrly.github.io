@@ -8,8 +8,8 @@ const MOVE =
   NOISE +
   `uniform sampler2D uV, uT, uW, uK; uniform vec2 uShift, uHand; uniform float uTime, uLift, uGo; uniform vec4 uP[8], uQ[8]; out vec4 col;
 void main(){ vec2 px = 1. / vec2(textureSize(uV, 0)), at = vU + uShift / uR; vec2 v0 = texture(uV, at).rg, back = at - v0 * uDt / uR; vec2 v = texture(uV, back).rg; if (back.x < 0. || back.x > 1. || back.y < 0. || back.y > 1.) v *= .9;
-  float T = texture(uT, at).r; v.y -= uLift * T * uDt; v += swirl(vU * uR / 74., uTime * 1.6) * abs(T) * 210. * uDt;
-  float l = abs(texture(uW, at - vec2(px.x, 0)).r), r = abs(texture(uW, at + vec2(px.x, 0)).r), u = abs(texture(uW, at - vec2(0, px.y)).r), d = abs(texture(uW, at + vec2(0, px.y)).r), w = texture(uW, at).r; vec2 n = vec2(r - l, d - u); n /= length(n) + 1e-3; v += vec2(n.y, -n.x) * w * uDt * 26.;
+  float T = texture(uT, at).r; v.y -= uLift * T * uDt; v += swirl(vU * uR / 118., uTime * 1.1) * abs(T) * 130. * uDt;
+  float l = abs(texture(uW, at - vec2(px.x, 0)).r), r = abs(texture(uW, at + vec2(px.x, 0)).r), u = abs(texture(uW, at - vec2(0, px.y)).r), d = abs(texture(uW, at + vec2(0, px.y)).r), w = texture(uW, at).r; vec2 n = vec2(r - l, d - u); n /= length(n) + 1e-3; v += vec2(n.y, -n.x) * w * uDt * 15.;
   for (int i = 0; i < 8; i++) if (uP[i].z > 0.) { vec2 e = vU * uR - uP[i].xy; v = mix(v, uQ[i].xy, exp(-dot(e, e) / (uP[i].z * uP[i].z)) * uQ[i].z); }
   vec4 k = texture(uK, vU); v = mix(v, k.b > .5 ? uHand : vec2(0), smoothstep(.2, .7, max(k.r, k.g))); v *= exp(-uDt * .28); float s = length(v); v *= min(1., 1500. / max(s, 1.)); col = vec4(v, 0., 1.); }`;
 const CURL =
@@ -176,7 +176,7 @@ export class Air {
       uK: this.k.t[0],
       uH: this.h[0].t[0],
       uShift: this.shift,
-      uCool: 0.3,
+      uCool: 0.2,
       uGive: 13,
       uP: P,
       uQ: Q,

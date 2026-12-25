@@ -113,7 +113,7 @@ async function begin() {
       uGrain: grain,
       uR: [W, H],
       uRes: [c.width, c.height],
-      uFilter: 0,
+      uFilter: 1,
       uAngle: 0.62 + Math.sin(t * 0.11) * 0.1,
       uGain: 1,
       uOn: 1,
@@ -171,7 +171,7 @@ async function begin() {
 if (able()) {
   document.documentElement.classList.add('wired');
   begin().catch((e) => {
-    console.warn(e);
     document.documentElement.classList.remove('wired');
+    reportError(e); // the site's telemetry listens for it
   });
 }

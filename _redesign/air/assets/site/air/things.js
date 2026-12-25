@@ -41,7 +41,7 @@ export function wires(
 export const name =
   (lines, fat, stretch = 1.25) =>
   (w, h) =>
-    sheet(w, h, (x) => wires(x, lines, [w * 0.01, h * 0.03, w * 0.98, h * 0.94], { fat, stretch }));
+    sheet(w, h, (x) => wires(x, lines, [w * 0.01, h * 0.03, w * 0.98, h * 0.94], { fat, stretch, gap: 0.4 }));
 
 const BOMB = [
   'M45 36C45 45.1 37.6 52.5 28.5 52.5C19.4 52.5 12 45.1 12 36C12 26.9 19.4 19.5 28.5 19.5C37.6 19.5 45 26.9 45 36Z',

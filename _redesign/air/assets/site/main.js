@@ -1,4 +1,4 @@
-// the air needs WebGL2; without it the words stay on a plain grey plate
+// the air needs WebGL2; without it the words stay on a plain dark plate
 const able = () => {
   try {
     const g = document.createElement('canvas').getContext('webgl2');
@@ -10,6 +10,6 @@ const able = () => {
 };
 if (able())
   import('./scene.js').catch((e) => {
-    console.warn(e);
     document.documentElement.classList.remove('deep', 'lit');
+    reportError(e); // the site's telemetry listens for it
   });

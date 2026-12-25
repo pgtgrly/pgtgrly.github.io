@@ -25,7 +25,7 @@ const air = new Air(),
   grain = T.grain(),
   stops = $$('.stop'),
   N = stops.length,
-  texts = $$('[data-calm]'),
+  texts = $$('[data-calm], .exits'),
   spots = Object.fromEntries($$('[data-spot]').map((e) => [e.dataset.spot, e])),
   touch = matchMedia('(pointer: coarse)').matches;
 let W = 0,
@@ -38,8 +38,8 @@ let W = 0,
   at = -1,
   box = {},
   pics = {},
-  colour = 0,
-  wants = 0,
+  colour = 1,
+  wants = 1,
   slow = 16,
   calmed = [],
   rest = 0;
@@ -52,8 +52,7 @@ const DT = soft ? 1 / 30 : 1 / 60;
 
 /* ---- where the things are on the page ---- */
 const PICS = {
-  name: () =>
-    T.name(slim ? nameLines({ narrow: true }) : nameLines({}), slim ? 0.15 : 0.105, slim ? 1.75 : 1.25),
+  name: () => T.name(nameLines(slim ? { narrow: true } : { oneLine: true }), 0.15, slim ? 1.75 : 2),
   bomb: () => T.bomb,
   head: () => T.head,
   desk: () => T.desk,
@@ -435,6 +434,7 @@ $('[data-blow]').onclick = () => {
 };
 $('[data-colour]').onclick = (e) => {
   wants = 1 - wants;
+  root.classList.toggle('bare', !wants);
   e.currentTarget.setAttribute('aria-pressed', !!wants);
   wake();
 };

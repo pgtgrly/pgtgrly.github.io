@@ -1,24 +1,37 @@
-/* A grey photographic plate. The words are printed on it, the pictures are only air. */
+/* A photographic plate behind a colour filter: still air is black and warm air has every colour. Without the filter (.bare) the plate is grey. The words are printed on it, the pictures are only air. */
 :root {
-  --bg: #b9c0c4;
-  --ink: #101417;
-  --link: #101417;
-  --tint: #a9b1b6;
-  --line: #59636a;
-  --focus: #7a1d06;
-  --code-bg: #1a2025;
+  color-scheme: dark;
+  --bg: #0a0d14;
+  --ink: #eef3fa;
+  --link: #eef3fa;
+  --tint: #171c27;
+  --line: #7d899b;
+  --focus: #ffcf4a;
+  --code-bg: #141925;
   --code-ink: #e9eef0;
+  --chip: #232b3a;
+  --chip-ink: #eef3fa;
+  --exits-ink: #eef3fa;
+  --exits-top: 3px;
+  --exits-side: 16px;
   --body: 'Commissioner', 'Trebuchet MS', sans-serif;
   --head: var(--body);
   --head-w: 500;
+}
+.bare {
+  color-scheme: light;
+  --bg: #b9c0c4;
+  --ink: #101417;
+  --link: #101417;
+  --focus: #7a1d06;
+  --chip: #d8dddf;
+  --chip-ink: #101417;
+  --exits-ink: #101417;
 }
 html,
 .front {
   background: var(--bg);
   color: var(--ink);
-}
-html,
-.front {
   overflow-x: clip;
 }
 .view {
@@ -109,8 +122,8 @@ html,
   font: inherit;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--ink);
-  background: #d8dddf;
+  color: var(--chip-ink);
+  background: var(--chip);
   border: 0;
   border-radius: 2px;
   padding: 0.55em 0.95em;
@@ -118,8 +131,21 @@ html,
 }
 .front button:hover,
 .front button[aria-pressed='true'] {
-  background: #14191d;
-  color: #eef2f3;
+  background: var(--ink);
+  color: var(--bg);
+}
+/* the filter itself: a small glass wheel, dark in the middle */
+.front [data-colour]::before {
+  content: '';
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  vertical-align: -0.16em;
+  background:
+    radial-gradient(#0a0d14 18%, transparent 24%),
+    conic-gradient(from 90deg, #18c8ff, #6a4bff, #ff2f8e, #ff7a1a, #ffd630, #2fe07f, #18c8ff);
 }
 .deep h1 {
   color: transparent;
@@ -131,8 +157,8 @@ html,
 }
 .deep .intro h1 {
   width: 100%;
-  height: calc(var(--h) * 0.58);
-  margin-top: 5vh;
+  height: calc(var(--h) * 0.34);
+  margin-top: calc(var(--h) * 0.27);
 }
 .intro .lede {
   font-size: 1.5em;
@@ -278,13 +304,17 @@ html,
   padding-top: 1.6rem;
 }
 .slim.deep .intro h1 {
-  height: calc(var(--h) * 0.44);
+  height: calc(var(--h) * 0.4);
+  margin-top: min(calc(var(--h) * 0.19), calc(var(--h) - 38rem));
 }
 .slim.deep .work .spot {
   margin-top: 0;
 }
+.slim.deep .talks {
+  padding-bottom: 5rem; /* the buttons stand here */
+}
 .slim.deep .talks .spot {
-  height: 46vh;
+  height: 40vh;
 }
 .slim.deep .writing .spot {
   order: -1;
@@ -314,11 +344,12 @@ html:not(.deep) .view {
 html:not(.deep) .front h1 {
   font: 300 clamp(4rem, 17vw, 15rem)/0.92 var(--head);
   letter-spacing: -0.05em;
-  color: #e4e9eb;
-  text-shadow:
-    0 -0.012em #59636a,
-    0 0.012em #f7fafb;
-  margin-bottom: 0.2em;
+  color: #18c8ff;
+  background: linear-gradient(100deg, #18c8ff, #8f7bff 28%, #ff5aa5 50%, #ff8b34 70%, #ffd630 86%, #2fe07f)
+    text;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: 0.14em; /* room for the tail of the g */
+  margin-bottom: 0.06em;
 }
 html:not(.deep) .stop {
   min-height: 0;
@@ -398,17 +429,3 @@ html:not(.deep) .copy {
 .inner .prose :is(pre, img, iframe) {
   border-radius: 2px;
 }
-
-/* the two links at the top (exits.html): where they stand, and their ink */
-:root {
-  --exits-top: 3px;
-  --exits-side: 16px;
-  --exits-ink: rgb(20, 16, 13);
-}
-@media (max-width: 40rem) {
-  :root {
-    --exits-top: 3px;
-    --exits-side: 16px;
-  }
-}
-/* end */
