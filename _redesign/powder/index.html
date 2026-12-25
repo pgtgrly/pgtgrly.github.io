@@ -29,7 +29,7 @@ layout: null
   <section class="room talks" aria-labelledby="h-t">
     <div class="cave" data-shaft=".80"><h2 id="h-t" class="big"><span data-word="TALKS" data-name="talks" data-stuff="wood">Talks</span></h2></div>
     <div class="copy"><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
-    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}{% if k.with %}, with {{ k.with }}{% endif %}</span></li>{% endfor %}</ul></div>
+    <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="room ink" aria-labelledby="h-b">
     <div class="cave" data-shaft=".84"><h2 id="h-b" class="big"><span data-word="WRITING" data-name="ink" data-stuff="ink">Writing</span></h2></div>
@@ -38,7 +38,7 @@ layout: null
 </main>
 <footer class="room end">
   <div class="cave" data-shaft=".80"></div>
-  <div class="copy"><p class="lede moves">This is the bottom. Whatever you spilled ends up here.</p><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="#top">Back to the top</a></p></div>
+  <div class="copy"><p class="lede moves">This is the bottom. Whatever you spilled ends up here.</p><p class="mine moves">These hills are what fell. Pour higher up and it lands on top.</p><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="#top">Back to the top</a></p></div>
 </footer>
 <div class="tray moves" role="group" aria-label="What to pour">{% assign tools = "sand,water,oil,lava,acid,seeds,powder,fire,frost,wind,tilt" | split: "," %}{% for k in tools %}<button type="button" data-tool="{{ k }}" aria-pressed="{% if k == 'sand' %}true{% else %}false{% endif %}"><i></i>{{ k | capitalize }}</button>{% endfor %}<button type="button" class="quiet" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/assets/site/powder.js"></script>

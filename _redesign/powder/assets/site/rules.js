@@ -1,7 +1,7 @@
 // What a grain is and what it does. Every cell of the page holds one grain: r what it is, g its own shade, b how long it has left
 // (or how long it will burn), a something it carries (which way a liquid is running, the colour of sand, how tall a plant may grow).
 // Heavier things have bigger numbers, so "who sinks" is just a comparison.
-export const M = { air: 0, fire: 1, steam: 2, smoke: 3, oil: 4, melt: 5, water: 6, acid: 7, lava: 8, ash: 9, snow: 10, seed: 11, powder: 12, sand: 13, gold: 14, rubble: 15, scrap: 16, rock: 17, wood: 18, ice: 19, glass: 20, wax: 21, plant: 22, petal: 23, stone: 24, iron: 25, charge: 26, drift: 27, spout: 29, bone: 30, drain: 31 };
+export const M = { air: 0, fire: 1, steam: 2, smoke: 3, oil: 4, melt: 5, water: 6, acid: 7, lava: 8, ash: 9, snow: 10, seed: 11, powder: 12, sand: 13, gold: 14, rubble: 15, scrap: 16, rock: 17, wood: 18, ice: 19, glass: 20, wax: 21, plant: 22, petal: 23, stone: 24, iron: 25, charge: 26, drift: 27, pack: 28, spout: 29, bone: 30, drain: 31 };
 const DEF = Object.entries(M).map(([k, v]) => `const uint ${k.toUpperCase()}=${v}u;`).join('');
 
 export const HEAD = `#version 300 es
@@ -45,7 +45,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy), b0=((p+uOff)/2)*2-uOff, q=p-b0; uve
 
 // What grains do to each other: burning, melting, freezing, growing, dissolving, healing. Also the visitor's hand.
 export const CHEM = HEAD + `
-uniform usampler2D uS, uH; uniform int uT, uNb, uNt; uniform ivec4 uReg; uniform float uGrow[8]; uniform vec4 uB[10], uBp[10], uTile[6]; out uvec4 o;
+uniform usampler2D uS, uH; uniform int uT, uNb, uNt; uniform ivec4 uReg; uniform float uGrow[8]; uniform vec4 uB[10], uBp[10], uTile[6]; uniform float uLevel; uniform ivec2 uMix[32]; out uvec4 o;
 bool hotty(uvec4 s){ return s.r==FIRE||s.r==LAVA||(s.b>0u&&(s.r==WOOD||s.r==OIL||s.r==PLANT||s.r==PETAL)); }
 uvec4 mk(uint id, vec3 r, float hue){ uint g=uint(r.x*255.), b=0u, a=0u; if(id==FIRE) b=26u+uint(r.y*60.); else if(id==STEAM) b=110u+uint(r.y*140.); else if(id==SMOKE) b=60u+uint(r.y*150.); else if(id==SAND||id==SEED) a=uint(clamp(hue+r.z*10.,0.,255.)); else if(id>=OIL&&id<=LAVA) a=uint(r.z*2.)|(uint(hue)<<1u); return uvec4(id,g,b,a); }
 void main(){ ivec2 p=ivec2(gl_FragCoord.xy); uvec4 c=texelFetch(uS,p,0), h=texelFetch(uH,p,0); uint id=c.r; o=c; if(id==ROCK||id==SPOUT||id==DRAIN) return;
@@ -53,6 +53,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); uvec4 c=texelFetch(uS,p,0), h=texel
   for(int i=0;i<uNt;i++){ vec4 k=uTile[i]; if(k.z>0.&&P.x>k.x&&P.y>k.y&&P.x<k.x+k.z&&P.y<k.y+k.w){ o=uvec4(0u); return; } }
   for(int i=0;i<uNb;i++){ vec4 b=uB[i], k=uBp[i]; int mode=int(k.y); float d; // the hand: k = chance, mode, colour, width of a box
     if(mode==4){ if(abs(P.x-b.x)<b.z&&abs(P.y-b.y)<k.w&&r.x<k.x){ o=mk(uint(b.w),q,k.z); return; } continue; }
+    if(mode==6){ if(id==AIR&&abs(P.x-b.x)<b.z&&abs(P.y-b.y)<k.w&&r.x<k.x){ o=mk(uint(b.w),q,k.z); return; } continue; } // a thread of grains from the roof
     d=length(P-b.xy); if(d>b.z) continue; float f=1.-d/b.z;
     if(mode==5){ if(id>=WOOD) o=r.x<.35?mk(ASH,q,0.):uvec4(0u); return; } // the fuse, eaten
     if(mode==0){ if(id<=SMOKE&&r.x<k.x){ o=mk(uint(b.w),q,k.z); return; } }
@@ -60,10 +61,14 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); uvec4 c=texelFetch(uS,p,0), h=texel
     else if(mode==2){ if(id==WATER&&r.x<.30){ o=uvec4(ICE,c.g,0u,0u); return; } if(id==FIRE||id==STEAM){ o=mk(SNOW,q,0.); return; } if(id==LAVA&&r.x<.10){ o=mk(RUBBLE,q,0.); return; } if(id==MELT){ o=uvec4(WAX,c.g,0u,0u); return; } o.b=(id==WOOD||id==PLANT||id==PETAL||id==OIL)?0u:o.b; if(id<=SMOKE&&r.x<.012){ o=mk(SNOW,q,0.); return; } }
     else if(mode==3){ float s=smoothstep(0.,.5,f)*k.x; if(id>=WOOD&&r.x<s){ if(id==WOOD||id==PLANT||id==PETAL) o=r.y<.3?uvec4(WOOD,c.g,0u,0u):mk(r.y<.5?FIRE:ASH,q,0.); else if(id==ICE||id==DRIFT) o=mk(SNOW,q,0.); else if(id==GLASS) o=mk(SAND,q,200.); else if(id==WAX) o=mk(MELT,q,0.); else if(id==STONE) o=mk(SAND,q,30.); else if(id==IRON) o=mk(SCRAP,q,0.); else if(id==BONE) o=mk(r.y<.6?SAND:SNOW,q,240.); else o=mk(FIRE,q,0.); return; } if(id==AIR&&r.y<s*.7) { o=mk(FIRE,q,0.); return; } if(id==POWDER){ o=mk(FIRE,q,0.); return; } } }
   uvec4 n[8]; n[0]=texelFetch(uS,p+ivec2(0,-1),0); n[1]=texelFetch(uS,p+ivec2(0,1),0); n[2]=texelFetch(uS,p+ivec2(-1,0),0); n[3]=texelFetch(uS,p+ivec2(1,0),0); n[4]=texelFetch(uS,p+ivec2(-1,1),0); n[5]=texelFetch(uS,p+ivec2(1,1),0); n[6]=texelFetch(uS,p+ivec2(-1,-1),0); n[7]=texelFetch(uS,p+ivec2(1,-1),0);
-  int hot=0, lava=0, wet=0, acid=0, plant=0, same=0, air=0, firm=0; bool drain=false;
-  for(int i=0;i<8;i++){ uvec4 s=n[i]; if(hotty(s)) hot++; if(s.r==LAVA) lava++; if(s.r==WATER) wet++; if(s.r==ACID) acid++; if(s.r==PLANT||s.r==PETAL) plant++; if(s.r==h.r) same++; if(s.r==AIR) air++; if(s.r==DRAIN) drain=true; if(s.r>=ROCK||s.r==SAND||s.r==ASH) firm++; }
+  int hot=0, lava=0, wet=0, acid=0, plant=0, same=0, air=0, firm=0, pack=0; bool drain=false;
+  for(int i=0;i<8;i++){ uvec4 s=n[i]; if(hotty(s)) hot++; if(s.r==LAVA) lava++; if(s.r==WATER) wet++; if(s.r==ACID) acid++; if(s.r==PLANT||s.r==PETAL) plant++; if(s.r==h.r) same++; if(s.r==AIR) air++; if(s.r==PACK) pack++; if(s.r==DRAIN) drain=true; if(s.r>=ROCK||s.r==SAND||s.r==ASH) firm++; }
   if(drain&&id!=AIR&&id<ROCK&&r.x<.5){ o=uvec4(0u); return; }
   bool hurt=hot>0||acid>0;
+  // the hills at the bottom: a grain that comes to rest where the name should be stays there as what it is, and the gaps fill with the layer that is forming
+  if(h.r==PACK){ if(id==PACK){ if(acid>0&&r.z<.01*float(acid)) o=uvec4(0u); return; }
+    if(float(h.a)<=uLevel*255.&&acid==0&&(pack>0||n[1].r>=SAND)){ if(id>=ASH&&id<ROCK){ if(r.z<.5) o=uvec4(PACK,c.g,id,c.a); return; }
+      if(r.z<(id<=SMOKE?.20:id<=LAVA?.02:0.)){ ivec2 m=uMix[clamp((int(h.a)+int(h.g>>4u)-8)>>3,0,31)]; o=uvec4(PACK,uint(q.x*255.),uint(m.x),uint(clamp(m.y+int(q.z*12.),0,255))); return; } } }
   if(id==AIR){
     if(n[1].r==SPOUT&&n[1].g<=3u&&n[1].g>0u&&r.x*255.<float(n[1].b)){ o=mk(n[1].g,q,0.); return; }
     if(n[0].r==SPOUT&&n[0].g>3u&&r.x*255.<float(n[0].b)*(n[0].b<9u?.04:1.)){ o=mk(n[0].g,q,float(n[0].a)); return; }
@@ -80,7 +85,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); uvec4 c=texelFetch(uS,p,0), h=texel
   else if(id==LAVA){ if(wet>0&&r.x<.10){ o=mk(RUBBLE,q,0.); return; } }
   else if(id==ASH){ if(r.x<.0016){ o=uvec4(0u); return; } }
   else if(id==SNOW){ if(hot>0&&r.x<.3||ch!=1&&r.y<.0022){ o=r.z<.4?mk(WATER,q,0.):uvec4(0u); return; } }
-  else if(id==SEED){ if(firm>0&&n[1].r!=AIR&&r.x<.012){ o=uvec4(PLANT,c.g,0u,uint(24.+q.y*q.y*90.)); return; } if(hot>0) { o=mk(FIRE,q,0.); return; } }
+  else if(id==SEED){ if(firm>0&&n[1].r!=AIR&&r.x<.012){ o=uvec4(PLANT,c.g,0u,n[1].r==PACK?uint(5.+q.y*q.y*20.):uint(24.+q.y*q.y*90.)); return; } if(hot>0) { o=mk(FIRE,q,0.); return; } }
   else if(id==POWDER){ if(hot>0&&r.x<.5){ o=mk(FIRE,q,0.); return; } }
   else if(id==SAND||id==GOLD){ if(lava>0&&r.x<.002){ o=uvec4(GLASS,c.g,0u,0u); return; } }
   else if(id==RUBBLE){ if(lava>1&&r.x<.012){ o=mk(LAVA,q,0.); return; } if(r.y<.0008){ o=uvec4(0u); return; } }
@@ -92,4 +97,4 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); uvec4 c=texelFetch(uS,p,0), h=texel
   else if(id==CHARGE){ if(hot>0&&r.x<.45){ o=mk(FIRE,q,0.); return; } }
   if(acid>0&&id>=ASH&&id!=GLASS&&r.z<.01*float(acid)){ o=uvec4(0u); return; }
   // healing: a thing that belongs here grows back from whatever is left of it
-  if(h.r!=id&&!hurt){ float g=uGrow[ch]; if(h.r>=WOOD&&h.r!=SPOUT&&h.r!=DRAIN){ if(r.z<g*(float(same)*.035+.00006)) o=uvec4(h.r,h.g,0u,h.a); } else if((h.r==WATER||h.r==LAVA)&&id<=SMOKE&&same+firm>1&&r.z<g*.03) o=uvec4(h.r,h.g,0u,h.a); else if(id>=WOOD&&id!=PLANT&&id!=PETAL&&r.z<g*.0012) o=id==ICE?mk(WATER,q,0.):uvec4(0u); } }`;
+  if(h.r!=id&&!hurt){ float g=uGrow[ch]; if(h.r>=WOOD&&h.r!=SPOUT&&h.r!=DRAIN&&h.r!=PACK){ if(r.z<g*(float(same)*.035+.00006)) o=uvec4(h.r,h.g,0u,h.a); } else if((h.r==WATER||h.r==LAVA)&&id<=SMOKE&&same+firm>1&&r.z<g*.03) o=uvec4(h.r,h.g,0u,h.a); else if(id>=WOOD&&id!=PLANT&&id!=PETAL&&r.z<g*.0012) o=id==ICE?mk(WATER,q,0.):uvec4(0u); } }`;
