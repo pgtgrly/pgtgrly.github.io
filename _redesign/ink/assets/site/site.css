@@ -595,7 +595,7 @@ html:not(.js) .snow {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 27px;
+    --exits-top: 39px;
     --exits-side: 20px;
   }
 }
@@ -607,7 +607,7 @@ html:not(.js) .snow {
 }
 @media (min-width: 511px) and (max-width: 659px) {
   :root {
-    --exits-top: 32px;
+    --exits-top: 39px;
     --exits-side: 27px;
   }
 }

@@ -5,19 +5,7 @@ import { Look } from './kit/look.js';
 import { V, drawn, box } from './kit/geo.js';
 import { rng, TAU } from './kit/shape.js';
 import { U, LAMPS, NETS, ROOM, skin, board, glass, copperMesh, printMesh, oled, silicon } from './shade.js';
-import {
-  MAKE,
-  chip,
-  package_,
-  lid,
-  screen,
-  studio,
-  tileBody,
-  plate,
-  socket,
-  blob,
-  fibre,
-} from './parts.js';
+import { MAKE, chip, package_, lid, screen, studio, tileBody, plate, socket, blob, fibre } from './parts.js';
 import { copper, print } from './board.js';
 import { before, tiles } from './words.js';
 
@@ -153,7 +141,7 @@ export class Bench {
     // the wires that fan out from the big chips, each to its own hole
     B.vias = [];
 
-    for (const [ps, , ] of [
+    for (const [ps, ,] of [
       [cp, b.chip[0], b.chip[1], 1],
       [mp, b.memory[0], b.memory[1], 1],
     ]) {
@@ -262,7 +250,16 @@ export class Bench {
     // Fetch, then Botch: where each lies, and how high it has hopped off the plate
     this.crew = [fetch, botch].map((make, i) => {
       const [x, z, size] = b.crew[i];
-      return { m: this.one(make(), this.lacquer), at: [x, 3.2, z], size, y: 0, v: 0, w: 0, a: 0, t: 3 + i * 1.7 };
+      return {
+        m: this.one(make(), this.lacquer),
+        at: [x, 3.2, z],
+        size,
+        y: 0,
+        v: 0,
+        w: 0,
+        a: 0,
+        t: 3 + i * 1.7,
+      };
     });
     const r = rng(3);
     for (let i = 0; i < (wide ? 34 : 22); i++) {
