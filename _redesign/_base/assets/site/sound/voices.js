@@ -56,7 +56,7 @@ const filter = (ctx, out, type, hz, q = 0.7) => {
 const wave = (ctx, out, when, end, type, hz, cents = 0) => {
   const o = ctx.createOscillator();
   o.type = type;
-  o.frequency.setValueAtTime(hz, when);
+  o.frequency.setValueAtTime(Math.min(hz, ctx.sampleRate * 0.45), when); // no higher than there is room for
   o.detune.value = cents;
   o.connect(out);
   o.start(when);

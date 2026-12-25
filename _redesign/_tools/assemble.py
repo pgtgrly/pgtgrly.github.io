@@ -147,7 +147,7 @@ for n in names:
     for d, _, fs in os.walk(A):
         for f in fs:
             p = os.path.join(d, f); r = os.path.relpath(p, A); own.add(r); assert r not in ('blog-pages.js', 'index.html', 'start-kit.js'), (n, 'has a file with a name this script needs', r)
-            if f.endswith(('.js', '.mjs', '.css', '.json', '.svg')) and 'three' not in f: t = read(p); t = path(liquid(t) if t.startswith('---\n') else t, f.endswith(('.js', '.mjs')), r); put(f'looks/{n}/{r}', re.sub(r'^---\n', '---\n', t))
+            if f.endswith(('.js', '.mjs', '.css', '.json', '.svg')) and 'three' not in f: t = read(p); t = re.sub(r'^---\n.*?---\n', lambda m: m[0] + FIND, liquid(t), flags=re.S) if t.startswith('---\n') else t; put(f'looks/{n}/{r}', path(t, f.endswith(('.js', '.mjs')), r)) # a file that Jekyll fills in needs to find the words too
             else: bring(p, f'{OUT}/looks/{n}/{r}')
     assert not own & {f + '.js' for f in SHARED}, (n, 'has a file with the name of a shared one', own & {f + '.js' for f in SHARED})
     if kit and 'scene.js' in own: put(f'looks/{n}/start-kit.js', START.replace("import('../scene.js')", f"import('/looks/{n}/scene.js')"))
