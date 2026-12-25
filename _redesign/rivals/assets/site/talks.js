@@ -197,7 +197,7 @@ export class Talks extends Scene {
   }
   cut() {
     const a = this.anv;
-    if (a.on !== 'rope') return false;
+    if (a?.on !== 'rope') return false; // pressed before the machine is up: it is remembered
     this.wish = false;
     a.on = 'air';
     a.v = 0;
