@@ -1,16 +1,18 @@
 // The printing. The land is a picture of heights; these shaders turn it into a map the way the Swiss drew theirs: tint, light from the north-west, rock drawn stroke by stroke, contours, and then paper.
+import { tiles } from '../words.js';
+const MANY = Math.max(1, tiles.length); // the letter islands
 const HEAD = `#version 300 es
 precision highp float;precision highp int;`;
 export const NOISE = `float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}vec2 h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}`;
 // the two places that are drawn, not grown: the studio's volcano and the letter islands
-const PLACES = `uniform vec3 uVol;uniform vec2 uFuse[8];uniform vec2 uStar;uniform vec4 uTile[5];uniform vec2 uTurn[5];uniform float uUp[5];uniform float uBurn,uBroke;uniform sampler2D uSdf;
+const PLACES = `uniform vec3 uVol;uniform vec2 uFuse[8];uniform vec2 uStar;uniform vec4 uTile[${MANY}];uniform vec2 uTurn[${MANY}];uniform float uUp[${MANY}];uniform float uBurn,uBroke;uniform sampler2D uSdf;
 float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
 float star(vec2 d,float R,float turn){float m=1e4;for(int i=0;i<3;i++){float a=float(i)*1.0472+turn;vec2 e=vec2(cos(a),sin(a))*R;m=min(m,seg(d,-e,e));}return m;}
 float crack(vec2 d,float R){return min(min(seg(d,vec2(-.02,-.20)*R,vec2(.07,-.07)*R),seg(d,vec2(.07,-.07)*R,vec2(.0,.0)*R)),seg(d,vec2(.0,.0)*R,vec2(.11,.15)*R));}
 float fuse(vec2 p){float m=1e4;for(int i=0;i<7;i++)m=min(m,seg(p,uFuse[i],uFuse[i+1]));return m;}
 // how far inside a letter island, and which one
-vec4 isle(vec2 p){float best=1e4;vec4 o=vec4(1e4,0.,0.,0.);for(int i=0;i<5;i++){vec4 t=uTile[i];if(t.w<1.)continue;vec2 d=p-t.xy,q=vec2(d.x*uTurn[i].x+d.y*uTurn[i].y,-d.x*uTurn[i].y+d.y*uTurn[i].x);if(max(abs(q.x),abs(q.y))>t.z*2.)continue;vec2 b=abs(q)-t.z*.72;float s=length(max(b,0.))+min(max(b.x,b.y),0.)-t.z*.28;s+=(vn(p*.09+float(i)*9.)-.5)*t.z*.10;if(s<best){best=s;vec2 uv=q/t.z*.5+.5;float l=max(abs(q.x),abs(q.y))<t.z?texture(uSdf,vec2((float(i)+clamp(uv.x,.02,.98))/5.,uv.y)).r:0.;o=vec4(s,l,uUp[i],t.w);}}return o;}`;
+vec4 isle(vec2 p){float best=1e4;vec4 o=vec4(1e4,0.,0.,0.);for(int i=0;i<${MANY};i++){vec4 t=uTile[i];if(t.w<1.)continue;vec2 d=p-t.xy,q=vec2(d.x*uTurn[i].x+d.y*uTurn[i].y,-d.x*uTurn[i].y+d.y*uTurn[i].x);if(max(abs(q.x),abs(q.y))>t.z*2.)continue;vec2 b=abs(q)-t.z*.72;float s=length(max(b,0.))+min(max(b.x,b.y),0.)-t.z*.28;s+=(vn(p*.09+float(i)*9.)-.5)*t.z*.10;if(s<best){best=s;vec2 uv=q/t.z*.5+.5;float l=max(abs(q.x),abs(q.y))<t.z?texture(uSdf,vec2((float(i)+clamp(uv.x,.02,.98))/${MANY}.,uv.y)).r:0.;o=vec4(s,l,uUp[i],t.w);}}return o;}`;
 
 const VIEW = `uniform vec4 uView;uniform vec2 uRes;vec2 here(){return uView.xy+vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)*uView.z;}`;
 

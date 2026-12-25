@@ -1,6 +1,9 @@
 // How the animals move and what their skins do. Each one is folded out of a flat sheet by the graphics card, many times a second.
 import { HEAD, LIT } from './deep.js';
 import { sheets } from './flesh.js';
+import { tiles } from './words.js';
+
+const MANY = Math.max(1, tiles.length); // letters, side by side in one picture
 
 const IN = `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aU; layout(location=3) in vec4 iA; layout(location=4) in vec4 iB; layout(location=5) in vec4 iC; out vec3 vP, vN, vL; out vec4 vU; flat out vec4 vI; vec4 X; uniform vec4 uMe;
 float ring(vec3 p){ float s=0.; for(int i=0;i<12;i++){ float a=uT-uWake[i].w; if(a<5.){ float d=distance(p.xy,uWake[i].xy)-a*2.6; s+=exp(-d*d*(d>0.?16.:2.6))*exp(-a*.75); } } return s; }
@@ -54,7 +57,7 @@ const CROWNSKIN = `float al=vU.w, u=vU.x, t=uT, e=1.-abs(dot(N,V)); vec3 blue=bi
 const BOX = `vec3 S(vec2 q,float part){ float u=q.x, a=q.y*TAU, t=uT*1.5+iC.x*20., c=pow(.5+.5*sin(t),2.); if(part<.5){ float b=(u*1.02-.5)*PI, ce=cos(b), se=sin(b), k=pow(pow(abs(ce),5.)+pow(abs(se),5.),-.2); ce=max(ce*k,0.); se*=k; float f=pow(pow(abs(cos(a)),5.)+pow(abs(sin(a)),5.),-.2); vec3 p=vec3(cos(a)*f*ce,-se,sin(a)*f*ce*.62)*.5; float lo=smoothstep(.1,-.5,p.y); p.xz*=1.-.07*c*lo; p.y*=1.+.05*c; X=vec4(u,q.y,0.,iC.y); return p; }
   float id=aU.y, cx=mod(id,4.), sx=cx<1.||cx>2.5?1.:-1., sz=cx<1.5?1.:-1., s=u, L=.75+.45*h1(id+iC.x); vec3 p=vec3(sx*(.36+.05*h1(id)),-.46,sz*.22)+vec3(sx*s*.14*(1.-c)+.10*sin(s*6.-t*1.3+id)*s,-L*s*(1.-.16*c),.08*cos(s*5.-t+id)*s); X=vec4(s,q.y,1.,iC.y); return p+vec3((q.y-.5)*.055*(1.-s*.7),0.,0.); }`;
 const BOXSKIN = `bool wh=vI.y>2.5; vec3 g=wh?vec3(.80,.90,1.):vec3(1.,.60,.07), dp=wh?vec3(.25,.45,.8):vec3(.9,.22,.01); float al=vI.w, e=1.-abs(dot(N,V)); if(vU.z>.5){ float s=vU.x; return vec4(lit(g,N,vP,.4,.3,.7,.8)*.5+mix(g,dp,s)*(1.-s*.7)*(.65+al),.6); }
-  vec2 q=vL.xy/vec2(.5); float d=length(q); float bt=.5+.5*sin(uT*1.5+vI.x*20.); vec3 c=mix(g,dp,smoothstep(.25,1.25,d)*.8)*(.62+.25*bt*(1.-d*.6)+al*.9)*(inside?.25:1.); c+=lit(g,N,vP,.88,1.,.5,.4)*.55; c+=g*pow(e,3.)*.6; float rim=smoothstep(.80,.93,max(abs(q.x),abs(q.y))); c=mix(c,c*1.25+g*.12,rim); vec3 ln=vL; if(ln.z>.22&&!inside){ vec2 t=ln.xy/.72+.5; float a=texture(uInk,vec2((vI.y+clamp(t.x,0.,1.))/5.,1.-t.y)).r*step(0.,t.x)*step(t.x,1.)*step(0.,t.y)*step(t.y,1.); a=smoothstep(.35,.65,a); c=mix(c,vec3(.010,.022,.10)*(1.+2.*lampAt(vP)),a); } return vec4(c,.97);`;
+  vec2 q=vL.xy/vec2(.5); float d=length(q); float bt=.5+.5*sin(uT*1.5+vI.x*20.); vec3 c=mix(g,dp,smoothstep(.25,1.25,d)*.8)*(.62+.25*bt*(1.-d*.6)+al*.9)*(inside?.25:1.); c+=lit(g,N,vP,.88,1.,.5,.4)*.55; c+=g*pow(e,3.)*.6; float rim=smoothstep(.80,.93,max(abs(q.x),abs(q.y))); c=mix(c,c*1.25+g*.12,rim); vec3 ln=vL; if(ln.z>.22&&!inside){ vec2 t=ln.xy/.72+.5; float a=texture(uInk,vec2((vI.y+clamp(t.x,0.,1.))/${MANY}.,1.-t.y)).r*step(0.,t.x)*step(t.x,1.)*step(0.,t.y)*step(t.y,1.); a=smoothstep(.35,.65,a); c=mix(c,vec3(.010,.022,.10)*(1.+2.*lampAt(vP)),a); } return vec4(c,.97);`;
 
 // ---- siphonophore: one animal, longer than a whale, made of thousands
 const ROPE = `uniform vec4 uRope; vec3 rope(float s){ float y=uRope.x-s*uRope.y, a=s*uRope.y*uRope.z; vec3 p=vec3(uRope.w*cos(a)+.5*sin(s*.47+uT*.1),y+.8*sin(s*.41+uT*.12),-3.4-2.6*cos(a)); p+=vec3(sin(s*.7-uT*.35),cos(s*.53-uT*.3)*.6,sin(s*.61-uT*.27))*.30; return p; }

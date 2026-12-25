@@ -4,6 +4,7 @@ import { NOISE, BAKE, QUAD_V, LINEN } from './stuff.js';
 import { OUT } from './props.js';
 import { Bits, KIND } from './bits.js';
 import { write, distance } from '../kit/strokes.js';
+import { before, after, tiles } from '../words.js';
 export const LEVEL = 3.05,
   ROUND = 8.45; // how high the soup stands, and how wide it is
 export const TABLE = BAKE(`uniform vec4 uBowlAt,uEgg,uPot,uCloth,uRag; uniform float uTurn;
@@ -67,6 +68,10 @@ const FIZZ =
   float bk=length((q-vec2(0.,-1.98))*vec2(.78,1.05))-.42; if(bk<0.){ s=Stuff(vec3(.97,.44,.02),.12,0.,.5,2.7+dome(bk,.36)*1.3); } }
  s.h+=uAt.z; return s; }`);
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+// how much room each pasta letter of the word needs, and how much smaller they are when the word is a long one
+const ROOM = tiles.map(({ letter }) => ({ I: 1.1, M: 2.5, W: 2.6 })[letter] ?? 2),
+  across = (n) => ROOM.slice(0, n).reduce((a, b) => a + b + 0.5, -0.5),
+  FEW = Math.min(1, 11 / Math.max(1, across(ROOM.length)));
 export class Soup {
   constructor(n = 400) {
     this.n = n;
@@ -131,7 +136,7 @@ export class Soup {
     this.left = 1;
     this.blown = 0;
     this.flap = 0;
-    this.word = 3;
+    this.word = before.length;
     this.bits.list = [];
     this.fill.list = [];
     for (let i = 0; i < 30; i++) {
@@ -148,13 +153,13 @@ export class Soup {
       );
     }
     this.fill.list.forEach((b) => (b.z = Math.max(2.45, b.z)));
-    this.big = [...'CATER'].map((c, i) => ({
-      c: A.indexOf(c),
+    this.big = tiles.map(({ letter, late }) => ({
+      c: A.indexOf(letter),
       x: (r() - 0.5) * 9,
       y: (r() - 0.5) * 9,
       a: (r() - 0.5) * 5,
-      z: i < 3 ? 0.12 : -3,
-      s: 2.55,
+      z: late ? -3 : 0.12,
+      s: 2.55 * FEW,
       vx: 0,
       vy: 0,
     }));
@@ -192,7 +197,7 @@ export class Soup {
     this.hv = 26;
     this.wob[3] = 14;
     this.wob[4] = -9;
-    this.word = 5;
+    this.word = after.length;
     const [px, py] = this.pot,
       r = Math.random;
     this.lid.v = [7, -26, 62, 5];
@@ -266,7 +271,7 @@ export class Soup {
         this.blown = 0;
         this.fuse = 0;
         this.left = 1;
-        this.word = 3;
+        this.word = before.length;
       }
     }
     if (this.hop > 0 || this.hv > 0) {
@@ -320,8 +325,8 @@ export class Soup {
     }
     // the letters: a slow stir carries everything, and the big ones know where they belong
     const n = this.word,
-      wide = [2.1, 2.25, 1.95, 1.75, 1.9],
-      tot = wide.slice(0, n).reduce((a, b) => a + b, 0) + 0.5 * (n - 1);
+      wide = ROOM.map((w) => w * FEW),
+      tot = Math.max(0, across(n)) * FEW;
     let x0 = -tot / 2;
     const all = [...this.big, ...this.small],
       pull = smooth(1.0, 3.2, this.t);
@@ -329,7 +334,7 @@ export class Soup {
       const inside = i < n,
         tx = x0 + wide[i] / 2,
         sway = Math.sin(this.t * 0.6 + i) * 0.1;
-      if (inside) x0 += wide[i] + 0.5;
+      if (inside) x0 += wide[i] + 0.5 * FEW;
       const k = inside ? pull * (stir?.on ? 0.2 : 1) : 0;
       b.vx += ((inside ? tx - b.x : 0) * 5 * k - b.vx * 3) * dt;
       b.vy += ((inside ? sway - b.y : 0) * 5 * k - b.vy * 3) * dt;
@@ -339,7 +344,7 @@ export class Soup {
       b.z += (z - b.z) * (1 - Math.exp(-dt * (inside ? 1.5 : 0.8)));
       if (was < -0.35 && b.z >= -0.35) this.ripple(b.x, b.y, 0.5, 0.07);
       if (!inside && b.z < -2.8) {
-        b.x = i === 3 ? 3.6 : 5.6;
+        b.x = i % 2 ? 3.6 : 5.6;
         b.y = 1.2;
       }
     });

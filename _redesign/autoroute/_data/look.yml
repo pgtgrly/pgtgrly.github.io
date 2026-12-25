@@ -1,6 +1,8 @@
+title: "Circuit board"
+says: "A working circuit board seen up close, with the name in gold." # both are for the page with all the versions
 kit: true
 theme_color: "#04120e"
 og_alt: "Pranav Garg in wide gold copper on a dark green circuit board, with light running through the letters and small parts all round."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 8 # which of the game’s word pairs it shows
 apps: wipe # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [share-tech-mono-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

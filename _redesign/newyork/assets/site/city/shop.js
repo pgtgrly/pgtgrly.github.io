@@ -7,6 +7,7 @@ import { bomb, BRAND } from '../kit/studio.js';
 import { Sparks } from '../kit/nature.js';
 import { smooth, rng } from '../kit/shape.js';
 import { font, loaded } from '../faces.js';
+import { tiles } from '../words.js';
 await loaded;
 
 const X = -15,
@@ -222,24 +223,25 @@ export class Window {
     const ring = new T.Mesh(paint(new T.TorusGeometry(r * 1.55, 0.045, 8, 60), BRAND.ivory, 0.5), mat);
     ring.position.copy(this.home).setZ(-1.7);
     G.add(ring);
-    const s = (this.s = narrow ? 0.46 : 0.5),
+    const s = (this.s = (narrow ? 0.46 : 0.5) * Math.min(1, 5 / Math.max(1, tiles.length))),
       B = box(s, s, s, 0.05);
-    this.tiles = [...'CATER'].map((c, i) => {
+    this.tiles = tiles.map(({ letter: c, i, late }) => {
       const m = new T.MeshPhysicalMaterial({
-        map: tile(c, i > 2 ? YEL : '#fdf6e3'),
+        map: tile(c, late ? YEL : '#fdf6e3'),
         roughness: 0.35,
         clearcoat: 0.5,
       });
       m.map.colorSpace = T.SRGBColorSpace;
       w.stuff.people(m, uL);
-      const o = new T.Mesh(paint(B.clone(), i > 2 ? YEL : '#fdf6e3', 0.4), mat),
+      const o = new T.Mesh(paint(B.clone(), late ? YEL : '#fdf6e3', 0.4), mat),
         F = new T.Mesh(new T.PlaneGeometry(s * 0.84, s * 0.84), m);
       F.position.z = s / 2 + 0.003;
       o.add(F);
       const x0 = narrow ? a + 0.42 : mid + 0.12;
       o.userData.at = V(x0 + i * (s + (narrow ? 0.12 : 0.05)), lo + s / 2, narrow ? -0.42 : -0.55);
       o.position.copy(o.userData.at);
-      o.visible = i < 3;
+      o.userData.late = late;
+      o.visible = !late;
       G.add(o);
       return o;
     });
@@ -349,7 +351,7 @@ export class Window {
         w.dark = smooth(0.3, 1.6, b) * (1 - smooth(5, 8, b));
         for (const [i, o] of this.tiles.entries()) {
           const q = o.userData;
-          if (b < 1.6 && i < 3) {
+          if (b < 1.6 && !q.late) {
             o.position.addScaledVector(q.v, dt);
             q.v.y -= 9 * dt;
             o.rotation.x += q.w.x * dt;
@@ -362,7 +364,7 @@ export class Window {
               q.w.multiplyScalar(0.4);
             }
           } else if (b > 4.7 + i * 0.16) {
-            if (i > 2 && !o.visible) {
+            if (!o.visible) {
               o.visible = true;
               o.position.copy(q.at).y += 1.1;
               o.rotation.set(0, 1.4, 0);
@@ -382,8 +384,8 @@ export class Window {
           this.bomb.visible = true;
           this.bomb.position.copy(this.home);
           this.star.position.copy(this.end);
-          this.tiles.forEach((o, i) => {
-            o.visible = i < 3;
+          this.tiles.forEach((o) => {
+            o.visible = !o.userData.late;
             o.position.copy(o.userData.at);
             o.rotation.set(0, 0, 0);
           });

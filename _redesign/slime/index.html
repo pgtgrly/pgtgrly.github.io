@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/dish.js"><link rel="modulepreload" href="/assets/site/mould.js"><link rel="modulepreload" href="/assets/site/light.js"><link rel="modulepreload" href="/assets/site/trek.js"><link rel="modulepreload" href="/assets/site/land.js"><link rel="modulepreload" href="/assets/site/words.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#more">Skip to the words</a>
 <canvas class="dish" data-dish="plate" aria-hidden="true"></canvas>
 <header class="plate first">
@@ -37,7 +38,7 @@ layout: null
   </div></section>
 </main>
 <footer class="last">
-  <div class="stage"><div class="say"><h2>Find me</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p class="aside look hands">It has run out of food, so it makes spores.</p><p class="hands"><a href="#top">Start again from one</a></p></div></div>
+  <div class="stage"><div class="say"><h2>Find me</h2><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p class="aside look hands">It has run out of food, so it makes spores.</p><p class="hands"><a href="#top">Start again from one</a></p></div></div>
 </footer>
 <div class="tools" role="group" aria-label="What a click puts down"><button type="button" data-tool="oat" aria-pressed="true">Oats</button><button type="button" data-tool="salt" aria-pressed="false">Salt</button></div>
 <script type="module" src="/assets/site/slime.js"></script>

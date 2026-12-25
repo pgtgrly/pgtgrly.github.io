@@ -1,6 +1,8 @@
+title: "Endless zoom"
+says: "One long fall from a printed page into its own full stop, through a city, a theatre, a leaf and a cell, and back to the page." # both are for the page with all the versions
 kit: true
 theme_color: "#e7dcc6"
 og_alt: "Pranav Garg pressed into cotton paper in red ink, in late window light. The full stop after the name is a small black bomb with a lit fuse."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 81 # which of the game’s word pairs it shows
 apps: through # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [source-serif-4.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

@@ -10,6 +10,7 @@ layout: null
 {% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to my work</a>
 <canvas class="bench" aria-hidden="true"></canvas>
 <div class="copper" aria-hidden="true">{% include copper.html %}</div>
@@ -31,12 +32,11 @@ layout: null
     <p>{{ s.about }}</p>
     <p class="go"><button type="button" class="over moves">Overload it</button> <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
     <p class="after moves" role="status"></p></div>
-  <p class="five aside look" aria-hidden="true"><b>C</b><b>A</b><b>T</b><b>E</b><b>R</b></p>
-  {% if game %}<div class="next" data-at="next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+  {% if game %}{% if game_later %}{% assign spelt = game_later | split: "" %}<p class="five" aria-hidden="true">{% for c in spelt %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>{% endif %}<div class="next" data-at="next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="take">{{ game_line }}</p>
       {% if game.text %}<p class="fall">{{ game.text }}</p>{% endif %}
       <p class="fall">{{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured class="fall moves"><button type="button" class="plug" aria-pressed="false">Plug in E and R</button></p></div>{% endif %}
+      <p data-featured class="fall moves"><button type="button" class="plug" aria-pressed="false">Plug in the rest</button></p></div>{% endif %}
 </div></section>
 <section class="stop" id="talks" aria-labelledby="h-talks"><div class="copy">
   <div class="screen" data-at="talks"><h2 id="h-talks">Talks</h2>
@@ -48,7 +48,7 @@ layout: null
     <p class="all"><a href="/blog/">{{ t.say.posts }}</a></p></div>
 </div></section>
 <section class="stop" id="links" aria-labelledby="h-links"><div class="copy">
-  <h2 id="h-links" data-at="links">Find me</h2>
+  <div data-at="links"><h2 id="h-links">Find me</h2><p class="outs">{% for w in site.data.things.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
   <ul class="ports">{% for l in t.links %}<li data-port><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li data-port><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li data-port><a href="/blog/">{{ t.say.blog }}</a></li></ul>
 </div></section>
 </main>

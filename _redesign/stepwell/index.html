@@ -10,6 +10,7 @@ layout: null
 {% for n in s.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to the work</a>
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -31,7 +32,7 @@ layout: null
 {% endfor %}</main>
 <footer class="stop end" data-stop="end">
   <div class="label"><h2>{{ s.end.title }}</h2><p class="aside">{{ s.end.text }}</p>
-    <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="go"><a href="#top">{{ s.end.again }}</a></p></div>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="go"><a href="#top">{{ s.end.again }}</a></p></div>
 </footer>
 <p class="log" aria-hidden="true"><span data-age></span><span data-count></span></p>
 <script type="module" src="/assets/site/kit/start.js"></script>

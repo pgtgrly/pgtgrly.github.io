@@ -7,6 +7,7 @@ layout: null
 {% include site-head.html %}{% include person.html %}
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#me">Skip to the words</a>
 <canvas class="view" aria-hidden="true"></canvas>
 <main>
@@ -35,7 +36,7 @@ layout: null
     <ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="stop rain" id="links" data-stop="4" aria-label="Links"><div class="copy">
-    <ul class="drops">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <ul class="drops">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
   </div></section>
   <section class="stop writing" id="writing" data-stop="6" aria-labelledby="h-b"><div class="copy">
     <h2 id="h-b" data-rung><span>Writing</span></h2>
@@ -43,7 +44,7 @@ layout: null
     <p class="all" data-rung><a href="/blog/">{{ t.say.posts }}</a></p>
   </div></section>
 </main>
-<p class="tools moves aside look"><span data-much>Life size</span> <button type="button" data-sound aria-pressed="false">Sound on</button></p>
+<p class="tools moves"><span data-much>Life size</span> <button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <div class="tail" aria-hidden="true"></div>
 <script type="module" src="/assets/site/zoom.js"></script>
 </body>

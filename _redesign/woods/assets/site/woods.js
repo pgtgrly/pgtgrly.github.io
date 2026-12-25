@@ -4,7 +4,8 @@ import { clamp, mix, smooth, rng, noise, TAU } from './kit/shape.js';
 import { makeLight } from './light.js';
 import { frame, M4, norm, cross } from './see.js';
 import * as SEEN from './mind.js';
-import { KINDS } from './stuff.js';
+import { KINDS, COLS } from './stuff.js';
+import { before, after, tiles } from './words.js';
 import {
   shapes,
   settle,
@@ -678,16 +679,16 @@ function begin() {
   };
   const glyphs = (() => {
     const c = document.createElement('canvas');
-    c.width = 640;
+    c.width = 128 * COLS;
     c.height = 128;
     const x = c.getContext('2d');
     x.fillStyle = '#000';
-    x.fillRect(0, 0, 640, 128);
+    x.fillRect(0, 0, c.width, 128);
     x.fillStyle = '#fff';
     x.font = font(100, 700);
     x.textAlign = 'center';
     x.textBaseline = 'middle';
-    'CATER'.split('').forEach((l, i) => x.fillText(l, i * 128 + 64, 70));
+    tiles.forEach(({ letter, i }) => x.fillText(letter, i * 128 + 64, 70));
     const t = L.tex(1, 1, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, { mip: true });
     L.bind(15, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
@@ -713,7 +714,7 @@ function begin() {
     born: 0,
     since: 0,
     bang: null,
-    spelt: 3,
+    spelt: before.length, // how many letters lie there
     found: false,
     dyaw: 0,
     dpitch: 0,
@@ -728,7 +729,7 @@ function begin() {
         const a = r() * TAU,
           y = r() * 2 - 1,
           q = Math.sqrt(1 - y * y);
-        return { d: [q * Math.cos(a), y, q * Math.sin(a)], m: r(), k: r(), j: r(), t: r() * 5 };
+        return { d: [q * Math.cos(a), y, q * Math.sin(a)], m: r(), k: r(), j: r(), t: r() * COLS };
       });
     })();
   const PF = puffAt(),
@@ -736,9 +737,11 @@ function begin() {
       const v = V[2],
         fr = frame(v.yaw, v.pitch),
         out = [];
-      for (let i = 0; i < 5; i++) {
+      const few = Math.min(1, 5 / COLS), // five at full size, or more of them smaller
+        part = (i) => (COLS > 1 ? i / (COLS - 1) : 0.5);
+      for (let i = 0; i < COLS; i++) {
         aim(v.yaw, v.pitch, v.fov);
-        const nx = tall ? mix(-0.74, 0.74, i / 4) : mix(0.03, 0.86, i / 4),
+        const nx = tall ? mix(-0.74, 0.74, part(i)) : mix(0.03, 0.86, part(i)),
           ny = tall ? 0.02 + 0.03 * Math.sin(i * 2) : -0.5 + 0.03 * Math.sin(i * 2.1),
           p = ground(ray(nx, ny)) || [0, 0, 0];
         out.push({
@@ -747,7 +750,7 @@ function begin() {
             turnq(fr.R, 0.62 + 0.05 * Math.sin(i * 3)),
             turnq([0, 1, 0], -v.yaw + 0.1 * Math.sin(i * 2.7 + 1)),
           ),
-          s: tall ? 0.088 : 0.092,
+          s: (tall ? 0.088 : 0.092) * few,
         });
       }
       return out;
@@ -1324,7 +1327,7 @@ function begin() {
           P0 = [0, 1, 2].map((i) => c[i] + (F.R[i] * dx + F.U[i] * dy) * r + F.F[i] * dz * r);
         const q = Math.floor(s.t),
           k = tileAt[q],
-          e = smooth(s.m * 0.35, 0.65 + s.m * 0.35, fall) * (q > 2 ? smooth(4.6, 6.4, t) : 1),
+          e = smooth(s.m * 0.35, 0.65 + s.m * 0.35, fall) * (q >= before.length ? smooth(4.6, 6.4, t) : 1),
           g = [k.p[0] + (s.k - 0.5) * k.s, k.p[1] + 0.01, k.p[2] + (s.j - 0.5) * k.s],
           hang = Math.sin(Math.PI * e) * 0.05;
         const X = P0.map(
@@ -1346,7 +1349,7 @@ function begin() {
           0.85 * (1 - done) * smooth(0, 0.25, t),
         );
       }
-      if (t > 7.2) S.spelt = 5;
+      if (t > 7.2) S.spelt = after.length;
       const soft = smooth(0, 0.5, t) * (1 - smooth(2.6, 4.4, t));
       if (soft > 0.01)
         for (let k = 0; k < 420; k++) {
@@ -1372,12 +1375,12 @@ function begin() {
           );
         }
     }
-    for (let q = 0; q < 5; q++) {
+    for (let q = 0; q < tiles.length; q++) {
       const k = tileAt[q];
       let s;
       if (b) {
         const old = q < b.from ? 1 - smooth(0.05, 0.45, t) : 0,
-          neu = q < 3 ? smooth(4.7, 5.6, t) : smooth(6.0, 6.9, t);
+          neu = tiles[q].late ? smooth(6.0, 6.9, t) : smooth(4.7, 5.6, t);
         s = Math.max(old, neu);
       } else s = q < S.spelt ? 1 : 0;
       if (s < 0.02) continue;
@@ -1874,7 +1877,7 @@ function begin() {
   }
   $('[data-puff]')?.addEventListener('click', () => {
     if (calm) {
-      S.spelt = S.spelt === 5 ? 3 : 5;
+      S.spelt = S.spelt === after.length ? before.length : after.length;
       draw();
     } else bang();
   });

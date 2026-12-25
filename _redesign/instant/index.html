@@ -11,6 +11,7 @@ layout: null
 {% endfor -%}
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#words">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
@@ -32,7 +33,7 @@ layout: null
       <p>{{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>
   <section class="part end" aria-labelledby="h-links"><div class="copy"><h2 id="h-links">That was one second</h2>
-      <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div></section>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div></section>
 </main>
 <div class="dash js-only" role="group" aria-label="The second"><p class="clock" aria-hidden="true"><b>0.430</b> s<span class="rule"><i></i></span></p><button type="button" data-do="play">Play it at full speed</button><button type="button" data-do="trail" aria-pressed="false">Trails</button><button type="button" data-do="sound" aria-pressed="false">Sound</button></div>
 <p id="say" class="vh" role="status"></p>

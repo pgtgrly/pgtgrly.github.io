@@ -10,6 +10,7 @@ layout: null
 {% assign mods = "scene,stone,shapes,gate,city,places,green,star,alive,signs,font,words3,words,kit/three.min,kit/world,kit/look,kit/shape,kit/geo,kit/nature,kit/life,kit/studio" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#about">Skip to the words</a>
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false" hidden>Sound</button></nav>
@@ -26,7 +27,7 @@ layout: null
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>
   <section class="stop" data-stop="star" aria-labelledby="h-star"><div class="sign" data-sign="star"><h2 id="h-star">The star</h2><p data-star data-asleep="This small one ran the whole city. It is nearly out. Hold it to feed it." data-awake="It’s awake, and the city has its lights back. It will remember you for a few days." class="aside look">This small one ran the whole city. It is nearly out.</p><p class="moves"><button type="button" data-wake>Wake the star</button></p></div></section>
 </main>
-<footer class="stop end" data-stop="end"><div class="sign" data-sign="end"><h2>Look back</h2><p class="ways">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></p><p><a href="#top">Walk it again</a></p></div></footer>
+<footer class="stop end" data-stop="end"><div class="sign" data-sign="end"><h2>Look back</h2><p class="ways">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></p><p><a href="#top">Walk it again</a></p></div></footer>
 <p class="vh" role="status" data-say></p>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>

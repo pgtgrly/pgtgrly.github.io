@@ -11,6 +11,7 @@ layout: null
 {% endfor -%}
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#words">Skip to the words</a>
 <div class="table" aria-hidden="true"><canvas class="world"></canvas></div>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
@@ -51,7 +52,7 @@ layout: null
   <section class="part sink" aria-labelledby="h-links">
     <div class="spot dinner" aria-hidden="true"></div><div class="spot rag" aria-hidden="true"></div>
     <div class="copy"><h2 id="h-links">Find me</h2>
-      <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div>
     <div class="tools js-only" role="group" aria-label="Clearing up"><button type="button" data-do="bite">Take a bite</button><button type="button" data-do="wipe">Wipe it all down</button><button type="button" data-do="morning">Breakfast again</button></div>
   </section>
 </main>

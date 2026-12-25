@@ -8,6 +8,7 @@ import { solid } from './kit/letters.js';
 import { bomb, BRAND } from './kit/studio.js';
 import { WHEN } from './time.js';
 import { font, loaded } from './faces.js';
+import { tiles } from './words.js';
 await loaded;
 // foam: torn lace, thick where there is a lot of it and threads where there is little
 const LACE =
@@ -503,11 +504,10 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
     out.bomb = g;
   }
 
-  /* CAT, and what comes later: E and R are not here yet, so you need a wave from the future */
-  const LET = { C: 0, A: 1, T: 0, E: 1, R: 0 },
-    face = (ch) =>
+  /* the short word, and what comes later: its last letters are not here yet, so you need a wave from the future */
+  const apart = Math.min(5, 25 / Math.max(1, tiles.length)), // five blocks at full size, or more of them smaller
+    face = (ch, gold) =>
       drawn(256, 256, (x, w_) => {
-        const gold = LET[ch];
         x.fillStyle = gold ? '#ffb928' : '#fbf7ec';
         x.fillRect(0, 0, w_, w_);
         x.strokeStyle = gold ? '#d98a0a' : '#9cc4ea';
@@ -518,8 +518,8 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
         x.textAlign = 'center';
         x.fillText(ch, w_ / 2, 192);
       });
-  out.blocks = [...'CATER'].map((ch, i) => {
-    const e = i < 3 ? 'smoothstep(1.7,2.1,ia)' : 'smoothstep(3.08,3.34,ia)*smoothstep(4.9,4.6,ia)',
+  out.blocks = tiles.map(({ letter, i, late }) => {
+    const e = late ? 'smoothstep(3.08,3.34,ia)*smoothstep(4.9,4.6,ia)' : 'smoothstep(1.7,2.1,ia)',
       q = upTo(e),
       g = box(4.4, 4.4, 4.4, 0.4, 3),
       A = g.attributes;
@@ -534,7 +534,7 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
         [u, v] = a === 0 ? [-Z * s, Y] : a === 1 ? [X, -Z * s] : [X * s, Y];
       A.uv.setXY(k, u / 4.4 + 0.5, v / 4.4 + 0.5);
     }
-    const f = face(ch),
+    const f = face(letter, i % 2),
       m = new T.MeshPhysicalMaterial({
         map: f,
         emissiveMap: f,
@@ -551,8 +551,9 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
     };
     m.customProgramCacheKey = () => 'block' + e;
     const o = dress(mesh(g, m), e);
-    o.position.set(SPOT.blocks[0] + (i - 2) * 5, 2.2, SPOT.blocks[1]);
-    o.rotation.y = [0.1, -0.07, 0.05, -0.1, 0.08][i];
+    o.position.set(SPOT.blocks[0] + (i - (tiles.length - 1) / 2) * apart, (2.2 * apart) / 5, SPOT.blocks[1]);
+    o.scale.setScalar(apart / 5);
+    o.rotation.y = [0.1, -0.07, 0.05, -0.1, 0.08][i % 5];
     S.add(o);
     return o;
   });

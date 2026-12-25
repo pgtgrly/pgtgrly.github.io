@@ -11,6 +11,7 @@ layout: null
 {% endfor -%}
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#words">Skip to the words</a>
 <div class="table" aria-hidden="true"><canvas class="world"></canvas></div>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
@@ -48,7 +49,7 @@ layout: null
   </div></section>
   <section class="stop last" aria-labelledby="h-links"><div class="words">
     <div class="copy"><h2 id="h-links">Find me</h2>
-      <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
       <p class="js-only on-mouse aside">The rest of the wall is yours. Paint on it, or just type. It’s still here next time you come.</p><p class="js-only on-touch aside">The rest of the wall is yours. What you paint is still here next time you come.</p></div>
   </div></section>
 </main>

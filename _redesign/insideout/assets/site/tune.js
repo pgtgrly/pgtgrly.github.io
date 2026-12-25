@@ -44,17 +44,15 @@ export const plan = {
         near: 'D4',
         play: (band, when, n) =>
           n.notes.forEach((h, i) =>
-            band
-              .pan(i - 1)
-              .pad(when, {
-                hz: h,
-                len: n.len * 0.75,
-                gain: 0.04,
-                attack: 0.5,
-                release: 0.8,
-                shape: 'triangle',
-                cut: 1200,
-              }),
+            band.pan(i - 1).pad(when, {
+              hz: h,
+              len: n.len * 0.75,
+              gain: 0.04,
+              attack: 0.5,
+              release: 0.8,
+              shape: 'triangle',
+              cut: 1200,
+            }),
           ),
       },
       {

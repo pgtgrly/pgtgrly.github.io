@@ -3,6 +3,7 @@
 import { clamp, mix, noise, TAU } from './kit/shape.js';
 import { write, ink } from './kit/strokes.js';
 import { body, font, loaded } from './faces.js';
+import { tiles as letters } from './words.js';
 await loaded;
 
 // colour, and what the thread is: 0 cotton, .5 silk, 1 gold wound on silk
@@ -574,12 +575,12 @@ export const CLOTHS = {
 function tiles(x, e, extra) {
   const s = e.tile,
     R = e.art2;
-  [...'CATER'].forEach((c, i) => {
-    if (i > 2 && !extra) return;
+  for (const { letter, i, late } of letters) {
+    if (late && !extra) continue;
     const px = R.x + i * s * 1.12,
       py = R.y,
       q = s * 0.2;
-    x.fillStyle = css(i > 2 ? 'gold' : 'frost');
+    x.fillStyle = css(late ? 'gold' : 'frost');
     x.beginPath();
     x.roundRect(px, py, s, s, q);
     x.fill();
@@ -587,14 +588,14 @@ function tiles(x, e, extra) {
     x.font = font(s * 0.74, 700, body);
     x.textAlign = 'center';
     x.textBaseline = 'middle';
-    x.fillText(c, px + s / 2, py + s * 0.54);
+    x.fillText(letter, px + s / 2, py + s * 0.54);
     x.textAlign = 'left';
-  });
+  }
   if (!extra) {
     x.strokeStyle = css('navy');
     x.setLineDash([2, 4]);
     x.lineWidth = 1.2;
-    for (const i of [3, 4]) {
+    for (const { i } of letters.filter((l) => l.late)) {
       x.beginPath();
       x.roundRect(R.x + i * s * 1.12 + 1, R.y + 1, s - 2, s - 2, s * 0.2);
       x.stroke();

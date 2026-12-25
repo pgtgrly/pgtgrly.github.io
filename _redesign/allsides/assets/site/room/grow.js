@@ -107,7 +107,7 @@ const send = (o, i) =>
   });
 self.onmessage = ({ data: d }) => {
   if (d.rows) {
-    L = [...furnish(d.rows, d.five, d.narrow), shell()].map(measure);
+    L = [...furnish(d.rows, d.word, d.narrow), shell()].map(measure);
     self.postMessage({
       list: L.map((o) => [o.name === 'shell' ? -1 : o.stop, o.todo.length ? 1 + o.todo.length : 0]),
     });

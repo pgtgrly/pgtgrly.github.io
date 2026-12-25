@@ -7,6 +7,7 @@ layout: null
 {% include site-head.html %}{% include person.html %}
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#me">Skip to the words</a>
 <canvas class="view" aria-hidden="true"></canvas>
 <main>
@@ -44,7 +45,7 @@ layout: null
   </div></section>
   <section class="stop links" id="links" aria-labelledby="h-l"><div class="text">
     <h2 id="h-l">Elsewhere</h2>
-    <ul class="row">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
     <p class="note aside look">They leave together, up and to the left.</p>
   </div></section>
 </main>

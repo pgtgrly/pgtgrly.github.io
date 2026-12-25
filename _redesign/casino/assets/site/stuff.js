@@ -3,7 +3,8 @@ import * as T from './kit/three.min.js';
 import { TAU } from './kit/shape.js';
 import { drawn, join, paint, at, geo } from './kit/geo.js';
 import { drawMark, BRAND } from './kit/studio.js';
-import words from './words.js';
+import words, { after } from './words.js';
+import { font } from './faces.js';
 import { mat, U } from './mats.js';
 export const PLAIN = 0,
   WOOD = 1,
@@ -14,7 +15,9 @@ export const PLAIN = 0,
   REEL2 = 6,
   RESIN = 7,
   GLOW = 8;
-export const STRIP = 'CATERSPOINDLUMG*',
+// the letters on the machine: those of the word first, some others to fill the reels, and the studio's spark
+export const STRIP = [...new Set(after + 'CATERSPOINDLUMG')].slice(0, 15).join('') + '*',
+  REELS = Math.max(5, after.length),
   INK = '#1a1b1f',
   IVORY = '#efe4ca',
   RED = '#7f1a1d',
@@ -53,7 +56,7 @@ function sheet(x) {
     x.fillStyle = i % 13 === 0 ? BRAND.orange : i % 2 ? '#8a1c1f' : '#141417';
     x.fillRect(a, 0, w + 1, 128);
     x.fillStyle = IVORY;
-    x.font = '700 74px Croupier, Georgia, serif';
+    x.font = font(74, 700);
     x.fillText(String.fromCharCode(65 + i), a + w / 2, 88);
   }
   const letter = (c, i, a, b) => {
@@ -82,14 +85,18 @@ function sheet(x) {
       }
     } else {
       x.fillStyle = NAVY;
-      x.font = '700 92px Croupier, Georgia, serif';
+      x.font = font(92, 700);
       x.fillText(c, a + 64, 224);
     }
     x.restore();
   };
   [...STRIP].forEach((c, i) => letter(c, i, i * 128, 128));
-  for (let r = 0; r < 5; r++)
-    for (let k = 0; k < 8; k++) letter(STRIP[r + k], r + k, r * 128, 1024 + k * 128); // the reels carry eight letters each, one above the other
+  // the reels carry eight letters each, one above the other. The one that has to come up is first
+  for (let r = 0; r < REELS; r++) {
+    const first = after[r] ?? '*',
+      rest = [...STRIP].filter((c) => c !== first);
+    for (let k = 0; k < 8; k++) letter(k ? rest[(r + k) % 15] : first, r + k, r * 128, 1024 + k * 128);
+  }
   {
     const [a, b, w, h] = PLATE;
     x.fillStyle = NAVY;
@@ -100,7 +107,7 @@ function sheet(x) {
     x.fillStyle = '#fdf3d6';
     let s = 104;
     const t = words.studio?.apps?.[0]?.name || '';
-    do x.font = `700 ${(s -= 3)}px Croupier, Georgia, serif`;
+    do x.font = font((s -= 3), 700);
     while (x.measureText(t).width > w - 90 && s > 20);
     x.fillText(t, a + w / 2, b + h / 2 + s * 0.34);
   }

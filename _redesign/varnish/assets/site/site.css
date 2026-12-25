@@ -698,3 +698,9 @@ html:not(.js) .hero h1 {
 .year {
   color: #7d3412;
 }
+
+/* the notes: see .aside in base.css */
+.hint {
+  --aside-gap: 0;
+  --aside-side: auto;
+}

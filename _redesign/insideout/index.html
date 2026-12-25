@@ -10,6 +10,7 @@ layout: null
 {% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
 </head>
 <body class="front">
+{% include exits.html %}
 <a class="skip" href="#job">Skip to the words</a>
 <canvas class="stage" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -24,7 +25,7 @@ layout: null
   <section class="act" id="talks" aria-labelledby="h-t"><div class="leaf three"><h2 id="h-t">Talks</h2><p>{{ t.talking }}</p><ul class="list">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></li>{% endfor %}</ul></div></section>
   <section class="act" id="writing" aria-labelledby="h-b"><div class="leaf four"><h2 id="h-b">Writing</h2><ul class="list log">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}</ul><p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div></section>
 </main>
-<footer class="act" id="end"><div class="leaf five"><p class="huge live aside look">Now you can see how it’s done.</p><p class="go live"><button type="button" data-turn>Turn it</button></p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></p><p class="go live"><a href="#top">Back to the first side</a></p></div></footer>
+<footer class="act" id="end"><div class="leaf five"><p class="huge live aside look">Now you can see how it’s done.</p><p class="go live"><button type="button" data-turn>Turn it</button></p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></p><p class="go live"><a href="#top">Back to the first side</a></p></div></footer>
 <script type="module" src="/assets/site/insideout.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

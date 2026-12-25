@@ -1,6 +1,7 @@
 // Pictures the light can read: words to freeze into ice, a slice of lime, the studio's mark on a sweet.
 import { MARK } from './mark.js';
 import { font, loaded } from './faces.js';
+import { before, after } from './words.js';
 await loaded;
 const face = (s, w = 400) => font(s, w);
 const sheet = (w, h) => {
@@ -38,7 +39,8 @@ export function frozen(project, z = 512) {
     x.lineWidth = s * 0.03;
     x.strokeText(l, z / 2, y);
   });
-  [...'CATER'].forEach((l, i) => {
+  // five small cubes: the long word if it fits, or else the short one
+  [...(after.length > 5 ? before : after)].slice(0, 5).forEach((l, i) => {
     x.font = face(z * 0.74, 900);
     const m = x.measureText(l),
       cap = m.actualBoundingBoxAscent - m.actualBoundingBoxDescent || z * 0.52;

@@ -9,6 +9,7 @@ import { U, STAR } from './stone.js';
 import { edges } from './font.js';
 import { plate } from './shapes.js';
 import { GATE } from './gate.js';
+import { before, after, tiles } from './words.js';
 
 const PI = Math.PI,
   C = (c) => new T.Color(c),
@@ -467,11 +468,13 @@ export function studio(w, r, M, say, tall) {
     hang.add(o);
     return o;
   };
-  const T5 = [...'CATER'].map((c, i) => {
-    const o = letter(c);
-    o.userData = { i, x: 0, y: -2.42, v: 0, a: 0, out: i > 2 };
-    return o;
-  });
+  const fit = Math.min(1, 5 / Math.max(1, tiles.length)), // five letters at full size, or more of them smaller
+    blocks = tiles.map(({ letter: c, i, late }) => {
+      const o = letter(c);
+      o.userData = { i, late, x: 0, y: -2.42, v: 0, a: 0 };
+      o.scale.setScalar(fit);
+      return o;
+    });
   let long = 0,
     spread = 0;
   /* Fizz */
@@ -580,7 +583,7 @@ export function studio(w, r, M, say, tall) {
       jump = 1;
       w.shake = 1;
       long = 1 - long;
-      say(long ? 'Bang. CAT has become CATER.' : 'Bang. CATER is CAT again.');
+      say(!after ? 'Bang.' : long ? `Bang. ${before} has become ${after}.` : `Bang. ${after} is ${before} again.`);
       w.boomed?.();
       const p = B.position;
       for (let i = 0; i < 420; i++) {
@@ -628,21 +631,21 @@ export function studio(w, r, M, say, tall) {
   };
   const place = (e) => {
     spread += (long - spread) * e;
-    const n = 3 + 2 * spread;
-    for (const o of T5) {
+    const n = mix(before.length, after.length, spread);
+    for (const o of blocks) {
       const q2 = o.userData,
-        x = (q2.i - (n - 1) / 2) * (S + 0.12);
-      if (q2.i < 3) {
+        x = (q2.i - (n - 1) / 2) * (S + 0.12) * fit;
+      if (!q2.late) {
         o.position.set(mix(q2.x, x, e), -2.42 + q2.y2, 0);
         q2.x = o.position.x;
       } else {
         o.visible = spread > 0.02;
         o.position.set(x, -2.42 + q2.y2 + (1 - spread) * 6.5, 0);
-        o.rotation.z = (1 - spread) * (q2.i === 3 ? 2 : -2.6);
+        o.rotation.z = (1 - spread) * (q2.i % 2 ? 2 : -2.6);
       }
     }
   };
-  for (const o of T5) o.userData.y2 = 0;
+  for (const o of blocks) o.userData.y2 = 0;
   place(1);
   w.every((dt, u) => {
     if (u < 3.3 || u > 4.8) {
@@ -693,7 +696,7 @@ export function studio(w, r, M, say, tall) {
       smooth(3.3, 3.6, u) *
       smooth(4.8, 4.5, u);
     hang.rotation.x = Math.sin(t * 1.1) * 0.012 + boom * 0.16 * Math.sin(t * 9);
-    for (const o of T5) o.userData.y2 = Math.abs(Math.sin(t * 12 + o.userData.i)) * boom * 0.5;
+    for (const o of blocks) o.userData.y2 = Math.abs(Math.sin(t * 12 + o.userData.i)) * boom * 0.5;
     if (!w.still) place(Math.min(1, dt * 5));
     jump = Math.max(0, jump - dt * 0.9);
     const j = jump > 0 ? Math.sin(jump * PI) : 0;

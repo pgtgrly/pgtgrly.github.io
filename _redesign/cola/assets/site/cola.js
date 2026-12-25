@@ -1,5 +1,5 @@
 // A glass of cola, close enough to fill the page. Scroll and you drink it.
-import words from './words.js';
+import words, { before, after } from './words.js';
 import { open, noise3 } from './glass.js';
 import { FROTH, DEW } from './froth.js';
 import { TOY, TOYV, CORD, CORDV, SPARK } from './toys.js';
@@ -125,8 +125,8 @@ function begin() {
     }),
   }));
   let extra = 0,
-    cater = 0,
-    flavour = 0; // how far E and R are up; which drink it is
+    longer = 0,
+    flavour = 0; // how far the later letters are up; which drink it is
   const SIG = [
       [2.2, 3.7, 5.8],
       [2.9, 1.72, 4.9],
@@ -239,11 +239,11 @@ function begin() {
               [0.8, 1.0, -0.2, 0.3, 0.3, 0.9, 0.23],
             ],
       };
-    const h = m ? mix(0.158, 0.108, cater) : mix(0.15, 0.135, cater),
+    const h = m ? mix(0.158, 0.108, longer) : mix(0.15, 0.135, longer),
       step = h * 2.13,
-      x0 = m ? mix(-0.37, -0.452, cater) : mix(-0.02, -0.445, cater),
+      x0 = m ? mix(-0.37, -0.452, longer) : mix(-0.02, -0.445, longer),
       y = L2 + h * 0.3,
-      e = (cater - 1) * ((m ? 0.6 : 0.86) * asp + 0.26);
+      e = (longer - 1) * ((m ? 0.6 : 0.86) * asp + 0.26);
     if (k === 2)
       return {
         y: m ? 1.4 : 1.395,
@@ -481,7 +481,8 @@ function begin() {
     flavour = (flavour + 1) % 4;
     up = !up;
     const p = document.querySelector('.after');
-    if (p) p.textContent = `${up ? 'CATER' : 'Back to CAT'}. ${LINES[(flavour + 3) % 4]}`;
+    if (p)
+      p.textContent = `${after ? `${up ? after : `Back to ${before}`}. ` : ''}${LINES[(flavour + 3) % 4]}`;
   }
   let up = false;
   function splash(x, n, v) {
@@ -582,7 +583,7 @@ function begin() {
         b.s = 'hang';
       }
     }
-    cater += ((up ? 1 : 0) - cater) * Math.min(1, dt * (geyser > 0.7 ? 0 : 1.7));
+    longer += ((up ? 1 : 0) - longer) * Math.min(1, dt * (geyser > 0.7 ? 0 : 1.7));
     if (geyser > 0) {
       geyser -= dt;
       const g = smooth(geyser, 0, 0.7),
@@ -858,7 +859,7 @@ function begin() {
   const fizzAt = () => {
     if (U < 1.2 || U > 2.8) return null;
     const s = phone ? 0.125 : 0.162,
-      k = phone ? 0 : smooth(cater),
+      k = phone ? 0 : smooth(longer),
       a = cubes[phone ? 0 : 1],
       b = cubes[2];
     return [mix(a.p[0], b.p[0], k), mix(a.p[1] + a.h * 0.93, b.p[1] + b.h * 0.93, k) + s * 0.52 + hop, s];
@@ -1493,16 +1494,16 @@ function begin() {
     crack,
     pop,
     set: (k, v) => {
-      if (k === 'cater') {
+      if (k === 'longer') {
         up = !!v;
-        cater = v;
+        longer = v;
       }
       if (k === 'flavour') {
         flavour = v;
       }
     },
     get state() {
-      return { U, lev, time, pour, scale, fine, frame, f: fizz.f, n: fizz.n, cater, bomb: bomb.s, geyser };
+      return { U, lev, time, pour, scale, fine, frame, f: fizz.f, n: fizz.n, longer, bomb: bomb.s, geyser };
     },
   };
   window.photograph = (u, w = 20) => {

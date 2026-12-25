@@ -1,6 +1,8 @@
+title: "Doodles"
+says: "One sheet of squared paper with 4.7 million ballpoint doodles on it, every one different, that add up to something." # both are for the page with all the versions
 kit: true
 theme_color: "#fbfaf4"
 og_alt: "Pranav Garg in block letters on squared paper. The letters and everything around them are made of thousands of tiny ballpoint doodles."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 23 # which of the game’s word pairs it shows
 apps: rub # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [shantell-sans.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

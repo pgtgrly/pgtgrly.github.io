@@ -8,9 +8,10 @@
   --focus: #1650c4;
   --code-bg: #0a1c5e;
   --code-ink: #fff3d6;
-  --body: 'Enamel', 'Trebuchet MS', 'Gill Sans', system-ui, sans-serif;
-  --head: var(--body);
-  --head-w: 700;
+  --body: 'Palanquin', 'Trebuchet MS', sans-serif;
+  --head: 'Mogra', Arial, sans-serif;
+  --head-w: 400;
+  font-synthesis: none; /* the face has one weight */
 }
 body {
   font-family: var(--body);
@@ -495,4 +496,10 @@ html:not(.driving) [data-kind='studio'] a {
 .prose {
   font-size: 1.12rem;
   line-height: 1.62;
+}
+
+/* the notes: see .aside in base.css */
+.pedals p {
+  --aside-gap: 0;
+  --aside-mark: #ffc917;
 }

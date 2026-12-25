@@ -605,3 +605,8 @@ html:not(.js) .find a {
 html:not(.js) .inner .mast {
   padding-top: 5rem;
 }
+
+/* the notes: see .aside in base.css */
+.last .say {
+  --aside-side: auto;
+}

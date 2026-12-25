@@ -3,7 +3,7 @@ import { open, gl, soft } from './cut/gl.js';
 import { Paper } from './cut/paper.js';
 import * as S from './cut/shapes.js';
 import { write, nameLines } from './kit/strokes.js';
-import words from './words.js';
+import { before, tiles as spelt } from './words.js';
 const { clamp, mix, smooth } = S,
   root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -21,8 +21,7 @@ const paper = new Paper(),
   stops = $$('.stop'),
   N = stops.length,
   spots = Object.fromEntries($$('[data-spot]').map((e) => [e.dataset.spot, e])),
-  cards = $$('[data-card]'),
-  CATER = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER';
+  cards = $$('[data-card]');
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255),
   SHEET = stops.map((s) => hex(getComputedStyle(s).getPropertyValue('--paper').trim())),
   dark = (c, k = 0.7) => c.map((v) => v * k),
@@ -96,11 +95,11 @@ function lay() {
   };
   font.wide = 0;
   const c = box.tiles,
-    n = CATER.length,
+    n = Math.max(5, spelt.length), // five balloons at full size, or more of them smaller
     s = Math.min(c.w / (n * 1.0), c.h);
-  tiles = [...CATER].map((l, i) => {
+  tiles = spelt.map(({ letter: l, i, late }) => {
     const g = write([l], { height: 1 });
-    return { l, cx: c.x + (slim ? (c.w - s * n) / 2 : 0) + (i + 0.5) * s, cy: c.cy, s, st: g.strokes };
+    return { l, late, cx: c.x + (slim ? (c.w - s * n) / 2 : 0) + (i + 0.5) * s, cy: c.cy, s, st: g.strokes };
   });
   K = Math.min(devicePixelRatio || 1, 2, Math.sqrt((soft ? 2.6e6 : 6e6) / (W * H)));
   const cw = Math.round(W * K),
@@ -270,14 +269,14 @@ function draw() {
     tiles.forEach((g, i) => {
       const h = g.s * 0.74,
         fat = g.s * 0.205,
-        a = word.t - (i < 3 ? 0 : 2.6 + (i - 3) * 0.75);
+        a = word.t - (g.late ? 2.6 + (i - before.length) * 0.75 : 0);
       const c = S.letter(g.st, g.cx, g.cy - y, h, h, fat);
-      if (i < 3 || a > 0 || still) T.push(...c);
+      if (!g.late || a > 0 || still) T.push(...c);
       else if (a > -0.8) flat(c, dark(SHEET[1], mix(1, 0.72, smooth(-0.8, -0.1, a))));
-      if (i > 2 && a > 0 && a < 1.3 && !still) falls.push([g, a, i]);
+      if (g.late && a > 0 && a < 1.3 && !still) falls.push([g, a, i]);
     });
     add(1, T, 'balloons', { deep: 0.7 });
-    frames.balloons = hang(box.tiles, 1, tiles[0].s * 0.82, slim ? 0 : -0.02);
+    frames.balloons = hang(box.tiles, 1, (tiles[0]?.s ?? box.tiles.h) * 0.82, slim ? 0 : -0.02);
     for (const [g, a, i] of falls) {
       const r = i % 2 ? 0.7 : -0.5,
         p = S.put(

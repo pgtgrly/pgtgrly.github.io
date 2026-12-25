@@ -18,18 +18,16 @@ export const plan = {
         near: 'F2',
         play: (band, when, n) =>
           n.notes.forEach((h, i) =>
-            band
-              .pan(i * 0.7 - 0.7)
-              .pad(when + i * 0.6, {
-                hz: h,
-                len: n.len * 0.8,
-                gain: 0.08,
-                attack: 4.5,
-                release: 4,
-                cut: 240,
-                open: 2.6,
-                shape: 'triangle',
-              }),
+            band.pan(i * 0.7 - 0.7).pad(when + i * 0.6, {
+              hz: h,
+              len: n.len * 0.8,
+              gain: 0.08,
+              attack: 4.5,
+              release: 4,
+              cut: 240,
+              open: 2.6,
+              shape: 'triangle',
+            }),
           ),
       },
       // small cold lights

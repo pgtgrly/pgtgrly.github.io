@@ -796,3 +796,10 @@ html:not(.js) .board {
     display: none;
   }
 }
+
+/* the notes: see .aside in base.css */
+.lit .hint {
+  --aside-gap: 0;
+  --aside-pad-x: 1.5rem;
+  --aside-pad-y: 0.7rem;
+}

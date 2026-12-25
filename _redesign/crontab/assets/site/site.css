@@ -428,3 +428,8 @@ html:not(.lit) .leaves {
 .inner h1 {
   letter-spacing: -0.025em;
 }
+
+/* the notes: see .aside in base.css */
+.lit .plate {
+  --aside-side: auto;
+}

@@ -20,6 +20,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/fossil/sound.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#words">Skip to the words</a>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
 <header class="stop first">
@@ -56,7 +57,7 @@ layout: null
     <div class="spot" data-find="fern"></div><div class="spot" data-find="fish"></div>
   </section>
   <section class="stop last" aria-labelledby="h-links">
-    <div class="tag head" style="--a:.9deg"><h2 id="h-links">Find me</h2><p class="aside look">About 400 million years down. This was the floor of a sea.</p></div>
+    <div class="tag head" style="--a:.9deg"><h2 id="h-links">Find me</h2><p class="outs">{% for w in site.data.things.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p><p class="aside look">About 400 million years down. This was the floor of a sea.</p></div>
     <ul class="shells">{% for l in t.links %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ l.url }}" style="--a:{% cycle 'x': '-2deg', '1.6deg', '-1deg' %}">{{ l.name }}</a></li>{% endfor %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ t.resume }}" style="--a:2deg">{{ t.say.resume }}</a></li><li><div class="spot" data-find="shell"></div><a class="tag" href="/blog/" style="--a:-1.4deg">{{ t.say.blog }}</a></li></ul>
   </section>
 </main>

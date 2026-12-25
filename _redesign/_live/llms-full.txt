@@ -1,0 +1,31 @@
+---
+layout: null
+sitemap: false
+---
+{%- include content.html -%}{%- include game.html -%}{%- assign t = site.data.site -%}
+# {{ t.name }}
+
+> {{ t.summary }}
+{% for q in t.about %}
+## {{ q.ask }}
+
+{{ q.say }}
+{% case q.list %}{% when "talks" %}{% for k in talks %}
+- [{{ k.title }}]({{ k.link }}): {{ k.event }}, {{ k.place }}, {{ k.when }}{% endfor %}
+{% when "apps" %}{% for a in apps %}
+- [{{ a.name }}]({{ a.link }}): {{ a.when }}{% endfor %}
+{% when "links" %}{% for l in t.links %}
+- [{{ l.name }}]({{ l.url }}){% endfor %}
+- [{{ t.say.resume }}]({{ site.url }}{{ t.resume }})
+{% endcase %}{% endfor %}
+# Blog
+{% for p in site.posts %}
+## {{ p.title }}
+
+{{ site.url }}{{ p.url }}, {{ p.date | date: "%-d %B %Y" }}
+
+{{ p.content | replace: site.email, "" | replace: "</p>", "</p>
+
+" | replace: "</li>", "</li>
+" | strip_html | strip }}
+{% endfor %}

@@ -5,7 +5,7 @@ import { Runner, TINTS, row, wide } from './walk/runner.js';
 import { nameLines } from './kit/strokes.js';
 import { School } from './walk/learn.js';
 import READY, { TOGETHER } from './walk/school.js';
-import words from './words.js';
+import { tiles as spelt } from './words.js';
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -24,7 +24,6 @@ const hall = new Hall(),
   stops = $$('.stop'),
   texts = stops.map((s) => s.querySelector('.text')),
   N = stops.length,
-  CATER = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER',
   LINES = nameLines({ narrow: false }),
   NAME = [...LINES.join('')];
 let W = 0,
@@ -117,15 +116,17 @@ const name = NAME.map(
         genes: book['n' + i] ? Float32Array.from(book['n' + i].best[0].g) : null,
       }),
   ),
-  tiles = [...CATER].map(
-    (l, i) =>
-      new Runner(l, {
-        tint: TINTS[[0, 2, 4, 5, 9][i]],
+  // the short word knows how to walk already. The letters that come later learn it while you watch
+  tiles = spelt.map(
+    ({ letter, i, late }) =>
+      new Runner(letter, {
+        tint: TINTS[[0, 2, 4, 5, 9][i % 5]],
         id: 't' + i,
-        genes: i < 3 ? made(l) : null,
+        genes: late ? null : made(letter),
         wait: 0.4 + i * 0.2,
       }),
   ),
+  learners = tiles.filter((r, i) => spelt[i].late || !made(spelt[i].letter)),
   bomb = new Runner('*', { tint: [0.42, 0.44, 0.6], id: 'b', genes: made('*'), rate: 0.8 }),
   talk = [...'TALKS'].map(
     (l, i) =>
@@ -144,7 +145,7 @@ const name = NAME.map(
 name.forEach((r, i) => {
   r.log = book['n' + i]?.log || [];
 });
-for (const r of [...name, ...tiles.slice(3), ...talk]) pupils.set(r.id, r);
+for (const r of [...name, ...learners, ...talk]) pupils.set(r.id, r);
 let follow = 0;
 const crowd = { all: [], t: 0, lead: null, news: null, heat: 0, back: 0, trail: [] },
   burst = { t: -1, fuse: -1, drops: [] },
@@ -738,10 +739,9 @@ function enter(n) {
   if (!school) return;
   if (n === 1)
     ask(
-      [
-        { id: 't3', letter: CATER[3], seed: seed(), most: 90, keen: 2 },
-        { id: 't4', letter: CATER[4], seed: seed(), most: 90, keen: 2 },
-      ].filter((w) => !pupils.get(w.id).asked && (pupils.get(w.id).asked = 1)),
+      spelt
+        .map(({ letter, i }) => ({ id: 't' + i, letter, seed: seed(), most: 90, keen: 2 }))
+        .filter(({ id }) => pupils.has(id) && !pupils.get(id).asked && (pupils.get(id).asked = 1)),
     );
   if (n === 2 || n === 1)
     ask([{ id: 'crowd', letter: 'A', seed: seed(), most: 200, crowd: true, keen: n === 2 ? 4 : 1 }]);

@@ -1,11 +1,11 @@
-// The studio's place at the table: a wheel whose ball is a lit bomb, and Fizz's five-letter machine.
+// The studio's place at the table: a wheel whose ball is a lit bomb, and Fizz's letter machine.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, mix, rng } from './kit/shape.js';
 import { V, at, box, ball, can, ring, turn, join, mesh } from './kit/geo.js';
 import { bomb } from './kit/studio.js';
 import { Sparks } from './kit/nature.js';
 import { write } from './kit/strokes.js';
-import words from './words.js';
+import words, { before, after, tiles } from './words.js';
 import { U, strips } from './mats.js';
 import { BOX, REST } from './body.js';
 import {
@@ -17,6 +17,7 @@ import {
   cell,
   PLATE,
   MARKED,
+  REELS,
   LETTERS,
   PRINT,
   REEL,
@@ -25,6 +26,10 @@ import {
   IVORY,
   ICE,
 } from './stuff.js';
+// the machine has room for five reels, or more of them narrower. The ones for the later letters go on turning
+const PITCH = 5 / REELS,
+  LATE = tiles.filter((t) => t.late).map((t) => t.i),
+  SPEED = (i) => 13 + 2.5 * LATE.indexOf(i);
 const PI = Math.PI,
   R0 = 4.52,
   BR = 0.44,
@@ -423,16 +428,15 @@ function machine(w, g) {
   cut(plate, ...PLATE);
   as(plate, '#fff', 0.16, PRINT);
   plate.translate(0, 3.42, 0.075);
-  const bar = (i) => brass(at(can(0.035, 0.035, 1.3, 8), -1.5 + i, 1.95, 0.08), '#e3b058', 0.16);
+  const bars = Array.from({ length: REELS - 1 }, (_, i) =>
+    brass(at(can(0.035, 0.035, 1.3, 8), -2.5 + (i + 1) * PITCH, 1.95, 0.08), '#e3b058', 0.16),
+  );
   const st = [
     body,
     brass(frame(-2.5, 1.35, 2.5, 2.55, 0.16, 0.14), '#d9a24b', 0.18),
     brass(frame(-2.3, 3.06, 2.3, 3.78, 0.06, 0.07), '#d9a24b', 0.18),
     plate,
-    bar(0),
-    bar(1),
-    bar(2),
-    bar(3),
+    ...bars,
     as(at(new T.PlaneGeometry(5.4, 1.6), 0, 1.95, -2.4), '#0b0d12', 0.6),
     brass(at(box(3.4, 0.12, 0.5, 0.04, 1), 0, 0.62, 0.16), '#d9a24b', 0.2),
     as(at(box(2.7, 0.62, 0.3, 0.05, 1), 0, 0.3, -0.02), '#0a0c10', 0.5),
@@ -456,8 +460,8 @@ function machine(w, g) {
     ),
   );
   g.add(F);
-  const reels = [0, 1, 2, 3, 4].map((i) => {
-    const c = new T.CylinderGeometry(1, 1, 0.93, 48, 1, true);
+  const reels = Array.from({ length: REELS }, (_, i) => {
+    const c = new T.CylinderGeometry(1, 1, 0.93 * PITCH, 48, 1, true);
     c.rotateZ(PI / 2);
     const u = c.attributes.uv;
     for (let k = 0; k < u.count; k++) {
@@ -465,9 +469,9 @@ function machine(w, g) {
         b = u.getY(k);
       u.setXY(k, (i * 128 + 4 + (1 - b) * 120) / 2048, 1 - (1024 + (1 - a) * 1023) / 2048);
     }
-    as(c, '#fff', 0.42, i < 3 ? PRINT : i === 3 ? REEL : REEL2);
+    as(c, '#fff', 0.42, !LATE.includes(i) ? PRINT : i === LATE[0] ? REEL : REEL2);
     const o = mesh(c, M, { cast: false });
-    o.position.set(-2 + i, 1.95, -0.98);
+    o.position.set(-2.5 + (i + 0.5) * PITCH, 1.95, -0.98);
     F.add(o);
     return o;
   });
@@ -595,9 +599,8 @@ export class Studio {
     group.add(this.sparks.mesh);
     this.smoke = new Sparks(w, 120, { glow: false, gravity: 3, drag: 2.4, soft: 0.95 });
     group.add(this.smoke.mesh);
-    this.tiles = [0, 1, 2, 3, 4].map((i) => {
-      const c = 'CATER'[i],
-        b = box(0.86, 0.24, 0.86, 0.07, 2);
+    this.tiles = tiles.map(({ letter: c, i }) => {
+      const b = box(0.86, 0.24, 0.86, 0.07, 2);
       as(b, i % 3 === 2 ? '#e2ad3a' : '#f4eedc', 0.22);
       const t = new T.PlaneGeometry(0.72, 0.72);
       t.rotateX(-PI / 2);
@@ -613,10 +616,11 @@ export class Studio {
       const id = bodies.add(BOX, [0.43, 0.12, 0.43], X, -5, 0, { state: REST, bounce: 0.25, grip: 0.45 });
       return { o, id, on: false };
     });
-    this.stop = [true, true, true, false, false];
-    this.ang = [0, 0, 0, 0, 0].map((_, i) => (i < 3 ? 0 : i * 1.7));
-    this.vel = [0, 0, 0, 13, 15.5];
-    this.due = [0, 0];
+    // one of each for every reel: whether it stands still, how far round it is, how fast it turns, and when it stops
+    this.stop = this.reels.map((_, i) => !LATE.includes(i));
+    this.ang = this.stop.map((on, i) => (on ? 0 : i * 1.7));
+    this.vel = this.stop.map((on, i) => (on ? 0 : SPEED(i)));
+    this.due = this.stop.map(() => 0);
     this.fuse = -1;
     this.dark = 0;
     this.boom = 0;
@@ -625,7 +629,7 @@ export class Studio {
     this.pull = 0;
     this.aimReels();
     {
-      const t = write([words.studio?.line?.[1]?.replace(/[^A-Za-z .]/g, '') || 'CATER'], { gap: 0.3 }),
+      const t = write([words.studio?.line?.[1]?.replace(/[^A-Za-z .]/g, '') || words.name], { gap: 0.3 }),
         k = Math.min(1.7, 20 / t.box.w),
         sc = (x, z, s, a) => {
           const c = Math.cos(a),
@@ -675,23 +679,27 @@ export class Studio {
     this.reels.forEach((o, i) => {
       o.rotation.x = this.ang[i] + this.zero;
     });
-    U.uSpin.value.set(Math.abs(this.vel[3]) * 0.0052, Math.abs(this.vel[4]) * 0.0052);
+    const [a, b = a] = LATE;
+    U.uSpin.value.set(Math.abs(this.vel[a] ?? 0) * 0.0052, Math.abs(this.vel[b] ?? 0) * 0.0052);
   }
   zero = -PI / 8;
+  get done() {
+    return this.stop.every(Boolean);
+  }
+  // every reel that still turns stops, one after the other. At rest they stop at once
+  halts(first, each) {
+    LATE.forEach((i, k) => (this.w.still ? this.halt(i) : (this.due[i] = first + k * each)));
+  }
   wait() {
-    if (this.due[0] || this.due[1]) return;
-    if (this.stop[3] && this.stop[4]) {
+    if (!LATE.length || this.due.some(Boolean)) return;
+    if (this.done) {
       this.reset();
       return;
     }
     this.pull = 1;
-    this.due = [1.1, 2.3];
     this.w.click?.('lever');
-    this.say('Two reels still turning.');
-    if (this.w.still) {
-      this.halt(3);
-      this.halt(4);
-    }
+    this.say('The last reels are still turning.');
+    this.halts(1.1, 1.2);
   }
   halt(i) {
     this.stop[i] = true;
@@ -699,19 +707,20 @@ export class Studio {
     this.ang[i] = 0;
     this.w.click?.('stop');
     this.kickback = 0.12;
-    if (this.stop[3] && this.stop[4]) this.pay('CATER');
+    if (this.done) this.pay(after);
   }
   take() {
-    if (this.busy) return;
-    if (this.stop[3]) return this.pay('CATER');
+    if (this.busy || !after) return;
+    if (this.done) return this.pay(after);
     this.pull = 1;
-    this.pay('CAT');
+    this.pay(before);
   }
   reset() {
-    this.stop[3] = this.stop[4] = false;
-    this.vel[3] = 13;
-    this.vel[4] = 15.5;
-    this.due = [0, 0];
+    for (const i of LATE) {
+      this.stop[i] = false;
+      this.vel[i] = SPEED(i);
+      this.due[i] = 0;
+    }
     this.clear();
     this.say('');
   }
@@ -728,13 +737,13 @@ export class Studio {
     this.busy = true;
     this.jump = 1;
     [...s].forEach((c, i) => this.queue.push([0.25 + i * 0.22, i, s.length]));
-    this.say(s === 'CAT' ? 'You took CAT.' : 'You waited. CATER.');
+    this.say(s === before ? `You took ${s}.` : `You waited. ${s}.`);
     if (this.w.still) for (const q of this.queue) q[0] = 0;
   }
   drop(i, n) {
     const t = this.tiles[i],
       m = this.mach,
-      k = m.scale.x,
+      k = m.scale.x * Math.min(1, 5 / n),
       p = V(-1.3 + (i * 2.6) / Math.max(1, n - 1), 1.05, 1.0).applyMatrix4(m.matrixWorld),
       B = this.B;
     t.on = t.o.visible = true;
@@ -808,13 +817,7 @@ export class Studio {
         q,
       );
     }
-    if (!this.stop[3]) {
-      this.due = w.still ? [0, 0] : [0.7, 1.3];
-      if (w.still) {
-        this.halt(3);
-        this.halt(4);
-      }
-    }
+    if (!this.done) this.halts(0.7, 0.6);
     this.say('The lamp is out. Look what was on the table all along.');
     b.lit = 0;
     if (!w.still) {
@@ -884,17 +887,17 @@ export class Studio {
           );
         }
     }
-    for (const i of [3, 4]) {
+    for (const i of LATE) {
       if (this.stop[i]) {
         this.ang[i] = this.kickback * Math.sin(this.kickback * 90) * 0.5;
       } else {
         this.ang[i] += still ? 0 : dt * this.vel[i];
-        const d = this.due[i - 3];
+        const d = this.due[i];
         if (d > 0) {
-          this.due[i - 3] = d - dt;
+          this.due[i] = d - dt;
           if (d < 0.5) this.vel[i] = mix(this.vel[i], 4, Math.min(1, dt * 5));
           if (d - dt <= 0) {
-            this.due[i - 3] = 0;
+            this.due[i] = 0;
             this.halt(i);
           }
         }

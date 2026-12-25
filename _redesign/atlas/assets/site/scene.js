@@ -6,6 +6,7 @@ import { Pen, rivers, roads, town, engrave, soft, LINE_V, LINE_F } from './atlas
 import { calmGround, CALM_V, CALM_F } from './atlas/calm.js';
 import { stamps, letterSoft, CELL, STAMP_V, STAMP_F } from './atlas/stamps.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
+import { before, mixed, read, tiles as LETTERS } from './words.js';
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -78,8 +79,8 @@ const s = {
   brokeTo: 0,
   heal: 0,
   booms: 0,
-  up: [1, 1, 1, 0, 0],
-  upTo: [1, 1, 1, 0, 0],
+  up: LETTERS.map((l) => +!l.late), // which letter islands are out of the water
+  upTo: LETTERS.map((l) => +!l.late),
   tiles: null,
   spell: 0,
   rising: 0,
@@ -121,6 +122,7 @@ function lay() {
     n.sheet = L.sheet;
   }
   L = n;
+  if (fresh) row(L.P);
   root.classList.toggle('narrow', n.small);
   for (const e of $$('.map [data-at]')) {
     const p = L.L[e.dataset.at];
@@ -296,11 +298,16 @@ function eye() {
   return { x: s.cx, y: s.cy - o * z, z: z / scale };
 }
 const drawn = () => {
-  const b = new Float32Array(20),
-    r = new Float32Array(10);
+  const b = new Float32Array(4 * Math.max(1, LETTERS.length)),
+    r = new Float32Array(b.length / 2);
   tiles().forEach((t, i) => {
     b.set(
-      [t.x, t.y - Math.sin(Math.min(1, t.p) * Math.PI) * L.P.half * 0.9 * t.hop, L.P.half, i < 3 ? 1 : 2],
+      [
+        t.x,
+        t.y - Math.sin(Math.min(1, t.p) * Math.PI) * L.P.half * 0.9 * t.hop,
+        L.P.half,
+        LETTERS[i].late ? 2 : 1,
+      ],
       i * 4,
     );
     const a = t.a + Math.sin(Math.min(1, t.p) * TAU) * 0.12 * t.hop;
@@ -332,19 +339,27 @@ const drawn = () => {
     uFloe: L.P.floe,
   };
 };
-const LETTERS = 'CATER',
-  WORDS = ['CAT', 'CATER', 'CRATE', 'REACT', 'TRACE', 'CARET'],
-  TILT = [-0.05, 0.04, -0.03, 0.06, -0.05]; // the five islands, and the words they can make
+// the letter islands, and the orders they come in: the short word, the long one, then mixed up
+const ORDERS = [LETTERS.slice(0, before.length).map((l) => l.i), ...[0, 1, 2, 3].map(mixed)],
+  TILT = [-0.05, 0.04, -0.03, 0.06];
+// the plan has five places in a row. Five letters fill them; more of them stand closer and are smaller
+function row(P) {
+  const n = LETTERS.length,
+    few = Math.min(1, 5 / Math.max(1, n)),
+    [a, , mid, , b] = P.slots,
+    wave = P.slots.map((p) => p[1]);
+  P.half *= few;
+  P.slots = LETTERS.map(({ i }) => [mid[0] + (i - (n - 1) / 2) * ((b[0] - a[0]) / 4) * few, wave[i % 5]]);
+}
 const slot = (i) => {
-  const w = WORDS[s.spell],
-    k = w.indexOf(LETTERS[i]);
+  const k = ORDERS[s.spell].indexOf(i);
   return k < 0 ? i : k;
 };
 const tiles = () => {
   if (!s.tiles || s.tiles.of !== L.P.slots) {
-    s.tiles = [...LETTERS].map((_, i) => {
+    s.tiles = LETTERS.map(({ i }) => {
       const [x, y] = L.P.slots[slot(i)];
-      return { x, y, x0: x, y0: y, x1: x, y1: y, a: TILT[i], p: 1, hop: 0 };
+      return { x, y, x0: x, y0: y, x1: x, y1: y, a: TILT[i % 4], p: 1, hop: 0 };
     });
     s.tiles.of = L.P.slots;
   }
@@ -353,7 +368,7 @@ const tiles = () => {
 function respell(k) {
   tiles();
   s.spell = k;
-  [...LETTERS].forEach((c, i) => {
+  LETTERS.forEach(({ i }) => {
     const t = s.tiles[i],
       [x, y] = L.P.slots[slot(i)];
     t.x0 = t.x;
@@ -362,7 +377,7 @@ function respell(k) {
     t.y1 = y;
     t.p = calm ? 1 : -i * 0.14;
     t.hop = Math.hypot(x - t.x, y - t.y) > 4 ? 1 : 0;
-    s.upTo[i] = WORDS[k].includes(c) ? 1 : 0;
+    s.upTo[i] = ORDERS[k].includes(i) ? 1 : 0;
     if (calm) {
       t.x = x;
       t.y = y;
@@ -374,7 +389,7 @@ function respell(k) {
 const sheetOf = () => {
   const l = L.P.slots,
     h = L.P.half * 2.6;
-  return [l[0][0] - h, l[0][1] - h, l[4][0] + h, l[4][1] + h];
+  return l.length ? [l[0][0] - h, l[0][1] - h, l.at(-1)[0] + h, l.at(-1)[1] + h] : [0, 0, 0, 0];
 };
 function press(box, heights = true) {
   // make the picture of the land again, all of it or only a box
@@ -1053,8 +1068,8 @@ function boom() {
   const n = s.booms,
     [x, y, R] = L.P.vol,
     kind = (n - 1 + seed) % 6,
-    was = WORDS[s.spell],
-    next = (s.spell + 1) % WORDS.length;
+    was = read(ORDERS[s.spell]),
+    next = (s.spell + 1) % ORDERS.length;
   s.brokeTo = 1;
   s.flash = calm ? 0 : 0.75;
   s.shake = calm ? 0 : 1;
@@ -1091,7 +1106,8 @@ function boom() {
     all = true;
   }
   snd?.boom();
-  say(`${was} is ${WORDS[next]} now, and there is a new island ${LEFT[kind]}.${extra}`);
+  const turned = was ? `${was} is ${read(ORDERS[next])} now, and there` : 'There';
+  say(`${turned} is a new island ${LEFT[kind]}.${extra}`);
 }
 const seed = pin !== null ? 0 : Math.floor(Math.random() * 6);
 let snd = null;

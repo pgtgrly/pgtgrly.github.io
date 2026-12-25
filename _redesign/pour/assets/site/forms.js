@@ -1,6 +1,7 @@
 // What is hidden. Each stop has a word cut from thick letters and something standing under it, written as distances.
 // Nothing here is ever drawn: the liquid finds it.
 import { write, ink } from './kit/strokes.js';
+import { before, after } from './words.js';
 const G = `uniform vec4 uFl;
 float ro(vec3 q,vec3 b,float r){q=abs(q)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 d=b-a;p-=a;return length(p-d*clamp(dot(p,d)/dot(d,d),0.,1.))-r;}
@@ -280,7 +281,9 @@ export function letters(k, F) {
     put(s, w.x, w.y, Math.min(w.w, best), w.h, w.bold);
   }
   if (F.tiles)
-    [...'CATER'].forEach((s, i) => put(s, F.row[0] + (i - 2) * 0.43, F.row[1], 0.235, 0.265, 0.24));
+    [...(after.length > 5 ? before : after)].forEach((s, i) =>
+      put(s, F.row[0] + (i - 2) * 0.43, F.row[1], 0.235, 0.265, 0.24),
+    );
   const a = x.getImageData(0, 0, W, H).data,
     n = W * H,
     inn = new Float32Array(n),

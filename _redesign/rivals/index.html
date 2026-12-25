@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/main.js"><link rel="modulepreload" href="/assets/site/cat.js"><link rel="modulepreload" href="/assets/site/hero.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#studio">Skip to the words</a>
 <header class="stage hero">
   <canvas aria-hidden="true"></canvas>
@@ -44,7 +45,7 @@ layout: null
   <section class="stage end" id="find" aria-labelledby="h-find">
     <canvas aria-hidden="true"></canvas>
     <h2 class="flip" id="h-find">Find me</h2>
-    <ul class="flip ways">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <ul class="flip ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
     <div class="room"></div>
   </section>
 </main>

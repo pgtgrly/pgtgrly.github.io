@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/ink.js"><link rel="modulepreload" href="/assets/site/water.js"><link rel="modulepreload" href="/assets/site/paint.js"><link rel="modulepreload" href="/assets/site/pictures.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#words">Skip to the words</a>
 <canvas class="water" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -36,7 +37,7 @@ layout: null
   </section>
   <section class="s-end" aria-labelledby="h-end">
     <h2 id="h-end" data-brush="1">Find me here</h2>
-    <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}" data-brush="1">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.things.resume }}" data-brush="1">{{ site.data.things.say.resume }}</a></li></ul>
+    <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}" data-brush="1">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.things.resume }}" data-brush="1">{{ site.data.things.say.resume }}</a></li></ul>
     <div class="desk"><p class="aside">The rest of this sheet is yours. Pick an ink and paint.</p><p class="row inks"><button type="button" data-ink="0">Black</button> <button type="button" data-ink="1">Indigo</button> <button type="button" data-ink="2">Vermilion</button> <button type="button" data-ink="3">Gold</button></p><p class="row"><button type="button" data-do="fresh">Wash it off</button> <button type="button" data-do="keep">Keep this print</button></p></div>
   </section>
 </main>

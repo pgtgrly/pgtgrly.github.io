@@ -1,12 +1,12 @@
 // The square and its day. Scrolling is what time does; your pointer is a mirror.
-import words from './words.js';
+import words, { before, after } from './words.js';
 import { M, add, sub, unit, dot, clamp, mix, smooth, len, lerp } from './gl.js';
 import { Make } from './make.js';
 import { Draw } from './draw.js';
 import { setts, settMap } from './ground.js';
 import { Leaves, leafShape } from './tree.js';
 import { square, sill, FRAME, SILL } from './square.js';
-import { Cast } from './cast.js';
+import { Cast, letterAt } from './cast.js';
 import { Print } from './print.js';
 import { loaded } from './faces.js';
 import { lane, hour, rim, leanN, leanE } from './light.js';
@@ -430,9 +430,9 @@ function clouds(dt) {
         away(2, 0.22, 0.42);
     C[0] = rim(draw, key, [13, 2.4, z], n, 0);
   } else C[0] = [0, 0, 0, 0];
-  // over the letter cart: its edge stops just after CAT, until you wait
+  // over the letter cart: its edge stops just after the short word, until you wait
   if (u > 0.5 && u < 1.5) {
-    const p = M.point(cast.cart, [0.33 + 2.5 * 0.385, 1.24, -0.03]),
+    const p = M.point(cast.cart, [letterAt(before.length - 0.5), 1.24, -0.03]),
       n = leanE(key, tall ? 0 : -0.35),
       e = cast.edge,
       z = p[2] - e * 5.2 + (still ? 0 : 0.025 * Math.sin(t * 0.9)) - away(1);
@@ -648,15 +648,16 @@ press('[data-fuse]', () => {
   dirty = true;
 });
 press('[data-take]', () => {
-  cast.tookN = cast.edge > 0.8 ? 5 : 3;
+  const word = cast.edge > 0.8 ? after : before;
+  cast.tookN = word.length;
   cast.took = still ? 1.2 : 2.6;
-  say(cast.tookN === 5 ? 'CATER' : 'CAT');
+  say(word);
   dirty = true;
 });
 press('[data-wait]', () => {
   cast.wait = 11;
   if (still) cast.edge = 1;
-  say('The cloud moves on, and it says CATER.');
+  say(`The cloud moves on, and it says ${after}.`);
   dirty = true;
 });
 $('.world').addEventListener('click', (e) => {

@@ -534,7 +534,7 @@ html:not(.js) .ports li {
   color: #0f1a4a;
   font: 700 2.4rem/1 var(--head);
 }
-.five b:nth-child(n + 4) {
+.five .late {
   background: #fff;
 }
 

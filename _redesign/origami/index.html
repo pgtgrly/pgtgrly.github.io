@@ -10,6 +10,7 @@ layout: null
 {% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
 </head>
 <body class="front">
+{% include exits.html %}
 <a class="skip" href="#job">Skip to the words</a>
 <canvas class="table" aria-hidden="true"></canvas>
 <header class="act a0" id="top"><div class="still">
@@ -27,7 +28,7 @@ layout: null
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">{{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></div></section>
 </main>
-<footer class="act a6" id="end"><div class="still"><div class="flat">{% include pattern.svg %}</div><div class="say"><p class="big aside">Still one sheet. Every fold is still in it.</p><p class="live aside">Pull a corner to fold it again, or turn it over to see them all.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="go live"><button type="button" data-act="over">Turn it over</button><button type="button" data-act="open" hidden>Unfold it</button><a href="#top">Back to the start</a></p></div></div></footer>
+<footer class="act a6" id="end"><div class="still"><div class="flat">{% include pattern.svg %}</div><div class="say"><p class="big aside">Still one sheet. Every fold is still in it.</p><p class="live aside">Pull a corner to fold it again, or turn it over to see them all.</p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="go live"><button type="button" data-act="over">Turn it over</button><button type="button" data-act="open" hidden>Unfold it</button><a href="#top">Back to the start</a></p></div></div></footer>
 <script type="module" src="/assets/site/origami.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

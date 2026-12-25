@@ -3,6 +3,7 @@ import { rng, clamp, smooth, mix, TAU } from './pen.js';
 import { Stone, castle, gate, mill, bridge, works, desk, shelf } from './places.js';
 import { PLANTS } from './plants.js';
 import { notes } from './margin.js';
+import { before, tiles } from './words.js';
 const { sin, cos, abs, floor, min, PI } = Math,
   fr = (x) => x - floor(x);
 export const WAY = [0, 10, 20, 30, 40, 52],
@@ -630,11 +631,13 @@ function building(G, S) {
 }
 
 // The studio. Three letters are painted; two have only been ruled, and are waiting for gold
+// where each letter hangs: five at full size, or more of them smaller
+const FEW = Math.min(1, 5 / Math.max(1, tiles.length));
 export const bay = (L, i) => ({
-  x: L.room.x + (i - 2) * 168 * L.room.k,
+  x: L.room.x + (i - (tiles.length - 1) / 2) * 168 * FEW * L.room.k,
   y: (L.tall ? 176 : 112) * L.room.k,
   s: L.room.s - 0.012,
-  k: L.room.k * 0.9,
+  k: L.room.k * 0.9 * FEW,
 });
 function scriptorium(G, S) {
   const { L, t } = G,
@@ -642,17 +645,16 @@ function scriptorium(G, S) {
     tall = L.tall,
     scare = S.scare || 0,
     joy = S.joy || 0;
-  [...'CATER'].forEach((c, i) => {
+  tiles.forEach(({ letter: c, i, late: wait }) => {
     const q = bay(L, i),
-      wait = i > 2,
       sw = 0.02 * sin(t * 1.1 + i) + (S.jolt || 0) * 0.1 * sin(t * 31 + i),
       o = { rot: sw, py: 1 };
     q.y += 130 * q.k;
     G.put('rope', q.x - 30 * q.k, q.y - 6 * q.k, q.s + 0.004, k * 0.3, { py: 0 });
     G.put('rope', q.x + 30 * q.k, q.y - 6 * q.k, q.s + 0.004, k * 0.3, { py: 0 });
     G.put((wait ? 'rule' : 'tile') + c, q.x, q.y, q.s, q.k, o);
-    if (wait && S.gilt[i - 3] > 0)
-      G.put('tile' + c, q.x, q.y, q.s - 0.001, q.k, { ...o, a: clamp(S.gilt[i - 3]) });
+    if (wait && S.gilt[i - before.length] > 0)
+      G.put('tile' + c, q.x, q.y, q.s - 0.001, q.k, { ...o, a: clamp(S.gilt[i - before.length]) });
   });
   // three of them are at the wall: one paints, one holds the paint, one measures, for ever
   const P = (kind, dx, h, o, ds = -0.1) =>

@@ -841,3 +841,8 @@
   height: clamp(150px, 28vw, 480px);
   background: #0f0d0c url('/assets/site/og.jpg') 50% 36% / cover;
 }
+
+/* the notes: see .aside in base.css */
+.hint {
+  --aside-gap: 0;
+}

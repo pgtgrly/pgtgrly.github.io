@@ -1,6 +1,7 @@
 // Small engravings for the sea and the ice: a compass, a ship, a whale, a lighthouse and Fizz. Ink on white; the white disappears when it is printed.
 import { TAU } from '../kit/shape.js';
 import { ink, write } from '../kit/strokes.js';
+import { tiles } from '../words.js';
 export const CELL = {
   rose: [0, 0, 512],
   ship: [512, 0, 256],
@@ -342,17 +343,17 @@ export function stamps() {
   });
   return cv;
 }
-// the five letters, soft at the edge so the ground can rise along them
+// the letters, soft at the edge so the ground can rise along them
 export function letterSoft() {
   const c = document.createElement('canvas');
-  c.width = 640;
+  c.width = 128 * Math.max(1, tiles.length);
   c.height = 128;
   const x = c.getContext('2d');
   x.fillStyle = '#000';
-  x.fillRect(0, 0, 640, 128);
+  x.fillRect(0, 0, c.width, 128);
   x.lineCap = x.lineJoin = 'round';
   x.globalCompositeOperation = 'lighten';
-  [...'CATER'].forEach((ch, i) => {
+  tiles.forEach(({ letter: ch, i }) => {
     const t = write([ch], { height: 60 });
     for (let w = 26; w >= 10; w -= 1) {
       x.strokeStyle = `rgb(${Math.round(((26 - w) / 16) * 255)} 0 0)`;

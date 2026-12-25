@@ -10,6 +10,7 @@ layout: null
 {% assign mods = "board,art,hall,film,sound,eye,kit/shape,kit/strokes" | split: "," %}{% for m in mods %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#below">Skip to the words</a>
 <canvas class="wall" aria-hidden="true"></canvas>
 <header class="page name on" data-page="name"><div class="board">

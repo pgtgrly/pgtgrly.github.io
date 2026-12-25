@@ -8,6 +8,7 @@ layout: null
 {% include site-head.html %}{% include person.html %}
 </head>
 <body class="theatre" id="top">
+{% include exits.html %}
 <a class="skip" href="#show">Skip to the words</a>
 <canvas class="cloth" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-drum hidden>Turn on the drums</button></nav>
@@ -29,7 +30,7 @@ layout: null
     <div class="board"><h2 id="h-b">Writing</h2><ul class="list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
   </section>
   <section class="act wide last" data-act="bow" aria-labelledby="h-e">
-    <div class="board"><h2 id="h-e">That’s everyone</h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p><a href="#top">Start the play again</a></p><p class="aside moves">Hold anywhere to blow out the lamp.</p></div>
+    <div class="board"><h2 id="h-e">That’s everyone</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p><a href="#top">Start the play again</a></p><p class="aside moves">Hold anywhere to blow out the lamp.</p></div>
   </section>
 </main>
 <script type="module" src="/assets/site/play.js"></script>

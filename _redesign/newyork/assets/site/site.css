@@ -461,3 +461,11 @@ html {
 html:has(.inner) {
   background: #efe7d5;
 }
+
+/* the notes: see .aside in base.css */
+.lit .hint {
+  --aside-gap: 0;
+  --aside-pad-x: 1rem;
+  --aside-pad-y: 0.5rem;
+  --aside-w: calc(100vw - 2rem);
+}

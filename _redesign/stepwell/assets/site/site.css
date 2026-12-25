@@ -58,7 +58,7 @@ html {
 }
 /* a shade is a shape laid over the picture that multiplies it, so the stone still shows in it */
 .front .top::before,
-.hint::before,
+.hint::after,
 .front .log::before,
 .front main::before,
 .front .end::before {
@@ -114,16 +114,11 @@ html {
   position: absolute;
   left: 50%;
   top: calc(100svh - 4.4rem);
-  height: 4.4rem;
   transform: translateX(-50%);
-  width: min(38rem, 100vw);
-  display: grid;
-  place-content: end center;
-  padding: 0 5rem 0.95rem;
-  text-align: center;
-  text-wrap: balance;
+  min-width: 22rem;
+  padding: 1.2rem 5rem 0.95rem;
 }
-.hint::before {
+.hint::after {
   opacity: 0.88;
   clip-path: polygon(
     0 100%,
@@ -282,10 +277,9 @@ html {
 }
 @media (max-height: 30rem) {
   .hint {
-    top: calc(100svh - 2.9rem);
-    height: 2.9rem;
-    padding-bottom: 0.5rem;
-    line-height: 1.2;
+    top: calc(100svh - 3.2rem);
+    padding-block: 0.7rem 0.5rem;
+    --aside-pad-y: 0.7rem;
   }
   .front .log {
     display: none !important;
@@ -320,10 +314,6 @@ html {
       calc(100% - 2.4rem) 100%,
       0 100%
     );
-  }
-  .hint {
-    padding-inline: 18%;
-    width: 100vw;
   }
   /* on a narrow screen the shade is a landing you pass, with stairs above and below it */
   .front main::before,
@@ -519,4 +509,21 @@ html:not(.js) .hero {
 }
 .year {
   color: var(--oxide);
+}
+
+/* the notes: see .aside in base.css */
+.hint {
+  --aside-gap: 0;
+  --aside-w: 100vw;
+  --aside-pad-x: 5rem;
+  --aside-pad-y: 1.2rem;
+  --aside-mark: #ffc46b;
+}
+@media (max-width: 48rem) {
+  .hint {
+    top: calc(100svh - 5rem);
+    width: 100vw;
+    padding-right: 4.2rem;
+    --aside-pad-x: 4.2rem;
+  }
 }

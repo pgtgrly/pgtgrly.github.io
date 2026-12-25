@@ -1,24 +1,27 @@
 <script>
-/* Which design you get. A new visit gets one you haven't seen; the next pages of the same visit keep it. ?look=name asks for one. */
+/* Which design you get. A new visit gets one you haven't seen; the next pages of the same visit keep it, and so does a choice someone made themselves.
+   ?look=name asks for one, ?look=another for any other. 'plain' is the page with the words alone. */
 (function (d, all, here, home, page) {
   var root = d.documentElement, now = Date.now(), keep = {}, n, q = (/[?&]look=([\w-]+)/.exec(location.search) || [])[1], has = function (x) { return all.indexOf(x) > -1; };
   try { keep = JSON.parse(localStorage.getItem('looks')) || {}; } catch (e) {}
   var seen = (keep.seen || []).filter(has);
-  if (here) n = here; else if (has(q)) n = q; else if (has(keep.now) && now - keep.at < 18e5) n = keep.now;
+  if (here) n = here; else if (q === 'plain' || has(q)) n = q; else if (q !== 'another' && (keep.now === 'plain' || has(keep.now)) && now - keep.at < 18e5) n = keep.now;
   else {
     var left = all.filter(function (x) { return seen.indexOf(x) < 0; });
     if (!left.length) { seen = seen.slice(-1); left = all.filter(function (x) { return x !== seen[0]; }); }
     n = left[Math.floor(Math.random() * left.length)] || all[0];
   }
-  seen = seen.filter(function (x) { return x !== n; }); seen.push(n);
+  if (n !== 'plain') { seen = seen.filter(function (x) { return x !== n; }); seen.push(n); }
   try { localStorage.setItem('looks', JSON.stringify({ now: n, at: now, seen: seen })); } catch (e) {}
   root.dataset.look = n;
+  if (here === 'plain') return;
   if (here) { if (d.referrer.split(/[?#]/)[0] === location.origin + '/') history.replaceState(history.state, '', '/' + location.search + location.hash); return; }
   if (home) {
-    if (/bot|crawl|spider|slurp|preview|facebookexternalhit|inspectiontool|googleother/i.test(navigator.userAgent)) return d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">'); // search engines and link previews get the same words here, on the front page itself, so there is one page to rank
+    if (/bot|crawl|spider|slurp|preview|facebookexternalhit|inspectiontool|googleother|(chatgpt|claude|perplexity|mistralai)-user|externalagent/i.test(navigator.userAgent)) return d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">'); // search engines, AI search and link previews get the same words here, on the front page itself, so there is one page to rank
     try { sessionStorage.setItem('from', d.referrer); } catch (e) {} // this page is only passed through, so where the visitor came from is handed on
-    root.style.visibility = 'hidden'; setTimeout(function () { root.style.visibility = ''; }, 4000); location.replace('/looks/' + n + '/' + location.search + location.hash); return;
+    root.style.visibility = 'hidden'; setTimeout(function () { root.style.visibility = ''; }, 4000); location.replace((n === 'plain' ? '/plain/' : '/looks/' + n + '/') + location.search.replace(/([?&])look=(another|plain)&?/, '$1').replace(/[?&]$/, '') + location.hash); return;
   }
+  if (n === 'plain') { window.putLook = function () {}; return d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">'); }
   // a blog page: the design's colours, and the picture it puts at the top and the end
   window.putLook = function (i) {
     var s = window.LOOK && LOOK.parts[page.kind][i]; if (!s) return;
@@ -32,5 +35,5 @@
     addEventListener('error', function (e) { if (up && c && /\/looks\//.test(e.filename || (e.target && e.target.src))) root.classList.remove(c); }, true); addEventListener('load', function () { up = 0; });
   };
   d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/' + n + '/site.css"><script src="/looks/' + n + '/blog-pages.js"><\/script><script>dressLook()<\/script>');
-})(document, {{ site.data.looks | jsonify }}, {{ page.look.name | jsonify }}, {% if page.url == '/' or page.url == '/index.html' %}1{% else %}0{% endif %}, { kind: {% if page.layout == 'post' %}'post'{% elsif page.url == '/blog/' %}'blog'{% else %}'lost'{% endif %}, says: [/*ASKS*/] });
+})(document, {{ site.data.looks | jsonify }}, {% if page.plain %}"plain"{% else %}{{ page.look.name | jsonify }}{% endif %}, {% if page.url == '/' or page.url == '/index.html' %}1{% else %}0{% endif %}, { kind: {% if page.layout == 'post' %}'post'{% elsif page.url == '/blog/' %}'blog'{% else %}'lost'{% endif %}, says: [/*ASKS*/] });
 </script>

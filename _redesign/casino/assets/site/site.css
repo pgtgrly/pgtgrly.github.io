@@ -8,7 +8,7 @@
   --focus: #ffd27a;
   --code-bg: #071710;
   --code-ink: #efe2c6;
-  --body: 'Croupier', 'Bookman Old Style', 'URW Bookman', Rockwell, Georgia, serif;
+  --body: 'Libre Bodoni', Georgia, serif;
   --head: var(--body);
   --head-w: 700;
   --red: #8e1b1e;
@@ -584,5 +584,15 @@ html:not(.lit) .ways a {
 @media (prefers-reduced-motion: reduce) {
   .pile {
     transition: none;
+  }
+}
+
+/* the notes: see .aside in base.css */
+.print[data-print='bio'] {
+  --aside-side: auto;
+}
+@media (max-width: 48rem) {
+  .print[data-print='bio'] {
+    --aside-w: 15em;
   }
 }

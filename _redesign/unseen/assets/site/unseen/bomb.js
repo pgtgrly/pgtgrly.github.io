@@ -14,7 +14,7 @@ const MARK = [
     'M48.8 8.1L48.8 12.4L52.5 10.2Q53.2 9.9 53.9 10.1Q54.6 10.3 55 10.9Q55.3 11.5 55.1 12.3Q55 13 54.3 13.4L50.6 15.5L54.3 17.6Q55 18 55.1 18.7Q55.3 19.5 55 20.1Q54.6 20.7 53.9 20.9Q53.2 21.1 52.5 20.8L48.8 18.6L48.8 22.9Q48.8 23.6 48.3 24.2Q47.7 24.7 47 24.7Q46.3 24.7 45.7 24.2Q45.2 23.6 45.2 22.9L45.2 18.6L41.5 20.8Q40.8 21.1 40.1 20.9Q39.4 20.7 39 20.1Q38.7 19.5 38.9 18.7Q39 18 39.7 17.6L43.4 15.5L39.7 13.4Q39 13 38.9 12.3Q38.7 11.5 39 10.9Q39.4 10.3 40.1 10.1Q40.8 9.9 41.5 10.2L45.2 12.4L45.2 8.1Q45.2 7.4 45.7 6.8Q46.3 6.3 47 6.3Q47.7 6.3 48.3 6.8Q48.8 7.4 48.8 8.1Z',
   );
 export const HOLD = 14; // seconds the rings move
-export function bomb(section, says) {
+export function bomb(section, spelt) {
   let at = -1,
     turn = 0,
     proof = 0,
@@ -103,13 +103,13 @@ export function bomb(section, says) {
         x.restore();
         x.stroke();
       }
-      // C A T are printed. E and R are only the corners of tiles that nobody drew.
-      const n = 5,
+      // The short word is printed. The letters that come later are only the corners of tiles that nobody drew.
+      const n = Math.max(5, spelt.length),
         S = Math.min(tiles[2] / (n * 1.5 - 0.5), tiles[3]),
         g = S * 1.5,
         ox = tiles[0] + (p.slim ? (tiles[2] - g * n + S * 0.5) / 2 : 0),
         oy = tiles[1] + (tiles[3] - S) / 2;
-      [...says].forEach((c, i) => {
+      spelt.forEach(({ letter: c, i, late }) => {
         const X = ox + i * g,
           Y = oy,
           T = write([c], { height: 1 }),
@@ -119,7 +119,7 @@ export function bomb(section, says) {
           x.strokeStyle = col;
           letters(x, T, X + S / 2, Y + S / 2, h, h, fat);
         };
-        if (i < 3) {
+        if (!late) {
           x.fillStyle = IVORY;
           x.beginPath();
           x.rect(X, Y, S, S);

@@ -1,4 +1,6 @@
 // What the wood is made of. Each kind of thing says where its points are and what light does on it; the light itself is in light.js.
+import { tiles } from './words.js';
+export const COLS = Math.max(1, tiles.length); // the letters on the stones, side by side in one picture
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;
 #define TAU 6.28318531
@@ -108,7 +110,7 @@ Mat look() { Mat m; float k = vI.y; vec2 p = vS.xy; m.n = normalize(vN); m.tr = 
   else if (k == 5.) { float r = p.y; vec4 a = ns(vec2(p.x * .5 + vI.x, r * .4)); vec3 c = mix(vec3(.42, .225, .095), vec3(.17, .070, .026), smoothstep(.75, .0, r) * .75 + .25 * a.r); c = mix(c, vec3(.60, .42, .24), smoothstep(.80, 1., r) * .7); m.al = c; m.tr = c * vec3(1., .55, .2) * .35; m.ro = .24; m.sp = 1.1; }
   else if (k == 6.) { vec4 a = ns(vec2(p.x * 2., p.y * .3)); m.al = mix(vec3(.55, .45, .33), vec3(.27, .15, .07), vS.z) * (.75 + .5 * a.r); m.tr = m.al * vec3(.9, .55, .3) * .4; m.sp = .4; }
   else if (k == 7.) { vec4 a = ns(p * vec2(2., 1.2)), b = ns(p * vec2(7., 4.)); m.al = mix(vec3(.010, .010, .011), vec3(.044, .038, .034), smoothstep(.45, .9, a.r) * .35 + .22 * smoothstep(.55, .75, b.b)); m.n = normalize(m.n + (vec3(b.r, a.b, b.a) - .5) * .30); m.ro = .34; m.sp = 1.; if (vS.z > .05) { float cd = cr(p) + .010 * (b.r - .5); m.al = mix(m.al, vec3(.36, .27, .17) * (.6 + .8 * b.r), smoothstep(.040, .012, cd)); m.al = mix(m.al, vec3(.05, .02, .01), smoothstep(.006, -.012, cd)); EM = vec3(1.9, .50, .045) * smoothstep(.0, -.05, cd) * (.10 + 1.1 * smoothstep(.35, .7, a.r) * (.6 + b.b)) * .55; m.n = normalize(m.n + smoothstep(.06, .0, abs(cd - .02)) * vec3(0., .5, 0.)); } }
-  else if (k == 11.) { vec2 u = p * .5 + .5; float g = texture(uGl, vec2((vI.z + u.x) / 5., u.y)).r * step(.6, m.n.y); m.al = mix(vI.w > .5 ? vec3(.78, .43, .06) : vec3(.62, .61, .57), vec3(.006, .012, .045), g); m.ro = .3; m.sp = .9; }
+  else if (k == 11.) { vec2 u = p * .5 + .5; float g = texture(uGl, vec2((vI.z + u.x) / ${COLS}., u.y)).r * step(.6, m.n.y); m.al = mix(vI.w > .5 ? vec3(.78, .43, .06) : vec3(.62, .61, .57), vec3(.006, .012, .045), g); m.ro = .3; m.sp = .9; }
   else if (k == 9.) { vec4 a = ns(p * vec2(3., 1.4)); m.al = mix(vec3(.050, .034, .024), vec3(.20, .15, .11), a.r) * (.7 + .6 * vI.x); }
   else { m.al = vec3(vS.zw, vI.w); EM = max(m.al - 1., 0.); m.ro = .34; m.sp = .9; }
   return m; }`,

@@ -4,6 +4,7 @@ import { Air } from './air/flow.js';
 import { PLATE } from './air/lens.js';
 import * as T from './air/things.js';
 import { nameLines } from './kit/strokes.js';
+import { before, tiles } from './words.js';
 
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -71,10 +72,10 @@ function shape() {
     box[k] = [r.left, r.top + y, r.width, r.height];
   }
   const b = box.tiles,
-    s = b[2] / 5.5;
-  box.letters = [...'CATER'].map((c, i) => [
+    s = b[2] / (Math.max(5, tiles.length) * 1.1);
+  box.letters = tiles.map(({ i }) => [
     b[0] + i * s * 1.12,
-    b[1] + (b[3] - s) / 2 + [2, -3, 3, -2, 2][i] * s * 0.02,
+    b[1] + (b[3] - s) / 2 + [2, -3, 3, -2, 2][i % 5] * s * 0.02,
     s,
     s,
   ]);
@@ -86,7 +87,7 @@ function shape() {
     pics[k] = { key, t: T.load(f(w * z, h * z)) };
   };
   for (const k in PICS) put(k, PICS[k](), box[k], slim);
-  box.letters.forEach((r, i) => put('l' + i, T.letter('CATER'[i], i > 2), r));
+  tiles.forEach(({ letter, i, late }) => put('l' + i, T.letter(letter, late), box.letters[i]));
   const hs = clamp(Math.min(W, H) * (slim ? 0.54 : 0.42), 170, 520);
   hand.w = hs * 0.6;
   hand.h = hs;
@@ -168,13 +169,13 @@ function step(dt) {
   const gone = boom.t >= BANG && boom.t < 9.4;
   if (!gone) put('bomb', b, 0.82, 1);
   box.letters.forEach((r, i) => {
-    if (i < 3) return put('l' + i, r, 1, 1);
+    if (!tiles[i].late) return put('l' + i, r, 1, 1);
     const k =
       still && boom.t < 0
         ? 0
         : boom.t < 0
           ? 0
-          : smooth(BANG + 0.5 + (i - 3) * 0.35, BANG + 1.5 + (i - 3) * 0.35, boom.t) *
+          : smooth(BANG + 0.5 + (i - before.length) * 0.35, BANG + 1.5 + (i - before.length) * 0.35, boom.t) *
             (1 - smooth(10, 11, boom.t));
     if (k > 0.001) put('l' + i, [r[0], r[1] + (1 - k) * r[3] * 1.6, r[2], r[3]], k, 1);
   });

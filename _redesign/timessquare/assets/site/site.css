@@ -404,3 +404,10 @@ html:not(.js) .sound {
 html:not(.lit) .hint {
   display: none;
 }
+
+/* the notes: see .aside in base.css */
+.lit .hint {
+  --aside-gap: 0;
+  --aside-pad-x: 1.1rem;
+  --aside-pad-y: 0.6rem;
+}

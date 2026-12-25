@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/wool.js"><link rel="modulepreload" href="/assets/site/make.js"><link rel="modulepreload" href="/assets/site/toys.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to the words</a>
 <canvas class="wool" data-wool="page" aria-hidden="true"></canvas>
 <header class="part hero" data-part="0"><div class="plot">
@@ -45,7 +46,7 @@ layout: null
   <section class="part hello" data-part="5" id="hello" aria-labelledby="h5"><div class="plot">
     <h2 class="sewn" id="h5" data-chain>Hello</h2>
     <div class="put field" data-put="field"></div>
-    <p class="links">{% for l in t.links %}<a data-on="label" href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a data-on="label" href="{{ t.resume }}">{{ t.say.resume }}</a><a data-on="label" href="/blog/">{{ t.say.blog }}</a><a data-on="label" class="back" href="#top">Back to the first stitch</a></p>
+    <p class="links">{% for l in t.links %}<a data-on="label" href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a data-on="label" href="{{ t.resume }}">{{ t.say.resume }}</a><a data-on="label" href="/blog/">{{ t.say.blog }}</a>{% for w in site.data.things.ways %}<a data-on="label" href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a data-on="label" class="back" href="#top">Back to the first stitch</a></p>
   </div></section>
 </main>
 <script type="module" src="/assets/site/kit/start.js"></script>

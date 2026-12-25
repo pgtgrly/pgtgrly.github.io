@@ -5,6 +5,8 @@ import { stand } from './insects.js';
 import { PLACE, rock, pebbleMaterial } from './land.js';
 import { Ant, Near } from './ants.js';
 import { Lots } from './nest.js';
+import { write } from './kit/strokes.js';
+import { before, after } from './words.js';
 
 const Q = [0, 0, 0, 1],
   rnd = (a, b) => a + Math.random() * (b - a);
@@ -764,55 +766,7 @@ export class Trap {
 
 /* ---------- scent ---------- */
 const N = 128,
-  SPAN = 52,
-  bow = (x, y, rx, ry, a, b, n = 12) =>
-    Array.from({ length: n + 1 }, (_, i) => {
-      const t = a + ((b - a) * i) / n;
-      return [x + rx * Math.cos(t), y + ry * Math.sin(t)];
-    });
-const SUGAR = {
-  C: [bow(0.5, 0.5, 0.46, 0.5, 0.85, 5.43, 18)],
-  A: [
-    [
-      [0, 0],
-      [0.42, 1],
-      [0.84, 0],
-    ],
-    [
-      [0.17, 0.36],
-      [0.67, 0.36],
-    ],
-  ],
-  T: [
-    [
-      [0, 1],
-      [0.8, 1],
-    ],
-    [
-      [0.4, 1],
-      [0.4, 0],
-    ],
-  ],
-  E: [
-    [
-      [0.66, 1],
-      [0, 1],
-      [0, 0],
-      [0.66, 0],
-    ],
-    [
-      [0, 0.52],
-      [0.56, 0.52],
-    ],
-  ],
-  R: [
-    [[0, 0], [0, 1], [0.38, 1], ...bow(0.38, 0.73, 0.29, 0.27, 1.57, -1.57, 8), [0, 0.46]],
-    [
-      [0.36, 0.46],
-      [0.7, 0],
-    ],
-  ],
-};
+  SPAN = 52;
 export class Forage {
   constructor(land, scene, n = 190) {
     this.land = land;
@@ -878,39 +832,37 @@ export class Forage {
     const own = this.food.filter((f) => !f.word);
     if (own.length > 5) this.food.splice(this.food.indexOf(own.find((f) => !f.l.length) || own[0]), 1);
   }
-  // CAT now, or CATER if you wait: the ants eat the short word, and the long one takes its place
+  // the short word now, or the long one if you wait: the ants eat the first, and the second takes its place
   spell() {
-    const word = this.long ? 'CATER' : 'CAT',
-      h = this.long ? 5.1 : 6.8,
-      gap = 0.3 * h,
+    const word = this.long ? after : before,
+      size = write(word, { gap: 0.3 }).box.w,
+      h = Math.min(this.long ? 5.1 : 6.8, 26 / Math.max(1, size)),
+      text = write(word, { height: h, gap: 0.3 }),
       step = this.long ? 0.24 : 0.25,
-      W = (c) => SUGAR[c].flat().reduce((m, p) => Math.max(m, p[0]), 0) * h,
-      wide = [...word].reduce((a, c) => a + W(c) + gap, -gap);
-    let x0 = this.x + (this.wide ?? 3.4) - wide / 2;
-    const z0 = this.z - 4.6;
+      x0 = this.x + (this.wide ?? 3.4),
+      z0 = this.z - 4.6 - h / 2;
     this.food = this.food.filter((f) => !f.word);
     this.long = !this.long;
     this.full = 0;
     this.sent = this.blown ? this.t : -9;
     this.blown = false;
 
-    for (const c of word) {
-      const l = [],
-        w = W(c);
-      for (const s of SUGAR[c])
+    text.letters.forEach((letter, k) => {
+      const l = [];
+      for (const s of text.strokes.filter((_, i) => text.of[i] === k))
         for (let i = 1; i < s.length; i++) {
           const [ax, ay] = s[i - 1],
             [bx, by] = s[i],
-            len = Math.hypot(bx - ax, by - ay) * h,
+            len = Math.hypot(bx - ax, by - ay),
             n = Math.max(1, Math.round(len / step));
-          for (let k = 0; k < n; k++)
+          for (let j = 0; j < n; j++)
             for (const o of [-1, 0, 1]) {
-              const t = (k + rnd(0, 1)) / n,
-                nx = (-(by - ay) * h) / len,
-                nz = ((bx - ax) * h) / len;
+              const t = (j + rnd(0, 1)) / n,
+                nx = -(by - ay) / len,
+                nz = (bx - ax) / len;
               l.push([
-                x0 + (ax + (bx - ax) * t) * h + nx * o * 0.3 + rnd(-0.08, 0.08),
-                z0 - (ay + (by - ay) * t) * h + nz * -o * 0.3 + rnd(-0.08, 0.08),
+                x0 + ax + (bx - ax) * t + nx * o * 0.3 + rnd(-0.08, 0.08),
+                z0 - (ay + (by - ay) * t) + nz * -o * 0.3 + rnd(-0.08, 0.08),
                 rnd(0.24, 0.36),
                 rnd(0, 6),
                 o ? 0 : rnd(0.05, 0.14),
@@ -922,9 +874,8 @@ export class Forage {
         [l[i], l[j]] = [l[j], l[i]];
       }
       this.full += l.length;
-      this.food.push({ x: x0 + w / 2, z: z0 - h / 2, l, r: h * 0.55, word: true });
-      x0 += w + gap;
-    }
+      this.food.push({ x: x0 + letter.x, z: z0 - letter.y, l, r: h * 0.55, word: true });
+    });
   }
   // it goes off: the ants run, the sugar is thrown up, and what comes down is the other word
   bang() {

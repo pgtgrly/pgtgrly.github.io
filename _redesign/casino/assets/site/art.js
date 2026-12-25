@@ -1,7 +1,9 @@
 // The faces of the cards, drawn the way old packs were: a black line, a few flat colours, and shading made of cut lines that swell and thin.
 import { TAU, clamp } from './kit/shape.js';
 import { drawMark, BRAND } from './kit/studio.js';
-import words from './words.js';
+import words, { after } from './words.js';
+import { font as face } from './faces.js';
+const font = (size, weight = 700) => face(size, weight);
 const PI = Math.PI,
   INK = '#17161a',
   RED = '#a3201f',
@@ -9,7 +11,6 @@ const PI = Math.PI,
   BLUE = '#24477a',
   PAPER = '#f3ead4',
   PALE = '#f7e3b4';
-const font = (s, w = 700) => `${w} ${s}px Croupier, Georgia, serif`;
 const poly = (...p) => {
     const q = new Path2D();
     p.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y)));
@@ -840,7 +841,7 @@ export function faces(x, W, H) {
     x.fillStyle = '#fff';
     x.textAlign = 'center';
     x.font = font(116);
-    x.fillText('CATER'[i], 64, 132);
+    x.fillText(after[i] ?? '*', 64, 132);
     x.restore();
   }
   x.restore();

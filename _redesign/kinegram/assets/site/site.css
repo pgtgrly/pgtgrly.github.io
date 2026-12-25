@@ -572,3 +572,8 @@ html:not(.js) #writing {
 html:not(.js) .inner {
   --band: 4.5rem;
 }
+
+/* the notes: see .aside in base.css */
+.edge {
+  --aside-side: auto;
+}

@@ -1,3 +1,5 @@
+title: "Fossil dig"
+says: "A dig in late sun, down through coloured layers of earth. The name is a skeleton." # both are for the page with all the versions
 kit: true
 early: js
 theme_color: "#c99c66"

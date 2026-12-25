@@ -5,6 +5,12 @@ import { water } from './deep.js';
 import { LIFE, EMPTY } from './life.js';
 import * as flesh from './flesh.js';
 import { DEEP, vista } from './vista.js';
+import { before, mixed, read, tiles } from './words.js';
+
+// the letters' places: the short word, and all of them
+const FIRST = tiles.filter((l) => !l.late).map((l) => l.i),
+  WHOLE = tiles.map((l) => l.i),
+  FEW = Math.min(1, 5 / Math.max(1, tiles.length)); // five at full size, or more of them smaller
 
 const root = document.documentElement,
   cv = document.querySelector('canvas.sea'),
@@ -482,24 +488,24 @@ async function start() {
     L.squid = herd('squid', 1);
   }
   function word() {
-    const s = T(0.86, 0.52);
-    L.box = [0, 1, 2, 3, 4].map((i) => ({ i, s, p: [0, 0, 0], k: i < 3 ? 1 : 0 }));
+    const s = T(0.86, 0.52) * FEW;
+    L.box = tiles.map(({ i, late }) => ({ i, late, s, p: [0, 0, 0], k: late ? 0 : 1 }));
     L.word = {
       x: T(0.94, -1.2),
       y: Y[1] + T(-1.58, 1.22),
-      gap: T(0.93, 0.6),
-      spell: 'CAT',
+      gap: T(0.93, 0.6) * FEW,
+      spell: FIRST,
       want: '',
       t: 99,
       z: T(1.1, 0.3),
     };
     L.box.forEach((b) => {
-      b.p = [L.word.x + b.i * L.word.gap + (b.i > 2 ? 9 : 0), L.word.y, L.word.z];
+      b.p = [L.word.x + b.i * L.word.gap + (b.late ? 9 : 0), L.word.y, L.word.z];
       b.v = [0, 0, 0];
       b.r = 0;
       b.g = 0;
     });
-    L.boxes = herd('box', 5, { y: [Y[1] - 6, Y[1] + 6] });
+    L.boxes = herd('box', Math.max(1, tiles.length), { y: [Y[1] - 6, Y[1] + 6] });
     L.fizz = { p: [9, Y[1], 1], v: [0, 0, 0], off: [0, 0, 0], spin: 0, t: 99, s: T(0.86, 0.5) };
     L.fizzes = herd('hard', 1, { key: 'fizz', geo: flesh.penguin, y: [Y[1] - 6, Y[1] + 6] });
     L.bubbles = Array.from({ length: 70 }, () => ({ p: [0, -999, 0], v: 0, s: 0.01, h: R() }));
@@ -675,19 +681,19 @@ async function start() {
   }
   const letters = () => {
     const c = document.createElement('canvas');
-    c.width = 640;
+    c.width = 128 * Math.max(1, tiles.length);
     c.height = 128;
     const x = c.getContext('2d');
     x.fillStyle = x.strokeStyle = '#fff';
-    [...'CATER'].forEach((l, i) => ink(x, write([l], { height: 1 }), i * 128 + 64, 64, 84, 84, 23));
-    const d = x.getImageData(0, 0, 640, 128).data,
-      o = new Uint8Array(640 * 128);
+    tiles.forEach(({ letter, i }) => ink(x, write([letter], { height: 1 }), i * 128 + 64, 64, 84, 84, 23));
+    const d = x.getImageData(0, 0, c.width, 128).data,
+      o = new Uint8Array(c.width * 128);
     for (let i = 0; i < o.length; i++) o[i] = d[i * 4 + 3];
     const tx = gl.createTexture();
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, tx);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 640, 128, 0, gl.RED, gl.UNSIGNED_BYTE, o);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, c.width, 128, 0, gl.RED, gl.UNSIGNED_BYTE, o);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.activeTexture(gl.TEXTURE3);
     W.ink = tx;
@@ -1122,30 +1128,30 @@ async function start() {
       );
     });
   }
-  // CAT now, or wait for CATER. The letters live in box jellies; Fizz pushes the last two in; the mine throws the lot about, and they come home as some other word
+  // The short word now, or wait for the long one. The letters live in box jellies; Fizz pushes the late ones in; the mine throws the lot about, and they come home in some other order
   function letterStep(dt) {
     const w = L.word,
       f = L.fizz;
     w.t += dt;
-    const go = w.want === 'CATER' && w.t < 9;
-    if (go && w.t > 1.5) w.spell = 'CATER';
+    const go = w.want === 'whole' && w.t < 9;
+    if (go && w.t > 1.5) w.spell = WHOLE;
     if (w.back && w.t > w.back) {
-      w.spell = w.next || 'CAT';
+      w.spell = w.next || FIRST;
       w.t = 0;
       w.back = w.next ? 13 : 0;
-      w.next = '';
+      w.next = null;
     }
-    if (w.want === 'CATER' && w.t > 14 && !w.hold) {
+    if (w.want === 'whole' && w.t > 14 && !w.hold) {
       w.want = '';
-      w.spell = 'CAT';
+      w.spell = FIRST;
     }
     w.shift =
       (w.shift || 0) +
-      ((w.spell.length > 3 && w.spell !== 'none' ? -Math.max(0, w.x + 4.75 * w.gap - hw * 0.94) : 0) -
+      ((w.spell.length > before.length ? -Math.max(0, w.x + (tiles.length - 0.25) * w.gap - hw * 0.94) : 0) -
         (w.shift || 0)) *
         Math.min(1, dt * 3);
     L.box.forEach((b, i) => {
-      const slot = w.spell.indexOf('CATER'[i]),
+      const slot = w.spell.indexOf(i),
         here = slot >= 0,
         hop = w.hop > 0 && here ? Math.abs(Math.sin(w.hop * 3.2 + slot * 0.35)) * 0.3 : 0,
         to = here
@@ -1175,10 +1181,10 @@ async function start() {
         [i * 0.21, i, 0, Math.min(1.4, b.g)],
       );
       if (i % 2 === 0 && b.p[0] < hw + 1)
-        light(add(b.p, [0, 0, 0.5]), 0.42 * b.s, i > 2 ? [0.5, 0.6, 0.8] : [1.1, 0.55, 0.06]);
+        light(add(b.p, [0, 0, 0.5]), 0.42 * b.s, b.late ? [0.5, 0.6, 0.8] : [1.1, 0.55, 0.06]);
     });
     w.hop = Math.max(0, (w.hop || 0) - dt);
-    const X = w.x + w.shift + 4.95 * w.gap + T(0.2, 0.1);
+    const X = w.x + w.shift + (tiles.length - 0.05) * w.gap + T(0.2, 0.1);
     let p, q, flap;
     if (go) {
       const k = w.t;
@@ -1203,8 +1209,8 @@ async function start() {
       flap = 1;
     } else {
       const k = still ? 0.56 : (t * 0.038 + 0.15) % 1,
-        full = w.spell.length > 3,
-        hx = full ? w.x + w.shift + 2 * w.gap : w.x + 3.35 * w.gap,
+        full = w.spell.length > before.length,
+        hx = full ? w.x + w.shift + ((tiles.length - 1) / 2) * w.gap : w.x + (before.length + 0.35) * w.gap,
         hy = w.y + (full ? T(-1.25, 0.92) : T(-0.28, 0.1)),
         away = k > 0.86 ? ((k - 0.86) * 8) ** 2 * 3 : 0;
       p = [
@@ -1254,7 +1260,6 @@ async function start() {
     say = (s) => {
       if (news) news.textContent = s;
     };
-  const again = ['REACT', 'CRATE', 'TRACE', 'CATER'];
   function bang() {
     const m = L.mine,
       w = L.word;
@@ -1278,10 +1283,10 @@ async function start() {
       });
       w.want = '';
       w.won = 0;
-      w.next = again[k];
+      w.next = mixed(k + 1);
       w.t = 0;
       w.back = 2.2;
-      w.spell = 'none';
+      w.spell = [];
       L.fizz.v = far(L.fizz.p);
       L.fizz.spin = 6;
       for (let i = 0; i < 46; i++)
@@ -1290,7 +1295,7 @@ async function start() {
           (0.03 + R() * R() * 0.16) * T(1, 0.6),
         );
     }
-    const back = ` The letters came back as ${again[k]}.`;
+    const back = tiles.length ? ` The letters came back as ${read(mixed(k + 1))}.` : '';
     if (k === 0) {
       L.leviathan.t = 0;
       L.leviathan.y = m.p[1] + T(-0.9, -0.8);
@@ -1769,19 +1774,19 @@ async function start() {
   });
   press('[data-take]', (b) => {
     const w = L.word,
-      five = b.dataset.take === 'cater';
+      whole = b.dataset.take === 'whole';
     if (!w) return;
-    w.want = five ? 'CATER' : '';
+    w.want = whole ? 'whole' : '';
     w.back = 0;
-    w.next = '';
+    w.next = null;
     w.won = 0;
     w.t = still ? 5 : 0;
-    if (!five) {
-      w.spell = 'CAT';
+    if (!whole) {
+      w.spell = FIRST;
       w.hop = still ? 0 : 2;
     }
-    setTimeout(() => sound?.chime(five ? 5 : 3), five ? 3900 : 100);
-    w.hold = still && five;
+    setTimeout(() => sound?.chime(whole ? 5 : 3), whole ? 3900 : 100);
+    w.hold = still && whole;
     now3();
   });
   press('[data-call]', () =>

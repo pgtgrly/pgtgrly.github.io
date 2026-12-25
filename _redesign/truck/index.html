@@ -8,6 +8,7 @@ layout: null
 {% include site-head.html %}{% include person.html %}
 </head>
 <body class="cab" id="top">
+{% include exits.html %}
 <a class="skip" href="#loads">Skip to the words</a>
 <canvas class="road" aria-hidden="true"></canvas>
 <main id="loads">
@@ -34,7 +35,7 @@ layout: null
   </section>
   <section class="load" data-kind="links" aria-labelledby="h-links">
     <div class="text"><h2 id="h-links">Elsewhere</h2>
-      <p class="plates">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p></div>
+      <p class="plates">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p></div>
   </section>
 </main>
 <div class="dash" hidden>

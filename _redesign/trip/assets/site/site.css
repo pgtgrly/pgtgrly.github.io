@@ -458,3 +458,8 @@ html:not(.js) .inner .paper {
 .inner .nav {
   pointer-events: auto;
 }
+
+/* the notes: see .aside in base.css */
+.js :is(.one, .two, .six) {
+  --aside-side: auto;
+}

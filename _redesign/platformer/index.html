@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/game.js"><link rel="modulepreload" href="/assets/site/level.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#desk">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
 <svg class="flat" viewBox="0 0 640 250" aria-hidden="true"><g fill="none" stroke="#2b2b30" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M20 110V20h38l12 12v24L58 68H42v42zM42 38v14h8V38zM88 110V20h38l12 12v24l-10 10 12 44h-22l-9-40v40zM110 38v14h8V38zM156 110l24-90h20l24 90h-20l-5-20h-18l-5 20zM186 72h8l-4-18zM238 110V20h22l24 46V20h20v90h-20l-26-46v46zM322 110l24-90h20l24 90h-20l-5-20h-18l-5 20zM352 72h8l-4-18zM402 20h22l14 56 14-56h20l-24 90h-20z"/><path d="M84 150v20H46v44h18v-14h-8v-16h28v36l-12 12H34l-12-12v-60l12-12h38zM104 232l24-94h20l24 94h-20l-5-20h-18l-5 20zM134 194h8l-4-20zM190 232v-94h40l12 12v26l-10 10 12 46h-24l-8-42v42zM212 156v16h8v-16zM322 150v20h-38v44h18v-14h-8v-16h28v36l-12 12h-38l-12-12v-60l12-12h38z"/><path stroke-width="3" d="M8 114h610M8 236h610M8 242h590"/><g stroke-width="4"><circle cx="420" cy="180" r="13"/><path d="M420 193v24M420 217l-10 18M420 217l12 16M420 200l-14 8M420 200l16-6"/><path stroke="#c42a22" stroke-width="7" d="M411 195l18 0M412 196l-22 -4-12 5"/></g></g></svg>
@@ -38,7 +39,7 @@ layout: null
     <p class="box b-all"><a href="/blog/">{{ site.data.things.say.posts }}</a></p>
   </section>
   <section aria-labelledby="h-end">
-    <div class="box b-end"><h2 id="h-end">That’s my desk</h2></div>
+    <div class="box b-end"><h2 id="h-end">That’s my desk</h2><p class="outs">{% for w in site.data.things.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
     {% for l in t.links %}<p class="box b-link{{ forloop.index }}"><a href="{{ l.url }}">{{ l.name }}</a></p>{% endfor %}<p class="box b-link4"><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p>
     <p class="box b-again"><a href="#top">Run it again</a></p>
   </section>

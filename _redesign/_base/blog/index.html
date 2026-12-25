@@ -24,7 +24,7 @@ description: "Writing by Pranav Garg: code, games, open source and the occasiona
   <ul class="posts">{% assign prev_y = y %}{% endif %}
     <li><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b" }}</time><div><a href="{{ post.url }}">{{ post.title }}</a>{% if post.description %}<p>{{ post.description | strip_html | truncatewords: 30 }}</p>{% endif %}</div></li>
   {% if forloop.last %}</ul>{% endif %}{% endfor %}
-  <footer class="foot"><a href="/">Home</a><a href="/blog/feed.xml">Feed</a></footer>
+  <footer class="foot"><a href="/">Home</a><a href="/blog/feed.xml">Feed</a>{% for w in site.data.things.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}</footer>
 </main>
 {% include inner-end.html %}
 </body>

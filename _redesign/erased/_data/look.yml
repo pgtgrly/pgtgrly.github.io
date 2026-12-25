@@ -1,6 +1,8 @@
+title: "Erased"
+says: "One sheet of charcoal that is never swapped for a clean one. Everything that moves is rubbed out and drawn again, and the paper remembers." # both are for the page with all the versions
 kit: true
 theme_color: "#e9e3d6"
 og_alt: "Pranav Garg drawn in heavy black charcoal on rough paper, with the ghosts of older drawings showing through."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 24 # which of the game’s word pairs it shows
 apps: rub # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [goudy-bookletter-1911-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

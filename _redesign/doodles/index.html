@@ -7,6 +7,7 @@ layout: null
 {% include site-head.html %}{% include person.html %}
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#me">Skip to the words</a>
 <canvas class="view" aria-hidden="true"></canvas>
 <main>
@@ -44,7 +45,7 @@ layout: null
   <section class="stop links" id="links" data-stop="5" aria-labelledby="h-l"><div class="copy" data-calm>
     <h2 id="h-l">It was a cat all along.</h2>
     <p class="moves aside look"><span data-total>Millions of</span> doodles, and no two the same.</p>
-    <ul class="row">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
     <p class="moves"><button type="button" data-draw>Draw one yourself</button></p>
   </div></section>
 </main>

@@ -8,6 +8,8 @@ sitemap: false
 > {{ t.summary }}
 
 - [{{ t.name }}]({{ site.url }}/): the front page
+- [About {{ t.name }}]({{ site.url }}/about/): questions and answers
+- [Everything in one file]({{ site.url }}/llms-full.txt): these facts and the text of every post
 - [Résumé]({{ site.url }}{{ t.resume }}){% for l in t.links %}
 - [{{ l.name }}]({{ l.url }}){% endfor %}
 

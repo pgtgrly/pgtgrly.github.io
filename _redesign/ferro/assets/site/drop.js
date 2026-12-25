@@ -2,7 +2,7 @@
 // the drop hangs over them, drinks each word as you scroll and pours the next one. The pointer is a magnet.
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { write } from './kit/strokes.js';
-import words from './words.js';
+import words, { before as now, after as later } from './words.js';
 import { open } from './gpu.js';
 import { QUAD, SPLATV, SPLAT, SKIN, TALL, STAIN, SHEET, BLENDIN, BLUR, FINISH } from './light.js';
 import { DROP, SHADE, SEEDS } from './forms.js';
@@ -146,14 +146,15 @@ function begin() {
     tall = false,
     scale = still || pin ? 1 : soft ? 0.4 : 0.85,
     tops = [];
-  // CAT and CATER as distances, for the shape the drop takes after the bang
+  // the short word and the long one as distances, for the shape the drop takes after the bang
   const catTex = (() => {
     const W = 832,
       H = 416,
       s = W / 5.2,
       a = new Uint8Array(W * H),
-      seg = ['CAT', 'CATER'].map((w, n) => {
-        const t = write(w, { height: 0.92, gap: n ? 0.34 : 0.42 }),
+      seg = [now, later].map((w, n) => {
+        const gap = n ? 0.34 : 0.42,
+          t = write(w, { height: Math.min(0.92, 4.7 / Math.max(1, write(w, { gap }).box.w)), gap }),
           out = [];
         for (const st of t.strokes)
           for (let i = 1; i < st.length; i++)
@@ -553,7 +554,7 @@ function begin() {
           liquid.become(alt ? extra.word : S.word, true);
           liquid.fill = 1;
         }
-        cat = s < 0.1 ? 0 : s < 11 ? 1 : 1 - smooth(11, 12.4, s);
+        cat = s < 0.1 || !later ? 0 : s < 11 ? 1 : 1 - smooth(11, 12.4, s);
         long = smooth(4.4, 5.4, s);
         if (stay > 9 && s > 20 && Math.abs(u - near) < 0.1) bang();
       } else {

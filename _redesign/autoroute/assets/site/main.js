@@ -5,6 +5,7 @@ import { Circuit } from './route.js';
 import { U, NETS } from './shade.js';
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, rng } from './kit/shape.js';
+import { before, after } from './words.js';
 
 const D = document,
   $ = (s, e = D) => e.querySelector(s),
@@ -68,7 +69,7 @@ function start() {
     prints = true,
     lamps = [],
     front = 0,
-    five = false,
+    whole = false,
     over = null,
     odd = null,
     oddT = 0,
@@ -152,10 +153,10 @@ function start() {
     E = new Circuit(6);
     E.v.fill(8);
     for (const n of B.nets) if (n.bus >= 0) E.ohm[n.bus] = 0.1 + n.len * 0.0011;
-    S.letters(five ? 'CATER' : 'CATER');
+    S.letters(after);
     S.digits('0.0');
     S.tiles.forEach((t, i) => {
-      t.in = i < 3 || five;
+      t.in = !t.late || whole;
       t.t = 1;
       rest(t);
     });
@@ -274,14 +275,14 @@ function start() {
   function overload() {
     if (over != null) return;
     if (still) {
-      five = !five;
+      whole = !whole;
       S.tiles.forEach((t, i) => {
-        if (i > 2) {
-          t.in = five;
+        if (t.late) {
+          t.in = whole;
           rest(t);
         }
       });
-      say(five ? 'Bang. It says CATER now.' : 'Bang. Back to CAT.');
+      say(`Bang. ${reads()}`);
       label();
       dirty = true;
       return;
@@ -290,20 +291,21 @@ function start() {
     say('Charging.');
     sound?.charge(1.9);
   }
+  const reads = () => (!after ? '' : whole ? `It says ${after} now.` : `Back to ${before}.`);
   const label = () => {
     if (plug) {
-      plug.textContent = five ? 'Unplug E and R' : 'Plug in E and R';
-      plug.setAttribute('aria-pressed', five);
+      plug.textContent = whole ? 'Unplug them' : 'Plug in the rest';
+      plug.setAttribute('aria-pressed', whole);
     }
   };
   function modules(q) {
-    five = q;
+    whole = q;
     label();
     S.tiles.forEach((t, i) => {
-      if (i > 2 && t.in !== q) {
+      if (t.late && t.in !== q) {
         t.in = q;
         t.t = 0;
-        t.wait = (i - 3) * 0.28;
+        t.wait = (i - before.length) * 0.28;
         t.from = [t.x, t.z, t.y, t.r];
       }
     });
@@ -311,17 +313,17 @@ function start() {
   }
   plug?.addEventListener('click', () => {
     if (still) {
-      five = !five;
+      whole = !whole;
       S.tiles.forEach((t, i) => {
-        if (i > 2) {
-          t.in = five;
+        if (t.late) {
+          t.in = whole;
           rest(t);
         }
       });
       label();
       dirty = true;
-    } else modules(!five);
-    say(five ? 'It says CATER now.' : 'Back to CAT.');
+    } else modules(!whole);
+    say(reads());
   });
   $('.over')?.addEventListener('click', overload);
   const hop = (o, v) => {
@@ -329,7 +331,7 @@ function start() {
   };
   function bang() {
     over = null;
-    S.letters('CATER');
+    S.letters(after);
     const c = S.can.position;
     shake = 1;
     E.fuse = 0;
@@ -347,7 +349,7 @@ function start() {
         p.late = d / 420;
       }
     }
-    modules(!five);
+    modules(!whole);
     S.fizzV.v = 130;
     S.fizzV.w = 7;
     const f = B.parts.find((p) => p.kind === 'fuse');
@@ -359,7 +361,7 @@ function start() {
     const o = ODD[turn++ % ODD.length];
     odd = o[0];
     oddT = 0;
-    say((five ? 'Bang. It says CATER now. ' : 'Bang. Back to CAT. ') + o[1]);
+    say(`Bang. ${reads()} ${o[1]}`.replace('  ', ' '));
     if (odd === 'hue')
       for (const p of B.parts)
         if (/led/.test(p.kind)) S.tint(p, HUES[(HUES.indexOf(p.hue) + 1 + ((r() * 7) | 0)) % HUES.length]);
@@ -398,11 +400,11 @@ function start() {
     } else if (odd === 'spell') {
       if ((spellT += dt) > 0.11) {
         spellT = 0;
-        const A = 'ABCDEFGHILMNOPRSTUYZ',
+        const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
           k = Math.floor((oddT - 1.6) / 0.75);
-        S.letters([...'CATER'].map((c, i) => (i < k ? c : A[(r() * A.length) | 0])).join(''));
-        if (k >= 5) {
-          S.letters('CATER');
+        S.letters([...after].map((c, i) => (i < k ? c : A[(r() * A.length) | 0])).join(''));
+        if (k >= after.length) {
+          S.letters(after);
           odd = null;
         }
       }
@@ -867,11 +869,11 @@ function start() {
       t.from = [t.x, t.z, t.y, t.r];
       t.t = 0;
       t.wait = 0;
-      five = S.tiles.every((q) => q.in);
+      whole = S.tiles.every((q) => q.in);
       label();
       if (t.in && !was) {
         hop(S.fizzV, 60);
-        say(five ? 'It says CATER now.' : '');
+        say(whole ? reads() : '');
       }
     } else if (!ptr.moved && e.type === 'pointerup') tap();
     if (e.pointerType === 'touch') ptr.in = false;
@@ -885,7 +887,7 @@ function start() {
   });
   function tap() {
     if (ptr.wantT) {
-      modules(!five);
+      modules(!whole);
       return;
     }
     const [x, z] = S.ground(ptr.x, ptr.y, 8),
@@ -1116,7 +1118,7 @@ function start() {
       if ((q.getAttribute('aria-current') === 'true') !== (i === near))
         i === near ? q.setAttribute('aria-current', 'true') : q.removeAttribute('aria-current');
     });
-    if (near === 2 && over == null && !still && pin == null && !five && Math.abs(u - 2) < 0.02) {
+    if (near === 2 && over == null && !still && pin == null && !whole && Math.abs(u - 2) < 0.02) {
       overload.t = (overload.t || 0) + dt;
       if (overload.t > 13 && !overload.once) {
         overload.once = true;

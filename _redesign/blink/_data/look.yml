@@ -1,6 +1,8 @@
+title: "Horror room"
+says: "One room at night where nothing moves until you blink. Scrolling shuts your eyes." # both are for the page with all the versions
 kit: true
 theme_color: "#07110e"
 og_alt: "A dark room at night with green patterned wallpaper. The name Pranav Garg has been torn out of the paper in huge letters, lit from one side by a small lamp. On the right a door stands open on a long corridor, and at the far end, against a pale window, is the shape of someone in a hat and a long coat."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 11 # which of the game’s word pairs it shows
 type: [spectral-400.woff2, spectral-700.woff2, special-elite-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 apps: cut # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js

@@ -9,23 +9,5 @@ layout: null
 {% include site-head.html %}{% include person.html %}
 </head>
 <body class="plain">
-<main>
-  <h1>{{ t.name }}</h1>
-  <p class="lede">{{ t.bio }}</p>
-  <p>{{ t.job }} {{ t.talking }}</p>
-  <h2><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2>
-  <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
-{% if game %}  {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">
-    <h3>{{ game.name }}</h3>
-    <p>{{ game.intro }} {{ game_line }}</p>
-    <p><a href="{{ game.link }}">{{ game.when }}</a></p>
-  </div>{% endfor %}{% include apps-end.html %}{% endif %}
-  <h2>Talks</h2>
-  <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a>, {{ k.event }}</li>{% endfor %}</ul>
-  <h2><a href="/blog/">{{ t.say.blog }}</a></h2>
-  <ul>{% for p in site.posts limit: 12 %}<li><a href="{{ p.url }}">{{ p.title }}</a>, <time datetime="{{ p.date | date: "%Y-%m-%d" }}">{{ p.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
-  <p><a href="/blog/">{{ t.say.posts }}</a></p>
-  <p class="out"><a href="{{ t.resume }}">{{ t.say.resume }}</a>{% for l in t.links %} <a rel="me" href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p>
-</main>
-</body>
+{% include front.html %}</body>
 </html>

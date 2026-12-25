@@ -1,6 +1,8 @@
+title: "Air"
+says: "An empty page photographed so that the air itself shows. The name is warm wire, and all you see is the heat climbing off it." # both are for the page with all the versions
 kit: true
 theme_color: "#c3c9cd"
 og_alt: "Pranav Garg, seen only as heat. The letters are warm wires in still air, photographed so that the air itself shows, with plumes climbing off them."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 2 # which of the game’s word pairs it shows
 apps: lift # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [commissioner.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

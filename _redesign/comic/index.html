@@ -10,6 +10,7 @@ layout: null
 {% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to the story</a>
 <div class="comic">
 <canvas class="press" aria-hidden="true"></canvas>
@@ -17,8 +18,8 @@ layout: null
   <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><span class="gap"></span><button type="button" class="sound moves" aria-pressed="false">Sound</button><span class="plates moves" role="group" aria-label="Printing inks"><button type="button" data-ink="0" aria-pressed="true"><span class="vh">Cyan</span></button><button type="button" data-ink="1" aria-pressed="true"><span class="vh">Magenta</span></button><button type="button" data-ink="2" aria-pressed="true"><span class="vh">Yellow</span></button><button type="button" data-ink="3" aria-pressed="true"><span class="vh">Black</span></button></span></nav>
   <div class="panel splash" data-scene="splash" data-cut="0,4 0,-4 -5,0 5,3" data-m="34">
     <h1>Pranav Garg</h1>
-    <p class="say hello moves aside look" data-say="say" data-from="hero" data-until="5"><span class="was">Oh, hello. Mind the letters.</span></p>
-    <p class="cap bio" data-say="cap" data-col="0,.06,.8">{{ t.bio }}</p>
+    <p class="say hello moves" data-say="say" data-from="hero" data-until="5"><span class="was">Oh, hello. Mind the letters.</span></p>
+    <p class="cap bio" data-say="cap" data-col="0,0,0">{{ t.bio }}</p>
   </div>
 </header>
 <main>
@@ -26,10 +27,10 @@ layout: null
   <div class="panel a" data-scene="hay" data-cut="0,3 34,-3 -34,0 3,-4">
     <h2 class="cap title" id="h-work" data-say="cap" data-col="0,.06,.8">{{ site.data.things.project }}</h2>
     <p class="cap foot" data-say="cap" data-col="0,0,0">{{ site.data.things.job }}</p>
-    <p class="say find moves aside look" data-say="say" data-from="hero"><span class="if-lost">It’s in here somewhere.</span><span class="if-found">Found it!</span></p>
+    <p class="say find moves" data-say="say" data-from="hero"><span class="if-lost">It’s in here somewhere.</span><span class="if-found">Found it!</span></p>
   </div>
   <div class="panel b" data-scene="lens" data-cut="34,0 0,4 -3,0 -34,2">
-    <p class="cap moves aside look" data-say="cap" data-col="0,.06,.8"><span class="if-lit">Meanwhile, a sunbeam finds the fuse.</span><span class="if-out">Never mind the fuse.</span></p>
+    <p class="cap moves" data-say="cap" data-col="0,.06,.8"><span class="if-lit">Meanwhile, a sunbeam finds the fuse.</span><span class="if-out">Never mind the fuse.</span></p>
   </div>
 </section>
 <section class="page studio" id="studio" data-stop="2" aria-labelledby="h-studio">
@@ -60,9 +61,9 @@ layout: null
 <section class="page back" id="find" data-stop="5" aria-labelledby="h-find">
   <div class="panel wide" data-scene="finale" data-cut="0,0 0,3 -3,0 3,-3">
     <h2 class="cap title" id="h-find" data-say="cap" data-col="0,.06,.8">Find me</h2>
-    <ul class="signs">{% for l in t.links %}<li class="cap" data-say="cap"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="cap" data-say="cap"><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></li><li class="cap" data-say="cap"><a href="/blog/">{{ site.data.things.say.blog }}</a></li></ul>
-    <p class="say bye moves aside look" data-say="say" data-from="hero" data-if="calm"><span>Nothing blew up. That’s new.</span></p>
-    <p class="say sorry moves aside look" data-say="say" data-from="hero" data-if="boom"><span>Sorry about your page.</span></p>
+    <ul class="signs">{% for l in ends %}<li class="cap" data-say="cap"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="cap" data-say="cap"><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></li><li class="cap" data-say="cap"><a href="/blog/">{{ site.data.things.say.blog }}</a></li></ul>
+    <p class="say bye moves" data-say="say" data-from="hero" data-if="calm"><span>Nothing blew up. That’s new.</span></p>
+    <p class="say sorry moves" data-say="say" data-from="hero" data-if="boom"><span>Sorry about your page.</span></p>
     <p class="act moves"><button type="button" class="key" data-do="again">Read it again</button></p>
   </div>
 </section>

@@ -1,6 +1,8 @@
+title: "Cron clock"
+says: "A painted clock with little automatons that go off on your own time." # both are for the page with all the versions
 kit: true
 theme_color: "#1d4a4c"
 og_alt: "A tall mechanical clock in dark green enamel and brass. The name Pranav Garg stands in white enamel letters in front of its turning gears, over five dials for minute, hour, day, month and weekday, and a row of small doors with painted figures behind them."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 20 # which of the game’s word pairs it shows
 apps: page # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [courier-prime-400.woff2, courier-prime-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

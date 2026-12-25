@@ -110,7 +110,6 @@ function paintAll(s) {
         }
         word(x, text, W / 2, H / 2, W * 0.84, H * (o.fill || 0.56), ink, o);
       });
-  board('cater', 'CATER', 512, 96, '#ffd22e', '#122a63', { weight: 0.2 });
   board('deli', 'DELI', 420, 96, '#f3ead2', '#b3201c', { weight: 0.2, edge: '#b3201c' });
   board('pizza', 'PIZZA', 420, 96, '#b81f1a', '#fff3d6', { weight: 0.2 });
   board('coffee', 'COFFEE', 420, 96, '#2a1a12', '#f7dfae', { weight: 0.15 });

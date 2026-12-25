@@ -619,3 +619,8 @@ html:not(.lit) .papers .all {
 .front .skip {
   top: 3.5rem;
 }
+
+/* the notes: see .aside in base.css */
+.say {
+  --aside-side: auto;
+}

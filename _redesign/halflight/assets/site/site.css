@@ -8,8 +8,8 @@
   --focus: #8c2f16;
   --code-bg: #e6dcc6;
   --code-ink: #26242a;
-  --body: 'Quattrocento Sans', 'Trebuchet MS', sans-serif;
-  --head: 'Chisel', var(--body);
+  --body: 'Quattrocento Sans', Arial, sans-serif;
+  --head: 'Quattrocento', Arial, sans-serif;
   --head-w: 700;
   --paper: #f1ead9;
 }

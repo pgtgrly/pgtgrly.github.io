@@ -30,6 +30,7 @@ import {
   kiln,
 } from './parts.js';
 import { sounds } from './sound.js';
+import { before, tiles as letters } from './words.js';
 
 const root = document.documentElement,
   canvas = document.querySelector('.clock'),
@@ -1302,8 +1303,9 @@ const BM = {};
   R.g.add(P.g);
   const rw = 1.62 * k,
     lx = G.rx - rw / 2 + 0.06,
-    q = 0.285 * k,
-    gap = 0.305 * k;
+    few = Math.min(1, 5 / Math.max(1, letters.length)), // five tiles at full size, or more of them smaller
+    q = 0.285 * k * few,
+    gap = 0.305 * k * few;
   prop(
     R,
     join([
@@ -1321,8 +1323,8 @@ const BM = {};
         x.fillRect(0, 0, W, W);
         small(x, c, W / 2, W * 0.515, W * 0.56, { width: W * 0.117, color: '#17305f' });
       }),
-    tiles = [...'CATER'].map((c, i) => {
-      const col = i > 2 ? '#ffcf4d' : '#fffdf6',
+    tiles = letters.map(({ letter: c, i, late }) => {
+      const col = late ? '#ffcf4d' : '#fffdf6',
         o = { roughness: 0.3, clearcoat: 0.8 },
         g = new T.Group();
       g.add(mesh(box(q, q, 0.12 * k, 0.035 * k), new T.MeshPhysicalMaterial({ color: col, ...o })));
@@ -1336,7 +1338,7 @@ const BM = {};
       return {
         g,
         i,
-        late: i > 2,
+        late,
         on: 'rack',
         slot: i,
         t: 9,
@@ -1351,7 +1353,7 @@ const BM = {};
       };
     });
   BM.tiles = tiles;
-  const slotAt = (s, five, o) => o.set(G.rx + (s - 1 - five) * gap, 0.35 * k + q / 2, -0.66),
+  const slotAt = (s, five, o) => o.set(G.rx + (s - mix(before.length - 1, letters.length - 1, five) / 2) * gap, 0.35 * k + q / 2, -0.66),
     fly = (e, slot, wait, d, up, turn) => {
       e.a.copy(e.g.position);
       e.ra = e.g.rotation.z;
@@ -1455,7 +1457,7 @@ const BM = {};
     dueNow();
     // what it does to the letters: the two on the truck are delivered, a finished word is blown to bits
     if (tiles.some((e) => e.on === 'truck')) {
-      for (const e of tiles) if (e.late) fly(e, e.i, (e.i - 3) * 0.14, 1.25, tall ? 0.7 : 1.0, 2);
+      for (const e of tiles) if (e.late) fly(e, e.i, (e.i - before.length) * 0.14, 1.25, tall ? 0.7 : 1.0, 2);
     } else if (full()) {
       mess = 0;
       for (const e of tiles) {
@@ -1519,8 +1521,9 @@ const BM = {};
       mess += dt;
       if (mess > 1.9 && !ask) {
         ask = 1;
-        const o = [3, 0, 4, 1, 2];
-        tiles.forEach((e, i) => fly(e, o[i], i * 0.12, 0.6, 0.5, 0));
+        const n = tiles.length,
+          half = Math.ceil(n / 2); // a muddle: every other tile goes to the front
+        tiles.forEach((e, i) => fly(e, i % 2 ? i >> 1 : n - half + (i >> 1), i * 0.12, 0.6, 0.5, 0));
       }
       if (mess > 3.7 && ask === 1) {
         ask = 2;

@@ -1,7 +1,9 @@
+title: "All Sides"
+says: "One warm room photographed from a hundred places at once, cut into cards." # both are for the page with all the versions
 name: allsides
 kit: true
 theme_color: "#1d2a22"
 og_alt: A warm room cut into facets, each seen from its own side, with Pranav Garg standing on a dresser between a cello and a double bass.
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 3 # which of the game’s word pairs it shows
 apps: flip # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [bricolage-grotesque.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

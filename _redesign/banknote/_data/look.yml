@@ -1,3 +1,5 @@
+title: "Banknote"
+says: "One engraved note, cut in live line work, with an octopus reaching through the name." # both are for the page with all the versions
 kit: true
 early: js
 theme_color: "#16241e"

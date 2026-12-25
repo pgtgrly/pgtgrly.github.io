@@ -3,7 +3,7 @@
 import * as G from './worlds.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { write, ink, GLYPH } from './kit/strokes.js';
-import words from './words.js';
+import words, { mixed, read, tiles as letterTiles } from './words.js';
 {
   const G = GLYPH.G[1][0];
   GLYPH.G = [
@@ -303,7 +303,8 @@ function begin() {
     const br = tall ? 0.5 : 0.53,
       b = tall ? [-0.14, 0.91] : [-asp * roomy * 0.48, 0.11],
       s1 = r0 / br,
-      words1 = S(1)?.querySelector('.copy');
+      words1 = S(1)?.querySelector('.copy'),
+      few = Math.min(1, 5 / Math.max(1, letterTiles.length)); // five tiles at full size, or more of them smaller
     plan[1] = {
       u: {
         uBomb: [...b, br, 0.1],
@@ -318,8 +319,8 @@ function begin() {
       ap: 0.06,
       f: 0.12,
       tiles: tall
-        ? { x: -0.55, y: 0.13, d: 0.255, s: 0.11 }
-        : { x: b[0] - 0.47, y: -0.7, d: 0.235, s: 0.102 },
+        ? { x: -0.55, y: 0.13, d: 0.255 * few, s: 0.11 * few }
+        : { x: b[0] - 0.47, y: -0.7, d: 0.235 * few, s: 0.102 * few },
     };
     // the city
     const cc = [0.38, 0.205],
@@ -523,14 +524,23 @@ function begin() {
     off = 0,
     rush = 0,
     flash = 0;
-  const tiles = [...'CATER'].map((c, i) => ({ i, x: 0, y: 0, z: -1, a: 0, s: 0, tip: 0, go: null })),
-    bomb = { at: -99, spark: 1, came: 0, word: 'CATER' },
+  const tiles = letterTiles.map(({ i, late }) => ({
+      i,
+      late,
+      x: 0,
+      y: 0,
+      z: -1,
+      a: 0,
+      s: 0,
+      tip: 0,
+      go: null,
+    })),
+    bomb = { at: -99, spark: 1, came: 0, times: 0 },
     bug = { fly: 0, on: -99, x: 0, y: 0, a: 0, seed: 1 },
     clap = { v: 0, to: 0 },
     beam = { x: 0, y: 0, k: 0 },
     mouse = { x: 0, y: 0, tx: 0, ty: 0, on: false };
-  const HEAP = ['REACT', 'TRACE', 'CRATE', 'CATER'];
-  const slot = (i, n = 5) => {
+  const slot = (i) => {
     const L = plan[1].tiles;
     return [L.x + i * L.d, L.y + 0.012 * Math.sin(i * 2.4), 0.115, 0.1 * Math.sin(i * 3.1 + 1)];
   };
@@ -538,49 +548,50 @@ function begin() {
     q.go = { from: [q.x, q.y, q.z, q.a], to, t: -wait, d: 0.8 + hop * 0.5, hop, spin };
   };
   const deal = () => {
-    'CAT'.split('').forEach((c, i) => {
-      const q = tiles[i];
-      [q.x, q.y, q.z, q.a] = slot(i);
+    for (const q of tiles.filter((l) => !l.late)) {
+      [q.x, q.y, q.z, q.a] = slot(q.i);
       q.s = 1;
       q.go = null;
-    });
-    for (const q of tiles.slice(3)) {
+    }
+    for (const q of tiles.filter((l) => l.late)) {
       q.s = 0;
       q.go = null;
     }
     bomb.came = 0;
-    bomb.word = 'CATER';
+    bomb.times = 0;
   };
   const come = () => {
     const b = plan[1].u.uBomb;
     bomb.came = 1;
-    tiles.slice(3).forEach((q, i) => {
-      q.x = b[0] + 0.1 * b[2];
-      q.y = b[1] - 0.05 * b[2];
-      q.z = b[3] + b[2] * 0.9;
-      q.s = 0.01;
-      send(q, slot(3 + i), i * 0.55, 0.55, 3);
-    });
+    tiles
+      .filter((l) => l.late)
+      .forEach((q, i) => {
+        q.x = b[0] + 0.1 * b[2];
+        q.y = b[1] - 0.05 * b[2];
+        q.z = b[3] + b[2] * 0.9;
+        q.s = 0.01;
+        send(q, slot(q.i), i * 0.55, 0.55, 3);
+      });
   };
-  const spell = (w, hop = 0.7) => {
-    bomb.word = w;
-    [...w].forEach((c, k) => send(tiles['CATER'.indexOf(c)], slot(k), k * 0.05, hop, k % 2 ? 6.283 : -6.283));
-  };
+  const spell = (places, hop = 0.7) =>
+    places.forEach((i, k) => send(tiles[i], slot(k), k * 0.05, hop, k % 2 ? 6.283 : -6.283));
   const news = $('.news'),
     blow = () => {
       if (t - bomb.at < 1.6) return;
       if (!bomb.came)
-        tiles.slice(3).forEach((q) => {
-          const b = plan[1].u.uBomb;
-          q.x = b[0];
-          q.y = b[1];
-          q.z = 0.5;
-          q.s = 1;
-        });
+        tiles
+          .filter((l) => l.late)
+          .forEach((q) => {
+            const b = plan[1].u.uBomb;
+            q.x = b[0];
+            q.y = b[1];
+            q.z = 0.5;
+            q.s = 1;
+          });
       bomb.came = 1;
       bomb.at = t;
       if (!calm) flash = 0.5;
-      const w = HEAP[(HEAP.indexOf(bomb.word) + 1) % HEAP.length];
+      const w = mixed(++bomb.times);
       spell(w, calm ? 0 : 1);
       if (calm)
         for (const q of tiles) {
@@ -588,7 +599,7 @@ function begin() {
           q.s = 1;
           q.go = null;
         }
-      if (news) news.textContent = `It went off. The letters say ${w} now.`;
+      if (news) news.textContent = `It went off.${w.length ? ` The letters say ${read(w)} now.` : ''}`;
       boom();
       if (calm) draw();
     };
@@ -667,8 +678,10 @@ function begin() {
       lap = ((Math.floor(g / N) % INKS.length) + INKS.length) % INKS.length;
     u.uInk = INKS[lap];
     if (i === 1) {
-      u.uTile = tiles.flatMap((q) => [q.x, q.y, q.z, q.a]);
-      u.uTileB = tiles.flatMap((q, k) => [k, k === 1 || k > 2 ? 1 : 0, q.s * plan[1].tiles.s, q.tip]);
+      u.uTile = tiles.length ? tiles.flatMap((q) => [q.x, q.y, q.z, q.a]) : [0, 0, 0, 0];
+      u.uTileB = tiles.length
+        ? tiles.flatMap((q, k) => [k, k === 1 || q.late ? 1 : 0, q.s * plan[1].tiles.s, q.tip])
+        : [0, 0, 0, 0];
       u.uSpark = bomb.spark;
       const f = t - bomb.at;
       u.uBoom = [plan[1].u.uBomb[0], plan[1].u.uBomb[1], f < 4 ? Math.max(f, 0.001) : 0, 0];
@@ -1224,13 +1237,14 @@ function begin() {
       if (pin == null && par && ![P.noise, P.fibres, P.lens, P.down, P.up, P.film, W[first]].every(done))
         return setTimeout(start, 30);
       noise = bake(P.noise, 512, 512, gl.RGBA8, gl.UNSIGNED_BYTE, gl.REPEAT, {});
+      const many = Math.max(1, letterTiles.length);
       tGlyph = letters(
         (x, at, k) =>
-          [...'CATER'].forEach((c, i) =>
+          letterTiles.forEach(({ letter: c, i }) =>
             ink(x, write(c), ...at(i + 0.5, 0.5), 0.52 * k, 0.52 * k, 0.155 * k),
           ),
-        [2.5, 0.5, 2.5, 0.5],
-        800,
+        [many / 2, 0.5, many / 2, 0.5],
+        160 * many,
       );
       tGlyph.box = 0;
       if (!band) root.classList.add('deep');

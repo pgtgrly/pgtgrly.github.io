@@ -5,6 +5,7 @@ import { Atlas, paint, name } from './places.js';
 import { Stage } from './stage.js';
 import { border, below } from './margin.js';
 import { WAY, END, road, spot, terrain, play, height, bay } from './acts.js';
+import { before, tiles } from './words.js';
 import { band } from './sound.js';
 const $ = (s, e = document) => e.querySelector(s),
   $$ = (s, e = document) => [...e.querySelectorAll(s)],
@@ -16,6 +17,7 @@ const $ = (s, e = document) => e.querySelector(s),
   calm = still || matchMedia('(prefers-reduced-motion: reduce)').matches,
   stops = $$('.stop'),
   LAST = stops.length - 1,
+  later = tiles.filter((t) => t.late), // the letters that are only ruled until something happens
   views = canvas.dataset.view?.split(' '), // a post has three to choose from, by the length of its title
   view = views?.[canvas.dataset.pick % views.length || 0];
 const fail = (e) => {
@@ -105,7 +107,7 @@ async function start() {
     q: 1,
     stay: [0, 0, 0, 0, 0, 0],
     show: [1, 0, 0, 0, 0, 0],
-    gilt: [0, 0],
+    gilt: later.map(() => 0), // how golden each of the later letters is
     read: -1,
     fuse: null,
     boom: null,
@@ -325,7 +327,7 @@ async function start() {
   function light() {
     if (S.fuse !== null || S.boom !== null) return;
     if (calm) {
-      S.gilt = [1, 1];
+      S.gilt = later.map(() => 1);
       draw();
       return;
     }
@@ -340,7 +342,7 @@ async function start() {
     S.jolt = 1;
     snd.play('bang');
     S.bits = Array.from({ length: L.tall ? 90 : 130 }, (_, i) => {
-      const to = i < 44 ? 3 + (i % 2) : -1,
+      const to = i < 22 * later.length ? later[i % later.length].i : -1,
         a = -0.35 - r() * 2.4,
         v = (0.35 + r() * 0.9) * L.H;
       return {
@@ -383,7 +385,7 @@ async function start() {
         if (f.t > f.d) {
           if (f.on) {
             f.on = 0;
-            S.gilt[f.to - 3] = Math.min(1, S.gilt[f.to - 3] + 1 / 20);
+            S.gilt[f.to - before.length] = Math.min(1, S.gilt[f.to - before.length] + 1 / 20);
             snd.play('tick');
           }
         }

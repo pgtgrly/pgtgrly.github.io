@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/tv.js"><link rel="modulepreload" href="/assets/site/room.js"><link rel="modulepreload" href="/assets/site/shows.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#ch2">Skip to the work</a>
 <canvas class="set" data-set="room" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -47,7 +48,7 @@ layout: null
     <p class="aside look"><span>Nothing on. Put a hand on the glass.</span></p>
   </section>
   <footer class="air card" id="ch8">
-    <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p>
     <p class="aside look"><span>That’s everything for tonight.</span></p>
   </footer>
 </main>

@@ -5,7 +5,7 @@ import { Beasts, KIND } from './wild/beasts.js';
 import { Flock, LEAN, SIDE, seats } from './wild/flock.js';
 import { DAY, grade } from './wild/day.js';
 import { write, nameLines } from './kit/strokes.js';
-import words from './words.js';
+import { before, tiles as spelt } from './words.js';
 import { font, loaded } from './faces.js';
 await loaded;
 const root = document.documentElement,
@@ -27,8 +27,7 @@ const shore = new Shore(),
   B = new Beasts(4200),
   stops = $$('.stop'),
   texts = stops.map((s) => s.querySelector('.text')),
-  N = stops.length,
-  CATER = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER';
+  N = stops.length;
 const sceneA = new Sheet('four'),
   sceneB = new Sheet('four'),
   GRADE = grade();
@@ -40,7 +39,7 @@ const glyphs = (() => {
   g.font = font(104, 700);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  [...CATER].slice(0, 8).forEach((l, i) => g.fillText(l, i * 128 + 64, 70));
+  spelt.forEach(({ letter, i }) => g.fillText(letter, i * 128 + 64, 70));
   return picture(c);
 })();
 let W = 0,
@@ -182,12 +181,12 @@ const stars = scatter(9, rng(5), (i, r) => ({
     tint: 0,
   })),
   jelly = { x: FAR + 6.2, z: 16.0 };
-const eggs = [...CATER].map((l, i) => ({
-    l,
+const eggs = spelt.map(({ letter, i, late }) => ({
+    l: letter,
     i,
     x: 0,
     z: 0,
-    at: i < 3 ? 1 : 0,
+    at: late ? 0 : 1,
     roll: 0,
     crack: 0,
     open: 0,
@@ -478,11 +477,11 @@ function pool(dt) {
   }
   bomb.rise = Math.min(1, (bomb.rise ?? 1) + dt * 0.8);
   eggs.forEach((o, i) => {
-    const gap = slim ? 0.92 : 1.28;
+    const gap = (slim ? 0.92 : 1.28) * Math.min(1, 6 / eggs.length);
     o.hx = FAR + (slim ? -1.86 : 1.0) + i * gap;
     o.hz = (slim ? 12.1 : 11.5) + 0.12 * Math.sin(i * 2.4);
     if (o.at < 1) {
-      if (Math.abs(pos - 1) < 0.25) o.wait = (o.wait ?? (i - 3) * 0.9 + 1.3) - dt;
+      if (Math.abs(pos - 1) < 0.25) o.wait = (o.wait ?? (i - before.length) * 0.9 + 1.3) - dt;
       if (o.wait <= 0) o.at = Math.min(1, o.at + dt / 2.6);
     }
     const k = smooth(0, 1, o.at);
@@ -690,7 +689,7 @@ function set() {
       );
     eggs.forEach((o, i) => {
       if (o.at <= 0) return;
-      const s = slim ? 0.92 : 1.12,
+      const s = (slim ? 0.92 : 1.12) * Math.min(1, 6 / eggs.length),
         tilt =
           o.roll + (o.crack > 0 && o.open < 0.01 ? 0.09 * Math.sin(t * 34) : 0.02 * Math.sin(t * 1.7 + i));
       const cy = 0.44 * s,

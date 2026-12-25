@@ -8,6 +8,7 @@ layout: null
 {% include site-head.html %}{% include person.html %}
 </head>
 <body class="bench" id="top">
+{% include exits.html %}
 <a class="skip" href="#show">Skip to the words</a>
 <canvas class="watch" aria-hidden="true"></canvas>
 <svg class="lines" aria-hidden="true"></svg>
@@ -35,7 +36,7 @@ layout: null
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
   </section>
   <section class="act last" data-act="back" aria-labelledby="h-e">
-    <div class="note a"><h2 id="h-e"><span class="turned">And back together</span><span class="plain">Elsewhere</span></h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="turned"><a href="#top">Turn it over</a></p></div>
+    <div class="note a"><h2 id="h-e"><span class="turned">And back together</span><span class="plain">Elsewhere</span></h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="turned"><a href="#top">Turn it over</a></p></div>
   </section>
 </main>
 <aside class="tag" hidden><div aria-live="polite"><h2 data-name></h2><p data-say></p></div><p><button type="button" data-prev>Previous part</button><button type="button" data-next>Next part</button><button type="button" data-shut>Put it back</button></p></aside>

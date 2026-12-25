@@ -751,3 +751,9 @@ html:not(.js) .five {
     linear-gradient(90deg, #0004, #0000 25%, #fff5 45%, #0000 70%, #0004),
     linear-gradient(#0000 10%, #5aa7e8 10% 12%, #0000 12% 88%, #5aa7e8 88% 90%, #0000 90%), #eef4fa;
 }
+
+/* the notes: see .aside in base.css */
+.hello,
+.shelf {
+  --aside-side: auto;
+}

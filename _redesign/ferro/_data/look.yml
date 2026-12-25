@@ -1,6 +1,8 @@
+title: "Magnetic liquid"
+says: "A name made of magnetic liquid, standing in spikes beside a drop of the same stuff." # both are for the page with all the versions
 kit: true
 theme_color: "#ff5a1f"
 og_alt: "The name Pranav Garg standing up from a polished orange sheet in glossy black spikes of magnetic liquid, with a ball of the same liquid bristling beside it."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 27 # which of the game’s word pairs it shows
 apps: melt # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [manrope.woff2, syne.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

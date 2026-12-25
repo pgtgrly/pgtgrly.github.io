@@ -370,3 +370,8 @@ html:not(.lit) .moves {
 .prose a {
   color: var(--link);
 }
+
+/* the notes: see .aside in base.css */
+.board {
+  --aside-side: auto;
+}

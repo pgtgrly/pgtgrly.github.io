@@ -2,6 +2,7 @@
 import { rng, clamp } from './kit/shape.js';
 import { Router } from './route.js';
 import { write } from './kit/strokes.js';
+import { tiles } from './words.js';
 
 /* where the camera stops: the middle of the view, how much of the board it must show, how far it leans */
 export const STOPS = {
@@ -45,6 +46,19 @@ export const TEXT = {
     links: [-28.6, 703, 0, 34, 7.2],
   },
 };
+// the letter tiles stand in a row of sockets: x, z, size. Five at full size, or more of them smaller
+const FEW = Math.min(1, 5 / Math.max(1, tiles.length)),
+  row = (x, z, step, size) =>
+    tiles.map(({ i }) => [x + (i - (tiles.length - 1) / 2) * step * FEW, z, size * FEW]),
+  // and the late ones lie about until they are plugged in: x, z, turn
+  loose = (a, b) =>
+    tiles
+      .filter((l) => l.late)
+      .map((_, i) => {
+        const [x, z, r] = i % 2 ? b : a,
+          pile = Math.floor(i / 2);
+        return [x + pile * 2.5, z + pile * 9 * FEW, r - pile * 0.3];
+      });
 export const BIG = {
   wide: {
     chip: [152, 60, 70, 44],
@@ -52,17 +66,8 @@ export const BIG = {
     memory: [8, 262, 110, 70],
     studio: [92, 149, 54],
     plate: [168, 168, 70, 92],
-    tiles: [
-      [138.2, 133, 11.8],
-      [151.7, 133, 11.8],
-      [165.2, 133, 11.8],
-      [178.7, 133, 11.8],
-      [192.2, 133, 11.8],
-    ],
-    loose: [
-      [150.5, 201, 0.22],
-      [165.5, 203.5, -0.16],
-    ],
+    tiles: row(165.2, 133, 13.5, 11.8),
+    loose: loose([150.5, 201, 0.22], [165.5, 203.5, -0.16]),
     fizz: [188, 192, 1],
     glow: [156, 180],
   },
@@ -72,17 +77,8 @@ export const BIG = {
     memory: [0, 599, 60, 100],
     studio: [-7.5, 259.5, 41],
     plate: [0, 340.5, 59, 58],
-    tiles: [
-      [-22.4, 317.6, 9.7],
-      [-11.2, 317.6, 9.7],
-      [0, 317.6, 9.7],
-      [11.2, 317.6, 9.7],
-      [22.4, 317.6, 9.7],
-    ],
-    loose: [
-      [21.5, 247, 0.25],
-      [22.5, 260, -0.2],
-    ],
+    tiles: row(0, 317.6, 11.2, 9.7),
+    loose: loose([21.5, 247, 0.25], [22.5, 260, -0.2]),
     fizz: [20.8, 361, 0.5],
     glow: [0, 340],
   },

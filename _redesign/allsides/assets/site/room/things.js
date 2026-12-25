@@ -1118,7 +1118,7 @@ export const rowWide = (rows, narrow) => {
     ),
   );
 };
-export function furnish(rows, five, narrow) {
+export function furnish(rows, word, narrow) {
   const L = [],
     add = (...o) => {
       for (const x of o.flat()) L.push(x);
@@ -1278,13 +1278,14 @@ export function furnish(rows, five, narrow) {
     bomb(narrow ? [-21.8, 9.45, 1.9] : [-21.4, 9.45, 2.2], 1.85, 1.35),
     fizz(narrow ? [-21.9, 7.5, 6.9] : [-19.0, 7.5, 7.9], 2.7, narrow ? 1.5 : 1.75),
   );
-  [...five].forEach((l, i) =>
+  const apart = Math.min(1, 5 / Math.max(1, word.length)); // five blocks at full size, or more of them smaller
+  [...word].forEach((l, i) =>
     add(
       tile(
         l,
-        [-16.9 - Math.abs(i - 2) * 0.12, 8.21, 5.75 - i * 1.46],
-        [C.cream, C.red, [0.55, 0.7, 0.5], C.ochre, C.cream][i],
-        1.28,
+        [-16.9 - Math.abs(i * apart - 2) * 0.12, 7.57 + 0.64 * apart, 5.75 - i * 1.46 * apart],
+        [C.cream, C.red, [0.55, 0.7, 0.5], C.ochre, C.cream][i % 5],
+        1.28 * apart,
         1.5708 + (r() - 0.5) * 0.16,
       ),
     ),

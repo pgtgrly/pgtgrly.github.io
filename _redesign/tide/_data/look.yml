@@ -1,6 +1,8 @@
+title: "Valley of ages"
+says: "A green valley where time moves like water, so every age is there at once." # both are for the page with all the versions
 kit: true
 theme_color: "#5f7f2f"
 og_alt: "A valley seen from high above, with the name Pranav Garg standing across it in enormous letters. Rings spread over the land like ripples on a pond, and inside each ring it is a different age: a green meadow with a river, ice, a city by day, the same city lit up at night, and glass."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 71 # which of the game’s word pairs it shows
 apps: wipe # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [faustina.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

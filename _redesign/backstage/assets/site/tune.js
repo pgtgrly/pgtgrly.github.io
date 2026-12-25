@@ -20,20 +20,18 @@ export const plan = {
         in: [0],
         play: (band, when) => {
           const h = [220, 440, 293.7, 659.3, 440, 196, 880][Math.floor(band.dice() * 7)];
-          band
-            .pan(band.dice() * 1.6 - 0.8)
-            .blown(when, {
-              hz: h,
-              from: h * (0.94 + band.dice() * 0.04),
-              len: 0.8 + band.dice() * 1.6,
-              attack: 0.15,
-              release: 0.4,
-              gain: 0.05,
-              shape: 'sawtooth',
-              cut: 1700,
-              breath: 0.05,
-              vibrato: 20,
-            });
+          band.pan(band.dice() * 1.6 - 0.8).blown(when, {
+            hz: h,
+            from: h * (0.94 + band.dice() * 0.04),
+            len: 0.8 + band.dice() * 1.6,
+            attack: 0.15,
+            release: 0.4,
+            gain: 0.05,
+            shape: 'sawtooth',
+            cut: 1700,
+            breath: 0.05,
+            vibrato: 20,
+          });
         },
       },
       {

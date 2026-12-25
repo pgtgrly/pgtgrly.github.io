@@ -10,6 +10,7 @@ layout: null
 {% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to the work</a>
 <div class="rail" aria-hidden="true"><canvas class="set"></canvas></div>
 <header class="wall pink" data-cast="leopard">
@@ -36,7 +37,7 @@ layout: null
     <p class="after" role="status"></p>
   </div>
   <div class="pool" data-cast="boxfish">
-    <p class="five aside look" aria-hidden="true"><b>C</b><b>A</b><b>T</b><b>E</b><b>R</b></p>
+    {% if game_later %}{% assign spelt = game_later | split: "" %}<p class="five" aria-hidden="true">{% for c in spelt %}<b>{{ c }}</b>{% endfor %}</p>{% endif %}
     {% if game %}<div class="copy">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="lede">{{ game_line }}</p>
       <p>{{ game.text }} {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
@@ -52,7 +53,7 @@ layout: null
 </main>
 <footer class="wall blue" data-cast="python">
   <h2>Find me</h2>
-  <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p>
+  <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p>
 </footer>
 <div class="dial"><div class="knob" aria-hidden="true"><canvas width="150" height="150"></canvas><i></i></div><label for="dial">Grow <output for="dial">spots</output></label><input id="dial" type="range" min="0" max="100" value="12" aria-label="Pattern: spots, stripes or maze"><button class="wash" type="button">Wash it off</button></div>
 <script type="module" src="/assets/site/main.js"></script>

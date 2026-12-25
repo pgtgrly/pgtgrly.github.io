@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/lab/grow.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#bench">Skip to the next dish</a>
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -49,7 +50,7 @@ layout: null
 <footer class="stop end" data-stop="end">
   <div class="board night" data-board="end">
     <h2>Elsewhere</h2>
-    <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p>
     <p class="go"><a href="#top">Back to the first dish</a></p>
   </div>
 </footer>

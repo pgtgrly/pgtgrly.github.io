@@ -529,3 +529,8 @@ html:not(.js) .inner .mast {
     margin-top: 0.1rem;
   }
 }
+
+/* the notes: see .aside in base.css */
+.mid .copy {
+  --aside-side: auto;
+}

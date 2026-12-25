@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/props.js"><link rel="modulepreload" href="/assets/site/words.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#talks">Skip to the words</a>
 <canvas class="room" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -38,7 +39,7 @@ layout: null
   </div></section>
   <section class="part hello" id="hello" aria-labelledby="h4"><div class="plot">
     <h2 class="torn" id="h4" data-tear="HELLO">Hello</h2>
-    <div class="say"><p class="big aside look"><span data-last>Whatever is making that shadow is behind you.</span></p><p class="links"><span>{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a></span></p><p><span><button type="button" data-lights aria-pressed="false">Lights on</button> <a href="#top">Back to the start</a></span></p></div>
+    <div class="say"><p class="big aside look"><span data-last>Whatever is making that shadow is behind you.</span></p><p class="links"><span>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a></span></p><p><span><button type="button" data-lights aria-pressed="false">Lights on</button> <a href="#top">Back to the start</a></span></p></div>
   </div></section>
 </main>
 <p class="heard" aria-hidden="true"></p>

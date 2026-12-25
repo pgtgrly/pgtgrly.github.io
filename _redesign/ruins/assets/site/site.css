@@ -8,7 +8,7 @@
   --focus: #6fd6e0;
   --code-bg: #0e0d0b;
   --code-ink: #efe2c6;
-  --body: 'Lapidary', Optima, Candara, 'Gill Sans', 'Trebuchet MS', sans-serif;
+  --body: 'Philosopher', 'Trebuchet MS', sans-serif;
   --head: var(--body);
   --head-w: 700;
   --gold: #f3c063;
@@ -113,8 +113,7 @@ html:not(.js) .world {
   text-align: center;
   margin: 0;
 }
-.lit .hint span {
-  display: inline-block;
+.lit .hint {
   padding: 0.5rem 1.7rem 0.55rem;
   color: var(--gold);
   background: #14120fd9;
@@ -205,10 +204,6 @@ html:not(.js) .world {
     justify-content: flex-end;
     max-width: 100vw;
     box-sizing: border-box;
-  }
-  .lit .hint span {
-    font-size: 1rem;
-    padding: 0.5rem 1.2rem 0.55rem;
   }
   .sign h2 {
     font-size: 1.62em;
@@ -392,4 +387,13 @@ html:not(.lit) .front .top {
   .line {
     display: none !important;
   }
+}
+
+/* the notes: see .aside in base.css */
+.lit .hint {
+  --aside-gap: 0;
+  --aside-side: auto;
+  --aside-pad-x: 1.7rem;
+  --aside-pad-y: 0.5rem;
+  --aside-w: none;
 }

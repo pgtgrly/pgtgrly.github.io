@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/sand.js"><link rel="modulepreload" href="/assets/site/things.js"><link rel="modulepreload" href="/assets/site/pond.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to the words</a>
 <canvas class="sand" data-sand="page" aria-hidden="true"></canvas>
 <header class="part hero" data-part="0"><div class="plot">
@@ -43,7 +44,7 @@ layout: null
   <section class="part hello" data-part="5" id="hello" aria-labelledby="h5"><div class="plot">
     <h2 class="raked" id="h5" data-rake="HELLO">Hello</h2>
     <div class="rock" data-rock="last"></div>
-    <div class="note boards" data-on="wood"><p class="links">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="how"><button type="button" data-sit>Sit down and look at the garden</button> <a href="#top">Back to spring</a></p></div>
+    <div class="note boards" data-on="wood"><p class="links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="how"><button type="button" data-sit>Sit down and look at the garden</button> <a href="#top">Back to spring</a></p></div>
   </div></section>
 </main>
 <button class="up" type="button" data-up hidden>Get up</button>

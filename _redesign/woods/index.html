@@ -7,6 +7,7 @@ layout: null
 {% include site-head.html %}{% include person.html %}
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#me">Skip to the words</a>
 <canvas class="view" aria-hidden="true"></canvas>
 <main>
@@ -42,7 +43,7 @@ layout: null
   </div></section>
   <section class="stop end" id="evening" data-stop="6" aria-labelledby="h-e"><div class="copy">
     <h2 id="h-e">Evening</h2>
-    <ul class="links">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+    <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
     <p class="moves how aside look" data-find role="status">It’s just a wood again. One small thing is still wrong with it, if you can find it.</p>
   </div></section>
 </main>

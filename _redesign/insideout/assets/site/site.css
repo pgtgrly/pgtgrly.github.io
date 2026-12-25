@@ -487,3 +487,8 @@ html:not(.js) .inner .mast {
 .inner .prose pre {
   border-radius: 0.5rem;
 }
+
+/* the notes: see .aside in base.css */
+.js:not(.short) .leaf {
+  --aside-side: auto;
+}

@@ -305,8 +305,8 @@ form input {
     font-size: 1.6rem;
   }
   .front .top {
-    gap: 0.3rem 1.1rem;
-    font-size: 0.98rem;
+    gap: 0.3rem 0.95rem;
+    font-size: 0.94rem;
     white-space: nowrap;
   }
   .list span {

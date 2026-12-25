@@ -1,0 +1,17 @@
+---
+layout: null
+title: Plain version
+sitemap: false
+plain: true
+---
+{%- comment -%} The front page's words with nothing else, at an address of their own. Search engines are told that the front page is the original. {%- endcomment -%}
+{%- include content.html -%}{%- include game.html -%}
+{%- assign t = site.data.site -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}
+</head>
+<body class="plain">
+{% include front.html %}</body>
+</html>

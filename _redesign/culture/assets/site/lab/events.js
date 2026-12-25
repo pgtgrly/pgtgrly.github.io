@@ -6,15 +6,16 @@ import { Sparks } from '../kit/nature.js';
 import { LAMP } from './skin.js';
 import { TOP } from './bench.js';
 import { word, strays, spread } from './plant.js';
+import { before, after, tiles } from '../words.js';
 
-const CATER = [
+const KINDS = [
     ['mat', 'violet'],
     ['dome', 'teal'],
     ['dome', 'indigo'],
-    ['beads', 'gold'],
-    ['beads', 'gold'],
   ],
-  ROW = [['CATER', 7.3, 2.5, 0]];
+  // the short word in three colours, and the letters that come later in gold beads
+  WAYS = tiles.map(({ i, late }) => (late ? ['beads', 'gold'] : KINDS[i % 3])),
+  ROW = [[after, Math.min(7.3, 1.5 * after.length), 2.5, 0]];
 export class Studio {
   constructor(w, c, x) {
     this.w = w;
@@ -116,17 +117,17 @@ export class Studio {
       if (t >= k && this.last < k) f();
     };
     at(6, () => {
-      word(c, ROW, { ways: CATER, seed: 6, only: (i) => i < 3, fat: 1.15 });
+      if (after) word(c, ROW, { ways: WAYS, seed: 6, only: (i) => i < before.length, fat: 1.15 });
       w.noise?.grow([0, 2, 4]);
     });
     at(10.4, () => {
-      word(c, ROW, { ways: CATER, seed: 6, only: (i) => i > 2, fat: 1.15 });
+      if (after) word(c, ROW, { ways: WAYS, seed: 6, only: (i) => i >= before.length, fat: 1.15 });
       w.noise?.grow([7, 9, 12]);
       this.hop = 1;
     });
     at(12, () => {
       this.done = true;
-      w.say?.('CAT grew back first. Then the gold ones made it CATER.');
+      if (after) w.say?.(`${before} grew back first. Then the gold ones made it ${after}.`);
     });
     this.last = t;
     if (t > 14) this.t = -1;

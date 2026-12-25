@@ -3,6 +3,7 @@ import * as T from '../kit/three.min.js';
 import { drawMark } from '../kit/studio.js';
 import { GLSL } from '../kit/look.js';
 import { font, loaded } from '../faces.js';
+import { before, after } from '../words.js';
 await loaded;
 export const AD = {
   silk: 0,
@@ -102,7 +103,7 @@ export class Ads {
     ];
     this.at = 0;
     this.t = 3;
-    this.letters('CATER');
+    this.letters();
     this.number('3');
     this.posters();
   }
@@ -133,10 +134,13 @@ export class Ads {
     x.fillText(s, 0, (a - d) / 2);
     x.restore();
   }
-  letters(word) {
-    [...word].forEach((c, i) =>
+  // five screens for the game's word: the long one if it fits, and the studio's spark on any that are left
+  letters() {
+    const word = after.length > 5 ? before : after;
+    [0, 1, 2, 3, 4].forEach((i) =>
       this.cell(i, (x) => {
-        const hot = i > 2;
+        const c = word[i] ?? '*',
+          hot = i >= before.length;
         x.fillStyle = hot ? '#ffd22e' : '#f7f1e2';
         x.fillRect(0, 0, S, S);
         this.type(x, c, 470, '#122a63');
@@ -153,7 +157,7 @@ export class Ads {
       this.type(x, String(s), String(s).length > 2 ? 300 : 460, ink, S / 2, 0.9);
     });
   }
-  // two still posters for one tall screen, .7 as wide as it is high: the studio's mark, and three tiles with room for two more
+  // two still posters for one tall screen, .7 as wide as it is high: the studio's mark, and the short word's tiles with room for more
   posters() {
     const W = S * 0.7,
       tall = (f) => (x) => {
@@ -232,11 +236,13 @@ export class Ads {
             }
             x.restore();
           };
-        tile(92, 88, -0.12, 'C');
-        tile(206, 154, 0.1, 'A');
-        tile(108, 236, -0.06, 'T');
-        tile(226, 318, 0.13);
-        tile(128, 414, -0.1);
+        [
+          [92, 88, -0.12],
+          [206, 154, 0.1],
+          [108, 236, -0.06],
+          [226, 318, 0.13],
+          [128, 414, -0.1],
+        ].forEach((at, i) => tile(...at, before.length < 5 ? before[i] : ''));
       }),
     );
   }

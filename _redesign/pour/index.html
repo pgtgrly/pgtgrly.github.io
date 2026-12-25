@@ -10,6 +10,7 @@ layout: null
 {% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to my work</a>
 <canvas class="pour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" aria-pressed="false">Sound</button></nav>
@@ -54,6 +55,7 @@ layout: null
   {% include edge.html id="links" %}
   <h2 id="h-links">Find me</h2>
   <ul class="keys">{% for l in t.links %}<li><a data-wash="{{ forloop.index | plus: 1 }}" href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a data-wash="5" href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a data-wash="6" href="/blog/">{{ t.say.blog }}</a></li></ul>
+  <p class="outs">{% for w in site.data.things.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p>
 </div></section>
 </main>
 <nav class="line moves" aria-label="Down the page"><a href="#name">Name</a><a href="#work">Work</a><a href="#studio">Studio</a><a href="#talks">Talks</a><a href="#blog">{{ t.say.blog }}</a><a href="#links">Links</a></nav>

@@ -10,6 +10,7 @@ layout: null
 {% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
 </head>
 <body class="front">
+{% include exits.html %}
 <a class="skip" href="#job">Skip to the words</a>
 <canvas class="stage" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -27,7 +28,7 @@ layout: null
   <section class="act" id="talks" aria-labelledby="h-t"><div class="edge a3"><h2 id="h-t">Talks</h2><ul class="cols">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></li>{% endfor %}</ul></div></section>
   <section class="act" id="writing" aria-labelledby="h-b"><div class="edge a4"><h2 id="h-b">Writing</h2><ul class="cols five">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}<li><a href="/blog/">{{ site.data.things.say.posts }}</a></li></ul></div></section>
 </main>
-<footer class="act" id="end"><div class="edge a5"><p class="live aside look">Every disc has its own right speed, and the slider works on all of them.</p><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a class="live" href="#top">Back to the start</a></p></div></footer>
+<footer class="act" id="end"><div class="edge a5"><p class="live aside look">Every disc has its own right speed, and the slider works on all of them.</p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a class="live" href="#top">Back to the start</a></p></div></footer>
 <script type="module" src="/assets/site/kinegram.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

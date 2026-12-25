@@ -515,10 +515,8 @@ export function theBomb(M) {
   return g;
 }
 
-const LETTER = { C: 1, A: 0, T: 1, E: 0, R: 1 }; // gold, or white
-export function block(M, ch, small = false) {
+export function block(M, ch, gold, small = false) {
   const t = drawn(256, 256, (x, w) => {
-    const gold = !LETTER[ch];
     x.fillStyle = gold ? '#f3b01c' : '#f3efe4';
     x.fillRect(0, 0, w, w);
     x.strokeStyle = gold ? '#c77f0b' : '#8fb2d6';

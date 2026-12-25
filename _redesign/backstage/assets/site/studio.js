@@ -1,4 +1,4 @@
-// The studio: a bomb that is only a prop, and three people holding up a word that two more are late for.
+// The studio: a bomb that is only a prop, and people holding up a word that some are late for.
 import * as T from './kit/three.min.js';
 import { at, V, box, can } from './kit/geo.js';
 import { clamp, mix, smooth } from './kit/shape.js';
@@ -9,8 +9,9 @@ import { beam, castor, bag, Mark, HANDWRITING } from './parts.js';
 import './crew.js';
 import { sit, swing, lift, haul, idle, shove, wave, loop } from './moves.js';
 import { Act, ease, out } from './board.js';
+import { before, tiles } from './words.js';
 const BK = Math.PI,
-  WORD = 'CATER',
+  HANDS = [6, 3, 0, 10, 4, 1, 11, 8], // who holds each letter
   TILE = 0.86,
   NAVY = '#17356b';
 export class Studio extends Act {
@@ -85,10 +86,10 @@ export class Studio extends Act {
     );
     this.deck = B.y + top;
     // the word
-    const step = Math.min(1.04, (B.w - 0.2) / 5),
+    const step = Math.min(1.04, (B.w - 0.2) / Math.max(5, tiles.length)),
       s = (this.ts = Math.min(1, step / 1.0));
-    this.slots = [0, 1, 2, 3, 4].map((i) => (i - 2) * step + (thin ? 0 : 0.06));
-    this.tiles = [...WORD].map((ch, i) => {
+    this.slots = tiles.map(({ i }) => (i - (tiles.length - 1) / 2) * step + (thin ? 0 : 0.06));
+    this.tiles = tiles.map(({ letter: ch, i, late }) => {
       const g = new T.Group(),
         o = outline(ch, face),
         k = 0.74,
@@ -117,7 +118,7 @@ export class Studio extends Act {
       );
       g.scale.setScalar(s);
       this.g.add(g);
-      return { g, ch, i, x: 0, y: 0, r: 0 };
+      return { g, ch, i, late, x: 0, y: 0, r: 0 };
     });
     const size = 0.98 * s,
       hold = (i, look) => {
@@ -157,7 +158,7 @@ export class Studio extends Act {
         m.f = f;
         return f;
       };
-    [6, 3, 0, 10, 4].forEach((l, i) => hold(i, l));
+    this.tiles.forEach((_, i) => hold(i, HANDS[i % HANDS.length]));
     // the mark, hung from above: a round flat, and the prop in front of it
     const K = (this.mark = new T.Group());
     this.g.add(K);
@@ -497,7 +498,7 @@ export class Studio extends Act {
       wait = t - this.t1;
     for (const m of this.tiles) {
       const X = bx + this.slots[m.i],
-        late = m.i > 2,
+        { late } = m,
         i = m.i;
       m.dangle = 0;
       m.sag = 0;
@@ -511,7 +512,7 @@ export class Studio extends Act {
         up = 0;
       m.f.soot = s > 0 && s < 60 ? 0.8 * (1 - smooth(14, 30, s)) : 0;
       if (late) {
-        const n = i - 3;
+        const n = i - before.length;
         let p = loop(wait - 1.4 - n * 0.35, 15);
         if (wait < 1.4) p = 99;
         if (this.ctx.still) p = 5;

@@ -6,6 +6,7 @@ import { clamp, mix, smooth, rng } from './kit/shape.js';
 import { distance } from './kit/strokes.js';
 import { letter } from './hand.js';
 import * as P from './props.js';
+import { before as shortWord, mixed, tiles } from './words.js';
 
 const root = document.documentElement,
   q = new URLSearchParams(location.search),
@@ -183,8 +184,8 @@ const seats = Array.from({ length: 4 }, () => {
     scene.add(g);
     return g;
   }),
-  blocks = {};
-for (const c of 'CATER') scene.add((blocks[c] = P.block(M, c)));
+  blocks = tiles.map(({ letter, i }) => P.block(M, letter, i % 2 === 1));
+for (const b of blocks) scene.add(b);
 let chest = new T.Group();
 const house = new T.Group(),
   pictures = new T.Group();
@@ -319,7 +320,7 @@ const put = (o, x, y, z, ry = 0, rz = 0, rx = 0) => {
   times = new Array(8).fill(0);
 let bright = 0,
   brightTo = 0,
-  boomed = '',
+  boomed = null, // after a bang: the order the letters landed in
   bangs = 0,
   caught = 0,
   mood = {};
@@ -341,7 +342,7 @@ function set(k) {
   area.value.set(t.r.x, t.r.y, 1 / t.r.w, 1 / t.r.h);
   m.toy.scale.setScalar(1);
   m.lamp.scale.setScalar(1);
-  for (const o of [...hold.children, ...seats, ...Object.values(blocks), m.bomb.plate]) o.visible = false;
+  for (const o of [...hold.children, ...seats, ...blocks, m.bomb.plate]) o.visible = false;
   hold.scale.set(1, 1, 1);
   hold.position.set(0, 0, 0);
   hold.rotation.set(0, 0, 0);
@@ -432,14 +433,14 @@ function set(k) {
       edge = X.door - X.dw / 2,
       bx = tall ? -0.42 : edge - 0.6,
       z = tall ? 0.5 : 0.66,
-      w = boomed || (n % 2 ? 'CATER' : 'CAT'),
-      long = w.length > 3;
+      w = boomed ?? mixed(0).slice(0, n % 2 ? tiles.length : shortWord.length),
+      long = w.length > shortWord.length;
     const by = tall ? 1.1 : 0.74;
     put(m.table, bx, by - 0.74, z);
     put(b, bx - 0.03, by, z, -0.12);
     b.scale.setScalar(tall ? 1.05 : 1.25);
     if (!tall || F.h > 4.4) put(b.plate, bx, tall ? 1.56 : 1.26, 0.16, 0, 0, -0.12);
-    // the letters are kept on a low chest beside it. E and R come when nobody is looking, and a bang puts them in another order
+    // the letters are kept on a low chest beside it. The late ones come when nobody is looking, and a bang puts them in another order
     const cz = tall ? 0.82 : 0.46,
       ex = eyeX(2),
       on = (x) => ex + (x - ex) * (1 - (cz + 0.2) / D),
@@ -448,14 +449,14 @@ function set(k) {
       cw = c1 - c0,
       cx = (c0 + c1) / 2,
       h = (tall ? 0.62 : 0.5) * (tall ? 1.3 : 1),
-      s = Math.min(tall ? 1.3 : 1.5, cw / (long ? 5.25 : tall ? 4.4 : 5.4) / 0.33),
+      s = Math.min(tall ? 1.3 : 1.5, cw / (w.length + (long ? 0.25 : tall ? 1.4 : 2.4)) / 0.33),
       gap = 0.335 * s,
-      from = long ? cx - 2 * gap : c0 + 0.2 * s;
+      from = long ? cx - ((w.length - 1) / 2) * gap : c0 + 0.2 * s;
     put(chest, cx, 0, cz);
     chest.scale.set(cw / chest.wide, tall ? 1.3 : 1, 1);
-    [...w].forEach((ch, i) =>
+    w.forEach((k, i) =>
       put(
-        blocks[ch],
+        blocks[k],
         from + i * gap,
         h + 0.15 * s,
         cz + (rnd() - 0.5) * 0.05,
@@ -463,8 +464,9 @@ function set(k) {
       ).scale.setScalar(s),
     );
     if (!long) {
-      if (!tall) put(blocks.E, X.door + 0.16, 0.15 * 1.3, 0.55, 0.5).scale.setScalar(1.3);
-      put(m.toy, from + gap * 3.15, h, cz, -0.35).scale.setScalar(tall ? 0.85 : 1.05);
+      const next = blocks[w.length];
+      if (!tall && next) put(next, X.door + 0.16, 0.15 * 1.3, 0.55, 0.5).scale.setScalar(1.3);
+      put(m.toy, from + gap * (w.length + 0.15), h, cz, -0.35).scale.setScalar(tall ? 0.85 : 1.05);
     } else
       put(m.toy, X.door + (tall ? 0.06 : 0.28), 0, tall ? 0.5 : 0.2, -0.35).scale.setScalar(tall ? 0.9 : 1.1);
     mood = {
@@ -898,15 +900,12 @@ for (const b of $$('[data-lights]'))
   });
 const boom = $('[data-boom]'),
   calm_ = () => {
-    boomed = '';
+    boomed = null;
     boom.textContent = 'Let it go off';
   };
 boom.addEventListener('click', () =>
   act(() => {
-    boomed
-      ? calm_()
-      : ((boomed = ['REACT', 'CRATE', 'TRACE', 'CARET'][bangs++ % 4]),
-        (boom.textContent = 'Put it all back'));
+    boomed ? calm_() : ((boomed = mixed((bangs++ % 3) + 1)), (boom.textContent = 'Put it all back'));
     times[2]++;
     set(2);
     flash = boomed ? 1 : 0;

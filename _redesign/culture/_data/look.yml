@@ -1,6 +1,8 @@
+title: "Bacteria culture"
+says: "The name grown in a glass dish as living colonies, then down the microscope and into the dark." # both are for the page with all the versions
 kit: true
 theme_color: "#eceee9"
 og_alt: "A glass dish on a light box. The name Pranav Garg has grown in it as thick, glossy colonies of bacteria, every letter a different colour and a different way of growing."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 21 # which of the game’s word pairs it shows
 apps: grow # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [ibm-plex-sans.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

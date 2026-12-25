@@ -176,7 +176,7 @@ html {
   padding-bottom: 27vw;
 }
 .studio .woven {
-  font-size: clamp(3rem, 11.7vw, 15rem);
+  font-size: clamp(3rem, 10.7vw, 15rem);
   color: #15151b;
 }
 .studio .art {

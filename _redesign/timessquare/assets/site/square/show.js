@@ -8,6 +8,7 @@ import { Sparks } from '../kit/nature.js';
 import { clamp, mix, smooth, smin, rng } from '../kit/shape.js';
 import { WALL, Z0 } from './place.js';
 import { font, loaded } from '../faces.js';
+import { before, tiles } from '../words.js';
 await loaded;
 
 /* A room behind the picture. Shiny things in it see its walls, or the square if they look out of the front */
@@ -465,15 +466,21 @@ export class Studio {
             const m = x.measureText(c);
             x.fillText(c, W / 2, (W + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
           });
-      this.tiles = [...'CATER'].map((c, i) => {
-        const col = i > 2 ? '#ffc71f' : '#f7f0df',
+      const few = Math.min(1, 5 / Math.max(1, tiles.length)); // five blocks at full size, or more of them smaller
+      this.tiles = tiles.map(({ letter: c, i, late }) => {
+        const col = late ? '#ffc71f' : '#f7f0df',
           o = new T.Mesh(paint(B.clone(), col, 0.16), mat),
           t = face(c, col);
         t.colorSpace = T.SRGBColorSpace;
         const F = new T.Mesh(new T.PlaneGeometry(z * 0.8, z * 0.8), new T.MeshBasicMaterial({ map: t }));
         F.position.z = z / 2 + 0.012;
         o.add(F);
-        o.userData = { at: V((i - 2) * z * 1.09, -hy + z / 2, -0.6 - (i % 2) * 0.15), v: 0 };
+        o.scale.setScalar(few);
+        o.userData = {
+          at: V((i - (tiles.length - 1) / 2) * z * 1.09 * few, -hy + (z / 2) * few, -0.6 - (i % 2) * 0.15),
+          v: 0,
+          late,
+        };
         o.visible = false;
         R.g.add(o);
         return o;
@@ -510,7 +517,7 @@ export class Studio {
     this.up += (high - this.up) * Math.min(1, dt * 5);
     for (const [i, o] of this.tiles.entries()) {
       const q = o.userData,
-        b = T5 - 3.5 - (i < 3 ? i * 0.14 : 1.1 + (i - 3) * 0.5);
+        b = T5 - 3.5 - (q.late ? 1.1 + (i - before.length) * 0.5 : i * 0.14);
       if (b < 0) {
         o.visible = false;
         continue;
@@ -528,7 +535,7 @@ export class Studio {
         if (q.v < -3) {
           w.noise?.bounce(-q.v * 0.6);
           w.shake = Math.max(w.shake, 0.12);
-          if (i > 2) this.hop = Math.max(this.hop, 1.2);
+          if (q.late) this.hop = Math.max(this.hop, 1.2);
         }
         q.v *= -0.3;
       }

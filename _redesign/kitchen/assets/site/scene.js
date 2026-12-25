@@ -1,5 +1,5 @@
 // A kitchen seen from right above, from breakfast to the washing up. The page scrolls as usual; the lens goes with it.
-import words from './words.js';
+import words, { after } from './words.js';
 import {
   open,
   gl,
@@ -819,7 +819,7 @@ const DO = {
   },
   bomb: () => {
     if (still) {
-      soup.word === 5 ? (soup.reset(), few(soup, 60)) : caterer();
+      soup.word === after.length ? (soup.reset(), few(soup, 60)) : caterer();
       return;
     }
     if (!soup.light()) tell('It has gone off. Give it a moment.');
@@ -1033,7 +1033,7 @@ soup.on = {
   ring: () => sound.ring(),
   bang: () => {
     sound.bang();
-    tell('CATER. And popcorn.');
+    tell(after ? `${after}. And popcorn.` : 'Popcorn.');
   },
   land: (b, s) => {
     if (s > 60) Math.random() < 0.5 ? sound.pop() : sound.drop();
@@ -1084,7 +1084,7 @@ const few = (o, n, ...more) => {
     for (let i = 0; i < n; i++) o.run(0.05, ...more);
   },
   caterer = () => {
-    if (soup.blown || soup.word === 5) soup.reset();
+    if (soup.blown || soup.word === after.length) soup.reset();
     few(soup, 50);
     soup.light();
     few(soup, 150);

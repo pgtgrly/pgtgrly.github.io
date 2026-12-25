@@ -1,6 +1,8 @@
+title: "Asleep"
+says: "The page is the side of something enormous that is asleep. The name is combed into its fur, and you scroll past from tail to face, late afternoon to sunrise." # both are for the page with all the versions
 kit: true
 theme_color: "#3a2417"
 og_alt: "The side of an enormous sleeping cat, filling the picture with ginger fur, with Pranav Garg combed into it."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 6 # which of the game’s word pairs it shows
 apps: soak # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [fraunces.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

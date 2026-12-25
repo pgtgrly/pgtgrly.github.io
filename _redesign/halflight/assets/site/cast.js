@@ -3,6 +3,10 @@ import { M, sub, mul, unit, clamp, mix, smooth, TAU, PI } from './gl.js';
 import { MAT, letters } from './make.js';
 import { person, walk, sit } from './people.js';
 import { FRAME } from './square.js';
+import { before, tiles } from './words.js';
+// the letters on the cart: where each stands, and how much smaller they are when there are many
+const FEW = Math.min(1, 5 / Math.max(1, tiles.length));
+export const letterAt = (i) => 0.33 + (i - (1 - FEW) / 2) * 0.385 * FEW;
 const P3 = (m, p) => M.point(m, p).slice(0, 3),
   X = [1, 0, 0],
   Y = [0, 1, 0],
@@ -354,7 +358,7 @@ export class Cast {
       );
     }
     mk.m = was;
-    this.tiles = [...'CATER'].map((g, i) => {
+    this.tiles = tiles.map(({ letter: g, i }) => {
       const b = bone(),
         s = 0.175;
       mk.loft(
@@ -381,7 +385,6 @@ export class Cast {
       });
       return b;
     });
-    this.hop = [0, 0, 0, 0, 0];
     this.edge = 0;
     this.wait = 0;
     this.took = 0;
@@ -898,23 +901,23 @@ export class Cast {
           : 17 * (1 - Math.pow(1 - clamp((k - 1.5) / 1.5), 2.2)) * (1 - smooth(7.2, 9.4, k));
       this.burstAt = P3(B, [0, 0, 0]);
     }
-    // CAT now, or CATER if you wait for the light
+    // the short word now, or the long one if you wait for the light
     {
       this.edge += ((this.wait > 0 ? 1 : 0) - this.edge) * Math.min(1, dt * 1.1);
       this.wait = Math.max(0, this.wait - dt);
       if (this.took > 0) this.took -= dt;
-      const n = this.edge > 0.8 ? 5 : 3;
+      const n = this.edge > 0.8 ? tiles.length : before.length;
       this.tiles.forEach((b, i) => {
-        const x = 0.33 + i * 0.385;
+        const x = letterAt(i);
         let y = 1.255,
           spin = 0,
           z = -0.1,
-          k = 1;
+          k = FEW;
         if (this.took > 0 && i < this.tookN) {
           const q = clamp((2.6 - this.took - i * 0.09) / 1.5);
           y += Math.sin(q * PI) * 0.85;
           spin = smooth(0, 1, q) * TAU;
-          k = 1 + 0.12 * Math.sin(q * PI);
+          k = FEW * (1 + 0.12 * Math.sin(q * PI));
         }
         y += 0.012 * Math.sin(t * 2 + i);
         draw.bone(

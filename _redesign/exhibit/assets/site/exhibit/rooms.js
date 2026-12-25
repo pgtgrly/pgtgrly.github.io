@@ -5,6 +5,7 @@ import { TAU, rng, mix, unit, clamp, smooth } from './clay.js';
 import { picture } from './props.js';
 import { Q, mat } from './players.js';
 import { font, loaded } from '../faces.js';
+import { before, tiles } from '../words.js';
 await loaded;
 
 const floor_ = (b, W, z0, z1, c = [0.8, 0.74, 0.64]) =>
@@ -1267,21 +1268,23 @@ function green() {
 // ---- the round room: a bomb behind a rope
 export const BANG = 6.2,
   ROUND = 16,
-  SLOT = (i) => [0.66 + i * 0.475, 1.35, -3.1],
+  MANY = Math.max(1, tiles.length),
+  FEW = Math.min(1, 5 / MANY), // five blocks at full size, or more of them smaller
+  SLOT = (i) => [0.42 + (i + 0.5) * 0.475 * FEW, 1.35, -3.1],
   TILE = 0.43;
 const tilePaint = () =>
-  picture(1280, 256, (c, W, H) => {
-    [...'CATER'].forEach((l, i) => {
+  picture(256 * MANY, 256, (c, W, H) => {
+    tiles.forEach(({ letter, i, late }) => {
       const g = c.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0, i < 3 ? '#ffdf6b' : '#eef6fb');
-      g.addColorStop(1, i < 3 ? '#f3b22c' : '#c3dcf0');
+      g.addColorStop(0, late ? '#eef6fb' : '#ffdf6b');
+      g.addColorStop(1, late ? '#c3dcf0' : '#f3b22c');
       c.fillStyle = g;
       c.fillRect(i * 256, 0, 256, 256);
       c.fillStyle = '#12264f';
       c.font = font(196, 700);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(l, i * 256 + 128, 140);
+      c.fillText(letter, i * 256 + 128, 140);
     });
   });
 const tile = (i) => {
@@ -1289,7 +1292,7 @@ const tile = (i) => {
     h = TILE / 2,
     r = 0.07,
     d = 0.075,
-    col = lin(i < 3 ? '#e09a1e' : '#b9d6ea'),
+    col = lin(tiles[i].late ? '#b9d6ea' : '#e09a1e'),
     k = 6,
     P = [];
   for (const [sx, sy, a0] of [
@@ -1314,7 +1317,7 @@ const tile = (i) => {
   for (let q = 0; q < 3; q++)
     for (let j = 0; j + 1 < P.length; j++) b.quad(id[q][j], id[q][j + 1], id[q + 1][j + 1], id[q + 1][j]);
   b.as(M.print, [1, 1, 1], 0.8);
-  const u = (x, y) => [(i + 0.5 + (x / TILE) * 0.96) / 5, 0.5 + (y / TILE) * 0.96],
+  const u = (x, y) => [(i + 0.5 + (x / TILE) * 0.96) / MANY, 0.5 + (y / TILE) * 0.96],
     m = b.p(0, 0, d, 0, 0, 1, ...u(0, 0)),
     e = P.map((p) => b.p(p[0] * 0.95, p[1] * 0.95, d, 0, 0, 1, ...u(p[0] * 0.95, p[1] * 0.95)));
   for (let j = 0; j + 1 < P.length; j++) b.i.push(m, e[j], e[j + 1]);
@@ -1677,8 +1680,8 @@ function rotunda() {
     { x: mx, z: mz, seg: 40 },
   );
   // a counter of ice for the letters, and a pillar for whoever drops them
-  const a = SLOT(0)[0] - 0.34,
-    z = SLOT(4)[0] + 0.34;
+  const a = 0.32,
+    z = 2.9;
   b.as(M.plain, lin('#8fc7ea'), 0.85).box(a, 0, -3.42, z, 1.2, -2.8);
   b.as(M.plain, lin('#cdeaf9'), 0.9).box(a - 0.05, 1.2, -3.47, z + 0.05, 1.35, -2.75);
   b.as(M.plain, lin('#a9d8f2'), 0.85).lathe(
@@ -1737,7 +1740,7 @@ function rotunda() {
     { seg: 26 },
   );
   const T5 = {};
-  for (let i = 0; i < 5; i++) T5['t' + i] = tile(i);
+  tiles.forEach((_, i) => (T5['t' + i] = tile(i)));
   const jump = (t, d, h) => (t < 0 || t > d ? 0 : 4 * h * (t / d) * (1 - t / d)),
     bump = (t, d, h) =>
       jump(t, d, h) + jump(t - d, d * 0.5, h * 0.22) + jump(t - d * 1.5, d * 0.28, h * 0.06),
@@ -1822,31 +1825,36 @@ function rotunda() {
       const dt = t - BANG,
         back_ = smooth(13.2, 14.8, t),
         ph = T * 2.1;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < before.length; i++) {
         const p = SLOT(i),
           y = bump(dt - 0.05 * i, 0.5, 0.34 + 0.1 * (i % 2));
         o.push({
           k: 't' + i,
-          m: mat({
-            t: [p[0], p[1] + TILE / 2 + y, p[2]],
-            q: Q.xyz(-0.08, 0, y * (i - 1) * 0.9 + [-0.03, 0.02, -0.015][i]),
-          }),
+          m: mat(
+            {
+              t: [p[0], p[1] + (TILE / 2) * FEW + y, p[2]],
+              q: Q.xyz(-0.08, 0, y * (i - 1) * 0.9 + [-0.03, 0.02, -0.015][i % 3]),
+            },
+            FEW,
+          ),
         });
       }
-      for (let i = 3; i < 5; i++) {
+      for (let i = before.length; i < tiles.length; i++) {
         const p = SLOT(i),
+          from = i - before.length,
+          turn = tiles.length - 1 - i, // whoever holds them drops the lowest one first
           hold = [
-            F0[0] - 0.02 + (i - 3) * 0.03,
-            F0[1] + 0.8 + (4 - i) * 0.47 + TILE / 2 - 0.02 + bump(dt, 0.4, 0.1),
+            F0[0] - 0.02 + (from % 2) * 0.03,
+            F0[1] + 0.8 + (turn * 0.47 + TILE / 2) * FEW - 0.02 + bump(dt, 0.4, 0.1),
             F0[2] + 0.02,
           ],
-          to = [p[0], p[1] + TILE / 2, p[2]],
+          to = [p[0], p[1] + (TILE / 2) * FEW, p[2]],
           f = t < BANG ? 0 : 1,
-          u = clamp((dt - 0.18 - (4 - i) * 0.16) / 0.62),
+          u = clamp((dt - 0.18 - turn * 0.16) / 0.62),
           y =
             f && u < 1
               ? mix(hold[1], to[1], u * u) + Math.sin(u * Math.PI) * 0.3
-              : to[1] + bump(dt - 0.8 - (4 - i) * 0.16, 0.34, 0.13),
+              : to[1] + bump(dt - 0.8 - turn * 0.16, 0.34, 0.13),
           s = f * (1 - back_),
           P = s > 0 ? [mix(hold[0], to[0], u), y, mix(hold[2], to[2], u)] : hold,
           Pk =
@@ -1859,14 +1867,17 @@ function rotunda() {
               : P;
         o.push({
           k: 't' + i,
-          m: mat({
-            t: Pk,
-            q: Q.xyz(
-              s && u < 1 ? u * 6.283 : back_ > 0 && back_ < 1 ? -back_ * 6.283 : -0.08 * f,
-              f ? 0 : -0.35,
-              f ? [0, 0, 0, 0.02, -0.03][i] : 0.05 * Math.sin(ph + i),
-            ),
-          }),
+          m: mat(
+            {
+              t: Pk,
+              q: Q.xyz(
+                s && u < 1 ? u * 6.283 : back_ > 0 && back_ < 1 ? -back_ * 6.283 : -0.08 * f,
+                f ? 0 : -0.35,
+                f ? [0.02, -0.03][from % 2] : 0.05 * Math.sin(ph + i),
+              ),
+            },
+            FEW,
+          ),
         });
       }
       const hop =

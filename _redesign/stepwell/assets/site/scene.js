@@ -12,6 +12,7 @@ import { R, N, DH, HALL, FLOOR, half, carve, stone, well, names, U } from './wel
 import { land } from './land.js';
 import { langur, troop } from './langur.js';
 import { falls } from './falls.js';
+import { before, tiles as letters } from './words.js';
 const TALL = innerWidth < innerHeight * 0.9;
 const plan = {
   at: (p) => (p <= 2 ? p : p < 3 ? p * 2 - 2 : p + 1),
@@ -1073,16 +1074,19 @@ const plan = {
     rp.group.add(wet, rain, splash.mesh, fan.mesh, pea.mesh);
     yield 6;
 
-    /* CAT, or wait for CATER: two letters come up out of the water when it falls, and the bombs rock them */
+    /* the short word, or wait for the long one: its last letters come up out of the water when it falls, and the bombs rock them */
+    const last = letters.length - 1,
+      size = Math.min(1, 5 / Math.max(1, letters.length)), // five blocks at full size, or more of them smaller
+      apart = (last - before.length + 1) / 2; // how far the short word sits from its place in the long one
     tiles.push(
-      ...[...'CATER'].map((c, i) => {
+      ...letters.map(({ letter: c }) => {
         const g = new T.Group(),
           l = solid(c, { height: 1.55, weight: 0.135, depth: 0.16, bevel: 0.02 }),
           b = mesh(box(2.3, 2.3, 0.8, 0.13, 3), letterMat),
           f = mesh(l.letters[0].g, new T.MeshStandardMaterial({ color: '#7e2a12', roughness: 0.8 }));
         f.position.set(0, 0, 0.42);
         g.add(b, f);
-        g.scale.setScalar(0.8);
+        g.scale.setScalar(0.8 * size);
         return Object.assign(g, { face: f.material, roll: 0, tip: 0, hop: 0, a: 0, b: 0, c: 0, dye: 0 });
       }),
     );
@@ -1102,10 +1106,13 @@ const plan = {
             }
             g.dye = Math.max(0, g.dye - dt * 0.12);
             if (g.dye < 0.4) g.face.color.lerp(clayRed, Math.min(1, dt));
-            const late = i > 2,
-              rise = late ? smooth(-0.25, 0.55, Math.sin(t * 0.42 - (i - 3) * 0.22 - 0.9)) : 1,
+            const { late } = letters[i],
+              rise = late ? smooth(-0.25, 0.55, Math.sin(t * 0.42 - (i - before.length) * 0.22 - 0.9)) : 1,
               x =
-                (i - 2) * 1.98 + 0.1 + (late ? 0 : (1 - smooth(-0.25, 0.3, Math.sin(t * 0.42 - 0.9))) * 1.3);
+                (i - last / 2 + (late ? 0 : (1 - smooth(-0.25, 0.3, Math.sin(t * 0.42 - 0.9))) * apart * 0.66)) *
+                  1.98 *
+                  size +
+                0.1;
             g.position.set(
               x,
               U.uLevel.value + mix(-1.5, 0.78, rise) + Math.sin(t * 1.1 + i) * 0.07 + g.c * 0.5,

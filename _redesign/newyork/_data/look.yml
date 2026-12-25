@@ -1,6 +1,8 @@
+title: "New York walk"
+says: "A walk from a wet dusk to a snowy dawn, with the site on the signs." # both are for the page with all the versions
 kit: true
 theme_color: "#1a1420"
 og_alt: "A wet New York square at dusk. The name Pranav Garg stands across the front of a narrow block in giant red letters full of light bulbs, and the road below holds all of it upside down."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 51 # which of the game’s word pairs it shows
 apps: slide # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [libre-franklin.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

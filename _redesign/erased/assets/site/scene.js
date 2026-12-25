@@ -4,7 +4,7 @@ import { Paper } from './coal/sheet.js';
 import { Marks, length } from './coal/marks.js';
 import * as F from './coal/figures.js';
 import { write, nameLines } from './kit/strokes.js';
-import words from './words.js';
+import { before, after } from './words.js';
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -22,7 +22,6 @@ const paper = new Paper(),
   stops = $$('.stop'),
   texts = stops.map((s) => s.querySelector('.text')),
   N = stops.length,
-  CATER = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER',
   POSTS = $$('.writing li a').map((a) => a.textContent.trim());
 let W = 0,
   H = 0,
@@ -554,14 +553,15 @@ function bang(a) {
       0.95,
     );
   }
+  if (!after) return;
   const area = slim ? [W * 0.5, H * 0.23, W * 0.86, H * 0.19] : [W * 0.715, H * 0.47, W * 0.46, H * 0.32],
-    T = letters([CATER], ...area, { gap: 0.42, tall: 1.7 }),
+    T = letters([after], ...area, { gap: 0.42, tall: 1.7 }),
     w = Math.min(T.sx, T.sy) * 0.3;
   let s = at + 1.5,
     prev = 0;
   T.paths.forEach((P, i) => {
     const l = T.of[i];
-    if (l >= 3 && prev < 3) s += 1.7;
+    if (l >= before.length && prev < before.length) s += 1.7;
     prev = l;
     const d = clamp(length(P) / 900, 0.12, 0.4);
     put(P, s, d, w, 1, 'g');

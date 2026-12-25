@@ -9,6 +9,7 @@ layout: null
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to the work</a>
 <canvas class="world" data-colony="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -60,7 +61,7 @@ layout: null
 </main>
 <footer class="stop end" data-stop="flight" data-side="left">
   <div class="label"><h2>One evening a year</h2><p class="aside look">Every winged queen and male leaves at once. By morning a few queens have landed, dropped their wings and started to dig.</p>
-    <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="go"><a href="#top">Start another colony</a></p></div>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="go"><a href="#top">Start another colony</a></p></div>
 </footer>
 <p class="log" aria-hidden="true"><span data-age></span><span data-count></span></p>
 <script type="module" src="/assets/site/colony.js"></script>

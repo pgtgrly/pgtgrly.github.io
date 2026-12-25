@@ -1,6 +1,8 @@
+title: "Stepwell"
+says: "A deep Indian stepwell whose walls spell the name." # both are for the page with all the versions
 kit: true
 theme_color: "#2b211e"
 og_alt: "The name Pranav Garg, built from the same sandstone blocks as the walls of a deep Indian stepwell, in low sun above green water."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 70 # which of the game’s word pairs it shows
 apps: sink # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [mukta-400.woff2, mukta-700.woff2, eczar.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

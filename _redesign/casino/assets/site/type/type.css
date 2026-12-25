@@ -1,17 +1,9 @@
-/* This design's own type. */
-/* Croupier was drawn for this design; _src/ has the drawing */
+/* This design's own type. The licences are beside the files. */
 @font-face {
-  font-family: 'Croupier';
-  src: url('/assets/site/type/croupier-400.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Libre Bodoni';
+  src: url('/assets/site/type/libre-bodoni.woff2') format('woff2');
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
-}
-/* Croupier was drawn for this design; _src/ has the drawing */
-@font-face {
-  font-family: 'Croupier';
-  src: url('/assets/site/type/croupier-700.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
+  size-adjust: 108%;
 }

@@ -9,6 +9,7 @@ layout: null
 {% assign mods = "press,plates,pen,hand,plants,beasts,rig,props,places,stage,margin,acts,sound" | split: "," %}{% for m in mods %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#me">Skip to the words</a>
 <canvas class="leafage" aria-hidden="true"></canvas>
 <main>
@@ -46,7 +47,7 @@ layout: null
   </section>
   <section class="stop end" id="end" tabindex="-1" aria-labelledby="h-e">
     <h2 id="h-e">The way you came</h2>
-    <nav class="go" aria-label="Links">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></nav>
+    <nav class="go" aria-label="Links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></nav>
     <p class="moves how aside">Press anything in the hand to go back to it.</p>
     <nav class="tiny moves" aria-label="Go back to"><a href="#me"><span>The name</span></a><a href="#work"><span>Work</span></a><a href="#studio"><span>The studio</span></a><a href="#talks"><span>Talks</span></a><a href="#writing"><span>Writing</span></a></nav>
   </section>

@@ -1,7 +1,9 @@
+title: "Inside out"
+says: "A ball of cloth that turns itself inside out, through itself, with no cut and no crease." # both are for the page with all the versions
 kit: true
 theme_color: "#e9d5c6"
 og_alt: "One large ball of poppy red satin in a quiet, pale room, lit by a single soft lamp. The name Pranav Garg is sewn round it in fat ivory letters."
 modules: [insideout, stage, cloth, turn, path, prints, rustle]
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 36 # which of the game’s word pairs it shows
 apps: through # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [urbanist.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

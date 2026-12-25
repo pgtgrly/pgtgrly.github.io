@@ -1,17 +1,9 @@
-/* This design's own type. */
-/* Vitreous was drawn for this design; _src/ has the drawing */
+/* This design's own type. The licences are beside the files. */
 @font-face {
-  font-family: 'Vitreous';
-  src: url('/assets/site/type/vitreous-400.woff2') format('woff2');
+  font-family: 'Federo';
+  src: url('/assets/site/type/federo-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-}
-/* Vitreous was drawn for this design; _src/ has the drawing */
-@font-face {
-  font-family: 'Vitreous';
-  src: url('/assets/site/type/vitreous-700.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
+  size-adjust: 105%;
 }

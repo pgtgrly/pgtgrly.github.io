@@ -6,17 +6,16 @@ import { greys } from './unseen/greys.js';
 import { wheels } from './unseen/wheels.js';
 import { grid } from './unseen/grid.js';
 import { colour } from './unseen/colour.js';
-import words from './words.js';
+import words, { tiles } from './words.js';
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
   title = document.title,
   q = new URLSearchParams(location.search);
 root.classList.add('deep');
-const at = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{4,}\b/)?.[0] || 'CATER';
 const all = {
     name: name($('.intro')),
-    bomb: bomb($('.studio'), at),
+    bomb: bomb($('.studio'), tiles),
     greys: greys($('.work'), words.project),
     wheels: wheels($('.talks')),
     grid: grid($('.writing')),

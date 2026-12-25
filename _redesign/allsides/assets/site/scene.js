@@ -1,5 +1,5 @@
 // One room, seen from a hundred places at once. The picture is a layer of cut cards. Each card has its own camera, its own angle and its own moment; where you look, they agree.
-import './words.js';
+import { after } from './words.js';
 import { nameLines } from './kit/strokes.js';
 import { clamp, mix, smooth, rng, open, Sheet, Shade, cover, vec, mul, lens, look } from './room/gl.js';
 import * as G from './room/gl.js';
@@ -53,8 +53,7 @@ canvas.addEventListener('webglcontextlost', (e) => {
 root.classList.add('deep');
 if (still) root.classList.add('calm');
 const slimNow = () => !inner && (innerWidth < 760 || innerWidth < innerHeight * 0.85),
-  narrow0 = slimNow(),
-  five = $('h3')?.nextElementSibling?.textContent.match(/\b[A-Z]{5}\b/)?.[0] || 'CATER';
+  narrow0 = slimNow();
 const P = room(),
   D = dark(),
   CP = cards(),
@@ -505,7 +504,7 @@ function hire() {
       root.classList.remove('deep', 'lit');
     };
     w.onmessage = ({ data }) => heard(w, data);
-    w.postMessage({ rows: ROWS, five, narrow: narrow0 });
+    w.postMessage({ rows: ROWS, word: after, narrow: narrow0 });
     hands.push(w);
   }
 }

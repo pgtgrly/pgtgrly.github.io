@@ -22,18 +22,16 @@ export const plan = {
         size: 3,
         play: (band, when, n) =>
           n.notes.forEach((h, i) =>
-            band
-              .pan(i - 1)
-              .pad(when + i * 0.7, {
-                hz: h * (1 + i * 0.004),
-                len: n.len * 0.7,
-                gain: 0.05,
-                attack: 5,
-                release: 4,
-                cut: 260,
-                open: 2.2,
-                spread: 22,
-              }),
+            band.pan(i - 1).pad(when + i * 0.7, {
+              hz: h * (1 + i * 0.004),
+              len: n.len * 0.7,
+              gain: 0.05,
+              attack: 5,
+              release: 4,
+              cut: 260,
+              open: 2.2,
+              spread: 22,
+            }),
           ),
       },
       {

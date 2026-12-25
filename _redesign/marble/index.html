@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/track.js"><link rel="modulepreload" href="/assets/site/glass.js"><link rel="modulepreload" href="/assets/site/loose.js"><link rel="modulepreload" href="/assets/site/sound.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/kit/world.js"><link rel="modulepreload" href="/assets/site/kit/look.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to the work</a>
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -39,7 +40,7 @@ layout: null
 </main>
 <footer class="stop end" data-stop="end"><div class="sign cream" data-at="5" data-plate="cream">
   <h2>That’s the bottom</h2><p class="aside look">The lift takes the marbles back up. You can go with them.</p>
-  <p class="ends">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p><p class="go"><a href="#top">Back to the top</a></p></div>
+  <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p><p class="go"><a href="#top">Back to the top</a></p></div>
 </footer>
 <p class="keys"><button type="button" data-do="ride" aria-pressed="false">Ride a marble</button><button type="button" data-do="gate">Shut the gate</button><button type="button" data-do="sound" aria-pressed="false">Sound on</button></p>
 <script type="module" src="/assets/site/kit/start.js"></script>

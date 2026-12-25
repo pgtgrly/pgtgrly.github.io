@@ -1,10 +1,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {%- assign head_title = page.title | default: site.title -%}
-{%- if page.title and page.url != "/" %}{% assign full = page.title | append: " · " | append: site.title %}{% else %}{% assign full = site.data.things.search.title | default: site.title %}{% endif -%}
+{%- if page.title and page.url != "/" %}{% assign join = page.join | default: " · " %}{% assign full = page.title | append: join | append: site.title %}{% else %}{% assign full = site.data.things.search.title | default: site.title %}{% endif -%}
 {%- if page.layout == 'post' %}{% assign own_text = page.description | default: page.excerpt %}{% else %}{% assign own_text = page.description %}{% endif -%}
 {%- assign head_text = own_text | default: site.data.things.summary | strip_html | normalize_whitespace | truncate: 200 -%}
 {%- assign here = site.url | append: page.url | replace: 'index.html', '' %}
+{%- assign front_url = site.url | append: '/' %}{% assign here_is_front = nil %}{% if here == front_url %}{% assign here_is_front = true %}{% endif %}
 <title>{{ full }}</title>
 <meta name="description" content="{{ head_text | escape }}">
 <meta name="theme-color" content="{{ site.data.look.theme_color }}">
@@ -13,7 +14,7 @@
 <meta property="og:title" content="{{ head_title | escape }}">
 <meta property="og:description" content="{{ head_text | escape }}">
 <meta property="og:url" content="{{ here }}">
-<meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+<meta property="og:type" content="{% if page.layout == 'post' %}article{% elsif here_is_front %}profile{% else %}website{% endif %}">
 <meta property="og:image" content="{{ site.url }}/assets/site/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,7 +26,7 @@
 {%- if early or hold %}
 <script>(function (d, c, up) { if (!('noModule' in HTMLScriptElement.prototype){% if site.data.look.gl %} || !window.WebGL2RenderingContext{% endif %}) return; if (c) d.classList.add(c);{% if hold %} d.classList.add('hold'); var show = function () { d.classList.remove('hold'); }; addEventListener('DOMContentLoaded', show); setTimeout(show, 1500);{% endif %} addEventListener('error', function (e) { if (up && c && /\/assets\/site\//.test(e.filename || (e.target && e.target.src))) d.classList.remove(c); }, true); addEventListener('load', function () { up = 0; }); })(document.documentElement, '{{ early }}', 1)</script>
 {%- endif %}
-{% include game.html %}
+{% include game.html %}{% comment %} the links that end a page: where else to find me, then the ways out {% endcomment %}{% assign ends = site.data.things.links | concat: site.data.things.ways %}
 <script type="application/json" id="site-words">{"name":{{ site.data.things.name | jsonify }},"employer":{{ site.data.things.employer | jsonify }},"project":{{ site.data.things.project | jsonify }},"studio":{"name":{{ site.data.things.studio.name | jsonify }},"line":{{ site.data.things.studio.line | jsonify }},"cast":{{ cast | jsonify }},{% include app-words.html %}}}</script>
 <script>addEventListener('keydown', function (e) { // a busy picture can starve the browser's own smooth scroll: if a scroll key moved nothing, move the page
   var h = innerHeight, y = scrollY, to = { PageDown: y + h * .87, PageUp: y - h * .87, End: 1e7, Home: 0, ' ': y + h * (e.shiftKey ? -.87 : .87) }[e.key], t = e.target;

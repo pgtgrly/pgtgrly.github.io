@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/sky.js"><link rel="modulepreload" href="/assets/site/earth.js"><link rel="modulepreload" href="/assets/site/dust.js"><link rel="modulepreload" href="/assets/site/figures.js"><link rel="modulepreload" href="/assets/site/letters.js"><link rel="modulepreload" href="/assets/site/kit/shape.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#more">Skip to the words</a>
 <canvas class="sky" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -45,7 +46,7 @@ layout: null
   </section>
 </main>
 <footer class="act last" data-at="dawn" {{ home }} data-az="334" data-alt="27" data-fov="84" data-paz="352" data-palt="32" data-pfov="94" data-trail="70">
-  <div class="copy"><h2>Until dawn</h2><p class="find">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="#top">Back to tonight</a></p><p class="small aside look">The stars are real, to the sixth magnitude, from the Hipparcos catalogue. Your browser works out the Sun, Moon and planets to within about a fifth of a degree. The hills, the grain in the Milky Way and the meteors are made up, the moonlight is turned down, and the Moon is drawn larger than life.</p></div>
+  <div class="copy"><h2>Until dawn</h2><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="#top">Back to tonight</a></p><p class="small aside look">The stars are real, to the sixth magnitude, from the Hipparcos catalogue. Your browser works out the Sun, Moon and planets to within about a fifth of a degree. The hills, the grain in the Milky Way and the meteors are made up, the moonlight is turned down, and the Moon is drawn larger than life.</p></div>
 </footer>
 <aside class="now" aria-label="Now overhead"><p data-say></p><label class="hands"><span class="vh">Turn the hours, from noon to noon</span><input type="range" min="0" max="1439" step="5" value="540" data-hour></label></aside>
 <script type="module" src="/assets/site/planisphere.js"></script>

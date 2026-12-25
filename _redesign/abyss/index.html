@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/deep.js"><link rel="modulepreload" href="/assets/site/life.js"><link rel="modulepreload" href="/assets/site/flesh.js"><link rel="modulepreload" href="/assets/site/vista.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#below">Skip to the words</a>
 <canvas class="sea" aria-hidden="true"></canvas>
 <header class="stop name">
@@ -29,7 +30,7 @@ layout: null
     <p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" class="moves" data-blow>Set the mine off</button></p>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured class="go moves"><button type="button" data-take="cat">Take {{ game_now }} now</button> <button type="button" data-take="cater">Wait for {{ game_later }}</button></p>
+      <p data-featured class="go moves"><button type="button" data-take="first">Take {{ game_now }} now</button> <button type="button" data-take="whole">Wait for {{ game_later }}</button></p>
       <p data-featured class="news moves" role="status"></p>{% endif %}
   </div></section>
   <section class="stop talks" aria-labelledby="h-t"><div class="words seen">
@@ -47,7 +48,7 @@ layout: null
 <footer class="stop end"><div class="words seen">
   <p class="big aside look">The bottom</p>
   <p class="moves aside">Switch the lamp off and wait a moment.</p>
-  <ul class="find">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></li><li><a href="/blog/">{{ site.data.things.say.blog }}</a></li><li><a href="#top">Back to the top</a></li></ul>
+  <ul class="find">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></li><li><a href="/blog/">{{ site.data.things.say.blog }}</a></li><li><a href="#top">Back to the top</a></li></ul>
 </div></footer>
 <p class="tools moves"><button type="button" data-lamp aria-pressed="false">Lamp off</button> <button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <script type="module" src="/assets/site/abyss.js"></script>

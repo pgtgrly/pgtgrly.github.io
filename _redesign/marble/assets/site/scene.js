@@ -26,6 +26,7 @@ import { glass, ROOM, kinds } from './glass.js';
 import { Loose } from './loose.js';
 import { Sound } from './sound.js';
 import { font, loaded } from './faces.js';
+import { before, tiles } from './words.js';
 await loaded;
 
 const S = { uDay: { value: 1 }, uLamp: { value: 0.2 }, uL: { value: V() }, uLC: { value: V(3, 2.6, 2) } },
@@ -952,10 +953,11 @@ function* stations(w, put, solid, { walnut, walnutV, slab, brass, steel }) {
       uv = g.attributes.uv,
       ps = g.attributes.position;
     for (let i = 0; i < ps.count; i++) uv.setXY(i, ps.getX(i) / 2.05 + 0.5, ps.getY(i) / 2.05 + 0.5);
-    [...'CATER'].forEach((c, i) => {
-      const gold = i > 2,
-        m = new T.MeshPhysicalMaterial({
-          map: letter(c, gold ? GOLD : '#fbf8f0', NAVY),
+    const mid = (tiles.length - 1) / 2,
+      room = Math.min(2.3, 11.5 / Math.max(1, tiles.length)); // five of them at full size, or more of them smaller
+    tiles.forEach(({ letter: c, i, late }) => {
+      const m = new T.MeshPhysicalMaterial({
+          map: letter(c, late ? GOLD : '#fbf8f0', NAVY),
           roughness: 0.32,
           clearcoat: 1,
           clearcoatRoughness: 0.08,
@@ -963,10 +965,11 @@ function* stations(w, put, solid, { walnut, walnutV, slab, brass, steel }) {
         k = new T.Group(),
         o = mesh(g, m);
       o.position.y = -1.2;
-      k.position.set(C[0] + (i - 2) * 2.3, yT + 1.2, -0.75);
+      k.position.set(C[0] + (i - mid) * room, yT + 1.2, -0.75);
+      k.scale.setScalar(room / 2.3);
       k.add(o, mesh(at(can(0.07, 0.07, 1, 8), 0, 0, 0, 0, 0, Math.PI / 2), brass));
       scene.add(k);
-      ts.push({ k, a: 0, v: 0, i, x: i - 2 });
+      ts.push({ k, a: 0, v: 0, i, late, wait: 0.12 + (i - before.length) * 0.4, x: i - mid });
     });
     rod([C[0] - 6, yT + 1.2, -0.75], [C[0] + 6, yT + 1.2, -0.75], 0.06);
     rod([C[0] - 6, yT + 1.2, -0.75], [C[0] - 6, yT + 1.2, WALL], 0.08);
@@ -999,15 +1002,15 @@ function* stations(w, put, solid, { walnut, walnutV, slab, brass, steel }) {
       const back = w.back > 0,
         fl = w.float > 0;
       for (const t of ts) {
-        const on = t.i < 3 || (left > 0 && gone > 0.12 + (t.i - 3) * 0.4) || (w.still && !w.pinned),
+        const on = !t.late || (left > 0 && gone > t.wait) || (w.still && !w.pinned),
           want = on ? (fl ? 0.5 + 0.2 * Math.sin(w.t * 2 + t.i) : 0) : 1.56;
         if (on && t.was === false) w.sound?.wood(300 + t.i * 40, 0.3);
         t.was = on;
         t.v += (-(t.a - want) * 60 - t.v * (want ? 9 : 4.6)) * dt;
         t.a += t.v * dt;
         t.k.rotation.x = t.a;
-        t.x += ((back ? 2 - t.i : t.i - 2) - t.x) * Math.min(1, dt * 5);
-        t.k.position.x = C[0] + t.x * 2.3;
+        t.x += ((back ? mid - t.i : t.i - mid) - t.x) * Math.min(1, dt * 5);
+        t.k.position.x = C[0] + t.x * room;
         t.k.position.z = -0.75 + (back && Math.abs(t.x % 1) > 0.02 ? 0.3 * (t.i % 2) : 0);
       }
       fz.move(w.t, left > 0 && gone > 0.7 && gone < 5 ? 1 : 0, dt);

@@ -104,4 +104,6 @@ spell:
   - [BUG, BUGLE]
   - [NET, NETWORK]
   - [TOMB, TOMBOLA]
+  - [CUP, CUPID]
+  - [TAR, TARDY]
 ---

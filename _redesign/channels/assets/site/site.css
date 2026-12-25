@@ -478,3 +478,8 @@ html:not(.js) .inner .mast {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* the notes: see .aside in base.css */
+.card {
+  --aside-side: auto;
+}

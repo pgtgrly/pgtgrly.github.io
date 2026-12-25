@@ -19,6 +19,7 @@ import {
   fibre,
 } from './parts.js';
 import { copper, print } from './board.js';
+import { before, tiles } from './words.js';
 
 const C = new T.Color(),
   M4 = new T.Matrix4(),
@@ -229,14 +230,14 @@ export class Bench {
       m.position.set(x, 3.1, z);
       return m;
     });
-    const face = (this.face = drawn(5 * 160, 160, () => {}, {}));
+    const face = (this.face = drawn(Math.max(1, tiles.length) * 160, 160, () => {}, {}));
     this.tiles = b.tiles.map(([x, z, s], i) => {
       const g = new T.Group(),
-        body = new T.Mesh(tileBody(s, i < 3 ? '#ffb30f' : '#f7fbff'), this.lacquer);
+        body = new T.Mesh(tileBody(s, tiles[i].late ? '#f7fbff' : '#ffb30f'), this.lacquer);
       body.castShadow = body.receiveShadow = true;
       const p = new T.PlaneGeometry(s * 0.86, s * 0.86).rotateX(-Math.PI / 2),
         uv = p.attributes.uv;
-      for (let k = 0; k < 4; k++) uv.setX(k, (uv.getX(k) + i) / 5);
+      for (let k = 0; k < 4; k++) uv.setX(k, (uv.getX(k) + i) / tiles.length);
       const f = new T.Mesh(
         p,
         new T.MeshPhysicalMaterial({
@@ -253,9 +254,10 @@ export class Bench {
       f.receiveShadow = true;
       g.add(body, f);
       const home = [x, z, 3.6];
-      const out = i > 2 ? b.loose[i - 3] : null;
+      const { late } = tiles[i],
+        out = late ? b.loose[i - before.length] : null;
       this.scene.add(g);
-      return { g, s, home, out, f, in: i < 3, t: 1, x: 0, z: 0, y: 0, r: 0 };
+      return { g, s, home, out, f, late, in: !late, t: 1, x: 0, z: 0, y: 0, r: 0 };
     });
     const [fx, fz, fs] = b.fizz;
     this.fizz = this.one(penguin(), this.lacquer);
@@ -398,24 +400,30 @@ export class Bench {
         G: 'tl tr ul ll bl br lr mr',
         H: 'ul ll ml mr ur lr',
         I: 'uv lv tl tr bl br',
+        J: 'ur lr bl br ll',
+        K: 'ul ll ml d2 d4',
         L: 'ul ll bl br',
         M: 'ul ll d1 d2 ur lr',
         N: 'ul ll d1 d4 ur lr',
         O: 'tl tr ul ur ll lr bl br',
         P: 'tl tr ul ur ml mr ll',
+        Q: 'tl tr ul ur ll lr bl br d4',
         R: 'tl tr ul ur ml mr ll d4',
         S: 'tl tr ul ml mr lr bl br',
         T: 'tl tr uv lv',
         U: 'ul ll ur lr bl br',
+        V: 'ul ll d3 d2',
+        W: 'ul ll d3 d4 ur lr',
+        X: 'd1 d2 d3 d4',
         Y: 'd1 d2 lv',
         Z: 'tl tr d2 d3 bl br',
       };
     this.face.repaint((x) => {
-      for (let i = 0; i < 5; i++) {
+      for (const { i, late } of tiles) {
         x.save();
         x.translate(i * 160, 0);
         const g = x.createLinearGradient(0, 0, 0, 160);
-        if (i < 3) {
+        if (!late) {
           g.addColorStop(0, '#ffd25a');
           g.addColorStop(1, '#ffb01a');
         } else {
@@ -435,7 +443,7 @@ export class Bench {
               e = 7.5 / l,
               m = (p, q, f) => p + (q - p) * f;
             x.lineWidth = pass ? 17 : 13;
-            x.strokeStyle = pass ? '#0f1b4a' : i < 3 ? '#f0a51466' : '#cfe0ee77';
+            x.strokeStyle = pass ? '#0f1b4a' : late ? '#cfe0ee77' : '#f0a51466';
             x.beginPath();
             x.moveTo(m(X(a), X(c), e), m(Y(b), Y(d), e));
             x.lineTo(m(X(a), X(c), 1 - e), m(Y(b), Y(d), 1 - e));

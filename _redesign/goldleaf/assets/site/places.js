@@ -4,6 +4,7 @@ import { PLANTS, IVY, WOUND, tree, coil } from './plants.js';
 import { RIGS } from './beasts.js';
 import { PROPS, tile } from './props.js';
 import { versal } from './hand.js';
+import { before, after } from './words.js';
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 // the sheets that every painted part is cut from. When one is full, the next is begun
 export class Atlas {
@@ -510,13 +511,13 @@ export function paint(A, tall) {
   A.put('oak', 300, 430, 1.2, (s) => tree(s, 3));
   A.put('may', 300, 430, 1.0, (s) => tree(s, 8, 'leaf', 'straw'));
   for (const [n, [w, h, f]] of Object.entries(PROPS)) A.put(n, w, h, SIZE[n] || 1.1, f);
-  for (const c of 'CATER') {
+  for (const c of new Set(after)) {
     const [w, h, f] = tile(c, 1);
     A.put('tile' + c, w, h, 1.3, f);
-    if (c === 'E' || c === 'R') {
-      const z = tile(c, 0);
-      A.put('rule' + c, w, h, 1.3, z[2]);
-    }
+  }
+  for (const c of new Set(after.slice(before.length))) {
+    const [w, h, f] = tile(c, 0);
+    A.put('rule' + c, w, h, 1.3, f);
   }
   return G;
 }

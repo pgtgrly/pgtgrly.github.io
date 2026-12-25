@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/book.js"><link rel="modulepreload" href="/assets/site/spreads.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#book">Skip to the pages</a>
 <canvas class="book" data-book="all" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -35,7 +36,7 @@ layout: null
   </div></section>
   <section class="spread s-city" aria-labelledby="h-city"><div class="sheet-in ivory">
     <div class="l"><h2 id="h-city" data-ink>That’s the book</h2><p><button type="button" data-do="pull" data-on="Switch the lamp on">Switch the lamp off</button></p></div>
-    <div class="r"><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p><a href="#top">Read it again</a></p></div>
+    <div class="r"><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p><a href="#top">Read it again</a></p></div>
   </div></section>
 </main>
 <script type="module" src="/assets/site/start.js"></script>

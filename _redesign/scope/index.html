@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/scope.js"><link rel="modulepreload" href="/assets/site/tube.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#screen">Skip to the words</a>
 <canvas class="tube" data-tube="all" aria-hidden="true"></canvas>
 <main id="screen" tabindex="-1">
@@ -34,7 +35,7 @@ layout: null
     <div class="low"><h2 id="h-play">Your turn</h2><p class="live aside">Press two letters. One note moves the beam across, the next moves it up. Or draw on the glass.</p><p class="live notes" role="group" aria-label="Notes">{% assign keys = "A S D F G H J K" | split: " " %}{% for k in keys %}<button type="button" data-do="note" data-note="{{ forloop.index0 }}" aria-label="Note {{ k }}">{{ k }}</button> {% endfor %}</p><p class="live"><button type="button" data-do="sound" aria-pressed="false">Hear the beam</button> <button type="button" data-do="clear">Clear the glass</button> <button type="button" data-do="reset">Reset the knobs</button></p></div>
   </div></section>
   <section class="ch c-tennis" aria-labelledby="h-tennis"><div class="glass">
-    <div class="low two"><div><h2 id="h-tennis">Tennis</h2><p class="live aside">In 1958 a game much like this one ran on an oscilloscope. Tap the glass or press space when the ball comes back.</p><p class="live"><button type="button" data-do="hit">Hit the ball</button></p></div><div><p class="links">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p><a href="#top">Back to channel one</a></p></div></div>
+    <div class="low two"><div><h2 id="h-tennis">Tennis</h2><p class="live aside">In 1958 a game much like this one ran on an oscilloscope. Tap the glass or press space when the ball comes back.</p><p class="live"><button type="button" data-do="hit">Hit the ball</button></p></div><div><p class="links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p><a href="#top">Back to channel one</a></p></div></div>
   </div></section>
 </main>
 <div class="knobs live" role="group" aria-label="Controls">

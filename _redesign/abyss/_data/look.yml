@@ -1,6 +1,8 @@
+title: "Deep sea"
+says: "The bottom of the sea in total darkness, where the name is a colony of living lights and something very large answers your lamp." # both are for the page with all the versions
 kit: true
 theme_color: "#000306"
 og_alt: "The name Pranav Garg grown from glowing blue and green coral polyps in black water, lit by one diver's lamp."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 1 # which of the game’s word pairs it shows
 apps: sink # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [saira.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/kit/three.min.js"><link rel="modulepreload" href="/assets/site/kit/look.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#tinker">Skip to the jobs</a>
 <canvas class="clock" data-clock="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
@@ -41,7 +42,7 @@ layout: null
   </div></section>
   <section class="job" data-job="5" id="hello" aria-labelledby="h5"><div class="leaves">
     <div class="leaf"><h2 id="h5">Say hello</h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% unless forloop.last %}<br>{% endunless %}{% endfor %}</p></div>
-    <div class="leaf"><p class="big"><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><br><a href="/blog/">{{ site.data.things.say.blog }}</a><br><a href="#top">Back to now</a></p></div>
+    <div class="leaf"><p class="big"><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><br><a href="/blog/">{{ site.data.things.say.blog }}</a>{% for w in site.data.things.ways %}<br><a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<br><a href="#top">Back to now</a></p></div>
   </div></section>
 </main>
 <p class="vh" role="status" data-live></p>

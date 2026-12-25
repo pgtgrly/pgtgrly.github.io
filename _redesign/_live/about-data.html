@@ -1,0 +1,11 @@
+{%- comment -%} The about page for search engines and AI tools: the person, the questions with their answers, the apps and the talks. The words are in content/. {%- endcomment -%}
+{%- assign who = site.data.site -%}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"AboutPage","@id":"{{ site.url }}/about/#page","url":"{{ site.url }}/about/","name":{{ "About " | append: who.name | jsonify }},"inLanguage":"en","isPartOf":{"@id":"{{ site.url }}/#site"},"mainEntity":{"@id":"{{ site.url }}/#person"},"dateModified":"{{ site.time | date_to_xmlschema }}"},
+{"@type":"Person","@id":"{{ site.url }}/#person","name":{{ who.name | jsonify }},"url":"{{ site.url }}/","description":{{ who.summary | jsonify }},"jobTitle":{{ who.search.job | jsonify }},"worksFor":{"@type":"Organization","name":"Amazon Web Services","alternateName":{{ who.employer | jsonify }}},"sameAs":{{ who.links | map: "url" | jsonify }}},
+{"@type":"FAQPage","@id":"{{ site.url }}/about/#questions","mainEntity":[{% for q in who.about %}{"@type":"Question","name":{{ q.ask | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ q.say | jsonify }}}}{% unless forloop.last %},{% endunless %}{% endfor %}]}{% for a in apps %},
+{"@type":"SoftwareApplication","name":{{ a.name | jsonify }},"url":{{ a.link | jsonify }},"operatingSystem":"iOS","author":{"@id":"{{ site.url }}/#person"},"publisher":{"@type":"Organization","name":{{ who.studio.name | jsonify }},"url":{{ who.studio.url | jsonify }}}}{% endfor %}{% for k in talks %},
+{"@type":"CreativeWork","genre":"Conference talk","name":{{ k.title | jsonify }},"url":{{ k.link | jsonify }},"description":"{{ k.event }}, {{ k.place }}, {{ k.when }}","author":{"@id":"{{ site.url }}/#person"}}{% endfor %}
+]}
+</script>

@@ -434,3 +434,8 @@ html:not(.js) .links a {
     scroll-snap-type: none;
   }
 }
+
+/* the notes: see .aside in base.css */
+.low:not(.two) {
+  --aside-side: auto;
+}

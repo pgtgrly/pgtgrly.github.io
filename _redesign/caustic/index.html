@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/light.js"><link rel="modulepreload" href="/assets/site/glass.js"><link rel="modulepreload" href="/assets/site/solve.js"><link rel="modulepreload" href="/assets/site/letters.js"><link rel="modulepreload" href="/assets/site/ring.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to the work</a>
 <canvas class="light" data-light="front" aria-hidden="true"></canvas>
 <header class="lay first" data-cloth="0">
@@ -40,7 +41,7 @@ layout: null
     <div class="say"><h2 class="lit-as">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="lk"><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
   </section>
 </main>
-<footer class="foot"><p>{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="#top">Back to the first glass</a></p></footer>
+<footer class="foot"><p>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="#top">Back to the first glass</a></p></footer>
 <script type="module" src="/assets/site/light.js"></script>
 </body>
 </html>

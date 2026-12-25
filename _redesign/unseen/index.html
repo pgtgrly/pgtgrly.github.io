@@ -7,6 +7,7 @@ layout: null
 {% include site-head.html %}{% include person.html %}
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#me">Skip to the words</a>
 <main>
   <header class="stop intro" id="me" tabindex="-1">
@@ -55,7 +56,7 @@ layout: null
     <div class="spot" aria-hidden="true"></div>
     <div class="copy">
       <h2 id="h-l">Elsewhere</h2>
-      <ul class="row">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+      <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
       <p class="moves odd aside look">There is no colour in this picture. Give it fifteen seconds. <button type="button" data-stare>Look at the dot</button></p>
       <p class="moves say" role="status" data-say></p>
     </div>

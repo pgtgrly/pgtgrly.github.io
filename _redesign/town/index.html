@@ -18,6 +18,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/town/trees.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#words">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
@@ -56,7 +57,7 @@ layout: null
   </div></section>
   <section class="stop" data-stop="gantry" aria-labelledby="h-road"><div class="board gantry">
     <h2 id="h-road">Roads out of town</h2>
-    <ul class="ways">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+    <ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
   </div></section>
 </main>
 <div class="desk js-only" role="group" aria-label="Controls for the town">

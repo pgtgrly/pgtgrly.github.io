@@ -6,7 +6,7 @@ import { LIST, Page, Patch, hatching, block, bomb, bang, tile } from './doodles/
 import { portrait, eyes, nose, mouth, tip } from './doodles/cat.js';
 import { nameLines } from './kit/strokes.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
-import './words.js';
+import { before, tiles } from './words.js';
 
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -50,7 +50,7 @@ let W = 0,
   calmed = [],
   zoomed = 0;
 const mouse = { x: -9999, y: -9999, on: 0, seen: false },
-  boom = { t: -1, x: 0, y: 0, cats: 0, tiles: 3, spark: 0, drawn: '' },
+  boom = { t: -1, x: 0, y: 0, cats: 0, tiles: before.length, spark: 0, drawn: '' },
   pick = { x: -9, y: -9, on: 0, hop: 0, t: 0 },
   mine = { x: 0, y: 0, r: 0, on: 0, lines: null },
   held = new Map();
@@ -158,20 +158,22 @@ function pictures(all) {
       ty = h - T * 0.66;
     x.translate(ox, oy);
     bomb(x, slim ? w * 0.5 : w * 0.43, B / 2, B, { spark: boom.spark, gone: boom.t > 1 && boom.t < 5 });
-    const L = 'CATER',
-      n = Math.ceil(boom.tiles);
+    const few = Math.min(1, 5 / Math.max(1, tiles.length)), // five at full size, or more of them smaller
+      z = T * few,
+      n = Math.min(tiles.length, Math.ceil(boom.tiles));
     for (let i = 0; i < n; i++) {
       const f = clamp(boom.tiles - i),
-        y = i < 3 ? 0 : (1 - f) * (1 - f) * -h * 0.5 + Math.abs(Math.sin(f * 9)) * (1 - f) * -3;
-      const kick = i < 3 && boom.t > 1 && boom.t < 1.8 ? Math.sin(((boom.t - 1) / 0.8) * Math.PI) : 0;
+        { letter, late } = tiles[i],
+        y = !late ? 0 : (1 - f) * (1 - f) * -h * 0.5 + Math.abs(Math.sin(f * 9)) * (1 - f) * -3;
+      const kick = !late && boom.t > 1 && boom.t < 1.8 ? Math.sin(((boom.t - 1) / 0.8) * Math.PI) : 0;
       tile(
         x,
-        L[i],
-        T * (0.62 + i * 1.09),
+        letter,
+        z * (0.62 + i * 1.09),
         ty + y - kick * 6 * (1 + (i % 2)),
-        T,
-        [-0.05, 0.06, -0.03, 0.07, -0.05][i] + kick * (i - 1) * 0.3 + (1 - f) * 0.8,
-        i > 2,
+        z,
+        [-0.05, 0.06, -0.03, 0.07][i % 4] + kick * (i - 1) * 0.3 + (1 - f) * 0.8,
+        late,
       );
     }
     if (boom.t > 1 && boom.t < 1.75)
@@ -543,7 +545,11 @@ function step(dt, real = dt) {
     if ((was < 2.3 && boom.t >= 2.3) || (was < 2.9 && boom.t >= 2.9)) pop(300);
     if (boom.t > 1) {
       boom.cats = Math.max(0, boom.t < 16 ? (boom.t - 1) * 760 : 11400 - (boom.t - 16) * 9000);
-      boom.tiles = 3 + smooth(1.3, 2.3, boom.t) + smooth(1.7, 2.9, boom.t);
+      boom.tiles = mix(
+        before.length,
+        tiles.length,
+        (smooth(1.3, 2.3, boom.t) + smooth(1.7, 2.9, boom.t)) / 2,
+      );
     }
     if (boom.t < 3.2 || (was < 5 && boom.t >= 5)) pictures();
     if (boom.t > 18) {
@@ -695,7 +701,7 @@ $('[data-light]').onclick = () => {
   boom.x = W / 2 + ((r[0] + r[2]) / 2 - views[1][0]) * k;
   boom.y = H / 2 + (r[1] + (r[3] - r[1]) * 0.38 - views[1][1]) * k;
   boom.t = still ? 2.9 : 0;
-  boom.tiles = still ? 5 : 3;
+  boom.tiles = still ? tiles.length : before.length;
   if (still) {
     boom.cats = 4000;
     pictures();

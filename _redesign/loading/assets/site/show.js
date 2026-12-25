@@ -1,6 +1,7 @@
 // The museum: the studio's bomb stands on a plinth, and next door C, A and T have been waiting for as long as anyone remembers.
 import { TAU, clamp, mix, rng, smooth } from './tube.js';
 import './things.js';
+import { tiles } from './words.js';
 export const INK = '#111215',
   IVORY = '#f4f0e6',
   ORANGE = '#ff5a1f',
@@ -268,22 +269,24 @@ export class Show {
         );
       }
     }
-    // C, A, T, and a wait
+    // the short word, and a wait
     const w = W.word,
       B = W.bomb;
     if (!w) return;
     const ox = w.x0 + w.x - B.x,
       oy = w.y - B.c.y - 0.0,
       oz = w.z,
-      S = 0.57,
+      few = Math.min(1, 5 / Math.max(1, tiles.length)), // five at full size, or more of them smaller
+      S = 0.57 * few,
+      step = w.step * few,
       jig = (i) => air * (0.24 + 0.08 * Math.sin(t * 1.4 + i));
-    'CAT'
-      .split('')
-      .forEach((c, i) =>
+    tiles
+      .filter((l) => !l.late)
+      .forEach(({ letter: c, i }) =>
         tile(
           y,
           c,
-          ox + i * w.step,
+          ox + i * step,
           oy + jig(i),
           oz,
           S,
@@ -292,21 +295,22 @@ export class Show {
         ),
       );
     // Fizz brings the rest, in his own time
-    const at = on ? [smooth(4.2, 5.6, s), smooth(5.4, 6.8, s)] : [0, 0],
+    const rest = tiles.filter((l) => l.late),
+      each = 1.2 / Math.max(1, rest.length - 1),
       back = on ? smooth(19, 21, s) : 0;
-    ['E', 'R'].forEach((c, i) => {
-      const k = at[i] * (1 - back);
+    rest.forEach(({ letter: c, i: place }, i) => {
+      const k = on ? smooth(4.2 + i * each, 5.6 + i * each, s) * (1 - back) : 0;
       if (k > 0.001) {
         const u = 1 - k;
         tile(
           y,
           c,
-          ox + (3 + i) * w.step + u * 1.6,
-          oy + Math.sin(k * Math.PI) * 0.5 + jig(i + 3) * k,
+          ox + place * step + u * 1.6,
+          oy + Math.sin(k * Math.PI) * 0.5 + jig(place) * k,
           oz + u * 0.2,
           S * Math.min(1, k * 3),
           u * 5,
-          i ? '#fbf8ee' : '#f7c437',
+          i % 2 ? '#fbf8ee' : '#f7c437',
         );
       }
     });

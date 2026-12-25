@@ -481,3 +481,8 @@ html:not(.lit) .pin span {
     0 0 0.7em rgba(8, 24, 48, 0.9),
     0 0 0.25em rgba(8, 24, 48, 0.6);
 }
+
+/* the notes: see .aside in base.css */
+.hush {
+  --aside-gap: 0;
+}

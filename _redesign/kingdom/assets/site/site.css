@@ -509,3 +509,8 @@ html:not(.js) .name {
     height: 70%;
   }
 }
+
+/* the notes: see .aside in base.css */
+.copy.mid {
+  --aside-side: auto;
+}

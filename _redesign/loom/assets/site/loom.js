@@ -1,6 +1,7 @@
 // The loom. The page is one length of cloth: scrolling winds it up, and whatever has not been woven yet gets woven as it comes into sight.
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { Draft, CLOTHS, PAL, I } from './draft.js';
+import { after } from './words.js';
 import { VERT, spin, hang, BITS_V, BITS_F } from './shaders.js';
 
 const root = document.documentElement,
@@ -126,7 +127,6 @@ function begin() {
     loomOut = 0,
     burnT = -3,
     cater = 0,
-    caterT = 0,
     dirty = [];
   const shut = { x: 0, y: 0, dir: 1 },
     beat = { p: 1, len: 0.5, add: 0, rest: 0 };
@@ -245,7 +245,7 @@ function begin() {
           e.spark = { x: s.x + s.w / 2, y: s.y + s.h / 2 };
           e.sway = phone ? 0.5 : 1;
           e.art2 = box('.tiles');
-          e.tile = Math.min(e.art2.w / 5.6, e.art2.h);
+          e.tile = Math.min(e.art2.w / (after.length * 1.12 || 1), e.art2.h);
           e.blur = phone ? 1.3 : 2;
           e.fizz = [f.x + f.w / 2, f.y + f.h * 0.5, f.h / 2.8];
           e.done = still && !pinned;
@@ -1071,7 +1071,6 @@ function begin() {
     burn = 0;
     burnT = -3;
     cater = 0;
-    caterT = 0;
     holes.forEach((o) => {
       o.a = 0;
       o.st = 0;

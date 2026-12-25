@@ -1,5 +1,6 @@
 // What is printed on the cloth. The page's own words are copied from where the browser put them, so the print and the real text are in the same place to the pixel; the big letters are cut here, by hand, and wrap round the ball.
-import { loaded } from './faces.js';
+import { font, loaded } from './faces.js';
+import { before, after } from './words.js';
 await loaded;
 const { PI, sin, cos, max } = Math;
 // words in an element, as the browser laid them out, on a canvas of w × h css pixels
@@ -257,8 +258,11 @@ function crack(q, x, y, s, ink, w) {
   q.lineTo(x + 0.8 * s, y + 1.05 * s);
   q.stroke();
 }
-const tiles = (q, word, lat, size, back, ink, edge) => {
+const tiles = (q, word, lat, whole, back, ink, edge) => {
+  if (!word) return;
   const n = word.length,
+    size = whole * Math.min(1, 5 / n),
+    own = [...after].every((c) => L[c]), // letters cut by hand where they all exist, or else the typeface
     hp = (size / 2) * H,
     wp = (size / 2.6) * W * 1.02,
     g = wp * 0.1;
@@ -273,9 +277,16 @@ const tiles = (q, word, lat, size, back, ink, edge) => {
     q.beginPath();
     q.roundRect(x, y, wp, hp, hp * 0.2);
     q.fill();
-    const h = hp * 0.56,
-      w = L[c][0] * h;
-    cut(q, c, x + (wp - w) / 2, y + hp * 0.22, h, ink);
+    const h = hp * 0.56;
+    if (own) cut(q, c, x + (wp - L[c][0] * h) / 2, y + hp * 0.22, h, ink);
+    else {
+      q.fillStyle = ink;
+      q.font = font(hp * 0.74, 800);
+      q.textAlign = 'center';
+      const m = q.measureText(c);
+      q.fillText(c, x + wp / 2, y + (hp + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+      q.textAlign = 'left';
+    }
     x += wp + g;
   }
 };
@@ -283,7 +294,7 @@ export const TILE = { lat: 0, size: 0.23 };
 export const bombArt = (tall) =>
   art((q) => {
     crack(q, W * 0.8, H * 0.13, H * 0.1, '#f4f0e6', 9);
-    tiles(q, 'CAT', TILE.lat, tall ? 0.18 : TILE.size, '#f4f0e6', '#111215', '#c9b48a');
+    tiles(q, before, TILE.lat, tall ? 0.18 : TILE.size, '#f4f0e6', '#111215', '#c9b48a');
   });
 export const boomArt = (tall) =>
   art((q) => {
@@ -314,7 +325,7 @@ export const boomArt = (tall) =>
     star(17, 660, 500, '#ff8a1f', 0.1, 0.95);
     star(15, 590, 470, '#ffc02e', 0.3, 0.95);
     star(13, 535, 445, '#fff1c4', 0.2, 0.95);
-    tiles(q, 'CATER', TILE.lat, tall ? 0.15 : 0.2, '#111215', '#fff1c4', '#8c1f06');
+    tiles(q, after, TILE.lat, tall ? 0.15 : 0.2, '#111215', '#fff1c4', '#8c1f06');
   });
 export const none = () => {
   const c = document.createElement('canvas');

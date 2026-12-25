@@ -2,6 +2,7 @@
 import { mix, rng } from './kit/shape.js';
 import { Place } from './plaster.js';
 import { EACH } from './ledger.js';
+import { tiles } from './words.js';
 
 // a thing that is painted (thin coat) and a thing that is filled (deep). own: how it is found. want: what it holds once the page has asked
 const coat = (p, name, cap, own, want, o) => p.hold(name, cap, { deep: 0, own, want, ...o }),
@@ -849,22 +850,23 @@ function studio(A, H, tall, w) {
   const y = tall ? cy + R + 0.022 : 0.372,
     x0 = tall ? 0.03 : A * 0.055 + 2 * R + A * 0.045,
     x1 = tall ? A - 0.03 : A - 0.05 * A - 0.15,
-    t = Math.min((x1 - x0) / 5 - 0.012, tall ? 0.1 : 0.165),
+    many = Math.max(5, tiles.length),
+    t = Math.min((x1 - x0) / many - 0.012, tall ? 0.1 : 0.165),
     h = Math.min(t * (tall ? 0.96 : 1.12), 0.18),
-    gx = tall ? (x1 - x0 - t * 5) / 4 : 0.014,
+    gx = tall ? (x1 - x0 - t * many) / (many - 1) : 0.014,
     X = (i) => x0 + i * (t + gx),
     s = tall ? R * 1.52 : 0.165;
   const ledge = y + h + 0.016;
-  [...'CATER'].forEach((c, i) => {
+  tiles.forEach(({ letter: c, i, late }) => {
     p.box(X(i), y, t, h, { z: 0, h: 0.034, bevel: 0.01 });
     p.letters(c, X(i) + t * 0.14, X(i) + t * 0.86, y + h * 0.15, y + h * 0.85, {
       z: 0.034,
       h: -0.03,
       pen: 0.17,
       hold: () =>
-        i < 3
-          ? bowl(p, c, 230, [0, 0, 0], [0, 225, 0], { letter: 1 })
-          : bowl(p, c, 170, [0, 0, 0], [0, 0, 0], { letter: 1, lit: parts('orange', 165) }),
+        late
+          ? bowl(p, c, 170, [0, 0, 0], [0, 0, 0], { letter: 1, lit: parts('orange', 165) })
+          : bowl(p, c, 230, [0, 0, 0], [0, 225, 0], { letter: 1 }),
     });
   });
   gutter(p, ledge, tall ? {} : { x0: x0 - 0.03 });

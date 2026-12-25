@@ -465,3 +465,9 @@ html:not(.js) footer.act {
 html:not(.js) .inner .mast {
   padding-top: 5rem;
 }
+
+/* the notes: see .aside in base.css */
+.title .copy,
+.last .copy {
+  --aside-side: auto;
+}

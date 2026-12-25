@@ -10,6 +10,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/fireworks.js"><link rel="modulepreload" href="/assets/site/sky.js"><link rel="modulepreload" href="/assets/site/show.js"><link rel="modulepreload" href="/assets/site/city.js">
 </head>
 <body class="front">
+{% include exits.html %}
 <a class="skip" href="#display">Skip to the words</a>
 <canvas class="night" data-night="all" aria-hidden="true"></canvas>
 {% include poster.html %}
@@ -39,7 +40,7 @@ layout: null
   </div></section>
   <section class="cue" id="last" aria-labelledby="h-last"><div class="words">
     <div><h2 id="h-last">The finale</h2><p class="lede aside look">Thanks for staying to the end.</p></div>
-    <div><p class="links big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p class="links live"><a href="#name">See it again</a></p></div>
+    <div><p class="links big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></p><p class="links live"><a href="#name">See it again</a></p></div>
   </div></section>
 </main>
 <script type="module" src="/assets/site/start.js"></script>

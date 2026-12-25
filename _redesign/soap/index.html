@@ -23,6 +23,7 @@ layout: null
 <link rel="modulepreload" href="/assets/site/soap/sound.js">
 </head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#words">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
@@ -62,7 +63,7 @@ layout: null
   </section>
   <section class="stop west last" aria-labelledby="h-links">
     <div class="copy"><h2 id="h-links">Find me</h2>
-    <ul class="raft">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div>
+    <ul class="raft">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div>
   </section>
 </main>
 <div class="desk js-only" role="group" aria-label="Controls for the soap">

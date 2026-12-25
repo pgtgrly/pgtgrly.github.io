@@ -8,9 +8,10 @@
   --focus: #1f49c8;
   --code-bg: #0d1230;
   --code-ink: #f6e7c1;
-  --body: 'Vitreous', 'Trebuchet MS', 'Gill Sans', system-ui, sans-serif;
+  --body: 'Federo', 'Trebuchet MS', sans-serif;
   --head: var(--body);
-  --head-w: 700;
+  --head-w: 400;
+  font-synthesis: none; /* the face has one weight */
   --lead: #15161c;
   --cream: #f8e8bb;
 }
@@ -732,5 +733,16 @@ body {
   .band,
   .paper {
     display: none !important;
+  }
+}
+
+/* the notes: see .aside in base.css */
+.tip {
+  --aside-gap: 0;
+  --aside-mark: #ffd773;
+}
+@media (max-width: 52rem) {
+  .tip {
+    --aside-side: auto;
   }
 }

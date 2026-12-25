@@ -27,7 +27,7 @@ import { Coat, Solid } from './fur/coat.js';
 import { Place, eyes, HOUSE, I4 } from './fur/place.js';
 import { solid, SLAB, BOX, LID, fromHead } from './fur/beast.js';
 import { write, nameLines } from './kit/strokes.js';
-import words from './words.js';
+import { before, after, tiles as spelt } from './words.js';
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -49,9 +49,8 @@ const phone = Math.min(innerWidth, innerHeight) < 560,
   place = new Place(phone),
   stops = $$('.stop'),
   texts = stops.map((s) => s.querySelector('.text')),
-  N = stops.length,
-  CATER = (words.studio?.apps?.[0]?.line || '').match(/\b[A-Z]{5}\b/)?.[0] || 'CATER';
-place.letters(CATER);
+  N = stops.length;
+place.letters(after);
 const AA = Math.min(most, 4),
   view = new Sheet({ deep: true }),
   small = new Sheet(),
@@ -248,7 +247,7 @@ function stir(k, x = cam.a[0]) {
   }
 }
 const bomb = { fuse: false, t: -1, burn: 0, back: 0 },
-  letters = [...CATER].map((l, i) => ({ i, on: i < 3 ? 1 : 0, y: 0, v: 0, r: (R() - 0.5) * 0.3 })),
+  letters = spelt.map(({ i, late }) => ({ i, late, on: late ? 0 : 1, y: 0, v: 0, r: (R() - 0.5) * 0.3 })),
   puffs = [];
 const flock = Array.from({ length: 11 }, (_, i) => ({
     x: (slimNow() ? 21.4 : 23.6) + i * 0.92 + (R() - 0.5) * 0.5,
@@ -451,12 +450,12 @@ function move(dt) {
     }
     bomb.back = Math.min(1, (bomb.back ?? 1) + (bomb.t < 0 ? dt * 0.7 : 0));
     for (const l of letters) {
-      if (bomb.t > 1.2 + l.i * 0.22 && l.i > 2 && !l.on) {
+      if (l.late && !l.on && bomb.t > 1.86 + (l.i - before.length) * 0.22) {
         l.on = 1;
         l.y = 5;
         l.v = 0;
       }
-      if (bomb.t >= 0 && bomb.t < 0.05 && l.i < 3) l.v = 3.4 + l.i * 0.5;
+      if (bomb.t >= 0 && bomb.t < 0.05 && !l.late) l.v = 3.4 + l.i * 0.5;
       l.v -= 13 * dt;
       l.y += l.v * dt;
       if (l.y < 0) {
@@ -464,7 +463,7 @@ function move(dt) {
         l.v = Math.abs(l.v) * 0.28;
         if (l.v < 0.4) l.v = 0;
       }
-      if (bomb.t < 0 && bomb.back > 0.98 && l.i > 2 && l.on && pos < 0.4) l.on = 0;
+      if (bomb.t < 0 && bomb.back > 0.98 && l.late && l.on && pos < 0.4) l.on = 0;
     }
   }
   for (let i = puffs.length - 1; i >= 0; i--) {
@@ -837,13 +836,14 @@ function props(P) {
     );
     letters.forEach((l, i) => {
       if (!l.on || !place.tiles[i]) return;
-      const g = slim ? 0.84 : 1.12,
+      const few = Math.min(1, 5.5 / letters.length), // more than five of them are smaller
+        g = (slim ? 0.84 : 1.12) * few,
         x0 = (slim ? 21.7 : 27.0) + i * g,
         y0 = slim ? 6.75 : 6.6,
         z = skinZ(x0, y0) + 0.34 + breathAt(x0, y0);
       I(
         place.tiles[i],
-        frame([x0, y0 + l.y, z + l.y * 0.12], slim ? 0.78 : 1, l.r * 0.6, -0.18, l.r + l.y * 0.3),
+        frame([x0, y0 + l.y, z + l.y * 0.12], (slim ? 0.78 : 1) * few, l.r * 0.6, -0.18, l.r + l.y * 0.3),
       );
     });
     for (const p of puffs)
@@ -1059,7 +1059,7 @@ $('[data-light]').onclick = () => {
       bomb.t = -1;
       bomb.back = 1;
       letters.forEach((l) => {
-        l.on = l.i < 3 ? 1 : 0;
+        l.on = l.late ? 0 : 1;
       });
     }
     busy = true;

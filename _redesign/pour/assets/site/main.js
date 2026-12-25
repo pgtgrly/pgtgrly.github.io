@@ -2,6 +2,7 @@
 import { clamp, mix, smooth } from './kit/shape.js';
 import { ORDER } from './forms.js';
 import { World, STEP } from './world.js';
+import { before as now, after as later } from './words.js';
 const D = document,
   root = D.documentElement,
   $ = (q, e = D) => e.querySelector(q),
@@ -146,7 +147,7 @@ function settle(st) {
   for (let i = 0; i < 560; i++) st.step(STEP);
 }
 
-// the studio: take CAT now, or wait for Fizz to drop E and R. The thud lights the fuse, and what goes off is not what you would expect
+// the studio: take the short word now, or wait for Fizz to drop the other letters. The thud lights the fuse, and what goes off is not what you would expect
 const G = { mode: 'idle', t: 0 };
 const tell = (m) => {
   if (after) after.textContent = m;
@@ -199,7 +200,7 @@ function game(dt, st) {
           G.mode = 'fuse';
           G.t = 0;
           G.hit = 0;
-          tell('CATER. The thud lit the fuse.');
+          tell(`${later}. The thud lit the fuse.`);
         }
       }
     }
@@ -269,7 +270,7 @@ function game(dt, st) {
           w.splash(st.F.row[0] + x, 0.4, 1e-4, 1.2);
           w.splash(st.F.row[0] + x, 0, 1e-4, 1.2);
         }
-        tell('You took CAT. Fizz still has E and R.');
+        tell(`You took ${now}. Fizz still has the rest.`);
       }
     } else if (G.t > 3.6) {
       c.d[1] = -0.62 * (1 - smooth(3.6, 6, G.t));

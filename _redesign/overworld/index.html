@@ -10,6 +10,7 @@ layout: null
 {% assign files = "scene,walk,play,tune,apps,changes,marks,words,sound/sound,sound/voices,sound/theory,sound/score,px/px,px/land,px/sky,px/things,px/fetch,px/mini,px/world,px/light,px/type,px/boss,px/botch,px/board,levels/name,levels/library,levels/workshop,levels/ship,levels/reef,levels/last" | split: "," %}{% for n in files %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
 <body class="front" id="top">
+{% include exits.html %}
 <a class="skip" href="#work">Skip to the words</a>
 <canvas class="screen" data-screen="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
@@ -39,7 +40,7 @@ layout: null
   </section>
 </main>
 <footer class="stop s-end" data-stop="end">
-  <div class="box"><h2>Say hello</h2><p class="go">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#top">Back to the start</a></p></div>
+  <div class="box"><h2>Say hello</h2><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#top">Back to the start</a></p></div>
 </footer>
 <div class="pad live" role="group" aria-label="Play as {{ cast.dog }}"><button type="button" data-key="left" aria-label="Left"></button><button type="button" data-key="right" aria-label="Right"></button><button type="button" data-key="bark" aria-label="Bark"></button><button type="button" data-key="jump" aria-label="Jump"></button></div>
 <script type="module" src="/assets/site/scene.js"></script>
