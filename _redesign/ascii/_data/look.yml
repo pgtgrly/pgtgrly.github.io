@@ -3,7 +3,11 @@ says: "A seaside place you walk through, typed live from your own blog." # both 
 kit: true
 theme_color: "#ffd8cb"
 og_alt: "Pranav Garg in huge red letters standing in a meadow by the sea, the whole view typed out in small characters on pink paper."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+pair: 77 # which pair of words the game spells on the hill: the first of these, and the longer one after the bang
 apps: scramble # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [ibm-plex-mono-400.woff2, ibm-plex-mono-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [walk, page, words, apps, changes, marks, faces, inks, kit/three.min, kit/shape, kit/mascot, kit/geo, kit/studio, kit/letters,
+  letters/type, letters/fount, letters/kinds, letters/shaders, place/place, place/animals, place/ground, place/harbour, place/hill, place/houses,
+  place/land, place/light, place/mould, place/name, place/pages, place/shadow, place/solid, place/trees, crew/crew, crew/acts, crew/coats, crew/props,
+  walk/eye, walk/hill, walk/life, walk/notes, walk/says, walk/stops, walk/touch, walk/typeset, walk/weather] # asked for all at once

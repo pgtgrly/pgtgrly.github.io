@@ -44,15 +44,28 @@ export const plan = {
   }),
   // what the visitor does, and the noise it makes (see sound/along.js)
   on: {
-    '[data-fuse]': ['fuse', ['burst', { wait: 2 }]],
     '[data-night]': 'switch',
     '[data-rain]': 'switch',
-    scene: 'key',
     stroke: 'type',
     stop: 'print',
     app: 'print',
   },
   effects: {
+    letter: (band, when, o) =>
+      [0, 0.09, 0.18].forEach((d, i) =>
+        band.chip(when + d, { hz: hz(['G4', 'D5', 'G5'][i]), len: 0.07, gain: 0.08 * o.gain }),
+      ),
+    block: (band, when, o) => band.tap(when, { what: 'wood', size: 1.5, gain: 0.3 * o.gain }),
+    baa: (band, when, o) =>
+      [0, 0.09, 0.18, 0.27].forEach((d) =>
+        band.chip(when + d, { hz: 300 - d * 120, slide: 0.94, len: 0.08, gain: 0.07 * o.gain, duty: 0.125 }),
+      ),
+    horn: (band, when, o) =>
+      [147, 220].forEach((f) => band.chip(when, { hz: f, len: 0.7, gain: 0.06 * o.gain, duty: 0.5 })),
+    splash: (band, when, o) => {
+      band.brush(when, { hz: 1800, len: 0.7, gain: 0.16 * o.gain });
+      band.drip(when + 0.25, { gain: 0.2 * o.gain });
+    },
     key: (band, when, o) => {
       band.tap(when, { what: 'plastic', size: 0.8, gain: 0.34 * o.gain });
       band.chip(when, { hz: 660 + 220 * Math.floor(band.dice() * 3), len: 0.05, gain: 0.07 * o.gain });
