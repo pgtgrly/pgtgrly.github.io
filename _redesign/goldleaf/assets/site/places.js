@@ -27,7 +27,6 @@ export class Atlas {
     }
     if (this.y + H > this.s.h) {
       if (++this.n >= this.all.length) {
-        console.warn('the sheets are full at', name);
         this.n--;
         return (this.at[name] = { u: [0, 0, 0, 0], w, h, p: 0 });
       }

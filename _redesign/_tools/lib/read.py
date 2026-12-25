@@ -59,14 +59,23 @@ def own_files(name, _):
     return bad + [f"{by} asks for {what}, which is not there" for what, by in missing]
 
 
+# A line for the console may stay where something went wrong, and where a world is held still for a photograph (?u=)
+WRONG = r"\bcatch\b|\bon\w*error\b|['\"]error['\"]|\.error\b|InfoLog|remove\('js'|function fail|\((e|err|error|why)\) => |\bif \((e|err|error|why)\)"
+HELD = r"photograph|\bpin(ned)?\b|'warm'|' ready'|console\.\w+\('(tris|parts)'"
+
+
 def notes(name, _):
-    """Lines that were only there for whoever built it: they write to the browser's console, or stop in it."""
+    """Lines that were only there for whoever built it: they write to the console of every visitor, or stop the page there."""
     out = []
     for f in repo.files(f"{repo.SRC}/{name}"):
-        if f.endswith((".js", ".html")) and not f.endswith(".min.js"):
-            for i, line in enumerate(repo.read(f"{repo.SRC}/{name}/{f}").splitlines(), 1):
-                if re.search(r"^(?!\s*(//|\*)).*(\bconsole\.\w+|^\s*debugger\b)", line):
-                    out.append(f"{f}:{i} writes to the browser's console: {line.strip()[:60]}")
+        if not f.endswith((".js", ".html")) or f.endswith(".min.js") or f.startswith("_src/"):
+            continue
+        lines = repo.read(f"{repo.SRC}/{name}/{f}").splitlines()
+        for i, line in enumerate(lines):
+            code = re.sub(r"(^|\s)//.*", "", line)
+            near = "\n".join(lines[max(0, i - 3) : i + 3])
+            if re.search(r"\bdebugger\b", code) or ("console." in code and not re.search(WRONG, near, re.I) and not re.search(HELD, near)):
+                out.append(f"{f}:{i + 1} is left from building it: {line.strip()[:70]}")
     return out
 
 

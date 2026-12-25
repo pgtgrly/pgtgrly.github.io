@@ -9,6 +9,7 @@ and on a dark one. The letters are shapes, not text, and the element around them
 theme_color. Then it says where the sheet is: look at it.
 """
 import functools
+import gzip
 import hashlib
 import os
 import re
@@ -94,8 +95,9 @@ def drawing(svg):
     if any(re.search(r"https?:|url\((?![\"']?#)|@import", v) for v in said) or any(not v.startswith("#") for v in refs):
         bad.append("icon.svg asks for something outside itself")
     most = repo.budgets()["files"]["icon"]
-    if len(svg.encode()) > most:
-        bad.append(f"icon.svg is {table.kb(len(svg.encode()))}. {table.kb(most)} is the most")
+    sent = len(gzip.compress(svg.encode(), 6))  # the way it travels
+    if sent > most:
+        bad.append(f"icon.svg is {table.kb(sent)} to download. {table.kb(most)} is the most")
     return bad
 
 

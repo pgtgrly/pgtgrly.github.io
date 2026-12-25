@@ -34,10 +34,7 @@ export class Signs {
       a[1] += a[2] + 10;
       a[2] = 0;
     }
-    if (a[1] + h > S) {
-      console.info('no room for the sign', name);
-      return;
-    }
+    if (a[1] + h > S) return; // the sheet is full
     const x = this.x;
     x.save();
     x.beginPath();

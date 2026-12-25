@@ -128,7 +128,6 @@ export class Type {
       all.push(...signs);
       return { signs, at, n: signs.length, width: -1 };
     });
-    if (all.length > 65535) console.info('too many words', all.length);
     const high = Math.ceil(all.length / 1024);
     const data = new Uint8Array(1024 * high);
     data.set(all);

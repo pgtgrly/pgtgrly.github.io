@@ -2,10 +2,7 @@
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 const swap = (m, list) => {
-  for (const [x, y] of list) {
-    if (!m.fragmentShader.includes(x)) console.info('lens: nothing to change at', x.slice(0, 40));
-    m.fragmentShader = m.fragmentShader.replace(x, y);
-  }
+  for (const [x, y] of list) m.fragmentShader = m.fragmentShader.replace(x, y);
 };
 export class House extends Look {
   constructor(canvas, o) {

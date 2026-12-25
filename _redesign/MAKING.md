@@ -14,7 +14,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 - **The scene's words are set apart.** What to touch or what to look at goes in `<p class="aside">` or `<p class="aside look">`, one short sentence, in another colour or face than Pranav's words. The scene never says "I", "me" or "my".
 - **Lists grow.** A world must look right with one post and with twelve, with one talk and with six, and with titles of 90 characters.
 - Plain sentences. No long dashes. No email address anywhere.
-- Nothing is left for whoever built it: no stray output for the browser's console, no test buttons.
+- Nothing is left for whoever built it: no test buttons, and no output for the browser's console, except one line where something could not be drawn.
 
 ## The studio
 
