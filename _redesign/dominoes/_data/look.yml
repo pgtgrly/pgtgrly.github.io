@@ -1,0 +1,8 @@
+title: "Domino hall"
+says: "Almost sixty thousand dominoes on the floor of a sports hall, early in the morning. Your scrolling is the push." # both are for the page with all the worlds
+kit: true
+theme_color: "#d9b888"
+og_alt: "A sports hall in morning light. On the polished floor stand thousands of dominoes that spell Pranav Garg, and a wave is running through them."
+pair: 10 # which of the game’s word pairs it shows
+apps: fall
+type: [sofia-sans.woff2, sofia-sans-extra-condensed.woff2]
