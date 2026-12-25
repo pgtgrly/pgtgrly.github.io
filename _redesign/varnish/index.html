@@ -6,6 +6,7 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/assets/site/still.js"><link rel="modulepreload" href="/assets/site/church.js"><link rel="modulepreload" href="/assets/site/vault.js"><link rel="modulepreload" href="/assets/site/paints.js"><link rel="modulepreload" href="/assets/site/shapes.js"><link rel="modulepreload" href="/assets/site/dark.js"><link rel="modulepreload" href="/assets/site/things.js"><link rel="modulepreload" href="/assets/site/grapes.js"><link rel="modulepreload" href="/assets/site/nave.js"><link rel="modulepreload" href="/assets/site/air.js"><link rel="modulepreload" href="/assets/site/talk.js">
 <script>document.documentElement.classList.add('js')</script>
 {% for n in s.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
 {% endfor %}</head>
