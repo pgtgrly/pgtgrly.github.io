@@ -1,0 +1,8 @@
+title: "Every game ever"
+says: "One rally that never stops, drawn by every kind of game machine from the 1970s to now, with my name on the wall." # both are for the page with all the worlds
+kit: false
+theme_color: "#000000"
+og_alt: "One room cut into ten upright strips, each drawn by a newer game machine than the one before, from white blocks on black to a sunlit photograph, with PRANAV GARG across the top, one letter to a strip, and two robots playing ball below."
+pair: 78 # which of the game’s word pairs it shows
+apps: pixels # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+type: [now.woff2] # its own typefaces: type.css has the others

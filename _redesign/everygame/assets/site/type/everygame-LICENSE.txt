@@ -1,0 +1,2 @@
+The typefaces in this folder (Dots, Cells, Tiles, Layers, Beam, Facets, Gloss, Bump, Field and Now) were drawn in code for this website.
+No outside typeface was used. They come under the licence of the repository they are in: see LICENCE at its root.

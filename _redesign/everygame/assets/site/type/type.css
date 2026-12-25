@@ -1,0 +1,68 @@
+/* One typeface for each kind of machine, all drawn for this design. The first four are made of dots: they look best at sizes where a dot is a whole number
+   of screen dots (multiples of 8 px for Dots, Cells and Tiles, of 16 px for Layers). The others are one pen, held in seven ways. */
+@font-face {
+  font-family: 'Dots';
+  src: url('/assets/site/type/dots.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cells';
+  src: url('/assets/site/type/cells.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tiles';
+  src: url('/assets/site/type/tiles.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Layers';
+  src: url('/assets/site/type/layers.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Beam';
+  src: url('/assets/site/type/beam.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Facets';
+  src: url('/assets/site/type/facets.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gloss';
+  src: url('/assets/site/type/gloss.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bump';
+  src: url('/assets/site/type/bump.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Field';
+  src: url('/assets/site/type/field.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Now';
+  src: url('/assets/site/type/now.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Now';
+  src: url('/assets/site/type/now-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
