@@ -600,8 +600,9 @@ for (const el of document.querySelectorAll('.board')) {
   g.classList.add('far');
   g.inert = true;
   g.setAttribute('aria-hidden', 'true');
+  g.dataset.far = '';
   for (const n of [g, ...g.querySelectorAll('*')])
-    for (const a of ['id', 'href', 'data-do', 'aria-labelledby', 'alt']) n.removeAttribute(a);
+    for (const a of ['id', 'href', 'data-do', 'aria-labelledby']) n.removeAttribute(a);
   for (const n of g.querySelectorAll('button, h1, h2, h3, a')) {
     const o = document.createElement('span');
     o.className = 'was-' + n.localName;

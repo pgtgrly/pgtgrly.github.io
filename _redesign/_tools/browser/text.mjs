@@ -106,8 +106,13 @@ function lines(passing) {
   const ids = new Map();
   for (let t; (t = texts.nextNode()); ) {
     const e = t.parentElement;
-    // a hidden `pre` is a drawing made of letters, not words
-    if (!t.data.trim() || e.closest('script, style, noscript, template, svg, .skip, .vh, dialog:not([open]), [aria-hidden="true"] pre'))
+    // a hidden `pre` is a drawing made of letters, not words. `data-far`: a sign seen from far, whose words are for the next stop
+    if (
+      !t.data.trim() ||
+      e.closest(
+        'script, style, noscript, template, svg, .skip, .vh, dialog:not([open]), [aria-hidden="true"] pre, [aria-hidden="true"][data-far]',
+      )
+    )
       continue;
     if (!e.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) continue;
     const { shows, box, strip, blends } = around(e);
