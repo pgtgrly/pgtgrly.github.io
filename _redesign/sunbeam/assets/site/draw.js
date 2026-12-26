@@ -1,0 +1,181 @@
+// The brush: flat shapes with soft shading, and glow in steps. Every picture is painted with these and nothing else.
+export const TAU = Math.PI * 2;
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const mix = (a, b, t) => a + (b - a) * t;
+export const ease = (t) => t * t * (3 - 2 * t);
+// 0 before a, 1 after b, and soft in between
+export const step = (a, b, v) => ease(clamp((v - a) / (b - a)));
+
+// numbers that look like chance and are the same every time
+export const dice = (n) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+export const between = (n, a, b) => a + dice(n) * (b - a);
+
+const hex = (colour) => [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+const blends = new Map();
+// a colour between two others, written as #rrggbb
+export const blend = (a, b, t) => {
+  const key = `${a}${b}${Math.round(t * 48)}`;
+  if (!blends.has(key)) {
+    const [p, q] = [hex(a), hex(b)];
+    const say = (v) => Math.round(v).toString(16).padStart(2, '0');
+    blends.set(key, `#${p.map((v, i) => say(mix(v, q[i], Math.round(t * 48) / 48))).join('')}`);
+  }
+  return blends.get(key);
+};
+export const thin = (colour, alpha) => `rgba(${hex(colour).join()},${clamp(alpha).toFixed(3)})`;
+
+/* ---- colour that runs from one shade to another ---- */
+export function down(c, y0, y1, ...colours) {
+  const g = c.createLinearGradient(0, y0, 0, y1);
+  colours.forEach((k, i) => g.addColorStop(i / (colours.length - 1), k));
+  return g;
+}
+export function round(c, x, y, r0, r1, ...colours) {
+  const g = c.createRadialGradient(x, y, r0, x, y, r1);
+  colours.forEach((k, i) => g.addColorStop(i / (colours.length - 1), k));
+  return g;
+}
+
+/* ---- shapes ---- */
+export function disc(c, x, y, r, colour) {
+  if (r <= 0) return;
+  c.fillStyle = colour;
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.fill();
+}
+export function oval(c, x, y, a, b, colour, turn = 0) {
+  if (a <= 0 || b <= 0) return;
+  c.fillStyle = colour;
+  c.beginPath();
+  c.ellipse(x, y, a, b, turn, 0, TAU);
+  c.fill();
+}
+export function slab(c, x, y, w, h, r, colour) {
+  if (w <= 0 || h <= 0) return;
+  c.fillStyle = colour;
+  c.beginPath();
+  c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+  c.fill();
+}
+export function ring(c, x, y, r, width, colour) {
+  if (r <= 0) return;
+  c.strokeStyle = colour;
+  c.lineWidth = width;
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.stroke();
+}
+// a line through points with round ends
+export function line(c, points, width, colour) {
+  c.strokeStyle = colour;
+  c.lineWidth = width;
+  c.lineCap = c.lineJoin = 'round';
+  c.beginPath();
+  points.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y));
+  c.stroke();
+}
+// a soft bend from one place to another, by way of a third
+export function bend(c, [ax, ay], [mx, my], [bx, by], width, colour) {
+  c.strokeStyle = colour;
+  c.lineWidth = width;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(ax, ay);
+  c.quadraticCurveTo(mx, my, bx, by);
+  c.stroke();
+}
+// a smooth closed shape through points
+export function soft(c, points) {
+  const n = points.length,
+    half = (i) => [
+      (points[i % n][0] + points[(i + 1) % n][0]) / 2,
+      (points[i % n][1] + points[(i + 1) % n][1]) / 2,
+    ];
+  c.beginPath();
+  c.moveTo(...half(n - 1));
+  for (let i = 0; i < n; i++) c.quadraticCurveTo(...points[i], ...half(i));
+  c.closePath();
+}
+// a disc that is not quite one: `seed` says how, `time` makes it move
+export function lump(x, y, r, seed, { wild = 0.12, n = 9, time = 0, flat = 1 } = {}) {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * TAU,
+      k = r * (1 + wild * Math.sin(seed * 7 + i * 2.4 + time * (0.6 + dice(seed + i) * 0.7)));
+    return [x + Math.cos(a) * k, y + Math.sin(a) * k * flat];
+  });
+}
+
+/* ---- shading: the one side of a shape that the light doesn't reach, as a clean crescent ---- */
+export function shaded(c, x, y, r, base, dark, bright, { from = -0.75, lit = 1 } = {}) {
+  disc(c, x, y, r, base);
+  c.save();
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.clip();
+  c.fillStyle = dark;
+  c.beginPath();
+  c.rect(x - r * 2, y - r * 2, r * 4, r * 4);
+  c.arc(x + Math.cos(from) * -r * 0.34, y + Math.sin(from) * r * 0.34, r * 1.02, 0, TAU, true);
+  c.fill('evenodd');
+  if (bright)
+    oval(
+      c,
+      x - Math.cos(from) * r * 0.45,
+      y + Math.sin(from) * r * 0.62,
+      r * 0.3 * lit,
+      r * 0.17 * lit,
+      bright,
+      -0.6,
+    );
+  c.restore();
+}
+
+// light around something small, in steps
+export function glow(c, x, y, r, colour, { steps = 4, strength = 0.16, far = 3.2 } = {}) {
+  c.fillStyle = thin(colour, strength);
+  for (let i = steps; i > 0; i--) {
+    c.beginPath();
+    c.arc(x, y, r * mix(1, far, i / steps), 0, TAU);
+    c.fill();
+  }
+}
+export function twinkle(c, x, y, r, colour) {
+  c.fillStyle = colour;
+  c.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * TAU;
+    c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    c.quadraticCurveTo(x, y, x + Math.cos(a + TAU / 4) * r, y + Math.sin(a + TAU / 4) * r);
+  }
+  c.fill();
+}
+// two eyes that shut now and then
+export function eyes(c, x, y, r, gap, colour, time = 0, { look = [0, 0], shut = false } = {}) {
+  const blink = shut || time % 4.3 > 4.16;
+  for (const side of [-1, 1]) {
+    const ex = x + side * gap + look[0] * r * 0.6,
+      ey = y + look[1] * r * 0.6;
+    if (blink) slab(c, ex - r, ey - r * 0.2, r * 2, r * 0.45, r, colour);
+    else oval(c, ex, ey, r * 0.82, r, colour);
+  }
+}
+
+/* ---- things there are hundreds of are painted once and then stamped ---- */
+const stamps = new Map();
+export function stamp(key, size, sharp, paint) {
+  const full = `${key} ${Math.round(size)} ${sharp}`;
+  if (!stamps.has(full)) {
+    const px = Math.ceil(size * sharp),
+      sheet = Object.assign(document.createElement('canvas'), { width: px, height: px }),
+      c = sheet.getContext('2d');
+    c.scale(px / size, px / size);
+    c.translate(size / 2, size / 2);
+    paint(c);
+    stamps.set(full, sheet);
+  }
+  return stamps.get(full);
+}

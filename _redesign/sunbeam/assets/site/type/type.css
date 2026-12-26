@@ -1,0 +1,15 @@
+/* This world's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  src: url('/assets/site/type/m-plus-rounded-1c-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  src: url('/assets/site/type/m-plus-rounded-1c-800.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
