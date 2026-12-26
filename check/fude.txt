@@ -1,0 +1,16 @@
+version a1681c3c1c, 2026-12-26 16:36 UTC, 559 s for 12
+
+✓ fossil (118 s)
+✓ garden (147 s)
+✓ foxtrot (158 s)
+✓ fude (169 s)
+✓ globes (161 s)
+✓ glass (193 s)
+✓ goldleaf (156 s)
+✓ greetings (198 s)
+✓ ink (134 s)
+✓ halflight (148 s)
+✓ insideout (131 s)
+✓ groove (233 s)
+
+12 worlds in 9.1 minutes: no faults.

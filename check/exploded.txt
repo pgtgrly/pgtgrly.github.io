@@ -1,0 +1,16 @@
+version a1681c3c1c, 2026-12-26 16:26 UTC, 483 s for 12
+
+✓ dominoes (100 s)
+✓ cutthrough (102 s)
+✓ cumulus (139 s)
+✓ daemons (175 s)
+✓ erased (113 s)
+✓ doodles (140 s)
+✓ everygame (171 s)
+✓ ferro (110 s)
+✓ exhibit (194 s)
+✓ exploded (157 s)
+✓ flaps (98 s)
+✓ fireworks (167 s)
+
+12 worlds in 8.0 minutes: no faults.

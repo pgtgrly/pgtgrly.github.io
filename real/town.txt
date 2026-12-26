@@ -1,0 +1,26 @@
+version 1e55afdde0, 2026-12-26 09:52 UTC, 57 s for 6
+
+town, desktop, now
+town, phone, now
+trip, desktop, now
+trip, phone, now
+truck, desktop, now
+truck, phone, now
+  truck, phone: first picture after 14.9 s, page 0 px long
+  truck, desktop: first picture after 15.0 s, page 0 px long
+unseen, desktop, now
+unseen, phone, now
+  town, phone: first picture after 4.5 s, page 7908 px long
+  trip, phone: first picture after 0.2 s, page 9706 px long
+  trip, desktop: first picture after 0.5 s, page 9200 px long
+  town, desktop: first picture after 4.4 s, page 7496 px long
+varnish, desktop, now
+varnish, phone, now
+walkers, desktop, now
+walkers, phone, now
+  unseen, phone: first picture after 0.2 s, page 4531 px long
+  unseen, desktop: first picture after 0.2 s, page 4003 px long
+  walkers, phone: first picture after 1.4 s, page 7849 px long
+  walkers, desktop: first picture after 1.7 s, page 7440 px long
+  varnish, phone: first picture after 2.2 s, page 10904 px long
+  varnish, desktop: first picture after 2.2 s, page 9784 px long

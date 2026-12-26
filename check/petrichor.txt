@@ -1,0 +1,16 @@
+version a1681c3c1c, 2026-12-26 17:00 UTC, 394 s for 12
+
+✓ piano (110 s)
+✓ petrichor (116 s)
+✓ pinball (122 s)
+✓ planisphere (133 s)
+✓ pointers (99 s)
+✓ popup (110 s)
+✓ platformer (143 s)
+✓ pour (139 s)
+✓ powder (144 s)
+✓ quill (127 s)
+✓ redline (115 s)
+✓ rainpane (135 s)
+
+12 worlds in 6.5 minutes: no faults.

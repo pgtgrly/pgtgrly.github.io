@@ -1,0 +1,26 @@
+version 1e55afdde0, 2026-12-26 09:51 UTC, 58 s for 6
+
+sunbeam, desktop, now
+sunbeam, phone, now
+taper, desktop, now
+taper, phone, now
+tether, desktop, now
+tether, phone, now
+  sunbeam, phone: first picture after 0.7 s, page 10352 px long
+  tether, phone: first picture after 1.4 s, page 7596 px long
+  sunbeam, desktop: first picture after 0.5 s, page 9280 px long
+tide, desktop, now
+tide, phone, now
+  tether, desktop: first picture after 1.4 s, page 7200 px long
+timessquare, desktop, now
+timessquare, phone, now
+  taper, phone: first picture after 3.0 s, page 11046 px long
+  taper, desktop: first picture after 3.0 s, page 11891 px long
+torch, desktop, now
+torch, phone, now
+  tide, phone: first picture after 7.4 s, page 7849 px long
+  timessquare, phone: first picture after 11.0 s, page 7005 px long
+  tide, desktop: first picture after 7.4 s, page 7440 px long
+  timessquare, desktop: first picture after 11.0 s, page 7600 px long
+  torch, desktop: first picture after 7.4 s, page 10336 px long
+  torch, phone: first picture after 7.4 s, page 10904 px long

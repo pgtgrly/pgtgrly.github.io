@@ -1,0 +1,22 @@
+version 0c1b145d81, 2026-12-26 15:53 UTC, 76 s for 4
+
+globes, desktop, now
+globes, phone, now
+  globes, phone: first picture after 1.7 s, page 8946 px long
+  globes, desktop: first picture after 1.7 s, page 8480 px long
+globes, phone 1
+sunbeam, desktop, now
+sunbeam, phone, now
+  sunbeam, phone: first picture after 1.1 s, page 10880 px long
+  sunbeam, desktop: first picture after 1.1 s, page 9760 px long
+sunbeam, phone 1
+mainframe, desktop, now
+mainframe, phone, now
+  mainframe, phone: first picture after 0.4 s, page 10128 px long
+  mainframe, desktop: first picture after 0.4 s, page 8800 px long
+mainframe, phone 1
+platformer, desktop, now
+platformer, phone, now
+  platformer, phone: first picture after 1.6 s, page 5486 px long
+  platformer, desktop: first picture after 1.6 s, page 5200 px long
+platformer, phone 1

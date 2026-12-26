@@ -1,0 +1,26 @@
+version 1e55afdde0, 2026-12-26 09:50 UTC, 64 s for 6
+
+singularity, desktop, now
+singularity, phone, now
+slime, desktop, now
+slime, phone, now
+soap, desktop, now
+soap, phone, now
+  slime, phone: first picture after 0.3 s, page 10288 px long
+  singularity, phone: first picture after 1.2 s, page 13251 px long
+  soap, phone: first picture after 7.1 s, page 9031 px long
+  slime, desktop: first picture after 0.4 s, page 9704 px long
+spores, desktop, now
+spores, phone, now
+  soap, desktop: first picture after 7.1 s, page 8560 px long
+spray, desktop, now
+spray, phone, now
+  singularity, desktop: first picture after 4.4 s, page 12480 px long
+stepwell, desktop, now
+stepwell, phone, now
+  spray, phone: first picture after 4.9 s, page 4220 px long
+  spray, desktop: first picture after 5.1 s, page 4000 px long
+  spores, phone: first picture after 12.4 s, page 6541 px long
+  spores, desktop: first picture after 12.4 s, page 6200 px long
+  stepwell, phone: first picture after 5.1 s, page 16458 px long
+  stepwell, desktop: first picture after 5.0 s, page 15600 px long

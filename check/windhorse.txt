@@ -1,0 +1,16 @@
+version a1681c3c1c, 2026-12-26 17:17 UTC, 501 s for 12
+
+✓ tide (111 s)
+✓ tether (113 s)
+✓ timessquare (120 s)
+✓ torch (201 s)
+✓ trip (142 s)
+✓ town (172 s)
+✓ unseen (104 s)
+✓ truck (232 s)
+✓ walkers (121 s)
+✓ windhorse (121 s)
+✓ varnish (172 s)
+✓ wok (136 s)
+
+12 worlds in 8.2 minutes: no faults.

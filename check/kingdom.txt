@@ -1,0 +1,16 @@
+version a1681c3c1c, 2026-12-26 16:45 UTC, 537 s for 12
+
+✓ instant (149 s)
+✓ kabuto (182 s)
+✓ kinegram (196 s)
+✓ kaleido (212 s)
+✓ kingdom (119 s)
+✓ kitchen (140 s)
+✓ latecolour (163 s)
+✓ kolam (213 s)
+✓ library (189 s)
+✓ loading (187 s)
+✓ longcount (139 s)
+✓ loom (121 s)
+
+12 worlds in 8.9 minutes: no faults.

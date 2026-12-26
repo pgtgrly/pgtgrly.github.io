@@ -1,0 +1,14 @@
+version 90575b45fe, 2026-12-26 08:50 UTC, 31 s for 4
+
+air: _redesign/air/assets/site/icon.png, 5 kB
+1 icon at 64, 32 and 16 pixels, on a light and a dark tab: …/tmp/pgtgrly-worlds/icons.png
+pointers: _redesign/pointers/assets/site/icon.png, 5 kB
+1 icon at 64, 32 and 16 pixels, on a light and a dark tab: …/tmp/pgtgrly-worlds/icons.png
+sunbeam: _redesign/sunbeam/assets/site/icon.png, 8 kB
+1 icon at 64, 32 and 16 pixels, on a light and a dark tab: …/tmp/pgtgrly-worlds/icons.png
+Building sunbeam ...
+sunbeam: _redesign/sunbeam/assets/site/og.jpg, 157 kB
+Look at it. If the old one was better, git brings it back: git checkout -- <the file>
+Building garden ...
+garden: _redesign/garden/assets/site/og.jpg, 257 kB
+Look at it. If the old one was better, git brings it back: git checkout -- <the file>

@@ -1,0 +1,23 @@
+version a1681c3c1c, 2026-12-26 16:18 UTC, 685 s for 12
+
+✓ carryon (153 s)
+✓ casino (153 s)
+✓ bricks (182 s)
+✓ caustic (261 s)
+✓ channels (194 s)
+✗ clay: 1 fault (217 s)
+    sideways: the page is 32 px wider than the screen  [blog, phone]
+✓ cola (165 s)
+✓ cave (394 s)
+✗ crontab: 6 faults (172 s)
+    contrast: “, pull a rope” is too faint: 4.4, should be 4.5  [desktop, stop 1]
+    contrast: “or wind the key.” is too faint: 4.4, should be 4.5  [desktop, stop 1]
+    contrast: “Sound on” is too faint: 2.6, should be 4.5  [desktop, stop 1]
+    contrast: “Studio” is too faint: 3.4, should be 4.5  [desktop, stop 1]
+    contrast: “Talks” is too faint: 3.4, should be 4.5  [desktop, stop 1]
+    contrast: “Say hello” is too faint: 2.6, should be 4.5  [desktop, stop 1]
+✓ comic (224 s)
+✓ culture (132 s)
+✓ colony (332 s)
+
+12 worlds in 11.4 minutes: faults in 2 (clay, crontab).

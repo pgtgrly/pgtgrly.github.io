@@ -1,0 +1,8 @@
+version 9d3bcaa713, 2026-12-26 13:20 UTC, 20 s for 3
+
+spores, phone 1
+spores, phone 2
+spores, desktop 1
+spores, small phone 2
+scope, small phone 1
+ruins, small phone 1

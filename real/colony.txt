@@ -1,0 +1,26 @@
+version d0049ef34e, 2026-12-26 09:36 UTC, 111 s for 6
+
+clay, desktop, now
+clay, phone, now
+cola, desktop, now
+cola, phone, now
+colony, desktop, now
+colony, phone, now
+  cola, phone: first picture after 2.2 s, page 6752 px long
+  cola, desktop: first picture after 1.8 s, page 6400 px long
+comic, desktop, now
+comic, phone, now
+  clay, phone: first picture after 5.3 s, page 12407 px long
+  colony, phone: first picture after 12.4 s, page 24223 px long
+  clay, desktop: first picture after 5.3 s, page 11760 px long
+crontab, desktop, now
+crontab, phone, now
+  colony, desktop: first picture after 12.3 s, page 22960 px long
+  comic, phone: first picture after 10.4 s, page 4752 px long
+culture, desktop, now
+culture, phone, now
+  comic, desktop: first picture after 11.0 s, page 3575 px long
+  crontab, phone: first picture after 0.1 s, page 8156 px long
+  crontab, desktop: first picture after 40.1 s, page 7600 px long
+  culture, phone: first picture after 5.4 s, page 7090 px long
+  culture, desktop: first picture after 5.4 s, page 7680 px long

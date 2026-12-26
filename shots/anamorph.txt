@@ -1,0 +1,14 @@
+version 0df79d1c3b, 2026-12-26 09:25 UTC, 54 s for 4
+
+anamorph, phone 1
+anamorph, small phone 1
+ascii, desktop 1
+atlas, desktop 2
+atlas, laptop 2
+atlas, phone 1
+atlas, phone 2
+atlas, phone 3
+atlas, phone 4
+atlas, phone 5
+autoroute, desktop 1
+autoroute, phone 1

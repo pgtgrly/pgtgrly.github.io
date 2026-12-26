@@ -1,0 +1,16 @@
+version a1681c3c1c, 2026-12-26 17:09 UTC, 554 s for 12
+
+✓ shadow (96 s)
+✓ rivals (156 s)
+✓ scope (165 s)
+✓ ruins (175 s)
+✓ singularity (116 s)
+✓ soap (156 s)
+✓ spores (151 s)
+✓ slime (217 s)
+✓ spray (180 s)
+✓ sunbeam (104 s)
+✓ stepwell (146 s)
+✓ taper (167 s)
+
+12 worlds in 9.1 minutes: no faults.

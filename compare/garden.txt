@@ -1,0 +1,46 @@
+version 90575b45fe, 2026-12-26 08:53 UTC, 138 s for 6
+
+ruins, desktop, before
+ruins, phone, before
+ruins, phone, now
+ruins, desktop, now
+✗ ruins, desktop, now: missing file: /looks/ruins/
+✗ ruins, phone, now: missing file: /looks/ruins/
+✗ ruins, desktop, now: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+✗ ruins, phone, now: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+longcount, desktop, before
+longcount, phone, before
+longcount, phone, now
+longcount, desktop, now
+✗ longcount, desktop, now: missing file: /looks/longcount/
+✗ longcount, phone, now: missing file: /looks/longcount/
+✗ longcount, desktop, now: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+✗ longcount, phone, now: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+yarn, desktop, before
+yarn, phone, before
+yarn, desktop, now
+yarn, phone, now
+✗ yarn, phone, now: missing file: /looks/yarn/
+✗ yarn, desktop, now: missing file: /looks/yarn/
+✗ yarn, desktop, now: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+✗ yarn, phone, now: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+fude, desktop, before
+fude, phone, before
+fude, desktop, now
+fude, phone, now
+✗ fude, phone, now: missing file: /looks/fude/
+✗ fude, desktop, now: missing file: /looks/fude/
+✗ fude, phone, now: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+✗ fude, desktop, now: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+greetings, desktop, before
+greetings, phone, before
+greetings, phone, now
+greetings, desktop, now
+✗ greetings, desktop, now: missing file: /looks/greetings/
+✗ greetings, phone, now: missing file: /looks/greetings/
+✗ greetings, phone, now: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+✗ greetings, desktop, now: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+garden, desktop, before
+garden, phone, before
+garden, phone, now
+garden, desktop, now

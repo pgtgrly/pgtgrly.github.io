@@ -1,0 +1,26 @@
+version 1e55afdde0, 2026-12-26 09:46 UTC, 50 s for 6
+
+murmur, desktop, now
+murmur, phone, now
+naturalia, desktop, now
+naturalia, phone, now
+newyork, desktop, now
+newyork, phone, now
+  naturalia, phone: first picture after 0.4 s, page 8812 px long
+  murmur, phone: first picture after 2.3 s, page 10781 px long
+  naturalia, desktop: first picture after 0.4 s, page 7365 px long
+nighttrain, desktop, now
+nighttrain, phone, now
+  murmur, desktop: first picture after 2.4 s, page 10240 px long
+onelitre, desktop, now
+onelitre, phone, now
+  newyork, phone: first picture after 5.4 s, page 9031 px long
+  newyork, desktop: first picture after 5.4 s, page 8560 px long
+origami, desktop, now
+origami, phone, now
+  onelitre, phone: first picture after 0.6 s, page 4990 px long
+  onelitre, desktop: first picture after 1.0 s, page 4744 px long
+  origami, phone: first picture after 0.4 s, page 13588 px long
+  origami, desktop: first picture after 0.3 s, page 12880 px long
+  nighttrain, phone: first picture after 5.2 s, page 8406 px long
+  nighttrain, desktop: first picture after 5.2 s, page 7968 px long

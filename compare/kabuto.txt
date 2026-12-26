@@ -1,0 +1,26 @@
+version 8ba81903f9, 2026-12-26 09:06 UTC, 104 s for 6
+
+ruins, desktop, before
+ruins, phone, before
+ruins, phone, now
+ruins, desktop, now
+longcount, desktop, before
+longcount, phone, before
+longcount, phone, now
+longcount, desktop, now
+yarn, desktop, before
+yarn, phone, before
+yarn, phone, now
+yarn, desktop, now
+fude, desktop, before
+fude, phone, before
+fude, phone, now
+fude, desktop, now
+greetings, desktop, before
+greetings, phone, before
+greetings, phone, now
+greetings, desktop, now
+kabuto, desktop, before
+kabuto, phone, before
+kabuto, phone, now
+kabuto, desktop, now

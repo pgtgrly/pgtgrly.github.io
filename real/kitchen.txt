@@ -1,0 +1,26 @@
+version d0049ef34e, 2026-12-26 09:41 UTC, 40 s for 6
+
+instant, desktop, now
+instant, phone, now
+kabuto, desktop, now
+kabuto, phone, now
+kaleido, desktop, now
+kaleido, phone, now
+  instant, phone: first picture after 3.3 s, page 9453 px long
+  kaleido, phone: first picture after 3.8 s, page 4726 px long
+  kaleido, desktop: first picture after 3.9 s, page 4480 px long
+kinegram, desktop, now
+kinegram, phone, now
+  kabuto, phone: first picture after 5.3 s, page 8820 px long
+  kabuto, desktop: first picture after 5.1 s, page 7880 px long
+kingdom, desktop, now
+kingdom, phone, now
+  instant, desktop: first picture after 3.8 s, page 8960 px long
+kitchen, desktop, now
+kitchen, phone, now
+  kinegram, phone: first picture after 1.6 s, page 9706 px long
+  kingdom, phone: first picture after 1.5 s, page 5908 px long
+  kinegram, desktop: first picture after 1.6 s, page 9200 px long
+  kitchen, phone: first picture after 0.6 s, page 4618 px long
+  kingdom, desktop: first picture after 1.5 s, page 5720 px long
+  kitchen, desktop: first picture after 0.7 s, page 3200 px long

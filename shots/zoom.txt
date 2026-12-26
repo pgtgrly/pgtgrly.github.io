@@ -1,0 +1,12 @@
+version 5d77c4e2e5, 2026-12-26 14:10 UTC, 23 s for 3
+
+sunbeam, desktop, now
+sunbeam, phone, now
+  sunbeam, phone: first picture after 0.3 s, page 10880 px long
+  sunbeam, desktop: first picture after 0.3 s, page 9760 px long
+yarn, phone 1
+yarn, phone 3
+yarn, desktop 4
+zoom, desktop 1
+zoom, desktop 6
+zoom, phone 6

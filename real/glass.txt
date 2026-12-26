@@ -1,0 +1,26 @@
+version d0049ef34e, 2026-12-26 09:39 UTC, 54 s for 6
+
+fossil, desktop, now
+fossil, phone, now
+foxtrot, desktop, now
+foxtrot, phone, now
+fude, desktop, now
+fude, phone, now
+  fude, phone: first picture after 0.8 s, page 10803 px long
+  fossil, phone: first picture after 2.7 s, page 5393 px long
+  foxtrot, phone: first picture after 4.6 s, page 8567 px long
+  fude, desktop: first picture after 0.8 s, page 10240 px long
+garden, desktop, now
+garden, phone, now
+  fossil, desktop: first picture after 4.9 s, page 4708 px long
+  foxtrot, desktop: first picture after 4.8 s, page 8120 px long
+glass, desktop, now
+glass, phone, now
+globes, desktop, now
+globes, phone, now
+  garden, phone: first picture after 0.5 s, page 4980 px long
+  glass, phone: first picture after 6.8 s, page 0 px long
+  glass, desktop: first picture after 7.2 s, page 0 px long
+  garden, desktop: first picture after 0.5 s, page 4720 px long
+  globes, phone: first picture after 12.1 s, page 8946 px long
+  globes, desktop: first picture after 12.1 s, page 8480 px long

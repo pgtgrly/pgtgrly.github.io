@@ -1,0 +1,26 @@
+version d0049ef34e, 2026-12-26 09:32 UTC, 38 s for 6
+
+abyss, desktop, now
+abyss, phone, now
+air, desktop, now
+air, phone, now
+allsides, desktop, now
+allsides, phone, now
+  air, phone: first picture after 0.4 s, page 5421 px long
+  abyss, phone: first picture after 0.4 s, page 7315 px long
+  allsides, phone: first picture after 0.8 s, page 8060 px long
+  air, desktop: first picture after 0.4 s, page 5040 px long
+anamorph, desktop, now
+anamorph, phone, now
+  allsides, desktop: first picture after 0.8 s, page 7640 px long
+ascii, desktop, now
+ascii, phone, now
+  abyss, desktop: first picture after 0.5 s, page 6880 px long
+asleep, desktop, now
+asleep, phone, now
+  anamorph, phone: first picture after 0.1 s, page 9116 px long
+  ascii, phone: first picture after 1.1 s, page 8356 px long
+  asleep, phone: first picture after 1.8 s, page 8068 px long
+  ascii, desktop: first picture after 1.1 s, page 7920 px long
+  anamorph, desktop: first picture after 0.1 s, page 8640 px long
+  asleep, desktop: first picture after 1.7 s, page 7640 px long

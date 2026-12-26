@@ -1,0 +1,26 @@
+version 1e55afdde0, 2026-12-26 09:49 UTC, 58 s for 6
+
+rainpane, desktop, now
+rainpane, phone, now
+redline, desktop, now
+redline, phone, now
+rivals, desktop, now
+rivals, phone, now
+  rivals, phone: first picture after 0.5 s, page 3404 px long
+  rivals, desktop: first picture after 0.5 s, page 3200 px long
+ruins, desktop, now
+ruins, phone, now
+  redline, phone: first picture after 0.5 s, page 10128 px long
+  rainpane, phone: first picture after 1.4 s, page 8102 px long
+  redline, desktop: first picture after 0.5 s, page 9600 px long
+scope, desktop, now
+scope, phone, now
+  rainpane, desktop: first picture after 1.4 s, page 7680 px long
+shadow, desktop, now
+shadow, phone, now
+  shadow, phone: first picture after 1.2 s, page 6288 px long
+  scope, phone: first picture after 13.1 s, page 4220 px long
+  shadow, desktop: first picture after 1.2 s, page 5946 px long
+  ruins, phone: first picture after 15.5 s, page 12998 px long
+  scope, desktop: first picture after 12.9 s, page 4000 px long
+  ruins, desktop: first picture after 15.6 s, page 12320 px long

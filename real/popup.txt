@@ -1,0 +1,26 @@
+version 1e55afdde0, 2026-12-26 09:48 UTC, 44 s for 6
+
+platformer, desktop, now
+platformer, phone, now
+pointers, desktop, now
+pointers, phone, now
+popup, desktop, now
+popup, phone, now
+  pointers, phone: first picture after 1.5 s, page 7857 px long
+  popup, phone: first picture after 6.0 s, page 3376 px long
+  platformer, phone: first picture after 9.0 s, page 5486 px long
+  pointers, desktop: first picture after 1.5 s, page 7455 px long
+pour, desktop, now
+pour, phone, now
+  popup, desktop: first picture after 6.0 s, page 3200 px long
+powder, desktop, now
+powder, phone, now
+  platformer, desktop: first picture after 9.0 s, page 5200 px long
+quill, desktop, now
+quill, phone, now
+  pour, phone: first picture after 0.7 s, page 7765 px long
+  powder, phone: first picture after 1.9 s, page 3625 px long
+  quill, phone: first picture after 1.1 s, page 5864 px long
+  pour, desktop: first picture after 0.7 s, page 6880 px long
+  quill, desktop: first picture after 1.2 s, page 5360 px long
+  powder, desktop: first picture after 2.2 s, page 3589 px long

@@ -1,0 +1,26 @@
+version d0049ef34e, 2026-12-26 09:36 UTC, 45 s for 6
+
+cumulus, desktop, now
+cumulus, phone, now
+cutthrough, desktop, now
+cutthrough, phone, now
+daemons, desktop, now
+daemons, phone, now
+  cutthrough, phone: first picture after 1.5 s, page 4528 px long
+  daemons, phone: first picture after 0.5 s, page 8985 px long
+  cutthrough, desktop: first picture after 1.5 s, page 4016 px long
+  cumulus, phone: first picture after 4.2 s, page 9368 px long
+dominoes, desktop, now
+dominoes, phone, now
+  daemons, desktop: first picture after 0.5 s, page 10147 px long
+doodles, desktop, now
+doodles, phone, now
+  cumulus, desktop: first picture after 4.1 s, page 8880 px long
+erased, desktop, now
+erased, phone, now
+  dominoes, phone: first picture after 2.9 s, page 13757 px long
+  doodles, phone: first picture after 3.5 s, page 5697 px long
+  doodles, desktop: first picture after 3.5 s, page 5400 px long
+  dominoes, desktop: first picture after 2.9 s, page 13040 px long
+  erased, phone: first picture after 1.2 s, page 7549 px long
+  erased, desktop: first picture after 1.4 s, page 7160 px long

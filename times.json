@@ -1,0 +1,22 @@
+{
+ "desktop": {
+  "abyss": {
+   "2026-12-26": {"first": 3.7, "fps": 56, "at": 1, "worst": 485, "triangles": 552029, "download": 109827, "stops": [56, 59, 57, 60, 60]}
+  },
+  "air": {
+   "2026-12-26": {"first": 2.9, "fps": 60, "at": 1, "worst": 150, "triangles": 124, "download": 80004, "stops": [60, 60, 60, 60, 60, 60]}
+  },
+  "allsides": {
+   "2026-12-26": {"first": 1.8, "fps": 60, "at": 1, "worst": 51, "triangles": 834957, "download": 172363, "stops": [60, 60, 60, 60, 60, 60]}
+  },
+  "anamorph": {
+   "2026-12-26": {"first": 0.5, "fps": 56, "at": 4, "worst": 383, "triangles": 1403666, "download": 384826, "stops": [60, 60, 60, 56, 60, 60]}
+  },
+  "ascii": {
+   "2026-12-26": {"first": 3.3, "fps": 60, "at": 1, "worst": 50, "triangles": 334291, "download": 295564, "stops": [60, 60, 60, 60, 60]}
+  },
+  "asleep": {
+   "2026-12-26": {"first": 3.3, "fps": 43, "at": 1, "worst": 383, "triangles": 4645879, "download": 148185, "stops": [43, 58, 60, 60, 60, 60]}
+  }
+ }
+}

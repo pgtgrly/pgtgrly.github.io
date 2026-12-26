@@ -1,0 +1,26 @@
+version d0049ef34e, 2026-12-26 09:38 UTC, 70 s for 6
+
+everygame, desktop, now
+everygame, phone, now
+exhibit, desktop, now
+exhibit, phone, now
+exploded, desktop, now
+exploded, phone, now
+  everygame, phone: first picture after 1.1 s, page 12468 px long
+  exhibit, phone: first picture after 11.5 s, page 6669 px long
+  exhibit, desktop: first picture after 11.5 s, page 6081 px long
+ferro, desktop, now
+ferro, phone, now
+  everygame, desktop: first picture after 1.1 s, page 10960 px long
+fireworks, desktop, now
+fireworks, phone, now
+  exploded, phone: first picture after 26.9 s, page 9959 px long
+  exploded, desktop: first picture after 26.9 s, page 9440 px long
+flaps, desktop, now
+flaps, phone, now
+  ferro, phone: first picture after 1.0 s, page 8018 px long
+  ferro, desktop: first picture after 0.9 s, page 7440 px long
+  fireworks, phone: first picture after 1.0 s, page 4220 px long
+  fireworks, desktop: first picture after 1.0 s, page 4000 px long
+  flaps, phone: first picture after 1.4 s, page 9368 px long
+  flaps, desktop: first picture after 1.9 s, page 8880 px long
