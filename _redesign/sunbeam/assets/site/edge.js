@@ -11,17 +11,21 @@ const THROW = 2.6; // seconds a throw takes
 const SWING = 0.55; // of them until the ball leaves the hand
 const TONES = [['#ff8fc4', '#c98bff', '#fff0cf'], ['#7fd4ff', '#5f8bff', '#eafcff'], ['#ffc27a', '#ff7a8a', '#fffbe0']];
 
+export const NEAREST = 5; // the zoom that this place begins with
+
 export class Edge {
   thrown = Infinity;
 
   size(s) {
     const f = this.free,
+      w = this.words,
       n = s.phone ? 17 : 32;
     this.rock = s.phone ? [f.x + f.w * 0.52, f.y + f.h * 0.8, f.w * 0.36] : [f.x + f.w * 0.6, s.H * 0.8, Math.min(f.w * 0.3, s.H * 0.33)];
     this.knots = [];
     for (let i = 1; this.knots.length < n && i < 900; i++) {
       const x = between(i * 3, -0.04, 1.04) * s.W,
         y = between(i * 7, -0.02, 1.02) * s.H;
+      if (x > w.x - 34 * s.e && x < w.x + w.w && y > w.y - 34 * s.e && y < w.y + w.h + 34 * s.e) continue; // nothing behind the words
       if (this.knots.some((k) => Math.hypot(k.x - x, k.y - y) < (s.phone ? 78 : 150) * s.e)) continue;
       this.knots.push({ x, y, r: between(i * 5, 15, 40) * s.e * (s.phone ? 0.72 : 1), i: this.knots.length, awake: 0 });
     }
@@ -60,19 +64,27 @@ export class Edge {
     return this.rock[2] * 0.82;
   }
 
-  // `zoom` is how near one of the galaxies still is, `rise` how far the rock has to come up
-  draw(c, s, { zoom = 1, rise = 0 } = {}) {
+  // the galaxy that you came out of, and where it is at this zoom
+  ours(s, zoom) {
+    const q = this.knots.reduce((a, b) => (Math.hypot(b.x - s.W / 2, b.y - s.H / 2) < Math.hypot(a.x - s.W / 2, a.y - s.H / 2) ? b : a)),
+      k = clamp((zoom - 1) / (NEAREST - 1));
+    return { q, x: mix(q.x, s.W / 2, k), y: mix(q.y, s.H / 2, k), r: q.r * zoom, tones: TONES[q.i % 3] };
+  }
+
+  // `zoom` is how near one of the galaxies still is, `rise` how far the rock has to come up,
+  // `threads` how much there is of them
+  draw(c, s, { zoom = 1, rise = 0, threads = 1 } = {}) {
     const t = s.time;
     night(c, s, 0, K);
     c.save();
     c.translate(0, -this.lift);
     if (zoom > 1) {
-      const q = this.knots.reduce((a, b) => (Math.hypot(b.x - s.W / 2, b.y - s.H / 2) < Math.hypot(a.x - s.W / 2, a.y - s.H / 2) ? b : a));
-      c.translate(mix(q.x, s.W / 2, clamp((zoom - 1) / 4)), mix(q.y, s.H / 2, clamp((zoom - 1) / 4)));
+      const { q, x, y } = this.ours(s, zoom);
+      c.translate(x, y);
       c.scale(zoom, zoom);
       c.translate(-q.x, -q.y);
     }
-    this.web(c, s, t);
+    this.web(c, s, t, threads);
     c.restore();
     if (rise > 0) {
       c.save();
@@ -89,13 +101,13 @@ export class Edge {
     c.restore();
   }
 
-  web(c, s, t) {
+  web(c, s, t, seen) {
     for (const [i, { a, b }] of this.threads.entries()) {
       const far = Math.hypot(b.x - a.x, b.y - a.y),
         n = Math.round(far / (9 * s.e)),
         wake = Math.max(a.awake, b.awake),
         lean = between(i, -0.16, 0.16) * far;
-      c.fillStyle = thin(K.web[i % 3], 0.34 + 0.6 * wake);
+      c.fillStyle = thin(K.web[i % 3], (0.34 + 0.6 * wake) * seen);
       c.beginPath();
       for (let k = 1; k < n; k++) {
         const u = k / n,

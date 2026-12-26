@@ -1,5 +1,5 @@
 // Eight minutes of nothing much: the Sun behind, the Earth ahead, and a small world for every talk.
-import { TAU, between, clamp, dice, disc, down, lump, mix, oval, shaded, soft, stamp, thin, twinkle } from './draw.js';
+import { TAU, between, clamp, dice, disc, down, lump, mix, oval, shaded, soft, stamp, step, thin, twinkle } from './draw.js';
 import { SPACE as K } from './colours.js';
 import { star } from './star.js';
 import { globe } from './globes.js';
@@ -80,10 +80,12 @@ export function earth(c, x, y, r, time, dark = 1) {
     soft(c, lump(x + a * r, y + b * r, w * r, seed, { wild: 0.3, n: 9 }));
     c.fill();
   }
-  for (let i = 0; i < 7; i++) {
+  country(c, x, y, r);
+  const high = 1 - step(500, 1300, r); // the clouds in the way are somebody else's work by then
+  for (let i = 0; i < 7 && high > 0; i++) {
     const u = ((time * 0.03 + dice(i * 3)) % 1) * 2.6 - 1.3,
       v = between(i * 5, -0.75, 0.8);
-    for (let k = 0; k < 4; k++) oval(c, x + (u + k * 0.09) * r, y + (v + (k % 2) * 0.025) * r, r * between(i + k, 0.06, 0.12), r * 0.045, 'rgba(255,255,255,.92)');
+    for (let k = 0; k < 4; k++) oval(c, x + (u + k * 0.09) * r, y + (v + (k % 2) * 0.025) * r, r * between(i + k, 0.06, 0.12), r * 0.045, thin('#ffffff', 0.94 * high));
   }
   c.fillStyle = thin('#123a9c', 0.55 * dark);
   c.beginPath();
@@ -93,6 +95,38 @@ export function earth(c, x, y, r, time, dark = 1) {
   c.restore();
 }
 
+// what there is to see on the green part when you fall towards it: the same again and again, each time smaller
+export const SPOT = [-0.46, -0.36];
+function country(c, x, y, r) {
+  if (r < 260) return;
+  for (let deep = 0; deep < 5; deep++) {
+    const wide = r * 0.3 * 0.34 ** deep,
+      seen = step(16, 60, wide);
+    if (wide > 9000 || seen <= 0) continue;
+    c.save();
+    c.globalAlpha *= seen;
+    for (let i = 0; i < 26; i++) {
+      const n = i + deep * 40,
+        a = dice(n * 3) * TAU,
+        far = mix(0.36, 1.1, Math.sqrt(dice(n * 5))) * wide,
+        px = x + SPOT[0] * r + Math.cos(a) * far,
+        py = y + SPOT[1] * r + Math.sin(a) * far * 0.9,
+        size = wide * between(n * 7, 0.05, 0.1);
+      if (i < 9) {
+        c.fillStyle = ['#a4e874', '#5fcf68', '#c9ee7e'][i % 3]; // fields
+        soft(c, lump(px, py, size * 2, n, { wild: 0.16, n: 7, flat: 0.62 }));
+        c.fill();
+      } else if (i < 11) oval(c, px, py, size * 1.5, size * 0.8, '#3c9bf5', dice(n)); // a lake
+      else
+        for (const [u, v, k] of [[-0.7, 0.1, 0.5], [0.1, -0.2, 0.7], [0.8, 0.15, 0.45]]) {
+          disc(c, px + u * size, py + v * size, k * size, '#2a9a5a'); // woods
+          disc(c, px + u * size - k * size * 0.2, py + v * size - k * size * 0.24, k * size * 0.66, '#3fb566');
+        }
+    }
+    c.restore();
+  }
+}
+
 export class Space {
   cheers = new Map(); // which world is clapping, and for how long
   puffs = [];
@@ -100,10 +134,22 @@ export class Space {
   size(s) {
     this.sun = s.phone ? [-s.W * 0.06, s.H * 0.02, s.W * 0.3] : [-s.W * 0.015, s.H * 0.02, Math.min(s.H * 0.36, s.W * 0.24)];
     this.home = s.phone ? [s.W * 0.88, s.H * 0.93, s.W * 0.07] : [s.W * 0.945, s.H * 0.9, s.H * 0.05];
-    this.ball = this.sun.slice(0, 2);
+    this.ball = this.leave();
     this.way = [0.8, 0.6];
     this.dog = { x: s.W * 0.2, y: s.H * 0.5, way: 0.4, v: 0 };
     this.trace = [];
+  }
+  // where on the Sun it sets off: low enough to miss the heading
+  leave() {
+    const [x, y, r] = this.sun;
+    return [x + r * 0.5, y + r * 0.86];
+  }
+  // while the Sun is on its way here, the light and the rocket stay where it comes out: at angle `a`
+  wait(x, y, r, a, k) {
+    this.ball = [x + Math.cos(a) * r, y + Math.sin(a) * r];
+    this.trace = [];
+    this.puffs = [];
+    Object.assign(this.dog, { x: x + Math.cos(a - 0.5) * r * 1.2, y: y + Math.sin(a - 0.5) * r * 1.2 + (1 - k) * r * 0.1, way: a, v: 0 });
   }
   cheer(i) {
     this.cheers.set(i, 0.01);
@@ -126,7 +172,7 @@ export class Space {
     this.ball[1] += (dy / far) * hop;
     if (far > 2) this.way = [dx / far, dy / far];
     if (far < 6 && !s.pointer) {
-      this.ball = [this.sun[0] + this.sun[2] * 0.72, this.sun[1] + this.sun[2] * 0.72];
+      this.ball = this.leave();
       this.trace = [];
       this.hit = s.time;
     }
@@ -139,6 +185,10 @@ export class Space {
       gap = Math.hypot(this.ball[0] - d.x, this.ball[1] - d.y);
     d.way += off * (1 - Math.exp(-dt * 3.4)) + Math.sin(s.time * 3) * 0.006;
     d.v += (clamp(gap * 1.5, 60 * s.e, 640 * s.e) - d.v) * (1 - Math.exp(-dt * 2.4));
+    // he keeps out of the way of the words
+    const w = this.words,
+      deep = w.y + w.h + 74 * s.e - d.y;
+    if (deep > 0 && d.x > w.x - 80 * s.e && d.x < w.x + w.w + 80 * s.e) d.y += Math.min(deep, 420 * s.e * dt);
     d.x += Math.cos(d.way) * d.v * dt;
     d.y += Math.sin(d.way) * d.v * dt;
     this.blow = (this.blow ?? 0) + dt;
@@ -163,7 +213,7 @@ export class Space {
     });
     const [ex, ey, er] = home;
     if (near > 0) {
-      shaded(c, ex + er * 1.9, ey - er * 1.1, er * 0.24 * near, '#fff0cf', '#cbb1c9', null);
+      shaded(c, ex - er * 1.9, ey - er * 1.25, er * 0.24 * near, '#fff0cf', '#cbb1c9', null);
       earth(c, ex, ey, er * near, s.time);
     }
     if (gone) return;

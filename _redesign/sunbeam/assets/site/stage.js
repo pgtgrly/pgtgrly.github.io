@@ -3,7 +3,7 @@
 //   stage({ places, ways })
 //
 // A place is a stop on the page: { size(s), tick(s, dt), draw(c, s), tap(x, y) }. Before it is asked for anything it is
-// told where its words leave room (`free`), where the page wants something drawn (`spots`), and how far the page has
+// told where its words are (`words`) and where they leave room (`free`), where the page wants something drawn (`spots`), and how far the page has
 // carried it up (`lift`). A way is a function (c, s, k, places) that draws what is between two of them, k from 0 to 1.
 //
 //   s.u        0 at the first place, 1 at the second, and in between on the way
@@ -64,6 +64,8 @@ export function stage({ places, ways }) {
       });
       place.tall = s.H + (s.phone ? until[i] - from[i] : 0);
       place.free = room(e);
+      const w = e.querySelector('.words').getBoundingClientRect();
+      place.words = { x: w.left, y: w.top + scrollY - from[i], w: w.width, h: w.height };
     });
   }
   // the part of the window that a stop's words leave free

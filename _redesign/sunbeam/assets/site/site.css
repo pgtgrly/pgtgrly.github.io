@@ -216,6 +216,13 @@ h1 {
   font-size: 1.12rem;
   line-height: 1.34;
 }
+.talks p {
+  text-wrap: balance;
+  padding: 0.8rem 1rem 0.85rem;
+  background: #1f0f5a;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 rgb(9 3 34 / 0.55);
+}
 .talks .when {
   margin-top: 0.3rem;
 }
@@ -255,10 +262,12 @@ h1 {
 .mind .words {
   width: min(29rem, 38vw);
   min-width: 21rem;
+  padding-left: 2rem;
+  background: #250f5c;
+  box-shadow: 0 6px 0 rgb(13 3 40 / 0.55);
 }
 .posts-here li {
   position: relative;
-  padding-left: 2.1rem;
 }
 .words .posts-here li p {
   margin: 0;
@@ -272,13 +281,10 @@ h1 {
 }
 .posts-here .spot {
   position: absolute;
-  left: 0.1rem;
+  left: -2rem; /* on the edge of the plate: that is where the nerves are plugged in */
   top: 0.18rem;
-  width: 20px;
+  width: 0;
   height: 20px;
-}
-.mind .all {
-  padding-left: 2.1rem;
 }
 .mind .aside.aside.aside {
   margin-left: 0;
@@ -290,16 +296,16 @@ h1 {
   align-items: center;
 }
 .edge .words {
-  width: min(24rem, 36vw);
+  width: min(27rem, 38vw);
   min-width: 19rem;
 }
 .ends {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: 0.5rem 1.3rem;
 }
 .ends a {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
 }
 .words .outs {
   margin-top: 0.9rem;

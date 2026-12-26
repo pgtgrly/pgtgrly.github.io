@@ -153,10 +153,10 @@ export const shades = (c, y) => {
   c.fillStyle = '#0c0824';
   for (const side of [-1, 1]) {
     c.beginPath();
-    c.roundRect(side * 0.1 - 0.085, y - 0.062, 0.17, 0.115, [0.02, 0.02, 0.06, 0.06]);
+    c.roundRect(side * 0.1 - 0.088, y - 0.075, 0.176, 0.16, [0.02, 0.02, 0.07, 0.07]);
     c.fill();
   }
-  slab(c, -0.24, y - 0.066, 0.48, 0.022, 0.01, '#0c0824');
+  slab(c, -0.24, y - 0.078, 0.48, 0.026, 0.01, '#0c0824');
   for (const side of [-1, 1])
     line(c, [[side * 0.1 - 0.04, y + 0.012], [side * 0.1 - 0.005, y - 0.03]], 0.014, '#ff8f5a');
 };

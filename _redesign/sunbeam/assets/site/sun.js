@@ -44,7 +44,11 @@ export class Sun {
     this.spots = this.ink
       .filter((_, i) => i % 2 === 0)
       .map(([x, y, way], i) => ({ x: x + Math.cos(way + 1.57) * between(i, -0.07, 0.07) * this.n, y: y + Math.sin(way + 1.57) * between(i, -0.07, 0.07) * this.n, r: between(i + 9, 0.02, 0.055) * this.n, i }));
-    this.arches = Array.from({ length: 9 }, (_, i) => ({ i, at: dice(i * 7) * 6 }));
+    // fire leaves a letter only on a side where there is nothing but gas
+    this.hearths = this.ink.flatMap(([x, y, way]) =>
+      [way + 1.57, way - 1.57].filter((side) => [0.5, 1].every((far) => this.clear(x + Math.cos(side) * this.n * far, y + Math.sin(side) * this.n * far, 0.44 + (far - 0.5) * 0.3))).map((side) => ({ x, y, way, side })),
+    );
+    this.arches = Array.from({ length: 7 }, (_, i) => ({ i, at: dice(i * 7) * 6 }));
     // where the light is, and how it got there
     const [x, y] = [this.n * 1.1, this.n * 1.62];
     this.path = [[x, y]];
@@ -53,15 +57,27 @@ export class Sun {
     this.dog = { x: x - this.n, y, from: [x - this.n, y], to: [x, y], k: 1 };
   }
 
+  // is this place at least so far from the letters? `far` is in letters' heights
+  clear(x, y, far) {
+    return this.ink.every(([a, b]) => Math.hypot(a - x, b - y) >= this.n * far);
+  }
+
   // one more bump: off in any direction, and a little more often towards where it wants to be
   bump([tx, ty]) {
     const [x, y] = this.path.at(-1),
       i = (this.bumps = (this.bumps ?? 0) + 1),
       far = Math.hypot(tx - x, ty - y),
       wish = Math.atan2(ty - y, tx - x),
-      a = wish + (dice(i * 1.31) - 0.5) * TAU * mix(1, 0.55, clamp(far / (this.n * 2))),
-      long = between(i * 2.17, 0.35, 0.95) * this.n * 0.62;
-    this.path.push([x + Math.cos(a) * long, y + Math.sin(a) * long]);
+      loose = TAU * mix(1, 0.55, clamp(far / (this.n * 2)));
+    // the letters are too dense for it: it goes round them
+    let a, long, next;
+    for (let go = 0; go < 9; go++) {
+      a = wish + (dice(i * 1.31 + go * 0.77) - 0.5) * (loose + go * 0.35);
+      long = between(i * 2.17 + go, 0.35, 0.95) * this.n * 0.62;
+      next = [x + Math.cos(a) * long, y + Math.sin(a) * long];
+      if (this.clear(...next, 0.34) && this.clear((x + next[0]) / 2, (y + next[1]) / 2, 0.24)) break;
+    }
+    this.path.push(next);
     if (this.path.length > TAIL) this.path.shift();
     const hit = this.gas.near(...this.path.at(-1));
     if (hit && this.path.length > 4) {
@@ -86,7 +102,7 @@ export class Sun {
       const [lx, ly] = this.path.at(-1),
         way = Math.atan2(ly - d.y, lx - d.x),
         far = Math.min(this.n * 1.05, Math.hypot(lx - d.x, ly - d.y) * 0.8),
-        b = this.gas.near(d.x + Math.cos(way) * far, d.y + Math.sin(way) * far);
+        b = this.gas.near(d.x + Math.cos(way) * far, d.y + Math.sin(way) * far, (q) => this.clear(q.x, q.y - this.n * 0.3, 0.62));
       Object.assign(d, { from: [d.x, d.y], to: b ? [b.x, b.y - b.r] : [lx, ly], k: 0, on: b });
       if (b) b.vy += 90;
     }
@@ -143,18 +159,17 @@ export class Sun {
     for (const a of this.arches) {
       const life = ((time * 0.16 + a.at) % 1.6) / 1.6,
         turn = Math.floor((time * 0.16 + a.at) / 1.6),
-        [x, y, way] = this.ink[Math.floor(dice(a.i * 13 + turn * 3.7) * this.ink.length)],
-        side = way + (dice(a.i + turn) > 0.5 ? 1.57 : -1.57),
+        { x, y, way, side } = this.hearths[Math.floor(dice(a.i * 13 + turn * 3.7) * this.hearths.length)],
         grow = Math.sin(clamp(life * 1.25) * Math.PI),
-        far = this.n * (0.25 + 0.42 * grow),
-        base = this.n * 0.17;
+        far = this.n * (0.2 + 0.36 * grow),
+        base = this.n * 0.2;
       if (grow < 0.05) continue;
       const foot = (k) => [x + Math.cos(side) * this.n * 0.13 + Math.cos(way) * base * k, y + Math.sin(side) * this.n * 0.13 + Math.sin(way) * base * k],
         top = (k) => [x + Math.cos(side) * far * 1.5 + Math.cos(way) * base * k * 1.7, y + Math.sin(side) * far * 1.5 + Math.sin(way) * base * k * 1.7];
       for (const [w, colour] of [
-        [0.1, '#ff8a2c'],
-        [0.055, '#ffd35a'],
-        [0.022, '#fffbe0'],
+        [0.21, '#ff8a2c'],
+        [0.135, '#ffd35a'],
+        [0.06, '#fffbe0'],
       ]) {
         c.strokeStyle = colour;
         c.lineWidth = this.n * w * (0.4 + 0.6 * grow);
@@ -183,16 +198,16 @@ export class Sun {
     for (const [i, [x, y]] of this.path.slice(-9, -1).entries()) disc(c, x, y, this.n * 0.045 * (i / 9 + 0.3), '#fffdf0');
     light(c, ...at, this.n * 0.13, s.time);
     const d = this.dog;
-    fetch(c, { x: d.x, y: d.y, size: this.n * 0.95, pose: 'leap', time: s.time, flip: d.flip, glad: true, glass: true, boots: true, turn: (d.flip ? 1 : -1) * mix(0.25, -0.2, clamp(d.k)) });
+    fetch(c, { x: d.x, y: d.y, size: this.n * 1.15, pose: 'leap', time: s.time, flip: d.flip, glad: true, glass: true, boots: true, turn: (d.flip ? 1 : -1) * mix(0.25, -0.2, clamp(d.k)) });
     c.restore();
     this.waiting(c, s);
   }
 
   // Botch has been here before. He brought a chair
   waiting(c, s) {
-    const size = s.phone ? s.W * 0.27 : Math.min(s.H * 0.27, s.W * 0.18),
-      x = s.phone ? s.W * 0.8 : s.W * 0.86,
-      y = s.phone ? s.H * 0.665 : s.H * 0.86;
+    const size = s.phone ? s.W * 0.27 : Math.min(s.H * 0.255, s.W * 0.165),
+      x = s.phone ? s.W * 0.8 : s.W * 0.89,
+      y = s.phone ? s.H * 0.665 : s.H * 0.885;
     c.save();
     c.translate(x, y + Math.sin(s.time * 0.9) * size * 0.02);
     // a big slow ball to stand on
@@ -204,16 +219,16 @@ export class Sun {
     disc(c, -size * 0.13, size * 0.5, size * 0.66, '#c93a55');
     disc(c, -size * 0.22, size * 0.42, size * 0.6, '#e2555a');
     c.restore();
-    parasol(c, size, s.time);
+    parasol(c, size, s.time, -0.2);
     chair(c, size);
     botch(c, { x: size * 0.02, y: -size * 0.12, size, time: s.time, legs: 'out', wears: shades, turn: -0.12, hands: [[-0.2, -0.1], [0.3, -0.3]], before: drink });
     c.restore();
   }
 }
 
-export function parasol(c, z, time) {
+export function parasol(c, z, time, at = -0.42) {
   c.save();
-  c.translate(-z * 0.42, 0);
+  c.translate(z * at, 0);
   c.rotate(-0.1 + Math.sin(time * 0.8) * 0.015);
   line(c, [[0, 0], [0, -z * 1.22]], z * 0.035, '#fff0cf');
   const r = z * 0.62,

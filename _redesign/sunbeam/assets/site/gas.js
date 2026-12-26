@@ -118,13 +118,13 @@ export class Gas {
     }
   }
 
-  // the ball nearest to a place, and at least `far` from it
-  near(x, y, far = 0) {
+  // the ball nearest to a place, of those that will do
+  near(x, y, will = () => true) {
     let best = null,
       d = 1e9;
     for (const b of this.balls) {
       const at = Math.hypot(b.x - x, b.y - y);
-      if (at < d && at >= far && b.r > 6 * this.scale) [best, d] = [b, at];
+      if (at < d && b.r > 6 * this.scale && will(b)) [best, d] = [b, at];
     }
     return best;
   }
