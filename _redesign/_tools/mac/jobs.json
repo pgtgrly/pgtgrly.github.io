@@ -6,12 +6,7 @@
     ],
     "again": "as it stands still"
   },
-  "shots": {
-    "autoroute": [
-      "desktop 2",
-      "desktop 4"
-    ]
-  },
+  "shots": {},
   "compare": {
     "ruins": "9dcd39e461",
     "longcount": "9dcd39e461",
@@ -28,6 +23,10 @@
     }
   },
   "visits": {},
-  "real": {},
+  "real": {
+    "again": {
+      "garden": "was blank once"
+    }
+  },
   "time": {}
 }

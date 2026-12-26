@@ -41,6 +41,10 @@ const ways = {
     while (!(await up().catch(() => false)) && Date.now() - from < 45000) await wait(100);
     const took = Date.now() - from;
     if (took >= 45000) tell('no picture after 45 seconds');
+    page.on('load', () => tell('the page started over on the way down'));
+    await page.evaluate(() =>
+      addEventListener('webglcontextlost', () => console.error('the graphics card was taken away'), true),
+    );
     await wait(2500);
     all.push(await shot(page));
     const { width, height } = page.viewportSize();
