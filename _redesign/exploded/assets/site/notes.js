@@ -45,6 +45,7 @@ export class Notes {
         return [{ el, i, g, line, ring, p }];
       }),
     );
+    this.many = document.querySelector('.talks.many');
     this.tag = document.querySelector('.tag');
     this.tagLine = make('path');
   }
@@ -70,14 +71,31 @@ export class Notes {
       s.el.style.setProperty('--second', (j < i ? 1 : j > i ? 0 : second).toFixed(3));
       s.el.classList.toggle('second', j < i || (j === i && second > 0.5));
     });
+    // a long list of talks scrolls, and a line goes only to those that can be seen
+    const list = this.many?.getBoundingClientRect(),
+      passed = (el) => {
+        if (!this.many?.contains(el)) return false;
+        const { top } = el.getBoundingClientRect();
+        return top < list.top - 4 || top > list.bottom - 30;
+      };
+    if (this.many) {
+      const { scrollTop, clientHeight, scrollHeight } = this.many;
+      this.many.classList.toggle('more', scrollTop + clientHeight < scrollHeight - 8);
+    }
     for (const { el, i: stop, g, line, ring, p } of notes) {
       const on = gone ? 0 : stops[stop].on * (1 - w.picked),
-        shown = on >= 0.02 && (!tall || el.classList.contains('a'));
+        shown = on >= 0.02 && (!tall || el.classList.contains('a')) && !passed(el);
       g.style.opacity = on;
       g.style.display = shown ? '' : 'none';
       if (!shown) continue;
-      const [px, py] = this.spot(p);
-      line.setAttribute('d', wire(tall ? el.getBoundingClientRect() : wordsBox(el), px, py, tall));
+      const [px, py] = this.spot(p),
+        box = tall ? el.getBoundingClientRect() : wordsBox(el);
+      // no line where the part lies behind the words themselves
+      if (px > box.left - 14 && px < box.right && py > box.top && py < box.bottom) {
+        g.style.display = 'none';
+        continue;
+      }
+      line.setAttribute('d', wire(box, px, py, tall));
       ring.setAttribute('cx', px);
       ring.setAttribute('cy', py);
     }

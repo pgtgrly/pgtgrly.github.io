@@ -24,7 +24,7 @@ layout: null
   </section>
   <section class="act" data-act="train" aria-labelledby="h-t">
     <div class="note a" data-to="mainspring"><h2 id="h-t">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
-    {% assign wheels = "center,third,fourth,escape,fork,balance" | split: "," %}<div class="talks{% if t.talks.size > 3 %} many{% endif %}">{% for k in t.talks limit: 6 %}<div class="note" data-to="{{ wheels[forloop.index0] }}"><p><a href="{{ k.url }}">{{ k.short }}</a><br>{{ k.event }}</p></div>{% endfor %}</div>
+    {% assign wheels = "center,third,fourth,escape,fork,balance" | split: "," %}<div class="talks{% if t.talks.size > 3 %} many{% endif %}">{% for k in t.talks %}{% assign wheel = wheels[forloop.index0] %}<div class="note"{% if wheel %} data-to="{{ wheel }}"{% endif %}><p><a href="{{ k.url }}">{{ k.short }}</a><br>{{ k.event }}</p></div>{% endfor %}</div>
   </section>
   <section class="act" data-act="beat" aria-labelledby="h-b">
     <div class="note a" data-to="balance"><h2 id="h-b">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><br>{{ q.date | date: "%B %Y" }}</li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
