@@ -115,7 +115,11 @@ function lines(passing) {
     if (!ids.has(e)) ids.set(e, ids.size);
     range.selectNodeContents(t);
     const lean = turned(e) ? leans(t) : [];
-    for (const q of range.getClientRects()) {
+    // a large first letter with a colour and a ground of its own
+    const initial = getComputedStyle(e, '::first-letter').color !== s.color && e.textContent.trim().startsWith(t.data.trim());
+    // `data-beside`: the next thing in a row, which may run off the screen
+    const beside = !!e.closest('[data-beside]');
+    for (const [i, q] of [...range.getClientRects()].entries()) {
       const [left, right] = [Math.max(q.left, strip[0]), Math.min(q.right, strip[1])];
       if (right - left < 3 || q.bottom < box[1] + 2 || q.top > box[3] - 2 || left >= box[2] || right <= box[0])
         continue;
@@ -131,8 +135,10 @@ function lines(passing) {
         shows,
         sliver: Math.min(q.bottom, box[3]) - Math.max(q.top, box[1]) < q.height * 0.6, // the edge of the screen runs through it
         large: px >= 24 || (px >= 18.5 && +s.fontWeight >= 700),
+        beside,
         // drawn in some other way than in one colour, or the scene has the same words in paint right under them
         painted:
+          (initial && !i) ||
           blends ||
           s.webkitBackgroundClip === 'text' ||
           parseFloat(s.webkitTextStrokeWidth) > 1 || // letters with a line round them
@@ -147,12 +153,14 @@ function lines(passing) {
   return out;
 }
 
-function cutOff({ at, box, says }) {
+function cutOff({ at, box, says, beside }) {
+  if (beside) return [];
   const over = Math.max(at[2] - box[2], box[0] - at[0]);
   return over > 2 ? [`“${says}” is cut off by ${Math.round(over)} px`] : [];
 }
 
 function covers(a, b) {
+  if (a.beside || b.beside) return false;
   if (a.id === b.id || a.inside.includes(b.id) || b.inside.includes(a.id)) return false;
   // a line's box is taller than its letters: count the part where the letters are, in the middle of what they share
   const from = Math.max(a.at[0], b.at[0]),

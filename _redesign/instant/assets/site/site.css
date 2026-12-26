@@ -281,6 +281,10 @@
 }
 .front .top a {
   color: var(--ink);
+  text-shadow:
+    0 0 0.25em #04070a,
+    0 0 0.7em #04070a,
+    0 0 1.4em #04070a;
   display: inline-block;
   padding: 0.7rem 0;
   font-size: 1rem;

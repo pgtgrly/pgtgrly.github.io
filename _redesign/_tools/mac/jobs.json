@@ -3,6 +3,9 @@
   "shots": {
     "halflight": [
       "phone 2"
+    ],
+    "glass": [
+      "small phone 4"
     ]
   },
   "check": {
@@ -18,7 +21,8 @@
       "truck": "every stop",
       "greetings": "the menu on a phone",
       "caustic": "glow",
-      "foxtrot": "a second look"
+      "foxtrot": "a second look",
+      "goldleaf": "the first letter"
     }
   },
   "time": {}

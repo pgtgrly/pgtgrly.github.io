@@ -592,6 +592,18 @@ body {
   padding: 0.4rem 1.3rem 0.3rem;
   background: rgb(12 14 30 / 0.94);
 }
+/* a low phone: the open pane fills it down to the foot */
+@media (max-height: 700px) and (max-aspect-ratio: 9/10) {
+  .near .back {
+    left: 0.7rem;
+    top: 0.6rem;
+    bottom: auto;
+    transform: none;
+    font-size: 1rem;
+    min-height: 2.5rem;
+    padding: 0.3rem 0.9rem 0.2rem;
+  }
+}
 @media (max-width: 78rem) and (min-width: 52.01rem) {
   .bench {
     flex-wrap: wrap;

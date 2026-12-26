@@ -172,6 +172,9 @@
   text-underline-offset: 0.2em;
   margin-right: 0.8em;
   cursor: pointer;
+  text-shadow:
+    0 0 0.3em var(--bg),
+    0 0 0.8em var(--bg);
 }
 .note a + button {
   margin-left: 1em;

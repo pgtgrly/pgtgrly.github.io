@@ -252,7 +252,14 @@ html:not(.lit) .tools {
     display: none;
   }
   .lit .print[data-print='studio'] h2 {
-    font-size: 1.5em;
+    font-size: 1.4em;
+  }
+  .lit .print[data-print='studio'] h3 {
+    margin-top: 0.45em;
+    font-size: 1.25em;
+  }
+  .lit .print[data-print='studio'] > * + * {
+    margin-top: 0.4em;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {

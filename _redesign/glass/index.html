@@ -15,19 +15,19 @@ layout: null
 <canvas class="light" aria-hidden="true"></canvas>
 <header class="crown"><h1><span>Pranav</span> <span>Garg</span></h1></header>
 <main id="slabs" tabindex="-1">
-  <section class="slab" data-k="about"><h2><button type="button">Hello</button></h2><div class="text"><p class="big">{{ t.bio }}</p></div></section>
-  <section class="slab" data-k="work"><h2><button type="button">Day job</button></h2>
+  <section class="slab" data-k="about"><h2 data-beside><button type="button">Hello</button></h2><div class="text"><p class="big">{{ t.bio }}</p></div></section>
+  <section class="slab" data-k="work"><h2 data-beside><button type="button">Day job</button></h2>
     <div class="text"><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p>
       <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div></section>
-  <section class="slab wide" data-k="studio"><h2><button type="button">{{ t.studio.name }}</button></h2>
+  <section class="slab wide" data-k="studio"><h2 data-beside><button type="button">{{ t.studio.name }}</button></h2>
     <div class="text"><p class="flat" aria-hidden="true"><img src="/assets/site/studio-mark.svg" alt="" width="120" height="120" loading="lazy">{% if game_later %}{% assign letters = game_later | split: "" %}<span data-featured>{% for c in letters %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</span>{% endif %}</p><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a><button type="button" class="fuse" data-fuse hidden>Light the fuse</button></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>
-  <section class="slab" data-k="posts"><h2><button type="button">Writing</button></h2>
+  <section class="slab" data-k="posts"><h2 data-beside><button type="button">Writing</button></h2>
     <div class="text"><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
       <p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div></section>
-  <section class="slab" data-k="links"><h2><button type="button">Links</button></h2>
+  <section class="slab" data-k="links"><h2 data-beside><button type="button">Links</button></h2>
     <div class="text"><ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></li><li><a href="/blog/">{{ site.data.things.say.blog }}</a></li></ul></div></section>
 </main>
 <div class="bench" hidden>
