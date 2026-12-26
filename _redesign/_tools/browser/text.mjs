@@ -6,6 +6,7 @@ const FAINT_LARGE = 3; // the same for text over 24 px, or 18.5 px and bold
 
 // Runs in the page: one entry for every line of text in view. `passing`: the page is on its way down, and words
 // that are just going under a bar that stays where it is will come out again. Not when they stay where they are too.
+// A bar with `data-over` is made for that: on every screen the page runs on under it.
 function lines(passing) {
   const W = innerWidth,
     H = innerHeight,
@@ -58,7 +59,7 @@ function lines(passing) {
     !stays(e) &&
     ys.some((y) => {
       const a = stays(document.elementFromPoint(x, y));
-      return a && !a.contains(e);
+      return a && !a.contains(e) && (passing || a.matches('[data-over]'));
     });
   // Words on something that leans: the box round a line of them is much taller than the line. For each line, the middle of
   // its first letter and of its last one, and how tall a letter's box is.
@@ -94,7 +95,8 @@ function lines(passing) {
   const ids = new Map();
   for (let t; (t = texts.nextNode()); ) {
     const e = t.parentElement;
-    if (!t.data.trim() || e.closest('script, style, noscript, template, svg, .skip, .vh, dialog:not([open])'))
+    // a hidden `pre` is a drawing made of letters, not words
+    if (!t.data.trim() || e.closest('script, style, noscript, template, svg, .skip, .vh, dialog:not([open]), [aria-hidden="true"] pre'))
       continue;
     if (!e.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) continue;
     const { shows, box, strip, blends } = around(e);
@@ -110,7 +112,7 @@ function lines(passing) {
       const [left, right] = [Math.max(q.left, strip[0]), Math.min(q.right, strip[1])];
       if (right - left < 3 || q.bottom < box[1] + 2 || q.top > box[3] - 2 || left >= box[2] || right <= box[0])
         continue;
-      if (passing && under(e, (left + right) / 2, [q.top + 1, (q.top + q.bottom) / 2, q.bottom - 1])) continue;
+      if (under(e, (left + right) / 2, [q.top + 1, (q.top + q.bottom) / 2, q.bottom - 1])) continue;
       out.push({
         id: ids.get(e),
         says: t.data.trim().replace(/\s+/g, ' ').slice(0, 40),
@@ -174,7 +176,7 @@ function buried(passing) {
         .elementFromPoint(r.left + r.width * along, r.top + r.height / 2)
         ?.closest('a[href], button');
       if (!top || top === e || top.contains(e) || e.contains(top)) continue;
-      if (passing && stays(top) && !stays(e)) continue;
+      if (stays(top) && !stays(e) && (passing || stays(top).matches('[data-over]'))) continue;
       out.push(`“${says(top)}” covers part of “${says(e)}”`);
       break;
     }

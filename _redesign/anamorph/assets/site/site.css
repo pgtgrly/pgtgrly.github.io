@@ -661,7 +661,7 @@ html:not(.js) .shop h2 {
   .top,
   .tall .top {
     padding-inline: 0.7rem;
-    font-size: min(0.82rem, 3.4vw);
+    font-size: min(0.86rem, 3.5vw);
     column-gap: min(0.3rem, 1vw);
   }
 }

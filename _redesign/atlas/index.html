@@ -66,7 +66,7 @@ layout: null
 </main>
 </div>
 </div>
-<div class="rule js-only" role="group" aria-label="Tools for the map">
+<div class="rule js-only" data-over role="group" aria-label="Tools for the map">
   <form class="ask"><label for="q">Type a word</label><input id="q" name="q" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="mango" aria-describedby="say"><button type="submit">Raise it</button><button type="button" data-do="surprise">Surprise me</button></form>
   <div class="gear"><button type="button" data-do="rain" aria-pressed="false">Rain</button><label>Sun <input type="range" data-turn="sun" min="-180" max="180" step="5" value="0" aria-label="Where the sun stands"></label><label>Sea <input type="range" data-turn="sea" min="-100" max="100" step="2" value="0" aria-label="Sea level"></label><button type="button" data-do="whole" aria-expanded="false" aria-controls="index">Whole map</button><button type="button" data-do="sound" aria-pressed="false">Sound</button></div>
   <p id="say" role="status"></p>

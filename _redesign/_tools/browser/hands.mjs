@@ -106,9 +106,14 @@ const shownApps = () =>
 
 // Steps through the apps with the page's own arrow. Each one must come into view, alone, within a few seconds.
 export async function apps(page, fault) {
-  const names = await page.evaluate(() =>
-    [...document.querySelectorAll('.app h3')].map((h) => h.textContent.trim()),
-  );
+  const all = () => page.evaluate(() => [...document.querySelectorAll('.app h3')].map((h) => h.textContent.trim()));
+  // some worlds put their words together letter by letter: wait until they say the same twice
+  let names = await all();
+  for (let t = 0, was; t < 20 && was !== names.join(); t++) {
+    was = names.join();
+    await page.waitForTimeout(400);
+    names = await all();
+  }
   if (!names.length) return fault('apps', 'the studio shows no apps');
   if (names.length < 2) return;
   const arrow = page.locator('.apps-nav [data-step="1"]').first();

@@ -1,5 +1,9 @@
 {
   "visits": {},
-  "check": {},
+  "check": {
+    "again": {
+      "ascii": "drawings are not words"
+    }
+  },
   "time": {}
 }

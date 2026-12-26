@@ -268,6 +268,7 @@ html:not(.js) .words {
 }
 html:not(.js) .name {
   height: auto;
+  padding-top: 7rem; /* the big name starts well under the menu */
 }
 html:not(.js) .name .words {
   margin: 0;
@@ -377,6 +378,10 @@ html:not(.js) .inner {
 }
 .inner .nav a {
   color: #cdf3f5;
+  text-shadow:
+    0 0 0.8rem #000,
+    0 0 0.3rem #000,
+    0 0 0.1rem #000;
 }
 .inner .mast-in {
   margin-top: auto;

@@ -35,7 +35,8 @@ const rounds = {
     await visit(b, held(many, name), { size }, fault, async (page) => {
       if (!(await ready(page))) fault('start', 'with long lists the world did not start within two minutes');
       await stops(page, async (u) => {
-        for (const [kind, what] of await read(page, { only: LAYOUT }))
+        // a phone's bar at the foot covers what is still on its way up
+        for (const [kind, what] of await read(page, { only: LAYOUT, passing: size === 'phone' }))
           fault(kind, what, `long lists, ${size}, stop ${u + 1}`);
       });
     });
@@ -85,8 +86,9 @@ const rounds = {
       (kind, what) => fault(kind, what, words),
       async (page) => {
         if (!(await ready(page))) return fault('start', 'the world did not start within two minutes', words);
-        await buttons(page, (kind, what) => fault(kind, what, words));
+        // the apps first: a button can leave the page somewhere else
         if (words !== 'without apps') await apps(page, (kind, what) => fault(kind, what, words));
+        await buttons(page, (kind, what) => fault(kind, what, words));
       },
     );
   },
