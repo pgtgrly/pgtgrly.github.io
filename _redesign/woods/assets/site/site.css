@@ -223,9 +223,10 @@ html {
 }
 .rings a:focus-visible {
   outline: none;
+  color: #fff;
 }
 .rings a:focus-visible text {
-  fill: #fff;
+  fill: currentColor;
   stroke: #241104;
   stroke-width: 0.28em;
   paint-order: stroke;
@@ -387,7 +388,7 @@ html {
   }
   .tools::before {
     inset: -2.4rem 0 0;
-    background: linear-gradient(#0c0a0500, #0c0a05bb);
+    background: linear-gradient(#0c0a0500, #0c0a05d0 62%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -420,8 +421,8 @@ html:not(.deep) .page {
   display: grid;
   align-content: end;
   background:
-    radial-gradient(60% 50% at 30% 0, #e9d8a066, #0000),
-    linear-gradient(#5d6a45, #37401f 34%, #3c2413 62%, #1a1710);
+    radial-gradient(60% 50% at 30% 0, #e9d8a02e, #0000),
+    linear-gradient(#4c5838, #37401f 34%, #3c2413 62%, #1a1710);
 }
 html:not(.deep) .page h1 {
   font-size: clamp(4.4rem, 19vw, 17rem);
