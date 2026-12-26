@@ -3,14 +3,15 @@
 //
 //   node sheets.mjs '{"how": "real", "names": ["cola"], "out": "/…/real", "sites": [{"says": "now", "url": "http://…"}]}'
 //
-// real: comes in through the front page, waits like a person and turns the wheel. held: every stop, held still, so that two versions
-// can be laid side by side; one row for each site. What goes wrong on the way is said on a line that starts with ✗.
+// real: comes in through the front page, waits like a person (the first picture is what it sees meanwhile) and turns the wheel.
+// held: every stop, held still, so that two versions can be laid side by side; one row for each site. What goes wrong on the way is
+// said on a line that starts with ✗.
 import process from 'node:process';
 import { writeFileSync } from 'node:fs';
 import { browser, held, ready, SIZES, stops, UP, visit } from '../browser/open.mjs';
 
 const job = JSON.parse(process.argv[2]);
-const VIEWS = 8, // pictures on the way down a page
+const VIEWS = 7, // pictures on the way down a page, after the one of the page while it still loads
   COLUMNS = { desktop: 4, phone: 8 },
   WIDE = { desktop: 480, phone: 240 };
 
@@ -34,6 +35,7 @@ const ways = {
     const all = [],
       up = () => page.evaluate((s) => new RegExp(s).test(document.documentElement.className), UP.source);
     const from = Date.now();
+    all.push(await shot(page));
     while (!(await up().catch(() => false)) && Date.now() - from < 45000) await wait(100);
     const took = Date.now() - from;
     if (took >= 45000) tell('no picture after 45 seconds');
