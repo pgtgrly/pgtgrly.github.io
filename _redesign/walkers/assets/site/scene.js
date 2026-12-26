@@ -979,7 +979,7 @@ $('[data-forget]').onclick = () => {
   ask(NAME.map((l, i) => ({ id: 'n' + i, letter: l, seed: seed(), keen: 3, most: 160, anew: true })));
   $('[data-note]').textContent = 'They have forgotten everything. They start again from nothing.';
 };
-$('[data-light]').onclick = () => {
+$('[data-light]')?.addEventListener('click', () => {
   if (still) {
     if (burst.t < 0) {
       bang();
@@ -990,7 +990,7 @@ $('[data-light]').onclick = () => {
     return;
   }
   if (burst.t < 0 && burst.fuse < 0) burst.fuse = 0;
-};
+});
 const HOW = {
   step: {
     bump: 0.055,

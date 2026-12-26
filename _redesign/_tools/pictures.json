@@ -5,7 +5,7 @@
   "colony": { "warm": 90 },
   "culture": { "warm": 160 },
   "exhibit": { "warm": 90 },
-  "garden": { "warm": 2400 },
+  "garden": { "still": true },
   "goldleaf": { "warm": 150 },
   "instant": { "warm": 160 },
   "kitchen": { "warm": 240 },

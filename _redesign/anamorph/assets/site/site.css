@@ -481,12 +481,12 @@ li a {
 .tall .top {
   gap: 0 0.3rem;
   padding: 0.5rem 1rem;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   white-space: nowrap;
 }
 .tall .top a,
 .tall .top button {
-  padding: 0.34rem 0.48rem;
+  padding: 0.34rem 0.42rem;
 }
 .tall .back {
   bottom: 1.1rem;

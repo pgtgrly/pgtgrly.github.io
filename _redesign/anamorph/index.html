@@ -15,17 +15,17 @@ layout: null
 <div class="hung" aria-hidden="true">{% include hung.html %}</div>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
 <main>
-<header class="stop" id="name"><div class="copy">
+<header class="stop" id="name"><div class="copy" data-painted>
   <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{{ t.name | replace: " ", "<br>" }}</span></h1>
   <p class="bio">{{ t.bio }}</p>
   <p class="how moves aside">Hundreds of ladders, spoons and fish, each on a thread. Drag to walk round them, or tap one to cut it down.</p>
 </div></header>
-<section class="stop" id="work" aria-labelledby="h-work"><div class="copy"><div>
+<section class="stop" id="work" aria-labelledby="h-work"><div class="copy" data-painted><div>
   <h2 id="h-work">{{ t.project }}</h2>
   <p>{{ t.job }}</p>
   <p>{{ t.talking }}</p>
 </div></div></section>
-<section class="stop" id="studio" aria-labelledby="h-studio"><div class="copy">
+<section class="stop" id="studio" aria-labelledby="h-studio"><div class="copy" data-painted>
   <div class="shop"><h2 id="h-studio">{{ s.name }}</h2>
     <p class="lede">{{ s.line | join: " <br>" }}</p>
     <p>{{ s.about }} {{ cast_line }}</p>
@@ -36,16 +36,16 @@ layout: null
       {% if game.text %}    <p>{{ game.text }}</p>
 {% endif %}
       <p>{{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}</div></section>
-<section class="stop" id="talks" aria-labelledby="h-talks"><div class="copy"><div>
+<section class="stop" id="talks" aria-labelledby="h-talks"><div class="copy" data-painted><div>
   <h2 id="h-talks">Talks</h2>
   <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
 </div></div></section>
-<section class="stop" id="blog" aria-labelledby="h-blog"><div class="copy"><div>
+<section class="stop" id="blog" aria-labelledby="h-blog"><div class="copy" data-painted><div>
   <h2 id="h-blog">{{ t.say.blog }}</h2>
   <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
   <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p>
 </div></div></section>
-<section class="stop" id="links" aria-labelledby="h-links"><div class="copy"><div>
+<section class="stop" id="links" aria-labelledby="h-links"><div class="copy" data-painted><div>
   <h2 id="h-links">Find me</h2>
   <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
   <p class="moves aside look">From here it’s a tangle. The sun still sees the name.</p></div>

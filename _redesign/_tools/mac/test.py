@@ -207,7 +207,8 @@ def jobs():
         elif kind == "shots":
             of = {n: f"{tree(n)} {asked[kind][n]}" for n in known(asked[kind])}
         else:
-            of = {n: f"{tree(n)} {shared} {asked[kind].get('again', '')}" for n in (known(asked[kind].get("only", [])) or worlds)}
+            again = asked[kind].get("again", {})  # world -> a word: a new word has it tested again
+            of = {n: f"{tree(n)} {shared} {again.get(n, '')}" for n in worlds}
         for name, state in of.items():
             if done.get(f"{kind} {name}") != state:
                 todo.append((kind, name, state))

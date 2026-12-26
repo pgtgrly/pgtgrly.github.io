@@ -18,8 +18,12 @@ async function small(page) {
   }
 }
 
-for (const { name, to, warm = 60, style = '', js } of job.worlds) {
-  const context = await b.newContext({ viewport: { width: 1200, height: 630 }, timezoneId: 'Asia/Kolkata' });
+for (const { name, to, warm = 60, style = '', js, still } of job.worlds) {
+  const context = await b.newContext({
+    viewport: { width: 1200, height: 630 },
+    timezoneId: 'Asia/Kolkata',
+    reducedMotion: still ? 'reduce' : 'no-preference',
+  });
   const page = await context.newPage();
   await page.goto(held(job.base, name, 0, warm), { timeout: 90000 });
   const ok = await ready(page, 300000);

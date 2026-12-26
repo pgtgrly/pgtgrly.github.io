@@ -60,7 +60,7 @@ export function bomb(section, spelt) {
     lay(p) {
       const b = p.box('.spot');
       B = [b[0] + b[2] / 2, b[1] + b[3] / 2, Math.min(b[2], b[3]) / 2];
-      tiles = p.box('.tiles');
+      tiles = spelt.length ? p.box('.tiles') : [0, 0, 0, 0]; // no apps, no tiles
     },
     draw(x, p) {
       x.fillStyle = BG;

@@ -526,7 +526,7 @@ if (!world.band) {
     },
     { passive: true },
   );
-  document.querySelector('[data-light]').addEventListener('click', () => {
+  document.querySelector('[data-light]')?.addEventListener('click', () => {
     world.display?.light();
     if (world.still) world.run(140);
   });

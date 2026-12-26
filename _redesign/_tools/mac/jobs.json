@@ -1,14 +1,19 @@
 {
   "made": {
     "icon": [],
-    "picture": ["garden"],
-    "again": "after the raking"
+    "picture": [
+      "garden"
+    ],
+    "again": "as it stands still"
   },
   "shots": {
-    "abyss": ["small phone 3", "phone 3"],
-    "anamorph": ["desktop 1", "desktop 3", "phone 1"],
-    "ascii": ["desktop 4", "phone 4"],
-    "air": ["small phone 3", "small phone 5"]
+    "anamorph": [
+      "phone 1",
+      "small phone 1"
+    ],
+    "ascii": [
+      "desktop 1"
+    ]
   },
   "compare": {
     "ruins": "9dcd39e461",
@@ -20,7 +25,11 @@
     "abyss": "9dcd39e461",
     "fossil": "9dcd39e461"
   },
-  "check": {},
+  "check": {
+    "again": {
+      "ascii": "from the top"
+    }
+  },
   "visits": {},
   "real": {},
   "time": {}

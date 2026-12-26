@@ -861,7 +861,7 @@ $$('[data-tool]').forEach((b) => {
     $$('[data-tool]').forEach((o) => o.setAttribute('aria-pressed', o === b));
   };
 });
-$('[data-light]').onclick = () => {
+$('[data-light]')?.addEventListener('click', () => {
   const a = actor;
   if (now !== 1 || a.bang >= 0) return;
   if (still) {
@@ -875,7 +875,7 @@ $('[data-light]').onclick = () => {
     return;
   }
   if (a.fuse < 0) a.fuse = 0;
-};
+});
 $('[data-all]').onclick = (e) => {
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
   e.currentTarget.setAttribute('aria-pressed', on);

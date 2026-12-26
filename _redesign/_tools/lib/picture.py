@@ -5,7 +5,7 @@
 
 It is the first screen, 1200 by 630. The old picture is replaced; git still has it. If a world needs more time before it
 looks its best, say so in _tools/pictures.json: "warm" is how many frames to let it run first, "style" and "js" are
-little changes for the picture alone. Then look at og_alt in the world's look.yml: does it still describe the picture?
+little changes for the picture alone, "still" takes it as somebody sees it who asked for less movement. Then look at og_alt in the world's look.yml: does it still describe the picture?
 """
 import json
 
