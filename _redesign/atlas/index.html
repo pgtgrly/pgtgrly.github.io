@@ -52,7 +52,7 @@ layout: null
   <section class="work" aria-labelledby="h-work">
     <div class="note" data-at="work"><h2 id="h-work">By day</h2>
       <p class="big">{{ t.job }} {{ t.talking }}</p>{% if t.talks.size > 3 %}{% comment %} the map has room for three towns {% endcomment %}
-      <p>Before that: {% for k in t.talks offset: 3 %}<a href="{{ k.url }}">{{ k.short }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}.</p>{% endif %}</div>
+      <p class="aside">Before that: {% for k in t.talks offset: 3 %}<a href="{{ k.url }}">{{ k.short }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}.</p>{% endif %}</div>
     <ul>{% for k in t.talks limit: 3 %}<li class="town" data-at="talk{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
   </section>
   <section class="written" aria-labelledby="h-posts">
