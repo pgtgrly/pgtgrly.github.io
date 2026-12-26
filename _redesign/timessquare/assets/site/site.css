@@ -420,7 +420,7 @@ html:not(.lit) .hint {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 30px;
+    --exits-top: 39px;
     --exits-side: 12px;
   }
 }
