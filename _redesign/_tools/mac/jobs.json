@@ -1,12 +1,6 @@
 {
   "visits": {},
-  "shots": {
-    "sunbeam": [
-      "desktop 1",
-      "pace desktop",
-      "pace phone"
-    ]
-  },
+  "shots": {},
   "check": {
     "again": {
       "ascii": "drawings are not words",
@@ -23,6 +17,5 @@
       "foxtrot": "a second look",
       "goldleaf": "the first letter"
     }
-  },
-  "time": {}
+  }
 }
