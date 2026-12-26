@@ -89,7 +89,7 @@ body {
 }
 
 /* ---- the words ---- */
-h1 {
+.front h1 {
   font: var(--head-w) clamp(3rem, 11vw, 9rem) / 1 var(--head);
 }
 .words h2 {
@@ -167,14 +167,14 @@ h1 {
   text-decoration-color: transparent;
 }
 /* the name is in the picture: here it is for people who listen to the page */
-.lit h1 {
+.lit .front h1 {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
 }
-.js:not(.lit) h1 {
+.js:not(.lit) .front h1 {
   visibility: hidden; /* name-first.html shows it until then */
 }
 .sun .words {
@@ -335,7 +335,7 @@ html:not(.js) .words {
   background: none;
   box-shadow: none;
 }
-html:not(.js) h1 {
+html:not(.js) .front h1 {
   margin-top: 1.4rem;
 }
 html:not(.js) .aside {
@@ -367,6 +367,7 @@ html:not(.lit) :is([data-bang], [data-throw]) {
     padding-top: 2.7rem; /* under the small links */
     justify-content: space-between;
     gap: 0.6rem;
+    font-size: min(1rem, 4.1vw);
   }
   .sun .words {
     left: 0.9rem;
@@ -485,4 +486,53 @@ html:not(.lit) :is([data-bang], [data-throw]) {
 :root {
   --exits-top: 0.55rem;
   --exits-side: max(var(--gutter), env(safe-area-inset-right));
+}
+
+/* ---- the blog, the posts and the lost page: a strip of the picture on top, and room to read ---- */
+.inner {
+  --band: clamp(15rem, 46svh, 27rem);
+}
+.inner.lost {
+  --band: 74svh;
+}
+.strip {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--band);
+  background: #170a3a;
+  touch-action: pan-y;
+}
+.inner .nav {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  padding-block: 0.7rem;
+  background: var(--bg);
+}
+.inner .nav a {
+  font-weight: 800;
+}
+.inner .mast {
+  padding-top: var(--band);
+}
+.inner :is(.nav, .mast-in, .sheet) {
+  padding-inline: max(var(--gutter), (100% - 62rem) / 2);
+}
+.inner .mast-in {
+  padding-block: 1.6rem 0.4rem;
+}
+.inner h1 {
+  letter-spacing: -0.012em;
+  line-height: 1.12;
+  max-width: 24ch;
+}
+.inner .meta {
+  color: #ffd9a8;
+}
+.inner .sheet a {
+  font-weight: 800;
+}
+.inner .prose a {
+  font-weight: 500;
 }

@@ -11,7 +11,7 @@ import { light, trail } from './light.js';
 import { puffs, rocket } from './rocket.js';
 import { fetch } from './fetch.js';
 import { NEAREST } from './edge.js';
-import { EDGE, HOT, SPACE } from './colours.js';
+import { EDGE, HOT, PAGE, SPACE } from './colours.js';
 
 const WALK = walkOut();
 const grow = (a, b, k) => a * (b / a) ** clamp(k); // the same share bigger with every step
@@ -65,7 +65,7 @@ function outOfTheSun(c, s, k, { sun, space }) {
     c.clip();
     c.translate(x, y);
     c.scale(z, z);
-    c.fillStyle = '#2b0b42';
+    c.fillStyle = PAGE;
     c.fillRect(-BIG * 0.31, -BIG * 0.31, BIG * 0.62, BIG * 0.62);
     sun.heat(c, s.time);
     if (z > 0.2) sun.gas.draw(c, s.time, s.sharp);

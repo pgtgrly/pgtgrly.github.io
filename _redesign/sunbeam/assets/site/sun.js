@@ -3,6 +3,7 @@ import { TAU, between, clamp, dice, disc, line, mix, thin } from './draw.js';
 import { write } from './letters.js';
 import { Gas, inkOf } from './gas.js';
 import { light, trail } from './light.js';
+import { PAGE } from './colours.js';
 import { botch, shades } from './botch.js';
 import { fetch } from './fetch.js';
 
@@ -20,7 +21,6 @@ const HEAT = [
   [0.55, '#ffa434'],
   [0.4, '#ffd257'],
 ];
-const DARK = '#2b0b42';
 const BUMP = 0.16; // seconds from one bump to the next
 const TAIL = 34; // bumps that can still be seen
 
@@ -50,7 +50,7 @@ export class Sun {
     );
     this.arches = Array.from({ length: 7 }, (_, i) => ({ i, at: dice(i * 7) * 6 }));
     // where the light is, and how it got there
-    const [x, y] = [this.n * 1.1, this.n * 1.62];
+    const [x, y] = [this.n * (s.phone ? 0.6 : 1.1), this.n * 1.72];
     this.path = [[x, y]];
     this.wait = 0;
     for (let i = 0; i < TAIL; i++) this.bump([x, y]);
@@ -90,7 +90,10 @@ export class Sun {
     const p = s.pointer && [s.pointer[0] - this.x, s.pointer[1] - this.y];
     this.gas.tick(dt, s.time, p);
     this.wait += dt;
-    const roam = [Math.sin(s.time * 0.23) * this.n * 2.6, this.n * 1.75 + Math.sin(s.time * 0.37) * this.n * 0.3];
+    // left alone, it wanders under the name, between the words and Botch
+    const { words: w } = this,
+      [lo, hi] = s.phone ? [-this.n * 2.3, this.n * 1.9] : [w.x + w.w + this.n * 0.5 - this.x, s.W * 0.75 - this.x],
+      roam = [mix(lo, hi, 0.5 - 0.5 * Math.cos(s.time * 0.23 + 1)), this.n * 1.75 + Math.sin(s.time * 0.37) * this.n * 0.3];
     while (this.wait > BUMP) {
       this.wait -= BUMP;
       this.bump(p ?? roam);
@@ -102,7 +105,7 @@ export class Sun {
       const [lx, ly] = this.path.at(-1),
         way = Math.atan2(ly - d.y, lx - d.x),
         far = Math.min(this.n * 1.05, Math.hypot(lx - d.x, ly - d.y) * 0.8),
-        b = this.gas.near(d.x + Math.cos(way) * far, d.y + Math.sin(way) * far, (q) => this.clear(q.x, q.y - this.n * 0.3, 0.62));
+        b = this.gas.near(d.x + Math.cos(way) * far, d.y + Math.sin(way) * far, (q) => this.clear(q.x, q.y - this.n * 0.3, 0.62) && (s.phone || p || q.x > lo - this.n * 0.2));
       Object.assign(d, { from: [d.x, d.y], to: b ? [b.x, b.y - b.r] : [lx, ly], k: 0, on: b });
       if (b) b.vy += 90;
     }
@@ -182,7 +185,7 @@ export class Sun {
   }
 
   draw(c, s) {
-    c.fillStyle = DARK;
+    c.fillStyle = PAGE;
     c.fillRect(0, 0, s.W, s.H);
     c.save();
     c.translate(this.x, this.y);

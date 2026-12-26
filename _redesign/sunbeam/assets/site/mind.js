@@ -37,7 +37,7 @@ export class Mind {
   size(s) {
     const f = this.free,
       e = s.e * (s.phone ? 1.05 : 1),
-      n = s.phone ? 9 : 13,
+      n = s.many ?? (s.phone ? 9 : 13),
       small = s.phone ? 0.66 : 1;
     this.e = e;
     // cells keep their distance from each other, from the page's edge and from Botch's desk

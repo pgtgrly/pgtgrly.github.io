@@ -1,6 +1,8 @@
 // Every colour in the picture, by the place it belongs to. The words have theirs in site.css.
 export const HOT = ['#fffdf0', '#fff0b0', '#ffd45e', '#ffab36', '#ff7a2f', '#f04a3a', '#c92a4d', '#951d59', '#62165a', '#3c1050', '#260b3f']; // the Sun, from its middle outwards
 
+export const PAGE = '#2b0b42'; // what is behind everything: --bg in site.css, and theme_color in look.yml
+
 export const BOTCH = {
   shell: '#ff8a34',
   shade: '#e2552f',
