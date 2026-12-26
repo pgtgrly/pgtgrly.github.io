@@ -145,9 +145,11 @@ def tools():
     if not os.path.exists(f"{TOOLS}/node_modules/playwright"):
         say("Fetching Playwright.")
         must(run(["npm", "install", "--no-audit", "--no-fund", "--no-package-lock", "--silent"], cwd=TOOLS, limit=900), "Playwright could not be fetched.")
-    if not os.path.isdir(os.environ["PLAYWRIGHT_BROWSERS_PATH"]):
+    there = f"{TOP}/tools/browser-is-there"  # written last, so that half a browser is fetched again
+    if not os.path.exists(there):
         say("Fetching a browser for the tests, about 150 MB.")
         must(run(["npx", "--no-install", "playwright", "install", "chromium"], cwd=TOOLS, limit=1800), "The browser could not be fetched.")
+        open(there, "w").close()
     say("Building the site with every world.")
     code = "import sys; sys.path.insert(0, '_redesign/_tools')\nfrom lib import build, repo\nfor k in ('now', 'many', 'few', 'none'): build.site(repo.worlds(), k)"
     must(run([sys.executable, "-c", code], limit=1800), "The site could not be built.")
@@ -235,7 +237,10 @@ def do(kind, names, asked):
     for n in names:
         for what, file in (("icon", "icon.png"), ("picture", "og.jpg")):
             if n in asked["made"].get(what, []):
-                report += worlds(what, n)[1]
+                ok, said = worlds(what, n)
+                report += said
+                if not ok:
+                    continue
                 os.makedirs(f"{RESULTS}/made/{n}", exist_ok=True)
                 shutil.copy(f"{SRC}/{n}/assets/site/{file}", f"{RESULTS}/made/{n}/{file}")
     git("checkout", "-q", "--", "_redesign")
@@ -291,6 +296,10 @@ def main():
             report = do(kind, names, asked)
         except Exception as broke:  # one world that can't be tested doesn't stop the others
             report = f"✗ the test itself broke: {type(broke).__name__}: {broke}"
+        if "browser for the checks is missing" in report:
+            if os.path.exists(f"{TOP}/tools/browser-is-there"):
+                os.remove(f"{TOP}/tools/browser-is-there")
+            raise Stop("The browser for the tests does not start. Start this again: it fetches the browser anew.")
         for line in clean(report).splitlines():
             if re.match(r"[✗?]|\s+(start|error)", line):
                 print("       " + line[:150])
