@@ -238,9 +238,9 @@
 .papers span {
   display: block;
   margin-top: 0.4em;
-  font-size: 0.86em;
+  font-size: max(0.86em, 0.88rem);
   font-weight: 600;
-  color: #3f2b17;
+  color: #2b1b0c;
 }
 :is(.frames, .papers) a:hover {
   background: #1f140a;
@@ -404,6 +404,10 @@
   font-size: 0.97rem;
   padding: 0.7rem 0.95rem;
 }
+/* there is room for five */
+.tall .frames li:nth-child(n + 6) {
+  display: none;
+}
 .tall .papers {
   left: calc(0.12 * var(--m));
   right: calc(0.12 * var(--m));
@@ -469,9 +473,7 @@ html:not(.lit) .plot {
 html:not(.lit) .torn {
   font: 700 clamp(2.4rem, 6vw, 4.4rem)/1 var(--type);
   color: #e9dcc0;
-  text-shadow:
-    0 2px 0 #050b09,
-    0 -1px 0 #fff8;
+  text-shadow: 0 2px 0 #050b09;
   letter-spacing: -0.03em;
   margin: 0 0 1.4rem;
 }

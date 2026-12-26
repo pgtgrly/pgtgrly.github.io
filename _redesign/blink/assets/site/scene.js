@@ -637,7 +637,7 @@ const EYE = 1.42,
   };
 // frames and sheets of paper go behind the words that are already on the page
 function hang(k, f) {
-  const els = [...plots[k].querySelectorAll('[data-on]')],
+  const els = [...plots[k].querySelectorAll('[data-on]')].filter((el) => el.offsetWidth),
     at = [];
   els.forEach((el, i) => {
     const b = el.getBoundingClientRect(),

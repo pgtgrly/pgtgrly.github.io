@@ -252,7 +252,7 @@ def do(kind, names, asked, hear):
         return make(names, asked[kind])
     site = whole("now", "many", "few", "none") if kind == "check" else whole("now")
     if kind == "check":
-        at_once = str(max(2, min(4, (os.cpu_count() or 4) // 3)))
+        at_once = str(max(2, min(6, (os.cpu_count() or 4) // 2)))
         return follow([sys.executable, f"{TOOLS}/worlds", "check", *names, "--at-once", at_once], hear, 3600)[1]
     if kind == "time":
         return worlds("time", *names)[1]
@@ -347,7 +347,7 @@ def main():
             if time.time() - sent > 60:
                 sent = time.time()
                 out.write("so-far.txt", so_far)
-                out.send(f"{time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}\nversion {version}\nin the middle of {kind}: {', '.join(names)}\n{len(todo)} to go")
+                out.send(f"{time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}\nversion {version}\nin the middle of {kind}: {', '.join(names)}\n{len(todo)} to go\n{os.cpu_count()} cores, load {os.getloadavg()[0]:.0f}")
 
         try:
             report = do(kind, names, asked, hear)
