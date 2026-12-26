@@ -106,12 +106,13 @@ function recolour(k) {
   for (const p of ground.parts) {
     const zc = (p.z0 + p.z1) / 2 / state.stride;
     if (Math.abs(zc - 2) > 0.62) continue;
-    for (let i = 0; i < p.K.n; i++) {
-      const z = (p.a + Math.floor(i / ground.cols) + 0.5) * ground.c + ground.z0;
-      if (Math.abs(z / state.stride - 2) > 0.42) continue;
-      const f = clamp(k * 1.6 - Math.abs(p.K.O[i * 3] - G.bomb.home.x) / 40);
-      p.K.tint(i, tmp.copy(c0).lerp(Math.floor(z / ground.c / 2) & 1 ? c1 : c2, f));
-    }
+    for (const { K, wide } of p.lots)
+      for (let i = 0; i < K.n; i++) {
+        const z = (p.a + Math.floor(i / wide) + 0.5) * ground.c + ground.z0;
+        if (Math.abs(z / state.stride - 2) > 0.42) continue;
+        const f = clamp(k * 1.6 - Math.abs(K.O[i * 3] - G.bomb.home.x) / 40);
+        K.tint(i, tmp.copy(c0).lerp(Math.floor(z / ground.c / 2) & 1 ? c1 : c2, f));
+      }
   }
 }
 const M4 = new T.Matrix4(),

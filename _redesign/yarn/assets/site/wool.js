@@ -9,7 +9,7 @@ export const KIND = {
   crochet: { k: [0.1, 0.6, 0.26, 0.29], ply: 3, twist: 1.5 },
   roving: { k: [0.2, 0.94, 0.22, 0.285], ply: 0, twist: 0.3 },
 };
-const LOOP = `uniform vec4 uK,uPoke,uDent;uniform float uN,uTime,uLoose;attribute vec3 aO,aX,aY,aC;attribute vec4 aI;
+const LOOP = `uniform vec4 uK,uPoke,uDent;uniform float uN,uTime,uLoose,uShut;attribute vec3 aO,aX,aY,aC;attribute vec4 aI;
 float live,going;vec3 nrm;
 vec3 loop(float t){float q=6.2831853*t,h=sin(3.14159*t);if(uK.x<0.){float a=q*1.55+aI.z*6.;return aO+aX*cos(a)*(.46-.12*t)+aY*sin(a)*(.52-.12*t)+nrm*length(aX)*(-.12+.62*h+.10*sin(a*2.));}h*=h*h;vec3 p=vec3(t-.5+uK.x*sin(2.*q),-uK.y*cos(q),-uK.z*cos(2.*q));
 p.z+=live*h*(.62+.25*sin(uTime*2.3+aI.z*40.));p.y+=live*h*(.10+.08*sin(uTime*1.7+aI.z*60.));p.x*=1.+live*.22*h;
@@ -64,12 +64,14 @@ function dress(m, kind, inst, u, soft = 1) {
       )
       .replace(
         '#include <beginnormal_vertex>',
-        inst ? 'vec3 SP=stitchAt(position.xy,1.),objectNormal=lN;' : 'vec3 objectNormal=normal;',
+        inst
+          ? 'float SA=(aI.y>uN+.5&&aI.y<9e8&&uLoose>0.)||aI.x>uN-4.?1.5708+(position.y-1.5708)*uShut:position.y;vec3 SP=stitchAt(vec2(position.x,SA),1.),objectNormal=lN;'
+          : 'vec3 objectNormal=normal;',
       )
       .replace(
         '#include <begin_vertex>',
         inst
-          ? `vec3 transformed=SP;vTan=normalMatrix*lT;vS=vec2(position.x*13.+aI.z*50.,position.y);vCol=aC*(1.+(fract(aI.z*7.31)-.5)*.16);vAo=mix(.16,1.,lA);`
+          ? `vec3 transformed=SP;vTan=normalMatrix*lT;vS=vec2(position.x*13.+aI.z*50.,SA);vCol=aC*(1.+(fract(aI.z*7.31)-.5)*.16);vAo=mix(.16,1.,lA);`
           : 'vec3 transformed=position;vTan=normalMatrix*aT;vS=aS;vCol=color;vAo=1.;',
       );
     if (!inst) sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '');
@@ -130,14 +132,17 @@ function fuzzMat(u, len, thick) {
   return m;
 }
 
+// nobody sees the underside of a loop, so it is left open there: two sides fewer. One that comes loose is shut again by its shader
 const bases = new Map();
-function base(seg, sides) {
-  const key = seg + ':' + sides;
+function base(seg, sides, open = false) {
+  const key = seg + ':' + sides + open,
+    a0 = -Math.PI / 2 + (open ? TAU / sides : 0),
+    step = TAU / sides;
+  if (open) sides -= 2;
   if (!bases.has(key)) {
     const P = [],
       I = [];
-    for (let i = 0; i <= seg; i++)
-      for (let j = 0; j <= sides; j++) P.push(i / seg, -Math.PI / 2 + (j / sides) * TAU, 0);
+    for (let i = 0; i <= seg; i++) for (let j = 0; j <= sides; j++) P.push(i / seg, a0 + j * step, 0);
     for (let i = 0; i < seg; i++)
       for (let j = 0; j < sides; j++) {
         const a = i * (sides + 1) + j,
@@ -257,7 +262,9 @@ export class Knit {
         uK: { value: new T.Vector4(...(this.k || KIND[this.kind].k)) },
         uN: this.N,
         uLoose: { value: this.loose },
+        uShut: { value: this.sides / (this.sides - 2) },
       }),
+      round = this.reach(),
       make = (P, I, H) => {
         const q = new T.InstancedBufferGeometry();
         q.setAttribute('position', P);
@@ -266,9 +273,10 @@ export class Knit {
         q.setIndex(I);
         for (const k in A) q.setAttribute(k, A[k]);
         q.instanceCount = this.n;
+        q.boundingSphere = round;
         return q;
       };
-    const b = base(this.seg, this.sides),
+    const b = base(this.seg, this.sides, true),
       pk = (q) => {
         if (this.poke) {
           q.defines = { ...q.defines, POKE: 1 };
@@ -276,7 +284,6 @@ export class Knit {
         return q;
       },
       m = (this.mesh = new T.Mesh(make(b.P, b.I), pk(wool(this.kind, true, u))));
-    m.frustumCulled = false;
     m.receiveShadow = true;
     if (this.cast) {
       const lb = base(8, 4),
@@ -286,7 +293,6 @@ export class Knit {
             (mats.set('none', new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })),
             mats.get('none')),
         ));
-      sh0.frustumCulled = false;
       sh0.castShadow = true;
       sh0.onBeforeShadow = () => {
         sh0.geometry.instanceCount = this.n;
@@ -308,12 +314,26 @@ export class Knit {
     if (this.hairs) {
       const f = fur(this.hairs, this.joints),
         h = (this.fuzz = new T.Mesh(make(f.P, f.I, f.H), pk(fuzzMat(u, this.long, this.thin))));
-      h.frustumCulled = false;
       h.receiveShadow = true;
       g.add(h);
     }
     this.g = g;
     return this;
+  }
+  // the ball it all fits in, with room for loops that come loose
+  reach() {
+    const b = new T.Box3().setFromArray(this.O),
+      s = b.getBoundingSphere(new T.Sphere());
+    let far = 0;
+    for (let i = 0; i < this.X.length; i += 3)
+      far = Math.max(
+        far,
+        Math.hypot(this.X[i], this.X[i + 1], this.X[i + 2]),
+        Math.hypot(this.Y[i], this.Y[i + 1], this.Y[i + 2]),
+      );
+    s.radius += far * 2;
+    this.room = b.expandByScalar(far * 1.2);
+    return s;
   }
   tint(i, c) {
     const a = this.A.aC;

@@ -391,13 +391,28 @@ export function name(lines, H, colour, N) {
 }
 
 /* The blanket underneath, knitted by somebody with arms for needles. It starts far away and grows towards you */
-export function* blanket(z0, z1, wide, { w = 2.5, c = 2, colour, high = () => 0, detail = 1, poke }, out) {
+export function* blanket(
+  z0,
+  z1,
+  wide,
+  { w = 2.5, c = 2, colour, high = () => 0, detail = 1, poke, middle = 1e9 },
+  out,
+) {
   const cols = Math.ceil(wide / w) + 1,
     rows = Math.ceil((z1 - z0) / c),
     g = (out.g = new T.Group()),
     per = 7,
     k = [0.19, 0.92, 0.22, 0.3],
     top = (k[2] + k[3]) * w;
+  const side = Math.floor((cols - middle / w) / 2),
+    across =
+      side > 1
+        ? [
+            [0, side],
+            [side, cols - side],
+            [cols - side, cols],
+          ]
+        : [[0, cols]];
   Object.assign(out, { cols, rows, c, w, z0, parts: [] });
   const spot = (i, j, o) => {
     const x = ((cols - 1) / 2 - i) * w,
@@ -411,7 +426,10 @@ export function* blanket(z0, z1, wide, { w = 2.5, c = 2, colour, high = () => 0,
   out.spot = spot;
   for (let a = 0; a < rows; a += per) {
     const n = Math.min(per, rows - a),
-      K = new Knit({
+      lots = [];
+    // the middle of the blanket, and what hangs over on both sides
+    for (const [from, to] of across) {
+      const K = new Knit({
         kind: 'roving',
         seg: Math.round(22 * detail),
         sides: Math.round(8 * detail),
@@ -425,27 +443,47 @@ export function* blanket(z0, z1, wide, { w = 2.5, c = 2, colour, high = () => 0,
         loose: 0.55,
         poke,
       });
-    K.over(
-      cols,
-      n + 0,
-      (i, j, o) => spot(i, a + j, o),
-      (i, j) => colour(i, z0 + (a + j + 0.5) * c, a + j),
-      { turn: false },
-    );
-    for (let i = 0; i < cols; i++) K.I[((n - 1) * cols + i) * 4 + 1] = n * cols + i;
-    K.done();
-    K.g.visible = false;
-    g.add(K.g);
-    out.parts.push({ K, a, n, z0: z0 + a * c, z1: z0 + (a + n) * c });
+      const wide = to - from;
+      K.over(
+        wide,
+        n,
+        (i, j, o) => spot(from + i, a + j, o),
+        (i, j) => colour(from + i, z0 + (a + j + 0.5) * c, a + j),
+        { turn: false },
+      );
+      // where each loop is in the whole row, which loop holds it, and what makes it a little different
+      for (let k = 0; k < K.n; k++) {
+        const own = Math.floor(k / wide) * cols + from + (k % wide);
+        K.I[k * 4] = own;
+        K.I[k * 4 + 1] = own + cols;
+        K.I[k * 4 + 2] = (own * 0.6180339) % 1;
+      }
+      K.done();
+      K.g.visible = false;
+      g.add(K.g);
+      lots.push({ K, wide });
+    }
+    out.parts.push({ lots, a, n, z0: z0 + a * c, z1: z0 + (a + n) * c });
     yield;
   }
   // knitted up to here, and only what can be seen
-  out.show = (edge, near, far) => {
+  const F = new T.Frustum(),
+    M = new T.Matrix4(),
+    far = new T.Box3();
+  out.show = (edge, cam) => {
     const N = ((edge - z0) / c) * cols;
+    if (cam) F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     for (const p of out.parts) {
       const v = N - p.a * cols;
-      p.K.g.visible = v > 0 && p.z1 > far && p.z0 < near;
-      p.K.N.value = v >= (p.n + 1) * cols ? 1e9 : v;
+      for (const { K } of p.lots) {
+        K.N.value = v >= (p.n + 1) * cols ? 1e9 : v;
+        // the light comes from behind on the left, so its shadow falls to the right and forwards
+        far.copy(K.room);
+        far.max.x += far.max.y - far.min.y;
+        far.max.z += far.max.y - far.min.y;
+        K.g.visible = v > 0 && (!cam || F.intersectsBox(far));
+        K.mesh.visible = K.fuzz.visible = !cam || F.intersectsBox(K.room);
+      }
     }
     out.N = N;
   };

@@ -274,9 +274,8 @@ function tick(dt, blind) {
     if (!blind) draw();
     return;
   }
-  const edge = band ? 1e9 : edgeAt(state.u),
-    span = tall ? 26 : 32;
-  if (ground.show) ground.show(edge, w.zc + span * 0.62 + 6, w.zc - span * (w.lean > 40 ? 1.5 : 0.95));
+  const edge = band ? 1e9 : edgeAt(state.u);
+  if (ground.show) ground.show(edge, cam);
   floor.position.z = w.zc + 10;
   floor.visible = !band;
   if (!band) {

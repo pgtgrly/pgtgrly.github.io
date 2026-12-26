@@ -20,6 +20,7 @@ import {
   tall,
   Z,
   LEAN,
+  FOV,
   GROUND,
   TRIM,
   SEW,
@@ -84,11 +85,19 @@ export function* make() {
     z0,
     z1,
     wide,
-    { w: w0, c: c0, high: hillAt, detail: phone ? 0.75 : 1, colour: stripe, poke: true },
+    {
+      w: w0,
+      c: c0,
+      high: hillAt,
+      detail: phone ? 0.75 : 1,
+      colour: stripe,
+      poke: true,
+      middle: (2.35 * Math.tan((FOV * Math.PI) / 360) * state.D * state.W) / state.H,
+    },
     ground,
   );
   scene.add(ground.g);
-  ground.show(1e9, 1e9, -1e9);
+  ground.show(1e9);
   G.ball = woolBall(2.1 * Z, 0.13 * Z, (f) => dye(0.2 + f * 0.3), { sides: 4 });
   scene.add(G.ball);
   G.cat = kitten();
