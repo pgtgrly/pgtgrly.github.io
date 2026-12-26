@@ -611,7 +611,7 @@ html:not(.lit) .ways a {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 24px;
+    --exits-top: 34px;
     --exits-side: 44px;
   }
 }
