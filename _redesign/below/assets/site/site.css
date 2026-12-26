@@ -236,6 +236,15 @@ html {
 .js .writing .sign {
   width: 16rem;
 }
+.js :is(.talks, .writing, .studio) .sign {
+  color: #160a0e;
+  text-shadow:
+    0 0 0.35em #e6bd8c,
+    0 0 0.9em #e6bd8c;
+}
+.js:not(.tall) .talks .sign span {
+  font-size: 0.98rem;
+}
 .js .writing .all {
   width: 11rem;
 }
@@ -259,6 +268,12 @@ html {
   border: 0;
   border-radius: 50%;
   cursor: pointer;
+}
+@media (max-height: 700px) and (max-aspect-ratio: 9/10) {
+  .ring {
+    width: 3.4rem;
+    height: 3.8rem;
+  }
 }
 .js .front .aside,
 .js .aside {

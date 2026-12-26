@@ -156,6 +156,9 @@ html:not(.js) .live {
 .leaf {
   --aside-size: 0.96rem;
 }
+.leaf.slab {
+  --aside-size: 1.03rem;
+}
 .leaf > .aside + .go {
   margin-top: 1rem;
 }

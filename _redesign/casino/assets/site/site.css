@@ -282,6 +282,9 @@ html:not(.lit) .front .top {
   .lit .print[data-print^='talk'] {
     text-align: left;
   }
+  .lit .hand .print {
+    line-height: 1.22;
+  }
   .print h2 {
     font-size: 1.62em;
   }

@@ -1,21 +1,13 @@
 {
   "visits": {},
   "shots": {
-    "culture": [
-      "low phone 1",
-      "phone 1"
-    ],
-    "casino": [
-      "phone 3",
-      "desktop 2"
-    ],
-    "bricks": [
-      "small phone 4",
-      "phone 5"
-    ],
     "dominoes": [
       "desktop 5",
       "desktop 6"
+    ],
+    "casino": [
+      "phone 4",
+      "desktop 4"
     ]
   },
   "check": {
