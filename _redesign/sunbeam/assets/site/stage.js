@@ -123,6 +123,8 @@ export function stage({ places, ways, wide }) {
       const w = e.querySelector('.words').getBoundingClientRect();
       place.words = { x: w.left, y: w.top + scrollY - from[i], w: w.width, h: w.height };
     });
+    // all of them, also those nobody has been to: a keyboard may be at the talks before the picture is
+    stops.forEach((_, i) => settle(i));
   }
   // the part of the window that a stop's words leave free
   function room(stop) {

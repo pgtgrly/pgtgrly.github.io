@@ -2,7 +2,9 @@
   "visits": {},
   "shots": {
     "sunbeam": [
-      "way down"
+      "way down",
+      "desktop 1",
+      "phone 1"
     ],
     "yarn": [
       "phone 1",
@@ -13,6 +15,9 @@
       "desktop 1",
       "desktop 6",
       "phone 6"
+    ],
+    "truck": [
+      "phone 4"
     ]
   },
   "check": {

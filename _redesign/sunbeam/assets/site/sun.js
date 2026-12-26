@@ -68,7 +68,7 @@ export class Sun {
       scale: this.scale,
       roof: (s.phone ? 88 : 60) - this.y, // the links at the top have a clear sky
     });
-    this.spots = this.ink
+    this.simmer = this.ink
       .filter((_, i) => i % 2 === 0)
       .map(([x, y, way], i) => ({
         x: x + Math.cos(way + 1.57) * between(i, -0.07, 0.07) * this.n,
@@ -248,7 +248,7 @@ export class Sun {
     c.lineWidth = this.n * THICK * 0.68;
     c.stroke(this.paths);
     // it simmers
-    for (const p of this.spots) {
+    for (const p of this.simmer) {
       const k = 0.5 + 0.5 * Math.sin(time * 1.1 + p.i * 1.9);
       disc(c, p.x, p.y, p.r * k, '#ffe594');
       if (p.i % 3 === 0) disc(c, p.x, p.y, p.r * k * 0.5, '#ffcf56');

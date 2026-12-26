@@ -362,6 +362,9 @@ body {
   .driving .next .apps-nav {
     margin-top: 0.1em;
   }
+  .driving .next a {
+    font-size: 1.1em;
+  }
   .driving [data-kind='links'] .text {
     --f: 16px;
   }
