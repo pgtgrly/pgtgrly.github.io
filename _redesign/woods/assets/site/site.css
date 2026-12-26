@@ -579,4 +579,8 @@ html:not(.deep) :is(.talks, .writing) li :is(a, span) {
       0 0 0.6em #1a1710;
   }
 }
+/* before the light comes through the trees, and without a script */
+html:not(.deep) {
+  --exits-ink: #f6efdc;
+}
 /* end */

@@ -334,4 +334,10 @@ html:not(.deep) .intro h1 {
     --exits-top: 13px;
   }
 }
+/* without a script there is no storm, only paper */
+html:not(.js) {
+  --exits-ink: var(--ink);
+  --exits-halo: none;
+  --exits-chip: none;
+}
 /* end */

@@ -306,8 +306,8 @@ main {
   background: none;
   border: 0;
   color: var(--ink);
-  font: 600 0.82rem/1.1 var(--body);
-  width: 3.12rem;
+  font: 600 0.86rem/1.1 var(--body);
+  width: 3.4rem;
   padding: 0.3rem 0 0.15rem;
   display: grid;
   justify-items: center;
@@ -528,8 +528,8 @@ main {
     background: #120d14f7;
   }
   .tray button {
-    width: 3.05rem;
-    font-size: 0.78rem;
+    width: 3.35rem;
+    font-size: 0.85rem;
   }
 }
 /* no scripts or no 3D: the same rock, with a band of warm grains behind the name */

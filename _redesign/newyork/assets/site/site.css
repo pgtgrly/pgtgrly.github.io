@@ -498,4 +498,9 @@ html:has(.inner) {
     --exits-round: 0;
   }
 }
+@media (min-width: 725px) {
+  html:not(.js) {
+    --exits-ink: var(--ink); /* on paper, not on the city's sky */
+  }
+}
 /* end */
