@@ -48,6 +48,9 @@
   font-size: clamp(1.2rem, 1.55vw, 1.5rem);
   line-height: 1.32;
 }
+.front {
+  overflow-x: clip;
+}
 /* without the picture: the same table, laid by hand */
 .front .top {
   display: flex;
@@ -882,6 +885,16 @@
   :root {
     --exits-top: 20px;
     --exits-side: 16px;
+  }
+}
+/* without a script the menu has a line of its own, and they stand under it */
+@media (max-width: 40rem) {
+  html:not(.js) {
+    --exits-top: 3.7rem;
+    --exits-side: 5vw;
+  }
+  html:not(.js) .front .top {
+    padding-bottom: 3.4rem;
   }
 }
 /* end */
