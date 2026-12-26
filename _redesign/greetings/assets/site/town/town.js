@@ -2,11 +2,24 @@
 import * as T from '../kit/three.min.js';
 import { rng, TAU } from '../kit/shape.js';
 import { at, join, mesh, Many, V } from '../kit/geo.js';
+import { Detail, whole } from '../detail.js';
 import { INK, gouache } from '../paint.js';
 import { height, land, PADS, road, shore, woods } from './land.js';
 import { bandstand, church, house, lamp, parasol, shop, towel } from './build.js';
 import { canoe, lighthouse, pier, sailboat } from './shore.js';
-import { basket, bench, block, car, diner, drivein, motel, motelSign, telescope, wall } from './things.js';
+import {
+  basket,
+  bench,
+  block,
+  car,
+  carShade,
+  diner,
+  drivein,
+  motel,
+  motelSign,
+  telescope,
+  wall,
+} from './things.js';
 import { FLEET, HOMES, ISLE, LANES, PARKED, SCOPE, SHOPS } from './plan.js';
 import { person } from './folk.js';
 
@@ -15,7 +28,7 @@ const HALF = Math.PI / 2,
   CLOTHS = [INK.coral, INK.teal, INK.butter, INK.leaf];
 
 export function town() {
-  const { group, pool } = land(),
+  const { group, pool, floor } = land(),
     paintbox = gouache(),
     both = gouache({ side: T.DoubleSide }),
     clear = [
@@ -28,10 +41,22 @@ export function town() {
       [-12, -90, 10],
     ],
     r = rng(3),
-    out = { group, pool, people: [], tick: [], places: {}, clear, paintbox, both, r };
+    out = {
+      group,
+      pool,
+      floor,
+      detail: new Detail(),
+      people: [],
+      tick: [],
+      places: {},
+      clear,
+      paintbox,
+      both,
+      r,
+    };
   // a crowd of pieces at one place on the ground becomes one mesh
   const put = (name, pieces, x, z, turn = 0, up = 0, mat = paintbox) => {
-    const m = mesh(join(pieces), mat);
+    const m = out.detail.add(mesh(whole(pieces), mat));
     m.position.set(x, height(x, z) + up, z);
     m.rotation.y = turn;
     m.name = name;
@@ -41,6 +66,7 @@ export function town() {
   const stand = (spec, x, z, turn = 0, up = 0) => {
     const p = person(spec, x, height(x, z) + up, z, turn);
     group.add(p);
+    p.children.forEach((m) => out.detail.add(m));
     out.people.push(p);
     return p;
   };
@@ -178,10 +204,10 @@ function landmarks({ put, clear }) {
 }
 
 // the hill in the south: a wall, a bench, and the telescope
-function lookout({ group, put, paintbox, places }) {
+function lookout({ group, put, paintbox, places, detail }) {
   const [lx, lz, , ly] = PADS.lookout,
     q = rng(8);
-  const terrace = mesh(join(wall(lx, lz, 9.6, -1.5, 1.5, 0, q)), paintbox);
+  const terrace = detail.add(mesh(whole(wall(lx, lz, 9.6, -1.5, 1.5, 0, q)), paintbox));
   terrace.position.y = ly;
   group.add(terrace);
   const scope = telescope();
@@ -189,19 +215,25 @@ function lookout({ group, put, paintbox, places }) {
   places.scope.position.set(SCOPE[0], ly + SCOPE[1], SCOPE[2]);
   places.scope.scale.setScalar(SCOPE[3]);
   put('step', block(SCOPE[1], q), SCOPE[0], SCOPE[2]);
-  places.eyes = mesh(join(scope.top), paintbox);
+  places.eyes = detail.add(mesh(whole(scope.top), paintbox));
   places.eyes.position.y = 1.36;
-  places.scope.add(mesh(join(scope.post), paintbox), places.eyes);
+  places.scope.add(detail.add(mesh(whole(scope.post), paintbox)), places.eyes);
   group.add(places.scope);
   put('bench', bench(), lx - 5.4, lz - 4.6, Math.PI + 0.35);
   put('basket', basket(), lx - 3.6, lz - 3.6, 0.5);
 }
 
 // a few shapes, many times
-function cars({ group, paintbox, r }) {
+function cars({ group, paintbox, r, detail }) {
   const inks = [INK.coral, INK.mint, INK.butter, INK.teal, INK.rose, INK.sky, INK.navy],
-    cars = inks.map((c, i) => new Many(join(car(c, i % 3 === 2 ? INK.coral : INK.cream)), paintbox, 24)),
-    park = (x, z, turn, k) => cars[k % 7].put(x, height(x, z) + 0.1, z, 0, turn);
+    cars = inks.map((c, i) => whole(car(c, i % 3 === 2 ? INK.coral : INK.cream))),
+    dark = whole(carShade()),
+    park = (x, z, turn, k) => {
+      const m = detail.add(mesh(cars[k % 7], paintbox), { dark });
+      m.position.set(x, height(x, z) + 0.1, z);
+      m.rotation.y = turn;
+      group.add(m);
+    };
   for (let i = 0; i < 9; i++) {
     if (i !== 4) park(-162 - i * 8, 4.4, HALF + 0.62, i);
     if (i !== 2 && i !== 6) park(-159 - i * 8, 11.8, -HALF - 0.62, i + 3);
@@ -225,34 +257,34 @@ function cars({ group, paintbox, r }) {
     [4, 1],
   ])
     park(PADS.motel[0] - 12 + i * 5.6, PADS.motel[1] + 6, HALF, k);
-  cars.forEach((c) => group.add(c.done().mesh));
 }
 
 // and the wind in their sails
-function boats({ group, both, tick }) {
-  const sails = [
-    new Many(join(sailboat(INK.coral)), both, 8),
-    new Many(join(sailboat(INK.teal, INK.rose)), both, 8),
-    new Many(join(sailboat(INK.cream, INK.mint)), both, 8),
-    new Many(join(canoe()), both, 12),
-  ];
+function boats({ group, both, tick, detail }) {
+  const kinds = [
+      sailboat(INK.coral),
+      sailboat(INK.teal, INK.rose),
+      sailboat(INK.cream, INK.mint),
+      canoe(),
+    ].map(whole),
+    fleet = FLEET.map(([x, z, a, k]) => {
+      const m = detail.add(mesh(kinds[k], both));
+      m.scale.setScalar(k === 3 ? 1 : 1.35);
+      group.add(m);
+      return { m, x, z, a };
+    });
   const sail = (t) => {
-    sails.forEach((s) => s.clear());
-    for (const [x, z, a, k] of FLEET)
-      sails[k].put(
+    for (const { m, x, z, a } of fleet) {
+      m.position.set(
         x + Math.cos(a) * Math.sin(t * 0.05 + x) * 3,
         Math.sin(t * 1.1 + z) * 0.05 - 0.1,
         z - Math.sin(a) * Math.sin(t * 0.05 + x) * 3,
-        Math.sin(t * 0.9 + x) * 0.05,
-        a,
-        0,
-        k === 3 ? 1 : 1.35,
       );
-    sails.forEach((s) => s.done());
+      m.rotation.set(Math.sin(t * 0.9 + x) * 0.05, a, 0);
+    }
   };
   sail(0);
   tick.push(sail);
-  sails.forEach((s) => group.add(s.mesh));
 }
 
 // parasols and towels, wherever there is sand

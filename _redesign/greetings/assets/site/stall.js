@@ -2,9 +2,10 @@
 // brings out the ones that were still in the machine, and they come down as a longer one.
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, smooth, TAU } from './kit/shape.js';
-import { Many, ball, join, mesh } from './kit/geo.js';
+import { Many, ball, mesh } from './kit/geo.js';
 import { mixed, read, tiles } from './words.js';
 import { INK, gouache } from './paint.js';
+import { whole } from './detail.js';
 import { dab } from './town/build.js';
 import { LID, LONG, MACHINE, MOUTH, TILE, TOP, bomb, flake, lid, stand, tile } from './town/stand.js';
 
@@ -14,10 +15,11 @@ const FUSE = 1.25, // seconds
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 
 export class Stall {
-  constructor() {
+  // detail: keeps small things as plain as they look
+  constructor(detail) {
     const paint = gouache();
     this.group = new T.Group();
-    this.group.add(mesh(join(stand()), gouache({ side: T.DoubleSide })));
+    this.group.add(detail.add(mesh(whole(stand()), gouache({ side: T.DoubleSide }))));
     this.lid = mesh(lid(), paint);
     this.lid.position.set(...LID);
     const b = bomb();
@@ -42,7 +44,7 @@ export class Stall {
     });
     this.corn = new Many(flake(0.105), paint, CORN);
     this.puffs = new Many(dab(ball(1, 18, 12), INK.cream, 0.9), paint, 9);
-    this.group.add(this.corn.mesh, this.puffs.mesh);
+    this.group.add(detail.add(this.corn.mesh), this.puffs.mesh);
     this.t = -1; // seconds since the bang; below 0 nothing is in the air
     this.fuse = 0;
     this.times = 0;

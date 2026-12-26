@@ -2,7 +2,8 @@
 // A body stands still for ever; a head can turn. Everyone faces +z and stands on y = 0.
 import * as T from '../kit/three.min.js';
 import { TAU, rng } from '../kit/shape.js';
-import { at, ball, geo, join, pipe, turn, can, V, mesh } from '../kit/geo.js';
+import { at, ball, geo, pipe, turn, can, V, mesh } from '../kit/geo.js';
+import { whole } from '../detail.js';
 import { INK, gouache } from '../paint.js';
 import { dab } from './build.js';
 
@@ -169,7 +170,7 @@ export function body({
     );
     if (held && held.hand === i) out.push(...held.what.map((g) => at(g, ...p(h))));
   });
-  const g = join(out);
+  const g = whole(out);
   if (lean) g.rotateX(lean);
   g.scale(s, s, s);
   g.userData.neck = V(0, chest + 0.23, 0.01)
@@ -347,7 +348,7 @@ export function head({ kind = 'man', skin = 0, hair = 0, style = 0, hat = null, 
       ),
       dab(at(can(0.075, 0.075, 0.012, 16), 0, 0.182, 0.1, 0.15, 0, 0, [1, 1, 1.1]), INK.coral, 0.4),
     );
-  return join(out);
+  return whole(out);
 }
 
 const paintbox = gouache();

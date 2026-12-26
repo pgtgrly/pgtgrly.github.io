@@ -28,9 +28,8 @@ const by = (g, f) => {
 };
 
 // a long low car with fins, of no make at all. It points along +x
-let shell;
-export function car(ink = INK.coral, second = INK.cream) {
-  shell ??= blob(
+const shell = (cell) =>
+  blob(
     (x, y, z) => {
       const nose = smooth(1.2, 2.7, x),
         tail = smooth(-1.2, -2.7, x),
@@ -53,9 +52,12 @@ export function car(ink = INK.coral, second = INK.cream) {
     },
     [-2.9, 0.1, -1.15],
     [2.9, 1.8, 1.15],
-    0.125,
+    cell,
   );
-  const body = by(dab(shell.clone(), ink, 0.55, 1), (x, y, z) => {
+let metal;
+export function car(ink = INK.coral, second = INK.cream) {
+  metal ??= shell(0.125);
+  const body = by(dab(metal.clone(), ink, 0.55, 1), (x, y, z) => {
     if (y > 1.5) return [second, 0.6, 1];
     if (
       y > 1.09 &&
@@ -79,14 +81,22 @@ export function car(ink = INK.coral, second = INK.cream) {
     out.push(
       dab(at(ball(0.15, 12, 8), 2.55, 0.86, s * 0.62), INK.butter, 0.7, 1),
       dab(at(ball(0.1, 10, 7), -2.66, 0.98, s * 0.8, 0, 0, 0, [1.6, 1, 1]), INK.brick, 0.6, 1),
-      dab(at(box(3.4, 0.05, 0.04, 0.02), -0.7, 0.82, s * 0.925), INK.cream, 0.3, 1),
+      dab(at(box(3.4, 0.05, 0.04, 0.02, 1), -0.7, 0.82, s * 0.925), INK.cream, 0.3, 1),
     );
   out.push(
-    dab(at(box(0.16, 0.18, 1.86, 0.08), 2.66, 0.46, 0), INK.stone, 0.7, 1),
-    dab(at(box(0.16, 0.18, 1.84, 0.08), -2.68, 0.46, 0), INK.stone, 0.7, 1),
+    dab(at(box(0.16, 0.18, 1.86, 0.08, 1), 2.66, 0.46, 0), INK.stone, 0.7, 1),
+    dab(at(box(0.16, 0.18, 1.84, 0.08, 1), -2.68, 0.46, 0), INK.stone, 0.7, 1),
   );
   return out;
 }
+
+// all that its shadow needs to know
+export const carShade = () => [
+  shell(0.22),
+  ...[1.62, -1.55].flatMap((x) =>
+    [-1, 1].map((s) => at(can(0.38, 0.38, 0.22, 10), x, 0.38, s * 0.76, Math.PI / 2)),
+  ),
+];
 
 export function diner() {
   const body = blob(

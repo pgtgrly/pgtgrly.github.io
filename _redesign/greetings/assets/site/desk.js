@@ -84,9 +84,9 @@ export class Desk {
     return this.front.letters;
   }
   // a small picture, freshly painted into its place in the sheet of ten
-  small(i, end = this.end, meet = null) {
+  small(i, end = this.end, meet = null, patient = false) {
     const { tw, th, tile, paintings } = this;
-    paintings.draw(end ? STEPS[i % 10] : i % 10, tile, tw, th, { small: true, meet });
+    if (!paintings.draw(end ? STEPS[i % 10] : i % 10, tile, tw, th, { small: true, meet, patient })) return;
     this.copy(this.renderer, tile.texture, this.sheets[end], (i % 5) * tw, Math.floor(i / 5) * th, tw, th);
     this.done[end][i] = true;
   }
@@ -95,7 +95,7 @@ export class Desk {
     let some = false;
     for (const { i } of this.letters)
       if (!this.done[end][i]) {
-        this.small(i, end, meet);
+        this.small(i, end, meet, !all);
         some = true;
         if (!all) break;
       }
@@ -103,7 +103,8 @@ export class Desk {
   }
   // one that was painted before, so that the boats go on sailing
   freshen(meet = null) {
-    if (this.letters.length) this.small((this.next = (this.next + 1) % this.letters.length), this.end, meet);
+    if (this.letters.length)
+      this.small((this.next = (this.next + 1) % this.letters.length), this.end, meet, true);
   }
   stamps(all = false) {
     const { n, w, h, pictures } = this.back;

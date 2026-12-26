@@ -4,6 +4,8 @@ import * as T from '../kit/three.min.js';
 import { mix, smooth, fbm, noise, rng, TAU } from '../kit/shape.js';
 import { ball, can, join, paint, geo, V } from '../kit/geo.js';
 import { INK, air, gouache, LIGHT } from '../paint.js';
+import { sharp } from '../detail.js';
+import { tiles } from './tiles.js';
 
 export const LAKE = [128, 90];
 // below 0 in the water, 0 on the shore, 1 as far out again
@@ -48,9 +50,12 @@ export function height(x, z) {
 }
 
 const hue = (c) => new T.Color(c);
+const CUT = 10; // squares along each side of the ground, and of the lake
 function ground() {
   const n = 230,
     P = [],
+    squares = Array.from({ length: CUT * CUT }, () => []),
+    rough = [], // the same with half the points each way: all that a shadow needs
     I = [],
     C = [],
     M = [],
@@ -78,11 +83,23 @@ function ground() {
       const a = j * (n + 1) + i,
         b = a + n + 1;
       I.push(a, b, a + 1, a + 1, b, b + 1);
+      squares[Math.floor((j * CUT) / n) * CUT + Math.floor((i * CUT) / n)].push(a, b, a + 1, a + 1, b, b + 1);
+      if (!(i % 2) && !(j % 2)) rough.push(a, b + n + 1, a + 2, a + 2, b + n + 1, b + n + 3);
     }
   const g = geo(P, null, I);
   g.setAttribute('color', new T.BufferAttribute(new Float32Array(C), 3));
   g.setAttribute('aM', new T.BufferAttribute(new Float32Array(M), 3));
-  return new T.Mesh(g, gouache());
+  const paint = gouache(),
+    all = new T.Group();
+  all.add(tiles(g, squares, paint), tiles(g, [rough], paint));
+  // coarse: for the wide shadow. flip: seen from below, for the lake, which has no use for its own floor
+  all.see = (coarse, flip) => {
+    const [fine, plain] = all.children;
+    plain.visible = coarse;
+    fine.visible = !coarse;
+    for (const m of fine.children) m.visible = !flip || m.geometry.boundingBox.max.y > 0;
+  };
+  return all;
 }
 
 // a road laid over the ground, with a line down the middle where cars go
@@ -122,8 +139,11 @@ export function road(points, wide = 6, { line = false, ink = INK.road, lift = 0.
 }
 
 /* trees, the way an illustrator remembers them */
-function pine(sides) {
-  const out = [paint(can(0.16, 0.24, 1.6, 5), INK.bark, 0.5, 0, 0).translate(0, 0.8, 0)];
+// plain: how one looks from so far away that its edge is smooth and its trunk is gone
+function pine(sides, { plain = false, trunk = 5 } = {}) {
+  const out = trunk
+    ? [paint(can(0.16, 0.24, 1.6, trunk, true), INK.bark, 0.5, 0, 0).translate(0, 0.8, 0)]
+    : [];
   for (let k = 0; k < 5; k++) {
     const r = 1.75 - k * 0.32,
       y = 1.1 + k * 1.22,
@@ -131,28 +151,64 @@ function pine(sides) {
       P = [],
       N = [],
       I = [];
-    for (let i = 0; i <= sides * 2; i++) {
-      const a = (i / (sides * 2)) * TAU + k,
-        q = i % 2 ? 0.78 : 1,
-        drop = i % 2 ? 0.16 : -0.1;
+    for (let i = 0, n = plain ? sides : sides * 2; i <= n; i++) {
+      const a = (i / n) * TAU + k,
+        q = plain ? 0.94 : i % 2 ? 0.78 : 1,
+        drop = plain ? 0.02 : i % 2 ? 0.16 : -0.1;
       P.push(Math.cos(a) * r * q, y + drop, Math.sin(a) * r * q, 0, y + h, 0);
       N.push(Math.cos(a) * 0.86, 0.5, Math.sin(a) * 0.86, Math.cos(a) * 0.5, 0.86, Math.sin(a) * 0.5);
-      if (i < sides * 2) I.push(i * 2, i * 2 + 1, i * 2 + 2);
+      if (i < n) I.push(i * 2, i * 2 + 1, i * 2 + 2);
     }
     out.push(paint(geo(P, N, I), new T.Color('#ffffff').multiplyScalar(0.8 + k * 0.055), 0.72, 0, 0));
   }
   return join(out);
 }
-function round(a, b) {
+// of a ball in a heap only what isn't inside another one
+function outer(g, me, heap) {
+  const P = g.attributes.position,
+    inside = (i) =>
+      heap.findIndex(
+        (q) =>
+          q[3] !== me[3] && Math.hypot(P.getX(i) - q[0], P.getY(i) - q[1], P.getZ(i) - q[2]) < q[3] * 0.72,
+      ),
+    list = [];
+  for (let i = 0, I = g.index.array; i < I.length; i += 3) {
+    const [a, b, c] = [I[i], I[i + 1], I[i + 2]],
+      q = inside(a);
+    if (q < 0 || inside(b) !== q || inside(c) !== q) list.push(a, b, c);
+  }
+  g.setIndex(list);
+  return g;
+}
+// the heap under one cloth
+function drape(heap, a, b) {
+  const g = ball(1, a, b),
+    P = g.attributes.position,
+    d = V();
+  for (let i = 0; i < P.count; i++) {
+    d.fromBufferAttribute(P, i);
+    // how far one has to go from the middle to leave the last ball
+    const out = heap.map(([x, y, z, s]) => {
+      const along = d.x * x + d.y * (y - 3.4) + d.z * z,
+        off = x * x + (y - 3.4) ** 2 + z * z - along * along;
+      return off < s * s ? along + Math.sqrt(s * s - off) : 0;
+    });
+    d.multiplyScalar(Math.max(...out));
+    P.setXYZ(i, d.x, d.y + 3.4, d.z);
+  }
+  return g;
+}
+function round(a, b, plain = false) {
   const r = rng(5),
-    out = [paint(can(0.16, 0.3, 2.4, 5), INK.bark, 0.5, 0, 0).translate(0, 1.2, 0)],
+    out = [paint(can(0.16, 0.3, 2.4, plain ? 3 : 5, true), INK.bark, 0.5, 0, 0).translate(0, 1.2, 0)],
     puffs = [[0, 3.6, 0, 1.55]];
   for (let i = 0; i < 8; i++) {
     const t = (i / 8) * TAU + r();
     puffs.push([Math.cos(t) * 1.05, 3.1 + r() * 1.3, Math.sin(t) * 1.05, 0.75 + r() * 0.42]);
   }
+  if (plain) return join([...out, paint(drape(puffs, a, b), '#ffffff', 0.85, 0, 0)]);
   for (const [x, y, z, s] of puffs) {
-    const g = ball(s, a, b).translate(x, y, z),
+    const g = outer(ball(s, a, b).translate(x, y, z), [x, y, z, s], puffs),
       N = g.attributes.normal,
       P = g.attributes.position,
       v = V();
@@ -170,10 +226,11 @@ function round(a, b) {
 }
 
 // Trees stand in plots, so that a view draws only the plots it can see, and the far ones out of fewer strokes.
-const PLOT = 110;
+const PLOT = 60,
+  STEPS = [14, 4]; // from this many dots to a metre down, the next plainer tree will do
 class Plots {
-  constructor(near, far, mat) {
-    this.shapes = [near, far];
+  constructor(shapes, mat) {
+    this.shapes = shapes;
     this.mat = mat;
     this.lots = new Map();
   }
@@ -184,22 +241,21 @@ class Plots {
   }
   done(group) {
     this.plots = [...this.lots.values()].map((list) => {
-      const two = this.shapes.map((g) => {
-        const m = new T.InstancedMesh(g, this.mat, list.length);
-        list.forEach(([at, tint], i) => (m.setMatrixAt(i, at), m.setColorAt(i, tint)));
-        m.computeBoundingSphere();
-        m.castShadow = true;
-        group.add(m);
-        return m;
-      });
-      return { two, mid: two[0].boundingSphere.center, r: two[0].boundingSphere.radius };
+      const m = new T.InstancedMesh(this.shapes[0], this.mat, list.length);
+      list.forEach(([at, tint], i) => (m.setMatrixAt(i, at), m.setColorAt(i, tint)));
+      m.computeBoundingSphere();
+      m.castShadow = true;
+      group.add(m);
+      return m;
     });
   }
-  see(near, places) {
-    for (const { two, mid, r } of this.plots) {
-      const close = places.some((p) => p && Math.hypot(mid.x - p.x, mid.z - p.z) < near + r);
-      two[0].visible = close;
-      two[1].visible = !close;
+  // dots: how many to a metre at some distance. dark: only for a wide shadow. near: no fine trees further away than this from any of the places
+  see(dots, eye, near, places, dark) {
+    for (const m of this.plots) {
+      const { center: c, radius } = m.boundingSphere,
+        d = dots(c.distanceTo(eye) - radius),
+        close = places.some((p) => p && Math.hypot(c.x - p.x, c.z - p.z) < near + radius);
+      m.geometry = this.shapes[dark ? 3 : Math.max(close ? 0 : 1, STEPS.filter((s) => d < s).length)];
     }
   }
 }
@@ -209,8 +265,11 @@ export function woods(clear, onRoad, extra = []) {
   const r = rng(11),
     group = new T.Group(),
     m = gouache(),
-    pines = new Plots(pine(11), pine(5), m),
-    rounds = new Plots(round(9, 6), round(5, 4), m),
+    pines = new Plots(
+      [pine(11), pine(5), pine(6, { plain: true, trunk: 3 }), pine(6, { plain: true, trunk: 0 })],
+      m,
+    ),
+    rounds = new Plots([round(9, 6), round(5, 4), round(9, 6, true), round(8, 5, true)], m),
     P = ['#2f7a6c', '#3c8c74', '#28695f', '#56a07c', '#2b7470'].map((c) => new T.Color(c)),
     R = ['#79b886', '#93c587', '#b9d07f', '#66a87f', '#f0a45c', '#d9d583'].map((c) => new T.Color(c)),
     free = (x, z) => clear.every(([a, b, q]) => Math.hypot(x - a, z - b) > q),
@@ -247,7 +306,12 @@ export function woods(clear, onRoad, extra = []) {
   for (const [x, z, k, top] of extra) put(pines, x, z, k, (top - height(x, z)) / 7.6, P.slice(0, 1));
   pines.done(group);
   rounds.done(group);
-  return { group, see: (...places) => (pines.see(70, places), rounds.see(70, places)) };
+  // cam: who looks. high: how high the picture is, in dots. places: where things are near. dark: see Plots
+  const see = (cam, high, places, dark) => {
+    const dots = sharp(cam, high);
+    for (const p of [pines, rounds]) p.see(dots, cam.position, 70, places, dark);
+  };
+  return { group, see };
 }
 
 /* the lake */
@@ -284,7 +348,7 @@ function lake() {
   const n = 110,
     P = [],
     D = [],
-    I = [];
+    squares = Array.from({ length: CUT * CUT }, () => []);
   for (let j = 0; j <= n; j++)
     for (let i = 0; i <= n; i++) {
       const x = ((i / n) * 2 - 1) * 230,
@@ -296,13 +360,31 @@ function lake() {
     for (let i = 0; i < n; i++) {
       const a = j * (n + 1) + i,
         b = a + n + 1;
-      if (Math.max(D[a], D[a + 1], D[b], D[b + 1]) > -0.02) I.push(a, b, a + 1, a + 1, b, b + 1);
+      if (Math.max(D[a], D[a + 1], D[b], D[b + 1]) > -0.02)
+        squares[Math.floor((j * CUT) / n) * CUT + Math.floor((i * CUT) / n)].push(
+          a,
+          b,
+          a + 1,
+          a + 1,
+          b,
+          b + 1,
+        );
     }
-  const g = geo(P, null, I);
+  const g = new T.BufferGeometry(),
+    paint = water();
+  g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
   g.setAttribute('aDeep', new T.BufferAttribute(new Float32Array(D), 1));
-  const m = new T.Mesh(g, water());
-  m.layers.set(1);
-  return m;
+  const pool = tiles(g, squares, paint);
+  pool.traverse((m) => m.layers.set(1));
+  pool.paint = paint;
+  // whether any of it is in this picture
+  const sight = new T.Frustum(),
+    m = new T.Matrix4();
+  pool.in = (cam) => {
+    sight.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    return pool.children.some((q) => sight.intersectsBox(q.geometry.boundingBox));
+  };
+  return pool;
 }
 
 /* the sky: a wash from butter to teal, hills behind the hills, and nine clouds that never rain */
@@ -422,7 +504,8 @@ function clouds() {
 
 export function land() {
   const group = new T.Group(),
-    pool = lake();
-  group.add(ground(), pool, sky());
-  return { group, pool };
+    pool = lake(),
+    floor = ground();
+  group.add(floor, pool, sky());
+  return { group, pool, floor };
 }

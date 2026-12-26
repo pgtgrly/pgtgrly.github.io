@@ -133,6 +133,7 @@ class World {
     desk.hold(this.tilt, Math.min(1, w / full), turn);
     ink.uniforms.uTilt.value.set(this.tilt[0] * 0.25, this.tilt[1] * 0.25);
     walk.stop(name);
+    paintings.busy = false;
     paintings.move(walk.spot());
     const ending = page.list[i].name === 'end' || page.list[i].name === 'again';
     paintings.ending(ending);
@@ -169,10 +170,11 @@ class World {
       meet = ending ? this.meet : null;
     if (inside && !all) {
       // while nobody sees the card, the next one is got ready
-      if (ending && this.odd) desk.fill(false, 1, this.meet);
+      if (ending && this.odd && !this.paintings.busy) desk.fill(false, 1, this.meet);
       this.odd = !this.odd;
       return;
     }
+    if (this.paintings.busy && !all) return;
     if (
       !inside &&
       !desk.fill(all, desk.end, meet) &&

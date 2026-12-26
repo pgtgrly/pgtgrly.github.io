@@ -16,7 +16,7 @@ export class Show {
     Object.assign(this, { paintings, calm, gone });
     const floor = height(DX, DZ - 24);
     this.film = new Film(list, [DX, floor + 4 + 5.75, DZ - 24 + 0.2, 24, 11.5]);
-    this.stall = new Stall();
+    this.stall = new Stall(paintings.town.detail);
     this.stall.group.position.set(STAND[0], height(...STAND), STAND[1]);
     paintings.extra.add(this.film.mesh, this.stall.group);
     apps.on(({ app }) => {

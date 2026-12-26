@@ -3,6 +3,7 @@
 import * as T from '../kit/three.min.js';
 import { TAU, rng } from '../kit/shape.js';
 import { at, box, can, join } from '../kit/geo.js';
+import { whole } from '../detail.js';
 import { bomb as kitBomb } from '../kit/studio.js';
 import { INK } from '../paint.js';
 import { word } from '../alphabet.js';
@@ -97,7 +98,7 @@ export const lid = () =>
 
 // one piece of popcorn
 export function flake(s = 0.09, detail = 1) {
-  const g = join(
+  const g = whole(
     [
       [0, 0, 0, 1],
       [0.7, 0.35, 0.1, 0.72],

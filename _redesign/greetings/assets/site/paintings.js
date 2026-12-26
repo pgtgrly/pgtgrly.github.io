@@ -30,6 +30,8 @@ export class Paintings {
     this.twin.rotation.y = -Math.PI / 2;
     this.twin.visible = false;
     this.extra = new T.Group(); // what other parts of the page put into the town
+    for (const m of [this.fish, this.twin]) this.town.detail.add(m);
+    this.cast.group.traverse((m) => m.isMesh && this.town.detail.add(m, { least: 0.12 }));
     this.scene.add(this.town.group, this.fish, this.twin, this.stone, this.cast.group, this.extra);
     this.cam = camera();
     this.down = camera();
@@ -38,6 +40,7 @@ export class Paintings {
     this.far = new Shade(2048).aim([0, 0, 0], 330);
     this.mirrors = [new T.WebGLRenderTarget(8, 8), new T.WebGLRenderTarget(8, 8)]; // for the window, and for small pictures
     this.spot = HOME;
+    this.busy = false; // whether shadows were painted for this frame: that is enough for one
     this.scene.updateMatrixWorld(true);
   }
   // where his eyes are
@@ -63,14 +66,23 @@ export class Paintings {
   stale(k) {
     if (this.near[k]) this.near[k].old = true;
   }
+  // the next picture is for this eye, and so many dots high: nothing in it is finer than that
+  see(eye, high, { flip = false } = {}) {
+    const { town: t, cam } = this;
+    t.detail.look(eye, high);
+    const wide = eye === this.far.eye;
+    t.see(eye, high, [cam.position, this.aimed], wide);
+    t.floor.see(wide, flip);
+  }
   // view k (or a view of somebody's own) as a picture of w by h in this target.
-  // look(cam) may turn the eye first, and say what place it looks at. meet(cam) is told where the eye ended up
-  draw(k, target, w, h, { look = null, push = null, meet = null, small = false } = {}) {
-    const { renderer, scene, cam, down, fish, town: t } = this,
+  // look(cam) may turn the eye first, and say what place it looks at. meet(cam) is told where the eye ended up.
+  // patient: when all shadows were painted, that is enough for now. Gives back whether there is a picture
+  draw(k, target, w, h, { look = null, push = null, meet = null, small = false, patient = false } = {}) {
+    const { renderer, scene, cam, fish, town: t } = this,
       v = VIEWS[k] ?? k,
       shade = v.shade ?? k;
     aim(cam, v, w / h, push);
-    const spot = look?.(cam) ?? null;
+    const spot = (this.aimed = look?.(cam) ?? null);
     meet?.(cam);
     const stand = ([x, z, up]) => {
       fish.position.set(x, height(x, z) + up, z);
@@ -79,9 +91,12 @@ export class Paintings {
     };
     stand(this.spot);
     this.cast.place(k, fish.position);
-    t.see(cam.position, spot);
+    scene.updateMatrixWorld();
     air.uEye.value.copy(cam.position);
+    const wait = patient && !this.placed;
     if (!this.placed) {
+      this.busy = true;
+      this.see(this.far.eye, this.far.size);
       this.far.draw(renderer, scene);
       this.placed = true;
     }
@@ -99,16 +114,31 @@ export class Paintings {
       near = this.near[shade] ??= Object.assign(new Shade(1536).aim(focus, focus[3]), { old: true });
     }
     if (near.old) {
+      this.busy = true;
+      this.see(near.eye, near.size);
       near.draw(renderer, scene);
       near.old = false;
     }
+    if (wait) return false;
     this.far.use('far');
     near.use('near');
-    const pool = t.pool.material.uniforms,
+    const pool = t.pool.paint.uniforms,
       a = Math.max(8, w >> 1),
       b = Math.max(8, h >> 1);
-    // the lake looks up: the same eye, as far under the water as it is above
     const mirror = this.mirrors[small ? 1 : 0];
+    if (t.pool.in(cam)) this.reflect(mirror, a, b);
+    pool.tBack.value = mirror.texture;
+    pool.uBack.value = 1;
+    pool.uSize.value.set(w, h);
+    this.see(cam, h);
+    renderer.setRenderTarget(target);
+    renderer.render(scene, cam);
+    renderer.setRenderTarget(null);
+    return true;
+  }
+  // the lake looks up: the same eye, as far under the water as it is above
+  reflect(mirror, a, b) {
+    const { renderer, scene, cam, down, town: t } = this;
     if (mirror.width !== a || mirror.height !== b) mirror.setSize(a, b);
     const d = cam.getWorldDirection(new T.Vector3());
     down.fov = cam.fov;
@@ -117,16 +147,11 @@ export class Paintings {
     down.lookAt(down.position.x + d.x, down.position.y - d.y, down.position.z + d.z);
     down.updateMatrixWorld();
     t.pool.visible = false;
+    this.see(down, b, { flip: true });
     air.uFlip.value = 1;
     renderer.setRenderTarget(mirror);
     renderer.render(scene, down);
     t.pool.visible = true;
     air.uFlip.value = 0;
-    pool.tBack.value = mirror.texture;
-    pool.uBack.value = 1;
-    pool.uSize.value.set(w, h);
-    renderer.setRenderTarget(target);
-    renderer.render(scene, cam);
-    renderer.setRenderTarget(null);
   }
 }

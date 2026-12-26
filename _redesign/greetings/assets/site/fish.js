@@ -4,6 +4,7 @@ import * as T from './kit/three.min.js';
 import { clamp, fbm, mix, noise, smin, smooth, TAU } from './kit/shape.js';
 import { at, ball, blob, box, can, geo, join, mesh, pipe } from './kit/geo.js';
 import { INK, gouache } from './paint.js';
+import { whole } from './detail.js';
 import { dab } from './town/build.js';
 
 export const TALL = 15.5; // metres, from the ground to the top of his head
@@ -353,7 +354,7 @@ function arms() {
 const paintbox = () => gouache({ side: T.DoubleSide });
 // him, looking along +z
 export function trout() {
-  const g = join([skin(), face(), tie(), arms()]);
+  const g = whole([skin(), face(), tie(), arms()]);
   g.scale(TALL / MAKE, TALL / MAKE, TALL / MAKE);
   const m = mesh(g, paintbox());
   m.name = 'mascot';
