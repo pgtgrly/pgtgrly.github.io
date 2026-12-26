@@ -899,7 +899,7 @@ for (const b of $$('[data-lights]'))
     if (to) seenBlink = true;
     if (still) paintOnce();
   });
-const boom = $('[data-boom]'),
+const boom = $('[data-boom]') ?? document.createElement('button'), // without an app there is none on the page
   calm_ = () => {
     boomed = null;
     boom.textContent = 'Let it go off';

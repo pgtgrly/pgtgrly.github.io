@@ -66,8 +66,9 @@ function measure() {
   }
   now.B.name.block = small ? [-9, 12] : [-23 * k, 27 * k];
   now.B.name.tilt = small ? -0.008 : -0.018;
-  const n = rect(signs[1].querySelector('.next')),
-    a = rect(signs[1].querySelector('.copy')),
+  const a = rect(signs[1].querySelector('.copy')),
+    next = signs[1].querySelector('.next'), // not there without an app
+    n = next ? rect(next) : [a[0], g, a[2], g],
     y0 = a[3] + (small ? 16 : 30),
     y1 = n[1] - (small ? 16 : 30),
     y2 = y1 - y0;
