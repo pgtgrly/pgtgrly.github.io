@@ -184,8 +184,8 @@ export function stage({ places, ways }) {
     (e) => (point = onWords(e) ? null : { x: e.clientX, y: e.clientY, left: POINTED }),
     { passive: true },
   );
-  addEventListener('click', (e) => {
-    if (onWords(e)) return;
+  // on the canvas itself: an iPhone sends no click to the window for a tap on a picture
+  canvas.addEventListener('click', (e) => {
     point = { x: e.clientX, y: e.clientY, left: POINTED };
     const i = Math.round(s.u);
     if (Math.abs(s.u - i) < 0.02) s.act(() => all[i].tap?.(e.clientX, e.clientY + all[i].lift));
