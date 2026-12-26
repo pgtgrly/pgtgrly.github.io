@@ -328,7 +328,12 @@ html:not(.js) main {
   margin: auto;
   padding: 5rem 1rem 3rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.4rem;
+}
+html:not(.js):has(> .front),
+html:not(.js) .front {
+  overflow-x: clip;
 }
 html:not(.js) .spread {
   padding: 2.2rem clamp(1.2rem, 5vw, 3.4rem);
@@ -357,8 +362,11 @@ html:not(.js) .sheet-in a {
 html:not(.js) :is(button, .live) {
   display: none;
 }
+html:not(.js) .sheet-in > * {
+  min-width: 0;
+}
 html:not(.js) .spread h2 {
-  font: 700 clamp(2rem, 5vw, 3.2rem)/1.05 var(--head);
+  font: 700 clamp(1.8rem, 5vw, 3.2rem)/1.05 var(--head);
   margin-bottom: 0.6rem;
 }
 html:not(.js) h2[data-ink='mark'] {

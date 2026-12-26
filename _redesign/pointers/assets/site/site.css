@@ -154,6 +154,13 @@ main {
   inset: -3.5em -5em -3.5em -8em;
   background: radial-gradient(closest-side, var(--under, #10171fcc) 35%, #0000);
 }
+/* the row of links is longer than the words above it */
+@media (min-width: 760px) and (min-aspect-ratio: 17/20) {
+  .deep .links .text::before {
+    right: -17em;
+    background: radial-gradient(closest-side, var(--under, #10171fcc) 55%, #0000);
+  }
+}
 .deep .intro .text {
   top: calc(95svh - var(--h, 20rem));
   margin-left: auto;
