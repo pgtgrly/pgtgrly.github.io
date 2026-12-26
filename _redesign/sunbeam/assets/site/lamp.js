@@ -18,6 +18,7 @@ export function lamp(canvas) {
     antialias: false,
     depth: false,
     powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: true, // a processor that plays at being a graphics card is too slow for this
   });
   if (!gl) return null;
   const quad = gl.createBuffer();
@@ -100,9 +101,14 @@ export function lamp(canvas) {
     H = 1,
     small = null,
     soft = [];
+  const sizes = new Map();
   function lay(t, picture) {
+    const size = `${picture.width} ${picture.height}`,
+      what = [gl.RGBA, gl.UNSIGNED_BYTE, picture];
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    if (sizes.get(t) === size) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, ...what);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ...what);
+    sizes.set(t, size);
   }
 
   return {

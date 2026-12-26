@@ -34,6 +34,7 @@ const SAID = 0.76; // how far down the window the scene says something, as in si
 const SOON = 70; // px of the page in which that comes and goes
 const SOFT = 9; // how quickly the picture follows the page
 const POINTED = 3.5; // seconds that a pointer counts after it last moved
+const HOPELESS = 0.1; // and longer than this it won't ever get there with the lamp
 const SLOW = 0.038; // seconds for a frame: when it takes longer than this, fewer pixels. A phone that saves its battery takes 0.033
 
 export function stage({ places, ways, wide }) {
@@ -241,11 +242,12 @@ export function stage({ places, ways, wide }) {
         : s.u + (to - s.u) * (1 - Math.exp(-dt * SOFT));
     move(dt);
     show();
-    // a tired machine gets fewer pixels, twice at most, and then no lamp
-    if (real < 0.2 && ++frames > 30) late += (real - late) * 0.05;
-    if (frames > 120 && late > SLOW && (cut > 0.5 || light)) {
+    // a tired machine gets fewer pixels, twice at most, and then no lamp. One that can't do it at all gets none at once
+    if (real < 0.7 && ++frames > 12) late += (real - late) * (frames < 40 ? 0.12 : 0.05);
+    if ((frames > 40 && late > HOPELESS && light) || (frames > 120 && late > SLOW && (cut > 0.5 || light))) {
+      const less = late < HOPELESS && cut > 0.5;
       frames = late = 0;
-      if (cut > 0.5) {
+      if (less) {
         cut *= 0.72;
         pixels();
       } else flat();
