@@ -55,7 +55,22 @@ await visitor(async (page) => {
   const at = () => page.url().slice(url.length);
   await front(page, '?look=cola');
   await page.goto(`${url}/`);
-  ask('the front page has the Game of Life', await page.locator('canvas[data-life]').count());
+  await page.waitForTimeout(2000);
+  const life = await page.evaluate(
+    async (png) => {
+      const picture = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob());
+      const { width, height } = picture;
+      const flat = new OffscreenCanvas(width, height).getContext('2d');
+      flat.drawImage(picture, 0, 0);
+      const dots = flat.getImageData(width * 0.55, 0, width * 0.45, height * 0.9).data;
+      let warm = 0; // the newest cells are orange, and nothing else on that side of the page is
+      for (let i = 0; i < dots.length; i += 4) if (dots[i] > 120 && dots[i] > dots[i + 1] * 1.6) warm++;
+      return warm;
+    },
+    (await page.screenshot({ type: 'png' })).toString('base64'),
+  );
+  ask('the front page draws the Game of Life', life > 2000, `${life} orange dots`);
+  ask('and it can be paused', await page.getByRole('button', { name: 'Pause life' }).isVisible());
   await page.click('a[href="/remix/"]');
   ask('its link gives a new world', ((await settle(page)) ?? 'cola') !== 'cola' && at() === '/remix/', at());
   for (const [from, to] of [
