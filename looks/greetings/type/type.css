@@ -1,0 +1,20 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Lakeside';
+src: url('/looks/greetings/type/lakeside.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Lakeside';
+src: url('/looks/greetings/type/lakeside-bold.woff2') format('woff2');
+font-weight: 700;
+font-display: swap;
+}
+@font-face {
+font-family: 'Wish You';
+src: url('/looks/greetings/type/wishyou.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}

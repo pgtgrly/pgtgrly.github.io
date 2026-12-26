@@ -1,0 +1,61 @@
+---
+layout: null
+sitemap: false
+look: {"name": "flaps", "title": "Split-flap wall", "says": "A split-flap wall in low sun. Blow a hole in it and see who keeps it turning.", "theme_color": "#f4b4ad", "og_alt": "A wall of split-flap cards in low sun, seen from the side, with the name Pranav Garg standing out of it in wine-red letters on pink.", "pair": 29, "type": ["barlow-condensed-400.woff2", "barlow-condensed-700.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+{% assign mods = "stage,hand,wall/board,wall/cards,wall/print,pages/studio,pages/show,hall/hall,crew/wheel,kit/shape,kit/strokes" | split: "," %}{% for m in mods %}<link rel="modulepreload" href="{%- assign one = m | prepend: ',' | append: ',' -%}{% if m contains 'kit/' or m contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/flaps/{% endif %}{{ m }}.js">{% endfor %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#below">Skip to the words</a>
+{% include exits.html %}
+<canvas class="wall" aria-hidden="true"></canvas>
+<header class="page name on" data-page="name"><div class="board">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1>{% assign n = t.name | split: " " %}{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
+  <p class="lede">{{ t.bio }}</p>
+  <p class="moves aside">Type, and the wall will spell it.</p>
+  <form class="moves"><input class="type" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type something for the wall to spell" placeholder="Your words here"></form>
+  <p class="moves"><button type="button" data-sound aria-pressed="false">Sound on</button></p>
+</div></header>
+<main id="below">
+  <section class="page talks" data-page="talks" aria-labelledby="h-t"><div class="board">
+    <h2 id="h-t" class="big">Talks</h2>
+    <p class="about">{{ t.job }} {{ t.talking }}</p>
+    <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="page writing" data-page="writing" aria-labelledby="h-b"><div class="board">
+    <h2 id="h-b" class="big">Writing</h2>
+    <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p><a href="/blog/" data-more>{{ t.say.posts }}</a></p>
+  </div></section>
+  <section class="page studio" data-page="studio" aria-labelledby="h-s"><div class="board">
+    <p class="big"><span>{{ t.studio.line[0] }}</span> <span>{{ t.studio.line[1] }}</span></p>
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="about">{{ t.studio.about }} {{ cast_line }}</p>
+    <p class="go"><a class="visit" href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-fuse data-featured>Light the fuse</button></p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="line">{{ game_line }}</p>
+      <p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+    <p class="aside look moves" data-featured>{{ cast.robot }} counts down on his own face.</p>
+  </div></section>
+  <section class="page back live" data-page="back" aria-labelledby="h-r"><div class="board">
+    <div class="sign"><h2 id="h-r">The back of the wall</h2>
+    <p class="aside look">{{ cast.dog }} turns every drum in the wall from inside that wheel.</p>
+    <p class="moves"><button type="button" data-hurry>Faster</button></p></div>
+  </div></section>
+</main>
+<footer class="page end" data-page="end"><div class="board">
+  <p class="big painted">Hello</p>
+  <p class="lede moves aside">You can type on any page, and the wall will spell that too.</p>
+  <p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a> <a href="#top">Back to the top</a></p>
+</div></footer>
+<script type="module" src="/looks/flaps/flaps.js"></script>
+</body>
+</html>

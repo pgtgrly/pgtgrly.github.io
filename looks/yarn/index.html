@@ -1,0 +1,57 @@
+---
+layout: null
+sitemap: false
+look: {"name": "yarn", "title": "Yarn", "says": "One strand of wool, knitted into my name, a jumper, sock puppets and sheep.", "theme_color": "#1c5560", "og_alt": "The name Pranav Garg as fat stuffed knitted letters in red, pink, orange, yellow and cream wool, lying on a giant hand-knitted teal blanket. One letter wears a bobble hat, a crocheted grey kitten sits by a ball of wool, and the loose end of the strand runs from the last letter to the ball.", "pair": 80, "apps": "weave", "music": "along", "type": ["delius-400.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/kit/three.min.js"><link rel="modulepreload" href="/looks/yarn/scene.js"><link rel="modulepreload" href="/looks/yarn/state.js"><link rel="modulepreload" href="/looks/yarn/stage.js"><link rel="modulepreload" href="/looks/yarn/knits.js"><link rel="modulepreload" href="/looks/yarn/strand.js"><link rel="modulepreload" href="/looks/yarn/studio.js"><link rel="modulepreload" href="/looks/yarn/kitten.js"><link rel="modulepreload" href="/looks/yarn/wool.js"><link rel="modulepreload" href="/looks/yarn/make.js"><link rel="modulepreload" href="/looks/yarn/toys.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the words</a>
+{% include exits.html %}
+<canvas class="wool" data-wool="page" aria-hidden="true"></canvas>
+<header class="part hero" data-part="0"><div class="plot">
+  <nav class="top" aria-label="Site"><a data-on="label" href="/blog/">{{ t.say.blog }}</a><a data-on="label" href="{{ t.resume }}">{{ t.say.resume }}</a><a class="far" data-on="label" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1 class="name" data-name>{{ t.name }}</h1>
+  <div class="note" data-on="label"><p class="big">{{ t.bio }}</p><p class="how aside look">It’s all one strand of wool. <button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
+  <button class="tag" type="button" data-pull>Pull the loose end</button>
+</div></header>
+<main>
+  <section class="part work" data-part="1" id="work" aria-labelledby="h1"><div class="plot">
+    <h2 class="sewn" id="h1" data-chain>Day job</h2>
+    <div class="put" data-put="jumper"></div>
+    <div class="note" data-on="label"><p class="big">{{ t.job }}</p><p>{{ t.talking }}</p></div>
+  </div></section>
+  <section class="part studio" data-part="2" id="studio" aria-labelledby="h2"><div class="plot">
+    <h2 class="sewn" id="h2" data-chain>{{ t.studio.name }}</h2>
+    <div class="put bang" data-put="bomb"></div>
+    <div class="put tiles" data-put="tiles"></div>
+    <div class="put crew" data-put="crew"></div>
+    <div class="note" data-on="label"><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" data-boom>Light the fuse</button></p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }} {{ game.when }}. <a href="{{ game.link }}">See the game</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
+  </div></section>
+  <section class="part talks" data-part="3" id="talks" aria-labelledby="h3"><div class="plot">
+    <h2 class="sewn" id="h3" data-chain>Talks</h2>
+    <ul class="says">{% for k in talks %}<li><div class="put sock" data-put="sock"></div><div class="note" data-on="label"><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}</span></div></li>{% endfor %}</ul>
+  </div></section>
+  <section class="part writing" data-part="4" id="writing" aria-labelledby="h4"><div class="plot">
+    <h2 class="sewn" id="h4" data-chain>Writing</h2>
+    <div class="leaf" data-on="paper"><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="all"><a href="/blog/">{{ t.say.posts }}</a></li></ul></div>
+    <div class="put hole" data-put="swatch"></div>
+    <div class="note moth" data-on="label"><p class="aside look">A moth has been at this one. <button type="button" data-darn>Darn the hole</button></p></div>
+  </div></section>
+  <section class="part hello" data-part="5" id="hello" aria-labelledby="h5"><div class="plot">
+    <h2 class="sewn" id="h5" data-chain>Hello</h2>
+    <div class="put field" data-put="field"></div>
+    <p class="links">{% for l in t.links %}<a data-on="label" href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a data-on="label" href="{{ t.resume }}">{{ t.say.resume }}</a><a data-on="label" href="/blog/">{{ t.say.blog }}</a>{% for w in site.data.site.ways %}<a data-on="label" href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a data-on="label" class="back" href="#top">Back to the first stitch</a></p>
+  </div></section>
+</main>
+<script type="module" src="/looks/yarn/start-kit.js"></script>
+</body>
+</html>

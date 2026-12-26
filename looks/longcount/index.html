@@ -1,0 +1,34 @@
+---
+layout: null
+sitemap: false
+look: {"name": "longcount", "title": "Long count", "says": "The Maya calendar as a working stone machine, set to today.", "theme_color": "#2a2a1e", "og_alt": "Two carved limestone wheels, the Maya count of days, mesh like gears in a mossy stone court. Morning sun rakes across a carved lintel above them, where pale letters on old blue paint read Pranav Garg.", "modules": ["longcount", "page", "count", "signs", "carve", "stone", "lots", "plates", "court", "air", "beasts", "sound", "words", "kit/three.min", "kit/look", "kit/shape", "kit/geo", "kit/studio", "scene", "state", "stage", "built", "sight", "hour", "machine", "hands", "acts", "view"], "pair": 46, "apps": "spin", "music": "along", "type": ["alegreya-sans-sc-400.woff2", "alegreya-sans-sc-700.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>if (window.WebGL2RenderingContext) { document.documentElement.classList.add('js'); setTimeout(function () { document.documentElement.classList.add('late'); }, 1400); }</script>
+{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/longcount/{% endif %}{{ n }}.js">{% endfor %}
+</head>
+<body class="front">
+<a class="skip" href="#job">Skip to the words</a>
+{% include exits.html %}
+<canvas class="stage" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<div class="knobs live"><button type="button" data-water aria-pressed="false">Let the water in</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<p class="date live" data-day><b></b> <span></span> <span></span></p>
+<header class="act" id="top"><div class="leaf one"><h1><img src="/looks/longcount/name.svg" alt="" width="1200" height="400"><span class="vh">Pranav Garg</span></h1><p class="big">{{ t.bio }}</p><p class="live how aside">These wheels are the Maya calendar, set to today. Scroll and the days go by.</p></div></header>
+<main>
+  <section class="act" id="job" aria-label="The day job"><div class="leaf two"><p class="huge">{{ t.job }}</p><p class="live aside">Drag a wheel to any day you like, or give it your birthday.</p><p class="go live"><label>Your birthday <input type="date" data-born min="0100-01-01" max="9999-12-31"></label></p><p class="live said" data-said role="status"></p></div></section>
+  <section class="act" id="talks" aria-labelledby="h-t"><div class="leaf three"><h2 id="h-t">Talks</h2><p>{{ t.talking }}</p><ul class="list talks">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></li>{% endfor %}</ul></div></section>
+  <section class="act" id="studio" aria-labelledby="h-s"><div class="leaf four"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-bang>Light the bomb</button></p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
+      <p class="go"><a href="{{ game.link }}">{{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>
+  <section class="act" id="writing" aria-labelledby="h-b"><div class="leaf five"><h2 id="h-b">Writing</h2><ul class="list posts">{% for p in site.posts limit: 5 %}<li data-on="{{ p.date | date: "%Y-%m-%d" }}"><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="live how point aside">Point at one and the wheels go back to the day it was written.</p><p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div></section>
+</main>
+<footer class="act" id="end"><div class="leaf six"><p class="huge live aside look">Fifty-two years later.</p><p class="live aside look">It takes 18,980 days before both wheels stand the way they stand today.</p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a> <a class="live" href="#top">Back to today</a></p></div></footer>
+<script type="module" src="/looks/longcount/longcount.js" onerror="document.documentElement.classList.remove('js')"></script>
+</body>
+</html>

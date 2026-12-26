@@ -1,0 +1,74 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{Book}from'./book.js';
+import{controls}from'./controls.js';
+import{Hand}from'./hand.js';
+import{photo}from'./photo.js';
+import{Press}from'./press.js';
+import{Sound}from'/looks/sound/sound.js';
+import{Story}from'./story.js';
+import{plan}from'./tune.js';
+
+const root=document.documentElement;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const SMALL=600;
+const FINE=3.6;
+
+
+export async function comic(box,asked,lost){
+const canvas=box.querySelector('.press');
+const press=new Press(canvas);
+const small=Math.min(innerWidth,innerHeight)<SMALL;
+if(small)press.U.uPitch.value=FINE;
+const sound=new Sound(plan);
+let book=null;
+let page=null;
+const story=new Story({
+still:reduced.matches||asked.has('still'),
+sound:(name)=>sound.play(name),
+status:box.querySelector('[role=status]'),
+quake:()=>{
+box.classList.remove('quake');
+void box.offsetWidth;
+box.classList.add('quake');
+},
+changed:(what)=>{
+if(what==='letters')book.find('finale').fresh=false;
+else if(what==='choice')story.still&&page.settle();
+else book.layout();
+},
+});
+const sharp=Math.min(devicePixelRatio||1,small?2:1.6);
+book=new Book({box,canvas,press,story,hand:new Hand(box),sharp});
+page=controls(book,story,press);
+const go=photo(book,story);
+canvas.addEventListener('webglcontextlost',(e)=>{
+e.preventDefault();
+book.closed=true;
+lost();
+});
+
+root.classList.add('inked');
+book.size();
+const pinned=asked.has('u');
+if(pinned||story.still)await go(Number(asked.get('u')||0),Number(asked.get('warm')||26));
+const measure=()=>{
+if(
+root.clientWidth===book.wide&&
+innerHeight<=book.tall*1.02&&
+Math.abs(box.offsetHeight-book.long)<=1
+)
+return;
+book.size();
+if(pinned)book.shoot();
+};
+new ResizeObserver(measure).observe(box);
+addEventListener('resize',measure);
+document.fonts.ready.then(()=>book.layout());
+reduced.addEventListener('change',()=>{
+story.still=reduced.matches;
+book.stale();
+});
+if(!pinned)book.run();
+return book.open(pinned?0:undefined);
+}

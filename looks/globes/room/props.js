@@ -1,0 +1,214 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+import{mesh}from'/looks/kit/geo.js';
+import{Tiny}from'../tiny/parts.js';
+import{BENCH}from'./plan.js';
+
+
+export function solid(tiny,mat,opts){
+const g=new T.BufferGeometry();
+const n=tiny.p.length/3;
+const[C,M]=[new Float32Array(n*3),new Float32Array(n*3)];
+for(let k=0;k<n;k++){
+C.set([tiny.c[k*4],tiny.c[k*4+1],tiny.c[k*4+2]],k*3);
+M.set([tiny.m[k*3],tiny.m[k*3+1],tiny.c[k*4+3]],k*3);
+}
+g.setAttribute('position',new T.Float32BufferAttribute(tiny.p,3));
+g.setAttribute('normal',new T.Float32BufferAttribute(tiny.n,3));
+g.setAttribute('color',new T.BufferAttribute(C,3));
+g.setAttribute('aM',new T.BufferAttribute(M,3));
+g.setIndex(tiny.i);
+return mesh(g,mat,opts);
+}
+
+export const WOOD='#8a5a34';
+export const BRASS='#c9963a';
+const STEEL='#8b9196';
+const PAINTS=['#c8452e','#e0a02c','#2f7f79','#2f5f9a','#8c4f8f','#d96f8a','#e8e2d2','#4d8a45'];
+const brass={metal:1,rough:0.3};
+const steel={metal:1,rough:0.34};
+
+const jar=(m,x,z,colour)=>{
+m.cyl(0.36,0.62,x,0,z,'#d9dcd6',{rough:0.25,metal:0.7}).ring(
+0.36,
+0.035,
+x,
+0.62,
+z,
+'#c4c8c2',
+{rough:0.25,metal:0.8},
+);
+m.cyl(0.32,0.02,x,0.57,z,colour,{rough:0.12});
+};
+const brush=(m,x,y,z,lean,colour,long=2)=>
+m.at(
+x,
+y,
+z,
+()=>{
+m.cyl([0.045,0.07],long*0.66,0,0,0,colour,{rough:0.3});
+m.cyl(0.075,long*0.12,0,long*0.66,0,BRASS,brass);
+m.lathe(
+[
+[0.07,0],
+[0.1,0.12],
+[0.07,0.3],
+[0.004,0.42],
+],
+0,
+long*0.78,
+0,
+'#3a2a20',
+{rough:0.9},
+);
+},
+lean,
+);
+
+
+export function clutter(narrow){
+const m=new Tiny(12);
+const y=BENCH.y;
+const at=(x,z,draw,o)=>m.at(x,y,z,draw,o);
+const tins=narrow
+?[
+[-6.6,1.3],
+[-5.7,1.0],
+]
+:[
+[5.2,1.3],
+[6.1,1.0],
+[7,1.5],
+[5.7,2.3],
+[7.9,1.1],
+];
+tins.forEach(([x,z],i)=>at(x,z,()=>jar(m,0,0,PAINTS[i])));
+
+at(narrow?4.8:8.6,1.4,()=>{
+m.lathe(
+[
+[0,0],
+[0.44,0],
+[0.46,0.05],
+[0.46,1],
+[0.41,1],
+[0.41,0.1],
+[0,0.1],
+],
+0,
+0,
+0,
+'#e9e0cc',
+{rough:0.3},
+);
+m.ring(0.46,0.03,0,0.72,0,'#2f5f9a',{rough:0.3});
+[
+[0.1,0.12,2.3],
+[-0.16,0.05,2],
+[0.05,-0.2,2.5],
+[-0.05,0.22,1.9],
+[0.2,-0.05,2.1],
+].forEach(([a,b,l],i)=>brush(m,a,0.25,b,{rz:-a*1.1,rx:b*1.1},PAINTS[(i*3)%8],l));
+});
+if(!narrow){
+
+at(-4.6,1.5,()=>
+m.many(4,(i)=>
+stand(m,m.any(-0.06,0.06),i*0.3,m.any(-0.06,0.06),0.72-i*0.05,i%2?'#6b3f22':WOOD),
+),
+);
+at(-2.8,1.2,()=>stand(m,0,0,0,0.6,'#4a2c1c'));
+
+at(0.6,1.5,()=>{
+m.box(3.1,0.1,1.5,0,0,0,'#6f4527')
+.box(3.1,0.22,0.09,0,0,0.74,'#5d3920')
+.box(3.1,0.22,0.09,0,0,-0.74,'#5d3920');
+m.at(0,0.56,0,()=>{
+['#c8452e','#e8e2d2','#e0a02c'].forEach((c,i)=>
+m.house(-1.1+i*0.75,-0.2,0.42,0.36,c,i===1?'#2f7f79':'#5a3b32',{
+ry:m.any(-0.5,0.5),
+lit:'#3b3026',
+}),
+);
+m.pine(1,-0.25,0.75).pine(1.25,0.2,0.6).pine(-0.7,0.4,0.4).pine(-0.2,0.45,0.34);
+});
+});
+
+at(8.2,6.6,()=>
+m
+.ring(0.42,0.05,0,0.05,0,BRASS,brass)
+.cyl(0.4,0.03,0,0.03,0,'#a9c3cc',{rough:0.05})
+.at(0.42,0.05,0,()=>m.cyl(0.06,1.1,0,0,0,'#3b2417',{rz:-Math.PI/2}),{ry:-0.5}),
+);
+at(
+-3.2,
+7.2,
+()=>
+m
+.tube(
+[
+[-0.8,0.04,0.02],
+[0,0.07,0.09],
+[0.8,0.05,0.16],
+],
+0.03,
+STEEL,
+steel,
+)
+.tube(
+[
+[-0.8,0.04,0.02],
+[0,0.07,-0.05],
+[0.8,0.05,-0.12],
+],
+0.03,
+STEEL,
+steel,
+),
+{ry:0.5},
+);
+}
+
+const[sx,sz]=narrow?[2.6,6]:[-7.6,6.6];
+at(sx,sz,()=>
+m.many(narrow?60:150,()=>{
+const[a,r]=[m.any(0,6.28),m.any(0,1)**1.7*1.6];
+m.ball(m.any(0.014,0.045),Math.cos(a)*r,0.015,Math.sin(a)*r*0.6,'#f3f6f8',{
+rough:0.8,
+fine:5,
+});
+}),
+);
+return m;
+}
+
+
+export function stand(m,x,y,z,r,colour='#4a2a1a',plate=true){
+m.lathe(
+[
+[0,0],
+[0.98,0],
+[1,0.03],
+[1,0.1],
+[0.93,0.15],
+[0.9,0.2],
+[0.95,0.25],
+[0.92,0.32],
+[0.8,0.4],
+[0.72,0.42],
+[0.66,0.36],
+[0,0.34],
+].map(([a,b])=>[a*r,b*r]),
+x,
+y,
+z,
+colour,
+{rough:0.32,sides:48},
+);
+m.ring(0.79*r,0.035*r,x,y+0.42*r,z,BRASS,{...brass,rx:Math.PI/2});
+if(plate)m.box(0.6*r,0.12*r,0.03*r,x,y+0.02*r,z+0.995*r,BRASS,brass);
+return m;
+}
+
+export const PERCH=0.98;

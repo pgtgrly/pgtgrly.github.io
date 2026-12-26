@@ -1,0 +1,43 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+import{V,join}from'/looks/kit/geo.js';
+
+const SIDE=54,
+ACROSS=3;
+
+
+export function plots(w,shapes,list,material,depth){
+const from=[],
+long=shapes.map((g)=>g.index?.count??g.attributes.position.count);
+long.reduce((n,k,i)=>((from[i]=n),n+k),0);
+const all=join(shapes),
+use=(i)=>all.setDrawRange(from[i],long[i]),
+M=new T.Matrix4(),
+Q=new T.Quaternion(),
+E=new T.Euler(),
+near=w.phone?34:50,
+lots=Array.from({length:ACROSS*ACROSS},()=>[]);
+const place=(v,mid)=>Math.min(ACROSS-1,Math.max(0,Math.floor((v-mid)/SIDE+ACROSS/2)));
+for(const p of list)lots[place(p[0],0)+ACROSS*place(p[2],-15)].push(p);
+return lots
+.filter((lot)=>lot.length)
+.map((lot)=>{
+const m=new T.InstancedMesh(all,material,lot.length),
+box=new T.Box3();
+lot.forEach((p,i)=>{
+const at=V(p[0],p[1],p[2]);
+box.expandByPoint(at);
+m.setMatrixAt(i,M.compose(at,Q.setFromEuler(E.set(p[4],p[3],p[5])),V(p[6],p[7],p[6])));
+});
+m.boundingSphere=box.getBoundingSphere(new T.Sphere());
+m.boundingSphere.radius+=12;
+m.castShadow=shapes.length>2;
+m.receiveShadow=true;
+if(depth)m.customDepthMaterial=depth;
+m.onBeforeRender=(r,scene,cam)=>use(box.distanceToPoint(cam.position)<near?0:1);
+m.onBeforeShadow=()=>use(2);
+w.scene.add(m);
+return m;
+});
+}

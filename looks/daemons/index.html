@@ -1,0 +1,77 @@
+---
+layout: null
+sitemap: false
+look: {"name": "daemons", "title": "First-person level", "says": "A walk through a level like the first 3D games had, with a map that spells my name.", "theme_color": "#1a0e24", "og_alt": "A painted title picture in chunky pixels: PRANAV GARG in battered teal metal letters above a furnace, two blue creatures and a clockwork dog climbing over the top, and a small orange robot and his robot dog standing below.", "pair": 45, "apps": "pixels", "type": ["daemons.woff2", "sometype-mono.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!DOCTYPE html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}
+{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="home">
+<a class="skip" href="#job">Skip to the words</a>
+{% include exits.html %}
+<div class="glass" aria-hidden="true"><canvas id="view"></canvas></div>
+<main id="words">
+<header class="stop title" data-stop id="top">
+<h1>{{ t.name }}</h1>
+<p class="bio">{{ t.bio }}</p>
+</header>
+<section class="stop" data-stop="job" id="job" aria-labelledby="h-job">
+<h2 id="h-job">{{ t.project }}</h2>
+<p>{{ t.job }}</p>
+</section>
+<section class="stop" data-stop="talks" id="talks" aria-labelledby="h-talks">
+<h2 id="h-talks">Talks</h2>
+<p>{{ t.talking }}</p>
+<ul class="talks">
+{%- for k in talks %}
+<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>
+{%- endfor %}
+</ul>
+</section>
+<section class="stop" data-stop="writing" id="writing" aria-labelledby="h-writing">
+<h2 id="h-writing">Writing</h2>
+<ul class="posts">
+{%- for q in site.posts limit: 8 %}
+<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: '%Y-%m-%d' }}">{{ q.date | date: "%B %Y" }}</time></li>
+{%- endfor %}
+<li class="all"><a href="/blog/">{{ t.say.posts }}</a></li>
+</ul>
+</section>
+<section class="stop" data-stop="studio" id="studio" aria-labelledby="h-studio">
+<h2 id="h-studio">{{ t.studio.name }}</h2>
+<p class="motto">{{ t.studio.line | join: " " }}</p>
+<p>{{ t.studio.about }} {{ cast_line }}</p>
+{% if game %}{% include apps-start.html %}
+{%- for game in apps %}{% include app.html %}
+<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p>{% if game.text %}<p class="more">{{ game.text }}</p>{% endif %}<p class="when"><a href="{{ game.link }}">{{ game.when }}</a></p></div>
+{%- endfor %}
+{% include apps-end.html %}{% endif %}
+<p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" data-fuse data-featured>Light the fuse</button></p>
+</section>
+<section class="stop" data-stop="end" id="end" aria-labelledby="h-end">
+<h2 id="h-end">Find me</h2>
+<ul class="links">
+{%- for l in ends %}
+<li><a href="{{ l.url }}">{{ l.name }}</a></li>
+{%- endfor %}
+<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+<li><a href="/blog/">{{ t.say.blog }}</a></li>
+</ul>
+<dl class="tally" hidden><div><dt>Daemons sent home</dt><dd data-tally="sent">0</dd></div><div><dt>Secrets found</dt><dd data-tally="found">0</dd></div><div><dt>Time</dt><dd data-tally="time">0:00</dd></div></dl>
+</section>
+</main>
+<div class="deck">
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><button type="button" data-play aria-pressed="false">Play</button><button type="button" data-map aria-pressed="false">Map</button><button type="button" data-sound aria-pressed="false">Sound on</button><a class="studio" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+</div>
+<div class="news"><p class="aside note" role="status">Scroll to walk through. Press Play to take over.</p></div>
+<div class="pad" role="group" aria-label="Walk"><button type="button" data-pad="s:-1" aria-label="Step left"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3L6 10l7 7"/></svg></button><span><button type="button" data-pad="f:1" aria-label="Forward"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13l7-7 7 7"/></svg></button><button type="button" data-pad="f:-1" aria-label="Back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7"/></svg></button></span><button type="button" data-pad="s:1" aria-label="Step right"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7-7 7"/></svg></button><button type="button" class="star" data-pad="throw" aria-label="Throw">*</button></div>
+<div class="walk" aria-hidden="true"></div>
+<script type="module" src="/looks/daemons/main.js"></script>
+</body>
+</html>

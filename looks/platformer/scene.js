@@ -1,0 +1,110 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{state}from'./state.js';
+import{setStyle}from'./pen.js';
+import{root,band,q,still,pinned}from'./page.js';
+import{loaded}from'/looks/faces.js';
+import{look,tall,Z,hero,plan,G}from'./stage.js';
+import{W,fit}from'./view.js';
+import{write,wrap}from'./writing.js';
+import{where,glide}from'./scrolling.js';
+import{A,keys}from'./runner.js';
+import{tick}from'./moment.js';
+import{keyboard,buttons,press}from'./hands.js';
+import{pointer,page}from'./pointer.js';
+import{frame,run,later}from'./clocks.js';
+
+Object.assign(look.lens,{
+blur:0.95,
+exposure:0.98,
+vignette:0.55,
+ao:[1.1,0.85,90],
+sat:1.1,
+glow:0.5,
+grain:0.022,
+warm:0.0,
+high:[1.015,1,0.985],
+low:[0.98,1,1.03],
+});
+G.style=()=>state.style;
+G.setStyle=(i)=>{
+state.style=i;
+setStyle(0,i);
+};
+if(!band)for(const listen of[keyboard,buttons,pointer,page])listen();
+G.glide=glide;
+G.step=(dt)=>tick(dt,false);
+await loaded;
+root.classList.add('set');
+fit();
+if(!band){
+write();
+wrap();
+}
+plan();
+if(still&&pinned.at==null)for(const z of Z)z.settle?.(G);
+
+const place=(i)=>{
+const z=Z[i];
+A.i=i;
+A.t=z.route.marks?.pose??z.marks.go;
+A.hop=A.run=null;
+hero.J=null;
+hero.shown=1;
+};
+const lit=(more)=>{
+root.classList.add('lit');
+window.world={run,G,A,hero,...more};
+};
+
+const pictures=()=>{
+const go=(u,n)=>{
+pinned.at=state.fc=state.f=u;
+place(Math.round(u));
+if(q.has('early'))A.t=0;
+for(const z of Z)if(Math.abs(z.i-u)<1.1)z.settle?.(G);
+run(n);
+return[look.tris,look.calls];
+};
+go(pinned.at,+(q.get('warm')||40));
+lit({bang:()=>G.bang(hero.x,hero.y)});
+window.photograph=(u,n=20)=>go(u,n);
+document.title+=' ready';
+};
+
+const stills=()=>{
+const show=()=>{
+const i=Math.round(where());
+if(i!==A.i||!hero.J)place(i);
+run(3);
+};
+state.fc=where();
+place(band?0:Math.round(state.fc));
+run(3);
+lit();
+const soon=()=>{
+cancelAnimationFrame(state.queued);
+state.queued=requestAnimationFrame(show);
+};
+addEventListener('scroll',soon,{passive:true});
+};
+const live=()=>{
+state.fc=where();
+const i=Math.round(state.fc);
+if(i)place(i);
+tick(0.016);
+lit({keys,press});
+state.last=performance.now();
+requestAnimationFrame(frame);
+};
+if(pinned.at!=null)pictures();
+else if(still)stills();
+else live();
+
+addEventListener('resize',()=>{
+if(!band&&innerWidth<innerHeight*0.92!==tall)return startOver();
+fit();
+if(still||pinned.at!=null)later();
+else if(W)tick(0.001);
+});
+document.addEventListener('visibilitychange',()=>(state.last=performance.now()));

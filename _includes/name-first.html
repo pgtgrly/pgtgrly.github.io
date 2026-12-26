@@ -1,0 +1,6 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment -%}
+The name, in the world's own typeface, for as long as its scene takes to load. It stands behind the scene, and goes as the scene comes.
+A world that would be empty until then asks for it with `name_first: true` in look.yml. Ink, place and size: --first-ink, --first-size, --first-lift, --first-z (base.css).
+{%- endcomment -%}
+{% assign w = site.data.site.name | split: " " %}<p class="name-first" aria-hidden="true">{% for one in w %}<b data-first="{{ one }}"></b>{% endfor %}</p>

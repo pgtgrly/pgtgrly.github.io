@@ -1,0 +1,211 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+import{clamp,mix}from'/looks/kit/shape.js';
+import{loaded}from'/looks/faces.js';
+import{$$,land,lite,pinned,q,r,root,scene,still,u}from'./fossil/stage.js';
+import{DO}from'./fossil/doings.js';
+import{dig}from'./fossil/state.js';
+import{draw,parts,size,tick}from'./fossil/frame.js';
+import{hand,makeTools,strike,tap}from'./fossil/hands.js';
+import{hop,later}from'./fossil/moves.js';
+import{layout}from'./fossil/plan.js';
+import{noisePicture,pass}from'./fossil/ground.js';
+import{rise}from'./fossil/beasts.js';
+import{mood,say,sound}from'./fossil/sound.js';
+
+for(const b of $$('[data-do]'))
+b.addEventListener('click',()=>{
+DO[b.dataset.do]?.();
+wake();
+if(still){
+for(let i=0;i<60;i++)tick(0.03);
+draw();
+}
+});
+
+dig.last=0;
+dig.slow=0;
+dig.fast=0;
+dig.asleep=true;
+function loop(now){
+if(document.hidden){
+dig.asleep=true;
+return;
+}
+requestAnimationFrame(loop);
+const gap=Math.max(0,now-dig.last);
+dig.last=now;
+const dt=clamp(gap/1000,0.001,0.034);
+if(gap<1500&&dig.ready){
+if(gap>40){
+dig.slow++;
+dig.fast=0;
+}else{
+dig.fast++;
+if(dig.fast>90)dig.slow=Math.max(0,dig.slow-1);
+}
+if(dig.slow>24&&dig.scale>0.42){
+dig.scale*=0.84;
+dig.slow=0;
+size();
+}
+}
+tick(dt,clamp(gap/1000,0.001,0.13));
+draw();
+mood(Math.round(looking()));
+done();
+}
+function wake(){
+if(still){
+for(let i=0;i<2;i++)tick(0.03);
+draw();
+return;
+}
+if(dig.asleep&&!pinned){
+dig.asleep=false;
+dig.last=performance.now();
+requestAnimationFrame(loop);
+}
+}
+dig.wake=wake;
+dig.show=()=>{
+for(let i=0;i<30;i++)tick(0.03);
+draw();
+};
+document.addEventListener('visibilitychange',()=>{
+if(!document.hidden)wake();
+else say.hush();
+});
+dig.wait=0;
+const again=()=>{
+clearTimeout(dig.wait);
+dig.wait=setTimeout(()=>{
+if(
+Math.abs(document.body.scrollHeight-dig.D)<2&&
+root.clientWidth===dig.W&&
+(dig.small||innerHeight===dig.H)
+)
+return;
+if(layout()){
+if(still||pinned)for(let i=0;i<40;i++)tick(0.03);
+draw();
+}
+},160);
+};
+addEventListener('resize',again);
+addEventListener(
+'scroll',
+()=>{
+if(still)wake();
+},
+{passive:true},
+);
+const done=()=>{
+if(!dig.ready){
+dig.ready=true;
+if(pinned)document.title+=' ready';
+}
+};
+const stops=$$('.stop');
+
+const looking=()=>{
+const m=stops.map((e,i)=>{
+const b=e.getBoundingClientRect();
+return i?b.top+b.height/2-dig.H/2:-scrollY;
+});
+const i=Math.max(
+0,
+m.findLastIndex((v)=>v<=0),
+);
+return i+(m[i+1]?clamp(-m[i]/(m[i+1]-m[i])):0);
+};
+window.world={
+r,
+parts,
+T,
+fit(){
+layout();
+dig.G.begin();
+this.run(40);
+},
+scene,
+u,
+hand,
+DO,
+strike,
+tap,
+rise,
+later,
+dig,
+hop,
+step(n,s=0.034){
+for(let i=0;i<n;i++)tick(s);
+},
+run(n){
+this.step(n);
+draw();
+},
+
+state:()=>({
+u:looking(),
+stops:stops.length,
+word:dig.word&&{
+out:dig.word.out,
+whole:dig.word.whole,
+order:dig.word.order,
+mark:!!dig.word.mark,
+},
+crew:{x:dig.crew.at.x,y:dig.crew.at.y,busy:!!dig.crew.at.work,burst:dig.crew.him.burst},
+bomb:{t:dig.bom.t,gone:dig.bom.gone,n:dig.bom.n},
+big:dig.big.state,
+sound:sound.on,
+}),
+};
+window.photograph=(v,warm=40)=>{
+const i=Math.floor(v),
+a=stops[Math.min(i,stops.length-1)],
+b=stops[Math.min(i+1,stops.length-1)],
+m=(e)=>{
+const c=e.getBoundingClientRect();
+return e===stops[0]?0:c.top+scrollY+c.height/2-dig.H/2;
+};
+scrollTo({top:mix(m(a),m(b),v-i),behavior:'instant'});
+window.world.run(warm);
+r.info.autoReset=false;
+r.info.reset();
+draw();
+const n=r.info.render.triangles+' tris '+r.info.render.calls+' calls';
+r.info.autoReset=true;
+return n;
+};
+root.classList.add('lit');
+root.classList.toggle('still',still);
+await loaded;
+land.uNz.value=noisePicture(r);
+makeTools();
+layout();
+if(still){
+dig.opens=dig.opens.map(()=>1e6);
+for(let i=0;i<6;i++){
+dig.G.u.uOpen.value.fill(500);
+}
+pass(r,dig.G.mSettle,dig.G.S[1]);
+for(const s of[...dig.G.S]){
+dig.G.u.uS.value=s.texture;
+}
+land.u_cover.value.fill(0);
+dig.G.begin();
+for(let i=0;i<(lite?6:40);i++)dig.G.settle(0.001,0,dig.D,2);
+tick(0.02);
+draw();
+}else{
+tick(0.016);
+draw();
+}
+if(pinned){
+photograph(+q.get('u'),+(q.get('warm')||45));
+done();
+}else if(still)done();
+else wake();
+addEventListener('load',again);

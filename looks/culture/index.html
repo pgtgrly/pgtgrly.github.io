@@ -1,0 +1,67 @@
+---
+layout: null
+sitemap: false
+look: {"name": "culture", "title": "Bacteria culture", "says": "The name grown in a glass dish as living colonies, then down the microscope and into the dark.", "theme_color": "#eceee9", "og_alt": "A glass dish on a light box. The name Pranav Garg has grown in it as thick, glossy colonies of bacteria, every letter a different colour and a different way of growing.", "pair": 21, "apps": "grow", "music": "along", "type": ["ibm-plex-sans.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/kit/three.min.js"><link rel="modulepreload" href="/looks/culture/scene.js"><link rel="modulepreload" href="/looks/culture/lab/grow.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#bench">Skip to the next dish</a>
+{% include exits.html %}
+<canvas class="world" data-world="tour" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="stop hero" data-stop="name">
+  <noscript><img class="still-dish" src="/looks/culture/og.jpg" width="1200" height="630" alt=""></noscript>
+  <h1>{{ t.name }}</h1>
+  <div class="board bio" data-board="bio"><p>{{ t.bio }}</p></div>
+</header>
+<main id="bench">
+  <section class="stop" data-stop="studio" aria-labelledby="h-studio">
+    <div class="board" data-board="studio">
+      <h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="lede">{{ t.studio.line | join: " " }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p class="go" data-featured><button type="button" data-light>Light the fuse</button></p>{% endif %}
+    </div>
+  </section>
+  <section class="stop" data-stop="talks" aria-labelledby="h-talks">
+    <div class="board slide" data-board="talks">
+      <h2 id="h-talks">{{ t.job }}</h2>
+      <p>{{ t.talking }}</p>
+      <ul class="lines">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+    </div>
+  </section>
+  <section class="stop" data-stop="writing" aria-labelledby="h-writing">
+    <div class="board" data-board="writing">
+      <h2 id="h-writing">What I’ve written</h2>
+      <ul class="heads">{% for q in site.posts limit: 5 %}<li data-dish="{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p>
+    </div>
+  </section>
+</main>
+<footer class="stop end" data-stop="end">
+  <div class="board night" data-board="end">
+    <h2>Elsewhere</h2>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p>
+    <p class="go"><a href="#top">Back to the first dish</a></p>
+  </div>
+</footer>
+<div class="tools" role="group" aria-label="Lab bench">
+  <span class="inks" role="group" aria-label="What to spread"><button type="button" data-ink="0" aria-pressed="true" aria-label="Red, smooth"></button><button type="button" data-ink="1" aria-pressed="false" aria-label="Gold, in beads"></button><button type="button" data-ink="2" aria-pressed="false" aria-label="Green, in fans"></button><button type="button" data-ink="3" aria-pressed="false" aria-label="Violet, wrinkled"></button><button type="button" data-ink="4" aria-pressed="false" aria-label="Blue, in branches"></button></span>
+  <button type="button" data-fresh>Fresh dish</button><button type="button" data-lamp aria-pressed="false">Lights off</button><button type="button" data-sound aria-pressed="false">Sound on</button>
+</div>
+<p class="say" role="status"></p>
+<script type="module" src="/looks/culture/start-kit.js"></script>
+</body>
+</html>

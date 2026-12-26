@@ -1,0 +1,293 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{loaded}from'/looks/faces.js';
+import{Hand}from'./hand.js';
+import{clamp,smooth}from'/looks/kit/shape.js';
+import{Scene}from'./scene.js';
+import{Sound}from'/looks/sound/sound.js';
+import{plan}from'./tune.js';
+import{Wires}from'./wires.js';
+import words from'/looks/words.js';
+
+const asked=new URLSearchParams(location.search);
+const root=document.documentElement;
+const canvas=document.querySelector('canvas.sky');
+const still=asked.has('still')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pinned=asked.has('u');
+const MANY=20000;
+const FEW=11000;
+const NOON=6;
+const ALONE=5;
+
+class Show{
+#raf=0;
+#last=0;
+#slow=0;
+#count=0;
+#sharp=1;
+#seen=true;
+#quiet=0;
+#was=0;
+acts=[...document.querySelectorAll('.act')];
+
+constructor(scene){
+this.canvas=canvas;
+this.scene=scene;
+this.hand=new Hand(this);
+const list=document.querySelector('.wires');
+if(list?.children.length)this.wires=new Wires(list,still);
+}
+size(){
+const{clientWidth:w,clientHeight:h}=canvas;
+const dpr=devicePixelRatio||1;
+this.d=Math.max(Math.min(dpr,0.6),Math.min(dpr,2)*this.#sharp);
+canvas.width=Math.round(w*this.d);
+canvas.height=Math.round(h*this.d);
+this.w=w;
+this.h=h;
+return[w,h,this.d];
+}
+
+measure(){
+const tops=this.acts.map((el)=>el.getBoundingClientRect().top+scrollY);
+this.stops=this.acts.map((el,i)=>{
+const say=el.querySelector('.say');
+const over=Math.max(0,say.offsetTop+say.offsetHeight+18-innerHeight);
+return{
+el,
+say,
+over,
+top:tops[i],
+long:(tops[i+1]??document.documentElement.scrollHeight)-tops[i],
+};
+});
+}
+layout(){
+this.scene.layout(...this.size());
+if(this.scene.band)return;
+root.classList.toggle('short',this.scene.view.short);
+this.wires?.layout();
+this.acts.forEach((el)=>el.style.removeProperty('--more'));
+this.measure();
+this.stops.forEach(({el,over})=>over&&el.style.setProperty('--more',`${over}px`));
+this.measure();
+}
+
+
+where(){
+if(this.scene.band)return 0;
+if(this.at!==undefined)return this.at;
+const{stops}=this;
+let k=0;
+while(k<stops.length-1&&scrollY>=stops[k+1].top-1)k++;
+const{top,long,over}=stops[k];
+if(k===stops.length-1)return k;
+return k+smooth(0.16,0.92,clamp((scrollY-top-over)/Math.max(1,long-over)));
+}
+
+#walk(dt){
+const{scene}=this;
+const at=this.where();
+this.#quiet=at===this.#was?this.#quiet+dt:0;
+this.#was=at;
+const to=this.#quiet>0.35?Math.round(at):at;
+if(Math.abs(to-scene.u)>1.4)scene.u=to-Math.sign(to-scene.u)*0.7;
+
+const most=dt*(Math.abs(to-scene.u)>0.9?1.6:0.75);
+scene.u+=clamp((to-scene.u)*(1-Math.exp(-dt*6)),-most,most);
+if(Math.abs(to-scene.u)<0.0006)scene.u=to;
+this.mark();
+}
+
+mark(){
+if(this.scene.band)return;
+const on=Math.round(this.scene.u);
+const here=Math.abs(this.scene.u-on)<0.3;
+this.stops.forEach(({el,say,over,top},i)=>{
+el.classList.toggle('on',here&&i===on);
+if(over&&i===on)say.style.translate=`0 ${-Math.round(clamp(scrollY-top,0,over))}px`;
+});
+this.scene.sound?.mood?.(on);
+}
+
+wake(){
+if(this.#raf||!this.#seen||document.hidden||still||pinned)return;
+this.#last=performance.now();
+this.#raf=requestAnimationFrame((t)=>this.#frame(t));
+}
+
+after(){
+if(!still)return this.wake();
+this.scene.flock.time+=0.8;
+this.scene.settle();
+this.scene.draw();
+}
+#frame(t){
+this.#raf=0;
+if(!this.#seen||document.hidden)return;
+const gap=Math.max(0,t-this.#last);
+this.#last=t;
+const dt=gap>1500?0.02:clamp(gap/1000,0.002,0.05);
+if(gap<1500)this.#ease(gap);
+if(!this.scene.band){
+this.#walk(Math.min(0.16,gap/1000));
+this.#alone();
+}
+
+const steps=Math.ceil(dt/0.026);
+for(let i=0;i<steps;i++)this.scene.step(dt/steps);
+this.scene.draw();
+this.#raf=requestAnimationFrame((next)=>this.#frame(next));
+}
+
+#alone(){
+if(this.barked||this.scene.u!==0||this.scene.time<NOON+ALONE)return;
+this.barked=true;
+this.scene.copy('dog');
+}
+
+#ease(gap){
+if(++this.#count<5)return;
+this.#slow=this.#slow*0.85+Math.min(gap,70)*0.15;
+if(this.#slow<30||this.#count%12)return;
+if(this.#sharp*this.d>0.75){
+this.#sharp*=clamp(Math.sqrt(26/this.#slow),0.6,0.9);
+this.size();
+}else this.scene.lighten();
+}
+watch(){
+document.addEventListener('visibilitychange',()=>this.wake());
+if(!this.scene.band)return;
+new IntersectionObserver(([entry])=>{
+this.#seen=entry.isIntersecting;
+this.wake();
+}).observe(canvas);
+}
+
+
+jump(u){
+this.scene.u=u;
+this.scene.settle();
+this.mark();
+}
+go(stop){
+const{top}=this.stops[clamp(Math.round(stop),0,this.stops.length-1)];
+scrollTo({top:top+2,behavior:'instant'});
+}
+}
+
+
+function quiet(show){
+const{scene}=show;
+scene.flock.time=NOON;
+scene.changed=()=>show.after();
+const at=()=>{
+show.jump(Math.round(show.where()));
+scene.draw();
+};
+at();
+let waiting=0;
+addEventListener(
+'scroll',
+()=>{
+waiting||=requestAnimationFrame(()=>{
+waiting=0;
+if(scene.band)return;
+if(Math.round(show.where())!==scene.u)at();
+else show.mark();
+});
+},
+{passive:true},
+);
+if(asked.has('still'))document.title+=' ready';
+}
+
+
+function posed(show){
+const{scene}=show;
+window.world={
+scene,
+show,
+run(steps){
+for(let i=0;i<steps;i++)for(let k=0;k<2;k++)scene.step(0.025);
+scene.draw();
+},
+};
+window.photograph=(u,steps=10)=>{
+show.at=clamp(u,0,show.stops.length-1);
+if(!scene.band)show.go(u);
+show.jump(show.at);
+window.world.run(steps);
+};
+scene.flock.time=NOON;
+root.classList.add('posed');
+window.photograph(Number(asked.get('u'))||0,Number(asked.get('warm')||10));
+document.title+=' ready';
+}
+
+function resizing(show){
+let timer=0;
+let stay=null;
+addEventListener('resize',()=>{
+clearTimeout(timer);
+if(stay===null&&!show.scene.band)stay=Math.round(show.scene.u);
+timer=setTimeout(()=>{
+const typing=document.activeElement?.matches('input');
+if(Math.abs(canvas.clientWidth-show.w)<2&&(Math.abs(canvas.clientHeight-show.h)<2||typing))
+return;
+show.layout();
+if(!show.scene.band&&!pinned&&stay&&Math.round(show.where())!==stay)show.go(stay);
+stay=null;
+show.scene.settle();
+show.mark();
+show.scene.draw();
+show.wake();
+},150);
+});
+}
+
+async function start(){
+await loaded;
+const gl=canvas.getContext('webgl2',{
+alpha:false,
+antialias:devicePixelRatio<1.5,
+powerPreference:'high-performance',
+});
+if(!gl)throw new Error('no WebGL here');
+const band=canvas.dataset.sky==='band';
+const scene=await Scene.make(gl,{
+name:band?canvas.dataset.word:words.name,
+many:Math.min(innerWidth,innerHeight)<600?FEW:MANY,
+still,
+band,
+sound:band?null:new Sound(plan),
+});
+const show=new Show(scene);
+root.classList.add('lit');
+show.layout();
+canvas.addEventListener('webglcontextlost',()=>root.classList.replace('lit','plain'));
+resizing(show);
+if(pinned)return posed(show);
+if(still)return quiet(show);
+scene.flock.time=NOON;
+show.jump(show.where());
+if(!band)
+document.addEventListener('focusin',(e)=>{
+const stop=show.acts.indexOf(e.target.closest('.act'));
+if(stop>=0&&Math.round(show.where())!==stop)show.go(stop);
+});
+if(scene.u===0)scene.scatter();
+show.watch();
+show.wake();
+}
+function go(){
+if(!canvas)return;
+if(!innerWidth||!innerHeight||!canvas.clientWidth)
+return addEventListener('resize',go,{once:true});
+
+start().catch(()=>{
+root.classList.remove('lit');
+root.classList.add('plain');
+});
+}
+go();

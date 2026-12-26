@@ -1,0 +1,17 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root { --bg: #ff5a1f; --ink: #14100d; --link: #14100d; --tint: #ffb08c; --code-bg: #14100d; --code-ink: #ffe9dd; --measure: 44rem; } .plain main { max-width: 44rem; margin: 0 auto; padding: clamp(2rem, 9vh, 6rem) 1.3rem 5rem; font-size: 1.15rem; line-height: 1.55; }
+.plain h1 { font-size: clamp(3.6rem, 15vw, 8rem); line-height: .86; letter-spacing: -.05em; font-weight: 800; margin-bottom: 1.6rem; } .plain h2 { font-size: 1.7rem; line-height: 1.15; letter-spacing: -.02em; margin: 2.4rem 0 .5rem; } .plain .lede { font-size: 1.6rem; line-height: 1.3; } .plain p + p { margin-top: .6rem; } .plain ul { padding-left: 1.2rem; } .plain li { padding: .2rem 0; } .plain li time { white-space: nowrap; } .plain ul + p { margin-top: .6rem; }
+.plain .out { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: 2rem; }
+.plain :focus-visible { outline-color: #14100d; }
+.plain .apps { margin-top: 1.2rem; --app-size: 2.8rem; } .plain .app { padding: 1.2rem 1.4rem 1.3rem; background: #ffb08c; border-radius: .9rem; } .plain .app h3 { font-size: 1.35rem; line-height: 1.2; }
+
+
+.plain.worlds main { max-width: 88rem; } .worlds .lede { max-width: 34rem; } .worlds .out { margin: 1.6rem 0; } .worlds main > .out:first-child, .about main > .out:first-child { margin: 0 0 1.4rem; }
+.worlds h1, .about h1 { font-size: clamp(2.6rem, 9vw, 5.6rem); }
+.plain a.go { display: inline-block; padding: .7rem 1.2rem; border-radius: 99rem; background: #14100d; color: #ffd9c6; text-decoration: none; } .plain a.go:hover { background: #3b2a1f; }
+.plain .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 2.2rem 1.6rem; list-style: none; margin: 2.6rem 0 0; padding: 0; } .plain .all li { padding: 0; content-visibility: auto; contain-intrinsic-size: auto 19rem; }
+.all a { display: block; color: inherit; text-decoration: none; } .all a:hover b { text-decoration: underline; text-underline-offset: .2em; } .all img { display: block; width: 100%; height: auto; aspect-ratio: 480 / 252; border-radius: .7rem; background: #ffb08c; } .all b { display: block; margin-top: .7rem; font-size: 1.2rem; line-height: 1.2; } .all small { margin-left: .35rem; font-weight: 400; font-size: .95rem; } .all p { margin-top: .25rem; font-size: 1rem; line-height: 1.4; }
+.worlds .so-far { margin-top: 2.2rem; } .so-far b { display: block; font-size: 1.35rem; line-height: 1.3; } .dots { display: flex; flex-wrap: wrap; gap: .45rem; max-width: 56rem; margin: 1rem 0 1.2rem; } .dots i { box-sizing: border-box; width: 1.9rem; height: 1.9rem; border-radius: .42rem; } .dots i:empty { border: 2px dashed #b8400f; } .dots img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1px 1px rgb(20 16 13 / .4)); }
+.worlds [hidden] { display: none; } .worlds.unseen .seen { display: none; } .so-far button { font: inherit; font-size: 1.05rem; padding: .5rem 1rem; border: 2px solid #14100d; border-radius: 99rem; background: none; color: #14100d; cursor: pointer; } .so-far button:hover, .so-far button[aria-pressed=true] { background: #14100d; color: #ffd9c6; }
+@media (max-width: 36rem) { .plain .all { grid-template-columns: 1fr 1fr; gap: 1.5rem .9rem; margin-top: 2rem; } .plain .all li { contain-intrinsic-size: auto 8.5rem; } .all b { font-size: 1.05rem; margin-top: .45rem; } .all p { display: none; } }

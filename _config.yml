@@ -52,9 +52,18 @@ include:
 
 # Design records for the site's own tools; not pages. Listing Jekyll's usual excludes too, in case this list replaces them.
 exclude:
+  - content/site.yml
+  - content/looks.yml
   - PRODUCT.md
   - DESIGN.md
   - Gemfile
   - Gemfile.lock
   - node_modules
   - vendor
+
+# Everything to read or change is in content/: site.yml, and a folder each for posts, talks and apps.
+collections_dir: content
+data_dir: content
+collections:
+  talks: { output: false }
+  apps: { output: false }

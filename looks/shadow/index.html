@@ -1,0 +1,42 @@
+---
+layout: null
+sitemap: false
+look: {"name": "shadow", "title": "Shadow theatre", "says": "Leather puppets at night, lit by an oil lamp.", "theme_color": "#1a0803", "og_alt": "The name Pranav Garg on a large board of black leather punched with thousands of tiny holes, glowing on a lamplit cotton cloth, with the heads of an audience in front.", "pair": 64, "apps": "iris", "type": ["vesper-libre-400.woff2", "vesper-libre-700.woff2"], "modules": ["play", "kit/shape", "light", "hide", "puppet", "cast/frame", "cast/store", "cast/crowd", "cast/things", "kit/strokes", "acts", "acts/name", "cast", "cast/sign", "cast/people", "cast/demon", "cast/botch", "cast/fetch", "cast/elephant", "cast/beasts", "acts/common", "acts/studio", "words", "apps", "changes", "cast/shield", "marks", "acts/bomb", "acts/letters", "acts/burst", "acts/errand", "acts/herb", "acts/scribe", "acts/bow", "boards", "lamp", "hand", "drum", "tune", "sound/score", "sound/theory", "sound/sound", "sound/voices"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+{% for m in page.look.modules %}<link rel="modulepreload" href="{%- assign one = m | prepend: ',' | append: ',' -%}{% if m contains 'kit/' or m contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/shadow/{% endif %}{{ m }}.js">{% endfor %}
+</head>
+<body class="theatre" id="top">
+<a class="skip" href="#show">Skip to the words</a>
+{% include exits.html %}
+<canvas class="cloth" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+<main id="show">
+  <section class="act wide" data-act="name">
+    <h1>Pranav Garg</h1>
+    <div class="board"><p class="lede">{{ t.bio }}</p><p class="moves aside"><span class="mouse">Your pointer is the lamp. Press to bring it closer.</span><span class="touch">Your finger is the lamp. Press to bring it closer.</span></p></div>
+  </section>
+  <section class="act right" data-act="studio" aria-labelledby="h-s">
+    <div class="board"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a></p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="aside moves">Pick up the robot or the dog.<span data-featured> Poke the bomb, and he goes off.</span></p></div>
+  </section>
+  <section class="act" data-act="herb" aria-labelledby="h-t">
+    <div class="board"><h2 id="h-t">The day job</h2><p>{{ site.data.site.job }}</p><p>{{ site.data.site.talking }}</p><ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul><p class="aside look">He was sent for one herb, and he brought the mountain.</p></div>
+  </section>
+  <section class="act right" data-act="scribe" aria-labelledby="h-b">
+    <div class="board"><h2 id="h-b">Writing</h2><ul class="list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.site.say.posts }}</a></p></div>
+  </section>
+  <section class="act wide last" data-act="bow" aria-labelledby="h-e">
+    <div class="board"><h2 id="h-e">That’s everyone</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="/blog/">{{ site.data.site.say.blog }}</a></p><p><a href="#top">Start the play again</a></p><p class="aside moves">Hold anywhere to blow out the lamp.</p></div>
+  </section>
+</main>
+<script type="module" src="/looks/shadow/play.js"></script>
+</body>
+</html>

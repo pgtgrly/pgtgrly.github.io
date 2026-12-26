@@ -1,0 +1,530 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--bg: #04070a;
+--ink: #f3f6f6;
+--link: #ffd34d;
+--tint: #0f171b;
+--line: #587079;
+--focus: #ffd34d;
+--code-bg: #0a1014;
+--code-ink: #f3f6f6;
+--body: 'Sora', Arial, sans-serif;
+--head: var(--body);
+--head-w: 700;
+}
+.js-only {
+display: none;
+}
+.js .js-only {
+display: block;
+}
+.front {
+background: var(--bg);
+color: var(--ink);
+}
+.front h2 {
+font: 700 clamp(2.1rem, 4.1vw, 4rem)/1.02 var(--head);
+letter-spacing: -0.028em;
+text-wrap: balance;
+}
+.front h3 {
+font: 700 clamp(1.4rem, 1.9vw, 1.8rem)/1.1 var(--head);
+letter-spacing: -0.015em;
+margin-top: 1.5rem;
+}
+.front p {
+margin-top: 0.7rem;
+line-height: 1.45;
+}
+.front .big {
+font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+line-height: 1.32;
+}
+.front ul {
+list-style: none;
+padding: 0;
+margin: 1rem 0 0;
+}
+.front li {
+margin-top: 0.75rem;
+line-height: 1.36;
+}
+.front li a {
+font-weight: 600;
+}
+.front .talks span,
+.front .writing time {
+color: #c4d0d3;
+}
+.links {
+display: flex;
+flex-wrap: wrap;
+gap: 0.2rem 1.5rem;
+}
+.front .links li {
+margin: 0;
+}
+.front .links a {
+display: inline-block;
+padding: 0.55rem 0;
+font-size: 1.15rem;
+}
+.front .go {
+margin-top: 0.9rem;
+}
+
+.photo {
+height: clamp(96px, 17vw, 300px);
+background: #04070a url('/looks/instant/og.jpg') 50% 87% / 100% auto no-repeat;
+border-bottom: 1px solid #1c2a30;
+}
+@media (max-width: 40rem) {
+.photo {
+height: 34vw;
+background-size: 170% auto;
+background-position: 66% 88%;
+}
+}
+
+.front .top {
+display: flex;
+gap: 1.5rem;
+padding: 1.2rem 5vw;
+}
+.front .name::before {
+content: '';
+display: block;
+aspect-ratio: 1200 / 630;
+max-height: 82vh;
+width: 100%;
+background: url('/looks/instant/og.jpg') 50% 50% / cover;
+}
+.front h1 {
+font: 700 clamp(2.6rem, 7vw, 5.6rem)/1 var(--head);
+letter-spacing: -0.035em;
+}
+.front .copy {
+padding: 2.6rem 5vw;
+max-width: 50rem;
+}
+.front .part + .part,
+.front main {
+border-top: 1px solid #1c2a30;
+}
+.dash {
+display: none;
+}
+.burst {
+background: linear-gradient(100deg, #070a38, #04070a 70%);
+}
+.milk {
+background: linear-gradient(100deg, #3d0408, #0a0304 70%);
+}
+.leap {
+background: linear-gradient(100deg, #1d0a3f, #05040a 70%);
+}
+.studio {
+background: linear-gradient(100deg, #331004, #050509 70%);
+}
+.end {
+background: linear-gradient(100deg, #06303f, #04070a 70%);
+}
+
+.js body.front {
+touch-action: pan-y pinch-zoom;
+}
+.js .front .part,
+.js .front main {
+background: none;
+border: 0;
+}
+.world {
+display: none;
+}
+.js .world {
+display: block;
+position: fixed;
+left: 0;
+top: 0;
+width: 100vw;
+height: 100vh;
+z-index: 0;
+cursor: grab;
+}
+.js .world:active {
+cursor: grabbing;
+}
+.js:not(.lit) .world {
+visibility: hidden;
+}
+.js .front .name::before {
+position: fixed;
+inset: 0;
+width: 100vw;
+height: 100vh;
+max-height: none;
+aspect-ratio: auto;
+}
+.lit .front .name::before {
+display: none;
+}
+.js .part {
+position: relative;
+height: 150vh;
+pointer-events: none;
+}
+.js .name {
+height: 130vh;
+}
+.js .again {
+height: 120vh;
+}
+.js .studio {
+height: 260vh;
+}
+.js .end {
+height: 110vh;
+}
+.js .front .copy {
+position: fixed;
+z-index: 2;
+left: 4vw;
+top: 50%;
+translate: 0 -50%;
+padding: 0;
+width: min(27rem, 35vw);
+max-width: none;
+clip-path: inset(50%);
+pointer-events: none;
+}
+.js .front .copy.here {
+clip-path: none;
+pointer-events: auto;
+}
+
+.js .front .copy {
+text-shadow:
+0 0 0.25em #04070a,
+0 0 0.7em #04070a,
+0 0 1.6em #04070a;
+}
+.js .front .copy button {
+text-shadow: none;
+}
+.w {
+display: inline-block;
+}
+.copy a .w {
+text-decoration: inherit;
+}
+.air a {
+text-decoration-color: transparent;
+}
+.js .calm .copy {
+top: auto;
+bottom: 5.6rem;
+translate: none;
+width: min(24rem, 30vw);
+}
+.js .front .name .copy,
+.js .front .again .copy {
+top: auto;
+bottom: 1.25rem;
+translate: none;
+width: auto;
+display: flex;
+gap: 0.5rem;
+}
+@media (max-width: 79rem) {
+.js .front .name .copy,
+.js .front .again .copy {
+display: block;
+bottom: 1.05rem;
+}
+}
+.js .name .copy p,
+.js .again .copy p {
+margin: 0;
+font-size: 1.06rem;
+line-height: 2.75rem;
+}
+@media (min-aspect-ratio: 82/100) and (max-width: 79rem) {
+.js .name .copy p,
+.js .again .copy p {
+font-size: 1rem;
+line-height: 1.5rem;
+}
+.js .front .name .copy,
+.js .front .again .copy {
+max-width: calc(92vw - 31rem);
+}
+}
+.js .front h1 {
+font-size: 2rem;
+}
+.lit .front h1 {
+position: absolute;
+width: 1px;
+height: 1px;
+margin: -1px;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+}
+.js .top {
+position: fixed;
+z-index: 3;
+left: 4vw;
+top: 0.5rem;
+padding: 0;
+}
+.front .top a {
+color: var(--ink);
+text-shadow:
+0 0 0.25em #04070a,
+0 0 0.7em #04070a,
+0 0 1.4em #04070a;
+display: inline-block;
+padding: 0.7rem 0;
+font-size: 1rem;
+}
+.playing .copy {
+visibility: hidden;
+}
+.js .dash {
+position: fixed;
+z-index: 3;
+right: 4vw;
+bottom: 1.25rem;
+display: flex;
+gap: 0.4rem;
+align-items: center;
+}
+.front .clock {
+margin: 0 1rem 0 0;
+font-variant-numeric: tabular-nums;
+font-size: 1.06rem;
+line-height: 2.75rem;
+position: relative;
+min-width: 4.6rem;
+white-space: nowrap;
+}
+.clock b {
+font-weight: 700;
+font-size: 1.35rem;
+letter-spacing: -0.01em;
+}
+.rule {
+position: absolute;
+left: 0;
+right: 0;
+bottom: 0.3rem;
+height: 2px;
+background: #45565d;
+}
+.rule i {
+display: block;
+height: 100%;
+background: var(--ink);
+transform-origin: 0 50%;
+transform: scaleX(0.43);
+}
+.front button {
+font: 600 1rem/1 var(--body);
+color: var(--ink);
+background: #0b1418;
+border: 1px solid #587079;
+border-radius: 3px;
+min-height: 2.75rem;
+padding: 0 0.95rem;
+cursor: pointer;
+}
+.front button:hover {
+background: #17262d;
+}
+.front button[aria-pressed='true'] {
+background: var(--ink);
+color: #04070a;
+border-color: var(--ink);
+}
+@media (max-aspect-ratio: 82/100) {
+.js .front .copy,
+.js .calm .copy {
+left: 5vw;
+right: 5vw;
+width: auto;
+top: auto;
+bottom: 5.4rem;
+translate: none;
+}
+.js .front .name .copy,
+.js .front .again .copy {
+display: block;
+top: auto;
+bottom: 5.4rem;
+}
+.js .name .copy p,
+.js .again .copy p {
+line-height: 1.4;
+margin-top: 0.5rem;
+}
+.js .name .copy .big {
+font-size: 1.35rem;
+font-weight: 600;
+}
+.front h2 {
+font-size: clamp(1.9rem, 8.2vw, 3.6rem);
+}
+.front h3 {
+margin-top: 1rem;
+font-size: 1.3rem;
+}
+.front .studio h2 {
+font-size: min(1.95rem, 6.6vw);
+}
+.front p {
+margin-top: 0.45rem;
+}
+.front li {
+margin-top: 0.6rem;
+}
+.front .go {
+margin-top: 0.5rem;
+}
+.js .top {
+left: 5vw;
+top: 0.3rem;
+gap: 1.1rem;
+}
+.js .dash {
+left: 5vw;
+right: 5vw;
+bottom: 1rem;
+}
+.front .clock {
+margin-right: auto;
+}
+.front button {
+padding: 0 0.75rem;
+line-height: 1.05;
+}
+}
+@media (max-aspect-ratio: 82/100) {
+.js .front .name::before {
+background: #04070a url('/looks/instant/og.jpg') 50% 24% / contain no-repeat;
+}
+}
+@media (min-aspect-ratio: 82/100) and (max-height: 30rem) {
+.js .front .copy,
+.js .calm .copy {
+top: 2.9rem;
+bottom: auto;
+translate: none;
+width: 35vw;
+}
+.js .calm .copy {
+top: auto;
+bottom: 1rem;
+width: 30vw;
+}
+.js .front h2 {
+font-size: 1.4rem;
+}
+.front h3 {
+font-size: 1.05rem;
+margin-top: 0.7rem;
+}
+.js .front .copy p,
+.js .front .copy li,
+.js .front .copy .big {
+font-size: 0.86rem;
+line-height: 1.3;
+margin-top: 0.32rem;
+}
+.js .front .copy .big {
+font-size: 0.98rem;
+}
+.js .front ul {
+margin-top: 0.4rem;
+}
+.js .front .links a {
+font-size: 0.95rem;
+padding: 0.7rem 0;
+}
+.js .front .name .copy,
+.js .front .again .copy {
+top: auto;
+bottom: 1rem;
+width: auto;
+}
+.js .front .dash {
+bottom: 0.5rem;
+}
+.js .front .top {
+top: 0;
+}
+.js .front button:not(.apps-nav > *) {
+padding: 0 0.7rem;
+font-size: 0.9rem;
+}
+}
+.js .front .skip {
+top: 4.4rem;
+}
+
+.js:not(.lit) .dash {
+visibility: hidden;
+}
+@media (min-aspect-ratio: 82/100) {
+.js:not(.lit) .front h1 {
+position: absolute;
+width: 1px;
+height: 1px;
+margin: -1px;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+}
+}
+
+
+:root {
+--exits-top: 11px;
+--exits-side: 544px;
+--exits-ink: rgb(243, 246, 246);
+}
+@media (max-width: 64rem) {
+:root {
+--exits-top: 8px;
+--exits-side: 314px;
+}
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 8px;
+--exits-side: 4.4vw;
+--exits-gap: 0.75rem;
+--exits-ink: rgb(243, 246, 246);
+--exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+}
+}
+@media (max-width: 23.4rem) {
+:root {
+--exits-top: 9px;
+--exits-size: 0.78rem;
+--exits-gap: 0.6rem;
+}
+}
+@media (min-width: 660px) and (max-width: 724px) {
+:root {
+--exits-top: 6px;
+--exits-side: 16px;
+}
+}
+@media (min-aspect-ratio: 82/100) and (max-height: 30rem) {
+:root {
+--exits-top: 10px;
+--exits-side: 24px;
+}
+}

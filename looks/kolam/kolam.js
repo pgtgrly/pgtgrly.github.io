@@ -1,0 +1,78 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+import{phone}from'./stage.js';
+import{layout}from'./line/layout.js';
+import{live}from'./live.js';
+import{pace}from'./pace.js';
+import{tick,draw,poke}from'./tick.js';
+import{clamp,pin,quiet,root,still}from'./page.js';
+import{WAY,goTo,yOf,uOf}from'./way.js';
+import{pourLine,line}from'./line/line.js';
+
+function frame(t){
+requestAnimationFrame(frame);
+if(document.hidden||!live.W){
+live.last=t;
+return;
+}
+const ms=Math.max(0,t-live.last);
+live.last=t;
+pace(ms);
+tick(clamp(ms/1000,0,0.05));
+draw();
+}
+
+document.addEventListener('focusin',(e)=>{
+const el=e.target.closest?.('[data-at]');
+if(!el||!e.target.matches(':focus-visible'))return;
+const n=WAY.find((n)=>n.id===el.dataset.at);
+if(n&&Math.abs(live.u-n.u)>0.02){
+goTo(n.u);
+poke();
+}
+});
+const begin=()=>{
+layout(true);
+if(!live.W||!live.H)return addEventListener('resize',begin,{once:true});
+if(pin!=null){
+live.held=pin;
+scrollTo(0,yOf(pin)*live.H);
+}
+live.us=live.u=uOf(scrollY/live.H);
+if(!quiet)pourLine(line.len*0.42);
+tick(0.05);
+draw();
+root.classList.add('lit');
+let to=0;
+addEventListener('resize',()=>{
+clearTimeout(to);
+to=setTimeout(()=>{
+if(root.clientWidth===live.W&&Math.abs(innerHeight-live.H)<130&&phone())return;
+const at=live.u;
+layout(false);
+if(at)scrollTo(0,yOf(at)*live.H);
+tick(0);
+draw();
+},140);
+});
+if(quiet){
+if(still)
+addEventListener(
+'scroll',
+()=>
+requestAnimationFrame(()=>{
+tick(0);
+draw();
+}),
+{passive:true},
+);
+setTimeout(()=>{
+document.title+=' ready';
+},60);
+}else{
+live.last=performance.now();
+requestAnimationFrame(frame);
+}
+};
+begin();

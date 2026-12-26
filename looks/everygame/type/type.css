@@ -1,0 +1,69 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+@font-face {
+font-family: 'Dots';
+src: url('/looks/everygame/type/dots.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Cells';
+src: url('/looks/everygame/type/cells.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Tiles';
+src: url('/looks/everygame/type/tiles.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Layers';
+src: url('/looks/everygame/type/layers.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Beam';
+src: url('/looks/everygame/type/beam.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Facets';
+src: url('/looks/everygame/type/facets.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Gloss';
+src: url('/looks/everygame/type/gloss.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Bump';
+src: url('/looks/everygame/type/bump.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Field';
+src: url('/looks/everygame/type/field.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Now';
+src: url('/looks/everygame/type/now.woff2') format('woff2');
+font-weight: 400;
+font-display: swap;
+}
+@font-face {
+font-family: 'Now';
+src: url('/looks/everygame/type/now-bold.woff2') format('woff2');
+font-weight: 700;
+font-display: swap;
+}

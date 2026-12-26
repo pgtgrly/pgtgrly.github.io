@@ -1,0 +1,18 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Epilogue';
+src: url('/looks/kinegram/type/epilogue.woff2') format('woff2');
+font-weight: 100 900;
+font-style: normal;
+font-display: swap;
+size-adjust: 94%;
+}
+@font-face {
+font-family: 'Krona One';
+src: url('/looks/kinegram/type/krona-one-400.woff2') format('woff2');
+font-weight: 100 900;
+font-style: normal;
+font-display: swap;
+size-adjust: 94%;
+}

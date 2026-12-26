@@ -1,0 +1,74 @@
+---
+layout: null
+sitemap: false
+look: {"name": "planisphere", "title": "Night sky", "says": "The true night sky over each place and hour of a career, seen from the grass, a boat or a hill.", "theme_color": "#070b16", "og_alt": "The name Pranav Garg written in star dust across a real night sky, above dark hills and a lake, with a small orange robot at a brass telescope and his robot dog beside a lantern.", "pair": 55, "apps": "sweep", "type": ["cormorant-garamond.woff2"]}
+skies:
+  # The sky over each talk, by the id the talk has in things.yml: when and where, which place is built under it, and which way to look.
+  # A talk that is not here gets an evening on the hill, so a new one needs nothing.
+  plugins:
+    at: "2025-09-09 21:00 -07:00"
+    lat: 37.33
+    lon: -121.89
+    land: bay
+    look: 'data-az="174" data-alt="26" data-fov="82" data-paz="190" data-palt="19" data-pfov="86"'
+    note: "This is the sky over the town on the middle evening of the conference."
+  apidef:
+    at: "2025-05-01 11:45 +02:00"
+    lat: 52.37
+    lon: 4.9
+    land: canal
+    look: 'data-find="sun"'
+    note: "It was a quarter to twelve in the morning. This is that sky with the daylight turned off."
+  rubyplot:
+    at: "2018-11-13 21:00 -08:00"
+    lat: 34.05
+    lon: -118.24
+    land: basin
+    look: 'data-find data-figure="Cyg"'
+    note: "This is that evening."
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}{%- capture home %}data-lat="12.97" data-lon="77.59" data-place="Bangalore"{% endcapture -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/planisphere/planisphere.js"><link rel="modulepreload" href="/looks/planisphere/sky.js"><link rel="modulepreload" href="/looks/planisphere/turns.js"><link rel="modulepreload" href="/looks/planisphere/when.js"><link rel="modulepreload" href="/looks/planisphere/gl.js"><link rel="modulepreload" href="/looks/planisphere/light.js"><link rel="modulepreload" href="/looks/planisphere/stage.js"><link rel="modulepreload" href="/looks/planisphere/views.js"><link rel="modulepreload" href="/looks/planisphere/moment.js"><link rel="modulepreload" href="/looks/planisphere/frame.js"><link rel="modulepreload" href="/looks/planisphere/stars.js"><link rel="modulepreload" href="/looks/planisphere/lines.js"><link rel="modulepreload" href="/looks/planisphere/figs.js"><link rel="modulepreload" href="/looks/planisphere/figures.js"><link rel="modulepreload" href="/looks/planisphere/written.js"><link rel="modulepreload" href="/looks/planisphere/dust.js"><link rel="modulepreload" href="/looks/planisphere/letters.js"><link rel="modulepreload" href="/looks/planisphere/crossing.js"><link rel="modulepreload" href="/looks/planisphere/seek.js"><link rel="modulepreload" href="/looks/planisphere/ground.js"><link rel="modulepreload" href="/looks/planisphere/hands.js"><link rel="modulepreload" href="/looks/planisphere/tell.js"><link rel="modulepreload" href="/looks/planisphere/crew.js"><link rel="modulepreload" href="/looks/planisphere/camp.js"><link rel="modulepreload" href="/looks/planisphere/make.js"><link rel="modulepreload" href="/looks/planisphere/earth.js"><link rel="modulepreload" href="/looks/kit/shape.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+{% include exits.html %}
+<canvas class="sky" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="act" data-at="now 21:00 +05:30" {{ home }} data-az="160" data-alt="25" data-fov="80" data-paz="149" data-palt="24" data-pfov="92" data-shape="name">
+  <h1>{{ t.name }}</h1>
+  <div class="copy"><p class="lede">{{ t.bio }}</p><p class="hands aside">You’re lying on a hill near Bangalore. Drag to turn the sky.</p></div>
+</header>
+<main id="more">
+  <section class="act" data-at="now 22:40 +05:30" {{ home }} data-find="144" data-beam aria-labelledby="h-w">
+    <div class="copy"><h2 id="h-w">The day job</h2><p>{{ site.data.site.job }} {{ site.data.site.talking }}</p><p class="hands aside">Tap two stars to join them. Your lines stay. <button type="button" data-clear>Rub them out</button></p></div>
+  </section>
+  <section class="act studio" data-at="now 25:10 +05:30" {{ home }} data-az="166" data-alt="26" data-fov="80" data-paz="149" data-palt="31" data-pfov="92" data-shape="studio" aria-labelledby="h-s">
+    <div class="copy"><h2 id="h-s"><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
+      <p>{{ game_line }} {{ game.when }}.</p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands aside">Call Fetch, and a star comes down.{% if game %} <span data-featured>Tap the bomb, and all of them do.</span>{% endif %}</p></div>
+  </section>
+  {%- for k in talks %}{% assign sky = page.skies[k.slug] %}
+  <section class="act" {% if sky %}data-at="{{ sky.at }}" data-lat="{{ sky.lat }}" data-lon="{{ sky.lon }}" data-place="{{ k.place }}" data-land="{{ sky.land }}" {{ sky.look }}{% else %}data-at="now 25:40 +05:30" {{ home }} data-find="144"{% endif %} aria-labelledby="h-{{ forloop.index }}">
+    <div class="copy"><h2 id="h-{{ forloop.index }}"><a href="{{ k.link }}">{{ k.short }}</a></h2><p>{{ k.event }}, {{ k.place }}</p>{% if sky %}<p class="aside look">{{ sky.note }}</p>{% endif %}</div>
+  </section>
+  {%- endfor %}
+  <section class="act" data-at="now 27:20 +05:30" {{ home }} data-find="144" data-desk aria-labelledby="h-b">
+    <div class="copy"><h2 id="h-b">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li data-turn="@{{ q.date | date: '%s' }}"><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.site.say.posts }}</a></li></ul><p class="hands aside">Point at a post, and the sky goes back to the moment it went up.</p></div>
+  </section>
+  <section class="act long" data-at="now 28:44 +05:30" {{ home }} data-az="332" data-alt="29" data-fov="88" data-paz="350" data-palt="30" data-pfov="96" data-lines="1" data-years="24000" aria-labelledby="h-y">
+    <div class="copy"><h2 id="h-y" data-year>26,000 years</h2><p class="aside">The Earth wobbles like a slow top, about once in that time, so north keeps moving to another star. Scroll slowly.</p></div>
+  </section>
+</main>
+<footer class="act last" data-at="dawn" {{ home }} data-az="334" data-alt="27" data-fov="84" data-paz="352" data-palt="32" data-pfov="94" data-trail="70">
+  <div class="copy"><h2>Until dawn</h2><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a> <a href="/blog/">{{ site.data.site.say.blog }}</a> <a href="#top">Back to tonight</a></p><p class="small aside look">The stars are real, from the Hipparcos catalogue, and the Sun, the Moon and the planets are where they should be. The hills and the meteors are made up, and the Moon is drawn larger than life.</p></div>
+</footer>
+<aside class="now" aria-label="Now overhead"><p data-say></p><label class="hands"><span class="vh">Turn the hours, from noon to noon</span><input type="range" min="0" max="1439" step="5" value="540" data-hour></label><button type="button" data-sound aria-pressed="false">Sound on</button></aside>
+<script type="module" src="/looks/planisphere/planisphere.js"></script>
+</body>
+</html>

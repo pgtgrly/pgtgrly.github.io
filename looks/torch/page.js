@@ -1,0 +1,86 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{Sound}from'/looks/sound/sound.js';
+import{ROOMS}from'./rooms.js';
+import{plan}from'./tune.js';
+
+const STRIDE=0.075;
+const html=document.documentElement;
+
+export class Page{
+constructor({story}){
+this.story=story;
+this.ears=new Sound(plan);
+this.moved=false;
+this.scribe=null;
+this.stops=[...document.querySelectorAll('.stop')];
+this.words=this.stops.map((s)=>s.querySelector('.words'));
+this.walked=0;
+this.quiet=0;
+this.next=9;
+html.classList.toggle('caught',story.caught);
+for(const e of['pointermove','touchstart','keydown'])
+addEventListener(e,()=>(this.moved=true),{passive:true,once:true});
+addEventListener('keydown',(e)=>{
+if(e.ctrlKey||e.metaKey||e.altKey||!/^[a-z]$/i.test(e.key))return;
+this.room?.type?.(e.key);
+});
+addEventListener('click',(e)=>!e.target.closest('a, button')&&this.room?.touch?.());
+this.wick=document.querySelector('.wick');
+this.wick?.addEventListener('click',()=>this.room?.light?.());
+document.querySelectorAll('#talks li').forEach((li,i)=>{
+for(const e of['pointerenter','focusin'])li.addEventListener(e,()=>(this.scribe=i));
+for(const e of['pointerleave','focusout'])li.addEventListener(e,()=>(this.scribe=null));
+});
+}
+enter(i,room){
+this.room=room;
+this.i=i;
+this.ears.mood(i);
+}
+box(){
+return this.words[this.i]?.querySelector('h2, .big')?.getBoundingClientRect();
+}
+sound(name,o){
+this.ears.play(name,o);
+}
+burst(){
+html.classList.add('burst');
+}
+step({u,v,i,dt,calm,swing}){
+this.#words(v,i);
+if(!this.ears.on||calm)return;
+
+const before=this.walked;
+this.walked+=Math.min(0.2,Math.abs(u-(this.u??u)));
+this.u=u;
+this.quiet+=dt;
+if(Math.floor(before/STRIDE)!==Math.floor(this.walked/STRIDE)&&this.quiet>0.3){
+this.quiet=0;
+this.count=(this.count??0)+1;
+this.sound('step',{pan:this.count%2?0.12:-0.12,pitch:0.9+Math.random()*0.2});
+}
+
+if(this.quiet>0.85&&this.quiet-dt<=0.85&&i>0&&i<6&&this.count%3===0)
+this.sound('bare',{pan:-0.7});
+if(swing>3)this.sound('swing',{gap:0.5,gain:Math.min(1,swing/7)});
+if(Math.random()<dt*0.5&&i<6)this.sound('spit');
+if((this.next-=dt)<0){
+this.next=8+Math.random()*11;
+if(i<6)this.sound('drip',{pan:Math.random()*1.6-0.8,pitch:0.8+Math.random()*0.5});
+}
+}
+
+#words(v,i){
+const last=i===ROOMS.length-1;
+html.classList.toggle('day',last&&v>0.185);
+const k=Math.min(1,Math.max(0,last?(v-0.19)/0.07:(0.4-Math.abs(v))/0.11));
+if(i===this.shown&&Math.abs(k-this.k)<0.004)return;
+[this.k,this.shown]=[k,i];
+this.words.forEach((w,n)=>{
+const on=n===i?k:0;
+w.style.setProperty('--in',on.toFixed(3));
+w.style.visibility=on>0.01?'':'hidden';
+});
+}
+}

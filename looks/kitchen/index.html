@@ -1,0 +1,65 @@
+---
+layout: null
+sitemap: false
+look: {"name": "kitchen", "title": "Kitchen", "says": "A photographed kitchen table that really cooks. The name is poured as batter and browns in the pan.", "early": "js", "theme_color": "#0f0d0c", "og_alt": "A black iron pan on a gas flame, seen from right above. PRANAV GARG is written in it in golden pancake batter.", "pair": 41, "apps": "drop", "music": "along", "type": ["karla.woff2", "young-serif-400.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/kitchen/scene.js">
+{% assign files = 'gl,stuff,light,pan,props,bits,soup,food,pass,board,sink,sound' | split: ',' %}{% for f in files -%}<link rel="modulepreload" href="/looks/kitchen/kitchen/{{ f }}.js">
+{% endfor -%}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+{% include exits.html %}
+<div class="table" aria-hidden="true"><canvas class="world"></canvas></div>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<header class="part hob" id="front">
+  <div class="spot pan" aria-hidden="true"></div><div class="spot berries" aria-hidden="true"></div><div class="spot knob" aria-hidden="true"></div>
+  <div class="copy"><h1>Pranav Garg</h1>
+    <p class="big">{{ t.bio }}</p></div>
+  <div class="tools js-only" role="group" aria-label="Things to do with the pan"><button type="button" data-do="flame">Flame: low</button><button type="button" data-do="flip">Flip</button><button type="button" data-do="pour">Pour</button><button type="button" data-do="butter">Butter</button><button type="button" data-do="again">Start again</button><button type="button" data-do="sound" aria-pressed="false">Sound</button></div>
+  <p class="hint js-only on-mouse aside">Press in the pan to pour some of your own.</p><p class="hint js-only on-touch aside">Hold a finger in the pan to pour some of your own.</p>
+</header>
+<main id="words" tabindex="-1">
+  <section class="part soup" aria-labelledby="h-studio">
+    <div class="spot bowl" aria-hidden="true"></div><div class="spot egg" aria-hidden="true"></div><div class="spot pot" aria-hidden="true"></div><div class="spot timer" aria-hidden="true"></div>
+    <img class="mark" src="/looks/studio-mark.svg" width="240" height="240" alt="">
+    <div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " <br>" }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the chive</button></p></div>
+    {% if game %}<div class="copy next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="big">{{ game_line }}</p>
+      {% if game.text %}<p class="more">{{ game.text }}</p>{% endif %}
+      <p class="go"><a href="{{ game.link }}">See the game</a><span>{{ game.when }}</span></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+  </section>
+  <section class="part pass" aria-labelledby="h-work">
+    <div class="copy"><h2 id="h-work">By day</h2>
+      <p class="big">{{ t.job }}</p>
+      <p>{{ t.talking }}</p></div>
+    <h2 class="vh" id="h-talks">Talks</h2>
+    <ul class="tickets">{% for k in talks %}<li><div class="slip"><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}</span><span>{{ k.place }}</span></div></li>{% endfor %}</ul>
+    <div class="spot plate" aria-hidden="true"></div><div class="spot bell" aria-hidden="true"></div><div class="spot salt" aria-hidden="true"></div>
+    <p class="ding js-only"><button type="button" data-do="bell">Ring the bell</button></p>
+  </section>
+  <section class="part board" aria-labelledby="h-posts">
+    <div class="copy"><h2 id="h-posts">Things I’ve written</h2>
+      <ul class="posts-list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time><i class="veg" aria-hidden="true"></i></li>{% endfor %}</ul>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </section>
+  <section class="part sink" aria-labelledby="h-links">
+    <div class="spot dinner" aria-hidden="true"></div><div class="spot rag" aria-hidden="true"></div>
+    <div class="copy"><h2 id="h-links">Find me</h2>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div>
+    <div class="tools js-only" role="group" aria-label="Clearing up"><button type="button" data-do="bite">Take a bite</button><button type="button" data-do="wipe">Wipe it all down</button><button type="button" data-do="morning">Breakfast again</button></div>
+  </section>
+</main>
+<p id="say" class="vh" role="status"></p>
+<script type="module" src="/looks/kitchen/start-kit.js"></script>
+</body>
+</html>

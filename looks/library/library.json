@@ -1,0 +1,7 @@
+---
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+layout: null
+sitemap: false
+---
+{%- include content.html -%}{%- comment -%} Every word on the blog, rebuilt with the site, so a new post is new books. Addresses are left out. {%- endcomment -%}
+{"posts":[{% for p in site.posts %}{"t":{{ p.title | jsonify }},"u":{{ p.url | jsonify }},"d":{{ p.date | date: "%-d %B %Y" | jsonify }},"x":{% assign ws = p.content | replace: "</p>", " ¶ </p>" | replace: "</li>", " ¶ </li>" | replace: "</pre>", " ¶ </pre>" | replace: "</h", " ¶ </h" | replace: "<", " <" | strip_html | normalize_whitespace | split: " " %}{% capture x %}{% for w in ws %}{% if w contains "@" and w contains ".com" %}{% else %}{{ w }} {% endif %}{% endfor %}{% endcapture %}{{ x | strip | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]}

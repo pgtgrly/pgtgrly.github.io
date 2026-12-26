@@ -1,0 +1,63 @@
+---
+layout: null
+sitemap: false
+look: {"name": "soap", "title": "Soap films", "says": "An old wash house in the early morning, where soap films hang in the window light with their colours worked out from the physics.", "early": "js", "theme_color": "#0b1315", "og_alt": "An old tiled wash house early in the morning. Letters bent from wire hang over a copper tub of foam and spell PRANAV GARG. Each letter holds a film of soap with bands of straw, magenta and green, and the arched windows show in it.", "pair": 67, "apps": "iris", "type": ["eyelet-400.woff2", "eyelet-title.woff2", "eyelet-700.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+{% assign modules = "scene,kit/three.min,kit/geo,kit/shape,kit/studio,kit/mascot,soap/stage,soap/state,soap/morning,soap/noise,soap/house,soap/lens,soap/optics,soap/flow,soap/wire,soap/foam,soap/frames,soap/props,soap/sound,soap/letters,soap/hung,soap/blow,soap/studio,soap/crew,soap/mark,soap/shots,soap/picture,soap/hands,sound/sound,tune" | split: "," %}{% for m in modules %}<link rel="modulepreload" href="{%- assign one = m | prepend: ',' | append: ',' -%}{% if m contains 'kit/' or m contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/soap/{% endif %}{{ m }}.js">
+{% endfor %}</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<header class="stop first">
+  <h1>Pranav Garg</h1>
+  <div class="photo-front" aria-hidden="true"></div>
+  <p class="copy hint aside">Stir the films. Press and hold to blow a bubble.</p>
+</header>
+<main id="words" tabindex="-1">
+  <section class="stop east" aria-labelledby="h-about">
+    <div class="copy"><h2 id="h-about">Hello, I’m Pranav</h2>
+      <p class="big">{{ t.bio }}</p>
+      <p class="lit-only aside">Every film here is worked out from how light and soap behave. Pull the rings apart and see how far the waist will stretch.</p>
+      <p class="go js-only"><button type="button" data-do="pull" aria-pressed="false">Pull the rings</button></p></div>
+  </section>
+  <section class="stop east studio" aria-labelledby="h-studio">
+    <div class="copy"><img class="mark" src="/looks/studio-mark.svg" width="150" height="150" alt="">
+      <h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " <br>" }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Set it off</button></p>
+{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="big">{{ game_line }}</p>
+      {% if game.text %}      <p class="more">{{ game.text }}</p>
+{% endif %}
+      <p class="go"><a href="{{ game.link }}">See the game</a><span>{{ game.when }}</span></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
+  </section>
+  <section class="stop west" aria-labelledby="h-work">
+    <div class="copy"><h2 id="h-work">By day</h2>
+      <p class="big">{{ t.job }} {{ t.talking }}</p>
+      <ul class="talks">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+  </section>
+  <section class="stop west" aria-labelledby="h-posts">
+    <div class="copy"><h2 id="h-posts">Things I’ve written</h2>
+      <ul class="posts-list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </section>
+  <section class="stop west last" aria-labelledby="h-links">
+    <div class="copy"><h2 id="h-links">Find me</h2>
+    <ul class="raft" data-nested>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div>
+  </section>
+</main>
+<div class="desk js-only" role="group" aria-label="Controls for the soap">
+  <button type="button" data-do="blow">Blow</button><button type="button" data-do="dip">Dip again</button><button type="button" data-sound aria-pressed="false">Sound on</button>
+</div>
+<script type="module" src="/looks/soap/start-kit.js"></script>
+</body>
+</html>

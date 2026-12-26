@@ -1,0 +1,16 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Elbow';
+src: url('/looks/globes/type/elbow.woff2') format('woff2');
+font-weight: 600;
+font-style: normal;
+font-display: swap;
+}
+@font-face {
+font-family: 'Faustina';
+src: url('/looks/globes/type/faustina.woff2') format('woff2');
+font-weight: 300 800;
+font-style: normal;
+font-display: swap;
+}

@@ -1,0 +1,60 @@
+---
+layout: null
+sitemap: false
+look: {"name": "loading", "title": "Loading", "says": "The name is one bent glass tube, and it is the loading bar. As it fills, tiny people live their whole history inside it, one age per letter.", "theme_color": "#eff1f2", "og_alt": "The name Pranav Garg as one bent glass tube, nearly full, with a tiny country in every letter and a cork in the end.", "pair": 45, "apps": "type", "music": "along", "type": ["geist.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
+{% assign mods = "scene,state,loading,stage,places,draw,text,hands,tube,glass,layout,things,ages,folk,show,out,bell" | split: "," %}{% for f in mods %}<link rel="modulepreload" href="{%- assign one = f | prepend: ',' | append: ',' -%}{% if f contains 'kit/' or f contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/loading/{% endif %}{{ f }}.js">{% endfor %}
+</head>
+<body class="front">
+<a class="skip" href="#page">Skip to the words</a>
+{% include exits.html %}
+<canvas class="glass" aria-hidden="true"></canvas>
+<div class="name0" aria-hidden="true">{% include looks/loading/tube.html %}</div>
+<main id="page" tabindex="-1">
+  <section class="stop" id="name" style="--p:0" aria-label="{{ t.name }}"><div class="words">
+    <div><h1 class="vh">{{ t.name }}</h1><p class="lede">{{ t.bio }}</p><p class="links"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p></div>
+    <div class="live"><p class="aside">It’s been stuck at 97% for a while. Scroll to start it again.</p></div>
+  </div></section>
+  <section class="stop live" id="somebody" style="--p:.14" aria-labelledby="h-somebody"><div class="words">
+    <div><h2 id="h-somebody">Somebody lives in here</h2><p class="lede aside look">It was only meant to be a loading bar.</p></div>
+    <div><p class="aside">Tap the glass and they look up. They also remember it, so look for it in the letters after this one.</p><p class="aside">Hold <span class="hover">the button</span><span class="touch">a finger</span> down to look closer.</p></div>
+  </div></section>
+  <section class="stop" id="talks" style="--p:.29" aria-labelledby="h-talks"><div class="words">
+    <div><h2 id="h-talks">The day job</h2><p>{{ t.job }} {{ t.talking }}</p></div>
+    <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}" data-talk="{{ forloop.index0 }}">{{ k.short }}</a> <span class="dim">{{ k.event }}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop" id="writing" style="--p:.47" aria-labelledby="h-writing"><div class="words">
+    <div><h2 id="h-writing">Writing</h2><p class="links"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+    <ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}" data-post="{{ forloop.index0 }}">{{ p.title }}</a> <span class="dim date">{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop" id="studio" style="--p:.665" aria-labelledby="h-studio"><div class="words">
+    <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="links"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    {% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }}</p>
+      <p class="links"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p data-featured class="links live"><button type="button" data-do="light">Light the fuse</button></p></div>{% endif %}
+  </div></section>
+  <section class="stop live" id="nearly" style="--p:.84" aria-labelledby="h-nearly"><div class="words">
+    <div><h2 id="h-nearly">They’ve seen the number</h2></div>
+    <div><p class="aside look">Word has got round that it’s nearly finished, and nobody wants to miss it.</p></div>
+  </div></section>
+  <section class="stop" id="done" style="--p:1" aria-labelledby="h-done"><div class="words">
+    <div><h2 id="h-done" data-ledge>That’s all of it</h2><p class="live lede aside look">They seem to like it out here.</p></div>
+    <div><p class="links big">{% for l in ends %}<a href="{{ l.url }}" data-ledge>{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}" data-ledge>{{ t.say.resume }}</a> <a href="/blog/" data-ledge>{{ t.say.blog }}</a></p></div>
+  </div></section>
+</main>
+<div class="bar">
+  <p class="count" aria-hidden="true" data-ledge>Loading <span>0%</span></p>
+  <nav class="mini live" aria-label="Letters"><svg viewBox="-1.6 -9.4 87 11" aria-hidden="true" focusable="false"><use href="#gw" stroke="#9aa6a9" stroke-width="2"/><use href="#gw" stroke="#fff" stroke-width="1.5"/><g class="fill" fill="none" stroke-width="1.6"></g></svg><ol><li style="--a:-1.6;--b:13.8"><a href="#somebody">The first people</a></li><li style="--a:13.8;--b:23"><a href="#talks">The day job</a></li><li style="--a:23;--b:41"><a href="#writing">Writing</a></li><li style="--a:41;--b:59"><a href="#studio">The studio</a></li><li style="--a:59;--b:76"><a href="#nearly">Nearly there</a></li><li style="--a:76;--b:85.4"><a href="#done">The end</a></li></ol></nav>
+  <p class="tools live"><button type="button" data-do="tap" class="hover" data-ledge>Tap the glass</button> <button type="button" data-do="near" aria-pressed="false" class="hover" data-ledge>Look closer</button> <button type="button" data-do="sound" aria-pressed="false" data-ledge>Sound</button></p>
+</div>
+<script type="module" src="/looks/loading/start.js"></script>
+</body>
+</html>

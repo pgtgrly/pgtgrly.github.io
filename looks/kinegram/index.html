@@ -1,0 +1,68 @@
+---
+layout: null
+sitemap: false
+look: {"name": "kinegram", "title": "Zoetropes", "says": "Plaster discs that come alive at the right speed.", "theme_color": "#ffc21f", "og_alt": "A round zoetrope in orange, blue and yellow on a blue table, with the name Pranav Garg standing on it in white plaster letters, caught mid-jump.", "modules": ["page", "scene", "turntable", "plaster", "parts", "disc", "signs", "discs/index", "discs/name", "discs/job", "discs/studio", "discs/apps", "discs/bang", "discs/fizz", "discs/letters", "discs/talks", "discs/writing", "cast/botch", "cast/fetch", "cast/eyes", "figures/botch", "figures/fetch", "figures/clay", "change", "deck", "edge", "eye", "hand", "pace", "room", "sculptor", "stops", "views", "tune", "sound/sound", "sound/score", "sound/theory", "sound/voices", "marks", "words", "faces", "apps", "changes", "kit/three.min", "kit/look", "kit/geo", "kit/shape", "kit/letters", "kit/strokes", "kit/studio"], "pair": 56, "apps": "slide", "type": ["epilogue.woff2", "krona-one-400.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/kinegram/{% endif %}{{ n }}.js">{% endfor %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#job">Skip to the words</a>
+{% include exits.html %}
+<canvas class="stage" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<div class="deck live" role="group" aria-label="The turntable"><label><span>Speed</span> <input type="range" min="-200" max="300" step="5" value="100" data-speed></label><span class="says" data-say>Just right</span><button type="button" data-strobe aria-pressed="true">Strobe on</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+
+<header class="act" id="name" data-stop="name"><div class="edge">
+  <h1>{{ t.name }}</h1>
+  <p class="big">{{ t.bio }}</p>
+  <p class="live aside">This is a zoetrope: solid plaster on a turning disc, lit by a strobe. Drag it, flick it, or hold it still.</p>
+</div></header>
+
+<main>
+  <section class="act" id="job" data-stop="job" aria-label="The day job"><div class="edge">
+    <p class="big">{{ t.job }}</p>
+    <p class="live aside look">There are twelve horses, and none of them moves. The duck doesn’t either, but it’s the only one that gets anywhere.</p>
+  </div></section>
+
+  <section aria-labelledby="h-s">
+  <div class="act" id="studio" data-stop="studio"><div class="edge">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="big">{{ t.studio.line | join: " " }}</p>
+    <p>{{ t.studio.about }} {{ cast_line }}</p>
+    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="live" data-jump>Say hello</button></p>
+    <p class="live aside">{{ cast.dog }} only wants to give it back. Turn the disc the other way and the whole chase runs backwards.</p>
+  </div></div>
+
+  {% if game %}<div class="act" id="apps" data-stop="apps" role="group" aria-label="Apps"><div class="edge">
+    {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }}</p>
+      <p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+    <p class="go live" data-featured>{% if game_now %}<button type="button" data-moment="before">Stop at {{ game_now }}</button> <button type="button" data-moment="after">Stop at {{ game_later }}</button> {% endif %}<button type="button" data-off>Set them all off</button></p>
+  </div></div>{% endif %}
+  </section>
+
+  <section class="act" id="talks" data-stop="talks" aria-labelledby="h-t"><div class="edge">
+    <h2 id="h-t">Talks</h2>
+    <ul class="cols">{% for k in talks limit: 6 %}<li><a href="{{ k.link }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></li>{% endfor %}</ul>
+  </div></section>
+
+  <section class="act" id="writing" data-stop="writing" aria-labelledby="h-w"><div class="edge">
+    <h2 id="h-w">Writing</h2>
+    <ul class="cols five">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}<li class="all"><a href="/blog/">{{ t.say.posts }}</a></li></ul>
+  </div></section>
+</main>
+
+<footer class="act" id="end" data-stop="end"><div class="edge">
+  <p class="live aside look">Every disc has its own right speed, and the slider works on all of them.</p>
+  <p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a> <a class="live" href="#name">Back to the start</a></p>
+</div></footer>
+<script type="module" src="/looks/kinegram/kinegram.js" onerror="document.documentElement.classList.remove('js')"></script>
+</body>
+</html>

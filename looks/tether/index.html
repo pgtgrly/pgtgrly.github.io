@@ -1,0 +1,53 @@
+---
+layout: null
+sitemap: false
+look: {"name": "tether", "title": "Hand-painted platformer", "says": "A hand-painted game about a robot and his dog on one lead, who put my name back together. It plays itself until somebody takes over.", "early": "js", "gl": true, "theme_color": "#0d2734", "og_alt": "The name Pranav Garg as big wooden letters floating above a sea of cloud at dusk, with grass and lit windows in them. A small orange robot stands on the last letter and lets his robot dog down on a lead to the row below.", "pair": 84, "apps": "lift", "type": ["bellota-text-400.woff2", "bellota-text-700.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/tether/scene.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world" data-world="page" aria-hidden="true"></canvas>
+<header class="stop" data-stop="name"><div class="view">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1>Pranav Garg</h1>
+  <div class="words bio"><p>{{ t.bio }}</p></div>
+  <p class="aside how"><span class="auto">They play it by themselves as you scroll.</span> <span class="keys">Press an arrow key and it is your turn.</span><span class="thumb">Tap the picture and it is your turn.</span></p>
+</div></header>
+<main id="more">
+  <section class="stop" data-stop="talks" aria-labelledby="h-t"><div class="view">
+    <div class="words job"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p>
+    <ul class="talks{% if talks.size > 3 %} many{% endif %}">{% for k in talks %}<li class="pin" data-pin="screen{{ forloop.index0 }}"><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+  </div></section>
+  <section class="stop" data-stop="writing" data-posts="{{ site.posts.size }}" aria-labelledby="h-w"><div class="view">
+    <div class="words writing"><h2 id="h-w">Writing</h2><ol>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </div></section>
+  <section class="studio" aria-labelledby="h-s">
+    <div class="stop" data-stop="studio"><div class="view">
+      <div class="words about"><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    </div></div>
+    {% if game %}<div class="stop" data-stop="apps"><div class="view">
+      <div class="words shown">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>
+      <button class="fuse" type="button" data-featured data-again="Light it again">Light the fuse</button>
+    </div></div>{% endif %}
+  </section>
+</main>
+<footer class="stop" data-stop="end"><div class="view">
+  <div class="words find"><h2>Find me</h2>
+  <ul class="links">{% for l in ends %}<li class="pin" data-pin="bell{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin" data-pin="bell{{ ends.size }}"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul></div>
+</div></footer>
+<div class="playing" hidden><p class="aside"><span class="keys">Arrows run and jump, Down pulls the lead, Enter swaps the two.</span><span class="thumb">Slide on the left to run, tap on the right to jump.</span></p>
+  <div class="pads"><button type="button" data-hold="pull">Pull</button><button type="button" data-hold="down">Let out</button><button type="button" data-swap>Swap</button></div></div>
+<div class="tools"><button type="button" class="back" hidden>Let them play</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<script type="module" src="/looks/tether/start.js"></script>
+</body>
+</html>

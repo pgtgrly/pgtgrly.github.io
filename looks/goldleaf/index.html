@@ -1,0 +1,63 @@
+---
+layout: null
+sitemap: false
+look: {"name": "goldleaf", "title": "Illuminated page", "says": "An illuminated page you walk into, where far things are huge and near things fit in your hand.", "theme_color": "#e9dcc0", "og_alt": "A page of an illuminated book: the name Pranav Garg in painted and gilded capitals standing on a road that gets wider the further away it is, under a sky of gold leaf.", "pair": 33, "apps": "sweep", "music": "along", "type": ["grenze.woff2", "grenze-gotisch.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/goldleaf/goldleaf.js"><link rel="modulepreload" href="/looks/goldleaf/scene.js"><link rel="modulepreload" href="/looks/goldleaf/state.js"><link rel="modulepreload" href="/looks/goldleaf/desk.js"><link rel="modulepreload" href="/looks/goldleaf/sheet.js"><link rel="modulepreload" href="/looks/goldleaf/bomb.js"><link rel="modulepreload" href="/looks/goldleaf/studio.js"><link rel="modulepreload" href="/looks/goldleaf/draw.js"><link rel="modulepreload" href="/looks/goldleaf/step.js">
+{% assign mods = "press,plates,pen,hand,plants,beasts,rig,props,places,stage,margin,acts,sound" | split: "," %}{% for m in mods %}<link rel="modulepreload" href="{%- assign one = m | prepend: ',' | append: ',' -%}{% if m contains 'kit/' or m contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/goldleaf/{% endif %}{{ m }}.js">{% endfor %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#me">Skip to the words</a>
+{% include exits.html %}
+<canvas class="leafage" aria-hidden="true"></canvas>
+<main>
+  <header class="stop me" id="me" tabindex="-1">
+    <h1>{{ t.name }}</h1>
+    <p class="lede">{{ t.bio }}</p>
+    <nav class="go" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> {% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
+    <p class="moves how aside">Scroll to walk in. Here, the further away a thing is, the bigger it gets.</p>
+  </header>
+  <section class="stop work" id="work" tabindex="-1" aria-labelledby="h-w">
+    <h2 id="h-w">Work</h2>
+    <p class="lede">{{ t.job }}</p>
+    <p class="moves how aside look">They have nearly finished. They have been saying that for a while.</p>
+  </section>
+  <section class="stop studio" id="studio" tabindex="-1" aria-labelledby="h-s">
+    <div class="house"><h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
+    <p>{{ t.studio.about }} {{ cast_line }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    {% if game %}<div class="next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+    <button type="button" class="moves bomb" aria-label="Light the fuse"></button>
+  </section>
+  <section class="stop talks" id="talks" tabindex="-1" aria-labelledby="h-t">
+    <h2 id="h-t">Talks</h2>
+    <p class="lede">{{ t.talking }}</p>
+    <ul class="cloths">{% for k in talks limit: 3 %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+    {% if talks.size > 3 %}{% comment %}there are three cloths on the line{% endcomment %}<ul class="rest">{% for k in talks offset: 3 limit: 4 %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>{% else %}<p class="moves how aside look">The rabbit is sure about it this time.</p>{% endif %}
+  </section>
+  <section class="stop writing" id="writing" tabindex="-1" aria-labelledby="h-b">
+    <h2 id="h-b">Writing</h2>
+    <ul class="books">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p class="lede"><a href="/blog/">{{ t.say.posts }}</a></p>
+    <p class="moves how mouse aside">Point at a book and the goose will read it.</p><p class="moves how touch aside look">The goose is reading them in order.</p>
+  </section>
+  <section class="stop end" id="end" tabindex="-1" aria-labelledby="h-e">
+    <h2 id="h-e">The way you came</h2>
+    <nav class="go" aria-label="Links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></nav>
+    <p class="moves how aside">Press anything in the hand to go back to it.</p>
+    <nav class="tiny moves" data-nested aria-label="Go back to"><a href="#me"><span>The name</span></a><a href="#work"><span>Work</span></a><a href="#studio"><span>The studio</span></a><a href="#talks"><span>Talks</span></a><a href="#writing"><span>Writing</span></a></nav>
+  </section>
+</main>
+<p class="tools moves"><button type="button" data-sound aria-pressed="false">Sound on</button></p>
+<div class="tail" aria-hidden="true"></div>
+<script type="module" src="/looks/goldleaf/goldleaf.js"></script>
+</body>
+</html>

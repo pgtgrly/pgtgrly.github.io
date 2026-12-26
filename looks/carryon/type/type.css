@@ -1,0 +1,16 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Overpass';
+src: url('/looks/carryon/type/overpass.woff2') format('woff2');
+font-weight: 100 900;
+font-style: normal;
+font-display: swap;
+}
+@font-face {
+font-family: 'Overpass Mono';
+src: url('/looks/carryon/type/overpass-mono-500.woff2') format('woff2');
+font-weight: 500;
+font-style: normal;
+font-display: swap;
+}

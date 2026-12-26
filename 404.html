@@ -12,15 +12,16 @@ permalink: /404.html
 {% include site-head.html %}
 <meta name="robots" content="noindex">
 </head>
-<body>
-<main class="wrap lost">
-  <h1>Nothing lives here</h1>
-  <p>There’s no page at this address. It may have moved when the blog came home.</p>
-  <ul class="go">
-    <li><a class="pill main" href="/">Front page</a></li>
-    <li><a class="pill" href="/blog/">Blog</a></li>
-    <li><a class="pill" href="https://damagedcronjob.com/">damagedCronJob Studios</a></li>
-  </ul>
-</main>
+<body class="inner lost">
+<script>putLook(0)</script>
+<header class="mast">
+  {% include inner-nav.html %}
+  <div class="mast-in">
+    <h1 data-title>404</h1>
+    <p class="meta">There’s no page at this address. It may have moved when the blog came home.</p>
+  </div>
+</header>
+<main class="sheet"><footer class="foot"><a href="/">Front page</a><a href="/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.studio.url }}">{{ site.data.site.studio.name }}</a>{% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}</footer></main>
+<script>putLook(1)</script>
 </body>
 </html>

@@ -1,0 +1,56 @@
+---
+layout: null
+sitemap: false
+look: {"name": "onelitre", "title": "One Litre", "says": "A white plaster town where only one litre of each colour exists.", "theme_color": "#efece5", "og_alt": "A small town cast in white plaster in morning light, its colours running down over a window sill and filling the name Pranav Garg, cut into the wall below, with red, orange, yellow, green, blue and violet.", "pair": 52, "apps": "iris", "music": "alone", "type": ["gabarito.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/onelitre/onelitre.js"><link rel="modulepreload" href="/looks/onelitre/scene.js"><link rel="modulepreload" href="/looks/onelitre/state.js"><link rel="modulepreload" href="/looks/onelitre/stage.js"><link rel="modulepreload" href="/looks/onelitre/measure.js"><link rel="modulepreload" href="/looks/onelitre/step.js"><link rel="modulepreload" href="/looks/onelitre/draw.js"><link rel="modulepreload" href="/looks/onelitre/pace.js"><link rel="modulepreload" href="/looks/onelitre/doings.js">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/kit/shape.js"><link rel="modulepreload" href="/looks/kit/strokes.js">{% assign early = "gpu,light,plaster,pigment,ledger,places,words" | split: "," %}{% for f in early %}<link rel="modulepreload" href="{%- assign one = f | prepend: ',' | append: ',' -%}{% if f contains 'kit/' or f contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/onelitre/{% endif %}{{ f }}.js">{% endfor %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+{% include exits.html %}
+<canvas class="wall" aria-hidden="true"></canvas><i class="unit" aria-hidden="true"></i>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="act town" data-place="town">
+  <h1>Pranav Garg</h1>
+  <div class="copy"><p class="bio">{{ t.bio }}</p><p class="live"><button type="button" data-do="back" data-on="Pour it into the name">Give it back to the town</button> <button type="button" data-do="apples">Colour the fruit</button></p></div>
+  <div class="copy right live"><p class="aside">One litre of each colour, all of it in use. Hold some to take it, let go to pour it.</p><p class="count aside look"><span class="r">Red <b data-count="0">1.000</b> l</span> <span class="y">Yellow <b data-count="1">1.000</b> l</span> <span class="b">Blue <b data-count="2">1.000</b> l</span></p></div>
+</header>
+<main id="more">
+  <section class="act studio" data-place="studio" aria-labelledby="h-s">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <div class="copy"><p class="line"><span>{{ t.studio.line[0] }}</span> {{ t.studio.line[1] }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    {% if game %}<div class="copy right">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
+      <p class="both"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p class="both" data-featured><button type="button" class="live" data-do="bang" data-on="Put the orange back">Set off the bomb</button></p></div>{% endif %}
+  </section>
+  <section class="act job" data-place="job" aria-labelledby="h-j">
+    <h2 id="h-j" class="vh">Day job</h2>
+    <div class="copy"><p>{{ t.job }}</p></div>
+    <div class="copy right live"><p class="aside"><span class="mouse">Run your pointer through a letter to stir it.</span><span class="finger">Brush a letter sideways to stir it.</span></p><p><button type="button" data-do="comb" data-on="Comb the colours apart">Stir the colours together</button></p></div>
+  </section>
+  <section class="act talks" data-place="talks" aria-labelledby="h-t">
+    <h2 id="h-t" class="vh">Talks</h2>
+    <p class="copy said">{{ t.talking }}</p>
+    <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="act writing" data-place="writing" aria-labelledby="h-b">
+    <h2 id="h-b" class="vh">Writing</h2>
+    <ul class="list">{% for q in site.posts limit: 5 %}<li data-rule><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li data-rule><a href="/blog/">{{ t.say.posts }}</a></li></ul>
+  </section>
+</main>
+<footer class="act end" data-place="end">
+  <h2 class="vh">Find me</h2>
+  <div class="copy"><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#top">Back to the top</a></p><p class="live aside look">That is all the colour there is, one litre each. <span data-go></span></p><p class="live"><button type="button" data-do="pour">Pour it out</button></p></div>
+</footer>
+<script type="module" src="/looks/onelitre/onelitre.js"></script>
+</body>
+</html>

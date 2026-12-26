@@ -1,0 +1,45 @@
+---
+layout: null
+sitemap: false
+look: {"name": "glass", "title": "Stained glass", "says": "One great stained-glass window in a dark stone hall.", "theme_color": "#07070c", "og_alt": "A great stained-glass window seen from inside a dark stone hall. The name Pranav Garg is leaded into it, and its colours lie across the floor.", "pair": 32, "apps": "swing", "type": ["federo-400.woff2"], "modules": ["kit/three.min", "kit/look", "kit/shape", "kit/nature", "kit/geo", "apps", "words", "changes", "faces", "sound/sound", "sound/voices", "sound/theory", "tune", "sound/score", "page", "world", "drawing/cartoon", "drawing/letters", "drawing/shelf", "drawing/panes", "drawing/pictures", "drawing/plan", "drawing/emblems", "drawing/scene", "marks", "hall/light", "hall/hall", "hall/matter", "hall/stone", "hall/oak", "hall/dust", "window/window", "window/sheet", "window/shaders", "window/loose", "crew/crew", "crew/figure", "crew/actor", "crew/mesh", "crew/sheet", "crew/botch", "crew/fetch", "studio", "window/chips", "sky/hours", "sky/daylight", "sky/weather", "sky/birds", "view/camera", "view/slabs", "hands", "keys", "bench", "stops"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/glass/{% endif %}{{ n }}.js">
+{% endfor %}</head>
+<body class="hall" id="top">
+<a class="skip" href="#slabs">Skip to the words</a>
+{% include exits.html %}
+<canvas class="light" aria-hidden="true"></canvas>
+<header class="crown"><h1><span>Pranav</span> <span>Garg</span></h1></header>
+<main id="slabs" tabindex="-1">
+  <section class="slab" data-k="about"><h2 data-beside><button type="button">Hello</button></h2><div class="text"><p class="big">{{ t.bio }}</p></div></section>
+  <section class="slab" data-k="work"><h2 data-beside><button type="button">Day job</button></h2>
+    <div class="text"><p>{{ site.data.site.job }} {{ site.data.site.talking }}</p>
+      <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div></section>
+  <section class="slab wide" data-k="studio"><h2 data-beside><button type="button">{{ t.studio.name }}</button></h2>
+    <div class="text"><p class="flat" aria-hidden="true"><img src="/looks/studio-mark.svg" alt="" width="120" height="120" loading="lazy">{% if game_later %}{% assign letters = game_later | split: "" %}<span data-featured>{% for c in letters %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</span>{% endif %}</p><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a><button type="button" class="fuse" data-fuse hidden>Light the fuse</button></p>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>
+  <section class="slab" data-k="posts"><h2 data-beside><button type="button">Writing</button></h2>
+    <div class="text"><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <p><a href="/blog/">{{ site.data.site.say.posts }}</a></p></div></section>
+  <section class="slab" data-k="links"><h2 data-beside><button type="button">Links</button></h2>
+    <div class="text"><ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a></li><li><a href="/blog/">{{ site.data.site.say.blog }}</a></li></ul></div></section>
+</main>
+<div class="bench" hidden>
+  <p class="tip aside">Tap a pane to lift it out. Drag to move the sun.</p>
+  <div class="jars" role="group" aria-label="What a tap does to a pane"><button type="button" data-glass="out" aria-pressed="true">Lift out</button>{% assign jars = "ruby,orange,gold,green,teal,cobalt,violet,rose,milk" | split: "," %}{% for j in jars %}<button type="button" class="jar {{ j }}" data-glass="{{ j }}" aria-pressed="false"><span class="vh">Change it to {{ j }}</span></button>{% endfor %}<button type="button" data-mend>Mend all</button></div>
+  <label class="day" for="hour"><span>Time of day</span><input id="hour" type="range" min="0" max="23.75" step="0.25" value="9.75"></label>
+  <div class="skies" role="group" aria-label="Weather"><button type="button" data-sky="clear" aria-pressed="true">Clear</button><button type="button" data-sky="rain" aria-pressed="false">Rain</button><button type="button" data-sky="storm" aria-pressed="false">Storm</button><button type="button" data-sky="snow" aria-pressed="false">Snow</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+</div>
+<button type="button" class="back" data-back>Step back</button>
+<p class="vh" role="status" data-say></p>
+<script type="module" src="/looks/glass/glass.js"></script>
+</body>
+</html>

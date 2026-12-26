@@ -1,0 +1,610 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--bg: #ece2cb;
+--ink: #12251f;
+--link: #8c2413;
+--tint: #dfd2b4;
+--line: #3e6a59;
+--focus: #a12c12;
+--code-bg: #14241e;
+--code-ink: #efe6d0;
+--round: 0px;
+--body: 'Plate Proof', Georgia, serif;
+--head: 'Plate Proof Open', 'Plate Proof', Georgia, serif;
+--head-w: 400;
+}
+.js-only {
+display: none;
+}
+:root:not(.lit) .js-only {
+display: none;
+}
+.lit .js-only {
+display: block;
+}
+.lit .desk.js-only {
+display: flex;
+}
+.on-touch {
+display: none !important;
+}
+@media (hover: none) {
+.on-mouse {
+display: none !important;
+}
+.lit .on-touch {
+display: block !important;
+}
+}
+.front h2 {
+font: 400 clamp(1.9rem, 2.85vw, 2.7rem)/1.06 var(--head);
+text-wrap: balance;
+}
+.front h3 {
+font: 400 clamp(1.6rem, 2.25vw, 2.1rem)/1.1 var(--head);
+}
+.front p {
+margin-top: 0.7rem;
+line-height: 1.48;
+}
+.front .big {
+font-size: clamp(1.16rem, 1.45vw, 1.36rem);
+line-height: 1.4;
+}
+.copy > :first-child {
+margin-top: 0 !important;
+}
+.go {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.6rem 0.8rem;
+}
+.front .go {
+margin-top: 1.05rem;
+}
+.go a,
+.go button {
+display: inline-flex;
+align-items: center;
+min-height: 2.75rem;
+padding: 0 1.05rem;
+border: 2px solid var(--ink);
+background: none;
+color: var(--ink);
+font: 700 1.05rem/1 var(--body);
+text-decoration: none;
+}
+.go a {
+background: var(--ink);
+color: #f1e8d3;
+}
+.go a:hover,
+.go button:hover {
+text-decoration: underline;
+}
+.go button.js-only {
+display: none;
+}
+.lit .go button.js-only {
+display: inline-flex;
+}
+.go span {
+font-weight: 700;
+}
+.top {
+display: flex;
+gap: 0.3rem 0.35rem;
+}
+.top a {
+padding: 0.6rem 0.6rem;
+background: linear-gradient(#ece9d3, #ece9d3) center / 100% 1.65rem no-repeat;
+font: 700 1.05rem/1.2 var(--body);
+text-decoration: none;
+}
+.top .short {
+display: none;
+}
+.top a:hover {
+text-decoration: underline;
+}
+.talks li + li {
+margin-top: 0.95rem;
+}
+.talks {
+margin-top: 1.1rem;
+}
+.talks a,
+.posts-list a {
+display: inline-block;
+font-weight: 700;
+font-size: 1.14rem;
+line-height: 1.3;
+padding: 0.12rem 0;
+}
+.talks span,
+.posts-list time {
+display: block;
+line-height: 1.4;
+}
+.posts-list {
+margin-top: 1rem;
+}
+.posts-list li + li {
+margin-top: 0.6rem;
+}
+.links {
+margin-top: 0.9rem;
+display: flex;
+flex-wrap: wrap;
+gap: 0.2rem 1.6rem;
+}
+.links a {
+display: inline-block;
+padding: 0.5rem 0;
+font: 700 1.3rem/1.2 var(--body);
+}
+
+.table {
+display: none;
+}
+.lit .table {
+display: block;
+position: fixed;
+inset: 0;
+}
+.world {
+position: absolute;
+left: 0;
+top: 0;
+width: 100%;
+height: 100%;
+}
+.lit,
+.lit body {
+background: #16241e;
+}
+.lit {
+scroll-snap-type: y mandatory;
+}
+.lit.free {
+scroll-snap-type: none;
+}
+.lit body.front {
+touch-action: pan-y pinch-zoom;
+}
+.lit .stop {
+height: 100vh;
+height: 100svh;
+scroll-snap-align: start;
+scroll-snap-stop: always;
+}
+.lit .print {
+position: fixed;
+z-index: 2;
+left: 50%;
+top: 50%;
+width: var(--nw);
+height: var(--nh);
+opacity: 0;
+pointer-events: none;
+transform-origin: 50% 50%;
+will-change: transform;
+}
+.lit .print.on {
+opacity: 1;
+}
+.lit .print.on :is(a, button, .copy) {
+pointer-events: auto;
+}
+.lit.loose .print {
+opacity: 0 !important;
+}
+.lit .print .copy {
+position: absolute;
+user-select: text;
+-webkit-user-select: text;
+}
+.lit .mark {
+display: none;
+}
+.lit .front h1 {
+position: absolute;
+width: 1px;
+height: 1px;
+margin: -1px;
+padding: 0;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+}
+.lit .top {
+position: absolute;
+right: calc(var(--nw) * 0.083);
+top: 50px;
+pointer-events: auto;
+}
+.lit .first .copy {
+left: calc(var(--nw) * 0.055);
+bottom: calc(var(--nh) * 0.12);
+width: min(calc(var(--nw) * 0.28), 25rem);
+}
+.lit .desk {
+position: fixed;
+z-index: 6;
+left: 50%;
+bottom: max(14px, calc(50vh - var(--nh) / 2 - 4px));
+transform: translateX(-50%);
+background: #efe6d0;
+box-shadow:
+0 0 0 1px var(--ink),
+0 0 0 4px #efe6d0,
+0 0 0 5px var(--ink),
+0 6px 16px rgb(0 0 0 / 0.4);
+}
+.desk button {
+min-height: 2.75rem;
+padding: 0 0.95rem;
+border: 0;
+background: none;
+color: var(--ink);
+font: 700 1.02rem/1 var(--body);
+white-space: nowrap;
+}
+.desk button:hover {
+text-decoration: underline;
+}
+.desk [aria-pressed='true'] {
+background: #cfe0c4;
+}
+.lit.pressing,
+.lit.pressing body {
+cursor: none;
+user-select: none;
+-webkit-user-select: none;
+}
+
+.lit .studio .copy {
+left: 56.5%;
+top: 11.5%;
+width: 37%;
+}
+.lit .studio .next {
+top: 57%;
+}
+.lit .light .copy {
+left: 66%;
+width: 27%;
+top: 50%;
+transform: translateY(-50%);
+}
+.lit .dark .copy {
+left: 6.5%;
+width: 39%;
+top: 48%;
+transform: translateY(-50%);
+}
+.lit .small .copy {
+left: 50%;
+top: 49%;
+width: max-content;
+max-width: min(27rem, 76vw);
+transform: translate(-50%, -50%);
+}
+.lit .last .copy {
+left: 63%;
+width: 29%;
+top: 47%;
+transform: translateY(-50%);
+}
+.lit .dark .copy {
+color: #dcf5ac;
+}
+.lit .dark .copy a {
+color: #fff0a8;
+}
+.lit .dark h2 {
+color: #ffb58c;
+}
+.lit .light .copy {
+color: #21130c;
+}
+.small .posts-list li + li {
+margin-top: 0.42rem;
+}
+.lit .small .posts-list a {
+font-size: 1.1rem;
+line-height: 1.24;
+}
+.lit .small .copy .go {
+margin-top: 0.8rem;
+}
+
+@media (max-aspect-ratio: 95/100) {
+.top .long {
+display: none;
+}
+.top .short {
+display: inline;
+}
+.lit .top {
+left: 0;
+right: 0;
+top: 34px;
+justify-content: center;
+}
+.front .top a {
+padding: 7px 10px;
+font-size: 17px;
+}
+.lit .first .copy {
+left: 9%;
+right: 9%;
+width: auto;
+bottom: 4.5rem;
+text-align: center;
+}
+.front .first p {
+margin-top: 0.35rem;
+}
+.front .first .big {
+font-size: 1.12rem;
+text-wrap: balance;
+}
+.lit .desk {
+bottom: 14px;
+}
+.desk button {
+padding: 0 0.5rem;
+font-size: 0.96rem;
+}
+
+.lit .studio .print {
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+padding: 0 6% 4.1rem max(11.5%, 50% - 15rem);
+}
+.lit .studio .copy {
+position: static;
+width: auto;
+max-width: 30rem;
+}
+.lit .studio .next {
+margin-top: 1rem;
+}
+.studio br,
+.studio .more {
+display: none;
+}
+.front .studio h2 {
+font: 700 1.5rem/1.1 var(--body);
+}
+.front .studio h3 {
+font: 700 1.3rem/1.1 var(--body);
+}
+.front .studio p {
+margin-top: 0.35rem;
+line-height: 1.36;
+font-size: 1rem;
+}
+.front .studio .big {
+font-size: 1.08rem;
+}
+.front .studio .go {
+margin-top: 0.55rem;
+gap: 0.5rem;
+flex-wrap: nowrap;
+}
+.studio .go > * {
+flex: none;
+padding: 0 0.7rem;
+font-size: 1rem;
+}
+.studio .go span {
+flex: 0 1 auto;
+padding: 0;
+}
+.lit .light .copy,
+.lit .last .copy {
+left: 13%;
+right: 10%;
+width: auto;
+top: auto;
+bottom: 5.7rem;
+transform: none;
+}
+.lit .light .copy,
+.lit .last .copy,
+.lit .dark .copy {
+left: max(13%, 50% - 15rem);
+max-width: 30rem;
+}
+.lit .light .copy {
+left: max(21%, 50% - 13rem);
+}
+.lit .dark .copy {
+left: 11.5%;
+right: 8%;
+width: auto;
+top: auto;
+bottom: 5.2rem;
+transform: none;
+}
+.talks li + li {
+margin-top: 0.6rem;
+}
+.talks {
+margin-top: 0.7rem;
+}
+.talks a {
+font-size: 1.04rem;
+}
+.front .dark p,
+.talks span {
+font-size: 1rem;
+line-height: 1.34;
+}
+.links a {
+font-size: 1.2rem;
+}
+}
+
+.lit .full p {
+margin-top: 0.4rem;
+}
+.lit .full ul {
+margin-top: 0.5rem;
+}
+.lit .full li + li {
+margin-top: 0.32rem;
+}
+.lit .full li a {
+font-size: 1rem;
+line-height: 1.24;
+}
+.lit .full :is(span, time) {
+font-size: 0.96rem;
+line-height: 1.25;
+}
+@media (max-aspect-ratio: 95/100) and (max-height: 740px) {
+.lit .front .studio .aside.aside {
+display: none;
+}
+.lit .studio .next {
+margin-top: 0.6rem;
+}
+.lit .small .copy {
+top: 52%;
+}
+.front .small h2 {
+font-size: 1.6rem;
+}
+.small .posts-list {
+margin-top: 0.6rem;
+}
+.small .posts-list li + li {
+margin-top: 0.3rem;
+}
+}
+
+
+.js:not(.lit) .front :is(.stop, main) {
+visibility: hidden;
+}
+:root:not(.lit) body.front {
+background: #22382f;
+}
+:root:not(.lit) .front::before,
+.photo {
+content: '';
+display: block;
+height: min(56vw, 30rem);
+background: url('/looks/banknote/og.jpg') 50% 30% / cover;
+}
+:root:not(.lit) .front .stop {
+max-width: 62rem;
+margin: 0 auto;
+padding: 0 1rem;
+}
+:root:not(.lit) .front .print {
+transform: none !important;
+mask-image: none !important;
+-webkit-mask-image: none !important;
+background: #ece2cb;
+border: 1px solid #8fa596;
+outline: 5px double #3e6a59;
+outline-offset: -14px;
+margin: 1.4rem 0;
+padding: clamp(2.2rem, 6vw, 4rem) clamp(2rem, 7vw, 5rem);
+}
+:root:not(.lit) .front h1 {
+font: 400 clamp(2.4rem, 5.4vw, 3.8rem)/1 var(--head);
+margin: 0.8rem 0 1rem;
+}
+:root:not(.lit) .copy {
+max-width: 36rem;
+}
+:root:not(.lit) .copy.next {
+margin-top: 2.6rem;
+}
+:root:not(.lit) .mark {
+width: 11rem;
+height: auto;
+margin-bottom: 1.6rem;
+}
+:root:not(.lit) .top {
+flex-wrap: wrap;
+}
+.photo {
+height: clamp(170px, 27vw, 390px);
+background-position: 50% 22%;
+border-bottom: 5px double #3e6a59;
+}
+.inner {
+background: var(--bg);
+}
+.inner .mast {
+position: relative;
+isolation: isolate;
+border-bottom: 1px solid #a9b39a;
+}
+.inner .mast::before {
+content: '';
+position: absolute;
+inset: 0;
+z-index: -1;
+opacity: 0.34;
+background:
+repeating-radial-gradient(
+circle at 108% -60%,
+transparent 0 6px,
+#2f7a68 6.6px 7.2px,
+transparent 7.8px 8px
+),
+repeating-radial-gradient(
+circle at 84% 190%,
+transparent 0 6px,
+#b8431f 6.6px 7.2px,
+transparent 7.8px 8px
+);
+mask-image: linear-gradient(100deg, transparent 42%, #000 92%);
+-webkit-mask-image: linear-gradient(100deg, transparent 42%, #000 92%);
+}
+
+
+:root {
+--exits-ink: #12251f;
+--exits-chip: linear-gradient(#ece9d3, #ece9d3) center / 100% 1.55rem no-repeat;
+--exits-pad: 0.6rem;
+--exits-gap: 0.35rem;
+--exits-weight: 700;
+--exits-round: 0;
+--exits-top: 66px;
+--exits-side: calc(100% - 13.5rem);
+}
+@media (max-width: 64rem) {
+:root {
+--exits-top: 43px;
+--exits-side: 28px;
+}
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 72px;
+--exits-side: 108px;
+}
+}
+@media (min-width: 660px) and (max-width: 794px) {
+:root {
+--exits-top: 35px;
+--exits-side: 44px;
+}
+}
+@media (min-width: 962px) and (max-width: 1190px) {
+:root {
+--exits-top: 92px;
+--exits-side: 98px;
+}
+}

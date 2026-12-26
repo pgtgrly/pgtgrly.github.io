@@ -1,0 +1,350 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+import{clamp}from'/looks/kit/shape.js';
+import{Sparks,motes}from'/looks/kit/nature.js';
+import{World}from'./world.js';
+import{View}from'./view.js';
+import{AZIMUTH,Year}from'./year.js';
+import{Page}from'./page.js';
+import{Plan}from'./plan.js';
+import{Hand}from'./hand.js';
+import{grain}from'./sand.js';
+import{surfaces}from'./things/surfaces.js';
+import{AWAY,Seat}from'./things/seat.js';
+import{Fireflies}from'./things/fireflies.js';
+import{Litter}from'./things/litter.js';
+import{trees}from'./things/trees.js';
+import{Gardeners}from'./crew/gardeners.js';
+import{name}from'./stops/name.js';
+import{strip}from'./stops/strip.js';
+import{pond}from'./stops/pond.js';
+import{talks}from'./stops/talks.js';
+import{studio}from'./stops/studio.js';
+import{writing}from'./stops/writing.js';
+import{hello}from'./stops/hello.js';
+import{Pond}from'./pond/pond.js';
+import{Studio}from'./studio/studio.js';
+
+const root=document.documentElement,
+$$=(s)=>[...document.querySelectorAll(s)];
+const SHADE=5.4;
+
+class Garden{
+constructor(canvas){
+const w=(this.w=new World(canvas));
+this.view=new View(w);
+this.year=new Year(w);
+this.S=surfaces(w);
+this.page=new Page(w,this.view);
+if(document.querySelector('[data-pond]'))w.pond=new Pond(w,this.S);
+if(document.querySelector('[data-mark]'))w.studio=new Studio(w,this.S);
+this.plan=new Plan(w,this.view,this.S);
+this.hand=w.hand=new Hand(w,this.view,this.S);
+w.view=this.view;
+this.ground=new T.Mesh(new T.PlaneGeometry(1,1),w.sand.skin(grain(w.look)));
+this.ground.rotation.x=-Math.PI/2;
+this.ground.receiveShadow=true;
+w.scene.add(this.ground);
+}
+
+
+*make(){
+const{w,S}=this;
+this.fit();
+yield;
+this.crew=new Gardeners(w,S,this.plan);
+this.crew.stops=[name,pond,talks,studio,writing].slice(0,w.stops-1).concat(hello);
+if(w.band)this.crew.stops=[strip];
+this.crew.year=this.year;
+Object.assign(this.hand.hear,this.crew.yours);
+this.hand.first.push((p)=>this.crew.press(p));
+if(w.studio)this.hand.first.push((p)=>w.studio.press(p));
+if(w.pond)this.touch(w.pond);
+this.dust=new Sparks(w,420,{glow:false,gravity:0.25,drag:1.6,soft:0.95,shape:'a*=.5;'});
+w.scene.add(this.dust.mesh);
+this.crew.dust=this.dust;
+if(!w.band)w.fireflies=new Fireflies(w);
+this.crew.dug=(x,z,dx,dz)=>this.kick(x,z,dx,dz);
+this.start();
+yield;
+this.petals=this.add(new Litter(w,'petal',w.phone?130:260));
+yield;
+this.grove=trees(w,S,this.shades());
+w.scene.add(this.grove);
+yield;
+if(!w.band)yield*this.rest();
+}
+*rest(){
+const{w,S}=this;
+this.leaves=this.add(new Litter(w,'leaf',w.phone?170:330));
+this.snow=motes(w,{
+n:w.phone?260:620,
+box:[w.size[0],12,w.size[1]*1.3],
+size:[0.018,0.05],
+fall:[0.25,-1.05,0.1],
+drift:0.5,
+color:[0.95,0.97,1],
+alpha:1,
+glow:false,
+follow:false,
+});
+w.scene.add(this.snow);
+yield;
+this.seat=new Seat(w,S);
+this.put();
+}
+add(litter){
+litter.m.mesh.frustumCulled=false;
+this.w.scene.add(litter.m.mesh);
+return litter;
+}
+
+shades(){
+const{w,year}=this,
+half=w.span/2,
+list=[];
+for(let i=0;i<w.stops-(w.stops>1);i++){
+const long=SHADE/Math.tan(year.height(i));
+list.push([
+(w.tall?0.3:0.55)*half+Math.sin(AZIMUTH)*long,
+-4,
+w.z(i)+(w.tall?2.5:1.8)+Math.cos(AZIMUTH)*long,
+i*1.3,
+1.35,
+0.3,
+]);
+}
+this.ghosts=list.length;
+if(!w.band)list.push([-9,0,0,0.3,1.15],[0.6,0,0,2.2,1.35],[9.5,0,0,4,1.2]);
+return list;
+}
+
+put(){
+const{w,view,seat,grove}=this;
+if(!seat)return;
+seat.put(view.edge);
+grove.userData.all
+.slice(this.ghosts)
+.forEach((o,i)=>o.position.setZ(view.edge-AWAY-2.6-[0,1.6,0.5][i]));
+this.snow.userData.u.uBox.value.set(w.size[0],12,w.size[1]*1.3);
+}
+fit(){
+const{w,view,page,plan}=this,
+{clientWidth:W,clientHeight:H}=w.canvas;
+if(!W||!H)return;
+const same=W===w.W&&H===w.H;
+if(same&&this.laid){
+page.measure();
+return;
+}
+w.fit();
+view.fit();
+page.measure();
+plan.lay(w.band?[]:page.plots);
+this.ground.scale.set(w.size[0]+40,w.size[1]+30,1);
+this.laid=true;
+this.put();
+}
+
+start(){
+const{w,hand,crew}=this,
+z=w.z(w.u);
+w.zc=z;
+crew.sled.put(w.pinned||w.still||w.band?this.goal():z-w.deep*0.62);
+hand.put(w.tall?1.7:4.4,z+(w.tall?1.15:3.4),w.tall?2:0.9);
+}
+
+touch(pond){
+const{w,hand}=this;
+hand.first.push((p)=>{
+if(!w.near(pond.bank.zc,w.deep)||!pond.wet(p.x,p.z))return false;
+hand.wet=true;
+pond.tap(p.x,p.z);
+return true;
+});
+hand.hear.over=(p,wet,mouse)=>{
+if(!w.near(pond.bank.zc,w.deep)||!(wet||mouse))return;
+const{heron,shoal}=pond;
+if(pond.wet(p.x,p.z)){
+if(wet)pond.trail(p.x,p.z);
+shoal.near={x:p.x,z:p.z,t:w.t};
+}
+if(Math.hypot(p.x-heron.home.x,p.z+0.45-heron.home.z)<0.55)heron.fly();
+};
+}
+
+goal(){
+const{w,view}=this,
+end=w.stops>1?view.edge+0.6:1e4;
+return Math.min(end,w.zc+w.deep*0.66);
+}
+kick(x,z,dx,dz){
+const{w}=this,
+r=w.random,
+c=w.snowing>0.3?[0.9,0.95,1]:[0.8,0.68,0.51];
+for(let i=0;i<5;i++)
+this.dust.add(
+x+(r()-0.5)*0.4,
+0.12,
+z+(r()-0.5)*0.4,
+dx*(0.6+r()*1.6)+(r()-0.5)*1.4,
+0.7+r()*1.3,
+dz*(0.6+r()*1.6)+(r()-0.5)*1.4,
+0.5+r()*0.5,
+0.09+r()*0.16,
+...c,
+);
+}
+
+
+tick(dt,blind=false){
+const{w,view,year,page,hand,crew}=this;
+w.t+=dt;
+w.time.value=w.t;
+const u=w.pin??page.where(),
+jump=Math.abs(u-w.u)>1.6;
+w.u=w.still||w.pinned||jump?u:w.u+(u-w.u)*(1-Math.exp(-dt*11));
+w.zc=w.band?0:w.z(w.u);
+year.step(dt);
+view.step(dt,hand.mouse);
+year.shade(view.sit);
+if(w.still&&crew)crew.sled.put(Math.max(crew.sled.at,this.goal()));
+w.sand.move(w.zc-2.4*view.sit,crew?crew.sled.at:w.zc-w.deep);
+hand.step(dt);
+if(crew)crew.step(dt,this.goal());
+w.pond?.step(dt);
+w.studio?.step(dt);
+w.fireflies?.step(dt);
+this.fall(dt);
+w.sand.step(dt);
+if(blind)return;
+this.ground.position.set(0,0,w.zc);
+this.grove?.userData.step((o,i)=>
+i<this.ghosts?w.near(o.position.z+SHADE*1.6,w.deep*0.8+3):view.sit>0,
+);
+this.seat?.step();
+w.look.dome.visible=view.sit>0.02;
+w.sand.u.uFar.value=view.sit>0.3?view.edge-AWAY+2.4:-1e4;
+page.step(this.plan.held);
+w.sound.mood(Math.round(w.u));
+w.look.render(w.scene,view.cam);
+}
+
+fall(dt){
+const{w,petals,leaves,snow}=this;
+petals?.step(dt,w.petals);
+leaves?.step(dt,w.leaves);
+if(!snow)return;
+snow.visible=w.snowing>0.01;
+snow.userData.u.uMid.value.set(0,5,w.zc);
+snow.userData.u.uA.value=w.snowing;
+}
+run(n){
+for(let i=0;i<n;i++)this.tick(0.05,true);
+this.tick(0.016);
+}
+}
+
+
+class Pace{
+constructor(garden){
+this.g=garden;
+this.slow=0;
+}
+step(raw){
+const{w}=this.g,
+{look}=w;
+if(raw>1.5)return;
+this.slow=raw>1/36?this.slow+Math.min(raw,0.5):Math.max(0,this.slow-raw*0.5);
+if(this.slow<1.4||look.scale<=0.4)return;
+this.slow=-1;
+look.scale=Math.max(0.4,look.scale*0.8);
+if(look.scale<0.7)look.samples=Math.min(look.samples,2);
+look.size(w.W,w.H,look.dpr);
+}
+}
+
+
+function buttons(g){
+const on=(s,f)=>$$(s).forEach((b)=>b.addEventListener('click',()=>(f(),g.w.redraw?.())));
+on('[data-call]',()=>g.crew?.call());
+on('[data-tap]',()=>g.w.pond.tap(...g.w.pond.open()));
+on('[data-boom]',()=>g.w.studio.knock());
+on('[data-year]',()=>(g.w.still?g.year.next():g.year.pass(),g.crew?.call()));
+}
+
+
+function still(g){
+const{w}=g;
+let wait=0;
+w.redraw=g.hand.hear.still=()=>requestAnimationFrame(()=>g.run(2));
+if(w.pinned)return;
+addEventListener(
+'scroll',
+()=>{
+requestAnimationFrame(()=>g.tick(0.016));
+clearTimeout(wait);
+wait=setTimeout(()=>!g.hand.held&&g.run(60),220);
+},
+{passive:true},
+);
+}
+
+function moving(g,job){
+const{w}=g,
+pace=new Pace(g);
+let last=performance.now();
+const frame=(now)=>{
+const raw=Math.max(0,now-last)/1000;
+last=now;
+if(!document.hidden&&w.W&&!(w.band&&scrollY>w.H+30)){
+pace.step(raw);
+g.tick(clamp(raw,0.001,0.05));
+}
+requestAnimationFrame(frame);
+};
+requestAnimationFrame(frame);
+addEventListener('resize',()=>g.fit());
+const next=()=>{
+if(job.next().done)return;
+w.look.warm(w.scene,g.view.cam);
+setTimeout(next,60);
+};
+setTimeout(next,60);
+}
+
+function go(canvas){
+root.classList.add('lit');
+const g=new Garden(canvas),
+{w}=g,
+job=g.make();
+buttons(g);
+window.world=Object.assign(w,{garden:g,run:(n)=>g.run(n)});
+job.next();
+w.ready=true;
+if(!w.pinned&&!w.still)return moving(g,job);
+canvas.style.transition='none';
+while(!job.next().done);
+still(g);
+addEventListener('resize',()=>(g.fit(),g.run(2)));
+g.run(w.warm||60);
+document.title+=' ready';
+window.photograph=(u,warm=60)=>{
+w.pin=w.u=u;
+w.sand.z0=null;
+if(!w.band)g.page.go(u);
+g.crew.stop=-1;
+w.zc=w.z(u);
+g.crew.sled.put(g.goal());
+g.run(warm);
+return[w.look.tris,w.look.calls];
+};
+}
+
+const canvas=document.querySelector('.sand');
+new ResizeObserver((_,o)=>{
+if(!canvas.clientWidth||!canvas.clientHeight)return;
+o.disconnect();
+go(canvas);
+}).observe(canvas);

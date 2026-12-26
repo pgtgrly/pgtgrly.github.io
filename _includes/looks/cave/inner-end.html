@@ -1,0 +1,6 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{% if include.url contains '404' %}<p class="aside look">The lamp finds nothing here but rock and one animal.</p>
+{% endif %}<script type="module">
+  const gl = document.createElement('canvas').getContext('webgl2');
+  if (gl?.getExtension('EXT_color_buffer_float') || gl?.getExtension('EXT_color_buffer_half_float')) import('/looks/cave/reading.js').catch(() => document.documentElement.classList.remove('lit'));
+</script>

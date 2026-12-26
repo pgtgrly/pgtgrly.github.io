@@ -1,0 +1,151 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{state}from'./state.js';
+import{rng}from'/looks/kit/shape.js';
+import{seats}from'./liquid.js';
+import{canvas,band,pin,still,acts,scenes,after,WIDE,TALL_}from'./drop.js';
+import{G,soft}from'./stage.js';
+
+
+export const K=0.34,
+cam={eye:[0,0,0],m:new Float32Array(9),pitch:0,eye0:[0,0,0],m0:new Float32Array(9)},
+dist=()=>(state.tall?13.6:band?6.4:9*Math.max(1,1.5/state.asp));
+export const aim=(deg,yaw=0,sway=[0,0])=>{
+const p=((deg+sway[1])*Math.PI)/180,
+y=yaw+sway[0],
+D=dist(),
+c=Math.cos(p),
+s=Math.sin(p),
+sy=Math.sin(y),
+cy=Math.cos(y);
+return{
+eye:[D*sy*c,D*s,D*cy*c],
+m:[cy,0,-sy,-sy*s,c,-cy*s,sy*c,s,cy*c],
+pitch:p,
+};
+};
+const ray=(C,x,y)=>{
+const a=x*K*state.asp,
+b=y*K,
+m=C.m,
+d=[m[0]*a+m[3]*b-m[6],m[1]*a+m[4]*b-m[7],m[2]*a+m[5]*b-m[8]];
+return d;
+};
+export const at=(C,x,y,lift=0)=>{
+const d=ray(C,x,y),
+t=(lift-C.eye[1])/Math.min(-0.02,d[1]);
+return[C.eye[0]+d[0]*t,lift,C.eye[2]+d[2]*t];
+};
+export const see=(C,p)=>{
+const v=[p[0]-C.eye[0],p[1]-C.eye[1],p[2]-C.eye[2]],
+m=C.m,
+X=m[0]*v[0]+m[1]*v[1]+m[2]*v[2],
+Y=m[3]*v[0]+m[4]*v[1]+m[5]*v[2],
+Z=-(m[6]*v[0]+m[7]*v[1]+m[8]*v[2]);
+return[X/Z/K/state.asp,Y/Z/K,Z];
+};
+
+
+export let set_=[],
+extra=null;
+const plan=(s)=>{
+if(band){
+const word=s.rows.length;
+return{
+rows:[[-0.5,state.asp<1.6?0.5:0.42,0.62,-0.4]],
+drop:state.asp<1.6?[0.58,-0.42,0.46,0.9]:[word?0.62:0.5,-0.16,0.72,1.3],
+pitch:56,
+};
+}
+return(state.tall?TALL_:WIDE)[s.form];
+};
+export const lay=(s,rows,boxes,opt={})=>{
+const p=plan(s),
+C=aim(p.pitch),
+d=at(C,p.drop[0],p.drop[1],p.drop[3]),
+foot=[d[0],d[2]];
+return seats(
+rows.map((r,i)=>{
+const b=boxes[Math.min(i,boxes.length-1)],
+a=at(C,b[0],b[3]),
+c=at(C,b[1],b[3]),
+top=at(C,0,b[2]);
+return{s:r,x0:a[0],x1:c[0],top:top[2],base:a[2],gap:r.length>9?0.34:0.42};
+}),
+foot,
+rng(3),
+{across:state.tall?1.55:1.62,written:s.form==='nib',max:band?860:3000,...opt},
+);
+};
+const layout=()=>{
+set_=scenes.map((s)=>{
+const p=plan(s),
+C=aim(p.pitch);
+return{
+s,
+p,
+C,
+made:null,
+get word(){
+return(this.made||=s.rows.length?lay(s,s.rows,p.rows):{list:[],sp:0.15});
+},
+};
+});
+const b=scenes.findIndex((s)=>s.form==='bomb');
+extra=
+b<0
+?null
+:{
+made:null,
+get word(){
+return(this.made||=lay(scenes[b],after,plan(scenes[b]).alt));
+},
+};
+};
+export let T={};
+const HX=()=>(band||!state.tall?[2048,1312]:[1024,1920]);
+export const fit=()=>{
+const cw=canvas.clientWidth,
+ch=canvas.clientHeight;
+if(!cw||!ch)return false;
+const d=Math.min(devicePixelRatio,state.tall?2:1.75);
+state.W=Math.round(cw*d);
+state.H=Math.round(ch*d);
+canvas.width=state.W;
+canvas.height=state.H;
+const wasTall=state.tall,
+was=state.asp;
+state.asp=state.W/state.H;
+state.tall=!band&&state.asp<0.82;
+state.w=Math.max(2,Math.round(state.W*state.scale));
+state.h=Math.max(2,Math.round(state.H*state.scale));
+for(const t of Object.values(T))t.drop?.();
+const[a,b]=HX(),
+k=soft&&!pin&&!still?0.5:1,
+hw=Math.round(a*k),
+hh=Math.round(b*k);
+T={
+splat:G.target(hw,hh),
+skin:G.target(hw,hh,{mip:true}),
+m0:G.target(hw>>3,hh>>3),
+m1:G.target(hw>>3,hh>>3),
+m2:G.target(hw>>5,hh>>5),
+stain:G.target(hw>>1,hh>>1),
+shade:G.target(192,192,{mip:true}),
+now:G.target(state.w,state.h,{depth:true}),
+a:G.target(state.w,state.h),
+b:G.target(state.w,state.h),
+b1:G.target(state.w>>2,state.h>>2),
+b2:G.target(state.w>>2,state.h>>2),
+c1:G.target(state.w>>4,state.h>>4),
+c2:G.target(state.w>>4,state.h>>4),
+};
+state.fresh=1;
+for(const c of document.querySelectorAll('.copy'))c.style.setProperty('--h',c.offsetHeight+'px');
+state.tops=acts.map((a)=>a.getBoundingClientRect().top+scrollY);
+if(wasTall!==state.tall||Math.abs(was-state.asp)>0.01||!set_.length){
+layout();
+return 2;
+}
+return true;
+};

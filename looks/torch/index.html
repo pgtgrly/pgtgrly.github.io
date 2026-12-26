@@ -1,0 +1,62 @@
+---
+layout: null
+sitemap: false
+look: {"name": "torch", "title": "By torchlight", "says": "A painted tomb with one flame to see it by, and somebody else is down there.", "gl": true, "early": "js", "theme_color": "#0b0705", "og_alt": "The name Pranav Garg cut deep into the painted wall of an old tomb, with gold in the cuts, lit by one torch.", "apps": "iris", "pair": 88, "type": ["linden-hill-400.woff2"], "name_first": true}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/torch/tomb.js"><link rel="modulepreload" href="/looks/kit/three.min.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the words</a>
+{% include exits.html %}
+<canvas class="tomb" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<main>
+  <section class="stop" id="name" data-stop="name"><div class="words">
+    <h1>{{ t.name }}</h1>
+    <p class="big">{{ t.bio }}</p>
+    <p class="aside">You have the only light. Move it.</p>
+  </div></section>
+  <section class="stop" id="work" data-stop="work" aria-labelledby="h-w"><div class="words">
+    <h2 class="vh" id="h-w">The day job</h2>
+    <p class="big">{{ t.job }}</p>
+    <p class="aside">Hold the torch by a sign, and every other one like it answers.</p>
+  </div></section>
+  <section class="stop" id="talks" data-stop="talks" aria-labelledby="h-t"><div class="words">
+    <h2 id="h-t">Talks</h2>
+    <p>{{ t.talking }}</p>
+    <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop" id="writing" data-stop="writing" aria-labelledby="h-p"><div class="words">
+    <h2 id="h-p">Writing</h2>
+    <ol>{% for q in site.posts limit: 6 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol>
+    <p class="more"><a href="/blog/">{{ t.say.posts }}</a></p>
+  </div></section>
+  <section class="stop" id="studio" data-stop="studio" aria-labelledby="h-s"><div class="words">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="lede">{{ t.studio.line | join: ' ' }}</p>
+    <p>{{ t.studio.about }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    <p class="cast">{{ cast_line }}</p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    <p>{{ game_line }}</p>
+    <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+    <p class="aside" data-featured>The black ball has a wick. <button class="wick" type="button">Light it</button></p>
+  </div></section>
+  <section class="stop" id="last" data-stop="last"><div class="words">
+    <p class="aside look">This room was never finished. The stairs are on the left.</p>
+  </div></section>
+</main>
+<footer class="stop" id="end" data-stop="end" aria-labelledby="h-e"><div class="words">
+  <h2 id="h-e">Find me</h2>
+  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+  <p class="aside look bye">Thanks for coming down.</p><p class="aside look bye seen">Thanks for looking back.</p>
+</div></footer>
+<div class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<script type="module" src="/looks/torch/main.js"></script>
+</body>
+</html>

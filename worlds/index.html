@@ -1,0 +1,51 @@
+---
+layout: null
+title: All worlds
+description: "The same website in many different worlds. Pick one, or take the plain page."
+plain: page
+---
+{%- include content.html -%}
+{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}
+</head>
+<body class="plain worlds">
+<main>
+  <p class="out"><a href="/">{{ t.name }}</a></p>
+  <h1>All {{ site.data.looks.size }} worlds</h1>
+  <p class="lede">The words are the same in all of them. The front page gives you a different one each time you open or reload it, or you can pick one here.</p>
+  <p class="out"><a class="go" href="/?look=another" data-another>Surprise me</a> <a class="go" href="/plain/">Plain page</a></p>
+  <div class="so-far" hidden><p><b></b> Only this browser remembers.</p><div class="dots" aria-hidden="true"></div><button type="button" aria-pressed="false">Hide the ones I’ve seen</button></div>
+  <ul class="all">{% for n in site.data.looks %}{% capture at %}/looks/{{ n }}/{% endcapture %}{% assign p = site.pages | where: "url", at | first %}
+    <li data-name="{{ n }}"><a href="{{ at }}"><img src="/looks/{{ n }}/small.jpg" alt="" width="480" height="252" loading="{% if forloop.index > 6 %}lazy{% else %}eager{% endif %}" decoding="async"><b>{{ p.look.title | default: n }} <small hidden>Seen</small></b></a>{% if p.look.says %}<p>{{ p.look.says }}</p>{% endif %}</li>{% endfor %}
+  </ul>
+</main>
+<script>
+// How many this visitor has seen, and which. pick.html keeps the list, in this browser only
+(function (d) {
+  var cards = [].slice.call(d.querySelectorAll('.all [data-name]')), so = d.querySelector('.so-far'), dots = so.querySelector('.dots'), only = so.querySelector('button'), go = d.querySelector('[data-another]');
+  // one place for each world, which holds its icon once it has been seen
+  function mark(place, name) {
+    if (!name === !place.firstChild) return;
+    if (!name) return place.removeChild(place.firstChild);
+    var icon = place.appendChild(new Image()); icon.alt = ''; icon.src = '/looks/' + name + '/icon.svg';
+  }
+  function look() {
+    var seen = [], n;
+    try { seen = (JSON.parse(localStorage.getItem('looks')) || {}).seen || []; } catch (e) {}
+    cards.forEach(function (li, i) { var had = seen.indexOf(li.dataset.name) > -1; li.classList.toggle('seen', had); li.querySelector('small').hidden = !had; mark(dots.children[i], had && li.dataset.name); });
+    n = d.querySelectorAll('.all .seen').length;
+    so.hidden = !n; so.querySelector('b').textContent = n < cards.length ? 'You\u2019ve seen ' + n + ' of ' + cards.length + '.' : 'You\u2019ve seen all ' + n + '.';
+    only.hidden = n === cards.length; if (only.hidden) d.body.classList.remove('unseen'); if (n && !only.hidden) go.textContent = 'Show me a new one';
+  }
+  cards.forEach(function () { dots.appendChild(d.createElement('i')); });
+  only.addEventListener('click', function () { only.setAttribute('aria-pressed', d.body.classList.toggle('unseen')); });
+  look(); addEventListener('storage', look); // a world opened in another tab counts at once
+  addEventListener('pageshow', function (e) { if (e.persisted) look(); }); // and so does one they have just come back from
+})(document);
+</script>
+</body>
+</html>

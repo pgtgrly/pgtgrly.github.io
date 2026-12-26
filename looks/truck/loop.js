@@ -1,0 +1,34 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{clamp}from'/looks/kit/shape.js';
+
+const STEP=0.034;
+const SLOW=1/34;
+const COARSEST=0.42;
+
+export function loop(look,{step,draw,resize}){
+let last=performance.now();
+let late=0;
+function ease(took){
+if(took>1.5)return;
+late=took>SLOW?late+took:Math.max(0,late-took*0.5);
+if(late<1.4||look.scale<=COARSEST)return;
+look.scale=Math.max(COARSEST,look.scale*0.8);
+if(look.scale<0.7)look.samples=2;
+late=-1;
+resize();
+}
+requestAnimationFrame(function next(now){
+requestAnimationFrame(next);
+const took=Math.max(0,now-last)/1000;
+last=now;
+if(document.hidden)return;
+ease(took);
+let left=clamp(took,0.001,0.12);
+while(left>0){
+step(Math.min(left,STEP));
+left-=STEP;
+}
+draw();
+});
+}

@@ -1,0 +1,162 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{state}from'./state.js';
+import{clamp,mix}from'/looks/kit/shape.js';
+import{mixed}from'./pigment.js';
+import{canvas,q,pin,still,inner,acts,sum}from'./onelitre.js';
+import{led,U,A,tops,tallness,places,build}from'./stage.js';
+import{label}from'./doings.js';
+
+export let wait=0;
+export const later=()=>{
+clearTimeout(wait);
+wait=setTimeout(()=>{
+const i=acts.findIndex((_,i)=>!places[i]);
+if(i>=0){
+build(i);
+later();
+}
+},90);
+};
+
+
+export let stop=-1,
+since=0;
+state.pinned=+q.get('u')||0;
+export const m={x:0.5,y:0.5,on:0,vx:0},
+tilt=[0,0],
+comb=[0,0,0,0,0,0],
+lamp=[1,1,1],
+day=[1,1,1];
+
+export const name=(i)=>(inner?'band':acts[i]?.dataset.place),
+near=(s)=>{
+const v=view(),
+y=s.y0+(s.top+s.bottom)/2;
+return y>v[1]-0.1&&y<v[1]+v[3]+0.1;
+};
+const wish=(o,f=state.phase)=>
+o.place!==stop?null:f===0?o.own:f===2?(o.lit??o.want):o.want;
+export const ask=()=>{
+led.aims((o)=>wish(o));
+if(still&&!state.fresh)led.rest();
+label();
+};
+export const view=()=>{
+const vh=canvas.clientHeight/U;
+if(inner)return[0,0,A,vh];
+const most=tops.at(-1)+tallness.at(-1)-1,
+i=Math.min(Math.floor(state.pinned),tops.length-1),
+y=pin?tops[i]+(state.pinned%1)*((tops[i+1]??tops[i])-tops[i]):scrollY/U;
+return[0,Math.max(0,Math.min(y,most)),A,vh];
+};
+export const seen=()=>{
+const mid=view()[1]+0.45;
+let s=0;
+while(s<tops.length-1&&mid>tops[s+1])s++;
+return s;
+};
+export function advance(dt){
+state.t+=dt;
+since+=dt;
+state.quiet+=dt;
+const v=view(),
+s=seen();
+build(s);
+if(s<acts.length-1&&v[1]+v[3]>tops[s+1])build(s+1);
+if(s!==stop||state.fresh){
+const first=stop<0,
+same=s===stop;
+stop=s;
+since=0;
+state.turn=0;
+if(!same||first)
+state.phase=name(s)==='town'&&first&&!still?0:name(s)==='end'&&still?2:1;
+const now=state.fresh;
+state.fresh=false;
+ask();
+if(now||still)led.rest();
+}
+if(!still){
+if(state.opening&&since>1.5){
+state.opening=false;
+if(!state.phase){
+state.phase=1;
+ask();
+}
+}
+if(name(stop)==='end'&&state.phase===1&&since>3.4&&!state.drained){
+state.phase=2;
+state.drained=true;
+ask();
+}
+}
+
+if(state.press){
+state.press.t+=dt;
+if(state.press.at&&state.press.t>state.press.hold){
+state.press.took=true;
+const n=Math.min(520-led.held.length,Math.ceil(dt*520));
+if(n>0&&led.total(state.press.at))led.lift(state.press.at,n,m.x*A,v[1]+m.y*v[3]);
+}
+}
+led.step(dt,{
+px:m.x*A,
+py:v[1]+m.y*v[3],
+rush:since<6?1.7:1,
+seen:[v[1]-0.06,v[1]+v[3]+0.06],
+});
+state.shake*=Math.exp(-dt*5);
+const k=Math.min(1,dt*3),
+look=m.on>0;
+tilt[0]+=((look?(m.x-0.5)*0.1:Math.sin(state.t*0.2)*0.03)-tilt[0])*k;
+tilt[1]+=((look?(m.y-0.5)*0.07:0)-tilt[1])*k;
+m.on=Math.max(0,m.on-dt);
+m.vx*=1-Math.min(1,dt*9);
+
+const sun=led.things.find((o)=>o?.name==='sun'),
+sky=led.things.find((o)=>o?.name==='sky'),
+near0=sun?clamp(1.25-v[1]/0.7):0,
+glow=(o,full,base)=>{
+const n=sum(o.a),
+f=clamp(n/full),
+c=n>1?mixed(o.a[0]/n,o.a[1]/n,o.a[2]/n):[0,0,0],
+b=mixed(...base);
+return c.map((x,i)=>mix(0.1,clamp((x+0.06)/(b[i]+0.06),0,1.3),Math.sqrt(f)));
+};
+if(sun){
+const a=glow(sun,200,[0,1,0]),
+b=glow(sky,210,[0,0,1]);
+for(let i=0;i<3;i++){
+if(Math.abs(mix(1,a[i],near0)-lamp[i])>0.01)state.fidget=state.t;
+lamp[i]+=(mix(1,a[i],near0)-lamp[i])*Math.min(1,dt*2.2);
+day[i]+=
+(mix(1,(0.3+0.7*b[i])*mix(0.52,1,clamp(sum(sun.a)/160)),near0)-day[i])*
+Math.min(1,dt*2.2);
+}
+}
+for(const o of led.things)
+if(o?.seen){
+const want=o.comb?(comb[o.place]?1:0):1;
+o.stir??=want;
+if(
+Math.abs(o.sv||0)>0.02||
+Math.abs(Math.max(want,o.spun||0)-o.stir)>0.02||
+o.drip>0.02
+)
+state.fidget=state.t;
+o.stir+=(Math.max(want,o.spun||0)-o.stir)*Math.min(1,dt*1.3);
+o.spun=Math.max(0,(o.spun||0)-dt*0.22);
+o.sv=(o.sv||0)+(-(o.slope||0)*90-(o.sv||0)*2.6)*dt;
+o.slope=clamp((o.slope||0)+o.sv*dt,-0.5,0.5);
+o.drip=
+(o.drip||0)+
+((o.deep
+?0
+:clamp(
+(Math.abs(o.n[0]-o.aim[0])+Math.abs(o.n[1]-o.aim[1])+Math.abs(o.n[2]-o.aim[2]))/40,
+))-
+(o.drip||0))*
+Math.min(1,dt*4);
+}
+}

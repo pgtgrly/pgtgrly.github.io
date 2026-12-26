@@ -1,0 +1,26 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Mukta';
+src: url('/looks/stepwell/type/mukta-400.woff2') format('woff2');
+font-weight: 400;
+font-style: normal;
+font-display: swap;
+size-adjust: 103%;
+}
+@font-face {
+font-family: 'Mukta';
+src: url('/looks/stepwell/type/mukta-700.woff2') format('woff2');
+font-weight: 700;
+font-style: normal;
+font-display: swap;
+size-adjust: 103%;
+}
+@font-face {
+font-family: 'Eczar';
+src: url('/looks/stepwell/type/eczar.woff2') format('woff2');
+font-weight: 400 800;
+font-style: normal;
+font-display: swap;
+size-adjust: 104%;
+}

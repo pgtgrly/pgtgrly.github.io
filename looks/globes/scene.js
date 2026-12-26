@@ -1,0 +1,157 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{start}from'/looks/kit/world.js';
+import{V}from'/looks/kit/geo.js';
+import{smooth}from'/looks/kit/shape.js';
+import{materials}from'./room/stuffs.js';
+import{drawers,house}from'./room/house.js';
+import{Hanging,Lamp}from'./room/lamp.js';
+import{nameOnTheWall}from'./room/name.js';
+import{BENCH,LAMP,SHELF,WINDOW}from'./room/plan.js';
+import{clutter,solid}from'./room/props.js';
+import{Crew}from'./room/crew.js';
+import{Collection}from'./room/collection.js';
+import{Table}from'./stops/table.js';
+import{Row}from'./stops/row.js';
+import{Store}from'./stops/store.js';
+import{Last}from'./stops/last.js';
+import{Outside}from'./room/outside.js';
+import{forPlace,forPost}from'./tiny/scenes.js';
+import{light,routes}from'./room/views.js';
+import{all}from'./tiny/all.js';
+import{light as glass}from'./glass/mini.js';
+import{Snow}from'./room/snow.js';
+import{words}from'./room/words.js';
+import{Hand}from'./room/hand.js';
+import{Way}from'./room/way.js';
+import{Touch}from'./room/touch.js';
+import*as page from'./room/page.js';
+
+const worlds=page.worlds.length
+?page.worlds
+:Object.keys(all).map((name)=>({name,title:'',says:''}));
+const EYE=V(0,4,34);
+
+
+function posts(w,M){
+const n=page.posts.length;
+const place=(i)=>{
+const side=i%2?-1:1;
+const k=Math.ceil(i/2)*side;
+return{
+x:SHELF.x+k*SHELF.gap*(n>5?0.88:1),
+y:BENCH.y,
+z:SHELF.z-Math.abs(k)*0.75,
+r:SHELF.size*Math.max(0.6,1.02-i*0.055),
+};
+};
+return new Row(
+w,
+M,
+page.posts.map((title,i)=>forPost(title,n>1?i/(n-1):0)),
+place,
+{from:-1,to:9,seed:40,links:page.links.posts},
+);
+}
+
+function talks(w,M){
+const n=page.places.length;
+const gap=Math.min(2.7,10/Math.max(1,n));
+const place=(i)=>({
+x:17.8-(i%2)*0.3,
+y:WINDOW.y-WINDOW.h-0.05,
+z:WINDOW.z+0.3+(i-(n-1)/2)*gap,
+r:Math.min(1.12,gap*0.415),
+face:-1.15,
+});
+return new Row(w,M,page.places.map(forPlace),place,{
+from:2.2,
+to:3.9,
+seed:60,
+links:page.links.talks,
+});
+}
+
+function*build(w){
+const M=materials(w.look,w.phone);
+house(w,M);
+w.scene.add(drawers(M,w.rand));
+w.hanging=new Hanging(w);
+w.lamp=new Lamp(w,M,LAMP);
+w.scene.add(solid(clutter(w.narrow),M.small));
+w.crew=new Crew(w);
+w.outside=new Outside(w);
+w.last=new Last(w,M);
+w.snow=new Snow(w);
+w.pre.push(()=>w.last.draw());
+w.name=nameOnTheWall(w,M,page.name,worlds.length);
+w.all=new Collection(w,worlds,w.name.globes,EYE);
+w.table=new Table(w,M);
+w.store=new Store(w,M,w.all.crowd.sheet,worlds.length);
+w.posts=posts(w,M);
+w.talks=talks(w,M);
+w.hand=new Hand(w,worlds,{spot:(i)=>w.all.spots[i],empty:(i,yes)=>w.all.empty(i,yes)});
+w.way=new Way(w);
+w.touch=new Touch(w);
+yield'open';
+yield*w.table.fill();
+while(w.all.next())yield 0;
+w.store.painted();
+yield 2;
+yield*w.talks.fill();
+yield 3;
+yield*w.posts.fill();
+yield 5;
+}
+
+const NAME={w:29,h:13};
+start({
+routes,
+light,
+build,
+sky:false,
+near:0.4,
+far:160,
+seed:5,
+sway:0.7,
+shift:0.17,
+title:(w)=>
+w.name
+?{
+w:w.name.box.w+(w.narrow?1.6:5),
+h:
+w.name.box.h+
+2+
+(w.narrow?0:3.2*smooth(840,640,innerHeight))+
+8*smooth(560,380,innerHeight),
+}
+:NAME,
+camera:(w,P,A,u,dt,pose)=>w.way?.camera(P,A,u,dt,pose),
+
+offset(w,u,tall,side,up){
+
+const more=tall
+?0.07*smooth(0.5,0.95,u)
+:-0.01*smooth(860,640,innerHeight)*smooth(0.7,0.2,u);
+const[x,y]=w.way?.offset(side,up+more)??[0,0];
+return[x,y+more];
+},
+fov:(w,v)=>w.way?.fov(v)??v,
+focus:(w,u,d)=>(w.way?.on?w.way.focus(d):(w.hand?.focus(d)??d)),
+tap:(w,ray,u)=>w.touch.tap(ray,u),
+tick(w,dt,u){
+glass.uTime.value=w.t;
+const wall=w.hanging.follow(w.way.on?0:u);
+w.all.crowd.u.uDark.value=wall*(1-0.5*w.hand.k);
+w.touch.tick(dt,u);
+w.all.tick(dt,w.touch.at,u<1.5||u>2.3?wall:0);
+w.hand.tick(dt,u);
+w.crew.tick(dt,u);
+w.snow.tick(dt);
+words(u);
+w.table.tick(dt,u,w.cam);
+w.store.tick(dt,u);
+w.talks.tick(dt,u,w.cam);
+w.posts.tick(dt,u,w.cam);
+},
+});

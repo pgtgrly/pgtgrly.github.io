@@ -1,7 +1,26 @@
 ---
 layout: null
+sitemap: false
 ---
+# Everyone may read everything here.
 User-agent: *
+Allow: /
+
+# The same, by name, for the crawlers behind AI search and assistants: ChatGPT, Claude, Perplexity, Copilot and Bing, Gemini, Apple, Meta, DuckDuckGo.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Bingbot
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: DuckAssistBot
 Allow: /
 
 Sitemap: {{ site.url }}/sitemap.xml

@@ -1,0 +1,52 @@
+---
+layout: null
+sitemap: false
+look: {"name": "blink", "title": "Horror room", "says": "One room at night where nothing moves until you blink. Scrolling shuts your eyes.", "theme_color": "#07110e", "og_alt": "A dark room at night with green patterned wallpaper. The name Pranav Garg has been torn out of the paper in huge letters, lit from one side by a small lamp. On the right a door stands open on a long corridor, and at the far end, against a pale window, is the shape of someone in a hat and a long coat.", "pair": 11, "type": ["spectral-400.woff2", "spectral-700.woff2", "special-elite-400.woff2"], "apps": "cut", "music": "along"}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/kit/three.min.js"><link rel="modulepreload" href="/looks/blink/scene.js"><link rel="modulepreload" href="/looks/blink/props.js"><link rel="modulepreload" href="/looks/words.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#talks">Skip to the words</a>
+{% include exits.html %}
+<canvas class="room" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<div class="hands" role="group" aria-label="The room"><button type="button" data-lights aria-pressed="false">Lights on</button><button type="button" data-blink>Blink</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<header class="part hero"><div class="plot">
+  <h1 class="torn" data-tear="PRANAV|GARG">Pranav Garg</h1>
+  {% include looks/blink/doorway.html %}
+  <div class="say"><p class="big"><span>{{ t.bio }}</span></p><p class="aside"><span>Things in this room only move while your eyes are shut. Scroll to close them.</span></p></div>
+</div></header>
+<main>
+  <section class="part talks" id="talks" aria-labelledby="h1"><div class="plot">
+    <h2 class="torn" id="h1" data-tear="TALKS">Talks</h2>
+    <ul class="frames">{% for k in talks %}<li data-on="frame"><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}</span></li>{% endfor %}</ul>
+    <div class="say"><p class="big"><span>{{ site.data.site.job }} {{ site.data.site.talking }}</span></p></div>
+  </div></section>
+  <section class="part studio" id="studio" aria-labelledby="h2"><div class="plot">
+    <h2 class="torn" id="h2" data-tear="{{ site.data.site.studio.name | replace: 'CronJob ', '|CronJob|' }}">{{ t.studio.name }}</h2>
+    <div class="say"><p class="big"><span>{{ t.studio.line | join: " " }}</span></p><p><span>{{ t.studio.about }} {{ cast_line }}</span></p>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><span><a href="{{ game.link }}">{{ game.name }}</a></span></h3>
+      <p class="after"><span><em>{{ game_line }}</em> {{ game.when }}.</span></p></div>{% endfor %}{% include apps-end.html %}
+      <p><span><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a> <button type="button" data-boom data-featured>Let it go off</button></span></p>{% endif %}</div>
+  </div></section>
+  <section class="part writing" id="writing" aria-labelledby="h3"><div class="plot">
+    <h2 class="torn" id="h3" data-tear="WRITING">Writing</h2>
+    <ul class="papers">{% for q in site.posts limit: 5 %}<li data-on="paper"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="all" data-on="paper"><a href="/blog/">{{ site.data.site.say.posts }}</a></li></ul>
+  </div></section>
+  <section class="part hello" id="hello" aria-labelledby="h4"><div class="plot">
+    <h2 class="torn" id="h4" data-tear="HELLO">Hello</h2>
+    <div class="say"><p class="big aside look"><span data-last>Whatever is making that shadow is behind you.</span></p><p class="links"><span>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a> <a href="/blog/">{{ site.data.site.say.blog }}</a></span></p><p><span><button type="button" data-lights aria-pressed="false">Lights on</button> <a href="#top">Back to the start</a></span></p></div>
+  </div></section>
+</main>
+<p class="heard" aria-hidden="true"></p>
+<div class="lids" aria-hidden="true"><i class="up"></i><i class="dn"></i><canvas class="ghost" width="96" height="64"></canvas></div>
+<script type="module" src="/looks/blink/start-kit.js"></script>
+</body>
+</html>

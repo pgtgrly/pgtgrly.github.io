@@ -1,0 +1,10 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Sorts Mill Goudy';
+src: url('/looks/popup/type/sorts-mill-goudy-400.woff2') format('woff2');
+font-weight: 400;
+font-style: normal;
+font-display: swap;
+size-adjust: 114%;
+}

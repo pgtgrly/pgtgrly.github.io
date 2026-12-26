@@ -1,0 +1,590 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{clamp,mix,smooth}from'/looks/kit/shape.js';
+import{ORDER}from'./forms.js';
+import{World,STEP}from'./world.js';
+import{before as now,after as later,cast}from'/looks/words.js';
+const D=document,
+root=D.documentElement,
+$=(q,e=D)=>e.querySelector(q),
+$$=(q,e=D)=>[...e.querySelectorAll(q)],
+Q=new URLSearchParams(location.search),
+PIN=Q.has('u'),
+STILL=Q.has('still')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas=$('canvas.pour'),
+stops=$$('.stop'),
+after=$('.after'),
+title=D.title;
+let W,
+H,
+tall,
+tops=[],
+s=0,
+w,
+live=false,
+last=0,
+dirty=true,
+holdFlood=0,
+seen=new WeakSet(),
+any=false,
+stillAt=-1;
+const plain=(e)=>{
+console.info('The liquid could not start, so the page is showing its words alone.',e);
+root.classList.remove('js','lit');
+};
+const measure=()=>{
+tops=stops.map((e)=>[e.offsetTop,e.offsetHeight]);
+};
+const where=(y)=>{
+const vh=innerHeight;
+for(let i=0;i<tops.length;i++){
+const[t,h]=tops[i],
+end=t+h-vh;
+if(y<end+vh||i===tops.length-1)return i+(i===tops.length-1?0:clamp((y-end)/vh));
+}
+return 0;
+};
+const yOf=(u)=>{
+const i=clamp(Math.floor(u),0,tops.length-1),
+[t,h]=tops[i],
+vh=innerHeight,
+f=u-i;
+return f?t+h-vh+f*vh:i?t+(h-vh)*0.3:0;
+};
+function size(){
+const vh=canvas.clientHeight||innerHeight,
+vw=innerWidth;
+if(!vw||!vh)return false;
+const t=vw/vh<0.82;
+if(W===vw&&Math.abs(H-vh)<1)return true;
+W=vw;
+H=vh;
+if(t!==tall){
+tall=t;
+root.classList.toggle('tall',t);
+if(w){
+w.reset(t);
+any=false;
+}
+}
+measure();
+if(w)w.svh=stops[0].firstElementChild.clientHeight;
+$('.keys')?.classList.remove('set');
+for(const e of $$('.keys li'))e.style.transform='';
+w?.size(W,H);
+dirty=true;
+return true;
+}
+
+function place(){
+s=where(scrollY);
+const f=s-Math.floor(s),
+i=clamp(Math.round(s),0,ORDER.length-1),
+k=ORDER[i];
+let c=f<=0.06||f>=0.94?0:f<0.5?smooth(0.04,0.5,f):1+smooth(0.5,0.96,f);
+if(STILL)c=0;
+const st=w.go(k);
+if(!st.ready){
+c=STILL?0:c||1;
+holdFlood=c===0?0:1;
+if(f<=0.06||f>=0.94)c=any?1:0;
+}else if(holdFlood>0&&!PIN&&!STILL){
+holdFlood-=0.02;
+if(c===0&&any&&!seen.has(st))c=2-Math.max(0,holdFlood);
+}
+w.cover=c>=2?0:c;
+slide(i);
+if(st.ready&&!seen.has(st)){
+seen.add(st);
+any=true;
+arrive(st);
+}
+root.dataset.at=k;
+return st;
+}
+
+const full=(p)=>{
+const l=p.lastElementChild;
+return l?l.offsetTop+l.offsetHeight:0;
+};
+function slide(i){
+const e=stops[i],
+[t,h]=tops[i]||[0,1],
+vh=innerHeight,
+k=clamp((scrollY-t-(h-vh)*0.33)/Math.max(1,(h-vh)*0.6));
+if(tall){
+const p=$('.text',e);
+if(!p)return;
+const over=Math.max(0,full(p)-p.clientHeight);
+p.style.setProperty('--slide',`${-(over*k).toFixed(1)}px`);
+}else
+for(const q of $$('.say',e)){
+const r=q.offsetTop+q.offsetHeight-vh+12;
+q.style.setProperty('--slide',r>0?`${-(r*k).toFixed(1)}px`:'0px');
+}
+}
+D.addEventListener('focusin',(e)=>{
+const p=e.target.closest?.('.say');
+if(!p||!root.classList.contains('lit'))return;
+const i=stops.indexOf(p.closest('.stop')),
+b=p.closest('.text'),
+r=e.target.getBoundingClientRect(),
+lo=tall?b.getBoundingClientRect().top+24:0;
+if(r.top>lo&&r.bottom<innerHeight-8&&Math.round(s)===i)return;
+const[t,h]=tops[i],
+vh=innerHeight,
+over=tall?Math.max(0,full(b)-b.clientHeight):Math.max(0,p.offsetTop+p.offsetHeight-vh+12),
+at=e.target.offsetTop+(tall?0:p.offsetTop);
+const k=over?clamp((at-(tall?b.clientHeight:vh)*0.4)/over):0.2;
+scrollTo({top:t+(h-vh)*(over?0.33+k*0.6:0.3),behavior:'instant'});
+});
+function arrive(st){
+if(st.key==='studio')setup(st);
+const n=STILL?0:st.key==='name'?120:75;
+for(let i=0;i<n;i++)st.step(STEP);
+if(STILL)settle(st);
+}
+function settle(st){
+for(let i=0;i<560;i++)st.step(STEP);
+}
+
+
+const G={mode:'idle',t:0};
+const tell=(m)=>{
+if(after)after.textContent=m;
+};
+function setup(st){
+const F=st.F,
+[rx,ry]=F.row;
+st.er={kind:[5,6],b:[rx+0.645,ry+0.335,0.43,0.56],d:[0,F.fly,0],on:true};
+st.now={kind:[4],b:[rx-0.43,ry,0.645,0.218],d:[0,0,0],on:false};
+st.moves=[st.er,st.now];
+st.spark=[F.at[0]+0.47,F.at[1]+0.44,0.2];
+G.mode='idle';
+tell('');
+$$('.go button').forEach((b)=>(b.disabled=false));
+}
+const act=(m)=>{
+const st=w?.at;
+if(!st||st.key!=='studio'||G.mode!=='idle')return;
+G.mode=m;
+G.t=0;
+G.v=0;
+$$('.go button').forEach((b)=>(b.disabled=true));
+if(m==='fuse')tell('You lit the fuse.');
+};
+function game(dt,st){
+G.t+=dt;
+const e=st.er,
+c=st.now,
+fly=st.F.fly;
+if(G.mode==='wait'){
+if(G.t<0.35)e.d[1]=fly+0.05*Math.sin((G.t/0.35)*Math.PI);
+else{
+G.v-=5.2*dt;
+e.d[1]+=G.v*dt;
+if(e.d[1]<=0){
+e.d[1]=0;
+if(Math.abs(G.v)>0.7){
+if(!G.hit){
+G.hit=1;
+w.tremble=1;
+w.hear?.('thud',0.6,1);
+for(const x of[0.25,0.65,1.05]){
+w.splash(st.F.row[0]+x,0.42,1.4e-4,3);
+w.splash(st.F.row[0]+x,-0.1,6e-5,3);
+}
+}
+G.v*=-0.22;
+}else{
+e.on=false;
+G.mode='fuse';
+G.t=0;
+G.hit=0;
+tell(`${later}. The thud lit the fuse.`);
+}
+}
+}
+}else if(G.mode==='fuse'){
+w.flashAt=st.spark;
+w.flash=0.035+0.03*Math.sin(G.t*47)*Math.sin(G.t*31);
+w.hear?.('hiss',0,1);
+if(w.down1&&w.hand&&Math.hypot(w.hand.x-st.spark[0],w.hand.y-st.spark[1])<0.24){
+G.mode='idle';
+G.t=0;
+w.flash=0;
+tell('You drowned the spark.');
+w.hear?.('pssh',0,1);
+if(!e.on){
+G.mode='back';
+}else $$('.go button').forEach((b)=>(b.disabled=false));
+}else if(Math.random()<dt*16&&w.blobs.length<16)
+w.blobs.push({
+p:[...st.spark],
+v:[(Math.random()-0.5)*0.9,0.4+Math.random()*0.8,0.2+Math.random()*0.4],
+r:0.006+Math.random()*0.006,
+a:0,
+});
+if(G.mode==='fuse'&&G.t>2.6){
+G.mode='boom';
+G.t=0;
+w.flash=1.5;
+w.flashAt=[st.F.at[0],st.F.at[1],0.7];
+w.tremble=1.6;
+st.up=-1;
+for(const c of st.film.cells)if(st.film.h[c]>0.03)st.film.h[c]+=0.25;
+tell('It went off, and up is down for a bit.');
+w.hear?.('boom',0,1);
+}
+}else if(G.mode==='boom'){
+if(G.t>0.5){
+e.on=true;
+e.d[1]=mix(e.d[1],fly+0.03*Math.sin(G.t*2),1-Math.exp(-dt*1.3));
+}
+if(G.t>5.2){
+st.up=1;
+st.age=Math.min(st.age,1.2);
+for(const q of st.sources)q.t=q.t?.gone?null:q.t;
+G.mode='rest';
+G.t=0;
+w.hear?.('thud',0,0.5);
+w.tremble=0.6;
+tell('Back to normal.');
+}
+}else if(G.mode==='back'){
+if(G.t>1.4){
+e.on=true;
+e.d[1]=Math.min(fly,e.d[1]+dt*0.35);
+if(e.d[1]>=fly){
+G.mode='rest';
+G.t=0;
+}
+}
+}else if(G.mode==='take'){
+c.on=true;
+if(G.t<1.5){
+c.d[1]=-0.62*smooth(0,1.4,G.t)**1.5;
+if(!G.hit&&G.t>0.3){
+G.hit=1;
+w.hear?.('gulp',0,1);
+for(const x of[-0.86,-0.43,0]){
+w.splash(st.F.row[0]+x,0.4,1e-4,1.2);
+w.splash(st.F.row[0]+x,0,1e-4,1.2);
+}
+tell(`You took ${now}. ${cast.robot} still has the rest.`);
+}
+}else if(G.t>3.6){
+c.d[1]=-0.62*(1-smooth(3.6,6,G.t));
+if(G.t>6){
+c.d[1]=0;
+c.on=false;
+G.hit=0;
+G.mode='rest';
+G.t=0;
+}
+}
+}else if(G.mode==='rest'){
+if(G.t>0.6){
+G.mode='idle';
+$$('.go button').forEach((b)=>(b.disabled=false));
+}
+}else if(!e.on){
+e.on=true;
+e.d[1]=fly;
+}else e.d[1]=fly+0.008*Math.sin(w.t*1.7);
+}
+
+
+const free=(e)=>!e.target.closest?.('a, button, .skip');
+let kept=0;
+function input(){
+addEventListener(
+'pointermove',
+(e)=>{
+if(STILL)return;
+w.pointer=
+e.pointerType==='touch'&&!w.down1?null:free(e)||w.down1?[e.clientX,e.clientY]:null;
+w.look=[(e.clientX/W)*2-1,(e.clientY/H)*2-1];
+},
+{passive:true},
+);
+addEventListener(
+'pointerdown',
+(e)=>{
+if(STILL||e.button||!free(e))return;
+w.pointer=[e.clientX,e.clientY];
+w.press(true);
+kept=0;
+if(w.at?.key==='studio'&&w.cam){
+const st=w.at,
+a=w.toScreen(st.F.at[0],st.F.at[1],0.3);
+if(
+Math.hypot(a[0]-e.clientX,a[1]-e.clientY)<((0.3/(w.cam.D*0.36))*H)/2&&
+G.mode==='idle'
+)
+act('fuse');
+}
+},
+{passive:true},
+);
+const up=(e)=>{
+if(!w.down1)return;
+const touch=e.pointerType==='touch';
+w.touch=touch;
+if(w.hold<0.45)kept=0.6;
+else{
+w.press(false);
+if(touch)w.pointer=null;
+}
+};
+addEventListener('pointerup',up);
+addEventListener('pointercancel',(e)=>{
+w.press(false);
+w.pointer=null;
+kept=0;
+});
+addEventListener('blur',()=>{
+w.press(false);
+w.pointer=null;
+});
+D.addEventListener('pointerleave',(e)=>{
+if(e.pointerType!=='touch')w.pointer=null;
+});
+for(const a of $$('[data-wash]'))
+for(const n of['pointerenter','focus'])
+a.addEventListener(n,()=>{
+if(!STILL&&w.at?.ready&&a.closest('.stop').id===w.at.key)w.at.wash(+a.dataset.wash);
+});
+$('.take')?.addEventListener('click',()=>act('take'));
+$('.wait')?.addEventListener('click',()=>act('wait'));
+const b=$('.sound');
+b?.addEventListener('click',async()=>{
+const on=b.getAttribute('aria-pressed')!=='true';
+b.setAttribute('aria-pressed',on);
+const m=await import('./sound.js');
+w.hear=on?m.start():(m.stop(),null);
+});
+}
+function step(dt){
+if(kept>0&&(kept-=dt)<=0){
+kept=0;
+w.press(false);
+if(w.touch)w.pointer=null;
+}
+w.tick(dt);
+}
+function keys(){
+const li=$$('.keys li');
+if(!li.length||!w?.cam||w.at.key!=='links'||!root.classList.contains('lit'))return;
+const F=w.at.F;
+
+li[0].parentElement.classList.add('set');
+li.forEach((e,i)=>{
+const[x,y]=w.toScreen(F.at[0]+(i-2)*F.gap,F.at[1]-0.78,0);
+e.style.transform=`translate(-50%, 0) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+});
+
+$('.outs').style.top=
+`${(w.toScreen(F.at[0],F.at[1]-0.78,0)[1]+li[0].offsetHeight*1.3).toFixed(1)}px`;
+}
+function camera(dt){
+const k=1-Math.exp(-dt*2.5),
+sway=tall?0.05:0.035;
+w.eye[0]=mix(w.eye[0],(tall?0:w.look[0]*0.16)+sway*Math.sin(w.t*0.23),k);
+w.eye[1]=mix(w.eye[1],tall?0:-w.look[1]*0.05,k);
+}
+
+const LEVELS=[1,0.82,0.68,0.55,0.44,0.34,0.26];
+let level=2,
+sum=0,
+count=0,
+good=0;
+function pace(ms){
+if(PIN||ms>1500)return;
+sum+=ms;
+count++;
+if(sum<420&&count<24)return;
+const a=sum/count;
+sum=count=0;
+if(a>30&&level<LEVELS.length-1){
+level+=a>90?2:1;
+level=Math.min(level,LEVELS.length-1);
+good=-4;
+w.size(W,H,LEVELS[level]);
+}else if(a<18.5&&level>0){
+if(++good>5){
+good=0;
+level--;
+w.size(W,H,LEVELS[level]);
+}
+}
+}
+let ahead=0;
+function frame(now){
+if(!live)return;
+requestAnimationFrame(frame);
+if(D.hidden||!size()){
+last=now;
+return;
+}
+const ms=Math.max(0,now-last),
+dt=clamp(ms/1000,0,0.15);
+last=now;
+const st=place();
+if(!st.ready)st.measure(tall?7:9);
+const wet=st.ready&&seen.has(st);
+if(STILL){
+if(wet&&(stillAt!==st.key||dirty)){
+stillAt=st.key;
+dirty=false;
+w.draw();
+lit();
+keys();
+}
+return;
+}
+w.acc=Math.min(w.acc+dt,STEP*8);
+while(w.acc>=STEP){
+step(STEP);
+w.acc-=STEP;
+}
+if(st.key==='studio'&&st.ready&&st.er)game(dt,st);
+camera(dt);
+if(!wet&&!w.cover)return;
+w.draw();
+keys();
+if(wet)lit();
+pace(ms);
+
+if(st.ready&&ms<60&&now>ahead){
+const i=ORDER.indexOf(st.key),
+n=[ORDER[i+1],ORDER[i-1]].find((k)=>k&&!w.stages.get(k)?.ready);
+if(n){
+const p=w.programs(n);
+if(w.g.ready(p.bake)&&w.g.ready(p.front)){
+if(now-(n===frame.n?frame.t:((frame.n=n),(frame.t=now)))>500)w.stage(n).measure(3);
+}
+}
+}
+}
+function lit(){
+if(!root.classList.contains('lit'))root.classList.add('lit');
+}
+const run=(n)=>{
+for(let i=0;i<n;i++){
+for(let k=0;k<3;k++){
+step(STEP);
+if(w.at.key==='studio'&&w.at.er)game(STEP,w.at);
+}
+camera(0.05);
+}
+w.draw();
+lit();
+keys();
+return'ok';
+};
+function pinned(u,warm){
+measure();
+scrollTo({top:yOf(u),behavior:'instant'});
+const k=ORDER[clamp(Math.round(u),0,5)],
+st=w.go(k);
+st.measure(1e6);
+place();
+w.eye=[0,0];
+if(STILL){
+settle(st);
+w.draw();
+lit();
+keys();
+return;
+}
+return run(warm);
+}
+async function begin(){
+if(!size()){
+await new Promise((go)=>{
+const f=()=>{
+if(innerWidth&&innerHeight){
+removeEventListener('resize',f);
+go();
+}
+};
+addEventListener('resize',f);
+});
+size();
+}
+w=new World(canvas,{tall,still:STILL});
+w.svh=stops[0].firstElementChild.clientHeight;
+w.play=null;
+w.size(W,H,PIN||STILL?1:LEVELS[level]);
+w.programs('name');
+addEventListener('resize',()=>{
+if(size()&&w.at){
+if(PIN)pinned(+Q.get('u'),2);
+else{
+place();
+if(w.at.ready){
+w.draw();
+keys();
+}
+}
+}
+});
+D.fonts?.ready.then(measure);
+addEventListener('load',measure);
+input();
+canvas.addEventListener('webglcontextlost',(e)=>{
+e.preventDefault();
+live=false;
+plain('lost');
+});
+while(!PIN&&!w.compiled)await new Promise((r)=>setTimeout(r,30));
+if(PIN){
+const k=$('.keys');
+if(k)k.style.transition='none';
+await D.fonts?.ready;
+pinned(+Q.get('u'),+(Q.get('warm')||40));
+window.photograph=pinned;
+D.title=title+' ready';
+}else{
+live=true;
+last=performance.now();
+requestAnimationFrame(frame);
+const h=location.hash&&D.getElementById(location.hash.slice(1));
+if(h){
+measure();
+const i=stops.indexOf(h);
+if(i>0)scrollTo({top:yOf(i),behavior:'instant'});
+}
+}
+window.world={
+run,
+w,
+G,
+act,
+get s(){
+return s;
+},
+get level(){
+return level;
+},
+};
+}
+D.addEventListener('visibilitychange',()=>{
+if(D.hidden)w?.press(false);
+});
+D.addEventListener('click',(e)=>{
+const a=e.target.closest('a[href^="#"]');
+if(!a)return;
+const i=stops.findIndex((x)=>'#'+x.id===a.getAttribute('href'));
+if(i<0)return;
+e.preventDefault();
+measure();
+history.replaceState(null,'',a.getAttribute('href'));
+scrollTo({top:yOf(i),behavior:STILL?'instant':'smooth'});
+if(a.classList.contains('skip')){
+stops[i].tabIndex=-1;
+stops[i].focus({preventScroll:true});
+}
+});
+begin().catch(plain);

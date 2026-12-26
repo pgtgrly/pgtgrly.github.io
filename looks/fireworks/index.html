@@ -1,0 +1,50 @@
+---
+layout: null
+sitemap: false
+look: {"name": "fireworks", "title": "Fireworks", "says": "A display over a river city, like a long exposure, with a crowd on the bank.", "theme_color": "#05070f", "og_alt": "The name Pranav Garg burns in gold sparks across a dark river at night, with a lit bridge and city behind it. A blue, a gold and a red shell open above, and the crowd on the near bank raises its hands.", "pair": 28, "apps": "pop", "type": ["alegreya-sans-400.woff2", "alegreya-sans-700.woff2", "kalnia.woff2"], "modules": ["scene", "state", "crowd", "kit/shape", "figures", "land", "heads", "limbs", "page", "sky", "stars", "city", "meshes", "puppet", "bits", "ground", "streets", "sights", "barges", "quay", "boats", "show", "writing", "kit/strokes", "words", "letters", "lances", "studio", "pictures", "marks", "programme", "pieces", "raft", "acting", "dog", "robot", "sound/sound", "sound/voices", "sound/theory", "tune", "sound/score", "plan", "places", "walk", "moment", "fuse", "glass", "sparkler", "stills", "hands", "apps", "changes"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
+</head>
+<body class="front">
+<a class="skip" href="#display">Skip to the words</a>
+{% include exits.html %}
+<canvas class="night" data-night="all" aria-hidden="true"></canvas>
+{% include looks/fireworks/poster.html %}
+<nav class="fuse" aria-label="Tonight’s programme"><ol><li style="--i:0"><a href="#name"><span>The name</span></a></li><li style="--i:1"><a href="#studio"><span>The studio</span></a></li><li style="--i:2"><a href="#talks"><span>The day job</span></a></li><li style="--i:3"><a href="#writing"><span>Writing</span></a></li><li style="--i:4"><a href="#yours"><span>Your turn</span></a></li><li style="--i:5"><a href="#last"><span>The finale</span></a></li></ol><i class="spark" aria-hidden="true"></i></nav>
+<main id="display" tabindex="-1">
+  <section class="cue" id="name" aria-label="{{ t.name }}"><div class="words">
+    <div><h1 class="vh">{{ t.name }}</h1><p class="lede">{{ t.bio }}</p><p class="links"><a href="/blog/">{{ site.data.site.say.blog }}</a> <a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p></div>
+    <div class="live"><p class="aside"><span class="hover">Type a word and it goes up over the river, or drag to draw with a sparkler.</span><span class="touch">Tap the sky for a shell, or drag across it to draw with a sparkler.</span></p><p class="links"><button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
+  </div></section>
+  <section class="cue" id="studio" aria-labelledby="h-studio"><div class="words">
+    <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="links"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    <div>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }}</p>
+      <p class="links"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="links live" data-featured><button type="button" data-do="light">Light the fuse</button>{% if game_now %} <button type="button" data-do="take">Take {{ game_now }}</button> <button type="button" data-do="wait">Wait</button>{% endif %}</p></div>
+  </div></section>
+  <section class="cue" id="talks" aria-labelledby="h-talks"><div class="words">
+    <div><h2 id="h-talks">The day job</h2><p>{{ site.data.site.job }}</p></div>
+    <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}" data-talk>{{ k.short }}</a> <span class="dim">{{ k.event }}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="cue" id="writing" aria-labelledby="h-writing"><div class="words">
+    <div><h2 id="h-writing">Writing</h2><p class="live hover aside">Point at a title and a word from it goes up.</p><p class="links"><a href="/blog/">{{ site.data.site.say.posts }}</a></p></div>
+    <ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}" data-title>{{ p.title }}</a> <span class="dim date">{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="cue live" id="yours" aria-labelledby="h-yours"><div class="words">
+    <div><h2 id="h-yours">Your turn</h2><form class="write live"><label for="say">What should the sky say?</label><span><input id="say" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button type="submit">Fire</button></span></form></div>
+    <div class="live"><p class="aside">Pick a shell, then touch the sky or the water.</p><p class="links shells" role="group" aria-label="Shells">{% assign kinds = "peony,Peony;willow,Willow;crossette,Crossette;palm,Palm;ring,Ring;brocade,Brocade;strobe,Strobe;crackle,Crackle" | split: ";" %}{% for k in kinds %}{% assign w = k | split: "," %}<button type="button" data-do="shell" data-kind="{{ w[0] }}" aria-pressed="false">{{ w[1] }}</button> {% endfor %}</p></div>
+  </div></section>
+  <section class="cue" id="last" aria-labelledby="h-last"><div class="words">
+    <div><h2 id="h-last">The finale</h2><p class="lede aside look">Thanks for staying to the end.</p></div>
+    <div><p class="links big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a></p><p class="links live"><a href="#name">See it again</a></p></div>
+  </div></section>
+</main>
+<script type="module" src="/looks/fireworks/start.js"></script>
+</body>
+</html>

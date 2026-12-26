@@ -1,0 +1,596 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--bg: #1b110c;
+--ink: #f6ecd9;
+--link: #ffcf6b;
+--tint: #2c1d15;
+--line: #6b4a35;
+--focus: #ffcf6b;
+--code-bg: #100a07;
+--code-ink: #f6ecd9;
+--body: 'Sorts Mill Goudy', Georgia, serif;
+--head: var(--body);
+--head-w: 700;
+--round: 3px;
+}
+.front {
+background: radial-gradient(120% 90% at 45% 45%, #3a2316, #1b110c 60%, #0e0805);
+overflow-x: clip;
+}
+.book {
+position: fixed;
+inset: 0;
+width: 100vw;
+height: 100lvh;
+display: block;
+z-index: 0;
+touch-action: pan-y;
+opacity: 0;
+transition: opacity 0.5s;
+}
+.lit .book {
+opacity: 1;
+}
+html:not(.js) .book {
+display: none;
+}
+.top {
+position: absolute;
+z-index: 5;
+top: 0;
+right: 0;
+display: flex;
+gap: 0.2rem 1.5rem;
+padding: 0.9rem 1.4rem;
+font-size: 1rem;
+text-shadow: 0 1px 6px #000;
+}
+.top a {
+text-decoration: none;
+padding: 0.25rem 0;
+}
+.top a:hover {
+text-decoration: underline;
+}
+main:focus {
+outline: none;
+}
+.js {
+scroll-snap-type: y mandatory;
+}
+.js.free {
+scroll-snap-type: none;
+}
+.js .spread {
+height: 100svh;
+scroll-snap-align: start;
+scroll-snap-stop: always;
+pointer-events: none;
+}
+.ivory {
+--c: #fff8ea;
+--a: #ffd465;
+}
+.dark {
+--c: #1c0c07;
+--a: #6a0b18;
+}
+
+.js:not(.lit) .front::before {
+content: var(--who, '') / '';
+white-space: pre;
+position: fixed;
+left: 50%;
+top: 52%;
+width: min(62vw, 58vh);
+aspect-ratio: 10 / 12.4;
+margin-left: calc(min(62vw, 58vh) / -2);
+translate: 0 -46%;
+display: grid;
+place-content: center;
+text-align: center;
+text-transform: uppercase;
+font:
+700 min(11vw, 10vh)/1 'Avenir Next',
+Futura,
+'Century Gothic',
+'Trebuchet MS',
+sans-serif;
+color: #f2c14e;
+background: repeating-conic-gradient(#94262a 0 9deg, #801a1c 9deg 18deg);
+border: 0.5vh solid #8a1f1f;
+outline: 0.4vh solid #f2c14e;
+outline-offset: -2.4vh;
+box-shadow: 2vh 3vh 5vh #000a;
+}
+
+.js .sheet-in {
+position: fixed;
+z-index: 2;
+left: 0;
+top: 0;
+width: 2000px;
+height: 1320px;
+transform-origin: 0 0;
+transform: scale(0.4);
+color: var(--c);
+font-size: 37px;
+line-height: 1.3;
+}
+.js .sheet-in > * {
+font-size: calc(1em * var(--fit, 1));
+}
+.js .sheet-in a,
+.js .sheet-in button {
+color: var(--a);
+}
+.js .sheet-in a,
+.js .sheet-in button {
+padding: 0.19em 0;
+}
+.js .list a {
+padding: 0.3em 0;
+}
+.js .here a,
+.js .here button {
+pointer-events: auto;
+}
+.js .pr {
+opacity: 0;
+}
+.js .sheet-in > * {
+position: absolute;
+bottom: 48px;
+}
+.js .l {
+left: 90px;
+width: 820px;
+}
+.js .r {
+left: 1080px;
+width: 760px;
+}
+.js .sheet-in p + p,
+.js .list li + li {
+margin-top: calc(17px * var(--fit, 1));
+}
+.js .lede {
+font-size: calc(45px * var(--fit, 1));
+line-height: 1.24;
+}
+.js [data-ink] {
+height: 96px;
+margin-bottom: 14px;
+white-space: nowrap;
+}
+.js [data-ink='mark'] {
+height: 150px;
+}
+.js h3[data-ink] {
+height: 78px;
+color: #a9e0fa;
+}
+.js .list {
+font-size: calc(32px * var(--fit, 1));
+line-height: 1.25;
+}
+.js .list a {
+font-weight: 700;
+}
+.js .tight {
+font-size: calc(31px * var(--fit, 1));
+}
+.js .list span {
+display: inline-block;
+}
+.js .big {
+font-size: 46px;
+}
+.js .sheet-in .big a {
+padding-inline: 0.2em;
+margin: 0 14px 0 -0.2em;
+}
+.sheet-in button + button {
+margin-left: 0.9em;
+}
+button {
+background: none;
+border: 0;
+padding: 0;
+font: inherit;
+color: inherit;
+text-decoration: underline;
+text-underline-offset: 0.18em;
+}
+.js .sheet-in :focus-visible {
+outline: 5px solid var(--c);
+outline-offset: 6px;
+}
+.js .list .later {
+display: none;
+}
+
+.js .s-stage .list:has(li:nth-child(5)) span {
+display: inline;
+}
+.js .s-stage .list:has(li:nth-child(5)) br {
+display: none;
+}
+.js .s-studio .r {
+width: 830px;
+}
+.js .sheet-in p {
+text-wrap: pretty;
+}
+.js .sheet-in .app p {
+text-wrap: balance;
+}
+.js .big a {
+display: inline-block;
+white-space: nowrap;
+}
+.js .s-stage .r {
+width: 690px;
+}
+.js .s-type .r {
+width: 830px;
+}
+
+@media (max-height: 519px) and (min-aspect-ratio: 19/20) {
+.js .sheet-in {
+line-height: 1.12;
+}
+.js :is(.s-stage, .s-type) .l {
+left: 70px;
+width: 880px;
+}
+.js :is(.s-stage, .s-type) .r {
+left: 1050px;
+line-height: 1.12;
+}
+.js .s-stage .r {
+width: 730px;
+}
+.js :is(.s-stage, .s-type) h2[data-ink] {
+height: 70px;
+margin-bottom: 4px;
+}
+.js .sheet-in p + p,
+.js .list li + li {
+margin-top: calc(9px * var(--fit, 1));
+}
+}
+@media (max-aspect-ratio: 95/100) {
+.top {
+left: 0;
+justify-content: space-between;
+padding: 0.8rem 1rem;
+gap: 1rem;
+}
+.js .sheet-in {
+width: 1480px;
+height: 2740px;
+font-size: 76px;
+line-height: 1.3;
+}
+.js .sheet-in > .l,
+.js .sheet-in > .r {
+position: static;
+width: auto;
+}
+.js .sheet-in {
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+padding: 0 74px 70px;
+}
+.js .lede {
+font-size: calc(84px * var(--fit, 1));
+}
+.js .r {
+margin-top: 34px;
+}
+.js .s-studio .r,
+.js .s-stage .r,
+.js .s-type .r {
+width: auto;
+}
+.js [data-ink] {
+height: 150px;
+margin-bottom: 26px;
+}
+.js [data-ink='mark'] {
+height: 215px;
+margin-bottom: 18px;
+}
+.js h3[data-ink] {
+height: 116px;
+margin-bottom: 14px;
+}
+.js .list {
+font-size: calc(70px * var(--fit, 1));
+line-height: 1.2;
+}
+.js .tight {
+font-size: calc(68px * var(--fit, 1));
+}
+.js .list span {
+font-size: calc(64px * var(--fit, 1));
+}
+.js .big {
+font-size: 96px;
+}
+}
+
+html:not(.js) main {
+max-width: 60rem;
+margin: auto;
+padding: 5rem 1rem 3rem;
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+gap: 1.4rem;
+}
+html:not(.js):has(> .front),
+html:not(.js) .front {
+overflow-x: clip;
+}
+html:not(.js) .spread {
+padding: 2.2rem clamp(1.2rem, 5vw, 3.4rem);
+display: grid;
+align-content: end;
+min-height: 17rem;
+position: relative;
+box-shadow: 0 1.2rem 2rem #0009;
+clip-path: polygon(0 0, 100% 0.3rem, calc(100% - 0.2rem) 100%, 0.3rem calc(100% - 0.3rem));
+background: linear-gradient(90deg, #0000 49.7%, #0004 50%, #0000 50.6%), var(--p);
+color: var(--c);
+}
+html:not(.js) .sheet-in {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+gap: 1rem 3rem;
+align-items: end;
+}
+html:not(.js) a {
+color: inherit;
+}
+html:not(.js) .sheet-in a {
+color: var(--a);
+font-weight: 700;
+}
+html:not(.js) :is(button, .live) {
+display: none;
+}
+html:not(.js) .sheet-in > * {
+min-width: 0;
+}
+html:not(.js) .spread h2 {
+font: 700 clamp(1.8rem, 5vw, 3.2rem)/1.05 var(--head);
+margin-bottom: 0.6rem;
+}
+html:not(.js) h2[data-ink='mark'] {
+font-size: clamp(1.7rem, 4vw, 2.3rem);
+}
+html:not(.js) .spread h3 {
+font: 700 clamp(1.4rem, 3vw, 1.8rem)/1.1 var(--head);
+margin-bottom: 0.5rem;
+color: #a9e0fa;
+}
+html:not(.js) h1.vh {
+position: static !important;
+width: auto;
+height: auto;
+clip-path: none;
+margin: 0 0 1rem;
+font: 700 clamp(3.6rem, 13vw, 8rem)/0.9 var(--head);
+color: #fffdf6;
+text-shadow: 0.05em 0.06em 0 #12363f;
+overflow: visible;
+}
+html:not(.js) .lede {
+font-size: 1.3rem;
+}
+html:not(.js) p + p,
+html:not(.js) .list li + li {
+margin-top: 0.7rem;
+}
+html:not(.js) .big a {
+margin-right: 1.2rem;
+}
+.s-name {
+--p: repeating-conic-gradient(from 0deg at 50% 100%, #17606a 0 4deg, #1c6d76 4deg 8deg);
+--c: #fff8ea;
+--a: #ffd465;
+}
+.s-studio {
+--p: #10151e;
+--c: #fff8ea;
+--a: #ffd465;
+}
+.s-stage {
+--p: #f3e7cd;
+--c: #2b1712;
+--a: #7c1420;
+}
+.s-type {
+--p: #eeb23f;
+--c: #2b1712;
+--a: #5c0f18;
+}
+.s-city {
+--p: #152349;
+--c: #fff8ea;
+--a: #ffd465;
+}
+
+.inner {
+--band: clamp(14rem, 44vh, 26rem);
+--bg: #f7eedb;
+--ink: #2b1712;
+--link: #7c1420;
+--tint: #ecdfc4;
+--line: #c9b48c;
+--focus: #7c1420;
+background: var(--bg);
+}
+.inner.post {
+--band: clamp(11rem, 32vh, 18rem);
+}
+.inner .book {
+position: absolute;
+inset: 0 0 auto;
+width: 100%;
+height: var(--band);
+}
+.js .inner .mast {
+padding-top: var(--band);
+}
+.inner .mast {
+position: relative;
+z-index: 1;
+pointer-events: none;
+}
+.inner .mast a {
+pointer-events: auto;
+}
+.js .inner .nav {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+background: linear-gradient(#170d08e6, #170d08b0 60%, #170d0800);
+color: #fff8ea;
+text-shadow: 0 1px 6px #000;
+}
+.js .inner::before {
+content: '';
+position: absolute;
+inset: 0 0 auto;
+height: var(--band);
+background: #1b110c;
+}
+.inner .mast-in,
+.inner .sheet {
+max-width: 62rem;
+margin-inline: auto;
+}
+.inner .mast-in {
+padding-block: 2.2rem 0;
+}
+.inner .posts li + li {
+border-top: 1px solid var(--line);
+}
+@media (prefers-reduced-motion: reduce) {
+.book {
+transition: none;
+}
+.js {
+scroll-snap-type: none;
+}
+}
+
+
+:root {
+--exits-top: 0.42rem;
+--exits-side: auto;
+--exits-size: 1rem;
+--exits-ink: #f6ecd9;
+--exits-halo: 0 1px 6px #000;
+
+--aside-ink: #33211a;
+--aside-pad-x: 0.7em;
+--aside-pad-y: 0.42em;
+--aside-mark: #a5311f;
+--aside-size: 0.86em;
+--aside-gap: 0;
+}
+.exits.exits.exits {
+left: 7.2rem;
+right: auto;
+white-space: nowrap;
+}
+.sound {
+position: absolute;
+z-index: 60;
+top: 0.42rem;
+left: 1.4rem;
+padding: 0.75rem 0.1rem;
+font: 500 1rem/1.2 var(--body);
+color: #f6ecd9;
+text-shadow: 0 1px 6px #000;
+text-decoration-thickness: 1px;
+cursor: pointer;
+}
+html:not(.lit) .sound {
+visibility: hidden;
+}
+.aside.aside.aside {
+padding-block: 0.42em;
+padding-right: 0.9em;
+background: #f7e7b4;
+}
+
+.js .sheet-in .aside {
+background: none;
+}
+.js .sheet-in .aside::before {
+transition: opacity 0.15s;
+}
+.js:not(.flat) .sheet-in .aside::before,
+.js .sheet-in:not(.here) .aside::before {
+opacity: 0;
+}
+
+.js .apps-nav > button {
+color: #ffd465;
+}
+.js .apps-nav > button > svg,
+.js .apps > .apps-nav > .dot::before {
+opacity: 0;
+}
+.js .sheet-in:not(.here) .apps-nav {
+visibility: hidden;
+}
+
+.js .sheet-in:not(.here) {
+opacity: 0;
+}
+.js .sheet-in .apps {
+--app-size: 62px;
+}
+@media (max-aspect-ratio: 95/100) {
+.js .sheet-in .apps {
+--app-size: 150px;
+}
+.sound {
+top: 2.5rem;
+left: 1rem;
+}
+.exits.exits.exits {
+--exits-top: 2.5rem;
+left: auto;
+right: 1rem;
+}
+}
+
+@media (min-aspect-ratio: 96/100) and (max-width: 640px) {
+.exits.exits.exits {
+--exits-top: 2.1rem;
+left: 0.9rem;
+}
+}
+
+@media (max-width: 375px) {
+.top {
+gap: 0.6rem;
+font-size: clamp(0.8rem, 4.2vw, 0.95rem);
+white-space: nowrap;
+}
+.sound {
+font-size: 0.9rem;
+}
+.exits.exits.exits {
+--exits-size: 0.9rem;
+}
+}

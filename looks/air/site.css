@@ -1,0 +1,432 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+color-scheme: dark;
+--bg: #0a0d14;
+--ink: #eef3fa;
+--link: #eef3fa;
+--tint: #171c27;
+--line: #7d899b;
+--focus: #ffcf4a;
+--code-bg: #141925;
+--code-ink: #e9eef0;
+--chip: #232b3a;
+--chip-ink: #eef3fa;
+--exits-ink: #eef3fa;
+--exits-top: 3px;
+--exits-side: 16px;
+--body: 'Commissioner', 'Trebuchet MS', sans-serif;
+--head: var(--body);
+--head-w: 500;
+}
+.bare {
+color-scheme: light;
+--bg: #b9c0c4;
+--ink: #101417;
+--link: #101417;
+--focus: #7a1d06;
+--chip: #d8dddf;
+--chip-ink: #101417;
+--exits-ink: #101417;
+}
+html,
+.front {
+background: var(--bg);
+color: var(--ink);
+overflow-x: clip;
+}
+.view {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100vh;
+height: 100lvh;
+display: block;
+visibility: hidden;
+pointer-events: none;
+z-index: -1;
+}
+.lit .view {
+visibility: visible;
+}
+.front {
+z-index: 0;
+position: relative;
+}
+.front a {
+color: var(--ink);
+font-weight: 600;
+text-decoration-thickness: 0.08em;
+text-underline-offset: 0.22em;
+}
+.front a:hover {
+text-decoration-thickness: 0.16em;
+}
+.front ul {
+margin: 0;
+padding: 0;
+list-style: none;
+}
+.moves {
+display: none;
+}
+.deep .moves {
+display: revert;
+}
+.stop {
+position: relative;
+min-height: var(--h, 100vh);
+padding: clamp(3rem, 9vh, 7rem) clamp(1.3rem, 5.5vw, 7rem);
+display: grid;
+align-items: center;
+}
+.stop:focus {
+outline: none;
+}
+.deep .stop + .stop {
+margin-top: 26vh;
+}
+.deep .links {
+padding-bottom: 7rem;
+}
+.copy {
+position: relative;
+z-index: 1;
+font-size: clamp(1.06rem, 0.6rem + 0.72vw, 1.7rem);
+line-height: 1.45;
+}
+.copy [data-calm] {
+width: fit-content;
+}
+.copy [data-calm] > * + * {
+margin-top: 0.65em;
+}
+.copy [data-calm] > .list {
+margin-top: 1.1em;
+}
+.front h2 {
+font: 500 2.35em/1.08 var(--head);
+letter-spacing: -0.022em;
+text-wrap: balance;
+}
+.front h3 {
+font: 500 1.55em/1.15 var(--head);
+letter-spacing: -0.012em;
+}
+.copy [data-calm] > h3 {
+margin-top: 1.3em;
+}
+.copy h3 + p {
+margin-top: 0.3em !important;
+}
+.front button {
+font: inherit;
+font-size: 1rem;
+font-weight: 600;
+color: var(--chip-ink);
+background: var(--chip);
+border: 0;
+border-radius: 2px;
+padding: 0.55em 0.95em;
+min-height: 2.6em;
+}
+.front button:hover,
+.front button[aria-pressed='true'] {
+background: var(--ink);
+color: var(--bg);
+}
+
+.front [data-colour]::before {
+content: '';
+display: inline-block;
+width: 1.05em;
+height: 1.05em;
+margin-right: 0.5em;
+border-radius: 50%;
+vertical-align: -0.16em;
+background:
+radial-gradient(#0a0d14 18%, transparent 24%),
+conic-gradient(from 90deg, #18c8ff, #6a4bff, #ff2f8e, #ff7a1a, #ffd630, #2fe07f, #18c8ff);
+}
+.deep h1 {
+color: transparent;
+user-select: none;
+font-size: 1rem;
+}
+.deep .intro {
+align-content: space-between;
+}
+.deep .intro h1 {
+width: 100%;
+height: calc(var(--h) * 0.34);
+margin-top: calc(var(--h) * 0.27);
+}
+.intro .lede {
+font-size: 1.5em;
+line-height: 1.25;
+letter-spacing: -0.012em;
+text-wrap: balance;
+}
+.intro nav,
+.row,
+.go {
+display: flex;
+flex-wrap: wrap;
+gap: 0.3em 1.5em;
+align-items: center;
+}
+.line {
+font-size: 1.2em;
+}
+.list li + li {
+margin-top: 0.6em;
+}
+.list span {
+display: block;
+font-size: 0.94em;
+}
+.writing .list span {
+white-space: nowrap;
+}
+.spot {
+display: none;
+}
+.deep .spot {
+display: block;
+}
+.deep .studio {
+grid-template-columns: 1fr 1.05fr;
+column-gap: 6vw;
+}
+.deep .studio .copy {
+grid-row: 1 / 3;
+}
+.deep .studio .spot {
+justify-self: center;
+}
+.deep .studio [data-spot='bomb'] {
+height: 54vh;
+width: 52vh;
+max-width: 100%;
+align-self: end;
+}
+.deep .studio [data-spot='tiles'] {
+width: min(100%, 40vw);
+height: 15vh;
+align-self: start;
+margin-top: 5vh;
+}
+.deep .work {
+grid-template-columns: 0.82fr 1.1fr;
+column-gap: 5vw;
+}
+.deep .work .spot {
+width: 100%;
+aspect-ratio: 200 / 120;
+margin-top: 16vh;
+}
+.deep .talks {
+grid-template-columns: 1.02fr 1fr;
+column-gap: 7vw;
+}
+.deep .talks .spot {
+height: 80vh;
+aspect-ratio: 100 / 140;
+justify-self: start;
+margin-left: -1vw;
+align-self: end;
+}
+.deep .writing {
+grid-template-columns: 1.15fr 0.85fr;
+column-gap: 6vw;
+}
+.deep .writing .spot {
+width: min(100%, 66vh);
+aspect-ratio: 1.2;
+align-self: start;
+margin-top: 8vh;
+justify-self: center;
+}
+.deep .links {
+grid-template-columns: 1fr 1.3fr;
+column-gap: 5vw;
+}
+.deep .links .spot {
+height: 60vh;
+aspect-ratio: 60 / 200;
+justify-self: center;
+align-self: end;
+}
+.tools {
+position: fixed;
+z-index: 3;
+right: 1.2rem;
+bottom: 1.1rem;
+gap: 0.5rem;
+}
+.deep .tools.moves {
+display: flex;
+}
+
+.slim .stop {
+padding-inline: 1.4rem;
+}
+.slim .copy {
+font-size: clamp(1.02rem, 4.3vw, 1.7rem);
+}
+.slim .intro .lede {
+font-size: 1.34em;
+}
+.slim .stop h2 {
+font-size: 1.95em;
+}
+.slim.deep :is(.studio, .work, .talks, .writing, .links) {
+grid-template-columns: 100%;
+align-content: center;
+row-gap: 5vh;
+}
+.slim.deep .studio .copy {
+grid-row: auto;
+}
+.slim.deep .studio [data-spot='bomb'] {
+order: -1;
+height: 24vh;
+width: 23vh;
+max-width: 48%;
+justify-self: start;
+}
+.slim.deep .studio [data-spot='tiles'] {
+width: 88%;
+height: 11vh;
+margin-top: 0;
+}
+.slim.deep .intro {
+padding-bottom: 5.4rem;
+padding-top: 1.6rem;
+}
+.slim.deep .intro h1 {
+height: calc(var(--h) * 0.4);
+margin-top: min(calc(var(--h) * 0.19), calc(var(--h) - 38rem));
+}
+.slim.deep .work .spot {
+margin-top: 0;
+}
+.slim.deep .talks {
+padding-bottom: 5rem;
+}
+.slim.deep .talks .spot {
+height: 40vh;
+}
+.slim.deep .writing .spot {
+order: -1;
+margin-top: 0;
+width: 64vw;
+}
+.slim.deep .links .spot {
+height: 46vh;
+}
+.slim .tools {
+left: 1rem;
+right: 1rem;
+justify-content: center;
+bottom: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+.deep .tools [data-sound] {
+display: none;
+}
+}
+
+
+html:not(.deep) .view {
+display: none;
+}
+html:not(.deep) .front h1 {
+font: 300 clamp(4rem, 17vw, 15rem)/0.92 var(--head);
+letter-spacing: -0.05em;
+color: #18c8ff;
+background: linear-gradient(100deg, #18c8ff, #8f7bff 28%, #ff5aa5 50%, #ff8b34 70%, #ffd630 86%, #2fe07f)
+text;
+-webkit-text-fill-color: transparent;
+padding-bottom: 0.14em;
+margin-bottom: 0.06em;
+}
+html:not(.deep) .stop {
+min-height: 0;
+}
+html:not(.deep) .intro {
+min-height: 92svh;
+align-content: center;
+}
+html:not(.deep) .copy {
+max-width: 60rem;
+}
+
+
+.wired :is(.index, .lost) h1 {
+position: absolute;
+width: 1px;
+height: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+}
+
+.inner {
+--band: clamp(14rem, 42vh, 25rem);
+background: var(--bg);
+}
+.inner.lost {
+--band: 64vh;
+}
+.inner .strip {
+position: absolute;
+inset: 0 0 auto;
+height: var(--band);
+overflow: hidden;
+background: var(--bg);
+}
+.strip canvas {
+width: 100%;
+height: 100%;
+display: block;
+opacity: 0;
+transition: opacity 0.5s;
+-webkit-mask: linear-gradient(#000 45%, transparent);
+mask: linear-gradient(#000 45%, transparent);
+}
+.lit .strip canvas {
+opacity: 1;
+}
+.inner .mast {
+position: relative;
+padding-top: var(--band);
+}
+.inner .nav {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+pointer-events: none;
+}
+.inner .nav a {
+font-weight: 600;
+pointer-events: auto;
+}
+.inner :is(.mast-in, .sheet) {
+max-width: 66rem;
+margin-inline: auto;
+}
+.inner .mast-in {
+padding-block: clamp(1.4rem, 3vw, 2.4rem) 0.6rem;
+}
+.inner h1 {
+letter-spacing: -0.028em;
+line-height: 1.05;
+}
+.inner .sheet a {
+font-weight: 600;
+}
+.inner .prose :is(pre, img, iframe) {
+border-radius: 2px;
+}

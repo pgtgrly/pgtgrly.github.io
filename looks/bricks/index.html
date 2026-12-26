@@ -1,0 +1,34 @@
+---
+layout: null
+sitemap: false
+look: {"name": "bricks", "title": "Toy bricks", "says": "One box of toy bricks by a window, rebuilt into every part of the site.", "theme_color": "#5fa3b4", "og_alt": "The name Pranav Garg built as a sign as tall as a child's table lamp out of thousands of shiny coloured toy bricks, on a green studded plate, with an orange brick robot looking over the top and a small white brick dog sitting in front.", "modules": ["bricks", "bricks/animals", "bricks/apps", "bricks/booklet", "bricks/botch", "bricks/box", "bricks/builds/board", "bricks/builds/name", "bricks/builds/rainbow", "bricks/builds/rocket", "bricks/builds/stage", "bricks/builds/studio", "bricks/builds/writer", "bricks/buttons", "bricks/crew", "bricks/dog", "bricks/doings", "bricks/dots", "bricks/falling", "bricks/flight", "bricks/hand", "bricks/letters", "bricks/loose", "bricks/now", "bricks/order", "bricks/pieces", "bricks/plastic", "bricks/room", "bricks/scene", "bricks/set", "bricks/sorting", "bricks/sounds", "bricks/support", "bricks/tiles", "bricks/typing", "bricks/view", "tune", "words", "apps", "marks", "changes", "sound/sound", "kit/three.min", "kit/look", "kit/shape"], "pair": 12, "apps": "drop", "type": ["fredoka.woff2", "stud.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>if (window.WebGL2RenderingContext) { document.documentElement.classList.add('js'); setTimeout(function () { document.documentElement.classList.add('late'); }, 1400); }</script>
+{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/bricks/{% endif %}{{ n }}.js">{% endfor %}
+</head>
+<body class="front">
+<a class="skip" href="#job">Skip to the words</a>
+{% include exits.html %}
+<canvas class="stage" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<div class="bench live"><button type="button" class="moves" data-tip>Tip it over</button><button type="button" data-sort aria-pressed="false">Sort it</button><button type="button" data-round>Turn it</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<button type="button" class="turn live" data-turn hidden>Turn this brick</button>
+<header class="act" id="top"><div class="leaf slab"><h1><img src="/looks/bricks/name.svg" alt="" width="1320" height="736"><span class="vh">Pranav Garg</span></h1><p class="big">{{ t.bio }}</p><p class="live how aside">Scroll and these bricks become something else. Pull one out and leave it lying about, and {{ t.studio.cast.dog }} brings it back.</p></div></header>
+<main>
+  <section class="act" id="job" aria-label="The day job"><img class="flat" src="/looks/bricks/rocket.svg" alt="" loading="lazy"><div class="leaf"><p class="huge">{{ t.job }}</p><p class="go live"><button type="button" class="moves" data-launch>Launch the rocket</button></p></div></section>
+  <section class="act" id="talks" aria-labelledby="h-t"><img class="flat" src="/looks/bricks/stage.svg" alt="" loading="lazy"><div class="leaf"><h2 id="h-t">Talks</h2><ul class="list talks">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></li>{% endfor %}</ul><p class="go live"><button type="button" class="moves" data-clap>Make them jump</button></p></div></section>
+  <section class="act" id="writing" aria-labelledby="h-b"><img class="flat" src="/looks/bricks/typewriter.svg" alt="" loading="lazy"><div class="leaf"><h2 id="h-b">Writing</h2><ul class="list posts">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="go"><a href="/blog/">{{ t.say.posts }}</a><label class="live">Type on it <input type="text" maxlength="12" data-type autocomplete="off" spellcheck="false"></label></p></div></section>
+  <section class="act" id="studio" aria-labelledby="h-s"><img class="flat" src="/looks/bricks/studio.svg" alt="" loading="lazy"><div class="leaf"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-bang>Set it off</button></p><p class="live aside look">Set it off, and {{ t.studio.cast.robot }} puts it all back together from memory.</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
+      <p class="go"><a href="{{ game.link }}">{{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>
+</main>
+<footer class="act" id="end"><div class="leaf"><p class="live aside">That was all one set of bricks, and every one of them is in this rainbow. Build something with them, or draw on the white tiles.</p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></p><p class="go live"><a href="#top">Build the name again</a></p></div></footer>
+<script type="module" src="/looks/bricks/bricks.js" onerror="document.documentElement.classList.remove('js')"></script>
+</body>
+</html>

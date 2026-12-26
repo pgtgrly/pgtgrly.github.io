@@ -1,0 +1,44 @@
+---
+layout: null
+sitemap: false
+look: {"name": "ascii", "title": "Typed world", "says": "A seaside place you walk through, typed live from your own blog.", "theme_color": "#ffd8cb", "og_alt": "Pranav Garg in huge red letters standing in a meadow by the sea, the whole view typed out in small characters on pink paper.", "pair": 77, "apps": "scramble", "music": "alone", "type": ["ibm-plex-mono-400.woff2", "ibm-plex-mono-700.woff2"], "modules": ["walk", "page", "words", "apps", "changes", "marks", "faces", "inks", "kit/three.min", "kit/shape", "kit/mascot", "kit/geo", "kit/studio", "kit/letters", "letters/type", "letters/fount", "letters/kinds", "letters/shaders", "place/place", "place/animals", "place/ground", "place/harbour", "place/hill", "place/houses", "place/land", "place/light", "place/mould", "place/name", "place/pages", "place/shadow", "place/solid", "place/trees", "crew/crew", "crew/acts", "crew/coats", "crew/props", "walk/eye", "walk/hill", "walk/life", "walk/notes", "walk/says", "walk/stops", "walk/touch", "walk/typeset", "walk/weather"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/ascii/{% endif %}{{ n }}.js">{% endfor %}
+</head>
+<body class="typed" id="top">
+<a class="skip" href="#show">Skip to the words</a>
+{% include exits.html %}
+<canvas class="page" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><span class="knobs"><button type="button" data-rain hidden>Make it rain</button><button type="button" data-night hidden>Make it night</button></span></nav>
+<main id="show">
+  <section class="act" data-act="name">
+    <h1>Pranav Garg</h1>
+    {% include looks/ascii/typed-name.html %}
+    <div class="note"><p class="lede">{{ t.bio }}</p><p class="moves aside">Everything here is typed, with words from the blog, and {{ cast.robot }} is typing it. Scroll to walk through it<span class="mouse">, or use W, A, S and D. Drag to look around.</span><span class="touch">. Drag sideways to look around.</span></p></div>
+  </section>
+  <section class="act" data-act="street" aria-labelledby="h-b">
+    <div class="note"><h2 id="h-b">Writing</h2><p class="moves aside look">There’s a post on every wall along here.</p><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">{{ site.data.site.say.posts }}</a></p></div>
+  </section>
+  <section class="act" data-act="harbour" aria-labelledby="h-t">
+    <div class="note"><h2 id="h-t">The day job</h2><p>{{ site.data.site.job }} {{ site.data.site.talking }}</p><ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
+  </section>
+  <section class="act" data-act="hill" aria-labelledby="h-s">
+    <div class="note"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a><button type="button" data-fuse hidden>Light the fuse</button></p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
+  </section>
+  <section class="act last" data-act="morning" aria-labelledby="h-e">
+    <div class="note"><h2 id="h-e">Good morning</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="/blog/">{{ site.data.site.say.blog }}</a></p><p><a href="#top">Walk it again</a></p></div>
+  </section>
+</main>
+{% assign sea = site.posts[1] | default: site.posts[0] %}{% assign sky = site.posts[2] | default: site.posts[0] %}<script type="application/json" id="typed">{"about":{{ t.bio | append: " " | append: t.work | jsonify }},"posts":[{% for q in site.posts limit: 6 %}{{ q.title | append: ". " | append: q.content | strip_html | normalize_whitespace | replace: "&amp;", "&" | replace: "&lt;", "<" | replace: "&gt;", ">" | replace: "&quot;", '"' | replace: "&#39;", "'" | truncate: 2600, "" | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],"rest":[{% for q in site.posts offset: 5 %}{{ q.title | append: ". " | append: q.content | strip_html | normalize_whitespace | replace: "&amp;", "&" | replace: "&lt;", "<" | replace: "&gt;", ">" | replace: "&quot;", '"' | replace: "&#39;", "'" | truncate: 900, "" | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],"talks":[{% for k in talks %}{{ k.title | append: ". " | append: k.event | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],"sea":{{ sea.content | strip_html | normalize_whitespace | truncate: 1800, "" | jsonify }},"sun":{{ t.bio | jsonify }},"sky":{{ sky.content | strip_html | normalize_whitespace | truncate: 1800, "" | jsonify }}}</script>
+<script type="module" src="/looks/ascii/walk.js"></script>
+</body>
+</html>

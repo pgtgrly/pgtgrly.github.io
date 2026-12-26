@@ -1,0 +1,84 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{clamp,mix,smooth}from'/looks/kit/shape.js';
+import{V}from'/looks/kit/geo.js';
+
+const O={},
+X=V();
+const PAGE=0.14;
+
+const tallFov=(f,u)=>
+Math.min(
+72,
+(2*Math.atan(Math.tan((f*Math.PI)/360)*mix(u<0.5?1:1.2,1.7,smooth(0.55,0.9,u)))*180)/
+Math.PI,
+);
+export const legs=(M)=>{
+const m=M.track.marks;
+return[m.named-6,m.post,m.studio,m.job,m.writing,m.end];
+};
+const tauOf=(w,u)=>{
+const L=(w.legs||=legs(w.M)),
+i=clamp(Math.floor(u),0,4);
+return mix(L[i],L[i+1],clamp(u-i));
+};
+
+export function frameOf(w,k){
+const M=w.M,
+tall=w.W/w.H<0.9&&!w.band,
+a=w.W/w.H,
+f=tall?tallFov(30,k):30,
+t=Math.tan((f*Math.PI)/360);
+let c,half;
+if(!k){
+c=[M.left+M.W/2+(tall?0:-0.2),(M.H+M.bottom)/2+(tall?-4.6:-0.6)];
+half=Math.max(M.W/2+(tall?2:2.6),((M.H*2+6)/2)*(tall?0:a)*1.02);
+}else{
+c=[0,M.C[k][1]+(tall?-5.4:k===4?0.6:0)];
+half=tall?7.9:Math.max(14.4,8.7*a);
+if(tall&&k===5)c[1]-=2.2;
+
+if(tall&&k===4)c[1]=M.bars[0].y+7.6-half/a;
+}
+const d=half/t/a;
+return{x:c[0],y:c[1],d,ppu:(z)=>w.H/(2*t*(d-z)),t,tall};
+}
+export function shoot(w,P,A,u,dt){
+if(w.band)return;
+const M=w.M,
+i=clamp(Math.floor(u),0,4),
+f=clamp(u-i),
+a=frameOf(w,i),
+b=frameOf(w,i+1),
+tall=a.tall,
+tau=w.riding?w.rideT:tauOf(w,u),
+far=Math.min(f,1-f);
+
+const more=w.over?.[i]??0,
+hold=more?0.1+PAGE:0.1;
+a.y-=more*clamp(f/PAGE);
+b.y-=u>5?(w.over?.[5]??0)*clamp((u-5)/PAGE):0;
+let ride=u>=5?0:smooth(f<0.5?hold:0.1,f<0.5?Math.max(0.36,hold+0.18):0.36,far);
+if(w.riding)ride=Math.max(ride,(w.rideK=mix(w.rideK??0,1,1-Math.exp(-dt*2.5))));
+else w.rideK=0;
+M.track.at(tau,O);
+const lag=(w.eye||=V(O.x,O.y,O.z));
+X.set(O.x,O.y,O.z);
+if(w.still||lag.distanceTo(X)>30)lag.copy(X);
+else lag.lerp(X,1-Math.exp(-dt*9));
+const g=smooth(hold,0.9,f),
+sx=mix(a.x,b.x,g),
+sy=mix(a.y,b.y,g),
+sd=mix(a.d,b.d,g),
+D=tall?9.5:13,
+near=V(lag.x+1.6,lag.y+1.4,lag.z+D);
+P.set(sx+(tall?0:u<1?-3.6*(1-f):0),sy+(tall?0:u<1?-3*(1-f):0),sd).lerp(
+near,
+ride,
+);
+A.set(sx,sy,0).lerp(lag,ride);
+w.focus=P.distanceTo(A)*mix(1,0.99,ride);
+w.close=ride;
+w.at=tau;
+w.plan.sway=0.5*ride;
+}

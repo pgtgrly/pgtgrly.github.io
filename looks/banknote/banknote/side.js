@@ -1,0 +1,53 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{gl,Mesh,M4}from'./gl.js';
+
+const HALO=[0,0,0,1];
+const LINE=[1,0,0,1];
+const NONE=new Float32Array(6);
+
+export class Side{
+
+constructor(cx){
+this.cx=cx;
+this.forms=[];
+}
+mesh(p,moving){
+return new Mesh(p,moving);
+}
+put(form){
+this.forms.push({halo:3.4,line:1.15,m:M4.one(),skin:0,...form});
+return this.forms.at(-1);
+}
+draw(R,common){
+const{skin}=this.cx.cut;
+skin.use(common,{uR:R,uTile:this.cx.tiles,uCols:this.cx.cols});
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.CULL_FACE);
+gl.frontFace(gl.CW);
+for(const f of this.forms){
+if(f.off)continue;
+skin.set({uM:f.m,uSkin:f.skin,uDim:1,uFace:f.face||NONE});
+if(f.both)gl.disable(gl.CULL_FACE);
+else{
+gl.cullFace(gl.FRONT);
+if(f.halo){
+skin.set({uGrow:f.halo,uFlat:HALO});
+f.mesh.draw();
+}
+if(f.line){
+skin.set({uGrow:f.line,uFlat:f.ink||LINE});
+f.mesh.draw();
+}
+gl.cullFace(gl.BACK);
+}
+skin.set({uGrow:0,uFlat:[0,0,0,0]});
+f.mesh.draw();
+if(f.both)gl.enable(gl.CULL_FACE);
+}
+gl.disable(gl.CULL_FACE);
+gl.frontFace(gl.CCW);
+}
+step(){}
+free(){}
+}

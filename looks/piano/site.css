@@ -1,0 +1,1079 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--bg: #f1e2c2;
+--ink: #26100a;
+--link: #7a1a10;
+--tint: #e6d2a9;
+--line: #a5855a;
+--focus: #0b5ed0;
+--code-bg: #1d0d08;
+--code-ink: #f6dfb4;
+--body: 'Crimson Text', Georgia, serif;
+--head: 'Stardos Stencil', Georgia, serif;
+--head-w: 700;
+}
+.front {
+background: #140805;
+}
+.piano {
+position: fixed;
+inset: 0;
+width: 100vw;
+height: 100svh;
+display: block;
+background: #140805;
+opacity: 0;
+transition: opacity 0.5s;
+touch-action: pan-y;
+}
+.on .piano {
+opacity: 1;
+}
+.js .roll {
+position: fixed;
+z-index: 1;
+left: var(--pl, 20vw);
+top: var(--wt, 5rem);
+width: var(--pw, 60vw);
+height: calc(var(--wb, 70vh) - var(--wt, 5rem));
+overflow: hidden;
+-webkit-mask: linear-gradient(#000, #000 calc(100% - 26px), #0000);
+mask: linear-gradient(#000, #000 calc(100% - 26px), #0000);
+pointer-events: none;
+opacity: 0;
+transition: opacity 0.4s;
+}
+.on .roll {
+opacity: 1;
+}
+.js .paper {
+position: relative;
+will-change: transform;
+}
+.js .paper a,
+.js .paper button,
+.js .paper p,
+.js .paper h2,
+.js .paper li {
+pointer-events: auto;
+}
+.paper {
+font: 400 calc(var(--pw, 860px) * 0.0222)/1.44 var(--body);
+color: #120502;
+}
+.leaf {
+padding: 0 calc(var(--pw, 860px) * 0.055) calc(var(--pw, 860px) * 0.3);
+outline: 0;
+}
+.js .roll .leaf + .leaf {
+min-height: calc(var(--wh, 480px) + var(--pw, 860px) * 0.3);
+}
+.leaf p + p {
+margin-top: 0.5em;
+}
+.leaf h2 {
+font: 700 2.35em/1.02 var(--head);
+letter-spacing: 0.005em;
+margin: 0 0 0.32em;
+color: #120502;
+}
+.leaf a {
+color: #480805;
+text-underline-offset: 0.2em;
+}
+.leaf a:hover {
+background: #6b140b;
+color: #fbeccb;
+text-decoration: none;
+}
+.leaf ::selection {
+background: #6b140b;
+color: #fbeccb;
+}
+.js .leaf h1 {
+position: absolute;
+width: 1px;
+height: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+}
+.first {
+padding-top: calc(var(--pw, 860px) * 0.012);
+}
+.cut.name {
+height: calc(var(--pw, 860px) * 0.34);
+margin: 0 calc(var(--pw, 860px) * -0.01);
+}
+.first .bio {
+font: 700 1.3em/1.16 var(--head);
+margin-top: 0.42em;
+max-width: 27em;
+}
+
+.leaf .aside {
+--aside-ink: #570b05;
+--aside-mark: #570b05;
+--aside-gap: 0.7em;
+--aside-w: 96ch;
+font-style: italic;
+}
+.js .day {
+position: relative;
+}
+.js .day > div:first-child {
+position: absolute;
+left: calc(var(--pw, 860px) * 0.055);
+top: calc(var(--wh, 480px) * 0.66);
+width: 40%;
+}
+.cut.cloud {
+height: calc(var(--wh, 480px) * 0.97);
+margin: 0 calc(var(--pw, 860px) * -0.045);
+}
+.pic .cut {
+height: calc(var(--wh, 480px) * 0.95);
+margin: 0 calc(var(--pw, 860px) * -0.045);
+}
+.js .roll .pic {
+min-height: 0;
+padding-bottom: calc(var(--wh, 480px) * 1.25);
+}
+.leaf h3 {
+font: 700 1.42em/1.05 var(--head);
+margin: 0 0 0.2em;
+color: #120502;
+}
+.leaf button {
+font: 700 1em/1 var(--body);
+color: #210c06;
+background: none;
+border: 2px solid #210c06;
+border-radius: 3px;
+padding: 0.5em 0.7em 0.54em;
+white-space: nowrap;
+}
+.leaf button:hover {
+background: #210c06;
+color: #fbeccb;
+}
+
+.studio {
+display: grid;
+position: relative;
+grid-template: auto minmax(0, 1fr) / 6.7em 1.16fr 1fr;
+gap: 0.6em 1.15em;
+padding-inline: calc(var(--pw, 860px) * 0.03);
+font-size: 0.95em;
+line-height: 1.32;
+}
+.js .roll .studio {
+height: calc(var(--wh, 480px) + var(--pw, 860px) * 0.3 - 10px);
+min-height: 0;
+}
+.bomb {
+display: grid;
+justify-items: center;
+align-content: start;
+gap: 0.5em;
+}
+.maker h2 {
+font-size: 1.4em;
+margin: 0 0 0.2em;
+white-space: nowrap;
+}
+.maker .lk {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-top: 0.2em;
+}
+.label {
+position: relative;
+width: 6.3em;
+aspect-ratio: 1;
+pointer-events: auto;
+cursor: pointer;
+filter: sepia(0.28) brightness(0.93);
+}
+.label img {
+display: block;
+width: 100%;
+height: 100%;
+}
+.label::after {
+content: '';
+position: absolute;
+inset: 0;
+border-radius: 50%;
+background: radial-gradient(circle at 34% 26%, #fff6, #fff0 40%, #3a120024 78%);
+}
+.label[data-state='gone'] {
+visibility: hidden;
+}
+.label[data-state='mended'] {
+rotate: -9deg;
+}
+
+.label[data-state='mended']::before {
+content: '';
+position: absolute;
+inset: -11%;
+background:
+linear-gradient(#c79a5ae8, #b98a49e8) 4% 0/34% 13% no-repeat,
+linear-gradient(#c79a5ae8, #b98a49e8) 97% 100%/36% 13% no-repeat;
+z-index: 1;
+}
+.say {
+--app-w: 0px;
+--app-size: 1.9rem;
+--app-dot: 0.5rem;
+align-self: start;
+padding-right: 0.9em;
+}
+
+.leaf .apps > .apps-nav {
+margin: 0.35em 0 0;
+gap: 0.15rem;
+color: #210c06;
+}
+.leaf .apps > .apps-nav > [data-step] {
+width: 1.7rem;
+background: linear-gradient(#fff6e0, #ead6aa);
+border-radius: 2px 2px 5px 5px;
+box-shadow:
+0 0 0 1.5px #210c06,
+0 3px 0 1px #210c0677;
+}
+.leaf .apps > .apps-nav > [data-step]:hover {
+background: #fffaf0;
+}
+.leaf .apps > .apps-nav > [data-step]:active {
+transform: translateY(2px);
+}
+.leaf .apps > .apps-nav > .dot::before {
+width: 0.42rem;
+height: 0.9rem;
+border-radius: 1rem;
+}
+.cut.stage {
+position: relative;
+grid-column: 1 / -1;
+margin: 0 calc(var(--pw, 860px) * -0.03);
+}
+.js .cut.stage button {
+position: absolute;
+bottom: 0;
+height: 100%;
+border: 0;
+border-radius: 1rem;
+background: none;
+pointer-events: auto;
+touch-action: pan-y;
+}
+.cut.stage [data-who='robot'] {
+left: 5%;
+width: 30%;
+}
+.cut.stage [data-who='dog'] {
+right: 4%;
+width: 34%;
+}
+.js .cut.stage svg {
+display: none;
+}
+.said {
+position: absolute;
+width: 1px;
+height: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+}
+.js .hint.hint {
+position: absolute;
+left: calc(var(--pw, 860px) * 0.055);
+bottom: calc(var(--pw, 860px) * 0.3 - 6em);
+}
+
+.bomb button {
+font-size: 0.92em;
+padding-inline: 0.5em;
+}
+.js .shot {
+position: fixed;
+z-index: 1;
+padding: 0;
+opacity: 0;
+pointer-events: none;
+font: 400 1.06rem/1.42 var(--body);
+}
+.js .shot.here {
+pointer-events: auto;
+}
+.js .shot {
+color: #fbe9c4;
+}
+.js .shot h2,
+.js .shot a {
+color: #ffe7b0;
+}
+.js .shot a:hover {
+background: none;
+color: #fff;
+text-decoration-thickness: 0.12em;
+}
+.js .talks {
+left: 0;
+right: 0;
+bottom: 0;
+padding: 9rem 4.2vw 2.2rem;
+background: linear-gradient(#0a030000, #0a0300b8 46%, #0a0300e0);
+text-shadow: 0 0 16px rgb(255 170 70 / 0.38);
+}
+.js .talks h2 {
+font-size: 2.5rem;
+}
+.js .talks ul {
+max-width: none;
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 0 2.6rem;
+}
+.js .talks li {
+padding: 0;
+}
+.js .talks li a {
+font-size: 1.5rem;
+}
+.js .talks li span {
+margin-top: 0.45rem;
+}
+.js .writing {
+left: 0;
+right: 0;
+top: 0;
+height: 54.5vh;
+display: grid;
+place-content: center;
+padding: 3.2rem 1rem 0.4rem;
+font-size: clamp(0.84rem, min(1.31vw, 2.15vh), 1.5rem);
+text-shadow:
+0 -1px 0 #2a1405,
+0 1px 1px #000;
+}
+.js .writing h2,
+.js .writing a {
+color: #f4c55f;
+}
+.js .writing ul {
+max-width: none;
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 23.5em));
+gap: 0 3.2em;
+}
+.js .writing > div {
+position: relative;
+max-width: 66vw;
+}
+.js .writing li {
+padding: 0.42em 0;
+}
+.js .writing li a {
+font-size: 1.24em;
+line-height: 1.24;
+}
+.js .writing .lk {
+margin: 0;
+}
+.js .writing h2 {
+font-size: 2em;
+margin-bottom: 0.1em;
+}
+.leaf ul {
+list-style: none;
+margin: 0;
+padding: 0;
+}
+.leaf li {
+padding: 0.5em 0;
+}
+.talks li a,
+.writing li a {
+font: 700 1.3em/1.2 var(--head);
+text-decoration-thickness: 0.05em;
+}
+.leaf li span {
+display: block;
+}
+.talks ul,
+.writing ul {
+max-width: 34em;
+}
+.writing .lk {
+margin-top: 1em;
+}
+.js .roll .last {
+padding-bottom: calc(var(--wh, 480px) * 0.4);
+}
+.js .roll,
+.js .board,
+.js .stops,
+.js .keys,
+.js .slip {
+transform: translateY(var(--pan, 0px));
+}
+
+.js .board,
+.js .stops {
+position: fixed;
+z-index: 3;
+top: var(--bt);
+height: var(--bh);
+display: flex;
+align-items: center;
+gap: 1.7rem;
+padding: 0 calc((100vw - 60rem) / 14 + 1.4rem);
+}
+.board {
+left: 0;
+}
+.stops {
+right: 0;
+}
+.js .stops {
+gap: 0.7rem;
+}
+.js:not(.on) .board,
+.js:not(.on) .stops,
+.js:not(.on) .keys {
+visibility: hidden;
+}
+.board a {
+color: #f4c55f;
+font: 700 1.12rem/1 var(--head);
+text-decoration: none;
+letter-spacing: 0.01em;
+padding: 0.5rem 0;
+text-shadow:
+0 -1px 0 #2a1405,
+0 1px 1px #000;
+white-space: nowrap;
+}
+.board a:hover {
+color: #ffe9ae;
+text-decoration: underline;
+}
+.stops button {
+font: 700 0.94rem/1 var(--body);
+color: #2a1208;
+background: linear-gradient(#fdf3da, #e2cc9c);
+border: 0;
+border-radius: 4px;
+padding: 0.5rem 0.85rem;
+box-shadow:
+0 1px 0 #fff8 inset,
+0 2px 4px #000c;
+white-space: nowrap;
+}
+.stops button:hover {
+background: #fff6df;
+}
+.stops button:active {
+transform: translateY(1px);
+}
+.stops button[aria-pressed='true'] {
+background: linear-gradient(#ffce68, #e59a2a);
+}
+.js .keys {
+position: fixed;
+z-index: 2;
+left: 0;
+right: 0;
+top: var(--ky);
+bottom: 0;
+width: 100%;
+background: none;
+border: 0;
+touch-action: pan-y;
+cursor: pointer;
+outline-offset: -5px;
+-webkit-tap-highlight-color: transparent;
+}
+.front :focus-visible {
+outline-color: #0b5ed0;
+box-shadow: 0 0 0 3px #fff6;
+}
+.front .keys:focus-visible,
+.front .board :focus-visible,
+.front .stops :focus-visible {
+outline-color: #6fc3ff;
+}
+.js .slip {
+position: fixed;
+z-index: 3;
+left: 0;
+right: 0;
+top: var(--sy, 100vh);
+height: var(--sh, 6rem);
+display: grid;
+place-items: center;
+}
+.js:not(.on) .slip {
+visibility: hidden;
+}
+.slip p {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 0.1rem 2.2rem;
+}
+.slip a {
+color: #f4c55f;
+font: 700 1.3rem/1 var(--head);
+text-decoration: none;
+padding: 0.55rem 0;
+text-shadow:
+0 -1px 0 #2a1405,
+0 1px 1px #000;
+}
+.slip a:hover {
+color: #ffe9ae;
+text-decoration: underline;
+}
+.front .slip :focus-visible {
+outline-color: #6fc3ff;
+}
+.js .board,
+.js .stops,
+.js .keys {
+transition: opacity 0.3s;
+}
+.js.near .keys {
+opacity: 0;
+pointer-events: none;
+}
+.js.near .board,
+.js.near .stops {
+opacity: 0;
+pointer-events: none;
+}
+.js.near .board:focus-within,
+.js.near .stops:focus-within {
+opacity: 1;
+pointer-events: auto;
+}
+.js.through .board,
+.js.through .stops {
+opacity: 1;
+pointer-events: auto;
+top: 0;
+height: 3.9rem;
+}
+.js .front::before {
+content: '';
+position: fixed;
+z-index: 2;
+inset: 0 0 auto;
+height: 6.4rem;
+background: linear-gradient(#0a0300d9, #0a03008c 45%, #0a030000);
+opacity: 0;
+transition: opacity 0.3s;
+pointer-events: none;
+}
+.js.through .front::before {
+opacity: 1;
+}
+.js.over .keys {
+opacity: 1;
+pointer-events: auto;
+top: 54.5vh;
+}
+@media (min-width: 43.75rem) and (min-aspect-ratio: 41/50) {
+.js .writing .lk {
+position: absolute;
+left: calc(50% + 1.6em);
+bottom: 1.75em;
+font-size: 1.06em;
+}
+}
+@media (max-width: 43.7rem), (max-aspect-ratio: 41/50) {
+.paper {
+font-size: calc(var(--pw) * 0.0445);
+line-height: 1.36;
+}
+.leaf {
+padding-bottom: calc(var(--pw) * 0.5);
+}
+.first .bio {
+font-size: 1.36em;
+}
+.cut.name {
+height: calc(var(--pw) * 0.56);
+}
+.js .day {
+display: flex;
+flex-direction: column;
+}
+.js .day > div:first-child {
+position: static;
+width: auto;
+}
+.cut.cloud {
+height: min(calc(var(--pw) * 0.92), calc(var(--wh) * 0.68));
+order: -1;
+}
+.js .roll .leaf + .leaf {
+min-height: 0;
+padding-bottom: calc(var(--pw) * 0.5);
+}
+.js .roll .pic {
+padding-bottom: calc(var(--wh) * 1.1);
+}
+.pic .cut {
+height: calc(var(--pw) * 1.08);
+}
+.js .roll .studio {
+height: auto;
+}
+.studio {
+grid-template: auto auto auto auto auto auto / 4.8em 1fr;
+gap: 0.5em 0.9em;
+padding-inline: calc(var(--pw) * 0.055);
+font-size: 1em;
+}
+.js :is(.bomb, .maker, .maker .lk) {
+display: contents;
+}
+.studio > * {
+grid-column: 1 / -1;
+}
+.js .label {
+grid-area: 1 / 1;
+width: 100%;
+}
+.js .maker h2 {
+grid-area: 1 / 2;
+align-self: center;
+white-space: normal;
+}
+.js .about {
+grid-area: 2 / 1 / 3 / 3;
+}
+.js .maker .lk a {
+grid-area: 3 / 1 / 4 / 3;
+place-self: center start;
+}
+.js .studio [data-do='fuse'] {
+grid-area: 3 / 1 / 4 / 3;
+place-self: center end;
+}
+.js .cut.stage {
+grid-row: 4;
+height: calc(var(--pw) * 0.52);
+margin-inline: calc(var(--pw) * -0.055);
+}
+.js .say {
+grid-row: 5;
+padding-right: 0;
+}
+.js .studio [data-do='call'] {
+grid-area: 5 / 1 / 6 / 3;
+place-self: end;
+}
+.js .hint.hint {
+position: relative;
+inset: auto;
+grid-row: 6;
+}
+.leaf h2 {
+font-size: 1.85em;
+}
+.maker h2 {
+font-size: 1.55em;
+}
+.js .talks {
+padding: 6.5rem 1.25rem 1.5rem;
+background: linear-gradient(#0a030000, #0a0300bf 25%, #0a0300e6);
+}
+.js .talks h2,
+.js .writing h2 {
+font-size: 1.9rem;
+margin-bottom: 0.3rem;
+}
+.js .talks ul {
+grid-template-columns: 1fr;
+gap: 0.85rem;
+}
+.js .talks li a {
+font-size: 1.2rem;
+}
+.js .talks li span {
+margin-top: 0.12rem;
+font-size: 1rem;
+}
+.js .writing > div {
+max-width: none;
+}
+.js .writing {
+height: 70vh;
+padding: 3.7rem 1.25rem 0.6rem;
+place-content: center stretch;
+font-size: 1.06rem;
+}
+.js .writing ul {
+grid-template-columns: 1fr;
+gap: 0;
+}
+.js .writing li {
+padding: 0.36rem 0;
+}
+.js .writing li a {
+font-size: 1.16rem;
+}
+.js .writing .lk {
+margin-top: 0.5rem;
+}
+.js.over .keys {
+top: 70vh;
+}
+.js .board {
+padding: 0 0 0 0.95rem;
+gap: 1rem;
+}
+.js .stops {
+padding: 0 0.8rem 0 0;
+gap: 0.4rem;
+}
+.board .wide {
+display: none;
+}
+.slip p {
+gap: 0 1.4rem;
+}
+.slip a {
+font-size: 1.08rem;
+}
+.board a {
+font-size: 1rem;
+}
+.stops button {
+font-size: 0.86rem;
+padding: 0.5rem 0.6rem;
+}
+}
+@media (min-width: 38rem) and (max-aspect-ratio: 41/50) {
+.js .talks {
+padding: 9rem 4.6rem 3.4rem;
+}
+.js .writing {
+padding: 5rem 4.6rem 2rem;
+font-size: 1.3rem;
+}
+.js .talks li a,
+.js .writing li a {
+font-size: 1.5rem;
+}
+.js .talks li span {
+font-size: 1.15rem;
+}
+.js .talks h2,
+.js .writing h2 {
+font-size: 2.7rem;
+}
+.js .talks ul {
+gap: 1.3rem;
+}
+.js .writing li {
+padding: 0.55rem 0;
+}
+}
+
+@media (max-width: 43.7rem) and (max-height: 44rem) {
+.js .writing {
+padding-top: 3.2rem;
+font-size: 1rem;
+}
+.js .writing h2 {
+font-size: 1.5rem;
+margin-bottom: 0.1rem;
+}
+.js .writing li {
+padding: 0.2rem 0;
+}
+.js .writing li a {
+font-size: 1.05rem;
+line-height: 1.18;
+}
+.js .writing li span {
+line-height: 1.2;
+}
+.js .writing .lk {
+margin-top: 0.3rem;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.piano,
+.js .roll {
+transition: none;
+}
+.js [data-do='play'] {
+display: none;
+}
+}
+
+.js .board-end {
+display: none;
+}
+html:not(.js) .piano,
+html:not(.js) .keys,
+html:not(.js) .stops,
+html:not(.js) .leaf button,
+html:not(.js) .leaf .aside,
+html:not(.js) .said,
+html:not(.js) .cut:not(.stage),
+html:not(.js) .pic,
+html:not(.js) .rewind {
+display: none;
+}
+html:not(.js) .front {
+background: #1a0a06 repeating-linear-gradient(91deg, #2a100966 0 3px, #0000 3px 11px);
+}
+html:not(.js) :is(.board, .slip, main) {
+max-width: 56rem;
+margin: 0 auto;
+}
+html:not(.js) .board {
+display: flex;
+flex-wrap: wrap;
+gap: 0.4rem 1.8rem;
+padding: 1rem 1.6rem;
+}
+html:not(.js) .board .wide {
+display: inline;
+}
+html:not(.js) .front main {
+position: relative;
+background:
+radial-gradient(circle at 50% 50%, #1a0a06 0 3.2px, #0000 3.8px) 0.55rem 0/1rem 1rem repeat-y,
+radial-gradient(circle at 50% 50%, #1a0a06 0 3.2px, #0000 3.8px) calc(100% - 0.55rem) 0/1rem 1rem repeat-y,
+linear-gradient(90deg, #d9bd86, #f1e0bb 12% 88%, #d9bd86);
+box-shadow: 0 0 60px #000;
+font: 400 1.14rem/1.42 var(--body);
+color: #1d0b06;
+}
+
+html:not(.js) .front main::before {
+content: '';
+position: absolute;
+inset: 0 -0.7rem auto;
+height: 0.8rem;
+border-radius: 0.4rem;
+background:
+radial-gradient(circle, #160703 0 1.6px, #0000 2.2px) 0 50%/9px 9px repeat-x,
+linear-gradient(#ffe9a8, #c98f2c 45%, #6d420f);
+box-shadow: 0 3px 9px #0009;
+}
+html:not(.js) .paper {
+font-size: 1em;
+}
+html:not(.js) .leaf {
+height: auto;
+padding: 2.6rem clamp(1.8rem, 7vw, 4.4rem) 1.2rem;
+}
+html:not(.js) .leaf:not(.studio, .pic) {
+display: block;
+}
+html:not(.js) .leaf + .leaf:not(.pic) {
+border-top: 1px solid #a5855a88;
+}
+html:not(.js) .leaf p {
+max-width: 34em;
+}
+html:not(.js) h1 {
+margin: 0.2rem 0 1.2rem;
+font: 700 clamp(3.7rem, 17.5vw, 10rem)/0.88 var(--head);
+text-transform: uppercase;
+color: #0000;
+background:
+linear-gradient(#f1e0bb 0 1.5px, #0000 1.5px) 0 0/100% 1.35rem,
+repeating-linear-gradient(90deg, #7c2a08 0 4px, #e9d2a2 4px 6px);
+background-clip: text;
+}
+html:not(.js) .studio {
+grid-template: auto auto auto auto / auto 1fr;
+gap: 1.2rem 1.6rem;
+padding-bottom: 0;
+font-size: 1em;
+}
+html:not(.js) .label {
+width: clamp(4.6rem, 20vw, 9rem);
+}
+html:not(.js) .maker h2 {
+white-space: normal;
+}
+html:not(.js) .say {
+grid-column: 1 / -1;
+}
+html:not(.js) .cut.stage {
+height: auto;
+margin: 0 calc(-1 * clamp(1.8rem, 7vw, 4.4rem));
+padding: 1.6rem clamp(1rem, 6vw, 4rem) 1.1rem;
+background: radial-gradient(ellipse at 50% 60%, #5c2208, #2a0d04 62%, #1a0803);
+box-shadow: inset 0 0 22px #000;
+}
+.pair {
+display: block;
+width: 100%;
+}
+html:not(.js) .studio .board-end {
+--key: clamp(1.9rem, 7.2vw, 3.2rem);
+grid-column: 1 / -1;
+display: flex;
+justify-content: center;
+align-items: end;
+max-width: none;
+height: calc(var(--key) * 3.4);
+margin: -1.2rem calc(-1 * clamp(1.8rem, 7vw, 4.4rem)) 0;
+padding-bottom: calc(var(--key) * 0.32);
+background:
+linear-gradient(#8e1410, #5a0a08) 0 0/100% 0.5rem no-repeat,
+linear-gradient(
+90deg,
+#0000 10%,
+#150c09 10% 18.4%,
+#0000 18.4% 24.4%,
+#150c09 24.4% 32.8%,
+#0000 32.8% 52.8%,
+#150c09 52.8% 61.2%,
+#0000 61.2% 67.1%,
+#150c09 67.1% 75.5%,
+#0000 75.5% 81.4%,
+#150c09 81.4% 89.8%,
+#0000 89.8%
+)
+50% 0 / calc(var(--key) * 7) 58% repeat-x,
+repeating-linear-gradient(90deg, #f3e7ca 0 calc(var(--key) - 2px), #7d5a35 0 var(--key)) 50% 0 /
+calc(var(--key) * 7) 100%;
+}
+.board-end b {
+display: grid;
+place-items: center;
+width: calc(var(--key) * 0.86);
+height: calc(var(--key) * 0.86);
+margin: 0 calc(var(--key) * 0.07);
+border-radius: 4px;
+background: #fffaf0;
+color: #0d1640;
+font: 700 calc(var(--key) * 0.6)/1 var(--head);
+box-shadow: 0 3px 0 #b9a67f;
+}
+.board-end .late {
+background: #f2a52b;
+}
+html:not(.js) .slip {
+padding: 1.6rem 1rem 2.4rem;
+}
+@media (max-width: 700px) {
+html:not(.js) {
+--exits-top: 0.2rem;
+--exits-side: 1.6rem;
+--exits-ink: rgb(255, 250, 240);
+--exits-halo: none;
+--exits-chip: #0000;
+}
+html:not(.js) .front main::before {
+inset-inline: 0;
+}
+html:not(.js) .board {
+padding-top: 2.9rem;
+}
+html:not(.js) .studio {
+display: block;
+}
+html:not(.js) .bomb {
+float: left;
+margin: 0 1rem 0.3rem 0;
+}
+html:not(.js) .say {
+margin: 1.2rem 0;
+}
+}
+
+.inner {
+--band: clamp(17rem, 52vh, 27rem);
+}
+.inner.post {
+--band: clamp(11rem, 30vh, 16rem);
+}
+.inner.lost {
+--band: 64vh;
+}
+.inner .piano {
+position: absolute;
+inset: 0 0 auto;
+width: 100%;
+height: var(--band);
+}
+.js .inner .mast {
+padding-top: var(--band);
+}
+.inner .nav {
+position: relative;
+background: #1c0b06;
+}
+.inner .nav a {
+color: #f4c55f;
+font: 700 1.1rem/1 var(--head);
+}
+.js .inner .nav {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+background: linear-gradient(#0c0402f2 45%, #0c040200);
+}
+.inner .mast-in,
+.inner .sheet {
+max-width: 58rem;
+margin-inline: auto;
+}
+.inner .mast-in {
+padding-block: 1.6rem 0;
+}
+.on .index h1,
+.on .lost h1 {
+position: absolute;
+width: 1px;
+height: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+}
+.inner .prose img {
+box-shadow: 0 2px 12px #26100a44;
+}
+
+
+:root {
+--exits-top: 3px;
+--exits-side: 16px;
+--exits-ink: rgb(255, 250, 240);
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 11px;
+--exits-side: 103px;
+--exits-ink: rgb(20, 16, 13);
+--exits-chip: rgb(
+222 188 128 / 0.92
+);
+--exits-pad: 0.35rem;
+--exits-gap: 0.4rem;
+}
+}
+
+
+.name-first {
+--first-ink: #e7d3b1;
+}

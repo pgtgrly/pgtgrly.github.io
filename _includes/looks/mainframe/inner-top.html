@@ -1,0 +1,14 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment -%} The city seen from the blog: one tower for every post, as high as the post is long. The one you are reading is lit. {%- endcomment -%}
+<svg class="skyline" viewBox="0 0 960 330" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+{%- assign hues = 'c,v,b,c,p' | split: ',' -%}
+{%- for i in (0..18) %}{% assign h = i | times: 47 | modulo: 91 | plus: 46 %}{% assign x = i | times: 52 %}{% assign y = 300 | minus: h -%}
+<path class="far" d="M{{ x }} 300v-{{ h }}h34v{{ h }}"/>
+{%- endfor -%}
+{%- for p in site.posts limit: 14 -%}
+{%- assign h = p.content | number_of_words | divided_by: 7 | at_least: 70 | at_most: 214 -%}
+{%- assign lines = h | minus: 18 | divided_by: 9 -%}
+{%- assign x = forloop.index | times: 66 -%}{%- assign x = 948 | minus: x -%}{%- assign y = 300 | minus: h -%}{%- assign hue = forloop.index0 | modulo: 5 -%}
+<g class="{% if p.url == include.url %}lit{% else %}{{ hues[hue] }}{% endif %}" transform="translate({{ x }} {{ y }})"><path class="wall" d="M0 0h46v{{ h }}h-46zM0 0l9-8h46l-9 8M55-8v{{ h }}l-9 8"/><path class="lines" d="{% for l in (1..lines) %}M{{ forloop.index | modulo: 4 | plus: 5 }} {{ l | times: 9 }}h{{ l | times: 17 | modulo: 13 | plus: 24 }}{% endfor %}"/></g>
+{%- endfor -%}
+<path class="street" d="M0 300h960M0 311h960M0 326h960"/></svg>

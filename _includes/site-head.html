@@ -1,21 +1,61 @@
-{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- include content.html -%}{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{%- assign t = page.title | default: site.title -%}
-{%- if page.title and page.url != "/" %}{% assign full = page.title | append: " · " | append: site.title %}{% else %}{% assign full = site.title %}{% endif -%}
-{%- assign d = page.description | default: site.description | strip_html | normalize_whitespace | truncate: 200 -%}
+{%- assign head_title = page.title | default: site.title -%}
+{%- if page.title and page.url != "/" %}{% assign join = page.join | default: " · " %}{% assign full = page.title | append: join | append: site.title %}{% else %}{% assign full = site.data.site.search.title | default: site.title %}{% endif -%}
+{%- if page.layout == 'post' %}{% assign own_text = page.description | default: page.excerpt %}{% else %}{% assign own_text = page.description %}{% endif -%}
+{%- assign head_text = own_text | default: site.data.site.summary | strip_html | normalize_whitespace | truncate: 200 -%}
+{%- assign here = site.url | append: page.url | replace: 'index.html', '' %}{% if page.look or page.plain == true %}{% assign here = site.url | append: '/' %}{% endif %}
+{%- assign front_url = site.url | append: '/' %}{% assign here_is_front = nil %}{% if here == front_url %}{% assign here_is_front = true %}{% endif %}
 <title>{{ full }}</title>
-<meta name="description" content="{{ d | escape }}">
-<link rel="canonical" href="{{ site.url }}{{ page.url | replace: 'index.html', '' }}">
+<meta name="description" content="{{ head_text | escape }}">
+<link rel="canonical" href="{{ here }}">
 <meta property="og:site_name" content="{{ site.title }}">
-<meta property="og:title" content="{{ t | escape }}">
-<meta property="og:description" content="{{ d | escape }}">
-<meta property="og:url" content="{{ site.url }}{{ page.url | replace: 'index.html', '' }}">
-<meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="/favicon.png">
-<link rel="alternate" type="application/atom+xml" title="{{ site.title }}: blog" href="{{ site.url }}/blog/feed.xml">
-<link rel="preload" href="/assets/site/fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/site/fonts/spectral-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.css">
-{% include analytics.html %}
+<meta property="og:title" content="{{ head_title | escape }}">
+<meta property="og:description" content="{{ head_text | escape }}">
+<meta property="og:url" content="{{ here }}">
+<meta property="og:type" content="{% if page.layout == 'post' %}article{% elsif here_is_front %}profile{% else %}website{% endif %}">
+<meta property="og:image" content="{{ site.url }}{% if page.look %}/looks/{{ page.look.name }}{% else %}/looks{% endif %}/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{% if page.look %}{{ page.look.og_alt | escape }}{% else %}{{ site.data.site.name }}{% endif %}">
+<meta name="twitter:card" content="summary_large_image">
+{% if page.look %}<link rel="icon" href="/looks/{{ page.look.name }}/icon.png" type="image/png" sizes="180x180">
+<link rel="icon" href="/looks/{{ page.look.name }}/icon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/looks/{{ page.look.name }}/icon.png">
+{% elsif page.plain or page.pick == false or here_is_front %}<link rel="icon" href="/icon.png" type="image/png" sizes="180x180">
+<link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/icon.png">
+{% else %}<noscript><link rel="icon" href="/icon.png" type="image/png" sizes="180x180">
+<link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/icon.png">
+</noscript>{% endif %}<link rel="alternate" type="application/atom+xml" title="{{ site.title }}: blog" href="{{ site.url }}/blog/feed.xml">
+{% include game.html %}{% comment %} the links that end a page: where else to find me, then the ways out {% endcomment %}{% assign ends = site.data.site.links | concat: site.data.site.ways %}
+<script type="application/json" id="site-words">{"name":{{ site.data.site.name | jsonify }},"employer":{{ site.data.site.employer | jsonify }},"project":{{ site.data.site.project | jsonify }},"studio":{"name":{{ site.data.site.studio.name | jsonify }},"line":{{ site.data.site.studio.line | jsonify }},"cast":{{ cast | jsonify }},{% include app-words.html %}}}</script>
+<script>addEventListener('keydown', function (e) { // a busy picture can starve the browser's own smooth scroll: if a scroll key moved nothing, move the page
+  var h = innerHeight, y = scrollY, to = { PageDown: y + h * .87, PageUp: y - h * .87, End: 1e7, Home: 0, ' ': y + h * (e.shiftKey ? -.87 : .87) }[e.key], t = e.target;
+  if (to === undefined || e.altKey || e.ctrlKey || e.metaKey || t.closest && t.closest('input, textarea, select, dialog, [contenteditable], [role]') || e.key === ' ' && t.closest && t.closest('button, a, summary')) return;
+  for (; t && t !== document.body && t.scrollHeight; t = t.parentElement) if (t.scrollHeight > t.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(t).overflowY)) return;
+  setTimeout(function () { if (!e.defaultPrevented && scrollY === y) scrollTo({ top: to, behavior: 'instant' }); }, 400);
+});</script>
+{%- for file in page.look.type %}
+<link rel="preload" href="/looks/{{ page.look.name }}/type/{{ file }}" as="font" type="font/woff2" crossorigin>
+{%- endfor %}
+{%- if page.look.type %}
+<link rel="stylesheet" href="/looks/{{ page.look.name }}/type/type.css">
+{%- endif %}
+{% if page.look %}<meta name="theme-color" content="{{ page.look.theme_color }}">
+{% include pick.html %}
+{% assign early = page.look.early %}{% assign hold = page.look.hold %}{%- if early or hold %}
+<script>(function (d, c, up) { if (!('noModule' in HTMLScriptElement.prototype){% if page.look.gl %} || !window.WebGL2RenderingContext{% endif %}) return; if (c) d.classList.add(c);{% if hold %} d.classList.add('hold'); var show = function () { d.classList.remove('hold'); }; addEventListener('DOMContentLoaded', show); setTimeout(show, 1500);{% endif %} addEventListener('error', function (e) { if (up && c && /\/looks\//.test(e.filename || (e.target && e.target.src))) d.classList.remove(c); }, true); addEventListener('load', function () { up = 0; }); })(document.documentElement, '{{ early }}', 1)</script>
+{%- endif %}
+<link rel="stylesheet" href="{{ page.look.base | default: '/looks/base.css' }}">
+<link rel="stylesheet" href="/looks/{{ page.look.name }}/site.css">
+{% elsif page.plain %}<meta name="theme-color" content="#ff5a1f">
+{% if page.plain == true %}{% include pick.html %}{% endif %}<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">
+{% elsif page.pick != false %}{% include pick.html %}
+<noscript><link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css"></noscript>
+{% endif %}{%- if page.look.music %}{% unless page.layout or page.url contains '/blog/' or page.url contains '404' %}
+<script type="module" src="/looks/sound/along.js" data-music="/looks/{{ page.look.name }}/tune.js"></script>
+{%- endunless %}{% endif %}
+{% unless page.url == '/' or page.url == '/index.html' %}{% include telemetry.html %}{% endunless %}

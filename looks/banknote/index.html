@@ -1,0 +1,69 @@
+---
+layout: null
+sitemap: false
+look: {"name": "banknote", "title": "Banknote", "says": "One engraved note, cut in live line work, with an octopus reaching through the name.", "early": "js", "theme_color": "#16241e", "og_alt": "An engraved note that fills the picture. PRANAV GARG is cut in large chiselled letters, and an octopus made of fine lines reaches its arms round them, over lace that runs from sea green to red.", "pair": 10, "apps": "sweep", "type": ["plate-proof-400.woff2", "plate-proof-700.woff2", "plate-proof-open.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/banknote/scene.js">
+{% assign parts = 'words,apps,faces,marks,tune,sound/sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="{%- assign one = f | prepend: ',' | append: ',' -%}{% if f contains 'kit/' or f contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/banknote/{% endif %}{{ f }}.js">
+{% endfor -%}
+{% assign parts = 'gl,note,cut,burin,sheet,plates,forms,rig,scenes,side,front,octopus,studio,bomb,machine,wheels,coin,botch,dog,guest,bodies,light,vine,dark,glow,tiny,snail,last,press,printing,type,folding,doings,hand,memory,sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="/looks/banknote/banknote/{{ f }}.js">
+{% endfor -%}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+{% include exits.html %}
+<div class="table" aria-hidden="true"><canvas class="world"></canvas></div>
+<header class="stop first" id="front"><div class="print">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+  <h1>Pranav Garg</h1>
+  <div class="copy"><p class="big">{{ t.bio }}</p>
+  <p class="js-only on-mouse aside">Move to tilt it. Press anywhere for the loupe. Scroll to turn it over.</p><p class="js-only on-touch aside">Hold a finger on it for the loupe. Swipe up to turn it over.</p></div>
+</div></header>
+<main id="words" tabindex="-1">
+  <section class="stop studio" aria-labelledby="h-studio"><div class="print">
+    <img class="mark" src="/looks/studio-mark.svg" width="240" height="240" alt="">
+    <div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " <br>" }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="js-only aside look">Light the fuse and the colours jump off their lines. {{ t.studio.cast.robot }} pushes them back.</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the fuse</button></p></div>
+    {% if game %}<div class="copy next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="big">{{ game_line }}</p>
+      {% if game.text %}<p class="more">{{ game.text }}</p>{% endif %}
+      <p class="go"><a href="{{ game.link }}">See the game</a><span>{{ game.when }}</span></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+  </div></section>
+  <section class="stop light" aria-labelledby="h-work"><div class="print">
+    <div class="copy"><h2 id="h-work">By day</h2>
+      <p class="big">{{ t.job }}</p>
+      <p class="js-only aside look">Held up to a lamp, the sheet shows what the ink was hiding. Move the lamp and the moths follow it.</p></div>
+  </div></section>
+  <section class="stop dark" aria-labelledby="h-talks"><div class="print">
+    <div class="copy"><h2 id="h-talks">Talks</h2>
+      <p>{{ t.talking }}</p>
+      <ul class="talks">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+  </div></section>
+  <section class="stop small" aria-labelledby="h-posts"><div class="print">
+    <div class="copy"><h2 id="h-posts">Things I’ve written</h2>
+      <ul class="posts-list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </div></section>
+  <section class="stop last" aria-labelledby="h-links"><div class="print">
+    <div class="copy"><h2 id="h-links">Find me</h2>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+      <p class="js-only aside">It’s only paper. Fold it, crumple it, spill something on it. Then print a new one.</p>
+      <p class="go js-only"><button type="button" data-do="print">Print a new one</button></p></div>
+  </div></section>
+</main>
+<div class="desk js-only" role="group" aria-label="Things to do to the note">
+  <button type="button" data-do="turn">Turn over</button><button type="button" data-do="fold">Fold</button><button type="button" data-do="crumple">Crumple</button><button type="button" data-do="spill">Spill</button><button type="button" class="on-touch" data-do="tilt" aria-pressed="false">Tilt</button><button type="button" data-sound aria-pressed="false">Sound on</button>
+</div>
+<script type="application/json" id="small-print">{"posts":[{% for q in site.posts limit: 5 %}{{ q.title | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],"talks":[{% for k in talks %}{{ k.short | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>
+<script type="module" src="/looks/banknote/start-kit.js"></script>
+</body>
+</html>

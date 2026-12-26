@@ -1,0 +1,6 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+<script>
+  // the top of an inner page is a strip of the same wall
+  (function () { var m = document.querySelector('.mast'), c; if (!m) return; c = document.createElement('canvas'); c.className = 'wall'; c.dataset.wall = 'band'; c.setAttribute('aria-hidden', 'true'); m.prepend(c); })();
+</script>
+<script type="module" src="/looks/flaps/flaps.js"></script>

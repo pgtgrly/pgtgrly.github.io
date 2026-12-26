@@ -1,0 +1,72 @@
+---
+layout: null
+sitemap: false
+look: {"name": "colony", "title": "Ant colony", "says": "A tour of a living ant colony, from the leaf trail down through the nest and up to the wedding flight.", "theme_color": "#6b4a2f", "og_alt": "The name Pranav Garg spelled out on bare soil by hundreds of leafcutter ants, each carrying a piece of bright green leaf, seen from above in low sun.", "pair": 18, "apps": "sand", "music": "alone", "type": ["cabin.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the work</a>
+{% include exits.html %}
+<canvas class="world" data-colony="tour" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="stop hero" data-stop="name">
+  <h1>Pranav Garg</h1>
+  <p class="hint aside">Every letter is ants carrying leaves. <span class="fine">Brush them with the pointer</span><span class="coarse">Brush them with a finger</span>, then scroll.</p>
+</header>
+<main id="work">
+  <section class="stop" data-stop="trail" data-side="left" aria-label="About">
+    <div class="label"><p class="lede">{{ t.bio }}</p><p class="ant aside">These are leafcutters, carrying a leaf home in pieces. The tiny one riding along is a guard. <span class="moves">Tap an ant to follow it.</span></p></div>
+  </section>
+  <section class="stop" data-stop="first" data-side="right" aria-labelledby="h-first">
+    <div class="label"><h2 id="h-first">Day one</h2><p class="aside look">A new queen digs a single room and closes the door behind her. She raises the first few workers alone.</p><p class="ant aside look">A nest grows downwards, so everything below here happened later.</p></div>
+  </section>
+  <section class="stop" data-stop="nursery" data-side="left" aria-labelledby="h-nursery">
+    <div class="label"><h2 id="h-nursery">The nursery</h2><p class="aside look">Eggs, grubs and pupae go in separate piles, and nurses keep sorting them. The big one is the queen. She laid everyone here.</p></div>
+  </section>
+  <section class="stop" data-stop="garden" data-side="right" aria-labelledby="h-garden">
+    <div class="label"><h2 id="h-garden">The day job</h2><p>{{ site.data.site.job }} {{ site.data.site.talking }}</p>
+      <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+      <p class="ant aside look">The ants farm for a living. Nobody eats the leaves. They feed the fungus, and the fungus feeds everyone.</p></div>
+  </section>
+  <section class="stop" data-stop="honey" data-side="right" aria-labelledby="h-honey">
+    <div class="label"><h2 id="h-honey">The neighbours</h2><p class="aside look">Honeypot ants. Some workers spend their whole lives hanging here as jars, and the rest eat from them when there’s nothing outside.</p><p class="ant moves aside">Tap one.</p></div>
+  </section>
+  <section class="stop" data-stop="war" data-side="left" aria-labelledby="h-war">
+    <div class="label"><h2 id="h-war">The border</h2><p class="aside look">Two wood ant colonies want the same ground. Whoever brings more ants keeps it.</p><p class="ant moves aside">Tap the ground to send in more reds.</p></div>
+  </section>
+  <section class="stop" data-stop="trap" data-side="right" aria-labelledby="h-trap">
+    <div class="label"><h2 id="h-trap">The jumpers</h2><p class="aside look">Trap-jaw ants bite the ground so hard that it throws them. It’s how they get out of trouble.</p><p class="ant moves aside">Tap one.</p></div>
+  </section>
+  <section class="stop" data-stop="forage" data-side="left" aria-labelledby="h-studio">
+    <div class="label"><img class="mark" src="/looks/studio-mark.svg" width="72" height="72" alt=""><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p class="go"><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a></p>
+      <p data-featured class="ant aside">The word is sugar, and the ants are taking it home. <span class="moves">Tap the bomb.</span></p>{% endif %}</div>
+  </section>
+  <section class="stop" data-stop="herd" data-side="right" aria-labelledby="h-herd">
+    <div class="label"><h2 id="h-herd">Cattle</h2><p class="aside">Black garden ants keep aphids. They stroke them for honeydew, and they see off anything that comes to eat the herd.</p><p class="ant aside">Tap an aphid to milk it.</p></div>
+  </section>
+  <section class="stop" data-stop="weave" data-side="left" aria-labelledby="h-weave">
+    <div class="label"><h2 id="h-weave">Writing</h2><ul class="list tight">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="go"><a href="/blog/">{{ site.data.site.say.posts }}</a></p>
+      <p class="ant aside">Weaver ants pull leaves together and stitch them with silk from their own grubs.</p></div>
+  </section>
+  <section class="stop" data-stop="wasps" data-side="right" aria-labelledby="h-wasps">
+    <div class="label"><h2 id="h-wasps">Wasps</h2><p class="aside look">They come for the fruit, then for the ants. A wasp beats an ant every time. It has never had to fight just one.</p><p class="ant aside">Tap to send another.</p></div>
+  </section>
+</main>
+<footer class="stop end" data-stop="flight" data-side="left">
+  <div class="label"><h2>One evening a year</h2><p class="aside look">Every winged queen and male leaves at once. By morning a few queens have landed, dropped their wings and started to dig.</p>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="/blog/">{{ site.data.site.say.blog }}</a></p><p class="go"><a href="#top">Start another colony</a></p></div>
+</footer>
+<p class="log" aria-hidden="true"><span data-age></span><span data-count></span></p>
+<script type="module" src="/looks/colony/colony.js"></script>
+</body>
+</html>

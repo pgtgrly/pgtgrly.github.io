@@ -1,0 +1,46 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{state}from'./state.js';
+import{clamp}from'/looks/kit/shape.js';
+import{band}from'./page.js';
+import{look}from'./stage.js';
+import{H,fit}from'./view.js';
+import{tick}from'./moment.js';
+const{max,min}=Math;
+
+
+let slow=0;
+const adapt=(raw)=>{
+if(raw>1.5||document.hidden)return;
+raw=min(raw,0.5);
+slow=raw>1/38?slow+raw:max(0,slow-raw*0.5);
+if(slow>1.4&&look.scale>0.5){
+slow=-1;
+look.scale=max(0.5,look.scale*0.82);
+if(look.scale<0.75)look.samples=2;
+fit();
+}
+},
+seenBand=()=>!(band&&scrollY>H+40);
+export const frame=(now)=>{
+const raw=Math.max(0,now-state.last)/1000;
+state.last=now;
+if(seenBand()){
+adapt(raw);
+let dt=clamp(raw,0.001,0.1);
+while(dt>0.034){
+tick(0.034,false);
+dt-=0.034;
+}
+tick(max(dt,0.001));
+}
+requestAnimationFrame(frame);
+},
+run=(n)=>{
+for(let i=0;i<n;i++)tick(0.05,i===n-1);
+},
+settle=()=>run(1);
+export const later=()=>{
+cancelAnimationFrame(state.queued);
+state.queued=requestAnimationFrame(()=>run(2));
+};

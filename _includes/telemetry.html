@@ -1,0 +1,25 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- if site.google_analytics %}
+<script>
+/* Google Analytics, with the same privacy settings as the rest of the site. It loads on the real site only, so previews and tests are never counted. What gets counted besides the visit is in telemetry.js. */
+(function (w, d, id, home) {
+  var from = null, look = d.documentElement.dataset.look;
+  try { from = sessionStorage.getItem('from'); sessionStorage.removeItem('from'); } catch (e) {}
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = function () { w.dataLayer.push(arguments); };
+  w.gtag('js', new Date());
+  w.gtag('config', id, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    content_group: look || 'plain', // the design this visitor got
+    page_referrer: from === null ? d.referrer : from // where they came from before the front page picked a design
+  });
+  if (location.hostname.replace(/^www\./, '') !== home) return;
+  var s = d.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+  d.head.appendChild(s);
+})(window, document, '{{ site.google_analytics }}', '{{ site.url | remove: "https://" | remove: "http://" | remove: "www." }}');
+</script>
+<script type="module" src="/looks/telemetry.js"></script>
+{%- endif %}

@@ -1,0 +1,22 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+
+
+export function tiles(g,squares,material){
+const group=new T.Group(),
+P=g.attributes.position,
+v=new T.Vector3();
+for(const list of squares){
+if(!list?.length)continue;
+const one=new T.BufferGeometry(),
+box=new T.Box3();
+for(const[name,a]of Object.entries(g.attributes))one.setAttribute(name,a);
+one.setIndex(new T.BufferAttribute(new Uint32Array(list),1));
+for(const i of list)box.expandByPoint(v.fromBufferAttribute(P,i));
+one.boundingBox=box;
+one.boundingSphere=box.getBoundingSphere(new T.Sphere());
+group.add(new T.Mesh(one,material));
+}
+return group;
+}

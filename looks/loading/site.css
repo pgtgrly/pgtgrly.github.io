@@ -1,0 +1,478 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--bg: #eff1f2;
+--ink: #16191b;
+--link: #16191b;
+--tint: #e3e7e8;
+--line: #c6cdcf;
+--focus: #0b6b74;
+--code-bg: #16191b;
+--code-ink: #eff1f2;
+--body: 'Geist', Arial, sans-serif;
+--head: var(--body);
+--head-w: 500;
+--round: 3px;
+--dim: #535c60;
+--pad: max(3.2vw, 22px);
+}
+.front {
+overflow-x: clip;
+}
+main:focus {
+outline: none;
+}
+.dim {
+color: var(--dim);
+}
+.touch {
+display: none;
+}
+@media (hover: none) {
+.hover {
+display: none;
+}
+.touch {
+display: inline;
+}
+}
+.glass {
+position: fixed;
+inset: 0;
+width: 100vw;
+height: 100lvh;
+display: block;
+touch-action: pan-y;
+opacity: 0;
+}
+.lit .glass {
+opacity: 1;
+cursor: crosshair;
+}
+html:not(.js) :is(.glass, .live) {
+display: none;
+}
+button {
+background: none;
+border: 0;
+padding: 0;
+font: inherit;
+text-decoration: underline;
+text-decoration-thickness: 0.07em;
+text-underline-offset: 0.18em;
+}
+:is(a, button):hover {
+text-decoration-thickness: 0.13em;
+}
+
+.tube {
+display: block;
+overflow: visible;
+width: 100%;
+height: auto;
+}
+.tube.tall {
+display: none;
+}
+.name0 {
+width: min(92vw, 100rem);
+margin: 0 auto;
+}
+.js .name0 {
+position: fixed;
+left: 50%;
+top: 38svh;
+transform: translate(-50%, -50%);
+width: 94vw;
+}
+.js .name0 .fill {
+visibility: hidden;
+}
+.lit .name0 {
+visibility: hidden;
+}
+
+.js main {
+position: relative;
+height: 1200svh;
+pointer-events: none;
+}
+.js .stop {
+position: absolute;
+left: 0;
+width: 100%;
+height: 100svh;
+top: calc(var(--p) * 1100svh);
+}
+.js .words {
+position: fixed;
+z-index: 2;
+left: 0;
+right: 0;
+bottom: 3.4rem;
+height: calc(36svh - 3.4rem);
+padding: 0 var(--pad);
+display: grid;
+grid-template-columns: 1fr 1.36fr;
+gap: 0 5vw;
+align-items: start;
+opacity: 0;
+font-size: calc(clamp(1rem, 0.62rem + 0.42vw + 0.32vh, 1.3rem) * var(--fit, 1));
+line-height: 1.42;
+}
+.js .words:not(.here) {
+clip-path: inset(50%);
+}
+.js .words.here :is(a, button, h1, h2, h3, p, li) {
+pointer-events: auto;
+}
+.js:not(.lit) #name .words {
+opacity: 1;
+clip-path: none;
+}
+.words h2 {
+font: 500 2.3em/1.04 var(--head);
+letter-spacing: -0.025em;
+margin: 0 0 0.28em;
+}
+.words h3 {
+font: 500 1.5em/1.1 var(--head);
+letter-spacing: -0.015em;
+margin: 0 0 0.25em;
+}
+.words p {
+margin: 0;
+}
+.words p + p {
+margin-top: 0.5em;
+}
+.lede {
+font-size: 1.22em;
+line-height: 1.32;
+}
+.list {
+list-style: none;
+margin: 0;
+padding: 0;
+}
+.list li + li {
+margin-top: 0.42em;
+}
+.list .dim {
+font-size: 0.88em;
+}
+.date {
+white-space: nowrap;
+}
+.links {
+display: flex;
+flex-wrap: wrap;
+gap: 0.1em 1.4em;
+}
+.links :is(a, button) {
+padding: 0.2em 0;
+min-width: 24px;
+}
+.links.big {
+font-size: 1.35em;
+gap: 0.5em 1.4em;
+}
+.js #studio .words {
+grid-template-columns: 1fr 1fr;
+}
+
+.js.near .words {
+opacity: 0 !important;
+transition: opacity 0.25s;
+}
+
+.bar {
+font-size: 0.875rem;
+}
+.js .bar {
+position: fixed;
+z-index: 3;
+left: var(--pad);
+right: var(--pad);
+bottom: 0;
+height: 3.4rem;
+display: grid;
+grid-template-columns: 1fr auto 1fr;
+align-items: center;
+gap: 1rem;
+}
+.js .bar::before {
+content: '';
+position: absolute;
+z-index: -1;
+inset: -2.6rem calc(var(--pad) * -1) 0;
+background: linear-gradient(#eff1f200, #eff1f2d9 46%, #eff1f2);
+pointer-events: none;
+opacity: 0;
+transition: opacity 0.3s;
+}
+.deep .bar::before {
+opacity: 1;
+}
+.bar p {
+margin: 0;
+}
+.count {
+font-variant-numeric: tabular-nums;
+}
+.count span {
+display: inline-block;
+min-width: 3.2em;
+}
+.tools {
+display: flex;
+gap: 1.4em;
+justify-content: flex-end;
+}
+.tools button {
+padding: 0.3rem 0;
+min-width: 24px;
+}
+.tools button[aria-pressed='true'] {
+font-weight: 700;
+}
+.js .bar .mini {
+position: relative;
+width: 14.5rem;
+opacity: 0;
+transition: opacity 0.4s;
+}
+.away .bar .mini,
+.mini:focus-within {
+opacity: 1;
+}
+.mini svg {
+display: block;
+width: 100%;
+}
+.mini ol {
+position: absolute;
+inset: -0.3rem 0;
+list-style: none;
+margin: 0;
+padding: 0;
+}
+.mini li {
+position: absolute;
+top: 0;
+bottom: 0;
+left: calc((var(--a) + 1.6) / 87 * 100%);
+width: calc((var(--b) - var(--a)) / 87 * 100%);
+}
+.mini a {
+position: absolute;
+inset: 0;
+color: var(--ink);
+overflow: hidden;
+text-indent: 100vw;
+white-space: nowrap;
+}
+.mini a:is(:hover, :focus-visible) {
+overflow: visible;
+text-indent: 0;
+text-decoration: none;
+}
+.mini a:is(:hover, :focus-visible)::before {
+content: '';
+position: absolute;
+left: 0;
+right: 0;
+bottom: 0;
+height: 2px;
+background: var(--ink);
+}
+.mini a {
+line-height: 1;
+}
+.mini a:is(:hover, :focus-visible) {
+padding-top: 0;
+transform: none;
+}
+.mini a:is(:hover, :focus-visible) {
+line-height: 0;
+}
+
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 21/10) {
+.js .front .tube.wide {
+display: none;
+}
+.js .front .tube.tall {
+display: block;
+}
+.js .name0 {
+top: 41.5svh;
+width: min(95vw, 155svh);
+}
+.js #name .words {
+align-items: end;
+}
+}
+@media (max-aspect-ratio: 1/1) {
+.tube.wide {
+display: none;
+}
+.tube.tall {
+display: block;
+}
+.js .words {
+display: block;
+height: calc(max(45svh, 380px) - 3.2rem);
+bottom: 3.2rem;
+font-size: calc(clamp(1rem, 0.82rem + 0.8vw, 1.35rem) * var(--fit, 1));
+line-height: 1.38;
+}
+.words > * + * {
+margin-top: 0.7em;
+}
+.words h2 {
+font-size: 1.62em;
+margin-bottom: 0.2em;
+}
+.js #studio .words {
+line-height: 1.32;
+}
+.js #studio .words p + p {
+margin-top: 0.3em;
+}
+.js #studio .words > * + * {
+margin-top: 0.5em;
+}
+.js #studio .links {
+gap: 0 1.4em;
+}
+
+.js #studio [data-featured] {
+width: fit-content;
+margin: -2.15em 0 0 auto;
+}
+.js #studio .words:has(.apps-nav button:nth-of-type(9)) [data-featured] {
+margin: 0.5em 0 0;
+}
+.words h3 {
+font-size: 1.35em;
+}
+.lede {
+font-size: 1.14em;
+}
+.js .bar {
+grid-template-columns: auto 1fr auto;
+height: 3.2rem;
+}
+.js .bar .mini {
+width: 10.2rem;
+justify-self: center;
+}
+.js .name0 {
+top: calc(59.3svh - max(27.3svh, 230px));
+width: 95vw;
+}
+.list li + li {
+margin-top: 0.34em;
+}
+.count span {
+min-width: 2.7em;
+}
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 640px) {
+.js .words {
+font-size: 0.95rem;
+line-height: 1.32;
+}
+}
+
+html:not(.js) .front .name0 {
+margin-top: clamp(2rem, 8vh, 5rem);
+}
+html:not(.js) .front main {
+max-width: 42rem;
+margin: 3rem auto 6rem;
+padding: 0 1.4rem;
+font-size: 1.1rem;
+}
+html:not(.js) .stop + .stop {
+margin-top: 3.4rem;
+}
+html:not(.js) .words h2 {
+font-size: 2rem;
+}
+html:not(.js) .words > * + * {
+margin-top: 0.7em;
+}
+html:not(.js) .front .bar {
+display: none;
+}
+html.filling:not(.js) .front .bar {
+display: block;
+position: fixed;
+left: 0;
+bottom: 0;
+padding: 0.55rem 1rem 0.55rem 1.4rem;
+background: var(--bg);
+border-top-right-radius: 0.7rem;
+}
+
+.inner .name0 {
+position: sticky;
+top: 0;
+z-index: 2;
+width: 100%;
+padding: 0.8rem var(--gutter) 0.5rem;
+background: #eff1f2f2;
+}
+.inner .tube {
+width: min(100%, 24rem);
+}
+.inner .tube.wide {
+display: block;
+}
+.inner .tube.tall {
+display: none;
+}
+.inner .mast-in,
+.inner .sheet,
+.inner .nav {
+max-width: 64rem;
+}
+.inner .posts li + li {
+border-top: 1px solid var(--line);
+}
+.inner h1 {
+letter-spacing: -0.035em;
+}
+@media print {
+.name0 {
+position: static !important;
+}
+}
+
+
+@media (max-width: 26.5rem) {
+.js .bar {
+grid-template-columns: auto 1fr;
+column-gap: 0.6rem;
+}
+.js .bar .mini {
+display: none;
+}
+.tools {
+gap: 1em;
+}
+}
+
+
+:root {
+--exits-top: 3px;
+--exits-side: 16px;
+--exits-ink: rgb(20, 16, 13);
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 3px;
+--exits-side: 16px;
+}
+}

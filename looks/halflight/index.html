@@ -1,0 +1,37 @@
+---
+layout: null
+sitemap: false
+look: {"name": "halflight", "title": "Halflight", "says": "A village square where the light decides the medium: photograph, pencil, gouache or blueprint.", "theme_color": "#e9e2d2", "og_alt": "Pranav Garg carved into a long plaster wall, half of it lit by the sun and half of it a pencil drawing.", "pair": 34, "apps": "wipe", "music": "along", "type": ["quattrocento-sans-400.woff2", "quattrocento-sans-700.woff2", "quattrocento-400.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('slow')},1500)</script>
+{% assign mods = "scene,gl,make,draw,look,ground,tree,people,square,name,cast,print,light,font,words,wall,tower,houses,stand,middle,setts,chalk" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/halflight/{% endif %}{{ n }}.js">
+{% endfor %}</head>
+<body class="front" id="top">
+<a class="skip" href="#studio">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<div class="tools moves"><button type="button" data-mirror aria-pressed="false">Mirror</button><button type="button" data-sound aria-pressed="false" hidden>Sound</button></div>
+<header class="stop hero" data-stop="name">
+  <h1>{{ t.name }}</h1>
+  <div class="print" data-print="bio"><p class="big">{{ t.bio }}</p><p class="moves hint aside look">Whatever the light falls on is real. You have a mirror.</p></div>
+</header>
+<main>
+  <section class="stop" data-stop="studio" id="studio" aria-labelledby="h-studio"><div class="print" data-print="studio"><h2 id="h-studio">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-fuse>Light the fuse</button></p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      {% if apps[0].spell %}<p data-featured class="moves"><button type="button" data-take>Take it</button> <button type="button" data-wait>Wait for it</button></p>{% endif %}{% endif %}</div></section>
+  <section class="stop" data-stop="work" aria-labelledby="h-work"><div class="print" data-print="job"><h2 id="h-work">The day job</h2><p class="big">{{ t.job }}</p><p>{{ t.talking }}</p></div><ul class="talks">{% for k in talks %}<li class="print" data-print="talk"><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></section>
+  <section class="stop" data-stop="writing" aria-labelledby="h-writing"><div class="print" data-print="writing"><h2 id="h-writing">Writing</h2><ul class="news">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/blog/">{{ t.say.posts }}</a></p></div></section>
+</main>
+<footer class="stop end" data-stop="end"><div class="print" data-print="end"><h2>Elsewhere</h2><ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul><p class="moves"><a href="#top">Back to the morning</a></p></div></footer>
+<p class="vh" role="status" data-say></p>
+<script type="module" src="/looks/halflight/go.js"></script>
+</body>
+</html>

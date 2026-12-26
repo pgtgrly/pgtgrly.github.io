@@ -1,0 +1,17 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Oxanium';
+src: url('/looks/redline/type/oxanium.woff2') format('woff2');
+font-weight: 200 800;
+font-style: normal;
+font-display: swap;
+}
+
+@font-face {
+font-family: 'Redline';
+src: url('/looks/redline/type/redline-700.woff2') format('woff2');
+font-weight: 700;
+font-style: normal;
+font-display: swap;
+}

@@ -1,0 +1,52 @@
+---
+layout: null
+sitemap: false
+look: {"name": "erased", "title": "Erased", "says": "One sheet of charcoal that is never swapped for a clean one. Everything that moves is rubbed out and drawn again, and the paper remembers.", "theme_color": "#e9e3d6", "og_alt": "Pranav Garg drawn in heavy black charcoal on rough paper, with the ghosts of older drawings showing through.", "pair": 24, "apps": "rub", "music": "alone", "type": ["goudy-bookletter-1911-400.woff2"]}
+---
+{%- include content.html -%}{% assign t = site.data.site %}<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#me">Skip to the words</a>
+{% include exits.html %}
+<canvas class="view" aria-hidden="true"></canvas>
+<main>
+  <header class="stop intro" id="me" tabindex="-1"><div class="text">
+    <h1>{{ t.name }}</h1>
+    <p class="lede">{{ t.bio }}</p>
+    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+  </div></header>
+  <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="text">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
+    <p>{{ t.studio.about }} {{ cast_line }}</p>
+    <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p data-featured class="moves"><button type="button" data-light>Light it</button></p>{% endif %}
+  </div></section>
+  <section class="stop work" id="work" aria-labelledby="h-w"><div class="text"><h2 id="h-w">{{ t.job }}</h2></div></section>
+  <section class="stop talks" id="talks" aria-labelledby="h-t"><div class="text">
+    <h2 id="h-t">Talks</h2>
+    <p>{{ t.talking }}</p>
+    <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop writing" id="writing" aria-labelledby="h-b"><div class="text">
+    <h2 id="h-b">Writing</h2>
+    <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p><a href="/blog/">{{ t.say.posts }}</a></p>
+  </div></section>
+  <section class="stop links" id="links" aria-labelledby="h-l"><div class="text">
+    <h2 id="h-l">Elsewhere</h2>
+    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <p class="moves"><button type="button" data-all aria-pressed="false">Show what was rubbed out</button> <button type="button" data-keep>Keep the drawing</button></p>
+  </div></section>
+</main>
+<div class="tools moves" role="group" aria-label="What your pointer holds"><button type="button" data-tool="rub" aria-pressed="true">Rub</button><button type="button" data-tool="draw" aria-pressed="false">Draw</button><button type="button" data-tool="blue" aria-pressed="false">Blue</button></div>
+<script type="module" src="/looks/erased/main.js"></script>
+</body>
+</html>

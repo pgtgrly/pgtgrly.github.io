@@ -1,0 +1,24 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Atkinson Hyperlegible';
+src: url('/looks/workshop/type/atkinson-hyperlegible-400.woff2') format('woff2');
+font-weight: 400;
+font-style: normal;
+font-display: swap;
+}
+@font-face {
+font-family: 'Atkinson Hyperlegible';
+src: url('/looks/workshop/type/atkinson-hyperlegible-700.woff2') format('woff2');
+font-weight: 700;
+font-style: normal;
+font-display: swap;
+}
+
+@font-face {
+font-family: 'Keeper';
+src: url('/looks/workshop/type/keeper.woff2') format('woff2');
+font-weight: 400 700;
+font-style: normal;
+font-display: swap;
+}

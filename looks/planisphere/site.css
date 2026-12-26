@@ -1,0 +1,780 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--bg: #070b16;
+--ink: #ece4d2;
+--link: #f3cf8e;
+--tint: #131a2b;
+--line: #3c4258;
+--focus: #8fd6ff;
+--code-bg: #0f1526;
+--code-ink: #e9e2d0;
+--body: 'Cormorant Garamond', Georgia, serif;
+--head: var(--body);
+--head-w: 400;
+}
+.front {
+--strip: 3.5rem;
+background: var(--bg);
+overflow-x: clip;
+touch-action: pan-y;
+}
+.sky {
+position: fixed;
+inset: 0;
+width: 100vw;
+height: 100lvh;
+display: block;
+z-index: 0;
+touch-action: pan-y;
+opacity: 0;
+transition: opacity 1.2s;
+cursor: grab;
+}
+.front .sky {
+height: calc(100lvh - var(--strip));
+}
+.lit .sky {
+opacity: 1;
+}
+.turning,
+.turning * {
+cursor: grabbing !important;
+user-select: none;
+-webkit-user-select: none;
+}
+.front > :not(.sky, .skip) {
+position: relative;
+z-index: 1;
+}
+.front .top {
+position: absolute;
+inset: 0 0 auto;
+display: flex;
+justify-content: center;
+gap: 0.3rem 2.4rem;
+padding: 1.1rem var(--gutter);
+font-size: 1.05rem;
+}
+.front .top a {
+color: var(--ink);
+text-decoration: none;
+padding: 0.3rem 0;
+}
+.front .top a:hover {
+color: var(--link);
+}
+.act {
+height: 230svh;
+pointer-events: none;
+}
+.long {
+height: 420svh;
+}
+.last {
+height: 100svh;
+}
+
+.copy {
+--foot: calc(var(--strip) + 29svh);
+position: sticky;
+top: 0;
+height: 100svh;
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+align-items: flex-start;
+text-align: left;
+padding: 0 0 var(--foot);
+width: min(43vw, 44rem);
+margin-left: max(var(--gutter), 6vw);
+text-shadow:
+0 0 3px #03050a,
+0 0 14px #03050a;
+font-size: clamp(1.2rem, 0.56rem + 0.87vw, 1.9rem);
+line-height: 1.42;
+}
+header .copy {
+width: auto;
+margin-right: var(--gutter);
+--foot: calc(var(--strip) + 1.5rem);
+}
+.copy > * {
+pointer-events: auto;
+max-width: 24em;
+}
+.copy h2 {
+font-size: clamp(2.6rem, 4.5vw, 5rem);
+font-weight: 400;
+line-height: 1.03;
+letter-spacing: -0.01em;
+margin: 0 0 1.1rem;
+max-width: none;
+text-wrap: balance;
+}
+.copy h3 {
+font-size: clamp(1.75rem, 2.5vw, 2.6rem);
+font-weight: 400;
+line-height: 1.05;
+margin: 1.1rem 0 0.3rem;
+}
+.copy h2 a,
+.copy h3 a {
+color: var(--ink);
+text-decoration: none;
+}
+.copy h2 a:hover,
+.copy h3 a:hover {
+color: var(--link);
+}
+.copy p {
+margin: 0 0 0.5rem;
+text-wrap: pretty;
+}
+.lede {
+font-size: 1.7rem;
+line-height: 1.25;
+}
+header .lede {
+font-size: clamp(1.6rem, 2.6vw, 2.7rem);
+max-width: 17em;
+line-height: 1.16;
+text-wrap: balance;
+}
+.studio .copy {
+--foot: calc(var(--strip) + 24svh);
+width: min(48vw, 56rem);
+}
+.studio .copy h2 {
+font-size: clamp(2rem, calc(5.6vw - 0.9rem), 5.4rem);
+line-height: 1;
+letter-spacing: -0.018em;
+white-space: nowrap;
+}
+.long .copy h2 {
+font-size: clamp(3rem, 6vw, 6.6rem);
+font-variant-numeric: tabular-nums;
+}
+.last .copy h2 {
+font-size: clamp(3rem, 6vw, 6.6rem);
+}
+.last .copy {
+--foot: calc(var(--strip) + 20svh);
+}
+[data-land='basin'] .copy {
+--foot: calc(var(--strip) + 38svh);
+}
+.copy:has(ul) {
+--foot: calc(var(--strip) + 23svh);
+}
+.copy .aside {
+--aside-size: max(0.84em, 0.94rem);
+}
+.hands {
+color: #cbc7bb;
+font-style: italic;
+}
+.copy button {
+font: inherit;
+color: var(--link);
+background: none;
+border: 0;
+padding: 0.2rem;
+text-decoration: underline;
+cursor: pointer;
+text-shadow: inherit;
+}
+.copy ul {
+list-style: none;
+padding: 0;
+margin: 0 0 0.6rem;
+max-width: 38rem;
+}
+.copy li {
+padding: 0.24rem 0;
+line-height: 1.28;
+}
+.copy li a {
+text-underline-offset: 0.18em;
+}
+.copy li span {
+color: #cbc7bb;
+font-style: italic;
+margin-left: 0.3rem;
+white-space: nowrap;
+}
+.find a {
+font-size: 1.7rem;
+margin: 0 1.1rem 0 0;
+display: inline-block;
+}
+.copy .small {
+font-size: 0.82em;
+max-width: 37em;
+color: #d3d0ca;
+}
+.front h1 {
+font-weight: 400;
+position: absolute;
+top: 20svh;
+left: 0;
+right: 0;
+text-align: center;
+font-size: clamp(4rem, 15vw, 13rem);
+line-height: 0.95;
+letter-spacing: 0.01em;
+}
+.lit .front h1 {
+width: 1px;
+height: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+left: 50%;
+}
+
+.over .sky {
+cursor: pointer;
+}
+
+.front > .now {
+position: fixed;
+inset: auto 0 0;
+z-index: 2;
+height: var(--strip);
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 1.6rem;
+padding: 0 var(--gutter);
+background: #05080f;
+box-shadow: 0 -1px #ffffff1c;
+font-size: clamp(1rem, 0.7rem + 0.38vw, 1.3rem);
+line-height: 1.3;
+}
+.now p {
+margin: 0;
+color: #d9d2c1;
+text-wrap: balance;
+}
+.now label {
+flex: 0 0 min(24rem, 32vw);
+}
+.now input {
+appearance: none;
+-webkit-appearance: none;
+display: block;
+width: 100%;
+height: 2.4rem;
+margin: 0;
+background:
+repeating-linear-gradient(90deg, #8d8672 0 1px, transparent 1px calc((100% - 1px) / 24)) center /
+calc(100% - 14px) 7px no-repeat,
+linear-gradient(#8d8672, #8d8672) center calc(50% + 4px) / calc(100% - 14px) 1px no-repeat;
+cursor: ew-resize;
+border-radius: 0;
+}
+.now input::-webkit-slider-thumb {
+-webkit-appearance: none;
+width: 16px;
+height: 16px;
+border-radius: 50%;
+background: #fff3d2;
+box-shadow: 0 0 10px 2px #ffd9908c;
+}
+.now input::-moz-range-thumb {
+width: 16px;
+height: 16px;
+border: 0;
+border-radius: 50%;
+background: #fff3d2;
+box-shadow: 0 0 10px 2px #ffd9908c;
+}
+.now button {
+flex: none;
+padding: 0.35rem 0;
+border: 0;
+background: none;
+color: var(--link);
+font: inherit;
+text-decoration: underline;
+text-underline-offset: 0.2em;
+cursor: pointer;
+}
+html:not(.lit) .now {
+display: none;
+}
+@media (max-width: 46rem) {
+.front {
+--strip: 5.4rem;
+}
+.front .top {
+gap: 0.2rem 1.3rem;
+font-size: 0.98rem;
+white-space: nowrap;
+padding-top: 0.7rem;
+}
+.copy,
+.studio .copy,
+.last .copy,
+.copy:has(ul),
+[data-land='basin'] .copy {
+font-size: 1.06rem;
+line-height: 1.38;
+width: auto;
+margin-inline: var(--gutter);
+--foot: calc(var(--strip) + 31svh);
+}
+header .copy {
+margin-inline: var(--gutter);
+--foot: calc(var(--strip) + 32svh);
+}
+.lede {
+font-size: 1.32rem;
+}
+header .lede {
+font-size: 1.62rem;
+}
+.copy h2 {
+font-size: 2.2rem;
+margin-bottom: 0.6rem;
+}
+.studio .copy h2 {
+font-size: min(7.7vw, 4rem);
+margin-bottom: 0.4rem;
+}
+.studio .copy {
+--foot: calc(var(--strip) + 20svh);
+}
+.last .copy {
+--foot: calc(var(--strip) + 23svh);
+}
+.long .copy h2,
+.last .copy h2 {
+font-size: 3rem;
+}
+.copy h3 {
+margin-top: 0.6rem;
+}
+.copy p {
+margin-bottom: 0.35rem;
+}
+.find a {
+font-size: 1.45rem;
+}
+.copy li span,
+.js .copy li:nth-child(n + 4):not(:last-child),
+.copy ul + .hands {
+display: none;
+}
+.copy li {
+padding: 0.28rem 0;
+line-height: 1.25;
+}
+.front > .now {
+display: grid;
+grid-template-columns: 1fr auto;
+align-items: center;
+gap: 0 1.2rem;
+padding: 0.3rem var(--gutter) 0;
+font-size: 0.9rem;
+text-align: center;
+}
+.now p {
+grid-column: 1 / -1;
+min-height: 2.6em;
+display: grid;
+place-content: center;
+text-wrap: balance;
+}
+.now label {
+flex: none;
+}
+.now input {
+height: 2rem;
+}
+.copy .small {
+font-size: 0.92rem;
+}
+.front h1 {
+top: 24svh;
+font-size: 21vw;
+}
+}
+@media (max-width: 23rem) {
+.front > .now {
+font-size: 0.84rem;
+}
+}
+@media (max-width: 46rem) and (max-height: 44rem) {
+header .copy {
+--foot: calc(var(--strip) + 20svh);
+}
+header .lede {
+font-size: 1.4rem;
+}
+}
+@media (max-height: 40rem) {
+.copy {
+font-size: 1.05rem;
+}
+.lede {
+font-size: 1.25rem;
+}
+header .lede {
+font-size: 1.5rem;
+}
+.copy h2 {
+font-size: 2.2rem;
+margin-bottom: 0.6rem;
+}
+.copy,
+.studio .copy,
+.last .copy,
+.copy:has(ul),
+[data-land='basin'] .copy {
+--foot: calc(var(--strip) + 12svh);
+}
+}
+@media (max-height: 30rem) and (min-width: 34rem) {
+.copy,
+.studio .copy,
+.last .copy {
+font-size: 0.95rem;
+line-height: 1.3;
+width: min(50vw, 40rem);
+}
+.copy,
+.studio .copy,
+.last .copy,
+.copy:has(ul),
+[data-land='basin'] .copy {
+--foot: calc(var(--strip) + 0.7rem);
+}
+.copy p {
+margin-bottom: 0.3rem;
+}
+.copy h2 {
+font-size: 1.7rem;
+margin-bottom: 0.3rem;
+}
+.studio .copy h2 {
+font-size: 2.3rem;
+margin-bottom: 0.3rem;
+}
+.long .copy h2,
+.last .copy h2 {
+font-size: 2.2rem;
+}
+.copy h3 {
+margin-top: 0.4rem;
+}
+.lede {
+font-size: 1.1rem;
+}
+header .lede {
+font-size: 1.2rem;
+}
+.copy li {
+padding: 0.12rem 0;
+}
+.js .copy li:nth-child(n + 4):not(:last-child),
+.copy ul + .hands {
+display: none;
+}
+.find a {
+font-size: 1.2rem;
+}
+.copy .small {
+font-size: 0.85rem;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.sky {
+transition: none;
+}
+}
+
+html:not(.js) .sky {
+display: none;
+}
+html:not(.js) .act {
+height: auto;
+padding: 2.2rem 0;
+}
+html:not(.js) .copy {
+height: auto;
+width: auto;
+margin: 0 var(--gutter) !important;
+padding: 0;
+position: static;
+}
+html:not(.js) .copy > * {
+max-width: 40rem;
+}
+html:not(.js) .front .hands {
+display: none;
+}
+html:not(.js) h1 {
+position: static !important;
+}
+html:not(.js) .front {
+background:
+radial-gradient(circle at 43% 21%, #fff6e2a0 0.9px, transparent 1.8px),
+radial-gradient(circle at 85% 8%, #dbe6ffb0 0.9px, transparent 1.8px),
+radial-gradient(circle at 70% 14%, #fff6e2a0 0.9px, transparent 1.8px),
+radial-gradient(circle at 76% 9%, #ffd2a0a0 0.9px, transparent 1.8px),
+radial-gradient(circle at 29% 6%, #dbe6ffb0 0.9px, transparent 1.8px),
+radial-gradient(circle at 57% 55%, #dbe6ffb0 0.9px, transparent 1.8px),
+radial-gradient(circle at 32% 13%, #ffd2a0a0 0.9px, transparent 1.8px),
+radial-gradient(circle at 56% 9%, #ffd2a0a0 0.9px, transparent 1.8px),
+radial-gradient(circle at 17% 30%, #ffd2a0a0 0.9px, transparent 1.8px),
+radial-gradient(circle at 82% 76%, #dbe6ff80 0.6px, transparent 1.5px),
+radial-gradient(circle at 75% 76%, #fff6e280 0.6px, transparent 1.5px),
+radial-gradient(circle at 8% 30%, #dbe6ff80 0.6px, transparent 1.5px),
+radial-gradient(circle at 73% 19%, #fff6e280 0.6px, transparent 1.5px),
+radial-gradient(circle at 55% 20%, #dbe6ff80 0.6px, transparent 1.5px),
+radial-gradient(circle at 75% 41%, #dbe6ff80 0.6px, transparent 1.5px),
+radial-gradient(circle at 15% 76%, #dbe6ff80 0.6px, transparent 1.5px),
+radial-gradient(circle at 49% 14%, #dbe6ff 1.5px, transparent 2.4px),
+radial-gradient(circle at 74% 9%, #dbe6ff 1.5px, transparent 2.4px),
+radial-gradient(circle at 65% 89%, #ffd2a0 1.5px, transparent 2.4px), #060912;
+background-size:
+31rem 37rem,
+31rem 37rem,
+31rem 37rem,
+31rem 37rem,
+31rem 37rem,
+31rem 37rem,
+31rem 37rem,
+31rem 37rem,
+31rem 37rem,
+23rem 29rem,
+23rem 29rem,
+23rem 29rem,
+23rem 29rem,
+23rem 29rem,
+23rem 29rem,
+23rem 29rem,
+53rem 61rem,
+53rem 61rem,
+53rem 61rem,
+auto;
+}
+html:not(.js) .studio {
+background: url(/looks/studio-mark.svg) var(--gutter) 2.2rem / 9rem no-repeat;
+padding-top: 12.6rem;
+}
+@media (min-width: 46.01rem) {
+html:not(.js) .act {
+padding: 3.4rem 0;
+}
+html:not(.js) main section:nth-of-type(odd) .copy {
+margin-left: 50vw !important;
+}
+html:not(.js) main section:nth-of-type(even) .copy {
+margin-right: 50vw !important;
+}
+html:not(.js) .studio {
+background: url(/looks/studio-mark.svg) 76vw 50% / min(23rem, 28vw) no-repeat;
+background-position: calc(50vw + 6rem) 50%;
+}
+}
+html:not(.js) header.act {
+min-height: 92vh;
+display: grid;
+align-content: center;
+gap: 5vh;
+padding: 5rem 0 4rem;
+background:
+radial-gradient(circle at 38.6% 71.2%, #dbe6ff 3.5px, transparent 4.5px),
+radial-gradient(circle at 61.8% 59.8%, #dbe6ff 2.6px, transparent 3.6px),
+radial-gradient(circle at 24% 41.6%, #fff6e2 2.5px, transparent 3.5px),
+radial-gradient(circle at 51.2% 38.7%, #ffd2a0 2.4px, transparent 3.4px),
+radial-gradient(circle at 71.1% 26.4%, #ffd2a0 2.2px, transparent 3.2px),
+radial-gradient(circle at 25.6% 10.8%, #ffd2a0 2px, transparent 3px),
+radial-gradient(circle at 36.5% 87.8%, #dbe6ff 1.9px, transparent 2.9px),
+radial-gradient(circle at 28.9% 5.6%, #dbe6ff 1.8px, transparent 2.8px),
+radial-gradient(circle at 59.1% 40.1%, #dbe6ff 1.8px, transparent 2.8px),
+radial-gradient(circle at 57.8% 10.1%, #dbe6ff 1.8px, transparent 2.8px),
+radial-gradient(circle at 56.2% 50.3%, #dbe6ff 1.8px, transparent 2.8px),
+radial-gradient(circle at 55% 51.3%, #dbe6ff 1.8px, transparent 2.8px),
+radial-gradient(circle at 33.9% 84.3%, #fff6e2 1.7px, transparent 2.7px),
+radial-gradient(circle at 40.5% 26.6%, #dbe6ff 1.7px, transparent 2.7px),
+radial-gradient(circle at 44.4% 72.9%, #dbe6ff 1.6px, transparent 2.6px),
+radial-gradient(circle at 53.2% 61.7%, #dbe6ff 1.5px, transparent 2.5px),
+radial-gradient(circle at 57.3% 49.1%, #dbe6ff 1.4px, transparent 2.4px),
+radial-gradient(circle at 30.8% 88.3%, #dbe6ff 1.3px, transparent 2.3px),
+radial-gradient(circle at 96.6% 43.2%, #ffd2a0 1.3px, transparent 2.3px),
+radial-gradient(circle at 56.8% 72.7%, #dbe6ff 1.3px, transparent 2.3px),
+radial-gradient(circle at 54.4% 94.7%, #dbe6ff 1.2px, transparent 2.2px),
+radial-gradient(circle at 63.8% 3.9%, #ffd2a0 1.2px, transparent 2.2px),
+radial-gradient(circle at 56.4% 56.7%, #dbe6ff 1.2px, transparent 2.2px),
+radial-gradient(circle at 63.6% 55.6%, #dbe6ff 1.2px, transparent 2.2px),
+radial-gradient(circle at 57.8% 76.7%, #fff6e2 1.2px, transparent 2.2px),
+radial-gradient(circle at 19.5% 81.5%, #fff6e2 1.2px, transparent 2.2px),
+radial-gradient(circle at 78% 5.6%, #dbe6ff 1.2px, transparent 2.2px),
+radial-gradient(circle at 81.8% 16.2%, #dbe6ff 1.1px, transparent 2.1px),
+radial-gradient(circle at 44.4% 18.3%, #ffd2a0 1.1px, transparent 2.1px),
+radial-gradient(circle at 27.3% 37.5%, #dbe6ff 1.1px, transparent 2.1px),
+radial-gradient(circle at 81.1% 66.9%, #ffd2a0 1.1px, transparent 2px),
+radial-gradient(circle at 55.5% 20.1%, #dbe6ff 1.1px, transparent 2px),
+radial-gradient(circle at 45.4% 89.3%, #dbe6ff 1.1px, transparent 2px),
+radial-gradient(circle at 34.9% 80.9%, #dbe6ff 1.1px, transparent 2px),
+radial-gradient(circle at 39.5% 14.7%, #ffd2a0 1px, transparent 2px),
+radial-gradient(circle at 4.2% 40.7%, #ffd2a0 1px, transparent 2px),
+radial-gradient(circle at 51.9% 97%, #ffd2a0 1px, transparent 2px),
+radial-gradient(circle at 6.5% 2.3%, #ffd2a0 1px, transparent 2px),
+radial-gradient(circle at 68.3% 39.3%, #fff6e2 0.9px, transparent 1.9px),
+radial-gradient(circle at 63.3% 78.9%, #ffd2a0 0.9px, transparent 1.9px),
+radial-gradient(circle at 61.8% 70.6%, #dbe6ff 0.9px, transparent 1.9px),
+radial-gradient(circle at 46.4% 18.3%, #ffd2a0 0.9px, transparent 1.9px),
+radial-gradient(circle at 24% 82.2%, #ffd2a0 0.9px, transparent 1.9px),
+radial-gradient(circle at 59.3% 51.9%, #dbe6ff 0.8px, transparent 1.8px),
+radial-gradient(circle at 38.4% 31.3%, #fff6e2 0.8px, transparent 1.8px),
+radial-gradient(circle at 6.5% 40.1%, #fff6e2 0.8px, transparent 1.8px),
+radial-gradient(circle at 56.4% 35.3%, #dbe6ff 0.8px, transparent 1.8px),
+radial-gradient(circle at 73.1% 27.3%, #dbe6ff 0.8px, transparent 1.8px),
+radial-gradient(circle at 80.6% 31.8%, #dbe6ff 0.8px, transparent 1.8px),
+radial-gradient(circle at 35.7% 86.4%, #ffd2a0 0.8px, transparent 1.8px),
+radial-gradient(circle at 39% 92.6%, #dbe6ff 0.8px, transparent 1.8px),
+radial-gradient(circle at 30.5% 19%, #fff6e2 0.8px, transparent 1.8px),
+radial-gradient(circle at 85.4% 61.9%, #fff6e2 0.8px, transparent 1.8px),
+radial-gradient(circle at 72.7% 22.8%, #ffd2a0 0.8px, transparent 1.8px),
+radial-gradient(circle at 14.6% 36.3%, #ffd2a0 0.8px, transparent 1.8px),
+radial-gradient(circle at 72.3% 94.3%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 53.3% 68.7%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 25% 15.8%, #fff6e2 0.7px, transparent 1.7px),
+radial-gradient(circle at 30.4% 26.4%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 61.1% 57.9%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 53.8% 79%, #fff6e2 0.7px, transparent 1.7px),
+radial-gradient(circle at 38.5% 2.9%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 94.3% 11.9%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 90.2% 36.5%, #fff6e2 0.7px, transparent 1.7px),
+radial-gradient(circle at 81.4% 16.2%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 75.3% 27.6%, #ffd2a0 0.7px, transparent 1.7px),
+radial-gradient(circle at 68% 41.1%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 14.1% 93.5%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 89.1% 78.1%, #ffd2a0 0.7px, transparent 1.7px),
+radial-gradient(circle at 67.3% 45.4%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 50.9% 67.8%, #fff6e2 0.7px, transparent 1.7px),
+radial-gradient(circle at 88.1% 61.5%, #fff6e2 0.7px, transparent 1.7px),
+radial-gradient(circle at 82.4% 16.2%, #dbe6ff 0.7px, transparent 1.7px),
+radial-gradient(circle at 89.5% 35.5%, #dbe6ff 0.7px, transparent 1.7px),
+linear-gradient(115deg, transparent 38%, #7d8db02e 47%, #aab4cc3d 52%, #7d8db02a 58%, transparent 68%),
+linear-gradient(#070b16, #0c1a26 82%, #171a1f);
+}
+html:not(.js) h1 {
+font-size: clamp(4rem, 17vw, 14rem) !important;
+}
+.inner {
+--band: clamp(17rem, 58vh, 36rem);
+background: var(--bg);
+}
+.inner.post {
+--band: clamp(17rem, 54vh, 32rem);
+}
+.inner.lost {
+--band: 100vh;
+}
+.inner .sky {
+position: absolute;
+inset: 0 0 auto;
+width: 100%;
+height: var(--band);
+cursor: auto;
+}
+.inner .mast {
+position: relative;
+z-index: 1;
+display: grid;
+min-height: var(--band);
+text-shadow:
+0 0 3px #060912,
+0 0 16px #060912;
+background: linear-gradient(#070b16d9, #070b1600 7rem);
+}
+html:not(.js) .inner .mast {
+min-height: 0;
+}
+.inner .nav {
+align-self: start;
+justify-content: center;
+gap: 0.3rem 2rem;
+}
+.inner .nav .me {
+margin: 0;
+}
+.inner .nav a {
+color: var(--ink);
+}
+.inner .mast-in {
+align-self: center;
+text-align: center;
+margin-inline: auto;
+padding-bottom: 5rem;
+max-width: 52rem;
+}
+.inner h1 {
+font-size: clamp(2.3rem, 5.4vw, 4.6rem);
+line-height: 1.06;
+letter-spacing: 0;
+text-wrap: balance;
+}
+.inner .mast-in p {
+margin-inline: auto;
+text-wrap: balance;
+}
+.inner.post .mast-in {
+padding-bottom: 8rem;
+}
+.inner .sheet {
+max-width: 44rem;
+margin-inline: auto;
+}
+.inner .posts li + li {
+border-top: 1px solid var(--line);
+}
+.prose pre {
+border-radius: 0;
+}
+
+
+@media (max-width: 26.5rem) {
+.front .top {
+justify-content: space-between;
+font-size: min(0.94rem, 3.7vw);
+column-gap: min(1rem, 2.6vw);
+}
+}
+
+
+:root {
+--exits-top: 11px;
+--exits-side: calc(100vw - 208px);
+--exits-ink: rgb(255, 250, 240);
+}
+@media (max-width: 64rem) {
+:root {
+--exits-top: 39px;
+--exits-side: 223px;
+}
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 40px;
+--exits-side: 16px;
+}
+}
+@media (max-width: 23.4rem) {
+:root {
+--exits-top: 38px;
+--exits-side: 16px;
+}
+}
+@media (min-width: 1062px) {
+:root {
+--exits-top: 12px;
+--exits-side: 16px;
+}
+}

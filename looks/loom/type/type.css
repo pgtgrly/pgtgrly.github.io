@@ -1,0 +1,26 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Hind';
+src: url('/looks/loom/type/hind-400.woff2') format('woff2');
+font-weight: 400;
+font-style: normal;
+font-display: swap;
+size-adjust: 95%;
+}
+@font-face {
+font-family: 'Hind';
+src: url('/looks/loom/type/hind-700.woff2') format('woff2');
+font-weight: 700;
+font-style: normal;
+font-display: swap;
+size-adjust: 95%;
+}
+@font-face {
+font-family: 'Rozha One';
+src: url('/looks/loom/type/rozha-one-400.woff2') format('woff2');
+font-weight: 100 900;
+font-style: normal;
+font-display: swap;
+size-adjust: 105%;
+}

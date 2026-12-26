@@ -6,25 +6,28 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}
-</head>
-<body>
-<div class="wrap">
-  <nav class="bar" aria-label="Site"><a class="me" href="/">Pranav Garg</a><a href="/blog/">Blog</a><a href="/files/resume.pdf">Résumé</a></nav>
-  <article>
-    <header class="post-head">
-      <h1>{{ page.title }}</h1>
-      <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>{% if page.tags.size > 0 %}<span class="sep">·</span>{{ page.tags | join: ", " }}{% endif %}</p>
-      {% if page.origin_name %}<p class="origin">First published on my old blog, {{ page.origin_name }}.</p>{% endif %}
-    </header>
-    <div class="prose">
+{% include post-data.html %}</head>
+<body class="inner post">
+<a class="skip" href="#text">Skip to the post</a>
+<script>putLook(0)</script>
+<header class="mast">
+  {% include inner-nav.html %}
+  <div class="mast-in">
+    <h1 data-title>{{ page.title }}</h1>
+    <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>, by {{ site.data.site.name }}{% if page.tags.size > 0 %}. {{ page.tags | join: ", " }}.{% endif %}{% if page.origin_name %} First published on my old blog, {{ page.origin_name }}.{% endif %}</p>
+  </div>
+</header>
+<main class="sheet" id="text">
+  <article class="prose">
 {{ content }}
-    </div>
   </article>
   <footer class="foot">
     {% if page.previous %}<a href="{{ page.previous.url }}">Older: {{ page.previous.title }}</a>{% endif %}
     {% if page.next %}<a href="{{ page.next.url }}">Newer: {{ page.next.title }}</a>{% endif %}
     <a href="/blog/">All posts</a>
+    {% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
   </footer>
-</div>
+</main>
+<script>putLook(1)</script>
 </body>
 </html>

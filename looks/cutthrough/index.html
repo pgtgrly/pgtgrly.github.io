@@ -1,0 +1,70 @@
+---
+layout: null
+sitemap: false
+look: {"name": "cutthrough", "title": "Cutthrough", "says": "Flat coloured paper with shapes cut out of it, and a whole place behind every shape. The dog is a field of poppies. The teapot is a storm at sea.", "theme_color": "#f4ede1", "og_alt": "Cream paper with the letters of Pranav Garg cut out of it. Through the letters you see one mountain valley at first light. A robot dog walks past, and it is a hole on to a field of poppies.", "pair": 22, "apps": "wipe", "music": "alone", "type": ["jost.woff2"]}
+---
+{%- include content.html -%}{% assign t = site.data.site %}<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#me">Skip to the words</a>
+{% include exits.html %}
+<canvas class="view" aria-hidden="true"></canvas>
+<main>
+  <header class="stop intro" id="me" tabindex="-1">
+    <h1>{{ t.name }}</h1>
+    <div class="spot" data-spot="name" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="lede">{{ t.bio }}</p>
+      <div><nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+      <p class="moves"><button type="button" data-through aria-pressed="false">Put your head through</button></p></div>
+    </div>
+  </header>
+  <section class="stop studio" id="studio" aria-labelledby="h-s">
+    <div class="copy" data-card>
+      <h2 id="h-s">{{ t.studio.name }}</h2>
+      <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+    </div>
+    <div class="spot" data-spot="bomb" aria-hidden="true"></div>
+    <div class="spot" data-spot="tiles" aria-hidden="true"></div>
+    <p class="moves light" data-card><button type="button" data-light>Light it</button></p>
+  </section>
+  <section class="stop work" id="work" aria-labelledby="h-w">
+    <div class="copy"><h2 id="h-w">{{ t.job }}</h2></div>
+    <div class="spot" data-spot="coat" aria-hidden="true"></div>
+  </section>
+  <section class="stop talks" id="talks" aria-labelledby="h-t">
+    <div class="copy"><h2 id="h-t">Talks</h2><p>{{ t.talking }}</p></div>
+    <ul class="three">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+    <div class="spot" data-spot="heads" aria-hidden="true"></div>
+    <p class="moves"><button type="button" data-together aria-pressed="false">Put their heads together</button></p>
+  </section>
+  <section class="stop writing" id="writing" aria-labelledby="h-b">
+    <div class="copy">
+      <h2 id="h-b">Writing</h2>
+      <ul class="mine">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <p class="all"><a href="/blog/">{{ t.say.posts }}</a></p>
+      <p class="moves"><button type="button" data-pour>Pour</button></p>
+    </div>
+    <div class="spot" data-spot="tea" aria-hidden="true"></div>
+  </section>
+  <section class="stop links" id="links" aria-labelledby="h-l">
+    <div class="copy">
+      <h2 id="h-l">Elsewhere</h2>
+      <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+      <p class="moves"><button type="button" data-door aria-pressed="false">Open the door</button></p>
+    </div>
+    <div class="spot" data-spot="door" aria-hidden="true"></div>
+  </section>
+</main>
+<script type="module" src="/looks/cutthrough/main.js"></script>
+</body>
+</html>

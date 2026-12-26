@@ -1,0 +1,26 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Cardo';
+src: url('/looks/varnish/type/cardo-400.woff2') format('woff2');
+font-weight: 400;
+font-style: normal;
+font-display: swap;
+size-adjust: 110%;
+}
+@font-face {
+font-family: 'Cardo';
+src: url('/looks/varnish/type/cardo-700.woff2') format('woff2');
+font-weight: 700;
+font-style: normal;
+font-display: swap;
+size-adjust: 110%;
+}
+@font-face {
+font-family: 'Cardo';
+src: url('/looks/varnish/type/cardo-400-italic.woff2') format('woff2');
+font-weight: 400;
+font-style: italic;
+font-display: swap;
+size-adjust: 110%;
+}

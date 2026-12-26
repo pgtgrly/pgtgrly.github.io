@@ -1,0 +1,57 @@
+---
+layout: null
+sitemap: false
+look: {"name": "backstage", "title": "Backstage", "says": "A plain white page that is really a stage flat, held up by wooden stagehands.", "theme_color": "#ffffff", "og_alt": "A plain white web page with Pranav Garg on it, standing ajar like a door. Behind it are plywood, ropes and a crew of small wooden stagehands holding the letters up.", "pair": 9, "apps": "drop", "music": "along", "type": ["inter-tight.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/backstage/start.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#studio">Skip to the words</a>
+{% include exits.html %}
+<div class="set" aria-hidden="true"><canvas></canvas></div>
+<header class="face hero" data-act="hero">
+  <div class="card page">
+    <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+    <div class="say"><p class="bio">{{ t.bio }}</p></div>
+    <h1 class="name">{% assign w = t.name | split: " " %}{% for x in w %}<span>{{ x }}</span>{% unless forloop.last %}{{ " " }}{% endunless %}{% endfor %}</h1>
+  </div>
+</header>
+<main>
+  <section class="face studio" id="studio" data-act="studio" aria-labelledby="h-studio">
+    <div class="card flat"><h2 id="h-studio">{{ t.studio.name | replace: "CronJob ", "CronJob<br>" }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    {% if game %}<div class="card pop">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% else %}<div class="card pop bare" aria-hidden="true"></div>{% endif %}
+  </section>
+  <section class="face talks" id="talks" data-act="talks" aria-labelledby="h-talks">
+    <div class="card job"><h2 id="h-talks">{{ t.job }}</h2><p>{{ t.talking }}</p></div>
+    {% for k in talks %}<article class="card sign"><h3><a href="{{ k.link }}">{{ k.short }}</a></h3><p>{{ k.event }}, {{ k.place }}</p></article>{% endfor %}
+  </section>
+  <section class="face writing" id="writing" data-act="writing" aria-labelledby="h-writing">
+    <div class="card head"><h2 id="h-writing">Writing</h2><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
+    <ol class="posts">{% for q in site.posts limit: 4 %}<li class="card plank"><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol>
+  </section>
+  <section class="face end" id="find" data-act="end" aria-labelledby="h-find">
+    <div class="card head"><h2 id="h-find">Find me</h2><p class="outs">{% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
+    <ul class="ways">{% for l in t.links %}<li class="card held"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="card held"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li class="card held"><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+  </section>
+</main>
+<div class="tips" role="group" aria-label="The stage">
+  <p class="tip" data-at="0"><button type="button" data-do="turn">Turn the page round</button></p>
+  <p class="tip" data-at="1"><button type="button" data-do="tug">Tug a rope</button><button type="button" data-do="front">Back to the front</button></p>
+  <p class="tip" data-at="2"><button type="button" data-do="fuse">Light the fuse</button></p>
+  <p class="tip" data-at="3"><button type="button" data-do="drop">Let one go</button></p>
+  <p class="tip" data-at="4"><button type="button" data-do="wobble">Give it a nudge</button></p>
+  <p class="tip" data-at="5"><button type="button" data-do="bow">Again</button></p>
+  <button type="button" class="hush" data-sound aria-pressed="false">Sound on</button>
+</div>
+<script type="module" src="/looks/backstage/start.js"></script>
+</body>
+</html>

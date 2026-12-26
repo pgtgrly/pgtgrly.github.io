@@ -1,0 +1,200 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+import{at,box,can,join,mesh,paint,painted,ring}from'/looks/kit/geo.js';
+import{BRAND}from'/looks/kit/studio.js';
+import{BACK}from'../run/lay.js';
+import{BRASS,ICE,NAVY}from'../shared.js';
+import{frameOf}from'./camera.js';
+
+
+const PLATE={
+cream:['#efe6d0','#b8372a'],
+orange:[BRAND.orange,BRAND.ink],
+ice:[ICE,NAVY],
+black:['#14181b','#d9a441'],
+};
+const brass=(g)=>paint(g,...BRASS);
+const corners=[
+[-1,-1],
+[1,-1],
+[-1,1],
+[1,1],
+];
+
+function enamel([face,edge],W,H){
+const lie=Math.PI/2;
+return join([
+at(paint(box(W+0.5,H+0.5,0.16,0.07),edge,0.3),0,0,-0.04),
+paint(at(box(W+0.22,H+0.22,0.16,0.07),0,0,0.02),face,0.34),
+...corners.map(([a,b])=>
+at(brass(can(0.13,0.15,0.1,14)),a*(W/2-0.12),b*(H/2-0.12),0.12,lie),
+),
+]);
+}
+
+const pins=(W,H)=>
+join(
+corners.map(([a,b])=>
+at(brass(can(0.09,0.09,1.4,8)),a*(W/2-0.3),b*(H/2-0.3),-0.75,Math.PI/2),
+),
+);
+const chains=(W,H)=>
+join(
+[-1,1].flatMap((side)=>
+Array.from({length:5},(_,i)=>
+at(
+brass(ring(0.13,0.035,16,6)),
+side*W*0.36,
+H/2+0.14+i*0.17,
+0.05,
+0,
+((i%2)*Math.PI)/2,
+),
+),
+),
+);
+
+
+function place(w,s,f,z){
+const{M}=w,
+c=M.C[s.k],
+{k,spot}=s;
+if(spot?.startsWith('bar')){
+const b=M.bars[+spot.slice(3)],
+front=0.2+b.d/2;
+const scale=Math.min(
+(b.w-(M.narrow?2.4:3))/Math.max(1,s.el.offsetWidth),
+(b.h-0.2)/Math.max(1,s.el.offsetHeight),
+1/f.ppu(front),
+);
+return{x:b.x,y:b.y,z:front+0.02,scale};
+}
+if(!k)
+return f.tall
+?{x:0,y:M.bottom-3.2,z,ay:-0.5}
+:{x:M.left+0.4,y:M.bottom+M.H-0.2,z,ax:0.5,ay:-0.5};
+if(f.tall){
+
+if(k===4)return{x:1,y:M.bars[0].y+M.bars[0].h/2+1.2,z,ay:0.5};
+const down=[0,8.2,7.6,7.4,0,7.4][k];
+return{x:k===2?0.55:0,y:c[1]-down,z,ay:-0.5};
+}
+const side=c[0]>0?-1:1;
+if(k===2)return{x:side*7.1,y:c[1]+6.9,z,ay:-0.5};
+return{x:side*(k===4?8.2:7.1),y:c[1]+(k===4?3.6:0),z};
+}
+
+export function signs(w){
+const coat=painted({coat:1}),
+list=[...document.querySelectorAll('.sign')].map((el)=>({
+el,
+k:+el.dataset.at,
+kind:el.dataset.plate,
+spot:el.dataset.spot,
+box:[],
+tilt:0,
+group:new T.Group(),
+})),
+keys=document.querySelector('.keys');
+for(const s of list){
+if(s.kind==='none')continue;
+w.boxes.push(s.box);
+w.scene.add(s.group);
+}
+
+const build=(s,up)=>{
+const{W,H,group}=s;
+for(const old of group.children)old.geometry.dispose();
+group.clear();
+s.plate=mesh(enamel(PLATE[s.kind],W,H),coat);
+group.add(s.plate,mesh(up?chains(W,H):pins(W,H),coat));
+group.position.set(s.x,s.y,s.z-0.1);
+const[a,b]=[W/2+0.3,H/2+0.3];
+s.box.splice(0,6,s.x-a,s.y-b,s.z-0.3,s.x+a,s.y+b,s.z+0.08);
+};
+
+const fit=()=>{
+const over=(w.over=[]);
+list.forEach((s,i)=>{
+const f=frameOf(w,s.k),
+p=place(w,s,f,BACK-0.75),
+up=s.spot==='hung'?list[i-1]:null;
+s.off=false;
+s.el.style.transform='none';
+s.w=s.el.offsetWidth;
+s.h=s.el.offsetHeight;
+s.s=p.scale||1/f.ppu(p.z);
+s.W=s.w*s.s;
+s.H=s.h*s.s;
+if(up)p.y=up.y-up.H/2-(f.tall?0.75:1.05);
+s.x=p.x+(p.ax??0)*s.W;
+s.y=p.y+(p.ay??0)*s.H;
+s.z=p.z;
+if(s.kind!=='none')build(s,up);
+const free=(w.H-(keys?innerHeight-keys.getBoundingClientRect().top:0))/f.ppu(p.z),
+foot=f.y+w.H/f.ppu(p.z)/2-(s.y-s.H/2-0.35);
+over[s.k]=Math.max(over[s.k]??0,foot-free,0);
+});
+};
+fit();
+
+
+let size='';
+const clip=new T.Matrix4();
+const lay=(s)=>{
+const e=clip.elements,
+k=s.s,
+up=s.y+s.H/2,
+c=Math.cos(s.tilt)*k,
+n=Math.sin(s.tilt)*k,
+row=(i)=>[
+e[i]*k,
+e[i+8]*n-e[i+4]*c,
+e[i]*(s.x-s.W/2)+e[i+4]*up+e[i+8]*s.z+e[i+12],
+],
+[r0,r1,r3]=[row(0),row(1),row(3)],
+rx=r3.map((v,i)=>((r0[i]+v)*w.W)/2),
+ry=r3.map((v,i)=>((v-r1[i])*w.H)/2),
+d=r3[2],
+top=ry[2]/d,
+foot=(ry[2]+ry[1]*s.h)/(d+r3[1]*s.h);
+if(d<0.5||top>w.H*1.4||foot<-w.H*0.4){
+if(!s.off)s.el.style.transform='translate(-200vw,0)';
+s.off=true;
+return;
+}
+s.off=false;
+const f=(v)=>+(v/d).toFixed(7);
+s.el.style.transform=`matrix3d(${f(rx[0])},${f(ry[0])},0,${f(r3[0])},${f(rx[1])},${f(ry[1])},0,${f(r3[1])},0,0,1,0,${f(rx[2])},${f(ry[2])},0,1)`;
+};
+
+const swing=(s,dt)=>{
+if(!s.want&&!s.tilt)return;
+s.v=(s.v??0)+((s.want-s.tilt)*(s.want?260:120)-s.v*(s.want?26:8))*dt;
+s.tilt+=s.v*dt;
+if(!s.want&&Math.abs(s.tilt)+Math.abs(s.v)<0.004)s.tilt=s.v=0;
+const h=s.H/2;
+s.plate.rotation.x=-s.tilt;
+s.plate.position.set(0,h-Math.cos(s.tilt)*h,Math.sin(s.tilt)*h);
+};
+w.flip=(el,want,ms=0)=>{
+const s=list.find((q)=>q.el===el);
+if(s)s.want=want;
+return new Promise((done)=>setTimeout(done,ms));
+};
+w.pre.push((dt=0)=>{
+const{cam}=w;
+cam.clearViewOffset();
+cam.updateMatrixWorld();
+if(size!==`${w.W} ${w.H}`){
+size=`${w.W} ${w.H}`;
+fit();
+}
+clip.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+for(const s of list){
+swing(s,Math.min(dt,0.03));
+lay(s);
+}
+});
+}

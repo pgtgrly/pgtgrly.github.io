@@ -1,0 +1,64 @@
+---
+layout: null
+sitemap: false
+look: {"name": "morphogen", "title": "Animal skins", "says": "A leopard, a chameleon, a pufferfish, a zebra and a snake whose patterns really grow.", "theme_color": "#ff4a87", "og_alt": "A leopard lying along the edge of a bright pink page, looking at you. The name Pranav Garg has grown in the spots on its side.", "pair": 49, "apps": "dots", "type": ["rubik.woff2"], "modules": ["main", "set", "page", "layout", "cast", "places", "burst", "pointing", "studio", "knob", "chips", "noises", "tune", "coat", "dial", "brand", "sdf", "forms/index", "forms/leopard", "forms/zebra", "forms/puffer", "forms/box", "forms/chameleon", "forms/python", "forms/crew", "forms/flounder", "animals/parts", "animals/touch", "animals/leopard", "animals/zebra", "animals/puffer", "animals/boxfish", "animals/chameleon", "animals/python", "animals/crew", "animals/flounder", "words", "apps", "marks", "changes", "sound/sound", "sound/voices", "sound/score", "sound/theory", "kit/three.min", "kit/shape"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}{%- assign s = t.studio -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/morphogen/{% endif %}{{ n }}.js">
+{% endfor %}</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the work</a>
+{% include exits.html %}
+<div class="rail" aria-hidden="true"><canvas class="set"></canvas></div>
+<header class="wall pink" data-cast="leopard">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+  <h1>{{ t.name }}</h1>
+  <p class="bio">{{ t.bio }}</p>
+  <p class="how aside">Stroke the leopard. Its spots come off and grow back.</p>
+</header>
+<main id="work">
+<section class="wall green" data-cast="chameleon" data-wall="#00c296" aria-labelledby="h-work">
+  <h2 id="h-work">{{ site.data.site.project }}</h2>
+  <div class="copy">
+    <p>{{ site.data.site.job }} {{ site.data.site.talking }}</p>
+    <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+    <p class="chips aside" role="group" aria-label="Paint the wall"><span class="moves">Paint the wall and wait:</span> <button type="button" data-wall="#00c296" aria-pressed="true">Green</button><button type="button" data-wall="#ff8d76" aria-pressed="false">Coral</button><button type="button" data-wall="#62bdff" aria-pressed="false">Sky</button><button type="button" data-wall="#c3dc1c" aria-pressed="false">Lime</button><button type="button" data-wall="#ff9ccb" aria-pressed="false">Rose</button></p>
+  </div>
+</section>
+<section class="wall orange" data-cast="puffer" id="studio" aria-labelledby="h-studio">
+  <h2 id="h-studio"><span class="vh">{{ s.name }}</span><span class="cut" aria-hidden="true">{{ s.name | replace: "Cron", "<br>Cron" | replace: " ", "<br>" }}</span></h2>
+  <div class="copy">
+    <p class="lede">{{ s.line | join: "<br>" }}</p>
+    <p>{{ s.about }} {{ cast_line }}</p>
+    <p class="go"><button class="fuse moves" type="button"{% if game %} data-featured{% endif %}>Light the fuse</button> <a href="{{ s.url }}">{{ site.data.site.say.studio }}</a></p>
+    <p class="after aside look moves" role="status"></p>
+  </div>
+  <div class="pool" data-cast="boxfish flounder botch fetch">
+    {% if game_later %}{% assign spelt = game_later | split: "" %}<p class="five" aria-hidden="true">{% for c in spelt %}<b>{{ c }}</b>{% endfor %}</p>{% endif %}
+    {% if game %}<div class="copy">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="lede">{{ game_line }}</p>
+      <p>{{ game.text }} {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+  </div>
+</section>
+<section class="wall yellow" data-cast="zebra" aria-labelledby="h-blog">
+  <h2 id="h-blog">{{ site.data.site.say.blog }}</h2>
+  <div class="copy">
+    <ul class="list says">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p class="go"><a href="/blog/">{{ site.data.site.say.posts }}</a></p>
+  </div>
+</section>
+</main>
+<footer class="wall blue" data-cast="python">
+  <h2>Find me</h2>
+  <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="/blog/">{{ site.data.site.say.blog }}</a></p>
+</footer>
+<div class="dial"><div class="knob" aria-hidden="true"><canvas width="150" height="150"></canvas><i></i></div><label for="dial">Grow <output for="dial">spots</output></label><input id="dial" type="range" min="0" max="100" value="12" aria-label="Pattern: spots, stripes or maze"><button class="wash" type="button">Wash it off</button></div>
+<script type="module" src="/looks/morphogen/main.js"></script>
+</body>
+</html>

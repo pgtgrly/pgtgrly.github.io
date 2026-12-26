@@ -1,0 +1,164 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{state}from'./state.js';
+import{pieces,gather}from'./crowd.js';
+import{root,canvas,band,q,still,fixed,sky,show,words}from'./page.js';
+import{fit}from'./plan.js';
+import{step,where}from'./walk.js';
+import{tick}from'./moment.js';
+import{run,still0}from'./stills.js';
+import{tap,point}from'./hands.js';
+import{apps}from'/looks/apps.js';
+
+show.band=band;
+
+const skyWord=(a)=>{
+const end=a.textContent.replace(/[’']/g,'').split(':').at(-1),
+all=end.split(/[^A-Za-z0-9]+/).filter((w)=>w.length>2&&w.length<13),
+names=all.slice(1).filter((w)=>/^[A-Z]/.test(w));
+return((names.length?names:all).sort((p,q)=>q.length-p.length)[0]||'NEW').toUpperCase();
+};
+show.titles=[...document.querySelectorAll('[data-title]')].map(skyWord);
+show.talks=[...document.querySelectorAll('[data-talk]')].map(skyWord);
+
+apps.on(({app})=>{
+if(band)return;
+if(still){
+show.clear();
+show.shown=app;
+return still0(where());
+}
+show.turnTo(app);
+});
+let last=0,
+slow=0;
+document.addEventListener('pointerover',point);
+document.addEventListener('focusin',(e)=>{
+const i=words.findIndex((s)=>s.contains(e.target));
+if(i<0)return;
+if(i!==Math.round(where())){
+scrollTo({top:i*step(),behavior:'instant'});
+return;
+}
+if(e.target.matches(':focus-visible'))point(e);
+});
+
+const adapt=(raw)=>{
+if(raw>1.5||document.hidden)return;
+raw=Math.min(raw,0.5);
+slow=raw>1/38?slow+raw:Math.max(0,slow-raw*0.5);
+if(slow>1.4&&sky.scale>0.5){
+slow=-1;
+sky.scale=Math.max(0.5,sky.scale*0.82);
+show.drip*=0.75;
+show.mult=Math.max(0.45,show.mult*0.88);
+fit();
+}
+};
+const frame=(now)=>{
+const raw=Math.max(0.001,(now-last)/1000);
+last=now;
+if(!(band&&scrollY>state.H+40)){
+const n=raw>0.07&&raw<1.5?Math.min(3,Math.round(raw/0.05)):1;
+for(let i=0;i<n-1;i++){
+show.step(0.05);
+state.clock+=0.05;
+}
+adapt(raw);
+tick(Math.min(0.05,raw));
+}
+requestAnimationFrame(frame);
+};
+fit();
+const wake=()=>root.classList.add('lit','ready');
+if(state.pin!=null){
+still0(state.pin,q.has('at')?+q.get('at'):null);
+wake();
+document.title+=' ready';
+window.photograph=(v,warm,secs)=>{
+state.pin=v;
+still0(v,secs??(warm>100?warm/20:null));
+return[Math.round(sky.tris),sky.calls];
+};
+}else if(still){
+still0(where());
+wake();
+let was=state.cur;
+addEventListener(
+'scroll',
+()=>{
+cancelAnimationFrame(state.queued);
+state.queued=requestAnimationFrame(()=>{
+const i=Math.round(where());
+if(i!==was){
+was=i;
+still0(i);
+}
+});
+},
+{passive:true},
+);
+}else{
+state.shown=where();
+for(let i=0;i<23;i++)tick(0.05,true);
+tick(0.016);
+wake();
+last=performance.now();
+requestAnimationFrame(frame);
+}
+
+if(!band){
+const{out}=gather();
+if(state.pin!=null){
+const more=()=>{
+if(sky.met)return;
+for(const m of pieces())sky.folk(m,out);
+sky.folk(null);
+};
+const p=window.photograph;
+window.photograph=(v,...a)=>{
+if(v>4)more();
+return p(v,...a);
+};
+if(state.pin>4){
+more();
+still0(state.pin,q.has('at')?+q.get('at'):null);
+}
+}else
+setTimeout(
+()=>{
+try{
+const w=new Worker(new URL('./people.js',import.meta.url),{type:'module'});
+w.onmessage=(e)=>{
+sky.folk(e.data,out);
+if(e.data)return;
+w.terminate();
+if(still&&state.shown>4)still0(state.shown);
+};
+w.onerror=()=>w.terminate();
+}catch{
+
+}
+},
+where()>3?0:2500,
+);
+}
+window.world={run,show,sky,tap,still0,tick};
+addEventListener('resize',()=>{
+if(!canvas.clientWidth)return;
+const w0=state.W,
+h0=state.H;
+fit();
+if(fixed)still0(state.shown);
+else{
+if(show.cue===0&&(w0!==state.W||Math.abs(h0-state.H)>120)){
+show.out();
+show.live=show.live.filter((s)=>s.tag!=='name');
+show.lances();
+}
+tick(0.001);
+}
+});
+document.addEventListener('visibilitychange',()=>{
+last=performance.now();
+});

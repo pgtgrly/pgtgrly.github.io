@@ -1,0 +1,28 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+export const state={
+grain:null,
+T:{},
+w:0,
+h:0,
+scale:null,
+t:0,
+scroll0:0,
+hi:null,
+rest:0,
+calm:0,
+plan:null,
+cold:null,
+tex:'tex',
+live:0,
+fidget:0,
+fresh:true,
+pinned:null,
+phase:1,
+quiet:0,
+turn:0,
+drained:false,
+shake:0,
+opening:true,
+press:null,
+};

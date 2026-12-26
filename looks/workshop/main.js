@@ -1,0 +1,128 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{game}from'/looks/words.js';
+import{painter}from'./run/gl.js';
+import{PIN,START,WARM,calm,canvas,root,$}from'./run/page.js';
+import{plainPainter}from'./run/plain.js';
+import{fade,mark,measure,where}from'./run/road.js';
+import{Scene}from'./run/scene.js';
+import{touch}from'./run/touch.js';
+
+const say=JSON.parse($('#say').textContent);
+const paint=
+(new URLSearchParams(location.search).has('nogl')?null:painter(canvas,{keep:PIN}))||
+plainPainter(canvas);
+const scene=new Scene(canvas,paint,say,game);
+const TICK=1/30;
+
+
+const words=()=>{
+const copy=document.querySelector('.seek .copy');
+if(scene.f.tall||!copy)return scene.search.keep(null);
+const{k,side}=scene.f;
+const box=copy.getBoundingClientRect();
+const x=scene.w.x[2]-side;
+scene.search.keep([
+x+box.left/k,
+(innerHeight-box.height)/2/k,
+x+box.right/k,
+(innerHeight+box.height)/2/k,
+]);
+};
+const settle=()=>{
+root.style.setProperty('--ground',`${Math.round((scene.w.ground+92)*scene.f.k)}px`);
+measure();
+words();
+fade();
+};
+
+const hush=()=>{
+const{v,copy}=fade();
+if(!copy)return(scene.quiet=[0,0,0,0,0]);
+const box=copy.getBoundingClientRect();
+const{k}=scene.f;
+scene.quiet=[box.left/k,box.top/k,box.right/k,box.bottom/k,v];
+};
+const redraw=()=>{
+if(calm)scene.lamps.step(1,true);
+hush();
+scene.draw();
+};
+
+root.classList.add('lit');
+if(PIN)root.classList.add('now');
+settle();
+touch(scene,{redraw});
+
+const go=(u)=>{
+scrollTo({top:mark(u),behavior:'instant'});
+scene.jump(where(mark(u)));
+fade(mark(u));
+};
+const run=(n)=>{
+for(let i=0;i<n;i++)scene.step(TICK,where());
+hush();
+scene.draw();
+};
+window.world={run,scene};
+window.photograph=async(u,warm=WARM)=>{
+go(u);
+await new Promise(requestAnimationFrame);
+run(warm);
+return`stop ${u}`;
+};
+
+let resizing;
+addEventListener('resize',()=>{
+clearTimeout(resizing);
+resizing=setTimeout(()=>{
+if(!scene.f.same({vw:canvas.clientWidth,vh:canvas.clientHeight}))scene.build();
+settle();
+redraw();
+},140);
+});
+document.fonts?.ready.then(()=>(settle(),redraw()));
+
+if(PIN){
+go(START);
+run(WARM);
+await document.fonts?.ready;
+settle();
+go(START);
+run(WARM);
+document.title+=' ready';
+}else if(calm){
+
+let at=-1;
+const still=()=>{
+hush();
+const to=Math.round(where());
+if(to===at)return;
+scene.jump((at=to));
+redraw();
+};
+addEventListener('scroll',still,{passive:true});
+still();
+root.classList.add('ready');
+}else{
+let last=0;
+const every=paint.slow?90:0;
+scene.jump(where());
+
+for(const lamp of scene.w.lamps.all)scene.lamps.turn(lamp,false);
+scene.lamps.step(1,true);
+scene.s.awake=0;
+scene.sleep(false,{x:scene.cam});
+const loop=(now)=>{
+requestAnimationFrame(loop);
+if(now-last<every||document.hidden)return;
+const dt=Math.min(0.1,Math.max(0,now-last)/1000);
+last=now;
+if(scene.pointer)scene.pointer.x=scene.pointer.cx/scene.f.k+scene.cam;
+scene.step(dt,where());
+hush();
+scene.draw();
+};
+requestAnimationFrame(loop);
+root.classList.add('ready');
+}

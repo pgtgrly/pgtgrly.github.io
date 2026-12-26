@@ -1,0 +1,156 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{open,clear}from'./gpu.js';
+import{Stage,eye}from'./stage.js';
+import{Sheet}from'./pictures/sheet.js';
+import{trail}from'./pictures/path.js';
+import{Vine}from'./pictures/vine.js';
+import{clamp}from'/looks/kit/shape.js';
+
+const root=document.documentElement;
+const canvas=document.querySelector('.world');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INKS=['#f6a81c','#ee4a4a','#c01e74','#6a35b8','#1378b8','#17a08a'];
+const EYE=0.5;
+open(canvas);
+let[stage,strip,vine,sheets,wide,long]=[null,null,null,[],0,0];
+let front=0;
+let dirty=true;
+
+function build(){
+const W=root.clientWidth;
+const narrow=W<900;
+long=root.scrollHeight;
+wide=W;
+const u=narrow?0.7:1;
+const sizes={u,h:15*u};
+stage=new Stage({shadow:2048,samples:4,looks:5,over:4,fine:false,thick:1.1*u});
+
+const at=narrow
+?11
+:Math.min(34,parseFloat(getComputedStyle(document.querySelector('.mast-in')).paddingLeft)*0.42);
+const swing=narrow?2.5:9;
+const way=[];
+for(let y=narrow?70:84;y<long-60;y+=64)
+way.push([at+(way.length%2?swing:-swing),-y]);
+strip=new Sheet([0,-long,W,0],sizes,5);
+const points=trail(way);
+const all=points.length*2.5;
+strip.main=strip.strip(points,{
+inks:INKS.map((c,i)=>[c,(all*(i+1))/INKS.length]),
+gap:30,
+side:-1,
+h:15*u,
+});
+strip.main.points=points;
+strip.done();
+sheets=[strip];
+vine=null;
+if(W>1100){
+const rows=[...document.querySelectorAll('[data-post], .posts li, .sheet li:has(time)')];
+const text=document.querySelector('.prose, .posts, .sheet ol, .sheet ul');
+const left=Math.max(text?text.getBoundingClientRect().right:W*0.6,W*0.62)+40;
+const mid=Math.min((left+W)/2,W-150);
+if(W-left>170){
+const title=document.querySelector('h1').getBoundingClientRect();
+const top=title.top+scrollY;
+const number=[...document.querySelector('h1').textContent].reduce(
+(s,c)=>(s*7+c.charCodeAt(0))%30,
+0,
+);
+const places=rows.length
+?rows.map((r,i)=>[
+mid+(i%2?38:-38)-(i%3)*9,
+-(r.getBoundingClientRect().top+scrollY+24),
+i?40:54,
+i,
+])
+:[
+[mid+10,-(top+50),78,number],
+[mid-46,-(top+230),40,number+2],
+];
+const last=places.at(-1);
+vine=new Vine([left-40,last[1]-260,W,0],places,[mid+20,last[1]-190],sizes);
+sheets.push(vine);
+}
+}
+size();
+}
+function size(){
+const ratio=Math.min(devicePixelRatio||1,2);
+[canvas.width,canvas.height]=[
+Math.round(canvas.clientWidth*ratio),
+Math.round(canvas.clientHeight*ratio),
+];
+stage.size(canvas.width,canvas.height);
+dirty=true;
+}
+const ahead=()=>{
+const{points,live}=strip.main;
+if(calm)return 1e9;
+const y=-(
+scrollY+
+innerHeight*EYE+
+(innerHeight*(1-EYE)*scrollY)/Math.max(1,long-innerHeight)
+);
+const i=points.findIndex((p)=>p[1]<y);
+return i<0?live.long:i*2.5;
+};
+function draw(){
+dirty=false;
+const h=canvas.clientHeight;
+strip.main.live.front=front;
+stage.draw(sheets,{
+eye:eye({x:wide/2,y:-(scrollY+h/2),w:wide,h}),
+lamp:0.25,
+focus:[14,0.00005,0.5,0],
+});
+}
+let then=performance.now();
+let seen=-1;
+function frame(now){
+if(document.hidden)return;
+requestAnimationFrame(frame);
+const dt=clamp((now-then)/1000,0,0.05);
+then=now;
+const to=ahead();
+if(Math.abs(to-front)>0.3){
+front+=(to-front)*(1-Math.exp(-dt*6));
+dirty=true;
+}
+if(vine?.tick(dt))dirty=true;
+if(scrollY!==seen)dirty=true;
+seen=scrollY;
+if(dirty)draw();
+}
+build();
+front=ahead();
+draw();
+root.classList.add('lit');
+if(calm)addEventListener('scroll',draw,{passive:true});
+else{
+requestAnimationFrame(frame);
+let was=null;
+addEventListener('pointermove',(e)=>{
+const p=[e.clientX,-(e.clientY+scrollY)];
+if(was)vine?.springs.brush(...p,p[0]-was[0],p[1]-was[1],22);
+was=p;
+});
+document.addEventListener('visibilitychange',()=>{
+then=performance.now();
+if(!document.hidden)requestAnimationFrame(frame);
+});
+}
+
+let soon;
+new ResizeObserver(()=>{
+if(root.scrollHeight===long&&root.clientWidth===wide)return;
+clearTimeout(soon);
+soon=setTimeout(()=>{
+clear();
+build();
+front=ahead();
+draw();
+},200);
+}).observe(document.body);
+canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));

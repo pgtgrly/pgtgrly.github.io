@@ -1,0 +1,747 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+import{Look}from'/looks/kit/look.js';
+import{Detail,sharp}from'/looks/kit/detail.js';
+import{V}from'/looks/kit/geo.js';
+import{clamp,mix,smooth}from'/looks/kit/shape.js';
+import{list as studioApps}from'/looks/words.js';
+import{apps}from'/looks/apps.js';
+import{Sound}from'/looks/sound/sound.js';
+import{plan}from'./tune.js';
+import{Breath,Leaf}from'./kabuto/air.js';
+import{controls}from'./kabuto/controls.js';
+import{WALL}from'./kabuto/gallery.js';
+import{helmets,TABLE}from'./kabuto/helmets.js';
+import{BACK,last,PAPER}from'./kabuto/last.js';
+import{Flame,OWN}from'./kabuto/light.js';
+import{alone,speakers}from'./kabuto/masks.js';
+import{beam,matter,TONE}from'./kabuto/matter.js';
+import{name}from'./kabuto/name.js';
+import{candle,wall}from'./kabuto/room.js';
+import{FLOOR}from'./kabuto/workshop.js';
+import{studio}from'./kabuto/studio.js';
+import{frame,Stops,Walk}from'./kabuto/walk.js';
+import{at,box,join}from'/looks/kit/geo.js';
+
+const root=document.documentElement,
+$=(s)=>document.querySelector(s),
+$$=(s)=>[...document.querySelectorAll(s)];
+const query=new URLSearchParams(location.search),
+canvas=$('canvas.world');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,
+still=calm||query.has('still'),
+pinned=query.has('u');
+const X=[0,2600,3800,6900,9600,12600];
+const STEP_BACK=5560,
+LAST_POST=10690;
+const DEEP=-420;
+const NEAR=2300;
+const ARRIVE=6.2;
+const small=()=>innerWidth<innerHeight*0.9;
+const many={
+talks:$$('.talks li').length,
+more:$$('.talks-more li').length,
+posts:$$('.posts-list li').length,
+ever:+($('.posts-list')?.dataset.total||0),
+};
+
+const look=new Look(canvas,{still}),
+card=look.r.getContext().getExtension('WEBGL_debug_renderer_info');
+const soft=
+/swiftshader|llvmpipe|software|basic render/i.test(
+look.r.getContext().getParameter(card?card.UNMASKED_RENDERER_WEBGL:0x1f01)||'',
+)&&!query.has('fine');
+if(soft)Object.assign(look,{scale:0.5,samples:0});
+Object.assign(look.lens,{
+exposure:1,
+ao:[7,0.8,3000],
+grain:0.02,
+vignette:0.8,
+glow:0.9,
+sat:1.04,
+});
+look.r.setClearColor(0x000000,1);
+canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));
+
+const sound=new Sound(plan),
+play=(what,o)=>sound.play(what,o);
+const scene=new T.Scene(),
+cam=new T.PerspectiveCamera(32,1,12,9000),
+flame=new Flame(),
+air=new Breath(flame),
+leaf=new Leaf(flame);
+const light=candle(flame);
+cam.layers.enable(OWN);
+scene.add(air.mesh,leaf.mesh,light);
+
+
+const stops=[];
+const house=new T.Group();
+function build(){
+const post=(x,z)=>beam(at(box(130,2600,130,6,2),x,0,z),TONE.wood);
+const boards=[
+wall(flame,WALL,1480,STEP_BACK),
+wall(flame,DEEP,STEP_BACK,LAST_POST),
+wall(flame,BACK,X[5]+PAPER.to,X[5]+5200),
+wall(flame,BACK,X[5]-5000,X[5]+PAPER.from),
+];
+house.add(
+...boards,
+new T.Mesh(
+join([
+post(1480,WALL+40),
+post(STEP_BACK,WALL+20),
+post(LAST_POST,DEEP+40),
+post(X[5]+PAPER.to+40,BACK+50),
+]),
+matter(flame),
+),
+);
+scene.add(house);
+}
+const detail=new Detail(pinned||still?Infinity:1);
+const put=(i,s)=>{
+stops[i]=s;
+for(const g of[s.group,...(s.more??[])])
+g.traverse((m)=>m.isMesh&&!m.fit&&m.geometry.index?.count>1500&&detail.add(m));
+scene.add(s.group,...(s.more??[]),...(s.mirror&&!s.more?[s.mirror.group]:[]));
+};
+const talker=(m,i)=>({
+radius:m.radius,
+where:m.where,
+mask:m,
+near:(on)=>attend(on?i:-1),
+hit:()=>(m.clack(),play('clack',{pitch:[0.86,1.2,1][i%3]})),
+});
+const MAKE=[
+()=>{
+const s=name(flame,{narrow:small()});
+return{...s,narrow:small(),points:[],tick(){}};
+},
+async()=>{
+const s=await alone(flame,X[1]);
+return{
+...s,
+points:s.masks.map((m)=>({
+radius:120,
+where:m.where,
+near(){},
+hit:()=>(m.clack(),play('clack',{pitch:0.7})),
+})),
+tick:(dt,t)=>s.masks.forEach((m)=>m.tick(dt,t,air)),
+};
+},
+async()=>{
+const s=await speakers(flame,X[2],many.talks,small());
+return{...s,points:s.masks.map(talker),tick:(dt,t)=>s.masks.forEach((m)=>m.tick(dt,t,air))};
+},
+()=>{
+const s=helmets(flame,X[3],many.posts,many.ever);
+return{
+...s,
+points:s.list.map((h,i)=>({
+radius:h.radius,
+where:h.where,
+near:(on)=>attend(on?i:-1),
+hit:()=>(h.nudge(),play('rattle',{pitch:1+i*0.07})),
+})),
+tick:(dt,t)=>s.list.forEach((h)=>h.tick(dt,t)),
+};
+},
+async()=>{
+const s=await studio(flame,X[4],studioApps,{calm:still,air,leaf,play});
+apps.on(({app})=>{
+s.change(app);
+wake();
+});
+return s;
+},
+()=>last(flame,X[5],{play}),
+];
+const making=[];
+const make=(i)=>(making[i]??=Promise.resolve(MAKE[i]()).then((s)=>put(i,s)));
+
+
+const raw=(from,to,fov,focus,blur)=>{
+const d=V(...from).sub(V(...to)),
+far=d.length();
+return{
+p:V(...from),
+yaw:(Math.atan2(d.x,d.z)*180)/Math.PI,
+pitch:(Math.asin(d.y/far)*180)/Math.PI,
+fov,
+focus,
+blur,
+};
+};
+const CLOSE=raw([-355,-40,150],[-262,62,-46],26,226,1.6);
+const SKIM=raw([330,-190,190],[300,-90,-60],30,262,1.5);
+const wide=()=>[
+{
+u:0,
+x:0,
+middle:[0,-4,0],
+need:[600,500],
+free:[0.72,0.72],
+at:[0.5,0.465],
+yaw:-7,
+pitch:-6,
+fov:31,
+},
+{u:0.42,...SKIM},
+{
+u:1,
+x:X[1],
+middle:[0,-30,0],
+need:[170,236],
+free:[0.4,0.71],
+at:[0.31,0.455],
+yaw:3,
+pitch:1,
+fov:22,
+focus:24,
+blur:0.8,
+},
+{
+u:2,
+x:X[2],
+middle:[0,-8,0],
+need:[many.talks*300,345],
+free:[0.64,many.more?0.42:0.52],
+at:[0.645,many.more?0.3:0.37],
+yaw:-2,
+pitch:1,
+fov:32,
+focus:20,
+},
+{
+u:3,
+x:X[3],
+middle:[0,56,0],
+need:[many.posts*400,660],
+free:[0.915,0.52],
+at:[0.5,0.44],
+yaw:0,
+pitch:3.4,
+fov:32,
+},
+{
+u:4,
+x:X[4],
+middle:[40,34,60],
+need:[1060,850],
+free:[0.585,0.88],
+at:[0.315,0.5],
+yaw:-3,
+pitch:2.4,
+fov:32,
+focus:60,
+},
+{
+u:5,
+x:X[5],
+middle:[0,205,60],
+need:[900,1560],
+free:[0.5,0.92],
+at:[0.32,0.5],
+yaw:-5,
+pitch:1.5,
+fov:32,
+focus:120,
+},
+];
+const tall=()=>[
+{
+u:0,
+x:0,
+middle:[0,-4,0],
+need:[600,500],
+free:[0.9,0.62],
+at:[0.5,0.42],
+yaw:-3,
+pitch:-3,
+fov:40,
+},
+{u:0.42,...SKIM},
+{
+u:1,
+x:X[1],
+middle:[0,-30,0],
+need:[175,250],
+free:[0.62,0.4],
+at:[0.5,0.27],
+yaw:3,
+pitch:1,
+fov:24,
+focus:24,
+blur:0.8,
+},
+{
+u:2,
+x:X[2],
+middle:[0,-8,0],
+need:[many.talks*192,345],
+free:[0.97,0.36],
+at:[0.5,many.more?0.155:0.25],
+yaw:0,
+pitch:1,
+fov:32,
+focus:20,
+},
+{
+u:3,
+x:X[3],
+along:(k)=>[mix(-0.5,0.5,k)*Math.max(0,many.posts-1.9)*400,50,0],
+need:[780,660],
+free:[0.98,0.31],
+at:[0.5,0.235],
+yaw:0,
+pitch:3,
+fov:32,
+},
+{
+u:4,
+x:X[4],
+middle:[60,40,60],
+need:[960,830],
+free:[1,0.36],
+at:[0.5,0.228],
+yaw:-2,
+pitch:2.4,
+fov:34,
+focus:60,
+},
+{
+u:5,
+x:X[5],
+middle:[0,205,60],
+need:[900,1560],
+free:[0.98,0.52],
+at:[0.5,0.3],
+yaw:-4,
+pitch:1.5,
+fov:34,
+focus:120,
+},
+];
+const walk=new Walk(cam,(aspect,narrow)=>(narrow?tall():wide())),
+page=new Stops($$('.stop'));
+
+
+
+const FLAMES=[
+{u:0,at:[-170,318,350],aim:[20,-60,0],power:11,reach:[330,200]},
+{u:0.42,at:[250,60,170],aim:[300,-90,-60],power:2.6,reach:[60,40]},
+{u:1,at:[X[1]-60,40,260],aim:[X[1],-30,0],power:8,reach:[230,250]},
+{u:2,at:[X[2]-150,292,290],aim:[X[2],-10,-100],power:18,reach:[480,270]},
+{u:3,at:[X[3]-250,430,620],aim:[X[3],60,-100],power:44,reach:[900,190]},
+{u:4,at:[X[4]-210,440,600],aim:[X[4]+20,-60,-60],power:48,reach:[420,330]},
+{u:5,at:[X[5]-430,480,720],aim:[X[5],60,0],power:46,reach:[420,300]},
+];
+const eye=V(),
+target=V(),
+push={x:0,y:0,on:0,toX:0,toY:0,last:-9};
+let W=0,
+H=0,
+t=3,
+u=0,
+along=0,
+eager=-1,
+arrive=0,
+dark=-1,
+moon=0,
+ready=false,
+shown=-1,
+narrow=small();
+const attend=(i)=>{
+if(i===eager)return;
+eager=i;
+stops[2]?.masks.forEach((m,k)=>m.say(Math.round(u)===2&&k===i?13:0));
+};
+function shine(dt){
+let i=0;
+while(i<FLAMES.length-2&&u>FLAMES[i+1].u)i++;
+const a=FLAMES[i],
+b=FLAMES[i+1],
+k=smooth(0,1,clamp((u-a.u)/(b.u-a.u))),
+n=Math.round(u);
+target.set(...a.at).lerp(V(...b.at),k);
+flame.aim.set(...a.aim).lerp(V(...b.aim),k);
+const reach=[mix(a.reach[0],b.reach[0],k),mix(a.reach[1],b.reach[1],k)],
+ease=1-Math.exp(-dt*7);
+
+const busy=t-push.last<6?1:0;
+push.on+=(busy-push.on)*(1-Math.exp(-dt*2));
+push.x+=(push.toX-push.x)*ease;
+push.y+=(push.toY-push.y)*ease;
+const idle=
+n===1
+?[Math.sin(t*0.33)*0.8,Math.cos(t*0.47+0.4)*1.05]
+:[Math.sin(t*0.31)*0.34,Math.sin(t*0.43)*0.22];
+target.x+=mix(still?0:idle[0],push.x,push.on)*reach[0];
+target.y+=mix(still?(n===1?0.7:0):idle[1],push.y,push.on)*reach[1];
+if(n===1)target.z-=120*Math.abs(mix(still?0.7:idle[1],push.y,push.on));
+
+const seen=
+eager>=0&&
+(n===2?stops[2]?.masks[eager]?.where():n===3?stops[3]?.list[eager]?.where():null);
+if(seen)
+target.lerp(V(seen.x+(n===2?-70:-160),seen.y+(n===2?60:300),n===2?250:470),0.85);
+const lead=Math.abs(u-4)<0.5?stops[4]?.lead:null;
+if(lead?.at)target.copy(lead.at).add(V(26,16,74));
+const fast=still&&!busy?1:1-Math.exp(-dt*(lead?6:5));
+flame.at.lerp(target,flame.at.distanceTo(target)>1500?1:fast);
+
+const flutter=still?1:1+0.035*Math.sin(t*11.3)*Math.sin(t*4.1)+0.025*Math.sin(t*23.7);
+let out=1;
+if(dark>=0){
+dark+=dt;
+out=dark<0.16?1-dark/0.16:smooth(3.4,4,dark);
+if(dark>4.2&&!still)relight();
+}
+const bright=Math.exp(mix(Math.log(a.power),Math.log(b.power),k))*flutter*out;
+flame.power=bright*(lead?lead.bright:1)*(lead?.at?0.5:1);
+light.position.copy(flame.at);
+light.wick.visible=flame.power>0.05;
+const night=dark>=0.1&&dark<3.6?1:lead?.bright===0?0.7:0;
+moon+=(night-moon)*(1-Math.exp(-dt*4));
+flame.uniforms.uScreen.value=1+7*moon;
+}
+
+function blow(){
+if(dark>=0)return still&&relight();
+dark=0;
+play('blow');
+for(let i=0;i<9;i++)
+air.puff(flame.at,V(0,120+i*26,20),{size:20+i*4,much:0.4,spread:26});
+for(const s of[stops[1],stops[2]])
+s?.masks.forEach((m)=>{
+const p=m.where();
+m.turn.to=clamp(Math.atan2(cam.position.x-p.x,cam.position.z-p.z),-0.7,0.7);
+m.nod.to=0.1;
+m.say(8);
+});
+press('blow',true);
+}
+function relight(){
+dark=-1;
+play('light');
+for(const s of[stops[1],stops[2]])
+s?.masks.forEach((m)=>{
+m.turn.to=m.nod.to=0;
+m.say(0);
+});
+press('blow',false);
+}
+const press=(what,on)=>$$(`[data-do="${what}"]`).forEach((b)=>b.setAttribute('aria-pressed',on));
+
+
+const cordPull={x:-200,y:-290,by:0,to:0,v:0,wide:70};
+function tug(x,y,by){
+Object.assign(cordPull,{x,y,to:by});
+}
+function silk(dt){
+const c=cordPull,
+s=stops[0];
+if(!s)return;
+const n=Math.ceil(dt/0.012);
+for(let i=0;i<n;i++){
+c.v+=((c.to-c.by)*150-c.v*15)*(dt/n);
+c.by+=c.v*(dt/n);
+}
+s.pull(c.x,c.y,Math.max(-1.5,c.by),c.wide);
+}
+
+
+function tick(dt){
+t+=dt;
+look.time=t;
+flame.uniforms.uTime.value=t;
+if(!still&&!pinned)({u,along}=page.at(scrollY));
+let shot=walk.shot(u,along);
+if(arrive<ARRIVE){
+
+arrive+=dt*(u>0.02?5:1);
+const k=smooth(0.22,1,arrive/ARRIVE);
+shot=arrive>=ARRIVE?shot:{...mixShot(CLOSE,shot,k)};
+stops[0]?.laced(arrive>=ARRIVE?1e3:mix(0.9,stops[0].last+0.8,smooth(0,0.92,arrive/ARRIVE)));
+}
+walk.put(shot,look.lens);
+if(!still){
+cam.position.x+=Math.sin(t*0.21)*look.lens.focus*0.0035;
+cam.position.y+=Math.sin(t*0.27)*look.lens.focus*0.0025;
+cam.updateMatrixWorld();
+}
+shine(dt);
+silk(dt);
+eye.set(
+cam.position.x+push.x*push.on*look.lens.focus*0.5,
+cam.position.y+push.y*push.on*look.lens.focus*0.3,
+cam.position.z,
+);
+stops.forEach((s,i)=>{
+const near=Math.abs(cam.position.x-X[i])<NEAR&&Math.abs(u-i)<1;
+s.on=near;
+s.group.visible=near;
+s.more?.forEach((m)=>(m.visible=near));
+if(s.mirror)s.mirror.group.visible=near;
+if(near)s.tick(dt,t,i===5?clamp(u-4):eye,eye,air,still);
+});
+house.visible=u>0.35;
+if(!stops[5]?.on)flame.uniforms.uDawn.value=0;
+air.tick(dt);
+leaf.tick(dt,FLOOR);
+const now=Math.round(u);
+if(now!==shown){
+shown=now;
+sound.mood(now);
+attend(-1);
+page.parts.forEach((p,i)=>p.classList.toggle('here',i===now));
+}
+page.parts.forEach((p,i)=>p.style.setProperty('--see',smooth(0.34,0.12,Math.abs(u-i)).toFixed(3)));
+}
+const mixShot=(a,b,k)=>({
+p:V().lerpVectors(a.p,b.p,k),
+focus:Math.exp(mix(Math.log(a.focus),Math.log(b.focus),k)),
+...Object.fromEntries(['yaw','pitch','fov','blur'].map((n)=>[n,mix(a[n],b[n],k)])),
+});
+
+function dress(eye,high,dark=false){
+const dots=sharp(eye,high);
+detail.look(eye,high,dark);
+scene.traverseVisible((m)=>m.fit?.(eye.position,dots,dark));
+}
+let beat=0;
+function draw(){
+scene.updateMatrixWorld(true);
+look.r.info.reset();
+
+if(!lean||beat++%2===0)flame.cast(look.r,scene,dress);
+const m=stops.find((s)=>s?.on&&s.mirror)?.mirror;
+look.r.setClearColor(0x000000,1);
+m?.draw(look.r,scene,cam,look.W,look.H,dress);
+dress(cam,look.H);
+look.render(scene,cam);
+}
+
+
+let lean=small(),
+scale=soft?0.5:1;
+function size(){
+W=innerWidth;
+H=innerHeight;
+if(!W||!H)return;
+narrow=small();
+root.classList.toggle('narrow',narrow);
+cam.aspect=W/H;
+let dpr=Math.min(devicePixelRatio||1,2);
+if(W*H*dpr*dpr>2.8e6)dpr=Math.sqrt(2.8e6/W/H);
+look.scale=scale;
+look.size(W,H,dpr);
+walk.layout(W/H,narrow);
+labels();
+
+root.classList.remove('low');
+const over=page.parts.map((p)=>
+Math.max(0,(narrow?p.querySelector('.copy').offsetHeight:reach(p))-H),
+);
+page.parts.forEach((p,i)=>p.style.setProperty('--over',`${over[i]}px`));
+root.classList.toggle('low',!narrow&&over.some((o)=>o>0));
+page.measure();
+}
+
+function reach(part){
+const em=parseFloat(getComputedStyle(root).fontSize),
+lists=[...part.querySelectorAll('.talks, .posts-list')].map(
+(l)=>l.offsetTop+l.offsetHeight+3.9*em,
+);
+const words=part.querySelector('.words')?.offsetHeight+7.4*em||0;
+return Math.max(...lists,words>H?words+2*em:words);
+}
+
+function labels(){
+const px=(v)=>`${v.toFixed(1)}px`,
+seen=(i,x,y,z)=>{
+walk.put(walk.shot(i,0.5),{});
+const p=V(x,y,z).project(cam);
+return[(p.x*0.5+0.5)*W,(0.5-p.y*0.5)*H];
+};
+const n=many.talks,
+a=seen(2,X[2]-150*n,-212,0),
+b=seen(2,X[2]+150*n,-212,0);
+const m=many.posts,
+c=seen(3,X[3]-200*m,TABLE-34,230),
+d=seen(3,X[3]+200*m,TABLE-34,230);
+for(const[k,v]of Object.entries({
+'--talks-x':a[0],
+'--talks-w':b[0]-a[0],
+'--talks-y':a[1],
+'--posts-x':c[0],
+'--posts-w':d[0]-c[0],
+'--posts-y':c[1],
+}))
+root.style.setProperty(k,px(v));
+}
+async function resize(){
+size();
+if(stops[0]&&stops[0].narrow!==narrow){
+scene.remove(stops[0].group);
+stops[0].group.traverse((m)=>m.geometry?.dispose());
+stops[0]=making[0]=undefined;
+await make(0);
+stops[2]?.place(narrow);
+}
+wake();
+}
+
+
+let before=0,
+asleep=true,
+slow=0,
+fast=0;
+function loop(now){
+if(document.hidden){
+asleep=true;
+return;
+}
+const gap=Math.max(0,now-before);
+before=now;
+tick(clamp(gap/1000,0.001,soft?0.2:0.05));
+draw();
+if(!ready)done();
+if(soft){
+
+const spent=performance.now()-now;
+return setTimeout(()=>requestAnimationFrame(loop),Math.max(30,spent*0.7));
+}
+requestAnimationFrame(loop);
+if(gap>1500)return;
+if(gap>30)(slow++,(fast=0));
+else if(++fast>90)slow=Math.max(0,slow-1);
+if(slow>26&&scale>0.5){
+if(lean)scale*=0.85;
+lean=true;
+slow=0;
+size();
+draw();
+}
+}
+function wake(){
+if(still){
+if(!pinned)({u,along}=page.at(scrollY));
+if(!pinned)u=Math.round(u);
+for(let i=0;i<40;i++)tick(0.05);
+draw();
+}else if(asleep&&!pinned){
+asleep=false;
+before=performance.now();
+requestAnimationFrame(loop);
+}
+}
+const done=()=>{
+ready=true;
+root.classList.add('ready');
+if(pinned)document.title+=' ready';
+};
+
+const point=(e)=>{
+push.toX=clamp((e.clientX/W)*2-1,-1,1);
+push.toY=clamp(1-(e.clientY/H)*2,-1,1);
+push.last=t;
+};
+controls({
+$$,
+canvas,
+cam,
+point,
+attend,
+tug,
+play,
+wake,
+blow,
+stop:()=>Math.round(u),
+still,
+points:()=>
+stops[Math.round(u)]?.on&&Math.abs(u-Math.round(u))<0.4?stops[Math.round(u)].points:[],
+silk:()=>(Math.round(u)===0&&stops[0])||null,
+shop:()=>stops[4],
+});
+
+document.addEventListener('focusin',({target})=>{
+const y=target.matches(':focus-visible')?page.showing(target):null;
+if(y!==null)requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));
+});
+document.addEventListener('visibilitychange',()=>!document.hidden&&wake());
+addEventListener('resize',()=>{
+if(innerWidth===W&&Math.abs(innerHeight-H)<90&&W<720)return;
+resize();
+});
+addEventListener('scroll',()=>still&&wake(),{passive:true});
+document.fonts?.ready.then(()=>page.measure());
+addEventListener('load',()=>page.measure());
+
+window.world={
+T,
+scene,
+cam,
+flame,
+stops,
+look,
+X,
+page,
+frame,
+blow,
+attend,
+tug,
+run(n=1){
+for(let i=0;i<n;i++)tick(0.034);
+draw();
+},
+light:()=>stops[4].light(),
+state:()=>({
+u,
+along,
+scale,
+lean,
+tris:look.tris,
+calls:look.calls,
+all:look.r.info.render.triangles,
+}),
+};
+window.photograph=async(v,warm=30)=>{
+const i=Math.round(v);
+await Promise.all([make(i),make(Math.floor(v)),make(Math.min(5,Math.ceil(v)))]);
+arrive=ARRIVE;
+stops[0]?.laced(1e3);
+u=v;
+along=+(query.get('along')??0.5);
+scrollTo({top:page.y(v),behavior:'instant'});
+world.run(warm);
+return`${look.tris} tris`;
+};
+
+root.classList.add('lit');
+root.classList.toggle('posed',still||pinned);
+build();
+size();
+if(pinned){
+await document.fonts?.ready;
+page.measure();
+await photograph(+query.get('u'),+(query.get('warm')||40));
+done();
+}else{
+({u,along}=page.at(scrollY));
+if(still||u>0.02||query.has('quick'))arrive=ARRIVE;
+const first=Math.round(u);
+await make(first);
+if(still)for(let i=0;i<MAKE.length;i++)await make(i);
+if(arrive>=ARRIVE)stops[0]?.laced(1e3);
+wake();
+if(still)done();
+
+for(let i=0;i<MAKE.length;i++){
+await new Promise((go)=>(window.requestIdleCallback??setTimeout)(go,{timeout:900}));
+await make(i);
+}
+}

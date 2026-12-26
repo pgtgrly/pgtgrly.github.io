@@ -1,0 +1,854 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--aside-mark: currentColor;
+--bg: #ddd2bb;
+--ink: #17161c;
+--link: #a3200f;
+--tint: #cfc2a7;
+--line: #6d6354;
+--focus: #b32a10;
+--code-bg: #1d1b22;
+--code-ink: #f3ead8;
+--round: 0px;
+--body: 'Archivo Narrow', Arial, sans-serif;
+--head: 'Sedgwick Ave Display', Arial, sans-serif;
+--head-w: 800;
+}
+.js-only {
+display: none;
+}
+.lit .js-only {
+display: block;
+}
+.on-touch {
+display: none !important;
+}
+
+.five {
+display: flex;
+gap: 0.3em;
+font: 400 1.7rem/1 var(--head);
+}
+.five b {
+font-weight: 400;
+padding: 0.3em 0.45em;
+color: #17131f;
+background: #f4c52c;
+rotate: -3deg;
+}
+.five b:nth-child(even) {
+rotate: 4deg;
+}
+.five .late {
+background: #fff;
+}
+.lit .five {
+display: none;
+}
+@media (hover: none) {
+.on-mouse {
+display: none !important;
+}
+.lit .on-touch {
+display: block !important;
+}
+}
+.front h2 {
+font: 800 clamp(2rem, 3vw, 2.9rem)/1.02 var(--head);
+letter-spacing: -0.01em;
+text-wrap: balance;
+}
+.front h3 {
+font: 800 clamp(1.6rem, 2.2vw, 2.1rem)/1.05 var(--head);
+}
+.front p {
+margin-top: 0.6rem;
+line-height: 1.46;
+font-weight: 500;
+}
+.front .big {
+font-size: clamp(1.18rem, 1.5vw, 1.4rem);
+line-height: 1.32;
+font-weight: 600;
+}
+.copy > :first-child {
+margin-top: 0 !important;
+}
+.go {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.6rem 0.8rem;
+}
+.front .go {
+margin-top: 0.95rem;
+}
+.go a,
+.go button {
+display: inline-flex;
+align-items: center;
+min-height: 2.75rem;
+padding: 0 1.05rem;
+border: 3px solid var(--ink);
+background: none;
+color: var(--ink);
+font: 800 1.12rem/1 var(--head);
+text-decoration: none;
+}
+.go a {
+background: var(--ink);
+color: #f6efe0;
+}
+.go a:hover,
+.go button:hover {
+text-decoration: underline;
+}
+.go button.js-only {
+display: none;
+}
+.lit .go button.js-only {
+display: inline-flex;
+}
+.go span {
+font-weight: 700;
+}
+.top {
+display: flex;
+gap: 0.3rem 1.4rem;
+}
+.top a {
+padding: 0.6rem 0;
+font: 800 1.16rem/1.2 var(--head);
+text-decoration: none;
+}
+.top a:hover {
+text-decoration: underline;
+}
+.talks {
+margin-top: 0.9rem;
+}
+.talks li + li {
+margin-top: 0.85rem;
+}
+.talks a,
+.posts-list a {
+display: inline-block;
+font: 800 1.26rem/1.18 var(--head);
+padding: 0.12rem 0;
+}
+.talks span,
+.posts-list time {
+display: block;
+line-height: 1.4;
+font-weight: 500;
+}
+.posts-list {
+margin-top: 1rem;
+}
+
+.table {
+display: none;
+}
+.lit .table {
+display: block;
+position: fixed;
+inset: 0;
+}
+.world {
+position: absolute;
+left: 0;
+top: 0;
+width: 100%;
+height: 100%;
+}
+.lit,
+.lit body {
+background: #2a1c18;
+}
+.lit {
+scroll-snap-type: y mandatory;
+scroll-padding: 0;
+}
+.lit.free {
+scroll-snap-type: none;
+}
+.lit body.front {
+touch-action: pan-y pinch-zoom;
+}
+.lit.holding .table {
+touch-action: none;
+}
+.lit .table {
+cursor: none;
+}
+.lit .stop {
+height: 100vh;
+height: 100svh;
+scroll-snap-align: start;
+scroll-snap-stop: always;
+}
+.lit .words {
+position: fixed;
+z-index: 2;
+inset: 0;
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+}
+.lit .words.on {
+opacity: 1;
+visibility: visible;
+}
+.drawn .words {
+transition:
+opacity 0.35s,
+visibility 0s 0.35s;
+}
+.drawn .words.on {
+transition: opacity 0.5s;
+}
+.lit body.front {
+background: var(--wait, #cdbfa3);
+}
+.lit:not(.drawn) .table,
+.lit:not(.drawn) .desk {
+opacity: 0;
+}
+.lit .words.on :is(a, button, p, h2, h3, li) {
+pointer-events: auto;
+}
+.lit .copy {
+position: absolute;
+}
+.lit .mark {
+display: none;
+}
+.lit .front h1 {
+position: absolute;
+width: 1px;
+height: 1px;
+margin: -1px;
+padding: 0;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+}
+.lit .top {
+position: fixed;
+z-index: 4;
+right: 3.4vw;
+top: 6px;
+color: var(--top, #17161c);
+}
+.lit .top a {
+--glow: 0 0 0.16em var(--top-glow, #f3eee2);
+color: inherit;
+text-shadow:
+var(--glow),
+var(--glow),
+var(--glow),
+var(--glow),
+0 0 0.5em var(--top-glow, #f3eee2);
+}
+.lit .desk {
+position: fixed;
+z-index: 5;
+left: 0;
+right: 0;
+bottom: 0;
+height: var(--foot);
+pointer-events: none;
+}
+.cans {
+position: absolute;
+left: 3vw;
+bottom: 0;
+display: flex;
+pointer-events: auto;
+}
+.cans button {
+width: 48px;
+height: calc(var(--foot) + 22px);
+padding: 0;
+border: 0;
+background: none;
+cursor: pointer;
+}
+.tools {
+position: absolute;
+right: 3vw;
+bottom: 10px;
+display: flex;
+pointer-events: auto;
+}
+.tools button {
+min-height: 2.75rem;
+padding: 0 0.85rem;
+border: 0;
+background: none;
+color: #fff;
+font: 800 1.1rem/1 var(--head);
+white-space: nowrap;
+text-shadow:
+0 0 0.2em #0d0c12,
+0 0 0.5em #0d0c12;
+}
+.tools button:hover {
+text-decoration: underline;
+}
+.tools [aria-pressed='true'] {
+background: #f7efdf;
+color: #17161c;
+text-shadow: none;
+}
+.desk :focus-visible {
+outline-color: #fff;
+}
+
+.lit .first .copy {
+left: 69.5%;
+width: 26%;
+top: 56%;
+}
+.lit .studio .copy {
+left: 56%;
+width: 38%;
+top: 9%;
+}
+.lit .studio .next {
+top: auto;
+bottom: calc(var(--foot) + 3.2rem);
+}
+.lit :is(.work, .talk, .written) .copy {
+color: #f6eedd;
+}
+.lit :is(.work, .talk, .written) .copy a {
+color: inherit;
+}
+.lit :is(.work, .talk, .written) .go a {
+background: #f6eedd;
+color: #17161c;
+border-color: #f6eedd;
+}
+.lit .talk h2 {
+color: #a6ff5c;
+}
+.lit .talk .copy a {
+color: #ffd84a;
+}
+.lit .work .copy {
+left: 6%;
+width: 38%;
+top: auto;
+bottom: calc(var(--foot) + 4.6rem);
+}
+.lit .talk .copy {
+left: 58.5%;
+width: 35%;
+top: 11%;
+}
+.lit .written .copy {
+left: 4.6%;
+width: 52%;
+top: 9%;
+}
+.lit .last .copy {
+left: 6%;
+width: 40%;
+top: 11%;
+}
+.lit .written ul {
+margin-top: 1.7rem;
+}
+.lit .written li {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 1rem;
+min-height: 2.9rem;
+}
+.lit .written li + li {
+margin-top: 1.35rem;
+}
+.lit .written li :is(a, time) {
+text-shadow:
+0 0 0.16em #0d0c12cc,
+0 0 0.5em #0d0c12cc;
+}
+.lit .written time {
+flex: none;
+color: #fff;
+font-weight: 600;
+}
+.lit .written .go {
+margin-top: 1.7rem;
+}
+.links {
+margin-top: 0.9rem;
+display: flex;
+flex-wrap: wrap;
+gap: 0.2rem 1.6rem;
+}
+.links a {
+display: inline-block;
+padding: 0.5rem 0;
+font: 800 1.4rem/1.2 var(--head);
+}
+.lit .links {
+gap: 2.1rem 3.4rem;
+margin: 1.9rem 0 2.3rem;
+padding-left: 0.8rem;
+}
+.lit .links a {
+display: flex;
+align-items: center;
+justify-content: center;
+min-width: 6.4rem;
+min-height: 3.6rem;
+padding: 0.9rem 0 0;
+color: #17161c;
+text-decoration-thickness: 2px;
+}
+#say {
+position: absolute;
+}
+.tools .call {
+background: #ffc814;
+color: #17161c;
+text-shadow: none;
+}
+.tools .down {
+display: none;
+}
+.holding .words * {
+pointer-events: none !important;
+}
+
+@media (max-aspect-ratio: 95/100) {
+.lit .top {
+left: 20px;
+right: 20px;
+top: 2px;
+justify-content: space-between;
+}
+.top a {
+font-size: 1.06rem;
+}
+.cans {
+left: 0;
+right: 0;
+bottom: 48px;
+justify-content: space-around;
+padding: 0 8px;
+}
+.cans button {
+flex: 1 1 0;
+width: auto;
+height: 92px;
+}
+.tools {
+left: 4px;
+right: 4px;
+bottom: 2px;
+justify-content: space-between;
+}
+.tools button {
+padding: 0 0.3rem;
+font-size: 0.95rem;
+min-width: 2.75rem;
+}
+.tools .wide {
+display: none;
+}
+.holding .tools .down {
+display: block;
+background: #f7efdf;
+color: #17161c;
+}
+.holding .tools .noise {
+display: none;
+}
+.lit .stop .copy {
+left: 22px;
+right: 22px;
+width: auto;
+bottom: auto;
+max-width: 34rem;
+}
+.front .copy p {
+line-height: 1.38;
+margin-top: 0.4rem;
+}
+.front .big {
+font-size: 1.14rem;
+}
+
+.lit .stop:is(.first, .work) .copy {
+right: 36%;
+}
+.lit .stop:is(.first, .work, .talk) .copy {
+top: auto;
+bottom: calc(var(--foot) + 56px);
+}
+.lit .studio .copy {
+top: calc((var(--h) - var(--foot)) * 0.325 + 24px);
+}
+.lit .studio .next {
+top: auto;
+bottom: calc(var(--foot) + 58px);
+}
+.studio br {
+display: none;
+}
+.front .studio h2 {
+font-size: 1.62rem;
+}
+.front .studio h3 {
+font-size: 1.42rem;
+}
+.front .studio p {
+font-size: 1rem;
+line-height: 1.34;
+margin-top: 0.3rem;
+}
+.front .studio .go {
+margin-top: 0.6rem;
+gap: 0.5rem;
+}
+.studio .go > :is(a, button) {
+padding: 0 0.8rem;
+font-size: 1.02rem;
+}
+.talks {
+margin-top: 0.6rem;
+}
+.talks li + li {
+margin-top: 0.5rem;
+}
+.talks a {
+font-size: 1.1rem;
+}
+.front .talk p,
+.talks span {
+font-size: 0.98rem;
+line-height: 1.32;
+}
+.lit .written .copy {
+top: 62px;
+}
+.lit .written ul {
+margin-top: 1.1rem;
+}
+.lit .written li {
+display: block;
+min-height: 0;
+}
+.lit .written li + li {
+margin-top: 0.95rem;
+}
+.posts-list a {
+font-size: 1.08rem;
+line-height: 1.2;
+}
+.posts-list time {
+font-size: 0.92rem;
+line-height: 1.25;
+}
+.lit .written .go {
+margin-top: 1.25rem;
+}
+.lit .last .copy {
+top: 66px;
+}
+.lit .links {
+gap: 1.2rem 1rem;
+margin: 1.2rem 0 1.5rem;
+padding: 0 0.2rem;
+}
+.lit .links a {
+min-width: 5.4rem;
+min-height: 3.1rem;
+padding-top: 0.8rem;
+font-size: 1.2rem;
+}
+}
+.short .cans {
+bottom: 0;
+}
+.short .cans button {
+height: 98px;
+}
+.short .tools {
+display: none;
+}
+.short.holding .tools {
+display: flex;
+position: fixed;
+top: 0;
+bottom: auto;
+left: 0;
+right: 0;
+padding: 0 4px;
+background: #17161c;
+}
+.short.holding .top {
+visibility: hidden;
+}
+.short .stop:is(.first, .work) .js-only.js-only {
+display: none !important;
+}
+.short .studio .more {
+display: none;
+}
+.lit.short .stop:is(.first, .work, .talk) .copy {
+bottom: calc(var(--foot) + 50px);
+}
+.lit.short .studio .copy {
+top: calc((var(--h) - var(--foot)) * 0.27 + 14px);
+}
+.lit.short .studio .next {
+top: auto;
+bottom: calc(var(--foot) + 48px);
+}
+.short .front h2 {
+font-size: 1.6rem;
+}
+.short .front .studio h2 {
+font-size: 1.42rem;
+}
+.short .front .studio h3 {
+font-size: 1.24rem;
+}
+.short .front :is(.copy p, .talks span) {
+font-size: 0.96rem;
+line-height: 1.28;
+}
+.short .talks {
+margin-top: 0.4rem;
+}
+.short .talks li + li {
+margin-top: 0.3rem;
+}
+.short .talks a {
+font-size: 1.02rem;
+}
+.lit.short .written .copy {
+top: 46px;
+}
+.lit.short .written ul {
+margin-top: 0.7rem;
+}
+.lit.short .written li + li {
+margin-top: 0.5rem;
+}
+.short .posts-list a {
+font-size: 0.98rem;
+line-height: 1.14;
+}
+.short .posts-list time {
+font-size: 0.84rem;
+line-height: 1.15;
+}
+.lit.short .written .go {
+margin-top: 0.7rem;
+}
+.lit.short .last .copy {
+top: 50px;
+}
+.lit.short .links {
+gap: 0.9rem 1rem;
+margin: 0.9rem 0 1.1rem;
+}
+@media (max-aspect-ratio: 95/100) and (max-height: 800px) {
+.studio .more {
+display: none;
+}
+}
+@media (min-aspect-ratio: 95/100) and (max-height: 740px) {
+.lit .stop:is(.first, .work) .js-only.js-only,
+.studio br,
+.studio .more {
+display: none !important;
+}
+.front h2 {
+font-size: 1.8rem;
+}
+.front h3 {
+font-size: 1.45rem;
+}
+.front .big {
+font-size: 1.12rem;
+}
+.front .copy p {
+line-height: 1.36;
+}
+.lit .studio .next {
+bottom: calc(var(--foot) + 2.6rem);
+}
+.lit .work .copy {
+bottom: calc(var(--foot) + 3.9rem);
+}
+.lit .written .copy {
+top: 7%;
+}
+.lit .written ul {
+margin-top: 1.1rem;
+}
+.lit .written li {
+min-height: 2.4rem;
+}
+.lit .written li + li {
+margin-top: 0.8rem;
+}
+.lit .written .go {
+margin-top: 0.9rem;
+}
+.posts-list a,
+.talks a {
+font-size: 1.12rem;
+}
+.lit .last .copy {
+top: 8%;
+}
+.lit .links {
+gap: 1.5rem 2.4rem;
+margin: 1.3rem 0 1.5rem;
+}
+}
+
+
+.js:not(.lit) .front :is(.stop, main) {
+visibility: hidden;
+}
+:root:not(.lit) body.front {
+background: #d8ccb1;
+}
+:root:not(.lit) .front .stop,
+.inner .mast {
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='48'%3E%3Cpath d='M0 1.5H76M0 25.5H76M1.5 1V25M39.5 25V49' stroke='%23000' stroke-opacity='.11' stroke-width='3'/%3E%3C/svg%3E");
+}
+:root:not(.lit) .front .stop:is(.work, .talk, .written) {
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='48'%3E%3Cpath d='M0 1.5H76M0 25.5H76M1.5 1V25M39.5 25V49' stroke='%23fff' stroke-opacity='.07' stroke-width='3'/%3E%3C/svg%3E");
+}
+:root:not(.lit) .front .stop {
+padding: clamp(2.4rem, 6vw, 4.6rem) max(1.2rem, 50vw - 34rem);
+}
+:root:not(.lit) .front .stop.studio {
+background-color: #9fd0e6;
+}
+:root:not(.lit) .front .stop.work {
+background-color: #1c2f86;
+}
+:root:not(.lit) .front .stop.talk {
+background-color: #1a171c;
+}
+:root:not(.lit) .front .stop.written {
+background-color: #29424f;
+}
+:root:not(.lit) .front .stop.last {
+background-color: #e9dfda;
+}
+:root:not(.lit) .front .stop:is(.work, .talk, .written) {
+color: #f6eedd;
+}
+:root:not(.lit) :is(.work, .talk, .written) a {
+color: #ffd84a;
+}
+:root:not(.lit) .written .go a {
+background: #f6eedd;
+border-color: #f6eedd;
+color: #17161c;
+}
+:root:not(.lit) .talk h2 {
+color: #a6ff5c;
+}
+:root:not(.lit) .front h1 {
+font: 800 clamp(3.6rem, 15.5vw, 12rem)/0.84 var(--head);
+letter-spacing: -0.035em;
+text-transform: uppercase;
+margin: 1.2rem 0 2.2rem -0.02em;
+color: #17a9b8;
+-webkit-text-stroke: 0.05em #17161c;
+paint-order: stroke fill;
+text-shadow:
+0.035em 0.035em 0 #17161c,
+0.06em 0.06em 0 #c62a17,
+0.085em 0.085em 0 #c62a17,
+0.1em 0.1em 0 #17161c;
+transform: rotate(-2deg);
+}
+:root:not(.lit) .copy {
+max-width: 36rem;
+}
+:root:not(.lit) .copy.next {
+margin-top: 2.6rem;
+}
+:root:not(.lit) .mark {
+width: clamp(9rem, 22vw, 15rem);
+height: auto;
+margin-bottom: 1.6rem;
+}
+:root:not(.lit) .top {
+flex-wrap: wrap;
+padding: 0.6rem max(1.2rem, 50vw - 34rem) 0;
+}
+@media (min-width: 60rem) {
+:root:not(.lit) .studio .words {
+position: relative;
+}
+:root:not(.lit) .studio .mark {
+position: absolute;
+right: 0;
+top: 0;
+margin: 0;
+}
+}
+.photo {
+height: clamp(150px, 25vw, 360px);
+background: url('/looks/spray/og.jpg') 50% 24% / cover;
+border-bottom: 9px solid #17161c;
+}
+.inner {
+background: var(--bg);
+}
+.inner .mast {
+background-color: #d3c6a9;
+border-bottom: 3px solid #17161c;
+}
+.inner h1 {
+letter-spacing: -0.02em;
+}
+
+
+:root {
+--exits-top: 5px;
+--exits-side: 565px;
+--exits-ink: rgb(23, 22, 28);
+--exits-face: 'Sedgwick Ave Display', Arial, sans-serif;
+--exits-chip: linear-gradient(rgb(240 238 232 / 0.86), rgb(240 238 232 / 0.86)) center / 100% 1.6rem
+no-repeat;
+--exits-pad: 0.5rem;
+--exits-gap: 0.3rem;
+}
+@media (max-width: 64rem) {
+:root {
+--exits-top: 1px;
+--exits-side: 216px;
+}
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 32px;
+--exits-side: 20px;
+--exits-ink: rgb(20, 16, 13);
+--exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
+--exits-face: 'Sedgwick Ave Display', Arial, sans-serif;
+}
+}
+@media (min-width: 660px) and (max-width: 724px) {
+:root {
+--exits-top: 22px;
+--exits-side: 20px;
+}
+}

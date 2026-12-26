@@ -1,0 +1,10 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Geist';
+src: url('/looks/loading/type/geist.woff2') format('woff2');
+font-weight: 100 900;
+font-style: normal;
+font-display: swap;
+size-adjust: 94%;
+}

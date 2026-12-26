@@ -1,0 +1,393 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{Hall}from'./hall.js';
+import{FRAME,HALL}from'./picture.js';
+import{AFTER,OTHER,STUDIO,pose,tuckIn}from'./places.js';
+import{list,tiles}from'/looks/words.js';
+import{Sound}from'/looks/sound/sound.js';
+import{plan}from'./tune.js';
+import{apps}from'/looks/apps.js';
+import{Boards}from'./boards.js';
+import{Swarm}from'./swarm.js';
+import{Crew}from'./crew.js';
+import{Fuse}from'./fuse.js';
+import{Hands}from'./hands.js';
+import{Paint}from'./words-on-walls.js';
+import{clamp,smooth}from'/looks/kit/shape.js';
+import{between,ever}from'./turns.js';
+
+const D=document,
+$=(s,e=D)=>e.querySelector(s),
+$$=(s,e=D)=>[...e.querySelectorAll(s)],
+root=D.documentElement;
+const asked=new URLSearchParams(location.search),
+held=asked.has('still'),
+calm=matchMedia('(prefers-reduced-motion: reduce)'),
+title=D.title;
+let pin=asked.has('u')?+asked.get('u'):null;
+const stops=$$('.stop'),
+copies=stops.map((s)=>$('.copy',s)),
+LAST=stops.length-1,
+marks=$$('.plan a'),
+you=$('.you');
+const LEG=[1.9,3,2.2,1.7,2];
+const EXPO=[0.62,0.62,0.74,0.72,0.64,0.6],
+TALL_BLOG=1.2;
+
+
+const w={
+root,
+copies,
+W:0,
+H:0,
+s:1,
+layout:'wide',
+small:Math.min(innerWidth,innerHeight)<600,
+still:held||calm.matches,
+u:pin??0,
+E:{},
+sway:{x:0,y:0,X:0,Y:0},
+walk:{x:0,X:0},
+time:0,
+idle:0,
+five:false,
+other:false,
+lit:null,
+dirty:true,
+sound:new Sound(plan),
+
+place:()=>(list.length&&(w.other||!tiles.length)?OTHER:w.five?AFTER:STUDIO),
+};
+let swarm,boards,crew,fuse,hands,paint;
+let tops=[0],
+intro=0,
+alive=true;
+
+const wantU=()=>{
+for(let i=0;i<LAST;i++)
+if(scrollY<tops[i+1])return i+clamp((scrollY-tops[i])/(tops[i+1]-tops[i]));
+return LAST;
+};
+const pace={slow:0,heavy:0,dpr:1,last:0};
+function size(){
+const W=root.clientWidth,
+H=innerHeight;
+if(!W||!H)return false;
+const layout=W/H>1.02?'wide':'tall',
+[fw,fh]=FRAME[layout],
+s=layout==='tall'?Math.min(W/fw,Math.max(H/fh,0.74)):Math.min(W/fw,H/fh);
+Object.assign(w,{W,H,layout,s,dirty:true});
+root.classList.toggle('wide',layout==='wide');
+root.classList.toggle('tall',layout==='tall');
+root.style.setProperty('--s',s.toFixed(4));
+tops=[0];
+stops.slice(0,LAST).forEach((q,i)=>{
+const k=Math.round(H*LEG[i]);
+q.style.height=k+'px';
+tops.push(tops[i]+k);
+});
+const sharp=devicePixelRatio||1;
+w.hall.size(W,H,held?Math.min(sharp,2):Math.min(sharp,w.small?2:1.6)*pace.dpr,s);
+w.hall.roof.visible=layout==='wide';
+paint.again();
+swarm.size();
+boards.paint();
+crew.size();
+return true;
+}
+
+
+function walkOn(dt){
+const{sway,walk}=w;
+if(pin==null){
+const to=w.still?Math.round(wantU()):wantU();
+w.u=w.still?to:w.u+(to-w.u)*(1-Math.exp(-dt*5));
+if(Math.abs(to-w.u)<0.0004)w.u=to;
+if(Math.abs(to-w.u)>0.02&&walk.X)walk.X*=Math.exp(-dt*4);
+if(intro>0)intro=w.still||wantU()>0.03?0:Math.max(0,intro-dt/1.9);
+}
+if(!hands.down){
+const f=Math.exp(-dt*(hands.over?6:1.15));
+sway.X*=f;
+sway.Y*=f;
+}
+
+if(
+!w.still&&
+pin==null&&
+!hands.drag&&
+w.idle>5&&
+Math.abs(w.u-Math.round(w.u))<0.01&&
+w.u<5
+){
+const k=((w.idle-5)%11)/4;
+if(k<1)sway.X=Math.sin(k*Math.PI*2)*0.075*Math.sin(k*Math.PI);
+}
+const g=1-Math.exp(-dt*7);
+sway.x+=(sway.X-sway.x)*g;
+sway.y+=(sway.Y-sway.y)*g;
+walk.x+=(walk.X-walk.x)*(1-Math.exp(-dt*6));
+if(Math.abs(sway.x)<4e-5&&Math.abs(sway.X)<4e-5)sway.x=sway.X=0;
+if(Math.abs(sway.y)<4e-4)sway.y=0;
+if(Math.abs(walk.x-walk.X)<4e-5)walk.x=walk.X;
+}
+function step(dt){
+const{hall,E,u:was}=w;
+w.time+=dt;
+w.idle+=dt;
+walkOn(dt);
+fuse.step(dt);
+const A=Math.min(LAST,Math.floor(w.u)),
+B=Math.min(LAST,A+1),
+t=ever(0.05,0.95,w.u-A),
+side=w.sway.x+w.walk.x-0.62*ever(0,1,intro),
+near=t<0.5?A:B,
+k=Math.min(t,1-t),
+off=Math.abs(side)*12+Math.abs(w.sway.y)+fuse.shake,
+there=k<0.004&&off<0.02;
+pose(w.layout,A,B,t,E,side);
+E.y=Math.max(0.4,E.y+w.sway.y);
+if(fuse.shake>0.01){
+E.x+=Math.sin(w.time*61)*fuse.shake*0.05;
+E.y+=Math.sin(w.time*53)*fuse.shake*0.05;
+}
+hall.sun(between(A,B,t));
+swarm.step(dt,A,B,t,near);
+crew.step(dt,near);
+hear(near,w.still||!dt?0:Math.min(1,(Math.abs(w.u-was)/dt)*2.2)*Math.sin(Math.PI*t));
+copies.forEach((c,i)=>c.classList.toggle('lock',i===near&&(there||(intro>0&&!i))));
+root.classList.toggle('lined',there);
+paint.words(A,intro>0?0:smooth(0.42,0.16,t));
+paint.words(A+1,t>0?smooth(0.58,0.84,t):0);
+lens(A,B,t,near,off);
+hall.eye(E);
+hands.step();
+map(near);
+byItself(dt,near,there);
+w.dirty=true;
+}
+function lens(A,B,t,near,off){
+const{hall}=w,
+{lens}=hall.look,
+{uBlast,uTime,uTK,uLine}=hall.U,
+k=Math.min(t,1-t),
+light=(i)=>EXPO[i]*(i===4&&w.layout==='tall'?TALL_BLOG:1);
+lens.focus=9;
+lens.exposure=between(light(A),light(B),t);
+lens.blur=(w.layout==='wide'?0.03:0.015)+Math.min(0.1,off*0.02)+0.1*Math.sin(Math.PI*t);
+lens.haze=Math.min(0.5,uBlast.value.w*0.006);
+uTime.value=hall.look.time=w.time;
+uTK.value=near===STUDIO?1-smooth(0.02,0.4,k):0;
+uLine.value=0.3+0.7*smooth(0,0.12,Math.max(k,Math.min(0.12,off*0.04)));
+}
+
+function map(near){
+marks.forEach((a,i)=>{
+if((a.getAttribute('aria-current')==='true')===(i===near))return;
+if(i===near)a.setAttribute('aria-current','true');
+else a.removeAttribute('aria-current');
+});
+if(!you)return;
+const x=(w.E.x-HALL.x0)/(HALL.x1-HALL.x0),
+z=(w.E.z-HALL.z0)/(HALL.z1-HALL.z0);
+you.style.transform=`translate(${(x*100).toFixed(1)}%,${(z*100).toFixed(1)}%) rotate(${(w.E.yaw*57.296).toFixed(1)}deg)`;
+}
+let heard=-1,
+winding=0;
+function hear(near,wind){
+const{sound}=w;
+if(near!==heard)sound.mood((heard=near));
+
+if(!sound.on||(wind<0.02&&!winding))return;
+winding=wind;
+sound.steady?.reels?.level(wind);
+sound.steady?.reels?.tone(480+wind*620);
+}
+
+let waited=0;
+function byItself(dt,near,there){
+if(near!==STUDIO||w.lit!=null||w.still||pin!=null||waited>14)return;
+waited+=dt;
+if(waited>14&&there)fuse.light();
+else waited=Math.min(waited,14);
+}
+const draw=()=>{
+w.hall.render();
+w.dirty=false;
+};
+function frame(now){
+requestAnimationFrame(frame);
+if(!alive||!w.W)return;
+const gone=Math.max(0,now-pace.last);
+pace.last=now;
+if(w.still){
+if(pin==null&&Math.round(wantU())!==w.u)w.dirty=true;
+if(!w.dirty)return;
+step(0.05);
+draw();
+return;
+}
+for(let r=Math.min(gone,500);r>0;r-=50)step(Math.min(50,r)/1000);
+draw();
+
+pace.heavy=gone<1500?0:pace.heavy+1;
+if(pace.heavy&&pace.heavy<3)return;
+const g=Math.min(gone,1500);
+pace.slow=pace.slow*0.92+g*0.08;
+if(pace.slow<=30||pace.dpr<=0.5||w.time<2)return;
+pace.dpr=Math.max(0.5,pace.dpr*(g>200?0.6:0.84));
+pace.slow=18;
+if(pace.dpr<0.75)w.hall.thrift();
+size();
+step(0);
+draw();
+}
+
+
+function links(){
+const go=(i)=>{
+hands.home();
+scrollTo({top:tops[i],behavior:w.still?'instant':'smooth'});
+};
+$$('a[href^="#"]').forEach((a)=>
+a.addEventListener('click',(e)=>{
+const i=stops.findIndex((q)=>'#'+q.id===a.getAttribute('href'));
+if(i<0)return;
+e.preventDefault();
+go(i);
+if(a.closest('.plan'))return;
+copies[i].tabIndex=-1;
+copies[i].focus({preventScroll:true});
+}),
+);
+D.addEventListener('focusin',(e)=>{
+const i=copies.findIndex((c)=>c.contains(e.target));
+if(i<0)return;
+if(Math.abs(wantU()-i)>0.06&&pin==null)scrollTo({top:tops[i],behavior:'instant'});
+hands.home();
+});
+}
+function news(){
+D.addEventListener('visibilitychange',()=>{
+alive=!D.hidden;
+pace.last=performance.now();
+});
+addEventListener('resize',()=>{
+const at=w.u;
+if(!size())return;
+if(pin==null&&Math.abs(at-Math.round(at))<0.02)
+scrollTo({top:tops[Math.round(at)],behavior:'instant'});
+step(0);
+draw();
+});
+calm.addEventListener('change',()=>{
+w.still=held||calm.matches;
+w.dirty=true;
+});
+D.fonts?.ready.then(()=>{
+w.repaint();
+boards.paint();
+});
+$('.hall').addEventListener('webglcontextlost',(e)=>{
+e.preventDefault();
+root.classList.remove('js');
+root.classList.add('flat');
+alive=false;
+});
+apps.on(({app,d})=>{
+w.other=app!==list[0];
+boards.show(app);
+if(w.still)swarm.put(w.place());
+else{
+swarm.change(w.place(),d);
+crew.change();
+w.sound.play('winch',{pan:d*0.4});
+}
+paint.hold();
+w.dirty=true;
+});
+}
+
+function start(){
+w.hall=new Hall($('.hall'),{still:w.still,small:w.small});
+tuckIn(w.hall.half);
+paint=new Paint(w);
+boards=new Boards(w);
+boards.app=apps.app;
+swarm=new Swarm(w,boards);
+crew=new Crew(w);
+fuse=new Fuse(w,swarm,boards,crew);
+hands=new Hands(w,swarm,crew,fuse);
+crew.hands=hands;
+w.repaint=()=>{
+paint.again();
+w.dirty=true;
+};
+w.landed=(i,size,hit)=>{
+crew.landed(i);
+if(hit>1)w.sound.play('thud',{size,hit});
+};
+size();
+swarm.put(w.place());
+if(pin==null){
+w.u=w.still?Math.round(wantU()):wantU();
+if(!w.still&&w.u<0.03)intro=1;
+}
+links();
+news();
+
+const stay=(u)=>{
+w.u=pin=u;
+scrollTo({top:tops[Math.min(Math.round(u),LAST)],behavior:'instant'});
+};
+if(pin!=null)stay(pin);
+const run=(k)=>{
+for(let i=0;i<k;i++)step(0.05);
+draw();
+};
+window.world={
+...{run,step,draw,w,swarm,crew,fuse,boards,hands,hall:w.hall},
+get u(){
+return w.u;
+},
+set u(u){
+stay(u);
+},
+};
+window.photograph=(u,warm=20)=>{
+stay(u);
+w.five=false;
+swarm.put(w.place());
+run(Math.min(Math.max(warm,36),60));
+return[w.hall.tris,w.hall.calls];
+};
+run(pin!=null?40+Math.min(+(asked.get('warm')||0),80):1);
+root.classList.add('live');
+if(pin!=null){
+setTimeout(()=>(D.title=title+' ready'),60);
+return;
+}
+pace.last=performance.now();
+requestAnimationFrame(frame);
+
+const more=[1,2,3,4,5];
+const next=()=>{
+if(!more.length)return;
+w.hall.radFor(more.shift());
+(window.requestIdleCallback||setTimeout)(next,{timeout:900});
+};
+setTimeout(next,700);
+}
+
+let able=false;
+try{
+able=!!D.createElement('canvas').getContext('webgl2');
+}catch{
+
+}
+if(able)start();
+else{
+root.classList.remove('js');
+root.classList.add('flat');
+D.title=title+' ready';
+}

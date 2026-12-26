@@ -1,0 +1,651 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--bg: #e9dfca;
+--ink: #17130f;
+--link: #9c2408;
+--tint: #ddd0b6;
+--line: #b7a78a;
+--focus: #0b57d0;
+--code-bg: #1b1713;
+--code-ink: #f3ead9;
+--red: #d8431a;
+--body: 'Source Serif 4', 'Trebuchet MS', sans-serif;
+--head: var(--body);
+--head-w: 700;
+}
+html {
+background: #e9dfca;
+}
+.front {
+background: #e9dfca;
+color: var(--ink);
+overflow-x: clip;
+}
+.view {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100vh;
+height: 100lvh;
+display: block;
+visibility: hidden;
+touch-action: pan-y;
+cursor: zoom-in;
+}
+.lit .view {
+visibility: visible;
+}
+.held .view {
+cursor: grabbing;
+}
+.view,
+.held {
+-webkit-user-select: none;
+user-select: none;
+-webkit-touch-callout: none;
+}
+.front a {
+color: inherit;
+font-weight: 650;
+text-decoration-thickness: 0.08em;
+}
+.front a:hover {
+text-decoration-thickness: 0.16em;
+}
+.front ul {
+margin: 0;
+padding: 0;
+list-style: none;
+}
+.moves,
+.tail {
+display: none;
+}
+.deep .moves {
+display: revert;
+}
+.deep .tail {
+display: block;
+}
+
+.deep .stop {
+position: fixed;
+inset: 0;
+height: 100vh;
+height: 100lvh;
+z-index: 1;
+visibility: hidden;
+pointer-events: none;
+transform-origin: 50% 50%;
+}
+.deep .on .copy {
+pointer-events: auto;
+}
+.deep .copy {
+position: absolute;
+font-size: clamp(1rem, 0.55rem + 0.75vw, 1.6rem);
+line-height: 1.42;
+}
+.copy > * + * {
+margin-top: 0.75em;
+}
+.copy h2,
+.copy h3 {
+font-weight: 700;
+line-height: 1.1;
+letter-spacing: -0.015em;
+}
+.deep h1 {
+position: absolute;
+width: 1px;
+height: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+}
+
+.deep .page .copy {
+left: calc(var(--dot, 60vw) + 1.8vw);
+right: 2.4vw;
+bottom: calc(100% - var(--foot, 84vh) + 11.5vh);
+font-size: clamp(0.95rem, min(1.36vw, 2.15vh), 1.9rem);
+line-height: 1.38;
+}
+@media (min-aspect-ratio: 95/100) and (max-height: 480px) {
+.deep .page .copy {
+left: calc(var(--side, 66vw) + 2.4vw);
+bottom: auto;
+top: 3rem;
+}
+}
+.page .lede {
+font-size: 1.22em;
+line-height: 1.28;
+font-weight: 600;
+text-wrap: balance;
+}
+.page nav {
+display: flex;
+flex-wrap: wrap;
+gap: 0.1em 1.1em;
+}
+.page .how {
+font-size: 0.92em;
+}
+
+.deep .studio .copy {
+left: 56%;
+width: min(35%, 34rem);
+top: 50%;
+transform: translateY(-50%);
+}
+.studio h2 {
+font-size: 1.95em;
+}
+.studio h3 {
+font-size: 1.5em;
+margin-top: 1em;
+}
+.studio h3 + p {
+margin-top: 0.3em;
+}
+.studio .line {
+font-weight: 650;
+}
+.talks .list a,
+.writing .list a {
+text-wrap: balance;
+}
+.deep .talks .list a {
+display: block;
+width: fit-content;
+}
+.front button {
+display: inline;
+background: none;
+border: 0;
+padding: 0;
+font: inherit;
+font-weight: 650;
+color: inherit;
+text-decoration: underline;
+text-decoration-thickness: 0.08em;
+text-underline-offset: 0.18em;
+}
+.front button:hover {
+text-decoration-thickness: 0.16em;
+}
+.news {
+min-height: 1.42em;
+}
+
+.deep .job .copy {
+left: 7%;
+width: fit-content;
+max-width: 42%;
+top: 66%;
+transform: translateY(-50%);
+color: #e9edf0;
+padding: 1.1em 1.4em;
+}
+.job p {
+font-size: 1.45em;
+line-height: 1.24;
+font-weight: 600;
+letter-spacing: -0.01em;
+text-wrap: balance;
+}
+
+.deep .talks .copy {
+left: 50%;
+top: 49%;
+width: min(59vh, 60vw);
+transform: translate(-50%, -50%);
+color: #1d0e05;
+font-size: clamp(1rem, 2.7vh, 2.3rem);
+line-height: 1.3;
+}
+.deep .talks h2 {
+font-size: 2.6em;
+letter-spacing: -0.03em;
+line-height: 1;
+margin-bottom: 0.3em;
+}
+.talks li + li {
+margin-top: 0.6em;
+}
+.talks li a {
+display: block;
+line-height: 1.22;
+}
+.talks span {
+font-size: 0.92em;
+}
+
+.deep .rain .copy {
+inset: 0;
+}
+.deep .drops li {
+position: absolute;
+display: grid;
+place-items: center;
+translate: -50% -50%;
+width: 9.2em;
+height: 9.2em;
+}
+.drops a {
+color: #fbfff2;
+font-size: 1.25em;
+font-weight: 700;
+text-shadow:
+0 0 0.35em #0b2203,
+0 0.05em 0.2em #0b2203;
+}
+.deep .drops li:nth-child(1) {
+left: 31%;
+top: 31%;
+}
+.deep .drops li:nth-child(2) {
+left: 50%;
+top: 58%;
+width: 10.4em;
+height: 10.4em;
+}
+.deep .drops li:nth-child(3) {
+left: 24%;
+top: 68%;
+width: 6.6em;
+height: 6.6em;
+}
+.deep .drops li:nth-child(4) {
+left: 62%;
+top: 27%;
+width: 8.6em;
+height: 8.6em;
+}
+.deep .drops li:nth-child(5) {
+left: 82%;
+top: 38%;
+}
+.deep .drops li:nth-child(n + 6) {
+left: 40%;
+top: 84%;
+}
+
+.deep .writing .copy {
+left: 50%;
+top: 15.5vh;
+width: min(62vw, 122vh);
+transform: translateX(-50%);
+}
+.deep .writing :is(h2, li, .all) {
+min-height: 7.3vh;
+display: flex;
+align-items: center;
+gap: 0.2em 1.2em;
+padding: 0.2em 2.4em;
+margin: 0 0 1.9vh;
+font-size: clamp(0.95rem, 2.3vh, 1.9rem);
+line-height: 1.2;
+}
+.writing h2 {
+font-size: 1em;
+}
+.deep .writing :is(h2, .list li:nth-child(3)) {
+rotate: -0.55deg;
+}
+.deep .writing :is(.list li:nth-child(1), .list li:nth-child(5)) {
+rotate: 0.5deg;
+}
+.deep .writing .all {
+rotate: -0.35deg;
+}
+.deep .writing h2 {
+justify-content: center;
+}
+.deep .writing h2 span {
+font-size: 1.9em;
+letter-spacing: -0.02em;
+}
+.writing li span {
+margin-left: auto;
+white-space: nowrap;
+font-size: 0.92em;
+}
+.deep .writing .all {
+justify-content: center;
+margin: 0;
+}
+.tools {
+position: fixed;
+z-index: 3;
+left: 0;
+right: 0;
+bottom: 0;
+margin: 0;
+padding: 0 var(--gutter) 1rem;
+font-size: 1rem;
+line-height: 1.4;
+pointer-events: none;
+font-variant-numeric: tabular-nums;
+}
+.deep .tools {
+display: flex;
+justify-content: space-between;
+gap: 1rem;
+}
+.tools button {
+pointer-events: auto;
+}
+.stop[data-far] :is(a, button) {
+pointer-events: none !important;
+}
+
+html:is([data-at='4'], [data-at='5'], [data-at='6']) .tools::before {
+content: '';
+position: absolute;
+z-index: -1;
+inset: -2.4rem 0 0;
+background: linear-gradient(#0000, #000000b8);
+}
+.tools {
+color: #17130f;
+}
+[data-at='2'] .tools,
+[data-at='3'] .tools,
+[data-at='4'] .tools,
+[data-at='5'] .tools,
+[data-at='6'] .tools {
+color: #fff;
+text-shadow:
+0 0 0.5em #000,
+0 0 0.2em #000;
+}
+.front .skip {
+color: #fff;
+background: #17130f;
+}
+.front :focus-visible {
+outline: 3px solid #0b57d0;
+outline-offset: 3px;
+}
+:is(.job, .rain) :focus-visible,
+html:is([data-at='2'], [data-at='3'], [data-at='4'], [data-at='5'], [data-at='6']) .tools :focus-visible {
+outline-color: #ffd23f;
+}
+.stop:focus {
+outline: none;
+}
+
+@media (max-aspect-ratio: 95/100) {
+.deep .copy {
+font-size: clamp(0.95rem, 4.1vw, 1.5rem);
+line-height: 1.38;
+}
+.deep .page .copy {
+left: 1.3rem;
+right: 1.3rem;
+bottom: auto;
+top: calc(var(--foot, 60vh) + 7.4vh);
+font-size: clamp(0.95rem, 4.1vw, 1.5rem);
+}
+.deep .studio .copy {
+left: 1.3rem;
+right: 1.3rem;
+width: auto;
+top: auto;
+bottom: 3.4rem;
+transform: none;
+}
+.deep .studio .copy > * + * {
+margin-top: 0.5em;
+}
+.studio h2 {
+font-size: 1.65em;
+}
+.deep .studio .copy h3 {
+font-size: 1.35em;
+margin-top: 0.75em;
+}
+.deep .studio h3 + p {
+margin-top: 0.2em;
+}
+.deep .job .copy {
+left: 1.6rem;
+right: 1.6rem;
+width: auto;
+max-width: none;
+top: 57%;
+padding: 1em 1.1em;
+}
+.job p {
+font-size: 1.3em;
+}
+.deep .talks .copy {
+width: min(80vw, 40vh);
+font-size: clamp(0.92rem, 3.9vw, 1.5rem);
+}
+.drops a {
+font-size: 1.1em;
+}
+.deep .drops li {
+width: 7.4em;
+height: 7.4em;
+}
+.deep .drops li:nth-child(1) {
+left: 30%;
+top: 22%;
+}
+.deep .drops li:nth-child(2) {
+left: 66%;
+top: 38%;
+width: 8.6em;
+height: 8.6em;
+}
+.deep .drops li:nth-child(3) {
+left: 24%;
+top: 47%;
+width: 5.4em;
+height: 5.4em;
+}
+.deep .drops li:nth-child(4) {
+left: 72%;
+top: 62%;
+width: 7.2em;
+height: 7.2em;
+}
+.deep .drops li:nth-child(5) {
+left: 22%;
+top: 64%;
+}
+.deep .drops li:nth-child(n + 6) {
+left: 20%;
+top: 81%;
+}
+.deep .writing .copy {
+width: 84vw;
+top: 8vh;
+}
+.deep .writing :is(h2, li, .all) {
+min-height: 8vh;
+font-size: clamp(0.92rem, 3.9vw, 1.4rem);
+display: grid;
+align-content: center;
+gap: 0;
+padding: 0.35em 1.35em;
+margin-bottom: 1.5vh;
+}
+.writing li span {
+margin-left: 0;
+}
+.tools {
+font-size: 0.92rem;
+padding-bottom: 0.7rem;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.deep .tools [data-sound],
+.how {
+display: none;
+}
+}
+
+
+html:not(.deep) .view {
+display: none;
+}
+html:not(.deep) .stop {
+padding: clamp(2rem, 6vw, 5rem) var(--gutter);
+}
+html:not(.deep) .copy {
+max-width: 46rem;
+margin-inline: auto;
+font-size: 1.15rem;
+line-height: 1.5;
+}
+html:not(.deep) .page {
+min-height: 96svh;
+display: grid;
+align-content: center;
+}
+html:not(.deep) .page .copy {
+max-width: 78rem;
+width: 100%;
+}
+html:not(.deep) .page h1 {
+font: 800 clamp(4.6rem, 21vw, 19rem)/0.8 var(--head);
+letter-spacing: -0.055em;
+color: var(--red);
+text-shadow:
+0 -1px 1px #7c1f04,
+0 2px 1px #fff8;
+margin-bottom: 0.32em;
+}
+html:not(.deep) .page h1 span {
+display: block;
+}
+html:not(.deep) .page h1 span:last-child::after {
+content: '';
+display: inline-block;
+width: 0.17em;
+height: 0.17em;
+margin-left: 0.06em;
+border-radius: 50%;
+background: #111;
+}
+html:not(.deep) .studio {
+background: #17130f;
+color: #f3ead9;
+}
+html:not(.deep) .job {
+background: #0c1a20;
+color: #ffd9a0;
+}
+html:not(.deep) .job h2 {
+position: static !important;
+width: auto;
+height: auto;
+margin: 0;
+clip-path: none;
+font-size: clamp(2.6rem, 9vw, 6rem);
+letter-spacing: -0.03em;
+}
+html:not(.deep) .talks {
+background: #c98e4e;
+color: #1d0e05;
+}
+html:not(.deep) .rain {
+background: #17480c;
+color: #fbfff2;
+}
+html:not(.deep) .drops {
+display: flex;
+flex-wrap: wrap;
+gap: 0.4em 2em;
+font-size: 1.5em;
+}
+html:not(.deep) .writing {
+background: #0b1a33;
+color: #f1e8d6;
+}
+html:not(.deep) .copy h2 {
+font-size: min(2.4em, 8.4vw);
+}
+html:not(.deep) .copy h3 {
+font-size: 1.6em;
+}
+html:not(.deep) .writing li + li {
+margin-top: 0.7em;
+}
+html:not(.deep) .writing span,
+html:not(.deep) .talks span {
+display: block;
+font-size: 0.92em;
+}
+
+
+.inner {
+--band: clamp(15rem, 46vh, 30rem);
+background: var(--bg);
+}
+.inner.post {
+--band: clamp(12rem, 36vh, 23rem);
+}
+.inner.lost {
+--band: 70vh;
+}
+.inner .porthole {
+position: absolute;
+inset: 0 0 auto;
+height: var(--band);
+overflow: hidden;
+background: #17130f;
+}
+.porthole canvas {
+width: 100%;
+height: 100%;
+display: block;
+}
+.inner .mast {
+position: relative;
+padding-top: var(--band);
+}
+.inner .nav {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+color: #fff;
+text-shadow:
+0 0 0.6em #000,
+0 0 0.25em #000;
+}
+.inner .mast-in,
+.inner .sheet {
+max-width: 64rem;
+margin-inline: auto;
+}
+.inner .mast-in {
+padding-block: clamp(1.6rem, 4vw, 3rem) 1rem;
+}
+.inner h1 {
+letter-spacing: -0.03em;
+line-height: 1;
+color: #b5330f;
+}
+html:not(.js) .inner .porthole {
+background: linear-gradient(120deg, #17130f, #0c1a20 40%, #17480c);
+}
+
+
+:root {
+--exits-top: 3px;
+--exits-side: 16px;
+--exits-ink: rgb(20, 16, 13);
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 3px;
+--exits-side: 16px;
+}
+}

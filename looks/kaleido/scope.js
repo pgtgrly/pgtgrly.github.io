@@ -1,0 +1,295 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+
+import{loaded}from'/looks/faces.js';
+import{$,band,canvas,pinned,reduced,root,still,stop0,warm,word}from'./page.js';
+import{clamp,mix,rng,smooth}from'./tools.js';
+import{card}from'./gl/context.js';
+import{atlas}from'./cap/atlas.js';
+import{Chamber}from'./cap/chamber.js';
+import{fill}from'./cap/fill.js';
+import{NAME}from'./cap/letters.js';
+import{RECIPES,setLetter,tilesOf}from'./cap/recipes.js';
+import{CHARMS}from'./studio/charms.js';
+import{crew}from'./studio/crew.js';
+import{showing}from'./studio/showing.js';
+import{fuse}from'./studio/bang.js';
+import{extent,mirrors,mirrorsAt,sideways}from'./tube/mirrors.js';
+import{wordsOf}from'./tube/words.js';
+import{clockwork,stopOf}from'./time.js';
+import{drawing,programs}from'./draw.js';
+import{hands}from'./hands.js';
+import{looking,tray}from'./tray.js';
+import{tiles}from'/looks/words.js';
+import{Sound}from'/looks/sound/sound.js';
+import{plan}from'./tune.js';
+
+const MOST=3.2e6,
+CAP=2.7e6;
+
+
+function shared(g){
+const hour=new Date().getHours()+new Date().getMinutes()/60,
+day=pinned||still?0.55:smooth(5,9,hour)*smooth(20,16.5,hour),
+secs=$('.stop'),
+cap=new Chamber();
+return{
+g,
+canvas,
+cap,
+T:cap.all,
+secs,
+ins:secs.map((s)=>$('.in',s)[0]),
+hint:$('.hint')[0],
+
+W:0,
+H:0,
+dpr:1,
+scale:g.soft&&!still&&!pinned?0.5:1,
+uE:[500,400],
+U:1,
+
+boxes:[],
+calm:[0,0,0,0],
+print:[100,100],
+homes:{},
+shown:1,
+
+picked:-1,
+aim:0,
+t:0,
+cur:0,
+phi:0,
+om:0,
+drag:0,
+dragTo:0,
+auto:0,
+idle:0,
+rush:0,
+M0:null,
+lamp:0.6,
+key:[1.18,mix(0.84,1.02,day),mix(0.52,0.9,day)],
+
+open:0,
+openTo:0,
+fuse:0,
+flash:0,
+crack:0,
+updown:0,
+extra:0,
+er:0,
+
+mouse:{x:-1e4,y:0,vx:0,vy:0,on:0},
+hold:{turn:false,thing:null},
+trail:[],
+sheet:{at:[0,0],to:[0,0],print:null},
+noise:()=>{},
+say:()=>{},
+};
+}
+
+const g=card(canvas);
+if(g){
+await loaded;
+begin(shared(g));
+}else{
+root.classList.remove('js');
+console.info('No 3D here, so the page is showing its words without the mirrors.');
+}
+
+
+function fit(w){
+const W=canvas.clientWidth,
+H=canvas.clientHeight;
+if(!W||!H)return;
+Object.assign(w,{W,H,short:!band&&H<540&&W>H*1.2});
+w.phone=(W<700||W<H*0.82)&&!band&&!w.short;
+const sharp=Math.min(devicePixelRatio,2,Math.sqrt(MOST/(W*H)))*w.scale;
+canvas.width=Math.round(W*sharp);
+canvas.height=Math.round(H*sharp);
+w.dpr=canvas.width/W;
+w.mid=Math.round(W/2);
+sideways(w);
+w.my=Math.round(H*(band?0.5:w.phone?0.465:0.485));
+w.hole=band?W:w.short?W*0.48:w.phone?H*0.6:Math.min(H*0.76,W*0.5);
+w.stopH=w.secs[0]?.offsetHeight??H;
+root.style.setProperty('--mx',w.mid+'px');
+root.style.setProperty('--my',w.my+'px');
+
+let[a,b]=[0,0];
+for(let i=0;i<Math.max(1,w.secs.length);i++)
+for(const n of band?[4]:[3,4,5,6,8,0]){
+if(n===3&&mirrorsAt(w,i)!==3)continue;
+const size=extent(mirrors(w,i,n).walls);
+a=Math.max(a,size[0]);
+b=Math.max(b,size[1]);
+}
+w.uE=[Math.ceil(a)+4,Math.ceil(b)+4];
+const most=g.soft&&!pinned&&!still?3e5:CAP,
+k=Math.min(w.dpr*1.5,Math.sqrt(most/(4*w.uE[0]*w.uE[1]))),
+deep={mips:true};
+for(const s of[w.cell,w.half,w.view,w.glow])g.drop(s);
+w.cell=g.target(Math.round(w.uE[0]*2*k),Math.round(w.uE[1]*2*k),deep);
+w.half=g.target(Math.max(8,w.cell.w>>1),Math.max(8,w.cell.h>>1),deep);
+w.view=g.target(canvas.width,canvas.height);
+w.glow=g.target(Math.max(8,canvas.width>>2),Math.max(8,canvas.height>>2),deep);
+for(const s of[w.cell,w.half]){
+g.onto(s);
+g.gl.clearColor(0,0,0,1);
+g.gl.clear(g.gl.COLOR_BUFFER_BIT);
+}
+w.M0=null;
+}
+
+function begin(w){
+const P=programs(g),
+ready=()=>{
+if(!pinned&&!Object.values(P).every(g.done))return setTimeout(ready,30);
+try{
+Object.values(P).forEach(g.use);
+}catch(e){
+root.classList.remove('js');
+console.info('The kaleidoscope would not start, so the page is showing its words.',e.message);
+return;
+}
+fit(w);
+if(w.W)open(w,P);
+else addEventListener('resize',ready,{once:true});
+};
+ready();
+}
+
+function open(w,P){
+const r=rng(11),
+first=[...new Set(band?word:NAME.first+NAME.last)].map((l)=>[l,(b)=>setLetter(b,l)]),
+odd=RECIPES.filter(([n])=>!band||/cog|wire|foil|feather|moon/.test(n));
+w.atlas=atlas(g,[...first,...(band?[]:CHARMS),...(band?[]:tilesOf(tiles)),...odd]);
+w.words=wordsOf(w);
+Object.assign(w,drawing(w,P));
+fill(w.cap,band?0.6:w.phone||w.short?0.74:1,band?word:undefined);
+for(const t of w.T){
+t.x=(r()*2-1)*w.uE[0]*0.7;
+t.y=(r()*2-1)*w.uE[1]*0.55;
+}
+w.look=looking(w);
+w.turn=(d)=>{
+w.dragTo=Math.round((w.dragTo+d)*1e6)/1e6;
+w.idle=0;
+if(!still)return;
+w.drag=w.dragTo;
+w.redraw();
+};
+if(!band){
+w.crew=crew(w);
+showing(w);
+fuse(w);
+tray(w);
+w.sound=new Sound(plan);
+w.noise=(name,how)=>w.sound.play(name,how);
+}
+const advance=clockwork(w);
+w.settle=(n)=>{
+for(let i=0;i<n;i++)advance(0.04);
+};
+
+w.atlas.bake(pinned||still?99:first.length);
+root.classList.add('lit');
+advance(0);
+for(const t of w.T){
+t.s=t.size;
+if(t.home)Object.assign(t,{x:t.home.x,y:t.home.y,a:t.home.a||0});
+}
+w.settle(pinned||still?100:60);
+w.render();
+root.classList.add('on');
+if(!band)hands(w);
+const more=()=>{
+if(!w.atlas.left)return;
+w.atlas.bake(1);
+setTimeout(more,g.soft?60:16);
+};
+setTimeout(more,60);
+document.fonts?.ready.then(()=>!band&&w.words.read(w.cur));
+canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit','on','js'));
+addEventListener('resize',()=>resized(w,advance));
+photographs(w,advance);
+run(w,advance);
+}
+
+function resized(w,advance){
+
+if(canvas.clientWidth===w.W&&Math.abs(canvas.clientHeight-w.H)<=130)return;
+const u=scrollY/w.stopH;
+fit(w);
+if(!band)scrollTo({top:u*w.stopH,behavior:'instant'});
+advance(0);
+if(still)w.settle(80);
+w.render();
+}
+
+function run(w,advance){
+if(pinned){
+canvas.style.transition='none';
+if(band)window.world.run(8);
+else window.photograph(stop0,warm);
+document.title+=' ready';
+return;
+}
+let waiting=0;
+w.redraw=()=>{
+cancelAnimationFrame(waiting);
+waiting=requestAnimationFrame(()=>{
+const there=Math.round(stopOf(w))===w.cur;
+advance(there?0.02:0);
+if(!there)w.settle(90);
+w.render();
+w.render();
+});
+};
+if(still){
+addEventListener('scroll',w.redraw,{passive:true});
+w.redraw();
+return;
+}
+let before=performance.now(),
+late=0;
+
+const keepUp=(secs)=>{
+if(secs>1.5)return;
+late=secs>1/36?late+Math.min(secs,0.5):Math.max(0,late-secs*0.5);
+if(late<=1.5||w.scale<=0.5)return;
+late=-2;
+w.scale=Math.max(0.5,w.scale*0.8);
+fit(w);
+advance(0);
+};
+const frame=(now)=>{
+const secs=Math.max(0,now-before)/1000;
+before=now;
+requestAnimationFrame(frame);
+if(document.hidden||(band&&scrollY>w.H+40))return;
+keepUp(secs);
+advance(clamp(secs,0,0.05));
+w.render();
+};
+requestAnimationFrame(frame);
+document.addEventListener('visibilitychange',()=>(before=performance.now()));
+}
+
+
+function photographs(w,advance){
+if(reduced&&!pinned)return;
+w.run=(n)=>{
+for(let i=0;i<n;i++){
+advance(0.05);
+if(i>n-3)w.render();
+}
+};
+window.world=w;
+window.photograph=(u,n=20)=>{
+scrollTo({top:u*w.stopH,behavior:'instant'});
+w.settle(110);
+w.run(Math.max(3,n));
+};
+}

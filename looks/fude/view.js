@@ -1,0 +1,45 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit=(a)=>{
+const l=Math.hypot(...a)||1;
+return[a[0]/l,a[1]/l,a[2]/l];
+};
+
+const NEAR=0.5;
+const FAR=900;
+
+
+export function look({at,to,fov,lift=0,aspect,high}){
+const back=unit(sub(at,to));
+const right=unit(cross([0,1,0],back));
+const up=cross(back,right);
+const f=1/Math.tan((fov*Math.PI)/360);
+const a=(FAR+NEAR)/(NEAR-FAR);
+const b=(2*FAR*NEAR)/(NEAR-FAR);
+const row=(v)=>[v[0],v[1],v[2],-dot(v,at)];
+const[r,u,k]=[row(right),row(up),row(back)];
+const m=new Float32Array(16);
+for(let i=0;i<4;i++){
+m[i*4]=(f/aspect)*r[i];
+m[i*4+1]=f*u[i]-lift*k[i];
+m[i*4+2]=a*k[i]+(i===3?b:0);
+m[i*4+3]=-k[i];
+}
+const view={at,right,up,back,m,focal:(f*high)/2,high,wide:high*aspect};
+
+view.spot=(p)=>{
+const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];
+const x=(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w;
+const y=(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w;
+return[(x*0.5+0.5)*view.wide,(0.5-y*0.5)*high,w];
+};
+
+view.ray=(x,y)=>{
+const[u,v]=[(((x/view.wide)*2-1)*aspect)/f,(1-(y/high)*2-lift)/f];
+return[0,1,2].map((i)=>right[i]*u+up[i]*v-back[i]);
+};
+return view;
+}

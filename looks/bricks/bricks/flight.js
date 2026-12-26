@@ -1,0 +1,339 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{clamp,mix,rng,smooth,TAU}from'/looks/kit/shape.js';
+import{T11,mulq}from'./pieces.js';
+import{ORDER}from'./order.js';
+import{LAST,now,state,time}from'./now.js';
+import{N,P,Q,box,here,p0,q0,rest,sets,slotIn,trips,turnTo}from'./set.js';
+import{swing}from'./room.js';
+
+
+let ringA,ringY,ringR;
+export function rings(){
+[ringA,ringY,ringR]=[0,1,2].map(()=>new Float32Array(N));
+const n=new Array(32).fill(0),
+at=new Array(32).fill(0);
+for(const c of box.C)n[c]++;
+const cs=n
+.map((v,c)=>[v,c])
+.filter((v)=>v[0])
+.sort((a,b)=>ORDER[a[1]]-ORDER[b[1]])
+.map((v)=>v[1]),
+r=rng(8);
+for(let i=0;i<N;i++){
+const c=box.C[i],
+k=cs.indexOf(c),
+m=at[c]++,
+lane=Math.ceil(n[c]/150);
+ringA[i]=(Math.floor(m/lane)/Math.ceil(n[c]/lane))*TAU+k*0.7;
+ringR[i]=25+(m%lane)*2.6+6*Math.sin((k/cs.length)*Math.PI)+r();
+ringY[i]=5+k*2.4+(r()-0.5)*0.8;
+}
+}
+
+function plan(A,B){
+let m=trips.get(A)?.get(B);
+if(m)return m;
+m={a:new Float32Array(N),b:new Float32Array(N)};
+const ta=Math.max(4,A.box[3]),
+tb=Math.max(4,B.box[3]),
+r=rng(5);
+for(let i=0;i<N;i++){
+const same=A.spare[i]&&B.spare[i],
+x=clamp(A.up[i]/ta),
+y=clamp(B.up[i]/tb);
+m.a[i]=same?0.2+r()*0.1:0.02+(1-x)*0.26+r()*0.07;
+m.b[i]=same?0.7+r()*0.1:0.58+y*0.33+r()*0.08;
+}
+if(!trips.has(A))trips.set(A,new Map());
+trips.get(A).set(B,m);
+return m;
+}
+
+
+export const spun=(q,v)=>{
+const tx=2*(q[1]*v[2]-q[2]*v[1]),
+ty=2*(q[2]*v[0]-q[0]*v[2]),
+tz=2*(q[0]*v[1]-q[1]*v[0]);
+return[
+v[0]+q[3]*tx+q[1]*tz-q[2]*ty,
+v[1]+q[3]*ty+q[2]*tx-q[0]*tz,
+v[2]+q[3]*tz+q[0]*ty-q[1]*tx,
+];
+};
+export function groups(S){
+const g=S.groups,
+L=(S.now||=[]);
+for(let i=1;i<g.length;i++){
+const o=(L[i]||={q:[0,0,0,1],p:[0,0,0]}),
+{at,move,on}=g[i];
+o.x=o.y=o.z=o.rx=o.ry=o.rz=0;
+o.to=o.q4=null;
+o.free=false;
+move(time.value,state,o);
+const[a,b,c,d,e,f]=[o.rx,o.ry,o.rz].flatMap((v)=>[Math.cos(v/2),Math.sin(v/2)]);
+let q=o.q4||[
+b*c*e+a*d*f,
+a*d*e-b*c*f,
+a*c*f+b*d*e,
+a*c*e-b*d*f,
+],
+p=o.to||[at[0]+o.x,at[1]+o.y,at[2]+o.z];
+if(on&&!o.to){
+const m=L[on],
+h=g[on].at,
+v=spun(m.q,[p[0]-h[0],p[1]-h[1],p[2]-h[2]]);
+p=[m.p[0]+v[0],m.p[1]+v[1],m.p[2]+v[2]];
+q=mulq(m.q,q);
+}
+o.p=p;
+o.q=q;
+}
+return L;
+}
+
+export function stand(S,L,i,p,q){
+const g=S.G[i],
+j=i*3;
+turnTo(S.Q,i,q);
+if(!g){
+p[0]=S.P[j];
+p[1]=S.P[j+1];
+p[2]=S.P[j+2];
+return;
+}
+const o=L[g],
+at=S.groups[g].at,
+v=spun(o.q,[S.P[j]-at[0],S.P[j+1]-at[1],S.P[j+2]-at[2]]),
+m=mulq(o.q,q);
+for(let n=0;n<3;n++)p[n]=o.p[n]+v[n];
+for(let n=0;n<4;n++)q[n]=m[n];
+}
+
+
+export function poseDog(){
+const{dog}=box,
+L=groups(dog);
+for(const i of dog.ids){
+if(rest[i]!==2)continue;
+stand(dog,L,i,op,oq);
+if(now.turn)swing(op,oq);
+P.set(op,i*4);
+Q.set(oq,i*4);
+}
+}
+
+
+const pa=[0,0,0],
+pb=[0,0,0],
+qa=[0,0,0,1],
+qb=[0,0,0,1];
+
+function fly(i,t,ring,o,oq){
+const e=smooth(0.05,0.95,t),
+m=mix(e,0.5+(e-0.5)*Math.abs(e-0.5)*2,ring?0.55:0),
+up=
+2.6*smooth(0,0.12,t)*(1-smooth(0.5,0.52,t))+
+3.2*smooth(0.48,0.5,t)*(1-smooth(0.86,1,t));
+let cx,cy,cz;
+if(ring){
+const a=ringA[i]+time.value*0.22+(m-0.5)*2.4,
+r=ringR[i];
+cx=2*(r*Math.cos(a))-(pa[0]+pb[0])/2;
+cy=2*ringY[i]-(pa[1]+pb[1])/2;
+cz=2*(r*Math.sin(a)*0.8+2)-(pa[2]+pb[2])/2;
+}else{
+cx=(pa[0]+pb[0])/2;
+cy=Math.max(pa[1],pb[1])+9+slotIn[i]*14;
+cz=(pa[2]+pb[2])/2+6+slotIn[i]*10;
+}
+const v=1-m,
+A=v*v,
+B=2*v*m,
+D=m*m;
+o[0]=pa[0]*A+cx*B+pb[0]*D;
+o[1]=pa[1]*A+cy*B+pb[1]*D+up*(ring?1:0.5);
+o[2]=pa[2]*A+cz*B+pb[2]*D;
+tumbled(i,t,oq);
+}
+
+function tumbled(i,t,oq){
+const d=qa[0]*qb[0]+qa[1]*qb[1]+qa[2]*qb[2]+qa[3]*qb[3],
+s=d<0?-1:1,
+k=smooth(0.1,0.86,t),
+v=qa.map((a,n)=>a*(1-k)+qb[n]*k*s),
+l=Math.hypot(...v)||1,
+f=slotIn[i],
+n=(1+Math.floor(f*3))*(f>0.5?1:-1),
+h=Math.PI*n*smooth(0.12,0.84,t),
+ax=[Math.sin(f*40),Math.sin(f*70),Math.cos(f*40)],
+sh=Math.sin(h)/Math.hypot(...ax),
+m=mulq(
+[ax[0]*sh,ax[1]*sh,ax[2]*sh,Math.cos(h)],
+v.map((a)=>a/l),
+);
+for(let j=0;j<4;j++)oq[j]=m[j];
+}
+
+
+export const hops=new Map();
+export function hop(b,{dur=0.8,high=8,wait=0,done}={}){
+hops.set(b,{
+p:[P[b*4],P[b*4+1],P[b*4+2]],
+q:turnTo(Q,b,[0,0,0,1]),
+t:-wait/dur,
+dur,
+high,
+done,
+});
+now.moved=true;
+}
+
+export const carried=new Map();
+
+const op=[0,0,0],
+oq=[0,0,0,1];
+
+export function pose(quiet){
+let clicks=0,
+A,
+B,
+f=0;
+if(now.alt)A=now.alt;
+else{
+const i=Math.min(LAST-1,Math.floor(now.u));
+f=now.u-i;
+A=sets[i];
+B=sets[i+1];
+if(f<5e-4)B=null;
+else if(f>1-5e-4){
+A=B;
+B=null;
+}
+}
+const dog=box.dog,
+{mine}=box,
+trip=now.trip,
+LD=groups(dog),
+ids=
+quiet&&
+!B&&
+(A.movers||=Array.from({length:N},(_,i)=>i).filter(
+(i)=>A.G[i]||mine[i]||(box.T[i]===T11&&A.mos),
+));
+state.neck={p:LD[dog.neck].p,q:LD[dog.neck].q};
+const LA=groups(A),
+LB=B&&groups(B),
+m=B&&plan(A,B);
+for(let n=0,M=ids?ids.length:N;n<M;n++){
+const i=ids?ids[n]:n,
+j=i*3,
+k=i*4;
+if(mine[i])stand(dog,LD,i,op,oq);
+else if(B){
+const t=clamp((f-m.a[i])/(m.b[i]-m.a[i])),
+was=here[i],
+is=t>=1?2:t<=0?0:1;
+if(was===1&&is!==1)clicks++;
+here[i]=is;
+if(t<=0)stand(A,LA,i,op,oq);
+else if(t>=1)stand(B,LB,i,op,oq);
+else{
+stand(A,LA,i,pa,qa);
+stand(B,LB,i,pb,qb);
+fly(i,t,true,op,oq);
+}
+}else stand(A,LA,i,op,oq);
+if(now.turn&&!(A.spare[i]||carried.has(i)))swing(op,oq);
+if(trip){
+const t=clamp((trip.t-trip.a[i])/(trip.b[i]-trip.a[i]));
+if(t<1){
+for(let c=0;c<3;c++){
+pb[c]=op[c];
+pa[c]=p0[j+c];
+}
+for(let c=0;c<4;c++){
+qb[c]=oq[c];
+qa[c]=q0[k+c];
+}
+if(t<=0){
+for(let c=0;c<3;c++)op[c]=pa[c];
+for(let c=0;c<4;c++)oq[c]=qa[c];
+}else fly(i,t,false,op,oq);
+here[i]=1;
+}else if(here[i]===1){
+here[i]=2;
+clicks++;
+}
+}
+P[k]=op[0];
+P[k+1]=op[1];
+P[k+2]=op[2];
+Q[k]=oq[0];
+Q[k+1]=oq[1];
+Q[k+2]=oq[2];
+Q[k+3]=oq[3];
+}
+return clicks;
+}
+
+export function errands(dt){
+for(const[b,at]of carried){
+const[p,q]=at();
+P.set(swing([...p]),b*4);
+Q.set(q,b*4);
+}
+for(const[b,h]of hops){
+h.t+=dt/h.dur;
+now.moved=true;
+if(h.t>=1){
+hops.delete(b);
+h.done?.();
+continue;
+}
+const t=Math.max(0,h.t),
+k=b*4,
+e=t*t*(3-2*t),
+to=turnTo(Q,b,[0,0,0,1]);
+for(let c=0;c<3;c++)P[k+c]=mix(h.p[c],P[k+c],e);
+P[k+1]+=4*h.high*t*(1-t);
+for(let c=0;c<4;c++){
+qa[c]=h.q[c];
+qb[c]=to[c];
+}
+tumbled(b,t,oq);
+Q.set(oq,k);
+}
+}
+
+export function send(dur,order=1){
+for(let i=0;i<N;i++)for(let c=0;c<3;c++)p0[i*3+c]=P[i*4+c];
+q0.set(Q);
+const S=now.alt||sets[Math.round(now.u)],
+a=new Float32Array(N),
+b=new Float32Array(N),
+top=Math.max(4,S.box[3]),
+r=rng(11),
+p=[0,0,0],
+q=[0,0,0,1],
+dog=box.dog,
+LD=groups(dog);
+state.neck={p:LD[dog.neck].p,q:LD[dog.neck].q};
+const L=groups(S);
+for(let i=0;i<N;i++){
+const own=box.mine[i],
+h=own?0.1:clamp(S.up[i]/top);
+own?stand(dog,LD,i,p,q):stand(S,L,i,p,q);
+
+const whole=state.head&&S.whole[S.G[i]],
+near=Math.hypot(P[i*4]-p[0],P[i*4+1]-p[1],P[i*4+2]-p[2])<0.3;
+if(near||whole){
+b[i]=1e-3;
+continue;
+}
+b[i]=0.3+h*0.62*order+r()*0.08;
+a[i]=Math.max(0,b[i]-0.3-r()*0.08);
+}
+hops.clear();
+now.trip={t:0,dur,a,b};
+}

@@ -1,0 +1,64 @@
+---
+layout: null
+sitemap: false
+look: {"name": "naturalia", "title": "A book of plates", "says": "Old engravings you can pick up and turn.", "early": "js", "early_inner": "js", "hold": true, "gl": true, "theme_color": "#e9dcc0", "og_alt": "A black engraved plate, coloured by hand, on which ten strange animals stand so that they spell PRANAV GARG.", "pair": 93, "apps": "unroll", "type": ["taille-douce-700.woff2", "taille-douce-400.woff2", "taille-douce-400-italic.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+{% assign modules = "book,hands,words,apps,folio/press,folio/burin,folio/paper,folio/sheet,folio/form,folio/body,folio/gl,folio/letters/sea,folio/letters/land,plates/name,plates/fruit,plates/twig,sound/sound,sound/voices" | split: "," %}{% for m in modules %}<link rel="modulepreload" href="{%- assign one = m | prepend: ',' | append: ',' -%}{% if m contains 'kit/' or m contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/naturalia/{% endif %}{{ m }}.js">{% endfor %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+{% include exits.html %}
+<div class="table"><canvas class="world" aria-hidden="true"></canvas></div>
+<header class="stop first">
+  <div class="stage">
+    <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a><button type="button" class="lit-only" data-sound aria-pressed="false">Sound on</button></nav>
+    <h1>{{ t.name }}</h1>
+    <div class="plate" data-plate="name"></div>
+    <div class="under"><p class="big">{{ t.bio }}</p>
+      <p class="aside lit-only">Take hold of any of them and turn it.</p></div>
+    <p class="aside copper lit-only">This is the copper it was printed from. Rub off the ink.</p>
+  </div>
+</header>
+<main id="words" tabindex="-1">
+  <section class="stop work" aria-labelledby="h-work">
+    <div class="words"><h2 id="h-work">By day</h2>
+      <p class="big">{{ t.job }}</p>
+      <p class="aside look lit-only">One animal, made of a great many small ones that hunt as one.</p></div>
+    <div class="plate long" data-plate="colony"></div>
+  </section>
+  <section class="stop talking" aria-labelledby="h-talks">
+    <div class="words"><h2 id="h-talks">Talks</h2>
+      <p class="big">{{ t.talking }}</p></div>
+    <div class="plate" data-plate="twig"><ul class="talks" data-total="{{ talks.size }}">{% for k in talks %}<li><i class="perch" aria-hidden="true"></i><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+  </section>
+  <section class="stop writing" aria-labelledby="h-posts">
+    <div class="words"><h2 id="h-posts">Things I’ve written</h2>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+    <ul class="plants" data-total="{{ site.posts.size }}">{% for q in site.posts limit: 5 %}<li><div class="plate" data-plate="plant" data-seed="{{ q.title | escape }} {{ q.date | date: "%Y-%m-%d" }}"></div><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+  </section>
+  <section class="stop studio" aria-labelledby="h-studio">
+    <div class="words"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " " }}</p>
+      <p>{{ t.studio.about }} <span class="cast">{{ cast_line }}</span></p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    <div class="plate" data-plate="fruit"></div>
+{% if game %}<div class="plate" data-plate="shells"></div><div class="words shown">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="line">{{ game_line }}</p>
+      <p class="when"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p data-featured class="moves lit-only"><button type="button" class="btn" data-bang>Burst the fruit</button></p></div>{% endif %}
+  </section>
+  <section class="stop last" aria-labelledby="h-links">
+    <div class="label"><h2 id="h-links">Find me</h2>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+      <p class="aside look lit-only">Somebody is back. <a href="#top">Go to the first plate</a></p></div>
+  </section>
+</main>
+<script type="module" src="/looks/naturalia/scene.js"></script>
+</body>
+</html>

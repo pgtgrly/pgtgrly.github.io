@@ -1,0 +1,9 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Vollkorn';
+src: url('/looks/spores/type/vollkorn.woff2') format('woff2');
+font-weight: 400 900;
+font-style: normal;
+font-display: swap;
+}

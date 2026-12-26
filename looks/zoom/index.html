@@ -1,0 +1,55 @@
+---
+layout: null
+sitemap: false
+look: {"name": "zoom", "title": "Endless zoom", "says": "One long fall from a printed page into its own full stop, through a city, a theatre, a leaf and a cell, and back to the page.", "theme_color": "#e7dcc6", "og_alt": "Pranav Garg pressed into cotton paper in red ink, in late window light. The full stop after the name is a small black bomb with a lit fuse.", "pair": 81, "apps": "through", "music": "along", "type": ["source-serif-4.woff2"]}
+---
+{%- include content.html -%}{% assign t = site.data.site %}<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/zoom/zoom.js"><link rel="modulepreload" href="/looks/zoom/scene.js"><link rel="modulepreload" href="/looks/zoom/state.js"><link rel="modulepreload" href="/looks/zoom/gpu.js"><link rel="modulepreload" href="/looks/zoom/pages.js"><link rel="modulepreload" href="/looks/zoom/board.js"><link rel="modulepreload" href="/looks/zoom/draw.js"><link rel="modulepreload" href="/looks/zoom/captions.js"><link rel="modulepreload" href="/looks/zoom/fall.js"><link rel="modulepreload" href="/looks/zoom/noises.js"><link rel="modulepreload" href="/looks/zoom/worlds.js"><link rel="modulepreload" href="/looks/kit/shape.js"><link rel="modulepreload" href="/looks/kit/strokes.js"><link rel="modulepreload" href="/looks/words.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#me">Skip to the words</a>
+{% include exits.html %}
+<canvas class="view" aria-hidden="true"></canvas>
+<main>
+  <header class="stop page" id="me" data-stop="0" tabindex="-1"><div class="copy">
+    {% assign n = t.name | split: " " %}<h1>{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
+    <p class="lede">{{ t.bio }}</p>
+    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> {% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
+    <p class="moves how aside">Scroll in, or press and hold. The full stop is a good place to look.</p>
+  </div></header>
+  <section class="stop studio" id="studio" data-stop="1" aria-labelledby="h-s"><div class="copy">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
+    <p>{{ t.studio.about }} {{ cast_line }}</p>
+    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    <p class="aside moves"><button type="button" data-blow>Set the bomb off</button> and see what it does to the letters.</p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p data-featured class="news moves" role="status"></p>{% endif %}
+  </div></section>
+  <section class="stop job" id="work" data-stop="2" aria-labelledby="h-w"><div class="copy">
+    <h2 id="h-w" class="vh">{{ t.project }}</h2>
+    <p>{{ t.job }}</p>
+  </div></section>
+  <section class="stop talks" id="talks" data-stop="3" aria-labelledby="h-t"><div class="copy">
+    <h2 id="h-t">Talks</h2>
+    <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop rain" id="links" data-stop="4" aria-label="Links"><div class="copy">
+    <ul class="drops">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+  </div></section>
+  <section class="stop writing" id="writing" data-stop="6" aria-labelledby="h-b"><div class="copy">
+    <h2 id="h-b" data-rung><span>Writing</span></h2>
+    <ul class="list">{% for p in site.posts limit: 5 %}<li data-rung><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p class="all" data-rung><a href="/blog/">{{ t.say.posts }}</a></p>
+  </div></section>
+</main>
+<p class="tools moves"><span data-much>Life size</span> <button type="button" data-sound aria-pressed="false">Sound on</button></p>
+<div class="tail" aria-hidden="true"></div>
+<script type="module" src="/looks/zoom/zoom.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+import{smooth}from'/looks/kit/shape.js';
+import{V3}from'../coat.js';
+
+
+export const f4=(v)=>v.toFixed(4),
+num=(v)=>({value:v}),
+Mx=()=>new T.Matrix4();
+const A=V3();
+export const thread=(pts,r,n=14,m=5)=>{
+const c=new T.CatmullRomCurve3(pts);
+const g=new T.TubeGeometry(c,n,1,m),
+p=g.attributes.position;
+for(let i=0;i<=n;i++){
+const o=c.getPointAt(i/n),
+k=r*(1-(i/n)*0.9);
+for(let j=0;j<=m;j++){
+const q=i*(m+1)+j;
+A.fromBufferAttribute(p,q).sub(o).multiplyScalar(k).add(o);
+p.setXYZ(q,A.x,A.y,A.z);
+}
+}
+return g;
+};
+export class Blinker{
+constructor(gap=4){
+this.t=1.5;
+this.gap=gap;
+this.v=0;
+this.hold=0;
+}
+step(dt){
+this.t-=dt;
+if(this.t<0)this.t=this.gap*(0.5+Math.random());
+const b=this.t<0.22?Math.sin((this.t/0.22)*Math.PI):0;
+this.hold+=((this.want||0)-this.hold)*Math.min(1,dt*5);
+return(this.v=Math.max(b,this.hold));
+}
+}
+
+
+export const LIDS=(E,at,k)=>
+`uniform vec3 uOpen;uniform float uShut,uWry;float lidAt(vec3 R,out float l){vec3 q=(R-${at})/${f4(k)};vec3 d=vec3(abs(q.x),q.yz)-vec3(${E.at.map(f4)});float a=d.x*${f4(Math.cos(E.yaw))}-d.z*${f4(Math.sin(E.yaw))},g=d.x*${f4(Math.sin(E.yaw))}+d.z*${f4(Math.cos(E.yaw))},p=a*${f4(Math.cos(E.tilt))}+d.y*${f4(Math.sin(E.tilt))},s=-a*${f4(Math.sin(E.tilt))}+d.y*${f4(Math.cos(E.tilt))};l=length(d)/${f4(E.r)};if(g<0.||l>1.7)return 9.;p/=length(d);s/=length(d);float h=1.-p*p/(uOpen.x*uOpen.x);return max(s-mix(uOpen.y,-uOpen.z*.86,min(1.,uShut+(q.x>0.?uWry:0.)))*h,-uOpen.z*h-s);}`;
+
+
+export const breath=(t,T)=>{
+const p=(((t/T)%1)+1)%1;
+return p<0.3?smooth(0,0.3,p):p<0.38?1:1-smooth(0.38,0.84,p);
+};
+export const ear=(t)=>{
+const p=t%6.3;
+return p<0.5?Math.sin((p/0.5)*Math.PI*3)*0.45*(1-p/0.5):Math.sin(t*0.4)*0.06;
+};
+
+
+function web(at,color,wavy,n,rays){
+const g=new T.PlaneGeometry(1,1,n,6),
+p=g.attributes.position;
+for(let i=0;i<p.count;i++)p.setXYZ(i,...at(p.getX(i)+0.5,p.getY(i)+0.5));
+g.computeVertexNormals();
+const U={uT:num(0),uW:num(wavy)},
+M=new T.MeshPhysicalMaterial({
+color,
+roughness:0.35,
+side:T.DoubleSide,
+transparent:true,
+depthWrite:false,
+clearcoat:0.6,
+});
+M.onBeforeCompile=(sh)=>{
+Object.assign(sh.uniforms,U);
+sh.vertexShader=sh.vertexShader
+.replace('#include <common>','#include <common>\nuniform float uT,uW;varying vec2 vF;')
+.replace(
+'#include <begin_vertex>',
+`vec3 transformed=position;vF=uv;transformed.z+=sin(uT*7.+uv.x*${f4(rays*0.7)}-uv.y*2.5)*uW*uv.y;`,
+);
+sh.fragmentShader=sh.fragmentShader
+.replace('#include <common>','#include <common>\nvarying vec2 vF;')
+.replace(
+'#include <color_fragment>',
+`float ry=pow(abs(cos(vF.x*${f4(rays*Math.PI)})),6.);diffuseColor.rgb*=mix(.75,1.15,ry);diffuseColor.a=mix(.62,.96,ry)*mix(1.,.55,vF.y);`,
+);
+};
+M.customProgramCacheKey=()=>'web'+rays;
+const o=new T.Mesh(g,M);
+o.U=U;
+o.castShadow=true;
+return o;
+}
+
+export const fin=(a0,a1,r0,r1,color,wavy=0.06)=>
+web(
+(u,v)=>{
+const a=a0+(a1-a0)*u,
+r=r0+(r1-r0)*v*(0.86+0.14*Math.cos((u-0.5)*3));
+return[Math.cos(a)*r,Math.sin(a)*r,Math.cos(u*60)*0.012*v];
+},
+color,
+wavy,
+26,
+10,
+);
+
+export const fringe=(edge,out,color,wavy=0.05)=>
+web(
+(u,v)=>{
+const[x,y]=edge(u),
+[dx,dy]=out(u);
+return[x+dx*v,y+dy*v,0.02-v*0.04];
+},
+color,
+wavy,
+70,
+34,
+);
+
+export function feeler(r,tip,color='#ff8a2b'){
+const G=new T.Group(),
+wire=new T.Mesh(
+new T.BufferGeometry(),
+new T.MeshPhysicalMaterial({color:'#7d8f86',roughness:0.35,clearcoat:0.5}),
+),
+lamp=new T.Mesh(
+new T.BoxGeometry(tip,tip,tip,1,1,1),
+new T.MeshPhysicalMaterial({
+color,
+emissive:color,
+emissiveIntensity:0.6,
+roughness:0.4,
+clearcoat:1,
+}),
+);
+wire.castShadow=lamp.castShadow=true;
+G.add(wire,lamp);
+return{
+group:G,
+lamp,
+lay(points){
+const c=new T.CatmullRomCurve3(points);
+wire.geometry.dispose();
+wire.geometry=new T.TubeGeometry(c,22,r,7);
+lamp.position.copy(c.getPoint(1));
+lamp.quaternion.setFromUnitVectors(UP,c.getTangent(1));
+},
+};
+}
+const UP=V3(0,1,0);

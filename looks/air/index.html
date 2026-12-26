@@ -1,0 +1,68 @@
+---
+layout: null
+sitemap: false
+look: {"name": "air", "title": "Air", "says": "An empty page photographed so that the air itself shows. The name is warm wire, and all you see is the heat climbing off it, in every colour.", "theme_color": "#0a0d14", "og_alt": "Pranav Garg, seen only as heat. The letters are warm wires in still air, photographed through a colour filter, so the heat glows in cyan, violet, pink and gold, with plumes curling up off the letters.", "pair": 2, "apps": "lift", "music": "along", "type": ["commissioner.woff2"]}
+---
+{%- include content.html -%}{% assign t = site.data.site %}<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#me">Skip to the words</a>
+{% include exits.html %}
+<canvas class="view" aria-hidden="true"></canvas>
+<main>
+  <header class="stop intro" id="me" tabindex="-1">
+    <h1 data-spot="name">{{ t.name }}</h1>
+    <div class="copy"><div data-calm>
+      <p class="lede">{{ t.bio }}</p>
+      <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+      <p class="moves aside">There is nothing here but air. Your hand warms it. Touch it to snap your fingers.</p>
+    </div></div>
+  </header>
+  <section class="stop studio" id="studio" aria-labelledby="h-s">
+    <div class="copy"><div data-calm>
+      <h2 id="h-s">{{ t.studio.name }}</h2>
+      <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-light>Set it off</button></p>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+    </div></div>
+    <div class="spot" data-spot="bomb" aria-hidden="true"></div><div class="spot" data-spot="tiles" aria-hidden="true"></div>
+  </section>
+  <section class="stop work" id="work" aria-labelledby="h-w">
+    <div class="copy"><div data-calm><h2 id="h-w">{{ t.job }}</h2></div></div>
+    <div class="spot" data-spot="desk" aria-hidden="true"></div>
+  </section>
+  <section class="stop talks" id="talks" aria-labelledby="h-t">
+    <div class="spot" data-spot="head" aria-hidden="true"></div>
+    <div class="copy"><div data-calm>
+      <h2 id="h-t">Talks</h2><p>{{ t.talking }}</p>
+      <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+    </div></div>
+  </section>
+  <section class="stop writing" id="writing" aria-labelledby="h-b">
+    <div class="copy"><div data-calm>
+      <h2 id="h-b">Writing</h2>
+      <ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <p class="all"><a href="/blog/">{{ t.say.posts }}</a></p>
+    </div></div>
+    <div class="spot" data-spot="ice" aria-hidden="true"></div>
+  </section>
+  <section class="stop links" id="links" aria-labelledby="h-l">
+    <div class="spot" data-spot="candle" aria-hidden="true"></div>
+    <div class="copy"><div data-calm>
+      <h2 id="h-l">Elsewhere</h2>
+      <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+      <p class="moves"><button type="button" data-blow>Blow it out</button></p>
+    </div></div>
+  </section>
+</main>
+<div class="tools moves"><button type="button" data-colour aria-pressed="true">Colour filter</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<script type="module" src="/looks/air/main.js"></script>
+</body>
+</html>

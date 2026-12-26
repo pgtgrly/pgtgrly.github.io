@@ -1,0 +1,10 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Newsreader';
+src: url('/looks/murmur/type/newsreader.woff2') format('woff2');
+font-weight: 200 800;
+font-style: normal;
+font-display: swap;
+size-adjust: 110%;
+}

@@ -1,0 +1,540 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--bg: #f1e2d0;
+--ink: #1c1a22;
+--link: #1c1a22;
+--tint: #e6d3bd;
+--line: #1c1a2255;
+--focus: #1c1a22;
+--code-bg: #1c1a22;
+--code-ink: #f6e9d8;
+--body: 'Newsreader', Georgia, serif;
+--head: var(--body);
+--head-w: 600;
+--pale: #f7ecdc;
+--aside-face: var(--body);
+--aside-size: 0.95rem;
+--aside-w: 22rem;
+--exits-ink: #1c1a22;
+}
+.front {
+background: linear-gradient(#b9c1cb, #e2d8cf 45%, #f3d9be);
+font-size: 1.14rem;
+line-height: 1.5;
+}
+html:has(> .front),
+.front {
+overflow-x: clip;
+}
+.sky {
+position: fixed;
+inset: 0;
+width: 100vw;
+height: 100lvh;
+z-index: 0;
+display: block;
+touch-action: pan-y;
+opacity: 0;
+transition: opacity 0.7s;
+}
+.lit .sky {
+opacity: 1;
+}
+.front > :not(.sky, .skip) {
+position: relative;
+z-index: 1;
+}
+
+.act {
+height: calc(230svh + var(--more, 0px));
+pointer-events: none;
+}
+.act.studio {
+height: calc(360svh + var(--more, 0px));
+}
+.act.end {
+height: 100svh;
+}
+.front :is(a, button, input, label, .apps) {
+pointer-events: auto;
+}
+.say {
+position: fixed;
+top: var(--from, 16svh);
+left: var(--gutter);
+display: grid;
+gap: 0.9rem;
+justify-items: start;
+width: min(25rem, 38vw);
+opacity: 0;
+translate: 0 0;
+transition: opacity 0.35s;
+}
+.on .say {
+opacity: 1;
+}
+.act:not(.on) :is(a, button, input, label, .apps) {
+pointer-events: none;
+}
+.lede {
+font-size: 1.62rem;
+line-height: 1.24;
+letter-spacing: -0.012em;
+text-wrap: balance;
+}
+.lede span {
+display: inline-block;
+}
+.act h2 {
+font: 600 1.7rem/1.15 var(--head);
+letter-spacing: -0.012em;
+}
+.act .big {
+font-size: clamp(3.4rem, 6.4vw, 5.6rem);
+line-height: 0.95;
+letter-spacing: -0.03em;
+}
+.act h3 {
+font: 600 1.35rem/1.2 var(--head);
+}
+.act a {
+font-weight: 600;
+}
+.act button {
+background: none;
+border: 0;
+padding: 0.3rem 0;
+font-weight: 600;
+text-decoration: underline;
+text-underline-offset: 0.18em;
+text-decoration-thickness: 0.07em;
+}
+.go {
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+gap: 0.2rem 1.6rem;
+}
+.go a,
+.find a {
+padding: 0.3rem 0;
+}
+
+
+.top {
+position: absolute;
+inset: 0 0 auto;
+display: flex;
+flex-wrap: wrap;
+gap: 0.3rem 1.8rem;
+padding: 1.1rem var(--gutter);
+}
+.top a {
+padding: 0.35rem 0;
+font-weight: 500;
+text-decoration: none;
+}
+.top a:hover {
+text-decoration: underline;
+}
+.front h1 {
+position: absolute;
+left: 12vw;
+top: 9svh;
+font: 700 min(17vw, 32svh)/0.9 var(--head);
+letter-spacing: -0.02em;
+text-transform: uppercase;
+}
+.front h1 span {
+display: block;
+}
+
+.lit .front h1 {
+color: #0000;
+user-select: none;
+}
+.name .say {
+--from: 63.5svh;
+left: 12vw;
+width: min(27rem, 38vw);
+gap: 0.6rem;
+}
+.near .say {
+--from: 27svh;
+}
+.studio .say {
+--from: 9svh;
+width: min(27rem, 40vw);
+gap: 0.75rem;
+}
+.studio h2 {
+font-size: clamp(2rem, 3vw, 2.6rem);
+line-height: 1.02;
+letter-spacing: -0.02em;
+}
+.apps {
+width: 100%;
+margin-top: 0.8rem;
+}
+.apps .app {
+display: grid;
+gap: 0.35rem;
+align-content: start;
+}
+.night {
+color: var(--pale);
+--aside-mark: var(--pale);
+--focus: var(--pale);
+}
+.talks .say {
+--from: 13svh;
+width: min(29rem, 42vw);
+}
+.act ul {
+display: grid;
+gap: 0.9rem;
+margin: 0;
+padding: 0;
+list-style: none;
+width: 100%;
+}
+.act li a {
+text-decoration-color: #0000;
+}
+.act li a:hover {
+text-decoration-color: currentColor;
+}
+.act li span {
+display: block;
+font-size: 1rem;
+}
+
+.wires {
+position: relative;
+gap: 0 !important;
+}
+.wires li {
+padding: 0.5rem 0 2rem;
+}
+.wires canvas {
+position: absolute;
+max-width: none;
+pointer-events: none;
+}
+.writing .say {
+--from: 9svh;
+width: min(29rem, 42vw);
+}
+.end .say {
+--from: 34svh;
+gap: 1.1rem;
+}
+form {
+display: grid;
+gap: 0.5rem;
+width: 100%;
+}
+form span {
+display: flex;
+gap: 1.2rem;
+align-items: baseline;
+}
+input {
+width: 100%;
+min-width: 0;
+max-width: 17rem;
+padding: 0.2rem 0;
+border: 0;
+border-bottom: 2px solid currentColor;
+border-radius: 0;
+background: none;
+color: inherit;
+font: 600 1.7rem/1.2 var(--body);
+}
+input:focus-visible {
+outline-offset: 0.3rem;
+border-bottom-width: 4px;
+margin-bottom: -2px;
+}
+form button {
+white-space: nowrap;
+}
+.find {
+display: flex;
+flex-wrap: wrap;
+gap: 0.2rem 1.5rem;
+font-size: 1.25rem;
+}
+.sky.press {
+cursor: pointer;
+}
+
+
+@media (max-width: 700px), (max-aspect-ratio: 1) {
+.front {
+font-size: 1.06rem;
+line-height: 1.42;
+}
+.front .say {
+left: var(--gutter);
+width: calc(100% - 2 * var(--gutter));
+gap: 0.6rem;
+}
+.lede {
+font-size: 1.36rem;
+}
+.act .big {
+font-size: 3.2rem;
+}
+.top {
+gap: 0 0.95rem;
+padding: 0.7rem var(--gutter);
+}
+.front h1 {
+left: 15px;
+top: 12svh;
+font-size: 20.1vw;
+}
+.name .say {
+--from: 51lvh;
+}
+.near .say {
+--from: 54lvh;
+}
+.studio .say {
+--from: 33lvh;
+gap: 0.45rem;
+}
+.studio h2 {
+font-size: 1.75rem;
+}
+.studio .lede {
+font-size: 1.2rem;
+}
+.apps {
+margin-top: 0.2rem;
+}
+.talks .say {
+--from: 47.5lvh;
+}
+.wires li {
+padding: 0.35rem 0 1.85rem;
+}
+.writing .say {
+--from: 50lvh;
+}
+.lit .writing li:nth-child(n + 4) {
+display: none;
+}
+.act ul {
+gap: 0.6rem;
+}
+.end .say {
+--from: 30lvh;
+}
+}
+
+.short .name .say {
+--from: 45lvh;
+}
+.short .near .say {
+--from: 52lvh;
+}
+.short .studio .say {
+--from: 26lvh;
+gap: 0.35rem;
+}
+.short .studio h2 {
+font-size: min(1.75rem, 7.3vw);
+}
+.short .talks .say {
+--from: 38lvh;
+}
+.short .writing .say {
+--from: 40lvh;
+}
+.short .end .say {
+--from: 18lvh;
+}
+@media (max-width: 24rem) {
+.top {
+gap: 0 0.9rem;
+font-size: 0.95rem;
+}
+.find {
+font-size: 0.98em;
+}
+}
+@media (max-width: 21.5rem) {
+.top {
+gap: 0 0.75rem;
+font-size: 0.86rem;
+}
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1) {
+.front {
+font-size: 0.98rem;
+line-height: 1.36;
+}
+.front .say {
+--from: 3.4rem;
+gap: 0.4rem;
+}
+.front .name .say {
+--from: 58svh;
+}
+.lede {
+font-size: 1.2rem;
+}
+.act .big {
+font-size: 2.2rem;
+}
+.act ul {
+gap: 0.35rem;
+}
+}
+
+
+html:not(.lit) {
+--focus: #1c1a22;
+}
+html:not(.js) .sky,
+.plain .sky,
+html:not(.lit) .live {
+display: none;
+}
+html:not(.lit) .front {
+background: linear-gradient(
+#b9c1cb,
+#ecd6c0 90svh,
+#f5b98c 210svh,
+#7d4b52 300svh,
+#1b2236 360svh,
+#131b2e
+);
+}
+html:not(.lit) .act {
+position: relative;
+height: auto;
+padding: 0 var(--gutter) 4.5rem;
+}
+html:not(.lit) .say {
+position: static;
+translate: none;
+width: min(34rem, 100%);
+opacity: 1;
+}
+html:not(.lit) .act.on .say,
+html:not(.lit) .act :is(a, button, input, .apps) {
+pointer-events: auto;
+}
+html:not(.lit) .front h1 {
+position: static;
+padding: 5.5rem 0 1.4rem;
+font-size: min(18.4vw, 32svh);
+white-space: nowrap;
+}
+
+html:not(.lit) .front h1 span:last-child::after {
+content: '';
+display: inline-block;
+width: 0.62em;
+height: 0.62em;
+margin-left: 0.1em;
+border-radius: 50%;
+background: #ff5a1f;
+box-shadow: 0 0 0.5em 0.1em #ff9a5a;
+}
+
+html:not(.lit) .act.studio .say::before {
+content: '';
+width: 7rem;
+height: 7rem;
+margin-bottom: 0.8rem;
+border: 0.8rem solid #f3e7d0;
+border-radius: 50%;
+background: #ff5a1f;
+}
+@media (min-width: 60rem) {
+html:not(.lit) .act.studio .say::before {
+position: absolute;
+right: 14vw;
+width: 17rem;
+height: 17rem;
+border-width: 1.8rem;
+}
+}
+html:not(.lit) .act:is(.night, .end) {
+color: var(--pale);
+background: #131b2e;
+}
+html:not(.lit) .act.talks {
+padding-top: 4rem;
+}
+
+
+.inner {
+--band: clamp(15rem, 46vh, 28rem);
+}
+.inner.post {
+--band: clamp(11rem, 32vh, 19rem);
+}
+.inner.lost {
+--band: 72vh;
+}
+.inner .sky {
+position: absolute;
+height: var(--band);
+}
+.inner .mast {
+position: relative;
+z-index: 1;
+padding-top: var(--band);
+}
+.inner .nav {
+position: absolute;
+inset: 0 0 auto;
+}
+.inner .mast-in,
+.inner .sheet {
+max-width: 62rem;
+margin-inline: auto;
+}
+.inner .mast-in {
+padding-block: 2.4rem 1rem;
+}
+html:not(.js) .inner,
+.plain .inner {
+--band: 5rem;
+}
+.posed :is(.sky, .say) {
+transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+.sky,
+.say {
+transition: none;
+}
+}
+
+.lit .index h1,
+.lit .lost h1 {
+position: absolute;
+width: 1px;
+height: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+}
+
+:root {
+--exits-top: 15px;
+--exits-side: var(--gutter);
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 2.9rem;
+}
+}

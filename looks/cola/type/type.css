@@ -1,0 +1,18 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Quicksand';
+src: url('/looks/cola/type/quicksand.woff2') format('woff2');
+font-weight: 300 700;
+font-style: normal;
+font-display: swap;
+size-adjust: 95%;
+}
+@font-face {
+font-family: 'Bowlby One';
+src: url('/looks/cola/type/bowlby-one-400.woff2') format('woff2');
+font-weight: 100 900;
+font-style: normal;
+font-display: swap;
+size-adjust: 94%;
+}

@@ -1,0 +1,110 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+export const HOT=[
+'#fffdf0',
+'#fff0b0',
+'#ffd45e',
+'#ffab36',
+'#ff7a2f',
+'#f04a3a',
+'#c92a4d',
+'#951d59',
+'#62165a',
+'#3c1050',
+'#260b3f',
+];
+
+export const PAGE='#2b0b42';
+
+export const BOTCH={
+shell:'#ff8a34',
+shade:'#e2552f',
+bright:'#ffc06a',
+joint:'#a83a2e',
+screen:'#1a1440',
+pane:'#2c2263',
+eye:'#e9ffe0',
+lamp:'#fff3a6',
+foot:'#7a2734',
+};
+export const FETCH={
+coat:'#fff3d6',
+shade:'#e8c9a8',
+dark:'#1f6f78',
+deep:'#134b5b',
+screen:'#132346',
+eye:'#dffff0',
+collar:'#ff8a34',
+wire:'#7fd9c4',
+};
+export const LIGHT=['#fffef2','#fff3a6','#ffd24a','#ff9d3c'];
+
+export const LEAF={
+deep:'#04222f',
+back:'#063945',
+mid:'#0a5a58',
+near:'#0f7a66',
+wall:'#0c4a55',
+green:['#12805f','#1fae6b','#4fd46b','#a6ee6a','#e4fb8a'],
+steel:['#2b3f7a','#4562ad','#8fb0ee'],
+coral:'#ff6b5e',
+pink:'#ff5c93',
+sugar:['#ffffff','#ffe3f0','#f2a9d0'],
+brass:['#c97a1e','#ffc23d','#fff0a6'],
+ink:'#062a33',
+};
+
+export const SPACE={
+sky:['#120a35','#1b1052','#2b176f'],
+cloud:['#23135f','#301a78','#43218f','#5d2aa3'],
+star:'#fff3d0',
+
+worlds:[
+['#ff7a6b','#d2435f','#ffb59a','#ff9c7a'],
+['#2fc4b2','#157f8d','#96f2d6','#ffd257'],
+['#8f6bff','#5a37c9','#c6b0ff','#6f49e6'],
+['#ffbe3d','#e07f2c','#ffe89a','#ff9d3c'],
+['#4fa3ff','#2560c4','#b4dcff','#dff3ff'],
+['#7bd65a','#3a9a56','#d2f79a','#2f7f6a'],
+],
+folk:['#ffd257','#ff7aa2','#6fe0d0','#ff9a4d','#c9b6ff','#fff0cf'],
+};
+
+export const MIND={
+sky:['#170a3a','#35126b','#6b1c86'],
+far:['#2a1160','#3d1878','#551f8c'],
+
+cells:[
+['#ff6fae','#c93a8c','#ffc1dc'],
+['#9d6bff','#6537d0','#d3bcff'],
+['#4cc4ff','#2380d4','#bfeaff'],
+['#ff9a5c','#dd5a4a','#ffd9a8'],
+],
+fire:'#fff3a6',
+};
+
+
+export const LAND={
+sky:[
+['#2f8fe0','#7fd0ef','#ffe3a8'],
+['#0f0b38','#2a1766','#6a2c8a'],
+],
+hills:[
+['#8fd0c0','#5fbf8f','#3fae62','#2f9a52'],
+['#2f2a78','#27246a','#1d2a63','#173358'],
+],
+grass:['#58c556','#1f5a5c'],
+leaf:[
+['#2f9a4a','#4fc653','#8fe46a'],
+['#174f58','#1f6f68','#3c9a84'],
+],
+soil:['#9a5a3f','#7f4539','#653438','#4c2638','#361b36'],
+potato:['#f0bd6d','#c98645','#ffe0a0'],
+};
+
+export const EDGE={
+sky:['#040618','#0a1033','#151a55'],
+cloud:['#0d1440','#121b52','#1a2468','#262c7d'],
+star:'#dfe9ff',
+web:['#5f7dff','#b06bff','#ff7ac0'],
+};

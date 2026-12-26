@@ -1,0 +1,590 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--bg: #1a1710;
+--ink: #f3ecd9;
+--link: #f3ecd9;
+--tint: #262116;
+--line: #4b4430;
+--focus: #ffd97a;
+--code-bg: #100e09;
+--code-ink: #efe6cf;
+--body: 'Bona Nova', Georgia, serif;
+--head: var(--body);
+--head-w: 600;
+}
+html {
+background: #1a1710;
+}
+.front {
+background: #1a1710;
+color: var(--ink);
+overflow-x: clip;
+}
+.view {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100vh;
+height: 100lvh;
+display: block;
+opacity: 0;
+transition: opacity 1.2s;
+touch-action: pan-y;
+}
+.lit .view {
+opacity: 1;
+}
+.moves,
+.tail {
+display: none;
+}
+.deep .moves {
+display: revert;
+}
+.deep .tail {
+display: block;
+}
+.front a,
+.front button {
+color: inherit;
+font: inherit;
+font-weight: 600;
+text-decoration: underline;
+text-decoration-thickness: 0.07em;
+text-underline-offset: 0.18em;
+}
+.front :is(a, button):hover {
+text-decoration-thickness: 0.14em;
+}
+.front button {
+background: none;
+border: 0;
+padding: 0;
+cursor: pointer;
+}
+.front ul {
+margin: 0;
+padding: 0;
+list-style: none;
+}
+.copy {
+text-shadow:
+0 0 0.7em #0c0a05,
+0 0 0.25em #0c0a05cc;
+}
+.copy > * + * {
+margin-top: 0.7em;
+}
+.copy h2,
+.copy h3 {
+font-weight: 600;
+line-height: 1.1;
+letter-spacing: -0.012em;
+}
+.deep .stop {
+position: fixed;
+inset: 0;
+height: 100vh;
+height: 100svh;
+z-index: 1;
+pointer-events: none;
+opacity: 0;
+}
+
+.deep .stop:not(.on) .apps-nav button {
+pointer-events: none;
+}
+.deep .on :is(a, button, .copy p, li) {
+pointer-events: auto;
+}
+.deep .copy {
+position: absolute;
+font-size: clamp(1.05rem, 0.62rem + 0.8vw, 1.7rem);
+line-height: 1.42;
+}
+.deep .front {
+background: #1a1710 linear-gradient(#5d6a45, #37401f 34%, #3c2413 62%, #1a1710) fixed;
+}
+.deep .front h1 {
+position: absolute;
+left: 0;
+bottom: 100%;
+margin: 0 0 0.16em;
+font-size: min(17vw, 25vh);
+line-height: 0.84;
+letter-spacing: -0.045em;
+color: #b5cf4a;
+text-shadow: none;
+pointer-events: none;
+transition: opacity 0.4s;
+}
+.deep .front h1 span {
+display: block;
+}
+.lit .front h1 {
+opacity: 0;
+}
+.stop:focus {
+outline: none;
+}
+.deep :is(.page, .end) .copy {
+left: 7.5vw;
+right: 7.5vw;
+bottom: 3.6vh;
+}
+.page .lede {
+font-size: 1.28em;
+line-height: 1.25;
+font-weight: 600;
+}
+.page nav,
+.links {
+display: flex;
+flex-wrap: wrap;
+gap: 0.15em 1.3em;
+}
+.how {
+font-size: 0.94em;
+}
+:is(.page, .end) .how {
+max-width: calc(100% - 13rem);
+}
+.deep :is(.page, .end) .copy > * + * {
+margin-top: 0.4em;
+}
+.end h2 {
+font-size: 1.5em;
+}
+.deep .job .copy {
+left: 7.5vw;
+top: 50%;
+width: min(37vw, 34rem);
+transform: translateY(-50%);
+}
+.job .big {
+font-size: 1.75em;
+line-height: 1.22;
+font-weight: 600;
+text-wrap: balance;
+}
+.job h2 {
+font-size: 1.15em;
+}
+.deep .studio .copy {
+left: 7.5vw;
+top: 50%;
+width: min(35vw, 33rem);
+transform: translateY(-50%);
+}
+.studio h2 {
+font-size: 1.95em;
+text-wrap: balance;
+}
+.studio .line {
+font-weight: 600;
+}
+.studio h3 {
+font-size: 1.5em;
+}
+.deep .studio h3 {
+margin-top: 1em;
+}
+.deep .studio h3 + p {
+margin-top: 0.25em;
+}
+.rings {
+display: none;
+}
+.deep .rings {
+display: block;
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+}
+.deep .talks .flat {
+display: none;
+}
+.rings text {
+text-anchor: middle;
+fill: #24110480;
+fill: #241104;
+font-weight: 600;
+}
+.rings .tb {
+font-weight: 500;
+}
+.rings .mid {
+font-weight: 700;
+}
+.rings a:hover text {
+fill: #7a1f04;
+}
+.rings a:focus-visible {
+outline: none;
+color: #fff;
+}
+.rings a:focus-visible text {
+fill: currentColor;
+stroke: #241104;
+stroke-width: 0.28em;
+paint-order: stroke;
+}
+.deep .writing .copy {
+inset: 0;
+text-shadow: none;
+}
+.deep .writing h2 {
+position: absolute;
+left: 7.5vw;
+bottom: 12.5vh;
+font-size: 1.95em;
+margin: 0;
+}
+.deep .writing .all {
+position: absolute;
+left: 7.5vw;
+bottom: 7.2vh;
+margin: 0;
+}
+.deep .writing :is(h2, .all) {
+text-shadow:
+0 0 0.7em #0c0a05,
+0 0 0.25em #0c0a05;
+}
+.deep .stones li {
+position: absolute;
+translate: -50% -50%;
+rotate: var(--r);
+text-align: center;
+font-size: var(--size, 16px);
+line-height: 1.16;
+color: #140f0a;
+text-wrap: balance;
+}
+.stones li a {
+display: block;
+font-weight: 700;
+text-decoration-color: #140f0a88;
+}
+.stones li span {
+font-size: max(0.84em, 13.6px);
+font-weight: 600;
+}
+.deep .stones li :is(a, span) {
+-webkit-mask: linear-gradient(100deg, #000 40%, #0000 60%) 100% 0 / 260% 100%;
+mask: linear-gradient(100deg, #000 40%, #0000 60%) 100% 0 / 260% 100%;
+transition:
+mask-position 2.6s ease-out,
+-webkit-mask-position 2.6s ease-out;
+}
+.deep .on .stones li :is(a, span) {
+-webkit-mask-position: 0 0;
+mask-position: 0 0;
+}
+.deep .stones li:nth-child(2) * {
+transition-delay: 0.35s;
+}
+.deep .stones li:nth-child(3) * {
+transition-delay: 0.7s;
+}
+.deep .stones li:nth-child(4) * {
+transition-delay: 1.05s;
+}
+.deep .stones li:nth-child(5) * {
+transition-delay: 1.4s;
+}
+.tools {
+position: fixed;
+z-index: 3;
+right: 0;
+bottom: 0;
+margin: 0;
+padding: 0 var(--gutter) 1.1rem;
+font-size: clamp(1.05rem, 0.72rem + 0.42vw, 1.5rem);
+text-shadow:
+0 0 0.6em #0c0a05,
+0 0 0.2em #0c0a05;
+}
+.deep .tools {
+display: flex;
+gap: 1.4rem;
+}
+.tools::before {
+content: '';
+position: absolute;
+z-index: -1;
+inset: -2.6rem 0 0 -4rem;
+background: radial-gradient(78% 96% at 70% 100%, #0c0a05e6 45%, #0c0a0500);
+pointer-events: none;
+}
+.front .skip {
+background: #f3ecd9;
+color: #1a1710;
+}
+.front :focus-visible {
+outline: 3px solid var(--focus);
+outline-offset: 3px;
+border-radius: 2px;
+}
+.stones :focus-visible {
+outline-color: #0a3f8f;
+}
+@media (max-aspect-ratio: 80/100) {
+.deep .copy {
+font-size: clamp(1.02rem, 4.35vw, 1.6rem);
+line-height: 1.38;
+}
+.deep :is(.page, .end, .job, .studio) .copy {
+left: 1.3rem;
+right: 1.3rem;
+width: auto;
+top: auto;
+bottom: 4.1rem;
+transform: none;
+}
+.page .lede {
+font-size: 1.16em;
+}
+.page nav,
+.links {
+gap: 0.2em 1.1em;
+}
+:is(.page, .end) .how {
+max-width: none;
+}
+.job .big {
+font-size: 1.42em;
+}
+.studio h2 {
+font-size: 1.62em;
+}
+.studio h3 {
+font-size: 1.35em;
+}
+.deep .studio .copy > * + * {
+margin-top: 0.45em;
+}
+.deep .studio .copy h3 {
+margin-top: 0.7em;
+}
+.deep .studio h3 + p {
+margin-top: 0.15em;
+}
+.deep .writing h2 {
+left: 1.3rem;
+bottom: 6.6rem;
+font-size: 1.62em;
+}
+.deep .writing .all {
+left: 1.3rem;
+bottom: 4.3rem;
+}
+.deep .tools {
+justify-content: space-between;
+left: 0;
+padding: 0 1.3rem 1rem;
+}
+.tools::before {
+inset: -2.4rem 0 0;
+background: linear-gradient(#0c0a0500, #0c0a05d0 62%);
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.front h1 {
+transition: none !important;
+}
+.view,
+.deep .stones li :is(a, span) {
+transition: none;
+-webkit-mask: none;
+mask: none;
+}
+}
+
+html:not(.deep) .front .view {
+display: none;
+}
+html:not(.deep) .stop {
+padding: clamp(2.2rem, 6vw, 5rem) var(--gutter);
+}
+html:not(.deep) .copy {
+max-width: 62rem;
+margin-inline: auto;
+font-size: 1.2rem;
+line-height: 1.5;
+text-shadow: none;
+}
+html:not(.deep) .page {
+min-height: 92svh;
+display: grid;
+align-content: end;
+background:
+radial-gradient(60% 50% at 30% 0, #e9d8a02e, #0000),
+linear-gradient(#4c5838, #37401f 34%, #3c2413 62%, #1a1710);
+}
+html:not(.deep) .page h1 {
+font-size: clamp(4.4rem, 19vw, 17rem);
+line-height: 0.84;
+letter-spacing: -0.045em;
+color: #b5cf4a;
+margin-bottom: 0.22em;
+text-shadow:
+0 0.02em 0 #51691b,
+0 0.05em 0.08em #000a;
+}
+html:not(.deep) .page h1 span {
+display: block;
+}
+html:not(.deep) .page .copy {
+width: 100%;
+}
+html:not(.deep) .copy ul {
+margin-top: 0.9em;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+html:not(.deep) .page h1 {
+color: transparent;
+text-shadow: none;
+padding-bottom: 0.16em;
+margin-bottom: 0.06em;
+filter: drop-shadow(0 0.014em 0 #48601a) drop-shadow(0 0.035em 0.05em #000b);
+-webkit-background-clip: text;
+background-clip: text;
+background-image: linear-gradient(#d6ea6c, #a3c23a 55%, #6f8f26);
+}
+}
+html:not(.deep) .job {
+background: #221d10;
+}
+html:not(.deep) .studio {
+background: #14180c;
+}
+html:not(.deep) .talks {
+background: #c79f69;
+color: #241104;
+}
+html:not(.deep) .writing {
+background: #8f9187;
+color: #140f0a;
+}
+html:not(.deep) .end {
+background: #1a1710;
+}
+html:not(.deep) .stop h2 {
+font-size: 2.2em;
+}
+html:not(.deep) li + li {
+margin-top: 0.8em;
+}
+html:not(.deep) .links li + li {
+margin: 0;
+}
+html:not(.deep) .links {
+gap: 0.6em 1.4em;
+}
+html:not(.deep) :is(.talks, .writing) li :is(a, span) {
+display: block;
+}
+
+.inner {
+--band: clamp(15rem, 46vh, 30rem);
+background: var(--bg);
+}
+.inner.post {
+--band: clamp(12rem, 38vh, 24rem);
+}
+.inner.lost {
+--band: 70vh;
+}
+.inner .glade {
+position: absolute;
+inset: 0 0 auto;
+height: var(--band);
+overflow: hidden;
+background: linear-gradient(#5d6a45, #37401f 40%, #3c2413 75%, #1a1710);
+}
+.inner .glade::after {
+content: '';
+position: absolute;
+inset: auto 0 0;
+height: 38%;
+background: linear-gradient(#1a171000, #1a1710);
+}
+.inner .view {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+}
+.inner .mast {
+position: relative;
+padding-top: var(--band);
+}
+.inner .nav {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+z-index: 1;
+color: #fff;
+text-shadow:
+0 0 0.6em #000,
+0 0 0.25em #000;
+}
+.inner .mast-in,
+.inner .sheet {
+max-width: 64rem;
+margin-inline: auto;
+}
+.inner .mast-in {
+padding-block: clamp(0.6rem, 2vw, 1.4rem) 1rem;
+}
+.inner h1 {
+letter-spacing: -0.025em;
+line-height: 1.02;
+color: #c3dc58;
+}
+
+
+:root {
+--exits-top: 3px;
+--exits-side: 537px;
+--exits-ink: rgb(20, 16, 13);
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 3px;
+--exits-side: 169px;
+}
+}
+@media (max-width: 23.4rem) {
+:root {
+--exits-top: 3px;
+--exits-side: 16px;
+}
+}
+@media (min-width: 641px) and (max-width: 740px) {
+:root {
+--exits-top: 30px;
+--exits-side: 16px;
+}
+}
+
+@media (min-width: 35rem) and (max-height: 30rem) {
+:root {
+--exits-top: 4px;
+--exits-side: 10px;
+--exits-ink: #f6efdc;
+}
+.exits a {
+text-shadow:
+0 1px 2px #1a1710,
+0 0 0.6em #1a1710;
+}
+}
+
+html:not(.deep) {
+--exits-ink: #f6efdc;
+}

@@ -1,0 +1,49 @@
+---
+layout: null
+sitemap: false
+look: {"name": "ink", "title": "Ink in water", "says": "Ink in water and brush on wet paper, each page dissolving into the next.", "theme_color": "#f1efe8", "og_alt": "The name Pranav Garg written large with a wet black brush on handmade paper, in front of a red sun.", "pair": 35, "apps": "soak", "music": "alone", "type": ["brush-700.woff2", "brush-400.woff2", "zen-old-mincho-400.woff2", "zen-old-mincho-700.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/ink/ink.js"><link rel="modulepreload" href="/looks/ink/water.js"><link rel="modulepreload" href="/looks/ink/paint.js"><link rel="modulepreload" href="/looks/ink/studio.js"><link rel="modulepreload" href="/looks/ink/pictures.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+{% include exits.html %}
+<canvas class="water" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<main id="words" tabindex="-1">
+  <section class="s-name" aria-label="Pranav Garg"><h1><span class="n1">Pranav</span> <span class="n2">Garg</span></h1>
+    <p class="how aside"><span class="keys">Scroll to wash the page. Press to drip ink, drag to paint.</span><span class="taps">Scroll to wash the page. Tap to drip ink, drag sideways to paint.</span></p>
+  </section>
+  <section class="s-bio" aria-label="About"><p class="big" data-brush=".9">{{ t.bio }}</p></section>
+  <section class="s-studio" aria-labelledby="h-studio">
+    <div class="night"><svg class="flat mark" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="31.5" fill="#f4f0e6"/><circle r="26" fill="#ff5a1f"/><g fill="#111215"><circle cx="-3.5" cy="4" r="16.6"/><path d="M1-14l11.500 7.600 4-6L5-20z"/></g><path d="M8.900-6L5.700-2.700 2.200-2.600-.6 1.500-2.300 1.900" fill="none" stroke="#f4f0e6" stroke-width="1.500" stroke-linejoin="round"/><g stroke-linecap="round" fill="none"><path stroke="#111215" stroke-width="7.200" d="M15-23.700v14.400M8.800-20.100l12.400 7.200M21.200-20.100L8.800-12.900"/><path stroke="#f4f0e6" stroke-width="3.600" d="M15-23.700v14.400M8.800-20.100l12.400 7.200M21.200-20.100L8.800-12.900"/></g><circle cx="15" cy="-16.500" r="1.700" fill="#ff5a1f"/></svg><h2 id="h-studio" data-brush="1">{{ t.studio.name | replace: " ", " <wbr>" }}</h2><p class="lede" data-brush=".95">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="row"><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a> <button type="button" data-do="bomb">Light the fuse</button></p></div>
+    {% if game %}<div class="snow">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3 data-brush="1">{{ game.name }}</h3>
+      <p class="lede" data-brush=".95">{{ game_line }}</p>
+      <p>{{ game.text }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      {% if game_now %}<p data-featured class="row"><button type="button" data-do="now">Take {{ game_now }}</button> <button type="button" data-do="later">Wait for {{ game_later }}</button></p>{% endif %}</div>{% endif %}
+    <p class="vh" role="status"></p>
+  </section>
+  <section class="s-job" aria-labelledby="h-job">
+    <h2 id="h-job" data-brush="1">The day job</h2><p>{{ site.data.site.job }} {{ site.data.site.talking }}</p>
+    <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span class="small">{{ k.event }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="s-posts" aria-labelledby="h-posts">
+    <h2 id="h-posts" data-brush="1">Writing</h2>
+    <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span class="small">{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.site.say.posts }}</a></li></ul>
+  </section>
+  <section class="s-end" aria-labelledby="h-end">
+    <h2 id="h-end" data-brush="1">Find me here</h2>
+    <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}" data-brush="1">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.site.resume }}" data-brush="1">{{ site.data.site.say.resume }}</a></li></ul>
+    <div class="desk"><p class="aside">The rest of this sheet is yours. Pick an ink and paint.</p><p class="row inks"><button type="button" data-ink="0">Black</button> <button type="button" data-ink="1">Indigo</button> <button type="button" data-ink="2">Vermilion</button> <button type="button" data-ink="3">Gold</button></p><p class="row"><button type="button" data-do="fresh">Wash it off</button> <button type="button" data-do="keep">Keep this print</button></p></div>
+  </section>
+</main>
+<script type="module" src="/looks/ink/start.js"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+import{clamp,mix,rng,smooth as ease}from'/looks/kit/shape.js';
+import{Sound}from'/looks/sound/sound.js';
+import{apps}from'/looks/apps.js';
+import{plan}from'./tune.js';
+import{build}from'./parts.js';
+import{Stage}from'./stage.js';
+import{Clockwork}from'./clockwork.js';
+import{Turntable}from'./turntable.js';
+import{Crew}from'./crew.js';
+import{Fuse}from'./fuse.js';
+import{Sparks}from'./sparks.js';
+import{Hand}from'./hand.js';
+import{Notes}from'./notes.js';
+import{poseAt}from'./poses.js';
+import{place,rehearse}from'./place.js';
+
+const root=document.documentElement,
+canvas=document.querySelector('.watch'),
+stops=[...document.querySelectorAll('.act')],
+Q=new URLSearchParams(location.search),
+PIN=Q.has('u'),
+still=matchMedia('(prefers-reduced-motion: reduce)').matches||Q.has('still');
+const LONGEST=0.1,
+SLOW=1/34,
+
+ROUND=13,
+LONG=[4.2,6.2,11,12.6],
+
+AFTER=[2.4,4.6,22,23.6];
+const upAndDown=([a,b,c,d],t)=>ease(a,b,t)*(1-ease(c,d,t));
+
+function begin(){
+if(!document.createElement('canvas').getContext('webgl2'))throw'no WebGL 2';
+const stage=new Stage(canvas,{still,keep:PIN}),
+{parts,group}=build(innerWidth<800?0.7:1),
+sound=new Sound(plan),
+r=rng(7);
+
+const w={
+stage,
+parts,
+group,
+still,
+t:0,
+at:[0,0,0],
+drag:{x:0,y:0,vx:0,vy:0,on:null},
+mouse:[0,0],
+pick:null,
+picked:0,
+shut:false,
+bang:0,
+bangs:0,
+out:0,
+rotor:0.5,
+word:0,
+lap:0,
+sit:new T.Vector3(),
+v:new T.Vector3(),
+axis:new T.Vector3(0,0,1),
+by:(kind)=>parts.find((p)=>p.kind===kind),
+say:(name,o)=>sound.play(name,o),
+};
+stage.scene.add(group);
+stage.unshadowed.push(...parts.filter((p)=>p.glass).map((p)=>p.mesh));
+rehearse(parts,r);
+w.clockwork=new Clockwork(w,PIN||Q.has('still'));
+w.sparks=new Sparks(stage.scene,r);
+w.fuse=new Fuse(w,r);
+w.turntable=new Turntable(w);
+w.crew=new Crew(w);
+for(const e of document.querySelectorAll('[data-count]'))e.textContent=parts.length-1;
+
+if(stage.soft&&!PIN&&!still)stage.look.scale=0.5;
+for(const stop of stops){
+const hold=document.createElement('div');
+hold.className='hold';
+hold.append(...stop.childNodes);
+stop.append(hold);
+}
+root.classList.add('lit');
+root.classList.toggle('now',PIN||still);
+
+
+let tops=[];
+const size=()=>{
+stage.size();
+tops=stops.map((stop)=>{
+const b=stop.getBoundingClientRect();
+return[b.top+scrollY,b.height];
+});
+};
+const where=()=>{
+for(let i=0;i<stops.length;i++){
+const[top,high]=tops[i],
+held=Math.max(1,high-innerHeight),
+y=scrollY-top;
+if(y<held)return[i,clamp(y/held),0];
+if(y<high)return[i,1,clamp((y-held)/Math.min(innerHeight,high))];
+}
+return[stops.length-1,1,0];
+};
+
+
+let beat=0,
+lately=0,
+mood=-1;
+const step=(dt)=>{
+w.t+=dt;
+const{fuse,drag}=w;
+w.hand.step(dt);
+w.rotor+=(Math.sin(w.t*0.5)*0.12+drag.vx*0.5)*dt*2;
+w.word=fuse.since<AFTER[3]?upAndDown(AFTER,fuse.since):upAndDown(LONG,w.t%ROUND);
+w.picked=clamp(w.picked+(w.pick&&!w.shut?dt:-dt)/0.85);
+if(w.picked===0&&w.shut){
+w.pick=null;
+w.shut=false;
+root.classList.remove('picked');
+}
+fuse.step(dt);
+w.clockwork.step(dt,w.bangs&&w.backwards,fuse.since);
+w.turntable.step(dt);
+w.crew.step(dt);
+w.sparks.step(dt);
+lately=dt;
+const now=Math.floor(w.clockwork.time*5);
+if(now===beat)return;
+beat=now;
+
+if(w.out<0.02)w.say('tick',{pitch:beat%2?1.1:0.9,gain:w.at[0]===3?1:0.3});
+};
+w.draw=()=>{
+const P=poseAt(stage.tall,w.at);
+place(w,P);
+w.crew.place(P,lately);
+lately=0;
+w.notes.draw();
+w.sparks.hide();
+stage.draw(P,w.picked,w.t,()=>w.sparks.show(stage.look.H));
+const i=w.at[2]>0.5?w.at[0]+1:w.at[0];
+if(i!==mood)sound.mood((mood=i));
+};
+w.onBang=()=>{
+w.hand.shut();
+w.crew.cheer();
+};
+w.run=(n)=>{
+for(let i=0;i<n;i++)step(0.05);
+w.draw();
+};
+w.hand=new Hand(w,()=>w.run(20));
+w.notes=new Notes(w,stops);
+apps.on(({app,d})=>{
+w.turntable.show(app,d);
+w.say('ratchet');
+if(still)w.run(40);
+});
+size();
+addEventListener('resize',()=>{
+if(!innerWidth||!innerHeight)return;
+size();
+w.draw();
+});
+canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));
+
+if(PIN)return pinned(w,()=>tops);
+w.at=where();
+w.run(4);
+if(still){
+
+let asked=0;
+addEventListener(
+'scroll',
+()=>{
+cancelAnimationFrame(asked);
+asked=requestAnimationFrame(()=>{
+const[i,held,on]=where();
+w.at=on>0.5?[i+1,0,0]:[i,on>0?1:held,0];
+w.draw();
+});
+},
+{passive:true},
+);
+if(Q.has('still'))document.title+=' ready';
+return;
+}
+
+let last=performance.now(),
+slow=0;
+const loop=(now)=>{
+requestAnimationFrame(loop);
+const took=Math.max(0,now-last)/1000;
+last=now;
+if(document.hidden)return;
+if(took<1.5)slow=took>SLOW?slow+took:Math.max(0,slow-took*0.5);
+if(slow>1.4&&stage.coarser())slow=-1;
+
+const from=w.at[0]*2+w.at[1]+w.at[2],
+[i,held,on]=where(),
+n=mix(from,i*2+held+on,1-Math.exp(-took*9)),
+stop=Math.min(stops.length-1,Math.floor(n/2)),
+f=n-stop*2;
+w.at=[stop,Math.min(1,f),Math.max(0,f-1)];
+step(clamp(took,0.001,LONGEST));
+w.draw();
+};
+requestAnimationFrame(loop);
+}
+
+
+function pinned(w,tops){
+window.world=w;
+window.photograph=(u,n=20)=>{
+const i=Math.min(stops.length-1,Math.floor(u)),
+f=u-i,
+[top,high]=tops()[i],
+held=Math.max(1,high-innerHeight);
+w.at=f<0.5?[i,f*2,0]:[i,1,(f-0.5)*2];
+scrollTo({
+top:top+(f<0.5?held*f*2:held+(high-held)*(f-0.5)*2),
+behavior:'instant',
+});
+w.run(n);
+return[w.stage.look.tris,w.stage.look.calls];
+};
+window.photograph(+(Q.get('u')||0),+(Q.get('warm')||10));
+document.title+=' ready';
+}
+
+const go=()=>{
+if(!innerWidth||!innerHeight)return addEventListener('resize',go,{once:true});
+try{
+begin();
+}catch(e){
+console.info(
+'The watch would not start, so the page is showing its words alone.',
+String(e?.stack||e).slice(0,1500),
+);
+if(PIN)document.title+=' ready';
+root.classList.remove('lit');
+for(const hold of document.querySelectorAll('.hold'))hold.replaceWith(...hold.childNodes);
+}
+};
+go();

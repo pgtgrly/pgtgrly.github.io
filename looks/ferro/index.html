@@ -1,0 +1,57 @@
+---
+layout: null
+sitemap: false
+look: {"name": "ferro", "title": "Magnetic liquid", "says": "A name made of magnetic liquid, standing in spikes beside a drop of the same stuff.", "theme_color": "#ff5a1f", "og_alt": "The name Pranav Garg standing up from a polished orange sheet in glossy black spikes of magnetic liquid, with a ball of the same liquid bristling beside it.", "pair": 27, "apps": "melt", "music": "alone", "type": ["manrope.woff2", "syne.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/ferro/drop.js"><link rel="modulepreload" href="/looks/ferro/scene.js"><link rel="modulepreload" href="/looks/ferro/state.js"><link rel="modulepreload" href="/looks/ferro/stage.js"><link rel="modulepreload" href="/looks/ferro/places.js"><link rel="modulepreload" href="/looks/ferro/hands.js"><link rel="modulepreload" href="/looks/ferro/step.js"><link rel="modulepreload" href="/looks/ferro/draw.js"><link rel="modulepreload" href="/looks/ferro/pace.js">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/kit/shape.js"><link rel="modulepreload" href="/looks/kit/strokes.js">{% assign early = "gpu,light,forms,liquid,words" | split: "," %}{% for f in early %}<link rel="modulepreload" href="{%- assign one = f | prepend: ',' | append: ',' -%}{% if f contains 'kit/' or f contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/ferro/{% endif %}{{ f }}.js">{% endfor %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+{% include exits.html %}
+<canvas class="drop" data-drop="tour" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<header class="act" data-form="ball" data-wall="PRANAV|GARG">
+  <h1>Pranav Garg</h1>
+  <div class="copy"><p>{{ t.bio }}</p></div>
+  <div class="copy right"><p class="moves aside"><span class="mouse">Your pointer is a magnet. Hold it down to pull the letters up, or type a word.</span><span class="finger">Hold a finger on the letters to pull them up.</span></p><p class="live"><button type="button" data-do="magnet" data-off="Switch the magnet off" data-on="Switch the magnet on">Switch the magnet off</button></p></div>
+</header>
+<main id="more">
+  <section class="act" data-form="bomb" data-wall="{{ site.data.site.studio.line[0] | remove: '.' | upcase | replace: ' ', '|' }}" aria-labelledby="h-s">
+    <h2 id="h-s" class="vh">{{ t.studio.name }}: {{ t.studio.line | join: " " }}</h2>
+    <div class="copy"><p class="name">{{ t.studio.name }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a></p></div>
+    {% if game %}<div class="copy right">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3 class="name">{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
+      <p class="both"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p class="both" data-featured><button type="button" class="live" data-do="bang">Set off the bomb</button></p></div>{% endif %}
+  </section>
+  <section class="act" data-form="lens" data-wall="{{ t.project }}" aria-labelledby="h-j">
+    <h2 id="h-j" class="vh">Day job</h2>
+    <div class="copy"><p>{{ t.job }}</p></div>
+  </section>
+  <section class="act" data-form="wave" data-wall="TALKS" aria-labelledby="h-t">
+    <h2 id="h-t" class="vh">Talks</h2>
+    <div class="copy"><p>{{ t.talking }}</p></div>
+    <ul class="copy right list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="act" data-form="nib" data-wall="WRITING" aria-labelledby="h-b">
+    <h2 id="h-b" class="vh">Writing</h2>
+    <ul class="copy list">{% for q in site.posts limit: 3 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <ul class="copy right list">{% for q in site.posts offset: 3 limit: 2 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/blog/">{{ site.data.site.say.posts }}</a></li></ul>
+  </section>
+</main>
+<footer class="act" data-form="pool" data-wall="SAY|HELLO">
+  <h2 class="vh">Find me</h2>
+  <div class="copy"><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p></div>
+  <div class="copy right"><p class="big"><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="#top">Back to the top</a></p></div>
+</footer>
+<script type="module" src="/looks/ferro/drop.js"></script>
+</body>
+</html>

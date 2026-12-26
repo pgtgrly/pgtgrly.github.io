@@ -1,0 +1,80 @@
+---
+layout: null
+sitemap: false
+look: {"name": "fude", "title": "Brush and ink", "says": "A valley drawn with a brush, with my name in its fields. It wakes up where you paint.", "gl": true, "theme_color": "#f2e9d6", "og_alt": "A brush and ink painting of a mountain valley. PRANAV GARG is written across the valley floor as rice fields with earth banks, beside a stream and a thatched mill.", "pair": 74, "type": ["averia-serif-libre-400.woff2", "averia-serif-libre-700.woff2"], "apps": "rub"}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/fude/fude.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#talks">Skip to the words</a>
+{% include exits.html %}
+<canvas id="sheet" aria-hidden="true"></canvas>
+<header class="stop first" id="name">
+  <div class="hold">
+    <div class="words" data-blank=".5">
+      <h1>{{ t.name }}</h1>
+      <p class="lede">{{ t.bio }}</p>
+      <p class="links"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p>
+    </div>
+    <p class="aside">Paint anywhere. What you paint wakes up.</p>
+  </div>
+</header>
+<main>
+  <section class="stop talks" id="talks" aria-labelledby="h-talks">
+    <div class="hold">
+      <div class="words" data-blank>
+        <h2 id="h-talks">Talks</h2>
+        <ul class="scrolls">{% for k in talks %}<li data-scroll><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+      </div>
+    </div>
+  </section>
+  <section class="stop job" id="work" aria-labelledby="h-work">
+    <div class="hold">
+      <div class="words" data-blank>
+        <h2 id="h-work">{{ t.job }}</h2>
+        <p>{{ t.talking }}</p>
+      </div>
+      <p class="aside">Paint across the dam to set the wheel turning.</p>
+    </div>
+  </section>
+  <section class="stop writing" id="writing" aria-labelledby="h-writing">
+    <div class="hold">
+      <div class="words" data-blank>
+        <h2 id="h-writing">Writing</h2>
+        <ol class="boats">{% for q in site.posts limit: 5 %}<li data-boat><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol>
+        <p class="all"><a href="/blog/">{{ t.say.posts }}</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="stop studio" id="studio" aria-labelledby="h-studio">
+    <div class="hold">
+      <div class="words" data-blank>
+        <h2 id="h-studio">{{ t.studio.name }}</h2>
+        <p class="lede">{% for l in t.studio.line %}{{ l }} {% endfor %}</p>
+        <p>{{ t.studio.about }} {{ cast_line }}</p>
+        <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+        {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+        {% if game_later %}<button class="fire" type="button" data-featured>Light the fuse</button>{% endif %}{% endif %}
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="stop end" id="end">
+  <div class="hold">
+    <div class="words" data-blank>
+      <h2>Find me</h2>
+      <ul class="notes">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+    </div>
+  </div>
+</footer>
+<div class="tools" data-blank=".6"><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<script type="module" src="/looks/fude/fude.js"></script>
+</body>
+</html>

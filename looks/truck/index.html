@@ -1,0 +1,53 @@
+---
+layout: null
+sitemap: false
+look: {"name": "truck", "title": "Painted trucks", "says": "A drive behind painted Indian trucks, from desert through rain to night.", "theme_color": "#c9141b", "og_alt": "Driving behind a painted goods truck. Its back is covered in peacocks, roses and little mirrors, and says Pranav Garg in hand-lettered signwriting.", "pair": 43, "apps": "slide", "type": ["palanquin-400.woff2", "palanquin-700.woff2", "mogra-400.woff2"], "modules": ["drive", "page", "words", "photo", "fleet", "frame", "driving", "kit/shape", "land/shape", "trucks/tassels", "kit/three.min", "kit/geo", "world", "kit/look", "apps", "changes", "crew/crew", "crew/botch", "kit/mascot", "kit/mascot-flat", "trucks/materials", "trucks/shapes", "crew/coats", "paint", "paint/board", "paint/flowers", "paint/bands", "paint/creatures", "paint/places", "paint/sign", "paint/font", "crew/fetch", "faces", "hands", "land/crops", "land/ground", "land/props", "kit/nature", "land/trees", "land/row", "land/roadside", "land/town", "loads", "bent", "loop", "road/air", "road/life", "kit/life", "road/marigolds", "view/bloom", "road/signs", "noise", "sound/sound", "sound/voices", "sound/theory", "tune", "sound/score", "studio/letters", "marks", "studio/odd", "studio/ride", "studio/tanker", "kit/studio", "trucks/truck", "boards/back", "boards/plank", "boards/trims", "studio/tailgate", "trucks/eyelids", "trucks/oncoming", "view/cab", "view/eye", "view/light", "land/hours", "view/size", "view/windscreen"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/truck/{% endif %}{{ n }}.js">{% endfor %}
+</head>
+<body class="cab" id="top">
+<a class="skip" href="#loads">Skip to the words</a>
+{% include exits.html %}
+<div class="tools" hidden><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<canvas class="road" aria-hidden="true"></canvas>
+<main id="loads">
+  <section class="load" data-kind="name">
+    <h1>Pranav Garg</h1>
+    <div class="text"><p>{{ t.bio }}</p></div>
+  </section>
+  <section class="load" data-kind="work" aria-labelledby="h-work">
+    <div class="text"><h2 id="h-work">The day job</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
+  </section>
+  <section class="load" data-kind="posts" aria-labelledby="h-posts">
+    <div class="text"><h2 id="h-posts">Writing</h2>
+      <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <p><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </section>
+  <section class="load" data-kind="studio" aria-labelledby="h-studio">
+    <div class="text shop" data-plank="shop"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    {% if game %}<div class="text next" data-plank="app">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="big">{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+  </section>
+  <section class="load" data-kind="links" aria-labelledby="h-links">
+    <div class="text"><h2 id="h-links">Elsewhere</h2>
+      <p class="plates">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p></div>
+  </section>
+</main>
+<div class="dash" hidden>
+  <nav aria-label="Trucks to catch up with"><button type="button" data-go="work">Day job</button><button type="button" data-go="posts">Writing</button><button type="button" data-go="studio">Studio</button><button type="button" data-go="links">Links</button><button type="button" data-go="name">Back to the start</button></nav>
+  <div class="pedals"><button type="button" data-pass>Overtake</button><button type="button" data-horn>Horn</button><p class="aside">Drag or use the arrow keys to steer.</p><p class="aside" data-at="studio">Sound the horn to set the bomb off.</p></div>
+</div>
+<p class="vh" role="status" data-say></p>
+<script type="module" src="/looks/truck/drive.js"></script>
+</body>
+</html>

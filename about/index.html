@@ -1,0 +1,29 @@
+---
+layout: null
+title: About
+join: " "
+description: "Who Pranav Garg is: the job, the apps, the talks, the blog, and where else to look."
+plain: page
+---
+{%- include content.html -%}{%- include game.html -%}
+{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include about-data.html %}
+</head>
+<body class="plain about">
+<main>
+  <p class="out"><a href="/">{{ t.name }}</a></p>
+  <h1>About {{ t.name }}</h1>
+{% for q in t.about %}  <h2>{{ q.ask }}</h2>
+  <p>{{ q.say }}</p>
+{% case q.list %}{% when "talks" %}  <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.title }}</a>, {{ k.event }}, {{ k.place }}, {{ k.when }}</li>{% endfor %}</ul>
+{% when "apps" %}  <ul>{% for game in apps %}<li><a href="{{ game.link }}">{{ game.name }}</a>, {{ game.when | downcase | replace: "app store", "App Store" | replace: "iphone", "iPhone" }}</li>{% endfor %}</ul>
+{% when "posts" %}  <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a>, <time datetime="{{ p.date | date: "%Y-%m-%d" }}">{{ p.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+  <p><a href="/blog/">{{ t.say.posts }}</a></p>
+{% when "links" %}  <ul>{% for l in t.links %}<li><a rel="me" href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+{% endcase %}{% endfor %}</main>
+</body>
+</html>

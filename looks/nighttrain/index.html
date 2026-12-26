@@ -1,0 +1,60 @@
+---
+layout: null
+sitemap: false
+look: {"name": "nighttrain", "title": "Night train", "says": "A train window after dark, with my name written in the breath on the glass.", "gl": true, "modules": ["main", "train", "kit/look", "kit/shape", "page", "tunnel", "stops", "kit/three.min", "sound/sound", "apps", "tune", "window", "corridor", "platform", "bunk", "dining", "tail", "sound/voices", "sound/theory", "words", "changes", "sound/score", "breath", "glass", "land", "room", "water", "hand", "kit/geo", "pane", "place", "stock", "yard", "faces", "weather", "standing", "boards", "left", "town", "crew", "misted", "trolley", "car", "dawn", "cutouts", "folk", "capitals", "digits", "floods", "shunt", "kit/mascot", "marks", "kit/studio", "china", "kit/mascot-flat"], "early": "js", "theme_color": "#0a0f16", "og_alt": "The name Pranav Garg written by a finger in the breath on a train window at night, with lights going past outside.", "apps": "iris", "pair": 39, "type": ["rosario.woff2"], "name_first": true}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/nighttrain/train.js"><link rel="modulepreload" href="/looks/kit/three.min.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the words</a>
+{% include exits.html %}
+<canvas class="window" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<main>
+  <section class="stop" id="name" data-stop="name"><div class="words">
+    <h1>{{ t.name }}</h1>
+    <p class="big">{{ t.bio }}</p>
+    <p class="aside">The glass is wet. Draw on it.</p>
+  </div></section>
+  <section class="stop" id="work" data-stop="work" aria-labelledby="h-w"><div class="words">
+    <h2 class="vh" id="h-w">The day job</h2>
+    <p class="big">{{ t.job }}</p>
+    <p class="aside">Touch any wagon out there. It lights up.</p>
+  </div></section>
+  <section class="stop" id="talks" data-stop="talks" aria-labelledby="h-t"><div class="words">
+    <h2 id="h-t">Talks</h2>
+    <p>{{ t.talking }}</p>
+    <ul>{% for k in talks %}<li data-place="{{ k.place | escape }}" data-event="{{ k.event | escape }}"><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+  </div></section>
+  <section class="stop" id="writing" data-stop="writing" aria-labelledby="h-p"><div class="words">
+    <h2 id="h-p">Writing</h2>
+    <ol>{% for q in site.posts limit: 6 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol>
+    <p class="more"><a href="/blog/">{{ t.say.posts }}</a></p>
+    <p class="aside look">Somebody is up in one house for each of these.</p>
+  </div></section>
+  <section class="stop" id="studio" data-stop="studio" aria-labelledby="h-s"><div class="words">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="lede">{{ t.studio.line | join: ' ' }}</p>
+    <p>{{ t.studio.about }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    <p class="cast">{{ cast_line }}</p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    <p>{{ game_line }}</p>
+    <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+    <p class="aside" data-featured>There is something under the lid. <button class="wick" type="button">Lift it</button></p>
+  </div></section>
+</main>
+<footer class="stop" id="end" data-stop="end" aria-labelledby="h-e"><div class="words">
+  <h2 id="h-e">Find me</h2>
+  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+  <p class="aside look">Next stop, the sea.</p>
+</div></footer>
+<div class="tools"><button type="button" class="lamp">Turn the lamp off</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<script type="module" src="/looks/nighttrain/main.js"></script>
+</body>
+</html>

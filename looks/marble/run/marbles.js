@@ -1,0 +1,191 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+import{clamp,mix,rng,TAU}from'/looks/kit/shape.js';
+import{V}from'/looks/kit/geo.js';
+import{S}from'../shared.js';
+import{R,GAUGE,GAP,STEP}from'./track.js';
+import{WALL}from'./lay.js';
+import{glass,kinds}from'./glass.js';
+import{Loose}from'./loose.js';
+
+const O={},
+O2={},
+X=V(),
+Y=V(),
+Z=V(),
+B=new T.Matrix4(),
+M4=new T.Matrix4(),
+Q=new T.Quaternion(),
+QR=new T.Quaternion(),
+AY=V(0,1,0),
+V3=V(),
+SC=V();
+
+export function marbles(w,pts){
+const{M,scene,boxes}=w,
+r=rng(11);
+const count=M.count,
+free=w.phone?60:110,
+sp=new T.SphereGeometry(1,w.phone?18:24,w.phone?12:16),
+gm=glass(S),
+seeds=new Float32Array((count+free)*4);
+for(let i=0;i<count+free;i++){
+seeds[i*4]=kinds(r);
+seeds[i*4+1]=r();
+seeds[i*4+2]=r();
+seeds[i*4+3]=r();
+}
+if(!w.band)for(const i of[7,120,250])seeds[4*i]=4;
+sp.setAttribute('aS',new T.InstancedBufferAttribute(seeds,4));
+const balls=(w.balls=new T.InstancedMesh(sp,gm,count+free));
+balls.frustumCulled=false;
+balls.castShadow=true;
+scene.add(balls);
+w.count=count;
+w.lag=new Float32Array(count);
+w.gone=new Uint8Array(count);
+w.pos=new Float32Array(count*3);
+w.turn=Array.from({length:count},()=>
+new T.Quaternion().setFromEuler(new T.Euler(r()*6,r()*6,r()*6)),
+);
+
+const ca=(w.caustic=new T.InstancedMesh(
+new T.PlaneGeometry(2,2),
+new T.ShaderMaterial({
+transparent:true,
+depthWrite:false,
+blending:T.AdditiveBlending,
+uniforms:S,
+vertexShader:
+'attribute vec4 aS;varying vec2 q;varying float h;void main(){q=position.xy;h=aS.y;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',
+fragmentShader:`varying vec2 q;varying float h;uniform vec3 uLC;vec3 hue(float h){return .55+.45*cos(6.283*(h+vec3(0.,.33,.67)));}void main(){float r=length(q*vec2(1.,1.25)),a=exp(-r*r*20.)*1.5+.10*smoothstep(.1,.0,abs(r-.5+.12*q.x));gl_FragColor=vec4(uLC*mix(vec3(1.,.9,.75),hue(h),.55)*a*.075*smoothstep(1.,.6,r),1.);}`,
+}),
+count,
+));
+ca.geometry.setAttribute('aS',new T.InstancedBufferAttribute(seeds.slice(0,count*4),4));
+ca.frustumCulled=false;
+ca.renderOrder=3;
+scene.add(ca);
+w.loose=new Loose(free,pts,boxes,{wall:WALL,front:2.4,r:R});
+w.jams={};
+w.clock=40;
+w.lamp=new T.PointLight('#ffb060',0,60,1.6);
+scene.add(w.lamp);
+machine(w);
+}
+
+
+const len=(w,t)=>{
+const tr=w.M.track,
+n=Math.floor(t/tr.T),
+x=(t-n*tr.T)/STEP,
+i=Math.min(tr.n-1,x|0),
+k=x-i,
+a=tr.a,
+s=a[i*7+6],
+e=i+1<tr.n?a[(i+1)*7+6]:a[(tr.n-1)*7+6];
+return n*a[(tr.n-1)*7+6]+s+(e-s)*k;
+};
+const when=(w,s)=>{
+const tr=w.M.track,
+a=tr.a,
+all=a[(tr.n-1)*7+6],
+n=Math.floor(s/all);
+s-=n*all;
+let lo=0,
+hi=tr.n-1;
+while(hi-lo>1){
+const m=(lo+hi)>>1;
+if(a[m*7+6]<=s)lo=m;
+else hi=m;
+}
+const d=a[hi*7+6]-a[lo*7+6]||1;
+return n*tr.T+(lo+clamp((s-a[lo*7+6])/d))*STEP;
+};
+
+
+function queue(w,dt){
+const{count:n,lag}=w,
+T0=w.M.track.T,
+shut=Object.values(w.jams).filter((j)=>j.on);
+let any=shut.length;
+for(let k=0;k<n;k++)
+if(lag[k]>0){
+any=1;
+lag[k]=Math.max(0,lag[k]-dt*(0.9+lag[k]*0.22));
+}
+if(!any)return;
+let ahead=Infinity;
+for(let k=2*n-1;k>=0;k--){
+const m=k%n,
+base=w.clock+k*GAP;
+let t=base-lag[m];
+for(const j of shut){
+const b=j.t+Math.floor(base/T0)*T0;
+for(const g of[b,b-T0])if(t>g&&t<g+0.5)t=g;
+}
+let s=len(w,t);
+if(s>ahead){
+s=ahead;
+t=when(w,s);
+}
+if(base-t>lag[m]+1e-4)lag[m]=Math.min(base-t,60);
+ahead=s-R*2.03;
+}
+}
+
+
+export function roll(w,dt){
+const last=w.lastTau??w.at,
+d=w.riding||w.band||w.still?0:w.at-last;
+w.lastTau=w.at;
+const go=Math.abs(d)<1.6&&(d>dt||d<-dt*0.3)?d:dt;
+w.rate=mix(w.rate??1,go/Math.max(dt,1e-3),0.25);
+w.clock+=w.still?dt:w.rate*dt;
+if(w.riding)w.rideT=(w.clock+w.ridden*GAP-w.lag[w.ridden])%w.M.track.T;
+queue(w,dt);
+machine(w);
+w.loose.step(w.still?Math.min(dt,0.05):dt,w);
+w.loose.draw(w.balls,w.count);
+w.balls.instanceMatrix.needsUpdate=true;
+}
+
+
+function machine(w){
+const tr=w.M.track,
+L=S.uL.value,
+r2=Math.sqrt(R*R-GAUGE*GAUGE*0.55),
+lift=tr.marks.lift,
+cz=WALL+0.04;
+
+for(let k=0;k<w.count;k++){
+const t=w.clock+k*GAP-w.lag[k];
+tr.at(t,O);
+tr.at(t+0.02,O2);
+const m=O.i*STEP;
+if(w.gone[k]&&m>lift&&m<lift+1)w.gone[k]=0;
+X.set(O2.x-O.x,O2.y-O.y,O2.z-O.z);
+if(X.lengthSq()<1e-8)X.set(1,0,0);
+X.normalize();
+Z.set(O.nx,O.ny,O.nz);
+Y.copy(Z).cross(X).normalize();
+Z.crossVectors(X,Y);
+B.makeBasis(X,Y,Z);
+Q.setFromRotationMatrix(B)
+.multiply(QR.setFromAxisAngle(AY,(tr.a[O.i*7+6]/r2)%TAU))
+.multiply(w.turn[k]);
+const s=w.gone[k]?1e-4:R;
+M4.compose(V3.set(O.x,O.y,O.z),Q,SC.set(s,s,s));
+w.balls.setMatrixAt(k,M4);
+w.pos[k*3]=O.x;
+w.pos[k*3+1]=O.y;
+w.pos[k*3+2]=O.z;
+const e=(O.z-cz)/Math.max(0.2,L.z),
+f=w.gone[k]?0:0.5+0.06*e;
+M4.makeScale(f,f/Math.max(0.5,L.z),1).setPosition(O.x-L.x*e,O.y-L.y*e,cz);
+w.caustic.setMatrixAt(k,M4);
+}
+w.caustic.instanceMatrix.needsUpdate=true;
+w.balls.instanceMatrix.needsUpdate=true;
+}

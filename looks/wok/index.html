@@ -1,0 +1,47 @@
+---
+layout: null
+sitemap: false
+look: {"name": "wok", "title": "Night noodles", "says": "My name thrown out of a wok as noodles, and an omelette that cooks as you scroll, at a stall at night.", "early": "js", "early_inner": "js", "gl": true, "theme_color": "#0c0705", "og_alt": "Noodles thrown out of a black iron wok over a fire at night, making the name Pranav Garg in the air.", "pair": 83, "type": ["potta-one-400.woff2", "zen-maru-gothic-700.woff2", "zen-maru-gothic-400.woff2"], "apps": "lift", "name_first": true}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/wok/scene.js"><link rel="modulepreload" href="/looks/kit/three.min.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="row name" data-shot="name"><div class="hold">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1>Pranav Garg</h1>
+  <div class="copy"><p>{{ t.bio }}</p><button type="button" data-do="pull">Pull the dough</button></div>
+  <div class="act"><p class="aside hover">The letters are noodles. Press on one and pull.</p></div>
+</div></header>
+<main id="more">
+  <section aria-labelledby="h-job">
+    <div class="row egg" data-shot="egg"><div class="hold"><div class="copy"><h2 id="h-job">{{ t.job }}</h2></div><div class="act"><button type="button" data-do="pour">Pour in another egg</button></div></div></div>
+    <div class="row plate" data-shot="plate"><div class="hold"><div class="act"><button type="button" data-do="cut">Cut it open</button></div></div></div>
+  </section>
+  <section class="row toss" data-shot="toss" aria-label="The toss"><div class="hold"><div class="act"><p class="aside" aria-live="polite" data-caught>Pull down anywhere and let go. The harder the pull, the higher it all goes.</p><button type="button" data-do="toss">Toss it</button></div></div></section>
+  <section class="row studio" data-shot="studio" aria-labelledby="h-studio"><div class="hold"><div class="copy">
+    <h2 id="h-studio">{{ t.studio.name }}</h2>
+    <p class="line">{{ t.studio.line | join: " " }}</p>
+    <p>{{ t.studio.about }}</p>
+    <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>{% if game_line %}<p>{{ game_line }}</p>{% endif %}<p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+    <button type="button" data-featured data-do="fuse" data-again="Make another dumpling">Light the dumpling</button>{% endif %}
+  </div><p class="aside look">{{ cast_line }}</p></div></section>
+  <section class="row talks" data-shot="talks" aria-labelledby="h-talks"><div class="hold"><div class="copy"><h2 id="h-talks">Talks</h2><p>{{ t.talking }}</p>{% if talks.size > 3 %}<details><summary>Earlier talks</summary><ul>{% for k in talks offset: 3 %}<li><a href="{{ k.link }}">{{ k.short | default: k.title }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></details>{% endif %}</div>
+    <ul class="bowls">{% for k in talks limit: 3 %}<li data-pin="bowl{{ forloop.index0 }}"><a href="{{ k.link }}">{{ k.short | default: k.title }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div></section>
+  <section class="row writing" data-shot="writing" aria-labelledby="h-writing"><div class="hold"><div class="copy"><h2 id="h-writing">Writing</h2></div>
+    <ul class="tags">{% for q in site.posts limit: 5 %}<li data-pin="tag{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}{% assign n = site.posts.size | at_most: 5 %}<li data-pin="tag{{ n }}"><a href="/blog/">{{ t.say.posts }}</a></li></ul></div></section>
+</main>
+<footer class="row end" data-shot="end"><div class="hold"><div class="bottom" data-pin="bottom"><h2>Find me</h2><ul><li><a href="/blog/">{{ t.say.blog }}</a></li><li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></div></footer>
+<div class="tools"><button type="button" class="flame" data-do="flame" aria-pressed="false">Turn up the fire</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<script type="module" src="/looks/wok/start-kit.js"></script>
+</body>
+</html>

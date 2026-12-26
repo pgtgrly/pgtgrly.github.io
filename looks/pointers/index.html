@@ -1,0 +1,57 @@
+---
+layout: null
+sitemap: false
+look: {"name": "pointers", "title": "Pointers", "says": "Where mouse pointers live in the wild: a tidal flat, from a storm to the next sunrise.", "theme_color": "#1d2a38", "og_alt": "More than a thousand white mouse pointers standing on dark wet sand like birds, spelling Pranav Garg, with a storm and a rainbow behind them.", "pair": 57, "apps": "stamp", "music": "alone", "type": ["atkinson-hyperlegible-400.woff2", "atkinson-hyperlegible-700.woff2"]}
+---
+{%- include content.html -%}{% assign t = site.data.site %}<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="front" id="top">
+<a class="skip" href="#me">Skip to the words</a>
+{% include exits.html %}
+<canvas class="view" aria-hidden="true"></canvas>
+<main>
+  <header class="stop intro" id="me" tabindex="-1"><div class="text">
+    <h1>{{ t.name }}</h1>
+    <p class="lede">{{ t.bio }}</p>
+    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+    <p class="note aside" data-note>White arrows, about the size of yours. Move slowly and a few will follow you. Click and they all go up.</p>
+  </div></header>
+  <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="text">
+    <h2 id="h-s">{{ t.studio.name }}</h2>
+    <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
+    <p>{{ t.studio.about }} {{ cast_line }}</p>
+    <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p data-featured class="moves"><button type="button" data-light>Light the fuse</button></p>{% endif %}
+  </div></section>
+  <section class="stop talks" id="talks" aria-labelledby="h-t"><div class="text">
+    <h2 id="h-t">Talks</h2>
+    <p>{{ t.talking }}</p>
+    <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+    <p class="note aside">Hands live in the sand and come out in the evening. Point at a link and they wave back.</p>
+  </div></section>
+  <section class="stop work" id="work" aria-labelledby="h-w"><div class="text">
+    <h2 id="h-w">{{ t.job }}</h2>
+    <p class="note aside look">Search glasses roost on the old posts and hunt after dark. Each one really does magnify.</p>
+  </div></section>
+  <section class="stop writing" id="writing" aria-labelledby="h-b"><div class="text">
+    <h2 id="h-b">Writing</h2>
+    <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <p><a href="/blog/">{{ t.say.posts }}</a></p>
+    <p class="note aside look">Text cursors feed in still water, and blink.</p>
+  </div></section>
+  <section class="stop links" id="links" aria-labelledby="h-l"><div class="text">
+    <h2 id="h-l">Elsewhere</h2>
+    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <p class="note aside look">They leave together, up and to the left.</p>
+  </div></section>
+</main>
+<script type="module" src="/looks/pointers/main.js"></script>
+</body>
+</html>

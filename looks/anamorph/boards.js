@@ -1,0 +1,153 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{TILES}from'./picture.js';
+import{AFTER,ITEMS,N,OTHER,STUDIO,homes,pose,seen}from'./places.js';
+import{tiles}from'/looks/words.js';
+import{draw as drawMark}from'/looks/marks.js';
+import{turned}from'./turns.js';
+
+const YELLOW=4,
+BLACK='#101218',
+IVORY='#f7f3e9';
+const FINE={wide:1.6,tall:4.5};
+
+export class Boards{
+constructor(w){
+this.w=w;
+this.hall=w.hall;
+this.place=new Uint8Array(N).fill(STUDIO);
+this.sheet=0;
+this.app=null;
+this.canvas=document.createElement('canvas');
+}
+
+paint(){
+const{layout}=this.w,
+[a,b,c]=TILES[layout],
+k=FINE[layout],
+cv=this.canvas,
+x=(this.ink=cv.getContext('2d'));
+this.eye=pose(layout,STUDIO,STUDIO,0);
+this.x0=a[0];
+this.wide=a[2];
+this.face=getComputedStyle(document.querySelector('h2')).fontFamily;
+const wide=Math.max(a[2],b[2]),
+high=a[3]+b[3]+2*c[3];
+cv.width=Math.round(wide*k);
+cv.height=Math.round(high*k);
+x.scale(cv.width/wide,cv.height/high);
+x.textAlign='center';
+x.textBaseline='alphabetic';
+if(tiles.length){
+this.letters(
+tiles.filter((q)=>!q.late),
+a,
+0,
+);
+this.letters(tiles,b,a[3]);
+}
+this.picture();
+this.hall.board(cv,this.eye,[a,b,c,c],wide,high);
+this.dab();
+}
+
+show(app){
+this.app=app;
+this.sheet^=1;
+this.picture();
+this.hall.repainted();
+}
+
+
+ground([,,w,h],y){
+this.ink.clearRect(0,y,4000,h);
+this.ink.fillStyle=BLACK;
+this.ink.fillRect(0,y,w,h);
+}
+
+tile(x,y,w,h,ivory){
+const{ink}=this,
+g=Math.min(w,h)*0.055,
+box=()=>{
+ink.beginPath();
+ink.roundRect(x+g/2,y+g/2,w-g,h-g,Math.min(w,h)*0.17);
+ink.fill();
+};
+ink.globalCompositeOperation='destination-out';
+box();
+ink.globalCompositeOperation='source-over';
+if(!ivory)return;
+ink.fillStyle=IVORY;
+box();
+}
+
+word(text,x,y,w,h){
+const{ink}=this,
+font=(px)=>(ink.font=`900 ${px}px ${this.face}`);
+font(h*0.98);
+const px=h*0.98*Math.min(1,w/ink.measureText(text).width);
+font(px);
+const m=ink.measureText(text),
+at=y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+ink.lineWidth=px*0.035;
+ink.fillStyle=ink.strokeStyle=BLACK;
+ink.fillText(text,x,at);
+ink.strokeText(text,x,at);
+}
+letters(list,rect,y){
+const[,,w,h]=rect,
+c=w/list.length;
+this.ground(rect,y);
+list.forEach((q,i)=>{
+this.tile(i*c,y,c,h,q.late);
+this.word(q.letter,(i+0.5)*c,y+h/2,c*0.74,h);
+});
+}
+picture(){
+if(!this.app)return;
+const[a,b,c]=TILES[this.w.layout],
+[,,w,h]=c,
+y=a[3]+b[3]+this.sheet*h,
+side=Math.min(w,h);
+this.ground(c,y);
+this.tile(0,y,side,h);
+this.ink.fillStyle=BLACK;
+drawMark(this.ink,this.app,side/2,y+h/2,side*0.72);
+if(w<h*1.6)return;
+this.tile(side,y,w-side,h);
+this.word(this.app.name,side+(w-side)/2,y+h/2,(w-side)*0.84,h*0.62);
+}
+
+
+has(i){
+return this.hall.T[i*8+3]>0;
+}
+
+dab(i){
+this.fresh=true;
+if(i==null){
+for(let k=0;k<N;k++)this.dab(k);
+return;
+}
+const{hall}=this;
+hall.T.fill(0,i*8,i*8+8);
+const place=this.place[i];
+if(!hall.K[i]||(place===OTHER?!this.app:!tiles.length))return;
+const{P,Q}=homes[this.w.layout][place],
+p=P.subarray(i*3,i*3+3),
+q=Q.subarray(i*4,i*4+4),
+e=this.eye,
+n=turned(q,[0,0,1]),
+front=n[0]*(p[0]-e.x)+n[1]*(p[1]-e.y)+n[2]*(p[2]-e.z)<0;
+if(ITEMS[i].fam[front?0:1]!==YELLOW)return;
+const slot=place===OTHER?2+this.sheet:place===AFTER?1:0,
+[x,y,w,h]=TILES[this.w.layout][Math.min(slot,2)],
+[X,Y]=seen(e,...p);
+if(X<x||Y<y||X>x+w||Y>y+h)return;
+hall.T.set([...p,slot+1,...q],i*8);
+}
+hand(){
+if(this.fresh)this.hall.marked();
+this.fresh=false;
+}
+}

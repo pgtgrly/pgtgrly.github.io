@@ -1,0 +1,315 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import{GLOW,lamp}from'./lamp.js';
+import{LIT}from'./moods.js';
+import{ruler,width}from'./ruler.js';
+
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const upright=matchMedia('(max-width: 46rem), (max-aspect-ratio: 5/6)');
+const ask=new URLSearchParams(location.search);
+const MOST=4.2e6;
+const SETTLED=66;
+const SAID=0.76;
+const SOON=70;
+const SOFT=9;
+const POINTED=3.5;
+const HOPELESS=0.1;
+const SLOW=0.038;
+
+export function stage({places,ways,wide}){
+const stops=[...document.querySelectorAll('.stop')],
+all=Object.values(places),
+plates=stops.map((e)=>e.querySelector('.plate')),
+size=ruler(document.querySelector('.size')),
+says=[...document.querySelectorAll('.say')].map((e)=>({e,words:e.firstElementChild,shown:-1})),
+held=ask.has('u');
+let canvas=document.querySelector('.world'),
+light=null,
+c=null,
+last=0,
+from=[],
+until=[],
+drawn=-1,
+point=null,
+late=0,
+frames=0,
+cut=1;
+
+const s={
+stops,
+time:0,
+u:+(ask.get('u')??0),
+pointer:null,
+still:calm||held,
+
+act(f){
+f();
+if(calm||held)s.run(SETTLED);
+},
+
+run(n){
+for(let i=0;i<n;i++)move(1/30);
+show();
+},
+};
+
+
+const sheet=(how)=>document.createElement('canvas').getContext('2d',how);
+function sheets(){
+s.fire=sheet({alpha:false});
+try{
+light=ask.has('flat')?null:lamp(canvas);
+}catch{
+light=null;
+}
+if(light){
+c=sheet({alpha:false});
+s.near=sheet();
+canvas.addEventListener('webglcontextlost',flat,{once:true});
+}else s.near=c=canvas.getContext('2d',{alpha:false})??flat();
+}
+
+function flat(){
+const other=canvas.cloneNode();
+canvas.replaceWith(other);
+canvas=other;
+canvas.addEventListener('click',tapped);
+light=null;
+s.near=c=canvas.getContext('2d',{alpha:false});
+if(s.W)pixels();
+return c;
+}
+
+
+function measure(){
+const top=(e)=>e.getBoundingClientRect().top+scrollY;
+for(const q of says)
+Object.assign(q,{top:top(q.e),tall:q.e.offsetHeight-q.words.offsetHeight,line:s.H*SAID});
+stops.forEach((e,i)=>{
+from[i]=i?top(e):0;
+until[i]=Math.max(from[i],from[i]+e.offsetHeight-s.H);
+const place=all[i];
+place.marks=[...e.querySelectorAll('.spot')].map((m)=>{
+const r=m.getBoundingClientRect();
+return{
+x:r.left+r.width/2,
+y:r.top+scrollY+r.height/2,
+r:Math.min(r.width,r.height)/2,
+};
+});
+place.tall=s.H+(s.phone?until[i]-from[i]:0);
+place.free=room(e);
+const w=e.querySelector('.words').getBoundingClientRect();
+place.words={x:w.left,y:w.top+scrollY-from[i],w:w.width,h:w.height};
+});
+
+stops.forEach((_,i)=>settle(i));
+}
+
+function room(stop){
+const words=stop.querySelector('.words').getBoundingClientRect(),
+gap=26*s.e;
+if(s.phone)
+return{x:0,y:0,w:s.W,h:Math.max(200,words.top-stop.getBoundingClientRect().top)};
+const x=words.left>s.W/2?0:words.right+gap;
+return{x,y:0,w:(x?s.W:words.left-gap)-x,h:s.H};
+}
+function pixels(){
+s.sharp=Math.min(devicePixelRatio||1,2,Math.sqrt(MOST/(s.W*s.H)))*cut;
+for(const q of new Set([canvas,c.canvas,s.near.canvas])){
+q.width=Math.round(s.W*s.sharp);
+q.height=Math.round(s.H*s.sharp);
+}
+s.fire.canvas.width=Math.ceil(s.W/GLOW);
+s.fire.canvas.height=Math.ceil(s.H/GLOW);
+light?.size(s.W,s.H);
+}
+function fit(){
+const[W,H]=[innerWidth,canvas.clientHeight||innerHeight];
+
+if(s.W===W&&s.H===H)return measure();
+s.W=W;
+s.H=H;
+s.phone=upright.matches;
+s.e=s.phone?Math.min(s.W/390,s.H/700,1.9):Math.max(0.5,Math.min(s.W/1440,s.H/900));
+pixels();
+measure();
+all.forEach((p)=>p.size(s));
+if(calm||held)s.run(1);
+else show();
+}
+
+
+function where(){
+let i=0;
+while(i<stops.length-1&&scrollY>=from[i+1]-1)i++;
+if(i===stops.length-1||scrollY<=until[i])return i;
+const k=(scrollY-until[i])/Math.max(1,from[i+1]-until[i]);
+return calm?i+Math.round(k):i+Math.min(0.9999,k);
+}
+function settle(i){
+const place=all[i];
+place.lift=s.phone?Math.max(0,Math.min(until[i]-from[i],scrollY-from[i])):0;
+place.below=Math.max(0,from[i]-scrollY);
+place.spots=place.marks.map(({x,y,r})=>({x,y:y-scrollY,r}));
+return place;
+}
+
+
+function move(dt){
+s.time+=dt;
+const i=Math.min(all.length-1,Math.floor(s.u+1e-4)),
+k=s.u-i;
+if(point&&(point.left-=dt)<0)point=null;
+for(const j of k>0.001?[k<0.55&&i,k>0.4&&i+1]:[i]){
+if(j===false||!all[j])continue;
+const place=settle(j);
+s.pointer=point&&k<=0.001?[point.x,point.y+place.lift]:null;
+place.tick(s,dt);
+}
+}
+
+function speak(){
+for(const q of says){
+const gone=scrollY+q.line-q.top,
+shown=Math.min(1,Math.max(0,Math.min(gone+SOON,q.tall-gone+SOON)/SOON));
+if(shown!==q.shown)q.words.style.opacity=q.shown=shown;
+}
+}
+
+function clear(i,k){
+const free=plates[i+1]?1:(all[i+1].below+all[i+1].words.y-s.H)/(s.H*0.08);
+return Math.max(0,Math.min(1,k*18,(1-k)*18,free));
+}
+
+function shine(i){
+if(!plates[i]||!s.lamp)return;
+const{words,below,lift}=all[i];
+plates[i].style.setProperty('--lx',`${Math.round(s.lamp[0]-words.x)}px`);
+plates[i].style.setProperty('--ly',`${Math.round(s.lamp[1]-words.y-below+lift)}px`);
+}
+function show(){
+drawn=s.u;
+for(const q of[c,s.near])q.setTransform(s.sharp,0,0,s.sharp,0,0);
+s.fire.setTransform(1/GLOW,0,0,1/GLOW,0,0);
+s.fire.fillStyle='#000000';
+s.fire.fillRect(0,0,s.W,s.H);
+if(light)s.near.clearRect(0,0,s.W,s.H);
+s.mood=LIT.plain;
+s.lamp=s.hearth=s.flash=s.rush=null;
+const i=Math.min(all.length-1,Math.floor(s.u+1e-4)),
+k=s.u-i;
+settle(i);
+speak();
+if(k<=0.001){
+all[i].draw(c,s);
+shine(i);
+size(0,0);
+}else{
+settle(i+1);
+size(width(wide[i],k),clear(i,k));
+ways[i](c,s,k,places);
+}
+light?.draw({back:c.canvas,front:s.near.canvas,glow:s.fire.canvas},s,s.mood);
+}
+function frame(t){
+const real=(t-last)/1000||0.016,
+dt=Math.min(0.05,real);
+last=t;
+const to=where();
+s.u=
+Math.abs(to-s.u)<0.0015||Math.abs(to-s.u)>1.6
+?to
+:s.u+(to-s.u)*(1-Math.exp(-dt*SOFT));
+move(dt);
+show();
+
+if(real<0.7&&++frames>12)late+=(real-late)*(frames<40?0.12:0.05);
+if((frames>40&&late>HOPELESS&&light)||(frames>120&&late>SLOW&&(cut>0.5||light))){
+const less=late<HOPELESS&&cut>0.5;
+frames=late=0;
+if(less){
+cut*=0.72;
+pixels();
+}else flat();
+show();
+}
+requestAnimationFrame(frame);
+}
+
+sheets();
+fit();
+document.documentElement.classList.add('lit');
+measure();
+addEventListener('resize',fit);
+let long=0;
+new ResizeObserver(()=>{
+if(long===document.body.offsetHeight)return;
+long=document.body.offsetHeight;
+measure();
+}).observe(document.body);
+
+const onWords=(e)=>e.target.closest?.('a, button, .plate');
+addEventListener(
+'pointermove',
+(e)=>(point=onWords(e)?null:{x:e.clientX,y:e.clientY,left:POINTED}),
+{passive:true},
+);
+
+function tapped(e){
+point={x:e.clientX,y:e.clientY,left:POINTED};
+const i=Math.round(s.u);
+if(Math.abs(s.u-i)<0.02)s.act(()=>all[i].tap?.(e.clientX,e.clientY+all[i].lift));
+}
+canvas.addEventListener('click',tapped);
+
+if(held){
+s.run(+(ask.get('warm')??20));
+document.title+=' ready';
+window.photograph=(u,warm=20)=>{
+if(u>=stops.length)return;
+const i=Math.floor(u);
+s.u=u;
+scrollTo({
+top:u===i?from[i]:until[i]+(u-i)*(from[i+1]-until[i]),
+behavior:'instant',
+});
+s.run(warm);
+};
+}else if(calm){
+
+s.run(SETTLED);
+addEventListener(
+'scroll',
+()=>{
+s.u=where();
+if(s.u===drawn)show();
+else s.run(SETTLED);
+},
+{passive:true},
+);
+}else requestAnimationFrame(frame);
+window.world=s;
+return s;
+}

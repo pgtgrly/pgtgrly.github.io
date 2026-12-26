@@ -1,0 +1,60 @@
+---
+layout: null
+sitemap: false
+look: {"name": "anamorph", "title": "Hanging objects", "says": "A sunlit hall of everyday things on threads that spell the name from one spot only.", "gl": true, "modules": ["main", "apps", "hall", "picture", "places", "words", "sound/sound", "tune", "boards", "swarm", "crew", "fuse", "hands", "words-on-walls", "kit/shape", "turns", "changes", "kit/three.min", "kit/look", "light", "programs", "room", "cloud", "hang", "things", "sound/voices", "sound/theory", "sound/score", "marks", "crew/robot", "crew/dog", "props", "things/cut", "things/big", "things/outings", "things/house", "things/kitchen", "things/drawer", "kit/mascot", "kit/geo", "crew/dips", "kit/mascot-flat"], "early": "js", "theme_color": "#d9d2c6", "og_alt": "Pranav Garg in huge letters, made of ladders, kites, lamps, fish and chairs that hang on threads in a sunlit gallery.", "pair": 4, "apps": "spin", "type": ["hanken-grotesk.woff2"], "name_first": true}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}{%- assign s = t.studio -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+</head>
+<body class="front">
+<a class="skip" href="#work">Skip to my work</a>
+{% include exits.html %}
+<canvas class="hall" aria-hidden="true"></canvas>
+<div class="hung" aria-hidden="true">{% include looks/anamorph/hung.html %}</div>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+<main>
+<header class="stop" id="name"><div class="copy" data-painted>
+  <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{{ t.name | replace: " ", "<br>" }}</span></h1>
+  <p class="bio">{{ t.bio }}</p>
+  <p class="how moves aside">Hundreds of ladders, spoons and fish, each on a thread. Drag to walk round them, or tap one to cut it down.</p>
+</div></header>
+<section class="stop" id="work" aria-labelledby="h-work"><div class="copy" data-painted><div>
+  <h2 id="h-work">{{ t.project }}</h2>
+  <p>{{ t.job }}</p>
+  <p>{{ t.talking }}</p>
+</div></div></section>
+<section class="stop" id="studio" aria-labelledby="h-studio"><div class="copy" data-painted>
+  <div class="shop"><h2 id="h-studio">{{ s.name }}</h2>
+    <p class="lede">{{ s.line | join: " <br>" }}</p>
+    <p>{{ s.about }} {{ cast_line }}</p>
+    <p class="go"><button type="button" class="fuse moves">Light the fuse</button> <a href="{{ s.url }}">{{ t.say.studio }}</a> <span class="after" role="status"></span></p></div>
+{% if game %}{% if game_later %}{% assign letters = game_later | split: "" %}  <p data-featured class="five" aria-hidden="true">{% for c in letters %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>
+{% endif %}<div class="next">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="take">{{ game_line }}</p>
+      {% if game.text %}    <p>{{ game.text }}</p>
+{% endif %}
+      <p>{{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}</div></section>
+<section class="stop" id="talks" aria-labelledby="h-talks"><div class="copy" data-painted><div>
+  <h2 id="h-talks">Talks</h2>
+  <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+</div></div></section>
+<section class="stop" id="blog" aria-labelledby="h-blog"><div class="copy" data-painted><div>
+  <h2 id="h-blog">{{ t.say.blog }}</h2>
+  <ul>{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+  <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p>
+</div></div></section>
+<section class="stop" id="links" aria-labelledby="h-links"><div class="copy" data-painted><div>
+  <h2 id="h-links">Find me</h2>
+  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+  <p class="moves aside look">From here it’s a tangle. The sun still sees the name.</p></div>
+</div></section>
+</main>
+<button type="button" class="back moves" hidden>Take me there</button>
+<nav class="plan moves" aria-label="Places to stand"><i class="you" aria-hidden="true"></i><a href="#name">Name</a><a href="#work">Work</a><a href="#studio">Studio</a><a href="#talks">Talks</a><a href="#blog">{{ t.say.blog }}</a><a href="#links">Links</a></nav>
+<script type="module" src="/looks/anamorph/main.js"></script>
+</body>
+</html>

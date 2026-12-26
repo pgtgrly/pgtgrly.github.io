@@ -1,0 +1,900 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+:root {
+--bg: #16110e;
+--ink: #f3e9d8;
+--link: #ffc36b;
+--tint: #2a201a;
+--line: #8d7a66;
+--focus: #ffb347;
+--code-bg: #0c0a09;
+--code-ink: #f3e9d8;
+--round: 0px;
+--body: 'Karla', Georgia, serif;
+--head: 'Young Serif', Arial, sans-serif;
+--head-w: 600;
+--hand: var(--body);
+}
+.js-only {
+display: none;
+}
+.js .js-only {
+display: block;
+}
+.on-touch {
+display: none !important;
+}
+@media (hover: none) {
+.on-mouse {
+display: none !important;
+}
+.js .on-touch {
+display: block !important;
+}
+}
+.front h2 {
+font: 600 clamp(1.5rem, 3.1vw, 3rem)/1.04 var(--head);
+letter-spacing: -0.015em;
+text-wrap: balance;
+}
+.front h3 {
+font: 600 clamp(1.6rem, 2.2vw, 2.1rem)/1.08 var(--head);
+}
+.front p {
+margin-top: 0.6rem;
+line-height: 1.46;
+}
+.front .big {
+font-size: clamp(1.2rem, 1.55vw, 1.5rem);
+line-height: 1.32;
+}
+html:has(> .front),
+.front {
+overflow-x: clip;
+}
+
+.front .top {
+display: flex;
+gap: 1.6rem;
+padding: 1.1rem 5vw;
+}
+.front .hob {
+padding-bottom: 3.2rem;
+}
+.front .hob::before {
+content: '';
+display: block;
+aspect-ratio: 1200 / 630;
+max-height: 74vh;
+width: 100%;
+background: url('/looks/kitchen/og.jpg') 50% 42% / cover;
+}
+.front h1 {
+font: 600 clamp(2.6rem, 7vw, 5.4rem)/1 var(--head);
+letter-spacing: -0.02em;
+}
+.front .copy {
+padding: 2.4rem 5vw 0;
+max-width: 46rem;
+}
+.front .part {
+overflow: hidden;
+}
+.soup {
+color: #20160e;
+background:
+repeating-linear-gradient(90deg, rgb(70 50 20 / 0.07) 0 1px, transparent 1px 4px),
+repeating-linear-gradient(0deg, rgb(255 250 235 / 0.16) 0 1px, transparent 1px 4px),
+linear-gradient(
+0deg,
+transparent 1.3rem,
+#4c6a96 1.3rem 2.2rem,
+transparent 2.2rem 2.5rem,
+#4c6a96 2.5rem 2.65rem,
+transparent 2.65rem
+),
+#cfc0a2;
+padding-bottom: 5rem;
+}
+.soup a,
+.board a,
+.slip a {
+color: inherit;
+}
+.mark {
+display: block;
+width: 9rem;
+height: 9rem;
+margin: 3rem 5vw 0;
+}
+.pass {
+background: #14171c;
+color: #f1e8d6;
+padding-bottom: 3.6rem;
+}
+.front .tickets {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+gap: 1.4rem;
+padding: 2.6rem 5vw 0;
+}
+.slip {
+background: linear-gradient(#f3ead6, #e6d9be);
+clip-path: polygon(
+0 0,
+100% 0,
+100% 97%,
+97% 100%,
+94% 97%,
+91% 100%,
+88% 97%,
+85% 100%,
+82% 97%,
+79% 100%,
+76% 97%,
+73% 100%,
+70% 97%,
+67% 100%,
+64% 97%,
+61% 100%,
+58% 97%,
+55% 100%,
+52% 97%,
+49% 100%,
+46% 97%,
+43% 100%,
+40% 97%,
+37% 100%,
+34% 97%,
+31% 100%,
+28% 97%,
+25% 100%,
+22% 97%,
+19% 100%,
+16% 97%,
+13% 100%,
+10% 97%,
+7% 100%,
+4% 97%,
+0 100%
+);
+}
+.board {
+color: #1d120a;
+background:
+repeating-linear-gradient(0deg, rgb(90 50 10 / 0.16) 0 2px, transparent 2px 7.5rem),
+repeating-linear-gradient(
+1deg,
+rgb(120 70 20 / 0.1) 0 3px,
+transparent 3px 11px,
+rgb(255 230 170 / 0.12) 11px 13px,
+transparent 13px 19px
+),
+#cfa262;
+padding-bottom: 3.4rem;
+}
+.posts-list li {
+margin-top: 1.5rem;
+}
+.front .go {
+margin-top: 1.4rem;
+}
+.sink {
+background: #15171a;
+padding-bottom: 5rem;
+}
+.front h2 + ul {
+margin-top: 1rem;
+}
+.js .top,
+.js .copy,
+.js .soup,
+.js .pass,
+.js .board,
+.js .sink,
+.js .hob,
+.js .tickets {
+padding: 0;
+}
+.js .copy {
+max-width: none;
+}
+.js .hob::before {
+display: none;
+}
+.js .part {
+overflow: visible;
+}
+.js .soup,
+.js .board {
+background-image: none;
+}
+.js .slip {
+background: none;
+clip-path: none;
+}
+.js .front .go {
+margin-top: 0.6rem;
+}
+.js h2 + .posts-list {
+margin-top: 0;
+}
+.js .posts-list li {
+margin-top: 0;
+}
+.table {
+display: none;
+}
+.js .table {
+display: block;
+position: fixed;
+inset: 0;
+height: 100vh;
+height: 100lvh;
+}
+.js:not(.lit) .world {
+visibility: hidden;
+}
+.world {
+position: absolute;
+left: 0;
+top: 0;
+width: 100%;
+height: 100%;
+}
+.js body {
+background: #17120f;
+}
+.js body.front {
+touch-action: pan-y pinch-zoom;
+}
+.js .table {
+z-index: 1;
+}
+.js .copy,
+.js .tools,
+.js .hint,
+.js .ding,
+.js .top,
+.js .slip {
+z-index: 2;
+}
+.js .slip {
+position: relative;
+}
+.js .tickets li {
+background: #efe4cc;
+}
+.js .part {
+position: relative;
+height: 100vh;
+height: 100svh;
+min-height: 36rem;
+}
+.js .copy,
+.js .tools,
+.js .hint,
+.js .spot {
+position: absolute;
+}
+.spot {
+pointer-events: none;
+}
+.js .front h1 {
+font-size: 2.2rem;
+}
+.lit .front h1 {
+position: absolute;
+width: 1px;
+height: 1px;
+margin: -1px;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+}
+.js .hob .copy {
+left: 3.4vw;
+width: min(16.2rem, 18.5vw);
+top: 45%;
+color: #f3e9d8;
+}
+.pan {
+left: 63%;
+top: 43.5%;
+}
+.berries {
+left: 10.5%;
+top: 23%;
+}
+.knob {
+left: 8.2%;
+top: 69%;
+}
+.js .top {
+position: absolute;
+z-index: 3;
+left: 3.4vw;
+top: 1.2rem;
+display: flex;
+gap: 1.4rem;
+}
+.js .tools {
+display: flex;
+flex-wrap: wrap;
+gap: 0.55rem 0.5rem;
+left: 3.4vw;
+bottom: 3.6rem;
+width: 21rem;
+}
+.hint {
+left: 3.4vw;
+bottom: 1.5rem;
+font-size: 1rem;
+color: #eee3d0;
+}
+.front button {
+white-space: nowrap;
+min-height: 2.75rem;
+padding: 0 1.05rem;
+border: 0;
+color: #1d1610;
+font: 700 1.08rem/1 var(--hand);
+background:
+repeating-linear-gradient(
+91deg,
+rgb(110 80 30 / 0.13) 0 1px,
+transparent 1px 3px,
+rgb(255 250 225 / 0.16) 3px 4px,
+transparent 4px 7px
+),
+linear-gradient(#efe0b8, #e2cf9d);
+clip-path: polygon(
+0 6%,
+1.6% 18%,
+0.3% 31%,
+2% 45%,
+0.6% 58%,
+1.9% 72%,
+0.2% 86%,
+1.2% 100%,
+99% 97%,
+100% 84%,
+98.4% 70%,
+99.8% 55%,
+98.2% 42%,
+99.6% 28%,
+98.6% 14%,
+99.8% 0
+);
+rotate: -0.5deg;
+}
+.front button:nth-child(2n) {
+rotate: 0.7deg;
+}
+.front button[aria-pressed='true'] {
+background-color: #d9a93c;
+background-blend-mode: multiply;
+}
+[data-do='flame'] {
+min-width: 7.4rem;
+}
+.front button:hover {
+filter: brightness(1.08);
+}
+.front button:active {
+translate: 0 1px;
+}
+.js .mark {
+display: none;
+}
+.go {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.6rem 1.1rem;
+}
+.bowl {
+left: 75%;
+top: 39.5%;
+}
+.egg {
+left: 46%;
+top: 75%;
+}
+.pot {
+left: 45.5%;
+top: 13%;
+}
+.timer {
+left: 92%;
+top: 85%;
+}
+.js .soup {
+color: #20160e;
+}
+.js .soup .copy {
+left: 3.6vw;
+width: min(24.4rem, 26.6vw);
+top: 7%;
+}
+.js .soup .next {
+top: auto;
+bottom: 8%;
+}
+.js .pass {
+color: #f1e8d6;
+}
+.js .pass .copy {
+left: 5.4vw;
+width: min(19rem, 25vw);
+top: 17%;
+}
+.tickets {
+font-family: var(--mono);
+}
+.js .tickets {
+position: absolute;
+left: 32.5%;
+right: 3vw;
+top: 11.5%;
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 1.4rem;
+align-items: start;
+}
+.js .tickets li {
+overflow: hidden;
+}
+.slip {
+padding: 1.4rem 1.1rem 2.1rem !important;
+color: #1b1814;
+font-size: 0.98rem;
+line-height: 1.42;
+}
+.slip a {
+display: block;
+font-weight: 700;
+font-size: 1.12rem;
+line-height: 1.34;
+padding-bottom: 0.9rem;
+margin-bottom: 0.8rem;
+border-bottom: 2px dashed #6f675a;
+text-decoration-thickness: 1px;
+}
+.slip span {
+display: block;
+}
+.slip span + span {
+margin-top: 0.3rem;
+}
+.plate {
+left: 57%;
+top: 72%;
+}
+.bell {
+left: 86%;
+top: 78%;
+}
+.salt {
+left: 26%;
+top: 80%;
+}
+.js .ding {
+position: absolute;
+left: 86%;
+bottom: 4%;
+translate: -50% 0;
+}
+.js .board {
+color: #1d120a;
+}
+.js .board .copy {
+left: 6.6vw;
+right: 5.4vw;
+top: 7%;
+bottom: 7%;
+display: flex;
+flex-direction: column;
+}
+.js .posts-list {
+flex: 1;
+display: grid;
+grid-template-rows: 6fr 5.8fr 4.5fr 5.8fr 4.4fr;
+margin-top: 0.2rem;
+}
+.js .posts-list li {
+position: relative;
+display: flex;
+flex-direction: column;
+justify-content: center;
+padding-right: 58%;
+}
+.posts-list a {
+font: 600 clamp(1.1rem, min(1.85vw, 2.75vh), 1.8rem)/1.18 var(--head);
+padding: 0.15rem 0;
+text-wrap: balance;
+}
+.posts-list time {
+display: block;
+margin-top: 0.15rem;
+}
+.js .veg {
+position: absolute;
+right: 0;
+top: 0;
+bottom: 0;
+width: 56%;
+}
+.js .sink {
+color: #f4ead9;
+}
+.js .sink .copy {
+left: 6vw;
+width: 19rem;
+top: 9%;
+}
+.links {
+margin-top: 1rem;
+}
+.links a {
+display: inline-block;
+font: 600 1.6rem/1.2 var(--head);
+padding: 0.42rem 0;
+}
+.dinner {
+left: 62%;
+top: 50%;
+}
+.rag {
+left: 90%;
+top: 82%;
+}
+.js .sink .tools {
+left: 6vw;
+bottom: 8%;
+}
+@media (max-aspect-ratio: 95/100) {
+.front h2 {
+font-size: 2rem;
+}
+.js .top {
+left: 20px;
+right: 20px;
+top: 2px;
+justify-content: space-between;
+}
+.top a {
+padding: 0.7rem 0;
+}
+.pan {
+left: 50%;
+top: 40%;
+}
+.berries {
+left: 98%;
+top: 11.5%;
+}
+.knob {
+left: 89%;
+top: 73.5%;
+}
+.js .hob .copy {
+left: 20px;
+right: 20px;
+width: auto;
+top: auto;
+bottom: 11.4rem;
+}
+.tools {
+left: 18px;
+right: 14px;
+width: auto;
+bottom: 3.4rem;
+gap: 0.5rem 0.4rem;
+}
+.hint {
+left: 20px;
+bottom: 1.1rem;
+}
+.js .soup {
+height: 1240px;
+}
+.js .soup .copy {
+left: 20px;
+right: 20px;
+width: auto;
+top: 26px;
+}
+.js .soup .next {
+top: auto;
+bottom: 34px;
+}
+.bowl {
+left: 53%;
+top: 45%;
+}
+.egg {
+left: 27%;
+top: 66.5%;
+}
+.pot {
+left: 88%;
+top: 28.5%;
+}
+.timer {
+left: 80%;
+top: 67%;
+}
+.js .sink {
+height: 860px;
+}
+.js .sink .copy {
+left: 22px;
+right: 22px;
+width: auto;
+top: 30px;
+}
+.links {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 0 1rem;
+}
+.links a {
+font-size: 1.4rem;
+}
+.dinner {
+left: 50%;
+top: 58%;
+}
+.rag {
+left: 86%;
+top: 88%;
+}
+.js .sink .tools {
+left: 18px;
+bottom: 26px;
+}
+.js .board {
+height: auto;
+}
+.js .board .copy {
+position: relative;
+left: 0;
+right: 0;
+padding: 34px 26px 40px;
+}
+.js .posts-list {
+display: block;
+}
+.js .posts-list li {
+padding: 0;
+margin-top: 28px;
+}
+.posts-list a {
+font-size: 1.28rem;
+}
+.js .veg {
+position: static;
+display: block;
+width: 100%;
+height: 96px;
+margin-top: 8px;
+}
+.js .posts-list li:nth-child(3) .veg {
+height: 58px;
+}
+.js .posts-list li:nth-child(5) .veg {
+height: 66px;
+}
+.js .board .go {
+margin-top: 26px;
+}
+.js .pass {
+height: 1330px;
+}
+.js .pass .copy {
+left: 32px;
+right: 32px;
+width: auto;
+top: 44px;
+}
+.js .tickets {
+left: 18px;
+right: 18px;
+top: 300px;
+display: block;
+}
+.js .tickets li + li {
+margin-top: 14px;
+}
+.slip {
+padding: 1.2rem 1.1rem 2.2rem !important;
+}
+.plate {
+left: 36.5%;
+top: 85%;
+}
+.bell {
+left: 82%;
+top: 79%;
+}
+.salt {
+left: 80%;
+top: 93.5%;
+}
+.js .ding {
+left: 82%;
+bottom: 11.6%;
+}
+}
+@media (max-aspect-ratio: 95/100) and (min-width: 640px) {
+.js .hob .copy {
+left: 32px;
+bottom: 12rem;
+}
+.tools,
+.hint {
+left: 32px !important;
+}
+.js .top {
+left: 32px;
+right: 32px;
+}
+.knob {
+left: 90%;
+top: 78%;
+}
+.js .soup .copy {
+left: 40px;
+width: 34rem;
+right: auto;
+top: 34px;
+}
+.js .soup .next {
+top: auto;
+}
+.bowl {
+left: 56%;
+}
+.egg {
+left: 22%;
+top: 68.5%;
+}
+.pot {
+left: 86%;
+top: 24%;
+}
+.timer {
+left: 82%;
+top: 71%;
+}
+.js .pass {
+height: 1060px;
+}
+.js .pass .copy {
+left: 48px;
+right: 48px;
+top: 50px;
+}
+.js .tickets {
+left: 32px;
+right: 32px;
+top: 310px;
+display: grid;
+}
+.js .tickets li + li {
+margin-top: 0;
+}
+.plate {
+left: 36%;
+top: 76%;
+}
+.bell {
+left: 78%;
+top: 68%;
+}
+.salt {
+left: 73%;
+top: 91%;
+}
+.js .ding {
+left: 78%;
+bottom: 17%;
+}
+.js .board .copy {
+padding: 62px 66px;
+}
+.js .posts-list li {
+min-height: 132px;
+padding-right: 54%;
+}
+.posts-list a {
+font-size: 1.45rem;
+}
+.js .veg,
+.js .posts-list li:nth-child(n) .veg {
+position: absolute;
+display: block;
+width: 52%;
+height: auto;
+margin: 0;
+}
+.js .sink {
+height: 1120px;
+}
+.js .sink .copy {
+left: 48px;
+top: 44px;
+}
+.js .sink .tools {
+left: 48px !important;
+}
+}
+@media (max-height: 575px) and (min-aspect-ratio: 95/100) {
+.js .part {
+min-height: 44rem;
+}
+.slip {
+font-size: 0.84rem;
+padding: 1.2rem 0.9rem 2.4rem !important;
+}
+.slip a {
+font-size: 0.9rem;
+}
+}
+.photo {
+height: clamp(150px, 28vw, 480px);
+background: #0f0d0c url('/looks/kitchen/og.jpg') 50% 36% / cover;
+}
+
+
+.hint {
+--aside-gap: 0;
+}
+
+
+:root {
+--exits-top: 12px;
+--exits-side: 546px;
+--exits-ink: rgb(243, 233, 216);
+}
+@media (max-width: 64rem) {
+:root {
+--exits-top: 21px;
+--exits-side: 316px;
+}
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 28px;
+--exits-side: 20px;
+}
+}
+@media (max-width: 23.4rem) {
+:root {
+--exits-top: 43px;
+--exits-side: 142px;
+}
+}
+@media (min-width: 376px) and (max-width: 410px) {
+:root {
+--exits-top: 42px;
+--exits-side: 171px;
+}
+}
+@media (min-width: 660px) and (max-width: 724px) {
+:root {
+--exits-top: 20px;
+--exits-side: 16px;
+}
+}
+
+@media (max-width: 40rem) {
+html:not(.js) {
+--exits-top: 3.7rem;
+--exits-side: 5vw;
+}
+html:not(.js) .front .top {
+padding-bottom: 3.4rem;
+}
+}

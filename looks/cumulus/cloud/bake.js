@@ -1,0 +1,74 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{wordPuffs,roomOf}from'./puffs.js';
+import{distances,carve,lee}from'./grid.js';
+import{billow}from'./billow.js';
+import{blueNoise}from'./blue.js';
+import{KINDS}from'./heaps.js';
+import{skies}from'../sky.js';
+
+const FINE=50;
+const PAD={side:0.8,above:0.6,deep:0.56};
+
+
+function name({list}){
+const made=list.map((w)=>wordPuffs(w.word,w));
+const under=Math.max(...list.map((w)=>w.bank))+0.6;
+const tall=Math.max(...list.map((w)=>w.tall));
+const size=[Math.max(...made.map((m)=>m.wide))+PAD.side*2,tall+PAD.above+under,PAD.deep*2];
+const n=size.map((v)=>Math.round((v*FINE)/4)*4);
+const box={min:[-size[0]/2,-under,-PAD.deep],size};
+const layer=n[0]*n[1]*n[2];
+const out=new Float32Array(layer*made.length*2);
+made.forEach((m,i)=>{
+const d=distances(m.puffs,box,n,{near:2.2});
+carve(d,box,n,roomOf(list[i].word,list[i].tall,list[i].thick));
+const side=lee(d,n,5,size[0]/n[0]);
+for(let k=0,at=layer*i*2;k<layer;k++,at+=2){
+out[at]=d[k];
+out[at+1]=side[k];
+}
+});
+return{d:out,n:[n[0],n[1],n[2]*made.length],size,min:box.min,wide:made.map((m)=>m.wide)};
+}
+
+const SLICE=0.5;
+
+function hull(puffs){
+const slices={};
+for(let p=0;p<puffs.length;p+=4){
+const[x,y,z,r]=[puffs[p],puffs[p+1],puffs[p+2],puffs[p+3]];
+const n=Math.round(z/SLICE);
+const s=(slices[n]??=[n*SLICE,y,y,x,x]);
+[y-r,y+r,x-r,x+r].forEach(
+(v,i)=>(s[i+1]=i%2?Math.max(s[i+1],v):Math.min(s[i+1],v)),
+);
+}
+return Object.values(slices);
+}
+
+
+function cloud({kind,i=0}){
+const{puffs,box,n,wrap=false,ground}=KINDS[kind](i);
+return{
+d:distances(puffs,box,n,{wrap,blend:0.07,reach:0.5}),
+n,
+min:box.min,
+size:box.size,
+wrap,
+ground,
+hull:hull(puffs),
+};
+}
+
+const JOBS={
+name,
+cloud,
+billow:()=>({d:billow()}),
+blue:()=>({d:blueNoise()}),
+skies:({hours,high,turn})=>({made:skies(hours,high,turn)}),
+};
+self.onmessage=({data:{what,...rest}})=>{
+const made=JOBS[what](rest);
+self.postMessage(made,made.d?[made.d.buffer]:[]);
+};

@@ -1,0 +1,54 @@
+---
+layout: null
+sitemap: false
+look: {"name": "library", "title": "Night library", "says": "Every book is one word of my blog. Scroll and they fly off the shelves to make the next picture.", "theme_color": "#140a06", "og_alt": "A tall wall of old books at night, lit by brass lamps. The pale spines among the dark ones spell Pranav Garg.", "pair": 44, "apps": "page", "type": ["libre-caslon-text-400.woff2", "libre-caslon-text-700.woff2"], "modules": ["main", "scene", "state", "room", "light", "hall", "timber", "furniture", "pics", "name", "stack", "flock", "boards", "life", "crew", "round", "company", "stand", "panels", "crossing", "pointing", "bomb", "weather", "asking", "search", "noises", "tune", "sound/sound", "sound/voices", "sound/score", "sound/theory", "apps", "marks", "changes", "words", "kit/three.min", "kit/look", "kit/geo", "kit/shape", "kit/strokes", "kit/studio", "kit/mascot"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}{%- assign s = t.studio -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/looks/{% else %}/looks/library/{% endif %}{{ n }}.js">
+{% endfor %}</head>
+<body class="front" id="top">
+<a class="skip" href="#find">Skip to the search</a>
+{% include exits.html %}
+<canvas class="hall" aria-hidden="true"></canvas>
+<header class="stop first" data-stop="0">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+  <h1>{{ t.name }}</h1>
+  <div class="hello"><p class="bio">{{ t.bio }}</p>
+  <p class="how moves aside">Every book here is one word of the blog. Scroll and they fly, or ask for any word and they’ll spell it.</p></div>
+</header>
+<main>
+<section class="stop" id="work" data-stop="1" aria-labelledby="h-work"><div class="shelf"><h2 id="h-work">{{ t.project }}</h2>
+  <p>{{ t.job }}</p>
+  <p class="aside look">This library has a search engine too.</p></div></section>
+<section class="stop" id="studio" data-stop="2" aria-labelledby="h-studio"><div class="shelf"><h2 id="h-studio">{{ s.name }}</h2>
+  <p class="lede">{{ s.line | join: " <br>" }}</p>
+  <p>{{ s.about }} {{ cast_line }}</p>
+  <p class="go"><button type="button" class="fuse moves"{% if game %} data-featured{% endif %}>Light the fuse</button> <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
+  <p class="after aside look moves" role="status"></p>
+{% if game %}<div class="new">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="take">{{ game_line }}</p>
+      <p>{{ game.text }} {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}</div>
+{% if game_later %}{% assign spelt = game_later | split: "" %}  <p class="five" aria-hidden="true">{% for c in spelt %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>{% endif %}</section>
+<section class="stop" id="talks" data-stop="3" aria-labelledby="h-talks"><div class="shelf"><h2 id="h-talks">Talks</h2>
+  <p>{{ t.talking }}</p>
+  <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div></section>
+<section class="stop" id="blog" data-stop="4" aria-labelledby="h-blog"><div class="shelf"><h2 id="h-blog">{{ t.say.blog }}</h2>
+  <p class="aside">All of these shelves hold it, one word to a book. Here it is with the words put back together.</p>
+  <ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+  <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div></section>
+</main>
+<footer class="stop last" id="find-me" data-stop="5"><div class="nook"><h2>Find me</h2>
+  <ul>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div></footer>
+<form class="ask moves" role="search" id="find"><label for="q">Ask the library</label><input id="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Any word at all"><button type="submit">Find</button></form>
+<div class="shelf answer moves" role="region" aria-label="What the library found" hidden></div>
+<p class="vh moves said" role="status"></p>
+<p class="slip" aria-hidden="true"></p>
+<script type="module" src="/looks/library/main.js"></script>
+</body>
+</html>

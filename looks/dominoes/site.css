@@ -1,0 +1,600 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+:root {
+--bg: #e9cfa4;
+--ink: #1d130a;
+--link: #14284f;
+--tint: #ead9b8;
+--line: #b9935c;
+--focus: #b3241c;
+--code-bg: #14284f;
+--code-ink: #f6efdf;
+--body: 'Sofia Sans', 'Trebuchet MS', sans-serif;
+--head: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+--head-w: 800;
+--round: 3px;
+--paper: #faf5e9;
+--tape: rgb(238 214 158 / 0.94);
+}
+.front {
+--gutter: clamp(1.2rem, 3vw, 3.4rem);
+--exits-side: var(--gutter);
+--exits-top: 0.55rem;
+--exits-ink: #1d130a;
+--exits-chip: rgb(250 245 233 / 0.72);
+--exits-pad: 0.45rem;
+--exits-gap: 0.4rem;
+--aside-ink: #33230f;
+--aside-mark: #b3241c;
+--aside-size: 0.98rem;
+--aside-w: 31ch;
+--aside-pad-x: 0.9rem;
+--aside-pad-y: 0.5rem;
+background: var(--bg);
+color: var(--ink);
+overflow-x: clip;
+font-size: 1.125rem;
+line-height: 1.45;
+}
+.world {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100vh;
+height: 100lvh;
+display: block;
+touch-action: pan-y;
+}
+html:not(.js) .world {
+display: none;
+}
+
+
+.stop {
+position: relative;
+}
+.js .s-name {
+min-height: 100svh;
+}
+.js .s-name h1 {
+position: absolute;
+clip-path: inset(50%);
+width: 1px;
+height: 1px;
+overflow: hidden;
+}
+.top {
+position: absolute;
+z-index: 2;
+left: calc(var(--gutter) - 0.45rem);
+top: 0.55rem;
+display: flex;
+flex-wrap: wrap;
+gap: 0.4rem;
+}
+.top :is(a, button) {
+padding: 0.7rem 0.45rem;
+border: 0;
+border-radius: 0.2rem;
+background: rgb(250 245 233 / 0.72);
+color: var(--ink);
+font: 600 1rem/1.2 var(--body);
+text-decoration: none;
+}
+.top :is(a, button):hover {
+text-decoration: underline;
+}
+.floor {
+position: absolute;
+left: var(--gutter);
+right: var(--gutter);
+bottom: 1.4rem;
+display: flex;
+align-items: end;
+justify-content: space-between;
+gap: 2rem;
+}
+.floor .lede {
+max-width: 28ch;
+font: 700 clamp(1.15rem, 1.6vw, 1.45rem) / 1.25 var(--body);
+text-wrap: balance;
+}
+
+
+.js .front .aside,
+.inner .aside {
+--aside-gap: 0;
+--aside-pad-x: 0.9rem;
+--aside-pad-y: 0.5rem;
+flex: none;
+padding-block: 0.5rem 0.55rem;
+padding-right: 1.3rem;
+background: var(--tape);
+clip-path: polygon(
+0 0,
+0.7% 14%,
+0 29%,
+0.8% 43%,
+0.1% 58%,
+0.7% 73%,
+0 87%,
+0.5% 100%,
+99.5% 100%,
+100% 88%,
+99.2% 74%,
+99.9% 60%,
+99.1% 45%,
+100% 30%,
+99.3% 15%,
+99.9% 0
+);
+transform: rotate(-0.8deg);
+}
+html:not(.lit) .live,
+.calm .aside.live {
+display: none;
+}
+
+
+.js .front main .stop {
+height: calc(100svh * var(--stay, 1.9));
+margin-top: calc(100svh * var(--run, 1.2));
+}
+.js .front .s-talks {
+--stay: 2.7;
+}
+.js .front .hold {
+position: sticky;
+top: 0;
+min-height: 100svh;
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+justify-content: center;
+gap: 1.4rem;
+padding: 4.2rem var(--gutter) 2rem;
+pointer-events: none;
+}
+.js .front .hold.right {
+align-items: flex-end;
+}
+.front .hold > * {
+pointer-events: auto;
+}
+.sheet {
+position: relative;
+width: min(25rem, 100%);
+padding: 1.5rem 1.6rem 1.5rem;
+background: var(--paper);
+box-shadow:
+0 1px 2px rgb(60 30 0 / 0.3),
+0 0.7rem 1.6rem rgb(60 30 0 / 0.22);
+}
+.sheet.small {
+width: fit-content;
+flex: none;
+padding: 0.9rem 1.4rem 0.95rem;
+}
+.js .sheet::before,
+.js .sheet::after {
+content: '';
+position: absolute;
+top: -0.65rem;
+width: 5.2rem;
+height: 1.45rem;
+background: var(--tape);
+box-shadow: 0 1px 1px rgb(60 30 0 / 0.16);
+}
+.js .sheet::before {
+left: -1.5rem;
+transform: rotate(-32deg);
+}
+.js .sheet::after {
+right: -1.5rem;
+transform: rotate(33deg);
+}
+.front h2 {
+margin: 0 0 0.5rem;
+font: 800 clamp(2.3rem, 3.6vw, 3rem) / 0.95 var(--head);
+letter-spacing: 0;
+text-wrap: balance;
+}
+.front h3 {
+font: 800 1.7rem/1 var(--head);
+}
+.front :is(.sheet, .slab) a {
+color: var(--link);
+}
+.sheet p + p {
+margin-top: 0.6rem;
+}
+.sheet .lede {
+font: 600 1.3rem/1.35 var(--body);
+}
+.list {
+margin-top: 1rem;
+display: grid;
+gap: 0.85rem;
+}
+.front .list li {
+display: block;
+padding: 0;
+}
+.front .list a {
+font: 700 1em/1.25 var(--body);
+}
+.list :is(li > span, time) {
+display: block;
+font-size: 1rem;
+color: #4b3a24;
+}
+.go {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.6rem 1.2rem;
+}
+.sheet .go {
+margin-top: 0.9rem;
+}
+.go a {
+font-weight: 700;
+}
+.front :is(.go, .own) button {
+padding: 0.55rem 1rem 0.6rem;
+border: 0;
+border-radius: 0.3rem;
+background: #c3271d;
+color: #fff;
+font: 700 1.05rem/1.2 var(--body);
+box-shadow:
+inset 0 -0.25rem 0 #f1e7d0,
+0 0.15rem 0.4rem rgb(60 30 0 / 0.35);
+padding-bottom: 0.8rem;
+}
+.front :is(.go, .own) button:hover {
+background: #a81c14;
+}
+
+.js .posts.on-walls {
+position: fixed;
+inset: 0;
+margin: 0;
+display: block;
+pointer-events: none;
+}
+.js .posts.on-walls a {
+position: absolute;
+pointer-events: auto;
+}
+.js .posts.on-walls :is(a > span, time) {
+position: absolute;
+width: 1px;
+height: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+}
+.js .posts.on-walls .gone a {
+pointer-events: none;
+}
+.js .posts.on-walls a:hover {
+outline: 3px solid var(--focus);
+outline-offset: 2px;
+}
+
+.js .sheet.small::before,
+.js .sheet.small::after {
+top: -0.55rem;
+width: 3.8rem;
+height: 1.15rem;
+}
+.js .sheet.small::before {
+left: -1.1rem;
+}
+.js .sheet.small::after {
+right: -1.1rem;
+}
+
+
+.line {
+font: 700 1.3rem/1.25 var(--body);
+}
+.s-studio .sheet {
+width: min(26rem, 100%);
+}
+.s-studio .apps {
+--app-size: 2.4rem;
+margin-top: 1.1rem;
+padding-top: 1rem;
+border-top: 2px solid var(--ink);
+}
+.app p {
+margin-top: 0.3rem;
+}
+.app .go {
+margin-top: 0.5rem;
+}
+
+
+.js .s-end {
+height: 160svh;
+margin-top: calc(100svh * 1.5);
+}
+.js .front .hold.mid {
+align-items: center;
+}
+.slab {
+width: 15rem;
+text-align: center;
+}
+.slab h2 {
+margin: 0;
+}
+.ends a {
+display: block;
+padding: 0.4rem 0;
+font-weight: 700;
+font-size: 1.25rem;
+line-height: 1.3;
+}
+.own {
+margin-top: 0.8rem;
+}
+
+
+@media (max-aspect-ratio: 85/100) {
+.js .front .wide {
+display: none;
+}
+.front {
+font-size: 1.06rem;
+--exits-size: 0.92rem;
+}
+.top {
+top: 3.2rem;
+gap: 0.3rem;
+}
+.top :is(a, button) {
+font-size: 0.95rem;
+padding: 0.6rem 0.4rem;
+}
+.floor {
+flex-direction: column;
+align-items: flex-start;
+gap: 0.9rem;
+bottom: 1rem;
+}
+.sheet.small {
+padding: 0.7rem 1rem 0.75rem;
+}
+.sheet.small .lede {
+max-width: none;
+font-size: 1.1rem;
+}
+.js .front .hold {
+justify-content: flex-end;
+align-items: stretch;
+gap: 0.9rem;
+padding: 0 0.8rem 0.9rem;
+}
+.js .front .hold > .aside {
+order: -1;
+align-self: center;
+}
+.js .front .hold.mid {
+justify-content: center;
+}
+.sheet:not(.small),
+.s-studio .sheet {
+width: 100%;
+padding: 1.1rem 1.2rem 1.1rem;
+}
+.front h2 {
+font-size: 2.1rem;
+}
+.list {
+margin-top: 0.7rem;
+gap: 0.6rem;
+}
+.js .sheet::before {
+left: -0.8rem;
+}
+.js .sheet::after {
+right: -0.8rem;
+}
+}
+
+@media (max-aspect-ratio: 85/100) and (max-width: 380px) {
+.top {
+gap: 0.2rem;
+}
+.top :is(a, button) {
+padding-inline: 0.32rem;
+font-size: 3.75vw;
+}
+}
+@media (max-aspect-ratio: 85/100) and (max-height: 700px) {
+.front main {
+font-size: 0.95rem;
+line-height: 1.4;
+}
+.js .front .hold {
+padding-bottom: 0.7rem;
+}
+.front main h2 {
+margin-bottom: 0.3rem;
+font-size: 1.8rem;
+}
+.front main .sheet {
+padding: 0.8rem 1rem;
+}
+.front main .line {
+font-size: 1.05rem;
+}
+.js main .sheet::before,
+.js main .sheet::after {
+top: -0.5rem;
+width: 3.6rem;
+height: 1.05rem;
+}
+.front main h3 {
+font-size: 1.4rem;
+}
+.front main .apps {
+margin-top: 0.7rem;
+padding-top: 0.7rem;
+}
+.front main :is(.go, .app .go) {
+margin-top: 0.4rem;
+}
+}
+@media (min-aspect-ratio: 85/100) and (max-height: 560px) {
+.front main {
+font-size: 1rem;
+}
+.js .front .hold {
+padding-block: 1.2rem;
+}
+.front main .sheet {
+padding: 0.9rem 1.2rem;
+}
+}
+
+
+html:not(.js) .front {
+background:
+repeating-linear-gradient(90deg, rgb(120 70 20 / 0.16) 0 1px, transparent 1px 75px),
+linear-gradient(#efd9b2, #dcb47c);
+}
+html:not(.js) .stop {
+padding: 1.6rem var(--gutter);
+}
+html:not(.js) .s-name {
+padding-top: 5rem;
+}
+html:not(.js) .s-name h1 {
+font: 900 clamp(4rem, 17vw, 13rem) / 0.8 var(--head);
+color: #c3271d;
+text-shadow:
+0.02em 0.03em 0 #14284f,
+0.035em 0.055em 0 #14284f;
+}
+html:not(.js) .floor {
+position: static;
+display: block;
+padding-top: 2.5rem;
+}
+html:not(.js) .sheet.small {
+margin-top: clamp(1.6rem, 5vw, 3.6rem);
+}
+html:not(.js) [data-sound] {
+display: none;
+}
+html:not(.js) .slab {
+text-align: left;
+}
+
+
+.inner {
+--gutter: clamp(1.1rem, 3vw, 3rem);
+--aside-ink: #33230f;
+--aside-mark: #b3241c;
+--aside-size: 0.98rem;
+position: relative;
+color: var(--ink);
+background:
+repeating-linear-gradient(
+118deg,
+transparent 0 7rem,
+rgb(255 236 190 / 0.5) 8rem 21rem,
+transparent 22rem 34rem
+),
+repeating-linear-gradient(90deg, rgb(110 62 16 / 0.28) 0 1px, transparent 1px 75px),
+repeating-linear-gradient(
+90deg,
+rgb(150 92 34 / 0.16) 0 75px,
+transparent 75px 225px,
+rgb(150 92 34 / 0.09) 225px 300px,
+transparent 300px 375px
+),
+#dcb27a;
+min-height: 100vh;
+}
+.row {
+position: absolute;
+left: calc(var(--gutter) - 0.4rem);
+top: 0;
+pointer-events: none;
+}
+.row canvas {
+position: absolute;
+left: 0;
+max-width: none;
+}
+.inner > :is(.mast, .sheet, .aside) {
+position: relative;
+margin-left: calc(var(--gutter) + 5.6rem);
+}
+.inner .nav {
+padding: 1rem var(--gutter) 0 0;
+gap: 0.4rem;
+}
+.inner .nav a {
+padding: 0.6rem 0.7rem;
+border-radius: 0.2rem;
+background: rgb(250 245 233 / 0.8);
+font-weight: 600;
+}
+.inner .mast-in {
+padding: clamp(2rem, 6vw, 4.4rem) var(--gutter) clamp(1.4rem, 3vw, 2.4rem) 0;
+}
+.inner h1 {
+font: 800 clamp(2.6rem, 6.6vw, 5.6rem) / 0.95 var(--head);
+letter-spacing: 0;
+color: #a81c14;
+max-width: 22ch;
+}
+.inner .meta {
+font-weight: 600;
+}
+.inner .sheet {
+width: auto;
+max-width: 54rem;
+margin-right: var(--gutter);
+margin-bottom: 4rem;
+padding: clamp(1.4rem, 4vw, 3.2rem);
+}
+.inner.lost .sheet {
+padding-block: 0.4rem;
+}
+.inner .foot {
+margin-top: 2.6rem;
+}
+.inner.lost .foot {
+margin-top: 0;
+}
+.inner > .aside.aside.aside {
+width: fit-content;
+margin: 0 0 4rem calc(var(--gutter) + 5.6rem);
+}
+.prose {
+font-size: 1.16rem;
+line-height: 1.6;
+}
+@media (max-width: 760px) {
+.row {
+left: -0.2rem;
+}
+.inner > :is(.mast, .sheet),
+.inner > .aside.aside.aside {
+margin-left: 2.1rem;
+}
+.inner .sheet {
+margin-right: 0;
+padding: 1.3rem 1.1rem 1.6rem;
+}
+.inner .nav a {
+padding: 0.6rem 0.5rem;
+}
+}

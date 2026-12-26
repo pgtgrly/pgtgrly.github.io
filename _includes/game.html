@@ -1,0 +1,5 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment -%} For any page: `apps` is every app the studio shows, `game` is the first of them, the featured one (nil when there are none), `game_line` what to say about it,
+   and `game_now` and `game_later` the two words its tiles spell. `cast_line` says who the studio's robot and dog are {%- endcomment -%}
+{%- assign cast = site.data.site.studio.cast -%}{%- assign cast_line = cast.line | replace: '{robot}', cast.robot | replace: '{dog}', cast.dog -%}
+{%- include apps.html -%}{%- assign game = apps | first -%}{%- include app.html -%}

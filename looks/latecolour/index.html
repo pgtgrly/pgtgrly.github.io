@@ -1,0 +1,48 @@
+---
+layout: null
+sitemap: false
+look: {"name": "latecolour", "title": "Late Colour", "says": "A flat ink print whose colour cannot keep up with its line.", "theme_color": "#f4ecdb", "og_alt": "A flat ink print of the name Pranav Garg as huge red block letters on a rooftop. A cat drawn in one black line chases a bomb made of loose yellow, pink and blue ink, and the letters they touch have come out of register.", "pair": 0, "apps": "wipe", "music": "along", "type": ["andada-pro.woff2", "londrina-solid-400.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/latecolour/scene.js"><link rel="modulepreload" href="/looks/latecolour/press/press.js"><link rel="modulepreload" href="/looks/latecolour/press/pen.js"><link rel="modulepreload" href="/looks/latecolour/press/town.js"><link rel="modulepreload" href="/looks/latecolour/press/inks.js"><link rel="modulepreload" href="/looks/latecolour/press/strokes.js"><link rel="modulepreload" href="/looks/latecolour/press/house.js"><link rel="modulepreload" href="/looks/latecolour/press/far.js"><link rel="modulepreload" href="/looks/latecolour/press/roofs.js"><link rel="modulepreload" href="/looks/latecolour/press/name.js"><link rel="modulepreload" href="/looks/latecolour/press/market.js"><link rel="modulepreload" href="/looks/latecolour/press/folk.js"><link rel="modulepreload" href="/looks/latecolour/press/train.js"><link rel="modulepreload" href="/looks/latecolour/press/washing.js"><link rel="modulepreload" href="/looks/latecolour/press/last-roof.js"><link rel="modulepreload" href="/looks/latecolour/press/near.js"><link rel="modulepreload" href="/looks/latecolour/press/chase.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+{% include exits.html %}
+<canvas class="print" data-print="page" aria-hidden="true"></canvas>
+<header class="stop hail" data-stop="name">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="far" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1>{{ t.name }}</h1>
+  <div class="bio"><p>{{ t.bio }}</p><p class="hint aside">Pull the picture. The line stays, the colour comes with you.</p></div>
+</header>
+<main id="more">
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="pin job" data-pin="job"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p></div>
+    <ul>{% for k in talks %}<li class="pin sign" data-pin="talk{{ forloop.index0 }}"><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="pin side" data-pin="studio"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
+    <button class="catch" type="button">Let the cat catch it</button>
+  </section>
+  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
+    <h2 class="pin head" id="h-w" data-pin="head3">Writing</h2>
+    <ol>{% for q in site.posts limit: 5 %}<li class="pin sheet" data-pin="post{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol>
+    <p class="pin sheet all" data-pin="all3"><a href="/blog/">{{ t.say.posts }}</a></p>
+  </section>
+</main>
+<footer class="stop end" data-stop="end">
+  <div class="pin moon" data-pin="moon"><h2>Find me</h2><p class="outs">{% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
+  <ul>{% for l in t.links %}<li class="pin lamp" data-pin="link{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin lamp" data-pin="link3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+</footer>
+<button class="sound" type="button" aria-pressed="false">Sound on</button>
+<script type="module" src="/looks/latecolour/start-kit.js"></script>
+</body>
+</html>

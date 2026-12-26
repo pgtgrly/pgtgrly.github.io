@@ -1,0 +1,167 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{sheets,phone,NN}from'./box.js';
+import{state}from'./state.js';
+import{wide,line,need,Loop}from'./signal.js';
+import{clamp,mix}from'/looks/kit/shape.js';
+import{FIGS}from'./page.js';
+import{apps}from'/looks/apps.js';
+import{swept}from'./sweep.js';
+import{ring}from'./signal.js';
+
+const STUDIO=1;
+
+
+const text=sheets.map(()=>null);
+export const stale=(i)=>(text[i]=null);
+export function words(i){
+const el=sheets[i];
+if(!el)return[];
+const c=text[i];
+if(c&&c.ver===state.ver)return c.S;
+const tf=el.style.transform;
+el.style.transform='none';
+const base=el.getBoundingClientRect(),
+out=[],
+R=document.createRange(),
+walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+while(walk.nextNode()){
+const n=walk.currentNode,
+P=n.parentElement;
+if(!n.data.trim()||P.closest('.vh'))continue;
+const cs=getComputedStyle(P),
+fs=parseFloat(cs.fontSize)/100,
+h=fs*0.7,
+link=P.closest('a,button'),
+b=+(cs.getPropertyValue('--b')||1),
+card=P.closest('.app'),
+lean=cs.fontStyle==='italic'?0.2:0,
+app=card?cards(card).indexOf(card):P.closest('[data-featured]')?0:null;
+let L1=null;
+const lines=[];
+for(const m of n.data.matchAll(/\S+/g)){
+R.setStart(n,m.index);
+R.setEnd(n,m.index+m[0].length);
+const r=R.getClientRects()[0];
+if(!r)continue;
+if(!L1||Math.abs(r.top-L1.top)>4)
+lines.push((L1={s:m[0],l:r.left,r:r.right,top:r.top,b:r.bottom}));
+else{
+L1.s+=' '+m[0];
+L1.r=r.right;
+}
+}
+for(const q of lines){
+const x=(q.l-base.left)/100-state.L.TW,
+mid=state.L.TH-((q.top+q.b)/2-base.top)/100,
+y=mid-h*0.47,
+want=(q.r-q.l)/100,
+have=wide(q.s,h),
+k=clamp(want/have,0.8,1.25),
+ps=line(q.s,0,0,h,[],b);
+for(const s of ps)
+for(const p of s.p){
+p[0]=x+p[0]*k+lean*p[1];
+p[1]+=y;
+}
+if(app!=null)for(const s of ps)s.app=app;
+out.push(...ps);
+if(link)
+out.push({
+p:[
+[x,y-h*0.42],
+[x+want,y-h*0.42],
+],
+b:0.42*b,
+link,
+app,
+});
+}
+}
+if(i===STUDIO)arrows(el,base,out);
+el.style.transform=tf;
+text[i]={ver:state.ver,S:out};
+return out;
+}
+const cards=(card)=>[...card.parentElement.querySelectorAll('.app')];
+
+function arrows(el,base,out){
+for(const b of el.querySelectorAll('.apps-nav button')){
+const r=b.getBoundingClientRect(),
+x=(r.left+r.width/2-base.left)/100-state.L.TW,
+y=state.L.TH-(r.top+r.height/2-base.top)/100,
+k=r.height/100;
+if(!r.width)continue;
+if(b.dataset.step){
+const s=b.dataset.step*k*0.11;
+out.push({
+p:[
+[x-s,y+k*0.24],
+[x+s,y],
+[x-s,y-k*0.24],
+],
+b:1.5,
+});
+}else out.push({p:ring(x,y,k*0.11,0,6.284,14),b:0.9,dot:+b.dataset.app,at:[x,y,k]});
+}
+}
+
+let still={};
+function shown(all){
+const{sweep,L}=state,
+now=apps.at;
+if(!sweep&&still.src===all&&still.now===now)return still.S;
+const S=all.filter((s)=>s.app==null||(!sweep&&s.app===now));
+for(const s of all)
+if(s.dot===now)
+for(const f of[0.75,0.45,0.15])
+S.push({p:ring(s.at[0],s.at[1],s.at[2]*0.11*f,0,6.284,10),b:1.6});
+if(sweep){
+const at=mix(-L.TW-0.6,L.TW+0.6,sweep.p),
+from=all.filter((s)=>s.app===sweep.from),
+to=all.filter((s)=>s.app===now),
+ys=[...from,...to].flatMap((s)=>s.p.map((p)=>p[1])),
+xs=[...from,...to].flatMap((s)=>s.p.map((p)=>p[0])),
+flat=(Math.min(...ys)+Math.max(...ys))/2,
+[a,z]=[Math.min(...xs),Math.max(...xs)];
+S.push(...swept(from,at,true,flat),...swept(to,at,false,flat));
+if(at>a-1&&at<z+1)
+S.push(
+{
+p:[
+[clamp(at-1,a,z),flat],
+[clamp(at+1,a,z),flat],
+],
+b:1.6,
+},
+{p:ring(at,flat,0.06,0,6.284,10),b:4},
+);
+}
+if(!sweep)still={src:all,now,S};
+return S;
+}
+const loops=FIGS.map(()=>null);
+const DS=phone?0.05:0.04;
+export function writing(i){
+const S1=i===STUDIO?shown(words(i)):words(i),
+c=loops[i];
+if(c&&c.src===S1)return c;
+
+const n=
+state.sweep&&c
+?c.l.n
+:Math.min(
+Math.round(NN*(i===0?0.4:i===STUDIO?0.5:0.66)),
+Math.ceil(need(S1,DS)*1.35)+60,
+);
+let l,
+ds=(state.sweep&&c?.ds)||DS;
+for(let tries=0;tries<30;tries++){
+l=new Loop(n);
+for(const s of S1)l.trace(s.p,s.b*0.052,ds,0.00012);
+if(l.k<n)break;
+ds*=1.07;
+}
+l.rest();
+return(loops[i]={src:S1,l,ds});
+}

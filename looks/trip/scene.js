@@ -1,0 +1,315 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{state}from'./state.js';
+import{clamp,mix,smooth}from'/looks/kit/shape.js';
+import{U}from'./skin.js';
+import{Sound}from'/looks/sound/sound.js';
+import{plan}from'./tune.js';
+import{apps}from'/looks/apps.js';
+import{root,q,slow,pin,KEEP}from'./page.js';
+import{
+canvas,
+acts,
+leaves,
+LAST,
+look,
+tr,
+scene,
+cam,
+soft,
+phone,
+tall,
+B,
+meshes,
+behind,
+build,
+shade,
+}from'./stage.js';
+import{STATE,NOW,mood}from'./moods.js';
+import{VIEW,lean,aim}from'./camera.js';
+import{eye,seen,gaze}from'./gaze.js';
+import{curtains}from'./curtains.js';
+import{bang,bangB,swap,boom}from'./bang.js';
+import{things}from'./things.js';
+import{letters}from'./letters.js';
+import{channel,company}from'./crew/company.js';
+import{point,poke,calmB,calmed}from'./hands.js';
+
+behind.frustumCulled=false;
+behind.renderOrder=-10;
+
+
+export const sound=new Sound(plan);
+plan.heard=()=>{
+const P=B.plan,
+i=state.ring++%6;
+U.uRing.value[i].set(P.radio,P.shelf+0.1,state.time,i);
+};
+apps.on(({app,d})=>channel(app,d));
+
+
+let pinned=pin||0;
+const where=()=>{
+if(pin!=null)return pinned;
+const y=scrollY;
+let i=0;
+while(i<LAST&&y>=state.tops[i+1]-1)i++;
+if(i>=LAST)return LAST;
+return i+smooth(0.3,1,(y-state.tops[i])/(state.tops[i+1]-state.tops[i]));
+};
+function fit(){
+state.W=canvas.clientWidth;
+state.H=canvas.clientHeight;
+if(!state.W||!state.H)return;
+if(innerWidth/innerHeight<0.9!==tall)build();
+look.scale=state.quality;
+look.size(
+state.W,
+state.H,
+Math.min(devicePixelRatio,phone?1.75:1.6,Math.sqrt(2.7e6/(state.W*state.H))),
+);
+tr.size();
+behind.material.uniforms.uAsp.value=state.W/state.H;
+state.tops=acts.map((a)=>a.offsetTop);
+state.tops[LAST]=Math.min(state.tops[LAST],root.scrollHeight-innerHeight);
+}
+function words(at){
+const i=Math.round(at),
+d=Math.abs(at-i);
+leaves.forEach((l,k)=>{
+const o=k===i?1-smooth(0.2,0.34,d):0;
+l.classList.toggle('on',o>0.02);
+l.style.opacity=o.toFixed(3);
+});
+}
+let since=0,
+wasU=null,
+rush=0;
+export function draw(){
+const dt=Math.max(since,0.001);
+tr.u.uDt.value=dt;
+since=0;
+{
+const v=wasU==null?0:Math.abs(state.u-wasU)/dt,
+to=Math.max(
+0.8*smooth(0.01,0.16,v),
+bang?0.85*smooth(1.0,1.3,bang.t)*(1-smooth(5.6,6.5,bang.t)):0,
+);
+rush=state.live
+?to>rush
+?mix(rush,to,1-Math.exp(-dt*12))
+:Math.max(to,rush-dt*0.5)
+:0;
+wasU=state.u;
+tr.k.uStick.value=rush;
+}
+if(!state.live)tr.clear();
+mood();
+aim();
+if(state.dirty)shade();
+U.uT.value=state.time;
+look.time=state.time;
+look.render(scene,cam);
+}
+function tick(dt,shown=true){
+state.time+=dt;
+state.stay+=dt;
+const go=where();
+if(pin!=null||!state.live)state.u=go;
+else{
+if(Math.abs(go-state.u)>1.35){
+state.u=go-Math.sign(go-state.u)*0.6;
+tr.g.uEase.value=1;
+}
+const m=clamp(Math.abs(go-state.u)*0.8,0.3,0.42)*dt;
+state.u+=clamp((go-state.u)*(1-Math.exp(-dt*6)),-m,m);
+if(Math.abs(go-state.u)<0.0008)state.u=go;
+}
+state.calmK+=((state.calm?1:0)-state.calmK)*(state.live?1-Math.exp(-dt*1.5):1);
+if(Math.abs(state.calmK-(state.calm?1:0))<0.002)state.calmK=state.calm?1:0;
+U.uFlow.value+=dt*mix(0.02,0.2,smooth(0,1,NOW.s));
+U.uRun.value+=dt*0.3*smooth(0.08,0.9,NOW.s);
+since+=dt;
+tr.g.uEase.value=Math.max(0,tr.g.uEase.value-dt*0.8);
+tr.u.uBeat.value+=dt*0.42;
+lean[0]+=((eye.x-0.5)*(eye.on?1:0)-lean[0])*(1-Math.exp(-dt*2));
+lean[1]+=((0.5-eye.y)*(eye.on?1:0)-lean[1])*(1-Math.exp(-dt*2));
+mood();
+aim();
+gaze(dt);
+curtains(dt);
+boom(dt);
+things(dt);
+company(dt);
+letters();
+words(go);
+if(sound.at!==Math.round(state.u))sound.mood(Math.round(state.u));
+if(shown)draw();
+}
+calmed();
+calmB.addEventListener('click',()=>{
+state.calm=!state.calm;
+calmed();
+try{
+localStorage.setItem(KEEP,state.calm?'1':'0');
+}catch{}
+if(slow){
+state.live=!state.calm;
+if(state.live){
+last=performance.now();
+requestAnimationFrame(frame);
+}else{
+state.calmK=1;
+draw();
+}
+}
+});
+addEventListener('focusin',(e)=>{
+const l=e.target.closest?.('.leaf');
+if(!l||pin!=null)return;
+const i=leaves.indexOf(l);
+if(i>=0&&Math.abs(where()-i)>0.02)
+scrollTo({top:state.tops[i]+(i?2:0),behavior:'instant'});
+});
+document.addEventListener('click',(e)=>{
+const a=e.target.closest?.('a[href^="#"]');
+if(!a)return;
+const i=acts.findIndex((s)=>'#'+s.id===a.getAttribute('href'));
+if(i<0)return;
+e.preventDefault();
+scrollTo({top:state.tops[i]+(i?2:0),behavior:'instant'});
+if(a.classList.contains('skip')){
+const f=leaves[i];
+f.tabIndex=-1;
+f.focus({preventScroll:true});
+}
+});
+
+let last=0,
+lag=0,
+good=0;
+function frame(now){
+if(!state.live)return;
+const raw=Math.max(0,now-last)/1000;
+last=now;
+if(document.hidden){
+requestAnimationFrame(frame);
+return;
+}
+let left=Math.min(raw,0.25);
+while(left>0.05){
+tick(0.05,false);
+left-=0.05;
+}
+tick(Math.max(left,0.001));
+if(raw<1.5){
+if(raw>0.03){
+lag++;
+good=0;
+}else{
+good++;
+lag=Math.max(0,lag-0.5);
+}
+if(lag>14&&state.quality>(soft?0.3:0.5)){
+state.quality=Math.max(soft?0.3:0.5,state.quality*0.84);
+lag=0;
+fit();
+tick(0.001);
+}else if(good>600&&state.quality<1&&!soft){
+state.quality=Math.min(1,state.quality*1.12);
+good=0;
+fit();
+tick(0.001);
+}
+}
+requestAnimationFrame(frame);
+}
+build();
+fit();
+state.u=where();
+addEventListener('resize',()=>{
+fit();
+if(!state.live)tick(0.001);
+});
+addEventListener(
+'scroll',
+()=>{
+if(!state.live&&pin==null)requestAnimationFrame(()=>tick(0.001));
+},
+{passive:true},
+);
+root.classList.add('lit');
+if(slow)root.classList.add('slow');
+const run=(n)=>{
+for(let i=0;i<n;i++)tick(0.05,i===n-1);
+return[look.tris,look.calls];
+};
+
+function posed(){
+window.world={
+run,
+tick,
+tr,
+U,
+NOW,
+eye,
+seen,
+poke,
+look,
+meshes,
+VIEW,
+STATE,
+get B(){
+return B;
+},
+go(v){
+pinned=v;
+},
+resize(){
+look.size(state.W,state.H,1);
+tr.size();
+},
+look_at(x,y){
+point({clientX:x*state.W,clientY:y*state.H},true);
+},
+set(k,v){
+({
+calm:()=>{
+state.calm=v;
+state.calmK=v?1:0;
+},
+word:()=>{
+if(state.word!==v)swap();
+},
+says:()=>{
+state.says=v;
+},
+})[k]();
+},
+bang(){
+bangB.click();
+},
+};
+window.photograph=(at,n=20)=>{
+pinned=state.u=at;
+const i=Math.min(LAST,Math.round(at));
+scrollTo({top:state.tops[i]+(i?2:0),behavior:'instant'});
+tr.clear();
+return run(n);
+};
+document.fonts?.ready.then(()=>{
+fit();
+photograph(pinned,+(q.get('warm')||40));
+setTimeout(()=>{
+document.title+=' ready';
+},60);
+});
+}
+if(pin!=null)posed();
+else{
+tick(0.016);
+if(state.live){
+last=performance.now();
+requestAnimationFrame(frame);
+}
+}

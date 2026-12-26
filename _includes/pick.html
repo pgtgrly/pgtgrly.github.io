@@ -1,0 +1,51 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+<script>
+/* Which world you get.
+   The front page gives one you haven't seen each time you come to it from outside, reload it or type its address. A link inside the site, and the back button, keep the one you're in.
+   The blog and the posts wear the world of the visit, which goes on for half an hour after the last page was opened, or for as long as someone reads and then follows a link.
+   ?look=name asks for one, ?look=another for any other. 'plain' is the page with the words alone; someone who chose it keeps it for the visit.
+   `seen` has every world this browser has opened, the latest one last. When all of them are in it, the ones from longest ago come round again. */
+(function (d, all, here, home, page) {
+  var root = d.documentElement, now = Date.now(), keep = {}, n, q = (/[?&]look=([\w-]+)/.exec(location.search) || [])[1], has = function (x) { return all.indexOf(x) > -1; };
+  try { keep = JSON.parse(localStorage.getItem('looks')) || {}; } catch (e) {}
+  var seen = (keep.seen || []).filter(has), inside = d.referrer.indexOf(location.origin + '/') === 0, way = window.performance && performance.getEntriesByType && (performance.getEntriesByType('navigation')[0] || {}).type;
+  var afresh = home && !d.wasDiscarded && (way === 'reload' || !inside && way !== 'back_forward'), visit = inside || now - keep.at < 18e5;
+  if (here) n = here; else if (q === 'plain' || has(q)) n = q; else if (q !== 'another' && visit && (keep.now === 'plain' || has(keep.now) && !afresh)) n = keep.now;
+  else {
+    var left = all.filter(function (x) { return seen.indexOf(x) < 0 && x !== keep.now; });
+    if (!left.length) left = seen.slice(0, Math.ceil(seen.length / 3));
+    n = left[Math.floor(Math.random() * left.length)] || all[0];
+  }
+  if (has(here)) { seen = seen.filter(function (x) { return x !== n; }); seen.push(n); }
+  try { localStorage.setItem('looks', JSON.stringify({ now: n, at: now, seen: seen })); } catch (e) {}
+  root.dataset.look = n;
+  // A world starts over when the phone is turned, or when the browser takes the 3D away and gives it back. Its own address goes in first, so that the same one comes back, at the same place.
+  window.startOver = function () { try { if (location.pathname === '/') sessionStorage.setItem('front', 1); } catch (e) {} if (has(here)) history.replaceState(history.state, '', '/looks/' + here + '/' + location.search + location.hash); location.reload(); };
+  addEventListener('webglcontextlost', function (e) { e.preventDefault(); }, true); // or it is never given back
+  addEventListener('webglcontextrestored', function (e) { // a world that can mend itself says so with preventDefault. Once a minute is enough: a graphics card in trouble would go on for ever
+    setTimeout(function () { var t = Date.now(), last = t; if (e.defaultPrevented) return; try { last = +sessionStorage.getItem('over'); sessionStorage.setItem('over', t); } catch (x) {} if (t - last > 6e4) startOver(); });
+  }, true);
+  if (here === 'plain') return;
+  if (here) { var front = d.referrer.split(/[?#]/)[0] === location.origin + '/'; try { front = front || sessionStorage.getItem('front'); sessionStorage.removeItem('front'); } catch (e) {} if (front) history.replaceState(history.state, '', '/' + location.search + location.hash); return; }
+  if (home) {
+    if (/bot|crawl|spider|slurp|preview|facebookexternalhit|inspectiontool|googleother|(chatgpt|claude|perplexity|mistralai)-user|externalagent/i.test(navigator.userAgent)) return d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">'); // search engines, AI search and link previews get the same words here, on the front page itself, so there is one page to rank
+    try { sessionStorage.setItem('from', d.referrer); } catch (e) {} // this page is only passed through, so where the visitor came from is handed on
+    root.style.visibility = 'hidden'; setTimeout(function () { root.style.visibility = ''; }, 4000); location.replace((n === 'plain' ? '/plain/' : '/looks/' + n + '/') + location.search.replace(/([?&])look=(another|plain)&?/, '$1').replace(/[?&]$/, '') + location.hash); return;
+  }
+  var badge = function (at) { return '<link rel="icon" href="' + at + '.png" type="image/png" sizes="180x180"><link rel="icon" href="' + at + '.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="' + at + '.png">'; }; // the little picture in the tab
+  if (n === 'plain') { window.putLook = function () {}; return d.write(badge('/icon') + '<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">'); }
+  // a blog page: the design's colours, and the picture it puts at the top and the end
+  window.putLook = function (i) {
+    var s = window.LOOK && LOOK.parts[page.kind][i]; if (!s) return;
+    d.write(s.replace(/%%(\d+)%%/g, function (a, k) { var v = page.says[k]; return v == null ? '' : v; }));
+  };
+  window.dressLook = function () {
+    var L = window.LOOK, up = 1, c; if (!L) return; c = L.early;
+    d.write('<meta name="theme-color" content="' + L.theme + '">' + L.type.map(function (f) { return '<link rel="preload" href="/looks/' + n + '/type/' + f + '" as="font" type="font/woff2" crossorigin>'; }).join('') + (L.type.length ? '<link rel="stylesheet" href="/looks/' + n + '/type/type.css">' : ''));
+    if (!(c || L.hold) || !('noModule' in HTMLScriptElement.prototype) || L.gl && !window.WebGL2RenderingContext) return; if (c) root.classList.add(c);
+    if (L.hold) { root.classList.add('hold'); var show = function () { root.classList.remove('hold'); }; addEventListener('DOMContentLoaded', show); setTimeout(show, 1500); }
+    addEventListener('error', function (e) { if (up && c && /\/looks\//.test(e.filename || (e.target && e.target.src))) root.classList.remove(c); }, true); addEventListener('load', function () { up = 0; });
+  };
+  d.write(badge('/looks/' + n + '/icon') + '<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/' + n + '/site.css"><script src="/looks/' + n + '/blog-pages.js"><\/script><script>dressLook()<\/script>');
+})(document, {{ site.data.looks | jsonify }}, {% if page.plain %}"plain"{% else %}{{ page.look.name | jsonify }}{% endif %}, {% if page.url == '/' or page.url == '/index.html' %}1{% else %}0{% endif %}, { kind: {% if page.layout == 'post' %}'post'{% elsif page.url == '/blog/' %}'blog'{% else %}'lost'{% endif %}, says: [{{ page.title | escape | jsonify }}, {{ page.title | size | modulo: 3 | jsonify }}, {{ page.title | escape | split: ' ' | join: '|' | jsonify }}, {{ page.date | date: "%Y-%m-%d" | jsonify }}, {{ page.date | date: '%s' | jsonify }}] });
+</script>

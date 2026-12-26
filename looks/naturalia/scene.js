@@ -1,0 +1,217 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{open}from'./folio/gl.js';
+import{Press}from'./folio/press.js';
+import{Sheet}from'./folio/sheet.js';
+import{$$,Book}from'./book.js';
+import{hands}from'./hands.js';
+import{Lens}from'./lens.js';
+import{Rag}from'./rag.js';
+import{Runaway}from'./runaway.js';
+import{Marble}from'./folio/marble.js';
+import{smooth}from'./folio/sums.js';
+import{Sound}from'/looks/sound/sound.js';
+import{plan}from'./tune.js';
+import words from'/looks/words.js';
+import fruit from'./plates/fruit.js';
+import name from'./plates/name.js';
+import colony from'./plates/colony.js';
+import plant from'./plates/plant.js';
+import shells from'./plates/shells.js';
+import twig from'./plates/twig.js';
+
+const PLATES={name,colony,twig,plant,fruit,shells};
+
+const root=document.documentElement;
+const query=new URLSearchParams(location.search);
+const pinned=query.has('u');
+const still=query.has('still')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas=document.querySelector('.world');
+const gl=open(canvas);
+if(!gl){
+root.classList.remove('js');
+await new Promise(()=>{});
+}
+const info=gl.getExtension('WEBGL_debug_renderer_info');
+const soft=/swiftshader|llvmpipe|software/i.test(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'');
+
+root.classList.add('lit');
+root.classList.toggle('bare',query.has('bare'));
+root.classList.toggle('still',still);
+const press=new Press(gl);
+const t0=performance.now();
+const sheets=$$('[data-plate]')
+.filter((el)=>PLATES[el.dataset.plate])
+.map((el)=>new Sheet(el,PLATES[el.dataset.plate](press,words,el),press));
+const made=Math.round(performance.now()-t0);
+const book=new Book(press,canvas,sheets);
+const lens=new Lens(press,book);
+const rag=new Rag(gl);
+const marble=new Marble(press);
+book.lens=lens;
+book.marble=marble;
+const newt=new Runaway(press,book);
+if(still)marble.finish();
+book.rag=rag;
+
+const now={u:0,t:0};
+let changed=true;
+const sound=new Sound(plan);
+const play=(what,more)=>sound.play(what,more);
+
+const GAPS={rub:0.13,turn:0.09,swirl:0.16,burin:0.17,leaf:0.3};
+const heard=(what,gain=1)=>sound.play(what,{gain,gap:GAPS[what]});
+
+function fit(){
+book.measure({still,soft});
+book.lamp=[book.W*0.32,book.H*0.3];
+newt.measure();
+book.place(scrollY);
+book.guards(still);
+changed=true;
+}
+
+function tick(dt,all){
+now.t+=dt;
+let more=false;
+const y=scrollY;
+if(Math.round(y*book.D)/book.D!==book.y)changed=true;
+book.place(y);
+book.guards(still);
+now.u=book.at(y);
+const p=book.peel(y);
+
+if(book.rolling(p)&&Math.abs(p-(now.p??p))>0.0015)heard('leaf',1.2);
+now.p=p;
+sound.mood(Math.min(5,Math.floor(now.u+0.45)));
+root.style.setProperty('--off',smooth(0.012,0.07,p).toFixed(3));
+root.style.setProperty('--on',smooth(0.46,0.56,p).toFixed(3));
+for(const s of sheets){
+const[,top,,h]=s.rect;
+s.window=[y-top,y-top+book.H*0.86];
+if(top>y+book.H*1.2||top+h<y-book.H*0.2)continue;
+if(s.ready(all)&&!s.due)changed=true;
+more||=s.due;
+s.tick(dt);
+if(s.lifted&&s.turned>0.05&&!s.heard){
+s.heard=true;
+heard('leaf',0.8);
+}
+if(s.age>0&&s.age<3)heard('burin');
+}
+if(lens.tick(dt))changed=true;
+if(newt.tick(dt,still))changed=true;
+if(y+book.H*0.62>book.last){
+if(marble.clock<0)marble.clock=0;
+
+newt.home=true;
+const gone=sheets[0].items.find((it)=>it.name==='gone');
+if(gone?.hollow){
+gone.hollow=false;
+gone.still=false;
+gone.holds=true;
+sheets[0].all();
+}
+}
+if(y+book.H>book.last&&marble.tick(dt))changed=true;
+return more;
+}
+function draw(){
+let cut=0;
+for(const s of sheets)cut+=s.cut(book.y-book.pad,book.y+book.H+book.pad)??0;
+if(cut||lens.moved)lens.cut();
+if(!cut&&!changed)return false;
+if(book.y+book.H>book.last)marble.float();
+book.draw();
+changed=false;
+return true;
+}
+
+
+let[before,asleep]=[0,true];
+function loop(when){
+if(document.hidden)return void(asleep=true);
+const dt=Math.min(soft?0.2:0.05,Math.max(0.001,(when-before)/1000));
+before=when;
+tick(dt);
+draw();
+if(soft)setTimeout(()=>requestAnimationFrame(loop),30);
+else requestAnimationFrame(loop);
+}
+function wake(){
+changed=true;
+if(still){
+const until=performance.now()+24;
+let more;
+while((more=tick(0.02))&&performance.now()<until);
+if(more)setTimeout(wake);
+draw();
+}else if(asleep&&!pinned){
+asleep=false;
+before=performance.now();
+requestAnimationFrame(loop);
+}
+}
+function pose(u,warm){
+scrollTo({top:book.scroll(u),behavior:'instant'});
+for(let i=0;i<2;i++)tick(0.001,true);
+if(!query.has('age')){
+for(const s of sheets)if(s.turned>=0.99)s.finish();
+if(u>4.6)marble.finish();
+}
+for(let i=0;i<warm;i++)tick(0.034,true);
+changed=true;
+draw();
+}
+for(const s of sheets)Object.assign(s,{still,wake:()=>wake(),play:(...a)=>play(...a)});
+fit();
+hands({book,sheets,lens,rag,newt,marble,play,wake,heard});
+addEventListener('resize',()=>{
+if(innerWidth===book.W&&Math.abs(innerHeight-book.H)<90&&book.phone)return;
+fit();
+wake();
+});
+addEventListener('load',fit);
+document.addEventListener('visibilitychange',()=>!document.hidden&&wake());
+addEventListener('scroll',()=>still&&wake(),{passive:true});
+if(pinned)pose(Number(query.get('u')),Number(query.get('warm')??20));
+else{
+if(still)sheets.forEach((s)=>s.finish());
+wake();
+
+const idle=window.requestIdleCallback??((fn)=>setTimeout(fn,200));
+const next=()=>{
+const s=sheets.find((one)=>one.due);
+if(!s)return;
+s.ready();
+wake();
+setTimeout(()=>idle(next),60);
+};
+setTimeout(()=>idle(next),1200);
+}
+window.world={
+run:(n)=>{
+for(let i=0;i<n;i++)tick(0.034,true);
+changed=true;
+draw();
+},
+state:()=>({
+u:+now.u.toFixed(2),
+made,
+D:book.D,
+soft,
+err:gl.getError(),
+size:[book.W,book.H],
+slow:Object.fromEntries(sheets.map((s,i)=>[s.el.dataset.plate+i,Math.round(s.slow??0)])),
+tall:book.end,
+}),
+sheets,
+book,
+lens,
+newt,
+marble,
+sound,
+gl,
+};
+window.photograph=pose;
+if(pinned)document.title+=' ready';

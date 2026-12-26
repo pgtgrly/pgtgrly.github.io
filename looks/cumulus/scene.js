@@ -1,0 +1,312 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{apps}from'/looks/apps.js';
+import{World,WORDS}from'./world.js';
+import{Sights}from'./sights.js';
+import{Flight}from'./flight.js';
+import{Page}from'./page.js';
+import{paint}from'./paint.js';
+import{Sound}from'/looks/sound/sound.js';
+import{plan}from'./tune.js';
+
+const NARROW=0.8;
+const SHARP={wide:1.5,slim:2};
+const FEWEST=0.6;
+const SLOW=1/40;
+const LONGEST=0.06;
+const PACE=[1500,500000];
+const LAZY=5;
+const AGAIN=300;
+const EXACT=16;
+const WARM=5;
+
+const root=document.documentElement;
+const canvas=document.querySelector('.world');
+const painted=document.querySelector('.painted');
+const query=new URLSearchParams(location.search);
+const pinned=query.has('u');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches||query.has('still');
+const page=new Page();
+const sound=new Sound(plan);
+let slim=innerWidth/innerHeight<NARROW;
+const sights=new Sights(new Flight(page.names,{}),{
+slim,
+calm,
+talks:document.querySelectorAll('.talks li').length,
+});
+
+let sharp=1;
+let pace=20000;
+let world=null;
+let shown=null;
+let u=page.u;
+let time=0;
+let still=0;
+let sway=[0,0];
+const pointer={at:null,to:[0,0]};
+
+
+
+
+function settle(at){
+sights.lines=page.lines();
+sights.step(0.001,at,{speed:0,still:0});
+sights.show?.settle();
+sights.news;
+}
+
+function painting(){
+const stop=page.names[Math.round(page.u)];
+if(shown===stop)return;
+shown=stop;
+settle(page.names.indexOf(stop));
+paint(painted,page.names,stop,{where:WORDS[slim?'slim':'wide'],sights,slim});
+}
+
+function size(){
+sharp=Math.min(sharp,SHARP[slim?'slim':'wide'],devicePixelRatio);
+canvas.width=Math.round(canvas.clientWidth*sharp);
+canvas.height=Math.round(canvas.clientHeight*sharp);
+world?.resize([canvas.width,canvas.height]);
+}
+
+async function begin(){
+world=World.open(canvas,page.names,slim);
+if(!world)return void root.classList.add('flat');
+sharp=9;
+size();
+const asked=Number(query.get('fine'))||undefined;
+await world.prepare(asked,()=>!pinned&&wakeUp());
+}
+
+
+
+let was=page.u;
+function advance(dt){
+time+=dt;
+u=page.u;
+const speed=(u-was)/dt;
+was=u;
+still=Math.abs(speed)>0.002?0:still+dt;
+sway=sway.map((v,i)=>v+(pointer.to[i]-v)*(1-Math.exp(-dt*LAZY)));
+world.wind.step(dt,pointer.at,canvas.width/canvas.height);
+if(page.names[Math.round(u)]==='writing')sights.lines=page.lines();
+sights.step(dt,u,{speed,still});
+for(const what of sights.news)tell(what);
+sound.mood(Math.round(u));
+}
+
+function draw(exact=false){
+const cam=world.camera(u,calm?[0,0]:sway);
+world.cam=cam;
+return world.draw(u,cam,sights.things(u,cam),{time,firm:exact,times:exact?EXACT:1});
+}
+
+const NOISES={
+throw:'throw',
+catch:'catch',
+gone:'gone',
+hello:'hello',
+bark:'bark',
+fuse:'fuse',
+bang:'bang',
+dream:'dream',
+thunder:'thunder',
+};
+const LATE={thunder:2.6};
+function tell(what){
+sound.play(NOISES[what],{wait:LATE[what]??0,gap:0.2});
+}
+
+
+
+let last=0;
+let slow=0;
+let running=false;
+function tick(now){
+if(document.hidden){
+running=false;
+return;
+}
+const real=(now-last)/1000;
+last=now;
+const busy=!world.has(99);
+if(busy){
+pace=Math.max(PACE[0],Math.min(PACE[1],pace*(real>0.034?0.7:1.25)));
+world.work(pace);
+}
+const lit=world.has(0);
+if(lit){
+if(calm)quiet();
+else{
+advance(Math.min(LONGEST,Math.max(0.001,real)));
+draw();
+}
+if(!root.classList.contains('lit'))root.classList.add('lit','ready');
+if(!busy)measure(real);
+}
+if(calm&&!busy&&quiet.done===u)running=false;
+else requestAnimationFrame(tick);
+}
+
+
+function quiet(){
+const at=Math.round(page.u);
+if(quiet.done===at||!world.has(at))return;
+u=at;
+settle(u);
+draw(true);
+quiet.done=at;
+}
+
+
+function measure(real){
+if(real>0.25)return;
+slow=Math.max(-1,slow+(real>SLOW?1:-1)*real);
+if(slow<1||sharp<=FEWEST)return;
+slow=0;
+sharp=Math.max(FEWEST,sharp*0.8);
+size();
+}
+
+function wakeUp(){
+if(running||pinned||!world?.begun)return;
+running=true;
+last=performance.now();
+requestAnimationFrame(tick);
+}
+
+
+
+const here=(e)=>[(e.clientX/innerWidth)*2-1,1-(e.clientY/innerHeight)*2];
+addEventListener('pointermove',(e)=>{
+pointer.at=here(e);
+if(e.pointerType==='mouse')pointer.to=pointer.at;
+still=0;
+});
+for(const what of['pointerup','pointercancel'])
+addEventListener(what,(e)=>e.pointerType!=='mouse'&&(pointer.at=null));
+root.addEventListener('pointerleave',()=>((pointer.at=null),(pointer.to=[0,0])));
+addEventListener('click',(e)=>{
+if(!world?.cam||e.target.closest('a, button'))return;
+const stop=page.names[Math.round(u)];
+if(stop==='studio'){
+const[x,y]=sights.spot(stop,world.cam,here(e));
+const who=sights.crew.who(x,y);
+if(who)sights.crew.hello(who);
+else sights.crew.throwAt(x,y);
+}else sound.play('puff',{gain:0.5});
+if(calm)wakeUp();
+});
+
+const unmoved=()=>calm||root.classList.contains('flat');
+function again(){
+sights.show.settle();
+quiet.done=shown=null;
+if(root.classList.contains('lit'))wakeUp();
+else painting();
+}
+
+document.querySelectorAll('.talks li').forEach((li,i)=>{
+for(const what of['pointerenter','focusin'])li.addEventListener(what,()=>sights.storm.flicker(i));
+});
+document.querySelector('[data-light]')?.addEventListener('click',(e)=>{
+if(!sights.show)return;
+sights.show.light();
+if(unmoved()){
+sights.show.bang();
+again();
+}
+e.currentTarget.textContent=e.currentTarget.dataset.again;
+});
+apps.on(({app})=>{
+if(!sights.show)return;
+sights.show.show(app);
+sound.play('turn');
+if(unmoved())again();
+});
+addEventListener(
+'scroll',
+()=>{
+if(!root.classList.contains('lit'))painting();
+if(calm)wakeUp();
+},
+{passive:true},
+);
+document.addEventListener('visibilitychange',wakeUp);
+
+let later=0;
+addEventListener('resize',()=>{
+page.measure();
+clearTimeout(later);
+later=setTimeout(()=>{
+const now=innerWidth/innerHeight<NARROW;
+if(now!==slim&&world)return startOver();
+slim=now;
+shown=null;
+painting();
+sharp=9;
+if(world)size();
+quiet.done=null;
+wakeUp();
+},AGAIN);
+});
+new ResizeObserver(()=>page.measure()).observe(document.body);
+canvas.addEventListener('webglcontextlost',(e)=>{
+e.preventDefault();
+root.classList.remove('lit');
+running=false;
+shown=null;
+painting();
+});
+
+root.classList.toggle('bare',query.has('bare'));
+if(apps.app)sights.show?.show(apps.app);
+if(pinned)page.go(Number(query.get('u'))||0);
+painting();
+begin();
+
+
+
+if(query.has('look'))
+window.cumulus={
+page,
+get world(){
+return world;
+},
+get sights(){
+return sights;
+},
+draw,
+};
+window.world={
+
+run(n){
+for(let i=0;i<n&&world?.has(page.u);i++){
+advance(1/60);
+draw();
+}
+},
+};
+if(pinned){
+const finish=async(at)=>{
+while(!world?.has(at)){
+world?.work(1<<15);
+if(world?.begun)world.g.wait();
+await new Promise((done)=>setTimeout(done,world?.begun?0:60));
+}
+};
+window.photograph=async(at,steps=0)=>{
+page.measure();
+page.go(at);
+await finish(at);
+u=was=page.u;
+canvas.style.transition='none';
+root.classList.add('lit');
+for(let i=0;i<(calm?1:WARM*20+steps);i++)advance(0.05);
+draw(true);
+world.g.wait();
+};
+await window.photograph(Number(query.get('u'))||0,Number(query.get('warm'))||0);
+document.title+=' ready';
+}

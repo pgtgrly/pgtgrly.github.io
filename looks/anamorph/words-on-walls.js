@@ -1,0 +1,126 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{STUDIO,pose}from'./places.js';
+
+const shown=(e)=>{
+const s=getComputedStyle(e);
+return s.display!=='none'&&s.visibility!=='hidden';
+};
+function paintWords(cv,copy,W,H,k=1.5){
+const w=Math.round(W*k),
+h=Math.round(H*k);
+if(cv.width!==w||cv.height!==h){
+cv.width=w;
+cv.height=h;
+}
+const x=cv.getContext('2d');
+x.setTransform(1,0,0,1,0,0);
+x.fillStyle='#000';
+x.fillRect(0,0,w,h);
+x.setTransform(k,0,0,k,0,0);
+x.fillStyle=x.strokeStyle='#fff';
+x.textBaseline='alphabetic';
+const walk=document.createTreeWalker(copy,NodeFilter.SHOW_TEXT),
+range=document.createRange(),
+cs=new Map(),
+css=(e)=>cs.get(e)||(cs.set(e,getComputedStyle(e)),cs.get(e));
+for(const b of copy.querySelectorAll('button')){
+const r=b.getBoundingClientRect();
+if(r.width<2||!shown(b))continue;
+x.fillStyle='#fff';
+x.fillRect(r.left,r.top,r.width,r.height);
+x.fillStyle=x.strokeStyle='#000';
+
+const arrow=b.querySelector('svg path'),
+m=arrow?.getScreenCTM();
+if(m){
+x.save();
+x.setTransform(k*m.a,k*m.b,k*m.c,k*m.d,k*m.e,k*m.f);
+x.lineWidth=2.6;
+x.stroke(new Path2D(arrow.getAttribute('d')));
+x.restore();
+}else if(b.classList.contains('dot')){
+x.lineWidth=2;
+x.beginPath();
+x.arc(r.left+r.width/2,r.top+r.height/2,4,0,7);
+if(b.hasAttribute('aria-current'))x.fill();
+else x.stroke();
+}
+}
+while(walk.nextNode()){
+const t=walk.currentNode,
+e=t.parentElement;
+if(!t.data.trim()||e.closest('.vh'))continue;
+const s=css(e);
+if(s.display==='none'||s.visibility==='hidden')continue;
+const inv=e.closest('button');
+x.font=`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+if('letterSpacing'in x)x.letterSpacing=s.letterSpacing==='normal'?'0px':s.letterSpacing;
+x.fillStyle=inv?'#000':'#fff';
+const a=e.closest('a'),
+m=x.measureText('Hg'),
+up=m.fontBoundingBoxAscent,
+all=up+m.fontBoundingBoxDescent;
+for(const q of t.data.matchAll(/\S+/g)){
+range.setStart(t,q.index);
+range.setEnd(t,q.index+q[0].length);
+const rs=range.getClientRects();
+if(!rs.length)continue;
+const r=rs[0],
+y=r.top+(r.height-all)/2+up;
+x.fillText(q[0],r.left,y);
+if(a){
+const px=parseFloat(s.fontSize),
+last=q.index+q[0].length>=t.data.trimEnd().length;
+x.fillRect(r.left,y+px*0.13,r.width+(last?0:px*0.24),Math.max(1.2,px*0.07));
+}
+}
+}
+}
+
+
+export class Paint{
+constructor(w){
+this.w=w;
+this.lens=w.hall.cam.projectionMatrix.clone();
+this.pads=[0,1].map(()=>document.createElement('canvas'));
+this.again();
+}
+again(){
+this.on=[-1,-1];
+}
+
+words(i,k){
+const{hall,copies,W,H,small,layout}=this.w,
+pad=i&1;
+if(i>copies.length-1||!k||(this.changing&&i===STUDIO)){
+hall.paint(pad,null,null,0);
+return;
+}
+if(this.on[pad]===i){
+hall.paint(pad,null,null,k);
+return;
+}
+this.on[pad]=i;
+paintWords(this.pads[pad],copies[i],W,H,small?2:1.5);
+hall.eye(pose(layout,i,i,0),this.lens);
+hall.paint(pad,this.pads[pad],this.lens,k);
+}
+
+hold(){
+const{w}=this,
+still=()=>![...document.querySelectorAll('.app')].some((a)=>a.getAnimations().length);
+this.changing=true;
+clearTimeout(this.timer);
+const look=()=>{
+if(!still()){
+this.timer=setTimeout(look,90);
+return;
+}
+this.changing=false;
+this.again();
+w.dirty=true;
+};
+this.timer=setTimeout(look,400);
+}
+}

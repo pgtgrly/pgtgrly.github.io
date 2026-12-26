@@ -1,0 +1,76 @@
+---
+layout: null
+sitemap: false
+look: {"name": "kabuto", "title": "Suit of armour", "says": "A dark room, one flame, and my name laced in silk into a suit of armour.", "early": "js", "theme_color": "#0a0706", "og_alt": "A close view of a laced suit of armour in a dark room. Silk cords in two colours, tied through rows of black lacquered scales, spell PRANAV GARG by the light of one flame.", "pair": 2, "apps": "fold", "type": ["kaisei-tokumin-400.woff2", "kaisei-tokumin-800.woff2"]}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/kabuto/scene.js">
+<link rel="modulepreload" href="/looks/kit/three.min.js">
+<link rel="modulepreload" href="/looks/kit/look.js">
+<link rel="modulepreload" href="/looks/kit/geo.js">
+<link rel="modulepreload" href="/looks/kit/strokes.js">
+<link rel="modulepreload" href="/looks/kabuto/kabuto/name.js">
+<link rel="modulepreload" href="/looks/kabuto/kabuto/silk.js">
+<link rel="modulepreload" href="/looks/kabuto/kabuto/scales.js">
+<link rel="modulepreload" href="/looks/kabuto/kabuto/light.js">
+<link rel="modulepreload" href="/looks/kabuto/kabuto/form.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<header class="stop first">
+  <div class="copy">
+    <h1>{{ t.name }}</h1>
+    <div class="tag lit-only"><p class="aside">The light goes where you go. <button type="button" data-do="pull">Pull a cord</button> and it is drawn tight again.</p></div>
+  </div>
+</header>
+<main id="words" tabindex="-1">
+  <section class="stop about" aria-labelledby="h-about">
+    <div class="copy"><div class="words"><h2 id="h-about">Hello, I’m Pranav</h2>
+      <p class="big">{{ t.bio }}</p></div>
+      <div class="tag lit-only"><p class="aside look">This face never moves. Bring the light up from below and it means something else.</p></div></div>
+  </section>
+  <section class="stop work" aria-labelledby="h-work">
+    <div class="copy"><div class="words"><h2 id="h-work">By day</h2>
+      <p class="big">{{ t.job }}</p>
+      <p>{{ t.talking }}</p></div>
+      <ul class="talks" style="--n: {% if talks.size < 3 %}{{ talks.size }}{% else %}3{% endif %}">{% for k in talks limit: 3 %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+{% if talks.size > 3 %}      <ul class="talks-more">{% for k in talks offset: 3 %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+{% endif %}    </div>
+  </section>
+  <section class="stop writing" aria-labelledby="h-posts">
+    <div class="copy"><div class="words"><h2 id="h-posts">Things I’ve written</h2>
+      <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+      <ul class="posts-list" data-total="{{ site.posts.size }}" style="--n: {% if site.posts.size < 5 %}{{ site.posts.size }}{% else %}5{% endif %}">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul></div>
+  </section>
+  <section class="stop studio" aria-labelledby="h-studio">
+    <div class="copy"><div class="words"><img class="mark" src="/looks/studio-mark.svg" width="120" height="120" alt="">
+      <h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " " }}</p>
+      <p>{{ t.studio.about }} <span class="cast">{{ cast_line }}</span></p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="line">{{ game_line }}</p>
+      {% if game.text %}<p class="more">{{ game.text }}</p>
+{% endif %}
+      <p class="when"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <p class="go js-only" data-featured><button type="button" data-do="light">Light the fuse</button></p>{% endif %}</div></div>
+  </section>
+  <section class="stop last" aria-labelledby="h-links">
+    <div class="copy"><div class="words"><h2 id="h-links">Find me</h2>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div></div>
+  </section>
+</main>
+<div class="desk js-only" role="group" aria-label="Light and sound">
+  <button type="button" data-do="blow" aria-pressed="false">Blow out the light</button><button type="button" data-sound aria-pressed="false">Sound on</button>
+</div>
+<script type="module" src="/looks/kabuto/start-kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+import{rng,smooth,TAU}from'/looks/kit/shape.js';
+import{V}from'/looks/kit/geo.js';
+import{Sparks}from'/looks/kit/nature.js';
+import{LAMP}from'./skin.js';
+import{TOP}from'./bench.js';
+import{word,strays,spread}from'./plant.js';
+import{before,after,tiles}from'/looks/words.js';
+
+const KINDS=[
+['mat','violet'],
+['dome','teal'],
+['dome','indigo'],
+],
+
+WAYS=tiles.map(({i,late})=>(late?['beads','gold']:KINDS[i%3])),
+ROW=[[after,Math.min(7.3,1.5*after.length),2.5,0]];
+export class Studio{
+constructor(w,c,x){
+this.w=w;
+this.c=c;
+this.x=x;
+this.t=-1;
+this.bomb=w.bench.bomb(x,TOP+0.02,0,0.82);
+this.crew=w.bench.crew(x+3.7,4.25,0.82);
+this.pal=this.crew.group;
+this.face=-0.2;
+this.pal.rotation.order='YXZ';
+this.pal.rotation.x=-0.42;
+this.pal.rotation.y=this.face;
+this.hop=0;
+this.sp=new Sparks(w,900,{gravity:-7,drag:1.1,stretch:0.05});
+w.bench.g.add(this.sp.mesh);
+this.lawn(true);
+}
+lawn(now){
+const{c}=this;
+c.wipe();
+c.sow([[0,0,0,0]],{kind:'lawn',ink:'flame',family:0.3,rad:99,reach:9});
+c.u.uBlast.value.set(0,0,1.02,1);
+this.done=false;
+this.bomb.g.visible=true;
+if(now)c.step(this.w.pre0);
+}
+light(){
+if(this.t>=0&&this.t<9)return;
+if(this.done){
+this.lawn();
+this.t=-2.2;
+}else this.t=0;
+this.w.noise?.fuse(Math.max(0,-this.t));
+this.wait=true;
+}
+update(dt){
+const{w,c,bomb:b,x}=this,
+e=V(b.end.x,b.end.y,b.end.z).applyMatrix4(b.g.matrixWorld),
+B=c.u.uBlast.value;
+if(this.t<-1){
+this.t+=dt;
+if(this.t>=-1.05&&this.wait){
+this.t=0;
+}
+}else if(this.t>=0)this.t+=dt;
+const t=this.t;
+b.star.scale.setScalar(t>=0?1.1+0.4*Math.sin(w.t*31):0.8+0.06*Math.sin(w.t*5));
+if(t>=0&&t<2.3){
+for(let i=0;i<3;i++){
+const a=w.rand()*TAU,
+s=1+w.rand()*2.4;
+this.sp.add(
+e.x,
+e.y,
+e.z,
+Math.cos(a)*s,
+1+w.rand()*2.6,
+Math.sin(a)*s,
+0.35+w.rand()*0.3,
+0.035,
+5,
+2.6,
+0.6,
+);
+}
+b.g.scale.setScalar(b.r*(1+0.05*smooth(1.5,2.3,t)*(1+Math.sin(w.t*38))));
+}
+if(t>=2.3&&this.wait){
+this.wait=false;
+b.g.visible=false;
+b.g.scale.setScalar(b.r);
+w.shake=1.1;
+LAMP.uFlash.value=1.6;
+w.trip=1;
+w.noise?.bang();
+this.hop=1.5;
+for(let i=0;i<420;i++){
+const a=w.rand()*TAU,
+q=w.rand(),
+s=4+w.rand()*13;
+this.sp.add(
+x,
+TOP+0.7,
+0,
+Math.cos(a)*s*(1-q*0.6),
+2+q*10,
+Math.sin(a)*s*(1-q*0.6),
+0.5+w.rand()*1.1,
+0.03+w.rand()*0.06,
+6,
+2.2+w.rand()*2,
+0.5,
+);
+}
+}
+if(t>=2.3&&t<4.4)B.set(0,0,1+4.6*smooth(0,1.25,t-2.3),1);
+else if(t>=4.4&&t<5)B.w=0;
+const at=(k,f)=>{
+if(t>=k&&this.last<k)f();
+};
+at(6,()=>{
+if(after)word(c,ROW,{ways:WAYS,seed:6,only:(i)=>i<before.length,fat:1.15});
+w.noise?.grow([0,2,4]);
+});
+at(10.4,()=>{
+if(after)word(c,ROW,{ways:WAYS,seed:6,only:(i)=>i>=before.length,fat:1.15});
+w.noise?.grow([7,9,12]);
+this.hop=1;
+});
+at(12,()=>{
+this.done=true;
+if(after)w.say?.(`${before} grew back first. Then the gold ones made it ${after}.`);
+});
+this.last=t;
+if(t>14)this.t=-1;
+this.hop=Math.max(0,this.hop-dt*0.8);
+this.crew.tick(dt,this.hop);
+this.pal.position.y=Math.abs(Math.sin(w.t*7))*this.hop*0.8;
+this.pal.rotation.y+=
+((this.t>=0?-0.8:this.face+0.2*Math.sin(w.t*0.5))-this.pal.rotation.y)*
+Math.min(1,dt*4);
+}
+}
+const D5=2.74;
+export const FIVE=[
+[-D5,D5],
+[D5,D5],
+[0,0],
+[-D5,-D5],
+[D5,-D5],
+].map(([x,y])=>[x,y,1.81]);
+export class Five{
+
+constructor(w,c,x){
+this.w=w;
+this.c=c;
+this.x=x;
+this.up=[0,0,0,0,0];
+this.lift=[0,0,0,0,0,0];
+this.on=-1;
+this.turn=0;
+for(let i=0;i<5;i++)this.plant(i);
+}
+plant(i){
+const{c}=this,
+[x,y]=FIVE[i],
+k=i+this.turn*5,
+dot=[[x,y,x,y]],
+r=rng(k+40);
+if(i===0)c.sow(dot,{kind:'rings',ink:'coral',family:0.95,rad:0.09,reach:1.5});
+else if(i===1){
+c.sow(dot,{kind:'fan',ink:'gold',family:r(),rad:0.2,reach:1.46});
+}else if(i===2){
+c.sow(dot,{kind:'dome',ink:'indigo',family:0.2,rad:0.06,reach:0.1});
+c.sow(dot,{kind:'branch',ink:'indigo',family:0.2,rad:0.19,reach:1.86});
+}else if(i===3)c.sow(dot,{kind:'mat',ink:'orange',family:r(),rad:0.1,reach:1.38});
+else{
+const ks=['red','gold','teal','violet','pink','lime','sky','orange'],
+put=[];
+for(let j=0;j<400&&put.length<34;j++){
+const a=r()*TAU,
+q=Math.sqrt(r())*1.6,
+s=0.07+0.3*Math.pow(r(),1.8),
+X=x+Math.cos(a)*q,
+Y=y+Math.sin(a)*q;
+if(q+s>1.7||put.some((p)=>Math.hypot(p[0]-X,p[1]-Y)<p[2]+s+0.05))continue;
+put.push([X,Y,s]);
+c.sow([[X,Y,X,Y]],{
+kind:'dome',
+ink:ks[Math.floor(r()*8)],
+family:r(),
+rad:0.04,
+reach:s,
+});
+}
+}
+}
+again(i){
+this.turn++;
+const[x,y,r]=FIVE[i];
+this.c.wipe(x,y,r);
+this.plant(i);
+this.w.noise?.pop();
+}
+update(dt){
+for(let i=0;i<5;i++){
+this.up[i]+=((this.on===i?1:0)-this.up[i])*Math.min(1,dt*9);
+this.lift[i]=this.up[i]*0.75;
+const o=this.w.five.walls[i];
+o.position.y=this.lift[i];
+}
+}
+}
+export class Shine{
+
+constructor(w,c,x){
+this.w=w;
+this.c=c;
+this.x=x;
+this.t=0;
+const o=[[0,0,0,0]];
+c.sow(o,{kind:'dome',ink:'ice',family:0.4,rad:0.16,reach:0.16});
+c.sow(o,{kind:'branch',ink:'ice',family:0.4,rad:0.42,reach:4.1});
+strays(c,{seed:31,n:26,R:4.35,big:0.8,keep:(X,Y,s)=>Math.hypot(X,Y)<3.55+s});
+}
+update(dt){
+this.t-=dt;
+if(this.t<0){
+this.t=2.4;
+this.c.poke(0,0,0.3);
+}
+}
+}
+export{spread};

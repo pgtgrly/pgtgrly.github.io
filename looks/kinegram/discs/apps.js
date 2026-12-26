@@ -1,0 +1,83 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+import*as T from'/looks/kit/three.min.js';
+import{at,can,join,paint}from'/looks/kit/geo.js';
+import{TAU}from'/looks/kit/shape.js';
+import{BRAND}from'/looks/kit/studio.js';
+import{game,tiles}from'/looks/words.js';
+import{PLASTER,drum}from'../parts.js';
+import{relief}from'../signs.js';
+import{HIGH}from'../turntable.js';
+import{bang}from'./bang.js';
+import{fizz}from'./fizz.js';
+import{BEFORE,AFTER,word}from'./letters.js';
+
+const K=10,
+STEP=0.98;
+const COINS=[
+
+[3.84,HIGH,0.4,0.95,0],
+[2.55,STEP,0.56,1.0,5],
+];
+
+const coin=(app,r)=>{
+const raised=()=>relief(app,r*1.25,0.05);
+return join([
+paint(at(can(r,r,0.1,48),0,0,0,Math.PI/2),PLASTER,0.5),
+paint(at(can(r*0.86,r*0.86,0.115,48),0,0,0,Math.PI/2),'#e8391f',0.5),
+paint(raised().translate(0,0,0.055),PLASTER,0.55),
+paint(raised().translate(0,0,0.055).rotateX(Math.PI),PLASTER,0.55),
+]);
+};
+
+export default{
+k:K,
+m:1,
+F:7,
+voice:'coins',
+back:'#d8c9ff',
+top:['#ffcf33','#ffe07a'],
+n:20,
+side:'#17307a',
+rim:[BRAND.ivory,'#17307a'],
+text:game?.name||'',
+table:'#7a4be0',
+edge:'#43258f',
+base:()=>[
+...drum(3.3,HIGH,STEP,['#ff5a1f','#ff7a3f'],20,'#17307a'),
+...drum(1.7,STEP,1.2,[BRAND.ivory,BRAND.ink],32,BRAND.ink),
+],
+lean:[3.2,HIGH],
+foot:1.2,
+poses:{before:BEFORE,after:AFTER},
+
+wears:(app)=>(app&&app===game&&tiles.length?'word':`coins ${app?.slug??''}`),
+*slots(use,sculpt,fine){
+if(!tiles.length)return;
+for(let f=0;f<K;f++){
+yield;
+use(
+f,
+[...(yield*bang(f,sculpt,fine,STEP)),...(yield*fizz(f,sculpt,fine,STEP)),...word(f,K)],
+null,
+'word',
+);
+}
+},
+
+coins(app,hang){
+for(const[R,ground,r,high,late]of COINS){
+const g=coin(app,r);
+for(let f=0;f<K;f++){
+const t=((f+late)%K)/K,
+flat=t?1:0.9,
+m=new T.Mesh(g);
+m.scale.set(1/Math.sqrt(flat),flat,1);
+m.rotation.x=TAU*t;
+m.position.set(0,ground+r*flat+4*high*t*(1-t),R);
+hang(f,m,this.wears(app));
+}
+}
+},
+};

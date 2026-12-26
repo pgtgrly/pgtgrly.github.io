@@ -1,0 +1,55 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import*as T from'/looks/kit/three.min.js';
+import{smooth}from'./page.js';
+
+const COME=[0.56,0.84];
+const GO=[0.1,0.32];
+
+const[m,v]=[new T.Matrix4(),new T.Vector4()];
+
+export class Pins{
+constructor(world){
+this.world=world;
+}
+
+there(k,{i,t}){
+if(k===i)return 1-smooth(...GO,t);
+if(k===i+1)return smooth(...COME,t);
+return 0;
+}
+draw(here){
+const{cam,places,w,h}=this.world;
+m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+places.forEach((place,k)=>{
+const there=this.there(k,here);
+if(place.el)place.el.classList.toggle('here',there>0.4);
+for(const p of place.pins){
+const show=there*p.show;
+if(show<0.01){
+if(p.shown!==0)p.el.style.opacity='0';
+p.shown=0;
+continue;
+}
+p.shown=show;
+const px=1/p.ppu;
+const[c,s]=[Math.cos(p.turn)*px,Math.sin(p.turn)*px];
+const d=p.long;
+
+const right=p.flat?[c,0,-s]:[c,s,0];
+const down=p.flat?[s*d,0,c*d]:[s,-c,0];
+const put=(x,y,z,one)=>{
+v.set(x,y,z,one).applyMatrix4(m);
+return[((v.x+v.w)*w)/2,((v.w-v.y)*h)/2,v.w];
+};
+const a=put(...right,0);
+const b=put(...down,0);
+const o=put(place.o.x+p.o[0],place.o.y+p.o[1],place.o.z+p.o[2],1);
+const k3=1/o[2];
+const n=(x)=>(x*k3).toFixed(6);
+p.el.style.transform=`matrix3d(${n(a[0])},${n(a[1])},0,${n(a[2])},${n(b[0])},${n(b[1])},0,${n(b[2])},0,0,1,0,${n(o[0])},${n(o[1])},0,1)`;
+p.el.style.opacity=show>0.99?'1':show.toFixed(3);
+}
+});
+}
+}

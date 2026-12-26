@@ -1,0 +1,16 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Sofia Sans';
+src: url('/looks/dominoes/type/sofia-sans.woff2') format('woff2');
+font-weight: 1 1000;
+font-style: normal;
+font-display: swap;
+}
+@font-face {
+font-family: 'Sofia Sans Extra Condensed';
+src: url('/looks/dominoes/type/sofia-sans-extra-condensed.woff2') format('woff2');
+font-weight: 1 1000;
+font-style: normal;
+font-display: swap;
+}

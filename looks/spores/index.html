@@ -1,0 +1,47 @@
+---
+layout: null
+sitemap: false
+look: {"name": "spores", "title": "Spore seas", "says": "A voyage over five seas of dry spores, with the name grown out of the first one.", "theme_color": "#0a5a40", "og_alt": "The name Pranav Garg grown from vines and pale blossom on top of a great dark green swell in a sea of spores, with spores pouring off the letters, a small wooden sailing ship beside them, and a solid cratered moon behind white clouds.", "pair": 68, "type": ["vollkorn.woff2"], "apps": "smoke"}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/looks/spores/scene.js"><link rel="modulepreload" href="/looks/kit/three.min.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world" data-world="page" aria-hidden="true"></canvas>
+<header class="stop hail" data-stop="name">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1>Pranav Garg</h1>
+  <div class="bio"><p>{{ t.bio }}</p><p class="hint aside">Touch the sea and a drop of water falls.</p></div>
+</header>
+<main id="more">
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="job"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p></div>
+    <ul>{% for k in talks %}<li class="pin" data-pin="lamp{{ forloop.index0 }}"><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}<i>, {{ k.place }}</i></span></li>{% endfor %}</ul>
+  </section>
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="pin sail" data-pin="sail"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p>{{ game_line }}</p>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
+    <button class="fire" type="button">Light the fuse</button>
+  </section>
+  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
+    <div class="pin chart" data-pin="chart"><h2 id="h-w">Writing</h2><ol>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </section>
+</main>
+<footer class="stop end" data-stop="end">
+  <div class="job"><h2>Find me</h2><p class="outs">{% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p><p class="air aside look">The air has stopped, so the sea has set. <button class="breathe" type="button">Let it breathe</button></p></div>
+  <ul>{% for l in t.links %}<li class="pin" data-pin="flag{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin" data-pin="flag3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+</footer>
+<div class="tools"><p class="hush aside look" aria-hidden="true">The air has stopped. Wait for it.</p><button type="button" data-sound aria-pressed="false">Sound on</button><button class="rain" type="button">Let it rain</button></div>
+<script type="module" src="/looks/spores/start-kit.js"></script>
+</body>
+</html>

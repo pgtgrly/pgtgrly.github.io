@@ -1,0 +1,97 @@
+---
+layout: null
+sitemap: false
+look: {"name": "fossil", "title": "Fossil dig", "says": "A dig in late sun, down through coloured layers of earth. The name is a skeleton.", "early": "js", "theme_color": "#c99c66", "og_alt": "An excavation seen from above in low desert sun. Bones, backbones, a wide open jaw and two coiled shells lie in dark earth and spell PRANAV GARG, with white strings, a brush and a bucket around them.", "pair": 30, "apps": "rub", "type": ["long-bone-400.woff2", "long-bone-700.woff2", "long-bone-title.woff2"], "name_first": true}
+---
+{%- include content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<link rel="modulepreload" href="/looks/fossil/scene.js">
+<link rel="modulepreload" href="/looks/kit/three.min.js">
+<link rel="modulepreload" href="/looks/kit/geo.js">
+<link rel="modulepreload" href="/looks/kit/shape.js">
+<link rel="modulepreload" href="/looks/kit/studio.js">
+<link rel="modulepreload" href="/looks/kit/mascot.js">
+<link rel="modulepreload" href="/looks/apps.js">
+<link rel="modulepreload" href="/looks/faces.js">
+<link rel="modulepreload" href="/looks/marks.js">
+<link rel="modulepreload" href="/looks/words.js">
+<link rel="modulepreload" href="/looks/sound/sound.js">
+<link rel="modulepreload" href="/looks/fossil/tune.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/stage.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/ground.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/look.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/bones.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/name.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/plan.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/finds.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/walker.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/beasts.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/tools.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/tiles.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/letters.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/botch.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/dog.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/crew.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/hands.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/moves.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/studio.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/beetle.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/wind.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/frame.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/doings.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/sound.js">
+<link rel="modulepreload" href="/looks/fossil/fossil/state.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#words">Skip to the words</a>
+{% include exits.html %}
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<header class="stop first">
+  <h1>Pranav Garg</h1>
+  <div class="spot" data-find="name"></div>
+  <div class="tag hello" style="--a:-1deg"><p class="big">{{ t.bio }}</p>
+    <p class="js-only on-mouse aside">Your pointer is a brush. Press and drag to dig, hold still to blow, or scroll and go deeper.</p><p class="js-only on-touch aside">Swipe sideways to brush and hold to blow, or scroll and go deeper.</p></div>
+</header>
+<main id="words" tabindex="-1">
+  <section class="stop studio" aria-labelledby="h-studio">
+    <div class="spot" data-find="bomb"><img src="/looks/studio-mark.svg" width="240" height="240" alt=""></div>
+    <div class="tag about" style="--a:1.1deg"><h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p class="big">{{ t.studio.line | join: " <br>" }}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p><p class="aside look more">The bomb is old, but it still works.</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the fuse</button></p></div>
+    <div class="ledge" aria-hidden="true"></div>
+    <div class="spot" data-find="word"></div>
+    {% if game %}<div class="tag next" style="--a:-1.3deg">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="big">{{ game_line }}</p>
+      {% if game.text %}<p class="more">{{ game.text }}</p>{% endif %}
+      <p class="go"><a href="{{ game.link }}">See the game</a><span>{{ game.when }}</span></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+  </section>
+  <section class="stop work" aria-labelledby="h-work">
+    <div class="tag" style="--a:.8deg"><h2 id="h-work">By day</h2>
+      <p class="big">{{ t.job }} {{ t.talking }}</p>
+      <ul class="talks">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+    <div class="spot" data-find="walker"></div>
+    <div class="tag small js-only" style="--a:-2deg"><p class="aside">About 70 million years down. Brush the sand off and it gets up.</p><p class="go"><button type="button" data-do="wake">Brush it for me</button></p></div>
+    <div class="spot" data-find="amber"></div>
+  </section>
+  <section class="stop posts-stop" aria-labelledby="h-posts">
+    <div class="tag head" style="--a:-1deg"><h2 id="h-posts">Things I’ve written</h2><p class="aside look">About 300 million years down, where a forest and a pond went flat.</p><p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
+    <ul class="slips">{% for q in site.posts limit: 5 %}<li class="tag" style="--a:{% cycle '1.6deg', '-1.2deg', '.7deg', '-1.8deg', '1.1deg' %}"><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+    <div class="spot" data-find="fern"></div><div class="spot" data-find="fish"></div>
+  </section>
+  <section class="stop last" aria-labelledby="h-links">
+    <div class="tag head" style="--a:.9deg"><h2 id="h-links">Find me</h2><p class="aside look">About 400 million years down. This was the floor of a sea.</p></div>
+    <ul class="shells">{% for l in ends %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ l.url }}" style="--a:{% cycle 'x': '-2deg', '1.6deg', '-1deg' %}">{{ l.name }}</a></li>{% endfor %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ t.resume }}" style="--a:2deg">{{ t.say.resume }}</a></li><li><div class="spot" data-find="shell"></div><a class="tag" href="/blog/" style="--a:-1.4deg">{{ t.say.blog }}</a></li></ul>
+  </section>
+</main>
+<div class="dig" aria-hidden="true"><canvas class="world"></canvas></div>
+<div class="desk js-only" data-over role="group" aria-label="Controls for the dig">
+  <button type="button" data-do="clear">Brush it all</button><button type="button" data-do="bury">Bury it again</button><button type="button" data-sound aria-pressed="false">Sound on</button>
+</div>
+<script type="module" src="/looks/fossil/start-kit.js"></script>
+</body>
+</html>

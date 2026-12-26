@@ -1,0 +1,50 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+import{$$,band,root}from'./page.js';
+import{clamp}from'/looks/kit/shape.js';
+
+const NONE=1e6;
+
+export const rect=(el)=>{
+const b=el.getBoundingClientRect();
+return{x:b.left,y:b.top+scrollY,w:b.width,h:b.height};
+};
+
+export class Place{
+constructor(){
+this.W=this.H=0;
+
+this.spots=$$('.glow').map((el)=>({
+el,
+key:el.dataset.word,
+lines:(el.dataset.says??'').toUpperCase().split('|').filter(Boolean),
+cloth:+(el.closest('[data-cloth]')?.dataset.cloth??0),
+}));
+}
+size(W,H){
+Object.assign(this,{W,H,phone:W<700||W<=H,U:clamp(W/12.8,56,130)});
+}
+measure(){
+this.page=Math.max(root.scrollHeight,this.H);
+this.edges=new Float32Array([0,NONE,NONE,NONE,NONE,NONE]);
+if(!band)for(const el of $$('[data-cloth]'))this.edges[+el.dataset.cloth]=rect(el).y;
+for(const s of this.spots){
+Object.assign(s,rect(s.el));
+s.aspect=Math.round((s.w/s.h)*20)/20;
+}
+this.print=$$('.say, .nav, .foot').map(rect);
+this.says=$$('.say > *, .say li')
+.filter((el)=>el.tagName!=='UL')
+.map((el)=>({el,...rect(el),lit:-1}));
+}
+
+cloth(y){
+return this.edges.reduce((at,e,i)=>(y>e?i:at),0);
+}
+
+pool(sy){
+const top=this.edges[2]-sy,
+end=this.edges[3]-sy;
+return!band&&top<this.H&&end>0?[top,end]:null;
+}
+}

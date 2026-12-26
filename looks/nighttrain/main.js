@@ -1,0 +1,14 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+const html=document.documentElement;
+const gl=document.createElement('canvas').getContext('webgl2');
+if(gl){
+gl.getExtension('WEBGL_lose_context')?.loseContext();
+import('./train.js').catch((e)=>{
+html.classList.remove('js');
+console.error(e);
+});
+}else{
+html.classList.remove('js');
+document.title+=' ready';
+}
