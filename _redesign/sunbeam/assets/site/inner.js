@@ -24,7 +24,14 @@ function fit() {
   s.many = Math.round(clamp((W * (H - top)) / (21000 * s.e), 7, 20));
   canvas.width = Math.round(W * s.sharp);
   canvas.height = Math.round(H * s.sharp);
-  Object.assign(place, { free: { x: 0, y: top, w: W, h: H - top }, words: { x: 0, y: 0, w: W, h: top }, spots: [], lift: 0, below: 0, tall: H });
+  Object.assign(place, {
+    free: { x: 0, y: top, w: W, h: H - top },
+    words: { x: 0, y: 0, w: W, h: top },
+    spots: [],
+    lift: 0,
+    below: 0,
+    tall: H,
+  });
   place.size(s);
   draw();
 }
@@ -35,7 +42,8 @@ function draw() {
   c.fillStyle = PAGE;
   c.beginPath();
   c.moveTo(0, s.H + 2);
-  for (let x = 0; x <= s.W + 12; x += 12) c.lineTo(x, s.H - 17 + Math.sin(x * 0.011 + 1) * 11 + Math.sin(x * 0.027) * 4);
+  for (let x = 0; x <= s.W + 12; x += 12)
+    c.lineTo(x, s.H - 17 + Math.sin(x * 0.011 + 1) * 11 + Math.sin(x * 0.027) * 4);
   c.lineTo(s.W, s.H + 2);
   c.fill();
 }

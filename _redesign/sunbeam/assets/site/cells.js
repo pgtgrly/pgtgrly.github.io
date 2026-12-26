@@ -13,10 +13,19 @@ for (let row = -4; row <= 4; row++)
       n = cells.length,
       mid = !row && !i;
     cells.push({
-      x, y, n, mid,
+      x,
+      y,
+      n,
+      mid,
       edge: Array.from({ length: 6 }, (_, k) => {
         const a = (k / 6) * TAU + TAU / 12,
-          far = R * between(Math.round(x + Math.cos(a) * R) * 0.13 + Math.round(y + Math.sin(a) * R) * 0.37, 0.86, 0.98);
+          far =
+            R *
+            between(
+              Math.round(x + Math.cos(a) * R) * 0.13 + Math.round(y + Math.sin(a) * R) * 0.37,
+              0.86,
+              0.98,
+            );
         return [Math.cos(a) * far, Math.sin(a) * far];
       }),
       lenses: Array.from({ length: mid ? 7 : 5 + (n % 3) }, (_, k) => {
@@ -44,7 +53,11 @@ export function skinOf(c, s, z, time) {
     };
     const tone = ['#6fd45e', '#7fdc62', '#63cb5c'][q.n % 3];
     c.lineWidth = 34;
-    for (const [k, dy, colour] of [[0.86, 7, '#2a8a4c'], [0.86, 0, '#c4f58a'], [0.8, 1, tone]]) {
+    for (const [k, dy, colour] of [
+      [0.86, 7, '#2a8a4c'],
+      [0.86, 0, '#c4f58a'],
+      [0.8, 1, tone],
+    ]) {
       trace(k, dy);
       c.fillStyle = c.strokeStyle = colour;
       c.fill();
@@ -57,7 +70,16 @@ export function skinOf(c, s, z, time) {
       disc(c, q.x + 4, q.y + 2, 25, '#9d63f0');
       disc(c, q.x + 6, q.y + 4, 10, '#d3bcff');
     } else disc(c, q.x, q.y, 34, thin('#d8ffe9', 0.35));
-    for (const [i, [a, b, r, turn]] of q.lenses.entries()) lens(c, q.x + a + Math.sin(time * 0.6 + i + q.n) * 3, q.y + b + Math.cos(time * 0.5 + i) * 3, r, turn, time + i, (i + q.n) % 4 === 0);
+    for (const [i, [a, b, r, turn]] of q.lenses.entries())
+      lens(
+        c,
+        q.x + a + Math.sin(time * 0.6 + i + q.n) * 3,
+        q.y + b + Math.cos(time * 0.5 + i) * 3,
+        r,
+        turn,
+        time + i,
+        (i + q.n) % 4 === 0,
+      );
   }
   c.restore();
 }
@@ -70,7 +92,8 @@ function lens(c, x, y, r, turn, time, looks) {
   for (const k of [-0.62, 0, 0.62]) {
     c.fillStyle = '#4fd46b';
     c.beginPath();
-    for (const d of [-0.3, 0, 0.3]) c.roundRect(r * k - r * 0.2, r * d - r * 0.09, r * 0.4, r * 0.18, r * 0.09);
+    for (const d of [-0.3, 0, 0.3])
+      c.roundRect(r * k - r * 0.2, r * d - r * 0.09, r * 0.4, r * 0.18, r * 0.09);
     c.fill();
   }
   if (looks) {

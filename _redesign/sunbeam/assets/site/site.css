@@ -346,6 +346,7 @@ html:not(.js) .talks {
   margin: 1rem 0 0;
 }
 html:not(.js) .talks li {
+  display: block;
   max-width: 42rem;
   padding: 0 0 0.9rem;
   text-align: left;

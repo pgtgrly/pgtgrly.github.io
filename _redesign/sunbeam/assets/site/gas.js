@@ -12,13 +12,23 @@ const FIELD = 14; // px between two places where the push of the letters is know
 const STIR = 150; // how far a pointer pushes
 
 export class Gas {
-  constructor(count, W, H, letters, thick, scale) {
-    Object.assign(this, { W, H, scale });
+  constructor(count, W, H, letters, thick, scale, roof) {
+    Object.assign(this, { W, H, scale, roof });
     this.balls = Array.from({ length: count }, (_, i) => {
       let pick = dice(i * 3.3),
         kind = KINDS.find((k) => (pick -= k.share) < 0) ?? KINDS[0];
       const r = between(i * 5.1, ...kind.r) * scale;
-      return { x: (dice(i * 1.7) - 0.5) * W, y: (dice(i * 2.9) - 0.5) * H, vx: 0, vy: 0, r, kind, turn: dice(i) * TAU, face: kind.name !== 'electron' && i % 6 === 0, i };
+      return {
+        x: (dice(i * 1.7) - 0.5) * W,
+        y: roof + dice(i * 2.9) * (H / 2 - roof),
+        vx: 0,
+        vy: 0,
+        r,
+        kind,
+        turn: dice(i) * TAU,
+        face: kind.name !== 'electron' && i % 6 === 0,
+        i,
+      };
     });
     this.field(letters, thick);
     this.cell = 40 * scale;
@@ -113,8 +123,11 @@ export class Gas {
       const [w, h] = [W / 2 + 30, H / 2 + 30];
       if (b.x > w) b.x -= w * 2;
       if (b.x < -w) b.x += w * 2;
-      if (b.y > h) b.y -= h * 2;
-      if (b.y < -h) b.y += h * 2;
+      if (b.y > h) b.vy = -Math.abs(b.vy);
+      if (b.y < this.roof + b.r) {
+        b.y = this.roof + b.r;
+        b.vy = Math.abs(b.vy) * 0.6;
+      }
     }
   }
 
@@ -140,7 +153,10 @@ export class Gas {
         c.drawImage(sheet, -size / 2, -size / 2, size, size);
         c.restore();
       } else c.drawImage(sheet, b.x - size / 2, b.y - size / 2, size, size);
-      if (b.face) eyes(c, b.x, b.y - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, { look: [clamp(b.vx / 60, -1, 1), clamp(b.vy / 60, -1, 1)] });
+      if (b.face)
+        eyes(c, b.x, b.y - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, {
+          look: [clamp(b.vx / 60, -1, 1), clamp(b.vy / 60, -1, 1)],
+        });
     }
   }
 }
@@ -160,7 +176,12 @@ const KIND_PAINT = {
   electron: (c, r, tones) => ball(c, 0, 0, r, tones),
   helium(c, r, tones) {
     const other = ['#ff9a4d', '#e0553f', '#ffe0a8'];
-    [[-1, -1], [1, 1], [1, -1], [-1, 1]].forEach(([x, y], i) => ball(c, x * r * 0.42, y * r * 0.42, r * 0.58, i < 2 ? tones : other));
+    [
+      [-1, -1],
+      [1, 1],
+      [1, -1],
+      [-1, 1],
+    ].forEach(([x, y], i) => ball(c, x * r * 0.42, y * r * 0.42, r * 0.58, i < 2 ? tones : other));
   },
 };
 export const inkOf = (letters, gap) => letters.flatMap((l) => along(l.strokes, gap));

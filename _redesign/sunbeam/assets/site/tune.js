@@ -24,7 +24,8 @@ export const plan = {
         size: 4,
         pan: -0.25,
         in: [SUN, LEAF, EDGE],
-        play: (band, when, n) => band.struck(when, { hz: n.hz, kind: 'marimba', len: 0.55, gain: n.step % 6 ? 0.19 : 0.27 }),
+        play: (band, when, n) =>
+          band.struck(when, { hz: n.hz, kind: 'marimba', len: 0.55, gain: n.step % 6 ? 0.19 : 0.27 }),
       },
       {
         // the same, with all the time in the world
@@ -40,7 +41,17 @@ export const plan = {
         near: 'G3',
         size: 4,
         play: (band, when, n) =>
-          n.notes.forEach((h, i) => band.pan((i - 1.5) * 0.4).pad(when, { hz: h, len: n.len * 0.95, gain: n.mood === SPACE || n.mood === EDGE ? 0.044 : 0.03, attack: 0.35, release: 1.1, shape: 'triangle', cut: 900 })),
+          n.notes.forEach((h, i) =>
+            band.pan((i - 1.5) * 0.4).pad(when, {
+              hz: h,
+              len: n.len * 0.95,
+              gain: n.mood === SPACE || n.mood === EDGE ? 0.044 : 0.03,
+              attack: 0.35,
+              release: 1.1,
+              shape: 'triangle',
+              cut: 900,
+            }),
+          ),
       },
       {
         bass: 'x - . 4 . x',
@@ -66,7 +77,16 @@ export const plan = {
         root: 'G4',
         round: (r) => r % 3 !== 2, // it rests every third time, and the others carry on
         loud: (stop) => [1, 0.85, 0.9, 0.7, 0.8][stop] ?? 0.8,
-        play: (band, when, n) => band.blown(when, { hz: n.hz * (n.mood === MIND ? 0.5 : 1), len: n.len * 0.8, gain: 0.125 * n.loud, attack: 0.03, breath: 0.22, vibrato: 18, cut: 3200 }),
+        play: (band, when, n) =>
+          band.blown(when, {
+            hz: n.hz * (n.mood === MIND ? 0.5 : 1),
+            len: n.len * 0.8,
+            gain: 0.125 * n.loud,
+            attack: 0.03,
+            breath: 0.22,
+            vibrato: 18,
+            cut: 3200,
+          }),
       },
       {
         hits: 'x . . o . o',
@@ -79,7 +99,12 @@ export const plan = {
         hits: 'X . o x . o',
         in: [LEAF],
         pan: 0.3,
-        play: (band, when, n) => band.tap(when, { what: n.loud > 0.8 ? 'metal' : 'wood', gain: 0.15 * n.loud, size: n.loud > 0.8 ? 1.25 : 0.6 }),
+        play: (band, when, n) =>
+          band.tap(when, {
+            what: n.loud > 0.8 ? 'metal' : 'wood',
+            gain: 0.15 * n.loud,
+            size: n.loud > 0.8 ? 1.25 : 0.6,
+          }),
       },
       {
         hits: 'X . . . . .',
@@ -91,24 +116,50 @@ export const plan = {
   effects: {
     thump: (band, when, o) => {
       band.kick(when, { hz: 84, gain: 0.45 * o.gain, len: 0.3 });
-      ['D6', 'A5', 'E6'].forEach((n, i) => band.struck(when + 0.03 + i * 0.05, { hz: hz(n), kind: 'marimba', len: 0.3, gain: 0.16 * o.gain }));
+      ['D6', 'A5', 'E6'].forEach((n, i) =>
+        band.struck(when + 0.03 + i * 0.05, { hz: hz(n), kind: 'marimba', len: 0.3, gain: 0.16 * o.gain }),
+      );
     },
     ping: (band, when, o) => band.struck(when, { hz: hz('B6'), kind: 'glass', len: 1.2, gain: 0.2 * o.gain }),
     clap: (band, when, o) => {
-      for (let i = 0; i < 16; i++) band.brush(when + i * 0.055 + (i % 3) * 0.017, { gain: (0.16 - i * 0.007) * o.gain, len: 0.035, hz: 1500 + (i % 5) * 260 });
+      for (let i = 0; i < 16; i++)
+        band.brush(when + i * 0.055 + (i % 3) * 0.017, {
+          gain: (0.34 - i * 0.015) * o.gain,
+          len: 0.035,
+          hz: 1500 + (i % 5) * 260,
+        });
     },
-    fire: (band, when, o) => ['E5', 'B5', 'D6'].forEach((n, i) => band.struck(when + i * 0.07, { hz: hz(n), kind: 'glass', len: 1, gain: 0.17 * o.gain })),
+    fire: (band, when, o) =>
+      ['E5', 'B5', 'D6'].forEach((n, i) =>
+        band.struck(when + i * 0.07, { hz: hz(n), kind: 'glass', len: 1, gain: 0.17 * o.gain }),
+      ),
     fuse: (band, when) => {
-      for (let i = 0; i < 26; i++) band.brush(when + i * 0.055, { gain: 0.05 + i * 0.002, len: 0.04, hz: 6800 });
+      for (let i = 0; i < 26; i++)
+        band.brush(when + i * 0.055, { gain: 0.05 + i * 0.002, len: 0.04, hz: 6800 });
     },
     bang: (band, when) => {
       band.kick(when, { hz: 60, gain: 0.75, len: 0.7, snap: 3 });
-      ['G4', 'B4', 'D5', 'G5', 'B5', 'D6'].forEach((n, i) => band.struck(when + 0.18 + i * 0.07, { hz: hz(n), kind: 'marimba', len: 0.5, gain: 0.24 }));
+      ['G4', 'B4', 'D5', 'G5', 'B5', 'D6'].forEach((n, i) =>
+        band.struck(when + 0.18 + i * 0.07, { hz: hz(n), kind: 'marimba', len: 0.5, gain: 0.24 }),
+      );
     },
-    pop: (band, when) => ['D5', 'G5'].forEach((n, i) => band.struck(when + i * 0.09, { hz: hz(n), kind: 'marimba', len: 0.35, gain: 0.26 })),
+    pop: (band, when) =>
+      ['D5', 'G5'].forEach((n, i) =>
+        band.struck(when + i * 0.09, { hz: hz(n), kind: 'marimba', len: 0.35, gain: 0.26 }),
+      ),
     throw: (band, when) => {
       band.blown(when + 0.5, { hz: 1500, from: 420, len: 0.4, gain: 0.13, vibrato: 0, breath: 0.35 });
-      [0.15, 0.32].forEach((d) => band.blown(when + d, { hz: 170, from: 400, len: 0.07, gain: 0.2, shape: 'square', cut: 1000, vibrato: 0 }));
+      [0.15, 0.32].forEach((d) =>
+        band.blown(when + d, {
+          hz: 170,
+          from: 400,
+          len: 0.07,
+          gain: 0.2,
+          shape: 'square',
+          cut: 1000,
+          vibrato: 0,
+        }),
+      );
     },
   },
   // what the visitor does, and what is heard then. The Sun, the planets and the cells ask for their own noises themselves

@@ -29,10 +29,17 @@ export class Sun {
     const text = write(['PRANAV', 'GARG']),
       wide = text.w + THICK,
       high = text.h + THICK;
-    this.n = s.phone ? Math.min((s.W * 0.86) / wide, (s.H * 0.3) / high) : Math.min((s.W * 0.7) / wide, (s.H * 0.5) / high);
+    this.n = s.phone
+      ? Math.min((s.W * 0.86) / wide, (s.H * 0.3) / high)
+      : Math.min((s.W * 0.7) / wide, (s.H * 0.5) / high);
     this.x = s.W / 2;
     this.y = s.H * (s.phone ? 0.33 : s.H < 480 ? 0.41 : 0.44);
-    this.letters = text.letters.map((l) => ({ ...l, x: l.x * this.n, y: l.y * this.n, strokes: l.strokes.map((k) => k.map(([x, y]) => [x * this.n, y * this.n])) }));
+    this.letters = text.letters.map((l) => ({
+      ...l,
+      x: l.x * this.n,
+      y: l.y * this.n,
+      strokes: l.strokes.map((k) => k.map(([x, y]) => [x * this.n, y * this.n])),
+    }));
     this.paths = new Path2D();
     for (const l of this.letters)
       for (const k of l.strokes) k.forEach(([x, y], i) => this.paths[i ? 'lineTo' : 'moveTo'](x, y));
@@ -40,13 +47,36 @@ export class Sun {
     const area = s.W * s.H,
       scale = clamp(Math.sqrt(area) / 1130, 0.62, 1.25);
     this.scale = scale;
-    this.gas = new Gas(Math.round(clamp(area / 2300, 190, 620)), s.W * 1.08, s.H * 1.3, this.ink, this.n * 0.36, scale);
+    this.gas = new Gas(
+      Math.round(clamp(area / 2500, 170, 580)),
+      s.W * 1.08,
+      s.H * 1.3,
+      this.ink,
+      this.n * 0.36,
+      scale,
+      (s.phone ? 88 : 60) - this.y, // the links at the top have a clear sky
+    );
     this.spots = this.ink
       .filter((_, i) => i % 2 === 0)
-      .map(([x, y, way], i) => ({ x: x + Math.cos(way + 1.57) * between(i, -0.07, 0.07) * this.n, y: y + Math.sin(way + 1.57) * between(i, -0.07, 0.07) * this.n, r: between(i + 9, 0.02, 0.055) * this.n, i }));
+      .map(([x, y, way], i) => ({
+        x: x + Math.cos(way + 1.57) * between(i, -0.07, 0.07) * this.n,
+        y: y + Math.sin(way + 1.57) * between(i, -0.07, 0.07) * this.n,
+        r: between(i + 9, 0.02, 0.055) * this.n,
+        i,
+      }));
     // fire leaves a letter only on a side where there is nothing but gas
     this.hearths = this.ink.flatMap(([x, y, way]) =>
-      [way + 1.57, way - 1.57].filter((side) => [0.5, 1].every((far) => this.clear(x + Math.cos(side) * this.n * far, y + Math.sin(side) * this.n * far, 0.44 + (far - 0.5) * 0.3))).map((side) => ({ x, y, way, side })),
+      [way + 1.57, way - 1.57]
+        .filter((side) =>
+          [0.5, 1].every((far) =>
+            this.clear(
+              x + Math.cos(side) * this.n * far,
+              y + Math.sin(side) * this.n * far,
+              0.44 + (far - 0.5) * 0.3,
+            ),
+          ),
+        )
+        .map((side) => ({ x, y, way, side })),
     );
     this.arches = Array.from({ length: 7 }, (_, i) => ({ i, at: dice(i * 7) * 6 }));
     // where the light is, and how it got there
@@ -92,8 +122,13 @@ export class Sun {
     this.wait += dt;
     // left alone, it wanders under the name, between the words and Botch
     const { words: w } = this,
-      [lo, hi] = s.phone ? [-this.n * 2.3, this.n * 1.9] : [w.x + w.w + this.n * 0.5 - this.x, s.W * 0.75 - this.x],
-      roam = [mix(lo, hi, 0.5 - 0.5 * Math.cos(s.time * 0.23 + 1)), this.n * 1.75 + Math.sin(s.time * 0.37) * this.n * 0.3];
+      [lo, hi] = s.phone
+        ? [-this.n * 2.3, this.n * 1.9]
+        : [w.x + w.w + this.n * 0.5 - this.x, s.W * 0.75 - this.x],
+      roam = [
+        mix(lo, hi, 0.5 - 0.5 * Math.cos(s.time * 0.23 + 1)),
+        this.n * 1.75 + Math.sin(s.time * 0.37) * this.n * 0.3,
+      ];
     while (this.wait > BUMP) {
       this.wait -= BUMP;
       this.bump(p ?? roam);
@@ -105,7 +140,11 @@ export class Sun {
       const [lx, ly] = this.path.at(-1),
         way = Math.atan2(ly - d.y, lx - d.x),
         far = Math.min(this.n * 1.05, Math.hypot(lx - d.x, ly - d.y) * 0.8),
-        b = this.gas.near(d.x + Math.cos(way) * far, d.y + Math.sin(way) * far, (q) => this.clear(q.x, q.y - this.n * 0.3, 0.62) && (s.phone || p || q.x > lo - this.n * 0.2));
+        b = this.gas.near(
+          d.x + Math.cos(way) * far,
+          d.y + Math.sin(way) * far,
+          (q) => this.clear(q.x, q.y - this.n * 0.5, 0.74) && (s.phone || p || q.x > lo - this.n * 0.2),
+        );
       Object.assign(d, { from: [d.x, d.y], to: b ? [b.x, b.y - b.r] : [lx, ly], k: 0, on: b });
       if (b) b.vy += 90;
     }
@@ -167,8 +206,14 @@ export class Sun {
         far = this.n * (0.2 + 0.36 * grow),
         base = this.n * 0.2;
       if (grow < 0.05) continue;
-      const foot = (k) => [x + Math.cos(side) * this.n * 0.13 + Math.cos(way) * base * k, y + Math.sin(side) * this.n * 0.13 + Math.sin(way) * base * k],
-        top = (k) => [x + Math.cos(side) * far * 1.5 + Math.cos(way) * base * k * 1.7, y + Math.sin(side) * far * 1.5 + Math.sin(way) * base * k * 1.7];
+      const foot = (k) => [
+          x + Math.cos(side) * this.n * 0.13 + Math.cos(way) * base * k,
+          y + Math.sin(side) * this.n * 0.13 + Math.sin(way) * base * k,
+        ],
+        top = (k) => [
+          x + Math.cos(side) * far * 1.5 + Math.cos(way) * base * k * 1.7,
+          y + Math.sin(side) * far * 1.5 + Math.sin(way) * base * k * 1.7,
+        ];
       for (const [w, colour] of [
         [0.21, '#ff8a2c'],
         [0.135, '#ffd35a'],
@@ -198,10 +243,22 @@ export class Sun {
       [bx, by] = this.path.at(-1),
       at = [mix(ax, bx, k), mix(ay, by, k)];
     trail(c, [...this.path.slice(0, -1), at], this.n * 0.075);
-    for (const [i, [x, y]] of this.path.slice(-9, -1).entries()) disc(c, x, y, this.n * 0.045 * (i / 9 + 0.3), '#fffdf0');
+    for (const [i, [x, y]] of this.path.slice(-9, -1).entries())
+      disc(c, x, y, this.n * 0.045 * (i / 9 + 0.3), '#fffdf0');
     light(c, ...at, this.n * 0.13, s.time);
     const d = this.dog;
-    fetch(c, { x: d.x, y: d.y, size: this.n * 1.15, pose: 'leap', time: s.time, flip: d.flip, glad: true, glass: true, boots: true, turn: (d.flip ? 1 : -1) * mix(0.25, -0.2, clamp(d.k)) });
+    fetch(c, {
+      x: d.x,
+      y: d.y,
+      size: this.n * 1.15,
+      pose: 'leap',
+      time: s.time,
+      flip: d.flip,
+      glad: true,
+      glass: true,
+      boots: true,
+      turn: (d.flip ? 1 : -1) * mix(0.25, -0.2, clamp(d.k)),
+    });
     c.restore();
     this.waiting(c, s);
   }
@@ -224,7 +281,20 @@ export class Sun {
     c.restore();
     parasol(c, size, s.time, -0.2);
     chair(c, size);
-    botch(c, { x: size * 0.02, y: -size * 0.12, size, time: s.time, legs: 'out', wears: shades, turn: -0.12, hands: [[-0.2, -0.1], [0.3, -0.3]], before: drink });
+    botch(c, {
+      x: size * 0.02,
+      y: -size * 0.12,
+      size,
+      time: s.time,
+      legs: 'out',
+      wears: shades,
+      turn: -0.12,
+      hands: [
+        [-0.2, -0.1],
+        [0.3, -0.3],
+      ],
+      before: drink,
+    });
     c.restore();
   }
 }
@@ -233,7 +303,15 @@ export function parasol(c, z, time, at = -0.42) {
   c.save();
   c.translate(z * at, 0);
   c.rotate(-0.1 + Math.sin(time * 0.8) * 0.015);
-  line(c, [[0, 0], [0, -z * 1.22]], z * 0.035, '#fff0cf');
+  line(
+    c,
+    [
+      [0, 0],
+      [0, -z * 1.22],
+    ],
+    z * 0.035,
+    '#fff0cf',
+  );
   const r = z * 0.62,
     y = -z * 1.12;
   for (let i = 0; i < 6; i++) {
@@ -250,13 +328,53 @@ export function parasol(c, z, time, at = -0.42) {
 }
 export function chair(c, z) {
   const wood = '#5a1a45';
-  line(c, [[-z * 0.3, -z * 0.02], [z * 0.24, -z * 0.02]], z * 0.045, wood);
-  line(c, [[-z * 0.16, -z * 0.02], [-z * 0.36, -z * 0.5]], z * 0.045, wood);
-  line(c, [[-z * 0.2, 0], [-z * 0.26, z * 0.08]], z * 0.045, wood);
-  line(c, [[z * 0.16, 0], [z * 0.2, z * 0.07]], z * 0.045, wood);
-  line(c, [[-z * 0.13, -z * 0.05], [z * 0.2, -z * 0.05]], z * 0.07, '#ffd257');
+  line(
+    c,
+    [
+      [-z * 0.3, -z * 0.02],
+      [z * 0.24, -z * 0.02],
+    ],
+    z * 0.045,
+    wood,
+  );
+  line(
+    c,
+    [
+      [-z * 0.16, -z * 0.02],
+      [-z * 0.36, -z * 0.5],
+    ],
+    z * 0.045,
+    wood,
+  );
+  line(
+    c,
+    [
+      [-z * 0.2, 0],
+      [-z * 0.26, z * 0.08],
+    ],
+    z * 0.045,
+    wood,
+  );
+  line(
+    c,
+    [
+      [z * 0.16, 0],
+      [z * 0.2, z * 0.07],
+    ],
+    z * 0.045,
+    wood,
+  );
+  line(
+    c,
+    [
+      [-z * 0.13, -z * 0.05],
+      [z * 0.2, -z * 0.05],
+    ],
+    z * 0.07,
+    '#ffd257',
+  );
 }
-export function drink(c) {
+function drink(c) {
   c.fillStyle = thin('#ffffff', 0.35);
   c.beginPath();
   c.moveTo(0.255, -0.42);
@@ -271,5 +389,14 @@ export function drink(c) {
   c.lineTo(0.35, -0.27);
   c.lineTo(0.28, -0.27);
   c.fill();
-  line(c, [[0.31, -0.3], [0.36, -0.48], [0.41, -0.5]], 0.014, '#fff0cf');
+  line(
+    c,
+    [
+      [0.31, -0.3],
+      [0.36, -0.48],
+      [0.41, -0.5],
+    ],
+    0.014,
+    '#fff0cf',
+  );
 }

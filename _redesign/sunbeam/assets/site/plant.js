@@ -1,5 +1,20 @@
 // The machines in the leaf: the skin with its two rows, the green stacks, the wheel that turns, the belt, the folk who work there.
-import { TAU, bend, between, dice, disc, down, eyes, glow, line, oval, ring, shaded, slab, thin } from './draw.js';
+import {
+  TAU,
+  bend,
+  between,
+  dice,
+  disc,
+  down,
+  eyes,
+  glow,
+  line,
+  oval,
+  ring,
+  shaded,
+  slab,
+  thin,
+} from './draw.js';
 import { LEAF as K } from './colours.js';
 
 /* ---- the skin of the cell: two rows of heads with their tails between them ---- */
@@ -42,7 +57,8 @@ export function stack(c, x, floor, wide, count, z, awake = 0, far = 0) {
     slab(c, x - w / 2, y, w, high - 5 * z, high / 2, far ? '#0d7467' : i % 2 ? g[1] : g[2]);
     if (far) continue;
     slab(c, x - w / 2 + 8 * z, y + 2.4 * z, w * 0.42, 3.6 * z, 2 * z, thin('#ffffff', 0.3));
-    for (let k = 0; k < 4; k++) disc(c, x + w * (0.12 + k * 0.09), y + 8 * z, 2.5 * z, lit > 0.15 ? '#fff6a8' : '#0b6b57');
+    for (let k = 0; k < 4; k++)
+      disc(c, x + w * (0.12 + k * 0.09), y + 8 * z, 2.5 * z, lit > 0.15 ? '#fff6a8' : '#0b6b57');
     if (lit > 0.02) slab(c, x - w / 2, y, w, high - 5 * z, high / 2, thin('#fff27a', lit * 0.45));
   }
   return floor - count * high;
@@ -50,7 +66,15 @@ export function stack(c, x, floor, wide, count, z, awake = 0, far = 0) {
 
 // the leaves on top that catch the light: a flower of pads on a stalk, turned to where the light is
 export function dish(c, x, y, z, turn, awake) {
-  line(c, [[x, y + 4 * z], [x, y - 22 * z]], 8 * z, K.green[0]);
+  line(
+    c,
+    [
+      [x, y + 4 * z],
+      [x, y - 22 * z],
+    ],
+    8 * z,
+    K.green[0],
+  );
   c.save();
   c.translate(x, y - 26 * z);
   c.rotate(turn);
@@ -112,7 +136,8 @@ export function belt(c, x0, x1, y, z, run) {
   slab(c, x0 - 20 * z, y, x1 - x0 + 40 * z, 8 * z, 4 * z, '#3d55a0');
   const gap = 46 * z,
     from = ((run % gap) + gap) % gap;
-  for (let x = x0 - gap + from; x < x1 + gap; x += gap) slab(c, x, y + 1.6 * z, 12 * z, 4.6 * z, 2.3 * z, '#7f9be2');
+  for (let x = x0 - gap + from; x < x1 + gap; x += gap)
+    slab(c, x, y + 1.6 * z, 12 * z, 4.6 * z, 2.3 * z, '#7f9be2');
   for (let x = x0 + 24 * z; x < x1; x += 58 * z) {
     disc(c, x, y + 16 * z, 8 * z, '#4562ad');
     c.save();
@@ -158,7 +183,16 @@ export function worker(c, x, y, z, i, time, { holds = null, glad = 0, flip = fal
   c.save();
   c.translate(x, y - hop);
   if (flip) c.scale(-1, 1);
-  for (const side of [-1, 1]) slab(c, side * r * 0.42 - r * 0.2 + Math.sin(walk + side) * r * 0.2, -r * 0.42, r * 0.44, r * 0.42, r * 0.2, dark);
+  for (const side of [-1, 1])
+    slab(
+      c,
+      side * r * 0.42 - r * 0.2 + Math.sin(walk + side) * r * 0.2,
+      -r * 0.42,
+      r * 0.44,
+      r * 0.42,
+      r * 0.2,
+      dark,
+    );
   shaded(c, 0, -r * 1.3, r, base, dark, null);
   eyes(c, r * 0.28, -r * 1.36, r * 0.13, r * 0.26, K.ink, time + i * 1.7);
   c.fillStyle = HATS[i % 4];
@@ -167,7 +201,16 @@ export function worker(c, x, y, z, i, time, { holds = null, glad = 0, flip = fal
   c.fill();
   slab(c, -r * 0.72, -r * 1.94, r * 1.6, r * 0.17, r * 0.08, HATS[i % 4]);
   if (holds) {
-    for (const side of [-1, 1]) line(c, [[side * r * 0.7, -r * 1.2], [side * r * 0.5, -r * 2.5]], r * 0.22, dark);
+    for (const side of [-1, 1])
+      line(
+        c,
+        [
+          [side * r * 0.7, -r * 1.2],
+          [side * r * 0.5, -r * 2.5],
+        ],
+        r * 0.22,
+        dark,
+      );
     holds(c, 0, -r * 3.05 + Math.sin(walk * 2) * 1.2 * z, r);
   }
   c.restore();

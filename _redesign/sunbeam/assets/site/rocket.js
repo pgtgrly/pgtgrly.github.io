@@ -14,7 +14,14 @@ export function rocket(c, { x, y, size, way = 0, time = 0, push = 1, glad = true
     [0.38, 0.09, '#ffb52e'],
     [0.22, 0.05, '#fff6c9'],
   ])
-    oval(c, -0.5 - long * 0.3 * push, 0.06, long * (0.55 + 0.1 * Math.sin(time * 38 + wide * 90)) * push, wide, colour);
+    oval(
+      c,
+      -0.5 - long * 0.3 * push,
+      0.06,
+      long * (0.55 + 0.1 * Math.sin(time * 38 + wide * 90)) * push,
+      wide,
+      colour,
+    );
   // fins, hull, nose
   c.fillStyle = '#b52c56';
   c.beginPath();

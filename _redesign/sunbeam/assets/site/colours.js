@@ -1,5 +1,17 @@
 // Every colour in the picture, by the place it belongs to. The words have theirs in site.css.
-export const HOT = ['#fffdf0', '#fff0b0', '#ffd45e', '#ffab36', '#ff7a2f', '#f04a3a', '#c92a4d', '#951d59', '#62165a', '#3c1050', '#260b3f']; // the Sun, from its middle outwards
+export const HOT = [
+  '#fffdf0',
+  '#fff0b0',
+  '#ffd45e',
+  '#ffab36',
+  '#ff7a2f',
+  '#f04a3a',
+  '#c92a4d',
+  '#951d59',
+  '#62165a',
+  '#3c1050',
+  '#260b3f',
+]; // the Sun, from its middle outwards
 
 export const PAGE = '#2b0b42'; // what is behind everything: --bg in site.css, and theme_color in look.yml
 
@@ -72,10 +84,19 @@ export const MIND = {
 
 // the garden, by day and by night
 export const LAND = {
-  sky: [['#2f8fe0', '#7fd0ef', '#ffe3a8'], ['#0f0b38', '#2a1766', '#6a2c8a']],
-  hills: [['#8fd0c0', '#5fbf8f', '#3fae62', '#2f9a52'], ['#2f2a78', '#27246a', '#1d2a63', '#173358']],
+  sky: [
+    ['#2f8fe0', '#7fd0ef', '#ffe3a8'],
+    ['#0f0b38', '#2a1766', '#6a2c8a'],
+  ],
+  hills: [
+    ['#8fd0c0', '#5fbf8f', '#3fae62', '#2f9a52'],
+    ['#2f2a78', '#27246a', '#1d2a63', '#173358'],
+  ],
   grass: ['#58c556', '#1f5a5c'],
-  leaf: [['#2f9a4a', '#4fc653', '#8fe46a'], ['#174f58', '#1f6f68', '#3c9a84']],
+  leaf: [
+    ['#2f9a4a', '#4fc653', '#8fe46a'],
+    ['#174f58', '#1f6f68', '#3c9a84'],
+  ],
   soil: ['#9a5a3f', '#7f4539', '#653438', '#4c2638', '#361b36'],
   potato: ['#f0bd6d', '#c98645', '#ffe0a0'],
 };

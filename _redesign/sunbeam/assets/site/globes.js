@@ -1,5 +1,20 @@
 // A small world with a talk on it: a stage on top, a screen, somebody waving at it, and everyone who came standing round the bend.
-import { TAU, between, bend, clamp, dice, disc, eyes, line, lump, oval, shaded, slab, soft, thin } from './draw.js';
+import {
+  TAU,
+  between,
+  bend,
+  clamp,
+  dice,
+  disc,
+  eyes,
+  line,
+  lump,
+  oval,
+  shaded,
+  slab,
+  soft,
+  thin,
+} from './draw.js';
 import { SPACE as K } from './colours.js';
 
 export function globe(c, x, y, r, i, time, cheer = 0) {
@@ -38,7 +53,16 @@ function face(c, x, y, r, i, spin, extra, dark) {
       const a = ((spin + (k / 6) * TAU) % TAU) - Math.PI,
         px = x + Math.sin(a) * r;
       if (Math.cos(a) < -0.1) continue;
-      soft(c, lump(px, y + between(k + i, -0.5, 0.6) * r, r * between(k * 3, 0.16, 0.33), k + i, { wild: 0.28, flat: 0.8 }).map(([u, v]) => [x + (u - x) * (0.55 + 0.45 * Math.cos(a)) + (px - x) * (0.45 - 0.45 * Math.cos(a)), v]));
+      soft(
+        c,
+        lump(px, y + between(k + i, -0.5, 0.6) * r, r * between(k * 3, 0.16, 0.33), k + i, {
+          wild: 0.28,
+          flat: 0.8,
+        }).map(([u, v]) => [
+          x + (u - x) * (0.55 + 0.45 * Math.cos(a)) + (px - x) * (0.45 - 0.45 * Math.cos(a)),
+          v,
+        ]),
+      );
       c.fill();
     }
   } else if (i % 3 === 2) {
@@ -48,7 +72,14 @@ function face(c, x, y, r, i, spin, extra, dark) {
       if (z < 0) continue;
       const w = r * between(k * 5, 0.07, 0.17);
       oval(c, x + Math.sin(a) * r, y + between(k * 7, -0.6, 0.8) * r, w * (0.35 + 0.65 * z), w, extra);
-      oval(c, x + Math.sin(a) * r + w * 0.14, y + between(k * 7, -0.6, 0.8) * r + w * 0.16, w * (0.35 + 0.65 * z) * 0.72, w * 0.72, thin(dark, 0.5));
+      oval(
+        c,
+        x + Math.sin(a) * r + w * 0.14,
+        y + between(k * 7, -0.6, 0.8) * r + w * 0.16,
+        w * (0.35 + 0.65 * z) * 0.72,
+        w * 0.72,
+        thin(dark, 0.5),
+      );
     }
   } else
     for (let k = 0; k < 4; k++) {
@@ -98,7 +129,15 @@ function under(c, x, y, r, i, time) {
       c.lineTo(0, -h - w * 0.6);
       c.lineTo(w * 0.7, -h);
       c.fill();
-      slab(c, -w * 0.2, -h * 0.75, w * 0.4, w * 0.4, r * 0.01, (time * 0.3 + k) % 3 > 1 ? '#ffd257' : '#5a37c9');
+      slab(
+        c,
+        -w * 0.2,
+        -h * 0.75,
+        w * 0.4,
+        w * 0.4,
+        r * 0.01,
+        (time * 0.3 + k) % 3 > 1 ? '#ffd257' : '#5a37c9',
+      );
     } else {
       slab(c, -r * 0.012, -r * 0.1, r * 0.024, r * 0.12, r * 0.01, '#6a2c55');
       disc(c, 0, -r * 0.13, r * 0.06, k % 2 ? '#38c9a0' : '#7bd65a');
@@ -117,12 +156,28 @@ function crowd(c, x, y, r, i, time, cheer) {
         along = ((k % (n / 2)) + 0.5 + row * 0.5) / (n / 2),
         a = -Math.PI / 2 + side * (0.46 + along * 1.06),
         h = r * between(k * 7 + i, 0.13, 0.19),
-        hop = cheer > 0 ? Math.abs(Math.sin(cheer * 9 + k)) * r * 0.13 * Math.min(1, cheer) : Math.max(0, Math.sin(time * 2.4 + k * 1.7 + i)) * r * 0.012,
+        hop =
+          cheer > 0
+            ? Math.abs(Math.sin(cheer * 9 + k)) * r * 0.13 * Math.min(1, cheer)
+            : Math.max(0, Math.sin(time * 2.4 + k * 1.7 + i)) * r * 0.012,
         colour = K.folk[(k * 7 + i + row) % K.folk.length];
       c.save();
-      c.translate(x + Math.cos(a) * (r * (0.985 + row * 0.03) + hop), y + Math.sin(a) * (r * (0.985 + row * 0.03) + hop));
+      c.translate(
+        x + Math.cos(a) * (r * (0.985 + row * 0.03) + hop),
+        y + Math.sin(a) * (r * (0.985 + row * 0.03) + hop),
+      );
       c.rotate(a + Math.PI / 2);
-      if (cheer > 0 || dice(k * 3 + Math.floor(time * 0.35 + dice(k))) > 0.86) for (const s of cheer > 0 ? [-1, 1] : [1]) line(c, [[s * h * 0.2, -h * 0.6], [s * h * 0.42, -h * 1.2]], h * 0.13, colour);
+      if (cheer > 0 || dice(k * 3 + Math.floor(time * 0.35 + dice(k))) > 0.86)
+        for (const s of cheer > 0 ? [-1, 1] : [1])
+          line(
+            c,
+            [
+              [s * h * 0.2, -h * 0.6],
+              [s * h * 0.42, -h * 1.2],
+            ],
+            h * 0.13,
+            colour,
+          );
       slab(c, -h * 0.29, -h, h * 0.58, h * 1.1, h * 0.29, colour);
       if (r > 34) eyes(c, -side * h * 0.07, -h * 0.7, h * 0.055, h * 0.12, '#3a1450', time + k);
       c.restore();
@@ -148,13 +203,32 @@ function stage(c, x, y, r, i, time, cheer) {
     slab(c, -r * 0.045, -r * 0.08, r * 0.09, r * 0.1, r * 0.03, '#2b176f');
     c.restore();
   }
-  for (const s of [-1, 1]) slab(c, x + s * w * 0.36 - r * 0.012, y - h * 1.1, r * 0.024, h * 1.1, r * 0.01, '#4a2391');
+  for (const s of [-1, 1])
+    slab(c, x + s * w * 0.36 - r * 0.012, y - h * 1.1, r * 0.024, h * 1.1, r * 0.01, '#4a2391');
   slab(c, x - w / 2, y - h * 1.42, w, h * 0.98, r * 0.05, '#4a2391');
-  slab(c, x - w / 2 + r * 0.03, y - h * 1.42 + r * 0.03, w - r * 0.06, h * 0.98 - r * 0.06, r * 0.03, '#eafcff');
+  slab(
+    c,
+    x - w / 2 + r * 0.03,
+    y - h * 1.42 + r * 0.03,
+    w - r * 0.06,
+    h * 0.98 - r * 0.06,
+    r * 0.03,
+    '#eafcff',
+  );
   // what is on the screen
   const page = Math.floor(time * 0.28 + i) % 3,
     [lx, ly, lw] = [x - w * 0.36, y - h * 1.24, w * 0.72];
-  if (page === 0) for (let k = 0; k < 5; k++) slab(c, lx + k * lw * 0.21, ly + h * (0.6 - 0.12 * (k + 1)), lw * 0.13, h * 0.12 * (k + 1), r * 0.01, ['#ff7aa2', '#ffb52e', '#38c9b0', '#5f8bff', '#8f6bff'][k]);
+  if (page === 0)
+    for (let k = 0; k < 5; k++)
+      slab(
+        c,
+        lx + k * lw * 0.21,
+        ly + h * (0.6 - 0.12 * (k + 1)),
+        lw * 0.13,
+        h * 0.12 * (k + 1),
+        r * 0.01,
+        ['#ff7aa2', '#ffb52e', '#38c9b0', '#5f8bff', '#8f6bff'][k],
+      );
   else if (page === 1) {
     disc(c, x, ly + h * 0.28, h * 0.29, '#5f8bff');
     c.fillStyle = '#ffd257';
@@ -162,17 +236,42 @@ function stage(c, x, y, r, i, time, cheer) {
     c.moveTo(x, ly + h * 0.28);
     c.arc(x, ly + h * 0.28, h * 0.29, -1.57, 0.5);
     c.fill();
-  } else for (let k = 0; k < 4; k++) slab(c, lx + (k % 2) * lw * 0.12, ly + k * h * 0.16, lw * between(k + i, 0.4, 0.8), h * 0.07, r * 0.02, k % 2 ? '#38c9b0' : '#8f6bff');
+  } else
+    for (let k = 0; k < 4; k++)
+      slab(
+        c,
+        lx + (k % 2) * lw * 0.12,
+        ly + k * h * 0.16,
+        lw * between(k + i, 0.4, 0.8),
+        h * 0.07,
+        r * 0.02,
+        k % 2 ? '#38c9b0' : '#8f6bff',
+      );
   // whoever is up there
   const px = x + w * 0.44,
     wave = Math.sin(time * 5 + i) * 0.4;
   slab(c, x - w * 0.8, y - r * 0.045, w * 1.6, r * 0.1, r * 0.04, '#ffcf8a');
   slab(c, x - w * 0.8, y + r * 0.015, w * 1.6, r * 0.05, r * 0.03, '#d9824f');
   const hop = cheer > 0 ? Math.abs(Math.sin(cheer * 7)) * r * 0.06 : 0;
-  line(c, [[px, y - r * 0.2 - hop], [px - r * 0.13, y - r * (0.3 + wave * 0.12) - hop]], r * 0.035, '#ff8a34');
+  line(
+    c,
+    [
+      [px, y - r * 0.2 - hop],
+      [px - r * 0.13, y - r * (0.3 + wave * 0.12) - hop],
+    ],
+    r * 0.035,
+    '#ff8a34',
+  );
   slab(c, px - r * 0.055, y - r * 0.24 - hop, r * 0.11, r * 0.2, r * 0.05, '#ff8a34');
   disc(c, px, y - r * 0.29 - hop, r * 0.075, '#fff0cf');
-  bend(c, [px - r * 0.06, y - r * 0.32 - hop], [px, y - r * 0.41 - hop], [px + r * 0.065, y - r * 0.3 - hop], r * 0.045, '#4a1b46');
+  bend(
+    c,
+    [px - r * 0.06, y - r * 0.32 - hop],
+    [px, y - r * 0.41 - hop],
+    [px + r * 0.065, y - r * 0.3 - hop],
+    r * 0.045,
+    '#4a1b46',
+  );
   eyes(c, px - r * 0.02, y - r * 0.285 - hop, r * 0.012, r * 0.025, '#3a1450', time + i);
 }
 

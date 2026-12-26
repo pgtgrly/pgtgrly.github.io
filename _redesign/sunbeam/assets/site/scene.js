@@ -14,7 +14,13 @@ const REWIND = 4600; // milliseconds from the edge of everything back to the Sun
 const noise = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what }));
 
 await loaded; // the crates have letters on them
-const places = { sun: new Sun(), space: new Space(), leaf: new Leaf(apps.app, tiles), mind: new Mind(), edge: new Edge() },
+const places = {
+    sun: new Sun(),
+    space: new Space(),
+    leaf: new Leaf(apps.app, tiles),
+    mind: new Mind(),
+    edge: new Edge(),
+  },
   world = stage({ places, ways: WAYS });
 
 /* ---- the works ---- */

@@ -6,7 +6,21 @@
 import { TAU, bend, disc, line, oval, slab, thin } from './draw.js';
 import { FETCH as K } from './colours.js';
 
-export function fetch(c, { x, y, size, pose = 'stand', time = 0, turn = 0, flip = false, glad = false, glass = false, boots = false }) {
+export function fetch(
+  c,
+  {
+    x,
+    y,
+    size,
+    pose = 'stand',
+    time = 0,
+    turn = 0,
+    flip = false,
+    glad = false,
+    glass = false,
+    boots = false,
+  },
+) {
   c.save();
   c.translate(x, y);
   c.rotate(turn);
@@ -23,7 +37,14 @@ export function fetch(c, { x, y, size, pose = 'stand', time = 0, turn = 0, flip 
     tail(c, -0.27, -0.06, time, glad || pose !== 'stand');
     for (const far of [true, false]) {
       const shift = far ? 0.05 : 0,
-        swing = (k) => (pose === 'run' ? Math.sin(run + k + (far ? 0.7 : 0)) * 0.85 : pose === 'leap' ? (k ? 0.95 : -1.05) : 0);
+        swing = (k) =>
+          pose === 'run'
+            ? Math.sin(run + k + (far ? 0.7 : 0)) * 0.85
+            : pose === 'leap'
+              ? k
+                ? 0.95
+                : -1.05
+              : 0;
       leg(c, -0.19 + shift, 0.08, swing(0), far, boots);
       leg(c, 0.15 + shift, 0.08, swing(Math.PI), far, boots);
       if (far) trunk(c);
@@ -71,8 +92,24 @@ function head(c, x, y, time, glad, glass, turn = 0) {
   c.translate(x, y);
   c.rotate(turn);
   // neck and collar
-  line(c, [[-0.07, 0.17], [-0.02, 0.05]], 0.15, K.coat);
-  line(c, [[-0.12, 0.09], [0.05, 0.135]], 0.045, K.collar);
+  line(
+    c,
+    [
+      [-0.07, 0.17],
+      [-0.02, 0.05],
+    ],
+    0.15,
+    K.coat,
+  );
+  line(
+    c,
+    [
+      [-0.12, 0.09],
+      [0.05, 0.135],
+    ],
+    0.045,
+    K.collar,
+  );
   disc(c, 0.05, 0.165, 0.026, '#ffe08a');
   face(c, time, glad);
   if (glass) bubble(c, 0.045, -0.035, 0.3);

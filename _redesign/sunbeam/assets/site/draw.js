@@ -33,11 +33,6 @@ export function down(c, y0, y1, ...colours) {
   colours.forEach((k, i) => g.addColorStop(i / (colours.length - 1), k));
   return g;
 }
-export function across(c, x0, x1, ...colours) {
-  const g = c.createLinearGradient(x0, 0, x1, 0);
-  colours.forEach((k, i) => g.addColorStop(i / (colours.length - 1), k));
-  return g;
-}
 export function round(c, x, y, r0, r1, ...colours) {
   const g = c.createRadialGradient(x, y, r0, x, y, r1);
   colours.forEach((k, i) => g.addColorStop(i / (colours.length - 1), k));
@@ -96,7 +91,10 @@ export function bend(c, [ax, ay], [mx, my], [bx, by], width, colour) {
 // a smooth closed shape through points
 export function soft(c, points) {
   const n = points.length,
-    half = (i) => [(points[i % n][0] + points[(i + 1) % n][0]) / 2, (points[i % n][1] + points[(i + 1) % n][1]) / 2];
+    half = (i) => [
+      (points[i % n][0] + points[(i + 1) % n][0]) / 2,
+      (points[i % n][1] + points[(i + 1) % n][1]) / 2,
+    ];
   c.beginPath();
   c.moveTo(...half(n - 1));
   for (let i = 0; i < n; i++) c.quadraticCurveTo(...points[i], ...half(i));
@@ -123,7 +121,16 @@ export function shaded(c, x, y, r, base, dark, bright, { from = -0.75, lit = 1 }
   c.rect(x - r * 2, y - r * 2, r * 4, r * 4);
   c.arc(x + Math.cos(from) * -r * 0.34, y + Math.sin(from) * r * 0.34, r * 1.02, 0, TAU, true);
   c.fill('evenodd');
-  if (bright) oval(c, x - Math.cos(from) * r * 0.45, y + Math.sin(from) * r * 0.62, r * 0.3 * lit, r * 0.17 * lit, bright, -0.6);
+  if (bright)
+    oval(
+      c,
+      x - Math.cos(from) * r * 0.45,
+      y + Math.sin(from) * r * 0.62,
+      r * 0.3 * lit,
+      r * 0.17 * lit,
+      bright,
+      -0.6,
+    );
   c.restore();
 }
 
@@ -148,7 +155,7 @@ export function twinkle(c, x, y, r, colour) {
 }
 // two eyes that shut now and then
 export function eyes(c, x, y, r, gap, colour, time = 0, { look = [0, 0], shut = false } = {}) {
-  const blink = shut || (time % 4.3) > 4.16;
+  const blink = shut || time % 4.3 > 4.16;
   for (const side of [-1, 1]) {
     const ex = x + side * gap + look[0] * r * 0.6,
       ey = y + look[1] * r * 0.6;
@@ -172,4 +179,3 @@ export function stamp(key, size, sharp, paint) {
   }
   return stamps.get(full);
 }
-export const forget = () => stamps.clear();

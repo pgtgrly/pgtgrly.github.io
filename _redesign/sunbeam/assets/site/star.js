@@ -15,7 +15,14 @@ const LAYERS = [
 // `r` is its size on the screen, `inside` how much of the inside can be seen
 export function star(c, x, y, r, time, inside = 1) {
   // light around it, in steps
-  for (let i = 5; i > 0; i--) disc(c, x, y, r * (1 + i * 0.13 + 0.012 * Math.sin(time * 1.3 + i)), thin(['#ff9d3c', '#ff7a3c', '#f0506a', '#b03a8a', '#7a36a8'][i - 1], 0.2));
+  for (let i = 5; i > 0; i--)
+    disc(
+      c,
+      x,
+      y,
+      r * (1 + i * 0.13 + 0.012 * Math.sin(time * 1.3 + i)),
+      thin(['#ff9d3c', '#ff7a3c', '#f0506a', '#b03a8a', '#7a36a8'][i - 1], 0.2),
+    );
   arches(c, x, y, r, time);
   LAYERS.forEach(([k, colour], i) => {
     if (i > 1 && inside <= 0) return;

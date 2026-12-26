@@ -12,7 +12,24 @@ const REST = [
   [0.27, -0.13],
 ];
 
-export function botch(c, { x, y, size, time = 0, look = [0, 0], mood = 'calm', hands = REST, legs = 'stand', turn = 0, wears, behind, before, flip = false }) {
+export function botch(
+  c,
+  {
+    x,
+    y,
+    size,
+    time = 0,
+    look = [0, 0],
+    mood = 'calm',
+    hands = REST,
+    legs = 'stand',
+    turn = 0,
+    wears,
+    behind,
+    before,
+    flip = false,
+  },
+) {
   c.save();
   c.translate(x, y);
   c.rotate(turn);
@@ -34,7 +51,15 @@ export function botch(c, { x, y, size, time = 0, look = [0, 0], mood = 'calm', h
 function limbs(c, legs, hip) {
   for (const side of [-1, 1]) {
     if (legs === 'stand') {
-      line(c, [[side * 0.075, hip], [side * 0.085, -0.04]], 0.07, K.joint);
+      line(
+        c,
+        [
+          [side * 0.075, hip],
+          [side * 0.085, -0.04],
+        ],
+        0.07,
+        K.joint,
+      );
       slab(c, side * 0.09 - 0.07, -0.055, 0.14, 0.055, 0.03, K.foot);
     } else if (legs === 'sit') {
       bend(c, [side * 0.07, hip], [side * 0.2, hip - 0.05], [side * 0.23, 0.06], 0.07, K.joint);
@@ -158,5 +183,13 @@ export const shades = (c, y) => {
   }
   slab(c, -0.24, y - 0.078, 0.48, 0.026, 0.01, '#0c0824');
   for (const side of [-1, 1])
-    line(c, [[side * 0.1 - 0.04, y + 0.012], [side * 0.1 - 0.005, y - 0.03]], 0.014, '#ff8f5a');
+    line(
+      c,
+      [
+        [side * 0.1 - 0.04, y + 0.012],
+        [side * 0.1 - 0.005, y - 0.03],
+      ],
+      0.014,
+      '#ff8f5a',
+    );
 };

@@ -1,6 +1,25 @@
 // A garden on Earth, cut open so that the ground shows. One picture, seen from far, from near, by day and at night:
 // a leaf that the light lands on, a potato it is kept in, and a window where somebody is up late.
-import { TAU, bend, between, blend, clamp, dice, disc, down, eyes, glow, line, lump, oval, shaded, slab, soft, thin, twinkle } from './draw.js';
+import {
+  TAU,
+  bend,
+  between,
+  blend,
+  clamp,
+  dice,
+  disc,
+  down,
+  eyes,
+  glow,
+  line,
+  lump,
+  oval,
+  shaded,
+  slab,
+  soft,
+  thin,
+  twinkle,
+} from './draw.js';
 import { LAND as K } from './colours.js';
 import { room } from './room.js';
 
@@ -34,13 +53,14 @@ function above(c, { x0, x1, y0 }, n, time, z) {
   const sky = K.sky[0].map((k, i) => blend(k, K.sky[1][i], n));
   c.fillStyle = down(c, -620, 0, ...sky);
   c.fillRect(x0 - 5, y0 - 5, x1 - x0 + 10, 5 - y0 + 5);
-  if (n > 0.2) for (let i = 0; i < 90; i++) {
-    const x = between(i * 3, -1300, 1300),
-      y = between(i * 7, -900, -190),
-      on = n * (0.4 + 0.6 * Math.abs(Math.sin(time * between(i, 0.4, 1.6) + i)));
-    if (i % 11 === 0) twinkle(c, x, y, 7, thin('#fff3d0', on));
-    else disc(c, x, y, between(i, 0.8, 2), thin('#fff3d0', on));
-  }
+  if (n > 0.2)
+    for (let i = 0; i < 90; i++) {
+      const x = between(i * 3, -1300, 1300),
+        y = between(i * 7, -900, -190),
+        on = n * (0.4 + 0.6 * Math.abs(Math.sin(time * between(i, 0.4, 1.6) + i)));
+      if (i % 11 === 0) twinkle(c, x, y, 7, thin('#fff3d0', on));
+      else disc(c, x, y, between(i, 0.8, 2), thin('#fff3d0', on));
+    }
   // the Sun, where the light came from, and later the Moon
   const sx = -360,
     sy = -430 + n * 520;
@@ -52,7 +72,7 @@ function above(c, { x0, x1, y0 }, n, time, z) {
   if (n > 0.05) shaded(c, -300, -120 - n * 330, 46, '#fff3d6', '#d9c1d6', null);
   const cloud = blend('#ffffff', '#4a3a96', n);
   for (let i = 0; i < 9; i++) {
-    const x = (((between(i * 5, 0, 2800) + time * between(i, 5, 11)) % 2800) + 2800) % 2800 - 1400,
+    const x = ((((between(i * 5, 0, 2800) + time * between(i, 5, 11)) % 2800) + 2800) % 2800) - 1400,
       y = between(i * 9, -560, -240),
       w = between(i * 3, 60, 120);
     c.fillStyle = thin(cloud, 0.88);
@@ -64,31 +84,63 @@ function above(c, { x0, x1, y0 }, n, time, z) {
   }
   const tone = (i) => blend(K.hills[0][i], K.hills[1][i], n);
   for (let i = 0; i < 4; i++) {
-    const at = (x) => -176 + i * 44 + Math.sin(x * (0.0031 + i * 0.0009) + i * 2.2) * (48 - i * 8) + Math.sin(x * 0.009 + i) * 9;
+    const at = (x) =>
+      -176 +
+      i * 44 +
+      Math.sin(x * (0.0031 + i * 0.0009) + i * 2.2) * (48 - i * 8) +
+      Math.sin(x * 0.009 + i) * 9;
     c.fillStyle = tone(i);
     c.beginPath();
     c.moveTo(x0 - 10, 10);
     for (let x = x0 - 10; x < x1 + 30; x += Math.max(6, 20 / Math.max(1, z * 0.5))) c.lineTo(x, at(x));
     c.lineTo(x1 + 30, 10);
     c.fill();
-    if (i === 1) for (let k = 0; k < 5; k++) mill(c, -900 + k * 420 + dice(k) * 80, at(-900 + k * 420 + dice(k) * 80), n, time + k * 2, k);
-    if (i >= 1) for (let k = 0; k < 26; k++) {
-      const x = between(k * 7 + i * 40, -1300, 1300),
-        r = between(k + i, 9, 17) * (0.6 + i * 0.22),
-        y = at(x);
-      slab(c, x - r * 0.1, y - r * 0.6, r * 0.2, r, 1, blend('#7a4a44', '#1a1748', n));
-      disc(c, x, y - r * 1.2, r, blend(['#2f9a5a', '#3fae62', '#57c25f'][k % 3], '#1c3a66', n));
-      disc(c, x - r * 0.25, y - r * 1.45, r * 0.5, thin('#ffffff', 0.16 * (1 - n * 0.6)));
-    }
-    if (i === 2) for (let k = 0; k < 7; k++) cottage(c, -1000 + k * 300 + dice(k * 3) * 120, at(-1000 + k * 300 + dice(k * 3) * 120) + 3, n, k, time);
+    if (i === 1)
+      for (let k = 0; k < 5; k++)
+        mill(c, -900 + k * 420 + dice(k) * 80, at(-900 + k * 420 + dice(k) * 80), n, time + k * 2, k);
+    if (i >= 1)
+      for (let k = 0; k < 26; k++) {
+        const x = between(k * 7 + i * 40, -1300, 1300),
+          r = between(k + i, 9, 17) * (0.6 + i * 0.22),
+          y = at(x);
+        slab(c, x - r * 0.1, y - r * 0.6, r * 0.2, r, 1, blend('#7a4a44', '#1a1748', n));
+        disc(c, x, y - r * 1.2, r, blend(['#2f9a5a', '#3fae62', '#57c25f'][k % 3], '#1c3a66', n));
+        disc(c, x - r * 0.25, y - r * 1.45, r * 0.5, thin('#ffffff', 0.16 * (1 - n * 0.6)));
+      }
+    if (i === 2)
+      for (let k = 0; k < 7; k++)
+        cottage(
+          c,
+          -1000 + k * 300 + dice(k * 3) * 120,
+          at(-1000 + k * 300 + dice(k * 3) * 120) + 3,
+          n,
+          k,
+          time,
+        );
   }
 }
 function mill(c, x, y, n, time, k) {
   const white = blend('#ffffff', '#8f86d8', n);
-  line(c, [[x, y + 4], [x, y - 86]], 4, white);
+  line(
+    c,
+    [
+      [x, y + 4],
+      [x, y - 86],
+    ],
+    4,
+    white,
+  );
   for (let i = 0; i < 3; i++) {
     const a = time * 0.9 + (i / 3) * TAU + k;
-    line(c, [[x, y - 86], [x + Math.cos(a) * 36, y - 86 + Math.sin(a) * 36]], 4.4, white);
+    line(
+      c,
+      [
+        [x, y - 86],
+        [x + Math.cos(a) * 36, y - 86 + Math.sin(a) * 36],
+      ],
+      4.4,
+      white,
+    );
   }
   disc(c, x, y - 86, 4.6, white);
 }
@@ -114,7 +166,13 @@ function house(c, n, time, s, z) {
   // smoke
   for (let i = 0; i < 6; i++) {
     const k = (time * 0.13 + i / 6) % 1;
-    disc(c, px + 78 + Math.sin(k * 7 + i) * 9 + k * 30, -318 - k * 120, 8 + k * 17, thin(blend('#ffffff', '#8f86d8', n), 0.55 * (1 - k)));
+    disc(
+      c,
+      px + 78 + Math.sin(k * 7 + i) * 9 + k * 30,
+      -318 - k * 120,
+      8 + k * 17,
+      thin(blend('#ffffff', '#8f86d8', n), 0.55 * (1 - k)),
+    );
   }
   slab(c, px + 62, -318, 30, 80, 4, blend('#d9824f', '#5a2a78', n));
   slab(c, px + 57, -322, 40, 11, 4, blend('#b5613f', '#481f66', n));
@@ -140,12 +198,29 @@ function house(c, n, time, s, z) {
   slab(c, px + 66, -78, 44, 80, 6, blend('#2f8f9a', '#1f4f78', n));
   disc(c, px + 101, -36, 3, '#ffd257');
   slab(c, px - 108, -78, 40, 34, 5, blend('#7fc4ea', '#2a1f66', n));
-  line(c, [[px - 88, -78], [px - 88, -44]], 3, wall);
-  if (n > 0.3) glow(c, px, py, 60, '#ffd98a', { steps: 4, strength: 0.09 * n * clamp((5 - z) / 3), far: 2.6 });
+  line(
+    c,
+    [
+      [px - 88, -78],
+      [px - 88, -44],
+    ],
+    3,
+    wall,
+  );
+  if (n > 0.3)
+    glow(c, px, py, 60, '#ffd98a', { steps: 4, strength: 0.09 * n * clamp((5 - z) / 3), far: 2.6 });
   window_(c, n, time, s, z);
   bicycle(c, px + 172, -2, n);
   // a box for letters
-  line(c, [[px - 176, 0], [px - 176, -38]], 5, '#7a4a44');
+  line(
+    c,
+    [
+      [px - 176, 0],
+      [px - 176, -38],
+    ],
+    5,
+    '#7a4a44',
+  );
   slab(c, px - 196, -58, 38, 22, 8, blend('#ff9a4d', '#8a4a78', n));
 }
 function window_(c, n, time, s, z) {
@@ -162,14 +237,30 @@ function window_(c, n, time, s, z) {
   if (z < 7) {
     const fade = clamp((7 - z) / 3);
     c.globalAlpha = fade;
-    line(c, [[px, py - h / 2], [px, py + h / 2]], 4, blend('#d9824f', '#7a3f8a', n));
+    line(
+      c,
+      [
+        [px, py - h / 2],
+        [px, py + h / 2],
+      ],
+      4,
+      blend('#d9824f', '#7a3f8a', n),
+    );
     c.globalAlpha = 1;
   }
   slab(c, px - w / 2 - 14, py + h / 2 + 6, w + 28, 9, 4, blend('#b5613f', '#5a2a78', n));
   c.globalAlpha = clamp((14 - z) / 6);
   for (let i = 0; i < 7; i++) {
     const x = px - w / 2 + 2 + i * 14.6;
-    line(c, [[x, py + h / 2 + 7], [x + Math.sin(i * 2) * 2, py + h / 2 - 3]], 2.4, blend('#3fae62', '#1f6f68', n));
+    line(
+      c,
+      [
+        [x, py + h / 2 + 7],
+        [x + Math.sin(i * 2) * 2, py + h / 2 - 3],
+      ],
+      2.4,
+      blend('#3fae62', '#1f6f68', n),
+    );
     disc(c, x + Math.sin(i * 2) * 2, py + h / 2 - 5, 4, ['#ff7aa2', '#ffd257', '#ffffff'][i % 3]);
   }
   c.globalAlpha = 1;
@@ -183,18 +274,74 @@ function bicycle(c, x, y, n) {
     c.arc(x + k, y - 15, 15, 0, TAU);
     c.stroke();
   }
-  line(c, [[x - 24, y - 15], [x - 8, y - 38], [x + 16, y - 38], [x + 24, y - 15]], 3.4, '#ff5c66');
-  line(c, [[x - 8, y - 38], [x + 1, y - 14], [x + 16, y - 38]], 3.4, '#ff5c66');
-  line(c, [[x - 24, y - 15], [x + 1, y - 14]], 3.4, '#ff5c66');
-  line(c, [[x + 16, y - 38], [x + 14, y - 47], [x + 22, y - 49]], 3.4, ink);
-  line(c, [[x - 14, y - 42], [x - 3, y - 42]], 5, ink);
+  line(
+    c,
+    [
+      [x - 24, y - 15],
+      [x - 8, y - 38],
+      [x + 16, y - 38],
+      [x + 24, y - 15],
+    ],
+    3.4,
+    '#ff5c66',
+  );
+  line(
+    c,
+    [
+      [x - 8, y - 38],
+      [x + 1, y - 14],
+      [x + 16, y - 38],
+    ],
+    3.4,
+    '#ff5c66',
+  );
+  line(
+    c,
+    [
+      [x - 24, y - 15],
+      [x + 1, y - 14],
+    ],
+    3.4,
+    '#ff5c66',
+  );
+  line(
+    c,
+    [
+      [x + 16, y - 38],
+      [x + 14, y - 47],
+      [x + 22, y - 49],
+    ],
+    3.4,
+    ink,
+  );
+  line(
+    c,
+    [
+      [x - 14, y - 42],
+      [x - 3, y - 42],
+    ],
+    5,
+    ink,
+  );
 }
 
 /* ---- a potato plant ---- */
 function plant(c, x, i, n, time, main = false) {
   const [dark, mid, bright] = K.leaf[0].map((k, j) => blend(k, K.leaf[1][j], n)),
     sway = Math.sin(time * 0.9 + i) * 3;
-  const stems = main ? [[-62, -104], [-22, -118], [28, -150], [70, -96], [6, -178]] : [[-44, -72], [-4, -110], [42, -80]];
+  const stems = main
+    ? [
+        [-62, -104],
+        [-22, -118],
+        [28, -150],
+        [70, -96],
+        [6, -178],
+      ]
+    : [
+        [-44, -72],
+        [-4, -110],
+        [42, -80],
+      ];
   for (const [j, [tx, ty]] of stems.entries()) {
     const top = [x + tx + sway * (-ty / 120), ty],
       mid_ = [x + tx * 0.25, ty * 0.6];
@@ -204,14 +351,23 @@ function plant(c, x, i, n, time, main = false) {
         px = (1 - f) ** 2 * x + 2 * f * (1 - f) * mid_[0] + f * f * top[0],
         py = (1 - f) ** 2 * 2 + 2 * f * (1 - f) * mid_[1] + f * f * top[1],
         way = Math.atan2(top[1] - mid_[1], top[0] - mid_[0]) + (k === 6 ? 0 : k % 2 ? 0.95 : -0.95);
-      blade(c, px, py, way, main ? between(k + j * 7, 30, 40) : between(k + j * 7, 21, 29), k % 3 === 0 ? bright : k % 3 === 1 ? mid : dark, thin(dark, 0.75));
+      blade(
+        c,
+        px,
+        py,
+        way,
+        main ? between(k + j * 7, 30, 40) : between(k + j * 7, 21, 29),
+        k % 3 === 0 ? bright : k % 3 === 1 ? mid : dark,
+        thin(dark, 0.75),
+      );
     }
-    if (j % 2 === (main ? 1 : 0)) flower(c, top[0] + (main ? 10 : 4), top[1] - (main ? 14 : 9), main ? 11 : 8);
+    if (j % 2 === (main ? 1 : 0))
+      flower(c, top[0] + (main ? 10 : 4), top[1] - (main ? 14 : 9), main ? 11 : 8);
   }
   // the one leaf that the light lands on, in front of all others
   if (main) blade(c, LEAFLET[0] + 34, LEAFLET[1] + 18, -2.66, 78, bright, thin(dark, 0.8));
 }
-export function blade(c, x, y, way, long, colour, vein) {
+function blade(c, x, y, way, long, colour, vein) {
   c.save();
   c.translate(x, y);
   c.rotate(way);
@@ -228,10 +384,11 @@ export function blade(c, x, y, way, long, colour, vein) {
   c.beginPath();
   c.moveTo(0, 0);
   c.lineTo(long * 0.9, 0);
-  for (const k of [0.25, 0.45, 0.65]) for (const d of [-1, 1]) {
-    c.moveTo(long * k, 0);
-    c.lineTo(long * (k + 0.15), d * w * (0.72 - k * 0.35));
-  }
+  for (const k of [0.25, 0.45, 0.65])
+    for (const d of [-1, 1]) {
+      c.moveTo(long * k, 0);
+      c.lineTo(long * (k + 0.15), d * w * (0.72 - k * 0.35));
+    }
   c.stroke();
   c.restore();
 }
@@ -252,7 +409,8 @@ function ground(c, { x0, x1, y1 }, n) {
     c.fillStyle = colour;
     c.beginPath();
     c.moveTo(x0 - 10, deep);
-    for (let x = x0 - 10; x < x1 + 30; x += 24) c.lineTo(x, i ? y + Math.sin(x * 0.011 + i * 3) * 13 + Math.sin(x * 0.027 + i) * 6 : 4);
+    for (let x = x0 - 10; x < x1 + 30; x += 24)
+      c.lineTo(x, i ? y + Math.sin(x * 0.011 + i * 3) * 13 + Math.sin(x * 0.027 + i) * 6 : 4);
     c.lineTo(x1 + 30, deep);
     c.fill();
   });
@@ -278,9 +436,25 @@ function under(c, { x0, x1, y1 }, time) {
     for (let i = 0; i < 6; i++) {
       const a = 0.45 + (i / 5) * 2.25,
         long = between(i + k * 9, 70, 145);
-      bend(c, [px, 4], [px + Math.cos(a) * long * 0.7, 30 + long * 0.35], [px + Math.cos(a) * long, 20 + Math.sin(a) * long], 3.2, '#d9b08a');
+      bend(
+        c,
+        [px, 4],
+        [px + Math.cos(a) * long * 0.7, 30 + long * 0.35],
+        [px + Math.cos(a) * long, 20 + Math.sin(a) * long],
+        3.2,
+        '#d9b08a',
+      );
     }
-    if (px !== -150) for (let i = 0; i < 3; i++) potato(c, px + (i - 1) * 46 + dice(k + i) * 14, 92 + dice(k * 3 + i) * 52, 0.62 + dice(k + i * 5) * 0.2, time, k * 4 + i + 1);
+    if (px !== -150)
+      for (let i = 0; i < 3; i++)
+        potato(
+          c,
+          px + (i - 1) * 46 + dice(k + i) * 14,
+          92 + dice(k * 3 + i) * 52,
+          0.62 + dice(k + i * 5) * 0.2,
+          time,
+          k * 4 + i + 1,
+        );
   }
   potato(c, -236, 122, 0.8, time, 31);
   potato(c, -66, 118, 0.72, time, 32);
@@ -303,7 +477,12 @@ function under(c, { x0, x1, y1 }, time) {
 function worm(c, x, y, time, d) {
   const n = 15,
     at = (i) => [x + d * (i * 6.4 + Math.sin(time * 1.6) * 5), y + Math.sin(i * 0.75 + time * 2.6) * 7];
-  line(c, Array.from({ length: n }, (_, i) => at(i)), 13, '#ff8f9a');
+  line(
+    c,
+    Array.from({ length: n }, (_, i) => at(i)),
+    13,
+    '#ff8f9a',
+  );
   line(c, [at(5), at(6), at(7)], 13, '#e9687f');
   const [hx, hy] = at(n - 1);
   eyes(c, hx, hy - 2, 1.7, 2.8, '#4a1b46', time);
@@ -312,7 +491,15 @@ function ants(c, time) {
   c.strokeStyle = '#4c2638';
   c.lineWidth = 15;
   c.lineCap = c.lineJoin = 'round';
-  const way = [[300, 6], [286, 60], [330, 104], [300, 156], [362, 190], [330, 246], [390, 286]];
+  const way = [
+    [300, 6],
+    [286, 60],
+    [330, 104],
+    [300, 156],
+    [362, 190],
+    [330, 246],
+    [390, 286],
+  ];
   c.beginPath();
   way.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...p));
   c.moveTo(362, 190);
@@ -335,9 +522,19 @@ function spiral(c, x, y, r) {
   c.strokeStyle = '#8f6a74';
   c.lineWidth = 5;
   c.beginPath();
-  for (let i = 0; i < 70; i++) c.lineTo(x + Math.cos(i * 0.26) * (4 + i * 0.5), y + Math.sin(i * 0.26) * (4 + i * 0.5));
+  for (let i = 0; i < 70; i++)
+    c.lineTo(x + Math.cos(i * 0.26) * (4 + i * 0.5), y + Math.sin(i * 0.26) * (4 + i * 0.5));
   c.stroke();
-  for (let i = 0; i < 16; i++) line(c, [[x + Math.cos(i * 0.39) * r * 0.78, y + Math.sin(i * 0.39) * r * 0.78], [x + Math.cos(i * 0.39) * r * 0.94, y + Math.sin(i * 0.39) * r * 0.94]], 3, '#8f6a74');
+  for (let i = 0; i < 16; i++)
+    line(
+      c,
+      [
+        [x + Math.cos(i * 0.39) * r * 0.78, y + Math.sin(i * 0.39) * r * 0.78],
+        [x + Math.cos(i * 0.39) * r * 0.94, y + Math.sin(i * 0.39) * r * 0.94],
+      ],
+      3,
+      '#8f6a74',
+    );
 }
 // `lit` is how much of the light is in it
 export function potato(c, x, y, k, time, i = 0, lit = 0) {
@@ -348,7 +545,8 @@ export function potato(c, x, y, k, time, i = 0, lit = 0) {
   c.translate(x, y);
   c.scale(k, k);
   c.rotate(turn);
-  if (lit > 0) glow(c, 0, 0, 44, '#ffd24a', { steps: 4, strength: 0.15 * lit, far: 2.3 + 0.1 * Math.sin(time * 4) });
+  if (lit > 0)
+    glow(c, 0, 0, 44, '#ffd24a', { steps: 4, strength: 0.15 * lit, far: 2.3 + 0.1 * Math.sin(time * 4) });
   c.fillStyle = dark;
   soft(c, shape);
   c.fill();
@@ -356,10 +554,19 @@ export function potato(c, x, y, k, time, i = 0, lit = 0) {
   soft(c, shape);
   c.clip();
   c.fillStyle = blend(base, '#ffe08a', lit * 0.6);
-  soft(c, shape.map(([a, b]) => [a * 0.98 - 6, b * 0.96 - 6]));
+  soft(
+    c,
+    shape.map(([a, b]) => [a * 0.98 - 6, b * 0.96 - 6]),
+  );
   c.fill();
   oval(c, -22, -16, 12, 6, bright, -0.5);
-  for (const [a, b] of [[26, 8], [-6, 20], [14, -20], [-32, 8]]) oval(c, a, b, 4, 2, dark, 0.3);
+  for (const [a, b] of [
+    [26, 8],
+    [-6, 20],
+    [14, -20],
+    [-32, 8],
+  ])
+    oval(c, a, b, 4, 2, dark, 0.3);
   c.restore();
   if (i % 3 === 0) {
     eyes(c, 2, -2, i ? 3 : 4, i ? 7 : 9.5, '#5a2a2a', time + i);
