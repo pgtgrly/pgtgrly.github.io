@@ -69,7 +69,7 @@ function layout() {
     li.style.left = x + 'px';
     li.style.top = y + 'px';
     li.style.width = q * s[3] * 1.62 + 'px';
-    li.style.setProperty('--k', clamp((q * s[3] * 1.62) / 13.5, 13.5, 23) + 'px');
+    li.style.setProperty('--size', clamp((q * s[3] * 1.62) / 13.5, 13.5, 23) + 'px');
     li.style.setProperty('--r', [-3, 2, -1.5, 3, -2][j] + 'deg');
   });
   step = vh * 1.25;

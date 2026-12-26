@@ -60,6 +60,7 @@ const SUN = {
   a: { dir: [-0.26, 0.5, -0.95], col: [3.2, 2.65, 1.95], glow: [1, 0.92, 0.76], pool: [-0.1, -2.9, 3.0] },
   b: { dir: [0.46, 0.4, -0.815], col: [3.7, 2.05, 0.9], glow: [0.58, 0.39, 0.2], pool: [0, -2.7, 4.0] },
 };
+const SHADY = [0, 0, 0.01];
 const views = (tall) => {
   const S = (a, b) => [
       { ...SUN.a, ...a },
@@ -68,6 +69,7 @@ const views = (tall) => {
     e = new Float32Array(24);
   EYES.forEach((k, i) => e.set(k.p, i * 4));
   return [
+    // first light: it comes through the leaves in spots, and lies whole on the name alone
     {
       named: true,
       yaw: 0,
@@ -78,9 +80,9 @@ const views = (tall) => {
       focus: tall ? 3.2 : 2.6,
       ap: tall ? 0.004 : 0.006,
       mist: tall ? 5.4 : 0,
-      fog: [0.036, 0.5, tall ? 2.3 : 1, 1],
+      fog: [0.036, 0.5, tall ? 2.3 : 0.9, 1],
       gap: [0, -2.6, 3.4],
-      sun: S(tall ? { col: [4.3, 3.7, 2.7], pool: [0, -3.3, 4.6] } : {}),
+      sun: S({ col: [3.5, 2.9, 2.05], pool: SHADY, mist: SUN.a.pool }),
     },
     {
       yaw: tall ? -56 : -69,

@@ -25,7 +25,7 @@ uniform mat4 uVP; uniform sampler2D uN; out vec3 vP, vN; out vec4 vS; flat out v
   END = `void main() { vS = vec4(0.); vI = i2; place(vP, vN); gl_Position = uVP * vec4(vP, 1.); }`;
 const FRAG =
   HEAD +
-  `in vec3 vP, vN; in vec4 vS; flat in vec4 vI; uniform sampler2D uN; struct Mat { vec3 al, tr, n; float ro, sp, id; vec2 s; }; vec3 EM = vec3(0.); float RN = 0.;
+  `in vec3 vP, vN; in vec4 vS; flat in vec4 vI; uniform sampler2D uN; struct Mat { vec3 al, tr, n; float ro, sp, id; vec2 s; }; vec3 EM = vec3(0.); float RN = 0., FOUND = 0.;
 vec4 ns(vec2 p) { return texture(uN, p); }
 `;
 export const KINDS = {};
@@ -43,7 +43,7 @@ void place(out vec3 P, out vec3 N) { float s = i2.x, dry = i2.y < .5 ? 1. - i2.y
   else { vec3 c = mix(vec3(.060, .145, .018), vec3(.13, .24, .028), r) * (.75 + .5 * a.r); c = mix(c, c * 1.5 + .012, max(vein * .35, mid * .6)); m.al = c; m.tr = vec3(.30, .52, .045) * (.55 + .9 * r2) * (1. - .45 * max(vein, mid)); m.ro = .42; m.sp = .9; }
   m.id = vI.y < .5 ? 1. : 2.; m.s = p; return m; }`,
 };
-// one shoot of moss, seen from above it is a small star
+// one shoot of moss, seen from above it is a small star; in the full sun of the name it is greener and its foot stays dark, or it would look lit from inside
 KINDS.moss = {
   v:
     VERT +
@@ -51,7 +51,7 @@ KINDS.moss = {
     END,
   f:
     FRAG +
-    `Mat look() { Mat m; float t = vS.y, h = vS.z, s = vI.x; vec3 tip = mix(vec3(.17, .31, .032), vec3(.33, .43, .055), h11(s * 7.) * .8 + .2 * h), lo = vec3(.030, .060, .010); m.al = mix(lo, tip, smoothstep(.0, 1., h * .65 + t * .5)) * mix(vec3(1.), vec3(1.15, .92, .6), vI.z) * vI.w; m.tr = m.al * vec3(1.15, 1.25, .45) * 1.15; m.n = normalize(vN); m.ro = .5; m.sp = .35; m.id = 3.; m.s = vP.xz; return m; }`,
+    `Mat look() { Mat m; FOUND = vI.y; float t = vS.y, h = vS.z, s = vI.x; vec3 tip = mix(vec3(.17, .31, .032), vec3(.33, .43, .055), h11(s * 7.) * .8 + .2 * h) * mix(vec3(1.), vec3(.86, 1., 1.05), FOUND), lo = vec3(.030, .060, .010); m.al = mix(lo, tip, smoothstep(.15 * FOUND, 1. + .08 * FOUND, h * .65 + t * .5)) * mix(vec3(1.), vec3(1.15, .92, .6), vI.z) * vI.w; m.tr = m.al * mix(vec3(1.32, 1.44, .52), vec3(1.06, 1.34, .46), FOUND); m.n = normalize(vN); m.ro = .5; m.sp = .35; m.id = 3.; m.s = vP.xz; return m; }`,
 };
 // a fern's frond, every leaflet cut into leaflets
 KINDS.fern = {

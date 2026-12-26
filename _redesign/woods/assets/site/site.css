@@ -252,7 +252,7 @@ html {
   translate: -50% -50%;
   rotate: var(--r);
   text-align: center;
-  font-size: var(--k, 16px);
+  font-size: var(--size, 16px);
   line-height: 1.16;
   color: #140f0a;
   text-wrap: balance;
@@ -563,6 +563,19 @@ html:not(.deep) :is(.talks, .writing) li :is(a, span) {
   :root {
     --exits-top: 30px;
     --exits-side: 16px;
+  }
+}
+/* a phone held sideways */
+@media (min-width: 35rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 4px;
+    --exits-side: 10px;
+    --exits-ink: #f6efdc;
+  }
+  .exits a {
+    text-shadow:
+      0 1px 2px #1a1710,
+      0 0 0.6em #1a1710;
   }
 }
 /* end */

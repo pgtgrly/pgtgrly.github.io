@@ -924,8 +924,8 @@ export function plant(v, home, much = 1) {
   {
     const A = [],
       B = [],
-      put = (x, y, z, n, d, sz, tone, rust = 0) =>
-        (d < 2.6 ? A : B).push(x, y, z, sz, ...quat(tilt(n, r, 0.55), r() * TAU), r() * 97, 0, rust, tone);
+      put = (x, y, z, n, d, sz, tone, rust = 0, name = 0) =>
+        (d < 2.6 ? A : B).push(x, y, z, sz, ...quat(tilt(n, r, 0.55), r() * TAU), r() * 97, name, rust, tone);
     if (field) {
       let d = 0.7;
       while (d < 7.5) {
@@ -951,8 +951,9 @@ export function plant(v, home, much = 1) {
             n,
             dd,
             st * mix(1.5, 2.25, e) * (1 + 0.25 * patch),
-            (0.8 + 0.35 * noise(x * 2.1, 9, z * 2.1) + 0.15 * r()) * (tall ? 1.32 : 1),
+            (0.8 + 0.35 * noise(x * 2.1, 9, z * 2.1) + 0.15 * r()) * (tall ? 1.08 : 0.82),
             Math.max(0, noise(x * 3.1, 4, z * 3.1) - 0.35),
+            1,
           );
         }
         d += st * 0.85;

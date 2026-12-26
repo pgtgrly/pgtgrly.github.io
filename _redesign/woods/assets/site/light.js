@@ -9,13 +9,14 @@ const LIGHT = `uniform vec3 uL, uLc, uEye, uGap, uPool, uAmb; uniform float uSun
 float leaves(vec3 P, vec3 L) { vec2 q = P.xz + L.xz / max(L.y, .1) * 9.; float open = smoothstep(uPool.z, uPool.z * .45, length((P.xz - uPool.xy) * vec2(1., 1.2))); float a = textureLod(tG, q * .105, 1.).r, b = textureLod(tG, q * .043 + .37, 0.).r; return mix(a * b, mix(a, 1., .5) * mix(b, 1., .35), open); }
 float shade_(vec3 P) { vec4 s = uSM * vec4(P, 1.); vec3 c = s.xyz * .5 + .5; if (any(greaterThan(abs(c - .5), vec3(.497)))) return 1.; return texture(tS, c); }
 vec3 sky(vec3 P, vec3 L) { vec2 q = P.xz + L.xz / max(L.y, .06) * 9.; float open = smoothstep(uGap.z * 1.5, uGap.z * .35, length(q - uGap.xy)); return mix(vec3(.13, .155, .115), vec3(.92, 1.0, 1.14), open) + vec3(.30, .30, .22) * smoothstep(.35, .0, L.y); }
-vec3 reach(vec3 P) { float v = shade_(P); return uSun > .5 ? uLc * v * leaves(P, uL) : sky(P, uL) * uLc * v; }
+// what is meant to be found lies in the one gap the sun has
+vec3 reach(vec3 P, float found) { float v = shade_(P); return uSun > .5 ? uLc * mix(v, 1., found * .3) * mix(leaves(P, uL), .8, found) : sky(P, uL) * uLc * v; }
 `;
 const SHADE =
   `layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2; ` +
   LIGHT +
   `
-void main() { Mat m = look(); vec3 V = normalize(uEye - vP), n = m.n; float thin = max(m.tr.r, m.tr.g); if (dot(n, V) < 0.) { n = -n; } float d = dot(n, uL); vec3 li = reach(vP + n * .004 + uL * (thin > .01 ? .010 : .004)); vec3 c = (m.al * max(d, 0.) + m.tr * max(-d, 0.) * .8) * li; vec3 H = normalize(uL + V); float a = m.ro * m.ro, a2 = a * a, nh = max(dot(n, H), 0.), k = nh * nh * (a2 - 1.) + 1., F = .04 + .96 * pow(1. - clamp(dot(V, H), 0., 1.), 5.); c += li * min(a2 / (k * k * 3.1416) * F * m.sp * max(d, 0.) * .8, uSun > .5 ? 5. : 1.2);
+void main() { Mat m = look(); vec3 V = normalize(uEye - vP), n = m.n; float thin = max(m.tr.r, m.tr.g); if (dot(n, V) < 0.) { n = -n; } float d = dot(n, uL); vec3 li = reach(vP + n * .004 + uL * (thin > .01 ? .010 : .004), FOUND); vec3 c = (m.al * max(d, 0.) + m.tr * max(-d, 0.) * .8) * li; vec3 H = normalize(uL + V); float a = m.ro * m.ro, a2 = a * a, nh = max(dot(n, H), 0.), k = nh * nh * (a2 - 1.) + 1., F = .04 + .96 * pow(1. - clamp(dot(V, H), 0., 1.), 5.); c += li * min(a2 / (k * k * 3.1416) * F * m.sp * max(d, 0.) * .8, uSun > .5 ? 5. : 1.2);
   if (uSun < .5) c += m.al * uAmb * (.65 - .35 * n.y) * li.g; o0 = vec4(c + EM * 2., distance(vP, uEye)); o1 = vec4(m.s, m.id, RN > 0. ? RN : vI.x); o2 = vec4(n * .5 + .5, 1.); }`;
 const ADD =
   HEAD +
@@ -24,7 +25,7 @@ const ADD =
 void main() { vec4 c = texelFetch(tC, ivec2(gl_FragCoord.xy), 0); vec3 rd = normalize(uRay * vec3(uv * 2. - 1., 1.)); bool gone = c.a <= 0.; float D = gone ? uFar : c.a; vec3 back = vec3(0.);
   if (gone) { float az = atan(rd.x, -rd.z); vec4 n = textureLod(uN, vec2(az * 6. / TAU, rd.y * .9), 1.), t = textureLod(uN, vec2(az * 19. / TAU, rd.y * .05), 1.); float hole = smoothstep(.50, .72, n.r * .7 + n.b * .3 + .16 * smoothstep(-.1, .5, rd.y)); float trunk = smoothstep(.50, .60, t.g); back = mix(vec3(.055, .070, .040), vec3(.62, .70, .60), hole * .55) * (1. - .75 * trunk); if (rd.y > .3) { n = textureLod(uN, rd.xz / rd.y * .4, 2.); back = mix(back, vec3(.62, .78, .98) * (.30 + .22 * n.a), smoothstep(.3, .75, rd.y)); } back *= uSun > .5 ? vec3(0.) : uLc * 1.2; }
   float T = exp(-D * uFog.x); vec3 s = (gone ? back : c.rgb) * T; float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy + uK * 5.588, vec2(.06711056, .00583715))) + uK * .618), step_ = min(D, 15.) / 8.; vec3 f = vec3(0.); float ph = uSun > .5 ? .35 + 2.6 * pow(max(dot(rd, uL), 0.), 5.) : .75;
-  for (int i = 0; i < 8; i++) { float t = (float(i) + j) * step_; vec3 P = uEye + rd * t; float den = uFog.x * exp(-max(P.y - .1, 0.) * uFog.y) * (.55 + .9 * textureLod(uN, P.xz * .06 + P.y * .05, 0.).a); if (uMist > 0.) den *= mix(.16, 1., smoothstep(uMist * .8, uMist * 1.5, t)); f += reach(P) * den * step_ * exp(-t * uFog.x) * ph; }
+  for (int i = 0; i < 8; i++) { float t = (float(i) + j) * step_; vec3 P = uEye + rd * t; float den = uFog.x * exp(-max(P.y - .1, 0.) * uFog.y) * (.55 + .9 * textureLod(uN, P.xz * .06 + P.y * .05, 0.).a); if (uMist > 0.) den *= mix(.16, 1., smoothstep(uMist * .8, uMist * 1.5, t)); f += reach(P, 0.) * den * step_ * exp(-t * uFog.x) * ph; }
   s += f * uFog.z * uGlow; o = vec4(s * uFog.w, gone ? 0. : 1.); }`;
 const SHUT = `#version 300 es
 precision highp float; void main() {}`;
@@ -476,6 +477,7 @@ export function makeLight(gl, { big = 2048 } = {}) {
     use(pAdd);
     set(pAdd, {
       ...li,
+      uPool: (kind && v.sun[kind - 1].mist) || li.uPool,
       tC: 3,
       uRay: [...X, ...Y, ...F],
       uK: i,
