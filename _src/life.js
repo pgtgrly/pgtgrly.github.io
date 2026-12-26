@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The home page's background: Conway's Game of Life in three dimensions.
 // The top layer is the current generation; every older generation sinks one step below it,
 // so gliders leave staircases and oscillators grow pillars. Moving the pointer plants cells.

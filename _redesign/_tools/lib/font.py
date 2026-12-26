@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Gives a world a typeface of its own.
 
     worlds font mill "Schibsted Grotesk"         one file with every weight, if there is one, or 400 and 700
@@ -16,7 +17,7 @@ import tarfile
 import tempfile
 import urllib.request
 
-from . import letters, repo, table
+from . import letters, notice, repo, table
 
 RULE = """@font-face {{
   font-family: '{family}';
@@ -88,7 +89,7 @@ def add(world, family, weights=(), italic=False):
         if name not in rules:
             rules += RULE.format(family=family, file=name, weight=weight or covers(f"{folder}/{name}"), style=style)
         print(f"{name}, {table.kb(size)}")
-    repo.write(css, rules)
+    repo.write(css, notice.stamp(css, rules))
     repo.write(f"{folder}/{slug}-LICENSE.txt", licence.decode())
     return [f"{slug}{end}{'-italic' if italic else ''}.woff2" for end, _, _ in files]
 

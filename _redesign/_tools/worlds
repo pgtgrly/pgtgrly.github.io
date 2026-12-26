@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Everything there is to do with the worlds, in one command.
 
     _redesign/_tools/worlds <what> [names]
@@ -13,6 +14,7 @@
     icon [names]      make the icon for phones from the PG you drew for browser tabs, and see them all on one sheet
     font <name> "…"    give a world a typeface of its own
     rest, wake        take a world out of the rotation, and put it back
+    notice [names]    put the line that says whose it is, and that nobody may copy it, on files that are without
     tidy              clear the trial builds that these commands leave in the temporary folder
     put               put the whole site in place in this repo, ready to commit
 
@@ -25,7 +27,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-MODULE = {"list": "listing", "see": "see", "new": "new", "check": "check", "time": "timing", "shrink": "shrink", "picture": "picture", "icon": "icon", "rest": "rest", "wake": "rest", "put": "put", "font": "font", "tidy": "tidy"}
+MODULE = {"list": "listing", "see": "see", "new": "new", "check": "check", "time": "timing", "shrink": "shrink", "picture": "picture", "icon": "icon", "rest": "rest", "wake": "rest", "put": "put", "font": "font", "notice": "notice", "tidy": "tidy"}
 
 
 def main(args):

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Put every design into one site, where each visit gets a different one.
 
     _redesign/_tools/assemble.py <folder>        write the whole site there, ready for Jekyll
@@ -9,7 +10,7 @@ The result has one place for words (content/) and one folder per design (looks/)
 """
 import os, re, sys, json, shutil, subprocess
 sys.dont_write_bytecode = True
-from lib import squeeze
+from lib import notice, squeeze
 LINK = '--link' in sys.argv; sys.argv = [a for a in sys.argv if a != '--link']
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); SRC = os.path.join(ROOT, '_redesign'); OUT = os.path.abspath(sys.argv[1]); LIVE = os.path.join(SRC, '_live')
 names = sys.argv[2:] or sorted(d for d in os.listdir(SRC) if d[0] not in '_.' and os.path.exists(f'{SRC}/{d}/_data/look.yml') and os.path.exists(f'{SRC}/{d}/index.html'))
@@ -130,7 +131,7 @@ for n in names:
         return s
     front = {'layout': None, 'sitemap': False, 'look': {'name': n, **look}}
     s = read(f'{D}/index.html'); m = re.match(r'---\n(.*?)---\n', s, flags=re.S); more = ''.join(l + '\n' for l in m.group(1).splitlines() if not re.match(r'(layout|description|title):', l)); data = ''
-    for e in extra: data += f'{e}:\n' + ''.join('  ' + l + '\n' for l in read(f'{D}/_data/{e}.yml').splitlines())
+    for e in extra: data += f'{e}:\n' + ''.join('  ' + l + '\n' for l in notice.without(read(f'{D}/_data/{e}.yml')).splitlines())
     put(f'looks/{n}/index.html', '---\n' + ''.join(f'{k}: {json.dumps(v, ensure_ascii=False)}\n' for k, v in front.items()) + more + data + '---\n' + FIND + liquid(s[m.end():]))
     # the top and the end of its blog pages, which any post can ask for
     parts, kinds = [], (('blog', '/blog/', ''), ('post', '/a-post/', 'post'), ('lost', '/404.html', ''))
@@ -165,7 +166,9 @@ elif not said: put('content/looks.yml', '# The worlds that visitors can get, one
 elif new and not AGAIN: put('content/looks.yml', said + ''.join(f'- {n}\n' for n in new))
 elif new: print('Not in content/looks.yml, so nobody gets them yet:', ', '.join(new), ' Put them in with: _redesign/_tools/worlds wake', ' '.join(new))
 squeeze.folder(f'{OUT}/looks') # smaller scripts and styles: no comments, no spare spaces, every line where it was
+put('_includes/pick.html', read(f'{LIVE}/pick.html').replace('/*ASKS*/', ', '.join('{{ ' + e + ' | jsonify }}' for e in asks)))
+notice.folder(OUT, leave=['content/'] if AGAIN else []) # every page, script and style says whose it is, also the ones made here
 if shutil.which('node'): # does every import lead somewhere? A world with a broken one shows only its words
     broken = subprocess.run(['node', '--experimental-vm-modules', '--no-warnings', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib', 'imports.mjs'), OUT], capture_output=True, text=True); assert broken.returncode == 0, broken.stdout + broken.stderr
 else: print('node is not installed, so the imports between scripts were not checked')
-put('_includes/pick.html', read(f'{LIVE}/pick.html').replace('/*ASKS*/', ', '.join('{{ ' + e + ' | jsonify }}' for e in asks))); print(len(listed), 'designs in', OUT)
+print(len(listed), 'designs in', OUT)

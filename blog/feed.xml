@@ -3,6 +3,7 @@ layout: null
 sitemap: false
 ---
 <?xml version="1.0" encoding="utf-8"?>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>{{ site.title }}: blog</title>
   <link href="{{ site.url }}/blog/feed.xml" rel="self"/>

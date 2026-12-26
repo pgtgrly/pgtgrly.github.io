@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 @font-face{font-family:Inter;src:url('fonts/inter-latin.woff') format('woff');font-weight:100 900;font-display:swap}
 
 :root{color-scheme:light;--color-bg:#fff;--color-text:#111;--color-accent:#ff00ff;--color-accent-2:#00ffff;--color-accent-3:#ccff00;--ink-accent:#970075;--color-border:#111;--shadow-hard:4px 4px 0 #111;--border-width:3px}

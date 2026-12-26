@@ -1,4 +1,5 @@
 ---
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 layout: post
 title: "Let’s create an open-source project in Python from scratch"
 date: 2020-02-06 12:00:00 +0530
