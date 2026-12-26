@@ -5,6 +5,8 @@ import { state } from './state.js';
 import { TS, pool, sheets, wipe } from './leaves.js';
 import { PW, PH, tight } from './lamp.js';
 import { pops } from './place.js';
+import { unit } from './view.js';
+import { share, unfold } from './more.js';
 
 // words that are not to be seen now: those of the other apps, and what belongs to the featured one alone
 const away = (el) =>
@@ -173,14 +175,29 @@ export const reprint = () => {
   wipe.value = 0;
   state.version++;
 };
-// longer words, or more of them, get smaller rather than run up under what stands on the page
-export const snug = () => {
+// Longer words, or more of them, get smaller rather than run up under what stands on the page. A list never gets smaller than 15 pixels: what doesn't fit then waits its turn.
+// turned: what to do once a list shows its next talks
+export const snug = (turned) => {
+  unfold();
   for (const el of document.querySelectorAll('.sheet-in')) {
-    const high = () => [...el.children].map((part) => part.offsetHeight),
-      room = tight ? (el.closest('.s-studio') ? 1560 : 1850) : 432;
-    for (let k = 1; k > 0.6; k -= 0.03) {
-      el.style.setProperty('--fit', k);
-      if ((tight ? high().reduce((a, b) => a + b, 34) : Math.max(...high())) <= room) break;
-    }
+    const parts = [...el.children],
+      dot = unit(el.closest('.s-name'));
+    // on a phone the parts stand under one another and share the page, else each has a side of its own
+    if (tight)
+      shrink(el, parts, el.closest('.s-studio') ? 1526 : el.closest('.s-type') ? 1750 : 1816, dot, turned);
+    else for (const part of parts) shrink(part, [part], 432, dot, turned);
   }
 };
+function shrink(box, parts, room, dot, turned) {
+  box.style.setProperty('--fit', 1);
+  const list = parts.find((part) => part.matches('.list')),
+    small = list ? list.querySelector('span') : parts[0].querySelector('p:not(.aside)'),
+    size = parseFloat(getComputedStyle(small || box).fontSize),
+    least = Math.min(15 / dot / size, 2),
+    high = () => parts.reduce((sum, part) => sum + part.offsetHeight, 0);
+  for (let k = Math.max(least, 1); k > (list ? least - 0.01 : 0.6); k -= 0.03) {
+    box.style.setProperty('--fit', k);
+    if (high() <= room) return;
+  }
+  if (list) share(list, room - high() + list.offsetHeight, turned);
+}

@@ -27,12 +27,15 @@ for (const el of sheets) {
   }
 }
 // another app: its words are printed at once, and the page changes from the old print to the new one, slat by slat
-apps.words = async (old) => {
+const change = () => {
   reprint();
   if (still || state.pin != null) {
     wipe.value = 1;
     later(40);
   }
+};
+apps.words = async (old) => {
+  change();
   old.removeAttribute('data-going');
 };
 w.sound = (what, o) => sound.play(what, o);
@@ -80,8 +83,8 @@ export const later = (n = 2) => {
   state.queued = requestAnimationFrame(() => run(n));
 };
 const begin = () => {
-  snug();
   fit();
+  snug(change);
   build(0);
   state.version++;
   if (state.pin != null) {
@@ -148,6 +151,8 @@ const begin = () => {
 addEventListener('resize', () => {
   if (!band && innerWidth < innerHeight * 0.95 !== tight) return location.reload();
   fit();
+  if (state.W) snug(change);
+  state.version++;
   if (still || state.pin != null) later();
   else if (state.W) tick(0.001);
 });

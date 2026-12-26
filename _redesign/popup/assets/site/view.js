@@ -5,8 +5,9 @@ import { state } from './state.js';
 import { canvas, band, PI } from './page.js';
 import { look, phone, cam, tight, PW, PH, S, Z0 } from './lamp.js';
 import { dust } from './desk.js';
-import { mix } from './kit/shape.js';
+import { clamp, mix, smooth } from './kit/shape.js';
 import { sheets } from './leaves.js';
+import { pops } from './place.js';
 
 export const mouse = { x: 0, y: 0, px: 0, py: 0, sx: 0, sy: 0 };
 export const ray = new T.Raycaster();
@@ -42,45 +43,73 @@ const seen = tight
         [-9.4, 5, -4 + Z0],
         [9.4, 5, -4 + Z0],
       ];
+// on a phone held sideways the whole book is too small to read: once a page lies still, only its lower half, where the words are
+const NEAR = [
+  [-PW, 0, PH / 2],
+  [PW, 0, PH / 2],
+  [0, 5.4, 0],
+];
 const FOV = tight ? 24 : 21;
-state.stood = '';
-state.D0 = 40;
-state.Y0 = 0;
-export const frame3 = () => {
-  const el = ((tight ? 56 : band ? 33 : 48) * PI) / 180,
-    k = state.W + 'x' + state.H,
-    dir = V(0, Math.sin(el), Math.cos(el)),
-    upv = V(0, Math.cos(el), -Math.sin(el)),
-    th = Math.tan((FOV * PI) / 360),
-    ta = (th * state.W) / state.H;
-  cam.fov = FOV;
-  if (state.stood !== k) {
-    state.stood = k;
-    let d = 20,
-      y = 0;
-    for (let n = 0; n < 60; n++) {
-      let lo = 1e9,
-        hi = -1e9,
-        wide = 0;
-      for (const p of seen) {
-        const v = V(...p),
-          z = d - v.dot(dir),
-          sy = (v.dot(upv) - y) / z / th,
-          sx = Math.abs(v.x) / z / ta;
-        lo = Math.min(lo, sy);
-        hi = Math.max(hi, sy);
-        wide = Math.max(wide, sx);
-      }
-      y += ((lo + hi) / 2 - (tight ? 0.0 : 0.012)) * d * th * 0.8;
-      const need = Math.max((hi - lo) / 2 / (tight ? 0.93 : 0.965), wide / (tight ? 0.985 : 0.955));
-      d *= mix(1, need, 0.6);
+const EL = ((tight ? 56 : band ? 33 : 48) * PI) / 180;
+const dir = V(0, Math.sin(EL), Math.cos(EL));
+const upv = V(0, Math.cos(EL), -Math.sin(EL));
+const th = Math.tan((FOV * PI) / 360);
+const stood = { for: '', whole: [40, 0], near: [40, 0] };
+// how far away, and how high, for all of these points to be in the picture
+const stand = (points) => {
+  const ta = (th * state.W) / state.H;
+  let d = 20,
+    y = 0;
+  for (let n = 0; n < 60; n++) {
+    let lo = 1e9,
+      hi = -1e9,
+      wide = 0;
+    for (const p of points) {
+      const v = V(...p),
+        z = d - v.dot(dir),
+        sy = (v.dot(upv) - y) / z / th,
+        sx = Math.abs(v.x) / z / ta;
+      lo = Math.min(lo, sy);
+      hi = Math.max(hi, sy);
+      wide = Math.max(wide, sx);
     }
-    state.D0 = d;
-    state.Y0 = y;
+    y += ((lo + hi) / 2 - (tight ? 0.0 : 0.012)) * d * th * 0.8;
+    const need = Math.max((hi - lo) / 2 / (tight ? 0.93 : 0.965), wide / (tight ? 0.985 : 0.955));
+    d *= mix(1, need, 0.6);
   }
-  aim.copy(upv).multiplyScalar(state.Y0);
-  cam.position.copy(aim).addScaledVector(dir, state.D0);
-  return state.D0;
+  return [d, y];
+};
+const low = () => !tight && !band && state.H < 520;
+const measure = () => {
+  const k = state.W + 'x' + state.H;
+  if (stood.for === k) return;
+  stood.for = k;
+  stood.whole = stand(seen);
+  stood.near = low() ? stand(NEAR) : stood.whole;
+};
+/** How many pixels of the window one pixel of a printed page is high (whole: while the whole book is in the picture), about where the lists stand: seen at this slant it loses a fifth. */
+export const unit = (whole) => {
+  measure();
+  return (
+    ((state.H / 2 / th / ((whole ? stood.whole : stood.near)[0] - (PH / 2) * 0.55 * Math.cos(EL))) *
+      (tight ? 0.84 : 0.8)) /
+    100
+  );
+};
+// not over the name, and not while a page turns or the bomb is at work
+const close = () => {
+  const i = Math.round(state.pos),
+    busy = pops[i]?.name === 'studio' ? clamp(pops[i].pull * 3) : 0;
+  return i && low() ? (1 - smooth(0.02, 0.3, Math.abs(state.pos - i))) * (1 - busy) : 0;
+};
+export const frame3 = () => {
+  measure();
+  const k = close(),
+    d = mix(stood.whole[0], stood.near[0], k);
+  cam.fov = FOV;
+  aim.copy(upv).multiplyScalar(mix(stood.whole[1], stood.near[1], k));
+  cam.position.copy(aim).addScaledVector(dir, d);
+  return d;
 };
 // lay the real, selectable words exactly over the printed ones
 const mvp = new T.Matrix4();
