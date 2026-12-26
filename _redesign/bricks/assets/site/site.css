@@ -175,6 +175,14 @@ html:not(.js) .live {
 .list a {
   line-height: 1.25;
 }
+.js .list.long {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3f6478 #0000;
+}
+.js .list.long:not(.end) {
+  mask-image: linear-gradient(#000 calc(100% - 2.6em), #0003);
+}
 .list p {
   margin: 0.1rem 0 0;
   font-size: 0.95em;
@@ -306,7 +314,7 @@ html:not(.js) .live {
     font-size: 1.85rem;
   }
   .list {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
   .leaf .list li {
     margin-bottom: 0.45rem;

@@ -59,16 +59,41 @@ export const ray = (x, y) => {
     return a;
   },
   onto = (d, y) => cam.position.clone().addScaledVector(d, (y - cam.position.y) / d.y);
-// a small phone, and a phone held sideways, need more of the window for the words
-function room(s) {
+// how far down the words of a page go
+const lowest = (e) => {
+  let low = 0;
+  for (const c of e.children)
+    if (c.className !== 'art' && c.tagName !== 'H1') low = Math.max(low, c.offsetTop + c.offsetHeight);
+  return low;
+};
+// the foot of a scrolling list fades until its last line is there
+const ended = (list) =>
+  list.classList.toggle('end', list.scrollTop + list.clientHeight > list.scrollHeight - 8);
+for (const e of leaves) {
+  const list = e.querySelector('.list');
+  list?.addEventListener('scroll', () => ended(list), { passive: true });
+}
+// a small phone, and a phone held sideways, need more of the window for the words; a long list needs more still
+function room(s, i) {
   const first = s === VIEW[NAME];
-  if (now.tall)
-    return now.H < 740 && !first
-      ? [
-          [0.04, 0.135, 0.96, 0.395],
-          [0.04, 0.425, 0.96, 0.985],
-        ]
-      : [s.p, s.sp];
+  if (now.tall) {
+    const [mine, words] =
+      now.H < 740 && !first
+        ? [
+            [0.04, 0.135, 0.96, 0.395],
+            [0.04, 0.425, 0.96, 0.985],
+          ]
+        : [s.p, s.sp];
+    const e = leaves[i];
+    if (!e?.querySelector('.list')) return [mine, words];
+    e.style.width = `${(words[2] - words[0]) * now.W}px`;
+    e.style.height = '';
+    const top = Math.min(words[1], Math.max(0.36, words[3] - (lowest(e) + 18) / now.H));
+    return [
+      [mine[0], mine[1], mine[2], mine[3] - (words[1] - top)],
+      [words[0], top, words[2], words[3]],
+    ];
+  }
   if (now.H > 480) return [s.d, s.sd];
   return first
     ? [
@@ -80,8 +105,10 @@ function room(s) {
         [0.045, 0.145, 0.57, 0.985],
       ];
 }
-function frameUp(s, S) {
-  const [mine, R] = room(s),
+const places = []; // of the window: for the build and for the words, at each stop
+function frameUp(i, S) {
+  const s = VIEW[i],
+    [mine, R] = places[i],
     [l, t, r, b] = mine,
     B = S.box,
     o = {
@@ -122,7 +149,7 @@ function frameUp(s, S) {
   return o;
 }
 // the camera steps back until all of the sorted bricks are in the picture
-export const farOff = (i) => (now.far = { i, v: frameUp(VIEW[i], sets[LAST]) });
+export const farOff = (i) => (now.far = { i, v: frameUp(i, sets[LAST]) });
 
 export function fit() {
   now.W = canvas.clientWidth;
@@ -131,23 +158,28 @@ export function fit() {
   look.size(now.W, now.H, Math.min(devicePixelRatio, phone ? 2 : 1.75));
   const y = scrollY;
   tops = acts.map((a) => a.getBoundingClientRect().top + y);
-  views = VIEW.map((s, i) => frameUp(s, sets[i]));
+  for (const e of leaves) e.querySelector('.list')?.style.removeProperty('max-height');
+  VIEW.forEach((s, i) => (places[i] = room(s, i)));
+  views = VIEW.map((_, i) => frameUp(i, sets[i]));
   leaves.forEach((e, i) => {
     const R = views[i].board.rect;
     const wide = now.tall ? Math.min(now.W / 560, now.H / 900) : Math.min(now.W / 1280, now.H / 800);
-    for (let k = clamp(wide, 1, 2); k > 0.74; k -= 0.03) {
+    const list = e.querySelector('.list');
+    for (let k = clamp(wide, 1, 2); k > (list ? 0.98 : 0.74); k -= 0.03) {
       e.w = ((R[2] - R[0]) * now.W) / k;
       e.h = ((R[3] - R[1]) * now.H) / k;
       e.style.width = e.w + 'px';
       e.style.height = e.h + 'px';
-      let low = 0;
-      for (const c of e.children)
-        if (c.className !== 'art' && c.tagName !== 'H1') low = Math.max(low, c.offsetTop + c.offsetHeight);
-      if (low < e.h - 14) break;
+      if (lowest(e) < e.h - 14) break;
     }
+    // a list that is still too long scrolls on its page
+    const over = list ? lowest(e) - (e.h - 14) : 0;
+    if (over > 0) list.style.maxHeight = `${list.offsetHeight - over}px`;
+    list?.classList.toggle('long', over > 0);
+    if (over > 0) ended(list);
   });
   if (now.far) {
-    if (now.alt) now.far.v = frameUp(VIEW[now.far.i], sets[LAST]);
+    if (now.alt) now.far.v = frameUp(now.far.i, sets[LAST]);
     else {
       now.far = null;
       now.farK = 0;
