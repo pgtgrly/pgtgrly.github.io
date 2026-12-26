@@ -16,10 +16,10 @@ void main() {
 // only what is solid stays: a glow is not in anybody's way
 export const COPY = `${HEAD}
 uniform sampler2D picture;
-uniform vec2 step;
+uniform vec2 pixel;
 void main() {
   float a = 0.0;
-  for (int i = 0; i < 4; i++) a += texture(picture, v + step * (vec2(i & 1, i >> 1) * 1.6 - 0.8)).a;
+  for (int i = 0; i < 4; i++) a += texture(picture, v + pixel * (vec2(i & 1, i >> 1) * 1.6 - 0.8)).a;
   o = vec4(smoothstep(0.35, 0.9, a / 4.0));
 }`;
 
@@ -51,12 +51,12 @@ void main() {
 
 export const BLUR = `${HEAD}
 uniform sampler2D picture, wide;
-uniform vec2 step;
+uniform vec2 pixel;
 uniform float more;
 void main() {
   vec3 c = texture(picture, v).rgb * 0.227;
-  c += (texture(picture, v + step * 1.385).rgb + texture(picture, v - step * 1.385).rgb) * 0.316;
-  c += (texture(picture, v + step * 3.231).rgb + texture(picture, v - step * 3.231).rgb) * 0.0703;
+  c += (texture(picture, v + pixel * 1.385).rgb + texture(picture, v - pixel * 1.385).rgb) * 0.316;
+  c += (texture(picture, v + pixel * 3.231).rgb + texture(picture, v - pixel * 3.231).rgb) * 0.0703;
   o = vec4(more > 0.0 ? c * (1.0 - more * 0.5) + texture(wide, v).rgb * more * 0.5 : c, 1.0);
 }`;
 
@@ -109,11 +109,11 @@ void main() {
   }
   // the more light there is already, the less one more makes of it
   vec3 lit = dim + (1.0 - exp(-(sum + around * glow))) * 1.2;
-  vec3 c = (a.rgb * (1.0 - b.a) + b.rgb) * lit;
-  // what burns by itself needs no light
-  c = max(c, (a.rgb * (1.0 - b.a) + b.rgb) * min(1.0, 1.3 * max(fire.r, max(fire.g, fire.b))));
-  float own = max(fire.r, max(fire.g, fire.b));
-  c += (air * (1.0 - own) + around * glow * 0.45 * (1.0 - 0.5 * own)) * (1.0 - 0.6 * c);
+  vec3 plain = a.rgb * (1.0 - b.a) + b.rgb;
+  // what burns by itself needs no light, and keeps its own colour in any
+  float own = min(1.0, 1.3 * max(fire.r, max(fire.g, fire.b)));
+  vec3 c = mix(plain * lit, plain, own);
+  c += (air * (1.0 - 0.85 * own) + around * glow * 0.45 * (1.0 - own)) * (1.0 - 0.6 * c);
   // too bright turns white, and keeps its colour on the way there
   float most = max(c.r, max(c.g, c.b));
   if (most > 1.0) c = mix(c / most, vec3(1.0), min(1.0, (most - 1.0) * 0.55));

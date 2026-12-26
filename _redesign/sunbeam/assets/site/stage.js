@@ -30,6 +30,8 @@ const upright = matchMedia('(max-width: 46rem), (max-aspect-ratio: 5/6)'); // th
 const ask = new URLSearchParams(location.search);
 const MOST = 4.2e6; // more pixels than this cost time and show nothing
 const SETTLED = 66; // frames after which whatever was begun is there to see
+const SAID = 0.76; // how far down the window the scene says something, as in site.css
+const SOON = 70; // px of the page in which that comes and goes
 const SOFT = 9; // how quickly the picture follows the page
 const POINTED = 3.5; // seconds that a pointer counts after it last moved
 const SLOW = 0.038; // seconds for a frame: when it takes longer than this, fewer pixels. A phone that saves its battery takes 0.033
@@ -39,6 +41,7 @@ export function stage({ places, ways, wide }) {
     all = Object.values(places),
     plates = stops.map((e) => e.querySelector('.plate')),
     size = ruler(document.querySelector('.size')),
+    says = [...document.querySelectorAll('.say')].map((e) => ({ e, words: e.firstElementChild, shown: -1 })),
     held = ask.has('u');
   let canvas = document.querySelector('.world'),
     light = null,
@@ -100,6 +103,8 @@ export function stage({ places, ways, wide }) {
   /* ---- where everything is on the page ---- */
   function measure() {
     const top = (e) => e.getBoundingClientRect().top + scrollY;
+    for (const q of says)
+      Object.assign(q, { top: top(q.e), tall: q.e.offsetHeight - q.words.offsetHeight, line: s.H * SAID });
     stops.forEach((e, i) => {
       from[i] = i ? top(e) : 0;
       until[i] = Math.max(from[i], from[i] + e.offsetHeight - s.H);
@@ -181,6 +186,19 @@ export function stage({ places, ways, wide }) {
       place.tick(s, dt);
     }
   }
+  // what is said on the way comes and goes where it stands, and is never seen passing by
+  function speak() {
+    for (const q of says) {
+      const gone = scrollY + q.line - q.top, // since it got to its place
+        shown = Math.min(1, Math.max(0, Math.min(gone + SOON, q.tall - gone + SOON) / SOON));
+      if (shown !== q.shown) q.words.style.opacity = q.shown = shown;
+    }
+  }
+  // how much of the ruler can be seen: words that have no panel of their own don't like it under them
+  function clear(i, k) {
+    const free = plates[i + 1] ? 1 : (all[i + 1].below + all[i + 1].words.y - s.H) / (s.H * 0.08);
+    return Math.max(0, Math.min(1, k * 18, (1 - k) * 18, free));
+  }
   // the light falls on the page's own panels too
   function shine(i) {
     if (!plates[i] || !s.lamp) return;
@@ -200,12 +218,14 @@ export function stage({ places, ways, wide }) {
     const i = Math.min(all.length - 1, Math.floor(s.u + 1e-4)),
       k = s.u - i;
     settle(i);
-    size(...(k <= 0.001 ? [0, 0] : [width(wide[i], k), Math.min(1, k * 18, (1 - k) * 18)]));
+    speak();
     if (k <= 0.001) {
       all[i].draw(c, s);
       shine(i);
+      size(0, 0);
     } else {
       settle(i + 1);
+      size(width(wide[i], k), clear(i, k));
       ways[i](c, s, k, places);
     }
     light?.draw({ back: c.canvas, front: s.near.canvas, glow: s.fire.canvas }, s, s.mood);

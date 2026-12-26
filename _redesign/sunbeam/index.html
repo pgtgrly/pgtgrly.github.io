@@ -26,25 +26,25 @@ layout: null
 </header>
 <main id="more" tabindex="-1">
   <p class="aside look size live" aria-hidden="true">3 million km</p>
-  <div class="way live" data-way="sun"><div class="say" style="--at:46%"><p class="aside look">It takes about a hundred thousand years to get out. It keeps bumping into things.</p></div></div>
+  <div class="way live" data-way="sun"><div class="say" style="--at:59%"><p class="aside look">It takes about a hundred thousand years to get out. It keeps bumping into things.</p></div></div>
   <section class="stop space" data-stop="space" aria-labelledby="h-t">
     <div class="words"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p><p class="aside">Press a planet and everybody claps.</p></div>
     <ul class="talks">{% for k in t.talks %}<li><span class="spot" aria-hidden="true"></span><p><a href="{{ k.url }}">{{ k.short }}</a> <span class="when">{{ k.event }}, {{ k.place }}</span></p></li>{% endfor %}</ul>
   </section>
-  <div class="way longer live" data-way="space"><div class="say" style="--at:16%"><p class="aside look">Eight minutes and twenty seconds to Earth, with nothing in the way.</p></div><div class="say" style="--at:82%"><p class="aside look">Every green dot makes sugar out of light. This leaf has about a billion of them.</p></div></div>
+  <div class="way longer live" data-way="space"><div class="say" style="--at:12%"><p class="aside look">Eight minutes and twenty seconds to Earth, with nothing in the way.</p></div><div class="say" style="--at:94%"><p class="aside look">Every green dot makes sugar out of light. This leaf has about a billion of them.</p></div></div>
   <section class="stop leaf" data-stop="leaf" aria-labelledby="h-s">
     <div class="words plate"><h2 id="h-s">{{ t.studio.name }}</h2><p>{% for l in t.studio.line %}{{ l }} {% endfor %}{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
       <p class="bang live"><button type="button" data-bang>Light the fuse</button></p>
       <p class="aside look live">The big purple one does three a second. It is the best the leaf has.</p></div>
   </section>
-  <div class="way longer live" data-way="leaf"><div class="say" style="--at:52%"><p class="aside look">Kept for later. The light is now a potato.</p></div><div class="say" style="--at:80%"><p class="aside look">Then somebody had chips.</p></div></div>
+  <div class="way longer live" data-way="leaf"><div class="say" style="--at:62%"><p class="aside look">Kept for later. The light is now a potato.</p></div><div class="say" style="--at:90%"><p class="aside look">Then somebody had chips.</p></div></div>
   <section class="stop mind" data-stop="mind" aria-labelledby="h-w">
     <div class="words plate"><h2 id="h-w">Writing</h2>
       <ol class="posts-here">{% for q in site.posts limit: 5 %}<li><span class="spot" aria-hidden="true"></span><p><a href="{{ q.url }}">{{ q.title }}</a> <span class="when">{{ q.date | date: "%B %Y" }}</span></p></li>{% endfor %}</ol><p class="all"><a href="/blog/">{{ t.say.posts }}</a></p>
       <p class="aside live">Press a nerve cell and see who wakes up.</p></div>
   </section>
-  <div class="way long live" data-way="mind"><div class="say" style="--at:30%"><p class="aside look">The lamp is still on, so some of it gets out again.</p></div></div>
+  <div class="way long live" data-way="mind"><div class="say" style="--at:29%"><p class="aside look">The lamp is still on, so some of it gets out again.</p></div></div>
 </main>
 <footer class="stop edge" data-stop="edge">
   <div class="words"><h2>Find me</h2>

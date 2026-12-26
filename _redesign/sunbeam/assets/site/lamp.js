@@ -128,7 +128,7 @@ export function lamp(canvas) {
         reach = Math.hypot(W, H);
       // what stands in the way, small
       onto(small);
-      use(P.COPY, { picture: near, step: [1 / W, 1 / H] });
+      use(P.COPY, { picture: near, pixel: [1 / W, 1 / H] });
       fill();
       // unrolled around all three lights
       onto(rolls[0]);
@@ -150,17 +150,17 @@ export function lamp(canvas) {
       let from = burn;
       for (const [a, b] of soft) {
         onto(a);
-        use(P.BLUR, { picture: from, step: [1 / a.w, 0], more: 0, wide: from });
+        use(P.BLUR, { picture: from, pixel: [1 / a.w, 0], more: 0, wide: from });
         fill();
         onto(b);
-        use(P.BLUR, { picture: a.t, step: [0, 1 / b.h], more: 0, wide: from });
+        use(P.BLUR, { picture: a.t, pixel: [0, 1 / b.h], more: 0, wide: from });
         fill();
         from = b.t;
       }
       for (let i = soft.length - 1; i-- > 0;) {
         const [a, b] = soft[i];
         onto(a);
-        use(P.BLUR, { picture: b.t, step: [0.5 / a.w, 0.5 / a.h], more: 0.85, wide: from });
+        use(P.BLUR, { picture: b.t, pixel: [0.5 / a.w, 0.5 / a.h], more: 0.85, wide: from });
         fill();
         from = a.t;
       }

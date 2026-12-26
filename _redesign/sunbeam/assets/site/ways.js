@@ -43,7 +43,7 @@ let was = [0, 1];
 function fall(s, x, y, z) {
   const dt = s.time - was[0],
     fast = dt > 0 && dt < 0.2 ? Math.abs(Math.log(z / was[1])) / dt : 0;
-  s.rush = [x / s.W, 1 - y / s.H, clamp((fast - 0.4) * 0.06, 0, 0.16)];
+  s.rush = [x / s.W, 1 - y / s.H, clamp((fast - 0.8) * 0.045, 0, 0.11)];
   was = [s.time, z];
 }
 // draws something see-through on top of what is there
@@ -95,6 +95,13 @@ function fly([ax, ay, az], [bx, by, bz], k) {
   return [mix(ax, bx, w), mix(ay, by, w), z];
 }
 
+// the light itself, on its way: it is in front of everything, and it lights everything
+function ball(s, x, y, r, power) {
+  light(s.near, x, y, r, s.time);
+  disc(s.fire, x, y, r * 1.3, '#ffd27a');
+  s.lamp = [x, y, power, r * 2.6];
+}
+
 /* ---- 0: a hundred thousand years, then nothing in the way ---- */
 function outOfTheSun(c, s, k, { sun, space }) {
   const BIG = 2.7 * Math.max(s.W, s.H), // the Sun's size while its middle fills the window
@@ -122,7 +129,7 @@ function outOfTheSun(c, s, k, { sun, space }) {
   // the place we were in is the core of it
   const heat = part(0.14, 0.33, k);
   if (heat < 1) {
-    for (const q of [c, s.near, s.fire]) {
+    for (const q of new Set([c, s.near, s.fire])) {
       q.save();
       q.beginPath();
       q.arc(x, y, r * 0.3, 0, TAU);
@@ -131,7 +138,7 @@ function outOfTheSun(c, s, k, { sun, space }) {
     c.fillStyle = PAGE;
     c.fillRect(0, 0, s.W, s.H);
     sun.inside(c, s, [x, y, z]);
-    for (const q of [c, s.near, s.fire]) q.restore();
+    for (const q of new Set([c, s.near, s.fire])) q.restore();
     // and from here all of it is one white heat
     for (const [far, colour] of [
       [0.31, '#ffa434'],
@@ -296,7 +303,7 @@ function toTheWindow(c, s, k, { leaf, mind }) {
       k < 0.4
         ? fly([...LEAFLET, NEAR], wide(s), ease(part(0.22, 0.4, k)))
         : k < 0.62
-          ? fly(wide(s), low, ease(part(0.4, 0.52, k)))
+          ? fly(wide(s), low, 0.86 * ease(part(0.4, 0.51, k)) + 0.14 * part(0.4, 0.62, k)) // it never quite stands still
           : fly(low, home, ease(part(0.62, 0.76, k)));
     land(c, s, view, n, s.time, step(0.42, 0.5, k) * (1 - step(0.63, 0.66, k)));
     const put = (x, y) => [s.W / 2 + (x - view[0]) * view[2], s.H / 2 + (y - view[1]) * view[2]];
@@ -307,16 +314,16 @@ function toTheWindow(c, s, k, { leaf, mind }) {
           f < 0.4
             ? [mix(LEAFLET[0], -150, f / 0.4), mix(LEAFLET[1], -60, f / 0.4)]
             : [-150, mix(-60, POTATO[1], (f - 0.4) / 0.6)];
-      light(c, ...put(...at), clamp(5 * view[2], 9, 17), s.time);
+      ball(s, ...put(...at), clamp(5 * view[2], 9, 17), 0.9 * (1 - part(0.43, 0.46, k)));
     }
     if (k > 0.64) {
       const f = ease(part(0.64, 0.75, k)),
         at = [mix(POTATO[0], BOWL[0], f), mix(POTATO[1], BOWL[1], f) - Math.sin(f * Math.PI) * 190];
-      light(c, ...put(...at), clamp(9 * view[2] * (1 - f * 0.6), 5, 17), s.time);
+      ball(s, ...put(...at), clamp(9 * view[2] * (1 - f * 0.6), 5, 17), 1);
       const g = ease(part(0.625, 0.735, k)),
         d = [mix(POTATO[0], BOWL[0], g), mix(POTATO[1], BOWL[1], g) - Math.sin(g * Math.PI) * 160];
       if (g < 0.93)
-        fetch(c, {
+        fetch(s.near, {
           x: put(...d)[0] - 46 * s.e,
           y: put(...d)[1] + 40 * s.e,
           size: 96 * s.e,
@@ -325,7 +332,7 @@ function toTheWindow(c, s, k, { leaf, mind }) {
           glad: true,
           turn: mix(-0.5, 0.5, g),
         });
-    } else if (k > 0.5) digger(c, s, put(POTATO[0] + 92, 6), view[2]);
+    } else if (k > 0.5) digger(s.near, s, put(POTATO[0] + 92, 6), view[2]);
     return;
   }
   throughHead(c, s, fly(home, [...INSIDE, headZoom(s)], part(0.76, 1, k) ** 1.1), mind);
@@ -489,7 +496,6 @@ function chase(c, s, size, flying, d = 1) {
     ]);
   trail(c, far, 11 * s.e * size);
   trail(s.fire, far, 11 * s.e * size);
-  s.lamp = [x, y, (flying ? 0.45 : 0.9) * size, 34 * s.e];
   const gx = mix(x, from[0], 0.62) + Math.sin(t * 2.1) * 12 * s.e,
     gy = mix(y, from[1], 0.62) + Math.cos(t * 1.6) * 12 * s.e,
     way = Math.atan2(y - gy, x - gx);
@@ -516,8 +522,7 @@ function chase(c, s, size, flying, d = 1) {
       boots: true,
       turn: 0.35,
     });
-  light(s.near, x, y, 13 * s.e * size, t);
-  disc(s.fire, x, y, 17 * s.e * size, '#ffd27a');
+  ball(s, x, y, 13 * s.e * size, (flying ? 0.45 : 0.9) * size);
 }
 
 export const WAYS = [outOfTheSun, intoTheLeaf, toTheWindow, outOfEverything];

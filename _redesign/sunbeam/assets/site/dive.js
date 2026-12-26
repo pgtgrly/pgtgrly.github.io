@@ -175,7 +175,7 @@ export function dive(c, s, k) {
     if (shade && size < 400) puff(c, shade[0], shade[1], r * shade[2], i, thin('#1c5a5a', 0.2 * close), sin);
     puff(near, at[0], at[1], size, i, thin('#ffffff', 0.93 * close), 1);
   }
-  return { sun, open: step(-H * 0.3, H * 0.25, level), across: W / across };
+  return { sun, open: 0.6 * step(-H * 0.3, H * 0.25, level), across: W / across };
 }
 
 function puff(c, x, y, size, i, colour, flat) {
@@ -280,6 +280,8 @@ function house(c, shape, x, z, i, seen) {
 export function grass(c, s, k) {
   if (k <= 0 || k >= 1) return;
   const n = 34;
+  c.save();
+  c.globalAlpha = 1 - step(0.56, 0.86, k); // its lower end is never seen
   for (let layer = 0; layer < 3; layer++) {
     c.fillStyle = ['#1f7f4a', '#15683f', '#0d4f36'][layer];
     c.beginPath();
@@ -295,4 +297,5 @@ export function grass(c, s, k) {
     }
     c.fill();
   }
+  c.restore();
 }

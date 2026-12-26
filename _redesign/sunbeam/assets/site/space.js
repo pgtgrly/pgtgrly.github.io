@@ -311,7 +311,7 @@ export class Space {
     disc(fire, sx, sy, sr * 0.96, '#a85a28');
     s.mood = LIT.space;
     s.hearth = [sx, sy, 1.25, sr * 1.02];
-    this.belt(near, s, [sx, sy, sr], words);
+    if (gone < 0.6) this.belt(near, s, [sx, sy, sr], words);
     this.spots.forEach(({ x, y, r }, i) => {
       if (y < -r * 3 || y > s.H + r * 3) return;
       const cheer = Math.max(0, this.cheers.get(i) ?? 0);

@@ -36,9 +36,9 @@ export class Sun {
       high = text.h + THICK;
     this.n = s.phone
       ? Math.min((s.W * 0.86) / wide, (s.H * 0.3) / high)
-      : Math.min((s.W * 0.7) / wide, (s.H * 0.5) / high);
+      : Math.min((s.W * 0.7) / wide, (s.H * (s.H < 480 ? 0.43 : 0.5)) / high);
     this.x = s.W / 2;
-    this.y = s.H * (s.phone ? 0.33 : s.H < 480 ? 0.41 : 0.44);
+    this.y = s.H * (s.phone ? 0.33 : s.H < 480 ? 0.42 : 0.44);
     this.letters = text.letters.map((l) => ({
       ...l,
       x: l.x * this.n,
@@ -119,7 +119,10 @@ export class Sun {
       to: from,
       k: 1,
     };
-    if (this.gas.name) for (let i = 0; i < 60; i++) this.gas.tick(1 / 30, i / 30);
+    if (this.gas.name) {
+      this.gas.blast(0, 0, s.W * 0.7, 760);
+      for (let i = 0; i < 60; i++) this.gas.tick(1 / 30, i / 30);
+    }
   }
 
   // the bang once more, for whoever comes back
@@ -153,7 +156,10 @@ export class Sun {
       if (at > this.age) break;
       if (at > was) this.gas.blast(...this.ink[i], this.n * 0.9, 130);
     }
-    if (was < this.whole && this.age >= this.whole) this.gas.blast(0, 0, s.W * 0.7, 760);
+    if (was < this.whole && this.age >= this.whole) {
+      this.gas.blast(0, 0, s.W * 0.7, 760);
+      document.dispatchEvent(new CustomEvent('noise', { detail: 'bang' }));
+    }
     this.gas.name = clamp((this.age - WAKE) / (this.whole - WAKE)) ** 2;
     this.gas.tick(dt, s.time);
     // the light: always on its way to where it wants to be, and knocked off course by whatever it hits
@@ -322,7 +328,7 @@ export class Sun {
       late = Math.max(0, since),
       swell = 1 + 0.3 * Math.exp(-3.2 * late) * Math.sin(late * 7),
       { at, dog: d } = this;
-    for (const q of [c, near, fire]) {
+    for (const q of new Set([c, near, fire])) {
       q.save();
       q.translate(x, y);
       q.scale(z, z);
@@ -350,19 +356,17 @@ export class Sun {
     } else if (lit) this.catching(c, fire);
     trail(c, [...this.path, at], this.n * 0.06);
     trail(fire, [...this.path.slice(-9), at], this.n * 0.06);
-    // the crowd goes on and on, in every direction
+    // seen from further away the crowd goes on in every direction: the same one again and again, at rest
     const { W, H, roof } = this.gas,
-      high = H / 2 - roof + 40;
-    for (const i of z < 1 ? [0, -1, 1] : [0])
-      for (const j of z < 1 ? [0, -1, 1] : [0]) {
+      high = H / 2 - roof;
+    for (const i of z < 1 ? [0, -1, 1, -2, 2] : [0])
+      for (const j of z < 1 ? [0, -1, 1, -2, 2] : [0]) {
         near.save();
-        near.translate(i * (W + 60), j * high);
-        this.gas.draw(near, time, s.sharp, [at[0] - i * (W + 60), at[1] - j * high], z, [
-          -x / z - i * (W + 60),
-          -y / z - j * high,
-          s.W / z,
-          s.H / z,
-        ]);
+        near.translate(i * W, j * high);
+        this.gas.draw(near, time, s.sharp, [at[0] - i * W, at[1] - j * high], z, {
+          window: [-x / z - i * W, -y / z - j * high, s.W / z, s.H / z],
+          rest: !!(i || j),
+        });
         near.restore();
       }
     for (const q of this.sparks) this.burst(q, [c, near, fire]);
@@ -383,7 +387,7 @@ export class Sun {
     disc(fire, ...at, r * 1.3, '#ffd27a');
     near.translate(-this.x, -this.y);
     this.waiting(near, s);
-    for (const q of [c, near, fire]) q.restore();
+    for (const q of new Set([c, near, fire])) q.restore();
     // what it lights
     const put = ([px, py]) => [x + px * z, y + py * z],
       bang = since > 0 ? 1.5 * Math.exp(-2.6 * since) : 0,

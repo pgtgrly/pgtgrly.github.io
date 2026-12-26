@@ -163,24 +163,32 @@ export class Gas {
     return best;
   }
 
-  // every ball turns its bright side to the light at `lx`, `ly`, or to the name when that is nearer. Seen `z` times as big
-  // through the window [x, y, w, h], and what is outside of it isn't drawn
-  draw(c, time, sharp, [lx, ly], z = 1, [x, y, w, h] = [-1e9, -1e9, 2e9, 2e9]) {
+  // every ball turns its bright side to the light at `lx`, `ly`, or to the name when that is nearer. `z` is how big it is
+  // seen, `window` the part [x, y, w, h] that is seen, and with `rest` they are where they were before anything happened
+  draw(
+    c,
+    time,
+    sharp,
+    [lx, ly],
+    z = 1,
+    { window: [x, y, w, h] = [-1e9, -1e9, 2e9, 2e9], rest = false } = {},
+  ) {
     for (const b of this.balls) {
-      if (b.x < x - b.r || b.x > x + w + b.r || b.y < y - b.r || b.y > y + h + b.r || b.r * z < 1) continue;
+      const [bx, by] = rest ? b.home : [b.x, b.y];
+      if (bx < x - b.r || bx > x + w + b.r || by < y - b.r || by > y + h + b.r || b.r * z < 1) continue;
       const size = b.r * 2.6,
         sheet = stamp(b.kind.name, size, sharp, (k) => PAINT[b.kind.name](k, b.r, b.kind.tones)),
-        dx = lx - b.x,
-        dy = ly - b.y,
+        dx = lx - bx,
+        dy = ly - by,
         near = 1 / (1 + (dx * dx + dy * dy) / 9e4),
-        way = Math.atan2(dy * near - b.y * 0.0009 * this.name, dx * near - b.x * 0.0004 * this.name);
+        way = Math.atan2(dy * near - by * 0.0009 * this.name, dx * near - bx * 0.0004 * this.name);
       c.save();
-      c.translate(b.x, b.y);
+      c.translate(bx, by);
       c.rotate(way - LEAN + (b.kind.name === 'helium' ? Math.sin(b.turn) * 0.4 : 0));
       c.drawImage(sheet, -size / 2, -size / 2, size, size);
       c.restore();
       if (b.face && z > 0.4)
-        eyes(c, b.x, b.y - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, {
+        eyes(c, bx, by - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, {
           look: [clamp(dx / 200, -1, 1), clamp(dy / 200, -1, 1)],
         });
     }

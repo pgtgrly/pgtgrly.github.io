@@ -150,6 +150,7 @@ export class Leaf {
           lamp: at(236, 150),
         };
     this.at = at;
+    this.spark ??= [...this.place.lamp];
     this.roof = (x) => f.y + (s.phone ? 40 : 62) * z + Math.sin(x * 0.006 + 1) * 14 * z;
   }
 
@@ -171,7 +172,6 @@ export class Leaf {
               p.board[0] + Math.sin(s.time * 0.5) * p.r * 2.1,
               this.roof(p.board[0]) + 95 * this.z + Math.sin(s.time * 1.1) * 26 * this.z,
             ];
-    this.spark ??= [...p.lamp];
     this.spark[0] += (wish[0] - this.spark[0]) * (1 - Math.exp(-dt * 3));
     this.spark[1] += (wish[1] - this.spark[1]) * (1 - Math.exp(-dt * 3));
   }

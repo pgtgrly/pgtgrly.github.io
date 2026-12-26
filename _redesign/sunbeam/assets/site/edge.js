@@ -55,8 +55,12 @@ export class Edge {
       : [s.W * 0.76, s.H * 0.85, Math.min(s.W * 0.2, s.H * 0.27)];
     // the name, out of galaxies. It has the top of the window
     const text = write(['PRANAV', 'GARG']),
-      m = Math.min((s.W * (s.phone ? 0.88 : 0.8)) / text.w, ((s.H - f.y) * (s.phone ? 0.21 : 0.4)) / text.h),
-      [nx, ny] = [s.W / 2, f.y + (s.H - f.y) * (s.phone ? 0.17 : 0.285)],
+      left = s.phone || s.H > 560 ? 0 : w.x + w.w, // in a low window it is beside the words
+      m = Math.min(
+        ((s.W - left) * (s.phone ? 0.88 : 0.8)) / text.w,
+        ((s.H - f.y) * (s.phone ? 0.21 : 0.4)) / text.h,
+      ),
+      [nx, ny] = [(left + s.W) / 2, f.y + (s.H - f.y) * (s.phone ? 0.17 : 0.285)],
       // two or three beside each other all along the line that a letter is written with
       points = inkOf(text.letters, s.phone ? 0.13 : 0.1).flatMap(([x, y, way], i) =>
         [-1, 1].map((side) => {
@@ -119,8 +123,11 @@ export class Edge {
   tick(s, dt) {
     this.thrown += dt;
     this.away += dt;
+    const was = this.age;
     if (s.still || !s.stops || s.u > BEGUN) this.age += dt;
     else if (s.u < BEGUN - 0.2) this.age = 0;
+    if (was < this.whole && this.age >= this.whole)
+      document.dispatchEvent(new CustomEvent('noise', { detail: 'bang' }));
     // it gets smaller and smaller, on the way to nowhere in particular
     const [rx, ry] = this.rock,
       k = (this.away * 0.05) % 1,
@@ -203,7 +210,7 @@ export class Edge {
       s.hearth = [
         this.sky.x,
         this.sky.y - this.lift,
-        all ** 2 * 0.75 + (since > 0 ? 0.95 * Math.exp(-since * 1.8) : 0),
+        all ** 2 * 0.75 + (since > 0 ? 0.5 * Math.exp(-since * 1.8) : 0),
         this.sky.h,
       ];
     if (!rise) s.lamp = [this.ball[0], this.ball[1] - this.lift, 0.7 * this.small, 30 * s.e];

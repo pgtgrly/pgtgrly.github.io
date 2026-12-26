@@ -53,6 +53,7 @@ body {
 .stop {
   position: relative;
   min-height: 100svh;
+  z-index: 1; /* in front of what the scene says */
   padding: 0 var(--gutter);
   pointer-events: none; /* a touch beside the words goes to the picture */
 }
@@ -74,10 +75,10 @@ body {
 /* what is said on the way stays at the bottom of the window for as long as its piece of the page goes by */
 .way .say {
   position: absolute;
-  top: calc(var(--at) - 50svh);
+  top: calc(var(--at) - 35svh);
   left: 0;
   right: 0;
-  height: 100svh;
+  height: 70svh;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -239,6 +240,12 @@ body {
   left: var(--gutter);
   bottom: 2.2rem;
   width: min(29rem, 100% - 2 * var(--gutter));
+}
+/* words with nothing behind them carry their own piece of the dark */
+:is(.sun, .space, .edge) > .words {
+  text-shadow:
+    0 0 0.35rem rgb(26 7 48 / 0.85),
+    0 0 1.1rem rgb(26 7 48 / 0.75);
 }
 
 /* space: a heading beside the Sun, and a row of worlds */
