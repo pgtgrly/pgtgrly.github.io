@@ -41,6 +41,8 @@ function lines(passing) {
         ];
       }
       if (/auto|scroll/.test(s.overflowX) && a.scrollWidth > a.clientWidth + 2) strip = [z.left, z.right];
+      if (/auto|scroll/.test(s.overflowY) && a.scrollHeight > a.clientHeight + 2)
+        [box[1], box[3]] = [Math.max(box[1], z.top), Math.min(box[3], z.bottom)];
     }
     return { shows, box, strip: strip || [-1e9, 1e9], blends };
   };

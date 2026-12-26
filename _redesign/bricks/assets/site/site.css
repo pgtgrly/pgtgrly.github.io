@@ -153,8 +153,8 @@ html:not(.js) .live {
   font-size: clamp(1.8rem, 2.8vw, 2.25rem);
   line-height: 1.16;
 }
-.leaf .aside {
-  font-size: max(0.84em, 0.96rem);
+.leaf {
+  --aside-size: 0.96rem;
 }
 .leaf > .aside + .go {
   margin-top: 1rem;
@@ -294,6 +294,7 @@ html:not(.js) .live {
   }
   .leaf {
     --aside-gap: 0.6rem;
+    --aside-size: 1.02rem;
   }
   .js .slab.leaf {
     display: block;
@@ -322,9 +323,6 @@ html:not(.js) .live {
   }
   .leaf .posts a {
     font-size: 0.98rem;
-  }
-  .leaf .aside {
-    font-size: 1rem;
   }
   .leaf h3 {
     margin: 0.5rem 0 0.15rem;

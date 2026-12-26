@@ -566,6 +566,9 @@ html:not(.js) .front .end .go {
 }
 .inner .nav a {
   font: 700 1.05rem/1.2 var(--head);
+  text-shadow:
+    0 0 0.6em var(--bg),
+    0 0 0.2em var(--bg);
 }
 .inner .mast-in,
 .inner .sheet {

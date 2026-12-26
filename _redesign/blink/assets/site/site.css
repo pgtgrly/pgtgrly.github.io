@@ -240,7 +240,7 @@
   margin-top: 0.4em;
   font-size: max(0.86em, 0.88rem);
   font-weight: 600;
-  color: #2b1b0c;
+  color: #1f140a;
 }
 :is(.frames, .papers) a:hover {
   background: #1f140a;

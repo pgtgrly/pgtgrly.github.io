@@ -115,6 +115,9 @@ html:not(.js) .world {
 html:not(.lit) .tools {
   display: none;
 }
+html:not(.lit) .front .top {
+  position: absolute; /* there is nothing under it on a page that is all words */
+}
 .front .skip {
   top: 3.8rem;
 }
@@ -127,8 +130,8 @@ html:not(.lit) .tools {
   will-change: transform, opacity;
   color: #fbf0d4;
   text-shadow:
-    0 0 0.3em #04170db0,
-    0 0 0.9em #04170d90;
+    0 0 0.25em #04170d,
+    0 0 0.8em #04170db0;
   opacity: 0;
   font-size: calc(var(--u, 1) * 23px);
   line-height: 1.36;
@@ -165,7 +168,7 @@ html:not(.lit) .tools {
 }
 .print a,
 .print button {
-  color: #ffdc90;
+  color: #ffe7b0;
   font: inherit;
   font-weight: 700;
   text-underline-offset: 0.16em;
@@ -212,6 +215,7 @@ html:not(.lit) .tools {
 }
 .print.card a {
   display: block;
+  font-size: 1.02em;
   color: #8a1518;
   text-decoration-thickness: 0.05em;
 }
@@ -607,6 +611,7 @@ html:not(.lit) .ways a {
   --exits-top: 9px;
   --exits-side: 539px;
   --exits-ink: rgb(255, 223, 158);
+  --exits-halo: 0 0 0.25em #06120c, 0 0 0.6em #06120c;
 }
 @media (max-width: 64rem) {
   :root {
