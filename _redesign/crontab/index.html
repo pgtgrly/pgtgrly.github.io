@@ -33,7 +33,7 @@ layout: null
       <p data-featured class="due aside look" data-due="late">It has never once been on time.</p></div>{% endif %}
   </div></section>
   <section class="job" data-job="3" id="talks" aria-labelledby="h3"><div class="leaves">
-    <div class="leaf"><h2 id="h3">Talks</h2>{% assign half = t.talks.size | plus: 1 | divided_by: 2 %}{% for k in t.talks limit: half %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span></p>{% endfor %}</div>
+    <div class="leaf"><h2 id="h3">Talks</h2>{% assign half = t.talks.size | plus: 1 | divided_by: 2 %}{% if t.talks.size == 1 %}{% assign half = 0 %}<p class="big">{{ t.talking }}</p>{% endif %}{% for k in t.talks limit: half %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span></p>{% endfor %}</div>
     <div class="leaf">{% for k in t.talks offset: half %}<p><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span></p>{% endfor %}</div>
   </div></section>
   <section class="job" data-job="4" id="writing" aria-labelledby="h4"><div class="leaves">

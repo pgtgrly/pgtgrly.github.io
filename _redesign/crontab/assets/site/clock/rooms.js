@@ -8,6 +8,7 @@ import { doors } from './doors.js';
 import { it } from './it.js';
 import { band, pinned, r, still, tall, w } from './page.js';
 import { L } from './places.js';
+import { full } from './full.js';
 import { playAt } from './sound.js';
 import { gold, plateMat } from './stuffs.js';
 import { scene, stageLight } from './workshop.js';
@@ -62,14 +63,16 @@ function tag({ i, x }, y) {
 // g: what stands in the room, seen only while its door is open. open: 0 to 1. since: how long it has been open.
 // enter, act, tap: what its job does when the door opens, at every step, and at a click
 export const rooms = L.cells.map(([x, y, wide, h], i) => {
+  const long = full(i);
+  if (long) L.leaves[i] = L.long;
   const R = {
     x,
     y,
     i,
     w: wide,
     h,
-    flap: tall || i === 1,
-    leaf: L.leaves[i],
+    flap: tall || i === 1 || long,
+    leaf: [...L.leaves[i]],
     open: 0,
     v: 0,
     since: 0,

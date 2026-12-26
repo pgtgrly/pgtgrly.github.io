@@ -10,7 +10,7 @@ modules: # all of them are asked for at once
   [
     scene, apps, jobs/stage, clock/case, clock/dials, clock/hands, clock/it, clock/page, clock/rooms, clock/step, clock/stuffs, clock/time, clock/tour,
     clock/words, clock/workshop, words, changes, kit/shape, kit/geo, crew/botch, crew/fetch, clock/name, clock/works, clock/sound, jobs/set,
-    jobs/letters, jobs/signs, parts/shapes, parts/enamel, clock/places, kit/three.min, clock/roof, clock/cloths, clock/doors, jobs/tinkerer,
+    jobs/letters, jobs/signs, parts/shapes, parts/enamel, clock/places, clock/full, kit/three.min, clock/roof, clock/cloths, clock/doors, jobs/tinkerer,
     jobs/speaker, jobs/writer, jobs/post, clock/daylight, clock/moon, kit/look, parts/dolls, crew/tin, parts/slab, parts/wheels, sound/sound, tune,
     kit/studio, jobs/props, marks, jobs/cut, kit/strokes, sound/voices, sound/theory, sound/score, kit/nature
   ]

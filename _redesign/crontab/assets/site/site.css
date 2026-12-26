@@ -170,6 +170,19 @@
 .flap .leaf:first-child h2 {
   align-self: end;
 }
+/* a wide room with too many words for two doors (full.js) */
+.lit:not(.tall) .flap.one {
+  display: block;
+  padding: calc(var(--w) * 0.075) calc(var(--w) * 0.09) calc(var(--w) * 0.08);
+}
+.lit:not(.tall) .flap.one .leaf:first-child {
+  display: block;
+}
+.lit:not(.tall) .flap.one .leaf + .leaf {
+  border-left: 0;
+  padding-left: 0;
+  margin-top: 0.72em;
+}
 .tall.lit .flap {
   padding: calc(var(--w) * 0.065) calc(var(--w) * 0.08) calc(var(--w) * 0.055);
 }

@@ -2,7 +2,7 @@
 import { tall } from './page.js';
 
 // name: the height at which each of its two lines stands, and how tall they are; win, bio, how: x, y, width, height;
-// cells: the same for the five rooms; leaves: width and height of the board with the words of each; moon, key, bal: x, y, radius; view: width, height and middle of the whole clock
+// cells: the same for the five rooms; leaves: width and height of the board with the words of each; long: the same for a wide room with too many words for two doors; moon, key, bal: x, y, radius; view: width, height and middle of the whole clock
 const WIDE = {
   half: 9.8,
   bottom: -0.02,
@@ -22,6 +22,7 @@ const WIDE = {
     [7, 1.42, 2.5, 2.1],
   ],
   leaves: [1.22, 5.24, 1.22, 1.22, 1.22].map((w) => [w, w > 2 ? 2.3 : 2.06]),
+  long: [2.44, 2.3],
   tag: [2.2, 0.46, -0.62],
   bio: [-7.12, 6.36, 3.95, 1.66],
   how: [7.12, 6.36, 3.95, 1.66],

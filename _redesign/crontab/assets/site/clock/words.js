@@ -1,6 +1,7 @@
 // Real HTML, laid exactly over the enamel.
 import { $$, $, tall, band, root } from './page.js';
 import { L } from './places.js';
+import { LEAST } from './full.js';
 import { jobs } from './time.js';
 import { rooms } from './rooms.js';
 import { V } from '../kit/geo.js';
@@ -39,7 +40,6 @@ const rect = (m, x, y, a, b, z) => {
   if (m) for (const p of Q) p.applyMatrix4(m);
   return Q;
 };
-const LEAST = 14; // no words on a leaf are smaller than this, in pixels
 const set = (e, [a, b], k) => {
   e.style.setProperty('--w', `${(a * k).toFixed(1)}px`);
   e.style.setProperty('--h', `${(b * k).toFixed(1)}px`);
@@ -63,13 +63,13 @@ function write(list, n) {
   const s = scale(n + 1);
   if (!R.flap) {
     for (const e of list) set(e, R.leaf, s);
-    return shrink(list, 0.088 * R.leaf[0] * s, R.leaf[1] * s, LEAST - 1.5);
+    return shrink(list, 0.088 * R.leaf[0] * s, R.leaf[1] * s, 15);
   }
   // a flap may be longer than the window
   const [e] = list;
   const high = Math.min(L.leaves[n][1], room(n + 1));
   set(e, [R.leaf[0], high], s);
-  shrink(list, (tall ? 0.056 : 0.0285) * R.leaf[0] * s, high * s, LEAST);
+  shrink(list, (tall || n !== 1 ? 0.056 : 0.0285) * R.leaf[0] * s, high * s, n === 1 ? 15 : LEAST);
   R.doors[0].stretch(Math.max(high, ends(e) / s));
   set(e, R.leaf, s);
 }

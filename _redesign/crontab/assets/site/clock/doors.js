@@ -136,7 +136,7 @@ const front = (i, w, h, big) => {
 /* ---- one leaf: gold core, lacquer in front, enamel behind ---- */
 const fired = (R, h, seed) =>
   kiln(R.leaf[0], h, R.i * 7 + seed, {
-    size: R.i === 1 && !tall ? 1280 : phone ? 512 : 640,
+    size: R.flap && !tall ? 1280 : phone ? 512 : 640,
     line: LINES[R.i],
     chips: 6,
   });
@@ -158,12 +158,15 @@ function leafOf(R, w, h, seed) {
   return { g, white };
 }
 const screws = (d, places, s) => {
+  const all = [];
   for (const [x, y] of places) {
     const k = screw.clone();
     k.scale.setScalar(s);
     k.position.set(x, y, -0.05);
     d.add(k);
+    all.push(k);
   }
+  return all;
 };
 function cupboard(R) {
   const hw = R.w / 2 - 0.008;
@@ -195,16 +198,20 @@ function flap(R) {
   const { g: b, white } = leafOf(R, R.w - 0.02, 1, 1);
   b.position.y = 0.5;
   d.add(b);
-  if (!tall)
+  const across = tall ? [] : R.i === 1 ? [-1, 0, 1] : [-1, 1];
+  const row = (y) =>
     screws(
       d,
-      [-1, 0, 1].flatMap((a) => [0, 1].map((c) => [a * (R.w / 2 - 0.12), 0.1 + c * (R.leaf[1] - 0.2)])),
+      across.map((a) => [a * (R.w / 2 - 0.12), y]),
       1.3,
     );
+  row(0.1);
+  const low = row(R.leaf[1] - 0.1);
   let was = R.leaf[1];
   // as long as the words need it to be
   const stretch = (h) => {
     R.leaf[1] = h;
+    for (const k of low) k.position.y = h - 0.1;
     if (Math.abs(h / was - 1) < 0.04) return;
     white.map.dispose();
     white.map = fired(R, h, 1);
