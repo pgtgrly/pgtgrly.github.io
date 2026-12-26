@@ -369,6 +369,9 @@
 .meet {
   margin: 0;
 }
+html:not(.js) .meet {
+  display: none;
+}
 .meet button {
   position: fixed;
   z-index: 6;
@@ -457,7 +460,7 @@
     text-shadow: none;
   }
   .js .toon p > a {
-    color: #a52c04;
+    color: #932502;
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }

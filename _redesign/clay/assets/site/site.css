@@ -73,7 +73,7 @@
 .front button:not(:where(.apps-nav *)) {
   font: 800 1rem/1.2 var(--head);
   color: #fff6e4;
-  background: linear-gradient(#d9501a, #c2410f);
+  background: linear-gradient(#c74412, #b53a0c);
   border: 0;
   border-radius: 1.1rem 1.3rem 1.15rem 1.35rem / 1.2rem 1.05rem 1.3rem 1.1rem;
   padding: 0.85rem 1.25rem 0.75rem;
@@ -86,7 +86,7 @@
   text-shadow: 0 1px 1px #7c2607;
 }
 .front button:not(:where(.apps-nav *)):hover {
-  background: linear-gradient(#e55c22, #cc4712);
+  background: linear-gradient(#d04a15, #be3f0e);
 }
 .front button:not(:where(.apps-nav *)):active {
   transform: translateY(3px) scale(1.02, 0.97);
@@ -319,7 +319,7 @@
   padding: 0.7rem 1.8rem;
 }
 .paper h2 {
-  color: #a83a12;
+  color: #8f2c08;
 }
 .writing .paper {
   font-weight: 700;
@@ -343,8 +343,8 @@
 .writing li span {
   flex: none;
   font-weight: 600;
-  font-size: 0.95rem;
-  color: #6a4a30;
+  font-size: 1.13rem; /* the paper lies away from you, and makes it smaller */
+  color: #5a3c24;
 }
 .js .end .paper {
   width: 26rem;
@@ -366,7 +366,7 @@
 }
 .end .paper .way a {
   font: 600 1.15rem/2.2 var(--body);
-  color: #6a4a30;
+  color: #5a3c24;
   text-decoration-thickness: 1px;
 }
 .sound {
@@ -503,7 +503,7 @@
   }
   .writing li span {
     display: block;
-    font-size: 0.875rem;
+    font-size: 0.97rem;
   }
   /* the newest three; the last line goes to all of them */
   .js .writing li:nth-child(n + 4):not(:last-child) {
@@ -725,6 +725,9 @@ html:not(.js) .aside {
 }
 .inner .nav a {
   color: var(--ink);
+  text-shadow:
+    0 0 0.6em rgb(var(--dark)),
+    0 0 0.2em rgb(var(--dark));
 }
 .inner .posts li {
   border-top: 1px solid var(--line);

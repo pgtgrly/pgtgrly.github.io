@@ -189,7 +189,7 @@ html:not(.lit) .s-name {
 }
 html:not(.lit) h1 {
   margin: 0;
-  color: #7f2410;
+  color: #571203;
   font-size: clamp(3.6rem, 15vw, 9.5rem);
   line-height: 0.92;
   text-align: center;
