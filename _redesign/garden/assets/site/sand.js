@@ -185,7 +185,7 @@ export class Sand {
       this.g = new T.PlaneGeometry(2, 2);
       this.quad = new T.Mesh(this.g, this.mLay);
       this.quad.frustumCulled = false;
-      // marks: [x, z, angle, length] [half width, kind, strength, seed]. kinds: 0 rake, 1 paw, 2 rings from a bang, 3 smooth it, 4 one groove
+      // marks: [x, z, angle, length] [half width, kind, strength, seed]. kinds: 0 rake, 1 paw, 2 rings from a bang, 3 smooth it, 4 one groove, 5 put it right again, 6 a ridge over somebody under the snow
       const n = 200,
         g = new T.InstancedBufferGeometry();
       g.setAttribute(
@@ -214,8 +214,10 @@ if(k<.5){float e=abs(l.x)/B.x;al=smoothstep(1.12,1.02,e)*B.z;float t=tooth(l.x/$
 else if(k<1.5){vec2 p=l/B.x;float d=length(p-vec2(0.,-.18))-.42;for(int i=0;i<4;i++){float a=(float(i)-1.5)*.52;d=min(d,length(p-vec2(sin(a)*.70,cos(a)*.62))-.19);}al=smoothstep(.30,.0,d)*.95;h=d<0.?-.045:.016*exp(-d*7.);w=d<0.?.45:0.;b=d<0.?.5:-.05;}
 else if(k<2.5){float r=length(l);al=smoothstep(B.x,B.x-.12,r)*smoothstep(A.w-.7,A.w-.3,r)*B.z*smoothstep(-.02,.10,D.b)*smoothstep(.02,.2,D.r)*smoothstep(-.02,.06,D.g);h=(tooth(r/${(GAP * 1.35).toFixed(3)})-.42)*.066;b=1.;}
 else if(k<3.5){float r=length(l)/B.x;al=smoothstep(1.,.6,r)*B.z;h=(vn(q*6.)-.5)*.02;}
-else{float e=abs(l.x)/B.x;al=smoothstep(1.2,.9,e);h=mix(-.07,.03,smoothstep(.5,1.,e))*B.z;w=(1.-smoothstep(.5,.9,e))*.3;b=mix(.55,-.08,smoothstep(.5,1.,e));}
-if(k<1.5||k>3.5)al*=mix(k<.5?.16:.6,1.,smoothstep(-.05,.10,D.b));al*=1.-solid;gl_FragColor=vec4(h,w,b,al);}`,
+else if(k<4.5){float e=abs(l.x)/B.x;al=smoothstep(1.2,.9,e);h=mix(-.07,.03,smoothstep(.5,1.,e))*B.z;w=(1.-smoothstep(.5,.9,e))*.3;b=mix(.55,-.08,smoothstep(.5,1.,e));}
+else if(k<5.5){vec2 p=plan(q);al=smoothstep(1.,.88,abs(l.x)/B.x)*B.z;h=p.x;w=p.y;b=swept(q);}
+else{float e=abs(l.x)/B.x;al=smoothstep(1.,.75,e)*smoothstep(-.05,.10,D.b);h=-.03;b=-.62*(1.-e*e)*(.5+vn(q*6.));}
+if(k<1.5||(k>3.5&&k<4.5))al*=mix(k<.5?.16:.6,1.,smoothstep(-.05,.10,D.b));al*=1.-solid;gl_FragColor=vec4(h,w,b,al);}`,
       }));
       this.marks = new T.Mesh(g, mark);
       this.marks.frustumCulled = false;

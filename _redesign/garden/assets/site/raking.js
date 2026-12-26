@@ -107,7 +107,7 @@ const SMALL = {
     ],
   ],
 };
-const of = (c) => SMALL[c] || GLYPH[c] || GLYPH[' '];
+const of = (c) => SMALL[c] || GLYPH[c] || GLYPH[c.toUpperCase()] || GLYPH[' '];
 
 /* lines of text -> strokes in letter heights, x to the right, y down from the top of the first line. "low" is how far a tail hangs under the last line */
 export function letter(lines, { gap = 0.22, lead = 1.32 } = {}) {

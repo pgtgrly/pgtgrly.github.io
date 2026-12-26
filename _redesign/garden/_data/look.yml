@@ -1,9 +1,12 @@
 title: "Sand garden"
-says: "A raked garden through a whole year, with my name in the sand and a pond with a heron." # both are for the page with all the worlds
+says: "A raked garden through a whole year, with my name in the sand and two gardeners who put every scratch right again." # both are for the page with all the worlds
 kit: true
+early: js # the class that makes room for the sand; not there without WebGL
+early_inner: js
+gl: true
 theme_color: "#cbbba3"
-og_alt: "A raked sand garden from above in low morning sun. The name Pranav Garg is raked deep into the sand, with grooves running round every letter and round some mossy stones. A ginger cat walks past and a few cherry petals lie about."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+og_alt: "A raked sand garden from above in low morning sun. The name Pranav Garg is raked deep into the sand, with grooves running round every letter and round some mossy stones. A robot made of flowerpots puts the grooves right again behind a robot dog, and a few cherry petals lie about."
+pair: 16 # which of the game’s word pairs it shows: POT, POTATO, because Botch is made of flowerpots
 apps: grow # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [shippori-mincho-400.woff2, shippori-mincho-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [scene, kit/three.min, kit/shape, kit/nature, world, view, year, page, plan, hand, sand, things/surfaces, things/seat, things/fireflies, things/litter, things/trees, crew/gardeners, stops/name, stops/pond, stops/talks, stops/studio, stops/writing, stops/hello, stops/strip, pond/pond, studio/studio, kit/look, kit/geo, sound/sound, tune, raking, things/stones, things/paper, things/rakes, crew/botch, crew/fetch, crew/mess, crew/pottery, crew/sled, crew/tool, crew/walker, pond/boards, pond/plants, crew/moves, pond/bank, pond/heron, pond/koi, pond/spout, pond/water, apps, words, studio/fizz, studio/leaves, studio/letters, studio/stone, sound/voices, sound/theory, sound/score, kit/strokes, kit/mascot, crew/poses, kit/life, changes, marks, faces, kit/studio, kit/mascot-flat] # asked for early, so that the scene starts sooner
