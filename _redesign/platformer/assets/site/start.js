@@ -1,8 +1,6 @@
 // The way in. Without WebGL 2, or if anything goes wrong, that plain page is what stays.
-import { loaded } from './faces.js';
 const root = document.documentElement,
-  plain = (e) => {
-    console.info('The desk could not be set up, so the page is showing its words alone.', e || '');
+  plain = () => {
     root.classList.remove('js', 'lit');
   };
 const able = () => {
@@ -19,7 +17,7 @@ const able = () => {
 };
 const go = () => {
   if (!innerWidth || !innerHeight) return addEventListener('resize', go, { once: true });
-  import('./game.js').then((m) => m.start(loaded)).catch(plain);
+  import('./scene.js').catch(plain);
 };
 if (able()) go();
 else plain();

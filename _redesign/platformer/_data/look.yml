@@ -2,8 +2,8 @@ title: "Desk game"
 says: "A pencil figure on a sunlit desk, where the whole site is the level." # both are for the page with all the worlds
 kit: true
 theme_color: "#efe9d8"
-og_alt: "A squared notebook page on a sunlit desk with the name Pranav Garg drawn on it as a street of block letters. A line of fire is crossing the page and turning the pencil drawing into crayon."
-pair: 0 # CAT and CATER, until the letters in its scene come from the words too
+og_alt: "A squared notebook page on a sunlit desk with the name Pranav Garg drawn on it as a street of block letters. A line of fire is crossing the page and turning the pencil drawing into crayon. Beside the letters a small robot dog is drawing a robot, who has no face yet."
+pair: 31 # LEAF and LEAFLET
 apps: drop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
-music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [hand-700.woff2, hand-400.woff2, literata.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+modules: [scene, state, pen, kit/three.min, kit/shape, hand, page, faces, stage, kit/look, desk, daylight, kit/geo, surfaces, litter, stationery, level, route, name, name-shading, name-houses, name-street, name-life, name-way, noise, sound/sound, sound/voices, sound/theory, tune, sound/score, block, zones, words, metal, bio, planks, coffee, cup, studio, badge, bomb, fuse, phone, letters, screen, sketch, marks, apps, changes, pad, loose, figure, studio-way, job, keyboard, slides, light-box, talks, job-way, pages, sheets, pages-way, doodles, end, mug, botch, scarf, botch-moves, fetch, view, writing, clocks, moment, scrolling, runner, auto, play, lines, dog, trail, errands, gone, eraser, blast, pencil, listen, hands, pointer] # asked for at once, instead of one after another as each is found

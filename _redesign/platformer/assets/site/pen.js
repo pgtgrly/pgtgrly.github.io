@@ -90,7 +90,6 @@ export const STYLES = [
   },
 ];
 const NP = 8,
-  pal = new Float32Array(NP * 2 * 3),
   V4 = () => new T.Vector4();
 export const U = {
   // shared by every ribbon and by every surface that can be drawn on

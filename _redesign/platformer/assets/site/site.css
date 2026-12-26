@@ -12,6 +12,11 @@
   --head: Hand, 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', var(--body);
   --head-w: 700;
   --round: 3px;
+  --tape: #faf4e2f0;
+  --aside-ink: #a3281c;
+  --aside-gap: 0;
+  --aside-w: none;
+  --aside-size: 1em;
 }
 .front {
   background: #efe9d8;
@@ -58,18 +63,31 @@ html:not(.js) .world {
   top: 0;
   right: 0;
   display: flex;
-  gap: 0.2rem 1.5rem;
-  padding: 0.8rem 1.4rem;
-  font: 400 1.25rem/1.3 var(--head);
+  gap: 0.5rem 0.6rem;
+  padding: 0.55rem 0.9rem;
+  font: 400 1.2rem/1.3 var(--head);
   -webkit-text-stroke: 0.35px;
 }
-.top a {
+/* a strip of masking tape on the wood for each */
+.top :is(a, button) {
+  padding: 0.6rem 0.75rem;
+  background: var(--tape);
+  color: #1c1c22;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--link);
-  padding: 0.25rem 0;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
 }
-.front :is(.top, .box) a:hover,
-.box button:hover {
+.top button[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.front .box :is(a, button):hover {
   background: #ffd83d73;
+}
+.front .top :is(a, button):hover {
+  background: #ffe27a;
 }
 main:focus {
   outline: none;
@@ -174,6 +192,16 @@ button {
     margin: 0.75em 0 0 44px;
   }
 }
+.b-pop .apps {
+  --app-size: 2.7rem;
+  --app-dot: 1rem;
+}
+@media (max-aspect-ratio: 92/100) {
+  .b-pop .apps {
+    --app-size: 4.1rem;
+    --app-dot: 1.35rem;
+  }
+}
 .taps {
   display: none;
 }
@@ -188,13 +216,6 @@ button {
 .js .box :focus-visible {
   outline: 4px solid #a32018;
   outline-offset: 5px;
-}
-.pale .top a {
-  color: #fff;
-  text-decoration-color: #fff9;
-}
-.pale .top a:hover {
-  background: #ffffff38 !important;
 }
 .pad {
   position: fixed;
@@ -254,10 +275,17 @@ button {
 @media (max-aspect-ratio: 92/100) {
   .top {
     left: 0;
+    flex-wrap: wrap;
     justify-content: space-between;
-    padding: 0.7rem 1rem;
-    gap: 1rem;
-    font-size: 1.15rem;
+    padding: 0.6rem 0.7rem;
+    gap: 0.5rem 0.4rem;
+    font-size: clamp(0.95rem, 4.6vw, 1.1rem);
+  }
+  .top :is(a, button) {
+    padding-inline: 0.55rem;
+  }
+  .top [data-sound] {
+    order: 2;
   }
 }
 
@@ -326,7 +354,7 @@ html:not(.js) .flat {
   height: auto;
   margin-bottom: 1.5rem;
 }
-html:not(.js) :is(.b-how, [data-do], .wide, .pad) {
+html:not(.js) :is(.b-how, [data-do], [data-sound], .wide, .pad) {
   display: none;
 }
 html:not(.js) #h-studio {
@@ -395,20 +423,20 @@ html:not(.js) .b-pop {
   box-shadow: 2px 5px 10px #0004;
   rotate: -0.6deg;
 }
-html:not(.js) :is(.b-link1, .b-link2, .b-link3, .b-link4, .b-again) {
+html:not(.js) .note {
   display: inline-block;
   background: #f6d86a;
   padding: 0.5rem 1.1rem;
   margin: 0 0.7rem 0.7rem 0 !important;
   box-shadow: 1px 3px 6px #0004;
 }
-html:not(.js) .b-link2 {
+html:not(.js) .note:nth-of-type(4n + 2) {
   background: #f3a36f;
 }
-html:not(.js) .b-link3 {
+html:not(.js) .note:nth-of-type(4n + 3) {
   background: #a9d3e8;
 }
-html:not(.js) .b-link4 {
+html:not(.js) .note:nth-of-type(4n + 4) {
   background: #b8d28e;
 }
 html:not(.js) .b-again {
@@ -416,6 +444,11 @@ html:not(.js) .b-again {
 }
 html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
   padding-block: 0.45rem;
+}
+@media (max-aspect-ratio: 92/100), (max-width: 46.5rem) {
+  html:not(.js) .front {
+    padding-top: 7.2rem;
+  }
 }
 @media (max-width: 40rem) {
   html:not(.js) .b-studio {
@@ -434,26 +467,24 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
   --exits-top: 9px;
-  --exits-side: 502px;
-  --exits-ink: rgb(38, 38, 44);
+  --exits-side: 531px;
+  --exits-ink: #1c1c22;
+  --exits-chip: var(--tape);
+  --exits-pad: 0.65rem;
+  --exits-gap: 0.5rem;
+  --exits-size: 1.05rem;
+  --exits-round: 0;
   --exits-face: Hand, 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', Literata, Georgia, serif;
 }
-@media (max-width: 64rem) {
+@media (max-aspect-ratio: 92/100), (max-width: 46.5rem) {
   :root {
-    --exits-top: 29px;
-    --exits-side: 16px;
-  }
-}
-@media (max-width: 40rem) {
-  :root {
-    --exits-top: 29px;
-    --exits-side: 16px;
+    --exits-top: 61px;
+    --exits-side: 11px;
   }
 }
 @media (max-width: 340px) {
   :root {
-    --exits-top: 52px;
-    --exits-side: 39px;
+    --exits-top: 102px;
   }
 }
 /* end */
