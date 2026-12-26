@@ -391,7 +391,7 @@ html:not(.js) header .copy.right {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 28px;
+    --exits-top: 40px;
     --exits-side: 18px;
     --exits-ink: rgb(20, 10, 6);
     --exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
