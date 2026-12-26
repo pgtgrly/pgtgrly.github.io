@@ -35,9 +35,9 @@ const SEAL = 0.17;
 const TINTS = [
   [0.76, 0.64, 0.46],
   [0.86, 0.75, 0.58],
-  [0.66, 0.53, 0.37],
+  [0.8, 0.67, 0.49],
   [0.8, 0.69, 0.54],
-  [0.72, 0.56, 0.42],
+  [0.83, 0.68, 0.52],
 ];
 
 // something wrapped in paper: a box with soft edges, a fold across its front and the paper tucked in
@@ -72,7 +72,7 @@ export class Pile extends Place {
     this.set = KINDS[this.kind];
     this.items = $$('.packet', this.el);
     this.frame = { ...this.set.frame, at: [0, 0, 0] };
-    this.key = 38;
+    this.key = 105; // enough to read the lowest title by
   }
   plan() {
     const { set, items } = this;

@@ -52,7 +52,7 @@ export class Talks extends Place {
     this.set = KINDS[this.kind];
     this.items = $$('.sheet', this.el);
     this.frame = { ...this.set.frame, at: [0, 0, 0] };
-    this.key = 60;
+    this.key = 95;
   }
   plan() {
     const { set, items } = this;

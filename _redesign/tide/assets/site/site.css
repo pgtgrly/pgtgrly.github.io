@@ -392,7 +392,7 @@ html {
 
 /* without 3D or scripts: each age is a band of the page */
 html:not(.js) .front {
-  background: #8a9a5a;
+  background: #7d8c4f;
 }
 html:not(.js) .world,
 html:not(.js) .log {

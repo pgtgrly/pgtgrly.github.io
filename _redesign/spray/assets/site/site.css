@@ -287,9 +287,12 @@
   padding: 0 0.85rem;
   border: 0;
   background: none;
-  color: #f7efdf;
+  color: #fff;
   font: 800 1.1rem/1 var(--head);
   white-space: nowrap;
+  text-shadow:
+    0 0 0.2em #0d0c12,
+    0 0 0.5em #0d0c12;
 }
 .tools button:hover {
   text-decoration: underline;
@@ -297,6 +300,7 @@
 .tools [aria-pressed='true'] {
   background: #f7efdf;
   color: #17161c;
+  text-shadow: none;
 }
 .desk :focus-visible {
   outline-color: #fff;
@@ -367,6 +371,11 @@
 .lit .written li + li {
   margin-top: 1.35rem;
 }
+.lit .written li :is(a, time) {
+  text-shadow:
+    0 0 0.16em #0d0c12cc,
+    0 0 0.5em #0d0c12cc;
+}
 .lit .written time {
   flex: none;
   color: #fff;
@@ -407,6 +416,7 @@
 .tools .call {
   background: #ffc814;
   color: #17161c;
+  text-shadow: none;
 }
 .tools .down {
   display: none;
