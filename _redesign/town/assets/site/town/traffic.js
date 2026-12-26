@@ -2,6 +2,7 @@
 import { vehicles, U, V, at, clamp, mix, rng, T } from './make.js';
 import { Many } from '../kit/geo.js';
 import { ROAD } from './plan.js';
+import { choose } from './spare.js';
 import { col } from './life.js';
 
 const E0 = 2.2;
@@ -102,8 +103,9 @@ export function* traffic(town, life) {
 
   /* ---- vehicles ---- */
   const mats = { plain: g.mat({ vary: 0.04 }), car: g.mat({ key: 'c', vary: 0 }) },
-    set = (geo_, n, m = mats.plain, colours = false) => {
-      const q = new Many(geo_, m, n, { colours });
+    set = (kind, n, m = mats.plain, colours = false) => {
+      const q = new Many(kind.shape, m, n, { colours });
+      choose(q.mesh, kind);
       scene.add(q.mesh);
       return q;
     },

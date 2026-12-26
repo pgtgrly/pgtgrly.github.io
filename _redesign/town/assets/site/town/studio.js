@@ -3,9 +3,10 @@ import { K, place, V, at, ball, can, pipe, paint, join, TAU, T } from './make.js
 import { bomb, BRAND } from '../kit/studio.js';
 import { list, tiles } from '../words.js';
 import { F } from './plan.js';
+import { shadowInSight } from './spare.js';
 
 export function* studio(town, site) {
-  const { L, H, home, plant, washing, scene, r, sp, cyl, dome, wood, glossy, show, frame, glow } = site;
+  const { L, H, home, plant, washing, scene, r, sp, cyl, bulb, wood, glossy, show, frame, glow } = site;
   /* 2. The studio: a workshop on a roof, under a sign that is not safe */
   {
     const [x0, z0, x1, z1] = sp.studio,
@@ -183,7 +184,7 @@ export function* studio(town, site) {
         ),
       );
     }
-    g.add(new T.Mesh(join(P), glossy));
+    g.add(shadowInSight(new T.Mesh(join(P), glossy)));
     g.children[0].castShadow = g.children[0].receiveShadow = true;
     scene.add(g);
     const big = L.narrow ? 1 : 1.32;
@@ -228,7 +229,7 @@ export function* studio(town, site) {
     h.box(cx, y, shelf.z, 19.2, 1.25, 1.7, '#111215', K.shine);
     h.box(cx, y + 1.25, shelf.z, 19.5, 0.12, 2, '#ff5a1f', K.shine);
     for (let i = 0; i < 31; i++)
-      h.put(dome, cx - 9.3 + i * 0.62, y + 1.1, z1 - 0.8, 0, 0.11, '#ffd9a0', K.lamp, 0.2);
+      h.put(bulb, cx - 9.3 + i * 0.62, y + 1.1, z1 - 0.8, 0, 0.11, '#ffd9a0', K.lamp, 0.2);
     const late = tiles.filter((t) => t.late).length;
     const most = L.narrow ? 11 : 13; // as wide as a word may get
     const size = Math.min(1.15, most / (1.9 * Math.max(1, tiles.length)));

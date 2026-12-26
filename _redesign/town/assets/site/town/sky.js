@@ -4,6 +4,7 @@ import { Many } from '../kit/geo.js';
 import { person, Birds, Flock } from '../kit/life.js';
 import { Sparks } from '../kit/nature.js';
 import { F } from './plan.js';
+import { fewerRings, shadowInSight } from './spare.js';
 
 export function* sky(town, life) {
   const {
@@ -66,7 +67,7 @@ export function* sky(town, life) {
           paint(at(ball(0.14, 8, 6), s * (W - 0.24), 1.1, k * 0.85), '#fff3d6', 0.2, 0, 1),
         ),
       );
-    const tr = (town.train = new T.Mesh(join(parts), town.glossy));
+    const tr = (town.train = shadowInSight(new T.Mesh(join(parts), town.glossy)));
     tr.castShadow = tr.receiveShadow = true;
     scene.add(tr);
     const { z, y, x0, x1 } = town.metro,
@@ -129,6 +130,7 @@ export function* sky(town, life) {
         tip: '#2a1d16',
         chord: 0.4,
       });
+    fewerRings(pig);
     lampLit(pig.mesh.material);
     scene.add(pig.mesh, kt.mesh);
     const R = 0.17 + 2 * F + 0.85;

@@ -1,6 +1,7 @@
 // A building, and what stands on and around one: tanks, washing, balconies, shop fronts, plants, poles.
-import { Heap, K, inset, area, place, at, ball, can, turn, rng, T } from './make.js';
+import { Heap, K, inset, area, place, at, can, turn, rng, T } from './make.js';
 import { F, WORDS } from './plan.js';
+import { bead, lean, plain } from './spare.js';
 
 // the height of a floor; the width of a road
 const PAINT = [
@@ -42,58 +43,100 @@ export function homes(town, land) {
       const q = new T.Color(c).offsetHSL((r() - 0.5) * 0.03, (r() - 0.5) * 0.1, (r() - 0.5) * k);
       return '#' + q.getHexString();
     };
-  const tank = turn(
-      [
-        [0, 1.28],
-        [0.2, 1.3],
-        [0.24, 1.2],
-        [0.52, 1.08],
-        [0.6, 1.0],
-        [0.6, 0.8],
-        [0.63, 0.76],
-        [0.6, 0.72],
-        [0.6, 0.5],
-        [0.63, 0.46],
-        [0.6, 0.42],
-        [0.6, 0.1],
-        [0.56, 0],
-        [0, 0],
-      ],
-      14,
+  // round things on roofs. The points go from the foot up, so that the outside is out
+  const tank = plain(
+      lean(
+        turn(
+          [
+            [0.56, 0],
+            [0.6, 0.1],
+            [0.6, 0.42],
+            [0.63, 0.46],
+            [0.6, 0.5],
+            [0.6, 0.72],
+            [0.63, 0.76],
+            [0.6, 0.8],
+            [0.6, 1.0],
+            [0.52, 1.08],
+            [0.24, 1.2],
+            [0.2, 1.3],
+            [0, 1.28],
+          ],
+          14,
+        ),
+      ),
+      lean(
+        turn(
+          [
+            [0.61, 0],
+            [0.62, 1.0],
+            [0.24, 1.24],
+            [0, 1.29],
+          ],
+          9,
+        ),
+      ),
+      1.2,
     ),
-    dish = turn(
-      [
-        [0, 0.06],
-        [0.2, 0.09],
-        [0.38, 0.2],
-        [0.42, 0.26],
-        [0.39, 0.22],
-        [0.2, 0.12],
-        [0, 0.09],
-      ],
-      14,
+    dish = plain(
+      lean(
+        turn(
+          [
+            [0, 0.06],
+            [0.2, 0.09],
+            [0.38, 0.2],
+            [0.42, 0.26],
+            [0.39, 0.22],
+            [0.2, 0.12],
+            [0, 0.09],
+          ],
+          14,
+        ),
+      ),
+      lean(
+        turn(
+          [
+            [0, 0.06],
+            [0.42, 0.25],
+            [0, 0.09],
+          ],
+          9,
+        ),
+      ),
+      1.5,
     ),
-    pot = turn(
-      [
-        [0, 0.3],
-        [0.17, 0.3],
-        [0.2, 0.34],
-        [0.16, 0.1],
-        [0.12, 0],
-        [0, 0],
-      ],
-      9,
+    pot = plain(
+      lean(
+        turn(
+          [
+            [0.12, 0],
+            [0.16, 0.1],
+            [0.2, 0.34],
+            [0.17, 0.3],
+            [0, 0.3],
+          ],
+          9,
+        ),
+      ),
+      turn(
+        [
+          [0.13, 0],
+          [0.2, 0.34],
+        ],
+        6,
+      ),
+      3,
     ),
-    bushy = new T.IcosahedronGeometry(0.3, 1),
-    pole = can(0.05, 0.07, 1, 8),
-    blobs = ball(1, 10, 7);
-  {
-    const p = bushy.attributes.position;
+    bushy = plain(new T.IcosahedronGeometry(0.3, 1), new T.IcosahedronGeometry(0.31, 0), 1.4),
+    pole = plain(can(0.05, 0.07, 1, 8), can(0.053, 0.074, 1, 5, true), 3),
+    blobs = plain(bead(20), bead(8));
+  for (const g of [bushy, bushy.plain]) {
+    const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const k = 0.8 + 0.5 * (Math.sin(p.getX(i) * 31) * Math.cos(p.getZ(i) * 27) * 0.5 + 0.5);
       p.setXYZ(i, p.getX(i) * k, p.getY(i) * k + 0.1, p.getZ(i) * k);
     }
-    bushy.computeVertexNormals();
+    g.computeVertexNormals();
   }
   const plant = (h, x, y, z, s, id = 0) => {
     h.put(pot, x, y, z, 0, s, pick(['#a4492a', '#8f3f25', '#c9c2b4', '#355d7a']), K.matt, 0, id);

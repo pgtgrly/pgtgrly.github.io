@@ -3,13 +3,15 @@ import { K, Heap, lampLit, place, V, ball, can, pipe, mix, T } from './make.js';
 import { stuff } from '../kit/look.js';
 import { painted } from '../kit/geo.js';
 import { WORDS } from './plan.js';
+import { bead, lean, plain, shadowInSight } from './spare.js';
 
 export const say = (w) => WORDS.indexOf(w);
 
 export function boards(town, site) {
   const { L, H, home, plant, washing, board, pole, lamps, scene, r, spots: sp } = town,
-    cyl = can(1, 1, 1, 14),
-    dome = ball(1, 18, 12),
+    cyl = plain(can(1, 1, 1, 14), can(1.05, 1.05, 1, 7), 0.45),
+    dome = plain(lean(ball(1, 18, 12)), lean(ball(1, 8, 5)), 0.4),
+    bulb = plain(bead(80), bead(8)),
     wood = '#7a4b2a';
   const tile = town.look.tile({
     size: 256,
@@ -23,7 +25,7 @@ export function boards(town, site) {
       'gl',
     )),
     show = (town.show = (g, m = glossy, cast = true) => {
-      const o = new T.Mesh(g, m);
+      const o = shadowInSight(new T.Mesh(g, m));
       o.castShadow = cast;
       o.receiveShadow = true;
       scene.add(o);
@@ -106,6 +108,7 @@ export function boards(town, site) {
     sp,
     cyl,
     dome,
+    bulb,
     wood,
     glossy,
     show,

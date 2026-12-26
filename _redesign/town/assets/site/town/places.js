@@ -3,7 +3,7 @@ import { K, place, at, can, mix, T } from './make.js';
 import { F, ROAD } from './plan.js';
 
 export function* others(town, site) {
-  const { L, H, home, plant, pole, r, sp, cyl, dome, wood, frame, glow } = site;
+  const { L, H, home, plant, pole, r, sp, cyl, bulb, wood, frame, glow } = site;
   /* 3. The cinema */
   {
     const [x0, z0, x1, z1] = sp.cinema,
@@ -49,7 +49,7 @@ export function* others(town, site) {
     }
     h.box(cx, 4, z1 + 2.1, x1 - x0 + 1, 0.5, 4.4, '#c4472e', K.shine, { foot: true });
     for (let i = 0; i < 40; i++)
-      h.put(dome, mix(x0 - 0.3, x1 + 0.3, i / 39), 4.25, z1 + 4.33, 0, 0.11, '#ffd9a0', K.lamp, 0.2);
+      h.put(bulb, mix(x0 - 0.3, x1 + 0.3, i / 39), 4.25, z1 + 4.33, 0, 0.11, '#ffd9a0', K.lamp, 0.2);
     for (const x of [x0 + 1, cx - 5, cx + 5, x1 - 1])
       h.put(cyl, x, 2.1, z1 + 3.6, 0, [0.18, 3.9, 0.18], '#d8d2c4', K.shine);
     h.box(cx, 0.17, z1 + 0.1, 12, 3.4, 0.2, '#2a1c14', K.shop, { across: 4, up: 1 });
@@ -89,7 +89,7 @@ export function* others(town, site) {
       for (let j = 0; j < 5; j++) {
         const q = 2.6 + (j * l) / 5.2;
         h.put(
-          dome,
+          bulb,
           cx + Math.cos(a) * q,
           5.1 + Math.sin(a) * q * 0.92,
           z1 + 0.42,

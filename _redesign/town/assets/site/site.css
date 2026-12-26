@@ -203,6 +203,15 @@
 .bill .go {
   margin-top: 0.75rem;
 }
+/* without the scene the board is narrower, so the bill hangs under the studio's name */
+@media (min-width: 40.01rem) {
+  :root:not(.lit) .board.studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root:not(.lit) .bill {
+    margin: 0 1.1rem 1.1rem;
+  }
+}
 .work {
   --off: #f1ede2;
   --on: #1d2329;

@@ -5,13 +5,21 @@ import { Limbs, person } from '../kit/life.js';
 import { Sparks } from '../kit/nature.js';
 import { smooth } from '../kit/shape.js';
 import { ROAD, F } from './plan.js';
+import { fewerSides } from './spare.js';
 import { col } from './life.js';
 
 export function* people(town, life) {
   const { L, scene, letters, sp, small, r, lite, pick, SKIN, LEGS, BRIGHT, HAIR, loops, crossers, up, look } =
     life;
   /* ---- people ---- */
-  const mob = (town.mob = new Limbs(town, small ? 4200 : 7600, { rough: 0.8, sheen: 0.2, a: 7, b: 2 }));
+  const mob = (town.mob = fewerSides(
+    new Limbs(town, small ? 4200 : 7600, { rough: 0.8, sheen: 0.2, a: 7, b: 2 }),
+    [
+      [7, 2],
+      [5, 1],
+      [3, 1],
+    ],
+  ));
   lampLit(mob.mesh.material, 'mob');
   scene.add(mob.mesh);
   town.look1 = look;

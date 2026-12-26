@@ -4,7 +4,7 @@ import { F, ROAD } from './plan.js';
 import { say } from './boards.js';
 
 export function* sights(town, site) {
-  const { L, H, plant, board, pole, scene, r, sp, cyl, dome, glow } = site;
+  const { L, H, plant, board, pole, scene, r, sp, cyl, dome, bulb, glow } = site;
   /* the temple, with its tower of painted figures, and its tank */
   {
     const [x0, z0, x1, z1] = sp.temple,
@@ -276,7 +276,7 @@ export function* sights(town, site) {
       board(h, say(w), x, 1.0 - 0.4, z + 5.68, 2.3, 0.7, 0);
       for (let i = 0; i < 16; i++)
         h.put(
-          dome,
+          bulb,
           x - 1 + (i % 8) * 0.28,
           1.55 + (i > 7) * 0.16,
           z + 4.8 + (i > 7) * 0.1,

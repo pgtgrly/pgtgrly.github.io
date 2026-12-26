@@ -6,6 +6,7 @@ import { V } from './kit/geo.js';
 import { skin, U, lampMap, inside } from './town/make.js';
 import { layout, signs, ROAD, F } from './town/plan.js';
 import { at, sunAt } from './town/hours.js';
+import { look as spare } from './town/spare.js';
 import { homes } from './town/homes.js';
 import { ground } from './town/ground.js';
 import { name } from './town/name.js';
@@ -523,6 +524,7 @@ function tick(dt, blind) {
   look.time = U.uTime.value = town.wind.value = town.t;
   light();
   shoot(dt);
+  spare(cam, sun, town.S * sharp());
   for (const f of town.tasks) f(dt, town.t);
   if (town.moved) {
     town.moved = false;
@@ -548,6 +550,7 @@ const later = () => {
     if (still) later();
   };
 town.wake = wake;
+const sharp = () => Math.min(devicePixelRatio, small ? 2 : 1.75);
 function fit() {
   W = innerWidth;
   H = innerHeight;
@@ -556,7 +559,7 @@ function fit() {
   town.H = H;
   canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
-  look.size(W, H, Math.min(devicePixelRatio, small ? 2 : 1.75));
+  look.size(W, H, sharp());
   cam.aspect = W / H;
   if (ready) survey();
 }

@@ -2,6 +2,7 @@
 import * as T from '../kit/three.min.js';
 import { clamp, mix, rng, TAU } from '../kit/shape.js';
 import { V, at, ball, can, box, turn, pipe, paint, join, painted, geo } from '../kit/geo.js';
+import { choose, lean, onlyInSight, together } from './spare.js';
 
 // what a surface is made of
 export const K = {
@@ -52,7 +53,14 @@ export class Heap {
     this.U = [];
     this.C = [];
     this.M = [];
-    this.I = [];
+    // the triangles, in five lots: round things as they look close by, what lies level, rails and wires, all the rest,
+    // and the round things from afar
+    this.round = [];
+    this.level = [];
+    this.thin = [];
+    this.rest = [];
+    this.plain = [];
+    this.I = this.rest;
   }
   quad(a, b, c, d, uv, colour, kind, seed = 0, id = 0) {
     // corners go round anticlockwise as you look at it
@@ -68,7 +76,7 @@ export class Heap {
       this.C.push(C.r, C.g, C.b);
       this.M.push(kind, seed, id);
     }
-    this.I.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    (N0.y > 0.9999 ? this.level : this.I).push(o, o + 1, o + 2, o, o + 2, o + 3);
     if (kind === K.cloth) this.I.push(o, o + 2, o + 1, o, o + 3, o + 2);
   }
   // a wall from one corner to the next, seen from outside. across and up are how many windows and floors it has
@@ -127,6 +135,7 @@ export class Heap {
       s = Math.sin(yaw),
       q = (a, b) => [x + ((a * w) / 2) * c + ((b * d) / 2) * s, z - ((a * w) / 2) * s + ((b * d) / 2) * c],
       p = [q(-1, -1), q(1, -1), q(1, 1), q(-1, 1)];
+    if (Math.min(Math.max(w, h), Math.max(h, d), Math.max(w, d)) < 0.06) this.I = this.thin;
     for (let i = 0; i < 4; i++)
       this.wall(p[i], p[(i + 1) % 4], y, y + h, colour, kind, seed + i * 0.13, id, across, up);
     const f = (Y, l, k, cc) =>
@@ -140,9 +149,16 @@ export class Heap {
       );
     f(y + h, [3, 2, 1, 0], top, topc);
     if (foot) f(y, [0, 1, 2, 3], kind, colour);
+    this.I = this.rest;
   }
-  // any made shape, painted one colour
-  add(g, m, colour, kind = K.shine, seed = 0, id = 0) {
+  // any made shape, painted one colour. If it has a plainer one to go with it, both go in
+  add(g, m, ...look) {
+    const e = m.elements;
+    if (!g.plain || Math.hypot(e[0], e[1], e[2]) > g.upto) return this.pour(g, m, this.rest, ...look);
+    this.pour(g, m, this.round, ...look);
+    this.pour(g.plain, m, this.plain, ...look);
+  }
+  pour(g, m, into, colour, kind = K.shine, seed = 0, id = 0) {
     const p = g.attributes.position,
       n = g.attributes.normal,
       u = g.attributes.uv,
@@ -159,8 +175,8 @@ export class Heap {
       k ? this.C.push(k.getX(i) * C.r, k.getY(i) * C.g, k.getZ(i) * C.b) : this.C.push(C.r, C.g, C.b);
       this.M.push(kind, seed, id);
     }
-    if (g.index) for (const i of g.index.array) this.I.push(o + i);
-    else for (let i = 0; i < p.count; i++) this.I.push(o + i);
+    if (g.index) for (const i of g.index.array) into.push(o + i);
+    else for (let i = 0; i < p.count; i++) into.push(o + i);
   }
   put(g, x, y, z, yaw, s, colour, kind, seed = 0, id = 0) {
     this.add(
@@ -195,27 +211,36 @@ export class Heap {
     for (const [a, b, c] of tri) {
       const [p, q, r] = [all[a], all[b], all[c]],
         s = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-      s < 0 ? this.I.push(o + a, o + b, o + c) : this.I.push(o + a, o + c, o + b);
+      s < 0 ? this.level.push(o + a, o + b, o + c) : this.level.push(o + a, o + c, o + b);
     }
   }
   get size() {
-    return this.I.length / 3;
+    return this.P.length / 9;
   }
   mesh(mat, depth) {
     const g = new T.BufferGeometry(),
-      f = (a, n) => new T.BufferAttribute(new Float32Array(a), n);
+      f = (a, n) => new T.BufferAttribute(new Float32Array(a), n),
+      { round, level, thin, rest, plain } = this;
     g.setAttribute('position', f(this.P, 3));
     g.setAttribute('normal', f(this.N, 3));
     g.setAttribute('uv', f(this.U, 2));
     g.setAttribute('color', f(this.C, 3));
     g.setAttribute('aM', f(this.M, 3));
-    g.setIndex(new T.BufferAttribute(new Uint32Array(this.I), 1));
-    g.computeBoundingSphere();
-    g.boundingSphere.radius += 6;
-    const m = new T.Mesh(g, mat);
+    g.setIndex(new T.BufferAttribute(new Uint32Array(round.concat(level, thin, rest, plain)), 1));
+    g.computeBoundingBox();
+    const m = onlyInSight(new T.Mesh(g, mat), V(1, 8, 1)); // room for roofs that lift
     m.castShadow = m.receiveShadow = true;
     m.customDepthMaterial = depth;
-    this.P = this.N = this.U = this.C = this.M = this.I = null;
+    // the sun is always above, so what lies level has its lit side up and draws no shadow of its own
+    const [a, b, c, d, e] = [round, level, thin, rest, plain].map((l) => l.length);
+    choose(m, {
+      near: [0, a + b + c + d],
+      away: [a, b + c + d + e],
+      shadow: [a + b, c + d + e],
+      awayShadow: [a + b + c, d + e],
+    });
+    this.P = this.N = this.U = this.C = this.M = null;
+    this.round = this.level = this.thin = this.rest = this.plain = this.I = null;
     return m;
   }
 }
@@ -580,44 +605,57 @@ export function side(pts, wide, { r = 0.05, seg = 2, hole } = {}) {
   g.rotateY(-Math.PI / 2);
   return g;
 }
-const wheel = (x, y, z, r, w) => [
-  paint(at(can(r, r, w, 18), x, y, z, 0, 0, Math.PI / 2), '#17171a', 0.85),
-  paint(at(can(r * 0.55, r * 0.55, w + 0.02, 14), x, y, z, 0, 0, Math.PI / 2), '#b9bcc0', 0.35, 0.7),
-];
-const man = (x, y, z, top, legs, o = {}) => {
-  const s = '#6d3f22',
-    L = [];
-  const cap = (a, b, r, c) => {
-    const p = V(...a),
-      q = V(...b),
-      d = q.clone().sub(p),
-      g = new T.CapsuleGeometry(r, d.length(), 3, 7);
-    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()));
-    const m = p.add(V(...b)).multiplyScalar(0.5);
-    g.translate(m.x + x, m.y + y, m.z + z);
-    L.push(paint(g, c, 0.8));
+/* the shapes a vehicle and its driver are put together from. few: the same with fewer sides, for the far side of town */
+function parts(few) {
+  const n = (k, least = 5) => (few ? Math.max(least, Math.round(k * 0.45)) : k),
+    tube = (a, b, h, k, open) => can(a, b, h, n(k, 7), open),
+    globe = (r, a, b) => lean(ball(r, n(a), n(b, 3))),
+    ring = (R, r, a, b) => new T.TorusGeometry(R, r, n(a, 3), n(b, 10)),
+    rod = (pts, r, a, steps) => pipe(pts, r, n(a, 3), n(steps, Math.min(steps, 2))),
+    block = (w, h, d, r, seg) => box(w, h, d, r, n(seg, 1)),
+    cut = (pts, wide, o = {}) => side(pts, wide, { ...o, seg: few ? 1 : o.seg });
+  const wheel = (x, y, z, r, w) => [
+    paint(at(tube(r, r, w, 18), x, y, z, 0, 0, Math.PI / 2), '#17171a', 0.85),
+    paint(at(tube(r * 0.55, r * 0.55, w + 0.02, 14), x, y, z, 0, 0, Math.PI / 2), '#b9bcc0', 0.35, 0.7),
+  ];
+  const man = (x, y, z, top, legs, o = {}) => {
+    const s = '#6d3f22',
+      L = [];
+    const cap = (a, b, r, c) => {
+      const p = V(...a),
+        q = V(...b),
+        d = q.clone().sub(p),
+        g = lean(new T.CapsuleGeometry(r, d.length(), n(3, 1), n(7, 4)));
+      g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()));
+      const m = p.add(V(...b)).multiplyScalar(0.5);
+      g.translate(m.x + x, m.y + y, m.z + z);
+      L.push(paint(g, c, 0.8));
+    };
+    const h = o.hold || [0.2, 0.42, 0.42];
+    cap([0, 0.05, 0], [0, 0.48, 0.03], 0.15, top);
+    cap([0, 0.62, 0.05], [0, 0.74, 0.06], 0.09, s);
+    L.push(
+      paint(at(globe(0.115, 10, 8), x, y + 0.78, z + 0.03), o.helmet || '#14110f', o.helmet ? 0.3 : 0.8),
+    );
+    for (const e of [-1, 1]) {
+      cap([e * 0.18, 0.47, 0.03], [e * 0.24, 0.26, 0.2], 0.05, top);
+      cap([e * 0.24, 0.26, 0.2], [e * h[0], h[1], h[2]], 0.042, s);
+      cap([e * 0.09, 0.02, 0.05], [e * 0.12, -0.02, 0.42], 0.075, legs);
+      cap([e * 0.12, -0.02, 0.42], [e * 0.12, -0.4, 0.4], 0.055, legs);
+    }
+    return L;
   };
-  const h = o.hold || [0.2, 0.42, 0.42];
-  cap([0, 0.05, 0], [0, 0.48, 0.03], 0.15, top);
-  cap([0, 0.62, 0.05], [0, 0.74, 0.06], 0.09, s);
-  L.push(paint(at(ball(0.115, 10, 8), x, y + 0.78, z + 0.03), o.helmet || '#14110f', o.helmet ? 0.3 : 0.8));
-  for (const e of [-1, 1]) {
-    cap([e * 0.18, 0.47, 0.03], [e * 0.24, 0.26, 0.2], 0.05, top);
-    cap([e * 0.24, 0.26, 0.2], [e * h[0], h[1], h[2]], 0.042, s);
-    cap([e * 0.09, 0.02, 0.05], [e * 0.12, -0.02, 0.42], 0.075, legs);
-    cap([e * 0.12, -0.02, 0.42], [e * 0.12, -0.4, 0.4], 0.055, legs);
-  }
-  return L;
-};
-export function vehicles() {
-  const night = 'glowC*=.12+uNight*3.;',
-    mk = (parts) => join(parts),
+  return { tube, globe, ring, rod, block, cut, wheel, man };
+}
+function fleet(few) {
+  const { tube, globe, ring, rod, block, cut, wheel, man } = parts(few),
+    mk = (list) => join(list),
     quad = (w, h, x, y, z, rx = 0, ry = 0) => at(new T.PlaneGeometry(w, h), x, y, z, rx, ry);
   const auto = mk(
     [
       // green and yellow, three wheels
       paint(
-        side(
+        cut(
           [
             [-1.28, 0.34],
             [-1.3, 0.98],
@@ -632,7 +670,7 @@ export function vehicles() {
         0.35,
       ),
       paint(
-        side(
+        cut(
           [
             [0.28, 0.3],
             [0.3, 0.46],
@@ -650,7 +688,7 @@ export function vehicles() {
         0.32,
       ),
       paint(
-        side(
+        cut(
           [
             [-1.32, 0.96],
             [-1.31, 1.42],
@@ -677,19 +715,19 @@ export function vehicles() {
       paint(at(new T.BoxGeometry(1.1, 0.6, 0.03), 0, 1.3, 0.62, -0.26), '#0b1013', 0.08, 0.3),
       paint(at(new T.BoxGeometry(1.14, 0.05, 0.05), 0, 1.0, 0.72), '#101214', 0.5),
       ...[-1, 1].map((s) =>
-        paint(pipe([V(s * 0.6, 0.98, 0.62), V(s * 0.6, 1.64, 0.46)], 0.028, 6, 2), '#141414', 0.5),
+        paint(rod([V(s * 0.6, 0.98, 0.62), V(s * 0.6, 1.64, 0.46)], 0.028, 6, 2), '#141414', 0.5),
       ),
       paint(at(new T.BoxGeometry(1.1, 0.3, 0.4), 0, 0.66, -0.86), '#3a1512', 0.6),
       paint(at(new T.BoxGeometry(1.1, 0.55, 0.1), 0, 1.02, -1.1), '#3a1512', 0.6),
       ...man(0, 0.72, 0.1, '#a98b52', '#a98b52', { hold: [0.22, 0.4, 0.46] }),
-      paint(at(ball(0.12, 12, 8), 0, 0.84, 1.04), '#fff1cc', 0.2, 0, 1),
-      paint(at(new T.TorusGeometry(0.12, 0.022, 6, 14), 0, 0.84, 1.06), '#d9dcde', 0.2, 0.9),
+      paint(at(globe(0.12, 12, 8), 0, 0.84, 1.04), '#fff1cc', 0.2, 0, 1),
+      paint(at(ring(0.12, 0.022, 6, 14), 0, 0.84, 1.06), '#d9dcde', 0.2, 0.9),
       ...[-1, 1].map((s) =>
         paint(at(new T.BoxGeometry(0.12, 0.07, 0.03), s * 0.5, 0.84, -1.33), '#ff2a14', 0.3, 0, 1),
       ),
       paint(quad(0.5, 0.12, 0, 0.58, -1.335, 0, Math.PI), '#ffd21c', 0.5),
       paint(at(new T.BoxGeometry(1.27, 0.06, 1.02), 0, 0.72, -0.8), '#f2b705', 0.4),
-      ...[-1, 1].map((s) => paint(at(ball(0.07, 8, 6), s * 0.66, 1.12, 0.7), '#c9ccce', 0.15, 0.9)),
+      ...[-1, 1].map((s) => paint(at(globe(0.07, 8, 6), s * 0.66, 1.12, 0.7), '#c9ccce', 0.15, 0.9)),
       wheel(0, 0.24, 0.86, 0.24, 0.13),
       wheel(0.52, 0.24, -0.82, 0.24, 0.15),
       wheel(-0.52, 0.24, -0.82, 0.24, 0.15),
@@ -698,7 +736,7 @@ export function vehicles() {
   const car = mk(
     [
       paint(
-        side(
+        cut(
           [
             [-1.9, 0.3],
             [-1.95, 0.72],
@@ -717,7 +755,7 @@ export function vehicles() {
         0.1,
       ),
       paint(
-        side(
+        cut(
           [
             [-1.62, 0.84],
             [-1.28, 1.36],
@@ -733,7 +771,7 @@ export function vehicles() {
         0.3,
       ),
       paint(
-        side(
+        cut(
           [
             [-1.2, 1.36],
             [-0.88, 1.47],
@@ -752,7 +790,7 @@ export function vehicles() {
         paint(at(new T.BoxGeometry(0.24, 0.16, 0.06), s * 0.6, 0.7, -1.94), '#ff2410', 0.25, 0, 1),
         wheel(s * 0.74, 0.3, 1.16, 0.3, 0.18),
         wheel(s * 0.74, 0.3, -1.16, 0.3, 0.18),
-        paint(at(ball(0.09, 8, 6), s * 0.86, 0.98, 0.62), '#ffffff', 0.25),
+        paint(at(globe(0.09, 8, 6), s * 0.86, 0.98, 0.62), '#ffffff', 0.25),
       ]),
       paint(at(new T.BoxGeometry(1.5, 0.12, 0.06), 0, 0.4, 1.88), '#15171a', 0.5),
       paint(quad(0.5, 0.12, 0, 0.5, -1.965, 0, Math.PI), '#f4f4ee', 0.5),
@@ -760,10 +798,10 @@ export function vehicles() {
   );
   const bus = mk(
     [
-      paint(at(box(2.36, 2.3, 8.6, 0.16, 2), 0, 1.72, 0), '#e9edf0', 0.35),
-      paint(at(box(2.4, 0.62, 8.64, 0.1, 2), 0, 0.86, 0), '#1f63b5', 0.35),
-      paint(at(box(2.39, 0.1, 8.63, 0.04, 1), 0, 1.24, 0), '#e8a317', 0.4),
-      paint(at(box(2.1, 0.16, 7.6, 0.07, 1), 0, 2.92, 0), '#cfd6da', 0.5),
+      paint(at(block(2.36, 2.3, 8.6, 0.16, 2), 0, 1.72, 0), '#e9edf0', 0.35),
+      paint(at(block(2.4, 0.62, 8.64, 0.1, 2), 0, 0.86, 0), '#1f63b5', 0.35),
+      paint(at(block(2.39, 0.1, 8.63, 0.04, 1), 0, 1.24, 0), '#e8a317', 0.4),
+      paint(at(block(2.1, 0.16, 7.6, 0.07, 1), 0, 2.92, 0), '#cfd6da', 0.5),
       ...[-1, 1].flatMap((s) =>
         Array.from({ length: 7 }, (_, i) =>
           paint(
@@ -787,7 +825,7 @@ export function vehicles() {
         wheel(s * 1.05, 0.46, 2.75, 0.46, 0.28),
         wheel(s * 1.05, 0.46, -2.55, 0.46, 0.3),
         paint(
-          pipe([V(s * 1.05, 2.4, 4.3), V(s * 1.36, 2.36, 4.5), V(s * 1.38, 2.0, 4.5)], 0.035, 5, 6),
+          rod([V(s * 1.05, 2.4, 4.3), V(s * 1.36, 2.36, 4.5), V(s * 1.38, 2.0, 4.5)], 0.035, 5, 6),
           '#15181a',
           0.5,
         ),
@@ -798,7 +836,7 @@ export function vehicles() {
   const scooter = mk(
     [
       paint(
-        side(
+        cut(
           [
             [-0.72, 0.5],
             [-0.66, 0.74],
@@ -818,7 +856,7 @@ export function vehicles() {
         0.1,
       ),
       paint(
-        side(
+        cut(
           [
             [0.36, 0.3],
             [0.3, 0.92],
@@ -834,7 +872,7 @@ export function vehicles() {
         0.1,
       ),
       paint(
-        side(
+        cut(
           [
             [-0.62, 0.74],
             [-0.62, 0.82],
@@ -847,8 +885,8 @@ export function vehicles() {
         '#15130f',
         0.7,
       ),
-      paint(pipe([V(-0.3, 1.02, 0.3), V(0, 0.98, 0.42), V(0.3, 1.02, 0.3)], 0.025, 5, 6), '#1b1d1f', 0.5),
-      paint(at(ball(0.075, 8, 6), 0, 0.92, 0.5), '#fff3d6', 0.15, 0, 1),
+      paint(rod([V(-0.3, 1.02, 0.3), V(0, 0.98, 0.42), V(0.3, 1.02, 0.3)], 0.025, 5, 6), '#1b1d1f', 0.5),
+      paint(at(globe(0.075, 8, 6), 0, 0.92, 0.5), '#fff3d6', 0.15, 0, 1),
       paint(at(new T.BoxGeometry(0.16, 0.06, 0.04), 0, 0.66, -0.74), '#ff2410', 0.3, 0, 1),
       wheel(0, 0.22, 0.56, 0.22, 0.1),
       wheel(0, 0.22, -0.52, 0.22, 0.1),
@@ -859,7 +897,7 @@ export function vehicles() {
   const cycle = mk(
     [
       ...[-0.5, 0.5].flatMap((z) => [
-        paint(at(new T.TorusGeometry(0.32, 0.022, 5, 20), 0, 0.34, z, 0, Math.PI / 2), '#17171a', 0.8),
+        paint(at(ring(0.32, 0.022, 5, 20), 0, 0.34, z, 0, Math.PI / 2), '#17171a', 0.8),
       ]),
       ...[
         [
@@ -886,13 +924,24 @@ export function vehicles() {
           [0, 0.34, 0],
           [0, 0.88, -0.2],
         ],
-      ].map(([a, b]) => paint(pipe([V(...a), V(...b)], 0.022, 5, 1), '#17523a', 0.4)),
-      paint(pipe([V(-0.24, 1.0, 0.28), V(0, 0.98, 0.38), V(0.24, 1.0, 0.28)], 0.018, 5, 5), '#888', 0.3, 0.8),
+      ].map(([a, b]) => paint(rod([V(...a), V(...b)], 0.022, 5, 1), '#17523a', 0.4)),
+      paint(rod([V(-0.24, 1.0, 0.28), V(0, 0.98, 0.38), V(0.24, 1.0, 0.28)], 0.018, 5, 5), '#888', 0.3, 0.8),
       ...man(0, 0.92, -0.2, '#ffffff', '#4a4a4a', { hold: [0.22, 0.14, 0.46] }),
-      paint(at(can(0.24, 0.2, 0.4, 12), 0, 0.82, -0.6), '#a58a5a', 0.9),
+      paint(at(tube(0.24, 0.2, 0.4, 12), 0, 0.82, -0.6), '#a58a5a', 0.9),
     ].flat(),
   );
+  return { auto, car, bus, scooter, rider, pillion, cycle };
+}
+// each kind as it is close by and as it is from afar. The shadow is always the plainer one's
+export function vehicles() {
+  const night = 'glowC*=.12+uNight*3.;',
+    near = fleet(false),
+    away = fleet(true),
+    kinds = Object.keys(near).map((k) => {
+      const { shape, parts } = together([near[k], away[k]]);
+      return [k, { shape, near: parts[0], away: parts[1] }];
+    });
   const mat = (o) => lampLit(painted({ head: '', frag: night, coat: 0, vary: 0.06, key: 'veh', ...o }));
-  return { auto, car, bus, scooter, rider, pillion, cycle, mat };
+  return { ...Object.fromEntries(kinds), mat };
 }
 export { V, at, ball, can, box, turn, pipe, paint, join, geo, clamp, mix, rng, TAU, T };
