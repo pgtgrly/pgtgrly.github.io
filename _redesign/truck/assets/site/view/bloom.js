@@ -14,7 +14,7 @@ export const bloom = (fine) => {
   ])
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU + r(),
-        q = new T.SphereGeometry(s, fine ? 8 : 5, fine ? 5 : 3);
+        q = new T.SphereGeometry(s, fine ? 6 : 5, fine ? 3 : 2);
       if (fine) {
         const p = q.attributes.position;
         for (let k = 0; k < p.count; k++) p.setY(k, p.getY(k) + 0.1 * Math.sin((p.getZ(k) / s) * 5));
@@ -25,8 +25,7 @@ export const bloom = (fine) => {
       q.rotateY(a);
       L.push(q);
     }
-  const c = new T.SphereGeometry(0.8, 10, 6);
-  L.push(c);
+  L.push(new T.SphereGeometry(0.8, 8, 5));
   const g = paint(join(L), '#ffffff', 0.75),
     p = g.attributes.position,
     tint = g.attributes.color;

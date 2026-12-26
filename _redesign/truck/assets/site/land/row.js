@@ -4,9 +4,13 @@ import { V } from '../kit/geo.js';
 import { rng } from '../kit/shape.js';
 import { LOOP, rise, roadX, roadY } from './shape.js';
 
+const NEAR = 48; // metres; what stands further on may be drawn with fewer leaves
+
+/* meshes: for each kind of thing the meshes it is made of. far: the same again, plainer, for those a long way off */
 export class Row {
-  constructor(meshes, step, count, spot) {
-    Object.assign(this, { meshes, step, count, spot, from: null, last: -1 });
+  constructor(meshes, step, count, spot, far = []) {
+    Object.assign(this, { meshes: [...meshes, ...far], kinds: meshes.length, step, count, spot, last: -1 });
+    this.plain = far.length;
   }
   run(S) {
     const a = Math.floor((S - 14) / this.step);
@@ -24,8 +28,9 @@ export class Row {
         s = this.spot(j * this.step, r, j);
       if (!s) continue;
       const [ds, l, size, ry = 0, dy = 0, which = 0, lean = 0] = s,
-        m = this.meshes[which % this.meshes.length],
-        n = cnt[which % this.meshes.length]++,
+        i = (which % this.kinds) + (this.plain && k * this.step - 14 > NEAR ? this.kinds : 0),
+        m = this.meshes[i],
+        n = cnt[i]++,
         S1 = j * this.step + ds;
       p.set(roadX(S1) + l, roadY(S1) + rise(S1, l) + dy, -S1);
       M.compose(p, q.setFromEuler(e.set(0, ry, lean)), z.set(size, size, size));

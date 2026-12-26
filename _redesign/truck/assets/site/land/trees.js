@@ -5,6 +5,7 @@ import { leaf, tree } from '../kit/nature.js';
 import { mix, rng, TAU } from '../kit/shape.js';
 import { phase as P, share } from './shape.js';
 import { Row } from './row.js';
+import { farLeaf, lean } from './spare.js';
 
 // painted white and red at the foot, as the roads department does
 const band = (g, c1 = '#5a4030') => {
@@ -22,32 +23,40 @@ const band = (g, c1 = '#5a4030') => {
   }
   return g;
 };
-const leafy = (low, seed, o, col, size, each, lg = leaf(0.38, 1.05, 0.16, 2)) => {
+// gives wood and leaves, once as they are close by and once for further on
+const NEAR_LEAF = lean(leaf(0.38, 1.05, 0.16, 2)),
+  FAR_LEAF = farLeaf(0.38, 1.05);
+const leafy = (low, seed, o, col, size, each) => {
   const t = tree({ seed, ...o }),
     r = rng(seed),
-    L = [],
+    L = [[], []],
     q = new T.Object3D(),
     n = Math.min(low ? 380 : 640, Math.floor(t.tips.length * each));
   for (let i = 0; i < n; i++) {
     const [p] = t.tips[Math.floor(r() * t.tips.length)],
-      s = mix(size[0], size[1], r()),
-      g = lg.clone();
+      s = mix(size[0], size[1], r());
     q.position.set(p.x + (r() - 0.5) * 0.7, p.y + (r() - 0.5) * 0.6, p.z + (r() - 0.5) * 0.7);
     q.rotation.set(r() * 2 - 0.4, r() * TAU, r() * 1.4 - 0.7);
     q.scale.setScalar(s);
     q.updateMatrix();
-    g.applyMatrix4(q.matrix);
     const c = new T.Color(col[Math.floor(r() * col.length)]);
-    paint(g, c, 0.6);
-    L.push(g);
+    [NEAR_LEAF, FAR_LEAF].forEach((g, i) => L[i].push(paint(g.clone().applyMatrix4(q.matrix), c, 0.6)));
   }
-  return [band(t.wood), join(L)];
+  return {
+    near: [band(t.wood), join(L[0])],
+    far: [band(tree({ seed, ...o, sides: 5 }).wood), join(L[1])],
+  };
 };
+// what the trees of one kind are drawn with: n of them. Only those close by throw a shadow that can be seen
+const planted = ({ inst, bark, lm }, [wood, leaves], n, shadow) => [
+  inst(wood, bark, n, shadow),
+  inst(leaves, lm, n, shadow),
+];
 
 // Broad trees over the road.
 export function shade(k) {
-  const { inst, bark, lm, rows, low } = k;
-  const T1 = [
+  const { rows, low } = k;
+  const kinds = [
       leafy(
         low,
         3,
@@ -66,22 +75,28 @@ export function shade(k) {
       ),
     ],
     nT = 34,
-    trees = T1.map(([a, b]) => [inst(a, bark, nT), inst(b, lm, nT)]);
+    trees = (at, shadow) => kinds.map((t) => planted(k, t[at], nT, shadow));
   rows.push(
-    new Row(trees, 13, 34, (s, r, j) => {
-      const p = P(s),
-        k = share(1, p) * 0.75 + share(2, p) * 0.55 + share(5, p) * 0.5;
-      const L = r() < 0.5;
-      return r() < k
-        ? [r() * 5, L ? -6.6 - r() * 2.5 : 15.4 + r() * 3, 0.8 + r() * 0.45, r() * TAU, 0, j & 1]
-        : null;
-    }),
+    new Row(
+      trees('near', true),
+      13,
+      34,
+      (s, r, j) => {
+        const p = P(s),
+          k = share(1, p) * 0.75 + share(2, p) * 0.55 + share(5, p) * 0.5;
+        const L = r() < 0.5;
+        return r() < k
+          ? [r() * 5, L ? -6.6 - r() * 2.5 : 15.4 + r() * 3, 0.8 + r() * 0.45, r() * TAU, 0, j & 1]
+          : null;
+      },
+      trees('far', false),
+    ),
   );
 }
 
 // Thin thorn trees for the dry places.
 export function thorns(k) {
-  const { inst, bark, lm, rows, low } = k;
+  const { rows, low } = k;
   const kj = leafy(
     low,
     12,
@@ -90,42 +105,42 @@ export function thorns(k) {
     [0.22, 0.42],
     7,
   );
-  {
-    const g = kj[0],
-      c = g.attributes.color,
-      q = new T.Color('#6b4a30');
-    for (let i = 0; i < c.count; i++) c.setXYZ(i, q.r, q.g, q.b);
-  }
-  const thorn = [[inst(kj[0], bark, 40), inst(kj[1], lm, 40)]];
+  for (const [wood] of [kj.near, kj.far]) paint(wood, '#6b4a30', 0.9);
   rows.push(
-    new Row(thorn, 11, 40, (s, r) => {
-      const p = P(s),
-        k = share(0, p) * 0.5 + share(4, p) * 0.55,
-        L = r() < 0.55;
-      return r() < k
-        ? [r() * 8, L ? -8 - r() ** 2 * 50 : 17 + r() ** 2 * 50, 0.7 + r() * 0.6, r() * TAU]
-        : null;
-    }),
+    new Row(
+      [planted(k, kj.near, 40, true)],
+      11,
+      40,
+      (s, r) => {
+        const p = P(s),
+          k = share(0, p) * 0.5 + share(4, p) * 0.55,
+          L = r() < 0.55;
+        return r() < k
+          ? [r() * 8, L ? -8 - r() ** 2 * 50 : 17 + r() ** 2 * 50, 0.7 + r() * 0.6, r() * TAU]
+          : null;
+      },
+      [planted(k, kj.far, 40, false)],
+    ),
   );
 }
 
 // Palms, by the rice.
-export function palms(k) {
-  const { inst, bark, lm, rows } = k;
-  const fr = [];
+const palm = (far) => {
+  const fr = [],
+    frond = far ? farLeaf : (w, l) => lean(leaf(w, l, 0.1, 2));
   for (let i = 0; i < 15; i++) {
     const a = (i / 15) * TAU + (i % 2) * 0.2,
       dr = 0.15 + (i % 3) * 0.42,
       pts = [0, 1, 2, 3, 4].map((k) => {
         const t = k / 4;
         return V(Math.cos(a) * t * 2.5, 0.5 * Math.sin(t * 2.2) - dr * t * t * 1.7, Math.sin(a) * t * 2.5);
-      });
+      }),
+      c = new T.CatmullRomCurve3(pts);
     for (let k = 1; k < 16; k++) {
       const t = k / 16,
-        c = new T.CatmullRomCurve3(pts),
         p0 = c.getPoint(t);
       for (const q of [-1, 1]) {
-        const g = leaf(0.055, 0.62 * Math.sin(Math.PI * Math.min(0.95, t * 0.8 + 0.16)), 0.1, 2);
+        const g = frond(0.055, 0.62 * Math.sin(Math.PI * Math.min(0.95, t * 0.8 + 0.16)));
         g.rotateX(1.9);
         g.rotateY(-a + Math.PI / 2 + q * 1.05);
         g.translate(p0.x, p0.y, p0.z);
@@ -134,13 +149,13 @@ export function palms(k) {
     }
     fr.push(
       paint(
-        pipe(pts, (t) => 0.035 * (1 - t * 0.8), 5, 8),
+        pipe(pts, (t) => 0.035 * (1 - t * 0.8), far ? 3 : 5, far ? 4 : 8),
         '#8a8a3a',
       ),
     );
   }
-  const crownP = join(fr);
-  crownP.translate(0.7, 7.6, 0);
+  const crown = join(fr);
+  crown.translate(0.7, 7.6, 0);
   const trunk = paint(
       pipe(
         [
@@ -150,31 +165,55 @@ export function palms(k) {
           [0.7, 7.6, 0],
         ],
         (t) => 0.2 - 0.09 * t + 0.12 * Math.pow(1 - t, 8),
-        9,
-        26,
+        far ? 5 : 9,
+        far ? 9 : 26,
       ),
       '#6d5743',
       0.9,
     ),
     nuts = [0, 1, 2, 3].map((i) =>
-      paint(at(ball(0.13, 8, 6), 0.7 + Math.cos(i * 1.6) * 0.22, 7.45, Math.sin(i * 1.6) * 0.22), '#7a5a20'),
+      paint(
+        at(
+          ball(0.13, far ? 5 : 8, far ? 3 : 6),
+          0.7 + Math.cos(i * 1.6) * 0.22,
+          7.45,
+          Math.sin(i * 1.6) * 0.22,
+        ),
+        '#7a5a20',
+      ),
     );
-  const palm = [[inst(join([trunk, ...nuts]), bark, 24), inst(crownP, lm, 24)]];
-  rows.push(
-    new Row(palm, 17, 26, (s, r) => {
-      const p = P(s),
-        k = share(2, p) * 0.75 + share(5, p) * 0.25 + share(1, p) * 0.12,
-        L = r() < 0.5;
-      return r() < k
-        ? [r() * 9, L ? -9 - r() * 26 : 18 + r() * 30, 0.85 + r() * 0.45, r() * TAU, 0, 0, (r() - 0.5) * 0.12]
-        : null;
-    }),
+  return [join([trunk, ...nuts]), crown];
+};
+export function palms(k) {
+  k.rows.push(
+    new Row(
+      [planted(k, palm(false), 24, true)],
+      17,
+      26,
+      (s, r) => {
+        const p = P(s),
+          k = share(2, p) * 0.75 + share(5, p) * 0.25 + share(1, p) * 0.12,
+          L = r() < 0.5;
+        return r() < k
+          ? [
+              r() * 9,
+              L ? -9 - r() * 26 : 18 + r() * 30,
+              0.85 + r() * 0.45,
+              r() * TAU,
+              0,
+              0,
+              (r() - 0.5) * 0.12,
+            ]
+          : null;
+      },
+      [planted(k, palm(true), 24, false)],
+    ),
   );
 }
 
 // Tea in clipped cushions, and the tall thin trees that shade it.
 export function teaGarden(k) {
-  const { inst, bark, lm, rows, low } = k;
+  const { inst, lm, rows, low } = k;
   const oak = leafy(
     low,
     21,
@@ -183,48 +222,60 @@ export function teaGarden(k) {
     [0.6, 1.1],
     9,
   );
-  const oaks = [[inst(oak[0], bark, 44), inst(oak[1], lm, 44)]];
   rows.push(
-    new Row(oaks, 9, 44, (s, r) => {
-      const p = P(s),
-        L = r() < 0.62;
-      return r() < share(3, p) * 0.8
-        ? [r() * 7, L ? -7 - r() ** 1.5 * 60 : 17 + r() * 24, 0.75 + r() * 0.5, r() * TAU]
-        : null;
-    }),
+    new Row(
+      [planted(k, oak.near, 44, true)],
+      9,
+      44,
+      (s, r) => {
+        const p = P(s),
+          L = r() < 0.62;
+        return r() < share(3, p) * 0.8
+          ? [r() * 7, L ? -7 - r() ** 1.5 * 60 : 17 + r() * 24, 0.75 + r() * 0.5, r() * TAU]
+          : null;
+      },
+      [planted(k, oak.far, 44, false)],
+    ),
   );
-  const tb = (() => {
-      const L = [],
-        r = rng(4),
-        lg = leaf(0.075, 0.17, 0.1, 1);
-      for (let i = 0; i < 130; i++) {
-        const a = r() * TAU,
-          z = Math.sqrt(r()),
-          g = lg.clone();
-        g.rotateX(r() * 1.6);
-        g.rotateY(r() * TAU);
-        g.translate(Math.cos(a) * z * 0.62, 0.62 * Math.pow(1 - z ** 4, 0.5) + 0.02, Math.sin(a) * z * 0.62);
-        paint(g, ['#5fa02c', '#3f7d20', '#8bc23c'][i % 3], 0.45);
-        L.push(g);
-      }
-      const c = new T.SphereGeometry(0.62, 10, 5, 0, TAU, 0, Math.PI / 2);
-      c.scale(1, 0.95, 1);
-      return join([...L, paint(c, '#1c4212', 0.8)]);
-    })(),
-    nB = low ? 220 : 440,
-    tea = [[inst(tb, lm, nB, false)]];
+  // n leaves on a dark cushion
+  const bush = (n, lg, q) => {
+    const L = [],
+      r = rng(4);
+    for (let i = 0; i < n; i++) {
+      const a = r() * TAU,
+        z = Math.sqrt(r()),
+        g = lg.clone();
+      g.rotateX(r() * 1.6);
+      g.rotateY(r() * TAU);
+      g.translate(Math.cos(a) * z * 0.62, 0.62 * Math.pow(1 - z ** 4, 0.5) + 0.02, Math.sin(a) * z * 0.62);
+      L.push(paint(g, ['#5fa02c', '#3f7d20', '#8bc23c'][i % 3], 0.45));
+    }
+    const c = new T.SphereGeometry(0.62, ...q, 0, TAU, 0, Math.PI / 2);
+    c.scale(1, 0.95, 1);
+    return join([...L, paint(c, '#1c4212', 0.8)]);
+  };
+  const nB = low ? 220 : 440,
+    tea = [bush(130, farLeaf(0.075, 0.17), [10, 5]), bush(44, farLeaf(0.13, 0.28), [8, 3])].map((g) => [
+      [inst(g, lm, nB, false)],
+    ]);
   rows.push(
-    new Row(tea, 0.5, nB, (s, r, j) => {
-      const p = P(s);
-      if (r() > share(3, p) * 0.97) return null;
-      const q = j % 8,
-        L = q < 6;
-      return [
-        (r() - 0.5) * 0.3,
-        L ? -6 - q * 1.55 - r() * 0.2 : 15.2 + (q - 6) * 1.5,
-        1.05 + r() * 0.25,
-        r() * TAU,
-      ];
-    }),
+    new Row(
+      tea[0],
+      0.5,
+      nB,
+      (s, r, j) => {
+        const p = P(s);
+        if (r() > share(3, p) * 0.97) return null;
+        const q = j % 8,
+          L = q < 6;
+        return [
+          (r() - 0.5) * 0.3,
+          L ? -6 - q * 1.55 - r() * 0.2 : 15.2 + (q - 6) * 1.5,
+          1.05 + r() * 0.25,
+          r() * TAU,
+        ];
+      },
+      tea[1],
+    ),
   );
 }

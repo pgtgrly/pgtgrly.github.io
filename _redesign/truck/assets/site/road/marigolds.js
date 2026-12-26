@@ -1,8 +1,9 @@
 // What was in the bomb: three hundred and forty marigolds.
 import * as T from '../kit/three.min.js';
-import { V } from '../kit/geo.js';
+import { join, paint, V } from '../kit/geo.js';
 import { rng, TAU } from '../kit/shape.js';
 import { roadY } from '../land/shape.js';
+import { plainShadow } from '../land/spare.js';
 import { solidM } from '../trucks/materials.js';
 import { bloom } from '../view/bloom.js';
 
@@ -10,10 +11,12 @@ const MANY = 340;
 const COLOURS = ['#ff7a08', '#ffb20a', '#ff960c', '#ffc61c', '#f6500a'];
 
 export function marigolds(w) {
-  const mesh = new T.InstancedMesh(bloom(true), solidM, MANY);
+  const shape = bloom(true);
+  const ball = new T.SphereGeometry(1.2, 7, 4);
+  const mesh = new T.InstancedMesh(join([shape, paint(ball, '#ffffff')]), solidM, MANY);
+  plainShadow(mesh, shape.index.count, ball.index.count);
   mesh.count = 0;
   mesh.frustumCulled = false;
-  mesh.castShadow = true;
   for (let i = 0; i < MANY; i++) mesh.setColorAt(i, new T.Color(COLOURS[i % COLOURS.length]));
   w.scene.add(mesh);
   const r = rng(9);
