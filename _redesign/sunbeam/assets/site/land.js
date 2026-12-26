@@ -23,6 +23,7 @@ import {
 } from './draw.js';
 import { LAND as K } from './colours.js';
 import { room } from './room.js';
+import { LIT, blended } from './moods.js';
 
 // places in the picture: 0, 0 is the grass in the middle
 export const LEAFLET = [-172, -118]; // the leaf that the light lands on
@@ -32,25 +33,52 @@ export const PANE_W = 92;
 
 // `view` says what is in the middle of the window, and how many px a unit is. `n` is how late it is: 0 day, 1 night
 export function land(c, s, view, n, time, lit = 0) {
-  const [vx, vy, z] = view;
-  c.save();
-  c.translate(s.W / 2, s.H / 2);
-  c.scale(z, z);
-  c.translate(-vx, -vy);
+  const [vx, vy, z] = view,
+    { near, fire } = s,
+    sheets = new Set([c, near, fire]);
+  for (const q of sheets) {
+    q.save();
+    q.translate(s.W / 2, s.H / 2);
+    q.scale(z, z);
+    q.translate(-vx, -vy);
+  }
   const box = { x0: vx - s.W / 2 / z, x1: vx + s.W / 2 / z, y0: vy - s.H / 2 / z, y1: vy + s.H / 2 / z };
-  if (box.y0 < 0) above(c, box, n, time, z);
-  ground(c, box, n, time);
+  if (box.y0 < 0) above(c, box, n, time, z, fire);
+  ground(c, near, box, n);
   if (box.y0 < 20) {
     house(c, n, time, s, z);
-    for (const [i, x] of [-560, -400, 40, 180].entries()) plant(c, x, i, n, time);
+    for (const [i, x] of [-560, -400, 40, 180].entries()) plant(near, x, i, n, time);
   }
-  under(c, box, time);
-  plant(c, -150, 7, n, time, true);
-  potato(c, ...POTATO, 1.5, time, 0, lit);
-  c.restore();
+  under(near, box, time);
+  plant(near, -150, 7, n, time, true);
+  potato(near, ...POTATO, 1.5, time, 0, lit);
+  if (n > 0.3) {
+    // the window is what is awake
+    const [px, py] = PANE;
+    slab(
+      fire,
+      px - PANE_W / 2,
+      py - PANE_W * 0.39,
+      PANE_W,
+      PANE_W * 0.78,
+      3,
+      thin('#b8703c', n * clamp((9 - z) / 4)),
+    );
+    disc(fire, px - 8, -232, 11, thin('#ffd98a', n));
+  }
+  if (lit > 0) disc(fire, ...POTATO, 40, thin('#a8702c', lit));
+  for (const q of sheets) q.restore();
+  const put = (x, y) => [s.W / 2 + (x - vx) * z, s.H / 2 + (y - vy) * z];
+  // by day the Sun, at night the window. In the ground there is only what is in the potato
+  s.mood = blended(blended(LIT.day, LIT.night, n), LIT.ground, lit);
+  s.hearth =
+    n < 0.5
+      ? [...put(-360, -430 + n * 520), 1.1 * (1 - n * 2) * (1 - lit), 80 * z]
+      : [...put(PANE[0], PANE[1]), (n * 2 - 1) * 0.8 * (1 - lit), 46 * z];
+  if (lit > 0) s.lamp = [...put(...POTATO), 1.25 * lit, 62 * z];
 }
 
-function above(c, { x0, x1, y0 }, n, time, z) {
+function above(c, { x0, x1, y0 }, n, time, z, fire) {
   const sky = K.sky[0].map((k, i) => blend(k, K.sky[1][i], n));
   c.fillStyle = down(c, -620, 0, ...sky);
   c.fillRect(x0 - 5, y0 - 5, x1 - x0 + 10, 5 - y0 + 5);
@@ -69,6 +97,7 @@ function above(c, { x0, x1, y0 }, n, time, z) {
     for (let i = 4; i > 0; i--) disc(c, sx, sy, 62 + i * 34 + Math.sin(time + i) * 3, thin('#fff1b0', 0.17));
     disc(c, sx, sy, 62, '#fff6cf');
     disc(c, sx, sy, 50, '#ffffff');
+    disc(fire, sx, sy, 60, '#ffe9b0');
   }
   if (n > 0.05) shaded(c, -300, -120 - n * 330, 46, '#fff3d6', '#d9c1d6', null);
   const cloud = blend('#ffffff', '#4a3a96', n);
@@ -160,7 +189,7 @@ function cottage(c, x, y, n, k, time) {
 
 /* ---- the house with the window ---- */
 function house(c, n, time, s, z) {
-  const [px, py] = PANE,
+  const [px] = PANE,
     wall = blend('#fff3df', '#5b4aa8', n),
     side = blend('#f2d5b5', '#46388f', n),
     roof = blend('#ff6f5e', '#8a2f78', n);
@@ -208,8 +237,6 @@ function house(c, n, time, s, z) {
     3,
     wall,
   );
-  if (n > 0.3)
-    glow(c, px, py, 60, '#ffd98a', { steps: 4, strength: 0.09 * n * clamp((5 - z) / 3), far: 2.6 });
   window_(c, n, time, s, z);
   bicycle(c, px + 172, -2, n);
   // a box for letters
@@ -402,7 +429,7 @@ function flower(c, x, y, r) {
 }
 
 /* ---- the ground, and who lives in it ---- */
-function ground(c, { x0, x1, y1 }, n) {
+function ground(c, near, { x0, x1, y1 }, n) {
   if (y1 < -5) return;
   const deep = Math.max(y1 + 10, 700);
   K.soil.forEach((colour, i) => {
@@ -416,9 +443,8 @@ function ground(c, { x0, x1, y1 }, n) {
     c.fill();
   });
   const grass = blend(K.grass[0], K.grass[1], n);
-  slab(c, x0 - 20, -5, x1 - x0 + 40, 22, 4, grass);
-  c.fillStyle = grass;
-  for (let x = Math.floor(x0 / 26) * 26; x < x1 + 26; x += 26) disc(c, x, 14, between(x, 9, 15), grass);
+  slab(near, x0 - 20, -5, x1 - x0 + 40, 22, 4, grass);
+  for (let x = Math.floor(x0 / 26) * 26; x < x1 + 26; x += 26) disc(near, x, 14, between(x, 9, 15), grass);
 }
 function under(c, { x0, x1, y1 }, time) {
   if (y1 < 20) return;

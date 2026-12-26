@@ -39,6 +39,7 @@ import { font } from './faces.js';
 import { botch, hat } from './botch.js';
 import { fetch } from './fetch.js';
 import { light } from './light.js';
+import { LIT } from './moods.js';
 
 const FUSE = 1.5, // seconds from the match to the bang
   AFTER = 6.5, // seconds until all is as it was
@@ -70,7 +71,7 @@ function sugars(app) {
 export class Leaf {
   since = Infinity; // seconds since somebody lit the fuse
   built = 0; // seconds since the last picture was begun
-  awake = 0;
+  match = [0, 0]; // where the fuse burns
   run = 0; // how far the belt has gone
   turn = 0;
 
@@ -149,6 +150,7 @@ export class Leaf {
           lamp: at(236, 150),
         };
     this.at = at;
+    this.spark ??= [...this.place.lamp];
     this.roof = (x) => f.y + (s.phone ? 40 : 62) * z + Math.sin(x * 0.006 + 1) * 14 * z;
   }
 
@@ -170,7 +172,6 @@ export class Leaf {
               p.board[0] + Math.sin(s.time * 0.5) * p.r * 2.1,
               this.roof(p.board[0]) + 95 * this.z + Math.sin(s.time * 1.1) * 26 * this.z,
             ];
-    this.spark ??= [...p.lamp];
     this.spark[0] += (wish[0] - this.spark[0]) * (1 - Math.exp(-dt * 3));
     this.spark[1] += (wish[1] - this.spark[1]) * (1 - Math.exp(-dt * 3));
   }
@@ -187,19 +188,35 @@ export class Leaf {
     const { z } = this,
       t = s.time,
       shake = this.boom >= 0 ? Math.exp(-this.boom * 3.2) * 16 * z : 0;
+    const { near, fire } = s,
+      sheets = new Set([c, near, fire]),
+      p = this.place,
+      up = this.lift;
     c.fillStyle = wash(c, 0, s.H);
     c.fillRect(0, 0, s.W, s.H);
-    c.save();
-    c.translate(Math.sin(t * 70) * shake, Math.cos(t * 83) * shake - this.lift);
+    for (const q of sheets) {
+      q.save();
+      q.translate(Math.sin(t * 70) * shake, Math.cos(t * 83) * shake - up);
+    }
     this.backdrop(c, s);
-    this.stacks(c, t);
-    this.walkway(c, s);
-    this.pipes(c, t);
-    this.board(c, t);
-    this.floor(c, s);
-    this.top(c, s);
-    if (this.boom >= 0) this.burst(c, s);
-    c.restore();
+    this.stacks(near, t);
+    this.walkway(near, s);
+    this.pipes(near, t);
+    this.board(near, t);
+    this.floor(near, s);
+    this.top(near, s);
+    if (this.boom >= 0) this.burst(near, fire);
+    disc(fire, ...p.board, p.r * 0.98, '#6b4560');
+    disc(fire, ...this.spark, 20 * z, '#ffd27a');
+    if (this.lit) disc(fire, ...this.match, 13 * z, '#ffc06a');
+    for (const q of sheets) q.restore();
+    // the light, what is on the board, and once in a while everything at once
+    s.mood = LIT.works;
+    s.lamp = [this.spark[0], this.spark[1] - up, 1.25, 34 * z];
+    s.hearth = [p.board[0], p.board[1] - up, 0.34, p.r * 1.2];
+    if (this.lit) s.flash = [this.match[0], this.match[1] - up, 0.8 + 0.3 * Math.sin(t * 40), 50 * z];
+    else if (this.boom >= 0 && this.boom < 2.4)
+      s.flash = [p.bomb[0], p.bomb[1] - up, 3.4 * Math.exp(-this.boom * 2.2), 60 * z];
   }
 
   backdrop(c, s) {
@@ -514,7 +531,7 @@ export class Leaf {
       '#e8d3a0',
     );
     if (burnt) {
-      const [fx, fy] = [x + r * mix(1.7, 0.7, burnt), y - r * mix(1.55, 1.1, burnt)];
+      const [fx, fy] = (this.match = [x + r * mix(1.7, 0.7, burnt), y - r * mix(1.55, 1.1, burnt)]);
       glow(c, fx, fy, 9 * z, '#ffd24a', { strength: 0.25 });
       disc(c, fx, fy, 8 * z, '#fffbe0');
     }
@@ -566,20 +583,21 @@ export class Leaf {
     light(c, ...this.spark, 15 * z, t);
   }
 
-  burst(c, s) {
+  burst(c, fire) {
     const { z, place: p } = this,
       k = this.boom,
       [x, y] = p.bomb,
       go = 1 - Math.exp(-k * 3);
+    if (k < 0.5) for (const q of [c, fire]) disc(q, x, y, 420 * z * go, thin('#fffbe0', 1 - k * 2));
     if (k < 1.6)
       for (const [i, colour] of ['#fff27a', '#ff9d3c', '#ff5c93'].entries()) {
-        const r = go * (620 - i * 130) * z,
-          w = Math.max(0, (1 - k / 1.6) * (80 - i * 14)) * z;
-        if (r > w / 2) ring(c, x, y, r, w, thin(colour, 0.75 * (1 - k / 1.6)));
+        const r = go * (900 - i * 170) * z,
+          w = Math.max(0, (1 - k / 1.6) * (110 - i * 20)) * z;
+        if (r > w / 2) for (const q of [c, fire]) ring(q, x, y, r, w, thin(colour, 0.75 * (1 - k / 1.6)));
       }
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 170; i++) {
       const a = between(i, -Math.PI * 0.98, -0.02),
-        v = between(i * 3, 420, 1180) * z,
+        v = between(i * 3, 420, 1500) * z,
         px = x + Math.cos(a) * v * k * 0.8,
         py = y + Math.sin(a) * v * k + 620 * z * k * k;
       if (py < this.tall + 40)
@@ -587,7 +605,7 @@ export class Leaf {
           c,
           px,
           py,
-          between(i * 5, 6, 15) * z,
+          between(i * 5, 5, 17) * z,
           i % 4 === 0 ? ['#ffffff', '#ffe08a', '#e79a2f'] : K.sugar,
           k * between(i, -6, 6),
         );

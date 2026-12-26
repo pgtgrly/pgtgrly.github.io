@@ -1,20 +1,21 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The crowd inside the Sun: a few hundred balls that push each other about and flow around the letters. A piece of light
-// gets through it the way it really does, one bump at a time.
+// The crowd inside the Sun: some hundreds of balls that push each other about and flow around the letters and the words.
+// A piece of light gets through it the way it really does, one bump at a time.
 import { TAU, between, clamp, dice, disc, eyes, stamp } from './draw.js';
 import { along } from './letters.js';
 
 const KINDS = [
-  { name: 'hydrogen', r: [8, 12], share: 0.62, tones: ['#ff7b3d', '#d93a46', '#ffc27a'] },
-  { name: 'helium', r: [15, 19], share: 0.18, tones: ['#ff4f7b', '#b3265f', '#ffb0a6'] },
-  { name: 'electron', r: [3.4, 4.6], share: 0.2, tones: ['#ffd95a', '#ff9f33', '#fffbe0'] },
+  { name: 'hydrogen', r: [8, 13], share: 0.6, tones: ['#ff7b3d', '#d93a46', '#ffc27a'] },
+  { name: 'helium', r: [15, 21], share: 0.2, tones: ['#ff4f7b', '#b3265f', '#ffb0a6'] },
+  { name: 'electron', r: [3.4, 4.8], share: 0.2, tones: ['#ffd95a', '#ff9f33', '#fffbe0'] },
 ];
 const FIELD = 14; // px between two places where the push of the letters is known
-const STIR = 150; // how far a pointer pushes
+const LEAN = -2.2; // where the bright side of a ball is painted: up and to the left
 
 export class Gas {
-  constructor(count, W, H, letters, thick, scale, roof) {
-    Object.assign(this, { W, H, scale, roof });
+  // `letters` are points on the name, `words` a part of the window that has to stay clear, `roof` how high they may go
+  constructor({ count, W, H, letters, thick, words, scale, roof }) {
+    Object.assign(this, { W, H, scale, roof, words, name: 0 });
     this.balls = Array.from({ length: count }, (_, i) => {
       let pick = dice(i * 3.3),
         kind = KINDS.find((k) => (pick -= k.share) < 0) ?? KINDS[0];
@@ -22,6 +23,7 @@ export class Gas {
       return {
         x: (dice(i * 1.7) - 0.5) * W,
         y: roof + dice(i * 2.9) * (H / 2 - roof),
+        home: [(dice(i * 1.7) - 0.5) * W, roof + dice(i * 2.9) * (H / 2 - roof)], // it comes back here in the end
         vx: 0,
         vy: 0,
         r,
@@ -32,16 +34,15 @@ export class Gas {
       };
     });
     this.field(letters, thick);
-    this.cell = 40 * scale;
+    this.cell = 44 * scale;
     this.wide = Math.ceil(W / this.cell) + 4;
-    for (let i = 0; i < 60; i++) this.tick(1 / 30, i / 30);
+    for (let i = 0; i < 40; i++) this.tick(1 / 30, i / 30);
   }
 
-  // which way is out of the letters, on a coarse grid
+  // which way is out of the letters, on a coarse grid. How hard they push is `name`, 0 while there are none
   field(letters, thick) {
     const nx = Math.ceil(this.W / FIELD) + 1,
-      ny = Math.ceil(this.H / FIELD) + 1,
-      ink = letters;
+      ny = Math.ceil(this.H / FIELD) + 1;
     this.nx = nx;
     this.push = new Float32Array(nx * ny * 2);
     for (let j = 0; j < ny; j++)
@@ -51,7 +52,7 @@ export class Gas {
         let near = 1e9,
           px = 0,
           py = 0;
-        for (const [ax, ay] of ink) {
+        for (const [ax, ay] of letters) {
           const d = (ax - x) ** 2 + (ay - y) ** 2;
           if (d < near) [near, px, py] = [d, ax, ay];
         }
@@ -62,7 +63,20 @@ export class Gas {
       }
   }
 
-  tick(dt, time, pointer) {
+  // everything around a place is thrown outwards
+  blast(x, y, far, hard) {
+    for (const b of this.balls) {
+      const dx = b.x - x,
+        dy = b.y - y,
+        d = Math.hypot(dx, dy) || 1;
+      if (d > far) continue;
+      const k = ((1 - d / far) * hard) / d;
+      b.vx += dx * k;
+      b.vy += dy * k;
+    }
+  }
+
+  tick(dt, time) {
     const { balls, cell, wide, W, H } = this,
       grid = new Map();
     for (const b of balls) {
@@ -75,20 +89,12 @@ export class Gas {
       // heat: a slow swirl for all, and a shiver of its own
       b.vx += (Math.sin(b.y * 0.006 + time * 0.5) * 26 + Math.sin(time * 9 + b.i * 2.3) * 90) * dt;
       b.vy += (Math.cos(b.x * 0.005 - time * 0.4) * 26 + Math.cos(time * 8 + b.i * 3.1) * 90) * dt;
+      b.vx += clamp(b.home[0] - b.x, -160, 160) * dt * 0.8;
+      b.vy += clamp(b.home[1] - b.y, -160, 160) * dt * 0.8;
       const i = clamp(Math.round((b.x + W / 2) / FIELD), 0, this.nx - 1),
         j = clamp(Math.round((b.y + H / 2) / FIELD), 0, this.push.length / 2 / this.nx - 1);
-      b.vx += (this.push[(j * this.nx + i) * 2] || 0) * dt;
-      b.vy += (this.push[(j * this.nx + i) * 2 + 1] || 0) * dt;
-      if (pointer) {
-        const dx = b.x - pointer[0],
-          dy = b.y - pointer[1],
-          d = Math.hypot(dx, dy) || 1;
-        if (d < STIR) {
-          const k = (1 - d / STIR) * 2600 * dt;
-          b.vx += (dx / d) * k;
-          b.vy += (dy / d) * k;
-        }
-      }
+      b.vx += (this.push[(j * this.nx + i) * 2] || 0) * dt * this.name;
+      b.vy += (this.push[(j * this.nx + i) * 2 + 1] || 0) * dt * this.name;
       for (let gy = -1; gy < 2; gy++)
         for (let gx = -1; gx < 2; gx++)
           for (const o of grid.get(b.at + gx + gy * wide) ?? []) {
@@ -114,7 +120,8 @@ export class Gas {
             }
           }
     }
-    const slow = Math.exp(-dt * 1.1);
+    const slow = Math.exp(-dt * 1.1),
+      { words: q } = this;
     for (const b of balls) {
       b.vx *= slow;
       b.vy *= slow;
@@ -128,6 +135,19 @@ export class Gas {
       if (b.y < this.roof + b.r) {
         b.y = this.roof + b.r;
         b.vy = Math.abs(b.vy) * 0.6;
+      }
+      // the words are as solid as anything else here: whatever flies at them bounces off, on the side it came from
+      const dx = b.x - q.x,
+        dy = b.y - q.y,
+        ox = q.w + b.r - Math.abs(dx),
+        oy = q.h + b.r - Math.abs(dy);
+      if (ox <= 0 || oy <= 0) continue;
+      if (ox < oy) {
+        b.x += Math.sign(dx) * Math.min(ox, 6);
+        b.vx = Math.sign(dx) * Math.abs(b.vx) * 0.8;
+      } else {
+        b.y += Math.sign(dy) * Math.min(oy, 6);
+        b.vy = Math.sign(dy) * Math.abs(b.vy) * 0.8;
       }
     }
   }
@@ -143,20 +163,33 @@ export class Gas {
     return best;
   }
 
-  draw(c, time, sharp) {
+  // every ball turns its bright side to the light at `lx`, `ly`, or to the name when that is nearer. `z` is how big it is
+  // seen, `window` the part [x, y, w, h] that is seen, and with `rest` they are where they were before anything happened
+  draw(
+    c,
+    time,
+    sharp,
+    [lx, ly],
+    z = 1,
+    { window: [x, y, w, h] = [-1e9, -1e9, 2e9, 2e9], rest = false } = {},
+  ) {
     for (const b of this.balls) {
+      const [bx, by] = rest ? b.home : [b.x, b.y];
+      if (bx < x - b.r || bx > x + w + b.r || by < y - b.r || by > y + h + b.r || b.r * z < 1) continue;
       const size = b.r * 2.6,
-        sheet = stamp(b.kind.name, size, sharp, (k) => KIND_PAINT[b.kind.name](k, b.r, b.kind.tones));
-      if (b.kind.name === 'helium') {
-        c.save();
-        c.translate(b.x, b.y);
-        c.rotate(b.turn);
-        c.drawImage(sheet, -size / 2, -size / 2, size, size);
-        c.restore();
-      } else c.drawImage(sheet, b.x - size / 2, b.y - size / 2, size, size);
-      if (b.face)
-        eyes(c, b.x, b.y - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, {
-          look: [clamp(b.vx / 60, -1, 1), clamp(b.vy / 60, -1, 1)],
+        sheet = stamp(b.kind.name, size, sharp, (k) => PAINT[b.kind.name](k, b.r, b.kind.tones)),
+        dx = lx - bx,
+        dy = ly - by,
+        near = 1 / (1 + (dx * dx + dy * dy) / 9e4),
+        way = Math.atan2(dy * near - by * 0.0009 * this.name, dx * near - bx * 0.0004 * this.name);
+      c.save();
+      c.translate(bx, by);
+      c.rotate(way - LEAN + (b.kind.name === 'helium' ? Math.sin(b.turn) * 0.4 : 0));
+      c.drawImage(sheet, -size / 2, -size / 2, size, size);
+      c.restore();
+      if (b.face && z > 0.4)
+        eyes(c, bx, by - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, {
+          look: [clamp(dx / 200, -1, 1), clamp(dy / 200, -1, 1)],
         });
     }
   }
@@ -172,17 +205,17 @@ const ball = (c, x, y, r, [base, dark, bright]) => {
   c.restore();
   disc(c, x - r * 0.42, y - r * 0.45, r * 0.2, bright);
 };
-const KIND_PAINT = {
+const PAINT = {
   hydrogen: (c, r, tones) => ball(c, 0, 0, r, tones),
   electron: (c, r, tones) => ball(c, 0, 0, r, tones),
   helium(c, r, tones) {
     const other = ['#ff9a4d', '#e0553f', '#ffe0a8'];
     [
-      [-1, -1],
       [1, 1],
       [1, -1],
       [-1, 1],
-    ].forEach(([x, y], i) => ball(c, x * r * 0.42, y * r * 0.42, r * 0.58, i < 2 ? tones : other));
+      [-1, -1],
+    ].forEach(([x, y], i) => ball(c, x * r * 0.42, y * r * 0.42, r * 0.58, i % 3 ? other : tones));
   },
 };
 export const inkOf = (letters, gap) => letters.flatMap((l) => along(l.strokes, gap));

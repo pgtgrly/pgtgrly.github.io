@@ -19,9 +19,10 @@ import {
 } from './draw.js';
 import { SPACE as K } from './colours.js';
 import { star } from './star.js';
-import { globe } from './globes.js';
+import { fireworks, globe } from './globes.js';
 import { light, trail } from './light.js';
 import { puffs, rocket } from './rocket.js';
+import { LIT } from './moods.js';
 
 const PACE = 0.36; // of the window's width in a second: nothing goes faster than this here
 
@@ -63,41 +64,54 @@ export function night(c, s, slide = 0, tones = K, clear = null) {
 
 // a pinwheel of stars, far off
 export function pinwheel(c, x, y, r, i, time, tones = ['#ff8fc4', '#c98bff', '#fff0cf']) {
-  const paint = (k, R) => {
-    disc(k, 0, 0, R, thin(tones[1], 0.12));
-    disc(k, 0, 0, R * 0.62, thin(tones[1], 0.16));
-    for (let arm = 0; arm < 2 + (i % 2); arm++)
-      for (let n = 0; n < 58; n++) {
-        const a = (arm / (2 + (i % 2))) * TAU + n * 0.075,
-          far = R * (0.12 + (n / 58) * 0.84);
-        disc(
-          k,
-          Math.cos(a) * far + between(n + arm * 60, -0.05, 0.05) * R,
-          Math.sin(a) * far + between(n * 3 + arm, -0.05, 0.05) * R,
-          R * between(n * 7, 0.03, 0.085) * (1.2 - n / 70),
-          thin(n % 4 ? tones[0] : tones[2], 0.75),
-        );
-      }
-    disc(k, 0, 0, R * 0.2, tones[2]);
-    disc(k, 0, 0, R * 0.12, '#ffffff');
-  };
   c.save();
   c.translate(x, y);
   c.rotate(between(i, -0.9, 0.9));
   c.scale(1, between(i * 3, 0.34, 0.8));
   c.rotate(time * 0.03 * (i % 2 ? 1 : -1));
-  // small ones are stamped. A big one is alone in the window, and is painted
-  const side = Math.ceil(Math.max(r, 16) / 20) * 48;
-  if (side > 400) paint(c, r);
-  else
-    c.drawImage(
-      stamp(`pinwheel ${i % 4} ${tones[0]}`, side, 2, (k) => paint(k, side / 2.4)),
-      -r * 1.2,
-      -r * 1.2,
-      r * 2.4,
-      r * 2.4,
-    );
+  // stamped, because there are hundreds of them. One that fills the window has a few thousand stars to it
+  const big = r > 130,
+    side = big ? 1100 : Math.ceil(Math.max(r, 16) / 20) * 48;
+  c.drawImage(
+    stamp(`pinwheel ${i % 4} ${tones[0]} ${big}`, side, big ? 1 : 2, (k) =>
+      swirl(k, side / 2.4, i % 4, tones, big ? 1500 : 58),
+    ),
+    -r * 1.2,
+    -r * 1.2,
+    r * 2.4,
+    r * 2.4,
+  );
   c.restore();
+}
+// `n` stars to an arm
+function swirl(c, r, i, tones, n) {
+  const arms = 2 + (i % 2),
+    fine = n > 100;
+  disc(c, 0, 0, r, thin(tones[1], 0.12));
+  disc(c, 0, 0, r * 0.62, thin(tones[1], 0.16));
+  if (fine) for (let k = 7; k > 0; k--) disc(c, 0, 0, r * (0.14 + k * 0.05), thin(tones[2], 0.07));
+  for (let arm = 0; arm < arms; arm++)
+    for (let k = 0; k < n; k++) {
+      const u = k / n,
+        a = (arm / arms) * TAU + u * 4.35,
+        far = r * (0.12 + u * 0.84),
+        off = fine
+          ? (dice(k + arm * 6e3) + dice(k * 3 + arm) - 1) * (0.09 + u * 0.1)
+          : between(k + arm * 60, -0.05, 0.05),
+        off2 = fine
+          ? (dice(k * 5 + arm * 7e3) + dice(k * 7 + arm) - 1) * (0.09 + u * 0.1)
+          : between(k * 3 + arm, -0.05, 0.05);
+      disc(
+        c,
+        Math.cos(a) * far + off * r,
+        Math.sin(a) * far + off2 * r,
+        r *
+          (fine ? 0.0024 + 0.012 * dice(k * 11 + arm) ** 3 : between(k * 7, 0.03, 0.085) * (1.2 - u * 0.83)),
+        thin(fine && k % 7 === 0 ? '#ffffff' : k % 4 ? tones[0] : tones[2], fine ? 0.9 : 0.75),
+      );
+    }
+  disc(c, 0, 0, r * 0.2, thin(tones[2], fine ? 0.5 : 1));
+  disc(c, 0, 0, r * 0.12, '#ffffff');
 }
 
 export function earth(c, x, y, r, time, dark = 1) {
@@ -226,8 +240,9 @@ export class Space {
       v: 0,
     });
   }
+  // the others hear it, and join in one after the other
   cheer(i) {
-    this.cheers.set(i, 0.01);
+    this.spots.forEach((_, j) => this.cheers.set(j, 0.01 - Math.abs(j - i) * 0.45));
   }
   tap(x, y) {
     const i = this.spots.findIndex((p) => Math.hypot(p.x - x, p.y - y) < p.r * 1.5);
@@ -236,7 +251,7 @@ export class Space {
   }
 
   tick(s, dt) {
-    for (const [i, k] of this.cheers) k > 2.6 ? this.cheers.delete(i) : this.cheers.set(i, k + dt);
+    for (const [i, k] of this.cheers) k > 3 ? this.cheers.delete(i) : this.cheers.set(i, k + dt);
     // the light goes straight, at one speed, and that is all it can do
     const to = s.pointer ?? this.home,
       dx = to[0] - this.ball[0],
@@ -284,37 +299,38 @@ export class Space {
   }
 
   // on the way here or away, the Sun, the Earth or all of it can be somewhere else
-  draw(c, s, { sun = this.sun, home = this.home, earth: near = 1, gone = 0 } = {}) {
-    night(c, s, gone * s.W, K, { ...this.words, y: this.words.y + this.below - this.lift });
+  draw(c, s, { sun = this.sun, home = this.home, earth: seen = 1, gone = 0 } = {}) {
+    const { near, fire } = s,
+      [sx, sy, sr] = [sun[0] - gone * (sun[0] + sun[2] * 2), sun[1] - gone * sun[2], sun[2]],
+      words = { ...this.words, y: this.words.y + this.below - this.lift };
+    night(c, s, gone * s.W, K, words);
     if (s.phone) pinwheel(c, s.W * 0.93, s.H * 0.035, 30 * s.e, 1, s.time);
     else pinwheel(c, s.W * 0.83, s.H * 0.13, 62 * s.e, 1, s.time);
     if (!s.phone) pinwheel(c, s.W * 0.42, s.H * 0.94, 40 * s.e, 2, s.time, ['#7fd4ff', '#5f8bff', '#eafcff']);
-    this.rocks(c, s);
-    const [sx, sy, sr] = sun;
-    if (gone < 1) star(c, sx - gone * (sx + sr * 2), sy - gone * sr, sr, s.time, 1);
+    star(c, sx, sy, sr, s.time, 1);
+    disc(fire, sx, sy, sr * 0.96, '#a85a28');
+    s.mood = LIT.space;
+    s.hearth = [sx, sy, 1.25, sr * 1.02];
+    if (gone < 0.6) this.belt(near, s, [sx, sy, sr], words);
     this.spots.forEach(({ x, y, r }, i) => {
-      if (y > -r * 3 && y < s.H + r * 3)
-        globe(
-          c,
-          x,
-          y + Math.sin(s.time * 0.8 + i * 2) * r * 0.05,
-          r,
-          i,
-          s.time + i * 3,
-          this.cheers.get(i) ?? 0,
-        );
+      if (y < -r * 3 || y > s.H + r * 3) return;
+      const cheer = Math.max(0, this.cheers.get(i) ?? 0);
+      globe(near, x, y + Math.sin(s.time * 0.8 + i * 2) * r * 0.05, r, i, s.time + i * 3, cheer);
+      const [bx, by, bright] = (cheer && fireworks([near, fire], x, y, r, i, cheer)) || [0, 0, 0];
+      if (bright > (s.flash?.[2] ?? 0.02)) s.flash = [bx, by, bright, r * 0.6];
     });
     const [ex, ey, er] = home;
-    if (near > 0) {
-      shaded(c, ex - er * 1.9, ey - er * 1.25, er * 0.24 * near, '#fff0cf', '#cbb1c9', null);
-      earth(c, ex, ey, er * near, s.time);
+    if (seen > 0) {
+      const q = gone ? c : near; // on the way down it is the ground, and no longer in anybody's light
+      shaded(q, ex - er * 1.9, ey - er * 1.25, er * 0.24 * seen, '#fff0cf', '#cbb1c9', null);
+      earth(q, ex, ey, er * seen, s.time);
     }
     if (gone) return;
     puffs(c, this.puffs);
     trail(c, this.trace, 13 * s.e);
-    light(c, ...this.ball, 13 * s.e, s.time);
+    trail(fire, this.trace, 13 * s.e);
     const d = this.dog;
-    rocket(c, {
+    rocket(near, {
       x: d.x,
       y: d.y,
       size: (s.phone ? 88 : 118) * s.e,
@@ -322,21 +338,35 @@ export class Space {
       time: s.time,
       push: 0.7 + d.v / (900 * s.e),
     });
+    light(near, ...this.ball, 13 * s.e, s.time);
+    disc(fire, ...this.ball, 17 * s.e, '#ffd27a');
+    disc(fire, d.x - Math.cos(d.way) * 66 * s.e, d.y - Math.sin(d.way) * 66 * s.e, 15 * s.e, '#ff8a3c');
+    s.lamp = [...this.ball, 0.8, 30 * s.e];
   }
 
-  // stones that were here first
-  rocks(c, s) {
-    const n = s.phone ? 8 : 20;
+  // stones that were here first. They go round the Sun, and its light comes through between them
+  belt(c, s, [x, y, r], words) {
+    const n = s.phone ? 60 : 130;
     for (let i = 0; i < n; i++) {
-      const x =
-          ((((dice(i * 11) * s.W + s.time * between(i, 3, 9)) % (s.W + 80)) + s.W + 80) % (s.W + 80)) - 40,
-        y = mix(0.2, 0.96, dice(i * 13)) * s.H,
-        r = between(i * 17, 4, 13) * s.e;
-      c.fillStyle = '#7a4bb8';
-      soft(c, lump(x, y, r, i, { wild: 0.2, n: 7 }));
+      const far = i % 4 ? between(i * 13, 1.34, 1.62) * r : between(i * 13, 1.7, 5) * r,
+        a = dice(i * 11) * TAU + (s.time * 26 * s.e) / far,
+        px = x + Math.cos(a) * far,
+        py = y + Math.sin(a) * far,
+        size = between(i * 17, 2.5, i % 4 ? 9 : 13) * s.e;
+      if (px < -20 || py < -20 || px > s.W + 20 || py > s.H + 20) continue;
+      if (px > words.x - 16 && px < words.x + words.w && py > words.y - 12 && py < words.y + words.h)
+        continue;
+      c.fillStyle = i % 3 ? '#8a55c8' : '#b0628f';
+      soft(c, lump(px, py, size, i, { wild: 0.22, n: 7 }));
       c.fill();
-      c.fillStyle = '#5a2f96';
-      soft(c, lump(x + r * 0.2, y + r * 0.25, r * 0.72, i, { wild: 0.2, n: 7 }));
+      c.fillStyle = i % 3 ? '#5a2f96' : '#7d3c78';
+      soft(
+        c,
+        lump(px + Math.cos(a) * size * 0.26, py + Math.sin(a) * size * 0.26, size * 0.7, i, {
+          wild: 0.2,
+          n: 7,
+        }),
+      );
       c.fill();
     }
   }

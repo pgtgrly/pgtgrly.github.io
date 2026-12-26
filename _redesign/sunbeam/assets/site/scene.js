@@ -9,7 +9,7 @@ import { Space } from './space.js';
 import { Leaf } from './leaf.js';
 import { Mind } from './mind.js';
 import { Edge } from './edge.js';
-import { WAYS } from './ways.js';
+import { WAYS, WIDE } from './ways.js';
 
 const REWIND = 4600; // milliseconds from the edge of everything back to the Sun
 const noise = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what }));
@@ -22,7 +22,7 @@ const places = {
     mind: new Mind(),
     edge: new Edge(),
   },
-  world = stage({ places, ways: WAYS });
+  world = stage({ places, ways: WAYS, wide: WIDE });
 
 /* ---- the works ---- */
 apps.on(({ app, was }) => world.act(() => places.leaf.show(app, was)));
@@ -56,8 +56,9 @@ document.querySelector('[data-throw]').addEventListener('click', () => {
         soft = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
       if (!on) return;
       scrollTo({ top: high * (1 - soft), behavior: 'instant' });
-      if (k < 1) requestAnimationFrame(back);
-      else kinds.forEach((x) => removeEventListener(x, stop));
+      if (k < 1) return requestAnimationFrame(back);
+      kinds.forEach((x) => removeEventListener(x, stop));
+      places.sun.again();
     };
     requestAnimationFrame(back);
   }, 1100);

@@ -21,6 +21,7 @@ import { BOTCH, MIND as K } from './colours.js';
 import { botch } from './botch.js';
 import { fetch } from './fetch.js';
 import { light } from './light.js';
+import { LIT } from './moods.js';
 
 const REST = 1.5; // seconds a cell needs before it can fire again
 const QUICK = 360; // how fast a signal runs, in px a second at full size
@@ -139,13 +140,16 @@ export class Mind {
     if (wave > 5) return;
     for (const t of this.threadsOf(cell))
       if (dice(cell.i * 5 + t.far + wave) > wave * 0.16)
-        this.signals.push({ t, back: t.b === cell, k: 0, wave });
+        this.signals.push({ t, back: t.b === cell, k: 0, wave, quick: wave < 0 ? 2.3 : 1 });
     this.typed = 0.5;
   }
   tap(x, y) {
     const near = this.cells.map((q) => [Math.hypot(q.x - x, q.y - y), q]).sort((a, b) => a[0] - b[0])[0];
     if (!near || near[0] > 130 * this.e) return;
-    this.fire(near[1]);
+    // one is enough to wake everybody
+    near[1].rest = 0;
+    this.fire(near[1], -9);
+    this.storm = { cell: near[1], k: 1 };
     document.dispatchEvent(new CustomEvent('noise', { detail: 'fire' }));
   }
   // a post is pointed at: its own thread carries the word in
@@ -161,10 +165,11 @@ export class Mind {
       q.rest = Math.max(0, q.rest - dt);
     }
     for (const g of this.signals) {
-      g.k += (dt * QUICK * this.e) / g.t.far;
+      g.k += (dt * QUICK * this.e * g.quick) / g.t.far;
       if (g.k >= 1) this.fire(g.back ? g.t.a : g.t.b, g.wave + 1);
     }
     this.signals = this.signals.filter((g) => g.k < 1);
+    if (this.storm && (this.storm.k -= dt * 0.8) < 0) this.storm = null;
     if (this.told && (this.told.k += dt * 1.4) > 1) this.told = null;
     const leg = this.leg;
     leg.k += (dt * 210 * this.e) / leg.t.far;
@@ -197,11 +202,14 @@ export class Mind {
 
   draw(c, s) {
     const { e } = this,
-      t = s.time;
+      { near, fire, time: t } = s,
+      sheets = new Set([c, near, fire]);
     c.fillStyle = down(c, 0, s.H, ...K.sky);
     c.fillRect(0, 0, s.W, s.H);
-    c.save();
-    c.translate(0, -this.lift);
+    for (const q of sheets) {
+      q.save();
+      q.translate(0, -this.lift);
+    }
     for (let i = 0; i < 6; i++)
       oval(
         c,
@@ -213,24 +221,33 @@ export class Mind {
         i,
       );
     for (const q of this.far) this.cell(c, q, t, true);
-    this.posts(c, s);
     for (const h of this.threads) this.thread(c, h.a, h.mid, h.b, e);
+    this.posts(c, s);
     for (const g of this.signals) {
       const k = g.back ? 1 - g.k : g.k,
-        [x, y] = curve([g.t.a.x, g.t.a.y], g.t.mid, [g.t.b.x, g.t.b.y], k);
-      glow(c, x, y, 6 * e, '#7fe9ff', { steps: 2, strength: 0.2, far: 2.6 });
+        ends = [[g.t.a.x, g.t.a.y], g.t.mid, [g.t.b.x, g.t.b.y]],
+        [x, y] = curve(...ends, k);
+      // it leaves the thread alight behind it
+      for (let n = 1; n < 7; n++) {
+        const [u, v] = curve(...ends, clamp(k + (g.back ? 0.04 : -0.04) * n));
+        disc(fire, u, v, (8 - n) * e, thin('#7fe9ff', 0.8 - n * 0.1));
+        disc(c, u, v, (6 - n * 0.7) * e, thin('#eaffff', 0.8 - n * 0.1));
+      }
       disc(c, x, y, 6 * e, '#eaffff');
+      disc(fire, x, y, 9 * e, '#7fe9ff');
     }
-    for (const q of this.cells) this.cell(c, q, t);
+    for (const q of this.cells) {
+      this.cell(near, q, t);
+      if (q.hot > 0.05) disc(fire, q.x, q.y, q.r * (0.9 + q.hot * 0.4), thin('#ffd08a', q.hot));
+    }
     const { t: way, k, back } = this.leg,
       [x, y] = curve([way.a.x, way.a.y], way.mid, [way.b.x, way.b.y], back ? 1 - k : k);
-    light(c, x, y, 13 * e, t);
-    this.typist(c, s);
+    this.typist(near, s);
     const d = this.dog,
       j = clamp(d.k),
       dx = mix(d.from.x, d.to.x, j),
       dy = mix(d.from.y - d.from.r, d.to.y - d.to.r, j) - Math.sin(j * Math.PI) * 74 * e;
-    fetch(c, {
+    fetch(near, {
       x: dx,
       y: dy,
       size: 112 * e,
@@ -240,7 +257,13 @@ export class Mind {
       glad: true,
       turn: (d.flip ? 1 : -1) * mix(0.35, -0.3, j) * (j < 1 ? 1 : 0),
     });
-    c.restore();
+    light(near, x, y, 13 * e, t);
+    disc(fire, x, y, 17 * e, '#ffd27a');
+    for (const q of sheets) q.restore();
+    s.mood = LIT.mind;
+    s.lamp = [x, y - this.lift, 1.2, 40 * e];
+    if (this.storm)
+      s.flash = [this.storm.cell.x, this.storm.cell.y - this.lift, 1.9 * this.storm.k ** 2, 60 * e];
   }
 
   thread(c, a, mid, b, e, far = 1) {
