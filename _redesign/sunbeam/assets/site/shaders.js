@@ -110,8 +110,9 @@ void main() {
   // the more light there is already, the less one more makes of it
   vec3 lit = dim + (1.0 - exp(-(sum + around * glow))) * 1.2;
   vec3 plain = a.rgb * (1.0 - b.a) + b.rgb;
-  // what burns by itself needs no light, and keeps its own colour in any
-  float own = min(1.0, 1.3 * max(fire.r, max(fire.g, fire.b)));
+  // what burns by itself needs no light, and keeps its own colour in any. The fire sheet is coarse and reaches past the
+  // edge of what burns, so only what is bright there counts
+  float own = min(1.0, 1.3 * max(fire.r, max(fire.g, fire.b))) * smoothstep(0.35, 0.85, max(plain.r, max(plain.g, plain.b)));
   vec3 c = mix(plain * lit, plain, own);
   c += (air * (1.0 - 0.85 * own) + around * glow * 0.45 * (1.0 - own)) * (1.0 - 0.6 * c);
   // too bright turns white, and keeps its colour on the way there

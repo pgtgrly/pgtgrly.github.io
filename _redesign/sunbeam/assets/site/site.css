@@ -410,6 +410,7 @@ html:not(.js) .words {
   max-width: 42rem;
   margin: 1rem 0 0;
   padding: 0;
+  border: 0;
   background: none;
   box-shadow: none;
 }
