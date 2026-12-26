@@ -2,6 +2,7 @@
 import { clamp, mix } from './kit/shape.js';
 import { now, $, $$, parts, still, NAME } from './page.js';
 import { heading, length } from './script.js';
+import { fold } from './more.js';
 
 // how far the mist is calmed around the page's own words: [grow, blur, how much]
 const HUSH = {
@@ -73,6 +74,10 @@ export class Written {
     this.stop = stop;
     const glass = parts[stop].firstElementChild;
     parts.forEach((p, k) => p.firstElementChild.classList.toggle('on', k === stop));
+    fold(glass, () => {
+      this.open(stop, draw, false);
+      this.fade = 1;
+    });
     this.head = heading($('.write', glass));
     this.#settleNotes(glass);
     this.body = draw(glass) || [];

@@ -23,7 +23,8 @@ export class Race {
   open(glass) {
     const b = glass.querySelector('.doodle').getBoundingClientRect(),
       { H } = now,
-      lanes = Math.min(this.posts.length, Math.floor(b.width / H / LANE)),
+      shown = this.posts.filter((li) => li.offsetHeight).length,
+      lanes = Math.min(shown, Math.floor(b.width / H / LANE)),
       wide = Math.min(b.width / Math.max(1, lanes), H * 0.17),
       from = b.left + (b.width - wide * lanes) / 2;
     this.top = b.top / H + (tall() ? 0.01 : 0.03);

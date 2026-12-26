@@ -173,6 +173,15 @@
     margin-top: 1.35em;
   }
 }
+/* on a phone held sideways the talks get more of the width, and the lists all of the height */
+@media (max-height: 30rem) and (min-aspect-ratio: 19/20) {
+  .lit #talks .glass {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  }
+  .lit :is(#talks, #writing) .aside {
+    display: none;
+  }
+}
 .note ul + p,
 .note p + p,
 .list li + li {
@@ -223,7 +232,10 @@
 }
 .list span {
   display: block;
-  font-size: 0.88em;
+  font-size: max(0.88em, 0.94rem);
+}
+.list .later {
+  display: none;
 }
 .links a {
   display: inline-block;
@@ -269,7 +281,7 @@
     margin-bottom: 1svh;
   }
   .lit .part:not(header) .write {
-    height: 22svh;
+    height: min(22svh, 100%);
     align-self: start;
   }
   .lit .note,
@@ -455,6 +467,17 @@ html:not(.lit) :is(button, .tools) {
   :root {
     --exits-top: 38px;
     --exits-side: 57px;
+  }
+}
+@media (max-height: 30rem) and (min-aspect-ratio: 1/1) and (max-width: 61rem) {
+  :root {
+    --exits-top: 8px; /* in the menu's own line, between its two sides */
+  }
+}
+@media (max-height: 30rem) and (min-aspect-ratio: 1/1) and (max-width: 40rem) {
+  :root {
+    --exits-side: calc(100vw - 326px);
+    --exits-gap: 0.9rem;
   }
 }
 /* end */

@@ -6,4 +6,4 @@ og_alt: "A city street at night seen from inside through a wet, fogged window. T
 pair: 61 # RAIN, and RAINBOW after the bang
 apps: melt # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [klee-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
-modules: [scene, kit/shape, page, hours, town, kit/strokes, glass, gl, street, mist, pane, frame, drops, written, script, hand, breath, sign, storm, crew, crew-form, idle, doodles, fingers, controls, heard, sound/sound, sound/voices, sound/theory, tune, sound/score, stops, drop, studio, apps, words, changes, marks, talks, race, hello, sill] # asked for at once, instead of one after another as each is found
+modules: [scene, kit/shape, page, hours, town, kit/strokes, glass, gl, street, mist, pane, frame, drops, written, script, hand, breath, sign, storm, crew, crew-form, idle, doodles, fingers, controls, heard, sound/sound, sound/voices, sound/theory, tune, sound/score, stops, drop, studio, apps, words, changes, marks, talks, race, hello, sill, more] # asked for at once, instead of one after another as each is found

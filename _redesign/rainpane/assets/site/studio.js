@@ -68,7 +68,8 @@ export class Studio {
       count = Math.max(5, tiles.length),
       z = Math.min(b.width / (count * STEP), H * (phone ? 0.058 : 0.1)),
       room = b.height - z * (phone ? 1.5 : 2.3),
-      left = phone ? 0 : b.left - 64,
+      words = glass.querySelector('.note').getBoundingClientRect().right,
+      left = phone ? 0 : Math.max(b.left - 64, words + 14), // the hole stays clear of the words
       right = phone ? W : Math.min(W - 12, b.right + 34),
       half = Math.min((right - left) / 2, (room / 2) * SHAPE);
     this.z = z;
