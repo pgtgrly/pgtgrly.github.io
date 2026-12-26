@@ -77,3 +77,10 @@ export const LAND = {
   soil: ['#9a5a3f', '#7f4539', '#653438', '#4c2638', '#361b36'],
   potato: ['#f0bd6d', '#c98645', '#ffe0a0'],
 };
+
+export const EDGE = {
+  sky: ['#040618', '#0a1033', '#151a55'],
+  cloud: ['#0d1440', '#121b52', '#1a2468', '#262c7d'],
+  star: '#dfe9ff',
+  web: ['#5f7dff', '#b06bff', '#ff7ac0'],
+};

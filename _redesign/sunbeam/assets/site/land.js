@@ -141,7 +141,7 @@ function house(c, n, time, s, z) {
   disc(c, px + 101, -36, 3, '#ffd257');
   slab(c, px - 108, -78, 40, 34, 5, blend('#7fc4ea', '#2a1f66', n));
   line(c, [[px - 88, -78], [px - 88, -44]], 3, wall);
-  if (n > 0.3) glow(c, px, py, 60, '#ffd98a', { steps: 4, strength: 0.09 * n, far: 2.6 });
+  if (n > 0.3) glow(c, px, py, 60, '#ffd98a', { steps: 4, strength: 0.09 * n * clamp((5 - z) / 3), far: 2.6 });
   window_(c, n, time, s, z);
   bicycle(c, px + 172, -2, n);
   // a box for letters
@@ -166,11 +166,13 @@ function window_(c, n, time, s, z) {
     c.globalAlpha = 1;
   }
   slab(c, px - w / 2 - 14, py + h / 2 + 6, w + 28, 9, 4, blend('#b5613f', '#5a2a78', n));
+  c.globalAlpha = clamp((14 - z) / 6);
   for (let i = 0; i < 7; i++) {
     const x = px - w / 2 + 2 + i * 14.6;
     line(c, [[x, py + h / 2 + 7], [x + Math.sin(i * 2) * 2, py + h / 2 - 3]], 2.4, blend('#3fae62', '#1f6f68', n));
     disc(c, x + Math.sin(i * 2) * 2, py + h / 2 - 5, 4, ['#ff7aa2', '#ffd257', '#ffffff'][i % 3]);
   }
+  c.globalAlpha = 1;
 }
 function bicycle(c, x, y, n) {
   const ink = blend('#2f3f7a', '#1a1450', n);

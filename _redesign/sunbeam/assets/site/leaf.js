@@ -63,7 +63,7 @@ export class Leaf {
   }
 
   size(s) {
-    const f = s.free,
+    const f = this.free,
       z = s.phone ? Math.min(f.w / 600, f.h / 700) : Math.min(f.w / 930, s.H / 900),
       left = f.x + (f.w - (s.phone ? 600 : 930) * z) / 2,
       at = (x, y) => [left + x * z, f.y + y * z];
@@ -102,7 +102,7 @@ export class Leaf {
     c.fillStyle = wash(c, 0, s.H);
     c.fillRect(0, 0, s.W, s.H);
     c.save();
-    c.translate(Math.sin(t * 70) * shake, Math.cos(t * 83) * shake);
+    c.translate(Math.sin(t * 70) * shake, Math.cos(t * 83) * shake - this.lift);
     this.backdrop(c, s);
     this.stacks(c, t);
     this.walkway(c, s);
@@ -121,25 +121,25 @@ export class Leaf {
     // rooms behind rooms
     for (let i = 0; i < 9; i++) {
       const x = between(i * 3, -0.05, 1.05) * s.W,
-        y = between(i * 5, 0.2, 1) * s.H,
+        y = between(i * 5, 0.2, 1) * this.tall,
         r = between(i * 7, 90, 230) * z;
       oval(c, x, y + Math.sin(t * 0.3 + i) * 8 * z, r * 1.2, r, i % 2 ? '#08414b' : '#07394a', between(i, -0.4, 0.4));
     }
     glow(c, bx, by, this.place.r * 1.1, '#19c39a', { steps: 4, strength: 0.055, far: 2.5 });
-    for (let i = 0; i < 11; i++) stack(c, ((i + 0.5) / 11) * s.W + between(i, -20, 20) * z, s.H * between(i * 9, 0.52, 0.9), between(i * 4, 60, 100) * z, 4 + Math.floor(dice(i * 6) * 6), z * 0.8, 0, 1);
+    for (let i = 0; i < 11; i++) stack(c, ((i + 0.5) / 11) * s.W + between(i, -20, 20) * z, this.tall * between(i * 9, 0.52, 0.9), between(i * 4, 60, 100) * z, 4 + Math.floor(dice(i * 6) * 6), z * 0.8, 0, 1);
     // light comes through the roof
     for (let i = 0; i < 5; i++) {
       const x = ((i + 0.4) / 5) * s.W + Math.sin(t * 0.25 + i) * 24 * z,
         w = between(i * 13, 40, 90) * z;
-      c.fillStyle = down(c, 0, s.H * 0.75, 'rgba(255,240,140,.20)', 'rgba(255,240,140,0)');
+      c.fillStyle = down(c, 0, this.tall * 0.75, 'rgba(255,240,140,.20)', 'rgba(255,240,140,0)');
       c.beginPath();
       c.moveTo(x, 0);
       c.lineTo(x + w, 0);
-      c.lineTo(x + w * 2.3 - 150 * z, s.H * 0.75);
-      c.lineTo(x - w * 0.8 - 150 * z, s.H * 0.75);
+      c.lineTo(x + w * 2.3 - 150 * z, this.tall * 0.75);
+      c.lineTo(x - w * 0.8 - 150 * z, this.tall * 0.75);
       c.fill();
     }
-    bubbles(c, 0, s.W, this.roof(0) + 40 * z, s.H, z, t, s.phone ? 16 : 34);
+    bubbles(c, 0, s.W, this.roof(0) + 40 * z, this.tall, z, t, s.phone ? 16 : 34);
     skin(c, -20, s.W + 20, this.roof, z, t);
   }
 
@@ -398,7 +398,7 @@ export class Leaf {
         v = between(i * 3, 420, 1180) * z,
         px = x + Math.cos(a) * v * k * 0.8,
         py = y + Math.sin(a) * v * k + 620 * z * k * k;
-      if (py < s.H + 40) hexagon(c, px, py, between(i * 5, 6, 15) * z, i % 4 === 0 ? ['#ffffff', '#ffe08a', '#e79a2f'] : K.sugar, k * between(i, -6, 6));
+      if (py < this.tall + 40) hexagon(c, px, py, between(i * 5, 6, 15) * z, i % 4 === 0 ? ['#ffffff', '#ffe08a', '#e79a2f'] : K.sugar, k * between(i, -6, 6));
     }
   }
 }

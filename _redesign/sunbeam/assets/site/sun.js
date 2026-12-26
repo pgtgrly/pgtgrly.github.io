@@ -97,7 +97,23 @@ export class Sun {
     if (Math.abs(d.to[0] - d.from[0]) > 4) d.flip = d.to[0] < d.from[0];
   }
 
-  heat(c, time, zoom = 1) {
+  tap(x, y) {
+    // everything near jumps
+    for (const b of this.gas.balls) {
+      const dx = b.x - (x - this.x),
+        dy = b.y - (y - this.y),
+        d = Math.hypot(dx, dy) || 1;
+      if (d < 260) {
+        b.vx += (dx / d) * (1 - d / 260) * 620;
+        b.vy += (dy / d) * (1 - d / 260) * 620;
+      }
+    }
+    this.path.push([x - this.x, y - this.y]);
+    this.wait = 0;
+    document.dispatchEvent(new CustomEvent('noise', { detail: 'thump' }));
+  }
+
+  heat(c, time) {
     c.lineCap = c.lineJoin = 'round';
     HEAT.forEach(([wide, colour], i) => {
       c.strokeStyle = colour;
@@ -195,7 +211,7 @@ export class Sun {
   }
 }
 
-function parasol(c, z, time) {
+export function parasol(c, z, time) {
   c.save();
   c.translate(-z * 0.42, 0);
   c.rotate(-0.1 + Math.sin(time * 0.8) * 0.015);
@@ -214,7 +230,7 @@ function parasol(c, z, time) {
   disc(c, 0, y - r * 0.56, z * 0.03, '#ffd257');
   c.restore();
 }
-function chair(c, z) {
+export function chair(c, z) {
   const wood = '#5a1a45';
   line(c, [[-z * 0.3, -z * 0.02], [z * 0.24, -z * 0.02]], z * 0.045, wood);
   line(c, [[-z * 0.16, -z * 0.02], [-z * 0.36, -z * 0.5]], z * 0.045, wood);
@@ -222,7 +238,7 @@ function chair(c, z) {
   line(c, [[z * 0.16, 0], [z * 0.2, z * 0.07]], z * 0.045, wood);
   line(c, [[-z * 0.13, -z * 0.05], [z * 0.2, -z * 0.05]], z * 0.07, '#ffd257');
 }
-function drink(c) {
+export function drink(c) {
   c.fillStyle = thin('#ffffff', 0.35);
   c.beginPath();
   c.moveTo(0.255, -0.42);

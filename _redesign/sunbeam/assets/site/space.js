@@ -108,6 +108,11 @@ export class Space {
   cheer(i) {
     this.cheers.set(i, 0.01);
   }
+  tap(x, y) {
+    const i = this.spots.findIndex((p) => Math.hypot(p.x - x, p.y - y) < p.r * 1.5);
+    if (i >= 0) this.cheer(i);
+    document.dispatchEvent(new CustomEvent('noise', { detail: i < 0 ? 'ping' : 'clap' }));
+  }
 
   tick(s, dt) {
     for (const [i, k] of this.cheers) k > 2.6 ? this.cheers.delete(i) : this.cheers.set(i, k + dt);
@@ -145,18 +150,23 @@ export class Space {
     this.puffs = this.puffs.filter((p) => p.k < 1);
   }
 
-  draw(c, s) {
-    night(c, s, s.slide ?? 0);
+  // on the way here or away, the Sun, the Earth or all of it can be somewhere else
+  draw(c, s, { sun = this.sun, home = this.home, earth: near = 1, gone = 0 } = {}) {
+    night(c, s, gone * s.W);
     pinwheel(c, s.W * 0.83, s.H * 0.13, 62 * s.e, 1, s.time);
     if (!s.phone) pinwheel(c, s.W * 0.42, s.H * 0.94, 40 * s.e, 2, s.time, ['#7fd4ff', '#5f8bff', '#eafcff']);
     this.rocks(c, s);
-    star(c, ...this.sun, s.time, 1);
-    const [ex, ey, er] = this.home;
-    earth(c, ex, ey, er, s.time);
-    shaded(c, ex + er * 1.9, ey - er * 1.1, er * 0.24, '#fff0cf', '#cbb1c9', null);
-    s.spots.forEach(({ x, y, r }, i) => {
+    const [sx, sy, sr] = sun;
+    if (gone < 1) star(c, sx - gone * (sx + sr * 2), sy - gone * sr, sr, s.time, 1);
+    this.spots.forEach(({ x, y, r }, i) => {
       if (y > -r * 3 && y < s.H + r * 3) globe(c, x, y + Math.sin(s.time * 0.8 + i * 2) * r * 0.05, r, i, s.time + i * 3, this.cheers.get(i) ?? 0);
     });
+    const [ex, ey, er] = home;
+    if (near > 0) {
+      shaded(c, ex + er * 1.9, ey - er * 1.1, er * 0.24 * near, '#fff0cf', '#cbb1c9', null);
+      earth(c, ex, ey, er * near, s.time);
+    }
+    if (gone) return;
     puffs(c, this.puffs);
     trail(c, this.trace, 13 * s.e);
     light(c, ...this.ball, 13 * s.e, s.time);

@@ -1,0 +1,308 @@
+// The way from one place to the next: one camera that only ever moves in, out or along, and never cuts.
+//   0  out of the Sun          1  down to the Earth, into a leaf, into a cell
+//   2  out of the leaf, under the ground, and in at a window       3  out of the window, and out of everything
+import { TAU, between, clamp, dice, disc, ease, glow, line, mix, oval, ring, shaded, step, thin } from './draw.js';
+import { walkOut, star } from './star.js';
+import { earth, night, pinwheel } from './space.js';
+import { LEAFLET, PANE, PANE_W, POTATO, land } from './land.js';
+import { HEAD, HEAD_R } from './room.js';
+import { LENS, opening, skinOf } from './cells.js';
+import { light, trail } from './light.js';
+import { puffs, rocket } from './rocket.js';
+import { fetch } from './fetch.js';
+import { HOT } from './colours.js';
+
+const WALK = walkOut();
+const grow = (a, b, k) => a * (b / a) ** clamp(k); // the same share bigger with every step
+const part = (a, b, k) => clamp((k - a) / (b - a));
+const reach = (s) => Math.hypot(s.W, s.H) / 2;
+
+// draws something see-through on top of what is there
+function over(c, alpha, paint) {
+  if (alpha <= 0.004) return;
+  c.save();
+  c.globalAlpha = clamp(alpha);
+  paint();
+  c.restore();
+}
+// a view between two views, so that the place it goes to stays where it is while it grows
+function fly([ax, ay, az], [bx, by, bz], k) {
+  const z = grow(az, bz, k),
+    w = Math.abs(az - bz) < 1e-6 ? k : (1 / z - 1 / az) / (1 / bz - 1 / az);
+  return [mix(ax, bx, w), mix(ay, by, w), z];
+}
+
+/* ---- 0: a hundred thousand years, then nothing in the way ---- */
+function outOfTheSun(c, s, k, { sun, space }) {
+  const BIG = 2.7 * Math.max(s.W, s.H), // the Sun's size while its middle fills the window
+    seen = Math.min(s.H, s.W) * (s.phone ? 0.43 : 0.37),
+    out = part(0, 0.5, k),
+    off = ease(part(0.62, 1, k)),
+    r = k < 0.62 ? grow(BIG, seen, ease(out) * 0.6 + out * 0.4) : mix(seen, space.sun[2], off),
+    x = k < 0.62 ? mix(sun.x, s.W / 2, ease(out)) : mix(s.W / 2, space.sun[0], off),
+    y = k < 0.62 ? mix(sun.y, s.H * (s.phone ? 0.42 : 0.47), ease(out)) : mix(s.H * (s.phone ? 0.42 : 0.47), space.sun[1], off),
+    z = r / BIG;
+  if (k > 0.6) {
+    space.draw(c, s, { sun: [x, y, r], earth: off });
+    if (off < 0.6) over(c, 1 - off / 0.6, () => walked(c, x, y, r, 1, s));
+    return;
+  }
+  night(c, s, 0);
+  star(c, x, y, r, s.time, 1);
+  // the place we were in is the core of it
+  const fade = 1 - step(0.16, 0.34, k);
+  if (fade > 0) {
+    c.save();
+    c.globalAlpha = fade;
+    c.beginPath();
+    c.arc(x, y, r * 0.24, 0, TAU);
+    c.clip();
+    c.translate(x, y);
+    c.scale(z, z);
+    c.fillStyle = '#2b0b42';
+    c.fillRect(-BIG * 0.25, -BIG * 0.25, BIG * 0.5, BIG * 0.5);
+    sun.heat(c, s.time);
+    if (z > 0.3) sun.gas.draw(c, s.time, s.sharp);
+    c.restore();
+  }
+  over(c, 1 - step(0.4, 0.5, k), () => {
+    c.translate(x, y);
+    c.scale(z, z);
+    sun.name(c, s.time);
+  });
+  over(c, step(0.18, 0.26, k), () => walked(c, x, y, r, part(0.2, 0.58, k), s));
+}
+function walked(c, x, y, r, k, s) {
+  const n = Math.max(2, Math.floor(ease(k) * 0.35 * WALK.length + k * 0.65 * WALK.length)),
+    at = ([a, b]) => [x + a * r, y + b * r],
+    way = WALK.slice(0, n).map(at);
+  line(c, way, r * 0.017, thin(HOT[7], 0.55));
+  line(c, way, r * 0.0085, '#fffdf0');
+  if (k < 1) light(c, ...way.at(-1), clamp(r * 0.034, 9, 22), s.time);
+}
+
+/* ---- the Earth as something to fall into or out of ---- */
+const SPOT = [-0.46, -0.36]; // the green part that the garden is in
+function globeAt(s, from, k) {
+  const r = grow(from[2], reach(s) * 6, k),
+    w = ease(clamp(k * 1.5)),
+    x = mix(from[0], s.W / 2, w) - SPOT[0] * r * ease(part(0.15, 0.75, k)),
+    y = mix(from[1], s.H / 2, w) - SPOT[1] * r * ease(part(0.15, 0.75, k));
+  return [x, y, r];
+}
+function clouds(c, s, k, colour = '#ffffff') {
+  if (k <= 0 || k >= 1) return;
+  for (let i = 0; i < 16; i++) {
+    const a = dice(i * 3) * TAU,
+      f = (k * 1.5 + dice(i * 5) * 0.5) % 1.5,
+      far = f * f * reach(s) * 1.5 + 30,
+      w = far * between(i, 0.3, 0.6);
+    c.fillStyle = thin(colour, 0.9 * Math.sin(k * Math.PI));
+    c.beginPath();
+    c.roundRect(s.W / 2 + Math.cos(a) * far - w, s.H / 2 + Math.sin(a) * far - w * 0.15, w * 2, w * 0.36, w * 0.18);
+    c.roundRect(s.W / 2 + Math.cos(a) * far - w * 0.5, s.H / 2 + Math.sin(a) * far - w * 0.38, w * 0.9, w * 0.5, w * 0.25);
+    c.fill();
+  }
+}
+
+/* ---- the works, seen through the lens they are in. `r` is the lens on the screen ---- */
+function throughLens(c, s, z, leaf) {
+  skinOf(c, s, z, s.time);
+  const r = LENS * z;
+  if (r < 14) return;
+  const full = reach(s) * 1.03,
+    q = Math.min(1, r / full);
+  c.save();
+  opening(c, s.W / 2, s.H / 2, r);
+  c.clip();
+  c.translate(s.W / 2, s.H / 2);
+  c.scale(q, q);
+  c.translate(-s.W / 2, -s.H / 2);
+  leaf.draw(c, s);
+  c.restore();
+}
+
+/* ---- 1: down ---- */
+const wide = (s) => [-40, 10, 0.86 * Math.max(s.H / 900, 0.62)];
+const NEAR = 26; // the garden's largest: the leaf fills the window
+function intoTheLeaf(c, s, k, { space, leaf }) {
+  const lens = (reach(s) * 1.03) / LENS;
+  if (k < 0.31) {
+    const f = part(0, 0.31, k);
+    space.draw(c, s, { gone: ease(clamp(f * 2)), home: globeAt(s, space.home, ease(f) * 0.5 + f * 0.5) });
+  }
+  if (k > 0.25 && k < 0.57) over(c, part(0.25, 0.31, k), () => land(c, s, fly(wide(s), [...LEAFLET, NEAR], ease(part(0.3, 0.56, k))), 0, s.time));
+  if (k > 0.51) over(c, part(0.51, 0.56, k), () => throughLens(c, s, grow(0.9, lens, part(0.51, 1, k)), leaf));
+  clouds(c, s, part(0.2, 0.36, k));
+  if (k > 0.05 && k < 0.92) chase(c, s, 1 - step(0.78, 0.92, k), k < 0.33);
+}
+
+/* ---- 2: out again, down to where it is kept, and in at the window ---- */
+const INSIDE = [PANE[0] + HEAD[0] * PANE_W, PANE[1] + HEAD[1] * PANE_W];
+const BOWL = [PANE[0] + 0.24 * PANE_W, PANE[1] + 0.17 * PANE_W];
+const headZoom = (s) => (reach(s) * 1.03) / (HEAD_R * 0.74 * PANE_W);
+function throughHead(c, s, view, mind, n = 1) {
+  land(c, s, view, n, s.time);
+  const r = HEAD_R * 0.74 * PANE_W * view[2];
+  if (r < 14) return;
+  const x = s.W / 2 + (INSIDE[0] - view[0]) * view[2],
+    y = s.H / 2 + (INSIDE[1] - view[1]) * view[2],
+    q = Math.min(1, r / (reach(s) * 1.03));
+  c.save();
+  c.globalAlpha = clamp((r - 14) / 30);
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.clip();
+  c.translate(x, y);
+  c.scale(q, q);
+  c.translate(-s.W / 2, -s.H / 2);
+  mind.draw(c, s);
+  c.restore();
+  if (q < 1) ring(c, x, y, r, 3, thin('#ffd9f3', 0.8 * (1 - q)));
+}
+function toTheWindow(c, s, k, { leaf, mind }) {
+  const lens = (reach(s) * 1.03) / LENS,
+    low = [...POTATO, (s.phone ? 1.7 : 2.5) * Math.max(s.H / 900, 0.8)],
+    home = [170, -110, 1.05 * Math.max(s.H / 900, 0.7)];
+  if (k < 0.24) {
+    if (k > 0.19) land(c, s, [...LEAFLET, NEAR], 0, s.time);
+    over(c, 1 - part(0.19, 0.24, k), () => throughLens(c, s, grow(lens, 0.9, part(0, 0.24, k)), leaf));
+    return;
+  }
+  const n = step(0.6, 0.75, k);
+  if (k < 0.76) {
+    const view = k < 0.4 ? fly([...LEAFLET, NEAR], wide(s), ease(part(0.22, 0.4, k))) : k < 0.62 ? fly(wide(s), low, ease(part(0.4, 0.52, k))) : fly(low, home, ease(part(0.62, 0.76, k)));
+    land(c, s, view, n, s.time, step(0.42, 0.5, k) * (1 - step(0.63, 0.66, k)));
+    const put = (x, y) => [s.W / 2 + (x - view[0]) * view[2], s.H / 2 + (y - view[1]) * view[2]];
+    if (k < 0.46) {
+      // from the leaf it goes down the stem
+      const f = ease(part(0.26, 0.45, k)),
+        at = f < 0.4 ? [mix(LEAFLET[0], -150, f / 0.4), mix(LEAFLET[1], -60, f / 0.4)] : [-150, mix(-60, POTATO[1], (f - 0.4) / 0.6)];
+      light(c, ...put(...at), clamp(5 * view[2], 9, 17), s.time);
+    }
+    if (k > 0.64) {
+      const f = ease(part(0.64, 0.75, k)),
+        at = [mix(POTATO[0], BOWL[0], f), mix(POTATO[1], BOWL[1], f) - Math.sin(f * Math.PI) * 190];
+      light(c, ...put(...at), clamp(9 * view[2] * (1 - f * 0.6), 5, 17), s.time);
+      const g = ease(part(0.625, 0.735, k)),
+        d = [mix(POTATO[0], BOWL[0], g), mix(POTATO[1], BOWL[1], g) - Math.sin(g * Math.PI) * 160];
+      if (g < 0.93) fetch(c, { x: put(...d)[0] - 46 * s.e, y: put(...d)[1] + 40 * s.e, size: 96 * s.e, pose: 'leap', time: s.time, glad: true, turn: mix(-0.5, 0.5, g) });
+    } else if (k > 0.5) digger(c, s, put(POTATO[0] + 92, 6), view[2]);
+    return;
+  }
+  throughHead(c, s, fly(home, [...INSIDE, headZoom(s)], part(0.76, 1, k) ** 1.1), mind);
+}
+// Fetch has worked out where it went
+function digger(c, s, [x, y], z) {
+  const t = s.time;
+  oval(c, x, y + 4 * z, 34 * z, 15 * z, '#4c2638');
+  for (let i = 0; i < 9; i++) {
+    const k = (t * 1.6 + i / 9) % 1;
+    disc(c, x + (14 + k * 74) * z, y - (Math.sin(k * 2.6) * 48 - 6) * z, between(i, 2.4, 5.4) * z, ['#9a5a3f', '#7f4539'][i % 2]);
+  }
+  c.save();
+  c.beginPath();
+  c.rect(x - 200 * z, y - 260 * z, 400 * z, 268 * z);
+  c.clip();
+  fetch(c, { x: x - 4 * z, y: y + 26 * z, size: 92 * z, pose: 'run', time: t, glad: true, flip: true, turn: -0.95 });
+  c.restore();
+}
+
+/* ---- 3: and out ---- */
+function outOfEverything(c, s, k, { mind, edge }) {
+  const home = [170, -110, 1.05 * Math.max(s.H / 900, 0.7)];
+  if (k < 0.3) return throughHead(c, s, fly([...INSIDE, headZoom(s)], home, part(0, 0.28, k)), mind);
+  if (k < 0.52) {
+    // up through the clouds, and the Earth is a ball again
+    const f = part(0.33, 0.54, k);
+    night(c, s, 0);
+    earthAtNight(c, s, globeAt(s, [s.W * 0.5, s.H * 0.5, s.H * 0.022], 1 - (ease(f) * 0.5 + f * 0.5)));
+    over(c, 1 - part(0.34, 0.39, k), () => land(c, s, fly(home, [170, -300, home[2] * 0.62], ease(part(0.28, 0.4, k))), 1, s.time));
+    clouds(c, s, 1 - part(0.29, 0.42, k), '#8f86d8');
+  } else if (k < 0.8) {
+    // the Sun's own family, then its street, then its town
+    const f = part(0.52, 0.8, k);
+    night(c, s, 0);
+    over(c, step(0.42, 0.7, f), () => pinwheel(c, s.W / 2, s.H / 2, grow(reach(s) * 5, Math.min(s.W, s.H) * 0.3, part(0.3, 1, f)), 4, s.time));
+    over(c, 1 - step(0.5, 0.72, f), () => family(c, s, grow(1, 0.02, f / 0.72)));
+  }
+  if (k >= 0.74) {
+    const f = part(0.74, 1, k);
+    over(c, part(0.74, 0.82, k), () => edge.draw(c, s, { zoom: grow(5, 1, ease(f) * 0.6 + f * 0.4), rise: 1 - ease(part(0.35, 0.95, f)) }));
+  }
+  if (k > 0.33 && k < 0.93) chase(c, s, 1 - step(0.85, 0.93, k), true, -1);
+}
+function earthAtNight(c, s, [x, y, r]) {
+  earth(c, x, y, r, s.time);
+  c.save();
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.clip();
+  c.fillStyle = 'rgba(16,14,70,.66)';
+  c.fillRect(x - r, y - r, r * 2, r * 2);
+  // everybody who is still up
+  for (const [a, b, w] of [[-0.42, -0.34, 0.36], [0.42, -0.2, 0.32], [0.1, 0.52, 0.3]])
+    for (let i = 0; i < 26; i++) {
+      const q = dice(i * 3 + a) * TAU,
+        far = Math.sqrt(dice(i * 7 + b)) * w,
+        px = x + (a + Math.cos(q) * far) * r,
+        py = y + (b + Math.sin(q) * far) * r;
+      if (px < -9 || px > s.W + 9 || py < -9 || py > s.H + 9) continue;
+      disc(c, px, py, clamp(r * 0.011, 0.6, 7), '#ffe08a');
+    }
+  c.restore();
+}
+function family(c, s, z) {
+  const R = Math.max(s.W, s.H) * 0.62,
+    tones = [['#d9a98a', '#a8705f'], ['#ffcf8a', '#d9824f'], ['#3c9bf5', '#1f5fc4'], ['#ff7a5c', '#c93a4d'], ['#ffb98a', '#c97a5f'], ['#ffe08a', '#d9a04a'], ['#8fe6ea', '#4aa6c4'], ['#5f8bff', '#2f4fc4']],
+    y = s.H / 2,
+    // the Earth is in the middle to begin with, and the Sun is by the end
+    x = s.W / 2 - R * 0.4 * z * 2.6 * clamp(z * 1.4);
+  c.save();
+  c.translate(x, y);
+  c.scale(z * 2.6, z * 2.6);
+  for (let i = 0; i < 8; i++) {
+    const far = R * (0.16 + i * 0.12);
+    c.strokeStyle = 'rgba(200,190,255,.34)';
+    c.lineWidth = Math.max(1.6, 1 / z);
+    c.beginPath();
+    c.ellipse(0, 0, far, far * 0.42, 0, 0, TAU);
+    c.stroke();
+    const a = i === 2 ? 0 : s.time * (0.5 / (i + 1)) + i * 2.4,
+      r = R * [0.012, 0.018, 0.02, 0.015, 0.042, 0.036, 0.026, 0.025][i];
+    if (i === 5) oval(c, Math.cos(a) * far, Math.sin(a) * far * 0.42, r * 1.9, r * 0.5, '#c9a68f', -0.3);
+    shaded(c, Math.cos(a) * far, Math.sin(a) * far * 0.42, r, ...tones[i], null);
+  }
+  glow(c, 0, 0, R * 0.05, '#ff9d3c', { steps: 4, strength: 0.16, far: 2.6 });
+  disc(c, 0, 0, R * 0.055, '#ffb52e');
+  disc(c, 0, 0, R * 0.044, '#ffe08a');
+  c.restore();
+}
+
+/* ---- the light goes ahead, and he comes after it ---- */
+const smoke = [];
+function chase(c, s, size, flying, d = 1) {
+  const t = s.time,
+    x = s.W / 2 + Math.sin(t * 1.3) * 26 * s.e,
+    y = s.H / 2 + Math.cos(t * 1.7) * 16 * s.e - (d < 0 ? s.H * 0.16 : 0),
+    from = d < 0 ? [s.W * 0.4, s.H * 0.78] : [s.W * 0.3, s.H * 0.3],
+    far = Array.from({ length: 12 }, (_, i) => [mix(x, from[0], (1 - i / 11) * 0.5), mix(y, from[1], (1 - i / 11) * 0.5)]);
+  trail(c, far, 11 * s.e * size);
+  light(c, x, y, 13 * s.e * size, t);
+  const gx = mix(x, from[0], 0.62) + Math.sin(t * 2.1) * 12 * s.e,
+    gy = mix(y, from[1], 0.62) + Math.cos(t * 1.6) * 12 * s.e,
+    way = Math.atan2(y - gy, x - gx);
+  if (flying) {
+    if (!smoke.length || smoke.at(-1).k > 0.08) smoke.push({ x: gx - Math.cos(way) * 50 * s.e, y: gy - Math.sin(way) * 50 * s.e, r: 10 * s.e, k: 0 });
+    for (const p of smoke) {
+      p.k += 0.02;
+      p.x -= Math.cos(way) * 2.4 * s.e;
+      p.y -= Math.sin(way) * 2.4 * s.e;
+    }
+    while (smoke[0]?.k >= 1) smoke.shift();
+    puffs(c, smoke);
+    rocket(c, { x: gx, y: gy, size: (s.phone ? 88 : 116) * s.e * size, way, time: t });
+  } else fetch(c, { x: gx, y: gy + 40 * s.e, size: (s.phone ? 84 : 112) * s.e * size, pose: 'leap', time: t, glad: true, glass: true, boots: true, turn: 0.35 });
+}
+
+export const WAYS = [outOfTheSun, intoTheLeaf, toTheWindow, outOfEverything];

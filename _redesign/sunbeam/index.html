@@ -2,9 +2,9 @@
 layout: null
 ---
 {%- comment -%}
-  The page: five stops, one after another. Every word of Pranav's comes from content/ ({{ t.bio }} and so on), so it changes
-  in all worlds at once. Words that belong to this world only go in <p class="aside">: they look different, and never say "I".
-  CHANGE FIRST: the lines with class="aside", and the text on the button with data-bang.
+  The page: five places, and four ways between them (class="way") that the picture needs to get from one to the next.
+  Every word of Pranav's comes from content/. What the scene says itself is in <p class="aside">, and never says "I".
+  An element with class="spot" is a place that the picture draws something at: a small world, the end of a nerve.
 {%- endcomment -%}
 {%- assign t = site.data.things -%}
 <!doctype html>
@@ -12,35 +12,44 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
+{% assign mods = "scene,stage,draw,colours,letters,gas,sun,light,botch,fetch,star,space,globes,rocket,leaf,plant,cells,land,room,mind,edge,ways,apps,words,changes,marks,faces" | split: "," %}{% for f in mods %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 {% include exits.html %}
 <canvas class="world" data-world="page" aria-hidden="true"></canvas>
-<header class="stop hail" data-stop="name">
+<header class="stop sun" data-stop="sun">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
   <h1>{{ t.name }}</h1>
-  <div class="card"><p class="lead">{{ t.bio }}</p><p class="aside">The letters are loose. Touch one.</p></div>
+  <div class="words plate"><p class="lead">{{ t.bio }}</p><p class="aside">The light goes where you point. The dog goes where the light goes.</p></div>
 </header>
-<main id="more">
-  <section class="stop" data-stop="talks" data-side="left" aria-labelledby="h-t">
-    <div class="card"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p>
-      <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+<main id="more" tabindex="-1">
+  <div class="way live" data-way="sun"><p class="aside look" style="--at:46%">It takes about a hundred thousand years to get out. It keeps bumping into things.</p></div>
+  <section class="stop space" data-stop="space" aria-labelledby="h-t">
+    <div class="words"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p><p class="aside">Press a planet and everybody claps.</p></div>
+    <ul class="talks">{% for k in t.talks %}<li><span class="spot" aria-hidden="true"></span><p><a href="{{ k.url }}">{{ k.short }}</a> <span class="when">{{ k.event }}, {{ k.place }}</span></p></li>{% endfor %}</ul>
   </section>
-  <section class="stop" data-stop="studio" data-side="right" aria-labelledby="h-s">
-    <div class="card"><h2 id="h-s">{{ t.studio.name }}</h2><p>{% for l in t.studio.line %}{{ l }} {% endfor %}{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
-      <p class="bang"><button type="button" data-bang>Light the fuse</button></p></div>
+  <div class="way long live" data-way="space"><p class="aside look" style="--at:24%">Eight minutes and twenty seconds to Earth, with nothing in the way.</p><p class="aside look" style="--at:66%">Every green dot makes sugar out of light. This leaf has about a billion of them.</p></div>
+  <section class="stop leaf" data-stop="leaf" aria-labelledby="h-s">
+    <div class="words plate"><h2 id="h-s">{{ t.studio.name }}</h2><p>{% for l in t.studio.line %}{{ l }} {% endfor %}{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+      <p class="bang live"><button type="button" data-bang>Light the fuse</button></p>
+      <p class="aside look live">The big purple one does three a second. It is the best the leaf has.</p></div>
   </section>
-  <section class="stop" data-stop="writing" data-side="left" aria-labelledby="h-w">
-    <div class="card"><h2 id="h-w">Writing</h2>
-      <ol>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  <div class="way longer live" data-way="leaf"><p class="aside look" style="--at:52%">Kept for later. The light is now a potato.</p><p class="aside look" style="--at:80%">Then somebody had chips.</p></div>
+  <section class="stop mind" data-stop="mind" aria-labelledby="h-w">
+    <div class="words"><h2 id="h-w">Writing</h2>
+      <ol class="posts-here">{% for q in site.posts limit: 5 %}<li><span class="spot" aria-hidden="true"></span><p><a href="{{ q.url }}">{{ q.title }}</a> <span class="when">{{ q.date | date: "%B %Y" }}</span></p></li>{% endfor %}</ol><p class="all"><a href="/blog/">{{ t.say.posts }}</a></p>
+      <p class="aside live">Press a nerve cell and see who wakes up.</p></div>
   </section>
+  <div class="way long live" data-way="mind"><p class="aside look" style="--at:34%">The lamp is still on, so some of it gets out again.</p></div>
 </main>
-<footer class="stop" data-stop="end" data-side="right">
-  <div class="card"><h2>Find me</h2>
-    <ul class="ways">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
-    <p class="outs">{% for w in t.ways %}<a href="{{ w.url }}">{{ w.name }}</a> {% endfor %}</p><p class="aside">That was the last of it. The way back is up.</p></div>
+<footer class="stop edge" data-stop="edge">
+  <div class="words"><h2>Find me</h2>
+    <ul class="ends">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+    <p class="outs">{% for w in t.ways %}<a href="{{ w.url }}">{{ w.name }}</a> {% endfor %}</p>
+    <p class="aside look live">It is still going. It won’t be back.</p>
+    <p class="live"><button type="button" data-throw>Throw another</button></p></div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>
 </body>

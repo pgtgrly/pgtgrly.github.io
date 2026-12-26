@@ -35,12 +35,12 @@ export class Mind {
   typed = 0;
 
   size(s) {
-    const f = s.free,
+    const f = this.free,
       e = s.e * (s.phone ? 1.05 : 1),
       n = s.phone ? 8 : 13;
     this.e = e;
     // cells keep their distance from each other, from the page's edge and from Botch's desk
-    this.desk = s.phone ? [f.x + f.w * 0.76, f.y + f.h * 0.86] : [f.x + f.w * 0.78, s.H * 0.86];
+    this.desk = s.phone ? [f.x + f.w * 0.76, f.y + f.h * 0.86] : [f.x + f.w * (f.x ? 0.78 : 0.24), s.H * 0.86];
     const cells = [];
     for (let i = 1; cells.length < n && i < 4000; i++) {
       const x = f.x + f.w * between(i * 1.7, 0.06, 0.95),
@@ -52,7 +52,7 @@ export class Mind {
       cells.push({ x, y, r, i: cells.length, tone: K.cells[(cells.length * 3) % 4], hot: 0, rest: 0, ...branches(r, i) });
     }
     this.cells = cells;
-    this.far = Array.from({ length: s.phone ? 7 : 15 }, (_, i) => ({ x: dice(i * 13) * s.W, y: dice(i * 17) * s.H, tone: K.far[i % 3], r: between(i * 19, 14, 24) * e, ...branches(between(i * 19, 14, 24) * e, i + 50) }));
+    this.far = Array.from({ length: s.phone ? 7 : 15 }, (_, i) => ({ x: dice(i * 13) * s.W, y: dice(i * 17) * this.tall, tone: K.far[i % 3], r: between(i * 19, 14, 24) * e, ...branches(between(i * 19, 14, 24) * e, i + 50) }));
     // each is joined to its nearest neighbours
     this.threads = [];
     for (const a of cells)
@@ -89,9 +89,11 @@ export class Mind {
     for (const t of this.threadsOf(cell)) if (dice(cell.i * 5 + t.far + wave) > wave * 0.16) this.signals.push({ t, back: t.b === cell, k: 0, wave });
     this.typed = 0.5;
   }
-  press(x, y) {
+  tap(x, y) {
     const near = this.cells.map((q) => [Math.hypot(q.x - x, q.y - y), q]).sort((a, b) => a[0] - b[0])[0];
-    if (near && near[0] < 130 * this.e) this.fire(near[1]);
+    if (!near || near[0] > 130 * this.e) return;
+    this.fire(near[1]);
+    document.dispatchEvent(new CustomEvent('noise', { detail: 'fire' }));
   }
   // a post is pointed at: its own thread carries the word in
   call(i) {
@@ -142,6 +144,8 @@ export class Mind {
       t = s.time;
     c.fillStyle = down(c, 0, s.H, ...K.sky);
     c.fillRect(0, 0, s.W, s.H);
+    c.save();
+    c.translate(0, -this.lift);
     for (let i = 0; i < 6; i++) oval(c, between(i * 3, 0, 1) * s.W, between(i * 5, 0.1, 1) * s.H, between(i, 180, 330) * e, between(i * 2, 120, 230) * e, thin(i % 2 ? '#8a2a96' : '#24105a', 0.2), i);
     for (const q of this.far) this.cell(c, q, t, true);
     this.posts(c, s);
@@ -162,6 +166,7 @@ export class Mind {
       dx = mix(d.from.x, d.to.x, j),
       dy = mix(d.from.y - d.from.r, d.to.y - d.to.r, j) - Math.sin(j * Math.PI) * 74 * e;
     fetch(c, { x: dx, y: dy, size: 112 * e, pose: j < 1 && d.to !== d.from ? 'leap' : 'stand', time: t, flip: d.flip, glad: true, turn: (d.flip ? 1 : -1) * mix(0.35, -0.3, j) * (j < 1 ? 1 : 0) });
+    c.restore();
   }
 
   thread(c, a, mid, b, e, far = 1) {
@@ -211,12 +216,13 @@ export class Mind {
   // the threads that end in a post
   posts(c, s) {
     const { e } = this;
-    s.spots.forEach(({ x, y }, i) => {
-      if (y < -200 || y > s.H + 200) return;
+    this.spots.forEach(({ x, y: high }, i) => {
+      const y = high + this.lift;
+      if (y < -200 || high > s.H + 200) return;
       const to = this.cells[(i * 5) % this.cells.length],
         side = Math.sign(to.x - x) || 1,
-        mid = [mix(x, to.x, 0.45), y + Math.sin(i * 2 + s.time * 0.4) * 16 * e],
-        end = { x: x + side * 8 * e, y };
+        mid = s.phone ? [x - 10 * e, mix(y, to.y, 0.62)] : [mix(x, to.x, 0.45), y + Math.sin(i * 2 + s.time * 0.4) * 16 * e],
+        end = s.phone ? { x, y: y - 8 * e } : { x: x + side * 8 * e, y };
       this.thread(c, end, mid, to, e, 0.72);
       const told = this.told?.i === i ? this.told.k : 0,
         k = told || (s.time * 0.17 + i * 0.37) % 1,
