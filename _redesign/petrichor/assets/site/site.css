@@ -286,3 +286,11 @@ html:not(.js) .front h1 {
     font-size: 122%;
   }
 }
+
+/* a small phone held sideways: the two links get a line of their own, under the button */
+@media (min-width: 40.01rem) and (max-width: 45rem) {
+  .front {
+    --exits-top: 3.6rem;
+    --exits-side: var(--gutter);
+  }
+}

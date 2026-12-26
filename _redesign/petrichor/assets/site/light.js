@@ -62,7 +62,7 @@ float litAt(float kind,vec2 mid){ float lit=0.; for(int i=0;i<2;i++){ if(uSeek[i
 
 const HEADER = `
 uniform sampler2D uFloor, uWhen, uWet, uWater, uRuns, uDrawn;
-uniform vec2 uRes; uniform vec3 uEye, uX, uY, uZ; uniform float uTan, uRain, uTexel, uFall, uFront, uMirror;
+uniform vec2 uRes; uniform vec3 uEye, uX, uY, uZ; uniform float uTan, uRain, uTexel, uFall, uFront, uMirror, uGleam;
 uniform vec4 uDen, uLid, uKeep, uSpark, uBlob[8]; uniform vec2 uGaze; out vec4 o;
 float HF(vec2 p,float l){ return textureLod(uFloor,turned(p)/uCourt,l).r; }
 float HS(vec2 p){ p=turned(p)/uCourt; vec4 f=textureLod(uFloor,p,0.); return f.a+carved(textureLod(uNear,p,0.),f.b); }
@@ -128,6 +128,8 @@ void main(){
   // shine
   vec3 H=normalize(V+uSun), R=reflect(rd,N); float ro=mix(.55,.10,film), nv=max(dot(N,V),1e-3), fr=.055+.945*pow(1.-nv,3.9)*(1.-ro*.8); if(R.z<.03){ R.z=.03; R=normalize(R); } float a2=ro*ro*ro*ro+.0004, nh=max(dot(N,H),0.), dd=nh*nh*(a2-1.)+1., spec=a2/(3.14*dd*dd)*.25/max(.25,nv+.3);
   float gloss=max(soak,glaze); col+=gloss*(sky(R,ro)*fr*occ*(.25+.75*film)+sunc*min(spec,30.)*.05*sh*nl*(.3+film)); col+=step(.93,g2.b)*step(.72,g1.b)*(sunc*.10*sh+soak*.12)*max(0.,1.-foot*900.); col+=bg*wax*occ*(1.-pool);
+  // against a low sun every wet grain is a mirror of its own, and between them wet stone looks darker
+  if(uGleam>.01&&soak>.01){ vec3 G=normalize(vec3(-(sl*.45+rive*.45+fine*.75),1.)); col*=1.-.55*uGleam*soak*(1.-wax); float gh=max(dot(G,H),0.), ga=.010, gd=gh*gh*(ga-1.)+1., gf=.02+.98*pow(1.-max(dot(V,H),0.),5.); col+=uGleam*soak*(1.-wax)*(1.-pool)*sunc*sh*min(ga/(3.14*gd*gd)*gf*.9,2.2); }
   if(mark>0.){ float lit=litAt(kind,mid)*mark, up=h33(ivec3(mid*1000.,3)).x; vec3 sk=sky(normalize(vec3(R.xy*.5+(up-.5)*.3,abs(R.z)+.35)),.05); col=mix(col,sk*1.3+vec3(.22,.31,.42),lit); }
   if(pool>0.){
     // it runs: along the cut in a channel, wherever it likes on the flat. Rings where drops land
@@ -138,7 +140,7 @@ void main(){
     vec2 rp=tp-(wn.xy*.9+V.xy/max(V.z,.2)*.25)*clamp(dep,0.,.04); Face fb=face(rp,rp/uCourt,foot*1.4); vec3 bd=wetter(mix(stone(fb),sand,clamp(gap*.8+.18+bed,0.,1.)),1.)*1.12; bd=mix(bd,vec3(.56,.50,.40)*(.8+.4*fb.g1.b),max(smoothstep(.0030,-.0030,textureLod(uNear,rp/uCourt,0.).z),smoothstep(.40,.62,dr.r))*.85); vec3 deep=exp(-vec3(16.,10.,13.)*max(dep,0.)*1.6);
     float ca=pow(max(0.,1.-abs(textureLod(uSheets,rp*1.1+wn.xy*.05+uTime*.01,1.).a-textureLod(uSheets,rp*1.4-uTime*.012+.5,1.).a)*7.),3.);
     vec3 under=bd*(amb*.95+sunc*uSun.z*sh*(.62+1.1*ca*smoothstep(.006,.018,dep)))*deep, wr=reflect(rd,wn); wr.z=abs(wr.z)+.01; wr=normalize(wr); float fw=.02+.98*pow(1.-max(dot(wn,V),0.),5.), ss=pow(max(dot(wn,normalize(V+uSun)),0.),900.)*60.; fw=max(fw,uMirror*smoothstep(.002,.010,dep)*(.35+.65*chan));
-    col=mix(col,under*(1.-fw)+sky(wr,.02)*(1.+.45*uMirror)*fw+sunc*ss*sh*.6,pool); }
+    col=mix(col,under*(1.-fw)+sky(wr,.02)*mix(vec3(1.),vec3(1.5,1.02,.55),uGleam)*(1.+.45*uMirror)*fw+sunc*ss*sh*.6,pool); }
   // the animal's eye: a domed lid of the same stone, with a slit in it
   vec2 q=(p-uLid.xy)/vec2(.50,.35); float rr=dot(q,q); if(rr<1.6){
     float dome=smoothstep(1.05,.9,rr), line=abs(q.y+.10-.16*(1.-q.x*q.x)), open=uLid.z*.72*sqrt(max(0.,1.-q.x*q.x*1.12)), gapy=q.y+.10-.10*(1.-q.x*q.x), hole=smoothstep(.03+foot*2.,-.03,abs(gapy)-open)*step(.02,uLid.z);

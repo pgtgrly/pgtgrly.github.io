@@ -424,6 +424,7 @@ export class Court {
       uDrawn: this.drawn,
       uCourt: this.size,
       uRain: s.rain,
+      uGleam: s.gleam,
       uTexel: this.texel,
       uFall: FALL,
       uFront: s.front,
@@ -459,7 +460,8 @@ export class Court {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.colorMask(true, true, true, false);
-    const tint = [0.62 + s.sunny * 0.5, 0.66 + s.sunny * 0.42, 0.72 + s.sunny * 0.3];
+    const lit = 1 + s.sunny * s.gleam; // with the sun behind it, rain is brighter than the stone
+    const tint = [0.62 + s.sunny * 0.5, 0.66 + s.sunny * 0.42, 0.72 + s.sunny * 0.3].map((v) => v * lit);
     if (s.rain > 0.01 || s.dripping > 0) {
       this.fill(this.seen, 16, [[0, 4, 0]], 1);
       use(P.streak, this.hdr, { ...eye, uTime: this.time, uPx: 1 / H, uFall: FALL, uTint: tint });

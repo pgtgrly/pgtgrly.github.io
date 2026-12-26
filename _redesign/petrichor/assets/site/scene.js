@@ -16,19 +16,20 @@ const FIRST_DROP = 1.3; // seconds of dry stone before the rain
 const GUST = 2.7; // seconds the first gust takes to cross the name
 const DRIES = 10; // seconds at the end before the animal dries and wakes
 const DENSITY = 330; // drops to a square metre in a second of steady rain
-const SUN = [-0.58, 0.6, 0.5];
-// the storm, stop by stop
+// the storm, stop by stop. It begins as a shower with a low sun still behind it, so all that is wet shines; then the cloud closes
 const STORM = {
   rain: [0.55, 0.85, 1.25, 0.75, 0.2, 0],
-  storm: [0.85, 0.95, 1, 0.82, 0.45, 0],
-  sunny: [0.16, 0.12, 0.05, 0.62, 0.95, 1],
-  high: [0.5, 0.45, 0.45, 0.4, 0.27, 0.5], // the sun
+  storm: [0.5, 0.95, 1, 0.82, 0.45, 0],
+  sunny: [0.9, 0.12, 0.05, 0.62, 0.95, 1],
+  side: [-0.14, -0.45, -0.58, -0.58, -0.58, -0.58], // where the sun stands: how far to the left
+  gleam: [0.42, 0.15, 0, 0, 0, 0], // how much of it every wet grain throws back
+  high: [0.27, 0.45, 0.45, 0.4, 0.27, 0.5], // and how high
   thirst: [0.4, 0.42, 0.5, 0.5, 0.55, 0.75], // how much of the floor stays pale
   mirror: [0.45, 0.5, 0.6, 0.6, 0.7, 0.82], // how much sky lies in the channels
   front: [0.95, 1.65, 2.12, 3.1, 4.0, 5],
   shade: [0.97, 0.97, 0.98, 0.98, 0.98, 0.97],
   dark: [0.105, 0.115, 0.08, 0.075, 0.062, 0.062], // how dark that shade is: deeper where the sun is out
-  exposure: [1.08, 1.12, 1.14, 0.95, 0.72, 0.62],
+  exposure: [0.8, 1.12, 1.14, 0.95, 0.72, 0.62],
 };
 const LAST = STORM.rain.length - 1;
 const along = (list, u) => {
@@ -83,7 +84,8 @@ const s = {
   menu: [0.4, 0.1],
   fade: 1,
   blur: 9,
-  sunAt: SUN.map((v) => v / Math.hypot(...SUN)),
+  sunAt: [-0.5, 0.6, 0.62],
+  gleam: 0,
   over: 0,
   letters: 0,
   swap: -99,
@@ -549,8 +551,9 @@ function advance(dt, more = false) {
   ease('thirst', wet ? along(STORM.thirst, u) : 0.4, 0.5);
   ease('loyal', u > LAST - 0.6 ? 1.2 : 0.17 + 0.12 * smooth(2.4, 3.4, u), 4);
   s.drink = u > LAST - 0.4 && s.end < DRIES ? 1 : 0;
-  const h = Math.hypot(SUN[0], SUN[1], along(STORM.high, u));
-  s.sunAt = [SUN[0] / h, SUN[1] / h, along(STORM.high, u) / h];
+  const sun = [along(STORM.side, u), 0.6, along(STORM.high, u)];
+  s.sunAt = sun.map((v) => v / Math.hypot(...sun));
+  s.gleam = along(STORM.gleam, u);
   ease('wetness', wet && !s.dry ? 1 : 0, s.dry ? 0.12 : 0.8);
   if (u > 3.3) {
     const pits = court.sand.fall(dt, 0.34);
