@@ -166,6 +166,9 @@ header .lede {
 .copy:has(ul) {
   --foot: calc(var(--strip) + 23svh);
 }
+.copy .aside {
+  --aside-size: max(0.84em, 0.94rem);
+}
 .hands {
   color: #cbc7bb;
   font-style: italic;
