@@ -71,22 +71,78 @@ body {
 .way.longer {
   height: 250svh;
 }
-.way .aside.aside.aside {
+/* what is said on the way stays at the bottom of the window for as long as its piece of the page goes by */
+.way .say {
   position: absolute;
-  top: var(--at);
-  left: var(--gutter);
-  margin: 0;
-  --aside-pad-x: 1.1rem;
-  --aside-pad-y: 0.85rem;
-  padding-block: var(--aside-pad-y);
-  padding-right: 1.3rem;
-  background: var(--dark);
-  border-radius: 18px;
-  box-shadow: 0 5px 0 rgb(10 2 24 / 0.45);
+  top: calc(var(--at) - 50svh);
+  left: 0;
+  right: 0;
+  height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
-.way .aside.aside.aside:nth-child(even) {
-  left: auto;
-  right: var(--gutter);
+.way .aside.aside.aside {
+  position: sticky;
+  top: 76svh;
+  margin: 0;
+  max-width: min(46ch, 100vw - 2 * var(--gutter));
+  padding: 0.8rem 1.9rem 0.9rem;
+  font-size: 1.16rem;
+  font-weight: 800;
+  text-align: center;
+  text-wrap: balance;
+  color: #fff3c2;
+  background: var(--deep, #3d1040);
+  border-radius: 1.9rem;
+}
+.way[data-way='space'] .say:last-child,
+.way[data-way='leaf'] {
+  --deep: #0b3b36;
+}
+.way[data-way='space'],
+.way[data-way='mind'],
+.way[data-way='leaf'] .say:last-child {
+  --deep: #1f0f5a;
+}
+.way .aside.aside.aside::before {
+  display: none; /* there is nothing else to look at */
+}
+/* how wide the window is */
+.size.size.size.aside {
+  position: fixed;
+  inset: auto var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  color: #fffaf0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-shadow:
+    0 0 0.5rem #14062a,
+    0 0 1rem #14062a,
+    0 0 0.2rem #14062a;
+  opacity: 0;
+  pointer-events: none;
+}
+.size.size.size.aside::before,
+.size.size.size.aside::after {
+  content: '';
+  position: static;
+  flex: 1;
+  width: auto;
+  height: 13px;
+  mask: none;
+  background:
+    linear-gradient(currentcolor, currentcolor) left / 3px 100% no-repeat,
+    linear-gradient(currentcolor, currentcolor) center / 100% 3px no-repeat;
+  opacity: 0.85;
+}
+.size.size.size.aside::after {
+  transform: scaleX(-1);
 }
 
 /* ---- the words ---- */
@@ -223,9 +279,8 @@ body {
 .talks p {
   text-wrap: balance;
   padding: 0.8rem 1rem 0.85rem;
-  background: #1f0f5a;
+  background: rgb(31 15 90 / 0.86); /* the shadow of its world */
   border-radius: 20px;
-  box-shadow: 0 4px 0 rgb(9 3 34 / 0.55);
 }
 .talks .when {
   margin-top: 0.3rem;
@@ -240,8 +295,18 @@ body {
 .leaf .words {
   width: min(27.5rem, 36vw);
   min-width: 21rem;
-  background: #05303a;
-  box-shadow: 0 6px 0 rgb(1 14 20 / 0.6);
+  /* a panel of the machine: rivets, and the light that falls on it. --lx and --ly are where that is, from stage.js */
+  --rivet: #8fb0ee 4px, #17305f 5px, #17305f 6px, transparent 7px;
+  background:
+    radial-gradient(circle at 16px 16px, var(--rivet)),
+    radial-gradient(circle at calc(100% - 16px) 16px, var(--rivet)),
+    radial-gradient(circle at 16px calc(100% - 16px), var(--rivet)),
+    radial-gradient(circle at calc(100% - 16px) calc(100% - 16px), var(--rivet)),
+    radial-gradient(26rem circle at var(--lx, -60rem) var(--ly, 0), rgb(255 232 130 / 0.24), #0000), #05303a;
+  border: 5px solid #2b4a94;
+  box-shadow:
+    inset 0 0 0 3px #0a1b3d,
+    0 7px 0 #17305f;
 }
 .leaf .apps {
   margin-top: 1.1rem;
@@ -267,8 +332,14 @@ body {
   width: min(29rem, 38vw);
   min-width: 21rem;
   padding-left: 2rem;
-  background: #250f5c;
-  box-shadow: 0 6px 0 rgb(13 3 40 / 0.55);
+  /* a cell like the others, with a skin, and the light that gets through it */
+  background:
+    radial-gradient(26rem circle at var(--lx, -60rem) var(--ly, 0), rgb(255 190 225 / 0.2), #0000), #250f5c;
+  border: 6px solid #a65ad0;
+  border-radius: 3.6rem 2.4rem 3.2rem 2.8rem / 2.6rem 3.4rem 2.4rem 3.2rem;
+  box-shadow:
+    inset 0 0 0 4px #3d1b80,
+    0 0 0 5px rgb(239 201 255 / 0.22);
 }
 .posts-here li {
   position: relative;
@@ -297,10 +368,11 @@ body {
 /* the edge */
 .edge {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
+  padding-bottom: 7svh;
 }
 .edge .words {
-  width: min(27rem, 38vw);
+  width: min(32rem, 46vw);
   min-width: 19rem;
 }
 .ends {
@@ -380,7 +452,9 @@ html:not(.lit) :is([data-bang], [data-throw]) {
     border-radius: 22px;
   }
   .way .aside.aside.aside {
-    max-width: min(30ch, 100% - 2 * var(--gutter));
+    max-width: calc(100vw - 1.2rem);
+    padding: 0.7rem 1.3rem 0.8rem;
+    font-size: 1.05rem;
   }
   .space {
     padding-top: 3.2rem;
@@ -423,7 +497,7 @@ html:not(.lit) :is([data-bang], [data-throw]) {
     padding-top: 50svh;
   }
   .js .edge {
-    padding-top: 56svh;
+    padding-top: 60svh;
   }
   .leaf .words {
     width: auto;

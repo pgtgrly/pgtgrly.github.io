@@ -10,6 +10,7 @@ import {
   eyes,
   line,
   lump,
+  mix,
   oval,
   shaded,
   slab,
@@ -18,8 +19,10 @@ import {
 } from './draw.js';
 import { SPACE as K } from './colours.js';
 
-export function globe(c, x, y, r, i, time, cheer = 0) {
-  const [base, dark, bright, extra] = K.worlds[i % K.worlds.length],
+// `cheer` is how many seconds ago everybody on it began to clap
+export function globe(c, x, high, r, i, time, cheer = 0) {
+  const y = high - Math.abs(Math.sin(cheer * 5)) * Math.exp(-cheer * 1.3) * r * 0.3, // it jumps as well
+    [base, dark, bright, extra] = K.worlds[i % K.worlds.length],
     spin = time * (i % 2 ? 0.05 : -0.06) + i;
   disc(c, x, y, r * 1.28, thin(bright, 0.09));
   disc(c, x, y, r * 1.14, thin(bright, 0.14));
@@ -44,6 +47,47 @@ export function globe(c, x, y, r, i, time, cheer = 0) {
   stage(c, x, y - r, r, i, time, cheer);
   moon(c, x, y, r, i, time);
   if (cheer > 0) paper(c, x, y, r, i, cheer);
+}
+// what goes up when they clap, on both `sheets`. Gives the place of the newest bang and how bright it still is
+const SHOTS = 6;
+export function fireworks(sheets, x, y, r, i, k) {
+  let last = null;
+  for (let n = 0; n < SHOTS; n++) {
+    const t = k - n * 0.24,
+      bx = x + between(n * 3 + i, -1.15, 1.15) * r,
+      by = y - r * between(n * 5 + i, 1.9, 2.7),
+      up = clamp(t / 0.4),
+      colour = K.folk[(n + i) % K.folk.length];
+    if (t < 0) break;
+    for (const c of sheets) {
+      if (up < 1)
+        line(
+          c,
+          [
+            [mix(x, bx, up * 0.8), mix(y - r, by, up * 0.8)],
+            [mix(x, bx, up), mix(y - r, by, up)],
+          ],
+          r * 0.03,
+          '#fff3a6',
+        );
+      const f = clamp((t - 0.4) / 0.9);
+      if (up < 1 || f >= 1) continue;
+      for (let ring = 0; ring < 2; ring++)
+        for (let q = 0; q < 14; q++) {
+          const a = (q / 14) * TAU + ring * 0.2,
+            far = r * (0.85 - ring * 0.35) * (1 - (1 - f) ** 3);
+          disc(
+            c,
+            bx + Math.cos(a) * far,
+            by + Math.sin(a) * far + f * f * r * 0.3,
+            r * 0.085 * (1 - f),
+            ring ? '#fffbe0' : colour,
+          );
+        }
+    }
+    if (up >= 1) last = [bx, by, 1.5 * Math.exp(-(t - 0.4) * 5)];
+  }
+  return last;
 }
 
 // what is drawn on the ball, and goes round with it
@@ -285,7 +329,7 @@ function moon(c, x, y, r, i, time) {
   disc(c, px - r * 0.03, py + r * 0.02, r * 0.025, '#e6c39c');
 }
 function paper(c, x, y, r, i, k) {
-  for (let n = 0; n < 34; n++) {
+  for (let n = 0; n < 70; n++) {
     const a = between(n + i, -2.6, -0.55),
       v = between(n * 3, 0.9, 2) * r,
       px = x + Math.cos(a) * v * k * 1.2,

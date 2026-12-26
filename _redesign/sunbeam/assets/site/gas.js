@@ -163,9 +163,11 @@ export class Gas {
     return best;
   }
 
-  // every ball turns its bright side to the light at `lx`, `ly`, or to the name when that is nearer
-  draw(c, time, sharp, [lx, ly]) {
+  // every ball turns its bright side to the light at `lx`, `ly`, or to the name when that is nearer. Seen `z` times as big
+  // through the window [x, y, w, h], and what is outside of it isn't drawn
+  draw(c, time, sharp, [lx, ly], z = 1, [x, y, w, h] = [-1e9, -1e9, 2e9, 2e9]) {
     for (const b of this.balls) {
+      if (b.x < x - b.r || b.x > x + w + b.r || b.y < y - b.r || b.y > y + h + b.r || b.r * z < 1) continue;
       const size = b.r * 2.6,
         sheet = stamp(b.kind.name, size, sharp, (k) => PAINT[b.kind.name](k, b.r, b.kind.tones)),
         dx = lx - b.x,
@@ -177,7 +179,7 @@ export class Gas {
       c.rotate(way - LEAN + (b.kind.name === 'helium' ? Math.sin(b.turn) * 0.4 : 0));
       c.drawImage(sheet, -size / 2, -size / 2, size, size);
       c.restore();
-      if (b.face)
+      if (b.face && z > 0.4)
         eyes(c, b.x, b.y - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, {
           look: [clamp(dx / 200, -1, 1), clamp(dy / 200, -1, 1)],
         });

@@ -5,11 +5,12 @@
 // light; and `s.fire`, small, what burns by itself. lamp.js then lights them, the way that s.mood says and from where s.lamp,
 // s.hearth and s.flash are. Where there is no 3D card all three are one sheet, and it is the page's own canvas.
 //
-//   stage({ places, ways })
+//   stage({ places, ways, wide })
 //
 // A place is a stop on the page: { size(s), tick(s, dt), draw(c, s), tap(x, y) }. Before it is asked for anything it is
 // told where its words are (`words`) and where they leave room (`free`), where the page wants something drawn (`spots`), and how far the page has
-// carried it up (`lift`) or has still to go (`below`). A way is a function (c, s, k, places) that draws what is between two of them, k from 0 to 1.
+// carried it up (`lift`) or has still to go (`below`). A way is a function (c, s, k, places) that draws what is between two of them, k from 0 to 1,
+// and `wide` how many metres the window is wide on each of them, for ruler.js.
 //
 //   s.u        0 at the first place, 1 at the second, and in between on the way
 //   s.W, s.H   the size of the window; s.phone is true for a narrow or upright one; s.e is 1 on a middling screen
@@ -22,6 +23,7 @@
 // ?u=2&warm=20 in the address the world holds still at the third stop and says "ready" in its title.
 import { GLOW, lamp } from './lamp.js';
 import { LIT } from './moods.js';
+import { ruler, width } from './ruler.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const upright = matchMedia('(max-width: 46rem), (max-aspect-ratio: 5/6)'); // the same as in site.css
@@ -32,9 +34,11 @@ const SOFT = 9; // how quickly the picture follows the page
 const POINTED = 3.5; // seconds that a pointer counts after it last moved
 const SLOW = 0.038; // seconds for a frame: when it takes longer than this, fewer pixels. A phone that saves its battery takes 0.033
 
-export function stage({ places, ways }) {
+export function stage({ places, ways, wide }) {
   const stops = [...document.querySelectorAll('.stop')],
     all = Object.values(places),
+    plates = stops.map((e) => e.querySelector('.plate')),
+    size = ruler(document.querySelector('.size')),
     held = ask.has('u');
   let canvas = document.querySelector('.world'),
     light = null,
@@ -177,6 +181,13 @@ export function stage({ places, ways }) {
       place.tick(s, dt);
     }
   }
+  // the light falls on the page's own panels too
+  function shine(i) {
+    if (!plates[i] || !s.lamp) return;
+    const { words, below, lift } = all[i];
+    plates[i].style.setProperty('--lx', `${Math.round(s.lamp[0] - words.x)}px`);
+    plates[i].style.setProperty('--ly', `${Math.round(s.lamp[1] - words.y - below + lift)}px`);
+  }
   function show() {
     drawn = s.u;
     for (const q of [c, s.near]) q.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
@@ -189,8 +200,11 @@ export function stage({ places, ways }) {
     const i = Math.min(all.length - 1, Math.floor(s.u + 1e-4)),
       k = s.u - i;
     settle(i);
-    if (k <= 0.001) all[i].draw(c, s);
-    else {
+    size(...(k <= 0.001 ? [0, 0] : [width(wide[i], k), Math.min(1, k * 18, (1 - k) * 18)]));
+    if (k <= 0.001) {
+      all[i].draw(c, s);
+      shine(i);
+    } else {
       settle(i + 1);
       ways[i](c, s, k, places);
     }
@@ -225,10 +239,10 @@ export function stage({ places, ways }) {
   document.documentElement.classList.add('lit');
   measure();
   addEventListener('resize', fit);
-  let wide = 0;
+  let long = 0;
   new ResizeObserver(() => {
-    if (wide === document.body.offsetHeight) return;
-    wide = document.body.offsetHeight;
+    if (long === document.body.offsetHeight) return;
+    long = document.body.offsetHeight;
     measure();
   }).observe(document.body);
 

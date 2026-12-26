@@ -39,9 +39,12 @@ for (let row = -4; row <= 4; row++)
 export function skinOf(c, s, z, time) {
   c.fillStyle = down(c, 0, s.H, '#2f9f52', '#1c7a4c');
   c.fillRect(0, 0, s.W, s.H);
-  c.save();
-  c.translate(s.W / 2, s.H / 2);
-  c.scale(z, z);
+  const { near } = s;
+  for (const q of new Set([c, near])) {
+    q.save();
+    q.translate(s.W / 2, s.H / 2);
+    q.scale(z, z);
+  }
   const w = s.W / 2 / z + R * 1.2,
     h = s.H / 2 / z + R * 1.2;
   c.lineJoin = 'round';
@@ -65,7 +68,7 @@ export function skinOf(c, s, z, time) {
       c.stroke();
     }
     oval(c, q.x - R * 0.3, q.y - R * 0.5, R * 0.34, R * 0.11, thin('#ffffff', 0.28), -0.35);
-    if (q.mid) mid(c, time);
+    if (q.mid) mid(c);
     else if (q.n % 2) {
       disc(c, q.x + 8, q.y + 6, 30, '#7a3fd0');
       disc(c, q.x + 4, q.y + 2, 25, '#9d63f0');
@@ -73,7 +76,7 @@ export function skinOf(c, s, z, time) {
     } else disc(c, q.x, q.y, 34, thin('#d8ffe9', 0.35));
     for (const [i, [a, b, r, turn]] of q.lenses.entries())
       lens(
-        c,
+        near,
         q.x + a + Math.sin(time * 0.6 + i + q.n) * 3,
         q.y + b + Math.cos(time * 0.5 + i) * 3,
         r,
@@ -82,7 +85,7 @@ export function skinOf(c, s, z, time) {
         (i + q.n) % 4 === 0,
       );
   }
-  c.restore();
+  for (const q of new Set([c, near])) q.restore();
 }
 function lens(c, x, y, r, turn, time, looks) {
   c.save();

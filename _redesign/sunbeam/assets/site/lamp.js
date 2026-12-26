@@ -42,13 +42,18 @@ export function lamp(canvas) {
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'no program');
     const where = {};
-    for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--; ) {
+    for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
       const { name, size, type } = gl.getActiveUniform(p, i);
       where[name.replace('[0]', '')] = { at: gl.getUniformLocation(p, name), size, type };
     }
     return { p, where };
   }
-  const how = { [gl.FLOAT]: 'uniform1fv', [gl.FLOAT_VEC2]: 'uniform2fv', [gl.FLOAT_VEC3]: 'uniform3fv', [gl.FLOAT_VEC4]: 'uniform4fv' };
+  const how = {
+    [gl.FLOAT]: 'uniform1fv',
+    [gl.FLOAT_VEC2]: 'uniform2fv',
+    [gl.FLOAT_VEC3]: 'uniform3fv',
+    [gl.FLOAT_VEC4]: 'uniform4fv',
+  };
   function use({ p, where }, values) {
     gl.useProgram(p);
     let unit = 0;
@@ -62,7 +67,9 @@ export function lamp(canvas) {
       } else gl[how[u.type]](u.at, typeof v === 'number' ? [v] : v);
     }
   }
-  const P = Object.fromEntries(Object.entries({ COPY, UNROLL, ADD, BLUR, FINAL }).map(([k, source]) => [k, program(source)]));
+  const P = Object.fromEntries(
+    Object.entries({ COPY, UNROLL, ADD, BLUR, FINAL }).map(([k, source]) => [k, program(source)]),
+  );
 
   /* ---- sheets ---- */
   function sheet(round = false) {
@@ -125,7 +132,14 @@ export function lamp(canvas) {
       fill();
       // unrolled around all three lights
       onto(rolls[0]);
-      use(P.UNROLL, { picture: small.t, size, spot, reach, thick: mood.thick * s.e, bare: lights.map((l) => l[3] ?? 0) });
+      use(P.UNROLL, {
+        picture: small.t,
+        size,
+        spot,
+        reach,
+        thick: mood.thick * s.e,
+        bare: lights.map((l) => l[3] ?? 0),
+      });
       fill();
       for (let i = 0; i < 8; i++) {
         onto(rolls[1 - (i % 2)]);
@@ -143,7 +157,7 @@ export function lamp(canvas) {
         fill();
         from = b.t;
       }
-      for (let i = soft.length - 1; i-- > 0; ) {
+      for (let i = soft.length - 1; i-- > 0;) {
         const [a, b] = soft[i];
         onto(a);
         use(P.BLUR, { picture: b.t, step: [0.5 / a.w, 0.5 / a.h], more: 0.85, wide: from });

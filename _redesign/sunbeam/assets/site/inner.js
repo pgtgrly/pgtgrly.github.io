@@ -12,7 +12,8 @@ const canvas = document.querySelector('.strip'),
   calm = matchMedia('(prefers-reduced-motion: reduce)').matches,
   lost = document.body.classList.contains('lost'),
   place = lost ? new Edge() : new Mind(),
-  s = { c, time: 0, u: 0, pointer: null };
+  // a strip is painted flat: there is only the one sheet, and nobody looks at what burns
+  s = { c, near: c, fire: document.createElement('canvas').getContext('2d'), time: 0, u: 0, pointer: null };
 let last = 0,
   seen = true;
 

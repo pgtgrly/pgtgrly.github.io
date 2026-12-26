@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The far end of everything: galaxies on threads, one small rock, and a dog who is still waiting for the ball.
+// The far end of everything: galaxies on threads, one small rock, and a dog who is still waiting for the ball. Some of the
+// galaxies stand where the name's letters are, and one after the other they light up.
 import {
   TAU,
   bend,
@@ -11,10 +12,12 @@ import {
   lump,
   mix,
   oval,
+  ring,
   slab,
   soft,
   step,
   thin,
+  twinkle,
 } from './draw.js';
 import { EDGE as K } from './colours.js';
 import { night, pinwheel } from './space.js';
@@ -22,6 +25,10 @@ import { botch } from './botch.js';
 import { fetch } from './fetch.js';
 import { light, trail } from './light.js';
 import { chair, parasol } from './sun.js';
+import { write } from './letters.js';
+import { inkOf } from './gas.js';
+import { chain } from './chain.js';
+import { LIT } from './moods.js';
 
 const THROW = 2.6; // seconds a throw takes
 const SWING = 0.55; // of them until the ball leaves the hand
@@ -31,7 +38,10 @@ const TONES = [
   ['#ffc27a', '#ff7a8a', '#fffbe0'],
 ];
 
-export const NEAREST = 5; // the zoom that this place begins with
+const BEGUN = 3.9; // how far down the page the first of the name's galaxies lights up
+const DAWN = 0.5; // seconds until one that has caught is as bright as it stays
+
+export const NEAREST = 7; // the zoom that this place begins with
 
 export class Edge {
   thrown = Infinity;
@@ -41,13 +51,48 @@ export class Edge {
       w = this.words,
       n = s.phone ? 17 : 32;
     this.rock = s.phone
-      ? [f.x + f.w * 0.52, f.y + f.h * 0.8, f.w * 0.36]
-      : [f.x + f.w * 0.6, s.H * 0.8, Math.min(f.w * 0.3, s.H * 0.33)];
+      ? [f.x + f.w * 0.52, f.y + f.h * 0.86, f.w * 0.29]
+      : [s.W * 0.76, s.H * 0.85, Math.min(s.W * 0.2, s.H * 0.27)];
+    // the name, out of galaxies. It has the top of the window
+    const text = write(['PRANAV', 'GARG']),
+      m = Math.min((s.W * (s.phone ? 0.88 : 0.8)) / text.w, ((s.H - f.y) * (s.phone ? 0.21 : 0.4)) / text.h),
+      [nx, ny] = [s.W / 2, f.y + (s.H - f.y) * (s.phone ? 0.17 : 0.285)],
+      // two or three beside each other all along the line that a letter is written with
+      points = inkOf(text.letters, s.phone ? 0.13 : 0.1).flatMap(([x, y, way], i) =>
+        [-1, 1].map((side) => {
+          const off = side * between(i * 3 + side, 0.03, 0.115);
+          return [x + Math.cos(way + 1.57) * off, y + Math.sin(way + 1.57) * off];
+        }),
+      );
+    this.sky = { x: nx, y: ny, w: (text.w / 2) * m, h: (text.h / 2) * m, m };
+    this.name = points.map(([x, y], i) => ({
+      x: nx + (x + between(i * 3, -0.02, 0.02)) * m,
+      y: ny + (y + between(i * 5, -0.02, 0.02)) * m,
+      r: (i % 6 ? between(i * 7, 0.055, 0.1) : between(i * 7, 0.13, 0.19)) * m, // most are far, some are near
+      i,
+      at: Infinity,
+    }));
+    this.paths = new Path2D();
+    for (const l of text.letters)
+      for (const k of l.strokes)
+        k.forEach(([x, y], i) => this.paths[i ? 'lineTo' : 'moveTo'](nx + x * m, ny + y * m));
+    this.first = this.name.reduce((a, b) =>
+      Math.hypot(b.x - nx, b.y - ny) < Math.hypot(a.x - nx, a.y - ny) ? b : a,
+    );
+    const lit = chain(
+      this.name.map((q) => [q.x, q.y]),
+      this.first.i,
+      { pace: 0.42, sooner: 0.86, far: m * 3.4 },
+    );
+    for (const { i, t, from } of lit) Object.assign(this.name[i], { at: t, from: this.name[from] });
+    this.whole = lit.at(-1).t;
+    this.age ??= s.still ? 99 : 0;
     this.knots = [];
     for (let i = 1; this.knots.length < n && i < 900; i++) {
       const x = between(i * 3, -0.04, 1.04) * s.W,
         y = between(i * 7, -0.02, 1.02) * s.H;
       if (x > w.x - 34 * s.e && x < w.x + w.w && y > w.y - 34 * s.e && y < w.y + w.h + 34 * s.e) continue; // nothing behind the words
+      if (Math.abs(x - nx) < this.sky.w + m * 0.4 && Math.abs(y - ny) < this.sky.h + m * 0.4) continue; // or behind the name
       if (this.knots.some((k) => Math.hypot(k.x - x, k.y - y) < (s.phone ? 78 : 150) * s.e)) continue;
       this.knots.push({
         x,
@@ -74,6 +119,8 @@ export class Edge {
   tick(s, dt) {
     this.thrown += dt;
     this.away += dt;
+    if (s.still || !s.stops || s.u > BEGUN) this.age += dt;
+    else if (s.u < BEGUN - 0.2) this.age = 0;
     // it gets smaller and smaller, on the way to nowhere in particular
     const [rx, ry] = this.rock,
       k = (this.away * 0.05) % 1,
@@ -106,11 +153,9 @@ export class Edge {
     return this.rock[2] * 0.82;
   }
 
-  // the galaxy that you came out of, and where it is at this zoom
+  // the galaxy that you came out of, and where it is at this zoom: it is the first of the name's to light up
   ours(s, zoom) {
-    const q = this.knots.reduce((a, b) =>
-        Math.hypot(b.x - s.W / 2, b.y - s.H / 2) < Math.hypot(a.x - s.W / 2, a.y - s.H / 2) ? b : a,
-      ),
+    const q = this.first,
       k = clamp((zoom - 1) / (NEAREST - 1));
     return { q, x: mix(q.x, s.W / 2, k), y: mix(q.y, s.H / 2, k), r: q.r * zoom, tones: TONES[q.i % 3] };
   }
@@ -118,31 +163,118 @@ export class Edge {
   // `zoom` is how near one of the galaxies still is, `rise` how far the rock has to come up,
   // `threads` how much there is of them
   draw(c, s, { zoom = 1, rise = 0, threads = 1 } = {}) {
-    const t = s.time;
+    const { near, fire, time: t } = s,
+      all = clamp(this.age / this.whole),
+      since = this.age - this.whole;
     night(c, s, 0, K, { ...this.words, y: this.words.y + this.below - this.lift });
-    c.save();
-    c.translate(0, -this.lift);
-    if (zoom > 1) {
-      const { q, x, y } = this.ours(s, zoom);
-      c.translate(x, y);
-      c.scale(zoom, zoom);
-      c.translate(-q.x, -q.y);
+    const { q, x, y } = this.ours(s, zoom);
+    for (const k of new Set([c, fire])) {
+      k.save();
+      k.translate(0, -this.lift);
+      if (zoom > 1) {
+        k.translate(x, y);
+        k.scale(zoom, zoom);
+        k.translate(-q.x, -q.y);
+      }
     }
     this.web(c, s, t, threads);
-    c.restore();
-    if (rise > 0) {
-      c.save();
-      c.translate(0, rise * s.H * 0.9);
-      this.end(c, s, t);
-      c.restore();
-      return;
+    this.letters(c, fire, t, zoom);
+    for (const k of new Set([c, fire])) k.restore();
+    for (const k of new Set([c, near, fire])) {
+      k.save();
+      k.translate(0, rise ? rise * s.H * 0.9 : -this.lift);
     }
-    c.save();
-    c.translate(0, -this.lift);
-    trail(c, this.trace, 9 * s.e * this.small);
-    if (this.thrown >= SWING) light(c, ...this.ball, 13 * s.e * this.small, t);
-    this.end(c, s, t);
-    c.restore();
+    if (!rise) {
+      trail(c, this.trace, 9 * s.e * this.small);
+      trail(fire, this.trace, 9 * s.e * this.small);
+    }
+    this.end(near, s, t);
+    if (!rise && this.thrown >= SWING) {
+      light(near, ...this.ball, 13 * s.e * this.small, t);
+      disc(fire, ...this.ball, 17 * s.e * this.small, '#ffd27a');
+    }
+    const [rx, ry, r] = this.rock;
+    disc(fire, rx + r * 0.79, ry - r * 0.78, r * 0.07, '#ffd98a');
+    disc(fire, rx + r * 0.02, ry - r * 0.2, r * 0.13, '#c98a3c');
+    for (const k of new Set([c, near, fire])) k.restore();
+    // it is the name that lights the rock, and everybody on it
+    s.mood = LIT.edge;
+    if (zoom === 1)
+      s.hearth = [
+        this.sky.x,
+        this.sky.y - this.lift,
+        all ** 2 * 0.75 + (since > 0 ? 0.95 * Math.exp(-since * 1.8) : 0),
+        this.sky.h,
+      ];
+    if (!rise) s.lamp = [this.ball[0], this.ball[1] - this.lift, 0.7 * this.small, 30 * s.e];
+  }
+
+  // galaxies in the shape of letters: far and faint, until the light of the one before gets here
+  letters(c, fire, t, zoom) {
+    // the gas between them, which glows once they do
+    const all = clamp(this.age / this.whole) ** 3;
+    if (all)
+      for (const [wide, colour] of [
+        [0.62, '#4a37b8'],
+        [0.52, '#5a3fd0'],
+        [0.42, '#7a50dc'],
+        [0.32, '#a070f0'],
+        [0.2, '#d79aff'],
+      ]) {
+        c.lineCap = c.lineJoin = 'round';
+        c.strokeStyle = thin(colour, 0.2 * all);
+        c.lineWidth = this.sky.m * wide;
+        c.stroke(this.paths);
+      }
+    for (const q of this.name) {
+      const a = this.age - q.at,
+        on = clamp(a / 0.12),
+        extra = on * (1 - clamp(a / DAWN)) ** 2;
+      if (a > -0.2 && a < 0.16 && q.from)
+        for (const k of [c, fire])
+          line(
+            k,
+            [
+              [mix(q.from.x, q.x, clamp(a / 0.16)), mix(q.from.y, q.y, clamp(a / 0.16))],
+              [mix(q.from.x, q.x, clamp(1 + a / 0.2)), mix(q.from.y, q.y, clamp(1 + a / 0.2))],
+            ],
+            this.sky.m * 0.022,
+            '#dfe9ff',
+          );
+      c.globalAlpha = q === this.first ? 1 : 0.3 + 0.7 * on;
+      pinwheel(c, q.x, q.y, q.r * (0.75 + 0.35 * on + 1.4 * extra), q.i, t * (1 + on * 5), TONES[q.i % 3]);
+      if (!on) continue;
+      const shine = 0.72 + 0.28 * Math.sin(t * 2.2 + q.i * 1.7);
+      disc(c, q.x, q.y, q.r * (0.26 + 1.2 * extra), '#fffdf4');
+      disc(
+        fire,
+        q.x,
+        q.y,
+        q.r * (0.9 + 2.2 * extra),
+        thin(['#ff9ac8', '#9ac0ff', '#ffc890'][q.i % 3], shine),
+      );
+      if (q.i % 23 === 0) twinkle(c, q.x, q.y, q.r * (0.6 + 1.6 * shine + 3 * extra), thin('#ffffff', shine));
+    }
+    c.globalAlpha = 1;
+    // the last one, and all of them shake
+    const since = this.age - this.whole;
+    if (since > 0 && since < 1.8 && zoom === 1)
+      for (const [late, wide, colour] of [
+        [0, 0.34, '#b06bff'],
+        [0.08, 0.18, '#ff9ac8'],
+        [0.14, 0.07, '#ffffff'],
+      ]) {
+        const k = clamp((since - late) / 1.5);
+        for (const p of [c, fire])
+          ring(
+            p,
+            this.sky.x,
+            this.sky.y,
+            this.sky.w * 1.9 * (1 - (1 - k) ** 2.2),
+            this.sky.m * wide * (1 - k),
+            thin(colour, 0.9 * (1 - k)),
+          );
+      }
   }
 
   web(c, s, t, seen) {
@@ -224,8 +356,9 @@ export class Edge {
     parasol(c, z * 0.9, t);
     chair(c, z * 0.9);
     c.restore();
-    const reach =
-      swing >= 0 ? [mix(-0.36, 0.1, up), mix(-0.2, -1.02, up)] : [-0.33, -0.12 + Math.sin(t * 1.4) * 0.01];
+    const wow = this.age > this.whole * 0.5 && this.age < this.whole + 2.6,
+      reach =
+        swing >= 0 ? [mix(-0.36, 0.1, up), mix(-0.2, -1.02, up)] : [-0.33, -0.12 + Math.sin(t * 1.4) * 0.01];
     this.hand = [x + at + reach[0] * z * 0.92, y + dy - z * 0.1 + reach[1] * z * 0.92];
     botch(c, {
       x: at + z * 0.02,
@@ -235,8 +368,8 @@ export class Edge {
       legs: 'out',
       flip: false,
       turn: -0.08,
-      look: [-0.8, swing >= 0 ? -0.8 : -0.35],
-      mood: swing >= 0 ? 'glad' : 'calm',
+      look: [wow ? -0.5 : -0.8, swing >= 0 || wow ? -0.8 : -0.35],
+      mood: swing >= 0 ? 'glad' : wow ? 'wow' : 'calm',
       hands: [reach, [0.27, -0.16]],
       before: (k) => swing >= 0 && swing < SWING && light(k, reach[0], reach[1] - 0.06, 0.05, t),
     });

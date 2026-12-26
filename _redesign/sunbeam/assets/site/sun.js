@@ -94,7 +94,11 @@ export class Sun {
     // the light begins under the name, and the first thing it hits is the foot of the first letter
     const from = [-this.n * (s.phone ? 0.9 : 2.2), this.n * 1.75],
       first = this.ink.reduce(
-        (best, p, i) => (Math.hypot(p[0] - from[0], p[1] - from[1]) < Math.hypot(this.ink[best][0] - from[0], this.ink[best][1] - from[1]) ? i : best),
+        (best, p, i) =>
+          Math.hypot(p[0] - from[0], p[1] - from[1]) <
+          Math.hypot(this.ink[best][0] - from[0], this.ink[best][1] - from[1])
+            ? i
+            : best,
         0,
       );
     this.fuse = chain(this.ink, first, { pace: 0.24, sooner: 0.86, far: this.n * 5 });
@@ -108,10 +112,20 @@ export class Sun {
     this.path = [[...from]];
     this.wait = 0;
     this.sparks = [];
-    this.dog = { x: from[0] - this.n * 1.4, y: from[1], from: [from[0] - this.n * 1.4, from[1]], to: from, k: 1 };
+    this.dog = {
+      x: from[0] - this.n * 1.4,
+      y: from[1],
+      from: [from[0] - this.n * 1.4, from[1]],
+      to: from,
+      k: 1,
+    };
     if (this.gas.name) for (let i = 0; i < 60; i++) this.gas.tick(1 / 30, i / 30);
   }
 
+  // the bang once more, for whoever comes back
+  again() {
+    this.age = this.whole - 0.01;
+  }
   // is this place at least so far from the letters? `far` is in letters' heights
   clear(x, y, far) {
     return this.ink.every(([a, b]) => Math.hypot(a - x, b - y) >= this.n * far);
@@ -190,13 +204,22 @@ export class Sun {
   // a flash, and the balls around it set each other off
   tap(x, y) {
     const [px, py] = [x - this.x, y - this.y],
-      near = this.gas.balls.filter((b) => b.kind.name !== 'electron' && Math.hypot(b.x - px, b.y - py) < this.n * 2.6);
+      near = this.gas.balls.filter(
+        (b) => b.kind.name !== 'electron' && Math.hypot(b.x - px, b.y - py) < this.n * 2.6,
+      );
     this.gas.blast(px, py, this.n * 2.2, 700);
     this.hit = { x: px, y: py, at: this.age };
     document.dispatchEvent(new CustomEvent('noise', { detail: 'thump' }));
     if (!near.length) return;
-    const first = near.reduce((a, b, i) => (Math.hypot(b.x - px, b.y - py) < Math.hypot(near[a].x - px, near[a].y - py) ? i : a), 0),
-      fire = chain(near.map((b) => [b.x, b.y]), first, { pace: 0.1, sooner: 0.92, far: this.n * 1.6 });
+    const first = near.reduce(
+        (a, b, i) => (Math.hypot(b.x - px, b.y - py) < Math.hypot(near[a].x - px, near[a].y - py) ? i : a),
+        0,
+      ),
+      fire = chain(
+        near.map((b) => [b.x, b.y]),
+        first,
+        { pace: 0.1, sooner: 0.92, far: this.n * 1.6 },
+      );
     this.sparks.push({ age: 0, end: fire.at(-1).t + 0.5, near, fire });
   }
 
@@ -287,49 +310,68 @@ export class Sun {
   }
 
   draw(c, s) {
-    const { near, fire } = s,
-      since = this.age - this.whole,
-      lit = clamp((this.age - WAKE) / (this.whole - WAKE)),
-      swell = 1 + 0.3 * Math.exp(-3.2 * Math.max(0, since)) * Math.sin(Math.max(0, since) * 7);
     c.fillStyle = PAGE;
     c.fillRect(0, 0, s.W, s.H);
+    this.inside(c, s, [this.x, this.y, 1]);
+  }
+  // all of it with its middle at x, y and `z` times as big: on the way out it gets smaller and smaller
+  inside(c, s, [x, y, z]) {
+    const { near, fire, time } = s,
+      since = this.age - this.whole,
+      lit = clamp((this.age - WAKE) / (this.whole - WAKE)),
+      late = Math.max(0, since),
+      swell = 1 + 0.3 * Math.exp(-3.2 * late) * Math.sin(late * 7),
+      { at, dog: d } = this;
     for (const q of [c, near, fire]) {
       q.save();
-      q.translate(this.x, this.y);
+      q.translate(x, y);
+      q.scale(z, z);
     }
-    if (lit > 0.35) this.heat(c, s.time, ((lit - 0.35) / 0.65) ** 1.5 * swell);
+    if (lit > 0.35) this.heat(c, time, ((lit - 0.35) / 0.65) ** 1.5 * swell);
     // the bang that the last letter makes
     if (since > 0 && since < 1.4)
-      for (const [late, wide, colour] of [
+      for (const [wait, wide, colour] of [
         [0, 0.5, '#ff7a2f'],
         [0.05, 0.26, '#ffd45e'],
         [0.09, 0.1, '#fffdf0'],
       ]) {
-        const k = clamp((since - late) / 1.1);
+        const k = clamp((since - wait) / 1.1);
         for (const q of [c, fire])
           ring(q, 0, 0, s.W * 0.72 * (1 - (1 - k) ** 2.4), this.n * wide * (1 - k), thin(colour, 1 - k));
       }
     if (since > SETTLE) {
-      this.loops(c, s.time);
-      this.loops(fire, s.time);
-      this.name(c, s.time);
+      this.loops(c, time);
+      this.loops(fire, time);
+      this.name(c, time);
       fire.lineCap = fire.lineJoin = 'round';
       fire.strokeStyle = '#ffa94f';
       fire.lineWidth = this.n * THICK;
       fire.stroke(this.paths);
     } else if (lit) this.catching(c, fire);
-    const { at } = this;
     trail(c, [...this.path, at], this.n * 0.06);
     trail(fire, [...this.path.slice(-9), at], this.n * 0.06);
-    this.gas.draw(near, s.time, s.sharp, at);
+    // the crowd goes on and on, in every direction
+    const { W, H, roof } = this.gas,
+      high = H / 2 - roof + 40;
+    for (const i of z < 1 ? [0, -1, 1] : [0])
+      for (const j of z < 1 ? [0, -1, 1] : [0]) {
+        near.save();
+        near.translate(i * (W + 60), j * high);
+        this.gas.draw(near, time, s.sharp, [at[0] - i * (W + 60), at[1] - j * high], z, [
+          -x / z - i * (W + 60),
+          -y / z - j * high,
+          s.W / z,
+          s.H / z,
+        ]);
+        near.restore();
+      }
     for (const q of this.sparks) this.burst(q, [c, near, fire]);
-    const d = this.dog;
     fetch(near, {
       x: d.x,
       y: d.y,
       size: this.n * 1.15,
       pose: 'leap',
-      time: s.time,
+      time,
       flip: d.flip,
       glad: true,
       glass: true,
@@ -337,17 +379,20 @@ export class Sun {
       turn: (d.flip ? 1 : -1) * mix(0.25, -0.2, clamp(d.k)),
     });
     const r = this.n * 0.14 * step(0, 0.3, this.age);
-    light(near, ...at, r, s.time, { shut: this.age < WAKE * 0.45 });
+    light(near, ...at, r, time, { shut: this.age < WAKE * 0.45 });
     disc(fire, ...at, r * 1.3, '#ffd27a');
-    for (const q of [c, near, fire]) q.restore();
+    near.translate(-this.x, -this.y);
     this.waiting(near, s);
+    for (const q of [c, near, fire]) q.restore();
     // what it lights
-    s.mood = blended(LIT.dark, LIT.sun, lit);
-    s.lamp = [at[0] + this.x, at[1] + this.y, 1.3 * step(-0.1, 0.25, this.age), this.n * 0.3];
-    s.hearth = [this.x, this.y, lit ** 2 * (0.85 + 0.05 * Math.sin(s.time * 3) + 1.5 * Math.exp(-2.6 * Math.max(0, since)) * (since > 0))];
-    const { hit } = this,
+    const put = ([px, py]) => [x + px * z, y + py * z],
+      bang = since > 0 ? 1.5 * Math.exp(-2.6 * since) : 0,
+      { hit } = this,
       k = hit ? 1 - (this.age - hit.at) / 0.9 : 0;
-    if (k > 0) s.flash = [hit.x + this.x, hit.y + this.y, k * k * 2.2, this.n * 0.3];
+    s.mood = blended(LIT.dark, LIT.sun, lit);
+    s.lamp = [...put(at), 1.3 * step(-0.1, 0.25, this.age), this.n * 0.3 * z];
+    s.hearth = [x, y, lit ** 2 * (0.85 + 0.05 * Math.sin(time * 3) + bang)];
+    if (k > 0) s.flash = [...put([hit.x, hit.y]), k * k * 2.2, this.n * 0.3];
   }
   burst({ age, near, fire: order }, [c, front, fire]) {
     for (const { i, t, from } of order) {
@@ -355,10 +400,20 @@ export class Sun {
         b = near[i],
         o = near[from];
       if (a < -0.08 || a > 0.45) continue;
-      if (a < 0.1) for (const q of [c, fire]) line(q, [[o.x, o.y], [b.x, b.y]], this.n * 0.04, '#ffe08a');
+      if (a < 0.1)
+        for (const q of [c, fire])
+          line(
+            q,
+            [
+              [o.x, o.y],
+              [b.x, b.y],
+            ],
+            this.n * 0.04,
+            '#ffe08a',
+          );
       if (a < 0) continue;
       const k = a / 0.45;
-      for (const q of [front, fire]) disc(q, b.x, b.y, b.r * (1.5 - k) , thin('#fffbe0', 1 - k));
+      for (const q of [front, fire]) disc(q, b.x, b.y, b.r * (1.5 - k), thin('#fffbe0', 1 - k));
       ring(c, b.x, b.y, b.r * (1 + k * 3), b.r * 0.5 * (1 - k), thin('#ffd45e', 1 - k));
     }
   }

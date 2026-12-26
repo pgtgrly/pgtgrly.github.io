@@ -81,7 +81,7 @@ void main() {
   vec2 p = v * size;
   vec4 a = texture(back, v), b = texture(front, v);
   if (rush.z > 0.002) {
-    // falling: everything is drawn out from the place it falls into
+    // falling: everything is drawn out from the place it falls into, and what falls with us less than the rest
     a *= 0.0;
     b *= 0.0;
     vec2 d = (v - rush.xy) * rush.z;
@@ -89,7 +89,7 @@ void main() {
     for (int i = 0; i < 9; i++) {
       float k = (float(i) - 4.0) / 8.0, w = 1.0 - abs(k) * 1.2;
       a += texture(back, v - d * k) * w;
-      b += texture(front, v - d * k) * w;
+      b += texture(front, v - d * k * 0.4) * w;
       n += w;
     }
     a /= n;
@@ -104,7 +104,7 @@ void main() {
     air += light * f * f * t * haze;
     // the side of a thing that faces the light
     vec2 to = normalize(spot[n] - p) * rim;
-    float edge = b.a - texture(front, v + to / size).a;
+    float edge = smoothstep(0.5, 0.9, b.a) - smoothstep(0.5, 0.9, texture(front, v + to / size).a);
     air += light * max(0.0, edge) * f * (0.35 + 0.65 * t) * 0.8;
   }
   // the more light there is already, the less one more makes of it
@@ -112,7 +112,8 @@ void main() {
   vec3 c = (a.rgb * (1.0 - b.a) + b.rgb) * lit;
   // what burns by itself needs no light
   c = max(c, (a.rgb * (1.0 - b.a) + b.rgb) * min(1.0, 1.3 * max(fire.r, max(fire.g, fire.b))));
-  c += (air + around * glow * 0.45) * (1.0 - 0.6 * c);
+  float own = max(fire.r, max(fire.g, fire.b));
+  c += (air * (1.0 - own) + around * glow * 0.45 * (1.0 - 0.5 * own)) * (1.0 - 0.6 * c);
   // too bright turns white, and keeps its colour on the way there
   float most = max(c.r, max(c.g, c.b));
   if (most > 1.0) c = mix(c / most, vec3(1.0), min(1.0, (most - 1.0) * 0.55));
