@@ -704,6 +704,14 @@ html:not(.js) [data-sound] {
   --exits-top: 6px;
   --exits-side: 1084px;
 }
+/* in a big window the game's pixels grow, and the menu with them: so do these two, from the left edge */
+@media (min-width: 80rem) {
+  :root {
+    --exits-size: max(0.9rem, calc(5 * var(--px)));
+    --exits-chip: linear-gradient(#2a3a78, #2a3a78) center / 100% 1.72em no-repeat;
+    --exits-side: calc(100vw - 10px - 66 * var(--px));
+  }
+}
 @media (max-width: 64rem) {
   :root {
     --exits-top: 29px;
