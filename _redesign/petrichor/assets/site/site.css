@@ -230,6 +230,11 @@ body:not(.front) {
     padding: 0.35rem 0.8rem;
   }
 }
+/* the menu of the other pages, where the first drops fall */
+.inner .nav a {
+  color: #4f1a04;
+}
+
 /* without a script or without 3D: the same words on dark wet stone, with the last dry specks in it */
 html:not(.js) .front {
   background: #3a2a1d

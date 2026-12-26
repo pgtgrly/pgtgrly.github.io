@@ -224,6 +224,10 @@ html:not(.js) .sound {
   opacity: 1;
   pointer-events: auto;
 }
+/* put away: the arrows between the apps let a press through as well */
+.lit .board:not(.near) .apps-nav button {
+  pointer-events: none;
+}
 .lit .zip {
   text-align: center;
   padding: 0 1rem;

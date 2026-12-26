@@ -113,8 +113,8 @@
 }
 /* what the scene says: a note in red pencil, not in print */
 .leaf .aside {
-  --aside-ink: #7d160c;
-  --aside-mark: #7d160c;
+  --aside-ink: #570b05;
+  --aside-mark: #570b05;
   --aside-gap: 0.7em;
   --aside-w: 96ch;
   font-style: italic;
@@ -788,6 +788,30 @@
     padding: 0.55rem 0;
   }
 }
+/* a phone with less height: five posts still go between the menu and the keys */
+@media (max-width: 43.7rem) and (max-height: 44rem) {
+  .js .writing {
+    padding-top: 3.2rem;
+    font-size: 1rem;
+  }
+  .js .writing h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.1rem;
+  }
+  .js .writing li {
+    padding: 0.2rem 0;
+  }
+  .js .writing li a {
+    font-size: 1.05rem;
+    line-height: 1.18;
+  }
+  .js .writing li span {
+    line-height: 1.2;
+  }
+  .js .writing .lk {
+    margin-top: 0.3rem;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .piano,
   .js .roll {
@@ -956,6 +980,10 @@ html:not(.js) .slip {
     --exits-side: 1.6rem;
     --exits-ink: rgb(255, 250, 240);
     --exits-halo: none;
+    --exits-chip: #0000;
+  }
+  html:not(.js) .front main::before {
+    inset-inline: 0;
   }
   html:not(.js) .board {
     padding-top: 2.9rem;
@@ -1003,7 +1031,7 @@ html:not(.js) .slip {
   top: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(#0c0402e6, #0c040200);
+  background: linear-gradient(#0c0402f2 45%, #0c040200);
 }
 .inner .mast-in,
 .inner .sheet {

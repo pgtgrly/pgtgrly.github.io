@@ -363,7 +363,7 @@ html:not(.lit) .now {
     font-size: 1.45rem;
   }
   .copy li span,
-  .copy li:nth-child(n + 4):not(:last-child),
+  .js .copy li:nth-child(n + 4):not(:last-child),
   .copy ul + .hands {
     display: none;
   }
@@ -478,7 +478,7 @@ html:not(.lit) .now {
   .copy li {
     padding: 0.12rem 0;
   }
-  .copy li:nth-child(n + 4):not(:last-child),
+  .js .copy li:nth-child(n + 4):not(:last-child),
   .copy ul + .hands {
     display: none;
   }

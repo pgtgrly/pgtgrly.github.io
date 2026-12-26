@@ -480,6 +480,10 @@ html.js:not(.tall) .paper nav {
   display: grid;
   justify-items: start;
 }
+/* the lamp hardly reaches the paper */
+html.js:not(.tall) .paper nav a {
+  color: #1c0b52;
+}
 
 /* the words in the jar */
 .js .end {
@@ -527,7 +531,7 @@ html:not(.js) .end :is(.label, .sign) {
   width: 100%;
   height: 100%;
   font: 700 1rem/1 var(--body);
-  color: #3a1d8c;
+  color: #1c0b52;
 }
 .js .out {
   position: absolute;

@@ -323,8 +323,8 @@ html:not(.lit) :is(.hint, .catch, .sound),
   }
   .lit .side .apps-nav {
     position: absolute;
-    right: -0.3rem;
-    top: -0.75rem;
+    right: 0; /* not one dot over the edge, or all the words get smaller */
+    top: 0.3rem;
     margin: 0;
   }
   .lit .side .apps-nav:has(.dot:nth-child(6)) .dot {

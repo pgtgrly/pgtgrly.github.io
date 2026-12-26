@@ -245,7 +245,7 @@ body.front {
   .words li span {
     font-size: 1rem;
   }
-  #writing li:nth-child(n + 5) {
+  .js #writing li:nth-child(n + 5) {
     display: none;
   }
   .tools {

@@ -296,6 +296,10 @@ header.act {
 .posed.posed :is(.space, .notes > *) {
   transition: none;
 }
+/* put away: the arrows between the apps let a press through as well */
+.front [style*='pointer-events: none'] .apps-nav button {
+  pointer-events: none;
+}
 /* without 3D or scripts: a black hole drawn with gradients, and all the words in order */
 html:not(.js) .space {
   display: none;

@@ -203,15 +203,25 @@ function buried(passing) {
     }
     return false;
   };
+  // scrolled or cut out of the box it is in
+  const cut = (e, x, y) => {
+    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const r = a.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) return true;
+    }
+    return false;
+  };
   const out = [];
   for (const e of document.querySelectorAll('a[href], button')) {
     const r = e.getClientRects()[0];
     if (!r || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
     if (getComputedStyle(e).pointerEvents === 'none' || away(e)) continue; // put away: a press goes through it anyway
     for (const along of [0.25, 0.5, 0.75]) {
-      const top = document
-        .elementFromPoint(r.left + r.width * along, r.top + r.height / 2)
-        ?.closest('a[href], button');
+      const [x, y] = [r.left + r.width * along, r.top + r.height / 2];
+      if (cut(e, x, y)) continue;
+      const top = document.elementFromPoint(x, y)?.closest('a[href], button');
       if (!top || top === e || top.contains(e) || e.contains(top)) continue;
       // `data-nested`: links to things that stand one in front of another, as in a picture
       if (e.closest('[data-nested]')?.contains(top)) continue;

@@ -65,6 +65,10 @@
 .lit .plot.on {
   opacity: 1;
 }
+/* put away: the arrows between the apps let a press through as well */
+.lit .plot:not(.on) .apps-nav button {
+  pointer-events: none;
+}
 .lit [data-on],
 .lit .tag {
   transform-origin: 0 0;

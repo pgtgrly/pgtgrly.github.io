@@ -390,7 +390,7 @@ html {
   .front .log {
     display: none !important;
   }
-  .list li:nth-child(n + 4) {
+  .js .list li:nth-child(n + 4) {
     display: none;
   }
 }

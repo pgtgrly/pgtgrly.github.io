@@ -62,6 +62,10 @@ body * {
   color: var(--link);
 }
 
+/* put away: the arrows between the apps let a press through as well */
+.front [style*='pointer-events: none'] .apps-nav button {
+  pointer-events: none;
+}
 /* ---- the page without its film ---- */
 .stop {
   position: relative;

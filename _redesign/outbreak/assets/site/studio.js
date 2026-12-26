@@ -129,6 +129,7 @@ export class StudioStop {
   light() {
     if (!this.key) return null; // no game, no bomb
     if (this.state !== 'calm') return this.mend();
+    if (!this.box) this.measure(); // pressed before the visitor has come this far
     this.state = 'lit';
     this.t = 0;
     this.painter.tick(99);

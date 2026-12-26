@@ -42,7 +42,8 @@ void main(){
     c=lower?(edge<1.?deep*.55:deep*1.25):(edge<1.?mix(vec3(1.,.985,.94),vTint.rgb,.2):mix(vTint.rgb,vec3(1.),.12));shine=.8;
   }else if(bar>0.&&p.y<bar+2.){
     float y=p.y-2.,k=(y+.5)/bar; // the title: a rounded bar of colour
-    c=vTint.rgb*(1.10-.30*k);n=vec2(0.,(k-.5)*1.5);shine=1.;
+    c=vTint.rgb*(1.10-.30*k)*(vMore.x<0.&&vMore.y==0.?.62:1.); // deeper where the page has a title on it
+    n=vec2(0.,(k-.5)*1.5);shine=1.;
     if(text(p-vec2(5.,2.+floor((bar-5.)*.5)),vMore.x)>.5&&r.x>bar+3.){c=vec3(1.,.98,.93);shine=.3;}
     float s=min(bar-2.,15.);vec2 b=p-vec2(size.x-s-3.,2.+floor((bar-s)*.5)); // the button that closes it
     if(size.x>24.&&b.x>=0.&&b.x<s&&b.y>=0.&&b.y<s){
