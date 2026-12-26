@@ -4,6 +4,7 @@ import * as T from '../kit/three.min.js';
 import { V, Many, paint, at, join, blob, bend } from '../kit/geo.js';
 import { clamp, mix, smooth, smin, smax, egg, bone as cap, ball as orb, TAU } from '../kit/shape.js';
 import { K, vertebra, long, rib } from './bones.js';
+import { fine } from './state.js';
 
 const PI = Math.PI,
   tone = ['#f0e2c2', '#e6d4ae', '#f6ecd2'];
@@ -21,7 +22,7 @@ function head() {
     d = smax(d, -egg(X, y, z, 0.042, 0.84, 0.04, 0.02, 0.026, 0.02), 0.01);
     return smax(d, -egg(x, y, z, 0, 0.4, -0.1, 0.05, 0.5, 0.06), 0.03);
   };
-  const g = [blob(f, [-0.2, -0.14, -0.12], [0.2, 0.92, 0.2], 0.0165)],
+  const g = [blob(f, [-0.2, -0.14, -0.12], [0.2, 0.92, 0.2], fine(0.0165))],
     j = [
       blob(
         (x, y, z) => {
@@ -34,7 +35,7 @@ function head() {
         },
         [-0.16, -0.07, -0.12],
         [0.16, 0.86, 0.04],
-        0.0165,
+        fine(0.0165),
       ),
     ];
   for (const s of [-1, 1])
@@ -71,7 +72,7 @@ export class Rig {
     const h = head(),
       p = (g, i) => paint(g, tone[i], K.bone, 0.2),
       m = (this.m = {
-        v: new Many(p(vertebra(), 0), mat, 42 * n),
+        v: new Many(p(vertebra(fine(0.078)), 0), mat, 42 * n),
         r: new Many(
           p(
             rib(

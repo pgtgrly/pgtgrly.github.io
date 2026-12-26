@@ -126,9 +126,9 @@ export function long(len, r, seed = 1, cell = r / 4.4) {
   return blob(f, [-r * 1.5, -r * 0.7, -r * 0.95], [r * 1.5, len + r * 0.7, r * 0.95], cell);
 }
 // one vertebra from above, about 2 across and a little under 1 long
-let vert = null;
-export function vertebra() {
-  if (vert) return vert.clone();
+const verts = new Map();
+export function vertebra(cell = 0.078) {
+  if (verts.has(cell)) return verts.get(cell).clone();
   const f = (x, y, z) => {
     const X = Math.abs(x);
     let d = Math.hypot(x, z * 1.05) - (0.36 + 0.5 * y * y);
@@ -138,15 +138,16 @@ export function vertebra() {
     d = smin(d, cap(x, y, z, 0, 0.22, 0.4, 0, -0.34, 0.62, 0.1, 0.075), 0.12);
     return smax(d, -egg(X, y, z, 0.27, -0.1, 0.42, 0.1, 0.13, 0.16), 0.08);
   };
-  vert = blob(f, [-1.1, -0.62, -0.5], [1.1, 0.52, 0.78], 0.078);
-  return vert.clone();
+  const g = blob(f, [-1.1, -0.62, -0.5], [1.1, 0.52, 0.78], cell);
+  verts.set(cell, g);
+  return g.clone();
 }
 // ribs and other curved thin bones
 export const rib = (pts, r, n = 18, m = 7) =>
   pipe(pts, (t) => r * (1.15 - 0.75 * t) * (1 + 0.25 * Math.exp(-t * 14)), m, n);
 
 // a skull seen from above, snout along +y, one long
-export function skull(teeth = true) {
+export function skull(teeth = true, cell = 0.0165) {
   const f = (x, y, z) => {
     const X = Math.abs(x);
     let d = egg(x, y, z, 0, 0, 0, 0.19, 0.2, 0.12);
@@ -161,7 +162,7 @@ export function skull(teeth = true) {
     d = smax(d, -egg(X, y, z, 0.032, 0.745, 0.04, 0.014, 0.02, 0.04), 0.012);
     return d;
   };
-  const g = [blob(f, [-0.34, -0.3, -0.16], [0.34, 0.84, 0.17], 0.0165)];
+  const g = [blob(f, [-0.34, -0.3, -0.16], [0.34, 0.84, 0.17], cell)];
   if (teeth)
     for (const s of [-1, 1])
       for (let i = 0; i < 13; i++) {
@@ -174,7 +175,7 @@ export function skull(teeth = true) {
   return join(g);
 }
 // a lower jaw, wide open: the letter V
-export function mandible(w, h, r) {
+export function mandible(w, h, r, cell = r / 4.2) {
   const arm = (s) => {
       const A = [(s * w) / 2, h - r * 0.3, r * 0.1],
         B = [s * w * 0.27, h * 0.46, 0],
@@ -208,7 +209,7 @@ export function mandible(w, h, r) {
         f,
         [Math.min((s * w) / 2 + s * r * 1.4, s * r * -0.9), -r * 0.6, -r],
         [Math.max((s * w) / 2 + s * r * 1.4, s * r * -0.9), h + r * 0.8, r],
-        r / 4.2,
+        cell,
       ),
     );
     const n = 9;

@@ -6,6 +6,7 @@ import { V, at, ball, blob, box, can, paint, pipe, ring } from '../kit/geo.js';
 import { fbm, smax, smin } from '../kit/shape.js';
 import { Puppet, ROBOT_POSES } from '../kit/mascot.js';
 import { K, ammonite, lampshell, long, trilobite, vertebra } from './bones.js';
+import { fine } from './state.js';
 
 const CLAY = '#e2662a';
 const DEEP = '#a8431a';
@@ -73,7 +74,7 @@ function headOf() {
     d = smax(d, -(Math.hypot(x + 0.66, y - 0.12, z - 0.4) - 0.13), 0.02);
     return d;
   };
-  return blob(f, [-0.72, -0.1, -0.54], [0.72, 1.04, 0.54], 0.034);
+  return blob(f, [-0.72, -0.1, -0.54], [0.72, 1.04, 0.54], fine(0.034));
 }
 const trunk = () =>
   blob(
@@ -84,9 +85,9 @@ const trunk = () =>
     },
     [-0.44, -0.1, -0.38],
     [0.44, 0.76, 0.38],
-    0.034,
+    fine(0.034),
   );
-const boneOf = (len, r, seed) => at(long(len, r, seed, r / 3.2), 0, 0, 0, 0, 0, PI);
+const boneOf = (len, r, seed) => at(long(len, r, seed, fine(r / 3.2)), 0, 0, 0, 0, 0, PI);
 
 export function makeBotch(mat) {
   const p = new Puppet(POSES, { mat, seed: 3 });
@@ -129,7 +130,7 @@ export function makeBotch(mat) {
         ),
       ),
       ...both((s) => paint(at(ball(0.1, 14, 10), s * 0.63, 0.45, 0.02), DEEP, K.bone, 0.15)),
-      paint(at(vertebra(), 0, -0.02, 0, 0, 0, 0, 0.17), BONE, K.bone, 0.2),
+      paint(at(vertebra(fine(0.078)), 0, -0.02, 0, 0, 0, 0, 0.17), BONE, K.bone, 0.2),
     ],
   );
   for (const [name, pieces] of Object.entries(eyes(0.18, 0.12, 0.29)))

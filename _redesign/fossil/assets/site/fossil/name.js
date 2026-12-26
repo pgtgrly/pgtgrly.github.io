@@ -33,6 +33,8 @@ const smoothTurn = (w, s, e) => {
   return Math.atan2(b[1] - a[1], b[0] - a[0]);
 };
 
+let rough = 1; // on a phone the letters are small, and so many points would never be seen
+
 // a backbone along a line
 function spine(pts, r, { size = () => 1, ribs = null, z = 3 } = {}) {
   const w = walk(pts),
@@ -43,7 +45,7 @@ function spine(pts, r, { size = () => 1, ribs = null, z = 3 } = {}) {
       [x, y] = w.at(s + k * 0.45),
       a = smoothTurn(w, s + k * 0.45, k * 0.8);
     g.push(
-      at(vertebra(), x, y, z + Math.sin(s * 0.3) * 0.6, 0, 0, a - PI / 2 + Math.sin(s * 1.7) * 0.05, [
+      at(vertebra(0.078 * rough), x, y, z + Math.sin(s * 0.3) * 0.6, 0, 0, a - PI / 2 + Math.sin(s * 1.7) * 0.05, [
         k,
         k * 0.98,
         k,
@@ -80,7 +82,7 @@ function spine(pts, r, { size = () => 1, ribs = null, z = 3 } = {}) {
 }
 const bar = (ax, ay, bx, by, r, seed) => {
   const l = Math.hypot(bx - ax, by - ay);
-  return at(long(l, r, seed), ax, ay, r * 0.22, 0, 0, Math.atan2(by - ay, bx - ax) - PI / 2);
+  return at(long(l, r, seed, (r / 4.4) * rough), ax, ay, r * 0.22, 0, 0, Math.atan2(by - ay, bx - ax) - PI / 2);
 };
 
 const BONE = ['#f4ead2', '#ecdfc0', '#f8f0dc', '#e8d8b6', '#f1e5ca', '#f5ecd5'],
@@ -152,7 +154,7 @@ const MAKE = {
       i + 3,
     ),
   ],
-  V: (w, h, r, i) => [paint(join(mandible(w, h, r)), '#efe2c4', K.bone, 0.24)],
+  V: (w, h, r, i) => [paint(join(mandible(w, h, r, (r / 4.2) * rough)), '#efe2c4', K.bone, 0.24)],
   G: (w, h, r, i, big) => {
     const rx = w / 2,
       ry = h / 2,
@@ -176,12 +178,13 @@ const MAKE = {
       ribs = (t) => 1.25 * smooth(0.2, 0.42, t) * smooth(0.93, 0.72, t);
     return [
       tint(spine(line, r * 0.92, { size: body, ribs }), i),
-      tint(at(skull(), w * 0.9, h * 0.425, r * 0.35, 0, 0, PI / 2 + 0.04, (w * 0.62) / 0.95), i + 2, 0.24),
+      tint(at(skull(true, 0.0165 * rough), w * 0.9, h * 0.425, r * 0.35, 0, 0, PI / 2 + 0.04, (w * 0.62) / 0.95), i + 2, 0.24),
     ];
   },
 };
 // two rows, each set to the same width. Everything in pixels, y up, middle at 0,0
 export function name(width, H, { small = false } = {}) {
+  rough = small ? 1.6 : 1;
   const rows = [
       { t: 'PRANAV', h: H * (small ? 0.39 : 0.455), r: 0.1 },
       { t: 'GARG', h: H * (small ? 0.52 : 0.455), r: 0.1 },

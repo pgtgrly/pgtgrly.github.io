@@ -7,6 +7,7 @@ import { TAU, fbm, smax, smin } from '../kit/shape.js';
 import { FETCH_POSES, Puppet } from '../kit/mascot.js';
 import { K, long, rib, vertebra } from './bones.js';
 import { eyes } from './botch.js';
+import { fine } from './state.js';
 
 const BONE = '#f6ead0';
 const TEAL = '#13857b';
@@ -59,7 +60,7 @@ const skull = () =>
     },
     [-0.42, -0.1, -0.36],
     [0.42, 0.64, 0.66],
-    0.027,
+    fine(0.027),
   );
 const hips = () =>
   blob(
@@ -71,7 +72,7 @@ const hips = () =>
     },
     [-0.4, -0.32, -0.34],
     [0.4, 0.32, 0.34],
-    0.028,
+    fine(0.028),
   );
 
 export function makeFetch(mat) {
@@ -84,7 +85,7 @@ export function makeFetch(mat) {
     [
       ...Array.from({ length: 9 }, (_, i) => {
         const z = -0.46 + i * 0.106;
-        return bone(at(vertebra(), 0, back(z), z, -PI / 2, 0, 0, 0.135));
+        return bone(at(vertebra(fine(0.078)), 0, back(z), z, -PI / 2, 0, 0, 0.135));
       }),
       ...Array.from({ length: 6 }, (_, i) => {
         const z = 0.38 - i * 0.098;
@@ -115,7 +116,7 @@ export function makeFetch(mat) {
         copper(at(box(0.05, 0.25, 0.085, 0.02), s * 0.3, 0.06, -0.36)),
         copper(at(box(0.05, 0.085, 0.25, 0.02), s * 0.3, 0.06, -0.36)),
       ]),
-      bone(at(vertebra(), 0, 0.26, 0.5, -0.6, 0, 0, 0.13)),
+      bone(at(vertebra(fine(0.078)), 0, 0.26, 0.5, -0.6, 0, 0, 0.13)),
       ...Array.from({ length: 13 }, (_, i) => {
         const a = (i / 13) * TAU;
         return paint(
@@ -201,8 +202,8 @@ export function makeFetch(mat) {
       'body',
       [x, -0.08, z],
       [
-        bone(at(long(0.24, 0.062, 20 + z * 9 + x * 5, 0.022), 0, 0, 0, 0.12, 0, PI)),
-        bone(at(long(0.2, 0.05, 31 + z * 9 + x * 5, 0.02), 0, -0.23, 0.0, -0.1, 0, PI)),
+        bone(at(long(0.24, 0.062, 20 + z * 9 + x * 5, fine(0.022)), 0, 0, 0, 0.12, 0, PI)),
+        bone(at(long(0.2, 0.05, 31 + z * 9 + x * 5, fine(0.02)), 0, -0.23, 0.0, -0.1, 0, PI)),
         ...[-1, 0, 1].map((i) =>
           bone(
             at(ball(0.062, 12, 9), i * 0.06, -0.485, 0.06 - Math.abs(i) * 0.02, 0, 0, 0, [0.85, 0.8, 1.7]),
