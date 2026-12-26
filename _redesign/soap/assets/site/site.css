@@ -728,8 +728,8 @@ html.js:not(.lit) .front .top {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 37px;
-    --exits-side: 34px;
+    --exits-top: 44px;
+    --exits-side: 18px;
   }
 }
 @media (min-width: 660px) and (max-width: 794px) {
