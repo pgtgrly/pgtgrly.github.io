@@ -60,6 +60,36 @@ function lines(passing) {
       const a = stays(document.elementFromPoint(x, y));
       return a && !a.contains(e);
     });
+  // Words on something that leans: the box round a line of them is much taller than the line. For each line, the middle of
+  // its first letter and of its last one, and how tall a letter's box is.
+  const turned = (e) => {
+    for (let a = e; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.rotate !== 'none') return true;
+      if (s.transform === 'none') continue;
+      const m = new DOMMatrixReadOnly(s.transform);
+      if (!m.is2D || Math.abs(m.b) > 1e-3 || Math.abs(m.c) > 1e-3) return true;
+    }
+    return false;
+  };
+  const leans = (t) => {
+    const out = [],
+      range = document.createRange();
+    let last = 1e9;
+    for (let i = 0; i < t.length; i++) {
+      if (!t.data[i].trim()) continue;
+      range.setStart(t, i);
+      range.setEnd(t, i + 1);
+      const r = range.getClientRects()[0];
+      if (!r) continue;
+      const x = (r.left + r.right) / 2,
+        y = (r.top + r.bottom) / 2;
+      if (x < last - 2) out.push([x, y, x, y, r.height]);
+      else out.at(-1).splice(2, 2, x, y);
+      last = x;
+    }
+    return out;
+  };
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const ids = new Map();
   for (let t; (t = texts.nextNode()); ) {
@@ -75,6 +105,7 @@ function lines(passing) {
       range = document.createRange();
     if (!ids.has(e)) ids.set(e, ids.size);
     range.selectNodeContents(t);
+    const lean = turned(e) ? leans(t) : [];
     for (const q of range.getClientRects()) {
       const [left, right] = [Math.max(q.left, strip[0]), Math.min(q.right, strip[1])];
       if (right - left < 3 || q.bottom < box[1] + 2 || q.top > box[3] - 2 || left >= box[2] || right <= box[0])
@@ -84,6 +115,7 @@ function lines(passing) {
         id: ids.get(e),
         says: t.data.trim().replace(/\s+/g, ' ').slice(0, 40),
         at: [left, q.top, right, q.bottom],
+        lean: lean.find(([x, y]) => x > q.left - 1 && x < q.right + 1 && y > q.top - 1 && y < q.bottom + 1 && x - q.left < q.height),
         box,
         px,
         colour,
@@ -108,10 +140,19 @@ function cutOff({ at, box, says }) {
 
 function covers(a, b) {
   if (a.id === b.id || a.inside.includes(b.id) || b.inside.includes(a.id)) return false;
-  // a line's box is taller than its letters: count the part where the letters are
-  const tall = ({ at }) => [at[1] + (at[3] - at[1]) * 0.16, at[3] - (at[3] - at[1]) * 0.12],
+  // a line's box is taller than its letters: count the part where the letters are, in the middle of what they share
+  const from = Math.max(a.at[0], b.at[0]),
+    x = Math.min(a.at[2], b.at[2]) - from;
+  const tall = ({ at, lean }) => {
+      let [top, foot] = [at[1], at[3]];
+      if (lean) {
+        const [x0, y0, x1, y1, h] = lean,
+          y = x1 - x0 > 1 ? y0 + ((from + x / 2 - x0) * (y1 - y0)) / (x1 - x0) : y0;
+        [top, foot] = [y - h / 2, y + h / 2];
+      }
+      return [top + (foot - top) * 0.16, foot - (foot - top) * 0.12];
+    },
     [p, q] = [tall(a), tall(b)],
-    x = Math.min(a.at[2], b.at[2]) - Math.max(a.at[0], b.at[0]),
     y = Math.min(p[1], q[1]) - Math.max(p[0], q[0]),
     low = Math.min(p[1] - p[0], q[1] - q[0]);
   return x > 6 && y > low * 0.45;

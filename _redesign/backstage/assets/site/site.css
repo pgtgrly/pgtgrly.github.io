@@ -284,6 +284,13 @@
   display: grid;
   gap: 0.3rem;
 }
+/* no apps: the bench is there all the same, with nothing written on it */
+.live .pop.bare {
+  height: calc(1.2 * var(--u));
+}
+html:not(.live) .face .pop.bare {
+  display: none;
+}
 .live .job {
   left: var(--gutter);
   top: 13svh;
@@ -879,6 +886,16 @@ html:not(.live) .ways {
   :root {
     --exits-top: 18px;
     --exits-side: 60px;
+  }
+}
+/* without a script the menu is in the ordinary font size and runs into them: they get a line of their own above it */
+@media (max-width: 659px) {
+  html:not(.js) {
+    --exits-top: 0.2rem;
+    --exits-side: var(--gutter);
+  }
+  html:not(.js) .hero .page {
+    padding-top: 3.2rem;
   }
 }
 @media (min-width: 660px) and (max-width: 794px) {

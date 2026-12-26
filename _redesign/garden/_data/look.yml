@@ -6,7 +6,7 @@ early: js # the class that makes room for the sand; not there without WebGL
 early_inner: js
 gl: true
 theme_color: "#cbbba3"
-og_alt: "A raked sand garden from above in low morning sun. The name Pranav Garg is raked deep into the sand, with grooves running round every letter and round some mossy stones. A robot made of flowerpots puts the grooves right again behind a robot dog, and a few cherry petals lie about."
+og_alt: "A raked sand garden from above in low morning sun. The name Pranav Garg is raked deep into the sand, with grooves running round every letter and round some mossy stones. A robot made of flowerpots stands by with a rake, a robot dog beside it, and a few cherry petals lie about."
 pair: 16 # which of the game’s word pairs it shows: POT, POTATO, because Botch is made of flowerpots
 apps: grow # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [shippori-mincho-400.woff2, shippori-mincho-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

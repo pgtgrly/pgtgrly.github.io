@@ -7,25 +7,9 @@
     "again": "as it stands still"
   },
   "shots": {
-    "anamorph": [
-      "phone 1",
-      "small phone 1"
-    ],
-    "ascii": [
-      "desktop 1"
-    ],
-    "atlas": [
-      "desktop 2",
-      "laptop 2",
-      "phone 1",
-      "phone 2",
-      "phone 3",
-      "phone 4",
-      "phone 5"
-    ],
     "autoroute": [
-      "desktop 1",
-      "phone 1"
+      "desktop 2",
+      "desktop 4"
     ]
   },
   "compare": {

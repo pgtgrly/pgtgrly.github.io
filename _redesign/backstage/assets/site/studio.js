@@ -428,7 +428,7 @@ export class Studio extends Act {
           rx: land ? -0.2 : -0.32,
           ry: land ? 0.4 : 0.95,
         });
-        f.x = mix(f.x, this.bench.x + this.slots[2], 0);
+        f.x = mix(f.x, this.bench.x + (this.slots[2] ?? 0), 0);
         f.look = land ? this.ctx.S.eye : [f.x, 0, 2];
         f.z = mix(0.35, -0.02, clamp(b / T0));
         if (a > 6.2) f.y -= 0;

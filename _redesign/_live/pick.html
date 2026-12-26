@@ -20,13 +20,13 @@
   try { localStorage.setItem('looks', JSON.stringify({ now: n, at: now, seen: seen })); } catch (e) {}
   root.dataset.look = n;
   // A world starts over when the phone is turned, or when the browser takes the 3D away and gives it back. Its own address goes in first, so that the same one comes back, at the same place.
-  window.startOver = function () { if (has(here)) history.replaceState(history.state, '', '/looks/' + here + '/' + location.search + location.hash); location.reload(); };
+  window.startOver = function () { try { if (location.pathname === '/') sessionStorage.setItem('front', 1); } catch (e) {} if (has(here)) history.replaceState(history.state, '', '/looks/' + here + '/' + location.search + location.hash); location.reload(); };
   addEventListener('webglcontextlost', function (e) { e.preventDefault(); }, true); // or it is never given back
   addEventListener('webglcontextrestored', function (e) { // a world that can mend itself says so with preventDefault. Once a minute is enough: a graphics card in trouble would go on for ever
     setTimeout(function () { var t = Date.now(), last = t; if (e.defaultPrevented) return; try { last = +sessionStorage.getItem('over'); sessionStorage.setItem('over', t); } catch (x) {} if (t - last > 6e4) startOver(); });
   }, true);
   if (here === 'plain') return;
-  if (here) { if (d.referrer.split(/[?#]/)[0] === location.origin + '/') history.replaceState(history.state, '', '/' + location.search + location.hash); return; }
+  if (here) { var front = d.referrer.split(/[?#]/)[0] === location.origin + '/'; try { front = front || sessionStorage.getItem('front'); sessionStorage.removeItem('front'); } catch (e) {} if (front) history.replaceState(history.state, '', '/' + location.search + location.hash); return; }
   if (home) {
     if (/bot|crawl|spider|slurp|preview|facebookexternalhit|inspectiontool|googleother|(chatgpt|claude|perplexity|mistralai)-user|externalagent/i.test(navigator.userAgent)) return d.write('<link rel="stylesheet" href="/looks/base.css"><link rel="stylesheet" href="/looks/plain.css">'); // search engines, AI search and link previews get the same words here, on the front page itself, so there is one page to rank
     try { sessionStorage.setItem('from', d.referrer); } catch (e) {} // this page is only passed through, so where the visitor came from is handed on
