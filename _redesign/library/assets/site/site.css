@@ -795,7 +795,7 @@ html:not(.js) .five {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 26px;
+    --exits-top: 34px;
     --exits-side: 112px;
   }
 }
