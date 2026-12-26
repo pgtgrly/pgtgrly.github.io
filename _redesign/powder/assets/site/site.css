@@ -282,6 +282,7 @@ main {
 }
 .lit .big,
 .lit .first h1 {
+  opacity: 0;
   color: transparent;
   font-size: 1px;
   line-height: 1;
@@ -615,6 +616,15 @@ html:not(.js) .first .slab {
   left: 0;
   right: 0;
   z-index: 2;
+}
+/* sand of every colour flies behind it */
+.inner .nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -1.4rem;
+  background: linear-gradient(#140e1ce6 60%, #140e1c00);
+  pointer-events: none;
 }
 .inner .nav .me {
   margin-right: 0;

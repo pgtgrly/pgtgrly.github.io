@@ -45,7 +45,7 @@ layout: null
   <div class="cave" data-shaft=".80"></div>
   <div class="copy"><p class="mine moves aside look">These hills are what fell. Pour higher up and it lands on top.</p><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a><a href="#top">Back to the top</a></p></div>
 </footer>
-<div class="tray moves" role="group" aria-label="What to pour">{% assign tools = "sand,water,oil,lava,acid,seeds,powder,fire,frost,wind,tilt" | split: "," %}{% for k in tools %}<button type="button" data-tool="{{ k }}" aria-pressed="{% if k == 'sand' %}true{% else %}false{% endif %}"><i></i>{{ k | capitalize }}</button>{% endfor %}<button type="button" class="quiet" data-sound aria-pressed="false">Sound on</button></div>
+<div class="tray moves" data-over role="group" aria-label="What to pour">{% assign tools = "sand,water,oil,lava,acid,seeds,powder,fire,frost,wind,tilt" | split: "," %}{% for k in tools %}<button type="button" data-tool="{{ k }}" aria-pressed="{% if k == 'sand' %}true{% else %}false{% endif %}"><i></i>{{ k | capitalize }}</button>{% endfor %}<button type="button" class="quiet" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/assets/site/powder.js"></script>
 </body>
 </html>

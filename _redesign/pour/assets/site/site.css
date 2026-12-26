@@ -518,6 +518,10 @@ html:not(.js) .say {
   user-select: text;
   -webkit-user-select: text;
 }
+/* the words run on under the menu, so it goes up with them */
+html:not(.js) .front .top {
+  position: absolute;
+}
 html:not(.js) .copy {
   position: relative;
   height: auto;

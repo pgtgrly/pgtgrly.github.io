@@ -98,7 +98,7 @@ export class Crew {
   /* Botch throws a flame. Hands back how long it takes to get there */
   throwFlame(x, y) {
     const a = this.botch;
-    if (!a || a.heap) return false;
+    if (!a?.marks || a.heap) return false; // nobody has seen him yet, or he is a heap of sand
     a.busy = { t: 0, long: 1.6, play: 'throw' };
     this.flame = { t: -0.55, long: 0.75, to: [x, y], from: null };
     this.say('whoosh', a.x, { wait: 0.5 });
