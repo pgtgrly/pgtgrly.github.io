@@ -99,6 +99,9 @@ function without3d() {
   }
 }
 
+// the class that a page gets once its picture is there; worlds have different words for it
+export const UP = /\b(lit|live|ready|inked|painted|driving|filmed|deep)\b/;
+
 /* ---- going through a world ---- */
 // With ?u= a world holds still at one stop, and says in the title when it is there.
 export const held = (base, name, u = 0, warm = 2) => `${base}/looks/${name}/?u=${u}&warm=${warm}`;

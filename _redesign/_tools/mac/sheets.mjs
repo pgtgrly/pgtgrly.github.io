@@ -1,0 +1,108 @@
+// Pictures of worlds, one sheet for each world and size, to look at afterwards.
+//
+//   node sheets.mjs '{"how": "real", "names": ["cola"], "out": "/…/real", "sites": [{"says": "now", "url": "http://…"}]}'
+//
+// real: comes in through the front page, waits like a person and turns the wheel. held: every stop, held still, so that two versions
+// can be laid side by side; one row for each site. What goes wrong on the way is said on a line that starts with ✗.
+import process from 'node:process';
+import { writeFileSync } from 'node:fs';
+import { browser, held, ready, SIZES, stops, UP, visit } from '../browser/open.mjs';
+
+const job = JSON.parse(process.argv[2]);
+const VIEWS = 8, // pictures on the way down a page
+  COLUMNS = { desktop: 4, phone: 8 },
+  WIDE = { desktop: 480, phone: 240 };
+
+const b = await browser();
+const shot = async (page) =>
+  'data:image/jpeg;base64,' +
+  (await page.screenshot({ type: 'jpeg', quality: 72, timeout: 60000 })).toString('base64');
+const wait = (ms) => new Promise((go) => setTimeout(go, ms));
+
+const ways = {
+  async held(page, tell) {
+    const all = [];
+    if (!(await ready(page))) tell('it did not start within two minutes');
+    await stops(page, async (u) => {
+      all.push(await shot(page));
+      return u > 10;
+    });
+    return all;
+  },
+  async real(page, tell) {
+    const all = [],
+      up = () => page.evaluate((s) => new RegExp(s).test(document.documentElement.className), UP.source);
+    const from = Date.now();
+    while (!(await up().catch(() => false)) && Date.now() - from < 45000) await wait(100);
+    const took = Date.now() - from;
+    if (took >= 45000) tell('no picture after 45 seconds');
+    await wait(2500);
+    all.push(await shot(page));
+    const { width, height } = page.viewportSize();
+    await page.mouse.move(width * 0.62, height * 0.55);
+    const long = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    for (let i = 1; i < VIEWS; i++) {
+      const to = (long * i) / (VIEWS - 1);
+      for (let turn = 0; turn < 90; turn++) {
+        const y = await page.evaluate(() => scrollY);
+        if (y >= to - 4) break;
+        // a phone has no wheel, and its page is moved in the same small steps
+        const by = Math.min(180, to - y);
+        if (SIZES[page.size].phone)
+          await page.evaluate((by) => scrollBy({ top: by, behavior: 'instant' }), by);
+        else await page.mouse.wheel(0, by);
+        await wait(24);
+      }
+      await wait(1300);
+      all.push(await shot(page));
+    }
+    const left = await page.evaluate(() => {
+      const e = document.querySelector('.name-first');
+      return !!e && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none';
+    });
+    if (left && took < 45000) tell('the name that waits for the scene is still there');
+    console.log(`  first picture after ${(took / 1000).toFixed(1)} s, page ${long} px long`);
+    return all;
+  },
+};
+
+// lays the pictures of all sites out, each site in rows of its own
+async function sheet(rows, size, to) {
+  const page = await b.newPage({ viewport: { width: COLUMNS[size] * (WIDE[size] + 4), height: 200 } });
+  const row = ({ says, all }) =>
+    `<p>${says}</p><div>${all.map((a) => `<img src="${a}" width="${WIDE[size]}">`).join('')}</div>`;
+  await page.setContent(
+    `<style>body{margin:0;background:#777}p{margin:2px;color:#fff;font:14px system-ui}div{display:flex;flex-wrap:wrap;gap:4px}img{display:block}</style>${rows.map(row).join('')}`,
+  );
+  await page.evaluate(() => Promise.allSettled([...document.images].map((i) => i.decode())));
+  writeFileSync(to, await page.screenshot({ type: 'jpeg', quality: 78, fullPage: true, timeout: 60000 }));
+  await page.close();
+}
+
+const both = (use) => Promise.all(['desktop', 'phone'].map(use)); // at the same time: it's pictures, not speed
+for (const name of job.names)
+  await both(async (size) => {
+    const rows = [];
+    for (const { says, url } of job.sites) {
+      console.log(`${name}, ${size}, ${says}`);
+      const seen = new Set(),
+        tell = (what) =>
+          seen.has(what) || (seen.add(what), console.log(`✗ ${name}, ${size}, ${says}: ${what}`));
+      const at = job.how === 'held' ? held(url, name, 0, 60) : `${url}/?look=${name}`;
+      const all = await visit(
+        b,
+        at,
+        { size },
+        (kind, what) => tell(`${kind}: ${what}`),
+        (page) => {
+          page.size = size;
+          return ways[job.how](page, tell);
+        },
+      ).catch((e) => (tell(e.message.split('\n')[0]), []));
+      rows.push({ says, all: all ?? [] });
+    }
+    await sheet(rows, size, `${job.out}/${name}_${size}.jpg`).catch((e) =>
+      console.log(`✗ ${name}: ${e.message.split('\n')[0]}`),
+    );
+  });
+await b.close();
