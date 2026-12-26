@@ -2,22 +2,9 @@
   "visits": {},
   "shots": {
     "sunbeam": [
-      "way down",
       "desktop 1",
-      "phone 1"
-    ],
-    "yarn": [
-      "phone 1",
-      "phone 3",
-      "desktop 4"
-    ],
-    "zoom": [
-      "desktop 1",
-      "desktop 6",
-      "phone 6"
-    ],
-    "truck": [
-      "phone 4"
+      "pace desktop",
+      "pace phone"
     ]
   },
   "check": {

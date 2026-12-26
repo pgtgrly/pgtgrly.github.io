@@ -68,14 +68,6 @@ export class Sun {
       scale: this.scale,
       roof: (s.phone ? 88 : 60) - this.y, // the links at the top have a clear sky
     });
-    this.simmer = this.ink
-      .filter((_, i) => i % 2 === 0)
-      .map(([x, y, way], i) => ({
-        x: x + Math.cos(way + 1.57) * between(i, -0.07, 0.07) * this.n,
-        y: y + Math.sin(way + 1.57) * between(i, -0.07, 0.07) * this.n,
-        r: between(i + 9, 0.02, 0.055) * this.n,
-        i,
-      }));
     // fire leaves a letter only on a side where there is nothing but gas
     this.hearths = this.ink.flatMap(([x, y, way]) =>
       [way + 1.57, way - 1.57]
@@ -239,7 +231,7 @@ export class Sun {
     });
   }
 
-  name(c, time) {
+  name(c) {
     c.lineCap = c.lineJoin = 'round';
     c.strokeStyle = '#fff3c2';
     c.lineWidth = this.n * THICK;
@@ -247,12 +239,6 @@ export class Sun {
     c.strokeStyle = '#fffdf4';
     c.lineWidth = this.n * THICK * 0.68;
     c.stroke(this.paths);
-    // it simmers
-    for (const p of this.simmer) {
-      const k = 0.5 + 0.5 * Math.sin(time * 1.1 + p.i * 1.9);
-      disc(c, p.x, p.y, p.r * k, '#ffe594');
-      if (p.i % 3 === 0) disc(c, p.x, p.y, p.r * k * 0.5, '#ffcf56');
-    }
   }
   // the same while it is catching: every point lights two more
   catching(c, fire) {
@@ -348,7 +334,7 @@ export class Sun {
     if (since > SETTLE) {
       this.loops(c, time);
       this.loops(fire, time);
-      this.name(c, time);
+      this.name(c);
       fire.lineCap = fire.lineJoin = 'round';
       fire.strokeStyle = '#ffa94f';
       fire.lineWidth = this.n * THICK;

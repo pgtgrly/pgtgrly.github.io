@@ -749,4 +749,12 @@ html:not(.lit) :is(.top a, .links a):focus-visible {
     --exits-side: 266px;
   }
 }
+/* no scripts: the menu begins at the left and may take two lines, so they have a line of their own over it */
+html:not(.js) {
+  --exits-top: 6px;
+  --exits-side: var(--side);
+}
+html:not(.js) .top {
+  padding-top: 3.6rem;
+}
 /* end */
