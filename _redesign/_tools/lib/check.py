@@ -6,7 +6,7 @@
     worlds check --changed        the worlds you touched since the last push; a change in _base or _kit means all of them
     worlds check cola --quick     only what can be read, and every stop on a desktop and a phone
     worlds check --read           only what can be read, for every world: a minute or two
-    worlds check site             the pages that belong to no world: /plain/, /worlds/, /about/, the sitemap, llms.txt
+    worlds check site             the pages that belong to no world: /remix/ and its lists, the blog, the sitemap, llms.txt
 
     --at-once 3    how many worlds to open at the same time
 
@@ -121,8 +121,8 @@ def by_looking(names, faults, quick, at_once, now, many):
 
 def a_post(site):
     """The address of one blog post, to see it in each world's clothes."""
-    posts = [f for f in repo.files(site + "/blog") if re.match(r"\d{4}/.*index\.html$", f)]
-    return "/blog/" + max(posts).removesuffix("index.html") if posts else "/blog/"
+    posts = [f for f in repo.files(site + "/remix/blog") if re.match(r"\d{4}/.*index\.html$", f)]
+    return "/remix/blog/" + max(posts).removesuffix("index.html") if posts else "/remix/blog/"
 
 
 def keep(name, faults, quick):

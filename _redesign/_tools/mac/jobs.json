@@ -1,6 +1,11 @@
 {
   "visits": {},
-  "shots": {},
+  "shots": {
+    "globes": "way down, at the new address",
+    "sunbeam": "way down, at the new address",
+    "mainframe": "way down, at the new address",
+    "platformer": "way down, at the new address"
+  },
   "check": {
     "again": {
       "ascii": "drawings are not words",

@@ -1,7 +1,7 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Shows the site in your browser, and on a phone on the same wifi. When you save a file, it is built again.
 
-    worlds see               the whole site: a different world each visit
+    worlds see               all of them: a different world each visit
     worlds see cola          that one
     worlds see cola --quiet  don't open the browser
 
@@ -18,13 +18,13 @@ def run(args):
     names = repo.pick([a for a in args if not a.startswith("--")])
     whole = len(names) == len(repo.worlds())
     server = serve.start(build.site(names, "see"), wifi=True, port=int(os.environ.get("PORT", 4000)))
-    page = "/" if whole else f"/looks/{names[0]}/"
+    page = "/remix/" if whole else f"/remix/worlds/{names[0]}/"
     print(f"\n    on this computer   {server.url}{page}")
     phone = serve.wifi_address(server)
     if phone:
         print(f"    on a phone         {phone}{page}   (same wifi)")
     if whole:
-        print(f"\nOne world by name: {server.url}/?look={names[0]}   All of them: {server.url}/worlds/")
+        print(f"\nOne world by name: {server.url}/remix/?look={names[0]}   All of them: {server.url}/remix/worlds/   The front page: {server.url}/")
     print("\nSave a file and it is built again. Stop with Ctrl+C.", flush=True)
     if "--quiet" not in args:
         webbrowser.open(server.url + page)

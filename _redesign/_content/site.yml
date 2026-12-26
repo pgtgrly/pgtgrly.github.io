@@ -26,8 +26,8 @@ links:
   - { name: X, url: "https://twitter.com/pgtgrly" }
 # the two ways out that every design offers at its top and among its last links: a page with all the worlds of this site, and the plain page
 ways:
-  - { name: All worlds, url: /worlds/ }
-  - { name: Plain page, url: /plain/ }
+  - { name: All worlds, url: /remix/worlds/ }
+  - { name: Plain page, url: /remix/plain/ }
 
 studio:
   name: damagedCronJob Studios

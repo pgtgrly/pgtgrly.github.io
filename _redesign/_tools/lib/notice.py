@@ -149,7 +149,7 @@ def run(args):
             put += 1
             if not show:
                 with open(f"{repo.ROOT}/{path}", "w", encoding="utf-8", newline="") as f:
-                    f.write(stamp(path, text, same_lines=path.startswith("looks/")))
+                    f.write(stamp(path, text, same_lines=path.startswith("remix/")))
     print(f"{table.count(put, 'file')} {'would get' if show else 'got'} the line, {had} had it.")
     for reason, paths in left.items():
         print(f"{len(paths)} without: {reason}")

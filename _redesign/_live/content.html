@@ -1,3 +1,5 @@
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 {%- comment -%} what every page can say: `site.data.site` is content/site.yml, `talks` is content/_talks, newest first. The studio's apps are in apps.html {%- endcomment -%}
 {%- assign talks = site.talks | sort: "date" | reverse -%}
+{%- comment -%} `remix_posts` is every post at its address in the clothes of a world, newest first. The folder is a link to the posts themselves {%- endcomment -%}
+{%- assign remix_posts = site.remix_posts | where_exp: "p", "p.date <= site.time" | reverse -%}

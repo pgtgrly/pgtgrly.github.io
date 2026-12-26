@@ -38,16 +38,39 @@ const settle = async (page) => {
   return world(page);
 };
 const front = async (page, more = '') => {
-  await page.goto(`${url}/${more}`, { waitUntil: 'load' });
+  await page.goto(`${url}/remix/${more}`, { waitUntil: 'load' });
   return settle(page);
 };
 
 await visitor(async (page) => {
   const first = await front(page);
-  ask('the front page gives a world', first && first !== 'plain', first);
-  ask('the address stays that of the front page', new URL(page.url()).pathname === '/', page.url());
-  await page.goto(`${url}/blog/`);
+  ask('/remix/ gives a world', first && first !== 'plain', first);
+  ask('the address stays /remix/', new URL(page.url()).pathname === '/remix/', page.url());
+  await page.goto(`${url}/remix/blog/`);
   ask('the blog wears the same world', (await settle(page)) === first);
+});
+
+// the front page is Pranav's own, and from it /remix/ gives a new world each time. The addresses of the first evening lead on
+await visitor(async (page) => {
+  const at = () => page.url().slice(url.length);
+  await front(page, '?look=cola');
+  await page.goto(`${url}/`);
+  ask('the front page has the Game of Life', await page.locator('canvas[data-life]').count());
+  await page.click('a[href="/remix/"]');
+  ask('its link gives a new world', ((await settle(page)) ?? 'cola') !== 'cola' && at() === '/remix/', at());
+  for (const [from, to] of [
+    ['/looks/sunbeam/?u=2#work', '/remix/worlds/sunbeam/?u=2#work'],
+    ['/looks/', '/remix/worlds/'],
+    ['/worlds/', '/remix/worlds/'],
+    ['/plain/', '/remix/plain/'],
+    ['/about/', '/remix/about/'],
+    ['/?look=sunbeam', '/remix/?look=sunbeam'],
+    ['/remix/nothing/', '/remix/404.html'],
+  ]) {
+    await page.goto(url + from).catch(() => {}); // it moves on while it loads
+    await page.waitForURL(url + to, { timeout: 15000 }).catch(() => {});
+    ask(`${from} leads to ${to}`, at() === to, at());
+  }
 });
 
 // a world starts over when a phone is turned, and when the 3D was taken away and given back. It is still that world then
@@ -59,7 +82,7 @@ await visitor(async (page) => {
     });
     const done = await Promise.all([page.waitForNavigation({ timeout: 40000 }), act()]).catch((e) => e);
     const now = done instanceof Error ? done.message.split('\n')[0] : await settle(page);
-    ask(what, now === asked && new URL(page.url()).pathname === '/', `${now} at ${page.url()}`);
+    ask(what, now === asked && new URL(page.url()).pathname === '/remix/', `${now} at ${page.url()}`);
   };
   await over('popup', 'a turned phone keeps its world', () =>
     page.setViewportSize({ width: 500, height: 900 }),
@@ -82,8 +105,8 @@ await visitor(async (page) => {
   ask('twelve reloads give twelve worlds', seen.size === 12, `${seen.size}`);
   ask('and it remembers them', (await kept(page)).seen.length === 12);
   const now = await world(page);
-  await page.evaluate(() => document.querySelector('a[href="/blog/"]').click());
-  await page.waitForURL(/\/blog\//);
+  await page.evaluate(() => document.querySelector('a[href="/remix/blog/"]').click());
+  await page.waitForURL(/\/remix\/blog\//);
   ask('a link to the blog keeps the world', (await settle(page)) === now);
   await page.goBack();
   ask('and so does the back button', (await settle(page)) === now);
@@ -101,19 +124,19 @@ await visitor(async (page) => {
 });
 
 await visitor(async (page) => {
-  await page.goto(`${url}/worlds/`);
-  const links = await page.locator('a[href*="/looks/"], a[href*="look="]').count();
-  ask('/worlds/ shows them all', links >= worlds, `${links} links`);
-  ask('/worlds/ says how many were seen', /\d/.test(await page.locator('main').innerText()));
+  await page.goto(`${url}/remix/worlds/`);
+  const links = await page.locator('a[href*="/remix/worlds/"], a[href*="look="]').count();
+  ask('/remix/worlds/ shows them all', links >= worlds, `${links} links`);
+  ask('/remix/worlds/ says how many were seen', /\d/.test(await page.locator('main').innerText()));
 });
 
 await visitor(
   async (page) => {
-    await page.goto(`${url}/`);
+    await page.goto(`${url}/remix/`);
     await page.waitForTimeout(600);
     ask(
-      'a search engine stays on the front page and reads the words',
-      new URL(page.url()).pathname === '/' && /OpenSearch/.test(await page.locator('body').innerText()),
+      'a search engine stays on /remix/ and reads the words',
+      new URL(page.url()).pathname === '/remix/' && /OpenSearch/.test(await page.locator('body').innerText()),
     );
   },
   { userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' },
@@ -121,7 +144,7 @@ await visitor(
 
 await visitor(
   async (page) => {
-    await page.goto(`${url}/`);
+    await page.goto(`${url}/remix/`);
     ask('without a script the words are there', /OpenSearch/.test(await page.locator('body').innerText()));
   },
   { javaScriptEnabled: false },

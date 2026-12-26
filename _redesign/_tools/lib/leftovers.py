@@ -82,7 +82,7 @@ class Finder:
 
 def of_world(name, changed_site, find):
     """What one world still says after every word was changed. Its own scripts are read where they are written."""
-    page = repo.read(f"{changed_site}/looks/{name}/index.html")
+    page = repo.read(f"{changed_site}/remix/worlds/{name}/index.html")
     out = [f"“{x}” is typed into its page. Take it from the data" for x in find(visible(page))]
     top = f"{repo.SRC}/{name}/assets/site"
     for f in repo.files(top):

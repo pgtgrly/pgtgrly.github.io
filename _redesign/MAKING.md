@@ -5,7 +5,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 ## The idea
 
-- **One idea that no other world has.** Look at them all first: `worlds see`, then `/worlds/`. If the new one is an old one in other colours, find another idea.
+- **One idea that no other world has.** Look at them all first: `worlds see`, then `/remix/worlds/`. If the new one is an old one in other colours, find another idea.
 - **It's a place where something happens**, not a page with a picture behind it. The name is made of what the world is made of. Things move for a reason, and there is something to touch at every stop.
 - **Everything is code.** No photos, no models, no recordings, nothing from another site. The only files are typefaces, each with its licence beside it, `og.jpg`, the picture for shared links, and `icon.png`, which is made from your `icon.svg`.
 

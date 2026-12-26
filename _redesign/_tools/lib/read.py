@@ -131,7 +131,7 @@ def icons(name, _):
 
 def whose(name, site):
     """Every file says that it is Pranav's and may not be copied, here and on the site."""
-    mine, made = f"_redesign/{name}", f"looks/{name}"
+    mine, made = f"_redesign/{name}", f"remix/worlds/{name}"
     bad = notice.faults((f"{mine}/{f}", notice.text_of(f"{repo.SRC}/{name}/{f}")) for f in repo.files(f"{repo.SRC}/{name}"))
     on_site = [f for f in repo.files(f"{site}/{made}") if f.endswith((".html", ".js", ".mjs", ".css", ".svg")) and notice.MARK not in repo.read(f"{site}/{made}/{f}")]
     return bad + [f"on the site, {made}/{f} is without the line that says whose it is" for f in on_site]
@@ -139,7 +139,7 @@ def whose(name, site):
 
 # ---- the finished page
 def page_of(name, site):
-    return repo.read(f"{site}/looks/{name}/index.html")
+    return repo.read(f"{site}/remix/worlds/{name}/index.html")
 
 
 def links(name, site):
@@ -183,8 +183,8 @@ def data(name, site):
 def head(name, site):
     page, bad = page_of(name, site), []
     home = re.search(r'<link rel="canonical" href="([^"]*)"', page)
-    if not home or home[1].count("/") != 3:
-        bad.append("the page does not name the front page as its original")
+    if not home or not home[1].endswith("/remix/"):
+        bad.append("the page does not name /remix/ as its original")
     h1 = re.findall(r"<h1\b.*?</h1>", page, flags=re.S)
     if len(h1) != 1:
         bad.append(f"the page has {len(h1)} main headings (h1), not one")
@@ -200,8 +200,8 @@ def owner():
 def no_address(name, site):
     """An email address must not be anywhere a machine can pick it up."""
     bad = []
-    for f in repo.files(f"{site}/looks/{name}"):
-        if f.endswith((".html", ".js", ".css")) and ".min." not in f and (m := re.search(r"mailto:|[\w.]+@[\w-]+\.(?:com|in|org|net)\b", repo.read(f"{site}/looks/{name}/{f}"))):
+    for f in repo.files(f"{site}/remix/worlds/{name}"):
+        if f.endswith((".html", ".js", ".css")) and ".min." not in f and (m := re.search(r"mailto:|[\w.]+@[\w-]+\.(?:com|in|org|net)\b", repo.read(f"{site}/remix/worlds/{name}/{f}"))):
             bad.append(f"an email address in {f}")
     return bad
 

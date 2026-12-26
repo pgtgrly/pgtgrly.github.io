@@ -1,9 +1,7 @@
 ---
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-layout: post
 title: "Let’s create an open-source project in Python from scratch"
 date: 2020-02-06 12:00:00 +0530
-permalink: /blog/2020/02/06/open-source-python-project-from-scratch/
 description: "Are you able to code in Python but not able to create a Python package? Have you wondered how to create a package that can be easily contribute, maintained and used? Well, if those thoughts have ever plagued you then this post is just for you."
 tags: ["python", "open-source"]
 ---

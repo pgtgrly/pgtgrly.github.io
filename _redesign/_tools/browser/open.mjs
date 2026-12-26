@@ -106,7 +106,7 @@ export const UP = /\b(lit|live|ready|inked|painted|driving|filmed|deep)\b/;
 
 /* ---- going through a world ---- */
 // With ?u= a world holds still at one stop, and says in the title when it is there.
-export const held = (base, name, u = 0, warm = 2) => `${base}/looks/${name}/?u=${u}&warm=${warm}`;
+export const held = (base, name, u = 0, warm = 2) => `${base}/remix/worlds/${name}/?u=${u}&warm=${warm}`;
 export const ready = (page, ms = 120000) =>
   page
     .waitForFunction(() => / ready$/.test(document.title), null, { timeout: ms })

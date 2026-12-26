@@ -1,5 +1,6 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-"""The pages that belong to no world: the front page, the plain page, /worlds/, /about/, the blog, the sitemap, llms.txt.
+"""The pages that belong to no world: /remix/ with its plain page, list of worlds, about page and blog, the front page and
+the blog that are Pranav's own, the sitemap, llms.txt.
 Can a search engine read them, and do all their links lead somewhere?"""
 import collections
 import html
@@ -9,8 +10,13 @@ import re
 
 from . import notice, read, repo
 
-OWN = ("index.html", "plain/index.html", "worlds/index.html", "about/index.html", "blog/index.html", "404.html")
-CREDIT_TO_FRONT = ("index.html", "plain/index.html")  # the plain page is the front page in other clothes
+OWN = ("index.html", "blog/index.html", "404.html", "remix/index.html", "remix/plain/index.html", "remix/worlds/index.html", "remix/about/index.html", "remix/blog/index.html", "remix/404.html")
+LOST = ("404.html", "remix/404.html")
+
+
+def original(path):
+    """The page that this one names as its original: the plain page is /remix/ in other clothes, and so is each blog page under /remix/."""
+    return {"remix/plain/index.html": "remix/index.html"}.get(path, path.replace("remix/blog/", "blog/")).removesuffix("index.html")
 
 
 def address():
@@ -24,7 +30,7 @@ def moved(page):
 
 def pages(site):
     """These pages and every post, as (path, text)."""
-    posts = [f"blog/{f}" for f in repo.files(site + "/blog") if f.endswith(".html") and f != "index.html"]
+    posts = [f"{top}/{f}" for top in ("blog", "remix/blog") for f in repo.files(f"{site}/{top}") if f.endswith(".html") and f != "index.html"]
     for path in (*OWN, *posts):
         if os.path.exists(f"{site}/{path}"):
             page = repo.read(f"{site}/{path}")
@@ -43,18 +49,17 @@ def one(page, rule):
 def head(path, page, home):
     """One title, one description, one main heading, and the right address as its original."""
     title, says = one(page, "<title>(.*?)</title>"), one(page, '<meta name="description" content="(.*?)">')
-    original = one(page, '<link rel="canonical" href="(.*?)">')
-    want = f"{home}/" if path in CREDIT_TO_FRONT else f"{home}/{path.removesuffix('index.html')}"
+    named, want = one(page, '<link rel="canonical" href="(.*?)">'), f"{home}/{original(path)}"
     if not title or read.owner() not in title:
         yield "should have one title, with Pranav's name in it"
     if not says:
         yield "should have one description"
     if len(re.findall(r"<h1[ >]", page)) != 1:
         yield "should have one main heading (h1)"
-    if path == "404.html":
+    if path in LOST:
         return
-    if original != want:
-        yield f"names {original} as its original, not {want}"
+    if named != want:
+        yield f"names {named} as its original, not {want}"
     if says and not 50 <= len(says) <= 210:
         yield f"has a description of {len(says)} letters; 50 to 210 is good"
     if "noindex" in page.split("</head>")[0]:
@@ -86,14 +91,14 @@ def lists(site, home, seen):
     for u, n in collections.Counter(mapped).items():
         if n > 1:
             yield f"the sitemap has {u} twice"
-        if "/looks/" in u:
+        if "/remix/worlds/" in u and not u.endswith("/remix/worlds/"):
             yield f"the sitemap has a world in it: {u}"
         if not read.there(site, u.removeprefix(home)):
             yield f"the sitemap has {u}, which is not there"
     for path in seen:
-        u = f"{home}/{path.removesuffix('index.html')}"
-        if path not in (*CREDIT_TO_FRONT, "404.html") and u not in mapped:
-            yield f"the sitemap is without /{path}"
+        u = path.removesuffix("index.html")
+        if path not in LOST and (u == original(path)) != (f"{home}/{u}" in mapped):
+            yield f"the sitemap {'is without' if u == original(path) else 'should be without'} /{u}"
     if read.owner() not in repo.read(site + "/llms.txt"):
         yield "llms.txt does not say whose site this is"
 
@@ -117,10 +122,10 @@ def faults(site):
             out.append(("shared pages", "", f"{at} is missing"))
             continue
         seen.append(path)
-        titles[one(page, "<title>(.*?)</title>")].append(at)
-        old_post = path.startswith("blog/2")  # Pranav's words and pictures from years ago: only our part of the page counts
+        titles[one(page, "<title>(.*?)</title>")].append(path)
+        old_post = path.startswith(("blog/2", "remix/blog/2"))  # Pranav's words and pictures from years ago: only our part of the page counts
         found = [*head(path, page, home), *data(page), *([] if old_post else links(site, page))]
         out += [("shared pages", "", f"{at} {what}") for what in found]
-    out += [("shared pages", "", f"{' and '.join(where)} have the same title") for title, where in titles.items() if title and len(where) > 1 and "/plain/" not in where]
+    out += [("shared pages", "", f"{' and '.join(where)} have the same title") for title, where in titles.items() if title and len({original(p) for p in where} - {*LOST}) > 1]
     out += [("licence", "", what) for what in whose(site, seen)]
     return out + [("shared pages", "", what) for what in lists(site, home, seen)]

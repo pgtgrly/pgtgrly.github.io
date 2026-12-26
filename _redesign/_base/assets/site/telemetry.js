@@ -21,14 +21,14 @@ const count = (name, about = {}) => globalThis.gtag?.('event', name, about);
 const kindOf = (a) => {
   if (a.closest('.app')) return 'app';
   if (a.origin !== location.origin) return 'outside';
-  return /^\/blog\/./.test(a.pathname) ? 'post' : 'page';
+  return /^\/(remix\/)?blog\/./.test(a.pathname) ? 'post' : 'page';
 };
 // a link to a world of the site: which one, or ''
 const worldOf = (a) => {
   if (a.origin !== location.origin) return '';
-  if (a.pathname === '/plain/') return 'plain';
-  if (a.pathname === '/worlds/') return 'all';
-  return /^\/looks\/([\w-]+)\/$/.exec(a.pathname)?.[1] || new URLSearchParams(a.search).get('look') || '';
+  if (a.pathname === '/remix/plain/') return 'plain';
+  if (a.pathname === '/remix/worlds/') return 'all';
+  return /^\/remix\/worlds\/([\w-]+)\/$/.exec(a.pathname)?.[1] || new URLSearchParams(a.search).get('look') || '';
 };
 addEventListener(
   'click',
@@ -57,7 +57,7 @@ addEventListener('pointerup', function touch(e) {
 });
 
 /* ---- how many worlds ---- */
-if (/^\/(looks\/.*)?$/.test(location.pathname) && document.documentElement.dataset.look !== 'plain') {
+if (/^\/remix\/(worlds\/.+)?$/.test(location.pathname) && document.documentElement.dataset.look !== 'plain') {
   let seen = 0;
   try {
     seen = JSON.parse(localStorage.getItem('looks')).seen.length;

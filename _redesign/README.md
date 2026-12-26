@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # Redesigns for pranavgarg.in
 
-112 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. It is live, but not from here: Jekyll skips folders that start with an underscore, so a change in here is only published once you put it in place.
+112 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. They are live at [pranavgarg.in/remix](https://pranavgarg.in/remix/), and the front page and the rest of the site have nothing of them. They aren't published from here: Jekyll skips folders that start with an underscore, so a change in here is only published once you put it in place.
 
 ## Do things with the worlds
 
@@ -37,16 +37,16 @@ What it needs: Python 3, Ruby and Bundler for all of it. For anything that opens
 - **Scripts and styles are made smaller by themselves** when the site is put together: comments and spare spaces go. Line numbers stay, so an error that Analytics reports points at the right line of your file.
 - **To make a good one,** read [MAKING.md](MAKING.md) first. It's short.
 
-While looking around, here or on the live site, add `?look=blink` to the front page to ask for one world. Add `?still` to see a page at rest, with its opening animation finished.
+While looking around, here or on the live site, add `?look=blink` to `/remix/` to ask for one world. Add `?still` to see a page at rest, with its opening animation finished.
 
 ## Change what it says
 
-All the words are in one place, and every world reads them from there. Once the site is in place that is `content/`; until then it is `_redesign/_content/`.
+All the words are in `content/`, and every world reads them from there. The front page has its own words, in `index.html` at the top of the repo.
 
 | What | Where |
 |---|---|
 | Name, bio, job, links, the studio, the wording of shared links | `content/site.yml` |
-| Blog posts | `content/_posts/`, one file each, named `YYYY-MM-DD-title.md` |
+| Blog posts | `content/_posts/`, one file each, named `YYYY-MM-DD-title.md`, with a `title:` and no `layout:` or `permalink:`. It gets its place in the blog, and a second one in the worlds' clothes |
 | Talks | `content/_talks/`, one file each. The newest comes first |
 | Apps | `content/_apps/`, one file each. Every world shows them all, and people move between them |
 | Which app comes first | `studio: featured:` in `site.yml`, the name of its file |
@@ -73,22 +73,22 @@ The big letters of your name are part of each picture, so they don't come from t
 
 Nothing is fixed on the screen. Every world has the same two links in two places: small, at the top of its first screen, where they scroll away with it, and among the links at its end.
 
-- **All worlds** opens `/worlds/`: a picture of each world with a line about it, **Surprise me** for another one, how many you've seen so far, a mark on each of those, and a button that hides them.
-- **Plain page** opens `/plain/`: the whole site on one orange page, with no pictures and nothing moving.
+- **All worlds** opens `/remix/worlds/`: a picture of each world with a line about it, **Surprise me** for another one, how many you've seen so far, a mark on each of those, and a button that hides them.
+- **Plain page** opens `/remix/plain/`: all the words on one orange page, with no pictures and nothing moving.
 
-A choice lasts while someone goes around the site, on the blog too. Opening or reloading the front page gives them a world they haven't seen. Someone who chose the plain page keeps it for the visit.
+A choice lasts while someone goes around under `/remix/`, on the blog there too. Opening or reloading `/remix/` gives them a world they haven't seen. Someone who chose the plain page keeps it for the visit.
 
-The names of the two links are in `content/site.yml` under `ways:`. The picture on `/worlds/` is made from the world's `og.jpg`, and its title and line are the first two lines of its `_data/look.yml`. Where the links stand in a world, and their ink, are the `--exits-…` lines at the end of its `site.css`.
+The names of the two links are in `content/site.yml` under `ways:`. The picture on `/remix/worlds/` is made from the world's `og.jpg`, and its title and line are the first two lines of its `_data/look.yml`. Where the links stand in a world, and their ink, are the `--exits-…` lines at the end of its `site.css`.
 
 ## Being found
 
 When someone searches for your name, this is what the site does about it:
 
-- The front page is one page with one address. Search engines get it with your words on it and are never sent on to a world, and every world names the front page as its original. So the worlds add up to one page instead of competing with each other.
-- Your name comes first in the title, then what you do. Both are in `site.yml` under `search:`, with the description under `summary:`.
-- Each page carries data that says who you are, what you do, that you founded the studio, which GitHub, LinkedIn and X accounts are yours, and that you wrote each post.
+- `/remix/` is one page with one address. Search engines get it with your words on it and are never sent on to a world, and every world names `/remix/` as its original. So the worlds add up to one page instead of competing with each other. A post in the worlds' clothes names the ordinary post as its original.
+- On `/remix/` your name comes first in the title, then what you do. Both are in `site.yml` under `search:`, with the description under `summary:`. The front page has its own in `index.html`.
+- `/remix/` and the worlds carry data that says who you are, what you do, that you founded the studio, and which GitHub, LinkedIn and X accounts are yours.
 - Old addresses pass their credit on to the new ones. The sitemap lists only pages whose home is here, so not the app pages that now live at damagedcronjob.com.
-- `/about/` answers the questions people type or ask an assistant, such as “Who is Pranav Garg?”, each in a sentence or two that makes sense by itself. The answers are in `site.yml` under `about:`. Keep them short and true, and change them when your job changes.
+- `/remix/about/` answers the questions people type or ask an assistant, such as “Who is Pranav Garg?”, each in a sentence or two that makes sense by itself. The answers are in `site.yml` under `about:`. Keep them short and true, and change them when your job changes.
 - ChatGPT, Claude, Perplexity and the others get the plain words too when they open your site for someone, not a world. `robots.txt` names them and lets them in.
 - `llms.txt` is a short list of your pages for AI tools, and `llms-full.txt` has the text of every post. Both follow `content/`. Google says it doesn't use such files; they cost nothing, and some assistants read them.
 
@@ -104,7 +104,7 @@ Nobody can promise first place. Other people have your name, and Google decides.
 
 ## What Google Analytics gets
 
-The site keeps using the property you have. Each visit counts once, under the world that visitor got.
+The site keeps using the property you have. Each visit to `/remix/` counts once, under the world that visitor got. The front page and the ordinary blog only count their visits.
 
 | In Analytics | What it is |
 |---|---|
@@ -124,20 +124,20 @@ Nothing anyone types is sent. To rest a world that runs badly: `worlds rest <nam
 
     _redesign/_tools/worlds put
 
-This puts the whole thing in your working copy: `content/`, `looks/`, and new copies of the front page, the blog, the post layout and the 404 page. It doesn't commit or push. Look at `git status`, and commit when you're happy. The site goes live when that reaches `master`. The script won't run if you have other uncommitted changes, so undoing it is simple, and it prints how.
+This puts the worlds in your working copy: `remix/`, `_includes/remix/`, the layout for posts in their clothes, `llms.txt`, `llms-full.txt` and `robots.txt`. It changes nothing in the front page, the blog, the posts or any other page. It doesn't commit or push. Look at `git status`, and commit when you're happy. The site goes live when that reaches `master`. The script won't run if you have other uncommitted changes, so undoing it is simple, and it prints how.
 
-Your posts move from `_posts/` to `content/_posts/` and keep their addresses. The app pages, the studio pages and the résumé stay as they are.
+If you change a world in `_redesign/`, run it again. It never overwrites `content/`.
 
-If you change a world in `_redesign/` afterwards, run it again. It never overwrites `content/`.
+The worlds were the front page for one evening, on 26 December 2026, with addresses like `/looks/blink/`. Those pages still exist and send people on: `looks/`, `worlds/`, `plain/` and `about/` at the top of the repo hold nothing else. To make the worlds the front page again, look at commit 9a62cb4a.
 
 ## How a visit works
 
-- The front page picks a world the visitor hasn't seen each time they come to it from outside, reload it or type the address. When they have seen them all, the ones from longest ago come round again. The address stays `pranavgarg.in`.
-- Links inside the site, and the back button, keep the world they're in.
-- The blog, the posts and the 404 page wear the world of the visit, and reloading them doesn't change it. A visit ends when half an hour has passed without a page.
+- `/remix/` picks a world the visitor hasn't seen each time they come to it from outside, reload it or type the address. When they have seen them all, the ones from longest ago come round again. The address stays `pranavgarg.in/remix/`.
+- Links inside `/remix/`, and the back button, keep the world they're in.
+- The blog under `/remix/blog/`, the posts there and the 404 page for `/remix/` wear the world of the visit, and reloading them doesn't change it. A visit ends when half an hour has passed without a page.
 - What someone has seen is kept in their own browser and nowhere else.
-- Each world also has its own address, such as `pranavgarg.in/looks/blink/`, for sharing that one.
-- Search engines, link previews and people without JavaScript get a plain front page with all the same words.
+- Each world also has its own address, such as `pranavgarg.in/remix/worlds/blink/`, for sharing that one.
+- Search engines, link previews and people without JavaScript get a plain page at `/remix/` with all the same words.
 
 ## What a world is made of
 
@@ -149,7 +149,7 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | `_kit/` | Tools for drawing: Botch and Fetch, shapes, light, letters. A world asks for it with `kit: true` |
 | `yarn/` and the others | One world each: `index.html`, its scene in `assets/site/`, its typeface in `assets/site/type/`, its tune in `tune.js` |
 
-`_data/look.yml` in each world says who it is: its title and line for `/worlds/`, the colour of the browser's bar, the picture's description, which word pair it builds, how its apps change (`apps:`), what plays its music (`music:`) and which typeface loads first (`type:`). `name_first: true` shows the name in the world's own typeface until its scene has loaded; its ink, size and place are the `--first-…` lines in `site.css`.
+`_data/look.yml` in each world says who it is: its title and line for `/remix/worlds/`, the colour of the browser's bar, the picture's description, which word pair it builds, how its apps change (`apps:`), what plays its music (`music:`) and which typeface loads first (`type:`). `name_first: true` shows the name in the world's own typeface until its scene has loaded; its ink, size and place are the `--first-…` lines in `site.css`.
 
 - **Rest a world:** `worlds rest <name>`. Its own address keeps working.
 - **Remove one for good:** delete its folder here and run `worlds put` again.

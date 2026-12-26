@@ -58,7 +58,7 @@ const rounds = {
   },
   // the page as plain words: no script, no 3D, or somebody who asked for less movement
   async plain({ name, fault, b, desk }, what, how) {
-    await visit(b, `${now}/looks/${name}/`, how, fault, async (page) => {
+    await visit(b, `${now}/remix/worlds/${name}/`, how, fault, async (page) => {
       await page.waitForTimeout(1500);
       await screens(page, async (i) => {
         for (const [kind, line] of await read(page, { desk, passing: i > 0 || 'foot' }))
@@ -89,7 +89,7 @@ const rounds = {
     });
   },
   async keyboard({ name, fault, b }) {
-    await visit(b, `${now}/looks/${name}/`, {}, fault, async (page) => {
+    await visit(b, `${now}/remix/worlds/${name}/`, {}, fault, async (page) => {
       await page
         .waitForFunction(() => document.documentElement.className.match(/\b(lit|ready|flat|still)\b/), null, {
           timeout: 60000,
@@ -117,9 +117,9 @@ const rounds = {
   // the blog, a post and the page for a wrong address, in this world's clothes
   async inside({ name, fault, b, desk }, size) {
     for (const [what, path] of [
-      ['blog', '/blog/'],
+      ['blog', '/remix/blog/'],
       ['post', job.post],
-      ['wrong address', '/404.html'],
+      ['wrong address', '/remix/404.html'],
     ]) {
       const quiet = (kind, line) =>
         what !== 'post' || !/other sites|console|missing file/.test(kind)
@@ -142,7 +142,7 @@ const rounds = {
 // the pages that belong to no world
 async function shared(b, desk) {
   const start = Date.now();
-  for (const [path, size] of ['/plain/', '/worlds/', '/about/'].flatMap((p) => [
+  for (const [path, size] of ['/remix/plain/', '/remix/worlds/', '/remix/about/'].flatMap((p) => [
     [p, 'desktop'],
     [p, 'phone'],
   ])) {

@@ -82,7 +82,7 @@ export class Hand {
     const have = seen();
     title.textContent = t || name;
     says.textContent = s || '';
-    go.href = `/?look=${name}`;
+    go.href = `/remix/?look=${name}`;
     been.textContent = all
       ? `${have.has(name) ? 'You’ve been to this one. ' : ''}You’ve seen ${Math.min(all, [...have].filter((n) => this.worlds.some((o) => o.name === n)).length)} of ${all}.`
       : '';

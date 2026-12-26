@@ -29,16 +29,16 @@ def scan(who, t):
         at = [k.start() for k in FACT.finditer(t) if k.group(0).lower() == m and letters(t[max(0, k.start() - 24):k.end() + 24]) not in posts]
         if not at: continue
         i = at[0]; bad += 1; print(f'  ✗ {who}: still says “{" ".join(t[max(0, i - 30):i + 50].split())}”')
-looks = sorted(d for d in os.listdir(O + '/looks') if os.path.exists(f'{O}/looks/{d}/index.html'))
+looks = sorted(d for d in os.listdir(O + '/remix/worlds') if os.path.exists(f'{O}/remix/worlds/{d}/index.html'))
 for n in looks:
-    s = open(f'{O}/looks/{n}/index.html', encoding='utf-8').read(); scan(n, clean(s) + ' '.join(re.findall(r'(?:alt|aria-label|content|data-[\w-]+)="([^"]*)"', re.sub(r'content="[^"]*https?:[^"]*"', '', s))))
+    s = open(f'{O}/remix/worlds/{n}/index.html', encoding='utf-8').read(); scan(n, clean(s) + ' '.join(re.findall(r'(?:alt|aria-label|content|data-[\w-]+)="([^"]*)"', re.sub(r'content="[^"]*https?:[^"]*"', '', s))))
     for f in facts:
         if len(f) > 14 and f in html.unescape(s): bad += 1; print(f'  ✗ {n}: still says “{f[:70]}”')
     if 'Zebra umbrella' not in s: nop.append(n)
     if 'Quokka lantern' not in s: not_.append(n)
-    for d, _, fs in os.walk(f'{O}/looks/{n}'):
+    for d, _, fs in os.walk(f'{O}/remix/worlds/{n}'):
         for f in fs:
             if f.endswith('.js') and 'three' not in f: t = open(os.path.join(d, f), encoding='utf-8', errors='ignore').read(); t = re.sub(r'(^|[\s;{}(])//[^\n]*', r'\1', re.sub(r'/\*.*?\*/', '', t, flags=re.S)); scan(f'{n}/{f}', re.sub(r'https?://[^\s"\'`]+', '', t))
-for f in ('index.html', 'blog/index.html', '404.html'): scan(f, clean(open(f'{O}/{f}', encoding='utf-8').read()))
+for f in ('remix/index.html', 'remix/blog/index.html', 'remix/404.html'): scan(f, clean(open(f'{O}/{f}', encoding='utf-8').read()))
 print(f'{len(looks)} designs, with every line of content/ changed: ' + ('all of them changed with it' if not bad else f'{bad} things did not')); print('new post on the front page: ' + ('every design' if not nop else 'all but ' + ', '.join(nop))); print('new talk on the front page: ' + ('every design' if not not_ else 'all but ' + ', '.join(not_)))
 shutil.rmtree(A, ignore_errors=True)

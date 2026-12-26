@@ -22,7 +22,7 @@ social:
     url: https://in.linkedin.com/in/pranavgarg1997
   - title: github
     url: https://github.com/pgtgrly
-# Blog posts: drop a file in _posts/ named YYYY-MM-DD-title.md and it appears at /blog/YYYY/MM/DD/title/ with the post layout.
+# Blog posts: drop a file in content/_posts/ named YYYY-MM-DD-title.md and it appears at /blog/YYYY/MM/DD/title/ with the post layout.
 defaults:
   - scope:
       path: ""
@@ -30,6 +30,14 @@ defaults:
     values:
       layout: post
       permalink: /blog/:year/:month/:day/:title/
+  # The same posts in the clothes of the worlds. Each names the ordinary post as its original, so the map leaves these out.
+  - scope: { path: "", type: remix_posts }
+    values: { layout: remix-post, permalink: "/remix/blog/:year/:month/:day/:title/", sitemap: false }
+  # Written after midnight in India, so its address keeps the day it always had.
+  - scope: { path: "_posts/2018-06-14-ruby-api-for-gr-framework.html", type: posts }
+    values: { permalink: /blog/2018/06/14/ruby-api-for-gr-framework/ }
+  - scope: { path: "_remix_posts/2018-06-14-ruby-api-for-gr-framework.html", type: remix_posts }
+    values: { permalink: /remix/blog/2018/06/14/ruby-api-for-gr-framework/ }
   # These three have their home at damagedcronjob.com now and say so in their pages, so the map for search engines leaves them out.
   - scope: { path: "magnetmob" }
     values: { sitemap: false }
@@ -67,3 +75,4 @@ data_dir: content
 collections:
   talks: { output: false }
   apps: { output: false }
+  remix_posts: { output: true } # content/_remix_posts is a link to content/_posts

@@ -1,6 +1,6 @@
 #!/bin/bash
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-# Put the whole thing in place in your working copy: content/, looks/, and the pages that use them. It neither commits nor pushes.
+# Put the worlds in place in your working copy: remix/ and the pieces its pages use. It neither commits nor pushes, and leaves the front page and the blog alone.
 # Run it again after changing a design in _redesign/. Words are never overwritten: once content/ exists, it is yours.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd); cd "$root"

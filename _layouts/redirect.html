@@ -8,7 +8,8 @@ layout: null
 <meta charset="utf-8">
 <title>Moved</title>
 <link rel="canonical" href="{{ site.url }}{{ page.redirect_to }}">
-<meta http-equiv="refresh" content="0; url={{ page.redirect_to }}">
+{% if page.keep_query %}<script>location.replace({{ page.redirect_to | jsonify }} + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url={{ page.redirect_to }}"></noscript>{% else %}<meta http-equiv="refresh" content="0; url={{ page.redirect_to }}">{% endif %}
 </head>
 <body>
 <p>This page has moved to <a href="{{ page.redirect_to }}">{{ site.url }}{{ page.redirect_to }}</a>.</p>

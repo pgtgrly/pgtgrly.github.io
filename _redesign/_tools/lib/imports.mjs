@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { SourceTextModule } from 'node:vm';
 
-const [site, folder = 'looks'] = process.argv.slice(2);
+const [site, folder = 'remix'] = process.argv.slice(2);
 const faults = new Set();
 let made = new Map();
 

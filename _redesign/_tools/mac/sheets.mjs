@@ -95,7 +95,7 @@ async function pace(name, size) {
   const phone = SIZES[size].phone;
   await visit(
     b,
-    `${job.url}/?look=${name}`,
+    `${job.url}/remix/?look=${name}`,
     { size, dense: phone ? 3 : 2 },
     (kind, what) => console.log(`✗ ${name}, pace ${size}: ${kind}: ${what}`),
     async (page) => {
@@ -171,7 +171,7 @@ async function world(name, how = job.how, sites = job.sites) {
       const seen = new Set(),
         tell = (what) =>
           seen.has(what) || (seen.add(what), console.log(`✗ ${name}, ${size}, ${says}: ${what}`));
-      const at = how === 'held' ? held(url, name, 0, 60) : `${url}/?look=${name}`;
+      const at = how === 'held' ? held(url, name, 0, 60) : `${url}/remix/?look=${name}`;
       const all = await visit(
         b,
         at,

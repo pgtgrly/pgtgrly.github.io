@@ -1,0 +1,33 @@
+---
+layout: null
+---
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}
+</head>
+<body class="inner post">
+<a class="skip" href="#text">Skip to the post</a>
+<script>putLook(0)</script>
+<header class="mast">
+  {% include remix/inner-nav.html %}
+  <div class="mast-in">
+    <h1 data-title>{{ page.title }}</h1>
+    <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>, by {{ site.data.site.name }}{% if page.tags.size > 0 %}. {{ page.tags | join: ", " }}.{% endif %}{% if page.origin_name %} First published on my old blog, {{ page.origin_name }}.{% endif %}</p>
+  </div>
+</header>
+<main class="sheet" id="text">
+  <article class="prose">
+{% capture at_me %} at {{ site.email }}{% endcapture %}{{ content | replace: at_me, "" | replace: site.email, "" }}
+  </article>
+  <footer class="foot">
+    {% if page.previous %}<a href="{{ page.previous.url }}">Older: {{ page.previous.title }}</a>{% endif %}
+    {% if page.next %}<a href="{{ page.next.url }}">Newer: {{ page.next.title }}</a>{% endif %}
+    <a href="/remix/blog/">All posts</a>
+    {% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
+  </footer>
+</main>
+<script>putLook(1)</script>
+</body>
+</html>

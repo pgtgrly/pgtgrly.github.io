@@ -72,7 +72,7 @@ class Handler(serve.Handler):
         path = self.path.split("?")[0]
         if path in ("/tour", "/_tour/start"):
             name = self.tour.start()
-            return self.go(f"/looks/{name}/?tour=1" if name else "/_tour/end")
+            return self.go(f"/remix/worlds/{name}/?tour=1" if name else "/_tour/end")
         if path == "/_tour/end":
             return self.answer(200, NOTE.format("That was the last one. The numbers are on the computer.").encode(), kind="text/html")
         if path == "/_tour/alive":

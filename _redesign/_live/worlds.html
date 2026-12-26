@@ -4,23 +4,23 @@ title: All worlds
 description: "The same website in many different worlds. Pick one, or take the plain page."
 plain: page
 ---
-{%- include content.html -%}
+{%- include remix/content.html -%}
 {%- assign t = site.data.site -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
-{% include site-head.html %}
+{% include remix/site-head.html %}
 </head>
 <body class="plain worlds">
 <main>
-  <p class="out"><a href="/">{{ t.name }}</a></p>
+  <p class="out"><a href="/remix/">{{ t.name }}</a></p>
   <h1>All {{ site.data.looks.size }} worlds</h1>
-  <p class="lede">The words are the same in all of them. The front page gives you a different one each time you open or reload it, or you can pick one here.</p>
-  <p class="out"><a class="go" href="/?look=another" data-another>Surprise me</a> <a class="go" href="/plain/">Plain page</a></p>
+  <p class="lede">The words are the same in all of them. <a href="/remix/">pranavgarg.in/remix</a> gives you a different one each time you open or reload it, or you can pick one here.</p>
+  <p class="out"><a class="go" href="/remix/?look=another" data-another>Surprise me</a> <a class="go" href="/remix/plain/">Plain page</a></p>
   <div class="so-far" hidden><p><b></b> Only this browser remembers.</p><div class="dots" aria-hidden="true"></div><button type="button" aria-pressed="false">Hide the ones I’ve seen</button></div>
-  <ul class="all">{% for n in site.data.looks %}{% capture at %}/looks/{{ n }}/{% endcapture %}{% assign p = site.pages | where: "url", at | first %}
-    <li data-name="{{ n }}"><a href="{{ at }}"><img src="/looks/{{ n }}/small.jpg" alt="" width="480" height="252" loading="{% if forloop.index > 6 %}lazy{% else %}eager{% endif %}" decoding="async"><b>{{ p.look.title | default: n }} <small hidden>Seen</small></b></a>{% if p.look.says %}<p>{{ p.look.says }}</p>{% endif %}</li>{% endfor %}
+  <ul class="all">{% for n in site.data.looks %}{% capture at %}/remix/worlds/{{ n }}/{% endcapture %}{% assign p = site.pages | where: "url", at | first %}
+    <li data-name="{{ n }}"><a href="{{ at }}"><img src="/remix/worlds/{{ n }}/small.jpg" alt="" width="480" height="252" loading="{% if forloop.index > 6 %}lazy{% else %}eager{% endif %}" decoding="async"><b>{{ p.look.title | default: n }} <small hidden>Seen</small></b></a>{% if p.look.says %}<p>{{ p.look.says }}</p>{% endif %}</li>{% endfor %}
   </ul>
 </main>
 <script>
@@ -31,7 +31,7 @@ plain: page
   function mark(place, name) {
     if (!name === !place.firstChild) return;
     if (!name) return place.removeChild(place.firstChild);
-    var icon = place.appendChild(new Image()); icon.alt = ''; icon.src = '/looks/' + name + '/icon.svg';
+    var icon = place.appendChild(new Image()); icon.alt = ''; icon.src = '/remix/worlds/' + name + '/icon.svg';
   }
   function look() {
     var seen = [], n;

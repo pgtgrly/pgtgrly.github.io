@@ -5,7 +5,7 @@
   const GOING = 1200, // ms on the way to a stop
     STAYING = 2600, // ms at it
     LONGEST = 30000; // ms to wait for a first picture
-  const name = location.pathname.split('/')[2];
+  const name = location.pathname.split('/')[3];
   const wait = (ms) => new Promise((go) => setTimeout(go, ms));
 
   /* ---- count triangles as they are drawn ---- */
@@ -104,7 +104,7 @@
 
   const send = async (what) =>
     (await fetch('/_tour/done', { method: 'POST', body: JSON.stringify({ name, ...what }) })).json();
-  const go = ({ next }) => location.replace(next ? `/looks/${next}/?tour=1` : '/_tour/end');
+  const go = ({ next }) => location.replace(next ? `/remix/worlds/${next}/?tour=1` : '/_tour/end');
 
   async function tour() {
     const stops = [];

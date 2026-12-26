@@ -2,7 +2,7 @@
 layout: null
 sitemap: false
 ---
-{%- include content.html -%}{%- include game.html -%}{%- assign t = site.data.site -%}
+{%- include remix/content.html -%}{%- include remix/game.html -%}{%- assign t = site.data.site -%}
 {%- capture gap2 %}
 
 {% endcapture %}{% capture gap3 %}

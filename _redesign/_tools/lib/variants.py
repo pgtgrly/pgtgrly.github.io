@@ -91,7 +91,7 @@ def many(folder):
     for f in os.listdir(f"{folder}/_apps"):  # an app's file name is on the page as well
         os.replace(f"{folder}/_apps/{f}", f"{folder}/_apps/{turned(f[:-3])}.md")
     for i, title in enumerate(TITLES):
-        repo.write(f"{folder}/_posts/2025-12-{i + 1:02}-more-{i}.md", f"---\nlayout: post\ntitle: \"{title}\"\n---\nA few lines.\n")
+        repo.write(f"{folder}/_posts/2025-12-{i + 1:02}-more-{i}.md", f"---\ntitle: \"{title}\"\n---\nA few lines.\n")
     for day in range(10, 13):
         repo.write(f"{folder}/_talks/more-{day}.md", TALK.format(title=LONG if day == 11 else f"Quokka lantern {day}", day=day))
     app(folder, "moss", "Moss Telephone", "2027-01-03", "Keep {now} or hold on for {later}?", PAIR)
