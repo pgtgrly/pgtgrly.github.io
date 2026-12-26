@@ -96,7 +96,8 @@ def letters(name):
     if not pairs:
         return []
     mine = pairs[int(repo.look(name).get("pair", 0)) % len(pairs)]
-    typed = "|".join(rf"""(?<=['"`>]){w}(?=['"`<])|{', *'.join(f"['\"]{c}['\"]" for c in w)}""" for w in {*mine, *pairs[0]})
+    listed = lambda w: ", *".join("['\"]" + c + "['\"]" for c in w)  # the two words side by side in a list
+    typed = "|".join(rf"""(?<=['"`>]){w}(?=['"`<])|{listed(w)}""" for w in {*mine, *pairs[0]})
     out = []
     top = f"{repo.SRC}/{name}"
     for f in repo.files(top):
