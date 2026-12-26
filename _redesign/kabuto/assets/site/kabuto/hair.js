@@ -1,7 +1,7 @@
 // Hair: every strand is a thin ribbon along a curve through three points, always turned to face the eye.
 import * as T from '../kit/three.min.js';
 import { LIGHT } from './light.js';
-import { instanced } from './many.js';
+import { crowd } from './many.js';
 
 const VERTEX = /* glsl */ `
 attribute vec3 aA, aB, aC;
@@ -40,6 +40,9 @@ void main() {
   gl_FragColor = vec4(c + dye * uDawn * .5, 1.);
 }`;
 
+const strand = (steps) => new T.PlaneGeometry(1, 1, 1, steps);
+const SHAPES = { usual: strand(10), plain: strand(5), dark: strand(3) };
+
 export class Hair {
   constructor(flame, { wide = 0.3 } = {}) {
     this.list = [];
@@ -49,8 +52,8 @@ export class Hair {
     this.list.push([...a, ...b, ...c, ...dye, seed]);
   }
   mesh() {
-    const g = instanced(
-      new T.PlaneGeometry(1, 1, 1, 10),
+    return crowd(
+      SHAPES,
       [
         ['aA', 3],
         ['aB', 3],
@@ -58,9 +61,6 @@ export class Hair {
         ['aDye', 4],
       ],
       this.list,
-    );
-    const m = new T.Mesh(
-      g,
       new T.ShaderMaterial({
         vertexShader: VERTEX,
         fragmentShader: FRAGMENT,
@@ -68,7 +68,5 @@ export class Hair {
         side: T.DoubleSide,
       }),
     );
-    m.frustumCulled = false;
-    return m;
   }
 }

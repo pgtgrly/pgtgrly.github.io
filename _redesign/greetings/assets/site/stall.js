@@ -5,7 +5,7 @@ import { clamp, mix, rng, smooth, TAU } from './kit/shape.js';
 import { Many, ball, mesh } from './kit/geo.js';
 import { mixed, read, tiles } from './words.js';
 import { INK, gouache } from './paint.js';
-import { whole } from './detail.js';
+import { whole } from './kit/detail.js';
 import { dab } from './town/build.js';
 import { LID, LONG, MACHINE, MOUTH, TILE, TOP, bomb, flake, lid, stand, tile } from './town/stand.js';
 

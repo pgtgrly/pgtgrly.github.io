@@ -1,6 +1,7 @@
 // A table top of black lacquer, polished until it is a mirror: the scene is drawn once more, from below, and laid on it.
 import * as T from '../kit/three.min.js';
-import { at, box, join } from '../kit/geo.js';
+import { whole } from '../kit/detail.js';
+import { at, box } from '../kit/geo.js';
 import { LIGHT } from './light.js';
 import { lacquered, matter } from './matter.js';
 
@@ -50,14 +51,14 @@ void main() {
     top.rotation.x = -Math.PI / 2;
     top.position.set(x, y, z);
     const slab = new T.Mesh(
-      join([lacquered(at(box(wide, thick, deep, 3), x, y - thick / 2 - 0.4, z))]),
+      whole([lacquered(at(box(wide, thick, deep, 3), x, y - thick / 2 - 0.4, z))]),
       matter(flame),
     );
     this.group = new T.Group();
     this.group.add(top, slab);
   }
-  // draw what the table sees. Call before the picture itself
-  draw(renderer, scene, cam, w, h) {
+  // draw what the table sees. Call before the picture itself. dress: as in light.js
+  draw(renderer, scene, cam, w, h, dress) {
     const m = this.cam,
       W = Math.max(4, Math.round(w * HALF)),
       H = Math.max(4, Math.round(h * HALF));
@@ -72,6 +73,7 @@ void main() {
     m.updateMatrixWorld();
     this.uniforms.uMirror.value.multiplyMatrices(m.projectionMatrix, m.matrixWorldInverse);
     this.group.visible = false;
+    dress(m, H);
     renderer.setRenderTarget(this.target);
     renderer.clear();
     renderer.render(scene, m);

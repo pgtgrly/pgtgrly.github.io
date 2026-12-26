@@ -4,7 +4,7 @@ import * as T from '../kit/three.min.js';
 import { rng } from '../kit/shape.js';
 import { GILT, LACQUER } from './finish.js';
 import { LIGHT } from './light.js';
-import { instanced } from './many.js';
+import { crowd } from './many.js';
 
 export const SCALE = {
   pitch: 6.2, // from one rib to the next
@@ -64,22 +64,27 @@ void main() {
   gl_FragColor = vec4(c * mix(.04, 1., hole), 1.);
 }`;
 
+const even = (n) => Array.from({ length: n + 1 }, (_, i) => i / n);
 // rows of points down one scale: close together at the head, far apart under the silk. -1 is the cut edge on top
-const FINE = { down: [-1, 0, 0.5, 1.1, 2, 4, 7, 12, 20, SCALE.long], across: 7 };
-const PLAIN = { down: [-1, 0, 1.2, 4, 10, SCALE.long], across: 4 };
-function scale({ down, across }) {
+const SHAPES = {
+  fine: scale([-1, 0, 0.5, 1.1, 2, 4, 7, 12, 20, SCALE.long], even(7)),
+  usual: scale([-1, 0, 1.2, 4, 10, SCALE.long], even(4)),
+  plain: scale([-1, 0, 1.6, 9, SCALE.long], [0, 0.22, 0.8, 1]),
+  dark: scale([0, 1.6, SCALE.long], [0, 0.22, 0.8, 1]),
+};
+function scale(down, across) {
   const g = new T.BufferGeometry(),
     pos = [],
     uv = [],
     idx = [];
   down.forEach((s, j) => {
-    for (let i = 0; i <= across; i++) {
+    across.forEach((u, i) => {
       pos.push(0, 0, s);
-      uv.push(i / across, j);
-      const a = j * (across + 1) + i,
-        b = a + across + 1;
-      if (i < across && j < down.length - 1) idx.push(a, b, a + 1, a + 1, b, b + 1);
-    }
+      uv.push(u, j);
+      const a = j * across.length + i,
+        b = a + across.length;
+      if (i < across.length - 1 && j < down.length - 1) idx.push(a, b, a + 1, a + 1, b, b + 1);
+    });
   });
   g.setIndex(idx);
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
@@ -98,8 +103,8 @@ export class Scales {
     this.list.push([...at, ...side, ...out, this.any() * 0.99 + (lowest ? 2 : 0)]);
   }
   mesh() {
-    const g = instanced(
-      scale(this.fine ? FINE : PLAIN),
+    return crowd(
+      { ...SHAPES, fine: this.fine ? SHAPES.fine : SHAPES.usual },
       [
         ['aAt', 3],
         ['aSide', 3],
@@ -107,9 +112,6 @@ export class Scales {
         ['aSeed', 1],
       ],
       this.list,
-    );
-    const m = new T.Mesh(
-      g,
       new T.ShaderMaterial({
         vertexShader: VERTEX,
         fragmentShader: FRAGMENT,
@@ -117,7 +119,5 @@ export class Scales {
         side: T.DoubleSide,
       }),
     );
-    m.frustumCulled = false;
-    return m;
   }
 }

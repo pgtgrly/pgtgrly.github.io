@@ -1,7 +1,8 @@
 // The whole suit, sitting on the chest it is kept in: the lacing, the mask and one of the helmets, put together at last.
 // The head hangs until somebody comes, and then it lifts.
 import * as T from '../kit/three.min.js';
-import { at, ball, box, can, geo, join, pipe, ring, V } from '../kit/geo.js';
+import { whole } from '../kit/detail.js';
+import { at, ball, box, can, geo, pipe, ring, V } from '../kit/geo.js';
 import { mix, rng } from '../kit/shape.js';
 import { CRESTS } from './crests.js';
 import { helmet } from './helmet.js';
@@ -360,6 +361,6 @@ export async function suit(flame, x) {
   neck.position.set(0, 372, -10);
   head.position.set(0, 158, 66);
   neck.add(head);
-  group.add(...laced(flame), new T.Mesh(join(solid()), stuff), neck);
+  group.add(...laced(flame), new T.Mesh(whole(solid()), stuff), neck);
   return { group, neck, open: face.open };
 }

@@ -3,7 +3,7 @@
 import * as T from '../kit/three.min.js';
 import { TAU, rng } from '../kit/shape.js';
 import { at, ball, geo, pipe, turn, can, V, mesh } from '../kit/geo.js';
-import { whole } from '../detail.js';
+import { whole } from '../kit/detail.js';
 import { INK, gouache } from '../paint.js';
 import { dab } from './build.js';
 

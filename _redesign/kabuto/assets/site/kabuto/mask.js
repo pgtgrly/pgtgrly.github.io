@@ -1,6 +1,7 @@
 // A mask, put together: the raised iron and its lacquer, the red lining behind it, gold teeth, horsehair, and the pegs the cords tie to.
 // The jaw is part of the same sheet of iron; it can drop a little, which the masks do when somebody comes near.
 import * as T from '../kit/three.min.js';
+import { whole } from '../kit/detail.js';
 import { at, box, join, pipe, V } from '../kit/geo.js';
 import { rng } from '../kit/shape.js';
 import { LIGHT } from './light.js';
@@ -95,6 +96,7 @@ const COATS = {
 const GOLD_LEAF = new T.Vector3(1, 0.68, 0.27);
 const HAIR = { white: [0.36, 0.31, 0.25], black: [0.02, 0.015, 0.012], brown: [0.12, 0.05, 0.02] };
 const TEETH = 12;
+const CLOSE = 1.15; // from so many dots to a mm on, somebody sees the corners of the plain net
 
 // one row of teeth along the lips, up or down. `gaps` are the ones that have gone
 function teeth({ y, half, gape, droop }, face, up, gaps) {
@@ -204,7 +206,7 @@ export async function mask(
 ) {
   const group = new T.Group(),
     jaw = new T.Group(),
-    { front, inside, shape, detail, find } = await form(temper),
+    { front, plain, inside, shape, detail, find } = await form(temper),
     k = COATS[coat],
     any = rng(seed);
   const { mouth, plan } = tempers[temper],
@@ -223,7 +225,14 @@ export async function mask(
     uMouth: { value: new T.Vector4(m.y, m.half, m.gape, m.droop) },
     uJaw,
   };
-  group.add(new T.Mesh(front, iron(uniforms, 0)), new T.Mesh(inside, iron(uniforms, 2.6)), jaw);
+  const face = new T.Mesh(front, iron(uniforms, 0));
+  // all that is hammered into it is in the two maps, so the net under them may be coarse, except close by
+  face.fit = (eye, dots, dark) => {
+    const e = face.matrixWorld.elements,
+      far = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z);
+    face.geometry = dark || dots(far) < CLOSE ? plain : front;
+  };
+  group.add(face, new T.Mesh(inside, iron(uniforms, 2.6)), jaw);
   if (mouth && gaps !== true) {
     const line = (x) => 4 - (x / m.half) ** 2 * 13,
       leaf = gold(flame, GOLD_LEAF);
@@ -251,7 +260,7 @@ export async function mask(
             .add(V(x * s, y, 0));
       return pipe([p.at, out(9, 0, 0), out(11, 1.5, -2), out(11, 2.5, -11)], 1.7, 10, 24);
     });
-    group.add(new T.Mesh(join(made), gold(flame, new T.Vector3(0.2, 0.12, 0.08))));
+    group.add(new T.Mesh(whole(made), gold(flame, new T.Vector3(0.2, 0.12, 0.08))));
   }
   for (const [name, o] of Object.entries(hair)) {
     const h = new Hair(flame),

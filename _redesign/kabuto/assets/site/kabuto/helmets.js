@@ -1,6 +1,7 @@
 // The stop with the posts: a helmet for each one, on a black table that has been polished until it is a mirror.
 import * as T from '../kit/three.min.js';
-import { join, V } from '../kit/geo.js';
+import { whole } from '../kit/detail.js';
+import { V } from '../kit/geo.js';
 import { CRESTS } from './crests.js';
 import { helmet, stand } from './helmet.js';
 import { matter, TONE } from './matter.js';
@@ -35,7 +36,7 @@ export function helmets(flame, x, many, total = many) {
       crest = new T.Group();
     const hat = helmet(flame, { tone: BOWLS[k], dye: (d) => (d > 0.7 && k !== 4 ? WHITE : dye) });
     crest.position.set(0, 70, 60);
-    const made = new T.Mesh(join(CRESTS[k]()), stuff);
+    const made = new T.Mesh(whole(CRESTS[k]()), stuff);
     made.position.copy(crest.position).negate();
     crest.add(made);
     hat.add(crest);

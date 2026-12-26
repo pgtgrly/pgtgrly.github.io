@@ -3,7 +3,7 @@
 import * as T from '../kit/three.min.js';
 import { TAU, rng } from '../kit/shape.js';
 import { at, box, can, join } from '../kit/geo.js';
-import { whole } from '../detail.js';
+import { whole } from '../kit/detail.js';
 import { bomb as kitBomb } from '../kit/studio.js';
 import { INK } from '../paint.js';
 import { word } from '../alphabet.js';

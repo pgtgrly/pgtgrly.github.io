@@ -36,12 +36,12 @@ const map = (data) => {
 };
 
 const forms = new Map();
-// form(name) -> { front, inside, shape, detail, find(x, y) }. The same mask is only ever made once
+// form(name) -> { front, plain, inside, shape, detail, find(x, y) }. The same mask is only ever made once
 export function form(name) {
   if (!forms.has(name)) forms.set(name, ask(name).then(build));
   return forms.get(name);
 }
-function build({ pos, nor, uv, idx, lining, shape, detail, points: P, outs: N }) {
+function build({ pos, nor, uv, idx, plain, lining, shape, detail, points: P, outs: N }) {
   const parts = Object.entries({ position: [pos, 3], normal: [nor, 3], uv: [uv, 2] }).map(
     ([name, [a, size]]) => [name, new T.BufferAttribute(a, size)],
   );
@@ -64,5 +64,12 @@ function build({ pos, nor, uv, idx, lining, shape, detail, points: P, outs: N })
       out: new T.Vector3(N[at * 3] * s, N[at * 3 + 1], N[at * 3 + 2]),
     };
   };
-  return { front: mesh(idx), inside: mesh(lining), shape: map(shape), detail: map(detail), find };
+  return {
+    front: mesh(idx),
+    plain: mesh(plain),
+    inside: mesh(lining),
+    shape: map(shape),
+    detail: map(detail),
+    find,
+  };
 }

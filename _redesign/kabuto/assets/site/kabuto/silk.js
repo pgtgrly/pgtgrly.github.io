@@ -3,7 +3,7 @@
 import * as T from '../kit/three.min.js';
 import { rng } from '../kit/shape.js';
 import { LIGHT } from './light.js';
-import { instanced } from './many.js';
+import { crowd, net } from './many.js';
 
 const VERTEX = /* glsl */ `
 attribute vec3 aFrom, aTo, aOut;
@@ -97,6 +97,12 @@ const LAYOUT = [
   ['aWhen', 4],
 ];
 
+// far away, and for the shadow: a cord only bends where it comes out of a hole and goes into the next
+const SHAPES = {
+  plain: net([0, 0.5, 1], [0, 0.13, 0.32, 0.68, 0.87, 1]),
+  dark: net([0, 0.5, 1], [0, 0.2, 0.8, 1]),
+};
+
 export class Cords {
   // detail: how finely each piece is cut, across and along. Small or distant lacing needs far less
   constructor(flame, { detail = [5, 9], seed = 11 } = {}) {
@@ -128,9 +134,11 @@ export class Cords {
     this.list.push([...from, ...to, ...out, off, ...sink, width, ...dye, seed, when, loose, ...squeeze]);
   }
   mesh() {
-    const g = instanced(new T.PlaneGeometry(1, 1, ...this.detail), LAYOUT, this.list);
-    const m = new T.Mesh(
-      g,
+    const [across, along] = this.detail;
+    return crowd(
+      { ...SHAPES, usual: new T.PlaneGeometry(1, 1, across, along) },
+      LAYOUT,
+      this.list,
       new T.ShaderMaterial({
         vertexShader: VERTEX,
         fragmentShader: FRAGMENT,
@@ -138,7 +146,5 @@ export class Cords {
         side: T.DoubleSide,
       }),
     );
-    m.frustumCulled = false;
-    return m;
   }
 }

@@ -1,6 +1,7 @@
 // A helmet: a bowl of narrow iron plates riveted edge to edge, each with its flange standing up as a ridge; a visor, two turned-back
 // ears, and a neck guard laced like the rest of the armour. The crest goes on a pin above the visor.
 import * as T from '../kit/three.min.js';
+import { whole } from '../kit/detail.js';
 import { at, ball, geo, join, turn, V } from '../kit/geo.js';
 import { mix, rng, smooth, TAU } from '../kit/shape.js';
 import { Cords } from './silk.js';
@@ -210,7 +211,7 @@ export function helmet(
   );
   g.add(
     new T.Mesh(
-      join([
+      whole([
         skull(tone),
         ...rivets(),
         crown,

@@ -1,6 +1,7 @@
 // What stands around the armour: a long wall of old boards with posts in it, the paper screen at the end, and the flame itself.
 import * as T from '../kit/three.min.js';
-import { at, ball, can, join, turn } from '../kit/geo.js';
+import { whole } from '../kit/detail.js';
+import { at, ball, can, turn } from '../kit/geo.js';
 import { LIGHT, OWN } from './light.js';
 import { ironed, lacquered, matter } from './matter.js';
 
@@ -160,7 +161,7 @@ export function candle(flame) {
       [0, -58],
     ];
   const body = new T.Mesh(
-    join([
+    whole([
       lacquered(
         at(
           turn(

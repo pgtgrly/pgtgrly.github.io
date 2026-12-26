@@ -1,5 +1,5 @@
 // A plainer version of a shape: all points of a piece that lie in one small cube become one point.
-import * as T from './kit/three.min.js';
+import * as T from './three.min.js';
 
 // Rows of four whole numbers, each of them once. Numbered in the order in which they came
 class Rows {
@@ -31,11 +31,11 @@ const side = (x, y, z) => {
   return a > b && a > c ? (x > 0 ? 0 : 1) : b > c ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5;
 };
 
-// the sum of all rows of three that became one
-function sum(from, which, size) {
-  const out = new Float32Array(size * 3);
+// the sum of all rows that became one. wide: how many numbers a row has
+function sum(from, which, size, wide = 3) {
+  const out = new Float32Array(size * wide);
   for (let v = 0; v < which.length; v++)
-    for (let i = 0, p = which[v] * 3; i < 3; i++) out[p + i] += from[v * 3 + i];
+    for (let i = 0, p = which[v] * wide; i < wide; i++) out[p + i] += from[v * wide + i];
   return out;
 }
 
@@ -95,14 +95,15 @@ export function gather(g, cube, pieces) {
   for (let p = 0; p < sides.size; p++)
     for (let i = 0, s = sides.rows[p * 4]; i < 3; i++) at[p * 3 + i] = place[s * 3 + i] / crowd[s];
   out.setAttribute('position', new T.BufferAttribute(at, 3));
-  for (const name of ['normal', 'color', 'aM']) {
+  for (const name of ['normal', 'color', 'aM', 'uv']) {
     if (!g.attributes[name]) continue;
-    const l = sum(g.attributes[name].array, which, sides.size);
+    const { array, itemSize: wide } = g.attributes[name],
+      l = sum(array, which, sides.size, wide);
     for (let p = 0; p < sides.size; p++) {
       const long = name === 'normal' ? Math.hypot(l[p * 3], l[p * 3 + 1], l[p * 3 + 2]) || 1 : count[p];
-      for (let i = 0; i < 3; i++) l[p * 3 + i] /= long;
+      for (let i = 0; i < wide; i++) l[p * wide + i] /= long;
     }
-    out.setAttribute(name, new T.BufferAttribute(l, 3));
+    out.setAttribute(name, new T.BufferAttribute(l, wide));
   }
   out.setIndex(new T.BufferAttribute(corners(g.index.array, which, spots.which), 1));
   return out;

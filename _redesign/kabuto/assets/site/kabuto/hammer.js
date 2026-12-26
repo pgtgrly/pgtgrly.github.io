@@ -313,6 +313,7 @@ export function raise(plan) {
     nor: new Float32Array(nor),
     uv: new Float32Array(uv),
     idx: net(1),
+    plain: net(2),
     lining: net(INSIDE),
     shape: half(tex),
     detail: half(more),

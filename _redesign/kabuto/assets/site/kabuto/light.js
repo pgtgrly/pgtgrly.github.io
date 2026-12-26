@@ -31,8 +31,8 @@ export class Flame {
       uTime: { value: 0 },
     };
   }
-  // draw the scene as the flame sees it
-  cast(renderer, scene) {
+  // draw the scene as the flame sees it. dress(cam, high, dark) makes everything as plain as it looks from there
+  cast(renderer, scene, dress) {
     const { cam, uniforms: u } = this;
     cam.position.copy(this.at);
     cam.lookAt(this.aim);
@@ -42,6 +42,7 @@ export class Flame {
     u.uFlameC.value.set(1, 0.66, 0.36).multiplyScalar(this.power);
     u.tFlame.value = this.blank;
     u.uShadowPass.value = 1;
+    dress(cam, SHADOW_SIZE, true);
     renderer.setRenderTarget(this.map);
     renderer.clear();
     renderer.render(scene, cam);

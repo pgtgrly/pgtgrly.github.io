@@ -1,6 +1,7 @@
 // One long dark room, walked from end to end with a single flame: the name laced in silk, the masks, the helmets, the workshop, the suit.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
+import { Detail, sharp } from './kit/detail.js';
 import { V } from './kit/geo.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { list as studioApps } from './words.js';
@@ -98,8 +99,11 @@ function build() {
   );
   scene.add(house);
 }
+const detail = new Detail(pinned || still ? Infinity : 1);
 const put = (i, s) => {
   stops[i] = s;
+  for (const g of [s.group, ...(s.more ?? [])])
+    g.traverse((m) => m.isMesh && !m.fit && m.geometry.index?.count > 1500 && detail.add(m));
   scene.add(s.group, ...(s.more ?? []), ...(s.mirror && !s.more ? [s.mirror.group] : []));
 };
 const talker = (m, i) => ({
@@ -501,15 +505,22 @@ const mixShot = (a, b, k) => ({
   focus: Math.exp(mix(Math.log(a.focus), Math.log(b.focus), k)),
   ...Object.fromEntries(['yaw', 'pitch', 'fov', 'blur'].map((n) => [n, mix(a[n], b[n], k)])),
 });
+// before a picture is painted: everything gets as plain as it looks from there
+function dress(eye, high, dark = false) {
+  const dots = sharp(eye, high);
+  detail.look(eye, high, dark);
+  scene.traverseVisible((m) => m.fit?.(eye.position, dots, dark));
+}
 let beat = 0;
 function draw() {
   scene.updateMatrixWorld(true);
   look.r.info.reset();
   // a tired machine gets new shadows every other frame
-  if (!lean || beat++ % 2 === 0) flame.cast(look.r, scene);
+  if (!lean || beat++ % 2 === 0) flame.cast(look.r, scene, dress);
   const m = stops.find((s) => s?.on && s.mirror)?.mirror;
   look.r.setClearColor(0x000000, 1);
-  m?.draw(look.r, scene, cam, look.W, look.H);
+  m?.draw(look.r, scene, cam, look.W, look.H, dress);
+  dress(cam, look.H);
   look.render(scene, cam);
 }
 

@@ -4,7 +4,7 @@ import * as T from '../kit/three.min.js';
 import { mix, smooth, fbm, noise, rng, TAU } from '../kit/shape.js';
 import { ball, can, join, paint, geo, V } from '../kit/geo.js';
 import { INK, air, gouache, LIGHT } from '../paint.js';
-import { sharp } from '../detail.js';
+import { sharp } from '../kit/detail.js';
 import { tiles } from './tiles.js';
 
 export const LAKE = [128, 90];

@@ -1,6 +1,6 @@
 // Every shape also comes in plainer versions, and every eye gets the plainest one it can't tell from the best.
-import * as T from './kit/three.min.js';
-import { join } from './kit/geo.js';
+import * as T from './three.min.js';
+import { join } from './geo.js';
 import { gather } from './gather.js';
 
 const DOT = 0.6, // how far a point may move, in dots of the picture
@@ -40,24 +40,33 @@ class Shape {
     dark.boundingSphere = best.boundingSphere;
     this.from = [best, dark].map((g) => ({ g, grain: grain(g), made: new Map() }));
     this.r = best.boundingSphere.radius;
+    this.middle = best.boundingSphere.center;
   }
   // cube: the largest that nobody would notice. least: from which one on it is allowed, in parts of the shape.
   // A shadow has no colours, so there all pieces are one
-  plain(cube, least = 0, shadow = false) {
+  // may(): whether there is time to make one
+  plain(cube, least = 0, shadow = false, may = () => true) {
     const part = Math.min(shadow ? BLOB : MOST, cube / this.r),
       { g, grain: side, made } = this.from[shadow ? 1 : 0];
     if (part < least || cube < side * LEAST) return g;
     const step = Math.floor(Math.log2(part) * 2);
     if (!made.has(step)) {
+      if (!may()) return this.next(made, step) ?? g;
       const less = gather(g, this.r * 2 ** (step / 2), !shadow);
       less.boundingSphere = g.boundingSphere;
       made.set(step, less.index.count < g.index.count * 0.85 ? less : g);
     }
     return made.get(step);
   }
+  // the plainest of the better ones there are
+  next(made, step) {
+    let best;
+    for (const [s, g] of made) if (s < step && !(s < best?.[0])) best = [s, g];
+    return best?.[1];
+  }
 }
 
-// how many dots a metre is wide, at a distance d. high: of the picture, in dots
+// how many dots a metre (or whatever the world is measured in) is wide, at a distance d. high: of the picture, in dots
 export const sharp = (cam, high) => {
   const k = cam.isOrthographicCamera
     ? high / (cam.top - cam.bottom)
@@ -66,10 +75,15 @@ export const sharp = (cam, high) => {
 };
 
 const sight = new T.Frustum(),
-  m = new T.Matrix4();
+  m = new T.Matrix4(),
+  middle = new T.Vector3();
+
+const shown = (o) => !o || (o.visible && shown(o.parent));
 
 export class Detail {
-  constructor() {
+  // most: how many plainer shapes it may make for one picture. Making one takes a moment, and until then a better one will do
+  constructor(most = Infinity) {
+    this.most = most;
     this.list = [];
     this.shapes = new Map();
   }
@@ -80,20 +94,19 @@ export class Detail {
     this.list.push({ mesh, least, shape: this.shapes.get(g) });
     return mesh;
   }
-  // before a picture is painted: who looks, and how high the picture is
-  look(cam, high) {
+  // before a picture is painted: who looks, how high the picture is, and whether it is only for the shadows
+  look(cam, high, sun = cam.isOrthographicCamera) {
     cam.updateMatrixWorld();
     sight.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    let left = this.most;
     const dots = sharp(cam, high),
-      sun = cam.isOrthographicCamera,
-      move = sun ? SHADOW : DOT,
-      { x, y, z } = cam.position;
+      move = sun ? SHADOW : DOT;
     for (const { mesh, shape, least } of this.list) {
-      if (mesh.frustumCulled && !sight.intersectsObject(mesh)) continue;
+      if (!shown(mesh) || (mesh.frustumCulled && !sight.intersectsObject(mesh))) continue;
       const e = mesh.matrixWorld.elements,
         big = Math.hypot(e[0], e[1], e[2]),
-        d = Math.hypot(e[12] - x, e[13] - y, e[14] - z) - shape.r * big;
-      mesh.geometry = shape.plain(move / dots(d) / big, sun ? 0 : least, sun);
+        d = middle.copy(shape.middle).applyMatrix4(mesh.matrixWorld).distanceTo(cam.position) - shape.r * big;
+      mesh.geometry = shape.plain(move / dots(d) / big, sun ? 0 : least, sun, () => left-- > 0);
     }
   }
 }

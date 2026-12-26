@@ -2,6 +2,7 @@
 // the studio's mark is the sign over the bench, and its fuse is real. The helmet wears the crest of the app that is being shown.
 // This file builds it; what happens here is in studio.js.
 import * as T from '../kit/three.min.js';
+import { whole } from '../kit/detail.js';
 import { at, ball, box, can, join, pipe, turn, V } from '../kit/geo.js';
 import { GLYPH } from '../kit/strokes.js';
 import { loops } from '../marks.js';
@@ -251,7 +252,7 @@ export async function workshop(flame, x, apps) {
   pup.group.rotation.y = -0.72;
   // the helmet, and every app's crest: one on it, the others on pegs along the wall behind
   const hat = new T.Group(),
-    foot = new T.Mesh(join([stand(STAND - CHEST), ...chest()]), stuff);
+    foot = new T.Mesh(whole([stand(STAND - CHEST), ...chest()]), stuff);
   hat.add(helmet(flame, { tone: '#241410', ear: TONE.orange, dye: (d) => fade(d), bare: true }));
   hat.position.set(HAT.x, FLOOR + STAND + 14, HAT.z);
   foot.position.set(HAT.x, FLOOR + CHEST, HAT.z);
@@ -282,7 +283,7 @@ export async function workshop(flame, x, apps) {
     );
   sign.add(
     new T.Mesh(
-      join([
+      whole([
         ...solid,
         bow,
         beam(at(can(7, 9, 60, 16), 0, SIGN.wide + 62, -36, Math.PI / 2 - 0.12), TONE.pale),
@@ -304,7 +305,7 @@ export async function workshop(flame, x, apps) {
   if (tiles.length) {
     rail.add(
       new T.Mesh(
-        join([
+        whole([
           beam(at(can(7, 7, 980, 16), 0, RAIL, 0, 0, 0, Math.PI / 2), TONE.wood),
           ...[-1, 1].map((s) => gilded(at(ball(11, 16, 12), s * 492, RAIL, 0))),
         ]),
@@ -313,7 +314,7 @@ export async function workshop(flame, x, apps) {
     );
     for (const { letter, i, late } of tiles) {
       const t = tag(letter, i, k);
-      t.group.add(new T.Mesh(join(t.pieces), stuff));
+      t.group.add(new T.Mesh(whole(t.pieces), stuff));
       t.group.position.set(0, RAIL, 0);
       rail.add(t.group);
       hung.push({
@@ -327,7 +328,7 @@ export async function workshop(flame, x, apps) {
     }
     if (guest === 'fizz') {
       const g = new T.Group();
-      g.add(new T.Mesh(join(toggle()), stuff));
+      g.add(new T.Mesh(whole(toggle()), stuff));
       g.position.set(455, RAIL, 0);
       rail.add(g);
       hung.push({

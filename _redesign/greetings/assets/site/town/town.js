@@ -2,7 +2,7 @@
 import * as T from '../kit/three.min.js';
 import { rng, TAU } from '../kit/shape.js';
 import { at, join, mesh, Many, V } from '../kit/geo.js';
-import { Detail, whole } from '../detail.js';
+import { Detail, whole } from '../kit/detail.js';
 import { INK, gouache } from '../paint.js';
 import { height, land, PADS, road, shore, woods } from './land.js';
 import { bandstand, church, house, lamp, parasol, shop, towel } from './build.js';
