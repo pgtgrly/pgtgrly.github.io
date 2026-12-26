@@ -1,6 +1,6 @@
 // The way in: a wall as big as a hillside. Egyptian in its slope, Moorish at the door, Gothic along its ribs, and stepped like a gopuram above.
-import { rng } from './kit/shape.js';
-import { at, box, turn } from './kit/geo.js';
+import { at, turn } from './kit/geo.js';
+import { box, faces } from './lean.js';
 import {
   rect,
   mould,
@@ -9,11 +9,12 @@ import {
   arch,
   wall,
   plate,
+  pane,
   aside,
   ringOf,
   tracery,
   column,
-  eave,
+  roof,
   brackets,
   gored,
   spire,
@@ -73,46 +74,55 @@ export function niche(
   h,
   { ring = 0.22, deep = 0.22, stone = 'pale', id = 0, sill = 1 } = {},
 ) {
-  const p = arch(kind, w, h, { n: 10 });
-  const back = plate(p, 0.04);
-  back.translate(x, y, 0.05);
+  const p = arch(kind, w, h, { n: 10, round: 5 }),
+    back = pane(p).translate(x, y, 0.05);
   b.put('sand', tag(back, 1000, id || (x * 0.37 + y * 0.73) % 1));
-  b.put(stone, ringOf(p, ring, deep, x, y, 0.02));
-  if (sill) b.put(stone, at(box(w + ring * 2.6, 0.16, deep * 1.7), x, y - 0.06, deep * 0.8));
+  b.pair(stone, ringOf(p, ring, deep, x, y), ringOf(arch(kind, w, h, { n: 4, round: 2 }), ring, deep, x, y));
+  if (sill) b.put(stone, at(faces(w + ring * 2.6, 0.16, deep * 1.7, 'rltbf'), x, y - 0.06, deep * 0.8));
 }
 // a little pavilion for a skyline: four posts, four arches, a ribbed dome and a pinnacle
 export function kiosk(b, s = 1, kind = 'ogee', dome = 'verd', stone = 'sand') {
   const q = b.in(0, 0, 0, 0, s);
-  q.put(stone, mould(rect(2.2, 2.2), plinth(0.4, 0.15)));
+  q.put(
+    stone,
+    mould(rect(2.2, 2.2), [
+      [0.15, 0],
+      [0.13, 0.25],
+      [0.03, 0.4],
+    ]),
+  );
   for (let i = 0; i < 4; i++) {
-    const f = q.in(0, 0.4, 0, (i * Math.PI) / 2);
-    f.put(stone, wall(2.1, 2.5, 0.3, [{ p: arch(kind, 1.25, 1.95, { n: 4 }) }]).translate(0, 0, 1.05));
+    const f = q.in(0, 0.4, 0, (i * Math.PI) / 2),
+      hole = [{ p: arch(kind, 1.25, 1.95, { n: 4 }) }];
+    f.near.put(stone, wall(2.1, 2.5, 0.3, hole, { bare: 'sides' }).translate(0, 0, 1.05));
   }
+  q.far.put(stone, at(faces(1.9, 2.5, 1.9, 'rlfk'), 0, 1.65, 0));
   q.put(
     stone,
     mould(rect(2.1, 2.1), [
       [0, 2.9],
       [0.42, 3.05],
       [0.42, 3.18],
-      [0.1, 3.3],
       [0, 3.45],
     ]),
   );
-  q.put(dome, at(gored(1.08, 1.5, 8, 0.1, 0.8, 6), 0, 3.42, 0));
-  q.put(
+  q.pair(
+    dome,
+    at(gored(1.08, 1.5, 8, 0.1, 0.8, 5), 0, 3.42, 0),
+    at(gored(1.08, 1.5, 4, 0, 0.8, 3), 0, 3.42, 0),
+  );
+  q.near.put(
     'gold',
     at(
       turn(
         [
-          [0.0, 0],
           [0.16, 0.02],
           [0.07, 0.16],
           [0.2, 0.36],
           [0.06, 0.52],
-          [0.03, 1.1],
           [0, 1.15],
         ],
-        6,
+        5,
       ),
       0,
       4.9,
@@ -121,26 +131,26 @@ export function kiosk(b, s = 1, kind = 'ogee', dome = 'verd', stone = 'sand') {
   );
 }
 
-export function gate(bag, w, r = rng(5)) {
-  const b = bag.in(0, 0, GATE),
-    L = letters(),
-    door = arch('horse', 12, 11.2, { n: 30 }),
-    W = 60,
-    H = 33.4;
+// the wall with the name and the door in it
+const W = 60,
+  H = 33.4;
+function front(b, r) {
+  const L = letters(),
+    door = arch('horse', 12, 11.2, { n: 30 });
   /* the face, with the name cut out of it */
   const holes = [{ p: door }];
   for (const l of L) for (const o of l.e.outer) holes.push(o.map(([x, y]) => [l.x + x * l.k, l.y + y * l.k]));
-  b.put('sand', wall(W, H, 9, holes));
+  b.put('sand', wall(W, H, 9, holes, { bare: true }));
   for (const l of L) {
     const to = (o) => o.map(([x, y]) => [l.x + x * l.k, l.y + y * l.k]),
       G = edges(l.c, { grow: 0.27 });
-    for (const h of l.e.holes) b.put('sand', plate([...to(h)].reverse(), 1.2)); // the islands inside P, R and A
+    for (const h of l.e.holes) b.put('sand', plate([...to(h)].reverse(), 1.2, [], 0, true)); // the islands inside P, R and A
     G.outer.forEach((o, i) =>
-      b.put('gold', plate(to(o), 0.5, [to(l.e.outer[i] || l.e.outer[0])], 0.05).translate(0, 0, 0.26)),
+      b.put('gold', plate(to(o), 0.5, [to(l.e.outer[i] || l.e.outer[0])], 0.05, true).translate(0, 0, 0.26)),
     );
     l.e.holes.forEach((h, i) => {
       if (G.holes[i])
-        b.put('gold', plate([...to(h)].reverse(), 0.5, [to(G.holes[i])], 0.05).translate(0, 0, 0.26));
+        b.put('gold', plate([...to(h)].reverse(), 0.5, [to(G.holes[i])], 0.05, true).translate(0, 0, 0.26));
     });
 
     b.put(
@@ -151,7 +161,7 @@ export function gate(bag, w, r = rng(5)) {
   b.in(0, 0, -8.9).put('sand', wall(W, H, 0.4, [{ p: door }]));
   {
     const q = b.in(0, 0, -9.3, Math.PI);
-    q.put('pale', ringOf(door, 0.8, 0.5));
+    q.put('pale', ringOf(door, 0.8, 0.5, 0, 0, 0.03));
     q.put('zell', at(box(46, 3, 0.2), 0, 27, 0.05));
     for (const x of [-22, -14, 14, 22]) niche(q, 'point', x, 4, 4, 14, { ring: 0.4, deep: 0.4 });
     for (let i = 0; i < 9; i++) niche(q, 'horse', (i - 4) * 5.4, 16.6, 2.6, 6.6, { ring: 0.3, deep: 0.3 });
@@ -168,9 +178,9 @@ export function gate(bag, w, r = rng(5)) {
   fr(-26.2, 12.6, 26.2, 31.4, 1.1);
   b.put('sand', at(box(54.8, 0.28, 0.8), 0, 32.6, 0.2));
   /* the door: rings inside rings, and a field of glazed stars */
-  b.put('pale', ringOf(door, 0.55, 0.5));
-  b.put('zell', ringOf(aside(door, 0.6), 0.7, 0.22));
-  b.put('carve', ringOf(aside(door, 1.36), 0.5, 0.42));
+  b.put('pale', ringOf(door, 0.55, 0.5, 0, 0, 0.03));
+  b.put('zell', ringOf(aside(door, 0.6), 0.7, 0.22, 0, 0, 0.03));
+  b.put('carve', ringOf(aside(door, 1.36), 0.5, 0.42, 0, 0, 0.03));
   const A = [
       [-11.4, 0],
       [11.4, 0],
@@ -179,19 +189,20 @@ export function gate(bag, w, r = rng(5)) {
     ],
     hole = aside(door, 1.9);
   hole[0][1] = hole.at(-1)[1] = 0.012;
-  b.put('zell', plate(A, 0.12, [hole]).translate(0, 0, 0.14));
+  b.put('zell', plate(A, 0.12, [hole], 0, true).translate(0, 0, 0.14));
   b.put('pale', at(box(23.6, 0.5, 0.7, 0.05, 1), 0, 12.35, 0.2));
   for (const s of [-1, 1]) b.put('pale', at(box(0.5, 12.4, 0.7, 0.05, 1), s * 11.6, 6.2, 0.2));
   /* giant bundled columns, two a side, and a buttress with a spire at each edge */
   for (const s of [-1, 1]) {
-    b.in(s * 14.4, 0, 1.3).put('pale', column('lotus', 12.4, 0.95, 1.2));
-    b.in(s * 24.2, 0, 1.3).put('pale', column('stack', 12.4, 0.95, 1.2));
+    b.in(s * 14.4, 0, 1.3).pair('pale', column('lotus', 12.4, 0.95, 1.2), column('lotus', 12.4, 0.95, 0));
+    b.in(s * 24.2, 0, 1.3).pair('pale', column('stack', 12.4, 0.95, 1.2), column('stack', 12.4, 0.95, 0));
     b.put('carve', at(box(12.6, 1.0, 2.6, 0.06, 1), s * 19.3, 12.9 - 1.0 + 0.2, 1.2));
     const q = b.in(s * 19.3, 0, 0);
     niche(q, 'point', 0, 2.2, 4.2, 7.6, { ring: 0.4, deep: 0.4 });
-    q.put(
+    q.in(0, 2.2, 0.35).pair(
       'pale',
-      tracery(4.2, 7.6, { t: 0.2, d: 0.25 }).map((g) => g.translate(0, 2.2, 0.35)),
+      tracery(4.2, 7.6, { t: 0.2, d: 0.25 }),
+      tracery(4.2, 7.6, { t: 0.2, d: 0.25, plain: true }),
     );
     q.put('sand', at(box(6.4, 1.6, 1.2, 0.08, 1), 0, 0.8, 0.6));
   }
@@ -213,13 +224,15 @@ export function gate(bag, w, r = rng(5)) {
       );
       q.put('carve', at(box(2.6, 10, 0.3), 0, 21, 3.2), at(box(3.2, 8, 0.3), 0, 10, 3.75));
       q.put('pale', mould(rect(4.4, 6), cornice(1.3, 0.6)).translate(0, 34, 0));
-      q.in(0, 35.3, 0).put('pale', spire(1.9, 11, 8));
+      q.in(0, 35.3, 0).pair('pale', spire(1.9, 11, 8), spire(1.9, 11, 8, 1));
     }
   /* the great cornice */
   b.in(0, H, -4.5).put('pale', mould(rect(W, 9), cornice(2.0, 1.4)));
   for (let x = -28.6; x < 29; x += 1.1)
-    if (r() > 0.08) b.put('pale', at(box(0.55, 0.62, 0.8), x, H + 0.55, 0.7));
-  /* above it, storey on storey, each a little smaller, with pavilions along every ledge */
+    if (r() > 0.08) b.put('pale', at(faces(0.55, 0.62, 0.8, 'rltfk'), x, H + 0.55, 0.7));
+}
+/* above it, storey on storey, each a little smaller, with pavilions along every ledge */
+function storeys(b, r) {
   let y = H + 2,
     ww = 50,
     dd = 9;
@@ -262,7 +275,7 @@ export function gate(bag, w, r = rng(5)) {
         );
     }
     for (const s of [-1, 1]) {
-      q.put('pale', at(box(1.1, h, 1.5), s * ww * 0.28, h / 2, dd / 2 + 0.3));
+      q.put('pale', at(faces(1.1, h, 1.5, 'rlf'), s * ww * 0.28, h / 2, dd / 2 + 0.3));
       q.in(s * ww * 0.28, h, dd / 2 + 0.3).put('pale', spire(0.7, 3.8, 4));
     }
     y += h;
@@ -271,7 +284,7 @@ export function gate(bag, w, r = rng(5)) {
   }
   const top = b.in(0, y, -7);
   top.put('pale', mould(rect(ww + 1, dd), plinth(1.4, 0.5)));
-  top.put('verd', at(gored(4.6, 7.4, 16, 0.1, 0.7), 0, 1.4, 0));
+  top.in(0, 1.4, 0).pair('verd', gored(4.6, 7.4, 16, 0.1, 0.7), gored(4.6, 7.4, 8, 0, 0.7, 6));
   top.put(
     'gold',
     at(
@@ -292,11 +305,10 @@ export function gate(bag, w, r = rng(5)) {
       0,
     ),
   );
-  /* left, a tower still standing; right, one that isn't */
-  tower(b.in(-41, 0, -6), r, 1);
-  fallen(b.in(41, 0, -6), r);
 }
-function tower(b, r) {
+// left, a tower still standing; right, one that isn't. Each part is only drawn when it is in sight
+export const gate = [front, storeys, (b) => tower(b.in(-41, 0, -6)), (b) => fallen(b.in(41, 0, -6))];
+function tower(b) {
   b.put(
     'sand',
     mould(rect(17, 17), [
@@ -311,8 +323,8 @@ function tower(b, r) {
     const f = b.in(0, 0, 0, (i * Math.PI) / 2);
     niche(f.in(0, 0, 8.3), 'point', -4, 5, 3, 11, { ring: 0.35, deep: 0.4 });
     niche(f.in(0, 0, 8.3), 'point', 4, 5, 3, 11, { ring: 0.35, deep: 0.4 });
-    f.in(-4, 5, 8.7).put('pale', tracery(3, 11, { t: 0.16 }));
-    f.in(4, 5, 8.7).put('pale', tracery(3, 11, { t: 0.16 }));
+    for (const x of [-4, 4])
+      f.in(x, 5, 8.7).pair('pale', tracery(3, 11, { t: 0.16 }), tracery(3, 11, { t: 0.16, plain: true }));
   }
   let y = 23.6,
     s = 15.4;
@@ -321,7 +333,7 @@ function tower(b, r) {
     b.put(
       'conc',
       mould(rect(s, s), [
-        [0, y],
+        [0, i ? y - 1.5 : y], // down into the roof below, or light comes through
         [0, y + h],
       ]),
     );
@@ -330,21 +342,13 @@ function tower(b, r) {
       for (const x of [-0.3, 0, 0.3])
         niche(f.in(0, 0, s / 2 - 0.1), 'foil', x * s, 1.5, s * 0.17, h - 3.4, { stone: 'pale' });
     }
-    b.in(0, y + h - 1.6, 0).put('wood', brackets(s, s, 1.4, { gap: 1.5, out: 1.4 }));
-    const e = eave(s, s, { over: 3.2, rise: 2.6, curl: 1.3, topw: 0.74 }),
-      q = b.in(0, y + h - 0.4, 0);
-    q.put('roof', e.roof);
-    q.put('wood', e.under);
-    q.put('verd', e.hips);
+    b.in(0, y + h - 1.6, 0).near.put('wood', brackets(s, s, 1.4, { gap: 1.5, out: 1.4 }));
+    roof(b.in(0, y + h - 0.4, 0), s, s, { over: 3.2, rise: 2.6, curl: 1.3, topw: 0.74 });
     y += h + 1.4;
     s *= 0.86;
   }
-  const e = eave(s, s, { over: 2.4, rise: 7, curl: 1.4, topw: 0.04, sag: 1.9 }),
-    q = b.in(0, y, 0);
-  q.put('roof', e.roof);
-  q.put('wood', e.under);
-  q.put('verd', e.hips);
-  q.put(
+  roof(b.in(0, y, 0), s, s, { over: 2.4, rise: 7, curl: 1.4, topw: 0.04, sag: 1.9 });
+  b.in(0, y, 0).put(
     'gold',
     at(
       turn(
@@ -365,7 +369,7 @@ function tower(b, r) {
     ),
   );
 }
-function fallen(b, r) {
+function fallen(b) {
   b.put(
     'sand',
     mould(rect(17, 17), [
@@ -377,12 +381,18 @@ function fallen(b, r) {
   );
   for (let i = 0; i < 4; i++) {
     const f = b.in(0, 14, 0, (i * Math.PI) / 2);
-    f.in(0, 0, 7.6).put(
-      'sand',
-      ragged(17, 1.6, 13, 4 + i, { keep: (x) => (i === 0 ? 1.15 - x * 0.75 : i === 3 ? 1.2 : 0.7) }),
-    );
+    const wall = (plain) =>
+      ragged(17, 1.6, 13, 4 + i, {
+        plain,
+        keep: (x) => (i === 0 ? 1.15 - x * 0.75 : i === 3 ? 1.2 : 0.7),
+      });
+    f.in(0, 0, 7.6).pair('sand', wall(false), wall(true));
   }
   niche(b.in(0, 0, 8.6), 'point', 0, 3, 5, 9.4, { ring: 0.4, deep: 0.4 });
-  b.in(0, 3, 9).put('pale', tracery(5, 9.4, { t: 0.2, lights: 3 }));
+  b.in(0, 3, 9).pair(
+    'pale',
+    tracery(5, 9.4, { t: 0.2, lights: 3 }),
+    tracery(5, 9.4, { t: 0.2, lights: 3, plain: true }),
+  );
   b.in(0, 13.4, 0).put('brick', at(box(13, 1, 13), 0, 0, 0));
 }

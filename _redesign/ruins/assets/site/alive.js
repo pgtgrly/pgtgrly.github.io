@@ -1,7 +1,9 @@
 // Who lives here now, and what happens when the star wakes up.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
-import { V, at, box, can, join, mesh } from './kit/geo.js';
+import { V, at, can, join, mesh } from './kit/geo.js';
+import { box, weave } from './lean.js';
+import { EVERYWHERE, ways } from './sight.js';
 import { Sparks } from './kit/nature.js';
 import { Limbs, Birds, Flock, beast, sized } from './kit/life.js';
 import { bomb, BRAND } from './kit/studio.js';
@@ -109,6 +111,16 @@ export class Waking {
   }
 }
 
+// what moves draws itself with fewer sides in shadows and in the water
+function light(o, few) {
+  const all = [...o.geometry.index.array];
+  o.geometry.setIndex([...all, ...few(all)]);
+  ways(o, {
+    close: [0, all.length],
+    plain: [all.length, o.geometry.index.count - all.length],
+    box: EVERYWHERE,
+  });
+}
 // white birds that sit along the top of the name and get up if you come near
 export function birds(w, r) {
   const B = new Birds(w, 84, {
@@ -149,6 +161,8 @@ export function birds(w, r) {
       }
     }
   });
+  // a body of nine rings of eight, then the wings and the tail
+  light(B.mesh, (all) => [...weave(9, [0, 2, 4, 6, 8], [9, 7, 5, 3, 1, 0]), ...all.slice(9 * 8 * 6)]);
   w.scene.add(B.mesh);
   w.flocks = [F, D, G];
   w.every((dt, u) => {
@@ -180,6 +194,7 @@ export function birds(w, r) {
 export function beasts(w, r, water) {
   const L = new Limbs(w, 900, { fur: 0.5 });
   L.mesh.name = 'beasts';
+  light(L.mesh, () => weave(11, [0, 2, 4, 6, 8, 10], [0, 3, 5, 6, 8, 11]));
   w.scene.add(L.mesh);
   const deer = [
       [46.6, 99.2, -2.5, 1.35],

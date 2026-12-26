@@ -1,7 +1,8 @@
 // The places you walk through, between the gate and the star.
 import * as T from './kit/three.min.js';
 import { mix, rng, noise, fbm, TAU } from './kit/shape.js';
-import { V, at, box, can, pipe, turn, geo } from './kit/geo.js';
+import { V, at, can, pipe, turn, geo } from './kit/geo.js';
+import { box, chip, faces } from './lean.js';
 import {
   rect,
   ngon,
@@ -11,6 +12,7 @@ import {
   arch,
   wall,
   plate,
+  pane,
   ringOf,
   tracery,
   column,
@@ -22,20 +24,18 @@ import {
   stairs,
 } from './shapes.js';
 import { win } from './city.js';
-import './gate.js';
-import './green.js';
 
 const PI = Math.PI;
 // an open iron arch, two rings with small rings between them, for a glass roof. Round, in x and y, standing on y = 0
-export const ironArch = (r, { t = 0.12, gap = 0.9, n = 22, half = 1 } = {}) => {
+export const ironArch = (r, { t = 0.12, gap = 0.9, n = 22, half = 1, plain = false } = {}) => {
   const L = [],
-    ringA = (R, k) => new T.TorusGeometry(R, k, 5, 36, PI * half);
+    ringA = (R, k) => new T.TorusGeometry(R, k, plain ? 3 : 4, plain ? 16 : 32, PI * half);
   L.push(ringA(r, t), ringA(r - gap, t * 0.8));
   for (let i = 0; i < n * half; i++) {
     const a = ((i + 0.5) / n) * PI;
     L.push(
       at(
-        new T.TorusGeometry(gap * 0.33, t * 0.4, 4, 10),
+        new T.TorusGeometry(gap * 0.33, t * 0.4, ...(plain ? [2, 4] : [3, 9])),
         Math.cos(a) * (r - gap / 2),
         Math.sin(a) * (r - gap / 2),
         0,
@@ -84,7 +84,7 @@ export function road(bag, r) {
       bag.put(
         'flagsT',
         at(
-          box(2.62, 0.7, 2.55, 0.06, 1),
+          chip(2.62, 0.7, 2.55, 0.06, true),
           s * 1.62,
           0.02 + (r() - 0.5) * 0.05,
           z - 1.3,
@@ -100,7 +100,7 @@ export function road(bag, r) {
           bag.put(
             'pale',
             at(
-              box(0.5, 0.52, 5.0, 0.06, 1),
+              chip(0.5, 0.52, 5.0, 0.06, true),
               s * 3.15,
               0.32,
               z - 2.6,
@@ -110,15 +110,20 @@ export function road(bag, r) {
             ),
           );
   }
-  bag.put('line', at(box(0.34, 0.2, 172), 0, 0.36, 101));
-  for (const s of [-1, 1]) bag.put('pale', at(box(0.09, 0.22, 172), s * 0.25, 0.355, 101));
+  bag.put('line', at(faces(0.34, 0.2, 172, 'rltf'), 0, 0.36, 101));
+  for (const s of [-1, 1]) bag.put('pale', at(faces(0.09, 0.22, 172, 'rltf'), s * 0.25, 0.355, 101));
   for (let z = 170; z > 24; z -= 24) {
-    const d = new T.TorusGeometry(1.5, 0.1, 4, 40),
-      e = new T.TorusGeometry(0.72, 0.08, 4, 28);
-    bag.put('line', at(d, 0, 0.37, z, PI / 2), at(e, 0, 0.37, z, PI / 2));
+    const rings = (a, b) =>
+      [new T.TorusGeometry(1.5, 0.1, 4, a), new T.TorusGeometry(0.72, 0.08, 4, b)].map((g) =>
+        at(g, 0, 0.37, z, PI / 2),
+      );
+    bag.pair('line', rings(40, 28), rings(14, 10));
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * TAU + 0.39;
-      bag.put('line', at(box(0.74, 0.12, 0.09), Math.cos(a) * 1.1, 0.36, z + Math.sin(a) * 1.1, 0, -a));
+      bag.put(
+        'line',
+        at(faces(0.74, 0.12, 0.09, 'tfk'), Math.cos(a) * 1.1, 0.36, z + Math.sin(a) * 1.1, 0, -a),
+      );
     }
   }
   for (let z = 180; z > 20; z -= 12)
@@ -141,7 +146,7 @@ export function road(bag, r) {
           [0.12, 1.8],
         ]),
       );
-      q.in(0, 1.8, 0, 0, 0.3).put('verd', gored(1, 1.5, 6, 0.1, 0.8, 5));
+      q.in(0, 1.8, 0, 0, 0.3).pair('verd', gored(1, 1.5, 6, 0.1, 0.8, 5), gored(1, 1.5, 3, 0, 0.8, 3));
     }
 }
 // lanterns on wires over the street. They come back on when the star does
@@ -182,9 +187,14 @@ export function wires(bag, r, rows, half = 17) {
         ),
       );
       for (let k = 0; k < 8; k++)
-        q.put(
+        q.near.put(
           'verd',
-          at(box(0.03, 0.92, 0.03), Math.cos((k / 8) * TAU) * 0.28, 0.02, Math.sin((k / 8) * TAU) * 0.28),
+          at(
+            faces(0.03, 0.92, 0.03, 'rlfk'),
+            Math.cos((k / 8) * TAU) * 0.28,
+            0.02,
+            Math.sin((k / 8) * TAU) * 0.28,
+          ),
         );
       q.put(
         'lamp',
@@ -220,11 +230,12 @@ export function bridge(b, r) {
       ).translate(0, y - 4.4, 1.6),
     );
     for (const k of [-1, 1])
-      q.put('pale', ringOf(arch('foil', 4.3, 4.9), 0.3, 0.2).translate(k * 3.1, y - 4.4, 1.6));
+      q.near.put('pale', ringOf(arch('foil', 4.3, 4.9), 0.3, 0.2).translate(k * 3.1, y - 4.4, 1.6));
     q.put('pale', at(box(13.9, 0.4, 3.9, 0.05, 1), 0, y + 2.1, 0));
     for (let i = 0; i < 13; i++)
       if (r() > 0.25)
-        for (const z of [-1.7, 1.7]) q.put('pale', at(box(0.5, 1.1, 0.3), (i - 6) * 1.02, y + 2.9, z));
+        for (const z of [-1.7, 1.7])
+          q.put('pale', at(faces(0.5, 1.1, 0.3, 'rltfk'), (i - 6) * 1.02, y + 2.9, z));
     q.in(-s * 6.6, y - 4.4, 0).put('sand', ragged(1.6, 3, 6.6, 7 + s, { bw: 0.8 }));
     q.put('sand', at(box(2.4, 13.6, 3.4), s * 0, 6.6, 0));
   }
@@ -240,7 +251,7 @@ export function bridge(b, r) {
 }
 
 /* the stair: a Mayan pyramid's, going up under a glass and iron roof held on Gothic piers */
-export function hall(b, r, green, extra) {
+export function hall(b, r) {
   const n = 25,
     sh = 0.42,
     sd = 0.6,
@@ -249,13 +260,16 @@ export function hall(b, r, green, extra) {
   for (let i = 0; i < n; i += 1)
     for (let k = -2; k <= 2; k++)
       if (r() > 0.12)
-        b.put('carve', at(box(1.75, sh * 0.74, 0.1), k * 1.95, sh * (i + 0.5), Z0 - i * sd + 0.035));
+        b.near.put(
+          'carve',
+          at(faces(1.75, sh * 0.74, 0.1, 'rltbf'), k * 1.95, sh * (i + 0.5), Z0 - i * sd + 0.035),
+        );
   for (const s of [-1, 1])
     for (let i = 0; i < 9; i++) {
       const h = (i + 1) * 3 * sh * 0.93 + 0.8,
         z = Z0 + 1 - i * sd * 2.78;
-      b.put('sand', at(box(2.2, h, sd * 2.9, 0.05, 1), s * 6.4, h / 2, z));
-      b.put('carve', at(box(1.7, 1.0, 0.16), s * 6.4, h - 0.62, z + sd * 1.45));
+      b.put('sand', at(faces(2.2, h, sd * 2.9, 'rlfk'), s * 6.4, h / 2, z));
+      b.near.put('carve', at(faces(1.7, 1.0, 0.16, 'rltbf'), s * 6.4, h - 0.62, z + sd * 1.45));
       b.put('pale', at(box(2.5, 0.24, sd * 3.1, 0.04, 1), s * 6.4, h, z));
     }
   const top = n * sh,
@@ -283,8 +297,11 @@ export function hall(b, r, green, extra) {
     ),
   );
   for (const s of [-1, 1]) {
-    b.in(s * 3.2, top, Zt - 2.2).put('pale', column('lotus', 9.6, 0.62));
-    b.in(s * 7.2, top, Zt - 2.2).put('pale', column('twist', 9.6, 0.55));
+    for (const [x, kind, r] of [
+      [3.2, 'lotus', 0.62],
+      [7.2, 'twist', 0.55],
+    ])
+      b.in(s * x, top, Zt - 2.2).pair('pale', column(kind, 9.6, r), column(kind, 9.6, r, 0));
   }
   b.put('pale', mould(rect(16, 3), cornice(1.1, 0.8)).translate(0, top + 12.3, Zt - 4));
   for (let i = 0; i < 11; i++)
@@ -320,26 +337,30 @@ export function hall(b, r, green, extra) {
         [0, 1],
         [0, -1],
       ])
-        q.put('pale', at(can(0.2, 0.2, Y - 1.6, 7, false), x * 1.0, Y / 2, z * 1.0));
-      q.in(0, Y, 0).put('pale', spire(0.6, 3.4, 4));
+        q.put('pale', at(can(0.2, 0.2, Y - 1.6, 7, true), x, Y / 2, z));
+      q.in(0, Y, 0).pair('pale', spire(0.6, 3.4, 4), spire(0.6, 3.4, 4, 1));
     }
     for (let i = 0; i < bays; i++) {
       const q = b.in(s * R, 0, -(i + 0.5) * g, (s * -PI) / 2);
       q.put(
         'brick',
-        wall(g - 1.6, Y, 0.7, [{ y: 1.6, p: arch('point', g - 2.3, Y - 3.0) }]).translate(0, 0, 0.35),
+        wall(g - 1.6, Y, 0.7, [{ y: 1.6, p: arch('point', g - 2.3, Y - 3.0, { n: 14 }) }]).translate(
+          0,
+          0,
+          0.35,
+        ),
       );
-      if (r() > 0.25) q.in(0, 1.6, 0.1).put('pale', tracery(g - 2.3, Y - 3.0, { t: 0.15 }));
-      q.put('zell', at(box(g - 2, 1.2, 0.1), 0, 0.8, 0.42));
+      const bars = (plain) => tracery(g - 2.3, Y - 3.0, { t: 0.15, back: true, plain });
+      if (r() > 0.25) q.in(0, 1.6, 0.1).pair('pale', bars(false), bars(true));
+      q.put('zell', at(faces(g - 2, 1.2, 0.1, 'tf'), 0, 0.8, 0.42));
     }
   }
   /* the roof */
   for (let i = 0; i <= bays * 2; i++)
-    if (i < 9 || r() > 0.3)
-      b.in(0, Y, (-i * g) / 2).put(
-        'iron',
-        ironArch(R, { gap: i % 2 ? 0.5 : 0.95, n: i % 2 ? 12 : 20, t: i % 2 ? 0.07 : 0.12 }),
-      );
+    if (i < 9 || r() > 0.3) {
+      const o = { gap: i % 2 ? 0.5 : 0.95, n: i % 2 ? 12 : 20, t: i % 2 ? 0.07 : 0.12 };
+      b.in(0, Y, (-i * g) / 2).pair('iron', ironArch(R, o), ironArch(R, { ...o, plain: true }));
+    }
   for (let k = 1; k < 12; k++) {
     const a = (k / 12) * PI;
     b.put(
@@ -361,9 +382,9 @@ export function hall(b, r, green, extra) {
     const q = b.in(0, Y, 0.15);
     q.put(
       'iron',
-      new T.TorusGeometry(R, 0.24, 6, 48, PI),
-      new T.TorusGeometry(R * 0.66, 0.1, 5, 36, PI),
-      new T.TorusGeometry(R * 0.3, 0.1, 5, 24, PI),
+      new T.TorusGeometry(R, 0.24, 6, 44, PI),
+      new T.TorusGeometry(R * 0.66, 0.1, 4, 32, PI),
+      new T.TorusGeometry(R * 0.3, 0.1, 4, 18, PI),
     );
     for (let i = 0; i <= 14; i++) {
       const a = (i / 14) * PI;
@@ -374,7 +395,7 @@ export function hall(b, r, green, extra) {
       const a = ((i + 0.5) / 14) * PI;
       q.put(
         'iron',
-        at(new T.TorusGeometry(R * 0.062, 0.06, 5, 14), Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9, 0),
+        at(new T.TorusGeometry(R * 0.062, 0.06, 4, 12), Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9, 0),
       );
     }
     const P = [];
@@ -392,7 +413,7 @@ export function hall(b, r, green, extra) {
     q.put('glass', geo(P, null, null, new Array((P.length / 3) * 2).fill(0)));
     q.put('iron', at(box(R * 2 + 1, 0.5, 0.5), 0, 0, 0));
     for (let i = 0; i < 26; i++)
-      q.put('iron', at(new T.TorusGeometry(0.3, 0.05, 4, 10), (i - 12.5) * 0.74, -0.55, 0));
+      q.near.put('iron', at(new T.TorusGeometry(0.3, 0.05, 3, 10), (i - 12.5) * 0.74, -0.55, 0));
   }
   for (const s of [-1, 1]) {
     const q = b.in(s * (R + 1.6), 0, 1.2);
@@ -414,7 +435,7 @@ export function hall(b, r, green, extra) {
     );
     for (let i = 0; i < 8; i++)
       win(q.in(0, 0, 0, (i * PI) / 4).in(0, 0, 1.86), 'horse', 0, 15, 0.8, 3, 1, 'pale', 'sand', r);
-    q.in(0, 20.4, 0).put('verd', onion(2.1, 4.8, 20));
+    q.in(0, 20.4, 0).pair('verd', onion(2.1, 4.8, 20), onion(2.1, 4.8, 8, 7));
     q.in(0, 25, 0).put(
       'gold',
       turn(
@@ -448,68 +469,70 @@ export function court(b, r) {
       if (open && i > 0 && i < 4) continue;
       f.in(x, 0, -S).put(
         'sand',
-        wall(g, 5.4, 0.9, [{ y: 0, p: arch('point', g * 0.74, 4.2) }]).translate(0, H - 0.4, 0.45),
+        wall(g, 5.4, 0.9, [{ y: 0, p: arch('point', g * 0.74, 4.2, { n: 16 }) }]).translate(0, H - 0.4, 0.45),
       );
-      f.in(x, H - 0.4, -S + 0.47).put('pale', ringOf(arch('point', g * 0.74, 4.2), 0.22, 0.16));
-      f.in(x, H - 0.3, -S + 0.1).put(
+      const bars = (plain) => tracery(g * 0.74, 4.2, { t: 0.12, d: 0.25, back: true, plain }).slice(2);
+      f.in(x, H - 0.4, -S + 0.47).near.put(
         'pale',
-        tracery(g * 0.74, 4.2, { t: 0.12, d: 0.25 })
-          .slice(-9)
-          .map((q) => q),
+        ringOf(arch('point', g * 0.74, 4.2, { n: 16 }), 0.22, 0.16),
       );
+      f.in(x, H - 0.3, -S + 0.1).pair('pale', bars(false), bars(true));
     }
     if (!open) {
       f.put('pale', at(box(S * 2 + 1.6, 0.7, 1.8, 0.06, 1), 0, H + 5.3, -S));
       f.put('carve', at(box(S * 2, 1.3, 0.2), 0, H + 4.2 + 0.1, -S + 0.55));
       for (let i = 0; i < 21; i++)
-        if (r() > 0.22) f.put('pale', at(box(0.34, 1.1, 0.34), (i - 10) * 1.24, H + 6.2, -S));
+        if (r() > 0.22) f.put('pale', at(faces(0.34, 1.1, 0.34, 'rltfk'), (i - 10) * 1.24, H + 6.2, -S));
     }
     for (let i = 0; i <= n; i++) {
       const x = (i - n / 2) * g;
       if (open && i > 1 && i < 4) continue;
       if (i === n) continue;
-      f.in(x, 0, -S).put('pale', column(i % 2 ? 'lotus' : 'doric', H, 0.62, 0.8));
+      const kind = i % 2 ? 'lotus' : 'doric';
+      f.in(x, 0, -S).pair('pale', column(kind, H, 0.62, 0.8), column(kind, H, 0.62, 0));
       if (!open)
-        f.in(x, 0, -S).put(
+        f.in(x, 0, -S).near.put(
           'pale',
           pipe(
             [V(0, H, 0.1), V(0, H + 2.4, -0.9), V(g * 0.28, H + 4.2, -2.6), V(g / 2, H + 4.8, -3.2)],
             0.14,
-            5,
-            10,
+            4,
+            8,
           ),
           pipe(
             [V(0, H, 0.1), V(0, H + 2.4, -0.9), V(-g * 0.28, H + 4.2, -2.6), V(-g / 2, H + 4.8, -3.2)],
             0.14,
-            5,
-            10,
+            4,
+            8,
           ),
         );
     }
     if (open) continue;
     const back = f.in(0, 0, -S - 5.4);
     back.put('sand', at(box(S * 2 + 11, 13.6, 0.8), 0, 6.6, -0.4));
-    back.put('zell', at(box(S * 2 + 9, 1.9, 0.12), 0, 1.6, 0.06));
-    back.put('pale', at(box(S * 2 + 9, 0.25, 0.3), 0, 2.6, 0.1));
+    back.put('zell', at(faces(S * 2 + 9, 1.9, 0.12, 'tf'), 0, 1.6, 0.06));
+    back.put('pale', at(faces(S * 2 + 9, 0.25, 0.3, 'tbf'), 0, 2.6, 0.1));
     f.put('wood', at(box(S * 2 + 11, 0.3, 6), 0, 12.9, -S - 2.8));
     f.put('conc', at(box(S * 2 + 11, 0.5, 5.6), 0, 0.02, -S - 2.8));
     /* shelves: cusped niches full of stone books */
     for (let i = 0; i < n + 1; i++) {
       const x = (i - n / 2) * g * 0.98;
-      const p = arch('foil', 3.6, 7.4, { foils: 5 });
-      back.in(x, 2.9, 0.1).put('pale', ringOf(p, 0.3, 0.5));
-      back.in(x, 2.9, 0.03).put('dark', plate(p, 0.05));
+      const p = arch('foil', 3.6, 7.4, { foils: 5, round: 5 });
+      back
+        .in(x, 2.9, 0.1)
+        .pair('pale', ringOf(p, 0.3, 0.5), ringOf(arch('foil', 3.6, 7.4, { foils: 5, round: 2 }), 0.3, 0.5));
+      back.in(x, 2.9, 0.04).put('dark', pane(p));
       for (let j = 0; j < 5; j++) {
         const y = 2.95 + j * 1.22;
-        back.put('wood', at(box(3.5, 0.12, 0.5), x, y, 0.28));
+        back.put('wood', at(faces(3.5, 0.12, 0.5, 'tbf'), x, y, 0.28));
         let u = -1.6;
         while (u < 1.5) {
           const t = 0.1 + r() * 0.16,
             h = 0.55 + r() * 0.42;
           if (r() > 0.24)
-            back.put(
+            back.near.put(
               ['carve', 'mud', 'gold', 'zell', 'pale', 'wood', 'mud'][Math.floor(r() * 7)],
-              at(box(t, h, 0.36), x + u, y + 0.06 + h / 2, 0.3, 0, 0, r() < 0.12 ? 0.25 : 0),
+              at(faces(t, h, 0.36, 'rltf'), x + u, y + 0.06 + h / 2, 0.3, 0, 0, r() < 0.12 ? 0.25 : 0),
             );
           u += t + 0.02;
         }
@@ -543,7 +566,7 @@ export function court(b, r) {
       b.put(
         (x + z) % 2 ? 'flagsT' : 'pale',
         at(
-          box(2.86, 0.6, 2.86, 0.05, 1),
+          chip(2.86, 0.6, 2.86, 0.05, true),
           x * 2.9,
           -0.12 + (r() - 0.5) * 0.08,
           z * 2.9,
@@ -582,13 +605,18 @@ export function works(b, r) {
       W,
       H + 1,
       0.9,
-      Array.from({ length: 5 }, (_, i) => ({ x: (i - 2) * 4.6, y: 1.8, p: arch('point', 3.2, 6.6) })),
+      Array.from({ length: 5 }, (_, i) => ({
+        x: (i - 2) * 4.6,
+        y: 1.8,
+        p: arch('point', 3.2, 6.6, { n: 14 }),
+      })),
     ),
   );
   for (let i = 0; i < 5; i++) {
     const q = b.in((i - 2) * 4.6, 1.8, -D - 0.2);
-    q.put('pale', tracery(3.2, 6.6, { t: 0.1, d: 0.2 }));
-    for (let k = 1; k < 5; k++) q.put('iron', at(box(3.1, 0.06, 0.06), 0, k * 0.95, -0.1));
+    const bars = (plain) => tracery(3.2, 6.6, { t: 0.1, d: 0.2, back: true, plain });
+    q.pair('pale', bars(false), bars(true));
+    for (let k = 1; k < 5; k++) q.put('iron', at(faces(3.1, 0.06, 0.06, 'tbfk'), 0, k * 0.95, -0.1));
   }
   for (const s of [-1, 1]) {
     const q = b.in((s * W) / 2, 0, -D / 2, (s * -PI) / 2);
@@ -606,7 +634,7 @@ export function works(b, r) {
         if (r() > 0.15)
           q.put(
             'wood',
-            at(can(0.1, 0.1, 1.7, 6, false), (i - 3) * 3, 2.7 + j * 2.6, 0.7, PI / 2, 0, (r() - 0.5) * 0.2),
+            at(can(0.1, 0.1, 1.7, 5, false), (i - 3) * 3, 2.7 + j * 2.6, 0.7, PI / 2, 0, (r() - 0.5) * 0.2),
           );
     for (let i = 0; i < 3; i++)
       win(q.in(0, 0, 0.72), 'ogee', (i - 1) * 6, 3.6, 1.7, 3.4, 1, 'pale', 'mud', r);
@@ -684,7 +712,8 @@ export function works(b, r) {
     if (P.length) b.put('glass', geo(P, null, null, new Array((P.length / 3) * 2).fill(0)));
   }
   for (const x of [-W / 2 + 1.2, W / 2 - 1.2])
-    for (const z of [0, -D * 0.5]) b.in(x, 0.4, z).put('pale', column('lotus', H + 0.6, 0.6, 0.8));
+    for (const z of [0, -D * 0.5])
+      b.in(x, 0.4, z).pair('pale', column('lotus', H + 0.6, 0.6, 0.8), column('lotus', H + 0.6, 0.6, 0));
   /* wheels, benches, and shelves of letters nobody set */
   const gear = (R, n, t = 0.5) => {
     const P = [];
@@ -746,7 +775,7 @@ export function terrace(b, r) {
       b.put(
         'flagsT',
         at(
-          box(2.5, 0.6, 2.5, 0.05, 1),
+          chip(2.5, 0.6, 2.5, 0.05, true),
           (x + 0.5) * 2.55,
           -0.3 + (r() - 0.5) * 0.05,
           z * 2.55,

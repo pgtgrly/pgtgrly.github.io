@@ -1,9 +1,11 @@
 // The rest of the city. No house here belongs to one country: each was begun by one people and finished by two others.
 import * as T from './kit/three.min.js';
 import { clamp, rng, TAU } from './kit/shape.js';
-import { V, at, box, can, pipe, join, turn } from './kit/geo.js';
+import { V, at, can, pipe, turn } from './kit/geo.js';
+import { Bag, pack } from './bag.js';
+import { EVERYWHERE, inSight, ways } from './sight.js';
+import { box, faces } from './lean.js';
 import {
-  Bag,
   rect,
   ngon,
   starfoot,
@@ -16,7 +18,9 @@ import {
   plate,
   ringOf,
   column,
+  pane,
   eave,
+  roof,
   brackets,
   onion,
   gored,
@@ -26,41 +30,43 @@ import {
 } from './shapes.js';
 import { kiosk } from './gate.js';
 
-// a dark opening that can light up again. lod 0 has no surround
-const flat = (p) => {
-  const g = new T.ShapeGeometry(new T.Shape(p.map((q) => new T.Vector2(q[0], q[1])))).toNonIndexed();
-  return g;
-};
+// a dark opening that can light up again. From far away its surround is a line of stone above and below
 export function win(b, kind, x, y, w, h, lod, stone = 'pale', back = 'sand', r = Math.random) {
-  const p = arch(kind, w, h, { n: lod ? 8 : 4, foils: 5 });
-  b.put(back, tag(flat(p).translate(x, y, 0.04), 1000, r()));
-  if (lod) {
-    b.put(stone, ringOf(p, w * 0.13, 0.16, x, y, 0.02));
-    b.put(stone, at(box(w * 1.4, 0.14, 0.3), x, y - 0.05, 0.12));
-  } else
-    b.put(
-      stone,
-      at(box(w * 1.25, 0.16, 0.2), x, y - 0.06, 0.08),
-      at(box(w * 1.25, 0.16, 0.2), x, y + h + 0.04, 0.08),
-    );
+  const p = arch(kind, w, h, { n: lod ? 8 : 4, foils: 5, round: lod ? 5 : 2 }),
+    lines = [
+      at(faces(w * 1.25, 0.16, 0.2, 'tf'), x, y - 0.06, 0.08),
+      at(faces(w * 1.25, 0.16, 0.2, 'bf'), x, y + h + 0.04, 0.08),
+    ];
+  b.put(back, tag(pane(p).translate(x, y, 0.04), 1000, r()));
+  if (!lod) return b.near.put(stone, lines);
+  const sill = at(faces(w * 1.4, 0.14, 0.3, 'rltbf'), x, y - 0.05, 0.12);
+  return b.pair(stone, [ringOf(p, w * 0.13, 0.16, x, y), sill], lines);
 }
-const four = (b, f, w, d, only = 4) => {
-  for (let i = 0; i < only; i++)
-    f(b.in(0, 0, 0, [0, Math.PI, Math.PI / 2, -Math.PI / 2][i]), i < 2 ? w : d, i < 2 ? d : w, i);
+// the four sides of a house, the second one turned away from the street
+const four = (b, f, w, d, lod) => {
+  for (let i = 0; i < 4; i++) {
+    const q = b.in(0, 0, 0, [0, Math.PI, Math.PI / 2, -Math.PI / 2][i]);
+    f(i === 1 && lod ? q.hind : q, i < 2 ? w : d, i < 2 ? d : w, i);
+  }
 };
-const roof = (b, w, d, y, o, lod, m = 'roof') => {
-  const e = eave(w, d, { nu: lod ? 12 : 6, nv: lod ? 6 : 3, ...o }),
-    q = b.in(0, y, 0);
-  q.put(m, e.roof);
-  q.put('wood', e.under);
-  if (lod) q.put('verd', e.hips);
+// the water leaves out what is small on a house far away
+const small = (b, lod) => (lod ? b : b.near);
+// a cornice seen from far away
+const lip = (h, o) => [
+  [0, 0],
+  [o, h * 0.66],
+  [o, h],
+];
+const dome = (b, r, h, ribs, sharp, lod) => {
+  const far = gored(r, h, ribs, 0.1, sharp, 6);
+  lod ? b.pair('verd', gored(r, h, ribs, 0.1, sharp, 10), far) : b.put('verd', far);
 };
 // a wooden bay that leans out over the street
 export function bay(b, x, y, z, lod, r) {
   const q = b.in(x, y, z),
     w = 2.1,
     h = 2.7;
-  q.put(
+  small(q, lod).put(
     'pale',
     mould(rect(w * 0.9, 0.9), [
       [-0.45, -0.9],
@@ -70,18 +76,20 @@ export function bay(b, x, y, z, lod, r) {
       [0, 0.26],
     ]),
   );
-  if (!lod) {
-    q.put('wood', at(box(w * 0.84, h, 0.8), 0, h / 2, 0));
-    return;
-  }
-  q.put('wood', at(box(w * 0.84, 0.8, 0.84), 0, 0.6, 0));
-  for (const s of [-0.4, -0.13, 0.13, 0.4]) q.put('wood', at(box(0.11, 1.5, 0.11), s * w, 1.7, 0.38));
+  (lod ? q.far : q).put('wood', at(faces(w * 0.84, h, 0.8, 'rltf'), 0, h / 2, 0));
+  if (lod) screens(q.near, w, h, r);
+}
+// the carved screens of a bay, the dark behind them and its little roof
+function screens(q, w, h, r) {
+  q.put('wood', at(faces(w * 0.84, 0.8, 0.84, 'rltbf'), 0, 0.6, 0));
+  for (const s of [-0.4, -0.13, 0.13, 0.4])
+    q.put('wood', at(faces(0.11, 1.5, 0.11, 'rlf'), s * w, 1.7, 0.38));
   for (const [s] of [
     [1, 1],
     [-1, -1],
   ])
-    q.put('wood', at(box(0.1, 1.5, 0.8), s * 0.42 * w, 1.7, 0));
-  q.put('sand', tag(at(box(w * 0.74, 1.5, 0.5), 0, 1.7, 0), 1000, r()));
+    q.put('wood', at(faces(0.1, 1.5, 0.8, 'rlf'), s * 0.42 * w, 1.7, 0));
+  q.put('sand', tag(at(faces(w * 0.74, 1.5, 0.5, 'rlf'), 0, 1.7, 0), 1000, r()));
   for (const s of [-0.265, 0, 0.265])
     q.in(s * w, 1.75, 0.44).put(
       'pale',
@@ -96,6 +104,9 @@ export function bay(b, x, y, z, lod, r) {
           [0.29, 0.72],
         ].reverse(),
         0.08,
+        [],
+        0,
+        true,
       ),
     );
   const e = eave(w, 0.9, { over: 0.35, rise: 0.55, curl: 0.16, topw: 0.5, nu: 6, nv: 3, thick: 0.06 }),
@@ -114,13 +125,15 @@ export const KINDS = {
     b.put('conc', block(rect(w + 1.6, d + 1.6), -2, 0.9));
     for (let i = 0; i < n; i++) {
       if (i && i % 3 === 0) {
-        if (lod) b.in(0, y - 1.35, 0).put('wood', brackets(W - 0.4, D - 0.4, 1.3, { gap: 2.2, out: 1.6 }));
-        roof(b, W, D, y - 0.25, { over: 2.7, rise: 1.9, curl: 1.15, topw: 0.82 }, lod);
+        if (lod)
+          b.in(0, y - 1.35, 0).near.put('wood', brackets(W - 0.4, D - 0.4, 1.3, { gap: 2.2, out: 1.6 }));
+        roof(b.in(0, y - 0.25, 0), W, D, { over: 2.7, rise: 1.9, curl: 1.15, topw: 0.82 }, { fine: lod });
         y += 1.4;
         W *= 0.84;
         D *= 0.84;
+        if (lod) b.far.put('conc', at(faces(W, 1.6, D, 'rlfk'), 0, y - 0.8, 0)); // or light comes through under the roof
       }
-      b.put('conc', at(box(W * 0.74, fh, D * 0.74), 0, y + fh / 2, 0));
+      b.put('conc', at(faces(W * 0.74, fh, D * 0.74, 'rlbfk'), 0, y + fh / 2, 0));
       b.put('conc', at(box(W, 0.5, D), 0, y + fh - 0.25, 0));
       four(
         b,
@@ -129,7 +142,15 @@ export const KINDS = {
             g = a / m;
           for (let k = 0; k <= m; k++) {
             if (k === m) continue;
-            f.put('conc', at(box(0.7, fh - 0.4, 0.9), -a / 2 + g * k + 0.35, y + fh / 2 - 0.2, c / 2 - 0.45));
+            f.put(
+              'conc',
+              at(
+                faces(0.7, fh - 0.4, 0.9, lod ? 'rlfk' : 'rlf'),
+                -a / 2 + g * k + 0.35,
+                y + fh / 2 - 0.2,
+                c / 2 - 0.45,
+              ),
+            );
           }
           if (side === 1 && !lod) return;
           for (let k = 0; k < m; k++) {
@@ -137,7 +158,8 @@ export const KINDS = {
               q = r();
             if (q < 0.28 && i) bay(f, x, y + 0.5, c / 2 - 0.1, lod, r);
             else {
-              if (q < 0.75) f.put('conc', at(box(g - 0.7, 1.15, 0.22), x, y + 0.55, c / 2 - 0.15));
+              if (q < 0.75)
+                small(f, lod).put('conc', at(faces(g - 0.7, 1.15, 0.22, 'tfk'), x, y + 0.55, c / 2 - 0.15));
               f.put(
                 'conc',
                 tag(
@@ -151,11 +173,18 @@ export const KINDS = {
         },
         W,
         D,
+        lod,
       );
       y += fh;
     }
-    if (lod) b.in(0, y - 1.35, 0).put('wood', brackets(W - 0.4, D - 0.4, 1.3, { gap: 2.2, out: 1.6 }));
-    roof(b, W, D, y - 0.2, { over: 2.6, rise: 6.4, curl: 1.35, topw: 0.05, sag: 1.9 }, lod);
+    if (lod) b.in(0, y - 1.35, 0).near.put('wood', brackets(W - 0.4, D - 0.4, 1.3, { gap: 2.2, out: 1.6 }));
+    roof(
+      b.in(0, y - 0.2, 0),
+      W,
+      D,
+      { over: 2.6, rise: 6.4, curl: 1.35, topw: 0.05, sag: 1.9 },
+      { fine: lod },
+    );
     b.in(0, y + 5.9, 0).put(
       'gold',
       turn(
@@ -193,7 +222,13 @@ export const KINDS = {
           { cap: false },
         ),
       );
-      b.put('pale', mould(starfoot(W - 0.5, D - 0.5, 0.1), cornice(0.9, 0.9)).translate(0, y + h - 0.9, 0));
+      const foot = [starfoot(W - 0.5, D - 0.5, 0.1), rect(W - 0.5, D - 0.5)],
+        edge = [cornice(0.9, 0.9), lip(0.9, 0.9)];
+      b.in(0, y + h - 0.9, 0).pair(
+        'pale',
+        mould(foot[0], edge[lod ? 0 : 1]),
+        mould(foot[lod ? 0 : 1], edge[1]),
+      );
       four(
         b,
         (f, a, c) => {
@@ -213,7 +248,9 @@ export const KINDS = {
             );
           for (const s of [-1, 1])
             if (r() > 0.15)
-              f.in(s * a * 0.43, y + h, c * 0.43).put('pale', spire(0.55, 2.7 - i * 0.15, 4, !lod));
+              small(f, lod)
+                .in(s * a * 0.43, y + h, c * 0.43)
+                .put('pale', spire(0.55, 2.7 - i * 0.15, 4, !lod));
           if (lod)
             for (let k = 0; k < m; k++)
               kiosk(
@@ -223,17 +260,18 @@ export const KINDS = {
                 'verd',
                 'pale',
               );
-          else f.put('verd', at(gored(0.9, 1.6, 4, 0, 1, 3), 0, y + h, c / 2 - 1.2));
+          else f.near.put('verd', at(gored(0.9, 1.6, 3, 0, 1, 2), 0, y + h, c / 2 - 1.2));
         },
         W,
         D,
+        lod,
       );
       y += h;
       W *= 0.84;
       D *= 0.84;
     }
     b.put('pale', mould(ngon(8, W * 0.5, Math.PI / 8), plinth(1.6, 0.5)).translate(0, y, 0));
-    b.in(0, y + 1.5, 0).put('verd', gored(W * 0.46, W * 0.72, 12, 0.1, 0.7, lod ? 14 : 6));
+    dome(b.in(0, y + 1.5, 0), W * 0.46, W * 0.72, 12, 0.7, lod);
     b.in(0, y + 1.5 + W * 0.7, 0).put(
       'gold',
       turn(
@@ -286,6 +324,7 @@ export const KINDS = {
       },
       w,
       d,
+      lod,
     );
     y = 8.8;
     let W = w,
@@ -307,7 +346,7 @@ export const KINDS = {
             f.put(
               'pale',
               at(
-                box(0.55, H + (i % 2 ? 0.4 : 1.3), 0.8),
+                faces(0.55, H + (i % 2 ? 0.4 : 1.3), 0.8, 'rltf'),
                 -a / 2 + 0.28 + ((a - 0.56) * i) / m,
                 y + H / 2 + 0.3,
                 c / 2 - 0.4,
@@ -327,12 +366,16 @@ export const KINDS = {
                 );
             if (lod)
               for (let j = 0; j * 3.3 < H - 2; j++)
-                f.put('verd', at(box(a / m - 0.5, 0.7, 0.12), x, y + 0.2 + j * 3.3, c / 2 - 0.3));
+                f.near.put(
+                  'verd',
+                  at(faces(a / m - 0.5, 0.7, 0.12, 'tbf'), x, y + 0.2 + j * 3.3, c / 2 - 0.3),
+                );
           }
-          f.put('zell', at(box(a - 0.7, 1.5, 0.16), 0, y + H - 1.6, c / 2 - 0.2));
+          f.put('zell', at(faces(a - 0.7, 1.5, 0.16, 'tbf'), 0, y + H - 1.6, c / 2 - 0.2));
         },
         W,
         D,
+        lod,
       );
       y += H;
       b.put('pale', at(box(W - 0.2, 0.5, D - 0.2), 0, y, 0));
@@ -354,7 +397,7 @@ export const KINDS = {
       const a = (i / 12) * TAU;
       win(b.in(0, y, 0, a).in(0, 0, R * 0.985), 'horse', 0, 1.2, R * 0.28, 3.4, lod, 'pale', 'sand', r);
     }
-    b.in(0, y + 6.4, 0).put('verd', gored(R * 1.03, R * 1.05, 16, 0.1, 0.8, lod ? 14 : 6));
+    dome(b.in(0, y + 6.4, 0), R * 1.03, R * 1.05, 16, 0.8, lod);
     b.in(0, y + 6.3 + R, 0).put(
       'gold',
       turn(
@@ -392,7 +435,11 @@ export const KINDS = {
         ),
       );
       for (let i = 0; i <= m; i++)
-        b.in(-w / 2 + i * s, 0, d / 2 + 0.3).put('pale', column('twist', g - 0.4, 0.3, 0.6));
+        b.in(-w / 2 + i * s, 0, d / 2 + 0.3).pair(
+          'pale',
+          column('twist', g - 0.4, 0.3, 0.6),
+          column('twist', g - 0.4, 0.3, 0),
+        );
     } else {
       b.put('sand', at(box(w, g, 0.8), 0, g / 2, d / 2 - 0.4));
       for (let i = 0; i < m; i++)
@@ -431,17 +478,17 @@ export const KINDS = {
         if (f % 2 === 1 || f === 0) {
           q.put('pale', at(box(W + 0.2, 0.28, 1.3), 0, y + 0.05, D / 2 + 0.5));
           if (lod) {
-            q.put(
+            q.near.put(
               'iron',
-              at(box(W, 0.07, 0.07), 0, y + 1.2, D / 2 + 1.06),
-              at(box(W, 0.05, 0.05), 0, y + 0.35, D / 2 + 1.06),
+              at(faces(W, 0.07, 0.07, 'tbfk'), 0, y + 1.2, D / 2 + 1.06),
+              at(faces(W, 0.05, 0.05, 'tbfk'), 0, y + 0.35, D / 2 + 1.06),
             );
             for (let i = 0; i < W / 0.5; i++)
               if (r() > 0.1)
-                q.put(
+                q.near.put(
                   'iron',
                   at(
-                    box(0.045, 0.95, 0.045),
+                    faces(0.045, 0.95, 0.045, 'rlfk'),
                     -W / 2 + 0.25 + i * 0.5,
                     y + 0.72,
                     D / 2 + 1.06,
@@ -468,9 +515,9 @@ export const KINDS = {
     );
     for (let i = 0; i < m; i++) {
       const q = b.in((i - (m - 1) / 2) * s, y + 0.3, d / 2 - 0.5);
-      q.put('pale', at(box(1.9, 2.6, 1.4), 0, 1.3, 0));
+      q.put('pale', at(faces(1.9, 2.6, 1.4, 'rlf'), 0, 1.3, 0));
       win(q.in(0, 0, 0.7), 'round', 0, 0.3, 1.1, 1.9, lod, 'sand', 'pale', r);
-      q.put('verd', at(can(1.05, 1.05, 1.5, 10, false), 0, 2.55, 0, Math.PI / 2));
+      q.put('verd', at(can(1.05, 1.05, 1.5, lod ? 10 : 6, false), 0, 2.55, 0, Math.PI / 2));
     }
     for (const s of [-1, 1]) {
       const q = b.in(s * (w / 2 - 1), 0, d / 2 - 1);
@@ -486,7 +533,8 @@ export const KINDS = {
           [0, y + 2.2],
         ]),
       );
-      q.in(0, y + 2, 0).put('verd', onion(2.3, 5, lod ? 20 : 8));
+      const top = q.in(0, y + 2, 0);
+      lod ? top.pair('verd', onion(2.3, 5, 20), onion(2.3, 5, 8, 7)) : top.put('verd', onion(2.3, 5, 8, 7));
       q.in(0, y + 6.8, 0).put(
         'gold',
         turn(
@@ -539,7 +587,7 @@ export const KINDS = {
               f.put(
                 'wood',
                 at(
-                  can(0.09, 0.09, 1.5, 5, false),
+                  can(0.09, 0.09, 1.5, 4, true),
                   ((i - 2.5) * a) / 6.6,
                   y + 3.6,
                   c / 2 - k + 0.3,
@@ -548,11 +596,12 @@ export const KINDS = {
                   (r() - 0.5) * 0.2,
                 ),
               );
-          if (j % 2) f.put('pale', at(box(a - k * 2 + 0.1, 0.35, 0.2), 0, y - 0.75, c / 2 - k));
+          if (j % 2) f.put('pale', at(faces(a - k * 2 + 0.1, 0.35, 0.2, 'rltbf'), 0, y - 0.75, c / 2 - k));
         }
       },
       w,
       d,
+      lod,
     );
     const W = w - 2.2,
       D = d - 2.2;
@@ -578,6 +627,7 @@ export const KINDS = {
       },
       W,
       D,
+      lod,
     );
     b.put(
       'mud',
@@ -586,7 +636,7 @@ export const KINDS = {
         [-0.3, h + 4],
       ]),
     );
-    b.in(0, h + 4, 0).put('pale', gored(2.1, 2.8, 8, 0.1));
+    b.in(0, h + 4, 0).put('pale', gored(2.1, 2.8, 8, 0.1, 1, lod ? 12 : 5));
     return h + 7;
   },
   // roofs of split pine, steep enough for snow, on walls fitted so close a knife won't go in
@@ -610,6 +660,7 @@ export const KINDS = {
       },
       w,
       d,
+      lod,
     );
     let y = 10,
       W = w * 0.92,
@@ -637,21 +688,20 @@ export const KINDS = {
         },
         W,
         D,
+        lod,
       );
       roof(
-        b,
+        b.in(0, y + h - 0.5, 0),
         W,
         D,
-        y + h - 0.5,
         { over: 1.5, rise: 4.4 + i * 0.5, curl: 0.35, topw: 0.5, sag: 1.35, thick: 0.1 },
-        lod,
-        'wood',
+        { m: 'wood', fine: lod },
       );
       y += h + 2.3;
       W *= 0.69;
       D *= 0.69;
     }
-    b.in(0, y, 0).put('wood', spire(W * 0.9, 9, 4));
+    b.in(0, y, 0).pair('wood', spire(W * 0.9, 9, 4), spire(W * 0.9, 9, 4, 1));
     return y + 9;
   },
   // the tower that kept the star cool: a waist of concrete with a tiled hem and somebody's lattice on top
@@ -691,7 +741,8 @@ export const KINDS = {
       }
       q.computeVertexNormals();
     }
-    b.put('conc', g, q);
+    b.put('conc', g);
+    b.near.put('conc', q);
     b.put(
       'zell',
       shaft(
@@ -732,55 +783,50 @@ export const KINDS = {
     return h;
   },
 };
-/* one of each, far enough away to be simple, repeated all over the plain. Only the ones in view are drawn */
+/* one of each, far enough away to be simple, repeated all over the plain. Only the ones in view are drawn, and none that stands behind the gate */
 export class Plain {
   constructor(M, parent, r, spots) {
-    Object.assign(this, { M, parent, r, sets: {} });
-    const fix = (kind, x, y, z, a, s, k = 1) => ({
-      c: V(x, y + 30, z),
-      m: new T.Matrix4().compose(
+    Object.assign(this, { M, parent, sets: {} });
+    const fix = (x, y, z, a, s, k = 1) =>
+      new T.Matrix4().compose(
         V(x, y, z),
         new T.Quaternion().setFromEuler(new T.Euler((r() - 0.5) * 0.03, a, (r() - 0.5) * 0.03)),
         V(s, s * k, s),
-      ),
-    });
-    for (const p of spots) (this.sets[p[0]] ||= { all: [], os: [] }).all.push(fix(...p));
-    this.F = new T.Frustum();
-    this.PM = new T.Matrix4();
-    this.S = new T.Sphere(V(), 46);
+      );
+    for (const [kind, ...p] of spots)
+      (this.sets[kind] ||= { all: [], os: [] }).all.push({ m: fix(...p), box: new T.Box3() });
   }
   *make() {
     for (const kind in this.sets) {
-      const q = this.sets[kind],
-        b = new Bag();
+      const { all, os } = this.sets[kind],
+        b = new Bag(),
+        size = new T.Box3();
       KINDS[kind](b, { r: rng(kind.length * 7) });
       for (const m in b.lists) {
-        const o = new T.InstancedMesh(join(b.lists[m]), this.M.far(m), q.all.length);
+        const [g, close, plain] = pack(b.lists[m]),
+          o = new T.InstancedMesh(g, this.M.far(m), all.length);
+        g.computeBoundingBox();
+        size.union(g.boundingBox);
         o.frustumCulled = false;
         o.receiveShadow = true;
         o.castShadow = false;
         o.name = 'city ' + kind + ' ' + m;
-        q.all.forEach((e, i) => o.setMatrixAt(i, e.m));
-        this.parent.add(o);
-        q.os.push(o);
+        all.forEach((e, i) => o.setMatrixAt(i, e.m));
+        this.parent.add(ways(o, { close, plain, box: EVERYWHERE }));
+        os.push(o);
       }
+      for (const e of all) e.box.copy(size).applyMatrix4(e.m).min.y = -90; // the water shows them too, upside down
       yield;
     }
   }
   look(cam) {
-    this.F.setFromProjectionMatrix(this.PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     for (const k in this.sets) {
-      const { all, os } = this.sets[k];
-      let n = 0;
-      for (const e of all) {
-        this.S.center.copy(e.c);
-        if (!this.F.intersectsSphere(this.S)) continue;
-        for (const o of os) o.setMatrixAt(n, e.m);
-        n++;
-      }
+      const { all, os } = this.sets[k],
+        seen = all.filter((e) => inSight(cam, e.box));
       for (const o of os) {
-        o.count = n;
-        o.visible = n > 0;
+        seen.forEach((e, i) => o.setMatrixAt(i, e.m));
+        o.count = seen.length;
+        o.visible = seen.length > 0;
         o.instanceMatrix.needsUpdate = true;
       }
     }

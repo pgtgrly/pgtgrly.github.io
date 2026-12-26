@@ -1,7 +1,9 @@
 // A small star in a cage. Nearly out: a dark crust with fire in the cracks. Awake: white gold, boiling, throwing loops.
 import * as T from './kit/three.min.js';
 import { mix, TAU } from './kit/shape.js';
-import { V, at, box, ball, pipe, join, turn, mesh } from './kit/geo.js';
+import { V, at, ball, pipe, join, turn, mesh } from './kit/geo.js';
+import { box, faces, thin } from './lean.js';
+import { ways, versions } from './sight.js';
 import { ngon, mould, cornice, column, plate, spire, rect } from './shapes.js';
 import { U, STAR } from './stone.js';
 
@@ -16,7 +18,7 @@ export function star(w, scene) {
   scene.add(g);
   const u = { uTime: U.uTime, uWake: U.uWake, uFeed: U.uFeed, uGate: U.uGate, uFlash: { value: 0 } };
   const body = new T.Mesh(
-    ball(R, 72, 48),
+    ball(R, 48, 32),
     new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -78,20 +80,16 @@ export function cage(bag, w, scene, M) {
         r = 15.2 + 1.4 * Math.cos(th * 2);
       pts.push(V(Math.cos(th) * r, C + Math.sin(th) * r * 1.06, 0));
     }
-    q.put(
-      'pale',
-      pipe(pts, (t) => 0.95 * mix(1.1, 0.55, t), 6, 40),
-    );
-    q.put(
-      'gold',
-      pipe(
-        pts.map((p) => p.clone().add(V(-0.75 * Math.cos(0), 0, 0))),
+    const rib = pipe(pts, (t) => 0.95 * mix(1.1, 0.55, t), 6, 32),
+      line = pipe(
+        pts.map((p) => p.clone().add(V(-0.75, 0, 0))),
         0.16,
-        5,
-        36,
-      ),
-    );
-    q.in(9.6, 0, 0).put('pale', column('lotus', 7.2, 1.15));
+        4,
+        28,
+      );
+    q.pair('pale', rib, thin(rib, 4, 3));
+    q.pair('gold', line, thin(line, 3, 4));
+    q.in(9.6, 0, 0).pair('pale', column('lotus', 7.2, 1.15), column('lotus', 7.2, 1.15, 0));
     q.put('carve', at(box(5.2, 1.2, 3.2, 0.08, 1), 9.4, 7.7, 0));
     q.in(17.2, 0, 0).put(
       'sand',
@@ -144,19 +142,20 @@ export function cage(bag, w, scene, M) {
     [13.5, 0.2, 1.45, 0.045],
   ]) {
     const n = 72,
-      L = [new T.TorusGeometry(r, t, 6, 90)];
-    L.push(
-      at(new T.TorusGeometry(r, t * 0.5, 5, 90), 0, 0, 1),
-      at(new T.TorusGeometry(r, t * 0.5, 5, 90), 0, 0, -1),
-    );
+      L = [
+        new T.TorusGeometry(r, t, 5, 80),
+        at(new T.TorusGeometry(r, t * 0.5, 4, 72), 0, 0, 1),
+        at(new T.TorusGeometry(r, t * 0.5, 4, 72), 0, 0, -1),
+      ];
     for (let k = 0; k < n; k++) {
-      const a = (k / n) * TAU;
-      L.push(
-        at(box(k % 6 ? 0.12 : 0.4, k % 6 ? 0.12 : 0.4, 2.1), Math.cos(a) * r, Math.sin(a) * r, 0, 0, 0, a),
-      );
+      const a = (k / n) * TAU,
+        q = k % 6 ? 0.12 : 0.4;
+      L.push(at(faces(q, q, 2.1, 'rltb'), Math.cos(a) * r, Math.sin(a) * r, 0, 0, 0, a));
     }
-    const o = mesh(join(L), M.gold);
+    const [g, close, plain] = versions(join(L), new T.TorusGeometry(r, t * 1.8, 4, 40)),
+      o = mesh(g, M.gold);
     o.position.set(0, C, 0);
+    ways(o, { close, plain, reach: 400, box: new T.Box3(V(-15, -15, -15), V(15, 15, 15)) });
     o.rotation.set(tilt, tilt * 0.7, 0);
     o.userData = { tilt, sp };
     scene.add(o);

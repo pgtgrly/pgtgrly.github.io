@@ -1,5 +1,6 @@
 // The black stones the words are let into, and where each one stands.
-import { V, at, box, ball } from './kit/geo.js';
+import { V, at, ball } from './kit/geo.js';
+import { box } from './lean.js';
 import { rect, mould, plate, eave, arch } from './shapes.js';
 
 // a place on the screen, turned into a place in the city: d metres in front of the camera, sx and sy from -1 to 1

@@ -2,11 +2,14 @@
 import * as T from './kit/three.min.js';
 import { start } from './kit/world.js';
 import { clamp, mix, smooth, fbm, noise, rng, TAU } from './kit/shape.js';
-import { V, at, ball, join, mesh, pipe } from './kit/geo.js';
+import { V, at, ball, mesh, pipe } from './kit/geo.js';
 import { Water, motes, ground } from './kit/nature.js';
 
 import { surfaces, U, STAR } from './stone.js';
-import { Bag, rubble, column } from './shapes.js';
+import { rubble, column } from './shapes.js';
+import { Bag } from './bag.js';
+import { eye, ways } from './sight.js';
+import { banks, thin } from './lean.js';
 import { gate, GATE } from './gate.js';
 import { KINDS, Plain } from './city.js';
 import { road, wires, bridge, hall, court, works, terrace } from './places.js';
@@ -247,23 +250,28 @@ const plan = {
     w.star2 = new Waking(w, say);
     w.redraw = () => w.run?.(2);
     w.lens = null;
+    eye.cam = w.cam;
+    if (tall) eye.reach = 45;
     const M = (w.M = surfaces(w));
     w.green = new Green(w);
     U.uTime = w.time;
     yield;
     const S = (w.star = star(w, scene));
-    const g = mesh(ground(land, { size: 900, n: w.phone ? 150 : 240, pack: 2.6, mid: [0, 120] }), M.flags, {
-      cast: false,
-    });
-    scene.add(g);
+    const n = w.phone ? 144 : 240;
+    for (const [g, how] of banks(ground(land, { size: 900, n, pack: 2.6, mid: [0, 120] }), n, 6))
+      scene.add(ways(mesh(g, M.flags, { cast: false }), how));
     yield;
     const r = rng(8),
       Gr = w.green,
       A0 = w.part({ to: 0.96 }),
-      G = w.part({ to: 7 }),
+      G = w.part({ to: 7 }).group,
+      r5 = rng(5),
       bag = new Bag();
-    gate(bag, w);
-    yield;
+    for (const build of gate) {
+      build(bag.in(0, 0, GATE), r5);
+      bag.all(M, G, 160);
+      yield;
+    }
     /* fallen things in the square */
     bag.in(-19, land(-19, 222) - 0.1, 222, 0.4).put('pale', column('lotus', 9, 0.95));
     bag.in(-13, 0.35, 231, 2.5, 1, 0, PI / 2 - 0.05).put('pale', column('stack', 9, 0.9));
@@ -277,14 +285,12 @@ const plan = {
         rubble(26, [10, 5], [0.4, 1.3], 5, [-28, 206]),
       );
     bag.put('gold', at(ball(1.3, 20, 14), 11, 0.4, 222));
-    bag
-      .in(41, 14, GATE - 6)
-      .put(
-        'bark',
-        roots([0, 11, 8.8], -14, 9, { seed: 3, r0: 0.55, wide: 14 }),
-        roots([-6, 12, 8.6], -14, 5, { seed: 6, r0: 0.4, wide: 8 }),
-      );
-    bag.all(M, G.group);
+    for (const g of [
+      ...roots([0, 11, 8.8], -14, 9, { seed: 3, r0: 0.55, wide: 14 }),
+      ...roots([-6, 12, 8.6], -14, 5, { seed: 6, r0: 0.4, wide: 8 }),
+    ])
+      bag.in(41, 14, GATE - 6).pair('bark', g, thin(g, 3, 4));
+    bag.all(M, G);
     yield;
     w.rings = cage(bag, w, scene, M);
     bag.all(M, scene);
@@ -300,7 +306,7 @@ const plan = {
       f,
     });
     A0.group.add(
-      Gr.ivy(
+      ...Gr.ivy(
         [
           face(-30, 0, 60, 34, GATE + 0.1, (a, b) => {
             const x = a * 60 - 30,
@@ -325,19 +331,20 @@ const plan = {
       if (n < -0.05 && Math.abs(x) < 24) continue;
       tops.push([x, 33.6, GATE + 1.6, 1.2 + r2() * (Math.abs(x) > 25 ? 9 : 2.0)]);
     }
-    const V1 = Gr.vines(tops);
-    A0.group.add(V1[0], mesh(join(V1[1]), M.bark));
+    A0.group.add(...Gr.vines(tops, M));
     yield;
-    const t1 = Gr.tree(
-        { seed: 11, height: 17, girth: 0.9, lean: -0.12 },
-        { each: 5, size: [0.5, 1.0], max: 7000 },
-      ),
-      tg = new T.Group();
-    tg.add(mesh(t1.wood, M.bark), t1.leaves);
+    const tg = new T.Group();
+    tg.add(
+      ...Gr.tree({ seed: 11, height: 17, girth: 0.9, lean: -0.12 }, M, {
+        each: 5,
+        size: [0.5, 1.0],
+        max: 7000,
+      }),
+    );
     tg.position.set(40, 25, GATE - 1);
     A0.group.add(tg);
     A0.group.add(
-      Gr.grass(
+      ...Gr.grass(
         Math.round(6000 * w.detail),
         [0, 212],
         [60, 26],
@@ -501,8 +508,7 @@ const plan = {
           f = q() < 0.6;
         v.push([x, f ? 19.6 : 13.2, 138 + (q() < 0.75 ? 1.9 : -1.9), 1 + q() * q() * 7]);
       }
-      const V2 = Gr.vines(v);
-      St.group.add(V2[0], mesh(join(V2[1]), M.bark));
+      St.group.add(...Gr.vines(v, M));
       yield;
       const spots = [];
       for (const [x, z, s] of [
@@ -544,9 +550,9 @@ const plan = {
           d = 17 + r() * 30;
         return [Math.sin(a) * d, Math.cos(a) * d];
       });
-      St.group.add(w.lilies.pads, w.lilies.petals);
+      St.group.add(...w.lilies.meshes);
       St.group.add(
-        Gr.grass(
+        ...Gr.grass(
           Math.round(5200 * w.detail),
           [0, 116],
           [22, 72],
@@ -557,19 +563,23 @@ const plan = {
       );
       yield;
     }
-    KINDS.frame(bag.in(-27, 0, 160, PI / 2), { r, lod: 1 });
-    KINDS.gothic(bag.in(28, 0, 161, -PI / 2), { r, lod: 1 });
-    bag.all(M, St.group);
+    // each house on its own, so that it is only drawn when it is in sight
+    const house = (kind, ...at) => {
+      KINDS[kind](bag.in(...at), { r, lod: 1 });
+      bag.all(M, St.group);
+    };
+    house('frame', -27, 0, 160, PI / 2);
+    house('gothic', 28, 0, 161, -PI / 2);
     yield 1;
-    hall(bag.in(-19, 0, 117.5, PI / 2), r, Gr);
+    hall(bag.in(-19, 0, 117.5, PI / 2), r);
     bag.all(M, St.group);
     yield;
-    KINDS.deco(bag.in(29, 0, 131, -PI / 2), { r, lod: 1 });
-    KINDS.haus(bag.in(-26, 0, 87, PI / 2), { r, lod: 1 });
-    bag.all(M, St.group);
+    house('deco', 29, 0, 131, -PI / 2);
+    house('haus', -26, 0, 87, PI / 2);
     yield 2;
     court(bag.in(38, 0, 92, PI), r);
-    KINDS.mud(bag.in(27, 0, 60, -PI / 2), { r, lod: 1 });
+    bag.all(M, St.group);
+    house('mud', 27, 0, 60, -PI / 2);
     bag.in(38, 1.5, 92).put(
       'bark',
       ...[0, 1, 2, 3, 4, 5].map((i) => {
@@ -587,12 +597,14 @@ const plan = {
     bag.all(M, St.group);
     yield;
     {
-      const t = Gr.tree(
-          { seed: 17, height: 15, girth: 0.75, levels: 5, spread: 0.74, up: 0.06 },
-          { each: 5, size: [0.45, 0.85], max: Math.round(9000 * w.detail) },
-        ),
-        g = new T.Group();
-      g.add(mesh(t.wood, M.bark), t.leaves);
+      const g = new T.Group();
+      g.add(
+        ...Gr.tree({ seed: 17, height: 15, girth: 0.75, levels: 5, spread: 0.74, up: 0.06 }, M, {
+          each: 5,
+          size: [0.45, 0.85],
+          max: Math.round(9000 * w.detail),
+        }),
+      );
       g.position.set(38, 1.4, 92);
       St.group.add(g);
     }
@@ -625,7 +637,6 @@ const plan = {
     w.part({ from: 3.2 }).group.add(w.flies);
     yield 99;
   },
-  opened(w) {},
   tap(w, ray, u) {
     if (w.studio && u > 3.5 && u < 4.6 && ray.intersectsSphere(new T.Sphere(w.studio.bomb.position, 2.2))) {
       w.studio.light();

@@ -1,47 +1,9 @@
 // The mason's vocabulary: mouldings, arches from every tradition, columns, eaves, domes, tiers. Buildings are sentences made of these.
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, fbm, TAU } from './kit/shape.js';
-import { V, geo, at, box, join, pipe, turn, ball, sheet } from './kit/geo.js';
+import { V, geo, at, pipe, turn, ball, sheet } from './kit/geo.js';
+import { box, chip, faces } from './lean.js';
 
-/* collects pieces by material, each in its own place, and joins them at the end */
-export class Bag {
-  constructor(m = new T.Matrix4(), lists = {}) {
-    this.m = m;
-    this.lists = lists;
-  }
-  in(x = 0, y = 0, z = 0, ry = 0, s = 1, rx = 0, rz = 0) {
-    const k = Array.isArray(s) ? V(...s) : V(s, s, s);
-    return new Bag(
-      this.m
-        .clone()
-        .multiply(
-          new T.Matrix4().compose(
-            V(x, y, z),
-            new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')),
-            k,
-          ),
-        ),
-      this.lists,
-    );
-  }
-  put(mat, ...gs) {
-    for (const g of gs.flat(9)) if (g) (this.lists[mat] ||= []).push(g.clone().applyMatrix4(this.m));
-    return this;
-  }
-  all(M, parent, { cast = true } = {}) {
-    const out = [];
-    for (const k in this.lists) {
-      const o = new T.Mesh(join(this.lists[k]), M[k]);
-      o.castShadow = cast;
-      o.receiveShadow = true;
-      o.name = (this.name || '') + k;
-      parent.add(o);
-      out.push(o);
-    }
-    this.lists = {};
-    return out;
-  }
-}
 export const tag = (g, u, v = 0) => {
   const a = g.attributes.uv.array;
   for (let i = 0; i < a.length; i += 2) {
@@ -217,7 +179,7 @@ export const plinth = (h, o) => [
 ];
 
 /* openings: points from the left foot, over the top, to the right foot, round 0,0 at the middle of the sill */
-export function arch(kind, w, h, { n = 22, foils = 7 } = {}) {
+export function arch(kind, w, h, { n = 22, foils = 7, round = 7 } = {}) {
   const r = w / 2,
     P = [];
   const L = (x, y) => P.push([x, y]);
@@ -267,8 +229,8 @@ export function arch(kind, w, h, { n = 22, foils = 7 } = {}) {
         q = R * Math.sin(Math.PI / 2 / m) * 1.12,
         cx = R * Math.cos(am),
         y = cy + R * Math.sin(am) * 1.04;
-      for (let i = 0; i <= 7; i++) {
-        const t = am + (1 - (i / 7) * 2) * 1.75;
+      for (let i = 0; i <= round; i++) {
+        const t = am + (1 - (i / round) * 2) * 1.75;
         L(cx + q * Math.cos(t), y + q * Math.sin(t));
       }
     }
@@ -327,7 +289,8 @@ export function arch(kind, w, h, { n = 22, foils = 7 } = {}) {
 }
 const v2 = (p) => p.map((q) => new T.Vector2(q[0], q[1])),
   shift = (p, x, y) => p.map((q) => [q[0] + x, q[1] + y]);
-const slab = (shapes, d, bevel = 0) => {
+// bare: without its back, and for a wall without its four outer sides, where nobody can see them
+const slab = (shapes, d, bevel = 0, bare = false) => {
   const g = new T.ExtrudeGeometry(shapes, {
     depth: d - bevel * 2,
     bevelEnabled: bevel > 0,
@@ -339,11 +302,27 @@ const slab = (shapes, d, bevel = 0) => {
   });
   g.translate(0, 0, bevel - d);
   g.deleteAttribute('uv');
+  if (bare) {
+    g.computeBoundingBox();
+    const { min, max } = g.boundingBox,
+      p = g.attributes.position.array,
+      n = g.attributes.normal.array,
+      P = [],
+      N = [],
+      all = (i, k, v, by = 1e-4) => [i + k, i + k + 3, i + k + 6].every((j) => Math.abs(p[j] - v) < by);
+    for (let i = 0; i < p.length; i += 9) {
+      if (all(i, 2, min.z, bevel + 1e-4)) continue;
+      if (bare === 'sides' && [min, max].some((m) => all(i, 0, m.x) || all(i, 1, m.y))) continue;
+      P.push(...p.slice(i, i + 9));
+      N.push(...n.slice(i, i + 9));
+    }
+    return geo(P, N);
+  }
   g.setAttribute('uv', new T.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
   return g;
 };
 // a wall standing on 0, its face at z = 0, going back d, with holes in it: { x, y, p } p from arch(), or loops: [[x, y], ...]
-export function wall(w, h, d, holes = [], { bevel = 0, top = null } = {}) {
+export function wall(w, h, d, holes = [], { bevel = 0, top = null, bare = false } = {}) {
   const s = new T.Shape(
     v2(
       top
@@ -358,13 +337,15 @@ export function wall(w, h, d, holes = [], { bevel = 0, top = null } = {}) {
   );
   for (const o of holes)
     s.holes.push(new T.Path(v2(o.p ? shift(o.p, o.x || 0, Math.max(0.012, o.y || 0)) : o)));
-  return slab(s, d, bevel);
+  return slab(s, d, bevel, bare);
 }
-export const plate = (loop, d, holes = [], bevel = 0) => {
+export const plate = (loop, d, holes = [], bevel = 0, bare = false) => {
   const s = new T.Shape(v2(loop));
   for (const h of holes) s.holes.push(new T.Path(v2(h)));
-  return slab(s, d, bevel);
+  return slab(s, d, bevel, bare);
 };
+// what fills an opening: one flat face, looking forward
+export const pane = (p) => new T.ShapeGeometry(new T.Shape(v2(p))).toNonIndexed();
 // move the points of an open or closed line sideways
 export function aside(p, o, closed = false) {
   const n = p.length;
@@ -385,47 +366,76 @@ const nn = (a, b) => {
     l = Math.hypot(x, y);
   return l < 1e-6 ? null : [-y / l, x / l];
 };
-// the raised ring round an opening, w wide and standing d proud
-export const ringOf = (p, w, d, x = 0, y = 0, bevel = 0.03) => {
+// a strip between two lines that run side by side, inner and outer, from z0 to z1: its face, the side towards the inner line, and if wanted the outer side and the back
+function band(p, o, z0, z1, { bevel = 0, outside = true, back = false } = {}) {
+  const f = new Facets(),
+    z = z1 - bevel,
+    q = bevel ? aside(p, bevel) : p,
+    e = bevel ? aside(o, -bevel) : o;
+  if (bevel) {
+    q[0][1] = p[0][1];
+    q[q.length - 1][1] = p.at(-1)[1];
+    e[0][1] = o[0][1];
+    e[e.length - 1][1] = o.at(-1)[1];
+  }
+  for (let i = 0; i < p.length - 1; i++) {
+    const j = i + 1,
+      v = (l, k, h) => [l[k][0], l[k][1], h];
+    f.quad(v(q, i, z1), v(q, j, z1), v(e, j, z1), v(e, i, z1));
+    f.quad(v(p, i, z0), v(p, j, z0), v(p, j, z), v(p, i, z));
+    if (outside) f.quad(v(o, i, z0), v(o, i, z), v(o, j, z), v(o, j, z0));
+    if (back) f.quad(v(p, i, z0), v(o, i, z0), v(o, j, z0), v(p, j, z0));
+    if (!bevel) continue;
+    f.quad(v(p, i, z), v(p, j, z), v(q, j, z1), v(q, i, z1));
+    if (outside) f.quad(v(e, i, z1), v(e, j, z1), v(o, j, z), v(o, i, z));
+  }
+  return f.done();
+}
+// the raised ring round an opening, w wide and standing d proud. Its back is against the wall
+export const ringOf = (p, w, d, x = 0, y = 0, bevel = 0) => {
   const o = aside(p, w);
   o[0][1] = p[0][1];
   o[o.length - 1][1] = p.at(-1)[1];
-  const g = plate([...o, ...[...p].reverse()].reverse(), d, [], bevel);
-  g.translate(x, y, d);
-  return g;
+  return band(p, o, 0, d, { bevel }).translate(x, y, 0);
 };
 
 /* pointed window tracery, w by h, bars t thick and d deep */
-export function tracery(w, h, { t = 0.12, d = 0.2, lights = 2 } = {}) {
-  const o = arch('point', w, h),
+export function tracery(w, h, { t = 0.12, d = 0.2, lights = 2, back = false, plain = false } = {}) {
+  const n = plain ? 6 : 14,
+    o = arch('point', w, h, { n }),
     out = [],
-    i0 = aside(o, -t * 1.3);
-  i0[0][1] = i0.at(-1)[1] = 0;
-  out.push(plate([...o, ...[...i0].reverse()].reverse(), d));
+    line = (p, by) => {
+      const i = aside(p, -by);
+      i[0][1] = i.at(-1)[1] = 0;
+      return i;
+    };
+  out.push(band(line(o, t * 1.3), o, -d, 0, { outside: false, back }));
   const lw = w / lights,
     lh = h * 0.6;
   for (let i = 0; i < lights; i++) {
-    const p = arch('point', lw - t, lh),
-      q = aside(p, -t * 0.7);
-    q[0][1] = q.at(-1)[1] = 0;
-    const g = plate([...p, ...[...q].reverse()].reverse(), d * 0.8);
-    g.translate(-w / 2 + lw * (i + 0.5), 0, -d * 0.1);
-    out.push(g);
+    const p = arch('point', lw - t, lh, { n });
+    out.push(
+      band(line(p, t * 0.7), p, -d * 0.9, -d * 0.1, { back, outside: !plain }).translate(
+        -w / 2 + lw * (i + 0.5),
+        0,
+        0,
+      ),
+    );
   }
   const r = w * 0.19,
     cy = h * 0.7,
-    m = 6;
-  for (const [R, k] of [
-    [r, t * 0.55],
-    [r * 0.42, t * 0.4],
-  ]) {
-    const g = new T.TorusGeometry(R, k, 5, 24);
+    m = plain ? 0 : 6;
+  for (const [R, k, sides, round] of [
+    [r, t * 0.55, 4, 18],
+    [r * 0.42, t * 0.4, 4, 10],
+  ].slice(0, plain ? 1 : 2)) {
+    const g = plain ? new T.TorusGeometry(R, k, 3, 8) : new T.TorusGeometry(R, k, sides, round);
     g.translate(0, cy, -d * 0.5);
     out.push(g);
   }
   for (let k = 0; k < m; k++) {
     const a = (k / m) * TAU;
-    const g = box(r * 0.56, t * 0.6, d * 0.5);
+    const g = faces(r * 0.56, t * 0.6, d * 0.5, back ? 'tbfk' : 'tbf');
     g.rotateZ(a);
     g.translate(Math.cos(a) * r * 0.7, cy + Math.sin(a) * r * 0.7, -d * 0.5);
     out.push(g);
@@ -456,7 +466,31 @@ export function shaft(rings, sect, { n = 40, twist = 0 } = {}) {
     }
   return T.toCreasedNormals(geo(P, null, I, U), 0.6);
 }
+// how wide the foot, the neck and the head of a column are, and how tall its head is, in its own radius
+const ENDS = {
+  lotus: [1.0, 0.86, 2.0, 3.4],
+  doric: [1.04, 0.86, 1.4, 1.6],
+  twist: [0.95, 0.95, 1.6, 1.9],
+  stack: [1.0, 0.95, 1.4, 1.2],
+};
+const outline = (kind, h, r) => {
+  const [foot, neck, head, cap] = ENDS[kind];
+  return [
+    mould(
+      ngon(8, r, Math.PI / 8),
+      [
+        [r * (foot - 1), 0],
+        [r * (neck - 1), h - r * cap],
+        [r * (head - 1), h - r * 0.5],
+      ],
+      { cap: false },
+    ),
+    at(box(r * 3.1, r * 0.5, r * 3.1), 0, h - r * 0.25, 0),
+  ];
+};
+// fine: how many sides, against the usual number. 0 gives the outline alone, for far away
 export function column(kind, h, r, fine = 1) {
+  if (!fine) return outline(kind, h, r);
   const n = Math.round(36 * fine),
     foot = mould(rect(r * 3, r * 3), [
       [0, 0],
@@ -466,13 +500,7 @@ export function column(kind, h, r, fine = 1) {
     top = (y) => at(box(r * 3.1, r * 0.5, r * 3.1), 0, y - r * 0.25, 0);
   if (kind === 'lotus') {
     const c = h - r * 0.5,
-      k = Array.from({ length: 13 }, (_, i) => {
-        const t = i / 12;
-        return [
-          r * (t < 0.08 ? mix(0.92, 1.08, t / 0.08) : mix(1.08, 0.86, t)),
-          mix(r * 0.6, c - r * 3.4, t),
-        ];
-      });
+      k = [0, 1 / 12, 1].map((t) => [r * (t ? mix(1.08, 0.86, t) : 0.92), mix(r * 0.6, c - r * 3.4, t)]);
     return [
       foot,
       shaft(
@@ -625,7 +653,7 @@ export function eave(
       q = a.attributes.uv;
     for (let i = 0; i < q.count; i++) q.setXY(i, q.getX(i) * L * 2, -q.getY(i) * sl);
     roof.push(a);
-    const b = sheet(nu, 2, (i, j) => P(s, 1 - i * 2, j * 0.5, -thick - 0.1 * j));
+    const b = sheet(nu, 1, (i, j) => P(s, 1 - i * 2, j * 0.5, -thick - 0.1 * j));
     under.push(b);
     const e = sheet(nu, 1, (i, j) => P(s, i * 2 - 1, 0, -thick * (1 - j)));
     under.push(e);
@@ -640,9 +668,24 @@ export function eave(
         .addScaledVector(d0, 0.5)
         .add(V(0, 0.42, 0)),
     );
-    return pipe(pts, (t) => 0.14 * (1 - 0.45 * Math.max(0, t - 0.7)), 6, 14);
+    return pipe(pts, (t) => 0.14 * (1 - 0.45 * Math.max(0, t - 0.7)), 5, 9);
   });
   return { roof, under, hips };
+}
+// a whole roof in its place, with a roll of metal along every hip. From far away it is laid out in bigger pieces and the rolls are left out
+export function roof(b, w, d, o, { m = 'roof', fine = true } = {}) {
+  const lay = (q, e) => {
+    q.put(m, e.roof);
+    q.put('wood', e.under);
+    return q;
+  };
+  if (!fine) {
+    lay(b.near, eave(w, d, { nu: 6, nv: 3, ...o }));
+    return lay(b.far, eave(w, d, { ...o, nu: 4, nv: 2 }));
+  }
+  const e = eave(w, d, { nu: 12, nv: 6, ...o });
+  lay(b.near, e).put('verd', e.hips);
+  return lay(b.far, eave(w, d, { ...o, nu: 12, nv: 3 }));
 }
 // brackets under an eave: stepping blocks, all round
 export function brackets(w, d, h, { gap = 1.1, out = 1 } = {}) {
@@ -652,7 +695,7 @@ export function brackets(w, d, h, { gap = 1.1, out = 1 } = {}) {
         const k = (i + 1) / 3;
         L.push(
           at(
-            box(0.18 + 0.3 * k, (h / 3) * 0.72, 0.2 + out * k),
+            faces(0.18 + 0.3 * k, (h / 3) * 0.72, 0.2 + out * k, 'rlbf'),
             x + Math.sin(a) * out * k * 0.5,
             (h * (i + 0.5)) / 3,
             z + Math.cos(a) * out * k * 0.5,
@@ -673,10 +716,10 @@ export function brackets(w, d, h, { gap = 1.1, out = 1 } = {}) {
   return L;
 }
 
-export const onion = (r, h, n = 28) =>
+export const onion = (r, h, n = 28, m = 16) =>
   turn(
-    Array.from({ length: 17 }, (_, i) => {
-      const t = i / 16;
+    Array.from({ length: m + 1 }, (_, i) => {
+      const t = i / m;
       return [
         r *
           (t < 0.55
@@ -725,12 +768,12 @@ export const spire = (r, h, n = 8, bare = 0) => {
         s = 0.1 + 0.18 * r * (1 - t);
       out.push(at(box(s, s * 1.1, s), Math.cos(a) * q, h * t, Math.sin(a) * q, 0.5, a, 0.6));
     }
-  out.push(at(ball(r * 0.13, 8, 6), 0, h * 1.0, 0));
+  out.push(at(ball(r * 0.13, 6, 4), 0, h * 1.0, 0));
   return out;
 };
 
 /* the corner of a broken wall: loose blocks along a line that isn't level any more */
-export function ragged(w, d, h, seed = 1, { bw = 1.5, bh = 0.75, keep = (x) => 1 } = {}) {
+export function ragged(w, d, h, seed = 1, { bw = 1.5, bh = 0.75, keep = (x) => 1, plain = false } = {}) {
   const r = rng(seed * 311),
     L = [],
     nx = Math.max(1, Math.round(w / bw));
@@ -739,10 +782,11 @@ export function ragged(w, d, h, seed = 1, { bw = 1.5, bh = 0.75, keep = (x) => 1
       n = Math.round((h / bh) * clamp(0.5 + fbm(x * 4 + seed, seed * 3.1, 0, 3) * 1.5) * keep(x));
     for (let j = 0; j < n; j++) {
       if (j === n - 1 && r() < 0.3) continue;
-      const s = j > n - 3 ? 1 : 0.2;
+      const s = j > n - 3 ? 1 : 0.2,
+        size = [(w / nx) * 0.985, bh * 0.985, d * (0.92 + r() * 0.08)];
       L.push(
         at(
-          box((w / nx) * 0.985, bh * 0.985, d * (0.92 + r() * 0.08), 0.05, 1),
+          plain ? faces(...size, 'rlfk') : chip(...size, 0.05),
           (x - 0.5) * w +
             (r() - 0.5) * 0.08 * s +
             (j % 2 ? (w / nx) * 0.25 : 0) * (i > 0 && i < nx - 1 ? 1 : 0),
@@ -782,5 +826,5 @@ export function rubble(n, spread, size, seed = 2, mid = [0, 0]) {
 /* stairs climbing away from you: n steps, each up by h and back by d */
 export const stairs = (w, n, h, d) =>
   Array.from({ length: n }, (_, i) =>
-    at(box(w, h * (i + 1), d * 1.02), 0, (h * (i + 1)) / 2, -(i + 0.5) * d),
+    at(faces(w, h * (i + 1), d * 1.02, 'rltfk'), 0, (h * (i + 1)) / 2, -(i + 0.5) * d),
   );

@@ -1,9 +1,10 @@
 // Everything that moved in when the people left.
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, noise, fbm, TAU } from './kit/shape.js';
-import { V, geo, pipe, Many } from './kit/geo.js';
+import { V, geo, pipe, join, mesh, Many } from './kit/geo.js';
 import { thinStuff, blade, tree } from './kit/nature.js';
-import './stone.js';
+import { thin, weave } from './lean.js';
+import { crowd, spread, versions, ways } from './sight.js';
 
 // a small leaf with a point and two shoulders, hanging from its stalk: grows along +y, faces +z
 const ivyLeaf = (() => {
@@ -27,9 +28,73 @@ const ivyLeaf = (() => {
   for (let i = 0; i < 8; i++) I.push(0, 1 + i, 1 + ((i + 1) % 8));
   return geo(P, null, I, Uv);
 })();
+// the same leaf in four triangles, for further off, and in two, half as big again, for shadows and the water
+const small = (() => {
+    const p = [0, 0.42, 0.07, 0, 0, 0, 0.5, 0.36, -0.07, 0, 1.02, -0.1, -0.5, 0.36, -0.07];
+    return geo(p, null, [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1], [0.5, 0.42, 0.5, 0, 1, 0.36, 0.5, 1, 0, 0.36]);
+  })(),
+  flat = (() => {
+    const p = [0, 0, 0, 0.5, 0.42, -0.07, 0, 1.02, -0.1, -0.5, 0.42, -0.07];
+    return geo(
+      p.map((v) => v * 1.45),
+      null,
+      [0, 1, 2, 0, 2, 3],
+      [0.5, 0, 1, 0.42, 0.5, 1, 0, 0.42],
+    );
+  })(),
+  [LEAF3, close, away, plain] = versions(ivyLeaf, small, flat),
+  leafy = (many, reach) => crowd(many.done().mesh, { close, away, plain, some: 0.5, reach });
+// wood in two versions: as it grew, and with fewer edges
+export function wood(g, M, reach = 60, sides = 3, every = 4) {
+  const [all, close, plain] = versions(g, thin(g, sides, every));
+  return ways(mesh(all, M.bark), { close, plain, reach });
+}
+// things that stand along the street, in lots, so that only those in sight are drawn
+const LOT = 40,
+  lot = (z) => Math.floor(z / LOT);
 const LEAF =
   'diffuseColor.rgb*=.62+.5*vL.y;float vein=smoothstep(.03,.0,abs(vL.x-.5));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5,vein*.4);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(2.1,1.05,.5),step(.93,h21(vec2(vK,7.)))*.8);';
 
+// n leaves about the ends of the twigs, all in one shape, each a kite folded along its middle
+function leafage(tips, n, size, r) {
+  const P = [],
+    N = [],
+    U = [];
+  for (let i = 0; i < n; i++) {
+    const [p, d] = tips[Math.floor(r() * tips.length)],
+      s = mix(size[0], size[1], r()),
+      l = size[1] * 1.7,
+      c = V(p.x + (r() - 0.5) * l, p.y + (r() - 0.5) * l * 0.8, p.z + (r() - 0.5) * l),
+      a = r() * TAU,
+      z = V(Math.cos(a) * 0.7, 0.5 + r() * 0.6, Math.sin(a) * 0.7).normalize(),
+      y = V(d.x + Math.cos(a), d.y * 0.4 - r() * 0.5, d.z + Math.sin(a));
+    y.addScaledVector(z, -y.dot(z)).normalize();
+    const x = y.clone().cross(z),
+      k = (X, Y, Z) =>
+        c
+          .clone()
+          .addScaledVector(x, X * s)
+          .addScaledVector(y, Y * s)
+          .addScaledVector(z, Z * s),
+      A = k(0, 0, 0),
+      B = k(0.42, 0.5, -0.12),
+      C = k(0, 1.05, -0.05),
+      D = k(-0.42, 0.5, -0.12);
+    for (const [q, u, v] of [
+      [A, 0.5, 0],
+      [B, 1, 0.5],
+      [C, 0.5, 1],
+      [A, 0.5, 0],
+      [C, 0.5, 1],
+      [D, 0, 0.5],
+    ]) {
+      P.push(q.x, q.y, q.z);
+      N.push(z.x, z.y, z.z);
+      U.push(u, v);
+    }
+  }
+  return geo(P, N, null, U);
+}
 export class Green {
   constructor(w) {
     this.w = w;
@@ -69,7 +134,7 @@ export class Green {
   /* ivy over flat faces. a face is { o: corner, u: across, v: up, n: out, w, h, f(a, b): how much grows there } */
   ivy(faces, n, { size = [0.18, 0.42], seed = 3 } = {}) {
     const r = rng(seed),
-      m = new Many(ivyLeaf, this.ivyM, n),
+      beds = {},
       area = faces.map((f) => f.w * f.h),
       sum = area.reduce((a, b) => a + b, 0);
     faces.forEach((f, k) => {
@@ -91,7 +156,8 @@ export class Green {
         const s = mix(size[0], size[1], r() * r()) * (1 + clamp(d) * 0.5),
           q = r() * TAU,
           l = 0.04 + r() * 0.22 * clamp(d * 2.5);
-        m.aim(
+        // in beds of twenty metres, so that only those in sight are drawn
+        (beds[[Math.round(px / 20), py > 16]] ||= []).push([
           px + f.n[0] * l,
           py + f.n[1] * l,
           pz + f.n[2] * l,
@@ -102,20 +168,27 @@ export class Green {
           -f.v[0] + f.u[0] * Math.cos(q) * 0.9,
           -f.v[1] + f.u[1] * Math.cos(q) * 0.9 + 0.15,
           -f.v[2] + f.u[2] * Math.cos(q) * 0.9,
-        );
+        ]);
         put++;
       }
     });
-    return m.done().mesh;
+    return Object.values(beds).map((all) => {
+      const m = new Many(LEAF3, this.ivyM, all.length);
+      for (const q of all) m.aim(...q);
+      return leafy(m, 24);
+    });
   }
   /* vines hanging from points: [x, y, z, length] */
-  vines(tops, { gap = 0.16, size = [0.16, 0.34], seed = 5, sway = 0.5 } = {}) {
+  vines(tops, M, { gap = 0.16, size = [0.16, 0.34], seed = 5, sway = 0.5 } = {}) {
     const r = rng(seed),
-      lines = [];
-    let n = 0;
-    for (const t of tops) n += Math.ceil(t[3] / gap) * 2;
-    const m = new Many(ivyLeaf, this.vineM, n);
+      lots = {};
+    for (const [, , z, L] of tops) {
+      const q = (lots[lot(z)] ||= { n: 0, lines: [] });
+      q.n += Math.ceil(L / gap) * 2;
+    }
+    for (const q of Object.values(lots)) q.m = new Many(LEAF3, this.vineM, q.n);
     for (const [x, y, z, L] of tops) {
+      const { m, lines } = lots[lot(z)];
       const a = r() * TAU,
         b = r() * 9,
         pts = [];
@@ -152,72 +225,49 @@ export class Green {
         }
       }
     }
-    return [m.done().mesh, lines];
+    return Object.values(lots).flatMap(({ m, lines }) => [leafy(m, 12), wood(join(lines), M, 24)]);
   }
-  // a tree in one piece, cheap enough for a whole street of them
+  // trees in one piece each, cheap enough for a whole street of them. From further off they have half as many leaves, each a little bigger
   grove(o, spots, M, { n = 1500, size = [0.5, 0.95] } = {}) {
     const t = tree({ height: 11, girth: 0.45, levels: 4, split: [2, 3], spread: 0.62, up: 0.1, ...o }),
       r = rng((o.seed || 1) * 31),
-      P = [],
-      N = [],
-      U2 = [];
-    for (let i = 0; i < n; i++) {
-      const [p, d] = t.tips[Math.floor(r() * t.tips.length)],
-        s = mix(size[0], size[1], r()),
-        l = size[1] * 1.7,
-        c = V(p.x + (r() - 0.5) * l, p.y + (r() - 0.5) * l * 0.8, p.z + (r() - 0.5) * l),
-        a = r() * TAU,
-        z = V(Math.cos(a) * 0.7, 0.5 + r() * 0.6, Math.sin(a) * 0.7).normalize(),
-        y = V(d.x + Math.cos(a), d.y * 0.4 - r() * 0.5, d.z + Math.sin(a));
-      y.addScaledVector(z, -y.dot(z)).normalize();
-      const x = y.clone().cross(z),
-        k = (X, Y, Z) =>
-          c
-            .clone()
-            .addScaledVector(x, X * s)
-            .addScaledVector(y, Y * s)
-            .addScaledVector(z, Z * s),
-        A = k(0, 0, 0),
-        B = k(0.42, 0.5, -0.12),
-        C = k(0, 1.05, -0.05),
-        D = k(-0.42, 0.5, -0.12);
-      for (const [q, u, v] of [
-        [A, 0.5, 0],
-        [B, 1, 0.5],
-        [C, 0.5, 1],
-        [A, 0.5, 0],
-        [C, 0.5, 1],
-        [D, 0, 0.5],
-      ]) {
-        P.push(q.x, q.y, q.z);
-        N.push(z.x, z.y, z.z);
-        U2.push(u, v);
-      }
-    }
-    const g = geo(P, N, null, U2),
-      a = new T.InstancedMesh(t.wood, M.bark, spots.length),
-      b = new T.InstancedMesh(g, this.treeM, spots.length);
-    spots.forEach(([x, y, z, s = 1, q = 0], i) => {
-      const m = new T.Matrix4().compose(
-        V(x, y, z),
-        new T.Quaternion().setFromEuler(new T.Euler((r() - 0.5) * 0.16, q, (r() - 0.5) * 0.16)),
-        V(s, s, s),
+      fewer = (k) => {
+        const bigger = size.map((v) => v / Math.sqrt(k));
+        return leafage(t.tips, n * k, bigger, rng(9));
+      },
+      leaves = [leafage(t.tips, n, size, r), fewer(0.53), fewer(0.25)],
+      stems = [t.wood, thin(t.wood, 4, 2), thin(t.wood, 3, 4)],
+      lots = {};
+    for (const [x, y, z, s = 1, q = 0] of spots)
+      (lots[z > 125 ? 'gate end' : z > 90 ? 'street' : x < 0 ? 'left' : 'right'] ||= []).push(
+        new T.Matrix4().compose(
+          V(x, y, z),
+          new T.Quaternion().setFromEuler(new T.Euler((r() - 0.5) * 0.16, q, (r() - 0.5) * 0.16)),
+          V(s, s, s),
+        ),
       );
-      a.setMatrixAt(i, m);
-      b.setMatrixAt(i, m);
+    return [
+      [stems, M.bark],
+      [leaves, this.treeM],
+    ].flatMap(([shapes, mat]) => {
+      const [g, close, plain, glass] = versions(...shapes);
+      return Object.values(lots).map((at) => {
+        const m = new T.InstancedMesh(g, mat, at.length);
+        at.forEach((q, i) => m.setMatrixAt(i, q));
+        m.castShadow = m.receiveShadow = true;
+        g.computeBoundingBox();
+        m.computeBoundingBox();
+        m.computeBoundingSphere();
+        m.name = 'grove';
+        return ways(m, { close, plain, glass, reach: 42, box: m.boundingBox });
+      });
     });
-    for (const m of [a, b]) {
-      m.castShadow = m.receiveShadow = true;
-      m.computeBoundingSphere();
-      m.name = 'grove';
-    }
-    return [a, b];
   }
-  tree(o = {}, { each = 5, size = [0.35, 0.7], leafy = 1, max = 26000 } = {}) {
+  tree(o, M, { each = 5, size = [0.35, 0.7], max = 26000 } = {}) {
     const t = tree({ height: 11, girth: 0.45, levels: 5, split: [2, 3], spread: 0.62, up: 0.1, ...o }),
       r = rng((o.seed || 1) * 31),
-      n = Math.min(max, Math.round(t.tips.length * each * leafy)),
-      m = new Many(ivyLeaf, this.treeM, n);
+      n = Math.min(max, Math.round(t.tips.length * each)),
+      m = new Many(LEAF3, this.treeM, n);
     for (let i = 0; i < n; i++) {
       const [p, d] = t.tips[Math.floor(r() * t.tips.length)],
         s = mix(size[0], size[1], r()),
@@ -236,21 +286,26 @@ export class Green {
         d.z + Math.sin(a),
       );
     }
-    return { wood: t.wood, leaves: m.done().mesh };
+    return [wood(t.wood, M, 100), leafy(m, 40)];
   }
   // blades wherever where(x, z) says so, standing on y(x, z)
   grass(n, mid, spread, where, y, { tall = [0.4, 1.2], seed = 4, width = 0.035 } = {}) {
     const r = rng(seed),
-      m = new Many(blade(width, 0.45), this.grassM, n, { shadow: false });
+      [g, close, away, plain] = versions(...[4, 2, 1].map((k) => blade(width, 0.45, k))),
+      lots = {};
     for (let i = 0, k = 0; i < n && k < n * 8; k++) {
       const x = mid[0] + (r() - 0.5) * 2 * spread[0],
         z = mid[1] + (r() - 0.5) * 2 * spread[1];
       if (r() > where(x, z)) continue;
       const h = mix(tall[0], tall[1], r() * r());
-      m.put(x, y(x, z) - 0.04, z, (r() - 0.5) * 0.5, r() * TAU, 0, h * 1.2, h, h);
+      (lots[lot(z)] ||= []).push([x, y(x, z) - 0.04, z, (r() - 0.5) * 0.5, r() * TAU, 0, h * 1.2, h, h]);
       i++;
     }
-    return m.done().mesh;
+    return Object.values(lots).map((all) => {
+      const m = new Many(g, this.grassM, all.length, { shadow: false });
+      for (const q of all) m.put(...q);
+      return crowd(m.done().mesh, { close, away, plain, some: 0.6, reach: 16 });
+    });
   }
 }
 // roots that found a wall and went down it. Each starts at a point on the edge and feels its way to the foot
@@ -284,7 +339,6 @@ export function roots(from, foot, n, { seed = 1, r0 = 0.34, wide = 7, out = 0.22
     );
   return L;
 }
-export { ivyLeaf };
 
 /* leaves lying on the water, some with a flower standing in them */
 export function lilies(w, n, where) {
@@ -327,12 +381,12 @@ export function lilies(w, n, where) {
         '#include <begin_vertex>\nvQ=uv;vJ=fract(instanceMatrix[3].x*3.71+instanceMatrix[3].z*1.93);',
       );
   };
-  const pads = new Many(g, m, n, { shadow: false }),
+  const pads = {},
     heads = [];
   for (let i = 0, t = 0; i < n && t < n * 30; t++) {
     const [x, z] = where(r);
     if (noise(x * 0.22, z * 0.22, 5) < 0.06) continue;
-    pads.put(x, 0.015 + r() * 0.012, z, 0, r() * TAU, 0, 0.28 + r() * r() * 0.75);
+    (pads[lot(z)] ||= []).push([x, 0.015 + r() * 0.012, z, 0, r() * TAU, 0, 0.28 + r() * r() * 0.75]);
     if (r() < 0.13)
       heads.push([
         x + (r() - 0.5) * 0.8,
@@ -343,12 +397,17 @@ export function lilies(w, n, where) {
       ]);
     i++;
   }
-  pads.done();
-  pads.mesh.name = 'pads';
+  const meshes = Object.values(pads).map((all) => {
+    const o = new Many(g, m, all.length, { shadow: false });
+    for (const q of all) o.put(...q);
+    spread(o.done().mesh);
+    o.mesh.name = 'pads';
+    o.mesh.userData.noMirror = true; // it lies on its own reflection
+    return o.mesh;
+  });
   // flowers: three rings of petals that open. open(k) sets them all
-  const pet = (() => {
+  const [pet, all, half, few] = (() => {
       const P = [],
-        I = [],
         U2 = [];
       for (let j = 0; j <= 4; j++)
         for (const s of [-1, 0, 1]) {
@@ -357,12 +416,21 @@ export function lilies(w, n, where) {
           P.push(s * wd, t, s * s * 0.1 * (1 - t) - 0.16 * t * t + 0.04);
           U2.push(s * 0.5 + 0.5, t);
         }
-      for (let j = 0; j < 4; j++)
-        for (let s = 0; s < 2; s++) {
-          const a = j * 3 + s;
-          I.push(a, a + 1, a + 3, a + 1, a + 4, a + 3);
-        }
-      return geo(P, null, I, U2);
+      const [all, half, few] = [
+        [
+          [0, 1, 2],
+          [0, 1, 2, 3, 4],
+        ],
+        [
+          [0, 1, 2],
+          [0, 2, 4],
+        ],
+        [
+          [0, 2],
+          [0, 2, 4],
+        ],
+      ].map((q) => weave(3, ...q));
+      return [geo(P, null, [...all, ...half, ...few], U2), all.length, half.length, few.length];
     })(),
     pm = new T.MeshPhysicalMaterial({
       color: '#ffffff',
@@ -383,33 +451,47 @@ export function lilies(w, n, where) {
       );
   };
   const np = 19,
-    petals = new Many(pet, pm, heads.length * np, { shadow: false }),
+    beds = [...new Set(heads.map((h) => lot(h[2])))].map((l) => {
+      const mine = heads.filter((h) => lot(h[2]) === l);
+      return [mine, new Many(pet, pm, mine.length * np, { shadow: false })];
+    }),
     E = new T.Euler(),
     Q = new T.Quaternion(),
     M1 = new T.Matrix4();
-  petals.mesh.name = 'petals';
   let was = -1;
-  const open = (k, near) => {
+  const open = (k) => {
     if (Math.abs(k - was) < 0.004) return;
     was = k;
-    heads.forEach(([x, y, z, s, a], h) => {
-      let i = h * np;
-      const kk = clamp(k * 1.3 - (h % 5) * 0.06);
-      for (const [n, lean, , off] of [
-        [8, 1.25, 1, 0],
-        [6, 0.85, 0.86, 0.3],
-        [5, 0.45, 0.66, 0.1],
-      ])
-        for (let j = 0; j < n; j++) {
-          const q = a + off + (j / n) * TAU;
-          E.set(mix(0.1, lean, kk), q, 0, 'YXZ');
-          Q.setFromEuler(E);
-          M1.compose(V(x + Math.sin(q) * 0.06 * s, y, z + Math.cos(q) * 0.06 * s), Q, V(s * 0.8, s, s));
-          petals.set(i++, M1);
-        }
-    });
-    petals.done();
+    for (const [mine, petals] of beds) {
+      mine.forEach(([x, y, z, s, a], h) => {
+        let i = h * np;
+        const kk = clamp(k * 1.3 - (h % 5) * 0.06);
+        for (const [n, lean, off] of [
+          [8, 1.25, 0],
+          [6, 0.85, 0.3],
+          [5, 0.45, 0.1],
+        ])
+          for (let j = 0; j < n; j++) {
+            const q = a + off + (j / n) * TAU;
+            E.set(mix(0.1, lean, kk), q, 0, 'YXZ');
+            Q.setFromEuler(E);
+            M1.compose(V(x + Math.sin(q) * 0.06 * s, y, z + Math.cos(q) * 0.06 * s), Q, V(s * 0.8, s, s));
+            petals.set(i++, M1);
+          }
+      });
+      petals.done();
+    }
   };
   open(0.12);
-  return { pads: pads.mesh, petals: petals.mesh, open, heads };
+  for (const [, { mesh: o }] of beds) {
+    o.name = 'petals';
+    ways(o, {
+      close: [0, all],
+      away: [all, half],
+      plain: [all + half, few],
+      reach: 14,
+      box: spread(o),
+    });
+  }
+  return { meshes: [...meshes, ...beds.map((b) => b[1].mesh)], open };
 }
