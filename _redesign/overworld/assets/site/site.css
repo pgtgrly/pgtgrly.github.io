@@ -1,5 +1,6 @@
 /* --px is one pixel of the picture, in CSS pixels. Everything on the front page is measured in it, type included. */
 :root {
+  --aside-mark: currentColor;
   --bg: #141c4c;
   --ink: #fff8e4;
   --link: #ffd878;
@@ -711,8 +712,9 @@ html:not(.js) [data-sound] {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 61px;
-    --exits-side: 132px;
+    --exits-top: 67px;
+    --exits-side: calc(100vw - 200px);
+    --exits-chip: linear-gradient(#2a3a78, #2a3a78) center / 100% 1.35rem no-repeat;
   }
 }
 @media (min-width: 571px) and (max-width: 724px) {

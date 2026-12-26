@@ -67,7 +67,7 @@ function size() {
   canvas.height = gh;
   canvas.style.width = (gw * n) / dpr + 'px';
   canvas.style.height = (gh * n) / dpr + 'px';
-  root.style.setProperty('--px', n / dpr + 'px');
+  root.style.setProperty('--px', Math.max(1.5, n / dpr) + 'px'); // the letters are ten of these high, and never under 15 pixels
   img = ctx.createImageData(gw, gh);
   img.words = new Uint32Array(img.data.buffer);
   made.length = 0;
