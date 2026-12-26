@@ -239,8 +239,8 @@ html:not(.lit) .tools {
     font-size: calc(var(--u, 1) * 20px);
   }
   /* the arrows stand beside the last line, so that the words can be larger */
-  .lit .print[data-print='studio'] {
-    --app-size: 2rem;
+  .lit .print[data-print='studio'] .apps {
+    --app-size: 1.9rem;
   }
   .lit .print[data-print='studio'] .apps-nav {
     position: absolute;

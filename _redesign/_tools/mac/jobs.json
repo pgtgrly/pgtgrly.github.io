@@ -1,32 +1,7 @@
 {
   "visits": {},
   "shots": {
-    "glass": [
-      "desktop 3",
-      "desktop 4",
-      "desktop 7",
-      "phone 3",
-      "phone 4",
-      "phone 7"
-    ],
     "halflight": [
-      "phone 2"
-    ],
-    "instant": [
-      "small phone 6",
-      "phone 7"
-    ],
-    "goldleaf": [
-      "phone 4",
-      "phone 5"
-    ],
-    "kaleido": [
-      "small phone 1"
-    ],
-    "foxtrot": [
-      "desktop 4"
-    ],
-    "fireworks": [
       "phone 2"
     ]
   },
@@ -41,7 +16,9 @@
       "exploded": "links within the page",
       "glass": "every pane",
       "truck": "every stop",
-      "greetings": "the menu on a phone"
+      "greetings": "the menu on a phone",
+      "caustic": "glow",
+      "foxtrot": "a second look"
     }
   },
   "time": {}

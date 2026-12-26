@@ -116,7 +116,7 @@ export const ready = (page, ms = 120000) =>
 
 // Everything that fades or slides goes straight to where it ends. Waiting would not do: a heavy world draws a frame in seconds here,
 // so a fade may not even have begun.
-const calm = async (page, ms = 300) => {
+export const calm = async (page, ms = 300) => {
   await page.waitForTimeout(ms);
   await page.evaluate(async () => {
     const frame = () => new Promise(requestAnimationFrame);

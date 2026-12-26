@@ -5,7 +5,7 @@
 //
 // `worlds check` starts this. sites: the site with today's words, and with other words and lists (lib/variants.py).
 import process from 'node:process';
-import { browser, GONE, held, ready, screens, SIZES, stops, UP, visit } from './open.mjs';
+import { browser, calm, GONE, held, ready, screens, SIZES, stops, UP, visit } from './open.mjs';
 import { read } from './text.mjs';
 import { apps, buttons, keyboard, names } from './hands.mjs';
 
@@ -14,6 +14,21 @@ const { now, many, few, none } = job.sites;
 const say = (o) => console.log(JSON.stringify(o));
 const LAYOUT = ['cut off', 'overlap', 'sideways'];
 process.on('SIGTERM', () => process.exit(143)); // stopped means stopped, not a dead browser to start again
+
+// Only a few pictures are drawn at each stop, so something may still be on its way. What is wrong has to be wrong a second time, later on.
+async function sure(page, u, look) {
+  const first = await look();
+  if (!first.length) return first;
+  await page.evaluate(async (u) => {
+    const y = scrollY;
+    await window.photograph?.(u, 40);
+    if (Math.abs(scrollY - y) > 2) scrollTo({ top: y, behavior: 'instant' });
+  }, u).catch(() => {});
+  await calm(page, 700);
+  const plain = ([kind, what]) => kind + what.replace(/[\d.]+/g, '');
+  const again = new Set((await look()).map(plain));
+  return first.filter((f) => again.has(plain(f)));
+}
 
 // A round is one visit. Each gets: name, fault(kind, what, where), the browser, and an empty page for pictures.
 const rounds = {
@@ -25,7 +40,7 @@ const rounds = {
       await stops(page, async (u) => {
         // on the small screens the words are longer than the window: what a button in the corner covers there can be scrolled clear of it
         const passing = / phone/.test(size);
-        for (const [kind, what] of await read(page, { desk: only ? null : desk, only, passing }))
+        for (const [kind, what] of await sure(page, u, () => read(page, { desk: only ? null : desk, only, passing })))
           fault(kind, what, `${size}, stop ${u + 1}`);
       });
     });
@@ -36,7 +51,7 @@ const rounds = {
       if (!(await ready(page))) fault('start', 'with long lists the world did not start within two minutes');
       await stops(page, async (u) => {
         // a phone's bar at the foot covers what is still on its way up
-        for (const [kind, what] of await read(page, { only: LAYOUT, passing: size === 'phone' }))
+        for (const [kind, what] of await sure(page, u, () => read(page, { only: LAYOUT, passing: size === 'phone' })))
           fault(kind, what, `long lists, ${size}, stop ${u + 1}`);
       });
     });
