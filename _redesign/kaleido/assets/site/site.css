@@ -814,7 +814,7 @@ html:not(.js) .studio .in::before {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 27px;
+    --exits-top: 36px;
     --exits-side: 193px;
     --exits-ink: rgb(255, 250, 240);
     --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
