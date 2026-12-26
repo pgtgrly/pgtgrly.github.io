@@ -1,40 +1,13 @@
 {
   "visits": {},
   "shots": {
-    "truck": [
-      "phone 3",
-      "phone 4",
-      "desktop 4",
-      "desktop 1"
-    ],
-    "varnish": [
-      "phone 3",
-      "phone 5"
-    ],
-    "windhorse": [
-      "low phone 3",
-      "desktop 5"
-    ],
     "sunbeam": [
-      "desktop 1",
-      "desktop 2",
-      "desktop 3",
-      "desktop 4",
-      "desktop 5",
-      "phone 1",
-      "phone 2",
-      "phone 3",
-      "phone 4",
-      "phone 5",
-      "big 1",
-      "low phone 3",
-      "pace desktop",
-      "pace phone"
+      "way down"
     ],
-    "woods": [
-      "phone 4",
-      "phone 6",
-      "desktop 3"
+    "yarn": [
+      "phone 1",
+      "phone 3",
+      "desktop 4"
     ]
   },
   "check": {

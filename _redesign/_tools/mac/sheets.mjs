@@ -9,6 +9,7 @@
 //
 // shots: single pictures at full size, asked for by name: {"how": "shots", "asks": {"cola": ["desktop 1", "small phone 3"]}, "url": …, "out": …}
 // "pace desktop" or "pace phone" there is no picture: it goes down the page at an even speed and says how long the frames took.
+// "way down" is a sheet as in `real`.
 import process from 'node:process';
 import { writeFileSync } from 'node:fs';
 import { browser, held, ready, SIZES, stops, UP, visit } from '../browser/open.mjs';
@@ -140,6 +141,10 @@ async function shots(name, asks) {
       await pace(name, ask.slice(5));
       continue;
     }
+    if (ask === 'way down') {
+      await world(name, 'real', [{ says: 'now', url: job.url }]);
+      continue;
+    }
     const [, size, u] = /^(.+) (\d+)$/.exec(ask);
     await visit(
       b,
@@ -156,23 +161,17 @@ async function shots(name, asks) {
     ).catch((e) => console.log(`✗ ${name}, ${ask}: ${e.message.split('\n')[0]}`));
   }
 }
-if (job.how === 'shots') {
-  for (const [name, asks] of Object.entries(job.asks)) await shots(name, asks);
-  await b.close();
-  process.exit();
-}
-
 // Several at the same time: it's pictures, not speed. Two versions of a world are drawn alone, so that nothing else tells them apart.
 const both = (use) => Promise.all(['desktop', 'phone'].map(use));
-async function world(name) {
+async function world(name, how = job.how, sites = job.sites) {
   await both(async (size) => {
     const rows = [];
-    for (const { says, url } of job.sites) {
+    for (const { says, url } of sites) {
       console.log(`${name}, ${size}, ${says}`);
       const seen = new Set(),
         tell = (what) =>
           seen.has(what) || (seen.add(what), console.log(`✗ ${name}, ${size}, ${says}: ${what}`));
-      const at = job.how === 'held' ? held(url, name, 0, 60) : `${url}/?look=${name}`;
+      const at = how === 'held' ? held(url, name, 0, 60) : `${url}/?look=${name}`;
       const all = await visit(
         b,
         at,
@@ -181,7 +180,7 @@ async function world(name) {
         (page) => {
           page.size = size;
           page.world = `${name}, ${size}`;
-          return ways[job.how](page, tell);
+          return ways[how](page, tell);
         },
       ).catch((e) => (tell(e.message.split('\n')[0]), []));
       rows.push({ says, all: all ?? [] });
@@ -190,6 +189,11 @@ async function world(name) {
       console.log(`✗ ${name}: ${e.message.split('\n')[0]}`),
     );
   });
+}
+if (job.how === 'shots') {
+  for (const [name, asks] of Object.entries(job.asks)) await shots(name, asks);
+  await b.close();
+  process.exit();
 }
 const left = [...job.names];
 const worker = async () => {

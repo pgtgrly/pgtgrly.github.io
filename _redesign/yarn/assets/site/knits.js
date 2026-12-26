@@ -163,7 +163,7 @@ export function* make() {
   G.beaks.frustumCulled = false;
   scene.add(G.beaks);
   G.poms.count = 0;
-  G.socks = [0, 1, 2].map(puppet);
+  G.socks = $$('.says .sock').map((_, i) => puppet(i)); // one for every talk
   yield;
   G.swatch = swatch();
   G.moth = moth();
@@ -365,7 +365,7 @@ export function lay() {
   }
   P('sock').forEach((p, i) => {
     const t = G.socks[i],
-      hh = [6.6, 7.4, 6.0][i];
+      hh = [6.6, 7.4, 6.0][i % 3];
     p.p.z -= 1.2;
     put(t, p, Math.min(p.w / 3.2, p.h / (hh * sinL(3) + 2.6 * cosL(3)), tall ? 0.8 : 2));
   });

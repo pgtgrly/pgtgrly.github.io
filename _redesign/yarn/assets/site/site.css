@@ -3,7 +3,7 @@
 :root {
   --bg: #1c5560;
   --ink: #2b1a16;
-  --link: #8f1d12;
+  --link: #74120a;
   --tint: #ead9bb;
   --line: #2b1a1640;
   --focus: #2b1a16;
@@ -285,6 +285,15 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr) 23svh;
   gap: 2.5svh;
+}
+/* more talks than three: a second row, and less of the sock */
+.lit .says:has(li:nth-child(4)) {
+  grid-auto-rows: minmax(0, 1fr);
+  row-gap: 1.5svh;
+}
+.lit .says:has(li:nth-child(4)) li {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1svh;
 }
 .lit .says .note {
   align-self: start;

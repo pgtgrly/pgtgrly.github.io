@@ -447,7 +447,8 @@ export function moth() {
 }
 
 /* a sock with something to say */
-export function puppet(i) {
+export function puppet(which) {
+  const i = which % 3; // three patterns, over and over
   const h = new Thing(),
     g = h.g,
     pal = [

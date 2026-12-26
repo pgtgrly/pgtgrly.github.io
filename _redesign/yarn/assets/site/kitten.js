@@ -139,7 +139,7 @@ export function things(edge, dt) {
     state.tipT -= dt;
     if (state.tipT < 0) {
       state.tipT = 1.6 + r() * 1.4;
-      w.talker = w.over ?? Math.floor(r() * 3);
+      w.talker = w.over ?? Math.floor(r() * G.socks.length);
     }
     G.socks.forEach((s, i) => {
       const me = (w.over ?? w.talker) === i,
