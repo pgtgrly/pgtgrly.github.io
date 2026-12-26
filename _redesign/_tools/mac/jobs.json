@@ -1,5 +1,15 @@
 {
-  "made": { "icon": ["air", "pointers"], "picture": ["garden"] },
+  "made": {
+    "icon": [
+      "air",
+      "pointers",
+      "sunbeam"
+    ],
+    "picture": [
+      "garden",
+      "sunbeam"
+    ]
+  },
   "compare": {
     "ruins": "9dcd39e4",
     "longcount": "9dcd39e4",
