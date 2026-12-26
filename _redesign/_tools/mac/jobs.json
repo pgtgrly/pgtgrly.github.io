@@ -1,13 +1,6 @@
 {
   "visits": {},
-  "shots": {
-    "torch": [
-      "desktop 7"
-    ],
-    "scope": [
-      "low phone 1"
-    ]
-  },
+  "shots": {},
   "check": {
     "again": {
       "ascii": "drawings are not words",

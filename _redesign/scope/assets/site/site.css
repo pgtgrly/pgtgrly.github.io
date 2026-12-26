@@ -481,14 +481,8 @@ html:not(.js) .links a {
     --exits-side: 16px;
   }
 }
-/* a phone held sideways: the menu on the glass has the right side, so these take the left */
-@media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
-  :root {
-    --exits-side: calc(100vw - 190px);
-  }
-}
-/* a small phone: the menu on the glass starts higher */
-@media (max-width: 23.4rem) {
+/* a small or low phone: the menu on the glass starts higher */
+@media (max-width: 23.4rem), (max-width: 40rem) and (max-height: 45rem) {
   :root {
     --exits-top: -5px;
   }
