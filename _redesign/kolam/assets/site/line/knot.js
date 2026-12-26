@@ -219,6 +219,15 @@ export function pieces(g, { step = 0.06, r = R } = {}) {
   return out;
 }
 
+// the ground inside the line, dot by dot: what a pinch of powder on each dot would fill. One outline [x, y, …] for every dot
+export function petals(g, { step = 0.12, r = R } = {}) {
+  const at = g.dots.map(() => []);
+  for (const loop of follow(g).loops) for (const [a] of loop) at[a.v].push(a);
+  return at.map((arcs) =>
+    arcs.sort((a, b) => a.h.t - b.h.t).flatMap((a) => curve(turnOf(g, a, r), false, step)),
+  );
+}
+
 /* patterns nobody has drawn yet: the same from four or eight sides, and one line wherever that can be done */
 const cross = (g, a, b, has) => {
   const A = g.dots[a],
@@ -407,55 +416,6 @@ export function chain(pts) {
   for (let i = 1; i < pts.length; i++) g.bonds.push([i - 1, i, 0]);
   return g;
 }
-// a cat, sitting, seen from behind its supper
-export function cat() {
-  const g = { dots: [], bonds: [] },
-    d = (x, y) => (g.dots.push([x, y]), g.dots.length - 1),
-    b = (...l) => {
-      for (let i = 1; i < l.length; i++) g.bonds.push([l[i - 1], l[i], 0]);
-    };
-  const eL = d(-1.55, 7.5),
-    eR = d(1.55, 7.5),
-    h = [
-      d(-1.5, 6.4),
-      d(-0.5, 6.55),
-      d(0.5, 6.55),
-      d(1.5, 6.4),
-      d(1.75, 5.35),
-      d(1.05, 4.5),
-      d(0, 4.2),
-      d(-1.05, 4.5),
-      d(-1.75, 5.35),
-    ];
-  b(h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], h[8], h[0]);
-  b(eL, h[0]);
-  b(eR, h[3]);
-  const s = [
-    d(-0.8, 3.3),
-    d(-1.35, 2.35),
-    d(-1.65, 1.3),
-    d(-1.3, 0.25),
-    d(-0.35, 0),
-    d(0.65, 0),
-    d(1.6, 0.25),
-    d(1.75, 1.35),
-    d(1.35, 2.35),
-    d(0.8, 3.3),
-  ];
-  b(h[6], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], h[6]);
-  const t = [d(2.65, 0), d(3.6, 0.3), d(4.15, 1.2), d(4, 2.25), d(3.2, 2.8), d(2.55, 2.1)];
-  b(s[6], ...t);
-  g.lines = single(g);
-  g.face = {
-    eyes: [
-      [-0.72, 5.6],
-      [0.72, 5.6],
-    ],
-    nose: [0, 5.0],
-  };
-  return g;
-}
-
 /* letters as dots and bonds. Each string of dots is joined in order. BIG: four dots wide and six tall. SMALL: three by five */
 const line = (...p) => p,
   up = (x, a, b) => Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => [x, a + Math.sign(b - a) * i]);
@@ -468,9 +428,6 @@ export const SMALL = {
   N: [up(0, 0, 4), line([0, 3], [1, 2], [2, 1]), up(2, 0, 4)],
   V: [line([0, 4], [0.2, 3], [0.45, 2], [0.7, 1], [1, 0], [1.3, 1], [1.55, 2], [1.8, 3], [2, 4])],
   G: [line([2, 4], [1, 4], [0, 3], [0, 2], [0, 1], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2])],
-  C: [line([2, 4], [1, 4], [0, 3], [0, 2], [0, 1], [1, 0], [2, 0])],
-  T: [line([0, 4], [1, 4], [2, 4]), up(1, 4, 0)],
-  E: [line([2, 4], [1, 4], ...up(0, 4, 0), [1, 0], [2, 0]), line([0, 2], [1, 2])],
 };
 export const BIG = {
   wide: 3,

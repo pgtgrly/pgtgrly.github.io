@@ -15,7 +15,7 @@ layout: null
 <canvas class="floor" aria-hidden="true"></canvas>
 <div class="way">
 <header class="stop top" id="top" data-at="name"><div class="frame">
-  <nav class="nav" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" class="live" data-sound aria-pressed="false">Sound off</button></nav>
+  <nav class="nav" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" class="live" data-sound aria-pressed="false">Sound on</button></nav>
   <h1 class="name"><span>{{ t.name }}</span></h1>
   <div class="plain">{% include name.svg %}</div>
   <div class="say"><p class="big">{{ t.bio }}</p><p class="go live"><button type="button" data-lamp>Light a lamp</button><a href="#draw">Draw on the floor</a></p></div>
@@ -23,16 +23,16 @@ layout: null
 <main>
   <section class="stop work" id="work" data-at="work" aria-labelledby="h-w"><div class="frame"><div class="say"><h2 id="h-w">{{ t.job }}</h2></div></div></section>
   <section class="stop draw live" id="draw" data-at="draw" aria-labelledby="h-d"><div class="frame">
-    <div class="say"><h2 id="h-d">Draw one yourself</h2><p class="aside look">Go from dot to dot. The flour follows you, and wherever you stop, the line closes.</p>
+    <div class="say"><h2 id="h-d">Draw a kolam</h2><p class="aside look">Go from dot to dot. The flour follows you, and wherever you stop, the line closes.</p>
       <p class="tools" role="group" aria-label="Copies"><button type="button" data-ways="1" aria-pressed="false">Just me</button><button type="button" data-ways="4" aria-pressed="false">Four ways</button><button type="button" data-ways="8" aria-pressed="true">Eight ways</button></p>
       <p class="tools" role="group" aria-label="More"><button type="button" data-do="mine">Draw me one</button><button type="button" data-do="clear">Wash it off</button></p><p class="count" role="status" data-count></p></div>
     <div class="field" tabindex="0" role="group" aria-label="A grid of dots. The arrow keys draw from dot to dot."></div>
     <div class="bowls" role="group" aria-label="Colours. Pick one, then tap a closed shape.">{% for c in site.data.look.powders %}<button type="button" data-powder="{{ c[0] }}" aria-pressed="false"><span>{{ c[1] }}</span></button>{% endfor %}</div>
   </div></section>
   <section class="stop talks" id="talks" data-at="talks" aria-labelledby="h-t"><div class="frame"><h2 id="h-t">{{ t.talking }}</h2>
-    <ul class="plates">{% for k in t.talks %}<li class="plate"><div><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></div></li>{% endfor %}</ul></div></section>
-  <section class="stop studio" id="studio" data-at="studio" aria-labelledby="h-s"><div class="frame"><div class="stage"><div class="mark"><span class="plain">{% include bomb.svg %}</span></div><div class="cat"><span class="plain">{% include cat.svg %}</span></div></div>
-    <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-do="bang">Light the fuse</button></p>
+    <ul class="plates">{% for k in t.talks limit: 6 %}<li class="plate"><div><a href="{{ k.url }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></div></li>{% endfor %}</ul></div></section>
+  <section class="stop studio" id="studio" data-at="studio" aria-labelledby="h-s"><div class="frame"><div class="stage"><div class="mark"><span class="plain">{% include bomb.svg %}</span></div><div class="duo plain">{% include duo.svg %}</div><button type="button" class="who live" data-who="robot" aria-label="{{ cast.robot }}"></button><button type="button" class="who live" data-who="dog" aria-label="{{ cast.dog }}"></button></div>
+    <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-do="bang"{% if game %} data-featured{% endif %}>Light the fuse</button></p>
 {% if game %}{% if game_later %}{% assign spelt = game_later | split: "" %}      <div data-featured class="tiles" aria-hidden="true" style="--l: {{ spelt.size }}">{% for c in spelt %}<i{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</i>{% endfor %}<b></b></div>
 {% endif %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>

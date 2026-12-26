@@ -1,5 +1,4 @@
 // What stands on the floor: clay lamps, a brass lamp, flames, marigolds, bowls of powder, plates and leaves.
-import * as T from './kit/three.min.js';
 import {
   V,
   paint,
@@ -15,8 +14,9 @@ import {
   mesh,
   Many,
   geo,
-} from './kit/geo.js';
-import { rng, TAU } from './knot.js';
+} from '../kit/geo.js';
+import { rng, TAU } from '../line/knot.js';
+import * as T from '../kit/three.min.js';
 
 const BRASS = '#d9a441',
   CLAY = '#9c4a26',

@@ -1,6 +1,6 @@
 // The courtyard floor: slabs of black limestone, just washed, and whatever lies on it. One shader lights it all, from lamps, sky and sun.
-import * as T from './kit/three.min.js';
-import { Look, GLSL } from './kit/look.js';
+import { Look, GLSL } from '../kit/look.js';
+import * as T from '../kit/three.min.js';
 
 export const LAMPS = 8,
   THINGS = 16;

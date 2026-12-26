@@ -1,6 +1,6 @@
 // Flour on a floor. The floor is cut into sheets, each a picture seen from above: red, green and blue are the powder's colour, alpha is
 // how high it lies. Whatever is poured goes to every sheet it touches, and the heights add up, so lines cross with a bump.
-import * as T from './kit/three.min.js';
+import * as T from '../kit/three.min.js';
 
 const PLACE =
   'uniform vec4 uTile;uniform float uTpm;vec4 put(vec2 p){return vec4((p.x-uTile.x)/uTile.z,-(p.y-uTile.y)/uTile.w,0.,1.);}';
@@ -19,8 +19,34 @@ float mound=sqrt(max(0.,1.-d*d*.55)),core=1.-smoothstep(.86,1.10,d+(r.x-.5)*.55)
 float g=max(grains(vP,gs*1.35,many),grains(vP+.37,gs*.95,many*.8));float a=max(core*(.42+.50*mound+.12*(r.y-.5)),g*.52);if(a<.05)discard;gl_FragColor=vec4(uC*(.86+.14*r.z),a);}`;
 const FILL_V = `attribute vec2 position;attribute vec3 color;varying vec3 vC;varying vec2 vP;${PLACE}void main(){vC=color;vP=position;gl_Position=put(position);}`;
 const FILL_F = `precision highp float;varying vec3 vC;varying vec2 vP;uniform float uTpm,uMany;${NOISE}void main(){float gs=max(.0015,2./uTpm);vec3 r=h3(floor(vP/gs));if(r.x>uMany)discard;gl_FragColor=vec4(vC*(.84+.26*r.y),.50+.42*r.z);}`;
+const SHAPE_V = `attribute vec2 position;varying vec2 vP;${PLACE}void main(){vP=position;gl_Position=put(position);}`;
 const FIXED = 213; // three's number for "constant alpha", which this small build of it does not name
 
+// how it lands on what is there already (k: how high one layer lies), and how it is taken up again
+const land = (base, k) => ({
+  ...base,
+  blendSrc: T.SrcAlphaFactor,
+  blendDst: T.OneMinusSrcAlphaFactor,
+  blendSrcAlpha: FIXED,
+  blendDstAlpha: T.OneFactor,
+  blendAlpha: k,
+});
+const lift = (base) => ({
+  ...base,
+  blendSrc: T.ZeroFactor,
+  blendDst: T.OneFactor,
+  blendSrcAlpha: T.ZeroFactor,
+  blendDstAlpha: T.OneMinusSrcAlphaFactor,
+});
+
+// a flat oblong as geometry, for everything that fills or empties a shape
+export function oblong([x0, z0, x1, z1]) {
+  const g = new T.BufferGeometry(),
+    P = new Float32Array([x0, z0, x1, z0, x1, z1, x0, z0, x1, z1, x0, z1]);
+  g.setAttribute('position', new T.BufferAttribute(P, 2));
+  g.boundingSphere = new T.Sphere();
+  return g;
+}
 export class Flour {
   constructor(look, max = 60000) {
     this.look = look;
@@ -34,36 +60,21 @@ export class Flour {
     g.setAttribute('grain', new T.BufferAttribute(this.C, 4).setUsage(T.DynamicDrawUsage));
     this.n = 0;
     const base = {
-        depthTest: false,
-        depthWrite: false,
-        transparent: true,
-        side: T.DoubleSide,
-        blending: T.CustomBlending,
-        blendEquation: T.AddEquation,
-      },
-      land = (k) => ({
-        ...base,
-        blendSrc: T.SrcAlphaFactor,
-        blendDst: T.OneMinusSrcAlphaFactor,
-        blendSrcAlpha: FIXED,
-        blendDstAlpha: T.OneFactor,
-        blendAlpha: k,
-      }),
-      lift = {
-        ...base,
-        blendSrc: T.ZeroFactor,
-        blendDst: T.OneFactor,
-        blendSrcAlpha: T.ZeroFactor,
-        blendDstAlpha: T.OneMinusSrcAlphaFactor,
-      };
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+      side: T.DoubleSide,
+      blending: T.CustomBlending,
+      blendEquation: T.AddEquation,
+    };
     this.pour = new T.RawShaderMaterial({
-      ...land(0.2),
+      ...land(base, 0.2),
       uniforms: this.shared,
       vertexShader: GRAIN_V,
       fragmentShader: GRAIN_F,
     });
     this.take = new T.RawShaderMaterial({
-      ...lift,
+      ...lift(base),
       uniforms: this.shared,
       vertexShader: GRAIN_V,
       fragmentShader: GRAIN_F,
@@ -75,20 +86,20 @@ export class Flour {
       uC: { value: new T.Vector3(1, 1, 1) },
     };
     this.line = new T.RawShaderMaterial({
-      ...land(0.66),
+      ...land(base, 0.66),
       uniforms: this.ink,
       vertexShader: LINE_V,
       fragmentShader: LINE_F,
     });
     this.unline = new T.RawShaderMaterial({
-      ...lift,
+      ...lift(base),
       uniforms: this.ink,
       vertexShader: LINE_V,
       fragmentShader: LINE_F,
     });
     this.many = { value: 0.94 };
     this.fill = new T.RawShaderMaterial({
-      ...land(0.42),
+      ...land(base, 0.42),
       uniforms: { ...this.shared, uMany: this.many },
       vertexShader: FILL_V,
       fragmentShader: FILL_F,
@@ -104,7 +115,7 @@ export class Flour {
     this.as.add(this.any);
     // powder shaken through a stencil: the picture says what colour goes where, chance says which grains have landed so far
     this.mask = new T.ShaderMaterial({
-      ...land(0.2),
+      ...land(base, 0.2),
       uniforms: {
         ...this.shared,
         t: { value: null },
@@ -125,7 +136,7 @@ void main(){vec2 c=floor(gl_FragCoord.xy/uN.w),o=vec2(h(c+uN.x),h(c+uN.x+7.7))-.
       uN: { value: new T.Vector4() },
     };
     this.near = new T.RawShaderMaterial({
-      ...land(0.24),
+      ...land(base, 0.24),
       uniforms: this.brushU,
       vertexShader: LINE_V,
       fragmentShader: `precision highp float;varying vec2 vP;varying float vV,vS;uniform sampler2D t;uniform vec4 uQ,uN;uniform float uW,uTpm;float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -135,15 +146,46 @@ void main(){vec2 c=floor(gl_FragCoord.xy/uN.w),o=vec2(h(c+uN.x),h(c+uN.x+7.7))-.
     this.quad.frustumCulled = false;
     this.qs = new T.Scene();
     this.qs.add(this.quad);
+    this.only = null; // while something is drawn that moves: the one sheet it goes on
+    this.#moving(base);
+  }
+  // what a drawing that moves needs: a piece of a picture, a clean piece of stone, and the floor as it was before
+  #moving(base) {
+    const frag = this.near.fragmentShader
+      .replace('float far=smoothstep(4.2,3.,abs(vV)/uW);', '')
+      .replace('uN.y*far*m.a', 'uN.y*m.a')
+      .replace('varying float vV,vS;', '');
+    this.part = new T.RawShaderMaterial({
+      ...land(base, 0.24),
+      uniforms: this.brushU,
+      vertexShader: SHAPE_V,
+      fragmentShader: frag,
+    });
+    this.clean = new T.RawShaderMaterial({
+      ...lift(base),
+      uniforms: this.shared,
+      vertexShader: SHAPE_V,
+      fragmentShader: 'precision highp float;varying vec2 vP;void main(){gl_FragColor=vec4(1.);}',
+    });
+    this.backU = { ...this.shared, t: { value: null }, uQ: { value: new T.Vector4(0, 0, 1, 1) } };
+    this.back = new T.RawShaderMaterial({
+      ...base,
+      transparent: false,
+      blending: T.NoBlending,
+      uniforms: this.backU,
+      vertexShader: SHAPE_V,
+      fragmentShader:
+        'precision highp float;varying vec2 vP;uniform sampler2D t;uniform vec4 uQ;void main(){vec2 q=(vP-uQ.xy)/uQ.zw;gl_FragColor=texture2D(t,vec2(.5+.5*q.x,.5-.5*q.y));}',
+    });
   }
   /* the sheets. x, z: the middle; w, h: the size, all in metres. tpm: dots of the picture in a metre */
-  tile(x, z, w, h, tpm) {
+  tile(x, z, w, h, tpm, small = T.LinearMipmapLinearFilter) {
     const W = Math.max(4, Math.min(4096, Math.round(w * tpm))),
       H = Math.max(4, Math.min(4096, Math.round(h * tpm))),
       rt = new T.WebGLRenderTarget(W, H, {
         depthBuffer: false,
         type: T.UnsignedByteType,
-        minFilter: T.LinearMipmapLinearFilter,
+        minFilter: small,
         magFilter: T.LinearFilter,
         wrapS: T.ClampToEdgeWrapping,
         wrapT: T.ClampToEdgeWrapping,
@@ -168,6 +210,41 @@ void main(){vec2 c=floor(gl_FragCoord.xy/uN.w),o=vec2(h(c+uN.x),h(c+uN.x+7.7))-.
     this.tiles.push(t);
     this.blank(t);
     return t;
+  }
+  // a second copy of a part of a sheet, dot for dot. What stays goes on both; what moves goes on the first alone
+  twin(t, x0, z0, x1, z1) {
+    const kx = t.pw / t.w,
+      kz = t.ph / t.h,
+      a = Math.max(0, Math.round((x0 - t.x0) * kx)),
+      b = Math.min(t.pw, Math.round((x1 - t.x0) * kx)),
+      c = Math.max(0, Math.round((z0 - t.z0) * kz)),
+      d = Math.min(t.ph, Math.round((z1 - t.z0) * kz));
+    return this.tile(
+      t.x0 + (a + b) / 2 / kx,
+      t.z0 + (c + d) / 2 / kz,
+      (b - a) / kx,
+      (d - c) / kz,
+      t.tpm,
+      T.LinearFilter,
+    );
+  }
+  // what lies on one sheet, laid on another as well: all of it, or as much as is inside a box
+  copy(from, to, box = [-1e9, -1e9, 1e9, 1e9]) {
+    const now = [
+      Math.max(box[0], from.x0, to.x0),
+      Math.max(box[1], from.z0, to.z0),
+      Math.min(box[2], from.x1, to.x1),
+      Math.min(box[3], from.z1, to.z1),
+    ];
+    if (now[0] >= now[2] || now[1] >= now[3]) return;
+    const g = oblong(now);
+    this.sharp(from, true); // so that it can be read before it was ever made smaller
+    this.backU.t.value = from.rt.texture;
+    this.backU.uQ.value.set(from.x, from.z, from.w / 2, from.h / 2);
+    this.only = to;
+    this.#over(g, now, this.back);
+    this.only = null;
+    g.dispose();
   }
   drop() {
     for (const t of this.tiles) t.rt.dispose();
@@ -216,7 +293,7 @@ void main(){vec2 c=floor(gl_FragCoord.xy/uN.w),o=vec2(h(c+uN.x),h(c+uN.x+7.7))-.
   each(x0, z0, x1, z1, scene) {
     const r = this.look.r,
       u = this.shared;
-    for (const t of this.tiles) {
+    for (const t of this.only ? [this.only] : this.tiles) {
       if (x1 < t.x0 || x0 > t.x1 || z1 < t.z0 || z0 > t.z1) continue;
       u.uTile.value.set(t.x, t.z, t.w / 2, t.h / 2);
       u.uTpm.value = t.tpm;
@@ -319,6 +396,32 @@ void main(){vec2 c=floor(gl_FragCoord.xy/uN.w),o=vec2(h(c+uN.x),h(c+uN.x+7.7))-.
     geometry.setDrawRange(from, to - from);
     this.any.geometry = geometry;
     this.any.material = this.fill;
+    this.each(...box, this.as);
+  }
+  // a flat shape filled with powder of one colour for each corner. geometry: position [x, z], color
+  shape(geometry, box, many = 0.94) {
+    this.tint(geometry, 0, geometry.attributes.position.count, box, many);
+  }
+  // take up whatever lies inside a flat shape
+  clearShape(geometry, box) {
+    this.#over(geometry, box, this.clean);
+  }
+  // pour the part of a picture that lies inside a flat shape
+  pourShape(geometry, box, pic, seed) {
+    const u = this.brushU,
+      fine = this.fineAt(pic.x, pic.z);
+    u.t.value = pic.tex;
+    u.uQ.value.set(pic.x, pic.z, pic.w / 2, pic.h / 2);
+    for (let i = 0; i < 2; i++) {
+      u.uN.value.set(((seed + i * 5) * 13.7) % 97, 0.97, 0.5, Math.max(1, Math.round(fine * 0.8)));
+      this.#over(geometry, box, this.part);
+    }
+  }
+  #over(geometry, box, material) {
+    this.send();
+    geometry.setDrawRange(0, Infinity);
+    this.any.geometry = geometry;
+    this.any.material = material;
     this.each(...box, this.as);
   }
   // through a stencil. pic: { tex, x, z, w, h } in metres. amount: the chance that a grain lands this time

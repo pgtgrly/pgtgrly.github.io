@@ -3,7 +3,7 @@ says: "One unbroken line of rice flour that draws the whole site by lamplight, u
 kit: true
 theme_color: "#0b0d10"
 og_alt: "PRANAV GARG drawn as one looping line of white rice flour on wet black stone at night, filled with coloured powder and lit by oil lamps."
-modules: [start, kolam, thread, knot, flour, floor, things, yard, creatures, sound]
+modules: [start, kolam, animals/ants, animals/bicycle, animals/creatures, animals/limbs, animals/moth, animals/palm, animals/sparrows, animals/squirrel, buttons, daylight, duo/botch, duo/crew, duo/fetch, duo/figure, duo/leap, duo/sketch, duo/stand, duo/work, floor/broom, floor/falling, floor/floor, floor/flour, floor/flowers, floor/lamps, floor/pools, floor/steps, floor/things, frames, hours, line/arrange, line/colours, line/journey, line/knot, line/layout, line/line, line/patterns, line/place, line/pour, line/sheets, line/string, line/thread, live, mornings, pace, page, stage, stops/along, stops/board, stops/clean, stops/corners, stops/drawn, stops/field, stops/hand, stops/name, stops/picture, stops/studio, stops/supper, stops/talks, stops/tint, stops/work, stops/writing, tick, tune, voice, way, yard]
 powders: { white: Rice flour, yellow: Turmeric, red: Vermilion, pink: Pink, blue: Indigo, green: Leaf }
 pair: 42 # which of the game’s word pairs it shows
 apps: dots # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js

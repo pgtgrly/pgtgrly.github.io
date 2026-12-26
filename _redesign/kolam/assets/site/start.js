@@ -14,8 +14,5 @@ const able = () => {
   }
 };
 if (able())
-  await import('./kolam.js').catch((e) => {
-    console.info('The floor could not be drawn, so the page is showing its words alone.', e);
-    plain();
-  });
+  await import('./kolam.js').catch(plain); // the words are all there without it
 else plain();

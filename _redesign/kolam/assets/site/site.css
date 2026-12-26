@@ -143,11 +143,18 @@ html:not(.js) .frame {
 .js .frame.here {
   pointer-events: auto;
 }
+/* what lies at another stop is not under anybody's finger, whatever else says so */
+.js .frame:not(.here) * {
+  pointer-events: none !important;
+}
 .js {
   scroll-padding-top: 0;
 }
 .js:not(.lit) .top .frame {
   opacity: 1;
+}
+.js:not(.lit) .top .frame * {
+  pointer-events: auto !important;
 }
 .say {
   display: grid;
@@ -240,7 +247,20 @@ html:not(.js) .top {
   font-size: max(1rem, calc(var(--p, 70px) * 0.242));
 }
 /* the script measures these, finds each a place on the stone and lets the line run round it */
-.js :is(.work .say, .draw .say, .bowls, .field, .talks h2, .plate, .mark, .studio .say, .writing h2, .leaf) {
+.js
+  :is(
+    .work .say,
+    .draw .say,
+    .bowls,
+    .field,
+    .talks h2,
+    .plate,
+    .mark,
+    .who,
+    .studio .say,
+    .writing h2,
+    .leaf
+  ) {
   position: absolute;
   box-sizing: border-box;
 }
@@ -342,18 +362,27 @@ html:not(.js) .stage {
 }
 html:not(.js) .mark {
   position: absolute;
-  left: 0;
+  right: 6%;
   top: 0;
-  width: 73%;
+  width: 48%;
 }
-html:not(.js) .cat {
+html:not(.js) .duo {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 37%;
+  width: 74%;
+}
+.who {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  cursor: pointer;
 }
 .js .studio .say {
   gap: calc(var(--p) * 0.115);
+  --app-w: 100%;
 }
 .js .studio h2 {
   font-size: calc(var(--p) * 0.86);
@@ -373,24 +402,30 @@ html:not(.js) .cat {
 .tiles {
   display: flex;
   align-items: center;
+  justify-self: stretch;
   gap: calc(var(--p, 70px) * 0.08);
   margin: calc(var(--p, 70px) * 0.16) 0 calc(var(--p, 70px) * 0.16) 0.4rem;
 }
 .tiles i,
 .tiles b {
-  width: calc(var(--p, 70px) * var(--t, 0.62) * min(1, 6 / var(--l, 5)));
+  width: calc(var(--p, 70px) * var(--t, 0.78) * min(1, 6 / var(--l, 5)));
   aspect-ratio: 1;
 }
 .tiles i {
   display: grid;
   place-items: center;
   border-radius: 22%;
-  font: 800 calc(var(--p, 70px) * var(--t, 0.62) * min(1, 6 / var(--l, 5)) * 0.68)/1 var(--head);
+  font: 800 calc(var(--p, 70px) * var(--t, 0.78) * min(1, 6 / var(--l, 5)) * 0.82)/1 var(--head);
   color: #12275e;
   background: #fff;
 }
 .tiles b {
   margin-left: 0.8rem;
+}
+/* the whole row, with the penguin at its end, stays in its column */
+.js .tiles i,
+.js .tiles b {
+  max-width: calc(100% / (var(--l, 5) + 2.8));
 }
 .tiles i:nth-child(2) {
   background: #ffc93a;
@@ -468,7 +503,7 @@ html:not(.lit) .leaf {
   padding: calc(var(--p) * 1.55) 0 0;
   justify-items: center;
   align-items: start;
-  font-size: min(0.83em, 3.5vw);
+  font-size: max(13.6px, min(0.86em, 3.6vw));
   letter-spacing: -0.012em;
   line-height: 1.1;
   text-align: center;
@@ -495,25 +530,31 @@ html:not(.lit) .leaf {
 }
 .tall .studio .say {
   gap: 0.42rem;
-  --t: 0.84;
+  --t: 0.82;
 }
 .tall .studio h2 {
   font-size: calc(var(--p) * 0.95);
 }
+.slim .studio h2 {
+  white-space: nowrap;
+}
 .tall .studio .big {
-  font-size: calc(var(--p) * 0.52);
+  font-size: calc(var(--p) * 0.44);
 }
 .js.tall .front h3 {
   font-size: calc(var(--p) * 0.66);
 }
 .tall .tiles {
-  margin: 0.3rem 0 0.3rem 0.4rem;
+  margin: 0.3rem 0 0.3rem 0.6rem;
+}
+.tall .tiles b {
+  margin-left: 0.3rem;
 }
 .tall .writing h2 {
   font-size: calc(var(--p) * 1.5);
 }
 .js.tall .front .leaf {
-  padding: calc(var(--p) * 1.2) 8% calc(var(--p) * 1.15) 14%;
+  padding: calc(var(--p) * 1.2) 7% calc(var(--p) * 1.15) 11%;
   grid-template: none;
   gap: 0.7rem;
   align-content: space-evenly;
@@ -531,21 +572,21 @@ html:not(.lit) .leaf {
   margin-top: 0;
 }
 .tall.short .plate > div {
-  width: 88%;
+  width: 80%;
 }
 .tall.short .plate a {
   font-size: 1em;
 }
 .tall.short .plate p {
-  font-size: 0.87em;
-  line-height: 1.16;
+  font-size: max(14px, 0.87em);
+  line-height: 1.14;
   padding: 0 9%;
 }
 .tall.short .studio .say {
   gap: 0.25rem;
 }
 .tall.short .tiles {
-  margin: 0.35rem 0 0.1rem 0.4rem;
+  margin: 0.35rem 0 0.1rem 0.6rem;
 }
 .tall.short .stop.studio {
   font-size: 1rem;
@@ -563,7 +604,7 @@ html:not(.lit) .leaf {
   font-size: 1.1rem;
 }
 .flat .studio h2 {
-  font-size: 1.7rem;
+  font-size: 1.55rem;
 }
 .flat .studio .big {
   font-size: 1.12rem;
@@ -572,7 +613,7 @@ html:not(.lit) .leaf {
   font-size: 1.15rem;
 }
 .flat .studio .say {
-  gap: 0.25rem;
+  gap: 0.08rem;
 }
 .flat .tiles {
   margin: 0.1rem 0 0.1rem 0.3rem;
@@ -631,8 +672,8 @@ html:not(.lit) .leaf {
   gap: 0;
 }
 .js.tall .end .big {
-  font-size: 1.62rem;
-  gap: 0 1.5rem;
+  font-size: 1.42rem;
+  gap: 0 1.2rem;
 }
 @media (max-width: 699px) {
   .front {
@@ -647,8 +688,8 @@ html:not(.lit) .leaf {
   .front .nav {
     left: 1.25rem;
     right: 0.4rem;
-    gap: 0.1rem 0.8rem;
-    font-size: 0.84rem;
+    gap: 0.1rem 0.75rem;
+    font-size: 0.88rem;
   }
   .top .big {
     font-size: 1.3rem;
@@ -891,6 +932,12 @@ html:not(.js) .front::before,
   :root {
     --exits-top: 38px;
     --exits-side: 64px;
+  }
+}
+@media (min-width: 341px) and (max-width: 410px) {
+  :root {
+    --exits-top: 40px;
+    --exits-side: 125px;
   }
 }
 @media (min-width: 411px) and (max-width: 619px) {
