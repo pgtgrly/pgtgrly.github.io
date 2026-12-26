@@ -21,8 +21,14 @@ function layout() {
     R = k * l.r,
     svg = $('.rings');
   svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
-  const base = clamp(R * (tall ? 0.078 : 0.066), 14, 25),
-    cuts = tall
+  const ta = [...svg.querySelectorAll('.ta')],
+    tb = [...svg.querySelectorAll('.tb')],
+    each = 0.66 / ta.length, // with more talks than three, the rings are nearer to each other
+    many = ta.length > 3;
+  const base = Math.min(clamp(R * (tall ? 0.078 : 0.066), 14, 25), many ? R * each * 0.46 : 99),
+    cuts = many
+      ? ta.map((_, j) => [0.87 - each * j, 0.87 - each * (j + 0.47)])
+      : tall
       ? [
           [0.865, 0.755],
           [0.605, 0.495],
@@ -33,7 +39,7 @@ function layout() {
           [0.585, 0.49],
           [0.335, 0.24],
         ];
-  cuts.forEach(([a, b], j) => {
+  cuts.slice(0, ta.length).forEach(([a, b], j) => {
     for (const [n, q] of [
       ['a', a],
       ['b', b],
@@ -45,8 +51,6 @@ function layout() {
       );
     }
   });
-  const ta = [...svg.querySelectorAll('.ta')],
-    tb = [...svg.querySelectorAll('.tb')];
   ta.forEach((t, j) => {
     t.style.fontSize = base + 'px';
     const w = t.getComputedTextLength?.() || 0,
@@ -358,6 +362,8 @@ const takeAll = async (u) => {
 };
 const photograph = async (u, warm = 0) => {
   S.u = u;
+  // held still the page isn't scrolled, and these two would stand where nobody sees them
+  $('.exits').style.visibility = u < 0.5 ? '' : 'hidden';
   await takeAll(u);
   if (Math.round(u) !== S.cur) {
     S.cur = Math.round(u);

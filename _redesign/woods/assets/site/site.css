@@ -268,7 +268,7 @@ html {
   text-decoration-color: #140f0a88;
 }
 .stones li span {
-  font-size: 0.84em;
+  font-size: max(0.84em, 13.6px);
   font-weight: 600;
 }
 .deep .stones li :is(a, span) {
@@ -315,7 +315,7 @@ html {
   position: absolute;
   z-index: -1;
   inset: -2.6rem 0 0 -4rem;
-  background: radial-gradient(75% 90% at 70% 100%, #0c0a05c4 25%, #0c0a0500);
+  background: radial-gradient(78% 96% at 70% 100%, #0c0a05e6 45%, #0c0a0500);
   pointer-events: none;
 }
 .front .skip {

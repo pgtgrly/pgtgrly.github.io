@@ -47,13 +47,14 @@ export const GONE = /crashed|has been closed|Failed to find context|Target close
 export async function visit(
   b,
   url,
-  { size = 'desktop', script = true, still = false, flat = false },
+  { size = 'desktop', script = true, still = false, flat = false, dense = 1 },
   fault,
   use,
 ) {
   const { phone, ...viewport } = SIZES[size];
   const context = await b.newContext({
     viewport,
+    deviceScaleFactor: dense,
     isMobile: !!phone,
     hasTouch: !!phone,
     javaScriptEnabled: script,

@@ -8,6 +8,7 @@
 // said on a line that starts with ✗.
 //
 // shots: single pictures at full size, asked for by name: {"how": "shots", "asks": {"cola": ["desktop 1", "small phone 3"]}, "url": …, "out": …}
+// "pace desktop" or "pace phone" there is no picture: it goes down the page at an even speed and says how long the frames took.
 import process from 'node:process';
 import { writeFileSync } from 'node:fs';
 import { browser, held, ready, SIZES, stops, UP, visit } from '../browser/open.mjs';
@@ -88,9 +89,57 @@ async function sheet(rows, size, to) {
   await page.close();
 }
 
+// how smoothly it runs on the way down, with as many pixels as a good screen has
+async function pace(name, size) {
+  const phone = SIZES[size].phone;
+  await visit(
+    b,
+    `${job.url}/?look=${name}`,
+    { size, dense: phone ? 3 : 2 },
+    (kind, what) => console.log(`✗ ${name}, pace ${size}: ${kind}: ${what}`),
+    async (page) => {
+      await page.waitForFunction((s) => new RegExp(s).test(document.documentElement.className), UP.source, {
+        timeout: 45000,
+      });
+      await wait(3000);
+      const { width, height } = page.viewportSize();
+      if (!phone) await page.mouse.move(width * 0.62, height * 0.55);
+      const { took, canvas } = await page.evaluate(async (speed) => {
+        const long = document.documentElement.scrollHeight - innerHeight,
+          took = [];
+        let before = await new Promise(requestAnimationFrame);
+        for (let y = 0; y < long; ) {
+          const now = await new Promise(requestAnimationFrame);
+          took.push([now - before, y / long]);
+          y += (speed * Math.min(100, now - before)) / 1000;
+          scrollTo({ top: y, behavior: 'instant' });
+          before = now;
+        }
+        const e = document.querySelector('canvas');
+        return { took, canvas: e && [e.width, e.height, e.getContext('webgl2') ? '3D' : 'flat'].join(' ') };
+      }, 700);
+      const say = (part) => {
+        const all = part.map((t) => t[0]).sort((a, b) => a - b),
+          at = (k) => all[Math.floor((all.length - 1) * k)].toFixed(1),
+          rate = (1000 * all.length) / all.reduce((a, b) => a + b, 0);
+        return `${rate.toFixed(0)} a second, half within ${at(0.5)} ms, 95 of 100 within ${at(0.95)}, longest ${at(1)}`;
+      };
+      console.log(`${name}, pace ${size}: ${took.length} frames, ${say(took)}. Canvas at the end: ${canvas}`);
+      for (let i = 0; i < 8; i++) {
+        const part = took.filter(([, k]) => Math.min(7, Math.floor(k * 8)) === i);
+        if (part.length) console.log(`  part ${i + 1} of 8: ${say(part)}`);
+      }
+    },
+  ).catch((e) => console.log(`✗ ${name}, pace ${size}: ${e.message.split('\n')[0]}`));
+}
+
 // one stop of one world, as large as it is
 async function shots(name, asks) {
   for (const ask of asks) {
+    if (ask.startsWith('pace ')) {
+      await pace(name, ask.slice(5));
+      continue;
+    }
     const [, size, u] = /^(.+) (\d+)$/.exec(ask);
     await visit(
       b,
