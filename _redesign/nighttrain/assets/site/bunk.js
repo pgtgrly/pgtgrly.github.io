@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fourth stop: the upper bunk. The train waits at a red signal beside a town in the snow, and you lie and look at who is still up.
 import * as T from './kit/three.min.js';
 import { at, ball, blob, box, can, geo, join, pipe, sheet, V } from './kit/geo.js';

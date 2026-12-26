@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The apps, in one strip cut into narrow windows. Only one of them is in the strip at a time; for the next one every window is
 // rubbed out down to the paper and drawn again: pencil, pen, then the three plates.
 import * as T from '../kit/three.min.js';

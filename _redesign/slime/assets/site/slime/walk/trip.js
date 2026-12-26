@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the walk is right now. One object, so that everybody who works on it sees the same. d is how far along, x to the right of the way.
 import { small } from '../page.js';
 

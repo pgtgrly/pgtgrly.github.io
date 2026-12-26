@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot, as this comic would draw him: an old television on a pair of hose legs, in the hero's own boots and gloves.
 import * as T from '../kit/three.min.js';
 import { at, ball, blob, box, can, ring, V } from '../kit/geo.js';

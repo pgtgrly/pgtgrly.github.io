@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch and Botch as they are in the drawing of the watch: thin lines, and colour only where a part is made of enamel.
 const INK = '#16181d',
   ORANGE = '#e2491d',

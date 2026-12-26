@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A painted film that is a game. This joins its parts: the world and the film of it, the painting room, the camera stand, the page and its buttons.
 import words, { tiles, list } from './words.js';
 import { apps } from './apps.js';

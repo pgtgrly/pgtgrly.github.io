@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ridges are the score. Each player's line, at its true pitch and time, is the top edge of a sheet of cloth.
 // How it is played gives the ridge its shape: a flute goes over rounded hills, a plucked string jumps up a crag and sags away from it,
 // drums are a line of trees.

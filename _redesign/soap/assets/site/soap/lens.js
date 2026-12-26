@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera: the room goes soft behind the films, the sun shows in the steam, and bright things glow a little.
 import * as T from '../kit/three.min.js';
 import { NOISE } from './noise.js';

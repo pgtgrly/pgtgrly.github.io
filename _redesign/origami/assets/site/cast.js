@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How Botch and Fetch are folded. Each part is a square sheet of its own; only Botch's head is the big one that the whole page is about.
 // The screens are the back of the paper: fold the edges of a sheet over and it has a frame in its other colour.
 import { Sheet } from './fold.js';

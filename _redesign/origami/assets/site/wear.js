@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the paper remembers: every fold up to here, those of earlier models fainter, and the visitor's own.
 import { clamp } from './page.js';
 

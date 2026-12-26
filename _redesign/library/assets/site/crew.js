@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, the way this library would have made them. He is a card catalogue with a carriage clock for a head;
 // the dog is two volumes, half bound in green leather, with a ribbon for a collar and a book to carry.
 import { V, at, ball, box, can, pipe, ring, turn } from './kit/geo.js';

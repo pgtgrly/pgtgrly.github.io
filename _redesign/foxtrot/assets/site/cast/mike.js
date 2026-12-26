@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The microphone: a round head on a stand that is a hose. He is far too nervous for his line of work: knees knock, drops fly,
 // and before he sings one can see him swallow, all the way down.
 import { PAINT, oval } from '../draw/ink.js';

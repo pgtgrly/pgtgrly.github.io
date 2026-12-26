@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A mask, put together: the raised iron and its lacquer, the red lining behind it, gold teeth, horsehair, and the pegs the cords tie to.
 // The jaw is part of the same sheet of iron; it can drop a little, which the masks do when somebody comes near.
 import * as T from '../kit/three.min.js';

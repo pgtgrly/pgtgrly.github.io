@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot dog, as a heap of ivory and teal grains: one floppy ear, an orange collar, a bent wire of a tail, a plus on the hip.
 import { M } from '../look/stuff.js';
 import { mix } from '../kit/shape.js';

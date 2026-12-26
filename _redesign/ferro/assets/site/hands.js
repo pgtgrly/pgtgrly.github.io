@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a finger, a magnet and a keyboard do to it.
 import { state } from './state.js';
 import { clamp, smooth, TAU } from './kit/shape.js';

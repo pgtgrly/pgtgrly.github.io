@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch at work: a pose is a handful of numbers, and here it becomes a puppet.
 // Hands and feet are put where the pose says, and arms and legs are rolled anew between the joints, as clay round a wire is.
 import * as T from '../kit/three.min.js';

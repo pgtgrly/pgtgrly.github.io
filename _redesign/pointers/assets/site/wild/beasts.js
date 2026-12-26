@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The animals. Every one is a flat shape worked out as distances (white, black outline), given a place, an axis and a side, so it can stand, bank, flap or lie down. Being distances, they go soft out of focus the way a long lens does it.
 import { gl, Program, Sheet } from './gl.js';
 import { VIEW } from './shore.js';

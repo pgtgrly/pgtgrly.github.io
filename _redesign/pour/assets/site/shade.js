@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture: light followed through a box of distances (the thing), a map of depth (the coat on it), and a row for every falling thread.
 import { TH, DRY } from './film.js';
 export const ROWS = 126,

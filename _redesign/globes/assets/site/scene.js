@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The workshop: a wall of globes, a bench under a lamp, and evening outside. What happens at each stop has a file of its own in stops/.
 import { start } from './kit/world.js';
 import { V } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a visitor's hands do to the city: any key lights towers in time with the typing, and a touch on the street paints the city in two other colours, from there outwards.
 import { rng } from './kit/shape.js';
 import { HUES } from './air.js';

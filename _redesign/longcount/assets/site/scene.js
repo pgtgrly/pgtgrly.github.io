@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The long count, as a stone machine set to today: the clock, and how the page keeps up with it.
 import { state } from './state.js';
 import * as T from './kit/three.min.js';

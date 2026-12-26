@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A slow low string that slides, a bowed one that answers, and water. The rests are the white of the paper.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

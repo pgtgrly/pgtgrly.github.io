@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a visitor is made with: joints, cloth, coats, hands, fur and eyes.
 import { Body, skin, clamp, mix, smooth, noise, fbm, rng, unit, dot, curve } from './clay.js';
 

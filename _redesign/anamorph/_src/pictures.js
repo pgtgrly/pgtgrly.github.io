@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the things are to add up to: for every place to stand a few shapes, each with the colours allowed inside it. solve.js reads them once, and hang.js holds what came out.
 import { MARK } from './kit/studio.js';
 import { BOMB, EYES, PENGUIN, TILES } from './picture.js';

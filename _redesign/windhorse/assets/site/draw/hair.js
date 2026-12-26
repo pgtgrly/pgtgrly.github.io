@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Manes, tails, fur curls and silk: long tapering things that the wind bends.
 import { lengths, lift, spline, swell } from '../paint/brush.js';
 import { P, mix } from '../paint/pigments.js';

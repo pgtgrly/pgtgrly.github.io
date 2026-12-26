@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The title card: a painted board with ten letters on it. They open their eyes, find their hands and feet, jump down and line up
 // in the street as a chorus line. The board goes up, and the street is there.
 import { PAINT } from '../draw/ink.js';

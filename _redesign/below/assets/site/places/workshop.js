@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fifth place: the workshop of the studio, warm, open to the shaft in front and through a round hole at the back.
 // The stove has something in it that doesn't belong there. Over it, on a string, the letters of the game.
 import { STOVE } from '../things/house.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last picture: a wave of white paper on white card. Only light and shadow, and one coil that has kept its colour.
 import { Sheet, soft } from './sheet.js';
 import { shelf } from '../ink.js';

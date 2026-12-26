@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One tune and the same tune folded: turned upside down in the left hand, then run backwards. Nothing is added and nothing is cut.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

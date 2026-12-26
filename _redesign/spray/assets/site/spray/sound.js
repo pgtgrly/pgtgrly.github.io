@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything you hear is noise, filtered: the hiss of the can, the ball inside it, rain, a slap of paste, one bang.
 export function sounds() {
   let c,

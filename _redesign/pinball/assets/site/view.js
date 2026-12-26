@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the camera stands, and the sums that turn a place on the table into a place on the screen.
 const { tan, hypot } = Math;
 export const times = (a, b) => {

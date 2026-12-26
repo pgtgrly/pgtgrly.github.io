@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The small things that move: the letters on the shelf, the cup, the clock, the chair at the end.
 import { state } from './state.js';
 import * as T from './kit/three.min.js';

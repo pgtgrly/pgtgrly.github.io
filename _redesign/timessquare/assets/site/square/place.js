@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The square: a red stair to stand on, two avenues, a narrow tower between them with the great display on it, and signs on everything.
 import * as T from '../kit/three.min.js';
 import { Bag, Lamps, K } from './stuff.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where to look at each part of the way down.
 import { state } from './state.js';
 import { clamp, mix, smooth } from './tube.js';

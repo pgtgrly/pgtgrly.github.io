@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The talks: one twig with a whole life on it. Eggs, a caterpillar, and for every talk a chrysalis that opens when it is reached.
 import { Body } from '../folio/body.js';
 import { numbers } from '../folio/gl.js';

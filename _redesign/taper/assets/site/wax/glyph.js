@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The outline of a candle: how far outside it a point is, what holds up what, and where its wicks stand at every height.
 import { GLYPH, distance } from '../kit/strokes.js';
 

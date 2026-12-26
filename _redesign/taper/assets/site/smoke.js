@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The thread of smoke over a wick that has just gone out: smooth at first, then it curls and comes apart.
 import * as T from './kit/three.min.js';
 import { light, LIGHT } from './light.js';

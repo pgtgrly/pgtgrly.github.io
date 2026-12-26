@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rock itself, with whatever is painted on it, as the lamp shows it.
 import * as T from '../kit/three.min.js';
 import { NOISE } from './noise.js';

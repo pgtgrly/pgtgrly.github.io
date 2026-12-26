@@ -1,4 +1,5 @@
 #!/bin/bash
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # Tests the worlds on this Mac, with its real screen and graphics card, and sends what it finds to the branch mac-results.
 #
 #   git clone -qb claude/finish-redesign https://github.com/pgtgrly/pgtgrly.github.io ~/worlds-test/repo; bash ~/worlds-test/repo/_redesign/_tools/mac/start.sh

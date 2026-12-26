@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page the display is on: how it was asked for, what is on it, and what plays there.
 import { state } from './state.js';
 import { Sky } from './sky.js';

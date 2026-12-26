@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small town asleep in the snow, seen from a train that has been told to wait. There is a light on for every post, and somebody up behind it.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

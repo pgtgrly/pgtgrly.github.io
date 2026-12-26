@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What else is in the workshop: a clock that is right, a lamp on the bench, shavings, and the tools on the wall.
 import * as T from '../kit/three.min.js';
 import { rng, TAU } from '../kit/shape.js';

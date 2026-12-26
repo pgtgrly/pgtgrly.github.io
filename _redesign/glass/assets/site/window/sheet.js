@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A drawing as the graphics card sees it: the leads and the paint, which pane every dot belongs to, and a little table of colours.
 import * as T from '../kit/three.min.js';
 

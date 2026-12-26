@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the two gardeners hold themselves. Each pose is a list of angles for some joints; `lift` moves the body up.
 // `me.walked` is how far they have come: legs go by the way, not by the clock, so that no foot slips.
 import { ROBOT_POSES as BOT, FETCH_POSES as DOG } from '../kit/mascot.js';

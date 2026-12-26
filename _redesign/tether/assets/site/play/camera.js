@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera that follows the two: looks where the one you steer is going, keeps both in the picture, and does not bob with every jump.
 const AHEAD = 2.6; // how far it looks in front, at full speed
 const EASE = [6.5, 5]; // how quickly it settles, along and up

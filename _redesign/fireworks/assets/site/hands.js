@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Your hands on the firing board: the pointer, the keys, the buttons, the lists.
 import { state, L } from './state.js';
 import { clamp } from './kit/shape.js';

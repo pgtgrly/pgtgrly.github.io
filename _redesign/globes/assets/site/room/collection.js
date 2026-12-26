@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other worlds: one globe for each on the wall. Their insides are built one after another, painted once, and let go again;
 // only the few that somebody is near stay alive and snow.
 import { V } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rug and the armchair.
 import * as T from '../kit/three.min.js';
 import { smooth } from '../kit/shape.js';

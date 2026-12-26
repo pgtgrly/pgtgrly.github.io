@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The game itself: balls that really roll, the flippers, the plunger, and what happens when something is hit. There are no points. What counts is the name, the word on the drums, and the bomb.
 import { Ball, STEP, clash, step } from './ball.js';
 import { HOME, field } from './field.js';

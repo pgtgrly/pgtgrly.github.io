@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands in front of the hole for an app that is not the featured one: its picture, out of hot gas.
 // It comes from straight behind the hole, so it begins as a ring of light, swings round the side and closes into its picture.
 // The one before it falls in: smaller, slower, redder.

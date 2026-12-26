@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Daylight: a window up to the left, and the leaves outside it.
 import * as T from './kit/three.min.js';
 import { rng } from './kit/shape.js';

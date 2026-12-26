@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb in the studio's mark. Every bang does something else to the tube, and the tube gets over it.
 import { rng } from '../tools.js';
 

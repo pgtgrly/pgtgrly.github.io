@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a house front is made of: windows, bricks, chimneys, tanks, aerials, pots, wires.
 import { ring, box } from './pen.js';
 import { mix, TAU } from '../kit/shape.js';

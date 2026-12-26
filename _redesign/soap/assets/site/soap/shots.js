@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera: where it stands for each part of the page, and how the page is measured.
 import { $$, root, $, tall, cam, still, SPOT, u, H0, lens, r, foam, any, say } from './stage.js';
 import { it } from './state.js';

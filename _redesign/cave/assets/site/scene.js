@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The cave: one long wall, one lamp. This file puts it together and keeps it going.
 import * as T from './kit/three.min.js';
 import { calm, canvas, clamp, pinned, root, smooth, stops, warm } from './page.js';

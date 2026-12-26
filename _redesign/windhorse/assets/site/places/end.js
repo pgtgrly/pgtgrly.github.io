@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The high pass: a ridge at first light, poles with strings of flags between them, one large flag for every link, and the flag the horse lives on.
 import { P, mix } from '../paint/pigments.js';
 import { rng, smooth } from '../kit/shape.js';

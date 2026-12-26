@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A great window in a dark hall. This file puts the parts together and keeps them going.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';

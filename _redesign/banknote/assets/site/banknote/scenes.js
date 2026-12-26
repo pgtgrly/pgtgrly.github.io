@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Six sides on one sheet, each with its own inks and its own picture. A side is laid out when the window is measured, and
 // built when somebody first looks at it.
 import * as cut from './cut.js';

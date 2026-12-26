@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stone, painted vaults, polished floors, and the air between.
 export const PROP_V = `in vec3 aA; in vec4 aB; in vec4 aC; in vec2 aD; in uint aE; uniform mat4 uVP, uM; out vec3 vP, vN; out vec4 vC; out vec3 vU; flat out int vK; void main(){ vec4 w = uM * vec4(aA, 1.); vP = w.xyz; vN = mat3(uM) * aB.xyz; vC = aC; vU = vec3(aD, aB.w); vK = int(aE); gl_Position = uVP * w; }`;
 export const HALL_V = `in vec3 aA; in vec4 aB; in vec4 aC; in vec2 aD; in uint aE; uniform mat4 uVP, uM; out vec3 vP, vN, vL, vG; out vec4 vC; out vec3 vU; flat out int vK; void main(){ vL = aA; vG = aB.xyz; vec4 w = uM * vec4(aA, 1.); vP = w.xyz; vN = mat3(uM) * aB.xyz; vC = aC; vU = vec3(aD, aB.w); vK = int(aE); gl_Position = uVP * w; }`;

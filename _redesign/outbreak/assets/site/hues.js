@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The colours of the trails. They run into each other, round and round.
 import { mix } from './kit/shape.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the two gardeners are made of: fired clay that has stood outside for years, and glaze with fine cracks in it.
 import { paint, painted } from '../kit/geo.js';
 

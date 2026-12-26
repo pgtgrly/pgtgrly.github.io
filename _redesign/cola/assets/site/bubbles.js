@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fizz. Gas gathers on scratches in the glass, grows, joins up with its neighbours, lets go, and races for the top.
 export const rng = (s) => () => {
   s = (s + 0x6d2b79f5) | 0;

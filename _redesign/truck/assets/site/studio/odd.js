@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Strange consequences. Sound the horn behind the studio's truck and one of three things happens, each in turn.
 import { V } from '../kit/geo.js';
 import { smooth as ease, TAU } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Mountains, hills and boulders. All are the same thing: lumps piled on lumps, the way a painter builds a mountain out of stones.
 // Each lump is solid. Its outline is found again for every place the camera stands, and drawn as two or three strokes, lean on the lit side and heavy on the dark one.
 import { clamp, dice, mix, noise, smooth } from './chance.js';

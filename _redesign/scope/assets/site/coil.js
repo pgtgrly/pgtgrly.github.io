@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name, wound like springs, with a ripple that runs through the wire. One letter after another swells: it is the one the tune
 // is playing. Where the glass leaves room, the two voltages that draw it stand above the name, one for across and one for up.
 import { TAU, clamp, mix } from './kit/shape.js';

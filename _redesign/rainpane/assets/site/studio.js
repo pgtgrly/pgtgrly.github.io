@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stop of the studio: a hole rubbed in the mist with a sleeve, Botch and Fetch at work behind it, the studio's sign across the street, and under it the letters of the game or the picture of another app.
 import { clamp, smooth } from './kit/shape.js';
 import { now, tall, calm, still, STUDIO } from './page.js';

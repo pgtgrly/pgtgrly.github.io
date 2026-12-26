@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stop 2: the letters. Tiles that turn on a bar under the shelf, and spell the two words of the game the studio features.
 import * as T from '../kit/three.min.js';
 import { at, box, can, drawn, mesh } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An alphabet for a brush. There is no font file: every letter below is a set of strokes, each one
 // a path of x, y and pressure. Large, they are painted by the brush in paint.js, hair by hair. Small,
 // font.js fills in their outlines and makes a real typeface of them, so the page's own text is brushed too.

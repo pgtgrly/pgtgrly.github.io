@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Tricks of Fetch's that more than one stop needs: jumping, and shaking himself.
 import { TAU, mix } from '../kit/shape.js';
 

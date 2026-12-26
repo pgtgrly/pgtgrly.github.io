@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Whatever the visitor types takes over the middle of the wall, until it is left alone. The two names bring the two themselves.
 import { C, solid } from '../wall/paint.js';
 import { cast as names } from '../words.js';

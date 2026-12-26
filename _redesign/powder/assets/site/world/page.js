@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything on the page is, in cells: the words and their boxes in the HTML are the ground plan of the rock.
 import { clamp } from '../kit/shape.js';
 import { STUFF } from './colours.js';

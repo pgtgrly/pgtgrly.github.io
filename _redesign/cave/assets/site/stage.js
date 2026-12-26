@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every page of the cave needs to be seen: the rock, the lamp, the camera, and the way from paint to picture.
 import * as T from './kit/three.min.js';
 import { calm, canvas, pinned, root, still } from './page.js';

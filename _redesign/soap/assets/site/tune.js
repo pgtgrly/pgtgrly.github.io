@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A slow waltz on wine glasses while the bath fills. The letters of the name are glasses from the same set.
 import { song } from './sound/score.js';
 

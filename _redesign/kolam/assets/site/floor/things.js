@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands on the floor: clay lamps, a brass lamp, flames, marigolds, bowls of powder, plates and leaves.
 import {
   V,

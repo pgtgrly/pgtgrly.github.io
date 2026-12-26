@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A mug with something hot in it.
 import * as T from './kit/three.min.js';
 import { at, join, pipe, turn, mesh } from './kit/geo.js';

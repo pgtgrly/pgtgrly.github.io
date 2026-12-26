@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Works in the background, one for each animal: carves it, then runs a reaction-diffusion on its own surface,
 // point to neighbouring point, and sends the pattern back many times a second while it grows.
 //

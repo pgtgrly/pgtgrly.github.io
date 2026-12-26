@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The page. Scrolling walks a recorded run through the level; at a stop the picture holds still in front of a sign. Everything drawn
    is a grid of numbers from 0 to 255 (view.js), turned into colour in one go; the words are real text laid over their boards. */
 import { cast as names } from './words.js';

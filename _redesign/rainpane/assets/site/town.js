@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The town across the glass: everything that shines or moves. All in metres from the foot of this house; the street runs away along z.
 import { GLYPH } from './kit/strokes.js';
 import { clamp, mix, smooth, rng } from './kit/shape.js';

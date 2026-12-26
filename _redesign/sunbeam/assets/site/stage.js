@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Runs the picture: one canvas behind the page, a clock, and where the visitor is on the way.
 //
 //   stage({ places, ways })

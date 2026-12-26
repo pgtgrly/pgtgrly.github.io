@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture: from the eye down to the stone, the light on it, the water in it, and the sky in the water.
 import { HEAD } from './gpu.js';
 import { PROFILE } from './floor.js';

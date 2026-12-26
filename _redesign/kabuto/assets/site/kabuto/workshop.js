@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's stop: the armourer's corner. Botch has made a mask of himself and it is nearly right; Fetch has been dressed for battle;
 // the studio's mark is the sign over the bench, and its fuse is real. The helmet wears the crest of the app that is being shown.
 // This file builds it; what happens here is in studio.js.

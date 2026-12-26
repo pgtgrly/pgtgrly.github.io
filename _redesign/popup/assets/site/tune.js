@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A paper waltz for a music box and a concertina. The box winds itself up first; then the dog takes over; then both.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

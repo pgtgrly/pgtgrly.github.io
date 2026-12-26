@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, and Fizz when the letters are his: where they are on the page and what they do all day.
 import { clamp, mix } from '../kit/shape.js';
 import { BODIES } from '../look/chem.js';

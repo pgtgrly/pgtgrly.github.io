@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The green room and what hangs in it.
 import { Mason, M, line_ } from './mason.js';
 import { lin, CORNICE } from './halls.js';

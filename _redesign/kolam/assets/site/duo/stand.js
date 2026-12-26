@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the two of them hold themselves just now, and drawing them so, twelve times a second or twice that when something is going on.
 import { every, flour, time } from '../stage.js';
 import { live } from '../live.js';

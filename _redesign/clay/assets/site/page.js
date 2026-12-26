@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page and the picture: which shot the scroll bar is at, where words sit on things in the picture, and what the visitor's hand is doing.
 import * as T from './kit/three.min.js';
 import { clamp, smooth } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot as a wind-up tin toy. A key turns in his back, the clock on his chest is never right, and his neck is a spring.
 import * as T from '../kit/three.min.js';
 import { TAU } from '../kit/shape.js';

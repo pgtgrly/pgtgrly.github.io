@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One step of time, and how fine the picture is.
 import { state } from './state.js';
 import { mix, clamp, smooth } from './pen.js';

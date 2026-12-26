@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts the places together and wires the page to them: the apps, the fuse, the posts, the planets, and the next throw.
 import { stage } from './stage.js';
 import { loaded } from './faces.js';

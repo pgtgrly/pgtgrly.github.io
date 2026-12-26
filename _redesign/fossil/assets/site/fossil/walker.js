@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big find. It lies the way such animals are found, head and tail bent back, until somebody frees it.
 import * as T from '../kit/three.min.js';
 import { V, Many, paint, at, join, blob, bend } from '../kit/geo.js';

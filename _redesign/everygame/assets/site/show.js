@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Which machine is drawing, and the moment one takes over from another: a ring that opens around the ball just as it is hit. Inside it is the new machine, outside
 // the old one, and the ball never notices.
 import { AGES } from './ages.js';

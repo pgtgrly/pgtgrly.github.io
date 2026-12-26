@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An animal made of a great many small ones: a float, two rows of swimming bells, and then the long stem with everybody else on it,
 // the ones that eat, the ones that shelter them, the ones that fish. No single one of them could live alone.
 import { blend, dye } from './dyes.js';

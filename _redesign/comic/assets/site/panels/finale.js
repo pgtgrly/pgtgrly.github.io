@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The back cover: everybody on the wall, with the sun going down and a fuse that has nearly run out.
 import * as T from '../kit/three.min.js';
 import { at, box, V } from '../kit/geo.js';

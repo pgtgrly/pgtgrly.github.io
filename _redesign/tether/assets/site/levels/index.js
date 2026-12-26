@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // All the stops in one long world, from dusk to sunrise, made to measure for the words on the page.
 import { buildName } from './name.js';
 import { buildTalks } from './talks.js';

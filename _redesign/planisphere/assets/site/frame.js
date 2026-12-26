@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Which way to look. Some stops face whichever engraved figure hangs best at that hour, whole and clear of the words; the others say it themselves.
 // The ground takes the foot of the picture, so a view reaches from a little under the horizon to just over the figure.
 import { smooth } from './kit/shape.js';

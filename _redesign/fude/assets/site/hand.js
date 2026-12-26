@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's brush, and the page's own. Both hold a load of ink that runs out as they go and comes back by itself; both leave a wet stroke that the ground drinks, and the land wakes where it went.
 import { BEGINS, ENDS, OVER, TRAIL } from './brush.js';
 import { clamp, mix, smooth } from './chance.js';

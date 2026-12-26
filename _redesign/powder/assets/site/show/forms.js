@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // They turn into whatever is poured on them. A form says which grain takes the place of one of their own.
 // The screen and the eyes stay as they are, so they are always somebody.
 import { M } from '../look/stuff.js';

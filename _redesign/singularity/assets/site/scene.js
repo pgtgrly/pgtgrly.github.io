@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture: the hole with all that stands and flies round it, drawn for one place on the page at one moment.
 import { clamp, smooth } from './kit/shape.js';
 import { Crew } from './crew/crew.js';

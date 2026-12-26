@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The colours of a soap film, worked out from its thickness, and the room that it mirrors.
 import * as T from '../kit/three.min.js';
 import { DAY } from './morning.js';

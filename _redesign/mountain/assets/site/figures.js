@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, who carry one of the lamps all the way up: which hill they are walking along, what they do there, and the colour
 // they have with them.
 import { apps } from './apps.js';

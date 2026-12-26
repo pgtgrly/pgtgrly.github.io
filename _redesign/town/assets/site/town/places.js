@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other places worth stopping at: cinema, office, bookshop, road sign.
 import { K, place, at, can, mix, T } from './make.js';
 import { F, ROAD } from './plan.js';

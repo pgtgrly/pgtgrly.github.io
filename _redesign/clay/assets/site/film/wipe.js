@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Between two shots, lumps of clay are pressed flat against the glass in front of the lens until there is nothing else to see.
 // Behind them the set is changed. If the next set is not ready yet, they go on being kneaded.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens at each place along the way. Everything is put where it should fall on the page when you stand at its stop; the projection does the rest.
 import { rng, clamp, smooth, mix, TAU } from './pen.js';
 import { Stone, castle, gate, mill, bridge, works, desk, shelf } from './places.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Sorts a heap of bodies, strokes or paint into lots that lie together and face the same way, so that what the camera can't see is never sent to the card.
 // Whatever moves as one (a person, a bird) is a lot of its own, with a box around each of its parts.
 const CELL = 4.5;

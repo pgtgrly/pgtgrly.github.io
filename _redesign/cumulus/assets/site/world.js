@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything in this sky that is made of numbers and light: gets it ready while the visitor reads, and draws it.
 import words from './words.js';
 import { open } from './gl.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The penguin who comes with the featured game, on the line between the other two. When the line jumps, so does he.
 import { TAU } from './kit/shape.js';
 import { ring } from './signal.js';

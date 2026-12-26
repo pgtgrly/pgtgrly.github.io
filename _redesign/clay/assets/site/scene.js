@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The film. It runs on twelve poses a second and the scroll bar is its clock: while something moves there is one quick picture
 // for every pose, and as soon as it all holds still the exposure goes on until the picture is as good as it gets.
 import * as T from './kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Early 1980s. Colour has arrived, but only two colours to a square of eight dots: whoever walks through a square paints all of it with their own.
 // There are eight colours, and only so many small figures fit on one line. One too many, and they take turns.
 import { BALL, BAT, DASHES, TELLY, chance } from '../place.js';

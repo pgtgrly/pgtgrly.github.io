@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Wooden steps that come down towards you, with a rope along them and lanterns at the turns.
 import { lantern } from '../art/parts.js';
 import { P } from '../art/paints.js';

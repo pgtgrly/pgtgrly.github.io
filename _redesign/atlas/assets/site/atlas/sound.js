@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Wind over the sheet, rain when it rains, and stone moving. Everything is made from noise.
 export function sound() {
   const c = new AudioContext(),

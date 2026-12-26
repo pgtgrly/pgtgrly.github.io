@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's turntable: a brass plate with one globe for each app. Turning it brings the next one to the front.
 import * as T from '../kit/three.min.js';
 import { mix, smooth } from '../kit/shape.js';

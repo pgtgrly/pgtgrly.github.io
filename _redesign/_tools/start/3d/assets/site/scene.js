@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The tour: where the camera goes, what light there is, and what gets built when. The things themselves are in things.js
 // and crew.js. One unit is about a metre.
 //

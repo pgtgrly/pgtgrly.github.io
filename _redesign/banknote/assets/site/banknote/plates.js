@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is cut into each side of the note. All in page pixels, centre of the note at 0,0, up is up.
 import { TAU, rng } from './gl.js';
 import { NB } from './burin.js';

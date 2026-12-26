@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the camera is for every place on the page, and how far the wave has got by then.
 // At a stop it frames what stands there, whatever the window's shape; in between it runs along behind the front, close to the floor.
 import { Camera, unit } from './gpu.js';

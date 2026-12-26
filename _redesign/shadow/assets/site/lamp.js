@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The flame: whoever moves the pointer holds it. When nobody does, it wanders over the company by itself, and it is never quite still.
 import { clamp, mix } from './kit/shape.js';
 

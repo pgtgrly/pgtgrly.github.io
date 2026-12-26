@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, drawn and painted: ivory and deep teal, one floppy ear, a tail of bent wire. He looks to the right; the picture is turned round for the left.
 import { curve, oval, pillow, fill, line, paint, limb } from './ink.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the two charms hang together. A part swings on a pin (`at`) in the part it belongs to, and its picture sits `off` that pin.
 // One unit is half the height of a charm's body, y goes down, and both are drawn facing right.
 //   [name, belongs to, at, off, picture, size]

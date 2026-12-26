@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Life on the sheet: birds, ships, weather and lucky signs.
 import { state } from './state.js';
 import { Pen } from './atlas/pen.js';

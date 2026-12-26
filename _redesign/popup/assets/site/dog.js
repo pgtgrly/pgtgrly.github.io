@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's dog, as a concertina: two stiff plates with folded paper between them, so he gets as long as he has to.
 // He has the end of the paper strip in his teeth, and he pulls backwards, tail first.
 import * as T from './kit/three.min.js';

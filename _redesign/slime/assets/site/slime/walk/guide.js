@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dog goes ahead, on the vein that everything follows, with the tide behind him. He stops when we stop, and looks round for us.
 // At the end the robot is waiting for him under the spores.
 import { clamp, mix, smooth } from '../../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch. He is the one who never gets taken apart to become something else: he trots from build to build, and what he finds lying about he brings back.
 import { clamp, mix } from '../kit/shape.js';
 import { TYPES, mulq, qy } from './pieces.js';

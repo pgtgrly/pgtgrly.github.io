@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every scene has: its place on the street, and a clock that starts when the visitor gets there.
 import { STOPS } from '../town/places.js';
 

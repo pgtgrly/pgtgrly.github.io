@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lamp of the person on the boulder: what it points at, and how brightly. It follows the pointer, and otherwise the figure of the stop.
 import { mix, smooth } from './kit/shape.js';
 import { turned, flip, unitv, local, toDir, turnBy } from './turns.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Dry hills above San Jose, in September.
 import { Mesh, MAT, M, TAU, rng, mix, clamp, smooth, fbm, tree, unit, sub, add, mul } from '../make.js';
 import { RAD, at, ground, grass, plume, Lights, bands } from './shared.js';

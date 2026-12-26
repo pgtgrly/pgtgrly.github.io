@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The few shapes everything is built from: box, wheel, drum, tube, ball, dome, tree, people.
 import { mix, TAU } from './kit/shape.js';
 import { figures } from './figures.js';

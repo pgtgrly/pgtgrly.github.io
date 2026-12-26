@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The numbers the big shader is given, the ray that belongs to a pixel, and how to look its path up in the tables of space/light.js.
 import { ANGLES, FAR, STEPS } from '../space/light.js';
 

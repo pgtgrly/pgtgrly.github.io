@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Works out once where the light goes: every lamp under the islands throws the shadows of the posts over the wood and into the air above it.
 import { COMMON, LEVELS, STOREY } from './shade.js';
 import { SOLID_V } from './stuff.js';

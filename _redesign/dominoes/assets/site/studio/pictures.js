@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the studio's field shows: the letters of a word game, or the mark of any other app, drawn large and read off as stones.
 import { INK, BIG, sheet, read } from '../course/ink.js';
 import { spelling, guest } from '../words.js';

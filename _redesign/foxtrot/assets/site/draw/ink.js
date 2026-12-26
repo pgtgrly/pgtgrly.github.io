@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Ink and paint. A pen that draws lines with life in them on a cel: thick under a shape, thin on top, tapered at the ends,
 // and a hair different in every tracing. The paint is flat and sits a hair off the line.
 const TAU = Math.PI * 2;

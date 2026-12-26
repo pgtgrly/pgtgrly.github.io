@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 import { Clay, sculpt, shade, outlines, rings, weigh, curve, dense, clip, thin, at, rng, show, leaves } from './engrave.mjs'; import fs from 'fs'; const plates = JSON.parse(fs.readFileSync('plates.json')), F = {};
 const smoothq = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const near = (id, box) => plates[id].near.filter(p => p[1] > box[0] && p[1] < box[2] && p[2] > box[1] && p[2] < box[3]);

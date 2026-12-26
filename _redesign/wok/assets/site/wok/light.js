@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light at the stall: one hard lamp behind the food on the left, a soft one in front, the fire, a cool sign on the right.
 // Every material is lit by the functions in LIGHT, so all the food sits in the same picture. Lengths are centimetres.
 import * as T from '../kit/three.min.js';

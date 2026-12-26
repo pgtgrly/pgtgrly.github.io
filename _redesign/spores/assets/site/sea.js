@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sea: spores deep enough to sail on. Long steep swells with sharp crests, worked out on a square around you, with their own shadows and with how much light gets through the top of each.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

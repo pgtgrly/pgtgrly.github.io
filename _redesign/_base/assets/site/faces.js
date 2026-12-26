@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // This design's own typeface, for anything a scene letters itself (signs, tiles, labels on a canvas).
 //
 //   import { font, loaded } from './faces.js';

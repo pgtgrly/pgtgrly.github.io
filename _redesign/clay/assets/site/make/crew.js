@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch as clay puppets. Every colour is a lump of its own, pushed on to the next. Arms and legs are not here:
 // they are rolls round a wire, and acts/puppets.js bends new ones for every pose.
 // Like real puppets of this kind they have a box of faces: mouths and eyes to take off and put on.

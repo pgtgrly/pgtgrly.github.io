@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The writer. The pen really does write what appears.
 import { rooms } from '../clock/rooms.js';
 import { prop, pt, S0 } from './props.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page over the film: how far it has been scrolled, which words lie where, and the names that belong to things in the picture.
 const FAR = 0.62; // stops away from a name's own: from there it cannot be seen
 const PULL = 4.5; // how fast the page comes along while somebody plays

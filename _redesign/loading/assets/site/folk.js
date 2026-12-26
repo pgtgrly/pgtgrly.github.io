@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The people. They know very little: walk to somewhere that is free, do what is done there, take what is given, go on.
 // And when the sky knocks, stop and look up.
 import { TAU, clamp, mix, rng, smooth } from './tube.js';

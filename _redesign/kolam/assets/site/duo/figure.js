@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A body made the way every kolam is: dots, bonds between some of them, and one line that runs round them all. Here the dots move,
 // and the line finds its way round them again each time.
 import * as K from '../line/knot.js';

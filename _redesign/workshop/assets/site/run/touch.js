@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What can be touched, and what the buttons do.
 import { apps } from '../apps.js';
 import { $, calm, noise } from './page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the dog does. He is the growing end of the mould: wherever he runs, his tail stays behind as a vein, and that is how it gets there.
 import { clamp, mix, smooth } from '../../kit/shape.js';
 import { still, small, noise } from '../page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stop of the talks: thunder, and the glass is clear and black. Every talk stands in a breath of its own. Breathe where there is room, and for a moment you see what others have drawn there.
 import { clamp, smooth } from './kit/shape.js';
 import { now, tall, still, $$, TALKS } from './page.js';

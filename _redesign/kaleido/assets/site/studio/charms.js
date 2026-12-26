@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch as a jeweller would make them: gold wire, enamel poured between, and joints that swing. Each has a handful of loose
 // parts, drawn on the bench like everything else in the cap; crew.js hangs them together.
 import { M } from '../cap/bench.js';

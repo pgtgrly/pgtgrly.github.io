@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From one of the studio's apps to the next. The disc is spun until it is a blur; when it slows down again something else is standing on it.
 // Meanwhile the board above it turns over, and the words go round the table's edge the same way.
 import { apps } from './apps.js';

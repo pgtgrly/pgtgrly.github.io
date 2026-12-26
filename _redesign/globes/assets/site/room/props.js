@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things lying about on the bench. They are put together from the same box of parts as the small worlds, one unit to ten centimetres.
 import * as T from '../kit/three.min.js';
 import { mesh } from '../kit/geo.js';

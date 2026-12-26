@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Tests the worlds on a Mac and sends the results to the branch mac-results. start.sh starts it.
 
 What to test comes from jobs.json beside this file, so a new version of the branch can ask for something else:

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Late sun through a barred window, and what it does to thread, gold, wood and folded cloth.
 export const LIGHT = `const vec3 L=vec3(-.633,-.510,.582);
 vec3 env(vec3 r){

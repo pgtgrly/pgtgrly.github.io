@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How everything is lit and coloured: low sun behind, the lamp of the case in front, a cool sky at the side, a warm floor below.
 import { gl, rng } from './gl.js';
 import { clamp } from './clay.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Painting on shapes: colours worked out point by point, the way an old picture shades.
 import * as T from './kit/three.min.js';
 import { mix } from './kit/shape.js';

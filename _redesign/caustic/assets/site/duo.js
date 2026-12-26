@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the light of the two of them does while the glass stands still. The robot's waves, drinks his coffee and ducks; the dog's sits by the
 // mark, comes when he is called, and runs along the edge of the pool to drive the letters back together.
 import { clamp, mix, rng, smooth } from './kit/shape.js';

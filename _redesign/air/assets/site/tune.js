@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Almost nothing: a warm wire humming one chord, and the chord drifting the way heat does.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

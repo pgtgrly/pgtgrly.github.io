@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Colours and scratch paper more than one of the files here needs.
 import * as T from './kit/three.min.js';
 import { V } from './kit/geo.js';

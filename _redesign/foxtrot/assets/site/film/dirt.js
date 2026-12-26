@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a print collects in a few hundred showings: specks, now and then a hair, and the mark in the corner before a change of reel.
 import { rng } from '../kit/shape.js';
 

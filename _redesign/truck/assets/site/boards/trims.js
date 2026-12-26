@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The smaller boards of a truck: crown, gate, bumper, number plate, mud flaps, long sides, doors, and the whole front of one coming towards you.
 import * as A from '../paint.js';
 const { RED, VERM, ORG, YEL, LEM, GRN, DGR, TUR, COB, NAVY, MAG, PNK, PUR, ICE, W, K } = A;

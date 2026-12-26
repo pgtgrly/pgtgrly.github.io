@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Trees, each grown from one number: a gnarled old blossom tree, and pines whose needles stand in level clouds.
 import { clamp, dice, mix } from './chance.js';
 import { BODY, BROAD, DAB, FACES, GROWS, HUSH, LINE, SUMI, SWELL, SWAYS, TAPER, pigment } from './brush.js';

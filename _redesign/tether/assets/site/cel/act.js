@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Acting: turns what a body is doing into the drawing for this moment. The place moves at full speed; the drawing changes 24 times a second, or 12 when nothing much happens.
 const FRAME = 1 / 24;
 const SLICE = 1 / 60;

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """veins.py > ../_includes/veins.html : a still net of veins, for a browser that cannot grow one. It keeps clear of the words."""
 import math, random
 from shapely.geometry import MultiPoint, Point, box

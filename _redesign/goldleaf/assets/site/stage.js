@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One frame's worth of painted figures. Two kinds of place: on the land (x, y, how far along), and on the page itself (in pixels, y down).
 import { RIGS } from './beasts.js';
 import { pose, MOVE } from './rig.js';

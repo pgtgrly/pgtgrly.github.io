@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: enamel on brass, on rods that a cam lifts now and then.
 import * as T from '../kit/three.min.js';
 import { mesh, can } from '../kit/geo.js';

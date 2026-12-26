@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sleeve that the writing is printed on: grey board with paper pasted over it, worn where the record has pressed from inside, with that record half out of it. It is made once, as a picture that lies in the page under the words.
 import { COMMON } from './common.js';
 import { LABEL } from './label.js';

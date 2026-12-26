@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Five kinds of weather, each small enough to stand under one hole in a station roof: rain, snow, fog, leaves on the wind, and the moon.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

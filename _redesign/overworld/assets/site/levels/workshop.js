@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third level: the studio's workshop. Fetch steps on the switches, the tiles come up, and the round one does the rest its own way.
 // All that belongs to the featured app. While another one is shown it rests, and a board comes down with that app's picture.
 import { Px, ramp, hex, rng, clamp, sprite } from '../px/px.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room, worked out once for every seat: a rough one at once, then the careful one a few tiles at a time.
 import { FULL } from './gl.js';
 import { BAKE } from './shaders/bake.js';

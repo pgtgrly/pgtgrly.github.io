@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The key drawings. Each is a change from REST; the names are what an animator would write on the edge of the sheet.
 import { REST } from './cat.js';
 const f = (o) => ({ ...REST, ...o });

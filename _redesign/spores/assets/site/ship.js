@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ship: one mast, one big battened sail along the keel, a line of signal flags out to the bowsprit, a stubby mortar on the foredeck.
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, TAU } from './kit/shape.js';

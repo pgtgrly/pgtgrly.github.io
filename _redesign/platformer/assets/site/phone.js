@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The phone on the workbench: a real thing, with a level on its screen. The featured game runs on it, or the picture of another app is drawn there.
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';

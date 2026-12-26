@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One tall window to the upper left, whatever hour it is, and a lens that only holds one height sharp.
 import { NOISE } from './stuff.js';
 const FRAME = `uniform vec2 uSee,uPad; uniform float uK,uHc; vec2 at(vec2 q){ return (q+uPad)/(uSee+2.*uPad); }`;

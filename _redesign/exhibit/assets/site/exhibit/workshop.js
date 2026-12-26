@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Asks the makers for visitors, and remembers them for the next visit.
 import { CAST, RECIPE } from './cast.js';
 import { model, thin, Player } from './players.js';

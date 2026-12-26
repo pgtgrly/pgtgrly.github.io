@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the lamps do. Bulbs of this age light up quickly and go out slowly, so every lamp has a level that runs after what it is told.
 import { lamps } from './art.js';
 import { grid, inserts, lanes } from './table.js';

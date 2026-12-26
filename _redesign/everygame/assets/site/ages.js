@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ten machines, oldest first. Each is a file of its own in ages/, and all of them draw the same thing: a rally that they do not own.
 //   flat: it knows no depth and draws a plan of the floor.   card: it needs a graphics card.   least: the smallest share of the window's dots it may drop to
 const load = {

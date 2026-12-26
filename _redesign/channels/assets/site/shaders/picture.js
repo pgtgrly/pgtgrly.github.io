@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every programme starts from: a picture 2.67 wide and 2 high, with 0, 0 in the middle, and a few flat shapes.
 import { HEAD } from './common.js';
 

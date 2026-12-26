@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two stops with masks: one by itself, which changes its mind with the light, and one for each talk, which has something to say.
 import * as T from '../kit/three.min.js';
 import { V } from '../kit/geo.js';

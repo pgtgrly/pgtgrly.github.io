@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small helper for drawing with the graphics card: programs, textures, and a triangle that covers everything.
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;

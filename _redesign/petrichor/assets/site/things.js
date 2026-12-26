@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands on the floor or falls on it: the river stone, pebbles and small animals (each a solid drawn in its own small window), rain, crowns, steam.
 import { HEAD } from './gpu.js';
 import { SKY } from './light.js';

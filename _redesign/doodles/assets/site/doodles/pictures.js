@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drawings on one big page, the hatching, and the two pictures that need sharp edges: the name and the studio.
 import { gl, Program, picture, square } from './gl.js';
 import { MAIN, SMALL, OWN } from './sheet.js';

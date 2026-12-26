@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wall with the name on it, its door, its bricks, and three lamps leaning out over the letters.
 import { M, PI } from './gl.js';
 import { MAT, sketch, hex } from './make.js';

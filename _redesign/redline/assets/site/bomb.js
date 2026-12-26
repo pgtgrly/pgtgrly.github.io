@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb of the game: round, cross, with a cap and a fuse. In the studio it hangs over the grid like a red star.
 import { block, show } from './solid.js';
 import { turned, seenBy } from './eye.js';

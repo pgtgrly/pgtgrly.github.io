@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end cap: a flat box of thick oil, walled by the mirrors. Things in it sink, roll, lean on one another and are carried round when you turn it.
 import { clamp, mix, TAU, rng } from '../tools.js';
 const r = rng(23);

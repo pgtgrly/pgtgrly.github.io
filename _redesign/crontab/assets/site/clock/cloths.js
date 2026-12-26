@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painted backs of the rooms. The studio’s are with its other scenery, in jobs/signs.js.
 import { TAU, rng } from '../kit/shape.js';
 import { drawn } from '../kit/geo.js';

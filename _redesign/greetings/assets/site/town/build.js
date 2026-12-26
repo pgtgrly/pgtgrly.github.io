@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The town's carpentry: houses, shops, a church, a bandstand, a pier. Everything faces +z and stands on y = 0.
 import * as T from '../kit/three.min.js';
 import { TAU, mix } from '../kit/shape.js';

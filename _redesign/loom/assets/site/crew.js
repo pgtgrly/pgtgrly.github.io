@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch at work in the studio's cloth, eight poses a second. What each of them does now is a mood; a mood gives a pose for every beat.
 import { clamp } from './kit/shape.js';
 import * as robot from './crew/botch.js';

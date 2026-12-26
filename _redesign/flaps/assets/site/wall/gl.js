@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small helpers for WebGL: programs that compile side by side, textures, buffers laid out by number.
 
 const compile = (gl, vertex, fragment) => {

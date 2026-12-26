@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small things in the air: smoke from the chimneys, fireflies, steam, the bright ball over the pillar, a falling star.
 import { P } from '../art/paints.js';
 import { clamp, dice, hash } from '../art/sheet.js';

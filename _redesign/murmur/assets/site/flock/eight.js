@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Eight starlings close to you, in front of all the others: one, and the seven that are nearest to it. Press another and it is the one.
 const EIGHT = {
   wide: [

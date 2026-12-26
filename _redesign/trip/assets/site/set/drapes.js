@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The curtains, and the garden outside.
 import * as T from '../kit/three.min.js';
 import { mix } from '../kit/shape.js';

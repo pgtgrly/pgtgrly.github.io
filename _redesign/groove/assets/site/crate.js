@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The box of singles beside the deck: one sleeve for each of the studio's apps, drawn from the app's own mark in three lines, like everything on this record. The one being shown stands against the box; to change it goes back in, and the next one is lifted out.
 import { apps } from './apps.js';
 import { loops } from './marks.js';

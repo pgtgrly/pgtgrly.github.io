@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one that got out of the first plate. It is somewhere on every page, a little ahead of whoever is reading, and runs when it is touched.
 import { Body } from './folio/body.js';
 import { runaway } from './folio/runaway.js';

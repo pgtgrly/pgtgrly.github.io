@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Third shot: the omelette on rice. Sauce writes what the work is about; then a cut along the top, and it falls open.
 import * as T from '../kit/three.min.js';
 import { mix, smooth } from '../kit/shape.js';

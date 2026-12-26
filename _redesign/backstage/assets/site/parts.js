@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stock room: timber, rope, lamps, sandbags and everything a stagehand leaves lying about.
 import * as T from './kit/three.min.js';
 import { V, at, ball, box, can, turn, geo } from './kit/geo.js';

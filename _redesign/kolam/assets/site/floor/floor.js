@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The courtyard floor: slabs of black limestone, just washed, and whatever lies on it. One shader lights it all, from lamps, sky and sun.
 import { Look, GLSL } from '../kit/look.js';
 import * as T from '../kit/three.min.js';

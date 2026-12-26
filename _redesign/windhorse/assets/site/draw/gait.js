@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How a four-legged animal runs: the angles of its bones all through one bound, and the shape of a leg made from them.
 import { lengths, spline } from '../paint/brush.js';
 import { sides } from './hair.js';

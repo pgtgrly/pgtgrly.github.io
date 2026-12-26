@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one world on the screen, and whose turn it is: the film's, which follows the page, or the visitor's, whom the page follows.
 import { World } from './play/world.js';
 import { Bot } from './play/bot.js';

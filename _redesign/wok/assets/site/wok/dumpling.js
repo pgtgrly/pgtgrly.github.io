@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's bomb, as a chef would make it: a black sesame dumpling with a cracked skin and a spring onion for a fuse.
 import * as T from '../kit/three.min.js';
 import { V, at, ball, join, paint, pipe } from '../kit/geo.js';

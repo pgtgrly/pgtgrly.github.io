@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plan of the town: where the roads, the blocks and the ten letters go, and what is painted over the shops.
 import { rng, T } from './make.js';
 import { write, ink } from '../kit/strokes.js';

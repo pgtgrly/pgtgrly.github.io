@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters on the keys. The app being shown says which; the late ones only come after the bang.
 import { clamp } from './kit/shape.js';
 import { mixed, spelling } from './words.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything goes: one pixel of the page is one unit of ground, so the words on the page say where the finds lie.
 import { dig } from './state.js';
 import { lying, onGround, over, loose, root, land, r, whole, $$, PI, u, mTall, scene, $ } from './stage.js';

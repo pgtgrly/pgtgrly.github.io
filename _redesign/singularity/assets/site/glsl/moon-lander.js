@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The small craft that brought you, its lamp and its engine; and the chips that come off when the moon breaks.
 export const LANDER = `
 float cap(vec3 p, vec3 a, vec3 b, float r) {

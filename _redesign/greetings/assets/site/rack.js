@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the card stands: a wire rack in the window of a gift shop, with real sun on it. Nothing here is printed,
 // so everything here leaves alpha at 0 and the press lets it through.
 import * as T from './kit/three.min.js';

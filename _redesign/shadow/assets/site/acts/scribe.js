@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fourth act: the clerk with the trunk writes a page, and a bird takes it away.
 import { clamp, smooth as ease } from '../kit/shape.js';
 import * as C from '../cast.js';

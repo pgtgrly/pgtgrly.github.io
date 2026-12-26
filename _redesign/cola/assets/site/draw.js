@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One picture of the glass.
 import { state } from './state.js';
 import { band, root, $, canvas, clamp, smooth, G, turned } from './cola.js';

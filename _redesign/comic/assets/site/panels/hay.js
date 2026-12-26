@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A haystack, a magnifying glass, and one needle that wants to be found.
 import * as T from '../kit/three.min.js';
 import { at, box, can, ring, sheet, V } from '../kit/geo.js';

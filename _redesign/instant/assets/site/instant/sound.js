@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sound of the second, worked out once, then played back at whatever speed the page is scrolled, in either direction.
 import { HIT } from './second.js';
 let ctx,

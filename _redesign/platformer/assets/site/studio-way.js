@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way through the studio: over the phone to the ladder, up on the bomb to light it, down again and into the game, then out past the notepad.
 import { GREY } from './pen.js';
 import { before, tiles } from './words.js';

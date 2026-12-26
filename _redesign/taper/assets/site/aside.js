@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sound button is always at hand, but it never lies on words: while some pass under it, it steps back.
 const ROOM = 5; // pixels round it that words stay out of
 const EVERY = 120; // milliseconds from one look to the next

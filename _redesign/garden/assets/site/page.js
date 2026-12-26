@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page's own words: which stop you are at, and how the words are held to the ground they stand on.
 import { V } from './kit/geo.js';
 

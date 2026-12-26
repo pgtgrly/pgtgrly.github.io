@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The strip over the blog, a post and a page that is not there: silk, sky, snow, and cloud for the horse to run on.
 import { P, mix } from '../paint/pigments.js';
 import { bank } from '../draw/cloud.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Heavy, plain letters, one unit high, cut from flat sheet: the ones the name is made of, and those the other pages ask for.
 import { TAU } from '../tools.js';
 

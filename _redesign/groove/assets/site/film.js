@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Takes a raw picture through the lens and onto the screen, at as many dots as this machine can keep up with.
 import { BLUR, DOWN, FILM, UP, VEILS } from './look/lens.js';
 

@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Builds the real site, with all the worlds or a few, in a temporary folder of its own. Nothing in the repo changes.
 
 It is the site as visitors get it: assemble.py puts it together and Jekyll builds it. There is one folder for each kind of

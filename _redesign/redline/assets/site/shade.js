@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dark round his words: where they lie no lamp is lit, and round them the lamps come back one by one.
 import { LINES } from './tube.js';
 

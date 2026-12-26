@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A low reed and a harp in an autumn wood. Halfway through the day one note of the scale is raised, and everything looks different.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

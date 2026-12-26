@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One tree, in leaf and in flower: the season decides what it wears. Most of them stand outside the picture and only throw their shade into it.
 import * as T from '../kit/three.min.js';
 import { TAU } from '../kit/shape.js';

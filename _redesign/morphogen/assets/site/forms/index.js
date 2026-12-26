@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The animals, as distance functions: how far any point is from the skin. The same functions carve the mesh,
 // shade the folds, comb the hair, and tell the page where you are touching.
 import { leopard, HEAD, LEYE } from './leopard.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small band in the next room: upright bass, brushes, an organ, a vibraphone. While somebody plays, the vibraphone player goes and the machine's own chimes take the tune.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

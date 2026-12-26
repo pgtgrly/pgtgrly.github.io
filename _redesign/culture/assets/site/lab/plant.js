@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is spread on each dish, and how.
 import { write } from '../kit/strokes.js';
 import { rng, TAU } from '../kit/shape.js';

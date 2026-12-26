@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The buttons, and what else on the page the bricks listen to: the list of talks, the box to type in, the links that lead to a stop.
 import { $, $$, acts, calm, leaves, now, pin, state } from './now.js';
 import { bang, showApp, tip } from './falling.js';

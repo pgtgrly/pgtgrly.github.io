@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One picture of all of it: from a dark room down into one groove, without a cut. FAR is the same picture for as long as no groove can be told from the next: it is ready sooner and costs less.
 import { COMMON } from './common.js';
 import { LABEL } from './label.js';

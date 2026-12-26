@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a figure made of the mould is: rounded bars, one laid over the other. Drawn in a space of its own, feet at 0, 0 and y up.
 import { mix } from '../../kit/shape.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fourth table: all the posts, wrapped and sealed, in one pile with a candle on top. The wax runs down over the pile and leaves the titles standing.
 import * as T from '../kit/three.min.js';
 import { $, $$, clamp, smooth } from '../page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the trout stands. Nearer on every card, and somewhere else when you go back to one. He is never seen to move:
 // a place only changes while his picture is out of sight, or while the telescope is pointing the other way.
 import { PADS } from './town/land.js';

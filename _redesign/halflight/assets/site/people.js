@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // People, built like dolls: solid parts on joints, so that a pencil line drawn on a sleeve stays on that sleeve.
 import { M, TAU, PI } from './gl.js';
 import { MAT } from './make.js';

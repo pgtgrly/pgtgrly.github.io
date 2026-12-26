@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What lies about on the plate and is not alive, as the light wants it: x, y, size, turned, which, its own number, and two that depend.
 import { clamp, mix, smooth } from '../../kit/shape.js';
 import { still, small } from '../page.js';

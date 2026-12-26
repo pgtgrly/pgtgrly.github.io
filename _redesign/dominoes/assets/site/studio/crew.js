@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two at the studio's field. Botch is putting in the last stone, with great care. Fetch sits beside him and is glad, and his tail gets nearer and nearer.
 import { place } from '../gpu.js';
 import { Thing } from '../things.js';

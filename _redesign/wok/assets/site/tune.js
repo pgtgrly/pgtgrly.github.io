@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the stall sounds like: a quick tune on a banjo-like lute with wood blocks under it, over a pan that really hisses.
 // The hiss and the spitting follow the heat in the picture (see sizzle in scene.js); everything else happens when something is touched.
 import { song } from './sound/score.js';

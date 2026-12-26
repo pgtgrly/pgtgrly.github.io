@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """The same site with other words, to find out what a world does when they change. This only touches a copy.
 
 many   every line says something else, and there are twelve posts, six talks and six apps

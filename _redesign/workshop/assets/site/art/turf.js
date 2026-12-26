@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Grass seen from above: flat patches of three greens, a bright lip where it breaks off, and the roots hanging under it.
 import { P } from './paints.js';
 import { clamp, cloudy, dice, hash } from './sheet.js';

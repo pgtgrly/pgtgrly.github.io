@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fifth stop: the dining car, after dinner. Botch comes through with the trolley, Fetch has the ticket, and the studio's apps are drawn in the steam on the windows.
 import * as T from './kit/three.min.js';
 import { at, ball, box, can, join, pipe, ring, sheet, turn, V } from './kit/geo.js';

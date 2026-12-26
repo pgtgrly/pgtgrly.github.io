@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's hand: a mouse, a finger or a pen, told in dots of the screen. Every place it has been since the last frame is kept,
 // so that a quick stroke stays a smooth one.
 export class Hand {

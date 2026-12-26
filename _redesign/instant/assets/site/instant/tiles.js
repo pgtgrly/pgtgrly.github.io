@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letter tiles beside the bomb: what is cut into them, and where they are at any moment.
 // They carry the letters of the app being shown, or its picture when it has nothing to spell.
 import { gl, spin, both, TAU } from './gl.js';

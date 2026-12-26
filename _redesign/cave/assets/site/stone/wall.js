@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big shapes of the wall and what water and soot did to it, for one layout of the pictures and the words.
 import * as T from '../kit/three.min.js';
 import { bake } from './bake.js';

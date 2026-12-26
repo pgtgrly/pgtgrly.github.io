@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A picture with no colour in it. Fifteen seconds of its opposite, and the eye paints it in.
 import { Plate, clamp, mix, smooth, TAU, still, wake } from './bench.js';
 export const STARE = 15;

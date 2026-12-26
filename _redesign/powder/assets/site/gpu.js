@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small helper for the graphics card: programs, textures, and a triangle that covers everything.
 import { rng, clamp } from './kit/shape.js';
 

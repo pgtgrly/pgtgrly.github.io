@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words lie in their slabs. They are real text, laid over the glass, as large as the pale part of a slab allows.
 import { smooth } from '../kit/shape.js';
 import { $$ } from '../page.js';

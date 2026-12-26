@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One shape drawn many times, each with its own numbers. Neighbours hang together in patches: a patch that isn't in sight is left out,
 // and every eye gets the plainest shape that it can't tell from the best.
 import * as T from '../kit/three.min.js';

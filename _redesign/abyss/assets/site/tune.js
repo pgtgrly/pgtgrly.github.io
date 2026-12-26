@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Very low, very slow, and mostly waiting. Something large calls; much later, something larger answers.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

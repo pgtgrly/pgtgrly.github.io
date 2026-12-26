@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio in the copper tub: its bubble, the word, the loose letters, and what the bomb does.
 import { it } from './state.js';
 import { rip, soft, any, suds, still, H0, drops, P, tall, front, $$, foam, say, SPOT, cam } from './stage.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A brush drum, a plucked bass, and one noise for everything that happens. Nothing sounds until the button is pressed.
 let A = null,
   out,

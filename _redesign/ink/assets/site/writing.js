@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Writing: every word on the page stays where the browser has set it, unseen, and is written on the sheet in the same place.
 // Headings are written stroke by stroke in the brush alphabet; reading text is set from the brush typeface.
 import { span } from './paint.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The firing plan. Shells go up from the barges, letters are aimed star by star, and each line of the programme is its own sequence.
 import { rng, clamp, mix, smooth, TAU } from './kit/shape.js';
 import { PLACE } from './city.js';

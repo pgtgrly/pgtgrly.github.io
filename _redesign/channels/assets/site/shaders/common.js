@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the shaders share: chance, solid shapes, and the place of the camera.
 export const VERT = `#version 300 es
 in vec2 p;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Flowers: five ways to put petals round a heart, in six colours, so that a good many are different.
 import { shelf } from '../ink.js';
 import { clamp, TAU } from '../kit/shape.js';

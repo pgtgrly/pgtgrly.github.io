@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last island: boards that stick out over the clouds, a post with signs, and the moon close by.
 import { P } from '../art/paints.js';
 import { lantern } from '../art/parts.js';

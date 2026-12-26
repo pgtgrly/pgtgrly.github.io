@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Anything that has found its hands and feet: two hose legs, two hose arms, a face. What it is a body of is up to whoever extends
 // this: skin(pen) draws that. Sizes are in the body's own units, y up from its feet.
 import { PAINT } from '../draw/ink.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A drum that turns in thirteens and a clay flute that turns in twenties. They meet again after 260 steps, as the days do.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

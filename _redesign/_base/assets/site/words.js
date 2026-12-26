@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words that a scene draws for itself. They come from _data/things.yml, like the words on the page.
 const words = JSON.parse(document.getElementById('site-words')?.textContent || '{}');
 export default words;

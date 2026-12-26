@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What grows at the water: irises, lilies with their leaves, and ferns. They come up in spring and turn in autumn.
 import { TAU, mix } from '../kit/shape.js';
 import { Many, at, can, geo, join, sheet } from '../kit/geo.js';

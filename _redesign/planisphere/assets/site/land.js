@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The places you lie down in, built from sums. This file also runs as a worker, so building a place never holds up the page.
 import { hill } from './places/hill.js';
 import { bay } from './places/bay.js';

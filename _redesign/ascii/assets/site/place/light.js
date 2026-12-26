@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the place is lit, and what every surface tells the letters about itself.
 // It is lit twice in one go, once for the day and once for the night; the letters take whichever they need.
 import * as T from '../kit/three.min.js';

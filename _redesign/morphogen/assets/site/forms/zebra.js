@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The zebra, head and neck, nose along +z. A heavy round jaw, a long dished face, a hollow over the eye, a throat that
 // goes in under the jaw, and a neck that is deep from crest to windpipe but thin from side to side.
 import { clamp, mix, smooth, noise } from '../kit/shape.js';

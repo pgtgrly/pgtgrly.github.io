@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every part needs to know about the page it is on.
 export const root = document.documentElement;
 export const query = new URLSearchParams(location.search);

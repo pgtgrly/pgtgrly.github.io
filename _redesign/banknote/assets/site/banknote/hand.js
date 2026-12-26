@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's hand: it tilts the note, holds the loupe over it, and taps what is drawn there.
 import { clamp } from './gl.js';
 import { hand, lens, note, pinned, root, still, stops, toNote } from './note.js';

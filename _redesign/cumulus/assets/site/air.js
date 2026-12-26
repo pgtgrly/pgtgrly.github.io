@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The air: what colour the sky is in every direction, what is left of the sun's light, and how blue the distance gets.
 // Sunlight scattered by the air itself (blue goes first), by haze (all colours, mostly forwards) and swallowed by ozone, added up along each line of sight.
 const EARTH = 6360; // km

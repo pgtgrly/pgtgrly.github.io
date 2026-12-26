@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, the small orange robot, carrying his mug as carefully as the horse carries the jewel. About two and a half tall, his feet at y = 1.2.
 import { P, mix } from '../paint/pigments.js';
 import { arc, lift, spline, swell } from '../paint/brush.js';

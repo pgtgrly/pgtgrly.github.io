@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Takes the picture that stands for a world where its address is shared: the first screen, 1200 by 630, as a small JPEG.
 //
 //   node picture.mjs '{"base": "http://…", "most": 300000, "worlds": [{"name": "cola", "to": "/…/og.jpg", "warm": 160}]}'

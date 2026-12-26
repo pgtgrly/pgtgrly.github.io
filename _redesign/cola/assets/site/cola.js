@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A glass of cola, close enough to fill the page. Scroll and you drink it.
 import { open } from './glass.js';
 export { band, root, $, q, canvas, still, pinned, TAU, clamp, mix, smooth, G, turned };

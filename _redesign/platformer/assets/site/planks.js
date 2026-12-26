@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The planks of the bridge: a strip of paper for every word, hung from two ropes.
 import * as T from './kit/three.min.js';
 import { rng } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's mark, for painting flat or building in the round. A cracked bomb; its spark is the asterisk from a cron line.
 import * as T from './three.min.js';
 import { TAU, noise } from './shape.js';

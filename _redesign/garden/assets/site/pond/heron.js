@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The heron stands on one leg and looks at one gold fish. It is always a moment late.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, smooth } from '../kit/shape.js';

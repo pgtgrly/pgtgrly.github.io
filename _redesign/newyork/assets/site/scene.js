@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A walk through New York: a square at dusk after rain, a shop, the subway, a street in the snow, and the river at dawn.
 
 import { start } from './kit/world.js';

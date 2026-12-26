@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every room needs: paint, somewhere to put things, sparks and smoke.
 import { paint, mesh } from '../kit/geo.js';
 import { W0 } from '../clock/stuffs.js';

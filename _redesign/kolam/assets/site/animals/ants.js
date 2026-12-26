@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Ants: out along one line and home along the same one, each with a grain bigger than its head.
 import { c3, luck, nibble, limbs, GRAIN } from './limbs.js';
 import { V, rng } from '../floor/things.js';

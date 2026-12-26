@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The few sums it takes to turn a thing: four numbers say which way it hangs.
 import { clamp } from './kit/shape.js';
 

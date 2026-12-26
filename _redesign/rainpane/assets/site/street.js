@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The street, drawn on the card. First sharp (what a finger's stroke lets you see), once more wide and small (what a drop shows, upside down), and once out of focus (what thin mist lets through, every lamp a disc).
 export const NOISE = `
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} vec2 h2(vec2 p){float n=h1(p);return vec2(n,h1(p+n+7.1));}

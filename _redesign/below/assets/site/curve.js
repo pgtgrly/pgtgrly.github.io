@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one curve everything here is built from: it leans back like the side of a grand piano, winds up, and ends in a drop.
 // Lamp posts, brackets, roots, ferns, fringes, wires' ends and the letters all use it.
 export const TAU = Math.PI * 2;

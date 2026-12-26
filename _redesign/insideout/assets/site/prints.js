@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is printed on the cloth. The page's own words are copied from where the browser put them, so the print and the real text are in the same place to the pixel; the big letters are cut here, by hand, and wrap round the ball.
 import { font, loaded } from './faces.js';
 import { before, after } from './words.js';

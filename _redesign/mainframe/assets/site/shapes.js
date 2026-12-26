@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shapes every model here is built from: a rounded box (also a ball, a pill, a plate), a can, a bowl and a thin stick.
 // Every point is a corner of the shape and a direction; the size and the roundness come later, one set for each part.
 

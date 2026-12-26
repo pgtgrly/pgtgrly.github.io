@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Clouds that change while we watch: puffs, drawn as round heaps into a small picture of heights, which then gets a cloud's edge, its light and its shadows.
 import { VIEW } from './cloud/shape.js';
 import { FILM, MIST, WIND, SHADE } from './film.js';

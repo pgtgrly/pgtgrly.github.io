@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One disc: the same thing standing k times round it, each copy one step further on. Turn it by exactly m places between two flashes
 // and it moves on the spot. The plaster never changes, only the disc turns. What stands on it is described in discs/.
 import * as T from './kit/three.min.js';

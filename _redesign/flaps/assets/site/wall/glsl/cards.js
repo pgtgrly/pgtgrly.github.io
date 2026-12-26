@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A module: the box, the two cards at rest and the one that falls; and the loose ones a blast throws out.
 import { BASE, LIGHT } from './common.js';
 

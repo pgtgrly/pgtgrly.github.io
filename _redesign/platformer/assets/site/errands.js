@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What Fetch does with his pencil. Every errand is told as it happens: it goes on a little at every step of the clock.
 import { clamp, mix } from './kit/shape.js';
 import { hero, dog, Z, marks, D } from './stage.js';

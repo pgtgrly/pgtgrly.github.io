@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light that the sky throws on the land just now: the Moon or the Sun, the glow of a city, the flash of the bomb, and the lamps people have left on.
 import { mix, smooth } from './kit/shape.js';
 import { rad, mod } from './sky.js';

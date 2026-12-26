@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The black stones the words are let into, and where each one stands.
 import { V, at, ball } from './kit/geo.js';
 import { box } from './lean.js';

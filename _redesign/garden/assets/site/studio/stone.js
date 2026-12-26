@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's mark, made by a gardener: a round black stone bound with rope, cracked, with a spark of small stones at the end of its fuse.
 import * as T from '../kit/three.min.js';
 import { TAU, fbm, noise } from '../kit/shape.js';

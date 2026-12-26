@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The three pictures one frame down here goes through: the one with smooth edges, the flat one, and a small one of what the floor mirrors.
 export function screen(gl, { tex, fbo, drop }, most) {
   const { FRAMEBUFFER: F, RENDERBUFFER: R } = gl;

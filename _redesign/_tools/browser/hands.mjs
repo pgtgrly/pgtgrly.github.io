@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Can the page be used? The Tab key, every button, and the studio's apps one after another.
 import { stops } from './open.mjs';
 

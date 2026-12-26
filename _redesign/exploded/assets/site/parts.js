@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every part of the watch, in its place. E says how far along the axis it goes when the watch is opened.
 import * as T from './kit/three.min.js';
 import { join } from './kit/geo.js';

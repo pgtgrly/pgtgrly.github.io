@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole stack of sheets as numbers for the graphics card: which things can be seen from where the eye is, how much mist lies over each,
 // how black it is when it stands in front, and which lamps burn. From the last sheet to the first.
 import { EACH } from './glass.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What comes down from the trees and lies on the sand. It keeps to a window that walks with you.
 import { TAU, clamp, mix, rng, smooth } from '../kit/shape.js';
 import { Many } from '../kit/geo.js';

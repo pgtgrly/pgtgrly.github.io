@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stop of the day job: one enormous drop, hanging right in front of your nose, with the whole street upside down in it. Push it, and it drinks the small ones; when it is too heavy, it runs.
 import { clamp, mix, smooth } from './kit/shape.js';
 import { now, calm, JOB } from './page.js';

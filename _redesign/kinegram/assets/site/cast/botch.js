@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch in plaster: what the sculptor made of him (figures/botch.js), and the hard pieces that go on top.
 import * as T from '../kit/three.min.js';
 import { V, at, box, can, paint, pipe } from '../kit/geo.js';

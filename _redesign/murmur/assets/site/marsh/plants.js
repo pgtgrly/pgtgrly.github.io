@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands round the water, painted once for each size of window: far trees, and the reeds in front.
 import { rng } from '../kit/shape.js';
 

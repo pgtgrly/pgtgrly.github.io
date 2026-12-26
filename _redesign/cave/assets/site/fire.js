@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A fire on the ground in front of the wall: burning wood, flames, sparks. Its light is in stone/light.js.
 import * as T from './kit/three.min.js';
 import { NOISE } from './stone/noise.js';

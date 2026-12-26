@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A jukebox ballad heard through the side of the glass. The bubbles are the backing singers.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

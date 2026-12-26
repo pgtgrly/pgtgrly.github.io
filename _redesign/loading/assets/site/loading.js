@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page is a loading bar. The scroll is the clock of the world inside it: nothing here remembers the way it came,
 // so going back up takes everything back down.
 export { root, $, $$, Q, STOPS, HOLD, STUCK };

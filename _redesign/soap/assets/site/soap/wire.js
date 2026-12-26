@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters bent out of wire. Each one is a loop around a fat rounded stroke, so a film can hang inside it.
 import * as T from '../kit/three.min.js';
 import { clamp, TAU } from '../kit/shape.js';

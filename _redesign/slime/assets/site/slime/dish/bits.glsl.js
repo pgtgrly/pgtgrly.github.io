@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What lies on the plate and is not alive: oats, salt, bombs. And the drops that fly.
 import { HEAD, LIB } from '../glsl.js';
 import { CAM, LAY, FILM } from './look.glsl.js';

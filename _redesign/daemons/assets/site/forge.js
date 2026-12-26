@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The heavy lifting, done away from the page: the letters of the title, the bar, the level with its lamps, and, where there is no
    graphics card, the photographs too. Everything goes back as plain data. */
 import { plate } from './title.js';

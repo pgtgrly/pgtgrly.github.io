@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the studio's two are folded from: boxes, straps on split pins, and a concertina.
 import * as T from './kit/three.min.js';
 import { V, can, at, paint } from './kit/geo.js';

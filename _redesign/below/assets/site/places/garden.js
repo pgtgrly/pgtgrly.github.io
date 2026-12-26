@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fourth place: a garden that hangs. A note for each thing he has written, tied to the roots, and flowers that light up when a lamp goes by.
 import { FOCUS } from '../place.js';
 import { slope } from '../things/garden.js';

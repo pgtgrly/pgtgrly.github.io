@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Faces: eyes, lids, brows and a mouth, drawn as an inker's marks on a sheet laid over the head.
 import * as T from '../kit/three.min.js';
 import { clamp, mix } from '../kit/shape.js';

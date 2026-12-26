@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small pictures made of dots, all on one canvas, so that the screen can put many of them down in one go.
 export class Sheet {
   constructor(screen, side = 1024) {

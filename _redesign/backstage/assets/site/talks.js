@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The talks hang on ropes, and each rope has one person on the end of it. Let one go and the sign comes down as fast as the person goes up.
 
 import { clamp, mix } from './kit/shape.js';

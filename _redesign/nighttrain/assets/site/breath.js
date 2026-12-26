@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The breath on the glass: a map of how much there is, wiped by fingers and drips, and the droplets it is made of.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

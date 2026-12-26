@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name as a lacing pattern: which cords are bright. A laced row has two places for colour, the slanted stitch on top
 // and the long cord under it, so a letter can step by less than half a row where its lines run at a slant.
 import { SCALE } from './scales.js';

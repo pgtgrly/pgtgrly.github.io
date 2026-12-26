@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything on the page is, in px from its top: what the light writes on, the print, and the borders between the cloths.
 import { $$, band, root } from './page.js';
 import { clamp } from './kit/shape.js';

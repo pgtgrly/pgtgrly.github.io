@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Looks at worlds in a real browser and says what is wrong, one JSON line for each fault: { world, kind, where, what }.
 //
 //   node look.mjs '{"names": ["cola"], "sites": {"now": "http://…", "many": "http://…"}, "quick": false, "atOnce": 2}'

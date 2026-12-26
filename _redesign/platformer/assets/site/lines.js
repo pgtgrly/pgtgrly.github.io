@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lines are real: the ones you draw, and the way across that is drawn for you, hold him up for a while.
 import { mix } from './kit/shape.js';
 import { GREY } from './pen.js';

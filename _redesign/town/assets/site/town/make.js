@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The model maker's bench: one skin that knows plaster, tiles, tin, tar and glass, and the shapes a street is made of.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, rng, TAU } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // On the studio's roof: a row of crates that spell the app's two words, or a round painted board with its picture when it has none.
 // One goes down through the hatch before the other comes up.
 import * as T from '../kit/three.min.js';

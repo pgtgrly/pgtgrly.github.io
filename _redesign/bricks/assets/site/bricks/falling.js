@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letting go: each brick falls by itself, bounces, and lies where there's room. Then somebody puts them back.
 import { clamp, mix, rng, smooth } from '../kit/shape.js';
 import { TYPES, mulq, qy } from './pieces.js';

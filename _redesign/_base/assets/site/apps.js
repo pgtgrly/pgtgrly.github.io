@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's apps, one at a time, on the page and in the scene. Every design loads this by itself (apps-end.html).
 //
 //   import { apps } from './apps.js';

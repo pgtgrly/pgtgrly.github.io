@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is painted right across the yellow things, from the place where you will stand: the letters of the game, or the picture that stands for another app. From anywhere else it falls to bits.
 import { TILES } from './picture.js';
 import { AFTER, ITEMS, N, OTHER, STUDIO, homes, pose, seen } from './places.js';

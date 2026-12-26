@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One grey, ten letters. What changes is what is behind them.
 import { Plate, letters, clamp, smooth, still, wake } from './bench.js';
 import { write } from '../kit/strokes.js';

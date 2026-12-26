@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dog, as the wall draws him, about 18 cards long and facing right. His ears are two cards of the wall.
 import { painter } from './painter.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog and its posts: one candle beside the page, which burns down as one reads. Drawn on a flat canvas, so that the page stays light.
 import { noise, rng } from './kit/shape.js';
 import { calm, clamp, mix, smooth } from './page.js';

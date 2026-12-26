@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way over the rooftops, and the short tour for the strip on other pages.
 
 export function ways({ tall, z, PX, letters, top, mid, base, A2, P1, N1, A1, V1, G1, A3, R2, G2, LX, RX }) {

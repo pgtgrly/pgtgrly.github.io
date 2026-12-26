@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, in ivory enamel, with a hairspring for a tail. He runs along the teeth of the letter disc, and that is what turns it.
 import { at, ball, box, pipe, ring } from '../kit/geo.js';
 import { mix, smooth as ease, smin } from '../kit/shape.js';

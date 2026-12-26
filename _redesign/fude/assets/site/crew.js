@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, the small orange robot, and Fetch, the robot dog, in as few strokes as will hold them. They are drawn again many times a second, so they can do things.
 import { BODY, BROAD, FACES, HUSH, LINE, SWELL, TAPER, pigment } from './brush.js';
 import { dice } from './chance.js';

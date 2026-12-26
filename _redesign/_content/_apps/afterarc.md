@@ -1,4 +1,5 @@
 ---
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 name: "AFTERARC"
 line: "An orbital arcade. Aim your rebounds, choose upgrades, try again."
 date: 2026-09-30

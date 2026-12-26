@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one that got out: a newt with a painted back, seen from above. It walks as newts do, one side long while the other is short.
 import { blend, dye } from './dyes.js';
 import { curve, Form } from './form.js';

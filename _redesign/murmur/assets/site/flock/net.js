@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Which birds mind which. Pick one, and its seven nearest light up, then theirs, and so on out: that is how news gets through a flock.
 import { LENS } from './birds.js';
 

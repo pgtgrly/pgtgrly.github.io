@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The year: every stop has its own season and its own hour. Light, leaves, blossom and snow all follow one number, 0 to 4.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './kit/shape.js';

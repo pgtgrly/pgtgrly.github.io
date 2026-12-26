@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* Walking about yourself: W A S D and the arrows, a drag to look round, and four keys on the glass of a phone. The first key takes over
    from the recorded run; scrolling, Escape or the button gives it back. */
 const { sin, cos, min, max, hypot } = Math,

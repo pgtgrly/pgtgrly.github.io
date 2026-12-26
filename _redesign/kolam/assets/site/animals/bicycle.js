@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A child on a bicycle, who does not look down.
 import { ring, can, V, T, paint, pipe, at, ball, join, painted, TAU } from '../floor/things.js';
 import { scene, time, flour, air } from '../stage.js';

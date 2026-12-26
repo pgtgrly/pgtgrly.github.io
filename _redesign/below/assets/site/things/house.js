@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The workshop from the inside: a wall full of tools, the stove with something in it that doesn't belong there, tiles on a string.
 import { box, ring, through, trace } from '../curve.js';
 import { glyph } from './alphabet.js';

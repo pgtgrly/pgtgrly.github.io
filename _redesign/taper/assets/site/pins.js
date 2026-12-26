@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words of the page lie on things in the picture: each is a real element, laid into the scene with the camera's own perspective.
 import * as T from './kit/three.min.js';
 import { smooth } from './page.js';

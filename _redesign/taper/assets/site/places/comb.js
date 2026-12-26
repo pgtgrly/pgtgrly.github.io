@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third table: a honeycomb with a light behind it. Press on it and the search runs from cell to cell until it finds the one that it is looking for.
 import * as T from '../kit/three.min.js';
 import { rng, smooth } from '../kit/shape.js';

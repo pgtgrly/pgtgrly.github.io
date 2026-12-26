@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The frog. Press its back and let go, and it jumps: the longer, the further. Left alone it hops about a little, and it never stays on the words.
 import { TAU, clamp, ease, mix, quiet, ss } from './page.js';
 import { about, both } from './turn.js';

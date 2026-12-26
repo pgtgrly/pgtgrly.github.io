@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words go round the table's edge: every word knows its place on it and is laid there, in perspective.
 import * as T from './kit/three.min.js';
 import { clamp, smooth } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything the two of them can do, as functions of time. Angles are turns about x (nod), y (turn round) and z (lean), in radians.
 const { sin, cos, PI, max, abs } = Math;
 

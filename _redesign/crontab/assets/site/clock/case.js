@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The case: green lacquer, gilded frames, screws, and the two plates by the name.
 import { rounded, bezel, lathe as turn, barley } from '../parts/shapes.js';
 import { pillow, enamel, kiln } from '../parts/enamel.js';

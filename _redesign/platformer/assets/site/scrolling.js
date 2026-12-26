@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the page has been scrolled to, in parts of the level, and the way there.
 import { clamp, mix } from './kit/shape.js';
 import { band, still, smooth } from './page.js';

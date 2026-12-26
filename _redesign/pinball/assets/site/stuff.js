@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The solid pieces: one vertex program that moves the parts, and one fragment program that knows every material.
 import { AIR, BOARD, COMMON, FLOOR, ROOM, num } from './shade.js';
 import { FAR, NEAR, REELS, WIDE } from './table.js';

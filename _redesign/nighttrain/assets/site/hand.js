@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Handwriting: the paths a finger takes over the glass, and the ribbons they leave. Nothing here draws.
 import { rng } from './kit/shape.js';
 import { CAPITALS } from './capitals.js';

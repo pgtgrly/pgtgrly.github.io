@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A slow, sweet waltz for three voices that never sing a word. It sags a little from card to card, as a tape does in the sun:
 // a hair flatter, a hair slower. On the last one only the lowest voice is still there, humming.
 import { song } from './sound/score.js';

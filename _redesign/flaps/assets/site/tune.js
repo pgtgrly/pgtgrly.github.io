@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The waiting room at an hour when trains still run: walking bass, brushes, vibraphone, and three notes before each announcement.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

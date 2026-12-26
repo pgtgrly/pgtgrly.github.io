@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things found round a house and its garden: tyre, bucket, watering can, teapot, mug, fish, broom, spade, book, boot, hat.
 import { TAU } from '../kit/shape.js';
 import { S, at, ball, box, can, ext, pipe, ring, rod, sheet, spline, swell, turn, V } from './cut.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a visitor can do: pull a thread, cut it, move the pick glass, stroke the dog, wave at the robot, light the fuse. Every one of them has a button or a key too.
 import { clamp } from './kit/shape.js';
 

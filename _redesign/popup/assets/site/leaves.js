@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The leaves of the book: two that lie open, and two more while a page turns.
 import * as T from './kit/three.min.js';
 import { PW, PH, phone, soft, scene } from './lamp.js';

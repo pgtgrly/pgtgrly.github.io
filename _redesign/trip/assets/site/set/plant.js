@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A few stems in a pot, and every vine it could ever grow.
 import * as T from '../kit/three.min.js';
 import { mix, rng } from '../kit/shape.js';

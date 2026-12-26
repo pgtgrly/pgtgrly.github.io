@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small things that live among the shelves.
 import * as T from './kit/three.min.js';
 import { V, at, join, ball, blob, paint, pipe, turn, can, box } from './kit/geo.js';

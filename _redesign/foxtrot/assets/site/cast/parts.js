@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What everybody in the film is made of: hands, shoes, pie-cut eyes, mouths. All sizes in the units of whoever wears them.
 import { PAINT, oval } from '../draw/ink.js';
 

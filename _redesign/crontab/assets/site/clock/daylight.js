@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The daylight follows the clock, and falls through a window with bars in it.
 import * as T from '../kit/three.min.js';
 import { mesh, V } from '../kit/geo.js';

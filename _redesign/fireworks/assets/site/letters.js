@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters as strokes, for stars and for lances: the toolbox’s capitals, a few signs more, and small ones.
 import { GLYPH } from './kit/strokes.js';
 import { clamp, mix, TAU } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The octopus, whose arms are worked out again for every picture, and a scarab in the ink that changes colour.
 import { TAU, clamp, mix, smooth } from './gl.js';
 import { pile, skin, smoothPts, cat, egg, rope, len, sub, cross, unit } from './forms.js';

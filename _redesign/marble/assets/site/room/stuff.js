@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What everything is made of: walnut, steel, brass, ivory paint, and the old green boards of the wall.
 import { stuff } from '../kit/look.js';
 import { painted } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What one has just come past hangs in front of the next stop, black and out of focus. It is a frame for the picture there,
 // so whatever would hang over a board or over the two of them is moved to the side, and left out where that isn't enough.
 import { FOCUS } from './place.js';

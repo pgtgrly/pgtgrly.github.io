@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // "Clean it up": the robot comes with a mop, wipes the whole glass, slips once, and leaves nothing behind but order.
 import { clamp } from './kit/shape.js';
 import { BOT } from './crew.js';

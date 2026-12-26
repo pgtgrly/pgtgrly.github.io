@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every insect in the world, by its measurements and colours.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, noise, smin, smax, egg, ball, bone, TAU } from './shape.js';

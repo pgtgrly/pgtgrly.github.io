@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lie of the land: a bay, a meadow, a rise, a hill. And the path across it.
 import { clamp, mix, noise, smooth } from '../kit/shape.js';
 

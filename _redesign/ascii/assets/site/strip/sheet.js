@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A sheet of signs in four inks: every ink is one string for each row, drawn over the others.
 import { noise } from './chance.js';
 

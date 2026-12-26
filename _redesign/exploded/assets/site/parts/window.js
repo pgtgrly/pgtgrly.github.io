@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What turns behind the window: a disc with the featured app's word on it, and under it a second one with the letters that come late.
 import * as T from '../kit/three.min.js';
 import { TAU, mix, smin } from '../kit/shape.js';

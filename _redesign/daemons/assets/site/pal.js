@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // 256 colours of our own, and the tables that make light fall in bands
 const KEYS = {
   steel: '07080d 23283a 5b6577 a3adb5 f0f4f0',

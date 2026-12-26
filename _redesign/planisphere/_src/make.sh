@@ -1,4 +1,5 @@
 #!/bin/bash
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # Draws the constellation figures again and writes figures.js and plates.js. Change a figure in sculpts.mjs, then:
 #   bash _src/make.sh <an empty folder to work in> [where to write, default assets/site]
 # It takes a few minutes. Needs node and python3. To look at one figure: node sculpts.mjs Leo, which writes eng_Leo.png (needs Pillow).

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page. Scrolling is time: each stop belongs to one kind of machine, and the rally goes on through all of them.
 import { AGES } from './ages.js';
 import { apps } from './apps.js';

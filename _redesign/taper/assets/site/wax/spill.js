@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Wax that has left its candle: the lake that spreads on a table, and what runs over the edge and down the front of a step.
 import { fbm, noise, rng, smin, smooth } from '../kit/shape.js';
 import { distance } from '../kit/strokes.js';

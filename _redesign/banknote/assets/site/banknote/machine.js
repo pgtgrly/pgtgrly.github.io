@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The numbering machine under the badge. It has a wheel for every letter of the word, and a star where a letter is missing.
 // The dog works it: see dog.js. When another of the studio's apps is being shown, every wheel stands at its star.
 import { M4, TAU, clamp } from './gl.js';

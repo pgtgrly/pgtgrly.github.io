@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Our own capitals and numerals: tall, square shouldered, made for lamps. Each is drawn on a field of 8 by 12, where # is solid and a b c d are corners cut off at the upper left, upper right, lower left and lower right.
 const ART = {
   A: 'a######b ######## ##....## ##....## ##....## ######## ######## ##....## ##....## ##....## ##....## ##....##',

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Shapes that carry what they are made of: which ink, how light, what kind of mark, which page of words.
 import * as T from '../kit/three.min.js';
 import { KIND as K } from '../letters/kinds.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lighthouse looks for whatever Fetch is thinking of. Every islet that has one lights up when the beam finds it.
 import { P } from '../art/paints.js';
 import { clamp, mix } from '../art/sheet.js';

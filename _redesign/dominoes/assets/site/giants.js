@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end of the line: each stone is almost half as large again as the one before it, and the last one is taller than you are.
 import { place, times } from './gpu.js';
 import { Thing } from './things.js';

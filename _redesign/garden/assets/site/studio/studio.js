@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's part of the garden: the stone, the picture in leaves of the app that is being shown, and the letters of the featured one.
 import { apps } from '../apps.js';
 import { guest } from '../words.js';

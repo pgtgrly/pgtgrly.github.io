@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Day and night, rain and dawn. The walk brings them; the two buttons bring them when you like.
 import { clamp } from '../kit/shape.js';
 import { root } from '../page.js';

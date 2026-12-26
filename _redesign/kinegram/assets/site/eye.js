@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What an eye keeps: every picture is laid over a little of the ones before it, so a disc at the wrong speed really smears.
 import * as T from './kit/three.min.js';
 

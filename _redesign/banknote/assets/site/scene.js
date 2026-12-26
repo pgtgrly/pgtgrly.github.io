@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A note you hold. The page scrolls as usual; each stop turns the same sheet to another of its sides, and every side is cut
 // in lines as you look. Here is the size of the note, the clock, and what is done for every picture.
 import words, { cast } from './words.js';

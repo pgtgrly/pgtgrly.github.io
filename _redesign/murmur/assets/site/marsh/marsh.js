@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Draws the marsh behind everything: see sky.glsl.js for the picture, plants.js for what grows there.
 import { bind, load, texture } from '../gl.js';
 import { VERTEX, FRAGMENT } from './sky.glsl.js';

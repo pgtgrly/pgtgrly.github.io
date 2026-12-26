@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The people: those on the roads, those with something to do, the king, and the sheep.
 import { clamp, smooth, TAU } from '../kit/shape.js';
 import { U, VIEW, hex, heightAt, groundAt } from './engine.js';

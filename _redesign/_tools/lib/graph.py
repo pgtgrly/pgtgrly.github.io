@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Which files a world really loads: follows its page to scripts and styles, and those to everything they ask for."""
 import os
 import re

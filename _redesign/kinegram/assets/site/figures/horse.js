@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A full gallop: hind, hind, fore, fore, then nothing on the ground at all. `ph` is how far into the stride, 0 to 1.
 import { C, S, TAU, joint, limb, solid, wrap } from './clay.js';
 import { mix, smooth } from '../kit/shape.js';

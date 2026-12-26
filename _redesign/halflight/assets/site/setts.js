@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stones underfoot.
 import { clamp, noise, smooth } from './gl.js';
 import { MAT, hex } from './make.js';

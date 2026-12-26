@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first set: dusk in the yard. The name stands on the lawn as letters rolled from clay, and there are not quite enough of them
 // to hold up the plank. Behind it the garage on its hill, a sea of cling film, a moon on a wire and clouds of cotton wool on threads.
 import * as T from '../kit/three.min.js';

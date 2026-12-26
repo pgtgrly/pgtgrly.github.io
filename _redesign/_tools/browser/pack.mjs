@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Packs a JPEG again until it fits: node pack.mjs '{"path": "/…/og.jpg", "most": 300000}'
 import { Buffer } from 'node:buffer';
 import process from 'node:process';

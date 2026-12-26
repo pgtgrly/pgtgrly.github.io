@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is on tonight, channel by channel, and what each programme has to be told before it can be drawn.
 import { clamp } from './kit/shape.js';
 import { apps } from './apps.js';

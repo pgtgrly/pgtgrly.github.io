@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Times worlds: when the first picture is there, how smoothly every stop runs, how much is drawn and downloaded.
 
     worlds time                  every world, in a browser window that goes through them by itself

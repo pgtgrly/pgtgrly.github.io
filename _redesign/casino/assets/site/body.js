@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens when things on a table hit each other. Two shapes, a flat disc and a box, are enough for chips, dice, tiles and cards.
 // Contacts are solved by pushing back a little at a time, many times a second. Whatever has come to rest is left alone until something moves it.
 export const DISC = 0,

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Back at the first table, in the morning: ten stubs, one flame, and the wax has set into the name.
 import { $, smooth } from '../page.js';
 import { Place } from './place.js';

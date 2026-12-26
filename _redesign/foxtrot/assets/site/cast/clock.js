@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The clock from the hill: as big as a church, sprung, cross, and never once on time. Its hands are its moustache, so its temper
 // can be told from the time. On its hat is a bell that has seen better days.
 import { PAINT, oval } from '../draw/ink.js';

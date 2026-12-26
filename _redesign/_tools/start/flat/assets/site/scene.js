@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is drawn: one picture for each stop, on one canvas. stage.js runs it and says where the visitor is.
 //
 // CHANGE FIRST: the way it is drawn. This is cut paper with a shadow under it. What else could make these pictures:

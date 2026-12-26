@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A candle of any outline that burns down from the top: a letter, a pillar, a bomb, a picture out of a mould.
 // How it looks follows from how much of it has burnt (0 is new, 1 is a stub) and a seed, so that burning backwards un-melts it.
 import { noise, rng, smax, smin, smooth } from '../kit/shape.js';

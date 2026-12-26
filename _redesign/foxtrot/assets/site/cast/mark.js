@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture that stands for an app, as somebody. Whatever outline the app brings gets hands, feet and a pair of eyes on top.
 import { loops } from '../marks.js';
 import { PAINT } from '../draw/ink.js';

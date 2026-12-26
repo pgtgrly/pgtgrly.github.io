@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The reaction itself: two substances that spread over the points of a skin and act on each other until spots, stripes
 // or a maze stand there. Where something is pinned (a letter, a picture) the first substance is held, and the rest lives around it.
 import { clamp, rng, noise } from '../kit/shape.js';

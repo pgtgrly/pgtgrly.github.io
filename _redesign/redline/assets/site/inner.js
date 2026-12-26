@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pages of the blog. At the top one still from the dark: the list has its posts hanging on the wires, where there is no page the two stand at the sea and look at nothing. Beside a post hangs a small visor whose mirror goes exactly as fast as you read: line by line it puts together a picture, and at the last word you see who it is.
 import { Tube, LINES } from './tube.js';
 import { eyeAt, turned } from './eye.js';

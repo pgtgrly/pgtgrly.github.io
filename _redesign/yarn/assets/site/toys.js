@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The creatures and the clothes. All of them face +z and stand on y = 0.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, mix, smooth, rng } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Makes closed shapes out of numbers. Every shape is watertight and faces outwards, so the X-ray can add its thickness up.
 import { slot } from './matter.js';
 

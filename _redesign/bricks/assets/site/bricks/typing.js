@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The typewriter: it writes the titles of the posts by itself, until the visitor starts to type.
 import { $$, WRITER, now, state } from './now.js';
 import { sound } from './sounds.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands on the ground: oat flakes as big as boulders, bodies full of spores, and everything made of rounded bars.
 import { HEAD, LIB, BACK } from '../glsl.js';
 import { CAM, FLESH } from './height.glsl.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shots in order. uses: what they share. burn: how many steps of fire to run before the first picture
 import { Name } from './name.js';
 import { Egg } from './egg.js';

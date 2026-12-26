@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, the studio's robot, in pencil: a big head that is nearly all screen, shaded dark, with two eyes rubbed out of the dark.
 // His scarf is the one thing here in red crayon.
 import { clamp, mix, noise } from './kit/shape.js';

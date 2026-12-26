@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other pages: a printed panel behind the title, with the bomb asleep in it. A flat canvas, no scene.
 import { loaded } from './faces.js';
 import { noise, TAU } from './kit/shape.js';

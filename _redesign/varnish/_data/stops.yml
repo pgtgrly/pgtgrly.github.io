@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 modules: [scene, easel, still, roman, panel, church, rack, hand, wall, kit/three.min, kit/world, kit/look, kit/shape, kit/geo, kit/life, kit/strokes, kit/studio]
 hint: Rub the brown off.
 touch: Rub sideways to take the brown off.

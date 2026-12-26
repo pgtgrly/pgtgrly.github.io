@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Planting takes a moment, so it is done off to one side while the page stays quick.
 import { plant } from './plant.js';
 onmessage = (e) => {

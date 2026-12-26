@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the lamp falls on stone and paint. Every surface in the cave uses this: x runs along the wall, y up, z out of it.
 export const LIGHT = `
 uniform sampler2D skin,lean,big,stain;

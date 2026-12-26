@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where you are and where you look, for every place on the page.
 import { clamp, mix, smooth } from '../kit/shape.js';
 import { add, cross, D, mul, unit } from './vec.js';

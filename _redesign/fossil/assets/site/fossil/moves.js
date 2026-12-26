@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things to be done a little later, and shells that hop when you touch them.
 import { dig } from './state.js';
 import { say } from './sound.js';

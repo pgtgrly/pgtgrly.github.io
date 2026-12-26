@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot and dog, and one game's penguin, in pieces to engrave. s is the length everything else is measured in.
 import { TAU } from './gl.js';
 import { box, egg, pile, pillow, rope, smoothPts, spin } from './forms.js';

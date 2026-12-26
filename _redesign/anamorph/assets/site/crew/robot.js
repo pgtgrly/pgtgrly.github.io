@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot, put together from things that hang in the hall: a suitcase with a black tray for a face, a kettle with a clock on it that is right, boots, and a mug of coffee.
 import { Puppet, ROBOT_POSES } from '../kit/mascot.js';
 import { V, at, ball, box, can, pipe, turn } from '../kit/geo.js';

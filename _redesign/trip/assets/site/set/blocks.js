@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the furniture is cut from: blocks with worn edges, cut finely enough to bend.
 import { clamp } from '../kit/shape.js';
 import { geo } from '../kit/geo.js';

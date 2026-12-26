@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A canal in Amsterdam, from the bottom of a small boat.
 import { Mesh, MAT, M, TAU, rng, mix, clamp, smooth, tree, person, unit, add, cross } from '../make.js';
 import { Lights } from './shared.js';

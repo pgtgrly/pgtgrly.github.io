@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The front of the box: bulging glass in a moulded ring, a painted plate with screws, and the cables.
 import * as T from './kit/three.min.js';
 import { at, can, join, pipe, V } from './kit/geo.js';

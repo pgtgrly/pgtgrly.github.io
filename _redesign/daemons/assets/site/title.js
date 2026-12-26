@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The picture on the box: the name in battered metal on the lip of a furnace, fire behind it, and everybody coming over the top.
    The fire is the old trick: the bottom row burns, every other cell is the one below it, a little cooler and blown a little sideways. */
 import { R, LT } from './pal.js';

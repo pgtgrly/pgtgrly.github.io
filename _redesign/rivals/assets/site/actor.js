@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Timing. A pose is reached fast, overshoots and is held; the drawing changes twelve times a second, or twenty four when something flies.
 import { Cat, REST } from './cat.js';
 import { POSE, gallop } from './poses.js';

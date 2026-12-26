@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two canvases for every board: the paint, and a second one that says how high, how shiny and how metallic each place is, so the little mirrors really flash.
 
 export const TAU = Math.PI * 2,

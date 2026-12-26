@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name in the air: every stroke of every letter is a bundle of strands that follow it, twist round each other and curl at the ends.
 import { clamp, rng } from '../kit/shape.js';
 import { write } from '../kit/strokes.js';

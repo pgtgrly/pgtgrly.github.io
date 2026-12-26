@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the islands sound like: one bright tune on an old sound chip, played differently at every stop.
 // The library has it on a music box, the reef on soft keys, and the last island hums it slowly.
 import { degree, hz } from './sound/theory.js';

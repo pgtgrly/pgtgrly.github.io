@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Gouache: how everything in the town takes the light. One hard sun, shadows that have a colour of their own,
 // roundness put on with an airbrush, and the marks of a dry brush where light and shadow meet.
 import * as T from './kit/three.min.js';

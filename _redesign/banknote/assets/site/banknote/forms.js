@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things to engrave. Each is a skin with two lengths measured along it, because the lines have to know which way the skin runs.
 import { TAU, clamp, mix } from './gl.js';
 export const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);

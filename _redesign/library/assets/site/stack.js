@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every book that stands still. The spines carry my own blog: one word to a book, in the order I wrote them, left to right and down the shelves.
 import * as T from './kit/three.min.js';
 import { rng, clamp } from './kit/shape.js';

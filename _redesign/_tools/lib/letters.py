@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Typefaces: which letters a font file needs, and cutting it down to them. Uses fontTools, which is only needed here."""
 import os
 

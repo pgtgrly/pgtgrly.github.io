@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What both passes know: chance, the pattern draft, and how one crossing of two threads looks.
 // `x` is measured in threads. A crossing gives colour, which way it faces, how much light gets in, how it shines and which way it runs.
 export const VERT = `#version 300 es

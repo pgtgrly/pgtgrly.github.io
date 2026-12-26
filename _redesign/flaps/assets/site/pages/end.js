@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last page: hello, where to find me, and the two of them close up, watching the pointer.
 import { clamp } from '../kit/shape.js';
 import { cardsFor, FACES, faceOf, pair, pairHigh } from '../pictures/pair.js';

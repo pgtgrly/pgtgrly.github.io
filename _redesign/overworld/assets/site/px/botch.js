@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, the small orange robot, in pieces like Fetch: head, body with arms, and feet.
 import { sprite, hex } from './px.js';
 const K = {

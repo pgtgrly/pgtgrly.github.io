@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture of that moving light: painted on a small canvas, then thrown on the table through rippling water (shaders/drawn.js).
 import { clamp } from './kit/shape.js';
 import { apps } from './apps.js';

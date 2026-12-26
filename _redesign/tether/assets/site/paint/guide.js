@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things to draw a guide with: the rough coloured drawing that brush.js then paints over. In units, y up.
 export const dice = (seed) => {
   let k = (seed * 7919 + 17) % 2147483647 || 1;

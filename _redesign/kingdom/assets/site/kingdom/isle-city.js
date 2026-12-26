@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first island: the city whose wall is a name, with the keep going up inside it and a market in front.
 import { noise } from '../kit/shape.js';
 import { hex, groundAt, stamp, lamp } from './engine.js';

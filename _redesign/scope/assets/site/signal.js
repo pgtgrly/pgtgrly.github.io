@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The signal: shapes and words turned into two voltages, x and y, plus how hard the gun fires.
 import { TAU } from './kit/shape.js';
 import { GLYPH } from './kit/strokes.js';

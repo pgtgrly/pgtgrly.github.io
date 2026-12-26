@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Early 1990s. Several pictures lie behind each other and slide at their own speeds. The floor is one flat picture, turned and scaled anew for every line of the
 // screen, which makes it lie down. The people are big, and drawn from models too fine for the machine itself; it only plays the drawings back, twelve a second.
 import { BALL, BAT, DASHES, KERB, TAU, TELLY, chance, clamp, mix } from '../place.js';

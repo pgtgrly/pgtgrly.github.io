@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One brick of each shape, and what it is made of: hard, shiny, moulded, with a small gap round it. The edges are rounded by the shader, so a brick is only a box and its studs.
 import * as T from '../kit/three.min.js';
 import { TYPES } from './pieces.js';

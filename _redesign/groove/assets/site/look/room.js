@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The deck from the side, with everybody on it, and the box of singles next to it. One picture for the studio, its apps and the end.
 import { COMMON } from './common.js';
 import { LABEL } from './label.js';

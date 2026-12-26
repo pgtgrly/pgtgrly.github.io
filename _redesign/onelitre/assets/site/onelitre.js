@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A long plaster wall and three litres of colour. This file looks after the camera, the light and the visitor;
 // ledger.js looks after the colour, and places.js knows what stands where.
 

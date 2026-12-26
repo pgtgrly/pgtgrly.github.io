@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shape of the groove. The left wall is the left loudspeaker and the right wall is the right one: both are read from uWave, which was cut from the tune itself.
 // Everything here is measured in groove widths. q.x across, q.y along (the record's own place is s = q.y + uAlong). The ride goes through stretches, each cut from its own track.
 import { LEVELS, LONG, SPAN, START, STRETCHES } from '../sizes.js';

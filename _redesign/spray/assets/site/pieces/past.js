@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Before anybody: buffs, other people’s fat letters, half of it gone.
 import { Art, lineUp, letters } from '../spray/art.js';
 import { FAT } from '../spray/letters.js';

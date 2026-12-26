@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A list with more in it than one page can carry in letters large enough to read. What fits is printed. For the rest of the talks there is a line at the end that prints the next ones over them; the posts have a page of their own.
 
 const lists = new Map();

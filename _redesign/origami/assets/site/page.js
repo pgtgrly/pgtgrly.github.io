@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every module needs to know about the page, and a little arithmetic.
 export const root = document.documentElement,
   query = new URLSearchParams(location.search),

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Making things: small shape tools that every world shares.
 import * as T from './three.min.js';
 import { clamp, mix, noise, fbm, rng, nets, TAU } from './shape.js';

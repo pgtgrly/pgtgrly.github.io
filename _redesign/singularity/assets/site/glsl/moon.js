@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The moon as you see it: every ray is stepped along its bent path near you, and meets the plates, rocks and slabs there.
 // A thing is a set of flat sides, so the thickness of its ice is known for every ray. A plate of the moon has hills on top.
 import { GROUND } from './moon-ground.js';

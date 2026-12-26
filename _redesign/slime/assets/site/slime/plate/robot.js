@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the robot does: he looks after the feeding. He throws an oat now and then, waves when he is touched, and never saw that bomb coming.
 import { clamp, mix, smooth } from '../../kit/shape.js';
 import { still, small, noise } from '../page.js';

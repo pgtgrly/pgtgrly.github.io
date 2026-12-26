@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room: a tall window on the left, a painted wall a long way behind, a wooden table with a green plate on it.
 import * as T from '../kit/three.min.js';
 import { Look, stuff } from '../kit/look.js';

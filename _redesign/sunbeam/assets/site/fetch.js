@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, the studio's dog: ivory and dark teal, a small screen, one floppy ear, an orange collar, a tail of bent wire. He faces right.
 //
 //   fetch(c, { x, y, size, pose: 'run' | 'leap' | 'sit' | 'lie' | 'stand', time, turn, flip, glad, glass })

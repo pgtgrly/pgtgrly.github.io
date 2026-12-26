@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rooms. Each gives its stones, its light, and where people may stand.
 import { Mason, M, line_ } from './mason.js';
 import { TAU, rng, mix, unit, clamp } from './clay.js';

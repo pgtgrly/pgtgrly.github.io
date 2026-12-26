@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Outlines more than one creature uses.
 export const ALL = 'M-50,-50H700V700H-50Z'; // the whole drawing
 export const box = (x, y, w, h, r) =>

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: a sprayed disc, and a stencil held over it.
 import { Art } from '../spray/art.js';
 import { TAU } from '../spray/gl.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Out of the water, through the hoop, and in again.
 import { C, S, TAU, limb, solid } from './clay.js';
 import { mix } from '../kit/shape.js';

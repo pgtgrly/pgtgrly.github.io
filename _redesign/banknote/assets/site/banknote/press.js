@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A star-wheel press, the kind that prints from cut copper.
 import { TAU } from './gl.js';
 import { pile, skin, spin, egg, rope, box } from './forms.js';

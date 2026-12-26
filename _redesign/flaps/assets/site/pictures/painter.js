@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Flat shapes in the wall's own paints, as on a printed poster.
 import { font } from '../faces.js';
 import { C, PAL } from '../wall/paint.js';

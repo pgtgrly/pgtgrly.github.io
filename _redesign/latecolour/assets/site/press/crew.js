@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot and dog as two passengers on its train, one to a window. Fetch has his head out, as dogs do.
 import { ring, box, curve } from './pen.js';
 

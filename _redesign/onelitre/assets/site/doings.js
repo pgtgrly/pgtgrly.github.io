@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the words in the page can do: pour, rinse, tell how much is left.
 import { state } from './state.js';
 import { $, pin, still, sum } from './onelitre.js';

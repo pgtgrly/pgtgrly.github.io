@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Hands: the wire loop, the buttons, and what a tap does at each dish.
 import { V } from '../kit/geo.js';
 import { TOP, NEXT } from './bench.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The water, the kinds of animal in it, how wide the window is and how deep each part of the page lies.
 import { state } from './state.js';
 import { rng } from './kit/shape.js';

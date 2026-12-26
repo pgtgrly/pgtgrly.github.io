@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The land: two plates with a wall down to the water, following the river’s bends.
 import { LAND } from './land.js';
 import { RIVER, bend, S } from './city.js';

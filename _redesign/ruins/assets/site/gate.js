@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in: a wall as big as a hillside. Egyptian in its slope, Moorish at the door, Gothic along its ribs, and stepped like a gopuram above.
 import { at, turn } from './kit/geo.js';
 import { box, faces } from './lean.js';

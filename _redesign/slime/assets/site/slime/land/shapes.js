@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The meshes that everything on the ground is bent out of. Each corner is [along, round, part], and the shaders do the rest.
 const flat = (list) => new Float32Array(list.flat(2));
 

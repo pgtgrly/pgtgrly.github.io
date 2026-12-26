@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rock and the chambers in it. The words on the page decide where everything goes: a chamber is as big as its box in the HTML,
 // and the rock stays closed behind every block of text.
 import { noise, smooth } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole strip, place after place, painted once. Everything that moves asks here where things are.
 import { lantern } from '../art/parts.js';
 import { P } from '../art/paints.js';

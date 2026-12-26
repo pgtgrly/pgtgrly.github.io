@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A domed church, a clock tower and two spires, floodlit from below, and the bridge from bank to bank.
 import { clamp } from './kit/shape.js';
 import { LAND } from './land.js';

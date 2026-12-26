@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The coffee under the bridge.
 import * as T from './kit/three.min.js';
 import { TAU, mix } from './kit/shape.js';

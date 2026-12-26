@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch is only a drawing: he can run off the page, or be rubbed out. Fetch draws him again.
 import { hero, G } from './stage.js';
 import { A } from './runner.js';

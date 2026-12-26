@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Miniatures of the worlds you can walk about in.
 import { G, P } from './initials.js';
 import { fbm } from '../kit/shape.js';

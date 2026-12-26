@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The village hall: a stage with a curtain that weighs a good deal, painted backdrops on battens, and a full house.
 import * as T from '../kit/three.min.js';
 import { box } from '../kit/geo.js';

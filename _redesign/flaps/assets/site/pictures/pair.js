@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two of them close up, for the last page, the dog in front. Their faces stay empty: the page fills those in itself.
 import { painter } from './painter.js';
 

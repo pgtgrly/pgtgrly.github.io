@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, at a gallop, bringing it back. Colours: 0 ivory shell, 1 teal, 2 paws. The hard pieces are put on by cast/fetch.js.
 import { C, S, TAU, block, facing, joint, limb, solid, wrap } from './clay.js';
 import { mix, smooth } from '../kit/shape.js';

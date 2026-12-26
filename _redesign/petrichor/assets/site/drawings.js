@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's corner: Botch, Fetch, the letter tiles and Fizz, drawn in wax on the floor. They are redrawn as they move, and the rain does the rest.
 // The canvas is read as a plan of the floor. Red: wax (stays pale and dry). Green: orange glaze. Blue: teal glaze; blue with a little green: blue glaze. Black: bare stone.
 import { clamp, mix, smooth } from './kit/shape.js';

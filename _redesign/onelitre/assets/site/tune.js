@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // White walls, blue shade, and a dance in nine that counts two, two, two and three.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's page: its line as large as a poster, the robot beside the bomb, its words, the apps, and the next game's letters on the floor.
 import { apps } from '../apps.js';
 import { noise, clamp } from '../kit/shape.js';

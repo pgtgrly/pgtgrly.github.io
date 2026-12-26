@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every shader down here shares: the lens, the height of the ground as it is read back from the maps, and how flesh takes the light.
 // Eye, right, up, ahead; and in uB the focal length, the near end, half the width and half the height.
 export const CAM = `uniform vec3 uE,uR,uU,uF;uniform vec4 uB;vec4 lay(vec3 P){vec3 d=P-uE;float z=dot(d,uF);return vec4(dot(d,uR)*uB.x/uB.z,dot(d,uU)*uB.x/uB.w,z*1.0002-2.*uB.y,z);}

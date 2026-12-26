@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pass: a steel counter under a warm lamp, order slips on a rail, a plate, a bell.
 import { Program, picture, square, clamp, smooth } from './gl.js';
 import { BAKE, QUAD_V } from './stuff.js';

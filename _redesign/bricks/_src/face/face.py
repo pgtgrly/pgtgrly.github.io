@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Stud: a typeface laid out of bricks. Draw or change a letter in letters.txt, then:
    python3 face.py stud.json && python3 makefont.py stud.json ../../assets/site/type/stud.woff2
 Bricks lie in courses like a wall: the joint between two courses stays open by a hair, and wherever nothing sits on

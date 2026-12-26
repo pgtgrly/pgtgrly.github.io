@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one game that never stops. It holds a ball, two bats and a dog, and knows nothing of pictures: every age only draws what is in here.
 import { BALL, BAT, SEAT, clamp, dice, mix } from './place.js';
 

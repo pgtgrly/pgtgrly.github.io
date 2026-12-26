@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How to get from one letter to the next: up, along and down again in one smooth curve (van Wijk and Nuij, 2003).
 // A place is [x, y, w]: where the middle of the window is on the card, and how many millimetres fit across it.
 export function flight([ax, ay, aw], [bx, by, bw], rho = 1.25) {

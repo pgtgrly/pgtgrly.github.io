@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the drop hangs, where the camera is, and where the page leaves room for both.
 import { state } from './state.js';
 import { rng } from './kit/shape.js';

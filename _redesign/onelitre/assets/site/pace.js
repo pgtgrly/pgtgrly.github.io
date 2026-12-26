@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How much of the picture is worth drawing on this machine right now.
 import { state } from './state.js';
 import { canvas } from './onelitre.js';

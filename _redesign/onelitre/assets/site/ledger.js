@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole of the colour in this world: 1000 drops of red, 1000 of yellow and 1000 of blue, one millilitre each.
 // A drop is always in exactly one place: in something, on its way, or on your finger. None is ever made and none is ever lost,
 // so there is no line in this file that adds one or throws one away. count() goes round and counts them, every time it is asked.

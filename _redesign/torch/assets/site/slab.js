@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The capitals of the name, cut the way old type founders cut the face they called Egyptian: heavy, even strokes and square feet. One unit is the height of a capital.
 const box = (x, y, w, h) => ({ box: [x, y, w, h] });
 const poly = (...p) => ({ poly: p });

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The evening, from the boards. The two sit on the edge with their backs to you, and the whole year goes by once over the wall.
 import { wait } from '../crew/walker.js';
 import { HIGH } from '../things/seat.js';

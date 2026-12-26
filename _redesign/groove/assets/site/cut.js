@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cuts the record. Plays each track of the tune into memory, and turns what the left and the right loudspeaker would do into the left and the right wall of the groove.
 import { Sound } from './sound/sound.js';
 import { FINE, LEVELS, LONG } from './sizes.js';

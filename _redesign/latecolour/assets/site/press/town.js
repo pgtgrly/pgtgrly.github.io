@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The town the chase goes through, drawn once with the pen. One street, 270 metres long, five places to stop.
 import { Pen } from './pen.js';
 import { strokes } from './strokes.js';

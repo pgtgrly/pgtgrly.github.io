@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room and what is in it, in metres. Everything is cut finely enough to bend.
 import * as T from '../kit/three.min.js';
 import { join } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The noises by name, for the rest of the scene. What each one is made of is in tune.js.
 import { Sound } from '../sound/sound.js';
 import { plan } from '../tune.js';

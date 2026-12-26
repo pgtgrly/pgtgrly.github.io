@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch in plaster, with the bomb he has found held by the middle of its fuse. The soft part of him is figures/fetch.js.
 import * as T from '../kit/three.min.js';
 import { V, at, ball, box, can, join, paint, pipe } from '../kit/geo.js';

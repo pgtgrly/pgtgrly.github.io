@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The top of a blog post or another inner page: a strip of the same wall, with a train going by, or the sea, or the page's own short name.
 // Every now and then the dog comes past.
 import { mix } from '../kit/shape.js';

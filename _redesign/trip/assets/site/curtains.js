@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The faces in the curtains: one for each talk, and one that only listens.
 import { state } from './state.js';
 import { clamp, smooth } from './kit/shape.js';

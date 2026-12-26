@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The skin of one animal: its points, how each is lit and coloured, which points are next to which, and where the hairs root.
 // There is no flat texture anywhere, so there are no seams.
 import { clamp, rng } from '../kit/shape.js';

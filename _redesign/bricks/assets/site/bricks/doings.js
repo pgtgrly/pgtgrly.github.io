@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What goes on in the builds from one moment to the next: the countdown, the things that hop and settle.
 import { smooth } from '../kit/shape.js';
 import { ROCKET, now, state } from './now.js';

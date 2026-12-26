@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The parts of three.js the worlds use. To rebuild assets/site/kit/three.min.js:
 //   npm i three esbuild && npx esbuild three-lib.js --bundle --minify --format=esm --legal-comments=none --outfile=../assets/site/kit/three.min.js
 export {

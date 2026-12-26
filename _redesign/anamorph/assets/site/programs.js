@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the graphics card runs for the things and for what stands about in the hall: one program for the picture, one for the floor's mirror, one for the shadow.
 import * as T from './kit/three.min.js';
 import { LIGHT } from './light.js';

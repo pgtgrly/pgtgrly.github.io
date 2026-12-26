@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How things on the moon are lit: by the ring round the hole, past the hills and the rocks, and by the lamp of the lander.
 
 export const GLOW = `

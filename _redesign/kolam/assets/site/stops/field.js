@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drawing you make yourself: which dots are joined, and what happens when a finger goes from one to the next.
 import { $ } from '../page.js';
 import { Line } from '../floor/flour.js';

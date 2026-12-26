@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who looks where. On the first cards the people look at each other and at the view. At the bandstand their heads follow
 // the pointer, until one time they don't. After that everybody looks out of the picture.
 import * as T from './kit/three.min.js';

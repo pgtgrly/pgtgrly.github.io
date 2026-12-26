@@ -1,4 +1,5 @@
 ---
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # On the day it comes out, change `intro`, `when` and `link` here.
 name: "Word Game Pop"
 intro: "My next one."

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big letters of the sign: capitals cut like an old playbill, with a line down the middle of each stroke for the bulbs.
 import * as T from '../kit/three.min.js';
 const e = (cx, cy, rx, ry, a, b, n = 28) =>

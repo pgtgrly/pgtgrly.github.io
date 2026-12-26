@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Keeps the picture quick: whatever can't be seen isn't drawn, and shadows are cast by plainer copies.
 import * as T from './kit/three.min.js';
 

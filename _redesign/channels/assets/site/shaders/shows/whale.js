@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A long, slow film about the sea.
 export const whale = `float whale(vec2 p,float t,out float back) {
   float sw=sin(t*.8);

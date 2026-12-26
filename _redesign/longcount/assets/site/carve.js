@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The chisel. Turns the cutting instructions into depth, then lays the signs out on the wheels, the lintel and the stela.
 import * as T from './kit/three.min.js';
 import { LIST, CELL } from './signs.js';

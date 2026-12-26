@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything lies on the sheet. One unit is a quarter of a height cell; on a wide window one unit is about one pixel, on a phone it is less than half.
 import { write } from '../kit/strokes.js';
 import { clamp } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end. For about four seconds they sit on the same side of the page.
 import { Scene } from './scene.js';
 import { botch, fetch } from './crew.js';

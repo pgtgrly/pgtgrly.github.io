@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where you stand at each stop, and what the light is like there.
 import { LAST, SHELF, TABLE } from './plan.js';
 

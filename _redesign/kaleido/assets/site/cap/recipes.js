@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How each thing in the cap is drawn on the bench, one entry for each square of the picture.
 import { TAU, rng } from '../tools.js';
 import { body, font } from '../faces.js';

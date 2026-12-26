@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How they move. A pose is one small turn or shift for each part; everything hangs from its pin, so an ear goes where the head goes.
 import { TAU } from './pen.js';
 const { sin, cos, max, abs } = Math;

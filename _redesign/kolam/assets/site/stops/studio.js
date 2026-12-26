@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: its bomb, the picture of one of its apps, its robot and its dog, and what happens when somebody lights the fuse. The blast
 // takes the flour with it, and what comes back is longer than it was: the word, and the dog.
 import { apps } from '../apps.js';

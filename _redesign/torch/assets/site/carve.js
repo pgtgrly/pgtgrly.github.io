@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The carver's and the painter's work: drawings in, a stone wall out. A wall is drawn on two canvases in metres (what is cut, what is painted), then turned once into a height, a slope and a colour for every few millimetres.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

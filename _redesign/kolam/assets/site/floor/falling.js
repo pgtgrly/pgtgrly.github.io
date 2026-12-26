@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Flour on its way down, dust in the light, and smoke. Nobody is seen holding it.
 import { sound } from '../voice.js';
 import { T, TAU } from './things.js';

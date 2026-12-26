@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page’s own words: measured where the browser put them, written there by hand, and the real text laid exactly over them.
 import { V } from './kit/geo.js';
 import { Drawing, TEXT, GREY, RED } from './pen.js';

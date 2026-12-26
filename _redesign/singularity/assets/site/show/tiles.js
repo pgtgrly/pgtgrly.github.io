@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of the featured app, in a row in front of the hole. The late ones come round the back of it, behind Fetch;
 // and whoever waits too long loses them all, the last letter first.
 import { clamp, mix, smooth } from '../kit/shape.js';

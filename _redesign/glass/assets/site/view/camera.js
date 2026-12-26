@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where you stand: across the hall from the window, or close to one of its slabs. The camera always looks square at the glass, so what
 // is upright stays upright and the words can lie flat on it.
 import { V } from '../kit/geo.js';

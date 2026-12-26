@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Printed tin, as wind-up toys are made of it: bright varnish, folded seams, rivets, and scratches down to the bare metal.
 import { TAU } from '../kit/shape.js';
 import { V, at, ball, can, join, ring, pipe, paint, painted } from '../kit/geo.js';

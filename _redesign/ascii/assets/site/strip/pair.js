@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot at his typewriter, and the dog who comes to wherever your pointer is.
 import { GOLD, MAIN, SHELL, TEAL } from './sheet.js';
 

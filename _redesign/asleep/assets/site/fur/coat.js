@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Skin and fur on the card. Every card of fur is four or five hairs wide; it knows its root, which way it lies and how it is combed, and is bent, lit and shaded from there.
 import { gl, Program } from './gl.js';
 // how the animal moves: breath down the side, a twitching tail, ears that turn, a paw that kneads, and the shiver of a purr

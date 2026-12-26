@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: one word in charcoal, and someone who walks in front of it. On the lost page the word is what gets rubbed out.
 const body = document.body,
   root = document.documentElement,

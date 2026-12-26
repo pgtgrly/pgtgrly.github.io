@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How far every place in a letter is from its edge: a grid of distances. From it come the outline, lines that follow the outline, and where there is still room.
 import { clamp } from '../kit/shape.js';
 

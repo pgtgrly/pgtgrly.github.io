@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything together: where the view is, what the two are up to, what is lit, and one picture of it all.
 import { poses, spots } from '../crew/acts.js';
 import { botch as drawBotch } from '../crew/botch.js';

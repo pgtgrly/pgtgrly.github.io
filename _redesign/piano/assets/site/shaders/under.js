@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Under the keys, where the roll ends: the panel is off, so you can see the treadles work the bellows and the bellows turn the wheel.
 import { HEAD, LIGHT } from './common.js';
 

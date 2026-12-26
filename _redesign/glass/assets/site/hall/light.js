@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Light. The sun stands outside; every ray that reaches the hall has come through one pane or another, so for any point inside
 // we walk back towards the sun, see where that line crosses the window, and take the colour of the glass there.
 import * as T from '../kit/three.min.js';

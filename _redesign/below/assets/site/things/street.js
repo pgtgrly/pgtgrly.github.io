@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rim: the last bit of street before the hole, the iron arch with the name on it, and the winch that lets people down.
 import { box, hook, ring, through, trace } from '../curve.js';
 import { glyph } from './alphabet.js';

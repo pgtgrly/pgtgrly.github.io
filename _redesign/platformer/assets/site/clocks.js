@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Time: every frame, and as many small steps as it takes. Slow machines get a smaller picture.
 import { state } from './state.js';
 import { clamp } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot and the dog as they stand and run behind the wall. One measure is one card's width. Both face along z, up is y.
 import { C } from '../wall/paint.js';
 

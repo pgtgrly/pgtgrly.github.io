@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The Sun from outside, cut open like a fruit: the core, the crush around it, the rolling heat, the skin.
 import { TAU, between, dice, disc, thin } from './draw.js';
 

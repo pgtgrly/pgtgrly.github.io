@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Solid things put together from shapes: say how far away the surface is, and what it is painted.
 import { clamp } from './gl.js';
 import { nets } from '../kit/shape.js';

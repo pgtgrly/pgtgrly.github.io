@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stones: slabs to write on, boulders in their own patch of moss, and the moss itself.
 import { TAU, mix, noise, rng } from '../kit/shape.js';
 import { Many, at, geo, rock } from '../kit/geo.js';

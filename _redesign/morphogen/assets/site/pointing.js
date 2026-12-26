@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's hand: animals look at it, fur bends under it, and the pattern comes off where it strokes.
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same reaction on a flat sheet, for the other pages and for the dial. C can differ from place to place.
 import { dial } from '../dial.js';
 import { clamp, rng, noise } from '../kit/shape.js';

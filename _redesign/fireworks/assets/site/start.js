@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in. Without WebGL 2, or if anything goes wrong, the page shows its words alone, in the dark.
 const root = document.documentElement,
   plain = (e) => {

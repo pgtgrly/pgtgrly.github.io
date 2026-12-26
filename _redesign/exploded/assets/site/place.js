@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where every part is at this moment: at home, pulled apart, blown apart, left over, or in the visitor's hand.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth as ease } from './kit/shape.js';

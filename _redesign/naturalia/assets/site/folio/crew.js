@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two, as somebody would have drawn them for a book of clever machines: the robot in copper with the lid of his works open,
 // and his dog in ivory and blue-green enamel. Both face the reader; the plate turns them.
 import { blend } from './dyes.js';

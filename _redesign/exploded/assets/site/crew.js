@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, where they are and what they make of it. Botch has his seat on the part that is not a watch part, Fetch has the rim of the letter disc.
 import { clamp, smooth as ease } from './kit/shape.js';
 import { spread } from './place.js';

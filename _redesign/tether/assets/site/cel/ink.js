@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Ink and paint, as on a cel: shapes with a living line round them, flat colour inside, one flat shadow colour on the side away from the light.
 // Everything is drawn in units, y up; the canvas is scaled before it gets here.
 export const INK = '#2a1c22';

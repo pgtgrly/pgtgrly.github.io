@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A figure made of coils and strips that can move: its parts turn about their joints, and hang on one another.
 export class Puppet {
   constructor(sheet) {

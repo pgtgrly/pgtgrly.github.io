@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third act: sent for one herb, he brings the mountain.
 import * as C from '../cast.js';
 import { TALL } from '../cast/fetch.js';

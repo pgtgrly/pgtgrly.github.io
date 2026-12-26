@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light of a night: many small flames, one far window. Every surface asks here how much of it arrives.
 import * as T from './kit/three.min.js';
 

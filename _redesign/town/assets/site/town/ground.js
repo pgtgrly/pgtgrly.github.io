@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ground: tar, footpaths, kerbs, crossings and what lies on them.
 import { K, place, V, can, pipe, mix } from './make.js';
 import { ROAD } from './plan.js';

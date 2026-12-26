@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The damaged job. Fetch brings the letters that are missing, Botch pushes the bomb, and it cannot wait.
 // When the visitor goes on to another app the stage is cleared, the cloth winds on, and Botch lets its picture down on ropes.
 import { mix, smooth } from '../kit/shape.js';

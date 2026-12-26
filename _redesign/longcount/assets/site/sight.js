@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How much of the court the reader can make out: which part of the sun’s own picture that needs, and which rows of the pool’s.
 import * as T from './kit/three.min.js';
 import { POOL } from './court.js';

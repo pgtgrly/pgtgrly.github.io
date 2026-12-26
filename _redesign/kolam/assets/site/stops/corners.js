@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stops without words: garlands, lamps, somebody’s flowers.
 import { phone } from '../stage.js';
 import { live } from '../live.js';

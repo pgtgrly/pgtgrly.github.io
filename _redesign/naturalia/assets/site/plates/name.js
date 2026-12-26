@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first plate: ten living things on a black ground, standing so that they spell the name.
 import { Body } from '../folio/body.js';
 import { coil, octopus, prawn, squid } from '../folio/letters/sea.js';

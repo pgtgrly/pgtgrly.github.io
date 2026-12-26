@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Makes a new world that already runs, ready to be changed into something of its own.
 
     worlds new mill                  in 3D, with the tools in _kit

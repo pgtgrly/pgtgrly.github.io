@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's mark, walking about: an ivory ring, an orange disc, a black bomb with a cracked face, and a fuse that ends in a cron asterisk.
 import { TAU } from '../kit/shape.js';
 import { DYE, piece, smooth, circle, box } from '../hide.js';

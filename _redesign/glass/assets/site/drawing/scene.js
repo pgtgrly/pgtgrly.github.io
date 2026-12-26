@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's picture: its bomb on one disc, one of its apps on the other, and letters along the foot. Every bang brings it back in
 // other colours; another app brings another picture and another strip along the foot.
 //

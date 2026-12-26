@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big picture, put together: the sky, the words, the things, the disc in front of and behind them, and what is inside.
 import { FLY } from './things.js';
 import { GAS } from './gas.js';

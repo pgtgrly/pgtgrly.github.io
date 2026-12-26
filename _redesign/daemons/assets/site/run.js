@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The recorded run: one walk through every letter, past every sign. It is worked out once as a long row of places (where, how high,
    which way), so any point of the page is one look-up away and the walk is the same forwards and backwards. */
 import { ONE, TWO, DROP } from './ground.js';

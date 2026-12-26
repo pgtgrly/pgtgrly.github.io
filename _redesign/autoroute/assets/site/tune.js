@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Signals going round a board: three short loops on three clocks, and now and then one of them finds a new way home.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

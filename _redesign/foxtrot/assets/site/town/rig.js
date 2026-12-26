@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What nobody is meant to see: the big frame with the sheet of glass, two studio lamps on their stands, the feet of the table and the floor.
 import { Bench, KIND } from './cut.js';
 

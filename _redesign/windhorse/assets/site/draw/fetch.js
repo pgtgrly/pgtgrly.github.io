@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch as a snow lion's cousin: an ivory robot dog with a curling teal mane, who chases a silk ball. About two and a half long, middle at 0, 0.
 import { P, mix } from '../paint/pigments.js';
 import { arc, spline, swell } from '../paint/brush.js';

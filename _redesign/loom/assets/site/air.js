@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The air round the cloth: a small sheet of springs that gives when something touches it, and loose things that float about.
 import { clamp, rng, TAU } from './kit/shape.js';
 

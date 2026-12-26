@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third place: a tram stop with no street. A board for each talk, hung down the shaft one after another, and the tram that brought them,
 // which goes up again to where it likes to hang. The stair that leads on is made of keyboards.
 import { lamppost } from '../things/iron.js';

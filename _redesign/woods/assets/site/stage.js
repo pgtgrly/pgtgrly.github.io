@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The canvas, how fine the picture is, and the places you look at.
 import { makeLight } from './light.js';
 import { frame } from './see.js';

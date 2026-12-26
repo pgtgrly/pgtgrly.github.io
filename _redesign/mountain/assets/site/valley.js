@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What hangs at each stop on the way up: the hills, the mist between them, and the cloth that the words are on.
 import { eyeAt } from './climb.js';
 import { DYE, Hanging, KIND } from './sheets.js';

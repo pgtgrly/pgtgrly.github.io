@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The chopping board. Everything on it is solid: cut it anywhere and the slice shows what is really there.
 import { gl, Program, Sheet, square, clamp, mix, smooth, rng } from './gl.js';
 import { BAKE, QUAD_V } from './stuff.js';

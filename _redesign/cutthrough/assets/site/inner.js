@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: the title cut out of the paper, with somewhere behind it. A post shows its year.
 const body = document.body,
   root = document.documentElement,

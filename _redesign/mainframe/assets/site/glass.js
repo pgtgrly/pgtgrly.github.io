@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Clear acrylic. A block is drawn as its outside only; the light inside it (writing on inner sheets, bright cut edges, the lamp under its foot) is followed through the glass, bounce by bounce.
 import { HEAD } from './gpu.js';
 import { AIR, LENS } from './air.js';

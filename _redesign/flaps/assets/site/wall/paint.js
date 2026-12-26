@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wall's paints, and how one face of a card is written down as a number: what kind it is, which one, its ground and its ink.
 export const PAL = [
   '#f4b4ad',

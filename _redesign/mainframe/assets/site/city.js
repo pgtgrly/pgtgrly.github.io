@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plan of the city: an avenue, streets across it, and what stands on every block. It also decides which blocks need drawing.
 import { clamp, rng } from './kit/shape.js';
 

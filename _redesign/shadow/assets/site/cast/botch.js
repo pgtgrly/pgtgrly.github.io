@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch the robot, cut from hide like the rest of the company: he drums for the play, with his coffee on his head.
 import { TAU } from '../kit/shape.js';
 import { DYE, piece, smooth, circle, box, inset } from '../hide.js';

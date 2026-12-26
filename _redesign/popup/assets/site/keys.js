@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The keys: round card on a lid each row of them has to itself.
 import { join } from './kit/geo.js';
 import { D, put, sp, spring } from './pop.js';

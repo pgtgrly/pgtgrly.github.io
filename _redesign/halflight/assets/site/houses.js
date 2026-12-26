@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The houses all round, near and far.
 import { M, unit, PI } from './gl.js';
 import { MAT, letters } from './make.js';

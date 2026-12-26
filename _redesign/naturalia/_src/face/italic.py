@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # The leaning hand. Small letters are written, not built: a stroke comes in, goes down and runs out again. Drawn upright, then laid over.
 from pen import *
 from roman import Roman, CAP, X, ASC, DESC

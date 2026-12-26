@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Down the cable: brightness and colour share one wire, so each leaks into the other, and a tired tape makes it worse.
 import { HEAD } from './common.js';
 

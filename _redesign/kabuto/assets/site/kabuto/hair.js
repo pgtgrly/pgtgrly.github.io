@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Hair: every strand is a thin ribbon along a curve through three points, always turned to face the eye.
 import * as T from '../kit/three.min.js';
 import { LIGHT } from './light.js';

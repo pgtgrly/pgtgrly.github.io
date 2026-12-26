@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Handwriting: letters as lines for a fingertip, and no two of them quite alike.
 import { clamp, mix } from './kit/shape.js';
 import { of } from './hand.js';

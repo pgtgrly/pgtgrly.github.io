@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A hot little band of about 1933, four in a bar, heard through the small horn of a picture palace. At a stop only some of them
 // play, and the rest tap their feet; when the street sets off, everybody is in. What people do in the film lands on notes of the
 // same scale.

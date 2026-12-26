@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the drawings of things are made with: heights for an edge, a few outlines, and the colours that come back.
 export const round = (r) => (d) => (d >= r ? r : Math.sqrt(Math.max(0, r * r - (r - d) ** 2))),
   bevel =

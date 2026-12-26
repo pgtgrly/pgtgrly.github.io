@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the wood is seen. The photograph never changes; for every point of it we know where it is, which way it faces and what it is,
 // so each strange thing happens on a surface: bark runs along its own grain, moss swells the way it faces, leaves fall into step on the ground.
 import { HEAD, QUAD } from './stuff.js';

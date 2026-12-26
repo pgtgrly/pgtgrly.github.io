@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of the name, cut to fit a wall of shelves.
 import { BAY, Y0, Y1, RH } from './light.js';
 import { GLYPH } from './kit/strokes.js';

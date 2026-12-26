@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A slow waltz for a small wind band and plucked strings. It begins with two players; every stop that is put right brings one more.
 import { song } from './sound/score.js';
 import { degree, hz } from './sound/theory.js';

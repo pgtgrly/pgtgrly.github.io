@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The featured game's own things: its letters in a rack, the late ones on Fetch's back, and its penguin, who sorts them.
 // A game without letters has no rack, and one without a penguin has none of him.
 import * as T from '../kit/three.min.js';

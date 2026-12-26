@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Soft clay for the animals: the few shapes everything here is modelled from. Each gives the distance from a point to its skin.
 import { clamp } from './kit/shape.js';
 

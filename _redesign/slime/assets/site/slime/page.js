@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What kind of page this is, and how big. Everybody asks here, so nothing imports in a circle.
 export const asked = new URLSearchParams(location.search);
 export const root = document.documentElement;

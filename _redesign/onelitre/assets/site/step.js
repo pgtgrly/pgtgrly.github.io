@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One step of time: the day, the running colour, what is spent and what comes back.
 import { state } from './state.js';
 import { clamp, mix } from './kit/shape.js';

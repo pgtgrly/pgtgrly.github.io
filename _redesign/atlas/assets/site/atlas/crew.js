@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two, engraved and coloured by hand like the rest of the map: Fetch, loose on the ice, and Botch, rowing after him.
 import { TAU } from '../kit/shape.js';
 

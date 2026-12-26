@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name on the wall: copper pipe bent into letters, and along it as many globes as there are other worlds.
 import * as T from '../kit/three.min.js';
 import { write } from '../kit/strokes.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words come and go with the stops, and a thin line leads from them to the part they stand beside.
 import { clamp, smooth as ease } from './kit/shape.js';
 

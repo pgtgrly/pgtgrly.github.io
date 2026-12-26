@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera's glass and the film stock: what moves is drawn out, what is out of focus turns into discs, light spreads in the lens and again in the film, the bright parts burn towards white, and the grain never sits still.
 import { HEAD } from './gpu.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One case in the great hall: a desk of our time, with its laptop and floppy disks.
 import { M } from './mason.js';
 import { lin } from './halls.js';

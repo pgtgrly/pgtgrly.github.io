@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A sheet of handmade paper on the sand, held down by a pebble. Its free end lifts a little in the wind.
 import * as T from '../kit/three.min.js';
 import { noise } from '../kit/shape.js';

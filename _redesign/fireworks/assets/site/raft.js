@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The raft in front of you at the studio's stop: a deck, tubes, a crate of shells, and the two who work there. Their fire is written into rows of points, one row for
 // now and one for each moment just past, so that whatever moves leaves its light behind for as long as the shutter is open.
 import { Acting, TUBE } from './acting.js';

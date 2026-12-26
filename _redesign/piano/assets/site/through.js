@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other side of the paper: what the camera sees among the hammers and above the keys, and the hole itself from near by.
 import { smooth } from './kit/shape.js';
 import { ABOVE } from './shaders/above.js';

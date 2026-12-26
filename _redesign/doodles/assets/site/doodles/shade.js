@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The biro. Every pixel works out which doodle it is in and draws that part of it.
 const SAME = `
 uniform ivec2 uSize; const int SLOTS = 512, MAIN = 480, SMALL = 16, OWN = 511;

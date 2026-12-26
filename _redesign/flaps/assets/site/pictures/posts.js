@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pictures for the posts.
 // Every picture has two states a little apart (f is 0 or 1), so the wall can turn a few of its cards and the picture moves.
 // ax and ay say how far the sheet reaches; its shorter side runs from -1 to 1. `high`: how far each paint stands out.

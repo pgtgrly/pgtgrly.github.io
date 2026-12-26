@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small polite string group in the next gallery. You hear it the way you would from inside a glass case.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pages of words. A page can be fixed to a wall: then its four corners say where, and its lines are set to fit.
 import { PAGE, SLOTS } from '../letters/kinds.js';
 

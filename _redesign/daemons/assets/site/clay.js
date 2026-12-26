@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* Figures the way they were made then: model it, light it, photograph it from every side, cut it to the palette, clean up the edges.
    A figure is a list of lumps. x is its right, y is where it looks, z is up; one unit is one pixel. */
 import { R } from './pal.js';

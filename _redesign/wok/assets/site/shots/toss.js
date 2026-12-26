@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fourth shot: the toss. The wok throws everything up through the flame, past the camera, and catches it again. Or most of it.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, rng, smooth } from '../kit/shape.js';

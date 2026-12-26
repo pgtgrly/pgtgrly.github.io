@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The place from further off: hills, a sun and houses, all made of the words of the page you are reading.
 import { dice, noise } from './chance.js';
 import { GOLD, MAIN, RED, SEA } from './sheet.js';

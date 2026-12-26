@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wall of a studio where old pictures are cleaned. The page is the wall: while there is something to read, a picture and its words move together.
 import * as T from './kit/three.min.js';
 import { start } from './kit/world.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two, cast in plaster and coloured from the same litre: Botch the robot and Fetch the dog. Feet at (x, y), s = how tall Botch's body is
 export function botch(p, x, y, s, skin, dark, light) {
   const X = (v) => x + v * s,

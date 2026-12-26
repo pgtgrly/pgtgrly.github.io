@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The tools every island is built with: ground, roads, homes, woods, lamps, stalls and people, and a note of which spots are taken.
 import { fbm, noise, rng } from '../kit/shape.js';
 import { Island, hex, groundAt, stamp, lamp, road } from './engine.js';

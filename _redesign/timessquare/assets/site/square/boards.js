@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words are ordinary HTML. Each block of it is pinned to a board in the city, so it moves, turns and shrinks with it.
 import * as T from '../kit/three.min.js';
 import { loaded } from '../faces.js';

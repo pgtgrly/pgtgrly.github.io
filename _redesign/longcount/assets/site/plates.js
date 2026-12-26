@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shapes that get carved or stacked: flat plates, wheels, and worn blocks of building stone.
 import * as T from './kit/three.min.js';
 import { mix, noise, TAU } from './kit/shape.js';

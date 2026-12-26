@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What can be pressed on the table, and what lies under the pointer.
 import { BOMB, LANTERN, PERCH, REELS, SAUCER, bumpers, flippers, ramps, targets } from './table.js';
 import { stand } from './figures.js';

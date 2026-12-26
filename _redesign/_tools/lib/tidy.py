@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Clears the trial builds that the other commands leave in the temporary folder, and says how much room that gives back.
 
     worlds tidy          clear them

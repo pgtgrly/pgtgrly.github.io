@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way across, at the mould's own height. Scrolling is walking; the tide of slime comes by itself, and faster when we do.
 import { mix, rng, smooth } from '../../kit/shape.js';
 import { calm, pinned, small, still } from '../page.js';

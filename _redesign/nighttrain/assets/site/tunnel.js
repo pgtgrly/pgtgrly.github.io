@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The tunnels between the stops: a wall of wet stone that sweeps across the picture, runs past close by with its cables and lamps, and lets you out somewhere else.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

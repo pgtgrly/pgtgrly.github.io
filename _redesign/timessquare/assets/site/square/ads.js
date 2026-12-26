@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What plays on the screens. Sixteen little films on one sheet, all worked out by shaders: cloth, cola, smoke, a diamond, a sunset, gold. No maker's name on any of them.
 import * as T from '../kit/three.min.js';
 import { drawMark } from '../kit/studio.js';

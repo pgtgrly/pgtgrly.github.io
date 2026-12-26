@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One sheet of paper, one stick of charcoal, one blue pastel, a rag and a rubber. Nothing is ever cleared: every beat is drawn over the last.
 import { gl, open, soft, clamp, mix, smooth, rng } from './coal/gl.js';
 import { Paper } from './coal/sheet.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Habits these letters learned before you came, with the same lessons that run in the page: a speed, then four numbers for every muscle.
 export default {
   'A': [

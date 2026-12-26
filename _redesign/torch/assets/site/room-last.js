@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sixth room: large, dark, never finished. An open stone box, a wall with one outline on it, and stairs up to the day.
 // Somebody is working at that wall with his back to you. He works while your light is elsewhere.
 import * as T from './kit/three.min.js';

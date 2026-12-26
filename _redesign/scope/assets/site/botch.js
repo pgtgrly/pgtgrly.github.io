@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot is a square wave that stands up: right angles only, and every move is made in steps.
 import { clamp } from './kit/shape.js';
 import { box } from './signal.js';

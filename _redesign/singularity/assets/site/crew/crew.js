@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The small picture that Botch and Fetch are drawn in, one half each, before the big shader bends it.
 import { AT } from '../space/gl.js';
 import { FIGURES } from '../glsl/figures.js';

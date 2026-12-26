@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch on the move: runs a level's route alone, or does what the visitor's keys and thumbs say.
 // A level gives `lines` (places to stand: { name, x, ys, lift }) and `route` (where to go next: [line, x, what to do there, for how long]).
 import { fetch as F } from './px/fetch.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The front page: the table with the studio on it, everybody's hands, and the sound.
 import { clamp, mix } from './kit/shape.js';
 import { World } from './world.js';

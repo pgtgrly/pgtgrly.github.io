@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the garden is made of: granite, slate, wood, bark and the green of the bushes. Moss and snow settle on them by themselves.
 import { painted } from '../kit/geo.js';
 import { stuff } from '../kit/look.js';

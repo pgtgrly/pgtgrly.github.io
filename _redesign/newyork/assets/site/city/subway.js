@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Under the avenue: the stairs, a tiled platform, and trains that go where the talks were.
 import * as T from '../kit/three.min.js';
 import { Bag, Lamps, K } from './stuff.js';

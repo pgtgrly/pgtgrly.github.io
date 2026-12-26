@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the bomb does to the popcorn machine. The letter tiles on the counter spell a short word; the bang throws all of them up,
 // brings out the ones that were still in the machine, and they come down as a longer one.
 import * as T from './kit/three.min.js';

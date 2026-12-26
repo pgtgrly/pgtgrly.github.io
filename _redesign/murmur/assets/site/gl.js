@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The little WebGL that the marsh and the flock share: programs that compile side by side, and textures.
 const compile = (gl, [vertex, fragment]) => {
   const p = gl.createProgram();

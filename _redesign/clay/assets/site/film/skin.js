@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The skin of the clay: a tile of thumb prints, grown on the graphics card once, at the start.
 // A print starts as specks. The ridges grow out of them along the lines a real finger has (a loop, a whorl, an arch),
 // so they fork and end where real ones do. Then a few dozen prints are pressed into the tile, one over the other.

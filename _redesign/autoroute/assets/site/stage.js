@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bench the board lies on: its size in this window, where every block of the page sits on it, and what is alive.
 import { state } from './state.js';
 import { Bench, SPEC } from './bench.js';

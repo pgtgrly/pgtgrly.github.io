@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Drops in the air: thrown out where something is cut or bursts, and falling back.
 import { clamp } from '../../kit/shape.js';
 import { plate } from './plate.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Card, plaster and balsa: every piece of the miniature is a sheet cut to size, bent, painted and glued to the next.
 // All of them go into one big model. A piece remembers how big its sheet is and how far each point is from the edge, so that
 // the paint can pool there; and what it stands on, so that the whole town can dance on its feet.

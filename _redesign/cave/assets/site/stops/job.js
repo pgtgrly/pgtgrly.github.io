@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The day job: a herd, and one animal in it that somebody was looking for. A few finger marks lead to it.
 import { Sheet } from '../hand/sheet.js';
 import { pack, picture } from '../stone/paint.js';

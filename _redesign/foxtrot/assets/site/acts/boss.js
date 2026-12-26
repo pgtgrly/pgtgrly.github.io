@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's own fight, with the clock from the hill. Three rounds: it throws its numbers; it runs down and the whole street has
 // to hurry; it goes off. Botch squirts, Fetch heads the letters back, and the word ends up on the clock. Nobody counts and nobody
 // loses. In the end it sleeps, and for once it is right: it shows the visitor's own time.

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot, as the wall draws him: his head is a flap unit of its own, with a card for a face. He is about 14 cards wide.
 import { painter } from './painter.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The music of the climb, and the lines the ridges are cut to. About five minutes, one place after another.
 //
 // One tune goes all the way up. At the bottom its second, third, sixth and seventh notes are lowered; a third is raised at the

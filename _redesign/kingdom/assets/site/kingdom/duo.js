@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, the studio's own two, as this kingdom builds things: a gatehouse that got up and walked, with somebody still on
 // watch on top of him, and a little keep on four legs. Botch stacks the letter blocks that come out of the works, one too many, every time.
 // Then he has his coffee, and Fetch brings the blocks back.

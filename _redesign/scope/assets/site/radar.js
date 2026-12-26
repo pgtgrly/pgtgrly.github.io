@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The day job is search, so this is a radar. His talks are out there, and the sweep finds them.
 import { TAU, rng, noise } from './kit/shape.js';
 import { line, ring, P } from './signal.js';

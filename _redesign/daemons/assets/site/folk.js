@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* Who lives down here. Cron daemons, each named after something that really goes wrong in a machine, and Fetch, who goes ahead of you.
    Every function takes a pose and gives back a figure of clay; clay.js photographs it. */
 import { LT } from './pal.js';

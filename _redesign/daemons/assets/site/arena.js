@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The clock room: a panel of pixels with a picture of the app being shown, the featured app's letters hanging beside it, and the
    damaged cron job. His fuse is his own weak spot. When he goes, the late letters fall into place. */
 import { apps } from './apps.js';

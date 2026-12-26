@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The few solid things in the room: letter tiles, a penguin and the studio's bomb.
 import * as T from '../kit/three.min.js';
 import { paint, at, join, ball, box, blob } from '../kit/geo.js';

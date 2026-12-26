@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Between two stops there is wall as well, and somebody ran along it: these are what one passes on the way.
 import { beast } from '../beasts/herd.js';
 

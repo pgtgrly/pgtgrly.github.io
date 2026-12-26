@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Your turn: two notes, one across and one up. Or your own line.
 import { TAU } from './kit/shape.js';
 import { P } from './signal.js';

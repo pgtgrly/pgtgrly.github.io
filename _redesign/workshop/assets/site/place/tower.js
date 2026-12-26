@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lighthouse that looks for things, and the hundreds of little islands it looks through.
 import { P } from '../art/paints.js';
 import { lantern, pane } from '../art/parts.js';

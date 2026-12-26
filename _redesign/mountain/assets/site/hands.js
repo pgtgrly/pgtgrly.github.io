@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the visitor's hands do: a breath that lifts the nearest cloth and bends the flute, a gust where they touch, and answers from
 // whoever is touched. Scrolling is never held back.
 import { apps } from './apps.js';

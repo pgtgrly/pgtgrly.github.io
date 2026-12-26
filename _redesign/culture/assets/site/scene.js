@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A light box in a lab. The name grows in the first dish, and the rest of the site is further along the bench.
 
 import { start } from './kit/world.js';

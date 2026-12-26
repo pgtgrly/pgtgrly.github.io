@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way into the last globe. You come closer until the glass is all there is; at that moment the room in it and the room you were in
 // are the same picture, so the camera can step from one to the other without anybody seeing it, and comes to rest where it all began.
 import { V } from '../kit/geo.js';

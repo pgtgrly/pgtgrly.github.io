@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A letter with a life of its own: a fat show-card letter that has found its hands and feet.
 import { ABC } from '../draw/alphabet.js';
 import { PAINT } from '../draw/ink.js';

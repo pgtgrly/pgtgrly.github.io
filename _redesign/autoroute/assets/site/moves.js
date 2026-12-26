@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What moves on the board: loose parts, the letters’ tiles, Botch and Fetch.
 import { state } from './state.js';
 import { SPEC } from './bench.js';

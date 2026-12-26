@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Paper boats on the river, one for every post on the page. The titles are the page's own words; each boat comes to float beside its title.
 import { SWELL, pigment } from './brush.js';
 import { clamp, dice } from './chance.js';

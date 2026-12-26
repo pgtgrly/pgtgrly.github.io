@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every star in every shell is worked out from its number: where it was thrown, how the air slows it, how it cools.
 // Nothing is stored, so the camera can hold its shutter open and draw the whole path a star took, not only where it is now.
 // the camera: where it stands, which way it looks, its lens (width, height, shift). uFlip is -1 when we draw the world upside down for the river

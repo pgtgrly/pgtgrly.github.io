@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera itself: what is out of focus melts into discs, lamps bloom, and the picture is developed like slide film.
 const WHERE = 'in vec2 at; out vec4 colour; uniform sampler2D t; uniform vec2 dot1;';
 // half the size. Keeps how blurred each spot has to be: minus in front of the focus, plus behind it

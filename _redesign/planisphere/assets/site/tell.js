@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the bar under the picture says: the place, the clock there, and what is up. Everything in it is worked out from the sky that is shown.
 import { rad, mod, NAMES } from './sky.js';
 import { turned, dot } from './turns.js';

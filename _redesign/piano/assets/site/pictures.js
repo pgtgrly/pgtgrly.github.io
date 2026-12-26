@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pictures cut into the paper. Each one is painted flat, 88 tracks wide and as tall as its box, then read off track by track as slots.
 import { rng } from './kit/shape.js';
 import { write } from './kit/strokes.js';

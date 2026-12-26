@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page while it is open: one frame after another, only as sharp as this machine can keep up with.
 import { $, S, r, root, cv, px, pin, warm, still, held } from './set.js';
 import { size, lay, stand, draw } from './layout.js';

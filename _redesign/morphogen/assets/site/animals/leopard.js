@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The leopard: lies along the wall, breathes, and turns its head to you.
 import * as T from '../kit/three.min.js';
 import { clamp, smooth, rng } from '../kit/shape.js';

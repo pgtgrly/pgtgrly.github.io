@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What colour everything in the puppet programme is, and how it takes the light: felt, wool, painted wood, paper.
 export const PAINT = `
 uniform sampler2D tG; // letters for the blocks, eight in a row

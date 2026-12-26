@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // For whoever takes pictures of the page: the ride set to one place, some time gone by, and one finished picture.
 
 // where `u` is on the way: a whole number is a stop, 1.5 is half way from the first to the second

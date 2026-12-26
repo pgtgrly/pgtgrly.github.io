@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's channel is one line. It comes out of the bomb as a fuse, runs along as the ground, stands up as the robot, comes down,
 // stands up as the dog, and ends in the tip of the tail, where the spark sits. Light it, and the spark eats the line all the way back.
 import { TAU, clamp, mix } from './kit/shape.js';

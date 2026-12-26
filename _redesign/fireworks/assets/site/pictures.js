@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pictures made of points, for stars to be aimed at. Each point is [across, up, which salt, a number of its own from 0 to 1].
 import { GLYPH } from './kit/strokes.js';
 import { rng, clamp, TAU } from './kit/shape.js';

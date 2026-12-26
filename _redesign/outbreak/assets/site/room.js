@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room around the machine, at night: a desk, a wall, a lamp, and the things somebody left there.
 import * as T from './kit/three.min.js';
 import { box, mesh, join, at } from './kit/geo.js';

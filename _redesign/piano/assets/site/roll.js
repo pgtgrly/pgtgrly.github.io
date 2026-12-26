@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sheet: where every hole is, track by track, and the table of them that the graphics card reads.
 import { $, $$, band, canvas, paper } from './page.js';
 import { cut, TISSUE, TRACKS } from './pictures.js';

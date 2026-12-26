@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stars: each one a thin strip, so that it can stretch into a trail, and each with a place in a picture that it can fly to.
 import { clamp, rng } from './kit/shape.js';
 import { mod, unit, STARS, milkyWay } from './sky.js';

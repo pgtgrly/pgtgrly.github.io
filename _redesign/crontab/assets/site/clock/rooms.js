@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Five rooms behind five doors, and the bell rope under each. What goes on inside is in jobs/.
 import * as T from '../kit/three.min.js';
 import { mix, smooth, clamp } from '../kit/shape.js';

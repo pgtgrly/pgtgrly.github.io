@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The card, with as little ceremony as possible: programs, pictures, places to draw into, one quad, many quads.
 export class Card {
   constructor(canvas) {

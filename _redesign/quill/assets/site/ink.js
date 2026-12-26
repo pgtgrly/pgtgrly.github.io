@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Colours of paper. A row of papers goes from one to the next in close shades, the way they lie in a shop.
 import { clamp } from './kit/shape.js';
 

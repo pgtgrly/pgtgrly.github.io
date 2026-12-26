@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name's letters as lines, one high, with y going down. Drawn thick they are round and heavy: they belong to this world only.
 import { TAU, mix } from './draw.js';
 

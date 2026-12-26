@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What lies at the stop with the studio's apps. One with something to spell is a bomb with its letters on it; when that goes off,
 // the same sheet comes back with the longer word. One with nothing to spell is a picture frame.
 // From one thing to the next the paper always does the same: it comes undone, turns over, is printed on the side nobody sees, and is folded again.

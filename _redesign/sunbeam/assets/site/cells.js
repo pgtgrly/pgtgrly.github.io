@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The skin of a leaf, close up: cells side by side, each with its green lenses. The works are in the lens in the middle.
 import { TAU, between, dice, disc, down, eyes, oval, thin } from './draw.js';
 

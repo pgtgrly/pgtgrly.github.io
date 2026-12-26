@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sheets' paint, on three big square pages that stay on the graphics card.
 // The first page keeps everything small, for whatever is far away, and the two characters. The other two hold, in full size,
 // what hangs in the two places that are nearest: when a place is left behind its page is painted over with the next one.

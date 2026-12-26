@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page with the words: scrolling, the roll that runs by itself, the studio, the places behind the paper.
 import { clamp, mix } from './kit/shape.js';
 import { $, paper, pinned, roll } from './page.js';

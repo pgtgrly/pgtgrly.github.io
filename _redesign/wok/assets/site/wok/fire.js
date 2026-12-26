@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fire behind the wok: hot gas moving in a flat sheet, worked out on the card. Fuel comes out of the ring, burns where it is hot enough,
 // and what burns lifts and curls. It is out of focus behind the food, so a small grid is enough.
 import * as T from '../kit/three.min.js';

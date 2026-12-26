@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Seven paper birds on wires. The red tab sends them round the sun.
 import * as T from './kit/three.min.js';
 import { D, put, sp, spring } from './pop.js';

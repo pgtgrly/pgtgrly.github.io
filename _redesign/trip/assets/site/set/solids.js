@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture on the right wall, and plain shapes that stand in for the furniture: for the light, and for finding what someone points at.
 import { sheet } from '../kit/geo.js';
 import { HW, ZB, WIN } from '../light.js';

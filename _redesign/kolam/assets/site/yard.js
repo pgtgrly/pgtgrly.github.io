@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who sets out what: each place on the way has its own file, and is laid out in this order.
 import { fresh, placed } from './floor/flowers.js';
 import { live } from './live.js';

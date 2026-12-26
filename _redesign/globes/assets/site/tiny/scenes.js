@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Miniatures that come from the page's own words: an app, a talk, a post. Nothing here knows which ones there are.
 import * as T from '../kit/three.min.js';
 import { FLOOR } from './parts.js';

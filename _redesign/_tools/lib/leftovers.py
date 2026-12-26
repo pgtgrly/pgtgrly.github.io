@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Are any of Pranav's words typed into a world? Compares the words in content/ with a site where every one of them was changed."""
 import html
 import os

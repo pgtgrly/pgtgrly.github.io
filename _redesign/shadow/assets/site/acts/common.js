@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What more than one act needs: going home gently, sparks, scenery that drifts past, a bird.
 import { TAU, rng } from '../kit/shape.js';
 

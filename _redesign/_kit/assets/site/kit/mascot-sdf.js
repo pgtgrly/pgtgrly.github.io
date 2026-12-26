@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch for scenes that feel their way along each ray instead of using triangles.
 // Paste `CREW` into a shader (it works in both versions of the shading language), then:
 //

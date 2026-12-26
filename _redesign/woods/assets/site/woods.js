@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A morning in one wood. You sit in one place and turn your head; scrolling is time passing. light.js takes the photographs,
 // mind.js decides how they are seen, and this file keeps the day: where you look, what moves, what answers a hand.
 import { clamp, smooth } from './kit/shape.js';

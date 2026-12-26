@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Drawing a piece, before any paint: which colour goes where, which lines go on top, and the path the can takes to get there.
 // Everything is in wall units (one unit is one CSS pixel of the window), y down.
 import { rng, mix, TAU } from './gl.js';

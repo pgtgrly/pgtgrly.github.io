@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The white room: paper lit from the upper left, one lamp with a shadow, a camera and a lens.
 import * as T from './kit/three.min.js';
 import { mix, clamp, smooth as ease } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From the exposed film to the screen: light that spread in the film, the print's colours, grain, a little dirt.
 import * as T from '../kit/three.min.js';
 import { pass, target } from './skin.js';

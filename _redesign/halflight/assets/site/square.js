@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The square itself: a long wall with a name in it, a workshop, a café, a news stand, trees and lamps.
 import { M } from './gl.js';
 import { MAT } from './make.js';

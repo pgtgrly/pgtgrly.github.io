@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third island: the harbour the talks sailed to, ships nose to tail along one long quay.
 import { smooth, noise } from '../kit/shape.js';
 import { groundAt, stamp, lamp } from './engine.js';

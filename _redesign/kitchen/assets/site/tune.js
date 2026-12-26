@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two guitars chopping and a clarinet with its sleeves rolled up. Lunch will be ready at the end of the tune.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

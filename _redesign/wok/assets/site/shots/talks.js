@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The talks: one bowl for each of the newest three. The chopsticks lift the noodles of the one that is being read about.
 import * as T from '../kit/three.min.js';
 import { mix, rng, smooth } from '../kit/shape.js';

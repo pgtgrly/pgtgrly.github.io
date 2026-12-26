@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way the camera goes: standing in front of each page, swinging past the wall's side from one to the next, in through the hole to the
 // works, and round the end of the wall back out again.
 import { along, look, pose } from '../eye.js';

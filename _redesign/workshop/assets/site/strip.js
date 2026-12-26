@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The strip over a post: a rope bridge in the night, and the two of them crossing it as far as you have read.
 import { botch } from './crew/botch.js';
 import { fetch } from './crew/fetch.js';

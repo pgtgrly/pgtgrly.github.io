@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light of the words on its way: every photon from where one word put it to where the next one wants it, caught in a net and
 // drawn where the net is squeezed. A second, coarser net is the sun on the pool.
 import { clamp, mix, smooth } from './kit/shape.js';

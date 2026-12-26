@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A few strokes the whole town is drawn with: shadows, beams, boxes.
 import { box } from './pen.js';
 

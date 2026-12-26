@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Weaving the same rows a second time. What was there stays until the runner has passed with the thread, strip by strip, one way and then the other.
 import { I } from './draft.js';
 

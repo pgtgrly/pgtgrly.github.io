@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pictures of the things on the card. They are baked a few at a time, so the page never stops.
 import { Bench, CELL, SIDE } from './bench.js';
 

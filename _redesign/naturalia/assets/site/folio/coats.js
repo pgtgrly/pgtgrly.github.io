@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a shell wears for an app: the lines every shell draws by itself, and the app's own mark among them, again and again, bigger with every turn.
 import { draw } from '../marks.js';
 import { coat } from './shell.js';

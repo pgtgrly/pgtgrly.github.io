@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same shapes with fewer triangles: blocks without the sides nobody sees, pipes with fewer edges, and the ground without what lies under water.
 import * as T from './kit/three.min.js';
 import { box as whole, geo } from './kit/geo.js';

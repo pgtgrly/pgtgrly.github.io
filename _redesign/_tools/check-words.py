@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Change every line in content/, add a post and a talk, build the site again, and list any design that still says something old.
 
     _redesign/_tools/check-words.py <assembled folder> [Gemfile]

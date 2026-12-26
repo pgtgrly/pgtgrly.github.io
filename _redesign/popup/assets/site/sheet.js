@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sheet in the typewriter: what has been typed, and the carriage that moves with it.
 import { drawn } from './kit/geo.js';
 import { ink, write } from './kit/strokes.js';

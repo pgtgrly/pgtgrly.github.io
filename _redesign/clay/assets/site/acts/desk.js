@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The writing: Botch types, Fetch reads along. What comes out of the machine is the newest post's own title, a letter for every
 // key (on a page of the blog, the title of that page), and the list of posts lies on the paper as real words (see sheets, and page.js).
 import * as T from '../kit/three.min.js';

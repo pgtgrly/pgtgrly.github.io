@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Talks: up to three hang side by side under their pictures; more than that make a list with one picture.
 import { clamp } from '../kit/shape.js';
 import { C } from '../wall/paint.js';

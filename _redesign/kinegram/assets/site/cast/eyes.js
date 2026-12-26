@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Three pairs of eyes for a face that is a screen: open, shut, and happy (^ ^). They sit side by side on z = 0; a disc shows one pair at a time.
 import * as T from '../kit/three.min.js';
 import { at, join, paint } from '../kit/geo.js';

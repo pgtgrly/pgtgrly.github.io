@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pictures the wood is made of: grown by a worker, then lit and developed a little at a time.
 import { clamp, mix, smooth, rng, noise, TAU } from './kit/shape.js';
 import { frame } from './see.js';

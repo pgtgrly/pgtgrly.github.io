@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The start: paper for the page, then the comic if this browser can draw it. Without it the same words stand on a page printed flat.
 import { loaded } from './faces.js';
 import { paper } from './paper.js';

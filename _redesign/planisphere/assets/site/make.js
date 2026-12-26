@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Solid things out of triangles: lofts, pipes, boxes, boulders, trees, palms and people.
 // x is to the right, y is ahead, z is up, all in metres, and the eye is at 0, 0, 0.
 export const TAU = Math.PI * 2,

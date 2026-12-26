@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The mirror. There is only one column of lamps; a mirror swings it across the dark, and the eye keeps what it saw for a moment. Slow the mirror down and the picture thins out, every second column at a time, until a single line is left that wipes across with the world trailing behind it. Then that stops too.
 // Nothing here may flicker: columns go out and come back gently, and a line needs ACROSS seconds to pass from one place to where the next one began.
 import { LINES, LEVELS } from './tube.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The nave: a floor running away, racks for piers with ribs growing out of the top, tall windows full of morning.
 import * as T from './kit/three.min.js';
 import { at, box, turn, join, mesh, pipe, paint, sheet, drawn } from './kit/geo.js';

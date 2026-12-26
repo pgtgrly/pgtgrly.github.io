@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fifth level: under the sea, where a bottle with a letter in it drifts for every post on the page.
 import { Px, ramp, hex, rng, clamp, mix, sprite } from '../px/px.js';
 import { rows, stops } from '../px/sky.js';

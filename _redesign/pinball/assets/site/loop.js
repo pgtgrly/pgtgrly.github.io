@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the pictures follow one another. The loop rests while the page is hidden, and draws fewer dots on a slow machine.
 const SHARP = [2, 1.6, 1.3, 1.05, 0.85, 0.7]; // dots to a point of the page, from the best picture to the quickest
 const MOST = 4.4e6; // dots in a picture at the most

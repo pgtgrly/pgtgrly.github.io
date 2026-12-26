@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Rain, storm and snow. Rain comes in wherever a pane is missing, and makes a puddle under the hole.
 import { $$ } from '../page.js';
 import { w } from '../world.js';

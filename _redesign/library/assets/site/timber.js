@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the building is made of: walnut, brass, and bays of shelves.
 import * as T from './kit/three.min.js';
 import { V, at, join, paint, box, ball, can, turn, pipe, geo } from './kit/geo.js';

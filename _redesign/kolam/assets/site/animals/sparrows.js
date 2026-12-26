@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Sparrows. They come down beside a line, eat along it, and go up when a hand or a bicycle comes near.
 import { rng, paint, T, at, ball, pipe, V, geo, painted, join, TAU } from '../floor/things.js';
 import { scene, phone, time } from '../stage.js';

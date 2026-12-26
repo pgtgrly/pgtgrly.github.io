@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, the robot dog, in small separate pieces: head, body, tail and legs. A step is honest: only whole pixels move.
 import { kite } from './things.js';
 import { Px, sprite, hex } from './px.js';

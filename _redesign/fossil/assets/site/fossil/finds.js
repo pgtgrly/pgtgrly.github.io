@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What lies in the ground at each stop.
 import { rng, clamp, mix } from '../kit/shape.js';
 import { spotOf, put, clear, hole, tie, page, quiet } from './plan.js';

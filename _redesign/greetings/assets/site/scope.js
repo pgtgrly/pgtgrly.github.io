@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The coin telescope on the lookout. It takes no coins. Drag, or use the arrow keys; Escape lets go.
 // Each ticket it prints names something in the town. Hold that in the middle for a moment and the ticket is stamped.
 import { V } from './kit/geo.js';

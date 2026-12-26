@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The chameleon, facing left, on a branch.
 import { clamp, mix, smooth, noise } from '../kit/shape.js';
 import { smin, smax, len, egg, bone, lin, lay } from '../sdf.js';

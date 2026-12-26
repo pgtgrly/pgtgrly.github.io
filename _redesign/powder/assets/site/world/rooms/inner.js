@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The top of an inner page: one small chamber of the same rock, with a meadow, a heap that sand runs on to, and lava.
 import { mix } from '../../kit/shape.js';
 import { M } from '../../look/stuff.js';

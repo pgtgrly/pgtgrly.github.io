@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the visitor is, as one number: 0 is the first stop, 1 the second, and 0.5 halfway on the way there.
 // A stop holds while its sheet stands still; the way is the stretch in between.
 export function stops() {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painter's hand. Every mark in the painting is made here, as triangles for panel.js to show:
 //   flat    an area of one pigment            dots    a band of dry dots that thins out to one side
 //   ink     a line that swells and tapers     gold    the same line in gold

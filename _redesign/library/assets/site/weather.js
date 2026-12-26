@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Rain, lightning, lamps, the lantern, the ladders and the door that is a bookcase.
 import { state } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';

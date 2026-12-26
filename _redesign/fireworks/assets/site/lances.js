@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Frames hung with small tubes of fire: the name, the studio’s sign, the masts that hold them up.
 import { GLYPH } from './kit/strokes.js';
 import { rng, clamp } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Falling liquid. Each thread is a line of small weights joined by thick liquid: gravity stretches it, stickiness holds it back,
 // surface tension pulls the ends into drops. When a thread gets too thin it snaps, and the end becomes a drop.
 import { clamp, mix, smooth, rng } from './kit/shape.js';

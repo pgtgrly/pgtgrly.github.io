@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Held up to a lamp: a big moth in the paper, small ones round it, and a vine that opens at night.
 import { M4, mix } from './gl.js';
 import * as F from './vine.js';

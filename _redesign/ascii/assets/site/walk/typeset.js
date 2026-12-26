@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Gives every wall in view its lines, set to the width it has right now; and keeps the newest post being typed.
 import { clamp } from '../kit/shape.js';
 import { PAGE } from '../letters/kinds.js';

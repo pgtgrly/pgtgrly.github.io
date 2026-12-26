@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way over the water: boards laid in a zigzag, so that you look at the flowers and not at your feet, and stepping stones up to them.
 import { at, box, can, join, mesh } from '../kit/geo.js';
 import { stuff } from '../kit/look.js';

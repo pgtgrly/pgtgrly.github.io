@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A sheet of pixels that are not colours yet. Each one keeps its paint, how light it is (0 to 7), and which way it faces.
 import { P } from './paints.js';
 

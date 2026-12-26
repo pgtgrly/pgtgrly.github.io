@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the land wakes. A map of the valley, seen from above, holds for every place: how much ink has reached it, how much colour has come out, how alive it is, how wet it still is.
 // Ink creeps from place to place, quickly along ditches and the stream, slowly and in fingers through dry earth, and stops when it is used up. Colour follows the ink; life follows the colour.
 import { HEAD } from './gpu.js';

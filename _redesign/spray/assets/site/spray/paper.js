@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The paper things: posters for the studio's apps, the card the bomb is cut out of, blank stickers for the links.
 import { TAU, mix } from './gl.js';
 import { MARK } from './mark.js';

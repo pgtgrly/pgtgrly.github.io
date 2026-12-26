@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The far end of everything: galaxies on threads, one small rock, and a dog who is still waiting for the ball.
 import {
   TAU,

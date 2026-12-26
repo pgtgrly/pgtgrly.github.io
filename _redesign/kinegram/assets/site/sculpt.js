@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sculptor: every pose of every figure is its own solid piece of plaster, a little further on than the one before.
 // Runs in a worker (see sculptor.js), so the page never waits for it.
 import { duck, penguin } from './figures/birds.js';

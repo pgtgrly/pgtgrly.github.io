@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Living things. Bodies are tapered limbs that bend at the joints; birds and fish move their own skins.
 import * as T from './three.min.js';
 import { clamp, mix, smooth, rng, TAU } from './shape.js';

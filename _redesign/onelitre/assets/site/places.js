@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands where on the wall. Each stop is its own stretch of plaster, and says what it would like to hold.
 import { botch, fetch } from './crew.js';
 import { mix, rng } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The penguin who belongs to the letters: snow, blue sand and an orange beak. He is only here while they are.
 import { M } from '../look/stuff.js';
 

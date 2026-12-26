@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything in the hall that is not a domino, a wall or the floor: the furniture, the balloons, the big stones, and the two who set it all up.
 // A thing is a list of triangles from a Pen, and one matrix that says where it is.
 import { gl, Program, buffer, layout, place, halls } from './gpu.js';

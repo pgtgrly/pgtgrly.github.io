@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in. Without WebGL 2, or if anything goes wrong, that plain page is what stays.
 const root = document.documentElement,
   plain = () => {

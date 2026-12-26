@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot, who fires the shells: a big square head that is mostly a dark screen, round ears, a bent aerial, a mug, and a burning stick to light the fuses with.
 import { TAU } from './kit/shape.js';
 import { BURN, elbow, eye, joint, loop, on } from './puppet.js';

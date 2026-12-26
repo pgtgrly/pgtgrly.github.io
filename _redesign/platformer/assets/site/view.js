@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera hangs over the desk and leans back a little. Every part of the level has its own frame.
 import * as T from './kit/three.min.js';
 import { clamp, mix } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters laid in grains: the box of a word gives its size, and each letter has a stuff of its own.
 import { ink, write } from '../kit/strokes.js';
 import { M } from '../look/stuff.js';

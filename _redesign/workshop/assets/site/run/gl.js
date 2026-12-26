@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture is made small, one shader pass for each depth, then laid together at the screen's own size.
 // A pixel's lamp light only ever moves it along its paint's eight steps, in clean flat pools. Only the glow round the moon has a grain.
 import { chart, NAMES, P, STEPS } from '../art/paints.js';

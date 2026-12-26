@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is painted on card for the sets: skies, backdrops for the hall, signs. Poster paint, with the brush showing.
 import * as T from '../kit/three.min.js';
 import { rng } from '../kit/shape.js';

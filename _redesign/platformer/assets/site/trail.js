@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way Botch has just come, so that Fetch can come the same way: every leap, every ladder, a few steps later.
 import { hero } from './stage.js';
 const { hypot, max } = Math;

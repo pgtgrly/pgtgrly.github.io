@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands on the table. Each glass is worked out once, ray by ray, and kept as pictures: how it bends what is behind it, its shadow,
 // and the light it throws. Again only when it turns, cracks, or the window changes.
 import { clamp, mix } from './kit/shape.js';

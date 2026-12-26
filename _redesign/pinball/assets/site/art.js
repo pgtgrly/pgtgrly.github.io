@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The paint on the wood. Printed as it was then: a few flat inks through a screen, one after the other, black last.
 // Pale details go over the black. Each ink is one channel of a picture, so the shader can keep its edges sharp however near you come.
 import {

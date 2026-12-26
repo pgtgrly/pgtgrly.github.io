@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, the gardener: flowerpots. His head is a wide pot on its side, his face the black glaze inside it, and something grows out of the top all year.
 import * as T from '../kit/three.min.js';
 import { TAU, mix, rng } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the camera is: at a stop, on the road behind the ball, or where a player stands.
 import { camera } from './view.js';
 import { mix, smooth } from './sums.js';

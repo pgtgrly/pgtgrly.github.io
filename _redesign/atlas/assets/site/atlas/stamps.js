@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small engravings for the sea and the ice: a compass, a ship, a whale, a lighthouse and the studio's two. Ink on white; the white disappears when it is printed.
 import { TAU } from '../kit/shape.js';
 import { ink, write } from '../kit/strokes.js';

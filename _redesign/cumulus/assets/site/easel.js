@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Clouds without a graphics card. Puffs become a small picture of heights, which then gets domes, a soft edge and light from one side: one layer at a time, the furthest first.
 import { dice } from './cloud/puffs.js';
 

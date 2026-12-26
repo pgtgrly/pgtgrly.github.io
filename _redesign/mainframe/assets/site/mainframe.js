@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Starts the city, films it, and keeps it at a speed the machine can manage.
 import { clamp, smooth } from './kit/shape.js';
 import { gpu } from './gpu.js';

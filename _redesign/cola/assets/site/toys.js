@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 import { HEAD, ROOM } from './optics.js';
 import { CREW } from './kit/mascot-sdf.js';
 // Three small solid things, found by feeling along each ray: Botch, Fetch, and the studio's mark as a boiled sweet.

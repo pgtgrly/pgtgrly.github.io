@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the trucks are made of: enamel over wood, chrome, rubber, and lamps that light up.
 import * as T from '../kit/three.min.js';
 import { painted } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What isn’t rooted: where a finger points, what is lifted and dropped, the letters’ caps, spores and dust.
 import { state } from './state.js';
 import { rng } from './kit/shape.js';

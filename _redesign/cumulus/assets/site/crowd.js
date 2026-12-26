@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puffs that belong together and can be told to be something else: they let go, drift down the wind, and settle where they are wanted.
 import { NUMBERS } from './vapour.js';
 import { dice } from './cloud/puffs.js';

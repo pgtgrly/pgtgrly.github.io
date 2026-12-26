@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog's pages: a strip of night across the top. The list of posts is the train itself, seen from the far bank, one lit window for each post.
 // A post is a stretch of the same line, seen from a seat. A page that isn't there is a halt where nothing stops.
 import { draw as puppet } from './kit/mascot-flat.js';

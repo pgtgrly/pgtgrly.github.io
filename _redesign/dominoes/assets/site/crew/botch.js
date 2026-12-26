@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, the robot, as somebody who sets up dominoes would build him: every part is two plates of plastic pressed together, and his face is a pair of pips.
 import { Puppet } from './puppet.js';
 import { D, H, W } from '../topple.js';

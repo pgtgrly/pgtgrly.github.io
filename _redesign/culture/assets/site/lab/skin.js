@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Light. A lamp under the bench shines up through everything, and one tall window throws its shape on whatever is wet.
 import * as T from '../kit/three.min.js';
 import { GLSL } from '../kit/look.js';

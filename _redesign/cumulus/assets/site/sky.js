@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The table of the sky for each hour: the first one worked out from the air (air.js), the later ones painted the same way round.
 import { air, WIDE, TALL } from './air.js';
 import { mix, smooth } from './flight.js';

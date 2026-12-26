@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb on the table.
 import { V, paint } from '../kit/geo.js';
 import { bomb } from '../kit/studio.js';

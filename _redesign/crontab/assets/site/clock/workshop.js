@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The workshop the clock stands in: the camera, the lamps, and what the brass has to reflect by day and by night.
 import { Look } from '../kit/look.js';
 import { canvas, still, pinned, phone } from './page.js';

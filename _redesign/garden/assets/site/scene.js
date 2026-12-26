@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A garden of raked sand and the two who look after it. Scrolling walks down it from spring to the next spring; the last stop is a seat on the boards.
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';

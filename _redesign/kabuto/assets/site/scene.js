@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One long dark room, walked from end to end with a single flame: the name laced in silk, the masks, the helmets, the workshop, the suit.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';

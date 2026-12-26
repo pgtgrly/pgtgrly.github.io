@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A tidal flat and one day on it. Scrolling walks you along the shore from a storm to the next sunrise.
 import { gl, open, soft, clamp, mix, smooth, rng, picture, Sheet, cover, TAU } from './wild/gl.js';
 import { Shore } from './wild/shore.js';

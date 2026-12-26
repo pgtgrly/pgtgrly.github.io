@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way from one place to the next: one camera that only ever moves in, out or along, and never cuts.
 //   0  out of the Sun          1  down to the Earth, into a leaf, into a cell
 //   2  out of the leaf, under the ground, and in at a window       3  out of the window, and out of everything

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The strip at the top of the blog, a post and the page that is not there. It rests when it is out of sight.
 import { World, STEP } from './world.js';
 const c = document.querySelector('canvas.pour'),

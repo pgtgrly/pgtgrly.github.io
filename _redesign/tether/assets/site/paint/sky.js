@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sky and the sea of cloud behind everything at each hour, and the far-off pieces of the workshop that are the other stops.
 import { dice, mix, ramp, thin, shape, stroke, disc, shaky } from './guide.js';
 

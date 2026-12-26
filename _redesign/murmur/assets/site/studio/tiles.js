@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of the game on its tiles. The first word stands on the jetty; the late letters hang under a few birds who are on their way
 // and never quite arrive, until the bang makes them let go.
 import { font, body } from '../faces.js';

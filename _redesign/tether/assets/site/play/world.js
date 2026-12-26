@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The world being played: the pair, what is lying about, what is broken, what can be dug up, pushed or ridden, and a kind way back after a fall.
 import { Shapes, Moving } from './shapes.js';
 import { Pair } from './pair.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hours: what colour the light is, and where it comes from.
 import { clamp, mix } from '../kit/shape.js';
 import { still } from '../page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The colours the stones come in, and how a drawing becomes a field of them.
 /* The colours that dominoes come in */
 export const INK = {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What people built here: the mill with its wheel, the bridge, and what other buildings are made of.
 import { dice, mix } from './chance.js';
 import { BODY, BROAD, GROWS, HUSH, LINE, SWELL, TAPER, pigment } from './brush.js';

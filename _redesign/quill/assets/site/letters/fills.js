@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Eight ways to pack a letter with coils. Each looks where there is still room, puts its own pattern there, and what is left over is filled with rounds.
 import { TAU, clamp } from '../kit/shape.js';
 

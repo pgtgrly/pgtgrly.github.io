@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What they carry, and what is painted on things: the guide's stick and sign, the ceiling.
 import { gl } from './gl.js';
 import { Mason, M } from './mason.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where it sleeps: the sky, the meadow, a house for scale, and the small things that live on it.
 import { Program, WHOLE, rng, mix, clamp, smooth, frame } from './gl.js';
 import { smin, smax, egg, bone, ball, fbm, noise } from '../kit/shape.js';

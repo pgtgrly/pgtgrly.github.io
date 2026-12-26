@@ -1,4 +1,5 @@
 ---
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 name: "Magnet Mob"
 line: "Grow an army through the number gates, then bend the battle with a magnet."
 date: 2026-11-20

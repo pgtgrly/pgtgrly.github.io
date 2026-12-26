@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The things on the threads: which fifty there are, how many of each, and what colours they were dipped in.
 import { rng } from './kit/shape.js';
 import { V, finely, join } from './things/cut.js';

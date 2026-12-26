@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // By hand: a tap on a pane, a figure, a candle or a slab; a drag that moves the sun.
 import { clamp } from './kit/shape.js';
 import { canvas, known } from './page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Hands work to a sculptor in the background, and does it here when the browser has no workers.
 export function sculptor() {
   let worker = null,

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Land you could stand on, from any shape: a grassy cap that hangs over striped earth, lit from the upper left.
 import { Px, ramp, rng, clamp } from './px.js';
 

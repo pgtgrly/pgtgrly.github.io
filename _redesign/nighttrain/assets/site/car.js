@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dining car itself: its walls and windows, the ceiling, the floor and the lamps on the wall.
 import * as T from './kit/three.min.js';
 import { at, box, can, join, pipe, sheet, V } from './kit/geo.js';

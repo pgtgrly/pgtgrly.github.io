@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the runner is up to: where he is on his route, the hop from here to there, the way into the next part.
 import { L, Z, hero, G } from './stage.js';
 const { abs, max, hypot } = Math;

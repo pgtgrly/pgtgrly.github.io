@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The map: islands made from a few round shapes, seen from above at a slant. Ground that stands higher has a cliff on its south side.
 import { Px, ramp, hex, rng, clamp } from './px.js';
 import { GRASS, EARTH, CREAM, SNOW, letter } from './land.js';

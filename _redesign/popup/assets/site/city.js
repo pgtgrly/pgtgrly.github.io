@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end: a city at night, in layers. The tab switches the lamp off, and the ink was the kind that glows.
 import { Pop } from './pop.js';
 import { rng, mix, smooth } from './kit/shape.js';

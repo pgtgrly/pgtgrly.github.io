@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the lamp ought to be: with the pointer or the finger, beside whatever the words point at, or at rest; never in front of
 // the words.
 import * as T from './kit/three.min.js';

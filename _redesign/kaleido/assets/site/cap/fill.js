@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What goes in: how many of each, how big, how heavy. A phone gets fewer.
 import { rng } from '../tools.js';
 import { NAME } from './letters.js';

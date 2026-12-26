@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The climb: one long valley of hanging cloth, from a thread of light in the dark up to the top, and round again.
 import { FRAGMENT, LAMPS, TEXELS } from './cloth.js';
 import { Climb, eyeAt, LENS, LINE, Stops } from './climb.js';

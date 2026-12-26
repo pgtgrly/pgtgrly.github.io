@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The colours of the chambers, and what the big letters are made of.
 import { M } from '../look/stuff.js';
 

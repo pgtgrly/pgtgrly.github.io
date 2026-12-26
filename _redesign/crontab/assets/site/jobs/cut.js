@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cuts an app's picture out of sheet metal. The outline in the data may cross or touch itself, so it is painted first and
 // its edge is followed afterwards: whatever is painted comes out as clean pieces, with their holes.
 import * as T from '../kit/three.min.js';

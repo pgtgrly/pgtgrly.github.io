@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters as places: boards, turf, roots, windows with a light in them, and what somebody has left lying about on top.
 import { dice, mix, thin, path, shape, stroke, disc, shaky, sides } from './guide.js';
 

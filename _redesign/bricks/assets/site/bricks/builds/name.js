@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: a sign with a band of running lights, tall enough to need a scaffold. Botch stands at the back of it with his coffee.
 import { rng } from '../../kit/shape.js';
 import {

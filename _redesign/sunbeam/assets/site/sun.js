@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first place: the middle of the Sun. The name is the hottest thing in it, and everything else is lit by the name.
 import { TAU, between, clamp, dice, disc, line, mix, thin } from './draw.js';
 import { write } from './letters.js';

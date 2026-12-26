@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A plant for a post, grown by rule from its title and its date: the same words always give the same plant, and number sixty has one too.
 import { blend } from './dyes.js';
 import { curve, Form } from './form.js';

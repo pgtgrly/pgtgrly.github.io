@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is printed on each model, so that it makes sense once the paper is folded. Everything is drawn here, and the letters come with the words of the page.
 import { font } from './faces.js';
 import { draw as picture } from './marks.js';

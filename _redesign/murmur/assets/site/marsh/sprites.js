@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small painted canvases that stand in the marsh: the jetty, the two on it, the letters. Each can also be seen upside down in the water.
 import { bind, load, texture } from '../gl.js';
 

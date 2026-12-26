@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the little world is made of: a dozen plain shapes, put together into houses, trees, boats and beasts.
 import { TAU, rng, clamp } from './tube.js';
 import { BOX, CYL, CONE, BALL, ROOF, RING, CUT, LEAF, SHAPES } from './glass.js';

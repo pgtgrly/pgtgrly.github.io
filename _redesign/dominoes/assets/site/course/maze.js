@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The search: paths of stones with many ways round. The wave tries all of them at once, and the way that gets there lies down in another colour.
 import { PITCH } from '../topple.js';
 import { rng } from '../kit/shape.js';

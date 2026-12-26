@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture palace. Every app has a title card of its own and a few seconds of cartoon in which its picture is the star. To
 // change the programme the iris closes on the star's nose, and opens on the next one.
 import { apps } from '../apps.js';

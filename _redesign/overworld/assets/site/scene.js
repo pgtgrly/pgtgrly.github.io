@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: which place the visitor is at, what is drawn, and what their hands do.
 import { Px, hex, clamp, smooth, mix } from './px/px.js';
 import * as name from './levels/name.js';

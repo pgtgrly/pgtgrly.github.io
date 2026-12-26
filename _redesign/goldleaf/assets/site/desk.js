@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the sheet is made with: the press, the colours, the ground and the size of it.
 import { press, QUAD, SKIN, LIGHT } from './press.js';
 import { SOLID_V, SOLID_F, SPR_V, SPR_F, LAND_F, RULE_F } from './plates.js';

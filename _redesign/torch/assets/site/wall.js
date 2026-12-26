@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two canvases in metres: what is cut into a wall, and what is painted on it. carve.js turns them into stone; the blog's pages show the paint as it is.
 import { SIGNS } from './signs.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera: what is out of focus is spread over a disc, what is too bright bleeds a little, and then it is film. Behind words the picture is a little darker, so that they can be read.
 import { HEAD } from '../gpu.js';
 

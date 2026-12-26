@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Three rakes: the wide one that comes down the garden first, yours, and the gardener's.
 import * as T from '../kit/three.min.js';
 import { mix } from '../kit/shape.js';

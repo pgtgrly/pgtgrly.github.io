@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the cloth looks. One picture, worked out for each dot of the screen: a line of sight goes through the hanging sheets one after
 // another, nearest first. At each it finds the crest, the folds, the dye, and what light still reaches the back of the cloth past
 // every sheet behind it. When little light is left to find, it stops.

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The crew. Small turned wooden people with elbows, knees, opinions and a job each. A job only says where the hands, feet, hips and eyes want to be; springs carry the weight there.
 import * as T from './kit/three.min.js';
 import { V, at, ball, can, turn, pipe, bend } from './kit/geo.js';

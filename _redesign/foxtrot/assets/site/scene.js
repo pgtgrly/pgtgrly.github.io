@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The film: one table, one street, seven scenes, and a beat that everybody keeps. The scroll bar turns the table. Drawings are
 // made on twos, twelve a second, and on ones while the street goes by.
 import { Stage, GLASS, DRAWN } from './film/stage.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // If this browser can't do it, the page stays what it looks like: a plain, well set web page.
 const root = document.documentElement,
   plain = () => root.classList.remove('js', 'live');

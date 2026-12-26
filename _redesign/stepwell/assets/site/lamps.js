@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lamps and dusty light in the gallery.
 import * as T from './kit/three.min.js';
 import { turn, Many } from './kit/geo.js';

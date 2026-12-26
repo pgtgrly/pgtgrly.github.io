@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From a place on the glass to a place in the world.
 import { state } from './state.js';
 import { PLACE, bend } from './city.js';

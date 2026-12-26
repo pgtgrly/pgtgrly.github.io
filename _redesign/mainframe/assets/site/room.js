@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the city really is: inside an old monitor on a desk at home. The visit begins there at two in the morning, and ends there when the sun comes up through the blinds.
 // Fetch has gone to sleep beside the keyboard, Botch sits on the monitor, and the ways to get in touch are on sticky notes round the screen.
 import { rng, smooth } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The patterns the line makes on its way: a carpet with calm places in it, a round one, a small star. Each is one closed line.
 import * as K from './knot.js';
 const { rng } = K;

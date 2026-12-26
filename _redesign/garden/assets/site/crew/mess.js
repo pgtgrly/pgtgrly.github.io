@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What has been scratched into the sand and still has to be put right: trails of places, the oldest first.
 const STEP = 0.28; // how far apart two places of a trail are
 

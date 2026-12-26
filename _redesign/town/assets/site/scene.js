@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A town on a table, photographed with a tilted lens. The page is the map: scrolling flies between districts, dragging moves the map.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';

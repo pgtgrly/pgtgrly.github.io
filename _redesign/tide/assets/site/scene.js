@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One valley in every year at once. The page is a tide of time: scrolling brings the next age in, and a tap drops a stone into it.
 
 import { start } from './kit/world.js';

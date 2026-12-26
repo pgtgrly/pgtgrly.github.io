@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: two words of real cloud, one far off and one near, walked through ray by ray. Everything else in this sky is made of sheets (sheets.js).
 import { EDGE, LIT, VIEW } from './shape.js';
 

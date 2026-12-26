@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first room: the name cut into the wall, the same name in the old signs, and in the corner a coffin with no face.
 import * as T from './kit/three.min.js';
 import { sheet } from './carve.js';

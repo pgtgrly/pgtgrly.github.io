@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room and everybody in it as triangles on a graphics card, for the ages from 2000 to the 2010s. Each age says how finely the shapes are cut and brings its
 // own shader for what it does with light; the shapes, and where they are, come from here.
 //

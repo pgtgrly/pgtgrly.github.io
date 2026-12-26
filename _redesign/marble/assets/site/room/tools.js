@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Putting things in the room: a mesh, a solid for loose marbles to bounce off, a rod from one place to another.
 import { V, can, mesh } from '../kit/geo.js';
 

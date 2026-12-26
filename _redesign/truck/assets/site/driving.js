@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How it drives. You follow a truck at a steady gap, pull out, go past it, and in its dust the next one is waiting.
 // Distances are metres along the road: w.S is where you are, w.lead where the truck in front is, w.x how far you are to the right.
 import { clamp, mix, rng, smooth as ease } from './kit/shape.js';

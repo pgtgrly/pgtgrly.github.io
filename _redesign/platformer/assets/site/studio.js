@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third part: the studio. A dark card with its badge, a phone with one of its games on it, and a notepad that says what it is.
 import * as T from './kit/three.min.js';
 import { GREY } from './pen.js';

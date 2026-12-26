@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pictures that the shaders read: the name as distances to its strokes, noise, the small print of the label, the scratches in the calm, and the walls.
 import { HEAD } from './gpu.js';
 import { pieces } from './letters.js';

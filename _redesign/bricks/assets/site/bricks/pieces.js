@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pieces: every shape and colour there is in the box, and the ways to put them together.
 import { rng } from '../kit/shape.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the world is made of, for bodies and for the lead: solid polygons, planks you can jump up through, and pegs only the lead catches on.
 const GRID = 2; // size of a cell in the lookup, in the world's own units (Botch is about one unit tall)
 const ROW = 4096; // and how many cells there may be one above the other

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a solid thing can be made of. On its own, because the planting runs in a worker, where there is no page to read words from.
 export const SOLID = {
   ground: 0,

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // White water: foam curls in the same line as the clouds, wherever a fall runs against rock.
 import { rng } from '../kit/shape.js';
 import { P, mix } from '../paint/pigments.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lettering you could knock on: words, letter tiles, and the picture of an app, all with a front in two tints and a third down the sides.
 import * as T from '../kit/three.min.js';
 import { box, V } from '../kit/geo.js';

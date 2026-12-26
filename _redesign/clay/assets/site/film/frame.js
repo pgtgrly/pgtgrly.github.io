@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A phone's window is only as tall as its browser lets it be. Every shot is composed for a window of 390 by 844, and says between
 // which heights everything that matters stands. Here that picture is moved, and made smaller if need be, until it fits above the words.
 const WIDE = 390,

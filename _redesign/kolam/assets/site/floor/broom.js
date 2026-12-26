@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Washing the floor, with a broom of coconut sticks and a bucket of water.
 import { rng, TAU, paint, pipe, V, at, T, mesh, join, painted } from './things.js';
 import { scene, F, view, every, flour, time, air } from '../stage.js';

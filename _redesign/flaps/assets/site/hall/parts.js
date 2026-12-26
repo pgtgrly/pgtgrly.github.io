@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Ironwork out of triangles: boxes, tubes and gears, each corner with its place, which way it faces, its stuff and what it turns about.
 const TAU = Math.PI * 2;
 const STILL = [0, 0, 0];

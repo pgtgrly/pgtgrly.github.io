@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other pages: the city from a long way off, in one drawing. Reading sends light down the line; at the end of a page the star has had enough to wake.
 import './faces.js';
 const c = document.querySelector('.city'),

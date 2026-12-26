@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the sun can see. One wide picture for the whole valley, and one close one for each view.
 import * as T from './kit/three.min.js';
 import { SUN, air } from './paint.js';

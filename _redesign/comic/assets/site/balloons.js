@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Balloons, captions and signs: the words are the page's own, and this puts paper behind them, with a tail to whoever is speaking.
 import { clamp } from './kit/shape.js';
 import { onPage } from './hand.js';

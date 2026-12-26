@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the two of them get up to, round and round: the dog sees the spark on the tail and goes after it, which sets the line humming;
 // the robot notices, lifts a fist and thumps the line; a jolt runs along it, and it is still again. A visitor can start any part of it.
 import { TAU, clamp, smooth } from './kit/shape.js';

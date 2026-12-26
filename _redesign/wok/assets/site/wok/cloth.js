@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Egg as a cloth. Two pictures the size of the sheet say where every part of it is and how done it is. Both are worked out
 // from a few numbers (how much is poured, how set, how far folded), so it can cook and it can un-cook.
 import * as T from '../kit/three.min.js';

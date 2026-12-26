@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light, stop by stop.
 import { now } from './now.js';
 import { clamp, mix, smooth } from '../spray/gl.js';

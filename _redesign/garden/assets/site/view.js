@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where you look from. At every stop straight down on the garden, leaning back a little; at the last one from a seat on the boards.
 import * as T from './kit/three.min.js';
 import { mix, smooth } from './kit/shape.js';

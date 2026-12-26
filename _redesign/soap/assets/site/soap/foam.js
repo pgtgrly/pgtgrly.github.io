@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bubbles. When two touch they share a wall. The wall bends into the larger one, and three films always meet at 120 degrees.
 import * as T from '../kit/three.min.js';
 import { V } from '../kit/geo.js';

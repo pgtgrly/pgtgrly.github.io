@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog and the other quiet pages: one ribbon of windows in the head of the page, painted once on a plain canvas, and the dog, who waits
 // on top of the text. Nothing here moves while you read, except him.
 import { ink } from './hues.js';

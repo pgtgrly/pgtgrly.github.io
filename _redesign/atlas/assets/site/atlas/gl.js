@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The few pieces of WebGL2 this page needs.
 export function make(canvas) {
   const gl = canvas.getContext('webgl2', {

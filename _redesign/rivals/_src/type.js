@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drawing of this design's own typeface. makeFont() builds a TrueType file from it; the finished files are in assets/site/type/. Not part of the page.
 // The heading letters, cut to match the poster. Each letter is a few bars drawn on a small canvas; its edge is traced and packed as a TrueType font, so headings stay real text.
 // Units: y runs down, 0 is the top of a capital, 200 the top of a small letter, 700 the line they stand on, 860 the tail.

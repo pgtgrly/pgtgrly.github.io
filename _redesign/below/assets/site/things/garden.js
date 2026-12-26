@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hanging garden: notes on strings, planters on chains, creepers, flowers that are lamps, and the ring of roots one looks through.
 import { box, hook, ring, through, trace } from '../curve.js';
 

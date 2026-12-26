@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first page: the name as large as it goes, a clock, and now and then a dog that runs right through the letters.
 import { noise, clamp } from '../kit/shape.js';
 import { digital, film } from '../wall/blocks.js';

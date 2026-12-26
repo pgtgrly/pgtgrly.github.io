@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The photographs of the figures, taken on the graphics card. Same lumps, lamps and camera as clay.js: every lump becomes five
    numbers-of-four in a texture, every picture is cut into tiles that only look at the lumps near them, and a batch of pictures is
    one draw into one sheet. The sheet is read back without waiting for it, then clay.js cleans up the edges and picks the palette. */

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Many globes at once. What is inside each is painted into one square of a big sheet, a few squares every frame;
 // the glass in front of it, with its mirror of the room, is worked out for every globe in every frame.
 import * as T from '../kit/three.min.js';

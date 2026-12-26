@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Ten small houses, each one built as a letter. A letter is a floor plan stood on its end: walls you can knock on, rooms you can look into.
 import { HIGH, WIDE, plan } from '../art/letters.js';
 import { P } from '../art/paints.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bag of reading: a book for every post, with its title on the spine and something kept between the pages, a notebook, pens.
 import { arc, coil, curve, round, rounded, TAU } from '../forge.js';
 import { spell } from './letters.js';

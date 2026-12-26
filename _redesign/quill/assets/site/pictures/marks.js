@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands for an app: its mark, or the letters of its word on tiles, made of strips and packed with coils.
 // One app goes and the next one comes out of the same coils: they roll up small, slide over, and open again.
 import { Sheet } from './sheet.js';

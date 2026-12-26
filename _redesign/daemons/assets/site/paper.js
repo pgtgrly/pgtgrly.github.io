@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The words. They are ordinary text in the page; this lays every piece of it flat on its board, in the same perspective, so it stays
    real text that can be read, selected and clicked. It also says how high a board has to be to hold its words. */
 import { sheet } from './stand.js';

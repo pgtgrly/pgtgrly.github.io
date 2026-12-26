@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot and the dog in front of the wall: what they do by themselves, and what they do when somebody presses them.
 import { Actor, STRIDE, reach } from './actor.js';
 

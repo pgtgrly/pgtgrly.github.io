@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where you sit. From far back the whole room can be seen; for a channel with words on it you lean in towards the set.
 import { clamp } from './kit/shape.js';
 

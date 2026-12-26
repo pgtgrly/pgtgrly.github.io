@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The gorge: a waterfall between two walls of rock, cloud on every ledge, and one dragon with a pearl for each talk.
 import { P, mix } from '../paint/pigments.js';
 import { rng, smooth } from '../kit/shape.js';

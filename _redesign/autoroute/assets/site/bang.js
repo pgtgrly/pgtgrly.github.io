@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The capacitor that goes bang, and what is strange afterwards.
 import { state } from './state.js';
 import { HUES } from './board.js';

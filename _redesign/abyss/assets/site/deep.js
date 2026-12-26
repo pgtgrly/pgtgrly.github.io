@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Black water and what light does in it. A lamp with a real beam (scattered once, dimmed on the way out and again on the way back, red first),
 // small living lights that fill the water round them, a shadow map that also cuts shafts into the beam, and a camera with a wide-open lens.
 export const HEAD = `#version 300 es

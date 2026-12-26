@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What never changes during a visit: the page, its canvas, and how the visitor wants it to behave.
 export const root = document.documentElement,
   canvas = document.querySelector('.world'),

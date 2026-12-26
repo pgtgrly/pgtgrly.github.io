@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The puppet programme on channel three: what the two of them are up to, the letter blocks, the fuse, the bang.
 import { clamp, mix, rng, smooth } from './kit/shape.js';
 import { apps } from './apps.js';

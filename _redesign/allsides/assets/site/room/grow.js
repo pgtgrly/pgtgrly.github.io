@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // carves the room away from the page, one thing at a time; and finds out what each card is looking at
 import { furnish, shell, shade, measure } from './things.js';
 import { ROOM } from './thing.js';

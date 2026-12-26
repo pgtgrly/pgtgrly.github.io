@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What goes along to give a talk: a microphone, a clicker, something in a jar, and clothes for the weather there.
 import { arc, curve, mix, round, rounded, TAU } from '../forge.js';
 

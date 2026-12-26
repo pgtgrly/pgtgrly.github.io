@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Breath on the glass: it comes slowly, soft at its edge, and it fades. Some of it lies on ordinary mist, some on glass that is kept clear.
 import { clamp, smooth } from './kit/shape.js';
 

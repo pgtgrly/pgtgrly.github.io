@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything in the picture, and what the birds are busy with at each moment. murmur.js runs it, hand.js brings what the visitor does.
 import { cast } from './words.js';
 import { programs } from './gl.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who lives here: Botch and Fetch, who are at every stop before you are, and a few people under straw hats who come out once their part of the valley is awake.
 import { SWELL, pigment } from './brush.js';
 import { clamp, dice, mix, smooth } from './chance.js';

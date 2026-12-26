@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two who run. The cat is one unbroken line, drawn new twelve times a second while it moves and not at all while it sits.
 // The bomb is three wet colours and no line: it is only black when all three are in the same place.
 import { Pen, curve, ring, blot } from './pen.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that stands in the room, as solid shapes measured in metres. gId says which of them is nearest.
 export const THINGS = `uniform float uSeed,uPh;
 uniform vec4 uArea;

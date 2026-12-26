@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Your eyes: along the path as the page scrolls, and wherever you like when you take a few steps of your own.
 import * as T from '../kit/three.min.js';
 import { TAU, clamp, mix, smooth } from '../kit/shape.js';

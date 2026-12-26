@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A garden on Earth, cut open so that the ground shows. One picture, seen from far, from near, by day and at night:
 // a leaf that the light lands on, a potato it is kept in, and a window where somebody is up late.
 import {

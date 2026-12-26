@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the air is seen: light goes straight through it, past a filter, on to the plate. Where air is warmer on one side than the other the light bends.
 // With the colour filter, light that isn't bent is stopped, so still air is black, and every way the light can bend has its own colour. Without it there is only the edge of a blade, and the plate gets lighter or darker.
 export const PLATE = `in vec2 vU; uniform sampler2D uT, uS, uK, uGrain; uniform vec2 uR, uRes; uniform float uFilter, uAngle, uGain, uOn, uFine; uniform vec4 uCalm[6]; out vec4 col;

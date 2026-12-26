@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One pane, one night. Scrolling turns the hours from nine in the evening to sunrise; a finger, yours or nobody's, writes in the mist; the rain does the rest.
 import { clamp, mix, smooth, rng } from './kit/shape.js';
 import { canvas, band, query, still, pinned, reduced, root, parts, now, tall, calm } from './page.js';

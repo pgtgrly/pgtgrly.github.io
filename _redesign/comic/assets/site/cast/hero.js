@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hero of the comic: a small tinkerer in a boiler suit, goggles up, hair that has seen a bang or two. About 1.42 tall.
 import * as T from '../kit/three.min.js';
 import { at, box, can, ring, V } from '../kit/geo.js';

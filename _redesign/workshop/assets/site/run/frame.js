@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The window, counted in the picture's own pixels. A wide window shows about 470 of them side by side, a phone 316.
 import { root } from './page.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything goes. The words are laid out by the page; the pictures take the rooms the page leaves for them.
 // On the card x runs to the right and y runs up, so the top of the page is 0 and everything below it is less than 0.
 import { wide } from './pictures/name.js';

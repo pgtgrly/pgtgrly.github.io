@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is behind it all: a dark wall that gets a little of the light, and one far window with the night in it, then the morning.
 import * as T from './kit/three.min.js';
 import { material } from './light.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lead: a rope that is tracked exactly. It is a list of the corners it bends round, between one collar and one hand.
 // When an end moves, the straight piece next to it sweeps a triangle; every corner inside becomes a new bend. A bend that has straightened out is dropped.
 // So it cannot slip through a post, and running round one really does wind it on.

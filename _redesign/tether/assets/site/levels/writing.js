@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Writing, in the middle of the night. A lift with two floors, a cliff that only Fetch can reach the top of, and a rope bridge with a page for every post.
 // Some of its pages are missing, and Fetch has to bring them back.
 import { rest, go, mend, walk, tap } from './goals.js';

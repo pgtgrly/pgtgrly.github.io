@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: each letter lands, squashes and leaps a beat after the one before it.
 import { ball, paint } from '../kit/geo.js';
 import { solid } from '../kit/letters.js';

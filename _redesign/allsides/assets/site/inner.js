@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: a strip of the same room. The blog looks at the piano, a post has its year on the shelf, and the lost page looks at the way out.
 const able = () => {
     try {

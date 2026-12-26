@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Crooked houses of card. A house is built upright in front of us, x across, y up, z towards the street, and then bent as a whole.
 import { KIND } from './cut.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Blowing: what the pointer is aimed at, and the bubble that grows out of it.
 import { V } from '../kit/geo.js';
 import { it } from './state.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One picture: the liquid’s own height first, then the light on it.
 import { state } from './state.js';
 import { smooth } from './kit/shape.js';

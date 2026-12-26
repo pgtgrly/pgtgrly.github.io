@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything one hears: the page says what happened and where, and this puts it to the right ear.
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';

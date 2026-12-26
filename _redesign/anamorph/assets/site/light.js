@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light in the hall. A low sun comes through three tall windows; what it lands on lights the rest of the room, worked out patch by patch, the way a room really does it.
 import { HALL, sunAt } from './picture.js';
 

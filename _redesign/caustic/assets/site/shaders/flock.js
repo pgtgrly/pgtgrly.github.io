@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light of the words: where each of its photons lands, and the net they are caught in.
 import { HEAD } from './common.js';
 

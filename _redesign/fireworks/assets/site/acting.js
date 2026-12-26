@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the two of them do on the raft. The dog brings the next shell and drops it in the tube, the robot touches it off, they duck, and look up.
 import { clamp } from './kit/shape.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The scarf: two ends of red crayon that hang from the neck and feel the air. They live in the world, so they trail behind.
 import { RED } from './pen.js';
 const { sin, abs, hypot } = Math;

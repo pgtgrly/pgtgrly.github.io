@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The order of the colours, for piles, for the rings in the air and for the rainbow: from white over red, yellow and green to blue, then brown and the greys.
 import {
   BLACK,

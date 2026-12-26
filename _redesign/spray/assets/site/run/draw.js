@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One picture.
 import { now } from './now.js';
 import { gl, picture, cover, TAU, clamp, smooth, rng, hex } from '../spray/gl.js';

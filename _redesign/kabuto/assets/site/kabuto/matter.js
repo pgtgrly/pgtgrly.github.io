@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One material for everything that is modelled, not hammered or laced: lacquered things, wood, iron, cord, gilt metal, and what glows.
 // What a piece is made of travels with its vertices, so a whole bench can be one mesh. Lengths in here are mm; `scale` is for models in other units.
 import * as T from '../kit/three.min.js';

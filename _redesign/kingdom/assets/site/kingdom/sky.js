@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Weather, birds, lanterns, and the clouds that carry the words.
 import { clamp, mix, smooth, rng, TAU } from '../kit/shape.js';
 import { T, U, VIEW, heightAt, groundAt } from './engine.js';

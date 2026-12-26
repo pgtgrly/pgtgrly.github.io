@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How you move: scrolling takes you from room to room, the pointer or a finger takes the torch. Every room says where it is looked at from, and how you leave it.
 import * as T from './kit/three.min.js';
 

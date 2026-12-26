@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two, built out of this machine's own parts. The dog is a small window with a title bar, legs like scroll bars and a menu
 // for an ear. The robot is mostly a screen. Both are drawn afresh a dozen times a second.
 import { block, Sheet } from './sheet.js';

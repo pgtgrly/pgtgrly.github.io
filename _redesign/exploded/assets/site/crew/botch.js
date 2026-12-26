@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, in orange enamel. He sits on the one part that he should not sit on, with his mug. His tummy is a small seconds dial, and it keeps the time.
 import { at, ball, box, pipe, ring, turn } from '../kit/geo.js';
 import { smooth as ease, mix } from '../kit/shape.js';

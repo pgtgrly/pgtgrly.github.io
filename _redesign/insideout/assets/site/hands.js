@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a finger does: pushing, dragging, reaching inside, sewing, and what is said about it.
 import { state } from './state.js';
 import { hypot, abs, clamp, mix } from './insideout.js';

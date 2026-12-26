@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A flower that keeps opening, and a ring of small ones that open, drop their petals and start again.
 import * as T from '../kit/three.min.js';
 import { V, at, ball, join, paint, pipe } from '../kit/geo.js';

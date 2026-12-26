@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, the studio's robot: a big round head that is mostly screen, two tall eyes, one bent antenna.
 //
 //   botch(c, { x, y, size, time, look, mood, hands, legs, turn, wears })

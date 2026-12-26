@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Late sun and a dry riverbed: a slide on one low string, and a xylophone that might be somebody's ribs.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

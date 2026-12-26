@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The solid pieces of the table, made from the places in table.js: posts, rubbers, wire, bumpers, flippers, walls.
 import { Mesh, belt, ribbon } from './mesh.js';
 import {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The gallery on the shaded side: arches, columns, a ceiling, places for lamps.
 import * as T from './kit/three.min.js';
 import { at, box, can, turn, join, mesh, Many, sheet } from './kit/geo.js';

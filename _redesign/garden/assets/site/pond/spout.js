@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bamboo that fills, tips over and knocks on its stone, all day long.
 import * as T from '../kit/three.min.js';
 import { mix, smooth } from '../kit/shape.js';

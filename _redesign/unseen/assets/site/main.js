@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Six printed plates. Each one is plain and still; whatever else you see, you brought with you.
 import { plates, run, wake, pinned, still } from './unseen/bench.js';
 import { name } from './unseen/name.js';

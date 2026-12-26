@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, built as a small marble run. A funnel for a hat, two chutes where his stomach would be, and a spout at his side.
 import * as T from '../kit/three.min.js';
 import { TAU } from '../kit/shape.js';

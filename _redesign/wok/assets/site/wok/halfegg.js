@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Half a boiled egg, as it lies in a bowl: tea-brown outside, tender white, and a yolk that has only just set.
 import * as T from '../kit/three.min.js';
 import { lit } from './light.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The mason's vocabulary: mouldings, arches from every tradition, columns, eaves, domes, tiers. Buildings are sentences made of these.
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, fbm, TAU } from './kit/shape.js';

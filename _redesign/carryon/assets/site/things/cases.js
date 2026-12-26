@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What it all travels in: a hard case with a zip round it, wheels, and a handle that slides out.
 import { curve, mix, round, rounded, TAU } from '../forge.js';
 

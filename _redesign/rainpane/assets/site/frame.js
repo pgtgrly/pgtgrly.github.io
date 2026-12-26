@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The window round the glass, for the last stop only: old white paint, a sash that slides up, a sill outside. Three pieces of the pane's own program.
 export const FRAME = `
 uniform float uFrame,uEyeX;uniform vec4 uPane[3],uSash,uGuest[4];uniform vec2 uMid,uSunP,uSillY;

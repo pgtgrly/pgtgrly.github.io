@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last stop: boards to sit on with a bowl of tea, and at the far end of the garden a clay wall with bushes in front of it.
 import * as T from '../kit/three.min.js';
 import { rng } from '../kit/shape.js';

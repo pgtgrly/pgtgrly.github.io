@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is going on in the hall right now. Every module reads it, and writes only the part that is its own.
 export const w = {
   t: 0, // seconds since the light came on

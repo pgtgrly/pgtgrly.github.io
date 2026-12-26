@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's hand: a corner of the loose sheet can be folded, a folded model can be turned, and everything can be tapped.
 import { bake } from './bake.js';
 import { Sheet, app } from './fold.js';

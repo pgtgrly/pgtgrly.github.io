@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: Botch as tall as a house, with a mug in one hand and the bomb in the other, and what the app being shown has to spell or to show at his feet.
 // `wrong` is how it all goes back together after the bang: his own work, with his head on upside down.
 import { rng } from '../../kit/shape.js';

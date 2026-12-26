@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where every joint of Botch wants to be, facing right with his feet at 0, 0.
 import { clamp } from './kit/shape.js';
 const { sin, cos, abs, max, min, PI } = Math;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A gust now and then.
 import { still, any, soft, dust, grain } from './stage.js';
 import { dig } from './state.js';

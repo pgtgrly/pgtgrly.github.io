@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things people drive, eat at, sleep in and look through: cars, the diner, the drive-in, the motel, the telescope.
 import * as T from '../kit/three.min.js';
 import { TAU, clamp, smin, smax, smooth } from '../kit/shape.js';

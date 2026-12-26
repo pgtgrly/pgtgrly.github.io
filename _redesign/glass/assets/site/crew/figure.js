@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A hinged figure cut from glass, flat as a leaf. Every piece hangs from another by a pin and only turns in the plane of the window.
 const EYES = ['open', 'happy', 'shut'];
 export const TALL = 0.5; // how high Botch stands, in metres

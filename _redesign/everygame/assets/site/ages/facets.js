@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Mid 1990s. The first real depth: about a thousand triangles. Corners can only stand on whole dots, so everything shivers as it moves; pictures are stretched
 // over the triangles without a thought for distance, so they swim; nothing is smoothed; and fog hides the end of the world.
 import { BALL, DASHES, chance, clamp, mix } from '../place.js';

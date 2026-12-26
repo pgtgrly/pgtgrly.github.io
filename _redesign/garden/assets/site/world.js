@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every part of the garden shares: the picture, the ground, the clock, and where each stop lies.
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng } from './kit/shape.js';

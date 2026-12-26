@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the sea sounds like: a slow shanty for a still ship, glass spores ticking, and vines that creak when water falls.
 import { song } from './sound/score.js';
 import { degree, hz } from './sound/theory.js';

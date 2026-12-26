@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is written on the glass at this stop, and how far the finger has got with it: the heading, whatever the stop adds, and the mist kept quiet behind the small print.
 import { clamp, mix } from './kit/shape.js';
 import { now, $, $$, parts, still, NAME } from './page.js';

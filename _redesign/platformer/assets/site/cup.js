@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The cup it came out of, and the beans.
 import * as T from './kit/three.min.js';
 import { at, ball, join, paint, pipe, turn, mesh } from './kit/geo.js';

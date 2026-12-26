@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Shapes from distance functions. A distance function says how far a point is from a surface; "nets" walks a grid
 // and stitches a mesh where the sign flips. The ants' bodies and the whole nest are made this way.
 

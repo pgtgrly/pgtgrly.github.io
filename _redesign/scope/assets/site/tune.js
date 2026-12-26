@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the scope sounds like. The melody has no sound of its own: it plays whatever the beam is drawing at that moment,
 // left ear across and right ear up, once round the drawing for every swing of the note. The robot's bars go in steps and the
 // dog's slide, but it is still the picture you hear. Under it there is only the box: a hum, a pulse and a few relays.

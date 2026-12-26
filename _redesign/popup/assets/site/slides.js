@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Three slides on one card wheel, seen through a window: a plug, an API, a chart that found a gem.
 import { drawn } from './kit/geo.js';
 import { TAU } from './kit/shape.js';

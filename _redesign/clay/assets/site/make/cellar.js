@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Under the garage: one long passage of shelves with thousands of jars on them, and a light in one.
 import * as T from '../kit/three.min.js';
 import { box } from '../kit/geo.js';

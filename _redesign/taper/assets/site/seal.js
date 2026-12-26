@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Sealing wax: a drop that spreads, a stamp that presses a sign into it, and a crack when the letter is opened. Every sign is made from the words of its letter.
 import * as T from './kit/three.min.js';
 import { noise, rng, smooth } from './kit/shape.js';

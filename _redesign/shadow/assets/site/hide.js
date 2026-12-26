@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Working leather. Goat hide scraped until light comes through, cut, dyed, inked and punched, all on small canvases.
 // Units: 100 to one unit of the stage, y down, the joint a piece hangs from at 0,0.
 import { rng, noise, clamp, mix, TAU } from './kit/shape.js';

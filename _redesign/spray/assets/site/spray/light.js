@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One light at a time falls on it: a low sun, the blue hour, a sodium lamp, rain, first light. The paint's own thickness throws the shadows.
 import { NOISE, WALL } from './wall.js';
 export const LIT = `${NOISE} out vec4 o; uniform sampler2D uC,uM,uH,uWall,uLeaf,uCrew,uWhen; uniform float uS,uV,uT,uRain,uMono,uUV,uLeaves,uExp,uGround,uRoof,uFlash; uniform vec2 uRes,uSize,uShake; uniform vec3 uSun,uSunC,uSky,uLow,uLamp,uLampC; uniform vec4 uTorch,uCan,uDry,uBot,uDog; uniform float uFit,uPast;

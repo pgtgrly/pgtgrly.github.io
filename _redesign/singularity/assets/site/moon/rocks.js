@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the moon is made of, as flat sides: fifteen plates and a core that fit together into a ball, rocks, and splinters.
 // A flat side is [x, y, z, how far out]. Lengths are in radii of the moon. Everything here is worked out once.
 import { rng } from '../kit/shape.js';

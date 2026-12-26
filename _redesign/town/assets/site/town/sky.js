@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What passes over the streets: the metro, birds, strings of bulbs and rain.
 import { lampLit, U, V, at, ball, box, paint, join, clamp, mix, TAU, T } from './make.js';
 import { Many } from '../kit/geo.js';

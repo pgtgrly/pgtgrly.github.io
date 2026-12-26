@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A picture laid out of fallen leaves. When it has to become another one, a gust takes them up and they come down again where they belong.
 import { TAU, mix, rng, smooth } from '../kit/shape.js';
 import { Many } from '../kit/geo.js';

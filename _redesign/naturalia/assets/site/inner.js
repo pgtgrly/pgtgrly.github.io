@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The head of a blog page, a post, or a page that isn't there: paper, one plate or three, and whoever has got out of it.
 // It draws while something grows or walks, and then it stops.
 import { open } from './folio/gl.js';

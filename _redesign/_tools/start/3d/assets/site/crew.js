@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's stop: Botch and Fetch, the letters of the word game, and the bomb that comes with them.
 //
 // CHANGE FIRST: what the two of them are made of and what they do here. Give duo() a material of this world (`mat`), or

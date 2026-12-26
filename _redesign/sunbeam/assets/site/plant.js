@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The machines in the leaf: the skin with its two rows, the green stacks, the wheel that turns, the belt, the folk who work there.
 import {
   TAU,

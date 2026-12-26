@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A table top of black lacquer, polished until it is a mirror: the scene is drawn once more, from below, and laid on it.
 import * as T from '../kit/three.min.js';
 import { whole } from '../kit/detail.js';

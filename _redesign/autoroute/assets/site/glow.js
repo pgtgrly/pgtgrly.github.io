@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Light running along the tracks, and the wire that finds its way to where you point.
 import { state } from './state.js';
 import { SPEC } from './bench.js';

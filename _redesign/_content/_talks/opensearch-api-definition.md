@@ -1,4 +1,5 @@
 ---
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # date only puts the talks in order; `when` is what people read
 title: "Creating an API Definition for OpenSearch Retroactively"
 short: "Creating an API definition for OpenSearch, retroactively"

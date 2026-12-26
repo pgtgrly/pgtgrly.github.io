@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Hangs the picture of the cloth in the light, with the loom below it, and draws the loose things in the air on top.
 import { clamp, mix, smooth } from './kit/shape.js';
 import { PAL, I } from './draft.js';

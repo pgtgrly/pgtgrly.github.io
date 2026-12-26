@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the islands are, where to stand for each of them, and how far a place is from the nearest road.
 import { clamp } from '../kit/shape.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same numbers every time.
 export const dice = (p) => {
   const s = Math.sin(p * 127.1) * 43758.5453;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who looks out of the window, where most watches have a moon: the featured app's own penguin if that is who it brings, and a moon if not.
 import * as T from '../kit/three.min.js';
 import { smin } from '../kit/shape.js';

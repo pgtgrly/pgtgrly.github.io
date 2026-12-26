@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A drawing that is made again many times a second: flat shapes of powder and lines of flour, gathered first and poured at one go.
 import * as T from '../kit/three.min.js';
 import { strip } from '../floor/flour.js';

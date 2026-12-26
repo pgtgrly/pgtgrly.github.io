@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pieces, and the wall under each of them.
 import { now } from './now.js';
 import { gl, soft, Sheet, picture, cover, clamp, mix, hex } from '../spray/gl.js';

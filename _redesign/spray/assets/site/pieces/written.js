@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Rain. A fat stripe for every post, and an umbrella that works.
 import { Art, box } from '../spray/art.js';
 import { mix, hex } from '../spray/gl.js';

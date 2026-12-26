@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Finding the panes: everything between the leads that hangs together is one piece of glass.
 import { rng, clamp, mix } from '../kit/shape.js';
 import { SHELF, NAMES, GROUPS } from './shelf.js';

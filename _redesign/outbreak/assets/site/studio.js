@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio. Its apps are painted in windows, each one infecting the next. There is a bomb here too, because all this was the studio's
 // own scheduled job, gone a bit wrong. Set it off and the whole system falls down the glass.
 import { clamp, mix, rng } from './kit/shape.js';

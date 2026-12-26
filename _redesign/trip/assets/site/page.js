@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What was asked of this page: how it was opened, and how calm it should be.
 import * as T from './kit/three.min.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, a post, and a page that is not there: a strip of the painting over the words, with the horse in it.
 import { World } from './world.js';
 import { Steed } from './steed.js';

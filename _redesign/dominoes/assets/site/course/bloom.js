@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One field for each talk: rings of stones that fall in towards the middle and then out again, from one flower to another.
 import { PITCH } from '../topple.js';
 import { code } from './ink.js';

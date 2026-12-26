@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Draws every bird as a small folded shape: a body, two bent wings that beat, and a tail. Far ones go pale in the mist, near ones are dark.
 // The turning is worked out here, once for each bird, so that the graphics side only has to add three arrows together.
 export const LENS = 1500; // how far the eye is from the page, in the page's pixels

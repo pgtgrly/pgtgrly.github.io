@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lead as it is seen: a row of points that hang, swing and lie on the ground, held to the exact path that lead.js works out.
 // What is not needed is gathered in Botch's hand (`coil`), so it never lies about in heaps.
 const COUNT = 34;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Holds the page’s words still on the stone while the eye moves.
 import { places } from './line/place.js';
 import { WAY } from './way.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rostrum camera. In front, on a sheet of glass, hang the drawings; behind them the miniature. The lens is sharp on the glass and
 // a little soft on what is far behind it; the drawings throw a soft shadow on the set. Then the print: two and a half colours, a little dirt.
 import * as T from '../kit/three.min.js';

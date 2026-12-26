@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The skin over the trail: letters, faces and bodies, drawn into it as strokes with a height.
 import { SKIN_V, SKIN_F } from './skin.glsl.js';
 

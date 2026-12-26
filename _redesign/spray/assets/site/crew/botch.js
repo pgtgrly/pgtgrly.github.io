@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot as a painted character: a big square head with a spray cap for an antenna, a bag of cans, and shoes too large for him.
 import { oval, soft, bend, eyes, fade, INK } from './can.js';
 

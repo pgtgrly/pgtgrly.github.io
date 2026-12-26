@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What each way of making a picture sounds like: a pencil in the shade, birds in the sun, the café under the lamps, crickets in the moonlight. Made here, and only after a click.
 import { clamp } from './gl.js';
 export class Sound {

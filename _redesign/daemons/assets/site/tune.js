@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Heavy and fast, in five: one beat for every asterisk in a line of cron. A muted guitar, a bass under it, a lead that climbs and
 // falls back. Standing in front of a sign the guitars stop, and an organ holds the chords while you read.
 import { song } from './sound/score.js';

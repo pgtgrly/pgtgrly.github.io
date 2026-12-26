@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb. The two of them use it as a pressure lamp: a tank, a pump, a tin lid for a roof, and a flame made of wire and lacquer.
 import * as T from '../kit/three.min.js';
 import { ellip, disc, rod, smin, smax, lump, roll, G, put, clay, stuff } from './model.js';

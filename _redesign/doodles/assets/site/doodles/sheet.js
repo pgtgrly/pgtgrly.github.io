@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sheet: how big it is, which doodle sits in which square, and where the pictures are. The same sums are done here and on the graphics card (shade.js), so a count made here is a count of what is drawn.
 import { clamp, mix } from '../kit/shape.js';
 export const SLOTS = 512,

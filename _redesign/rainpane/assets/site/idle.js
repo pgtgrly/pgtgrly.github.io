@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Somebody draws on the glass while you are not looking.
 import { mix } from './kit/shape.js';
 import { now } from './page.js';

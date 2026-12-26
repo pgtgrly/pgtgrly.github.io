@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Hammered strings and a night insect. The high notes come one at a time, like stars when your eyes get used to it.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

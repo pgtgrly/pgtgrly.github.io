@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Whoever acts is drawn with ink and flat paint on a small sheet of their own, which is laid over the picture. A new drawing only when the pose is new.
 const CEL = [-1.15, -0.75, 1.25, 1.75]; // the piece of the world that one sheet covers, round the feet
 const [CELW, CELH] = [CEL[2] - CEL[0], CEL[3] - CEL[1]];

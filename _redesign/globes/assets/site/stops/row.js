@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Globes in a row on wooden stands: one for each post along the bench, one for each talk on the window sill.
 import { Globe } from '../glass/globe.js';
 import { Tiny } from '../tiny/parts.js';

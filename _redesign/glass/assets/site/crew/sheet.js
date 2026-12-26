@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drawing that Botch's and Fetch's pieces are cut from: every piece laid out flat on one sheet, then found and coloured like the window.
 import { Cartoon } from '../drawing/cartoon.js';
 import { find } from '../drawing/panes.js';

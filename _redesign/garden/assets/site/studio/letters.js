@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The featured app's word on clay tiles. The first letters lie there; the others are under the sand until somebody digs them out.
 import * as T from '../kit/three.min.js';
 import { TAU, clamp, smooth } from '../kit/shape.js';

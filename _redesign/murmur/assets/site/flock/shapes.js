@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the birds can make. Each shape fills in where every bird belongs right now: shape.place(time, flock).
 import { rng } from '../kit/shape.js';
 import { LENS } from './birds.js';

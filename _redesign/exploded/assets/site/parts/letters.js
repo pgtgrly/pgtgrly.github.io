@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The word on the letter disc: how far apart its letters are, and how far the disc turns to make room for the late ones.
 import { before, after, tiles } from '../words.js';
 

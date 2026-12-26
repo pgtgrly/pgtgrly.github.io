@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters to write with a finger: the kit's capitals, and the small letters the studio's name needs.
 import { GLYPH } from './kit/strokes.js';
 

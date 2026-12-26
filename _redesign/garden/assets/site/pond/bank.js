@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the water is: a few round pools that run together, and how far every place is from the shore.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, noise, smin, smooth } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch on the night shift: he has a steward's cap, a tie and a trolley to push, and Fetch has the ticket. A china penguin travels with them while his game does.
 import * as T from './kit/three.min.js';
 import { at, ball, blob, box, can, join, mesh, painted } from './kit/geo.js';

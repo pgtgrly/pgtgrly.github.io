@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third room: three scribes who sit and tell. Behind them a row of tall wrapped figures stands on seven bases. On six.
 import * as T from './kit/three.min.js';
 import { sheet } from './carve.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Places for the birds: spread evenly inside letters or a picture, and the loose cloth of birds that hangs round them.
 import { body, font } from '../faces.js';
 

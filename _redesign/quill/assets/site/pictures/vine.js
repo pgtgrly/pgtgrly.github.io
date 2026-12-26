@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A vine for the side of a page: one stem, leaves to both sides, and a flower at every place that is given.
 import { Sheet, soft } from './sheet.js';
 import { bloom, LEAF } from './bloom.js';

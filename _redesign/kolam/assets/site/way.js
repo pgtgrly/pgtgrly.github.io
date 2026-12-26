@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way round: where every stop is, in scrolling and in number, and what time it is there.
 import { mix, clamp } from './page.js';
 import { live } from './live.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every shader of the wall knows: the grid, the way the sun falls, and the light of the hall.
 export const BASE = `
 precision highp float;

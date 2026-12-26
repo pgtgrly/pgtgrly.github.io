@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The boards of black leather that carry the words. The page says where each one is and how big; it is cut to that size, and hung there on two rods.
 import { board } from './cast/frame.js';
 import { Puppet } from './puppet.js';

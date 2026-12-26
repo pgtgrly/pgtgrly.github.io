@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the glass sounds like: ten letters, ten notes, lower when there is more in them. Silent until you ask for sound.
 const NOTE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 export class Bell {

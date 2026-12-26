@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The print shop. The line follows the page at once. The four colours follow the line, each in its own time.
 import { Press, Things, spring, look, project, HZ, DAMP } from './press/press.js';
 import { Pen, curve, ring, blot } from './press/pen.js';

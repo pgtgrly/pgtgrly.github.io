@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How many mornings this browser has seen here. A new day counts, and so does washing the floor.
 
 // how many mornings this browser has seen here: a new day counts, and so does washing the floor

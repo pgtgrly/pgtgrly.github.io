@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one box of bricks. Every build is a list of places, and every place takes a real brick of the right shape and colour from this box,
 // so the box holds as many of each as the hungriest build needs, and no more. Fetch has bricks of his own: he is the only one who never gets rebuilt.
 import { rng, TAU } from '../kit/shape.js';

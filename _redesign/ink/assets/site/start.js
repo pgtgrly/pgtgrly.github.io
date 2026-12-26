@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in. Without WebGL 2, or if anything goes wrong, the words stay on the page as plain writing.
 import { loaded } from './faces.js';
 const root = document.documentElement,

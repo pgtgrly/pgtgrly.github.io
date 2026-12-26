@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every animal on the page comes from one rig. A species is a handful of distance functions, some lengths and a palette.
 // The legs are solved on the graphics card for each animal: a tripod gait, feet that stay where they land, knees that bend to suit.
 import * as T from './kit/three.min.js';

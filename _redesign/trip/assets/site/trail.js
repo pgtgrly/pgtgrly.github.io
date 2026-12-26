@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the eye keeps: the outline of a thing leaves the thing, drifts off and changes colour on the way. Last frame's outlines are fed into this one's. Brightness is kept; only the colour goes.
 import * as T from './kit/three.min.js';
 import { U } from './skin.js';

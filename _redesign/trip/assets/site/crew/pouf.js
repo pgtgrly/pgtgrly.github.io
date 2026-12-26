@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, for this room: the footstool that came with the armchair. Feet at y = 0, facing +z, in metres.
 import { Puppet } from '../kit/mascot.js';
 import { TAU } from '../kit/shape.js';

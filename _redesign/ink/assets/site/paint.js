@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The brush. A stroke is a path with pressure; here it becomes a ribbon, and the shader works out, hair by hair, where ink still touches the paper: full and wet at the start, streaked with white as the brush runs dry, ragged where it lifts.
 // Everything written or painted on a sheet is made of these, so all of it can move, dry and wash away together.
 import { FONT, PAIRS, trace, rng } from './brush.js';

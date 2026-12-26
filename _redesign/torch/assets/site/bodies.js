@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everybody who is not paint: the coffin, the seated scribes, the tall wrapped statues, and one more.
 import * as T from './kit/three.min.js';
 import { PAINT } from './wall.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The head of a page from the blog: a strip of painted night with a path along its lower edge.
 // Fetch is as far along the path as you are in the text, and Botch comes after him on the lead. The path stays in view while you read.
 import { Film } from './film.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Blocks of paper, loose sheets, wire bindings, an eraser.
 import * as T from './kit/three.min.js';
 import { at, box, join, paint, pipe, sheet, Many, mesh } from './kit/geo.js';

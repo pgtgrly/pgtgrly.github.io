@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Birds go by outside, and now and then a sparrow comes in through a hole in the window, flies round the hall and leaves again.
 import * as T from '../kit/three.min.js';
 import { V, col, at, ball, join, paint, sheet } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Boats that came to watch, the rail in front of the terrace and a train on the bridge.
 import { LAND, HERE } from './land.js';
 import { bend, S, PLACE } from './city.js';

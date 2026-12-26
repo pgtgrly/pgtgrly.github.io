@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A hand on the disc: drag it, flick it, hold it still, or tap it to make everybody jump.
 import * as T from './kit/three.min.js';
 import { clamp, mix } from './kit/shape.js';

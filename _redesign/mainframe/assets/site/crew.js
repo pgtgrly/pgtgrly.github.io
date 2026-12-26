@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, made of the same stuff as the city: clear acrylic with light in it. What they look like, and how they stand, run, sniff, fetch and work.
 import { clamp } from './kit/shape.js';
 import { Puppet } from './joints.js';

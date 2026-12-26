@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What each picture really needs. The eye gets everything that is close by. From further off, in shadows and in the water a plainer copy will do, and what stands behind the wall of the gate is not drawn at all.
 import * as T from './kit/three.min.js';
 import { join } from './kit/geo.js';

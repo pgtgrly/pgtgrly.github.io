@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pond beside the writing: lily pads and a lotus that stay, and fish that turn from the hand and come to a drop of ink.
 import { GOLD, Sheet, TAU, clamp, ink, mix } from './paint.js';
 import * as P from './pictures.js';

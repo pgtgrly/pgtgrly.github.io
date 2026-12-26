@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What time it is, and how far each part has turned because of it. Five beats a second, and the right number of teeth.
 import { mix, smooth as ease, TAU } from './kit/shape.js';
 import { SHIFT } from './parts/letters.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two springtails, each on its own business: one ahead of the tide, one over the vein. Startle them and they are gone.
 import { mix } from '../../kit/shape.js';
 import { small } from '../page.js';

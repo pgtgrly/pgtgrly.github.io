@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's own shop: a black front, a lit window with the bomb in it, and a painted board that says what it is.
 import * as T from '../kit/three.min.js';
 import { K } from './stuff.js';

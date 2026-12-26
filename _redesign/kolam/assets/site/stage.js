@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What everything is drawn with: the picture, the floor, the eye, the lights, and the lists others add to.
 import { Look, Floor, Eye } from './floor/floor.js';
 import { canvas, still, quiet } from './page.js';

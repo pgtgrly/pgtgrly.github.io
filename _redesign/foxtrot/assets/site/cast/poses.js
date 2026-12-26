@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What Botch does when he is not just walking or waiting. Every pose grows out of the beat (steps.js), so nobody ever stands still.
 import { wait, wrap } from './steps.js';
 

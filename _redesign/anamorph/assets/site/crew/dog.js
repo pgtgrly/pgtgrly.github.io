@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's dog, put together from things that hang in the hall: a bread bin, two fish for ears, pencils in small boots for legs, a tyre for a collar, and a light bulb on its tail.
 import { FETCH_POSES, Puppet } from '../kit/mascot.js';
 import { V, at, ball, box, pipe } from '../kit/geo.js';

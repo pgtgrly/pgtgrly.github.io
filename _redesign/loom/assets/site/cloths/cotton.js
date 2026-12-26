@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Three cottons: khadi, Madras checks and a gamosa.
 import { I, EMPTY, art, css, words, plain, twill, under } from '../draft.js';
 

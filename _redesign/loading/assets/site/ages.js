@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Ten letters, ten ages. Every floor of every letter is one small scene; "S" collects who lives there and what there is to do.
 import { TAU, clamp, smooth } from './tube.js';
 import {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sounds of a cold drink, all made here: a hiss of thousands of tiny pings, ice against glass, a pour, a slurp, a rush.
 let ac = null,
   out = null,

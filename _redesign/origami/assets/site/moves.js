@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What each model does once it is folded: the crane flaps, the fox listens, the boat rocks and sails, and the penguin waves.
 // Every one gives back { amp: how far its loose parts are moved, off: how far it is from its place, turn, grow }.
 import { clamp, ease, quiet, ss } from './page.js';

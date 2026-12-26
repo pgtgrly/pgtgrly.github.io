@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the table is made of. Every material shares one lamp: a warm pool of light over each place on the table, and the dark between them.
 import * as T from './kit/three.min.js';
 import { drawn } from './kit/geo.js';

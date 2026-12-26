@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch as a wash house would have made them: a copper geyser with a washer door for a face, and a dog of chipped enamel.
 import * as T from '../kit/three.min.js';
 import { Puppet, ROBOT_POSES, FETCH_POSES, towards } from '../kit/mascot.js';

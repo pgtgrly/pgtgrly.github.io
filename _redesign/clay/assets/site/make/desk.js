@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The kitchen table: a typewriter far too big for whoever uses it, and out of the back of it a sheet of paper that runs
 // over the table towards us and off the edge. What it says is on the page, laid over it.
 import * as T from '../kit/three.min.js';

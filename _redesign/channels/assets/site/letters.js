@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything with letters on it that goes on the air: the station's name, the wooden blocks, the caption cards, the map.
 import { write, distance } from './kit/strokes.js';
 import { draw as mark } from './marks.js';

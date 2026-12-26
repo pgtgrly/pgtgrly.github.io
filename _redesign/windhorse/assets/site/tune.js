@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the painting sounds like: a bowed fiddle over a plucked lute at a horse's pace, and long low horns under them.
 // The gorge has a flute and the horns, the lake the lute alone, the meadow a hand drum, and the pass the fiddle again, slowly.
 import { degree, hz } from './sound/theory.js';

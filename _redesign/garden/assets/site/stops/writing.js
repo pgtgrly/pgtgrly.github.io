@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Deep snow. Botch sweeps the notes clean one after another. Fetch digs along under the snow, with nothing but his tail out.
 import { Path } from '../kit/geo.js';
 import { leap, shake } from '../crew/moves.js';

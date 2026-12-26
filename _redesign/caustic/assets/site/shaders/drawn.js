@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Light with a shape that moves: the robot's and the dog's, drawn by the page (stage.js) and thrown on the table here.
 import { HEAD } from './common.js';
 

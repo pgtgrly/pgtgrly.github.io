@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hall's masonry: the tracery the glass sits in, the wall round it, the floor, the columns and the ribs of the vault.
 import * as T from '../kit/three.min.js';
 import { V, at, join, box, can, turn, pipe, sheet, paint } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A visitor who can stand, lean, look, reach and blink. Bones are turns about their joints; arms find their own elbows.
 import { gl } from './gl.js';
 import { CAST } from './cast.js';

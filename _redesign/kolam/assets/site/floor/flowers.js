@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Marigolds, loose petals and garlands, and the list of everything that lies about in numbers.
 
 // things that lie about in numbers are drawn together: each kind is made once, and put down again when the page is laid out anew

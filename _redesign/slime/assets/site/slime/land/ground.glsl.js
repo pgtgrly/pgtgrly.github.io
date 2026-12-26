@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ground itself: a net of triangles lifted by the heights, wet flesh where there is some, and a wet black floor where there is none.
 import { HEAD, LIB, BACK } from '../glsl.js';
 import { CAM, HAT, FLESH } from './height.glsl.js';

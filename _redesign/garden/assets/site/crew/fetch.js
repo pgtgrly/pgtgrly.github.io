@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, his dog: ivory stoneware, dipped in teal, with a roof tile for an ear and a twig for a tail.
 import * as T from '../kit/three.min.js';
 import { TAU } from '../kit/shape.js';

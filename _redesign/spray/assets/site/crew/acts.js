@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the two get up to at every stop, as poses. Everybody faces right here; run/spots.js says who is turned round.
 const ease = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v));
 // 1 for `on` seconds out of every `all`, with soft ends

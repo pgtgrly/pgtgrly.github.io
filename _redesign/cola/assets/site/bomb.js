@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sweet, the cord, the rush of foam, and what comes of it.
 import { state } from './state.js';
 import { before, after } from './words.js';

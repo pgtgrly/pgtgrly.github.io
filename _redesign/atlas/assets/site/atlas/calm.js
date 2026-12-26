@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Calm ground for the words. A printed map stops its line work around a name, so every line of text gets its own clear strip and every longer note its own frame.
 const HEAD = `#version 300 es
 precision highp float;`;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sound of a quiet room with candles in it: wicks that tick, now and then a drop, and somebody next door who practises a slow line on a cello.
 import { song } from './sound/score.js';
 import { degree, hz } from './sound/theory.js';

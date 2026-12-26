@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The snack stand at the drive-in: a counter, a cloth, and the popcorn machine, which pops letters.
 // Everything here is counted from the middle of the counter's foot, and faces +z.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A figure made of parts that hang on each other. A pose is a list of angles for some of them; the figure moves from one to the next by itself.
 import { place, times } from '../gpu.js';
 import { Thing } from '../things.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's dog, painted as the animals are: a square trunk, a square head, a tail that is an antenna, and eight times four legs.
 import { curve } from '../hand/sheet.js';
 import { four, limb } from '../beasts/beast.js';

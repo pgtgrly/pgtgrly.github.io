@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A kaleidoscope: mirrors, a cap full of things, and your hand on the tube. This file puts the parts together and keeps them going.
 //   gl/      the card, and what it is told to do        cap/     what lies in the cap, and how it moves
 //   tube/    the mirrors, and the words between them    studio/  the bomb, the apps, Botch and Fetch

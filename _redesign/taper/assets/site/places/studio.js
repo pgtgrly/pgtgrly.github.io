@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fifth table. Botch and Fetch mind the candles. The bomb is one of them, with a very short wick, and Fetch has a flame for a tail.
 import * as T from '../kit/three.min.js';
 import { guest, mixed, tiles } from '../words.js';

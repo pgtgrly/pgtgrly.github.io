@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where on an animal somebody is touching.
 import { V3 } from '../coat.js';
 import { FORMS } from '../forms/index.js';

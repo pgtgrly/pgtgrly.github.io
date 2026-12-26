@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shape of a mask: a sheet of iron, raised from behind. First the plain curved sheet, then everything hammered into it.
 // All of it is worked out on one fine grid; the grid gives the mesh, the normals for every pixel, the shade in the folds and the wear on the ridges.
 // Only numbers in here, so it can run in a worker (forge.js); form.js turns the result into something to draw.

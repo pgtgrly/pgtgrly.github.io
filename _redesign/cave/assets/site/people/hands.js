@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A hand held against the wall and blown round with red earth. No two are the same: long or short, wide or closed, left or right.
 import { curve } from '../hand/sheet.js';
 

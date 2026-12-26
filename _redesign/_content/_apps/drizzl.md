@@ -1,4 +1,5 @@
 ---
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 name: "Drizzl"
 line: "A sand and fluid playground. Pour it, tilt it, and listen."
 date: 2025-12-17

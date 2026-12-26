@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The brass bar. Every hole that reaches it lets some air through, and that presses the key: nothing else plays the tune.
 import { TRACKS } from './pictures.js';
 import { OFF } from './roll.js';

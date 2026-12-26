@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The places you walk through, between the gate and the star.
 import * as T from './kit/three.min.js';
 import { mix, rng, noise, fbm, TAU } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big words. Each is inked once and measured (how far is every point from the edge of the ink?), so the shader can cut it from ice.
 // They are built crooked: a table says for every direction where its light arrives, so from one place they stand straight.
 import { clamp, mix, smooth } from '../kit/shape.js';

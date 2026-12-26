@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, if they had been born here: a robot and his dog with hides of their own.
 // The screens, the feelers and the wire of a tail are put on by the page; what is here is flesh.
 import { smooth } from '../kit/shape.js';

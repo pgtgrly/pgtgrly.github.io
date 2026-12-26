@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The windscreen: rain on it, wipers over it, and the world streaming past at the edges when you go fast.
 // It is written into the last step of the picture (kit/look.js), after everything else has been drawn.
 import * as T from '../kit/three.min.js';

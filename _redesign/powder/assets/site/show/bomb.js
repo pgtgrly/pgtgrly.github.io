@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's bomb: a fuse that is really eaten by a spark, a bang that takes everything near it apart, and then it grows back.
 import { clamp, mix } from '../kit/shape.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What Botch and Fetch do all day. They live in the studio's picture. When a pane is lifted out Fetch goes to look through the hole, and
 // after a while Botch fetches the pane back. They light the fuse, show each app, jump at thunder and sleep at night.
 import { Figure, UNIT } from './figure.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What goes where in a window of this shape: the stage at each stop, the frame with the name, the sign and the pictures beside it.
 import { state, L } from './state.js';
 import { clamp } from './kit/shape.js';

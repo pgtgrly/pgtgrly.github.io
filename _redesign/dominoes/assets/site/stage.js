@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hall and everything in it, and how one picture of it is made: shadows, the floor's own picture of what stands on it, the light, the lens, the film.
 import { gl, Camera, Target, seen, flat, times, unit, cross, numbers } from './gpu.js';
 import { ROOM, SUN } from './hall/room.js';

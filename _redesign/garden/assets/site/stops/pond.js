@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Summer, at noon. Botch has his feet in the water. Fetch and the heron both want the gold fish, and Fetch jumps.
 import { mix } from '../kit/shape.js';
 import { mesh, paint } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The open-air stage where the talks are given.
 import { P } from '../art/paints.js';
 import { lantern } from '../art/parts.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A plainer version of a shape: all points of a piece that lie in one small cube become one point.
 import * as T from './three.min.js';
 

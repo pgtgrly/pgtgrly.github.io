@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: one great openwork board of black leather, with letters of pale hide.
 import { TAU, mix, clamp } from '../kit/shape.js';
 import { write, distance } from '../kit/strokes.js';

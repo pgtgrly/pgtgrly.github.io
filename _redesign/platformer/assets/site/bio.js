@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The second part: what he says about himself is a rope bridge over spilt coffee, one word to a plank.
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';

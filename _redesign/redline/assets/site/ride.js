@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Between the page and the flight. However wildly somebody scrolls, we never fly faster than SPEED, it gets darker while we do, and the light comes back slowly: that is what keeps a fast scroll from being a row of flashes. Whoever jumps far is taken there in the dark.
 const SPEED = 0.8; // stops a second, at most
 const FOLLOWS = 7; // how closely the flight keeps to the page, a second

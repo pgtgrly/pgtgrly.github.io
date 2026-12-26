@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch at the search. He waits beside the open tower; ask for a word and he runs along the avenue to the tower that has it, sniffs out the line and sits down. The camera follows him.
 import { clamp, smooth } from './kit/shape.js';
 import { COLUMN } from './engrave.js';

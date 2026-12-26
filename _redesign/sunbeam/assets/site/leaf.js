@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Inside a leaf: a sugar works that runs on sunlight. Botch is in charge of it. What it makes is whatever the studio is showing.
 import {
   TAU,

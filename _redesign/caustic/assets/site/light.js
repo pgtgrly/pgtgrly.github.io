@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words that light can write. A worker (solve.js) works out the glass for each of them; this asks for them, keeps them,
 // and lets the light settle into place when they come.
 import { calm } from './page.js';

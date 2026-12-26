@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Five crests nobody ever wore, for the posts. Real ones were every bit as strange: people went into the dark hoping to be recognised.
 // Each returns painted pieces, standing on the front of a helmet whose rim is at y = 0.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fizz, the penguin of one of the games, drawn and painted like the other two. He belongs to that game and only turns up with it.
 import { INK, curve, oval, fill, line, paint } from './ink.js';
 

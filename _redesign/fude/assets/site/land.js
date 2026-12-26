@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The valley floor: how high it lies, where the stream runs, and the name, cut into it as terraced fields.
 import { GLYPH } from './kit/strokes.js';
 import { clamp, dice, mix, noise, smooth } from './chance.js';

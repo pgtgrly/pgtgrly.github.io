@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Spring, in the morning. Botch has raked the name into the sand, Fetch runs through it, and Botch puts it right.
 import { until, wait } from '../crew/walker.js';
 

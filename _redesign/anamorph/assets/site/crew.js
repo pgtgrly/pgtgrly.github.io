@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot and dog, as marionettes. Every piece hangs on a thread of its own and at its own distance, each just big enough to fit the others when you stand in the right place: step aside and they come apart.
 import * as T from './kit/three.min.js';
 import { CREW, HALL } from './picture.js';

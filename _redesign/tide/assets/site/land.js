@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands on the land. Everything is planted once; the age of its spot decides whether it is there.
 import * as T from './kit/three.min.js';
 import { V, at, geo, join, paint, painted, box, ball, turn, pipe, sheet, mesh, drawn } from './kit/geo.js';

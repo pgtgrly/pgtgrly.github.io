@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One letter as a small picture, for a seed to carry.
 import { numbers } from './gl.js';
 import { font, loaded } from '../faces.js';

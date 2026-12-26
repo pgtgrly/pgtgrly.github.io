@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The talk itself: Fetch throws the slides on the cloth, and whoever lives nearby has come to listen.
 import { P } from '../art/paints.js';
 import { Sheet, hash, outline } from '../art/sheet.js';

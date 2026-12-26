@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The round one that runs the workshop: the studio's mark, come alive. It has no face, only a crack, and it talks with that.
 import { Px, ramp, hex } from './px.js';
 const C = ramp('0c1020 1a2036 2a3350 465680 8c9cc8'),

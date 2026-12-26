@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A numbering machine, the kind that gives every note its own number: wheels with six faces, the frame they turn in, and a
 // plate to jump on.
 import { TAU } from './gl.js';

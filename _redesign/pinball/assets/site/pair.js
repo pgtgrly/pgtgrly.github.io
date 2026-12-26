@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch stand over the slings, moulded in plastic, and watch the ball. Fizz the penguin drops by with his game.
 import { stand } from './figures.js';
 import { PERCH } from './table.js';

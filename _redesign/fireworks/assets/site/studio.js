@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's part of the evening: its bomb on the sign, and beside it the app that is being shown, as a picture of burning stars that hangs until the next one goes up.
 import { SALT, SHELL, pick } from './stars.js';
 import { game, guest, list, tiles as LETTERS, before, mixed } from './words.js';

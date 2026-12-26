@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's own two. Botch runs away with his coffee, Fetch runs after him to give back what he has found, and since they stand
 // all the way round the disc, everybody is chasing everybody.
 import * as T from '../kit/three.min.js';

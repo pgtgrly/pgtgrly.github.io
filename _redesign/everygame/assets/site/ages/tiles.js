@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Mid 1980s to 1990. The picture is laid from tiles of eight dots by eight, each with three colours out of one of four boxes of paint, and a colour behind them all.
 // People and things are sprites with three colours of their own. The background can roll along by itself, and half of it can stand still.
 import { BALL, BAT, DASHES, TELLY, chance } from '../place.js';

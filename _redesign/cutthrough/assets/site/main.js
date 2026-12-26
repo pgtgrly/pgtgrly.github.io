@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // the openings need WebGL2; without it the words stay on plain coloured paper
 const able = () => {
   try {

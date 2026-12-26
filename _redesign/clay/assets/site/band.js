@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog's pages: one shot of the film across the top. Botch types the title of the page, Fetch reads along, and when the
 // title is done they hold still and the picture gets as good as it gets.
 import * as T from './kit/three.min.js';

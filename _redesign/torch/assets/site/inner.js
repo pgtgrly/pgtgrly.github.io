@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog's pages: a painted band across the top, seen by the same torch. Every post has its own stretch of wall.
 import { dog } from './crew.js';
 import { FLAME, person } from './figures.js';

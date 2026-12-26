@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The printer. A painting goes in; five inks on linen card come out: dots at their own angles, one ink a hair out of
 // place, threads that catch the light when the card tilts. All of it is measured in millimetres of card.
 import * as T from './kit/three.min.js';

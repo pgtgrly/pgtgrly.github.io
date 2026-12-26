@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room behind the window: somebody at a desk, a lamp, a bowl of chips. It is drawn very small, and then you go in.
 import { bend, between, blend, disc, down, glow, line, oval, slab, thin } from './draw.js';
 

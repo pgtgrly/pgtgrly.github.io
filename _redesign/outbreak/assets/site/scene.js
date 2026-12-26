@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole of it: it keeps the time, follows the scroll, moves the camera and gives every part its turn.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';

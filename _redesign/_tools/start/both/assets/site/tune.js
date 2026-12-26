@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // This world's sound. Nothing is heard until somebody presses "Sound on".
 //
 // CHANGE FIRST: all of it. A tune of your own, 45 seconds at least before it comes round again, on instruments that suit

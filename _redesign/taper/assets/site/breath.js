@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's breath: flames lean away from the pointer, a quick sweep blows them out, and a flame held to the smoke jumps down it to the wick.
 import * as T from './kit/three.min.js';
 import { calm, clamp, ease } from './page.js';

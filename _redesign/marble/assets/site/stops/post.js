@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stop 1: the walnut post that the track winds round.
 import { TAU } from '../kit/shape.js';
 import { at, ball, box, ring, turn } from '../kit/geo.js';

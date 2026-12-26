@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The film projector: two reels for ears, a lens for a nose, a crank where a tail would be. It is proud of its work.
 import { PAINT, oval } from '../draw/ink.js';
 import { Body } from './body.js';

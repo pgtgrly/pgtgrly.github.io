@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // People. One of them reads the paper, and nothing whatever puts them out of register.
 import { ring } from './pen.js';
 import { N, I } from './inks.js';

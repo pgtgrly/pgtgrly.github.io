@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The falcon: it is where your pointer is, a little late, or it comes to where your finger was. The others get out of its way.
 import { clamp } from '../kit/shape.js';
 

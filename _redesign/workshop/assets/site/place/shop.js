@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shop under the computer: an open front, a plank roof that leans with the house, and everything in it still plugged in.
 import { P } from '../art/paints.js';
 import { clamp, hash } from '../art/sheet.js';

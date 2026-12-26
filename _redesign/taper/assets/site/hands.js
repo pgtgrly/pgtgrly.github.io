@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the visitor does with a pointer or a finger, turned into breath, prints and taps.
 import * as T from './kit/three.min.js';
 import { PRINTS } from './wax/matter.js';

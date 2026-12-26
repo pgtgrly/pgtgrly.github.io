@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The box is laid out again for every shape of window, and each figure takes the glass its words leave free.
 import { state } from './state.js';
 import { w, sheets, tube, S, phone } from './box.js';

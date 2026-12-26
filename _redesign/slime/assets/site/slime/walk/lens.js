@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lens, at the mould's own height: where it stands, which way it looks, and what is where on the screen.
 import { mix, smooth } from '../../kit/shape.js';
 import { small, still } from '../page.js';

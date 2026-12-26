@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stop where you draw one yourself: washing it off, having one drawn, the bowls of powder and the buttons.
 import { pick, $, $$, POWDER } from '../page.js';
 import { field, toXY, count } from './field.js';

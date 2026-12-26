@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the graphics card is told: how a panel is inked, how paper looks, how a balloon is drawn round its words.
 export const WINDOWS = 8; // most windows one panel can be cut into
 export const CORNERS = WINDOWS * 4;

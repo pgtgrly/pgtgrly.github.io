@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The works: the plate, the spring, the wheels, the tick and the balance.
 import * as T from '../kit/three.min.js';
 import { TAU, smin, smax } from '../kit/shape.js';

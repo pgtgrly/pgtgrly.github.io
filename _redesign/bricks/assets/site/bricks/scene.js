@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One moment after the other: where the page is, what moves because of it, and the picture that comes of it.
 import { clamp } from '../kit/shape.js';
 import words from '../words.js';

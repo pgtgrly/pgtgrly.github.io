@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A lullaby at the speed of something very large breathing. In for two bars, out for two.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

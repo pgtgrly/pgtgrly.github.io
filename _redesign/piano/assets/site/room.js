@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room round the piano: two candles you can blow out and light again, and the pedals under the keys.
 import { clamp } from './kit/shape.js';
 

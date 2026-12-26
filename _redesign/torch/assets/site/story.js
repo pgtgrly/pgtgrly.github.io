@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other story. The page never mentions it, nothing points at it, and it makes no sound that gives it away.
 //
 // A man was buried here before his walls were finished: no face on his coffin, no name in the band, and the people who should

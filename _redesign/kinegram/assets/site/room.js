@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio round the table: a sweep of coloured paper, a big soft box high on the left, a strip light on the right, a kicker behind.
 import * as T from './kit/three.min.js';
 import { mix } from './kit/shape.js';

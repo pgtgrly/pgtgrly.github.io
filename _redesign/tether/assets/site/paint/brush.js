@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The brush. Takes a rough coloured drawing (the guide) and paints it over with thousands of strokes of gouache:
 // broad ones first, then finer ones only where there is something to say. Edges stay a little dry and ragged.
 const SEG = 8; // straight bits in one stroke

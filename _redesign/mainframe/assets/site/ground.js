@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The night behind the city and the wet black floor under it, with the streets drawn on it like the copper on a circuit.
 import { HEAD } from './gpu.js';
 import { AIR, LENS } from './air.js';

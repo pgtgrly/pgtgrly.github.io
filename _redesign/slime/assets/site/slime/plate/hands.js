@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a hand can do to the plate: put something down, cut a vein, or touch somebody.
 import { band, scroll, small, $, $$ } from '../page.js';
 import { NEVER } from '../mould/grid.js';

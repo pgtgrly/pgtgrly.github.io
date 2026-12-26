@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: evening in the garage, and the two of them far too close to a lamp that used to be a bomb. The visitor can work
 // its pump. Near the end the camera backs off, and it was a table with lamps round it all along.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot and his dog, painted by the same hand as everybody else down here. It takes a moment to notice.
 import { box, limb, oval } from './figures.js';
 

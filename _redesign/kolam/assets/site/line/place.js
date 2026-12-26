@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A place on the way: where its words are on the stone, and the work done there besides the line.
 import { $, clamp } from '../page.js';
 import { live } from '../live.js';

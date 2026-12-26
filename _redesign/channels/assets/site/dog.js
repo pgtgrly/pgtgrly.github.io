@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The real Fetch. He sleeps on top of the warm television with his tail over the picture, and wakes for what is worth it.
 import { clamp, rng } from './kit/shape.js';
 import { DOG } from './shaders/dog.js';

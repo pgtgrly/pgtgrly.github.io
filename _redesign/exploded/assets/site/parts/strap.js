@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two halves of leather, bent as if there were a wrist, and a buckle.
 import * as T from '../kit/three.min.js';
 import { mix, clamp } from '../kit/shape.js';

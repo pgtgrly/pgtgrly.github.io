@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A reed, a frame drum and finger bells behind a lit cloth, in sevens: three, two, two.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

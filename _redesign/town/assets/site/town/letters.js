@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands on the studio's shelf: the featured game's letters, the crane that brings the missing ones, its penguin,
 // and for every other app its sign, cut from tin and set with bulbs.
 import { V, at, ball, box, can, clamp, join, lampLit, mix, paint, pipe, T, TAU } from './make.js';

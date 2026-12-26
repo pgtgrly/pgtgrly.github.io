@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The disc is a round sand picture. For another app the bomb comes loose and runs down as black powder, and that app's mark builds up
 // from the bottom in layers of coloured sand. The featured app has the bomb itself.
 import { clamp, mix, noise } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What Fetch chases light in: a small red rocket without a lid.
 import { disc, oval, slab, thin } from './draw.js';
 import { bubble, face } from './fetch.js';

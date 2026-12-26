@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of the name: brass bodies with a pillow of white enamel let into each face.
 import * as T from '../kit/three.min.js';
 import { mesh } from '../kit/geo.js';

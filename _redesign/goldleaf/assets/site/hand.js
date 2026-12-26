@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Versals: capitals that were never written, but drawn with a quill as an outline and then filled in. Height 1, y goes down.
 // k squeezes a letter without thinning its stems; t is how heavy the stems are.
 import { canvas } from './pen.js';

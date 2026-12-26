@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words of the page, held against the wall: each block stands where the rock was blackened for it, and stays there as one walks by.
 import { calm, root, stops } from './page.js';
 import { go } from './tour.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rule behind every kolam here. Dots, and bonds between some of them. A line runs round every dot and crosses itself
 // half way along each bond. Whatever the bonds, the line always closes; if they make a tree, it is one single line.
 export const TAU = Math.PI * 2;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One low lamp and a pale room. How paper answers to them: the strips and the card both use these lines.
 export const LIGHT = `
 uniform vec3 uLamp,uLampC,uRoom; // the way to the lamp, its light, and what comes from everywhere else

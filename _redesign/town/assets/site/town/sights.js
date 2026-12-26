@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Places nobody has to stop at: the temple, the metro over the north road, and a block of flats that is never finished.
 import { K, Heap, place, at, can, mix, T } from './make.js';
 import { F, ROAD } from './plan.js';

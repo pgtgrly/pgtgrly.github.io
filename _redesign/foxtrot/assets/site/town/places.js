@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The places the film stops at. Each stands on the table at its own angle, and the houses leave room for it.
 import { KIND } from './cut.js';
 import { crooked, pane, door, awning, chimney } from './houses.js';

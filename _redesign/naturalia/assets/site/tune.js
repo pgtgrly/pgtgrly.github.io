@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a quiet library sounds like when somebody plays in the next room: a lute, a wooden flute and two viols, and long rests between them.
 // Under it the noises of the work itself: a burin in copper, tissue being lifted, a cloth that takes the ink away.
 //

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch: a dog of bones, found in the wrong layer, with verdigris ears and a string of carnelian round his neck.
 // On a dig full of bones he is the happiest dog there is.
 import * as T from '../kit/three.min.js';

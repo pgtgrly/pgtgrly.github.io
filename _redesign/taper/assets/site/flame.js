@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Real flames: a blue foot, a dark cone round the wick, a bright body with a soft tip. All of them in one go.
 import * as T from './kit/three.min.js';
 import { light, LIGHT } from './light.js';

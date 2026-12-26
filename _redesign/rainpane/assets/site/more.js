@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A list that is longer than its half of the window. The heading keeps its room; of the talks as many are shown as fit, with a line under them that wipes the glass for the next ones. The posts have a page of their own.
 import { clamp } from './kit/shape.js';
 import { $, now } from './page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dog, who brings the next one: a small dark visor with two eyes, one ear up and one down, a collar, a plus on each hip, and a tail of bent wire.
 import { BURN, eye, joint, loop, on } from './puppet.js';
 

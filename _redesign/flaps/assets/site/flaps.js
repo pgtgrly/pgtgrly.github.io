@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A wall of split flaps in low sun: starts it, keeps it going, and moves the camera as the visitor scrolls. stage.js has everything in it.
 import { loaded } from './faces.js';
 import { Hand } from './hand.js';

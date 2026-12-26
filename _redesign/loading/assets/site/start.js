@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in. The name is on the page as a drawing from the first moment; if the living one can't start, that drawing does the loading.
 const root = document.documentElement;
 const plain = (e) => {

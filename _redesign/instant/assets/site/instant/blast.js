@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's end of the table: the fire, the front of the blast, a robot who is just ahead of it, and the letter tiles.
 import { solid, HEAD, CLEAR, BOX_V } from './things.js';
 import { CREW } from '../kit/mascot-sdf.js';

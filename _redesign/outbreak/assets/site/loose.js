@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The small windows that nobody ordered. They can be dragged, and then they write; closed, and then there are two;
 // and the smaller they are, the shier.
 import { clamp, rng } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How it decides which ways to keep. This is the tube model of Tero, Kobayashi and Nakagaki: press on one crumb after another, let the
 // rest drink, and let every tube grow or wither by how much runs through it. So the short ways win, and a cut one is replaced.
 import { NEVER } from './grid.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plates: how each kind of thing on the page is painted. Solid walls, painted figures, the land and its sky, the frame, and the stems in the margin.
 import { V, F } from './press.js';
 export const SOLID_V =

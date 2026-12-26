@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's apps, in vapour: the letters of the one with something to spell, and a very round, cross little cloud with a fuse; for the others, their outline.
 import { list, spelling } from './words.js';
 import { loops } from './marks.js';

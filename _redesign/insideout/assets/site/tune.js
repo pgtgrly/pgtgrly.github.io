@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A tune that is turned inside out without being cut: at every stop a few more of its steps go the other way, until up is down.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ten letters at the bottom. They have been there since the first moment, very small, and stop by stop they come nearer:
 // on the way down each is put where it is seen from that place, and at the last stop where it really stands.
 import { FOCUS } from './place.js';

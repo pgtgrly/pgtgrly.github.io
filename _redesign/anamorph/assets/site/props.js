@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What somebody left standing in the hall: the roof beams, a bench, ladders, a crate and the reels all that thread came off.
 import * as T from './kit/three.min.js';
 import { V, at, join, box, can, ring, turn, pipe, paint } from './kit/geo.js';

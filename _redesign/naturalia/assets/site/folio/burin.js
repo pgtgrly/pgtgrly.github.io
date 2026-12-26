@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The burin. There is no grey anywhere in here: a tone is how wide a line is. The lines follow the skin of whatever they cut, and split
 // or run out so that they stay the same distance apart on the paper, however the skin turns away.
 const CUT = `

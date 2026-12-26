@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Twelve fish through twelve hoops.
 import * as T from '../kit/three.min.js';
 import { can, join, paint } from '../kit/geo.js';

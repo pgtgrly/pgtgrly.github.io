@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that hangs and stands in the hall, as lists the graphics card can draw at once: the things, the reels under the roof, the threads.
 import * as T from './kit/three.min.js';
 import { THINGS, build, stock } from './things.js';

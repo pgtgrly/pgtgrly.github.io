@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every bag on the belt does while you watch it: things hop when they are touched, a glass wanders, bags go round, a fuse burns, books turn over.
 import { before, list as apps, tiles } from './words.js';
 import { mix, place, TAU, times } from './forge.js';

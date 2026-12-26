@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every picture of the piano starts with: the camera, some noise, the room as metal sees it, and three layers of light.
 // The piano. One camera: the eye is 24 white keys in front of the paper, so the paper stays flat to the page and everything
 // nearer or further falls into true perspective. Light is kept in three layers (room and inner lamp, left candle, right candle),

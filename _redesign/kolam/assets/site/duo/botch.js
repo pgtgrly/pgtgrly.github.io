@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, the studio's robot, in rice flour: an orange ring round bare black stone, two tall eyes, an antenna that was bent once, and a
 // steel tumbler of coffee that must not spill. Measured from between its feet, y up; a step of 1 is from dot to dot.
 import { raw, mix, clamp } from '../page.js';

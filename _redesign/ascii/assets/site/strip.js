@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same place on the other pages, seen from further off, and typed with the words of the page you are reading.
 import { loaded } from './faces.js';
 import { distance, write } from './kit/strokes.js';

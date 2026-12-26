@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One globe close by: a small world in water, the glass round it, its shadow and its stand.
 import * as T from '../kit/three.min.js';
 import { Tiny } from '../tiny/parts.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Smoke, stars, speed lines. Each is alive for a moment and is drawn in the page's two colours, so it turns over at the line.
 import { TAU, clamp, mix, smooth, limb, stroke, dab, rng, curve } from './ink.js';
 export class Effects {

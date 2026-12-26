@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A strip of gummed paper, a little lifted in the middle.
 import { Form } from './form.js';
 import { smooth } from './sums.js';

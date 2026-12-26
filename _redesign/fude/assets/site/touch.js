@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What lies under a dot of the page: the tree, the ground, a mountain or the sky.
 import { onMap } from './wake.js';
 

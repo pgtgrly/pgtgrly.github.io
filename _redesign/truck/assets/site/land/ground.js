@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ground, road and all: one sheet that always lies under you.
 import * as T from '../kit/three.min.js';
 import { MIDDLE, HALF, G, GLSL, NOISE } from './shape.js';

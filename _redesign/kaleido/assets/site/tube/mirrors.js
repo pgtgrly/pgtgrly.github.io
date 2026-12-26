@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the mirrors stand: so many round the middle, close in or far out, so that the words of a stop fit between them.
 // A wall is [nx, ny, d]: which way it faces, and how far off it is.
 import { band, word } from '../page.js';

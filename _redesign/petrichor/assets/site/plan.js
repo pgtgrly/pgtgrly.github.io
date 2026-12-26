@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plan of the court, in metres: which line is cut where, when the water gets to it, where the slabs meet, and where the camera stands.
 // The whole floor is one tortoise. Its lines are written in the animal's own terms (f: forward from the middle of the shell, s: sideways),
 // so a wide screen gets it lying down and a phone gets it standing up.

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Road music from a cab with a cracked speaker: a one-string twang, a big two-headed drum and a reed over the top.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

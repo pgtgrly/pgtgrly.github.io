@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A night village on floating islands, where the houses are the letters of a name. This starts it and keeps it going.
 import { game } from './words.js';
 import { painter } from './run/gl.js';

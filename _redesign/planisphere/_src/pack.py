@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # all figures -> assets/site/plates.js (the drawings) and figures.js (what is needed to frame them)
 import json,base64,struct,sys
 root=sys.argv[1]+'/'

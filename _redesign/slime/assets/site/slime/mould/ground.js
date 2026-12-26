@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is done to it from outside: spores that land, words and salt it must go round, cuts, and a vein that is always wanted.
 import { clamp } from '../../kit/shape.js';
 import { NEVER, free, round, incoming } from './grid.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things that cross the sky: meteors, and now and then a satellite that fades as it runs into the shadow of the Earth.
 import { TAU, clamp, mix, smooth } from './kit/shape.js';
 import { turned, flip, unitv, toDir } from './turns.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A music box somebody left on the workbench, with a warm chord under it, crickets, and the wind that keeps the islands up.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

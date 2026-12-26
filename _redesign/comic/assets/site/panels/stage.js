@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A talk: one spotlight, one lectern, a full house, and a bomb waiting in the wings.
 import * as T from '../kit/three.min.js';
 import { at, ball, box, can, sheet, V } from '../kit/geo.js';

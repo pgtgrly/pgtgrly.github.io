@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What this page is: where it is drawn, what the visitor asked for, and the names of its channels.
 export const root = document.documentElement,
   canvas = document.querySelector('.tube'),

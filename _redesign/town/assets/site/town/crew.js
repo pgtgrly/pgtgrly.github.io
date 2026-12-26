@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, out of what an Indian roof and the street below it have to offer: an orange water tank with loudspeakers
 // for ears, and a dog that used to be a scooter. Botch works the crane. Fetch keeps the place of the missing letters.
 import { V, at, ball, box, can, clamp, join, paint, pipe, T, TAU, turn } from './make.js';

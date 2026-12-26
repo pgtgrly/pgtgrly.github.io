@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The low table, with tea on it.
 import { TAU } from '../kit/shape.js';
 import { V, turn, pipe, sheet, paint } from '../kit/geo.js';

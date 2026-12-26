@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wall with its pages, the hall behind it and the camera: everything that has to be there for one picture.
 import { flat } from './eye.js';
 import { hall } from './hall/hall.js';

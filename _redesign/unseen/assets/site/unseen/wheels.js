@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Three wheels that do not turn. Four tones in a fixed order, dark to light and round again, are enough to make the corner of the eye disagree.
 import { Plate, clamp, smooth, TAU, still, wake } from './bench.js';
 export const TONES = ['#0b0b12', '#2c46c8', '#ffffff', '#f2c230'],

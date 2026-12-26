@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same body with fewer sides: again and again the edge whose loss moves the surface least is closed up.
 export function thin({ pos, nor, idx }, part, keep) {
   const P = [],

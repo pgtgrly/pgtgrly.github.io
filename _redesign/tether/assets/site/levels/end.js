@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end of the way, at sunrise. A bell for every link; when they have rung, the two sit down on the edge with one mug.
 import { go, tap } from './goals.js';
 import { THICK } from './talks.js';

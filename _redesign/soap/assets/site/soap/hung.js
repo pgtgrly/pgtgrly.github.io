@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wire frames along the room: two rings, a cube, a helix with a turn for every post, and a pyramid.
 import {
   steels,

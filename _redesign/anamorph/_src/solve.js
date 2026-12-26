@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Hangs the cloud: every thing has its own place in the ceiling, and for every picture it looks for a height (and a turn) on its own thread that fills the picture, moving sideways as little as it can.
 import * as T from './kit/three.min.js';
 import { FRAME, HALL, sunAt, put3 } from './picture.js';

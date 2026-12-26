@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the workshop is made of. Each is a square of surface, worked out once and laid on things without a seam.
 import * as T from '../kit/three.min.js';
 import { stuff } from '../kit/look.js';

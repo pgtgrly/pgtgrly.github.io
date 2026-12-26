@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A tango for something with eight arms and no intention of being honest: accordion, plucked bass, one sly fiddle. Every side of
 // the note has its own players. And the noises of paper, copper, a numbering machine and a bomb.
 import { song } from './sound/score.js';

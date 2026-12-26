@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Instruments and noises made from nothing: no recordings. Every one is `voice(ctx, out, when, { hz, len, gain, … })`
 // and cleans up after itself. `out` is the bus to play into; `when` is a time on the context's clock.
 import { dice } from './theory.js';

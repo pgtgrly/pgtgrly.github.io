@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of this record. Each is drawn once as a path for a pen. On the label and on the walls the pen has three points, so every stroke is three lines side by side, like grooves.
 // The page's headings are the same letters with one broad point: type/runout.woff2 is made from this file.
 // A capital is one high. l: a line, x y x y. e: part of an oval, cx cy rx ry from to (in quarter turns, 0 is right, 1 is up). First comes how wide the letter is.

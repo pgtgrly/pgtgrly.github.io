@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The desk from left to right: a page, a bridge, the studio's workbench, a keyboard, five more pages and a mug. Every zone gives its drawing, its ledges and the way through.
 
 import { Drawing } from './pen.js';

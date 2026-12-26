@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // It is one body: whatever the flow says, the cheapest living way from each crumb to the next is never let go.
 import { NEVER, incoming } from './grid.js';
 

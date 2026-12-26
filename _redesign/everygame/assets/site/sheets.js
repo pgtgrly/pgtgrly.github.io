@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // His words, over the picture. Each stop has a sheet that hangs in the upper part of the window while its age is on. When one age gives way to another, the sheets
 // are cut along the very same ring as the pictures: so the letters change with the rest.
 import { clamp } from './place.js';

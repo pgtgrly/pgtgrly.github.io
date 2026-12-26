@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's field. Every fall and every rise brings up another picture, because the side nobody can see is painted just before it is needed.
 import { Tiles } from '../tiles.js';
 import { PITCH, FAR } from '../topple.js';

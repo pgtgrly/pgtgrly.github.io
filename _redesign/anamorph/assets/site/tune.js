@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The notes of one waltz, hung all over the room: high, low, left, right. Stand in the right place and it is a tune.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

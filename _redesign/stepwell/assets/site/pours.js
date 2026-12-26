@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Anything that pours down the stairs: sand in May, water in July.
 import { smooth } from './kit/shape.js';
 import { motes } from './kit/nature.js';

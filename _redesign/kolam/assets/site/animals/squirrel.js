@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A palm squirrel: three pale stripes, a tail like a bottle brush.
 import { V, TAU } from '../floor/things.js';
 import { c3, here, size, nibble, luck, limbs, DARK, GRAIN } from './limbs.js';

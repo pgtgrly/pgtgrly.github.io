@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is on the plate right now. One object, so that everybody who works on it sees the same plate. Places are in page pixels.
 export const MARGIN = 48; // the trail reaches this far past the edges of the screen
 

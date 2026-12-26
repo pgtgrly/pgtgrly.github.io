@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Flat words in the dark: a line of our capitals, or a few lines that fit a width, as faces that hang wherever they are put.
 import { glyph, FIELD } from './glyphs.js';
 import { seenBy } from './eye.js';

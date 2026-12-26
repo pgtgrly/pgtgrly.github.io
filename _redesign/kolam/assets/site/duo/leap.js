@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // When another app is asked for, Fetch jumps through the picture: the old one is swept away on the way up, and the new one stays behind on
 // the way down. Asked again in between, the dog turns round in the air.
 import { live } from '../live.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the food is cooked in and served from: glazed bowls, bamboo, wood, enamel. Pieces are painted with kit/geo.js and share one material;
 // `finish` adds what is particular to one kind of stuff.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The album: which photographs of whom are needed, in what order, and which one to show right now.
    A photograph is ordered as plain words (who, which pose, which side), so the graphics card or a worker can take it. */
 import { holding } from './folk.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Morning. A clean wall, a sketch of three letters, and the cans.
 import { Art, fit, letters } from '../spray/art.js';
 import { FAT } from '../spray/letters.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The board of 576 little tiles, white on one side and black on the other, standing up or lying down.
 import { COLS, KIND, P24, PL, ROWS, T11, WHITE, YAW } from '../pieces.js';
 

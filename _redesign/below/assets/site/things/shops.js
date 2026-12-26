@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The row of shops: four ways to build one, and in its window whatever stands for the app. Also the steps that lead there.
 import { box, ring, trace } from '../curve.js';
 import { glyph } from './alphabet.js';

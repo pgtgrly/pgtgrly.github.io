@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The capitals themselves: how wide each is, and how it is put together from the strokes in hand.js. Height 1, y goes down.
 // A game may spell any word it likes with them, so the alphabet is whole.
 

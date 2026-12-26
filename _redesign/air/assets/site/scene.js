@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A page of still air, photographed so that the air itself shows. Everything on it is invisible: you see only what its warmth does to the air.
 import { open, gl, soft, Program, WHOLE, cover, clamp, mix, smooth } from './air/gl.js';
 import { Air } from './air/flow.js';

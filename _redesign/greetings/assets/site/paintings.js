@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painter's side: one town, one lake that mirrors it, one sun, and a picture of any of the ten views on request.
 import * as T from './kit/three.min.js';
 import { mesh } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the hall sounds like. Every stone that falls is one small click, and thousands of them are a rush like rain.
 // The music is made in the same way: two pairs of hands on wooden bars play one pattern, one of them a step shorter, so that a wave runs through it.
 import { degree, hz } from './sound/theory.js';

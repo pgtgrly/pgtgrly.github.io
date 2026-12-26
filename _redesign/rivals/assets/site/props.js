@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things the cats use. K is the ink and L the paper, whichever side of the line they are on.
 import { TAU, mix, shape, limb, stroke, dab, feather, wet } from './ink.js';
 export const GREY = '#808080';

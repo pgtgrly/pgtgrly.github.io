@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the box is made of: crackled paint, black plastic, steel, rubber and white enamel. All of it is lit by the tube too.
 import * as T from './kit/three.min.js';
 import { stuff } from './kit/look.js';

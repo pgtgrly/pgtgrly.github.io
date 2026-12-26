@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fuse: it burns, the bomb goes off, and Fetch runs round the hole and draws the bomb back in.
 import { TAU, clamp, mix, noise } from './kit/shape.js';
 import { GREY, RED, GOLD, ORANGE } from './pen.js';

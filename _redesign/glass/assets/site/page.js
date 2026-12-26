@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page itself: its parts, how it was opened, and what it says aloud.
 const Q = new URLSearchParams(location.search);
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a moment does: the tube turns, the words fade in when it comes to rest, and everything in the cap moves on.
 import { band, still, pinned, $ } from './page.js';
 import { clamp, mix, smooth, TAU } from './tools.js';

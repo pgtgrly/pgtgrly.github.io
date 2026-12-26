@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who else is here, and what they do all night.
 import { state } from './state.js';
 import { clamp, mix } from './kit/shape.js';

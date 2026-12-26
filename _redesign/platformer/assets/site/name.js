@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page of the notebook. The name is built like a street, out of whatever letters it has.
 import { clamp, mix, rng } from './kit/shape.js';
 import './pen.js';

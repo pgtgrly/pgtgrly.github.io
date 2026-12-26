@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The second level: the library inside the mountain. It is dark, and only what is near a light can be seen.
 import { Px, sprite, ramp, hex, rng, clamp } from '../px/px.js';
 import { land, SNOW } from '../px/land.js';

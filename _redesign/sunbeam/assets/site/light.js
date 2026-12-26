@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one piece of light: a small white ball with a glow in steps, and the line it leaves behind.
 import { TAU, disc, eyes, glow, thin, twinkle } from './draw.js';
 import { LIGHT } from './colours.js';

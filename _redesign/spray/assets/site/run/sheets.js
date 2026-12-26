@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The graphics card: the programs, and the sheets that remember the wall.
 import { now } from './now.js';
 import { gl, soft, Program, Sheet, Dabs, WHOLE } from '../spray/gl.js';

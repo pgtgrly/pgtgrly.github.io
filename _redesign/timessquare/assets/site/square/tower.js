@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The tower in the middle. Its front is cut open: the display is a room.
 import { K } from './stuff.js';
 import { AD } from './ads.js';

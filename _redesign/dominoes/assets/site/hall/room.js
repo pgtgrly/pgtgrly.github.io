@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sports hall, as the light in it sees it: a box with two rows of tall windows. Everything is worked out from where a ray goes,
 // and every edge is filtered by how wide the look is, so the same few lines serve the eye, the polish on the floor and the shine on a domino.
 export const ROOM = { x0: -10, x1: 13, y1: 8.6, z0: -20, z1: 17 };

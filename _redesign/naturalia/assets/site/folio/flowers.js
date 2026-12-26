@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Flowers, each put together round an axis of its own.
 import { blend } from './dyes.js';
 import { cross, mix, norm, plus, smooth, TAU, times } from './sums.js';

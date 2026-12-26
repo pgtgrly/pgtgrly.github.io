@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things that are carried, let fall or thrown: letters, a mountain, clouds, waves, umbrellas, fish, flowers.
 import { TAU, mix, rng } from '../kit/shape.js';
 import { DYE, piece, smooth, circle, box, inset, walk, bounds } from '../hide.js';

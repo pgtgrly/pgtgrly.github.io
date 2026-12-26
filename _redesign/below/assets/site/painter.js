@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Paints one thing: the picture in its full size and smaller and smaller ones after it, for when it is far away or out of focus.
 // It runs in a worker of its own (easel.js), or in the page where that can't be had.
 import { Pen } from './pen.js';

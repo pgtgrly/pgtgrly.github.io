@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two characters in ink: the kit's puppets, with every painted part turned into an ink of this place.
 import * as T from '../kit/three.min.js';
 import { fetch, robot } from '../kit/mascot.js';

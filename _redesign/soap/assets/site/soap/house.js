@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wash house, built: glazed walls, deep windows, a copper trough with a dripping tap, a plunge pool, and two louvred shutters at the end.
 import * as T from '../kit/three.min.js';
 import { V, paint, at, join, box, can, ball, pipe, geo, sheet } from '../kit/geo.js';

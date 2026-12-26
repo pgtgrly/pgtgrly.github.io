@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The people round us at the end. We stand among them, so they are seen from behind: coats, hoods, hats and hair, arms that go up, phones held over heads.
 // Each is put together from a body, a head and two arms, so a few shapes give a whole crowd. The shapes are cut in a worker while the show runs.
 import { rng, nets, smin, egg, bone } from './kit/shape.js';

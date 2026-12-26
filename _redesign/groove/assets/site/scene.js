@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A record, and everything down in its groove. This file runs it: what is made when, what turns, what is drawn, and what the hand does.
 import { gpu } from './gpu.js';
 import { apps } from './apps.js';

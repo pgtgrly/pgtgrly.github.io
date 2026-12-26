@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Late summer, after sunset. One firefly is brighter than the others, and Fetch wants to know what it tastes like.
 import { leap } from '../crew/moves.js';
 import { until, wait } from '../crew/walker.js';

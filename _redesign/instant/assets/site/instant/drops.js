@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Thousands of small things. A square each, and inside it the true shape: a drop, a crumb, a ring of cereal, a grain of sugar, a splinter of glass.
 import { COMMON } from './light.js';
 import { CLEAR } from './things.js';

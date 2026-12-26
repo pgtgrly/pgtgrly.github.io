@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Makes Cellar Hook, the typeface of the headings, from the letters the place itself is built with.
 //   node face.mjs <file.json>, then makefont.py turns that into a font file. The small letters are small capitals.
 import { writeFileSync } from 'node:fs';

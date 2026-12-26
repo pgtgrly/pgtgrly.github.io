@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One sheet of paper that is never swapped for a clean one. Four things are kept for every point of it:
 // r the charcoal lying loose, g what was rubbed out and stayed in the paper, b blue pastel, a how much a hand has rubbed here since.
 import { gl, soft, Program, Sheet, WHOLE, cover, rng, TAU } from './gl.js';

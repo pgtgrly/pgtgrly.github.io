@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A camera that sees in letters. The place is drawn small and never shown; each cell of the page looks at its own bit of it
 // and picks a sign.
 import * as T from '../kit/three.min.js';

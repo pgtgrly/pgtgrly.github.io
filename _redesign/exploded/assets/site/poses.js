@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the watch is at each stop, on a wide window and on a tall one.
 // yaw 0 is face on, 180 is the back. t: what is in the middle. w, h: how many millimetres must fit; x, y: how far off the middle of the window.
 // f and b: how far the front and the back are opened, e: how far apart; g, q, d: the back, the wheels and the dial go further away; o: how far the letter disc hangs down.

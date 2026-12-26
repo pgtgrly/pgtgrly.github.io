@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One moment of the book: the page that turns, everything that folds with it, and the light.
 import { state } from './state.js';
 import { look, wob, w, lamps, fill, scene, cam, PW, tight } from './lamp.js';

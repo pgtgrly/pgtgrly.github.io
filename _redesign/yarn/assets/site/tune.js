@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Knit two, purl two, on a guitar by the stove. A recorder comes in when it has finished its tea.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

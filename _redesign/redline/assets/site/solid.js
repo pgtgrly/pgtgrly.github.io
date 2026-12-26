@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bodies made of flat faces, and how they get into the picture: hollow letters, boxes, and anything that is pushed out of an outline.
 import { glyph, inside, FIELD } from './glyphs.js';
 import { plane } from './tube.js';

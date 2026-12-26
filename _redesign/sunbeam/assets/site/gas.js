@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The crowd inside the Sun: a few hundred balls that push each other about and flow around the letters. A piece of light
 // gets through it the way it really does, one bump at a time.
 import { TAU, between, clamp, dice, disc, eyes, stamp } from './draw.js';

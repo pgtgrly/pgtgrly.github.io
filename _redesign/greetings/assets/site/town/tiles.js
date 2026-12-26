@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A wide sheet cut into squares that share their points. A square nobody looks at isn't drawn.
 import * as T from '../kit/three.min.js';
 

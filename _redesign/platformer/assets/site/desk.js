@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The real things: a desk by a window, seen from above, and what is lying on it. One unit is one centimetre. x runs right, y up the desk, z towards you.
 import * as T from './kit/three.min.js';
 

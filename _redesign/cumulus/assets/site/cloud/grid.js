@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puffs become a block of numbers: how far every place is from the edge of the cloud, below zero inside.
 export const REACH = 0.32; // units: nothing further away than this is measured
 

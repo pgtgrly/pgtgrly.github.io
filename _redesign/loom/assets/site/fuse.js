@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fuse is a cord in the cloth. It burns from the spark by Botch's hand to the bomb; then the picture comes apart, and has to be woven again.
 import { clamp, TAU } from './kit/shape.js';
 import { after } from './words.js';

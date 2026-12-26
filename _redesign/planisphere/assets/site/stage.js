@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the page gives the picture: its canvas, its stops, the room the words take, and what the visitor asked for.
 import { rad } from './sky.js';
 

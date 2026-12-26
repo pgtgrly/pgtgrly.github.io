@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: a narrow window on the same flats. Text cursors wade over the blog, arrows stand as a post's year, and on the lost page they wait by the sign.
 const body = document.body,
   root = document.documentElement,

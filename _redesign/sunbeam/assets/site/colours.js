@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every colour in the picture, by the place it belongs to. The words have theirs in site.css.
 export const HOT = [
   '#fffdf0',

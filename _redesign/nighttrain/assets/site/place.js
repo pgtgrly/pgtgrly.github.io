@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every stop after the first has in common: a set built in the round, a camera that rocks with the train, and lamps that a set of real things is lit by.
 import * as T from './kit/three.min.js';
 import { mesh } from './kit/geo.js';

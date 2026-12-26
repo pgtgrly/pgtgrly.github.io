@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The clouds that are photographed once and then stand about as sheets: what each kind is made of, as puffs [x, y, z, r, …] in a box of its own.
 import { dice } from './puffs.js';
 

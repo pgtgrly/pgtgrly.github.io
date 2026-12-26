@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room behind the player, and the parts of the piano that never move.
 import { HEAD, LIGHT } from './common.js';
 

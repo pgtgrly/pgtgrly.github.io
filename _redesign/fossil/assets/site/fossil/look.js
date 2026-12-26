@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How it is seen: straight down, in low sun. Finds are drawn into two pictures (height and direction, then colour), and one shader lights ground and finds together.
 import * as T from '../kit/three.min.js';
 import { NOISE, HASH, LAND, flat } from './ground.js';

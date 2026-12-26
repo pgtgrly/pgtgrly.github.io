@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every plate on this page shares: a canvas that fits its section, and a loop that sleeps when nothing moves or nobody can see it.
 export { clamp, mix, smooth, rng, TAU } from '../kit/shape.js';
 const q = new URLSearchParams(location.search);

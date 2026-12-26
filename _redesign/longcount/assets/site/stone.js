@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Light and stone. Every surface in the court is lit here: one sun through a gap in the leaves, the sky above the walls, the light that comes back off the sunny stone, and small fires at night.
 import * as T from './kit/three.min.js';
 import { RELIEF, RING } from './carve.js';

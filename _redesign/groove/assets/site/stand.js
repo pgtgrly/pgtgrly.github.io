@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The deck from the side, with everybody on it: where the camera stands at each of its three stops, and all that the shader has to be told.
 import { paper } from './bake.js';
 import { pieces } from './letters.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch at work. Each stop has a job for both, written as a script; between stops they walk, ride or run to the next one.
 import { clamp, mix } from '../kit/shape.js';
 import { Path } from '../kit/geo.js';

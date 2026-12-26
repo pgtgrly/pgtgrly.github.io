@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Six that live on land and in the air: a mantis, a stag beetle, a snake, a moth, a tern, a bird with too much beak.
 import { blend, dye } from '../dyes.js';
 import { Form, curve } from '../form.js';

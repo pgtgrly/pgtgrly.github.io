@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Your hand on the table: pushing chips, brushing the felt, swinging the lamp. And the rake, which tidies up behind you.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's hand: it carries the lamp, and whatever puppet it takes hold of.
 const NOT_OURS = 'a, button, .board';
 

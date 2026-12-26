@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The speaker, on the left half of the stage. When the curtains open, a hand goes up.
 import { join } from './kit/geo.js';
 import { clamp } from './kit/shape.js';

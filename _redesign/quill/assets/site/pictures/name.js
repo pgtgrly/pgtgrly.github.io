@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: every letter an outline of two strips, packed with coils, and no two letters packed the same way.
 import { strokes, LETTERS } from '../letters/alphabet.js';
 import { Field } from '../letters/field.js';

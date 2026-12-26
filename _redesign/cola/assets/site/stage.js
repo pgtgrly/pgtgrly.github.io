@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the drink stands on: the graphics card’s programs, the size of the glass, the bubbles and the ice.
 import { state } from './state.js';
 import words from './words.js';

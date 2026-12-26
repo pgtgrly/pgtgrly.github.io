@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pond at the second stop: where everything in it stands, and what happens when something touches the water.
 import * as T from '../kit/three.min.js';
 import { TAU, mix, noise, rng, smooth } from '../kit/shape.js';

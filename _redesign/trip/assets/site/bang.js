@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb: a fuse, then the room goes round through itself and comes back spelled differently.
 import { state } from './state.js';
 import { smooth } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one that is not a watch part.
 import * as T from '../kit/three.min.js';
 import { bomb } from '../kit/studio.js';

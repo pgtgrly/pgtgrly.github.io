@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's games the way games were sold: a cartridge or a disc for each, one with its face to you and the rest with their blank backs. A small picture of
 // square dots, painted again only when another one is taken out.
 import { apps } from './apps.js';

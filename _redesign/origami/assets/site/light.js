@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: one soft lamp and the sky, sixteen shadow pictures a frame. Paper shades paper, paper colours paper, and the shadow falls on the real page under the canvas.
 import { CELLS, FS, FS_COPY, FS_CREASE, FS_SHADOW, VS, VS_CREASE, VS_FULL } from './shaders.js';
 

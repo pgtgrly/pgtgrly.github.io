@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painted bands: work in the fields, boats on the river, people with trays, and the row that somebody is still finishing.
 import { PAINT } from './wall.js';
 import {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stop 2: the orange board in the loop, full of small dimples. Blue marbles jump off the rails and settle in them as a picture of the app
 // that is being shown. When its time is over they roll out and fall.
 import * as T from '../kit/three.min.js';

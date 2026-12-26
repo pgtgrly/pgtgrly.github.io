@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sixth place: a street of shops under an arcade that has lost its glass. A shop for each app, one behind another,
 // and the eye goes from one to the next the way a camera does: what was sharp gets soft, what was soft gets sharp.
 import { FOCUS } from '../place.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painter's box: pigments, a quill, and leaf laid on raised ground. Everything is painted twice at once, on two sheets:
 // what colour it is, and what it is made of (red: gold or not, green: how high it stands off the skin).
 export const rng = (s) => () => {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one strand of wool that runs through all of it, and how it is pulled out and knitted again.
 import { state } from './state.js';
 import * as T from './kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's other apps. When one of them is on show the bomb sinks into its plinth, and the app's picture goes up there instead,
 // out of blocks. Going from one to the next, the blocks fly over and find new places. The bomb is back when its own app is.
 import { clamp, smooth, rng, TAU } from '../kit/shape.js';

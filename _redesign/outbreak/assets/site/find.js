@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The day job: the machine's own search. Nobody types, it finds things by itself, and it opens them faster than anybody could close them.
 import { rng, mix } from './kit/shape.js';
 import { ink } from './hues.js';

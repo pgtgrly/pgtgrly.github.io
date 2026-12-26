@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Shapes to cut. A shape is a list of closed outlines; where outlines of one shape overlap they are one opening, and a "gap" is paper left standing inside it.
 export const TAU = Math.PI * 2,
   clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),

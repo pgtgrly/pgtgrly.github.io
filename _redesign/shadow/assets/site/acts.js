@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Five short pieces, each going round on its own until somebody interferes.
 import { name } from './acts/name.js';
 import { studio } from './acts/studio.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A tune with itself inside it. A slow waltz on felt; the same waltz twice as fast and an octave higher, as a globe on the bench would
 // play it; and the same again inside that one. It keeps to five notes, so the three fit however they fall.
 import { song } from './sound/score.js';

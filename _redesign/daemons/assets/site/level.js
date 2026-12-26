@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The level: two lines of rooms whose map spells the name. The walls are put up by pranav.js and garg.js. */
 import { Plan } from './view.js';
 import { dusk } from './tex.js';

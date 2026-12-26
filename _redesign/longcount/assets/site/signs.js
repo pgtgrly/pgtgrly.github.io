@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The signs, drawn as cutting instructions on a block 100 across (y goes down). They are my own simplified versions of the well known forms.
 import words, { after } from './words.js';
 // Each instruction is a letter for what the chisel does, a letter for the shape, then numbers:

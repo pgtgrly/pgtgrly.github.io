@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's part: the bomb that hangs in front of the sun, its fuse, what comes of it, and each app's own picture, all of them flown by birds.
 import { apps } from '../apps.js';
 import { dots } from '../marks.js';

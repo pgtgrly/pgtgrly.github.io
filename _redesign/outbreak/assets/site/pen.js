@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Writing with windows. A pen pulls one window along a path and the screen keeps every place it has been.
 import { GLYPH } from './kit/strokes.js';
 import { clamp, mix } from './kit/shape.js';

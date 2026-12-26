@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way between two places: the sides of the shaft, and things on every depth so that it is never empty. Every place asks for its own.
 
 export const DEEP = 24; // from one place to the next

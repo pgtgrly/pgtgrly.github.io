@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything is made twice or more: as a body the light can fall on, as pencil strokes that lie along it, and as strokes of paint.
 import { clamp, mix, TAU, PI, add, sub, mul, dot, cross, unit, len, lerp, rng, M } from './gl.js';
 import { shape, span, step, GL } from './font.js';

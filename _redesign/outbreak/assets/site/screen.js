@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The memory of the pretend machine's screen. Nothing wipes it: a window that moves leaves a copy of itself wherever it has been.
 // Every copy is kept with its colour and with the way each dot faces, so that one lamp can run along thousands of edges.
 //   stamp(…)              one copy that stays

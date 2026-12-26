@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Loden, Moss, Vane and Sexton.
 import { Body, clamp, smooth, noise, fbm, TAU } from './clay.js';
 import {

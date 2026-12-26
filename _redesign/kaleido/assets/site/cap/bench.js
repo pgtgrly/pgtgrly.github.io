@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bench. Anything that is not a cut stone is drawn as a flat shape and given a height, and is kept as a small picture of which way its
 // surface faces: one square of a big picture for the normal, the height and the cover, and the same square of a second one for colour and material.
 import { clamp, mix } from '../tools.js';

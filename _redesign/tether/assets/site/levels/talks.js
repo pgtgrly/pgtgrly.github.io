@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Work and talks, at nightfall. A little open-air theatre: every talk is a lantern slide that Fetch brings back and Botch puts into its lantern.
 import { rest, go, fetch, drop, dig, mend, tap } from './goals.js';
 

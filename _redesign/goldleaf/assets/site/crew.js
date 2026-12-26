@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two as a painter of small pictures would have had them: Botch, a clockwork man in a painted coat, and Fetch, his hound.
 // Parts are made as in beasts.js.
 import { eyes, tube, box, ALL } from './shapes.js';

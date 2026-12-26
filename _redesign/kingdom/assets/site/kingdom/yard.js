@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What turns and rolls: carts, cranes, the mill, the clock, the lighthouse, the fountain, the belt of letter tiles and a sledge.
 import { clamp, mix, smooth, TAU } from '../kit/shape.js';
 import { U, hex, heightAt, groundAt } from './engine.js';

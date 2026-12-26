@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The search: finds a word or a phrase in everything the towers say, and knows on which line of which tower it stands.
 import { COLUMN, plain } from './engrave.js';
 

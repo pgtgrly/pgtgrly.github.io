@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big skeleton that gets up, and the small ones that hatch.
 import { dig } from './state.js';
 import { quiet, awake } from './plan.js';

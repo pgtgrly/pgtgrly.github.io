@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painted sky: what everybody sees while the real one is being made, and all there is where a browser cannot make it. The same clouds in the same places, seen by the same eye, but shaded by hand (easel.js), once for every stop.
 import words from './words.js';
 import { KINDS, TILE } from './cloud/heaps.js';

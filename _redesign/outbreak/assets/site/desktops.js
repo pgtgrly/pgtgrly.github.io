@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The empty desktop of every stop: a dark colour, and shells of windows lying in it like something left by the tide.
 import { shell } from './pen.js';
 

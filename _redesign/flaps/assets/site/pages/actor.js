@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A drawn figure that moves about on a page: it stands on top of whatever is there, and the cards turn back behind it.
 import { groundOf, isLong } from '../wall/paint.js';
 

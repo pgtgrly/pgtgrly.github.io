@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* Everyone in the level and everything that flies: where they are, what they are up to, and how they come apart. Nobody is hurt.
    A daemon that has had enough falls to bits of itself, bolts, punched cards and characters, and is back at work when you are gone. */
 import { KIND } from './cast.js';

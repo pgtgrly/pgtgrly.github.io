@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Ribbons: strips that run along a line instead of rolling up. The outline of a letter is one, and so is the one that runs down the page.
 // What has not been laid yet is still on the roll, and the roll travels along the line and gets smaller.
 import { gl, Program, buffer, layout, numbers } from '../gpu.js';

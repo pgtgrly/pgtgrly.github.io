@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is in the air: motes, rain, the dust behind wheels, and sparks from the fuse.
 import { motes, Sparks } from '../kit/nature.js';
 import { rng, TAU } from '../kit/shape.js';

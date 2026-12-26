@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the light is like at every hour of the day, and where the sun stands.
 import { mix, smooth } from '../kit/shape.js';
 

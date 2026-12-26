@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What hangs in the air: steam with the lamp behind it, flour dust, and the stall's string of bulbs far out of focus.
 import * as T from '../kit/three.min.js';
 import { NOISE, U } from './light.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way from one stop to the next: the model comes undone, the sheet turns over, and the next model is folded. This says how far all that is.
 import { TAU, clamp, mix, ss } from './page.js';
 import { about, back, between, both, degrees } from './turn.js';

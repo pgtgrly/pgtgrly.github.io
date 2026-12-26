@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Black ink on the beat, colour off it: the bass walks and the organ is always half a step behind.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

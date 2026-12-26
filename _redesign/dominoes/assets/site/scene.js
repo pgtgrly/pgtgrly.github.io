@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: scrolling is the push. How far down somebody is says how many stones have gone, and going back stands them up again.
 import { gl, open, clear } from './gpu.js';
 import { Stage } from './stage.js';

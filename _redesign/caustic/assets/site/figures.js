@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light that falls through the two of them, as shapes: how much light lands where, and of what colour. A dark screen is a place
 // that no light reaches. Both stand on y = 0, y goes down, and the robot is about 34 high.
 import { mix } from './kit/shape.js';

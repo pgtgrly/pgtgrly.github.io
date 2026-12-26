@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the visitor has built.
 import { rng } from '../kit/shape.js';
 import { Island, heightAt, groundAt, stamp, lamp, measured, touched } from './engine.js';

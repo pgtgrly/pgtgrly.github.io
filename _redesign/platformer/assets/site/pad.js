@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The notepad beside the phone: one sheet for every app. Going on to the next tears the top one off, and the next is written underneath.
 import * as T from './kit/three.min.js';
 import { rng } from './kit/shape.js';

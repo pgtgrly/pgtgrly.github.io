@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The trench. A height map of loose sand over packed earth over rock, as long as the page. Sand is never lost while you work: a brush carries it, a trowel loosens earth into it, and it runs downhill when it is too steep.
 import * as T from '../kit/three.min.js';
 

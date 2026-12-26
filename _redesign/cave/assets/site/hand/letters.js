@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One alphabet for everything here that is written with a finger or blown on the wall: the name, the letters on the slabs, the
 // headings. A letter is the way a hand goes: lines through points, on a box one high. { w: how wide, s: the lines }
 const O = [

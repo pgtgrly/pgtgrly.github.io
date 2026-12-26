@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Moves one of the two about: where they stand, which way they face, what they walk round, and what they leave in the sand.
 // What they do is written as a script, a generator that gets the time that has passed from every `yield`.
 import { clamp } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The strip along the bottom: a plate of iron with a well for the menu, a window for Botch, and a rack for the key cards. */
 import { R, LT } from './pal.js';
 import { Relief } from './tex.js';

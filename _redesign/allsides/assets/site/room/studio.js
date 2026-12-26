@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio’s corner: the bomb, Botch, Fetch and the letter blocks.
 import { clamp, smin, smax, ball, egg, bone } from '../kit/shape.js';
 import { GLYPH } from '../kit/strokes.js';

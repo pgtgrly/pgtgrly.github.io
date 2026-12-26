@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The water. Heights are measured in panes: 0 at the top edge, 1 at the bottom. Small drops hold on; big ones let go, run, drink what is in their way and clear the fog behind them.
 import { clamp, mix, rng } from './kit/shape.js';
 const r = rng(5),

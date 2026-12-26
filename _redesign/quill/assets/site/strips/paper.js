@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a strip of paper looks like: walls that throw their colour at each other, light that comes through, and the cut edge on top.
 export const PAPER = {
   out: `out vec3 vP,vN,vHigh; out vec2 vAlong; out float vAcross,vFace,vGap; flat out float vSeed; flat out vec3 vC;

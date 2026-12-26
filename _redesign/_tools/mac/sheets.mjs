@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pictures of worlds, one sheet for each world and size, to look at afterwards.
 //
 //   node sheets.mjs '{"how": "real", "names": ["cola"], "out": "/…/real", "sites": [{"says": "now", "url": "http://…"}]}'

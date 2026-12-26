@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every shader here has to agree on: where the cloud is, how its edge grows domes, and how thick it is.
 
 /** From where we look. */

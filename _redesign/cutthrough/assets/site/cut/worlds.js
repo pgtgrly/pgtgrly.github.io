@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The places behind the paper. Each one is a whole scene with real distance in it; nothing here knows what shape it will be seen through.
 // uE is where your eye is, so when you lean, near things slide and far things stay.
 const LIB = `

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Rain on glass, made on the spot. Nothing plays until somebody asks for it.
 export function sounds() {
   let ac = null,

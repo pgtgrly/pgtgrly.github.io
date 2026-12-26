@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A big cat on the prowl, drawn with the burnt stick alone: a few lines, a little soot in the shoulder.
 import { curve } from '../hand/sheet.js';
 import { four } from './beast.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The round room: the bomb, the star on its fuse, and the letter tiles.
 import { Mason, M } from './mason.js';
 import { lin, CORNICE, RIM } from './halls.js';

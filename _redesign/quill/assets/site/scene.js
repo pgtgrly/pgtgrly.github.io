@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: one card under one lamp. Scrolling moves along it, a hand makes the coils shiver, and a single strip runs ahead from picture to picture.
 import { gl, open, clear } from './gpu.js';
 import { Stage, eye } from './stage.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's corner: the bomb, an enormous tight coil with a spring for a fuse; the two who work there; and what an app looks like in paper.
 import { Sheet, soft } from './sheet.js';
 import { botch, fetch, gait } from './crew.js';

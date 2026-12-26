@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What has leaves: shade trees with painted feet, thorn trees, palms, and tea in clipped cushions under tall thin ones.
 import * as T from '../kit/three.min.js';
 import { at, ball, join, paint, pipe, V } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The posts, each on a clear slab of ice that rises out of the broken moon and later goes the way of everything else.
 // The words on them are the page's own links, laid onto the ice with a turn in perspective.
 import { clamp, smooth } from '../kit/shape.js';

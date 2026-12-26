@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Tonight's display, put together: the sky, the show, where we stand and your hands on the board.
 import { state } from './state.js';
 import { pieces, gather } from './crowd.js';

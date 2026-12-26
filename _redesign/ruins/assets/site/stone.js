@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the city is made of. Every surface is worked out by a shader once, then worn down by the same rain, moss and starlight.
 import * as T from './kit/three.min.js';
 import { stuff } from './kit/look.js';

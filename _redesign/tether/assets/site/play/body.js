@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One of the two, as something that runs, jumps, lands and hangs. Knows nothing of the lead or of who is steering.
 // Lengths are in Botch's: he is about one unit tall. Speeds are in units a second.
 const rise = (height, time) => ({ g: (2 * height) / time ** 2, v: (2 * height) / time }); // gravity and take-off speed for a jump this high, reached in this time

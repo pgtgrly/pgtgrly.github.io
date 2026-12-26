@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From the lit table to the screen: the glasses that stand on it, the glow of the brightest places, and the camera.
 import { HEAD } from './common.js';
 

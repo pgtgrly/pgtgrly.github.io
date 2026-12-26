@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What things are made of: how much of the X-ray a unit of each takes away (as soft, mixed and metal stuff), and what it looks like in daylight.
 const STUFF = {
   // soft: orange on the screen

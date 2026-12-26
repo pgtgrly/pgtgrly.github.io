@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands on the trolley: the silver pot, the cups, a pile of plates, a chocolate cake.
 import * as T from './kit/three.min.js';
 import { at, ball, can, join, pipe, ring, turn, V } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot, as a lorry painter would turn it out: a drum with roses round it, a head that is the front of a truck with a crown
 // on top, ribbon wound round the arms, tassels for earrings, and a checked cloth round the neck. The lorry's helper, with a flag.
 import * as T from '../kit/three.min.js';

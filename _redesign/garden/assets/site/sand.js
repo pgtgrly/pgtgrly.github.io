@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sand. One long garden is planned once as a map of distances (to the letters, the stones, the moss, the quiet patches under text),
 // and the part near you is kept as real heights: a rake writes into it, steep sides slide, and the sun is traced through it.
 import * as T from './kit/three.min.js';

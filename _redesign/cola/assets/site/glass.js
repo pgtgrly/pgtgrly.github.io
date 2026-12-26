@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that talks to the graphics card: programs, pictures, and the order in which a frame is put together.
 import { QUAD, TRACE, BLENDIN } from './optics.js';
 import { BEAD, BEADV, ETCH, ETCHV, FLAT, DOWN, FINISH } from './beads.js';

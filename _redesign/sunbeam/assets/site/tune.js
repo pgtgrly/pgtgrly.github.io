@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A chase in six: wooden bars that hop, plucked strings that run under them, and a whistle that is always a little ahead.
 // Each place has its own way to play it: the Sun is crowded, space is nearly empty, the leaf is a machine, the head is asleep.
 import { song } from './sound/score.js';

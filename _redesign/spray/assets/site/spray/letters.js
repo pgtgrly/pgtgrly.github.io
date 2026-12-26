@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lettering. Every letter is a pile of bars: cut the ends at a slant, let them run past each other, and the pile reads as one letter once it has an outline.
 // A letter here is 100 high, y down. Bars may stick out of the box; that is where the swing comes from.
 import { GLYPH } from '../kit/strokes.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A board with letters pushed behind red tapes, painted so that you want to pull one out.
 import * as T from './kit/three.min.js';
 import { V, at, box, ball, turn, join, mesh, pipe, paint, painted, sheet, drawn, ring } from './kit/geo.js';

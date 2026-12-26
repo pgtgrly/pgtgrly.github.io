@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page turned into a garden: every heading, note and list is measured where it stands on the screen, and the ground is laid out for it.
 import * as T from './kit/three.min.js';
 import { mesh } from './kit/geo.js';

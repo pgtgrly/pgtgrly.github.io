@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters page: more post than one desk can hold. The bomb goes past behind it, and the dog goes after the bomb with a letter for it.
 import * as T from '../kit/three.min.js';
 import { at, box, V } from '../kit/geo.js';

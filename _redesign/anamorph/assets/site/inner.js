@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The row of things above a page swings when something passes it. Nothing runs while they hang still.
 const row = document.querySelector('.hung .row'),
   on = [...document.querySelectorAll('.hung .on')],

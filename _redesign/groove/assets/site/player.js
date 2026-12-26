@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The record player itself, in the browser's sound thread: keeps the pressed tracks, and plays each of them from wherever the needle is, as fast as the record is being turned, forwards or backwards. It crackles when it moves.
 const { AudioWorkletProcessor, registerProcessor, sampleRate } = globalThis;
 const PRESSED = 22050; // points of sound in a second of a track

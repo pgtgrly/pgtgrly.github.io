@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The air. Speed, warmth and sound on three grids, worked out on the graphics card. Lengths are page pixels, y points down, and the first row of every grid is the top of the window.
 import { gl, Program, Sheet, cover, square, WHOLE } from './gl.js';
 const IN = `in vec2 vU; uniform vec2 uR; uniform float uDt; `;

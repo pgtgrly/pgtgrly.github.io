@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way up. The height of the page is a place on it: at every stop the eye stands still for a while, and between two of them it climbs.
 import { clamp, mix, smooth } from './gl.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole page, filled in cell by cell before the first frame: rock, letters, and then each chamber in its own way.
 import { Grid } from './grid.js';
 import { lay } from './letters.js';

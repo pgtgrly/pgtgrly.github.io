@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who of a herd is in sight, and how plain each of them may be. A coral polyp ten dots high has no use for ten corners on its cup.
 import { gl } from './stage.js';
 

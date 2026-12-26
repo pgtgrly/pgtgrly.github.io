@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, for this room: a portable television with somebody in it. Feet at y = 0, facing +z, in metres.
 // The joints have the names the kit's puppets use, so he can be posed, turned and made to look like any other.
 import { Puppet } from '../kit/mascot.js';

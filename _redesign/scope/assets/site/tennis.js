@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Tennis on a scope, seen from the side. The robot plays against you, and the dog brings back every ball that is lost.
 import { TAU, clamp } from './kit/shape.js';
 import { line, ring, P } from './signal.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's bomb. The rings behind it crawl inwards for a while and stop. Then the bomb swells, except that it does not. Two letters are not there either.
 import { Plate, letters, clamp, smooth, TAU, still, wake } from './bench.js';
 import { write } from '../kit/strokes.js';

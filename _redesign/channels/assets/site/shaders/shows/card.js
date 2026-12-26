@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last card of the evening: a clock with the right time, and a ribbon in the studio's colours that goes round it.
 export const card = `vec3 ribbon(float i) {
   return i<1.?vec3(.93,.29,.06):i<2.?vec3(.97,.60,.16):i<3.?vec3(.93,.87,.72):i<4.?vec3(.16,.48,.46):vec3(.05,.24,.26);

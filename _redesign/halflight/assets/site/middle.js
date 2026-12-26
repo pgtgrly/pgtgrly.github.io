@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The middle of the square: the statue, the trees, a bench under the letters.
 import { M } from './gl.js';
 import { MAT } from './make.js';

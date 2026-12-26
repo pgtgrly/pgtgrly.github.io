@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An isometric kingdom. Scrolling goes round its islands and builds them, and you are in charge of it.
 import { home } from './kingdom/works.js';
 import { clamp, mix, smooth } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The trolley: brass and dark wood on four wheels, with folded napkins that spell something, china, and one glass dome that has no cake in it.
 import * as T from './kit/three.min.js';
 import {

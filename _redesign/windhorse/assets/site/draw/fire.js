@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fire, jewels and the sun: whatever gives light.
 import { rng } from '../kit/shape.js';
 import { P, mix } from '../paint/pigments.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the moon is made of: the ground, the broken plates with their layers, clear slabs that carry words.
 import { SPAN } from './moon-bake.js';
 

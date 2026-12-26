@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio. Nobody wants the bomb. The blocks spell the short word; the bang makes them the long one, and turns each cat into the other colour.
 import { Scene } from './scene.js';
 import { Blocks } from './blocks.js';

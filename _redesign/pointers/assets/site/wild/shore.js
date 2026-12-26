@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The flats: sky, far shore, rippled sand and the film of water that mirrors everything. The camera looks level and shifts its lens, the way you photograph birds from a hide.
 import { gl, Program, WHOLE, cover } from './gl.js';
 export const VIEW = `uniform vec4 uCam; uniform vec2 uRes; uniform float uT; uniform sampler2D uNoise; uniform vec4 uGnd; uniform vec4 uSpot; uniform vec3 uFog; uniform float uK;

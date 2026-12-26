@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the whole sheet adds up to: a cat, looking at you. Colours here are not colours: they say how dark, how red and how green the doodles are (red and green together mean black).
 import { gl, Program, picture, square } from './gl.js';
 import { SW, SH, CX, CY } from './sheet.js';

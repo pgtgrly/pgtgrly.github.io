@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plate, on the graphics chip: the crowd that makes the tissue, what lies on the plate, and the light that shows both.
 import { FLAT } from '../glsl.js';
 import { bench } from '../bench.js';

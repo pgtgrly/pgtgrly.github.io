@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A body of rounded bars standing on the ground: [middle x, y, z, how thick, half its length x, y, z, what it is].
 import { clamp } from '../../kit/shape.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stops of the page: which way up the sheet starts for each model, where it lies at each stop, and how far along the visitor is.
 import { $, $$, RAD, calm, clamp, pinned, query } from './page.js';
 import { about, both, degrees } from './turn.js';

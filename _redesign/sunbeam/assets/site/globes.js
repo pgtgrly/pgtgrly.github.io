@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small world with a talk on it: a stage on top, a screen, somebody waving at it, and everyone who came standing round the bend.
 import {
   TAU,

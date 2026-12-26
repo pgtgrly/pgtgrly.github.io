@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Shadows that two hands make in front of a fire: a dog that talks, a bird, a goose, a hare. Drawn afresh for every frame.
 const { sin, cos, PI, hypot } = Math;
 export const [W, H] = [384, 320];

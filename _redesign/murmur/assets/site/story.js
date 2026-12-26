@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens over the evening. u counts the stops: 0 the name, 1 the day job, 2 the studio, 3 talks, 4 writing, 5 the morning.
 // The sun is a ball: the dog takes it at the end of the studio's part, keeps it through the night, and brings it back.
 import { between } from './crew/bones.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What came from the workshop, as pieces that can be drawn.
 import * as T from '../kit/three.min.js';
 import { stuff, LAYER } from './stuff.js';

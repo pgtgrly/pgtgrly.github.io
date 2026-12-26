@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stop 4: five beams that the marbles drop onto, one for each of the newest posts.
 import { at, box } from '../kit/geo.js';
 import { WALL } from '../run/lay.js';

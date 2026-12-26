@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name, built of cloud: thick strokes with billows along both sides. One piece for each letter, so the wind can lift them one by one.
 import { rng } from '../kit/shape.js';
 import { write } from '../kit/strokes.js';

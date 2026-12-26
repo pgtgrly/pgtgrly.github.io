@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How far the animals have run. Only the light moves them: a lamp carried past makes them go, and when it stands still so do they.
 import { clamp } from './page.js';
 

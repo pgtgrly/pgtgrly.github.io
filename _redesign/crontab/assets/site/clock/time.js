@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Whose time it is: the visitor’s own clock, turned on by as much as they have turned it, and when each job is due.
 import { it } from './it.js';
 import { q, pinned, still, w, $$, HOUR, r } from './page.js';

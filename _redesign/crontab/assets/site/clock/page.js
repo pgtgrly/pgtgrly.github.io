@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What kind of page this is: which clock (tall for a phone, a band on the blog), how much may move, and which stop is asked for.
 import { rng } from '../kit/shape.js';
 import { it } from './it.js';

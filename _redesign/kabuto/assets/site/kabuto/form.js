@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From numbers to iron: asks the forge for a mask and makes the mesh and the two maps that the lacquer is painted with.
 import * as T from '../kit/three.min.js';
 import { NU, NV } from './hammer.js';

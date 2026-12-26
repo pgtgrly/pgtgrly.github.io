@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot dog: ivory and teal, on four springs of hose. Ears like flags, a visor, an antenna, a tail of bent wire.
 // Drawn from the side, about 100 long and 95 high. Drawn facing right; dir turns him round.
 import { PAINT, oval, flow } from '../draw/ink.js';

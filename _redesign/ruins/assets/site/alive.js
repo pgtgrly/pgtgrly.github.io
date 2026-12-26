@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who lives here now, and what happens when the star wakes up.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';

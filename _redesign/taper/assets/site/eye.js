@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera: a long lens that is never quite still. Each place says how it wants to be framed; on the way it follows the wax that runs down.
 import * as T from './kit/three.min.js';
 import { calm, ease, smooth } from './page.js';

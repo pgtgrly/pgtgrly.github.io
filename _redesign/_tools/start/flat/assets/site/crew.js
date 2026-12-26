@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's stop: Botch and Fetch, the letters of the word game, and the bomb that comes with them.
 //
 // CHANGE FIRST: what the two of them look like here and what they do. shapes('robot', 'mug', time) in kit/mascot-flat.js

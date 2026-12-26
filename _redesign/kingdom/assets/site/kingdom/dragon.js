@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dragon, and what he sets fire to.
 import { smooth, TAU } from '../kit/shape.js';
 import { U, hex, heightAt } from './engine.js';

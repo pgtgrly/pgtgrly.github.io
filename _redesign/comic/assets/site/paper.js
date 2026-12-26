@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cheap paper for the whole page: a small tile of it, made once, with a few specks in the pulp.
 const SIZE = 240;
 const CELLS = 24;

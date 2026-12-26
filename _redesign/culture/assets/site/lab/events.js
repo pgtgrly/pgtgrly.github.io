@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens on the bench: the studio's bomb and what grows back, the dishes for the posts, and the one that shines.
 
 import { rng, smooth, TAU } from '../kit/shape.js';

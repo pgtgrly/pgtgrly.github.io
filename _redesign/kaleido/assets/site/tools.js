@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A little arithmetic.
 export const TAU = Math.PI * 2,
   clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v),

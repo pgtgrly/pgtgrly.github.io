@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters that the light writes. Every one is a few strokes with a width that swells and thins, like a pen.
 const T = 0.15,
   t = 0.068,

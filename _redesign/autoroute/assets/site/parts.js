@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every part on the board, built by code and measured in millimetres. Each one stands on y = 0, centred on 0, 0.
 import * as T from './kit/three.min.js';
 import { V, paint, at, join, box, ball, can, ring, turn, pipe } from './kit/geo.js';

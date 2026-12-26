@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every shape also comes in plainer versions, and every eye gets the plainest one it can't tell from the best.
 import * as T from './three.min.js';
 import { join } from './geo.js';

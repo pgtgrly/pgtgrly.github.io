@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything a visitor's hands can do: the keys, the letters on their own keyboard, the flames, the pedals, the robot and the dog, the buttons.
 import { clamp } from './kit/shape.js';
 import { $, $$, canvas, paper, roll, still } from './page.js';

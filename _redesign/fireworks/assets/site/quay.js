@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The near bank: steps full of people, all looking up.
 import { LAND, HERE } from './land.js';
 import { RIVER, bend, S, PLACE } from './city.js';

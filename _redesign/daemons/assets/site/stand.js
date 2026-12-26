@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* Where the signs hang, and how large they are: as tall as their words. A sign is given as rows and columns of the picture you see
    when you stand at its stop; this file turns that into places in the level. */
 import { at, TWO } from './ground.js';

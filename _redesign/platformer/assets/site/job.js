@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fourth part, the day job: a keyboard to run along, and the talks as slides on a light box.
 import { clamp } from './kit/shape.js';
 import { at, box, join, paint, pipe } from './kit/geo.js';

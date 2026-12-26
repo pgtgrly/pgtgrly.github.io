@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog: a row of stones down the side of the page, seen from above. The wave is where you are reading.
 // Drawn on short canvases that are part of the page, and only those near the window exist.
 import { D, ENDS, FAR, H, PITCH, W, lean } from './topple.js';

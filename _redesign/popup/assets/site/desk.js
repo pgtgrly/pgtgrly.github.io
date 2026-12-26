@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The desk and what lies on it, the cover, and dust in the lamplight.
 import { look, scene, PW, PH, tight, phone } from './lamp.js';
 import * as T from './kit/three.min.js';

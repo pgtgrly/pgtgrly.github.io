@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bodies. Soft animals are sheets that the graphics card folds (see life.js); hard things are built here, point by point.
 // Every point carries: place, direction, and four numbers (what it is made of, a number of its own, how far it swings, which limb).
 import { clamp, mix, smooth, rng, fbm, noise, smin, smax, egg, bone, nets, TAU } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything solid in the picture, built by code in metres: two banks of a river, a city on each, the bridge, the barges and the people watching.
 // x runs along the river, y is up, z goes from the near bank (0) to the far one (560). A mesh is drawn many times; every copy has its own place, size and stuff.
 import { rng, smooth } from './kit/shape.js';

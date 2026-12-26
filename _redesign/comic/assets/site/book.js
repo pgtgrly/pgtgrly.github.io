@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The book: which panels there are, when each is drawn, and one canvas that follows the page and has them all on it.
 import { clamp } from './kit/shape.js';
 import { speak } from './balloons.js';

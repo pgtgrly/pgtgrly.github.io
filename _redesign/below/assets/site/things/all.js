@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every thing there is, by the first word of its recipe. The rest of the recipe is what its maker wants to know.
 import * as iron from './iron.js';
 import * as town from './town.js';

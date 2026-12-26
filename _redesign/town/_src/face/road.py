@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # "Ring Road": the narrow, square-shouldered letters of road signs and bus fronts, every end cut flat.
 # In the cut for titles each stroke is a street seen from above, with its broken white line down the middle, and the line stops before a junction.
 import math

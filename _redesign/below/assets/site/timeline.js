@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How far one has scrolled, turned into where the eye is. A stop lasts a while (longer when there is a list to sink past), then comes the way to the next.
 import { FOCUS } from './place.js';
 import { pushes, sinks } from './places/shaft.js';

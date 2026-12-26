@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small plants: flowers, mushrooms, shrubs, and single lumps of ivy for a wall.
 import { foliage, vine } from './leaves.js';
 import { P } from './paints.js';

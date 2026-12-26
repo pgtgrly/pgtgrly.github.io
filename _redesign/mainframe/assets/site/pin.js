@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Between the city and the page: where a point of the city is in the window, and a piece of the page laid on a surface in the city.
 
 // a point in dots of the page, or null when it is behind us

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Snip a thread and the weft lets go. The hole runs, and then somebody comes to darn it in gold.
 import { PAL } from './draft.js';
 import { clamp } from './kit/shape.js';

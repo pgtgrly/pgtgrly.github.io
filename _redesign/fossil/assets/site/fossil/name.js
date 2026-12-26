@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name, laid out in bones. Every letter is put together from different parts of different animals.
 import { clamp, mix, smooth, TAU } from '../kit/shape.js';
 import { at, join, paint } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light of this moment, worked out from the hour, the weather, and what glass is left in the window.
 import { V } from '../kit/geo.js';
 import { clamp, mix } from '../kit/shape.js';

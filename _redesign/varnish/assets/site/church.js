@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The inside of a very tall white church on a bright morning, except that the piers are racks of machines and somebody is giving a talk.
 import * as T from './kit/three.min.js';
 import { V, painted } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the hall sounds like: a slow bossa from speakers in the ceiling, the belt humming under it, and a machine that says yes in two notes.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

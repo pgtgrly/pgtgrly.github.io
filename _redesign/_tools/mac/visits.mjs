@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Does the front page give out worlds the way it should? One line for each question, ✓ or ✗.
 //
 //   node visits.mjs '{"url": "http://localhost:4000"}'

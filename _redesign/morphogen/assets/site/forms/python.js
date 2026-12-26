@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The python. Its skin is worked out on a straight tube; the page lays the tube along a winding line.
 import { mix, smooth } from '../kit/shape.js';
 import { len, lin, lay } from '../sdf.js';

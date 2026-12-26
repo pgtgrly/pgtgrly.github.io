@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """makefont.py <letters.json> <out.woff2> : a real font file from outlines you drew.
 letters.json: { "family": "Croupier", "unitsPerEm": 1000, "ascent": 800, "descent": -200,
                 "glyphs": { "A": { "width": 620, "d": "M0 0L300 700L600 0Z …" }, … }, "kern": { "AV": -60 } }

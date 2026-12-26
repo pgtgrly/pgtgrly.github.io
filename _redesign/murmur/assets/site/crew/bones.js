@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot and the dog as bones: which joint hangs from which, and the solid parts on each. The two on the jetty and the two in the sky
 // are the same bones, so whatever the small ones do the birds can copy. One unit is the robot's height; x to the right, y up, z towards you.
 

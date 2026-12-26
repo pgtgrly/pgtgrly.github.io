@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way through the page. Scrolling feeds the paper, then flies through a hole in it, looks about, and comes back out through another.
 import { clamp, mix, smooth } from './kit/shape.js';
 import { $, paper, root } from './page.js';

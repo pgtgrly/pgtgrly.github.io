@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Loose things in the air: lint, sparks, snipped threads.
 export const BITS_V = `#version 300 es
 in vec2 p;

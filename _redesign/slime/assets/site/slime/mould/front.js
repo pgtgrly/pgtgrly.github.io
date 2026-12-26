@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How it spreads: from everything at its edge to whatever smells better, quicker towards more. It keeps clear of the other one.
 import { NEVER, round, incoming } from './grid.js';
 import { wake } from './ground.js';

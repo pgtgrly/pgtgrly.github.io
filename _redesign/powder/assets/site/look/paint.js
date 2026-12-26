@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Paint. Every point of the screen is painted from the grains round it, in the light that reaches them.
 import { HEAD } from './stuff.js';
 import { STUFFS } from './surfaces.js';

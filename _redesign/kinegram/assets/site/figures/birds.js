@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fizz the penguin, who comes with one of the games, and a duck.
 import { C, S, egg, limb, solid } from './clay.js';
 import { mix } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The graphics card, with as little in between as possible: programs, targets to draw into, tiles drawn by the thousand, and a camera.
 export let gl;
 export function open(canvas) {

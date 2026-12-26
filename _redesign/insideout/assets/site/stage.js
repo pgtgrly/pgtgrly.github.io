@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drawing machine: one ball, its shadow, the shade in its folds, the room behind it.
 import { table, FOLDS } from './turn.js';
 import * as G from './cloth.js';

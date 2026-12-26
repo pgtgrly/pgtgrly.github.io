@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A band on the far bank plays for the display: horns, strings, two kettledrums, and a set of small bells for the studio's stop.
 // Over it the shells: first the light, then, a breath later, the bang and its echo off the buildings.
 import { song } from './sound/score.js';

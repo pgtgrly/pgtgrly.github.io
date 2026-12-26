@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is behind the things on the ledge: a warm wall, machines standing in the dark, a curtain.
 import * as T from './kit/three.min.js';
 import { at, box, ball, turn, join, mesh, Many, pipe, paint, painted, sheet } from './kit/geo.js';

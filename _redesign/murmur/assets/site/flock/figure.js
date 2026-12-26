@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Birds that hold the shape of the robot or the dog, as big as the sky. They stream round every limb while it moves.
 import { rng } from '../kit/shape.js';
 import { BUILD, point, stand } from '../crew/bones.js';

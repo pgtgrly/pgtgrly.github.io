@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every picture is drawn three times: as the sun sees the court, as the pool sees it, and as the reader does. Each of them gets only the pieces in its sight, and the first two get them cut plainer.
 import * as T from './kit/three.min.js';
 import { V, join } from './kit/geo.js';

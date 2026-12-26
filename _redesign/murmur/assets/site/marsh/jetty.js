@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An old jetty seen from the side: boards, uneven posts, one that leans. Painted once for each window.
 import { rng } from '../kit/shape.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the missing page: a small telly beside the title, on which the rally goes on. Every few hits an older or a newer machine takes over,
 // and which one begins depends on the title. No graphics card is asked for.
 import { AGES } from './ages.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The city: streets, houses with roofs of their own, a square, a park, lamps along the water.
 import { clamp, mix } from './kit/shape.js';
 import { LAND, HERE } from './land.js';

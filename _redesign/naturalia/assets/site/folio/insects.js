@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A life in four parts: eggs, a caterpillar, a chrysalis, and what comes out of it with a town on its wings.
 import { blend, dye } from './dyes.js';
 import { curve, Form } from './form.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The back of a module: a drum with its cards standing out like the pages of a book, the plates that carry it, the motor and its lamp.
 import { BASE, LIGHT } from './common.js';
 

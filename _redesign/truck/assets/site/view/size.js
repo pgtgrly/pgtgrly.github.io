@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How big everything is on this screen, and how finely it can be drawn on this machine.
 import { clamp } from '../kit/shape.js';
 import { $, canvas, PIN, still } from '../page.js';

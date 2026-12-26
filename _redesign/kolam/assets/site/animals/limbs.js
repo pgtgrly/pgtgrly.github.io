@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The round limbs every animal here is made of, and what they have in common.
 import { Limbs } from '../kit/life.js';
 import { scene, phone, flour } from '../stage.js';

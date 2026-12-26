@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hill: the studio's bomb, and at its foot whatever stands for the app you are looking at.
 // Letter blocks for an app that has a word to spell, and its own mark, typed out in 3D, for any other.
 import * as T from '../kit/three.min.js';

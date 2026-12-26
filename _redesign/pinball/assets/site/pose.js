@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where every moving part of the table is just now, from a few plain numbers.
 import { PART, PARTS } from './parts.js';
 import { BOMB, LANTERN, PERCH, SPINNER, flippers } from './table.js';

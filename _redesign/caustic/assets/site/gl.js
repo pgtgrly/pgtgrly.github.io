@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The graphics card, in as few words as possible: programs, textures, places to draw to, and a rectangle to draw.
 import { VERT } from './shaders/common.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The writing: the stall's menu boards, hung one under another on red cord. Each board carries the title of one post,
 // so there are as many as the page has; touch one and the rest swing and knock.
 import * as T from '../kit/three.min.js';

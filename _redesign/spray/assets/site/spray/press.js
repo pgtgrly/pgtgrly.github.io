@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One big sheet on which every loose thing is drawn once, each in a place of its own. No picture files.
 import { rng } from './gl.js';
 

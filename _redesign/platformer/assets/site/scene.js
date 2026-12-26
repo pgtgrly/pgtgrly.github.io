@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The game: it plays itself along a route until you touch a key; then it is yours.
 import { state } from './state.js';
 import { setStyle } from './pen.js';

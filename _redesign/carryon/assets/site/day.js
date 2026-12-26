@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end of the belt, in daylight: the same things, but now you see their outsides. A low sun comes through a window; steel rollers, then a pale bench.
 import { HEAD } from './gpu.js';
 import { looks, NAMES, painted, shine, slot } from './matter.js';

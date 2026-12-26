@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cut stones. They are true solids, kept as lists of planes, so that light can be followed through them.
 import { TAU } from '../tools.js';
 

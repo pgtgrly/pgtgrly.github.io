@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Inside somebody's head, late. Every ball is a nerve cell: it fires when the light reaches it, and wakes the ones it is
 // joined to. The posts hang on the ends of its longest threads, and Botch types them up.
 import {

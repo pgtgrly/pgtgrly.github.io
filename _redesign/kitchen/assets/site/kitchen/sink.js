@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Last thing at night: the plate, the crumbs, a wet cloth.
 import { gl, Program, Sheet, WHOLE, cover, square, clamp, smooth, rng, TAU } from './gl.js';
 import { BAKE, QUAD_V, NOISE, LINEN, BERRY } from './stuff.js';

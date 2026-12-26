@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the visitor does with a pointer, a finger or the keyboard. All of it works on the wall in stage.js.
 import { ray } from './eye.js';
 import { clamp } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: ten hollow letters that come from behind your head as dark shapes with a faint edge and stop in front of you; only then does the light inside them come up, slowly, because nothing in here may flash.
 import { tin, show } from '../solid.js';
 import { turned } from '../eye.js';

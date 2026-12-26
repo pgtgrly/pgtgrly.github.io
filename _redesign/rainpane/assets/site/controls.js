@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page's own ways around: the buttons, the skip link, and a keyboard that walks from link to link.
 import { now, still, STUDIO, $ } from './page.js';
 

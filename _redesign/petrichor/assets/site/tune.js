@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the court sounds like: rain on stone, drop by drop with the picture, and a slow tune in fives on tuned stones that leaves room for it.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

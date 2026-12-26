@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Places and turns for things made of parts, and a puppet: joints that hang from one another and ease towards a pose.
 // A place is twelve numbers: three rows of a turn, then where it is.
 const { cos, sin } = Math;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The title-card letters: heavy, cut by hand, flat on top so that somebody can walk along them.
 // `face` is what is painted where that is not what bodies feel. Each is an outline of [x, y, roundness], capital height 1; `holes` are cut out, `bits` are the parts that can come off.
 const bar = (x0, y0, x1, y1, x2 = x1, x3 = x0) => [

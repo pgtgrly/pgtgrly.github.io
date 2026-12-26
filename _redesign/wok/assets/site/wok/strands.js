@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Noodles as things with weight: each is a chain of points that keeps its length, resists bending, and cannot pass through another.
 // A shot hands over a `set`: how many strands, how long each is, and where every point would like to be. The rest is left to the physics.
 const HASH = 1 << 15;

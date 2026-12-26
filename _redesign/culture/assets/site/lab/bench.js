@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything on the light box that isn't alive: dishes and their lids, tubes, a wire loop, the studio's bomb, and its robot and dog.
 import * as T from '../kit/three.min.js';
 import { V, paint, at, ball, box, can, join, turn, pipe, painted, ring, sheet, Many } from '../kit/geo.js';

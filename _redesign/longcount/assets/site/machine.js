@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The count itself: the wheels, and how they are turned a day or a year at a time.
 import { state } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';

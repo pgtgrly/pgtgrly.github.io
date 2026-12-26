@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bamboo steamers, one bun in each. A letter is stamped on the bun in red, as such buns are marked; the late ones stay under their lids.
 import * as T from '../kit/three.min.js';
 import { at, drawn, join, paint, pipe, ring, turn } from '../kit/geo.js';

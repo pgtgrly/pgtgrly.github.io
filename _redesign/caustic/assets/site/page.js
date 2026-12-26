@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What kind of visit this is, and the pieces of the page that everything else asks for.
 export const root = document.documentElement,
   canvas = document.querySelector('.light'),

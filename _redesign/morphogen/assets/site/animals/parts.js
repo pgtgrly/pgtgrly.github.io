@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things every animal here has a use for: lids, breath, fins, a blink.
 import * as T from '../kit/three.min.js';
 import { smooth } from '../kit/shape.js';

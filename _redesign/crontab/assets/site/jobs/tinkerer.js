@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The day job: somebody at a bench, hitting a wheel until it fits.
 import { rooms } from '../clock/rooms.js';
 import { prop, pt, S0, spark } from './props.js';

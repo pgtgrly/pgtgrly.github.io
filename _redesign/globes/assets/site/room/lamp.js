@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one warm light: a brass bench lamp on a jointed arm. It lights the bench, the wall behind it and every globe.
 import * as T from '../kit/three.min.js';
 import { V, at, ball, can, join, mesh, paint, pipe } from '../kit/geo.js';

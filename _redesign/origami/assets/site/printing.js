@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Which picture is on which side of the sheet. A side is only ever printed while it is face down.
 import { $ } from './page.js';
 import { MARKS } from './prints.js';

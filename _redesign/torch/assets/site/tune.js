@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the tomb sounds like: mostly the flame. A lyre somewhere behind the walls plays a slow tune in fives, a reed pipe answers it now and then, and there is a lot of nothing in between.
 import { song } from './sound/score.js';
 import { degree, hz } from './sound/theory.js';

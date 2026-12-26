@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small things that Botch and Fetch know how to do when they play by themselves. Each makes one goal for play/bot.js.
 import { walk as way } from '../play/way.js';
 

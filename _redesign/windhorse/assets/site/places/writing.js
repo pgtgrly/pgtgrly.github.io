@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The valley: a lotus lake with a crane, and over it a book of long loose leaves between two boards, a leaf for each post.
 import { P, mix } from '../paint/pigments.js';
 import { rng } from '../kit/shape.js';

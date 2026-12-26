@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: a narrow window on the same animal. The blog has its tail, a post has its year combed into the side, and the lost page has a sheep that went too far.
 const body = document.body,
   root = document.documentElement,

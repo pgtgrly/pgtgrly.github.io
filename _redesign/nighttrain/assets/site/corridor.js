@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The second stop: the corridor of the sleeping car, long after everybody has gone to bed. One window is down, and outside a sorting yard goes by.
 import * as T from './kit/three.min.js';
 import { at, ball, box, can, join, pipe, sheet, V } from './kit/geo.js';

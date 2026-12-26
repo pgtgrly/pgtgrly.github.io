@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The 576 little tiles: white on one side, black on the other. In every build they are something else, and they always turn.
 import { clamp } from '../kit/shape.js';
 import { T11, mulq } from './pieces.js';

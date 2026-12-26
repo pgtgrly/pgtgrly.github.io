@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is in every bag on the belt. Each function gives a list of { what, how it lies, how it is made }, round the middle of the bag, and says how much room it needs.
 import words, { before, guest, tiles } from './words.js';
 import { mix } from './forge.js';

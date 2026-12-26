@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Runs the page: the camera, the visitor's brush and the page's own, everybody who lives in the valley, and when to paint a new picture.
 import { apps } from './apps.js';
 import { Air } from './air.js';

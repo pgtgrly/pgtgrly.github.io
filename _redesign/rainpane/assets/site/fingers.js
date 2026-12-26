@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Your fingers: they write, they push drops together, they knock where somebody is behind the glass, and where one rests the mist closes again under a breath.
 import { clamp } from './kit/shape.js';
 import { now, still, root, HELLO } from './page.js';

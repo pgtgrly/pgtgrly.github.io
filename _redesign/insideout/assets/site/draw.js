@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One picture.
 import { state } from './state.js';
 import { m4, unit, cross, sub, LAMP } from './stage.js';

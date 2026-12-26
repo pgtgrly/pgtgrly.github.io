@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, built like the clerestory of a small hall: an arcade of panes for a body, on four glass legs. Seen from the side, facing right.
 // Same measures as Botch. Pieces are listed back to front.
 const bar = (x, y, w, h) => `M${x - w / 2} ${y - h / 2}h${w}v${h}h${-w}Z`;

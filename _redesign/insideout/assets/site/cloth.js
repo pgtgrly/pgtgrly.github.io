@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Six cloths under one soft light: satin, foil, rubber, velvet, linen, net. Every shader is written here.
 import { FOLDS, WAVES } from './turn.js';
 const HEAD = `#version 300 es

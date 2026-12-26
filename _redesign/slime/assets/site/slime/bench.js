@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plumbing of the graphics chip: programs, pictures, buffers.
 // Programs are asked for early and only waited for when they are first used.
 export function bench(gl) {

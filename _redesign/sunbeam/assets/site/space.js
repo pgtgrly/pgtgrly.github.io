@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Eight minutes of nothing much: the Sun behind, the Earth ahead, and a small world for every talk.
 import {
   TAU,

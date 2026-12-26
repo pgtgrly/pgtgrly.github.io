@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A boat song for a map: harp for the water, a reed for the far coast, and a cello that has been there before.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

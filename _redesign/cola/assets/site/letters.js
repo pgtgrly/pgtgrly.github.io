@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ten letters, as strokes of one width with round ends: the shape a glass cutter would scratch.
 const A = (cx, cy, rx, ry, a, b, n = 26) =>
   Array.from({ length: n + 1 }, (_, i) => {

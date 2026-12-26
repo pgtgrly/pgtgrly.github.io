@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Clouds, the way they are drawn in scroll paintings: a pile of round billows, white at the rim and coloured inside.
 // The line of a billow does not stop where the next one begins: it turns inwards and winds itself up.
 import { rng } from '../kit/shape.js';

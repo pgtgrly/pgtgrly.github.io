@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page this window is in, how it is being looked at, and what everybody needs to know about this moment.
 export const root = document.documentElement,
   canvas = document.querySelector('.pane'),

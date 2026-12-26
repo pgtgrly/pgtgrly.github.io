@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's mark as a helmet crest: a cracked bomb in black lacquer on a disc of gilt copper, its spark an asterisk that can be lit.
 import * as T from '../kit/three.min.js';
 import { at, ball, join, V } from '../kit/geo.js';

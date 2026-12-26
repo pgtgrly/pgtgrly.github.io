@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who is by the road: camels, cows, goats, people who wave back at a horn, and the driver of the truck you pass.
 import * as T from '../kit/three.min.js';
 import { V } from '../kit/geo.js';

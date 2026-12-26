@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The mason's tools: ways to put a lamp, a pit of slime, a crate, a door or a wall that is not one into a plan. */
 import { TINT as T } from './pal.js';
 import { wall as W, floor as F } from './signs.js';

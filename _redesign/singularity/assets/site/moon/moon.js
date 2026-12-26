@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small moon of ice that you land on, and that the hole then pulls apart. It is loaded after the first picture.
 // It is seen in the same bent light as the rest: x'' = -3 h^2 x / r^5 is the path that the tables in space/light.js follow, stepped near you.
 import { smooth } from '../kit/shape.js';

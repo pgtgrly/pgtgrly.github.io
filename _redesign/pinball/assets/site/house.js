@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The house the table stands in: wooden sides, the back box with its painted glass, the bar at the front and the apron with two cards on it.
 import { arc } from './mesh.js';
 import { ARCH, FAR, MIDDLE, NEAR, SHOOTER, WIDE } from './table.js';

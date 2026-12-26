@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The graphics card, with the few helpers every part of the picture uses. Nothing here works before open() has been called.
 export let gl = null;
 export let quad = null; // one triangle over the whole picture

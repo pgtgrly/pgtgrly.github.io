@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A hedge in flower: one flower for every post, the newest still in bud, and it opens while somebody watches.
 import { Sheet } from './sheet.js';
 import { Field } from '../letters/field.js';

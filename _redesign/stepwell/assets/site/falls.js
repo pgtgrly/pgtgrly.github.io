@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Whatever pours down the stairs: sand in May, water in July. A thin curtain hangs from the edge of a ledge, and the next one starts where it lands.
 import * as T from './kit/three.min.js';
 import { rng } from './kit/shape.js';

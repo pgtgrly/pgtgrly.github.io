@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A guitar in a village square at noon, with a bell for the hour. In the shade it is nearly a different instrument.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

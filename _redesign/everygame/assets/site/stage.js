@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The glass everything is shown on. Every age hands over a finished picture of the whole window; the stage lays them on top of or beside each other.
 //
 //   stage.show(picture, cut)     cut: {} the whole window | { ring: [x, y, r] } only inside a circle | { from, to } an upright strip

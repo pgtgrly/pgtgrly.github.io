@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What people have put beside the road: poles and wires, huts and haystacks, milestones, tea shops, lamps.
 import * as T from '../kit/three.min.js';
 import { at, box, can, join, paint, rock, turn, V } from '../kit/geo.js';

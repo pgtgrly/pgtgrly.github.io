@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last stop: the window at the back of the last carriage. The sun comes up, the rails run away beside the sea, and the breath goes off the glass.
 import * as T from './kit/three.min.js';
 import { at, box, mesh } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What all of it stands on: the picture and its camera, the size of things, the colours of the wool, the hills and the table.
 import { state } from './state.js';
 import * as T from './kit/three.min.js';

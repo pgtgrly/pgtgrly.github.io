@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's hands: keys and taps for the flippers, a pointer that the two follow, and things that can be pressed.
 import { apps } from './apps.js';
 import { find, wood } from './things.js';

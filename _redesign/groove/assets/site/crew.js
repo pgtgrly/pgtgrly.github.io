@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens on the deck at the studio's stop: a bomb on the label, a bang that throws the arm and cracks the record, a crack that comes round once a turn until the robot tapes it, a dog who runs against the record and jumps the crack, and letters that turn up. Lengths are millimetres.
 import { mixed, tiles } from './words.js';
 import { clamp, ease, mix } from './ride.js';

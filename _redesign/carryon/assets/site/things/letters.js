@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters cut out of a sheet: this design's own typeface is traced into outlines, so that a title on a spine or a letter on a tile has a real thickness.
 import { font } from '../faces.js';
 

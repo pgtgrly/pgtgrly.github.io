@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things handed to the graphics card once: solid shapes, printed pictures, and the six pictures of what stands around the ball.
 import { STRIDE } from './mesh.js';
 import { camera } from './view.js';

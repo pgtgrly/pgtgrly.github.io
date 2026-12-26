@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a picture is made on: it gathers coils and strips, and knows the few things every picture needs.
 import { Coils } from '../strips/coils.js';
 import { Ribbons } from '../strips/ribbons.js';

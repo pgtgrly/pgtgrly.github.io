@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything on the table is, in inches. x: left to right, z: from the far end to the player, y: up from the wood.
 // The paint, the lamps, the solid pieces and the ball all read this, so they always agree.
 import { arc } from './mesh.js';

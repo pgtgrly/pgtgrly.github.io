@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Down the microscope. A crowd of single cells on glass: each one grows longer, pinches in the middle and becomes two, and they all shove each other for room.
 import * as T from '../kit/three.min.js';
 import { rng, clamp, TAU } from '../kit/shape.js';

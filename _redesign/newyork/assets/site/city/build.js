@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The builder's yard: houses with real window reveals, fire escapes and cornices, towers, shops, lamps, and what stands on a pavement.
 import { K } from './stuff.js';
 import { TAU } from '../kit/shape.js';

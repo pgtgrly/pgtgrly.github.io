@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The far water behind the talks: a glow a long way off, thousands of small animals that are nothing but their own lights, and one very large one.
 // They talk with light down here. Flash the lamp and the flash is passed from animal to animal, and then the large one says it back in the same rhythm.
 import { mix, smooth, rng } from './kit/shape.js';

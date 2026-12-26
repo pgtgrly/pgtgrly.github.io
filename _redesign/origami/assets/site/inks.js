@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The colours of the paper and of what is printed on it.
 export const FRONT = '#ff5a26',
   BACK = '#1a2157',

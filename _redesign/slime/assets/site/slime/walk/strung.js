@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // On the way down we fall past its own veins, strung across the air.
 import { rng } from '../../kit/shape.js';
 import { small } from '../page.js';

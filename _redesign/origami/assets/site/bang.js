@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Scraps of paper: the spark on the fuse, and everything that flies about when it gets to the end.
 import { $, TAU } from './page.js';
 import { Mesh } from './paper.js';

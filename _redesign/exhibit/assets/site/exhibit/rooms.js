@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rooms after the great hall: iron and glass at dusk, the green room, the round room, the storeroom.
 import { Mason, M } from './mason.js';
 import { nave, lin } from './halls.js';

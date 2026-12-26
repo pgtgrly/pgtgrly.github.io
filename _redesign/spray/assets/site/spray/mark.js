@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's mark as flat shapes, 64 units across: two discs, the bomb with its outline, its shine, its crack, and the star at the end of the fuse.
 export const MARK = [
   [

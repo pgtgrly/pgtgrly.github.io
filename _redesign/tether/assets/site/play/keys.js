@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two hands on the keys, or a thumb on the glass, turned into what a body wants.
 // Arrows and WASD both steer the same one, until two people press both at once: then each gets one of the two.
 const SETS = {

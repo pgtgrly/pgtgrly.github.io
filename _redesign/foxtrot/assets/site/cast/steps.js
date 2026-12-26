@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dance steps: what a body does at every moment of the beat. All lengths are parts of the body's own height, x forward, y up.
 // A pose: { up, squash, lean, bend, feet: [[x, y, turn], …], hands: [[x, y, turn, kind], …], look, open, mouth, sing }
 const TAU = Math.PI * 2;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What plants are put together from: a leaf with its veins, a stem, a petal, roots.
 import { blend } from './dyes.js';
 import { clamp, dice, mix, smooth, TAU } from './sums.js';

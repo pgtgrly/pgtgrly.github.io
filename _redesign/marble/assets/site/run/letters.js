@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of the name, each bent out of one wire. x runs 0 to 1 of the letter's width, y 0 to 1 of its height.
 // z is 0 in front and -1 behind, where the wire hides on its way to the next stroke.
 const curve = (cx, cy, rx, ry, a, b, n = 12) =>

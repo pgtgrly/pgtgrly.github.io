@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything a visitor can do: stir, blow, burst, pull the rings, and the buttons.
 import { it } from './state.js';
 import { foam, cam, any, $$, still, say } from './stage.js';

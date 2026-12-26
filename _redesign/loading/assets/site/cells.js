@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands on each floor of the first five letters.
 import { TAU } from './tube.js';
 import { beast, fish, bird, PLANK, THATCH, WATER, STONE, EARTH, BARS } from './things.js';

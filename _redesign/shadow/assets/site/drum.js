@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The beat of the play, which Botch drums and the front row nods to. With the sound on it is the beat of the music itself; without it, the same strokes by a clock of its own.
 import { BPM, STROKES } from './tune.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one note there is: how big it is, where it is, and what has happened to it. Every other module reads it here.
 import { M4, soft } from './gl.js';
 

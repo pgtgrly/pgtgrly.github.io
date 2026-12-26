@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Slow music for a window seat: strings as wide as the sky, a harp, one flute that never hurries. The higher we get, the fewer play.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

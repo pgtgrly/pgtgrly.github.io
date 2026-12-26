@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Paper as triangles: a folded model with all its layers, or the sheet lying loose. Nine numbers a corner: its place, which way it faces,
 // where on the sheet it is, and what it is (0 paper, 1 a cut edge, 2 a folded edge, and 3 and 5 for the sparks of bang.js).
 import { pose } from './bake.js';

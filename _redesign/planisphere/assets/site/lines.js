@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything drawn in thin lines on the sky: figures and names, the Sun's face, the path of the pole, and the lines a visitor has made.
 import { TAU, mix } from './kit/shape.js';
 import { glyph } from './sky.js';

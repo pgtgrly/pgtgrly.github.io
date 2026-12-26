@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a visitor's hands do: take hold of a creature and turn it, touch it, look through the lens, rub the ink off the copper.
 import { wiping } from './book.js';
 

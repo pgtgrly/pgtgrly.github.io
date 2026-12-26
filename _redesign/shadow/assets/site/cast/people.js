@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // People: a head, a body and jointed limbs, with a profile face and an eye from the front.
 import { mix } from '../kit/shape.js';
 import { DYE, piece, smooth, circle, box } from '../hide.js';

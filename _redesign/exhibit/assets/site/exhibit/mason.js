@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Building: boxes, turned stone, arches and vaults, all into one heap of triangles.
 import { TAU, clamp, mix, unit, cross, sub } from './clay.js';
 export const M = {

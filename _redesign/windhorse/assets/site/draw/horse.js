@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wind horse. He gallops to the right, carrying three jewels in their own fire. The middle of his barrel is 0, 0 and he is about four long.
 import { P, mix } from '../paint/pigments.js';
 import { arc, spline, swell } from '../paint/brush.js';

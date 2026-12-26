@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Miniatures of the worlds with somebody in them: the ones you play, and the ones that wear a costume.
 import { P } from './initials.js';
 import { fbm } from '../kit/shape.js';

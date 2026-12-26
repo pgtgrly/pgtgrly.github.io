@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What both woven figures are made of: shapes with a dark thread round them, stepped the way a loom steps a slope.
 import { css } from '../draft.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The second island: the studio's mark as tall as a cliff, and the word it blows up.
 import { smooth, noise } from '../kit/shape.js';
 import { groundAt, stamp, lamp } from './engine.js';

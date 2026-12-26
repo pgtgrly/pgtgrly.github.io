@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What things on the desk are made of: oak, paper of every kind, whatever can be drawn on.
 import { painted, mesh } from './kit/geo.js';
 import { stuff } from './kit/look.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Second shot: the omelette. Poured, puffing, drawn into curds by a pair of chopsticks that nobody is holding.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, smooth } from '../kit/shape.js';

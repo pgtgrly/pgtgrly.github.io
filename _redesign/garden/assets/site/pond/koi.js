@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fish. Each goes its own way until something rings; then every one the ring reaches turns to see who called.
 import * as T from '../kit/three.min.js';
 import { TAU, clamp, mix, rng, smooth } from '../kit/shape.js';

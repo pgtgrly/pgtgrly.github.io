@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Boats, the whale, and the ships of the talks.
 import { mix, smooth, TAU } from '../kit/shape.js';
 import { hex, heightAt } from './engine.js';

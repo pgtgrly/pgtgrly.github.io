@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where one scene ends and the next begins: a bank of cloud right across, as in the old paintings. Also the mist that rocks stand in.
 import { rng } from '../kit/shape.js';
 import { P } from '../paint/pigments.js';

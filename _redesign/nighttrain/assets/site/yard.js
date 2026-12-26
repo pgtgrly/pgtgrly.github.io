@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sorting yard at night: ten thousand wagons on a hundred tracks under floodlights, and a searchlight that finds the one that is meant.
 import * as T from './kit/three.min.js';
 import { at, box, can, join } from './kit/geo.js';

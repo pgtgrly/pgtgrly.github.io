@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pointer is wind: where it goes, the air in the window is pushed along, thinned, and slowly comes back.
 const WIDE = 48;
 const TALL = 28;

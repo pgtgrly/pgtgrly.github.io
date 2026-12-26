@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How land is made here. Rock is pushed up, rain runs down it, and every river wears away the ground it crosses, the more water the faster.
 // Runs in a worker, so the page never waits for a mountain.
 import { write, distance, GLYPH } from '../kit/strokes.js';

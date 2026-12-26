@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other pages: a pack spread along the edge of the table. Run a finger along it and it turns over like a wave.
 import { loaded } from './faces.js';
 import { number, back } from './art.js';

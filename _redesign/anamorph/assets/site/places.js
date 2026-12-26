@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where there is to stand, and where every thing hangs for each of those places. hang.js holds the answers that were worked out beforehand; the studio's pictures are rearranged here to suit the app that is being shown.
 import hung from './hang.js';
 import { stock } from './things.js';

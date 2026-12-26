@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The loose things, drawn once on one sheet: cans, roller, lamp, paper, a snail, moths, chips of paint.
 import { TAU } from './gl.js';
 import { x, o, blank, cell, grad, path } from './press.js';

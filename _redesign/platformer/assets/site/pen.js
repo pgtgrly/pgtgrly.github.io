@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pencil. Everything drawn in this world is a list of short ribbons, so it can be drawn on, rubbed out, shaken and re-inked in another style at any moment.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, mix, rng } from './kit/shape.js';

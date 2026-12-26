@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The string between two places: a line that makes a loop round one dot after another on its way.
 import { TAU } from './knot.js';
 import { clamp } from '../page.js';

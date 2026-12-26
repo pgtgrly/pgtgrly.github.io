@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words on the page and what a hand does to them: when they are there, which button does what, and everything that can be heard.
 import { Sound } from './sound/sound.js';
 import { apps } from './apps.js';

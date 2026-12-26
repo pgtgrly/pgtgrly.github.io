@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Which rooms of the wide clock have too many words for their two doors. Those get one flap, as the studio has, and it may be as long as its words.
 import { L } from './places.js';
 import { $, $$, band, tall } from './page.js';

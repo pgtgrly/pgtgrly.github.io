@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fourth island: the library in the snow, and the streets of books where people live.
 import { noise, TAU } from '../kit/shape.js';
 import { hex, groundAt, stamp, lamp } from './engine.js';

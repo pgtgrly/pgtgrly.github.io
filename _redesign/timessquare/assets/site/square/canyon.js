@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The walls of the canyon: every building dark above and covered in signs below, and the great screens that light the street.
 import { K } from './stuff.js';
 import { AD } from './ads.js';

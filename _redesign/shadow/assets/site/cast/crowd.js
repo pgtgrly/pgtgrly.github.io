@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // This side of the cloth: the people in the front rows, lit from behind, and the moths that come to the lamp.
 import { TAU, clamp, rng } from '../kit/shape.js';
 import { piece, smooth, circle } from '../hide.js';

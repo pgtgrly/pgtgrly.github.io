@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Balloons on short strings beside the line. Each goes when the wave gets to the pin next to it, and when the wave goes back it is blown up again.
 import { place } from './gpu.js';
 import { Thing } from './things.js';

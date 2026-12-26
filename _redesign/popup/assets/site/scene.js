@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The book lies on the desk and opens.
 import { sheets, fonts, wipe } from './leaves.js';
 import { state } from './state.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The court as the graphics card knows it: its maps, the water on it, and one frame of its picture.
 import { gpu } from './gpu.js';
 import { GRAIN, SHEETS, NEAR_V, NEAR_F, WHEN_F, SLAB_V, SLAB_F } from './stone.js';

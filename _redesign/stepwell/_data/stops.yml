@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 modules: [scene, well, land, langur, falls, kit/three.min, kit/world, kit/look, kit/shape, kit/geo, kit/letters, kit/strokes, kit/nature, kit/life, kit/studio, kit/mascot, kit/mascot-flat, crew]
 hint: "Slide sideways to move the sun. Scroll to walk down."
 stops:

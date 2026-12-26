@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts it all together: a card on a rack, ten windows in it, and a way through each of them.
 import * as T from './kit/three.min.js';
 import { mix, smooth } from './kit/shape.js';

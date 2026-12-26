@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the cave sounds like: a flute of bone, a skin drum that is also the feet of the animals, stones struck together, and
 // dripstone that rings when it is touched. Water falls somewhere far in, and every sound is followed by a long echo.
 import { degree, hz } from './sound/theory.js';

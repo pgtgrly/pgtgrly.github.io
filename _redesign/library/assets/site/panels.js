@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words on the shelves: how big they are, which corners they hang from, and where the page is.
 import { state } from './state.js';
 import { clamp, smooth } from './kit/shape.js';

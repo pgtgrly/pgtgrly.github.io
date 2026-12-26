@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every shader here begins with: chance, and the colour of things that glow.
 export const VERT = `#version 300 es
 in vec2 p;

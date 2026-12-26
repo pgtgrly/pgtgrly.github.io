@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words of a stop, painted on the walls behind them. They are taken exactly where the browser has set them and drawn as white on black, so that the room can carry them as paint.
 import { STUDIO, pose } from './places.js';
 

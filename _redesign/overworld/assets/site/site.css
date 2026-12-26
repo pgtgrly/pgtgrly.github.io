@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* --px is one pixel of the picture, in CSS pixels. Everything on the front page is measured in it, type included. */
 :root {
   --aside-mark: currentColor;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Block capitals: an outline and its holes. w, h, how thick upright and flat strokes are, and how much corner is cut off.
 export const BLOCK = {
   P: (w, h, t, b, c) => {

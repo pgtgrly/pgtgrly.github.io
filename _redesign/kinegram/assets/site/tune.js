@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A fairground organ driving a plaster wheel: quick two in a bar, and every picture gets its own pipe. The roll it plays from is fixed to
 // the disc in front, so the music runs as fast as the disc does, stops with it, and goes backwards when the disc does.
 import { song } from './sound/score.js';

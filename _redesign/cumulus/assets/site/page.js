@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page over the sky: how far it has been scrolled, and where its words lie.
 const UNDER = 17; // pixels: so far below a title is the middle of its cloud
 

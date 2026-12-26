@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A year in a stepwell, from the rim to the bottom.
 import { start } from './kit/world.js';
 import { clamp, mix, smooth, rng } from './kit/shape.js';

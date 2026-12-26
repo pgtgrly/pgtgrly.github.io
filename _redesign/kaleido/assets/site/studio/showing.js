@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's stop. For the featured game the mark hangs large, with the bomb in it, and the letters lie under it. For any other app the tube
 // is given a turn: the words go, the stones tumble, and come to rest as that app's picture.
 import { apps } from '../apps.js';

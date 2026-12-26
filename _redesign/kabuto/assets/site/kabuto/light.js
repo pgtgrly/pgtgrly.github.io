@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light: one flame, its soft shadows, and the dark room that polished lacquer reflects.
 // Everything here is in millimetres. The flame is a small upright shape, so highlights stretch and shadows soften with distance.
 import * as T from '../kit/three.min.js';

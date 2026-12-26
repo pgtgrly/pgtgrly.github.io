@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture, in layers. Each layer keeps the light of the lamp, the left candle and the right one apart, so a flame can flicker
 // without anything being drawn again. Only what has changed is redrawn: the works, the paper, the keys, the pedals.
 import { clamp, mix } from './kit/shape.js';

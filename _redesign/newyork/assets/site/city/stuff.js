@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the city is made of: one long list of faces, one material that knows every surface, a box of lamplight, and wet ground.
 import * as T from '../kit/three.min.js';
 import { GLSL } from '../kit/look.js';

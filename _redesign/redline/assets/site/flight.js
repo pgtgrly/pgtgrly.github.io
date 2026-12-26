@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // All the places stand behind one another in one long dark; scrolling takes us from each to the next, straight through what is there.
 import { eyeAt, seenBy, turned } from './eye.js';
 import { LINES } from './tube.js';

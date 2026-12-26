@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Drawing on the night with a sparkler.
 import { state } from './state.js';
 import { sky, show } from './page.js';

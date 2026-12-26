@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cuts the picture into facets with long straight lines, the way a sheet of paper is cut: every cut goes right across the piece it divides.
 import { rng } from './gl.js';
 const area = (P) => {

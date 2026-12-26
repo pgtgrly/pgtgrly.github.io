@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From a folded sheet to something that can be played: where every corner of the paper is at any moment of any step.
 import { app, det, inside, overlap, shared } from './fold.js';
 

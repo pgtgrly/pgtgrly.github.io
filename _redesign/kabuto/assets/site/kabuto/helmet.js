@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A helmet: a bowl of narrow iron plates riveted edge to edge, each with its flange standing up as a ridge; a visor, two turned-back
 // ears, and a neck guard laced like the rest of the armour. The crest goes on a pin above the visor.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch as this stall made them: enamelled tin, like the mugs and bowls it is eaten from, chipped where they have been knocked about.
 // Botch is a round orange tin with pan handles for ears; Fetch is a white one with a teal rim, a spout for a nose and a bent wire for a tail.
 import * as T from '../kit/three.min.js';

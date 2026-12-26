@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The graphics card, with the few habits of this world: programs that know their own numbers, pictures to draw into, one big triangle.
 import { HEAD, VERT } from '../glsl/head.js';
 

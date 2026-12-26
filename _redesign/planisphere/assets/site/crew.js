@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch on their rock: how they stand, look, wave, run and bring back a star. camp.js says what they are made of.
 import { M, TAU, add, clamp, mix, smooth, unit } from './make.js';
 import { BONES, JOINTS, LANTERN, heightAt } from './camp.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name, cut into the wall. For every point of the wall this holds how far it is inside a stroke, and a V-shaped cut goes exactly that deep.
 import { shape, span, step, has, GL } from './font.js';
 import './gl.js';

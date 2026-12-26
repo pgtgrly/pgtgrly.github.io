@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dark chamber: letters of glass full of ink, and candles to read them by.
 import { mix } from '../../kit/shape.js';
 import { M } from '../../look/stuff.js';

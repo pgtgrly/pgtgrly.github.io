@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pictures the light can read: words to freeze into ice, a slice of lime, the studio's mark on a sweet.
 import { MARK } from './mark.js';
 import { font, loaded } from './faces.js';

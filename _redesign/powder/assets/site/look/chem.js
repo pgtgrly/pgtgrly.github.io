@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What grains do to each other: burning, melting, freezing, growing, dissolving, healing. Here too: the visitor's hand,
 // whoever is walking about, and the picture on the disc.
 import { HEAD } from './stuff.js';

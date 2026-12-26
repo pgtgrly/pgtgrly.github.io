@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Your hands: what lies under the pointer, the knobs, the keyboard.
 import { state } from './state.js';
 import { w, sheets, S, knob, N, rest } from './box.js';

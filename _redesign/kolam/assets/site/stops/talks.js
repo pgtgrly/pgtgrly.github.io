@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Talks, on brass plates.
 import { lots } from '../floor/flowers.js';
 import { paint, plate, plateStuff } from '../floor/things.js';

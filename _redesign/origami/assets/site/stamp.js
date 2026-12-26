@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Printing on folded paper: a mark is placed on the finished model, and cut up and carried back to where it has to be on the flat sheet.
 
 import { app } from './fold.js';

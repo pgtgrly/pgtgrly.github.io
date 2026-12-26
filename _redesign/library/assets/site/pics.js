@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pictures. Each is painted once, flat, the size of a wall; then every book that stands inside it looks up its own slice and is bound to match.
 import * as T from './kit/three.min.js';
 import { GLYPH, write } from './kit/strokes.js';

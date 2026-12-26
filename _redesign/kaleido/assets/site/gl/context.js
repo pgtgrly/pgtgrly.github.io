@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The graphics card, with the few things asked of it: programs, pictures, pictures to draw into, and one square.
 import { QUAD, THING } from './shaders.js';
 

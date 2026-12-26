@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The day job, inside a glass for looking closely. The ring and the handle are only another colour of the same pattern.
 import { letters } from '../line/pour.js';
 import { $, POWDER } from '../page.js';

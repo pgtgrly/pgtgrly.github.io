@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two characters as flat shapes, for designs that draw, print, cut or ink instead of lighting a model.
 //
 //   draw(ctx, 'robot', { x, y, height, pose: 'wave', time, skin, flip })   feet at x, y on a canvas

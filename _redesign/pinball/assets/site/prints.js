@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The small printed pictures: a city at the top of each ramp, a sheet for every app on the lantern, and the letters on the drums.
 import { draw } from './marks.js';
 import { MIXED as TINT } from './paints.js';

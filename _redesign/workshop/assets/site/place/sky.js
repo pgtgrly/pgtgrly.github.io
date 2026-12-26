@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The night: a sky with a band of far stars in it, and a layer of clouds and very distant islands that drifts by itself.
 import { P } from '../art/paints.js';
 import { Sheet, clamp, dice, hash, wave } from '../art/sheet.js';

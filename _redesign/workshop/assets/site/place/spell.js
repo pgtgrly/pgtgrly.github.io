@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The game's word, one block to an islet, floating over the workshop, and the big tube with the picture of whichever app is on.
 import { GLYPH, distance } from '../kit/strokes.js';
 import { draw } from '../marks.js';

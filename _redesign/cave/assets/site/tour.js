@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Scrolling is walking along the wall: which part of the page belongs to which place, and where the eye is for it.
 import { calm, clamp, mix, pinned, smooth, stops } from './page.js';
 

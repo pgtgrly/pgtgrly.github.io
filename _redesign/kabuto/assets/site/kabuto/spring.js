@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things that swing: a number that is pulled towards where it should be, goes a little past, and settles.
 export class Spring {
   constructor({ stiff = 60, loss = 5, at = 0 } = {}) {

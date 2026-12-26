@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's mark on legs: he dances, swells when he is lit, flies apart, and is put together again.
 import { clamp, smooth as ease } from '../kit/shape.js';
 import { demon } from '../cast/demon.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything there is, and what happens to it from one moment to the next. front.js adds the page with the words to it.
 import { rng } from './kit/shape.js';
 import { canvas, pinned, root, still } from './page.js';

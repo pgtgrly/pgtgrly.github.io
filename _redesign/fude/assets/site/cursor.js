@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A brush in place of the arrow, for a mouse: it hangs from the hand, leans into the stroke, and its hair pales as the ink runs out.
 const SHAPE = `<svg viewBox="0 0 60 150" width="60" height="150" aria-hidden="true">
 <path d="M33 60 41 3q3-3 6 0L42 62z" fill="#8a5a3a"/><path d="M39 8 35 58" stroke="#c08a5a" stroke-width="1.6"/><path d="M32 58h11l-1 13H31z" fill="#3a3436"/>

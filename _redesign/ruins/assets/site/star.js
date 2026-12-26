@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small star in a cage. Nearly out: a dark crust with fire in the cracks. Awake: white gold, boiling, throwing loops.
 import * as T from './kit/three.min.js';
 import { mix, TAU } from './kit/shape.js';

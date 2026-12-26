@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dog, as the nodding toy on your own dashboard: turned wood under a lot of varnish, a painted saddle cloth, and a head on a spring.
 import * as T from '../kit/three.min.js';
 import { at, ball, box, can, mesh, paint, pipe, V } from '../kit/geo.js';

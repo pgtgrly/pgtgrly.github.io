@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The burin. Tone is never grey here: it is the width of a line. Lines follow the skin of whatever they cut, and split or run out so that
 // they stay the same distance apart on the sheet, however the skin turns away.
 import { Program, WHOLE } from './gl.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The water: rings run over it, the bed shows through it, and it freezes in winter.
 import * as T from '../kit/three.min.js';
 import { smooth } from '../kit/shape.js';

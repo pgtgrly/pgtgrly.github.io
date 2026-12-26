@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two of them on the plate: where they stand, what the mould has to keep clear of, and all the bars they are made of.
 import { band, $, $$ } from '../page.js';
 import { feed } from '../mould/food.js';

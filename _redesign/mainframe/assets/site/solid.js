@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that is not a tower: small models, built and lit like the ones in a film studio. A part has a place, a size and a material:
 //   paint, metal    lit by the lamps of its place, with soft shadows from the big pieces around it
 //   light           shines by itself

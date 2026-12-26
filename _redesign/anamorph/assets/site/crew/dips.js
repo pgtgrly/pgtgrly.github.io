@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pots of paint the studio's robot and dog were dipped in, and a way to take a thing from the hall and dip it.
 import * as T from '../kit/three.min.js';
 import { V, box, join, paint, pipe } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where on the road the visitor is: 0 at the first place, 1 at the second, and between them on the bridge.
 import { clamp, ease } from '../art/sheet.js';
 import { root, stops } from './page.js';

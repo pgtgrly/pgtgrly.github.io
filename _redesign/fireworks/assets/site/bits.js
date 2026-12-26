@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Putting one more copy somewhere, hanging up a lamp, a bar from one place to another.
 import { row } from './city.js';
 

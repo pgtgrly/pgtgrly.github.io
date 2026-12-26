@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A ball turned inside out, through itself, with no cut and no crease.
 // A point is named by phi (round the ball) and tau (pole to pole). At any moment t the cloth is Turn(phi) · V(tau, a), a = folds × phi, where V is a short sum of waves in a. One slice of the ball is worked out and the others are the same slice turned.
 import path from './path.js';

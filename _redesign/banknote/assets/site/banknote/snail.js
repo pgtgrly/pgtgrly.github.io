@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A snail: one tube wound on itself, and what lives in it.
 import { TAU, clamp, smooth } from './gl.js';
 import { pile, skin, Ropes } from './forms.js';

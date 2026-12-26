@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The animals: a monkey who can carry a mountain, a peacock, parrots and a penguin.
 import { mix } from '../kit/shape.js';
 import { DYE, piece, smooth, circle, inset } from '../hide.js';

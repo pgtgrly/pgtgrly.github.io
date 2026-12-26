@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The glass on the shelf: how much red, green and blue each colour lets through.
 export const SHELF = {
   cream: [0.98, 0.82, 0.5],

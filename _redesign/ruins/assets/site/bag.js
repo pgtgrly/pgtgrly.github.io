@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Whatever is built goes into a bag first: pieces sorted by material, each in its own place, and joined at the end.
 import * as T from './kit/three.min.js';
 import { V, join } from './kit/geo.js';

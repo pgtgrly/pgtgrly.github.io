@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Runs beside the page: models one visitor at a time, so nothing waits for it.
 import { model } from './players.js';
 onmessage = (e) => {

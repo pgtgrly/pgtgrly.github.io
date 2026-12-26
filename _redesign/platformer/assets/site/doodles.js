@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A page nobody has written on yet is not empty for long: Fetch has a pencil. One drawing for every page without a post.
 import { TAU } from './kit/shape.js';
 import { GREY, RED } from './pen.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last globe holds this very room, with everything that is happening in it, and so the room holds the last globe.
 // The room is drawn once more from where you would stand if you were as large as the globe makes you, and shown inside the glass.
 import * as T from '../kit/three.min.js';

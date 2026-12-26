@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The strip of garden over the blog. The two only stand there, between the stones.
 import { until, wait } from '../crew/walker.js';
 

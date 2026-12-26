@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One line that never lifts from the floor: a single string playing without one rest, round and round the dots, before sunrise.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

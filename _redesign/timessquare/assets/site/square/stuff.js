@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the square is made of: one long list of faces and one material that knows every surface. The big screens are the lights: they fall on things, and every shiny thing shows them.
 import * as T from '../kit/three.min.js';
 import { GLSL } from '../kit/look.js';

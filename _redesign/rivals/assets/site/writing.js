@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Writing. A cabinet with a drawer for every post, a long fuse, and somebody reading who has not noticed yet.
 import { Scene } from './scene.js';
 import { fetch } from './crew.js';

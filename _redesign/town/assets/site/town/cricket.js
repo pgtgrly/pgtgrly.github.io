@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A match on the green that never ends.
 import { V, clamp, mix, TAU } from './make.js';
 import { person } from '../kit/life.js';

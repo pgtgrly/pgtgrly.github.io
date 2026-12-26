@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Your rake. It follows the pointer, and every bit of the way is a line in the sand. Touch the water instead, and it rings.
 import { HALF, handRake } from './things/rakes.js';
 
