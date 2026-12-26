@@ -88,7 +88,7 @@
   inset: -1.2rem -1.4rem;
   z-index: -1;
   border-radius: 3rem;
-  background: var(--air, #1c275099);
+  background: var(--air, #1c2750c4);
   filter: blur(2.2rem);
   content: '';
   pointer-events: none;
@@ -128,13 +128,13 @@
   }
 }
 [data-stop='job'] {
-  --air: #544a7ca0;
+  --air: #3b3364d6;
 }
 [data-stop='talks'] {
-  --air: #343a6c80;
+  --air: #292e5ecc;
 }
 [data-stop='writing'] {
-  --air: #2b306250;
+  --air: #25295ac0;
 }
 .talks,
 .writing ol {
@@ -231,6 +231,18 @@
 .js [data-stop='end'] .view {
   align-content: start;
   padding-top: 9svh;
+}
+/* the words' own shade, for where a bright cloud passes behind them */
+.words:not(.bio) {
+  text-shadow:
+    0 0 0.5rem #20285a,
+    0 0 0.15rem #20285a;
+}
+.words :is(button, .apps-nav) {
+  text-shadow: none;
+}
+html:not(.js) .front h1 {
+  color: var(--day);
 }
 /* without a script there are no clouds, only the evening: from the late sun at the top to the stars' blue at the bottom */
 html:not(.js) .front {
