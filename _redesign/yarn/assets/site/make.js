@@ -319,8 +319,9 @@ export function name(lines, H, colour, N) {
       loose: 1,
       cast: H.cast,
       seg: H.seg || 13,
-      sides: 6,
+      sides: H.sides || 6,
       hairs: H.hairs ?? 12,
+      joints: H.joints || 3,
       long: 0.62,
       thin: 0.017,
     }),
@@ -491,7 +492,7 @@ export function* blanket(
 }
 
 /* A ball of wool: wound this way, then that way */
-export function woolBall(R, r, colour, { sides = 5 } = {}) {
+export function woolBall(R, r, colour, { sides = 5, turn = 26 } = {}) {
   const g = new T.Group(),
     q = rng(11),
     n = 15,
@@ -500,7 +501,7 @@ export function woolBall(R, r, colour, { sides = 5 } = {}) {
   const X = V(),
     Y = V(),
     Z = V();
-  const s = new Strand(n * per * 26, r, { sides, colour: (f) => colour(f) });
+  const s = new Strand(n * per * turn, r, { sides, colour: (f) => colour(f) });
   for (let k = 0; k < n; k++) {
     const a = q() * TAU,
       z = q() * 2 - 1,
@@ -511,9 +512,9 @@ export function woolBall(R, r, colour, { sides = 5 } = {}) {
     for (let p = 0; p < per; p++) {
       const o = ((p + 0.5) / per - 0.5) * 1.12,
         e = Math.sqrt(1 - o * o);
-      for (let i = 0; i < 26; i++) {
-        const t = (i / 26 + p) * TAU,
-          ox = o + ((i / 26) * 1.12) / per,
+      for (let i = 0; i < turn; i++) {
+        const t = (i / turn + p) * TAU,
+          ox = o + ((i / turn) * 1.12) / per,
           m = R * (1 + 0.012 * k);
         pts.push(
           (X.x * Math.cos(t) * e + Y.x * Math.sin(t) * e + Z.x * ox) * m,

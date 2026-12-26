@@ -99,7 +99,7 @@ export function* make() {
   );
   scene.add(ground.g);
   ground.show(1e9);
-  G.ball = woolBall(2.1 * Z, 0.13 * Z, (f) => dye(0.2 + f * 0.3), { sides: 4 });
+  G.ball = woolBall(2.1 * Z, 0.13 * Z, (f) => dye(0.2 + f * 0.3), { sides: 4, turn: phone ? 18 : 26 });
   scene.add(G.ball);
   G.cat = kitten();
   G.cat.g.scale.setScalar(tall ? 0.56 : band ? 0.72 : 1.02);
@@ -109,7 +109,7 @@ export function* make() {
     return;
   }
   const HN = tall
-    ? { sx: 6.4, sy: 16.5, gap: 0.3, lead: 1.19, R: 0.84, w: 0.6, c: 0.47, cast: true, hairs: 5, seg: 9 }
+    ? { sx: 6.4, sy: 16.5, gap: 0.3, lead: 1.19, R: 0.84, w: 0.6, c: 0.47, cast: true, hairs: 4, joints: 1, seg: 6, sides: 5 }
     : {
         sx: 7,
         sy: 7,

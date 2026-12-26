@@ -107,6 +107,7 @@ const wool = (kind, inst, u) => {
 /* fibres that have come out of the yarn: a few hairs on every loop, lit through */
 function fuzzMat(u, len, thick) {
   const m = new T.MeshLambertMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false });
+  m.forceSinglePass = true; // flat hairs have no back to draw first
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, shared, u, { uHair: { value: new T.Vector2(len, thick) } });
     sh.vertexShader = sh.vertexShader
@@ -287,7 +288,7 @@ export class Knit {
       m = (this.mesh = new T.Mesh(make(b.P, b.I), pk(wool(this.kind, true, u))));
     m.receiveShadow = true;
     if (this.cast) {
-      const lb = base(8, 4),
+      const lb = base(...(this.seg > 6 ? [8, 4] : [4, 2])),
         sh0 = (this.shade = new T.Mesh(
           make(lb.P, lb.I),
           mats.get('none') ||
