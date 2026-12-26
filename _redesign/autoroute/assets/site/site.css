@@ -628,7 +628,7 @@ html:not(.js) .ports li {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 35px;
+    --exits-top: 42px;
     --exits-side: 98px;
   }
 }
