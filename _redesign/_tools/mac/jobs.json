@@ -1,14 +1,7 @@
 {
   "made": {
-    "icon": [
-      "air",
-      "pointers",
-      "sunbeam"
-    ],
-    "picture": [
-      "garden",
-      "sunbeam"
-    ]
+    "icon": ["air", "pointers", "sunbeam"],
+    "picture": ["garden", "sunbeam"]
   },
   "compare": {
     "ruins": "9dcd39e4",
