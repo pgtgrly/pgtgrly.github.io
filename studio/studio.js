@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* damagedCronJob Studios: packs that flip, and hang on real pendulums.
    No libraries. Nothing loops: a pack swings only when something pushes it,
    and the loop stops once every pack has settled. */
