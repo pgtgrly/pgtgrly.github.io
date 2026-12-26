@@ -728,4 +728,10 @@ html:not(.js) .hero h1 {
   --exits-pad: 0.6rem;
   --exits-gap: 0;
 }
+@media (max-width: 48rem) and (orientation: portrait) {
+  :root {
+    --exits-top: 3.7rem; /* the site's own links fill the bar above */
+    --exits-side: 0.6rem;
+  }
+}
 /* end */
