@@ -14,6 +14,9 @@ export class Boards {
   /** Cuts again whatever has changed its size. high: of the window. */
   fit(high) {
     this.all.forEach((b, i) => this.sections[i].style.setProperty('--h', `${b.offsetHeight}px`));
+    // one that is too long for the window goes by behind the menu
+    const long = this.all.some((b) => !b.closest('.wide') && b.offsetHeight > high * 0.88 - 52);
+    document.documentElement.classList.toggle('long', long);
     this.all.forEach((b, i) => {
       const W = Math.round((b.offsetWidth * 1000) / high),
         H = Math.round((b.offsetHeight * 1000) / high),

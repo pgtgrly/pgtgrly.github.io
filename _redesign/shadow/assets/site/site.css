@@ -58,6 +58,10 @@
 .lit .top {
   background: none;
 }
+/* the menu gets a ground of its own when a board goes by behind it */
+.lit.long .top {
+  background: linear-gradient(#1a0b09f5 74%, #1a0b0900);
+}
 .top a,
 .top button {
   padding: 0.3rem 0;
@@ -97,7 +101,7 @@ main {
 }
 .act {
   position: relative;
-  min-height: 190svh;
+  min-height: max(190svh, var(--h, 24rem) + 130svh);
   display: flex;
   align-items: flex-start;
   padding: 0 var(--gutter);
@@ -121,7 +125,8 @@ main {
 }
 .board {
   position: sticky;
-  top: calc(3.2rem + max(0px, (76svh - var(--h, 24rem)) * 0.42));
+  /* a long board goes on up until its last line is clear of the heads */
+  top: min(3.2rem + max(0px, (76svh - var(--h, 24rem)) * 0.42), 88svh - var(--h, 24rem));
   margin-top: calc(3.2rem + max(0px, (76svh - var(--h, 24rem)) * 0.42));
   width: min(27rem, 34vw);
   padding: 2.1rem 2.1rem 2.2rem;
@@ -223,7 +228,7 @@ body.theatre h1 {
     display: none; /* the studio is the next thing on the page */
   }
   .act {
-    min-height: 195svh;
+    min-height: max(195svh, var(--h, 24rem) + 130svh);
     padding: 0 0.8rem;
   }
   .board,
@@ -265,7 +270,7 @@ body.theatre h1 {
     margin-top: 0.32rem;
   }
   .list li span {
-    font-size: 0.88rem;
+    font-size: 0.95rem;
   }
   .theatre h1 {
     top: 14svh;
