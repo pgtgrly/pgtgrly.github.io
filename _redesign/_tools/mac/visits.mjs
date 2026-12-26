@@ -1,11 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Does the front page give out worlds the way it should? One line for each question, ✓ or ✗.
 //
-//   node visits.mjs '{"url": "http://localhost:4000"}'
+//   node visits.mjs '{"url": "http://localhost:4000", "worlds": 112}'
 import process from 'node:process';
 import { browser, UP } from '../browser/open.mjs';
 
-const { url } = JSON.parse(process.argv[2]);
+const { url, worlds } = JSON.parse(process.argv[2]);
 const b = await browser();
 const ask = (what, ok, more = '') =>
   console.log(`${ok ? '✓' : '✗'} ${what}${ok || !more ? '' : ': ' + more}`);
@@ -103,7 +103,7 @@ await visitor(async (page) => {
 await visitor(async (page) => {
   await page.goto(`${url}/worlds/`);
   const links = await page.locator('a[href*="/looks/"], a[href*="look="]').count();
-  ask('/worlds/ shows them all', links >= 111, `${links} links`);
+  ask('/worlds/ shows them all', links >= worlds, `${links} links`);
   ask('/worlds/ says how many were seen', /\d/.test(await page.locator('main').innerText()));
 });
 

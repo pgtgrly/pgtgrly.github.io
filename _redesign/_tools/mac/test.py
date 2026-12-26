@@ -157,9 +157,13 @@ def tools():
 
 
 # ---- what there is to do
+def all_worlds():
+    return sorted(d for d in os.listdir(SRC) if d[0] not in "_." and os.path.exists(f"{SRC}/{d}/_data/look.yml"))
+
+
 def jobs():
     asked = json.load(open(f"{TOOLS}/mac/jobs.json"))
-    worlds = sorted(d for d in os.listdir(SRC) if d[0] not in "_." and os.path.exists(f"{SRC}/{d}/_data/look.yml"))
+    worlds = all_worlds()
     known = lambda names: [n for n in names if n in worlds]
     done = json.load(open(KEPT + "/done.json")) if os.path.exists(KEPT + "/done.json") else {}
     prints = trees()
@@ -222,7 +226,7 @@ def do(kind, names, asked):
     if kind == "time":
         return worlds("time", *names)[1]
     if kind == "visits":
-        return script("visits.mjs", {"url": serve(site).url})[1]
+        return script("visits.mjs", {"url": serve(site).url, "worlds": len(all_worlds())})[1]
     if kind == "real":
         out = f"{RESULTS}/real"
         os.makedirs(out, exist_ok=True)
