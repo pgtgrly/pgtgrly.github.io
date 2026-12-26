@@ -153,6 +153,10 @@
 .lit .on [data-text] :is(a, button) {
   pointer-events: auto;
 }
+/* the breath behind these is the brightest */
+.lit #talks [data-text] {
+  color: #fff;
+}
 .lit #talks li {
   width: fit-content;
 }
@@ -377,6 +381,15 @@ html:not(.lit) section.part {
 }
 html:not(.lit) :is(button, .tools) {
   display: none;
+}
+@media (max-width: 40rem) {
+  /* the lights in the distance would stand right behind the words */
+  html:not(.lit) .front {
+    background: linear-gradient(#16264d, #2b3872 40rem, #43365f 70%, #7a4a3c);
+  }
+  html:not(.js) {
+    --exits-side: 16px;
+  }
 }
 .js:not(.lit) .front > :not(.pane, .skip) {
   animation: soon 0s 1.4s both;
