@@ -406,6 +406,10 @@ html:not(.js) .sound {
 .inner .posts li + li {
   border-top: 1px solid #38334a;
 }
+/* the words run on under the menu, so it goes up with them */
+html:not(.js) .top {
+  position: absolute;
+}
 html:not(.lit) .hint {
   display: none;
 }

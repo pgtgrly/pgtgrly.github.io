@@ -198,6 +198,10 @@ html:not(.js) .world {
 .on > .sign {
   pointer-events: auto;
 }
+/* put away: the arrows between the apps let a press through as well */
+.lit .stop:not(.on) .apps-nav button {
+  pointer-events: none;
+}
 @media (max-width: 560px) {
   .front .top {
     gap: 0 0.75rem;
@@ -419,7 +423,7 @@ html:not(.lit) .front .top {
 }
 @media (max-width: 23.4rem) {
   :root {
-    --exits-top: 23px;
+    --exits-top: 34px;
     --exits-side: 98px;
   }
 }

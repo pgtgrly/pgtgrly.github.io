@@ -481,6 +481,12 @@ html:not(.js) .links a {
     --exits-side: 16px;
   }
 }
+/* a small phone: the menu on the glass starts higher */
+@media (max-width: 23.4rem) {
+  :root {
+    --exits-top: -5px;
+  }
+}
 /* end */
 
 /* the way from app to app is drawn by the beam too; the buttons over it are clear */

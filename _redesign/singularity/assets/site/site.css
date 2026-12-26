@@ -528,6 +528,10 @@ html:not(.js) .inner .mast {
   font-size: 0.95rem;
   margin-top: 0.2rem;
 }
+/* until a slab stands in front of you, a press goes through its words: they lie in the corner, over the menu */
+.landed .slabs li:not([style*='pointer-events: auto']) a {
+  pointer-events: none;
+}
 .landed .slabs a {
   color: #fff4e2;
   text-decoration-color: #ffb36b;
