@@ -1,10 +1,22 @@
 {
   "visits": {},
   "shots": {
-    "globes": "way down, at the new address",
-    "sunbeam": "way down, at the new address",
-    "mainframe": "way down, at the new address",
-    "platformer": "way down, at the new address"
+    "globes": [
+      "way down",
+      "phone 1"
+    ],
+    "sunbeam": [
+      "way down",
+      "phone 1"
+    ],
+    "mainframe": [
+      "way down",
+      "phone 1"
+    ],
+    "platformer": [
+      "way down",
+      "phone 1"
+    ]
   },
   "check": {
     "again": {
