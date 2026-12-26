@@ -318,13 +318,13 @@ html:not(.lit) :is(.hint, .catch, .sound),
   }
   /* the arrows stand beside the app's name, so that the words can be larger */
   .lit .side .apps {
-    --app-size: 2rem;
+    --app-size: min(1.8rem, 7.2vw);
     position: relative;
   }
   .lit .side .apps-nav {
     position: absolute;
     right: 0; /* not one dot over the edge, or all the words get smaller */
-    top: 0.3rem;
+    top: 0.1rem;
     margin: 0;
   }
   .lit .side .apps-nav:has(.dot:nth-child(6)) .dot {
