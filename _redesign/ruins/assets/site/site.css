@@ -191,6 +191,9 @@ html:not(.js) .world {
 .sign p > :is(a, button) {
   margin-right: 0.8em;
 }
+.ways a {
+  white-space: nowrap;
+}
 .on > .sign {
   pointer-events: auto;
 }
@@ -409,7 +412,7 @@ html:not(.lit) .front .top {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 23px;
+    --exits-top: 32px;
     --exits-side: 165px;
   }
 }
@@ -423,6 +426,13 @@ html:not(.lit) .front .top {
   :root {
     --exits-top: 32px;
     --exits-side: 113px;
+  }
+}
+/* a phone held sideways */
+@media (min-width: 35rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 56px;
+    --exits-side: 106px;
   }
 }
 /* end */

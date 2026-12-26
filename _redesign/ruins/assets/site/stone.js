@@ -11,6 +11,7 @@ export const U = {
   uWalk: { value: 0 },
   uPulse: { value: new T.Vector4(-99, -99, -99, -99) },
   uLamp: { value: 0 },
+  uGate: { value: 0 }, // how much of the star's fire comes through the glass in the name, while you stand outside
 };
 
 /* the bricklayer's rows: q is the place in blocks, f inside one, r three numbers for it, j the distance to its edge */
@@ -114,7 +115,7 @@ const T_ = {
 
 /* rain, moss, damp and the light that comes back. "sea" is how high the water stands */
 const HEAD =
-  'uniform float uWake,uWave,uFeed,uTime,uWalk,uLamp;uniform vec4 uPulse;float fbn(vec3 p){return wn(p)*.55+wn(p*2.1+3.)*.3+wn(p*4.3+7.)*.15;}float lit(vec3 W){float d=length(W.xz);return uWake*smoothstep(uWave+14.,uWave-6.,d);}';
+  'uniform float uWake,uWave,uFeed,uTime,uWalk,uLamp,uGate;uniform vec4 uPulse;float fbn(vec3 p){return wn(p)*.55+wn(p*2.1+3.)*.3+wn(p*4.3+7.)*.15;}float lit(vec3 W){float d=length(W.xz);return uWake*smoothstep(uWave+14.,uWave-6.,d);}';
 const WEAR = (moss = 1, grime = 1) => {
   const num = (v) => (typeof v === 'number' ? v.toFixed(2) : v);
   return `{float cq=abs(fbn(vec3(W.x*.30,W.y*.075,W.z*.30)+vec3(wn(W*.8)*.22,0.,wn(W*.7)*.2))-.5),cw=wn(W*.11+9.);float ck=smoothstep(.0042,.0008,cq)*smoothstep(.52,.68,cw);c*=1.-.82*ck;rough=mix(rough,1.,ck);c*=mix(vec3(1.),vec3(.62,.60,.62),smoothstep(.50,.78,wn(W*.17+3.)*.7+.3*wn(W*.6))*.75);}float up=smoothstep(.35,.9,G.y),n1=fbn(W*.45),n2=wn(W*2.3);
@@ -146,8 +147,9 @@ export function surfaces(w) {
   const WIN =
     'if(vT.x>900.){float k=lit(W),fl=.75+.25*sin(uTime*1.7+vT.y*50.);c=vec3(.012,.012,.016);rough=.25;o=1.;n=normalize(G);glow+=mix(vec3(1.9,.80,.24),vec3(1.5,1.05,.62),fract(vT.y*7.))*k*fl*step(.22,fract(vT.y*13.7));}';
   // most stones are one shader with different numbers in it, so the graphics card has a third of the work to do before the first picture
-  const NUM = 'uniform float uS,uV;uniform vec2 uMg,uGc;uniform vec3 uGa,uGb;',
-    LIT = 'glow+=(c*uGa+uGb*mix(1.,h,uGc.y))*max(lit(W),uFeed*uGc.x);',
+  const NUM = 'uniform float uS,uV;uniform vec2 uMg;uniform vec3 uGa,uGb,uGc;',
+    LIT =
+      'glow+=(c*uGa+uGb*mix(1.,h,uGc.y))*max(lit(W),uFeed*uGc.x);glow+=mix(c*vec3(1.5,1.7,1.6),vec3(1.6,.50,.07)*(.5+2.4*dot(c,vec3(.3,.5,.2))),smoothstep(24.,8.,length(vec2(W.x*.5,W.y-9.))))*uGate*uGc.z;',
     v3 = (a = [0, 0, 0]) => ({ value: new T.Vector3(...a) }),
     shared = (
       tile,
@@ -177,7 +179,7 @@ export function surfaces(w) {
             uMg: { value: new T.Vector2(moss, grime) },
             uGa: v3(shine.c),
             uGb: v3(shine.add),
-            uGc: { value: new T.Vector2(shine.fed || 0, shine.high || 0) },
+            uGc: { value: new T.Vector3(shine.fed || 0, shine.high || 0, shine.gate || 0) },
           },
           extra: WEAR('uMg.x', 'uMg.y') + WIN + LIT + (far ? FAR : ''),
         }),
@@ -206,7 +208,7 @@ export function surfaces(w) {
         moss: 0.25,
         grime: 0.3,
         vary: 0.2,
-        shine: { c: [3.36, 3.15, 2.52], add: [0.021, 0.21, 0.252], fed: 0.75, high: 1 },
+        shine: { c: [3.36, 3.15, 2.52], add: [0.021, 0.21, 0.252], fed: 0.75, high: 1, gate: 1 },
       }),
       carve: shared('carve', { scale: 1 / 4 }),
       carveU: shared('carve', { scale: 1, map: 'uv', moss: 0.8 }),

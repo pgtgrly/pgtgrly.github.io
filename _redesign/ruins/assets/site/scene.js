@@ -5,7 +5,7 @@ import { clamp, mix, smooth, fbm, noise, rng, TAU } from './kit/shape.js';
 import { V, at, ball, join, mesh, pipe } from './kit/geo.js';
 import { Water, motes, ground } from './kit/nature.js';
 
-import { surfaces, U } from './stone.js';
+import { surfaces, U, STAR } from './stone.js';
 import { Bag, rubble, column } from './shapes.js';
 import { gate, GATE } from './gate.js';
 import { KINDS, Plain } from './city.js';
@@ -49,7 +49,7 @@ export function land(x, z) {
 /* where you stand and where you look at each stop: [stop, stand, look, lens, blur, exposure, shadow] */
 const K = tall
   ? [
-      [0, [0, 3.0, 338], [0, 24, 190], 40, 0.1, 1.05, 60],
+      [0, [0, 3.0, 338], [0, 24, 190], 40, 0.05, 1.05, 60],
       [0.42, [0, 3.2, 226], [0, 8, 150], 44, 0.2, 1.05, 60],
       [0.72, [0, 4, 186], [-1, 8, 120], 44, 0.3, 1.05, 50],
       [1, [1.2, 4.6, 171], [-0.6, 6.2, 130], 40, 0.08, 1.05, 48],
@@ -62,7 +62,7 @@ const K = tall
       [6, [-44, 53.5, -64], [6, 17, 22.6], 44, 0.1, 1, 90],
     ]
   : [
-      [0, [0, 3.0, 268], [0, 3.0, 190], 36, 0.14, 1.05, 60],
+      [0, [0, 2.4, 268], [0, 2.4, 190], 36, 0.05, 1.05, 60],
       [0.45, [0, 3.0, 218], [0, 5.5, 150], 40, 0.2, 1.05, 60],
       [0.72, [0, 3, 186], [-1, 6.5, 120], 42, 0.3, 1.05, 50],
       [1, [2.4, 3.1, 171], [-3.4, 7.4, 130], 42, 0.1, 1.05, 48],
@@ -126,18 +126,18 @@ const plan = {
       0,
       {
         sun: [302, 11],
-        sunC: [1, 0.64, 0.34],
-        sunI: 8.2,
-        zen: [0.085, 0.125, 0.21],
-        hor: [0.5, 0.41, 0.36],
-        low: [0.16, 0.12, 0.08],
+        sunC: [1, 0.56, 0.26],
+        sunI: 9.5,
+        zen: [0.035, 0.06, 0.15],
+        hor: [0.34, 0.23, 0.22],
+        low: [0.08, 0.065, 0.06],
         disc: [0, 0, 0],
         glow: [0.16, 0.07, 0.02],
-        cloud: [1, 0.7, 0.006, 1],
+        cloud: [0.6, 0.7, 0.006, 1],
         cloudC: [0.62, 0.46, 0.36],
         cloudD: [0.075, 0.095, 0.145],
-        env: 1.05,
-        fog: [0.43, 0.36, 0.33, 0.0022],
+        env: 0.75,
+        fog: [0.075, 0.055, 0.075, tall ? 0.0026 : 0.0042],
         fogFall: 0.02,
         sunFog: [1, 0.55, 0.28],
         fogSun: 0.35,
@@ -151,7 +151,21 @@ const plan = {
         grain: 0.025,
       },
     ],
-    [1, { sun: [300, 13], sunI: 8.4 }],
+    // through the door and into what is left of the sun
+    [
+      1,
+      {
+        sun: [300, 13],
+        sunC: [1, 0.64, 0.34],
+        sunI: 8.4,
+        zen: [0.085, 0.125, 0.21],
+        hor: [0.5, 0.41, 0.36],
+        low: [0.16, 0.12, 0.08],
+        cloud: [1, 0.7, 0.006, 1],
+        env: 1.05,
+        fog: [0.43, 0.36, 0.33, 0.0022],
+      },
+    ],
     [
       2,
       {
@@ -402,14 +416,14 @@ const plan = {
       w.plain = new Plain(M, scene, q, spots);
       yield* w.plain.make();
     }
-    /* the houses behind you are already between the gate and the sun */
+    /* the houses behind you are already between the gate and the sun: only its upper storeys still have any */
     {
       const dx = Math.sin((302 * PI) / 180),
         dz = Math.cos((302 * PI) / 180),
         q = rng(6),
         P = [];
       for (let i = -9; i < 9; i++) {
-        const hh = 25 + (q() - 0.5) * 12 + (i % 4 === 0 ? 5 * q() : 0) - (i % 5 === 1 ? 9 : 0),
+        const hh = 64 + (q() - 0.5) * 9 + (i % 4 === 0 ? 5 * q() : 0) - (i % 5 === 1 ? 5 : 0),
           x0 = i * 9,
           x1 = x0 + 9.1;
         P.push(x0, 0, 0, x1, 0, 0, x1, hh, 0, x0, 0, 0, x1, hh, 0, x0, hh, 0);
@@ -642,6 +656,10 @@ const plan = {
       o.rotation.z = w.t * q.sp * (0.05 + k * 2) + q.tilt;
     }
     U.uWalk.value = mix(w.P.z - 15, -60, Math.max(U.uFeed.value, k));
+    // outside, in the shade, the star is the brightest thing there is, and it comes and goes like a breath
+    const out = smooth(0.8, 0.35, u) * (0.86 + 0.14 * Math.sin(w.t * 1.1) * Math.sin(w.t * 0.37 + 1));
+    U.uGate.value = out * (1 - k);
+    if (tall) S.g.position.y = STAR[1] - 4 * smooth(0.8, 0.35, u); // so that a phone sees all of it through the door
     if (k > 0) {
       const n = (a, b) => a.map((v, i) => mix(v, b[i], k));
       for (const [un, nm] of [
@@ -669,7 +687,7 @@ const plan = {
       w.scene.environmentIntensity = mix(L.env, 1.3 + 1.5 * smooth(0.8, 0.3, u), k);
     }
     S.lamp.color.setRGB(1, mix(0.2, 0.74, k), mix(0.05, 0.44, k));
-    S.lamp.intensity = mix(46, 560, k) * (1 + U.uFeed.value * (1 - k) * 2);
+    S.lamp.intensity = mix(46, 560, k) * (1 + U.uFeed.value * (1 - k) * 2 + U.uGate.value * 5);
     if (tall) w.cam.setViewOffset(w.W, w.H, 0, 0, w.W, w.H);
     else if (w.W / w.H < 1.54) {
       w.cam.fov =

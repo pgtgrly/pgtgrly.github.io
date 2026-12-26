@@ -14,7 +14,7 @@ export function star(w, scene) {
   const g = new T.Group();
   g.position.set(...STAR);
   scene.add(g);
-  const u = { uTime: U.uTime, uWake: U.uWake, uFeed: U.uFeed, uFlash: { value: 0 } };
+  const u = { uTime: U.uTime, uWake: U.uWake, uFeed: U.uFeed, uGate: U.uGate, uFlash: { value: 0 } };
   const body = new T.Mesh(
     ball(R, 72, 48),
     new T.ShaderMaterial({
@@ -23,11 +23,11 @@ export function star(w, scene) {
       uniforms: u,
       vertexShader:
         'varying vec3 vP,vN,vV;void main(){vP=position;vec4 p=modelViewMatrix*vec4(position,1.);vN=normalMatrix*normal;vV=-p.xyz;gl_Position=projectionMatrix*p;}',
-      fragmentShader: `${N3}varying vec3 vP,vN,vV;uniform float uTime,uWake,uFeed,uFlash;void main(){vec3 d=normalize(vP);float mu=max(dot(normalize(vN),normalize(vV)),0.),t=uTime*(.05+.25*max(uWake,uFeed));
+      fragmentShader: `${N3}varying vec3 vP,vN,vV;uniform float uTime,uWake,uFeed,uFlash,uGate;void main(){vec3 d=normalize(vP);float mu=max(dot(normalize(vN),normalize(vV)),0.),t=uTime*(.05+.25*max(uWake,uFeed));
 vec3 q=d*2.4+vec3(0.,t*.6,t*.3);float a=f3(q+1.7*f3(q*1.3+t)),b=f3(d*7.+a*2.-t*1.7);float crack=smoothstep(.10,.0,abs(a-.50))*(.35+.65*b),hot=smoothstep(.55,.85,a+.25*(b-.5));
 float beat=.75+.25*sin(uTime*1.1)*sin(uTime*.37+1.);vec3 em=vec3(.055,.010,.004)*(.4+b)+vec3(3.4,.62,.09)*crack*(.45+.55*mu)*beat+vec3(2.2,.30,.03)*hot*.7*beat;em+=vec3(1.5,.22,.03)*pow(1.-mu,2.5)*.55*beat;
 float gr=f3(d*11.+t*2.)*.55+.45*f3(d*23.-t*3.);float spot=smoothstep(.36,.27,a);vec3 aw=mix(vec3(5.2,2.3,.55),vec3(9.5,7.4,4.6),smoothstep(.30,.68,gr+.25*(a-.5)))*(.35+.65*pow(mu,.55));aw*=1.-.75*spot;aw+=vec3(6.,2.6,.6)*pow(1.-mu,3.);
-float k=clamp(uWake+uFeed*uFeed*.55,0.,1.);k=smoothstep(0.,1.,clamp(k*1.9-(1.-b)*.9*(1.-uWake),0.,1.));vec3 c=mix(em*(1.+uFeed*2.),aw,k)+vec3(20.,18.,15.)*uFlash;gl_FragColor=vec4(c,1.);}`,
+float k=clamp(uWake+uFeed*uFeed*.55,0.,1.);k=smoothstep(0.,1.,clamp(k*1.9-(1.-b)*.9*(1.-uWake),0.,1.));em+=vec3(1.25,.20,.02)*uGate*(.3+.7*mu);vec3 c=mix(em*(1.+uFeed*2.+uGate*.7),aw,k)+vec3(20.,18.,15.)*uFlash;gl_FragColor=vec4(c,1.);}`,
     }),
   );
   body.renderOrder = 1;
@@ -41,9 +41,9 @@ float k=clamp(uWake+uFeed*uFeed*.55,0.,1.);k=smoothstep(0.,1.,clamp(k*1.9-(1.-b)
       blending: T.AdditiveBlending,
       uniforms: u,
       vertexShader: `varying vec2 vU;void main(){vU=position.xy*5.;vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);p.xy+=position.xy*${(R * 5).toFixed(1)};gl_Position=projectionMatrix*p;}`,
-      fragmentShader: `${N3}varying vec2 vU;uniform float uTime,uWake,uFeed,uFlash;void main(){float r=length(vU);if(r<.96||r>5.)discard;vec2 d=vU/r;float t=uTime;float s=f3(vec3(d*2.6,r*.45-t*.12)),l=f3(vec3(d*7.,r*.9-t*.3+4.));float fall=exp(-(r-1.)*mix(5.5,1.35,max(uWake,uFeed*.6)));float fade=smoothstep(5.,2.6,r);
+      fragmentShader: `${N3}varying vec2 vU;uniform float uTime,uWake,uFeed,uFlash,uGate;void main(){float r=length(vU);if(r<.96||r>5.)discard;vec2 d=vU/r;float t=uTime;float s=f3(vec3(d*2.6,r*.45-t*.12)),l=f3(vec3(d*7.,r*.9-t*.3+4.));float fall=exp(-(r-1.)*mix(5.5,1.35,max(uWake,max(uFeed*.6,uGate*.45))));float fade=smoothstep(5.,2.6,r);
 vec3 a=vec3(1.0,.16,.025)*fall*(.5+.9*s)*.8,b=vec3(1.0,.66,.32)*(fall*(.35+1.5*s*l*2.)*1.05+.05*exp(-(r-1.)*.7));float pl=smoothstep(.62,.80,f3(vec3(d*1.7,t*.05+2.)));float loop=smoothstep(.07,.0,abs(r-1.-pl*.55*(.6+.4*sin(t*.4+d.x*9.))))*pl;b+=vec3(2.2,.65,.18)*loop*1.4;
-vec3 c=mix(a*(1.+uFeed*2.5),b,clamp(uWake+uFeed*.4,0.,1.));c+=vec3(1.,.9,.75)*uFlash*4.*exp(-(r-1.)*.6);gl_FragColor=vec4(c*fade,1.);}`,
+vec3 c=mix(a*(1.+uFeed*2.5+uGate*.5),b,clamp(uWake+uFeed*.4,0.,1.));c+=vec3(1.,.9,.75)*uFlash*4.*exp(-(r-1.)*.6);gl_FragColor=vec4(c*fade,1.);}`,
     }),
   );
   halo.renderOrder = 2;
