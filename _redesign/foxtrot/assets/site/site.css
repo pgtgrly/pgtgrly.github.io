@@ -599,3 +599,14 @@ html:not(.js) .front .aside.aside.aside {
     padding: 1rem 1.1rem 0.8rem;
   }
 }
+/* the name while the scene loads: see base.css */
+.name-first {
+  --first-ink: #9c3423;
+}
+
+/* on a phone, until the script knows it is tall */
+@media (max-aspect-ratio: 1) {
+  .js:not(.tall) .exits.exits.exits {
+    top: 5.4rem;
+  }
+}

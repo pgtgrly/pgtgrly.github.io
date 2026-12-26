@@ -375,6 +375,17 @@ html.js .games {
 .lit .big {
   display: none;
 }
+/* the sheet of paper is on the wall already, so the letters wait beside it, or under it on a phone */
+.js:not(.lit) .big {
+  padding-left: calc(clamp(210px, 17vw, 300px) + 1.5rem);
+  font-size: clamp(4rem, 14vw, 14rem);
+}
+@media (max-aspect-ratio: 1) {
+  .js:not(.lit) .big {
+    padding: 48svh 0 0;
+    font-size: min(22vw, 12svh);
+  }
+}
 .js .stop {
   position: absolute;
   inset: var(--top, 6vh) var(--right, 6vw) var(--bottom, 6rem) var(--left, 6vw);

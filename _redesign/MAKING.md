@@ -19,6 +19,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 ## The studio
 
 - **All the apps are there**, the featured one first, one at a time. `apps:` in `look.yml` names the way one gives way to the next. The scene changes too: `apps.on(…)` in `apps.js` tells it when, and `marks.js` gives each app's picture as an outline to build. Next year there will be other apps, so nothing may depend on which they are.
+- **Nobody waits at an empty page.** On a slow phone a scene can take a while. Until it is up, the page shows the name, the first line and the links. If the scene is what draws the name, put `name_first: true` in `look.yml`.
 - **The word game's letters** come from `tiles` in `words.js`: two to eight of them, or none. Every world has a pair of words of its own, `pair:` in `look.yml`. With a game that spells nothing, or no app at all, there must be no hole and no error.
 - **Botch and Fetch belong to the studio.** Botch is a small orange robot: a big round head that is mostly a dark screen, two tall pale eyes, one bent antenna. Fetch is his dog, ivory and dark teal: a small screen, one floppy ear, an orange collar, a tail of bent wire. Make them out of what your world is made of. They're big, they're busy with something that belongs there, and they answer when somebody presses. Their names come from `cast`.
 

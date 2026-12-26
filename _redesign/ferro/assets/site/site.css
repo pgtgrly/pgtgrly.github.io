@@ -143,10 +143,11 @@ html:not(.js) .live {
 .front h1 {
   left: var(--gutter);
   top: 14svh;
-  font: 900 clamp(4rem, 21vw, 19rem)/0.82 var(--head);
+  font: 900 clamp(3rem, 17vw, 19rem)/0.82 var(--head);
   letter-spacing: -0.035em;
   color: #0c0403;
-  max-width: 6ch;
+  max-width: min-content;
+  overflow-wrap: normal;
 }
 .lit .front h1 {
   width: 1px;

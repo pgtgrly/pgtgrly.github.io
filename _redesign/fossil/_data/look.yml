@@ -7,3 +7,4 @@ og_alt: "An excavation seen from above in low desert sun. Bones, backbones, a wi
 pair: 30
 apps: rub # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [long-bone-400.woff2, long-bone-700.woff2, long-bone-title.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

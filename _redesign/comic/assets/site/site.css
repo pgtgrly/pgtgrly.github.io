@@ -1044,7 +1044,7 @@ html:not(.inked) .splash h1 {
   --exits-gap: 0.35rem;
   --exits-round: 3px 6px 2px 7px / 6px 3px 7px 2px;
   --exits-top: 5px;
-  --exits-side: 554px;
+  --exits-side: calc(554px + max(0px, (100vw - 1560px) / 2));
   --exits-face: Inkhand, 'Comic Neue', 'Chalkboard SE', 'Comic Sans MS', cursive;
 }
 @media (max-width: 64rem) {
@@ -1073,3 +1073,8 @@ html:not(.inked) .splash h1 {
   }
 }
 /* end */
+/* the name while the scene loads: see base.css */
+.name-first {
+  --first-z: 2;
+  --first-ink: #14110f;
+}

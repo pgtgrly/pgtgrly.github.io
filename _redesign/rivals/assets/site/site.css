@@ -678,3 +678,11 @@ html:not(.js) .studio .room::after {
   }
 }
 /* end */
+/* the name while the scene loads: see base.css. White over white is black, so it reads on both halves */
+.name-first.name-first {
+  --first-z: 1;
+  --first-ink: #fff;
+  --first-size: min(24vw, 26svh);
+  padding: 0;
+  mix-blend-mode: difference;
+}

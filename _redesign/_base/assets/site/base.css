@@ -418,6 +418,52 @@ a {
   --aside-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z'/%3E%3Ccircle cx='12' cy='12' r='2.9'/%3E%3C/svg%3E");
 }
 
+/* ---- the name while the scene loads (name-first.html) ----
+   Behind the scene, and nothing you can point at. It waits a moment, so a quick machine never shows it. */
+.name-first.name-first {
+  display: none;
+}
+html.js .name-first.name-first {
+  position: absolute;
+  z-index: var(--first-z, 0);
+  inset: 0 0 auto;
+  height: 100svh;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 var(--first-lift, 9svh);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font: 400 var(--first-size, min(22vw, 25svh)) / 0.98 var(--first-face, var(--head, var(--body, inherit)));
+  color: var(--first-ink, currentColor);
+  pointer-events: none;
+  animation: name-first 0.6s 0.25s both;
+  transition:
+    opacity 0.6s,
+    visibility 0s 0.6s;
+}
+.name-first b {
+  font-weight: inherit;
+}
+.name-first b::before {
+  content: attr(data-first);
+}
+html:is(.lit, .live, .ready, .inked, .painted, .filmed, .deep) .name-first.name-first {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+}
+@keyframes name-first {
+  from {
+    opacity: 0;
+  }
+}
+@media print {
+  html.js .name-first.name-first {
+    display: none;
+  }
+}
+
 /* ---- the ways out ----
    Two small links in the corner of the first screen: all the worlds of this site, and the plain page (exits.html).
    They are part of the page, not fixed on it, so they are gone as soon as someone scrolls. */

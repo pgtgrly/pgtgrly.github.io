@@ -6,3 +6,4 @@ og_alt: "A sports hall in morning light. On the polished floor stand thousands o
 pair: 10 # which of the game’s word pairs it shows
 apps: fall
 type: [sofia-sans.woff2, sofia-sans-extra-condensed.woff2]
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

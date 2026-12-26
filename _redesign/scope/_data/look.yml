@@ -7,3 +7,4 @@ pair: 63
 apps: wipe # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [beam.woff2, chakra-petch-400.woff2] # its own typefaces: these files load first, assets/site/type/type.css has the rest
 modules: [scene, moment, page, state, tuner, box, tube, kit/three.min, kit/look, kit/shape, front, kit/geo, turned, engraving, signal, kit/strokes, small, knobs, paint, phosphor, touch, dials, noise, sound/sound, sound/voices, sound/theory, tune, sound/score, beam, writing, apps, words, changes, sweep, curves, figures, coil, studio, marks, bomb, botch, fetch, fizz, tiles, story, radar, wave, play, tennis, heard, plan, faces] # asked for at once, instead of one after another as each is found
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

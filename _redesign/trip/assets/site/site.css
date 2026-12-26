@@ -380,6 +380,13 @@ footer.act {
   visibility: visible;
   opacity: 1;
 }
+/* the name is fixed to the window, so nothing around it may be moved with translate */
+@media (min-aspect-ratio: 9/10) {
+  .js:not(.lit) .leaf.one {
+    left: calc(50vw - min(46em, 86vw) / 2);
+    translate: none;
+  }
+}
 .js:not(.lit) .how,
 .js:not(.lit) .knobs {
   visibility: hidden;

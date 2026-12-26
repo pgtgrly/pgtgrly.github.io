@@ -6,3 +6,4 @@ og_alt: "The cover of a printed comic. Pranav Garg stands in huge yellow and ora
 pair: 19
 apps: page # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [inkhand-800.woff2, inkhand-400.woff2, comic-neue-400.woff2, comic-neue-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

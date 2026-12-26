@@ -6,3 +6,4 @@ og_alt: "The name Pranav Garg made of rolled strips of coloured paper that stand
 pair: 94 # which of the game’s word pairs it shows
 apps: fall
 type: [proza-libre-400.woff2, proza-libre-700.woff2]
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

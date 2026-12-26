@@ -7,3 +7,4 @@ pair: 54 # PI and PIANO
 apps: lift # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [crimson-text-400.woff2, crimson-text-700.woff2, stardos-stencil-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 modules: [main, start, front, page, kit/shape, gl, faces, world, way, stage, duo, tiles, run, bang, hands, sound/sound, tune, apps, shaders/common, place, keys, roll, tape, bar, room, draw, pictures, figures, words, sound/voices, sound/theory, sound/score, changes, punch, shaders/room, shaders/act, shaders/keys, shaders/paper, shaders/candle, shaders/under, shaders/look, through, kit/strokes, marks, shaders/above, shaders/inside, shaders/lens, shaders/free]
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

@@ -9,3 +9,4 @@ og_alt: "The name Pranav Garg in big clay letters on a lawn at dusk, standing on
 pair: 84 # which of the game’s word pairs it shows
 apps: swing # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [nunito.woff2, grandstander.woff2] # its own typefaces: these load first
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

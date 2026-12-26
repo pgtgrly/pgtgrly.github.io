@@ -147,7 +147,7 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | `_kit/` | Tools for drawing: Botch and Fetch, shapes, light, letters. A world asks for it with `kit: true` |
 | `yarn/` and the others | One world each: `index.html`, its scene in `assets/site/`, its typeface in `assets/site/type/`, its tune in `tune.js` |
 
-`_data/look.yml` in each world says who it is: its title and line for `/worlds/`, the colour of the browser's bar, the picture's description, which word pair it builds, how its apps change (`apps:`), what plays its music (`music:`) and which typeface loads first (`type:`).
+`_data/look.yml` in each world says who it is: its title and line for `/worlds/`, the colour of the browser's bar, the picture's description, which word pair it builds, how its apps change (`apps:`), what plays its music (`music:`) and which typeface loads first (`type:`). `name_first: true` shows the name in the world's own typeface until its scene has loaded; its ink, size and place are the `--first-…` lines in `site.css`.
 
 - **Rest a world:** `worlds rest <name>`. Its own address keeps working.
 - **Remove one for good:** delete its folder here and run `worlds put` again.

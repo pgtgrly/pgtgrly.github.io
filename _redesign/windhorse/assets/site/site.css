@@ -662,3 +662,7 @@ html:not(.js) .flags li:nth-child(5n + 5) a {
   }
 }
 /* end */
+/* the name while the scene loads: see base.css */
+.name-first {
+  --first-z: 1;
+}

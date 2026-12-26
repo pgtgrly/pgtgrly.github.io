@@ -1044,3 +1044,7 @@ html:not(.js) .slip {
   }
 }
 /* end */
+/* the name while the scene loads: see base.css */
+.name-first {
+  --first-ink: #e7d3b1;
+}

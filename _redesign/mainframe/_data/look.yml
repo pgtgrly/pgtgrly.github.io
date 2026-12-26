@@ -7,3 +7,4 @@ pair: 87 # which of the game’s word pairs it shows
 gl: true
 type: [tektur.woff2]
 apps: scramble # how the words of one app turn into the next, see changes.js
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

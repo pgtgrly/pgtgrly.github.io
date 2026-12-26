@@ -60,7 +60,7 @@ put('_config.yml', c)
 B = f'{SRC}/_base'; SHARED = ('words', 'apps', 'changes', 'marks', 'faces', 'telemetry') # small modules that every design reads from the same place
 shared = lambda s: re.sub(rf'/assets/site/({"|".join(SHARED)})\.js', r'/looks/\1.js', s).replace('/assets/site/studio-mark.svg', '/looks/studio-mark.svg')
 put('_includes/apps.html', read(f'{LIVE}/apps.html'))
-for f in ('person.html', 'post-data.html', 'inner-nav.html', 'game.html', 'app.html', 'app-words.html', 'apps-start.html', 'apps-end.html', 'exits.html'): put('_includes/' + f, shared(words(read(f'{B}/_includes/{f}'))).replace('site.data.look.', 'page.look.'))
+for f in ('person.html', 'post-data.html', 'inner-nav.html', 'game.html', 'app.html', 'app-words.html', 'apps-start.html', 'apps-end.html', 'exits.html', 'name-first.html'): put('_includes/' + f, shared(words(read(f'{B}/_includes/{f}'))).replace('site.data.look.', 'page.look.'))
 put('_includes/content.html', read(f'{LIVE}/content.html')); put('_includes/telemetry.html', shared(read(f'{B}/_includes/telemetry.html')))
 head = words(read(f'{B}/_includes/site-head.html')); early = re.search(r'\{%- assign early = .*?\{%- endif %\}\n', head, flags=re.S); assert early
 head = head.replace(early.group(0), '').replace('site.data.look.', 'page.look.')

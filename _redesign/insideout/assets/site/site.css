@@ -216,6 +216,10 @@ html.late:not(.lit) .big {
   height: calc(var(--ball) * 1.62);
   margin-top: calc(var(--ball) * -0.81);
 }
+/* no ball behind the words yet */
+.js:not(.lit) .zero {
+  color: #2a1410;
+}
 .js .zero p {
   font-size: 1.08em;
   font-weight: 600;

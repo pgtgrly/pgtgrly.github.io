@@ -7,3 +7,4 @@ pair: 54
 type: [cellar-hook-700.woff2, averia-serif-libre-400.woff2, averia-serif-libre-700.woff2]
 apps: soak # the words blur and come back, as the eye goes from one shop to the next
 modules: [scene, words, apps, faces, glass, paint, kit/shape, pages, painter, pen, curve, things/all, things/iron, things/town, things/growth, things/rock, things/street, things/alphabet, things/exchange, things/garden, things/house, things/shops, things/shore, crew, place, stack, places/shaft, places/column, town, places/rim, places/exchange, places/tram, places/garden, places/workshop, places/shops, places/water, mood, timeline, way, walkers, cars, far, front, signs, hands, bang, sound/sound, tune, sound/score, sound/theory] # asked for early, so that the scene starts sooner
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

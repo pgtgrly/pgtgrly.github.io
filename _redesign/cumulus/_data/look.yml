@@ -8,3 +8,4 @@ og_alt: "The name Pranav Garg as two rows of towering cumulus above a sea of clo
 pair: 5 # which of the game’s word pairs it shows
 apps: smoke # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [mulish.woff2, tenor-sans-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

@@ -7,3 +7,4 @@ pair: 97 # WICK, WICKET
 type: [brygada-1918.woff2, corben-700.woff2]
 apps: melt # how the words of one app give way to the next, while the mould is shut
 modules: [scene, hands, page, aside, sound/sound, tune, world, wax/matter, sound/voices, sound/theory, sound/score, kit/look, breath, eye, flame, light, pins, places/apps, places/comb, places/end, places/name, places/pile, places/studio, places/talks, river, room, steps, timeline, wax/foundry, wood, kit/shape, smoke, apps, mould, stuff, places/place, words, wax/glyph, seal, drops, puppet, wax/spill, wax/kinds, changes, marks, kit/strokes, wax/skin, wax/volume, wax/candle, wax/figure] # asked for early, so that the scene starts sooner
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

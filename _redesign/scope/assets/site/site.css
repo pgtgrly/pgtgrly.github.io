@@ -62,6 +62,10 @@ main:focus {
   font-family: var(--head);
   color: var(--ink);
 }
+/* until the beam is on there is only the name: see base.css */
+.js:not(.lit) .glass {
+  opacity: 0;
+}
 .js .pr {
   opacity: 0;
 }
@@ -485,4 +489,12 @@ html:not(.js) .links a {
 .js .apps-nav svg,
 .js .apps > .apps-nav > .dot::before {
   opacity: 0;
+}
+
+/* the name while the scene loads (base.css), on the dark tube */
+@media (min-aspect-ratio: 112/100) {
+  .name-first.name-first {
+    right: 32vw;
+    left: 3vw;
+  }
 }

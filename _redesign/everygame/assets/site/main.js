@@ -304,6 +304,7 @@ async function begin() {
     await show.prepare(sheets.stops[i].age);
   }
   requestAnimationFrame(frame);
+  D.documentElement.classList.add('ready');
   // the next machines are got ready one after another, between pictures
   for (let i = 1; i <= LAST && pin === null; i++) {
     await new Promise((r) => setTimeout(r, i < 3 ? 60 : 500));

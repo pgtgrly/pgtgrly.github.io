@@ -8,3 +8,4 @@ pair: 99 # which of the game’s word pairs it shows
 apps: through # how the words of one app give way to the next: see _base/assets/site/changes.js
 music: alone # its tune starts from the button in exits.html
 modules: [scene, kit/world, kit/geo, kit/shape, room/stuffs, room/house, room/lamp, room/name, room/plan, room/props, room/crew, room/collection, stops/table, stops/row, stops/store, stops/last, room/outside, tiny/scenes, room/views, tiny/all, glass/mini, room/snow, room/words, room/hand, room/way, room/touch, room/page, kit/three.min, kit/look, kit/strokes, tiny/parts, kit/mascot, glass/ball, glass/crowd, glass/globe, apps, words, marks, glass/optics, tiny/nature, tiny/paper, tiny/things, tiny/places, tiny/stuff, tiny/games, glass/bake, kit/mascot-flat, glass/shadow, changes, tiny/initials] # asked for all at once by the front page
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

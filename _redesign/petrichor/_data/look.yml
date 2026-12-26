@@ -6,3 +6,4 @@ og_alt: "Rain darkening a sandstone floor, and the name Pranav Garg staying pale
 pair: 82 # which of the game’s word pairs it shows
 type: [forum-400.woff2, quattrocento-400.woff2]
 apps: soak
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

@@ -81,6 +81,7 @@ html {
   text-transform: uppercase;
   color: #ecd9b0;
   opacity: 0.8;
+  overflow-wrap: normal;
   transition: opacity 0.8s;
 }
 .painted .hero h1 {

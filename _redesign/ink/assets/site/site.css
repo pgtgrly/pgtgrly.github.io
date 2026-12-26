@@ -83,6 +83,10 @@ main:focus {
   position: fixed;
   z-index: 2;
 }
+/* until the first sheet is wet: only the name */
+.js:not(.ready) main > section:not(.s-name) {
+  opacity: 0;
+}
 .js .pr {
   opacity: 0;
 }
@@ -618,3 +622,10 @@ html:not(.js) .snow {
   }
 }
 /* end */
+/* until the brush has written its own alphabet, a wider one stands in for it */
+@media (max-width: 40rem) {
+  .js:not(.ready) .top a {
+    font-size: 0.8em;
+    white-space: nowrap;
+  }
+}

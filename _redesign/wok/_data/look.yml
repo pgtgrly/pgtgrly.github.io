@@ -9,3 +9,4 @@ og_alt: "Noodles thrown out of a black iron wok over a fire at night, making the
 pair: 83 # which of the game’s word pairs it shows
 type: [potta-one-400.woff2, zen-maru-gothic-700.woff2, zen-maru-gothic-400.woff2] # its own typefaces: these load first
 apps: lift # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

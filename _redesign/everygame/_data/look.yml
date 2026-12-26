@@ -7,3 +7,4 @@ pair: 78 # which of the game’s word pairs it shows
 apps: pixels # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [now.woff2] # its own typefaces: type.css has the others
 modules: [main, ages, apps, hands, marks, place, plain, players, rally, sheets, shelf, show, sound/sound, stage, tune, words, changes, sound/voices, sound/theory, sound/score]
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

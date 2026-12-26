@@ -717,3 +717,14 @@ html:not(.js) .shop h2 {
   }
 }
 /* end */
+/* the name while the scene loads: see base.css */
+.name-first {
+  --first-ink: #f3e9d6;
+}
+/* on a phone, until the script knows it is tall */
+@media (max-width: 40rem) {
+  :root.js:not(.tall) {
+    --exits-top: 4.4rem;
+    --exits-chip: rgb(244, 238, 225);
+  }
+}

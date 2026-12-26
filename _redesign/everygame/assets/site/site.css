@@ -634,3 +634,8 @@ html:not(.js) h1.vh {
     padding: 0.45rem 0.7rem;
   }
 }
+/* the name while the scene loads: see base.css */
+.name-first {
+  --first-z: 1;
+  --first-ink: #fff;
+}

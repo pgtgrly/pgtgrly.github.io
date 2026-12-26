@@ -8,3 +8,4 @@ og_alt: "The name Pranav Garg cut deep into the painted wall of an old tomb, wit
 apps: iris # the light leaves the old words and finds the new ones
 pair: 88 # which of the game’s word pairs it shows: TOMB, TOMBOLA
 type: [linden-hill-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

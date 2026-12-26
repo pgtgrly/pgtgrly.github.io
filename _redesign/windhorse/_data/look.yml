@@ -6,3 +6,4 @@ apps: soak
 theme_color: "#1d489c"
 og_alt: "The name Pranav Garg built of cloud in a painted sky, and a white horse with a flame-coloured mane galloping past it with a jewel on his back."
 type: [inknut-antiqua-400.woff2, inknut-antiqua-700.woff2]
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

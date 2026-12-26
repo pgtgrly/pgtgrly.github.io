@@ -83,7 +83,8 @@
   top: 22vh;
   font: 700 clamp(3.4rem, 15vw, 13rem)/0.86 var(--head);
   color: #f3ead3;
-  max-width: 6ch;
+  max-width: min-content;
+  overflow-wrap: normal;
 }
 .lit .front h1 {
   width: 1px;

@@ -8,3 +8,4 @@ pair: 53 # which of the game’s word pairs it shows
 apps: fold # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 
 type: [buenard.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html
