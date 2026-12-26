@@ -72,10 +72,11 @@ def tell(name, faults, seconds=None):
     kinds = dict.fromkeys(kind for kind, _, _ in faults)
     for kind in kinds:
         mine = [(where, what) for k, where, what in faults if k == kind]
-        for where, what in mine[:8]:
+        most = 200 if os.environ.get("EVERY") else 8
+        for where, what in mine[:most]:
             print(f"    {kind}: {what}" + (f"  [{where}]" if where else ""))
-        if len(mine) > 8:
-            print(f"    {kind}: and {len(mine) - 8} more like these")
+        if len(mine) > most:
+            print(f"    {kind}: and {len(mine) - most} more like these")
 
 
 def by_reading(names, with_site, now, many):

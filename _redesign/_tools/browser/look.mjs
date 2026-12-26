@@ -23,7 +23,9 @@ const rounds = {
       if (!(await ready(page))) fault('start', 'the world did not start within two minutes');
       if (!only) await names(page, fault);
       await stops(page, async (u) => {
-        for (const [kind, what] of await read(page, { desk: only ? null : desk, only }))
+        // on the small screens the words are longer than the window: what a button in the corner covers there can be scrolled clear of it
+        const passing = / phone/.test(size);
+        for (const [kind, what] of await read(page, { desk: only ? null : desk, only, passing }))
           fault(kind, what, `${size}, stop ${u + 1}`);
       });
     });

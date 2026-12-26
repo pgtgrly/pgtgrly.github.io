@@ -29,7 +29,7 @@ HOURS = 48  # then it stops by itself
 LOOK_AGAIN = 60  # seconds between two looks for a new version
 AT_A_TIME = 6  # worlds in one job, so that results come in all the while
 QUIET = 180  # seconds without keyboard or mouse before the speed test may take the screen
-KINDS = ("made", "compare", "check", "visits", "real", "time")
+KINDS = ("made", "shots", "compare", "check", "visits", "real", "time")
 
 TOP = os.path.abspath(sys.argv[1])
 UNTIL = float(sys.argv[2]) if sys.argv[2:] else time.time() + HOURS * 3600
@@ -52,7 +52,7 @@ def run(command, cwd=REPO, limit=None, **more):
 
 def follow(command, hear, limit, cwd=REPO):
     """The same, and hands on every line as it comes, so that a long job can be read while it runs."""
-    env = {**os.environ, "PYTHONUNBUFFERED": "1"}
+    env = {**os.environ, "PYTHONUNBUFFERED": "1", "EVERY": "1"}
     busy = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, env=env)
     late = threading.Timer(limit, busy.kill)
     late.start()
@@ -204,6 +204,8 @@ def jobs():
             of = {n: tree(n) + again for n in known([*asked[kind].get("icon", []), *asked[kind].get("picture", [])])}
         elif kind == "compare":
             of = {n: tree(n) + asked[kind][n] for n in known(asked[kind])}
+        elif kind == "shots":
+            of = {n: f"{tree(n)} {asked[kind][n]}" for n in known(asked[kind])}
         else:
             of = {n: f"{tree(n)} {shared} {asked[kind].get('again', '')}" for n in (known(asked[kind].get("only", [])) or worlds)}
         for name, state in of.items():
@@ -259,6 +261,10 @@ def do(kind, names, asked, hear):
         out = f"{RESULTS}/real"
         os.makedirs(out, exist_ok=True)
         return script("sheets.mjs", {"how": "real", "names": names, "out": out, "sites": [{"says": "now", "url": serve(site).url}]})[1]
+    if kind == "shots":
+        out = f"{RESULTS}/shots"
+        os.makedirs(out, exist_ok=True)
+        return script("sheets.mjs", {"how": "shots", "asks": {n: asked[kind][n] for n in names}, "url": serve(site).url, "out": out})[1]
     if kind == "compare":
         out, report = f"{RESULTS}/compare", ""
         os.makedirs(out, exist_ok=True)

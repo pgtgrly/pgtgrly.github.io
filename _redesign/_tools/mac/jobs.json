@@ -4,6 +4,12 @@
     "picture": ["garden"],
     "again": "after the raking"
   },
+  "shots": {
+    "abyss": ["small phone 3", "phone 3"],
+    "anamorph": ["desktop 1", "desktop 3", "phone 1"],
+    "ascii": ["desktop 4", "phone 4"],
+    "air": ["small phone 3", "small phone 5"]
+  },
   "compare": {
     "ruins": "9dcd39e461",
     "longcount": "9dcd39e461",

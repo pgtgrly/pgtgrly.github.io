@@ -6,6 +6,8 @@
 // real: comes in through the front page, waits like a person (the first picture is what it sees meanwhile) and turns the wheel.
 // held: every stop, held still, so that two versions can be laid side by side; one row for each site. What goes wrong on the way is
 // said on a line that starts with ✗.
+//
+// shots: single pictures at full size, asked for by name: {"how": "shots", "asks": {"cola": ["desktop 1", "small phone 3"]}, "url": …, "out": …}
 import process from 'node:process';
 import { writeFileSync } from 'node:fs';
 import { browser, held, ready, SIZES, stops, UP, visit } from '../browser/open.mjs';
@@ -80,6 +82,31 @@ async function sheet(rows, size, to) {
   await page.evaluate(() => Promise.allSettled([...document.images].map((i) => i.decode())));
   writeFileSync(to, await page.screenshot({ type: 'jpeg', quality: 78, fullPage: true, timeout: 60000 }));
   await page.close();
+}
+
+// one stop of one world, as large as it is
+async function shots(name, asks) {
+  for (const ask of asks) {
+    const [, size, u] = /^(.+) (\d+)$/.exec(ask);
+    await visit(
+      b,
+      held(job.url, name, +u - 1, 60),
+      { size },
+      () => {},
+      async (page) => {
+        if (!(await ready(page))) return console.log(`✗ ${name}, ${ask}: it did not start`);
+        await wait(700);
+        const to = `${job.out}/${name}_${ask.replaceAll(' ', '_')}.jpg`;
+        await page.screenshot({ path: to, type: 'jpeg', quality: 82, timeout: 60000 });
+        console.log(`${name}, ${ask}`);
+      },
+    ).catch((e) => console.log(`✗ ${name}, ${ask}: ${e.message.split('\n')[0]}`));
+  }
+}
+if (job.how === 'shots') {
+  for (const [name, asks] of Object.entries(job.asks)) await shots(name, asks);
+  await b.close();
+  process.exit();
 }
 
 const both = (use) => Promise.all(['desktop', 'phone'].map(use)); // at the same time: it's pictures, not speed

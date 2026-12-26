@@ -1230,13 +1230,13 @@ addEventListener('click', (e) => {
   turn(e.clientX, e.clientY + (inner ? scrollY : 0));
 });
 if (!inner) {
-  $('[data-light]').onclick = () => {
+  $('[data-light]')?.addEventListener('click', () => {
     if (still) {
       later = !later;
       props();
       busy = true;
     } else light();
-  };
+  });
   const eyeB = $('[data-agree]'),
     says = [eyeB.textContent, eyeB.dataset.agree];
   eyeB.onclick = () => {

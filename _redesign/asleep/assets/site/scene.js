@@ -1049,7 +1049,7 @@ addEventListener('click', (e) => {
   rub.bang = { x: p[0], y: p[1], r: 0.1 };
   stir(0.24, p[0]);
 });
-$('[data-light]').onclick = () => {
+$('[data-light]')?.addEventListener('click', () => {
   if (still) {
     if (bomb.t < 0) {
       step.force = 1;
@@ -1065,7 +1065,7 @@ $('[data-light]').onclick = () => {
     }
     busy = true;
   } else light();
-};
+});
 const jump = (i) => {
   S.carry = 2.5;
   scrollTo({

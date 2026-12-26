@@ -5,7 +5,7 @@ const FAINT = 4.5; // how far text must stand out from what is behind it (WCAG A
 const FAINT_LARGE = 3; // the same for text over 24 px, or 18.5 px and bold
 
 // Runs in the page: one entry for every line of text in view. `passing`: the page is on its way down, and words
-// that are just going under a bar that stays where it is will come out again.
+// that are just going under a bar that stays where it is will come out again. Not when they stay where they are too.
 function lines(passing) {
   const W = innerWidth,
     H = innerHeight,
@@ -50,10 +50,14 @@ function lines(passing) {
     const by = Math.sqrt((r.width * r.height) / (e.offsetWidth * e.offsetHeight));
     return Math.abs(by - 1) < 0.02 ? 1 : by; // offsetWidth is a round number: that little says nothing
   };
+  const stays = (a) => {
+    while (a && !/fixed|sticky/.test(getComputedStyle(a).position)) a = a.parentElement;
+    return a;
+  };
   const under = (e, x, ys) =>
+    !stays(e) &&
     ys.some((y) => {
-      let a = document.elementFromPoint(x, y);
-      while (a && !/fixed|sticky/.test(getComputedStyle(a).position)) a = a.parentElement;
+      const a = stays(document.elementFromPoint(x, y));
       return a && !a.contains(e);
     });
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -128,7 +132,7 @@ function buried(passing) {
         .elementFromPoint(r.left + r.width * along, r.top + r.height / 2)
         ?.closest('a[href], button');
       if (!top || top === e || top.contains(e) || e.contains(top)) continue;
-      if (passing && stays(top) && !stays(top).contains(e)) continue;
+      if (passing && stays(top) && !stays(e)) continue;
       out.push(`“${says(top)}” covers part of “${says(e)}”`);
       break;
     }
