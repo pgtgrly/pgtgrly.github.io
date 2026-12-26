@@ -6,6 +6,7 @@ const FAINT_LARGE = 3; // the same for text over 24 px, or 18.5 px and bold
 
 // Runs in the page: one entry for every line of text in view. `passing`: the page is on its way down, and words
 // that are just going under a bar that stays where it is will come out again. Not when they stay where they are too.
+// 'foot': the same, but only for a bar at the foot, because the page is at its top and can't go further up.
 // A bar with `data-over` is made for that: on every screen the page runs on under it.
 function lines(passing) {
   const W = innerWidth,
@@ -57,11 +58,15 @@ function lines(passing) {
     while (a && !/fixed|sticky/.test(getComputedStyle(a).position)) a = a.parentElement;
     return a;
   };
+  const lets = (bar) =>
+    passing === true ||
+    (passing === 'foot' && bar.getBoundingClientRect().top > H / 2) ||
+    bar.matches('[data-over]');
   const under = (e, x, ys) =>
     !stays(e) &&
     ys.some((y) => {
       const a = stays(document.elementFromPoint(x, y));
-      return a && !a.contains(e) && (passing || a.matches('[data-over]'));
+      return a && !a.contains(e) && lets(a);
     });
   // Words on something that leans: the box round a line of them is much taller than the line. For each line, the middle of
   // its first letter and of its last one, and how tall a letter's box is.
@@ -173,6 +178,10 @@ function buried(passing) {
     while (a && !/fixed|sticky/.test(getComputedStyle(a).position)) a = a.parentElement;
     return a;
   };
+  const lets = (bar) =>
+    passing === true ||
+    (passing === 'foot' && bar.getBoundingClientRect().top > innerHeight / 2) ||
+    bar.matches('[data-over]');
   const out = [];
   for (const e of document.querySelectorAll('a[href], button')) {
     const r = e.getClientRects()[0];
@@ -182,7 +191,7 @@ function buried(passing) {
         .elementFromPoint(r.left + r.width * along, r.top + r.height / 2)
         ?.closest('a[href], button');
       if (!top || top === e || top.contains(e) || e.contains(top)) continue;
-      if (stays(top) && !stays(e) && (passing || stays(top).matches('[data-over]'))) continue;
+      if (stays(top) && !stays(e) && lets(stays(top))) continue;
       out.push(`“${says(top)}” covers part of “${says(e)}”`);
       break;
     }

@@ -5,7 +5,7 @@
 //
 // `worlds check` starts this. sites: the site with today's words, and with other words and lists (lib/variants.py).
 import process from 'node:process';
-import { browser, GONE, held, ready, screens, SIZES, stops, visit } from './open.mjs';
+import { browser, GONE, held, ready, screens, SIZES, stops, UP, visit } from './open.mjs';
 import { read } from './text.mjs';
 import { apps, buttons, keyboard, names } from './hands.mjs';
 
@@ -46,9 +46,12 @@ const rounds = {
     await visit(b, `${now}/looks/${name}/`, how, fault, async (page) => {
       await page.waitForTimeout(1500);
       await screens(page, async (i) => {
-        for (const [kind, line] of await read(page, { desk, passing: i > 0 }))
+        for (const [kind, line] of await read(page, { desk, passing: i > 0 || 'foot' }))
           fault(kind, line, `${what}, screen ${i + 1}`);
       });
+      // a world that runs without a graphics card all the same has its words at their stops
+      const up = await page.evaluate((s) => new RegExp(s).test(document.documentElement.className), UP.source);
+      if (up) return;
       // .live: a part that can only be used with the script, so it is right to leave it out here
       const hidden = await page.evaluate(() => {
         const shows = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
@@ -108,7 +111,7 @@ const rounds = {
         await screens(
           page,
           async (i) => {
-            for (const [kind, line] of await read(page, { desk, passing: i > 0 })) quiet(kind, line);
+            for (const [kind, line] of await read(page, { desk, passing: i > 0 || 'foot' })) quiet(kind, line);
           },
           2,
         );
@@ -129,7 +132,7 @@ async function shared(b, desk) {
       await page.waitForTimeout(800);
       if (size === 'desktop') await names(page, fault);
       await screens(page, async (i) => {
-        for (const [kind, what] of await read(page, { desk, passing: i > 0 })) fault(kind, what);
+        for (const [kind, what] of await read(page, { desk, passing: i > 0 || 'foot' })) fault(kind, what);
       });
     });
   }
