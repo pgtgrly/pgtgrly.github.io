@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 :root { --guide-ink:var(--ink); --guide-muted:var(--muted); --guide-line:var(--line); --guide-accent:var(--accent); --guide-button-ink:#fff; }
 /* Reading pages inherit the app’s fonts, color palette and focus styles. */
 .guide-shell { width: min(1120px, calc(100% - 4rem)); margin: 0 auto; }
