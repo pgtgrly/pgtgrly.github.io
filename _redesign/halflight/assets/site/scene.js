@@ -4,7 +4,7 @@ import { M, add, sub, unit, dot, clamp, mix, smooth, len, lerp } from './gl.js';
 import { Make } from './make.js';
 import { Draw } from './draw.js';
 import { setts, settMap } from './ground.js';
-import { Leaves, leafShape } from './tree.js';
+import { Leaves, leafShape, leafShade } from './tree.js';
 import { square, sill, SILL } from './square.js';
 import { FRAME } from './house.js';
 import { Cast, letterAt } from './cast.js';
@@ -104,7 +104,8 @@ async function build() {
   draw.clear();
   draw.load(mk);
   attic = draw.load(a, { casts: false, on: false });
-  for (const l of lv) if (l.a.length) draw.leaves(leafShape(), leafShape(true), l, [0.33, 0.46, 0.16]);
+  const shapes = [leafShape(), leafShape(1), leafShade(), leafShape(2)];
+  for (const l of lv) if (l.a.length) draw.leaves(shapes, l, [0.33, 0.46, 0.16]);
   made = [mk.body.n, mk.lines.n, mk.dabs.n, lv.reduce((n, l) => n + l.a.length, 0), a.bones];
   making = false;
 }

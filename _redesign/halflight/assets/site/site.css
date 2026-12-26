@@ -554,6 +554,8 @@ html:not(.lit) .front .top {
   --exits-pad: 0.8rem;
   --exits-gap: 0.25rem;
   --exits-round: 1px;
+  --exits-face: var(--head); /* the same hand as Blog and Résumé */
+  --exits-weight: 400;
 }
 @media (max-width: 64rem) {
   :root {

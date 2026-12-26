@@ -1,28 +1,51 @@
 // A plane tree: a mottled trunk, limbs that fork, and leaves with five points.
 import { add, sub, mul, unit, mix, rng, clamp, TAU, len } from './gl.js';
 import { MAT } from './make.js';
+// the shadow of a leaf: its outline without the notches, drawn in so that it covers as much as the leaf does
+const SHADE = [
+  [0, 0.86],
+  [0.66, 0.5],
+  [0.62, -0.16],
+];
+export const leafShade = () => {
+  const p = [
+    ...SHADE,
+    ...SHADE.slice(1)
+      .reverse()
+      .map(([x, y]) => [-x, y]),
+  ];
+  return [1, 2, 3].flatMap((i) => [p[0], p[i], p[i + 1]].flatMap((q) => [...q, 0]));
+};
 // one leaf, as a fan of triangles. The third number is how far that point is from the leaf's edge
-export function leafShape(plain) {
-  const half = plain
-      ? [
-          [0, 1],
-          [0.26, 0.56],
-          [0.8, 0.62],
-          [0.46, 0.16],
-          [0.76, -0.16],
-          [0, -0.28],
-        ]
-      : [
-          [0, 1],
-          [0.15, 0.7],
-          [0.28, 0.56],
-          [0.8, 0.62],
-          [0.6, 0.36],
-          [0.48, 0.16],
-          [0.76, -0.16],
-          [0.28, -0.3],
-          [0, -0.26],
-        ],
+// 0: from close by. 1: from further off. 2: from very far off, only three of its points
+export function leafShape(plain = 0) {
+  const half = [
+      [
+        [0, 1],
+        [0.15, 0.7],
+        [0.28, 0.56],
+        [0.8, 0.62],
+        [0.6, 0.36],
+        [0.48, 0.16],
+        [0.76, -0.16],
+        [0.28, -0.3],
+        [0, -0.26],
+      ],
+      [
+        [0, 1],
+        [0.26, 0.56],
+        [0.8, 0.62],
+        [0.46, 0.16],
+        [0.76, -0.16],
+        [0, -0.28],
+      ],
+      [
+        [0, 1.02],
+        [0.33, 0.55],
+        [0.9, 0.42],
+        [0, -0.4],
+      ],
+    ][plain],
     out = [
       ...half,
       ...half

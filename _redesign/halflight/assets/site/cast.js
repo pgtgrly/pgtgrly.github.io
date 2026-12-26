@@ -320,7 +320,7 @@ export class Cast {
     mk.box(0, 0.5, -0.5, 2.2, 0.52, 0.7, { col: '#cfe9f6', mat: MAT.metal, cell: 1, paint: { size: 0.25 } })
       .box(-0.06, 1.02, -0.56, 2.32, 0.06, 0.82, { col: '#f4d487', mat: MAT.metal, cell: 2 })
       .box(0, 0.44, -0.5, 2.2, 0.06, 0.7, { col: '#17305a', mat: MAT.wood, cell: 9 });
-    letters(mk, words.studio?.apps?.[0]?.name, [1.1, 0.64, 0.2], X, Y, 0.25, '#17305a', {
+    letters(mk, words.studio.apps?.[0]?.name ?? words.studio.name, [1.1, 0.64, 0.2], X, Y, 0.25, '#17305a', {
       center: true,
       wide: 1.95,
       half: 1.1,
@@ -391,6 +391,14 @@ export class Cast {
     this.crew = [botch(mk, bone), fetch(mk, bone)];
     this.cat(mk, bone);
     this.birds = Array.from({ length: 6 }, (_, i) => this.bird(mk, bone, i));
+    const { body, head, legs, tail } = this.kitty;
+    for (const all of [
+      ...this.crew.map((c) => c.bones),
+      ...this.birds.map((b) => b.id),
+      this.tiles,
+      [body, head, ...legs, ...tail],
+    ])
+      for (const b of all) mk.with[b] = all[0];
     this.hands = [
       [0.62, 0.05],
       [0.88, 0.035],

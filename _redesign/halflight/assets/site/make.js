@@ -62,6 +62,7 @@ export class Make {
     this.dabs = new Heap(44, 16384);
     this.solids = [];
     this.bone = 0;
+    this.with = []; // which part of the same body each moving part belongs to
     this.only = 0;
     this.m = null;
     this.quiet = [];

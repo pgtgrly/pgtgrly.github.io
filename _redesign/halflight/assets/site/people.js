@@ -27,6 +27,7 @@ export function person(mk, draw, o = {}) {
     bone = (n) => {
       B[n] = mk.bones = (mk.bones || 0) + 1;
       mk.bone = B[n];
+      mk.with[B[n]] = B.hip; // one person, however many parts
     };
   const cl = { mat: MAT.cloth, n: 12, sq: 0.1, paint: { size: 0.13 } },
     limb = (P, c, m = MAT.cloth, e = {}) =>

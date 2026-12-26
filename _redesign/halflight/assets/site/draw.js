@@ -1,6 +1,7 @@
 // Lays every picture down in one pass: bodies, leaves, outlines and sky, then the pencil strokes, then the paint.
 import { program, texture, depthMap, M, rng, noise, clamp, add } from './gl.js';
 import * as K from './look.js';
+import { sides, strokes, place, away } from './lots.js';
 const { LAMPS } = K,
   L6 = LAMPS;
 export class Draw {
@@ -125,8 +126,7 @@ export class Draw {
   clear() {
     const gl = this.gl;
     for (const s of [...this.sets, ...this.leafSets]) {
-      for (const q of [s, ...(s.z || [])])
-        for (const k of ['body', 'line', 'dab', 'vao']) if (q[k]) gl.deleteVertexArray(q[k]);
+      for (const v of [s.body, s.line, s.dab, s.vao]) if (v) gl.deleteVertexArray(v);
       (s.bufs || []).forEach((b) => gl.deleteBuffer(b));
     }
     this.sets = [];
@@ -135,61 +135,7 @@ export class Draw {
   // sends one finished heap of things to the card
   load(mk, o = {}) {
     const gl = this.gl,
-      S = { on: true, ...o },
-      zone = (x, y, z, b) =>
-        b
-          ? 0
-          : z < -2
-            ? 1
-            : x < -9.5
-              ? z < 12
-                ? 2
-                : 9
-              : x > 9.8
-                ? z < 12
-                  ? 3
-                  : 10
-                : z > 12.5
-                  ? 4
-                  : z < 0.7 && y > 0.1
-                    ? 5
-                    : y < 0.1
-                      ? x < 0
-                        ? 6
-                        : 7
-                      : 8,
-      NZ = 11,
-      Z = Array.from({ length: NZ }, () => ({ lo: [99, 99, 99], hi: [-99, -99, -99] })),
-      sort = (h, at, bone, rank) => {
-        const n = h.n,
-          w = h.stride / 4,
-          id = new Uint8Array(n),
-          c = new Uint32Array(NZ + 1);
-        for (let i = 0; i < n; i++) {
-          const f = i * w + at,
-            x = h.f[f],
-            y = h.f[f + 1],
-            z = h.f[f + 2],
-            k = zone(x, y, z, h.h[(i * h.stride + bone) / 2]);
-          id[i] = k;
-          c[k + 1]++;
-        }
-        for (let k = 0; k < NZ; k++) c[k + 1] += c[k];
-        const out = new Uint8Array(n * h.stride),
-          p = c.slice(),
-          part = [];
-        for (let g = 0; g < 3; g++) {
-          for (let q = 0; q < n; q++) {
-            const i = (q * 1000003) % n;
-            if (rank(h, i) !== g) continue;
-            const j = p[id[i]]++;
-            out.set(h.u.subarray(i * h.stride, (i + 1) * h.stride), j * h.stride);
-          }
-          part.push(p.slice());
-        }
-        return [out, c, part];
-      };
-    S.z = Z;
+      S = { on: true, parts: [], lines: [], dabs: [], ...o };
     S.bufs = [];
     const vbo = (b, t = gl.ARRAY_BUFFER) => {
         const o = gl.createBuffer();
@@ -214,54 +160,30 @@ export class Draw {
       on(3, 4, gl.UNSIGNED_BYTE, true, 32, 24);
       on(4, 1, gl.UNSIGNED_SHORT, null, 32, 28);
       on(5, 2, gl.UNSIGNED_BYTE, null, 32, 30);
-      const I = new Uint32Array(mk.idx.length + mk.idr.length),
-        h = mk.body;
-      let p = 0;
-      for (const [key, src] of [
-        ['f', mk.idx],
-        ['r', mk.idr],
-      ]) {
-        const b = Array.from({ length: NZ }, () => []);
-        for (let i = 0; i < src.length; i += 3) {
-          const v = src[i],
-            k = zone(h.f[v * 8], h.f[v * 8 + 1], h.f[v * 8 + 2], h.h[v * 16 + 14]);
-          b[k].push(src[i], src[i + 1], src[i + 2]);
-          if (k)
-            for (let e = 0; e < 3; e++)
-              for (let a = 0; a < 3; a++) {
-                const q = h.f[src[i + e] * 8 + a];
-                if (q < Z[k].lo[a]) Z[k].lo[a] = q;
-                if (q > Z[k].hi[a]) Z[k].hi[a] = q;
-              }
-        }
-        b.forEach((q, k) => {
-          I.set(q, p);
-          Z[k][key] = [p, q.length];
-          p += q.length;
-        });
-      }
-      vbo(I, gl.ELEMENT_ARRAY_BUFFER);
-      S.n = I.length;
+      const { order, lots } = sides(mk.body, mk.idx, mk.idr, mk.with);
+      S.parts = lots;
+      vbo(order, gl.ELEMENT_ARRAY_BUFFER);
     }
     if (mk.lines.n) {
       const t = [];
       for (let i = 0; i <= 3; i++) t.push(i / 3, -1, i / 3, 1);
       for (let i = 0; i <= 2; i++) t.push(i / 2, -1, i / 2, 1);
       /* a stroke in three parts, and one in two parts for far away */ const T = vbo(new Float32Array(t)),
-        [d, c, part] = sort(mk.lines, 3, 44, (h, i) => (h.u[i * 52 + 46] ? 0 : h.u[i * 52 + 42] ? 2 : 1)),
-        D = vbo(d);
-      Z.forEach((q, k) => {
-        q.nl = c[k + 1] - c[k];
-        q.l0 = part[0][k] - c[k];
-        q.l1 = part[1][k] - part[0][k];
-        q.l2 = part[2][k] - part[1][k];
-        if (!q.nl) return;
-        const s = c[k] * 52;
-        q.line = gl.createVertexArray();
-        gl.bindVertexArray(q.line);
-        gl.bindBuffer(gl.ARRAY_BUFFER, T);
-        on(0, 2, gl.FLOAT, false, 8, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, D);
+        { data, lots } = strokes(mk.lines, {
+          points: [3, 0, 6],
+          normal: 36,
+          bone: 44,
+          size: () => 0.05,
+          rank: (h, i) => (h.u[i * 52 + 46] ? 0 : h.u[i * 52 + 42] ? 2 : 1),
+          whole: mk.with,
+        });
+      S.lines = lots;
+      S.line = gl.createVertexArray();
+      gl.bindVertexArray(S.line);
+      gl.bindBuffer(gl.ARRAY_BUFFER, T);
+      on(0, 2, gl.FLOAT, false, 8, 0);
+      S.lineB = vbo(data);
+      S.lineAt = (s) => {
         on(1, 3, gl.FLOAT, false, 52, s, 1);
         on(2, 3, gl.FLOAT, false, 52, s + 12, 1);
         on(3, 3, gl.FLOAT, false, 52, s + 24, 1);
@@ -269,24 +191,27 @@ export class Draw {
         on(5, 4, gl.UNSIGNED_BYTE, true, 52, s + 40, 1);
         on(6, 1, gl.UNSIGNED_SHORT, null, 52, s + 44, 1);
         on(7, 3, gl.UNSIGNED_BYTE, null, 52, s + 46, 1);
-      });
+      };
     }
     if (mk.dabs.n) {
       const t = [];
       for (let i = 0; i <= 2; i++) t.push(i / 2, 0, i / 2, 1);
       const T = vbo(new Float32Array(t)),
-        [d, c, part] = sort(mk.dabs, 0, 36, (h, i) => (h.u[i * 44 + 33] ? 1 : 0)),
-        D = vbo(d);
-      Z.forEach((q, k) => {
-        q.nd = c[k + 1] - c[k];
-        q.d0 = part[0][k] - c[k];
-        if (!q.nd) return;
-        const s = c[k] * 44;
-        q.dab = gl.createVertexArray();
-        gl.bindVertexArray(q.dab);
-        gl.bindBuffer(gl.ARRAY_BUFFER, T);
-        on(0, 2, gl.FLOAT, false, 8, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, D);
+        { data, lots } = strokes(mk.dabs, {
+          points: [0],
+          normal: 16,
+          bone: 36,
+          size: (h, i) => Math.hypot(h.f[i * 11 + 5], h.f[i * 11 + 6]) / 2 + 0.05,
+          rank: (h, i) => (h.u[i * 44 + 33] ? 1 : 0),
+          whole: mk.with,
+        });
+      S.dabs = lots;
+      S.dab = gl.createVertexArray();
+      gl.bindVertexArray(S.dab);
+      gl.bindBuffer(gl.ARRAY_BUFFER, T);
+      on(0, 2, gl.FLOAT, false, 8, 0);
+      S.dabB = vbo(data);
+      S.dabAt = (s) => {
         on(1, 3, gl.FLOAT, false, 44, s, 1);
         on(2, 4, gl.BYTE, true, 44, s + 12, 1);
         on(3, 4, gl.BYTE, true, 44, s + 16, 1);
@@ -295,14 +220,14 @@ export class Draw {
         on(6, 4, gl.UNSIGNED_BYTE, true, 44, s + 32, 1);
         on(7, 1, gl.UNSIGNED_SHORT, null, 44, s + 36, 1);
         on(8, 1, gl.UNSIGNED_BYTE, null, 44, s + 40, 1);
-      });
+      };
     }
     gl.bindVertexArray(null);
     this.sets.push(S);
     return S;
   }
-  // leaf: [x, y, how far from the edge] three at a time; data: nine numbers' worth for each leaf
-  leaves(shape, plain, L, col) {
+  // shapes: a leaf from close by, from further off, as a shadow, and from very far off: [x, y, how far from the edge] three at a time
+  leaves(shapes, L, col) {
     const gl = this.gl,
       bytes = L.bytes(),
       n = L.a.length,
@@ -312,8 +237,12 @@ export class Draw {
         box.lo[a] = Math.min(box.lo[a], p[a]);
         box.hi[a] = Math.max(box.hi[a], p[a]);
       }
-    const S = { col, n, box, v: shape.length / 3, v2: plain.length / 3 };
-    shape = [...shape, ...plain];
+    const S = { col, n, box, v: [] };
+    let first = 0;
+    for (const s of shapes) {
+      S.v.push([first, s.length / 3]);
+      first += s.length / 3;
+    }
     const buf = (b, i, k, t, norm, st, off, div) => {
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i, k, t, norm, st, off);
@@ -322,7 +251,7 @@ export class Draw {
     S.vao = gl.createVertexArray();
     gl.bindVertexArray(S.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(shape), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(shapes.flat()), gl.STATIC_DRAW);
     buf(0, 0, 3, gl.FLOAT, false, 12, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
@@ -347,7 +276,6 @@ export class Draw {
   // everything the light can hit, seen from where the light is
   // is any part of a box of air in front of this lens
   sees(m, z) {
-    if (z.lo[0] > 90) return true;
     const out = [0, 0, 0, 0, 0, 0];
     for (let i = 0; i < 8; i++) {
       const p = [
@@ -367,12 +295,49 @@ export class Draw {
     }
     return !out.some((n) => n === 8);
   }
-  tri(q) {
-    if (q && q[1]) {
-      this.gl.drawElements(this.gl.TRIANGLES, q[1], this.gl.UNSIGNED_INT, q[0] * 4);
-      this.tris += q[1] / 3;
+  // the triangles of the lots that pass `ok`, neighbours in one go. kinds: f the flat ones, r the round ones
+  tri(parts, ok, kinds = ['f', 'r']) {
+    let from = 0,
+      n = 0;
+    const flush = () => {
+      if (!n) return;
+      this.gl.drawElements(this.gl.TRIANGLES, n, this.gl.UNSIGNED_INT, from * 4);
+      this.tris += n / 3;
       this.calls++;
+    };
+    for (const k of kinds)
+      for (const z of parts) {
+        const [at, many] = z[k];
+        if (!many || !ok(z)) continue;
+        if (at !== from + n) {
+          flush();
+          from = at;
+          n = 0;
+        }
+        n += many;
+      }
+    flush();
+  }
+  // strokes: [first, how many] of each lot, neighbours in one go. at(): from where the card reads them
+  rows(list, at, stride, first, corners) {
+    let from = 0,
+      n = 0;
+    const flush = () => {
+      if (!n) return;
+      at(from * stride);
+      this.gl.drawArraysInstanced(this.gl.TRIANGLE_STRIP, first, corners, n);
+      this.tris += n * (corners - 2);
+      this.calls++;
+    };
+    for (const [p, many] of list) {
+      if (p !== from + n) {
+        flush();
+        from = p;
+        n = 0;
+      }
+      n += many;
     }
+    flush();
   }
   dark(m, prog, leaves, s, skip) {
     const gl = this.gl;
@@ -380,19 +345,15 @@ export class Draw {
     for (const S of this.sets)
       if (S.on && S.body && S.casts !== false) {
         gl.bindVertexArray(S.body);
-        for (const z of S.z)
-          if (!(skip && (z === S.z[3] || z === S.z[10])) && this.sees(m, z)) {
-            this.tri(z.f);
-            this.tri(z.r);
-          }
+        this.tri(S.parts, (z) => !(skip && z.right) && this.sees(m, z));
       }
     if (leaves) {
       prog.leafd.use().set({ ...s, uVP: m, uDepth: 1, uLampy: 0 });
       for (const S of this.leafSets)
         if (this.sees(m, S.box)) {
           gl.bindVertexArray(S.vao);
-          gl.drawArraysInstanced(gl.TRIANGLES, S.v, S.v2, S.n);
-          this.tris += (S.v2 / 3) * S.n;
+          gl.drawArraysInstanced(gl.TRIANGLES, ...S.v[2], S.n);
+          this.tris += (S.v[2][1] / 3) * S.n;
           this.calls++;
         }
     }
@@ -402,6 +363,8 @@ export class Draw {
       W = this.cv.width,
       H = this.cv.height;
     this.tris = this.calls = 0;
+    for (const s of this.sets)
+      if (s.on) for (const z of [...s.parts, ...s.lines, ...s.dabs]) if (z.moves) place(z, this.boneData);
     [this.noise, null, null, null, this.name, this.sett, this.bones].forEach((t, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, t);
@@ -531,25 +494,21 @@ export class Draw {
       gl.bindTexture(gl.TEXTURE_2D, m.t);
     });
     for (const s of this.sets)
-      for (const z of s.z) {
-        z.seen = this.sees(vp, z);
+      for (const z of [...s.parts, ...s.lines, ...s.dabs]) {
+        z.seen = s.on && this.sees(vp, z) && !(z.from >= 0 && away(z, st.eye));
         let d = 0;
-        if (z.lo[0] < 90)
-          for (let a = 0; a < 3; a++) d += Math.max(z.lo[a] - st.eye[a], 0, st.eye[a] - z.hi[a]) ** 2;
-        z.ppm = z.lo[0] < 90 ? this.focal / st.px / Math.max(0.1, Math.sqrt(d)) / (st.thin || 1) : st.crowd;
+        for (let a = 0; a < 3; a++) d += Math.max(z.lo[a] - st.eye[a], 0, st.eye[a] - z.hi[a]) ** 2;
+        z.ppm = this.focal / st.px / Math.max(0.1, Math.sqrt(d)) / (st.thin || 1);
+        if (z.moves) z.ppm = Math.min(st.crowd, z.ppm * 1.7);
       }
     gl.clearColor(0.95, 0.93, 0.88, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const body = (p, set, from) => {
+    const body = (p, set, round) => {
       p.use().set(set);
       for (const s of this.sets)
         if (s.on && s.body) {
           gl.bindVertexArray(s.body);
-          for (const z of s.z)
-            if (z.seen) {
-              if (!from) this.tri(z.f);
-              this.tri(z.r);
-            }
+          this.tri(s.parts, (z) => z.seen, round ? ['r'] : undefined);
         }
     };
     gl.colorMask(false, false, false, false);
@@ -565,9 +524,10 @@ export class Draw {
         P.leaf.set({ uLeaf: s.col });
         gl.bindVertexArray(s.vao);
         const c = [0, 1, 2].map((a) => (s.box.lo[a] + s.box.hi[a]) / 2 - st.eye[a]),
-          far = this.focal / st.px / Math.hypot(...c) < 110;
-        gl.drawArraysInstanced(gl.TRIANGLES, far ? s.v : 0, far ? s.v2 : s.v, s.n);
-        this.tris += ((far ? s.v2 : s.v) / 3) * s.n;
+          ppm = this.focal / st.px / Math.hypot(...c),
+          v = s.v[ppm > 110 ? 0 : ppm > 44 ? 1 : 3];
+        gl.drawArraysInstanced(gl.TRIANGLES, ...v, s.n);
+        this.tris += (v[1] / 3) * s.n;
         this.calls++;
       }
     body(P.hull, { ...S, uHull: 2.1 }, true);
@@ -579,32 +539,39 @@ export class Draw {
     gl.enable(gl.BLEND);
     P.line.use().set(S);
     for (const s of this.sets)
-      if (s.on)
-        for (const z of s.z)
-          if (z.seen && z.line) {
-            gl.bindVertexArray(z.line);
-            /* from far away a place is drawn with fewer strokes. They come one by one as you get closer */ const n =
-              z.l0 +
+      if (s.on && s.line) {
+        gl.bindVertexArray(s.line);
+        gl.bindBuffer(gl.ARRAY_BUFFER, s.lineB);
+        /* from far away a place is drawn with fewer strokes. They come one by one as you get closer */ const near =
+            [],
+          far = [];
+        for (const z of s.lines) {
+          if (!z.seen) continue;
+          const [always, most, fine] = z.rank,
+            n =
+              always +
               (z.ppm > 90
-                ? z.l1 + ((z.l2 * Math.min(1, (z.ppm - 90) / 50)) | 0)
-                : (z.l1 * Math.max(0.4, z.ppm / 90)) | 0);
-            const far = z.ppm < 85;
-            gl.drawArraysInstanced(gl.TRIANGLE_STRIP, far ? 8 : 0, far ? 6 : 8, n);
-            this.tris += n * (far ? 4 : 6);
-            this.calls++;
-          }
+                ? most + ((fine * Math.min(1, (z.ppm - 90) / 50)) | 0)
+                : (most * Math.max(0.4, z.ppm / 90)) | 0);
+          if (n) (z.ppm < 85 ? far : near).push([z.from, n]);
+        }
+        this.rows(near, s.lineAt, 52, 0, 8);
+        this.rows(far, s.lineAt, 52, 8, 6);
+      }
     if (st.lampOn) {
       P.dab.use().set(S);
       for (const s of this.sets)
-        if (s.on)
-          for (const z of s.z)
-            if (z.seen && z.dab) {
-              gl.bindVertexArray(z.dab);
-              const n = (z.d0 + (z.nd - z.d0) * Math.min(1, Math.max(0.4, z.ppm / 60))) | 0;
-              gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 6, n);
-              this.tris += n * 4;
-              this.calls++;
-            }
+        if (s.on && s.dab) {
+          gl.bindVertexArray(s.dab);
+          gl.bindBuffer(gl.ARRAY_BUFFER, s.dabB);
+          const list = [];
+          for (const z of s.dabs) {
+            if (!z.seen) continue;
+            const n = (z.rank[0] + z.rank[1] * Math.min(1, Math.max(0.4, z.ppm / 60))) | 0;
+            if (n) list.push([z.from, n]);
+          }
+          this.rows(list, s.dabAt, 44, 0, 6);
+        }
     }
     gl.bindVertexArray(null);
     gl.disable(gl.BLEND);
