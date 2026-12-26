@@ -594,7 +594,7 @@ body {
 }
 /* a low phone: the open pane fills it down to the foot */
 @media (max-height: 700px) and (max-aspect-ratio: 9/10) {
-  .near .back {
+  .lit.near .back {
     left: 0.7rem;
     top: 0.6rem;
     bottom: auto;
