@@ -1,0 +1,562 @@
+{
+ "abyss": {
+  "faults": 0,
+  "of": "6b001a5188",
+  "on": "2026-12-26"
+ },
+ "air": {
+  "faults": 0,
+  "of": "0151ea6535",
+  "on": "2026-12-26"
+ },
+ "allsides": {
+  "faults": 0,
+  "of": "9e905e8cee",
+  "on": "2026-12-26"
+ },
+ "anamorph": {
+  "faults": 0,
+  "of": "eec6e844fc",
+  "on": "2026-12-26"
+ },
+ "ascii": {
+  "faults": 0,
+  "of": "dfa8209418",
+  "on": "2026-12-26"
+ },
+ "asleep": {
+  "faults": 0,
+  "of": "fe80b3f288",
+  "on": "2026-12-26"
+ },
+ "atlas": {
+  "faults": 0,
+  "of": "1a246352fc",
+  "on": "2026-12-26"
+ },
+ "autoroute": {
+  "faults": 0,
+  "of": "ea3a8a246f",
+  "on": "2026-12-26"
+ },
+ "backstage": {
+  "faults": 0,
+  "of": "e38b5ec9c3",
+  "on": "2026-12-26"
+ },
+ "banknote": {
+  "faults": 0,
+  "of": "f73a632516",
+  "on": "2026-12-26"
+ },
+ "below": {
+  "faults": 0,
+  "of": "6e25dc5e39",
+  "on": "2026-12-26"
+ },
+ "blink": {
+  "faults": 0,
+  "of": "815c2cbb6c",
+  "on": "2026-12-26"
+ },
+ "bricks": {
+  "faults": 0,
+  "of": "ba5dbf0009",
+  "on": "2026-12-26"
+ },
+ "carryon": {
+  "faults": 0,
+  "of": "4e9770304a",
+  "on": "2026-12-26"
+ },
+ "casino": {
+  "faults": 0,
+  "of": "b4bcf489d4",
+  "on": "2026-12-26"
+ },
+ "caustic": {
+  "faults": 0,
+  "of": "f9b1c5501f",
+  "on": "2026-12-26"
+ },
+ "cave": {
+  "faults": 0,
+  "of": "c30deb5cb4",
+  "on": "2026-12-26"
+ },
+ "channels": {
+  "faults": 0,
+  "of": "4ec17d1d86",
+  "on": "2026-12-26"
+ },
+ "clay": {
+  "faults": 0,
+  "of": "bb1f820211",
+  "on": "2026-12-26"
+ },
+ "cola": {
+  "faults": 0,
+  "of": "35f1a2c408",
+  "on": "2026-12-26"
+ },
+ "colony": {
+  "faults": 0,
+  "of": "20c9cba3f7",
+  "on": "2026-12-26"
+ },
+ "comic": {
+  "faults": 0,
+  "of": "5f751f93f5",
+  "on": "2026-12-26"
+ },
+ "crontab": {
+  "faults": 0,
+  "of": "7ccb9be0d5",
+  "on": "2026-12-26"
+ },
+ "culture": {
+  "faults": 0,
+  "of": "2e847f5e72",
+  "on": "2026-12-26"
+ },
+ "cumulus": {
+  "faults": 0,
+  "of": "c6b113e827",
+  "on": "2026-12-26"
+ },
+ "cutthrough": {
+  "faults": 0,
+  "of": "d649529a4e",
+  "on": "2026-12-26"
+ },
+ "daemons": {
+  "faults": 0,
+  "of": "11f8a744e1",
+  "on": "2026-12-26"
+ },
+ "dominoes": {
+  "faults": 0,
+  "of": "221bcce283",
+  "on": "2026-12-26"
+ },
+ "doodles": {
+  "faults": 0,
+  "of": "12b09d46fe",
+  "on": "2026-12-26"
+ },
+ "erased": {
+  "faults": 0,
+  "of": "6aeb8036f1",
+  "on": "2026-12-26"
+ },
+ "everygame": {
+  "faults": 0,
+  "of": "eae6ef81ca",
+  "on": "2026-12-26"
+ },
+ "exhibit": {
+  "faults": 0,
+  "of": "b4a0a24fc0",
+  "on": "2026-12-26"
+ },
+ "exploded": {
+  "faults": 0,
+  "of": "84f6cf8797",
+  "on": "2026-12-26"
+ },
+ "ferro": {
+  "faults": 0,
+  "of": "fb75666871",
+  "on": "2026-12-26"
+ },
+ "fireworks": {
+  "faults": 0,
+  "of": "64cdd28061",
+  "on": "2026-12-26"
+ },
+ "flaps": {
+  "faults": 0,
+  "of": "cfc3549843",
+  "on": "2026-12-26"
+ },
+ "fossil": {
+  "faults": 0,
+  "of": "5bbfff137c",
+  "on": "2026-12-26"
+ },
+ "foxtrot": {
+  "faults": 0,
+  "of": "1a6c396fd7",
+  "on": "2026-12-26"
+ },
+ "fude": {
+  "faults": 0,
+  "of": "1eda87d997",
+  "on": "2026-12-26"
+ },
+ "garden": {
+  "faults": 0,
+  "of": "2f4059c7f3",
+  "on": "2026-12-26"
+ },
+ "glass": {
+  "faults": 0,
+  "of": "b7247dc504",
+  "on": "2026-12-26"
+ },
+ "globes": {
+  "faults": 0,
+  "of": "689c01502f",
+  "on": "2026-12-26"
+ },
+ "goldleaf": {
+  "faults": 0,
+  "of": "367aa92015",
+  "on": "2026-12-26"
+ },
+ "greetings": {
+  "faults": 0,
+  "of": "dffa77b8f8",
+  "on": "2026-12-26"
+ },
+ "groove": {
+  "faults": 0,
+  "of": "b558e61345",
+  "on": "2026-12-26"
+ },
+ "halflight": {
+  "faults": 0,
+  "of": "f171904cec",
+  "on": "2026-12-26"
+ },
+ "ink": {
+  "faults": 0,
+  "of": "326ed64189",
+  "on": "2026-12-26"
+ },
+ "insideout": {
+  "faults": 0,
+  "of": "3896e344a4",
+  "on": "2026-12-26"
+ },
+ "instant": {
+  "faults": 0,
+  "of": "66ec5b7392",
+  "on": "2026-12-26"
+ },
+ "kabuto": {
+  "faults": 0,
+  "of": "0269983a5a",
+  "on": "2026-12-26"
+ },
+ "kaleido": {
+  "faults": 0,
+  "of": "bbd649e2ec",
+  "on": "2026-12-26"
+ },
+ "kinegram": {
+  "faults": 0,
+  "of": "c45a405e27",
+  "on": "2026-12-26"
+ },
+ "kingdom": {
+  "faults": 0,
+  "of": "087e3d58e1",
+  "on": "2026-12-26"
+ },
+ "kitchen": {
+  "faults": 0,
+  "of": "4536dac930",
+  "on": "2026-12-26"
+ },
+ "kolam": {
+  "faults": 0,
+  "of": "f8d205d600",
+  "on": "2026-12-26"
+ },
+ "latecolour": {
+  "faults": 0,
+  "of": "39ccc063e6",
+  "on": "2026-12-26"
+ },
+ "library": {
+  "faults": 0,
+  "of": "16591836f0",
+  "on": "2026-12-26"
+ },
+ "loading": {
+  "faults": 0,
+  "of": "bc11dbf46b",
+  "on": "2026-12-26"
+ },
+ "longcount": {
+  "faults": 0,
+  "of": "9f13938b14",
+  "on": "2026-12-26"
+ },
+ "loom": {
+  "faults": 0,
+  "of": "8b0d1f983d",
+  "on": "2026-12-26"
+ },
+ "mainframe": {
+  "faults": 0,
+  "of": "06ddef585a",
+  "on": "2026-12-26"
+ },
+ "marble": {
+  "faults": 0,
+  "of": "48be6b98ba",
+  "on": "2026-12-26"
+ },
+ "morphogen": {
+  "faults": 0,
+  "of": "0fcd7483a1",
+  "on": "2026-12-26"
+ },
+ "mountain": {
+  "faults": 0,
+  "of": "4514937106",
+  "on": "2026-12-26"
+ },
+ "murmur": {
+  "faults": 0,
+  "of": "6dc44c9da3",
+  "on": "2026-12-26"
+ },
+ "naturalia": {
+  "faults": 0,
+  "of": "d84d2bc989",
+  "on": "2026-12-26"
+ },
+ "newyork": {
+  "faults": 0,
+  "of": "05259393e6",
+  "on": "2026-12-26"
+ },
+ "nighttrain": {
+  "faults": 0,
+  "of": "a1f8cab9ec",
+  "on": "2026-12-26"
+ },
+ "onelitre": {
+  "faults": 0,
+  "of": "6937e7c614",
+  "on": "2026-12-26"
+ },
+ "origami": {
+  "faults": 0,
+  "of": "ec35c1a4c1",
+  "on": "2026-12-26"
+ },
+ "outbreak": {
+  "faults": 0,
+  "of": "9ad4e38607",
+  "on": "2026-12-26"
+ },
+ "overworld": {
+  "faults": 0,
+  "of": "070758e69f",
+  "on": "2026-12-26"
+ },
+ "petrichor": {
+  "faults": 0,
+  "of": "9756aafaac",
+  "on": "2026-12-26"
+ },
+ "piano": {
+  "faults": 0,
+  "of": "07ed190644",
+  "on": "2026-12-26"
+ },
+ "pinball": {
+  "faults": 0,
+  "of": "9fff5c2feb",
+  "on": "2026-12-26"
+ },
+ "planisphere": {
+  "faults": 0,
+  "of": "307cf06086",
+  "on": "2026-12-26"
+ },
+ "platformer": {
+  "faults": 0,
+  "of": "9a94482278",
+  "on": "2026-12-26"
+ },
+ "pointers": {
+  "faults": 0,
+  "of": "e094e2894c",
+  "on": "2026-12-26"
+ },
+ "popup": {
+  "faults": 0,
+  "of": "85404b7243",
+  "on": "2026-12-26"
+ },
+ "pour": {
+  "faults": 0,
+  "of": "400aaa0e19",
+  "on": "2026-12-26"
+ },
+ "powder": {
+  "faults": 0,
+  "of": "848e469e05",
+  "on": "2026-12-26"
+ },
+ "quill": {
+  "faults": 0,
+  "of": "d5889cc74d",
+  "on": "2026-12-26"
+ },
+ "rainpane": {
+  "faults": 0,
+  "of": "7340a76e17",
+  "on": "2026-12-26"
+ },
+ "redline": {
+  "faults": 0,
+  "of": "527c9434bc",
+  "on": "2026-12-26"
+ },
+ "rivals": {
+  "faults": 0,
+  "of": "9c6d77d6f7",
+  "on": "2026-12-26"
+ },
+ "ruins": {
+  "faults": 0,
+  "of": "9116f7bee0",
+  "on": "2026-12-26"
+ },
+ "scope": {
+  "faults": 0,
+  "of": "d92ec90f17",
+  "on": "2026-12-26"
+ },
+ "shadow": {
+  "faults": 0,
+  "of": "8630795e96",
+  "on": "2026-12-26"
+ },
+ "singularity": {
+  "faults": 0,
+  "of": "17b246be68",
+  "on": "2026-12-26"
+ },
+ "slime": {
+  "faults": 0,
+  "of": "7296bce3dd",
+  "on": "2026-12-26"
+ },
+ "soap": {
+  "faults": 0,
+  "of": "2507090486",
+  "on": "2026-12-26"
+ },
+ "spores": {
+  "faults": 0,
+  "of": "d6ecd593af",
+  "on": "2026-12-26"
+ },
+ "spray": {
+  "faults": 0,
+  "of": "c5b4f12a4c",
+  "on": "2026-12-26"
+ },
+ "stepwell": {
+  "faults": 0,
+  "of": "736eebc0c9",
+  "on": "2026-12-26"
+ },
+ "sunbeam": {
+  "faults": 0,
+  "of": "614e7d327c",
+  "on": "2026-12-26"
+ },
+ "taper": {
+  "faults": 0,
+  "of": "9067cf0a5a",
+  "on": "2026-12-26"
+ },
+ "tether": {
+  "faults": 0,
+  "of": "d6b5b75d24",
+  "on": "2026-12-26"
+ },
+ "tide": {
+  "faults": 0,
+  "of": "b007729466",
+  "on": "2026-12-26"
+ },
+ "timessquare": {
+  "faults": 0,
+  "of": "cd7d9c0bf9",
+  "on": "2026-12-26"
+ },
+ "torch": {
+  "faults": 0,
+  "of": "bfefc3ff63",
+  "on": "2026-12-26"
+ },
+ "town": {
+  "faults": 0,
+  "of": "1b189dbcde",
+  "on": "2026-12-26"
+ },
+ "trip": {
+  "faults": 0,
+  "of": "93cec5d11e",
+  "on": "2026-12-26"
+ },
+ "truck": {
+  "faults": 0,
+  "of": "f00613d80c",
+  "on": "2026-12-26"
+ },
+ "unseen": {
+  "faults": 0,
+  "of": "ee388d0240",
+  "on": "2026-12-26"
+ },
+ "varnish": {
+  "faults": 0,
+  "of": "8119e8c92f",
+  "on": "2026-12-26"
+ },
+ "walkers": {
+  "faults": 0,
+  "of": "9a8fdf1017",
+  "on": "2026-12-26"
+ },
+ "windhorse": {
+  "faults": 0,
+  "of": "fd2e81430a",
+  "on": "2026-12-26"
+ },
+ "wok": {
+  "faults": 0,
+  "of": "0873796c5f",
+  "on": "2026-12-26"
+ },
+ "woods": {
+  "faults": 0,
+  "of": "6887978ef4",
+  "on": "2026-12-26"
+ },
+ "workshop": {
+  "faults": 0,
+  "of": "44b2d25a6f",
+  "on": "2026-12-26"
+ },
+ "yarn": {
+  "faults": 0,
+  "of": "2bc88e2f0f",
+  "on": "2026-12-26"
+ },
+ "zoom": {
+  "faults": 0,
+  "of": "a1935a7046",
+  "on": "2026-12-26"
+ }
+}

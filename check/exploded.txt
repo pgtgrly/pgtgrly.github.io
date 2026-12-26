@@ -1,0 +1,26 @@
+version 8d23081e18, 2026-12-26 11:37 UTC, 511 s for 12
+
+✗ crontab: 1 fault (129 s)
+    text size: “I like to tinker, make games, and work o” is 13.0 px, should be 13.5  [phone, stop 1]
+✓ cumulus (137 s)
+✗ doodles: 1 fault (138 s)
+    overlap: “BcraFrnepuPba Rhebcr 2025” and “Quokka lantern 10” lie on top of each other  [long lists, phone, stop 4]
+✓ below (203 s)
+✓ ferro (103 s)
+✓ exploded (139 s)
+✗ everygame: 1 fault (160 s)
+    contrast: “I like to tinker, make games, and work o” is too faint: 1.6, should be 4.5  [phone, stop 1]
+✓ flaps (98 s)
+✗ fireworks: 6 faults (169 s)
+    overlap: “Plain page” covers part of “Writing”  [phone, stop 1]
+    overlap: “Plain page” covers part of “Your turn”  [phone, stop 1]
+    overlap: “All worlds” covers part of “The finale”  [phone, stop 1]
+    overlap: “Cynva cntr” covers part of “Writing”  [long lists, phone, stop 1]
+    overlap: “Cynva cntr” covers part of “Your turn”  [long lists, phone, stop 1]
+    overlap: “Nyy jbeyqf” covers part of “The finale”  [long lists, phone, stop 1]
+✓ fossil (105 s)
+✗ foxtrot: 1 fault (146 s)
+    contrast: “damagedCronJob Studios” is too faint: 2.2, should be 3  [desktop, stop 4]
+✓ fude (158 s)
+
+12 worlds in 8.4 minutes: faults in 5 (crontab, doodles, everygame, fireworks, foxtrot).

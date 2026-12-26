@@ -1,0 +1,23 @@
+version be5b5cfb76, 2026-12-26 12:05 UTC, 566 s for 12
+
+✓ garden (146 s)
+✓ foxtrot (155 s)
+✓ caustic (185 s)
+✗ glass: 4 faults (202 s)
+    overlap: “Step back” covers part of “Visit the studio”  [small phone, stop 4]
+    overlap: “Step back” covers part of “Previous app”  [small phone, stop 4]
+    overlap: “Using C Extensions for Ruby to create a ” and “Step back” lie on top of each other  [small phone, stop 9]
+    overlap: “Small games. Strange consequences.” and “Step back” lie on top of each other  [low phone, stop 4]
+✓ halflight (144 s)
+✓ goldleaf (153 s)
+✓ instant (123 s)
+✓ kaleido (180 s)
+✓ kingdom (104 s)
+✗ kitchen: 3 faults (120 s)
+    sideways: the page is 4 px wider than the screen  [small phone, stop 1]
+    overlap: “Plain page” covers part of “Résumé”  [without a script on a phone, screen 1]
+    overlap: “All worlds” covers part of “Studio”  [without a script on a phone, screen 1]
+✓ kinegram (146 s)
+✓ kolam (170 s)
+
+12 worlds in 9.3 minutes: faults in 2 (glass, kitchen).

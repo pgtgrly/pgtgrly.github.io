@@ -1,0 +1,9 @@
+version ccbf523bd6, 2026-12-26 14:13 UTC, 20 s for 2
+
+sunbeam, desktop, now
+sunbeam, phone, now
+  sunbeam, phone: first picture after 0.3 s, page 10880 px long
+  sunbeam, desktop: first picture after 0.3 s, page 9760 px long
+sunbeam, desktop 1
+sunbeam, phone 1
+truck, phone 4

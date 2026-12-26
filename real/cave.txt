@@ -1,0 +1,26 @@
+version d0049ef34e, 2026-12-26 09:34 UTC, 64 s for 6
+
+bricks, desktop, now
+bricks, phone, now
+carryon, desktop, now
+carryon, phone, now
+casino, desktop, now
+casino, phone, now
+  carryon, phone: first picture after 1.5 s, page 6668 px long
+  carryon, desktop: first picture after 1.5 s, page 7680 px long
+caustic, desktop, now
+caustic, phone, now
+  bricks, phone: first picture after 7.3 s, page 9706 px long
+  casino, phone: first picture after 7.5 s, page 9115 px long
+  bricks, desktop: first picture after 7.6 s, page 9200 px long
+  casino, desktop: first picture after 7.6 s, page 8640 px long
+cave, desktop, now
+cave, phone, now
+channels, desktop, now
+channels, phone, now
+  caustic, phone: first picture after 0.8 s, page 4560 px long
+  caustic, desktop: first picture after 0.8 s, page 3297 px long
+  channels, phone: first picture after 1.5 s, page 6644 px long
+  channels, desktop: first picture after 1.5 s, page 6912 px long
+  cave, phone: first picture after 5.1 s, page 8999 px long
+  cave, desktop: first picture after 7.1 s, page 8400 px long

@@ -1,0 +1,6 @@
+version 9a62cb4af3, 2026-12-26 14:29 UTC, 126 s for 2
+
+✓ sunbeam (100 s)
+✓ yarn (121 s)
+
+2 worlds in 2.1 minutes: no faults.

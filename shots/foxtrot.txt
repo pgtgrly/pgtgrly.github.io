@@ -1,0 +1,4 @@
+version d58f207da1, 2026-12-26 11:41 UTC, 5 s for 2
+
+foxtrot, desktop 4
+fireworks, phone 2

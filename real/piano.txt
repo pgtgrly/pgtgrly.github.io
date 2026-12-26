@@ -1,0 +1,26 @@
+version 1e55afdde0, 2026-12-26 09:47 UTC, 45 s for 6
+
+outbreak, desktop, now
+outbreak, phone, now
+overworld, desktop, now
+overworld, phone, now
+petrichor, desktop, now
+petrichor, phone, now
+  overworld, phone: first picture after 0.2 s, page 10550 px long
+  petrichor, phone: first picture after 1.2 s, page 7427 px long
+  petrichor, desktop: first picture after 1.2 s, page 7040 px long
+piano, desktop, now
+piano, phone, now
+  overworld, desktop: first picture after 0.2 s, page 10000 px long
+pinball, desktop, now
+pinball, phone, now
+  outbreak, phone: first picture after 6.6 s, page 5064 px long
+  outbreak, desktop: first picture after 6.6 s, page 5600 px long
+planisphere, desktop, now
+planisphere, phone, now
+  piano, phone: first picture after 0.6 s, page 8617 px long
+  pinball, phone: first picture after 4.3 s, page 12111 px long
+  planisphere, phone: first picture after 0.1 s, page 17133 px long
+  pinball, desktop: first picture after 4.3 s, page 11480 px long
+  piano, desktop: first picture after 0.6 s, page 8515 px long
+  planisphere, desktop: first picture after 0.2 s, page 16240 px long

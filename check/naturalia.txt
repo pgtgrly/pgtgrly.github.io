@@ -1,0 +1,31 @@
+version 681e18e2c1, 2026-12-26 12:38 UTC, 525 s for 12
+
+✓ loom (115 s)
+✓ kitchen (126 s)
+✗ latecolour: 9 faults (147 s)
+    overlap: “AFTERARC” covers part of “Visit the studio”  [phone, stop 3]
+    overlap: “Drizzl” covers part of “Visit the studio”  [small phone, stop 3]
+    overlap: “Previous app” covers part of “Ivfvg gur fghqvb”  [long lists, phone, stop 3]
+    text size: “Small games. Strange consequences.” is 11.7 px, should be 13.5  [phone, stop 3]
+    text size: “My studio. I make small mobile games the” is 9.9 px, should be 13.5  [phone, stop 3]
+    text size: “Visit the studio” is 9.9 px, should be 13.5  [phone, stop 3]
+    text size: “Word Game Pop” is 12.3 px, should be 13.5  [phone, stop 3]
+    text size: “Take CAT now or wait for CATER?” is 9.9 px, should be 13.5  [phone, stop 3]
+    text size: “Coming soon to iPhone” is 9.9 px, should be 13.5  [phone, stop 3]
+✓ library (166 s)
+✗ marble: 3 faults (161 s)
+    contrast: “See Word Game Pop” is too faint: 1.8, should be 4.5  [phone, stop 4]
+    overlap: “Résumé” and “Eholcybg: n cybggvat yvoenel sbe Ehol” lie on top of each other  [long lists, phone, stop 5]
+    overlap: “qnzntrqPebaWbo Fghqvbf” and “Eholcybg: n cybggvat yvoenel sbe Ehol” lie on top of each other  [long lists, phone, stop 5]
+✓ mainframe (208 s)
+✗ murmur: 1 fault (184 s)
+    cut off: “Pranav” is cut off by 10 px  [phone, stop 1]
+✓ morphogen (263 s)
+✓ naturalia (148 s)
+✓ overworld (118 s)
+✗ pointers: 1 fault (110 s)
+    contrast: “Résumé” is too faint: 2.7, should be 4.5  [desktop, stop 6]
+✗ popup: 1 fault (100 s)
+    sideways: the page is 12 px wider than the screen  [without a script on a phone, screen 1]
+
+12 worlds in 8.6 minutes: faults in 5 (latecolour, marble, murmur, pointers, popup).

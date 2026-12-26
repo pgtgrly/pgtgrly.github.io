@@ -1,0 +1,71 @@
+version a101717e4e, 2026-12-26 13:17 UTC, 672 s for 12
+
+✓ rainpane (148 s)
+✓ powder (153 s)
+✓ pour (180 s)
+✗ spores: 9 faults (220 s)
+    contrast: “Blog” is too faint: 4.1, should be 4.5  [desktop, stop 1]
+    contrast: “damagedCronJob Studios” is too faint: 3.6, should be 4.5  [desktop, stop 1]
+    contrast: “Plain page” is too faint: 4.3, should be 4.5  [phone, stop 1]
+    contrast: “damagedCronJob Studios” is too faint: 3.7, should be 4.5  [phone, stop 1]
+    contrast: “Now and then I give a talk about the wor” is too faint: 3.5, should be 4.5  [phone, stop 2]
+    contrast: “The air has stopped. Wait for it.” is too faint: 2.5, should be 4.5  [phone, stop 6]
+    contrast: “Pranav Garg” is too faint: 2.7, should be 3  [without a script, screen 1]
+    text size: “OpenSearchCon North America 2025, San Jo” is 10.8 px, should be 13.5  [phone, stop 2]
+    text size: “OpenSearchCon Europe 2025, Amsterdam” is 11.8 px, should be 13.5  [phone, stop 2]
+✓ sunbeam (144 s)
+✗ spray: 7 faults (251 s)
+    contrast: “Fat cap” is too faint: 3.9, should be 4.5  [desktop, stop 1]
+    contrast: “mine” is too faint: 4.1, should be 4.5  [desktop, stop 1]
+    contrast: “mine” is too faint: 4.2, should be 4.5  [desktop, stop 2]
+    contrast: “mine” is too faint: 4.0, should be 4.5  [desktop, stop 3]
+    contrast: “February 2020” is too faint: 2.7, should be 4.5  [desktop, stop 5]
+    contrast: “mine” is too faint: 3.6, should be 4.5  [desktop, stop 6]
+    contrast: “Let’s create an open-source project in P” is too faint: 4.4, should be 4.5  [phone, stop 5]
+✓ stepwell (247 s)
+✓ tether (130 s)
+✗ taper: 33 faults (236 s)
+    contrast: “OpenSearchCon North America 2025, San Jo” is too faint: 4.3, should be 4.5  [desktop, stop 2]
+    contrast: “OpenSearchCon North America 2025, San Jo” is too faint: 4.1, should be 4.5  [desktop, stop 2]
+    contrast: “Let’s create an open-source project in P” is too faint: 3.1, should be 4.5  [desktop, stop 4]
+    contrast: “February 2020” is too faint: 4.1, should be 4.5  [desktop, stop 4]
+    contrast: “Using C Extensions for Ruby to create a ” is too faint: 2.5, should be 4.5  [desktop, stop 4]
+    contrast: “Using C Extensions for Ruby to create a ” is too faint: 3.1, should be 4.5  [desktop, stop 4]
+    contrast: “May 2018” is too faint: 2.9, should be 4.5  [desktop, stop 4]
+    contrast: “Google Summer of Code 2018: Chapter 1: T” is too faint: 2.5, should be 4.5  [desktop, stop 4]
+    contrast: “Google Summer of Code 2018: Chapter 1: T” is too faint: 3.3, should be 4.5  [desktop, stop 4]
+    contrast: “May 2018” is too faint: 3.3, should be 4.5  [desktop, stop 4]
+    contrast: “Google Summer of Code 2018: A Preface” is too faint: 2.1, should be 4.5  [desktop, stop 4]
+    contrast: “April 2018” is too faint: 2.1, should be 4.5  [desktop, stop 4]
+    contrast: “OpenSearch plugin architecture, and hot ” is too faint: 3.1, should be 4.5  [phone, stop 2]
+    contrast: “OpenSearch plugin architecture, and hot ” is too faint: 3.0, should be 4.5  [phone, stop 2]
+    contrast: “OpenSearchCon North America 2025, San Jo” is too faint: 3.2, should be 4.5  [phone, stop 2]
+    contrast: “OpenSearchCon North America 2025, San Jo” is too faint: 3.4, should be 4.5  [phone, stop 2]
+    contrast: “OpenSearchCon Europe 2025, Amsterdam” is too faint: 3.9, should be 4.5  [phone, stop 2]
+    contrast: “OpenSearchCon Europe 2025, Amsterdam” is too faint: 4.3, should be 4.5  [phone, stop 2]
+    contrast: “Let’s create an open-source project in P” is too faint: 3.4, should be 4.5  [phone, stop 4]
+    contrast: “Let’s create an open-source project in P” is too faint: 3.8, should be 4.5  [phone, stop 4]
+    contrast: “Let’s create an open-source project in P” is too faint: 4.4, should be 4.5  [phone, stop 4]
+    contrast: “February 2020” is too faint: 4.0, should be 4.5  [phone, stop 4]
+    contrast: “Using C Extensions for Ruby to create a ” is too faint: 2.9, should be 4.5  [phone, stop 4]
+    contrast: “Using C Extensions for Ruby to create a ” is too faint: 2.7, should be 4.5  [phone, stop 4]
+    contrast: “May 2018” is too faint: 3.0, should be 4.5  [phone, stop 4]
+    contrast: “Google Summer of Code 2018: Chapter 1: T” is too faint: 2.8, should be 4.5  [phone, stop 4]
+    contrast: “Google Summer of Code 2018: Chapter 1: T” is too faint: 2.9, should be 4.5  [phone, stop 4]
+    contrast: “Google Summer of Code 2018: Chapter 1: T” is too faint: 3.1, should be 4.5  [phone, stop 4]
+    contrast: “Google Summer of Code 2018: A Preface” is too faint: 2.2, should be 4.5  [phone, stop 4]
+    contrast: “April 2018” is too faint: 1.9, should be 4.5  [phone, stop 4]
+    contrast: “Live Blog: Training an Object Detection ” is too faint: 1.9, should be 4.5  [phone, stop 4]
+    contrast: “Live Blog: Training an Object Detection ” is too faint: 1.7, should be 4.5  [phone, stop 4]
+    contrast: “Live Blog: Training an Object Detection ” is too faint: 1.6, should be 4.5  [phone, stop 4]
+✗ tide: 1 fault (137 s)
+    contrast: “Pranav Garg” is too faint: 2.8, should be 3  [without a script, screen 1]
+✗ timessquare: 2 faults (138 s)
+    contrast: “Résumé” is too faint: 1.1, should be 4.5  [without a script on a phone, screen 5]
+    contrast: “damagedCronJob Studios” is too faint: 1.1, should be 4.5  [without a script on a phone, screen 5]
+✗ torch: 3 faults (202 s)
+    contrast: “Blog” is too faint: 2.6, should be 4.5  [desktop, stop 7]
+    contrast: “Résumé” is too faint: 2.2, should be 4.5  [desktop, stop 7]
+    contrast: “damagedCronJob Studios” is too faint: 2.1, should be 4.5  [desktop, stop 7]
+
+12 worlds in 11.0 minutes: faults in 6 (spores, spray, taper, tide, timessquare, torch).

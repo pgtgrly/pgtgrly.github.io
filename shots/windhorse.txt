@@ -1,0 +1,43 @@
+version 27be5f2d85, 2026-12-26 14:00 UTC, 79 s for 5
+
+truck, phone 3
+truck, phone 4
+truck, desktop 4
+truck, desktop 1
+varnish, phone 3
+varnish, phone 5
+windhorse, low phone 3
+windhorse, desktop 5
+sunbeam, desktop 1
+sunbeam, desktop 2
+sunbeam, desktop 3
+sunbeam, desktop 4
+sunbeam, desktop 5
+sunbeam, phone 1
+sunbeam, phone 2
+sunbeam, phone 3
+sunbeam, phone 4
+sunbeam, phone 5
+sunbeam, big 1
+sunbeam, low phone 3
+sunbeam, pace desktop: 830 frames, 59 a second, half within 16.7 ms, 95 of 100 within 16.8, longest 116.7. Canvas at the end: 2560 1600 3D
+  part 1 of 8: 59 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 50.0
+  part 2 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 3 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 4 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.8, longest 16.8
+  part 5 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 6 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 7 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.8, longest 16.8
+  part 8 of 8: 57 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 116.7
+sunbeam, pace phone: 933 frames, 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8. Canvas at the end: 780 1688 3D
+  part 1 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 2 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 3 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 4 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 5 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 6 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 7 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 8 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+woods, phone 4
+woods, phone 6
+woods, desktop 3

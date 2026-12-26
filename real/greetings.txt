@@ -1,0 +1,28 @@
+version d0049ef34e, 2026-12-26 09:40 UTC, 64 s for 6
+
+goldleaf, desktop, now
+goldleaf, phone, now
+greetings, desktop, now
+greetings, phone, now
+groove, desktop, now
+groove, phone, now
+  goldleaf, phone: first picture after 2.7 s, page 8862 px long
+  groove, phone: first picture after 3.7 s, page 12002 px long
+  goldleaf, desktop: first picture after 2.7 s, page 8400 px long
+halflight, desktop, now
+halflight, phone, now
+  groove, desktop: first picture after 3.7 s, page 11376 px long
+ink, desktop, now
+ink, phone, now
+  halflight, phone: first picture after 1.3 s, page 8609 px long
+  halflight, desktop: first picture after 1.3 s, page 8160 px long
+insideout, desktop, now
+insideout, phone, now
+  ink, phone: first picture after 3.5 s, page 7174 px long
+  ink, desktop: first picture after 3.5 s, page 6800 px long
+✗ greetings, phone, now: no picture after 45 seconds
+✗ greetings, desktop, now: no picture after 45 seconds
+  insideout, phone: first picture after 1.3 s, page 11394 px long
+  insideout, desktop: first picture after 1.3 s, page 10800 px long
+  greetings, phone: first picture after 45.0 s, page 17344 px long
+  greetings, desktop: first picture after 45.0 s, page 16440 px long

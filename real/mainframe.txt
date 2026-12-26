@@ -1,0 +1,26 @@
+version 1e55afdde0, 2026-12-26 09:45 UTC, 72 s for 6
+
+blink, desktop, now
+blink, phone, now
+garden, desktop, now
+garden, phone, now
+mainframe, desktop, now
+mainframe, phone, now
+  mainframe, phone: first picture after 4.9 s, page 10128 px long
+  blink, phone: first picture after 13.0 s, page 6836 px long
+  mainframe, desktop: first picture after 4.9 s, page 8800 px long
+marble, desktop, now
+marble, phone, now
+  blink, desktop: first picture after 13.0 s, page 6480 px long
+morphogen, desktop, now
+morphogen, phone, now
+  garden, phone: first picture after 17.1 s, page 4980 px long
+  garden, desktop: first picture after 17.1 s, page 4720 px long
+mountain, desktop, now
+mountain, phone, now
+  marble, phone: first picture after 7.0 s, page 12491 px long
+  mountain, phone: first picture after 2.6 s, page 16749 px long
+  morphogen, phone: first picture after 1.3 s, page 3253 px long
+  marble, desktop: first picture after 7.0 s, page 11840 px long
+  morphogen, desktop: first picture after 1.3 s, page 3552 px long
+  mountain, desktop: first picture after 2.6 s, page 16088 px long

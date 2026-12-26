@@ -1,0 +1,21 @@
+version bcad53910b, 2026-12-26 14:24 UTC, 40 s for 1
+
+sunbeam, desktop 1
+sunbeam, pace desktop: 831 frames, 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 83.4. Canvas at the end: 2560 1600 3D
+  part 1 of 8: 57 a second, half within 16.7 ms, 95 of 100 within 16.8, longest 83.4
+  part 2 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 3 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 4 of 8: 59 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 33.3
+  part 5 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.8, longest 16.8
+  part 6 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 7 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 8 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+sunbeam, pace phone: 930 frames, 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 50.0. Canvas at the end: 780 1688 3D
+  part 1 of 8: 59 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 50.0
+  part 2 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.8, longest 16.8
+  part 3 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.8, longest 16.8
+  part 4 of 8: 59 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 33.3
+  part 5 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.8, longest 16.8
+  part 6 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 7 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8
+  part 8 of 8: 60 a second, half within 16.7 ms, 95 of 100 within 16.7, longest 16.8

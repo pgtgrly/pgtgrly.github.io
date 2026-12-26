@@ -1,0 +1,81 @@
+version 55cf71c20b, 2026-12-26 12:27 UTC, 499 s for 12
+
+✓ onelitre (120 s)
+✓ newyork (129 s)
+✗ naturalia: 9 faults (129 s)
+    error: Cannot read properties of null (reading 'children')  [post, desktop]
+    contrast: “Pranav Garg” is too faint: 1.2, should be 4.5  [post, desktop]
+    contrast: “Oybt” is too faint: 1.2, should be 4.5  [post, desktop]
+    contrast: “Résumé” is too faint: 1.2, should be 4.5  [post, desktop]
+    contrast: “Let’s create an open-source project in P” is too faint: 1.2, should be 3  [post, desktop]
+    contrast: “6 February 2020” is too faint: 1.2, should be 4.5  [post, desktop]
+    contrast: “, by Pranav Garg. python, open-source.” is too faint: 1.2, should be 4.5  [post, desktop]
+    contrast: “In the summer of 2018, I had the privile” is too faint: 2.4, should be 4.5  [post, desktop]
+    contrast: “Let’s create an open-source project in P” is too faint: 1.4, should be 3  [post, phone]
+✓ nighttrain (220 s)
+✗ overworld: 10 faults (106 s)
+    overlap: “damagedCronJob Studios” and “Small games.” lie on top of each other  [without a script, screen 2]
+    overlap: “damagedCronJob Studios” and “Strange consequences.” lie on top of each other  [without a script, screen 2]
+    contrast: “11 Dec” is too faint: 1.5, should be 4.5  [blog, desktop]
+    contrast: “A map of the build” is too faint: 1.2, should be 4.5  [blog, desktop]
+    contrast: “In the summer of 2018, I had the privile” is too faint: 1.5, should be 4.5  [post, desktop]
+    contrast: “readable” is too faint: 1.5, should be 3  [post, desktop]
+    contrast: “, its working is” is too faint: 1.5, should be 4.5  [post, desktop]
+    contrast: “Now that we have chalked out plans for o” is too faint: 1.5, should be 4.5  [post, desktop]
+    contrast: “11 Dec” is too faint: 1.1, should be 4.5  [blog, phone]
+    contrast: “The module, will contain a class (” is too faint: 1.5, should be 4.5  [post, phone]
+✓ origami (187 s)
+✗ outbreak: 23 faults (212 s)
+    contrast: “Blog” is too faint: 3.9, should be 4.5  [desktop, stop 1]
+    contrast: “Résumé” is too faint: 4.0, should be 4.5  [desktop, stop 1]
+    contrast: “damagedCronJob Studios” is too faint: 4.2, should be 4.5  [desktop, stop 1]
+    contrast: “Talks” is too faint: 3.7, should be 4.5  [desktop, stop 3]
+    contrast: “June 2018” is too faint: 3.4, should be 4.5  [desktop, stop 4]
+    contrast: “May 2018” is too faint: 3.5, should be 4.5  [desktop, stop 4]
+    contrast: “April 2018” is too faint: 3.2, should be 4.5  [desktop, stop 4]
+    contrast: “Writing” is too faint: 3.3, should be 4.5  [desktop, stop 4]
+    contrast: “GitHub” is too faint: 4.0, should be 4.5  [desktop, stop 6]
+    contrast: “X” is too faint: 3.9, should be 4.5  [desktop, stop 6]
+    contrast: “Plain page” is too faint: 3.5, should be 4.5  [desktop, stop 6]
+    contrast: “Résumé” is too faint: 4.2, should be 4.5  [desktop, stop 6]
+    contrast: “Blog” is too faint: 3.7, should be 4.5  [desktop, stop 6]
+    contrast: “February 2020” is too faint: 3.6, should be 4.5  [phone, stop 4]
+    contrast: “June 2018” is too faint: 3.2, should be 4.5  [phone, stop 4]
+    contrast: “May 2018” is too faint: 3.4, should be 4.5  [phone, stop 4]
+    contrast: “damagedCronJob Studios” is too faint: 3.2, should be 4.5  [phone, stop 5]
+    contrast: “X” is too faint: 4.0, should be 4.5  [phone, stop 6]
+    contrast: “Plain page” is too faint: 3.6, should be 4.5  [phone, stop 6]
+    contrast: “Résumé” is too faint: 4.3, should be 4.5  [phone, stop 6]
+    contrast: “Blog” is too faint: 3.8, should be 4.5  [phone, stop 6]
+    error: Cannot read properties of undefined (reading '0')  [one of everything]
+    buttons: after “Set it off”: Cannot read properties of undefined (reading '0')  [one of everything]
+✗ petrichor: 2 faults (130 s)
+    contrast: “Résumé” is too faint: 4.4, should be 4.5  [blog, desktop]
+    contrast: “Pranav Garg” is too faint: 4.4, should be 4.5  [blog, phone]
+✗ piano: 18 faults (130 s)
+    contrast: “Scroll to feed the paper: every hole tha” is too faint: 4.0, should be 4.5  [desktop, stop 1]
+    contrast: “Scroll to feed the paper: every hole tha” is too faint: 3.8, should be 4.5  [desktop, stop 1]
+    contrast: “Plain page” is too faint: 2.0, should be 4.5  [without a script on a phone, screen 1]
+    contrast: “All worlds” is too faint: 2.0, should be 4.5  [without a script on a phone, screen 1]
+    contrast: “Pranav Garg” is too faint: 4.3, should be 4.5  [post, phone]
+    contrast: “Oybt” is too faint: 4.1, should be 4.5  [post, phone]
+    overlap: “Piano keys. Touch them, or press the let” covers part of “Call Fetch”  [small phone, stop 3]
+    overlap: “Piano keys. Touch them, or press the let” covers part of “See Word Game Pop”  [small phone, stop 3]
+    overlap: “Piano keys. Touch them, or press the let” covers part of “Previous app”  [small phone, stop 3]
+    overlap: “Piano keys. Touch them, or press the let” covers part of “Word Game Pop”  [small phone, stop 3]
+    overlap: “Piano keys. Touch them, or press the let” covers part of “Magnet Mob”  [small phone, stop 3]
+    overlap: “Piano keys. Touch them, or press the let” covers part of “AFTERARC”  [small phone, stop 3]
+    overlap: “Piano keys. Touch them, or press the let” covers part of “Drizzl”  [small phone, stop 3]
+    overlap: “Piano keys. Touch them, or press the let” covers part of “Next app”  [small phone, stop 3]
+    overlap: “Piano keys. Touch them, or press the let” covers part of “All posts”  [small phone, stop 5]
+    overlap: “Blog” and “Writing” lie on top of each other  [small phone, stop 5]
+    overlap: “Résumé” and “Writing” lie on top of each other  [small phone, stop 5]
+    sideways: the page is 11 px wider than the screen  [without a script on a phone, screen 1]
+✗ pinball: 2 faults (130 s)
+    overlap: “Magnet Mob” covers part of “Google Summer of Code 2018: A Preface”  [low phone, stop 4]
+    overlap: “Zntarg Zbo” covers part of “The long way round”  [long lists, desktop, stop 4]
+✗ planisphere: 1 fault (136 s)
+    without: without a script on a phone, these can't be seen: Google Summer of Code 2018: Chapter 1: T, Google Summer of Code 2018: A Preface  [plain, without a script on a phone]
+✓ platformer (142 s)
+
+12 worlds in 8.3 minutes: faults in 7 (naturalia, outbreak, overworld, petrichor, piano, pinball, planisphere).

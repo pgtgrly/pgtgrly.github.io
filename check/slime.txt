@@ -1,0 +1,25 @@
+version d6c5f635f9, 2026-12-26 13:32 UTC, 572 s for 12
+
+✓ singularity (115 s)
+✗ scope: 1 fault (184 s)
+    overlap: “Plain page” covers part of “damagedCronJob Studios”  [low phone, stop 1]
+✓ slime (213 s)
+✓ ruins (215 s)
+✓ soap (169 s)
+✓ spores (160 s)
+✓ tide (111 s)
+✓ spray (182 s)
+✗ taper: 2 faults (199 s)
+    contrast: “OpenSearch plugin architecture, and hot ” is too faint: 4.4, should be 4.5  [phone, stop 2]
+    contrast: “Live Blog: Training an Object Detection ” is too faint: 4.4, should be 4.5  [phone, stop 4]
+✓ timessquare (116 s)
+✓ trip (135 s)
+✗ town: 6 faults (172 s)
+    names: a picture without alt text: <img class="mark" src="/looks/studio-mark.svg" width="76" height="76">  [stops, desktop]
+    text size: “I like to tinker, make games, and work o” is 10.9 px, should be 13.5  [desktop, stop 1]
+    text size: “This town is made of code, down to the w” is 7.4 px, should be 13.5  [desktop, stop 1]
+    text size: “Hello, I’m Pranav” is 11.1 px, should be 13.5  [phone, stop 1]
+    text size: “I like to tinker, make games, and work o” is 4.4 px, should be 13.5  [phone, stop 1]
+    text size: “This town is made of code, down to the w” is 3.3 px, should be 13.5  [phone, stop 1]
+
+12 worlds in 9.5 minutes: faults in 3 (scope, taper, town).

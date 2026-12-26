@@ -1,0 +1,79 @@
+version 60e4926067, 2026-12-26 11:04 UTC, 527 s for 12
+
+✗ casino: 3 faults (117 s)
+    text size: “Using C Extensions for Ruby to create a ” is 13.1 px, should be 13.5  [phone, stop 4]
+    text size: “May 2018” is 12.7 px, should be 13.5  [phone, stop 4]
+    text size: “May 2018” is 13.1 px, should be 13.5  [phone, stop 4]
+✓ bricks (124 s)
+✓ clay (159 s)
+✗ below: 2 faults (187 s)
+    overlap: “Sound on” covers part of “Ring the bell”  [low phone, stop 3]
+    contrast: “Ruby API for GR Framework!!” is too faint: 3.0, should be 4.5  [without a script on a phone, screen 3]
+✗ cumulus: 10 faults (137 s)
+    overlap: “Sound on” covers part of “Google Summer of Code 2018: A Preface”  [small phone, stop 4]
+    overlap: “Google Summer of Code 2018: A Preface” and “Sound on” lie on top of each other  [small phone, stop 4]
+    contrast: “Code, games, open source and the occasio” is too faint: 4.1, should be 4.5  [blog, desktop]
+    contrast: “6 February 2020” is too faint: 3.6, should be 4.5  [post, desktop]
+    contrast: “, by Pranav Garg. python, open-source.” is too faint: 3.6, should be 4.5  [post, desktop]
+    contrast: “Code, games, open source and the occasio” is too faint: 4.0, should be 4.5  [blog, phone]
+    contrast: “Code, games, open source and the occasio” is too faint: 3.6, should be 4.5  [blog, phone]
+    contrast: “6 February 2020” is too faint: 3.9, should be 4.5  [post, phone]
+    contrast: “, by Pranav Garg. python, open-source.” is too faint: 3.9, should be 4.5  [post, phone]
+    contrast: “, by Pranav Garg. python, open-source.” is too faint: 3.5, should be 4.5  [post, phone]
+✗ doodles: 20 faults (134 s)
+    contrast: “Plain page” is too faint: 3.8, should be 4.5  [desktop, stop 3]
+    contrast: “All worlds” is too faint: 3.8, should be 4.5  [desktop, stop 3]
+    contrast: “Plain page” is too faint: 1.3, should be 4.5  [desktop, stop 4]
+    contrast: “All worlds” is too faint: 1.3, should be 4.5  [desktop, stop 4]
+    contrast: “Plain page” is too faint: 3.6, should be 4.5  [desktop, stop 5]
+    contrast: “All worlds” is too faint: 2.4, should be 4.5  [desktop, stop 6]
+    contrast: “All worlds” is too faint: 3.9, should be 4.5  [phone, stop 3]
+    contrast: “Plain page” is too faint: 1.4, should be 4.5  [phone, stop 4]
+    overlap: “Eholcybg: n cybggvat yvoenel sbe Ehol” covers part of “BcraFrnepu cyhtva nepuvgrpgher, naq ubg ”  [long lists, desktop, stop 4]
+    overlap: “Eholcybg: n cybggvat yvoenel sbe Ehol” covers part of “Perngvat na NCV qrsvavgvba sbe BcraFrnep”  [long lists, desktop, stop 4]
+    overlap: “BcraFrnepu cyhtva nepuvgrpgher, naq ubg ” and “Perngvat na NCV qrsvavgvba sbe BcraFrnep” lie on top of each other  [long lists, desktop, stop 4]
+    overlap: “BcraFrnepu cyhtva nepuvgrpgher, naq ubg ” and “Eholcybg: n cybggvat yvoenel sbe Ehol” lie on top of each other  [long lists, desktop, stop 4]
+    overlap: “BcraFrnepuPba Abegu Nzrevpn 2025” and “BcraFrnepuPba Rhebcr 2025” lie on top of each other  [long lists, desktop, stop 4]
+    overlap: “BcraFrnepuPba Abegu Nzrevpn 2025” and “EholPbas 2018” lie on top of each other  [long lists, desktop, stop 4]
+    overlap: “Perngvat na NCV qrsvavgvba sbe BcraFrnep” and “Eholcybg: n cybggvat yvoenel sbe Ehol” lie on top of each other  [long lists, desktop, stop 4]
+    overlap: “BcraFrnepuPba Rhebcr 2025” and “EholPbas 2018” lie on top of each other  [long lists, desktop, stop 4]
+    overlap: “Cynva cntr” covers part of “Eholcybg: n cybggvat yvoenel sbe Ehol”  [long lists, phone, stop 4]
+    overlap: “Talks” and “BcraFrnepuPba Abegu Nzrevpn 2025” lie on top of each other  [long lists, phone, stop 4]
+    overlap: “Talks” and “BcraFrnepuPba Rhebcr 2025” lie on top of each other  [long lists, phone, stop 4]
+    overlap: “Talks” and “EholPbas 2018” lie on top of each other  [long lists, phone, stop 4]
+✓ erased (103 s)
+✗ everygame: 8 faults (153 s)
+    overlap: “RubyConf 2018, Los Angeles” and “Late 1980s: a whole world out of the sam” lie on top of each other  [small phone, stop 4]
+    overlap: “Talks” and “Blog” lie on top of each other  [low phone, stop 4]
+    overlap: “Talks” and “Résumé” lie on top of each other  [low phone, stop 4]
+    overlap: “Eholcybg: n cybggvat yvoenel sbe Ehol” and “Late 1980s: a whole world out of the sam” lie on top of each other  [long lists, phone, stop 4]
+    overlap: “EholPbas 2018, Ybf Natryrf” and “Late 1980s: a whole world out of the sam” lie on top of each other  [long lists, phone, stop 4]
+    overlap: “damagedCronJob Studios” covers part of “Play with the bomb”  [without 3D, screen 9]
+    without: without a script, these can't be seen: Play it again  [plain, without a script]
+    without: without a script on a phone, these can't be seen: Play it again  [plain, without a script on a phone]
+✗ ferro: 2 faults (115 s)
+    cut off: “Pranav Garg” is cut off by 222 px  [without a script, screen 1]
+    sideways: the page is 222 px wider than the screen  [without a script, screen 1]
+✗ exploded: 3 faults (143 s)
+    without: without a script, these can't be seen: Turn it over  [plain, without a script]
+    without: without a script on a phone, these can't be seen: Turn it over  [plain, without a script on a phone]
+    without: without 3D, these can't be seen: Turn it over  [plain, without 3D]
+✓ exhibit (192 s)
+✗ fireworks: 15 faults (176 s)
+    overlap: “Plain page” covers part of “Writing”  [phone, stop 1]
+    overlap: “Plain page” covers part of “Your turn”  [phone, stop 1]
+    overlap: “All worlds” covers part of “The finale”  [phone, stop 1]
+    overlap: “The studio” covers part of “The name”  [phone, stop 2]
+    overlap: “The day job” covers part of “The name”  [phone, stop 3]
+    overlap: “The day job” covers part of “The studio”  [phone, stop 3]
+    overlap: “Writing” covers part of “The name”  [phone, stop 4]
+    overlap: “Your turn” covers part of “The name”  [phone, stop 5]
+    overlap: “The finale” covers part of “The name”  [phone, stop 6]
+    overlap: “Cynva cntr” covers part of “Writing”  [long lists, phone, stop 1]
+    overlap: “Cynva cntr” covers part of “Your turn”  [long lists, phone, stop 1]
+    overlap: “Nyy jbeyqf” covers part of “The finale”  [long lists, phone, stop 1]
+    without: without a script, these can't be seen: Your turn  [plain, without a script]
+    without: without a script on a phone, these can't be seen: Your turn  [plain, without a script on a phone]
+    without: without 3D, these can't be seen: Your turn  [plain, without 3D]
+
+12 worlds in 8.6 minutes: faults in 8 (below, casino, cumulus, doodles, everygame, exploded, ferro, fireworks).

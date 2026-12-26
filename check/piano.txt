@@ -1,0 +1,64 @@
+version c727fe259b, 2026-12-26 12:51 UTC, 586 s for 12
+
+✓ marble (128 s)
+✓ murmur (157 s)
+✗ latecolour: 1 fault (161 s)
+    overlap: “AFTERARC” covers part of “Coming soon to iPhone”  [small phone, stop 3]
+✗ outbreak: 1 fault (207 s)
+    contrast: “April 2018” is too faint: 3.6, should be 4.5  [desktop, stop 4]
+✓ petrichor (156 s)
+✓ piano (145 s)
+✓ pinball (155 s)
+✓ planisphere (188 s)
+✗ powder: 25 faults (177 s)
+    text size: “Writing” is 1.0 px, should be 13.5  [desktop, stop 4]
+    overlap: “Sand” covers part of “Wait for SANDWICH”  [phone, stop 2]
+    contrast: “Wait for SANDWICH” is too faint: 2.4, should be 4.5  [phone, stop 2]
+    contrast: “Pranav Garg” is too faint: 2.1, should be 4.5  [blog, phone]
+    contrast: “Oybt” is too faint: 2.5, should be 4.5  [blog, phone]
+    contrast: “Pranav Garg” is too faint: 2.3, should be 4.5  [post, phone]
+    contrast: “Oybt” is too faint: 4.2, should be 4.5  [post, phone]
+    contrast: “Pranav Garg” is too faint: 1.8, should be 4.5  [wrong address, phone]
+    contrast: “Oybt” is too faint: 3.5, should be 4.5  [wrong address, phone]
+    buttons: “Light the fuse”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Take SAND now”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Wait for SANDWICH”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Sand”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Water”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Oil”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Lava”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Acid”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Seeds”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Powder”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Fire”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Frost”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Wind”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Tilt”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [today’s words]
+    buttons: “Take FIRE now”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [other words]
+    buttons: “Wait for FIREFLY”: page.evaluate: TypeError: Cannot read properties of undefined (reading 'wick')  [other words]
+✓ quill (166 s)
+✗ pour: 9 faults (202 s)
+    overlap: “Blog” and “damagedCronJob Studios” lie on top of each other  [without a script, screen 3]
+    overlap: “Résumé” and “damagedCronJob Studios” lie on top of each other  [without a script, screen 3]
+    overlap: “Blog” and “I like to tinker, make games, and work o” lie on top of each other  [without a script on a phone, screen 2]
+    overlap: “Résumé” and “I like to tinker, make games, and work o” lie on top of each other  [without a script on a phone, screen 2]
+    overlap: “damagedCronJob Studios” and “I like to tinker, make games, and work o” lie on top of each other  [without a script on a phone, screen 2]
+    overlap: “Blog” and “May 2018” lie on top of each other  [without a script on a phone, screen 6]
+    overlap: “Résumé” and “May 2018” lie on top of each other  [without a script on a phone, screen 6]
+    contrast: “Blog” is too faint: 3.6, should be 4.5  [without a script, screen 3]
+    contrast: “Résumé” is too faint: 3.6, should be 4.5  [without a script, screen 3]
+✗ rainpane: 12 faults (173 s)
+    contrast: “OpenSearchCon North America 2025” is too faint: 4.2, should be 4.5  [desktop, stop 4]
+    contrast: “OpenSearchCon Europe 2025” is too faint: 4.3, should be 4.5  [desktop, stop 4]
+    contrast: “RubyConf 2018” is too faint: 4.3, should be 4.5  [desktop, stop 4]
+    contrast: “Hold a finger on the glass, and it’s a b” is too faint: 4.3, should be 4.5  [desktop, stop 4]
+    contrast: “OpenSearch plugin architecture, and hot ” is too faint: 4.3, should be 4.5  [phone, stop 4]
+    contrast: “OpenSearch plugin architecture, and hot ” is too faint: 4.2, should be 4.5  [phone, stop 4]
+    contrast: “OpenSearchCon North America 2025” is too faint: 4.3, should be 4.5  [phone, stop 4]
+    contrast: “Creating an API definition for OpenSearc” is too faint: 4.3, should be 4.5  [phone, stop 4]
+    contrast: “Creating an API definition for OpenSearc” is too faint: 4.2, should be 4.5  [phone, stop 4]
+    contrast: “Rubyplot: a plotting library for Ruby” is too faint: 4.3, should be 4.5  [phone, stop 4]
+    contrast: “My studio. I make small mobile games the” is too faint: 2.2, should be 4.5  [without a script on a phone, screen 1]
+    overlap: “Plain page” and “Résumé” lie on top of each other  [without a script on a phone, screen 1]
+
+12 worlds in 9.6 minutes: faults in 5 (latecolour, outbreak, pour, powder, rainpane).

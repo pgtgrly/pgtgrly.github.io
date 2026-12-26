@@ -1,0 +1,20 @@
+version ece9ef7655, 2026-12-26 14:22 UTC, 196 s for 6
+
+A window goes through the worlds now. Leave it in front.
+    1 of 6  abyss  3.7 s *1.5×  56  1  485 ms *9.7×  552 k  110 kB
+    2 of 6  air  2.9 s *1.2×  60  1  150 ms *3.0×  0 k  80 kB
+    3 of 6  allsides  1.8 s  60  1  51 ms  835 k  172 kB
+    4 of 6  anamorph  0.5 s  56  4  383 ms *7.7×  1404 k  385 kB
+    5 of 6  ascii  3.3 s *1.3×  60  1  50 ms  334 k  296 kB
+    6 of 6  asleep  3.3 s *1.3×  43 *1.3×  1  383 ms *7.7×  4646 k *3.1×  148 kB
+
+world     first picture  frames/s  at stop   worst frame     triangles  download
+--------  -------------  --------  -------  ------------  ------------  --------
+abyss       3.7 s *1.5×        56        1  485 ms *9.7×         552 k    110 kB
+anamorph          0.5 s        56        4  383 ms *7.7×        1404 k    385 kB
+asleep      3.3 s *1.3×  43 *1.3×        1  383 ms *7.7×  4646 k *3.1×    148 kB
+air         2.9 s *1.2×        60        1  150 ms *3.0×           0 k     80 kB
+ascii       3.3 s *1.3×        60        1         50 ms         334 k    296 kB
+allsides          1.8 s        60        1         51 ms         835 k    172 kB
+
+* over budget, and how many times: 5 of 6 worlds. The budgets on a desktop: first picture 2.5 s, 55 frames a second, worst frame 50 ms, 1.5 million triangles, 1.5 MB to download.

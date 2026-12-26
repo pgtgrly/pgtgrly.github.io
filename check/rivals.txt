@@ -1,0 +1,39 @@
+version 1860b0e7fd, 2026-12-26 13:04 UTC, 616 s for 12
+
+✓ pointers (107 s)
+✓ popup (126 s)
+✓ latecolour (148 s)
+✓ outbreak (199 s)
+✓ redline (126 s)
+✓ rivals (168 s)
+✓ shadow (138 s)
+✗ ruins: 11 faults (245 s)
+    overlap: “Plain page” covers part of “Blog”  [small phone, stop 1]
+    overlap: “Plain page” covers part of “Résumé”  [small phone, stop 1]
+    overlap: “All worlds” covers part of “damagedCronJob Studios”  [small phone, stop 1]
+    overlap: “Drizzl” covers part of “OpenSearch plugin architecture, and hot ”  [small phone, stop 3]
+    overlap: “AFTERARC” covers part of “Ruby API for GR Framework!!”  [small phone, stop 4]
+    overlap: “Zntarg Zbo” covers part of “A map of the build”  [long lists, desktop, stop 4]
+    overlap: “Fern Radio” covers part of “One more”  [long lists, phone, stop 4]
+    contrast: “Pranav Garg” is too faint: 1.9, should be 3  [without a script, screen 1]
+    contrast: “Pranav Garg” is too faint: 2.4, should be 3  [without a script, screen 1]
+    contrast: “Pranav Garg” is too faint: 1.6, should be 3  [without a script on a phone, screen 1]
+    contrast: “Pranav Garg” is too faint: 2.0, should be 3  [without a script on a phone, screen 1]
+✗ scope: 1 fault (217 s)
+    overlap: “Plain page” covers part of “damagedCronJob Studios”  [small phone, stop 1]
+✗ singularity: 4 faults (165 s)
+    overlap: “Google Summer of Code 2018: Chapter 1: T” covers part of “Blog”  [desktop, stop 1]
+    overlap: “Google Summer of Code 2018: Chapter 1: T” covers part of “Résumé”  [desktop, stop 1]
+    overlap: “Using C Extensions for Ruby to create a ” covers part of “damagedCronJob Studios”  [phone, stop 1]
+    overlap: “Using C Extensions for Ruby to create a ” covers part of “Résumé”  [laptop, stop 1]
+✗ soap: 2 faults (189 s)
+    overlap: “All worlds” covers part of “X”  [desktop, stop 7]
+    overlap: “Nyy jbeyqf” covers part of “K”  [long lists, desktop, stop 7]
+✗ slime: 5 faults (238 s)
+    overlap: “Google Summer of Code 2018: A Preface” covers part of “Blog”  [desktop, stop 1]
+    overlap: “All posts” covers part of “Blog”  [phone, stop 1]
+    overlap: “Google Summer of Code 2018: A Preface” covers part of “Résumé”  [phone, stop 1]
+    overlap: “Google Summer of Code 2018: A Preface” covers part of “damagedCronJob Studios”  [phone, stop 1]
+    overlap: “Four small games and a cron job” covers part of “Oybt”  [long lists, desktop, stop 1]
+
+12 worlds in 10.2 minutes: faults in 5 (ruins, scope, singularity, slime, soap).

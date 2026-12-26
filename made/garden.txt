@@ -1,0 +1,4 @@
+version d0049ef34e, 2026-12-26 09:30 UTC, 4 s for 1
+
+garden: _redesign/garden/assets/site/og.jpg, 256 kB
+Look at it. If the old one was better, git brings it back: git checkout -- <the file>

@@ -1,0 +1,26 @@
+version d0049ef34e, 2026-12-26 09:42 UTC, 42 s for 6
+
+kolam, desktop, now
+kolam, phone, now
+latecolour, desktop, now
+latecolour, phone, now
+library, desktop, now
+library, phone, now
+  latecolour, phone: first picture after 1.8 s, page 7090 px long
+  latecolour, desktop: first picture after 1.8 s, page 6720 px long
+  library, phone: first picture after 4.5 s, page 10550 px long
+  kolam, phone: first picture after 5.7 s, page 11774 px long
+loading, desktop, now
+loading, phone, now
+  library, desktop: first picture after 4.4 s, page 10000 px long
+longcount, desktop, now
+longcount, phone, now
+  kolam, desktop: first picture after 5.7 s, page 11160 px long
+loom, desktop, now
+loom, phone, now
+  loading, phone: first picture after 1.1 s, page 9284 px long
+  longcount, phone: first picture after 2.0 s, page 9706 px long
+  loom, phone: first picture after 1.3 s, page 4351 px long
+  loom, desktop: first picture after 1.3 s, page 4304 px long
+  loading, desktop: first picture after 1.1 s, page 8800 px long
+  longcount, desktop: first picture after 2.1 s, page 9200 px long

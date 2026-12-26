@@ -1,0 +1,39 @@
+version d58f207da1, 2026-12-26 11:50 UTC, 539 s for 12
+
+✓ crontab (119 s)
+✓ doodles (141 s)
+✓ fireworks (168 s)
+✓ everygame (175 s)
+✗ garden: 1 fault (156 s)
+    contrast: “Knock on the stone” is too faint: 4.4, should be 4.5  [desktop, stop 4]
+✗ goldleaf: 1 fault (159 s)
+    contrast: “In the summer of 2018, I had the privile” is too faint: 1.8, should be 4.5  [post, desktop]
+✗ glass: 16 faults (191 s)
+    cut off: “damagedCronJob Studios” is cut off by 548 px  [desktop, stop 3]
+    cut off: “damagedCronJob Studios” is cut off by 619 px  [laptop, stop 3]
+    cut off: “damagedCronJob Studios” is cut off by 620 px  [laptop, stop 9]
+    cut off: “damagedCronJob Studios” is cut off by 646 px  [big, stop 3]
+    cut off: “Day job” is cut off by 290 px  [big, stop 4]
+    cut off: “Writing” is cut off by 277 px  [big, stop 4]
+    cut off: “damagedCronJob Studios” is cut off by 645 px  [big, stop 9]
+    cut off: “Day job” is cut off by 102 px  [small phone, stop 4]
+    cut off: “Day job” is cut off by 107 px  [low phone, stop 4]
+    cut off: “qnzntrqPebaWbo Fghqvbf” is cut off by 559 px  [long lists, desktop, stop 3]
+    contrast: “My studio. I make small mobile games the” is too faint: 2.5, should be 4.5  [desktop, stop 4]
+    overlap: “Links” and “Step back” lie on top of each other  [phone, stop 3]
+    overlap: “Step back” covers part of “Word Game Pop”  [small phone, stop 4]
+    overlap: “Step back” covers part of “Magnet Mob”  [small phone, stop 4]
+    overlap: “Step back” covers part of “AFTERARC”  [small phone, stop 4]
+    overlap: “Step back” covers part of “Drizzl”  [small phone, stop 4]
+✓ greetings (193 s)
+✗ halflight: 3 faults (149 s)
+    overlap: “Previous app” covers part of “Wait for it”  [phone, stop 2]
+    text size: “My studio. I make small mobile games the” is 13.2 px, should be 13.5  [phone, stop 2]
+    text size: “Visit the studio” is 13.3 px, should be 13.5  [phone, stop 2]
+✗ instant: 2 faults (126 s)
+    contrast: “Résumé” is too faint: 4.2, should be 4.5  [phone, stop 4]
+    contrast: “Studio” is too faint: 3.2, should be 4.5  [phone, stop 4]
+✓ insideout (132 s)
+✓ kabuto (158 s)
+
+12 worlds in 8.8 minutes: faults in 5 (garden, glass, goldleaf, halflight, instant).

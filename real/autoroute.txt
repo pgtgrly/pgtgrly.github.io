@@ -1,0 +1,26 @@
+version d0049ef34e, 2026-12-26 09:32 UTC, 39 s for 6
+
+atlas, desktop, now
+atlas, phone, now
+autoroute, desktop, now
+autoroute, phone, now
+backstage, desktop, now
+backstage, phone, now
+  atlas, phone: first picture after 0.4 s, page 3598 px long
+  atlas, desktop: first picture after 0.4 s, page 3812 px long
+banknote, desktop, now
+banknote, phone, now
+  autoroute, phone: first picture after 1.2 s, page 8440 px long
+  backstage, phone: first picture after 1.5 s, page 6246 px long
+  backstage, desktop: first picture after 1.5 s, page 5920 px long
+  autoroute, desktop: first picture after 1.2 s, page 8000 px long
+below, desktop, now
+below, phone, now
+blink, desktop, now
+blink, phone, now
+  banknote, phone: first picture after 1.0 s, page 4220 px long
+  banknote, desktop: first picture after 1.0 s, page 4000 px long
+  below, phone: first picture after 1.5 s, page 11755 px long
+  blink, phone: first picture after 2.8 s, page 6836 px long
+  blink, desktop: first picture after 2.8 s, page 6480 px long
+  below, desktop: first picture after 1.6 s, page 10728 px long

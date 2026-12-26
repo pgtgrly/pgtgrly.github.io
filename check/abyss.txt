@@ -1,0 +1,71 @@
+version a1f5740db5, 2026-12-26 10:25 UTC, 783 s for 12
+
+✓ abyss (91 s)
+✓ anamorph (153 s)
+✓ ascii (81 s)
+✗ bricks: 4 faults (98 s)
+    text size: “Scroll and these bricks become something” is 13.0 px, should be 13.5  [desktop, stop 1]
+    text size: “Set it off, and Botch puts it all back t” is 12.2 px, should be 13.5  [phone, stop 5]
+    overlap: “April 2018” and “All posts” lie on top of each other  [small phone, stop 4]
+    overlap: “EholPbas 2018, Ybf Natryrf” and “Make them jump” lie on top of each other  [long lists, phone, stop 3]
+✓ atlas (132 s)
+✓ carryon (88 s)
+✗ casino: 21 faults (98 s)
+    contrast: “Visit the studio” is too faint: 4.0, should be 4.5  [desktop, stop 2]
+    contrast: “Light the fuse” is too faint: 3.9, should be 4.5  [desktop, stop 2]
+    contrast: “Coming soon to iPhone” is too faint: 4.3, should be 4.5  [desktop, stop 2]
+    contrast: “All worlds” is too faint: 3.6, should be 4.5  [phone, stop 1]
+    contrast: “Visit the studio” is too faint: 4.4, should be 4.5  [phone, stop 2]
+    contrast: “Light the fuse” is too faint: 4.4, should be 4.5  [phone, stop 2]
+    contrast: “I’m a software engineer at AWS, working ” is too faint: 4.2, should be 4.5  [phone, stop 3]
+    contrast: “I’m a software engineer at AWS, working ” is too faint: 2.8, should be 4.5  [phone, stop 3]
+    contrast: “Creating an API definition for OpenSearc” is too faint: 3.7, should be 4.5  [phone, stop 3]
+    contrast: “Creating an API definition for OpenSearc” is too faint: 3.4, should be 4.5  [phone, stop 3]
+    contrast: “OpenSearchCon Europe 2025, Amsterdam” is too faint: 4.2, should be 4.5  [phone, stop 3]
+    contrast: “Throw the dice” is too faint: 3.9, should be 4.5  [phone, stop 5]
+    contrast: “Deal again” is too faint: 4.0, should be 4.5  [phone, stop 5]
+    contrast: “Plain page” is too faint: 4.0, should be 4.5  [phone, stop 5]
+    contrast: “Blog” is too faint: 4.4, should be 4.5  [without a script on a phone, screen 5]
+    contrast: “Résumé” is too faint: 4.4, should be 4.5  [without a script on a phone, screen 5]
+    contrast: “damagedCronJob Studios” is too faint: 4.4, should be 4.5  [without a script on a phone, screen 5]
+    text size: “February 2020” is 12.0 px, should be 13.5  [phone, stop 4]
+    text size: “May 2018” is 12.1 px, should be 13.5  [phone, stop 4]
+    text size: “May 2018” is 12.5 px, should be 13.5  [phone, stop 4]
+    overlap: “Blog” and “I’m a software engineer at AWS, working ” lie on top of each other  [without a script, screen 3]
+✗ caustic: 3 faults (155 s)
+    contrast: “Pranav Garg” is too faint: 1.5, should be 3  [without a script, screen 1]
+    contrast: “ICEBERG” is too faint: 1.3, should be 3  [without a script, screen 2]
+    contrast: “Pranav Garg” is too faint: 1.4, should be 3  [without a script on a phone, screen 1]
+✗ channels: 4 faults (114 s)
+    contrast: “See Word Game Pop” is too faint: 4.3, should be 4.5  [phone, stop 3]
+    overlap: “All worlds” covers part of “Say hello to Botch”  [without a script on a phone, screen 3]
+    overlap: “All worlds” covers part of “Let Fetch bark”  [without a script on a phone, screen 3]
+    overlap: “All worlds” covers part of “Stroke the dog on the television”  [without a script on a phone, screen 3]
+✗ cave: 1 fault (281 s)
+    contrast: “Pranav Garg” is too faint: 2.3, should be 3  [without a script, screen 1]
+✗ cola: 1 fault (104 s)
+    contrast: “Oybt” is too faint: 3.2, should be 4.5  [post, desktop]
+✗ clay: 21 faults (140 s)
+    contrast: “Squash a letter” is too faint: 4.4, should be 4.5  [desktop, stop 1]
+    contrast: “Send Fetch on” is too faint: 4.4, should be 4.5  [desktop, stop 2]
+    contrast: “Pump the lamp” is too faint: 4.4, should be 4.5  [desktop, stop 3]
+    contrast: “Light the fuse” is too faint: 4.3, should be 4.5  [desktop, stop 4]
+    contrast: “Press a key” is too faint: 4.4, should be 4.5  [desktop, stop 6]
+    contrast: “Swap the mouth” is too faint: 4.4, should be 4.5  [desktop, stop 7]
+    contrast: “Pump the lamp” is too faint: 4.3, should be 4.5  [phone, stop 3]
+    contrast: “Light the fuse” is too faint: 4.4, should be 4.5  [phone, stop 4]
+    contrast: “Change the backdrop” is too faint: 4.4, should be 4.5  [phone, stop 5]
+    contrast: “Press a key” is too faint: 4.3, should be 4.5  [phone, stop 6]
+    contrast: “Find me” is too faint: 2.1, should be 3  [phone, stop 7]
+    contrast: “All worlds” is too faint: 4.4, should be 4.5  [phone, stop 7]
+    contrast: “Pranav Garg” is too faint: 4.0, should be 4.5  [blog, phone]
+    contrast: “Pranav Garg” is too faint: 3.8, should be 4.5  [post, phone]
+    contrast: “Oybt” is too faint: 4.2, should be 4.5  [wrong address, phone]
+    text size: “February 2020” is 11.5 px, should be 13.5  [desktop, stop 6]
+    text size: “June 2018” is 11.7 px, should be 13.5  [desktop, stop 6]
+    text size: “May 2018” is 12.2 px, should be 13.5  [desktop, stop 6]
+    text size: “May 2018” is 13.0 px, should be 13.5  [desktop, stop 6]
+    text size: “February 2020” is 12.4 px, should be 13.5  [phone, stop 6]
+    text size: “June 2018” is 13.0 px, should be 13.5  [phone, stop 6]
+
+12 worlds in 12.9 minutes: faults in 7 (bricks, casino, caustic, cave, channels, clay, cola).

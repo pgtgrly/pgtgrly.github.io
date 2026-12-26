@@ -1,0 +1,16 @@
+version ece9ef7655, 2026-12-26 14:19 UTC, 239 s for 5
+
+✓ sunbeam (99 s)
+✗ yarn: 7 faults (131 s)
+    overlap: “Plain page” covers part of “damagedCronJob Studios”  [without a script, screen 1]
+    overlap: “Plain page” and “damagedCronJob Studios” lie on top of each other  [without a script, screen 1]
+    overlap: “All worlds” and “damagedCronJob Studios” lie on top of each other  [without a script, screen 1]
+    overlap: “Plain page” covers part of “Résumé”  [without a script on a phone, screen 1]
+    overlap: “Plain page” and “Résumé” lie on top of each other  [without a script on a phone, screen 1]
+    contrast: “damagedCronJob Studios” is too faint: 2.2, should be 4.5  [without a script, screen 1]
+    contrast: “Résumé” is too faint: 2.2, should be 4.5  [without a script on a phone, screen 1]
+✓ woods (205 s)
+✓ truck (231 s)
+✓ zoom (136 s)
+
+5 worlds in 4.0 minutes: faults in 1 (yarn).

@@ -1,0 +1,26 @@
+version 1e55afdde0, 2026-12-26 09:53 UTC, 54 s for 6
+
+windhorse, desktop, now
+windhorse, phone, now
+wok, desktop, now
+wok, phone, now
+woods, desktop, now
+woods, phone, now
+  woods, phone: first picture after 1.7 s, page 6330 px long
+  windhorse, desktop: first picture after 1.0 s, page 4202 px long
+  windhorse, phone: first picture after 0.4 s, page 4959 px long
+workshop, desktop, now
+workshop, phone, now
+  woods, desktop: first picture after 1.7 s, page 6000 px long
+yarn, desktop, now
+yarn, phone, now
+  wok, phone: first picture after 6.2 s, page 11478 px long
+  wok, desktop: first picture after 6.2 s, page 10880 px long
+zoom, desktop, now
+zoom, phone, now
+  workshop, phone: first picture after 0.4 s, page 4531 px long
+  workshop, desktop: first picture after 0.4 s, page 6600 px long
+  yarn, phone: first picture after 3.5 s, page 6330 px long
+  yarn, desktop: first picture after 3.5 s, page 6000 px long
+  zoom, phone: first picture after 1.4 s, page 8862 px long
+  zoom, desktop: first picture after 1.4 s, page 8400 px long

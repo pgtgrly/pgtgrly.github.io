@@ -1,0 +1,6 @@
+version 60e4926067, 2026-12-26 10:54 UTC, 10 s for 2
+
+dominoes, desktop 5
+dominoes, desktop 6
+casino, phone 4
+casino, desktop 4

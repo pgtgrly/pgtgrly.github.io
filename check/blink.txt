@@ -1,0 +1,53 @@
+version c2d28d958b, 2026-12-26 10:52 UTC, 553 s for 12
+
+✓ blink (104 s)
+✗ casino: 3 faults (111 s)
+    text size: “Using C Extensions for Ruby to create a ” is 13.0 px, should be 13.5  [phone, stop 4]
+    text size: “May 2018” is 12.6 px, should be 13.5  [phone, stop 4]
+    text size: “May 2018” is 13.1 px, should be 13.5  [phone, stop 4]
+✗ bricks: 1 fault (119 s)
+    text size: “Scroll and these bricks become something” is 13.0 px, should be 13.5  [desktop, stop 1]
+✗ below: 11 faults (185 s)
+    text size: “RubyConf 2018, Los Angeles” is 13.3 px, should be 13.5  [desktop, stop 3]
+    contrast: “Google Summer of Code 2018: A Preface” is too faint: 4.2, should be 4.5  [desktop, stop 4]
+    contrast: “July 2017” is too faint: 3.6, should be 4.5  [desktop, stop 4]
+    contrast: “Hello World.” is too faint: 3.9, should be 4.5  [desktop, stop 4]
+    contrast: “My studio. I make small mobile games the” is too faint: 3.8, should be 4.5  [desktop, stop 5]
+    contrast: “My studio. I make small mobile games the” is too faint: 3.9, should be 4.5  [desktop, stop 5]
+    contrast: “Visit the studio” is too faint: 3.5, should be 4.5  [desktop, stop 5]
+    contrast: “Google Summer of Code 2018: A Preface” is too faint: 3.9, should be 4.5  [phone, stop 4]
+    contrast: “April 2018” is too faint: 4.0, should be 4.5  [phone, stop 4]
+    contrast: “Ruby API for GR Framework!!” is too faint: 3.0, should be 4.5  [without a script on a phone, screen 3]
+    overlap: “Sound on” covers part of “Ring the bell”  [low phone, stop 3]
+✓ channels (128 s)
+✗ clay: 1 fault (161 s)
+    contrast: “Find me” is too faint: 2.8, should be 3  [phone, stop 7]
+✓ cola (115 s)
+✓ cave (322 s)
+✓ comic (218 s)
+✓ colony (295 s)
+✗ crontab: 12 faults (238 s)
+    text size: “I like to tinker, make games, and work o” is 13.0 px, should be 13.5  [phone, stop 1]
+    apps: the arrow should lead to Magnet Mob, but the page shows nothing  [today’s words]
+    apps: the arrow should lead to AFTERARC, but the page shows nothing  [today’s words]
+    apps: the arrow should lead to Drizzl, but the page shows nothing  [today’s words]
+    apps: the arrow should lead to Word Game Pop, but the page shows nothing  [today’s words]
+    apps: the arrow should lead to Fern Radio, but the page shows nothing  [other words]
+    apps: the arrow should lead to Newt, but the page shows nothing  [other words]
+    apps: the arrow should lead to Zntarg Zbo, but the page shows nothing  [other words]
+    apps: the arrow should lead to NSGRENEP, but the page shows nothing  [other words]
+    apps: the arrow should lead to Qevmmy, but the page shows nothing  [other words]
+    apps: the arrow should lead to Jbeq Tnzr Cbc, but the page shows nothing  [other words]
+    apps: the arrow should lead to Moss Telephone, but the page shows nothing  [other words]
+✗ culture: 9 faults (122 s)
+    contrast: “I’m a software engineer at AWS, working ” is too faint: 1.3, should be 3  [phone, stop 1]
+    contrast: “Now and then I give a talk about the wor” is too faint: 1.3, should be 4.5  [phone, stop 1]
+    contrast: “OpenSearch plugin architecture, and hot ” is too faint: 1.3, should be 4.5  [phone, stop 1]
+    contrast: “OpenSearchCon North America 2025, San Jo” is too faint: 1.2, should be 4.5  [phone, stop 1]
+    contrast: “Creating an API definition for OpenSearc” is too faint: 1.1, should be 4.5  [phone, stop 1]
+    contrast: “OpenSearchCon Europe 2025, Amsterdam” is too faint: 1.1, should be 4.5  [phone, stop 1]
+    contrast: “Rubyplot: a plotting library for Ruby” is too faint: 1.1, should be 4.5  [phone, stop 1]
+    contrast: “RubyConf 2018, Los Angeles” is too faint: 1.1, should be 4.5  [phone, stop 1]
+    overlap: “Magnet Mob” covers part of “Creating an API definition for OpenSearc”  [small phone, stop 1]
+
+12 worlds in 9.2 minutes: faults in 6 (below, bricks, casino, clay, crontab, culture).

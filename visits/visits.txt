@@ -1,0 +1,19 @@
+version 8a85b78cc5, 2026-12-26 14:30 UTC, 21 s for 1
+
+✓ the front page gives a world
+✓ the address stays that of the front page
+✓ the blog wears the same world
+✓ a turned phone keeps its world
+✓ a world whose 3D was taken away comes back
+✓ twelve reloads give twelve worlds
+✓ and it remembers them
+✓ a link to the blog keeps the world
+✓ and so does the back button
+✓ ?look= gives the world that was asked for
+✓ ?look=another gives another one
+✓ the plain page can be had
+✓ and whoever chose it keeps it
+✓ /worlds/ shows them all
+✓ /worlds/ says how many were seen
+✓ a search engine stays on the front page and reads the words
+✓ without a script the words are there

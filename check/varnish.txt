@@ -1,0 +1,21 @@
+version 27be5f2d85, 2026-12-26 14:08 UTC, 432 s for 7
+
+✗ sunbeam: 1 fault (106 s)
+    error: Cannot read properties of undefined (reading 'forEach')  [keyboard]
+✓ unseen (126 s)
+✓ varnish (260 s)
+✗ truck: 1 fault (297 s)
+    text size: “Coming soon to iPhone” is 13.0 px, should be 13.5  [phone, stop 4]
+✓ windhorse (211 s)
+✓ workshop (130 s)
+✗ woods: 8 faults (301 s)
+    contrast: “Sound on” is too faint: 4.3, should be 4.5  [phone, stop 5]
+    contrast: “Plain page” is too faint: 3.2, should be 4.5  [without a script, screen 1]
+    contrast: “All worlds” is too faint: 3.5, should be 4.5  [without a script, screen 1]
+    contrast: “Plain page” is too faint: 2.9, should be 4.5  [without a script on a phone, screen 1]
+    contrast: “All worlds” is too faint: 3.1, should be 4.5  [without a script on a phone, screen 1]
+    keyboard: nothing shows that “OpenSearch plugin architecture, and hot ” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Creating an API definition for OpenSearc” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Rubyplot: a plotting library for Ruby” has the keyboard  [keyboard]
+
+7 worlds in 7.2 minutes: faults in 3 (sunbeam, truck, woods).
