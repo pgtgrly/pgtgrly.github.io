@@ -2,6 +2,7 @@
 // There is no flat texture anywhere, so there are no seams.
 import { clamp, rng } from '../kit/shape.js';
 import { carve, tube, roundTube } from './net.js';
+import { sides } from './plain.js';
 
 export const NEAR = 6; // neighbours kept for each point
 const { hypot, sqrt, max, min, floor } = Math;
@@ -220,7 +221,8 @@ export function skin(F, quality) {
     S = shade(F, f, cell, M),
     L = links(M),
     seam = F.fine ? sew(F, cell, M, L.deg, S) : null,
-    { roots = null, ...hair } = F.hairs ? comb(F, quality, M, L, S) : {};
+    { roots = null, ...hair } = F.hairs ? comb(F, quality, M, L, S) : {},
+    { I, seen } = sides(M, S, cell, !!F.hairs);
   return {
     N: M.P.length / 3,
     P: M.P,
@@ -232,6 +234,7 @@ export function skin(F, quality) {
     seam,
     roots,
     // what the page needs to draw it
-    parts: { P: M.P, I: M.I, nor: S.nor, ao: S.ao, base: S.base, wts: S.wts, mk: S.mk, ...hair },
+    seen,
+    parts: { P: M.P, I, nor: S.nor, ao: S.ao, base: S.base, wts: S.wts, mk: S.mk, ...hair },
   };
 }

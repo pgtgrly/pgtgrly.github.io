@@ -173,12 +173,16 @@ export function body(d, H, { cast = true } = {}) {
   m.castShadow = cast;
   m.receiveShadow = true;
   m.frustumCulled = false;
+  // the end of the list of sides is a plainer skin, for the shadow
+  g.setDrawRange(0, d.seen);
+  m.onBeforeShadow = () => g.setDrawRange(d.seen, d.I.length - d.seen);
+  m.onAfterShadow = () => g.setDrawRange(0, d.seen);
   G.add(m);
   let f = null;
   if (d.hp) {
     const h = new T.InstancedBufferGeometry(),
       n = d.hp.length / 4,
-      S = 3,
+      S = 2,
       p = [],
       I = [];
     for (let i = 0; i <= S; i++) {

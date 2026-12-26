@@ -68,7 +68,7 @@ function make(m) {
   // the points stay here too: the reaction walks on them
   const move = Object.entries(s.parts).filter(([k]) => k !== 'P');
   postMessage(
-    { t: 'body', ...s.parts },
+    { t: 'body', seen: s.seen, ...s.parts },
     move.map(([, a]) => a.buffer),
   );
 }

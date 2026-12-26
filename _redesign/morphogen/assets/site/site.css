@@ -756,14 +756,14 @@ html:not(.js) .orange::after {
   letter-spacing: -0.055em;
   line-height: 0.92;
 }
-.js .index h1 {
+.js :is(.index, .lost) h1 {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
 }
-.js .index .mast-in {
+.js :is(.index, .lost) .mast-in {
   padding: 1.6rem var(--gutter) 0;
 }
 .prose pre {
