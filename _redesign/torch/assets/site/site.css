@@ -304,7 +304,10 @@ body.front {
     0 0 0.9em rgb(244 209 156);
 }
 .js:not(.day) .top {
-  text-shadow: 0 0 0.5em rgb(20 10 4 / 0.8);
+  text-shadow:
+    0 0 0.2em rgb(20 10 4 / 0.95),
+    0 0 0.5em rgb(20 10 4 / 0.9),
+    0 0 1.1em rgb(20 10 4 / 0.85);
 }
 
 /* ---- no script, or no way to draw the tomb: the same words down one painted wall ---- */

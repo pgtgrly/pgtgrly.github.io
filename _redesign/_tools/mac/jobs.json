@@ -1,25 +1,8 @@
 {
   "visits": {},
   "shots": {
-    "spores": [
-      "phone 1",
-      "phone 2",
-      "desktop 1",
-      "small phone 2"
-    ],
-    "scope": [
-      "small phone 1"
-    ],
-    "ruins": [
-      "small phone 1"
-    ],
-    "taper": [
-      "phone 4",
-      "phone 2",
-      "desktop 4"
-    ],
-    "spray": [
-      "desktop 5"
+    "torch": [
+      "desktop 7"
     ]
   },
   "check": {
