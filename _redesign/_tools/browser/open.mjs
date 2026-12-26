@@ -132,7 +132,7 @@ const calm = async (page, ms = 300) => {
 export async function stops(page, at) {
   let before = -1;
   for (let u = 0; u < 26; u++) {
-    if (u && !(await go(page, u, before))) return u;
+    if (u ? !(await go(page, u, before)) : await calm(page, 500)) return u;
     before = await page.evaluate(() => scrollY);
     if (await at(u)) return u;
   }

@@ -272,7 +272,8 @@ html {
 @media (max-height: 700px) and (max-aspect-ratio: 9/10) {
   .ring {
     width: 3.4rem;
-    height: 3.8rem;
+    height: 3.4rem;
+    margin-top: -2.6rem; /* the Sound button is over its lower half */
   }
 }
 .js .front .aside,

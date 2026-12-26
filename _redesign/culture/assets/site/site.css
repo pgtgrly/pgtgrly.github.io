@@ -292,7 +292,9 @@ html:not(.lit) .hero .bio {
   right: max(2rem, 6vw);
   top: 50%;
   transform: translateY(-50%);
-  transition: opacity 0.3s;
+}
+.lit .slide.met {
+  transition: opacity 0.3s; /* not before it has been shown once: it would fade out over the name when the world begins */
 }
 .lit .night {
   box-shadow: none;

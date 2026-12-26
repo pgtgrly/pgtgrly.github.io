@@ -283,6 +283,7 @@ html:not(.lit) .front .top {
     text-align: left;
   }
   .lit .hand .print {
+    font-size: calc(var(--u, 1) * 25px);
     line-height: 1.22;
   }
   .print h2 {

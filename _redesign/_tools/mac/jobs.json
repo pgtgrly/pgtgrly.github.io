@@ -1,20 +1,24 @@
 {
   "visits": {},
   "shots": {
-    "dominoes": [
-      "desktop 5",
-      "desktop 6"
+    "below": [
+      "low phone 3"
     ],
     "casino": [
-      "phone 4",
-      "desktop 4"
+      "phone 4"
+    ],
+    "culture": [
+      "phone 3"
     ]
   },
   "check": {
     "again": {
       "ascii": "drawings are not words",
       "below": "every stop",
-      "comic": "letters with a line round them"
+      "comic": "letters with a line round them",
+      "crontab": "door",
+      "daemons": "walk",
+      "dominoes": "put away"
     }
   },
   "time": {}

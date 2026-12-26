@@ -316,7 +316,9 @@ await start({
     const slide = Math.abs(u - 2) < 0.36;
     if (slide !== w.slide) {
       w.slide = slide;
-      document.querySelector('.slide')?.classList.toggle('near', slide);
+      const el = document.querySelector('.slide');
+      el?.classList.toggle('near', slide);
+      if (slide) el?.classList.add('met');
     }
   },
 }).catch((e) => {

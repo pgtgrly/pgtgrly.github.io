@@ -129,6 +129,7 @@ function lines(passing) {
         px,
         colour,
         shows,
+        sliver: Math.min(q.bottom, box[3]) - Math.max(q.top, box[1]) < q.height * 0.6, // the edge of the screen runs through it
         large: px >= 24 || (px >= 18.5 && +s.fontWeight >= 700),
         // drawn in some other way than in one colour, or the scene has the same words in paint right under them
         painted:
@@ -186,6 +187,7 @@ function buried(passing) {
   for (const e of document.querySelectorAll('a[href], button')) {
     const r = e.getClientRects()[0];
     if (!r || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    if (getComputedStyle(e).pointerEvents === 'none') continue; // put away: a press goes through it anyway
     for (const along of [0.25, 0.5, 0.75]) {
       const top = document
         .elementFromPoint(r.left + r.width * along, r.top + r.height / 2)
@@ -248,7 +250,7 @@ const HIDE =
 
 // The lines that are too faint. `desk` is an empty page to work the pictures out in.
 async function faint(page, desk, all) {
-  const list = all.filter((t) => t.shows > 0.9 && t.colour[3] > 100 && !t.painted);
+  const list = all.filter((t) => t.shows > 0.9 && t.colour[3] > 100 && !t.painted && !t.sliver);
   if (!list.length) return [];
   const picture = async () => (await page.screenshot({ scale: 'css', timeout: 60000 })).toString('base64');
   const shown = await picture();

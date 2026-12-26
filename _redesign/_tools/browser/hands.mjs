@@ -124,7 +124,15 @@ export async function apps(page, fault) {
   const inSight = async () => (await page.evaluate(shownApps)).length > 0;
   if (!(await inSight())) {
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); // stops() goes down from the top
-    await stops(page, inSight);
+    await stops(page, async (u) => {
+      if (await inSight()) return true;
+      // a door may still have to open, a board to be painted, or somebody to walk there
+      for (let i = 0; i < 4; i++) {
+        await page.evaluate((u) => window.photograph?.(u, 12), u).catch(() => {});
+        await page.waitForTimeout(700);
+        if (await inSight()) return true;
+      }
+    });
   }
   for (let i = 1; i <= names.length; i++) {
     const next = names[i % names.length];

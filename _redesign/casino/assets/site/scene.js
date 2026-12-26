@@ -477,7 +477,7 @@ const plan = {
             ? {
                 x: CW / 2 - 0.16,
                 z: -CH / 2 + 0.3,
-                w: 3.3,
+                w: 3.8,
                 h: g.step / g.size - 0.16,
                 turn: PI / 2,
                 m: () => w.hand?.m[i],
