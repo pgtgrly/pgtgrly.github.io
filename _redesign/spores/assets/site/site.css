@@ -20,7 +20,7 @@
   background:
     radial-gradient(90vw 26vh at 24% 74vh, rgba(63, 190, 125, 0.55), transparent 70%),
     radial-gradient(110vw 30vh at 88% 60vh, rgba(1, 34, 24, 0.6), transparent 70%),
-    linear-gradient(#21345a, #6d8d99 43vh, #43b07c 43vh, #0b5a3c 62vh, #053323 100vh) fixed var(--bg);
+    linear-gradient(#21345a, #5f7f8d 43vh, #2f9767 43vh, #0b5a3c 62vh, #053323 100vh) fixed var(--bg);
   touch-action: pan-y;
 }
 .world {
@@ -69,10 +69,20 @@
   text-underline-offset: 0.16em;
 }
 .top {
+  position: relative;
   display: flex;
   justify-content: space-between;
   gap: 1rem;
   padding-top: 1.35rem;
+}
+/* clouds go by behind the menu */
+.lit .hail::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7.5rem;
+  background: linear-gradient(rgba(8, 26, 50, 0.6) 35%, transparent);
+  pointer-events: none;
 }
 .front .top a {
   color: #fff6e2;
@@ -169,6 +179,9 @@
   justify-content: center;
   text-align: center;
   line-height: 1.22;
+}
+.talks .pin i {
+  font-style: normal;
 }
 .lit .talks .pin a {
   font-weight: 700;
@@ -370,6 +383,17 @@ html:not(.lit) .air {
   .lit .job {
     top: 5svh;
     right: var(--gutter);
+    text-shadow:
+      0 0 0.3em rgba(255, 238, 206, 0.9),
+      0 0 0.9em rgba(255, 238, 206, 0.8);
+  }
+  /* a lantern is small here: only which event it was */
+  .lit .talks .pin span {
+    font-size: 1.08em;
+    line-height: 1.12;
+  }
+  .lit .talks .pin i {
+    display: none;
   }
   .tools {
     gap: 0.5rem;
@@ -383,6 +407,9 @@ html:not(.lit) .air {
     position: fixed;
     left: var(--gutter);
     bottom: 5.4rem;
+    padding: 0.35rem 0.8rem;
+    background: rgba(20, 48, 42, 0.86);
+    border-radius: 0 1rem 1rem 1rem;
   }
   .set .bio .hint {
     visibility: hidden;
@@ -402,7 +429,7 @@ html:not(.lit) .front {
   background:
     radial-gradient(90vw 26vh at 24% 74vh, rgba(63, 190, 125, 0.55), transparent 70%),
     radial-gradient(110vw 30vh at 88% 60vh, rgba(1, 34, 24, 0.6), transparent 70%),
-    linear-gradient(#21345a, #6d8d99 43vh, #43b07c 43vh, #0b5a3c 62vh, #053323 100vh, #053323);
+    linear-gradient(#21345a, #5f7f8d 43vh, #2f9767 43vh, #0b5a3c 62vh, #053323 100vh, #053323);
 }
 html:not(.lit) .stop {
   min-height: 0;
@@ -495,7 +522,7 @@ html:not(.lit) .pin span {
   --exits-top: 13px;
   --exits-side: 479px;
   --exits-ink: rgb(255, 246, 226);
-  --exits-chip: linear-gradient(rgb(30 52 70 / 0.62), rgb(30 52 70 / 0.62)) center / 100% 1.6rem no-repeat;
+  --exits-chip: linear-gradient(rgb(30 52 70 / 0.8), rgb(30 52 70 / 0.8)) center / 100% 1.6rem no-repeat;
   --exits-pad: 0.5rem;
   --exits-gap: 0.3rem;
 }

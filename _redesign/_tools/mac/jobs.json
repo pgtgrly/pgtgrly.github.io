@@ -1,16 +1,17 @@
 {
   "visits": {},
   "shots": {
-    "latecolour": [
-      "phone 3"
+    "spores": [
+      "phone 1",
+      "phone 2",
+      "desktop 1",
+      "small phone 2"
     ],
-    "outbreak": [
-      "desktop 4",
-      "phone 4"
+    "scope": [
+      "small phone 1"
     ],
-    "piano": [
-      "small phone 3",
-      "small phone 5"
+    "ruins": [
+      "small phone 1"
     ]
   },
   "check": {
