@@ -386,6 +386,7 @@
   .js .top {
     left: 5vw;
     top: 0.3rem;
+    gap: 1.1rem;
   }
   .js .dash {
     left: 5vw;
@@ -492,16 +493,18 @@
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 29px;
-    --exits-side: 179px;
+    --exits-top: 8px; /* on the menu's own line: the letters start right below */
+    --exits-side: 4.4vw;
+    --exits-gap: 0.75rem;
     --exits-ink: rgb(243, 246, 246);
     --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
   }
 }
 @media (max-width: 23.4rem) {
   :root {
-    --exits-top: 29px;
-    --exits-side: 147px;
+    --exits-top: 9px;
+    --exits-size: 0.78rem;
+    --exits-gap: 0.6rem;
   }
 }
 @media (min-width: 660px) and (max-width: 724px) {
