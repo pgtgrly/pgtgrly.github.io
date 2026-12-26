@@ -506,7 +506,7 @@ html:not(.lit) .pin span {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 35px;
+    --exits-top: 45px;
     --exits-side: 18px;
   }
 }
