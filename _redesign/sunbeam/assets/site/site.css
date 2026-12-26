@@ -25,6 +25,10 @@
 body {
   font-weight: 500;
 }
+/* words grow with a big window, as the picture does */
+:root:has(.front) {
+  font-size: clamp(100%, 62% + 0.42vw, 135%);
+}
 .front {
   overflow-x: clip;
   background: var(--bg);
@@ -192,6 +196,7 @@ h1 {
   max-width: 34rem;
 }
 .talks {
+  --globe: clamp(7.5rem, min(15vw, 21svh), 18rem); /* how big a world is */
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: 2.5rem 2rem;
@@ -208,9 +213,9 @@ h1 {
 }
 .talks .spot {
   display: block;
-  width: 176px;
-  height: 176px;
-  margin: 4.4rem auto 2.4rem;
+  width: var(--globe);
+  height: var(--globe);
+  margin: calc(var(--globe) * 0.4) auto calc(var(--globe) * 0.22);
 }
 .talks a {
   font-size: 1.12rem;
@@ -380,28 +385,28 @@ html:not(.lit) :is([data-bang], [data-throw]) {
     padding-top: 3.2rem;
   }
   .space .words {
+    max-width: 64vw;
     margin-left: 25vw;
   }
   .words h2 {
     font-size: 1.45rem;
   }
   .talks {
+    --globe: clamp(5.25rem, 17vw, 9rem);
     display: block;
     margin-top: 1.4rem;
   }
   .talks li,
   .talks li:nth-child(3n + 2) {
     display: grid;
-    grid-template-columns: 6.4rem minmax(0, 1fr);
+    grid-template-columns: calc(var(--globe) * 1.2 + 0.6rem) minmax(0, 1fr);
     align-items: center;
-    gap: 1.3rem;
+    gap: 1rem;
     max-width: 34rem;
     padding: 3rem 0 0;
     text-align: left;
   }
   .talks .spot {
-    width: 84px;
-    height: 84px;
     margin: 0 0 0 0.6rem;
   }
   .talks a {
@@ -451,6 +456,19 @@ html:not(.lit) :is([data-bang], [data-throw]) {
   }
   html:not(.js) .top {
     position: static;
+  }
+}
+
+/* a phone on its side: there is no room for two things to say */
+@media (max-height: 30rem) and (min-aspect-ratio: 5/6) {
+  .sun .words {
+    width: auto;
+    max-width: 24rem;
+    bottom: 1rem;
+    padding: 0.8rem 1.1rem;
+  }
+  .sun .aside {
+    display: none;
   }
 }
 

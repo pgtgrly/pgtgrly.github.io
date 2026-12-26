@@ -31,7 +31,7 @@ export class Sun {
       high = text.h + THICK;
     this.n = s.phone ? Math.min((s.W * 0.86) / wide, (s.H * 0.3) / high) : Math.min((s.W * 0.7) / wide, (s.H * 0.5) / high);
     this.x = s.W / 2;
-    this.y = s.H * (s.phone ? 0.33 : 0.44);
+    this.y = s.H * (s.phone ? 0.33 : s.H < 480 ? 0.41 : 0.44);
     this.letters = text.letters.map((l) => ({ ...l, x: l.x * this.n, y: l.y * this.n, strokes: l.strokes.map((k) => k.map(([x, y]) => [x * this.n, y * this.n])) }));
     this.paths = new Path2D();
     for (const l of this.letters)
@@ -205,7 +205,7 @@ export class Sun {
 
   // Botch has been here before. He brought a chair
   waiting(c, s) {
-    const size = s.phone ? s.W * 0.27 : Math.min(s.H * 0.255, s.W * 0.165),
+    const size = s.phone ? Math.min(s.W * 0.27, s.H * 0.145) : Math.min(s.H * 0.255, s.W * 0.165),
       x = s.phone ? s.W * 0.8 : s.W * 0.89,
       y = s.phone ? s.H * 0.665 : s.H * 0.885;
     c.save();
