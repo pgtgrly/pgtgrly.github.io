@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """The pages that belong to no world: the front page, the plain page, /worlds/, /about/, the blog, the sitemap, llms.txt.
 Can a search engine read them, and do all their links lead somewhere?"""
 import collections
@@ -6,7 +7,7 @@ import json
 import os
 import re
 
-from . import read, repo
+from . import notice, read, repo
 
 OWN = ("index.html", "plain/index.html", "worlds/index.html", "about/index.html", "blog/index.html", "404.html")
 CREDIT_TO_FRONT = ("index.html", "plain/index.html")  # the plain page is the front page in other clothes
@@ -97,6 +98,15 @@ def lists(site, home, seen):
         yield "llms.txt does not say whose site this is"
 
 
+def whose(site, seen):
+    """The files that belong to no world say whose they are as well, and so do the pages made from them."""
+    worlds = tuple(f"_redesign/{n}/" for n in repo.worlds())
+    yield from notice.faults((path, text) for path, text in notice.everything() if not path.startswith(worlds))
+    for path in seen:
+        if notice.MARK not in repo.read(f"{site}/{path}"):
+            yield f"/{path} is without the line that says whose it is"
+
+
 def faults(site):
     """Everything that is wrong with the shared pages: a list of (check, where, what)."""
     out, home, titles = [], address(), collections.defaultdict(list)
@@ -112,4 +122,5 @@ def faults(site):
         found = [*head(path, page, home), *data(page), *([] if old_post else links(site, page))]
         out += [("shared pages", "", f"{at} {what}") for what in found]
     out += [("shared pages", "", f"{' and '.join(where)} have the same title") for title, where in titles.items() if title and len(where) > 1 and "/plain/" not in where]
+    out += [("licence", "", what) for what in whose(site, seen)]
     return out + [("shared pages", "", what) for what in lists(site, home, seen)]

@@ -1,3 +1,4 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # Redesigns for pranavgarg.in
 
 111 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. None of it is live: Jekyll skips folders that start with an underscore, so nothing in here is built or published until you put it in place.
@@ -22,6 +23,7 @@ Everything is one command, and none of it needs an assistant. From the top of th
 | know if it got faster | `time --compare` |
 | make one lighter | `shrink` to see what can go, `shrink mill --do` to do it |
 | rest a world, or bring it back | `rest mill`, `wake mill` |
+| say on new files that they're yours and may not be copied | `notice` |
 | get my disk space back | `tidy` |
 | put the site in place | `put`, then look at `git status` and commit |
 
@@ -29,7 +31,7 @@ Everything is one command, and none of it needs an assistant. From the top of th
 
 What it needs: Python 3, Ruby and Bundler for all of it. For anything that opens a browser, also [Node](https://nodejs.org) and, once, `cd _redesign/_tools && npm install && npx playwright install chromium`. For cutting typefaces, `pip3 install fonttools brotli`. When something is missing, the command says so and how to get it.
 
-- **It works on a copy** in your temporary folder: at most five trial builds, about 60 MB each for the whole site. `worlds tidy` clears them. Only `new`, `font`, `picture`, `shrink --do`, `rest`, `wake` and `put` change the repo, and none of them commits.
+- **It works on a copy** in your temporary folder: at most five trial builds, about 60 MB each for the whole site. `worlds tidy` clears them. Only `new`, `font`, `picture`, `shrink --do`, `rest`, `wake`, `notice` and `put` change the repo, and none of them commits.
 - **`check` finds faults**, and ends with an error if there are any. A slow world is not a fault: `time` marks it, and says how far over budget it is. The budgets are in `_tools/budgets.json`.
 - **`time` needs a real screen and a graphics card.** Leave its window in front. The numbers are kept in `_tools/times.json`, so commit that file to compare later.
 - **Scripts and styles are made smaller by themselves** when the site is put together: comments and spare spaces go. Line numbers stay, so an error that Analytics reports points at the right line of your file.
@@ -156,6 +158,15 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 - **Botch and Fetch:** `_kit/assets/site/kit/mascot.js` has them in the round, with joints and poses. A world passes its own material, or its own pieces, and every pose still works. `mascot-flat.js` draws them flat, and `mascot-sdf.js` is for worlds drawn in a shader.
 - **Typefaces:** every world has its own. Many of the big letters were drawn for one world only. The text faces are free ones, kept in the world's folder with their licence, so nothing is fetched from anybody else.
 - **The layout of the code:** run `npm install` once in `_redesign/`, then `npm run check` or `npm run format`.
+
+## Whose it is
+
+All rights reserved: nobody may copy, reproduce or reuse any of this without your written permission. `LICENCE.txt`, at the top of the repo, says it in full, and lists what belongs to other people: three.js, most typefaces, the old theme, the star figures.
+
+- **Every file of yours says so at the top**, and so does every page, script and style that a visitor gets. Pictures, typefaces, JSON, and what search engines and AI tools read, like `robots.txt`, go without. `worlds notice --list` names them.
+- **New files:** `worlds new` puts the line there. For files you add later, or after merging a branch that was made without it, run `worlds notice`. Running it again changes nothing. `worlds check` says when a file is without.
+- **To change the wording,** edit `WORDS` in `_tools/lib/notice.py` and run `worlds notice` again.
+- **Something from somebody else:** put its licence beside it, and add it to `WITHOUT` in the same file, so that it doesn't get your line.
 
 ## The worlds
 

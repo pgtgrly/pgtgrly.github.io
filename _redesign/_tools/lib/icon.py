@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Makes the icon for phones from the one for browser tabs, and shows both kinds of tab on one sheet.
 
     worlds icon mill      make icon.png from icon.svg again
@@ -17,7 +18,7 @@ import struct
 import xml.etree.ElementTree as ET
 import zlib
 
-from . import browser, build, repo, table
+from . import browser, build, notice, repo, table
 
 SIDE = 180
 MARK = b"tEXt"  # the kind of block in a PNG that holds a line of text. Ours says what the picture was made from
@@ -32,8 +33,8 @@ def path(name, kind):
 
 
 def print_of(name):
-    """A short fingerprint of what icon.png is made from: the drawing, and the colour behind it."""
-    return hashlib.sha1((repo.read(path(name, "svg")) + repo.look(name).get("theme_color", "")).encode()).hexdigest()[:12]
+    """A short fingerprint of what icon.png is made from: the drawing, and the colour behind it. Not the line about whose it is."""
+    return hashlib.sha1((notice.without(repo.read(path(name, "svg"))) + repo.look(name).get("theme_color", "")).encode()).hexdigest()[:12]
 
 
 # ---- the PNG: what it says about itself

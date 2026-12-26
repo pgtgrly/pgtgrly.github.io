@@ -1,3 +1,4 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # Making a world
 
 A world is the whole site in one look: the same words, somewhere else. These are the rules all of them keep. To have one made for you, tell any assistant: "Read `_redesign/MAKING.md`, run `_redesign/_tools/worlds new <name>`, and turn it into <your idea>."
@@ -38,6 +39,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 ## The code
 
+- Every file starts with the line that says it is Pranav's and may not be copied. `worlds notice` puts it there.
 - One file, one job, and a line at the top that says which. Functions you can see whole on a screen. Numbers that matter have a name, at the top.
 - No leftovers. If nothing loads a file, `worlds shrink` finds it.
 - What every world needs is in `_base/`, what 3D worlds need is in `_kit/`. Change those only for all of them.
@@ -49,5 +51,5 @@ A world is the whole site in one look: the same words, somewhere else. These are
 3. Make the first picture and the studio's stop before anything else. If those two don't make you want to see the rest, change the idea.
 4. Look at every stop yourself, on a computer and on a phone. A check can say that text is readable. It can't say that a picture is good.
 5. `worlds picture mill`, then describe that picture in `og_alt`. Draw PG your world's way in `icon.svg`, then `worlds icon mill`.
-6. `worlds check mill`, then `worlds time mill`.
+6. `worlds notice mill`, `worlds check mill`, then `worlds time mill`.
 7. Commit the folder. `worlds put` puts it into the site.

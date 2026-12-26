@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Faults that can be found by reading: no browser needed. Each check gives back plain sentences."""
 import html
 import json
@@ -5,7 +6,7 @@ import os
 import re
 import struct
 
-from . import graph, icon, leftovers, repo
+from . import graph, icon, leftovers, notice, repo
 
 FILES_ALLOWED = (".js", ".mjs", ".css", ".html", ".yml", ".txt", ".svg", ".json")
 PICTURES_ALLOWED = ("assets/site/og.jpg", "assets/site/icon.png")
@@ -128,6 +129,14 @@ def icons(name, _):
     return icon.faults(name)
 
 
+def whose(name, site):
+    """Every file says that it is Pranav's and may not be copied, here and on the site."""
+    mine, made = f"_redesign/{name}", f"looks/{name}"
+    bad = notice.faults((f"{mine}/{f}", notice.text_of(f"{repo.SRC}/{name}/{f}")) for f in repo.files(f"{repo.SRC}/{name}"))
+    on_site = [f for f in repo.files(f"{site}/{made}") if f.endswith((".html", ".js", ".mjs", ".css", ".svg")) and notice.MARK not in repo.read(f"{site}/{made}/{f}")]
+    return bad + [f"on the site, {made}/{f} is without the line that says whose it is" for f in on_site]
+
+
 # ---- the finished page
 def page_of(name, site):
     return repo.read(f"{site}/looks/{name}/index.html")
@@ -197,7 +206,7 @@ def no_address(name, site):
     return bad
 
 
-CHECKS = {"look.yml": about, "files": own_files, "share picture": picture, "icon": icons, "dashes": dashes, "notes to self": notes, "Pranav's words": voices, "letters": letters, "links": links, "telemetry": telemetry, "search data": data, "head": head, "email": no_address}
+CHECKS = {"look.yml": about, "files": own_files, "share picture": picture, "icon": icons, "dashes": dashes, "notes to self": notes, "licence": whose, "Pranav's words": voices, "letters": letters, "links": links, "telemetry": telemetry, "search data": data, "head": head, "email": no_address}
 
 
 def world(name, site, changed_site, find):

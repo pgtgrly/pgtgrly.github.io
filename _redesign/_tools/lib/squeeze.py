@@ -1,10 +1,14 @@
-"""Make scripts and styles smaller on their way into the site: comments and spare spaces go, nothing else changes.
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+"""Make scripts and styles smaller on their way into the site: comments and spare spaces go, nothing else changes. Only the
+line that says whose it is stays at the top: see notice.py.
 
 Names stay and every line keeps its number, so when Analytics reports "scene.js:120" that is line 120 of the file you
 edit. A file this cannot read to its end is left as it is.
 """
 import os
 import re
+
+from . import notice
 
 STRING = r"""'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*\""""
 TOKEN = re.compile(rf"""//[^\n]*|/\*.*?\*/|{STRING}|`|\s+|[\w$]+|.""", re.S)
@@ -128,7 +132,7 @@ def file(path):
     if text.startswith("---\n"):  # Jekyll fills this one in first
         return None
     try:
-        return css(text) if kind == ".css" else js(text)
+        return notice.stamp(path, css(text) if kind == ".css" else js(text), same_lines=True)
     except (ValueError, IndexError) as why:
         print(f"left as it is: {path}: {why}")
         return None
