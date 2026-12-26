@@ -66,7 +66,7 @@ const ways = {
       return !!e && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none';
     });
     if (left && took < 45000) tell('the name that waits for the scene is still there');
-    console.log(`  first picture after ${(took / 1000).toFixed(1)} s, page ${long} px long`);
+    console.log(`  ${page.world}: first picture after ${(took / 1000).toFixed(1)} s, page ${long} px long`);
     return all;
   },
 };
@@ -109,8 +109,9 @@ if (job.how === 'shots') {
   process.exit();
 }
 
-const both = (use) => Promise.all(['desktop', 'phone'].map(use)); // at the same time: it's pictures, not speed
-for (const name of job.names)
+// Several at the same time: it's pictures, not speed. Two versions of a world are drawn alone, so that nothing else tells them apart.
+const both = (use) => Promise.all(['desktop', 'phone'].map(use));
+async function world(name) {
   await both(async (size) => {
     const rows = [];
     for (const { says, url } of job.sites) {
@@ -126,6 +127,7 @@ for (const name of job.names)
         (kind, what) => tell(`${kind}: ${what}`),
         (page) => {
           page.size = size;
+          page.world = `${name}, ${size}`;
           return ways[job.how](page, tell);
         },
       ).catch((e) => (tell(e.message.split('\n')[0]), []));
@@ -135,4 +137,10 @@ for (const name of job.names)
       console.log(`✗ ${name}: ${e.message.split('\n')[0]}`),
     );
   });
+}
+const left = [...job.names];
+const worker = async () => {
+  for (let name; (name = left.shift()); ) await world(name);
+};
+await Promise.all(Array.from({ length: job.how === 'real' ? 3 : 1 }, worker));
 await b.close();

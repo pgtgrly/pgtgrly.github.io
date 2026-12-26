@@ -29,7 +29,7 @@ HOURS = 48  # then it stops by itself
 LOOK_AGAIN = 60  # seconds between two looks for a new version
 AT_A_TIME = 6  # worlds in one job, so that results come in all the while
 QUIET = 180  # seconds without keyboard or mouse before the speed test may take the screen
-KINDS = ("made", "shots", "compare", "check", "visits", "real", "time")
+KINDS = ("made", "shots", "compare", "visits", "real", "check", "time")
 
 TOP = os.path.abspath(sys.argv[1])
 UNTIL = float(sys.argv[2]) if sys.argv[2:] else time.time() + HOURS * 3600
@@ -220,7 +220,7 @@ def next_job(todo):
     kinds = [k for k in KINDS if any(t[0] == k for t in todo) and (k != "time" or idle() > QUIET)]
     if not kinds:
         return None, []
-    return kinds[0], [t for t in todo if t[0] == kinds[0]][: 1 if kinds[0] in ("visits",) else AT_A_TIME]
+    return kinds[0], [t for t in todo if t[0] == kinds[0]][: 2 * AT_A_TIME if kinds[0] == "check" else AT_A_TIME]
 
 
 def idle():
