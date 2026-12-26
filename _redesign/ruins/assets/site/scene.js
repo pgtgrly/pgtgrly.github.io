@@ -719,7 +719,7 @@ const look = { yaw: 0, to: 0, on: false };
   let t = 0;
   addEventListener('resize', () => {
     clearTimeout(t);
-    if (innerWidth && innerHeight && kind() !== was) t = setTimeout(() => location.reload(), 500);
+    if (innerWidth && innerHeight && kind() !== was) t = setTimeout(() => startOver(), 500);
   });
 } // the stones are cut for the shape of the window, so turning a phone round cuts them again
 {

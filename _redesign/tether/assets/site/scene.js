@@ -372,7 +372,6 @@ canvas.addEventListener('webglcontextlost', (e) => {
   root.classList.remove('lit');
   running = false;
 });
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 if (query.has('look'))
   window.tether = {

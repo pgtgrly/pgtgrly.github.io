@@ -23,7 +23,7 @@ function fit() {
   it.W = canvas.clientWidth;
   it.H = canvas.clientHeight;
   if (!it.W || !it.H) return;
-  if (!band && innerWidth < innerHeight * 0.95 !== tall) return void location.reload();
+  if (!band && innerWidth < innerHeight * 0.95 !== tall) return void startOver();
   look.size(it.W, it.H, Math.min(devicePixelRatio, phone ? 2 : 1.75));
   cam.aspect = it.W / it.H;
   cam.updateProjectionMatrix();

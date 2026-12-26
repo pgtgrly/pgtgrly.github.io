@@ -333,7 +333,6 @@ function begin() {
     e.preventDefault();
     root.classList.remove('lit');
   });
-  canvas.addEventListener('webglcontextrestored', () => location.reload());
   if (!band) hands.listen();
   apps.on(() => {
     sound.play('join');

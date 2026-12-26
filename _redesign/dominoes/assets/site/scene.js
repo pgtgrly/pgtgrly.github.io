@@ -410,7 +410,6 @@ canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   lost = true;
 });
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 const run = (n) => {
   for (let i = 0; i < n; i++) tick(1 / 30);

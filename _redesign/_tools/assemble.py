@@ -86,9 +86,10 @@ for f in ('_layouts/post.html', 'blog/index.html', '404.html'):
     put(f, s.replace('{% include inner-top.html %}', '<script>putLook(0)</script>').replace('{% include inner-end.html %}', '<script>putLook(1)</script>'))
 for f in ('front.html', 'about-data.html'): put('_includes/' + f, read(f'{LIVE}/{f}'))
 for f in ('plain', 'worlds', 'about'): put(f + '/index.html', read(f'{LIVE}/{f}.html')) # pages of their own, always in the plain look
-had = read(f'{OUT}/llms.txt') if os.path.exists(f'{OUT}/llms.txt') else '' # what the site already told AI tools about the apps stays, below the new part
+had = read(f'{OUT}/llms.txt') if os.path.exists(f'{OUT}/llms.txt') else ''
+mine = '\n## Magnet Mob' # what the site already told AI tools about the apps, from this heading on, stays below the new part, also the next time
 for f in ('index.html', 'robots.txt', 'llms.txt', 'llms-full.txt'): put(f, read(f'{LIVE}/{f}'))
-if '\n## ' in had: put('llms.txt', read(f'{LIVE}/llms.txt').rstrip('\n') + '\n\n## ' + had.split('\n## ', 1)[1].replace('\n## Optional', '\n## More apps'))
+if mine in had: put('llms.txt', read(f'{LIVE}/llms.txt').rstrip('\n') + '\n' + mine + had.split(mine, 1)[1].replace('\n## Optional', '\n## More apps'))
 put('looks/plain.css', read(f'{LIVE}/plain.css')); shutil.copy(f'{B}/assets/site/base.css', f'{OUT}/looks/base.css')
 for f in ('icon.svg', 'icon.png', 'favicon.png', 'favicon.ico'):
     if os.path.lexists(f'{OUT}/{f}'): os.remove(f'{OUT}/{f}') # with --link the old one is a link into the repo: never write through it
@@ -155,7 +156,10 @@ for n in names:
     if 'og.jpg' in own: small(f'{A}/og.jpg', f'{OUT}/looks/{n}/small.jpg')
     listed.append(n)
 # which of them visitors get: looks.yml, where a # in front of a line means that the world rests (see `worlds rest`)
-LOOKS = f'{OUT}/content/looks.yml'; said = read(LOOKS) if os.path.exists(LOOKS) else ''; lines = ''.join(f'- {n}\n' for n in listed); new = [n for n in listed if not re.search(rf'(?m)^(#\s*)?-\s*{n}\s*$', said)]
+LOOKS = f'{OUT}/content/looks.yml'; said = read(LOOKS) if os.path.exists(LOOKS) else ''
+kept = ''.join(l for l in said.splitlines(True) if not (m := re.fullmatch(r'(?:#\s*)?-\s*([\w-]+)\s*', l)) or m[1] in listed) # a world whose folder is gone is off the list too
+if kept != said and not sys.argv[2:]: put('content/looks.yml', kept)
+said = kept; lines = ''.join(f'- {n}\n' for n in listed); new = [n for n in listed if not re.search(rf'(?m)^(#\s*)?-\s*{n}\s*$', said)]
 if sys.argv[2:]: put('content/looks.yml', lines) # a few asked for by name: only those
 elif not said: put('content/looks.yml', '# The worlds that visitors can get, one to a line. A # in front of a line rests that world.\n' + lines)
 elif new and not AGAIN: put('content/looks.yml', said + ''.join(f'- {n}\n' for n in new))

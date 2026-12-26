@@ -16,7 +16,6 @@ export const soft = /swiftshader|llvmpipe|software|basic render/i.test(
 );
 export const phone = Math.min(innerWidth, innerHeight) < 560;
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 if (soft && !still && state.pin == null) look.scale = 0.5;
 look.samples = soft && !still && state.pin == null ? 2 : 4;
 export const tight = !band && innerWidth < innerHeight * 0.95;

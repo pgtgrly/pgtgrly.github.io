@@ -132,7 +132,6 @@ ROUTES.forEach((r) => (r.go = lane(r.keys)));
 /* ---------- the world ---------- */
 const look = new Look(canvas, { still });
 canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
-canvas.addEventListener('webglcontextrestored', () => location.reload()); // everything painted on the card is gone, so start again
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(30, 1, 0.06, 700),
   herd = new Herd(scene, phone ? { hero: 2, close: 8 } : {}),

@@ -26,7 +26,6 @@ open(canvas);
 if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float'))
   throw new Error('no fine sheets');
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 export function shape() {
   W = innerWidth;
   H = innerHeight;

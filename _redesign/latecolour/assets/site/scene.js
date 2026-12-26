@@ -31,7 +31,6 @@ const live = !still && !pinned,
     words: { tiles: LETTERS, name: words.name },
   });
 cv.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-cv.addEventListener('webglcontextrestored', () => location.reload());
 const stops = $$('.stop'),
   LAST = stops.length - 1,
   box = [0, 0, 0, 0],

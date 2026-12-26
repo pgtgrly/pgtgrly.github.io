@@ -634,7 +634,7 @@ addEventListener('pagehide', () => w.play.remember());
   let t = 0;
   addEventListener('resize', () => {
     clearTimeout(t);
-    if (innerWidth && innerHeight && shape() !== kind) t = setTimeout(() => location.reload(), 500);
+    if (innerWidth && innerHeight && shape() !== kind) t = setTimeout(() => startOver(), 500);
   });
 }
 // reaching a link by keyboard moves you to where it is

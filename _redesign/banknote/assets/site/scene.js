@@ -37,7 +37,6 @@ const NAMES = ['front', 'studio', 'light', 'dark', 'small', 'last'];
 const [STUDIO, LAMP, UV, SMALL] = [1, 2, 3, 4];
 
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 root.classList.toggle('still', still);
 
 /* ---- how big everything is ---- */

@@ -376,7 +376,8 @@ function start() {
   document.fonts?.ready.then(again);
   addEventListener('scroll', () => (dirty = !flat || dirty), { passive: true });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
-  canvas.addEventListener('webglcontextrestored', () => {
+  canvas.addEventListener('webglcontextrestored', (e) => {
+    e.preventDefault(); // no need to start the page over
     world.renew(canvas);
     build();
   });

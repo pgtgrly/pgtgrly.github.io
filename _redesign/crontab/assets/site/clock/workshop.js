@@ -13,7 +13,6 @@ export const soft = /swiftshader|llvmpipe|software|basic render/i.test(
 );
 if (soft && !still && !pinned) look.scale = 0.42;
 look.samples = soft && !still ? 0 : phone ? 2 : 4;
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 // what the brass has to reflect: a window, a door ajar, lamps
 export const day = { value: 1 };
 export const warm = { value: 0 };

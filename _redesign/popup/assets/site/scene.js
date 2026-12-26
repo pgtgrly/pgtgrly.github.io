@@ -149,7 +149,7 @@ const begin = () => {
   if (!band) setTimeout(() => rest(1), still ? 50 : 1900);
 };
 addEventListener('resize', () => {
-  if (!band && innerWidth < innerHeight * 0.95 !== tight) return location.reload();
+  if (!band && innerWidth < innerHeight * 0.95 !== tight) return startOver();
   fit();
   if (state.W) snug(change);
   state.version++;

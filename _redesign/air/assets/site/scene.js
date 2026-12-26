@@ -17,7 +17,6 @@ const root = document.documentElement,
 const canvas = $('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('deep', 'lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 root.classList.toggle('slim', root.clientWidth < innerHeight * 0.95);
 root.classList.add('deep');
 const air = new Air(),

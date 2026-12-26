@@ -271,5 +271,4 @@ canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   root.classList.remove('lit', 'js');
 });
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 go();

@@ -192,7 +192,6 @@ canvas?.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   fail('lost');
 });
-canvas?.addEventListener('webglcontextrestored', () => location.reload());
 const go = () => {
   if (!innerWidth || !innerHeight) return addEventListener('resize', go, { once: true });
   begin().catch(fail);

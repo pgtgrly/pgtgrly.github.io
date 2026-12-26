@@ -71,7 +71,8 @@ class World {
     this.hands = new Hands(view, this);
     this.build();
     canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
-    canvas.addEventListener('webglcontextrestored', () => {
+    canvas.addEventListener('webglcontextrestored', (e) => {
+      e.preventDefault(); // no need to start the page over
       this.glass.start();
       this.wide = 0;
       this.build();

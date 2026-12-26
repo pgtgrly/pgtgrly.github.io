@@ -328,7 +328,7 @@ addEventListener('resize', () => {
     h = canvas.clientHeight || innerHeight;
   if (!w || !h || (w === vw && Math.abs(h - vh) < 2)) return;
   clearTimeout(S.rz);
-  S.rz = setTimeout(() => (band == null || w !== vw ? location.reload() : 0), 350);
+  S.rz = setTimeout(() => (band == null || w !== vw ? startOver() : 0), 350);
 });
 root.classList.add('deep');
 layout();

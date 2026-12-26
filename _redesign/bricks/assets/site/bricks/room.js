@@ -16,7 +16,6 @@ const gl = look.r.getContext(),
 if (soft && !still && pin == null) look.scale = 0.42;
 look.samples = soft && !still ? 0 : phone ? 2 : 4;
 canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 /* the room: a tall window on the left, a painted wall a long way behind, a wooden table */
 {

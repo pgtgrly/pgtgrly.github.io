@@ -20,7 +20,6 @@ export const look = new Look(canvas, { still }),
   ),
   quick = soft && !still && pinned.at == null;
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 if (quick) look.scale = 0.55;
 look.samples = quick ? 2 : 4;
 export const tall = !band && innerWidth < innerHeight * 0.92,

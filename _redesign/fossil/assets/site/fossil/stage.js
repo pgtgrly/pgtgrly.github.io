@@ -32,7 +32,6 @@ export const soft = /swiftshader|llvmpipe|software|basic render/i.test(
   gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '',
 );
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 /* ---- the layers, from the top down ---- */
 export const lin = (h) => {
   const c = new T.Color(h);

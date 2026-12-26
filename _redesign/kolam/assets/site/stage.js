@@ -30,7 +30,6 @@ look.lens = {
 };
 look.sky({});
 canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 const gl = look.r.getContext();
 const card = gl.getExtension('WEBGL_debug_renderer_info');
 export const slowCard = /swiftshader|llvmpipe|software|basic render/i.test(

@@ -40,7 +40,6 @@ canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   root.classList.remove('lit', 'drawn');
 });
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 // where the mist is thin enough to show the lamps, at each stop: [across, down, half width, half height], on a wide pane and on a tall one
 const THIN = [

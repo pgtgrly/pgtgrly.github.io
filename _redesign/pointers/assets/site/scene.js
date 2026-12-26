@@ -20,7 +20,6 @@ const root = document.documentElement,
 const canvas = $('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('deep', 'lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 root.classList.add('deep');
 root.classList.toggle('calm', still);
 const shore = new Shore(),

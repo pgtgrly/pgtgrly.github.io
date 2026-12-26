@@ -61,7 +61,6 @@ Object.assign(look.lens, {
 });
 look.r.setClearColor(0x000000, 1);
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 const sound = new Sound(plan),
   play = (what, o) => sound.play(what, o);

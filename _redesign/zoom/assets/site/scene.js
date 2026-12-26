@@ -339,5 +339,4 @@ canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   fail('lost');
 });
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 setTimeout(start, 0);

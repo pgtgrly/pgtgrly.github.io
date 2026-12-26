@@ -113,7 +113,6 @@ canvas.addEventListener('webglcontextlost', (e) => {
   cancelAnimationFrame(asked);
   root.classList.remove('lit');
 });
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 /* start */
 G.ready();

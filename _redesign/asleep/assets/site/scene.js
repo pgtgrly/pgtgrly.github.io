@@ -40,7 +40,6 @@ const root = document.documentElement,
 const canvas = $('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('deep', 'lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 root.classList.add('deep');
 root.classList.toggle('calm', still);
 const phone = Math.min(innerWidth, innerHeight) < 560,
@@ -820,7 +819,8 @@ function props(P) {
     place.crew.forEach((who, i) => {
       const w = t * 0.18 - i * 0.7,
         step = scared ? i : t * (1.9 - i * 0.4) + i,
-        px = (slim ? 24.4 : 25.9) + i * (slim ? 1.0 : 1.35) + (scared ? 0.7 : (slim ? 0.3 : 0.5) * Math.sin(w)),
+        px =
+          (slim ? 24.4 : 25.9) + i * (slim ? 1.0 : 1.35) + (scared ? 0.7 : (slim ? 0.3 : 0.5) * Math.sin(w)),
         pz = (slim ? 3.4 : 3.2) - i * 0.15,
         py = topAt(px, pz) + 0.36 + breathAt(px, 11) + 0.06 * Math.abs(Math.sin(step));
       I(

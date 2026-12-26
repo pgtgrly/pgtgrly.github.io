@@ -240,7 +240,7 @@ addEventListener('resize', () => {
   clearTimeout(later);
   later = setTimeout(() => {
     const now = innerWidth / innerHeight < NARROW;
-    if (now !== slim && world) return location.reload(); // the other picture has other clouds
+    if (now !== slim && world) return startOver(); // the other picture has other clouds
     slim = now;
     shown = null;
     painting();
@@ -258,7 +258,6 @@ canvas.addEventListener('webglcontextlost', (e) => {
   shown = null;
   painting();
 });
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 root.classList.toggle('bare', query.has('bare'));
 if (apps.app) sights.show?.show(apps.app);

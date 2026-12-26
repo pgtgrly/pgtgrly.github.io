@@ -38,7 +38,6 @@ export const soft =
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '',
   ) && !q.has('fine');
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 export const val = (v) => ({ value: v });
 export const rip = Array.from({ length: RIPS }, () => new T.Vector4(0, 0, 9, 0));
 export const blank = new T.DataTexture(new Uint8Array(4), 1, 1);

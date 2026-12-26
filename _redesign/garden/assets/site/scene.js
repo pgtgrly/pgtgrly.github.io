@@ -45,7 +45,6 @@ class Garden {
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.receiveShadow = true;
     w.scene.add(this.ground);
-    canvas.addEventListener('webglcontextrestored', () => location.reload());
   }
 
   /* what the first picture needs, and then the rest a piece at a time */

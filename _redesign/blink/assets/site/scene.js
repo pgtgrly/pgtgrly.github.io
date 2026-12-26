@@ -22,7 +22,6 @@ const look = new Look(canvas, { still }),
   R = look.r,
   D = 4.7;
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 const gl = R.getContext(),
   card = gl.getExtension('WEBGL_debug_renderer_info'),
   soft = /swiftshader|llvmpipe|software|basic render/i.test(

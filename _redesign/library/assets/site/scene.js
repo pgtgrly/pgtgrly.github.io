@@ -309,7 +309,7 @@ addEventListener('resize', () => {
   clearTimeout(size.t);
   if (state.tall !== narrow && pin == null)
     size.t = setTimeout(() => {
-      if (root.clientWidth / innerHeight < 0.82 !== narrow) location.reload();
+      if (root.clientWidth / innerHeight < 0.82 !== narrow) startOver();
     }, 600);
 });
 new ResizeObserver(() => {

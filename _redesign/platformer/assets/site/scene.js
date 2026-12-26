@@ -101,7 +101,7 @@ else if (still) stills();
 else live();
 
 addEventListener('resize', () => {
-  if (!band && innerWidth < innerHeight * 0.92 !== tall) return location.reload();
+  if (!band && innerWidth < innerHeight * 0.92 !== tall) return startOver();
   fit();
   if (still || pinned.at != null) later();
   else if (W) tick(0.001);

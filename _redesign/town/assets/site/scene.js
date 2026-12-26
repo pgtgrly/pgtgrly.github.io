@@ -48,7 +48,6 @@ const look = new Look(canvas, { still }),
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 if (soft && !still && !pinned) look.scale = 0.42;
 look.samples = soft && !still ? 0 : 4;
 look.sky({});

@@ -17,7 +17,6 @@ export const NN = band ? 9000 : phone ? 12000 : soft && live ? 13000 : 18000;
 export const tube = new Tube(canvas, { still: still || state.pin != null, soft: soft && live, phone, N: NN });
 export const { u } = tube;
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 export const sheets = [...document.querySelectorAll('.glass')];
 export const N = band ? 1 : FIGS.length;
 const titles = [...document.querySelectorAll('[data-wave]')].map((a) => a.textContent);

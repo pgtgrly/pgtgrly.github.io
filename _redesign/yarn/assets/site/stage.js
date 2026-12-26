@@ -29,7 +29,6 @@ export const look = new Look(cv, { still }),
   );
 if (soft && !still && !pinned) look.scale = 0.5;
 look.samples = soft && !still && !pinned ? 0 : phone ? 2 : 4;
-cv.addEventListener('webglcontextrestored', () => location.reload());
 cv.addEventListener('webglcontextlost', () => root.classList.remove('lit', 'drawn'));
 export const snd = sounds(),
   r = rng(4),

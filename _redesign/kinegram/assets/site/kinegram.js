@@ -29,7 +29,6 @@ async function begin() {
   const { Scene } = await import('./scene.js'),
     scene = new Scene();
   canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
-  canvas.addEventListener('webglcontextrestored', () => location.reload());
   await scene.open();
   if (pin != null) (await import('./photograph.js')).pose(scene);
 }

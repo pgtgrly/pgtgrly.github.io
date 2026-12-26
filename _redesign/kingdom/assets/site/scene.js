@@ -62,7 +62,6 @@ soft = /swiftshader|llvmpipe|software|basic render/i.test(
 );
 if (soft && !still && pin == null) scale = 0.5;
 canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 const scene = new T.Scene(),
   talks = $('[data-ship]').map((l) => l.textContent),
   land = build(narrow, canvas.dataset.lost != null, talks.length ? talks : ['', '', '']);

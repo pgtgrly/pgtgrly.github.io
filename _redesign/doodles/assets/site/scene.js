@@ -19,7 +19,6 @@ const root = document.documentElement,
 const canvas = $('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('deep', 'lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 root.classList.add('deep');
 const stops = $$('.stop'),
   N = stops.length,

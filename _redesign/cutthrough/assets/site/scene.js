@@ -16,7 +16,6 @@ const { clamp, mix, smooth } = S,
 const canvas = $('.view');
 open(canvas, { antialias: true, stencil: true });
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('deep', 'lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 root.classList.add('deep');
 const paper = new Paper(),
   stops = $$('.stop'),
@@ -468,7 +467,10 @@ function draw() {
     const s = Math.min(h * 0.25, W * 0.2),
       room = W - (x + w), // to the right of the door
       cx = Math.min(x + w + s * 0.4, W - s * 0.5);
-    if (room > s * 2.1) add(5, S.put(C.botch({ t, arm: door.k }), x + w + s * 1.5, foot + 2, s, 0, -1, s), 'poppies', { deep: 0.8 });
+    if (room > s * 2.1)
+      add(5, S.put(C.botch({ t, arm: door.k }), x + w + s * 1.5, foot + 2, s, 0, -1, s), 'poppies', {
+        deep: 0.8,
+      });
     add(5, S.put(C.sitting({ t }), cx, foot + 2, s, 0, -1, s), 'poppies', { deep: 0.8 });
     if (!frames.poppies) {
       frames.poppies = hang({ ...b, cy: foot + y - s * 0.74 }, 5, s * 0.88);

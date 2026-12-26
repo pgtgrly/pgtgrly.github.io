@@ -576,7 +576,6 @@ cv.addEventListener('webglcontextlost', (e) => {
   dead = true;
   root.classList.remove('lit');
 });
-cv.addEventListener('webglcontextrestored', () => location.reload());
 let rt,
   held = null;
 addEventListener('resize', () => {

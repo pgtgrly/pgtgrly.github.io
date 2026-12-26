@@ -32,7 +32,6 @@ export const fixed = still || state.pin != null,
 show.drip = soft && !fixed ? 0.22 : phone ? 0.6 : 1;
 if (!band) show.crew(new Raft(show, sky));
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-canvas.addEventListener('webglcontextrestored', () => location.reload());
 export const words = [...document.querySelectorAll('.words')],
   N = band ? 1 : words.length,
   fuse = document.querySelector('.fuse'),

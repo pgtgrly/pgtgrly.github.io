@@ -44,7 +44,6 @@ const start = () => {
     if (still && r) again(true);
   });
   canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-  canvas.addEventListener('webglcontextrestored', () => location.reload());
   document.fonts?.ready.then(() => {
     for (const c of document.querySelectorAll('.copy')) c.style.setProperty('--h', c.offsetHeight + 'px');
     state.tops = acts.map((a) => a.getBoundingClientRect().top + scrollY);

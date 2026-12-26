@@ -110,7 +110,6 @@ export async function start(plan) {
     cam = new T.PerspectiveCamera(30, 1, plan.near || 0.06, plan.far || 900);
   look.lens = { ...look.lens, ...plan.lens };
   canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
-  canvas.addEventListener('webglcontextrestored', () => location.reload()); // everything painted on the card is gone, so start again
   const gl = look.r.getContext(),
     card = gl.getExtension('WEBGL_debug_renderer_info'),
     soft = /swiftshader|llvmpipe|software|basic render/i.test(

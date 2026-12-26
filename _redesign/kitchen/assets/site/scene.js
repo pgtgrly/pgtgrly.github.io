@@ -420,17 +420,6 @@ canvas.addEventListener('webglcontextlost', (e) => {
   dead = true;
   root.classList.remove('js', 'lit');
 });
-canvas.addEventListener('webglcontextrestored', () => {
-  const k = 'kitchen-again',
-    t = Date.now();
-  try {
-    if (t - (sessionStorage.getItem(k) || 0) < 60000) return;
-    sessionStorage.setItem(k, t);
-  } catch {
-    return;
-  }
-  location.reload();
-});
 function draw() {
   if (dead) return;
   gl.disable(gl.BLEND);

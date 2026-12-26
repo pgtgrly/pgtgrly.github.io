@@ -166,7 +166,7 @@ const fit = () => {
     measure();
     if (state.word) lay();
   } else lay();
-  if (old && !band && innerWidth < innerHeight * 0.95 !== tall) location.reload();
+  if (old && !band && innerWidth < innerHeight * 0.95 !== tall) startOver();
 };
 export const ease = (f) => smooth(0.05, 0.95, f),
   edgeAt = (v) => {
