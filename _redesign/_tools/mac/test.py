@@ -152,8 +152,14 @@ def tools():
         must(run(["npx", "--no-install", "playwright", "install", "chromium"], cwd=TOOLS, limit=1800), "The browser could not be fetched.")
         open(there, "w").close()
     say("Building the site with every world.")
-    code = "import sys; sys.path.insert(0, '_redesign/_tools')\nfrom lib import build, repo\nfor k in ('now', 'many', 'few', 'none'): build.site(repo.worlds(), k)"
+    whole("now", "many", "few", "none")
+
+
+def whole(*kinds):
+    """Has the site with every world in it built, in these kinds. Takes a second when nothing has changed."""
+    code = f"import sys; sys.path.insert(0, '_redesign/_tools')\nfrom lib import build, repo\nfor k in {kinds}: build.site(repo.worlds(), k)"
     must(run([sys.executable, "-c", code], limit=1800), "The site could not be built.")
+    return f"{TOP}/tmp/pgtgrly-worlds/now/site"
 
 
 # ---- what there is to do
@@ -176,7 +182,8 @@ def jobs():
         if kind == "visits":
             of = {"visits": shared + tree("_tools/mac")}
         elif kind == "made":
-            of = {n: tree(n) for n in known([*asked[kind].get("icon", []), *asked[kind].get("picture", [])])}
+            again = str(asked[kind].get("again", ""))
+            of = {n: tree(n) + again for n in known([*asked[kind].get("icon", []), *asked[kind].get("picture", [])])}
         elif kind == "compare":
             of = {n: tree(n) + asked[kind][n] for n in known(asked[kind])}
         else:
@@ -220,7 +227,9 @@ def serve(folder):
 
 def do(kind, names, asked):
     """Runs one job and gives back its report. Pictures and files go into the results by themselves."""
-    site = f"{TOP}/tmp/pgtgrly-worlds/now/site"
+    if kind == "made":
+        return make(names, asked[kind])
+    site = whole("now", "many", "few", "none") if kind == "check" else whole("now")
     if kind == "check":
         return worlds("check", *names, "--at-once", str(max(2, min(4, (os.cpu_count() or 4) // 3))))[1]
     if kind == "time":
@@ -238,17 +247,26 @@ def do(kind, names, asked):
             before = older(asked["compare"][n], n)
             report += script("sheets.mjs", {"how": "held", "names": [n], "out": out, "sites": [{"says": "before", "url": serve(before).url}, {"says": "now", "url": serve(site).url}]})[1]
         return report
+    raise ValueError(kind)
+
+
+def make(names, asked):
+    """Icons and pictures. The files go into the results, and the repo stays as it was, to the minute."""
     report = ""
     for n in names:
         for what, file in (("icon", "icon.png"), ("picture", "og.jpg")):
-            if n in asked["made"].get(what, []):
+            if n in asked.get(what, []):
+                mine = f"{SRC}/{n}/assets/site/{file}"
+                was = os.stat(mine).st_mtime_ns if os.path.exists(mine) else None
                 ok, said = worlds(what, n)
                 report += said
                 if not ok:
                     continue
                 os.makedirs(f"{RESULTS}/made/{n}", exist_ok=True)
-                shutil.copy(f"{SRC}/{n}/assets/site/{file}", f"{RESULTS}/made/{n}/{file}")
-    git("checkout", "-q", "--", "_redesign")
+                shutil.copy(mine, f"{RESULTS}/made/{n}/{file}")
+                git("checkout", "-q", "--", mine)
+                if was and os.path.exists(mine):
+                    os.utime(mine, ns=(was, was))
     return report
 
 
