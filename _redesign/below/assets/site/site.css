@@ -397,7 +397,7 @@ html:not(.js) .sign {
   --lines: #3a2024;
   position: relative;
   padding: 1.2rem 1.4rem 1.3rem;
-  background: radial-gradient(120% 100% at 50% 0, #fbeccb, #e2b981 78%, #c08c58);
+  background: radial-gradient(120% 100% at 50% 0, #fbeccb, #edcb97 78%, #dcb27c);
   border: 3px solid #1d0f14;
   border-radius: 1rem 0.8rem 1.1rem 0.7rem;
   box-shadow:

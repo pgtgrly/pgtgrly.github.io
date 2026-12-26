@@ -126,7 +126,11 @@ function lines(passing) {
         shows,
         large: px >= 24 || (px >= 18.5 && +s.fontWeight >= 700),
         // drawn in some other way than in one colour, or the scene has the same words in paint right under them
-        painted: blends || s.webkitBackgroundClip === 'text' || !!e.closest('[data-painted]'),
+        painted:
+          blends ||
+          s.webkitBackgroundClip === 'text' ||
+          parseFloat(s.webkitTextStrokeWidth) > 1 || // letters with a line round them
+          !!e.closest('[data-painted]'),
       });
     }
   }

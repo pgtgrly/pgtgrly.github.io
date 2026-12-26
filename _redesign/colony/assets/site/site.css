@@ -283,7 +283,7 @@ html {
   }
 }
 @media (max-width: 48rem) {
-  .tight li:nth-child(n + 4) {
+  .js .tight li:nth-child(n + 4) {
     display: none;
   }
 }

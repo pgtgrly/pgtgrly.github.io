@@ -86,7 +86,8 @@ function pose() {
   root.classList.add('lit');
   words();
   run(+(q.get('warm') || 30));
-  window.photograph = (v, n = 20) => {
+  window.photograph = (to, n = 20) => {
+    const v = Math.min(to, document.querySelectorAll('.job').length - 1);
     Object.assign(it, { pin: v, seen: -9 });
     if (!band) stand(v);
     run(n);

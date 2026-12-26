@@ -159,7 +159,9 @@ async function go(page, u, before) {
   }, u);
   if (there && moved instanceof Error) throw moved;
   if (there) await calm(page, 700);
-  return there && (await page.evaluate(() => scrollY)) > before;
+  if (!there || (await page.evaluate(() => scrollY)) > before) return there;
+  // or it has its words in a frame that stays where it is, and the scroll says nothing
+  return moved === true && (await page.evaluate(() => document.documentElement.scrollHeight > innerHeight * 1.5));
 }
 
 // Goes down an ordinary page, one screen at a time.

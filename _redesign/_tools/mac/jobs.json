@@ -1,9 +1,24 @@
 {
   "visits": {},
+  "shots": {
+    "culture": [
+      "low phone 1",
+      "phone 1"
+    ],
+    "casino": [
+      "phone 3",
+      "desktop 2"
+    ],
+    "bricks": [
+      "small phone 4",
+      "phone 5"
+    ]
+  },
   "check": {
     "again": {
       "ascii": "drawings are not words",
-      "below": "apps first"
+      "below": "every stop",
+      "comic": "letters with a line round them"
     }
   },
   "time": {}
