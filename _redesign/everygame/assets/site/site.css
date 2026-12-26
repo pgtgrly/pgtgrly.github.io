@@ -282,6 +282,9 @@ body {
 .js .dots .sheet {
   --wide: 72rem;
 }
+.js .dots .bio {
+  background: #000b; /* the ball may pass behind it */
+}
 .js .bio {
   position: absolute;
   top: var(--under, 11rem);

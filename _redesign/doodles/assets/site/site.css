@@ -358,6 +358,17 @@ html,
   width: 68vw;
   font-size: clamp(0.98rem, 4vw, 1.5rem);
 }
+/* two talks in one bubble: the second one briefly */
+.slim .bubble span + a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 0.4em;
+}
+.slim .bubble span + a + span {
+  display: none;
+}
 .slim.deep .say0 {
   left: 1.4rem;
   top: 7vh;
