@@ -143,6 +143,7 @@ function intoTheLeaf(c, s, k, { space, leaf }) {
 /* ---- 2: out again, down to where it is kept, and in at the window ---- */
 const INSIDE = [PANE[0] + HEAD[0] * PANE_W, PANE[1] + HEAD[1] * PANE_W];
 const BOWL = [PANE[0] + 0.24 * PANE_W, PANE[1] + 0.17 * PANE_W];
+const atHome = (s) => [s.phone ? 350 : 170, -110, 1.05 * Math.max(s.H / 900, 0.7)]; // the house, from outside
 const headZoom = (s) => (reach(s) * 1.03) / (HEAD_R * 0.74 * PANE_W);
 function throughHead(c, s, view, mind, n = 1) {
   land(c, s, view, n, s.time);
@@ -167,7 +168,7 @@ function throughHead(c, s, view, mind, n = 1) {
 function toTheWindow(c, s, k, { leaf, mind }) {
   const lens = (reach(s) * 1.03) / LENS,
     low = [...POTATO, (s.phone ? 1.7 : 2.5) * Math.max(s.H / 900, 0.8)],
-    home = [170, -110, 1.05 * Math.max(s.H / 900, 0.7)];
+    home = atHome(s);
   if (k < 0.24) {
     if (k > 0.19) land(c, s, [...LEAFLET, NEAR], 0, s.time);
     over(c, 1 - part(0.19, 0.24, k), () => throughLens(c, s, grow(lens, 0.9, part(0, 0.24, k)), leaf));
@@ -214,7 +215,7 @@ function digger(c, s, [x, y], z) {
 
 /* ---- 3: and out ---- */
 function outOfEverything(c, s, k, { mind, edge }) {
-  const home = [170, -110, 1.05 * Math.max(s.H / 900, 0.7)];
+  const home = atHome(s);
   if (k < 0.3) return throughHead(c, s, fly([...INSIDE, headZoom(s)], home, part(0, 0.28, k)), mind);
   if (k < 0.52) {
     // up through the clouds, and the Earth is a ball again
@@ -233,7 +234,7 @@ function outOfEverything(c, s, k, { mind, edge }) {
   }
   if (k >= 0.74) {
     const f = part(0.74, 1, k);
-    edge.draw(c, s, { zoom: grow(NEAREST, 1, ease(f) * 0.6 + f * 0.4), rise: 1 - ease(part(0.35, 0.95, f)), threads: part(0, 0.3, f) });
+    edge.draw(c, s, { zoom: grow(NEAREST, 1, ease(f) * 0.6 + f * 0.4), rise: s.phone ? edge.below / (s.H * 0.9) : 1 - ease(part(0.35, 0.95, f)), threads: part(0, 0.3, f) });
   }
   if (k > 0.33 && k < 0.93) chase(c, s, 1 - step(0.85, 0.93, k), true, -1);
 }

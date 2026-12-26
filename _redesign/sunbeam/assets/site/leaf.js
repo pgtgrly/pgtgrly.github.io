@@ -49,7 +49,7 @@ export class Leaf {
     this.was = was ? this.sugar : null;
     this.app = app;
     this.sugar = sugars(app);
-    this.shape = new Path2D(app.mark || 'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z');
+    this.shape = new Path2D(app?.mark || 'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z');
     this.built = 0;
   }
   bang() {
@@ -69,7 +69,7 @@ export class Leaf {
       at = (x, y) => [left + x * z, f.y + y * z];
     this.z = z;
     this.place = s.phone
-      ? { board: at(300, 238), r: 140 * z, walk: f.y + 438 * z, belt: f.y + 578 * z, stacks: [[42, 5, 92], [556, 6, 104]], wheel: at(488, 300), wr: 46 * z, sleeper: at(104, 438), sz: 0.62, botch: at(512, 690), bh: 205 * z, dog: at(78, 580), dh: 112 * z, bomb: at(196, 550), crates: at(332, 578), wide: 218 * z, lamp: at(150, 120) }
+      ? { board: at(300, 238), r: 140 * z, walk: f.y + 438 * z, belt: f.y + 578 * z, stacks: [[42, 5, 92], [556, 6, 104]], wheel: at(488, 300), wr: 46 * z, sleeper: at(104, 438), sz: 0.62, botch: at(512, 690), bh: 205 * z, dog: at(66, 580), dh: 104 * z, bomb: at(170, 552), crates: at(338, 578), wide: 200 * z, lamp: at(150, 120) }
       : { board: at(430, 326), r: 172 * z, walk: f.y + 590 * z, belt: f.y + 742 * z, stacks: [[150, 7, 130], [770, 4, 110], [890, 8, 140]], wheel: at(790, 262), wr: 66 * z, sleeper: at(120, 590), sz: 0.86, botch: at(790, 876), bh: 285 * z, dog: at(90, 744), dh: 165 * z, bomb: at(236, 700), crates: at(456, 742), wide: 350 * z, lamp: at(236, 150) };
     this.at = at;
     this.roof = (x) => f.y + (s.phone ? 40 : 62) * z + Math.sin(x * 0.006 + 1) * 14 * z;

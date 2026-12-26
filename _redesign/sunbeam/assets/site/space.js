@@ -203,7 +203,8 @@ export class Space {
   // on the way here or away, the Sun, the Earth or all of it can be somewhere else
   draw(c, s, { sun = this.sun, home = this.home, earth: near = 1, gone = 0 } = {}) {
     night(c, s, gone * s.W);
-    pinwheel(c, s.W * 0.83, s.H * 0.13, 62 * s.e, 1, s.time);
+    if (s.phone) pinwheel(c, s.W * 0.93, s.H * 0.035, 30 * s.e, 1, s.time);
+    else pinwheel(c, s.W * 0.83, s.H * 0.13, 62 * s.e, 1, s.time);
     if (!s.phone) pinwheel(c, s.W * 0.42, s.H * 0.94, 40 * s.e, 2, s.time, ['#7fd4ff', '#5f8bff', '#eafcff']);
     this.rocks(c, s);
     const [sx, sy, sr] = sun;

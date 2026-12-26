@@ -4,7 +4,7 @@
 //
 // A place is a stop on the page: { size(s), tick(s, dt), draw(c, s), tap(x, y) }. Before it is asked for anything it is
 // told where its words are (`words`) and where they leave room (`free`), where the page wants something drawn (`spots`), and how far the page has
-// carried it up (`lift`). A way is a function (c, s, k, places) that draws what is between two of them, k from 0 to 1.
+// carried it up (`lift`) or has still to go (`below`). A way is a function (c, s, k, places) that draws what is between two of them, k from 0 to 1.
 //
 //   s.u        0 at the first place, 1 at the second, and in between on the way
 //   s.W, s.H   the size of the window; s.phone is true for a narrow or upright one; s.e is 1 on a middling screen
@@ -101,6 +101,7 @@ export function stage({ places, ways }) {
   function settle(i) {
     const place = all[i];
     place.lift = s.phone ? Math.max(0, Math.min(until[i] - from[i], scrollY - from[i])) : 0;
+    place.below = Math.max(0, from[i] - scrollY);
     place.spots = place.marks.map(({ x, y, r }) => ({ x, y: y - scrollY, r }));
     return place;
   }

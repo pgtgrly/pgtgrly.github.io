@@ -37,7 +37,8 @@ export class Mind {
   size(s) {
     const f = this.free,
       e = s.e * (s.phone ? 1.05 : 1),
-      n = s.phone ? 8 : 13;
+      n = s.phone ? 9 : 13,
+      small = s.phone ? 0.66 : 1;
     this.e = e;
     // cells keep their distance from each other, from the page's edge and from Botch's desk
     this.desk = s.phone ? [f.x + f.w * 0.76, f.y + f.h * 0.86] : [f.x + f.w * (f.x ? 0.78 : 0.24), s.H * 0.86];
@@ -45,8 +46,8 @@ export class Mind {
     for (let i = 1; cells.length < n && i < 4000; i++) {
       const x = f.x + f.w * between(i * 1.7, 0.06, 0.95),
         y = f.y + f.h * between(i * 2.9, 0.08, 0.93),
-        r = between(cells.length * 3, 25, 41) * e,
-        room = i < 1500 ? 122 : i < 3000 ? 96 : 74;
+        r = between(cells.length * 3, 25, 41) * e * small,
+        room = (i < 1500 ? 122 : i < 3000 ? 96 : 74) * (s.phone ? 0.8 : 1);
       if (cells.some((o) => Math.hypot(o.x - x, o.y - y) < room * e + (r + o.r) * 0.5)) continue;
       if (Math.hypot(x - this.desk[0], (y - this.desk[1] + 60 * e) * 1.1) < 165 * e) continue;
       cells.push({ x, y, r, i: cells.length, tone: K.cells[(cells.length * 3) % 4], hot: 0, rest: 0, ...branches(r, i) });
