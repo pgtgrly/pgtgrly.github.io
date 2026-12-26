@@ -72,7 +72,7 @@ export class Pile extends Place {
     this.set = KINDS[this.kind];
     this.items = $$('.packet', this.el);
     this.frame = { ...this.set.frame, at: [0, 0, 0] };
-    this.key = 105; // enough to read the lowest title by
+    this.key = 125; // enough to read the lowest title by
   }
   plan() {
     const { set, items } = this;
