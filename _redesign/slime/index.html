@@ -7,33 +7,36 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/assets/site/dish.js"><link rel="modulepreload" href="/assets/site/mould.js"><link rel="modulepreload" href="/assets/site/light.js"><link rel="modulepreload" href="/assets/site/trek.js"><link rel="modulepreload" href="/assets/site/land.js"><link rel="modulepreload" href="/assets/site/words.js"><link rel="modulepreload" href="/assets/site/kit/shape.js"><link rel="modulepreload" href="/assets/site/kit/strokes.js">
+{% for n in site.data.look.modules %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 {% include exits.html %}
 <canvas class="dish" data-dish="plate" aria-hidden="true"></canvas>
+{% include veins.html %}
 <header class="plate first">
   <nav class="top" aria-label="Site"><a class="oat" href="/blog/">{{ site.data.things.say.blog }}</a><a class="oat" href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a class="oat" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
   <h1>Pranav Garg</h1>
   <div class="grown" data-word="PRANAV" aria-hidden="true"></div><div class="grown" data-word="GARG" aria-hidden="true"></div>
-  <div class="say bio"><p class="lede">{{ t.bio }}</p><p class="hands aside">This is a slime mould, and it is hungry. Put down an oat and it will find it. Drag across a vein to cut it.</p></div>
+  <div class="den" data-faces="right" aria-hidden="true"></div><button class="treat" type="button" aria-label="Let {{ t.studio.cast.dog }} have the oat"></button>
+  <div class="say bio"><p class="lede">{{ t.bio }}</p><p class="hands aside">This is a slime mould, and it is hungry. Touch the oat, or put down one of your own.</p></div>
 </header>
 <main id="more">
   <section class="plate studio" aria-labelledby="h-s">
-    {% if game_later %}<div class="grown cat" aria-hidden="true"></div>{% endif %}<div class="grain" aria-hidden="true"></div>
-    <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a class="oat" href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
+    {% if game %}<div class="sign" aria-hidden="true"></div>{% endif %}
+    <div class="ground" aria-hidden="true"><div class="stand"></div><div class="grain"></div><div class="den" data-faces="left"></div></div>
+    <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a class="oat" href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
-      <p><a class="oat" href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands aside look">It shouldn’t have eaten that. <button class="again" type="button">Feed it another</button></p></div>
+      <p><a class="oat" href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands aside look"{% if game %} data-featured{% endif %}>{{ t.studio.cast.dog }} cannot tell an oat from a bomb. <button class="again" type="button">Send for another</button></p></div>
   </section>
   <section class="talks" aria-labelledby="h-t"><div class="stage">
     <div class="say"><h2 id="h-t">Talks</h2><p class="lede">{{ site.data.things.job }}</p><p>{{ site.data.things.talking }}</p></div>
-    {% for k in t.talks %}<p class="spot"><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></p>{% endfor %}
+    {% for k in t.talks limit: 6 %}<p class="spot"><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></p>{% endfor %}
   </div></section>
-  <section class="posts-map" aria-labelledby="h-b"><div class="stage">
+  {% assign some = site.posts | slice: 0, 5 %}<section class="posts-map" aria-labelledby="h-b" style="--many: {{ some.size | plus: 1 }}"><div class="stage">
     <div class="say"><h2 id="h-b">Writing</h2></div>
-    {% for q in site.posts limit: 5 %}<p class="spot"><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></p>{% endfor %}
+    {% for q in some %}<p class="spot"><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></p>{% endfor %}
     <p class="spot"><a href="/blog/">{{ site.data.things.say.posts }}</a></p>
   </div></section>
 </main>

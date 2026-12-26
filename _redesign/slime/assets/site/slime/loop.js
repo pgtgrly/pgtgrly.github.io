@@ -1,0 +1,233 @@
+// One frame after another. First the plate, seen from above; then it tips up, and the walk through it begins.
+import { mix } from '../kit/shape.js';
+import { after, before } from '../words.js';
+import { apps } from '../apps.js';
+import { asked, band, calm, canvas, pinned, scroll, still, $ } from './page.js';
+import { plate } from './plate/plate.js';
+import { lay, change } from './plate/lay.js';
+import { fewer } from './plate/life.js';
+import { dog, bring, live as dogLives } from './plate/dog.js';
+import { live as robotLives } from './plate/robot.js';
+import { fall } from './plate/drops.js';
+import { give, slash, listen } from './plate/hands.js';
+import { table, fit, move, beats, crawl, flood, go, lose, settled, show } from './plate/table.js';
+import { tuck } from './tools.js';
+
+const FIRST = 9; // seconds at the studio before he turns up with something that is not an oat
+
+let walk = null, // walk/walk.js, once it is there
+  owed = 0,
+  slow = 0,
+  last = 0,
+  light = false, // fewer of the walk's maps in each frame
+  here = 0; // for how long the studio has been in view
+
+const tilt = () => (walk ? walk.dive(scroll()) : 0),
+  past = () => (walk ? walk.over(scroll()) : 0), // 1 when nothing is left of the plate
+  walking = () => (tilt() > 0.6 ? walk : null),
+  clear = () => tuck(tilt(), !!walk && walk.where() > walk.FOREST),
+  sizes = () =>
+    walk?.size(plate.W, plate.H, Math.round(plate.W * table.dpr), Math.round(plate.H * table.dpr));
+
+const both = (dt) => {
+  const v = past();
+  if (v < 1) show(dt, tilt());
+  if (walk && tilt() > 0) walk.show(scroll(), v, table.dpr, dt);
+};
+// the second half is fetched and built once the first is on the screen
+let coming = null;
+const setOut = () =>
+  (coming ??= import('./walk/walk.js').then((w) => {
+    w.open(table.gpu.gl, table.gpu.soft);
+    walk = w;
+    sizes();
+  }));
+// everything that moves smoothly
+const tick = (dt) => {
+  plate.t += dt;
+  fall(dt);
+  if (band) return;
+  const stop = scroll() > plate.H * 0.5 ? 1 : 0,
+    seen = stop && tilt() < 0.05;
+  dogLives(dt, stop);
+  robotLives(dt, seen);
+  here = seen && apps.at === 0 ? here + dt : 0;
+  if (here > FIRST && dog.mode === 'home' && !still && !tick.done) {
+    tick.done = true;
+    bring();
+  }
+};
+const again = () => {
+  const anew = fit();
+  sizes();
+  if (anew) {
+    beats(settled());
+    lose();
+    flood();
+  }
+  if (!calm) return;
+  crawl(60);
+  if (past() > 0) walk.settle(scroll(), 60);
+  both(0);
+};
+// without movement: the finished picture of wherever the page has been scrolled to
+const redo = () => {
+  const v = past();
+  tick(0.4);
+  if (v < 1) {
+    const jump = move();
+    beats(24);
+    if (jump) flood();
+    crawl(jump ? 60 : 14);
+  }
+  if (v > 0) walk.settle(scroll(), 40);
+  clear();
+  both(0);
+};
+const stopped = async () => {
+  flood();
+  crawl(130);
+  show(0);
+  if (!band) await setOut();
+  redo();
+  let q = 0;
+  const soon = () => {
+    cancelAnimationFrame(q);
+    q = requestAnimationFrame(redo);
+  };
+  addEventListener('scroll', soon, { passive: true });
+  listen(walking);
+  addEventListener('click', soon);
+  if (asked.has('still')) document.title += ' ready';
+};
+// a picture for the tests. u: which stop, and how far on to the next. warm: how long it has been going on
+export const photograph = (u, warm = 0) => {
+  const top = (e) => e.getBoundingClientRect().top + scrollY;
+  const stops = [0, top($('.studio')), ...walk.stops()],
+    i = Math.min(Math.floor(u), stops.length - 1),
+    end = document.documentElement.scrollHeight - plate.H;
+  scrollTo(0, i + 1 < stops.length ? mix(stops[i], Math.min(stops[i + 1], end), u - i) : stops[i]);
+  if (past() < 1) {
+    move();
+    beats(110);
+    flood();
+    for (let k = 0; k < 30; k++) {
+      tick(0.1);
+      if (k % 5 === 0) beats(1);
+      crawl(4 + warm / 15);
+    }
+  }
+  if (past() > 0) {
+    walk.settle(scroll(), 90);
+    for (let k = 0; k < Math.min(30, 4 + warm / 2); k++) walk.tick(scroll(), 0.06);
+    if (walk.where() > walk.END - 60) for (let k = 0; k < 45; k++) walk.drift(0.06);
+  }
+  clear();
+  both(0);
+};
+// n steps of a twentieth of a second, for the tests
+const run = (n) => {
+  for (let i = 0; i < n; i++) {
+    const v = past();
+    tick(0.05);
+    if (v < 1) go(0.05, table.gpu.soft ? 2 : 3);
+    if (v > 0) walk.tick(scroll(), 0.05);
+  }
+  both(0.05);
+};
+// too slow: first less sharp, then a smaller crowd
+const ease = (gap) => {
+  slow = gap > (band ? 45 : 27) ? slow + 1 : Math.max(0, slow - 0.5);
+  if (slow < 14) return;
+  slow = 0;
+  if (table.scale > 0.55) {
+    table.scale *= 0.8;
+    fit();
+    sizes();
+  } else {
+    if (table.most > 0.4) table.most *= 0.75;
+    light = true;
+  }
+};
+const frame = (gap) => {
+  const dt = Math.min(gap / 1000, 0.05),
+    real = Math.min(gap / 1000, 0.4);
+  ease(gap);
+  tick(dt);
+  if (!band && !walk && scroll() > plate.H * 0.4) setOut();
+  const v = past();
+  if (walk && v <= 0) {
+    if (scroll() < plate.H * 0.3) walk.again();
+    if (scroll() < walk.from()) walk.warm();
+  }
+  if (v > 0) walk.tick(scroll(), dt, real, light || table.gpu.soft);
+  clear();
+  if (v < 1) {
+    owed = Math.min(owed + dt * 60, 2.6);
+    let n = Math.floor(owed);
+    if (!n && scroll() !== plate.top) n = 1;
+    owed = Math.max(0, owed - n);
+    go(real, table.gpu.soft ? Math.min(n, 1) : n);
+  }
+  both(dt);
+};
+const roll = () => {
+  let seen = true;
+  new IntersectionObserver((e) => (seen = e.at(-1).isIntersecting)).observe(canvas);
+  const next = (now) => {
+    requestAnimationFrame(next);
+    const gap = Math.max(0, now - last);
+    if (document.hidden || !seen || gap > 1500) last = now;
+    else if (!band || gap >= 30) {
+      last = now;
+      frame(gap);
+    }
+  };
+  requestAnimationFrame(next);
+};
+export const begin = async () => {
+  fit();
+  beats(calm ? 70 : 10, calm ? 0.1 : 0.08);
+  let q = 0;
+  addEventListener('resize', () => {
+    clearTimeout(q);
+    q = setTimeout(again, 120);
+  });
+  apps.on(({ app }) => {
+    here = 0;
+    change(app);
+    if (still) requestAnimationFrame(redo);
+  });
+  Object.assign(window, {
+    photograph,
+    world: {
+      give,
+      slash,
+      run,
+      bring,
+      fewer: () => fewer(before.length),
+      after,
+      plate,
+      beats,
+      table,
+      get walk() {
+        return walk;
+      },
+    },
+  });
+  if (pinned) return setOut();
+  if (still) return stopped();
+  go(0.016, 1);
+  show(0);
+  listen(walking);
+  if (!band) {
+    if (scroll() > plate.H) setOut();
+    else setTimeout(setOut, 900);
+    // the words have their final size once their typeface is there
+    document.fonts.ready.then(() => {
+      lay();
+      sizes();
+    });
+  }
+  roll();
+};

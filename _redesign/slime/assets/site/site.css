@@ -9,8 +9,8 @@
   --code-bg: #17140e;
   --code-ink: #efe6d0;
   --body: 'Baloo 2', 'Trebuchet MS', sans-serif;
-  --head: var(--body);
-  --head-w: 600;
+  --head: 'Physarum', var(--body);
+  --head-w: 500;
 }
 .front {
   background: var(--bg);
@@ -64,10 +64,10 @@
   justify-items: start;
 }
 .say h2 {
-  font-size: clamp(2.3rem, 3.9vw, 3.9rem);
-  line-height: 1;
+  font-family: var(--head);
+  font-size: clamp(2.2rem, 3.7vw, 3.7rem);
+  line-height: 1.04;
   font-weight: 500;
-  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 .lede {
@@ -86,7 +86,6 @@
 }
 .oat {
   display: inline-block;
-  margin-left: 3.6rem;
   font-size: 1.32rem;
   line-height: 1.25;
   color: var(--ink);
@@ -96,13 +95,6 @@
 .oat:hover,
 .oat:focus-visible {
   color: var(--link);
-}
-.red {
-  text-decoration-color: #ff5b6b;
-}
-.red:hover,
-.red:focus-visible {
-  color: #ff8f98;
 }
 .plate button {
   font: inherit;
@@ -131,6 +123,8 @@ html:not(.lit) .tools {
   padding-top: 1.35rem;
 }
 .first .top .oat {
+  padding-block: 0.2rem; /* a finger's room, without moving the word */
+  margin-block: -0.2rem;
   font-size: 1.12rem;
   text-decoration: none;
   margin-left: 3.2rem;
@@ -144,7 +138,7 @@ html:not(.lit) .tools {
   white-space: nowrap;
 }
 .front h1 {
-  font: 600 clamp(4rem, min(17vw, 23svh), 15rem)/0.84 var(--head);
+  font: 500 clamp(4rem, min(17vw, 23svh), 15rem)/0.84 var(--head);
   color: var(--link);
   letter-spacing: -0.02em;
   margin: 0;
@@ -166,34 +160,74 @@ html:not(.lit) .tools {
   left: var(--gutter);
   right: var(--gutter);
   top: 13.5svh;
-  height: 33svh;
+  height: 28.5svh;
 }
 .first .grown + .grown {
-  top: 55svh;
-  height: 33svh;
+  top: 47.5svh;
+  height: 28.5svh;
   left: auto;
-  width: 62%;
+  width: 56%;
+}
+/* the places where somebody lives: as high as the box, with their feet on its lower edge */
+.den,
+.stand {
+  aspect-ratio: 1;
+  position: absolute;
+}
+.first .den {
+  height: clamp(4.4rem, 18.5svh, 11rem);
+  left: 35%;
+  top: calc(96.5svh - clamp(4.4rem, 18.5svh, 11rem));
+  translate: -50% 0;
+}
+.plate .treat {
+  position: absolute;
+  left: 72%;
+  top: calc(91svh - 1.4rem);
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+}
+html:not(.lit) .treat {
+  display: none;
 }
 .bio {
   position: absolute;
   left: var(--gutter);
-  top: 55svh;
-  width: 26%;
+  top: 48svh;
+  width: 28%;
 }
 .studio {
-  grid-template: 'word say' auto 'bomb say' auto / 1fr minmax(0, 26rem);
-  gap: 7svh 6vw;
+  grid-template: 'word say' minmax(22svh, auto) 'ground say' minmax(46svh, auto) / 1fr minmax(0, 26rem);
+  gap: 4svh 5vw;
   align-items: center;
 }
-.cat {
+.sign {
   grid-area: word;
-  height: 25svh;
+  height: 100%;
+}
+.ground {
+  grid-area: ground;
+  height: 100%;
+  position: relative;
+}
+.stand {
+  height: min(100%, 25vw);
+  bottom: 0;
+  left: 2%;
+}
+.ground .den {
+  height: min(66%, 17vw);
+  bottom: 0;
+  right: 4%;
 }
 .grain {
-  grid-area: bomb;
-  width: min(100%, 21rem, 41svh);
+  position: absolute;
+  height: min(40%, 10vw);
   aspect-ratio: 1;
-  justify-self: center;
+  left: 45%;
+  bottom: 2%;
 }
 .studio .say {
   grid-area: say;
@@ -202,6 +236,7 @@ html:not(.lit) .tools {
   font-size: clamp(2.2rem, 3.5vw, 3.4rem);
 }
 .say h3 {
+  font-family: var(--head);
   margin: 1.1rem 0 0;
   font-size: clamp(1.7rem, 2.3vw, 2.2rem);
   line-height: 1.05;
@@ -211,8 +246,9 @@ html:not(.lit) .tools {
 .talks {
   height: 330svh;
 }
+/* --many: how many oats stand along the way, see index.html */
 .posts-map {
-  height: 520svh;
+  height: calc(170svh + var(--many) * 60svh);
 }
 .last {
   height: 235svh;
@@ -333,7 +369,8 @@ html:not(.lit) .tools {
   background: var(--link);
   color: #17120a;
 }
-@media (max-width: 52rem) {
+/* a phone held upright */
+@media (max-width: 52rem) and (min-height: 30.01rem) {
   .plate {
     font-size: 1.1rem;
     min-height: 112svh;
@@ -342,7 +379,6 @@ html:not(.lit) .tools {
     font-size: 1.36rem;
   }
   .oat {
-    margin-left: 2.9rem;
     font-size: 1.2rem;
   }
   .spot span {
@@ -353,7 +389,7 @@ html:not(.lit) .tools {
     font-size: 1rem;
   }
   .first .top {
-    padding-top: 0.9rem;
+    padding-top: 0.65rem;
     inset-inline: 0.4rem 0.9rem;
   }
   .first .top .oat {
@@ -365,11 +401,11 @@ html:not(.lit) .tools {
     left: 1.5rem;
     right: 1.5rem;
     top: 12svh;
-    height: 24svh;
+    height: 20svh;
   }
   .first .grown + .grown {
-    top: 41svh;
-    height: 24svh;
+    top: 35svh;
+    height: 20svh;
     left: 1.5rem;
     width: auto;
   }
@@ -383,15 +419,30 @@ html:not(.lit) .tools {
     padding-right: 3rem;
   }
   .studio {
-    grid-template: 'word' 'bomb' 'say' / 1fr;
-    gap: 1.5rem;
-    padding-top: 6svh;
+    grid-template: 'word' 12svh 'ground' 27svh 'say' auto / 1fr;
+    gap: 1.4rem;
+    padding-top: 7svh;
+  }
+  .first .den {
+    height: 11.6svh;
+    left: 25%;
+    top: 58.1svh;
+  }
+  .plate .treat {
+    left: 78%;
+    top: calc(67svh - 1.4rem);
+  }
+  .stand {
+    height: min(96%, 54vw);
+    left: 1%;
+  }
+  .ground .den {
+    height: min(58%, 33vw);
+    right: 1%;
   }
   .grain {
-    width: min(10rem, 19svh);
-  }
-  .cat {
-    height: 13svh;
+    height: min(27%, 15vw);
+    left: 49%;
   }
   .studio .say {
     gap: 0.4rem;
@@ -443,7 +494,62 @@ html:not(.lit) .tools {
     bottom: 0.8rem;
   }
 }
+/* and one held sideways */
 @media (max-height: 30rem) {
+  .plate {
+    font-size: 1.02rem;
+  }
+  .lede {
+    font-size: 1.15rem;
+  }
+  .hands {
+    font-size: 0.92rem;
+  }
+  .oat {
+    font-size: 1.1rem;
+  }
+  .first {
+    min-height: 21rem;
+  }
+  .first .top {
+    justify-content: flex-start;
+    padding-top: 0.55rem;
+  }
+  .first .top .oat {
+    font-size: 0.95rem;
+    margin-left: 2.7rem;
+  }
+  .bio {
+    top: 45svh;
+    width: 30%;
+    gap: 0.45rem;
+  }
+  .bio .lede {
+    font-size: clamp(0.98rem, 2.3vw, 1.2rem);
+  }
+  .first .den {
+    height: 5.4rem;
+    top: calc(99svh - 5.4rem);
+    left: 38%;
+  }
+  .studio {
+    grid-template-columns: 1fr minmax(0, 52%);
+    gap: 3svh 5vw;
+    padding-top: 16svh;
+  }
+  .sign {
+    height: min(100%, 13vw);
+  }
+  .studio .say {
+    gap: 0.35rem;
+  }
+  .studio .say h2 {
+    font-size: 1.7rem;
+  }
+  .say h3 {
+    margin-top: 0.5rem;
+    font-size: 1.4rem;
+  }
   .stage .say {
     padding-top: 3.5svh;
   }
@@ -476,10 +582,27 @@ html:not(.lit) .tools {
     transition: none;
   }
 }
-/* without a graphics chip or scripts: the empty dish, and every word */
+/* without a graphics chip or scripts: a dish with a still net in it (_src/veins.py), and every word */
+.veins {
+  display: none;
+}
+html:not(.js) .veins {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  fill: none;
+  stroke: #e9ad1c;
+  stroke-linecap: round;
+  filter: drop-shadow(0 -1.5px 0 #ffe07a) drop-shadow(0 2px 0 #a86a08) drop-shadow(0 5px 5px rgb(0 0 0 / 0.7));
+}
+.veins path {
+  stroke-width: calc(var(--w) * 1px);
+}
 html:not(.js) .dish,
-html:not(.js) .grain,
-html:not(.js) .grown {
+html:not(.js) :is(.ground, .grown, .sign, .den) {
   display: none;
 }
 html:not(.js) .front {
@@ -524,6 +647,10 @@ html:not(.js) .bio {
 }
 html:not(.js) .front h1 {
   max-width: 6ch;
+  text-shadow:
+    0 -0.008em 0 #ffe07a,
+    0 0.014em 0 #a86a08,
+    0 0.05em 0.06em rgb(0 0 0 / 0.7);
 }
 html:not(.js) .say {
   margin: 0 !important;
@@ -535,7 +662,6 @@ html:not(.js) .say {
 html:not(.js) .spot {
   margin: 1.2rem 0 0 !important;
 }
-html:not(.js) .oat,
 html:not(.js) .first .top .oat,
 html:not(.js) .spot span {
   margin-left: 0;
@@ -622,13 +748,13 @@ html:not(.js) .inner .mast {
 }
 @media (max-width: 64rem) {
   :root {
-    --exits-top: 28px;
+    --exits-top: 42px;
     --exits-side: 14px;
   }
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 28px;
+    --exits-top: 34px;
     --exits-side: 14px;
     --exits-ink: rgb(255, 250, 240);
     --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
@@ -638,6 +764,18 @@ html:not(.js) .inner .mast {
   :root {
     --exits-top: 42px;
     --exits-side: 36px;
+  }
+}
+/* a phone held sideways */
+@media (min-width: 35rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 44px;
+    --exits-side: 10px;
+  }
+}
+@media (min-width: 45rem) and (max-height: 30rem) {
+  :root {
+    --exits-top: 7px;
   }
 }
 /* end */

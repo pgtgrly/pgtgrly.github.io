@@ -1,4 +1,11 @@
-/* This design's own type. The licences are beside the files. */
+/* This design's own type. Physarum has grown along the lines of its letters, by _src/face, and is for the headings; Baloo 2 is for everything that is read. The licences are beside the files. */
+@font-face {
+  font-family: 'Physarum';
+  src: url('/assets/site/type/physarum.woff2') format('woff2');
+  font-weight: 100 900; /* one weight for everything, so browsers do not fake a bold */
+  font-style: normal;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Baloo 2';
   src: url('/assets/site/type/baloo-2.woff2') format('woff2');

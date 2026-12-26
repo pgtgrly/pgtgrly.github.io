@@ -47,8 +47,8 @@ export const plan = {
             release: 0.2,
             gain: 0.17 * n.loud,
             shape: 'triangle',
-            cut: 1500,
-            breath: 0.05,
+            cut: 2600,
+            breath: 0.12,
             vibrato: 40,
           }),
       },
@@ -57,7 +57,10 @@ export const plan = {
         near: 'C5',
         pan: 0.4,
         in: [1, 2, 3, 4, 5],
-        play: (band, when, n) => band.drip(when, { hz: n.hz, gain: 0.1, len: 0.1 }),
+        play: (band, when, n) => {
+          band.drip(when, { hz: n.hz, gain: 0.1, len: 0.1 });
+          band.whoosh(when + 0.07, { from: 2600, to: 6200, len: 0.035, gain: 0.16, q: 1.4 }); // the bubble bursts
+        },
       },
       {
         hits: 'X . . . . . x . . . . .',

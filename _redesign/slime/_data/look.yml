@@ -1,9 +1,10 @@
 title: "Slime mould"
-says: "A living slime mould that has grown into the name. Then you go down to its own height and it comes at you like a tide." # both are for the page with all the worlds
+says: "A living slime mould has grown into the name. Put down an oat, and Fetch grows out of the nearest vein and runs for it. Then you go down to its own height and it comes at you like a tide." # both are for the page with all the worlds
 kit: true
 theme_color: "#0b0a08"
-og_alt: "Glossy golden slime mould on black glass, grown into the letters of the name Pranav Garg, with thin veins running between them to oat flakes."
+og_alt: "Glossy golden slime mould on black glass, grown into the letters of the name Pranav Garg. One vein ends in a small yellow dog with a screen for a face, next to an oat flake."
+modules: [slime, slime/bench, slime/dish/bits.glsl, slime/dish/coat, slime/dish/crawl.glsl, slime/dish/dish, slime/dish/look.glsl, slime/dish/skin.glsl, slime/dish/trail, slime/glsl, slime/land/air.glsl, slime/land/bake.glsl, slime/land/ground.glsl, slime/land/height.glsl, slime/land/land, slime/land/maps, slime/land/pen, slime/land/screen, slime/land/shapes, slime/land/things.glsl, slime/loop, slime/mould/flow, slime/mould/food, slime/mould/front, slime/mould/grid, slime/mould/ground, slime/mould/mould, slime/mould/ties, slime/page, slime/plate/comb, slime/plate/crew, slime/plate/dog, slime/plate/dog-shape, slime/plate/drops, slime/plate/figure, slime/plate/hands, slime/plate/lay, slime/plate/letters, slime/plate/life, slime/plate/lines, slime/plate/mark, slime/plate/path, slime/plate/plate, slime/plate/robot, slime/plate/robot-shape, slime/plate/table, slime/plate/things, slime/tools, slime/walk/bugs, slime/walk/frame, slime/walk/guide, slime/walk/hands, slime/walk/labels, slime/walk/lens, slime/walk/oats, slime/walk/road, slime/walk/strung, slime/walk/trip, slime/walk/veins, slime/walk/walk, slime/walk/wood, kit/shape, words, apps, changes, kit/strokes, marks] # asked for at once, in place of one after another
 pair: 66 # which of the game’s word pairs it shows
 apps: grow # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
-type: [baloo-2.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+type: [baloo-2.woff2, physarum.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
