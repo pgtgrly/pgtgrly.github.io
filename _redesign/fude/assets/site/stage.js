@@ -92,6 +92,7 @@ export function makeStage(g, land, hand) {
       wash.draw(
         shared,
         shown.flatMap((s) => s.solids),
+        (low, high) => seen(view.m, low, high),
       );
       brush.draw(pads, shared, true);
       into(L);

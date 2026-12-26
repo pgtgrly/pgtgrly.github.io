@@ -18,6 +18,7 @@ import {
 } from './brush.js';
 
 const SPLIT = 26; // in front of this line the valley opens to the wide river
+const TILE = 30; // the ground is drawn in tiles of so many squares a side
 const PLOT = 7.6; // how long one field is before the next bank crosses the letter
 const GRASS = pigment('#5b8f56');
 const DEEP_GRASS = pigment('#2f7257');
@@ -186,12 +187,28 @@ export class Land {
         out[k++] = this.y(x, z);
         out[k++] = z;
       }
-    for (let j = 0, k = 0; j < nz; j++)
-      for (let i = 0; i < nx; i++) {
-        const a = j * (nx + 1) + i;
-        for (const v of [a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1]) index[k++] = v;
+    // tile by tile, so that only the ones in sight need to be drawn
+    const tiles = [];
+    let k = 0;
+    for (let v = 0; v < nz; v += TILE)
+      for (let u = 0; u < nx; u += TILE) {
+        const it = { from: k, n: 0, low: [1e9, 1e9, 1e9], high: [-1e9, -1e9, -1e9] };
+        const [i1, j1] = [Math.min(nx, u + TILE), Math.min(nz, v + TILE)];
+        for (let j = v; j <= j1; j++)
+          for (let i = u; i <= i1; i++) {
+            const a = j * (nx + 1) + i;
+            for (let e = 0; e < 3; e++) {
+              const h = out[a * 3 + e];
+              if (h < it.low[e]) it.low[e] = h;
+              if (h > it.high[e]) it.high[e] = h;
+            }
+            if (i < i1 && j < j1)
+              for (const c of [a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1]) index[k++] = c;
+          }
+        it.n = k - it.from;
+        tiles.push(it);
       }
-    return { out, index };
+    return { out, index, tiles };
   }
 
   // the line where a grid passes a height, as long chains of places

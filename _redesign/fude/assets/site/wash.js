@@ -124,7 +124,8 @@ export function makeWash(g, land) {
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, nx, nz, gl.RED, gl.UNSIGNED_BYTE, plots);
   const floor = mesh([3]);
-  floor.fill(land.mesh());
+  const { tiles, ...sides } = land.mesh();
+  floor.fill(sides);
   const show = (m) => {
     gl.bindVertexArray(m.vao);
     gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
@@ -135,7 +136,8 @@ export function makeWash(g, land) {
       it.fill(s);
       return it;
     },
-    draw(shared, stones) {
+    // seen(low, high): is any of this box in the picture
+    draw(shared, stones, seen) {
       use(ground, {
         ...shared,
         field,
@@ -147,7 +149,18 @@ export function makeWash(g, land) {
         squash: land.squash,
         far: land.far ?? 90,
       });
-      show(floor);
+      gl.bindVertexArray(floor.vao);
+      let [from, n] = [0, 0];
+      const lay = () => n && gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, from * 4);
+      for (const t of tiles) {
+        if (!seen(t.low, t.high)) continue;
+        if (from + n !== t.from) {
+          lay();
+          [from, n] = [t.from, 0];
+        }
+        n += t.n;
+      }
+      lay();
       use(stone, shared);
       for (const s of stones) show(s);
     },
