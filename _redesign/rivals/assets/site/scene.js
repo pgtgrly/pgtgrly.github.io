@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the stages below the poster share: the line running down the middle, a floor, the tally, and a bomb that flies.
 import { Stage } from './stage.js';
 import { Line } from './line.js';

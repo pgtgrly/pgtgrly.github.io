@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fuse along the top burns as far as you have come, and sheds real sparks.
 import { state } from './state.js';
 import { band, sky, show, N, fuse, spark } from './page.js';

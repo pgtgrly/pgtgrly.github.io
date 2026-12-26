@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything is. x runs east and z south, in metres from the middle of the lake.
 import { PADS } from './land.js';
 

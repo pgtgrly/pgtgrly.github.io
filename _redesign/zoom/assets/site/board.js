@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio’s board: its tiles, the bomb, and the letters that come in.
 import { state } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';

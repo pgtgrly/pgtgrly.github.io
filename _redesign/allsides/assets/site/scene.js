@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One room, seen from a hundred places at once. The picture is a layer of cut cards. Each card has its own camera, its own angle and its own moment; where you look, they agree.
 import { after, before } from './words.js';
 import { nameLines } from './kit/strokes.js';

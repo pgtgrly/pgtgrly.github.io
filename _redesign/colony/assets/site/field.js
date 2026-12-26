@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Three meetings on open ground: a war, an escape, and a search for sugar.
 import * as T from './kit/three.min.js';
 import { Toys } from './toys.js';

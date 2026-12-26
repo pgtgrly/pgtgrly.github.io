@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every part of the page shares: the canvas that rides along with the scroll, one camera, one lamp, and where things stand.
 // The canvas is a little taller than the window, so the animals never slip against the words.
 import * as T from './kit/three.min.js';

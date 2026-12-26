@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The numbers that the shaders, the press and the camera have to agree on.
 export const LAND = 96; // millimetres from the middle of the record to the spot where the fall ends
 export const WIDE = 0.05; // millimetres: one groove width, the unit for everything down there

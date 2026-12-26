@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The play. The pointer holds the lamp; the company does the rest. This file raises the cloth, changes the acts and keeps the pictures coming.
 import { clamp, smooth as ease } from './kit/shape.js';
 import { Light } from './light.js';

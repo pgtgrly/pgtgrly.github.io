@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog's pages: the street goes by across the top. The title is on a sheet of newspaper that has found its legs, and Botch
 // and Fetch walk along in front of it.
 import { Stage, GLASS, DRAWN } from './film/stage.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The scenes of the film, by the name of their stop.
 import { Title } from './title.js';
 import { PostOffice } from './post.js';

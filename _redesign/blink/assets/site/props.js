@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is in the room, all of it made here: the coat stand, the chairs, the sheets, the toys, the door and the corridor.
 import * as T from './kit/three.min.js';
 import { at, join, paint, box, ball, can, turn, pipe, sheet, ring, mesh, drawn } from './kit/geo.js';

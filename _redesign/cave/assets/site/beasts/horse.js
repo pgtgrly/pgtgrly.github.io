@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A horse at a gallop, red earth and burnt stick. One unit is about the length of its trunk.
 import { curve } from '../hand/sheet.js';
 import { four } from './beast.js';

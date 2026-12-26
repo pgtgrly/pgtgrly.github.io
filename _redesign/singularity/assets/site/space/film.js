@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the scene is drawn on: a picture brighter than white, its glow (smaller and smaller copies, added up again), and the film at the end.
 import { DOWN, POST, UP } from '../glsl/lens.js';
 import { AT } from './gl.js';

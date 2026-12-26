@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The list of icy things that the moon's shader reads: one row each, with where it is, how it is turned, and its flat sides.
 import { COLS, ROWS, SIDES } from '../glsl/moon.js';
 

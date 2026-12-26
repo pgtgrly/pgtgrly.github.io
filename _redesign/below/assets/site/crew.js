@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch with his lamp, and Fetch in front of him, in the same ink as everything else but in colours of their own.
 // They stand on y = 0 and look to the right. Botch is about 1.2 high.
 import { box, ring, through, trace } from './curve.js';

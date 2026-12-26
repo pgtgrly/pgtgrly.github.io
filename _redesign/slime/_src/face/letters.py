@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """The letters as lines, before anything has grown along them. A letter is a width and a list of strokes; a stroke is a list of points.
 y goes up from the baseline. r is half as thick as a line, so that the outline of an x ends at the baseline and at x height."""
 import math

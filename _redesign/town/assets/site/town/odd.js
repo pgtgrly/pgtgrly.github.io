@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Strange consequences: what each bang of the studio's sign does to the whole town, one after another.
 // Also the things that keep their own time: the studio's clock, and a block of flats that is still going up.
 import { V, clamp } from './make.js';

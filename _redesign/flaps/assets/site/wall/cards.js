@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the cards move: they fall, land and bounce, swell in and out of the wall, and pass a push on to their neighbours.
 import { clamp } from '../kit/shape.js';
 import { C, dot, face, groundOf, inkOf, isLong, kindOf, plate, solid, swapped, valueOf } from './paint.js';

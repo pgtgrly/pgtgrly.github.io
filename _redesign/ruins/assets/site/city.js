@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rest of the city. No house here belongs to one country: each was begun by one people and finished by two others.
 import * as T from './kit/three.min.js';
 import { clamp, rng, TAU } from './kit/shape.js';

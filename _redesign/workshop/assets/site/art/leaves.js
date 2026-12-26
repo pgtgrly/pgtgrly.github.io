@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Leaves, put down one at a time: each small and round with its own light side, and the dark between them left showing.
 import { P } from './paints.js';
 import { clamp, dice, hash } from './sheet.js';

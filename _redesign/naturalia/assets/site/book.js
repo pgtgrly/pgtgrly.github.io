@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The book: which plates there are and where they lie, the first sheet that comes off its copper, and what the window shows of all that.
 import { clamp, smooth } from './folio/sums.js';
 

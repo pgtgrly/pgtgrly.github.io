@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What takes the two of them along: the tub on its rope, the tram, the lift at the boards, the lid of a piano on the water.
 import { KIND } from './paint.js';
 import { FOCUS, thing } from './place.js';

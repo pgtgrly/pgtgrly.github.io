@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The box of parts every small world is built from. Everything stands in a ball of radius 1, on ground at about -.46.
 import * as T from '../kit/three.min.js';
 import { GLYPH } from '../kit/strokes.js';

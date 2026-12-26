@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The doors: green lacquer outside with a gold emblem, white enamel inside for the words. Most open like a cupboard; the
 // studio's, and all of them on a phone, fall forward like a stage front.
 import * as T from '../kit/three.min.js';

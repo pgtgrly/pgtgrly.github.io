@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: a bomb that is only a prop, and people holding up a word that some are late for.
 import * as T from './kit/three.min.js';
 import { at, V, box, can } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painting room. Knows every picture the film needs, paints them a few thousand strokes at a time while the film is already running, nearest first, and keeps them.
 import { Painter } from './paint/brush.js';
 import { sheet, disc, dice, shape, stroke } from './paint/guide.js';

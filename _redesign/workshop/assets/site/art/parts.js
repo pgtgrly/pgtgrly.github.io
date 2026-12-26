@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The parts a house is dressed with: windows, doors, chimneys, aerials, pots and lines of washing.
 import { P } from './paints.js';
 import { dice, hash } from './sheet.js';

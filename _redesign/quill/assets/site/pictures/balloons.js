@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A balloon for every talk, over the white roofs of the city it was given in.
 import { Sheet } from './sheet.js';
 import { skyline } from './roofs.js';

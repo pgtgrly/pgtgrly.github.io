@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Four old viols in a slow dance. It starts out brown; at each stop a little more of the top comes back, as if somebody were cleaning it.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

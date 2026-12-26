@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The journey: this file keeps the clock, the speed and the place on the way, and says which stop is drawn.
 import { Look } from './kit/look.js';
 import { clamp } from './kit/shape.js';

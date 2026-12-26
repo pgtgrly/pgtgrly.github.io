@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first place: the end of a street, a hole behind it, daylight. His name stands on an iron girder over the hole, big and plain,
 // and a winch lets a copper tub down into the dark.
 import { setWord } from '../things/alphabet.js';

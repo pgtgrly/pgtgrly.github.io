@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Night drive music: a broken beat, a bass that bubbles, bells that count in threes against it, and one long tune over the top.
 // Above the smoke the beat stops and only the bells and the air are left. Back at the desk you hear it as if from the next room.
 import { song } from './sound/score.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: a lake of lava under it, a spring that runs along the ledge and falls in, a cold hole in the roof.
 import { mix } from '../../kit/shape.js';
 import { M } from '../../look/stuff.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A folding engine. The sheet is a list of flat facets; every fold cuts the facets it crosses along one straight line and mirrors the paper beyond it,
 // and only the paper that is really joined to the corner being held may move. Nothing is ever stretched, cut or swapped for something else.
 const EPS = 1e-6;

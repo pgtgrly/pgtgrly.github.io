@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What each sea does when water touches it: vines, lanterns, puffballs, moths, glass. And the drops, the dust, and the rays that leap.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';

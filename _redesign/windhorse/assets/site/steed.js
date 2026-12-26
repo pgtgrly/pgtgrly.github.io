@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wind horse: he follows the wind if there is any, plays round a quiet place if there is none, and goes home at the end.
 import { clamp } from './kit/shape.js';
 import { ORDER } from './world.js';

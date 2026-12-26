@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The exchange: cupboards as high as houses, every one full of small lit windows, and the cables between them.
 import { box, ring, through, trace } from '../curve.js';
 

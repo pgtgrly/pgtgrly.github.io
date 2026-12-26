@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the two are painted: every part a fat shape or a fat line, with a fade inside, a dark outline, some shade and a shine.
 // Everything is in units of a hundredth of the robot's height, feet at 0, y down.
 import { TAU, clamp, rng } from '../spray/gl.js';

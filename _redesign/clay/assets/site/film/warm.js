@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Building the shaders takes some machines longer than anything else, so it is done while the first set is still being modelled.
 import * as T from '../kit/three.min.js';
 import { KIND, met, stuff } from './stuff.js';

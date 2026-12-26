@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What holds what up: pull a brick, and whatever hung on it alone has nothing left to stand on.
 import { PL, TYPES } from './pieces.js';
 import { N, box } from './set.js';

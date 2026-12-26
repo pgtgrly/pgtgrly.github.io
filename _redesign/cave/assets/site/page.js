@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What kind of visit this is: how large the window, a finger or a mouse, whether things may move.
 const Q = new URLSearchParams(location.search);
 export const root = document.documentElement;

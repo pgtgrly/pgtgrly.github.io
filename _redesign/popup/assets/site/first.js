@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: two rows of cut letters in front of a sun that opens like a fan.
 import { Pop, D, wavy, put } from './pop.js';
 import { arc, card, fan, word, both, star, circle, strip, smoothed } from './paper.js';

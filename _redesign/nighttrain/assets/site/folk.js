@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // People seen through lit windows, by day's end: eight small shapes drawn once, for the train on the next track and for the houses of the sleeping town.
 import * as T from './kit/three.min.js';
 

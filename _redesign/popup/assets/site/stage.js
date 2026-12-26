@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The day job: a stage. The tab opens the curtains and puts a hand up, the wheel changes the slide.
 import { Pop } from './pop.js';
 import { arc, card, rect, round, star, circle } from './paper.js';

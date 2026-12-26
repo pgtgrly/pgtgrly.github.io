@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hills at the bottom of the page: rows of letters slumped into one range. Each cell knows how high in the heap it lies,
 // so the range can be built up layer by layer from what falls on it.
 import { clamp, noise, smooth } from '../kit/shape.js';

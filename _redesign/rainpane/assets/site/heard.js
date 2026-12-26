@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is heard: nothing at all until somebody asks for it. say('knock') plays a noise of tune.js, mood(2) tells the music where the page is.
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';

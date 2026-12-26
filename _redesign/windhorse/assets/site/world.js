@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole painting: its pieces, which part of it is in view, how far each part has been painted, and where the wind has been.
 // The cloth scrolls with the page: a unit of the painting is `unit` pixels everywhere, so words and paint stay where they belong.
 import { clamp, smooth } from './kit/shape.js';

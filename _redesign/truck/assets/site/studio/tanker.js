@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's truck: its own mark on the roof, a round black bomb with a cracked face, and a fuse that never goes out.
 import * as T from '../kit/three.min.js';
 import { at, ball, can, join, pipe, V } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How far is every point of a picture from the edge of its ink? 0 is far outside, 1 is well inside, a half is the edge itself.
 import { clamp } from '../kit/shape.js';
 

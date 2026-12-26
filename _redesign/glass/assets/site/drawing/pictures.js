@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What fills each kind of opening. Every picture is handed the cartoon it draws on and the opening it has to fill.
 import { rng, mix, TAU } from '../kit/shape.js';
 import { step, span, GL } from './letters.js';

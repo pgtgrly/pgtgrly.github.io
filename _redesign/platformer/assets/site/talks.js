@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every slide has a small stage in it, drawn afresh all the time: a plug and a lamp, a question being typed, a chart that grows.
 import { TAU, clamp } from './kit/shape.js';
 import { GREY, RED, GOLD } from './pen.js';

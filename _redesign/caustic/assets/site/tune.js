@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Wet fingers on the rims of three glasses. Slow beats between them, like light through a wave.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

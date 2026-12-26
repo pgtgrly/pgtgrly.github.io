@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words, laid on the boards. Each plank of a truck carries a piece of the page, bent to the plank as you see it.
 import { bent } from './bent.js';
 import { V } from './kit/geo.js';

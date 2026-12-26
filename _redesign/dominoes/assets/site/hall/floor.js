@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The floor: strips of maple under lacquer, with the lines of five games painted on it.
 import { gl, Program, Target, COVER, cover, buffer, layout } from '../gpu.js';
 import { ROOM, LIGHT, HALL, GLEAM } from './room.js';

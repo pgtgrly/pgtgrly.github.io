@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two halves of the tube: the beam, which adds light, and the coated glass, which shows it.
 import * as T from './kit/three.min.js';
 

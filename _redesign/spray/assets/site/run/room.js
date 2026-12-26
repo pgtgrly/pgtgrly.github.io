@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: its words, its window, the picture behind them, and whether anything may move.
 import { open, gl, clamp } from '../spray/gl.js';
 import { PIECES } from '../pieces/pieces.js';

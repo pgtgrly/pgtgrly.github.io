@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's mark for the birds to make: the bomb with its cracked face, the fuse, and the star of the spark. The sun is the disc behind it.
 import { inside } from './places.js';
 

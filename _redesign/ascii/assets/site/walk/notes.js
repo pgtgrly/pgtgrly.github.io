@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words you came for. They stand on the page itself, and the letters step aside for them.
 import { smooth } from '../kit/shape.js';
 import { $, acts } from '../page.js';

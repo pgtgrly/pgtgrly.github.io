@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two, blown in glass: a robot in amber with a mug of coffee, and a dog in milk glass with one teal ear.
 // They stand on the table and never move. FIGURE(5) is the robot, FIGURE(6) the dog.
 import { NOISE, ROOM, VIEW } from './common.js';

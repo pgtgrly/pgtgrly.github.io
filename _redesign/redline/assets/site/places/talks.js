@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The talks: a planet for each, far off in the dark, with the town it was given in standing on it in blocks, and the town's name going round it as a ring of letters.
 import { block, show } from '../solid.js';
 import { glyph, FIELD } from '../glyphs.js';

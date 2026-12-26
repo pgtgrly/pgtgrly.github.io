@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The floor of the court. Everything cut or broken in it is kept as a distance, so an edge stays sharp however close the eye comes.
 import { HEAD } from './gpu.js';
 

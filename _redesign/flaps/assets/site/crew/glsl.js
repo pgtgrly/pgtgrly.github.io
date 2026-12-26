@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two behind the wall and the wheel: every part is one ball pulled apart at its middle, so it can be a box with soft edges, a rod or a
 // ball. They stand in the same light as the works round them.
 import { BASE, LIGHT } from '../wall/glsl/common.js';

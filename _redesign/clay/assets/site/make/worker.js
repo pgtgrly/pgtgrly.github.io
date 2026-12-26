@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The workshop: models a set when asked for it, and hands it over. Nothing here touches the page.
 import { fine, pack } from './model.js';
 

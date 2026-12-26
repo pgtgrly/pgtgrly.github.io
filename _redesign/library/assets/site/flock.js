@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The books that belong to a picture. They stand in it, and when you walk on they pull out, open, fly across the building on their own covers and shelve themselves into the next one. Whatever stood there flies back to fill the holes.
 import * as T from './kit/three.min.js';
 import { clamp, rng } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last place: black water that shows everything twice, and the ten letters of his name, which have been in sight since the rim.
 import { setWord } from '../things/alphabet.js';
 import { lamppost } from '../things/iron.js';

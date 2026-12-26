@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painted clock: where it starts, how it fits the window, and how fast it can go.
 import { bang } from './jobs/stage.js';
 import './clock/case.js';

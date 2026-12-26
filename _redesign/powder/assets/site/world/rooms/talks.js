@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The green chamber: vines, a pond, a meadow that has run wild, and rain that falls through a hole in the roof.
 import { mix } from '../../kit/shape.js';
 import { M } from '../../look/stuff.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The endpaper, floated live. Colours are let fall on a bath one drop after another and push each other aside; then combs are drawn
 // through them. A liquid like this can be run backwards: for every place of the paper one asks where it was before each stroke.
 import { program } from './gl.js';

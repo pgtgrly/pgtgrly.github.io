@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Paints the picture of an app out of windows. The inside is laid in rows, like tiles on a roof, spreading from the place where it caught it;
 // then a brighter pen goes round the edges.
 import { draw, loops } from './marks.js';

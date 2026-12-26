@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sums for laying a flat sheet on something seen at a slant.
 
 /* a sheet of W by H on four corners, clockwise from the top left, as a CSS matrix */

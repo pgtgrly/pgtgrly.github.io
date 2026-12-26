@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The cartoon: the full-size drawing a glazier works from. It says where the lead goes, what colour each pane is and what is painted on it.
 // Nothing here is a picture: the panes are found afterwards (panes.js), by filling in between the leads.
 //

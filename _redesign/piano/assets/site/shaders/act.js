@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Hammers, felt, strings and the iron plate, seen through the open front.
 import { HEAD, LIGHT } from './common.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that moves in it: what grows, crawls and flies, and the studio’s own two.
 import { state } from './state.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';

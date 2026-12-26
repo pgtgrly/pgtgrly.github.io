@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lamp over the desk, the camera, and how large the book is.
 import { state } from './state.js';
 import { q, canvas, still, root, band } from './page.js';

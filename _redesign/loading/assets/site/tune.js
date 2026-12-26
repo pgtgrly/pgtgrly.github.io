@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A song that is still arriving. At nought it has one phrase; every stop brings the next, and at a hundred you hear all of it.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

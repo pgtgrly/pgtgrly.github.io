@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch: where they are on their way, and which of their drawings shows. They are drawn on twos, twelve pictures a second, like any hand-made film.
 import { thing } from './place.js';
 import { APART } from './way.js';

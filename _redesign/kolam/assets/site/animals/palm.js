@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The palm at the edge of the yard is never seen, only its shadow.
 import { rng, geo, T, V } from '../floor/things.js';
 import { scene, F, time, phone } from '../stage.js';

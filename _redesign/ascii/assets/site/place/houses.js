@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The town: five big walls with a post on each, and the houses behind them. Words on the wall that faces you, a red roof,
 // windows that light up at night.
 import { INK } from '../inks.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The signs themselves, drawn afresh at the exact size of a cell, so they are always sharp.
 const LIKE = {
   '’': "'",

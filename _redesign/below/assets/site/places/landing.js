@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Not a stop: the landing at the head of the blog, of every post and of the page that isn't there. The same sheets, a handful of them,
 // at the foot of a stair in the garden. On the page that isn't there Fetch has dug a hole, just to make sure.
 import { FOCUS } from '../place.js';

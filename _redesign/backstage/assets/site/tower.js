@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The posts: planks carried in two by two and stacked, people and all. The next pair always goes in at the bottom.
 
 import { clamp, mix, smooth } from './kit/shape.js';

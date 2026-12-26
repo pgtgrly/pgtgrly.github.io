@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything is on the wall, for one size of window. Metres along the wall and up it; `s` is how many pixels a metre is.
 import { stops } from './page.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words of the stop you are at come up beside it, and the others are out of the way, for eyes and for the keyboard.
 const sections = [...document.querySelectorAll('.stop')];
 let was = null;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the map stands on: the canvas, its programs, and where everything on it has got to.
 import { make } from './atlas/gl.js';
 import { HEIGHT, PRINT, PAPER } from './atlas/print.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fizz, the penguin from one of the studio's games, as a porcelain chopstick rest: flat on the belly, with a pair of chopsticks across the back.
 import * as T from '../kit/three.min.js';
 import { at, ball, can, join, paint } from '../kit/geo.js';

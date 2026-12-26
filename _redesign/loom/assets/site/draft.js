@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pattern drafts. For every crossing of two threads this decides which one lies on top and what colour each of them is.
 // One crossing is four bytes: warp thread, weft thread, who is on top, and where on the fuse it is.
 

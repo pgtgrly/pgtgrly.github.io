@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name in drops. Every drop is given the one throw that takes it from where it was spilled, at the time it was spilled,
 // through its place in a letter at 0.430 s. Before and after that it is a drop like any other.
 import { rng, clamp } from './gl.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera stand. Painted planes lie one behind the other, cels and loose pieces lie on top, and all of it is photographed on film.
 import { program, texture } from './paint/brush.js';
 

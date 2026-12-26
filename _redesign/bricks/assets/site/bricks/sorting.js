@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // All of it by colour: the rainbow of the last stop, at any stop.
 import { $, LAST, arrived, now } from './now.js';
 import { N, sets } from './set.js';

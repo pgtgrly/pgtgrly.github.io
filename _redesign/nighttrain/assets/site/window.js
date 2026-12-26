@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first stop: your seat, the window beside it, and the name written in the breath on the glass. The world outside and the lit carriage share one pane.
 import * as T from './kit/three.min.js';
 import { rng } from './kit/shape.js';

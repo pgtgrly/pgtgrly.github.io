@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters as lines. No font file: every letter is a few strokes. This part needs nothing else, so flat designs can use it alone.
 import { clamp } from './shape.js';
 

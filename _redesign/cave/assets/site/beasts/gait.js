@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How four legs go: where each joint is at any moment of one stride. Angles are in degrees from straight down, forward is positive.
 const wrap = (x) => x - Math.floor(x);
 // a value that goes through all its keys once a stride, smoothly

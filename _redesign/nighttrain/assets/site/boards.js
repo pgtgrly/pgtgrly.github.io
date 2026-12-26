@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One enamel board for each talk: the place in big letters, the event under it, a lamp of its own.
 import * as T from './kit/three.min.js';
 import { at, ball, box, can, drawn, join, pipe, V } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Chance and soft noise, the same on every visit.
 export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export const mix = (a, b, t) => a + (b - a) * t;

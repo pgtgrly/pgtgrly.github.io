@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Spins the draft into threads you can see. The picture is as wide as the screen and a little higher; it is used as a ring, so each row is
 // only drawn once, when it comes into sight, and again when something in it changes.
 import { clamp } from './kit/shape.js';

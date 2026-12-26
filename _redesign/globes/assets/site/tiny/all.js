@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every world's miniature, by the world's name. A world without one here gets a plain winter of its own, so a new world needs nothing.
 import { nature } from './nature.js';
 import { paper } from './paper.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Talks and writing: a list of lines and the pictures that go with them. Pointing at a line brings its picture up.
 import { picturesFor } from '../pictures/index.js';
 import { C } from '../wall/paint.js';

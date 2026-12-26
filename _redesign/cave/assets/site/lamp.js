@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The only light there is: a hollowed stone full of fat, with a wick of twisted moss in it.
 import * as T from './kit/three.min.js';
 import { NOISE } from './stone/noise.js';

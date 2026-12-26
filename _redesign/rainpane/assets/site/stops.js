@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What each of the six stops adds to its heading. A stop can have: open(glass) → lines to draw, step(dt, w), draw(light), uniforms for the pane,
 // press(x, y) → true when it answered, or 'hold' when it wants move(x, y) and leave() as well, and breathe(x, y).
 import { Drop } from './drop.js';

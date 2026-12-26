@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch as this sea made them: a copper diver and his copper dog, long enough on board for vines to move in.
 import * as T from './kit/three.min.js';
 import { Puppet, ROBOT_POSES, FETCH_POSES, towards } from './kit/mascot.js';

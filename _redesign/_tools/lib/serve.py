@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Shows a built site on this computer, packed the way GitHub Pages packs it. Nothing is sent to Google Analytics from here."""
 import functools
 import gzip

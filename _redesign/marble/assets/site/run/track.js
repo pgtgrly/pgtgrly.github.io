@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The track: one closed loop. A marble's place is worked out once for every sixtieth of a second of the whole trip,
 // so any number of marbles can share it, and the machine can be run backwards.
 import { clamp, mix } from '../kit/shape.js';

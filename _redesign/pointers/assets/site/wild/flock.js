@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The waders: white arrows. They stand up and to the left, feed, get startled, go up together, wheel so that the whole flock flashes white and then dark, and come back to where they stood.
 import { TAU, clamp, mix, smooth, rng } from './gl.js';
 export const LEAN = [-0.3827, 0.9239, 0],

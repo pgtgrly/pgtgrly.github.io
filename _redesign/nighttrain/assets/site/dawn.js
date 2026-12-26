@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The world behind the last carriage at sunrise: rails that run away to a point, a wet beach, the sea with the sun just out of it, and wires that dip and rise from pole to pole.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

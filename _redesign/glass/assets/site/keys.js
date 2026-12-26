@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same by keyboard: arrows go from pane to pane, Enter does what a tap does, Escape steps back.
 import { $, canvas, say } from './page.js';
 import { w } from './world.js';

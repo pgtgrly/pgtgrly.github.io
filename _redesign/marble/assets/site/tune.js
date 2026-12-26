@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Five beats to a bar, because a marble never arrives when you expect. Everything here is something a marble could hit.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The large-letter card: cream linen, a sunburst over the lake, and the name in fat letters with deep sides.
 // Every letter is a window on a place. All of it is measured in millimetres, with 0, 0 in the middle of the card.
 import * as T from './kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small stuff that flies about: dust, drops, notes, stars, screws, and the lines that say "look here". All of it slides along with the street.
 import { PAINT, oval } from '../draw/ink.js';
 

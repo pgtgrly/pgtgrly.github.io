@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way from page to page.
 
 export function way({ L, tall, coin, cx, z, w, order, pages, chain, tag }) {

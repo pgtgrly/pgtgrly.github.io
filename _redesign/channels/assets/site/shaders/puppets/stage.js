@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The puppet programme: the painted stage, the light on it, the fuse, the bang and the way from one app to the next.
 import { PICTURE } from '../picture.js';
 import { SOLID } from './solid.js';

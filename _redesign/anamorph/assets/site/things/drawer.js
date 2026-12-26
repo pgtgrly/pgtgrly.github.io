@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rest: racket, hanger, saw, skittle, scissors, bulb, dice, bell, brush, and a boat.
 import { S, at, ball, box, can, ext, pipe, ring, rod, sheet, spline, swell, turn, V } from './cut.js';
 

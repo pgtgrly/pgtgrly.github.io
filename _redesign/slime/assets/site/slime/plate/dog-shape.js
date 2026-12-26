@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot dog, as the yellow mould grows him: he is the end of a vein, so his tail goes down into it.
 import { mix } from '../../kit/shape.js';
 import { pen, eyes, turn } from './figure.js';

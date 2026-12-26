@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The press: lace first, then the engraving, then the sheet with the light on it, and the loupe over that.
 import { gl, Mesh, Target, clamp, cover, picture, raw, smooth } from './gl.js';
 import * as cut from './cut.js';

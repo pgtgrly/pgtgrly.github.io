@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The paints. Every paint is eight steps from shadow to light, so a lamp never blends a colour: it moves a pixel along its own row.
 const rows = {
   sky: '0d1223 10172b 141b30 181f38 1b2941 202d48 2c3a59 3d4c6e',

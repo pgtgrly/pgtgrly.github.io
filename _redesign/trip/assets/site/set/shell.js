@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room itself: walls, ceiling, floor, skirting and two windows.
 import { clamp, mix } from '../kit/shape.js';
 import { at, ball, can, geo, sheet, paint } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The blog, the posts and the missing page: a view of the level behind the title. The words come first; the level is built in a worker,
    and one picture of it is drawn when it is ready. Every title has a place of its own, found from its letters. */
 import { View } from './view.js';

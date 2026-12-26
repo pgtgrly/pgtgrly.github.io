@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole floor, in the order it falls: which stone stands where, in which colours, and when the wave gets there.
 // All of it hangs on one line of time. `marks` says when the wave is where, and `trail` where on the floor it is by then.
 import { PITCH } from '../topple.js';

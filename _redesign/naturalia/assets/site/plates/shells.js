@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The apps: one shell from three sides. Another app, and its four numbers slide until it is another shell, with another mark on its back.
 import { numbers } from '../folio/gl.js';
 import { rgb } from '../folio/dyes.js';

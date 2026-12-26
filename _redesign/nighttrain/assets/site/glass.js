@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The window itself, worked out for each point of the picture: what light comes through it, what light it sends back, and what every drop of water on it does to both.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

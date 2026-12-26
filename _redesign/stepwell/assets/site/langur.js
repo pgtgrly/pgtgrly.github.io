@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Langurs: long silver-brown bodies, black faces in a pale ruff, tails longer than they are. They bound on all fours and sit upright.
 import * as T from './kit/three.min.js';
 import { mix, TAU } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The tree the writing hangs in: one lantern for every post, however many there are.
 import { P } from '../art/paints.js';
 import { lantern } from '../art/parts.js';

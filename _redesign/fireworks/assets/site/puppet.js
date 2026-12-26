@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What Botch and Fetch are made of. "Living fireworks" is a real old trade: performers in black, hung with small burning tubes, so that only the fire draws them.
 // A figure is a handful of black solids. Every solid is outlined, from wherever you stand, by a row of lances along its own edge.
 // Lengths are metres on the raft: x to the right, y up, z towards you.

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drawing of Sickbay, the letters of the pretend machine: every dot of every letter.
 //   node sickbay.mjs <folder>      writes sickbay-400.json and sickbay-700.json, which makefont.py turns into font files
 // A letter is "row:dots/dots/…", counted from the top of the capitals (row 0). The baseline is under row 10. "x3" repeats a row.

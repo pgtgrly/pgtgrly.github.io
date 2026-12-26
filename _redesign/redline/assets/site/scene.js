@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visor. This joins its parts: the page, the flight through the dark, the lamps, the mirror and what the eye sees of them.
 import { Page } from './page.js';
 import { Flight } from './flight.js';

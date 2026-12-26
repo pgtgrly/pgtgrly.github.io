@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Three pigments, mixed the way paint mixes: each one soaks up some of the light and throws some back, wavelength by wavelength.
 import { smooth } from './kit/shape.js';
 const N = 41,

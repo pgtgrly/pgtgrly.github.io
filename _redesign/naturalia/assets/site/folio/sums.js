@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small sums.
 export const TAU = Math.PI * 2;
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The show-card alphabet as outlines: how wide, then the outer line and the holes, as x, y, x, y, in hundredths of the height.
 export const ABC = {
   A: [

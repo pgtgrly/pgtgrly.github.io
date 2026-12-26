@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page is a loading bar and the scroll is its clock: one step of time, and how the page keeps up with it.
 import { state } from './state.js';
 import { clamp, smooth } from './tube.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wall the chameleon copies. The visitor paints it with the buttons; if they don't, it is repainted now and then.
 import { $$, S, still } from './set.js';
 import { who, relight, colourOf } from './cast.js';

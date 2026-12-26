@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The strip of coat at the top of the blog, the posts and the 404 page: the same reaction on a flat sheet, painted without WebGL.
 const cv = document.querySelector('.hide'),
   x = cv.getContext('2d'),

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The knobs on the box follow the numbers, and the real words and controls lie exactly over the drawn ones.
 import { tube, seen, N, sheets, knob } from './box.js';
 import { sound, volume } from './noise.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Blue noise: a small square of numbers in which no two neighbours are alike, so that what is left out of one picture never makes a pattern.
 export const BLUE = 64;
 const SOFT = 1.6; // places: how far one point keeps the next away

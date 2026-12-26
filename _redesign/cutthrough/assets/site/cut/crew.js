@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch as openings in the paper. Feet on y = 0, up is minus, facing right. What is left standing inside them
 // (eyes, a nose, the strip under a chin) is paper, so a face can be read with a whole field behind it.
 // A gap takes away one layer, so it has to lie where the pieces are one deep, or be cut once for each.

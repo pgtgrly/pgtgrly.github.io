@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One litre of magnetic liquid on a sheet of polished orange. The words are pools of it, standing up in spikes;
 // the drop hangs over them, drinks each word as you scroll and pours the next one. The pointer is a magnet.
 

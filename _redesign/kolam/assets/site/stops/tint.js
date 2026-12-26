@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Colours a closed shape: colour runs out from the finger until it meets a line.
 import { field } from './field.js';
 import { POWDER, raw } from '../page.js';

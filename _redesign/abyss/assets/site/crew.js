@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two, thirty minutes under the sea: Fetch, who swims with his ears, and Botch, who sinks unless he keeps rowing.
 // Limbs 1 and 2 are the ones that beat (see the vertex shader): his ears, and the robot's arms.
 import { TAU } from './kit/shape.js';

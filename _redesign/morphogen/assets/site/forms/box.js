@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Boxfish, carved in one go: one for each letter, side by side, with the letter grown into its flank.
 import { clamp, smooth } from '../kit/shape.js';
 import { smin, smax, len, egg, bone, lin, lay } from '../sdf.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything stands, for one size of window. All in the page's own pixels.
 import { measure } from './flock/places.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Hollow square waves in a very large dark room. The tune is on the left; the room says it again, later and softer, on the right. Under it a deep bass, and the hum of the mirror, which sinks when the mirror slows down (scene.js does that).
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

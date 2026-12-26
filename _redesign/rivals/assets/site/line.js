@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one line that cuts the page in two. It is a string: pull it and it swings back.
 import { clamp } from './ink.js';
 export class Line {

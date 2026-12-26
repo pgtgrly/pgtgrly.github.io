@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hills at the bottom of the page are made of what fell from the chambers above, and on top of that whatever the visitor poured,
 // in the order it was poured. They are built up from the ground whenever somebody comes to see.
 import { clamp } from '../kit/shape.js';

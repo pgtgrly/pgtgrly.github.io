@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cloth by ear. Satin whispers, foil crackles, rubber squeaks, velvet is nearly silent. Nothing plays until the button is pressed.
 export function rustle(button) {
   let ac,

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plan of the board, in millimetres. One for wide screens and one for tall ones; x runs to the right, z towards you.
 import { rng, clamp } from './kit/shape.js';
 import { Router } from './route.js';

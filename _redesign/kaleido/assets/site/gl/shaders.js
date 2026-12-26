@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two pictures are made for every frame. CELL: what lies in the end cap, seen straight on. TUBE: that picture seen down the mirrors,
 // one ray for every point of the screen, turned back by each mirror it meets on the way.
 const HEAD = `#version 300 es

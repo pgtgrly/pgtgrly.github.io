@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything you can hear, made on the spot. Nothing plays until you ask for it.
 export function band() {
   let ac,

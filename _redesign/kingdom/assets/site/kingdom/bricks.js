@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a kingdom is made of: houses, towers, trees, stalls, washing lines, scaffolding, barrels and hay.
 // Each one takes the island it stands on, a place, and how many seconds into the island's age it goes up.
 import { mix, TAU } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the discs are made up from: rings painted in wedges, drums, stars and petals. All of it is geometry that carries its own paint.
 import * as T from './kit/three.min.js';
 import { V, at, ball, geo, join, paint, turn } from './kit/geo.js';

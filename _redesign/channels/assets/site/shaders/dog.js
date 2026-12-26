@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The real Fetch, lying on top of the television: ivory and teal shells, a neck that bends, a tail of wire.
 import { HEAD, SOLID, CAM } from './common.js';
 

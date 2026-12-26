@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One night, in six moments: from nine in the evening to sunrise. Scrolling turns the hours.
 import { mix, smooth } from './kit/shape.js';
 

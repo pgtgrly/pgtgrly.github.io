@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bricks themselves: where each one of the box is right now, and which build it belongs to.
 import * as T from '../kit/three.min.js';
 import { rng } from '../kit/shape.js';

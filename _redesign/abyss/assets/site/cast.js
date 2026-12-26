@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who lives where, from the name at the top to the sea bed.
 import { state } from './state.js';
 import { clamp, mix, TAU } from './kit/shape.js';

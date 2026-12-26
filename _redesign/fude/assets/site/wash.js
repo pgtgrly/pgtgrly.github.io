@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Flat washes of mineral colour for the ground and the stones: azurite, malachite, ochre. Where there is no colour there is paper.
 import { HEAD } from './gpu.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, the studio's dog, in rice flour: ivory and teal, a small dark screen with two eyes, an ear that flops, an orange collar and a
 // tail of bent wire. It looks to the right. Measured from under its belly, y up; a step of 1 is from dot to dot.
 import { raw, mix } from '../page.js';

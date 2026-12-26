@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A long zither, a breath of bamboo and a great deal of nothing. The bamboo spout in the pond keeps its own time.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One square of paper. Scrolling folds it and unfolds it; between two models it always goes back to being a flat sheet, with one more set of creases in it.
 // This is where it starts. If the browser cannot draw it, the page keeps its words and its printed pictures.
 import { calm, canvas, pinned, query, root, still } from './page.js';

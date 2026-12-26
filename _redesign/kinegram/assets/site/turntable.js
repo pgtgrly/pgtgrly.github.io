@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big table and what lies on it: a wedge of colour for every disc, a deep edge that the words are painted on, and the discs themselves.
 import * as T from './kit/three.min.js';
 import { at, ball, can, drawn, join, paint } from './kit/geo.js';

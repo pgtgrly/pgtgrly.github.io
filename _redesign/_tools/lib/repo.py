@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Where things are in this repo, which worlds there are, and which of them rest."""
 import datetime
 import difflib

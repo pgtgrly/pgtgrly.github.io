@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The flounder that lies in the pool when the app you ask for has nothing to spell. Its back grows the picture of that app.
 import * as T from '../kit/three.min.js';
 import { clamp, smooth } from '../kit/shape.js';

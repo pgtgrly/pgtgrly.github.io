@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every part of the picture shares. Lengths are millimetres, measured from the spot in the groove where the fall ends:
 // x points away from the middle of the record, y along the groove (away from us), z up. Down in the groove one unit is one groove width, WIDE millimetres.
 import { LAND, WIDE } from '../sizes.js';

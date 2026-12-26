@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in: starts the picture, runs its clock, and hands on what the visitor does with pointer, keys and page.
 import { apps } from './apps.js';
 import { clamp } from './kit/shape.js';

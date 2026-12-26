@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One day, from the bottom to the top. Each hour says what colour the sky was dipped in and what light there is; between two hours they
 // run into each other.
 import { clamp, mix, smooth } from './gl.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A dead city that ran on a small star, at the last light.
 import * as T from './kit/three.min.js';
 import { start } from './kit/world.js';

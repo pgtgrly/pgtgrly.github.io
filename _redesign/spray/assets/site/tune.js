@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A dusty two-bar loop, an upright bass and a kick that sits a little behind the beat. Shake the can on the way out.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

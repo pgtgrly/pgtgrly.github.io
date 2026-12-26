@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light on everything that lies flat, and the marks that a burning glass leaves on it.
 import { HEAD, VIEW } from './common.js';
 

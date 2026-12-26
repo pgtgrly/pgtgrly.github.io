@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The windows of the dining car: warm inside and cold outside, so they have steamed up. Somebody draws in the steam with a finger, and lights go by behind the lines.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

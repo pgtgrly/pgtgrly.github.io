@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Hands, feet and horn. Drag or the arrow keys steer; a swipe up, the wheel or the up arrow overtake; a tap sounds the horn.
 import { $, CALL, canvas, KINDS, say, still } from './page.js';
 import { gap } from './driving.js';

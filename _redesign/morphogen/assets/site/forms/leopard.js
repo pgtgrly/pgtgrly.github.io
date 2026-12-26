@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The leopard, lying along the edge of a wall. Built from the inside out: spine, ribs, hips, shoulder blades, then the
 // muscles over them. It lies on its elbows and one hip; whatever hangs over the edge hangs from a joint.
 import { mix, smooth, noise } from '../kit/shape.js';

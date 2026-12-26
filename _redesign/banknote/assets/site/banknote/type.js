@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words on the note are ordinary text. When the note bends, or the loupe is over them, the same words are drawn here into its ink.
 const box = (e, base) => {
   const r = e.getBoundingClientRect();

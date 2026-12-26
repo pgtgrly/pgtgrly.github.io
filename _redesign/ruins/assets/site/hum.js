@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the city sounds like: water, a few birds, and the star, which hums louder the nearer you are and the more you feed it. Made on the spot, and only once you ask.
 import { U, STAR } from './stone.js';
 import { clamp, mix } from './kit/shape.js';

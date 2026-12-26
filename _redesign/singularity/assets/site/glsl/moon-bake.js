@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hills of the moon, made once as a map: height, cracks, stones, and bare ice that mirrors.
 export const SPAN = 0.9; // how much of the ball the map covers, from its middle
 

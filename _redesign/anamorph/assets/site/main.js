@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Walking round the cloud. Hundreds of things hang on threads in one place, and from a few spots on the ring round them they add up to something.
 import { Hall } from './hall.js';
 import { FRAME, HALL } from './picture.js';

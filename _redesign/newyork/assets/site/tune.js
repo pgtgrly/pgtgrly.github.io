@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A muted horn on a fire escape somewhere above the traffic, two in the morning, nobody in a hurry.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

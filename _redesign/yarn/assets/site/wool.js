@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Wool. One stitch is one loop of a tube, placed by three vectors on whatever it is part of; every loop knows its place along the strand, so the strand can be pulled out again.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, rng } from './kit/shape.js';

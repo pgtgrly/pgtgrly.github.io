@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: a workshop on a roof, under a sign that is not safe.
 import { K, place, V, at, ball, can, pipe, paint, join, TAU, T } from './make.js';
 import { bomb, BRAND } from '../kit/studio.js';

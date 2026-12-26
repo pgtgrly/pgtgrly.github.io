@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One plate of the book: where it lies on the page, who is on it, and what has happened to it so far.
 //
 // A plate is made by a file in plates/. It hands back:

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dog as a wind-up tin toy: a lit visor, an aerial, a spring for a tail and a key on his back. He looks along +x.
 import * as T from '../kit/three.min.js';
 import { at, ball, box, can, join, ring, mesh } from '../kit/geo.js';

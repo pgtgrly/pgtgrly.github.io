@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The glazier's bench along the foot of the page: jars of colour, the time of day, the weather; and the buttons in the slabs.
 import { $, $$, say } from './page.js';
 import { w } from './world.js';

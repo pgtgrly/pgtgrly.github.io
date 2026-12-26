@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Glass marbles. Each one is worked out per pixel: light bends in, passes the coloured glass inside, and bends out again.
 import * as T from '../kit/three.min.js';
 

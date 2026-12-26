@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sums. Days are counted from 13.0.0.0.0 4 Ajaw 8 Kumk'u, which is day 584283 of the astronomers' day count (11 August 3114 BC in the calendar we would use now).
 export const START = 584283;
 export const SIGNS = [

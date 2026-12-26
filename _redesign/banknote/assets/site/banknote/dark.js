@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Under a black light: jellyfish and a shoal, in inks that only show there.
 import { M4, clamp } from './gl.js';
 import * as F from './glow.js';

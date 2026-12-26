@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Somebody made of grains. An actor draws itself here in simple shapes, in units with its feet at 0, 0 and up as minus; every cell a
 // shape covers becomes one grain. The heap can fall apart and pour itself up again.
 import { BODY_H, BODY_W } from '../look/chem.js';

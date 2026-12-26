@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The square and its day. Scrolling is what time does; your pointer is a mirror.
 import words, { before, after } from './words.js';
 import { M, add, sub, unit, dot, clamp, mix, smooth, len, lerp } from './gl.js';

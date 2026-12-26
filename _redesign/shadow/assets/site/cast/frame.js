@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the play hangs in: the cloth border at the top, the rods, and the boards that carry the words.
 import { mix } from '../kit/shape.js';
 import { DYE, piece, smooth, box, inset } from '../hide.js';

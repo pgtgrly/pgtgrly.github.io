@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One glass tube, bent into the name. Units: the tube is 1 wide from its middle to its wall, letters are 8 tall from middle to middle.
 // Every point of the tube has a time: how much of the page must be loaded before the light gets there.
 export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v),

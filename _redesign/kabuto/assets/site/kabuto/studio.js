@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens in the workshop. Botch shows everyone the mask he made of himself, Fetch puts up with being dressed for battle,
 // the crests change places when another app is shown, and the fuse on the studio's sign does what fuses do.
 import * as T from '../kit/three.min.js';

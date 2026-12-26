@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Plants that open at night.
 import { TAU, clamp, rng } from './gl.js';
 import { pile, skin, cat, egg, rope } from './forms.js';

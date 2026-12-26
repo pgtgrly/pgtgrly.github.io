@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stop 2: thirteen brass tubes under the slope. Every marble rings one of them on its way over, so a tune comes out by itself.
 import { ball, can, Many } from '../kit/geo.js';
 import { STEP } from '../run/track.js';

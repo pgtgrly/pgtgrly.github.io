@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drop and what it is drawn with: the graphics card’s programs, the letters as distances, the ball’s spikes.
 import { state } from './state.js';
 import { clamp, rng } from './kit/shape.js';

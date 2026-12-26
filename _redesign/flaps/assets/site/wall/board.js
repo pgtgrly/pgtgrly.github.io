@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wall itself: thousands of modules, each a box on a rail with a drum of cards inside it. A top card, a bottom card and one falling
 // between them. Drawn as real boxes under light from tall windows, with the hall round it. Nothing here knows what the pages say.
 import { BEAM_F, BEAM_V, MOTE_F, MOTE_V } from '../hall/glsl/air.js';

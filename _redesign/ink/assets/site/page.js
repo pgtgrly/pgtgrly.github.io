@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every part of this world shares: the size of the sheet, the inks in use, the clock, and where the hand is.
 import { GOLD, INDIGO, PINE, SUMI, VERM, clamp, ink } from './paint.js';
 

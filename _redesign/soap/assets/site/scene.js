@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Soap films on wire frames, in an old wash house early in the morning. One unit of the world is one millimetre.
 import { it } from './soap/state.js';
 import {

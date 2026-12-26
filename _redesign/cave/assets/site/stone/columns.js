@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands between us and the wall: columns of dripstone that pass by, nearer than the paintings, with the light behind them.
 import * as T from '../kit/three.min.js';
 import { NOISE } from './noise.js';

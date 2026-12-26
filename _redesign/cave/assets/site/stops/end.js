@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end of the walk: everybody's hands, close together, where the daylight comes in. Two of them are not quite hands.
 import { Sheet, curve, rng } from '../hand/sheet.js';
 import { bare, blown, puff, someHand } from '../people/hands.js';

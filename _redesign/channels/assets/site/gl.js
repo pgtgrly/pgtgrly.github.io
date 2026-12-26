@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The graphics card: programs, textures, places to draw to.
 import { VERT } from './shaders/common.js';
 

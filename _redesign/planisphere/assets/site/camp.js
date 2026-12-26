@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, out for the night with a brass telescope: what they are made of. crew.js moves them.
 // Every part is made round its own joint and carries the number of its bone. They face -y; x is to the right of the picture when they look at you.
 import { Mesh, MAT, M, TAU, add, clamp } from './make.js';

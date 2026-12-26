@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One shape drawn many times, each with its own numbers. `layout` names the numbers, `list` holds a row of them for each copy.
 import * as T from '../kit/three.min.js';
 

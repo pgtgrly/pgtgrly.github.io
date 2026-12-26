@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lamps. One catches when the line comes by, and they go out again one after another when it gets light.
 import { Many, diya, painted, Flames, mesh, tall, WICKS } from './things.js';
 import { time, scene, lamps, solids, view, F, near } from '../stage.js';

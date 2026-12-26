@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name. No letter is drawn: there are only discs, and some have a piece missing. A disc turned the wrong way says nothing.
 import { Plate, letters, clamp, smooth, rng, TAU, still, wake } from './bench.js';
 import { write, nameLines } from '../kit/strokes.js';

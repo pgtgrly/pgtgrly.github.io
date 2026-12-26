@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio’s corner: mending a cut track, too much current, and the little screens with the apps.
 import { state } from './state.js';
 import { clamp } from './kit/shape.js';

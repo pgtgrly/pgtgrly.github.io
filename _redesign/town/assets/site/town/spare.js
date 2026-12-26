@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fewer triangles where nobody would see them: far off, in the shadows, out of the picture.
 import * as T from '../kit/three.min.js';
 import { join } from '../kit/geo.js';

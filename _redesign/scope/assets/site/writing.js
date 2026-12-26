@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words: the browser lays them out, then the beam writes every line in the same place.
 import { sheets, phone, NN } from './box.js';
 import { state } from './state.js';

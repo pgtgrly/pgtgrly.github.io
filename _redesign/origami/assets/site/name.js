@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name on the front of the sheet, in letters that are folded strips of paper themselves.
 import { trace } from './stamp.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ice where the next app is being made: ridges cut from card, and the floe printed on the page under them.
 import { TAU, rng } from './kit/shape.js';
 import { star } from './paper.js';

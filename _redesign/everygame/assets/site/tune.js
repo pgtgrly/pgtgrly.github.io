@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One tune, thirty-two bars, and ten machines to play it. It never stops at a turn: whoever comes in goes on from the bar the last one was in.
 // The first machine has no music at all, only a beep for every hit. So there the ball plays the tune, one note a hit.
 import { read, song } from './sound/score.js';

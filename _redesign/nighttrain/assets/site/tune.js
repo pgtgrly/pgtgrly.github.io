@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the night train sounds like. The joints in the rails are the beat, so the tune goes as fast as the train does; brushes keep it company, and an upright piano plays a few carriages away.
 import { song } from './sound/score.js';
 import { degree, hz } from './sound/theory.js';

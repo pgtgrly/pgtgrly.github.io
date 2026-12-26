@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name, in stacks of chips. Where each chip belongs is worked out from the letters; how it gets there is left to physics.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, noise, rng } from './kit/shape.js';

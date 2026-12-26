@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch at home. To begin with they are a television and a footstool; nobody has looked at them properly yet.
 import { state } from '../state.js';
 import { mix, smooth, TAU } from '../kit/shape.js';

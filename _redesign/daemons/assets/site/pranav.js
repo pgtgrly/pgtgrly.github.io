@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The first line of the map, walked from left to right. Every room is a stroke of a letter and the doors between them are small. */
 import { LT, TINT as T } from './pal.js';
 import { wall as W, floor as F, drawers, tapes, seats, drape, lock, plush, parquet } from './signs.js';

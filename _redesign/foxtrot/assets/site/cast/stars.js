@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch. Between two stops they walk while the street goes by; how fast is up to the scroll bar. At a stop they have
 // their marks, and the scene there says what they do on them.
 import { Botch } from './botch.js';

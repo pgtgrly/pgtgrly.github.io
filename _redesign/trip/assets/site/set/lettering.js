@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name on the back wall: puffed letters, like enamel. The lines on the wallpaper run where these letters send them.
 import { clamp } from '../kit/shape.js';
 import { geo } from '../kit/geo.js';

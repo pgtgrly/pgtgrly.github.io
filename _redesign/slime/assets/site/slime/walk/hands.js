@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a hand can do down here: throw an oat, strew salt, cut a vein, or startle whoever is there.
 import { clamp, rng, smooth } from '../../kit/shape.js';
 import { block, cut } from '../mould/ground.js';

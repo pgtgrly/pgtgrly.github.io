@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The card in your hand, or on its rack: ten windows in front, stamps on the back. It keeps the small pictures that are in both.
 import * as T from './kit/three.min.js';
 import { mix, smooth } from './kit/shape.js';

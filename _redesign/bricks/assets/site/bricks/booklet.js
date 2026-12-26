@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words: on a white tile at the first stop, and in the building instructions that belong to the bricks at all the others.
 // Each page shows its build half made, drawn from the bricks themselves, and the pieces it takes, counted from the real thing.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A painted plank over the blog, the posts and the lost page. It is painted once, and again if the window changes width.
 import { loaded } from './faces.js';
 import * as A from './paint.js';

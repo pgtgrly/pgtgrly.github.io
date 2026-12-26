@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The inside of your own truck: a painted dash, a wrapped wheel, a cloth with tassels, marigolds, and a lemon with green chillies for luck.
 // All of it hangs on the camera, so its measures are metres from your eyes.
 import * as T from '../kit/three.min.js';

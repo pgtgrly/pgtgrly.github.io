@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Moving pictures out of little blocks: every card has six, in at most two paints.
 import { face, groundOf, solid } from './paint.js';
 

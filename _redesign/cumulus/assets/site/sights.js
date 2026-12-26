@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What there is to see at each stop, besides the deck and the name. Each sight hands out things to draw: { z, draw(world, air) }.
 import { TILE, TUFTS } from './cloud/heaps.js';
 import { FLOOR, smooth, mix } from './flight.js';

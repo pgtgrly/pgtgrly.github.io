@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light in the room, worked out once: sun through two windows, thrown from wall to floor to ceiling until it settles. It is kept with the room at rest, so when the room bends, the light stays where it was.
 import * as T from './kit/three.min.js';
 import { rng, TAU } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The needle: a cone of diamond with a round point, wedged between the two walls, and the glow that it makes.
 export const GEM = `
 uniform vec3 uWarm, uChill, uTint, uSky; uniform float uFog;

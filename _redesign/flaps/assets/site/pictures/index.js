@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Which picture hangs beside a talk or a post. A title is known by a word in it; one that nobody has drawn for yet gets a large first letter
 // on rays, in paints of its own, so new posts look after themselves.
 import { change, preface, python, surface, wrap } from './posts.js';

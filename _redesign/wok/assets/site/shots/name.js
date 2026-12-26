@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // First shot: the name as real noodles, thrown up over the wok. Scrolling on lets it all fall in; the button pulls the dough again.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, rng, smooth } from '../kit/shape.js';

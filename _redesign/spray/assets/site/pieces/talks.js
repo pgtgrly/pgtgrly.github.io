@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Talks, at night, in paint that keeps some daylight for itself.
 import { Art, fit, letters, cloud, gleam, boxOf } from '../spray/art.js';
 import { FAT } from '../spray/letters.js';

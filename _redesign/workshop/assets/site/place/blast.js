@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bang: a ball of fire that swells, tears open into smoke and drifts off, with embers and grass thrown out of it.
 import { P } from '../art/paints.js';
 import { clamp, cloudy, ease, hash, mix } from '../art/sheet.js';

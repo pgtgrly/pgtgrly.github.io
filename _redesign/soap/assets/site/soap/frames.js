@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Wire frames pulled out of soap. The film between the wires is a mesh that keeps shrinking its own area, so it settles into the real minimal surface.
 import * as T from '../kit/three.min.js';
 import { TAU } from '../kit/shape.js';

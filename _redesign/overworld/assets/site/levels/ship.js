@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fourth level: a ship in the air, with a sail for every talk. The map lies far below, turned and laid flat like a table.
 import { Px, ramp, hex, rng, clamp, mix, sprite } from '../px/px.js';
 import { rows, stops, cloud } from '../px/sky.js';

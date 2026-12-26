@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Neither ear is given a tune. The left has every other note and so has the right, jumping about; the melody is only in your head.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

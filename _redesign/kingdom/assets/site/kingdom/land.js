@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The kingdom itself: four islands and the bridges between them.
 // Every piece says how many seconds into its island's age it goes up. Scrolling is what makes an island older (scene.js).
 import { builder } from './builder.js';

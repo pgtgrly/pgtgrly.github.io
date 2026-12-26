@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The six letters of the name as they are sawn out of coloured plastic: wide, round and heavy, 1.66 by 2.5 inches.
 const { PI } = Math;
 const poly = (c, ...p) => {

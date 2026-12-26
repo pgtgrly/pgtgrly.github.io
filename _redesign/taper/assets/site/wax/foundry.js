@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Keeps every lump of wax up to date: asks the worker for the ones that have burnt on the most, and puts what comes back on the card.
 import * as T from '../kit/three.min.js';
 import { KINDS } from './kinds.js';

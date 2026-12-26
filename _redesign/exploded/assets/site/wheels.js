@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rest of the site gets the drawing instead of the watch: a real gear train in thin lines, turning. The lost page gets a watch that has stopped.
 import { dog, robot } from './sketch.js';
 

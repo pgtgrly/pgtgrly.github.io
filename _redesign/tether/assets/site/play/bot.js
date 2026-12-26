@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Plays the game by looking at it. Every level brings a list of goals; each says which keys to press until it is reached.
 const PATIENCE = 14; // seconds for one goal; more than that and something is wrong
 

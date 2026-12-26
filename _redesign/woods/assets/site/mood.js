@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the wood is seen at this hour, how it answers the hand, and one step of time.
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { frame } from './see.js';

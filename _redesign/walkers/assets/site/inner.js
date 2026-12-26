@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: one word on treadmills across the top. Nobody has taught these letters anything; they start when you arrive.
 const body = document.body,
   root = document.documentElement,

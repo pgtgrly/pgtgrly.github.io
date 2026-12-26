@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things that are only there in the drawing.
 import { unit } from './gl.js';
 import { MAT, sketch, round } from './make.js';

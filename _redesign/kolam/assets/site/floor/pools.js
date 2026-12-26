@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cheap light on the floor: a pool under every lamp that is not worked out properly, and a soft oblong on words in flour.
 
 // the floor works out the light of the nearest few lamps properly; under all the others lies a pool of light like this

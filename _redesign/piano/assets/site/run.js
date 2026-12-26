@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dog on the keys. All you see of him is the keys going down as he gallops along them, and back.
 import { clamp } from './kit/shape.js';
 import { midi } from './keys.js';

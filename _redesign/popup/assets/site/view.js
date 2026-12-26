@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the camera stands so that the whole book fits, and the real words laid over the printed ones.
 import * as T from './kit/three.min.js';
 import { V } from './kit/geo.js';

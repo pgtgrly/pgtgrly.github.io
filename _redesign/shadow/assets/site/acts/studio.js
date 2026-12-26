@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The second act: the studio. Botch drums, Fetch brings a light, and its mark goes off and changes the game's word. For any other app they clear the stage and a shield with its picture comes down.
 import { clamp, mix, smooth as ease } from '../kit/shape.js';
 import { game, guest } from '../words.js';

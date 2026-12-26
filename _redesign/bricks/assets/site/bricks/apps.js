@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands at Botch's feet for each of the studio's apps: the letters it spells, or else its picture, cut to a grid of bricks.
 import { list, spelling } from '../words.js';
 import { draw } from '../marks.js';

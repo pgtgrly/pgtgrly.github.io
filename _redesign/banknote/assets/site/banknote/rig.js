@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A puppet in pieces. Every piece hangs from another and eases towards where it should be; arms, legs and tails are ropes
 // that are bent again for every picture. Lengths are page pixels, so the lines on a puppet are as far apart as everywhere else.
 import { M4, clamp, mix } from './gl.js';

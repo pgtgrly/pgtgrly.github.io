@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The soap inside a film. It is a flat liquid: thick patches sink, thin ones rise along the edges, and everything carries everything else.
 import * as T from '../kit/three.min.js';
 import { NOISE } from './noise.js';

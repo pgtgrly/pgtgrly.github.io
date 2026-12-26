@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bigger things stand in numbered places along the road. When you pass one it is used again further on.
 import * as T from '../kit/three.min.js';
 import { V } from '../kit/geo.js';

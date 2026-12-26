@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The order of things on the card: the street sharp, wide and out of focus; then the state of the pane; then the pane itself.
 import { Card } from './gl.js';
 import { QUAD, CITY, LIGHT, SIGN, BLADE, MOVER, BLUR, COPY } from './street.js';

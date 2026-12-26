@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A bison: nearly all of it is shoulder. Charcoal in the mane, red behind.
 import { curve } from '../hand/sheet.js';
 import { four } from './beast.js';

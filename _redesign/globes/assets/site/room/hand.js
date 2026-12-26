@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A globe taken down from the wall, or brought by Fetch: it comes close, you can turn it and shake it, and go into the world it is of.
 // The panel beside it (.held in index.html) says which world that is.
 import { V } from '../kit/geo.js';

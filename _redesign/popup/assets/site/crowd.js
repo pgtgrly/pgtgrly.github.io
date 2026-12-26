@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The audience: two rows of heads, and hands that go up when there is something to ask.
 import { join } from './kit/geo.js';
 import { mix, rng, smooth } from './kit/shape.js';

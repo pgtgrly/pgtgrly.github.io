@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The top of the inner pages: bricks on a green plate, seen from the side. They drop in when the page opens; press anywhere to drop another.
 const c = document.querySelector('.shelf'),
   x = c.getContext('2d'),

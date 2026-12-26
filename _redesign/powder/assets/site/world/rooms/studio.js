@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's cold chamber: a snow floor, icicles, the bomb full of powder on its orange disc.
 import { clamp, mix, noise } from '../../kit/shape.js';
 import { M } from '../../look/stuff.js';

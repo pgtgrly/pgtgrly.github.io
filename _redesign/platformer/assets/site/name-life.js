@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What moves on the page: a flag, chimney smoke, a small bomb somebody left lying about, birds.
 import { RED, GOLD, ORANGE } from './pen.js';
 const { sin, cos, max } = Math;

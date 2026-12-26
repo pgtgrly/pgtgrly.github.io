@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the page is, and where the camera stands for it.
 import { it } from './it.js';
 import { jobs } from './time.js';

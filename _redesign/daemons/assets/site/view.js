@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The picture, a column at a time: rooms with their own floor and ceiling heights, looked at through one another.
    Every pixel is a number from 0 to 255; the light tables in pal.js turn it down with distance. */
 import { MAPS, mixes } from './pal.js';

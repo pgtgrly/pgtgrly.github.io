@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts the ground on the screen: the places from land.js, lit by the sky that is over them, by the Moon, and by whatever lamps people have left on.
 import { SIZE, TAU } from './make.js';
 const SHARE = `

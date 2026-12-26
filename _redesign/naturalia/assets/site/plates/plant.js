@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The posts: a plant for each, held down by strips of paper that nobody told it about. It comes up as you arrive.
 import { Body } from '../folio/body.js';
 import { plant } from '../folio/plant.js';

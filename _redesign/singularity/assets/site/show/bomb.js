@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb on its way in. It falls as things do near a hole of mass 1, seen from far away: ever slower, and it never quite gets there.
 // Its own clock runs from 10 to 0 over the whole fall to the middle; the edge comes a moment before 0.
 import { clamp, smooth } from '../kit/shape.js';

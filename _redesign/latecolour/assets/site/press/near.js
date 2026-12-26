@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things that stand between us and the street, solid black, and pigeons.
 import { box } from './pen.js';
 import { N, I } from './inks.js';

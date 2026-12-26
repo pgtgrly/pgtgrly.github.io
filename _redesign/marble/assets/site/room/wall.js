@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wall the machine hangs on, and the window behind you: only its bars exist, to throw their shadows.
 import * as T from '../kit/three.min.js';
 import { Many } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lamplighters' round: Botch rides the ladder along the end wall with his pole, Fetch pushes it.
 // When another app is asked for they roll to the other side of its picture. When somebody wants the fuse lit, that is his job.
 import * as T from './kit/three.min.js';

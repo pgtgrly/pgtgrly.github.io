@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: where the visitor is, where the wind is, and what is drawn.
 import { World } from './world.js';
 import { Steed } from './steed.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One picture of the wall, or only the patches with something alive in them.
 import { state } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's bomb: the ball, its cap and fuse, a crack, the spark, and the smoke afterwards.
 import { TAU, rng } from './gl.js';
 import { egg, pile, rope, spin } from './forms.js';

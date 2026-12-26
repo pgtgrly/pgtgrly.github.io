@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the missing page: a piece of the map behind the title, and at the foot of the window
 // Fetch, who has come as far as the visitor has read. At the end he reaches Botch.
 import { Px, hex, clamp } from './px/px.js';

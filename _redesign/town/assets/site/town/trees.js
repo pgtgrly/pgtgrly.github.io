@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Gulmohar, jacaranda, rain tree, coconut. The leaves are single cards the light comes through.
 import * as T from '../kit/three.min.js';
 import { tree, thinStuff } from '../kit/nature.js';

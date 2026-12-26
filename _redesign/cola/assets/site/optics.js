@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light. Every pixel follows a ray through the front of the glass, the cola, whatever ice, fruit and straw is in the way, and out at the back
 // to a bright window. Cola eats blue first, then green, then red, so a short way through it is gold and a long way is nearly black.
 export const HEAD = `#version 300 es

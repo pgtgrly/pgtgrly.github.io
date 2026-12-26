@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Roman capitals the way they are cut in stone: a brush lays the thick and thin strokes, a chisel follows with a V. Drawn here by code, then turned into depths.
 import { geo } from './kit/geo.js';
 import { mix, noise } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One second of an orchestra, held for a minute. You can hear the chord turn over in the light.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

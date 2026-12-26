@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The roof: a bell, Botch who strikes it, Fetch who pulls its rope, and the mouse that comes up the clock.
 import * as T from '../kit/three.min.js';
 import { mix, smooth } from '../kit/shape.js';

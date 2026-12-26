@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The card that draws, the layers of earth with their colours, and what all the shaders share.
 import * as T from '../kit/three.min.js';
 import { NS, NT } from './ground.js';

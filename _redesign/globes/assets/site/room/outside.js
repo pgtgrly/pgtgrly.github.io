@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The evening behind the window: hills under snow, a village with its lamps lit, a moon, and flakes at three distances.
 import * as T from '../kit/three.min.js';
 import { WINDOW } from './plan.js';

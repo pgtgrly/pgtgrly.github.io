@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is stuck or painted on top of a piece: papers, stickers, and the visitor’s own.
 import { now } from './now.js';
 import { gl, picture, square, mix } from '../spray/gl.js';

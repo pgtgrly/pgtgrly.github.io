@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A letter as a soft body: points joined by springs, some of which are muscles. Heights are in metres, a letter is one metre tall.
 import { GLYPH } from '../kit/strokes.js';
 import { CREW } from './crew.js';

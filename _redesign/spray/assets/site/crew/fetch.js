@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dog as a painted character: mostly head and paws, a scarf, ears that lag behind, and a tail that is a brush full of paint.
 import { oval, soft, eyes, fade, INK } from './can.js';
 

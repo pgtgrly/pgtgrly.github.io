@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The face that comes up in the curtains, as a map of heights.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './kit/shape.js';

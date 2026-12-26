@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every wheel in the watch is a loop with its own number of teeth: five, seven, eight, twelve. They all start together and take minutes to meet again.
 // Five beats a second, like the real thing.
 import { song } from './sound/score.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bag for work: a laptop with everything in it, a soft bag with pockets, and a magnifying glass for every pocket.
 import { curve, mix, round, rounded, TAU } from '../forge.js';
 import { steps } from './cases.js';

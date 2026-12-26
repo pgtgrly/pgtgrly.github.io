@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's own runs. A push goes from stone to stone by who stands within reach of whom; after a while they all stand up again, the last one first.
 import { H, PITCH, FAR } from './topple.js';
 

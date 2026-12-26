@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Turning things: a turn is four numbers (a quaternion), and turns are put together with `both`.
 import { RAD } from './page.js';
 

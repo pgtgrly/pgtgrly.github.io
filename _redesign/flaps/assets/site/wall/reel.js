@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Drawn figures cut up for the wall. Every card can hold only two paints, so each piece of a drawing keeps the two it needs most and the
 // line between them. The pieces lie in one long reel, and any card can show any piece: that is how a figure walks across the wall.
 import { REEL } from './board.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Enamel: dials with their figures, plates that hang in a hall for years, and the blued hands that go over them.
 import * as T from '../kit/three.min.js';
 import { TAU, rng } from '../kit/shape.js';

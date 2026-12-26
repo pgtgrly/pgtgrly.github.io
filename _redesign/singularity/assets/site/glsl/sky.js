@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two pictures that are made once: a tile of cloud, four different ones in one, that repeats without a seam;
 // and the far sky without its stars, the Milky Way with its dust, on the six faces of a cube.
 export const NOISE = `in vec2 uv;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Channels. Every one has its own stretch of the page, so the wheel, a finger, the keys and the remote all change them the same way.
 import { clamp } from './kit/shape.js';
 import { screen } from './place.js';

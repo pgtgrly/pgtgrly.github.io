@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sheet: washi with its fibres, the hairs of the brush, and the last step, where washes and ink are laid on the paper.
 import { HEAD } from './gpu.js';
 import { dice } from './chance.js';

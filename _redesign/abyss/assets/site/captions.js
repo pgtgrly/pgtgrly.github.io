@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words, lit by the same lamp.
 import { state } from './state.js';
 import { root, cv, band, $ } from './abyss.js';

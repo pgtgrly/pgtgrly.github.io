@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The posters beside the studio's words. The featured app's letters are one poster each, and the late ones only turn up
 // after the bang; any other app gets its mark, pasted up several times over, as posters are. When the app changes the old
 // ones tear off and the next ones are slapped up.

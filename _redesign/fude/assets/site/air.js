@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What moves in the air: the sun, birds, falling petals, a gust, rain, and kites. All of it is drawn again for every picture.
 import { BODY, BROAD, DAB, DISC, FACES, HUSH, LINE, SWELL, TAPER, pigment } from './brush.js';
 import { clamp, dice, mix, smooth } from './chance.js';

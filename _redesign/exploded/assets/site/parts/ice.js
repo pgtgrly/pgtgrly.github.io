@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is painted on the letter disc: a cold sea, icebergs with a wire of gold round them, and stars.
 import { TAU, rng } from '../kit/shape.js';
 import { drawn } from '../kit/geo.js';

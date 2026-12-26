@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole suit, sitting on the chest it is kept in: the lacing, the mask and one of the helmets, put together at last.
 // The head hangs until somebody comes, and then it lifts.
 import * as T from '../kit/three.min.js';

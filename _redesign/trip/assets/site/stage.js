@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stage: the graphics card’s side of the room, and the shadows the sun throws in it.
 import { state } from './state.js';
 import * as T from './kit/three.min.js';

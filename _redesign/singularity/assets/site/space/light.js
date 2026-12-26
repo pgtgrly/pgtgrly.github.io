@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The paths of light round a hole of mass 1 (its edge is at r = 2), for one place to stand.
 // A path obeys u'' = 3u^2 - u with u = 1/r. It is followed once per camera position, for every angle at once; the shader then looks up
 // where a ray cuts the disc, meets a thing, or leaves for the sky. The camera falls freely or holds still, and that is in here too,

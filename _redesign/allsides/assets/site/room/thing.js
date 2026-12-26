@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a thing in the room is built with: surfaces, colours, and the mesher that turns a shape into triangles. One unit is ten centimetres.
 import { clamp, smin, smax, nets } from '../kit/shape.js';
 

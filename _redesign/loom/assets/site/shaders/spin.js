@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first pass: threads -> two pictures. One is colour and shade; the other which way the surface faces, how it shines and which way
 // the thread runs. Labels are sewn on here too. It only runs for rows that are new or that changed.
 import { thread } from './thread.js';

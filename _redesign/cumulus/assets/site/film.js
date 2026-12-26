@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What everything drawn for the window shares: the film it is taken on, the air in between, the wind of the pointer, and how a cloud answers the light of the hour.
 /** Film: bright things lose their colour slowly and never clip; the corners are a little darker; there is a grain. */
 export const FILM = `

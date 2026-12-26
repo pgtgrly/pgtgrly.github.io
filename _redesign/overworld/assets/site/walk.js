@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The walk over the map from one level to the next, and the way that is not on any map.
 import { ramp, clamp, mix, smooth } from './px/px.js';
 import { cloud } from './px/sky.js';

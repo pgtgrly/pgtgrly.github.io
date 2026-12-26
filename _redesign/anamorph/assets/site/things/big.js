@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things with legs, rungs, wheels or strings: a ladder, steps, a chair, a stool, a bicycle, a cello.
 import { TAU, clamp } from '../kit/shape.js';
 import { S, at, box, can, ext, pipe, ring, rod, sheet, swell, turn, V } from './cut.js';

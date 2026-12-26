@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bare feet, dusted with flour: whoever drew this went along beside it, and out by the gate.
 import { phone, flour } from '../stage.js';
 import { R } from './flowers.js';

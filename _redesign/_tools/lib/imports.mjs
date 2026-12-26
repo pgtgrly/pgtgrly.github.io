@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Does every import in the finished site lead somewhere, and does the file there have what is asked of it?
 //
 //     node --experimental-vm-modules --no-warnings imports.mjs <site> [folder]

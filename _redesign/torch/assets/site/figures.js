@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // People, animals and boats the way they were drawn here: heads from the side, an eye from the front, shoulders from the front, legs from the side, everybody the same number of squares tall.
 // Every figure is a list of parts for Wall.figure(): 100 units from the sole to the hairline, facing right, x = 0 in the middle.
 

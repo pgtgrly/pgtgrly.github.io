@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one line: made ready part by part, and poured as far as it should have got.
 import { fill } from './colours.js';
 import { foot } from '../floor/steps.js';

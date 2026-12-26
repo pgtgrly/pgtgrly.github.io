@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's spread: its mark, folded, with its two at work on it, and in front of it the ice where the next app is being made.
 import { V } from './kit/geo.js';
 import { smooth } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Words it grows into. A shape is a list of bars; the mould takes hold of it where it first touches it, and grows along it from there.
 import { write } from '../../kit/strokes.js';
 import { clamp } from '../../kit/shape.js';

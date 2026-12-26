@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A photograph of one cloud: walked through once, straight on, and kept. Not its colours, but how much light of three directions it would send us, how much sky it sees, how thick and how deep it is. So it can be lit again at any hour.
 import { EDGE } from './shape.js';
 

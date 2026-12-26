@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The printing press. A black line and four colour plates, each printed from its own camera and its own moment:
 // the line is where things are, the plates are where they were. Ink is see-through and mixes where it overlaps.
 import { clamp, mix, rng } from '../kit/shape.js';

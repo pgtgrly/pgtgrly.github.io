@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything in the hall that is not glass, in one shader.
 import * as T from '../kit/three.min.js';
 import { NOISE, LIGHT, LIT } from './light.js';

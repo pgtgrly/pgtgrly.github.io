@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lamp's shadow inside one globe: how far the light gets, seen from the lamp, in a small picture.
 import * as T from '../kit/three.min.js';
 import { light } from './mini.js';

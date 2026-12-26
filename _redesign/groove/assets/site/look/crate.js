@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A wooden box of singles beside the deck. Whoever flicks through it lifts one out: the one before drops back and leans forward, the rest wait leaning back. Each sleeve carries its app's own picture.
 export const SLOTS = 9; // sleeves in the box that are drawn
 export const CRATE = `

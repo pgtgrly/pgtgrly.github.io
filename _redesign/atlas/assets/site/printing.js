@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the sheet is printed: the land, its lines and letters, the paper, and the islands with the game’s letters.
 import { state } from './state.js';
 import { CELL } from './atlas/stamps.js';

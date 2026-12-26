@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a pointer or a finger is on, and what happens when it presses.
 import { apps } from '../apps.js';
 import { V } from '../kit/geo.js';

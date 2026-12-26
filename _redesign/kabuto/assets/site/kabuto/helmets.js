@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stop with the posts: a helmet for each one, on a black table that has been polished until it is a mirror.
 import * as T from '../kit/three.min.js';
 import { join, V } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Says which moment of the film goes with which place on the page, and where the camera stands for it.
 // While the page rests at a stop they get on with their work by themselves; on the way to the next stop the film runs as far as the page has come.
 export const REST = 0.4; // of a stop's height the page rests, then it is on its way

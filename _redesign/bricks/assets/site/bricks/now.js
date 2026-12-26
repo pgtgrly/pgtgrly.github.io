@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is going on this moment: where the visitor is, what they hold, what is falling. Every other module reads and writes it here.
 export const root = document.documentElement;
 export const $ = (s) => document.querySelector(s);

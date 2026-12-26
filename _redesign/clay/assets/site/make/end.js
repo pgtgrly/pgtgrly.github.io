@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The party when it is all done: the bare table, the lamps left on, a string of paper flags, the box of mouths, and a card
 // with where to go next. Crumbs of every colour the film was made of.
 import * as T from '../kit/three.min.js';

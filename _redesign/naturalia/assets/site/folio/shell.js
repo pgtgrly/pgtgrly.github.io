@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Shells, by the rule real ones follow: one mouth that keeps its shape, and four numbers for how it grows as it goes round.
 // The rule itself is in burin.js, on the card, so that the numbers can slide; here are the numbers, how big they come out, and the drawing.
 import { clamp, dice, mix, TAU } from './sums.js';

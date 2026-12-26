@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The landscapes: what is painted behind the words on each sheet, except for the studio's (studio.js) and the pond (pond.js).
 // A sheet has `spots`, the places where a drop may fall by itself (across, down, which ink), `build`, which paints what stays,
 // and `live`, which paints what moves, again for every moment.

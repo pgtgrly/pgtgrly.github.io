@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Writing on the sky: stars aimed at the points of a letter, a word at once or as it is typed.
 import { GLYPH } from './kit/strokes.js';
 import { clamp } from './kit/shape.js';

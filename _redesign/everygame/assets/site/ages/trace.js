@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shader of the last age. It follows light through the room: from the lens to whatever is in the way, on to the sun, on into the reflections, and round the
 // corners. Nothing here is a triangle: boxes with round edges, eggs, rods, a ball with felt on it, a cloth. figure.js says what the people are made of.
 import { BOARDS, DICE, FACE, TELLY } from '../glsl.js';

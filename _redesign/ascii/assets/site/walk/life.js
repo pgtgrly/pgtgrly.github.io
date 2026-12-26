@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that moves by itself: sheep, gulls, boats at their moorings, the lighthouse, and something large in the bay.
 import { TAU, clamp, rng } from '../kit/shape.js';
 import { calm } from '../page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The windows that hold the words of the page. The words are HTML; this draws the window behind them on the tube.
 // Scrolling drags them: they come up from below, stop, and leave over the top, and the frozen screen keeps a copy of every place they pass.
 import { clamp, mix } from './kit/shape.js';

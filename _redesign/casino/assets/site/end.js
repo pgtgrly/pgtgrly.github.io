@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end of the table: two clear dice, plaques pushed across to you, and a house of cards that will not survive much.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, rng } from './kit/shape.js';

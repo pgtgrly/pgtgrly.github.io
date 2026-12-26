@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From a list of parts to one shape for the graphics card: long edges cut short, so that water can bend them, and soft shade worked out beforehand.
 import * as T from '../kit/three.min.js';
 import { clamp } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 import { HEAD, ROOM } from './optics.js';
 // A bubble is a hole in the cola, so it bends light outwards: through its middle you see the glass behind it, small and wide, and past three
 // quarters of the way out the light can't get in at all and is thrown back like a mirror. That is the bright ring.

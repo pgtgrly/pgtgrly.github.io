@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other pages: one long light of the same glass, and what it throws on the paper. Drawn once; a tap gives a pane another colour.
 import { Cartoon } from './drawing/cartoon.js';
 import { find } from './drawing/panes.js';

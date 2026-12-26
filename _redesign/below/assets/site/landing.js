@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The strip at the head of the blog's pages: a few of the same sheets, with Botch and Fetch at the foot of the lamp. It moves with the pointer
 // and sinks a little as one reads on; when it is out of sight nothing is drawn.
 import { Glass } from './glass.js';

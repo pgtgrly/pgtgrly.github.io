@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The harbour: a mole of stones, a lighthouse with a beam of words, a jetty, and a boat for every talk.
 import * as T from '../kit/three.min.js';
 import { mix } from '../kit/shape.js';

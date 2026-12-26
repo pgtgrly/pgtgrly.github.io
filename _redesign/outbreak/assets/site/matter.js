@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What things in the room are made of. Every material is also lit by the picture on the screen.
 import * as T from './kit/three.min.js';
 import { paint, painted } from './kit/geo.js';

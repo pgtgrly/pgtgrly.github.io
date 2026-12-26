@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Turns whatever typeface the page is set in into real things: the letter is drawn once, its outline is followed, and the outline is sawn out of timber.
 import * as T from './kit/three.min.js';
 import { geo } from './kit/geo.js';

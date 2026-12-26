@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The press. Scenes are modelled in the round, but nothing is shaded: each panel is drawn as an inker would, with swelling contour lines, solid blacks that
 // feather out into strokes, and three flat colours laid down as dots, each plate a little out of place, on cheap paper.
 import * as T from './kit/three.min.js';

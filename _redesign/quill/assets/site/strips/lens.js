@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From light to a photograph: only one height is sharp, bright paper glows a little, and there is some grain.
 import { gl, Program, Target, COVER, cover } from '../gpu.js';
 

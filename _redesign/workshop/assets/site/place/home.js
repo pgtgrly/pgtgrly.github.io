@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's place: the computer on its shop, grown over with ivy, a pillar with a bright ball, water, steps and flowers.
 import { creeper, foliage, spires, thicket, vine } from '../art/leaves.js';
 import { P } from '../art/paints.js';

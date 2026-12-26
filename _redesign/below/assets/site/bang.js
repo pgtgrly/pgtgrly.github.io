@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens when the thing in the stove goes off. A puff of soot runs through the whole shaft, sheet after sheet, and blows the mist away:
 // for ten seconds one can see all the way down. Then the mist comes back, and somebody has put another one in the stove.
 import { mixed } from './words.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture that stands for an app: one outline from the data, on a square of 100 by 100 with y going down.
 // Every design makes it out of its own stuff. New apps bring their own outline, so nothing here changes for them.
 //

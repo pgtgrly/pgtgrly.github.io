@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A cotton swab, the shelf where used ones end up, and the fly that will not leave the picture alone.
 import * as T from './kit/three.min.js';
 import { V, at, ball, can, join, mesh, Many, pipe, paint, painted, sheet, geo } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end: Botch and Fetch stand at the edge of the last platform with their backs to us, and look at the name, which has become small and far. Below it lies a sea of short bright lines. Then the mirror runs down, see scene.js.
 import { block, show } from '../solid.js';
 import { turned, seenBy } from '../eye.js';

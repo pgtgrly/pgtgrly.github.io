@@ -1,3 +1,4 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 {%- comment -%} The shelf over the blog: a snow globe for every post, with the post's first letter in it. On a post its own globe is lit and it snows in there; on the list it snows in all of them. {%- endcomment -%}
 {%- assign shown = site.posts | slice: 0, 14 -%}{%- assign wide = shown.size | times: 74 -%}
 <svg class="shelf{% if page.layout == 'post' %} one{% elsif page.url contains '404' %} none{% endif %}" viewBox="0 0 {{ wide }} 96" width="{{ wide }}" height="96" aria-hidden="true" focusable="false">

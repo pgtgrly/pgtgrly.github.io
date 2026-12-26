@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that lies in the ground, sculpted from distance functions and curves. +y runs along a bone, +z points up out of the trench.
 import * as T from '../kit/three.min.js';
 import {

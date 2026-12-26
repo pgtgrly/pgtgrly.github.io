@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a stagehand can do. Each move sets a pose for this instant; jobs are made of moves.
 import { mix, smooth, TAU } from './kit/shape.js';
 export const wave = (t, n = 1, p = 0) => Math.sin(t * n * TAU + p),

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page in front of the dark: how far it has been scrolled, and what its words tell the picture.
 
 export class Page {

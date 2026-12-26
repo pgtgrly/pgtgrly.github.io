@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the camera is. Scrolling moves it along a rail through the city; each part of the page is a stop. The search can send it off the rail to one tower and back.
 // A key on the rail: u (which stop, and between them), eye, which way it looks, f (how long the lens is), a shift of the frame, the distance in focus, how wide the iris is,
 // how bright the name is, how much the brightest lights streak, how far the night has gone (dawn), and how far the camera is out in the room (out: 0 in the city, 1 at the desk).

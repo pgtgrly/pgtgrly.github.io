@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a hand can do on the floor: pour (click or drag), keep the rain off (hold still), turn a stone, start a search, set off the bomb, greet the two.
 const HOLD = 0.45; // seconds of holding still before a hand becomes a shelter
 const SLOP = 8; // pixels a finger may move and still be holding still

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Places for the camera tools: ?u=3 opens the page at the fourth of these, already happening.
 import { rng } from './kit/shape.js';
 import { ask, root } from './page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who stands where. b is the wall in units: w wide, h high, words the height of the text at its foot, all from the middle of the window.
 // Each place gives back a size, how far right of the middle, and how high above the foot of the wall.
 import { clamp } from './kit/shape.js';

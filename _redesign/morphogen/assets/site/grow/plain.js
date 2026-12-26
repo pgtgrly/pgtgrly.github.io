@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same skin with fewer sides, over the same points: for shadows, and for what lies under a coat of hair.
 
 // Points that lie in one small cube and face the same way become one of them. some(i): may this one go

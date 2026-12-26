@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands on the deck: the cracked bomb on the label with its wick, the letters along the front, the arm, the robot and the dog.
 export const THINGS = `
 uniform vec4 uBomb; // how large it is, how far the wick has burnt, how bright the spark, how high it is in the air

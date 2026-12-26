@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the whole cast is made with: the tints of ink they share, and how a shape becomes something the press can draw.
 import * as T from '../kit/three.min.js';
 import { blob } from '../kit/geo.js';

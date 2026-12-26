@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One step of the whole clock, and the same step for everything that hangs on it.
 import { clamp, mix, smooth } from '../kit/shape.js';
 import { fall } from '../jobs/set.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, the robot, and Fetch, the robot dog, cut from flat plates for four levels of red. Both look towards us; their feet are at y = 0.
 import { turned, nest } from './eye.js';
 import { walls, show } from './solid.js';

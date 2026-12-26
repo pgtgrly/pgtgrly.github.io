@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two characters at work. The robot types the place: at a table, on a ladder, and what he has not typed he fishes
 // out of the sea. The dog runs ahead of you with a letter in his mouth, because one of the words is not finished yet.
 import { clamp, mix } from '../kit/shape.js';

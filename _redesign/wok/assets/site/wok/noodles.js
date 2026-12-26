@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the strands look like: tubes made in the vertex shader, glossy, a little see-through, with sauce running along them.
 // Also keeps the block of numbers that says how crowded the space is, so that light can be lost inside a bundle.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The paving: one patch of eight metres that repeats. The stones are laid out once, and the photograph and the drawing both use that layout.
 import { rng, clamp, smooth, mix, add } from './gl.js';
 const N = 1024,

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The poster. The line cuts the name in two; one cat stands on it and the other stands on it from below. Everything falls towards the line, from both sides.
 import { Stage } from './stage.js';
 import { Line } from './line.js';

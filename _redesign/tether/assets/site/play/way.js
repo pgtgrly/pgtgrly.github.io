@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Finding the way on foot: which keys take somebody to a place, over steps and gaps. Used by the one who follows, and by the two when they play by themselves.
 const EDGE = 0.2; // how far in front of their feet they look for the edge
 const REACH = { robot: 3.1, dog: 5.6 }; // the widest gap each of them tries

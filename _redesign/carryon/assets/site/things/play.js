@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things to play with, and things that tick: a wooden railway, a clock, a duck, a music box, keys, coins, a kite reel.
 import { curve, mix, round, rounded, TAU } from '../forge.js';
 

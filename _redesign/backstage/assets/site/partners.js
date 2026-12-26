@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot and dog, in here: two painted wooden players who came in on a plank swing and have not been let down.
 import * as T from './kit/three.min.js';
 import { duo } from './kit/mascot.js';

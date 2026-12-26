@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Tassels by the hundred, swinging with the wind of the road and the bumps in it.
 import * as T from '../kit/three.min.js';
 import { at, ball, can, join, paint, painted, turn } from '../kit/geo.js';

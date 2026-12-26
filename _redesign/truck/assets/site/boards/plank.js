@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plain place where the real words go: deep colour, a worn sheen, a fine double line, and corners of leaves.
 import * as A from '../paint.js';
 

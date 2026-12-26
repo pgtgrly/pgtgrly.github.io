@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // After the scene: the glow of bright things (made smaller and smaller, then added up again), and the film it is all seen on.
 export const DOWN = `in vec2 uv;
 out vec4 o;

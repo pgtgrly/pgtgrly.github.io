@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What things are made of, and how light lands on them. One shader for the whole film, with a "kind" for each stuff.
 // Light goes a few millimetres into the clay: shadows have a warm soft edge, and thin pieces glow.
 import * as T from '../kit/three.min.js';

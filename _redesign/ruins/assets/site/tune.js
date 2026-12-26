@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A frame drum and a reed flute under a gong that somebody else's temple left behind; the voices came later, from a third.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

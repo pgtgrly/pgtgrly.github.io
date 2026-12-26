@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The music of the valley. While it sleeps there is only the wind and now and then one string. With every part that wakes, one player more sits down.
 // The tune is slow and has much air in it: a breath, then as long a silence, the way a brush goes across the paper and is lifted.
 import { song } from './sound/score.js';

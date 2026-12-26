@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From one build to the next: every brick unclicks, joins the ring of its colour in the air, and clicks onto its new place.
 import { clamp, mix, rng, smooth, TAU } from '../kit/shape.js';
 import { T11, mulq } from './pieces.js';

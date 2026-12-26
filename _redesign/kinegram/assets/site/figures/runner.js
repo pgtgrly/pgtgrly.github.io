@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Somebody running for all they are worth.
 import { C, S, TAU, egg, joint, limb, solid, wrap } from './clay.js';
 import { mix, smooth } from '../kit/shape.js';

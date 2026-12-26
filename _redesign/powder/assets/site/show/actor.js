@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One of the crew: a body, how it is drawn, and everything that can happen to it. What it does all day is written in crew.js.
 import { clamp, mix } from '../kit/shape.js';
 import { M } from '../look/stuff.js';

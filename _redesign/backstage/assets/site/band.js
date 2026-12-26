@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The inner pages are the same white page, resting on one length of ply. A few of the crew stand on it: they hold up the word on the blog, read along with a post, and on the 404 page they are still chasing the nought.
 const cv = document.querySelector('.crew'),
   calm = matchMedia('(prefers-reduced-motion: reduce)').matches,

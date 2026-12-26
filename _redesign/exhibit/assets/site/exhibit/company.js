@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the visitors behave. You are what they came to see: move and they gather, keep still and they lose interest.
 import { Q, go } from './players.js';
 import { rng, clamp, mix, smooth } from './clay.js';

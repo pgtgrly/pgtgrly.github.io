@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end of the tube comes off, and out they come. Everything here is worked out from one clock, so it also runs backwards.
 import { TAU, clamp, mix, rng, smooth } from './tube.js';
 import { rgb } from './things.js';

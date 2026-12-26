@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every stop of the page as a view: where, when, which way one looks and what is to be seen. The numbers stand on the page, in data attributes.
 import { skyAt } from './when.js';
 import { stops } from './stage.js';

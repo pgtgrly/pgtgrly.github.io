@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // For pictures and tests: /?u=2.5 pins the page at a place, and window.photograph(u, steps) takes it to another.
 import { canvas, query, root, still } from './page.js';
 

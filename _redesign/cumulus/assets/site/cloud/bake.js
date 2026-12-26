@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Away from the page: turns words and clouds into blocks of numbers.
 import { wordPuffs, roomOf } from './puffs.js';
 import { distances, carve, lee } from './grid.js';

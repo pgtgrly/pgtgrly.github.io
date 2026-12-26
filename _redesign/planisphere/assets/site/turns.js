@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Directions as three numbers, and turns as nine, rows first.
 import { rad } from './sky.js';
 export const mul = (A, B) => {

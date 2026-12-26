@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands in the studio's room: stones with letters, the black ball with a wick, a small wall of loose stones, and a blue penguin.
 import * as T from './kit/three.min.js';
 import { sheet } from './carve.js';

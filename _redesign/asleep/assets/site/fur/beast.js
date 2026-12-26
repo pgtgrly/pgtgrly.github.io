@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The animal: about forty-five metres of sleeping cat, as distance functions. Everything that grows on it (skin, fur, stripes, the way each hair lies) is worked out from here.
 import { clamp, mix, smooth, smin, smax, egg, bone, noise, fbm, nets, rng } from '../kit/shape.js';
 const C = Math.cos(0.62),

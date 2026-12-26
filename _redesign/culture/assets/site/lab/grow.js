@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A sheet of jelly and what lives on it. Every dot is a patch of cells: it can fill an empty neighbour, and pass on its kind, its colour and how much further it may go. Shapes come out of that alone.
 import * as T from '../kit/three.min.js';
 import { GLSL } from '../kit/look.js';

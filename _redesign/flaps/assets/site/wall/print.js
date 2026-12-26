@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything lettered: small print on long cards, words as large as a poster, and words out of little blocks.
 import { body, font } from '../faces.js';
 import { clamp } from '../kit/shape.js';

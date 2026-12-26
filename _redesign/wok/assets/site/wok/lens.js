@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera's glass: sharp where it is focused, soft discs elsewhere, a glow round what is very bright, then the grade.
 import * as T from '../kit/three.min.js';
 import { NOISE } from './light.js';

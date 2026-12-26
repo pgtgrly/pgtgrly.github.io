@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Silk cord. Every visible bit of cord is one short piece from hole to hole; a real suit has thousands of them.
 // A piece knows its two ends, which way is out, how far it stands off, and its colour. The braid itself is worked out in the shader.
 import * as T from '../kit/three.min.js';

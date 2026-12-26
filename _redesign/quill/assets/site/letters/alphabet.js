@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of this world, A to Z: the way a broad pen would go, on a square from 0 to 1. The pen makes them thick and thin.
 const arc = (cx, cy, rx, ry, from, to, n = 48) =>
   Array.from({ length: n + 1 }, (_, i) => {

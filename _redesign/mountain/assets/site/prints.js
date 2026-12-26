@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's cloth: a picture of one app, printed on it with a block. To show the next app the cloth is folded over, and there it is.
 import { apps } from './apps.js';
 import { smooth } from './gl.js';

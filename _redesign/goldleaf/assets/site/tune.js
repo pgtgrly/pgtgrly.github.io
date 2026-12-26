@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A feast day in the margin: a drone you wind with a handle, a loud pipe and a small drum with a snare on it.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

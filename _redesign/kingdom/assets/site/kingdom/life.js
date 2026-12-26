@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything in the kingdom that moves. This file keeps the list of it, the clock, and the smoke and dust; each kind of thing has a file of its own.
 import { clamp, mix, smooth, rng, TAU } from '../kit/shape.js';
 import { Pen, groundAt, heightAt } from './engine.js';

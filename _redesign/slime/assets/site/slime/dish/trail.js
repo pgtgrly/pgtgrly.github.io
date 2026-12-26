@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The crowd and the trail it leaves. Hints say where the body is, the crowd fills that in, and the skin goes on top.
 import { FLAT } from '../glsl.js';
 import { CRAWL, DROP_V, DROP_F, FADE, HINT_V, HINT_F, FLOW_F } from './crawl.glsl.js';

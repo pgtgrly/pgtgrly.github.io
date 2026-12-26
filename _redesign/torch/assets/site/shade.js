@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shadows of things that stand in the room. The flame looks away from us once a picture, and whatever it sees first is lit; the rest is not.
 import * as T from './kit/three.min.js';
 import { light } from './light.js';

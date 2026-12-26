@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The seven pictures. Each is a small world with its own light, seen from straight above; z = 0 is the plane it shares with the
 // world round it, and every world is drawn from where the one camera really is, so the nesting is geometry and not a trick.
 import { tiles } from './words.js';

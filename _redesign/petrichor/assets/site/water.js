@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Water. Two things are kept for every place on the floor: how deep it stands and which way it runs (a coarse grid, real shallow-water flow
 // between neighbours), and how far it has soaked into the stone (a fine grid, where every drop leaves its own splat).
 import { HEAD } from './gpu.js';

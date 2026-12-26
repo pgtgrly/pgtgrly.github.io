@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Heads for the ones beside us: hair of every length, hats, hoods, scarves.
 import { smin, egg, bone, ball } from './kit/shape.js';
 

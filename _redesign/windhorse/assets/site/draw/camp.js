@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What makes a camp in a meadow: a woven rug, a low painted table, a small bridge, bushes in flower, and the shade under things.
 import { rng } from '../kit/shape.js';
 import { P, mix } from '../paint/pigments.js';

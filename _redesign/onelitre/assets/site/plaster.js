@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Casting the plaster: every wall, roof, apple and letter is a simple form, laid on the one before it,
 // until there is one long relief with a height, a name for each thing that can hold colour, and how far its edge is.
 import { write, ink } from './kit/strokes.js';

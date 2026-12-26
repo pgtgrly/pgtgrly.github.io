@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two pictures of the first field: the name, standing, and the sea that lies under it.
 import { rng } from '../kit/shape.js';
 import { INK, BIG, sheet, read } from './ink.js';

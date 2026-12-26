@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What everything back here is made of. One material that knows pine, plywood, beech, paint, rope, sacking and iron, drawn by the shader from the piece's own grain.
 import * as T from './kit/three.min.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rubies everything turns in, and the gold settings of the better ones.
 import { spin } from '../metal.js';
 import { M } from '../finish.js';

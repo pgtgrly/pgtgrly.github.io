@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts a block of ordinary HTML exactly onto a poster, a board or a sheet of paper, whatever the camera does.
 import { M, smooth } from './gl.js';
 export class Print {

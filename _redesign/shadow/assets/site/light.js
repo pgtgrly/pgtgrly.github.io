@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Shadows done the way they really happen. A lamp hangs behind a cloth, thin things hang in between, and every
 // point of cloth looks back at the flame through whatever is in the way. Far from the cloth means bigger and softer.
 const HEAD = '#version 300 es\nprecision highp float;';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The printing. The land is a picture of heights; these shaders turn it into a map the way the Swiss drew theirs: tint, light from the north-west, rock drawn stroke by stroke, contours, and then paper.
 import { tiles } from '../words.js';
 const MANY = Math.max(1, tiles.length); // the letter islands

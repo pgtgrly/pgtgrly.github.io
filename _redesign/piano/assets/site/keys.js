@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The keys, and behind each of them a hammer and a string. A key can be held by a hole in the paper, a finger, or a paw.
 import { clamp } from './kit/shape.js';
 import { LOW, TRACKS } from './pictures.js';

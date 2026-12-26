@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small loose things: popcorn, salt, pepper, crumbs, leaves. They are thrown, fall, bounce and stay where they land.
 import { gl, Program } from './gl.js';
 import { NOISE } from './stuff.js';

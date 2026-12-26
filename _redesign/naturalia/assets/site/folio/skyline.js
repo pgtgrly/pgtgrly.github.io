@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A town seen across water, made up from its name: the same name always gives the same town. Two channels: what is dark, what is lit.
 import { dice } from './sums.js';
 

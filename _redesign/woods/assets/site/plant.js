@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything stands. The wood is the same every time; only what the eye can see from where it sits is planted closely.
 import { mix, smooth, rng, noise, TAU } from './kit/shape.js';
 import { write, ink, GLYPH } from './kit/strokes.js';

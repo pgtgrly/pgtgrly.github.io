@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things from the kitchen: cutlery, a flask that is still half full, a sandwich.
 import { curve, mix, rounded, TAU } from '../forge.js';
 

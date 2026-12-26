@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The viol and its bow, the guitar, the metronome, the stand and its score.
 import { clamp, mix, smooth, smin, smax, egg, bone } from '../kit/shape.js';
 import { S, C, Thing, outline, curl } from './thing.js';

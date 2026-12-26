@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The scope as a whole: it starts, it runs, and every frame it asks the beam for one more trip.
 import { tick } from './moment.js';
 import { sheets, tube, phone, S, w, knob } from './box.js';

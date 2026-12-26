@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's stage: a floor (on a phone a trestle above it as well), rails, the bomb on its cart, and a windlass on wheels.
 import * as T from '../kit/three.min.js';
 import { TAU } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Round things, built point by point: a skin over any formula, tubes, eggs, and several welded into one.
 import { TAU } from './kit/shape.js';
 import { SOLID } from './solid.js';

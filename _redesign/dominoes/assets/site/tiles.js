@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every domino in the hall: where each one stands and when its turn comes, kept in textures, and drawn a neighbourhood at a time.
 import { gl, Program, buffer, layout, numbers, dot } from './gpu.js';
 import { LIGHT, GLEAM } from './hall/room.js';

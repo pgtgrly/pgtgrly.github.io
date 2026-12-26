@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The little that is needed to talk to WebGL 2: programs, textures to draw into, and one big triangle.
 export const NOISE = `
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}

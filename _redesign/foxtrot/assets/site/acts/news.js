@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The newsreel. Every post is a front page: it comes out of the distance, spinning, and slaps flat against the glass. When the
 // street goes on, the last one finds its feet and walks along.
 import { PAINT } from '../draw/ink.js';

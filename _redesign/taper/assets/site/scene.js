@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in: starts the world, follows the scrolling, keeps it as sharp as the machine can bear, and hands on what the visitor does.
 import { Aside } from './aside.js';
 import { Hands } from './hands.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Dresses a puppet's joints in the room's own materials, so that whatever happens to the room happens to them too.
 import * as T from '../kit/three.min.js';
 import { join } from '../kit/geo.js';

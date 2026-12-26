@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Twang, stabs and a snare that will not sit still: chase music for a page that is running out of panels. The noises are the ones
 // a comic would letter: CLANG, POP, PFF, BOOM.
 import { song } from './sound/score.js';

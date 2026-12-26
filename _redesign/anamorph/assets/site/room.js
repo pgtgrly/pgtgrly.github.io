@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room itself, worked out for every point the eye falls on: the arched windows, the oak floor and what it mirrors, the panelling, the words on the walls. And the air in it.
 import * as T from './kit/three.min.js';
 import { HALL } from './picture.js';

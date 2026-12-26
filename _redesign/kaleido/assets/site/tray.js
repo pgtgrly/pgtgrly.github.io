@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The buttons at the bottom, and the tray behind the cap: what goes in, what the tube looks at, how many mirrors it has.
 import { $, canvas, root, still } from './page.js';
 import { KINDS } from './cap/fill.js';

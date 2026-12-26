@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A mould in two halves for a picture: how far every point is from its outline, and the iron that the picture is cut into.
 import * as T from './kit/three.min.js';
 import { loops } from './marks.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the kingdom sounds like: one dance in three, played by whoever lives on the island you are at.
 // The city has a recorder, a lute and a tabor, the works hammer it out, the harbour squeezes it, the library winds it up, and at night it is a lute alone.
 import { degree, hz } from './sound/theory.js';

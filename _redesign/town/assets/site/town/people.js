@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // People with somewhere to be, and people who are staying: on footpaths, roofs, benches and in queues.
 import { lampLit, U, V, at, can, paint, join, geo, clamp, mix, TAU, T } from './make.js';
 import { Many, painted } from '../kit/geo.js';

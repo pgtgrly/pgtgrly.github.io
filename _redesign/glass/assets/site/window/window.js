@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The window, and the light it throws into the hall. It is worked out again only when something in it has changed.
 import * as T from '../kit/three.min.js';
 import { at } from '../kit/geo.js';

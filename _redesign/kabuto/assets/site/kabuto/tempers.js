@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The masks themselves: one plan for each temper. Numbers are mm on the face, x out from the middle, y up from the eyes.
 import { smooth } from '../kit/shape.js';
 import { tools } from './hammer.js';

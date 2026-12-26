@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters as cumulus. A stroke is a row of towers: swollen cauliflower heads at the top, calm and slim below, torn into wisps on the side away from the wind.
 import { GLYPH } from '../kit/strokes.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the graphics card is told: the sky itself, stars, drawn lines, engraved figures, a beam, a spark and a meteor.
 import { RIPPLE } from './earth.js';
 export const HEAD = `#version 300 es

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Somebody whistling on the way to the shop, a double bass behind them, and a broom.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

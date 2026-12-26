@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The table. Everything on it is a real shape in soft window light; the painter only ever sees it once.
 import * as T from './kit/three.min.js';
 import { mesh, painted, sheet } from './kit/geo.js';

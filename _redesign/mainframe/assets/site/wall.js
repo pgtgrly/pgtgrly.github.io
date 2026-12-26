@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The latest posts on a wall of old picture tubes, none of them the same, stacked on a pallet in a side street. Each shows its own post running by, and its title stands on the glass as a real link.
 import { WALL, block } from './city.js';
 import { lights } from './solid.js';

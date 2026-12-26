@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The job: a sheet folded in four, as long as the animal on it. A light runs down the colony, and one bell answers.
 import { Body } from '../folio/body.js';
 import { colony } from '../folio/colony.js';

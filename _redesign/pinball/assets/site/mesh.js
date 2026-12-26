@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Builds everything solid on the table: turned pieces, bent wire, cut sheets, blocks. One heap of triangles, drawn in one go.
 // A corner is 9 numbers and 4 bytes: place, normal, u v, then material, moving part, and two spare bytes.
 const { cos, hypot, PI, sin, sqrt } = Math;

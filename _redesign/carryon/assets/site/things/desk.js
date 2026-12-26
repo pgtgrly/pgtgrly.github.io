@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From the desk drawer: a charger, a torch, a tripod, compasses, a folding rule, pencils, headphones.
 import { coil, curve, mix, round, rounded, dist, TAU } from '../forge.js';
 

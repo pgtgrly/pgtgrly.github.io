@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ground plan: the air and earth of each age, the floors in the letters, the joints between them and the sea.
 import { TAU, clamp, smooth, probe, rng, mix } from './tube.js';
 import { Yard, blank, beast, fish, STONE, EARTH, BARS } from './things.js';

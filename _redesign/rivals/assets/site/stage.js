@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One part of the page: a canvas behind its words, a line that divides it, and whatever happens there.
 import './line.js';
 import { Effects } from './fx.js';

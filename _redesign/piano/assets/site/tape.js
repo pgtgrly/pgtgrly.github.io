@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Playing it yourself. While you play, the piano winds back to blank paper and punches what you play into it. Stop, and it plays it back.
 import { clamp } from './kit/shape.js';
 import { track } from './keys.js';

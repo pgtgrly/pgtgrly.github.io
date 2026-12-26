@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture on film. While something moves there is one quick picture for each pose, and the lens is imitated afterwards.
 // As soon as everything holds, the shutter stays open: samples are added up, each through another point of the lens
 // and with light from another part of the room, and they fade in over the quick picture.

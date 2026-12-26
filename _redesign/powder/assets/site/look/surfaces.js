@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What each stuff looks like close by: the painted back wall of a chamber, liquids, loose grains and solid things.
 import { dye } from './light.js';
 

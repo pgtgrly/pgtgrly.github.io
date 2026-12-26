@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ten letters of the name: how they stand in a row, how they hold hands, how they hang on the title board.
 import words from '../words.js';
 import { Letter } from '../cast/letter.js';

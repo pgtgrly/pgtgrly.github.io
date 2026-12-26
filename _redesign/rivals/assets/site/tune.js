@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two players who will not agree. Whatever the low one says, the high one says upside down.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

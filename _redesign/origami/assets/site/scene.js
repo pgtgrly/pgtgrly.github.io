@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sheet and everything around it at any moment: which model it is on its way to, how it lies, and what it throws on the page.
 import { $$, RAD, calm, clamp, ease, mix, pinned, quiet, ss } from './page.js';
 import { NONE, about, both, matrix, turned } from './turn.js';

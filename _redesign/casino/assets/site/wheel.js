@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's place at the table: a wheel whose ball is a lit bomb, and a letter machine with Botch and Fetch on top.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, mix } from './kit/shape.js';

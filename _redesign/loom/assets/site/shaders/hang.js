@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The second pass: hangs the picture of the cloth, lights it, and draws the loom below it.
 import { thread } from './thread.js';
 import { LIGHT } from './light.js';

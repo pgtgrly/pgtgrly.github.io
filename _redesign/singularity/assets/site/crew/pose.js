@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a body needs whatever it is: joints that follow a hand, and one pose that turns into the next.
 import { clamp } from '../kit/shape.js';
 import { add, cross, dot, mul, RX, RY, RZ, times, unit } from '../space/vec.js';

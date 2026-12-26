@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture of an app, laid with stones from the cap. A kaleidoscope never brings anything new: it is the same stones every time.
 import { dots } from '../marks.js';
 

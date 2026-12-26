@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One letter on its treadmill: it stands, tries what it has learned so far, falls, lies there for a moment, and is lifted back on its feet.
 import { plan, Body, STEP, R } from './body.js';
 import { clamp, mix, smooth } from './gl.js';

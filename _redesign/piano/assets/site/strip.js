@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An inner page: a band of the same piano across the top, with the page's name cut in the paper.
 import { canvas } from './page.js';
 import { begin } from './start.js';

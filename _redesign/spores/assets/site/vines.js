@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things that grow. Every stem, leaf and petal knows when its turn comes, so a whole plant is one mesh that can come up, sway and die back.
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, TAU } from './kit/shape.js';

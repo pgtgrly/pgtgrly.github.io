@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Four that live in the sea: a coiled one with a hundred arms, an octopus, a squid, a prawn.
 import { blend, dye } from '../dyes.js';
 import { Form, curve } from '../form.js';

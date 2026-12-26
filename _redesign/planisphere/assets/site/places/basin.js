@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A slope above Los Angeles.
 import { Mesh, MAT, M, TAU, rng, mix, clamp, smooth, fbm, palm, person, unit, add, cross } from '../make.js';
 import { at, ground, grass, plume, Lights, bands } from './shared.js';

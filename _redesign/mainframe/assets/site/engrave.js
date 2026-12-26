@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The engraver's alphabet: every letter is a few straight cuts on a small grid, the way a pantograph cuts them into acrylic.
 // It also lays out everything the towers have to say as one long sheet of letters.
 

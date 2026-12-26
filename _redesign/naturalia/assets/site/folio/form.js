@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bodies: everything that lives in the book is put together here from tubes and skins, with the two directions a burin could follow on them.
 import { clamp, cross, dot, minus, mix, norm, plus, times } from './sums.js';
 

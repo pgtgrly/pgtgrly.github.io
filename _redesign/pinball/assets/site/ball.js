@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A steel ball on a sloping table: it rolls, skids, spins and bounces. 240 steps a second, more when it is fast. No picture in here, only numbers.
 import { BALL } from './table.js';
 

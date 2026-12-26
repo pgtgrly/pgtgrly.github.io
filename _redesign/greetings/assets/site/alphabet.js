@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fat letters of the card, the signs in the town and the popcorn. Drawn here, on a square 100 high; y goes up.
 import * as T from './kit/three.min.js';
 

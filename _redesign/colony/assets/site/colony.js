@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in. If this browser can't do 3D, the page keeps its labels on plain earth and never loads the rest.
 const root = document.documentElement,
   plain = () => root.classList.remove('js', 'lit');

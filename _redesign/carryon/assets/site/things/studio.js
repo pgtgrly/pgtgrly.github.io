@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's things: a small round one with a wick, letter tiles, a wind-up toy for every app, and the boxes they come in.
 import { arc, curve, mix, round, rounded, TAU } from '../forge.js';
 import { loops } from '../marks.js';

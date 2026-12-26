@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The paper in the middle of the record: red paper with a tooth to it, small print, and the name pressed into it in gold foil.
 export const LABEL = `
 // how far the nearest pen line is, in letter heights. The name is two words, one above the other in the picture uName

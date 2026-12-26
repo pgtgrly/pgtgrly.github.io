@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ten towers that spell the name. Each letter is drawn as a plan of straight walls with cut corners,
 // then turned into a picture that says, for every point, how far the nearest wall is: that is what the glass needs to bend light.
 

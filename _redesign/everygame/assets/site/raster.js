@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Triangles without a graphics card: a loop over the dots of each one, the way it was done when the first of them turned up.
 //
 //   const r = new Raster(w, h);  r.clear();  r.triangle(a, b, c, dot)

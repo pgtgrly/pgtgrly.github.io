@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the two of them sit down to rest: a bomb with its fuse alight, a kettle hung over the spark, and a line of letters behind.
 // The bang throws every dye they have into the air. Lengths are in robots.
 import { font, loaded } from './faces.js';

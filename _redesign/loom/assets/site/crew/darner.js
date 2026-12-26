@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A smaller Fetch, for holes. Wherever the cloth is cut, she comes in from the nearer edge with a gold thread and darns it.
 import { mouth } from './fetch.js';
 

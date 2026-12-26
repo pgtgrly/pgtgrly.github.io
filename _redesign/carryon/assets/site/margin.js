@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the 404: a short piece of the belt over the top of the page, with what somebody packed to read and write. Touch a thing and it hops.
 import { Forge, place, times } from './forge.js';
 import { machine } from './ray.js';

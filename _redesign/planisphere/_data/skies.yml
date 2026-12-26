@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # The sky over each talk, by the id the talk has in things.yml: when and where, which place is built under it, and which way to look.
 # A talk that is not here gets an evening on the hill, so a new one needs nothing.
 plugins:

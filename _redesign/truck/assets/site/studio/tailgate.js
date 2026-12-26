@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The app's plank on the studio's truck. It is a tailgate: the latch knocks, it drops on its chains, slides away under the floor,
 // and the next app's plank is standing behind it.
 import * as T from '../kit/three.min.js';

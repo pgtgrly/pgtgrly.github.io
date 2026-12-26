@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Oats as big as boulders. One lies under each talk, with a few more fallen against it, and one stands at each post like a milestone.
 import { mix, rng } from '../../kit/shape.js';
 import { small, $ } from '../page.js';

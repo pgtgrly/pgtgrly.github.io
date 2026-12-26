@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What clouds can look like: outlines and letters as heaps of round puffs, [x, y, size] each.
 import { GLYPH } from './kit/strokes.js';
 import { dice } from './cloud/puffs.js';

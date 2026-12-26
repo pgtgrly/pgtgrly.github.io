@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the visitor’s hand does to the wall.
 import { now } from './now.js';
 import { TAU, hex } from '../spray/gl.js';

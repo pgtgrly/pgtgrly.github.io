@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sleeve with the writing on it: cardboard, made once by the graphics card and laid under the words as a picture of its own. So it goes with the words, however fast the page moves.
 import { SLEEVE } from './look/sleeve.js';
 import { LEVELS } from './sizes.js';

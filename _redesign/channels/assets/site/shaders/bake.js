@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room is worked out once by following rays through it. What is kept is how much of each light reaches every spot:
 // the television, the lamp, the street outside. So the room can answer the programme in every frame.
 import { HEAD, SOLID, CAM } from './common.js';

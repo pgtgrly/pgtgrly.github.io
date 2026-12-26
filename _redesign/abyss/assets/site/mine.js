@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The mine: bubbles, the fuse and what comes after it, which is never the same twice running.
 import { state } from './state.js';
 import { TAU } from './kit/shape.js';

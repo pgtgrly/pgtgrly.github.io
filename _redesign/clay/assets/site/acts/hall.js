@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The talks: a village hall with a full house. Every talk has a painted backdrop, Fetch works the rope, and Botch does the talking.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, smooth } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Birds close enough to count their feathers: the eight in front of the flock, and the falcon. The light comes through their wings.
 const VERTEX = `
 layout(location = 0) in vec3 part;   // along the bird, across it, height

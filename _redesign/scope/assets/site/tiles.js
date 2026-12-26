@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of the game. Those still to come are noise in their boxes: wait, and the noise settles into a letter,
 // as it does when an oscilloscope takes the average.
 import { clamp, rng } from './kit/shape.js';

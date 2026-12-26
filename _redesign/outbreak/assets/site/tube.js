@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The glass of the monitor: a real curved tube with a beam, three colours of dots, and light that falls out of it on to the room.
 import * as T from './kit/three.min.js';
 

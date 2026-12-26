@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Four voices of an organ in a stone hall, moving one step at a time, the way the sun crosses the floor.
 import { song } from './sound/score.js';
 import { hz, degree } from './sound/theory.js';

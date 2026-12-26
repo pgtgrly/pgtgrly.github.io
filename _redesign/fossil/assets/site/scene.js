@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A dig as long as the page, seen from straight above. One pixel of the page is one unit; the ground, the finds and the paper tags all share it.
 import * as T from './kit/three.min.js';
 import { clamp, mix } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end. The camera steps back, and there is the frame with the glass, the lamps, the edge of the table with a number at every
 // peg, and Botch, who has turned the whole street with a crank. The letters climb back on their board, one of them the wrong way
 // round. Then the iris closes, and somebody has to hold it open.

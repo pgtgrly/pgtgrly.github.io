@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last stop: the whole suit on its chest in front of the paper screen. It lifts its head when somebody comes, and then it is morning.
 // Now and then two shadows go by outside.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The things on the table. Each is a shape described by one function and traced inside its own box, so every edge is a true curve.
 import { COMMON } from './light.js';
 export const BOX_V = `uniform mat4 uVP,uM; uniform vec3 uC,uH; out vec3 vW; void main(){int b=1<<gl_VertexID;vec3 p=vec3((0x287a&b)!=0,(0x02af&b)!=0,(0x31e3&b)!=0)*2.-1.;vec4 w=uM*vec4(uC+p*uH,1.);vW=w.xyz;gl_Position=uVP*w;}`;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's side: its bomb as a badge, a numbering machine, and the two who work here. The robot is in botch.js, the dog in
 // dog.js, the wheels in machine.js and the other apps' medals in coin.js. Here is the bomb, and who is told what.
 import { M4, TAU, clamp, gl, mix, smooth } from './gl.js';

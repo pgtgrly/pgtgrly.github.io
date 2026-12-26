@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in: scroll moves between the stops, the pointer pours, and the picture gets coarser on a slow machine.
 import { clamp, mix, smooth } from './kit/shape.js';
 import { ORDER } from './forms.js';

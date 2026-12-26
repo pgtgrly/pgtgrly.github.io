@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The liquid on the sheet: a few thousand small bits, each good for one spike. They know where they stand in a word,
 // how to run along the sheet to the drop, and how to come back.
 import { clamp, smooth, TAU } from './kit/shape.js';

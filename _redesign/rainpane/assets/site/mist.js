@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small programs that keep the state of the pane: drops and beads as heights, mist as a density that a finger rubs out and a breath puts back.
 // The mist has three channels: how thick it is, where a finger has been, and how fresh the breath is.
 import { HEAD, NOISE } from './street.js';

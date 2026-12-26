@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last side: the press that prints the notes.
 import { M4 } from './gl.js';
 import * as F from './press.js';

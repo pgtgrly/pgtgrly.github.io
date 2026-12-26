@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The waltz on the roll. The paper is punched from it (punch.js), so it is written down once: what you hear is the holes that cross the bar.
 import { song } from './sound/score.js';
 import { hz, midi } from './sound/theory.js';

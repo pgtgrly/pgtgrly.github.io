@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small iron pan with an app's picture in it, made of food: noodles for the outline, egg and spring onion for the inside.
 // One toss, and it all comes down again as the next picture.
 import * as T from '../kit/three.min.js';

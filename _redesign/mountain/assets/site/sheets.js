@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Which sheets hang where: how far off, whose line their crest is cut to, what they were dyed with, and how they move out of the way.
 import { TEXELS } from './cloth.js';
 import { clamp, smooth } from './gl.js';

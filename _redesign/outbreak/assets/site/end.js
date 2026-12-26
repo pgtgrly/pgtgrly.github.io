@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last stop. The screen is only a corner of the picture by now, and in the corner sits the dog, with his eyes on the jar.
 import { rng } from './kit/shape.js';
 

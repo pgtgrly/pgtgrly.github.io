@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cutting: a finished piece along the crease, and a card in the outline of an app's own picture.
 import * as T from './kit/three.min.js';
 import { card } from './paper.js';

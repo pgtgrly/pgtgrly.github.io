@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cloth between the posts of the bandstand: one for each place he has talked in, as painted by somebody with a steady hand.
 import * as T from '../kit/three.min.js';
 import { TAU, mix } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One frame after another. First the plate, seen from above; then it tips up, and the walk through it begins.
 import { mix } from '../kit/shape.js';
 import { after, before } from '../words.js';

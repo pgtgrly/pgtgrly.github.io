@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, put together from what was lying about: fired clay for the head, an ammonite for a tummy, scallops for ears, bones for
 // arms and two trilobites for shoes. Every piece can come off, and does.
 import * as T from '../kit/three.min.js';

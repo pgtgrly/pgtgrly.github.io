@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 from pen import *
 CAP, X, ASC, DESC = 680, 440, 730, -225
 class Roman:

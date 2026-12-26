@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things: what the beasts carry, build, read and set fire to. [width, height, how to paint it], the foot at the bottom.
 import { poly, rng, TAU, mix, PIG } from './pen.js';
 import { versal } from './hand.js';

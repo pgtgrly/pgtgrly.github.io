@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lays every picture down in one pass: bodies, leaves, outlines and sky, then the pencil strokes, then the paint.
 import { program, texture, depthMap, M, rng, noise, clamp, add } from './gl.js';
 import * as K from './look.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every sound is made here, and none of it starts until you ask.
 import { clamp, mix } from '../kit/shape.js';
 const midi = (n) => 440 * 2 ** ((n - 69) / 12);

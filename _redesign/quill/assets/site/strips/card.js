@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The heavy white card everything stands on: a soft tooth, long shadows, and a breath of colour from the paper near it.
 import { gl, Program, COVER, cover } from '../gpu.js';
 import { LIGHT } from './light.js';

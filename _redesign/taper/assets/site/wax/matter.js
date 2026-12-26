@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What wax looks like: light goes in under the wick, wanders about, and comes out again warmer the further it got.
 import * as T from '../kit/three.min.js';
 import { material } from '../light.js';

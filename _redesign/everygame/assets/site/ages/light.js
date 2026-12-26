@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Now. Light itself is followed through the room, dot by dot: what is mirrored in the floor is really there, and what is red lends its red to what stands beside it.
 // The shader is in trace.js. This file feeds it: where everything is, the light in the air of the room, and the pictures laid over each other until they are quiet.
 import { BALL, clamp } from '../place.js';

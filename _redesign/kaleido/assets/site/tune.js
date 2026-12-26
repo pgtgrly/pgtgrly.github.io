@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every bar reads the same forwards and backwards, because that is what mirrors do.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

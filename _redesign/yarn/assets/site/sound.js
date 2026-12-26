@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Soft sounds, all made here: wool, wood, a purr. Nothing plays until the button is pressed.
 export function sounds() {
   let ac = null,

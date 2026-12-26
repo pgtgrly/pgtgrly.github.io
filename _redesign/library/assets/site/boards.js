@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end wall shows whichever of the studio's apps is being talked about. One set of books makes all of its pictures:
 // they pull out, fly round each other, and go back in another order with another side showing.
 import { state } from './state.js';

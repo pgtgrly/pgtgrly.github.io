@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From light to picture: a glow round the flame, the way film takes bright and dark, a little grain.
 import * as T from './kit/three.min.js';
 import { NOISE } from './stone/noise.js';

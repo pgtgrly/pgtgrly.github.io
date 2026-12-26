@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The little that is needed to talk to the graphics card, and the sums that go with it.
 export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v),
   mix = (a, b, t) => a + (b - a) * t,

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two pictures for every frame: what lies in the cap, seen straight on, and then that picture seen down the mirrors. A little glow at the end.
 import { GEMS } from './cap/stones.js';
 import { SIDE } from './cap/bench.js';

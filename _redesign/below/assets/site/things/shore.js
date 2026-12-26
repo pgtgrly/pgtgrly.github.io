@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bottom: ten huge letters that stand in the water, a jetty, a boat that used to be the lid of a piano, reeds and lamps that float.
 import { box, hook, ring, through, trace } from '../curve.js';
 import { glyph } from './alphabet.js';

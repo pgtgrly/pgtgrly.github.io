@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands, lies and lands in the garden: stones, moss, a tree for all seasons, two rakes, paper, boards, and what falls from above.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, rng, noise, fbm, TAU } from './kit/shape.js';

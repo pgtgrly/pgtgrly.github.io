@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Whatever changes when a lamp is lit: panes, rooms, screens. Both looks of every such pixel are kept, and a switch puts one of them on the sheet.
 import { clamp } from './sheet.js';
 

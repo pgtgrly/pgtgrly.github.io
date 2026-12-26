@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The work: a search. We are inside a drawer as long as a street, and its walls, floor and ceiling are thousands of cards. A sheet of light goes down between them, one card far off lights up, comes flying, holds still in front of you and leaves past your ear.
 import { block, show } from '../solid.js';
 import { sheet, write } from '../letters.js';

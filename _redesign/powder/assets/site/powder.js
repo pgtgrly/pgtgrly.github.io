@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Falling sand: the whole page is one sheet of grains. This file starts it and keeps it running.
 import { apps } from './apps.js';
 import { Gpu } from './gpu.js';

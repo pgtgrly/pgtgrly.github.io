@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's own mark, a cracked bomb whose spark is an asterisk: as a sign, and as the thing itself. The outlines come from the file every design shares.
 import { disc, thin } from './guide.js';
 

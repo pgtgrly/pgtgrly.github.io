@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cards that bend. One shape is drawn many times; each copy says where it is, how it is curled, and which two pictures it carries.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, mix, smooth, rng } from './kit/shape.js';

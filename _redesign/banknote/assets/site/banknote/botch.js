@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot. He stands on the numbering machine and engraves the rim of the badge, looks up when somebody comes, drinks his
 // coffee, and hides when the fuse burns. After a bang the colours are off their lines, and he is the one who pushes them back.
 import { M4, TAU, clamp, mix, smooth } from './gl.js';

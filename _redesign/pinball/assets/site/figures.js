@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, and a penguin who comes with his game: toys of the seventies, moulded in two halves, painted by somebody in a hurry, and screwed to the table by their feet.
 import { islands } from './table.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot, as a heap of ember sand: a big head that is mostly a dark screen, two tall eyes, a bent wick with a flame on it.
 import { M } from '../look/stuff.js';
 import { clamp, mix } from '../kit/shape.js';

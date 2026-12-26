@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Keeps the page quick: when pictures take too long, they are made smaller.
 const SLOW = 1 / 38, // a picture that takes longer than this counts against it
   PATIENCE = 1.2, // seconds of that

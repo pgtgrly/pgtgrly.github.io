@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Little drawings, by the same finger that writes the words. Each is a list of lines in a square from 0 to 1, y going down.
 import { TAU } from './kit/shape.js';
 import { wobble } from './script.js';

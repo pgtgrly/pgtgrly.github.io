@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Water on the window: rain on the outside, blown along by the speed of the train, and drips on the inside that start where a finger pushed the breath together.
 import * as T from './kit/three.min.js';
 import { rng } from './kit/shape.js';

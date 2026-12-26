@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who is where. The family of five is on every card, the others only once.
 import { INK } from '../paint.js';
 import { anyone } from './folk.js';

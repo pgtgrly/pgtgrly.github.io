@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot, as the orange mould grows him: a head that is mostly a hole with two eyes in it, a drop on a bent stalk, and a mug of oats.
 import { mix } from '../../kit/shape.js';
 import { pen, eyes } from './figure.js';

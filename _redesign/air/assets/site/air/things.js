@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The things nobody can see. Each is a picture of warmth only: red for how warm it is, green for how cold. No outline, no colour, no light of their own.
 import { write } from '../kit/strokes.js';
 import { draw } from '../kit/mascot-flat.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The board at work: how the page keeps up with it, what warms up under a pointer, and the clock.
 import { state } from './state.js';
 import { PORTS } from './board.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The table: a round board with a street at its rim, a hill in the middle, a crooked town on the hill and a clock on top.
 // It is cut into twelve slices like a cake, so that the slices at the back need not be drawn.
 import { Bench, KIND } from './cut.js';

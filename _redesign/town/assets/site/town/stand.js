@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The coffee stand, by the ground where they play cricket.
 import { K, place, V, pipe, TAU, T } from './make.js';
 import { say } from './boards.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One moment of the sky: where on the page we are, what time and place that is between two stops, and how far the visitor has turned it.
 import { clamp, mix, smooth } from './kit/shape.js';
 import { mod } from './sky.js';

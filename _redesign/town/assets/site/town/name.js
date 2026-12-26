@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: ten blocks of flats.
 import { K, plan, area, mix } from './make.js';
 import { F } from './plan.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Mirrors, gems, leaves, roses, lotuses, and a loose filling of them.
 import {
   TAU,

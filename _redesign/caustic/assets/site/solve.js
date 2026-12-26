@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Which surface sends the light there? Finds the height f of a sheet of glass, on a grid, so that every photon that comes in at x
 // leaves for x + grad f and together they land as bright as the picture asks: det(1 + D2 f) times picture(x + grad f) must be 1 everywhere.
 // Each step measures how far off that is, and lets a Poisson equation say how the glass should give.

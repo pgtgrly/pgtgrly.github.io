@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other pages: the two of them sit on top of the page and keep an eye on each other. The words come first.
 import { Actor, wait, go } from './actor.js';
 import { Stage } from './stage.js';

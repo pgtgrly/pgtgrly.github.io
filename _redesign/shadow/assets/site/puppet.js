@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A puppet is flat pieces on string hinges, worked by rods. This moves the pieces; the drawing is in cast.js.
 import { clamp, TAU } from './kit/shape.js';
 const wrap = (a) => a - TAU * Math.round(a / TAU);

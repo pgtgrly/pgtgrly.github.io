@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb in the margin, and what the animals make of it.
 import { state } from './state.js';
 import { rng, clamp, smooth } from './pen.js';

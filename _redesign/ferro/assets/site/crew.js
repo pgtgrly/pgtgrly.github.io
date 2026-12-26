@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot and dog, made of the same liquid. They rise out of the sheet beside the bomb and go back into it.
 import { HEAD } from './light.js';
 import { CREW } from './kit/mascot-sdf.js';

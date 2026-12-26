@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name, at dusk in the yard. Four letters hold up a ruler and six more stand on it, and at the two ends, where there is
 // nothing under it, Botch and Fetch help. Press on a letter: it gives, and everything above it has to cope.
 import * as T from '../kit/three.min.js';

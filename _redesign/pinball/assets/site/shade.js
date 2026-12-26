@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How everything on the table takes the light: the painted wood under its varnish, chrome, rubber, glass, lit plastic.
 import { FIELD } from './art.js';
 import { BOMB } from './table.js';

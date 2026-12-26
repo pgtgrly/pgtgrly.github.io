@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The talks: a video window whose speaker has turned into one for every talk. Wherever the window goes, the picture it was showing stays behind.
 // Underneath, a tide of closing buttons comes and goes, and the dog rides it.
 import { clamp, mix } from './kit/shape.js';

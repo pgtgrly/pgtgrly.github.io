@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the robot and the dog are doing. He keeps the pedals going, faster when the paper runs; the dog listens, howls along, falls asleep.
 // Call him, or give him something to look for, and he jumps off the paper on to the keys (run.js).
 import { clamp, mix, rng } from './kit/shape.js';

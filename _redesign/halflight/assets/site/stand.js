@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The news stand, the tables outside the café, and the lanterns.
 import { M, unit, PI } from './gl.js';
 import { MAT } from './make.js';

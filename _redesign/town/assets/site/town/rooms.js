@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is under the roofs. A home is furnished the first time somebody lifts its lid.
 import { Heap, K, inset, inside, area, V, ball, clamp, rng, TAU, T } from './make.js';
 import { beast } from '../kit/life.js';

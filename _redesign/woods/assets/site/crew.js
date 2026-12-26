@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, painted tin, about as tall as a boot. They were out for a walk too. Both stand on y = 0, face +z, one unit high.
 import { TAU } from './kit/shape.js';
 import { SOLID } from './solid.js';

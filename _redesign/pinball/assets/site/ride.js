@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Scrolling is the ride. Every part of the page is a stop: the camera stands still there for as long as the part lasts, and then goes on to the next.
 // `way` counts it: at stop i the visitor is between 2i (just arrived) and 2i + 1 (about to leave), and between 2i + 1 and 2i + 2 on the road.
 import { clamp, mix, smooth } from './sums.js';

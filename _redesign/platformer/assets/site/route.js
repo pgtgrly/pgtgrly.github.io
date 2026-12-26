@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What can be stood on, and the way through it. A platform is a line you can land on from above. A route is a list of moves, each a function of its own time, so it can be played, scrubbed or run backwards.
 import { clamp, mix } from './kit/shape.js';
 

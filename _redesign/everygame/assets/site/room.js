@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands in the room, as boxes: walls, kerbs, the name on its ropes, a television, a bench. Every age with real depth builds its picture from this list.
 //   { at: [x, y, z], half: [x, y, z], stuff, skip: sides nobody can see }
 import { BAT, KERB, TELLY } from './place.js';

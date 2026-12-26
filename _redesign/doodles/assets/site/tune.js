@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The back row of a classroom: a paper-and-comb, a recorder that was not practised, and pens on the desk.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

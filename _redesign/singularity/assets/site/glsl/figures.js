@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, a small orange space suit with a clock for a tummy, and Fetch, a probe with a sheet of solar cells for an ear.
 // Both are solid shapes, drawn in a small picture of their own (one half each) and lit by the hole; the big shader then bends that picture.
 export const LIMBS = 12;

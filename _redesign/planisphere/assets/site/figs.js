@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The constellations: which stars belong to each, how it hangs in the sky, its lines, its name, and the engraved figure that comes out of its stars.
 import { clamp, mix } from './kit/shape.js';
 import { rad, unit, STARS, FIGS, NAMES, CONS } from './sky.js';

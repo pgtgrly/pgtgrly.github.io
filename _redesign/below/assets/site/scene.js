@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole of it: keeps the time, follows the scroll, moves the eye down and in, and gives every part its turn.
 import words, { list as games, tiles } from './words.js';
 import { apps } from './apps.js';

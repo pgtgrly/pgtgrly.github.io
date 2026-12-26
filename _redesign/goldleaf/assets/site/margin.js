@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The margins. Acanthus climbs both sides, ivy fills what is left, and along the bottom runs a strip of turf where the beasts do as they like.
 import { rng, clamp, smooth, mix, TAU } from './pen.js';
 const { sin, abs, floor, max } = Math,

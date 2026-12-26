@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the faint stars and the dust between them write in the sky: the name, the studio's mark with the tiles of its game, and the marks of its other apps.
 // Every picture is laid out on the sheet the sky is unrolled on (dust.js paints it), and some of the faint stars leave their places to stand in it.
 import { TAU, clamp, mix, rng, smooth } from './kit/shape.js';

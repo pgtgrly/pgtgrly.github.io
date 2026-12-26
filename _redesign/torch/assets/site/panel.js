@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the tomb is made of: flat sides that are really cut, solid things, and doorways into nothing. How bright they are is light.js's business.
 import * as T from './kit/three.min.js';
 import { LIGHT, light } from './light.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stone: two tiles baked once (grain a millimetre across, and the way sandstone splits in sheets), then the floor of the whole court from
 // the distances to its joints, its cut channels and the wax in it.
 import { HEAD } from './gpu.js';

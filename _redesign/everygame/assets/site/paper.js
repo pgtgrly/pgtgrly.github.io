@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the machines without a graphics chip share: a small field of dots laid over the window, and drawings written as text.
 // A grid of square dots, `per` of them to one block of the name, so that letters and dots always line up. The middle of the court is an edge between two dots.
 // With `cell`, the field is made of squares of that many dots, and the letters start on the edge of one.

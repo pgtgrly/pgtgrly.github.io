@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot, the dog and their things, cut out of dyed cloth and edged with cord. They are drawn flat, in the colours of the dye;
 // the light, the weave and the shade come from the same place as for every other cloth (cloth.js).
 // One unit is as high as the robot. Up is up, and the ground is at 0.

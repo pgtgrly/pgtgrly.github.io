@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's mark as a neon sign across the street, and what happens when it shorts out: the light of the whole street sinks, and slowly comes back.
 import { smooth } from './kit/shape.js';
 import { now, still } from './page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small things to pick up, jump on and look at, written down pixel by pixel.
 import { Px, sprite, ramp, hex, rng } from './px.js';
 import { GRASS, EARTH, CREAM } from './land.js';

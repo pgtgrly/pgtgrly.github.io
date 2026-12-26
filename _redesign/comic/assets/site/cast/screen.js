@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A face on a screen, for those who have no other: solid black, with two eyes left out of the ink.
 import * as T from '../kit/three.min.js';
 import { P, pen, tint } from '../pen.js';

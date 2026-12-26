@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painter. A scene is lit and looked at once, the way a painter looks at a table, and then laid down again from nothing: big thin strokes first,
 // small loaded ones last, each one following the form it describes. Paint has a colour and a height, so light can rake across it afterwards.
 import * as T from './kit/three.min.js';

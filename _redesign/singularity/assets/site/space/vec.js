@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Arrows and turns in three dimensions. A turn is kept as three columns: where x, y and z point after it.
 export const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
 export const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];

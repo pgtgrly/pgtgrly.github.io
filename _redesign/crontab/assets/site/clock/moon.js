@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The moon as it is tonight, and the key that winds the clock.
 import * as T from '../kit/three.min.js';
 import { L } from './places.js';

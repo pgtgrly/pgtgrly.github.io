@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Turned wood, painted by hand and chipped by years: peg dolls, a penguin, doves and a letter.
 import * as T from '../kit/three.min.js';
 import { TAU, mix } from '../kit/shape.js';

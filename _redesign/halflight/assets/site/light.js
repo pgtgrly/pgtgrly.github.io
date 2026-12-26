@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One day. Where the sun stands, when the lamps come on, and where the clouds put their edges.
 import { clamp, mix, smooth, PI } from './gl.js';
 // smooth through every key, without overshooting. A key is [stop, ...numbers]

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way through the groove: its stretches, what each is like, and where the camera is. All along the groove is counted in groove widths from the spot where the fall ends.
 import { LAND, SPAN, START, STRETCHES, WIDE } from './sizes.js';
 

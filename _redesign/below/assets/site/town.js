@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Builds the whole shaft for one size of window: seven places one below and behind the other, the ways between them, and who goes there.
 import { Place } from './place.js';
 import { DEEP } from './places/shaft.js';

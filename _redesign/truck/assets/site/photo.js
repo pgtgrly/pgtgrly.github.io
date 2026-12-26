@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // For the tests: one place, painted and driven for a moment, then held.
 import { AT, KINDS, WARM } from './page.js';
 import { gap } from './driving.js';

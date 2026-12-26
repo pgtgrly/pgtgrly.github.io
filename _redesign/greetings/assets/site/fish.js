@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The town's mascot: a trout of painted concrete, four storeys tall, with a bow tie. He is waving.
 // Nothing in here moves him. See walk.js for where he is, and when.
 import * as T from './kit/three.min.js';

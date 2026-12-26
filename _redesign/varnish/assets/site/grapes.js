@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Grapes, with a phone left among them, the studio’s bomb, the game’s letter blocks, and a candle just put out.
 import * as T from './kit/three.min.js';
 import {

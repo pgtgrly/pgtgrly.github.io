@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Opens a window and lets the tour in tour.js go through the worlds. If a page hangs or crashes, it opens the next one.
 //
 //   node time.mjs '{"url": "http://localhost:4000/_tour/start", "phone": false, "headed": true}'

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fifth room: the studio's. One painted panel for each app, however many there are; the torch goes along from one to the next, and what it leaves sinks into the dark.
 import * as T from './kit/three.min.js';
 import { sheet } from './carve.js';

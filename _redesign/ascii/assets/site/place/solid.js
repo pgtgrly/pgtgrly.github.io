@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters and other flat outlines with a front, a back and sides.
 import * as T from '../kit/three.min.js';
 import { write, distance } from '../kit/strokes.js';

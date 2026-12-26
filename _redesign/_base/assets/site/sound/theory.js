@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Notes, scales and chords, so a design can write music in words instead of numbers.
 //   hz('A4') 440      hz(69) 440      note('C4', 7) 67 (seven semitones up)      scale('D3', 'dorian', 0, 1, 2 …)
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };

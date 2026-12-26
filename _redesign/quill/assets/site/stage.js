@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The card under the lamp: puts the pictures on it, lights them, and photographs them.
 import { gl, Target, unit, cross, dot, times, seen as looking, flat } from './gpu.js';
 import * as coils from './strips/coils.js';

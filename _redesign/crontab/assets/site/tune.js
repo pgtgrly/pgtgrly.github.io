@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the clock sounds like. There is a barrel organ inside it that plays exactly sixty beats a minute, in step with the
 // red hand, and every room has its own pipes: hammers in the workshop, a march for the bomb, a musical box for the writer.
 import { degree, hz } from './sound/theory.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words about an app take off like a small flock, letter by letter, and the words about the next one come in and land.
 const OUT = 620; // ms that one letter is in the air
 const LATE = 260; // ms between the first and the last to go

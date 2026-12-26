@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything you hear is made here, and only after you ask for it. Nothing is ever sudden or loud.
 let A,
   out,

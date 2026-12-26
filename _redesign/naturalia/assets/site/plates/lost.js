@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // No page here: a black plate that everybody has left. Only their outlines are still in the copper.
 import { Body } from '../folio/body.js';
 import { beetle, moth } from '../folio/letters/land.js';

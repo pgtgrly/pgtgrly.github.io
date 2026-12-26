@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb on the badge, shaded in with a pencil round the crack and up to the star.
 import { clamp, mix } from './kit/shape.js';
 import { LINE } from './pen.js';

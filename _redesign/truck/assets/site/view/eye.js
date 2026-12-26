@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where you look from: behind the wheel, leaning into the bends, with a look over your shoulder at the truck you pass.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, smooth as ease } from '../kit/shape.js';

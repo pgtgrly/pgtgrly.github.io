@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The monitor: a beige case built round the glass, with its small keys, its light and a badge.
 import * as T from './kit/three.min.js';
 import { box, mesh, join, at, drawn } from './kit/geo.js';

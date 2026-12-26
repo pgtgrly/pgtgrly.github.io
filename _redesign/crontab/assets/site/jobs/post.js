@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The post: three doves on wires, with a letter each.
 import { rooms } from '../clock/rooms.js';
 import { dove, letter } from '../parts/dolls.js';

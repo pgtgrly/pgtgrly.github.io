@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's bat: the one on the right. A mouse moves it from anywhere, a finger drags the bat itself, and the arrow keys work once it has the focus.
 // Whoever lets go for a while gets their player back.
 import { BAT, clamp } from './place.js';

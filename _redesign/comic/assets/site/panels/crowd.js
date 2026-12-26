@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The front rows, seen from behind: solid black heads that clap when they are asked to. Two of them came from the studio.
 import * as T from '../kit/three.min.js';
 import { at, ball, box, can, V } from '../kit/geo.js';

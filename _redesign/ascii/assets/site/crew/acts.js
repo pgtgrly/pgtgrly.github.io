@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the two of them are at each stop, and how they hold themselves. Numbers are metres; `turn` is where they face.
 import { ROBOT_POSES } from '../kit/mascot.js';
 import { JETTY } from '../place/ground.js';

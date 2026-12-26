@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A display case on a trolley, seen from the inside. The page scrolls as usual; the case is wheeled along.
 import {
   open,

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The top of the inner pages: a strip of the same wallpaper, with its lines running round the name. It gets stranger where you look, and only there.
 import { field, half } from './type.js';
 const c = document.querySelector('.paper'),

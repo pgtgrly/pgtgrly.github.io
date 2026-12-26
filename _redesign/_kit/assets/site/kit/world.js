@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The tour. Scrolling moves one camera through one world; the world goes on whether or not you are looking.
 import * as T from './three.min.js';
 import { clamp, mix, smooth, rng } from './shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Which spread lies open, and how far the page has turned.
 import { SPREADS } from './spreads.js';
 import { w, scene } from './lamp.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first stop: the name, as high as a house.
 import { letter } from './pen.js';
 import { clamp, mix } from '../kit/shape.js';

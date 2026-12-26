@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A roadside pavilion with a slate roof, and in it a storyteller's scrolls: one for every talk, each with a picture that paints itself.
 import { BROAD, DAB, GROWS, LINE, SWELL, TAPER, pigment } from './brush.js';
 import { dice, mix } from './chance.js';

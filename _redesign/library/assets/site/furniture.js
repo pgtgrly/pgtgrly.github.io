@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands about in it: tables, lamps, chairs, the stove, and the little room behind the door.
 import * as T from './kit/three.min.js';
 import { V, at, join, box, ball, can, ring, turn, pipe, blob, geo } from './kit/geo.js';

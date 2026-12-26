@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is drawn: the ride from the room down into the groove, with everything the shaders need to know about it.
 import { Bakery } from './bake.js';
 import { Film } from './film.js';

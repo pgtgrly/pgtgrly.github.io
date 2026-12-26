@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the two places behind the paper share. Both are lit by the paper: whatever is cut in it is thrown on them as light.
 import { BRASS_ } from './common.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture. Three steps: the little world inside is drawn as surfaces, then lit, then looked at through a glass tube lying on white paper.
 import { near } from './tube.js';
 

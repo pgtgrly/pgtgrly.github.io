@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The paper. An opening is cut with a counting mask: every outline that goes round a point adds one, every gap takes one away, and where the count is not nought you see through.
 import { gl, Program, Sheet, WHOLE, cover, rng } from './gl.js';
 import { source } from './worlds.js';

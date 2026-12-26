@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera: a night photograph built in layers. The world upside down first, for the river; then the city, the crowd and the water; then smoke; then the stars.
 // Every burning shell is also a lamp: the ten brightest light the smoke, the stone, the faces and the barge in their own colour.
 import { CAM, VERT, FRAG } from './stars.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stall. Puts the shots in order, runs the cooking clock from the scroll bar, swings the camera from one shot to the next, and draws.
 import * as T from './kit/three.min.js';
 import { U, Shade } from './wok/light.js';

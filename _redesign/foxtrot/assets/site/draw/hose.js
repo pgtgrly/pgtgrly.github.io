@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A hose: a real rope with a fixed length and some stiffness, solved 24 times a second. Its two ends are led by whoever owns it;
 // everything between them follows by itself, late, and overshoots. Pulled too far it thins. A garden hose can also kink.
 import { flow } from './ink.js';

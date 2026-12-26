@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch. Botch's head is the big sheet of the page, and everything else about them is a small sheet of its own, folded for real as well.
 // Fetch has found the loose corner and pulls: Botch comes undone, looks about him, and folds himself up again. His body holds the cup all the while.
 import { CELLS } from './shaders.js';

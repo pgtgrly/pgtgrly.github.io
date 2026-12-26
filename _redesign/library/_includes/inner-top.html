@@ -1,3 +1,4 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 <script>document.documentElement.classList.add('js')</script>
 <canvas class="band" data-shelf="{% if page.url == '/blog/' %}{% for p in site.posts %}{{ p.title | escape }}{% unless forloop.last %}|{% endunless %}{% endfor %}{% elsif page.layout == 'post' %}{{ page.title | escape | split: ' ' | join: '|' }}{% else %}The|book|you|asked|for|is||not|here{% endif %}"{% if page.url == '/blog/' %} data-to="{% for p in site.posts %}{{ p.url }}{% unless forloop.last %}|{% endunless %}{% endfor %}"{% endif %} aria-hidden="true"></canvas>
 <noscript><style>.inner .mast{padding-top:5rem}.inner .band{display:none}</style></noscript>

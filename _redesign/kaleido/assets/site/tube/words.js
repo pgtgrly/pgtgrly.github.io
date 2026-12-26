@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words of a stop are solid, so the stones lie round them, and they are printed for the mirrors to repeat.
 import { $ } from '../page.js';
 

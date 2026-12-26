@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The cards his words stand on. The words are the page's own; the card under them is a drawing with hands, feet and eyes,
 // and it walks in with the street and out again.
 import { PAINT } from '../draw/ink.js';

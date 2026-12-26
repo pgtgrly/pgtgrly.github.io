@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From light to a photograph: dust in the beams, a lens with a depth of field, glare round the windows, and film.
 import { gl, Program, Target, COVER, cover } from './gpu.js';
 import { LIGHT } from './hall/room.js';

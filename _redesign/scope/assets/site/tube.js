@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The tube and the box it sits in. The beam is drawn as energy: every short piece of its path adds light in proportion to how long the beam
 // spent there. That light sinks into a coat of phosphor, which glows, fades, and lights the glass, the bezel, the paint and the knobs.
 import * as T from './kit/three.min.js';

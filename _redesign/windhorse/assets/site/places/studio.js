@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The meadow: Fetch and his ball, Botch and his mug, the cracked pot with its fuse, the letters, and the small canvas on its frame.
 import { P, mix } from '../paint/pigments.js';
 import { clamp, rng, smooth } from '../kit/shape.js';

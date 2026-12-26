@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Miniatures of the worlds that are a thing on a table.
 import { G, LETTERS, P } from './initials.js';
 import { FLOOR } from './parts.js';

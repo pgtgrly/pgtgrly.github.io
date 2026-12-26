@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch the robot dog, cut from pale hide: he runs, sits, jumps, and carries whatever the play needs next.
 import { DYE, piece, smooth, circle, box, inset } from '../hide.js';
 import { once } from './store.js';

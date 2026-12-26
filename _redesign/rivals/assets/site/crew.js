@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, who want no part of this. They take sides like everyone here: Botch is the black one, Fetch the white one, and a bang swaps them.
 // Each stands on (cx, cy); s is the size of one unit. Fetch sits 60 units high, Botch stands 74.
 // look: where the eyes go; arms: how far up they are; shut: for a moment, nothing to see; swap: each in the other one's colour.

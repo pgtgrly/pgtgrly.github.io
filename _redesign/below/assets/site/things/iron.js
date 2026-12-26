@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the tram stop is made of: lamp posts, platforms, roofs, boards, the tram itself, wires and what people left behind.
 // Every thing is { box: [left, top, right, foot], draw(pen) }, in units of the place, y down, standing on y = 0.
 import { box, hook, ring, through, trace } from '../curve.js';

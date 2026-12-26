@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How far down the programme you are, and the way to another part of it.
 import { state } from './state.js';
 import { clamp, mix } from './kit/shape.js';

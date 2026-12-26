@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's picture at work: the bomb goes off and the glass comes down again as another picture, and one app gives way to the next.
 import { apps } from './apps.js';
 import { V } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way through the room. Each stop says what has to be in the picture and which part of the window it may use;
 // the camera works out where to stand, so every window size gets a picture made for it.
 import { V } from '../kit/geo.js';

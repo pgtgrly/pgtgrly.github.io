@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lightning over the end of the street, while the page is near the stop with the talks: one crooked line that glows up once and fades, and long pauses between.
 import { mix, smooth } from './kit/shape.js';
 import { now, tall, calm, band, TALKS } from './page.js';

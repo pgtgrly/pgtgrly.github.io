@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the visitor's hands do: the flame follows them, cords come loose under them, and most things answer when they are touched.
 // Scrolling is never held back.
 import * as T from '../kit/three.min.js';

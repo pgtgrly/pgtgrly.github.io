@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch at the pool. Botch lights the fuse with his feeler, which stretches as far as it has to. Fetch keeps watch,
 // and when he shakes himself his patches fly off and grow back somewhere else.
 import * as T from '../kit/three.min.js';

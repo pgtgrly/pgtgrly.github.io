@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Sculpts a figure out of rounded solids, looks at it straight on, and engraves it: outlines where form turns away, rings of line on the shadow side.
 import fs from 'fs'; import { execFileSync } from 'child_process';
 export const R = 16; // pixels to a degree while working

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the page asks for: the address, reduced motion, and the few elements that everybody needs.
 export const root = document.documentElement,
   query = new URLSearchParams(location.search),

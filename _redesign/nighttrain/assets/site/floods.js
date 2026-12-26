@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The size of the sorting yard, and the light in it: every point is lit by the floodlights nearest to it, by the searchlight, and by the head lamps of whatever moves. The shaders of the yard all start with this.
 import { GLSL } from './kit/look.js';
 

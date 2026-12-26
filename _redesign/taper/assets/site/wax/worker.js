@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Melting is done here, beside the page, so that the picture never waits for it.
 import { KINDS } from './kinds.js';
 

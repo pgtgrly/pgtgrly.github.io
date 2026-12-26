@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // White roofs on white card: only light and shadow. A few cities are known by what stands there; any other gets houses.
 import { rng, clamp } from '../kit/shape.js';
 import { ring } from './sheet.js';

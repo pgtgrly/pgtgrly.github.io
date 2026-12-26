@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How large a picture this machine can keep up with.
 import { state } from './state.js';
 import { clamp, smooth } from './kit/shape.js';

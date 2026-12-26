@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is planted by the thousand stands in nine plots. A plot out of sight isn't drawn, one far off has fewer sides, and its shadow fewer still.
 import * as T from './kit/three.min.js';
 import { V, join } from './kit/geo.js';

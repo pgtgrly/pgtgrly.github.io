@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* Things that stay where they are: the microphone nobody is standing at, the reading glass in the index hall, the table in the back
    room, and the one who takes in everybody whose parent process is gone. */
 import { LT } from './pal.js';

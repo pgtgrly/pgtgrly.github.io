@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every painter in the tomb knew by heart: borders, the ring round a name, columns of words, stars on the ceiling, sand on the floor.
 import { Wall, PAINT } from './wall.js';
 import { SIGNS, WORDS } from './signs.js';

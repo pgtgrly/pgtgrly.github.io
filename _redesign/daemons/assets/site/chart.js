@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The map, drawn the old way: one line for each wall, lighter where you have been. Pulled back far enough, it spells the name. */
 import { R, LT } from './pal.js';
 const { min, max, abs } = Math;

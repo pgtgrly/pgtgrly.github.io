@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: a fruit that is very nearly a bomb. The robot waters its stalk, because it smokes; his dog looks after the seeds.
 // The seeds that lie in front are the letters of the featured app. When it bursts, more of them come down.
 import { Body } from '../folio/body.js';

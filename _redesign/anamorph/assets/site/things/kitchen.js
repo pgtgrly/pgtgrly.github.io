@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things from a kitchen and a workbench: bottle, pan, spoon, fork, pencil, plank, ruler, hammer, wrench, key, ball, door, crate, clock.
 import { TAU } from '../kit/shape.js';
 import { S, at, ball, box, can, ext, loop, pipe, ring, rod, sheet, spline, turn, V } from './cut.js';

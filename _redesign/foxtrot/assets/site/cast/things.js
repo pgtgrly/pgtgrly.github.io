@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things of the street that turned out to be alive: a magnifying glass, an envelope, a newspaper that sells itself.
 import { PAINT, oval } from '../draw/ink.js';
 import { Body } from './body.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third stop: a train on a viaduct, with the studio’s name on its side and the game’s letters in it.
 import { ring, box, letter } from './pen.js';
 import { passengers } from './crew.js';

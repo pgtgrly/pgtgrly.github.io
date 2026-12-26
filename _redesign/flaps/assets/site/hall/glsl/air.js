@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The air: sunlight that falls through the door in the wall, and motes that show only where the sun is on them.
 import { BASE, LIGHT } from '../../wall/glsl/common.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters made of building blocks, and the walls that spell with them.
 import { mix, rng } from '../kit/shape.js';
 import { hex, stamp } from './engine.js';

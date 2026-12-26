@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The second room: a wall of signs, close on two thousand of them. Hold the torch by one and every other one like it answers in gold. That is what a search does.
 import * as T from './kit/three.min.js';
 import { sheet } from './carve.js';

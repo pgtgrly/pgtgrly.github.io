@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The graphics card: programs, textures and the pictures drawn into them.
 import * as G from './worlds.js';
 import { pinned0, canvas } from './zoom.js';

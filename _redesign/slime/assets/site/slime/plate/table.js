@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plate on the screen: which part of the page the trail covers, how many steps the crowd takes, how sharp it is, and the lamp.
 import { mix, smooth } from '../../kit/shape.js';
 import { band, calm, canvas, pinned, scroll, small, still } from '../page.js';

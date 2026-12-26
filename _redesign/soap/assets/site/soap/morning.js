@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wash house and its morning: where the windows are, what stands outside them, and where the sun lands. Everything is in millimetres.
 export const HOUSE = {
   x0: -4400,

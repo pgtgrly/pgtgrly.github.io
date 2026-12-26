@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the phone shows for every other app: a white page, and that app's picture going down on it in coloured pencil.
 import { TAU, rng } from './kit/shape.js';
 import { loops } from './marks.js';

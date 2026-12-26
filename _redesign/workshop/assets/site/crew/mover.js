@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Getting about: each of the two walks along the path, runs when he is far behind, and leaps on and off things.
 import { clamp, mix } from '../art/sheet.js';
 

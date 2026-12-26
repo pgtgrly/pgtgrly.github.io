@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """grow.py <out.json> : lets slime grow along the lines of letters.py, for makefont.py to turn into a font file.
 It pools at every loose end, thins out in between, and where two lines meet the corner fills up."""
 import json, math, sys

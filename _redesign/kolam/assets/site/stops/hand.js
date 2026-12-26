@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor’s hand. Press and drag anywhere on the floor and flour runs out.
 import { eye, flour, taps, lamps } from '../stage.js';
 import { live } from '../live.js';

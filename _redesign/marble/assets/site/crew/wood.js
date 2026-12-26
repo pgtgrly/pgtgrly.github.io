@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the two of them are made of: the workshop's own scraps. Maple, walnut, brass and tins of paint, all in one material.
 import { paint, painted } from '../kit/geo.js';
 

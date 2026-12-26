@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The court: what stands where, in metres. The wall is at z = 0, the water runs in front of it, and the reader stands on the paving.
 import * as T from './kit/three.min.js';
 import { mix, smooth, rng, noise, TAU } from './kit/shape.js';

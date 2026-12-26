@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The signs: dark sheets on chrome rods that jump up in front of the camera at every stop. The words on them are the page itself, laid over the sheet.
 import { Mesh, rounded } from './mesh.js';
 import { STUFF as S, PARTS } from './parts.js';

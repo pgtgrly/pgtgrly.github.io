@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Can every line on the screen be read? Finds text that is cut off, covers other text, is too small, or too faint.
 const SMALLEST = 13.5; // px
 const FAINT = 4.5; // how far text must stand out from what is behind it (WCAG AA)

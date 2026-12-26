@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One fall that never ends: seven worlds, each really inside the one before, and the first inside the last.
 // The camera is one point above a page. Every world is drawn from where that point is in its own units, so nothing is ever swapped.
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The station's own sign: polished letters, light dragged out behind them.
 export const ident = `float nm(vec2 p) {
   return L(p).r;

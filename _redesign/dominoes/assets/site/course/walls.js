@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stones that stand on each other: one wall for each post, with its title across the faces, and a round tower. When they go, they come down like a curtain.
 import { H, D } from '../topple.js';
 import { rng } from '../kit/shape.js';

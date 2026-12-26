@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two who live on the deck, felt out by distance like everything else there. The robot is the shared one (kit/mascot-sdf.js) in the enamel of the cartridge, with knurled knobs for ears; the dog is built here because he runs.
 // One unit is TALL millimetres. Both stand on y = 0. The robot looks along +z, the dog runs along +x.
 import { CREW } from '../kit/mascot-sdf.js';

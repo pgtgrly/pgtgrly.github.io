@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Signwriting: letters with a rim, a block shadow and a lit top half.
 import { GL, shape, step, span } from './font.js';
 import { K, W, RED, DEEP, VERM, ORG, YEL, LEM, clamp, c, m, r, clip, down, solid, dab } from './board.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The workbench: the board, everything on it, the light and a close-up lens whose sharp plane lies along the board.
 import { botch, fetch } from './crew.js';
 import * as T from './kit/three.min.js';

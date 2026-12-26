@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the things are cut out of: the usual shapes, more or less fine, and dipped.
 import * as T from '../kit/three.min.js';
 import * as G from '../kit/geo.js';

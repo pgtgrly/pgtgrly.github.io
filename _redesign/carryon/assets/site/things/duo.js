@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two of them, as the machine sees them: springs, cogs and somebody's sandwich in the robot, and everything the dog has eaten in the dog.
 import { arc, coil, curve, round, rounded, TAU } from '../forge.js';
 import { spoon, wedge } from './table.js';

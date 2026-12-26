@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The masks on their wall, each hanging by its own cord from a wooden peg.
 import * as T from '../kit/three.min.js';
 import { at, ball, can, join, V } from '../kit/geo.js';

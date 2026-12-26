@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Card, scissors and folds. Every pop-up here is a set of flat, stiff pieces joined at creases, and every position is worked
 // out from one number: the angle between the two pages. Nothing stretches, so when the book shuts it all lies flat.
 import * as T from './kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of this place: thick and thin like a broad pen, square feet, and one stroke in most of them that ends in the curve.
 // They are the typeface of the headings (_src/face.mjs makes the font file from them), the sign at the rim, and the ruins at the bottom.
 // A letter is about 4 high and stands on y = 0, y down, with x = 0 at its middle. `glyph(ch)` is { w, parts }: how much room it takes, and its strokes as outlines.

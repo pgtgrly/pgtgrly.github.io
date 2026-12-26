@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rest of the desk, zone by zone. D is the desk, L the level. Everything a zone moves, it moves in tick().
 
 import './pen.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Underground. The nest is one solid block of earth with rooms subtracted from it, cut open down the front.
 import * as T from './kit/three.min.js';
 import {

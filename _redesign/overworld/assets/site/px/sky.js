@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is far away: air painted line by line, clouds, islands on the horizon, and the sea.
 import { Px, rng, clamp, hex, blend } from './px.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hall: a dark stone room at the foot of the window. All of it is one shape in one draw, so the light can be the expensive part.
 import * as T from '../kit/three.min.js';
 import { join, mesh, turn } from '../kit/geo.js';

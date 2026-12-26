@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is drawn anew for every picture: the sky, the sheets of cloud in front of it with the light of the hour, and the words of the name between them.
 import { VIEW } from './cloud/shape.js';
 import { BRIGHT } from './cloud/sheet.js';

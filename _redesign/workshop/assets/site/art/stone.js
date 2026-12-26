@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stone, cut into clear flat faces: a light one on the left, a dark one on the right, black in the gaps.
 import { P } from './paints.js';
 import { clamp, dice, hash } from './sheet.js';

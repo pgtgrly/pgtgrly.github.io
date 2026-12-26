@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sky over the spores. The clouds are real volumes, marched through once for each sea and kept as a wide picture of light, shade and cover; the moon is a solid ball with ground on it.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

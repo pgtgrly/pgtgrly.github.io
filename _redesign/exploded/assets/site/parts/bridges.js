@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What holds the works together at the back, and the winding on top of it.
 import { smin, smax } from '../kit/shape.js';
 import { pipe, at, drawn } from '../kit/geo.js';

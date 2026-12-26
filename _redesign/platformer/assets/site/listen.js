@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What can be heard on the desk: nobody has to say so, it is looked up from what everybody is doing.
 import { state } from './state.js';
 import { hero, dog, Z, G } from './stage.js';

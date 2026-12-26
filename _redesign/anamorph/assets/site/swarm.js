@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Hundreds of things on threads: where each should be just now, how it swings and turns, how it falls when its thread is cut, and how it is hauled back.
 import { HALL, SMALLER } from './picture.js';
 import { AFTER, N, STUDIO, homes, seen } from './places.js';

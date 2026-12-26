@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The post office: a wall of pigeonholes with a sleeping face on every letter. A magnifying glass on two legs goes sniffing along
 // it. When it has found the one, the whole wall leans over to see, and the letter jumps.
 import { PAINT } from '../draw/ink.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lights the lamp, keeps the picture going, and steps aside for the plain page when there is no 3D.
 import { ask, band, canvas, pinned, root, still } from './page.js';
 import { Card } from './gl.js';

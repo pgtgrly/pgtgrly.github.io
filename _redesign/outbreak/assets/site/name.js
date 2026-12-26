@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first stop: ten windows drop in one by one, and each of them writes a letter of the name with its own trail.
 // They never quite leave it alone: every now and then one goes back and writes its letter again in another colour.
 import { rng } from './kit/shape.js';

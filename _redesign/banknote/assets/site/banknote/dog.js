@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dog. He stands on the machine's plate, and the wheels turn when he jumps. He hides behind the machine while a fuse burns,
 // with his eyes over the edge of the roof, and he barks at a medal.
 import { M4, clamp, mix, smooth } from './gl.js';

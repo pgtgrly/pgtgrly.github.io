@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lays everything out for this window: words first, then a place for each, then the line round them.
 import { live } from '../live.js';
 import { root, $$, $, clamp, quiet } from '../page.js';

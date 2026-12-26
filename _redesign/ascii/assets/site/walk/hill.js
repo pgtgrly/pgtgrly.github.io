@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands at the foot of the bomb: letter blocks that drop in, are blown off the hill and spell the longer word when they
 // come back; or an app's mark, typed out from the top. And the bang itself.
 import { clamp, mix, rng } from '../kit/shape.js';

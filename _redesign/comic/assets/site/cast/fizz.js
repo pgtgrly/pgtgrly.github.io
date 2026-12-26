@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fizz, the penguin of one of the games. He is only here while that game is the featured one (`guest` in words.js).
 import * as T from '../kit/three.min.js';
 import { V } from '../kit/geo.js';

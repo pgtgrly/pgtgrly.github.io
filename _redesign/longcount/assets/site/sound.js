@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The court by ear: stone on stone, birds, rain, water, and the night. Nothing plays until the button is pressed.
 export function noises(button) {
   let ac,

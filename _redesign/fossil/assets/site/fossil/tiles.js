@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The things the letters are made of: tiles with a letter cut into them, and the outline of any other app as a flat old bone.
 import * as T from '../kit/three.min.js';
 import { at, box, join, paint } from '../kit/geo.js';

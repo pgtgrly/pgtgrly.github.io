@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bandstand on wheels: one number for every talk. The microphone is ill with nerves, swallows all the way down, and then sings
 // as if nothing had been the matter. The cloth behind him says which town it is.
 import { PAINT } from '../draw/ink.js';

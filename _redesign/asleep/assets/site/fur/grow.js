@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // grows one slab of the animal at a time, away from the page
 import { skin, coat, lids, turf, whiskers, SLAB } from './beast.js';
 self.onmessage = ({ data: { k, density, word, thin } }) => {

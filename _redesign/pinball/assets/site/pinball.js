@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: a pinball machine that somebody built about one person. Scrolling takes the ball for a ride; a flipper key hands you the game.
 import { apps } from './apps.js';
 import { away, pose, stand } from './camera.js';

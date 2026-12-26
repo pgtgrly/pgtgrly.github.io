@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What goes up at each of the other stops, and in what order.
 import { clamp, mix, TAU } from './kit/shape.js';
 import { PLACE } from './city.js';

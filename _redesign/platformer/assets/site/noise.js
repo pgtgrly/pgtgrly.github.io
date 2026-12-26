@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every noise goes through here, a little different each time, and from the side it comes from.
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';

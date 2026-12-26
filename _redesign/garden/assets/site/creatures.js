@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who else comes to the garden: a cat, a heron, a frog and Fizz.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth, noise, TAU, smin, egg, bone } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words of an app go down with its tailgate, and the next app's words show above its edge, as if they were painted on the wood.
 import { apps } from '../apps.js';
 import { bent, flat } from '../bent.js';

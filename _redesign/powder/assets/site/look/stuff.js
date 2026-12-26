@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a grain can be. Heavier things have bigger numbers, so "who sinks" is just a comparison.
 export const M = {
   air: 0,

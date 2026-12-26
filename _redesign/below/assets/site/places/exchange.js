@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The second place: the exchange. Cupboards as high as houses with thousands of small windows, all of them lit but one,
 // which can't make up its mind until somebody comes by with a lamp. A tram waits at the end of the gantry.
 import { onTheWay, walls } from './shaft.js';

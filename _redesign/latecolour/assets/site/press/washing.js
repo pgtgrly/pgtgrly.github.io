@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fourth stop: washing day, and the posts hung out to dry.
 import { ring, box } from './pen.js';
 import { clamp } from '../kit/shape.js';

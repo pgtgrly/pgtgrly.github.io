@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What hangs in the air of the room: breath from the masks, smoke from the wick, and flakes of gold leaf after a bang.
 import * as T from '../kit/three.min.js';
 import { TAU } from '../kit/shape.js';

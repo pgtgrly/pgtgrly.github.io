@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The featured game, played in the strip: letters fall from a shelf, one into each window. The last few windows stay in pencil
 // until the bomb has been past, because nobody expected a longer word. If the game has a penguin, he does the dropping.
 import * as T from '../kit/three.min.js';

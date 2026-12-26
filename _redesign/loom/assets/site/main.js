@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The loom. The page is one length of cloth: scrolling winds it up, and whatever has not been woven yet gets woven as it comes into sight.
 import { clamp } from './kit/shape.js';
 import { loaded } from './faces.js';

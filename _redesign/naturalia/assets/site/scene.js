@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The book is opened here: the plates are found on the page, put on the press, and drawn whenever something about them has changed.
 import { open } from './folio/gl.js';
 import { Press } from './folio/press.js';

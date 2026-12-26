@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last of the fat: at the end of the walk the lamp burns down, it is dark for a moment, and then the day comes in from
 // outside. Walking back lights the lamp again.
 import { calm, clamp, smooth } from './page.js';

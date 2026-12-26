@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Coils. Each one is a strip of paper standing on its edge, with a length, an inner and an outer radius, a pinch and a colour;
 // where its paper runs is worked out on the graphics card, so all of them can move at once.
 import { gl, Program, buffer, layout, numbers } from '../gpu.js';

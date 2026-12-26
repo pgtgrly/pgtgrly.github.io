@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters and pictures made of star dust. Each one is drawn once as flat shapes, then shown as thousands of fine bright grains that keep its colour and its crisp edge.
 // Before it is there it is only a cloud, and it can go back to being one.
 import { TAU } from './kit/shape.js';

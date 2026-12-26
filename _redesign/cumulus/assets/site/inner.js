@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pages of the blog: a painted strip of sky at the top, and beside the text one small cloud that makes up its mind while somebody reads.
 import { paint, buds, HOURS } from './paint.js';
 import { Easel, rgb } from './easel.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name, at dusk. Its letters are the ground. One red piece hangs in the tree, the other has been blown over to the next stop.
 import { setRows } from '../letters.js';
 import { rest, go, leap, mend } from './goals.js';

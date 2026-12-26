@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lacquered scales. Each overlaps the next by half, so only a narrow rib of every scale shows, with its slanted head on top.
 // A row of them, tied together and lacquered over and over, is one stiff plate; the plates hang from each other by the silk.
 import * as T from '../kit/three.min.js';

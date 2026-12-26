@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's bomb, if it were a pufferfish.
 import * as T from '../kit/three.min.js';
 import { clamp, smooth } from '../kit/shape.js';

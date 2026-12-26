@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Times and places: what the clock says there, and what stands in the sky at that moment.
 import { mod, unit, days, gmst, bodies } from './sky.js';
 import { turned, local, sn, cs } from './turns.js';

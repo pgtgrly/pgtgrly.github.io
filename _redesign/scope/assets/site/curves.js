@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two ways to draw one line through a list of points: round, as a sine goes, and square, as a switch does.
 import { mix } from './kit/shape.js';
 

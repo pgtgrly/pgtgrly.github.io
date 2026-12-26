@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Iron and glass at dusk, and the moths that live there.
 import { Mason, M } from './mason.js';
 import { lin } from './halls.js';

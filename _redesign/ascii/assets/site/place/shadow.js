@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One shadow map that follows you, from the sun or from the moon, whichever is up.
 import * as T from '../kit/three.min.js';
 import { V } from './mould.js';

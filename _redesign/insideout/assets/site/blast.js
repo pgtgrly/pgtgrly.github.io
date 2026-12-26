@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb sewn inside: its fuse, and the picture it leaves.
 import { state } from './state.js';
 import { unit, cross, sub } from './stage.js';

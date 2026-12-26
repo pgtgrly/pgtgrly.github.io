@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What they work with: a table with a typewriter, a ladder, a fishing rod, and the letter Fetch has in his mouth.
 import * as T from '../kit/three.min.js';
 import { INK } from '../inks.js';

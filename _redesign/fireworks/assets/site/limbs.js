@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Sleeves, hands in the air, hands that point, mittens, hands round a phone.
 import { smin, egg, bone } from './kit/shape.js';
 import { HELD } from './crowd.js';

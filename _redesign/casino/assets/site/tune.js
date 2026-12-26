@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // After midnight at the far table: a slow bolero for nylon strings, hand drums and somebody humming.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

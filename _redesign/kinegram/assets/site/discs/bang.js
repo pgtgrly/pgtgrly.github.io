@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb behind the letters, moment by moment: the fuse burns round it, it swells, goes off, leaves a cloud, and a new one drops in.
 import * as T from '../kit/three.min.js';
 import { V, at, box, join, paint, pipe } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end: nobody is filming any more, and the two of them have been left on the table with the box of mouths.
 // Take one and Botch wears it, with the rest of the face to match.
 import * as T from '../kit/three.min.js';

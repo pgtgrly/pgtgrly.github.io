@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Paint on the wall. A piece is kept as pictures of what goes where and WHEN, so it can be sprayed on, or wound back, at any speed.
 import { NOISE } from './wall.js';
 const DAB = `layout(location=0) in vec4 aA; layout(location=1) in vec4 aB; layout(location=2) in vec4 aC; uniform vec2 uSize; out vec2 vP; flat out vec4 vA,vB,vC;

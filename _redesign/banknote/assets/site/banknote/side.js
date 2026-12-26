@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The live cutting: every picture, all the forms on a side are engraved afresh, so they can move and the light on them can too.
 import { gl, Mesh, M4 } from './gl.js';
 

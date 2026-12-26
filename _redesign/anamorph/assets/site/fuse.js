@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb over the studio: a fuse that can be lit, and what happens to four hundred things on threads when it has burnt down.
 import { BOMB } from './picture.js';
 import { STUDIO, point, pose } from './places.js';

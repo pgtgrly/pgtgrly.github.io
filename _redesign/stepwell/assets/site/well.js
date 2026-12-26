@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stone. The walls, the stairs and the name are all cut from one set of courses.
 import * as T from './kit/three.min.js';
 import { stuff } from './kit/look.js';

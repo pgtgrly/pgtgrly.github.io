@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The floor, cut into sheets of a size a graphics card can hold: as sharp as the window shows them, within reason.
 import { still, quiet } from '../page.js';
 import { live } from '../live.js';

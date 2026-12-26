@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A round shield of black leather with an app's picture in it: the shields that heroes of these plays are carried in on.
 import { TAU } from '../kit/shape.js';
 import { DYE, piece, circle } from '../hide.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Turns the grains in the window into a picture: light first, then paint, then the glow round bright things.
 import { noiseTile } from './gpu.js';
 import { DOT, DOTS, DOWN, POST } from './look/finish.js';

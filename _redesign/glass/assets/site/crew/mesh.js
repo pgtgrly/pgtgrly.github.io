@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Both figures as one flat mesh in the plane of the window: a quad for every piece, moved by hand each frame.
 import * as T from '../kit/three.min.js';
 import { w } from '../world.js';

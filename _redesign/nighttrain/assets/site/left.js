@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What people left on the platform, and the clock over it, which tells your time.
 import * as T from './kit/three.min.js';
 import { at, box, can, drawn, join, pipe, sheet, V } from './kit/geo.js';

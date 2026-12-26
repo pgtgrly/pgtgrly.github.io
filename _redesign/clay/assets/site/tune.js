@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the film sounds like: a band as clumsy as thumbs, with a toy piano, a low horn and two spoons, and the small noises of
 // clay, wood and a camera that goes on by one picture at a time.
 import { song } from './sound/score.js';

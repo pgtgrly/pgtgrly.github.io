@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Reads the page and makes one draft of it: how long the cloth is, where the labels are sewn, and where the big words are woven in.
 import { Draft } from './draft.js';
 import { CLOTHS } from './cloths.js';

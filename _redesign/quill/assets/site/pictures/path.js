@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one strip that runs down the whole page: it swings along between the pictures in wide bends, and keeps clear of the words.
 import { soft, GAP } from './sheet.js';
 import { even } from '../letters/field.js';

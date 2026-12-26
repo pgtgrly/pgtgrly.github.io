@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page and the picture: which stop the scroll bar is at, where the cards with his words are, and what the visitor's hand is doing.
 const rows = [...document.querySelectorAll('[data-shot]')];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));

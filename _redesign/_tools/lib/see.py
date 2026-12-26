@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Shows the site in your browser, and on a phone on the same wifi. When you save a file, it is built again.
 
     worlds see               the whole site: a different world each visit

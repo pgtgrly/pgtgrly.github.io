@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a hand does here: point, touch, calm it all down, go to a section.
 import { state } from './state.js';
 import { HW, ZB } from './light.js';

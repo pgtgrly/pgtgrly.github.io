@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a visitor can do with a pointer or with keys: look round, walk round the cloud, brush the things, cut one down, meet the robot and the dog, light the fuse.
 import { clamp } from './kit/shape.js';
 

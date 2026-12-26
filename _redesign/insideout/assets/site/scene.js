@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A cloth ball that turns inside out as you read: the bomb’s stitches, the clock, and how the page keeps up with it.
 import { state } from './state.js';
 import { point, shapeAt } from './turn.js';

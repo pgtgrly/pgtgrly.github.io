@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The things on the table that are more than posts and rubber: the bomb, the ramps with their cities, the lantern, the hole and the plate that whirls.
 import { hue } from './figures.js';
 

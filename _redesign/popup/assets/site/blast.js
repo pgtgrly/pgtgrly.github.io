@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bang: the bomb turns to confetti, which hangs, comes down on the page, and puts itself back together.
 import * as T from './kit/three.min.js';
 import { V, Many, join } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Draws icon.svg as the picture for phones, and all icons on one sheet as they look in a browser's tabs.
 //
 //   node icon.mjs '{"side": 180, "sheet": "/…/icons.png", "icons": [{"name": "cola", "svg": "/…/icon.svg", "to": "/…/icon.png", "colour": "#300"}]}'

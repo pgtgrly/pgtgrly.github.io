@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch as a handful of solids, for every age that knows depth. One pose, worked out once a frame, and each age makes of the solids what it can:
 // boxes with twelve triangles, round shapes with a few thousand, or the exact shapes themselves along a ray.
 //

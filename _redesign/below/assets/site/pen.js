@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pen and the brush. Things are drawn once, big, on a canvas, and what is put down there isn't colour yet:
 // red is how light the paint is (0 is ink), green how much a lamp catches it, blue what shines by itself. The colours come from the place (paint.js).
 import { rng } from './kit/shape.js';

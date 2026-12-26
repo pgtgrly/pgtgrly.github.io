@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // It doubles. One note a bar in the clean dish, then two, four, eight, sixteen.
 import { song } from './sound/score.js';
 

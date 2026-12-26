@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every later scene shares: painted boards the size of the page's own blocks of type, people of its own, ropes, props, and bits that fly.
 import * as T from './kit/three.min.js';
 import { V, ball } from './kit/geo.js';

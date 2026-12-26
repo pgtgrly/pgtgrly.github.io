@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wooden blocks on the studio's floor. They spell the word of whichever app is being shown, and the bang gives them the longer one.
 // An app with nothing to spell has its picture on each of them. All of it comes from the data: no letter is typed here.
 import { apps } from './apps.js';

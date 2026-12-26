@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that grows: flowers for the banks, trees with gold fruit, and the ivy and acanthus of the margins.
 import { poly, curve, rng, TAU, mix, clamp, P, PIG } from './pen.js';
 // what grows. h is up

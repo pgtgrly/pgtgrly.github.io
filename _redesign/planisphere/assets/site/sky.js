@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt. Not the star figures: see data-credits.txt. */
 // The real sky: 5,044 stars, 87 constellations, the shape of the Milky Way, and where the Sun, Moon and planets are at any moment.
 // Facts from the Hipparcos and Tycho catalogues; orbits from JPL's low-precision elements; the Moon from Meeus. See data-credits.txt.
 export const rad = Math.PI / 180,

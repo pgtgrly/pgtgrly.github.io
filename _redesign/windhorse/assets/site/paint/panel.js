@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The cloth and what is on it. Shows the marks of brush.js through six stages of a painting: bare primed cloth and its grid, charcoal,
 // flat colour, dry dots, ink, gold. Also holds the light that finds the gold, and the wind that lifts one piece off another.
 const VERTEX = `#version 300 es

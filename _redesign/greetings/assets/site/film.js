@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is on the big screen: one painted slide for each of the studio's apps. Between two of them the film slips in the gate,
 // a strip of leader runs through, and there is always a scratch.
 import * as T from './kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One cat, drawn twice: black with white lines, and white with black lines. Units: about 110 from the feet to the tips of the ears, y up, x forward.
 import { TAU, clamp, mix, smooth, curve, shape, limb, stroke, dab, feather, wet } from './ink.js';
 

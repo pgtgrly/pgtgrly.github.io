@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A relief map on a table. The page is the sheet: scrolling and dragging move over it, and all the land on it is worked out while you watch.
 import { state } from './state.js';
 import { setting } from './atlas/plan.js';

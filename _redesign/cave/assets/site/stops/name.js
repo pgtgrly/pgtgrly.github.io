@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: letters of deep red earth, whole, with one clear edge. In each of them somebody held a hand in the way. A horse runs
 // beside it.
 import { Sheet, curve, rng } from '../hand/sheet.js';

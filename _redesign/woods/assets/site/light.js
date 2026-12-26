@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The photograph. One place is drawn many times, each time lit from one point of the sun or one patch of sky and through a slightly
 // different part of the lens; added up, that gives soft shadows, shafts in the mist and a real blur. It keeps what it knows of every
 // point (how far, which way it faces, what it is, where on its own surface) so that later things can happen on the bark and not on the screen.

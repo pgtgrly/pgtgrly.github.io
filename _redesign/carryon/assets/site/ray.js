@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The X-ray itself. Every shape adds, for each pixel, where the ray leaves it and takes away where the ray came in: what is left is its thickness.
 // Times how dense it is, for soft, mixed and metal stuff, and the sums become a colour the way an airport machine does it.
 import { gpu, HEAD } from './gpu.js';

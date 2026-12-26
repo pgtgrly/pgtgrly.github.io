@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, the studio's robot dog, in pencil, with a stub of the pencil in his mouth. Whatever is drawn in this game, he drew it.
 import { clamp, mix, noise } from './kit/shape.js';
 import { Figure, joint } from './figure.js';

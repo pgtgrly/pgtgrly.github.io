@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dog is a sine wave: one round line from a front paw round the big head, down the long ear, over the back and through
 // the legs, once more through the body as a wave, and out as the tail. The end of the tail is the end of the line, and that is
 // where the spark sits.

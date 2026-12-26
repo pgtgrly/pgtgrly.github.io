@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From the veins to a map of heights: each vein is a stroke, and the tide, the other mould, oats and salt are worked in after that.
 import { HEAD, LIB } from '../glsl.js';
 

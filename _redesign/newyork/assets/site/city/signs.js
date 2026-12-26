@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every sign in the city, painted into one big picture. Plain words only: there are no real shops here.
 import * as T from '../kit/three.min.js';
 import { word } from './word.js';

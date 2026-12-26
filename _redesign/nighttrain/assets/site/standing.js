@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Your own train at the platform: green paint, wet with rain, and rooms behind the windows that are worked out for the place you look in from.
 import * as T from './kit/three.min.js';
 import { at, box, can, join, sheet } from './kit/geo.js';

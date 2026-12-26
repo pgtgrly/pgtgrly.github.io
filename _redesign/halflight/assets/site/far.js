@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The head of the other pages: one row of houses, made twice. A cloud's edge goes slowly along it, and so does your pointer's light.
 const c = document.querySelector('.far canvas'),
   root = document.documentElement,

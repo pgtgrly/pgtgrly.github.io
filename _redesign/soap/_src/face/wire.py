@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # "Eyelet": letters bent from one round wire. In the cut for titles every free end is turned back into an eyelet, the way wire is finished by hand.
 import math, sys, json
 from shapely.geometry import LineString, Point, Polygon

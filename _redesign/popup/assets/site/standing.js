@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other apps: each one's own picture cut out of card, standing where the ice was.
 import { join } from './kit/geo.js';
 import { TAU, clamp, mix } from './kit/shape.js';

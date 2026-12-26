@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pan. Batter runs until it sets, water leaves it as steam, bubbles come up and stay open once it holds, and the crust colours by heat and time.
 import { gl, Program, Sheet, WHOLE, cover, square, clamp, mix, smooth, rng, TAU } from './gl.js';
 import { NOISE, QUAD_V } from './stuff.js';

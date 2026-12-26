@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light through the day, and which parts of the court the sun reaches.
 import { state } from './state.js';
 import { mix, smooth } from './kit/shape.js';

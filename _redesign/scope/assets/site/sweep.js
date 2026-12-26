@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How one app gives way to the next: the spot runs across the glass, and what it has passed is new.
 import { mix, smooth } from './kit/shape.js';
 import { apps } from './apps.js';

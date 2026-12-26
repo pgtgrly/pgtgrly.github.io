@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything else that stands about: pots, bread, books, a lamp, a chair, cards, the letters of the name.
 import { clamp, mix, smooth, smax, ball, egg, noise } from '../kit/shape.js';
 import { GLYPH } from '../kit/strokes.js';

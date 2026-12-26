@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the puppet programme is made of, as solid shapes. The stage is measured in units: Botch's head is about one wide.
 export const SOLID = `
 uniform vec4 uB,uF; // Botch and Fetch: where they stand, how far they lean, which way they look

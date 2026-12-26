@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lamps, flowers and the prints of bare feet all along the way, wherever there is room for them.
 import { on, places, part } from '../line/place.js';
 import { live } from '../live.js';

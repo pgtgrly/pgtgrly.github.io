@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light of the hour, put on everything.
 import { live } from './live.js';
 import { hourOf } from './way.js';

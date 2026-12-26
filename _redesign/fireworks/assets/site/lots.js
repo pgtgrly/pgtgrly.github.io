@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Copies of a shape, sorted in lots that lie together, so a lot nobody can see is not drawn and one far away is drawn with fewer sides.
 const EDGES = [-400, -20, 20, 160, 330, 440, 700, 1200];
 // how wide a lot is, and where one ends and the next begins going out from the near bank

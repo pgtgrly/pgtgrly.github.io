@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the two of them do all night: Botch drops the dots, Fetch draws the line round them with the tip of a tail, it is filled with
 // powder and admired, and then it is shaken off and begun again.
 import { flour } from '../stage.js';

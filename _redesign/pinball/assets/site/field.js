@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything on the table that stops a ball, throws it or feels it, built from the places in table.js.
 import { Bat, Field, Wire } from './ball.js';
 import {

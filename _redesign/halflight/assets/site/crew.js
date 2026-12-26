@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch as the square has them: enamelled tin, hatched on the drawn side and painted on the other.
 // Each maker returns { bones, pose }. bones[0] is the body; pose(F, t, k) gives where every part is, k being how pleased they are.
 import { M } from './gl.js';

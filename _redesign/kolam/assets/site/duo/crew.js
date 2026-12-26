@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two of them on the floor: where they stand, how large they are, and the sheet they are drawn on.
 import { flour, air, time } from '../stage.js';
 import { live } from '../live.js';

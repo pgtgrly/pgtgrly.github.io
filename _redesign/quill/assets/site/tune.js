@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the card sounds like: paper on paper, glue that lets go with a tick, and a coil that rings when it is struck, low if it is large.
 // The music is a music box and a thumb piano in nine: each phrase turns round one note, tighter and tighter, and then opens.
 import { degree, hz } from './sound/theory.js';

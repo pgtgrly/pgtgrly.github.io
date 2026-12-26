@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What goes on at the studio's bomb: the robot lights the fuse and counts down on his own face, the wall is blown open, you see the dog
 // running in the wheel that drives it, and then he brings the letters that were missing. Another app's picture may take the bomb's place.
 import { apps } from '../apps.js';

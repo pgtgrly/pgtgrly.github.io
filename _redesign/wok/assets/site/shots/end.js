@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Last shot: the finished bowl from above. Scroll and it is eaten: strand after strand goes up out of the picture, the broth sinks,
 // and what is painted at the bottom of the bowl is how to find him. Stir it and the rings of oil run together.
 import * as T from '../kit/three.min.js';

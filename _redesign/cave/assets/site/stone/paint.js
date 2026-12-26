@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // All the paint on the wall, laid down in a picture of its own before the wall is lit: x red earth, y charcoal, z scraped to the
 // bright rock, w yellow earth. How much of each really stays is the stone's business: see `spray`, `rub` and `stick`.
 import * as T from '../kit/three.min.js';

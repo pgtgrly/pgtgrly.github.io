@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Forty people, the way one confident hand would have painted them for a living: small heads, long legs, huge smiles.
 // A body stands still for ever; a head can turn. Everyone faces +z and stands on y = 0.
 import * as T from '../kit/three.min.js';

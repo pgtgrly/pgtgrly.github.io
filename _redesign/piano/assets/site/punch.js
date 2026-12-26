@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Punches the tune into the paper. An eighth note is so many pixels of paper, a pitch is a track, and that is all a piano roll is.
 import { waltz } from './tune.js';
 import { LOW, TRACKS } from './pictures.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stop 2: the shelf under the loop. The robot and the dog work on it, and the letters hang from it.
 import { at, box, can, ring } from '../kit/geo.js';
 import { WALL } from '../run/lay.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The torch: a stick, a head of rag and pitch, and a flame that leans, spits and burns low.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

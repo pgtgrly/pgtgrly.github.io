@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, put together from cast pieces of wax: Botch has a wick for an antenna, and Fetch one for a tail.
 import * as T from './kit/three.min.js';
 import { material } from './light.js';

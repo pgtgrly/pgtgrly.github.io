@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: ten wire letters on two rails, each with its own film that thins, bursts and is dipped again.
 import { it } from './state.js';
 import { front, tall, soft, r, metal, steels, u, views, cam, any, say, still, drops } from './stage.js';

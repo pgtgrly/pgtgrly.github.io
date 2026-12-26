@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The trucks. Each is painted the first time it is wanted. The studio's has more on it that moves: its letters, its tailgates, its bomb.
 import { apps } from './apps.js';
 import { KINDS, POSTS, still, STUDIO } from './page.js';

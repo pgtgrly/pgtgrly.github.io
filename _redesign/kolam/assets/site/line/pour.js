@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything a hand can do with flour and powder: a line, dots, a stencil, a whole figure, words.
 import { flour } from '../stage.js';
 import { rng, T } from '../floor/things.js';

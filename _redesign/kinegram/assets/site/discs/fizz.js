@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fizz the penguin, who belongs to one of the games: he comes with it and goes with it. He stands between two bombs,
 // and the bang lifts him off his feet.
 import { at } from '../kit/geo.js';

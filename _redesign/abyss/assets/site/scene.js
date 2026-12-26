@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The deep sea: filling it a little at a time, what the visitor can do to it, and the clock.
 import { state } from './state.js';
 import { clamp, mix } from './kit/shape.js';

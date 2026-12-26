@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The machine, the workshop it hangs in, and the marble you travel with. This file puts the pieces together:
 //   run/    the track, its rails, and the marbles on it and off it
 //   stops/  what stands at each stop of the page

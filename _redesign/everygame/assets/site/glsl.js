@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pieces of shader that several of the later ages share: dice, noise, the faces, and the picture on the television.
 export const DICE = `
 float h11(float n){ return fract(sin(n * 127.1) * 43758.5453); }

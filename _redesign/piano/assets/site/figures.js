@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot, the dog and the penguin as flat shapes of coloured tissue. Everything is in tracks of the roll, y going down, standing on y = 0.
 import { mix } from './kit/shape.js';
 import { draw } from './marks.js';

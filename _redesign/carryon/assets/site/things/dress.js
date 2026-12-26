@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What people wear, and carry when it rains: an umbrella, a belt, a shoe, a shirt, socks, glasses.
 import { arc, curve, mix, round, rounded, TAU } from '../forge.js';
 

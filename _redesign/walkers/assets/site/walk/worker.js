@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lessons happen here, off to one side, so that the picture never waits for them.
 import { plan } from './body.js';
 import { School } from './learn.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How thick the brush is for what, given for 118 pixels to a unit and for a picture the size of a wide window; `strokes` makes them fit another size.
 const SKY = [
   { long: 520, wide: 110, count: 900, vary: 0.1, dry: 0.3, cross: 0.5, wander: 0.5, follow: 0.2 },

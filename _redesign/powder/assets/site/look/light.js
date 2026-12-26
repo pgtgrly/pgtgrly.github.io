@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Light, followed properly in two dimensions: every flame, every drop of lava lights the grains round it, water and ice stain what
 // passes through them, and solid things throw soft shadows. These are radiance cascades: five of them, each looking four times
 // further than the last with a quarter of the probes.

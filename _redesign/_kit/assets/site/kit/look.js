@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera side of every world: light, sky, air and a real lens. Everything is worked out by shaders; no pictures are loaded.
 import * as T from './three.min.js';
 import { clamp, mix } from './shape.js';

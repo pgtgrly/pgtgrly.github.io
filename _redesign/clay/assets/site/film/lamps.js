@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lamps, and one big map of what each of them sees. Things that stand still are drawn into a map that is kept;
 // whatever moves is drawn over a copy of it, once for each pose.
 import * as T from '../kit/three.min.js';

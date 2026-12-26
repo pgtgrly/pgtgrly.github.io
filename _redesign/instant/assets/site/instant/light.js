@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: a black glossy table, one coloured lamp on the wall behind it, a hard strip light on each side and a flash that lasts no time at all.
 export const COMMON = `
 uniform mat4 uVP; uniform vec3 uE,uGel; uniform float uT,uPx; uniform vec4 uGlow,uFire,uWire; uniform highp sampler3D tN;

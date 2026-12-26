@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Sparks, smoke and scraps: small round things that fly, drawn over the picture where they are.
 const MOST = 160,
   { cos, exp, random, sin, PI } = Math;

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio’s bomb.
 import { say } from './sound.js';
 import { still, lying, u, soft, any, grain, lin, layers, dust, over, loose } from './stage.js';

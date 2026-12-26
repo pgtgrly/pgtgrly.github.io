@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A painted cloth with a town on it. Which town is only a name: the skyline is made up from its letters, so that every place has
 // one of its own and always the same one.
 import { PAINT, oval } from '../draw/ink.js';

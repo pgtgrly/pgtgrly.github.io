@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pond at the second stop. A heron spends its day there looking for one gold fish. Touch the water and a ring runs out: every fish it reaches turns to see who called.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, mix, smooth, rng, noise, smin } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A plane tree: a mottled trunk, limbs that fork, and leaves with five points.
 import { add, sub, mul, unit, mix, rng, clamp, TAU, len } from './gl.js';
 import { MAT } from './make.js';

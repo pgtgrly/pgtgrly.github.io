@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The great skirt of the armour, with the name laced into it. The ground is indigo; the letters are bare plates until their silk goes in.
 import * as T from '../kit/three.min.js';
 import { mix, rng } from '../kit/shape.js';

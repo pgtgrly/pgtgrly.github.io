@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a finger does: pick a part up, drop it, press, probe.
 import { state } from './state.js';
 import { SPEC } from './bench.js';

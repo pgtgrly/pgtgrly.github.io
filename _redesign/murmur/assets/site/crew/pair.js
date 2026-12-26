@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two on the jetty: what they are doing, the ball between them, and the small canvas they are painted on.
 import { smooth } from '../kit/shape.js';
 import { SMALL, fallen, holding, letGo } from '../story.js';

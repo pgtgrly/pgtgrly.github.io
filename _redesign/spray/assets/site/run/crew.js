@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot and dog, in the wall's own paint. They are painted afresh twelve times a second, bricks and all,
 // go under the roller like everything else, and open their eyes in the fresh coat at the next stop.
 import { now } from './now.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The things that stand beside the line, drawn once as cut-outs: bare trees, firs, scrub, poles and lamps. Red is what the sky lights, green is what glows.
 import * as T from './kit/three.min.js';
 import { rng } from './kit/shape.js';

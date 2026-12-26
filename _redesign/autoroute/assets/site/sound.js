@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a board sounds like if you put your ear to it. Worked out here; nothing is played back.
 export function make() {
   const A = new (window.AudioContext || window.webkitAudioContext)(),

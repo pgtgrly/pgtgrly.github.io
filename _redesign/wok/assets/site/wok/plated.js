@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The omelette on its rice: a soft closed pod with a word written on it in sauce. Cut along the top, it falls open like a curtain.
 import { beads, write } from '../kit/strokes.js';
 import { drawn } from '../kit/geo.js';

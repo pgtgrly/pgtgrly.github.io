@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The best window seat there has ever been. This joins its parts: the page, the painted sky, the real one, the pointer that is wind, the buttons and the sound.
 import { apps } from './apps.js';
 import { World, WORDS } from './world.js';

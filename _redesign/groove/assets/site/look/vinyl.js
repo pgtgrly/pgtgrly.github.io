@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Black vinyl from far away: nobody can see a single groove, only what a thousand of them do to the light together.
 // Each groove has two walls and a flat top. The walls lean to both sides but hardly ever along the groove, so a lamp shows wherever the half-way direction has no part along the groove: two bright wedges.
 export const VINYL = `

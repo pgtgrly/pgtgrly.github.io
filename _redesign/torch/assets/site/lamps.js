@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The old lamps: a clay bowl of oil on a stand shaped like a papyrus stem. Hold the torch close and one is lit; it stays lit behind you.
 import * as T from './kit/three.min.js';
 import { merge, tint } from './clay.js';

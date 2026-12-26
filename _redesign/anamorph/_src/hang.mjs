@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // hang.mjs <w0,w1,...> <sheet name>: works out where every thing hangs for those pictures (w wide, t tall, 0 to 6) and keeps each in sol/<key>.json. pack.mjs puts them together.
 // Run it again after any change to the hall, the places to stand, the sun, the models or the letters. It needs Playwright with Chromium.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright'); import fs from 'fs';

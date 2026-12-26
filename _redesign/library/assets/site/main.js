@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A night in the library. The shelves are my blog, word by word, and the books rearrange themselves into every picture. You can ask them for a word too.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';

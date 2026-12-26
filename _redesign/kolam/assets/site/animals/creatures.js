@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everybody who comes for the flour.
 import { hand } from '../stops/hand.js';
 import { limbs } from './limbs.js';

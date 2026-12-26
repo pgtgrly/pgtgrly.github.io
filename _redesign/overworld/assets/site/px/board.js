@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big board in the workshop: tiles that turn over, one after another, until they show the next app's picture.
 import { Px, ramp, hex, clamp } from './px.js';
 import { draw as fill } from '../marks.js';

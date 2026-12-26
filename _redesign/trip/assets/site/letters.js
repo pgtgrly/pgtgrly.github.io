@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The game's letters. The first word stands on the shelf; the rest wait on the footstool until somebody wants them.
 import { state } from './state.js';
 import { mix, smooth, TAU } from './kit/shape.js';

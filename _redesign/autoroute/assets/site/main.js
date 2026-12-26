@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The board at work: you travel along its main line, and everything you do to it has consequences further down.
 import * as T from './kit/three.min.js';
 

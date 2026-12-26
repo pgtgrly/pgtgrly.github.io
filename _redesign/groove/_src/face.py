@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Makes type/runout-600.woff2, the face of the headings, out of letters.js: the same strokes, drawn with one broad pen.
 python3 _src/face.py <makefont.py>    (makefont.py packs outlines into a font file)"""
 import json, subprocess, sys, tempfile

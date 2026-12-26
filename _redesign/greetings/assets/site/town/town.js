@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The town, put together once. Everything that stands on the ground is told where, and stands on it.
 import * as T from '../kit/three.min.js';
 import { rng, TAU } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Woven figures that move. A pose is not drawn, it is laid over the cloth from the top down, row by row; only the rows that change are spun again.
 import { EMPTY, I, art, rare } from './draft.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Five dials for the five fields of a cron line, and the hand that counts seconds.
 import { L } from './places.js';
 import { it } from './it.js';

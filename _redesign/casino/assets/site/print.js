@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts a block of ordinary HTML exactly onto the felt, a card or a plaque, whatever the camera does.
 import { V } from './kit/geo.js';
 import { smooth } from './kit/shape.js';

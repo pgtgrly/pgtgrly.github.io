@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens to the picture after it has been painted: the glow round bright things, the grading, and sparks that fly in front of it.
 export const DOWN = `#version 300 es
 precision highp float;

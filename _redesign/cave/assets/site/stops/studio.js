@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: its two on the wall, and whatever the app that is being shown brings with it. A game with letters has them on slabs
 // over a black boss of rock with a crack for a fuse. Every other app is blown on as its own sign, and water takes the last one off.
 import { Sheet, curve } from '../hand/sheet.js';

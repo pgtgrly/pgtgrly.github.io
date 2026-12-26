@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The day job, in chrome.
 import { Art, fit, letters, gleam, boxOf } from '../spray/art.js';
 import { BLOCK } from '../spray/letters.js';

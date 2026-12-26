@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is hidden. Each stop has a word cut from thick letters and something standing under it, written as distances.
 // Nothing here is ever drawn: the liquid finds it.
 import { write, ink } from './kit/strokes.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is said out loud, and the rings a touch leaves: both go straight onto the page of letters.
 import { INK } from '../inks.js';
 import { V } from '../place/mould.js';

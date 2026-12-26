@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The signs on the spindles. The studio's never moves. The one on the disc with the apps is an older toy than the disc: a board with a
 // picture on either side. Spin it and it comes to rest on the next one.
 import * as T from './kit/three.min.js';

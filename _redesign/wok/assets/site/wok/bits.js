@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The small things that fly with the food: spring onion, chilli, sesame, sprouts, tofu, pepper, drops of oil and sauce.
 // Where each one is comes straight from a clock (`when`), so everything thrown can be un-thrown by running the clock back.
 import * as T from '../kit/three.min.js';

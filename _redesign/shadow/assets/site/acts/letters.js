@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The featured game's word, one letter to a puppet. The bang throws the letters off, and they come back as the longer word.
 import { before, tiles } from '../words.js';
 import { single } from '../cast/things.js';

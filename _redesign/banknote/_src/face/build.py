@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # python3 build.py : the three cuts as letters.json files; makefont.py turns each into a font file
 # "Plate Proof": letters with thick uprights and hair-thin serifs, as a banknote engraver cuts them. In the cut for titles
 # every thick stroke is opened up: an outline, a white line, and inside it the ruled lines that stand for grey.

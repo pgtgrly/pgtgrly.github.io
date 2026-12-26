@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Water in a ball of glass, worked out and not faked: where something inside appears to be, and what the glass shows of the room.
 export const WATER = '1.333';
 

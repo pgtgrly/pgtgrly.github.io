@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The buttons that belong to no place in particular, and what every button does besides.
 import { $ } from './page.js';
 import { poke } from './tick.js';

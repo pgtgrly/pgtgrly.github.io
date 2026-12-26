@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things made of wool: cords bent into letters, the great blanket they lie on, a ball to feed it all.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, mix, rng } from './kit/shape.js';

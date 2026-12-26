@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The colours on the table: ground stone, earth, dye and gold. Everything in the painting is one of these, or two of them mixed.
 export const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 export const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);

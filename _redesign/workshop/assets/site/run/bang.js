@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb. Botch lights it and throws it off the edge; Fetch, being Fetch, brings it back. Then nothing weighs anything for a while.
 import { blast } from '../place/blast.js';
 import { P } from '../art/paints.js';

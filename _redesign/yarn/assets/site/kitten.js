@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The kitten, its ball of wool, the needles and the hat.
 import { state } from './state.js';
 import { TAU, clamp, mix, smooth } from './kit/shape.js';

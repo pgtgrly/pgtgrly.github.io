@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Handwriting. Every letter is a centre line, so the same letters can be a real font for the page's text and pencil strokes for the drawn one.
 const seeded = (s) => () => {
   s = (s + 0x6d2b79f5) | 0;

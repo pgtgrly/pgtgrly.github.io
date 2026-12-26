@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A tired electric piano two floors down, and the rain doing what the drummer would have done.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

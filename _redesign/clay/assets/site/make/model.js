@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Modelling by hand: a shape is a function that says how far a point is from it. Here it is squeezed, dented and baked.
 // Everything in this folder runs in a worker, so that modelling a set never holds up the page.
 import * as T from '../kit/three.min.js';

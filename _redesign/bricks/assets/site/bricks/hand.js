@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's hand: takes a brick out, turns it, puts it somewhere, draws on the tiles, and turns the plate with everything on it.
 import { clamp } from '../kit/shape.js';
 import { TYPES, mulq, qy } from './pieces.js';

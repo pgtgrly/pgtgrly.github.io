@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The valley: a lake with a town round it, hills, woods, and the sky somebody airbrushed over all of it.
 // North is -z. The lookout is on its hill in the south, the town on the west shore, the beach in the east.
 import * as T from '../kit/three.min.js';

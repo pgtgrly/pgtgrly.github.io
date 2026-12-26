@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lettering: fat, close-set poster letters that fill their boxes, and the distance to them from anywhere, which is what the lines round them follow.
 // Every letter is a path on a 100 by 100 box.
 export const GLYPH = {

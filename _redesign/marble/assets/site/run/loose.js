@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Marbles that have come off the rails: they fall, knock into each other, roll along the wires and bounce off the signs.
 import { rng } from '../kit/shape.js';
 export class Loose {

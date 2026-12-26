@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The second line of the map, walked from right to left: the shaft, the terminals, the pumps and the clock. */
 import { TINT as T } from './pal.js';
 import { wall as W, floor as F } from './signs.js';

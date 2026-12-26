@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog: the text stands on blackened rock, and beside it an animal runs for as long as somebody goes on reading.
 import * as T from './kit/three.min.js';
 import { calm, canvas, clamp, pinned, root } from './page.js';

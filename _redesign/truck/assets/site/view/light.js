@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light: the hour of the day where you are on the road, the hills under it, a rainbow when the rain has just gone, and the lamps.
 import * as T from '../kit/three.min.js';
 import { clamp, smooth as ease } from '../kit/shape.js';

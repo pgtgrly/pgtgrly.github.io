@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The little that is needed to talk to the graphics card: programs, meshes, and somewhere to draw.
 import { FLOATS } from './form.js';
 

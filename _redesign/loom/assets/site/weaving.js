@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The loom at work: the edge of the cloth follows your scrolling, and each beat of the reed adds a few rows. The words show once they are woven.
 import { clamp, mix, smooth } from './kit/shape.js';
 

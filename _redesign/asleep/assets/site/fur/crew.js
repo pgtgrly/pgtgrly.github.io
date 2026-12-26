@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, out for a walk on somebody's back. Soft shapes, one unit high, feet at y = 0, facing +z.
 import { bone, egg, smin } from '../kit/shape.js';
 import { block, Heap } from './heap.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One beat of everything on the plate that takes its time: the mould, salt that melts, oats that are used up, and the bomb.
 import { NEVER } from '../mould/grid.js';
 import { beat } from '../mould/mould.js';

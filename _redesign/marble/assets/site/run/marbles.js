@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The marbles: one set runs on the rails for ever, the other has come off. Each one throws a spot of light on the wall.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, rng, TAU } from '../kit/shape.js';

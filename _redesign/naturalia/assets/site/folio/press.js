@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The press: cuts bodies into a plate, and lays the finished sheets on the page.
 import { Bench, numbers, program } from './gl.js';
 import { SHELL_V, SKIN_F, SKIN_V } from './burin.js';

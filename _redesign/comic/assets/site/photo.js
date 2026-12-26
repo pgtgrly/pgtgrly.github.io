@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // For pictures of the page: go to one stop, let it run for a while, hold still. ?u=2 on the address does it (?u=1.5 is half way).
 import { clamp } from './kit/shape.js';
 

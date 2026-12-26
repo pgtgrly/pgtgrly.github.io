@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The belt: how far the page has been scrolled, where every bag lies, and where its words are. On a wide screen it runs to the left, on a phone it runs up.
 const { max, min } = Math;
 export const clamp = (v, a = 0, b = 1) => max(a, min(b, v));

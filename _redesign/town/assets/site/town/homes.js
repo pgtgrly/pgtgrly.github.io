@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A building, and what stands on and around one: tanks, washing, balconies, shop fronts, plants, poles.
 import { Heap, K, inset, area, place, at, can, turn, rng, T } from './make.js';
 import { F, WORDS } from './plan.js';

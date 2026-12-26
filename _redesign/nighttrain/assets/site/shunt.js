@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What moves in the sorting yard: one wagon is found, rolls out by itself over the slanting track, runs up to a train and becomes its last wagon, and the train leaves. Meanwhile an engine goes about its work with its lamp on.
 import * as T from './kit/three.min.js';
 import { FULL, INSTANCE, LONG, LOOP, OUT, WAGON, across } from './floods.js';

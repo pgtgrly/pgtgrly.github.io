@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole table: what is on it, one step of time, and one picture of it. Nothing on the page flickers: the light stays the same, and a
 // disc is simply seen anew only when its strobe flashes.
 import * as T from './kit/three.min.js';

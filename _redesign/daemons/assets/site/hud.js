@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* Hands on the page: links that lead to a stop, the keyboard's focus, the map, the doors that listen to the talks. */
 export function hud({ fuse, go, marks, order, pointer, map, hold, toss }) {
   const D = document,

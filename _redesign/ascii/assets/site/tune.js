@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One soft square wave at a time, the way a very old terminal would hum on its night off, by the sea.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

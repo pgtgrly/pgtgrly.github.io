@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A bell tower behind the wall. Its clock is right. No lamp ever reaches back there.
 import { M, TAU } from './gl.js';
 import { MAT } from './make.js';

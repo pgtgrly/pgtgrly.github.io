@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Four on the floor and every light on. Strings go up when the screens do.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

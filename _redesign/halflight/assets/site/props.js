@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands in the square: lanterns, chairs, tables.
 import { MAT } from './make.js';
 import { on } from './house.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What lies about down there: dust as boulders, one hair as a fallen tree.
 export const WEATHER = `
 uniform vec2 uHair; // where it lies along the groove, and how thick it is

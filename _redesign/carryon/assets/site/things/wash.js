@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wash bag. Everything lies along y, its middle at 0, `l` long.
 import { curve, mix, rounded, TAU } from '../forge.js';
 

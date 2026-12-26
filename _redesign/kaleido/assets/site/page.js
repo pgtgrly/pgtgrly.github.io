@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the page asks for: the front with its stops, or the band over an inner page, moving or not.
 const query = new URLSearchParams(location.search);
 export const root = document.documentElement,

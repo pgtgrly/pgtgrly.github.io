@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The moon for one moment of the visit: you come down to it, stand on it, and then the hole pulls it apart, plate by plate.
 // Lengths are in units where the hole's edge is at 2 and the moon's radius is 1.
 import { clamp, mix, smooth } from '../kit/shape.js';

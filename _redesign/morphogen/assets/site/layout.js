@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The size of the picture, where each wall is on the page, and drawing it: every animal against its own wall.
 import { clamp } from './kit/shape.js';
 import { $, S, px, r, cv, cam, key, wall, scene, held, VIEW, FAR, OVER } from './set.js';

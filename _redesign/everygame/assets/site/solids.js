@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Solids as triangles. The same shapes with few corners or with many: that is most of what thirty years of graphics cards were about.
 //
 //   mesh(parts, fine)     one mesh for a whole figure: { at, normal, uv, part, faces }

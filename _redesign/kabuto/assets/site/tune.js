@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the room sounds like: a drum a long way off, a lute that leaves its notes alone, breath through bamboo, and mostly nothing.
 import { song } from './sound/score.js';
 

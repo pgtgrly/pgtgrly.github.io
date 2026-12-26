@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one line. It writes the name, leaves the last G and goes on, round everything the page has to say, until it has gone round
 // all of it. Everything here is measured in dots (1 = from one dot to the next), x to the right, z down, the name in the middle.
 import * as K from './knot.js';

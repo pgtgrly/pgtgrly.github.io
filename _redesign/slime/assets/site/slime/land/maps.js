@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The heights of the ground, in four maps one inside the other, round wherever we are. Veins are drawn into them as strokes.
 import { FLAT } from '../glsl.js';
 import { SEG_V, SEG_F, SOIL } from './bake.glsl.js';

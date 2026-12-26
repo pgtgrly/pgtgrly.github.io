@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How grains move. The page is cut into blocks of four cells, and each block only ever swaps its own grains, so nothing is lost or made.
 import { HEAD } from './stuff.js';
 

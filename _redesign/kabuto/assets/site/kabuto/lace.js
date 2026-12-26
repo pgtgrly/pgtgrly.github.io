@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A laced panel: rows of scales hanging from each other by silk, in "full lacing". For every scale in every row there is
 // a slanted stitch across the two top holes, and a long cord that comes out of the third hole, runs down the face
 // and goes in behind the heads of the row below. Colours are chosen stitch by stitch, which is how patterns were made.

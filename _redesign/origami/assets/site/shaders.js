@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the graphics card is told: how light falls on paper, through it, and past it on to the page.
 export const PARTS = 25, // small sheets there is room for
   CELLS = 5; // their prints share one picture, so many in a row

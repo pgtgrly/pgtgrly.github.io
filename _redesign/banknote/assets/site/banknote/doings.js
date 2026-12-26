@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the buttons do, and what the note remembers of it until the next visit.
 import { clamp } from './gl.js';
 import { $, any, hand, note, still, stops } from './note.js';

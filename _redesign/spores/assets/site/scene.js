@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A voyage over five seas of spores. The page scrolls the ship on; the pointer steers; a click lets a drop of water fall.
 import * as T from './kit/three.min.js';
 import { start } from './kit/world.js';

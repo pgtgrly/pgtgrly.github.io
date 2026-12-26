@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands in the hall: oak pews, worn round at the ends, brass candlesticks, and a rack of small lights.
 import * as T from '../kit/three.min.js';
 import { at, box, can, turn } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Folding it into a dart that flies round the room, and screwing it up into a ball.
 import { M4, TAU, clamp, mix, smooth } from './gl.js';
 import { PI, any, note } from './note.js';

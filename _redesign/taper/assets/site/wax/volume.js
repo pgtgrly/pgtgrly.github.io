@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A box full of numbers: how far every point is from the wax. Runs are balls laid one after the other.
 const REACH = 0.034; // so far round a run its numbers are needed
 export const CLEAR = 9; // "nothing near"

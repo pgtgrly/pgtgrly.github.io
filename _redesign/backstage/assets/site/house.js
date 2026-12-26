@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The theatre: lights, lens and the empty stage. The kit's lens does the work; this one adds a way for the page's front to leave the camera exactly as white as the web page it pretends to be.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio wall, the light that comes through one tall window on to it, and the back of a picture.
 import * as T from './kit/three.min.js';
 import { at, box, ball, join, mesh, pipe, paint, painted, sheet, drawn, ring } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hall and everything in it, as the card draws it: the room, the cloud of things on their threads, the shadow it throws, and all of it again in the polished floor.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';

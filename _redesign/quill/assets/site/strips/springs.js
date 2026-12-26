@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What moves the coils: each is a spring that wants to be as wide as it was when it was glued down. Brushed, it shivers; pressed, it winds up; let go, it breathes out.
 import { clamp } from '../kit/shape.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An animal on the wall. Its trunk is painted once, its legs eight times, and the lamp picks which of the eight can be seen:
 // the hollows of the rock give up the old set and take on the new one each in its own time, so nothing moves but the flame.
 import * as T from '../kit/three.min.js';

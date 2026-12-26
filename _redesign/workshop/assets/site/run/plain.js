@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same picture without a graphics card: every pixel is worked out here and put on an ordinary canvas.
 import { COLOURS, P } from '../art/paints.js';
 import { clamp } from '../art/sheet.js';

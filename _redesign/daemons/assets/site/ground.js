@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The ground the level is drawn on. Letters are drawn 960 high in their own numbers and at() moves them into the world:
    x goes right on the map, y goes down. Also how the level is packed to be sent from the worker to the page. */
 import { Plan } from './view.js';

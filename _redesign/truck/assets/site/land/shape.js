@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the road goes and how the ground rises beside it. The same small sums place it here and on the graphics card.
 import { smooth, TAU } from '../kit/shape.js';
 

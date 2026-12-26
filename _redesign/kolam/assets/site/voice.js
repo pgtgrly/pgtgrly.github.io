@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sounds of the yard, and the one that has to hold itself back: flour runs out all the time.
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';

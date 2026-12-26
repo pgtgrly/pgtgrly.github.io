@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What everything in the landscape is drawn with: a shape, set down at many places at once.
 export function pen(gl, { use, buf, vao }, sheet, forms) {
   const mesh = {};

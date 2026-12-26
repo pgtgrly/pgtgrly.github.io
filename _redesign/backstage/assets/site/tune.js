@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // First they tune up. Then somebody lifts a stick, and it is a march with its shoes on the wrong feet.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

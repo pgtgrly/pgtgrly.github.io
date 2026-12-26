@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the two of them do at each place, once they have got there. spots: where to stand. poses: how, at this moment.
 const blink = (t, seed) => ((t * 0.31 + seed) % 1 < 0.035 ? 'blink' : 'open');
 const beat = (t, every, long) => t % every < long;

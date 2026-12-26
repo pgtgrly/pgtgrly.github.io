@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Mid 2000s. Every dot is lit by itself, and to prove it everything is rough, wet and bolted together. Shadows have hard edges, bright things bleed into their
 // surroundings, and nearly all of it is brown.
 import { STUFF } from '../figure.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Borders, rays and medals.
 import { TAU, K, W, RED, YEL, GRN, LIM, c, at, clip, fill, line, rect, disc, rp, dab } from './board.js';
 import { mirror, gem, leaf, rose, daisy } from './flowers.js';

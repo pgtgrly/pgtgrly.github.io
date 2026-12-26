@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* Two colours, one grey, and one blue bird. Words are white in "difference", so they turn over by themselves where the line crosses them. */
 :root {
   --aside-mark: currentColor;

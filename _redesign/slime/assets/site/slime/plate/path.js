@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way for somebody who has to walk: over the same net as the mould, round words and salt, and rather not across the letters.
 import { NEVER, free, round } from '../mould/grid.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The back of the card: his list goes on the left, where people write. On the right, a stamp for every post, cancelled with
 // the day it was posted. All the stamps were printed from the same town, and all of them have somebody on them.
 import * as T from './kit/three.min.js';

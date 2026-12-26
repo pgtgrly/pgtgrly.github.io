@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A cloud dragon: a long scaled body laid along a line, fins of flame down its back, a horned head and four feet with claws.
 // It is painted once; the wind moves it as one piece.
 import { P, mix } from '../paint/pigments.js';

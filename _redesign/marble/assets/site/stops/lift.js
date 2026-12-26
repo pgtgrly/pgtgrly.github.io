@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lift that takes the marbles back up to the first letter.
 import { at, box, join, Many, turn } from '../kit/geo.js';
 import { GAP } from '../run/track.js';

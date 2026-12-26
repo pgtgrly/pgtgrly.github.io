@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The garage of the two: painted boards, a peg board with clay tools, jars, a tyre, a crate of lolly sticks for a table.
 import * as T from '../kit/three.min.js';
 import { box } from '../kit/geo.js';

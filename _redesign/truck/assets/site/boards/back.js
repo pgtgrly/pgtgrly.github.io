@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is painted on the back of each truck. A board is measured in centimetres, so the same painting fits a wide truck and a tall one.
 import * as A from '../paint.js';
 import words from '../words.js';

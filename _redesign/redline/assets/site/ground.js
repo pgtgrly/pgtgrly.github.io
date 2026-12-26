@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dim grid far down, and the stars. The grid is only wires, and it bends under whatever is heavy.
 import { seenBy } from './eye.js';
 

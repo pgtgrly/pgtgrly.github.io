@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What lies on the ledge: a laptop or the book it was going to be, a pear, a cable, white linen, a pewter dish, a lemon.
 import * as T from './kit/three.min.js';
 import { at, box, ball, turn, join, mesh, pipe, paint, painted, sheet, blob, drawn } from './kit/geo.js';

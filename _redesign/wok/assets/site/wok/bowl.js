@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bowls: glazed, with broth in them. The broth carries rings of oil that slide about, and run together when it is stirred.
 import * as T from '../kit/three.min.js';
 import { paint, turn } from '../kit/geo.js';

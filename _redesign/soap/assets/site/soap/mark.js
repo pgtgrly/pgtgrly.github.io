@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An app's own sign, bent from one wire and dipped. It is what Fetch comes up with.
 import * as T from '../kit/three.min.js';
 import { V, at, ball, join, paint, pipe } from '../kit/geo.js';

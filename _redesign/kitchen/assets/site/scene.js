@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A kitchen seen from right above, from breakfast to the washing up. The page scrolls as usual; the lens goes with it.
 import words, { after } from './words.js';
 import {

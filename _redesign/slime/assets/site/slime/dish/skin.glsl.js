@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Tissue that is put where we want it, not grown: the letters, and the two who live in it. Every part is a rounded bar, thicker in the
 // middle, laid over the one before, with a crease between them. It goes into the same trail as the rest, so it takes the same light.
 import { HEAD, LIB } from '../glsl.js';

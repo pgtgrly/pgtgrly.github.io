@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The side for the small print, with a snail that draws in its head.
 import { M4, mix } from './gl.js';
 import * as F from './snail.js';

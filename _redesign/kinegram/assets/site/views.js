@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the camera stands for each stop: far enough back that the disc fits between the menu and the table's edge.
 // The lens slides up and down and never tilts, so upright things stay upright.
 import * as T from './kit/three.min.js';

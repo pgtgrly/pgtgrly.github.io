@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts the painting on the page: washes with depth first, then every stroke that is in sight, then both onto the paper.
 import { makeBrush } from './brush.js';
 import { makeSheet } from './sheet.js';

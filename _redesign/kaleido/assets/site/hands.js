@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Your hands on the tube: turn it, catch a thing in it (or in a mirror), light what can be lit.
 import { $, reduced, root, still } from './page.js';
 import { clamp, TAU } from './tools.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Sound for a page: one button, one set of buses, music that plays itself, and effects.
 // A design writes only what is its own: a tune (`music`) and a list of noises (`effects`).
 //

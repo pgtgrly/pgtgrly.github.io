@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two, carved from limewood and painted, with brass pins for joints. Botch builds small things and Fetch keeps an eye on it.
 // Outside the window stands a second Botch, as large as this one is to the last globe, doing exactly what he does.
 

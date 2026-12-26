@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Runs the table: where the ball is, what it hits on its way, and what everybody does about it. The page tells it where the visitor is.
 import { Ball, rollTo } from './ball.js';
 import { Game } from './game.js';

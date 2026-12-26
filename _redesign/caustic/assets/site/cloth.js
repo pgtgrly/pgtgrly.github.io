@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The cloths on the table, kept. They are slow to work out and never change, so a strip as high as the window and a bit more is used
 // round and round, like a towel on a roller: when the page moves, only the rows that come into view are worked out.
 import { CLOTH } from './shaders/cloth.js';

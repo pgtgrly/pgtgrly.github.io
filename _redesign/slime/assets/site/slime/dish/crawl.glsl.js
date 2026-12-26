@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The crowd: up to 1.2 million agents that wander over the plate, follow each other's trail, and so make the tissue.
 import { HEAD, LIB } from '../glsl.js';
 // one step of every agent: smell ahead, turn, crawl. Those with nothing under them are carried to where the body is

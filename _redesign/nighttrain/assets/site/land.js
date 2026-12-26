@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The world outside: a lake at night, a town on the far shore, snow above it, and whatever passes close by.
 // Everything is drawn as light through a real lens: each thing smears itself by its distance from the focus and by the speed of the train.
 import * as T from './kit/three.min.js';

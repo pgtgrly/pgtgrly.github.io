@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One whole trip of the beam: the figure first, then the words. Knobs, magnet, hum and bang are all just more voltage.
 import { Loop, box } from './signal.js';
 import { NN, S, w, N, seen } from './box.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Sand, wood, a bell in the wind. Made on the spot, and only once somebody asks for it.
 export function sounds() {
   let ac = null,

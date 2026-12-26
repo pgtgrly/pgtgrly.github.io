@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot and dog as two tin toys somebody lost in the grass. They are wind-up toys, and they still have some spring left.
 import * as T from './kit/three.min.js';
 import { painted } from './kit/geo.js';

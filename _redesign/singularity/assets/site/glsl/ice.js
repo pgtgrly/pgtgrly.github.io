@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big words, on a shell round the hole, cut more than twenty layers deep out of ice.
 export const ICE = `
 uniform sampler2DArray uWords; // every word as a distance from the edge of its ink

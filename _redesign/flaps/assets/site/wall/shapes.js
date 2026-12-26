@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shapes the wall is made of, and the grain that is on everything.
 import { rng } from '../kit/shape.js';
 

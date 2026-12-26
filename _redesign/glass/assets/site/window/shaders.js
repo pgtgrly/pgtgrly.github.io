@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Coloured glass, close up and from across the hall. One shader for the window, one for a pane that has been lifted out, one for the
 // figures that walk about in it, and one for what the window lets through.
 import { NOISE, OUTSIDE, LIGHT, LIT } from '../hall/light.js';

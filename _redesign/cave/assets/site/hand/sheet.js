@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One pigment on one sheet: white means a lot of it. Paint is blown, rubbed or drawn with a burnt stick, and none of the
 // three ends in a clean edge. The stone's own grain does the rest, in stone/paint.js.
 export const rng = (seed) => {

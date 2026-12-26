@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Eight figures drawn over their own stars. Box and edge are in degrees from the middle of each constellation: x to the right, y towards north, turned round for the horse, who hangs upside down.
 // Head is the way it faces, or free if it can hang any way up. The drawings themselves are in plates.js: each was modelled as a solid, lit from the upper left, and engraved by a program: outlines, then rings and hairs on the shadow side.
 export const FIGURES = {

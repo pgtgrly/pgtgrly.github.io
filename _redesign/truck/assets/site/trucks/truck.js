@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One truck, seen mostly from behind: boards, chrome, chains, tassels, tyres. z = 0 is the back board, and it goes away from you towards -z.
 import * as T from '../kit/three.min.js';
 import { at, ball, box, can, join, paint, ring } from '../kit/geo.js';

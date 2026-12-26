@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's corner. A payphone, a fuse box that Botch is mending, and Fetch with the spare fuse. Every app of the studio has the next block down the avenue to itself, with its picture bent out of tubes of light.
 // The camera, Fetch and Botch (on his skateboard) go from one to the next. The featured app has letters; the bomb on the telephone changes them, and the bang runs down every street.
 import { clamp, rng, smooth } from './kit/shape.js';

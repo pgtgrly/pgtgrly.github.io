@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pictures for the page without a script, seen straight from the front and drawn from the real builds:
 //   node flat.mjs <a built copy of this design>/assets/site ../assets/site
 import { writeFileSync } from 'node:fs';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture signs, drawn for this tomb. Each stands on the line y = 100 in a square of 100, and looks to the left, the way the lines are read.
 // Names are the ones scholars use (G1 is the vulture). `fill`: [outline, colour], `line`: [stroke, width, colour], `cut`: fine lines carved into the body, `ink`: small painted dots.
 const oval = (x, y, a, b = a) => `M${x - a},${y}a${a},${b} 0 1 0 ${2 * a},0a${a},${b} 0 1 0 ${-2 * a},0Z`;

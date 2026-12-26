@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The outline of every kind of thing, from the front and from the back and tilted a few ways, as points spread evenly over it. solve.js tries these against the picture.
 import * as T from './kit/three.min.js';
 import { THINGS, build, stock } from './things.js';

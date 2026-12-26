@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the buttons do: light the fuse, brush the big one free, brush everything, or bury it again.
 import { any, still } from './stage.js';
 import { awake } from './plan.js';

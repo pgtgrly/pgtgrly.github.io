@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letter disc has two sides. The front spells the featured app's word; the other side is enamelled with the picture of whichever app is being shown.
 import * as T from './kit/three.min.js';
 import { mix, smooth as ease, TAU } from './kit/shape.js';

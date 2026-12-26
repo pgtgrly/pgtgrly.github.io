@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The empty theatre round the page: boards, a brick wall, black drapes.
 import * as T from './kit/three.min.js';
 import { box, sheet } from './kit/geo.js';

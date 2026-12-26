@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The desk, the level that lies on it, the runner, and everything the rest of the game may ask for.
 import { state } from './state.js';
 import * as T from './kit/three.min.js';

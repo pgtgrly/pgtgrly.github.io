@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The roof, above the smoke, a little before sunrise: an aerial and one dish for every talk. The dish of the talk you point at turns up to the sky and sends. Fetch watches the light come.
 import { smooth } from './kit/shape.js';
 import { ROOF, block } from './city.js';

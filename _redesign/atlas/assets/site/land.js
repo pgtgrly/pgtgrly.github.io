@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sheet at this size, and the worker that raises the land on it, rivers, roads and towns included.
 import { state } from './state.js';
 import { plan } from './atlas/plan.js';

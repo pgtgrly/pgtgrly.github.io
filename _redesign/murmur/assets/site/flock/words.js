@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Words for the birds to fly: solid letters in this design's own face, or a thin line of birds in handwriting.
 import { write } from '../kit/strokes.js';
 import { lettering, measure } from './places.js';

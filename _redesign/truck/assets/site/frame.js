@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One frame: time goes on, everything is put in its place, and a picture is taken.
 import { clamp, TAU } from './kit/shape.js';
 import { gap, place } from './driving.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One picture: the light through the films, the mirror in the water, then the room through the lens.
 import * as T from '../kit/three.min.js';
 import {

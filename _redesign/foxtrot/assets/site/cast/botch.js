@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot: a round-shouldered boiler in rubber boots. His arms and legs are garden hose: folded too far they kink, and what is
 // held back in them has to come out. Units: about 175 from the ground to the tip of the antenna.
 import { PAINT, oval, flow } from '../draw/ink.js';

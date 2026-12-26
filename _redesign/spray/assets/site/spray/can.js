@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's can. Every stroke is kept as a few numbers, so the wall can be painted again exactly as they left it.
 import { clamp, mix, TAU, rng, hex } from './gl.js';
 import { PAINTS } from './tins.js';

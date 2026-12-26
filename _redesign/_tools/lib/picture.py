@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """Takes the picture that shows a world where its address is shared, and on the page of all worlds.
 
     worlds picture cola

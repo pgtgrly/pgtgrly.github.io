@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The raid: slave makers on the march, and the nest they rob.
 import * as T from './kit/three.min.js';
 import { clamp, smooth, rng, noise, smin } from './shape.js';

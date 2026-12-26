@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same tune seen from three sides at once: one player at full speed, one at half, one at a quarter.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

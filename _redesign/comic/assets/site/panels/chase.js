@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A chase that runs through every window of the strip. First the bomb with the robot after it. Then the other way round:
 // the robot runs for his life, because the dog has fetched the bomb and is bringing it back. With the fuse out, all three go for a walk.
 import { smooth } from '../kit/shape.js';

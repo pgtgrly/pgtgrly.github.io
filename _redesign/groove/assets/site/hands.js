@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a hand does: a tap picks something, a drag turns the record or pulls the wall along. A finger that moves up or down still scrolls the page.
 const SLOP = 6; // dots a finger may slip and still be tapping
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first level: the name, built as land in the sea.
 import { Px, ramp, hex, rng } from '../px/px.js';
 import { land, letter, GRASS } from '../px/land.js';

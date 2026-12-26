@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the camera stands: in front of the desk, with your nose near the glass, or beside the jam jar. In between it walks.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './kit/shape.js';

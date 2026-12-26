@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is printed in each world: the letters of its page, laid out for this window, and its program.
 import { state } from './state.js';
 import * as G from './worlds.js';

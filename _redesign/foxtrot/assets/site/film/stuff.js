@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Watercolour on card, under two studio lamps. One shader for the whole miniature: pigment that pools at the edge of a sheet,
 // pencil lines left in, the tooth of the paper; bricks, boards, tiles and stones as a brush would put them. And the shadow of the big lamp.
 import * as T from '../kit/three.min.js';

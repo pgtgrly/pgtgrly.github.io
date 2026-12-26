@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Goes through one world by itself, measures it, tells the computer, and opens the next world. `worlds time` puts this
 // script into the pages it serves, so the same tour runs in a window on the computer and on a phone.
 {

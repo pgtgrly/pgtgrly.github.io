@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Is there a way to draw here? Then go down. If not, the page stands on its own words.
 const html = document.documentElement;
 const gl = document.createElement('canvas').getContext('webgl2');

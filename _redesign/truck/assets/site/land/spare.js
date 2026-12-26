@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fewer triangles where nobody would see them: a shape without its empty ones, and a leaf in two pieces for trees further on.
 import * as T from '../kit/three.min.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bomb: whatever it goes off next to is drawn another way from then on.
 import { state } from './state.js';
 import { clamp } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things people carry out of the house: kite, umbrellas, oar, ski, trumpet, lamps, suitcase, picture frame.
 import { TAU } from '../kit/shape.js';
 import { S, at, ball, box, can, ext, geo, pipe, ring, rod, sheet, swell, turn, V } from './cut.js';

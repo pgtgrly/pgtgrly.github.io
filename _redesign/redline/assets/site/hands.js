@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a hand does to the picture itself: a short press touches what is there, a mouse that is held down slows the mirror.
 const SHORT = 260; // milliseconds: longer is holding
 const STILL = 9; // pixels: further is not a press

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is written by the road: the names on the milestones, and the boards over the tea shops.
 import * as T from '../kit/three.min.js';
 import { body, font } from '../faces.js';

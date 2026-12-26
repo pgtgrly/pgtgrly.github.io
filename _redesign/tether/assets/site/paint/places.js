@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The places they walk through after the name: a floating rock with grass on it, and what stands on each.
 import { dice, mix, thin, shape, stroke, disc, shaky } from './guide.js';
 import {

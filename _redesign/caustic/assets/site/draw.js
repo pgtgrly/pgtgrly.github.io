@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture, from the lamp to the screen: light on the table, the glasses on it, the glow of the brightest places, the camera.
 import { smooth } from './kit/shape.js';
 import { still } from './page.js';

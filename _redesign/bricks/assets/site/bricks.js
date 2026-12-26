@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One box of bricks on a table by a window. Scrolling takes a build apart, sorts it in the air and clicks the same bricks together as the next one.
 // This file only looks whether the browser can do it; the scene is in bricks/scene.js.
 import { loaded } from './faces.js';

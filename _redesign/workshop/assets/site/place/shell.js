@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The old computer the size of a house: a front that leans up to the right, a side that goes back, and the big picture tube.
 import { P } from '../art/paints.js';
 import { aerial, dish } from '../art/parts.js';

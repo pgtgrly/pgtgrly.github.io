@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of the featured game. The first ones lie there to be taken; the late ones are still in the ground, until Fetch
 // digs them out or the bomb does. When the visitor looks at another app, sand runs over them and that app's mark comes up.
 import * as T from '../kit/three.min.js';

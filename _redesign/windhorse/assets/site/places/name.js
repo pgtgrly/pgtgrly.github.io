@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first part of the painting: the name in the evening sky, the sun, and the snow peaks where the river begins.
 import words from '../words.js';
 import { P, mix } from '../paint/pigments.js';

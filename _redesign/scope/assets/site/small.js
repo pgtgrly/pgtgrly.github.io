@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small letters, one line wide, to go with the kit’s capitals.
 const arc = (x, y, rx, ry, a, b, n = 12) =>
     Array.from({ length: n + 1 }, (_, i) => {

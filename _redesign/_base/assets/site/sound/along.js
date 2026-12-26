@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Music for a design whose scene does not run any itself. `music: along` in look.yml puts this file on the page, and tune.js says what to play.
 //
 //   The scene makes its own noises    its sound button stays as it is, and the tune starts and stops with it.

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A place is a stack of sheets, and a sheet is a few things hung at the same depth. Here they are written down; scene.js turns them into numbers.
 // A thing is named by its recipe, such as ['cliff', 5]: things/all.js knows how each is drawn, and the painter gets nothing but the recipe.
 import { rng } from './kit/shape.js';

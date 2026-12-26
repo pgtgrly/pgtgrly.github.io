@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Shows the sheets: keeps the pages on the graphics card and draws everything from the last sheet forward in one go. Knows nothing about what is on them.
 import { fragment, vertex } from './paint.js';
 import { rng } from './kit/shape.js';

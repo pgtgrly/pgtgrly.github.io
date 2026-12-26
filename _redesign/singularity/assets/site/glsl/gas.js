@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The disc of hot gas round the hole, the broken ice that winds into it, and the two thin jets.
 const EDGE = 17; // how far out the gas reaches
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the machine has to say about a thing when you touch it.
 export const SAYS = {
   umbrella: 'An umbrella. All eight ribs are folded.',

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pen and the knife. Everything in the picture is drawn here, on flat planes that stand about in space:
 // strokes with a swelling line, and flat shapes for the four colour plates. A shape and its line share nothing but a place.
 import { clamp, mix, smooth, rng, TAU } from '../kit/shape.js';

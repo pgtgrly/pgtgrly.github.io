@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The band over the blog and the posts: today, cut into a course of stone. The light on it comes from where the hand is.
 import { LIST, CELL } from './signs.js';
 import { read, dayOf } from './count.js';

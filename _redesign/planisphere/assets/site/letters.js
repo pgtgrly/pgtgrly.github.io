@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Roman capitals the way an engraver cuts them: heavy and hair strokes, serifs. Each stroke is points with widths.
 // They become shapes filled with star dust, with real stars where the strokes meet.
 import { mix } from './kit/shape.js';

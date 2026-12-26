@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One ball, two sides. Scroll and it turns itself inside out, through itself; the page that was printed on the inside is now outside.
 import { m3 } from './stage.js';
 export {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fuse, the bang, and what comes of it.
 import { now } from './now.js';
 import { apps } from '../apps.js';

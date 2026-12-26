@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pen: a shape gets its tints, its line and the way its hatching runs, and one material draws them all.
 // Nothing is shaded here. It writes down what the inker needs to know (press.js does the inking).
 import * as T from './kit/three.min.js';

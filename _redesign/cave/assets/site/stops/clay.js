@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The writing: wet clay on the wall, and a row drawn into it with three fingers for every post. The newest row is still wet, and
 // there is room for the visitor's own fingers.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Keeps the page moving on a slow machine: fewer dots while frames are late, all of them again when the picture rests.
 const LEAST = 0.4,
   { max, min } = Math;

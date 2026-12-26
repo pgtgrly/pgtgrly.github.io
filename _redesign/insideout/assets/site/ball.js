@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ball: the cloths printed on it, how large it is in this window, and how it hangs, dents and turns.
 import { state } from './state.js';
 import { stage, m4 } from './stage.js';

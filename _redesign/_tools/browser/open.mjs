@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Opens a browser and pages in it, and keeps what goes wrong while a page is open.
 import process from 'node:process';
 export const SIZES = {

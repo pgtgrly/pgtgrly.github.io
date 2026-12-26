@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every shot of the film, by the name of its row on the page (data-shot)
 import { Yard } from './yard.js';
 import { Cellar } from './cellar.js';

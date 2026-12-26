@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What flies about for a second or two: scraps of paper, shreds of balloon, sparks and dust.
 import { gl, Program, layout } from './gpu.js';
 import { hex } from './hall/pen.js';

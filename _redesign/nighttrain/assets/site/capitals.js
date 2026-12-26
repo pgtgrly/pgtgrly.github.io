@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The capitals as a finger writes them: for each letter its strokes, and for each stroke the points it goes through.
 export const CAPITALS = {
   A: [

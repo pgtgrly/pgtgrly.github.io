@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What lies on the table: walnut, scratched steel, a tiled pool, velvet, linen. Slow to work out and always the same,
 // so cloth.js draws each row of it once, when it comes into the window, and keeps it.
 import { HEAD } from './common.js';

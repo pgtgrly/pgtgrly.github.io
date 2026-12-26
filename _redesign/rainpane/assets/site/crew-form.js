@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What Botch and Fetch are made of: two window cleaners on a wet cradle, felt out along every line of sight.
 // The glass is z = 0 and they stand behind it. x to the right, y up; the rail of the cradle is at y = 0.
 export const VERTEX = `#version 300 es

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A bag on a belt, as the machine at the airport sees it. This file runs it: what is made when, what is drawn, and what the hand does.
 import { apps } from './apps.js';
 import { AT, belt, clamp, ease, EXIT, LAST } from './belt.js';

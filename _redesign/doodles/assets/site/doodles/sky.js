@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Weather, stars, and whoever lives up there.
 import { TAU } from '../kit/shape.js';
 import { eyes, mouth, legs, it, poly } from './pen.js';

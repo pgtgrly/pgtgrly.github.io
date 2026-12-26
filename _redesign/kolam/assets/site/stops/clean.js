@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Takes up what lies in the studio's yard, and leaves the one line that runs round it as it is.
 import { live } from '../live.js';
 import { flour } from '../stage.js';

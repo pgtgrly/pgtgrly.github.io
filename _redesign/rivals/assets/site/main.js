@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The director. One pair of cats, five stages; the cats are always on the stage you are looking at.
 import { Actor } from './actor.js';
 import { Hero } from './hero.js';

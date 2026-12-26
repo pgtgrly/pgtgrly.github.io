@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words of the page. Each block hangs somewhere in the shaft, on its board or in the air of its place, and stays there while the eye moves:
 // it comes nearer, is there to be read, and goes past.
 import { FOCUS, HIGH } from './place.js';

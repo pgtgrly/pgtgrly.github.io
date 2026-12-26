@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, who brings back what is late: once round the hole and home again. Straight behind it his light comes round on every side.
 import { clamp, mix, smooth } from '../kit/shape.js';
 import { orbit, polar } from '../space/sight.js';

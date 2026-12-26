@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The red stair you are standing on, and what stands on the ground.
 import { K } from './stuff.js';
 import { STEEL } from './build.js';

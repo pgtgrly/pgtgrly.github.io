@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The film of them playing it themselves. The game is played once, by `bot.js`, with the real rules, and kept as 24 moments a second.
 // Scrolling runs the film on and back. Any moment of it can be taken up as a live game, because a moment is the whole state of the world.
 export const RATE = 24;

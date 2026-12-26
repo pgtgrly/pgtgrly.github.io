@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shapes a truck is put together from: studs, wheels, and the cupboard-top outline of its crown.
 import * as T from '../kit/three.min.js';
 import { at, box, can, join, paint, pipe, turn, V } from '../kit/geo.js';

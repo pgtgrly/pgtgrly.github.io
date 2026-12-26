@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The flight: where we are at every stop, which hour it is there, and everything in between.
 export const APART = 46; // units from one stop to the next
 const FIRST = 9; // where the first one is

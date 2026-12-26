@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What things are made of. Each of these looks at one pixel and answers how light it is there, before any lamp.
 import { cloudy, hash } from './sheet.js';
 import { P } from './paints.js';

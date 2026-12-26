@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small animals, a tree and a flower: a handful of bricks each. An animal is a thing of its own, so it can hop.
 import {
   B11,

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The small things on the map: trees, buildings, bridges, and Fetch seen from far up.
 import { Px, sprite, ramp, hex, rng, clamp } from './px.js';
 import { SNOW } from './land.js';

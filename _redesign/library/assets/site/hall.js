@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The building: walnut, brass, glass and a floor polished by a hundred years of slippers.
 import * as T from './kit/three.min.js';
 import { V, at, join, box, ball, can, turn, pipe } from './kit/geo.js';

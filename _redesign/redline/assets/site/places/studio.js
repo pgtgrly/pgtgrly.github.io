@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: Botch and Fetch, large and near, on a platform; behind them the bomb hangs like a red star, so heavy that the grid bends under it.
 import { block, show } from '../solid.js';
 import { turned, seenBy } from '../eye.js';

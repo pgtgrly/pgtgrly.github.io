@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything is at each stop on the way down: camera, level, lamp, and the words laid round the ice.
 import { state } from './state.js';
 import { lay, away, mask } from './letters.js';

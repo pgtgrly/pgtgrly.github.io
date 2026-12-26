@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Water: a stream in the grass that goes over the edge, and the fall itself, which is drawn again for every picture.
 import { P } from '../art/paints.js';
 import { clamp, hash } from '../art/sheet.js';

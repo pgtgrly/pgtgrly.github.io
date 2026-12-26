@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The front of the case: gold leaf, breath, and whatever gets pressed against it.
 import { gl } from './gl.js';
 import { LIGHT } from './paint.js';

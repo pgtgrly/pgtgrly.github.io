@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A book of long loose leaves between two wooden boards. Nothing is written on them here: the page puts its own words there.
 import { P, mix } from '../paint/pigments.js';
 import { arc, spline, swell } from '../paint/brush.js';

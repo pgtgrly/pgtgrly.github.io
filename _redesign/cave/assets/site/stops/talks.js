@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The talks: a fire, and somebody beside it who tells things with two hands. One shadow for each talk.
 import * as T from '../kit/three.min.js';
 import { HEAD } from '../stone/bake.js';

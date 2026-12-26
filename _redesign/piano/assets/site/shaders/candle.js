@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two brass sconces and their candles, made once and kept as cut-outs.
 import { HEAD } from './common.js';
 

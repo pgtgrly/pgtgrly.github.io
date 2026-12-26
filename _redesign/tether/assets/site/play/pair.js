@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two of them on one lead: who you steer, what the other one does about it, and what the lead does to both.
 import { Body, BOTCH, FETCH } from './body.js';
 import { Lead } from './lead.js';

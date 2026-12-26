@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The beds of fine sand, one for each of the newest posts. Every drop that lands leaves a round crater with a sharp rim, and the craters draw one picture in each bed.
 import { rng } from './kit/shape.js';
 import { PICTURES } from './pictures.js';

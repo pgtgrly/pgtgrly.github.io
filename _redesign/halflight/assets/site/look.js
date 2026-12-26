@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One light, five ways of making a picture. LIGHT works out what falls on a point: sun, the patch from your mirror, a lamp, the moon, or nothing.
 // Each answer is a number that passes .5 exactly at the edge of the light, so the edge can be cut as cleanly as with a knife at any size.
 export const LAMPS = 6;

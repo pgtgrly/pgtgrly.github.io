@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fewer triangles where nobody can tell: one shape kept at several levels of detail, and big shapes cut into pieces so that what is off screen isn't drawn.
 import * as T from './kit/three.min.js';
 

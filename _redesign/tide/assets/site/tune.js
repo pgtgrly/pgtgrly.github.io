@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One tune, older than anyone. Every stop hands it to the next age: bone, string, pipes, brass, and something not built yet.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

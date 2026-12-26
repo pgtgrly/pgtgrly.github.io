@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The starlings themselves. Each one flies to its own place in whatever they are making, and gets out of the way of a falcon.
 // Places are in the page's own pixels: x to the right, y down, z towards you. `goal` also says how much wing a bird shows there, 0 to 1.
 import { rng } from '../kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stop 2: what the bang leaves in the air: puffs of smoke lit from inside at first, and sparks.
 import * as T from '../kit/three.min.js';
 import { smooth, TAU } from '../kit/shape.js';

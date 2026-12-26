@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everybody who lives on the page. Each one is a handful of painted parts on pins, so that it can move.
 // A part is [name, box on the drawing, where its pin goes, how to paint it, the part it hangs from]. Units are quill widths; y goes down; the ground is at the bottom.
 import { poly, curve, rng, TAU, mix } from './pen.js';

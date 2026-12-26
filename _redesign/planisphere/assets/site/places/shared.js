@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the four places have in common: the lie of the land, grass, reeds and far lights. y is the way you look, x is to your right, z is up from your eye.
 import { MAT, TAU, rng, mix, smooth, fbm, unit, sub, add, cross, rgb } from '../make.js';
 

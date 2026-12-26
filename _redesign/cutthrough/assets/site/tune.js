@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Steel pans, a shaker and a bass that skips: three, three, two, cut out of plain colours.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

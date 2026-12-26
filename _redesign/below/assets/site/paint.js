@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The colours and the air: what the graphics card does with the sheets. The pages hold light and dark, not colour;
 // a sheet takes the colours of its region, and the further away it hangs the more it becomes mist.
 export const LAMPS = 14; // no more lights than this at once

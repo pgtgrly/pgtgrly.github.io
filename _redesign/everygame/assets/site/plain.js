@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The glass for a browser without a graphics card to talk to. The machines that paint their own dots need nothing more; the others stand aside.
 export class Plain {
   constructor(canvas) {

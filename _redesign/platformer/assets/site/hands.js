@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Your hands: the keys, and the buttons on the glass. The pointer is in pointer.js.
 import { state } from './state.js';
 import { root, still, touch } from './page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, running away with a mug of coffee. Everything about him bounces except the mug.
 // Colours: 0 shell, 1 tummy, 2 feet and joints. The screen, eyes, ears, antenna and mug are hard pieces: cast/botch.js puts them on.
 import { C, S, TAU, block, egg, facing, joint, limb, solid, wrap } from './clay.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio, before dawn. The workshop on its island: letter blocks to push into place, and the bomb of the studio's mark, whose spark is buried.
 import { rest, go, dig, mend } from './goals.js';
 import { THICK } from './talks.js';

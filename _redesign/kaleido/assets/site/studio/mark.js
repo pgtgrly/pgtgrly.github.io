@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's mark, 64 units across, layer by layer (copied from the kit so that three.js is not loaded for it)
 export const MARK = [
   [

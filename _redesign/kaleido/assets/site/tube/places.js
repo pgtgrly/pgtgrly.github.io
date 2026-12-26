@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What belongs where at each stop. A thing with a home goes there and stays until the tube is turned.
 import { band, root, word } from '../page.js';
 import { GLYPH, NAME, widthOf } from '../cap/letters.js';

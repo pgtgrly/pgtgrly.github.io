@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The treadwheel that turns every drum in the wall, and the two who keep it going: the dog runs in it, the robot minds the lever.
 import { inputs } from '../wall/gl.js';
 import { C } from '../wall/paint.js';

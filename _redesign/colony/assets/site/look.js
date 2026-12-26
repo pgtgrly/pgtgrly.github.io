@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The camera side of things: soil, sky, light, and a macro lens. Everything is drawn by shaders; no pictures are loaded.
 import * as T from './kit/three.min.js';
 import './shape.js';

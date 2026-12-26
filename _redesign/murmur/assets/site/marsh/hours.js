@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the light is like at each stop: an afternoon in mist, the sun going down, the night, and the next morning.
 const rgb = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
 const COLOURS = ['top', 'middle', 'low', 'glow', 'disc', 'ink'];

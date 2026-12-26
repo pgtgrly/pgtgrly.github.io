@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An old television in a dark room, and what is on tonight. This file puts the parts together and keeps time.
 import { loaded } from './faces.js';
 import { Sound } from './sound/sound.js';

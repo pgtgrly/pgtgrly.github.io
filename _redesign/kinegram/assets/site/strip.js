@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The zoetrope card at the top of the inner pages: twelve little runners on a painted disc. Scrolling turns it, a strobe samples it.
 const c = document.querySelector('.strip'),
   x = c?.getContext('2d'),

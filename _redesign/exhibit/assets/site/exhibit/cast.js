@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitors. Each one is modelled standing straight, facing +z, feet on y = 0, in metres.
 import { Body, skin, mix, smooth, noise, fbm } from './clay.js';
 import {

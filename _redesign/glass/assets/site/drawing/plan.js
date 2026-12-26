@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the openings in the stone are. Measures are metres from the middle of the sill, y upwards.
 import { mix, TAU } from '../kit/shape.js';
 

@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """What makes a world heavy, and what can go without changing how it looks.
 
     worlds shrink                every world, the heaviest first. Nothing changes

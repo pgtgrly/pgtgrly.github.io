@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last level: night on the last island. Botch has been asleep all this time, and Fetch has the little lamp that belongs on top.
 import { Px, ramp, hex, rng, clamp } from '../px/px.js';
 import { land } from '../px/land.js';

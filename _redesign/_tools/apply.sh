@@ -1,4 +1,5 @@
 #!/bin/bash
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # Put the whole thing in place in your working copy: content/, looks/, and the pages that use them. It neither commits nor pushes.
 # Run it again after changing a design in _redesign/. Words are never overwritten: once content/ exists, it is yours.
 set -e

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Starts the piano, keeps it going, and steps aside for the plain page when there is no 3D.
 import { ask, band, canvas, paper, pinned, root, still } from './page.js';
 import { rng } from './kit/shape.js';

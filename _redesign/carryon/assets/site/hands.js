@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a hand does on the machine: a tap picks something, a drag turns a bag, and a mouse that only passes over tilts it.
 const SLOP = 6; // dots a finger may slip and still be tapping
 

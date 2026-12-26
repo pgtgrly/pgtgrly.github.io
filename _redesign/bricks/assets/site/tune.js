@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Built the way the page is: one brick of music at the first stop, one more on top at every stop after it.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

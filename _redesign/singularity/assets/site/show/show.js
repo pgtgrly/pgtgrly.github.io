@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that flies round the hole, and what happens to it: the studio's stop, and where Botch and Fetch turn up elsewhere.
 import { Botch, LETS_GO } from '../crew/botch.js';
 import { Fetch } from '../crew/fetch.js';

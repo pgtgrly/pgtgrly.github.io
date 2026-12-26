@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A house front in the square: bricks, windows, doors, roof tiles, and the rooms you can see into.
 import { M, add, unit, TAU, PI } from './gl.js';
 import { MAT, sketch, round, hex } from './make.js';

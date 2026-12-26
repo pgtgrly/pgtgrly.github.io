@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Late 1970s. No dots at all: the beam of the tube is steered from point to point and leaves a line of light. Where it stops to turn it burns brighter.
 import { BALL, BAT, DASHES, KERB, SEAT, TAU, TELLY, clamp } from '../place.js';
 import { QUAD } from '../stage.js';

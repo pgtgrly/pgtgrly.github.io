@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The brush. A stroke is up to eight places in the valley with a pressure at each; the card turns it into a ribbon of hairs that swells, dries, breaks and pools.
 import { HEAD } from './gpu.js';
 import { onMap } from './wake.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lays a piece of the page over four points of the picture.
 // lay an element over four points of the page (top left, top right, bottom right, bottom left): the one flat picture that has its corners there
 export function lay(el, corners, w, h) {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters, as the ground plans of houses: thick strokes with their corners cut off. Every other letter is built from the kit's own strokes.
 import { GLYPH } from '../kit/strokes.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The paper roll: its cuts, the moving pictures behind some of them, what is behind the rest, and the two spools it runs between.
 import { HEAD, LIGHT } from './common.js';
 

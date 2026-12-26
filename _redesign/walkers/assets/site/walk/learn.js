@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The learning is real and small: try many ways to use the muscles, keep the best few, change them a little, try again.
 import { Body, STEP } from './body.js';
 export const rng = (s) => () => {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one record there is: a slow, warm tune for electric piano, bass and brushes. Every wall down in the groove is cut from what is written here.
 // The band's mood is the track that is playing: 0 is the whole tune, as the room hears it. The others are what the walls are made of: 1 a bass, 2 drums, 3 one long held chord, 4 a plucked string, 5 wooden bars.
 import { song } from './sound/score.js';

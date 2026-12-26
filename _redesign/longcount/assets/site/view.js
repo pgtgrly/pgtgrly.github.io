@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the camera is, what the pool shows back, and how the page and the court line up.
 import { state } from './state.js';
 import * as T from './kit/three.min.js';

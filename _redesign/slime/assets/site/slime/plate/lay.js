@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page and the plate are the same surface: links are oats, words are ground the mould will not cross, and places in the page say
 // where a word grows, where the bomb goes, and where the two of them live.
 import { clamp, rng } from '../../kit/shape.js';

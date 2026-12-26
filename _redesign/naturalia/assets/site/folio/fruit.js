@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A fruit that is very nearly a bomb: a black rind in eight parts, two of them taken away to show the flesh, seeds in rows, and a stalk
 // that never quite goes out. When it is ripe the rind springs open and the seeds are gone.
 import { blend } from './dyes.js';

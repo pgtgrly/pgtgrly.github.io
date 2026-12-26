@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Short words for building models out of parts: everything is put down relative to one place.
 import { place, reach, rod, times } from './joints.js';
 

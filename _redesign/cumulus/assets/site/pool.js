@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sums that would hold up the page are done beside it, by one or two workers. What is asked for first is done first.
 const MOST = 2;
 

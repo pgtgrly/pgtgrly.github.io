@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A can being opened: a nail under the tab, the crack, the pssht, the tab bending the lid in, and a fizz that settles.
 import { hiss, env } from './sound/voices.js';
 import { dice } from './sound/theory.js';

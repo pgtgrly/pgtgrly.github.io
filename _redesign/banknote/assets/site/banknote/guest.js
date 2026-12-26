@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A guest from one of the studio's games, a penguin who cannot fly. He stands on the machine's roof while his own game is
 // being shown, and drops out of sight behind it for the others.
 import { M4, clamp, mix } from './gl.js';

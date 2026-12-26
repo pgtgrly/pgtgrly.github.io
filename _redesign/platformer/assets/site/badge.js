@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's badge as a beer mat: orange card, a bomb with a crack in it, and a cron asterisk for a spark.
 import * as T from './kit/three.min.js';
 import { at, can, mesh } from './kit/geo.js';

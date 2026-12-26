@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The company. Every figure is cut from hide: profile faces, eyes from the front, and more holes than sense.
 export { DYE as DY } from './hide.js';
 export { nameBoard } from './cast/sign.js';

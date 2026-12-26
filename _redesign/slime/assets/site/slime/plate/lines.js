@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the crowd is told: where the body is and how thick, where the other mould is, what to keep out of, and where it was cut.
 import { clamp, smooth } from '../../kit/shape.js';
 import { small } from '../page.js';

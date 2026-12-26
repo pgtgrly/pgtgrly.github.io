@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's apps. For the featured one, the fuse burns down behind the word its tiles spell, the bomb goes off, and what comes down
 // is a longer word. For the others, and for one with nothing to spell, coins with the app's picture are tossed instead.
 import * as T from '../kit/three.min.js';

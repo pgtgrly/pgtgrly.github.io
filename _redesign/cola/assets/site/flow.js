@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A coarse grid of moving liquid over the whole picture. It carries the froth (f) and pushes the bubbles. The dew outside (w) lives on it too.
 export class Flow {
   constructor(nx, ny) {

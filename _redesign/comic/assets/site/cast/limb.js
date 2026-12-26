@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A sleeve, a leg, a scarf's tail or a fuse: a tube through three points, rebuilt when it moves.
 import * as T from '../kit/three.min.js';
 import { V } from '../kit/geo.js';

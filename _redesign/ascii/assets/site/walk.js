@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Walking through it. Scrolling goes along the path, keys go anywhere, dragging looks around.
 import { clamp } from './kit/shape.js';
 import { $, PIN, START, WARM, acts, calm, canvas, root, words } from './page.js';

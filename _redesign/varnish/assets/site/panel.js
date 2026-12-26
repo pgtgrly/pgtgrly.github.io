@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A finished painting on the wall, seen under one of four lamps, and the brown on top of it that a wet swab takes away.
 import * as T from './kit/three.min.js';
 import { mesh, sheet, join, painted, geo, at, ball } from './kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* Surfaces, made the old way: a relief is built, lit from the upper left, dirtied, and cut down to the palette.
    Walls are kept a column at a time, floors a row at a time. */
 import { R, LT } from './pal.js';

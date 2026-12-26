@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name, cut out of cloth: every letter is a peak. Slopes get steeper as they rise, and feet run out into the ridge they stand on.
 // Gives the distance from every point to the nearest cut edge, which is what the cloth is drawn from.
 const CUT = {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the tissue takes the light: wet and golden on black glass, in a round dish.
 import { HEAD, LIB, BACK } from '../glsl.js';
 export const CAM = `uniform vec3 uE;uniform vec4 uB;uniform vec2 uScr;`; // eye; tilt cosine, sine, focal length, -; screen in page pixels

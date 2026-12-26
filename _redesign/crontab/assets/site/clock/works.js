@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The train of wheels, each driven by the one before it at the true ratio, and the balance that beats.
 import { Train, wheel, pinion } from '../parts/wheels.js';
 import { lathe as turn } from '../parts/shapes.js';

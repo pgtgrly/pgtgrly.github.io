@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Finds its way down into the groove along each look, and says what light comes back. Above ground the vinyl is black and shiny; down here it is seen as an electron microscope would see it, with every edge bright.
 export const CANYON = `
 // the calm between two tracks: somebody has scratched a small picture into it with a pin

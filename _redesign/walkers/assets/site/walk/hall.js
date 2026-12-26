@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hall, the treadmills and the jelly. World units are metres; y = 0 is the floor.
 import { gl, soft, Program, Sheet, WHOLE, cover, square, picture } from './gl.js';
 import { font, loaded } from '../faces.js';

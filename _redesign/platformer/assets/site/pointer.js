@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The pointer: drag to draw a line that holds, tap on things, tap on Botch. And what the page itself is asked to do.
 import { GREY, RED, BLUE, GOLD } from './pen.js';
 import { canvas, still } from './page.js';

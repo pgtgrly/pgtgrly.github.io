@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The town under the town: houses stacked out of rooms, arches, pipes, and the undersides of the cellars above.
 // Every seed gives another one.
 import { box, ring, through, trace } from '../curve.js';

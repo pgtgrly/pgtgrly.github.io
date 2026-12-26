@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pages of text, for people who cannot sleep.
 export const text = `vec3 pic(vec2 p,float t) {
   vec3 c=vec3(.0,.0,.012);

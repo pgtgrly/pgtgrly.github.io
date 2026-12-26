@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the visitor does: the pointer is a falcon, and things can be pressed. Every press also works without motion.
 import { CAUGHT } from './story.js';
 

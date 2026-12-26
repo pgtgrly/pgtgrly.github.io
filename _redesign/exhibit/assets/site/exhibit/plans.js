@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Who stands where, hall by hall, and what each of them does when you move, and when you do not.
 import { Q } from './players.js';
 import { flat, hold, point, easy } from './company.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Four strings on a small guitar and a whistle through the teeth, with a pencil keeping time on the desk. And every noise there is.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

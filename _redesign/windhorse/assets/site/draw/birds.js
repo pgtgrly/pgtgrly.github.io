@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A flock that crosses the gorge: hundreds of the same small bird, and one that is not the same.
 import { rng } from '../kit/shape.js';
 import { P, mix } from '../paint/pigments.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The coat of liquid. Lubrication flow, worked out on the front of whatever stands there: a thick part runs faster than a thin one
 // (speed goes with the square of the depth), so fronts pile up into a fat rim, break into fingers, and leave a thin coat behind.
 // It creeps along the underside of an edge to the lowest point and leaves from there as a drip.

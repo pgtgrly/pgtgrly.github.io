@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch at work: he fetches a light for the bomb, thinks better of it, and afterwards brings back what he finds.
 import { TALL } from '../cast/fetch.js';
 import { spark } from './common.js';

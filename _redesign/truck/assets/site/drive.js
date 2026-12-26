@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Painted trucks. You drive; every truck you catch up with carries a piece of the page on its back board.
 // Everything you see is painted and built here when the page opens. What is where: README, and the first line of each file.
 import { $, ASKED_STILL, PIN, root } from './page.js';

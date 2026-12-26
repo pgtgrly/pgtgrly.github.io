@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's sheet: its bomb in the night, and on the snow below it whatever app is on show. The featured one has its letters
 // there, each on a tile of its own; any other has its picture, painted large. Botch and Fetch look after both, and when the
 // visitor waits for the longer word, Fetch writes the end of it with a wet tail.

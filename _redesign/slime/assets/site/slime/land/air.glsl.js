@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is behind everything and in front of it: the glow at the end of the plate, dust, and the close lens that all of it is seen through.
 import { HEAD, LIB, BACK } from '../glsl.js';
 import { CAM, FLESH } from './height.glsl.js';

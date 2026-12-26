@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things that fly round the hole: the bomb, the letters, an app's picture made of gas, and Botch and Fetch.
 // Each is met where a ray passes closest to it, so the bent light does with them what it does with the stars:
 // a second small picture on the far side of the hole, and a whole ring when one is straight behind it.

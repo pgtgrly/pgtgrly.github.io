@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The library's own light. Lamps stand at even steps, so the shader only ever has to ask for the nearest ones, however long the wall is.
 import * as T from './kit/three.min.js';
 

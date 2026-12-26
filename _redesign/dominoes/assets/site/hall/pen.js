@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How things are made by hand: boxes, bars, slabs with round corners and balls, all of them lists of triangles with a colour and a shine.
 // Each corner is ten numbers: place, normal, colour, shine. A shine over 1 lets light through, and from 2 on the thing shines by itself.
 import { unit, cross, sub, times, place, carry } from '../gpu.js';

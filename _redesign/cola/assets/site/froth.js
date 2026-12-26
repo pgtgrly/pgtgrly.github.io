@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 import { HEAD, ROOM } from './optics.js';
 // Froth: bubbles so crowded that they show as cream. Where it is comes from a small moving map (red); every bubble asks the map
 // at its own middle whether it is there, so rafts break up bubble by bubble. Dew on the outside of the glass is in the same map (green).

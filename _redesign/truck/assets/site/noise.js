@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // When each sound in tune.js is heard.
 import { STUDIO } from './page.js';
 import { Sound } from './sound/sound.js';

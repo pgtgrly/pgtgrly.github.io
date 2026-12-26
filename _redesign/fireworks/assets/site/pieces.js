@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fountains, a waterfall off the bridge, a shell for the water: pieces more than one part of the programme uses.
 import { clamp, mix } from './kit/shape.js';
 import { PLACE } from './city.js';

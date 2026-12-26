@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // White dots on grey roads. Every dot is white. The dark ones are wherever you are not looking.
 import { Plate, clamp, smooth, TAU, still, wake } from './bench.js';
 export const ROAD = '#8b8b8b',

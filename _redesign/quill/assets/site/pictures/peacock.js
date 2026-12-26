@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The peacock: some hundreds of feathers, each an eye of four coils one inside the other, and a neck of blue scales. One of the eyes is a real one.
 import { Field } from '../letters/field.js';
 import { Fill, FILLS, shapeOf } from '../letters/fills.js';

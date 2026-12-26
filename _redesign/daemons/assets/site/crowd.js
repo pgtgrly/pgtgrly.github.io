@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The rest of them: the zombie process, the orphan, the leak, the race, and the one who let everybody out. */
 import { LT } from './pal.js';
 import { Clay, turn } from './clay.js';

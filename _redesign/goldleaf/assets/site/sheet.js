@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is painted on it, and the words that hang in the picture.
 import { state } from './state.js';
 import { Sheet, mix, clamp, smooth } from './pen.js';

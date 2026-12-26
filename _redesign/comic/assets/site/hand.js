@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The reader's hand, as the panels see it: where it is in their own space, and which way to look to look at it.
 import * as T from './kit/three.min.js';
 import { V } from './kit/geo.js';

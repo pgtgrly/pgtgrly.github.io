@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that is painted rather than written. Each picture is a handful of strokes in the order a hand would make them, so it can be painted slowly, moved while it is wet, and washed away.
 import { SUMI, INDIGO, VERM, GOLD, PINE, SEPIA, ink, clamp, mix, TAU } from './paint.js';
 import { rng } from './brush.js';

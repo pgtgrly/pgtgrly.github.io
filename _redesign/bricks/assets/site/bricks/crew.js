@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, Fetch and Fizz, out of bricks. Each of them is a few groups that turn about their joints; who moves them, and why, is in dog.js and studio.js.
 import { clamp, mix } from '../kit/shape.js';
 import {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's shop window. It stands on a cake stand, and every turn of the stand is the next of the studio's apps:
 // its sign is painted anew, and its picture is cut out of clay and stood in the window.
 import * as T from '../kit/three.min.js';

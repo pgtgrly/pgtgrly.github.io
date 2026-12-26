@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The parts of the page that lie flat on the wood: his first words beside the name, and the machine's own words on strips of red tape.
 import { lay } from './pin.js';
 import { CARD } from './table.js';

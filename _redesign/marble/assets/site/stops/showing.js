@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stop 2: what changes when another of the studio's apps comes up. The featured game has letters to hang, and the bomb. For the others the letters
 // fold away, the bomb is put on the shelf, and the board in the loop shows the app's picture. The words change behind the plate's back.
 import { apps } from '../apps.js';

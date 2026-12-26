@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The places on the table where the page stops. For each: where the camera stands, where the ball waits, and where the sign with the words is.
 // at: what the camera looks at. far, down, turn: how far away it is, how steeply it looks down, how far round it has gone. tall: the lens, in degrees.
 // shift: moves the picture to one side, so that there is room for the sign. on: what is sharp. strength: how quickly the rest is not.

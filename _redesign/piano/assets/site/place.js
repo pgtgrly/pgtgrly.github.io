@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything stands, for a window of this size. One unit is a white key at the front of the piano; the paper hangs at depth 0.
 import { clamp } from './kit/shape.js';
 import { TRACKS } from './pictures.js';

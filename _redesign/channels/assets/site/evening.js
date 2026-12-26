@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens to the set as the evening goes on: it warms up, loses the picture, gets thumped, and you lean in to read.
 import { clamp, rng, smooth } from './kit/shape.js';
 import { between, screen } from './place.js';

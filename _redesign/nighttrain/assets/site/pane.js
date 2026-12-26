@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Wet window glass for the carriages seen in the round: what little of the room it gives back, and fine rain on the outside that takes light from whatever is behind it.
 import * as T from './kit/three.min.js';
 import { GLSL } from './kit/look.js';

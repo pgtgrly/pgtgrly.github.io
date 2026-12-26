@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The router. It looks for the cheapest way from one pad to another on a fine grid, straight or at 45 degrees, round every part and every other wire.
 export class Router {
   constructor(x0, z0, w, h, cell = 0.95) {

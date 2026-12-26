@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A page of the wall: what every module shows when nothing is going on. It lays the HTML's words out on the cards that spell them.
 import { noise, clamp, smooth } from '../kit/shape.js';
 import { C, dot, face, groundOf, inkOf, isLong, plate, solid, valueOf } from '../wall/paint.js';

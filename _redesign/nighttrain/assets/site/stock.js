@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the carriages are made of: cloth, wood, linen, brass and the rest, the same all along the train.
 import * as T from './kit/three.min.js';
 import { paint } from './kit/geo.js';

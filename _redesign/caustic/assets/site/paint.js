@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the light should look like: for a box of any shape, how much of it lands at each point (d) and of what colour (c).
 import { lay } from './glyphs.js';
 

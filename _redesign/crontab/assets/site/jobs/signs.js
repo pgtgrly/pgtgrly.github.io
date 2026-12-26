@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The scenery that changes with the app: a painted cloth that winds on behind, and the app's own picture, cut out of brass
 // and enamel from its outline in the data. Nothing here knows any app by name.
 import * as T from '../kit/three.min.js';

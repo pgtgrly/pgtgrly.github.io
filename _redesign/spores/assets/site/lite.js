@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // For a machine with no graphics card: the same picture with fewer steps between the scene and the screen.
 
 export function light(w) {

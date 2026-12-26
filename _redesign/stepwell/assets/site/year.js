@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The year: where you stand at each place on the way down, and what the light is like there.
 
 export const TALL = innerWidth < innerHeight * 0.9;

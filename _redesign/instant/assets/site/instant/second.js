@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens in the second. Lengths are in tenths of a metre, times in seconds, and everything that flies follows a plain throw,
 // so any moment can be asked for in any order: that is what lets the page be scrolled both ways.
 import { clamp, mix, spin, both } from './gl.js';

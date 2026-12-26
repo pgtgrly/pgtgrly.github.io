@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The cover: the name in letters of solid paint, the tinkerer who put them up, and a bomb that somebody else brought.
 import * as T from '../kit/three.min.js';
 import { at, blob, box, can, V } from '../kit/geo.js';

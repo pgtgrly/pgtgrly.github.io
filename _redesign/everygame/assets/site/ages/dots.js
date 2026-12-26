@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Early 1970s. No processor and no memory: a few counters that say "white" or "black" while the beam goes by. One colour, big dots.
 import { BALL, BAT, DASHES, chance, clamp } from '../place.js';
 import { grid, per, sharp } from '../paper.js';

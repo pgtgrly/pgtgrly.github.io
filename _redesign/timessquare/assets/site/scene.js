@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One spot in Times Square, at night, after rain. You stand on the red steps; scrolling turns you round and, at the end, lifts you off your feet.
 import { start } from './kit/world.js';
 import { clamp, mix, smooth } from './kit/shape.js';

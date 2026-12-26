@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ground the mould lives on: a net of points shaken out of line, and for every tube between two of them how wide it is.
 import { rng, clamp } from '../../kit/shape.js';
 

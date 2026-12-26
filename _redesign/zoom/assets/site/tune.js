@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // It only ever goes down. The tune falls a step each bar, the harmony falls a fifth, and by the time it reaches the floor the top has quietly joined in again.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

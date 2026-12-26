@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch, woven. A loom like this one is told what to weave by a chain of cards with holes in them; Botch is the one who reads the cards.
 import { Pen, elbow } from './draw.js';
 

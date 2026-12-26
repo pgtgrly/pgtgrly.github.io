@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A moth at the tall lamp.
 import { geo, T, paint, painted } from '../floor/things.js';
 import { scene, lamps, time } from '../stage.js';

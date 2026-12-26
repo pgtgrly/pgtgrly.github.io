@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The loom keeps time and the strings go over and under it: one hand on the odd threads, the other on the even.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The zebra: only a head and a neck, chewing.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, smooth, rng } from '../kit/shape.js';

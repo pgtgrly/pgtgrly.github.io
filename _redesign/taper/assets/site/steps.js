@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A flight of broad dark steps, like the tiers of an old workbench. Each place has its own.
 import * as T from './kit/three.min.js';
 import { DULL, bake, boards } from './wood.js';

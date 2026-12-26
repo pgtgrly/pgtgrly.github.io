@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The people who watch: one body, cut in a few sizes and poses. The city puts them on its banks and the crowd round us is made of the same parts.
 import { nets, smin, egg, bone, ball } from './kit/shape.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is built in the court: the machine, the pool, the birds, the things in the air.
 import { state } from './state.js';
 import { court } from './court.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A table of zoetropes. This is where it starts: if the browser cannot draw it, the page keeps its words and its printed discs.
 import { canvas, pin, root } from './page.js';
 

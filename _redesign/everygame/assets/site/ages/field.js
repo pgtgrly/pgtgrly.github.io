@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The 2010s. Real materials: how rough a thing is and how metal, and the rest follows. Shadows are sharp where things touch and soft further off, the floor mirrors
 // the room a little blurred, light stands in the air, and there is grass, a great deal of it, and all of it moves in the wind.
 import { STUFF } from '../figure.js';

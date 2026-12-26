@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What hangs in the air of it: sunlight through the windows, dust, brass chandeliers on long cables.
 import * as T from './kit/three.min.js';
 import { at, box, ball, turn, join, mesh, Many, pipe, paint, sheet, can } from './kit/geo.js';

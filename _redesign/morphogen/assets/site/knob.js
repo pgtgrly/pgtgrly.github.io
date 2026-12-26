@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dial in the corner: which kind of pattern grows on the animals in front of you, and a button that washes them.
 import { clamp } from './kit/shape.js';
 import { dial as numbers, called } from './dial.js';

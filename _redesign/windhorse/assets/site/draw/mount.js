@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the painting is sewn into: blue silk above and below, a red and a yellow band between it and the cloth, and the roller it hangs from.
 import { P, mix } from '../paint/pigments.js';
 import { swell } from '../paint/brush.js';

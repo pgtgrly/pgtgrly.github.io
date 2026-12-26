@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Strings of flags in the wind. Five colours in their old order: blue for sky, white for air, red for fire, green for water, yellow for earth.
 import { P, mix } from '../paint/pigments.js';
 import { arc, lift, spline, swell } from '../paint/brush.js';

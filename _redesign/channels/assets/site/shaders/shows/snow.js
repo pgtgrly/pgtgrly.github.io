@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Nothing on. Or so it seems: the shape can only be seen because it moves.
 export const snow = `float thing(vec2 p,float t) {
   float x=uX.x;

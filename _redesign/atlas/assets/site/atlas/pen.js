@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything on the map that is drawn with a line: rivers, roads, the railway, houses, and the spidery lettering.
 import { GLYPH } from '../kit/strokes.js';
 import { clamp, mix, rng, TAU } from '../kit/shape.js';

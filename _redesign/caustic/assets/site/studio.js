@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's stop: what the light under the tumbler says, and what happens to it. It holds the studio's mark and the letters of the app
 // on show, or that app's own mark. A fuse runs along the mark; when it is through, the ice cracks and the light goes everywhere.
 import { mix } from './kit/shape.js';

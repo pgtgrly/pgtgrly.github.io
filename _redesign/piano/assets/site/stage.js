@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The moving picture on the roll. The slots never move: a strip of coloured tissue slides sideways behind them, and every slot
 // uncovers a bit of the next picture as it goes, ten times a second.
 import { TRACKS } from './pictures.js';

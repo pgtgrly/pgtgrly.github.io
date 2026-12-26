@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The tube can look at other things than its cap: at this page, printed as a sheet of paper that slides by.
 import { $ } from '../page.js';
 import { body, font } from '../faces.js';

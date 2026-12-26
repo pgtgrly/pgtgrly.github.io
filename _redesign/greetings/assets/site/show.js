@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The evening at the drive-in: the film on the screen follows the words, and the button lights the bomb.
 import { list } from './words.js';
 import { apps } from './apps.js';

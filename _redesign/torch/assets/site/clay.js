@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Statues and people, modelled from lumps: each part is a distance to a simple solid, neighbours flow into each other, and a skin is drawn round the whole.
 import * as T from './kit/three.min.js';
 

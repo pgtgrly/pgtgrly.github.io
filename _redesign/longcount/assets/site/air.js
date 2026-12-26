@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is between the eye and the stone: the shaft of sun with dust in it, the water and what it mirrors, the sky, rain.
 import * as T from './kit/three.min.js';
 import { rng, mix, TAU } from './kit/shape.js';

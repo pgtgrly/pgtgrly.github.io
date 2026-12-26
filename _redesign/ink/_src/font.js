@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drawing of this design's own typeface. makeFont() builds a TrueType file from it; the finished files are in assets/site/type/. Not part of the page.
 // Turns the brush alphabet into a TrueType font, in memory. Each stroke becomes an outline whose width follows the pressure of the hand and the slant of the brush.
 import { FONT, trace, rng } from '../assets/site/brush.js';

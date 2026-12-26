@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the camera stands at each stop, and how it leaves the wall to ride along with a marble in between.
 import { clamp, mix, smooth } from '../kit/shape.js';
 import { V } from '../kit/geo.js';

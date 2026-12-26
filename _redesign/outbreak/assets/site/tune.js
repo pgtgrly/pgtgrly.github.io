@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A cheap sound card doing its best: two square voices, an electric piano with too much bite, a round bass and a box of clicks.
 // A sneaking tune that is really in a good mood. At the end it is in a jar, and somebody plays it on glass.
 import { song } from './sound/score.js';

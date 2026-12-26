@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The machine's plan: the name first, then down the wall, one stretch of track for each stop, and the lift back up.
 import { mix, TAU } from '../kit/shape.js';
 import { LETTER } from './letters.js';

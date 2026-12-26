@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The writing: files whose letters come loose, fall, and lie in a heap. A caterpillar of icons eats them, the dog digs in them, and the rest climb back.
 import { clamp, mix, rng } from './kit/shape.js';
 import { ink } from './hues.js';

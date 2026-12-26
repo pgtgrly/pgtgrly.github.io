@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog's pages: one bowl of noodles at the top, beside the title, lifted now and then. Drawn only while it can be seen.
 import * as T from './kit/three.min.js';
 import { Talks } from './shots/talks.js';

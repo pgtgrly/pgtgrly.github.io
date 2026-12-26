@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end: all of it, sorted. A rainbow, two clouds at its feet, and the greys, browns and blacks as the ground it stands on.
 import { rng } from '../../kit/shape.js';
 import {

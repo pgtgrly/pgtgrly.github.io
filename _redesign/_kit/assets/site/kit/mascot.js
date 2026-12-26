@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two characters, in the round: the robot with a screen for a face, and Fetch, its robot dog.
 // They belong to the studio (the penguin belongs to one of its games), so they stay when the games change.
 //

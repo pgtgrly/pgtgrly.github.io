@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The water. A sheet of paper lies under it. Scrolling floods the sheet: what was written there lets go of the paper, is carried off by the current, and what comes next settles out of the cloud and sticks.
 //
 // Two kinds of motion share the work. Ink dropped from the hand goes into a fluid simulation (velocity, pressure, dye). The writing itself is carried by a map: for every point of the water, where on the sheet did this ink come from? That keeps every hair of the brush sharp however far it is pulled, and lets the scroll wind it forwards and back.

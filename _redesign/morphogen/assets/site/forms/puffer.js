@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's bomb, if it were a pufferfish.
 import { mix, smooth } from '../kit/shape.js';
 import { smin, smax, len, egg, bone, lin, lay } from '../sdf.js';

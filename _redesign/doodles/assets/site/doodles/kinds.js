@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The doodles. Each kind is a few pen strokes with some choices in it (how many legs, which eyes, a hat or not), so one kind gives many drawings.
 // Every drawing has two frames, for the moment you look closely. The box is -1 to 1, y points down, the ground is near .8
 import { rng, TAU } from '../kit/shape.js';

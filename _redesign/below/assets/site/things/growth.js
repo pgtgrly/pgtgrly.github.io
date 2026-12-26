@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What grows down here: roots, ferns, grass, moss, and the hanging garden.
 import { box, hook, ring, through, trace } from '../curve.js';
 

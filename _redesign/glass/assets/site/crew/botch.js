@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch as this hall made him: a small window that got up and walked. His head is a pointed arch round a dark pane, and he has a rose
 // window for a stomach. Measures are 1/130 of his height, y up, from the pin each piece hangs by. Pieces are listed back to front.
 import { TAU } from '../kit/shape.js';

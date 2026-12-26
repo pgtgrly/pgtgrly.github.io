@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is not wax: paper, brass and iron, and flat coloured things. All of it lit by the same flames.
 import * as T from './kit/three.min.js';
 import { material } from './light.js';

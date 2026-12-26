@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A sheet off a pad: it keeps what is written on it, is torn off from the bottom up, crumples into a ball and rolls away.
 import * as T from './kit/three.min.js';
 import { clamp, mix, noise } from './kit/shape.js';

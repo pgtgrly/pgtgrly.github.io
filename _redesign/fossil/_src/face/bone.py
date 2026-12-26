@@ -1,3 +1,4 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # "Long Bone": every stroke is a bone, thicker where it ends than in the middle. In the text cuts that is only a waist in each stem;
 # in the cut for titles the ends have their two knuckles, and one bone lies over the next with a little daylight between them.
 import math

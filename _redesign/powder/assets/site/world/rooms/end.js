@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last chamber: a low sun over a lake, and everything that fell standing up again as the name.
 import { clamp, noise } from '../../kit/shape.js';
 import { M } from '../../look/stuff.js';

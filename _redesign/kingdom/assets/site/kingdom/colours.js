@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The colours everything that moves is painted with, and a short way to write a point.
 import { mix } from '../kit/shape.js';
 import { T, hex } from './engine.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Loose things in front of the wall: cans, a roller, puffs of paint.
 import { now } from './now.js';
 import { gl, square, clamp, mix, hex } from '../spray/gl.js';

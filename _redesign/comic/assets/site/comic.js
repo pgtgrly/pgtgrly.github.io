@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The comic itself, for browsers that can draw it (main.js finds out): the press, the book and everybody in it.
 import { Book } from './book.js';
 import { controls } from './controls.js';

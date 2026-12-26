@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A glass of cola: what the visitor can press, how the page keeps up with it, and the clock.
 import { state } from './state.js';
 import * as S from './sound.js';

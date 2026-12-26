@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How each model is folded: the instructions, one step after another. Fetch and Botch have theirs in cast.js.
 import { bake, pose } from './bake.js';
 import { Sheet, app, inside } from './fold.js';

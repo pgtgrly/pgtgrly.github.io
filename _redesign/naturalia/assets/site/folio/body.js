@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Something alive on a plate: its skin on the card, its joints, and how it holds itself.
 import { mesh, numbers } from './gl.js';
 import { clamp, dot, join, move, same, turn } from './sums.js';

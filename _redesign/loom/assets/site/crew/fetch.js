@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, woven. She is a mango, the oldest figure on Indian cloth, that has grown a head and four legs. Its curl is her tail.
 // She is also the shuttle: whenever the weft has to go somewhere, she carries it.
 import { Pen } from './draw.js';

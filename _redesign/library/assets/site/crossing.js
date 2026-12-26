@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The books on the wing, from one picture to the next, and into any word you ask for.
 import { state } from './state.js';
 import { clamp } from './kit/shape.js';

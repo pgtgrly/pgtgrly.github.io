@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The robot, in parts: head, body, two arms on wires, two feet. A pose says where the parts are.
 import { P } from '../art/paints.js';
 

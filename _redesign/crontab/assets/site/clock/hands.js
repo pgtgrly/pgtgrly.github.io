@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a hand does: turn the minute hand, wind the key, pull a rope, poke a letter, or one of the two on the roof.
 import * as T from '../kit/three.min.js';
 import { TAU } from '../kit/shape.js';

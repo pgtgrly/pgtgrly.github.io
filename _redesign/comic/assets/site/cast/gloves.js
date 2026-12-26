@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Gloves and boots: everybody in this comic wears the same ones, in tints of their own.
 import * as T from '../kit/three.min.js';
 import { at, blob, box, ring } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two at work on the shelf. A marble dropped into Botch's hat runs through him and out at his side, and rolls away.
 // Fetch goes after it, brings it back and flings it into the hat again. Touch Botch and there is one more to fetch.
 import * as T from '../kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's mark, folded: a paper sun, a disc, a bomb that is a honeycomb ball, and a flower at the end of its fuse.
 import { V, join } from './kit/geo.js';
 import { TAU } from './kit/shape.js';

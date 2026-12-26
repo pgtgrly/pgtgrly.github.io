@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the visitor's hand does on the rock: carry the lamp, tap a thing, hold still, or draw through the clay.
 import { canvas, root, touch } from './page.js';
 import { hand } from './aim.js';

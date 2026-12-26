@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What both of them are: an automaton of enamel and steel, in pieces that turn on their joints and fly apart with the watch.
 import * as T from '../kit/three.min.js';
 import { join } from '../kit/geo.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands at each stop, but for the studio's: the name, a microphone, a pile of books, a signpost.
 // CHANGE FIRST: all of these. They are here so that the page is complete; none of them is an idea yet.
 import * as T from './kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What people do with the page, for Google Analytics. Every design loads this by itself (telemetry.html); a design adds nothing.
 //
 //   select_content  a link was followed: content_type is post, app, page or outside, content_id is its text

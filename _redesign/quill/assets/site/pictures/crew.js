@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two: a robot of straight folded strips who rolls, and a dog of soft loose ones who runs off with the end.
 import { Puppet } from './puppet.js';
 import { ring, soft } from './sheet.js';

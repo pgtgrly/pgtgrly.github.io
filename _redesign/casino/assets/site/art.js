@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The faces of the cards, drawn the way old packs were: a black line, a few flat colours, and shading made of cut lines that swell and thin.
 import { TAU, clamp } from './kit/shape.js';
 import { drawMark, BRAND } from './kit/studio.js';

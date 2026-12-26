@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everybody else: houses back to back, land kept free for the places worth stopping at, and trees.
 import { K, mix } from './make.js';
 import { ROAD } from './plan.js';

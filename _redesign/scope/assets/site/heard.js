@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture and the sound are one signal. This hands the tune what is on the glass at this moment, and hands the beam
 // what is sounding, so that the letter you hear is the letter that swells.
 import { state } from './state.js';

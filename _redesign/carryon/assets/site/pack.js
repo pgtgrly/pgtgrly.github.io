@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Packs the name: every letter is things from a suitcase, lying just so. Each function fills a space w by h round (0, 0).
 import { arc, curve, mix } from './forge.js';
 import {

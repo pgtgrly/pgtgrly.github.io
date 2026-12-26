@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two small alphabets: one for the board of little tiles, five columns a letter with the lowest bit at the top, and one for blocks five bricks high.
 import { COLS } from './pieces.js';
 

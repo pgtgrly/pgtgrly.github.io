@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What everything in the room is made of, and how it goes wrong. Light is always worked out for the room at rest; only then is the room bent. So shadows and sunlight stay where they were, whatever the furniture does.
 import * as T from './kit/three.min.js';
 import { rng } from './kit/shape.js';

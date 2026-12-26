@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words are HTML. The page lays them on enamel plates that hang in the room, at their own size, wherever the camera goes.
 import * as T from '../kit/three.min.js';
 import { at, box, can, join, mesh, paint, painted, ring } from '../kit/geo.js';

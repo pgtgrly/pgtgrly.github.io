@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ground of the moon: its hills, the word that is cut into it, and who has walked there.
 import { SPAN } from './moon-bake.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every shader here shares: noise, a few helpers, and the lamp at the edge of the world.
 export const HEAD = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;

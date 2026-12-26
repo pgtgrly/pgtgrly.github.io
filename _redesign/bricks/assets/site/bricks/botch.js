@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch's face. Up close it is the board of 576 little tiles, and every blink turns them over; as a helper in the other builds he has a printed one. Fetch's is here too.
 import { clamp } from '../kit/shape.js';
 import { calm, now, state, still, time } from './now.js';

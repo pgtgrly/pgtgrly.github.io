@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A wall painted with one litre of water: what a hand does to it, small things that move, and the clock.
 import { state } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';

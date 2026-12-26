@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How far the line should be, and where the eye is, on the way from one place to the next.
 
 // how far it should have got, and what the eye follows, on the way from one place to the next

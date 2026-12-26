@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The grain of cloud: a block that repeats, with round domes of three sizes and a slow drift.
 // Domes stand close, with sharp valleys between them, like a cauliflower.
 import { dice } from './puffs.js';

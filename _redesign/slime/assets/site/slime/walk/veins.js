@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The net of tubes, as strokes with a smooth bend at every point: the two widest go through, the others flow into them.
 import { clamp, mix, smooth } from '../../kit/shape.js';
 import { small } from '../page.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What runs from one table down to the next. A little flame rides on the first of it: it is the light by which one finds the way, and it lights the next candle.
 import { smooth } from './kit/shape.js';
 import { mix } from './page.js';

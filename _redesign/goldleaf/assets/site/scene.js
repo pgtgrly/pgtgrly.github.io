@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A painted page of a very old book: what the visitor does to it, and the clock.
 import { state } from './state.js';
 import { $, root, Q, pin, calm, stops, LAST } from './goldleaf.js';

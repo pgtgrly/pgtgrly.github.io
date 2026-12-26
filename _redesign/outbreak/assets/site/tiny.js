@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The smallest letters this machine can show: five dots tall. They fill the little windows, so every window really says something.
 const ROWS = {
   A: '.#./#.#/###/#.#/#.#',

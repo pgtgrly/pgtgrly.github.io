@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Time, as a liquid. Each spot on the ground has an age. The tide sets it, and ripples push it on or pull it back.
 // Ages: 0 ice, 1 meadow (now), 2 city by day, 3 city by night, 4 glass, 5 sea.
 import * as T from './kit/three.min.js';

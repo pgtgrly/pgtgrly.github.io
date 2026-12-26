@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Draws one picture of the table: the light on the wood, the mirror in the varnish, what the ball sees, and then the scene itself.
 import { bake, nearest } from './light.js';
 import { build, sphere, strings } from './parts.js';

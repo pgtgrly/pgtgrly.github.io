@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The carriage behind you, built the other way round: a mirror's picture of a room is a room on the far side of the mirror.
 // It is only drawn again when something in it changes.
 import * as T from './kit/three.min.js';

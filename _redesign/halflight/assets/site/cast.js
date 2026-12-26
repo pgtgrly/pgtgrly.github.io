@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everybody and everything in the square that moves.
 import { M, sub, mul, unit, clamp, mix, smooth, TAU, PI } from './gl.js';
 import { botch, fetch } from './crew.js';

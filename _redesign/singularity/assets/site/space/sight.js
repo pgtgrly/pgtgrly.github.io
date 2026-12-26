@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Between the screen and the place where a thing is, along the bent light. The screen is measured in halves of its height, from its middle.
 import { clamp } from '../kit/shape.js';
 import { ANGLES, FAR, seenAt, STEPS } from './light.js';

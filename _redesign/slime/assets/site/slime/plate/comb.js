@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a bomb does to it: the body forgets how to wander, sets into a honeycomb, and lays small bombs in the cells. Then it gets over it.
 import { clamp, rng } from '../../kit/shape.js';
 import { small } from '../page.js';

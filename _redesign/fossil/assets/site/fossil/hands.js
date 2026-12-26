@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor’s hand: brush, trowel and blower, and the sand they throw.
 import { V } from '../kit/geo.js';
 import * as T from '../kit/three.min.js';

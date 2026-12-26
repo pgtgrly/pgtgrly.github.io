@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page beside the picture: which stop the visitor is at, how high the words stand, where the picture has to keep quiet,
 // and which one of the scene's own notes is shown at the foot.
 import { clamp, smooth } from './kit/shape.js';

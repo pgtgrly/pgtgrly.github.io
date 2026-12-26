@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The pictures that belong to one place only: card drawers, tape reels, theatre seats, coloured doors, boards to write on, the clock. */
 import { R, LT } from './pal.js';
 import { Relief, wall, floor, seeded } from './tex.js';

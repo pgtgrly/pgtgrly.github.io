@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same plate seen from the mould's own height. The veins become a landscape: their thickness is a map of heights round the lens,
 // a fine net of triangles is lifted by it, and light comes through it from a low lamp ahead.
 import { FLAT } from '../glsl.js';

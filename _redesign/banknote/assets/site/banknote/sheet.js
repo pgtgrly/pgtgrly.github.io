@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The note itself: cotton, light, and whatever has been done to it.
 import { Program, BEHIND } from './gl.js';
 const GRID = `layout(location = 0) in vec3 aP; uniform mat4 uM; uniform vec2 uNote, uView; uniform float uD, uBall, uLimp; uniform vec4 uBend; uniform vec4 uF[8]; uniform vec4 uK[8]; uniform sampler2D uCr; uniform vec4 uLine[10]; uniform float uSnap; out vec2 vF; out vec3 vN, vW; out float vZ;

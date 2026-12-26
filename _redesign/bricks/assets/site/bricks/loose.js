@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bricks that lie about: where each of them is, and the place it came out of.
 import { hop } from './flight.js';
 import { now, time } from './now.js';

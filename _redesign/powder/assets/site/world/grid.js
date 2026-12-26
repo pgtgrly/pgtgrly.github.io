@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page as one tall sheet of cells, and the ways to lay grains in it: pools, heaps, springs, lines and flowers.
 // Each cell is written twice: `st` is what lies there at the start, `home` is what belongs there and grows back.
 import { clamp, mix, noise, rng } from '../kit/shape.js';

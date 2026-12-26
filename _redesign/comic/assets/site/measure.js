@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything is on the page: the panels with their crooked corners, the windows some of them are cut into, and every balloon.
 import { clamp } from './kit/shape.js';
 

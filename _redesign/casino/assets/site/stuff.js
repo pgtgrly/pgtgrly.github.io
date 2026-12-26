@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that isn't felt, clay or card: walnut, brass, leather, enamel and print, all drawn by one shader so the card only has to learn it once.
 import * as T from './kit/three.min.js';
 import { TAU } from './kit/shape.js';

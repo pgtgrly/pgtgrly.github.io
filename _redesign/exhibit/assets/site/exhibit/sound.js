@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Heard from inside a glass box: a hall full of murmurs, wheels on marble, knuckles on the pane. All made here, and only after you ask.
 export class Sound {
   set(on) {

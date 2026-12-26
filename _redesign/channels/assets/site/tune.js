@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One late-night tune for the whole evening, played by whoever is on: a lounge trio, a toy band for the puppets, something slow under the sea.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

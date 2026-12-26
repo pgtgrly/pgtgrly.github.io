@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rails themselves: two wires, the ties between them, hoops in the letters, and brass pins into the wall.
 import * as T from '../kit/three.min.js';
 import { mix, smooth, TAU } from '../kit/shape.js';

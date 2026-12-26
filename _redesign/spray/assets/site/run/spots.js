@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Free wall for the two of them at every stop: as large as fits between the words and the pieces, in any window.
 import { now } from './now.js';
 import { W, H, small, signs } from './room.js';

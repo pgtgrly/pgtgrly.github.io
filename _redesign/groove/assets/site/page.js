@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the visitor is on the page, and what that means for the camera: how far down the fall, how far along the groove, how much of the sleeve lies on the picture, where in the room.
 const { max, min, abs } = Math,
   DARK = 0.8;

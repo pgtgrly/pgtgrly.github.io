@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A cloud: round puffs that swell one after another and thin out. Ink from a squid, smoke from a stalk.
 import { Form } from './form.js';
 import { dice, smooth } from './sums.js';

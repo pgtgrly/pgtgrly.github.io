@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The things that need a shape of their own: a pear, Fetch in an old painter’s colours, pages, a letter block.
 import * as T from './kit/three.min.js';
 import { at, box, ball, join, mesh, pipe, paint, painted, sheet, blob, drawn } from './kit/geo.js';

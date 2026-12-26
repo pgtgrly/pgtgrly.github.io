@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A wristwatch that tells your time, and comes apart into all of its parts as you scroll. This file starts it and keeps the pictures coming.
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, smooth as ease } from './kit/shape.js';

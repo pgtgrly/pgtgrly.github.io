@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stops, in the order the train comes to them.
 import { Window } from './window.js';
 import { Corridor } from './corridor.js';

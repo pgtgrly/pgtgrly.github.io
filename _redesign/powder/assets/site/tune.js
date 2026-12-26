@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A slow tune that keeps running down, like sand: every bar somebody lets a handful of notes fall. The chambers play it in their own way:
 // 0 the name over the lava, 1 the cold one in glass, 2 the green one on wood and a flute, 3 the dark one nearly alone, 4 all together by the lake.
 import { song } from './sound/score.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything lies inside its window. Measured in dots from the middle of the window: x to the right, z down.
 import { clamp } from '../page.js';
 

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hours, the grain, the dreams and the finishing pass, shared by the front page and the pages behind it.
 import { gl, sharp, clamp, mix, rng, TAU, Program, WHOLE, picture } from './gl.js';
 export const blur = () =>

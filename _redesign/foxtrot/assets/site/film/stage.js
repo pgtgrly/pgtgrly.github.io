@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stage: the table that turns, the lamp, the camera, the sheet of glass with the drawings, and the clock they all keep.
 // Lengths on the glass are in units; 200 of a drawing's own units make one.
 import * as T from '../kit/three.min.js';

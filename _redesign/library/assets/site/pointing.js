@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pointing at a book, clicking one, and the keyboard.
 import { state } from './state.js';
 import * as T from './kit/three.min.js';

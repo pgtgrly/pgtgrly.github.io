@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The punch cutter: fat roman capitals, rounded tile letters, small print, and how far every point is from an edge.
 import { TAU, clamp, picture, rng } from './gl.js';
 const poly = (g, ...p) => {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How each surface is finished. Watchmakers' finishes are directions of tiny scratches, so that is what is described here:
 // for every point, which way the scratches run. The lamps are worked out exactly, for every pixel, so polished steel has hard edges in it.
 import * as T from './kit/three.min.js';

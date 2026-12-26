@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way the two of them go, from the rim to the water, as one long line: walking, hopping from step to step, climbing, and riding whatever goes their way.
 // A point on it is a number of steps; what it costs in steps to get across something says how long it takes.
 import { DEEP, pushes } from './places/shaft.js';

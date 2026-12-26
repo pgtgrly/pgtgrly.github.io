@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two of them on the reel: every pose they need on the wall, at the size that suits the page. Drawn when somebody first asks.
 import { botch, POSES } from './botch.js';
 import { going, MOVES, SITS, sitting } from './fetch.js';

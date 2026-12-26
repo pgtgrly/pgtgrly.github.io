@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the eye gets to see: every lamp a tall soft dot of whole pixels, the red haze round what is bright, and the rim of the visor, so close that it is out of focus. The rim has no light of its own: it only catches some of the picture's.
 import { LINES } from './tube.js';
 

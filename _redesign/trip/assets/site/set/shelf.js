@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The shelf, and a radio, a clock, books and a lamp on it.
 import { mix, TAU } from '../kit/shape.js';
 import { at, ball, can, ring, turn, join, paint } from '../kit/geo.js';

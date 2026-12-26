@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Marks made by hand, on a small sheet of their own that is pressed on to the paper every beat. Red is charcoal, green is the rubber, blue is the pastel.
 import { rng, clamp } from './gl.js';
 export class Marks {

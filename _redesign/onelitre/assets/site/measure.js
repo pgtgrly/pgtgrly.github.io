@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything on the page is, in the wall’s own measure.
 import { clamp } from './kit/shape.js';
 import { G, gl, set, full, onto, P, led, A, bake, RES } from './stage.js';

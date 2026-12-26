@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The jam jar on the desk, and who ends up in it: a round, blinking thing made of the very windows it opened, holding a sign.
 import * as T from './kit/three.min.js';
 import { box, mesh, join, at, pipe } from './kit/geo.js';

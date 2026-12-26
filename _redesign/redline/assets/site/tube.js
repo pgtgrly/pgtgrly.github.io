@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture: a few hundred columns of 224 lamps, each off or at one of four levels. Flat faces with any outline, wires and points go into it, the nearest wins, and what lies between two levels becomes a pattern of both.
 export const LINES = 224;
 export const LEVELS = 4;

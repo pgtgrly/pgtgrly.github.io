@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hall round the wall and the works behind it: frame, floor, brick, the great clock, a gallery to walk on, cables, lamps and gears.
 // One list of triangles, built once for each layout.
 import { rng } from '../kit/shape.js';

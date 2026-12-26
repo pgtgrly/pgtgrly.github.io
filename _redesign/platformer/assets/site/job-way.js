@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way through the day job: along the keys, up the cable, from slide to slide, over the bars of a chart, and back down.
 export function way({ L, z, cx, P, tall, stage, cord, board: { nx, kx0, kl, ky }, kp }) {
   L.K4 = [kx0 + nx * kp - P(0.2, 0.1), ky];

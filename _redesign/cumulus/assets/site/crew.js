@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch as clouds. He makes a ball out of the deck and throws it; the dog brings it back, and by then there is no ball left. They always start again.
 import { NUMBERS } from './vapour.js';
 

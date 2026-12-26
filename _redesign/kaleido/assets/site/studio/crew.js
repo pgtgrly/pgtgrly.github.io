@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch live in the cap. They float in the oil among the stones, one of each, and the mirrors make a crowd of them.
 // At the studio's stop Fetch dives for a stone and brings it back, and Botch wears it: his light goes through it, and colours the whole tube.
 import { clamp, mix, rng, smooth, TAU } from '../tools.js';

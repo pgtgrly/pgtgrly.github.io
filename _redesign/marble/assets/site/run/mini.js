@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A short loop for the pages behind the front one: a word, or two slopes.
 import { mix } from '../kit/shape.js';
 import { LETTER } from './letters.js';

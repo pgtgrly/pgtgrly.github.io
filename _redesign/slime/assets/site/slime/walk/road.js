@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way through the plate, and where along it everything stands. How long it is depends on how many talks and posts there are.
 import { clamp, mix, smooth } from '../../kit/shape.js';
 import { small, $, $$ } from '../page.js';

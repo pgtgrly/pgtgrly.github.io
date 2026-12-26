@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is seen first: the glass and its ring, the hands, the name in blue steel, the hour markers.
 import * as T from '../kit/three.min.js';
 import { TAU, mix, clamp, smax } from '../kit/shape.js';

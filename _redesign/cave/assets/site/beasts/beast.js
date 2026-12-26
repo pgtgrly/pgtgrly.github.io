@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts an animal on its sheets: what always stays (trunk, neck, head) and eight positions of the legs, each painted anew.
 import { Sheet, curve } from '../hand/sheet.js';
 import { joints } from './gait.js';

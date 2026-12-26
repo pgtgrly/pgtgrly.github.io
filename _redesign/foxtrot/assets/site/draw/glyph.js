@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One sign of the show-card alphabet as a drawing, for numbers and tiles that fly about.
 import { ABC } from './alphabet.js';
 import { PAINT } from './ink.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch (and a penguin) as little wax figures, cast in pieces so that they can move. Each piece stands around its own joint.
 import { bone, egg, noise, smax, smin } from '../kit/shape.js';
 import { skin } from './skin.js';

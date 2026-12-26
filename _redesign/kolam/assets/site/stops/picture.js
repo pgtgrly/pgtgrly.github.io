@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's bomb: a round line on bare black stone, and in the middle of it, in powder, the picture of the app that is being shown.
 import { apps } from '../apps.js';
 import { draw as fillMark, loops, dots as dotsIn } from '../marks.js';

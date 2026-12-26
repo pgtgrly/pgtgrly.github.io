@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lie on your back on a hill and look up. Every star is a real one, where it really is.
 // This file starts the picture and keeps it going: moment.js says what the sky is just now, and every part of the picture has a file of its own.
 import { clamp, smooth } from './kit/shape.js';

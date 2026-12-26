@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One room, one still camera, and a rule: nothing moves while your eyes are open. Scrolling closes them.
 import * as T from './kit/three.min.js';
 import { Look, stuff } from './kit/look.js';

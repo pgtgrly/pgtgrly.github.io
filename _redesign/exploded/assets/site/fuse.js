@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The part that is not a watch part. Its fuse burns, everything flies apart, and when it is all together again something is different.
 import * as T from './kit/three.min.js';
 import { finish } from './finish.js';

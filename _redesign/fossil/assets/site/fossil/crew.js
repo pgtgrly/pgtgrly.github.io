@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What Botch and Fetch do all day. He cleans the studio's bomb, with a hammer. The dog digs out letters, puts them where they
 // belong, and later buries them again.
 import { TAU, clamp, mix, smooth } from '../kit/shape.js';

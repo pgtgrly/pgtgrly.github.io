@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything that moves about: the bomb, the pointer, chips and sparks, papers in the air, moths, a snail.
 
 export const bomb = { on: 0, t: 0, r: 0 },

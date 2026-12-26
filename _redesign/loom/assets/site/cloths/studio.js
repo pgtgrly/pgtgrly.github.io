@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's cloth: its bomb as a jacquard picture, a fuse of real cord, and below them a band of ikat that changes with the app on show.
 import { mix, noise, clamp, TAU } from '../kit/shape.js';
 import { body, font } from '../faces.js';

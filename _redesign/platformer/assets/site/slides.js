@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the talks lie: a slide on the light box for every one, and its words beside or under it. One talk or six, the box is always full.
 const COLOURS = { card: [0.95, 0.94, 0.9] };
 export const count = (what) => document.querySelectorAll(`[class*="${what}"]`).length;

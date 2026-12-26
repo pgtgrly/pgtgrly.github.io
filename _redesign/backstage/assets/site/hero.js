@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first page, and what is behind it: a painted sheet, letters sawn to fit its holes, a scaffold on wheels and everyone who works there.
 import * as T from './kit/three.min.js';
 import { at, V, can } from './kit/geo.js';

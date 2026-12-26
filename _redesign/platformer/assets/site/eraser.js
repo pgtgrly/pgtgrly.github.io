@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The eraser. Every now and then it comes for the drawing: for Botch when it can get him, or else for a letter of the name.
 // It is a real thing on the desk with a face drawn on it, and it can be stamped on.
 import { state } from './state.js';

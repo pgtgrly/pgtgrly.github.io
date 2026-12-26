@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot, painted by the same hand: a square on a square, orange earth, a window scraped white, two black eyes. His
 // legs stand still. It is his arms that were painted eight times: one waves, one reaches for the fuse.
 import { curve } from '../hand/sheet.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light of every lamp that stays where it is, added up on a small map: how strong, from where, and how cool.
 // When a lamp is switched only the part around it is added up again, so a hundred windows cost nothing while you look.
 import { clamp } from '../art/sheet.js';

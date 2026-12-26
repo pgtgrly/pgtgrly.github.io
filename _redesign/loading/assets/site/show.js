@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The museum: the studio's bomb stands on a plinth, and next door C, A and T have been waiting for as long as anyone remembers.
 import { TAU, clamp, mix, rng, smooth } from './tube.js';
 import './things.js';

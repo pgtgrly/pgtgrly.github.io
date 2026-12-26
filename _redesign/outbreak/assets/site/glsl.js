@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The small programs that draw the pretend machine's screen: windows, sprites, healing, and the lamp that lights the trails.
 export const STRIP = 256; // how many dots wide a stored line of text is
 export const ROW = 8; // dots from one stored line to the next

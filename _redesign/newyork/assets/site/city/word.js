@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 import { write, ink } from '../kit/strokes.js';
 // words, fitted into a box. style: paint, or neon (a glowing tube)
 export function word(x, s, cx, cy, w, h, c, { weight = 0.16, neon = false, gap = 0.26, tall = 0 } = {}) {

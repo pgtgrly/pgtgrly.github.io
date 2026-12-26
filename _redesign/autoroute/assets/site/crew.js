@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, made the way everything else on this board is made: lacquered pieces laid flat, one on another, with a lit
 // screen for a face and gold tabs to be soldered by. In millimetres, seen from above: x to the right, z towards you, y up off the board.
 import { at, ball, box, join, paint } from './kit/geo.js';

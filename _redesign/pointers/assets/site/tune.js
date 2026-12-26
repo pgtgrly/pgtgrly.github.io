@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The kind of music they put under films about wading birds: a harp being careful, strings a long way off, the tide.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

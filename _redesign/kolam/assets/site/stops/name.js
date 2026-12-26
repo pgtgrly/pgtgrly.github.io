@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name’s own stop: its colours of the day, the tall lamp, and what stands round it.
 import { live } from '../live.js';
 import { phone } from '../stage.js';

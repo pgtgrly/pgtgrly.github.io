@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, who clean this window from the outside, in the rain. What they do, and the one picture of them that the street, the blur and the drops all share.
 import { clamp, mix, smooth } from './kit/shape.js';
 import { calm } from './page.js';

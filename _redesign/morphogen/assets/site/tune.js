@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Talking drums and a wide wooden xylophone in twelve. Spots on one hand, stripes on the other.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

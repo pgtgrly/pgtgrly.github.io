@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Houses, boats, cake, and what is on a desk.
 import { eyes, mouth, poly } from './pen.js';
 

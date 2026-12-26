@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Starlings that copy what they see: starts the picture, keeps it going, and moves the evening on as the visitor scrolls.
 import { loaded } from './faces.js';
 import { Hand } from './hand.js';

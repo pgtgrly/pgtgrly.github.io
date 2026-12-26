@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch rides on the studio's roof and waves the traffic past; behind the other trucks he leans out when you sound the horn.
 // Fetch nods on your own dashboard wherever you go. Both answer a tap.
 import * as T from '../kit/three.min.js';

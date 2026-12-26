@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch at work: he lets the bomb down on a line, looks at his own clock while the other one all but stops, and minds his coffee.
 import { clamp, smooth } from '../kit/shape.js';
 import { add, by } from '../space/vec.js';

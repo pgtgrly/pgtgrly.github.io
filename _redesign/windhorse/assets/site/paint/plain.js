@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same painting with no graphics card: every mark is laid on pixel by pixel, once, as it looks when it is finished.
 // It takes the place of panel.js (same names, same marks), only slower, so nothing moves in it.
 import { KIND } from './brush.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Islands: a table of grass seen from a little above, its near edge full of bays and points, and the rock that hangs under it.
 import { blossom, creeper, foliage, thicket, vine } from '../art/leaves.js';
 import { P } from '../art/paints.js';

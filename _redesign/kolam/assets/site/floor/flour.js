@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Flour on a floor. The floor is cut into sheets, each a picture seen from above: red, green and blue are the powder's colour, alpha is
 // how high it lies. Whatever is poured goes to every sheet it touches, and the heights add up, so lines cross with a bump.
 import * as T from '../kit/three.min.js';

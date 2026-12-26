@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hand: press to drip ink, drag to paint. In the night sky of the studio's sheet the same brush leaves clean paper.
 import { Sheet, clamp } from './paint.js';
 import * as P from './pictures.js';

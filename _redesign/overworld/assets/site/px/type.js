@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The alphabet as pixels, for words that are part of a picture: the same small letters as in the font, and a big round set made from them.
 import { Px } from './px.js';
 

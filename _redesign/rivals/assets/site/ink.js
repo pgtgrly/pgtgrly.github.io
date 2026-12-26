@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pen and brush. Every shape is a list of points; [x, y, 1] is a sharp corner. "wet" makes each drawing a little different from the last, the way hand drawn film is.
 export const TAU = Math.PI * 2,
   clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v),

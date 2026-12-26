@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A list of parts that hang on each other: a place that can be moved, turned and shrunk, and what is put there.
 export const SIZE = 20; // numbers for each part
 

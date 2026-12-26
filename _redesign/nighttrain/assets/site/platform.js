@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third stop: the train has halted under a long station roof, and you have stepped out. One enamel board for each talk, each with its own weather.
 import * as T from './kit/three.min.js';
 import { at, ball, box, can, join, pipe, V } from './kit/geo.js';

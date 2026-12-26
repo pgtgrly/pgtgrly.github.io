@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The last act: everyone comes back for a bow.
 import { clamp, mix, smooth as ease } from '../kit/shape.js';
 import * as C from '../cast.js';

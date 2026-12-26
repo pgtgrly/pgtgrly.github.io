@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts one moment of the game on the camera stand: sky and clouds of the hour, the place, everything loose, the two of them and their lead.
 import { Film } from './film.js';
 import { DEEP, BOMB, LUMPS, mean } from './stage.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Anybody on two legs: a trunk with a head, and hose arms and legs that find their own elbows and knees. A pose says where
 // the hips, hands and feet are. Who it is (hero.js, robot.js) comes from the pieces it is given.
 import * as T from '../kit/three.min.js';

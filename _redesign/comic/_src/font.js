@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drawing of this design's own typeface. makeFont() builds a TrueType file from it; the finished files are in assets/site/type/. Not part of the page.
 // The lettering. There is no font file: the letters are written as pen strokes here, given the thickness of a slanted nib and a slightly unsteady hand,
 // and put together as a real font while the page loads. Small letters are small capitals, as letterers do; a big I has its bars, a small one does not.

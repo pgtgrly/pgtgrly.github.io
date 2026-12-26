@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Trees, wherever there is room for one.
 import { KIND as K } from '../letters/kinds.js';
 import { ROW, ground, offPath } from './ground.js';

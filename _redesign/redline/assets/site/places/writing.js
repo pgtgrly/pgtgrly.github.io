@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The writing: a page for every post, hung on two wires one behind another, back into the dark. After a while the first one swings up and leaves over your head, and the next comes forward. Whoever points at a title gets that page.
 import { sheet, write } from '../letters.js';
 import { turned, seenBy } from '../eye.js';

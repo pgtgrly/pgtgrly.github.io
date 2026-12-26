@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's robot, as a pop-up: a folded box for a head and one for a body, card straps for arms, and behind the window in
 // his face a disc with three pairs of eyes on it. Turn the disc and he looks different.
 import * as T from './kit/three.min.js';

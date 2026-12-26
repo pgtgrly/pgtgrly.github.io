@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a finger does: stirring, tilting, cracking the ice, popping a letter.
 import { state } from './state.js';
 import * as S from './sound.js';

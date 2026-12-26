@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stops down the page: how far along the reader is, and how the links and the Tab key get to a stop.
 import { calm, pin } from './page.js';
 import { clamp, smooth } from './kit/shape.js';

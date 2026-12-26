@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An ordinary Sunday organ in an ordinary room. Stay a while and the notes begin to lean, then lean back almost to where they were.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

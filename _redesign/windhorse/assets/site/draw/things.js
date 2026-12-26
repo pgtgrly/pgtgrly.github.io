@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things of the studio: a cracked iron pot with a fuse, printing blocks with letters, a small canvas laced in its frame, and a penguin on a cloud.
 import { P, mix } from '../paint/pigments.js';
 import { arc, spline, swell } from '../paint/brush.js';

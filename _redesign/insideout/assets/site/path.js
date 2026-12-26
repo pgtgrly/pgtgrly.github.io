@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The turn itself: a ball to the same ball inside out, as 33 slices of 258 numbers, found by relaxing a ruffled sphere until its sharpest bend was as gentle as it would go. turn.js says what they mean.
 export default {
   folds: 6,

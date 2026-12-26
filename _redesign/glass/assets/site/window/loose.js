@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What you can do to a pane: lift it out and lean it on the step, give it another colour, put it back.
 import * as T from '../kit/three.min.js';
 import { V } from '../kit/geo.js';

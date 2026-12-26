@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's hand: what is picked in the tray is poured where they press. Also the wind, leaning the page, and the keys.
 import { clamp, mix } from './kit/shape.js';
 import { M } from './look/stuff.js';

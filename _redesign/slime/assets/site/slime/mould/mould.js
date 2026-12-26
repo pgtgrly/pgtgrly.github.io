@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How it decides where to go. A front spreads from what is already alive; then every tube grows or withers, and the slack is taken up.
 import { clamp } from '../../kit/shape.js';
 import { NEVER, NEAR, incoming, nearest } from './grid.js';

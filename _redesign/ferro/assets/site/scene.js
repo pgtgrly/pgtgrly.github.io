@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drop of black liquid: the clock, and how the page keeps up with it.
 import { state } from './state.js';
 import { root, canvas, band, q, pin, still, acts, world } from './drop.js';

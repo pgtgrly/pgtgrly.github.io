@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One lit shelf above the page. Its spines spell the title, a word to a book; on the blog's own page every book is a post and opens it. Flat canvas, drawn when something changes.
 import { body, loaded } from './faces.js';
 await loaded;

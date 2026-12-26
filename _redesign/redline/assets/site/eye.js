@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where we look from, and the geometry of two eyes: both look straight ahead and never cross. What makes them meet at the glass is only that each picture is moved sideways, so nothing is ever higher in one eye than in the other.
 import { LINES } from './tube.js';
 

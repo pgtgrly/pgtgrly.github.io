@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two silks: the red one with the name in it, and the green end of the cloth, heavy with gold.
 import { write, ink } from '../kit/strokes.js';
 import words from '../words.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // It cannot walk yet. The tuba lands late, the woodblock trips; by the last stop everybody is in step.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

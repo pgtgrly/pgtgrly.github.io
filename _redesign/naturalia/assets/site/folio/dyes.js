@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The colours in the box: a colourist's washes, all of them clear enough for the lines to show through.
 export const dye = {
   madder: '#cf4a3f',

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where things are in the workshop. One unit is ten centimetres; the back wall is z = 0 and the middle of the room x = 0.
 // on an upright screen the bench is shorter, and everything on it stands closer together
 const narrow = innerWidth < innerHeight * 0.9;

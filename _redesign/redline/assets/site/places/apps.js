@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The apps: a turntable in the dark. The one that is shown stands in front, thick and solid; the next one comes round from behind. The one with letters to spell stands there as its word, with the bomb over it.
 // The bang: nothing flashes. Everything goes dark, and with only its edges lit it flies at you and past both your ears. The new word comes from behind your head, and the light in it comes up slowly.
 import { block, tin, show } from '../solid.js';

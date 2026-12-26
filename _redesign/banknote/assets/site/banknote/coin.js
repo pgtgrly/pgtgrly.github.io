@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Any other app's picture, struck as a medal and engraved the way medals were on old notes: ruled lines that climb over the
 // relief. The numbering machine spits it out, it turns to the next picture, and it goes back in when the letters return.
 import { gl, clamp, mix, picture } from './gl.js';

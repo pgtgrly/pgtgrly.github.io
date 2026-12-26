@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letters of the name as shapes: x to the right and y up, in a box w wide and h high with strokes t thick.
 import { H, fill, rbox } from './pieces.js';
 

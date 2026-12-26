@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The day in the wood: what the visitor can do, what is grown and lit first, and the clock.
 import { state } from './state.js';
 import { clamp, TAU } from './kit/shape.js';

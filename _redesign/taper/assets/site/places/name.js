@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first table: the name in ten tall candles, and the lake that they leave. At the very end it has set, and it is the name again.
 import * as T from '../kit/three.min.js';
 import words from '../words.js';

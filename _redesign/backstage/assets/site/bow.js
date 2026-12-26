@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end: they line up, bow, sweep up, and switch the lights off one by one. One lamp is always left on in an empty theatre.
 import * as T from './kit/three.min.js';
 import { at, can, ball } from './kit/geo.js';

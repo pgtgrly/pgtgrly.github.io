@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The tiles on the edge of the apps' disc: what each of them is doing at each of the ten moments. They spell the first word until the
 // bang, are thrown up by it, and come down as the longer one.
 import { at, box, join, paint } from '../kit/geo.js';

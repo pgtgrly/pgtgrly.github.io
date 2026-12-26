@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Writing, on a plantain leaf.
 import { lots, R } from '../floor/flowers.js';
 import { paint, ball, painted, mesh, leaf, leafStuff } from '../floor/things.js';

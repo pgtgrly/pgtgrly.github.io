@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: its own mark, on the loose. The robot keeps an eye on the fuse, over a mug of coffee. The dog would like to be thrown something.
 import * as T from '../kit/three.min.js';
 import { at, box, V } from '../kit/geo.js';

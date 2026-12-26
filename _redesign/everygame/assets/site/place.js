@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The place, and where it is on the screen. Every age draws this same room from this same spot, so nothing jumps when one machine takes over from another.
 // Metres. x goes right, y goes up, z comes towards us. The court lies on y = 0 around the middle.
 export const TAU = Math.PI * 2;

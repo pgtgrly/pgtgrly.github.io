@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two displays with their fronts cut off: the ten letters of the name in one, the studio's bomb and robot in the other. And the ball on its pole.
 import * as T from '../kit/three.min.js';
 import { LIGHT } from './stuff.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a visitor does with the sky: turn it, join two stars, set off the bomb, call Botch or Fetch, move the clock, point at a post.
 import { clamp, TAU } from './kit/shape.js';
 import { rad, mod, STARS } from './sky.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch as this workshop made them: lacquer over wood, gilt fittings, silk at the joints. Botch is the armourer.
 // Fetch wears a suit of dog armour, laced like everybody else's; he has been told he looks fierce.
 import * as T from '../kit/three.min.js';

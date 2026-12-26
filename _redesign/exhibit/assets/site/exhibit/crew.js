@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two as pieces of the collection: Botch the robot in old enamel, Fetch the dog who carries letters on his head. Feet at y = 0, looking along +z
 import { Mason, M } from './mason.js';
 import { lin } from './halls.js';

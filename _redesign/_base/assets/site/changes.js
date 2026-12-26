@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How one app's words give way to the next. Each move says what leaving and arriving look like; `d` is 1 going on and -1 going back.
 // A design names one with `apps:` in its look.yml, or passes a function of its own to apps.words (see apps.js).
 //

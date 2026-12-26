@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio’s two, their workshop, and the gold leaf that sticks to a finger.
 import { state } from './state.js';
 import { mix, clamp, smooth } from './pen.js';

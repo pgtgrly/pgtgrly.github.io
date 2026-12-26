@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ground they stand on, and what grows round them, hangs off them and flies over them.
 import { TAU } from './kit/shape.js';
 import { LINE, GREY, GOLD, GREEN } from './pen.js';

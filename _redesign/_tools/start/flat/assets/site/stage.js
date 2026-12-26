@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Runs a flat world: one canvas behind the page, a clock, and where the visitor is. scene.js says what is drawn.
 //
 //   stage({ size(s), tick(s, dt), draw(s), tap(s, x, y) })

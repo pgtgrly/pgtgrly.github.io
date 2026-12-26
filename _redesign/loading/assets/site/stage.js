@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bar and who lives in it, built for one line or two, and what earlier visits left.
 import { state } from './state.js';
 import { plan, storeys, smooth, SPAN } from './tube.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the page is made. First every point of it gets a pigment, or gold, and a slope; then one light goes over the whole sheet.
 // The projection is the ordinary one turned round: the lines of sight meet beyond the scene and under it, not in your eye.
 // A thing at distance d from that far point is drawn f / d big, so what is far from you is near to it, and large. Straight lines stay straight.

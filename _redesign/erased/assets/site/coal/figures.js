@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bodies as bones: from, to, how thick at each end, how dark, how softly it joins. y is up, the viewer is at minus z.
 const { sin, cos, PI, hypot, sqrt, max, min } = Math,
   TAU = PI * 2,

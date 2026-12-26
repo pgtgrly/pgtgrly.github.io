@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How dark everything on the page is, painted first, then shaded in with a pencil.
 import { clamp } from './kit/shape.js';
 import { RED, BLUE, GOLD, GREEN, ORANGE, SKY } from './pen.js';

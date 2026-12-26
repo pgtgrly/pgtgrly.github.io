@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Poster letters, built from upright bars. W and H are the box, s is how thick the uprights are, b the crossbars. y goes down.
 export function glyph(c, W, H, s, b = s * 0.82) {
   const p = new Path2D(),

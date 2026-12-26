@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the drops draw in the sand and what is cut in the turning stones. Each is picked by the words in a title, so a new post or talk brings its own.
 import { mix } from './kit/shape.js';
 

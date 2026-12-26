@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two finishes everything here has: lacquer, and gold leaf laid over it. Both need the functions of light.js before them.
 
 export const LACQUER = /* glsl */ `

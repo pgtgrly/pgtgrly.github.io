@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Draws fewer pixels when frames come slowly, more again when there is time.
 import { live } from './live.js';
 import { slowCard, look } from './stage.js';

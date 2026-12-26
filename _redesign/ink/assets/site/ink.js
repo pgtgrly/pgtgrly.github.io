@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sheets, one after another: how the scroll washes one into the next, when they are painted, and how much a slow machine is
 // spared. What is on them: landscapes.js, studio.js, pond.js. The words: writing.js. The water: water.js. The hand: hand.js.
 import { Water } from './water.js';

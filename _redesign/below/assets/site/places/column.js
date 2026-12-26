@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // On a tall picture boards and notes hang one under another, left and right in turn, and the eye sinks past them.
 // Nothing hangs where Botch and Fetch stand at first, and nothing to read is behind the button in the corner.
 

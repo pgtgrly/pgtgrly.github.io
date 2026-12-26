@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog: the strip runs down the side of the page and the roll is where you are reading. On a wide window a vine grows beside the words, with a flower for each post.
 import { open, clear } from './gpu.js';
 import { Stage, eye } from './stage.js';

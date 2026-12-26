@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two on the jetty, drawn on a small canvas from the same bones as the two in the sky. The light is behind them: dark, with a bright edge.
 import { BUILD, point, stand } from './bones.js';
 

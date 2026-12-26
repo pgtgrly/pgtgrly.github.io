@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Sound for the page: the button, the noises of the deck, and the pressed record, which is only ever heard as fast as it is turned.
 import { Sound } from './sound/sound.js';
 import { effects, plan } from './tune.js';

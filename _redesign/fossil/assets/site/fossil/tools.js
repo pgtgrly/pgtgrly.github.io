@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the diggers left lying about, and the younger finds: letter tiles, a penguin and the studio's bomb.
 import * as T from '../kit/three.min.js';
 import { paint, at, join, ball, can, box, ring, pipe, blob, geo } from '../kit/geo.js';

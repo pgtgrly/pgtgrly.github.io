@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The workshop: plates with polished edges, turned pieces, gears with the right number of teeth. Millimetres; +z is the side with the dial.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, mix } from './kit/shape.js';

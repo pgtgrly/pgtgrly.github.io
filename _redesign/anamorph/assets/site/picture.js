@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The hall in numbers: how big it is, where you stand for each picture, where the sun is, and how the studio's picture is laid out. (What the things are to add up to is drawn in _src/pictures.js.)
 // metres. The sun comes through the west wall (x0): one great window and a tall one on either side of it
 export const HALL = {

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where we stand at each stop, and how we fly from one to the next.
 import { state, L } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A garden of sand, seen from above. Scrolling walks down it, a wide rake goes ahead of you, and the year turns: with the garden, and with every line you rake yourself.
 import * as T from './kit/three.min.js';
 import { TAU, clamp, mix, smooth, rng } from './kit/shape.js';

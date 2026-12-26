@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The glass itself, one picture for the whole page: mist that takes its light from the street, what a finger has cleared, and drops that show the street upside down.
 import { HEAD, NOISE } from './street.js';
 import { FRAME, FRAME_WOOD, FRAME_SASH } from './frame.js';

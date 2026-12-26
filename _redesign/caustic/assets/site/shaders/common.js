@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every shader here starts with: a rectangle, noise, the way the eye looks and the way the lamplight falls, and the room that glass mirrors.
 export const VERT = `#version 300 es
 in vec2 p;

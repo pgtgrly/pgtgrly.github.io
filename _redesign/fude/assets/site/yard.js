@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's yard. A cracked bomb hangs in front of its orange drum like a bell that nobody should ring; letters hang on a line to dry; a big sheet stands ready for a painting.
 // Light the fuse and the bang throws ink over the whole picture. When the ink has run off, everything it hit has been painted.
 import {

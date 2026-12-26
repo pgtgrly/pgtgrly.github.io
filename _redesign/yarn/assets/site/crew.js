@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's two, crocheted: Botch the robot and Fetch the dog. They face +z and stand on y = 0, like everything in toys.js
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';

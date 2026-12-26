@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the animals move and what their skins do. Each one is folded out of a flat sheet by the graphics card, many times a second.
 import { HEAD, LIT } from './deep.js';
 import { sheets } from './flesh.js';

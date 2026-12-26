@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small sad tune for a felt piano and a viola, four in a bar. On every floor further down one more instrument joins them, and the echo gets longer.
 // Each bell that has been rung goes on ringing its own note, somewhere in the tune.
 import { song } from './sound/score.js';

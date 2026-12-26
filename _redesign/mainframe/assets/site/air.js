@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every shader here shares: the lens, the colours, the smoke in the studio, the writing, and how a cut edge of acrylic carries light.
 import { SHELF } from './name.js';
 import { COLUMN, SHAPE } from './engrave.js';

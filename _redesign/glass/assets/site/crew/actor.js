@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One of the two, with a list of things to do. A step is { to: [x, y, size] } or { do: pose, for: seconds, face, then: something }.
 import { clamp, mix, smooth } from '../kit/shape.js';
 

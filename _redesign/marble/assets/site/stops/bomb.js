@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stop 2: the bomb. It hangs in the loop like the studio's sign, drops on the rails, holds everybody up, and goes off. Then another one arrives.
 import * as T from '../kit/three.min.js';
 import { clamp, smooth, TAU } from '../kit/shape.js';

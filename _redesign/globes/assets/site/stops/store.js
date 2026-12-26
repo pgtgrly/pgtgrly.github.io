@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The store room: shelves of globes on both sides of a long passage. Only the globes that light up tell you how far it goes.
 import * as T from '../kit/three.min.js';
 import { at, box, join, mesh } from '../kit/geo.js';

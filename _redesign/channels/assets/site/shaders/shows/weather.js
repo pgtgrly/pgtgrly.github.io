@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Tomorrow's weather, with a great deal of cloud, in the places on the talks page.
 export const weather = `uniform vec4 uPlace[6];
 uniform sampler2D tN;

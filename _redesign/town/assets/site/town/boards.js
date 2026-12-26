@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The frames that his words hang in. Each is cut to fit its words.
 import { K, Heap, lampLit, place, V, ball, can, pipe, mix, T } from './make.js';
 import { stuff } from '../kit/look.js';

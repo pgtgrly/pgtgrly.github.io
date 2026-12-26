@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the watch says about a part when somebody picks it up.
 import { game } from '../words.js';
 export const SAY = {

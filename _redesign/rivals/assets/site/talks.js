@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Talks. Three doors, a fish on a seesaw, and an anvil on a rope. The lever is worked out properly, so nobody knows who will get it.
 import { Scene } from './scene.js';
 import { botch } from './crew.js';

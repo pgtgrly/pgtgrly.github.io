@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way of the ball from one stop to the next: points on the table, and what it touches there.
 // A point is [x, z] or [x, z, y]. `hit` makes a sharp corner: the ball has struck something. `flip` is a flipper that sends it off again.
 import { BALL, RAMP, bumpers, ramps, targets, wires } from './table.js';

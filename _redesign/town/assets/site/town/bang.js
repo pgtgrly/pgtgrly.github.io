@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's big sign is a bomb. It shakes, drops on the shelf, bowls the letters over, and goes off.
 import { V, TAU } from './make.js';
 import { smooth } from '../kit/shape.js';

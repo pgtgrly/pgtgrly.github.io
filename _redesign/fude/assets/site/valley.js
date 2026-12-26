@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything stands: one valley, laid out for a wide sheet or for a tall one.
 import { Strokes } from './brush.js';
 import { dice, mix } from './chance.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's stop: the counter in front of the steamers. A bun for every letter, a black sesame dumpling that ought not to be lit,
 // and a small pan in which the food falls into the picture of whichever app is being shown. Botch and Fetch are here for their supper.
 import * as T from '../kit/three.min.js';

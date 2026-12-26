@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The animals on this page: each is hired when the visitor comes near its wall, grown by a worker of its own, and put in the light.
 import * as T from './kit/three.min.js';
 import { studio, V3 } from './coat.js';

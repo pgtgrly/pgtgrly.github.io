@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The gate by the first letter: a brass lever that holds everybody up.
 import * as T from '../kit/three.min.js';
 import { at, ball, box, can, mesh } from '../kit/geo.js';

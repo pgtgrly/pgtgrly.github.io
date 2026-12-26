@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog and the posts: a strip of the same sheet along the top, with a few doodles that will not sit still.
 import { drawings, stamp } from './doodles/kinds.js';
 import { rng } from './kit/shape.js';

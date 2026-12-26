@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A pencil drawing about the size of your thumbnail that can stand anywhere on the desk. It is drawn anew a dozen times a second.
 // Straight on the page it is only pencil; anywhere else it is on its own bit of paper, torn out round the edge.
 import * as T from './kit/three.min.js';

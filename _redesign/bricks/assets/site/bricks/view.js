@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the camera stands at each stop, and the piece of table the words lie on.
 import { clamp, mix, smooth } from '../kit/shape.js';
 import { LAST, NAME, acts, calm, canvas, leaves, now, phone, pin, state, still, time } from './now.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture itself: a programme is drawn small, sent down the cable, and lands on the glass with a trace of the one before.
 import { smooth, mix } from './kit/shape.js';
 import { FULL } from './gl.js';

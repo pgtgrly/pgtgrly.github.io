@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Cows with nowhere to be.
 import { V, mix } from './make.js';
 import { beast } from '../kit/life.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One storm over one stone court. Scrolling is the storm's time and the walk across the floor; the hand can pour, turn, lift and shelter.
 import words, { tiles, before } from './words.js';
 import { apps } from './apps.js';

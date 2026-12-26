@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // All the grains of the page, kept on the graphics card: they fall, run, burn and grow here, and everybody who wants to do something
 // to them (the visitor's hand, the fuse, the wind of a bang, somebody walking past) asks for it here.
 import { BODIES, BODY_H, BODY_W, CHEM, HANDS, MODE } from './look/chem.js';

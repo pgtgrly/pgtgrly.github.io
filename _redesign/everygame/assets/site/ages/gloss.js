@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Around 2000. Everything is smooth and everything shines. Light is worked out at the corners and blended in between; the light on the floor was painted there
 // beforehand, in patches of a hand's width; a mirror is the whole room drawn a second time, upside down; and the sun is in the lens.
 import { STUFF } from '../figure.js';

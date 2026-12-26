@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Stones one after another: a list that grows, lines along a curve, and double spirals.
 // A place in the wave is counted in stones: the one at 12 goes when the wave gets to 12.
 import { PITCH } from '../topple.js';

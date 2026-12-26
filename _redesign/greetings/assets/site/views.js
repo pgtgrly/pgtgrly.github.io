@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ten pictures, in the order of the letters of the name: where each is seen from, and what the sun must get right there.
 // eye and at are [x, height above the ground (or the lake), z]; tall is the same picture for an upright card.
 import * as T from './kit/three.min.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything in the room, as distance functions and planed boxes. One unit is ten centimetres; the room is six metres by five.
 import { clamp, mix, smooth, smin, smax, ball, bone, noise, rng } from '../kit/shape.js';
 import { GLYPH } from '../kit/strokes.js';

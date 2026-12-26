@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big shapes that make it a deep place: the sides of the shaft, the roofs far below, lamps on a string.
 // They were piled up out of the same fallen things as everything else, but one only sees that at their edges.
 import { box, ring, through, trace } from '../curve.js';

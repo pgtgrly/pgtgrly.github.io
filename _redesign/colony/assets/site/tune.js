@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Thousands of small feet, no conductor. Each part is a few ticks long and minds its own business; the pattern belongs to nobody.
 import { song } from './sound/score.js';
 import { hz } from './sound/theory.js';

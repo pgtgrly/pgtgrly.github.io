@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How a row of dominoes goes over. A domino leans until its top corner touches the back of the next one, and from then on
 // the two of them move together: h sin(a - b) = p cos b - d, where a leans on b. From the angle of the foremost one that gives every other.
 // So the whole fall is one table: how far the wave is past a domino, against how many still stand between it and the end of the row.

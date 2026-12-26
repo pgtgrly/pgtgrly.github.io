@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The glasses. trace() follows a ray through real media (air, glass, water, spirits, ice), bending it at each skin.
 // The eye uses it (what you see in a glass) and so does the lamp (where its light comes down on the table).
 import { NOISE, ROOM, VIEW } from './common.js';

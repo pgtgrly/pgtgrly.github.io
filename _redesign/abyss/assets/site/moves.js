@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What they do: one step of time for the lamp, the animals and the letters.
 import { state } from './state.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the town asks to be heard. The tune and the noises themselves are in tune.js, and nothing sounds until somebody asks for it.
 import { clamp } from './make.js';
 import { Sound } from '../sound/sound.js';

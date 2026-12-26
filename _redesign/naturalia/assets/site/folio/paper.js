@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The paper and what lies on it: the leaf with its plate pressed in, the copper under it, the tissue guard, the brass of the lens.
 const GRAIN = `
 uniform sampler2D uGrain; uniform float uNarrow, uWide; // uWide: the page, in its points

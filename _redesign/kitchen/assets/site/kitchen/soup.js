@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's table: a bowl of letters, an egg that is also a bomb, a pot with its lid on, and a timer.
 import { gl, Program, Sheet, WHOLE, cover, square, clamp, smooth, rng, TAU } from './gl.js';
 import { NOISE, BAKE, QUAD_V, LINEN } from './stuff.js';
