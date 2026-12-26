@@ -2,7 +2,8 @@
 // The legs are solved on the graphics card for each animal: a tripod gait, feet that stay where they land, knees that bend to suit.
 import * as T from './kit/three.min.js';
 import { STRIDE, DUTY, SPECIES } from './species.js';
-import { buildInsect, growInsect, buildWings } from './body.js';
+import { growInsect, buildWings, LEVELS } from './body.js';
+import { levels, thrifty } from './lighter.js';
 
 /* ---------- posing, on the graphics card ---------- */
 const INSTANCE = `attribute vec4 iPS,iQ,iA,iB,iC,iD;
@@ -111,48 +112,37 @@ float ao=vMat.y*mix(.42,1.,vUnder);if(jaw)ao*=.45;reflectedLight.indirectDiffuse
 }
 
 /* ---------- the herd: say where each animal is, every frame, and it picks the right level of detail ---------- */
-const F = 24,
-  GHOST = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false });
+const F = 24;
 class Pool {
-  // one species at one level of detail
-  constructor(herd, name, level, cap, g = buildInsect(name, level)) {
+  // one species at one level of detail, with the plainer body its shadow is cast from
+  constructor(herd, name, level, cap, shapes) {
     this.cap = cap;
     this.n = 0;
     this.data = new Float32Array(cap * F);
     this.buf = new T.InstancedInterleavedBuffer(this.data, F, 1);
     this.buf.setUsage(T.DynamicDrawUsage);
-    const s = SPECIES[name];
+    const s = SPECIES[name],
+      g = levels(shapes, new T.InstancedBufferGeometry());
     this.bind(g);
-    const fine = level === 0,
-      M = level < 2 ? T.MeshPhysicalMaterial : T.MeshStandardMaterial,
+    const fine = level < 2,
+      M = level < 3 ? T.MeshPhysicalMaterial : T.MeshStandardMaterial,
       mat = dress(
         new M({
           roughness: s.shine,
           metalness: 0,
-          ...(level < 2 ? { clearcoat: 0.3, clearcoatRoughness: 0.32, specularIntensity: 0.8 } : {}),
+          ...(level < 3 ? { clearcoat: 0.3, clearcoatRoughness: 0.32, specularIntensity: 0.8 } : {}),
         }),
         s,
         fine,
       ),
-      mesh = (this.mesh = new T.Mesh(g, mat));
+      mesh = (this.mesh = thrifty(new T.Mesh(g, mat)));
     mesh.frustumCulled = false;
-    mesh.castShadow = level === 2;
-    mesh.receiveShadow = true;
-    if (level < 2) {
-      const sg = buildInsect(name, 2);
-      this.bind(sg);
-      const sh = (this.caster = new T.Mesh(sg, GHOST));
-      sh.customDepthMaterial = dress(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), s, false);
-      sh.castShadow = true;
-      sh.frustumCulled = false;
-      sh.visible = false;
-      herd.group.add(sh);
-    }
+    mesh.castShadow = mesh.receiveShadow = true;
     mesh.customDepthMaterial = dress(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), s, false);
     mesh.visible = false;
     herd.group.add(mesh);
     if (s.wing && name !== 'queen') {
-      const w = buildWings(name);
+      const w = buildWings(name, level);
       this.bind(w);
       const wm = new T.Mesh(w, wingMaterial(s));
       wm.frustumCulled = false;
@@ -171,10 +161,6 @@ class Pool {
     const g = this.mesh.geometry;
     g.instanceCount = this.n;
     this.mesh.visible = this.n > 0;
-    if (this.caster) {
-      this.caster.geometry.instanceCount = this.n;
-      this.caster.visible = this.n > 0;
-    }
     if (this.wings) {
       this.wings.geometry.instanceCount = this.n;
       this.wings.visible = this.n > 0;
@@ -194,6 +180,7 @@ function wingMaterial(s) {
     transparent: true,
     opacity: 0.34,
     side: T.DoubleSide,
+    forceSinglePass: true,
     depthWrite: false,
     iridescence: 1,
     iridescenceIOR: 1.5,
@@ -241,33 +228,42 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.04,.015),max(ve,spot*.9)*.9);dif
   return mat;
 }
 export class Herd {
-  constructor(scene, { near = 16, mid = 300, far = 3200 } = {}) {
+  // hero: how many animals at most are drawn at the finest level, and how many at the next
+  constructor(scene, { hero = 3, close = 11 } = {}) {
     this.group = new T.Group();
     scene.add(this.group);
-    this.caps = [near, mid, far];
+    this.budget = [hero, hero + close];
+    this.caps = [hero, hero + close, 300, 900, 3200];
+    this.shapes = new Map();
+    this.big = [];
     this.pools = new Map();
     this.cam = new T.Vector3();
     this.planes = [];
     this.k = 1;
     this.total = 0;
-    this.levels = [240, 46];
+    this.levels = [400, 180, 75, 30]; // how many pixels long an animal must be for each level
+    this.cut = [...this.levels];
   }
   // build a species ahead of time; call between frames
-  *ready(name, levels = [2, 1, 0]) {
-    for (const l of levels) {
+  *ready(name, from = LEVELS - 1, to = 0) {
+    for (let l = from; l >= to; l--) {
       const key = name + l;
       if (this.pools.has(key)) continue;
-      const g = yield* growInsect(name, l);
-      if (!this.pools.has(key)) this.pools.set(key, new Pool(this, name, l, this.caps[l], g));
+      this.shapes.set(key, yield* growInsect(name, l));
+      if (this.pools.has(key)) continue;
+      const set = [this.shapes.get(key)];
+      if (l < LEVELS - 1) set.push(this.shapes.get(name + (l < 2 ? 3 : 4)));
+      this.pools.set(key, new Pool(this, name, l, this.caps[l], set));
       yield;
     }
   }
   has(name) {
-    return this.pools.has(name + 2);
+    return this.pools.has(name + (LEVELS - 1));
   }
   begin(camera, height, dt) {
     time.value += dt;
     this.total = 0;
+    this.big.length = 0;
     for (const p of this.pools.values()) p.n = 0;
     camera.getWorldPosition(this.cam);
     const f = new T.Frustum().setFromProjectionMatrix(
@@ -285,9 +281,11 @@ export class Herd {
     for (const p of this.planes)
       if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -r * 2.2) return; // off screen
     const px = (size * this.k) / Math.max(0.2, Math.sqrt(dx * dx + dy * dy + dz * dz));
-    let l = px > this.levels[0] ? 0 : px > this.levels[1] ? 1 : 2,
+    let l = this.cut.findIndex((v) => px > v),
       p = null;
-    for (; l < 3; l++) {
+    if (l < 0) l = LEVELS - 1;
+    if (px > this.levels[1]) this.big.push(px);
+    for (; l < LEVELS; l++) {
       p = this.pools.get(name + l);
       if (p && p.n < p.cap) break;
       p = null;
@@ -324,6 +322,9 @@ export class Herd {
   }
   end() {
     for (const p of this.pools.values()) p.flush();
+    // the finest levels go to the animals that are largest in the picture, and there are only so many of them
+    this.big.sort((a, b) => b - a);
+    this.budget.forEach((n, i) => (this.cut[i] = Math.max(this.levels[i], this.big[n] || 0)));
   }
 }
 const EMPTY = {},

@@ -135,7 +135,7 @@ canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
 canvas.addEventListener('webglcontextrestored', () => location.reload()); // everything painted on the card is gone, so start again
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(30, 1, 0.06, 700),
-  herd = new Herd(scene, { near: phone ? 8 : 16 }),
+  herd = new Herd(scene, phone ? { hero: 2, close: 8 } : {}),
   bits = new Bits(scene),
   world = {};
 const gl = look.r.getContext(),
@@ -172,7 +172,7 @@ function* build() {
   yield* land.survey();
   yield* land.tiles();
   yield* land.dress(phone ? 0.55 : 1);
-  yield* herd.ready('atta', [2]);
+  yield* herd.ready('atta', 4, 3);
   const narrow = innerWidth < innerHeight * 0.9;
   if (!band || word)
     world.name = new Name(
@@ -181,15 +181,15 @@ function* build() {
     );
   yield;
   world.trail = new Trail(land, phone ? 80 : 120);
-  yield* herd.ready('atta', [1]);
+  yield* herd.ready('atta', 2, 2);
   yield 'open';
   if (band) {
     yield* herd.ready('major');
-    yield* herd.ready('atta', [0]);
+    yield* herd.ready('atta', 1);
     return;
   }
   yield* herd.ready('major');
-  yield* herd.ready('atta', [0]);
+  yield* herd.ready('atta', 1);
   yield* nest.dig();
   yield* herd.ready('queen');
   world.traffic = new Traffic(nest, phone ? 80 : 170);
@@ -527,7 +527,7 @@ function tick(dt, blind) {
     if (g) finger = { x: g.x, z: g.z, r: u < 0.5 ? 7.5 : 2.6 };
   }
   herd.begin(cam, look.H, dt);
-  bits.begin();
+  bits.begin(herd);
   const t = look.time;
   if (u < 1.75 && world.trail) {
     if (world.name) {

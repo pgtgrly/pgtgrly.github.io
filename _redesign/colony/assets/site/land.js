@@ -1,5 +1,6 @@
 // The meadow at ant height. One unit is one worker, about eight millimetres.
 import * as T from './kit/three.min.js';
+import { levels, thrifty } from './lighter.js';
 import { clamp, mix, smooth, rng, noise, fbm, TAU } from './shape.js';
 import { earth, leafy, dirt } from './look.js';
 
@@ -191,7 +192,7 @@ if(uTrailOn>.001){vec2 t=(vW.xz-vec2(${PLACE.forage[0]}.,${PLACE.forage[1]}.))/5
   }
 
   /* loose things on the ground, sorted into square cells so that whole cells can be skipped */
-  scatter(geo, mat, list, { shadow = true, cell = 40, low = null, from = 40 } = {}) {
+  scatter(geo, mat, list, { shadow = true, cell = 40, from = null } = {}) {
     const bins = new Map();
     for (const o of list) {
       const k = Math.floor(o.x / cell) + '_' + Math.floor(o.z / cell);
@@ -215,16 +216,23 @@ if(uTrailOn>.001){vec2 t=(vW.xz-vec2(${PLACE.forage[0]}.,${PLACE.forage[1]}.))/5
       m.computeBoundingSphere();
       this.group.add(m);
       out.push(m);
-      if (low)
-        this.lod.push({ m, geo, low, from, c: m.boundingSphere.center.clone(), r: m.boundingSphere.radius });
+      if (from)
+        this.lod.push({
+          m: thrifty(m),
+          from,
+          c: m.boundingSphere.center.clone(),
+          r: m.boundingSphere.radius,
+        });
     }
     return out;
   }
   // patches far from the camera use simpler stones, clods and grass; k is how many pixels one ant's length covers at a distance of 1
   detail(cam, k) {
-    for (const l of this.lod) {
-      const g = k / Math.max(1, l.c.distanceTo(cam) - l.r) > l.from ? l.geo : l.low;
-      if (l.m.geometry !== g) l.m.geometry = g;
+    for (const { m, from, c, r } of this.lod) {
+      const px = k / Math.max(1, c.distanceTo(cam) - r),
+        n = from.findIndex((v) => px > v);
+      m.level = n < 0 ? from.length : n;
+      m.shade = Math.min(m.level + 1, from.length);
     }
   }
   *dress(quality = 1) {
@@ -248,10 +256,10 @@ if(uTrailOn>.001){vec2 t=(vW.xz-vec2(${PLACE.forage[0]}.,${PLACE.forage[1]}.))/5
         return [f[0] + (R() - 0.5) * 2 * f[2] * 1.25, f[1] + (R() - 0.5) * 2 * f[3]];
       };
     // stones
-    const stone = [1, 2, 3].map((s) => rock(s, 3)),
-      stoneLow = [1, 2, 3].map((s) => rock(s, 2)),
-      clod = [4, 5].map((s) => rock(s, 2, 0.32)),
-      clodLow = [4, 5].map((s) => rock(s, 0, 0.32)),
+    const stone = [1, 2, 3].map((s) => levels([3, 2, 1].map((n) => rock(s, n)))),
+      clod = [4, 5].map((s) => levels([2, 1, 0].map((n) => rock(s, n, 0.32)))),
+      crumb = levels([1, 0].map((n) => rock(5, n, 0.32))),
+      crumbs = [],
       stoneMat = pebbleMaterial(),
       clodMat = earth(this.look, {
         kind: 'tri',
@@ -263,7 +271,7 @@ if(uTrailOn>.001){vec2 t=(vW.xz-vec2(${PLACE.forage[0]}.,${PLACE.forage[1]}.))/5
     const inName = (x, z) => Math.abs(x) < 29 && Math.abs(z - 33) < 13,
       holeNear = (x, z) => HOLES.some(([a, b, r]) => Math.hypot(x - a, z - b) < r * 1.9),
       onTrail = (x, z) => ROAD.off(x, z) < 1.7;
-    for (const [n, g] of stone.entries()) {
+    for (const g of stone) {
       const l = [];
       for (let i = 0; i < 330 * quality; i++) {
         const [x, z] = i % 3 ? close() : spot(),
@@ -289,10 +297,10 @@ if(uTrailOn>.001){vec2 t=(vW.xz-vec2(${PLACE.forage[0]}.,${PLACE.forage[1]}.))/5
           c: tone(c, 0.7 + R() * 0.5),
         });
       }
-      this.scatter(g, stoneMat, l, { low: stoneLow[n] });
+      this.scatter(g, stoneMat, l, { from: [40, 14] });
       yield;
     }
-    for (const [n, g] of clod.entries()) {
+    for (const g of clod) {
       const l = [];
       for (let i = 0; i < 1500 * quality; i++) {
         const [x, z] = close(),
@@ -325,9 +333,16 @@ if(uTrailOn>.001){vec2 t=(vW.xz-vec2(${PLACE.forage[0]}.,${PLACE.forage[1]}.))/5
             c: tone([1.25, 0.98, 0.74], 0.8 + R() * 0.45),
           });
         }
-      this.scatter(g, clodMat, l, { cell: 24, low: clodLow[n], from: 34 });
+      crumbs.push(...l.filter((o) => o.s < 0.2));
+      this.scatter(
+        g,
+        clodMat,
+        l.filter((o) => o.s >= 0.2),
+        { cell: 24, from: [90, 34] },
+      );
       yield;
     }
+    this.scatter(crumb, clodMat, crumbs, { cell: 24, from: [100] });
     // sand
     {
       const g = rock(9, 0, 0.2),
@@ -352,10 +367,9 @@ if(uTrailOn>.001){vec2 t=(vW.xz-vec2(${PLACE.forage[0]}.,${PLACE.forage[1]}.))/5
       yield;
     }
     // grass
-    const blades = [blade(1, 0.2), blade(2, 0.5), blade(3, 0.9)],
-      bladesLow = [blade(1, 0.2, 4), blade(2, 0.5, 5), blade(3, 0.9, 6)],
+    const blades = [0.2, 0.5, 0.9].map((bend, i) => levels([12, 4 + i].map((n) => blade(i + 1, bend, n)))),
       grass = leafy({ color: '#ffffff', rough: 0.42, sway: 0.9, back: 1.35, key: 'grass' });
-    for (const [n, g] of blades.entries()) {
+    for (const g of blades) {
       const l = [];
       for (let i = 0; i < 1700 * quality; i++) {
         let [x, z] = spot();
@@ -376,10 +390,7 @@ if(uTrailOn>.001){vec2 t=(vW.xz-vec2(${PLACE.forage[0]}.,${PLACE.forage[1]}.))/5
           c: dry ? [0.62, 0.5, 0.24] : [mix(0.13, 0.27, t), mix(0.3, 0.42, t), mix(0.03, 0.07, t)],
         });
       }
-      for (const m of this.scatter(g, grass, l, { cell: 45, low: bladesLow[n], from: 34 })) {
-        m.geometry = g;
-        m.boundingSphere.radius += 3;
-      }
+      for (const m of this.scatter(g, grass, l, { cell: 45, from: [34] })) m.boundingSphere.radius += 3;
       yield;
     }
     // clover, dry leaves, twigs
@@ -717,9 +728,8 @@ function twig() {
   return new T.TubeGeometry(c, 24, 0.028, 8);
 }
 // a bite of leaf: straight where the last cut was, round where this one went
-export function biteGeo(seed = 1) {
+export function biteGeo(seed = 1, n = 14) {
   const R = rng(seed),
-    n = 14,
     P = [],
     U = [],
     I = [],

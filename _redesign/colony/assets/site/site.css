@@ -105,14 +105,11 @@ html {
 }
 .hint {
   position: absolute;
-  left: 50%;
+  left: var(--gutter);
+  right: var(--gutter);
   top: calc(100svh - 5.2rem);
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 2 * var(--gutter));
   padding: 0.6rem 1rem;
   background: #fff;
-  text-align: center;
 }
 .coarse {
   display: none;
@@ -404,6 +401,8 @@ html:not(.js) .ant {
 
 /* the notes: see .aside in base.css */
 .hint {
+  --aside-side: auto;
+  --aside-w: 20rem;
   --aside-gap: 0;
   --aside-pad-x: 1rem;
   --aside-pad-y: 0.6rem;

@@ -16,6 +16,7 @@ import {
   TAU,
 } from './shape.js';
 import { stand } from './insects.js';
+import { levels, pieces, thrifty } from './lighter.js';
 import { earth } from './look.js';
 import { rock } from './land.js';
 import { Ant } from './ants.js';
@@ -111,17 +112,24 @@ export class Nest {
       key: 'nest',
       extra: `float band=vW.y+3.*wn(vec3(vW.x*.06,1.,3.));vec3 clay=mix(vec3(1.35,1.14,.95),vec3(1.72,1.16,.76),smoothstep(-8.,-34.,band));clay=mix(clay,vec3(1.5,1.2,.93),smoothstep(-44.,-66.,band));diffuseColor.rgb*=clay;float inside=smoothstep(.6,-3.5,vW.z);extraO*=mix(1.,.5,inside);diffuseColor.rgb*=mix(.92,1.,inside);`,
     });
-    this.mesh = new T.Mesh(geo, mat);
-    this.mesh.castShadow = this.mesh.receiveShadow = true;
-    this.group.add(this.mesh);
+    // in squares, so that only the rooms near the camera are drawn
+    pieces(geo, 14, (g) => {
+      const m = new T.Mesh(g, mat);
+      m.castShadow = m.receiveShadow = true;
+      this.group.add(m);
+    });
     yield;
     // stones caught in the cut face, and roots coming down through the rooms
     const R = rng(8),
       M = new T.Matrix4(),
       q = new T.Quaternion(),
       E = new T.Euler(),
-      st = new T.InstancedMesh(rock(12, 3), new T.MeshStandardMaterial({ roughness: 0.75 }), 150),
+      stone = new T.MeshStandardMaterial({ roughness: 0.75 }),
+      shape = levels([3, 2, 1].map((n) => rock(12, n))),
+      // the few large ones are the finest, and the upper and the lower half are drawn apart
+      lots = [0, 0, 1, 1].map((level) => thrifty(new T.InstancedMesh(shape, stone, 150), level)),
       C = new T.Color();
+    for (const st of lots) st.count = 0;
     let c = 0;
     for (let t = 0; t < 900 && c < 150; t++) {
       const x = mix(-40, 58, R()),
@@ -133,14 +141,18 @@ export class Nest {
         q.setFromEuler(E.set(R() * 6, R() * 6, R() * 6)),
         new T.Vector3(s, s * 0.8, s * 0.75),
       );
-      st.setMatrixAt(c, M);
-      const k = 0.5 + R() * 0.6;
-      st.setColorAt(c++, C.setRGB(0.42 * k, 0.34 * k, 0.27 * k));
+      const k = 0.5 + R() * 0.6,
+        st = lots[(s > 0.7 ? 0 : 2) + (y > -42 ? 0 : 1)];
+      st.setMatrixAt(st.count, M);
+      st.setColorAt(st.count++, C.setRGB(0.42 * k, 0.34 * k, 0.27 * k));
+      c++;
     }
-    st.count = c;
-    st.castShadow = st.receiveShadow = true;
-    st.frustumCulled = false;
-    this.group.add(st);
+    for (const st of lots) {
+      if (!st.count) continue;
+      st.castShadow = st.receiveShadow = true;
+      st.computeBoundingSphere();
+      this.group.add(st);
+    }
     yield;
     const root = new T.MeshStandardMaterial({ color: '#a88560', roughness: 0.75 });
     for (let i = 0; i < 44; i++) {
@@ -253,6 +265,7 @@ export class Lots {
   // many of one shape, placed by hand each frame or once
   constructor(parent, geo, mat, cap, shadow = true) {
     const m = (this.m = new T.InstancedMesh(geo, mat, cap));
+    if (geo.spans) thrifty(m);
     m.count = 0;
     m.castShadow = shadow;
     m.receiveShadow = true;
@@ -286,6 +299,12 @@ export class Lots {
     this.m.visible = this.m.count > 0;
     this.m.instanceMatrix.needsUpdate = true;
     if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
+  }
+  // for what never moves again: left out when it's off screen
+  settle() {
+    this.end();
+    this.m.computeBoundingSphere();
+    this.m.frustumCulled = true;
   }
 }
 const COL = new T.Color();
@@ -775,15 +794,24 @@ export class Garden {
     this.s = sampler({ g, nx, ny, nz, min: lo, cell });
     const m = stitch(g, nx, ny, nz, lo, cell, this.s.at, 0.15);
     yield;
+    // the shadow comes from one half as fine
+    const half = new Float32Array((g.length / 8) | 0);
+    n = 0;
+    for (let k = 0; k < nz; k += 2)
+      for (let j = 0; j < ny; j += 2) for (let i = 0; i < nx; i += 2) half[n++] = g[i + nx * (j + ny * k)];
+    const plain = stitch(half, nx / 2, ny / 2, nz / 2, lo, cell * 2, this.s.at, 0.15);
+    yield;
     const G = (this.g = new T.Group());
     G.position.set(x + 0.4, floor - 0.25, z - 0.2);
     nest.group.add(G);
-    const mesh = new T.Mesh(fungusGeo(m, this.s.at, 0.9), fungusMaterial());
+    const mesh = thrifty(
+      new T.Mesh(levels([m, plain].map((v) => fungusGeo(v, this.s.at, 0.9))), fungusMaterial()),
+    );
     mesh.castShadow = mesh.receiveShadow = true;
     G.add(mesh);
     yield;
     const R = rng(17),
-      pearls = new Lots(G, new T.IcosahedronGeometry(1, 2), milk('#ffffff', 0.3), 2600, false),
+      pearls = new Lots(G, new T.IcosahedronGeometry(1, 1), milk('#ffffff', 0.3), 2600, false),
       V3 = m.pos.length / 3;
     for (let i = 0; i < 9000 && pearls.m.count < 2600; i++) {
       const v = ((R() * V3) | 0) * 3,
@@ -804,7 +832,7 @@ export class Garden {
         s,
       );
     }
-    pearls.end();
+    pearls.settle();
     yield;
     this.tops = [];
     for (let i = 0; i < 4000 && this.tops.length < 90; i++) {
@@ -936,7 +964,7 @@ export class Larder {
       a.o.gaster = -0.75;
       this.pots.push({ a, r: 0.72 + 0.42 * R(), w: 0, v: 0, f: R() });
     }
-    const geo = new T.SphereGeometry(1, 40, 28);
+    const geo = levels([new T.SphereGeometry(1, 40, 28), new T.SphereGeometry(1, 16, 10)]);
     this.wob = new T.InstancedBufferAttribute(new Float32Array(40), 1);
     geo.setAttribute('iWob', this.wob);
     this.mat = new T.ShaderMaterial({

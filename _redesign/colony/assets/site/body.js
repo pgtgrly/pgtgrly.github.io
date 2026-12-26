@@ -46,11 +46,61 @@ class Builder {
     for (const i of r.idx) this.i.push(b + i);
     return r;
   }
+  // what is left of a body part that is only a few pixels long: a plain ball in its average colour,
+  // which casts the same shadow as the part does from above, from the side and from the front
+  ball({ pos, idx }, part, col) {
+    const area = [0, 0, 0],
+      mid = [0, 0, 0],
+      tint = [0, 0, 0, 0],
+      at = (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+    let all = 0;
+    for (let i = 0; i < idx.length; i += 3) {
+      const [a, b, c] = [at(idx[i]), at(idx[i + 1]), at(idx[i + 2])],
+        n = cross(
+          b.map((v, k) => v - a[k]),
+          c.map((v, k) => v - a[k]),
+        ),
+        w = Math.hypot(...n);
+      all += w;
+      col(...a).forEach((v, k) => (tint[k] += v * w));
+      for (let k = 0; k < 3; k++) {
+        area[k] += m(n[k]) / 4;
+        mid[k] += ((a[k] + b[k] + c[k]) / 3) * w;
+      }
+    }
+    const r = [0, 1, 2].map((k) =>
+        Math.sqrt((area[(k + 1) % 3] * area[(k + 2) % 3]) / (area[k] * Math.PI * 0.68)),
+      ), // so few sides cover less than a round ball would
+      g = new T.SphereGeometry(1, 6, 3),
+      P = g.attributes.position,
+      first = this.p.length / 3;
+    for (let i = 0; i < P.count; i++) {
+      const n = [P.getX(i), P.getY(i), P.getZ(i)],
+        p = n.map((v, k) => mid[k] / all + r[k] * v);
+      this.vert(
+        p,
+        norm(n.map((v, k) => v / r[k])),
+        tint.map((v) => v / all),
+        part,
+        0,
+        0.8,
+      );
+    }
+    for (const i of g.index.array) this.i.push(first + i);
+  }
   // a tube along one leg segment, stored as (across, across, along) so the vertex shader can aim it
   tube(part, shape, sides, rings, col, cap = 0.05) {
     const b = this.p.length / 3,
       round = (t) => (rings < 5 ? 1 : Math.sqrt(1 - Math.pow(1 - clamp(Math.min(t, 1 - t) / cap), 2))),
       radius = (t) => shape(t) * round(t);
+    if (this.speck) {
+      // a bare stick, as thick and as bright as the whole joint is on average (its ends are thin and dark)
+      const mean = (f) => (f(0) + 2 * f(0.5) + f(1)) / 4,
+        thick = 1.09 * mean(shape), // three sides cover a little less than four
+        tint = [0, 1, 2, 3].map((i) => mean((t) => col(t)[i]));
+      shape = () => thick;
+      col = () => tint;
+    }
     for (let r = 0; r <= rings; r++) {
       const u = r / rings,
         t = rings < 5 ? u : mix(u, 0.5 - 0.5 * Math.cos(u * Math.PI), 0.85),
@@ -97,18 +147,18 @@ class Builder {
       );
     }
   }
-  bristle(o, d, len, col, part, w = 0.001) {
+  bristle(o, d, len, col, part, w = 0.001, bends = this.bends) {
     const up = m(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0],
       a = norm(cross(up, d)),
       b = cross(d, a),
       B = this.p.length / 3,
       g = [0, -0.35, -0.5];
-    for (let r = 0; r < 3; r++)
+    for (let r = 0; r <= bends; r++)
       for (let s = 0; s < 3; s++) {
         const q = (s / 3) * TAU,
           cx = Math.cos(q),
           cy = Math.sin(q),
-          t = r * 0.36,
+          t = r * 0.5,
           W = w * (1 - t * 0.55),
           n = [a[0] * cx + b[0] * cy, a[1] * cx + b[1] * cy, a[2] * cx + b[2] * cy];
         this.vert(
@@ -128,8 +178,8 @@ class Builder {
     );
     for (let s = 0; s < 3; s++) {
       const u = (s + 1) % 3;
-      for (const o of [B, B + 3]) this.i.push(o + s, o + u, o + 3 + s, o + u, o + 3 + u, o + 3 + s);
-      this.i.push(B + 6 + s, B + 6 + u, tip);
+      if (bends) this.i.push(B + s, B + u, B + 3 + s, B + u, B + 3 + u, B + 3 + s);
+      this.i.push(B + bends * 3 + s, B + bends * 3 + u, tip);
     }
   }
   geometry() {
@@ -187,18 +237,15 @@ const bounds = (f, [lo, hi]) => {
       }
   return [a, b];
 };
+// how finely an animal is made: filling the picture, close, near, far, and a speck. "bends" is for the hairs
 const LEVEL = [
-  // close up, near, far
-  { cell: 0.0062, legs: [12, 14], ant: [10, 26], eye: [18, 12], hair: 1, tooth: 1 },
-  { cell: 0.018, legs: [6, 6], ant: [5, 8], eye: [8, 6], hair: 0.06, tooth: 1 },
+  { cell: 0.0088, legs: [10, 12], ant: [8, 24], eye: [16, 10], hair: 1, bends: 1, tooth: 1 },
+  { cell: 0.0145, legs: [7, 8], ant: [6, 12], eye: [11, 7], hair: 0.55, bends: 0, tooth: 1 },
+  { cell: 0.031, legs: [5, 4], ant: [4, 6], eye: [7, 5], hair: 0.07, bends: 0, tooth: 0 },
   { cell: 0.034, legs: [4, 2], ant: [3, 3], eye: [5, 3], hair: 0, tooth: 0 },
+  { cell: 0.034, legs: [3, 1], ant: [3, 1], hair: 0 },
 ];
-export const buildInsect = (name, level) => {
-  const g = growInsect(name, level);
-  let r;
-  while (!(r = g.next()).done);
-  return r.value;
-};
+export const LEVELS = LEVEL.length;
 export function* growInsect(name, level) {
   // in steps, so that a page can keep moving while animals are being made
   const s = SPECIES[name],
@@ -207,26 +254,23 @@ export function* growInsect(name, level) {
     R = rng(name.length * 77 + 5),
     hc = C(s.hair.col),
     H = Math.round(s.hair.n * L.hair);
+  B.bends = L.bends;
+  B.speck = level === LEVELS - 1;
   const part = (f, id, key, share) => {
     if (!f) return;
-    const g = (x, y, z) => f(x, y, z),
-      [a, b] = bounds(g, BOX[key]),
+    const [a, b] = bounds(f, BOX[key]),
       cell =
-        level === 2
+        level > 2
           ? Math.min(L.cell, Math.max(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 7)
           : L.cell * (Math.max(b[0] - a[0], b[2] - a[2]) > 0.5 ? 1.5 : 1),
-      r = B.solid(
-        g,
-        a.map((v) => v - cell),
-        b.map((v) => v + cell),
-        cell,
-        id,
-        (x, y, z) => {
-          const c = s.col(key, x, y, z),
-            v = 1 + 0.22 * noise(x * 26, y * 26, z * 26);
-          return [c[0] * v, c[1] * v, c[2] * v, c[3]];
-        },
-      );
+      tint = (x, y, z) => {
+        const c = s.col(key, x, y, z),
+          v = 1 + 0.22 * noise(x * 26, y * 26, z * 26);
+        return [c[0] * v, c[1] * v, c[2] * v, c[3]];
+      },
+      grid = [f, a.map((v) => v - cell), b.map((v) => v + cell), cell];
+    if (B.speck) return B.ball(nets(...grid), id, tint);
+    const r = B.solid(...grid, id, tint);
     if (H) B.hairs(Math.round(H * share), s.hair.len, hc, R, r, id);
   };
   part(s.meso, PART.meso, 'meso', 0.3);
@@ -236,7 +280,7 @@ export function* growInsect(name, level) {
   yield;
   part(s.head, PART.head, 'head', 0.24);
   yield;
-  for (const [ex, ey, ez, er, a = 0.62, b = 1, c = 1.15] of s.eyes)
+  for (const [ex, ey, ez, er, a = 0.62, b = 1, c = 1.15] of L.eye ? s.eyes : [])
     for (const side of [1, -1]) {
       const g = new T.SphereGeometry(1, L.eye[0], L.eye[1]),
         P = g.attributes.position,
@@ -253,7 +297,7 @@ export function* growInsect(name, level) {
       }
       for (const i of g.index.array) B.i.push(b0 + i);
     }
-  if (s.jaws) for (const side of [1, -1]) jaw(B, s, side, L, (x, y, z) => s.col('jaw', x, y, z));
+  if (s.jaws && L.eye) for (const side of [1, -1]) jaw(B, s, side, L, (x, y, z) => s.col('jaw', x, y, z));
   const ac = s.col('ant', 0, 0, 0),
     lc = s.col('leg', 0, 0, 0),
     dark = (c) => [c[0] * 0.55, c[1] * 0.5, c[2] * 0.5, c[3] * 0.7];
@@ -263,7 +307,7 @@ export function* growInsect(name, level) {
       PART.scapeL + side,
       (t) => w * (0.72 + 0.5 * t * t) * (t > 0.985 ? 0.5 : 1),
       L.ant[0],
-      Math.max(2, L.ant[1] >> 2),
+      Math.max(Math.min(2, L.ant[1]), L.ant[1] >> 2),
       (t) => (t < 0.06 ? dark(ac) : ac),
     );
     const beads = 10;
@@ -272,10 +316,10 @@ export function* growInsect(name, level) {
       (t) =>
         w *
         (0.62 + 0.62 * smooth(0.3, 0.95, t)) *
-        (level < 2 ? 0.8 + 0.2 * m(Math.sin(t * beads * Math.PI)) : 1) *
+        (level < 3 ? 0.8 + 0.2 * m(Math.sin(t * beads * Math.PI)) : 1) *
         (t > 0.97 ? 0.55 : 1),
       L.ant[0],
-      level ? L.ant[1] : 60,
+      level ? L.ant[1] : 44,
       () => ac,
     );
     if (!level)
@@ -299,13 +343,15 @@ export function* growInsect(name, level) {
   for (let leg = 0; leg < 6; leg++) {
     const id = 20 + leg * 4,
       k = leg > 3 ? 1.12 : 1;
-    B.tube(
-      id,
-      (t) => r1 * 1.15 * (1.05 - 0.35 * t),
-      sides,
-      2,
-      () => lc,
-    );
+    // the short first joint hides under the body: a speck of an animal does without it
+    if (level < 4)
+      B.tube(
+        id,
+        (t) => r1 * 1.15 * (1.05 - 0.35 * t),
+        sides,
+        Math.min(2, rings),
+        () => lc,
+      );
     B.tube(
       id + 1,
       (t) =>
@@ -333,11 +379,11 @@ export function* growInsect(name, level) {
       id + 3,
       (t) => r3 * (t < 0.42 ? 1.1 : 0.82 + 0.3 * m(Math.sin((t - 0.42) * 13.5))) * (t > 0.97 ? 0.6 : 1),
       Math.max(3, sides - 3),
-      level === 2 ? 1 : level ? 5 : 16,
+      [14, 7, 3, 1, 1][level],
       () => lc,
     );
     if (H)
-      for (let h = 0; h < (level ? 6 : 70); h++) {
+      for (let h = 0; h < [70, 40, 6][level]; h++) {
         const seg = 1 + ((R() * 2.4) | 0),
           t = R() * 0.95,
           a = R() * TAU,
@@ -416,7 +462,7 @@ function jaw(B, s, side, L, col) {
     quad(o + 1, o + 4, o + row + 4, o + row + 1, side < 0);
   }
 }
-export function buildWings(name) {
+export function buildWings(name, level = 0) {
   // four panes with veins; "aKind" says which wing
   const w = SPECIES[name].wing;
   if (!w) return null;
@@ -431,8 +477,13 @@ export function buildWings(name) {
     [2, w.hind, w.hind * 0.32, -0.06],
     [3, w.hind, w.hind * 0.32, -0.06],
   ]) {
-    const nx = 22,
-      nz = 7,
+    const [nx, nz] = [
+        [22, 7],
+        [16, 4],
+        [12, 3],
+        [8, 2],
+        [5, 1],
+      ][level],
       b = P.length / 3;
     for (let i = 0; i <= nx; i++)
       for (let k = 0; k <= nz; k++) {

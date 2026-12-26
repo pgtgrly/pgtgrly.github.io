@@ -5,6 +5,7 @@ import { CYCLE } from './species.js';
 import { stand } from './insects.js';
 import { leafy } from './look.js';
 import { biteGeo, ROAD } from './land.js';
+import { levels, thrifty } from './lighter.js';
 
 const Q = [0, 0, 0, 1],
   V = (x = 0, y = 0, z = 0) => ({ x, y, z });
@@ -127,8 +128,10 @@ export class Near {
 export class Bits {
   constructor(scene, cap = 700) {
     const mat = leafy({ color: '#ffffff', rough: 0.42, veins: 0.8, back: 1.5, gloss: 0.25, key: 'bit' });
-    this.sets = [1, 2, 3].map((s) => {
-      const m = new T.InstancedMesh(biteGeo(s), mat, cap);
+    // three shapes, each as a fine one for close by and a plain one for the rest and for shadows
+    const fine = [1, 2, 3].map((s) => levels([14, 5].map((n) => biteGeo(s, n))));
+    this.sets = [0, 0, 0, 1, 1, 1].map((level, i) => {
+      const m = thrifty(new T.InstancedMesh(fine[i % 3], mat, cap), level);
       m.castShadow = m.receiveShadow = true;
       m.frustumCulled = false;
       m.count = 0;
@@ -143,7 +146,8 @@ export class Bits {
     this.Z = new T.Vector3();
     this.C = new T.Color();
   }
-  begin() {
+  begin(herd) {
+    this.herd = herd;
     for (const s of this.sets) s.count = 0;
   }
   // held in an ant's jaws; lean tips it over to one side
@@ -168,7 +172,11 @@ export class Bits {
     this.put(p.x + d.x * f + n.x * h, p.y + d.y * f + n.y * h, p.z + d.z * f + n.z * h, size, a.seed);
   }
   put(x, y, z, size, seed, X = this.X, Y = this.Y, Z = this.Z) {
-    const set = this.sets[Math.floor(seed * 97) % 3],
+    const { cam, k, planes } = this.herd;
+    for (const p of planes)
+      if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -size * 3) return; // off screen
+    const far = (size * k) / Math.hypot(x - cam.x, y - cam.y, z - cam.z) < 45,
+      set = this.sets[(Math.floor(seed * 97) % 3) + (far ? 3 : 0)],
       i = set.count;
     if (i >= set.instanceMatrix.count) return;
     this.M.makeBasis(X, Y, Z).scale(SC.setScalar(size)).setPosition(x, y, z);

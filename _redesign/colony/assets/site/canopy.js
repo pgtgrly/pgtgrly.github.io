@@ -5,6 +5,7 @@ import { stand } from './insects.js';
 import { leafy, dirt } from './look.js';
 import { PLACE, leafGeo } from './land.js';
 import { Ant } from './ants.js';
+import { levels } from './lighter.js';
 import { Lots } from './nest.js';
 import { Specks } from './field.js';
 
@@ -108,18 +109,14 @@ export class Plant {
       G.add(c);
     }
     yield;
-    const hair = new Lots(
-        G,
-        new T.ConeGeometry(0.011, 1, 4).translate(0, 0.5, 0),
-        new T.MeshStandardMaterial({
-          color: '#f4f0dc',
-          roughness: 0.4,
-          emissive: '#8a8468',
-          emissiveIntensity: 0.25,
-        }),
-        5200,
-        false,
-      ),
+    const cone = new T.ConeGeometry(0.011, 1, 4, 1, true).translate(0, 0.5, 0),
+      pale = new T.MeshStandardMaterial({
+        color: '#f4f0dc',
+        roughness: 0.4,
+        emissive: '#8a8468',
+        emissiveIntensity: 0.25,
+      }),
+      hair = Array.from({ length: 5 }, () => new Lots(G, cone, pale, 2600, false)), // by height, so that only those near are drawn
       up = new T.Vector3(0, 1, 0),
       dv = new T.Vector3(),
       q = new T.Quaternion();
@@ -131,9 +128,17 @@ export class Plant {
       dv.set(Math.sin(a), (R() - 0.6) * 0.5, Math.cos(a)).normalize();
       q.setFromUnitVectors(up, dv);
       const l = 0.12 + 0.4 * R() * R();
-      hair.add(c.x + Math.sin(a) * r, y, c.z + Math.cos(a) * r, 1, l, 1, [q.x, q.y, q.z, q.w]);
+      hair[Math.floor(((y - 8) / (TOP - 8)) * 4.99)].add(
+        c.x + Math.sin(a) * r,
+        y,
+        c.z + Math.cos(a) * r,
+        1,
+        l,
+        1,
+        [q.x, q.y, q.z, q.w],
+      );
     }
-    hair.end();
+    for (const h of hair) h.settle();
     yield;
     // leaves up the stem
     const mat = (this.leafMat = leafy({
@@ -235,7 +240,7 @@ export class Plant {
     }
     const eye = new Lots(
       G,
-      new T.SphereGeometry(1, 8, 6),
+      levels([new T.SphereGeometry(1, 8, 6), new T.SphereGeometry(1, 5, 3)]),
       new T.MeshStandardMaterial({ color: '#e0a10c', roughness: 0.7 }),
       420,
     );
@@ -244,7 +249,7 @@ export class Plant {
         a = i * 2.39996;
       eye.add(top.x + Math.cos(a) * r, TOP + 0.75 - r * r * 0.16, top.z + Math.sin(a) * r, 0.1, 0.17, 0.1);
     }
-    eye.end();
+    eye.settle();
   }
   snap(p, n) {
     const c = bend(p.y, O),
