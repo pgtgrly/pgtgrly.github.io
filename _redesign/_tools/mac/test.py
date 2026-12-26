@@ -20,6 +20,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
 
 BRANCH, OUT_BRANCH = "claude/finish-redesign", "mac-results"
@@ -47,6 +48,23 @@ def run(command, cwd=REPO, limit=None, **more):
     except subprocess.TimeoutExpired as late:
         said = late.stdout or b""
         return False, (said.decode(errors="replace") if isinstance(said, bytes) else said) + f"\nstopped after {limit} seconds"
+
+
+def follow(command, hear, limit, cwd=REPO):
+    """The same, and hands on every line as it comes, so that a long job can be read while it runs."""
+    env = {**os.environ, "PYTHONUNBUFFERED": "1"}
+    busy = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, env=env)
+    late = threading.Timer(limit, busy.kill)
+    late.start()
+    said = []
+    for line in busy.stdout:
+        said.append(line)
+        hear("".join(said))
+    well = busy.wait() == 0
+    if not late.is_alive():
+        said.append(f"\nstopped after {limit} seconds")
+    late.cancel()
+    return well, "".join(said)
 
 
 def git(*args, cwd=REPO):
@@ -225,13 +243,14 @@ def serve(folder):
     return server.start(folder)
 
 
-def do(kind, names, asked):
+def do(kind, names, asked, hear):
     """Runs one job and gives back its report. Pictures and files go into the results by themselves."""
     if kind == "made":
         return make(names, asked[kind])
     site = whole("now", "many", "few", "none") if kind == "check" else whole("now")
     if kind == "check":
-        return worlds("check", *names, "--at-once", str(max(2, min(4, (os.cpu_count() or 4) // 3))))[1]
+        at_once = str(max(2, min(4, (os.cpu_count() or 4) // 3)))
+        return follow([sys.executable, f"{TOOLS}/worlds", "check", *names, "--at-once", at_once], hear, 3600)[1]
     if kind == "time":
         return worlds("time", *names)[1]
     if kind == "visits":
@@ -314,9 +333,17 @@ def main():
         names = [n for _, n, _ in some]
         say(f"{kind}: {', '.join(names)}  ({len(todo)} to go)")
         out.send(f"{time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}\nversion {version}\ndoing {kind}: {', '.join(names)}\n{len(todo)} to go")
-        start = time.time()
+        start = sent = time.time()
+
+        def hear(so_far):  # what a long job has found up to now goes out once a minute
+            nonlocal sent
+            if time.time() - sent > 60:
+                sent = time.time()
+                out.write("so-far.txt", so_far)
+                out.send(f"{time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}\nversion {version}\nin the middle of {kind}: {', '.join(names)}\n{len(todo)} to go")
+
         try:
-            report = do(kind, names, asked)
+            report = do(kind, names, asked, hear)
         except Exception as broke:  # one world that can't be tested doesn't stop the others
             report = f"✗ the test itself broke: {type(broke).__name__}: {broke}"
         if "browser for the checks is missing" in report:
