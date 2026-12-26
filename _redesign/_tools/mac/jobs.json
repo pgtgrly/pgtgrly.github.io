@@ -3,6 +3,9 @@
   "shots": {
     "torch": [
       "desktop 7"
+    ],
+    "scope": [
+      "low phone 1"
     ]
   },
   "check": {
