@@ -116,7 +116,7 @@ function lines(passing) {
       out.push({
         id: ids.get(e),
         says: t.data.trim().replace(/\s+/g, ' ').slice(0, 40),
-        at: [left, q.top, right, q.bottom],
+        at: [left, Math.max(q.top, box[1]), right, Math.min(q.bottom, box[3])], // what shows of it in a list that scrolls
         lean: lean.find(([x, y]) => x > q.left - 1 && x < q.right + 1 && y > q.top - 1 && y < q.bottom + 1 && x - q.left < q.height),
         box,
         px,
@@ -243,12 +243,20 @@ async function faint(page, desk, all) {
     HIDE,
   );
   const hidden = await picture();
-  await style.evaluate((s) => (s.textContent = '*, *::before, *::after { transition: none !important; }'));
   const need = (t) => (t.large ? FAINT_LARGE : FAINT),
     poor = (by) => list.flatMap((t, i) => (by[i] < need(t) - 0.05 ? [[t, by[i]]] : []));
   let found = poor(await desk.evaluate(contrasts, { shown, hidden, list }));
-  // to be sure, one more picture with the letters: a lamp that blinks beside them is not a letter
-  if (found.length) found = poor(await desk.evaluate(contrasts, { shown, hidden, again: await picture(), list }));
+  if (found.length) {
+    // to be sure, two more pictures. One without the letters' shadows either: letters that glow stand out from what is
+    // round the glow. And one with the letters: a lamp that blinks beside them is not a letter
+    await style.evaluate((s, css) => (s.textContent = css), HIDE + '* { text-shadow: none !important; }');
+    const bare = await picture();
+    await style.evaluate((s) => (s.textContent = '*, *::before, *::after { transition: none !important; }'));
+    const again = await picture(),
+      a = await desk.evaluate(contrasts, { shown, hidden, again, list }),
+      b = await desk.evaluate(contrasts, { shown, hidden: bare, again, list });
+    found = poor(a.map((far, i) => Math.max(far, b[i])));
+  }
   await style.evaluate((s) => s.remove());
   return found.map(([t, far]) => `“${t.says}” is too faint: ${far.toFixed(1)}, should be ${need(t)}`);
 }

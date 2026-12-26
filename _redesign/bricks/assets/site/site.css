@@ -154,7 +154,7 @@ html:not(.js) .live {
   line-height: 1.16;
 }
 .leaf .aside {
-  font-size: max(0.84em, 0.9rem);
+  font-size: max(0.84em, 0.96rem);
 }
 .leaf > .aside + .go {
   margin-top: 1rem;
@@ -322,6 +322,9 @@ html:not(.js) .live {
   }
   .leaf .posts a {
     font-size: 0.98rem;
+  }
+  .leaf .aside {
+    font-size: 1rem;
   }
   .leaf h3 {
     margin: 0.5rem 0 0.15rem;

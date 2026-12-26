@@ -125,7 +125,10 @@ html:not(.lit) .tools {
   top: 0;
   transform-origin: 0 0;
   will-change: transform, opacity;
-  color: #f5e6c0;
+  color: #fbf0d4;
+  text-shadow:
+    0 0 0.3em #04170db0,
+    0 0 0.9em #04170d90;
   opacity: 0;
   font-size: calc(var(--u, 1) * 23px);
   line-height: 1.36;
@@ -162,7 +165,7 @@ html:not(.lit) .tools {
 }
 .print a,
 .print button {
-  color: #ffcf6e;
+  color: #ffdc90;
   font: inherit;
   font-weight: 700;
   text-underline-offset: 0.16em;
@@ -204,6 +207,7 @@ html:not(.lit) .tools {
 }
 .lit .print.card {
   color: #2b2320;
+  text-shadow: none;
   line-height: 1.2;
 }
 .print.card a {
@@ -215,7 +219,7 @@ html:not(.lit) .tools {
   color: #2b2320;
 }
 .print.card > span {
-  font-size: 0.85em;
+  font-size: 0.97em;
   margin-top: 0.35em;
 }
 .lit .print.plaque {
