@@ -319,7 +319,8 @@ html:not(.lit) .treat {
 .placed .stage .say {
   transition: opacity 0.3s;
 }
-.lit .spot.off a {
+/* put away, and before they are set for the first time: then they lie over the menu */
+.lit .spot:not([style*='opacity: 1']) a {
   pointer-events: none;
 }
 .last .say {
