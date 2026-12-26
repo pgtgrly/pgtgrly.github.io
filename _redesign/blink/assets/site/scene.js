@@ -1071,8 +1071,8 @@ function frame(now) {
   const raw = Math.max(0, now - before) / 1000;
   before = now;
   if (!document.hidden) {
+    adapt(raw); // before the picture: a new size empties the canvas
     tick(Math.min(0.05, Math.max(0, raw)));
-    adapt(raw);
   }
   requestAnimationFrame(frame);
 }

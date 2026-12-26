@@ -75,15 +75,15 @@ function go(w) {
     before = now;
     requestAnimationFrame(frame);
     if (document.hidden || (band && scrollY > w.p.H + 40)) return;
+    // too slow for a while: fewer pixels. Before the picture: a new size empties the canvas
+    if (dt < 1.5) slow = dt > 1 / 34 ? slow + Math.min(dt, 0.5) : Math.max(0, slow - dt * 0.5);
+    if (slow > 1.6 && w.scale > 0.5) {
+      slow = -2;
+      w.scale = Math.max(0.5, w.scale * 0.8);
+      w.fit();
+    }
     w.advance(Math.min(0.05, dt));
     w.render();
-    if (dt > 1.5) return;
-    // too slow for a while: fewer pixels
-    slow = dt > 1 / 34 ? slow + Math.min(dt, 0.5) : Math.max(0, slow - dt * 0.5);
-    if (slow < 1.6 || w.scale <= 0.5) return;
-    slow = -2;
-    w.scale = Math.max(0.5, w.scale * 0.8);
-    w.fit();
   };
   requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => (before = performance.now()));

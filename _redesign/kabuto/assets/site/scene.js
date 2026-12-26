@@ -624,6 +624,7 @@ function loop(now) {
     lean = true;
     slow = 0;
     size();
+    draw(); // a new size empties the canvas
   }
 }
 function wake() {

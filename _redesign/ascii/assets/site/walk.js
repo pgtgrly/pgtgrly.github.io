@@ -272,6 +272,11 @@ function live(w, { scrolled, step, draw, label, hands, coarser }) {
     const passed = Math.max(0, now - last) / 1000;
     last = now;
     if (document.hidden) return;
+    slow = passed > 1.5 ? slow : passed > 1 / 34 ? slow + passed : Math.max(0, slow - passed * 0.5);
+    if (slow > 1.6) {
+      slow = -1;
+      coarser(); // before the picture: a new size empties the canvas
+    }
     const to = number(scrolled());
     along = along === null ? to : along + (to - along) * (1 - Math.exp(-passed * 7));
     const i = Math.min(acts.length - 1, Math.floor(along / 2));
@@ -280,11 +285,6 @@ function live(w, { scrolled, step, draw, label, hands, coarser }) {
     step(clamp(passed, 0.001, 0.1), hands.held);
     draw();
     label();
-    if (passed > 1.5) return;
-    slow = passed > 1 / 34 ? slow + passed : Math.max(0, slow - passed * 0.5);
-    if (slow < 1.6) return;
-    slow = -1;
-    coarser();
   };
   requestAnimationFrame(frame);
 }

@@ -23,12 +23,12 @@ export function loop(look, { step, draw, resize }) {
     const took = Math.max(0, now - last) / 1000;
     last = now;
     if (document.hidden) return;
+    ease(took); // before the picture: a new size empties the canvas
     let left = clamp(took, 0.001, 0.12);
     while (left > 0) {
       step(Math.min(left, STEP));
       left -= STEP;
     }
     draw();
-    ease(took);
   });
 }

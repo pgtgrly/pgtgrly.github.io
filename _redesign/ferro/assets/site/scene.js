@@ -15,10 +15,7 @@ const frame = (now) => {
   const raw = Math.max(0, now - last) / 1000;
   last = now;
   if (!(band && scrollY > canvas.clientHeight) && !document.hidden) {
-    const dt = Math.min(0.2, raw),
-      n = Math.max(1, Math.ceil(dt / 0.022));
-    for (let i = 0; i < n; i++) advance(dt / n);
-    render(dt);
+    // before the picture: a new size empties the canvas
     if (raw < 1.5) {
       slow = raw > 1 / 38 ? slow + Math.min(raw, 0.2) : Math.max(0, slow - raw * 0.5);
       if (slow > 1.2 && state.scale > 0.36) {
@@ -27,6 +24,10 @@ const frame = (now) => {
         fit();
       }
     }
+    const dt = Math.min(0.2, raw),
+      n = Math.max(1, Math.ceil(dt / 0.022));
+    for (let i = 0; i < n; i++) advance(dt / n);
+    render(dt);
   }
   requestAnimationFrame(frame);
 };

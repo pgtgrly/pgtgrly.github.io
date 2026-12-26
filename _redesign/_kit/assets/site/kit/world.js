@@ -501,9 +501,9 @@ export async function start(plan) {
     const raw = Math.max(0, now - last) / 1000;
     last = now;
     if (!(band && scrollY > H + 40)) {
+      adapt(raw); // before the picture: a new size empties the canvas, and it would stay empty until the next one
       tick(Math.min(0.05, raw));
       canvas.style.opacity = ''; // there is a picture on it now
-      adapt(raw);
     }
     requestAnimationFrame(frame);
   }

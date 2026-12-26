@@ -121,9 +121,9 @@ function frame(t) {
   const ms = Math.max(0, t - last);
   last = t;
   const dt = Math.min(0.05, ms / 1000);
+  pace(ms); // before the picture: a new size empties the canvas
   step(dt);
   draw();
-  pace(ms);
   ahead(dt);
 }
 function start() {

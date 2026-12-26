@@ -506,8 +506,8 @@ function frame(now) {
   last = now;
   if (band && scrollY > H + 40) return requestAnimationFrame(frame);
   const dt = Math.min(0.05, raw);
+  adapt(raw); // before the picture: a new size empties the canvas
   tick(dt);
-  adapt(raw);
   requestAnimationFrame(frame);
 }
 const waiting = (u) =>

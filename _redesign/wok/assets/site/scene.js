@@ -233,6 +233,7 @@ function loop(now) {
     scale = Math.max(0.5, scale * 0.82);
     slow = 0;
     size();
+    draw(); // a new size empties the canvas
   }
 }
 // without movement: draw a still when there is something new to show

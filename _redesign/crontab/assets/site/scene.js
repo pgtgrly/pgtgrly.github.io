@@ -46,8 +46,8 @@ function frame(now) {
   const raw = Math.max(0, now - last) / 1000;
   last = now;
   if (!(band && scrollY > it.H + 40)) {
+    adapt(raw); // before the picture: a new size empties the canvas
     step(Math.min(0.05, raw));
-    adapt(raw);
   }
   requestAnimationFrame(frame);
 }

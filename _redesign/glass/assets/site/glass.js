@@ -138,16 +138,16 @@ function live() {
     const passed = Math.max(0, t - last) / 1000;
     last = t;
     if (document.hidden) return;
+    // a computer that cannot keep up gets a smaller picture. Before it is drawn: a new size empties the canvas
+    if (passed < 1.5) slow = passed > 1 / 34 ? slow + passed : Math.max(0, slow - passed * 0.5);
+    if (slow > 1.4 && w.look.scale > 0.42) {
+      w.look.scale = Math.max(0.42, w.look.scale * 0.8);
+      if (w.look.scale < 0.7) w.look.samples = 2;
+      slow = -1;
+      size();
+    }
     for (let dt = clamp(passed, 0.001, 0.12); dt > 0; dt -= 0.034) advance(Math.min(dt, 0.034));
     w.draw();
-    if (passed > 1.5) return;
-    // a computer that cannot keep up gets a smaller picture
-    slow = passed > 1 / 34 ? slow + passed : Math.max(0, slow - passed * 0.5);
-    if (slow < 1.4 || w.look.scale <= 0.42) return;
-    w.look.scale = Math.max(0.42, w.look.scale * 0.8);
-    if (w.look.scale < 0.7) w.look.samples = 2;
-    slow = -1;
-    size();
   };
   requestAnimationFrame(frame);
 }

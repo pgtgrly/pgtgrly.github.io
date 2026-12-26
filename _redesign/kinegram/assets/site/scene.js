@@ -51,7 +51,7 @@ export class Scene {
     this.scene.add(this.tab);
     this.room = new Room(this.scene, look, phone);
     this.eye = new Eye(look);
-    this.pace = new Pace(look, () => this.fit());
+    this.pace = new Pace(look, () => (this.fit(), this.tick(0))); // a new size empties the canvas
     const defs = stops.names.map((n) => DISCS[n]).filter(Boolean);
     this.discs = defs.map((def, i) => new Disc(def, i, defs.length));
     this.sector = TAU / defs.length;

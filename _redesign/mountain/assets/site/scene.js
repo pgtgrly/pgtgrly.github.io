@@ -413,6 +413,7 @@ function loop(when) {
     scale *= 0.82;
     slow = 0;
     fit();
+    draw(); // a new size empties the canvas
   }
 }
 function wake() {

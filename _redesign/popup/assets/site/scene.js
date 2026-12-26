@@ -72,9 +72,9 @@ const frame = (now) => {
       state.open = state.open < 1 ? ease(state.open) : 1;
       if (state.open === 1) wob.v += 9;
     }
+    adapt(raw); // before the picture: a new size empties the canvas
     hands(dt);
     tick(dt);
-    adapt(raw);
   }
   requestAnimationFrame(frame);
 };

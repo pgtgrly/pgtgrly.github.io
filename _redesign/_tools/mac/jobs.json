@@ -1,32 +1,5 @@
 {
-  "made": {
-    "icon": [],
-    "picture": [
-      "garden"
-    ],
-    "again": "as it stands still"
-  },
-  "shots": {},
-  "compare": {
-    "ruins": "9dcd39e461",
-    "longcount": "9dcd39e461",
-    "yarn": "9dcd39e461",
-    "fude": "9dcd39e461",
-    "greetings": "9dcd39e461",
-    "kabuto": "9dcd39e461",
-    "abyss": "9dcd39e461",
-    "fossil": "9dcd39e461"
-  },
-  "check": {
-    "again": {
-      "ascii": "from the top"
-    }
-  },
   "visits": {},
-  "real": {
-    "again": {
-      "garden": "was blank once"
-    }
-  },
+  "check": {},
   "time": {}
 }

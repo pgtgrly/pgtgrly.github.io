@@ -636,10 +636,10 @@ const frame = (now) => {
   if (!clear()) return;
   const raw = Math.max(0, now - last) / 1000;
   last = now;
+  adapt(raw); // before the picture: a new size empties the canvas
   tick(Math.min(0.05, Math.max(0.001, raw)));
   fences.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0));
   gl.flush();
-  adapt(raw);
 };
 let queued = 0,
   settle = 0;

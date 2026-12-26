@@ -126,6 +126,7 @@ function frame(now) {
     pace.slow = -2;
     pace.scale = Math.max(0.5, pace.scale * 0.8);
     fit();
+    draw(); // a new size empties the canvas
   }
 }
 

@@ -999,10 +999,12 @@ if (pin === null) {
       Q = Math.max(0.42, Q * 0.84);
       slowOnes = 0;
       sheets();
+      render(); // a new size empties the canvas
     } else if (quick > 400 && Q < 1 && real < 0.0125) {
       Q = Math.min(1, Q * 1.12);
       quick = 0;
       sheets();
+      render();
     }
   };
   requestAnimationFrame(tick);

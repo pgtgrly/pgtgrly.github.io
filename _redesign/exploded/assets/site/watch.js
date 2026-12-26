@@ -194,6 +194,8 @@ function begin() {
     const took = Math.max(0, now - last) / 1000;
     last = now;
     if (document.hidden) return;
+    if (took < 1.5) slow = took > SLOW ? slow + took : Math.max(0, slow - took * 0.5); // else the tab was away
+    if (slow > 1.4 && stage.coarser()) slow = -1; // before the picture: a new size empties the canvas
     // the watch follows the scrolling a little later, so that a wheel's jumps don't show
     const from = w.at[0] * 2 + w.at[1] + w.at[2],
       [i, held, on] = where(),
@@ -203,9 +205,6 @@ function begin() {
     w.at = [stop, Math.min(1, f), Math.max(0, f - 1)];
     step(clamp(took, 0.001, LONGEST));
     w.draw();
-    if (took > 1.5) return; // the tab was away
-    slow = took > SLOW ? slow + took : Math.max(0, slow - took * 0.5);
-    if (slow > 1.4 && stage.coarser()) slow = -1;
   };
   requestAnimationFrame(loop);
 }

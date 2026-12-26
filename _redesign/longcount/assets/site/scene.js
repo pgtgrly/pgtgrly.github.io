@@ -136,10 +136,12 @@ function frame(t) {
       state.quality = Math.max(soft ? 0.28 : 0.5, state.quality * 0.84);
       lag = 0;
       fit();
+      tick(0.001); // a new size empties the canvas
     } else if (good > 600 && state.quality < 1 && !soft) {
       state.quality = Math.min(1, state.quality * 1.12);
       good = 0;
       fit();
+      tick(0.001);
     }
   }
   requestAnimationFrame(frame);

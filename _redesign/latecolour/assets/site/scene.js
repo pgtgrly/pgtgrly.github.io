@@ -1050,7 +1050,7 @@ function loop(now) {
   last = now;
   requestAnimationFrame(loop);
   if (document.hidden || !W || (band && scrollY > H + 40)) return;
-  tick(Math.min(0.1, raw));
+  // before the picture: a new size empties the canvas
   if (raw < 1) {
     slow = raw > 1 / 34 ? slow + raw : Math.max(0, slow - raw * 0.5);
     if (slow > 1.3 && press.scale > 0.5) {
@@ -1060,6 +1060,7 @@ function loop(now) {
       press.size(W, H, Math.min(devicePixelRatio || 1, phone ? 2.5 : 2));
     }
   }
+  tick(Math.min(0.1, raw));
 }
 const arrive = () => {
   drawn = 0;

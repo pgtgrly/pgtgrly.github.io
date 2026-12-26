@@ -137,7 +137,7 @@ class Fall {
       const was = this.sharp;
       this.#part = part;
       this.#slow = -0.4;
-      if (was !== this.sharp) this.size();
+      if (was !== this.sharp) (this.size(), this.draw()); // a new size empties the canvas
     }
     this.#slow = raw > 1 / 36 ? this.#slow + raw : Math.max(0, this.#slow - raw * 0.5);
     if (this.#slow < 1.3 || this.sharp <= BLURRED) return;

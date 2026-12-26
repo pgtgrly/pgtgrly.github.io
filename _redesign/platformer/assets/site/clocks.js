@@ -26,13 +26,13 @@ export const frame = (now) => {
     const raw = Math.max(0, now - state.last) / 1000;
     state.last = now;
     if (seenBand()) {
+      adapt(raw); // before the picture: a new size empties the canvas
       let dt = clamp(raw, 0.001, 0.1);
       while (dt > 0.034) {
         tick(0.034, false);
         dt -= 0.034;
       }
       tick(max(dt, 0.001));
-      adapt(raw);
     }
     requestAnimationFrame(frame);
   },

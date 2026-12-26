@@ -65,6 +65,7 @@ function sharpen(ms) {
   if (scale === world.scale) return;
   world.scale = scale;
   world.size();
+  world.draw(); // a new size empties the canvas
 }
 
 let turned;

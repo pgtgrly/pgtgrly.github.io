@@ -565,11 +565,11 @@ function frame(now) {
   if (document.hidden || !W || dead || making) return;
   if (still && !dirty && Math.abs(target() - u) < 1e-4) return;
   dirty = false;
+  adapt(raw); // before the picture: a new size empties the canvas
   const dt = Math.min(0.05, raw);
   step(dt);
   paint(dt);
   seen = true;
-  adapt(raw);
 }
 let dead = false;
 cv.addEventListener('webglcontextlost', (e) => {

@@ -501,6 +501,7 @@ function loop(t) {
       scale *= 0.82;
       slow = 1;
       measure();
+      paint(); // a new size empties the canvas
     }
   }
 }

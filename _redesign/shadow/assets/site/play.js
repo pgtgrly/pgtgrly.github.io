@@ -258,6 +258,7 @@ function perform() {
       scale = Math.max(COARSEST, scale * 0.8);
       late = -1;
       view();
+      paint(0); // a new size empties the canvas
     }
   };
   requestAnimationFrame(next);

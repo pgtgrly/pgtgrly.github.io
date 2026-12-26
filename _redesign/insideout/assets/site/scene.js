@@ -123,10 +123,12 @@ const frame = (now) => {
       state.scale = max(soft ? 0.3 : 0.5, state.scale * 0.82);
       lag = 0;
       fit();
+      show(); // a new size empties the canvas
     } else if (good > 700 && state.scale < 1 && !soft) {
       state.scale = min(1, state.scale * 1.12);
       good = 0;
       fit();
+      show();
     }
   }
 };

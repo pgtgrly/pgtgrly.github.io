@@ -44,8 +44,8 @@ const frame = (now) => {
   state.last = now;
   if (!(band && scrollY > state.H + 40)) {
     if (state.warmup < 1) state.warmup = Math.min(1, state.warmup + clamp(raw - 0.05, 0, 0.4) / 0.9);
+    adapt(raw); // before the picture: a new size empties the canvas
     tick(Math.min(0.08, raw), false, Math.min(0.4, raw));
-    adapt(raw);
   }
   requestAnimationFrame(frame);
 };

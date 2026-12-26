@@ -291,8 +291,8 @@ function frame(time) {
   const raw = Math.max(0, time - last) / 1000;
   last = time;
   if (band && scrollY > now.H + 40) return;
+  adapt(raw); // before the picture: a new size empties the canvas
   step(Math.min(0.05, raw));
-  adapt(raw);
   const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
   if (mark) onTheWay.push(mark);
   gl.flush();

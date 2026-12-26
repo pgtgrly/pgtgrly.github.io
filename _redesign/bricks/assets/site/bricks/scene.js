@@ -177,6 +177,7 @@ function frame(t) {
   look.scale = Math.max(0.42, look.scale * 0.8);
   if (look.scale < 0.7) look.samples = Math.min(look.samples, 2);
   look.size(now.W, now.H, Math.min(devicePixelRatio, phone ? 2 : 1.75));
+  redraw(); // a new size empties the canvas
 }
 const run = (n) => {
   for (let i = 0; i < n; i++) {

@@ -299,8 +299,8 @@ function moving(g, job) {
     const raw = Math.max(0, now - last) / 1000;
     last = now;
     if (!document.hidden && w.W && !(w.band && scrollY > w.H + 30)) {
+      pace.step(raw); // before the picture: a new size empties the canvas
       g.tick(clamp(raw, 0.001, 0.05));
-      pace.step(raw);
     }
     requestAnimationFrame(frame);
   };

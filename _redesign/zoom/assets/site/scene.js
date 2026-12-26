@@ -63,6 +63,7 @@ export const seenNow = () => !document.hidden && !(band && scrollY > canvas.clie
         state.scale = Math.max(0.3, state.scale * 0.8);
         state.slow = -0.9;
         build();
+        draw(); // a new size empties the canvas
       }
     }
     if (!calm) wake();

@@ -317,9 +317,11 @@ function go() {
         if (state.fine > 1.4e5) {
           state.fine *= 0.6;
           fit();
+          render(1); // a new size empties the canvas
         } else if (state.dpr > (state.phone ? 0.95 : 0.66)) {
           state.scale *= 0.82;
           fit();
+          render(1);
         }
       }
     }
