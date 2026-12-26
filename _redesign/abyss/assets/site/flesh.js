@@ -145,17 +145,20 @@ export function pile() {
   };
   return me;
 }
-// sheets for the soft animals: a point is only where it is on the sheet (across, round) and which part it belongs to
+// sheets for the soft animals: a point is only where it is on the sheet (across, round) and which part it belongs to.
+// Across it is so many steps, or a list of places
 export function sheets(list) {
   const v = [],
     idx = [];
   let n = 0;
-  list.forEach(([nu, nv, part, copies = 1]) => {
+  list.forEach(([across, nv, part, copies = 1]) => {
+    const us = Array.isArray(across) ? across : Array.from({ length: across + 1 }, (_, i) => i / across),
+      nu = us.length - 1;
     for (let c = 0; c < copies; c++) {
       const first = n;
       for (let i = 0; i <= nu; i++)
         for (let j = 0; j <= nv; j++) {
-          v.push(i / nu, j / nv, part, 0, 0, 0, copies > 1 ? c / copies : 0, c, copies, 0);
+          v.push(us[i], j / nv, part, 0, 0, 0, copies > 1 ? c / copies : 0, c, copies, 0);
           n++;
         }
       for (let i = 0; i < nu; i++)
@@ -706,29 +709,29 @@ export function giant() {
   for (const s of [1, -1]) p.orb([1.55, -0.55, s * 1.24], 0.15, [M.eye, 1], 10);
   return p.done();
 }
-export function knob() {
+export function knob(fine = 9) {
   const p = pile();
   p.orb(
     [0, 0, 0],
     1,
     [M.reef],
-    9,
+    fine,
     (d) => 1 + 0.3 * noise(d[0] * 2.2, d[1] * 2.2, d[2] * 2.2) + 0.12 * noise(d[0] * 6, d[1] * 6, d[2] * 6),
   );
   return p.done();
 }
 // the ledge, its edge, the wall and the floor under it. at(x, z) says how high the ground is
-export function ground(top, low, edge) {
+export function ground(top, low, edge, wide = 34) {
   const p = pile(),
     lump = (x, y, z) => 0.34 * fbm(x * 0.3, y * 0.3, z * 0.3, 4) + 0.1 * noise(x * 1.3, y * 1.3, z * 1.3),
     up = (x, z) => top + lump(x, 0, z) + 0.05 * (edge - z) * 0.5 - 0.3 * smooth(edge - 1.1, edge, z),
     foot = edge - 6,
     down = (x, z) => low + lump(x, 40, z) - 0.05 * (z - foot) + 1.2 * smooth(foot + 2.2, foot, z),
-    nx = 130,
+    nx = Math.round(wide * 3.8),
     na = 250,
     id = () => [M.reef];
   const point = (a, b) => {
-    const x = (b - 0.5) * 34;
+    const x = (b - 0.5) * wide;
     if (a < 0.46) {
       const z = -24 + (a / 0.46) ** 0.75 * (24 + edge);
       return [x, up(x, z), z];
@@ -756,7 +759,7 @@ export function ground(top, low, edge) {
     down,
     wall: (x, y) => {
       const k = clamp((up(x, edge) - y) / (up(x, edge) - down(x, foot)));
-      return point(0.46 + k * 0.28, x / 34 + 0.5);
+      return point(0.46 + k * 0.28, x / wide + 0.5);
     },
   };
 }

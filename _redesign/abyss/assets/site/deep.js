@@ -281,6 +281,7 @@ export function water(cv, { keep }) {
     get h() {
       return H;
     },
+    shadow: SM,
     first: Object.values(post),
     set ink(t) {
       ink = t;

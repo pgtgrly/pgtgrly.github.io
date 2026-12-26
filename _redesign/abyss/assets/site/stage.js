@@ -49,12 +49,9 @@ const upload = (g) => {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     return b;
   })();
-export function herd(k, n, { geo, key = k, me = [0, 1, 0, 0], shade = true, y = [-1e9, 1e9] } = {}) {
-  const K = kind(k),
-    g = K.spot ? null : geoOf(key, geo || K.geo),
-    a = gl.createVertexArray(),
-    b = gl.createBuffer(),
-    d = new Float32Array(n * 12);
+// what the graphics card has to know to draw shape g once for each row of numbers in b
+function rig(g, b) {
+  const a = gl.createVertexArray();
   gl.bindVertexArray(a);
   if (g) {
     gl.bindBuffer(gl.ARRAY_BUFFER, g.v);
@@ -73,24 +70,48 @@ export function herd(k, n, { geo, key = k, me = [0, 1, 0, 0], shade = true, y = 
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
-  gl.bufferData(gl.ARRAY_BUFFER, d.byteLength, gl.DYNAMIC_DRAW);
   for (let l = 0; l < 3; l++) {
     gl.enableVertexAttribArray(3 + l);
     gl.vertexAttribPointer(3 + l, 4, gl.FLOAT, false, 48, l * 16);
     gl.vertexAttribDivisor(3 + l, 1);
   }
   gl.bindVertexArray(null);
+  return a;
+}
+// less: plainer shapes, each with the size in dots below which it will do. reach: how far an animal of size 1 gets from its place.
+// With it only those in sight are drawn (sight.js). dark: like less, for the lamp, who only wants shadows. at(i): where animal i is, if its numbers don't say it
+export function herd(
+  k,
+  n,
+  { geo, less, dark, reach, at, key = k, me = [0, 1, 0, 0], shade = true, y = [-1e9, 1e9] } = {},
+) {
+  const K = kind(k),
+    g = K.spot ? null : geoOf(key, geo || K.geo),
+    b = gl.createBuffer(),
+    d = new Float32Array(n * 12);
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, d.byteLength, gl.DYNAMIC_DRAW);
+  const plainer = (list, of) =>
+    list?.map(([below, make]) => ({ below, g: geoOf(`${key} ${of} ${below}`, make) }));
+  const shapes = [{ g }, ...(plainer(less ?? (geo ? [] : K.less), 'below') ?? [])],
+    darker = plainer(dark ?? (geo ? null : K.dark), 'dark below');
   const h = {
     k,
     K,
     g,
-    a,
+    a: rig(g, b),
     b,
     d,
     n,
     me,
     y,
     shade,
+    rig,
+    at,
+    reach: reach ?? K.reach,
+    shapes,
+    lamp: darker && [{ g }, ...darker],
+    eyes: {},
     on: true,
     dirty: true,
     put(i, p, s, q = [0, 0, 0, 1], c = [0, 0, 0, 0]) {

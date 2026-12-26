@@ -75,7 +75,14 @@ export function name() {
   });
   const h = herd('polyp', list.length, { y: [state.Y[0] - 3, state.Y[0] + 4] });
   list.forEach((q, i) => h.put(i, q.p, q.s, alongY(q.n, R() * 6), [R(), q.h, q.g, 0]));
-  const g = herd('hard', rock.length, { key: 'knob', geo: flesh.knob, y: h.y });
+  const g = herd('hard', rock.length, {
+    key: 'knob',
+    geo: () => flesh.knob(),
+    less: [[26, () => flesh.knob(5)]],
+    dark: [[60, () => flesh.knob(4)]],
+    reach: 1.5,
+    y: h.y,
+  });
   rock.forEach((q, i) => g.put(i, q.slice(0, 3), q[3], ro(R() * 6, R() * 6, 0), [R(), 0, 0, 0]));
   state.L.colony = h;
 }
@@ -148,8 +155,8 @@ export function mine() {
     s = T(0.94, 0.44);
   state.L.mine = { o: p, p: [...p], s, q: ro(0, -0.12, 0), away: 0, heat: 0 };
   const y = [state.Y[1] - 9, state.Y[1] + 3];
-  state.L.iron = herd('hard', 1, { key: 'mine', geo: flesh.mine, y });
-  state.L.chain = herd('hard', 1, { key: 'chain', geo: flesh.chain, y });
+  state.L.iron = herd('hard', 1, { key: 'mine', geo: flesh.mine, reach: 2.8, y });
+  state.L.chain = herd('hard', 1, { key: 'chain', geo: flesh.chain, reach: 10.6, y });
   state.L.dumbos = Array.from({ length: 9 }, (_, i) => ({
     p: [0, -999, 0],
     v: [0, 0, 0],
@@ -197,8 +204,18 @@ export function word() {
   });
   state.L.boxes = herd('box', Math.max(1, tiles.length), { y: [state.Y[1] - 6, state.Y[1] + 6] });
   state.L.dog = { p: [9, state.Y[1], 1], v: [0, 0, 0], off: [0, 0, 0], spin: 0, t: 99, s: T(0.86, 0.5) };
-  state.L.dogs = herd('hard', 1, { key: 'fetch', geo: crew.fetch, y: [state.Y[1] - 6, state.Y[1] + 6] });
-  state.L.bots = herd('hard', 1, { key: 'botch', geo: crew.botch, y: [state.Y[1] - 6, state.Y[1] + 6] });
+  state.L.dogs = herd('hard', 1, {
+    key: 'fetch',
+    geo: crew.fetch,
+    reach: 1.5,
+    y: [state.Y[1] - 6, state.Y[1] + 6],
+  });
+  state.L.bots = herd('hard', 1, {
+    key: 'botch',
+    geo: crew.botch,
+    reach: 1.5,
+    y: [state.Y[1] - 6, state.Y[1] + 6],
+  });
   state.L.bot = { p: [12, state.Y[1] - 1, 0], q: 0 };
   state.L.bubbles = Array.from({ length: 70 }, () => ({ p: [0, -999, 0], v: 0, s: 0.01, h: R() }));
   state.L.air = herd('puff', 70);
@@ -218,6 +235,7 @@ export function angler() {
   state.L.angler = herd('hard', 1, {
     key: 'angler',
     geo: flesh.angler,
+    reach: 2.6,
     me: [0, 1, 0, 0],
     y: [state.Y[2] - 3, state.Y[2] + 4],
   });
@@ -233,7 +251,16 @@ export function rope() {
     n = T(8, 6);
   state.L.stem = herd('stem', 1, { me: [len, s0, 0, 0] });
   const m = Math.floor(len * n);
-  state.L.zoo = herd('zooid', m);
+  // the shader hangs them on the rope. For who is in sight, near it is good enough
+  const rope1 = (i) => {
+    const a = (s0 + i / n) * state.line[1];
+    return [
+      state.line[3] * Math.cos(a * state.line[2]),
+      state.line[0] - a,
+      -3.4 - 2.6 * Math.cos(a * state.line[2]),
+    ];
+  };
+  state.L.zoo = herd('zooid', m, { at: rope1 });
   for (let i = 0; i < m; i++)
     state.L.zoo.put(i, [0, 0, 0], 1, [0, 0, 0, 1], [s0 + i / n, (i * 0.382) % 1, 0.75 + R() * 0.6, 0]);
 }
@@ -241,7 +268,7 @@ export function bottom() {
   const top = state.Y[3] + T(-2.9, 1.65),
     low = state.Y[4] - T(2.75, 3.1),
     edge = T(0.5, 0.2),
-    g = flesh.ground(top, low, edge);
+    g = flesh.ground(top, low, edge, T(34, 17)); // a phone sees half as much of it
   state.L.g = g;
   state.L.ground = herd('ground', 1, {
     key: 'ground' + top + low,
@@ -253,7 +280,7 @@ export function bottom() {
     s = T(1.0, 0.52);
   o[1] = g.up(o[0], o[2]) + 0.56 * s;
   state.L.whaleO = o;
-  state.L.bones = herd('hard', 1, { key: 'bones', geo: flesh.whalefall, y: [top - 2, top + 4] });
+  state.L.bones = herd('hard', 1, { key: 'bones', geo: flesh.whalefall, reach: 6.6, y: [top - 2, top + 4] });
   const q = ro(0, PI - T(0.62, 0.16), 0);
   state.L.bones.put(0, o, s, q, [0, 0, 0, 0]);
   const on = (x, y, z) => add(o, qv(q, [x * s, y * s, z * s]));
@@ -360,14 +387,14 @@ export function bottom() {
       z = up ? edge - [0.9, 0.5, 1.0, 1.6][i] : edge + [2.6, 3.4, 3.0][i - 4];
     return { x, z, up, s: T(0.42, 0.25) * (0.8 + R() * 0.5), a: R() * 6, v: 0, tx: x, tz: z };
   });
-  state.L.crab = herd('hard', 7, { key: 'crab', geo: flesh.crab, y: [low - 1, top + 2] });
+  state.L.crab = herd('hard', 7, { key: 'crab', geo: flesh.crab, reach: 2.6, y: [low - 1, top + 2] });
   state.L.pigs = Array.from({ length: 8 }, (_, i) => ({
     x: (R() - 0.5) * T(9, 3),
     z: edge + 2.2 + R() * 3.4,
     a: R() * 6,
     s: T(0.42, 0.26) * (0.7 + R() * 0.5),
   }));
-  state.L.pig = herd('hard', 8, { key: 'pig', geo: flesh.seapig, y: [low - 1, low + 3] });
+  state.L.pig = herd('hard', 8, { key: 'pig', geo: flesh.seapig, reach: 1, y: [low - 1, low + 3] });
   state.L.smoke = [];
   state.L.vents.forEach((v, i) => {
     for (let j = 0; j < 26; j++) state.L.smoke.push({ v, k: j / 26, h: R(), i });

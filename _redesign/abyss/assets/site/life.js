@@ -159,6 +159,27 @@ export const LIFE = {
         [7, 9, 0],
         [5, 1, 1, 12],
       ]),
+    less: [
+      [
+        17,
+        () =>
+          sheets([
+            [[0, 0.45, 0.72, 1], 7, 0],
+            [[0, 0.45, 0.84, 1], 1, 1, 12],
+          ]),
+      ],
+    ],
+    dark: [
+      [
+        50,
+        () =>
+          sheets([
+            [[0, 0.45, 1], 5, 0],
+            [2, 1, 1, 12],
+          ]),
+      ],
+    ],
+    reach: 1.8,
     own: ['uOpen'],
   },
   hard: { v: HARD, f: SKIN(HARDSKIN) },
@@ -173,6 +194,19 @@ export const LIFE = {
         [90, 1, 2],
         [90, 1, 3],
       ]),
+    less: [
+      [
+        110,
+        () =>
+          sheets([
+            [20, 48, 0],
+            [10, 8, 1],
+            [40, 1, 2],
+            [40, 1, 3],
+          ]),
+      ],
+    ],
+    reach: 3.2,
     glass: 1,
   },
   crown: {
@@ -184,6 +218,18 @@ export const LIFE = {
         [8, 24, 1],
         [18, 1, 2, 22],
       ]),
+    less: [
+      [
+        110,
+        () =>
+          sheets([
+            [9, 44, 0],
+            [3, 10, 1],
+            [8, 1, 2, 22],
+          ]),
+      ],
+    ],
+    reach: 3,
   },
   box: {
     v: SHEET(BOX, -1),
@@ -193,6 +239,7 @@ export const LIFE = {
         [40, 48, 0],
         [16, 1, 1, 12],
       ]),
+    reach: 2,
   },
   stem: { v: SHEET(STEM), f: SKIN(STEMSKIN), geo: () => sheets([[900, 5, 0]]) },
   zooid: {
@@ -204,6 +251,7 @@ export const LIFE = {
         [5, 6, 1],
         [26, 1, 2, 2],
       ]),
+    reach: 4.4,
     glass: 1,
   },
   fish: {
@@ -218,6 +266,21 @@ export const LIFE = {
         [6, 8, 4],
         [6, 8, 5],
       ]),
+    less: [
+      [
+        100,
+        () =>
+          sheets([
+            [12, 8, 0],
+            [2, 4, 1],
+            [1, 4, 2],
+            [1, 4, 3],
+            [4, 6, 4],
+            [4, 6, 5],
+          ]),
+      ],
+    ],
+    reach: 1,
   },
   ceph: {
     v: SHEET(CEPH, -1),
@@ -230,6 +293,20 @@ export const LIFE = {
         [20, 28, 3],
         [20, 28, 4],
       ]),
+    less: [
+      [
+        90,
+        () =>
+          sheets([
+            [24, 48, 0],
+            [5, 4, 1],
+            [5, 4, 2],
+            [8, 10, 3],
+            [8, 10, 4],
+          ]),
+      ],
+    ],
+    reach: 1.9,
   },
   squid: {
     v: SHEET(SQUID, -1),
@@ -244,6 +321,7 @@ export const LIFE = {
         [20, 28, 5],
         [26, 5, 6, 10],
       ]),
+    reach: 2.8,
   },
   sponge: {
     v: SHEET(SPONGE),
@@ -253,6 +331,17 @@ export const LIFE = {
         [30, 34, 0],
         [6, 1, 1, 26],
       ]),
+    less: [
+      [
+        130,
+        () =>
+          sheets([
+            [18, 20, 0],
+            [4, 1, 1, 26],
+          ]),
+      ],
+    ],
+    reach: 2.6,
   },
   vent: { v: SHEET(VENT), f: SKIN(VENTSKIN), geo: () => sheets([[80, 48, 0]]) },
   worm: {
@@ -263,6 +352,17 @@ export const LIFE = {
         [8, 7, 0],
         [12, 12, 1],
       ]),
+    less: [
+      [
+        100,
+        () =>
+          sheets([
+            [5, 5, 0],
+            [8, 9, 1],
+          ]),
+      ],
+    ],
+    reach: 2.4,
   },
   // drifting things, drawn as soft spots
   snow: {

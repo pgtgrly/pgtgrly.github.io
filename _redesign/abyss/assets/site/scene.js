@@ -38,6 +38,7 @@ import { letters, step } from './moves.js';
 import { bang } from './mine.js';
 import { proj, ray, render } from './draw.js';
 import { words } from './captions.js';
+import { forget } from './sight.js';
 import { noises } from './noises.js';
 
 // ---- sound, only after a click ----
@@ -55,6 +56,7 @@ const wipe = () => {
     for (const h of herds) {
       gl.deleteVertexArray(h.a);
       gl.deleteBuffer(h.b);
+      forget(h);
     }
     herds.length = 0;
     state.L = {};

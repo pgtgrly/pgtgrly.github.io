@@ -5,7 +5,9 @@ import { band, still, dot, unit, cross, add, sub, mm, persp, view, inverse } fro
 import { FOV, VH, W, gl, vw, vh, herds, own, T, cam, look, lamp, shock, wake, glow, glowC } from './stage.js';
 import { HALF, roll } from './moves.js';
 import { boxes } from './captions.js';
+import { muster } from './sight.js';
 
+const eyes = {}; // the visitor's and the lamp's
 function draw(stage) {
   for (const h of herds) {
     if (
@@ -23,7 +25,8 @@ function draw(stage) {
       if (!W.done(p)) continue;
       W.check(p);
     }
-    if (h.dirty) {
+    const ranks = h.reach ? muster(h, eyes[stage] ?? eyes.solid) : [h];
+    if (h.dirty && !h.reach) {
       gl.bindBuffer(gl.ARRAY_BUFFER, h.b);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, h.d);
       h.dirty = false;
@@ -31,10 +34,13 @@ function draw(stage) {
     W.world(p, stage === 'shade' ? state.S.sm : null);
     own(p.u);
     p.u.uMe && gl.uniform4fv(p.u.uMe, h.me);
-    gl.bindVertexArray(h.a);
-    h.g
-      ? gl.drawElementsInstanced(gl.TRIANGLES, h.g.n, gl.UNSIGNED_INT, 0, h.n)
-      : gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, h.n);
+    for (const { a, g, n } of ranks) {
+      if (!n) continue;
+      gl.bindVertexArray(a);
+      g
+        ? gl.drawElementsInstanced(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0, n)
+        : gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    }
   }
 }
 export const proj = (p) => {
@@ -102,6 +108,28 @@ export function render(seed = 0) {
     far: 60,
     ink: state.inky,
     inkP: state.inkP,
+  };
+  const tan = Math.tan(FOV / 2),
+    beam = Math.tan(HALF * 1.25);
+  eyes.solid = {
+    key: 'eye',
+    at: cam,
+    right: state.right,
+    up: state.upv,
+    fwd: state.fwd,
+    wide: (tan * vw) / vh,
+    high: tan,
+    dots: W.h / 2 / tan,
+  };
+  eyes.shade = {
+    key: 'lamp',
+    at: lamp.p,
+    right: lr,
+    up: lu,
+    fwd: lamp.d,
+    wide: beam,
+    high: beam,
+    dots: W.shadow / 2 / beam,
   };
   W.frame(state.S, draw, { steps: state.steps, seed });
 }
