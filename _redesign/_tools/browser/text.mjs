@@ -193,7 +193,9 @@ function buried(passing) {
         .elementFromPoint(r.left + r.width * along, r.top + r.height / 2)
         ?.closest('a[href], button');
       if (!top || top === e || top.contains(e) || e.contains(top)) continue;
-      if (stays(top) && !stays(e) && lets(stays(top))) continue;
+      const held = stays(e);
+      const goes = !held || (passing === true && getComputedStyle(held).position === 'sticky');
+      if (stays(top) && goes && lets(stays(top))) continue;
       out.push(`“${says(top)}” covers part of “${says(e)}”`);
       break;
     }
@@ -291,7 +293,10 @@ export async function read(page, { desk, only = null, passing = false } = {}) {
     if (t.shows > 0.9 && t.px < SMALLEST - 0.1)
       out['text size'].push(`“${t.says}” is ${t.px.toFixed(1)} px, should be ${SMALLEST}`);
   if (desk) out.contrast = await faint(page, desk, all);
-  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  // a phone shows a page that is too wide smaller, so there its window says how wide it is
+  const wide = await page.evaluate(() =>
+    Math.max(document.documentElement.scrollWidth, innerWidth) - Math.min(innerWidth, screen.width),
+  );
   if (wide > 1) out.sideways.push(`the page is ${wide} px wider than the screen`);
   return Object.entries(out)
     .filter(([kind]) => !only || only.includes(kind))

@@ -288,6 +288,12 @@ html:not(.js) :is(.fuse, .tools, .aside) {
     gap: 2.1rem;
   }
 }
+/* a low phone: clear of the buttons at the foot */
+@media (max-width: 48rem) and (max-height: 700px) {
+  .writing ol {
+    gap: 1.1rem;
+  }
+}
 
 /* ---- the blog: a strip of the same sky, and night under the words ---- */
 .inner .mast {
@@ -311,7 +317,16 @@ html:not(.js) :is(.fuse, .tools, .aside) {
   letter-spacing: 0;
 }
 .inner :is(h1, .meta, .nav) {
-  text-shadow: 0 0 0.7rem #2b3767;
+  text-shadow:
+    0 0 0.7rem #232d57,
+    0 0 0.3rem #232d57;
+}
+.inner .mast-in::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #1c275099 30%, #1c275000 80%);
 }
 .prose a,
 .posts a {

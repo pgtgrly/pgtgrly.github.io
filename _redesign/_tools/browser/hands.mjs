@@ -35,9 +35,12 @@ export async function keyboard(page, fault) {
     await page.keyboard.press('Tab');
     await page.waitForTimeout(i ? 160 : 300);
     let on = await page.evaluate(focused);
-    if (on && !on.seen) {
-      await page.waitForTimeout(900); // the page may still be on its way there
+    // the page may still be on its way there
+    for (let t = 0; t < 5 && on && !(on.seen && on.ring); t++) {
+      await page.waitForTimeout(t ? 900 : 450);
+      const was = on;
       on = await page.evaluate(focused);
+      if (on?.seen && was.seen) break; // it has arrived, and there is no ring round it
     }
     if (!on) break; // past the end of the page
     if (i === 0 && !on.skip)

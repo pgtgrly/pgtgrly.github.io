@@ -199,6 +199,9 @@ html,
 .bubble span {
   display: block;
 }
+.bubble span + a {
+  margin-top: 0.7em;
+}
 .deep .bubble + .bubble {
   margin: 0;
 }
@@ -524,6 +527,9 @@ html:not(.deep) .bubble {
   --exits-top: 3px;
   --exits-side: 16px;
   --exits-ink: rgb(20, 16, 13);
+  --exits-chip: #fffef9;
+  --exits-pad: 0.5rem;
+  --exits-gap: 0.35rem;
 }
 @media (max-width: 40rem) {
   :root {

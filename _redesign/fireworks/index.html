@@ -34,7 +34,7 @@ layout: null
     <div><h2 id="h-writing">Writing</h2><p class="live hover aside">Point at a title and a word from it goes up.</p><p class="links"><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
     <ul class="list">{% for p in site.posts limit: 5 %}<li><a href="{{ p.url }}" data-title>{{ p.title }}</a> <span class="dim date">{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
   </div></section>
-  <section class="cue" id="yours" aria-labelledby="h-yours"><div class="words">
+  <section class="cue live" id="yours" aria-labelledby="h-yours"><div class="words">
     <div><h2 id="h-yours">Your turn</h2><form class="write live"><label for="say">What should the sky say?</label><span><input id="say" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button type="submit">Fire</button></span></form></div>
     <div class="live"><p class="aside">Pick a shell, then touch the sky or the water.</p><p class="links shells" role="group" aria-label="Shells">{% assign kinds = "peony,Peony;willow,Willow;crossette,Crossette;palm,Palm;ring,Ring;brocade,Brocade;strobe,Strobe;crackle,Crackle" | split: ";" %}{% for k in kinds %}{% assign w = k | split: "," %}<button type="button" data-do="shell" data-kind="{{ w[0] }}" aria-pressed="false">{{ w[1] }}</button> {% endfor %}</p></div>
   </div></section>

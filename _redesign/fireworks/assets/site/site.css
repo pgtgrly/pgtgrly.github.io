@@ -329,7 +329,7 @@ button[aria-pressed='true'] {
   }
   .fuse a {
     width: 34px;
-    height: 44px;
+    height: 25px; /* the two links begin under it */
     margin: 0;
     padding: 0;
   }
@@ -355,6 +355,7 @@ button[aria-pressed='true'] {
   .fuse a[aria-current] span {
     position: absolute;
     top: 20px;
+    pointer-events: none;
     left: calc(var(--i) * (34px - 100cqw) / 5); /* always at the left: the two links have the right */
     font-size: 1.02rem;
     white-space: nowrap;
@@ -504,7 +505,7 @@ html:not(.js) .list {
 }
 @media (max-aspect-ratio: 112/100) {
   :root {
-    --exits-top: 11px;
+    --exits-top: 13px;
     --exits-side: 18px;
   }
 }

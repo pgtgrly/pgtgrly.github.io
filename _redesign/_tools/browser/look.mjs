@@ -55,7 +55,8 @@ const rounds = {
       // .live: a part that can only be used with the script, so it is right to leave it out here
       const hidden = await page.evaluate(() => {
         const shows = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
-        return [...document.querySelectorAll('main h1, main h2, main h3, main a[href]')]
+        // a link to another part of this page may say "play it again", and there is nothing to play here
+        return [...document.querySelectorAll('main h1, main h2, main h3, main a[href]:not([href^="#"])')]
           .filter((e) => !e.closest('.app, .vh, .live') && !shows(e))
           .map((e) => e.textContent.trim().slice(0, 40));
       });

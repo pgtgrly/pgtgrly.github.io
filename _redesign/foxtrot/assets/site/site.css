@@ -14,7 +14,7 @@
   --head: 'Foxtrot Showcard', 'Arial Black', sans-serif;
   --paper: #f0e0b8;
   --press: #241812; /* printer's ink */
-  --red: #9c3423;
+  --red: #8a2a1b;
   --edge: clamp(1.1rem, 3.2vw, 3rem);
   --travel: 110svh; /* how much scrolling there is between two stops */
   --aside-face: var(--head);

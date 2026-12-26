@@ -3,7 +3,7 @@
 :root {
   --bg: #d9ccb6;
   --ink: #201811;
-  --link: #1f4a2b;
+  --link: #1a4025;
   --tint: #e6dcca;
   --line: #20181155;
   --focus: #201811;
@@ -79,6 +79,10 @@
 }
 .lit .on [data-lies] {
   pointer-events: auto;
+}
+/* the arrows between the apps take a press wherever they are: not from another stop */
+.lit .plot:not(.on) .apps-nav :is(button, a) {
+  pointer-events: none;
 }
 .lit .on .rock,
 .lit .on .raked {

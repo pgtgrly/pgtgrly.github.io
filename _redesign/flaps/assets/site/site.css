@@ -209,6 +209,7 @@
 }
 @media (max-width: 619px) {
   .lit .sign {
+    --aside-size: 1.06rem;
     font-size: 1.12rem;
   }
   .lit .sign h2 {
@@ -289,6 +290,11 @@ html:not(.lit) .studio h2 {
 }
 html:not(.lit) .studio .big {
   --fs: clamp(1.3rem, 3.6vw, 2.6rem);
+}
+/* small letters: without the gaps between the cards, which would run through them */
+html:not(.lit) .studio .big span {
+  background: linear-gradient(#fff5, #fff2 50%, #fff3 50%, #fff1);
+  background-size: 100% 1.22em;
 }
 html:not(.lit) .studio h3 {
   font: 700 clamp(1.4rem, 3vw, 2.1rem)/1.15 var(--body);

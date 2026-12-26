@@ -1,14 +1,15 @@
 {
   "visits": {},
   "shots": {
-    "below": [
-      "low phone 3"
+    "doodles": [
+      "phone 4",
+      "desktop 4"
     ],
-    "casino": [
-      "phone 4"
+    "everygame": [
+      "small phone 4"
     ],
-    "culture": [
-      "phone 3"
+    "fireworks": [
+      "phone 1"
     ]
   },
   "check": {
@@ -18,7 +19,8 @@
       "comic": "letters with a line round them",
       "crontab": "door",
       "daemons": "walk",
-      "dominoes": "put away"
+      "dominoes": "put away",
+      "exploded": "links within the page"
     }
   },
   "time": {}

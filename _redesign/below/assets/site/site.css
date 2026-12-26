@@ -276,6 +276,11 @@ html {
     margin-top: -2.6rem; /* the Sound button is over its lower half */
   }
 }
+@media (max-height: 655px) and (max-aspect-ratio: 9/10) {
+  .ring {
+    margin-top: -4.6rem;
+  }
+}
 .js .front .aside,
 .js .aside {
   right: 11rem;

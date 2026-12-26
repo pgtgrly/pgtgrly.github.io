@@ -276,7 +276,7 @@ html:not(.js) .front .vh {
 }
 html:not(.js) .front h1 {
   max-width: 6ch;
-  font-size: clamp(5rem, 21vw, 19rem);
+  font-size: clamp(3.2rem, 16vw, 19rem);
   line-height: 0.82;
 }
 html:not(.js) .front .vh {
