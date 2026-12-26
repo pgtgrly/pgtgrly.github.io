@@ -1,6 +1,21 @@
 {
   "visits": {},
-  "shots": {},
+  "shots": {
+    "truck": [
+      "phone 3",
+      "phone 4",
+      "desktop 4",
+      "desktop 1"
+    ],
+    "varnish": [
+      "phone 3",
+      "phone 5"
+    ],
+    "windhorse": [
+      "low phone 3",
+      "desktop 5"
+    ]
+  },
   "check": {
     "again": {
       "ascii": "drawings are not words",

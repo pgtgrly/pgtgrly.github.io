@@ -283,7 +283,7 @@ li span {
 }
 /* on a phone, until the script knows it is tall */
 @media (max-aspect-ratio: 1) {
-  .js:not(.tall) .top {
+  html:not(.tall) .top {
     top: 2.3rem;
   }
 }

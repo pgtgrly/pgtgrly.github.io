@@ -5,7 +5,7 @@ import { arc, lift, spline, swell } from '../paint/brush.js';
 
 const TAU = Math.PI * 2;
 const W = 0.012;
-export const FIVE = [P.azurite, P.chalk, P.cinnabar, P.malachite, P.orpiment];
+export const FIVE = [P.azurite, P.chalk, P.cinnabar, mix(P.malachite, P.indigo, 0.24), P.orpiment];
 export const PRINT = [P.pale, P.azurite, P.straw, P.mint, P.lac]; // what each is printed with
 
 // how a rope hangs between a and b

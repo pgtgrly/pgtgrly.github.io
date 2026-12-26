@@ -187,10 +187,10 @@ body {
   margin: 0 0 0.28em;
   font-size: 1.55em;
   line-height: 1.1;
-  color: #1246b8;
+  color: #0a2270;
 }
 .driving .next a {
-  color: #0b3fa8;
+  color: #0a2270;
 }
 .driving .next a:hover {
   color: #a30f1c;
@@ -249,7 +249,10 @@ body {
   position: absolute;
   left: 1.4rem;
   bottom: 4.35rem;
-  margin: 0;
+  margin: 0 0 0 -0.5em;
+  padding: 0.22em 0.5em 0.12em;
+  border-radius: 4px;
+  background: rgb(28 15 10 / 0.5);
   color: #fff3d6;
   font-size: 0.95rem;
   line-height: 1.2;
@@ -337,12 +340,27 @@ body {
     display: block;
     white-space: normal;
   }
+  .driving [data-kind='posts'] li span {
+    display: inline;
+    white-space: nowrap;
+  }
+  .driving .text h2,
+  .driving .next h3 {
+    font-size: 1.45em;
+  }
   .driving [data-kind='name'] .text {
     --f: 14px;
   }
   .driving [data-kind='studio'] .text {
     --f: 15px;
     padding: 0 0.7em;
+    line-height: 1.25;
+  }
+  .driving [data-kind='studio'] .big {
+    font-size: 1.1em;
+  }
+  .driving .next .apps-nav {
+    margin-top: 0.1em;
   }
   .driving [data-kind='links'] .text {
     --f: 16px;

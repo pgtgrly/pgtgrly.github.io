@@ -5,6 +5,8 @@
   src: url('/assets/site/type/inknut-antiqua-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
+  ascent-override: 128%; /* its own is 170 and 88, three lines' worth: the letters stand where they did */
+  descent-override: 45%;
   font-display: swap;
 }
 @font-face {
@@ -12,5 +14,7 @@
   src: url('/assets/site/type/inknut-antiqua-700.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
+  ascent-override: 128%;
+  descent-override: 45%;
   font-display: swap;
 }

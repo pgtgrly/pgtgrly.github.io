@@ -35,7 +35,7 @@ function paper(app, i, w, h, px, back) {
   plank(3, 3, w - 6, h - 6, col, edge, 3);
   // its picture, very pale, behind the words
   A.ctx().fillStyle = faint;
-  A.ctx().globalAlpha = 0.55;
+  A.ctx().globalAlpha = 0.45;
   draw(A.ctx(), app, w / 2, h / 2, Math.min(w, h) * 0.78);
   A.ctx().globalAlpha = 1;
   for (const [x, y, a] of [

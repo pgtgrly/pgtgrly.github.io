@@ -117,7 +117,7 @@ export function back(kind, w, h, px, tall) {
   if (kind === 'name') return nameBack(w, h, px, tall);
   const { rays, ring, plank: col, seed } = LOOKS[kind];
   const studio = kind === 'studio';
-  const art = studio ? 4 : h * 0.27;
+  const art = studio ? 4 : h * (tall && kind === 'posts' ? 0.2 : 0.27); // the posts need the room on a phone
   const board = A.board(w, h, px, rays[0], seed);
   const [pattern, a, c1, c2] = ring;
   A.rays(w / 2, T + art, w * 1.2, 20, ...rays);

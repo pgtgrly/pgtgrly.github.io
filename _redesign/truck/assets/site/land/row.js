@@ -12,6 +12,10 @@ export class Row {
   constructor(meshes, step, count, spot, far = []) {
     Object.assign(this, { meshes: [...meshes, ...far], kinds: meshes.length, step, count, spot, last: -1 });
     this.plain = far.length;
+    // any one kind may come up at every place: without room for that many, the graphics card draws none of them
+    for (const o of this.meshes.flat())
+      if (o.instanceMatrix.count < count)
+        o.instanceMatrix = new T.InstancedBufferAttribute(new Float32Array(count * 16), 16);
   }
   run(S) {
     const a = Math.floor((S - 14) / this.step);
