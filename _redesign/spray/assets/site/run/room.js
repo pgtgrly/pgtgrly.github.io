@@ -46,6 +46,7 @@ async function wordsFirst() {
     dark = n > 1 && n < 5;
   root.style.setProperty('--wait', dark ? '#2b2338' : '#cdbfa3');
   root.style.setProperty('--top', dark ? '#f7efdf' : '#17161c');
+  root.style.setProperty('--top-glow', dark ? '#2b2338' : '#f3eee2');
   root.classList.add('lit');
   w[n].classList.add('on');
   await new Promise((go) => {

@@ -241,7 +241,14 @@
   color: var(--top, #17161c);
 }
 .lit .top a {
+  --glow: 0 0 0.16em var(--top-glow, #f3eee2);
   color: inherit;
+  text-shadow:
+    var(--glow),
+    var(--glow),
+    var(--glow),
+    var(--glow),
+    0 0 0.5em var(--top-glow, #f3eee2);
 }
 .lit .desk {
   position: fixed;

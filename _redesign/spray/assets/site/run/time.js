@@ -41,10 +41,9 @@ export function place() {
   if (s !== shown && !now.plain) {
     shown = s;
     signs.forEach((e, k) => e.classList.toggle('on', k === s));
-    root.style.setProperty(
-      '--top',
-      [0, 1, 5].includes(s) || (s < 0 && [0, 1, 5].includes(i)) ? '#17161c' : '#f7efdf',
-    );
+    const day = [0, 1, 5].includes(s) || (s < 0 && [0, 1, 5].includes(i));
+    root.style.setProperty('--top', day ? '#17161c' : '#f7efdf');
+    root.style.setProperty('--top-glow', day ? '#f3eee2' : '#2b2338');
   }
 }
 export function step(dt, real = dt) {
