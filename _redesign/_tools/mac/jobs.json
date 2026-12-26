@@ -1,15 +1,27 @@
 {
   "visits": {},
   "shots": {
-    "doodles": [
+    "glass": [
+      "desktop 3",
+      "desktop 4",
+      "desktop 7",
+      "phone 3",
       "phone 4",
-      "desktop 4"
+      "phone 7"
     ],
-    "everygame": [
-      "small phone 4"
+    "halflight": [
+      "phone 2"
     ],
-    "fireworks": [
-      "phone 1"
+    "instant": [
+      "small phone 6",
+      "phone 7"
+    ],
+    "goldleaf": [
+      "phone 4",
+      "phone 5"
+    ],
+    "kaleido": [
+      "small phone 1"
     ]
   },
   "check": {
@@ -20,7 +32,10 @@
       "crontab": "door",
       "daemons": "walk",
       "dominoes": "put away",
-      "exploded": "links within the page"
+      "exploded": "links within the page",
+      "glass": "every pane",
+      "truck": "every stop",
+      "greetings": "the menu on a phone"
     }
   },
   "time": {}

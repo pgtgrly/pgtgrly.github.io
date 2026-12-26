@@ -56,8 +56,11 @@ const rounds = {
       const hidden = await page.evaluate(() => {
         const shows = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
         // a link to another part of this page may say "play it again", and there is nothing to play here
-        return [...document.querySelectorAll('main h1, main h2, main h3, main a[href]:not([href^="#"])')]
-          .filter((e) => !e.closest('.app, .vh, .live') && !shows(e))
+        const all = [...document.querySelectorAll('main h1, main h2, main h3, main a[href]:not([href^="#"])')];
+        // on a phone the menu may leave out what stands further down as well
+        const seen = new Set(all.filter(shows).map((e) => e.textContent.trim()));
+        return all
+          .filter((e) => !e.closest('.app, .vh, .live') && !shows(e) && !seen.has(e.textContent.trim()))
           .map((e) => e.textContent.trim().slice(0, 40));
       });
       if (hidden.length)

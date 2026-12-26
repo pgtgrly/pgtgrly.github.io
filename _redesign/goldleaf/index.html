@@ -38,8 +38,8 @@ layout: null
   <section class="stop talks" id="talks" tabindex="-1" aria-labelledby="h-t">
     <h2 id="h-t">Talks</h2>
     <p class="lede">{{ t.talking }}</p>
-    <ul class="cloths">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
-    <p class="moves how aside look">The rabbit is sure about it this time.</p>
+    <ul class="cloths">{% for k in t.talks limit: 3 %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+    {% if t.talks.size > 3 %}{% comment %}there are three cloths on the line{% endcomment %}<ul class="rest">{% for k in t.talks offset: 3 limit: 4 %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>{% else %}<p class="moves how aside look">The rabbit is sure about it this time.</p>{% endif %}
   </section>
   <section class="stop writing" id="writing" tabindex="-1" aria-labelledby="h-b">
     <h2 id="h-b">Writing</h2>
@@ -51,7 +51,7 @@ layout: null
     <h2 id="h-e">The way you came</h2>
     <nav class="go" aria-label="Links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></nav>
     <p class="moves how aside">Press anything in the hand to go back to it.</p>
-    <nav class="tiny moves" aria-label="Go back to"><a href="#me"><span>The name</span></a><a href="#work"><span>Work</span></a><a href="#studio"><span>The studio</span></a><a href="#talks"><span>Talks</span></a><a href="#writing"><span>Writing</span></a></nav>
+    <nav class="tiny moves" data-nested aria-label="Go back to"><a href="#me"><span>The name</span></a><a href="#work"><span>Work</span></a><a href="#studio"><span>The studio</span></a><a href="#talks"><span>Talks</span></a><a href="#writing"><span>Writing</span></a></nav>
   </section>
 </main>
 <p class="tools moves"><button type="button" data-sound aria-pressed="false">Sound on</button></p>

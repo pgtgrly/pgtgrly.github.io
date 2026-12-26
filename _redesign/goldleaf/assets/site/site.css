@@ -186,12 +186,21 @@
 }
 .deep :is(.cloths, .books) li span {
   display: block;
-  font-size: 0.84em;
+  font-size: max(0.84em, 13.7px);
   margin-top: 0.3em;
   color: #4b2c17;
 }
 .deep .books li {
   line-height: 1.14;
+}
+.rest {
+  font-size: 0.94em;
+}
+.rest li + li {
+  margin-top: 0.3em;
+}
+.rest span {
+  white-space: nowrap;
 }
 .deep .tiny {
   position: fixed;

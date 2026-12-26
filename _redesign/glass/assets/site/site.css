@@ -342,7 +342,7 @@ body {
   all: unset;
   pointer-events: auto;
   cursor: pointer;
-  font: 700 1em/1 var(--body);
+  font: 700 1.02em/1 var(--body);
   white-space: nowrap;
   color: #2a1004;
   padding: 0.1em 0.06em 0;

@@ -768,6 +768,9 @@ html:not(.js) .studio .in::before {
 }
 .inner .nav a {
   color: #ffe2ae;
+  text-shadow:
+    0 0 0.3em #030103,
+    0 0 0.9em #030103;
   font: 700 1.05rem/1 var(--head);
 }
 .inner .mast-in,
@@ -823,8 +826,8 @@ html:not(.js) .studio .in::before {
 }
 @media (max-width: 23.4rem) {
   :root {
-    --exits-top: 27px;
-    --exits-side: 16px;
+    --exits-top: 36px;
+    --exits-side: calc(100vw - 197px); /* under the two short words */
   }
 }
 /* end */

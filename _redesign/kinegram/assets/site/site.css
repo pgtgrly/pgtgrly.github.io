@@ -593,5 +593,9 @@ html:not(.js) .inner {
   :root {
     --exits-side: 14px; /* clear of the post in the middle of the table */
   }
+  html:not(.js) {
+    --exits-ink: #fff;
+    --exits-halo: 0 0 0.4em #1833a8, 0 0 0.2em #1833a8;
+  }
 }
 /* end */

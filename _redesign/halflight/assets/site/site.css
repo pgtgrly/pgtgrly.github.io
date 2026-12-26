@@ -198,7 +198,7 @@ html:not(.lit) .tools {
 }
 .news span {
   white-space: nowrap;
-  font-size: 0.86em;
+  font-size: 0.9em;
 }
 .lit .print[data-print='end'] {
   text-align: center;
@@ -237,6 +237,22 @@ html:not(.lit) .tools {
   }
   .lit .print[data-print='bio'] {
     font-size: calc(var(--u, 1) * 20px);
+  }
+  /* the arrows stand beside the last line, so that the words can be larger */
+  .lit .print[data-print='studio'] {
+    --app-size: 2rem;
+  }
+  .lit .print[data-print='studio'] .apps-nav {
+    position: absolute;
+    right: 0;
+    bottom: -0.35rem;
+    margin: 0;
+  }
+  .lit .print[data-print='studio'] .apps-nav:has(.dot:nth-child(6)) .dot {
+    display: none;
+  }
+  .lit .print[data-print='studio'] h2 {
+    font-size: 1.5em;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {

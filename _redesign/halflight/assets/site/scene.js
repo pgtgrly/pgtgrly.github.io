@@ -166,7 +166,7 @@ function stand() {
   // the workshop
   {
     const w = tall ? 3.5 : 3.2,
-      hh = tall ? 3.15 : 3.5,
+      hh = tall ? 3.3 : 3.5,
       d = tall ? D(3.95, 7.6) : D(low ? 8 : 9.4, low ? 5.7 : 8.1),
       c = low ? 3.95 : 4.3,
       y = tall ? 3.35 : 0.95;

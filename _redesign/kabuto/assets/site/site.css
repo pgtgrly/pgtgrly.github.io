@@ -487,6 +487,10 @@ html:not(.lit) :is(.js-only, .lit-only) {
 .narrow .app .line {
   font-size: 1.1rem;
 }
+/* many apps: the arrows alone, beside the button */
+.narrow .apps-nav:has(.dot:nth-child(6)) .dot {
+  display: none;
+}
 .narrow .apps {
   margin-top: 0.9rem;
 }

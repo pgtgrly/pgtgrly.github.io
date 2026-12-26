@@ -276,6 +276,10 @@ html:not(.js) .moves {
   .stop {
     padding: 5rem 1.15rem 6.5rem;
   }
+  /* many apps: the arrows alone, beside the button */
+  .front .apps-nav:has(.dot:nth-child(6)) .dot {
+    display: none;
+  }
   .hero {
     flex-direction: column;
     justify-content: flex-end;
@@ -450,7 +454,10 @@ html:not(.js) .copy {
 html:not(.js) .hero {
   display: block;
   padding-top: 8rem;
-  background: linear-gradient(180deg, #4cc4be, var(--bg));
+  background: linear-gradient(180deg, #0f7176, var(--bg));
+}
+html:not(.js) {
+  --exits-ink: rgb(255, 250, 240);
 }
 html:not(.js) h2.vh {
   position: static !important;

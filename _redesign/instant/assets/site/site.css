@@ -202,6 +202,16 @@
   clip-path: none;
   pointer-events: auto;
 }
+/* whatever flies past behind them */
+.js .front .copy {
+  text-shadow:
+    0 0 0.25em #04070a,
+    0 0 0.7em #04070a,
+    0 0 1.6em #04070a;
+}
+.js .front .copy button {
+  text-shadow: none;
+}
 .w {
   display: inline-block;
 }
@@ -340,12 +350,9 @@
     left: 5vw;
     right: 5vw;
     width: auto;
-    top: 47vh;
-    bottom: auto;
+    top: auto;
+    bottom: 5.4rem; /* clear of the clock, however long the list is */
     translate: none;
-  }
-  .js .calm .copy {
-    top: 67vh;
   }
   .js .front .name .copy,
   .js .front .again .copy {
@@ -371,9 +378,6 @@
   }
   .front .studio h2 {
     font-size: min(1.95rem, 6.6vw);
-  }
-  .js .front .studio .copy {
-    top: 45vh;
   }
   .front p {
     margin-top: 0.45rem;

@@ -111,7 +111,9 @@ export function build() {
   });
   state.leaves = view === undefined ? border(state.L) : [];
   words(true);
-  $('.books')?.classList.toggle('small', ((state.L.books[0].k * state.L.f) / state.L.shelfW) * 190 < 88);
+  // on small books there is room for the titles alone
+  const page = (state.L.books[0].k * state.L.f) / state.L.shelfW;
+  $('.books')?.classList.toggle('small', page * 190 < (tall ? 136 : 88));
 }
 // the words that hang in the picture: on cloths, on books, on the little things in the hand
 export const cloth = $$('.cloths li'),
@@ -127,9 +129,9 @@ export function words(fresh) {
         el.style.width = w * full * (q.kx || 1) + 'px';
         el.style.fontSize =
           (q.cl
-            ? clamp(full * 27, 11, 26)
+            ? clamp(full * 27, 13.8, 26)
             : state.L.tall || state.L.short
-              ? clamp(full * 21, state.L.short ? 9.4 : 10.5, 26)
+              ? clamp(full * 21, state.L.short ? 9.4 : 13.7, 26)
               : clamp(full * (q.big || 20), 12.5, 34)) + 'px';
       }
       el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${((k * q.k) / full).toFixed(4)})`;

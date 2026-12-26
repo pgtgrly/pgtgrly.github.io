@@ -72,6 +72,10 @@ html:not(.js) .live {
 .front button:hover {
   text-decoration: underline;
 }
+/* without a script nobody tells the menu which colour is under it */
+html:not(.js) .front .top {
+  position: absolute;
+}
 [data-ink='light'] .top,
 [data-ink='light'] .knobs,
 [data-ink='light'] .note,
@@ -239,12 +243,18 @@ html.late:not(.lit) .big {
 }
 .three {
   color: #fff3da;
+  text-shadow:
+    0 0 0.35em #07331f,
+    0 0 0.9em #07331f;
 }
 .four {
   color: #0d1a40;
 }
 .five {
   color: #fff6ec;
+  text-shadow:
+    0 0 0.3em #1a0826,
+    0 0 0.8em #1a0826;
 }
 .js .one {
   width: calc(var(--ball) * 1.3);

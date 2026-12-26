@@ -146,6 +146,9 @@ async function go(page, u, before) {
     .catch((e) => e);
   await calm(page, 500);
   if (moved === true && (await page.evaluate(() => scrollY)) > before) return true;
+  // a page that can't scroll at all: a stop is something that has been opened
+  const long = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+  if (moved === true && long < 1.05) return u < 10;
   // this one doesn't scroll the page by itself: go to that part of it
   const there = await page.evaluate((u) => {
     const named = [...document.querySelectorAll('.stop')];
@@ -161,7 +164,7 @@ async function go(page, u, before) {
   if (there) await calm(page, 700);
   if (!there || (await page.evaluate(() => scrollY)) > before) return there;
   // or it has its words in a frame that stays where it is, and the scroll says nothing
-  return moved === true && (await page.evaluate(() => document.documentElement.scrollHeight > innerHeight * 1.5));
+  return moved === true && long > 1.5;
 }
 
 // Goes down an ordinary page, one screen at a time.

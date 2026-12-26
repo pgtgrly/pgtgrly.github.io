@@ -183,16 +183,26 @@ function buried(passing) {
     passing === true ||
     (passing === 'foot' && bar.getBoundingClientRect().top > innerHeight / 2) ||
     bar.matches('[data-over]');
+  // faded or cut away with something it is in: nobody sees it, and nobody presses it
+  const away = (e) => {
+    for (let a = e; a; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (/^inset\(50%/.test(s.clipPath) || +s.opacity < 0.05) return true;
+    }
+    return false;
+  };
   const out = [];
   for (const e of document.querySelectorAll('a[href], button')) {
     const r = e.getClientRects()[0];
     if (!r || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
-    if (getComputedStyle(e).pointerEvents === 'none') continue; // put away: a press goes through it anyway
+    if (getComputedStyle(e).pointerEvents === 'none' || away(e)) continue; // put away: a press goes through it anyway
     for (const along of [0.25, 0.5, 0.75]) {
       const top = document
         .elementFromPoint(r.left + r.width * along, r.top + r.height / 2)
         ?.closest('a[href], button');
       if (!top || top === e || top.contains(e) || e.contains(top)) continue;
+      // `data-nested`: links to things that stand one in front of another, as in a picture
+      if (e.closest('[data-nested]')?.contains(top)) continue;
       const held = stays(e);
       const goes = !held || (passing === true && getComputedStyle(held).position === 'sticky');
       if (stays(top) && goes && lets(stays(top))) continue;
