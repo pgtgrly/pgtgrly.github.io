@@ -1,0 +1,47 @@
+---
+layout: null
+---
+{%- comment -%}
+  The page: five stops, one after another. Every word of Pranav's comes from content/ ({{ t.bio }} and so on), so it changes
+  in all worlds at once. Words that belong to this world only go in <p class="aside">: they look different, and never say "I".
+  CHANGE FIRST: the lines with class="aside", and the text on the button with data-bang.
+{%- endcomment -%}
+{%- assign t = site.data.things -%}
+<!doctype html>
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world" data-world="page" aria-hidden="true"></canvas>
+<header class="stop hail" data-stop="name">
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <h1>{{ t.name }}</h1>
+  <div class="card"><p class="lead">{{ t.bio }}</p><p class="aside">The letters are loose. Touch one.</p></div>
+</header>
+<main id="more">
+  <section class="stop" data-stop="talks" data-side="left" aria-labelledby="h-t">
+    <div class="card"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p>
+      <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+  </section>
+  <section class="stop" data-stop="studio" data-side="right" aria-labelledby="h-s">
+    <div class="card"><h2 id="h-s">{{ t.studio.name }}</h2><p>{% for l in t.studio.line %}{{ l }} {% endfor %}{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
+      <p class="bang"><button type="button" data-bang>Light the fuse</button></p></div>
+  </section>
+  <section class="stop" data-stop="writing" data-side="left" aria-labelledby="h-w">
+    <div class="card"><h2 id="h-w">Writing</h2>
+      <ol>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
+  </section>
+</main>
+<footer class="stop" data-stop="end" data-side="right">
+  <div class="card"><h2>Find me</h2>
+    <ul class="ways">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <p class="outs">{% for w in t.ways %}<a href="{{ w.url }}">{{ w.name }}</a> {% endfor %}</p><p class="aside">That was the last of it. The way back is up.</p></div>
+</footer>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>
