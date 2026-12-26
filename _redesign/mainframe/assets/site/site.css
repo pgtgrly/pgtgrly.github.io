@@ -237,9 +237,10 @@
     text-decoration-thickness: 2px;
   }
   .filmed .tubes span {
-    margin-top: 0.4rem;
+    margin-top: 0.1rem;
     color: #fff4e2;
-    font-size: 21px;
+    font-size: 27px;
+    line-height: 1.2;
   }
 }
 

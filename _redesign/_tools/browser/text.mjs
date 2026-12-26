@@ -7,7 +7,8 @@ const FAINT_LARGE = 3; // the same for text over 24 px, or 18.5 px and bold
 // Runs in the page: one entry for every line of text in view. `passing`: the page is on its way down, and words
 // that are just going under a bar that stays where it is will come out again. Not when they stay where they are too.
 // 'foot': the same, but only for a bar at the foot, because the page is at its top and can't go further up.
-// A bar with `data-over` is made for that: on every screen the page runs on under it.
+// A bar with `data-over` is made for that: on every screen the page runs on under it. So do words that a scene lays into
+// its picture (a matrix3d): they are fixed for the browser, but travel with the picture.
 function lines(passing) {
   const W = innerWidth,
     H = innerHeight,
@@ -62,12 +63,15 @@ function lines(passing) {
     passing === true ||
     (passing === 'foot' && bar.getBoundingClientRect().top > H / 2) ||
     bar.matches('[data-over]');
-  const under = (e, x, ys) =>
-    !stays(e) &&
-    ys.some((y) => {
+  const under = (e, x, ys) => {
+    const held = stays(e),
+      laid = held && /matrix3d/.test(held.style.transform);
+    if (held && !laid) return false;
+    return ys.some((y) => {
       const a = stays(document.elementFromPoint(x, y));
-      return a && !a.contains(e) && lets(a);
+      return a && !a.contains(e) && (laid ? a.matches('[data-over]') : lets(a));
     });
+  };
   // Words on something that leans: the box round a line of them is much taller than the line. For each line, the middle of
   // its first letter and of its last one, and how tall a letter's box is.
   const turned = (e) => {
@@ -214,6 +218,7 @@ function buried(passing) {
       const held = stays(e);
       const goes = !held || (passing === true && getComputedStyle(held).position === 'sticky');
       if (stays(top) && goes && lets(stays(top))) continue;
+      if (held && /matrix3d/.test(held.style.transform) && stays(top)?.matches('[data-over]')) continue;
       out.push(`“${says(top)}” covers part of “${says(e)}”`);
       break;
     }

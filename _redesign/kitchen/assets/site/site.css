@@ -48,6 +48,7 @@
   font-size: clamp(1.2rem, 1.55vw, 1.5rem);
   line-height: 1.32;
 }
+html:has(> .front),
 .front {
   overflow-x: clip;
 }

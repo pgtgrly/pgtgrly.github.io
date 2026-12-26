@@ -140,6 +140,10 @@ html:not(.js) .print {
   box-sizing: border-box;
   overflow: visible;
 }
+/* put away: the arrows between the apps let a press through as well */
+.lit .pin[style*='pointer-events: none'] .apps-nav button {
+  pointer-events: none;
+}
 .job h2 {
   font: 800 1em/1.18 var(--body);
 }
@@ -159,12 +163,12 @@ html:not(.js) .print {
 }
 .lit .sign a,
 .lit .sheet a {
-  font-size: 1.06em;
+  font-size: max(1.06em, 13.8px);
   line-height: 1.2;
 }
 .lit .sign span,
 .lit .sheet span {
-  font-size: 0.86em;
+  font-size: max(0.86em, 13.7px);
   margin-top: 0.35em;
   line-height: 1.25;
 }
@@ -213,7 +217,7 @@ html:not(.js) .print {
   margin: 0;
 }
 .lit .moon .outs {
-  font: 700 0.22em/1.2 var(--body);
+  font: 700 max(0.22em, 13.8px)/1.2 var(--body);
   letter-spacing: 0;
   margin: 0.5em 0 0;
 }
@@ -311,6 +315,20 @@ html:not(.lit) :is(.hint, .catch, .sound),
   }
   .lit .side h2 {
     font-size: 1.62em;
+  }
+  /* the arrows stand beside the app's name, so that the words can be larger */
+  .lit .side .apps {
+    --app-size: 2rem;
+    position: relative;
+  }
+  .lit .side .apps-nav {
+    position: absolute;
+    right: -0.3rem;
+    top: -0.75rem;
+    margin: 0;
+  }
+  .lit .side .apps-nav:has(.dot:nth-child(6)) .dot {
+    display: none;
   }
   .lit .sound,
   .lit[data-at='0'] .sound {

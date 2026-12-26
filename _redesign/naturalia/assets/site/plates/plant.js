@@ -10,8 +10,11 @@ let held = null;
 
 export default function (press, words, el) {
   const place = count++;
-  const list = el.closest('[data-total]');
+  const list = el.closest('[data-total], [data-posts]');
   const all = list.children.length;
+  // on a post: which one it is, of all of them, so that it has the same plant as on the front page
+  const posts = list.dataset.posts?.split('|').slice(0, -1);
+  const total = posts ? posts.length - Math.max(0, posts.indexOf(el.dataset.seed)) : list.dataset.total;
   let body = null;
   return {
     lay(w, h) {
@@ -19,7 +22,7 @@ export default function (press, words, el) {
         press.gl,
         plant({
           seed: seedOf(el.dataset.seed),
-          number: list.dataset.total - 1 - place,
+          number: total - 1 - place,
           fade: place ? 0.25 + (0.75 * place) / all : 0,
         }),
       );

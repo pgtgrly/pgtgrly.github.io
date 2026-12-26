@@ -549,7 +549,6 @@
   bottom: 0;
   max-width: none;
   image-rendering: pixelated;
-  pointer-events: none;
 }
 .inner .nav {
   position: relative;
@@ -681,6 +680,11 @@ html:not(.js) .s-name .vh {
     0 calc(6 * var(--px)) #f8ac52,
     0 calc(8 * var(--px)) #b0433f,
     0 calc(10 * var(--px)) #3a1236;
+}
+html:not(.js) .line {
+  position: static;
+  display: block;
+  text-align: left;
 }
 html:not(.js) .live,
 html:not(.js) [data-sound] {

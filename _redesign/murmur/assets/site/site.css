@@ -23,6 +23,10 @@
   font-size: 1.14rem;
   line-height: 1.5;
 }
+html:has(> .front),
+.front {
+  overflow-x: clip;
+}
 .sky {
   position: fixed;
   inset: 0;
@@ -249,7 +253,7 @@ input {
   font: 600 1.7rem/1.2 var(--body);
 }
 input:focus-visible {
-  outline: 0;
+  outline-offset: 0.3rem;
   border-bottom-width: 4px;
   margin-bottom: -2px;
 }
@@ -284,7 +288,7 @@ form button {
     font-size: 3.2rem;
   }
   .top {
-    gap: 0 1.2rem;
+    gap: 0 0.95rem;
     padding: 0.7rem var(--gutter);
   }
   .front h1 {
@@ -320,7 +324,7 @@ form button {
   .writing .say {
     --from: 50lvh;
   }
-  .writing li:nth-child(n + 4) {
+  .lit .writing li:nth-child(n + 4) {
     display: none;
   }
   .act ul {

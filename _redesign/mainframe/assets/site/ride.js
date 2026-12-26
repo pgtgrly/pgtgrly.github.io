@@ -128,7 +128,7 @@ const rail = (two, first) => [
         eye: [WALL_X - 38, 11.5, WALL_Z + 38],
         yaw: 0.65,
         pitch: 0.02,
-        f: 1.8,
+        f: 2.32, // so near that the smallest date on the tubes can be read
         focus: 50,
         iris: 0.24,
         flare: 0.1,

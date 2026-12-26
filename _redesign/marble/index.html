@@ -14,7 +14,7 @@ layout: null
 <a class="skip" href="#work">Skip to the work</a>
 {% include exits.html %}
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" data-over aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="stop hero" data-stop="name">
   <h1>Pranav Garg</h1>
   <div class="sign cream" data-at="0" data-plate="cream"><p class="lede">{{ t.bio }}</p><p class="hint aside">Scroll to follow a marble. Tap one to ride it.</p></div>
@@ -43,7 +43,7 @@ layout: null
   <h2>That’s the bottom</h2><p class="aside look">The lift takes the marbles back up. You can go with them.</p>
   <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/blog/">{{ t.say.blog }}</a></p><p class="go"><a href="#top">Back to the top</a></p></div>
 </footer>
-<p class="keys"><button type="button" data-do="ride" aria-pressed="false">Ride a marble</button><button type="button" data-do="gate">Shut the gate</button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
+<p class="keys" data-over><button type="button" data-do="ride" aria-pressed="false">Ride a marble</button><button type="button" data-do="gate">Shut the gate</button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>

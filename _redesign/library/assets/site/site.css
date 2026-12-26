@@ -408,16 +408,16 @@
     line-height: 1.32;
   }
   .js #studio h2 {
-    font-size: 2.1em;
+    font-size: 1.85em;
   }
   .js #studio .shelf {
-    line-height: 1.28;
+    line-height: 1.26;
   }
   .js #studio .shelf p.after {
     margin-top: 0.1em;
   }
   .js #studio .shelf p + p {
-    margin-top: 0.45em;
+    margin-top: 0.3em;
   }
   .js .new {
     margin-top: 0.15em;
