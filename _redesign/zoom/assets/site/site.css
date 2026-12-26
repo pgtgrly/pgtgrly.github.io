@@ -337,6 +337,17 @@ html {
 .tools button {
   pointer-events: auto;
 }
+.stop[data-far] :is(a, button) {
+  pointer-events: none !important;
+}
+/* where it is bright and busy behind them */
+html:is([data-at='4'], [data-at='5'], [data-at='6']) .tools::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2.4rem 0 0;
+  background: linear-gradient(#0000, #000000b8);
+}
 .tools {
   color: #17130f;
 }

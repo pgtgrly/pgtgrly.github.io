@@ -106,11 +106,12 @@ function lines(passing) {
   const ids = new Map();
   for (let t; (t = texts.nextNode()); ) {
     const e = t.parentElement;
-    // a hidden `pre` is a drawing made of letters, not words. `data-far`: a sign seen from far, whose words are for the next stop
+    // a hidden `pre` is a drawing made of letters, not words. `data-far`: a sign seen from far, whose words are for the next
+    // stop, or a whole stop (`.stop[data-far]`) that the visitor has yet to come close to
     if (
       !t.data.trim() ||
       e.closest(
-        'script, style, noscript, template, svg, .skip, .vh, dialog:not([open]), [aria-hidden="true"] pre, [aria-hidden="true"][data-far]',
+        'script, style, noscript, template, svg, .skip, .vh, dialog:not([open]), [aria-hidden="true"] pre, [aria-hidden="true"][data-far], .stop[data-far]',
       )
     )
       continue;

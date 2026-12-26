@@ -35,6 +35,7 @@ export const words_ = () => {
         : `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${c.r.toFixed(4)}rad) scale(${m.toFixed(4)})`;
     s.style.opacity = m > 2.4 ? clamp(1 - (m - 2.4) / 3.6) : 1;
     s.classList.toggle('on', m > 0.72 && m < 1.5);
+    s.toggleAttribute('data-far', m < 0.5); // still far away: a press on it goes to the picture
   }
   for (const s of stops)
     if (!got.has(s)) {

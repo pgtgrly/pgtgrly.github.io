@@ -316,6 +316,8 @@ const start = () => {
     };
     window.photograph = (v, n = 20) => {
       state.pin = v;
+      // held still the page isn't scrolled, and these two would stand where nobody sees them
+      $('.exits').style.visibility = v < 0.5 ? '' : 'hidden';
       for (let i = 0; i < n; i++) advance(0.05);
       draw();
       return [mod(Math.floor(v)), B.w];
