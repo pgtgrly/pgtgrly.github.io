@@ -1,7 +1,7 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 """The same site with other words, to find out what a world does when they change. This only touches a copy.
 
-many   every line says something else, and there are twelve posts, six talks and six apps
+many   every line but Pranav's name says something else, and there are twelve posts, six talks and six apps
 few    one post, one talk, and one app that has nothing to spell
 none   no app at all
 """
@@ -62,7 +62,10 @@ def word_files(folder):
 
 def turn_words(folder):
     for path in word_files(folder):
-        repo.write(path, "\n".join(turned_line(line) for line in repo.read(path).split("\n")))
+        # Pranav's own name stays: some worlds have its letters made by hand, and no others
+        own = path.endswith("site.yml") and "name:"
+        lines = repo.read(path).split("\n")
+        repo.write(path, "\n".join(line if own and line.startswith(own) else turned_line(line) for line in lines))
 
 
 def clear(folder, leave=0):
