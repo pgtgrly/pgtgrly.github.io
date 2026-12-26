@@ -12,7 +12,9 @@ import { HOUR, NOW, hour, shade } from './hour.js';
 import { born, said, TODAY, ROUND, machine, longDate } from './machine.js';
 import { noise, hold, letGo, wipeAt, drop } from './hands.js';
 import { fuse, after, acts4 } from './acts.js';
-import { settle, VIEW, lean, hand, aim, reflect, where, fit, words } from './view.js';
+import { settle, VIEW, lean, hand, aim, reflect, where, fit, words, lit } from './view.js';
+import { see, unsee } from './lots.js';
+import { strayed } from './sight.js';
 
 sunT.depthTexture = new T.DepthTexture(SH, SH, T.UnsignedIntType);
 sunT.depthTexture.compareFunction = 515;
@@ -45,16 +47,26 @@ for (const li of document.querySelectorAll('[data-on]')) {
   a.addEventListener('focus', go);
   a.addEventListener('blur', letGo);
 }
+const VP = new T.Matrix4();
 function draw() {
   aim();
-  if (state.dirty) shade();
+  scene.updateMatrixWorld();
+  if (state.dirty || strayed()) shade();
   reflect();
   S.uEye.value.copy(cam.position);
   view.uInv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse);
   beam.bake(r, cam);
   look.time = state.time;
   look.U.uSunD.value.copy(S.uSun.value);
+  see(
+    C.all,
+    VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
+    lit,
+    cam.position,
+    cam.projectionMatrix.elements[5] * look.H * 0.5,
+  );
   look.render(scene, cam);
+  unsee();
 }
 export function tick(dt, shown = true) {
   state.time += dt;

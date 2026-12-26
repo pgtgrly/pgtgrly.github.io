@@ -5,7 +5,9 @@ import { V, at, ball, turn, pipe, sheet, join } from './kit/geo.js';
 import { bomb } from './kit/studio.js';
 import { robot, fetch, frozen } from './kit/mascot.js';
 import { S, solid, plate, LIGHT } from './stone.js';
-import { XM, XT, XH, Y0, POOL, slab } from './court.js';
+import { XM, XT, XH, Y0, POOL } from './court.js';
+import { slab } from './plates.js';
+import { whole } from './lots.js';
 import { CELL } from './signs.js';
 import { tiles } from './words.js';
 const u = (value) => ({ value }),
@@ -67,6 +69,7 @@ export function beasts(C, { tall, soft }) {
         P(b.crack, '#f0e8d4', 0.5),
       ]),
       mBomb,
+      { plain: 0.06 },
     ),
     add('bStar', P(b.star, '#ffe9bd', 0.3), mStar),
   ]);
@@ -134,6 +137,7 @@ export function beasts(C, { tall, soft }) {
       solid({
         frag: 'vec3 rc,rn;float rp;rock(vP*2.3,g,rc,rn,rp);if(rough>.4){g=normalize(g+rn*.42);c*=mix(.62,1.06,rp)*(.78+.4*fb(vP*14.));c=mix(c,vec3(.46,.41,.32),smoothstep(.57,.70,fb(vP*11.+2.))*.75);}',
       }),
+      { plain: 0.014 },
     );
   two.scale.setScalar(k0);
   two.position.set(XM + 0.02, top, 1.1);
@@ -222,6 +226,7 @@ export function beasts(C, { tall, soft }) {
     'bowls',
     bg,
     solid({ frag: GRAIN + 'if(vP.y>.62&&vP.y<.68)c=mix(c,vec3(.03,.16,.20),step(.0,sin(vP.x*46.))*.8);' }),
+    { plain: 0.03 },
   );
   const FL = (w, h, frag, add1, un) => {
     const m = new T.Mesh(
@@ -297,6 +302,7 @@ export function beasts(C, { tall, soft }) {
       ]),
     ]).translate(XM, FY, 0.52),
     solid({ frag: GRAIN + 'c*=mix(1.,.45,uWet);rough=mix(.85,.3,uWet);' }),
+    { plain: 0.03 },
   );
   const wt = (out.pour = u(0)),
     wd = (out.drain = u(0)),
@@ -370,22 +376,26 @@ export function beasts(C, { tall, soft }) {
           0.5,
         ),
       );
-  const antG = join([
-      egg(0, 0.012, 0.024, [0.0095, 0.0085, 0.01], '#7a3014', 0.4, 0, 0, 0, 10),
-      egg(0, 0.012, 0.006, [0.006, 0.006, 0.011], '#6a2810', 0.4, 0, 0, 0, 10),
-      egg(0, 0.013, -0.017, [0.01, 0.01, 0.014], '#7a3014', 0.35, 0, 0, 0, 10),
-      ...legs,
-      P(
-        pipe([V(0.004, 0.016, 0.032), V(0.012, 0.024, 0.042), V(0.015, 0.018, 0.052)], 0.0012, 4, 4),
-        '#5a2412',
-        0.5,
-      ),
-      P(
-        pipe([V(-0.004, 0.016, 0.032), V(-0.012, 0.024, 0.042), V(-0.015, 0.018, 0.052)], 0.0012, 4, 4),
-        '#5a2412',
-        0.5,
-      ),
-    ]),
+  const antG = whole(
+      join([
+        egg(0, 0.012, 0.024, [0.0095, 0.0085, 0.01], '#7a3014', 0.4, 0, 0, 0, 10),
+        egg(0, 0.012, 0.006, [0.006, 0.006, 0.011], '#6a2810', 0.4, 0, 0, 0, 10),
+        egg(0, 0.013, -0.017, [0.01, 0.01, 0.014], '#7a3014', 0.35, 0, 0, 0, 10),
+        ...legs,
+        P(
+          pipe([V(0.004, 0.016, 0.032), V(0.012, 0.024, 0.042), V(0.015, 0.018, 0.052)], 0.0012, 4, 4),
+          '#5a2412',
+          0.5,
+        ),
+        P(
+          pipe([V(-0.004, 0.016, 0.032), V(-0.012, 0.024, 0.042), V(-0.015, 0.018, 0.052)], 0.0012, 4, 4),
+          '#5a2412',
+          0.5,
+        ),
+      ]),
+      0.006,
+      false,
+    ),
     leafG = P(
       sheet(4, 4, (a, bb) => {
         const t = a * TAU * 0.82,
@@ -576,6 +586,7 @@ export function beasts(C, { tall, soft }) {
         beak[1].translate(0, 0.004, 0.066),
       ]),
       solid(),
+      { plain: 0.014 },
     ),
   ]);
   const bird = group('bird', [
@@ -585,6 +596,7 @@ export function beasts(C, { tall, soft }) {
       solid({
         frag: 'float row=vP.y*46.+vP.z*18.,cell=fract(atan(vP.x,vP.z+.02)*7.+floor(row)*.5)-.5,fe=smoothstep(.0,.9,fract(row)+cell*cell*1.6);c*=.62+.65*fe;g=normalize(g+vec3(cell*.35,(fe-.5)*.35,0.));float e=pow(1.-abs(dot(g,normalize(uEye-vW))),3.);c+=vec3(.010,.022,.040)*e*3.;',
       }),
+      { plain: 0.018 },
     ),
   ]);
   bird.add(head);
@@ -636,6 +648,7 @@ export function beasts(C, { tall, soft }) {
         solid({
           frag: 'float f=vn(vP*vec3(120.,120.,34.));c*=.62+.7*f;g=normalize(g+(vec3(f)-.5)*.3);float e=pow(1.-abs(dot(g,normalize(uEye-vW))),2.);c*=1.+e*1.4;',
         }),
+        { plain: 0.016 },
       ),
       add(
         'keyes',

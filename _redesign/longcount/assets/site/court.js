@@ -1,11 +1,13 @@
 // The court: what stands where, in metres. The wall is at z = 0, the water runs in front of it, and the reader stands on the paving.
 import * as T from './kit/three.min.js';
-import { mix, smooth, rng, noise, TAU } from './kit/shape.js';
-import { V, at, can, pipe, geo, sheet, join, box } from './kit/geo.js';
+import { smooth, rng, noise, TAU } from './kit/shape.js';
+import { V, at, can, pipe, sheet, join } from './kit/geo.js';
 
 import { RH, RT, RING, PH, PT, rim, Chisel, HAAB, TZOL, LINTEL, STELA } from './carve.js';
 import { CELL } from './signs.js';
 import { plate, block, leafy } from './stone.js';
+import { slab, disc, stone } from './plates.js';
+import { pieces, whole, strips, front, grid, every, lots } from './lots.js';
 
 export const POOL = -0.1,
   WALL = 7.2,
@@ -18,130 +20,6 @@ export const PLAN = (tall) =>
   tall
     ? { lintel: [XM, 4.98, 1.02, 4.5, 2.96], cell: [0.6, 1.22], pitch: [0.665, 1.3], piers: [] }
     : { lintel: [0, 4.9, 1.02, 9.1, 2.52], cell: [1.2, 1.02], pitch: [1.3, 1.085], piers: [-4.72, 4.72] };
-// a flat plate, finely cut in front so that the carving can push it out, with plain sides
-export function slab(w, h, d, nx, ny) {
-  const P = [],
-    N = [],
-    A = [],
-    I = [];
-  for (let j = 0; j <= ny; j++)
-    for (let i = 0; i <= nx; i++) {
-      P.push((i / nx - 0.5) * w, (j / ny - 0.5) * h, 0);
-      N.push(0, 0, 1);
-      A.push(0);
-    }
-  for (let j = 0; j < ny; j++)
-    for (let i = 0; i < nx; i++) {
-      const a = j * (nx + 1) + i,
-        b = a + nx + 1;
-      I.push(a, a + 1, b, a + 1, b + 1, b);
-    }
-  for (const [ax, ay, bx, by, n] of [
-    [-1, -1, 1, -1, [0, -1, 0]],
-    [1, -1, 1, 1, [1, 0, 0]],
-    [1, 1, -1, 1, [0, 1, 0]],
-    [-1, 1, -1, -1, [-1, 0, 0]],
-  ]) {
-    const o = P.length / 3;
-    P.push(
-      (ax * w) / 2,
-      (ay * h) / 2,
-      0,
-      (bx * w) / 2,
-      (by * h) / 2,
-      0,
-      (bx * w) / 2,
-      (by * h) / 2,
-      -d,
-      (ax * w) / 2,
-      (ay * h) / 2,
-      -d,
-    );
-    for (let k = 0; k < 4; k++) {
-      N.push(...n);
-      A.push(1);
-    }
-    I.push(o + 2, o + 1, o, o + 3, o + 2, o);
-  }
-  {
-    const o = P.length / 3;
-    for (const [x, y] of [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ]) {
-      P.push((x * w) / 2, (y * h) / 2, -d);
-      N.push(0, 0, -1);
-      A.push(1);
-    }
-    I.push(o + 2, o + 1, o, o + 3, o + 2, o);
-  }
-  const g = geo(P, N, I);
-  g.setAttribute('aSide', new T.BufferAttribute(new Float32Array(A), 1));
-  return g;
-}
-// a wheel, or a ring of one
-export function disc(r0, edge, na, nr, d, toothed) {
-  const P = [],
-    N = [],
-    A = [],
-    I = [],
-    w = na + 1;
-  for (let j = 0; j <= nr; j++)
-    for (let i = 0; i <= na; i++) {
-      const a = (i / na) * TAU,
-        r = mix(r0, edge(a), j / nr);
-      P.push(Math.cos(a) * r, Math.sin(a) * r, 0);
-      N.push(0, 0, 1);
-      A.push(0);
-    }
-  for (let j = 0; j < nr; j++)
-    for (let i = 0; i < na; i++) {
-      const a = j * w + i,
-        b = a + w;
-      I.push(a, b, a + 1, a + 1, b, b + 1);
-    }
-  const o = P.length / 3;
-  for (let i = 0; i <= na; i++) {
-    const a = (i / na) * TAU,
-      e = TAU / na,
-      r = edge(a),
-      q = edge(a + e),
-      p = edge(a - e),
-      tx = Math.cos(a + e) * q - Math.cos(a - e) * p,
-      ty = Math.sin(a + e) * q - Math.sin(a - e) * p,
-      l = Math.hypot(tx, ty);
-    for (const z of [0, -d]) {
-      P.push(Math.cos(a) * r, Math.sin(a) * r, z);
-      N.push(ty / l, -tx / l, 0);
-      A.push(1);
-    }
-    if (i < na) {
-      const k = o + i * 2;
-      I.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
-    }
-  }
-  const g = geo(P, N, I);
-  g.setAttribute('aSide', new T.BufferAttribute(new Float32Array(A), 1));
-  return g;
-}
-// one worn block of building stone, placed
-export function stone(w, h, d, x, y, z, R, r = 0.05, wear = 0.02, turnY = 0, tilt = 0) {
-  const g = box(w, h, d, r, 2),
-    p = g.attributes.position,
-    n = g.attributes.normal,
-    s = R() * 90;
-  for (let i = 0; i < p.count; i++) {
-    const a = p.getX(i),
-      b = p.getY(i),
-      c = p.getZ(i),
-      k = wear * (noise(a * 2.4 + s, b * 2.4, c * 2.4) + 0.6 * noise(a * 6 + s, b * 6, c * 6));
-    p.setXYZ(i, a + n.getX(i) * k, b + n.getY(i) * k, c + n.getZ(i) * k);
-  }
-  return at(g, x, y, z, 0, turnY, tilt);
-}
-
 export function court(r, { tall, fine = 1, soft = false }) {
   const plan = PLAN(tall),
     R = rng(41),
@@ -151,6 +29,7 @@ export function court(r, { tall, fine = 1, soft = false }) {
     chisel = new Chisel(r, { cell: Math.round(224 * fine) }),
     steps = soft ? 12 : 22;
   const add = (name, g, m, o = {}) => {
+    if (!g.userData.cuts) whole(g, o.plain);
     const x = new T.Mesh(g, m);
     x.name = name;
     x.lit = m;
@@ -173,7 +52,7 @@ export function court(r, { tall, fine = 1, soft = false }) {
     W = { wheel: true, steps, moss: 0.55, paint: 0.85 };
   const year = add(
     'year',
-    disc(0, (a) => rim(RH, 73, a, PH), 73 * 12, Math.round(118 * fine), 0.34),
+    disc(0, (a) => rim(RH, 73, a, PH), 73 * 12, 118 * fine, 0.34),
     plate(haab, SH, SH, { ...W, wash: wash.red, wash2: wash.red }),
   );
   year.position.set(XH, Y0, ZW);
@@ -194,7 +73,7 @@ export function court(r, { tall, fine = 1, soft = false }) {
       wash2: i ? wash.red : wash.blue,
     });
     return parts.map((p, k) => {
-      const x = add('days' + i + k, disc(p[0], p[1], p[2], Math.max(8, Math.round(p[3] * fine)), 0.34), m);
+      const x = add('days' + i + k, disc(p[0], p[1], p[2], Math.max(8, p[3] * fine), 0.34), m);
       x.position.set(XT, Y0, ZW);
       return x;
     });
@@ -219,7 +98,7 @@ export function court(r, { tall, fine = 1, soft = false }) {
   );
   add(
     'lintel',
-    slab(L[3], L[4], 0.8, Math.round((tall ? 250 : 430) * fine), Math.round((tall ? 170 : 124) * fine)),
+    slab(L[3], L[4], 0.8, (tall ? 250 : 430) * fine, (tall ? 170 : 124) * fine, [tall ? 2 : 4, 1]),
     plate(beam, L[3], L[4], {
       steps: steps + 4,
       wash: [0.008, 0.11, 0.165], // the old blue, kept fresh behind the name
@@ -236,7 +115,7 @@ export function court(r, { tall, fine = 1, soft = false }) {
     post = chisel.plate(tex(768), tex(2176), STELA, { uSize: { value: new T.Vector2(...SZ) }, uCount }, 1),
     stela = add(
       'stela',
-      slab(...SZ, 0.55, Math.round(96 * fine), Math.round(270 * fine)),
+      slab(...SZ, 0.55, 96 * fine, 270 * fine, [1, 5]),
       plate(post, ...SZ, { steps, wash: wash.red, wash2: wash.blue, paint: 0.8, moss: 0.9 }),
     );
   stela.position.set(tall ? 4.6 : 6.95, SZ[1] / 2 - 0.12, tall ? 2.0 : 2.15);
@@ -254,7 +133,7 @@ export function court(r, { tall, fine = 1, soft = false }) {
   plan.piers.forEach((x, i) =>
     add(
       'pier' + i,
-      slab(PW, PH0, 0.7, Math.round(56 * fine), Math.round(220 * fine)),
+      slab(PW, PH0, 0.7, 56 * fine, 220 * fine, [1, 4]),
       plate(pier, PW, PH0, { steps, wash: wash.red, wash2: wash.blue, paint: 0.7, wipe: 1 }),
     ).position.set(x, PH0 / 2 - 0.06, ZW + 0.4),
   );
@@ -271,19 +150,12 @@ export function court(r, { tall, fine = 1, soft = false }) {
       const w = 0.75 + R() * 0.85;
       if (!(ragged && noise(x * 0.5, y * 0.8, 3) > 0.35 - (y - WALL + 2) * 0.3))
         wall.push(
-          stone(
-            w - 0.022,
-            h - 0.022,
-            0.7,
-            x + w / 2,
-            y + h / 2,
-            -0.36 + (R() - 0.5) * 0.07,
-            R,
-            0.045,
-            0.016,
-            (R() - 0.5) * 0.02,
-            (R() - 0.5) * 0.008,
-          ),
+          stone(w - 0.022, h - 0.022, 0.7, x + w / 2, y + h / 2, -0.36 + (R() - 0.5) * 0.07, R, {
+            r: 0.045,
+            wear: 0.016,
+            turnY: (R() - 0.5) * 0.02,
+            tilt: (R() - 0.5) * 0.008,
+          }),
         );
       x += w;
     }
@@ -291,11 +163,11 @@ export function court(r, { tall, fine = 1, soft = false }) {
   }
   for (const x of [XT, XH]) wall.push(at(can(0.3, 0.34, 0.5, 40), x, Y0, ZW - 0.5, Math.PI / 2)); // the axles
   // the pillar the two wheels meet over, the ledge the blocks stand on, the kerb
-  low.push(stone(0.66, 1.5, 0.56, XM + 0.02, -0.1, 1.12, R, 0.05, 0.02));
-  low.push(stone(3.35, 0.52, 0.66, XM - 0.02, -0.03, 1.42, R, 0.05, 0.018));
+  low.push(stone(0.66, 1.5, 0.56, XM + 0.02, -0.1, 1.12, R));
+  low.push(stone(3.35, 0.52, 0.66, XM - 0.02, -0.03, 1.42, R, { wear: 0.018 }));
   for (let x = -11; x < 11;) {
     const w = 0.9 + R() * 0.8;
-    low.push(stone(w - 0.02, 0.46, 0.52, x + w / 2, -0.17, 2.36 + (R() - 0.5) * 0.03, R, 0.05, 0.014));
+    low.push(stone(w - 0.02, 0.46, 0.52, x + w / 2, -0.17, 2.36 + (R() - 0.5) * 0.03, R, { wear: 0.014 }));
     x += w;
   }
   for (let z = 2.64; z < 11.5;) {
@@ -303,30 +175,26 @@ export function court(r, { tall, fine = 1, soft = false }) {
     for (let x = -11 - R(); x < 11;) {
       const w = 0.8 + R() * 0.9;
       paving.push(
-        stone(
-          w - 0.03,
-          0.4,
-          d - 0.03,
-          x + w / 2,
-          -0.205 + (R() - 0.5) * 0.035,
-          z + d / 2,
-          R,
-          0.045,
-          0.012,
-          0,
-          (R() - 0.5) * 0.012,
-        ),
+        stone(w - 0.03, 0.4, d - 0.03, x + w / 2, -0.205 + (R() - 0.5) * 0.035, z + d / 2, R, {
+          r: 0.045,
+          wear: 0.012,
+          tilt: (R() - 0.5) * 0.012,
+          hid: 'y',
+        }),
       );
       x += w;
     }
     z += d;
   }
   low.push(
-    stone(1.2, 0.5, 0.9, stela.position.x, -0.02, stela.position.z - 0.05, R, 0.06, 0.02, stela.rotation.y),
+    stone(1.2, 0.5, 0.9, stela.position.x, -0.02, stela.position.z - 0.05, R, {
+      r: 0.06,
+      turnY: stela.rotation.y,
+    }),
   );
-  add('wall', join(wall), block({ moss: 1, wipe: 1, tone: [0.94, 0.95, 0.93] }));
-  add('low', join(low), block({ moss: 0.9 }));
-  add('floor', join(paving), block({ flat: 1, moss: 0.62, tone: [0.9, 0.9, 0.88] }));
+  add('wall', pieces(wall, strips('y')), block({ moss: 1, wipe: 1, tone: [0.94, 0.95, 0.93] }));
+  add('low', pieces(low, strips('z')), block({ moss: 0.9 }));
+  add('floor', pieces(paving, strips('z')), block({ flat: 1, moss: 0.62, tone: [0.9, 0.9, 0.88] }));
   /* the roots of a tree that has the top of the wall, and what grows out of the joints */
   const roots = [],
     edge = tall ? 1.9 : 5.6;
@@ -342,18 +210,24 @@ export function court(r, { tall, fine = 1, soft = false }) {
       yy -= 0.5 + R() * 0.45;
       x += (R() - 0.5) * 0.55;
     }
-    const thick = 0.035 + R() * R() * 0.13;
-    roots.push(
-      pipe(pts, (t) => thick * (1.25 - 0.65 * t) * (1 + 0.12 * Math.sin(t * 40 + i)), 9, pts.length * 6),
-    );
+    const thick = 0.035 + R() * R() * 0.13,
+      long = pts.length * 6,
+      g = pipe(pts, (t) => thick * (1.25 - 0.65 * t) * (1 + 0.12 * Math.sin(t * 40 + i)), 9, long);
+    g.userData.plain = front(g, grid(9, [0, 3, 6, 9], every(long, 3)));
+    g.setIndex(front(g, Array.from(g.index.array)));
+    roots.push(g);
   }
-  add('roots', join(roots), block({ moss: 0.75, tone: [0.44, 0.36, 0.28] }));
-  const blade = (w, l, bend, n = 7) =>
-    sheet(4, n, (a, b) => {
+  add('roots', pieces(roots, strips('y')), block({ moss: 0.75, tone: [0.44, 0.36, 0.28] }));
+  // folded once along the middle; its shadow is not
+  const blade = (w, l, bend, n = 7) => {
+    const g = sheet(2, n, (a, b) => {
       const k = Math.sin(Math.PI * Math.pow(b, 0.62)) * w * 0.5 + 0.004,
         x = (a - 0.5) * 2;
       return [x * k, b * l * (1 - 0.18 * bend * b), Math.abs(x) * 0.22 * k - b * b * bend * l * 0.5];
     });
+    g.userData.plain = grid(2, [0, 2], every(n, 1));
+    return g;
+  };
   const frond = (n, l, w, bend) => {
     const parts = [],
       up = (t) => V(0, l * t * (1 - 0.25 * bend * t), -bend * l * 0.55 * t * t);
@@ -369,31 +243,35 @@ export function court(r, { tall, fine = 1, soft = false }) {
         for (let q = 0; q < uv.count; q++) uv.setY(q, t * 0.7 + 0.3 * uv.getY(q));
         parts.push(g);
       }
-    parts.push(pipe([up(0), up(0.33), up(0.66), up(1)], (q) => 0.01 * l * (1.1 - q), 4, 8));
-    return join(parts);
+    const stem = pipe([up(0), up(0.33), up(0.66), up(1)], (q) => 0.01 * l * (1.1 - q), 4, 8);
+    stem.userData.plain = grid(4, [0, 2, 4], [0, 4, 8]);
+    return pieces([...parts, stem]);
   };
   const many = (name, g, list, tone, sway = 1, casts = true) => {
-    const m = new T.InstancedMesh(g, leafy({ tone, sway }), list.length),
-      M = new T.Matrix4(),
+    const mat = leafy({ tone, sway }),
       X = V(),
       Y = V(),
-      Z = V();
-    list.forEach(([p, d, s, up = V(0, 1, 0)], i) => {
-      Y.copy(d).normalize();
-      X.crossVectors(Y, up).normalize();
-      if (X.lengthSq() < 0.01) X.set(1, 0, 0);
-      Z.crossVectors(X, Y);
-      M.makeBasis(X.multiplyScalar(s), Y.clone().multiplyScalar(s), Z.multiplyScalar(s)).setPosition(p);
-      m.setMatrixAt(i, M);
-    });
-    m.name = name;
-    m.lit = m.material;
-    m.casts = casts;
-    m.frustumCulled = false;
-    scene.add(m);
-    all.push(m);
-    things[name] = m;
-    return m;
+      Z = V(),
+      put = list.map(([p, d, s, up = V(0, 1, 0)]) => {
+        Y.copy(d).normalize();
+        X.crossVectors(Y, up).normalize();
+        if (X.lengthSq() < 0.01) X.set(1, 0, 0);
+        Z.crossVectors(X, Y);
+        return new T.Matrix4()
+          .makeBasis(X.multiplyScalar(s), Y.clone().multiplyScalar(s), Z.multiplyScalar(s))
+          .setPosition(p);
+      });
+    for (const { own, box } of lots(g, put)) {
+      const m = new T.InstancedMesh(g, mat, own.length);
+      own.forEach((at, i) => m.setMatrixAt(i, at));
+      m.userData.box = box;
+      m.name = name;
+      m.lit = mat;
+      m.casts = casts;
+      m.frustumCulled = false;
+      scene.add(m);
+      all.push(m);
+    }
   };
   const F = [],
     B = [],
@@ -543,26 +421,22 @@ export function court(r, { tall, fine = 1, soft = false }) {
       }
   }
   many('ferns', frond(13, 1, 0.42, 0.9), F, [1.0, 1.1, 0.9]);
-  many(
-    'broad',
-    sheet(10, 16, (a, b) => {
-      const k = (Math.sin(Math.PI * Math.pow(b, 0.52)) * 0.3 + 0.004) * (1 + 0.05 * Math.sin(b * 30)),
-        x = (a - 0.5) * 2;
-      return [
-        x * k,
-        b * 1.05 * (1 - 0.15 * b),
-        Math.abs(x) * 0.3 * k -
-          b * b * 0.42 +
-          0.012 * Math.sin(b * 42 - Math.abs(x) * 7) * Math.abs(x) +
-          0.01 * Math.sin(b * 11 + x * 3),
-      ];
-    }),
-    B,
-    [0.85, 0.95, 0.9],
-    0.6,
-  );
-  many('crown', blade(0.36, 0.9, 0.5, 5), C, [0.9, 1, 0.8], 1);
-  many('vines', blade(0.9, 1, 0.4, 3), K, [1.15, 1.2, 0.8], 1.4);
+  const broad = sheet(10, 16, (a, b) => {
+    const k = (Math.sin(Math.PI * Math.pow(b, 0.52)) * 0.3 + 0.004) * (1 + 0.05 * Math.sin(b * 30)),
+      x = (a - 0.5) * 2;
+    return [
+      x * k,
+      b * 1.05 * (1 - 0.15 * b),
+      Math.abs(x) * 0.3 * k -
+        b * b * 0.42 +
+        0.012 * Math.sin(b * 42 - Math.abs(x) * 7) * Math.abs(x) +
+        0.01 * Math.sin(b * 11 + x * 3),
+    ];
+  });
+  broad.userData.plain = grid(10, [0, 5, 10], every(16, 2));
+  many('broad', pieces([broad]), B, [0.85, 0.95, 0.9], 0.6);
+  many('crown', pieces([blade(0.36, 0.9, 0.5, 5)]), C, [0.9, 1, 0.8], 1);
+  many('vines', pieces([blade(0.9, 1, 0.4, 3)]), K, [1.15, 1.2, 0.8], 1.4);
   return {
     scene,
     all,

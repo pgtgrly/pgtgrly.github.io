@@ -7,6 +7,8 @@ import { view } from './air.js';
 import { slow, still, V } from './page.js';
 import { LAST, look, r, scene, sunCam, sunT } from './stage.js';
 import { C, A, tall, water, dome, wetair, fly, airy } from './built.js';
+import { see, unsee } from './lots.js';
+import { sunlit } from './sight.js';
 
 /* the hours. sun: where it stands. gap: where the hole in the leaves lets it land, how wide, how soft, how much of the sky is open */
 export const HOUR = [
@@ -198,20 +200,13 @@ export function shade() {
   sunCam.updateProjectionMatrix();
   sunCam.updateMatrixWorld();
   S.uShM.value.multiplyMatrices(sunCam.projectionMatrix, sunCam.matrixWorldInverse);
-  const was = C.all.map((m) => m.visible),
-    hid = [dome, water, ...airy, ...A.airy].filter((m) => m.visible);
+  const hid = [dome, water, ...airy, ...A.airy, ...C.all.filter((m) => !m.casts)].filter((m) => m.visible);
   for (const m of hid) m.visible = false;
-  for (const m of C.all) {
-    m.material = m.lit.dark;
-    if (!m.casts) m.visible = false;
-  }
+  see(C.all, sunlit(), (m) => m.lit.dark);
   r.setRenderTarget(sunT);
   r.clear();
   r.render(scene, sunCam);
   r.setRenderTarget(null);
-  C.all.forEach((m, i) => {
-    m.material = m.lit;
-    m.visible = was[i];
-  });
+  unsee();
   for (const m of hid) m.visible = true;
 }

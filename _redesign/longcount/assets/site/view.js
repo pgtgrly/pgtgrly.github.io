@@ -10,6 +10,8 @@ import { root, pin, V } from './page.js';
 import { canvas, $, acts, leaves, LAST, look, r, scene, cam, eye2, gl, phone } from './stage.js';
 import { C, A, tall, beam, motes, water, dome, fly, airy, build } from './built.js';
 import { NOW } from './hour.js';
+import { see, unsee } from './lots.js';
+import { part, poolRows } from './sight.js';
 import { TODAY, OFF } from './machine.js';
 
 export function settle() {
@@ -127,12 +129,19 @@ export function aim() {
   cam.updateMatrixWorld();
   look.lens.focus = P0.distanceTo(L0);
 }
-const M2 = new T.Matrix4();
+const M2 = new T.Matrix4(),
+  M3 = new T.Matrix4();
+export const lit = (m) => m.lit;
 export function reflect() {
   if (!state.mirror) return;
+  const rows = poolRows();
+  if (!rows) return;
+  // whole dots, so that nothing in it shifts when the rows change
+  const { viewport: port, height: h } = state.mirror,
+    [y0, y1] = [Math.floor(((rows[0] + 1) / 2) * h), Math.ceil(((rows[1] + 1) / 2) * h)];
+  port.set(0, y0, port.z, y1 - y0);
   const f = M2.makeScale(1, -1, 1).setPosition(0, 2 * POOL, 0);
-  eye2.projectionMatrix.copy(cam.projectionMatrix);
-  eye2.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
+  eye2.projectionMatrix.copy(part(-1, 1, (y0 / h) * 2 - 1, (y1 / h) * 2 - 1)).multiply(cam.projectionMatrix);
   eye2.matrixAutoUpdate = false;
   eye2.matrixWorldAutoUpdate = false;
   eye2.matrixWorld.multiplyMatrices(f, cam.matrixWorld);
@@ -145,9 +154,11 @@ export function reflect() {
   r.setRenderTarget(state.mirror);
   r.setClearColor(new T.Color(NOW.low[0] * 2, NOW.low[1] * 2, NOW.low[2] * 2), 1);
   r.clear();
+  see(C.all, M3.multiplyMatrices(eye2.projectionMatrix, eye2.matrixWorldInverse), lit);
   gl.cullFace(gl.FRONT);
   r.render(scene, eye2);
   gl.cullFace(gl.BACK);
+  unsee();
   r.setClearColor(0, 1);
   r.setRenderTarget(null);
   for (const m of hid) m.visible = true;
