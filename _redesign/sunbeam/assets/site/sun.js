@@ -1,8 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first place: the middle of the Sun. The name is the hottest thing in it, and everything else is lit by the name.
-import { TAU, between, clamp, dice, disc, line, mix, thin } from './draw.js';
+import { TAU, between, clamp, dice, disc, line, mix, ring, step, thin } from './draw.js';
 import { write } from './letters.js';
 import { Gas, inkOf } from './gas.js';
+import { chain } from './chain.js';
+import { LIT, blended } from './moods.js';
 import { light, trail } from './light.js';
 import { PAGE } from './colours.js';
 import { botch, shades } from './botch.js';
@@ -22,8 +24,10 @@ const HEAT = [
   [0.55, '#ffa434'],
   [0.4, '#ffd257'],
 ];
-const BUMP = 0.16; // seconds from one bump to the next
-const TAIL = 34; // bumps that can still be seen
+const BUMP = 0.2; // seconds from one bump to the next
+const TAIL = 26; // bumps that can still be seen
+const WAKE = 0.6; // seconds until the light has opened its eyes and hits something
+const SETTLE = 0.3; // seconds that a lit point is still brighter than it will be
 
 export class Sun {
   size(s) {
@@ -46,17 +50,24 @@ export class Sun {
       for (const k of l.strokes) k.forEach(([x, y], i) => this.paths[i ? 'lineTo' : 'moveTo'](x, y));
     this.ink = inkOf(this.letters, this.n * 0.12);
     const area = s.W * s.H,
-      scale = clamp(Math.sqrt(area) / 1130, 0.62, 1.25);
-    this.scale = scale;
-    this.gas = new Gas(
-      Math.round(clamp(area / 2500, 170, 580)),
-      s.W * 1.08,
-      s.H * 1.3,
-      this.ink,
-      this.n * 0.36,
-      scale,
-      (s.phone ? 88 : 60) - this.y, // the links at the top have a clear sky
-    );
+      { words: w } = this,
+      gap = 22 * s.e;
+    this.scale = clamp(Math.sqrt(area) / 1130, 0.62, 1.25);
+    this.gas = new Gas({
+      count: Math.round(clamp(area / 1750, 210, 800)),
+      W: s.W * 1.08,
+      H: s.H * 1.3,
+      letters: this.ink,
+      thick: this.n * 0.36,
+      words: {
+        x: w.x + w.w / 2 - this.x,
+        y: w.y + w.h / 2 - this.y,
+        w: w.w / 2 + gap,
+        h: w.h / 2 + gap * 0.7,
+      },
+      scale: this.scale,
+      roof: (s.phone ? 88 : 60) - this.y, // the links at the top have a clear sky
+    });
     this.spots = this.ink
       .filter((_, i) => i % 2 === 0)
       .map(([x, y, way], i) => ({
@@ -80,12 +91,25 @@ export class Sun {
         .map((side) => ({ x, y, way, side })),
     );
     this.arches = Array.from({ length: 7 }, (_, i) => ({ i, at: dice(i * 7) * 6 }));
-    // where the light is, and how it got there
-    const [x, y] = [this.n * (s.phone ? 0.6 : 1.1), this.n * 1.72];
-    this.path = [[x, y]];
+    // the light begins under the name, and the first thing it hits is the foot of the first letter
+    const from = [-this.n * (s.phone ? 0.9 : 2.2), this.n * 1.75],
+      first = this.ink.reduce(
+        (best, p, i) => (Math.hypot(p[0] - from[0], p[1] - from[1]) < Math.hypot(this.ink[best][0] - from[0], this.ink[best][1] - from[1]) ? i : best),
+        0,
+      );
+    this.fuse = chain(this.ink, first, { pace: 0.24, sooner: 0.86, far: this.n * 5 });
+    this.whole = WAKE + this.fuse.at(-1).t;
+    this.age ??= s.still ? 99 : 0;
+    this.gas.name = this.age > this.whole ? 1 : 0;
+    this.first = this.ink[first];
+    this.at = [...from];
+    this.speed = [0, 0];
+    this.off = [0, 0];
+    this.path = [[...from]];
     this.wait = 0;
-    for (let i = 0; i < TAIL; i++) this.bump([x, y]);
-    this.dog = { x: x - this.n, y, from: [x - this.n, y], to: [x, y], k: 1 };
+    this.sparks = [];
+    this.dog = { x: from[0] - this.n * 1.4, y: from[1], from: [from[0] - this.n * 1.4, from[1]], to: from, k: 1 };
+    if (this.gas.name) for (let i = 0; i < 60; i++) this.gas.tick(1 / 30, i / 30);
   }
 
   // is this place at least so far from the letters? `far` is in letters' heights
@@ -93,90 +117,95 @@ export class Sun {
     return this.ink.every(([a, b]) => Math.hypot(a - x, b - y) >= this.n * far);
   }
 
-  // one more bump: off in any direction, and a little more often towards where it wants to be
-  bump([tx, ty]) {
-    const [x, y] = this.path.at(-1),
-      i = (this.bumps = (this.bumps ?? 0) + 1),
-      far = Math.hypot(tx - x, ty - y),
-      wish = Math.atan2(ty - y, tx - x),
-      loose = TAU * mix(1, 0.55, clamp(far / (this.n * 2)));
-    // the letters are too dense for it: it goes round them
-    let a, long, next;
-    for (let go = 0; go < 9; go++) {
-      a = wish + (dice(i * 1.31 + go * 0.77) - 0.5) * (loose + go * 0.35);
-      long = between(i * 2.17 + go, 0.35, 0.95) * this.n * 0.62;
-      next = [x + Math.cos(a) * long, y + Math.sin(a) * long];
-      if (this.clear(...next, 0.34) && this.clear((x + next[0]) / 2, (y + next[1]) / 2, 0.24)) break;
-    }
-    this.path.push(next);
-    if (this.path.length > TAIL) this.path.shift();
-    const hit = this.gas.near(...this.path.at(-1));
-    if (hit && this.path.length > 4) {
-      hit.vx += Math.cos(a) * 130;
-      hit.vy += Math.sin(a) * 130;
-    }
-  }
-
-  tick(s, dt) {
-    const p = s.pointer && [s.pointer[0] - this.x, s.pointer[1] - this.y];
-    this.gas.tick(dt, s.time, p);
-    this.wait += dt;
-    // left alone, it wanders under the name, between the words and Botch
+  // where the light wants to be: at the pointer, or else it wanders under the name, between the words and Botch
+  wish(s) {
+    if (this.age < WAKE) return this.age < WAKE * 0.62 ? this.path[0] : this.first;
+    if (s.pointer) return [s.pointer[0] - this.x, s.pointer[1] - this.y];
     const { words: w } = this,
       [lo, hi] = s.phone
         ? [-this.n * 2.3, this.n * 1.9]
-        : [w.x + w.w + this.n * 0.5 - this.x, s.W * 0.75 - this.x],
-      roam = [
-        mix(lo, hi, 0.5 - 0.5 * Math.cos(s.time * 0.23 + 1)),
-        this.n * 1.75 + Math.sin(s.time * 0.37) * this.n * 0.3,
-      ];
-    while (this.wait > BUMP) {
-      this.wait -= BUMP;
-      this.bump(p ?? roam);
+        : [w.x + w.w + this.n * 0.5 - this.x, s.W * 0.75 - this.x];
+    return [
+      mix(lo, hi, 0.5 - 0.5 * Math.cos(s.time * 0.31 + 1)),
+      this.n * 1.75 + Math.sin(s.time * 0.47) * this.n * 0.3,
+    ];
+  }
+
+  tick(s, dt) {
+    const was = this.age;
+    this.age += dt;
+    for (const { i, t } of this.fuse) {
+      const at = t + WAKE;
+      if (at > this.age) break;
+      if (at > was) this.gas.blast(...this.ink[i], this.n * 0.9, 130);
     }
+    if (was < this.whole && this.age >= this.whole) this.gas.blast(0, 0, s.W * 0.7, 760);
+    this.gas.name = clamp((this.age - WAKE) / (this.whole - WAKE)) ** 2;
+    this.gas.tick(dt, s.time);
+    // the light: always on its way to where it wants to be, and knocked off course by whatever it hits
+    this.wait += dt;
+    const to = this.wish(s),
+      { at, speed, off } = this;
+    if (this.wait > BUMP) {
+      this.wait = 0;
+      const i = (this.bumps = (this.bumps ?? 0) + 1),
+        a = dice(i * 1.31) * TAU,
+        far = this.age > WAKE ? between(i * 2.17, 0.12, s.pointer ? 0.2 : 0.42) * this.n : 0;
+      off[0] = Math.cos(a) * far;
+      off[1] = Math.sin(a) * far;
+      this.path.push([...at]);
+      if (this.path.length > TAIL) this.path.shift();
+      const hit = this.gas.near(...at);
+      if (hit) {
+        hit.vx += Math.cos(a) * 110;
+        hit.vy += Math.sin(a) * 110;
+      }
+    }
+    for (const k of [0, 1]) {
+      speed[k] += ((to[k] + off[k] - at[k]) * 90 - speed[k] * 15) * dt;
+      at[k] += speed[k] * dt;
+    }
+    this.gas.blast(...at, this.n * 0.55, 60);
+    for (const q of this.sparks) q.age += dt;
+    this.sparks = this.sparks.filter((q) => q.age < q.end);
     // Fetch goes from ball to ball after it
     const d = this.dog;
     d.k += dt * 2.1;
     if (d.k >= 1) {
-      const [lx, ly] = this.path.at(-1),
+      const [lx, ly] = at,
         way = Math.atan2(ly - d.y, lx - d.x),
         far = Math.min(this.n * 1.05, Math.hypot(lx - d.x, ly - d.y) * 0.8),
-        b = this.gas.near(
-          d.x + Math.cos(way) * far,
-          d.y + Math.sin(way) * far,
-          (q) => this.clear(q.x, q.y - this.n * 0.5, 0.74) && (s.phone || p || q.x > lo - this.n * 0.2),
+        b = this.gas.near(d.x + Math.cos(way) * far, d.y + Math.sin(way) * far, (q) =>
+          this.clear(q.x, q.y - this.n * 0.5, 0.74),
         );
-      Object.assign(d, { from: [d.x, d.y], to: b ? [b.x, b.y - b.r] : [lx, ly], k: 0, on: b });
+      Object.assign(d, { from: [d.x, d.y], to: b ? [b.x, b.y - b.r] : [lx, ly], k: 0 });
       if (b) b.vy += 90;
     }
     const k = clamp(d.k);
-    d.lastX = d.x;
     d.x = mix(d.from[0], d.to[0], k);
     d.y = mix(d.from[1], d.to[1], k) - Math.sin(k * Math.PI) * this.n * 0.34;
     if (Math.abs(d.to[0] - d.from[0]) > 4) d.flip = d.to[0] < d.from[0];
   }
 
+  // a flash, and the balls around it set each other off
   tap(x, y) {
-    // everything near jumps
-    for (const b of this.gas.balls) {
-      const dx = b.x - (x - this.x),
-        dy = b.y - (y - this.y),
-        d = Math.hypot(dx, dy) || 1;
-      if (d < 260) {
-        b.vx += (dx / d) * (1 - d / 260) * 620;
-        b.vy += (dy / d) * (1 - d / 260) * 620;
-      }
-    }
-    this.path.push([x - this.x, y - this.y]);
-    this.wait = 0;
+    const [px, py] = [x - this.x, y - this.y],
+      near = this.gas.balls.filter((b) => b.kind.name !== 'electron' && Math.hypot(b.x - px, b.y - py) < this.n * 2.6);
+    this.gas.blast(px, py, this.n * 2.2, 700);
+    this.hit = { x: px, y: py, at: this.age };
     document.dispatchEvent(new CustomEvent('noise', { detail: 'thump' }));
+    if (!near.length) return;
+    const first = near.reduce((a, b, i) => (Math.hypot(b.x - px, b.y - py) < Math.hypot(near[a].x - px, near[a].y - py) ? i : a), 0),
+      fire = chain(near.map((b) => [b.x, b.y]), first, { pace: 0.1, sooner: 0.92, far: this.n * 1.6 });
+    this.sparks.push({ age: 0, end: fire.at(-1).t + 0.5, near, fire });
   }
 
-  heat(c, time) {
+  // `grow` is how much of it there is, from nothing to 1
+  heat(c, time, grow = 1) {
     c.lineCap = c.lineJoin = 'round';
     HEAT.forEach(([wide, colour], i) => {
       c.strokeStyle = colour;
-      c.lineWidth = this.n * wide * (1 + 0.035 * Math.sin(time * 1.5 + i * 0.75));
+      c.lineWidth = this.n * wide * (1 + 0.035 * Math.sin(time * 1.5 + i * 0.75)) * grow;
       c.stroke(this.paths);
     });
   }
@@ -194,6 +223,33 @@ export class Sun {
       const k = 0.5 + 0.5 * Math.sin(time * 1.1 + p.i * 1.9);
       disc(c, p.x, p.y, p.r * k, '#ffe594');
       if (p.i % 3 === 0) disc(c, p.x, p.y, p.r * k * 0.5, '#ffcf56');
+    }
+  }
+  // the same while it is catching: every point lights two more
+  catching(c, fire) {
+    for (const { i, t, from } of this.fuse) {
+      const a = this.age - WAKE - t,
+        [x, y] = this.ink[i];
+      if (a < -0.14) continue;
+      if (a < 0.12) {
+        const [ox, oy] = this.ink[from],
+          k = clamp(1 + a / 0.14),
+          back = clamp(a / 0.12);
+        for (const q of [c, fire])
+          line(
+            q,
+            [
+              [mix(ox, x, back), mix(oy, y, back)],
+              [mix(ox, x, k), mix(oy, y, k)],
+            ],
+            this.n * 0.05,
+            '#ffe08a',
+          );
+      }
+      if (a < 0) continue;
+      const r = this.n * THICK * 0.5 * (1 + 1.5 * (1 - clamp(a / SETTLE)) ** 2);
+      disc(c, x, y, r, '#fffdf4');
+      disc(fire, x, y, r, '#ffb05a');
     }
   }
 
@@ -231,24 +287,44 @@ export class Sun {
   }
 
   draw(c, s) {
+    const { near, fire } = s,
+      since = this.age - this.whole,
+      lit = clamp((this.age - WAKE) / (this.whole - WAKE)),
+      swell = 1 + 0.3 * Math.exp(-3.2 * Math.max(0, since)) * Math.sin(Math.max(0, since) * 7);
     c.fillStyle = PAGE;
     c.fillRect(0, 0, s.W, s.H);
-    c.save();
-    c.translate(this.x, this.y);
-    this.heat(c, s.time);
-    this.gas.draw(c, s.time, s.sharp);
-    this.loops(c, s.time);
-    this.name(c, s.time);
-    const k = clamp(this.wait / BUMP),
-      [ax, ay] = this.path.at(-2),
-      [bx, by] = this.path.at(-1),
-      at = [mix(ax, bx, k), mix(ay, by, k)];
-    trail(c, [...this.path.slice(0, -1), at], this.n * 0.075);
-    for (const [i, [x, y]] of this.path.slice(-9, -1).entries())
-      disc(c, x, y, this.n * 0.045 * (i / 9 + 0.3), '#fffdf0');
-    light(c, ...at, this.n * 0.13, s.time);
+    for (const q of [c, near, fire]) {
+      q.save();
+      q.translate(this.x, this.y);
+    }
+    if (lit > 0.35) this.heat(c, s.time, ((lit - 0.35) / 0.65) ** 1.5 * swell);
+    // the bang that the last letter makes
+    if (since > 0 && since < 1.4)
+      for (const [late, wide, colour] of [
+        [0, 0.5, '#ff7a2f'],
+        [0.05, 0.26, '#ffd45e'],
+        [0.09, 0.1, '#fffdf0'],
+      ]) {
+        const k = clamp((since - late) / 1.1);
+        for (const q of [c, fire])
+          ring(q, 0, 0, s.W * 0.72 * (1 - (1 - k) ** 2.4), this.n * wide * (1 - k), thin(colour, 1 - k));
+      }
+    if (since > SETTLE) {
+      this.loops(c, s.time);
+      this.loops(fire, s.time);
+      this.name(c, s.time);
+      fire.lineCap = fire.lineJoin = 'round';
+      fire.strokeStyle = '#ffa94f';
+      fire.lineWidth = this.n * THICK;
+      fire.stroke(this.paths);
+    } else if (lit) this.catching(c, fire);
+    const { at } = this;
+    trail(c, [...this.path, at], this.n * 0.06);
+    trail(fire, [...this.path.slice(-9), at], this.n * 0.06);
+    this.gas.draw(near, s.time, s.sharp, at);
+    for (const q of this.sparks) this.burst(q, [c, near, fire]);
     const d = this.dog;
-    fetch(c, {
+    fetch(near, {
       x: d.x,
       y: d.y,
       size: this.n * 1.15,
@@ -260,8 +336,31 @@ export class Sun {
       boots: true,
       turn: (d.flip ? 1 : -1) * mix(0.25, -0.2, clamp(d.k)),
     });
-    c.restore();
-    this.waiting(c, s);
+    const r = this.n * 0.14 * step(0, 0.3, this.age);
+    light(near, ...at, r, s.time, { shut: this.age < WAKE * 0.45 });
+    disc(fire, ...at, r * 1.3, '#ffd27a');
+    for (const q of [c, near, fire]) q.restore();
+    this.waiting(near, s);
+    // what it lights
+    s.mood = blended(LIT.dark, LIT.sun, lit);
+    s.lamp = [at[0] + this.x, at[1] + this.y, 1.3 * step(-0.1, 0.25, this.age), this.n * 0.3];
+    s.hearth = [this.x, this.y, lit ** 2 * (0.85 + 0.05 * Math.sin(s.time * 3) + 1.5 * Math.exp(-2.6 * Math.max(0, since)) * (since > 0))];
+    const { hit } = this,
+      k = hit ? 1 - (this.age - hit.at) / 0.9 : 0;
+    if (k > 0) s.flash = [hit.x + this.x, hit.y + this.y, k * k * 2.2, this.n * 0.3];
+  }
+  burst({ age, near, fire: order }, [c, front, fire]) {
+    for (const { i, t, from } of order) {
+      const a = age - t,
+        b = near[i],
+        o = near[from];
+      if (a < -0.08 || a > 0.45) continue;
+      if (a < 0.1) for (const q of [c, fire]) line(q, [[o.x, o.y], [b.x, b.y]], this.n * 0.04, '#ffe08a');
+      if (a < 0) continue;
+      const k = a / 0.45;
+      for (const q of [front, fire]) disc(q, b.x, b.y, b.r * (1.5 - k) , thin('#fffbe0', 1 - k));
+      ring(c, b.x, b.y, b.r * (1 + k * 3), b.r * 0.5 * (1 - k), thin('#ffd45e', 1 - k));
+    }
   }
 
   // Botch has been here before. He brought a chair

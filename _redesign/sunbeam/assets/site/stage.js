@@ -1,6 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Runs the picture: one canvas behind the page, a clock, and where the visitor is on the way.
 //
+// It is painted flat on three sheets that nobody sees: `c`, what is far; `s.near`, what is solid and stands in the way of
+// light; and `s.fire`, small, what burns by itself. lamp.js then lights them, the way that s.mood says and from where s.lamp,
+// s.hearth and s.flash are. Where there is no 3D card all three are one sheet, and it is the page's own canvas.
+//
 //   stage({ places, ways })
 //
 // A place is a stop on the page: { size(s), tick(s, dt), draw(c, s), tap(x, y) }. Before it is asked for anything it is
@@ -10,25 +14,32 @@
 //   s.u        0 at the first place, 1 at the second, and in between on the way
 //   s.W, s.H   the size of the window; s.phone is true for a narrow or upright one; s.e is 1 on a middling screen
 //   s.pointer  where somebody is pointing, or null
+//   s.lamp     [x, y, how strong, how wide it is itself]: where the light is. s.hearth and s.flash are two more. s.rush
+//              [x, y, how much] draws everything out from a place, for the falls. All of them are for one picture only,
+//              and have to be said again for the next
 //
 // It keeps the promises that `worlds check` and `worlds time` rely on: "lit" on the page once there is a picture, and with
 // ?u=2&warm=20 in the address the world holds still at the third stop and says "ready" in its title.
+import { GLOW, lamp } from './lamp.js';
+import { LIT } from './moods.js';
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const upright = matchMedia('(max-width: 46rem), (max-aspect-ratio: 5/6)'); // the same as in site.css
 const ask = new URLSearchParams(location.search);
-const MOST = 5.4e6; // more pixels than this cost time and show nothing
+const MOST = 4.2e6; // more pixels than this cost time and show nothing
 const SETTLED = 66; // frames after which whatever was begun is there to see
 const SOFT = 9; // how quickly the picture follows the page
 const POINTED = 3.5; // seconds that a pointer counts after it last moved
 const SLOW = 0.038; // seconds for a frame: when it takes longer than this, fewer pixels. A phone that saves its battery takes 0.033
 
 export function stage({ places, ways }) {
-  const canvas = document.querySelector('.world'),
-    c = canvas.getContext('2d', { alpha: false }),
-    stops = [...document.querySelectorAll('.stop')],
+  const stops = [...document.querySelectorAll('.stop')],
     all = Object.values(places),
     held = ask.has('u');
-  let last = 0,
+  let canvas = document.querySelector('.world'),
+    light = null,
+    c = null,
+    last = 0,
     from = [], // where the page is when a place is reached
     until = [], // and when it is left
     drawn = -1,
@@ -38,11 +49,11 @@ export function stage({ places, ways }) {
     cut = 1;
 
   const s = {
-    c,
     stops,
     time: 0,
     u: +(ask.get('u') ?? 0),
     pointer: null,
+    still: calm || held, // nothing begins, everything has already happened
     // does something and draws it, also for somebody who asked for less movement
     act(f) {
       f();
@@ -54,6 +65,33 @@ export function stage({ places, ways }) {
       show();
     },
   };
+
+  /* ---- the sheets ---- */
+  const sheet = (how) => document.createElement('canvas').getContext('2d', how);
+  function sheets() {
+    s.fire = sheet({ alpha: false });
+    try {
+      light = ask.has('flat') ? null : lamp(canvas);
+    } catch {
+      light = null;
+    }
+    if (light) {
+      c = sheet({ alpha: false });
+      s.near = sheet();
+      canvas.addEventListener('webglcontextlost', flat, { once: true });
+    } else s.near = c = canvas.getContext('2d', { alpha: false }) ?? flat();
+  }
+  // no lamp, or not any more: a canvas that has had 3D on it can't be painted on, so another one takes its place
+  function flat() {
+    const other = canvas.cloneNode();
+    canvas.replaceWith(other);
+    canvas = other;
+    canvas.addEventListener('click', tapped);
+    light = null;
+    s.near = c = canvas.getContext('2d', { alpha: false });
+    if (s.W) pixels();
+    return c;
+  }
 
   /* ---- where everything is on the page ---- */
   function measure() {
@@ -87,8 +125,13 @@ export function stage({ places, ways }) {
   }
   function pixels() {
     s.sharp = Math.min(devicePixelRatio || 1, 2, Math.sqrt(MOST / (s.W * s.H))) * cut;
-    canvas.width = Math.round(s.W * s.sharp);
-    canvas.height = Math.round(s.H * s.sharp);
+    for (const q of new Set([canvas, c.canvas, s.near.canvas])) {
+      q.width = Math.round(s.W * s.sharp);
+      q.height = Math.round(s.H * s.sharp);
+    }
+    s.fire.canvas.width = Math.ceil(s.W / GLOW);
+    s.fire.canvas.height = Math.ceil(s.H / GLOW);
+    light?.size(s.W, s.H);
   }
   function fit() {
     const [W, H] = [innerWidth, canvas.clientHeight || innerHeight];
@@ -136,7 +179,13 @@ export function stage({ places, ways }) {
   }
   function show() {
     drawn = s.u;
-    c.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
+    for (const q of [c, s.near]) q.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
+    s.fire.setTransform(1 / GLOW, 0, 0, 1 / GLOW, 0, 0);
+    s.fire.fillStyle = '#000000';
+    s.fire.fillRect(0, 0, s.W, s.H);
+    if (light) s.near.clearRect(0, 0, s.W, s.H);
+    s.mood = LIT.plain;
+    s.lamp = s.hearth = s.flash = s.rush = null;
     const i = Math.min(all.length - 1, Math.floor(s.u + 1e-4)),
       k = s.u - i;
     settle(i);
@@ -145,6 +194,7 @@ export function stage({ places, ways }) {
       settle(i + 1);
       ways[i](c, s, k, places);
     }
+    light?.draw({ back: c.canvas, front: s.near.canvas, glow: s.fire.canvas }, s, s.mood);
   }
   function frame(t) {
     const real = (t - last) / 1000 || 0.016,
@@ -157,17 +207,20 @@ export function stage({ places, ways }) {
         : s.u + (to - s.u) * (1 - Math.exp(-dt * SOFT));
     move(dt);
     show();
-    // a tired machine gets fewer pixels, twice at most
+    // a tired machine gets fewer pixels, twice at most, and then no lamp
     if (real < 0.2 && ++frames > 30) late += (real - late) * 0.05;
-    if (frames > 120 && late > SLOW && cut > 0.5) {
-      cut *= 0.72;
+    if (frames > 120 && late > SLOW && (cut > 0.5 || light)) {
       frames = late = 0;
-      pixels();
+      if (cut > 0.5) {
+        cut *= 0.72;
+        pixels();
+      } else flat();
       show();
     }
     requestAnimationFrame(frame);
   }
 
+  sheets();
   fit();
   document.documentElement.classList.add('lit');
   measure();
@@ -186,11 +239,12 @@ export function stage({ places, ways }) {
     { passive: true },
   );
   // on the canvas itself: an iPhone sends no click to the window for a tap on a picture
-  canvas.addEventListener('click', (e) => {
+  function tapped(e) {
     point = { x: e.clientX, y: e.clientY, left: POINTED };
     const i = Math.round(s.u);
     if (Math.abs(s.u - i) < 0.02) s.act(() => all[i].tap?.(e.clientX, e.clientY + all[i].lift));
-  });
+  }
+  canvas.addEventListener('click', tapped);
 
   if (held) {
     s.run(+(ask.get('warm') ?? 20));

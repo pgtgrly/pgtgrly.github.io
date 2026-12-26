@@ -182,9 +182,7 @@ body {
   position: absolute;
   left: var(--gutter);
   bottom: 2.2rem;
-  width: min(31rem, 100% - 2 * var(--gutter));
-  background: #42114f;
-  box-shadow: 0 6px 0 rgb(18 3 30 / 0.5);
+  width: min(29rem, 100% - 2 * var(--gutter));
 }
 
 /* space: a heading beside the Sun, and a row of worlds */

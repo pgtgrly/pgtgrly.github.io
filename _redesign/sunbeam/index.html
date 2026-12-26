@@ -13,7 +13,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign mods = "scene,stage,draw,colours,letters,gas,sun,light,botch,fetch,star,space,globes,rocket,leaf,plant,cells,land,room,mind,edge,ways,apps,words,changes,marks,faces" | split: "," %}{% for f in mods %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
+{% assign mods = "scene,stage,lamp,shaders,moods,draw,colours,letters,chain,gas,sun,light,botch,fetch,star,space,globes,rocket,leaf,plant,cells,land,room,mind,edge,ways,apps,words,changes,marks,faces" | split: "," %}{% for f in mods %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -22,7 +22,7 @@ layout: null
 <header class="stop sun" data-stop="sun">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
   <h1>{{ t.name }}</h1>
-  <div class="words plate"><p class="lead">{{ t.bio }}</p><p class="aside">The light goes where you point. The dog goes where the light goes.</p></div>
+  <div class="words"><p class="lead">{{ t.bio }}</p><p class="aside">The light goes where you point. The dog goes where the light goes.</p></div>
 </header>
 <main id="more" tabindex="-1">
   <div class="way live" data-way="sun"><p class="aside look" style="--at:46%">It takes about a hundred thousand years to get out. It keeps bumping into things.</p></div>
