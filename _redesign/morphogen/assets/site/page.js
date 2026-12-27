@@ -4,8 +4,7 @@ import { $, S, r, root, cv, px, pin, warm, still, held } from './set.js';
 import { size, lay, stand, draw } from './layout.js';
 import { acts, hire, move } from './cast.js';
 import { stars } from './burst.js';
-import { look, stroke, tap, over } from './pointing.js';
-import { turnTo } from './knob.js';
+import { look, tap, over } from './pointing.js';
 import { repaint } from './chips.js';
 import { sound } from './noises.js';
 import * as studio from './studio.js';
@@ -27,14 +26,13 @@ function visit() {
     c.close = isClose(c);
     if (c.close && !c.want) {
       c.want = true;
-      if (c.a) c.w.postMessage({ t: 'grow' });
+      if (c.a && c !== acts[0]) c.w.postMessage({ t: 'grow' });
     }
     if (c.seen && !c.w && !c.asleep) hire(c);
   }
   if (now === S.now) return;
   if (S.now) sound.play('roll', { gain: 0.6 });
   S.now = now;
-  turnTo(now.v);
   sound.mood([...new Set(acts.map((c) => c.el))].indexOf(now.el));
 }
 function act(c, dt) {
@@ -47,7 +45,6 @@ function frame(dt) {
   stand();
   visit();
   if (!held) {
-    stroke(dt);
     S.shake = Math.max(0, S.shake - dt * 1.4);
     repaint();
   }
@@ -97,11 +94,10 @@ function loop(ms) {
 /* ---------- begin ---------- */
 cv.addEventListener('webglcontextlost', () => {
   alive = false;
-  root.classList.remove('js');
+  root.classList.remove('js', 'lit', 'grown');
 });
 size();
 hire(acts[0]);
-turnTo(acts[0].v);
 addEventListener('resize', () => {
   if (size() && (held || document.hidden)) frame(0);
 });
@@ -154,7 +150,6 @@ if (pin == null) {
             c.close = isClose(c);
             act(c, 0.05);
           }
-        stroke(0.05);
         stars.step(0.05, -px(S.H));
       }
       frame(n ? 0.05 : 0);

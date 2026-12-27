@@ -14,10 +14,10 @@ layout: null
 {% include exits.html %}
 <div class="rail" aria-hidden="true"><canvas class="set"></canvas></div>
 <header class="wall pink" data-cast="leopard">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ s.url }}">Studio</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
   <h1>{{ t.name }}</h1>
   <p class="bio">{{ t.bio }}</p>
-  <p class="how aside">Stroke the leopard. Its spots come off and grow back.</p>
+  <p class="how aside">Tap the leopard to wash its spots away. Watch them grow back.</p>
 </header>
 <main id="work">
 <section class="wall green" data-cast="chameleon" data-wall="#00c296" aria-labelledby="h-work">
@@ -55,7 +55,6 @@ layout: null
   <h2>Find me</h2>
   <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p>
 </footer>
-<div class="dial"><div class="knob" aria-hidden="true"><canvas width="150" height="150"></canvas><i></i></div><label for="dial">Grow <output for="dial">spots</output></label><input id="dial" type="range" min="0" max="100" value="12" aria-label="Pattern: spots, stripes or maze"><button class="wash" type="button">Wash it off</button></div>
 <script type="module" src="/assets/site/main.js"></script>
 </body>
 </html>
