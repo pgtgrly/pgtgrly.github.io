@@ -9,6 +9,10 @@ import { W, B, S, E, ptr, sway, lv, spots, B0, rest, size, span, wantU, onCanvas
 import { snip, say, overload, reads, label, modules } from './modules.js';
 import { bang } from './bang.js';
 import { go, listen } from './hands.js';
+import { apps } from './apps.js';
+import { tune } from './signal.js';
+import { after } from './words.js';
+import { warm } from './kit/warm.js';
 import { step } from './step.js';
 
 plug?.addEventListener('click', () => {
@@ -66,12 +70,7 @@ const hotOn = (e) => {
   state.dirty = true;
 };
 for (const s of stops) {
-  s.addEventListener('pointerover', hotOn);
-  s.addEventListener('focusin', hotOn);
-  s.addEventListener('pointerleave', () => {
-    state.hot = null;
-    state.dirty = true;
-  });
+  s.addEventListener('click', hotOn);
   s.addEventListener('focusout', () => {
     state.hot = null;
     state.dirty = true;
@@ -114,9 +113,15 @@ const draw = () => {
     U.uName.value.y = state.front = 1e4;
     for (const n of B.nets) n.front = 1e3;
   };
+let next = 0,
+  ready = false;
+function wake() {
+  if (!ready || !state.alive || D.hidden || pin != null || next) return;
+  next = requestAnimationFrame(frame);
+}
 function frame(now) {
-  requestAnimationFrame(frame);
-  if (!state.alive || !W) return;
+  next = 0;
+  if (!state.alive || D.hidden || !W) return;
   const gap = Math.max(0, now - state.last);
   state.last = now;
   if (state.still) {
@@ -130,6 +135,7 @@ function frame(now) {
     }
     return;
   }
+  wake();
   step(Math.min(0.05, gap / 1000), gap / 1000);
   draw();
   if (gap < 1500) {
@@ -144,9 +150,15 @@ function frame(now) {
   }
 }
 D.addEventListener('visibilitychange', () => {
-  state.alive = !D.hidden;
+  state.alive = !D.hidden && !root.classList.contains('flat');
+  if (next) cancelAnimationFrame(next);
+  next = 0;
   state.last = performance.now();
+  wake();
 });
+addEventListener('scroll', wake, { passive: true });
+D.addEventListener('click', wake);
+D.addEventListener('focusout', wake);
 addEventListener('resize', () => {
   if (size()) {
     step(0);
@@ -156,6 +168,7 @@ addEventListener('resize', () => {
 calm.addEventListener('change', () => {
   state.still = held || calm.matches;
   state.dirty = true;
+  wake();
 });
 window.world = {
   run(k = 1) {
@@ -199,14 +212,35 @@ window.photograph = (v, warm = 20) => {
 onCanvas(listen);
 size();
 if (pin == null) state.u = state.still ? Math.round(wantU()) : wantU();
+apps.onFrame(() => {
+  if (!S) return;
+  state.whole = false;
+  state.over = null;
+  if (state.odd === 'spell') state.odd = null;
+  E.kick[2] = 0;
+  say('');
+  label();
+  tune(S);
+  if (!S.radio) {
+    S.letters(after);
+    for (const t of S.tiles) {
+      t.in = !t.late;
+      t.t = 1;
+      rest(t);
+    }
+  }
+  state.dirty = true;
+  wake();
+});
 if (S.look.r.getContext().getExtension('KHR_parallel_shader_compile')) {
-  await Promise.all([S.sCu, S.sSk, S.scene].map((scene) => S.look.r.compileAsync(scene, S.cam)));
+  await Promise.all([S.sCu, S.sSk, S.scene].map((scene) => warm(S.look.r, scene, S.cam)));
 }
 for (let i = 0; i < 40; i++) E.step(0.03);
 for (let i = 0; i < 6; i++) lv[i] = smooth(1.2, 7.4, E.v[i]);
 for (let i = 0; i < 3; i++) step(state.still ? 0.05 : 0.016);
 draw();
 root.classList.add('live');
+ready = true;
 if (pin != null) {
   const w = +(Qy.get('warm') || 0);
   for (let i = 0; i < Math.min(w, 80); i++) step(0.05);
@@ -216,5 +250,5 @@ if (pin != null) {
   }, 60);
 } else {
   state.last = performance.now();
-  requestAnimationFrame(frame);
+  wake();
 }

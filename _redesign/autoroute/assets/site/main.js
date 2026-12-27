@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The board at work: you travel along its main line, and everything you do to it has consequences further down.
+import { surface } from './surface.js';
 import * as T from './kit/three.min.js';
 
 export {
@@ -44,16 +45,6 @@ const stops = $$('.stop'),
   dots = $$('.line a'),
   K = 10,
   C = new T.Color();
-const able = () => {
-  try {
-    const g = D.createElement('canvas').getContext('webgl2');
-    return (
-      !!g && !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float'))
-    );
-  } catch {
-    return false;
-  }
-};
 const flat = () => {
   root.classList.remove('js');
   root.classList.add('flat');
@@ -62,7 +53,7 @@ const flat = () => {
 
 const start = () => import('./scene.js');
 
-if (!able()) flat();
+if (!(await surface($('.bench'), { depth: true, colour: 'half' }))) flat();
 else
   start().catch((e) => {
     flat();
