@@ -64,6 +64,18 @@ export class Crew {
   get bomb() {
     return this.since < 0 || this.since > AGAIN;
   }
+  // Reduced motion still gets the payoff, in one pose.
+  finish(turn) {
+    if (this.fuse < 0) return;
+    this.#bang(turn);
+    this.since = AGAIN + 1;
+    this.broken = this.taped = 1;
+    for (const t of this.tiles) {
+      t.x = this.seat(t.at);
+      t.here = true;
+      t.z = t.fall = t.wait = t.spin = t.turn = 0;
+    }
+  }
   light() {
     if (this.fuse >= 0 || !this.bomb) return false;
     this.since = -1;
