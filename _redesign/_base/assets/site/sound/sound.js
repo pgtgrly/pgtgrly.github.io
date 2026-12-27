@@ -14,7 +14,7 @@
 //   sound.mood(2);                                        where the visitor is; read it in `play` as band.mood
 //
 // Nothing is made, and nothing is heard, until the visitor presses the button (`[data-sound]` in the page).
-// The choice lasts for this tab. In another world in the same tab a click or key starts it again. It stops when the tab is hidden.
+// The choice lasts for this tab. In another world in the same tab a tap starts it again. It stops when the tab is hidden.
 import * as voices from './voices.js';
 import { dice } from './theory.js';
 
@@ -123,6 +123,8 @@ for (const [name, f] of Object.entries(voices))
 export class Sound {
   #plan;
   #timer = 0;
+  #generation = 0;
+  #tail = 0;
   #last = new Map();
   constructor(plan) {
     this.#plan = plan;
@@ -134,14 +136,19 @@ export class Sound {
     if (!plan.follow) this.#wire(document.querySelectorAll(plan.button ?? '[data-sound]')); // `follow`: someone else has the button (along.js)
     document.addEventListener('visibilitychange', () => {
       if (!this.on) return;
-      if (document.hidden) (this.#rest(), this.desk.ctx.suspend());
-      else this.desk.ctx.resume().then(() => this.#run());
+      const generation = ++this.#generation;
+      if (document.hidden) {
+        this.#rest(true);
+      } else
+        this.desk.ctx.resume().then(() => {
+          if (this.#generation === generation && this.on && !document.hidden) this.#run();
+        });
     });
   }
 
   /* ---- for the page ---- */
   play(name, { gain = 1, pan = 0, pitch = 1, gap = 0.04, wait = 0, ...rest } = {}) {
-    if (!this.on) return;
+    if (!this.on || document.hidden) return;
     const now = this.desk.ctx.currentTime;
     if (now - (this.#last.get(name) ?? -9) < gap) return; // forty things landing at once are one sound
     this.#last.set(name, now);
@@ -154,11 +161,18 @@ export class Sound {
   async set(on, { save = true } = {}) {
     if (save) remember(on);
     if (on === this.on) return;
+    const generation = ++this.#generation;
+    clearTimeout(this.#tail);
     this.on = on;
     this.#show();
     if (on) {
       if (!this.desk) this.#open(new AudioContext({ latencyHint: 'interactive' }));
+      if (document.hidden) {
+        this.#rest(true);
+        return;
+      }
       await this.desk.ctx.resume();
+      if (generation !== this.#generation || document.hidden || !this.on) return;
       this.#hello();
       this.#run();
     } else this.#rest();
@@ -230,13 +244,18 @@ export class Sound {
     this.#effect(play, now + 0.03, { gain: 1, pan: 0, pitch: 1 });
     this.next = Math.max(this.next, now + wait);
   }
-  #rest() {
+  #rest(immediate = false) {
     clearInterval(this.#timer);
     if (!this.desk) return;
     const { ctx, out } = this.desk;
     out.gain.cancelScheduledValues(ctx.currentTime);
     out.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
-    setTimeout(() => !this.on && ctx.suspend(), 450);
+    clearTimeout(this.#tail);
+    const pause = () => {
+      if (ctx.state !== 'closed') ctx.suspend();
+    };
+    if (immediate) pause();
+    else this.#tail = setTimeout(() => !this.on && pause(), 450);
   }
   #show() {
     for (const b of this.buttons) {
@@ -254,12 +273,9 @@ export class Sound {
     if (recall()) {
       const start = (e) => {
         if (e.target?.closest?.('[data-sound]')) return;
-        removeEventListener('pointerdown', start);
-        removeEventListener('keydown', start);
         this.set(true, { save: false });
       };
-      addEventListener('pointerdown', start);
-      addEventListener('keydown', start);
+      addEventListener('click', start, { once: true, capture: true });
     }
   }
 }

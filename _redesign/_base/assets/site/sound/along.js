@@ -8,7 +8,7 @@
 //     on: {
 //       '[data-boom]': ['fuse', ['bang', { wait: 2.4 }]],    a control, by its selector: one noise, or several, with options for sound.play
 //       scene: 'knock',                                      the picture was pressed
-//       stroke: 'rustle',                                    a pointer is moving over it: louder when it is quick
+//       stroke: 'rustle',                                    a tap on the material when it has no other sound
 //       stop: 'slide',                                       the visitor has come to another part of the page
 //       app: 'flip',                                         another of the studio's apps
 //     },
@@ -56,6 +56,7 @@ async function start(options) {
   addEventListener(
     'scroll',
     () => {
+      if (document.hidden) return;
       asked ||= requestAnimationFrame(() => {
         asked = 0;
         const now = where();
@@ -75,19 +76,13 @@ async function start(options) {
     (e) => controls.forEach(([css, what]) => e.target.closest?.(css) && play(what)),
     true,
   );
-  addEventListener('pointerdown', (e) => e.target.closest?.(CONTROL) || play(on.scene, side(e)), {
-    passive: true,
-  });
-  if (on.stroke)
-    addEventListener(
-      'pointermove',
-      (e) => {
-        const quick = Math.hypot(e.movementX, e.movementY);
-        if (quick > 6 && !e.target.closest?.(CONTROL))
-          play(on.stroke, { ...side(e), gap: 0.16, gain: Math.min(1, quick / 60) });
-      },
-      { passive: true },
-    );
+  addEventListener(
+    'click',
+    (e) => {
+      if (!e.target.closest?.(CONTROL)) play(on.scene ?? on.stroke, side(e));
+    },
+    { passive: true },
+  );
   document.addEventListener('noise', (e) => play(e.detail)); // the scene asks for one by name
   if (on.app)
     import('../apps.js').then(({ apps }) => apps.on(({ was }) => was && play(on.app))).catch(() => {});
@@ -100,7 +95,6 @@ if (window.AudioContext && own) {
   // the first press makes the music and starts it. After that the button and the music know each other
   const first = async (e) => {
     removeEventListener('click', first);
-    removeEventListener('keydown', first);
     (await get({ button: '[data-tune]' })).set(true, { save: own.contains(e.target) });
   };
   let before = null;
@@ -112,7 +106,6 @@ if (window.AudioContext && own) {
   if (before === 'on') {
     // they had it on earlier in this tab, so it starts again as soon as they touch anything
     addEventListener('click', first);
-    addEventListener('keydown', first);
   } else own.addEventListener('click', first, { once: true });
 } else if (window.AudioContext && theirs) {
   const says = () =>

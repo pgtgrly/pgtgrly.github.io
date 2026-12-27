@@ -2,9 +2,27 @@
 // Let the browser present the name and links before it negotiates a graphics
 // context. The frame may be later in a background tab. Let it wait there.
 export async function painted() {
-  if (document.hidden || !performance.getEntriesByName?.('first-contentful-paint').length) {
-    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-  }
+  // A task posted from the first frame can still run before that frame
+  // reaches the display. Stop waiting as soon as the text has been painted.
+  if (!document.hidden && performance.getEntriesByName?.('first-contentful-paint').length) return;
+  await new Promise((resolve) => {
+    let observer, frame;
+    const done = () => {
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      resolve();
+    };
+    if (window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) {
+      observer = new PerformanceObserver((batch) => {
+        if (!document.hidden && batch.getEntriesByName('first-contentful-paint').length) done();
+      });
+      observer.observe({ type: 'paint', buffered: true });
+    }
+    // Browsers without paint timing and pages with no paintable text yet.
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(done);
+    });
+  });
 }
 
 // Test the canvas we will actually use. A second getContext with the same type
