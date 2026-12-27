@@ -1,0 +1,36 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<!-- Each carrier holds one slice of leaf in its jaws. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 94">
+  <defs>
+    <g id="ant">
+      <g stroke="#281809" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 -6L1 -13 -12 2M12 -5L7 -8 5 4M16 -5L22 -10 31 1M12 -7L17 -10 26 4M13 -5L9 -12 5 0"/>
+        <path stroke-width="1.3" d="M23 -10L28 -18 36 -20M25 -9L32 -14 41 -12"/>
+        <path d="M-5 -9Q9 -3 24 -8"/>
+      </g>
+      <g fill="#2d160b">
+        <ellipse cx="-4" cy="-9" rx="10" ry="7" transform="rotate(16 -4 -9)"/>
+        <ellipse cx="13" cy="-7" rx="5" ry="4"/>
+        <path d="M19 -11Q26 -18 29 -8L31 -5Q26 0 20 -3Q16 -6 19 -11"/>
+      </g>
+      <g stroke="#aa5330" stroke-width="1.7" stroke-linecap="round" fill="none">
+        <path d="M-11 -11Q-9 -15 -4 -14 M11 -9L13 -9M20 -10L23 -11"/>
+      </g>
+      <circle fill="#f6b969" cx="24" cy="-8" r="1.1"/>
+    </g>
+    <g id="leaf">
+      <path fill="currentColor" d="M28 -12Q-17 -10 -32 -42L-27 -43 -33 -47 -34 -55Q-19 -64 -4 -60Q-6 -53 2 -54Q7 -49 13 -52Q30 -40 28 -12Z"/>
+      <path d="M29 -8Q10 -33 -32 -53M19 -20L17 -40M2 -33L0 -49M8 -28L-9 -27M-5 -38L-22 -39" stroke="#f5ed9b" stroke-opacity=".7" stroke-width="1.3" fill="none"/>
+      <path fill="#234523" opacity=".24" d="M28 -12Q-13 -13 -32 -42L-24 -43 -34 -54Q11 -33 28 -12"/>
+    </g>
+  </defs>
+  <path d="M0 74Q83 69 154 76T314 78T480 69V94H0" fill="#321c11" fill-opacity=".5"/>
+  <path d="M0 73Q83 68 154 75T314 77T480 68" fill="none" stroke="#f8b779" stroke-width="2" stroke-dasharray="1 9 1 2 3 5"/>
+  <g transform="translate(30 70) scale(.84)"><use href="#ant"/><use href="#leaf" color="#a9bf27"/></g>
+  <g transform="translate(91 71)"><use href="#ant"/><use href="#leaf" color="#94b634" transform="rotate(11 28 -10)"/></g>
+  <use href="#ant" transform="translate(152 74) scale(.76)"/>
+  <g transform="translate(210 78)"><use href="#ant"/><use href="#leaf" color="#dcbd49" transform="rotate(-12 28 -10)"/></g>
+  <g transform="translate(308 76) scale(.96)"><use href="#ant"/><use href="#leaf" color="#8cb028"/><use href="#ant" transform="translate(-17 -60) scale(.44)"/></g>
+  <g transform="translate(370 71) scale(.68)"><use href="#ant"/><use href="#leaf" color="#c5cc40" transform="rotate(14 28 -10)"/></g>
+  <use href="#ant" transform="translate(421 68) scale(1.18)"/>
+</svg>

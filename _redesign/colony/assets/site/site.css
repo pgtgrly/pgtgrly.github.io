@@ -78,12 +78,12 @@ html {
   color: #fff;
 }
 .stop {
-  min-height: 230vh;
+  min-height: 130svh;
   padding: 0 var(--gutter);
   pointer-events: none;
 }
 .hero {
-  min-height: 190vh;
+  min-height: 120svh;
 }
 .hero h1 {
   position: absolute;
@@ -108,7 +108,10 @@ html {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  top: calc(100svh - 5.2rem);
+  top: calc(100svh - 1.25rem);
+  translate: 0 -100%;
+  width: fit-content;
+  max-width: min(30rem, calc(100vw - 2 * var(--gutter)));
   padding: 0.6rem 1rem;
   background: #fff;
 }
@@ -137,7 +140,7 @@ html {
 .stop::before {
   content: '';
   display: block;
-  height: 62vh;
+  height: 45svh;
 }
 [data-side='right'] .label {
   margin-left: auto;
@@ -210,7 +213,7 @@ html {
   margin-top: 0.55rem;
 }
 .end {
-  min-height: 250vh;
+  min-height: 150svh;
 }
 .front .log {
   position: fixed;
@@ -229,7 +232,7 @@ html {
 }
 @media (max-width: 48rem) {
   .stop::before {
-    height: 88vh;
+    height: 67svh;
   }
   .label {
     width: 100%;
@@ -292,7 +295,7 @@ html {
     top: calc(100svh - var(--full, 20rem) - 5rem);
   }
   .stop::before {
-    height: 84vh;
+    height: 64svh;
   }
 }
 /* without 3D or scripts: the same labels, on plain earth */
@@ -311,9 +314,11 @@ html:not(.js) .label {
   position: static;
 }
 html:not(.js) .hero {
-  min-height: 92vh;
+  min-height: 0;
+  padding-top: max(8.75rem, 23svh);
+  padding-bottom: 1rem;
 }
-html:not(.js) .hint,
+html:not(.js) .hint .aside,
 html:not(.js) .ant {
   display: none;
 }
@@ -401,14 +406,79 @@ html:not(.js) .ant {
 }
 
 /* the notes: see .aside in base.css */
-.hint {
-  --aside-side: auto;
-  --aside-w: 20rem;
-  --aside-gap: 0;
-  --aside-pad-x: 1rem;
-  --aside-pad-y: 0.6rem;
+.hint .lede {
+  font: 600 1.2rem/1.2 var(--head);
 }
-
+.hint .aside {
+  --aside-gap: 0.44rem;
+  margin-top: 0.45rem;
+}
+.ant {
+  --aside-pad-y: 0.8rem;
+}
+.label .ant:first-child {
+  border-top: 0;
+  padding-top: 0;
+  --aside-pad-y: 0px;
+}
+.front .log.right {
+  left: auto;
+  right: var(--gutter);
+}
+.front .top a,
+.front .label a,
+.front [data-detour] {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+  box-sizing: border-box;
+}
+.front .top {
+  z-index: 2;
+}
+.js .front:not(.detour) .extra,
+html:not(.js) [data-detour] {
+  display: none;
+}
+.front [data-detour] {
+  background: var(--ink);
+  color: #fff;
+  border: 0;
+  font-size: 1rem;
+  padding: 0.5rem 0.84rem;
+  margin-top: 0.65rem;
+}
+html:not(.js) .hero h1 {
+  position: static;
+  margin: 0 0 1.6rem;
+  max-width: 10ch;
+  line-height: 1;
+}
+html:not(.js) .hero .hint {
+  position: relative;
+  top: auto;
+  translate: none;
+  left: 0;
+}
+@media (max-width: 48rem) {
+  .ant {
+    --aside-pad-y: 0.6rem;
+  }
+  .front .top {
+    gap: 0.45rem;
+  }
+  .front .log {
+    top: 0.65rem;
+    bottom: auto;
+  }
+  .js .front .label {
+    top: max(3.5rem, calc(100svh - var(--full, 20rem) - 2rem));
+    bottom: auto;
+  }
+  .js .stop::before {
+    height: min(67svh, max(34svh, calc(100svh - var(--full, 18rem))));
+  }
+}
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
   --exits-top: 16px;
@@ -419,28 +489,56 @@ html:not(.js) .ant {
   --exits-gap: 0.25rem;
   --exits-round: 0px;
 }
-@media (max-width: 40rem) {
+@media (max-width: 48rem) {
   :root {
-    --exits-top: 46px;
-    --exits-side: 49px;
-  }
-}
-@media (max-width: 23.4rem) {
-  :root {
-    --exits-top: 32px;
-    --exits-side: 129px;
-  }
-}
-@media (max-width: 375px) {
-  :root {
-    --exits-top: 76px;
-    --exits-side: 120px;
-  }
-}
-@media (min-width: 660px) and (max-width: 794px) {
-  :root {
-    --exits-top: 10px;
+    --exits-top: 65px;
     --exits-side: 16px;
   }
 }
 /* end */
+/* The trail still crosses the page when the moving colony is unavailable. */
+html:not(.js) .front {
+  background: radial-gradient(ellipse 78rem 52rem at top left, #936138, transparent), #543523;
+}
+html:not(.js) .stop[data-stop='trail'] {
+  display: none;
+}
+html:not(.js) .front .hero::after {
+  content: '';
+  display: block;
+  width: min(100%, 36rem);
+  aspect-ratio: 480/94;
+  margin: 1.6rem 0 0;
+  background: url(./trail.svg) center / contain no-repeat;
+}
+html:not(.js) .front :is(main, .end) {
+  width: min(100%, 57rem);
+  margin-inline: auto;
+}
+html:not(.js) .front .hero {
+  max-width: 57rem;
+  margin-inline: auto;
+}
+html:not(.js) .front .stop:not(.hero) {
+  padding-block: 1rem;
+}
+html:not(.js) .front .label {
+  width: min(100%, 46rem);
+}
+html:not(.js) .front .hero .hint {
+  max-width: min(100%, 36rem);
+}
+@media (max-width: 48rem) {
+  html:not(.js) .front .hero {
+    padding-top: 8.6rem;
+  }
+}
+.lit .front:has(.world.wait)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    url(./trail.svg) center 24% / min(82vw, 37rem) auto no-repeat,
+    radial-gradient(ellipse at center 20%, #a67c51, #513023);
+}
