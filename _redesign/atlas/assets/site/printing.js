@@ -4,24 +4,10 @@ import { state } from './state.js';
 import { CELL } from './atlas/stamps.js';
 import { clamp, TAU } from './kit/shape.js';
 import { before, mixed, tiles as LETTERS } from './words.js';
-import {
-  calm,
-  cv,
-  g,
-  gl,
-  pHeight,
-  pPrint,
-  pPaper,
-  pLine,
-  pStamp,
-  pCalm,
-  art,
-  soft5,
-  s,
-  at,
-} from './stage.js';
+import { calm, cv, g, gl, pHeight, pPrint, pPaper, pLine, pStamp, pCalm, art, s, at } from './stage.js';
 import { seaAt } from './land.js';
 import { life } from './life.js';
+import { plate } from './atoll.js';
 
 // ---------------------------------------------------------------- printing
 const sunDir = () => {
@@ -74,7 +60,7 @@ const drawn = () => {
     uUp: new Float32Array(s.up),
     uBurn: s.burn > 0 ? 1 : 0,
     uBroke: s.broke,
-    uSdf: soft5,
+    ...plate(state.L.P),
     uFloe: state.L.P.floe,
   };
 };

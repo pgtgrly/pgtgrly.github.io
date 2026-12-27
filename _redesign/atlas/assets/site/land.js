@@ -6,7 +6,7 @@ import { Pen, rivers, roads, town, engrave } from './atlas/pen.js';
 import { calmGround } from './atlas/calm.js';
 import { clamp } from './kit/shape.js';
 import { root, $, $$, calm, pin, cv, map, table, g, gl, s } from './stage.js';
-import { quality, raise } from './scene.js';
+import { quality, raise, wake } from './scene.js';
 import { row } from './printing.js';
 
 // ---------------------------------------------------------------- the sheet
@@ -68,19 +68,19 @@ export function size() {
   const w = state.W,
     h = state.V + state.over * 2,
     dpr = Math.min(devicePixelRatio || 1, state.L.small ? 2.2 : 2),
-    most = 2.7e6;
+    most = state.L.small ? 1.9e6 : 2.7e6;
   state.scale = Math.min(dpr, Math.sqrt(most / (w * h))) * quality;
   const cw = Math.max(2, Math.round(w * state.scale)),
     ch = Math.max(2, Math.round(h * state.scale));
   cv.style.width = w + 'px';
   cv.style.height = h + 'px';
   if (cv.width === cw && cv.height === ch && state.hT) return;
-  cv.width = cw;
-  cv.height = ch;
+  if (cv.width !== cw) cv.width = cw;
+  if (cv.height !== ch) cv.height = ch;
   state.hT?.drop();
   state.aT?.drop();
   state.hT = g.target(cw, ch, [
-    ['float', false],
+    ['half', false],
     ['rgba8', false],
   ]);
   state.aT = g.target(cw, ch, [['rgba8', true]]);
@@ -132,6 +132,7 @@ function begin() {
 }
 export const fail = () => {
   state.dead = true;
+  state.work?.terminate();
   root.classList.remove('js', 'lit');
   map.style.transform = '';
 };
@@ -177,6 +178,7 @@ function heard({ data: m }) {
     s.wait = s.wait.filter((w) => w !== 'word');
   }
   if (m.id === 'risen') s.rising = 0;
+  if (calm && pin === null) wake();
 }
 const near = (l, p) =>
   l.reduce(

@@ -8,6 +8,48 @@ export const NOISE = `float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}`;
 // the two places that are drawn, not grown: the studio's volcano and the letter islands
 const PLACES = `uniform vec3 uVol;uniform vec2 uFuse[8];uniform vec2 uStar;uniform vec4 uTile[${MANY}];uniform vec2 uTurn[${MANY}];uniform float uUp[${MANY}];uniform float uBurn,uBroke;uniform sampler2D uSdf;
+uniform float uAtoll;
+uniform vec4 uReef;
+// A palm-fringed volcanic atoll. The mark is the rim of its crater.
+// Mip levels give us smooth slopes and a wide, low shelf below the beach.
+vec3 caldera(vec2 q){
+  vec2 uv=q*.5+.5;
+  return vec3(textureLod(uSdf,uv,.6).r, textureLod(uSdf,uv,2.95).r, textureLod(uSdf,uv,4.2).r);
+}
+vec3 rockInk(vec2 q){
+  if (uAtoll==1.)return q.x<0.?vec3(.80,.17,.07):vec3(.085,.25,.50);
+  if (uAtoll==2.)return mix(vec3(.19,.17,.38),vec3(.59,.17,.34),q.y*.5+.5);
+  if (uAtoll==3.)return mix(vec3(.13,.28,.54),vec3(.02,.54,.54),q.y*.5+.5);
+  return vec3(.13,.45,.27);
+}
+// Three chart symbols. On the paper they are little islands too, each
+// with its own beach, cliff and summit. Each eruption reorders the heights.
+vec3 reef(vec2 p){
+  vec2 d=(p-uReef.xy)/uReef.z;
+  float i=clamp(floor(d.x/3.+.5),-1.,1.);
+  d.x-=i*3.;
+  d.y-=.093*sin(i*2.41+uReef.w+uAtoll);
+  d*=1.27+.14*cos(i*4.+uReef.w);
+  return vec3(d,i);
+}
+float crestAt(vec3 q){
+   // The two poles. The central card shows north.
+   vec2 a=abs(q.xy);
+   if(uAtoll==1.){
+     if(abs(q.z)<.1)return .72-a.x*2.9-a.y;
+     float bar=max(a.x-.46,a.y-.107);
+     return q.z<0.?max(-bar,.107-max(a.x,a.y-.35)):-bar;
+   }
+   // A crescent, a four-point star and the waxing moon.
+   if(uAtoll==2.){
+     if(abs(q.z)<.1)return .75-max(a.x,a.y)-min(a.x,a.y)*2.35;
+     return min(.56-length(q.xy),length(q.xy-vec2(-q.z*.31,-.18))-.45);
+   }
+   // Rain, tide and a dune.
+   if(q.z<-.5)return .48-length(vec2(q.x*1.17,q.y-.115))-.27*min(0.,q.y-.1);
+   if(q.z>.5)return min(q.y+.21-.24*sin(q.x*4.),.48-q.y);
+   return .113-abs(abs(q.y-.14*sin(q.x*6.))-.245);
+}
 float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
 float star(vec2 d,float R,float turn){float m=1e4;for(int i=0;i<3;i++){float a=float(i)*1.0472+turn;vec2 e=vec2(cos(a),sin(a))*R;m=min(m,seg(d,-e,e));}return m;}
 float crack(vec2 d,float R){return min(min(seg(d,vec2(-.02,-.20)*R,vec2(.07,-.07)*R),seg(d,vec2(.07,-.07)*R,vec2(.0,.0)*R)),seg(d,vec2(.0,.0)*R,vec2(.11,.15)*R));}
@@ -23,8 +65,33 @@ vec4 cub(vec2 g){g-=.5;vec2 i=floor(g),f=g-i,f2=f*f,f3=f2*f,w0=(1.-f)*(1.-f)*(1.
 float gully(vec2 p,vec2 d){vec2 i=floor(p),f=fract(p);float v=0.,w=0.;for(int y=-1;y<3;y++)for(int x=-1;x<3;x++){vec2 o=vec2(x,y),q=f-o-(h2(i+o)-.5)*.7;float e=exp(-dot(q,q)*2.2);w+=e;v+=cos(dot(q,d)*6.283)*e;}return v/w;}
 void main(){vec2 p=here(),g=p/uCell;vec4 s=cub(g);vec2 gr=vec2(cub(g+vec2(.7,0.)).x-cub(g-vec2(.7,0.)).x,cub(g+vec2(0.,.7)).x-cub(g-vec2(0.,.7)).x)/(1.4*uCell);float h=s.x,sl=length(gr),mat=0.;
 vec2 e=vec2(-gr.y,gr.x)/(sl+1e-4);float on=smoothstep(.2,2.2,h)*smoothstep(.04,.3,sl);if(on>0.)h+=on*sl*(gully(p/11.,e)*2.1+gully(p/5.2+9.,e)*.95);h+=(fb(p*.055)-.47)*.34*smoothstep(-.4,.6,h);
-vec2 d=p-uVol.xy;float R=uVol.z;if(R>0.&&dot(d,d)<R*R*1.9){float r=length(d)/R,a=atan(d.y,d.x),wb=(fb(vec2(cos(a),sin(a))*3.+2.)-.47)*.05,q=r+wb;vec2 rd=normalize(d+.01);float v=-3.*smoothstep(1.,1.28,q)+.55*smoothstep(1.03,.985,q);v+=smoothstep(.86,.60,q)*3.2+(smoothstep(.86,.6,q)*smoothstep(.2,.6,q))*gully(p/(R*.075),vec2(-rd.y,rd.x))*1.9;for(int i=0;i<4;i++){float z=float(i)*1.9+2.3;vec2 k=d-vec2(cos(z),sin(z))*R*(.72+.05*sin(z*3.));float e=length(k)/(R*.10);v+=2.6*max(0.,1.-e)-1.9*max(0.,1.-e*2.6);}vec2 c=d-vec2(-.13,.13)*R;float b=length(c)/(R*.47)*(1.+wb*.6);float up=1.-uBroke;v+=up*13.*sqrt(max(0.,1.-b*b))+smoothstep(1.12,.98,b)*1.1;v-=uBroke*smoothstep(1.05,.3,b)*7.*(1.-.9*smoothstep(.95,.7,b)*0.);float f=fuse(p);v+=up*2.6*sqrt(max(0.,1.-pow(f/(R*.045),2.)));float st=star(p-uStar,R*.17,.52);v+=up*2.2*smoothstep(R*.052,R*.03,st);float ck=crack(c,R);v-=up*3.*smoothstep(R*.028,R*.01,ck);float in1=smoothstep(1.3,1.12,q);h=mix(h,v,in1);if(q<1.06){mat=1.;s.zw=vec2(0.);s.y=0.;}gr=mix(gr,rd*-(up*step(b,1.)*b*13./(R*.47)/sqrt(max(.08,1.-b*b))+.02),in1*step(q,1.1));}
-if(uTile[0].w>0.){vec4 t=isle(p);if(t.x<uTile[0].z){float up=t.z,v=mix(-2.2,3.6,up)*smoothstep(5.,-5.,t.x)-2.2*smoothstep(-4.,uTile[0].z*.5,t.x)*(1.-up*.2);v+=t.y*2.3*smoothstep(-.6,.2,up*1.6-.6)+t.y*.5;h=mix(max(h,v),v,smoothstep(uTile[0].z*.8,uTile[0].z*.3,t.x));if(t.x<6.){mat=2.;s.yzw=vec3(0.);}}}
+vec2 d=p-uVol.xy;float R=uVol.z;if(uAtoll>0.){
+ if(dot(d,d)<R*R*1.83){
+   vec2 q=d/R;
+   float r=length(q), ridge=fb(p*.087)-.46;
+   vec3 cut=caldera(q);
+   float rim=smoothstep(.97,.855,r+ridge*.14);
+   float shore=clamp(.58*cut.r+.42*cut.g,0.,1.);
+   float z=-2.1+rim*1.06+2.1*cut.b;
+   z+=shore*(6.+5.*cut.b+ridge*4.)+smoothstep(.08,.43,cut.g)*1.75;
+   z-=uBroke*cut.r*7.;
+   float edge=1.-smoothstep(.81,1.24,r);
+   float surf=2.25*smoothstep(.06,0.,abs(r-.933+ridge*.069));
+   h=mix(h,z+surf,edge);
+   mat=3.;s.yzw=vec3(0.);gr=vec2(0.);
+ }
+ vec2 a=p-uReef.xy;
+ if(abs(a.y)<uReef.z*1.4 && abs(a.x)<uReef.z*5.75){
+   vec3 q=reef(p);
+   float r=length(q.xy)+(vn(p*.15)-.5)*.12;
+   if(r<1.18){
+     float z=4.2*smoothstep(1.11,.47,r)-1.85+smoothstep(-.08,.05,crestAt(q))*2.86;
+     h=mix(h,z,smoothstep(1.18,.99,r));
+     mat=4.;s.yzw=vec3(0.);gr=vec2(0.);
+   }
+ }
+}else if(R>0.&&dot(d,d)<R*R*1.9){float r=length(d)/R,a=atan(d.y,d.x),wb=(fb(vec2(cos(a),sin(a))*3.+2.)-.47)*.05,q=r+wb;vec2 rd=normalize(d+.01);float v=-3.*smoothstep(1.,1.28,q)+.55*smoothstep(1.03,.985,q);v+=smoothstep(.86,.60,q)*3.2+(smoothstep(.86,.6,q)*smoothstep(.2,.6,q))*gully(p/(R*.075),vec2(-rd.y,rd.x))*1.9;for(int i=0;i<4;i++){float z=float(i)*1.9+2.3;vec2 k=d-vec2(cos(z),sin(z))*R*(.72+.05*sin(z*3.));float e=length(k)/(R*.10);v+=2.6*max(0.,1.-e)-1.9*max(0.,1.-e*2.6);}vec2 c=d-vec2(-.13,.13)*R;float b=length(c)/(R*.47)*(1.+wb*.6);float up=1.-uBroke;v+=up*13.*sqrt(max(0.,1.-b*b))+smoothstep(1.12,.98,b)*1.1;v-=uBroke*smoothstep(1.05,.3,b)*7.*(1.-.9*smoothstep(.95,.7,b)*0.);float f=fuse(p);v+=up*2.6*sqrt(max(0.,1.-pow(f/(R*.045),2.)));float st=star(p-uStar,R*.17,.52);v+=up*2.2*smoothstep(R*.052,R*.03,st);float ck=crack(c,R);v-=up*3.*smoothstep(R*.028,R*.01,ck);float in1=smoothstep(1.3,1.12,q);h=mix(h,v,in1);if(q<1.06){mat=1.;s.zw=vec2(0.);s.y=0.;}gr=mix(gr,rd*-(up*step(b,1.)*b*13./(R*.47)/sqrt(max(.08,1.-b*b))+.02),in1*step(q,1.1));}
+if(uAtoll==0.&&uTile[0].w>0.){vec4 t=isle(p);if(t.x<uTile[0].z){float up=t.z,v=mix(-2.2,3.6,up)*smoothstep(5.,-5.,t.x)-2.2*smoothstep(-4.,uTile[0].z*.5,t.x)*(1.-up*.2);v+=t.y*2.3*smoothstep(-.6,.2,up*1.6-.6)+t.y*.5;h=mix(max(h,v),v,smoothstep(uTile[0].z*.8,uTile[0].z*.3,t.x));if(t.x<6.){mat=2.;s.yzw=vec3(0.);}}}
 float iv=uInv*step(mat,.5);h=mix(h,-h*.55+1.2,iv);gr*=1.-1.55*iv;o0=vec4(h,gr,s.y);o1=vec4(clamp(s.w*.25,0.,1.),s.z,mat*.25,1.);}`;
 
 export const PRINT = `${HEAD}out vec4 o;uniform highp sampler2D uH;uniform sampler2D uM;uniform vec3 uSun;uniform vec4 uFloe;uniform float uSea,uIce,uSlide,uT,uRain,uInk,uDense;${VIEW}${NOISE}${PLACES}
@@ -46,6 +113,24 @@ float steep=smoothstep(.20,.46,gs)*smoothstep(5.5,9.,h)*step(mat,.5)+.8*step(.5,
 // snow lies where it can hold on
 float sn=smoothstep(13.5-uIce*16.,16.5-uIce*15.,h+(fb(p*.03)-.47)*7.-gs*4.2)*step(mat,.5);sn=max(sn,uIce*smoothstep(.1,.6,uIce*1.3-fb(p*.012))*step(mat,.5));col=mix(col,vec3(.985,.99,.995),sn);
 vec3 dark=mix(vec3(.50,.52,.60),vec3(.44,.49,.66),sn);if(mat==1.){float R=uVol.z;vec2 d=p-uVol.xy;float a=atan(d.y,d.x),r=length(d)/R+(fb(vec2(cos(a),sin(a))*3.+2.)-.47)*.05;vec2 cc=d-vec2(-.13,.13)*R;float b=length(cc)/(R*.47);col=r>.86?vec3(.965,.945,.885):vec3(.955,.43,.19)*(.90+.2*fb(p*.05));if(r<.86)col=mix(col,col*vec3(.75,.55,.5),smoothstep(.62,.9,fb(p*.03+5.)+.25)*.6);float f=fuse(p);vec2 cs=cc+uSun.xy*R*.17;if(b>=1.&&r<1.)col*=1.-.55*smoothstep(1.02,.90,length(cs)/(R*.47))*(1.-uBroke);if(b<1.||f<R*.045){col=mix(vec3(.105,.107,.12),vec3(.20,.195,.21),fb(p*.06)*.8);vec2 gl=(cc-uSun.xy*R*.25)/(R*.47);col+=vec3(.42,.42,.46)*smoothstep(.62,.0,length(gl))*(.75+.5*fb(p*.08))*(1.-uBroke);}dark=vec3(.40,.38,.42);}
+if(mat==3.){
+   vec2 q=(p-uVol.xy)/uVol.z;
+   vec3 crest=caldera(q);
+   vec3 basalt=rockInk(q);
+   vec3 sand=vec3(1.,.86,.54);
+   col=mix(sand,vec3(.95,.71,.27),smoothstep(.01,.28,crest.g));
+   col=mix(col,basalt,smoothstep(.32,.58,crest.r*.68+crest.g*.32));
+   col=mix(col,vec3(1.,.95,.75),smoothstep(10.45,12.7,h)*.60);
+   col=mix(col,vec3(1.,.40,.05),crest.r*uBroke*.88);
+   col*=.93+.15*vn(p*.12);
+   dark=vec3(.51,.59,.75);
+}
+if(mat==4.){
+   vec3 q=reef(p);
+   vec3 inkRock=rockInk(vec2(q.z,q.y));
+   col=mix(vec3(.99,.89,.66),inkRock,smoothstep(-.04,.04,crestAt(q)));
+   dark=vec3(.61,.57,.47);
+}
 if(mat==2.){vec4 t=isle(p);vec3 b=t.w<1.5?vec3(.985,.775,.27):vec3(.97,.985,.99);col=mix(b,vec3(.10,.20,.42),smoothstep(.25,.6,t.y));dark=vec3(.55,.55,.68);}
 col=mix(col,col*dark,sh*mix(.62,1.,H)*(mat>.5?.8:1.));col=mix(col,col*vec3(1.05,1.015,.86)+vec3(.02,.015,0.),li*(1.-sn)*.75*step(mat,.5));if(mat>.5)col*=1.+li*.25;
 if(mat==1.&&length(p-uVol.xy-vec2(-.13,.13)*uVol.z)<uVol.z*.5)steep=0.;if(steep>.02&&sn<.85){vec2 q=p/uDense,i=floor(q);float ha=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o2=i+vec2(x,y),r=h2(o2),ce=(o2+.2+.6*r)*uDense;ivec2 J=ivec2((ce-uView.xy)/uView.z);J.y=int(uRes.y)-J.y;vec4 e=texelFetch(uH,clamp(J,ivec2(0),M),0);float es=length(e.yz);vec2 dr=e.yz/(es+1e-4);dr=normalize(dr+(r-.5)*.5);float kk=dot(normalize(vec3(-e.yz*1.3,1.)),uSun)-uSun.z,len=uDense*(.35+.75*r.x),w=(.16+1.05*smoothstep(.15,-.55,kk))*(.6+.6*r.y);vec2 z=p-ce;float al=dot(z,dr),ac=abs(dot(z,vec2(-dr.y,dr.x))+sin(al*.5+r.x*6.)*.35);ha=max(ha,ink(ac/uView.z,w/uView.z*.62*(1.-pow(abs(al)/len,2.)))*step(abs(al),len)*smoothstep(.2,.4,es));}col=mix(col,vec3(.235,.225,.25),ha*steep*(1.-sn*.9)*(mat==1.?.55:.80));}

@@ -40,6 +40,11 @@ export function make(canvas) {
         throw new Error(
           'shader: ' + s.map((o) => gl.getShaderInfoLog(o)).join('\n') + gl.getProgramInfoLog(p),
         );
+      for (const shader of s) {
+        gl.detachShader(p, shader);
+        gl.deleteShader(shader);
+      }
+      s.length = 0;
       u = {};
       for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
         const a = gl.getActiveUniform(p, i);
