@@ -436,7 +436,9 @@ html:not(.js) #job {
   background: #2450b8;
 }
 html:not(.js) .two {
-  background: radial-gradient(circle at 34% 26%, #55585f, #1a1b20 40%, #050506);
+  /* With all the apps on a long sheet, the ellipse must leave its shoulder behind the title. */
+  border-radius: 50% / min(18vw, 8rem);
+  background: radial-gradient(circle at 34% 26%, #373941, #181920 40%, #050506);
 }
 html:not(.js) #studio {
   background: #ff5a1f;
