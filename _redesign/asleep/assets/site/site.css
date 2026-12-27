@@ -96,7 +96,7 @@ main {
   padding: 0.75em 1.25em 0.8em;
   min-height: 2.75em;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
   background: #fff;
 }
 .moves {

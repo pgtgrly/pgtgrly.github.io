@@ -26,7 +26,7 @@ layout: null
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured class="moves"><button type="button" data-light>Light the fuse</button></p>{% endif %}
+      <p class="moves"><button type="button" data-light>Light the fuse</button></p>{% endif %}
   </div></section>
   <section class="stop talks" id="talks" aria-labelledby="h-t"><div class="text">
     <h2 id="h-t">Talks</h2>

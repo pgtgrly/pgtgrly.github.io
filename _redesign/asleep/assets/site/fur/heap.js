@@ -2,7 +2,6 @@
 // Solid things put together from shapes: say how far away the surface is, and what it is painted.
 import { clamp } from './gl.js';
 import { nets } from '../kit/shape.js';
-import { Solid } from './coat.js';
 
 // a box with round corners, as a distance
 export const block = (x, y, z, cx, cy, cz, a, b, c, r = 0) => {
@@ -68,12 +67,12 @@ export class Heap {
     return this;
   }
   done() {
-    return new Solid({
+    return {
       pos: new Float32Array(this.pos),
       ex: new Int8Array(this.ex),
       col: new Uint8Array(this.col),
       prt: new Uint8Array(this.prt),
       idx: new Uint32Array(this.idx),
-    });
+    };
   }
 }

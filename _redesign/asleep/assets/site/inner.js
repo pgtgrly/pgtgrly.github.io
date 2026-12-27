@@ -38,7 +38,7 @@ if (able())
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches,
         small = innerWidth < 760,
         coat = new Coat({ seg: soft || small ? 3 : 4 }),
-        place = new Place(true),
+        place = new Place(),
         view = new Sheet({ deep: true }),
         half = new Sheet(),
         half2 = new Sheet(),
@@ -111,7 +111,7 @@ if (able())
           const K = Math.min(devicePixelRatio || 1, 2) * res;
           canvas.width = Math.round(W * K);
           canvas.height = Math.round(H * K);
-          view.size(canvas.width, canvas.height, soft && !still ? 0 : Math.min(G.most, 4));
+          view.size(canvas.width, canvas.height, soft ? 0 : Math.min(G.most, 4));
           half.size(canvas.width / 4, canvas.height / 4);
           half2.size(canvas.width / 4, canvas.height / 4);
         },
@@ -260,12 +260,17 @@ if (able())
         });
         cover();
       }
+      let nextFrame = 0;
+      function wake() {
+        if (!nextFrame && seen && !document.hidden) nextFrame = requestAnimationFrame(tick);
+      }
       const tick = (now) => {
+        nextFrame = 0;
         if (!seen || document.hidden) {
           last = 0;
           return;
         }
-        requestAnimationFrame(tick);
+        wake();
         const gone = last ? Math.max(0, now - last) : 16;
         last = now;
         if (gone < 900) {
@@ -282,7 +287,7 @@ if (able())
       };
       lay();
       const n = clamp((navigator.hardwareConcurrency || 2) - 1, 1, 3),
-        left = [...NEED];
+        left = ['meadow', ...(kind === 'lost' ? ['sheep'] : []), ...NEED];
       let doing = 0;
       const begin = () => {
         if (still) breath = 0.6;
@@ -298,12 +303,16 @@ if (able())
         new IntersectionObserver((e) => {
           const was = seen;
           seen = e.at(-1).isIntersecting;
-          if (seen && !was) requestAnimationFrame(tick);
+          if (seen && !was) wake();
         }).observe(canvas);
         document.addEventListener('visibilitychange', () => {
-          if (!document.hidden && seen) requestAnimationFrame(tick);
+          if (document.hidden) {
+            cancelAnimationFrame(nextFrame);
+            nextFrame = 0;
+            last = 0;
+          } else wake();
         });
-        requestAnimationFrame(tick);
+        wake();
       };
       for (let i = 0; i < n; i++) {
         const w = new Worker('/assets/site/fur/grow.js', { type: 'module' }),
@@ -317,19 +326,25 @@ if (able())
             doing++;
             w.postMessage({
               k,
-              density: small ? 380 : 480,
+              density: (small ? 380 : 480) * (soft ? 0.55 : 1),
+              small: true,
               word: word && typeof k === 'number' && k + SLAB > word.x && k < word.x + word.w ? word : null,
               thin: small ? 1.2 : 1,
             });
           };
         w.onmessage = ({ data }) => {
           doing--;
-          skins.set(data.k, new Solid(data.skin));
-          coat.add(data.k, data.coat);
+          if (data.meshes) place.receive(data);
+          else {
+            skins.set(data.k, new Solid(data.skin));
+            coat.add(data.k, data.coat);
+          }
           next();
         };
         w.onerror = (e) => {
           console.warn(e.message);
+          w.terminate();
+          left.length = 0;
           none();
         };
         next();

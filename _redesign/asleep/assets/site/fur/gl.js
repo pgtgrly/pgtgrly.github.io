@@ -57,8 +57,8 @@ const SET = {
 export class Program {
   constructor(vs, fs, names = []) {
     const p = (this.p = gl.createProgram());
-    gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+    const shaders = [shader(gl.VERTEX_SHADER, vs), shader(gl.FRAGMENT_SHADER, fs)];
+    for (const shader of shaders) gl.attachShader(p, shader);
     names.forEach((n, i) => gl.bindAttribLocation(p, i, n));
     gl.linkProgram(p);
     linked(gl, p, () => {
@@ -71,6 +71,10 @@ export class Program {
               .map((s) => gl.getShaderInfoLog(s))
               .join(' '),
         );
+      for (const shader of shaders) {
+        gl.detachShader(p, shader);
+        gl.deleteShader(shader);
+      }
       this.u = {};
       let unit = 0;
       gl.useProgram(p);
