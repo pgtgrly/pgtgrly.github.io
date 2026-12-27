@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "tether", "first_ink": "#fff", "title": "Hand-painted platformer", "says": "A hand-painted game about a robot and his dog on one lead, who put my name back together. It plays itself until somebody takes over.", "early": "js", "gl": true, "theme_color": "#0d2734", "og_alt": "The name Pranav Garg as big wooden letters floating above a sea of cloud at dusk, with grass and lit windows in them. A small orange robot stands on the last letter and lets his robot dog down on a lead to the row below.", "pair": 84, "apps": "lift", "type": ["bellota-text-400.woff2", "bellota-text-700.woff2"], "name_first": true}
+look: {"name": "tether", "first_ink": "#fff", "title": "Hand-painted platformer", "says": "In this hand-painted film a robot and his dog on one lead put my name back together.", "early": "js", "gl": true, "theme_color": "#0d2734", "og_alt": "The name Pranav Garg as big wooden letters floating above a sea of cloud at dusk, with grass and lit windows in them. A small orange robot stands on the last letter and lets his robot dog down on a lead to the row below.", "pair": 84, "apps": "lift", "type": ["bellota-text-400.woff2", "bellota-text-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -20,15 +20,15 @@ look: {"name": "tether", "first_ink": "#fff", "title": "Hand-painted platformer"
 {% include remix/exits.html %}
 <canvas class="world" data-world="page" aria-hidden="true"></canvas>
 <header class="stop" data-stop="name"><div class="view">
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
-  <h1>Pranav Garg</h1>
+  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+  <h1>{{ t.name }}</h1>
   <div class="words bio"><p>{{ t.bio }}</p></div>
-  <p class="aside how"><span class="auto">They play it by themselves as you scroll.</span> <span class="keys">Press an arrow key and it is your turn.</span><span class="thumb">Tap the picture and it is your turn.</span></p>
+  <p class="aside how">Tap the robot or his dog to say hello.</p>
 </div></header>
 <main id="more">
   <section class="stop" data-stop="talks" aria-labelledby="h-t"><div class="view">
     <div class="words job"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p>
-    <ul class="talks{% if talks.size > 3 %} many{% endif %}">{% for k in talks %}<li class="pin" data-pin="screen{{ forloop.index0 }}"><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+    <ul class="talks">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
   </div></section>
   <section class="stop" data-stop="writing" data-posts="{{ remix_posts.size }}" aria-labelledby="h-w"><div class="view">
     <div class="words writing"><h2 id="h-w">Writing</h2><ol>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol><p><a href="/remix/blog/">{{ t.say.posts }}</a></p></div>
@@ -49,9 +49,7 @@ look: {"name": "tether", "first_ink": "#fff", "title": "Hand-painted platformer"
   <div class="words find"><h2>Find me</h2>
   <ul class="links">{% for l in ends %}<li class="pin" data-pin="bell{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div>
 </div></footer>
-<div class="playing" hidden><p class="aside"><span class="keys">Arrows run and jump, Down pulls the lead, Enter swaps the two.</span><span class="thumb">Slide on the left to run, tap on the right to jump.</span></p>
-  <div class="pads"><button type="button" data-hold="pull">Pull</button><button type="button" data-hold="down">Let out</button><button type="button" data-swap>Swap</button></div></div>
-<div class="tools"><button type="button" class="back" hidden>Let them play</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<div class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/remix/worlds/tether/start.js"></script>
 </body>
 </html>

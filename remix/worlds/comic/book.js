@@ -7,7 +7,7 @@ import*as SCENES from'./panels/index.js';
 
 const BEAT=82;
 const DT=1/12;
-const DRAWN=1.25;
+const DRAWN=0.75;
 const APART=0.15;
 const[SLOW,LEAST]=[46,0.72];
 const FULL=3;
@@ -81,6 +81,15 @@ this.dirty=true;
 make(v){
 if(!v.scene)SCENES[v.name](v);
 }
+async prepare(v){
+if(v.ready)return;
+this.make(v);
+v.warming??=this.press.r.compileAsync(v.scene,v.cam);
+await v.warming;
+v.ready=true;
+v.fresh=false;
+this.dirty=true;
+}
 #fit(v){
 const size=`${v.w}x${v.h} ${v.gut}`;
 if(v.fitted===size)return false;
@@ -139,7 +148,7 @@ this.dirty=false;
 }
 shoot(){
 this.press.tris=this.press.calls=0;
-for(const v of this.views)if(v.scene&&this.near(v))this.draw(v);
+for(const v of this.views)if(v.ready&&this.near(v))this.draw(v);
 this.compose();
 return[this.press.tris,this.press.calls];
 }
@@ -147,9 +156,9 @@ return[this.press.tris,this.press.calls];
 async open(breath=60){
 const away=(v)=>Math.abs(v.y-scrollY);
 for(const v of[...this.views].sort((a,b)=>away(a)-away(b))){
+if(v.ready)continue;
 await wait(breath);
-this.make(v);
-v.fresh=false;
+await this.prepare(v);
 }
 }
 run(){
@@ -169,7 +178,7 @@ requestAnimationFrame(frame);
 }
 #hold(){
 for(const v of this.views)
-if(v.scene&&this.near(v)&&!v.fresh){
+if(v.ready&&this.near(v)&&!v.fresh){
 if(v.age<FULL)this.settle(v);
 this.draw(v);
 }
@@ -182,7 +191,7 @@ this.gap=20;
 this.size();
 }
 for(const v of this.views){
-if(!v.scene||!this.near(v))continue;
+if(!v.ready||!this.near(v))continue;
 if(this.seen(v)){
 if(!v.age)this.story.sound('scratch');
 this.step(v);

@@ -13,21 +13,21 @@
   --head: var(--body);
   --head-w: 700;
   --side: clamp(1.6rem, 3.4vw, 3.6rem);
-  /* the scene's words: the engraver's italic, in brown ink */
-  --aside-ink: #6b4022;
+  /* the engraver's notes in brown ink */
+  --aside-ink: #4d2c1d;
   --aside-face: var(--body);
   --aside-mark: #a2461f;
-  --aside-size: 1.02rem;
+  --aside-size: 1.1rem;
   --aside-w: 30ch;
   --app-w: 0rem;
-  --app-size: 2.4rem;
+  --app-size: 2.75rem;
 }
 .front {
   position: relative;
   overflow-x: clip;
 }
 .aside.aside.aside {
-  font-style: italic;
+  font-style: normal;
 }
 
 /* ---- without a script or a graphics card: the text of the book, printed from plates all the same ---- */
@@ -122,6 +122,19 @@ html:not(.lit) .talks {
   margin-top: 1rem;
 }
 
+/* Each link gets the full line and enough white space for a tap. */
+.front :where(.top a, .talks a, .plants a, .go a, .when a, .links a, .aside a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 0.4em;
+}
+.front :is(.btn, [data-sound]) {
+  min-height: 44px;
+}
+.front .top a {
+  padding-block: 0.7rem;
+}
 /* ---- the book ---- */
 .lit .lit-only {
   display: revert;
@@ -164,7 +177,7 @@ html:not(.lit) .world {
 
 /* the name */
 .lit .first {
-  height: 300vh;
+  height: 200svh;
   padding: 0;
 }
 .lit.still .first {
@@ -189,7 +202,7 @@ html:not(.lit) .world {
 }
 .lit .first .plate {
   position: absolute;
-  top: 58px;
+  top: 72px;
   right: var(--side);
   bottom: 104px;
   left: var(--side);
@@ -278,7 +291,7 @@ html:not(.lit) .world {
   font-size: clamp(1.6rem, 2.9vw, 2.75rem);
   line-height: 1.2;
 }
-.lit .long {
+.lit .plate.long {
   height: clamp(1500px, 268vh, 2900px);
 }
 
@@ -539,7 +552,7 @@ html:not(.lit) .world {
 @media (max-width: 719px) {
   :root {
     --side: 1rem;
-    --aside-size: 0.98rem;
+    --aside-size: 1.04rem;
   }
   .js .inner .heads {
     display: flex;
@@ -567,6 +580,7 @@ html:not(.lit) .world {
     display: inline;
   }
   .lit .top {
+    gap: clamp(0.7rem, 4.7vw, 1.5rem);
     top: auto;
     bottom: 1.1rem;
     left: 1.2rem;
@@ -576,11 +590,11 @@ html:not(.lit) .world {
     left: 10px;
     bottom: auto;
     top: 54px;
-    height: min(calc((100vw - 20px) * 1.29), calc(100svh - 54px - 200px));
+    height: min(calc((100vw - 20px) * 1.29), calc(100svh - 54px - 236px));
   }
   .lit .under {
     display: block;
-    top: calc(54px + min((100vw - 20px) * 1.29, 100svh - 54px - 200px) + 20px);
+    top: calc(54px + min((100vw - 20px) * 1.29, 100svh - 54px - 236px) + 20px);
     right: 1.2rem;
     left: 1.2rem;
     height: auto;
@@ -601,8 +615,8 @@ html:not(.lit) .world {
     position: static;
     padding: 0 0.2rem 26px;
   }
-  .lit .long {
-    height: 236vw;
+  .lit .plate.long {
+    height: 150vw;
   }
   .lit .plate {
     margin-right: -6px;
@@ -612,25 +626,19 @@ html:not(.lit) .world {
     margin: 0;
   }
   .lit .talks {
-    --across: 1 !important;
-    padding: 52vw 1rem 1.4rem 0.4rem;
+    padding: 33vw 1rem 1.6rem;
     grid-template-columns: 1fr;
-  }
-  .lit .talks li {
-    display: grid;
-    grid-template-columns: 54% 1fr;
-    align-items: center;
-    text-align: left;
+    row-gap: 2rem;
   }
   .lit .talks .perch {
-    height: 56vw;
-    grid-row: span 2;
+    height: clamp(148px, 41vw, 230px);
   }
   .lit .talks a {
-    align-self: end;
+    justify-content: center;
+    text-wrap: balance;
   }
-  .lit .talks span {
-    align-self: start;
+  .lit .talking {
+    padding-top: 4rem;
   }
   .lit .plants {
     display: block;

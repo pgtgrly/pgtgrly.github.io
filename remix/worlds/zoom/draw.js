@@ -5,7 +5,7 @@ import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{band,calm,N,TAN,mod,INKS}from'./zoom.js';
 import{gl,done,use,set,tri,bind}from'./gpu.js';
 import{P,want,tName,tWord,vw,asp,B,plan}from'./pages.js';
-import{tiles,bomb,bug,clap,beam,mouse}from'./board.js';
+import{tiles,bomb,bug,clap,beam,glint}from'./board.js';
 import{words_}from'./captions.js';
 
 
@@ -23,13 +23,19 @@ u=(c.x-x)/s,
 v=(c.y-y)/s;
 return{x:u*k+v*n,y:-u*n+v*k,z:(c.z-z)/s,r:c.r-a};
 };
+const viewAt=(i)=>{
+const{x,y,z}=plan[i].rest,
+row=state.rows[i];
+const dy=row?row.start-clamp(scrollY-row.y,0,row.more):0;
+return{x,y:y+(dy*2*TAN*z)/innerHeight,z,r:0};
+};
 export const cam=(z)=>{
 const g=Math.floor(z),
 t=z-g,
 i=mod(g),
 j=mod(g+1),
-a={...plan[i].rest,r:0},
-b=out({...plan[j].rest,r:0},j),
+a=viewAt(i),
+b=out(viewAt(j),j),
 pz=plan[j].at[2],
 da=a.z-pz,
 db=b.z-pz,
@@ -63,12 +69,12 @@ u.uBoom=[plan[1].u.uBomb[0],plan[1].u.uBomb[1],f<4?Math.max(f,0.001):0,0];
 }
 if(i===2)
 u.uBeam=[
-mouse.on?c.x+mouse.x*asp*c.z*TAN:beam.x,
-mouse.on?c.y+mouse.y*c.z*TAN:beam.y,
+glint.on?c.x+glint.x*asp*c.z*TAN:beam.x,
+glint.on?c.y+glint.y*c.z*TAN:beam.y,
 0.34,
 beam.k,
 ];
-if(i===5)u.uPull=[c.x+mouse.x*asp*c.z*TAN,c.y+mouse.y*c.z*TAN,mouse.on?1:0,0];
+if(i===5)u.uPull=[c.x+glint.x*asp*c.z*TAN,c.y+glint.y*c.z*TAN,glint.on?1:0,0];
 if(i===3)u.uClap=[clap.v,0,0,0];
 if(i===4){
 u.uBug=[
@@ -135,7 +141,7 @@ uT:state.t,
 uRoll:c.r,
 uFoc:foc,
 uAA:size<0.3&&k>1?2:1,
-uMouse:[mouse.x,mouse.y,0,0],
+uMouse:[glint.x,glint.y,0,0],
 uN:0,
 uW:1,
 uF:2,

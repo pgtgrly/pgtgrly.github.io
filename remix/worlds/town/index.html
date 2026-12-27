@@ -21,12 +21,15 @@ look: {"name": "town", "first_ink": "#fff", "title": "Town", "says": "A small ci
 <canvas class="world" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
 <header class="stop" data-stop="name">
-  <h1>Pranav Garg</h1>
-  <p class="hint aside">Drag the town around, or scroll to fly through it. Tap a building to lift its roof.</p>
+  <h1>{{ t.name }}</h1>
+  <div class="arrival">
+    <p>{{ t.bio }}</p>
+    <p class="hint aside">Tap a building to lift its roof.</p>
+  </div>
 </header>
 <main id="words" tabindex="-1">
   <section class="stop" data-stop="about" aria-labelledby="h-about"><div class="board station">
-    <h2 id="h-about">Hello, I’m Pranav</h2>
+    <h2 id="h-about">Hello, I’m {{ t.name | split: ' ' | first }}</h2>
     <p class="big">{{ t.bio }}</p>
     <p class="aside look">This town is made of code, down to the washing. The hour here is your hour.</p>
   </div></section>
@@ -58,10 +61,8 @@ look: {"name": "town", "first_ink": "#fff", "title": "Town", "says": "A small ci
     <ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   </div></section>
 </main>
-<div class="desk js-only" role="group" aria-label="Controls for the town">
-  <button type="button" data-do="in" aria-label="Zoom in">+</button><button type="button" data-do="out" aria-label="Zoom out">−</button>
-  <button type="button" data-do="rain" aria-pressed="false">Rain</button><button type="button" data-do="roofs" aria-pressed="false">Roofs</button><button type="button" data-sound aria-pressed="false">Sound on</button>
-  <label><span>Time</span> <input type="range" min="0" max="24" step="0.1" value="17" data-hour></label>
+<div class="desk js-only">
+  <button type="button" data-sound aria-pressed="false">Sound on</button>
 </div>
 <script type="module" src="/remix/worlds/town/start-kit.js"></script>
 </body>

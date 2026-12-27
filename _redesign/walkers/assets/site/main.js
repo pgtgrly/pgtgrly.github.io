@@ -9,8 +9,14 @@ const able = () => {
     return false;
   }
 };
+const plain = () => {
+  const root = document.documentElement;
+  root.classList.remove('deep', 'lit');
+  root.classList.add('flat');
+};
 if (able())
   import('./scene.js').catch((e) => {
-    console.warn(e);
-    document.documentElement.classList.remove('deep', 'lit');
+    console.info('The hall could not start. The notices stay on plain paper.', e);
+    plain();
   });
+else plain();

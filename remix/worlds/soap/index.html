@@ -21,15 +21,15 @@ look: {"name": "soap", "first_ink": "#fff", "title": "Soap films", "says": "An o
 <canvas class="world" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
 <header class="stop first">
-  <h1>Pranav Garg</h1>
+  <h1>{{ t.name }}</h1>
   <div class="photo-front" aria-hidden="true"></div>
-  <p class="copy hint aside">Stir the films. Press and hold to blow a bubble.</p>
+  <p class="copy hint aside">Tap a film or the water to blow a bubble.</p>
 </header>
 <main id="words" tabindex="-1">
   <section class="stop east" aria-labelledby="h-about">
-    <div class="copy"><h2 id="h-about">Hello, I’m Pranav</h2>
+    <div class="copy"><h2 id="h-about">Hello, I’m {{ t.name | split: ' ' | first }}</h2>
       <p class="big">{{ t.bio }}</p>
-      <p class="lit-only aside">Every film here is worked out from how light and soap behave. Pull the rings apart and see how far the waist will stretch.</p>
+      <p class="lit-only aside">Tap the rings to stretch the film and watch its waist narrow.</p>
       <p class="go js-only"><button type="button" data-do="pull" aria-pressed="false">Pull the rings</button></p></div>
   </section>
   <section class="stop east studio" aria-labelledby="h-studio">
@@ -45,12 +45,12 @@ look: {"name": "soap", "first_ink": "#fff", "title": "Soap films", "says": "An o
       <p class="go"><a href="{{ game.link }}">See the game</a><span>{{ game.when }}</span></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div>
   </section>
   <section class="stop west" aria-labelledby="h-work">
-    <div class="copy"><h2 id="h-work">By day</h2>
+    <div class="copy"><h2 id="h-work">Work and talks</h2>
       <p class="big">{{ t.job }} {{ t.talking }}</p>
       <ul class="talks">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="stop west" aria-labelledby="h-posts">
-    <div class="copy"><h2 id="h-posts">Things I’ve written</h2>
+    <div class="copy"><h2 id="h-posts">Writing</h2>
       <ul class="posts-list">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
       <p class="go"><a href="/remix/blog/">{{ t.say.posts }}</a></p></div>
   </section>

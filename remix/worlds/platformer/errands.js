@@ -2,7 +2,7 @@
 
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 import{hero,dog,Z,marks,D}from'./stage.js';
-import{A,keys}from'./runner.js';
+import{A}from'./runner.js';
 const{sin,cos,abs,max,min,hypot,PI}=Math;
 
 const step=()=>D.dt;
@@ -56,7 +56,7 @@ dog.stand=ground;
 let box=0,
 reach=false;
 while(hero.made<1){
-hero.made=min(1,max(0.002,hero.made)+step()/(keys.left||keys.right||keys.up?0.9:1.9));
+hero.made=min(1,max(0.002,hero.made)+step()/1.9);
 const tip=hero.at(),
 high=(tip[1]-ground)/dog.hs;
 if(high>1)box=BOX;

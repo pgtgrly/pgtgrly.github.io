@@ -19,7 +19,7 @@
   background: #ffd23c;
   color: var(--ink);
   font: 400 clamp(1rem, 1.25vw, 1.2rem) / 1.45 var(--body);
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .front a {
   color: inherit;
@@ -40,7 +40,8 @@
   color: inherit;
   background: none;
   border: 0;
-  padding: 0.35rem 0;
+  min-height: 44px;
+  padding: 0.58rem 0;
   cursor: pointer;
 }
 .front button:not(.apps-nav button) {
@@ -67,9 +68,6 @@
 }
 .at-writing {
   background: #7fd0ff;
-}
-.at-frog {
-  background: #c9b6ff;
 }
 .at-studio {
   background: #45cdbd;
@@ -108,7 +106,8 @@
   font-weight: 700;
 }
 .top a {
-  padding: 0.35rem 0;
+  min-height: 44px;
+  padding: 0.58rem 0;
 }
 .say {
   max-width: 40rem;
@@ -184,7 +183,8 @@
   font-weight: 700;
 }
 .go a {
-  padding: 0.35rem 0;
+  min-height: 44px;
+  padding: 0.58rem 0;
 }
 /* the last links in two rows that are about as long as each other */
 .at-end .go {
@@ -207,10 +207,6 @@
   --aside-w: 25rem;
   --aside-gap: 1.1rem;
 }
-.at-frog {
-  --aside-size: 1.35em;
-  --aside-w: 27rem;
-}
 
 /* the pictures that are there without the scene */
 .flat svg {
@@ -223,7 +219,6 @@
 }
 .at-name .flat,
 .at-talks .flat,
-.at-frog .flat,
 .at-apps .flat {
   order: 2;
 }
@@ -260,10 +255,7 @@
   pointer-events: none;
 }
 .js .act {
-  height: 240vh;
-}
-.js .at-name {
-  height: 170vh;
+  height: 170svh;
 }
 .js .at-end {
   height: 100vh;
@@ -302,11 +294,28 @@
 .js:not(.lit) .at-name .flat {
   visibility: visible;
 }
-.holding,
-.holding * {
-  cursor: grabbing !important;
-  user-select: none;
-  -webkit-user-select: none;
+/* The colour changes with the scrolling page, the caption stays alongside the fold. */
+.js.lit .act .still {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  clip-path: inset(100%);
+  opacity: 0;
+}
+.js.lit .act.reading .still {
+  clip-path: none;
+  opacity: var(--strength, 1);
+}
+.js.lit .reading:not(.changing) .still :is(.top, .say) {
+  pointer-events: auto;
+}
+.js.lit .act .say {
+  max-height: calc(100svh - 5rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 0.4rem;
+  margin-inline: -0.4rem;
 }
 @keyframes jolt {
   15% {
@@ -322,22 +331,6 @@
 .jolt {
   animation: jolt 0.55s ease-out;
 }
-/* for pictures: see pose in origami.js */
-.pinned .act {
-  position: fixed;
-  inset: 0;
-  height: 100vh !important;
-  visibility: hidden;
-}
-.pinned .act.here {
-  visibility: visible;
-  background: none;
-}
-.pinned,
-.pinned body {
-  background: var(--page) !important;
-}
-
 /* phones: the paper above, the words below */
 @media (max-aspect-ratio: 82/100) {
   .front {
@@ -353,23 +346,24 @@
     position: absolute;
     left: var(--side);
     right: var(--side);
-    top: 56vh;
+    top: 56svh;
+    bottom: 1.3rem;
     max-width: none;
   }
   .js .at-name .say {
-    top: 64vh;
+    top: 64svh;
   }
   .js .at-talks .say {
-    top: 50vh;
+    top: 43svh;
   }
   .js .at-talks.full .say {
-    top: 33vh;
+    top: 33svh;
   }
   .js .at-writing .say {
-    top: 41vh;
+    top: 34svh;
   }
   .js .at-studio .say {
-    top: 51vh;
+    top: 47svh;
   }
   .say > * {
     margin-bottom: 0.7rem;
@@ -384,8 +378,8 @@
     max-width: none;
     right: 0.6rem;
     gap: 0.1rem 0.72rem;
-    font-size: 0.85rem;
-    top: 0.9rem;
+    font-size: 1rem;
+    top: 0.45rem;
   }
   .at-name .big,
   .at-job .big {
@@ -412,9 +406,6 @@
   .js .at-writing .list {
     grid-template-columns: 1fr;
     gap: 0.45rem;
-  }
-  .at-frog {
-    --aside-size: 1.2em;
   }
 }
 /* low windows: everything a stop says has to fit, because it stays put while the paper folds */
@@ -443,7 +434,7 @@
 }
 @media (max-aspect-ratio: 82/100) and (max-height: 43rem) {
   .front {
-    font-size: 0.88rem;
+    font-size: 1rem;
     --aside-size: 0.86rem;
   }
   .front h2,
@@ -457,23 +448,19 @@
   .at-job .big {
     font-size: 1.5rem;
   }
-  .js :is(.at-talks, .at-writing) .go.live,
-  .js .at-writing li:nth-child(n + 4):not(:last-child) {
-    display: none !important;
-  }
   .js .at-talks .say {
-    top: 44vh;
+    top: 38svh;
   }
   .js .at-talks.full .say {
-    top: 31vh;
+    top: 30svh;
   }
   .js .at-name .say {
-    top: 66vh;
+    top: 60svh;
   }
 }
 @media (min-aspect-ratio: 82/100) and (max-height: 34rem) {
   .front {
-    font-size: 0.88rem;
+    font-size: 1rem;
     --aside-size: 0.86rem;
   }
   .front h2,
@@ -503,17 +490,13 @@
   .top {
     top: 0.7rem;
   }
-  .js :is(.at-talks, .at-writing) .go.live,
-  .js .at-writing li:nth-child(n + 4):not(:last-child) {
-    display: none !important;
-  }
 }
 /* with reduced motion the paper keeps still, so nothing offers to make it move */
 @media (prefers-reduced-motion: reduce) {
   .jolt {
     animation: none;
   }
-  .js :is([data-act='flap'], [data-act='ears'], [data-act='blow'], [data-act='jump'], [data-act='pull']) {
+  .js :is([data-act='flap'], [data-act='ears'], [data-act='blow'], [data-act='pull']) {
     display: none !important;
   }
 }
@@ -653,6 +636,14 @@
     height: 5rem;
   }
 }
+@media (max-width: 22rem) {
+  .front {
+    --side: 1rem;
+  }
+  .top {
+    gap: 0.1rem 0.55rem;
+  }
+}
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
   --exits-top: 20px;
@@ -661,7 +652,7 @@
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 40px;
+    --exits-top: 48px;
     --exits-side: 21px;
   }
 }

@@ -135,6 +135,7 @@ void main(){ vec2 n=uv*2.-1.,p=1./res; vec3 c=texture(pic,uv).rgb; float a=lu(te
   vec2 v=n*vec2(.80,.88); c*=1.-.30*dot(v,v)*.8; c=film(c*uInk.w); c+=(h2(gl_FragCoord.xy+fract(uWhen.y)*61.*(1.-still))-.5)*.018*(1.-.5*c.g); o=vec4(c,1.); }`;
 
 
+import{linked}from'/remix/parts/linking.js';
 const STEPS={ball:[34,13],drum:[26],tube:[11],people:[560]};
 export class Sky{
 constructor(canvas,{soft=false,still=false,rich=true}={}){
@@ -330,7 +331,9 @@ gl.bindVertexArray(this.none);
 }
 program(v,f){
 const gl=this.gl,
-p=gl.createProgram();
+p=gl.createProgram(),
+shaders=[],
+at={};
 for(const[t,s]of[
 [gl.VERTEX_SHADER,v],
 [gl.FRAGMENT_SHADER,f],
@@ -338,18 +341,23 @@ for(const[t,s]of[
 const sh=gl.createShader(t);
 gl.shaderSource(sh,s);
 gl.compileShader(sh);
-if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)&&!gl.isContextLost())
-throw new Error(gl.getShaderInfoLog(sh));
+shaders.push(sh);
 gl.attachShader(p,sh);
 }
 gl.linkProgram(p);
+linked(gl,p,()=>{
+for(const sh of shaders){
+if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)&&!gl.isContextLost())
+throw new Error(gl.getShaderInfoLog(sh));
+gl.deleteShader(sh);
+}
 if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())
 throw new Error(gl.getProgramInfoLog(p));
-const at={};
 for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)-1;i>=0;i--){
 const n=gl.getActiveUniform(p,i).name;
 at[n.replace('[0]','')]=gl.getUniformLocation(p,n);
 }
+});
 return{p,at};
 }
 texture(w,h,i,f,t,data,min,wrap){

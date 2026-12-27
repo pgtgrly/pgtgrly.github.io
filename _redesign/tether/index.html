@@ -13,15 +13,15 @@ layout: null
 {% include exits.html %}
 <canvas class="world" data-world="page" aria-hidden="true"></canvas>
 <header class="stop" data-stop="name"><div class="view">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
-  <h1>Pranav Garg</h1>
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+  <h1>{{ t.name }}</h1>
   <div class="words bio"><p>{{ t.bio }}</p></div>
-  <p class="aside how"><span class="auto">They play it by themselves as you scroll.</span> <span class="keys">Press an arrow key and it is your turn.</span><span class="thumb">Tap the picture and it is your turn.</span></p>
+  <p class="aside how">Tap the robot or his dog to say hello.</p>
 </div></header>
 <main id="more">
   <section class="stop" data-stop="talks" aria-labelledby="h-t"><div class="view">
     <div class="words job"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p>
-    <ul class="talks{% if t.talks.size > 3 %} many{% endif %}">{% for k in t.talks %}<li class="pin" data-pin="screen{{ forloop.index0 }}"><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+    <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
   </div></section>
   <section class="stop" data-stop="writing" data-posts="{{ site.posts.size }}" aria-labelledby="h-w"><div class="view">
     <div class="words writing"><h2 id="h-w">Writing</h2><ol>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol><p><a href="/blog/">{{ t.say.posts }}</a></p></div>
@@ -42,9 +42,7 @@ layout: null
   <div class="words find"><h2>Find me</h2>
   <ul class="links">{% for l in ends %}<li class="pin" data-pin="bell{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div>
 </div></footer>
-<div class="playing" hidden><p class="aside"><span class="keys">Arrows run and jump, Down pulls the lead, Enter swaps the two.</span><span class="thumb">Slide on the left to run, tap on the right to jump.</span></p>
-  <div class="pads"><button type="button" data-hold="pull">Pull</button><button type="button" data-hold="down">Let out</button><button type="button" data-swap>Swap</button></div></div>
-<div class="tools"><button type="button" class="back" hidden>Let them play</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<div class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/assets/site/start.js"></script>
 </body>
 </html>

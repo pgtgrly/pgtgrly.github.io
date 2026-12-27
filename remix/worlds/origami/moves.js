@@ -10,8 +10,8 @@ RESTLESS=9,
 FRAME=0.86;
 
 export class Moves{
-constructor({sound,frog,show,duo}){
-Object.assign(this,{sound,frog,show,duo,time:0,began:{},wave:0});
+constructor({sound,show,duo}){
+Object.assign(this,{sound,show,duo,time:0,began:{},wave:0});
 }
 since(what){
 return what in this.began?this.time-this.began[what]:1e9;
@@ -81,9 +81,6 @@ about(0,0,1,on*(0.06*Math.sin(time*1.1)-0.1*wind)),
 about(1,0,0,0.05*Math.sin(time*0.9)*on),
 ),
 };
-}
-_frog(){
-return this.frog.pose;
 }
 _botch(){
 const{at,turn}=this.duo.nod;

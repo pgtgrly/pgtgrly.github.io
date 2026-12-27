@@ -27,7 +27,6 @@ height: 100vh;
 height: 100lvh;
 display: block;
 opacity: 0;
-transition: opacity 1.4s;
 }
 .lit .world {
 opacity: 1;
@@ -45,40 +44,43 @@ text-decoration-thickness: 0.14em;
 .js .stop {
 position: relative;
 box-sizing: border-box;
-height: 210svh;
+height: calc(135svh + var(--more, 0px));
 pointer-events: none;
 }
 .js .s-name {
-height: 170svh;
+height: 130svh;
 }
 .js .s-end {
-height: 150svh;
+height: calc(100svh + var(--more, 0px));
 }
 .js .text {
-position: sticky;
---from: clamp(4.5rem, 100svh - var(--tall, 0px) - 2rem, 21svh);
-top: var(--from);
+position: fixed;
+z-index: 1;
+--from: clamp(1.5rem, 100svh - var(--tall, 0px) - 1.6rem, 21svh);
+top: calc(var(--from) - var(--lift, 0px));
 margin-left: var(--gutter);
 width: min(26rem, 100vw - 2 * var(--gutter));
 opacity: 0;
-visibility: hidden;
-transition:
-opacity 0.45s,
-visibility 0.45s;
+transition: opacity 0.16s;
 }
 .js .here .text {
 opacity: 1;
-visibility: visible;
+}
+.js .long-label .text {
+clip-path: inset(var(--lift, 0px) -0.35rem calc(var(--more) - var(--lift, 0px)) -0.35rem);
+}
+.js .stop:not(.here) .text * {
+pointer-events: none;
 }
 .js .here .text > * {
 pointer-events: auto;
 }
 
-.js .stop:not(.s-name) > .text::before {
+.js .here:not(.s-name)::before {
 content: '';
 position: fixed;
-z-index: -1;
 inset: 0;
+z-index: 0;
 background: radial-gradient(
 56vw 78vh at 4% 40%,
 rgb(6 9 11 / 0.93),
@@ -142,9 +144,9 @@ text-decoration: none;
 text-decoration: underline;
 }
 .js .s-name .text {
-position: absolute;
+position: fixed;
 top: auto;
-bottom: calc(70svh + 1.5rem);
+bottom: 1.5rem;
 width: calc(100% - 2 * var(--gutter));
 display: flex;
 align-items: center;
@@ -233,7 +235,7 @@ left: 56%;
 top: 50%;
 width: min(25rem, 40vw);
 transform: translateY(-50%);
-animation: held 0.6s 0.35s both;
+animation: held 0.35s both;
 }
 .held::before {
 content: '';
@@ -274,9 +276,10 @@ opacity: 0;
 
 @media (max-aspect-ratio: 9 / 10) {
 .js .text {
---from: clamp(6rem, 100svh - var(--tall, 0px) - 1rem, 50svh);
+--from: clamp(30svh, 100svh - var(--tall, 0px) - 1rem, 50svh);
 }
-.js .stop:not(.s-name) > .text::before {
+.js .here:not(.s-name)::before {
+--from: clamp(30svh, 100svh - var(--tall, 0px) - 1rem, 50svh);
 background: linear-gradient(
 transparent calc(var(--from) - 7rem),
 rgb(6 9 11 / 0.84) calc(var(--from) + 0.5rem),
@@ -284,7 +287,7 @@ rgb(6 9 11 / 0.95)
 );
 }
 .top {
-top: 3.1rem;
+top: 3.85rem;
 gap: 0.2rem 1.1rem;
 font-size: 1.05rem;
 }
@@ -297,12 +300,13 @@ margin-top: 1rem;
 .js .s-name .text {
 flex-direction: column;
 align-items: flex-start;
-bottom: calc(70svh + 1.3rem);
+bottom: 1.3rem;
 }
 .held {
 left: var(--gutter);
 right: var(--gutter);
-top: 61svh;
+top: auto;
+bottom: max(1.35rem, env(safe-area-inset-bottom));
 width: auto;
 transform: none;
 }
@@ -322,14 +326,14 @@ white-space: nowrap;
 .js .s-name::after {
 content: '';
 position: absolute;
-inset: auto 0 70svh;
+inset: auto 0 30svh;
 height: 7rem;
 background: linear-gradient(transparent, rgb(6 9 11 / 0.9) 70%);
 pointer-events: none;
 }
 .js .s-name .text {
 z-index: 1;
-bottom: calc(70svh + 0.8rem);
+bottom: 0.8rem;
 }
 }
 
@@ -404,5 +408,123 @@ transform: translateY(61px);
 .fall,
 .held {
 animation: none;
+}
+}
+
+.front {
+--exits-side: var(--gutter);
+--exits-top: 1.05rem;
+--exits-gap: 0.9rem;
+--exits-chip: #0c1013df;
+--exits-pad: 0.25rem;
+}
+.front :is(.top, .text, .held) :is(a, button) {
+min-height: 44px;
+display: inline-flex;
+align-items: center;
+}
+.front :is(.text, .held) a:not(.in) {
+padding-block: 0.22rem;
+}
+.top a {
+padding-block: 0.6rem;
+text-shadow: 0 1px 4px #000;
+}
+.top .short {
+display: none;
+}
+.js .s-name .text::before {
+content: '';
+position: absolute;
+inset: -6rem calc(-1 * var(--gutter)) -3rem;
+background: linear-gradient(transparent, #080c0ff0 6rem);
+z-index: -1;
+pointer-events: none;
+}
+.js:not(.lit) .s-name h1 {
+position: fixed;
+inset: 30svh var(--gutter) auto;
+color: #f3c26b;
+clip-path: none;
+line-height: 1.08;
+font-size: min(14vw, 16svh);
+text-align: center;
+}
+.js:not(.lit) .s-name .text {
+opacity: 1;
+}
+.js:not(.lit) .s-name .text .live {
+display: none;
+}
+.held .own {
+gap: 0.65rem;
+}
+.held .own :is(button, .in) {
+justify-content: center;
+}
+.held .says {
+margin-block: 0.55rem;
+}
+@media (max-width: 64rem) {
+.top .long {
+display: none;
+}
+.top .short {
+display: inline;
+}
+}
+@media (max-aspect-ratio: 9/10), (max-width: 43rem) {
+.front {
+--exits-top: 0.17rem;
+--exits-gap: 0.7rem;
+}
+.front .top {
+top: 3.85rem;
+}
+.front .top a {
+padding-block: 0.5rem;
+}
+.js .s-name .text {
+gap: 0.45rem;
+}
+.js .s-name .lede {
+font-size: 1.12rem;
+}
+.js .stop:not(.s-name) .text {
+font-size: 1.025rem;
+line-height: 1.38;
+}
+.js .stop:not(.s-name) .text p {
+margin-bottom: 0.55rem;
+}
+.js .stop:not(.s-name) .text .list li {
+margin-bottom: 0.48rem;
+}
+.js .stop:not(.s-name) .own {
+margin-top: 0.75rem;
+}
+.held .own :is(button, .in) {
+padding: 0.45rem 0.65rem;
+font-size: 0.94rem;
+}
+html:not(.js) .s-name {
+padding-top: 8rem;
+}
+}
+@media (max-height: 44rem) and (max-aspect-ratio: 9/10) {
+.held,
+.held .been {
+font-size: 0.94rem;
+}
+.held .own {
+margin-top: 0.6rem;
+}
+.js .s-name .aside.aside {
+font-size: 0.92rem;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.js .text {
+transition: none;
 }
 }

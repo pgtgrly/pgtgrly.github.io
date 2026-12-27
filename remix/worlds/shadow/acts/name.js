@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{mix,smooth as ease}from'/remix/parts/kit/shape.js';
+import words from'/remix/parts/words.js';
 import{Puppet}from'../puppet.js';
 import*as C from'../cast.js';
 import{near,settle,spark,drift,scenery,fly}from'./common.js';
@@ -36,9 +37,14 @@ h=w.phone?wide*0.74:Math.min(4.95,wide*0.44),
 key=Math.round(wide*20)+'x'+Math.round(h*20);
 if(m.key!==key){
 m.key=key;
-const p=C.nameBoard(['PRANAV','GARG'],Math.round(wide*100),Math.round(h*100),{
+const p=C.nameBoard(
+words.name.toUpperCase().split(/\s+/),
+Math.round(wide*100),
+Math.round(h*100),
+{
 small:w.phone,
-});
+},
+);
 if(m.board.list.length){
 w.light.drop(m.board.by.b.piece);
 m.board.by.b.piece=p;

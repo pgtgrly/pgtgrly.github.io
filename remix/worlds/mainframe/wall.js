@@ -135,9 +135,7 @@ turn:FACE+s.lean,
 );
 this.items.forEach((li,i)=>{
 const look=()=>this.wake(i);
-li.addEventListener('pointerenter',look);
 li.addEventListener('focusin',look);
-li.addEventListener('pointerleave',()=>this.wake(-1));
 li.addEventListener('focusout',()=>this.wake(-1));
 });
 }

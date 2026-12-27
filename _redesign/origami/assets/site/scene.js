@@ -9,11 +9,9 @@ import { Wear } from './wear.js';
 import { lin } from './light.js';
 import { BACK, FRONT, IVORY } from './inks.js';
 import { Scraps } from './bang.js';
-import { Frog } from './frog.js';
 import { Moves } from './moves.js';
 import { Show } from './show.js';
 import { Duo, HELD } from './duo.js';
-import { Hand } from './hand.js';
 import { Printer } from './printing.js';
 
 const EYE = 1 / Math.tan(11 * RAD), // the camera, in half window heights above the page
@@ -29,9 +27,7 @@ export class Scene {
     this.printer = new Printer(light, stops, models, fresh);
     this.duo = new Duo({ sound, light });
     this.show = new Show({ sound, fresh, burst: () => this.#burst() });
-    this.frog = new Frog({ sound, landed: () => (this.wave = [this.at[0], this.at[1], 0.001]) });
-    this.moves = new Moves({ sound, frog: this.frog, show: this.show, duo: this.duo });
-    this.hand = new Hand({ scene: this, sound, tapped: (what, long) => this.#tapped(what, long) });
+    this.moves = new Moves({ sound, show: this.show, duo: this.duo });
     this.studio = stops.index('studio');
     this.shop = stops.index('apps');
     this.way = new Way(this);
@@ -50,7 +46,6 @@ export class Scene {
       overTo: 0,
       shake: 0,
       wave: [0, 0, 0],
-      lean: [0, 0],
       at: [0, 0, 0],
     });
     this.curls = [...CURLS.first];
@@ -58,32 +53,40 @@ export class Scene {
     this.#wire();
   }
   #wire() {
-    const { moves, frog, hand, show, duo } = this;
+    const { moves, show, duo } = this;
     this.acts = {
       flap: () => moves.flap(),
       ears: () => moves.ears(),
       blow: () => moves.blow(),
-      jump: () => frog.jump(0.45 + Math.random() * 0.5, { free: true }),
       pull: () => duo.pull(),
       bang: () => show.bang(),
-      open: () => (calm ? hand.clear() : hand.open()),
       over: () => {
         this.overTo = this.overTo ? 0 : 1;
         this.sound.play('crease', { gain: 0.5 });
       },
     };
+    // The sheet is also a target. Let the browser decide when a scroll was a tap.
+    addEventListener('click', (e) => {
+      if (!this.world || e.target.closest('a,button,input,.say,.top') || !window.getSelection()?.isCollapsed)
+        return;
+      const point = { x: ((e.clientX * 2) / this.w - 1) * this.aspect, y: 1 - (2 * e.clientY) / this.h };
+      const what = this.touched(point);
+      if (what) {
+        this.glance = { ...point, until: this.time + 1.25 };
+        this.#tapped(what);
+      }
+    });
     for (const b of $$('[data-act]')) b.addEventListener('click', () => this.act(b.dataset.act));
   }
   act(name) {
-    if (calm && !['bang', 'over', 'open'].includes(name)) return;
+    if (calm && !['bang', 'over'].includes(name)) return;
     this.acts[name]();
     if (calm) this.fresh();
     this.wake();
   }
-  #tapped(what, long) {
+  #tapped(what) {
     const does = { job: 'flap', talks: 'ears', writing: 'blow', apps: 'bang' }[this.stops.names[this.near]];
-    if (this.stops.names[this.near] === 'frog') this.frog.jump(clamp(long * 0.9, 0.15, 1), { free: true });
-    else if (this.near === this.studio) what === 'dog' ? this.duo.pull() : this.duo.greet();
+    if (this.near === this.studio) what === 'dog' ? this.duo.pull() : this.duo.greet();
     else if (does) this.act(does);
   }
   #burst() {
@@ -105,15 +108,6 @@ export class Scene {
   // 1 when the page stands still at a stop, 0 on the way
   get rest() {
     return 1 - clamp(Math.abs(this.u - this.near) / 0.12);
-  }
-  // is the sheet lying there for the visitor to fold?
-  get loose() {
-    return (
-      !this.now.name &&
-      [0, this.stops.last].includes(this.near) &&
-      Math.abs(this.u - this.near) < 0.02 &&
-      this.over < 0.1
-    );
   }
   // the model at a stop, if there is one
   model(i) {
@@ -138,34 +132,26 @@ export class Scene {
   }
 
   /* ---- time ---- */
-  tick(d) {
+  tick(d, elapsed = d) {
     this.time += d;
     const want = this.stops.pinned ?? this.stops.where();
-    if (quiet) this.u = want;
+    if (quiet || Math.abs(want - this.u) > 1.4) this.u = want;
     else {
-      const most = d * 1.9;
-      this.u += clamp((want - this.u) * ease(7.5, d), -most, most);
+      const most = elapsed * 3.2;
+      this.u += clamp((want - this.u) * ease(11, elapsed), -most, most);
       if (Math.abs(want - this.u) < 1e-4) this.u = want;
     }
-    const { near, rest, stops, show, duo, hand } = this;
+    const { near, rest, stops, show, duo } = this;
+    stops.display(this.u);
     if (near !== this.stop) this.sound.mood((this.stop = near));
     const close = (n) => (n < 0 ? 0 : clamp(1 - Math.abs(this.u - n) / 0.5));
     show.tick(d, close(this.shop) > 0.76 ? 1 : 0, this.shop >= 0 && Math.abs(this.u - this.shop) > 1);
     duo.tick(d, close(this.studio), this.#towards());
     this.now = this.way.at(this.u);
     this.#print(this.now);
-    const { now } = this,
-      frogs = stops.names[near] === 'frog';
-    this.frog.tick(d, this.time, {
-      here: frogs,
-      settled: rest > 0.9,
-      place: stops.places[near],
-      aspect: this.aspect,
-      tall: stops.tall,
-    });
+    const { now } = this;
     this.moves.tick(d, now.m ? now.name : null, rest > 0.9);
-    hand.tick(d, this.loose || !!hand.live);
-    this.#lean(d);
+    this.#curl(d);
     this.#ripple(d);
     this.scraps.tick(d);
     this.shake *= Math.exp(-d * 5);
@@ -174,24 +160,17 @@ export class Scene {
     this.step = step;
   }
   #towards() {
-    const { point } = this.hand,
+    const point = this.glance,
       p = this.stops.places[this.studio];
-    return point && p && !quiet ? [point.x - p.x, point.y - p.y] : null;
+    return point && point.until > this.time && p && !quiet ? [point.x - p.x, point.y - p.y] : null;
   }
-  // everything leans a little towards the pointer, and the loose corners stand up for it
-  #lean(d) {
-    const { hand, now, near, stops } = this,
-      p = quiet ? null : hand.point,
-      to = p
-        ? [-0.2 * clamp(p.y - now.at[1], -1, 1), 0.26 * clamp((p.x - now.at[0]) / this.aspect, -1, 1)]
-        : [0, 0],
-      k = ease(6, d);
-    this.lean = this.lean.map((v, i) => v + (to[i] - v) * k * 0.5);
+  // The loose corners rise and settle a little.
+  #curl(d) {
+    const { near, stops } = this;
     const idle = near === stops.last ? CURLS.last : CURLS.first;
     this.curls = this.curls.map((v, c) => {
-      const up =
-        c === hand.hover ? Math.max(idle[c], 0.85) : idle[c] * (1 + 0.1 * Math.sin(this.time * 0.9 + c * 2));
-      return v + ((hand.model ? 0 : up) - v) * k;
+      const up = idle[c] * (1 + 0.1 * Math.sin(this.time * 0.9 + c * 2));
+      return v + (up - v) * ease(6, d);
     });
     if (near !== stops.last) this.overTo = 0;
     this.over = calm ? this.overTo : this.over + (this.overTo - this.over) * ease(4, d);
@@ -212,13 +191,9 @@ export class Scene {
 
   /* ---- the picture ---- */
   #build() {
-    const { now, hand, mesh, stops } = this,
+    const { now, mesh, stops } = this,
       { m, s: size } = now,
-      act = this.moves.pose(now.name, this.rest, this.aspect),
-      lean = both(
-        about(1, 0, 0, this.lean[0] * (m ? 1 : 0.35)),
-        about(0, 1, 0, this.lean[1] * (m ? 1 : 0.35)),
-      );
+      act = this.moves.pose(now.name, this.rest, this.aspect);
     let q = now.Q,
       c = [0, 0, 0];
     if (m) {
@@ -229,17 +204,16 @@ export class Scene {
       c = m.mid[k].map((v, i) => mix(v, m.mid[k + 1][i], t));
     } else {
       q = now.paper;
-      if (hand.model) folded(mesh, hand.model, hand.k, hand.t, {});
-      else this.#loose(now);
+      this.#loose(now);
     }
     const last = this.near === stops.last && !m,
       over = last ? about(0, 1, 0, Math.PI * this.over) : NONE,
-      full = both(hand.turn, both(lean, both(over, both(act.turn, q)))),
-      away = 1 - Math.abs(turned(both(hand.turn, over), [0, 0, 1])[2]),
+      full = both(over, both(act.turn, q)),
+      away = 1 - Math.abs(turned(over, [0, 0, 1])[2]),
       part = act.parts ? size : 1, // Botch's moves are measured in sheets
       s = size * (m ? mix(1, act.grow, now.p) : act.grow),
       at = now.at.map((v, i) => v + act.off[i] * part);
-    if (!m && !act.parts) at[2] += away * size * 0.95 + (hand.model ? 0.02 : 0);
+    if (!m && !act.parts) at[2] += away * size * 0.95;
     at[2] = Math.max(0.03, at[2]);
     this.at = at;
     this.world = { q: full, at, s, M: matrix(full, s, at, c) };
@@ -323,7 +297,7 @@ export class Scene {
   draw(add = false) {
     if (!this.w || !this.now) return;
     this.#build();
-    this.wear.tick(this.u, this.now, this.hand.memory);
+    this.wear.tick(this.u, this.now);
     const { now, stops, light, world, shake, time, duo } = this,
       line = stops.acts[now.i + 1]?.getBoundingClientRect().top ?? this.h,
       dots = light.canvas.height / this.h,
@@ -376,7 +350,7 @@ export class Scene {
   }
 
   /* ---- the visitor's hand ---- */
-  // what is under a pointer: the 'sheet', the 'robot' or the 'dog'
+  // what is under a tap: the 'sheet', the 'robot' or the 'dog'
   touched(r) {
     const { duo, mesh, world } = this,
       dog = duo.mesh.n ? this.#hit(duo.mesh, null, r) : 0;
@@ -403,12 +377,5 @@ export class Scene {
       if (found === 1) return 1;
     }
     return found;
-  }
-  pressed() {
-    if (this.stops.names[this.near] === 'frog' && this.rest > 0.5) this.frog.hold();
-  }
-  released(tap) {
-    const long = this.frog.release();
-    return tap ? long : 0;
   }
 }

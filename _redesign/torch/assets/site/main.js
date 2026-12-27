@@ -4,7 +4,12 @@ const html = document.documentElement;
 const gl = document.createElement('canvas').getContext('webgl2');
 if (gl) {
   gl.getExtension('WEBGL_lose_context')?.loseContext();
-  import('./tomb.js').catch(() => html.classList.remove('js'));
+  import('./tomb.js').catch((e) => {
+    console.info('Reading the painted wall without the torch.', e);
+    html.classList.remove('js', 'lit', 'developing');
+    html.classList.add('flat');
+    document.title += ' ready';
+  });
 } else {
   html.classList.remove('js');
   document.title += ' ready';

@@ -11,7 +11,7 @@ last=0,
 way=1,
 still=0,
 ahead=0;
-const PATIENCE=0.5;
+const PATIENCE=0.18;
 
 export const page={
 names:rows.map((r)=>r.dataset.shot),
@@ -81,11 +81,9 @@ el.style.pointerEvents=far||seen<0.5?'none':'';
 },
 
 start(film,act){
-const tell=(e)=>film.point(e.clientX,e.clientY,e.pointerType);
-addEventListener('pointermove',tell,{passive:true});
-addEventListener('pointerdown',(e)=>{
+addEventListener('click',(e)=>{
 if(e.button||e.target.closest?.('a, button, summary, .copy, .app'))return;
-tell(e);
+film.point(e.clientX,e.clientY);
 film.press();
 });
 

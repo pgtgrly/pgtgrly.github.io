@@ -1,7 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import person from'/remix/parts/words.js';
 import{K,plan,area,mix}from'./make.js';
 import{F}from'./plan.js';
+
+const[firstName,lastName]=person.name.toUpperCase().split(/\s+/);
 
 const LETTER=[
 '#d9523f',
@@ -134,8 +137,8 @@ h.slab(outer,holes,q.floor+0.01,'#8d8272',K.roof,seed);
 });
 };
 const x0=-L.name/2;
-row('PRANAV',x0,L.A0+2.9,0);
-row('GARG',x0,L.B0+2.6,6);
+row(firstName,x0,L.A0+2.9,0);
+row(lastName,x0,L.B0+2.6,firstName.length);
 yield;
 
 {

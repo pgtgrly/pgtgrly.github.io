@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{linked}from'/remix/parts/linking.js';
 export let gl;
 export function open(canvas){
 gl=canvas.getContext('webgl2',{
@@ -58,10 +59,9 @@ this.id=gl.createProgram();
 this.made=[shader(gl.VERTEX_SHADER,vertex),shader(gl.FRAGMENT_SHADER,fragment)];
 for(const s of this.made)gl.attachShader(this.id,s);
 gl.linkProgram(this.id);
-this.places=null;
+linked(gl,this.id,()=>this.ready());
 }
 ready(){
-if(this.places)return this;
 if(!gl.getProgramParameter(this.id,gl.LINK_STATUS))
 throw new Error(
 this.made
@@ -70,6 +70,7 @@ this.made
 .filter(Boolean)
 .join('\n')+(location.search.includes('loud')?numbered(gl.getShaderSource(this.made[1])):''),
 );
+for(const s of this.made)gl.deleteShader(s);
 this.places={};
 let unit=0;
 for(let i=gl.getProgramParameter(this.id,gl.ACTIVE_UNIFORMS);i--;){
@@ -86,7 +87,6 @@ unit:sampler?unit++:-1,
 return this;
 }
 use(values){
-this.ready();
 gl.useProgram(this.id);
 for(const name in values){
 const u=this.places[name];

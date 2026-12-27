@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{prepared}from'/remix/parts/linking.js';
 import words,{cast}from'/remix/parts/words.js';
 import{apps}from'/remix/parts/apps.js';
 import{body,font,loaded}from'/remix/parts/faces.js';
@@ -10,7 +11,6 @@ import{
 HAND,
 PI,
 $,
-hand,
 lamp,
 lens,
 mode,
@@ -37,7 +37,7 @@ const small=JSON.parse($('#small-print').textContent);
 const NAMES=['front','studio','light','dark','small','last'];
 const[STUDIO,LAMP,UV,SMALL]=[1,2,3,4];
 
-canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));
+canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit','js'));
 root.classList.toggle('still',still);
 
 
@@ -51,8 +51,10 @@ H:h,
 D:1.75*Math.max(w,h),
 tiny,
 NW:Math.round(tiny?w-12:w-Math.max(28,w*0.022)),
-NH:Math.round(tiny?h-20:h-30),
+NH:Math.round(tiny?h-84:h-30),
+lift:tiny?32:0,
 });
+root.style.setProperty('--screen',h+'px');
 root.style.setProperty('--nw',note.NW+'px');
 root.style.setProperty('--nh',note.NH+'px');
 cx.far=Math.hypot(note.NW,note.NH);
@@ -69,21 +71,50 @@ return true;
 
 
 function fit(){
-const[talks,posts]=['.dark','.small'].map((s)=>$(s+' .copy'));
-const list=[...posts.querySelectorAll('.posts-list li')];
-const room=[note.NH*(note.tiny?0.72:0.78),lensR()*(note.tiny?1.62:1.66)];
-list.forEach((li)=>(li.hidden=false));
-[talks,posts].forEach((c,i)=>{
-c.classList.remove('full');
-c.classList.toggle('full',c.offsetHeight>room[i]);
+const{NH,H}=note;
+const talks=$('.dark .copy'),
+posts=$('.small .copy');
+const radius=lensR()-18;
+const chord=2*Math.sqrt(Math.max(1,radius*radius-(posts.offsetWidth*0.48)**2));
+const room=[NH*0.58,NH*0.84,NH*0.75,NH*0.77,Math.max(chord,radius*1.24),NH*0.82];
+const labels=stops.map((el,i)=>el.querySelector(i===STUDIO?'.studio-page':'.copy'));
+let top=0;
+note.path=labels.map((block,i)=>{
+block.style.maxHeight='';
+block.classList.remove('full');
+if((i===UV||i===SMALL||i===STUDIO)&&block.offsetHeight>room[i])
+block.classList.add('full');
+block.style.maxHeight=Math.floor(room[i])+'px';
+const extra=Math.max(0,block.scrollHeight-block.clientHeight);
+block.classList.toggle('scroll-copy',extra>0);
+const entry={top,block,extra};
+stops[i].style.setProperty('--extra',extra+'px');
+top+=H+extra;
+return entry;
 });
-while(list.length>1&&posts.offsetHeight>room[1])list.pop().hidden=true;
-return note.NH/2-talks.offsetTop;
+return NH/2-talks.offsetTop;
 }
 const lensR=()=>
 note.tiny
-?Math.min(Math.max(note.H*0.345,250),note.W*0.7)
+?Math.min(note.NH*0.465,Math.max(note.NH*0.36,note.W*0.75))
 :Math.min(note.NH*0.475,note.NW*0.36);
+
+function position(){
+const y=scrollY;
+let u=0;
+for(const[i,{top,extra,block}]of note.path.entries()){
+if(extra){
+const rise=Math.round(clamp(y-top,0,extra));
+if(block.scrollTop!==rise){
+block.scrollTop=rise;
+note.textOf='';
+for(const k in settings)if(k.startsWith(i+'/'))delete settings[k];
+}
+}
+if(y>=top)u=i+clamp((y-top-extra)/note.H);
+}
+return Math.min(stops.length-1,u);
+}
 
 function type(w,h,tiny){
 if(tiny)return w>600?clamp(h/800,1,1.35):clamp(Math.min(h/760,w/378),0.9,1);
@@ -104,12 +135,12 @@ note.stale=-1;
 function tick(dt,real=dt){
 note.t+=dt;
 const n=stops.length-1;
-if(!pinned)note.uAim=clamp(scrollY/note.H,0,n);
+if(!pinned)note.uAim=position();
 note.uNow=still||pinned?note.uAim:mix(note.uNow,note.uAim,1-Math.exp(-real*9));
 if(Math.abs(note.uNow-note.uAim)<0.0008)note.uNow=note.uAim;
 if(still&&!pinned)note.uNow=Math.round(note.uNow);
 const a=Math.min(n,Math.floor(note.uNow));
-const f=note.uNow-a;
+const f=smooth(0.27,0.73,note.uNow-a);
 const turn=smooth(0.06,0.94,f)*PI;
 const on=f<0.5?a:a+1;
 const ang=f<0.5?turn:turn-PI;
@@ -118,13 +149,12 @@ note.shown=on;
 mood(on);
 if(Math.abs(ang)>1)say.paper(0.5);
 }
-const far=(stop)=>Math.abs(note.uNow-stop);
+const far=(stop)=>Math.abs(a+f-stop);
 mode.back=1-smooth(0.12,0.46,far(LAMP));
 mode.uv=1-smooth(0.1,0.46,far(UV));
 lens.big=1-smooth(0.1,0.5,far(SMALL));
-const free=hand.x==null;
-const reach=lean(free,on,real);
-hold({f,a,turn,ang,free,real});
+lean(on,real);
+hold({f,a,turn,ang,real});
 
 note.inked=!!note.act||(Math.abs(ang)>0.09&&on!==SMALL);
 root.classList.toggle('loose',note.inked);
@@ -132,7 +162,7 @@ if(note.inked)inkText(on);
 const v=live(on);
 reprint(dt);
 lace(v,on,dt);
-const away=free&&!mode.back;
+const away=!mode.back;
 v.step(note.t,dt,{
 x:away?null:HAND.x,
 y:away?null:HAND.y,
@@ -140,41 +170,38 @@ here:far(on)<0.1&&!note.act,
 lit:mode.back,
 });
 for(const p of note.spills)p.t+=dt;
-loupe(free,reach,real);
+loupe(real);
 }
 
 
-function lean(free,on,real){
-const x=free?Math.sin(note.t*0.31)*(on?0.24:0.42):clamp((hand.x/note.W)*2-1,-1,1);
-const y=free?Math.cos(note.t*0.23)*(on?0.2:0.34):clamp(1-(hand.y/note.H)*2,-1,1);
+function lean(on,real){
+const x=Math.sin(note.t*0.31)*(on?0.24:0.42);
+const y=Math.cos(note.t*0.23)*(on?0.2:0.34);
 const k=1-Math.exp(-real*5);
 const calm=still?0.4:1;
 tilt[0]=mix(tilt[0],x*0.13*calm,k);
 tilt[1]=mix(tilt[1],y*0.1*calm,k);
 lamp[0]=mix(lamp[0],-0.42+x*0.75,k);
 lamp[1]=mix(lamp[1],0.52+y*0.5,k);
-return[x,y];
 }
 
 
-function hold({f,a,turn,ang,free,real}){
+function hold({f,a,turn,ang,real}){
 const flip=a%2;
 const s=Math.sin(turn);
 const jog=note.sweep&&note.sweep.t<1.6?Math.sin(note.t*46)*1.4:0;
 pose.bend=[flip?0:s*0.00042*(f<0.5?1:-1),flip?s*0.0006*(f<0.5?-1:1):0];
 const own=acting(Math.min(real,0.1));
 const m=M4.all(
-M4.move(jog,mode.back*4,-s*60),
+M4.move(jog,note.lift+mode.back*4,-s*60),
 M4.ry(tilt[0]+(flip?0:ang)),
 M4.rx(-tilt[1]-(flip?-ang:0)-mode.back*0.05),
 );
 pose.m=m;
-const at=free
-?[
+const at=[
 note.W/2+Math.sin(note.t*0.4)*note.W*0.24,
-note.H/2-Math.cos(note.t*0.53)*note.H*0.22,
-]
-:[hand.x,hand.y];
+note.H/2-note.lift-Math.cos(note.t*0.53)*note.NH*0.22,
+];
 [HAND.x,HAND.y]=Math.abs(ang)<1?toNote(...at):[0,0];
 if(own)pose.m=M4.mul(m,own);
 pose.lift=22+s*90+mode.back*60+(own?60:0);
@@ -232,30 +259,19 @@ v.fresh=false;
 }
 
 
-function loupe(free,[hx,hy],real){
+function loupe(real){
 const big=lens.big>0.02;
-lens.seen=still&&big?1:clamp(lens.seen+(big||hand.on?real*6:-real*7));
 if(big){
 const away=1-lens.big;
 Object.assign(lens,{
 R:lensR(),
-x:(free?0:hx*16)+away*note.W,
-y:(free?0:hy*12)-away*note.H*0.9+(note.tiny?14:0),
+x:away*note.W,
+y:note.lift-away*note.H*0.9,
 zoom:note.tiny?6:7,
 calm:1,
 seen:1,
 });
-}else if(hand.on||lens.seen>0){
-lens.R=note.tiny?Math.min(128,note.W*0.33):Math.min(170,note.W*0.15);
-const x=(hand.x??note.W/2)-note.W/2;
-const y=note.H/2-(hand.y??note.H/2)+(hand.finger?lens.R*0.95:0);
-const k=lens.fresh?1:1-Math.exp(-real*16);
-lens.x=mix(lens.x,x,k);
-lens.y=mix(lens.y,y,k);
-lens.fresh=false;
-lens.zoom=note.tiny?4.4:5.4;
-lens.calm=0;
-}
+}else lens.seen=clamp(lens.seen-real*8);
 }
 
 
@@ -322,7 +338,7 @@ if(!room()||!cx.print)return;
 if(root.clientWidth===note.W&&note.tiny&&Math.abs(innerHeight-note.H)<130)return;
 const i=Math.round(note.uAim);
 if(!layout())return;
-if(!pinned)scrollTo({top:i*note.H,behavior:'instant'});
+if(!pinned)scrollTo({top:note.path[i].top,behavior:'instant'});
 tick(0.016);
 draw();
 });
@@ -343,6 +359,7 @@ return r;
 
 
 apps.on(({app})=>{
+if(!note.ready)return;
 live(STUDIO).show(app,still);
 note.again();
 return still?null:new Promise((go)=>setTimeout(go,420));
@@ -351,7 +368,6 @@ return still?null:new Promise((go)=>setTimeout(go,420));
 
 window.world={
 gl,
-hand,
 lens,
 DO,
 tap,
@@ -386,6 +402,7 @@ return'';
 };
 
 
+await Promise.all([loaded,prepared(gl)]);
 root.classList.add('lit');
 if(!room())
 await new Promise((go)=>{
@@ -396,17 +413,13 @@ go();
 };
 addEventListener('resize',f);
 });
-await loaded;
 cx.tiles=cut.tiles(LETTERS,(px)=>font(px,700,body));
 cx.cols=LETTERS.length+1;
 const row=(list)=>[words.name,...list].join('  ·  ');
 cx.print=cut.print([row(small.posts),row(small.talks),row([])],body);
 layout();
 if(!still&&!pinned)recall(crease);
-if(pinned||still)root.classList.add('free');
-note.uAim=note.uNow=pinned
-?clamp(+query.get('u')||0,0,stops.length-1)
-:clamp(Math.round(scrollY/note.H),0,stops.length-1);
+note.uAim=note.uNow=pinned?clamp(+query.get('u')||0,0,stops.length-1):position();
 tick(0.016);
 if(pinned){
 window.photograph(note.uNow,+(query.get('warm')||40));

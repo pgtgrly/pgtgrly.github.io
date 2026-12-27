@@ -123,7 +123,6 @@ grains.pass(dt);
 for(const b of painter.bursts)b.age+=dt;
 painter.bursts=painter.bursts.filter((b)=>b.age<2.6).slice(-8);
 painter.flash*=Math.exp(-dt*5.5);
-grains.tilt+=((this.hand?.lean??0)-grains.tilt)*Math.min(1,dt*6);
 const deep=page.vh/page.C;
 if(ticks)
 grains.run(
@@ -194,10 +193,8 @@ world.sound?.mood(world.room(world.top+(world.page.vh/world.page.C)*0.45));
 left=Math.min(left+dt,0.05);
 const ticks=clamp(Math.floor(left*60),0,ms>40?1:3);
 left-=ticks/60;
-world.hand?.step(dt);
 world.step(dt,ticks);
 world.draw(ms<24||frames%2===0);
-lean(world.grains.tilt);
 asked=requestAnimationFrame(frame);
 };
 world.wake=()=>{
@@ -213,12 +210,6 @@ world.wake();
 }).observe(canvas);
 world.wake();
 }
-let leaning=0;
-const lean=(tilt)=>{
-if(Math.abs(tilt-leaning)<0.0005)return;
-leaning=tilt;
-document.body.style.setProperty('--tilt',`${(tilt*4.2).toFixed(2)}deg`);
-};
 
 function stand(world){
 let asked=0;
@@ -284,7 +275,7 @@ world.wake();
 async function start(){
 const world=new World();
 await world.gpu.ready();
-if(!band&&!still)world.hand=new Hand(world);
+if(!band&&!still)new Hand(world);
 world.layout();
 root.classList.add('lit');
 (pinned?pin:still?stand:run)(world);

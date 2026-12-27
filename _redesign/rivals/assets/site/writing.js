@@ -43,8 +43,6 @@ export class Writing extends Scene {
           this.dirty = true;
           if (v) this.show.sound('drawer');
         };
-        l.addEventListener('pointerenter', f(1));
-        l.addEventListener('pointerleave', f(0));
         l.addEventListener('focusin', f(1));
         l.addEventListener('focusout', f(0));
       });
@@ -271,8 +269,13 @@ export class Writing extends Scene {
     if (this.nap > 0) this.nap -= dt;
   }
   slide(r) {
-    const k = 1 + 0.045 * r.z;
-    return [0, 13 * r.z * (this.tall ? 0.7 : 1), k];
+    if (this.tall) {
+      // The drawer slips forward a little inside its own opening. Keep
+      // the type and the shadow within the same row as the painted front.
+      const z = clamp(r.z, 0, 1);
+      return [4 * z, 0, 1 - 0.035 * z];
+    }
+    return [0, 13 * r.z, 1 + 0.045 * r.z];
   }
   fling(n, x0, spread) {
     const { cab, s } = this;
@@ -702,6 +705,12 @@ export class Writing extends Scene {
           h = r.h * k,
           x0 = r.x + r.w / 2 - w / 2 + ox,
           y0 = r.y + r.h / 2 - h / 2 + oy;
+        if (tall) {
+          q.save();
+          q.beginPath();
+          q.rect(r.x - 2, r.y, r.w + 4, r.h);
+          q.clip();
+        }
         if (r.z > 0.03) {
           const m = poly([
             [r.x, r.y],
@@ -772,6 +781,7 @@ export class Writing extends Scene {
           );
         q.fillStyle = K;
         q.fill(e);
+        if (tall) q.restore();
       }
     });
     const X = tall ? this.w - 58 : this.cx,

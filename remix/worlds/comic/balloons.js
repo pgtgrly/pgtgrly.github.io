@@ -28,10 +28,13 @@ all.forEach((b,i)=>{
 if(b.y+b.h<top-SPARE||b.y>top+high+SPARE)return;
 const v=b.view;
 const busy=b.from&&v?.breathless;
-const on=!v||Boolean(v.scene&&!busy&&(still||v.age>INKED));
+
+const on=
+!b.el.classList.contains('moves')||!v||Boolean(v.ready&&!busy&&(still||v.age>INKED));
 if(b.on!==on)b.el.classList.toggle('on',(b.on=on));
 if(!on)return;
-const tail=b.linked&&i?carriedOn(b,all[i-1]):v?.anchor?.[b.from]?spoken(b,v):null;
+const tail=
+b.linked&&i?carriedOn(b,all[i-1]):v?.ready&&v.anchor?.[b.from]?spoken(b,v):null;
 const m=tail?Math.max(b.m,Math.abs(tail[0])-b.w/2+12,Math.abs(tail[1])-b.h/2+12):b.m;
 shown.push({...b,tail,m});
 });

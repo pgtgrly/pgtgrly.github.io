@@ -10,7 +10,6 @@ import{Act,clamp,mix}from'./act.js';
 
 const TAU=Math.PI*2,
 SPIN=3,
-EACH=4,
 EDGE=14;
 
 export class News extends Act{
@@ -19,13 +18,9 @@ super(film,k);
 this.rows=[...film.rows[k].querySelectorAll('li:not(.more)')];
 this.lead(0);
 this.sheets=[];
-this.queue=this.rows
-.slice(0,3)
-.map((_,i)=>i)
-.reverse();
 this.seller=new Paper();
-this.shown=!this.rows.length;
-this.wait=0.5;
+
+this.shown=true;
 }
 
 lead(i){
@@ -139,27 +134,20 @@ life:11,
 });
 }
 still(){
-this.queue.length=this.sheets.length=0;
+this.sheets.length=0;
 this.lead(this.top??0);
 this.shown=true;
 }
 step(){
 const{film}=this,
 {b,phone,edge}=film;
-if(this.here&&!film.calm){
-this.wait-=1/8;
-if(this.queue.length&&this.wait<=0){
-this.throw(this.queue.shift());
-this.wait=EACH;
-}
-}else if(this.queue.length&&film.u>this.k+0.1)this.still();
 for(const s of this.sheets){
 s.t+=1/8;
 if(!s.down&&s.t>=SPIN)this.slap(s);
 }
 
 const last=this.sheets.at(-1);
-if(last&&last.t>SPIN+0.6&&!this.queue.length){
+if(last&&last.t>SPIN+0.6){
 this.sheets.length=0;
 this.shown=true;
 }else if(this.sheets.length)this.shown=false;

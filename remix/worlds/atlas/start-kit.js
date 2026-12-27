@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await (["/remix/worlds/atlas/scene.js","/remix/worlds/atlas/state.js","/remix/worlds/atlas/atlas/plan.js","/remix/parts/kit/strokes.js","/remix/parts/kit/shape.js","/remix/worlds/atlas/atlas/pen.js","/remix/worlds/atlas/stage.js","/remix/worlds/atlas/atlas/gl.js","/remix/worlds/atlas/atlas/print.js","/remix/worlds/atlas/atlas/calm.js","/remix/worlds/atlas/atlas/stamps.js","/remix/worlds/atlas/atlas/crew.js","/remix/worlds/atlas/land.js","/remix/worlds/atlas/printing.js","/remix/worlds/atlas/life.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/atlas/scene.js')).catch((e)=>{
+await (["/remix/worlds/atlas/scene.js","/remix/worlds/atlas/state.js","/remix/worlds/atlas/atlas/plan.js","/remix/parts/kit/strokes.js","/remix/parts/kit/shape.js","/remix/worlds/atlas/atlas/pen.js","/remix/worlds/atlas/stage.js","/remix/parts/linking.js","/remix/worlds/atlas/atlas/gl.js","/remix/worlds/atlas/atlas/print.js","/remix/worlds/atlas/atlas/calm.js","/remix/worlds/atlas/atlas/stamps.js","/remix/worlds/atlas/atlas/crew.js","/remix/worlds/atlas/land.js","/remix/worlds/atlas/printing.js","/remix/worlds/atlas/life.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/atlas/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

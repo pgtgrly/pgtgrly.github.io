@@ -21,11 +21,11 @@ look: {"name": "fireworks", "first_ink": "#fff", "title": "Fireworks", "says": "
 {% include remix/exits.html %}
 <canvas class="night" data-night="all" aria-hidden="true"></canvas>
 {% include remix/worlds/fireworks/poster.html %}
-<nav class="fuse" aria-label="Tonight’s programme"><ol><li style="--i:0"><a href="#name"><span>The name</span></a></li><li style="--i:1"><a href="#studio"><span>The studio</span></a></li><li style="--i:2"><a href="#talks"><span>The day job</span></a></li><li style="--i:3"><a href="#writing"><span>Writing</span></a></li><li style="--i:4"><a href="#yours"><span>Your turn</span></a></li><li style="--i:5"><a href="#last"><span>The finale</span></a></li></ol><i class="spark" aria-hidden="true"></i></nav>
+<nav class="fuse" aria-label="Tonight’s programme"><ol><li><a href="#name"><span>The name</span><span class="short">Start</span></a></li><li><a href="#studio"><span>The studio</span><span class="short">Studio</span></a></li><li><a href="#talks"><span>The day job</span><span class="short">Talks</span></a></li><li><a href="#writing"><span>Writing</span><span class="short">Posts</span></a></li><li><a href="#yours"><span>Your turn</span><span class="short">Shells</span></a></li><li><a href="#last"><span>The finale</span><span class="short">Finale</span></a></li></ol><i class="spark" aria-hidden="true"></i></nav>
 <main id="display" tabindex="-1">
   <section class="cue" id="name" aria-label="{{ t.name }}"><div class="words">
     <div><h1 class="vh">{{ t.name }}</h1><p class="lede">{{ t.bio }}</p><p class="links"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a> <a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p></div>
-    <div class="live"><p class="aside"><span class="hover">Type a word and it goes up over the river, or drag to draw with a sparkler.</span><span class="touch">Tap the sky for a shell, or drag across it to draw with a sparkler.</span></p><p class="links"><button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
+    <div class="live"><p class="aside">Tap the sky for a shell or the water for a splash.</p><p class="links"><button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
   </div></section>
   <section class="cue" id="studio" aria-labelledby="h-studio"><div class="words">
     <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="links"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
@@ -38,12 +38,12 @@ look: {"name": "fireworks", "first_ink": "#fff", "title": "Fireworks", "says": "
     <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}" data-talk>{{ k.short }}</a> <span class="dim">{{ k.event }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="cue" id="writing" aria-labelledby="h-writing"><div class="words">
-    <div><h2 id="h-writing">Writing</h2><p class="live hover aside">Point at a title and a word from it goes up.</p><p class="links"><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></p></div>
+    <div><h2 id="h-writing">Writing</h2><p class="links"><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></p></div>
     <ul class="list">{% for p in remix_posts limit: 5 %}<li><a href="{{ p.url }}" data-title>{{ p.title }}</a> <span class="dim date">{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="cue live" id="yours" aria-labelledby="h-yours"><div class="words">
-    <div><h2 id="h-yours">Your turn</h2><form class="write live"><label for="say">What should the sky say?</label><span><input id="say" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button type="submit">Fire</button></span></form></div>
-    <div class="live"><p class="aside">Pick a shell, then touch the sky or the water.</p><p class="links shells" role="group" aria-label="Shells">{% assign kinds = "peony,Peony;willow,Willow;crossette,Crossette;palm,Palm;ring,Ring;brocade,Brocade;strobe,Strobe;crackle,Crackle" | split: ";" %}{% for k in kinds %}{% assign w = k | split: "," %}<button type="button" data-do="shell" data-kind="{{ w[0] }}" aria-pressed="false">{{ w[1] }}</button> {% endfor %}</p></div>
+    <div><h2 id="h-yours">Your turn</h2></div>
+    <div class="live"><p class="aside">Pick a shell, then tap the sky or the water.</p><p class="links shells" role="group" aria-label="Shells">{% assign kinds = "peony,Peony;willow,Willow;crossette,Crossette;palm,Palm;ring,Ring;brocade,Brocade;strobe,Strobe;crackle,Crackle" | split: ";" %}{% for k in kinds %}{% assign w = k | split: "," %}<button type="button" data-do="shell" data-kind="{{ w[0] }}" aria-pressed="false">{{ w[1] }}</button> {% endfor %}</p></div>
   </div></section>
   <section class="cue" id="last" aria-labelledby="h-last"><div class="words">
     <div><h2 id="h-last">The finale</h2><p class="lede aside look">Thanks for staying to the end.</p></div>

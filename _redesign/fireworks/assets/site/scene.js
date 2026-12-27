@@ -4,10 +4,10 @@ import { state } from './state.js';
 import { pieces, gather } from './crowd.js';
 import { root, canvas, band, q, still, fixed, sky, show, words } from './page.js';
 import { fit } from './plan.js';
-import { step, where } from './walk.js';
+import { start, where } from './walk.js';
 import { tick } from './moment.js';
 import { run, still0 } from './stills.js';
-import { tap, point } from './hands.js';
+import { tap } from './hands.js';
 import { apps } from './apps.js';
 
 show.band = band;
@@ -32,15 +32,13 @@ apps.on(({ app }) => {
 });
 let last = 0,
   slow = 0;
-document.addEventListener('pointerover', point);
 document.addEventListener('focusin', (e) => {
   const i = words.findIndex((s) => s.contains(e.target));
   if (i < 0) return;
   if (i !== Math.round(where())) {
-    scrollTo({ top: i * step(), behavior: 'instant' });
+    scrollTo({ top: start(i), behavior: 'instant' });
     return;
   }
-  if (e.target.matches(':focus-visible')) point(e);
 });
 
 const adapt = (raw) => {
@@ -70,13 +68,24 @@ const frame = (now) => {
   requestAnimationFrame(frame);
 };
 fit();
+if (!band) {
+  const observer = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const long = target.offsetHeight > innerHeight - 106;
+      target.closest('.cue').classList.toggle('long', long);
+    }
+  });
+  for (const word of words) observer.observe(word);
+}
 const wake = () => root.classList.add('lit', 'ready');
 if (state.pin != null) {
+  if (!band) scrollTo({ top: start(Math.round(state.pin)), behavior: 'instant' });
   still0(state.pin, q.has('at') ? +q.get('at') : null);
   wake();
   document.title += ' ready';
   window.photograph = (v, warm, secs) => {
     state.pin = v;
+    if (!band) scrollTo({ top: start(Math.round(v)), behavior: 'instant' });
     still0(v, secs ?? (warm > 100 ? warm / 20 : null));
     return [Math.round(sky.tris), sky.calls];
   };

@@ -53,7 +53,10 @@ measure(){
 const tops=this.acts.map((el)=>el.getBoundingClientRect().top+scrollY);
 this.stops=this.acts.map((el,i)=>{
 const say=el.querySelector('.say');
-const over=Math.max(0,say.offsetTop+say.offsetHeight+18-innerHeight);
+const over=Math.max(0,say.offsetTop+say.offsetHeight+24-innerHeight);
+if(el.dataset.act==='studio'){
+this.studio={x:say.offsetLeft,y:say.offsetTop,w:say.offsetWidth,h:say.offsetHeight};
+}
 return{
 el,
 say,
@@ -68,6 +71,9 @@ this.scene.layout(...this.size());
 if(this.scene.band)return;
 root.classList.toggle('short',this.scene.view.short);
 this.wires?.layout();
+this.refresh();
+}
+refresh(){
 this.acts.forEach((el)=>el.style.removeProperty('--more'));
 this.measure();
 this.stops.forEach(({el,over})=>over&&el.style.setProperty('--more',`${over}px`));
@@ -83,7 +89,7 @@ let k=0;
 while(k<stops.length-1&&scrollY>=stops[k+1].top-1)k++;
 const{top,long,over}=stops[k];
 if(k===stops.length-1)return k;
-return k+smooth(0.16,0.92,clamp((scrollY-top-over)/Math.max(1,long-over)));
+return k+smooth(0.28,0.81,clamp((scrollY-top-over)/Math.max(1,long-over)));
 }
 
 #walk(dt){
@@ -91,11 +97,14 @@ const{scene}=this;
 const at=this.where();
 this.#quiet=at===this.#was?this.#quiet+dt:0;
 this.#was=at;
-const to=this.#quiet>0.35?Math.round(at):at;
-if(Math.abs(to-scene.u)>1.4)scene.u=to-Math.sign(to-scene.u)*0.7;
+const to=this.#quiet>0.17?Math.round(at):at;
+if(Math.abs(to-scene.u)>1.35){
+this.jump(to);
+return;
+}
 
-const most=dt*(Math.abs(to-scene.u)>0.9?1.6:0.75);
-scene.u+=clamp((to-scene.u)*(1-Math.exp(-dt*6)),-most,most);
+const most=dt*(Math.abs(to-scene.u)>0.9?2.6:1.95);
+scene.u+=clamp((to-scene.u)*(1-Math.exp(-dt*9)),-most,most);
 if(Math.abs(to-scene.u)<0.0006)scene.u=to;
 this.mark();
 }
@@ -104,9 +113,28 @@ mark(){
 if(this.scene.band)return;
 const on=Math.round(this.scene.u);
 const here=Math.abs(this.scene.u-on)<0.3;
+const{flock,view,u}=this.scene;
+flock.clear=null;
 this.stops.forEach(({el,say,over,top},i)=>{
 el.classList.toggle('on',here&&i===on);
-if(over&&i===on)say.style.translate=`0 ${-Math.round(clamp(scrollY-top,0,over))}px`;
+if(i!==on)return;
+const shift=Math.round(clamp(scrollY-top,0,over));
+say.style.translate=shift?`0 ${-shift}px`:'';
+if(el.dataset.act==='studio'){
+const{x,y,w,h}=this.studio;
+
+const strength=1-smooth(0.3,0.49,Math.abs(u-i));
+const r=view.bird*1.6+4;
+flock.clear={
+mx:view.w/2,
+my:view.horizon,
+left:x-r,
+top:y-shift-r,
+right:x+w+r,
+bottom:y-shift+h+r,
+strength,
+};
+}
 });
 this.scene.sound?.mood?.(on);
 }
@@ -168,8 +196,8 @@ this.wake();
 
 jump(u){
 this.scene.u=u;
-this.scene.settle();
 this.mark();
+this.scene.settle();
 }
 go(stop){
 const{top}=this.stops[clamp(Math.round(stop),0,this.stops.length-1)];
@@ -195,7 +223,10 @@ waiting||=requestAnimationFrame(()=>{
 waiting=0;
 if(scene.band)return;
 if(Math.round(show.where())!==scene.u)at();
-else show.mark();
+else{
+show.mark();
+if(scene.flock.clear)scene.draw();
+}
 });
 },
 {passive:true},
@@ -233,14 +264,15 @@ addEventListener('resize',()=>{
 clearTimeout(timer);
 if(stay===null&&!show.scene.band)stay=Math.round(show.scene.u);
 timer=setTimeout(()=>{
-const typing=document.activeElement?.matches('input');
-if(Math.abs(canvas.clientWidth-show.w)<2&&(Math.abs(canvas.clientHeight-show.h)<2||typing))
+if(Math.abs(canvas.clientWidth-show.w)<2&&Math.abs(canvas.clientHeight-show.h)<2){
+stay=null;
 return;
+}
 show.layout();
 if(!show.scene.band&&!pinned&&stay&&Math.round(show.where())!==stay)show.go(stay);
 stay=null;
-show.scene.settle();
 show.mark();
+show.scene.settle();
 show.scene.draw();
 show.wake();
 },150);
@@ -271,15 +303,31 @@ canvas.addEventListener('webglcontextlost',()=>root.classList.replace('lit','pla
 restoreReading((i)=>show.go(i));
 resizing(show);
 if(pinned)return posed(show);
+if(!band){
+
+const observer=new ResizeObserver(()=>{
+if(!root.classList.contains('lit'))return;
+show.refresh();
+show.mark();
+if(still)show.scene.draw();
+});
+for(const{say}of show.stops)observer.observe(say);
+document.addEventListener('focusin',(e)=>{
+const stop=show.acts.indexOf(e.target.closest('.act'));
+if(stop<0)return;
+const{top,over,say}=show.stops[stop];
+const box=e.target.getBoundingClientRect();
+const offset=parseFloat(say.style.translate.split(' ')[1])||0;
+const adjust=Math.max(0,box.bottom-offset+20-innerHeight);
+if(Math.round(show.where())!==stop||box.top<4||box.bottom>innerHeight-4)
+scrollTo({top:top+clamp(adjust,0,over),behavior:'instant'});
+});
+}
 if(still)return quiet(show);
 scene.flock.time=NOON;
 show.jump(show.where());
-if(!band)
-document.addEventListener('focusin',(e)=>{
-const stop=show.acts.indexOf(e.target.closest('.act'));
-if(stop>=0&&Math.round(show.where())!==stop)show.go(stop);
-});
 if(scene.u===0)scene.scatter();
+scene.draw();
 show.watch();
 show.wake();
 }

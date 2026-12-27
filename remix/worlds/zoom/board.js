@@ -25,7 +25,7 @@ bomb={at:-99,spark:1,came:0,times:0},
 bug={fly:0,on:-99,x:0,y:0,a:0,seed:1},
 clap={v:0,to:0},
 beam={x:0,y:0,k:0},
-mouse={x:0,y:0,tx:0,ty:0,on:false};
+glint={x:0,y:0,tx:0,ty:0,on:false};
 const slot=(i)=>{
 const L=plan[1].tiles;
 return[L.x+i*L.d,L.y+0.012*Math.sin(i*2.4),0.115,0.1*Math.sin(i*3.1+1)];
@@ -92,8 +92,12 @@ if(calm)draw();
 export const live=(dt)=>{
 state.t+=dt;
 const near=Math.abs(state.z-Math.round(state.z))<0.3?mod(Math.round(state.z)):-1;
-mouse.x+=(mouse.tx-mouse.x)*Math.min(1,dt*3);
-mouse.y+=(mouse.ty-mouse.y)*Math.min(1,dt*3);
+if(glint.on&&state.t>glint.until){
+glint.on=false;
+glint.tx=glint.ty=0;
+}
+glint.x+=(glint.tx-glint.x)*Math.min(1,dt*3);
+glint.y+=(glint.ty-glint.y)*Math.min(1,dt*3);
 state.flash*=Math.exp(-dt*7);
 if(near===1){
 bomb.since=(bomb.since||0)+dt;
@@ -151,8 +155,8 @@ bug.y=mix(bug.fy,bug.gy,k);
 }
 clap.v+=(clap.to-clap.v)*Math.min(1,dt*2.5);
 clap.to=Math.max(0,clap.to-dt*0.16);
-beam.k+=((mouse.on?1:0.75)-beam.k)*Math.min(1,dt*2);
-if(!mouse.on){
+beam.k+=((glint.on?1:0.75)-beam.k)*Math.min(1,dt*2);
+if(!glint.on){
 beam.x=Math.sin(state.t*0.21)*1.1;
 beam.y=Math.cos(state.t*0.27)*0.6;
 }

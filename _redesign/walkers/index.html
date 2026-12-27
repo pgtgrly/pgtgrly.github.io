@@ -16,7 +16,7 @@ layout: null
     <h1>{{ t.name }}</h1>
     <p class="lede">{{ t.bio }}</p>
     <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
-    <p class="note aside look" data-note>These letters have muscles, and nobody has told them how to walk. They work it out here, in your browser.</p>
+    <p class="note aside look" data-note>These jelly letters are teaching themselves to walk.</p>
     <p class="moves"><button type="button" data-forget>Make them forget</button></p>
   </div></header>
   <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="text">
@@ -31,7 +31,7 @@ layout: null
   </div></section>
   <section class="stop work" id="work" aria-labelledby="h-w"><div class="text">
     <h2 id="h-w">{{ t.job }}</h2>
-    <p class="note aside look" data-heat>This is what learning looks like: 24 ways to walk, all tried at once. The best few go on, and the rest are thrown away.</p>
+    <p class="note aside look" data-heat>Each round starts with 24 ways to walk, and only the best few go on.</p>
   </div></section>
   <section class="stop talks" id="talks" aria-labelledby="h-t"><div class="text">
     <h2 id="h-t">Talks</h2>
@@ -45,7 +45,7 @@ layout: null
     <p><a href="/blog/">{{ t.say.posts }}</a></p>
   </div></section>
   <section class="stop links" id="links" aria-labelledby="h-l"><div class="text">
-    <h2 id="h-l">Elsewhere</h2>
+    <h2 id="h-l">Find me</h2>
     <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}</ul>
     <p class="moves"><button type="button" data-run aria-pressed="false">Let them run</button></p>
   </div></section>

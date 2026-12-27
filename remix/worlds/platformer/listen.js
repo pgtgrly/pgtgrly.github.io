@@ -3,7 +3,6 @@
 import{state}from'./state.js';
 import{hero,dog,Z,G}from'./stage.js';
 import{A}from'./runner.js';
-import{M}from'./pencil.js';
 import{E}from'./eraser.js';
 import{eye}from'./view.js';
 import{hear,ear,sound}from'./noise.js';
@@ -46,11 +45,6 @@ if(dog.pose==='leap')hear('jump',dog.x,{gain:0.3,pitch:1.6});
 was.pose=dog.pose;
 }
 if((dog.pose==='draw'||dog.pose==='reach')&&every('scratch',0.13,dt))hear('pencil',dog.x);
-const l=M.down?.d;
-if(l&&l.pts.length!==was.line&&every('scratch',0.1,dt)){
-was.line=l.pts.length;
-hear('pencil',l.pts.at(-1)[0],{pitch:0.9});
-}
 if(E.state==='rub'&&every('rub',0.36,dt))hear('rub',E.x);
 if(G.poke&&G.poke!==was.poke){
 was.poke=G.poke;

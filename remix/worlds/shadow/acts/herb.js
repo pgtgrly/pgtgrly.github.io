@@ -57,8 +57,8 @@ o:0.95,
 }
 if(!m.set){
 m.set=1;
-m.M.x=S.x0-4;
-m.M.y=2;
+m.M.x=m.x-k;
+m.M.y=m.y+0.2;
 m.man.x=m.mx;
 m.man.y=m.my;
 }

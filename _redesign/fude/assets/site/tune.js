@@ -145,12 +145,11 @@ export const plan = {
     places.stream.level([0, 0.8, 0.4, 2, 2.6, 0.7, 0.8][mood] ?? 1, when, 2);
   },
   effects: {
-    // the brush: hair on paper, heavier and darker when it is pressed, thin and high when it is quick
+    // A single touch of ink on the paper.
     touch: (band, when, o) => {
       band.tap(when, { what: 'cloth', gain: 0.16 * o.gain, size: 0.8 });
       band.brush(when, { gain: 0.16 * o.gain, len: 0.1, hz: 1800 });
     },
-    stroke: (band, when, o) => band.brush(when, { gain: 0.3 * o.gain, len: 0.2, hz: 1500 * o.pitch }),
     drop: (band, when, o) => {
       band.drip(when, { hz: 410, gain: 0.22 * o.gain, len: 0.16 });
       band.brush(when + 0.08, { gain: 0.1 * o.gain, len: 0.9, hz: 900 });

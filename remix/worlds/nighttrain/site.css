@@ -36,26 +36,30 @@ width: 100%;
 height: 100%;
 display: block;
 opacity: 0;
-transition: opacity 0.9s;
 }
 .ready .window {
 opacity: 1;
 }
-@media (prefers-reduced-motion: reduce) {
-.window {
-transition: none;
+
+.js:not(.ready) .front :is(.aside, .tools) {
+visibility: hidden;
 }
+.js:not(.ready) .front {
+background: #0a0f16 url('/remix/worlds/nighttrain/og.jpg') center / cover fixed no-repeat;
 }
 .top {
 position: fixed;
 z-index: 3;
-top: 1.25rem;
+top: 0.31rem;
 right: var(--edge);
 display: flex;
-gap: 1.7rem;
+gap: 1.3rem;
 font-size: 1.12rem;
 }
 .top a {
+display: inline-block;
+min-height: 44px;
+padding-block: 0.65rem;
 text-decoration: none;
 }
 
@@ -100,6 +104,7 @@ border: 1px solid rgb(255 207 143 / 0.55);
 border-radius: 2em;
 padding: 0.36em 1em 0.42em;
 cursor: pointer;
+min-height: 44px;
 }
 .front button:hover {
 background: rgb(92 58 24 / 0.62);
@@ -170,27 +175,31 @@ font-size: 1.35rem;
 }
 .js .stop {
 overflow-x: clip;
-height: 190svh;
+height: 155svh;
 padding: 0;
 }
 .js footer.stop {
-height: 146svh;
+height: 136svh;
 }
 .js .words {
-position: sticky;
-top: 0;
+position: fixed;
+inset: auto auto 0 0;
 box-sizing: border-box;
-height: 100svh;
+max-height: calc(100svh - 4rem);
+overflow-y: auto;
+scrollbar-width: thin;
+clip-path: inset(100%);
 width: min(34rem, 100%);
-padding: 6rem var(--edge) 1.9rem;
+padding: 1.25rem var(--edge) 2rem;
 display: flex;
 flex-direction: column;
-justify-content: flex-end;
-opacity: var(--in, 1);
+justify-content: safe flex-end;
+opacity: var(--in, 0);
 }
 .js #talks .words,
 .js #studio .words {
-margin-left: auto;
+left: auto;
+right: 0;
 padding-bottom: 5.4rem;
 }
 .js #end .words {
@@ -266,7 +275,10 @@ bottom: 1rem;
 .js #studio .words {
 width: 100%;
 margin-left: 0;
-padding: 5rem var(--edge) 4.7rem;
+padding: 1.6rem var(--edge) 4.7rem;
+}
+.js #end .words {
+background: linear-gradient(transparent, #110905a6 2rem, #11090599 3.6rem, transparent 5rem);
 }
 .js #talks .words::before,
 .js #writing .words::before,
@@ -275,11 +287,11 @@ padding: 5rem var(--edge) 4.7rem;
 content: '';
 position: absolute;
 z-index: -1;
-inset: 36% 0 0;
+inset: 0;
 background: linear-gradient(transparent, rgb(4 7 12 / 0.7) 22%, rgb(4 7 12 / 0.84));
 }
 .js #work .words::before {
-inset: 72% 0 0;
+inset: 0;
 }
 .words .big {
 font-size: 1.42rem;
@@ -299,23 +311,42 @@ font-size: 1.2rem;
 #studio p {
 margin-top: 0.35rem;
 }
-.js #writing li:nth-child(n + 5) {
-display: none;
-}
 .words .links {
 font-size: 1.24rem;
 }
 }
 
-.can,
-.can body {
-cursor: pointer;
+.js .words > * {
+flex: none;
 }
-.words a.on {
-color: #ffd9a0;
-text-decoration-color: currentColor;
+.words li a,
+.words p a,
+.app a {
+display: inline-block;
+min-block-size: 44px;
+padding-block: 0.55rem;
 }
-
+.words li {
+padding-block: 0.12em;
+}
+.js :is(#writing, #talks, #studio) .words {
+background: linear-gradient(transparent, #04070cba 1.5rem, #04070ca3);
+}
+@media (max-width: 760px), (max-aspect-ratio: 86/100) {
+.top {
+gap: 0.95rem;
+font-size: 1rem;
+}
+.words li a,
+.words .more a {
+padding-block: 0.32rem;
+}
+}
+@media (max-width: 345px) {
+.top {
+gap: 0.7rem;
+}
+}
 
 #studio .aside {
 display: flex;
@@ -459,6 +490,9 @@ padding-top: 8.6rem;
 @media (max-width: 345px) {
 .top {
 gap: 0.9rem;
-font-size: 0.94rem;
+font-size: 1rem;
 }
+}
+.js .words.shown {
+clip-path: none;
 }

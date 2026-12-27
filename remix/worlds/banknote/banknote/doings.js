@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{clamp}from'./gl.js';
-import{$,any,hand,note,still,stops}from'./note.js';
+import{any,note,still,stops}from'./note.js';
 import{FO,crease}from'./folding.js';
 import{live,plans}from'./scenes.js';
 import{keep}from'./memory.js';
@@ -10,7 +9,7 @@ import{say}from'./sound.js';
 export const DO={
 turn(){
 const n=(Math.round(note.uAim)+1)%stops.length;
-scrollTo({top:n*note.H,behavior:still?'instant':'smooth'});
+scrollTo({top:note.path[n].top,behavior:still?'instant':'smooth'});
 },
 fold(){
 if(note.act)return;
@@ -67,33 +66,5 @@ keep(true);
 bomb(){
 const s=live(1);
 if(s.light(still))note.again();
-},
-async tilt(){
-const b=$('[data-do="tilt"]');
-if(DO.tilting){
-DO.tilting=false;
-hand.x=hand.y=null;
-b.setAttribute('aria-pressed',false);
-return;
-}
-try{
-if(
-typeof DeviceOrientationEvent!=='undefined'&&
-DeviceOrientationEvent.requestPermission&&
-(await DeviceOrientationEvent.requestPermission())!=='granted'
-)
-return;
-}catch{
-return;
-}
-DO.tilting=true;
-b.setAttribute('aria-pressed',true);
-let base=null;
-addEventListener('deviceorientation',(e)=>{
-if(!DO.tilting||e.beta==null)return;
-base||=[e.gamma,e.beta];
-hand.x=note.W/2+(clamp((e.gamma-base[0])/26,-1,1)*note.W)/2;
-hand.y=note.H/2+(clamp((e.beta-base[1])/26,-1,1)*note.H)/2;
-});
 },
 };

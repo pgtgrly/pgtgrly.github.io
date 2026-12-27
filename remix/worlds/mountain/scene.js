@@ -28,14 +28,14 @@ const tall=()=>innerWidth<innerHeight*0.9;
 const gl=open(canvas);
 if(!gl){
 root.classList.remove('js');
+root.classList.add('flat');
 await new Promise(()=>{});
 }
 const card=gl.getExtension('WEBGL_debug_renderer_info');
 const soft=/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'',
 );
-const{p,at}=program(gl,FRAGMENT);
-gl.useProgram(p);
+const linking=program(gl,FRAGMENT);
 const lines=score();
 picture(gl,1,{data:lines.data,wide:ACROSS,tall:lines.rows,round:true});
 {
@@ -66,6 +66,13 @@ const bytes=new Uint8Array(n*n*4);
 for(let i=0;i<n*n;i++)four.forEach((f,k)=>(bytes[i*4+k]=f[i]*255));
 picture(gl,3,{data:bytes,wide:n,tall:n,per:4,round:true});
 }
+const{p,at}=await linking.catch((error)=>{
+root.classList.remove('js');
+root.classList.add('flat');
+reportError(error);
+return new Promise(()=>{});
+});
+gl.useProgram(p);
 ['sheets','lines','swell','grain','name','play','prints'].forEach((n,i)=>gl.uniform1i(at[n],i));
 
 
@@ -99,11 +106,15 @@ bottom:y(b.bottom-c.top),
 }
 function build(){
 const narrow=tall();
-const letters=name(WORDS,heights(WORDS,narrow?[2.1,1.35]:[1.62,1.62],0.026));
+
+const fits=W/H/(narrow?390/844:1.6);
+const size=clamp(fits,0.9,1.2);
+const peak=clamp((0.335-107/H)/0.21,0.5,1);
+const rise=narrow?[(1.92*peak)/size,1.35/size]:[1.62,1.62];
+const letters=name(WORDS,heights(WORDS,rise,0.026));
 picture(gl,4,{data:letters.data,wide:letters.wide,tall:letters.tall});
 gl.uniform3f(at.strip,...letters.size,letters.words);
 climb.layout(narrow,[0.3,1.6]);
-const fits=innerWidth/innerHeight/(narrow?390/844:1.6);
 const shop=figures.layout(narrow,prints.app,fits);
 world=valley({
 narrow,
@@ -158,7 +169,7 @@ const now={
 u:0,
 along:0,
 t:3,
-opened:still||pinned?OPENING:0,
+opened:still||pinned?OPENING:4.1,
 spin:0,
 view:null,
 day:null,
@@ -257,12 +268,11 @@ if(s.swings)swing(s,dt);
 }
 function swing(s,dt){
 const w=s.swings;
-const breeze=still
-?0
-:Math.sin(now.t*0.8+s.seed*9)*0.006+Math.sin(now.t*1.7+s.seed*4)*0.003;
+
 w.v+=(-w.by*22-w.v*1.6)*dt;
 w.by+=w.v*dt;
-s.more[1]=w.by+breeze;
+if(Math.abs(w.v)+Math.abs(w.by)<0.0005)w.v=w.by=0;
+s.more[1]=w.by;
 s.el.style.transform=`skewX(${(Math.atan(s.more[1])*180)/Math.PI}deg)`;
 }
 
@@ -343,9 +353,9 @@ now.note=[...world.letters[now.next],1.2];
 }
 if(now.note)now.note[3]*=Math.exp(-dt*1.3);
 }
-function tick(dt){
+function tick(dt,elapsed=dt){
 now.t+=dt;
-now.opened=Math.min(OPENING,now.opened+dt*(now.u>0.03?5:1));
+now.opened=Math.min(OPENING,now.opened+elapsed*(now.u>0.03?5:2.5));
 if(!still&&!pinned)({u:now.u,along:now.along}=page.at(scrollY));
 const{u}=now;
 now.view=climb.at(Math.min(u,6));
@@ -365,18 +375,18 @@ figures.tick(dt,now,world,play);
 prints.tick(dt);
 tune(dt);
 search(dt);
-const stop=Math.round(u);
+const stop=Math.min(parts.length-1,Math.round(u));
 if(stop!==mood){
 mood=stop;
 sound.mood(Math.min(5,stop)%6);
-parts.forEach((el,i)=>el.classList.toggle('here',i===stop));
 }
-if(!still)see(u);
+see(u);
 }
 
 function see(u){
 parts.forEach((el,i)=>{
-const there=i>5?smooth(5.6,5.8,u):smooth(0.165,0.05,Math.abs(u-i));
+const there=smooth(0.15,0.05,Math.abs(Math.min(u,parts.length-1)-i));
+el.classList.toggle('here',there>0.2);
 el.style.setProperty('--see',there.toFixed(3));
 });
 }
@@ -397,7 +407,7 @@ function loop(when){
 if(document.hidden)return void(asleep=true);
 const gap=Math.max(0,when-before);
 before=when;
-tick(clamp(gap/1000,0.001,soft?0.25:0.05));
+tick(clamp(gap/1000,0.001,soft?0.25:0.05),gap/1000);
 draw();
 if(!ready)done();
 if(soft){
@@ -419,7 +429,7 @@ draw();
 function wake(){
 if(still){
 if(!pinned)({u:now.u}=page.at(scrollY));
-if(!pinned)now.u=Math.min(5,Math.round(now.u));
+if(!pinned)now.u=Math.min(6,Math.round(now.u));
 for(let i=0;i<30;i++)tick(0.05);
 draw();
 if(!ready)done();
@@ -431,6 +441,7 @@ requestAnimationFrame(loop);
 }
 function done(){
 ready=true;
+root.classList.remove('developing');
 root.classList.add('ready');
 if(pinned)document.title+=' ready';
 }
@@ -442,7 +453,7 @@ for(let i=0;i<warm;i++)tick(0.034);
 };
 
 root.classList.toggle('narrow',tall());
-root.classList.add('lit');
+root.classList.add('lit','developing');
 await document.fonts?.ready;
 fit();
 build();

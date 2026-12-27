@@ -10,7 +10,7 @@ import{Stops}from'./stops.js';
 import{fibre}from'./fibre.js';
 import{plan}from'./tune.js';
 
-const MODELS=['crane','fox','boat','frog','botch','bomb','penguin','frame'],
+const MODELS=['crane','fox','boat','botch','bomb','penguin','frame'],
 PIECES=['tummy','pad','strip','cup','fetch','coat','ear'],
 MANY=40,
 MOST=3.6e6,
@@ -82,7 +82,7 @@ if(calm||still)return this.#stillFrame();
 const gap=Math.max(0,t-this.last);
 this.last=t;
 if(gap&&gap<1500)this.#hurry(gap,t);
-this.scene.tick(Math.min(LONGEST,gap/1000||0.016));
+this.scene.tick(Math.min(LONGEST,gap/1000||0.016),gap/1000);
 this.scene.draw();
 this.wake();
 }
@@ -125,7 +125,10 @@ plain();
 });
 }
 }
-const plain=()=>root.classList.remove('js','lit');
+const plain=()=>{
+root.classList.remove('js','lit');
+root.classList.add('flat');
+};
 const ready=()=>{
 if(!document.title.endsWith(' ready'))document.title=title+' ready';
 if(!pinned&&!still)document.title=title;
@@ -135,20 +138,13 @@ if(!pinned&&!still)document.title=title;
 function pose(page){
 const{scene}=page,
 {stops}=scene;
-const pin=()=>{
-const u=stops.pinned??stops.where(),
-n=Math.round(u);
-root.classList.add('pinned');
-stops.acts.forEach((e,i)=>e.classList.toggle('here',i===n&&Math.abs(u-n)<0.3));
-root.style.setProperty('--page',stops.pages[Math.min(stops.last,Math.ceil(u-0.001))]);
-};
 window.world={run:(n,pictures)=>page.run(n,pictures),scene,act:(name)=>scene.act(name)};
 window.photograph=(u,steps=10)=>{
 stops.pinned=Math.min(stops.last,Math.max(0,u));
-pin();
+stops.go(stops.pinned);
 page.run(steps);
 };
-if(pinned)pin();
+if(pinned)stops.go(stops.where());
 }
 
 async function begin(){

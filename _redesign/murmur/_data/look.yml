@@ -7,4 +7,3 @@ og_alt: "The name Pranav Garg written in the sky by thousands of black starlings
 pair: 50 # the two words on its tiles: see _data/things.yml
 apps: slide # until its own way, studio/letters.js, has loaded
 type: [newsreader.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
-name_first: true

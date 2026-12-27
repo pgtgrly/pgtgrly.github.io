@@ -58,7 +58,7 @@ export function beetle(dt) {
       b.aim = [dig.W * (0.06 + any() * 0.88), dig.y + dig.H * (0.1 + any() * 0.8)];
       if (![0.25, 0.5, 0.75, 1].some((k) => bad(mix(b.x, b.aim[0], k), mix(b.y, b.aim[1], k)))) break;
     }
-  const near = hand.on && !hand.over && Math.hypot(hand.x - b.x, hand.y - b.y) < 80,
+  const near = hand.on && Math.hypot(hand.x - b.x, hand.y - b.y) < 80,
     w = Math.atan2(-(b.aim[1] - b.y), b.aim[0] - b.x),
     away = near ? Math.atan2(-(b.y - hand.y), b.x - hand.x) : w;
   b.a +=

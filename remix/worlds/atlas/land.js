@@ -128,7 +128,7 @@ e.preventDefault?.();
 fail();
 };
 state.work.postMessage({do:'begin',P:JSON.parse(JSON.stringify(P))});
-if((pin!==null&&Math.floor(pin)===1)||calm)raise('MANGO',true);
+raise('MANGO',true);
 }
 export const fail=()=>{
 state.dead=true;
@@ -143,6 +143,7 @@ const P=state.L.P;
 for(let y=0,i=0;y<m.d;y++)
 for(let x=0;x<m.w;x++,i+=4)state.H[x+m.x0+(y+m.y0)*P.gw]=m.data[i];
 state.dirty.push([m.x0*4-8,m.y0*4-8,(m.x0+m.w)*4+8,(m.y0+m.d)*4+8]);
+if(m.id==='name')root.classList.remove('developing');
 if(m.id==='word'||m.id==='isle'){
 s.rising=m.last?0:1;
 }

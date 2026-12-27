@@ -5,12 +5,16 @@ import{makeSheet}from'./sheet.js';
 import{LAND,makeWake}from'./wake.js';
 import{makeWash}from'./wash.js';
 
-export function makeStage(g,land,hand){
+import{prepared}from'/remix/parts/linking.js';
+
+export async function makeStage(g,land,hand){
 const{gl,target,into}=g;
 const sheet=makeSheet(g);
 const brush=makeBrush(g);
 const wash=makeWash(g,land);
 const wake=makeWake(g,land);
+await prepared(gl);
+sheet.prime();
 const sets=[];
 let[W,L]=[];
 

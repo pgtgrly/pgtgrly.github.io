@@ -11,7 +11,7 @@ import{robot,fetch,frozen}from'/remix/parts/kit/mascot.js';
 import{WHEN}from'./time.js';
 import{plots}from'./plots.js';
 import{font,loaded}from'/remix/parts/faces.js';
-import{tiles}from'/remix/parts/words.js';
+import words,{tiles}from'/remix/parts/words.js';
 await loaded;
 
 const LACE=
@@ -123,7 +123,7 @@ S.add(ground);
 out.ground=ground;
 
 
-const text=solid(['PRANAV','GARG'],{
+const text=solid(words.name.toUpperCase().split(/\s+/),{
 height:H,
 weight:0.145,
 depth:0.46,

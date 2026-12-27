@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The graphics card, with as little in between as possible: programs, targets to draw into, tiles drawn by the thousand, and a camera.
+import { linked, prepared } from './linking.js';
 export let gl;
+export const prepare = () => prepared(gl);
 export function open(canvas) {
   gl = canvas.getContext('webgl2', {
     antialias: false,
@@ -12,7 +14,15 @@ export function open(canvas) {
   gl.getExtension('EXT_color_buffer_float') ?? gl.getExtension('EXT_color_buffer_half_float');
   gl.getExtension('OES_texture_half_float_linear');
   // everything that is made is written down, so that all of it can be handed back
-  for (const kind of ['Texture', 'Buffer', 'Framebuffer', 'Renderbuffer', 'VertexArray', 'Program']) {
+  for (const kind of [
+    'Texture',
+    'Buffer',
+    'Framebuffer',
+    'Renderbuffer',
+    'VertexArray',
+    'Sampler',
+    'Program',
+  ]) {
     const create = gl[`create${kind}`].bind(gl);
     gl[`create${kind}`] = () => {
       const o = create();
@@ -59,6 +69,7 @@ export class Program {
     for (const s of this.made) gl.attachShader(this.id, s);
     gl.linkProgram(this.id);
     this.places = null;
+    linked(gl, this.id, () => this.ready());
   }
   ready() {
     if (this.places) return this;
@@ -70,6 +81,10 @@ export class Program {
           .filter(Boolean)
           .join('\n') + (location.search.includes('loud') ? numbered(gl.getShaderSource(this.made[1])) : ''),
       );
+    for (const shader of this.made) {
+      gl.detachShader(this.id, shader);
+      gl.deleteShader(shader);
+    }
     this.places = {};
     let unit = 0;
     for (let i = gl.getProgramParameter(this.id, gl.ACTIVE_UNIFORMS); i--;) {

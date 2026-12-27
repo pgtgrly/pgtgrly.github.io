@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What someone looks at. It gets stranger, and calms when they look away.
+// The room stirs where someone taps it and slowly calms down.
 import { state } from './state.js';
 import { mix, smooth } from './kit/shape.js';
 import { HW, HT, ZB, ZF } from './light.js';

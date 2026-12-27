@@ -71,11 +71,14 @@ left: var(--gutter);
 right: var(--gutter);
 top: 1.3rem;
 display: flex;
-justify-content: space-between;
-gap: 1rem;
+gap: 1.75rem;
 font-weight: 650;
 }
+.top a:last-child {
+margin-left: auto;
+}
 .top a {
+min-height: 44px;
 text-decoration: none;
 padding: 0.3rem 0;
 }
@@ -112,17 +115,6 @@ flex: none;
 --aside-side: 13.5rem;
 line-height: 1.35;
 }
-.thin {
-display: none;
-}
-@media (hover: none), (max-width: 760px) {
-.thin {
-display: inline;
-}
-.wide {
-display: none;
-}
-}
 .room {
 position: absolute;
 inset: 0;
@@ -130,6 +122,7 @@ pointer-events: none;
 visibility: hidden;
 }
 .front button {
+min-height: 44px;
 font: 650 1rem/1 var(--body);
 border: 0;
 background: #fff;
@@ -170,12 +163,17 @@ margin: 0;
 white-space: nowrap;
 }
 .keys {
-position: fixed;
+position: absolute;
 right: var(--gutter);
 bottom: 1.4rem;
 z-index: 5;
 display: flex;
 gap: 0.5rem;
+}
+.studio .flip p > a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
 }
 .keys button {
 font-size: 0.92rem;
@@ -223,6 +221,9 @@ font-family: var(--body);
 font-weight: 900;
 font-size: 2.7rem;
 letter-spacing: -0.03em;
+}
+html:not(.js) .front .ways a {
+font-size: clamp(1rem, 2.1vw, 1.75rem);
 }
 html:not(.js) .talks h2 {
 font-size: 3.6vw;
@@ -407,10 +408,15 @@ right: var(--gutter);
 top: calc(9vh + 5.8rem);
 display: flex;
 justify-content: space-between;
-gap: 0.4rem 2.5rem;
+flex-wrap: wrap;
+gap: 0.6rem min(1.8vw, 2rem);
 }
 .front .ways a {
-font: 400 clamp(2.4rem, 4.7vw, 5.6rem)/1.1 var(--head);
+display: inline-flex;
+align-items: center;
+padding-block: 0.07em;
+min-height: 44px;
+font: 400 clamp(1.9rem, 4.05vw, 5.2rem)/1.1 var(--head);
 white-space: nowrap;
 text-decoration: none;
 background: linear-gradient(#fff, #fff) 0 96% / 100% 0.07em no-repeat;
@@ -443,12 +449,17 @@ font-size: 0.9rem;
 margin-top: 0;
 }
 .ways {
-flex-direction: column;
-margin-top: 1rem;
-gap: 0.5rem;
+display: grid;
+grid-template-columns: 1fr 1fr;
+margin-top: 1.25rem;
+gap: 0.75rem clamp(1.25rem, 8vw, 4rem);
+align-items: center;
 }
 .front .ways a {
-font-size: 3.2rem;
+font-size: clamp(1.95rem, 9.3vw, 3.2rem);
+}
+html:not(.js) .front .ways a {
+font-size: min(1.55rem, 6vw);
 }
 .doors {
 height: auto;
@@ -542,17 +553,23 @@ min-height: 0;
 html:not(.js) .stage:is(.talks, .writing, .end) .room {
 display: none;
 }
-.top {
-font-size: 0.95rem;
-top: 0.9rem;
+.stage.hero {
+min-height: 35.5rem;
 }
+.top {
+font-size: clamp(0.85rem, 3.9vw, 0.95rem);
+top: 0.9rem;
+justify-content: space-between;
+gap: clamp(0.5rem, 2.3vw, 1rem);
+}
+.top a:last-child {
+margin-left: 0;
+}
+
 .keys {
 bottom: 1rem;
 left: var(--gutter);
 right: auto;
-}
-
-.keys {
 gap: 0.4rem;
 }
 .front .keys button,
@@ -568,8 +585,13 @@ bottom: 1rem;
 transform: none;
 }
 @media (max-width: 356px) {
-.stage:not(.hero) > .acts {
-bottom: 4rem;
+.keys {
+left: 0.7rem;
+gap: 0.38rem;
+}
+.front .keys button {
+font-size: 0.8rem;
+padding-inline: 0.32rem;
 }
 }
 }
@@ -653,29 +675,24 @@ font-weight: 650;
 
 :root {
 --exits-top: 18px;
---exits-side: 477px;
---exits-ink: rgb(20, 16, 13);
-}
-@media (max-width: 64rem) {
-:root {
---exits-top: 31px;
---exits-side: 33px;
-}
+--exits-side: calc(50vw - 2.75rem);
+--exits-ink: #000;
 }
 
-@media (max-width: 40rem) and (max-aspect-ratio: 9/10) {
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
 :root {
---exits-top: calc(100svh - 57px);
+--exits-top: calc(max(100svh, 35.5rem) - 57px);
 --exits-side: 13px;
 --exits-gap: 0.75rem;
 --exits-size: 0.86rem;
 --exits-ink: #fff;
 }
 }
-@media (min-width: 962px) and (max-width: 1190px) {
+@media (max-width: 356px) {
 :root {
---exits-top: 38px;
---exits-side: 41px;
+--exits-side: 0.6rem;
+--exits-gap: 0.5rem;
+--exits-size: 0.82rem;
 }
 }
 

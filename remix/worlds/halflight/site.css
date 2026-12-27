@@ -45,11 +45,11 @@ display: none;
 .stop {
 position: relative;
 z-index: 1;
-min-height: 260vh;
+min-height: 166svh;
 pointer-events: none;
 }
 .hero {
-min-height: 240vh;
+min-height: 145svh;
 }
 .end {
 min-height: 100vh;
@@ -193,12 +193,12 @@ font-size: 0.86em;
 text-wrap: balance;
 }
 .news li {
-margin-top: 0.5em;
-line-height: 1.2;
+margin-top: 0.27em;
+line-height: 1.32;
 }
 .news span {
 white-space: nowrap;
-font-size: 0.9em;
+font-size: 0.96em;
 }
 .lit .print[data-print='end'] {
 text-align: center;
@@ -238,18 +238,8 @@ font-size: calc(var(--u, 1) * 16.5px);
 .lit .print[data-print='bio'] {
 font-size: calc(var(--u, 1) * 20px);
 }
-
-.lit .print[data-print='studio'] .apps {
---app-size: 1.9rem;
-}
 .lit .print[data-print='studio'] .apps-nav {
-position: absolute;
-right: 0;
-bottom: -0.35rem;
-margin: 0;
-}
-.lit .print[data-print='studio'] .apps-nav:has(.dot:nth-child(6)) .dot {
-display: none;
+margin-block: 0;
 }
 .lit .print[data-print='studio'] h2 {
 font-size: 1.4em;
@@ -275,9 +265,6 @@ top: 0.4rem;
 }
 
 
-html.js:not(.lit):not(.slow) :is(.stop, .hero h1) {
-visibility: hidden;
-}
 html:not(.js) .moves {
 display: none !important;
 }
@@ -583,13 +570,66 @@ display: none !important;
 }
 @media (max-width: 64rem) {
 :root {
---exits-top: 31px;
+--exits-top: 60px;
 --exits-side: 29px;
 }
 }
 @media (max-width: 40rem) {
 :root {
---exits-top: 33px;
+--exits-top: 60px;
 --exits-side: 17px;
 }
+}
+
+.front .top a,
+.front .tools button {
+min-height: 44px;
+display: inline-block;
+align-content: center;
+padding-block: 0.65rem;
+box-sizing: border-box;
+}
+.news a {
+padding-block: 0.28em;
+box-sizing: border-box;
+align-content: center;
+line-height: 1.28;
+width: 100%;
+display: block;
+min-height: 44px;
+}
+.news span {
+color: var(--ink, #26242a);
+font-weight: 400;
+}
+.print[data-print='writing'] .news {
+margin-top: 0.15em;
+}
+.print[data-print='writing'] p {
+margin-top: 0;
+}
+.print[data-print='studio'] .apps-nav button {
+min-height: 46px;
+min-width: 44px;
+}
+.print p > :is(a, button) {
+display: inline-block;
+min-height: 2em;
+align-content: center;
+}
+.print[data-print='studio'] p,
+.print[data-print='studio'] .apps {
+margin-top: 0.28em;
+}
+@media (pointer: coarse) {
+.print[data-print='talk'] a {
+padding-block: 0.13em;
+align-content: center;
+}
+.lit .print[data-print='studio'] {
+line-height: 1.24;
+}
+}
+.lit .print[data-print='studio'] .apps-nav {
+gap: 3px;
 }

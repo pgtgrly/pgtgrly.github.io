@@ -12,7 +12,7 @@ y:0.6,
 D:FAR,
 gx:0,
 gy:0.6,
-press:0,
+until:0,
 out:0,
 glow:1.5,
 flicker:[1,0,0],
@@ -22,14 +22,14 @@ flicker:[1,0,0],
 export function moveLamp(w,dt,act){
 const P=w.lamp,
 {S,t}=w;
-if(!w.mouse||t-w.mouse.at>PATIENCE){
+if(!w.tap||t-w.tap.at>PATIENCE){
 P.gx=mix(-1,1,0.5+0.5*Math.sin(t*0.23))*Math.min(2.4,S.w*0.22)+S.cx*0.8;
 P.gy=(act.lamp?.(w,act.made)??0.9)+Math.sin(t*0.31)*0.7;
 }
 const k=Math.min(1,dt*5.5);
 P.x+=(P.gx-P.x)*k;
 P.y+=(clamp(P.gy,-3.4,4.4)-P.y)*k;
-P.D+=(mix(FAR,CLOSE,P.press)-P.D)*Math.min(1,dt*4);
+P.D+=(mix(FAR,CLOSE,w.tap?clamp(1-(t-w.tap.at)/0.9):0)-P.D)*Math.min(1,dt*4);
 P.glow+=((act.glow??1)-P.glow)*Math.min(1,dt*2);
 const f=0.5+0.5*Math.sin(t*11.3+Math.sin(t*7.1)*2),
 g=Math.sin(t*23.7+1.3)*0.5+Math.sin(t*3.1);

@@ -1,4 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{linked,prepared}from'/remix/parts/linking.js';
+
 
 
 const HEAD='#version 300 es\nprecision highp float;';
@@ -70,19 +72,24 @@ gl.attachShader(p,a);
 gl.attachShader(p,b);
 ['c','s','k'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));
 gl.linkProgram(p);
+const u={p};
+linked(gl,p,()=>{
 if(!gl.getProgramParameter(p,gl.LINK_STATUS))
 throw gl.getShaderInfoLog(a)+gl.getShaderInfoLog(b)+gl.getProgramInfoLog(p);
-const u={p};
 for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
 const n=gl.getActiveUniform(p,i).name;
 u[n]=gl.getUniformLocation(p,n);
 }
+gl.deleteShader(a);
+gl.deleteShader(b);
+});
 return u;
 };
 this.quad=P(QUAD_V,QUAD_F);
 this.cloth=P(FULL_V,CLOTH_F);
 this.post=P(FULL_V,POST_F);
 this.spark=P(SPARK_V,SPARK_F);
+this.ready=prepared(gl);
 this.vao=gl.createVertexArray();
 gl.bindVertexArray(this.vao);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());

@@ -74,7 +74,10 @@ z.ledges.find((l)=>l.page===o&&l.x1-l.x0<3),
 )
 .do('stomp',0.9,{f:1})
 .jump(o.bx-1.1,o.top,0.25);
-if(i===2&&!f)p.mark('pose');
+if(i===2&&!f)
+p.walk(o.X+w/2-0.3,o.top)
+.mark('pose')
+.do('look',1.4,{f:-1});
 });
 goUp(0);
 const t0=pages[0];

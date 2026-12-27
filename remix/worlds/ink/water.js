@@ -4,6 +4,7 @@
 
 
 
+import{prepared}from'/remix/parts/linking.js';
 import{glass,NOISE}from'./glass.js';
 import{painter,PAPER}from'./paint.js';
 
@@ -72,7 +73,7 @@ COMMON+
 
 mixd:
 COMMON+
-`uniform sampler2D uA,uB,uLA,uLB,uM,uD,uPd,uPaper; uniform float uK,uHasA,uHasB,uLiveA,uLiveB;
+`uniform sampler2D uA,uB,uLA,uLB,uM,uD,uPd,uPaper,uReserve; uniform float uK,uHasA,uHasB,uLiveA,uLiveB;
 #ifdef LOW
 #define NS 2
 #else
@@ -84,13 +85,13 @@ vec3 bled(sampler2D t,vec2 u,float fib){ vec3 a=textureLod(t,u,0.).rgb;
   return a;
 #endif
   vec3 h=textureLod(t,u,3.2).rgb*vec3(.055,.045,.034)+textureLod(t,u,4.6).rgb*vec3(.030,.022,.015); return a+h*(.25+1.7*fib); }
-void main(){ vec4 m=texture(uM,uv); float a=loose(uv),b=settle(uv); if(a<=0.) m.xy=vec2(0.); if(b<=0.) m.zw=vec2(0.); vec4 pap=texture(uPaper,gl_FragCoord.xy/uK/520.); vec3 r=texture(uPd,uv).rgb; float fl=0.;
+void main(){ vec4 m=texture(uM,uv); float a=loose(uv),b=settle(uv); if(a<=0.) m.xy=vec2(0.); if(b<=0.) m.zw=vec2(0.); vec4 pap=texture(uPaper,gl_FragCoord.xy/uK/520.); float wet=1.-texture(uReserve,vec2(uv.x,1.-uv.y)).a; vec3 r=texture(uPd,uv).rgb*wet; float fl=0.;
   if(uHasA>.5&&a<1.){ float q=(1.-smoothstep(.45,1.,a))/(1.+a*5.); vec3 k=a<=0.?bled(uA,uv,pap.g):mix(bled(uA,uv+m.xy,pap.g),silk(uA,uv,m.xy,a),smoothstep(0.,.12,a)); if(uLiveA>.5) k=k*(1.-min(1.,textureLod(uLA,uv+m.xy,1.2*a).a))+(a<=0.?bled(uLA,uv,pap.g):mix(textureLod(uLA,uv+m.xy,0.).rgb,silk(uLA,uv,m.xy,a),smoothstep(0.,.12,a))); k*=q; r+=k; fl+=lum(k)*smoothstep(0.,.22,a); }
   if(uHasB>.5&&b<1.){ float q=(1.-smoothstep(.45,1.,b))/(1.+b*5.); vec3 k=b<=0.?bled(uB,uv,pap.g):mix(bled(uB,uv+m.zw,pap.g),silk(uB,uv,m.zw,b),smoothstep(0.,.12,b)); if(uLiveB>.5) k=k*(1.-min(1.,textureLod(uLB,uv+m.zw,1.2*b).a))+(b<=0.?bled(uLB,uv,pap.g):mix(textureLod(uLB,uv+m.zw,0.).rgb,silk(uLB,uv,m.zw,b),smoothstep(0.,.12,b))); k*=q; r+=k; fl+=lum(k)*smoothstep(0.,.22,b); }
-  vec3 d=textureLod(uD,uv,0.).rgb; r+=d; fl+=lum(d); o=vec4(r,fl); }`,
+  vec3 d=textureLod(uD,uv,0.).rgb*wet; r+=d; fl+=lum(d); o=vec4(r,fl); }`,
 show:
 COMMON+
-`uniform sampler2D uI,uPaper,uV,uD; uniform float uK,uGain; uniform vec4 uRing[6]; uniform vec2 uRes; uniform vec3 uTint;
+`uniform sampler2D uI,uPaper,uV,uD,uReserve; uniform float uK,uGain; uniform vec4 uRing[6]; uniform vec2 uRes; uniform vec3 uTint;
 float caus(vec2 p){
 #ifdef LOW
   return .3;
@@ -98,7 +99,7 @@ float caus(vec2 p){
   float t=uT*.35; vec2 q=p*5.; q+=vec2(vn(p*4.+t),vn(p*4.-t+7.))*1.4; float a=abs(vn(q+t*.8)-.5),b=abs(vn(q*1.7-t+3.)-.5); return pow(1.-min(1.,a*4.2),4.)*.7+pow(1.-min(1.,b*4.2),4.)*.5; }
 void main(){ vec2 k=vec2(asp,1.); float w=deep(uv); vec2 v=texture(uV,uv).xy; float hgt=0.; vec2 rf=v*.004*(.4+w);
   for(int i=0;i<6;i++){ vec4 r=uRing[i]; if(r.w<=0.) continue; vec2 d=(uv-r.xy)*k; float l=length(d),x=l-r.z*.34; float s=sin(x*95.)*exp(-x*x*420.)*r.w; rf+=d/(l+.01)*s*.0045; hgt+=s; }
-  float e=.0035; vec2 slope=vec2(deep(uv+vec2(e,0.))-w,deep(uv+vec2(0.,e))-w); rf+=slope*.018; vec2 u=uv+rf; vec4 I=textureLod(uI,u,0.); vec3 a=I.rgb; float la=lum(a),fl=clamp(I.a/(la+.02),0.,1.);
+  float e=.0035; vec2 slope=vec2(deep(uv+vec2(e,0.))-w,deep(uv+vec2(0.,e))-w); float wet=1.-texture(uReserve,vec2(uv.x,1.-uv.y)).a; rf=(rf+slope*.018)*wet; vec2 u=uv+rf; vec4 I=textureLod(uI,u,0.); vec3 a=I.rgb; float la=lum(a),fl=clamp(I.a/(la+.02),0.,1.);
   vec2 p=1.6/uRes; vec2 g1=vec2(lum(textureLod(uI,u+vec2(p.x,0.),.6).rgb)-lum(textureLod(uI,u-vec2(p.x,0.),.6).rgb),lum(textureLod(uI,u+vec2(0.,p.y),.6).rgb)-lum(textureLod(uI,u-vec2(0.,p.y),.6).rgb));
   vec2 pb=9./uRes*uK; vec2 g2=vec2(lum(textureLod(uI,u+vec2(pb.x,0.),3.).rgb)-lum(textureLod(uI,u-vec2(pb.x,0.),3.).rgb),lum(textureLod(uI,u+vec2(0.,pb.y),3.).rgb)-lum(textureLod(uI,u-vec2(0.,pb.y),3.).rgb));
   // seen from the side a sheet of ink is thicker: billows get dark rims and clear hearts
@@ -114,7 +115,7 @@ void main(){ vec2 k=vec2(asp,1.); float w=deep(uv); vec2 v=texture(uV,uv).xy; fl
 #else
   for(int i=0;i<5;i++){ float an=float(i)*2.4+h2(gl_FragCoord.xy)*6.28; vec4 q=textureLod(uI,uv+(vec2(-.010,.017)+vec2(cos(an),sin(an))*.007*sqrt(float(i)))*vec2(1./asp,1.)*(.6+w),3.); sh+=min(lum(q.rgb),q.a); }
 #endif
-  sh/=5.; paper*=exp(-sh*.40);
+  sh/=5.; paper*=exp(-sh*.40*wet);
   vec3 col=paper*exp(-a); col+=vec3(1.,.98,.94)*pow(clamp(li,0.,1.),24.)*fl*smoothstep(.15,1.2,la)*.045; float glint=dot(slope,vec2(-.4,.9)); col+=glint*vec3(.55,.6,.62)*.55; col*=1.-smoothstep(.0,.35,length(slope))*.10; col+=hgt*.035;
   col*=1.-vig*.16; col*=uGain; col=pow(max(col,0.),vec3(1./2.2)); col=mix(col,col*col*(3.-2.*col),.18); o=vec4(col+(h2(gl_FragCoord.xy+fract(uT))-.5)*.012,1.); }`,
 };
@@ -134,14 +135,21 @@ gl.getExtension('OES_texture_float_linear');
 const G=(this.G=glass(gl));
 this.quick=!!quick;
 this.paint=painter(G);
-this.sets={};
-this.shaders();
-this.paper=G.target(quick?512:1024,quick?512:1024,'byte4',{mips:true,wrap:gl.REPEAT});
-G.pass(G.program('paper',PAPER),{},this.paper);
-G.mip(this.paper);
-this.flow=G.target(256,256,'half4',{mips:true,wrap:gl.REPEAT});
-G.pass(G.program('flow',FLOW),{},this.flow);
-G.mip(this.flow);
+
+const full={},
+low={};
+for(const[k,source]of Object.entries(S)){
+full[k]=G.program(k,source);
+low[k]=source.includes('#ifdef LOW')?G.program(k,'#define LOW\n'+source):full[k];
+}
+this.sets=[full,low];
+this.P=this.sets[+this.quick];
+this.wp=G.program(
+'words',
+`uniform sampler2D uW,uPaper; uniform float uIn; void main(){ vec4 c=texture(uW,vec2(uv.x,1.-uv.y)); vec3 k=c.a>.002?c.rgb/c.a:vec3(1.); vec3 a=-log(max(vec3(.012),pow(k,vec3(2.2)))); float here=uIn>=1.?1.:smoothstep(0.,.35,uIn*1.35-(texture(uPaper,uv*vec2(2.1,1.3)).b*.55+uv.x*.45)); o=vec4(a*c.a*here,c.a*here); }`,
+);
+this.paintPaper=G.program('paper',PAPER);
+this.paintFlow=G.program('flow',FLOW);
 this.tau=0;
 this.last=0;
 this.time=0;
@@ -153,16 +161,34 @@ this.tint=[1,1,1];
 this.blast=[0,0,0];
 this.canvas=canvas;
 }
-shaders(){
-this.P=this.sets[+this.quick]||=Object.fromEntries(
-Object.entries(S).map(([k,s])=>[k,this.G.program(k,(this.quick?'#define LOW\n':'')+s)]),
-);
+async prepare(){
+const{G,gl,quick}=this;
+await prepared(gl);
+this.paper=G.target(quick?512:1024,quick?512:1024,'byte4',{mips:true,wrap:gl.REPEAT});
+G.pass(this.paintPaper,{},this.paper);
+G.mip(this.paper);
+this.flow=G.target(256,256,'half4',{mips:true,wrap:gl.REPEAT});
+G.pass(this.paintFlow,{},this.flow);
+G.mip(this.flow);
+this.protect([]);
+}
+
+
+protect(lines){
+const mask=document.createElement('canvas');
+mask.width=Math.max(1,Math.ceil((this.w||1)/4));
+mask.height=Math.max(1,Math.ceil((this.h||1)/4));
+const g=mask.getContext('2d');
+g.fillStyle=g.shadowColor='#fff';
+g.shadowBlur=5;
+for(const b of lines)g.fillRect(b.left/4-1,b.top/4-1,b.width/4+2,b.height/4+2);
+this.reserve=this.picture(mask,this.reserve);
 }
 setQuick(v){
 if(this.quick!==!!v){
 this.quick=!!v;
 this.key='';
-this.shaders();
+this.P=this.sets[+this.quick];
 }
 }
 size(w,h,k){
@@ -212,10 +238,6 @@ G.onto(t);
 this.paint.draw(s,[this.w,this.h],this.k,s.T??T,this.paper);
 }
 if(words){
-this.wp||=G.program(
-'words',
-`uniform sampler2D uW,uPaper; uniform float uIn; void main(){ vec4 c=texture(uW,vec2(uv.x,1.-uv.y)); vec3 k=c.a>.002?c.rgb/c.a:vec3(1.); vec3 a=-log(max(vec3(.012),pow(k,vec3(2.2)))); float here=uIn>=1.?1.:smoothstep(0.,.35,uIn*1.35-(texture(uPaper,uv*vec2(2.1,1.3)).b*.55+uv.x*.45)); o=vec4(a*c.a*here,c.a*here); }`,
-);
 gl.enable(gl.BLEND);
 for(const[cv,bare]of words){
 const t2=this.lettered(cv,which);
@@ -412,7 +434,14 @@ for(const r of this.rings)r.t+=dt;
 show(){
 const G=this.G,
 P=this.P,
-base={asp:this.asp,uTau:this.tau,uT:this.time,uFlow:this.flow,uBlast:this.blast};
+base={
+asp:this.asp,
+uTau:this.tau,
+uT:this.time,
+uFlow:this.flow,
+uBlast:this.blast,
+uReserve:this.reserve,
+};
 G.pass(
 P.mixd,
 {

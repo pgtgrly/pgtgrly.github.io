@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The play. The pointer holds the lamp; the company does the rest. This file raises the cloth, changes the acts and keeps the pictures coming.
+// The play. A tap moves the lamp; the company does the rest. This file raises the cloth, changes the acts and keeps the pictures coming.
 import { clamp, smooth as ease } from './kit/shape.js';
 import { Light } from './light.js';
 import { setRes } from './hide.js';
@@ -10,7 +10,7 @@ import { acts } from './acts.js';
 import { stepSparks, litSparks } from './acts/common.js';
 import { Boards } from './boards.js';
 import { lamp, moveLamp, flame } from './lamp.js';
-import { hand, pull } from './hand.js';
+import { hand, hop, land } from './hand.js';
 import { Beat } from './drum.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
@@ -26,7 +26,7 @@ const root = document.documentElement,
   beat = new Beat(sound);
 const PHONE = 832, // pixels: narrower than this, the words stand over the stage and not beside it
   FLOOR = -3.35, // where the company stands
-  CHANGE = 1.5, // seconds from one act to the next
+  CHANGE = 0.46, // seconds from one act to the next
   LONGEST = 0.05, // no step in time is longer than this
   SLOW = 1 / 36, // seconds: pictures that take longer than this make the picture coarser
   COARSEST = 0.45;
@@ -39,8 +39,8 @@ const w = {
   flash: 0,
   quake: 0,
   hits: beat.hits,
-  mouse: null,
-  pull: null,
+  tap: null,
+  hop: null,
   sparks: [],
   phone: false,
   floor: FLOOR,
@@ -101,7 +101,7 @@ function room(i) {
       cx: 0,
       w: w.hx * 2,
       k: clamp((w.hx * 2) / 9.2, 0.5, 1),
-      top: on('wide') && !w.phone ? 4.2 : 5 - (rest / w.vh) * 10,
+      top: on('wide') && !w.phone ? 4.2 : Math.max(-1.35, 5 - (rest / w.vh) * 10),
       wide: on('wide'),
     };
   }
@@ -119,7 +119,7 @@ function rehearse(A) {
 }
 function where() {
   if (PIN) return pin;
-  const y = scrollY + innerHeight * 0.45;
+  const y = scrollY + innerHeight * 0.72;
   return Math.max(
     0,
     tops.findLastIndex((top) => y >= top),
@@ -127,18 +127,19 @@ function where() {
 }
 function go(i) {
   if (i === now) return;
+  land(w);
+  w.tap = null;
+  w.lamp.until = 0;
   old = now;
   now = i;
   const A = acts[i];
   acts[old]?.leave?.(w);
   w.side = sections[i].classList.contains('right') ? 1 : 0;
-  change = old < 0 || still ? 1 : 0;
+  change = old < 0 || still ? 1 : 0.38;
   w.S = room(i);
   rehearse(A);
   A.lay?.(w, A.made, w.S);
   A.t = 0;
-  if (w.pull) w.pull.P.held = false;
-  w.pull = null;
   A.enter?.(w, A.made, w.S);
   sound.mood(i);
 }
@@ -150,9 +151,9 @@ function advance(dt) {
   w.flash = Math.max(0, w.flash - dt * 2.6);
   w.quake = Math.max(0, w.quake - dt * 1.8);
   change = Math.min(1, change + dt / CHANGE);
-  pull(w, dt);
   A.t += dt;
   A.play(w, A.made, dt, A.t, w.S);
+  hop(w);
   for (const B of cast(A)) B.step?.(dt, w.t);
   if (change < 1) for (const B of cast(acts[old])) B.step?.(dt, w.t);
   boards.step(dt);
@@ -180,8 +181,8 @@ function paint(dt) {
   if (dt) advance(dt);
   light.lamp = flame(w.lamp);
   light.begin();
-  if (change < 1) company(acts[old], 1 - ease(0, 0.55, change));
-  company(acts[now], ease(0.42, 1, change));
+  if (change < 1) company(acts[old], 1 - ease(0, 0.62, change));
+  company(acts[now], ease(0.05, 0.7, change));
   for (const m of flies) m.draw(light);
   boards.draw(w);
   light.draw(border, [0.01, 0, 0, -0.01, -w.hx - 0.2, 5], [0.05, 0, 0]);
@@ -210,8 +211,8 @@ function forTests() {
   Object.assign(w, { run, acts, apps });
   window.world = w;
   window.photograph = (u, n = 30) => {
-    pin = Math.floor(u);
-    scrollTo({ top: tops[pin] + 30, behavior: 'instant' });
+    pin = clamp(Math.floor(u), 0, acts.length - 1);
+    scrollTo({ top: tops[pin], behavior: 'instant' });
     go(pin);
     w.S = room(now);
     acts[now].lay?.(w, acts[now].made, w.S);
@@ -273,8 +274,9 @@ function perform() {
   setTimeout(() => idle(prepare), 1500);
 }
 
-function begin() {
+async function begin() {
   light = w.light = new Light(canvas, { keep: PIN });
+  await light.ready;
   const { gl } = light,
     card = gl.getExtension('WEBGL_debug_renderer_info'),
     name = gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
@@ -284,6 +286,7 @@ function begin() {
   Puppet.stick = put(stick());
   boards = new Boards(sections, light, put);
   w.shake = (by) => boards.shake(by);
+  root.classList.add('lit', 'developing');
   measure();
   frame();
   flies = moths(w, put);
@@ -291,13 +294,13 @@ function begin() {
   for (let i = 0; i < 60; i++) advance(LONGEST);
   paint(0.016);
   if (PIN || still) root.classList.add('now');
-  root.classList.add('lit');
+  root.classList.remove('developing');
   hand(w, {
-    canvas,
     act: () => acts[now],
     wake: () => still && requestAnimationFrame(() => paint(0.03)),
   });
   apps.on((news) => {
+    requestAnimationFrame(resized);
     acts.forEach((A) => A.made && A.show?.(w, A.made, news));
     if (!still) return;
     for (let i = 0; i < 60; i++) advance(LONGEST);
@@ -305,25 +308,23 @@ function begin() {
   });
   addEventListener('resize', resized);
   canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-  document.fonts?.ready.then(() => {
-    measure();
-    if (still) paint(0);
-  });
+  document.fonts?.ready.then(resized);
   if (PIN) return forTests();
   if (still) return slides();
   perform();
 }
-const start = () => {
+const start = async () => {
   if (!innerWidth || !innerHeight) return addEventListener('resize', start, { once: true });
   try {
-    begin();
+    await begin();
   } catch (e) {
     console.info(
       'The lamp would not light, so the page is showing its words alone.',
       String(e?.stack || e).slice(0, 1200),
     );
     if (PIN) document.title += ' ready';
-    root.classList.remove('lit');
+    root.classList.remove('lit', 'developing');
+    root.classList.add('flat');
   }
 };
 start();

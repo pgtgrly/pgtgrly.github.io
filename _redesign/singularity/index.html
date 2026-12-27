@@ -39,11 +39,10 @@ layout: null
   </section>
 </main>
 <footer class="act end" aria-labelledby="h-l">
-  <h2 id="h-l" class="big">Hello</h2>
-  <div class="copy"><p class="moves aside look">You came out somewhere else.</p><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="#top">Fall back in</a></p></div>
+  <div class="copy"><h2 id="h-l">Find me</h2><p class="moves aside look">You came out somewhere else.</p><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="#top">Fall back in</a></p></div>
 </footer>
 <div class="sill moves"><div class="notes">
-  <p class="aside" data-at="first">Drag to look round: the letters only stand straight from here.</p>
+  <p class="aside look" data-at="first">The letters only stand straight from here.</p>
   <p class="aside look" data-at="clock">Time runs slower near the hole: compare the bomb’s clock with {{ cast.robot }}’s.</p>
   <p class="aside look" data-at="ring">From right behind the hole, {{ cast.dog }}’s light comes round it on every side.</p>
   <p class="aside look" data-at="mark">Each one comes round from behind the hole, and pushes the last one in.</p>

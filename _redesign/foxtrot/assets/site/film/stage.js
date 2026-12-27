@@ -121,6 +121,29 @@ export class Stage {
       s = this.away / (GLASS + this.away - Z);
     return [(this.x + (X - this.x) * s) * DRAWN, -(this.eye + (y - this.eye) * s) * DRAWN, s];
   }
+  // Prepare each pass against its actual target. The lamp sees a single
+  // material instead of the town's paint, so give it a mesh of its own.
+  async warm() {
+    const { gl, shade, lens } = this;
+    const target = gl.getRenderTarget();
+    const shadow = new T.Scene();
+    shadow.add(new T.Mesh(this.clock.geometry, cast));
+    try {
+      gl.setRenderTarget(shade);
+      const lamp = gl.compileAsync(shadow, this.lamp);
+      gl.setRenderTarget(lens.set);
+      await Promise.allSettled([
+        lamp,
+        gl.compileAsync(this.scene, this.cam),
+        lens.corner.warm(gl, lens.dirt),
+        lens.small.warm(gl, lens.half),
+        lens.soft.warm(gl, lens.h1),
+        lens.print.warm(gl, null),
+      ]);
+    } finally {
+      gl.setRenderTarget(target);
+    }
+  }
   // draw(pen) puts everybody on the glass. turn: how far the table has turned
   shoot(turn, draw, tracing, to) {
     all.turn.value = turn;

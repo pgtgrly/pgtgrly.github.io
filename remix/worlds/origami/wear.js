@@ -12,14 +12,14 @@ this.key='';
 this.met={};
 }
 
-tick(u,now,own){
+tick(u,now){
 const{met,stops,models,shop}=this,
 done=Math.floor(u+1e-6),
 going=now.m&&now.which>done?now.p:0;
 if(now.which===shop&&now.m)met[now.name]=Math.max(met[now.name]??0,now.p);
 const apps=Object.entries(met),
 far=apps.map(([,v])=>Math.floor(v*60)),
-key=[done,now.name,Math.floor(going*200),far,own.length,Object.keys(models).length].join();
+key=[done,now.name,Math.floor(going*200),far,Object.keys(models).length].join();
 if(key===this.key)return;
 this.key=key;
 this.out=[];
@@ -29,7 +29,6 @@ if(name&&i<=done)this.#all(name,1,now);
 else if(name&&name===now.name)this.#all(name,going,now);
 });
 if(shop>=0&&done>=shop-1)for(const[name,v]of apps)this.#all(name,v,now);
-for(const c of own)this.#add(c,1);
 this.light.crease(this.out);
 }
 

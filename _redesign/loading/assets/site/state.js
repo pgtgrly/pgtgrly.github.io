@@ -3,7 +3,8 @@
 export const state = {
   pin: null,
   now: 40,
-  at: 0, // how far down the page
+  step: 0, // page position in stops
+  at: 0, // position along the glass
   p: 0, // how full the tube is: the same, but for the top of the page
   w: 0,
   h: 0,

@@ -10,8 +10,7 @@ import { Sled } from './sled.js';
 import { REACH, Tool } from './tool.js';
 import { Walker, until } from './walker.js';
 
-const PAUSE = 2.4, // how long your own scratches are left alone
-  RAKE = 0.56; // half the width of his rake
+const RAKE = 0.56; // half the width of his rake
 
 export class Gardeners {
   constructor(w, S, plan) {
@@ -74,12 +73,6 @@ export class Gardeners {
     w.sound.play('paws', { gain: wild ? 0.8 : 0.4, pan: x / w.span, gap: 0.08 });
   }
 
-  /* you, with a rake */
-  yours = {
-    started: () => (this.mine = this.mess.begin(PAUSE)),
-    drawn: (x, z) => this.mine && this.mess.add(this.mine, x, z),
-    dropped: () => (this.mine = null),
-  };
   press(p) {
     const on = (who) =>
       who.puppet.group.visible && Math.hypot(p.x - who.x, p.z - 0.5 - who.z) < 0.8 * who.size;
@@ -163,13 +156,13 @@ export class Gardeners {
   }
 
   /* one moment. goal: how far down the sand has to be raked by now */
-  step(dt, goal) {
+  step(dt, goal, travel = dt) {
     const { w, botch, fetch, sled, tool } = this,
       stop = Math.round(w.u);
-    if (w.near(sled.at, w.deep * 3) || goal > sled.at) sled.step(dt, goal);
+    if (w.near(sled.at, w.deep * 3) || goal > sled.at) sled.step(travel, goal);
     if (stop !== this.stop) this.arrive(stop);
     if (sled.moving) {
-      sled.riders(botch, fetch, dt);
+      sled.riders(botch, fetch, travel);
       this.scripts = [];
       tool.up();
     } else {
@@ -197,7 +190,7 @@ export class Gardeners {
       ? this.w.z(stop) - this.w.deep * 0.33
       : (this.plan.spots.name?.top ?? 0) + 1.5 * this.botch.size; // no further up than this
     this.mess.clear();
-    this.trail = this.mine = null;
+    this.trail = null;
     this.scripts = [];
     for (const who of [this.botch, this.fetch]) {
       who.feel(null).look(null);

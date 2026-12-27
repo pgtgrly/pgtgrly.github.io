@@ -63,12 +63,12 @@ look: {"name": "powder", "first_ink": "#fff", "title": "Falling sand", "says": "
 <a class="skip" href="#below">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="grains" data-grains="front" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button data-sound type="button" aria-pressed="false" hidden>Sound on</button></nav>
 {%- assign who = t.name | upcase | split: " " -%}
 <header class="room first">
   <div class="cave">
     <h1><span class="w1" data-word="{{ who[0] }}" data-stuff="name1" data-gap=".31">{{ t.name | split: " " | first }}</span> <span class="w2" data-word="{{ who | shift | join: ' ' }}" data-stuff="name2" data-gap=".36">{{ t.name | split: " " | shift | join: " " }}</span></h1>
-    <div class="copy slab"><p class="lede">{{ t.bio }}</p><p class="moves aside">Pick something below and pour it on the name.</p></div>
+    <div class="copy slab"><p class="lede">{{ t.bio }}</p><p class="moves aside">Tap to pour sand. Each room drops something different.</p></div>
   </div>
 </header>
 <main id="below">
@@ -82,7 +82,7 @@ look: {"name": "powder", "first_ink": "#fff", "title": "Falling sand", "says": "
   </section>
   <section class="room talks" aria-labelledby="h-t">
     <div class="cave" data-shaft=".80"><h2 id="h-t" class="big"><span data-word="TALKS" data-name="talks" data-stuff="wood">Talks</span></h2></div>
-    <div class="copy"><p>{{ t.job }} {{ t.talking }}</p>
+    <div class="copy"><h3>The day job</h3><p>{{ t.job }} {{ t.talking }}</p>
     <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
   </section>
   <section class="room ink" aria-labelledby="h-b">
@@ -94,7 +94,6 @@ look: {"name": "powder", "first_ink": "#fff", "title": "Falling sand", "says": "
   <div class="cave" data-shaft=".80"></div>
   <div class="copy"><p class="mine moves aside look">These hills are what fell. Pour higher up and it lands on top.</p><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="#top">Back to the top</a></p></div>
 </footer>
-<div class="tray moves" data-over role="group" aria-label="What to pour">{% assign tools = "sand,water,oil,lava,acid,seeds,powder,fire,frost,wind,tilt" | split: "," %}{% for k in tools %}<button type="button" data-tool="{{ k }}" aria-pressed="{% if k == 'sand' %}true{% else %}false{% endif %}"><i></i>{{ k | capitalize }}</button>{% endfor %}<button type="button" class="quiet" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/remix/worlds/powder/powder.js"></script>
 </body>
 </html>

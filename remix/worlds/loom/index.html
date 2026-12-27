@@ -57,8 +57,8 @@ look: {"name": "loom", "first_ink": "#fff", "title": "Loom", "says": "One long c
 <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <main>
   <header class="cloth hero" data-cloth="name">
-    <h1>Pranav Garg</h1><div class="name"></div>
-    <div class="label bio" data-c="#f0e3c4"><p class="lede">{{ t.bio }}</p><p class="hint aside">Scroll and it weaves. Pull a thread, or move the pick glass.</p></div><span class="glass-spot"></span>
+    <h1>{{ t.name }}</h1><div class="name"></div>
+    <div class="label bio" data-c="#f0e3c4"><p class="lede">{{ t.bio }}</p><p class="hint aside">Scroll and it weaves.</p></div>
   </header>
   <section class="cloth job" id="work" data-cloth="khadi" aria-labelledby="h-job">
     <h2 class="woven" id="h-job">Day job</h2>
@@ -91,7 +91,7 @@ look: {"name": "loom", "first_ink": "#fff", "title": "Loom", "says": "One long c
   </footer>
 </main>
 <div class="after"></div>
-<p class="keys" data-over><button type="button" data-do="snip">Snip a thread</button><button type="button" data-do="glass" aria-pressed="true">Pick glass</button><button type="button" class="meet" data-do="wave">Wave at {{ cast.robot }} and {{ cast.dog }}</button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
+<p class="keys" data-over><button type="button" data-do="snip">Snip a thread</button><button type="button" class="meet" data-do="wave">Wave<span class="vh"> at {{ cast.robot }} and {{ cast.dog }}</span></button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <script type="module" src="/remix/worlds/loom/main.js"></script>
 </body>
 </html>

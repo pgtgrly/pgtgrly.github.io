@@ -42,8 +42,8 @@ if(Math.abs(z)<half(k)-0.5&&(free(x,z)||i>26))return V(x,0,z);
 return V(-15,0,-8);
 };
 w.part({
-from:1.3,
-to:2.75,
+from:1.4,
+to:3.6,
 update(dt){
 limbs.begin();
 for(const m of w.mob){

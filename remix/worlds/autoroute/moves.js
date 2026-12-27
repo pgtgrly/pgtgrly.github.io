@@ -3,7 +3,7 @@
 import{state}from'./state.js';
 import{SPEC}from'./bench.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
-import{r,B,S,ptr,lv,rest}from'./stage.js';
+import{r,B,S,lv,rest}from'./stage.js';
 
 
 export function move(dt){
@@ -12,19 +12,6 @@ let any=false;
 for(const p of B.parts){
 if(p.late>0){
 p.late-=dt;
-any=true;
-continue;
-}
-if(p===ptr.part){
-p.y+=(8-p.y)*(1-Math.exp(-dt*12));
-const k=1-Math.exp(-dt*18),
-vx=p.x-p.X,
-vz=p.z-p.Z;
-p.X+=vx*k;
-p.Z+=vz*k;
-p.tz+=(clamp(-vx*0.05,-0.35,0.35)-p.tz)*k*0.6;
-p.tx+=(clamp(vz*0.05,-0.35,0.35)-p.tx)*k*0.6;
-S.put(p);
 any=true;
 continue;
 }
@@ -69,13 +56,7 @@ return any;
 export function tiles(dt){
 S.tiles.forEach((t,i)=>{
 const G=t.g;
-if(t===ptr.tile){
-const k=1-Math.exp(-dt*18);
-t.x+=(t.tx-t.x)*k;
-t.z+=(t.tz-t.z)*k;
-t.y+=(11-t.y)*k;
-t.r*=1-k*0.3;
-}else if(t.t<1){
+if(t.t<1){
 if(t.wait>0)t.wait-=dt;
 else{
 t.t=Math.min(1,t.t+dt/0.75);

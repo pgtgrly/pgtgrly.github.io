@@ -6,6 +6,9 @@ u,
 pinned,
 still,
 foam,
+front,
+back,
+V0,
 cam,
 HANG,
 soft,
@@ -23,7 +26,7 @@ q,
 }from'./soap/stage.js';
 import{todo,guest,water,ripple,later,bang,foamUp,guests}from'./soap/studio.js';
 import{toU,put,parts,LAST,size,layout,WIDE,TALL,toY,measure,opening}from'./soap/shots.js';
-import{mouse,A,right,onName,blowing,begin,fwd,over,end}from'./soap/blow.js';
+import{gustAt,A,right,onName,blowing,begin,fwd,over,end}from'./soap/blow.js';
 import{smooth,clamp}from'/remix/parts/kit/shape.js';
 import{letters}from'./soap/letters.js';
 import{frames,frame,SILL,build}from'./soap/hung.js';
@@ -33,9 +36,11 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{DO}from'./soap/hands.js';
 
 it.n=0;
+it.live=false;
 it.own=4;
 it.stream=0;
-function tick(dt){
+
+function tick(dt,elapsed=dt){
 it.t+=dt;
 u.uTime.value=it.t;
 for(let i=todo.length-1;i>=0;i--){
@@ -44,22 +49,22 @@ if(todo[i][0]<0)todo.splice(i,1)[0][1]();
 }
 if(!pinned){
 const g=still?Math.round(toU(scrollY)):toU(scrollY);
-it.shown=still?g:it.shown+(g-it.shown)*(1-Math.exp(-dt*6));
+it.shown=still?g:it.shown+(g-it.shown)*(1-Math.exp(-elapsed*8));
 }
 put(it.shown);
-const gust=mouse.v.length();
+const gust=gustAt.v.length();
 if(gust>60)
 for(const b of foam.list){
 if(b.hide)continue;
 A.copy(b.p).sub(cam.position);
-const d=A.addScaledVector(mouse.d,-A.dot(mouse.d)).length();
+const d=A.addScaledVector(gustAt.d,-A.dot(gustAt.d)).length();
 if(d<b.r+170){
 const k=(Math.exp(-((d/(b.r+110))**2))*dt*(b.pin?1.4:3.4)*110)/(b.r+55);
-b.v.addScaledVector(mouse.v,k);
-if(gust>900)foam.kick(b,0.014,mouse.v.dot(right),mouse.v.y);
+b.v.addScaledVector(gustAt.v,k);
+if(gust>900)foam.kick(b,0.014,gustAt.v.dot(right),gustAt.v.y);
 }
 }
-mouse.v.multiplyScalar(Math.exp(-dt*9));
+gustAt.v.multiplyScalar(Math.exp(-dt*9));
 const g=it.N.g,
 up=smooth(0.35,1,it.shown);
 g.visible=it.shown<0.95;
@@ -74,10 +79,10 @@ it.N.swing+0.018*Math.sin(it.t*0.43)*(still?0:1),
 );
 g.updateMatrixWorld();
 letters(dt);
-const l=mouse.on?onName(mouse.d):null,
+const l=gustAt.on?onName(gustAt.d):null,
 f=it.N.flow,
-vx=mouse.v.x/it.N.k,
-vy=mouse.v.y/it.N.k;
+vx=gustAt.v.x/it.N.k,
+vy=gustAt.v.y/it.N.k;
 if(l)
 f.u.hand.value.set(
 (l.x+it.N.fw/2)/it.N.fw,
@@ -221,11 +226,12 @@ it.slow=0;
 size();
 }
 }
-tick(dt);
+tick(dt,clamp(gap/1000,dt,0.15));
 draw();
 done();
 }
 export function wake(){
+if(!it.live)return;
 if(still){
 for(let i=0;i<3;i++)tick(0.03);
 draw();
@@ -242,6 +248,7 @@ if(!document.hidden)wake();
 else say.hush();
 });
 addEventListener('resize',()=>{
+if(!it.live)return;
 if(innerWidth===it.W&&Math.abs(innerHeight-it.H)<90&&it.W<720)return;
 layout();
 if(still||pinned)for(let i=0;i<4;i++)tick(0.03);
@@ -306,20 +313,37 @@ scrollTo({top:toY(v),behavior:'instant'});
 world.run(warm);
 return world.count()+' tris';
 };
-root.classList.add('lit');
-root.classList.toggle('posed',still||pinned);
-root.classList.toggle('still',still);
+
 layout();
 build();
 foamUp();
 guests();
-measure();
+const passes=new T.Scene(),
+plane=new T.PlaneGeometry(2,2);
+for(const owner of[V0,lens,sheet,it.N.flow]){
+for(const material of Object.values(owner)){
+if(material?.isShaderMaterial)passes.add(new T.Mesh(plane,material));
+}
+}
+await Promise.all([back,front,passes].map((s)=>r.compileAsync(s,cam)));
+plane.dispose();
+const reading=
+!pinned&&scrollY>0
+?parts.findIndex((p)=>p.el.getBoundingClientRect().bottom>innerHeight*0.33)
+:0;
+root.classList.add('lit','developing');
+root.classList.toggle('posed',still||pinned);
+root.classList.toggle('still',still);
+layout();
+if(reading>0)scrollTo({top:toY(reading),behavior:'instant'});
+it.live=true;
 it.shown=pinned?+q.get('u'):still?Math.round(toU(scrollY)):toU(scrollY);
 opening();
 for(let i=0;i<(still?90:soft?14:34);i++)it.N.flow.go(0.03);
 for(let i=0;i<24;i++)sheet.go(0.034);
 tick(0.016);
 draw();
+root.classList.remove('developing');
 if(pinned){
 document.fonts?.ready.then(()=>{
 measure();

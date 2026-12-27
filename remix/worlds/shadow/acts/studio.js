@@ -77,14 +77,15 @@ lay(w,m,S){
 
 const{phone,floor}=w,
 u=S.w/9.7,
-k=u*(m.fizz?0.7:0.82),
+size=phone?Math.min(u,(S.top-floor)/4.65):u,
+k=size*(m.fizz?0.7:0.82),
 x=S.x0+u*(m.fizz?5.98:6.5),
 b=m.botch,
 f=m.fetch;
 m.bomb.lay(S,k,floor,x);
 m.letters.lay(S,S.k*(phone?1:1.06),phone?Math.min(S.top-0.55,m.bomb.y+4.3*k):2.85);
 m.burst.lay(S.k);
-b.scale=f.scale=u*0.8;
+b.scale=f.scale=size*0.8;
 m.bx=S.x0+u*1.4;
 m.by=floor+(STANDS/100)*b.scale;
 m.errand.lay(
@@ -97,7 +98,7 @@ right:S.x1+f.scale,
 floor-0.12,
 );
 if(m.fizz){
-m.fizz.scale=u*0.9;
+m.fizz.scale=size*0.9;
 m.fx=S.x0+u*8.8;
 m.fy=floor+0.32*m.fizz.scale;
 }

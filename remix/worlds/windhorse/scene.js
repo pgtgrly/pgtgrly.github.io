@@ -41,6 +41,7 @@ let narrow=false;
 let bares=[];
 let here=0;
 let dirty=true;
+let restoring=false;
 let flat=false;
 const middle=()=>world.panel.cam.y;
 const page=(el)=>{
@@ -62,7 +63,14 @@ narrow=w/innerHeight<PHONE;
 unit=narrow?w/SLIM:Math.min(innerHeight/TALL,w/WIDE);
 root.style.setProperty('--unit',`${unit}px`);
 if(flat){
-fold=Math.min(devicePixelRatio||1,narrow?1.6:1);
+
+
+fold=Math.min(
+devicePixelRatio||1,
+narrow?1.5:1,
+14700/root.scrollHeight,
+Math.sqrt(7600000/(w*root.scrollHeight)),
+);
 panel.cam.w=w/unit/2;
 return panel.size(Math.round(w*fold),Math.round(root.scrollHeight*fold));
 }
@@ -107,9 +115,13 @@ const now=seen();
 const queue=stops.map((_,i)=>i).sort((a,b)=>Math.abs(a-now)-Math.abs(b-now));
 const all=[];
 const one=()=>{
+
+const nearest=seen();
+queue.sort((a,b)=>Math.abs(a-nearest)-Math.abs(b-nearest));
 const i=queue.shift();
 all[i]=make(i);
-if(done.get(i)>0.5)for(const v of world.pieces)if(v.place===all[i])v.done=1;
+if(i===now||i===nearest||done.get(i)>0.5)
+for(const v of world.pieces)if(v.place===all[i])v.done=1;
 if(calm)all[i].still?.();
 dirty=true;
 };
@@ -198,27 +210,20 @@ soft,
 
 
 const wind={px:0,py:0,left:0};
-const spot=()=>[(wind.px-innerWidth/2)/unit,(wind.py+scrollY)/unit];
-addEventListener('pointermove',(e)=>{
-if(e.pointerType==='touch')return;
-Object.assign(wind,{px:e.clientX,py:e.clientY,left:CALM_AFTER});
-const hot=!flat&&!e.target.closest('a, button')&&place()?.hot?.(...spot());
-root.style.cursor=hot?'pointer':'';
-});
-document.documentElement.addEventListener('pointerleave',()=>(wind.left=Math.min(wind.left,0.6)));
+const spot=()=>[(wind.px-innerWidth/2)/unit,wind.py/unit];
 const place=()=>{
 const y=spot()[1];
 return at.find((p,i)=>p&&y>=laid[i].y&&y<laid[i].y+laid[i].h);
 };
 addEventListener('click',(e)=>{
-if(flat||e.target.closest('a, button, .apps'))return;
-Object.assign(wind,{px:e.clientX,py:e.clientY,left:CALM_AFTER});
+if(!steed||flat||e.target.closest('a, button, .apps'))return;
+Object.assign(wind,{px:e.clientX,py:e.clientY+scrollY,left:CALM_AFTER});
 const[x,y]=spot();
 if(!place()?.press?.(x,y)&&!calm){
 if(Math.hypot(x-steed.x,y-steed.y)<1.6*steed.size+0.4){
 say('neigh',{x});
 steed.vy=-5;
-}else if(e.pointerType!=='mouse')say('gust',{x});
+}else say('gust',{x});
 }
 if(calm)place()?.still?.();
 dirty=true;
@@ -265,7 +270,10 @@ function tick(dt){
 look();
 const was=here;
 here=seen();
-if(was!==here)sound.mood(here);
+if(was!==here){
+sound.mood(here);
+wind.left=0;
+}
 wind.left=Math.max(0,wind.left-dt);
 const want=wind.left>0?spot():null;
 const last=here===stops.length-1?at[here]?.stable:null;
@@ -283,10 +291,12 @@ world.lean[1]+=(clamp((steed.y-middle())/world.panel.cam.h,-1,1)-world.lean[1])*
 }
 
 function strips(all=stops.map((_,i)=>i),then=null){
+const layout=laid;
 const now=seen();
 const queue=[...all].sort((a,b)=>Math.abs(a-now)-Math.abs(b-now));
 const{panel}=world;
 const one=()=>{
+if(layout!==laid)return;
 const i=queue.shift();
 if(i===undefined||!at[i])return then?.();
 const{y,h}=laid[i];
@@ -335,6 +345,7 @@ slow=count=0;
 function frame(now){
 if(document.hidden)return;
 requestAnimationFrame(frame);
+if(restoring)return;
 if(calm){
 if(dirty)draw();
 return;
@@ -347,9 +358,10 @@ tick(dt);
 draw();
 }
 
-function start(){
+async function start(){
 try{
 world=new World(canvas,{calm});
+await world.panel.ready();
 }catch{
 calm=flat=true;
 root.classList.add('flat');
@@ -376,18 +388,24 @@ addEventListener('resize',wait);
 new ResizeObserver(wait).observe(document.body);
 document.fonts?.ready.then(again);
 addEventListener('scroll',()=>(dirty=!flat||dirty),{passive:true});
-canvas.addEventListener('webglcontextlost',(e)=>e.preventDefault());
-canvas.addEventListener('webglcontextrestored',(e)=>{
+canvas.addEventListener('webglcontextlost',(e)=>{
+e.preventDefault();
+restoring=true;
+});
+canvas.addEventListener('webglcontextrestored',async(e)=>{
 e.preventDefault();
 world.renew(canvas);
+await world.panel.ready();
 build();
+restoring=false;
 });
 document.addEventListener('visibilitychange',()=>{
 then=performance.now();
 if(!document.hidden)requestAnimationFrame(frame);
 });
-root.classList.add('lit');
 root.classList.toggle('calm',calm);
+if(pinned===null)draw();
+root.classList.add('lit');
 const run=(n)=>{
 if(!calm)for(let i=0;i<n*3;i++)tick(STEP);
 draw();
@@ -417,7 +435,7 @@ requestAnimationFrame(()=>(document.title+=' ready'));
 else requestAnimationFrame(frame);
 }
 try{
-start();
+await start();
 }catch(e){
 
 root.classList.add('flat');

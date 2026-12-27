@@ -538,8 +538,18 @@ g.stroke();
 }
 g.restore();
 const[c2,g2]=canvas(N,N);
+if('filter'in g2){
 g2.filter='blur(1.6px)';
 g2.drawImage(c,0,0);
+}else{
+
+const size=Math.ceil(N/4);
+const[proof,ink]=canvas(size,size);
+ink.imageSmoothingQuality='high';
+ink.drawImage(c,0,0,size,size);
+g2.imageSmoothingEnabled=true;
+g2.drawImage(proof,0,0,N,N);
+}
 return picture(c2);
 }
 

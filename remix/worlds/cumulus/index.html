@@ -55,9 +55,14 @@ look: {"name": "cumulus", "first_ink": "#fff", "title": "Above the clouds", "say
 <canvas class="painted" aria-hidden="true"></canvas>
 <canvas class="world" data-world="page" aria-hidden="true"></canvas>
 {% include remix/exits.html %}
+<nav class="top" aria-label="Site">
+  <a href="/remix/blog/">{{ t.say.blog }}</a>
+  <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+  <a href="{{ t.studio.url }}" aria-label="{{ t.studio.name | escape }}">Studio</a>
+</nav>
 <header class="stop" data-stop="name"><div class="view">
-  <h1>Pranav Garg</h1>
-  <div class="words bio"><p>{{ t.bio }}</p><p class="aside"><span class="mouse">Scroll to fly. The mouse is the wind.</span><span class="thumb">Scroll to fly. Your finger is the wind.</span></p></div>
+  <h1>{{ t.name }}</h1>
+  <div class="words bio"><p>{{ t.bio }}</p><p class="aside">Scroll to fly.</p></div>
 </div></header>
 <main id="more">
   <section class="stop" data-stop="job" aria-labelledby="h-j"><div class="view">
@@ -74,7 +79,7 @@ look: {"name": "cumulus", "first_ink": "#fff", "title": "Above the clouds", "say
   <section aria-labelledby="h-s">
     <div class="stop" data-stop="studio"><div class="view">
       <div class="words about"><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      <p class="aside">{{ t.studio.cast.robot }} throws where you point and press.</p></div>
+      <p class="aside">{{ t.studio.cast.robot }} throws where you tap.</p></div>
     </div></div>
     {% if game %}<div class="stop" data-stop="apps"><div class="view">
       <div class="words shown">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>

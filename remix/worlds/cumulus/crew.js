@@ -53,6 +53,14 @@ this.news.push(who==='robot'?'hello':'bark');
 }
 
 
+pose(who){
+if(!who)this.t=KNEADS+SWINGS+FLIES;
+else if(who==='robot')this.waves=1.2;
+else this.dog.hop=0.25;
+this.step(0.001);
+}
+
+
 who(x,y){
 if(Math.abs(x-this.dog.x)<0.6&&y>-0.1&&y<1.2+this.dog.y)return'dog';
 return Math.abs(x-this.home)<0.75&&y>0&&y<2.4?'robot':null;

@@ -34,7 +34,7 @@ this.still=still;
 
 
 layout(stand,low){
-const C=stand.at(1,false);
+const C=stand.at(1);
 const L=paths(C.r,C.hover);
 const{asp,tall}=stand;
 const put=(sx,sy,r=14)=>place(C,L,sx,sy,r);
@@ -74,8 +74,8 @@ botch:put(spots.botch[0],spots.botch[1],15),
 fetch:put(spots.fetch[0],spots.fetch[1],13),
 swing:tall?-1.2:-1,
 };
-const first=stand.at(0,false);
-const end=stand.at(6,false);
+const first=stand.at(0);
+const end=stand.at(6);
 const beyond=paths(end.r,end.hover);
 this.first=first;
 const[a,b]=tall

@@ -329,7 +329,11 @@ for(const l of all){
 l.forEach((p,i)=>c[i?'lineTo':'moveTo'](...s.red.px(...p)));
 c.closePath();
 }
-c.filter=`blur(${(0.004*s.red.k).toFixed(1)}px)`;
+if('filter'in c)c.filter=`blur(${(0.004*s.red.k).toFixed(1)}px)`;
+else{
+c.shadowColor=c.fillStyle;
+c.shadowBlur=0.004*s.red.k;
+}
 c.globalAlpha=0.95;
 c.fill('evenodd');
 c.restore();

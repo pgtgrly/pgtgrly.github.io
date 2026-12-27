@@ -1,23 +1,19 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{clamp}from'/remix/parts/kit/shape.js';
-import{T11,mulq}from'./pieces.js';
+import{mulq}from'./pieces.js';
 import{lit,print}from'./dots.js';
-import{LAST,NAME,ROCKET,STAGE,STUDIO,WRITER,now,state,still,time}from'./now.js';
-import{P,Q,box,current,turnTo}from'./set.js';
+import{NAME,ROCKET,STAGE,STUDIO,WRITER,now,state,still,time}from'./now.js';
+import{P,Q,current,turnTo}from'./set.js';
 import{face}from'./botch.js';
-import{sound}from'./sounds.js';
 import{typed}from'./typing.js';
 
 const ALL=576,
 flip=new Float32Array(ALL),
 want=new Uint8Array(ALL),
-touched=new Float32Array(ALL),
-drawn=Uint8Array.from({length:ALL},(_,j)=>
-print(['DRAW','HERE'])(j%36,Math.floor(j/36))?1:0,
-);
+touched=new Float32Array(ALL);
+const ending=print(['THE','END']);
 let asked=-1,
-blank=false,
 talk=-1;
 export const soon=()=>(asked=-1);
 export const talking=(i)=>{
@@ -74,10 +70,9 @@ if(n<text.length)return!(v>=0&&v<7&&at%6<5&&lit(text[n],at%6,v));
 const e=at-text.length*6;
 return!(e>3&&e<31&&(((e-Math.abs(v-3))%9)+9)%9<3&&v>=0&&v<7);
 };
-const drawing=(x,y)=>drawn[y*36+x];
 const picture=(i)=>
 now.alt
-?drawing
+?ending
 :i===NAME
 ?band
 :i===ROCKET
@@ -88,7 +83,7 @@ now.alt
 ?print([typed.at(-2)||'',typed.at(-1)||''])
 :i===STUDIO
 ?face
-:drawing;
+:ending;
 
 
 export function tiles(dt){
@@ -134,31 +129,4 @@ Q.set(mulq(q,[Math.sin(h),0,0,Math.cos(h)]),k);
 }
 
 
-export const tileAt=(b)=>{
-if(b<0||box.T[b]!==T11||box.mine[b])return-1;
-const M=current().mos;
-return M?M.id.indexOf(b):-1;
-};
-export const isDark=(j)=>want[j];
 export const brush=(j)=>(touched[j]=0.5);
-export const onBoard=()=>Math.round(now.u)===LAST||!!now.alt;
-export const drawnAt=(j)=>drawn[j];
-
-export function dab(j,on){
-if(onBoard()){
-if(!blank){
-blank=true;
-drawn.fill(0);
-on=1;
-}
-if(drawn[j]!==on){
-drawn[j]=on;
-soon();
-sound.click(0.35);
-}
-}else if(touched[j]<=0){
-touched[j]=1.4;
-sound.click(0.35);
-}
-return on;
-}

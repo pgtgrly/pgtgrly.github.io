@@ -11,7 +11,6 @@ import{Mind}from'./mind.js';
 import{Edge}from'./edge.js';
 import{WAYS,WIDE}from'./ways.js';
 
-const REWIND=4600;
 const noise=(what)=>document.dispatchEvent(new CustomEvent('noise',{detail:what}));
 
 await loaded;
@@ -22,7 +21,7 @@ leaf:new Leaf(apps.app,tiles),
 mind:new Mind(),
 edge:new Edge(),
 },
-world=stage({places,ways:WAYS,wide:WIDE});
+world=await stage({places,ways:WAYS,wide:WIDE});
 
 
 apps.on(({app,was})=>world.act(()=>places.leaf.show(app,was)));
@@ -31,7 +30,7 @@ document.querySelector('[data-bang]').addEventListener('click',()=>world.act(()=
 
 const heed=(list,what)=>
 document.querySelectorAll(list).forEach((li,i)=>{
-for(const kind of['pointerenter','focusin'])li.addEventListener(kind,()=>world.act(()=>what(i)));
+li.addEventListener('click',()=>world.act(()=>what(i)));
 });
 heed('.posts-here li',(i)=>places.mind.call(i));
 heed('.talks li',(i)=>{
@@ -44,22 +43,11 @@ const still=matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelector('[data-throw]').addEventListener('click',()=>{
 world.act(()=>places.edge.throw());
 if(still.matches)return scrollTo({top:0,behavior:'instant'});
-let on=true;
-const stop=()=>(on=false),
-kinds=['wheel','touchstart','keydown'];
-kinds.forEach((k)=>addEventListener(k,stop,{once:true,passive:true}));
+
+const from=scrollY;
 setTimeout(()=>{
-const high=scrollY,
-began=performance.now();
-const back=(t)=>{
-const k=Math.min(1,(t-began)/REWIND),
-soft=k<0.5?4*k**3:1-(2-2*k)**3/2;
-if(!on)return;
-scrollTo({top:high*(1-soft),behavior:'instant'});
-if(k<1)return requestAnimationFrame(back);
-kinds.forEach((x)=>removeEventListener(x,stop));
+if(Math.abs(scrollY-from)>1)return;
 places.sun.again();
-};
-requestAnimationFrame(back);
-},1100);
+scrollTo({top:0,behavior:'smooth'});
+},1000);
 });

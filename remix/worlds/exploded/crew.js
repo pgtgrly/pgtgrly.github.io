@@ -59,7 +59,7 @@ seat=bomb.mesh,
 disc=w.turntable.pivot,
 alarm=burning<0?0:clamp(0.25+burning/3),
 far=w.out*spread(P)*0.75,
-look=[clamp(w.mouse[0]*1.2-0.25,-1,1),clamp(-w.mouse[1],-1,1)],
+look=[-0.25+0.35*Math.sin(w.t),0.1*Math.cos(w.t)],
 close=1-P.n;
 
 const out=Math.max(P.n,ease(0.35,0.9,P.b)),

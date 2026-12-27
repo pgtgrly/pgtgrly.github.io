@@ -5,6 +5,7 @@
 
 
 
+import{linked,prepared}from'/remix/parts/linking.js';
 import{VERTEX,ADD,BLUR,COPY,FINAL,UNROLL}from'./shaders.js';
 
 const ANGLES=1536,
@@ -12,7 +13,7 @@ STEPS=256;
 const FEW=3;
 export const GLOW=4;
 
-export function lamp(canvas){
+export async function lamp(canvas){
 const gl=canvas.getContext('webgl2',{
 alpha:false,
 antialias:false,
@@ -38,15 +39,19 @@ const s=gl.createShader(kind);
 gl.shaderSource(s,text);
 gl.compileShader(s);
 gl.attachShader(p,s);
+gl.deleteShader(s);
 }
 gl.bindAttribLocation(p,0,'at');
 gl.linkProgram(p);
-if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'no program');
 const where={};
+linked(gl,p,()=>{
+if(!gl.getProgramParameter(p,gl.LINK_STATUS))
+throw new Error(gl.getProgramInfoLog(p)||'no program');
 for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i--;){
 const{name,size,type}=gl.getActiveUniform(p,i);
 where[name.replace('[0]','')]={at:gl.getUniformLocation(p,name),size,type};
 }
+});
 return{p,where};
 }
 const how={
@@ -71,6 +76,8 @@ gl.uniform1i(u.at,unit++);
 const P=Object.fromEntries(
 Object.entries({COPY,UNROLL,ADD,BLUR,FINAL}).map(([k,source])=>[k,program(source)]),
 );
+
+await prepared(gl);
 
 
 function sheet(round=false){

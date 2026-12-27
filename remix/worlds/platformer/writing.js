@@ -36,6 +36,8 @@ b.d=new Drawing({seed:40+boxes.indexOf(b),max:b.el.querySelector('.apps')?9000:0
 b.d.boil=0;
 }
 const d=b.d.clear();
+
+if(b.zone.i>=2)d.t0=1e6;
 d.z=b.z;
 const base=b.el.getBoundingClientRect(),
 R=document.createRange(),

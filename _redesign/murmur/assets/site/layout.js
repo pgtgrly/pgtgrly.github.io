@@ -18,7 +18,7 @@ export function layout(w, h, dpr, name, band) {
   const sizes = rows.map((text) => measure(text));
   const widest = Math.max(0.6, ...sizes.map((m) => m.width));
   const up = Math.max(0.6, sizes[0]?.up ?? 0);
-  const top = band ? h * 0.24 : wide ? Math.max(h * 0.115, 56) : h * 0.125;
+  const top = band ? h * 0.24 : Math.max(h * (wide ? 0.115 : 0.125), w <= 608 ? 108 : 64);
   const room = band ? 0.86 : 0.62; // how much of the sky the letters have, from top to foot
   const size = Math.min(
     (wide ? w * 0.76 : w - 30) / (widest + (band ? 0.9 : 0)),
@@ -44,7 +44,7 @@ export function layout(w, h, dpr, name, band) {
   view.deck = view.step ? h - view.step - under : h * 0.885;
   view.water = view.deck + (view.step ? view.step + 14 : Math.min(48, h * 0.06));
   view.jetty = band ? view.duo * 3.2 : wide ? Math.max(w * 0.5, view.duo * 5) : w * 0.94;
-  const tall = h < 560 ? 0.16 : 0.55; // in a low window the words stand where the high reeds would be
+  const tall = h < 560 ? 0.12 : 0.33; // in a low window the words stand where the high reeds would be
   view.reeds = (t) =>
     Math.max(
       0.085,

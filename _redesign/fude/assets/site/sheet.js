@@ -130,19 +130,23 @@ export function makeSheet(g) {
   const lines = texture(TILE, TILE, gl.RGBA8, { wrap: gl.REPEAT });
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, fibres());
   const tile = target(TILE, TILE, { format: gl.RGBA8, levels: 11 });
-  into(tile);
-  use(program('paper', PAPER), { lines });
-  cover();
-  gl.bindTexture(gl.TEXTURE_2D, tile.t);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-  tile.settle();
+  const paper = program('paper', PAPER);
   const brush = texture(HAIRS[0], HAIRS[1], gl.R8, { wrap: gl.REPEAT, levels: 6 });
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, HAIRS[0], HAIRS[1], gl.RED, gl.UNSIGNED_BYTE, hairs());
   gl.generateMipmap(gl.TEXTURE_2D);
   const lay = program('lay', LAY);
   return {
+    // Draw the paper only after the other programs have linked.
+    prime() {
+      into(tile);
+      use(paper, { lines });
+      cover();
+      gl.bindTexture(gl.TEXTURE_2D, tile.t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      tile.settle();
+    },
     paper: tile.t,
     brush,
     // washes and lines onto the paper, and the paper onto the screen

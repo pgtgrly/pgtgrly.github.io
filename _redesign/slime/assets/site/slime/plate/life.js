@@ -96,7 +96,6 @@ const oats = () => {
 };
 export const live = (dt, fast) => {
   const { net, top, H } = plate;
-  plate.cuts = plate.cuts.filter((c) => net.t < c.end);
   plate.salt = plate.salt.filter((s) => net.t < s.end);
   // salt melts, an oat is let go, a bomb is gone: there is new ground
   const now = solid();

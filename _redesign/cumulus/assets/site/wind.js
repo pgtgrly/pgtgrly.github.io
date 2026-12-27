@@ -1,9 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The pointer is wind: where it goes, the air in the window is pushed along, thinned, and slowly comes back.
+// A gust follows the flight. A tap blows a hole that slowly closes again.
 const WIDE = 48;
 const TALL = 28;
-const REACH = 0.2; // of the window's height: how far round the pointer
-const PUSH = 0.75; // how much of the pointer's own speed the air takes on
+const REACH = 0.2; // of the window's height: how far the wind reaches
+const PUSH = 0.75; // how much of the speed of the gust the air takes on
 const CURL = 0.5; // and how much of it turns round at both sides
 const CLOSES = 1.05; // how fast it all comes back, a second
 const CALMS = 3.2;
@@ -19,8 +19,23 @@ export class Wind {
     this.at = null;
   }
 
-  /** at: [x, y] of the pointer, -1 to 1, or null. shape: how wide the window is for its height. */
-  step(dt, at, shape) {
+  puff(at, shape) {
+    this.strong = 1;
+    for (let j = 0, i = 0; j < TALL; j++) {
+      const dy = (((j + 0.5) / TALL) * 2 - 1 - at[1]) / REACH;
+      for (let k = 0; k < WIDE; k++, i++) {
+        const dx = ((((k + 0.5) / WIDE) * 2 - 1 - at[0]) * shape) / REACH;
+        const near = Math.exp(-dx * dx - dy * dy);
+        this.speed[2 * i] += 2 * dx * near;
+        this.speed[2 * i + 1] += 2 * dy * near;
+        this.data[4 * i + 2] = Math.max(this.data[4 * i + 2], near);
+      }
+    }
+  }
+
+  step(dt, progress, shape) {
+    const turn = Math.PI * progress;
+    const at = [0.62 * Math.sin(turn), -0.45 * Math.cos(turn * 2)];
     const was = this.at;
     this.at = at;
     let v = at && was ? [(at[0] - was[0]) / dt, (at[1] - was[1]) / dt] : [0, 0];

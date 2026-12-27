@@ -29,7 +29,7 @@ this.sun=0.26;
 this.more={};
 this.smoke={x:0,y:0,k:0};
 this.m={x:-999,y:-999,on:false};
-this.hold=null;
+this.poolUntil=0;
 this.scale=card.soft&&!calm?0.5:1;
 this.sound={play(){},mood(){},on:false};
 this.place=new Place();
@@ -61,9 +61,7 @@ return g?this.wordOf(this.says(g)).b:this.light.none.b;
 }
 
 boxOf({g}){
-const slab=this.glasses.all[0],
-along=slab?.name==='slab'&&g===this.place.spots[0];
-return[g.x+(along?slab.ox:0),g.y-this.sy+(along?slab.oy:0),g.w,g.h];
+return[g.x,g.y-this.sy,g.w,g.h];
 }
 
 
@@ -153,8 +151,9 @@ return 1/1.7;
 }
 
 #finger(dt){
-const{hold,m,place,smoke}=this,
-pressing=hold&&!hold.o;
+const{m,place,smoke}=this;
+const pressing=this.t<this.poolUntil;
+if(pressing)m.y=m.page-this.sy;
 this.gather=mix(this.gather,pressing?0.93:0,1-Math.exp(-dt*(pressing?3:4)));
 if(this.gather<0.004)this.gather=0;
 if(pressing&&this.gather>0.62){

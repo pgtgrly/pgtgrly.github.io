@@ -8,7 +8,8 @@ import{plan}from'./tune.js';
 import{World}from'./world.js';
 
 const TICK=0.05;
-const FOLLOW=7;
+const IDLE=160;
+const FOLLOW=12;
 const SLOW=26;
 const FAST=13;
 const FEWEST=0.5;
@@ -23,28 +24,30 @@ let last=0;
 let slow=0;
 let frames=0;
 let pin=pinned;
+let moved=-Infinity;
 
 const place=()=>{
 world.here=world.line.at(pin===null?y:world.line.scroll(pin));
 };
 function long(){
-run.style.height=`${(world.line.long+1)*100}vh`;
+run.style.height=`${(world.line.long+1)*world.h}px`;
 }
 
 function frame(now){
 requestAnimationFrame(frame);
 const ms=Math.min(200,now-last);
 last=now;
-if(document.hidden||!world)return;
+if(document.hidden||!world||!world.ready)return;
 const dt=Math.min(TICK,ms/1000);
-const want=scrollY/world.h;
-y=calm()?want:ease(y,want,dt,FOLLOW);
+const where=scrollY/world.h;
+const want=calm()||now-moved>=IDLE?world.line.rest(where):where;
+y=calm()||Math.abs(y-want)>1.5?want:ease(y,want,ms/1000,FOLLOW);
 if(Math.abs(y-want)<0.0004)y=want;
 place();
 band.mood(world.here.i+(world.here.t>0.5?1:0));
 band.along=clamp(world.here.u/(world.places.length-1));
 
-if(calm()&&want===world.shown&&world.foundry.settled&&frames++ >4)return;
+if(calm()&&want===world.shown&&world.foundry.settled&&frames>4)return;
 if(want!==world.shown)frames=0;
 world.shown=want;
 world.step(dt);
@@ -78,6 +81,7 @@ if(innerWidth===world.w&&innerHeight===world.h)return;
 const{u}=world.here;
 world.close();
 world.build();
+world.warm();
 long();
 y=world.line.scroll(u);
 if(pin===null)scrollTo({top:y*innerHeight,behavior:'instant'});
@@ -105,6 +109,7 @@ world=window.world=new World(canvas,{
 still:calm()||still,
 onSound:(name,more)=>band.play(name,more),
 });
+const prepared=world.warm();
 long();
 button=new Aside($('.sound'),world);
 y=scrollY/world.h;
@@ -127,6 +132,7 @@ for(let i=0;i<3;i++){
 await world.foundry.rest();
 world.step(TICK);
 }
+await prepared;
 world.draw();
 button.look();
 return world.look.tris;
@@ -137,6 +143,7 @@ root.classList.add('lit');
 document.title+=' ready';
 new Hands($('.view'),()=>world);
 addEventListener('resize',resized);
+addEventListener('scroll',()=>(moved=performance.now()),{passive:true});
 document.addEventListener('focusin',follow);
 document.addEventListener('visibilitychange',()=>(last=performance.now()));
 if(pinned===null)requestAnimationFrame(frame);

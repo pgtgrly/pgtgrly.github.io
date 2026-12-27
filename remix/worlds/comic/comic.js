@@ -48,10 +48,19 @@ book.closed=true;
 lost();
 });
 
+const pinned=asked.has('u');
+const first=book.views.find((v)=>v.el.getBoundingClientRect().bottom>0)||book.views[0];
+await Promise.all([press.prepare(),book.prepare(first),document.fonts.ready]);
+if(book.closed)return;
 root.classList.add('inked');
 book.size();
-const pinned=asked.has('u');
-if(pinned||story.still)await go(Number(asked.get('u')||0),Number(asked.get('warm')||26));
+if(pinned||story.still){
+await go(Number(asked.get('u')||0),Number(asked.get('warm')||26));
+}else{
+
+book.settle(first,1,false);
+book.shoot();
+}
 const measure=()=>{
 if(
 root.clientWidth===book.wide&&

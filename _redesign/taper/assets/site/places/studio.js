@@ -116,7 +116,7 @@ export class Studio extends Place {
     this.crew();
     this.flash = this.flame({ size: 0, seed: 0.4 });
     this.flash.tool = true;
-    $('[data-bomb]')?.addEventListener('click', () => this.explode());
+    $('[data-bomb]')?.addEventListener('click', () => this.explode(), { signal: this.world.events.signal });
   }
   // the letters of the featured game, as candles on a shelf
   row() {
@@ -246,6 +246,7 @@ export class Studio extends Place {
   }
   /* ---- what can happen ---- */
   explode() {
+    this.world.shown = null;
     if (this.fuse !== null || (this.since !== null && this.since < AGAIN + CAST)) return;
     if (calm()) {
       Object.assign(this, { times: this.times + 1, grown: 1, since: 99 });

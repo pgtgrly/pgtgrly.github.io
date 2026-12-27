@@ -18,7 +18,6 @@ export class Grains{
 #winds=[];
 #moves=0;
 #ticks=555;
-tilt=0;
 heal=new Float32Array(8).fill(0.35);
 tiles=new Float32Array(TILES*4);
 picture={rect:[0,0,0,0],line:1e6};
@@ -94,7 +93,7 @@ const{gpu}=this;
 const w=this.#winds;
 gpu.use('move',undefined,{
 uReg:region,
-uG:[Math.sin(this.tilt),Math.cos(this.tilt)],
+uG:[0,1],
 uNw:w.length,
 uNt:TILES,
 uTile:this.tiles,

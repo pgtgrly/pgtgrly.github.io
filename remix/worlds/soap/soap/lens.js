@@ -65,6 +65,7 @@ uW:v(new T.Vector3()),
 uEye:v(new T.Vector3()),
 uHush:v(new T.Vector4(0,0,0,0)),
 uHushW:v(0.3),
+uSign:v(0),
 uNav:v(new T.Vector3(0,0.9,0.95)),
 uLoose:v(1),
 uSeed:v(0),
@@ -87,7 +88,11 @@ s,
 );
 
 this.mC=flat(
-`uniform sampler2D tA,tB,tD,tG;uniform vec4 uHush;uniform float uHushW,uLoose;uniform vec3 uNav;${DEPTH}${COC}void main(){vec4 d=vec4(0.);{vec2 o=.9/vec2(textureSize(tD,0));d=.25*(texture2D(tD,v+o)+texture2D(tD,v-o)+texture2D(tD,v+vec2(o.x,-o.y))+texture2D(tD,v-vec2(o.x,-o.y)));}vec4 b=texture2D(tB,v),g=texture2D(tG,v);vec3 c=mix(texture2D(tA,v).rgb,d.rgb,d.a);c=c*g.a+g.rgb;vec2 q=max(abs(v-uHush.xy)-uHush.zw,0.)/vec2(.055,.075);float h=uHush.z>0.?uHushW*exp(-dot(q,q)):0.;{float k=uNav.x*smoothstep(uNav.y,uNav.z,v.y);h=max(h,k);b.rgb*=1.-.7*k;}{float k=.92*smoothstep(.13,.05,v.y),l=max(uLoose*h,k);b.rgb*=mix(1.,.5/(1.+dot(b.rgb,vec3(.3,.55,.15))/.09),l);b.a*=1.-.5*l;h=max(h,k);}c*=1.-h*.18;c*=mix(1.,1./(1.+dot(c,vec3(.3,.55,.15))/.105),h);c=c*(1.-b.a)+b.rgb;gl_FragColor=vec4(min(c,vec3(30.)),1.);}`,
+`uniform sampler2D tA,tB,tD,tG;uniform vec4 uHush;uniform float uHushW,uLoose,uSign;uniform vec3 uNav;${DEPTH}${COC}void main(){vec4 d=vec4(0.);{vec2 o=.9/vec2(textureSize(tD,0));d=.25*(texture2D(tD,v+o)+texture2D(tD,v-o)+texture2D(tD,v+vec2(o.x,-o.y))+texture2D(tD,v-vec2(o.x,-o.y)));}vec4 b=texture2D(tB,v),g=texture2D(tG,v);vec3 c=mix(texture2D(tA,v).rgb,d.rgb,d.a);c=c*g.a+g.rgb;
+ // Shade the sunlit windows behind the wire, leaving the films and reflections in front intact.
+ float shade=uSign*smoothstep(.46,.24,abs(v.y-.56));
+ c*=mix(1.,.64/(1.+dot(c,vec3(.3,.55,.15))/.16),shade);
+ vec2 q=max(abs(v-uHush.xy)-uHush.zw,0.)/vec2(.055,.075);float h=uHush.z>0.?uHushW*exp(-dot(q,q)):0.;{float k=uNav.x*smoothstep(uNav.y,uNav.z,v.y);h=max(h,k);b.rgb*=1.-.7*k;}{float k=.92*smoothstep(.13,.05,v.y),l=max(uLoose*h,k);b.rgb*=mix(1.,.5/(1.+dot(b.rgb,vec3(.3,.55,.15))/.09),l);b.a*=1.-.5*l;h=max(h,k);}c*=1.-h*.18;c*=mix(1.,1./(1.+dot(c,vec3(.3,.55,.15))/.105),h);c=c*(1.-b.a)+b.rgb;gl_FragColor=vec4(min(c,vec3(30.)),1.);}`,
 s,
 );
 this.mE=flat(

@@ -73,62 +73,58 @@ aperture:mix(a.aperture,b.aperture,k),
 }
 }
 
-const EDGE=0.3;
 
 
+const FLIGHT=0.58;
+const NIGHT=0.82;
 export class Stops{
 constructor(parts){
 this.parts=parts;
-this.marks=parts.map(()=>[0,0]);
 }
 measure(){
-const y=scrollY;
-const h=innerHeight;
-const last=this.parts.length-1;
+const y=scrollY,
+h=innerHeight;
 this.end=document.documentElement.scrollHeight-h;
-
 this.slides=this.parts.map((el)=>{
 const copy=el.querySelector('.copy');
-return[el.getBoundingClientRect().top+y,copy?Math.max(0,copy.offsetHeight-h):0];
+return[el.getBoundingClientRect().top+y,Math.max(0,copy.offsetHeight-h)];
 });
-this.marks=this.parts.map((el,i)=>{
-const b=el.getBoundingClientRect();
-if(i===last)return[this.end,this.end+1];
-const from=b.top+y+(i?EDGE*h:0);
-return[from,Math.max(from,b.bottom+y-h-EDGE*h)];
+this.marks=this.slides.map(([top,long],i)=>{
+const next=this.slides[i+1];
+return[top,Math.max(top+long,next?next[0]-FLIGHT*h:this.end-NIGHT*h)];
 });
+
+this.marks.push([this.end,this.end]);
 }
 slide(u,y){
 const i=clamp(Math.round(u),0,this.slides.length-1);
 const[top,long]=this.slides[i];
-return clamp(y-top,0,long)*smooth(0.42,0.165,Math.abs(u-i));
+const by=clamp(y-top,0,long);
+this.parts[i].style.setProperty('--rise',-by+'px');
+return by*smooth(0.4,0.15,Math.abs(u-i));
 }
-
 at(y){
 const m=this.marks;
-for(let i=0;i<m.length;i++){
-if(y>m[i][1]&&i<m.length-1)continue;
-if(y>=m[i][0])return{u:i,along:clamp((y-m[i][0])/Math.max(1,m[i][1]-m[i][0]))};
-return{u:i-1+clamp((y-m[i-1][1])/Math.max(1,m[i][0]-m[i-1][1])),along:1};
+for(let i=0;i<m.length-1;i++){
+const[from,to]=m[i];
+if(y<=to)return{u:i,along:clamp((y-from)/Math.max(1,to-from))};
+if(y<m[i+1][0])return{u:i+smooth(to,m[i+1][0],y),along:1};
 }
-return{u:0,along:0};
+return{u:m.length-1,along:1};
 }
 y(u){
 const i=clamp(Math.floor(u),0,this.marks.length-1);
-const k=u-i;
-const m=this.marks;
-return k>0&&m[i+1]?mix(m[i][1],m[i+1][0],k):mix(...m[i],i?0.3:0);
+const k=u-i,
+m=this.marks;
+return k>0&&m[i+1]?mix(m[i][1],m[i+1][0],k):m[i][0];
 }
 
 showing(el){
 const i=this.parts.findIndex((p)=>p.contains(el));
 if(i<0)return null;
-const copy=this.parts[i].querySelector('.copy');
-if(!copy)return this.marks[i][0];
-const box=copy.getBoundingClientRect();
+const[top,long]=this.slides[i];
 const own=el.getBoundingClientRect();
-const over=Math.max(0,box.height-innerHeight);
-const by=clamp(own.top+own.height/2-box.top-innerHeight/2,0,over);
-return mix(...this.marks[i],over?by/over:i?0.3:0);
+const box=this.parts[i].querySelector('.copy').getBoundingClientRect();
+return top+clamp(own.top+own.height/2-box.top-innerHeight/2,0,long);
 }
 }

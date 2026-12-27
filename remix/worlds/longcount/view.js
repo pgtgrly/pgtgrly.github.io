@@ -64,7 +64,7 @@ p:[[3.3,1.7,7.6],[4.5,2.15,2],36,0,0.19],
 },
 {
 d:[[-1.5,1.65,6.5],[XM,1.12,0.9],34,0.4,0],
-p:[[-1.4,1.6,7.4],[XM,0.92,0.9],42,0,0.26],
+p:[[-1.4,1.6,7.4],[XM,0.92,0.9],42,0,0.34],
 },
 {
 d:[[3.9,2.0,6.0],[1.15,2.35,0.6],40,-0.34,0],
@@ -79,8 +79,7 @@ const P0=V(),
 P1=V(),
 L0=V(),
 L1=V();
-export let lean=[0,0];
-export const hand={x:0.5,y:0.5,on:false};
+
 export function aim(){
 const i=Math.min(LAST,Math.floor(state.u)),
 j=Math.min(LAST,i+1),
@@ -101,8 +100,9 @@ if(!tall&&wide<1.6)
 fov=(2*Math.atan((Math.tan((fov*Math.PI)/360)*1.6)/wide)*180)/Math.PI;
 if(tall&&wide<0.46)
 fov=(2*Math.atan((Math.tan((fov*Math.PI)/360)*0.46)/wide)*180)/Math.PI;
-P0.x+=lean[0]*0.35+(state.live?Math.sin(state.time*0.13)*0.05:0);
-P0.y+=lean[1]*0.16;
+const compact=tall?(1-smooth(620,760,state.H))*clamp(1-Math.abs(state.u-3),0,1):0;
+fov+=compact*9;
+P0.x+=state.live?Math.sin(state.time*0.13)*0.05:0;
 const jolt=state.live?state.shake+Math.min(0.006,Math.abs(state.speed)*0.00001):0;
 P0.x+=Math.sin(state.time*61)*jolt;
 P0.y+=Math.sin(state.time*53+1)*jolt;
@@ -123,7 +123,7 @@ cam.setViewOffset(
 state.W,
 state.H,
 -m(a[3],b[3])*state.W*0.5,
-m(a[4],b[4])*state.H,
+(m(a[4],b[4])+compact*0.048)*state.H,
 state.W,
 state.H,
 );
@@ -169,13 +169,32 @@ view.uRefl.value=state.mirror.texture;
 view.uRes.value.set(look.W,look.H);
 }
 
+
+
+const travel=[];
+function signs(){
+const room=innerHeight-92;
+for(const[i,leaf]of leaves.entries()){
+const extra=Math.max(0,leaf.offsetHeight-room);
+if(travel[i]===extra)continue;
+travel[i]=extra;
+acts[i].style.setProperty('--travel',extra+'px');
+leaf.classList.toggle('long',extra>0);
+}
+state.tops=acts.map((a)=>a.offsetTop);
+state.tops[LAST]=Math.min(state.tops[LAST],root.scrollHeight-innerHeight-travel[LAST]);
+}
+const resize=new ResizeObserver(signs);
+for(const l of leaves)resize.observe(l);
+
 export const where=()=>{
 if(pin!=null)return state.pinned;
 const y=scrollY;
 let i=0;
 while(i<LAST&&y>=state.tops[i+1]-1)i++;
 if(i>=LAST)return LAST;
-return i+smooth(0.3,1,(y-state.tops[i])/(state.tops[i+1]-state.tops[i]));
+const from=state.tops[i]+travel[i];
+return i+smooth(0.22,0.82,(y-from)/(state.tops[i+1]-from));
 };
 state.pinned=pin||0;
 export function fit(){
@@ -195,15 +214,31 @@ state.mirror=new T.WebGLRenderTarget(Math.ceil(look.W*0.45),Math.ceil(look.H*0.4
 type:T.HalfFloatType,
 });
 motes.material.uniforms.uPx.value=fly.material.uniforms.uPx.value=look.H;
-state.tops=acts.map((a)=>a.offsetTop);
-state.tops[LAST]=Math.min(state.tops[LAST],root.scrollHeight-innerHeight);
+signs();
 }
 export function words(at){
 const i=Math.round(at),
 d=Math.abs(at-i);
 leaves.forEach((l,k)=>{
-const o=k===i?1-smooth(0.2,0.34,d):0;
+const o=k===i?1-smooth(0.45,0.485,d):0;
+if(k===i&&travel[k]){
+const rise=clamp(scrollY-state.tops[k],0,travel[k]);
+l.style.setProperty('--rise',-rise+'px');
+}
 l.classList.toggle('on',o>0.02);
 l.style.opacity=o.toFixed(3);
 });
 }
+
+document.addEventListener('focusin',(e)=>{
+const leaf=e.target.closest('.leaf');
+const i=leaves.indexOf(leaf);
+if(i<0||pin!=null||!e.target.matches(':focus-visible'))return;
+const link=e.target.getBoundingClientRect();
+const y=(link.top+link.bottom)/2-leaf.getBoundingClientRect().top;
+const offset=clamp(y-(innerHeight-92)/2,0,travel[i]);
+if(i!==Math.round(where())||link.top<8||link.bottom>innerHeight-72){
+scrollTo({top:state.tops[i]+offset,behavior:'instant'});
+words(where());
+}
+});

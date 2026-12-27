@@ -3,7 +3,6 @@
 import{V}from'./make.js';
 
 export function touch(town){
-const{homes,still}=town;
 const any=Math.random;
 const A=V();
 const B=V();
@@ -105,112 +104,8 @@ town.dropCow(g.x,g.z);
 return true;
 }
 });
-addEventListener(
-'pointermove',
-(e)=>{
-if(e.pointerType!=='mouse'||!town.pigeons||still)return;
-const g=town.ground(town.ray(e.clientX,e.clientY),6.8);
-if(g)town.pigeons.scare(g.x,7,g.z,4.5);
-},
-{passive:true},
-);
-
-
-const q=(s)=>document.querySelectorAll(s),
-press=(n,on)=>q(`[data-do="${n}"]`).forEach((b)=>b.setAttribute('aria-pressed',on));
-town.said=()=>press('rain',town.raining);
-let off=false;
-const all=()=>{
-off=!off;
-press('roofs',off);
-const e=town.eye,
-L1=homes
-.filter((h)=>h.id)
-.sort(
-(a,b)=>
-Math.hypot(a.x-e.x,a.z-e.z)-
-(a.letter?40:0)-
-(Math.hypot(b.x-e.x,b.z-e.z)-(b.letter?40:0)),
-);
-if(off){
-L1.filter((h)=>town.sees(h.x,h.z,h.letter?16:8))
-.slice(0,town.small?16:30)
-.forEach((h,i)=>town.lift(h,true,i*0.07));
-town.heard('lid');
-}else{
-let i=0;
-for(const[id,on]of town.lidsOpen)
-if(on)
-town.lift(
-homes.find((h)=>h.id===id),
-false,
-i++ *0.04,
-);
-}
-};
-const DO={
-in:()=>town.zoom(1.45),
-out:()=>town.zoom(1/1.45),
-rain:()=>{
-town.asked=true;
-town.raining=!town.raining;
-if(still)town.wet=town.raining?0.85:0;
-town.said();
-},
-roofs:all,
-bomb:()=>town.bomb(),
-};
-for(const b of q('[data-do]'))
-b.addEventListener('click',()=>{
-DO[b.dataset.do]?.();
-if(still){
+document.querySelector('[data-do="bomb"]')?.addEventListener('click',()=>{
+town.bomb();
 town.wake();
-if(b.dataset.do==='roofs')town.run(80);
-}
-});
-const hour=document.querySelector('[data-hour]');
-if(hour){
-hour.value=town.hour.toFixed(1);
-const clock=()=>{
-const h=Math.floor(town.hour)%24,
-m=Math.floor((town.hour%1)*60);
-hour.setAttribute(
-'aria-valuetext',
-`${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'in the morning':h<17?'in the afternoon':'in the evening'}`,
-);
-};
-clock();
-let aim=null;
-hour.addEventListener('input',()=>{
-aim=+hour.value;
-if(still){
-town.hour=aim;
-town.wake();
-}
-clock();
-});
-town.every((dt)=>{
-if(aim!=null&&!still){
-town.hour+=(aim-town.hour)*Math.min(1,dt*5);
-if(Math.abs(aim-town.hour)<0.01){
-town.hour=aim;
-aim=null;
-}
-}
-});
-}
-addEventListener('keydown',(e)=>{
-if(e.target.closest?.('input, textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
-if(e.key==='+'||e.key==='=')DO.in();
-else if(e.key==='-')DO.out();
-else if(e.shiftKey&&/^Arrow/.test(e.key)){
-const k=90/town.S,
-a=(town.yaw*Math.PI)/180,
-r={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1.4],ArrowDown:[0,1.4]}[e.key];
-town.pan.x+=(Math.cos(a)*r[0]+Math.sin(a)*r[1])*k;
-town.pan.z+=(-Math.sin(a)*r[0]+Math.cos(a)*r[1])*k;
-e.preventDefault();
-town.wake();
-}
 });
 }

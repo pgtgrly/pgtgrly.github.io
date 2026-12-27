@@ -40,7 +40,6 @@ export function grid(W, H, g, seed) {
     D: tube(), // how wide
     Q: tube(), // how much runs through, and which way
     L: tube(), // how long
-    sore: tube(), // cut, and not to heal before then
     strong: tube(), // always wanted at least this wide
     tie: new Uint8Array(N * 4), // one of the few that hold the body together
     pin: new Uint8Array(N),

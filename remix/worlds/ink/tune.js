@@ -70,22 +70,13 @@ band.drip(when,{hz:420+300*band.dice(),gain:0.16*n.loud,len:0.2}),
 
 on:{
 '[data-do="bomb"]':'burst',
-'[data-do="fresh"]':'wash',
-'[data-do="keep"]':'sheet',
 '[data-do="now"]':'stamp',
-'[data-ink]':'dip',
 scene:'drop',
-stroke:'brush',
 stop:'wash',
 app:'sheet',
 },
 effects:{
 drop:(band,when,o)=>band.drip(when,{hz:520+band.dice()*220,len:0.14,gain:0.34*o.gain}),
-dip:(band,when,o)=>{
-band.tap(when,{what:'stone',size:0.7,gain:0.2*o.gain});
-band.drip(when+0.08,{hz:420,gain:0.24*o.gain});
-},
-brush:(band,when,o)=>band.brush(when,{hz:1300,len:0.2,gain:0.2*o.gain}),
 wash:(band,when,o)=>{
 band.whoosh(when,{from:1800,to:500,len:1.1,gain:0.2*o.gain});
 [0.4,0.7,0.95].forEach((d)=>

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
-import{V,paint,at,ball,box,can,join,turn,pipe,painted,ring,sheet,Many}from'/remix/parts/kit/geo.js';
+import{paint,at,ball,box,can,join,turn,painted,sheet,Many}from'/remix/parts/kit/geo.js';
 import{bomb}from'/remix/parts/kit/studio.js';
 import{duo}from'/remix/parts/kit/mascot.js';
 import{rng}from'/remix/parts/kit/shape.js';
@@ -177,36 +177,6 @@ g.add(shell.mesh);
 g.add(new T.Mesh(join(caps),(this.solid||=painted())));
 g.position.set(x,FLOOR,z);
 g.rotation.y=a;
-this.g.add(g);
-return g;
-}
-
-loop(){
-const g=new T.Group(),
-wire=join([
-at(ring(0.13,0.016,28,8),0,0.02,0,Math.PI/2),
-pipe([V(0.13,0.02,0),V(0.5,0.22,0),V(1.7,0.95,0)],0.017,8,14),
-]);
-g.add(new T.Mesh(paint(wire,'#d9dadd',0.22,1),(this.solid||=painted())));
-g.add(
-new T.Mesh(
-join([
-paint(
-pipe(
-[V(1.55,0.86,0),V(2.2,1.26,0),V(5.6,3.36,0)],
-(t)=>(t<0.06?0.05:0.085),
-14,
-12,
-),
-'#d8432a',
-0.35,
-),
-paint(pipe([V(1.62,0.9,0),V(1.9,1.075,0)],0.1,14,4),'#c9ccd1',0.25,1),
-]),
-this.solid,
-),
-);
-g.visible=false;
 this.g.add(g);
 return g;
 }

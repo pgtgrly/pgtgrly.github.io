@@ -155,14 +155,7 @@ export function talks({ B, F, narrow, w, h, top, el, page, live, says }) {
   );
   flock.one.at = narrow ? 0.44 : 0.3;
   live({ x: 0, y: 0, late: 0.7, depth: 0.5, floor: 0.2, tall: 99, draw: (b, t) => flock.draw(b, t) });
-  const asked = { hover: false, tap: 0 };
-  const jobs = el.querySelector('.job');
-  jobs.onpointerenter = () => {
-    asked.hover = true;
-    says('pearl', { i: 2 });
-  };
-  jobs.onpointerleave = () => (asked.hover = false);
-
+  const asked = { tap: 0 };
   const pearls = [];
   const rows = [...el.querySelectorAll('[data-talk]')];
   const first = page(rows[0] ?? el).y - top;
@@ -223,9 +216,8 @@ export function talks({ B, F, narrow, w, h, top, el, page, live, says }) {
       if (!me.want) says('pearl', { i });
       me.want = 1;
     };
-    li.onpointerenter = on;
     li.onfocusin = on;
-    li.onpointerleave = li.onfocusout = () => (me.want = 0);
+    li.onfocusout = () => (me.want = 0);
     pearls.push(me);
   });
   // trees that lean out over the drop
@@ -260,7 +252,7 @@ export function talks({ B, F, narrow, w, h, top, el, page, live, says }) {
     tick(dt, t, wind) {
       // every now and then the flock pales, and the one bird is found
       asked.tap = Math.max(0, asked.tap - dt);
-      flock.want = asked.hover || asked.tap || t % 13 > 10 ? 1 : 0;
+      flock.want = asked.tap || t % 13 > 10 ? 1 : 0;
       flock.tick(dt, t, { ...wind, y: wind.y - top });
       pearls.forEach((me, i) => {
         me.touched = Math.max(0, me.touched - dt);
@@ -271,7 +263,6 @@ export function talks({ B, F, narrow, w, h, top, el, page, live, says }) {
         me.it.size = 0.32 * (narrow ? 0.95 : 1.1) * (1 + 0.28 * smooth(0, 1, me.open));
       });
     },
-    hot: (x, y) => pearls.some((me) => Math.hypot(me.it.x - x, me.it.y - y) < 0.75),
     press(x, y) {
       const me = pearls.find((p) => Math.hypot(p.it.x - x, p.it.y - y) < 0.75);
       if (!me && Math.abs(y - top - y0 - 0.6) < 1.5) {

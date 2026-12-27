@@ -5,7 +5,6 @@ import{$,PIN,START,WARM,acts,calm,canvas,root,words}from'./page.js';
 import{apps}from'/remix/parts/apps.js';
 import{Type}from'./letters/type.js';
 import{place}from'./place/place.js';
-import{V}from'./place/mould.js';
 import{crew}from'./crew/crew.js';
 import{eyes}from'./walk/eye.js';
 import{hill}from'./walk/hill.js';
@@ -27,24 +26,17 @@ w.tall=w.vw/w.vh<0.9;
 w.dpr=Math.min(devicePixelRatio||1,3);
 }
 
-function begin(){
+async function begin(){
 
 const w={
 t:0,
 at:[0,0,0],
-free:V(),
-yaw:0,
-pitch:0,
-spin:0,
-keys:{},
-home:false,
-mouse:[-9,-9],
 zoom:1,
 zoomedAt:-9,
 noise:(name)=>document.dispatchEvent(new CustomEvent('noise',{detail:name})),
 };
 let fine=1;
-let tops=[];
+const tops=(w.tops=[]);
 let ripple=null;
 room(w);
 w.type=new Type(canvas,{keep:PIN});
@@ -65,13 +57,9 @@ if(calm)w.hill.boom();
 };
 const holes=notes(w);
 
-
-for(const act of acts){
-const hold=document.createElement('div');
-hold.className='hold';
-hold.append(...act.childNodes);
-act.append(hold);
-}
+await w.type.prepare(w.place,w.eyes.cam);
+const reading=
+scrollY>0?acts.find((act)=>act.getBoundingClientRect().bottom>innerHeight*0.4):null;
 root.classList.add('lit');
 if(PIN||calm)root.classList.add('now');
 
@@ -82,39 +70,32 @@ w.type.size(w.vw,w.vh,w.dpr,w.vw/wide);
 const measure=()=>{
 room(w);
 w.fit();
-tops=acts.map((act)=>{
-const box=act.getBoundingClientRect();
-return[box.top+scrollY,box.height];
+measureWords();
+};
+const measureWords=()=>{
+const space=innerHeight-$('.top').offsetHeight-$('.knobs').offsetHeight-48;
+const heights=acts.map((act)=>act.querySelector('.note').offsetHeight);
+const extras=heights.map((h)=>Math.max(0,h-space));
+acts.forEach((act,i)=>{
+act.style.setProperty('--extra',extras[i]+'px');
+act.style.setProperty('--high',heights[i]+'px');
 });
+for(const[i,act]of acts.entries()){
+const box=act.getBoundingClientRect();
+tops[i]=[box.top+scrollY,box.height,extras[i]];
+}
 };
 const scrolled=()=>{
 for(const[i,[top,high]]of tops.entries()){
-const hold=Math.max(1,high-innerHeight);
+const hold=Math.max(1,high-0.68*innerHeight);
 if(scrollY<top+hold)return[i,clamp((scrollY-top)/hold),0];
-if(scrollY<top+high)return[i,1,clamp((scrollY-top-hold)/Math.min(innerHeight,high))];
+if(scrollY<top+high)return[i,1,clamp((scrollY-top-hold)/Math.max(1,high-hold))];
 }
 return[acts.length-1,1,0];
 };
 
-function step(dt,held=false){
+function step(dt){
 w.t+=dt;
-const{keys,free}=w;
-const ahead=(keys.w?1:0)-(keys.s?1:0);
-const aside=(keys.d?1:0)-(keys.a?1:0);
-w.yaw+=(((keys.left?1:0)-(keys.right?1:0))*1.5+w.spin)*dt;
-if(!held)w.spin*=Math.exp(-dt*4);
-if(ahead||aside){
-const[s,c,far]=[Math.sin(w.heading),Math.cos(w.heading),dt*9];
-free.x+=(-s*ahead+c*aside)*far;
-free.z+=(-c*ahead-s*aside)*far;
-}
-if(w.home){
-const k=Math.exp(-dt*3.2);
-free.multiplyScalar(k);
-w.yaw*=k;
-w.pitch*=k;
-w.home=free.length()+Math.abs(w.yaw)+Math.abs(w.pitch)>0.02;
-}
 w.weather.tick(dt);
 if(w.typeset.type(dt)&&Math.floor(w.t*7)!==Math.floor((w.t-dt)*7))w.noise('key');
 w.life.tick(dt);
@@ -136,8 +117,6 @@ scene.updateMatrixWorld(true);
 const age=ripple?w.t-ripple.t:9;
 if(ripple)U.uRip.value.set(ripple.x,ripple.z,age,age>6?0:1.4*Math.exp(-age*0.9));
 w.typeset.tick();
-type.U.uLamp.value=w.mouse[0]>-1?1:0;
-type.U.uMouse.value.set((w.mouse[0]*w.dpr)/type.cw,type.rows-(w.mouse[1]*w.dpr)/type.ch,0);
 type.U.uBang.value=w.hill.since;
 holes();
 w.says.draw();
@@ -158,11 +137,11 @@ w.crew.place();
 const[night,rain,fuse]=['[data-night]','[data-rain]','[data-fuse]'].map($);
 const label=()=>{
 const[n,r]=[w.weather.night>0.5,w.weather.rain>0.5];
-if(night.dataset.on!==`${n}`)night.textContent=n?'Make it day':'Make it night';
-if(rain.dataset.on!==`${r}`)rain.textContent=r?'Stop the rain':'Make it rain';
-night.dataset.on=n;
-rain.dataset.on=r;
+if(night.ariaPressed!==String(n))night.setAttribute('aria-pressed',String(n));
+if(rain.ariaPressed!==String(r))rain.setAttribute('aria-pressed',String(r));
 };
+const tune=$('[data-tune]');
+if(tune)$('.knobs').append(tune);
 night.hidden=rain.hidden=fuse.hidden=false;
 for(const[button,what]of[
 [night,'night'],
@@ -190,6 +169,23 @@ asked=requestAnimationFrame(()=>w.run(steps));
 }
 
 measure();
+if(reading)reading.scrollIntoView({block:'start',behavior:'instant'});
+const watch=new ResizeObserver(measureWords);
+for(const act of acts){
+watch.observe(act.querySelector('.note'));
+act.addEventListener('focusin',({target})=>{
+if(!target.matches(':focus-visible'))return;
+const[top,,extra]=tops[acts.indexOf(act)];
+const box=target.getBoundingClientRect();
+const shift=clamp(
+extra-parseFloat(act.style.getPropertyValue('--lift')||0)+box.top-innerHeight*0.4,
+0,
+extra,
+);
+if(act.classList.contains('off')||box.top<60||box.bottom>innerHeight-60)
+scrollTo({top:top+shift,behavior:'instant'});
+});
+}
 addEventListener('resize',()=>{
 if(!innerWidth||!innerHeight)return;
 measure();
@@ -207,9 +203,9 @@ w.at=scrolled();
 arrive();
 w.run(6);
 if(w.type.broken)throw new Error('the letters would not compile');
-const hands=touch(w,redraw);
+touch(w,redraw);
 if(calm)return stills(w,scrolled,arrive);
-live(w,{scrolled,step,draw,label,hands,coarser});
+live(w,{scrolled,step,draw,label,coarser});
 
 function coarser(){
 if(fine>=COARSEST)return;
@@ -225,7 +221,7 @@ window.photograph=(u,n=20)=>{
 const i=Math.min(acts.length-1,Math.floor(u));
 const f=u-i;
 const[top,high]=tops[i];
-const hold=Math.max(1,high-innerHeight);
+const hold=Math.max(1,high-0.68*innerHeight);
 w.at=f<0.5?[i,f*2,0]:[i,1,(f-0.5)*2];
 scrollTo({
 top:top+(f<0.5?hold*f*2:hold+(high-hold)*(f-0.5)*2),
@@ -250,8 +246,6 @@ cancelAnimationFrame(asked);
 asked=requestAnimationFrame(()=>{
 const[i,held,x]=scrolled();
 w.at=x>0.5?[i+1,0,0]:[i,x>0?1:held,0];
-w.free.set(0,0,0);
-w.yaw=w.pitch=0;
 arrive();
 w.run(3);
 });
@@ -261,12 +255,11 @@ w.run(3);
 document.title+=/[?&]still/.test(location.search)?' ready':'';
 }
 
-function live(w,{scrolled,step,draw,label,hands,coarser}){
+function live(w,{scrolled,step,draw,label,coarser}){
 let last=performance.now();
 let slow=0;
 let along=null;
 const number=([i,held,x])=>i*2+held+x;
-addEventListener('scroll',()=>(w.home=true),{passive:true});
 const frame=(now)=>{
 requestAnimationFrame(frame);
 const passed=Math.max(0,now-last)/1000;
@@ -282,17 +275,17 @@ along=along===null?to:along+(to-along)*(1-Math.exp(-passed*7));
 const i=Math.min(acts.length-1,Math.floor(along/2));
 const f=along-i*2;
 w.at=[i,Math.min(1,f),Math.max(0,f-1)];
-step(clamp(passed,0.001,0.1),hands.held);
+step(clamp(passed,0.001,0.1));
 draw();
 label();
 };
 requestAnimationFrame(frame);
 }
 
-function start(){
+async function start(){
 if(!innerWidth||!innerHeight)return addEventListener('resize',start,{once:true});
 try{
-begin();
+await begin();
 }catch(e){
 console.info(
 'The place would not start, so the page is showing its words alone.',
@@ -300,7 +293,7 @@ String(e?.stack||e).slice(0,1500),
 );
 if(PIN)document.title+=' ready';
 root.classList.remove('lit');
-document.querySelectorAll('.hold').forEach((hold)=>hold.replaceWith(...hold.childNodes));
+document.querySelectorAll('.knobs button:not([data-tune]),[data-fuse]').forEach((b)=>(b.hidden=true));
 }
 }
 start();

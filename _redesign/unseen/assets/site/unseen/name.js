@@ -13,7 +13,6 @@ export function name(section, { lines: given, spot = 'h1', paper = PAPER, ink = 
     gone = 0,
     want = 0,
     t0 = still ? 9 : 0;
-  const hand = { x: -1e4, y: -1e4, on: 0, down: null };
   function lay(p) {
     const b = p.box(spot),
       slim = p.slim,
@@ -70,14 +69,10 @@ export function name(section, { lines: given, spot = 'h1', paper = PAPER, ink = 
         const d = {
           x: X,
           y: Y,
-          dx: 0,
-          dy: 0,
           turn: 0,
-          spin: 0,
           from: (r() < 0.5 ? -1 : 1) * (1.2 + r() * 2.6),
           wait: r() * 0.5 + (X / p.w) * 0.7,
           n: -1,
-          r: r(),
         };
         discs.push(d);
         if (hit) {
@@ -112,26 +107,7 @@ export function name(section, { lines: given, spot = 'h1', paper = PAPER, ink = 
   function move(dt) {
     t0 += dt;
     gone = clamp(gone + (Math.sign(want - gone) * dt) / 1.5);
-    hand.on = clamp(hand.on + (hand.live ? dt * 5 : -dt * 2));
-    const reach = P * 2.6;
-    for (const d of discs) {
-      const k = smooth(0, 1, (t0 - 0.35 - d.wait) / 0.9),
-        home = d.from * (1 - k);
-      if (hand.on > 0 && !still && d.n >= 0) {
-        const l = Math.hypot(d.x - hand.x, d.y - hand.y);
-        if (l < reach) d.spin += (1 - l / reach) * dt * 30 * hand.on * (d.r < 0.5 ? -1 : 1);
-      }
-      d.spin *= Math.exp(-dt * 3);
-      d.kick = (d.kick || 0) + d.spin * dt;
-      d.kick *= Math.exp(-dt * (Math.abs(d.spin) > 0.4 ? 0.5 : 4.5));
-      d.turn = home + d.kick;
-      if (d !== hand.down) {
-        const e = Math.exp(-dt * (d.free > 0 ? 0 : 5));
-        d.free = (d.free || 0) - dt;
-        d.dx *= e;
-        d.dy *= e;
-      }
-    }
+    for (const d of discs) d.turn = d.from * (1 - smooth(0, 1, (t0 - 0.35 - d.wait) / 0.9));
   }
   function draw(x, p) {
     x.fillStyle = paper;
@@ -143,8 +119,8 @@ export function name(section, { lines: given, spot = 'h1', paper = PAPER, ink = 
       if (d.n >= 0) continue;
       const g = 1 - smooth(d.wait * 0.6, d.wait * 0.6 + 0.4, gone);
       if (g <= 0) continue;
-      x.moveTo(d.x + d.dx + R * g, d.y + d.dy);
-      x.arc(d.x + d.dx, d.y + d.dy, R * g, 0, TAU);
+      x.moveTo(d.x + R * g, d.y);
+      x.arc(d.x, d.y, R * g, 0, TAU);
     }
     x.fill();
     for (const d of discs) {
@@ -153,7 +129,7 @@ export function name(section, { lines: given, spot = 'h1', paper = PAPER, ink = 
       if (g <= 0) continue;
       const c = Math.cos(d.turn) * g,
         s = Math.sin(d.turn) * g;
-      x.setTransform(c, s, -s, c, (d.x + d.dx) * k, (d.y + d.dy) * k);
+      x.setTransform(c, s, -s, c, d.x * k, d.y * k);
       x.drawImage(atlas, (d.n % atlas.per) * S, Math.floor(d.n / atlas.per) * S, S, S, -S / 2, -S / 2, S, S);
     }
     x.setTransform(k, 0, 0, k, 0, 0);
@@ -163,12 +139,7 @@ export function name(section, { lines: given, spot = 'h1', paper = PAPER, ink = 
     draw(x, p) {
       draw(x, p);
     },
-    busy: () =>
-      t0 < 3 ||
-      hand.on > 0 ||
-      hand.down ||
-      gone !== want ||
-      discs.some((d) => Math.abs(d.kick) > 0.004 || Math.abs(d.dx) + Math.abs(d.dy) > 0.3),
+    busy: () => t0 < 3 || gone !== want,
   });
   plate.move = move;
   const d0 = plate.draw.bind(plate);
@@ -176,50 +147,6 @@ export function name(section, { lines: given, spot = 'h1', paper = PAPER, ink = 
     if (dt) move(dt);
     d0();
   };
-  const c = plate.c,
-    place = (e) => {
-      const b = c.getBoundingClientRect();
-      return [e.clientX - b.left, e.clientY - b.top];
-    };
-  section.addEventListener('pointermove', (e) => {
-    const [x, y] = place(e);
-    if (hand.down) {
-      hand.down.dx = x - hand.down.x;
-      hand.down.dy = y - hand.down.y;
-    } else if (e.pointerType === 'mouse') hand.live = true;
-    hand.x = x;
-    hand.y = y;
-    wake();
-  });
-  section.addEventListener('pointerleave', () => {
-    hand.live = false;
-  });
-  c.addEventListener('pointerdown', (e) => {
-    const [x, y] = place(e),
-      d = discs.reduce(
-        (a, d) => {
-          const l = Math.hypot(d.x + d.dx - x, d.y + d.dy - y);
-          return l < a[1] ? [d, l] : a;
-        },
-        [null, R * 1.25],
-      )[0];
-    if (!d) return;
-    discs.push(...discs.splice(discs.indexOf(d), 1));
-    hand.down = d;
-    hand.live = false;
-    c.setPointerCapture(e.pointerId);
-    hand.x = x;
-    hand.y = y;
-    wake();
-  });
-  const up = () => {
-    if (hand.down) {
-      hand.down.free = 6;
-      hand.down = null;
-    }
-  };
-  c.addEventListener('pointerup', up);
-  c.addEventListener('pointercancel', up);
   return {
     plate,
     prove(on) {

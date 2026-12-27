@@ -133,8 +133,7 @@ export const bow = {
     }
     // blow it out, and light it again
     const P = w.lamp,
-      out = P.press > 0.5 && m.t2 > 0.35;
-    m.t2 = P.press > 0.5 ? (m.t2 || 0) + dt : 0;
+      out = w.t < P.until;
     if (out !== !!m.blown) {
       m.blown = out;
       w.say(out ? 'puff' : 'torch', P.x);

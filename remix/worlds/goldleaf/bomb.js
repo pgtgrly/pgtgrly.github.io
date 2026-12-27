@@ -10,7 +10,7 @@ import{draw}from'./draw.js';
 
 export const bombAt=()=>{
 const B=state.L.bas,
-r=state.L.tall?clamp(B.h*0.36,34,58):B.h*0.47;
+r=state.L.tall?clamp(B.h*0.23,23,45):B.h*0.47;
 return{
 x:state.L.tall?B.x1-r*1.05:B.x0+(B.x1-B.x0)*0.6,
 y:B.y-r-(state.L.tall?0:2),

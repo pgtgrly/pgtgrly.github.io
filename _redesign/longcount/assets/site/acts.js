@@ -6,11 +6,11 @@ import { smooth } from './kit/shape.js';
 import { POOL, XM } from './court.js';
 import { view } from './air.js';
 import { tiles } from './words.js';
-import { pin, V } from './page.js';
+import { V } from './page.js';
 import { $, cx, wipe } from './stage.js';
 import { C, A, tall } from './built.js';
 import { T2 } from './machine.js';
-import { noise, grip, heldY, hold, letGo } from './hands.js';
+import { noise } from './hands.js';
 import { tick } from './scene.js';
 
 let pours = false;
@@ -140,15 +140,6 @@ export function acts4(dt) {
       wipe.needsUpdate = true;
     }
   }
-  if (state.spinOff) {
-    state.held += state.spinOff * dt;
-    state.spinOff *= Math.exp(-dt * 1.7);
-    if (Math.abs(state.spinOff) < 5) {
-      state.spinOff = 0;
-      hold(Math.round(state.held), 3);
-    }
-  }
-  if (state.held != null && !grip && Math.abs(scrollY - heldY) > innerHeight * 0.22 && pin == null) letGo();
   if (pours) {
     A.pour.value = Math.min(1.01, A.pour.value + dt * (0.7 + 2.4 * A.pour.value));
     if (A.pour.value > 0.6 && state.held == null && state.live) state.flow += dt * 1.6;

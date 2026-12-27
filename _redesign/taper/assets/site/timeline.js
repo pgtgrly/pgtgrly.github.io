@@ -2,9 +2,8 @@
 // How far one has scrolled, turned into where one is. A stop lasts a while (longer when there is a list to go along), then comes the way to the next.
 import { clamp } from './page.js';
 
-const STAY = 0.45; // screens of scrolling at a stop
-const GO = { wide: 1.8, tall: 1.4 }; // and from one to the next: on a phone the wax has further to fall, and a thumb should not have to work for it
-const HOME = 2.6; // the last way is the longest: all the way back up
+const STAY = 1.1; // screens of scrolling at each table
+const GO = 0.8; // the short way between two tables
 const ALONG = 0.13; // screens for every unit that the eye goes along a list
 const SHARE = 0.25; // the share of a whole number of `u` that is spent at the stop
 
@@ -15,7 +14,7 @@ export class Timeline {
     places.forEach((p, i) => {
       const last = i === places.length - 1;
       const stay = (last ? 0.15 : STAY) + Math.hypot(...p.fall) * ALONG;
-      const go = last ? 0 : i === places.length - 2 ? HOME : GO[p.kind];
+      const go = last ? 0 : GO;
       this.parts.push({ i, from: y, stay, go });
       y += stay + go;
     });
@@ -27,6 +26,14 @@ export class Timeline {
     const f = clamp((y - p.from) / p.stay);
     const t = p.go ? clamp((y - p.from - p.stay) / p.go) : 0;
     return { i: p.i, f, t, u: p.i + (p.go ? f * SHARE + t * (1 - SHARE) : 0) };
+  }
+  // Let the camera finish a flight if the reader stops halfway. Leave the scroll
+  // position alone: the next small nudge can go back the way it came.
+  rest(y) {
+    const { i, t } = this.at(y);
+    if (!t) return y;
+    const p = this.parts[i];
+    return t < 0.5 ? p.from + p.stay : this.parts[i + 1].from;
   }
   // from places counted with a fraction, as in the address ?u=2.5, to screens
   scroll(u) {

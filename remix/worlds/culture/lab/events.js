@@ -6,7 +6,7 @@ import{V}from'/remix/parts/kit/geo.js';
 import{Sparks}from'/remix/parts/kit/nature.js';
 import{LAMP}from'./skin.js';
 import{TOP}from'./bench.js';
-import{word,strays,spread}from'./plant.js';
+import{word,strays}from'./plant.js';
 import{before,after,tiles}from'/remix/parts/words.js';
 
 const KINDS=[
@@ -231,4 +231,3 @@ this.c.poke(0,0,0.3);
 }
 }
 }
-export{spread};

@@ -24,5 +24,4 @@ turn:0,
 drained:false,
 shake:0,
 opening:true,
-press:null,
 };

@@ -62,7 +62,7 @@ return p;
 
 
 function change(m,p,lo,hi,side,dt){
-const{ends,D,Q,L,wet,shut,kin,sore,tie,t}=m,
+const{ends,D,Q,L,wet,shut,kin,tie}=m,
 c=Math.min(1,dt*4.6);
 for(let e=lo*4;e<hi*4;e++){
 const n=e>>2,
@@ -72,10 +72,10 @@ if(o<lo||o>=hi||wet[o]>=NEVER||shut[o]||kin[o]!==side)continue;
 const q=(D[e]/L[e])*(p[n]-p[o]);
 Q[e]+=(q-Q[e])*0.3;
 const a=Math.pow(Math.abs(q),1.55),
-aim=sore[e]>t?0:(1.35*a)/(0.42+a);
+aim=(1.35*a)/(0.42+a);
 D[e]+=(aim-D[e])*c*(aim>D[e]?1.5:0.8);
-if(tie[e]&&D[e]<0.15&&sore[e]<=t)D[e]+=(0.15-D[e])*Math.min(1,dt*6);
-if(D[e]<THREAD)D[e]=sore[e]>t?0:THREAD;
+if(tie[e]&&D[e]<0.15)D[e]+=(0.15-D[e])*Math.min(1,dt*6);
+if(D[e]<THREAD)D[e]=THREAD;
 }
 }
 const wither=(m,lo,hi,side,dt)=>{

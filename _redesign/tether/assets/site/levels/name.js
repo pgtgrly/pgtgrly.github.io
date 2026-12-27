@@ -180,7 +180,7 @@ export const buildName = (name, slim) => {
     tree: { at: on(first, slim ? 0.3 : 0.27), size: slim ? 0.95 : 1.15 },
     // what the camera shows while the page rests here: a window [x0, x1] by [y0, y1] that must be in the picture
     home: slim
-      ? { x: [look.x - 0.3, right + look.over + 0.72], y: [-6.4, 14.2] }
+      ? { x: [look.x - 0.3, right + look.over + 0.72], y: [-5.02, 15.58] }
       : { x: [0.4, right + look.over + 1.1], y: [-0.35, 11.65] },
   };
 };

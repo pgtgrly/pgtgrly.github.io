@@ -123,7 +123,7 @@ band:[240,600,130],
 };
 }
 
-stroke({ray}){
+shine({ray}){
 const{origin:o,direction:d}=ray.ray;
 let near=1e9;
 for(const[axis,at]of[
@@ -139,6 +139,7 @@ this.aim.copy(o).addScaledVector(d,near);
 this.hunt=40;
 }
 press(hand,hit){
+this.shine(hand);
 if(hit?.object.userData.one||hand.ray.ray.distanceToPoint(new T.Vector3(...JAR))<0.3){
 this.flare=9;
 this.film.sound.play('glow');

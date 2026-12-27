@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import person from'/remix/parts/words.js';
 import{Stage}from'./stage.js';
 import{Line}from'./line.js';
 import{glyph,row}from'./letters.js';
@@ -7,6 +8,8 @@ import{fetch}from'./crew.js';
 import{bomb}from'./props.js';
 import{wait,go,jump,all}from'./actor.js';
 import{clamp,mix,smooth,limb,stroke}from'./ink.js';
+
+const[firstName,lastName]=person.name.toUpperCase().split(/\s+/);
 export class Hero extends Stage{
 layout(){
 const{w,h,tall}=this,
@@ -35,8 +38,8 @@ this.c=flat(y3);
 this.LH=LH;
 const g=w*0.018;
 this.letters=[
-...row('PRANAV',m,w-m*2,g).map((o)=>({...o,y:y1})),
-...row('GARG',m,w-m*2,g).map((o)=>({...o,y:y3})),
+...row(firstName,m,w-m*2,g).map((o)=>({...o,y:y1})),
+...row(lastName,m,w-m*2,g).map((o)=>({...o,y:y3})),
 ];
 this.cx=w*0.5;
 this.s=Math.min((M-y1-LH/2)/121,w/190);
@@ -54,8 +57,8 @@ gap=96*s,
 W=w-m*2-gap-g*2,
 a=6.35/(6.35+4.53);
 this.letters=[
-...row('PRANAV',m,W*a,g),
-...row('GARG',m+W*a+gap+g*2,W*(1-a),g),
+...row(firstName,m,W*a,g),
+...row(lastName,m+W*a+gap+g*2,W*(1-a),g),
 ].map((o)=>({...o,y}));
 this.cx=m+W*a+g+gap/2;
 this.s=s;

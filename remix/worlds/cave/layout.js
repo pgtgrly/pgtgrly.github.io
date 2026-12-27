@@ -10,7 +10,7 @@ export const WRITING=4;
 export const END=5;
 const LEFT=[true,false,true,false,true,false];
 const DESK=[
-[-0.03,0.52,0.72],
+[0.045,0.56,0.86],
 [-0.02,0.6,0.38],
 [0.1,0.58,0.38],
 [-0.47,0.06,0.24],

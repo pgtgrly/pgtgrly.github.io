@@ -20,7 +20,7 @@ look: {"name": "culture", "first_ink": "#000", "title": "Bacteria culture", "say
 <a class="skip" href="#bench">Skip to the next dish</a>
 {% include remix/exits.html %}
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
 <header class="stop hero" data-stop="name">
   <noscript><img class="still-dish" src="/remix/worlds/culture/og.jpg" width="1200" height="630" alt=""></noscript>
   <h1>{{ t.name }}</h1>
@@ -49,7 +49,7 @@ look: {"name": "culture", "first_ink": "#000", "title": "Bacteria culture", "say
   <section class="stop" data-stop="writing" aria-labelledby="h-writing">
     <div class="board" data-board="writing">
       <h2 id="h-writing">What I’ve written</h2>
-      <ul class="heads">{% for q in remix_posts limit: 5 %}<li data-dish="{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <ul class="heads">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
       <p class="go"><a href="/remix/blog/">{{ t.say.posts }}</a></p>
     </div>
   </section>
@@ -62,8 +62,7 @@ look: {"name": "culture", "first_ink": "#000", "title": "Bacteria culture", "say
   </div>
 </footer>
 <div class="tools" role="group" aria-label="Lab bench">
-  <span class="inks" role="group" aria-label="What to spread"><button type="button" data-ink="0" aria-pressed="true" aria-label="Red, smooth"></button><button type="button" data-ink="1" aria-pressed="false" aria-label="Gold, in beads"></button><button type="button" data-ink="2" aria-pressed="false" aria-label="Green, in fans"></button><button type="button" data-ink="3" aria-pressed="false" aria-label="Violet, wrinkled"></button><button type="button" data-ink="4" aria-pressed="false" aria-label="Blue, in branches"></button></span>
-  <button type="button" data-fresh>Fresh dish</button><button type="button" data-lamp aria-pressed="false">Lights off</button><button type="button" data-sound aria-pressed="false">Sound on</button>
+  <button type="button" data-lamp aria-pressed="false">Lights off</button><button type="button" data-sound aria-pressed="false">Sound on</button>
 </div>
 <p class="say" role="status"></p>
 <script type="module" src="/remix/worlds/culture/start-kit.js"></script>

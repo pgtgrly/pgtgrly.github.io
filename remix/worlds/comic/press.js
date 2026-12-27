@@ -96,7 +96,7 @@ wrapT:T.RepeatWrapping,
 generateMipmaps:true,
 minFilter:T.LinearMipmapLinearFilter,
 });
-this.#blit(over({},PAPER_CORNERS,PAPER,{depthWrite:true}),this.paper);
+this.stock=over({},PAPER_CORNERS,PAPER,{depthWrite:true});
 this.W={
 tT:val(null),
 tP:val(this.paper.texture),
@@ -114,6 +114,13 @@ uShow:val(1),
 };
 this.laid=over(this.W,PLACED,LAY,{transparent:true});
 this.said=over(this.W,PLACED,SAY,{transparent:true});
+}
+async prepare(){
+
+this.quad.material=[this.stock,this.ink,this.laid,this.said,this.dark];
+await this.r.compileAsync(this.sheet,this.over);
+this.#blit(this.stock,this.paper);
+this.r.setRenderTarget(null);
 }
 #blit(material,to){
 this.quad.material=material;

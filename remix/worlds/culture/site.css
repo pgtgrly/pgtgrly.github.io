@@ -15,7 +15,7 @@
 }
 html {
 background: var(--bg);
-touch-action: pan-y;
+touch-action: pan-y pinch-zoom;
 }
 .lit body {
 background: none;
@@ -28,14 +28,16 @@ height: 100%;
 height: 100lvh;
 z-index: -1;
 opacity: 0;
-transition: opacity 1s;
-touch-action: pan-y;
+transition: opacity 0.16s;
 }
 .lit .world {
 opacity: 1;
 }
 .world.wait {
 opacity: 0.3;
+}
+html:not(.lit) .top {
+position: absolute;
 }
 .top {
 position: fixed;
@@ -52,10 +54,16 @@ pointer-events: none;
 }
 .top a {
 padding: 0.5rem 0.8rem;
+min-height: 44px;
+display: inline-flex;
+align-items: center;
 text-decoration: none;
 background: #fbfcf9;
 color: #15181b;
 pointer-events: auto;
+}
+.top .short {
+display: none;
 }
 .top a:hover {
 text-decoration: underline;
@@ -95,6 +103,15 @@ align-items: center;
 .go a {
 padding: 0.3rem 0;
 font-weight: 600;
+}
+.board :is(a, button),
+.tools button {
+min-height: 44px;
+display: inline-flex;
+align-items: center;
+}
+.board li a {
+padding: 0.12rem 0;
 }
 h1 {
 font: var(--head-w) clamp(3rem, 11vw, 9rem)/0.92 var(--head);
@@ -163,53 +180,12 @@ align-items: center;
 background: #fbfcf9;
 color: #15181b;
 }
-.tools [aria-pressed='true']:not([data-ink]) {
+.tools [aria-pressed='true'] {
 background: #15181b;
 color: #fbfcf9;
 }
 html:not(.lit) .tools {
 display: none;
-}
-.inks {
-display: flex;
-gap: 0.3rem;
-background: #fbfcf9;
-padding: 0.3rem 0.4rem;
-}
-.tools .inks button {
-width: 2.1rem;
-height: 2.1rem;
-padding: 0;
-border-radius: 50%;
-border: 3px solid #fbfcf9;
-}
-.tools .inks button[aria-pressed='true'] {
-outline: 2px solid #15181b;
-outline-offset: -1px;
-}
-.inks [data-ink='0'] {
-background: #c5142c;
-}
-.inks [data-ink='1'] {
-background: #f2a214;
-}
-.inks [data-ink='2'] {
-background: linear-gradient(120deg, #8fbf1a 45%, #0f8f78 46%);
-}
-.inks [data-ink='3'] {
-background: #6a2aa8;
-}
-.inks [data-ink='4'] {
-background: #2140a8;
-}
-.tools.away .inks,
-.tools.away [data-fresh] {
-display: none;
-}
-@media (min-width: 40.01rem) and (min-aspect-ratio: 9/10) {
-.tools:not(.away) {
-width: 14.2rem;
-}
 }
 
 .veil {
@@ -220,7 +196,7 @@ z-index: -1;
 opacity: 0;
 visibility: hidden;
 pointer-events: none;
-background: radial-gradient(circle at 42% 38%, #ff9a3c, #f4560c 45%, #b52f03 100%);
+background: radial-gradient(ellipse at 58% 55%, transparent 16%, #ffa844 50%, #c83b12 96%);
 }
 
 html:not(.lit) .front .stop {
@@ -252,11 +228,11 @@ margin-bottom: 2rem;
 overflow-x: hidden;
 }
 .lit .stop {
-min-height: 230svh;
+min-height: calc(160svh + var(--extra, 0px));
 pointer-events: none;
 }
 .lit .stop.end {
-min-height: 140svh;
+min-height: calc(144svh + var(--extra, 0px));
 }
 .lit body.front h1 {
 position: absolute;
@@ -293,9 +269,6 @@ right: max(2rem, 6vw);
 top: 50%;
 transform: translateY(-50%);
 }
-.lit .slide.met {
-transition: opacity 0.3s;
-}
 .lit .night {
 box-shadow: none;
 }
@@ -324,20 +297,13 @@ display: none;
 --focus: #7fe3ff;
 }
 .dark .top a,
-.dark .tools button:not([data-ink]),
-.dark .inks {
+.dark .tools button {
 background: #0a1218;
 color: #e6f6fb;
 }
-.dark .tools [aria-pressed='true']:not([data-ink]) {
+.dark .tools [aria-pressed='true'] {
 background: #e6f6fb;
 color: #0a1218;
-}
-.dark .tools .inks button {
-border-color: #0a1218;
-}
-.dark .tools .inks button[aria-pressed='true'] {
-outline-color: #e6f6fb;
 }
 .dark .bio {
 background: #0a1218;
@@ -347,6 +313,15 @@ color: #e6f6fb;
 .top {
 justify-content: space-between;
 padding: 0.4rem;
+}
+.top .long {
+display: none;
+}
+.top .short {
+display: inline;
+}
+.tools {
+justify-content: flex-end;
 }
 .top a {
 padding: 0.45rem 0.5rem;
@@ -360,13 +335,6 @@ gap: 0.35rem;
 .tools button {
 padding: 0.55rem 0.7rem;
 }
-.tools .inks button {
-width: 1.95rem;
-height: 1.95rem;
-}
-.lit .stop {
-min-height: 200svh;
-}
 }
 @media (max-width: 40rem), (max-aspect-ratio: 9/10) {
 .board {
@@ -378,14 +346,39 @@ font-size: 1.5rem;
 .ends a {
 font-size: 1.2rem;
 }
-.lit .slide {
-width: min(26rem, 100%);
+
+.board {
+font-size: 1rem;
+line-height: 1.38;
+}
+.board li + li {
+margin-top: 0.35rem;
+}
+.lit .board.near {
 right: auto;
 left: 50%;
 top: auto;
-bottom: 4.2rem;
-transform: translateX(-50%);
+bottom: 4.3rem;
+transform: translateX(-50%) !important;
+max-width: calc(100% - 1.5rem);
 }
+.lit .bio.near {
+bottom: 4.8rem;
+}
+}
+.lit .board.near.large {
+right: auto;
+left: 50%;
+top: auto;
+bottom: 4.6rem;
+transform: translate(-50%, var(--lift, 0px)) !important;
+max-width: calc(100% - 1.5rem);
+}
+.js:not(.drawn):not(.lit) .front .hero {
+padding-top: max(8rem, 20svh);
+}
+.developing .front .tools {
+display: none;
 }
 
 .inner {

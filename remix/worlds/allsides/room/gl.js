@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{linked}from'/remix/parts/linking.js';
 export const TAU=Math.PI*2,
 clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),
 mix=(a,b,k)=>a+(b-a)*k,
@@ -43,19 +44,6 @@ s,
 src,
 );
 gl.compileShader(s);
-if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)&&!gl.isContextLost()){
-const e=gl.getShaderInfoLog(s),
-n=+(/0:(\d+)/.exec(e)?.[1]||0);
-throw new Error(
-'shader: '+
-e+
-'\n'+
-('\n\n'+src)
-.split('\n')
-.slice(Math.max(0,n-2),n+1)
-.join('\n'),
-);
-}
 return s;
 };
 const SET={
@@ -73,8 +61,16 @@ gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));
 gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fs));
 names.forEach((n,i)=>gl.bindAttribLocation(p,i,n));
 gl.linkProgram(p);
+linked(gl,p,()=>{
 if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())
-throw new Error('link: '+gl.getProgramInfoLog(p));
+throw new Error(
+'link: '+
+gl.getProgramInfoLog(p)+
+gl
+.getAttachedShaders(p)
+.map((s)=>gl.getShaderInfoLog(s))
+.join(' '),
+);
 this.u={};
 let unit=0;
 gl.useProgram(p);
@@ -87,6 +83,7 @@ gl.uniform1i(l,unit);
 this.u[name]={l,unit:unit++};
 }else this.u[name]={l,set:SET[a.type]};
 }
+});
 }
 use(...lists){
 gl.useProgram(this.p);

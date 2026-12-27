@@ -32,7 +32,7 @@ LONG=[4.2,6.2,11,12.6],
 AFTER=[2.4,4.6,22,23.6];
 const upAndDown=([a,b,c,d],t)=>ease(a,b,t)*(1-ease(c,d,t));
 
-function begin(){
+async function begin(){
 if(!document.createElement('canvas').getContext('webgl2'))throw'no WebGL 2';
 const stage=new Stage(canvas,{still,keep:PIN}),
 {parts,group}=build(innerWidth<800?0.7:1),
@@ -46,8 +46,6 @@ group,
 still,
 t:0,
 at:[0,0,0],
-drag:{x:0,y:0,vx:0,vy:0,on:null},
-mouse:[0,0],
 pick:null,
 picked:0,
 shut:false,
@@ -74,6 +72,9 @@ w.crew=new Crew(w);
 for(const e of document.querySelectorAll('[data-count]'))e.textContent=parts.length-1;
 
 if(stage.soft&&!PIN&&!still)stage.look.scale=0.5;
+
+stage.size();
+await stage.look.warm(stage.scene,stage.cam);
 for(const stop of stops){
 const hold=document.createElement('div');
 hold.className='hold';
@@ -109,9 +110,8 @@ lately=0,
 mood=-1;
 const step=(dt)=>{
 w.t+=dt;
-const{fuse,drag}=w;
-w.hand.step(dt);
-w.rotor+=(Math.sin(w.t*0.5)*0.12+drag.vx*0.5)*dt*2;
+const{fuse}=w;
+w.rotor+=Math.sin(w.t*0.5)*0.24*dt;
 w.word=fuse.since<AFTER[3]?upAndDown(AFTER,fuse.since):upAndDown(LONG,w.t%ROUND);
 w.picked=clamp(w.picked+(w.pick&&!w.shut?dt:-dt)/0.85);
 if(w.picked===0&&w.shut){
@@ -165,9 +165,26 @@ w.draw();
 });
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));
 
-if(PIN)return pinned(w,()=>tops);
+
+document.addEventListener('focusin',({target})=>{
+const note=target.closest('.note');
+if(PIN||!note||!target.matches(':focus-visible'))return;
+const i=stops.indexOf(note.closest('.act'));
+if(i<0)return;
+const[top,high]=tops[i];
+const hold=stage.stacked&&note.classList.contains('b')?0.9:0.1;
+if(w.pick)w.hand.shut();
+scrollTo({top:top+Math.max(0,high-innerHeight)*hold,behavior:'instant'});
+w.at=where();
+w.draw();
+});
+if(PIN)pinned(w,()=>tops);
+else{
 w.at=where();
 w.run(4);
+}
+root.classList.remove('developing');
+if(PIN)return;
 if(still){
 
 let asked=0;
@@ -213,6 +230,13 @@ requestAnimationFrame(loop);
 function pinned(w,tops){
 window.world=w;
 window.photograph=(u,n=20)=>{
+
+const studio=stops.findIndex((el)=>el.dataset.act==='studio');
+if(w.stage.stacked&&u>=studio&&stops[studio].querySelector('.b')){
+const d=u-studio;
+u=studio+(d<1?0.425*d:d<2?0.425+(d-1)*0.575:d-1);
+}
+u=clamp(u,0,stops.length-1);
 const i=Math.min(stops.length-1,Math.floor(u)),
 f=u-i,
 [top,high]=tops()[i],
@@ -229,17 +253,19 @@ window.photograph(+(Q.get('u')||0),+(Q.get('warm')||10));
 document.title+=' ready';
 }
 
-const go=()=>{
+const go=async()=>{
 if(!innerWidth||!innerHeight)return addEventListener('resize',go,{once:true});
 try{
-begin();
+root.classList.add('developing');
+await begin();
 }catch(e){
 console.info(
 'The watch would not start, so the page is showing its words alone.',
 String(e?.stack||e).slice(0,1500),
 );
 if(PIN)document.title+=' ready';
-root.classList.remove('lit');
+root.classList.remove('lit','developing');
+root.classList.add('flat');
 for(const hold of document.querySelectorAll('.hold'))hold.replaceWith(...hold.childNodes);
 }
 };

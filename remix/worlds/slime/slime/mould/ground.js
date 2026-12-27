@@ -21,7 +21,7 @@ return n;
 };
 export const fresh=(m)=>{
 m.wet.fill(NEVER);
-for(const a of[m.D,m.Q,m.sore])a.fill(0);
+for(const a of[m.D,m.Q])a.fill(0);
 m.front=[];
 for(const f of m.food)f.eaten=NEVER;
 };
@@ -49,28 +49,6 @@ if(shut[f.n]){
 const n=free(m,f.x,f.y);
 if(n>=0)f.n=n;
 }
-};
-
-export const cut=(m,ax,ay,bx,by,hold=1.6)=>{
-const{cols,rows,g,x,y,D,ends,sore}=m,
-hit=[],
-lo=Math.max(0,((Math.min(ay,by)/g)|0)-2),
-hi=Math.min(rows-1,((Math.max(ay,by)/g)|0)+2),
-side=(px,py,qx,qy,rx,ry)=>(qx-px)*(ry-py)-(qy-py)*(rx-px);
-for(let e=lo*cols*4;e<(hi+1)*cols*4;e++){
-const n=e>>2,
-o=ends[e];
-if(o<0||D[e]<0.004)continue;
-if(
-side(ax,ay,bx,by,x[n],y[n])*side(ax,ay,bx,by,x[o],y[o])>=0||
-side(x[n],y[n],x[o],y[o],ax,ay)*side(x[n],y[n],x[o],y[o],bx,by)>=0
-)
-continue;
-if(D[e]>0.08)hit.push([(x[n]+x[o])/2,(y[n]+y[o])/2]);
-D[e]=0;
-sore[e]=m.t+hold;
-}
-return hit;
 };
 
 export const track=(m,ax,ay,bx,by,kin=0,wide=0.9)=>{

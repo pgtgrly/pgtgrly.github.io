@@ -121,31 +121,27 @@ export default function (press, words, el) {
       const hangs = perch.map(([x, y, pw, ph]) =>
         phone ? [x + pw * 0.24, y + ph * 0.1] : [x + pw * 0.17, y + ph * hang + 16],
       );
-      // the wood: across the plate row by row, or down one side of it on a phone
+      // A low branch over each caption. On a phone the branches occupy separate rows.
       const start = phone ? perch[0][1] : perch[0][0];
-      const lines = phone
-        ? [
-            [
-              [30, -20, 0, 0.12],
-              [20, start * 0.5, 0, 0.11],
-              ...perch.flatMap(([, y, , ph], i) => [
-                [14 + (i % 2) * 8, y + ph * 0.2, 0, 0.1 - i * 0.012],
-                [22 - (i % 2) * 8, y + ph * 0.8, 0, 0.095 - i * 0.012],
-              ]),
-              [26, h - 34, 0, 0.05],
-            ],
-          ]
-        : rows.map((y) => {
-            const at = perch[0][3] * hang;
-            return [
-              [-30, y + at + 26, 0, 0.13],
-              [w * 0.13, y + at - 8, 0, 0.12],
-              [w * 0.34, y + at + 10, 0, 0.105],
-              [w * 0.6, y + at - 8, 0, 0.09],
-              [w * 0.84, y + at + 8, 0, 0.07],
-              [w - 66, y + at - 12, 0, 0.045],
-            ];
-          });
+      const lines = rows.map((y, i) => {
+        if (phone)
+          return [
+            [-15, y + 34, 0, 0.095],
+            [w * 0.22, y + 8, 0, 0.09],
+            [w * 0.5, y + 24, 0, 0.074],
+            [w * 0.73, y + 10 + (i % 2) * 12, 0, 0.055],
+            [w - 39, y + 19, 0, 0.034],
+          ];
+        const at = perch[0][3] * hang;
+        return [
+          [-30, y + at + 26, 0, 0.13],
+          [w * 0.13, y + at - 8, 0, 0.12],
+          [w * 0.34, y + at + 10, 0, 0.105],
+          [w * 0.6, y + at - 8, 0, 0.09],
+          [w * 0.84, y + at + 8, 0, 0.07],
+          [w - 66, y + at - 12, 0, 0.045],
+        ];
+      });
       wood?.forEach((x) => x.free?.());
       wood = lines.map(
         (line, i) =>
@@ -153,7 +149,7 @@ export default function (press, words, el) {
             gl,
             twig(
               line,
-              hangs.filter((_, k) => phone || Math.round(perch[k][1]) === rows[i]),
+              hangs.filter((_, k) => Math.round(perch[k][1]) === rows[i]),
               seeds[i] ?? 7,
             ),
           ),
@@ -165,15 +161,15 @@ export default function (press, words, el) {
           name: `twig${i}`,
           body,
           put: [0, 0, UNIT, 0.35],
-          box: phone ? [-20, top, 150, h] : [0, top, w, Math.max(...y) - top + 130],
+          box: [0, top, w, Math.max(...y) - top + 130],
           still: true,
-          way: phone ? [0.1, -1] : [1, -0.1],
+          way: [1, -0.1],
           cutting: 2.4,
         });
       });
       // how it starts
       const e = phone
-        ? [w * 0.2, 18, w * 0.42]
+        ? [w * 0.17, 14, w * 0.245]
         : [w * 0.055, perch[0][1] + perch[0][3] * hang + 24, Math.min(perch[0][3] * 0.5, 210)];
       put('eggs', laid, e, e[2], {
         delay: 0.3,
@@ -182,11 +178,11 @@ export default function (press, words, el) {
       });
       const second = rows[1] ?? null;
       const c = phone
-        ? [w * 0.72, start * 0.62, w * 0.4]
+        ? [w * 0.68, start * 0.6, w * 0.38]
         : second !== null
           ? [w * 0.13, second + perch[0][3] * hang - 6, start * 0.62]
           : [start * 0.68, perch[0][1] + perch[0][3] * hang - 2, Math.min(start * 0.62, 210)];
-      if (phone) c[1] = start * 0.72;
+
       put('worm', worm, c, c[2], {
         delay: 0.7,
         note: 1,

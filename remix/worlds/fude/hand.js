@@ -5,7 +5,6 @@ import{clamp,mix,smooth}from'./chance.js';
 import{AWAKE,onMap}from'./wake.js';
 
 const PIECE=7;
-const FULL=620;
 const DRINKS=2.6;
 
 
@@ -22,7 +21,6 @@ done:false,
 age:0,
 seed:Math.random(),
 run:0,
-path:[],
 });
 }
 
@@ -48,7 +46,6 @@ this.pieces.push(last);
 }
 last.places.push([p[0],p[1],p[2],press]);
 this.load=last.end=load;
-this.path.push(p);
 }
 tick(dt){
 if(this.done)this.age+=dt;
@@ -85,66 +82,27 @@ t*
 export class Hand{
 
 constructor({find,wake,wide,on}){
-Object.assign(this,{find,wake,wide,on,load:1,strokes:[],mine:null,trail:[],dry:0});
+Object.assign(this,{find,wake,wide,on,strokes:[]});
 }
 get busy(){
 return this.strokes.length>0;
 }
 
-down(x,y){
-this.mine=new Stroke(this.wide,this.load,OVER);
-this.strokes.push(this.mine);
-this.trail=[[x,y,performance.now()]];
-this.far=0;
-this.blot(x,y,1);
-this.on.down?.(x,y);
+blot(x,y){
+const hit=this.find(x,y);
+if(!hit)return;
+const ink=new Stroke(this.wide*1.45,1,OVER);
+const[a,b,c]=hit.p;
+ink.add(hit.p,1.15,hit.k,1);
+ink.add([a+this.wide*hit.k*0.43,b-this.wide*hit.k*0.33,c],0.72,hit.k,0.93);
+ink.done=true;
+this.strokes.push(ink);
+this.drip(...hit.map,Math.max(0.9,this.wide*hit.k*1.5),11*(hit.soak??1));
+return hit;
 }
 drip(x,z,size,reach){
 this.wake.drop(x,z,size,reach);
 this.on.drop?.(x,z);
-}
-blot(x,y,press){
-const hit=this.find(x,y);
-if(!hit)return null;
-this.mine?.add(hit.p,press,hit.k,this.load);
-this.drip(
-hit.map[0],
-hit.map[1],
-Math.max(0.9,this.wide*hit.k*1.5),
-mix(2.5,11,this.load)*(hit.soak??1),
-);
-return hit;
-}
-move(x,y){
-if(!this.mine)return;
-const[px,py]=this.trail.at(-1);
-const step=Math.hypot(x-px,y-py);
-if(step<3)return;
-
-const press=clamp(1.25-step/90,0.45,1.2);
-const n=Math.ceil(step/16);
-for(let i=1;i<=n;i++){
-this.load=Math.max(0.05,this.load-step/n/FULL);
-this.blot(mix(px,x,i/n),mix(py,y,i/n),press);
-}
-this.far+=step;
-this.trail.push([x,y,performance.now()]);
-this.on.move?.(step,x,y);
-}
-
-up(meant=true){
-if(!this.mine)return;
-const[x,y]=this.trail.at(-1);
-if(this.far<3){
-
-const hit=this.find(x+this.wide*0.4,y+this.wide*0.5);
-if(hit)this.mine.add(hit.p,0.6,hit.k,this.load);
-this.load=Math.max(0.05,this.load-0.08);
-}
-this.mine.done=true;
-const done={trail:this.trail,path:this.mine.path,far:this.far};
-this.mine=null;
-if(meant)this.on.up?.(done);
 }
 
 own(path,to,ground,k){
@@ -186,58 +144,10 @@ s.done=true;
 }
 }
 tick(dt){
-this.load=Math.min(1,this.load+dt*(this.mine?0.04:0.55));
 for(const s of this.strokes)s.tick(dt);
 this.strokes=this.strokes.filter((s)=>!s.gone);
 }
 draw(pad){
 for(const s of this.strokes)s.draw(pad);
 }
-}
-
-
-export function meaning(trail){
-const p=trail;
-let long=0;
-for(let i=1;i<p.length;i++)long+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
-if(long<14)return'dot';
-if(long<50)return'';
-
-const q=[p[0]];
-let left=long/31;
-for(let i=1;i<p.length;i++){
-let[a,b]=[p[i-1],p[i]];
-let d=Math.hypot(b[0]-a[0],b[1]-a[1]);
-while(d>=left&&q.length<32){
-a=[mix(a[0],b[0],left/d),mix(a[1],b[1],left/d)];
-q.push(a);
-d=Math.hypot(b[0]-a[0],b[1]-a[1]);
-left=long/31;
-}
-left-=d;
-}
-while(q.length<32)q.push(p.at(-1));
-const way=(i,n=2)=>
-Math.atan2(q[Math.min(31,i+n)][1]-q[i][1],q[Math.min(31,i+n)][0]-q[i][0]);
-const bend=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-let[round,whole,turns,was]=[0,0,0,0];
-for(let i=0;i<28;i++){
-const b=bend(way(i),way(i+1));
-round+=b;
-whole+=Math.abs(b);
-}
-
-for(let i=0;i<26;i++){
-const b=bend(way(i),way(i+3));
-if(Math.abs(b)>1.25&&Math.sign(b)!==was){
-turns++;
-was=Math.sign(b);
-}
-}
-const straight=Math.hypot(q[31][0]-q[0][0],q[31][1]-q[0][1])/long;
-if(turns>=3&&Math.abs(round)<4)return'zigzag';
-if(Math.abs(round)>7.4)return'curl';
-if(Math.abs(round)>4.1&&straight<0.34&&whole<Math.abs(round)*1.7)return'ring';
-if(straight>0.86)return'line';
-return'';
 }

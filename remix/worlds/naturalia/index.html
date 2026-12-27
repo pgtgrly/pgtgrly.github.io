@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "says": "Old engravings you can pick up and turn.", "early": "js", "early_inner": "js", "hold": true, "gl": true, "theme_color": "#e9dcc0", "og_alt": "A black engraved plate, coloured by hand, on which ten strange animals stand so that they spell PRANAV GARG.", "pair": 93, "apps": "unroll", "type": ["taille-douce-700.woff2", "taille-douce-400.woff2", "taille-douce-400-italic.woff2"], "name_first": true}
+look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "says": "A folio of hand-coloured engravings. Tap an animal to see the fine lines.", "early": "js", "early_inner": "js", "hold": true, "gl": true, "theme_color": "#e9dcc0", "og_alt": "A black engraved plate, coloured by hand, on which ten strange animals stand so that they spell PRANAV GARG.", "pair": 93, "apps": "unroll", "type": ["taille-douce-700.woff2", "taille-douce-400.woff2", "taille-douce-400-italic.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -11,6 +11,7 @@ look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "s
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/naturalia/scene.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/gl.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/form.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/sums.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/press.js">
@@ -69,8 +70,8 @@ look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "s
     <h1>{{ t.name }}</h1>
     <div class="plate" data-plate="name"></div>
     <div class="under"><p class="big">{{ t.bio }}</p>
-      <p class="aside lit-only">Take hold of any of them and turn it.</p></div>
-    <p class="aside copper lit-only">This is the copper it was printed from. Rub off the ink.</p>
+      <p class="aside lit-only">Tap an animal to see it through the lens.</p></div>
+    <p class="aside copper lit-only">The copper plate is underneath. Tap to lift the ink.</p>
   </div>
 </header>
 <main id="words" tabindex="-1">

@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Where the ink has been rubbed off the copper by hand.
+// A soft, dry spot on the copper where it was tapped.
 import { numbers } from './folio/gl.js';
 
 const [WIDE, TALL] = [192, 108];
@@ -14,27 +14,19 @@ export class Rag {
   get t() {
     return this.tex.t;
   }
-  rub(u, v, wide) {
+  dab(u, v, wide) {
     const { x } = this;
     const [a, b] = [u * WIDE, v * TALL];
-    const [la, lb] = this.last ?? [a, b];
-    this.last = [a, b];
-    const far = Math.hypot(a - la, b - lb);
-    if (far < 0.4) return false;
-    for (let i = 0; i <= far; i += 3) {
-      const [m, n] = [la + ((a - la) * i) / far, lb + ((b - lb) * i) / far];
-      const r = TALL * 0.13;
-      const g = x.createRadialGradient(0, 0, 0, 0, 0, r);
-      g.addColorStop(0, 'rgba(255,255,255,.3)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      x.setTransform(WIDE / TALL / wide, 0, 0, 1, m, n);
-      x.fillStyle = g;
-      x.fillRect(-r, -r, r * 2, r * 2);
-    }
+    const r = TALL * 0.15;
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, 'rgba(255,255,255,.95)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.setTransform(WIDE / TALL / wide, 0, 0, 1, a, b);
+    x.fillStyle = g;
+    x.fillRect(-r, -r, r * 2, r * 2);
     x.setTransform(1, 0, 0, 1, 0, 0);
     const px = x.getImageData(0, 0, WIDE, TALL).data;
     for (let i = 0; i < this.data.length; i++) this.data[i] = px[i * 4 + 3];
     this.tex.fill(this.data);
-    return true;
   }
 }

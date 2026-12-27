@@ -10,23 +10,23 @@ const VIEW=[
 {
 pitch:12,
 d:[0.055,0.125,0.945,0.765],
-p:[0.045,0.17,0.955,0.665],
+p:[0.045,0.18,0.955,0.625],
 sd:[0.055,0.845,0.945,0.972],
-sp:[0.045,0.715,0.955,0.955],
+sp:[0.045,0.668,0.955,0.906],
 },
 ...[15,17,23,12].map((pitch)=>({
 pitch,
 d:[0.425,0.12,0.965,0.9],
-p:[0.03,0.115,0.97,0.455],
+p:[0.03,0.148,0.97,0.4],
 sd:[0.045,0.13,0.385,0.945],
-sp:[0.045,0.495,0.955,0.975],
+sp:[0.045,0.439,0.955,0.919],
 })),
 {
 pitch:14,
 d:[0.4,0.13,0.975,0.92],
 p:[0.04,0.115,0.96,0.455],
 sd:[0.045,0.13,0.36,0.945],
-sp:[0.045,0.495,0.955,0.975],
+sp:[0.045,0.439,0.955,0.919],
 },
 ];
 let views=[],
@@ -81,15 +81,15 @@ if(now.tall){
 const[mine,words]=
 now.H<740&&!first
 ?[
-[0.04,0.135,0.96,0.395],
-[0.04,0.425,0.96,0.985],
+[0.04,0.168,0.96,0.312],
+[0.04,0.348,0.96,0.898],
 ]
 :[s.p,s.sp];
 const e=leaves[i];
 if(!e?.querySelector('.list'))return[mine,words];
 e.style.width=`${(words[2]-words[0])*now.W}px`;
 e.style.height='';
-const top=Math.min(words[1],Math.max(0.36,words[3]-(lowest(e)+18)/now.H));
+const top=Math.min(words[1],Math.max(0.315,words[3]-(lowest(e)+18)/now.H));
 return[
 [mine[0],mine[1],mine[2],mine[3]-(words[1]-top)],
 [words[0],top,words[2],words[3]],
@@ -191,6 +191,14 @@ return true;
 }
 
 
+let moved=0;
+addEventListener(
+'scroll',
+()=>{
+moved=performance.now();
+},
+{passive:true},
+);
 let pinned=pin||0;
 export const pinTo=(u)=>(pinned=u);
 export const where=()=>{
@@ -200,7 +208,7 @@ let i=0;
 while(i<acts.length-1&&y>=tops[i+1]-1)i++;
 if(i>=LAST)return LAST;
 const k=clamp((y-tops[i])/Math.max(1,tops[i+1]-tops[i]));
-return calm?Math.round(i+k):i+smooth(0.3,1,k);
+return calm||performance.now()-moved>150?Math.round(i+k):i+smooth(0.32,0.68,k);
 };
 export const S1={c:[0,0,0]},
 mixV=(a,b,k)=>({

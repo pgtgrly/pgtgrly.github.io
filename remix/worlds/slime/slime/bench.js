@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{linked}from'/remix/parts/linking.js';
 export function bench(gl){
 const progs={},
 make=(k,v,f)=>{
@@ -16,7 +17,8 @@ a=S(gl.VERTEX_SHADER,v),
 b=S(gl.FRAGMENT_SHADER,f);
 ['a','b','c'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));
 gl.linkProgram(p);
-progs[k]={k,p,a,b,u:{}};
+const program=(progs[k]={k,p,a,b,u:{}});
+linked(gl,p,()=>ready(program));
 };
 const ready=(o)=>{
 if(!gl.getProgramParameter(o.p,gl.LINK_STATUS))
@@ -25,11 +27,9 @@ for(let i=0;i<gl.getProgramParameter(o.p,gl.ACTIVE_UNIFORMS);i++){
 const{name,type}=gl.getActiveUniform(o.p,i);
 o.u[name.replace('[0]','')]=[gl.getUniformLocation(o.p,name),type];
 }
-o.ok=true;
 };
 const use=(k,v)=>{
 const o=progs[k];
-if(!o.ok)ready(o);
 gl.useProgram(o.p);
 for(const n in v){
 const e=o.u[n];
@@ -52,12 +52,6 @@ default:
 gl.uniform1i(e[0],x);
 }
 }
-};
-
-const wake=()=>{
-const o=Object.values(progs).find((o)=>!o.ok);
-if(o)ready(o);
-return!!o;
 };
 const tex=(inner,w,h,fmt,type,f=gl.LINEAR,data=null)=>{
 const t=gl.createTexture();
@@ -111,5 +105,5 @@ if(per)gl.vertexAttribDivisor(i,1);
 gl.bindVertexArray(null);
 return v;
 };
-return{progs,wake,make,use,tex,fbo,drop,on,buf,vao};
+return{make,use,tex,fbo,drop,on,buf,vao};
 }

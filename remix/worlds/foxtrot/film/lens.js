@@ -23,6 +23,10 @@ mesh.frustumCulled=false;
 scene.add(mesh);
 return{
 u:uniforms,
+warm(gl,to){
+gl.setRenderTarget(to);
+return gl.compileAsync(scene,EYE);
+},
 run(gl,to){
 gl.setRenderTarget(to);
 gl.render(scene,EYE);

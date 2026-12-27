@@ -80,48 +80,6 @@ const RECIPES = {
       .step((o) => o.fold(T, [-1, -0.19], [1, -0.13], -1))
       .step((o) => o.fold(T, [-0.02, -1], [0.02, 1], 1, 'over', 14, 'sail'));
   },
-  frog() {
-    const h = Math.SQRT1_2,
-      s = new Sheet(-1, 45),
-      both = (f) => {
-        for (const q of [1, -1]) f((x, y) => [x * q, y - h]);
-      },
-      way = (P, x, y, deg) => {
-        const a = (deg * Math.PI) / 180;
-        return [P(x, y), P(x + Math.cos(a), y + Math.sin(a))];
-      };
-    s.step((o) => o.beyond([0, 0.5], [-1, 0], [1, 0], 1)).step(
-      (o) => both((P) => o.beyond(P(h, h), P(0, h), P(h, 0), 1, 'in')),
-      true,
-    ); // a triangle with four free corners
-    s.step((o) =>
-      both((P) => {
-        const q = P(h - 0.02, 0.008);
-        o.fold(o.at(q), ...way(P, 0, 0, 33), 1);
-      }),
-    ); // front legs
-    s.step((o) =>
-      both((P) => {
-        const q = P(h - 0.02, 0.008);
-        o.fold(o.at(q), ...way(P, 0.47, 0, 112), 1);
-      }),
-    ); // back legs, knees
-    s.step((o) =>
-      both((P) => {
-        const q = P(0.3, 0.56);
-        o.fold(o.at(q), ...way(P, 0.28, 0.43, 38), 1);
-      }),
-    ); // front feet
-    s.step((o) => o.beyond([0, 0], [-1, -0.13], [1, -0.13], -1)); // a blunt nose
-    return s.step((o) => {
-      for (const [x, a] of [
-        [0.3, 16],
-        [0.16, 12],
-        [0.03, 9],
-      ])
-        both((P) => o.beyond(P(1, 0), P(x, 0), P(x, 1), -1, 'over', a, 'back'));
-    });
-  },
   bomb() {
     const s = new Sheet(-1),
       k = Math.tan(Math.PI / 10),

@@ -48,6 +48,7 @@ x+=(vec2(g.b,g2.g)-.5)*S.w;vec2 uv=x/uRes;float v=texture(tC,uv)[k];vec4 G=uGo[k
 float rim=box(x,uBox)+(g2.b-.5)*5.*uPx+(g.g-.5)*2.2*uPx;v*=clamp(rim/uPx+.5,0.,1.);float m=textureLod(tC,uv,3.2)[k],pool=clamp(v-m,0.,1.);float D=v*(.86+.42*pool+.16*(g2.r-.5)+.10*(g.b-.5));D*=1.-.30*smoothstep(.74,.96,g.g+.16*(g2.r-.4))*(1.-.45*v);v=max(D,max(marks(x),bars(x,k))*uMark*.9);col*=exp(log(uInk[k])*v);}
 float L=texture(tL,f/uRes).r*clamp((box(f,uBox)+(g2.b-.5)*3.*uPx)/uPx,0.,1.),e=abs(box(f,uBox)+(g2.r-.5)*3.2*uPx);L=max(L,clamp((1.05+.7*(g2.g-.3))*uPx-e+.5,0.,1.));L=max(L,marks(f)*uMark);L*=1.-.28*smoothstep(.80,.95,g.g);col=mix(col,uKey,L*.96);o=vec4(col,1.);}`;
 
+import{linked}from'/remix/parts/linking.js';
 export class Press{
 constructor(canvas,{soft=false}={}){
 const gl=(this.gl=canvas.getContext('webgl2',{
@@ -73,17 +74,18 @@ for(const[t,s]of[
 const h=gl.createShader(t);
 gl.shaderSource(h,s);
 gl.compileShader(h);
-if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())
-throw Error(gl.getShaderInfoLog(h));
 gl.attachShader(p,h);
 }
 gl.linkProgram(p);
 const u={};
+linked(gl,p,()=>{
+if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
 for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)-1;i>=0;i--){
 const a=gl.getActiveUniform(p,i),
 n=a.name.replace('[0]','');
 u[n]=gl.getUniformLocation(p,a.name);
 }
+});
 return{p,u};
 };
 this.P={

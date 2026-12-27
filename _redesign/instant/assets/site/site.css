@@ -53,7 +53,7 @@
 .front li a {
   font-weight: 600;
 }
-.front .talks span,
+.front .talks li > span:not(.w),
 .front .writing time {
   color: #c4d0d3;
 }
@@ -150,10 +150,7 @@
   width: 100vw;
   height: 100vh;
   z-index: 0;
-  cursor: grab;
-}
-.js .world:active {
-  cursor: grabbing;
+  cursor: pointer;
 }
 .js:not(.lit) .world {
   visibility: hidden;
@@ -171,20 +168,20 @@
 }
 .js .part {
   position: relative;
-  height: 150vh;
+  height: 130svh;
   pointer-events: none;
 }
 .js .name {
-  height: 130vh;
+  height: 115svh;
 }
 .js .again {
-  height: 120vh;
+  height: 90svh;
 }
 .js .studio {
-  height: 260vh;
+  height: 170svh;
 }
 .js .end {
-  height: 110vh;
+  height: 110svh;
 }
 .js .front .copy {
   position: fixed;
@@ -202,6 +199,20 @@
   clip-path: none;
   pointer-events: auto;
 }
+/* The blast reaches the edge of the plate behind the studio. */
+.js :is(.studio, .leap, .milk):has(.copy.here)::before {
+  content: '';
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #030607f5 2%, #030607da 31%, #03060700 55%);
+}
+@media (max-aspect-ratio: 82/100) {
+  .js :is(.studio, .leap, .milk):has(.copy.here)::before {
+    background: linear-gradient(0deg, #030607f5 7%, #030607bc 56%, #03060700 83%);
+  }
+}
 /* whatever flies past behind them */
 .js .front .copy {
   text-shadow:
@@ -214,6 +225,8 @@
 }
 .w {
   display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .copy a .w {
   text-decoration: inherit;
@@ -233,8 +246,11 @@
   bottom: 1.25rem;
   translate: none;
   width: auto;
-  display: flex;
+  display: grid;
   gap: 0.5rem;
+  --aside-gap: 0;
+  --aside-w: 54ch;
+  --aside-size: 1rem;
 }
 @media (max-width: 79rem) {
   .js .front .name .copy,
@@ -246,14 +262,13 @@
 .js .name .copy p,
 .js .again .copy p {
   margin: 0;
-  font-size: 1.06rem;
-  line-height: 2.75rem;
+  line-height: 1.4;
 }
 @media (min-aspect-ratio: 82/100) and (max-width: 79rem) {
   .js .name .copy p,
   .js .again .copy p {
     font-size: 1rem;
-    line-height: 1.5rem;
+    line-height: 1.4;
   }
   .js .front .name .copy,
   .js .front .again .copy {
@@ -308,6 +323,8 @@
   line-height: 2.75rem;
   position: relative;
   min-width: 4.6rem;
+  background: #04070add;
+  box-shadow: 0 0 0.42rem 0.34rem #04070add;
   white-space: nowrap;
 }
 .clock b {
@@ -438,12 +455,12 @@
   .js .front .copy p,
   .js .front .copy li,
   .js .front .copy .big {
-    font-size: 0.86rem;
+    font-size: 1rem;
     line-height: 1.3;
     margin-top: 0.32rem;
   }
   .js .front .copy .big {
-    font-size: 0.98rem;
+    font-size: 1rem;
   }
   .js .front ul {
     margin-top: 0.4rem;
@@ -488,6 +505,23 @@
   }
 }
 
+.front .go a,
+.front .top a,
+.front .links a {
+  display: inline-block;
+  min-height: 44px;
+  padding-block: 0.64rem;
+}
+.js .front :is(.leap, .milk, .studio, .end) .copy {
+  max-height: calc(100svh - 10rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 23.4rem) {
+  .js .front :is(.leap, .milk, .studio, .end) .copy {
+    max-height: calc(100svh - 12.5rem);
+  }
+}
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
   --exits-top: 11px;
@@ -511,9 +545,8 @@
 }
 @media (max-width: 23.4rem) {
   :root {
-    --exits-top: 9px;
-    --exits-size: 0.78rem;
-    --exits-gap: 0.6rem;
+    --exits-top: 3.3rem;
+    --exits-gap: 1.25rem;
   }
 }
 @media (min-width: 660px) and (max-width: 724px) {
@@ -529,3 +562,21 @@
   }
 }
 /* end */
+@media (min-aspect-ratio: 82/100) {
+  .front .studio h2 {
+    font-size: clamp(1.35rem, 3.72vw, 2.8rem);
+  }
+}
+@media (max-width: 374px) {
+  .js .dash {
+    left: 3vw;
+    right: 3vw;
+    gap: 0.32rem;
+  }
+  .front .dash button {
+    padding-inline: 0.36rem;
+  }
+  .front .clock {
+    min-width: 4.35rem;
+  }
+}

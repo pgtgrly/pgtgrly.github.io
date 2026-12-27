@@ -116,7 +116,7 @@ group.add(this.drops.mesh,this.blast.mesh);
 this.crew();
 this.flash=this.flame({size:0,seed:0.4});
 this.flash.tool=true;
-$('[data-bomb]')?.addEventListener('click',()=>this.explode());
+$('[data-bomb]')?.addEventListener('click',()=>this.explode(),{signal:this.world.events.signal});
 }
 
 row(){
@@ -246,6 +246,7 @@ return[
 }
 
 explode(){
+this.world.shown=null;
 if(this.fuse!==null||(this.since!==null&&this.since<AGAIN+CAST))return;
 if(calm()){
 Object.assign(this,{times:this.times+1,grown:1,since:99});

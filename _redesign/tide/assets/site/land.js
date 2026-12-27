@@ -11,7 +11,7 @@ import { robot, fetch, frozen } from './kit/mascot.js';
 import { WHEN } from './time.js';
 import { plots } from './plots.js';
 import { font, loaded } from './faces.js';
-import { tiles } from './words.js';
+import words, { tiles } from './words.js';
 await loaded;
 // foam: torn lace, thick where there is a lot of it and threads where there is little
 const LACE =
@@ -123,7 +123,7 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);c=mix(c,vec3(1.),clamp(fo,0.,1.)*.5
   out.ground = ground;
 
   /* the name, which is in every age */
-  const text = solid(['PRANAV', 'GARG'], {
+  const text = solid(words.name.toUpperCase().split(/\s+/), {
       height: H,
       weight: 0.145,
       depth: 0.46,

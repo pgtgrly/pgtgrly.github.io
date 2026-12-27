@@ -62,7 +62,6 @@ open(canvas);
 const frame = () => new Promise((go) => requestAnimationFrame(go));
 if (pin !== null && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
 await frame();
-await frame(); // let the painted still be seen first
 
 const flatOf = (v) =>
     new Program(
@@ -94,6 +93,7 @@ const P = {
     'in vec2 vU; out vec4 oC; uniform sampler2D tC; uniform vec4 uFlag; uniform vec2 uNav; float hush(vec2 u){ return max(max(uFlag.x * smoothstep(uFlag.z, uFlag.z - uFlag.w, u.x + (u.y - .5) * .05), uFlag.y * smoothstep(uFlag.z, uFlag.z - uFlag.w, u.y)), .97 * smoothstep(uNav.x - .25, uNav.x - .055, u.x + (u.y - 1.) * .3) * smoothstep(uNav.y - .10, uNav.y, u.y)); } void main(){ vec3 c = texture(tC, vU).rgb; float k = hush(vU); c *= 1. - k * .81; c *= mix(1., 1. / (1. + dot(c, vec3(.3, .55, .15)) / .055), k); oC = vec4(c, 1.); }',
   ),
 };
+await frame(); // the programs can link while the rooms are made
 const main = new Sheet({ deep: true, many: true }),
   flip = new Sheet({ deep: true, mip: true }),
   air = new Sheet(),
@@ -134,6 +134,7 @@ const dark = (n) => {
     },
   };
 };
+await frame();
 const shadow = dark(2048),
   signT = signPaint(words.name),
   paintT = vaultPaint(),
@@ -276,16 +277,18 @@ function layout() {
   company.half = half;
   text = { lo, x: -w / 2, y: lo + (phone ? 0.035 : 0.04), w, h: phone ? cap * 2.42 : cap * 1.22 };
   if (letters) gl.deleteTexture(letters);
+  const inscription = words.name.toUpperCase().trim(),
+    [first, ...last] = inscription.split(/\s+/);
   letters = gild(
-    phone
+    phone && last.length
       ? [
-          { text: 'PRANAV', x: 0.03, y: cap * 1.31, wide: w - 0.06, cap },
-          { text: 'GARG', x: 0.03, y: cap * 0.14, wide: w - 0.06, cap },
+          { text: first, x: 0.03, y: cap * 1.31, wide: w - 0.06, cap },
+          { text: last.join(' '), x: 0.03, y: cap * 0.14, wide: w - 0.06, cap },
         ]
-      : [{ text: 'PRANAV GARG', x: 0.016, y: cap * 0.1, wide: w - 0.05, cap }],
+      : [{ text: inscription, x: 0.016, y: cap * 0.1, wide: w - 0.05, cap }],
     w,
     text.h,
-    phone ? 1400 : 2048,
+    phone ? 1280 : 1920,
   );
   company.phone = phone;
 }
@@ -694,45 +697,71 @@ const parts = $$('.part').map((el) => ({
   here: $('.copy', el).classList.contains('here'),
 }));
 let marksY = [];
+// The case comes to rest for the whole length of a label, even at a larger type size.
+// A long list rides up the glass in the same page scroll, between the brass rails.
 function measure() {
-  const y = scrollY,
-    max = root.scrollHeight - H;
-  {
-    const b = $('.top').getBoundingClientRect();
-    nav = [b.left / W, 1 - b.bottom / H];
-  }
+  const b = $('.top').getBoundingClientRect();
+  nav = [b.left / W, 1 - b.bottom / H];
+  let door = 0;
   marksY = parts.map((p, i) => {
-    const b = p.el.getBoundingClientRect();
-    return i === 0 ? 0 : i === LAST ? max : Math.min(max, b.top + y + (b.height - H) / 2);
+    p.door = door;
+    p.extra = 0;
+    if (i) {
+      const roof = Math.max(b.bottom + 10, H * (phone ? (i === LAST ? 0.39 : 0.31) : 0.075));
+      // Keep the last link and the app keys clear of the rail, including a thumb's height.
+      const floor = H - Math.max(70, H * (phone ? 0.161 : 0.191));
+      const room = floor - roof - p.copy.offsetHeight;
+      p.copy.style.top = Math.round(roof + Math.max(0, room) * 0.49) + 'px';
+      p.extra = Math.max(0, Math.ceil(-room));
+      p.copy.classList.toggle('tall', p.extra > 0);
+      p.lift = null;
+    }
+    const extent = (i === LAST ? H : Math.round(H * 1.32)) + p.extra;
+    p.el.style.height = extent + 'px';
+    door += extent;
+    return p.door;
   });
+  slide();
+}
+function slide() {
+  for (const p of parts.slice(1)) {
+    const lift = Math.round(clamp(scrollY - p.door, 0, p.extra));
+    if (lift === p.lift) continue;
+    p.lift = lift;
+    p.copy.style.translate = lift ? '0 -' + lift + 'px' : '';
+    p.copy.style.setProperty('--trim', 'inset(' + lift + 'px 0 ' + (p.extra - lift) + 'px)');
+  }
 }
 const toU = (y) => {
-    for (let i = 0; i < LAST; i++)
-      if (y <= marksY[i + 1] || i === LAST - 1)
-        return i + clamp((y - marksY[i]) / Math.max(1, marksY[i + 1] - marksY[i]));
+    for (let i = 0; i < LAST; i++) {
+      const end = marksY[i] + parts[i].extra;
+      if (y <= marksY[i + 1]) return i + clamp((y - end) / (marksY[i + 1] - end));
+    }
     return LAST;
   },
   toY = (u) => {
-    const i = clamp(Math.floor(u), 0, LAST - 1);
-    return mix(marksY[i], marksY[i + 1], clamp(u - i));
+    const i = clamp(Math.floor(u), 0, LAST);
+    return i === LAST || u === i ? marksY[i] : mix(marksY[i] + parts[i].extra, marksY[i + 1], clamp(u - i));
   };
 function say(u) {
   parts.forEach((p, i) => {
-    const here = Math.abs(u - i) < 0.3;
+    const here = Math.abs(u - i) < 0.445;
     if (here !== p.here) {
       p.here = here;
       p.copy.classList.toggle('here', here);
     }
   });
+  // During the writing stop the museum lights pick out the frames in reading order.
+  company.pick = Math.abs(u - 2) < 0.4 ? Math.floor(clamp((u - 1.65) / 0.7) * 4.999) : null;
 }
 function put(u) {
   at = clamp(u, 0, LAST);
   const i = Math.min(Math.floor(at), LAST - 1),
     k = at - i;
-  caseX = (i + smooth(0.14, 0.86, k)) * SPAN;
+  caseX = (i + smooth(0.25, 0.75, k)) * SPAN;
 
   {
-    const m = smooth(0.1, 0.62, at),
+    const m = smooth(0.25, 0.65, at),
       s = mix(1, phone ? 0.4 : 0.235, m);
     rect =
       phone || slim
@@ -741,12 +770,12 @@ function put(u) {
   }
   shut = smooth(3.8, 3.97, at);
   flag = [
-    phone ? 0 : smooth(0.25, 0.75, at),
-    phone ? smooth(0.25, 0.75, at) : 0,
-    phone ? 0.68 - 0.05 * smooth(2.3, 2.7, at) : slim ? 0.7 : 0.62,
+    phone ? 0 : smooth(0.25, 0.6, at),
+    phone ? smooth(0.25, 0.6, at) : 0,
+    phone ? 0.78 : Math.max(0.62, 0.2 + parts[1].copy.offsetWidth / W + 0.06),
     phone ? 0.12 : slim ? 0.17 : 0.21,
   ];
-  document.body.classList.toggle('away', at > 0.3);
+  document.body.classList.toggle('away', at >= 0.445);
   say(at);
 }
 let snap = true;
@@ -884,6 +913,8 @@ window.photograph = (u, warm = 0) => {
   return true;
 };
 
+await document.fonts?.load('600 1rem Baskervville');
+await frame();
 if (!size()) await new Promise((go) => addEventListener('resize', () => size() && go(), { once: true }));
 await Promise.all([arriving, compiled(frame, Object.values(P))]);
 for (const m of marks) newNoses.push(m);
@@ -906,6 +937,11 @@ addEventListener('resize', () => {
   }
 });
 document.fonts?.ready.then(measure);
+if ('ResizeObserver' in window) {
+  const observer = new ResizeObserver(measure);
+  for (const p of parts) observer.observe(p.copy);
+}
+addEventListener('scroll', slide, { passive: true });
 let gone = false;
 canvas.addEventListener('webglcontextlost', () => {
   gone = true;
@@ -913,7 +949,14 @@ canvas.addEventListener('webglcontextlost', () => {
 }); // the words stay
 document.addEventListener('focusin', (e) => {
   const i = parts.findIndex((p) => p.copy.contains(e.target));
-  if (i > 0 && Math.abs(shown - i) > 0.2) scrollTo({ top: toY(i), behavior: 'instant' });
+  if (i <= 0) return;
+  const p = parts[i],
+    b = e.target.getBoundingClientRect(),
+    target = b.top + b.height / 2 - p.copy.getBoundingClientRect().top;
+  if (!p.here || p.extra) {
+    const available = p.copy.offsetHeight - p.extra;
+    scrollTo({ top: p.door + clamp(target - available / 2, 0, p.extra), behavior: 'instant' });
+  }
 });
 const status = (t) => {
   const e = $('#say');
@@ -921,7 +964,10 @@ const status = (t) => {
 };
 company.onKnock = () => sound.knock(2);
 const DO = {
-  knock() {
+  knock(x = 0, y = 0.1) {
+    mouse.x = x;
+    mouse.y = y;
+    mouse.moved = 1;
     company.knock();
     sound.knock(3);
     answer = 0.9;
@@ -938,36 +984,12 @@ const DO = {
     sound.set(on);
   },
 };
-$$('.papers li').forEach((li, i) => {
-  for (const e of ['pointerenter', 'focusin'])
-    li.addEventListener(e, () => {
-      company.pick = [0, 1, 2, 3, 4][i];
-      dirty = 3;
-      if (still) render();
-    });
-  for (const e of ['pointerleave', 'focusout'])
-    li.addEventListener(e, () => {
-      company.pick = null;
-      dirty = 3;
-      if (still) render();
-    });
-});
 document.addEventListener('visibilitychange', () =>
   sound.set(!document.hidden && $('[data-do="sound"]')?.getAttribute('aria-pressed') === 'true'),
 );
-$$('[data-do]').forEach((b) => b.addEventListener('click', () => DO[b.dataset.do](b)));
-if (!still) {
-  addEventListener('pointermove', (e) => {
-    const x = (e.clientX / W) * 2 - 1,
-      y = 1 - (e.clientY / H) * 2;
-    mouse.moved += Math.hypot(x - mouse.x, y - mouse.y);
-    mouse.x = x;
-    mouse.y = y;
-  });
-  canvas.addEventListener('pointerdown', (e) => {
-    if (!e.button) DO.knock();
-  });
-}
+$('[data-do="knock"]').addEventListener('click', () => DO.knock());
+$('[data-do="sound"]').addEventListener('click', (e) => DO.sound(e.currentTarget));
+canvas.addEventListener('click', (e) => DO.knock((2 * e.clientX) / W - 1, 1 - (2 * e.clientY) / H));
 if (pin === null) {
   let then = performance.now(),
     slow = 0,
@@ -981,8 +1003,8 @@ if (pin === null) {
     const real = Math.max(0, now_ - then) / 1000;
     if (
       soft
-        ? real < 4 && company.idle > 1.5 && shown === toU(scrollY)
-        : level > 1 && company.idle > 5 && real < 0.03
+        ? !dirty && real < 4 && company.idle > 1.5 && shown === toU(scrollY)
+        : !dirty && level > 1 && company.idle > 5 && real < 0.03 && shown === toU(scrollY)
     )
       return;
     then = now_;
@@ -1003,7 +1025,8 @@ if (pin === null) {
       }
       return;
     }
-    shown += (goal - shown) * (1 - Math.exp(-dt * 6));
+    // Follow the current scroll even when the last picture took longer than a physics step.
+    shown += (goal - shown) * (1 - Math.exp(-Math.min(real, 0.28) * 10));
     if (Math.abs(goal - shown) < 0.0005) shown = goal;
     if (Math.abs(goal - was) > 1.5) {
       shown = goal;
@@ -1011,6 +1034,7 @@ if (pin === null) {
     } else put(shown);
     for (let n = soft ? Math.min(6, Math.ceil(real / 0.05)) : 1; n--;) act(dt);
     render();
+    dirty = 0;
     if (soft || real > 0.25) return;
     if (real > 0.024) {
       slow++;

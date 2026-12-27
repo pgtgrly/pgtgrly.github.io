@@ -8,8 +8,8 @@ import { root, qs, band, still, calm, N, TAN, canvas, stops, $, mod, fail } from
 import { gl, par, done, bake } from './gpu.js';
 import { letters, P, W, want, vw, vh, asp, B, plan, cpu, layout, build } from './pages.js';
 import { into, cam, draw } from './draw.js';
-import { tiles, bomb, bug, clap, mouse, send, deal, come, blow, live } from './board.js';
-import { step, q, visit, spin, advance } from './fall.js';
+import { tiles, bug, clap, glint, send, deal, come, blow, live } from './board.js';
+import { yFor, q, visit, spin, advance } from './fall.js';
 import { listen } from './noises.js';
 
 /* one sound that seems to fall for ever, if you ask for it */
@@ -55,7 +55,7 @@ export const seenNow = () => !document.hidden && !(band && scrollY > canvas.clie
     const raw = Math.max(0, now - state.last) / 1000;
     state.last = now;
     if (!seenNow()) return;
-    advance(clamp(raw, 0, 0.05));
+    advance(clamp(raw, 0, 0.05), raw);
     draw();
     if (raw < 1.5 && raw > 0 && !calm) {
       state.slow = raw > 1 / 36 ? state.slow + raw : Math.max(0, state.slow - raw * 0.6);
@@ -75,7 +75,7 @@ if (!band) {
   addEventListener(
     'scroll',
     () => {
-      if (scrollY !== state.lastY) state.idle = 0;
+      if (state.pin != null) return;
       const down = scrollY > state.lastY;
       if (down) spin();
       state.lastY = scrollY;
@@ -83,47 +83,6 @@ if (!band) {
     },
     { passive: true },
   );
-  addEventListener(
-    'wheel',
-    (e) => {
-      state.idle = 0;
-      if (scrollY <= 0 && e.deltaY < 0 && !e.ctrlKey) {
-        state.off -= N;
-        scrollTo({ top: step * N - 2, behavior: 'instant' });
-        state.lastY = scrollY;
-      }
-    },
-    { passive: true },
-  );
-  let ty = 0;
-  addEventListener(
-    'touchstart',
-    (e) => {
-      ty = e.touches[0].clientY;
-      state.idle = 0;
-    },
-    { passive: true },
-  );
-  addEventListener(
-    'touchmove',
-    (e) => {
-      state.idle = 0;
-      if (scrollY <= 0 && e.touches[0].clientY > ty + 12) {
-        state.off -= N;
-        scrollTo({ top: step * N - 2, behavior: 'instant' });
-        state.lastY = scrollY;
-      }
-    },
-    { passive: true },
-  );
-  addEventListener('keydown', (e) => {
-    state.idle = 0;
-    if (scrollY <= 0 && ['ArrowUp', 'PageUp'].includes(e.key) && !e.target.closest?.('button')) {
-      state.off -= N;
-      scrollTo({ top: step * N - 2, behavior: 'instant' });
-      state.lastY = scrollY;
-    }
-  });
   const world = (e) => {
     const i = mod(Math.round(state.z)),
       c = cam(state.z);
@@ -136,6 +95,11 @@ if (!band) {
   const tap = (e) => {
     if (Math.abs(state.z - Math.round(state.z)) > 0.2) return;
     const [i, x, y] = world(e);
+    glint.on = true;
+    glint.until = state.t + 1.5;
+    glint.tx = (e.clientX / innerWidth) * 2 - 1;
+    glint.ty = 1 - (e.clientY / innerHeight) * 2;
+
     if (i === 1) {
       const b = plan[1].u.uBomb;
       if (Math.hypot(x - b[0], y - b[1]) < b[2] * 1.25) return blow();
@@ -156,45 +120,17 @@ if (!band) {
       draw();
     }
   };
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
-    const at = performance.now();
-    clearTimeout(state.held?.w);
-    const me = { x: e.clientX, y: e.clientY, at, way: e.shiftKey ? -1 : 1 };
-    me.w = setTimeout(() => {
-      if (calm) return;
-      state.held = me;
-      bomb.way = me.way;
-      root.classList.add('held');
-      wake();
-    }, 220);
-    const end = (ev) => {
-        clearTimeout(me.w);
-        state.held = null;
-        root.classList.remove('held');
-        for (const n of ['pointerup', 'pointercancel']) removeEventListener(n, end);
-        removeEventListener('pointermove', move);
-        if (
-          ev.type === 'pointerup' &&
-          performance.now() - at < 230 &&
-          Math.hypot(ev.clientX - me.x, ev.clientY - me.y) < 8
-        )
-          tap(ev);
-      },
-      move = (ev) => {
-        if (!state.held && Math.hypot(ev.clientX - me.x, ev.clientY - me.y) > 9) clearTimeout(me.w);
-      };
-    for (const n of ['pointerup', 'pointercancel']) addEventListener(n, end);
-    addEventListener('pointermove', move, { passive: true });
-  });
-  canvas.addEventListener('contextmenu', (e) => {
-    if (state.held) e.preventDefault();
-  });
+  canvas.addEventListener('click', tap);
   $('[data-blow]')?.addEventListener('click', blow);
   for (const s of stops)
-    s.addEventListener('focusin', () => {
+    s.addEventListener('focusin', (event) => {
       const i = +s.dataset.stop;
-      if (mod(Math.round(state.z)) !== i || Math.abs(state.z - Math.round(state.z)) > 0.12) visit(i);
+      if (
+        mod(Math.round(state.z)) !== i ||
+        Math.abs(state.z - Math.round(state.z)) > 0.12 ||
+        (state.rows[i]?.more && event.target.matches(':focus-visible'))
+      )
+        visit(i, event.target);
     });
   for (const a of document.querySelectorAll('a[href^="#"]'))
     a.addEventListener('click', (e) => {
@@ -206,20 +142,10 @@ if (!band) {
       }
     });
 }
-addEventListener(
-  'pointermove',
-  (e) => {
-    if (e.pointerType === 'touch') return;
-    mouse.on = true;
-    mouse.tx = (e.clientX / innerWidth) * 2 - 1;
-    mouse.ty = 1 - (e.clientY / innerHeight) * 2;
-  },
-  { passive: true },
-);
-document.documentElement.addEventListener('pointerleave', () => {
-  mouse.on = false;
-  mouse.tx = mouse.ty = 0;
-});
+if (!band)
+  $('.return').addEventListener('focusin', () => {
+    if (mod(Math.round(state.z)) < 5) visit(6);
+  });
 document.addEventListener('visibilitychange', () => {
   state.last = performance.now();
   wake();
@@ -276,8 +202,7 @@ const start = () => {
     const i = stops.findIndex((s) => '#' + s.id === location.hash);
     state.ready = true;
     if (i > 0 && !band && state.pin == null) {
-      state.off = +stops[i].dataset.stop - scrollY / step;
-      state.z = q();
+      visit(+stops[i].dataset.stop);
     }
     state.lastY = scrollY;
     advance(0.001);
@@ -292,7 +217,7 @@ const start = () => {
     if (canvas.clientWidth === vw && canvas.clientHeight === vh) return;
     const f = band ? 0 : q();
     layout();
-    if (!band && state.pin == null) state.off = f - scrollY / step;
+    if (!band && state.pin == null) scrollTo({ top: yFor(f - state.off), behavior: 'instant' });
     draw();
   });
   document.fonts?.ready.then(() => {
@@ -309,15 +234,15 @@ const start = () => {
       tiles,
       bug,
       clap,
-      mouse,
+      glint,
       go: (v) => {
         state.pin = v;
       },
     };
     window.photograph = (v, n = 20) => {
+      if (v < 0 || v >= N) return false;
       state.pin = v;
-      // held still the page isn't scrolled, and these two would stand where nobody sees them
-      $('.exits').style.visibility = v < 0.5 ? '' : 'hidden';
+      if (!band) scrollTo({ top: yFor(v), behavior: 'instant' });
       for (let i = 0; i < n; i++) advance(0.05);
       draw();
       return [mod(Math.floor(v)), B.w];

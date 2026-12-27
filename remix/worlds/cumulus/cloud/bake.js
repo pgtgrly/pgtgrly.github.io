@@ -22,7 +22,7 @@ const layer=n[0]*n[1]*n[2];
 const out=new Float32Array(layer*made.length*2);
 made.forEach((m,i)=>{
 const d=distances(m.puffs,box,n,{near:2.2});
-carve(d,box,n,roomOf(list[i].word,list[i].tall,list[i].thick));
+carve(d,box,n,roomOf(list[i].word,list[i].tall,list[i].thick,list[i].gap));
 const side=lee(d,n,5,size[0]/n[0]);
 for(let k=0,at=layer*i*2;k<layer;k++,at+=2){
 out[at]=d[k];
@@ -70,5 +70,6 @@ skies:({hours,high,turn})=>({made:skies(hours,high,turn)}),
 };
 self.onmessage=({data:{what,...rest}})=>{
 const made=JOBS[what](rest);
-self.postMessage(made,made.d?[made.d.buffer]:[]);
+const transfer=made.d?[made.d.buffer]:Object.values(made.made).map((s)=>s.data.buffer);
+self.postMessage(made,transfer);
 };

@@ -4,22 +4,20 @@ import { state, L } from './state.js';
 import { clamp } from './kit/shape.js';
 import { PLACE } from './city.js';
 import { band, fixed, sky, show } from './page.js';
-import { mouse, look } from './places.js';
-import { where, settle, turn } from './walk.js';
+import { look } from './places.js';
+import { where, turn } from './walk.js';
 import { burn } from './fuse.js';
-import { trail } from './sparkler.js';
 
-// where the two on the raft look, as an offset from straight ahead: at what was just touched, or at the pointer
+// where the two on the raft look, as an offset from straight ahead: at the last tap
 const seen = () => {
   const mid = L.at[1]?.raft?.x ?? 0,
     [x, y, till] = show.gaze || [0, 0, -1];
   if (till > show.now) return [clamp(x - mid, -1, 1), clamp(y, -1, 1)];
-  return mouse.x || mouse.y ? [clamp(mouse.sx - mid, -1, 1), clamp(-mouse.sy, -1, 1)] : null;
+  return null;
 };
 
 export function tick(dt, blind) {
   state.clock += dt;
-  if (!fixed && !band) settle(dt);
   const pos = where();
   if (fixed) state.shown = pos;
   else {
@@ -37,7 +35,7 @@ export function tick(dt, blind) {
       state.speed = 0;
     }
   }
-  const i = Math.round(state.shown);
+  const i = Math.round(pos);
   if (i !== state.cur) turn(i);
   if (
     state.cur !== show.cue &&
@@ -54,11 +52,8 @@ export function tick(dt, blind) {
     }
     tick.m = m;
   }
-  for (const k of ['x', 'y']) mouse['s' + k] += (mouse[k] - mouse['s' + k]) * Math.min(1, dt * 2.2);
   look(state.shown);
   if (show.raft) show.raft.step(dt, Math.abs(state.shown - 1) < 0.8, seen());
-  mouse.k += ((mouse.on ? 1 : 0) - mouse.k) * Math.min(1, dt * 7);
-  sky.near = [mouse.wx || 0, mouse.wy || 0, mouse.k];
   sky.when = [
     band ? 0.3 : 0.22 * clamp(1 - state.shown / 3),
     state.clock,
@@ -73,7 +68,6 @@ export function tick(dt, blind) {
   sky.dir = PLACE.bridge.f;
   sky.train = fixed ? 330 : state.train;
   if (blind) return;
-  trail();
   burn(dt);
   show.shine();
   show.drift(sky.eye, sky.axes);

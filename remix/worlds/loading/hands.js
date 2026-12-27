@@ -10,17 +10,6 @@ import{taps4,draw}from'./draw.js';
 import{text}from'./text.js';
 import{tick}from'./scene.js';
 
-
-export let mouse=null,
-held=null,
-down=null;
-export const point=()=>{
-if(!mouse||!state.cam)return;
-const q=onPage(state.cam,(mouse[0]/state.w)*2-1,1-(mouse[1]/state.h)*2);
-W.hand[0]=q[0];
-W.hand[1]=q[1];
-if(held&&!look.at)look.at=q;
-};
 const letterAt=(x,y)=>{
 let b=-1,
 d=1.4;
@@ -43,6 +32,9 @@ return b;
 export function tap(x,y){
 const k=letterAt(x,y);
 if(k<0)return false;
+W.hand[0]=x;
+W.hand[1]=y;
+W.hand[2]=1;
 state.taps.unshift({x,y,at:state.now});
 state.taps.length=Math.min(state.taps.length,6);
 taps4.fill(0);
@@ -69,77 +61,16 @@ for(let i=0;i<s*20;i++)tick(0.05);
 draw(0.6);
 text();
 }
-canvas.addEventListener('pointerdown',(e)=>{
-if(e.button)return;
-mouse=[e.clientX,e.clientY];
-point();
-down={
-x:e.clientX,
-y:e.clientY,
-t:performance.now(),
-id:e.pointerId,
-near:setTimeout(()=>{
-if(down&&!still){
-held=true;
-look.at=null;
-root.classList.add('near');
-down.used=true;
-}
-},260),
-};
-});
-const lift0=(e)=>{
-if(!down)return;
-clearTimeout(down.near);
-const d=down;
-down=null;
-held=null;
-root.classList.toggle('near',state.closer);
-if(e.type==='pointerup'&&!d.used&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<9){
-const q=onPage(state.cam,(e.clientX/state.w)*2-1,1-(e.clientY/state.h)*2);
-if(!tap(...q)&&state.at<0.01)
-scrollBy({top:innerHeight*0.9,behavior:still?'auto':'smooth'});
-}
-if(e.pointerType!=='mouse')look.over=false;
-};
-addEventListener('pointerup',lift0);
-addEventListener('pointercancel',lift0);
-addEventListener('contextmenu',(e)=>{
-if(e.target===canvas&&down&&matchMedia('(hover: none)').matches)e.preventDefault();
-});
-addEventListener(
-'pointermove',
-(e)=>{
-mouse=[e.clientX,e.clientY];
-if(e.pointerType==='mouse'){
-look.tx=(e.clientX/state.w)*2-1;
-look.ty=1-(e.clientY/state.h)*2;
-look.over=e.target===canvas;
-}else if(down){
-look.over=true;
-if(!held&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>9){
-clearTimeout(down.near);
-}
-}
-if(still&&!fixed&&!state.queued)
-state.queued=requestAnimationFrame(()=>{
-state.queued=0;
-});
-},
-{passive:true},
-);
-root.addEventListener('pointerleave',()=>{
-look.over=false;
-look.tx=look.ty=0;
+canvas.addEventListener('click',(e)=>{
+if(!state.cam)return;
+tap(...onPage(state.cam,(e.clientX/state.w)*2-1,1-(e.clientY/state.h)*2));
 });
 
-canvas.addEventListener(
-'touchmove',
-(e)=>{
-if(held&&e.cancelable)e.preventDefault();
-},
-{passive:false},
-);
+const leave=()=>{
+if(state.closer)DO.near(document.querySelector('[data-do="near"]'));
+};
+addEventListener('scroll',leave,{passive:true});
+document.querySelector('main').addEventListener('focusin',leave);
 export const DO={
 light(){
 if(show.light(state.now)){
@@ -148,6 +79,7 @@ settle(9.6);
 }
 },
 tap(){
+if(!state.cam)return;
 const q=front(clamp(state.p,0.01,0.966)),
 a=[state.cam.x,state.cam.y],
 L=letterAt(...a)>=0?a:q;
@@ -162,6 +94,7 @@ if(!best||d<best[2])best=[...P,d];
 tap(...(best||L));
 },
 near(b){
+if(!state.cam)return;
 state.closer=!state.closer;
 root.classList.toggle('near',state.closer);
 b.setAttribute('aria-pressed',state.closer);
@@ -192,6 +125,6 @@ stops[i].querySelector('h1,h2')?.focus({preventScroll:true});
 });
 export const goTo=(i,smooth_=true)=>
 scrollTo({
-top:STOPS[i]*(root.scrollHeight-innerHeight),
+top:(i/(STOPS.length-1))*(root.scrollHeight-innerHeight),
 behavior:still||!smooth_?'instant':'smooth',
 });

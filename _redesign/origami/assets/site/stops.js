@@ -9,7 +9,6 @@ const LYING = { up: 1, turn: -45 },
     crane: { up: 1, turn: 0 },
     fox: { up: -1, turn: 0 },
     boat: { up: 1, turn: 0 },
-    frog: { up: -1, turn: 45 },
     botch: { up: -1, turn: 45 },
     bomb: { up: -1, turn: 0 },
     penguin: { up: 1, turn: 0 },
@@ -39,18 +38,13 @@ const PLACES = {
   talks: {
     model: 'fox',
     wide: { side: 1, x: 0.86, s: 1.26, y: 0.02, r: [-12, 10, 0] },
-    tall: { x: 0, y: 0.42, s: 1.12, r: [-12, 8, 0] },
+    tall: { x: 0, y: 0.49, s: 1.04, r: [-12, 8, 0] },
     full: { x: 0, y: 0.57, s: 0.76, r: [-12, 8, 0] },
   },
   writing: {
     model: 'boat',
     wide: { side: -1, x: 0.96, s: 0.79, y: 0.02, r: [-14, 16, 3] },
-    tall: { x: 0, y: 0.54, s: 1, r: [-14, 14, 3] },
-  },
-  frog: {
-    model: 'frog',
-    wide: { side: 1, x: 0.92, s: 1.5, y: 0, r: [-24, 0, -12] },
-    tall: { x: 0, y: 0.34, s: 1.6, r: [-26, 0, -10] },
+    tall: { x: 0, y: 0.59, s: 0.92, r: [-14, 14, 3] },
   },
   studio: {
     model: 'botch',
@@ -70,7 +64,7 @@ const PLACES = {
 const NARROW = 1.55, // below this width for its height everything gets smaller
   TALL = 0.82, // and below this it is a phone
   LONG = 4, // a list with more in it than this needs more of a phone
-  HOLD = 0.14; // the part of the way to the next stop for which nothing changes yet, at both ends
+  HOLD = 0.21; // the part of the way to the next stop for which nothing changes yet, at both ends
 
 export class Stops {
   constructor() {
@@ -129,8 +123,26 @@ export class Stops {
       at = i + clamp((k - HOLD) / (1 - 2 * HOLD));
     return calm ? Math.round(at) : at;
   }
+  // Keep each caption on the table until its model is part way through unfolding.
+  display(u) {
+    const i = Math.round(u);
+    const opacity = clamp((0.47 - Math.abs(i - u)) / 0.135);
+    if (this.here === i && this.on === opacity) return;
+    if (this.here !== i) {
+      this.acts[this.here]?.classList.remove('reading');
+      this.acts[i].classList.add('reading');
+      this.here = i;
+    }
+    this.acts[i].style.setProperty('--strength', opacity.toFixed(3));
+    this.acts[i].classList.toggle('changing', opacity < 0.92);
+    this.on = opacity;
+  }
   go(i) {
-    scrollTo({ top: this.spot(i), behavior: 'instant' });
+    const k = Math.floor(i),
+      f = i - k;
+    const start = this.spot(k);
+    const y = f ? start + (HOLD + (1 - 2 * HOLD) * f) * (this.spot(k + 1) - start) : start;
+    scrollTo({ top: y, behavior: 'instant' });
   }
   #follow(e, a) {
     const i = this.acts.findIndex((x) => x.id === a.hash.slice(1));

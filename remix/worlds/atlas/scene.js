@@ -279,9 +279,7 @@ p.append(' ',b);
 root.classList.toggle('told',!!t);
 clearTimeout(say.t);
 const off=()=>
-p.matches(':hover')||p.contains(document.activeElement)
-?(say.t=setTimeout(off,3000))
-:root.classList.remove('told');
+p.contains(document.activeElement)?(say.t=setTimeout(off,3000)):root.classList.remove('told');
 say.t=setTimeout(off,place?40000:9000);
 };
 const places=()=>{
@@ -305,7 +303,7 @@ kind:'Mountains',
 },
 {
 name:'Open sea',
-el:$('#q'),
+el:$('[data-do=surprise]'),
 x:state.L.P.word.x,
 y:state.L.P.word.y,
 dot:[state.L.P.word.x,state.L.P.word.y],
@@ -368,37 +366,20 @@ const inView=seen(state.L.P.word.x,state.L.P.word.y,-60)&&!s.whole;
 if(!inView)
 fly(state.L.P.word.x+(state.L.small?0:-46),state.L.P.word.y-(state.L.small?120:20));
 };
-export const sea=$('[data-turn=sea]'),
-sunk=$('[data-turn=sun]'),
-press2=(n,v)=>{
-const b=$(`[data-do=${n}]`);
-b.setAttribute('aria-pressed',v);
+export const press2=(n,v)=>{
 s[n+'To']=v?1:0;
 if(calm){
 s[n]=s[n+'To'];
 state.all=true;
 }
 };
-sea.oninput=()=>{
-const v=+sea.value/100;
-s.seaTo=v<0?v*3.1:v*11;
+export function tide(value){
+s.seaTo=value*(value<0?3.1:11);
 if(calm){
 s.sea=s.seaTo;
 state.all=true;
 }
-sea.setAttribute('aria-valuetext',v?(v<0?'lower':'higher'):'as printed');
-if(v<-0.62&&!s.found){
-s.found=1;
-say('The sea has gone out. There is something written on its floor, further east.');
 }
-};
-sunk.oninput=()=>{
-s.sunTo=(+sunk.value*Math.PI)/180;
-if(calm){
-s.sun=s.sunTo;
-state.all=true;
-}
-};
 const LEFT=[
 'like a star',
 'with a lagoon',
@@ -460,12 +441,7 @@ surprise(){
 let t;
 do t=LUCKY[Math.floor(Math.random()*LUCKY.length)];
 while(t===s.word);
-$('#q').value=t.toLowerCase();
 go(t);
-},
-rain(){
-press2('rain',!s.rainTo);
-say(s.rainTo?'Rain. The rivers are filling.':'');
 },
 bomb(){
 if(s.burn>0)return;
@@ -494,7 +470,7 @@ b.setAttribute('aria-pressed',!!snd);
 };
 const index=$('#index');
 function openIndex(){
-index.textContent='';
+index.replaceChildren(index.querySelector('button[data-do]'));
 const groups={};
 for(const p of places())(groups[p.kind]||=[]).push(p);
 for(const k in groups){
@@ -516,7 +492,7 @@ top:Math.max(0,(p.dot[1]-state.L.Hu/2+state.L.top+state.L.rim)*state.L.k),
 behavior:'smooth',
 });
 };
-b.onfocus=b.onpointerenter=see;
+b.onfocus=see;
 li.append(b);
 u.append(li);
 }
@@ -543,18 +519,6 @@ state.all=true;
 addEventListener('click',(e)=>{
 const b=e.target.closest?.('[data-do]');
 if(b)DO[b.dataset.do]?.(b);
-});
-$('.ask').onsubmit=(e)=>{
-e.preventDefault();
-go($('#q').value||$('#q').placeholder);
-if(state.L.small)$('#q').blur();
-};
-addEventListener('keydown',(e)=>{
-if(e.key==='Escape')closeIndex(true);
-if(/^(INPUT|BUTTON)$/.test(document.activeElement?.tagName))return;
-if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-s.push=(e.key==='ArrowLeft'?-1:1)*900;
-}
 });
 
 function touch(x,y){
@@ -636,56 +600,10 @@ const spot=(e)=>{
 const z=s.z/state.L.k;
 return[s.cx+e.clientX*z,s.cy+e.clientY*z];
 },
-hand={on:0,v:[0,0]};
-table.addEventListener('pointerdown',(e)=>{
-if(e.button||e.target.closest('a,button,input,.note,li'))return;
-Object.assign(hand,{
-on:1,
-x:e.clientX,
-y:e.clientY,
-go:0,
-id:e.pointerId,
-v:[0,0],
-t:performance.now(),
-touch:e.pointerType==='touch',
-});
-});
-addEventListener('pointermove',(e)=>{
-if(hand.on&&e.pointerId===hand.id){
-const dx=e.clientX-hand.x,
-dy=e.clientY-hand.y;
-if(!hand.go&&Math.hypot(dx,dy)<5)return;
-if(!hand.go){
-hand.go=1;
-root.classList.add('grip');
-try{
-table.setPointerCapture(e.pointerId);
-}catch{}
-}
-const n=performance.now(),
-dt=Math.max(8,n-hand.t);
-hand.t=n;
-const z=s.z;
-s.x=clamp(s.x-(dx/state.L.k)*z,...reach());
-if(!hand.touch)scrollBy({top:-dy*z,behavior:'instant'});
-hand.v=[
-mix(hand.v[0],(-dx/state.L.k/dt)*1000,0.4),
-hand.touch?0:mix(hand.v[1],(-dy/dt)*1000,0.4),
-];
-hand.x=e.clientX;
-hand.y=e.clientY;
-}else if(e.pointerType==='mouse'&&!calm)
-s.leanTo=(e.clientX/state.W-0.5)*1.1+(e.clientY/state.V-0.5)*-0.35;
-});
-const let2=(e)=>{
-if(!hand.on||e.pointerId!==hand.id)return;
-hand.on=0;
-root.classList.remove('grip');
-if(!hand.go&&e.type==='pointerup')touch(...spot(e));
-if(hand.go&&performance.now()-hand.t<90&&!calm)hand.fling=1;
+spill=(e)=>{
+if(!e.target.closest('a,button,.note,li'))touch(...spot(e));
 };
-addEventListener('pointerup',let2);
-addEventListener('pointercancel',let2);
+table.addEventListener('click',spill);
 document.addEventListener('focusin',(e)=>{
 if(!map.contains(e.target))return;
 const r=e.target.getBoundingClientRect();
@@ -703,8 +621,7 @@ if(!s.fly&&!raf)wake();
 
 let raf=0,
 then=0,
-slow=false,
-met=false;
+slow=false;
 const slows=[];
 function frame(now){
 raf=0;
@@ -727,28 +644,10 @@ slow=m>90;
 move(dt);
 flying(dt);
 tick(dt);
-if(
-!met&&
-!s.word&&
-state.ready&&
-seen(state.L.P.word.x,state.L.P.word.y,-120)&&
-!s.whole&&
-!s.fly
-){
-met=true;
-raise('MANGO');
-}
 draw();
 wake();
 }
 function move(dt){
-if(hand.fling){
-const f=Math.exp(-3.2*dt);
-hand.v=hand.v.map((v)=>v*f);
-s.x=clamp(s.x+hand.v[0]*dt,...reach());
-if(Math.abs(hand.v[1])>20)scrollBy({top:hand.v[1]*dt,behavior:'instant'});
-if(Math.hypot(...hand.v)<24)hand.fling=0;
-}
 if(s.push){
 s.x=clamp(s.x+s.push*dt,...reach());
 s.push*=Math.exp(-4*dt);
@@ -837,7 +736,7 @@ world.step(warm);
 view();
 draw();
 };
-root.classList.add('lit');
+root.classList.add('lit','developing');
 lay();
 tick(0.001);
 draw();

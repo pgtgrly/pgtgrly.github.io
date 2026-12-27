@@ -43,7 +43,8 @@ last=i===LAST-1;
 if(!i)return[0,0];
 if(!it.flowing){
 const m=Math.min(max,b.top+y+(last?it.H*0.35:(b.height-it.H)/2));
-return[m,m];
+
+return[i===1?Math.min(it.H,m):m,m];
 }
 return last
 ?[b.top+y+it.H*0.1,b.top+y+it.H*0.35]
@@ -67,15 +68,23 @@ b.height/it.H/2+0.005,
 ];
 });
 for(const a of $$('.raft a')){
-const b=a.getBoundingClientRect();
-const o=a.off||[0,0];
-a.rect={x:b.left+b.width/2-o[0],y:b.top+b.height/2-o[1],r:b.width/2};
+const cell=a.parentElement.getBoundingClientRect(),
+label=a.getBoundingClientRect();
+a.rect={
+x:cell.left+cell.width/2,
+y:cell.top+cell.height/2,
+r:cell.width/(2*0.92),
+dx:Math.max(0,(cell.width-label.width)/2-1),
+dy:Math.max(0,(cell.height-label.height)/2-1),
+};
 }
 }
 export const toU=(y)=>{
-for(let i=0;i<LAST;i++)
-if(y<=it.marks[i+1][0]||i===LAST-1)
-return i+clamp((y-it.marks[i][1])/Math.max(1,it.marks[i+1][0]-it.marks[i][1]));
+for(let i=0;i<LAST;i++){
+if(y>it.marks[i+1][0]&&i<LAST-1)continue;
+const p=clamp((y-it.marks[i][1])/Math.max(1,it.marks[i+1][0]-it.marks[i][1]));
+return i+(it.flowing||i===LAST-1?p:smooth(0.24,0.76,p));
+}
 return LAST;
 };
 export const toY=(v)=>{
@@ -122,7 +131,7 @@ u.uOpen.value=smooth(5.2,5.85,v);
 if(was>0.04!==u.uOpen.value>0.04)say.turn();
 H0.open(u.uOpen.value);
 parts.forEach((p,i)=>{
-const here=Math.abs(v-i)<0.3||(i===LAST-1&&v>i);
+const here=Math.abs(v-i)<0.36||(i===LAST-1&&v>i);
 if(here!==p.here){
 p.here=here;
 p.copy.classList.toggle('here',here);
@@ -132,6 +141,7 @@ if(here)say.sound.mood(i);
 const j=clamp(Math.round(v),0,LAST-1),
 h=it.hush[j];
 if(h){
+lens.u.uSign.value=tall()?1-smooth(0.18,0.85,v):0;
 lens.u.uHush.value.set(...h);
 lens.u.uLoose.value=j<LAST-1?1:0;
 if(it.nav)

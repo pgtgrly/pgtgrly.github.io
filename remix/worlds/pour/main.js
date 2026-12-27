@@ -31,6 +31,7 @@ stillAt=-1;
 const plain=(e)=>{
 console.info('The liquid could not start, so the page is showing its words alone.',e);
 root.classList.remove('js','lit');
+root.classList.add('flat');
 };
 const measure=()=>{
 tops=stops.map((e)=>[e.offsetTop,e.offsetHeight]);
@@ -70,7 +71,7 @@ any=false;
 measure();
 if(w)w.svh=stops[0].firstElementChild.clientHeight;
 $('.keys')?.classList.remove('set');
-for(const e of $$('.keys li'))e.style.transform='';
+for(const e of $$('.keys li'))e.style.removeProperty('--x');
 w?.size(W,H);
 dirty=true;
 return true;
@@ -129,7 +130,7 @@ if(!p||!root.classList.contains('lit'))return;
 const i=stops.indexOf(p.closest('.stop')),
 b=p.closest('.text'),
 r=e.target.getBoundingClientRect(),
-lo=tall?b.getBoundingClientRect().top+24:0;
+lo=tall?b.getBoundingClientRect().top+24:$('.top').getBoundingClientRect().bottom;
 if(r.top>lo&&r.bottom<innerHeight-8&&Math.round(s)===i)return;
 const[t,h]=tops[i],
 vh=innerHeight,
@@ -209,7 +210,7 @@ tell(`${later}. The thud lit the fuse.`);
 w.flashAt=st.spark;
 w.flash=0.035+0.03*Math.sin(G.t*47)*Math.sin(G.t*31);
 w.hear?.('hiss',0,1);
-if(w.down1&&w.hand&&Math.hypot(w.hand.x-st.spark[0],w.hand.y-st.spark[1])<0.24){
+if(w.hand&&Math.hypot(w.hand.x-st.spark[0],w.hand.y-st.spark[1])<0.24){
 G.mode='idle';
 G.t=0;
 w.flash=0;
@@ -295,26 +296,10 @@ e.d[1]=fly;
 }
 
 
-const free=(e)=>!e.target.closest?.('a, button, .skip');
-let kept=0;
 function input(){
-addEventListener(
-'pointermove',
-(e)=>{
-if(STILL)return;
-w.pointer=
-e.pointerType==='touch'&&!w.down1?null:free(e)||w.down1?[e.clientX,e.clientY]:null;
-w.look=[(e.clientX/W)*2-1,(e.clientY/H)*2-1];
-},
-{passive:true},
-);
-addEventListener(
-'pointerdown',
-(e)=>{
-if(STILL||e.button||!free(e))return;
-w.pointer=[e.clientX,e.clientY];
-w.press(true);
-kept=0;
+addEventListener('click',(e)=>{
+if(STILL||e.target.closest('a,button,.skip,.say')||!window.getSelection()?.isCollapsed)return;
+w.pour(e.clientX,e.clientY);
 if(w.at?.key==='studio'&&w.cam){
 const st=w.at,
 a=w.toScreen(st.F.at[0],st.F.at[1],0.3);
@@ -324,38 +309,12 @@ G.mode==='idle'
 )
 act('fuse');
 }
-},
-{passive:true},
-);
-const up=(e)=>{
-if(!w.down1)return;
-const touch=e.pointerType==='touch';
-w.touch=touch;
-if(w.hold<0.45)kept=0.6;
-else{
-w.press(false);
-if(touch)w.pointer=null;
-}
-};
-addEventListener('pointerup',up);
-addEventListener('pointercancel',(e)=>{
-w.press(false);
-w.pointer=null;
-kept=0;
-});
-addEventListener('blur',()=>{
-w.press(false);
-w.pointer=null;
-});
-D.addEventListener('pointerleave',(e)=>{
-if(e.pointerType!=='touch')w.pointer=null;
 });
 for(const a of $$('[data-wash]'))
-for(const n of['pointerenter','focus'])
-a.addEventListener(n,()=>{
+a.addEventListener('focus',()=>{
 if(!STILL&&w.at?.ready&&a.closest('.stop').id===w.at.key)w.at.wash(+a.dataset.wash);
 });
-$('.take')?.addEventListener('click',()=>act('take'));
+$('.go .take')?.addEventListener('click',()=>act('take'));
 $('.wait')?.addEventListener('click',()=>act('wait'));
 const b=$('.sound');
 b?.addEventListener('click',async()=>{
@@ -366,26 +325,19 @@ w.hear=on?m.start():(m.stop(),null);
 });
 }
 function step(dt){
-if(kept>0&&(kept-=dt)<=0){
-kept=0;
-w.press(false);
-if(w.touch)w.pointer=null;
-}
 w.tick(dt);
 }
 function keys(){
 const li=$$('.keys li');
 if(!li.length||!w?.cam||w.at.key!=='links'||!root.classList.contains('lit'))return;
 const F=w.at.F;
-
+const y=w.toScreen(F.at[0],F.at[1]-0.78,0)[1];
+$('.find').style.setProperty('--rail',Math.round(y)+'px');
 li[0].parentElement.classList.add('set');
 li.forEach((e,i)=>{
-const[x,y]=w.toScreen(F.at[0]+(i-2)*F.gap,F.at[1]-0.78,0);
-e.style.transform=`translate(-50%, 0) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+const[x]=w.toScreen(F.at[0]+(i-2)*F.gap,F.at[1]-0.78,0);
+e.style.setProperty('--x',x.toFixed(1)+'px');
 });
-
-$('.outs').style.top=
-`${(w.toScreen(F.at[0],F.at[1]-0.78,0)[1]+li[0].offsetHeight*1.3).toFixed(1)}px`;
 }
 function camera(dt){
 const k=1-Math.exp(-dt*2.5),
@@ -517,7 +469,7 @@ w=new World(canvas,{tall,still:STILL});
 w.svh=stops[0].firstElementChild.clientHeight;
 w.play=null;
 w.size(W,H,PIN||STILL?1:LEVELS[level]);
-w.programs('name');
+const opening=w.programs('name');
 addEventListener('resize',()=>{
 if(size()&&w.at){
 if(PIN)pinned(+Q.get('u'),2);
@@ -538,7 +490,8 @@ e.preventDefault();
 live=false;
 plain('lost');
 });
-while(!PIN&&!w.compiled)await new Promise((r)=>setTimeout(r,30));
+while(!PIN&&!(w.compiled&&w.g.ready(opening.front)&&w.g.ready(opening.bake)))
+await new Promise((r)=>setTimeout(r,30));
 if(PIN){
 const k=$('.keys');
 if(k)k.style.transition='none';
@@ -571,7 +524,7 @@ return level;
 };
 }
 D.addEventListener('visibilitychange',()=>{
-if(D.hidden)w?.press(false);
+if(D.hidden)w?.endPour();
 });
 D.addEventListener('click',(e)=>{
 const a=e.target.closest('a[href^="#"]');

@@ -11,7 +11,6 @@ export const run = (n) => {
 export const still0 = (v, secs) => {
   show.clear();
   state.hot = null;
-  state.ink = [];
   state.shown = v;
   state.cur = -1;
   state.clock = 20 + v * 9;

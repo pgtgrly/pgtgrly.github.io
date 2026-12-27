@@ -10,7 +10,7 @@ return false;
 }
 };
 if(able())
-(["/remix/worlds/erased/scene.js","/remix/worlds/erased/coal/gl.js","/remix/worlds/erased/coal/sheet.js","/remix/worlds/erased/coal/marks.js","/remix/worlds/erased/coal/figures.js","/remix/parts/kit/strokes.js","/remix/parts/kit/shape.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js')).catch((e)=>{
+(["/remix/worlds/erased/scene.js","/remix/worlds/erased/coal/gl.js","/remix/parts/linking.js","/remix/worlds/erased/coal/sheet.js","/remix/worlds/erased/coal/marks.js","/remix/worlds/erased/coal/figures.js","/remix/parts/kit/strokes.js","/remix/parts/kit/shape.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js')).catch((e)=>{
 console.warn(e);
 document.documentElement.classList.remove('deep','lit');
 });

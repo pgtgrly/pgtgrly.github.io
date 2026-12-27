@@ -115,13 +115,7 @@ right: 3.6vw;
 bottom: calc(100% - 3.5rem - 69svh);
 width: min(20rem, 25vw);
 }
-.glass-spot {
-position: absolute;
-right: calc(clamp(58px, 10.5svh, 100px) + 1.6vw);
-top: calc(3.5rem + 13svh);
-width: 1px;
-height: 1px;
-}
+
 .woven {
 font: 700 clamp(4.4rem, 13.4vw, 14rem)/0.92 var(--head);
 word-spacing: 0.06em;
@@ -340,7 +334,7 @@ margin-top: 5vh;
 width: auto;
 }
 .list a {
-font: 700 1.24rem/1.22 var(--head);
+font: 700 1.22rem/1.32 var(--body);
 }
 .list span {
 display: block;
@@ -432,6 +426,7 @@ pointer-events: none;
 visibility: visible;
 }
 .keys button {
+min-height: 44px;
 pointer-events: auto;
 font: 700 1.05rem/1 var(--body);
 color: #f7e8cb;
@@ -449,7 +444,8 @@ text-decoration: underline;
 color: #ffcf6d;
 }
 
-.keys .meet:not(:focus-visible) {
+.keys .meet:not(:focus-visible):not(.here) {
+pointer-events: none;
 position: absolute;
 width: 1px;
 height: 1px;
@@ -475,9 +471,7 @@ gap: 1.1rem;
 font-size: 0.98rem;
 white-space: nowrap;
 }
-.js .front .top {
-background: linear-gradient(#1c0b0066, #1c0b0099 70%, #1c0b0066);
-}
+
 .hero {
 min-height: max(100svh, 42rem);
 }
@@ -494,10 +488,7 @@ width: auto;
 bottom: auto;
 top: calc(6.4rem + 49svh);
 }
-.glass-spot {
-right: 5.4rem;
-top: calc(6.4rem + 36svh);
-}
+
 .label {
 font-size: 1.06rem;
 padding: 1.15rem 1.25rem;
@@ -529,10 +520,10 @@ margin-top: 3vh;
 font-size: 1.12rem;
 }
 .studio {
-padding: 2.6rem 1.7rem 4rem;
+padding: 1.4rem 1.7rem 2.4rem;
 }
 .studio .woven {
-font-size: 10vw;
+font-size: 9.2vw;
 }
 .desk {
 display: block;
@@ -598,8 +589,8 @@ margin-top: 0;
 font-size: 30vw;
 }
 .writing {
-padding-top: 15vh;
-padding-bottom: 17vh;
+padding-top: 10vh;
+padding-bottom: 10vh;
 }
 .writing .woven {
 font-size: 23vw;
@@ -637,8 +628,7 @@ html:not(.js) .hint,
 html:not(.js) .keys,
 html:not(.js) .picture,
 html:not(.js) .moves,
-html:not(.js) .name,
-html:not(.js) .glass-spot {
+html:not(.js) .name {
 display: none;
 }
 html:not(.js) .front .top {
@@ -815,5 +805,55 @@ border-top: 1px solid var(--line);
 --exits-side: 1.3rem;
 --exits-ink: #fff;
 --exits-halo: 0 0 0.22em rgb(0 0 0), 0 0 0.45em rgb(0 0 0 / 0.95), 0 0 1em rgb(0 0 0 / 0.85);
+}
+}
+
+.js:not(.lit) .hero .bio {
+background: #f0e3c4;
+color: #201813;
+border: 2px dashed #943934;
+outline: 5px solid #f0e3c4;
+}
+.js .front .top {
+background: linear-gradient(#1c0b0055, #1c0b0088 70%, #1c0b0055);
+}
+.front .top a,
+.ends a,
+.go a,
+.go button {
+display: inline-block;
+align-content: center;
+min-height: 44px;
+}
+.ends,
+.go {
+row-gap: 0;
+}
+.front .exits {
+font-weight: 700;
+}
+@media (min-width: 40.01rem) {
+.front .exits {
+--exits-chip: linear-gradient(#27110788, #27110788) center / 100% 1.75rem no-repeat;
+}
+}
+.front .game a,
+.front .list a {
+display: inline-block;
+min-height: 44px;
+align-content: center;
+}
+.front main :is(a, button) {
+scroll-margin-block: 10svh 28svh;
+}
+@media (max-width: 40rem) {
+.front .keys {
+gap: 0.55rem;
+}
+.front .studio .label.game {
+padding-bottom: 1.05rem;
+}
+.front .studio {
+padding-bottom: 4.25rem;
 }
 }

@@ -16,7 +16,7 @@ layout: null
 <header class="stop s-name" data-stop="name">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
   <div class="floor"><h1>{{ t.name }}</h1><div class="sheet small"><p class="lede">{{ t.bio }}</p></div>
-  <p class="aside live">Scrolling pushes the first stone, and a touch pushes any other.</p></div>
+  <p class="aside live">Scroll to push the first stone. Tap another to start a new wave.</p></div>
 </header>
 <main id="work">
   <section class="stop s-talks" data-stop="talks" aria-labelledby="h-t"><div class="hold">
@@ -29,9 +29,8 @@ layout: null
   </div></section>
   <section class="stop s-writing" data-stop="writing" aria-labelledby="h-w"><div class="hold right">
     <div class="sheet"><h2 id="h-w">Writing</h2>
-    <ol class="list posts">{% for q in site.posts limit: 5 %}<li data-post="{{ forloop.index0 }}" data-date="{{ q.date | date: "%B %Y" }}"><a href="{{ q.url }}"><span>{{ q.title }}</span></a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ol>
+    <ol class="list posts">{% for q in site.posts limit: 5 %}<li data-date="{{ q.date | date: "%B %Y" }}"><a href="{{ q.url }}"><span>{{ q.title }}</span></a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ol>
     <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
-    <p class="aside live wide">Press a wall to read what it says, but be quick, because the wave is coming.</p>
   </div></section>
   <section class="stop s-studio" data-stop="studio" aria-labelledby="h-s"><div class="hold">
     <div class="sheet"><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }} {{ cast_line }}</p>

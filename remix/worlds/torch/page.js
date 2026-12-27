@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{Sound}from'/remix/parts/sound/sound.js';
+import{spot}from'./walk.js';
 import{ROOMS}from'./rooms.js';
 import{plan}from'./tune.js';
 
@@ -19,27 +20,34 @@ this.walked=0;
 this.quiet=0;
 this.next=9;
 html.classList.toggle('caught',story.caught);
-for(const e of['pointermove','touchstart','keydown'])
-addEventListener(e,()=>(this.moved=true),{passive:true,once:true});
-addEventListener('keydown',(e)=>{
-if(e.ctrlKey||e.metaKey||e.altKey||!/^[a-z]$/i.test(e.key))return;
-this.room?.type?.(e.key);
+addEventListener('click',(e)=>{
+if(!e.target.closest('a,button'))this.moved=true;
 });
-addEventListener('click',(e)=>!e.target.closest('a, button')&&this.room?.touch?.());
+addEventListener('focusin',(e)=>{
+const i=this.stops.indexOf(e.target.closest?.('.stop'));
+if(i<0||!e.target.matches(':focus-visible'))return;
+if(i!==this.i||this.k<0.9)scrollTo({top:spot(i),behavior:'instant'});
+});
 this.wick=document.querySelector('.wick');
 this.wick?.addEventListener('click',()=>this.room?.light?.());
 document.querySelectorAll('#talks li').forEach((li,i)=>{
-for(const e of['pointerenter','focusin'])li.addEventListener(e,()=>(this.scribe=i));
-for(const e of['pointerleave','focusout'])li.addEventListener(e,()=>(this.scribe=null));
+li.addEventListener('click',()=>{
+this.scribe=i;
+clearTimeout(this.greeting);
+this.greeting=setTimeout(()=>(this.scribe=null),2400);
+});
 });
 }
 enter(i,room){
+this.scribe=null;
 this.room=room;
 this.i=i;
 this.ears.mood(i);
 }
 box(){
-return this.words[this.i]?.querySelector('h2, .big')?.getBoundingClientRect();
+return this.words[this.i]
+?.querySelector(':scope > h2:not(.vh), :scope > .big, :scope > .aside')
+?.getBoundingClientRect();
 }
 sound(name,o){
 this.ears.play(name,o);
@@ -73,14 +81,14 @@ if(i<6)this.sound('drip',{pan:Math.random()*1.6-0.8,pitch:0.8+Math.random()*0.5}
 
 #words(v,i){
 const last=i===ROOMS.length-1;
-html.classList.toggle('day',last&&v>0.185);
-const k=Math.min(1,Math.max(0,last?(v-0.19)/0.07:(0.4-Math.abs(v))/0.11));
+html.classList.toggle('day',last&&v>-0.055);
+const k=Math.min(1,Math.max(0,last?(v+0.05)/0.05:(0.4-Math.abs(v))/0.11));
 if(i===this.shown&&Math.abs(k-this.k)<0.004)return;
 [this.k,this.shown]=[k,i];
 this.words.forEach((w,n)=>{
 const on=n===i?k:0;
 w.style.setProperty('--in',on.toFixed(3));
-w.style.visibility=on>0.01?'':'hidden';
+w.classList.toggle('away',on<0.15);
 });
 }
 }

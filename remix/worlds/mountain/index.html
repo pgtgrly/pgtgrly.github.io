@@ -13,6 +13,7 @@ look: {"name": "mountain", "first_ink": "#fff", "title": "Mountain of cloth", "s
 <link rel="modulepreload" href="/remix/worlds/mountain/cloth.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/climb.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/gl.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/day.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/hands.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
@@ -44,14 +45,14 @@ look: {"name": "mountain", "first_ink": "#fff", "title": "Mountain of cloth", "s
   <div class="copy">
     <h1>{{ t.name }}</h1>
     <div class="words"><p class="big">{{ t.bio }}</p></div>
-    <p class="aside lit-only">Touch the cloth and it lifts.</p>
+    <p class="aside lit-only">Tap the cloth and it lifts.</p>
   </div>
 </header>
 <main id="words" tabindex="-1">
   <section class="stop work" aria-labelledby="h-work">
     <div class="copy"><div class="words"><h2 id="h-work">By day</h2>
       <p class="big">{{ t.job }}</p></div>
-      <p class="aside look lit-only">Somebody is still up. Touch the other houses to wake them.</p></div>
+      <p class="aside look lit-only">Somebody is still up. Tap the other houses to wake them.</p></div>
   </section>
   <section class="stop talking" aria-labelledby="h-talks">
     <div class="copy"><div class="words"><h2 id="h-talks">Talks</h2>
@@ -76,10 +77,11 @@ look: {"name": "mountain", "first_ink": "#fff", "title": "Mountain of cloth", "s
   <section class="stop last" aria-labelledby="h-links">
     <div class="copy"><div class="words"><h2 id="h-links">Find me</h2>
       <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
-      <p class="go lit-only"><button type="button" data-sound aria-pressed="false" hidden>Sound on</button></p></div></div>
+      <p class="go lit-only"><button type="button" data-sound aria-pressed="false" hidden>Sound on</button></p>
+      <p class="aside look lit-only">The lamps went ahead of you all the way. <a href="#top">Go round again</a></p>
+    </div></div>
   </section>
 </main>
-<div class="stop round lit-only"><div class="copy"><p class="aside look">The lamps went up ahead of you all the way. <a href="#top">Go round again</a></p></div></div>
 <script type="module" src="/remix/worlds/mountain/scene.js"></script>
 </body>
 </html>

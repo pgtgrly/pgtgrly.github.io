@@ -20,16 +20,16 @@ export const page = {
   time: 0,
   still: query.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
-// the pointer. `c` is the ink on it, one after another; `in` says whether there is one
-export const pt = { x: 0, y: 0, in: 0, down: 0, c: -1 };
+// The last tap. Use the inks in turn, and let the fish notice the ripple.
+export const pt = { x: 0, y: 0, in: 0, until: 0, c: -1 };
 
 export const INKS = [SUMI, INDIGO, VERM, GOLD, PINE];
 // What the bomb can do to the ink. Every blast moves on to the next, and the whole site is written in it from then on
 export const MOODS = [
-  { ink: '#17161b', acc: '#b52c12', night: '#1c3277', sea: '#1f3a86', sun: VERM, tint: [1, 1, 1], fall: 1 },
+  { ink: '#17161b', acc: '#9b200d', night: '#1c3277', sea: '#1f3a86', sun: VERM, tint: [1, 1, 1], fall: 1 },
   {
     ink: '#2b1322',
-    acc: '#a5490a',
+    acc: '#863804',
     night: '#6d1a35',
     sea: '#8c2440',
     sun: GOLD,
@@ -38,7 +38,7 @@ export const MOODS = [
   },
   {
     ink: '#10291f',
-    acc: '#b2390e',
+    acc: '#972808',
     night: '#0d4b43',
     sea: '#13665a',
     sun: ink('#e8842a'),

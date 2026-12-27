@@ -16,7 +16,7 @@ const FAR_OFF = 9e3, // as far as the lens is told that nothing is
 
 export function land(gl, { small, soft, full }) {
   const tools = bench(gl),
-    { wake, make, use, on, buf, vao } = tools,
+    { make, use, on, buf, vao } = tools,
     light = soft && !full; // a machine without a graphics chip
   const maps = heights(gl, tools, { small, n: light ? 512 : small ? 640 : 1024 }),
     pic = screen(gl, tools, light ? 1 : 4),
@@ -115,7 +115,6 @@ export function land(gl, { small, soft, full }) {
     size: pic.size,
     veins: maps.veins,
     bake: maps.bake,
-    wake,
     // everything that is in view. high: we are still falling, and see only the strands we fall past
     show(all) {
       const { cam, time, light: uL, dim, row, slide, dust, dpr } = all,

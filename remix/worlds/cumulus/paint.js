@@ -113,9 +113,9 @@ this.layer(at,grow*SCALE,go,{seen,lit,level:kind==='layer'});
 }
 
 
-word(word,{at,grow,tall,seed}){
-const{puffs}=wordPuffs(word,{tall,seed});
-const room=roomOf(word,tall);
+word(word,{at,grow,tall,seed,gap,thick}){
+const{puffs}=wordPuffs(word,{tall,seed,gap,thick});
+const room=roomOf(word,tall,thick,gap);
 const go=(put)=>{
 for(let p=0;p<puffs.length;p+=4){
 const[x,y,z,r]=puffs.subarray(p,p+4);

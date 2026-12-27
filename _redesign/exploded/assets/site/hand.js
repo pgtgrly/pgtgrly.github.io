@@ -1,11 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The visitor's hand: it turns the watch, scrolls it, and holds one part up to look at.
+// A tap lifts a part into view. A second tap replaces it.
 import * as T from './kit/three.min.js';
-import { mix } from './kit/shape.js';
 import { SAY } from './parts/say.js';
 
 const NEAR = 26, // pixels: a small part may be missed by this much
-  NAME = 'PRANAVGARG',
+  NAME = document.querySelector('.bench h1').textContent.replace(/\s/g, '').toUpperCase(),
   STUDIO = 4; // the stop where the bomb is already in front
 const $ = (s) => document.querySelector(s);
 
@@ -17,7 +16,6 @@ export class Hand {
     $('[data-prev]').onclick = () => this.go(-1);
     $('[data-next]').onclick = () => this.go(1);
     $('[data-shut]').onclick = () => this.shut();
-    addEventListener('keydown', (e) => e.key === 'Escape' && this.shut());
     for (const b of document.querySelectorAll('[data-fuse]')) {
       b.hidden = false;
       b.onclick = () => w.fuse.light();
@@ -70,7 +68,6 @@ export class Hand {
     } else w.fuse.out();
     w.pick = p;
     w.shut = false;
-    Object.assign(w.drag, { x: 0, y: 0, vx: 0, vy: 0 });
     w.leftward = w.at[0] !== 3;
     tag.classList.toggle('left', w.leftward);
     tag.hidden = false;
@@ -107,66 +104,18 @@ export class Hand {
     this.take(w.parts.at((i + d) % w.parts.length));
   }
   listen() {
-    const { w } = this,
-      { canvas } = w.stage,
-      D = w.drag;
-    let down = null,
-      looked = 0;
-    canvas.addEventListener('pointerdown', (e) => {
-      down = { x: e.clientX, y: e.clientY, t: performance.now(), far: 0 };
-      D.on = { x: e.clientX, y: e.clientY };
-      D.vx = D.vy = 0;
-      canvas.classList.add('grabbing');
-      if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
+    const { w } = this;
+    w.stage.canvas.addEventListener('click', ({ clientX, clientY }) => {
+      const part = this.under(clientX, clientY);
+      if (part && part !== w.pick) this.take(part);
+      else this.shut();
     });
     addEventListener(
-      'pointermove',
-      (e) => {
-        const { vw, vh, soft } = w.stage,
-          mouse = e.pointerType === 'mouse';
-        if (mouse) w.mouse = [(e.clientX / vw) * 2 - 1, (e.clientY / vh) * 2 - 1];
-        if (D.on) {
-          const dx = (e.clientX - D.on.x) / vh,
-            dy = (e.clientY - D.on.y) / vh;
-          down.far += Math.abs(dx) + Math.abs(dy);
-          D.on = { x: e.clientX, y: e.clientY };
-          D.x += dx * 1.5;
-          D.vx = mix(D.vx, dx * 60, 0.3);
-          if (mouse && w.pick) D.y += dy * 1.4;
-          else if (mouse) scrollBy({ top: dy * vh * 2.2, behavior: 'instant' });
-          if (w.still) requestAnimationFrame(w.draw);
-        } else if (mouse && e.target === canvas && !soft && performance.now() - looked > 90) {
-          looked = performance.now();
-          canvas.classList.toggle('over', !!this.under(e.clientX, e.clientY));
-        }
+      'scroll',
+      () => {
+        if (w.pick && !w.shut) this.shut();
       },
       { passive: true },
     );
-    const free = (e) => {
-      if (down && e.type === 'pointerup' && down.far < 0.02 && performance.now() - down.t < 700) {
-        const p = this.under(down.x, down.y);
-        if (p && p !== w.pick) this.take(p);
-        else this.shut();
-      }
-      down = null;
-      D.on = null;
-      canvas.classList.remove('grabbing');
-    };
-    for (const k of ['pointerup', 'pointercancel']) addEventListener(k, free);
-  }
-  /** The watch turns on for a moment after it is let go, and comes back. */
-  step(dt) {
-    const { w } = this,
-      D = w.drag;
-    if (D.on) return;
-    D.x += D.vx * dt;
-    D.y += D.vy * dt;
-    const k = Math.exp(-dt * 1.7);
-    D.vx *= k;
-    D.vy *= k;
-    if (w.pick) return;
-    const home = 1 - Math.exp(-dt * 0.55);
-    D.x -= D.x * home;
-    D.y -= D.y * home;
   }
 }

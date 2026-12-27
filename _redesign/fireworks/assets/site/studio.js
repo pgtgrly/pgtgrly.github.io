@@ -390,16 +390,6 @@ export const studio = {
     }, this.plot());
     this.again(id, 8);
   },
-  // one of the game's words, typed by somebody
-  spell() {
-    if (this.cue === 1) return this.turnTo(game);
-    this.letters(
-      LETTERS,
-      LETTERS.map((t) => t.i),
-    );
-    this.visitor();
-    this.later(5, () => this.drop(), true);
-  },
   // two: the studio's sign over its own reflection, and the two who light it all
   c1() {
     this.signs();

@@ -7,28 +7,25 @@ export function grid(section) {
   let lift = 0,
     want = 0,
     U = 60,
-    boxes = [],
+    field,
     ox = 0,
     oy = 0;
   const plate = new Plate(section, {
     busy: () => lift !== want,
     lay(p) {
-      U = clamp(p.w / 21, 34, 74);
-      ox = (p.w % U) / 2;
-      oy = U * 0.5;
-      const s = section.getBoundingClientRect();
-      boxes = [...section.querySelectorAll('[data-block]')].map((e) => {
-        const a = e.getBoundingClientRect();
-        const x0 = Math.floor((a.left - s.left - ox - U * 0.22) / U) * U + ox,
-          y0 = Math.floor((a.top - s.top - oy - U * 0.3) / U) * U + oy,
-          x1 = Math.ceil((a.right - s.left - ox + U * 0.22) / U) * U + ox,
-          y1 = Math.ceil((a.bottom - s.top - oy + U * 0.3) / U) * U + oy;
-        return [x0, y0, x1, y1];
-      });
+      field = p.box('.field');
+      const [left, top, width, height] = field;
+      U = clamp(width / 9, 28, 72);
+      ox = left + (width % U) / 2;
+      oy = top + (height % U) / 2;
     },
     draw(x, p) {
       x.fillStyle = BG;
       x.fillRect(0, 0, p.w, p.h);
+      x.save();
+      x.beginPath();
+      x.rect(...field);
+      x.clip();
       const w = U * 0.16,
         k = 1 - smooth(0, 1, lift);
       x.fillStyle = ROAD;
@@ -46,8 +43,7 @@ export function grid(section) {
           x.arc(a, b, w * 0.74, 0, TAU);
         }
       x.fill();
-      x.fillStyle = BG;
-      for (const [a, b, c, d] of boxes) x.fillRect(a + w / 2, b + w / 2, c - a - w, d - b - w);
+      x.restore();
     },
   });
   const d0 = plate.draw.bind(plate);
@@ -62,7 +58,7 @@ export function grid(section) {
     plate,
     prove(on) {
       want = on ? 1 : 0;
-      if (still) {
+      if (still || !plate.seen) {
         lift = want;
         plate.draw();
       }

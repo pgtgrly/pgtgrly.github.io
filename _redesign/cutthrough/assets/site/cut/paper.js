@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The paper. An opening is cut with a counting mask: every outline that goes round a point adds one, every gap takes one away, and where the count is not nought you see through.
 import { gl, Program, Sheet, WHOLE, cover, rng } from './gl.js';
+import { prepared } from '../linking.js';
 import { source } from './worlds.js';
 import { box, solid } from './shapes.js';
 const VS =
@@ -42,8 +43,9 @@ export class Paper {
     ])
       gl.texParameteri(gl.TEXTURE_2D, k, v);
   }
-  world(n) {
-    return (this.p[n] ||= new Program(WHOLE, source(n)));
+  prepare(...places) {
+    for (const name of places) this.p[name] = new Program(WHOLE, source(name));
+    return prepared(gl);
   }
   // items, back to front: { shape, world | flat, rim, shift, clip } ; frames: { world: { mid, size, eye, hot } }
   draw(W, H, K, res, t, papers, items, frames) {
@@ -135,7 +137,7 @@ export class Paper {
       cut(all, res, h);
       gl.stencilFunc(gl.NOTEQUAL, 0, 255);
       gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
-      this.world(name).use({
+      this.p[name].use({
         uRes: [w, h],
         uMid: [f.mid[0] * res, f.mid[1] * res],
         uS: f.size * res,

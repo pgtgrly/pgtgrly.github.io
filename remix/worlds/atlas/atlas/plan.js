@@ -3,6 +3,8 @@
 import{write}from'/remix/parts/kit/strokes.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 import words from'/remix/parts/words.js';
+const[first,...family]=words.name.normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().split(' '),
+last=family.join(' ');
 const PROJECT=(words.project||'Search').toUpperCase();
 const width=(t,h,gap)=>write([t],{height:h,gap}).box.w;
 export function plan(W,H){
@@ -29,14 +31,14 @@ if(!small){
 const f=clamp((Hu-top-rim-92)/716,0.68,1.3),
 h=236*f,
 half=47*Math.min(1.08,Math.sqrt(f)),
-a=fit('PRANAV',1300,h,half,0.27),
+a=fit(first,1300,h,half,0.27),
 y1=16+half+h/2,
 y2=y1+h+half*2+6,
-w=width('GARG',h,0.27)*a.sx+half*2;
+w=width(last,h,0.27)*a.sx+half*2;
 B=Math.ceil((y2+h/2+half+120)/4)*4;
 a.x=12+650;
 a.y=y1;
-const b={...a,t:['GARG'],x:12+w/2,y:y2},
+const b={...a,t:[last],x:12+w/2,y:y2},
 bx=Math.min(12+w+26,940);
 P.name={
 box:[0,0,SW,B],
@@ -192,10 +194,10 @@ P.light=[1660,C+760];
 const f=clamp((Hu-top-340)/1640,0.62,1.15),
 h1=328*Math.min(1,f*1.05),
 h2=424*f,
-a=fit('PRANAV',892,h1,33,0.34),
-b=fit('GARG',900,h2,50,0.29);
+a=fit(first,892,h1,33,0.34),
+b=fit(last,900,h2,50,0.29);
 b.sx=Math.min(b.sx,1.35);
-b.w=width('GARG',h2,0.29)*b.sx+100;
+b.w=width(last,h2,0.29)*b.sx+100;
 a.x=462;
 a.y=40+34+h1/2;
 b.x=10+b.w/2;

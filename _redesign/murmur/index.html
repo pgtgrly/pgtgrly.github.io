@@ -50,15 +50,18 @@ layout: null
   <section class="act writing night" data-act="writing" aria-labelledby="h-b">
     <div class="say">
       <h2 id="h-b" class="big">Writing</h2>
+      <p class="live aside look">It cools down at night. He keeps hold of it anyway.</p>
       <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
       <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p>
-      <p class="live aside look">It cools down at night. He keeps hold of it anyway.</p>
     </div>
   </section>
 </main>
 <footer class="act end" data-act="end">
   <div class="say">
-    <form class="live" data-ask><label for="ask" class="aside">Give them a word, or one of the two names, and they’ll fly it.</label><span><input id="ask" maxlength="14" autocomplete="off" spellcheck="false"><button>Fly it</button></span></form>
+    <div class="live ask">
+      <p class="aside" id="ask">Give the starlings a word to fly.</p>
+      <p class="go" role="group" aria-labelledby="ask"><button type="button" data-ask>{{ cast.dog }}</button> <button type="button" data-ask>{{ cast.robot }}</button> <button type="button" data-ask>Moon</button></p>
+    </div>
     <p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} </p>
     <p class="go"><a href="#top">Back to the afternoon</a></p>
   </div>

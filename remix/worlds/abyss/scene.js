@@ -192,44 +192,14 @@ const where=(e)=>{
 const r=band?cv.getBoundingClientRect():{left:0,top:0,width:vw,height:vh};
 return[((e.clientX-r.left)/r.width)*2-1,1-((e.clientY-r.top)/r.height)*2];
 };
-let lx=0,
-ly=0;
-addEventListener(
-'pointermove',
-(e)=>{
-const[x,y]=where(e);
-mouse.x=clamp(x,-1.1,1.1);
-mouse.y=clamp(y,-1.1,1.1);
-mouse.on=true;
-mouse.fast=(mouse.fast||0)+Math.hypot(x-lx,y-ly);
-const d=Math.hypot((x-lx)*hw,((y-ly)*VH)/2);
-if(d>0.3){
-lx=x;
-ly=y;
-const p=ray(mouse.x,mouse.y,9.6);
-wake.set([...p,state.t],state.wakeN*4);
-state.wakeN=(state.wakeN+1)%12;
-}
-},
-{passive:true},
-);
-for(const ev of['pointerup','pointercancel'])
-addEventListener(ev,(e)=>{
-if(e.pointerType!=='mouse')
-setTimeout(()=>{
-mouse.on=false;
-},1800);
-});
-root.addEventListener('pointerleave',(e)=>{
-if(e.pointerType==='mouse')mouse.on=false;
-});
 const hit=(p,r)=>{
 const q=proj(p);
 return Math.hypot((q[0]*2-1-mouse.x)*hw,((q[1]*2-1-mouse.y)*VH)/2)<r;
 };
-addEventListener('pointerdown',(e)=>{
+addEventListener('click',(e)=>{
 if((still&&state.pinned===null)||e.target.closest('a,button'))return;
 const[x,y]=where(e);
+mouse.fast=Math.min(1,Math.hypot(mouse.x-x,mouse.y-y));
 mouse.x=x;
 mouse.y=y;
 mouse.on=true;

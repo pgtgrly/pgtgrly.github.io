@@ -96,7 +96,6 @@ plate.given=given.filter((o)=>!(o.gone&&t-o.gone>1));
 };
 export const live=(dt,fast)=>{
 const{net,top,H}=plate;
-plate.cuts=plate.cuts.filter((c)=>net.t<c.end);
 plate.salt=plate.salt.filter((s)=>net.t<s.end);
 
 const now=solid();

@@ -248,7 +248,7 @@ export class Room {
       pitch: -0.05 * back,
       f,
       sx: 0,
-      sy: tall ? 0.36 * back : 0.12 * back,
+      sy: tall ? 0.49 * back : 0.12 * back,
       focus: d,
       iris: 0.05,
       glow: 1,

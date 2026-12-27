@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{dwell}from'/remix/parts/dwell.js';
 import{state}from'./state.js';
 import{Bench,SPEC}from'./bench.js';
 import{Board,TEXT}from'./board.js';
@@ -148,8 +149,19 @@ held?Math.min(devicePixelRatio||1,2):Math.min(devicePixelRatio||1,small?2:1.75)*
 state.dirty=true;
 return true;
 }
+let moved=0;
+addEventListener(
+'scroll',
+()=>{
+moved=performance.now();
+},
+{passive:true},
+);
 export const span=()=>H*2,
-wantU=()=>clamp(scrollY/span(),0,LAST);
+wantU=()=>{
+const at=clamp(scrollY/span(),0,LAST);
+return performance.now()-moved>150?Math.round(at):dwell(at,0.28);
+};
 
 
 export function live(){

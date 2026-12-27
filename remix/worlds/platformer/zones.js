@@ -14,7 +14,7 @@ import{pages}from'./pages.js';
 import{end}from'./end.js';
 await loaded;
 
-export function addZones(L,D,scene,{tall,soft}){
+export async function addZones(L,D,scene,{tall,soft}){
 const{art,ledge,zone,boxed,zones}=L,
 P=(d,p)=>(tall?p:d);
 const topOf=(x0,x1,y)=>[
@@ -23,8 +23,10 @@ const topOf=(x0,x1,y)=>[
 ];
 const{coin,clipG}=metals({scene,ledge});
 bio({L,D,scene,tall,ledge,zone,boxed,zones,P,coin,clipG});
+await new Promise((resolve)=>requestAnimationFrame(resolve));
 studio({L,D,scene,tall,soft,art,ledge,zone,boxed,P,topOf,coin});
 job({L,D,scene,tall,art,ledge,zone,boxed,P,topOf});
+await new Promise((resolve)=>requestAnimationFrame(resolve));
 pages({L,D,scene,tall,art,ledge,zone,boxed,P,topOf,coin,clipG});
 end({L,D,scene,tall,art,ledge,zone,boxed,P,topOf});
 }

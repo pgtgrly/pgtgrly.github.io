@@ -1,27 +1,26 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{state}from'./state.js';
-import{clamp,mix}from'/remix/parts/kit/shape.js';
-import{root,band,reduced,fixed,show,words,N,stops}from'./page.js';
+import{clamp}from'/remix/parts/kit/shape.js';
+import{band,fixed,show,words,N,stops}from'./page.js';
 
-export const step=()=>{
-const a=document.querySelectorAll('.cue');
-return a[1]?a[1].offsetTop-a[0].offsetTop:innerHeight;
-},
-where=()=>(band?0:clamp(state.pin??scrollY/step(),0,N-1));
-export const settle=(dt)=>{
-if(scrollY!==state.lastY||state.touching){
-state.lastY=scrollY;
-state.idle=0;
-return;
+
+
+const cues=[...document.querySelectorAll('.cue')];
+export const start=(i)=>cues[i]?.offsetTop||0;
+export function where(){
+if(band)return 0;
+if(state.pin!=null)return state.pin;
+const y=scrollY;
+for(let i=1;i<N;i++){
+const next=start(i);
+if(next>y){
+const span=Math.min(innerHeight,next-start(i-1));
+return i-clamp((next-y)/Math.max(1,span));
 }
-state.idle+=dt;
-const v=scrollY/step();
-if(state.idle>0.3&&Math.abs(v-Math.round(v))>0.004&&Math.round(v)<N){
-state.idle=0;
-go(Math.round(v));
 }
-};
+return N-1;
+}
 export function turn(i){
 state.cur=i;
 words.forEach((e,k)=>e.classList.toggle('here',k===i));
@@ -31,20 +30,4 @@ k===i?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'),
 if(fixed)show.enter(i);
 }
 
-let gl0=0;
-export const go=(i)=>{
-i=clamp(i,0,N-1);
-const y=i*step();
-if(reduced)return scrollTo(0,y);
-cancelAnimationFrame(gl0);
-const a=scrollY,
-t0=performance.now();
-root.classList.add('free');
-const f=(n)=>{
-const k=clamp((n-t0)/700);
-scrollTo({top:mix(a,y,k*k*(3-2*k)),behavior:'instant'});
-if(k<1)gl0=requestAnimationFrame(f);
-else setTimeout(()=>root.classList.remove('free'),60);
-};
-gl0=requestAnimationFrame(f);
-};
+export const go=(i)=>scrollTo({top:start(clamp(i,0,N-1)),behavior:fixed?'instant':'smooth'});

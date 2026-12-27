@@ -2,7 +2,7 @@
 
 
 import{start}from'/remix/parts/kit/world.js';
-import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
+import{mix,smooth}from'/remix/parts/kit/shape.js';
 import{V}from'/remix/parts/kit/geo.js';
 import{Culture}from'./lab/grow.js';
 import{LAMP}from'./lab/skin.js';
@@ -46,7 +46,10 @@ const b=B[k],
 sn=Math.sin(el),
 cs=Math.cos(el),
 high=b?w.boards.size(b,px):0,
-s=Math.min(W/wide,(H-high-foot-room)/((small?9.5:9.8)*sn)),
+s=Math.min(
+W/wide,
+Math.max(Math.min(105,H*0.24),H-high-foot-room)/((small?9.5:9.8)*sn),
+),
 d=H/(2*s*lens(w,k)),
 out=(Y)=>(Y*d)/(sn*s*d+Y*cs),
 end=out(H/2-foot),
@@ -68,8 +71,8 @@ el:0.95,
 },
 ];
 out[0]=small
-?below(0,1.02,Math.min(W-26,360),40,5.6,124,10.7)
-:below(0,0.86,610,74,5.75,40,13.4);
+?below(0,1.02,Math.min(W-26,360),96,5.6,80,10.7)
+:below(0,0.86,Math.min(610,W-48),78,5.75,48,13.4);
 const px=Math.min(470,W*0.4),
 full=Math.min(W-24,420),
 n=(k)=>below(k,1.12,full,-40,5.6,66,10.7);
@@ -85,7 +88,13 @@ far:400,
 near:0.3,
 shadows:false,
 shift:0,
-sway:0.25,
+sway:0.12,
+
+at(p){
+const k=Math.round(p),
+d=p-k;
+return k+Math.sign(d)*0.5*smooth(0.26,0.5,Math.abs(d));
+},
 settle:34,
 lens:{ao:[0.8,0.55,60]},
 sky:{
@@ -114,12 +123,7 @@ fog:[1,1,1,0],
 ],
 ],
 band:band?{u:0}:null,
-offset:(w,u,tall)=>[
-0,
-tall&&!w.band
-?-clamp(1.25-Math.abs(u-Math.round(u)-0.08)*2.6)*(Math.round(u)>0?0.17:0)
-:0,
-],
+offset:(_w,_u,_tall,_shift,lift)=>[0,-lift],
 camera(w,P,A,u,dt,pose){
 if(w.vw!==w.W+'x'+w.H){
 w.vw=w.W+'x'+w.H;
@@ -133,25 +137,15 @@ t=smooth(0.2,0.8,Math.max(0,u)-i),
 p=a[i],
 q=a[j],
 C=p.c.clone().lerp(q.c,t);
-let el=mix(p.el,q.el,t),
-s=Math.exp(mix(Math.log(p.s),Math.log(q.s),t));
-if(i===0&&j===1)s*=1-0.3*Math.sin(Math.PI*t);
+const el=mix(p.el,q.el,t);
+let s=Math.exp(mix(Math.log(p.s),Math.log(q.s),t));
+if(i===0&&j===1)s*=1-0.23*Math.sin(Math.PI*t);
 if(i===3)s*=1-0.25*Math.sin(Math.PI*t);
-const dive=smooth(1.14,1.52,u)*(u<1.5?1:0)+smooth(2.86,2.48,u)*(u>2.5?1:0);
+const dive=smooth(1.29,1.52,u)*(u<1.5?1:0)+smooth(2.71,2.48,u)*(u>2.5?1:0);
 if(dive>0){
 const X0=u<2?X[1]:X[3];
 C.lerp(V(X0+(u<2?2.2:-2.9),TOP,u<2?1.2:2.9),smooth(0,0.5,dive));
-s*=Math.exp(dive*3.6);
-}
-const open=
-w.still||w.band||new URLSearchParams(location.search).has('u')
-?0
-:(1-smooth(0.3,5.4,(performance.now()-(w.born||=performance.now()))/1000))*
-(1-smooth(0,0.25,u));
-if(open>0){
-C.lerp(V(-2.35,TOP,-0.4),Math.sqrt(open));
-s*=Math.exp(open*1.45);
-el-=open*0.38;
+s*=Math.exp(dive*3.4);
 }
 w.dive=dive;
 if(u>1.5&&u<2.5){
@@ -184,10 +178,10 @@ w.boards=new Boards(w);
 w.labels=band
 ?{}
 :{
-0:w.boards.add('bio',0,-1,0.62),
-1:w.boards.add('studio',1,0.4,1.36),
-3:w.boards.add('writing',3,2.62,3.6),
-4:w.boards.add('end',4,3.42,9),
+0:w.boards.add('bio',0,-1,0.46),
+1:w.boards.add('studio',1,0.54,1.44),
+3:w.boards.add('writing',3,2.56,3.46),
+4:w.boards.add('end',4,3.54,9),
 };
 const b=(w.bench=new Bench(w)),
 Q=new URLSearchParams(location.search),
@@ -270,7 +264,7 @@ E.coat();
 w.dishes.push({c:E,k:3,from:3.3,to:9,need:now?640:0});
 w.every((dt,u)=>u>3.3&&w.glow.update(dt));
 w.touch=new Touch(w);
-w.every((dt,u)=>w.touch.update(dt,u));
+w.every((dt,u)=>w.touch.update(u));
 for(const d of w.dishes.slice(1))w.pre.push(()=>d.c.coat());
 yield 4;
 },
@@ -305,20 +299,20 @@ w.boards?.update(u);
 if(w.veil){
 const z=
 u<2
-?smooth(1.36,1.485,u)*(1-smooth(1.5,1.64,u))
-:smooth(2.36,2.49,u)*(1-smooth(2.505,2.64,u));
+?smooth(1.44,1.502,u)*(1-smooth(1.502,1.56,u))
+:smooth(2.44,2.5,u)*(1-smooth(2.5,2.56,u));
 if(z!==w.veiled){
 w.veiled=z;
-w.veil.style.opacity=z;
+w.veil.style.opacity=z*0.56;
 w.veil.style.visibility=z?'visible':'hidden';
 }
 }
-const slide=Math.abs(u-2)<0.36;
+const slide=Math.abs(u-2)<0.45;
+if(slide)w.boards.lift(document.querySelector('.slide'));
 if(slide!==w.slide){
 w.slide=slide;
 const el=document.querySelector('.slide');
 el?.classList.toggle('near',slide);
-if(slide)el?.classList.add('met');
 }
 },
 }).catch((e)=>{

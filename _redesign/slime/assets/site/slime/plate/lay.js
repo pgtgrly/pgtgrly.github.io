@@ -4,7 +4,7 @@
 import { clamp, rng } from '../../kit/shape.js';
 import { before, after, guest } from '../../words.js';
 import { apps } from '../../apps.js';
-import { band, canvas, small, $, $$, noise } from '../page.js';
+import { band, canvas, small, $, $$, noise, above } from '../page.js';
 import { grid, NEVER } from '../mould/grid.js';
 import { feed } from '../mould/food.js';
 import { block, sow } from '../mould/ground.js';
@@ -27,17 +27,18 @@ const waiting = (el) => {
 };
 const wordBoxes = () => {
   const { boxes } = plate,
-    y0 = scrollY,
-    add = (r, x, y, left = x) =>
-      r.width && boxes.push([r.left - left, r.top + y0 - y, r.right + x, r.bottom + y0 + y]);
+    y0 = above(),
+    add = (r, x, y, left = x, scroll = y0) =>
+      r.width && boxes.push([r.left - left, r.top + scroll - y, r.right + x, r.bottom + scroll + y]);
   for (const el of $$('.front .plate :is(p, h2, h3, .apps-nav)')) {
     if (!el.offsetParent || waiting(el)) continue;
-    if (el.matches('.apps-nav, .aside')) add(el.getBoundingClientRect(), 10, 6, KEEP);
+    if (el.closest('.first')) add(tight(el), SIDE, 7, KEEP, scrollY);
+    else if (el.matches('.apps-nav, .aside')) add(el.getBoundingClientRect(), 10, 6, KEEP);
     else if ([...el.childNodes].some((n) => n.nodeType === 1))
       for (const q of [el, ...el.children]) q === el && $('.oat', el) ? 0 : add(tight(q), SIDE, 7, KEEP);
     else add(tight(el), SIDE, 7, KEEP);
   }
-  for (const el of $$('.first .top a, .first .exits a')) add(tight(el), 7, 5);
+  for (const el of $$('.first .top a, .first .exits a')) add(tight(el), 7, 5, 7, scrollY);
   // no veins between two lines that belong together
   for (const a of boxes.slice())
     for (const b of boxes.slice()) {
@@ -54,7 +55,10 @@ const linkOats = () => {
       up = el.closest('.top'),
       f = {
         x: up ? r.left - (small ? 21 : 27) : small ? r.right + 32 : r.left - 50,
-        y: r.top + scrollY + Math.min(r.height, parseFloat(getComputedStyle(el).lineHeight) || 26) / 2,
+        y:
+          r.top +
+          (up ? scrollY : above()) +
+          Math.min(r.height, parseFloat(getComputedStyle(el).lineHeight) || 26) / 2,
         r: small ? 12 : up ? 13 : 17,
         seed: (el.textContent.length * 0.137) % 1,
         far: up ? 300 : 380,
@@ -62,8 +66,8 @@ const linkOats = () => {
       };
     if (!feed(plate.net, f)) continue;
     plate.oats.push(f);
-    el.onpointerenter = el.onfocus = () => (f.loved = true);
-    el.onpointerleave = el.onblur = () => (f.loved = false);
+    el.onfocus = () => (f.loved = true);
+    el.onblur = () => (f.loved = false);
   }
 };
 // the featured app's word, or the picture of any other one
@@ -145,14 +149,13 @@ export const lay = () => {
     oats: [],
     given: [],
     salt: [],
-    cuts: [],
     bomb: null,
     guest: null,
     word: null,
     sign: null,
     air: null,
   });
-  plate.long = band ? H : Math.ceil($('.studio').getBoundingClientRect().bottom + scrollY + H * 1.3);
+  plate.long = band ? H : Math.ceil($('.studio').getBoundingClientRect().bottom + above() + H * 1.3);
   plate.net = grid(W, plate.long, clamp(W / 56, 15, 26), 11);
   if (band) return strip();
   wordBoxes();

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{bookmark}from'/remix/parts/reader.js';
-import{gl,open,clear}from'./gpu.js';
+import{gl,open,clear,prepare}from'./gpu.js';
 import{Stage,eye}from'./stage.js';
 import{measure,lettering,ribbon}from'./layout.js';
 import{Sheet}from'./pictures/sheet.js';
@@ -35,7 +35,6 @@ best:{shadow:4096,samples:4,looks:8,over:4,fine:true},
 hand:{shadow:2048,samples:4,looks:5,over:4,fine:false},
 poor:{shadow:1024,samples:0,looks:3,over:6,fine:false},
 };
-const OPENING=3.8;
 const INKS=['#f6a81c','#ee4a4a','#c01e74','#6a35b8','#1378b8','#17a08a','#f8f3e9'];
 const END=NAMES.length-1;
 
@@ -47,7 +46,7 @@ let ratio=1;
 let fine=1;
 let dirty=true;
 let time=0;
-let opening=null;
+let building=false;
 let front=0;
 let at=0;
 const say=(what,{x,...o}={})=>{
@@ -194,9 +193,9 @@ const view=()=>{
 const y=-scrollY;
 return[y-canvas.clientHeight,y];
 };
-function build(){
+async function build(){
+building=true;
 root.style.setProperty('--high',`${innerHeight}px`);
-root.classList.add('lit');
 place=measure(stops);
 const{thick}=place.sizes;
 const tier=good?(touch&&!calm?TIERS.hand:TIERS.best):TIERS.poor;
@@ -205,6 +204,8 @@ pictures={};
 make('name');
 make('run');
 size();
+await prepare();
+building=false;
 }
 
 function later(){
@@ -234,9 +235,14 @@ dirty=true;
 let marks=[];
 function rule(){
 const most=root.scrollHeight-innerHeight;
-marks=stops.map((el,i)=>
-i===0?0:i===END?most:Math.min(most,el.offsetTop+(el.offsetHeight-innerHeight)/2),
-);
+marks=stops.map((el,i)=>{
+if(!i)return 0;
+if(i===END)return most;
+
+
+const heading=el.querySelector('.text').getBoundingClientRect().top+scrollY;
+return Math.min(most,heading-24,el.offsetTop+(el.offsetHeight-innerHeight)/2);
+});
 }
 const where=(y)=>{
 if(y>=marks[END])return END;
@@ -267,45 +273,19 @@ return{what:'flower',to:posts[i]??text('.s-writing .go a')};
 if(in_('end')&&p.end.hit(x,y))return{what:'heart'};
 return null;
 }
-addEventListener('pointerdown',(e)=>{
-if(!ours(e)||e.button)return;
+addEventListener('click',(e)=>{
+if(building||!ours(e)||!place)return;
 const p=on(e);
-hand={
-x:p[0],
-y:p[1],
-from:[e.clientX,e.clientY],
-t:0,
-down:true,
-found:under(p),
-kind:e.pointerType,
-};
-});
-addEventListener('pointermove',(e)=>{
-const p=on(e);
-const was=hand??{x:p[0],y:p[1]};
-const[dx,dy]=[p[0]-was.x,p[1]-was.y];
-hand={...was,x:p[0],y:p[1],over:ours(e)};
-if(hand.down&&Math.hypot(e.clientX-hand.from[0],e.clientY-hand.from[1])>8)hand.moved=true;
-if(!calm&&!opening&&hand.over){
-for(const s of sheets(p[1]-200,p[1]+200))s.springs.brush(p[0],p[1],dx,dy,20*place.sizes.u);
-if(hand.held)for(const s of sheets(...view()))s.springs.press(p[0],p[1],78*place.sizes.u);
-}
-if(e.pointerType==='mouse')root.style.cursor=hand.over&&under(p)?'pointer':'';
-});
-function lift(e){
-if(!hand?.down)return;
-const{held,moved,found}=hand;
-hand.down=hand.held=false;
-if(held){
-for(const s of Object.values(pictures))s.springs?.press();
-for(const s of sheets(...view()))s.springs.press();
-return say('sigh',{x:hand.x});
-}
-if(moved||e.type==='pointercancel'||!found)return;
+hand={x:p[0],y:p[1],until:time+1.6};
+const found=under(p);
+if(found){
 act(found);
+if(calm&&dirty)draw();
+return;
 }
-addEventListener('pointerup',lift);
-addEventListener('pointercancel',lift);
+if(calm)return;
+for(const s of sheets(p[1]-200,p[1]+200))s.springs.tap(p[0],p[1],30*place.sizes.u);
+});
 function act({what,to}){
 if(to)return to.click();
 if(what==='bomb')light();
@@ -320,7 +300,7 @@ const{studio}=pictures;
 if(!studio)return;
 if(!calm)return void studio.light();
 studio.marks?.turn(studio.marks.i,!studio.marks.late,true);
-dirty=true;
+draw();
 }
 let dyed=null;
 function flood(){
@@ -333,22 +313,18 @@ dirty=true;
 }
 }
 for(const b of document.querySelectorAll('[data-do="bang"]'))b.addEventListener('click',light);
-let rewind=null;
 for(const b of document.querySelectorAll('[data-do="again"]'))
 b.addEventListener('click',()=>{
-if(calm)return scrollTo({top:0,behavior:'instant'});
 say('wind');
-rewind={from:scrollY,t:0};
+scrollTo({top:0,behavior:calm?'instant':'smooth'});
 });
-for(const e of['wheel','touchstart','keydown'])
-addEventListener(e,()=>(rewind=null),{passive:true});
 apps.on(({app})=>{
 const i=list.indexOf(app);
 const{studio}=pictures;
 if(!studio?.marks)return null;
 if(calm){
 studio.marks.turn(i,false,true);
-dirty=true;
+if(!building)draw();
 return null;
 }
 say('roll',{x:studio.plan.mark[0]});
@@ -405,12 +381,6 @@ let greeted=false;
 function tick(dt){
 time+=dt;
 const{run,name,job,writing,end,studio}=pictures;
-if(rewind){
-rewind.t+=dt/7;
-const k=clamp(rewind.t);
-scrollTo({top:rewind.from*(1-k*k*(3-2*k)),behavior:'instant'});
-if(k>=1)rewind=null;
-}
 const v=where(scrollY);
 if(Math.round(v)!==Math.round(at))sound.mood(Math.round(v));
 if(v!==at)dirty=true;
@@ -432,14 +402,7 @@ dirty=true;
 }
 const look=view();
 const near=(p)=>p&&p.box[1]<look[1]&&p.box[3]>look[0];
-if(hand?.down&&!hand.moved&&!hand.held){
-hand.t+=dt;
-if(hand.t>0.22&&!(hand.found&&hand.kind!=='mouse')){
-hand.held=true;
-for(const s of sheets(...look))s.springs.press(hand.x,hand.y,78*place.sizes.u);
-say('press',{x:hand.x});
-}
-}
+if(hand&&time>hand.until)hand=null;
 if(near(job)){
 if(!greeted&&Math.abs(v-1)<0.45){
 greeted=true;
@@ -470,14 +433,8 @@ for(const s of sheets(...look)){
 for(const[c,by]of s.springs.heard.splice(0))
 if(n++<4&&!loose)say('coil',{x:c.x,size:c.r/place.sizes.u,gain:by,gap:0.035});
 }
-if(opening){
-opening.t+=dt/OPENING;
-dirty=true;
-if(scrollY>30)opening.t+=dt/0.7;
-if(opening.t>0.8)root.classList.remove('opening');
-if(opening.t>=1)opening=null;
 }
-}
+
 
 function shot(){
 const{W}=place;
@@ -491,14 +448,6 @@ room:[0.4-0.13*dusk,0.47-0.14*dusk,0.6-0.12*dusk],
 focus:[place.sizes.h*0.9,0.00005,0.5,0.0035],
 time,
 };
-if(opening){
-const{first}=pictures.name;
-const k=clamp(opening.t);
-const z=Math.exp(Math.log(4.6)*(1-k*k*(3-2*k)));
-const w=(1-1/z)/(1-1/4.6);
-Object.assign(e,{x:e.x+(first.x-e.x)*w,y:e.y+(first.y-e.y)*w,zoom:z});
-s.focus=[place.sizes.h*0.95,0.00005+0.0003*w,0.5,0.0035+0.012*w];
-}
 return{...s,eye:eye(e)};
 }
 function draw(change={}){
@@ -510,6 +459,7 @@ stage.draw([pictures.run,...sheets(y-hh-160,y+hh+160)],s);
 }
 
 function settle(){
+if(building)return;
 front=ahead();
 const{run}=pictures;
 Object.assign(run.laid.live,{front,side:run.side(front)});
@@ -520,20 +470,19 @@ draw();
 
 const restoreReading=bookmark('[data-stop]');
 root.classList.toggle('calm',calm);
-build();
+await build();
 rule();
 restoreReading((i)=>scrollTo({top:down(i),behavior:'instant'}));
 if(pinned!==null)scrollTo({top:down(pinned),behavior:'instant'});
-const fresh=!calm&&pinned===null&&scrollY<10;
-if(fresh){
-opening={t:0};
-root.classList.add('opening');
-pictures.name.build(OPENING*0.92);
-}
 at=where(scrollY);
 sound.mood(Math.round(at));
 settle();
-if(!calm||pinned===null)setTimeout(later,fresh?OPENING*1000+200:200);
+root.classList.add('lit');
+if(!calm&&pinned===null&&scrollY<10){
+const{first,springs}=pictures.name;
+springs.shiver(first.x,first.y,Math.max(900,place.W*1.5),0.46);
+}
+if(!calm||pinned===null)setTimeout(later,200);
 const studio_=()=>{
 const{studio}=pictures;
 if(!studio||studio.bang)return;
@@ -556,6 +505,7 @@ let busy=false;
 function frame(now){
 if(document.hidden||lost)return;
 requestAnimationFrame(frame);
+if(building)return;
 const took=Math.max(0,now-then);
 then=now;
 if(busy)speed(took);
@@ -567,15 +517,17 @@ if(dirty)draw();
 let lost=false;
 let soon;
 let shape=[innerWidth,innerHeight];
-function again(){
+async function again(){
+if(building){
+soon=setTimeout(again,160);
+return;
+}
 const[w,h]=shape;
 shape=[innerWidth,innerHeight];
 
 if(innerWidth===w&&touch&&Math.abs(innerHeight-h)<160)return;
 clear();
-opening=null;
-root.classList.remove('opening');
-build();
+await build();
 rule();
 settle();
 if(!calm)setTimeout(later,200);
@@ -592,6 +544,7 @@ if(!document.hidden&&!calm)requestAnimationFrame(frame);
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
 lost=true;
+root.classList.remove('lit','js');
 });
 
 const run=(n)=>{
@@ -623,9 +576,6 @@ gl.finish();
 };
 
 window.photograph=(v,warm=20)=>{
-opening=null;
-root.classList.remove('opening');
-pictures.name.making=null;
 scrollTo({top:down(v),behavior:'instant'});
 need(view());
 settle();

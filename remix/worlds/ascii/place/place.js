@@ -57,6 +57,7 @@ met(crew.dog,'dog');
 return{
 U:inks.U,
 stuff:inks.stuff,
+depth:inks.depth,
 scene,
 pages,
 walls:site.walls,

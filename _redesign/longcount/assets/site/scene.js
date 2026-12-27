@@ -3,17 +3,17 @@
 import { state } from './state.js';
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';
-import { read, dayOf, dateOf } from './count.js';
+
 import { S } from './stone.js';
 import { view } from './air.js';
 import { root, q, slow, pin } from './page.js';
-import { canvas, LAST, look, r, scene, cam, gl, soft, SH, sunT } from './stage.js';
+import { LAST, look, r, scene, cam, gl, soft, SH, sunT } from './stage.js';
 import { C, A, beam, build } from './built.js';
 import { HOUR, NOW, hour, shade } from './hour.js';
-import { born, said, TODAY, ROUND, machine, longDate } from './machine.js';
-import { noise, hold, letGo, wipeAt, drop } from './hands.js';
+import { TODAY, machine } from './machine.js';
+import { noise, wipeAt } from './hands.js';
 import { fuse, after, acts4 } from './acts.js';
-import { settle, VIEW, lean, hand, aim, reflect, where, fit, words, lit } from './view.js';
+import { settle, VIEW, aim, reflect, where, fit, words, lit } from './view.js';
 import { see, unsee } from './lots.js';
 import { strayed } from './sight.js';
 
@@ -22,32 +22,6 @@ sunT.depthTexture.compareFunction = 515;
 sunT.depthTexture.minFilter = sunT.depthTexture.magFilter = T.LinearFilter;
 S.uShT.value = sunT.depthTexture;
 S.uShPx.value = 1 / SH;
-addEventListener('pointerup', drop);
-addEventListener('pointercancel', drop);
-canvas.addEventListener('pointerleave', () => {
-  state.touch3 = null;
-});
-born?.addEventListener('change', () => {
-  const [y, m, d] = born.value.split('-').map(Number);
-  if (!y || y < 100) return;
-  const day = dayOf(y, m, d);
-  let back = day + ROUND;
-  while (back <= TODAY) back += ROUND;
-  hold(day, 1.15);
-  said.textContent = `That day was ${read(day).name}. The wheels stand like that again on ${longDate(dateOf(back))}.`;
-});
-for (const li of document.querySelectorAll('[data-on]')) {
-  const [y, m, d] = li.dataset.on.split('-').map(Number),
-    day = dayOf(y, m, d),
-    a = li.querySelector('a'),
-    go = () => hold(day, 1.8);
-  li.addEventListener('pointerenter', (e) => {
-    if (e.pointerType !== 'touch') go();
-  });
-  li.addEventListener('pointerleave', letGo);
-  a.addEventListener('focus', go);
-  a.addEventListener('blur', letGo);
-}
 const VP = new T.Matrix4();
 function draw() {
   aim();
@@ -69,18 +43,15 @@ function draw() {
   look.render(scene, cam);
   unsee();
 }
-export function tick(dt, shown = true) {
+export function tick(dt, shown = true, elapsed = dt) {
   state.time += dt;
   const go = where();
   if (pin != null || !state.live) state.u = go;
   else {
-    if (Math.abs(go - state.u) > 1.6) state.u = go - Math.sign(go - state.u) * 1.1;
-    const m = clamp(Math.abs(go - state.u) * 1.1, 0.4, 1.1) * dt;
-    state.u += clamp((go - state.u) * (1 - Math.exp(-dt * 6)), -m, m);
+    state.u += (go - state.u) * (1 - Math.exp(-8 * elapsed));
     if (Math.abs(go - state.u) < 0.0008) state.u = go;
   }
-  lean[0] += ((hand.on ? hand.x - 0.5 : 0) - lean[0]) * (1 - Math.exp(-dt * 2));
-  lean[1] += ((hand.on ? 0.5 - hand.y : 0) - lean[1]) * (1 - Math.exp(-dt * 2));
+  if (state.time - state.touched > 1.8) state.touch3 = null;
   hour();
   acts4(dt);
   machine(dt);
@@ -99,19 +70,6 @@ export function tick(dt, shown = true) {
   words(go);
   if (shown) draw();
 }
-addEventListener(
-  'pointermove',
-  (e) => {
-    if (e.pointerType === 'touch') return;
-    hand.x = e.clientX / state.W;
-    hand.y = e.clientY / state.H;
-    hand.on = true;
-  },
-  { passive: true },
-);
-document.addEventListener('pointerleave', () => {
-  hand.on = false;
-});
 let last = 0,
   lag = 0,
   good = 0;
@@ -123,7 +81,7 @@ function frame(t) {
     requestAnimationFrame(frame);
     return;
   }
-  tick(clamp(raw, 0.001, soft ? 0.25 : 0.1));
+  tick(clamp(raw, 0.001, soft ? 0.25 : 0.1), true, raw);
   if (raw < 1.5) {
     if (raw > 0.03) {
       lag++;

@@ -37,7 +37,7 @@ const POINTED=3.5;
 const HOPELESS=0.1;
 const SLOW=0.038;
 
-export function stage({places,ways,wide}){
+export async function stage({places,ways,wide}){
 const stops=[...document.querySelectorAll('.stop')],
 all=Object.values(places),
 plates=stops.map((e)=>e.querySelector('.plate')),
@@ -76,10 +76,10 @@ show();
 
 
 const sheet=(how)=>document.createElement('canvas').getContext('2d',how);
-function sheets(){
+async function sheets(){
 s.fire=sheet({alpha:false});
 try{
-light=ask.has('flat')?null:lamp(canvas);
+light=ask.has('flat')?null:await lamp(canvas);
 }catch{
 light=null;
 }
@@ -194,13 +194,21 @@ function speak(){
 for(const q of says){
 const gone=scrollY+q.line-q.top,
 shown=Math.min(1,Math.max(0,Math.min(gone+SOON,q.tall-gone+SOON)/SOON));
-if(shown!==q.shown)q.words.style.opacity=q.shown=shown;
+
+const read=+(shown>0.36);
+if(read!==q.shown)q.words.style.opacity=q.shown=read;
 }
 }
 
-function clear(i,k){
-const free=plates[i+1]?1:(all[i+1].below+all[i+1].words.y-s.H)/(s.H*0.08);
-return Math.max(0,Math.min(1,k*18,(1-k)*18,free));
+
+function readScale(){
+const target=held?s.u:where(),
+i=Math.floor(target),
+k=target-i;
+const bottom=scrollY+s.H;
+if(k<=0.02||k>=0.98||bottom<until[i]+s.H+90||bottom>=from[i+1]-8)
+return size(0,0);
+size(width(wide[i],k),1);
 }
 
 function shine(i){
@@ -222,13 +230,12 @@ const i=Math.min(all.length-1,Math.floor(s.u+1e-4)),
 k=s.u-i;
 settle(i);
 speak();
+readScale();
 if(k<=0.001){
 all[i].draw(c,s);
 shine(i);
-size(0,0);
 }else{
 settle(i+1);
-size(width(wide[i],k),clear(i,k));
 ways[i](c,s,k,places);
 }
 light?.draw({back:c.canvas,front:s.near.canvas,glow:s.fire.canvas},s,s.mood);
@@ -246,8 +253,8 @@ move(dt);
 show();
 
 if(real<0.7&&++frames>12)late+=(real-late)*(frames<40?0.12:0.05);
-if((frames>40&&late>HOPELESS&&light)||(frames>120&&late>SLOW&&(cut>0.5||light))){
-const less=late<HOPELESS&&cut>0.5;
+if((frames>40&&late>HOPELESS&&light)||(frames>120&&late>SLOW&&(cut>0.55||light))){
+const less=!light||(late<HOPELESS&&cut>0.55);
 frames=late=0;
 if(less){
 cut*=0.72;
@@ -258,7 +265,7 @@ show();
 requestAnimationFrame(frame);
 }
 
-sheets();
+await sheets();
 fit();
 document.documentElement.classList.add('lit');
 measure();
@@ -270,12 +277,6 @@ long=document.body.offsetHeight;
 measure();
 }).observe(document.body);
 
-const onWords=(e)=>e.target.closest?.('a, button, .plate');
-addEventListener(
-'pointermove',
-(e)=>(point=onWords(e)?null:{x:e.clientX,y:e.clientY,left:POINTED}),
-{passive:true},
-);
 
 function tapped(e){
 point={x:e.clientX,y:e.clientY,left:POINTED};

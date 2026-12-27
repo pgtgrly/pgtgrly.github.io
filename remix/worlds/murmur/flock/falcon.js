@@ -29,9 +29,6 @@ this.#vx=this.#vy=0;
 this.#aim=[x,y];
 this.#idle=0;
 }
-away(){
-this.#idle=STAYS;
-}
 step(dt){
 this.#idle+=dt;
 const here=this.#idle<STAYS&&this.#aim;

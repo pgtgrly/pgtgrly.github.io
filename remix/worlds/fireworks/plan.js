@@ -174,9 +174,13 @@ if(!L.tall)q.sy=clamp((2*h)/H-0.93,0.08,0.3);
 const most=L.tall?H*0.52:(H*(1+q.sy))/2-26;
 if(h>most)
 e.style.fontSize=
-(parseFloat(getComputedStyle(e).fontSize)*Math.max(0.76,(most/h)*1.01)).toFixed(2)+'px';
+Math.max(16,parseFloat(getComputedStyle(e).fontSize)*Math.max(0.76,(most/h)*1.01)).toFixed(
+2,
+)+'px';
 raftView(q,H-e.offsetHeight);
 }
+const cue=e.closest('.cue');
+cue.classList.toggle('long',e.offsetHeight>innerHeight-106);
 const T=Math.min(0.45,(2*e.offsetHeight)/H-1);
 q.ink=[q.ink[0],Math.min(q.ink[1],-T-0.13),Math.min(q.ink[2],0.02-T),q.ink[3]];
 }

@@ -6,8 +6,6 @@ import{PLACE}from'./city.js';
 import{LAND,HERE}from'./land.js';
 import{band,RAD,fixed,sky,show,N}from'./page.js';
 
-export const mouse={x:0,y:0,sx:0,sy:0,k:0};
-
 
 export function places(){
 const a=state.W/state.H,
@@ -160,18 +158,15 @@ band||!k
 (c,j)=>
 q*q*q*c+3*q*q*e*via[0][j]+3*q*e*e*via[1][j]+e*e*e*B.eye[j],
 );
-eye[0]+=(Math.sin(t*0.13)*1.2+mouse.sx*3)*high*sway;
-eye[1]=Math.max(
-1,
-eye[1]+(Math.sin(t*0.19)*0.5-mouse.sy*1.2)*high*sway*(eye[1]<5?0.25:1),
-);
+eye[0]+=Math.sin(t*0.13)*1.2*high*sway;
+eye[1]=Math.max(1,eye[1]+Math.sin(t*0.19)*0.5*high*sway*(eye[1]<5?0.25:1));
 eye[2]+=Math.cos(t*0.11)*0.9*high*sway;
 const lean=Math.sin(k*Math.PI)**2*clamp((B.yaw-A.yaw)/60,-1,1)*0.16,
 spin=Math.round(v)===3?Math.sin(t*0.05)*0.05*sway:0;
 sky.eye=eye;
 sky.axes=axes(
-m('yaw',turn)*RAD+(mouse.sx*0.035+Math.sin(t*0.07)*0.006)*sway+spin,
-m('pitch',turn)*RAD-mouse.sy*0.02*sway,
+m('yaw',turn)*RAD+Math.sin(t*0.07)*0.006*sway+spin,
+m('pitch',turn)*RAD,
 -lean,
 );
 const f=m('f');

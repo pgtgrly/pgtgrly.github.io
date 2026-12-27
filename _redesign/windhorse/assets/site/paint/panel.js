@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The cloth and what is on it. Shows the marks of brush.js through six stages of a painting: bare primed cloth and its grid, charcoal,
 // flat colour, dry dots, ink, gold. Also holds the light that finds the gold, and the wind that lifts one piece off another.
+import { prepared } from '../linking.js';
 const VERTEX = `#version 300 es
 precision highp float;
 precision highp int;
@@ -204,8 +205,6 @@ const compile = (gl, type, text) => {
   const s = gl.createShader(type);
   gl.shaderSource(s, text);
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost())
-    throw new Error(gl.getShaderInfoLog(s));
   return s;
 };
 const FIELD = [192, 128]; // how finely the distance to the words is known
@@ -226,8 +225,6 @@ export class Panel {
       gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
       gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragment(what)));
       gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost())
-        throw new Error(gl.getProgramInfoLog(program));
       return {
         program,
         at: new Proxy({}, { get: (kept, k) => (kept[k] ??= gl.getUniformLocation(program, k)) }),
@@ -240,6 +237,16 @@ export class Panel {
     this.light = [0, 0, 1];
     this.lean = [0, 0];
     this.time = 0;
+  }
+  async ready() {
+    const gl = this.gl;
+    await prepared(
+      gl,
+      this.ways.map(({ program }) => program),
+    );
+    for (const { program } of this.ways)
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+        throw new Error(gl.getProgramInfoLog(program) || 'The cloth could not be painted');
   }
   #texture(unit, w, h, format, inner, type, data, { filter, wrap, mips }) {
     const gl = this.gl;

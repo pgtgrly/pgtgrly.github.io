@@ -88,6 +88,8 @@ async function start(canvas) {
     stage.shoot(turn, draw, calm ? 3 : Math.floor(frame / 2));
   };
   if (!size()) return;
+  await stage.warm();
+  if (canvas.clientWidth !== stage.w || canvas.clientHeight !== stage.h) size();
   stage.rig.visible = false;
   addEventListener('resize', () => {
     if (!size()) return;

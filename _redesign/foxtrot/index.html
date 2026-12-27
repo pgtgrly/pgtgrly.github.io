@@ -7,6 +7,7 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+<script>if (innerWidth < innerHeight * 0.8) document.documentElement.classList.add('tall')</script>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -14,12 +15,12 @@ layout: null
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="row name" data-shot="name"><div class="hold">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
-  <h1>Pranav Garg</h1>
+  <h1>{{ t.name }}</h1>
   <div class="copy"><p>{{ t.bio }}</p></div>
-  <div class="act"><button type="button" data-do="dance">Kick those legs</button><p class="aside">Press a letter and it jumps. Scroll, and the whole street sets off.</p></div>
+  <div class="act"><button type="button" data-do="dance">Kick those legs</button><p class="aside">Tap a letter and it jumps. Scroll, and the whole street sets off.</p></div>
 </div></header>
 <main id="more">
-  <section class="row job" data-shot="job" aria-labelledby="h-job"><div class="hold"><div class="copy"><h2 id="h-job">{{ t.job }}</h2></div><div class="act"><button type="button" data-do="find">Find me one</button><p class="aside look">Every letter in this wall has a face. Most of them are asleep.</p></div></div></section>
+  <section class="row job" data-shot="job" aria-labelledby="h-job"><div class="hold"><div class="copy"><h2 tabindex="-1" id="h-job">{{ t.job }}</h2></div><div class="act"><button type="button" data-do="find">Find me one</button><p class="aside look">Every letter in this wall has a face. Most of them are asleep.</p></div></div></section>
   <section class="row talks" data-shot="talks" aria-labelledby="h-talks"><div class="hold"><div class="copy"><h2 id="h-talks">Talks</h2><p>{{ t.talking }}</p>
     <ul>{% for k in t.talks limit: 3 %}<li data-place="{{ k.place | escape }}" data-year="{{ k.year }}"><a href="{{ k.url }}">{{ k.short | default: k.title }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
     {% if t.talks.size > 3 %}<details><summary>Earlier talks</summary><ul>{% for k in t.talks offset: 3 %}<li data-place="{{ k.place | escape }}" data-year="{{ k.year }}"><a href="{{ k.url }}">{{ k.short | default: k.title }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></details>{% endif %}</div>

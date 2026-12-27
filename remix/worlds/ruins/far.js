@@ -243,7 +243,7 @@ read();
 new IntersectionObserver((e)=>{
 seen=e[0].isIntersecting;
 }).observe(c);
-c.addEventListener('pointerdown',()=>{
+c.addEventListener('click',()=>{
 want=want?0:1;
 if(still){
 wake=want;

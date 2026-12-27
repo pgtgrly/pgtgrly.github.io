@@ -14,7 +14,7 @@ import{calm}from'./run/page.js';
 import{plainPainter}from'./run/plain.js';
 
 const canvas=document.querySelector('.strip canvas');
-const paint=painter(canvas,{keep:true})||plainPainter(canvas);
+const paint=(await painter(canvas,{keep:true}))||plainPainter(canvas);
 const H=60;
 let f;
 let set;

@@ -35,8 +35,6 @@ export class Talks extends Scene {
           this.want[i % 3] = v; // three doors, however many talks
           this.dirty = true;
         };
-        li.addEventListener('pointerenter', f(1));
-        li.addEventListener('pointerleave', f(0));
         li.addEventListener('focusin', f(1));
         li.addEventListener('focusout', f(0));
       });

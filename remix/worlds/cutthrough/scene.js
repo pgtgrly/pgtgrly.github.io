@@ -18,14 +18,18 @@ title=document.title;
 const canvas=$('.view');
 open(canvas,{antialias:true,stencil:true});
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('deep','lit'));
-const restoreReading=bookmark();
-root.classList.add('deep');
-restoreReading();
 const paper=new Paper(),
 stops=$$('.stop'),
 N=stops.length,
 spots=Object.fromEntries($$('[data-spot]').map((e)=>[e.dataset.spot,e])),
 cards=$$('[data-card]');
+await Promise.all([
+document.fonts.ready,
+paper.prepare('valley','poppies','balloons','sun','forest','reef','dunes','storm','clouds'),
+]);
+const restoreReading=bookmark();
+root.classList.add('deep');
+restoreReading();
 const hex=(h)=>[1,3,5].map((i)=>parseInt(h.slice(i,i+2),16)/255),
 SHEET=stops.map((s)=>hex(getComputedStyle(s).getPropertyValue('--paper').trim())),
 dark=(c,k=0.7)=>c.map((v)=>v*k),
@@ -46,7 +50,8 @@ tiles,
 busy=true;
 const lean={x:0,y:0,tx:0,ty:0},
 hand={x:-1,y:-1,live:false},
-name={t:still||pinned?9:0,in:0,want:0},
+
+name={t:still||pinned?9:2.22,in:0,want:0},
 dog={x:-1,step:0,v:0,face:1,turn:1,go:0},
 blast={t:-1,fuse:-1},
 word={t:-1},
@@ -542,10 +547,6 @@ scrollTo({top:tops[i]+(tops[i+1]-tops[i])*(u-i),behavior:'instant'});
 };
 quality();
 lay();
-document.fonts?.ready.then(()=>{
-lay();
-busy=true;
-});
 let hold;
 const again=()=>{
 clearTimeout(hold);
@@ -570,40 +571,19 @@ busy=true;
 },
 {passive:true},
 );
-addEventListener(
-'pointermove',
-(e)=>{
-if(still)return;
+let home;
+addEventListener('click',(e)=>{
+if(still||e.target.closest('a,button,.copy'))return;
 hand.x=e.clientX;
 hand.y=e.clientY;
-hand.live=e.pointerType==='mouse';
-lean.tx=clamp((e.clientX/W-0.5)*2,-1,1);
-lean.ty=clamp((0.5-e.clientY/H)*2,-1,1);
-},
-{passive:true},
-);
-document.addEventListener('pointerleave',()=>{
+hand.live=true;
+lean.tx=clamp((hand.x/W-0.5)*2,-1,1);
+lean.ty=clamp((0.5-hand.y/H)*2,-1,1);
+clearTimeout(home);
+home=setTimeout(()=>{
 hand.live=false;
 lean.tx=lean.ty=0;
-});
-addEventListener(
-'pointerdown',
-(e)=>{
-if(e.pointerType!=='mouse'&&!still&&e.clientY+scrollY<tops[1]){
-hand.x=e.clientX;
-hand.live=true;
-setTimeout(()=>{
-hand.live=false;
 },4000);
-}
-},
-{passive:true},
-);
-if(matchMedia('(pointer: coarse)').matches&&!still)
-addEventListener('deviceorientation',(e)=>{
-if(e.gamma==null)return;
-lean.tx=clamp(e.gamma/28,-1,1);
-lean.ty=clamp((e.beta-45)/34,-1,1);
 });
 const flip=(sel,f,on,off)=>{
 const b=$(sel);
@@ -693,15 +673,4 @@ requestAnimationFrame((n)=>{
 last=n;
 tick(n);
 });
-setTimeout(()=>{
-let i=0;
-const warm=()=>{
-const k=['balloons','sun','forest','reef','dunes','storm','clouds'][i++];
-if(k){
-paper.world(k);
-setTimeout(warm,350);
-}
-};
-warm();
-},2600);
 }

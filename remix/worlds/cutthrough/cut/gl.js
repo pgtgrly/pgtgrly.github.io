@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{linked}from'/remix/parts/linking.js';
 export const TAU=Math.PI*2,
 clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),
 mix=(a,b,k)=>a+(b-a)*k,
@@ -42,6 +43,9 @@ s,
 '#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n'+src,
 );
 gl.compileShader(s);
+return s;
+};
+const check=(s,src)=>{
 if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)&&!gl.isContextLost()){
 const e=gl.getShaderInfoLog(s),
 n=+(/0:(\d+)/.exec(e)?.[1]||0);
@@ -55,7 +59,6 @@ e+
 .join('\n'),
 );
 }
-return s;
 };
 const SET={
 5126:(l,v)=>gl.uniform1f(l,v),
@@ -71,10 +74,17 @@ const SET={
 export class Program{
 constructor(vs,fs){
 const p=(this.p=gl.createProgram());
-gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));
-gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fs));
+const vert=shader(gl.VERTEX_SHADER,vs),
+frag=shader(gl.FRAGMENT_SHADER,fs);
+gl.attachShader(p,vert);
+gl.attachShader(p,frag);
 ['aA','aB','aC','aD'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));
 gl.linkProgram(p);
+linked(gl,p,()=>{
+check(vert,vs);
+check(frag,fs);
+gl.deleteShader(vert);
+gl.deleteShader(frag);
 if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())
 throw new Error('GL_ link: '+gl.getProgramInfoLog(p));
 this.u={};
@@ -93,6 +103,7 @@ l,
 set:a.type===5126&&a.size>1?(l,v)=>gl.uniform1fv(l,v):SET[a.type],
 };
 }
+});
 }
 use(...lists){
 gl.useProgram(this.p);

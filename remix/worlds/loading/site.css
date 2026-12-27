@@ -15,6 +15,9 @@
 --round: 3px;
 --dim: #535c60;
 --pad: max(3.2vw, 22px);
+--aside-size: max(0.9em, 0.9rem);
+--aside-gap: 0.5rem;
+--app-size: 2.75rem;
 }
 .front {
 overflow-x: clip;
@@ -25,15 +28,9 @@ outline: none;
 .dim {
 color: var(--dim);
 }
-.touch {
+@media (max-width: 52rem), (pointer: coarse) {
+.tools .hover {
 display: none;
-}
-@media (hover: none) {
-.hover {
-display: none;
-}
-.touch {
-display: inline;
 }
 }
 .glass {
@@ -42,12 +39,12 @@ inset: 0;
 width: 100vw;
 height: 100lvh;
 display: block;
-touch-action: pan-y;
+touch-action: pan-y pinch-zoom;
 opacity: 0;
 }
 .lit .glass {
 opacity: 1;
-cursor: crosshair;
+cursor: pointer;
 }
 html:not(.js) :is(.glass, .live) {
 display: none;
@@ -94,7 +91,8 @@ visibility: hidden;
 
 .js main {
 position: relative;
-height: 1200svh;
+--journey: 750svh;
+height: calc(var(--journey) + 100svh);
 pointer-events: none;
 }
 .js .stop {
@@ -102,7 +100,7 @@ position: absolute;
 left: 0;
 width: 100%;
 height: 100svh;
-top: calc(var(--p) * 1100svh);
+top: calc(var(--p) * var(--journey));
 }
 .js .words {
 position: fixed;
@@ -110,20 +108,23 @@ z-index: 2;
 left: 0;
 right: 0;
 bottom: 3.4rem;
-height: calc(36svh - 3.4rem);
+height: max(calc(36svh - 3.4rem), var(--room, 0px));
 padding: 0 var(--pad);
 display: grid;
 grid-template-columns: 1fr 1.36fr;
 gap: 0 5vw;
 align-items: start;
 opacity: 0;
-font-size: calc(clamp(1rem, 0.62rem + 0.42vw + 0.32vh, 1.3rem) * var(--fit, 1));
+font-size: clamp(1rem, 0.62rem + 0.42vw + 0.32vh, 1.3rem);
 line-height: 1.42;
+max-height: calc(87svh - 3.4rem);
+overflow-y: auto;
 }
-.js .words:not(.here) {
+.js .words:not(.here),
+.js.near .words.here {
 clip-path: inset(50%);
 }
-.js .words.here :is(a, button, h1, h2, h3, p, li) {
+.js:not(.near) .words.here :is(a, button, h1, h2, h3, p, li) {
 pointer-events: auto;
 }
 .js:not(.lit) #name .words {
@@ -155,11 +156,23 @@ list-style: none;
 margin: 0;
 padding: 0;
 }
-.list li + li {
-margin-top: 0.42em;
+.list li {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 1em;
+}
+.list a,
+.links :is(a, button),
+.tools button {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+padding-block: 0.14em;
 }
 .list .dim {
-font-size: 0.88em;
+flex: none;
+font-size: max(0.88em, 0.875rem);
 }
 .date {
 white-space: nowrap;
@@ -167,7 +180,7 @@ white-space: nowrap;
 .links {
 display: flex;
 flex-wrap: wrap;
-gap: 0.1em 1.4em;
+gap: 0.1em 1em;
 }
 .links :is(a, button) {
 padding: 0.2em 0;
@@ -175,7 +188,7 @@ min-width: 24px;
 }
 .links.big {
 font-size: 1.35em;
-gap: 0.5em 1.4em;
+gap: 0.3em 1em;
 }
 .js #studio .words {
 grid-template-columns: 1fr 1fr;
@@ -240,11 +253,13 @@ font-weight: 700;
 position: relative;
 width: 14.5rem;
 opacity: 0;
+pointer-events: none;
 transition: opacity 0.4s;
 }
 .away .bar .mini,
-.mini:focus-within {
+.js .bar .mini:focus-within {
 opacity: 1;
+pointer-events: auto;
 }
 .mini svg {
 display: block;
@@ -252,7 +267,11 @@ width: 100%;
 }
 .mini ol {
 position: absolute;
-inset: -0.3rem 0;
+height: 44px;
+top: 50%;
+transform: translateY(-50%);
+left: 0;
+right: 0;
 list-style: none;
 margin: 0;
 padding: 0;
@@ -272,7 +291,8 @@ overflow: hidden;
 text-indent: 100vw;
 white-space: nowrap;
 }
-.mini a:is(:hover, :focus-visible) {
+.mini a:focus-visible {
+line-height: 0;
 overflow: visible;
 text-indent: 0;
 text-decoration: none;
@@ -285,16 +305,6 @@ right: 0;
 bottom: 0;
 height: 2px;
 background: var(--ink);
-}
-.mini a {
-line-height: 1;
-}
-.mini a:is(:hover, :focus-visible) {
-padding-top: 0;
-transform: none;
-}
-.mini a:is(:hover, :focus-visible) {
-line-height: 0;
 }
 
 @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 21/10) {
@@ -321,9 +331,9 @@ display: block;
 }
 .js .words {
 display: block;
-height: calc(max(45svh, 380px) - 3.2rem);
+height: max(calc(45svh - 3.2rem), var(--room, 0px));
 bottom: 3.2rem;
-font-size: calc(clamp(1rem, 0.82rem + 0.8vw, 1.35rem) * var(--fit, 1));
+font-size: clamp(1rem, 0.82rem + 0.8vw, 1.35rem);
 line-height: 1.38;
 }
 .words > * + * {
@@ -345,13 +355,11 @@ margin-top: 0.5em;
 .js #studio .links {
 gap: 0 1.4em;
 }
-
-.js #studio [data-featured] {
-width: fit-content;
-margin: -2.15em 0 0 auto;
+.js #studio .apps-nav {
+margin-top: 0;
 }
-.js #studio .words:has(.apps-nav button:nth-of-type(9)) [data-featured] {
-margin: 0.5em 0 0;
+.js #studio [data-featured] {
+margin-top: 0;
 }
 .words h3 {
 font-size: 1.35em;
@@ -371,16 +379,13 @@ justify-self: center;
 top: calc(59.3svh - max(27.3svh, 230px));
 width: 95vw;
 }
-.list li + li {
-margin-top: 0.34em;
-}
 .count span {
 min-width: 2.7em;
 }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 640px) {
 .js .words {
-font-size: 0.95rem;
+font-size: 1rem;
 line-height: 1.32;
 }
 }
@@ -474,5 +479,42 @@ gap: 1em;
 :root {
 --exits-top: 3px;
 --exits-side: 16px;
+}
+}
+@media (max-width: 46rem) {
+.list .dim {
+font-size: 0.875rem;
+flex-basis: 6.4rem;
+}
+.list li {
+gap: 0.5rem;
+}
+.list a {
+min-width: 0;
+}
+.list li + li {
+margin-top: 0.35rem;
+}
+.links.big {
+font-size: 1.18em;
+}
+.bar .tools {
+justify-self: end;
+}
+}
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) {
+.js .words {
+grid-template-columns: 0.65fr 1.35fr;
+gap: 0 2vw;
+line-height: 1.22;
+}
+.words h2 {
+font-size: 1.45em;
+}
+.js #studio .words p + p {
+margin-top: 0;
+}
+.js #studio [data-featured] {
+margin-top: 0;
 }
 }

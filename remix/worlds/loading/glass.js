@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{prepared}from'/remix/parts/linking.js';
 import{near}from'./tube.js';
 
 
@@ -555,8 +556,12 @@ see:prog(FULL,SEE),
 this.meshes();
 this.dyn={buf:Array.from({length:SHAPES},()=>[]),list:null};
 }
-ready(){
+async ready(){
 const gl=this.gl;
+await prepared(
+gl,
+Object.values(this.P).map(({p})=>p),
+);
 for(const k in this.P){
 const P=this.P[k];
 if(!gl.getProgramParameter(P.p,gl.LINK_STATUS))

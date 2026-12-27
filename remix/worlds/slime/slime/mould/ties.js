@@ -33,7 +33,7 @@ return top;
 
 
 function flood(m,lo,hi,ok,here){
-const{N,D,L,ends,sore,t}=m,
+const{N,D,L,ends}=m,
 w=(m.ways||={
 far:new Float32Array(N),
 own:new Int32Array(N),
@@ -56,7 +56,7 @@ while(heap.length){
 const[c,n]=take(heap);
 if(c>far[n])continue;
 const step=(e,o)=>{
-if(!ok(o)||sore[e]>t)return;
+if(!ok(o))return;
 const q=c+L[e]/(0.05+D[e]);
 if(own[o]>=0&&own[o]!==own[n])meet.push([q+far[o],e,n,o]);
 if(q>=far[o])return;

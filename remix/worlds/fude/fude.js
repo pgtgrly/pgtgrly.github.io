@@ -6,10 +6,9 @@ import{Boats}from'./boats.js';
 import{Strokes}from'./brush.js';
 import{Cast}from'./cast.js';
 import{clamp,smooth}from'./chance.js';
-import{cursor}from'./cursor.js';
-import{bridge,gate,wheel}from'./farm.js';
+import{gate,wheel}from'./farm.js';
 import{gpu}from'./gpu.js';
-import{Hand,meaning}from'./hand.js';
+import{Hand}from'./hand.js';
 import{lay}from'./pin.js';
 import{Ride}from'./ride.js';
 import{makeStage}from'./stage.js';
@@ -32,8 +31,6 @@ const SHARP=[2,1.7,1.45,1.2,1,0.8];
 const MOST=5.4e6;
 const TICK=1/12;
 const CONTROL='a, button, input, select, textarea, summary';
-const TEXT='.words :is(p, h2, h3, li), .aside';
-
 
 const WIDE=[
 {
@@ -250,7 +247,7 @@ places:
 function plain(){
 canvas.hidden=true;
 root.classList.remove('painted');
-root.classList.add('plain');
+root.classList.add('plain','flat');
 }
 
 async function start(){
@@ -263,7 +260,7 @@ const talks=[...document.querySelectorAll('[data-scroll]')];
 const world=valley(wide,talks.length);
 const{plan,land,yard,inn}=world;
 await new Promise((done)=>setTimeout(done));
-const stage=makeStage(g,land,plan.hand);
+const stage=await makeStage(g,land,plan.hand);
 const{wake}=stage;
 const sets=new Map(world.sets.map((s)=>[s,stage.set(s.pad,s.solids)]));
 const lines=new Strokes(1024);
@@ -319,97 +316,14 @@ const hand=new Hand({
 find,
 wake,
 wide:wide?8:7,
-on:{
-down:()=>play('touch',{gain:0.5}),
-drop,
-move:(step)=>
-play('stroke',{
-gain:clamp(step/40,0.12,0.7),
-pitch:clamp(0.7+step/60,0.7,1.8),
-gap:0.09,
-}),
-up:(done)=>said(done),
-},
+on:{drop},
 });
-const brushtip=cursor(hand);
 
 
 function drop(x,z){
 if(open||Math.abs(ride.u-2)>0.6||Math.hypot(x-plan.gate[0],z-plan.gate[1])>1.9)return;
 open=true;
 play('water');
-cast.cheer();
-}
-
-
-function said({trail,path}){
-const what=meaning(trail);
-const mid=[0,1].map((i)=>trail.reduce((a,p)=>a+p[i],0)/trail.length);
-const spot=find(...mid);
-if(!spot)return;
-if(what==='ring'&&spot.what==='sky'){
-const size=trail.reduce((a,p)=>a+Math.hypot(p[0]-mid[0],p[1]-mid[1]),0)/trail.length;
-const far=(222+view.at[2])/(view.at[2]+118);
-air.shine([
-view.at[0]+(spot.p[0]-view.at[0])*far,
-view.at[1]+(spot.p[1]-view.at[1])*far,
-size*spot.k*far,
-]);
-play('sun');
-cast.cheer();
-}else if(what==='curl'||(what==='ring'&&spot.what!=='sky')){
-air.blow([spot.p[0],spot.p[2]]);
-play('gust');
-}else if(what==='zigzag'){
-air.pour();
-play('rain');
-}else if(what==='line'){
-if(!crossing(path))cleave(trail);
-}else if(what==='dot')press(...trail[0],spot);
-}
-
-let built=0;
-function crossing(path){
-const flat=path.filter((p)=>p[2]>-78);
-if(flat.length<3||built>3)return false;
-const inWater=flat.map((p)=>land.read(land.water,p[0],p[2])<0);
-const[first,last]=[inWater.indexOf(true),inWater.lastIndexOf(true)];
-if(first<1||last<0||last>flat.length-2)return false;
-const[a,b]=[flat[first-1],flat[last+1]];
-const l=Math.hypot(a[0]-b[0],a[2]-b[2]);
-if(l<2.5||l>34)return false;
-const pad=new Strokes(64);
-const solid={out:[],index:[]};
-const end=(p,q)=>world.ground(p[0]+((p[0]-q[0])/l)*0.8,p[2]+((p[2]-q[2])/l)*0.8);
-bridge(pad,solid,{
-from:end(a,b),
-to:end(b,a),
-wide:1.2,
-arch:Math.min(3.4,0.6+l*0.09),
-seed:20+built++,
-});
-stage.set(pad,[solid]);
-wake.drop((a[0]+b[0])/2,(a[2]+b[2])/2,3,12);
-play('bridge');
-cast.cheer();
-return true;
-}
-
-function cleave(trail){
-const rock=world.stones.find((s)=>{
-if(s.halved)return false;
-const[x,y,far]=view.spot([s.x,s.y+s.h*0.55,s.z]);
-const r=(s.w*view.focal)/far;
-const near=trail.some((p)=>Math.hypot(p[0]*unit-x,p[1]*unit-y)<r*0.5);
-const ends=[trail[0],trail.at(-1)].every(
-(p)=>Math.hypot(p[0]*unit-x,p[1]*unit-y)>r*0.8,
-);
-return far>0&&near&&ends;
-});
-if(!rock)return;
-sets.get(world.cleave(rock)).fill();
-lined=null;
-play('crack');
 cast.cheer();
 }
 
@@ -430,7 +344,10 @@ play(i?'bark':'beep',{gain:0.5});
 }
 }
 function fire(){
-if(yard.light())play('fuse',{gain:0.5});
+if(quiet()){
+yard.spelt=!yard.spelt;
+requestAnimationFrame(()=>draw());
+}else if(yard.light())play('fuse',{gain:0.5});
 }
 document.querySelector('[data-featured]')?.addEventListener('click',fire);
 yard.app=apps.app;
@@ -613,36 +530,29 @@ dirty=true;
 });
 boats.touched=()=>play('paper',{gain:0.35});
 talks.forEach((el,i)=>{
-for(const name of['pointerenter','focusin'])
-el.addEventListener(name,()=>{
+el.addEventListener('focusin',()=>{
 talk=i/Math.max(1,talks.length-1);
 play('paper',{gain:0.3});
-
-if(name==='focusin'&&el.classList.contains('away'))stops[1].scrollIntoView();
+if(el.classList.contains('away'))stops[1].scrollIntoView();
 });
 });
 
 
-const onSheet=(e)=>
-e.button<1&&!e.target.closest(CONTROL)&&(e.pointerType!=='mouse'||!e.target.closest(TEXT));
-addEventListener('pointerdown',(e)=>{
-if(!onSheet(e))return;
+addEventListener('click',(e)=>{
+if(e.target.closest(CONTROL)||!window.getSelection()?.isCollapsed)return;
+const{clientX:x,clientY:y}=e;
 touched=true;
 view??=camera(ride.u);
-hand.down(e.clientX,e.clientY);
-});
-addEventListener('pointermove',(e)=>{
-for(const p of e.getCoalescedEvents?.()??[e])hand.move(p.clientX,p.clientY);
-cast.look((e.clientX/innerWidth-0.5)*2.4,(0.5-e.clientY/innerHeight)*2);
-});
-
-for(const name of['pointerup','pointercancel'])
-addEventListener(name,()=>{
-if(!hand.mine)return;
-hand.up(name==='pointerup');
+const hit=hand.blot(x,y);
+if(hit){
+play('touch',{gain:0.5});
+if(hit.what==='tree')air.blow([hit.p[0],hit.p[2]]);
+if(hit.what==='sky')air.shine();
+}
+cast.look((x/innerWidth-0.5)*2.4,(0.5-y/innerHeight)*2);
+press(x,y);
 if(quiet())paint(4);
 });
-addEventListener('selectstart',(e)=>hand.mine&&e.preventDefault());
 
 
 const run=(secs)=>{
@@ -784,7 +694,6 @@ wake.ask();
 }
 quick=Math.abs(ride.speed)>0.002||wake.creeps||hand.busy||yard.busy||dirty;
 if(quick||tick)draw(tick||yard.busy||dirty);
-brushtip.tick();
 ready=true;
 }
 document.addEventListener('visibilitychange',()=>!document.hidden&&again());

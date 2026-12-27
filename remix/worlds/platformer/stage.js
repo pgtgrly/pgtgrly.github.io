@@ -36,8 +36,9 @@ D.t=0;
 D.dt=0.016;
 const SIZE=tall?1.42:1.2;
 D.hold=1.7*SIZE;
-export const L=makeLevel(D,scene,{tall,soft}),
-Z=(band||addZones(L,D,scene,{tall,soft}),L.zones),
+export const L=makeLevel(D,scene,{tall,soft});
+if(!band)await addZones(L,D,scene,{tall,soft});
+export const Z=L.zones,
 N=Z.length,
 hero=new Botch(look,scene,D,{still,size:SIZE}),
 dog=new Fetch(look,scene,D,{still,size:SIZE});

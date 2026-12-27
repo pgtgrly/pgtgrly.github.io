@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The best window seat there has ever been. This joins its parts: the page, the painted sky, the real one, the pointer that is wind, the buttons and the sound.
+// The best window seat there has ever been. This joins its parts: the page, the painted sky, the real one, the wind of the flight, the buttons and the sound.
 import { apps } from './apps.js';
 import { World, WORDS } from './world.js';
 import { Sights } from './sights.js';
@@ -15,26 +15,28 @@ const FEWEST = 0.6;
 const SLOW = 1 / 40; // seconds a picture: slower than this and it is made of fewer pixels
 const LONGEST = 0.06; // seconds one picture may take in the sky's time
 const PACE = [1500, 500000]; // pixels of the preparations for one picture, at least and at most
-const LAZY = 5; // how fast the eye follows the pointer, a second
+const LAZY = 5; // how fast the eye follows a turn in the wind, per second
 const AGAIN = 300; // milliseconds without a change of size before everything is made anew
 const EXACT = 16; // small pictures of the name that make a whole one
 const WARM = 5; // seconds of life before a photograph
 
 const root = document.documentElement;
 const canvas = document.querySelector('.world');
-const painted = document.querySelector('.painted');
+const painted = document.querySelector('canvas.painted');
 const query = new URLSearchParams(location.search);
 const pinned = query.has('u');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || query.has('still');
 const page = new Page();
 const sound = new Sound(plan);
 let slim = innerWidth / innerHeight < NARROW;
-const sights = new Sights(new Flight(page.names, {}), {
-  slim,
-  calm,
-  talks: document.querySelectorAll('.talks li').length,
-});
+const makeSights = () =>
+  new Sights(new Flight(page.names, {}), {
+    slim,
+    calm,
+    talks: document.querySelectorAll('.talks li').length,
+  });
 
+let sights = makeSights();
 let sharp = 1;
 let pace = 20000;
 let world = null;
@@ -43,7 +45,6 @@ let u = page.u;
 let time = 0;
 let still = 0; // seconds that nobody has moved
 let sway = [0, 0];
-const pointer = { at: null, to: [0, 0] };
 
 /* ---- the way in ---- */
 
@@ -61,6 +62,7 @@ function painting() {
   shown = stop;
   settle(page.names.indexOf(stop));
   paint(painted, page.names, stop, { where: WORDS[slim ? 'slim' : 'wide'], sights, slim });
+  root.classList.add('painted');
 }
 
 function size() {
@@ -88,8 +90,11 @@ function advance(dt) {
   const speed = (u - was) / dt;
   was = u;
   still = Math.abs(speed) > 0.002 ? 0 : still + dt;
-  sway = sway.map((v, i) => v + (pointer.to[i] - v) * (1 - Math.exp(-dt * LAZY)));
-  world.wind.step(dt, pointer.at, canvas.width / canvas.height);
+  // Scrolling sends a gust along the route. A tap makes one small opening of its own.
+  const lean = Math.tanh(speed);
+  const to = [0.5 * Math.sin(u * Math.PI) * lean, lean * 0.5];
+  sway = sway.map((v, i) => v + (to[i] - v) * (1 - Math.exp(-dt * LAZY)));
+  world.wind.step(dt, u, canvas.width / canvas.height);
   if (page.names[Math.round(u)] === 'writing') sights.lines = page.lines();
   sights.step(dt, u, { speed, still });
   for (const what of sights.news) tell(what);
@@ -123,6 +128,7 @@ function tell(what) {
 let last = 0;
 let slow = 0;
 let running = false;
+let turning = false;
 function tick(now) {
   if (document.hidden) {
     running = false;
@@ -135,7 +141,7 @@ function tick(now) {
     pace = Math.max(PACE[0], Math.min(PACE[1], pace * (real > 0.034 ? 0.7 : 1.25)));
     world.work(pace);
   }
-  const lit = world.has(0);
+  const lit = !turning && world.has(0);
   if (lit) {
     if (calm) quiet();
     else {
@@ -179,22 +185,19 @@ function wakeUp() {
 /* ---- the visitor ---- */
 
 const here = (e) => [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2];
-addEventListener('pointermove', (e) => {
-  pointer.at = here(e);
-  if (e.pointerType === 'mouse') pointer.to = pointer.at;
-  still = 0;
-});
-for (const what of ['pointerup', 'pointercancel'])
-  addEventListener(what, (e) => e.pointerType !== 'mouse' && (pointer.at = null));
-root.addEventListener('pointerleave', () => ((pointer.at = null), (pointer.to = [0, 0])));
 addEventListener('click', (e) => {
   if (!world?.cam || e.target.closest('a, button')) return;
   const stop = page.names[Math.round(u)];
+  if (!calm) world.wind.puff(here(e), canvas.width / canvas.height);
   if (stop === 'studio') {
     const [x, y] = sights.spot(stop, world.cam, here(e));
     const who = sights.crew.who(x, y);
     if (who) sights.crew.hello(who);
     else sights.crew.throwAt(x, y);
+    if (calm) {
+      sights.crew.pose(who);
+      quiet.done = null;
+    }
   } else sound.play('puff', { gain: 0.5 });
   if (calm) wakeUp();
 });
@@ -206,9 +209,9 @@ function again() {
   if (root.classList.contains('lit')) wakeUp();
   else painting();
 }
-/** A talk under the pointer lights its own part of the storm. */
+/** A tap on a talk lights its part of the storm. */
 document.querySelectorAll('.talks li').forEach((li, i) => {
-  for (const what of ['pointerenter', 'focusin']) li.addEventListener(what, () => sights.storm.flicker(i));
+  for (const what of ['click', 'focusin']) li.addEventListener(what, () => sights.storm.flicker(i));
 });
 document.querySelector('[data-light]')?.addEventListener('click', (e) => {
   if (!sights.show) return;
@@ -239,12 +242,25 @@ let later = 0;
 addEventListener('resize', () => {
   page.measure();
   clearTimeout(later);
-  later = setTimeout(() => {
+  later = setTimeout(async () => {
     const now = innerWidth / innerHeight < NARROW;
-    if (now !== slim && world) return startOver(); // the other picture has other clouds
+    const changed = now !== slim;
     slim = now;
+    if (changed) {
+      turning = !!world;
+      sights = makeSights();
+      if (apps.app) sights.show?.show(apps.app);
+      root.classList.remove('lit');
+    }
     shown = null;
     painting();
+    if (changed && world) {
+      await prepared;
+      if (now !== slim) return;
+      await world.turn(slim);
+      if (now !== slim) return;
+      turning = false;
+    }
     sharp = 9;
     if (world) size();
     quiet.done = null;
@@ -264,7 +280,7 @@ root.classList.toggle('bare', query.has('bare'));
 if (apps.app) sights.show?.show(apps.app);
 if (pinned) page.go(Number(query.get('u')) || 0);
 painting();
-begin();
+const prepared = begin();
 
 /* ---- for photographs and tests ---- */
 

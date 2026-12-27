@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Miniatures of the worlds made of one stuff: clay, wool, liquid, powder, light.
+import words from '../words.js';
 import { G, P } from './initials.js';
 import { fbm } from '../kit/shape.js';
 import { FLOOR } from './parts.js';
@@ -955,7 +956,9 @@ export const stuff = {
       m.land('#c9ced4', () => 0, { rough: 0.2 });
       m.box(1.24, 0.66, 0.12, 0, FLOOR + 0.24, -0.08, '#17181c', { rough: 0.3 });
       for (const s of [-1, 1]) m.box(0.04, 0.26, 0.06, s * 0.5, FLOOR, -0.08, '#8b9098', METAL);
-      const rows = ['PRANAV', 'GARG  ', ' > >  '];
+      const [first, last = ''] = words.name.toUpperCase().split(/\s+/);
+      const slots = (s) => s.slice(0, 6).padEnd(6);
+      const rows = [slots(first), slots(last), ' > >  '];
       const pick = ['#f7f2e4', '#f7f2e4', '#ffc21f'];
       rows.forEach((row, j) =>
         [...row].forEach((c, i) => {

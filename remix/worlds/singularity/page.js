@@ -3,7 +3,9 @@
 
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
 
-const HOLD=[0,0,0.3,0.34];
+
+
+const HOLD=[0.32,0.46,0.45,0.78,0.24,0.18];
 const root=document.documentElement;
 const all=(what)=>[...document.querySelectorAll(what)];
 const one=(what)=>document.querySelector(what);
@@ -48,7 +50,7 @@ return 1-(2*(h-(el?.offsetHeight||usual)-foot))/h;
 }
 
 get#foot(){
-return innerWidth<737?90:54;
+return innerWidth<737?96:76;
 }
 get studioTop(){
 return this.#above(this.#studio,380,this.#foot);
@@ -63,9 +65,10 @@ const tops=this.#tops;
 const y=scrollY;
 let i=0;
 while(i<acts.length-1&&y>=tops[i+1])i++;
-const next=i<acts.length-1?tops[i+1]:tops[i]+1;
+if(i===acts.length-1)return i;
+const next=tops[i+1];
 const k=clamp((y-tops[i])/(next-tops[i]));
-return i+(this.still?(k>0.6?1:0):smooth(HOLD[i]||0.3,1,k));
+return i+(this.still?(k>0.6?1:0):smooth(HOLD[i],1,k));
 }
 goTo(v){
 const i=Math.min(this.acts.length-1,Math.floor(v));

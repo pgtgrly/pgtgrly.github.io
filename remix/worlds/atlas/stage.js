@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{prepared}from'/remix/parts/linking.js';
 import{make}from'./atlas/gl.js';
 import{HEIGHT,PRINT,PAPER}from'./atlas/print.js';
 import{LINE_V,LINE_F}from'./atlas/pen.js';
@@ -29,6 +30,10 @@ pStamp=g.program(STAMP_V,STAMP_F),
 pCalm=g.program(CALM_V,CALM_F,['a','b','c']),
 art=g.picture(stamps()),
 soft5=g.picture(letterSoft());
+await prepared(
+gl,
+[pHeight,pPrint,pPaper,pLine,pStamp,pCalm].map((program)=>program.p),
+);
 export const s={
 t:0,
 x:0,

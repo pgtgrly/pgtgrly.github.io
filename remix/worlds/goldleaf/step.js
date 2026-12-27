@@ -37,7 +37,7 @@ bombB.style.cssText=`left:${b.x-b.r}px;top:${b.y-b.r}px;width:${b.r*2}px;height:
 }
 return true;
 }
-export const noHover=matchMedia('(hover: none)').matches;
+
 export const far=()=>Math.max(1,root.scrollHeight-innerHeight);
 export function step(dt){
 S.T+=dt;
@@ -77,7 +77,8 @@ else if(d>0.8)S.stay[j]=0;
 e.style.opacity=v;
 e.classList.toggle('on',v>0.5);
 });
-if(noHover)S.read=S.stay[4]>0.6&&Math.abs(S.u-4)<0.4?Math.floor(S.stay[4]/3.4)%5:-1;
+if(!document.activeElement?.closest('.books'))
+S.read=S.stay[4]>0.6&&Math.abs(S.u-4)<0.4?Math.floor(S.stay[4]/3.4)%5:-1;
 mind(dt);
 snd.at(S.u,S.boom!==null&&S.boom<1);
 }

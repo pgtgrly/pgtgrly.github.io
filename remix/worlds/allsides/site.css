@@ -369,3 +369,30 @@ line-height: 1.05;
 --exits-chip: linear-gradient(#efe6d3, #efe6d3) center / 100% 1.55rem no-repeat;
 --exits-pad: 0.75rem;
 }
+
+.intro nav a,
+.row a {
+display: inline-block;
+box-sizing: border-box;
+min-height: 44px;
+padding-block: 0.55rem;
+align-content: center;
+}
+.intro nav {
+align-items: center;
+row-gap: 0;
+}
+.row {
+row-gap: 0;
+}
+.deep .intro .note {
+margin-top: 0.6em;
+}
+.front .text p > a:only-child {
+display: inline-block;
+align-content: center;
+min-height: 44px;
+}
+.front .text :is(p:has(> a:only-child), .apps) {
+margin-top: 0.35rem;
+}

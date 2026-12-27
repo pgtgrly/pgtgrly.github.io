@@ -32,25 +32,12 @@ import{act,landNow}from'./doings.js';
 import{minds}from'./botch.js';
 import{busy,enter,mind,there}from'./dog.js';
 import{loose,tidy}from'./loose.js';
-import{
-carry,
-follow,
-grab,
-hands,
-hovering,
-letGo,
-lift,
-pick,
-plateTurns,
-turnRound,
-whenMoved,
-}from'./hand.js';
+import{hands,pick,plateTurns,turnRound,whenMoved}from'./hand.js';
 import{paper}from'./typing.js';
 import{sound}from'./sounds.js';
 import{buttons}from'./buttons.js';
 
 let was=-1,
-hot=-1,
 turn=0,
 left=0;
 
@@ -58,8 +45,8 @@ left=0;
 function goOn(dt){
 const go=where(),
 before=now.u,
-most=dt*Math.max(0.62,Math.abs(go-now.u)*0.9);
-now.u=still||pin!=null?go:now.u+clamp((go-now.u)*(1-Math.exp(-dt*7)),-most,most);
+most=dt*Math.max(2.9,Math.abs(go-now.u)*6);
+now.u=still||pin!=null?go:now.u+clamp((go-now.u)*(1-Math.exp(-dt*18)),-most,most);
 if(Math.abs(go-now.u)<3e-4)now.u=go;
 if(now.u!==before)now.moved=true;
 if(arrived(0.04))return;
@@ -71,7 +58,6 @@ state.head=null;
 sortAway();
 send(1.4,0.5);
 }
-if(now.held)letGo();
 if(now.launch!=null)landNow();
 const at=stop();
 if(at!==left){
@@ -98,23 +84,13 @@ tumble(dt);
 if(now.fall)poseDog();
 }else{
 const quiet=
-now.live&&
-!now.moved&&
-!now.trip&&
-!now.held&&
-!now.land&&
-!hops.size&&
-now.u===was&&
-hovering()===hot,
+now.live&&!now.moved&&!now.trip&&!now.held&&!now.land&&!hops.size&&now.u===was,
 clicks=pose(quiet);
-hot=hovering();
 if(clicks&&(now.u!==was||now.trip))sound.clicks(clicks);
 }
 was=now.u;
 turnTiles();
 errands(dt);
-carry(dt);
-lift();
 touch();
 }
 export function tick(dt,show=true){
@@ -208,8 +184,10 @@ if(!S.spare[i]&&!box.mine[i]&&S.up[i]>S.box[3]*0.3)
 P[i*4+1]+=26+S.up[i]*0.9+((i*7919)%97)*0.24;
 send(2.3);
 }
-function start(){
+async function start(){
 measure();
+if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
+
 now.u=where();
 whenMoved(redraw);
 hands();
@@ -284,9 +262,6 @@ open,
 sort:sortOut,
 launch:()=>(now.launch=0),
 pick,
-grab,
-follow,
-letGo,
 current,
 carried,
 get n(){
@@ -305,4 +280,4 @@ return[look.tris,look.calls];
 run(+(query.get('warm')||24));
 document.title+=' ready';
 }
-start();
+await start();

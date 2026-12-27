@@ -61,7 +61,9 @@ vec4 word(int w, vec3 rd, float jit){
     vec2 l = texture(light, at).rg; vec3 q = p + sun * .035 * gr, qt; float e, s2; e = smoothly(w, q, qt, rag) - coarse(q, s2, 1.); float tau = l.r + dense(e, s2) * .03 * gr;
     float skin = smoothstep(-.036, .016, (c + f * .8) / gr);
     vec3 S = sunny(tau * thick, mu) * mix(.62, 1.05, skin) + (above * l.g + below * (1. - .5 * l.g)) * mix(.5, 1.06, skin);
+    // Warm light reflected from the sunlit cloud bank onto the lower row.
     if (w == 0) S = mix(deep_, S, smoothstep(fog.x, fog.y, p.y));
+    else S += below * (1.7 + .8 * l.g);
     float k = exp(-thick * rho * step_); L += T * S * (1. - k); T *= k; t += step_;
   }
   if (T < .03) { L /= 1. - T; T = 0.; }
@@ -101,13 +103,7 @@ constructor(g,billow,blue,made){
 this.g=g;
 this.billow=billow;
 this.blue=blue;
-this.made=made;
-this.size=made.size;
-this.shape=g.block(...made.n,{kind:'RG16F',data:made.d});
-this.half=made.n.map((v,i)=>(0.5*made.size[i])/(i===2?v/2:v));
-this.room=[made.n[0]>>1,made.n[1]>>1,(made.n[2]>>2)*2];
-this.light=g.block(...this.room,{kind:'RG16F'});
-this.lit=0;
+this.reshape(made);
 this.pLight=g.program(LIGHT,{BUMP:'1.'});
 this.flags={BUMP:'1.',STEPS:72};
 this.pMarch=g.program(MARCH,this.flags);
@@ -115,9 +111,24 @@ this.pCarry=g.program(CARRY);
 this.k=0;
 }
 
+reshape(made){
+const g=this.g;
+this.shape?.free();
+this.light?.free();
+this.min=made.min;
+this.size=made.size;
+this.shape=g.block(...made.n,{kind:'RG16F',data:made.d});
+
+made.d=null;
+this.half=made.n.map((v,i)=>(0.5*made.size[i])/(i===2?v/2:v));
+this.room=[made.n[0]>>1,made.n[1]>>1,(made.n[2]>>2)*2];
+this.light=g.block(...this.room,{kind:'RG16F'});
+this.lit=0;
+}
+
 
 stand(where){
-this.place=where.flatMap(({at,grow})=>at.map((v,i)=>v+this.made.min[i]*grow));
+this.place=where.flatMap(({at,grow})=>at.map((v,i)=>v+this.min[i]*grow));
 this.grow=where.map((w)=>w.grow);
 this.skirt=where.map((w)=>w.skirt??0);
 this.planes=where.map((w)=>w.at[2]);

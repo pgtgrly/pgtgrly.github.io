@@ -4,14 +4,12 @@ import { state } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { read, dayOf } from './count.js';
 import { view } from './air.js';
-import { $, LAST } from './stage.js';
+import { LAST } from './stage.js';
 import { C } from './built.js';
-import { MON, tell } from './view.js';
+import { tell } from './view.js';
 
 /* the machine. n is the day it shows; the rings step from day to day when it goes slowly and run when it goes fast */
 export const now = new Date(),
-  born = $('[data-born]'),
-  said = $('[data-said]'),
   TODAY = dayOf(now.getFullYear(), now.getMonth() + 1, now.getDate()),
   ROUND = 18980,
   OFF = [0, 20, 365, 2600, 0, ROUND],
@@ -22,9 +20,7 @@ export function machine(dt) {
   const i = Math.min(LAST, Math.floor(state.u)),
     j = Math.min(LAST, i + 1),
     f = smooth(0.15, 0.95, state.u - i);
-  state.want = state.held != null ? state.held : TODAY + mix(OFF[i], OFF[j], f);
-  if (state.held != null) state.want = state.held;
-  else state.want += state.flow;
+  state.want = state.held ?? TODAY + mix(OFF[i], OFF[j], f) + state.flow;
   if (state.wild) state.want = state.n;
   const was = state.n,
     gap = state.want - state.n;
@@ -85,4 +81,3 @@ export function machine(dt) {
     tell(day);
   }
 }
-export const longDate = (g) => `${g.d} ${MON[g.m - 1]} ${g.y}`;

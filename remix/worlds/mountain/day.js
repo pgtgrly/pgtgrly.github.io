@@ -149,7 +149,7 @@ return h;
 
 export function round(u){
 return{
-stars:smooth(5.3,5.56,u)*(1-smooth(5.93,5.985,u)),
+stars:smooth(5.3,5.56,u)*(1-0.45*smooth(5.93,5.985,u)),
 river:smooth(5.66,5.94,u),
 over:smooth(5.46,5.74,u)*Math.PI,
 look:smooth(5.2,5.56,u),

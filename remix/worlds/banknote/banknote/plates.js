@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import words from'/remix/parts/words.js';
 import{TAU,rng}from'./gl.js';
 import{NB}from'./burin.js';
 export const lin=(h)=>{
@@ -57,7 +58,7 @@ u=Math.min(1,(H-310)/510),
 at=y-cap*1.8-90*u,
 A=(a,b,z)=>V(a*u,at+(b+29)*u,z);
 return{
-lines:['PRANAV','GARG'],
+lines:words.name.trim().toUpperCase().split(/\s+/),
 width:W*0.8,
 cap,
 lead:cap*0.3,
@@ -144,7 +145,7 @@ const cap=Math.min(H*0.275,W*0.172),
 y=h*0.4,
 tw=W*0.8;
 return{
-lines:['PRANAV GARG'],
+lines:[words.name.toUpperCase()],
 width:tw,
 cap,
 lead:0,

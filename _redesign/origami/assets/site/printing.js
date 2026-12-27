@@ -9,9 +9,8 @@ const NAMED = ['name', 'crane', 'end']; // the name is on the front for these. T
 // the back of the last sheet: a small poster of everything it has been, from the pictures that the page shows without WebGL
 const GAP = 0.009,
   POSTER = [
-    ['job', 0, 0, 0.56, 0.3],
-    ['frog', 0, 0.3, 0.56, 0.37],
-    ['writing', 0, 0.67, 0.56, 0.33],
+    ['job', 0, 0, 0.56, 0.49],
+    ['writing', 0, 0.49, 0.56, 0.51],
     ['talks', 0.56, 0, 0.44, 0.33],
     ['studio', 0.56, 0.33, 0.44, 0.34],
     ['apps', 0.56, 0.67, 0.44, 0.33],

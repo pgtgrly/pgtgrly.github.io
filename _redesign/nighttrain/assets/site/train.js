@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The journey: this file keeps the clock, the speed and the place on the way, and says which stop is drawn.
+import { dwell } from './dwell.js';
 import { Look } from './kit/look.js';
 import { clamp } from './kit/shape.js';
 import { Page } from './page.js';
@@ -13,13 +14,13 @@ const frozen = query.has('still');
 let pinned = query.has('u') ? Number(query.get('u')) : null;
 const small = Math.min(innerWidth, innerHeight) < 600;
 const SPEED = 24; // metres in a second
-const STEP = 1.9; // how many screens there are from one stop to the next
+let spacing = 1; // pixels between actual stops, measured at resize
 const REST = 0.23; // how far along that is when the words have just arrived
 const LAST = STOPS.length - 1;
 
 /* where the visitor is: 2 is the middle of the third stop, 2.5 the middle of the tunnel to the next */
-const reading = () => clamp(scrollY / (innerHeight * STEP) - REST, -REST, LAST + 0.4);
-const spot = (u) => (u + REST) * innerHeight * STEP;
+const reading = () => clamp(scrollY / spacing - REST, -REST, LAST + 0.4);
+const spot = (u) => (u <= 0 ? 0 : (Math.min(u, LAST) + REST) * spacing);
 
 const look = new Look(document.querySelector('.window'), { still: frozen });
 const page = new Page();
@@ -59,7 +60,7 @@ function enter(i) {
   page.enter(i, p);
 }
 function step(dt) {
-  const u = pinned ?? reading();
+  const u = dwell(pinned ?? reading(), 0.21);
   const i = clamp(Math.round(u), 0, LAST);
   enter(i);
   const moved = was === null || dt <= 0 ? 0 : Math.abs(u - was) / dt;
@@ -85,6 +86,7 @@ function draw() {
 let scale = 1;
 function size() {
   if (!innerWidth || !innerHeight) return false;
+  spacing = Math.max(1, page.stops[0].getBoundingClientRect().height);
   look.scale = scale;
   look.size(innerWidth, innerHeight, Math.min(devicePixelRatio, small ? 2 : 1.75));
   places[now]?.size(look.W, look.H, look.dpr * scale);
@@ -169,7 +171,7 @@ const world = (window.world = {
   lamp: (on) => page.lamp(on),
   // go to another place
   go(u, n = 40) {
-    pinned = u;
+    pinned = clamp(u, 0, LAST);
     scrollTo({ top: spot(u), behavior: 'instant' });
     was = null;
     this.run(n);
@@ -180,14 +182,24 @@ const world = (window.world = {
   },
 });
 window.photograph = (u, warm = 40) => world.go(u, Math.min(warm, 60));
-function go() {
+async function go() {
   if (!size()) return addEventListener('resize', go, { once: true });
   if (pinned !== null) scrollTo({ top: spot(pinned), behavior: 'instant' });
   step(0.001);
+  const startAt = places[now];
+  // The view through the first window has a separate camera for each side of the glass.
+  const views = [
+    [startAt.scene, startAt.cam],
+    [startAt.land?.scene, startAt.land?.camera],
+    [startAt.room?.scene, startAt.room?.camera],
+    [startAt.water?.scene, startAt.land?.camera],
+    [startAt.near, startAt.camera],
+  ];
+  await Promise.all(views.filter(([s, c]) => s?.isScene && c?.isCamera).map(([s, c]) => look.warm(s, c)));
   if (pinned !== null || frozen || reduce.matches) for (let k = 0; k < 40; k++) step(0.05);
   draw();
   html.classList.add('ready');
   start();
   document.title += ' ready';
 }
-go();
+await go();

@@ -63,8 +63,27 @@ margin-top: 1.1em;
 list-style: none;
 padding: 0;
 }
+.links a,
+.top a,
+.top button,
+.list a {
+min-height: 44px;
+align-content: center;
+box-sizing: border-box;
+}
+.links a {
+display: inline-block;
+padding-block: 0.6em;
+}
+.list a {
+display: block;
+padding-block: 0.48em;
+}
+.list span {
+font-weight: 400;
+}
 .list li {
-margin-bottom: 0.55em;
+margin-bottom: 0;
 }
 .list span {
 display: block;
@@ -159,10 +178,6 @@ line-height: 1.46;
 color: var(--ink);
 user-select: text;
 }
-.lit.press {
-cursor: pointer;
-}
-
 
 .js:not(.lit) .front > :not(.wall, .skip) {
 animation: soon 0s 1.6s both;
@@ -319,4 +334,13 @@ text-shadow:
 --exits-top: 32px;
 --exits-side: 16px;
 }
+}
+
+#studio p > a:only-child {
+display: inline-block;
+min-height: 44px;
+align-content: center;
+}
+#studio p:has(> a:only-child) {
+margin-block: 0;
 }

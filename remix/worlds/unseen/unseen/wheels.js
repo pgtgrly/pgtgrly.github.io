@@ -89,7 +89,7 @@ return{
 plate,
 prove(on){
 want=on?1:0;
-if(still){
+if(still||!plate.seen){
 flat=want;
 plate.draw();
 }

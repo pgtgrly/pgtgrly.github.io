@@ -105,6 +105,8 @@ if(!w.gone[k]&&w.lag[k]<0.05)h.f(k);
 };
 }
 
+import{dwell}from'/remix/parts/dwell.js';
+
 const plan={
 seed:4,
 near:0.5,
@@ -154,11 +156,23 @@ let mood=-1;
 w.acts.push((dt,u)=>{
 if(Math.round(u)!==mood)sound.mood((mood=Math.round(u)));
 });
-yield*stations(w,k);
+
+const later=stations(w,k);
+later.next();
+
+plan.at=(u)=>{
+const i=Math.floor(u),
+f=u-i;
+if(w.over?.[i]&&f<0.5)
+return i+(f<=0.28?Math.min(0.14,f):0.14+0.36*((f-0.28)/0.22)**2);
+return dwell(Math.min(u,5),0.255);
+};
 w.acts.push(passing(w));
 signs(w);
 controls(w);
+yield 1;
 yield'open';
+yield*later;
 yield 99;
 },
 camera:shoot,

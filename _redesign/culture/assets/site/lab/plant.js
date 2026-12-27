@@ -1,15 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is spread on each dish, and how.
+import words from '../words.js';
 import { write } from '../kit/strokes.js';
 import { rng, TAU } from '../kit/shape.js';
 import './grow.js';
-export const INKS = [
-  { kind: 'dome', ink: 'red', reach: 0.16 },
-  { kind: 'beads', ink: 'gold', reach: 0.17 },
-  { kind: 'fan', ink: 'lime', reach: 0.3 },
-  { kind: 'mat', ink: 'violet', reach: 0.26 },
-  { kind: 'branch', ink: 'indigo', reach: 0.75 },
-];
 const WAYS = [
   ['dome', 'red'],
   ['beads', 'gold'],
@@ -47,9 +41,6 @@ const spots = (s, gap, r) => {
   }
   return out;
 };
-export const spread = (c, s, o, r = Math.random) =>
-  c.sow(o.kind === 'beads' ? spots(s, o.gap || 0.27, r) : lines(s), { rad: 0.05, family: r(), ...o });
-
 // words in rows, each row as wide as it can be: [[text, width, tall, middle], ...]
 export function word(c, rows, { seed = 3, ways = WAYS, from = 0, only = null, fat = 1 } = {}) {
   const r = rng(seed);
@@ -108,16 +99,18 @@ export function strays(c, { seed = 9, keep, n = 46, R = 4.3, big = 1 } = {}) {
     });
   }
 }
-export const nameRows = (narrow) =>
-  narrow
+export const nameRows = (narrow) => {
+  const [first, last] = words.name.trim().toUpperCase().split(/\s+/);
+  return narrow
     ? [
-        ['PRANAV', 7.1, 1.75, 1.3],
-        ['GARG', 6.3, 2.2, -1.12],
+        [first, 7.1, 1.75, 1.3],
+        [last, 6.3, 2.2, -1.12],
       ]
     : [
-        ['PRANAV', 7.05, 1.66, 1.34],
-        ['GARG', 6.6, 2.12, -0.98],
+        [first, 7.05, 1.66, 1.34],
+        [last, 6.6, 2.12, -0.98],
       ];
+};
 export function name(c, narrow, turn = 0) {
   const rows = nameRows(narrow);
   word(c, rows, { seed: 3 + turn, from: turn * 5 });

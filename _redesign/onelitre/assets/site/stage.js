@@ -146,6 +146,30 @@ export const fit = () => {
   tallness = acts.map((a) => a.getBoundingClientRect().height / u);
   A = cw / u;
   tall = A < 0.95;
+  // Measure these in the same units as the plaster. The gutters move with the words,
+  // including when another app wraps onto an extra line.
+  led.banks = [];
+  if (!inner)
+    for (const a of acts) {
+      const cards = $('.list, .copy, h2:not(.vh)', a)
+        .map((e) => e.getBoundingClientRect())
+        .filter((r) => r.width && r.height)
+        .sort((a, b) => a.top - b.top);
+      let row;
+      for (const r of cards) {
+        const top = (r.top + scrollY) / u,
+          bottom = (r.bottom + scrollY) / u;
+        // Leave room above and below for a curve into the side channel.
+        if (!row || top - row.bottom > 0.21) {
+          row = { top, bottom, left: A, right: 0 };
+          led.banks.push(row);
+        }
+        row.left = Math.min(row.left, Math.max(0.008, r.left / u - 0.023));
+        row.right = Math.max(row.right, Math.min(A - 0.008, r.right / u + 0.023));
+        row.middle = (row.left + row.right) / 2;
+        row.bottom = Math.max(row.bottom, bottom);
+      }
+    }
   const key = [A, ...tops, ...tallness].map((v) => v.toFixed(3)).join();
   if (key !== made) {
     made = key;
@@ -157,7 +181,7 @@ export const fit = () => {
     places = [];
     led.things.length = 1;
     led.gutters = [];
-    led.moving.length = led.held.length = 0;
+    led.moving.length = 0;
     const s = seen();
     build(s);
     later();

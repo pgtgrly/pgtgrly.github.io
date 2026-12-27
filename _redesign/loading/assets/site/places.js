@@ -3,10 +3,9 @@
 import { state } from './state.js';
 import { clamp, mix, smooth } from './tube.js';
 import { lens } from './glass.js';
-import { STOPS, HOLD } from './loading.js';
+import { STOPS } from './loading.js';
 import { pl, tall, two, look, K } from './stage.js';
 
-const WORDS = 388; // on a phone the words need at least this many pixels, foot included; a short screen gives the picture less
 // between which heights the name hangs, at the top of the page and at its end, where the words need more room
 const FIRST = { two: [0.062, 0.768], one: [0.1, 0.66] },
   LAST = { two: [0.07, 0.62], one: [0.1, 0.66] };
@@ -47,11 +46,7 @@ export const views = () => {
   const L = pl.L,
     mid = (k) => L[k].x + L[k].w / 2,
     a = state.w / state.h,
-    band = tall ? 1 - Math.max(0.46, WORDS / state.h) : 0.63,
-    U = tall
-      ? Math.min(state.w / 8.6, (state.h * band) / 10.7)
-      : Math.min((state.h * band) / 10.7, state.w / 15),
-    T = state.h / U,
+    band = (i) => Math.max(0.13, state.room?.[i] ?? 0.54),
     // the whole name, as large as it goes between two heights on the page
     whole = ([top, low]) => ({
       x: (pl.x0 + pl.x1) / 2,
@@ -60,18 +55,19 @@ export const views = () => {
       ay: 1 - top - low,
       flat: 1,
     }),
-    first = tall ? [0.07, band * 1.185 - 0.07] : two ? FIRST.two : FIRST.one,
-    last = tall ? [0.1, band * 1.33 - 0.1] : two ? LAST.two : LAST.one,
-    at = (x, y) => ({ x, y: y + 4, tall: T, ay: 1 - band - 0.012, flat: 0 }),
-    inside = tall
-      ? [at(mid(1) - 0.2, 0), at(mid(2), 0), at(mid(4), 0), at(mid(6), L[6].y), at(mid(8), L[8].y)]
-      : [
-          at((L[0].x + L[1].x + L[1].w) / 2 + 1.5, 0),
-          at(mid(2), 0),
-          at(mid(4), 0),
-          { ...at(mid(6) + 0.25, L[6].y - 1.75), tall: T / 1.42 },
-          at((mid(7) + mid(8)) / 2, L[8].y),
-        ];
+    first = tall ? [0.07, Math.max(0.12, band(0) * 1.185 - 0.07)] : two ? FIRST.two : FIRST.one,
+    last = tall ? [0.1, Math.max(0.15, band(STOPS.length - 1) * 1.33 - 0.1)] : two ? LAST.two : LAST.one,
+    at = (i, x, y) => {
+      const space = band(i);
+      const h = Math.max(10.7 / space, (tall ? 8.6 : 15) / a);
+      return { x, y: y + 4, tall: h, ay: 1 - space - 0.012, flat: 0 };
+    },
+    inside = [
+      at(1, tall ? mid(1) - 0.2 : (L[0].x + L[1].x + L[1].w) / 2 + 1.5, 0),
+      at(2, mid(2), 0),
+      at(3, mid(4), 0),
+      at(4, mid(6), L[6].y),
+    ];
   return [whole(first), ...inside, whole(last)];
 };
 function view(q) {
@@ -82,23 +78,20 @@ function view(q) {
     b = STOPS[i + 1],
     A = V[i],
     B = V[i + 1],
-    out0 = i === 0 ? 0.018 : HOLD * 0.8,
-    in1 = i === STOPS.length - 2 ? 0.016 : HOLD * 0.8,
-    u = smooth(i === STOPS.length - 2 ? 0.9 : a + out0, b - in1, q),
-    dive =
-      smooth(a + out0, a + out0 + 0.035, q) *
-      (1 - smooth(b - in1 - 0.035, b - in1, q)) *
-      (i === STOPS.length - 2 ? 1 - smooth(0.925, 0.975, q) : 1),
+    progress = (q - a) / (b - a),
+    u = smooth(0.12, 0.88, progress),
+    dive = smooth(0.15, 0.46, progress) * (1 - smooth(0.54, 0.85, progress)),
     f = front(q),
     near = state.h / (tall ? state.w / 5.4 : Math.min(state.h / 7.2, state.w / 11)),
     k = (m) => Math.exp(mix(Math.log(A[m]), Math.log(B[m]), u));
   const flat = mix(A.flat, B.flat, u);
   let v = { x: mix(A.x, B.x, u), y: mix(A.y, B.y, u), tall: k('tall'), ay: mix(A.ay, B.ay, u) };
   if (flat > 0 && flat < 1) {
-    /* going in from far away, keep the letter in sight all the way */ const s =
-        (v.tall - Math.min(A.tall, B.tall)) / (Math.max(A.tall, B.tall) - Math.min(A.tall, B.tall)),
-      far = A.flat ? A : B,
-      close = A.flat ? B : A;
+    // Keep the letter in sight as it approaches, even when both views have the same height.
+    const far = A.flat ? A : B,
+      close = A.flat ? B : A,
+      delta = far.tall - close.tall,
+      s = Math.abs(delta) < 1e-6 ? flat : (v.tall - close.tall) / delta;
     v.x = mix(close.x, far.x, s);
     v.y = mix(close.y, far.y, s);
   }
@@ -113,7 +106,7 @@ function view(q) {
   };
   if (b_ > 0) {
     const T = Math.exp(mix(Math.log(R.tall), Math.log(o.tall), b_)),
-      s = (T - R.tall) / (o.tall - R.tall);
+      s = Math.abs(o.tall - R.tall) < 1e-6 ? b_ : (T - R.tall) / (o.tall - R.tall);
     R.x = mix(R.x, o.x, s);
     R.y = mix(R.y, o.y, s);
     R.tall = T;

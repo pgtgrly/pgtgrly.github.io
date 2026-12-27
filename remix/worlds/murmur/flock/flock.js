@@ -2,6 +2,7 @@
 
 
 import{rng}from'/remix/parts/kit/shape.js';
+import{LENS}from'./birds.js';
 
 const FASTEST=1150;
 const LOOK=1/45;
@@ -60,7 +61,7 @@ if(this.#waves.length>WAVES)this.#waves.shift();
 
 step(dt,falcon=null){
 this.time+=dt;
-const{at,go,goal,own,late,count,time}=this;
+const{at,go,goal,own,late,count,time,clear}=this;
 if(time-this.#placed>LOOK||time<this.#placed){
 this.#making?.place(time,this,0,this.most);
 this.#placed=time;
@@ -94,6 +95,29 @@ let ax=dx*pull-vx*drag-vy*curl;
 let ay=dy*pull-vy*drag+vx*curl;
 let az=dz*pull-vz*drag;
 let wing=goal[k+3];
+if(clear&&clear.strength){
+
+
+const near=LENS/Math.max(LENS-z,60);
+const px=clear.mx+(x+vx*0.085-clear.mx)*near;
+const py=clear.my+(y+vy*0.085-clear.my)*near;
+const left=px-clear.left,
+right=clear.right-px;
+const top=py-clear.top,
+bottom=clear.bottom-py;
+const edge=Math.min(left,right,top,bottom);
+const bank=18+own[k+3]*32;
+if(edge>-bank){
+const push=(clear.strength*Math.min(18000,(edge+bank)*176))/near;
+if(edge===left||edge===right){
+ax+=edge===left?-push:push;
+ay+=(dy<0?-1:1)*push*0.3;
+}else{
+ay+=edge===top?-push:push;
+ax+=(dx<0?-1:1)*push*0.3;
+}
+}
+}
 if(fr){
 const hx=x-falcon.x;
 const hy=y-falcon.y;

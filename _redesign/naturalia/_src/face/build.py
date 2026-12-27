@@ -27,7 +27,7 @@ def make(G, family, style, out, base=60, slant=0, space=246, wear=None, kernable
         up = up if not slant else up
         l, r = bearings(c, up, base + 10 if c.isupper() else base if c.isalnum() else base * .85); x0, _, x1, _ = up.bounds; tail = 0
         if c == 'Q': x1 = 640
-        if c == 'R': x1 = 560
+        if c == '1': l, r = 47, 58
         if c in 'J': x0 = 20
         if c == 'j': x0 = 60
         dx = l - x0; w = x1 - x0 + l + r; m = affinity.translate(g, dx, 0); glyphs[c] = {'width': round(w), 'd': outline(wear(m) if wear else m)}; W[c] = w; sh[c] = sides(affinity.translate(up, dx, 0))

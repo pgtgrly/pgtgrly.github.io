@@ -38,16 +38,11 @@ export function rehearse(parts, r) {
 
 /** w: everything there is. P: the pose of this moment. */
 export function place(w, P) {
-  const { stage, group, parts, clockwork, drag: D } = w,
+  const { stage, group, parts, clockwork } = w,
     since = w.bangs ? w.t - w.bang : 99,
     time = clockwork.time;
   group.quaternion.setFromEuler(
-    euler.set(
-      (P.pitch + D.y * 40 + w.mouse[1] * 2.2) * deg,
-      (P.yaw + D.x * 90 + w.mouse[0] * 3.5 + Math.sin(w.t * 0.35) * 0.9) * deg,
-      P.roll * deg,
-      'ZXY',
-    ),
+    euler.set(P.pitch * deg, (P.yaw + Math.sin(w.t * 0.35) * 0.9) * deg, P.roll * deg, 'ZXY'),
   );
   stage.aim(P, group.quaternion);
   w.out = scattered(since);
@@ -127,7 +122,7 @@ function leave({ stage, t, last }, P, p, since) {
   o.scale.setScalar(mix(1, clamp(H / 46, 0.6, 3), f));
 }
 // held up in front of the lens, and turned slowly
-function lift({ stage, group, drag, picked, leftward, t }, p) {
+function lift({ stage, group, picked, leftward, t }, p) {
   const { cam, tall, dist, half, aspect } = stage,
     o = p.mesh,
     k = ease(0, 1, picked),
@@ -139,7 +134,7 @@ function lift({ stage, group, drag, picked, leftward, t }, p) {
     cam.position.y + S * (tall || leftward ? 0.06 : 0.02),
     cam.position.z - z,
   );
-  q2.setFromEuler(euler.set(0.35 + Math.sin(t * 0.7) * 0.15 + drag.y, t * 0.75 + drag.x * 2.4, 0.12));
+  q2.setFromEuler(euler.set(0.35 + Math.sin(t * 0.7) * 0.15, t * 0.75, 0.12));
   v.sub(v2.copy(p.c).multiplyScalar(want).applyQuaternion(q2)).applyMatrix4(inverse);
   o.position.lerp(v, k);
   o.quaternion.slerp(q.copy(group.quaternion).invert().multiply(q2), k);

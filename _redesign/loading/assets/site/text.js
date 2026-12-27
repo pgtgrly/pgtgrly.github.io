@@ -3,22 +3,17 @@
 import { state } from './state.js';
 import { clamp, smooth } from './tube.js';
 import { lens, onPage } from './glass.js';
-import { root, $, $$, STOPS, HOLD } from './loading.js';
-import { canvas, reduced, fixed, still, words, count, pl, out, tall, make } from './stage.js';
+import { root, $, $$, STOPS } from './loading.js';
+import { canvas, fixed, words, count, pl, out, tall, make } from './stage.js';
 import { views, aim } from './places.js';
 
 export const PAGE = [0.862, 0.879, 0.886];
 
 /* the words */
-let shown = -1;
 export const text = () => {
   root.classList.toggle('deep', !!state.cam && state.cam.flat < 0.3);
-  let best = -1;
   words.forEach((e, i) => {
-    const d = Math.abs(state.at - STOPS[i]),
-      a = reduced || still ? +(d < 0.02) : 1 - smooth(HOLD * 0.62, HOLD, d),
-      v = i === 6 ? smooth(0.982, 0.992, state.at) : i ? a : 1 - smooth(0.017, 0.03, state.at);
-    if (v > 0.4) best = i;
+    const v = 1 - smooth(0.13, 0.41, Math.abs(state.step - i));
     const o = v.toFixed(2);
     if (e.dataset.o !== o) {
       e.dataset.o = o;
@@ -26,9 +21,6 @@ export const text = () => {
       e.classList.toggle('here', v > 0.4);
     }
   });
-  if (best !== shown) {
-    shown = best;
-  }
   root.classList.toggle('away', state.at > 0.022);
   const c = Math.round(state.p * 100) + '%';
   if (count.textContent !== c) count.textContent = c;
@@ -47,19 +39,15 @@ const mini = $$('.name0 .wide .fill g:last-child path').map((e) => {
   $('.mini .fill').append(el);
   return { el, a: +el.dataset.a, b: +el.dataset.b, s: '' };
 });
-export const raw = () =>
-  fixed
-    ? STOPS[clamp(Math.round(state.pin), 0, 6)] +
-      (state.pin % 1
-        ? (STOPS[Math.min(6, Math.floor(state.pin) + 1)] - STOPS[Math.floor(state.pin)]) * (state.pin % 1) -
-          (Math.round(state.pin) > state.pin
-            ? STOPS[Math.round(state.pin)] - STOPS[Math.floor(state.pin)]
-            : 0)
-        : 0)
-    : scrollY / Math.max(1, root.scrollHeight - innerHeight);
+export const raw = () => {
+  const last = STOPS.length - 1;
+  return fixed
+    ? clamp(state.pin, 0, last)
+    : clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight)) * last;
+};
 // where people can sit: the tops of the letters at the last stop
 export function ledges() {
-  const V = views()[6],
+  const V = views().at(-1),
     L = lens({ ...V, pitch: 0.03 }, state.w, state.h),
     list = [],
     px = clamp(state.h * 0.03, 19, 28),
@@ -85,16 +73,14 @@ export function ledges() {
 }
 
 /* moving on */
-// longer words than there is room for get a little smaller, so that none slide under the line at the foot
+// Size the picture to the copy at that stop. Leave room for the footer
+// and for the glass above even when a post or app wraps over extra lines.
 export function room() {
-  $$('.words').forEach((e) => {
-    let k = 1;
-    e.style.removeProperty('--fit');
-    const over = () => {
-      const lines = [...e.children].map((c) => c.getBoundingClientRect());
-      return Math.max(...lines.map((r) => r.bottom)) - Math.min(...lines.map((r) => r.top)) - e.clientHeight;
-    };
-    while (over() > -16 && k > 0.82) e.style.setProperty('--fit', (k = +(k - 0.03).toFixed(2)));
+  state.room = words.map((e) => {
+    const boxes = [...e.children].map((c) => c.getBoundingClientRect());
+    const h = Math.ceil(Math.max(...boxes.map((r) => r.bottom)) - Math.min(...boxes.map((r) => r.top)));
+    e.style.setProperty('--room', h + 16 + 'px');
+    return e.getBoundingClientRect().top / state.h;
   });
 }
 export function fit() {
@@ -102,8 +88,8 @@ export function fit() {
   state.h = canvas.clientHeight;
   if (!state.w || !state.h) return false;
   make();
-  aim();
   room();
+  aim();
   ledges();
   return true;
 }

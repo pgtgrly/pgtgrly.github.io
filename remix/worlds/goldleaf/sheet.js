@@ -51,6 +51,13 @@ uEnd:[mix(60,state.L.isle,smooth(4.0,4.5,S.u)),0,0,0],
 export function build(){
 state.L=layout(state.W,state.H);
 const tall=state.L.tall;
+const[left,top,right,bottom]=state.L.box;
+for(const list of $$('.cloths,.books')){
+list.style.clipPath=
+'inset('+
+[top,state.W-right,state.H-bottom,left].map((n)=>Math.max(0,n)+'px').join(' ')+
+')';
+}
 if(!state.atlas||state.atlas.tall!==tall){
 const q=clamp(((S.dpr*Math.min(state.W,state.H))/800)*0.9+0.25,0.5,1),
 sheets=[new Sheet(2048,3072),new Sheet(2048,3072)],
@@ -120,6 +127,23 @@ export const cloth=$$('.cloths li'),
 book=$$('.books li'),
 tiny=$$('.tiny a'),
 bombB=$('.bomb');
+
+
+const places=[];
+export function hand(x,y){
+if(S.u<4.7)return false;
+let closest,
+dist=1;
+for(const p of places){
+const d=Math.hypot((x-p.x)/p.rx,(y-p.y)/p.ry);
+if(d<dist){
+dist=d;
+closest=p.a;
+}
+}
+closest?.click();
+return!!closest;
+}
 export function words(fresh){
 const V=S.V||camera(),
 put=(el,q,w,h,dy)=>{
@@ -168,9 +192,14 @@ state.L.books[0].y*1.5,
 tiny.forEach((a,i)=>{
 const[x,y,s,w,h]=T[i],
 [X,Y,k]=stage.see(x,y,s),
-ww=Math.max(w*k,34),
-hh=Math.max(h*k,24);
-a.style.cssText=`left:${(X-ww/2).toFixed(1)}px;top:${(Y-hh/2).toFixed(1)}px;width:${ww.toFixed(1)}px;height:${hh.toFixed(1)}px`;
+L=state.L,
+left=i%2===0,
+cx=left?L.box[0]+L.fw*0.15:L.box[2]-L.fw*0.15,
+cy=L.box[1]+L.fh*(0.7-0.115*i),
+dx=X-cx,
+dy=Y-cy;
+places[i]={x:X,y:Y,a,rx:Math.max(w*k*0.5,20),ry:Math.max(h*k*0.5,18)};
+a.style.cssText=`left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;--r:${Math.hypot(dx,dy).toFixed(1)}px;--a:${Math.atan2(dy,dx).toFixed(4)}rad`;
 });
 }
 }

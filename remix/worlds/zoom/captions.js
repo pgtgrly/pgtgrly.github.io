@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{state}from'./state.js';
-import{clamp}from'/remix/parts/kit/shape.js';
+import{clamp,smooth}from'/remix/parts/kit/shape.js';
 import{root,N,TAN,stops,$,mod}from'./zoom.js';
 import{vh,plan}from'./pages.js';
 import{out,into,cam}from'./draw.js';
@@ -28,20 +28,29 @@ x=-(X*Math.cos(a)-Y*Math.sin(a))*f,
 y=(X*Math.sin(a)+Y*Math.cos(a))*f;
 if(m<0.05||m>6.5)continue;
 got.add(s);
-s.style.visibility='visible';
+
 s.style.transform=
 Math.abs(m-1)<0.0008&&Math.abs(x)<0.3&&Math.abs(y)<0.3
 ?'none'
 :`translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${c.r.toFixed(4)}rad) scale(${m.toFixed(4)})`;
-s.style.opacity=m>2.4?clamp(1-(m-2.4)/3.6):1;
-s.classList.toggle('on',m>0.72&&m<1.5);
-s.toggleAttribute('data-far',m<0.5);
+const show=smooth(0.7,0.99,m)*(1-smooth(1.001,1.065,m));
+s.style.opacity=show.toFixed(3);
+s.classList.toggle('on',show>0.88);
+s.toggleAttribute('data-far',show<=0.88);
 }
 for(const s of stops)
 if(!got.has(s)){
-s.style.visibility='hidden';
+s.style.opacity='0';
+s.style.transform='none';
+s.setAttribute('data-far','');
 s.classList.remove('on');
 }
+
+const footer=$('.return');
+const phase=((state.z%N)+N)%N;
+const show=clamp((phase-4.22)/0.14)*clamp((6.54-phase)/0.14);
+footer.style.opacity=show.toFixed(3);
+footer.classList.toggle('on',show>0.88);
 const at=mod(Math.round(state.z));
 if(at!==openAt){
 openAt=at;

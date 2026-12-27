@@ -22,10 +22,10 @@ look: {"name": "globes", "first_ink": "#fff", "title": "Snow globes", "says": "A
 {% include remix/exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="stop s-name" data-stop="name">
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
   <h1>{{ t.name }}</h1>
   <div class="text"><p class="lede">{{ t.bio }}</p>
-  <div class="own live"><p class="aside">There’s a world of this site in every globe. Brush them and it snows.</p><button type="button" data-do="other">Take one down</button></div></div>
+  <div class="own live"><p class="aside">There’s a world of this site in every globe. Tap one to take it down. Tap again for snow.</p><button type="button" data-do="other">Take one down</button></div></div>
 </header>
 <main id="work">
   <section class="stop s-studio" data-stop="studio" data-side="left" aria-labelledby="h-s"><div class="text"><h2 id="h-s">{{ t.studio.name }}</h2>

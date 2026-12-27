@@ -7,7 +7,7 @@ let marks = [];
 export function measure() {
   const vh = innerHeight;
   marks = stops.map((el) => {
-    const top = el.getBoundingClientRect().top + scrollY;
+    const top = Math.min(el.getBoundingClientRect().top + scrollY, root.scrollHeight - vh);
     return { el, copy: el.querySelector('.copy'), top, end: Math.max(top, top + el.offsetHeight - vh) };
   });
 }
@@ -36,13 +36,22 @@ export function fade(y = scrollY) {
   const most = { v: 0, copy: null };
   for (const { copy, top, end } of marks) {
     const off = Math.max(top - y, y - end, 0) / innerHeight;
-    const v = wide ? clamp(1.25 - off * 2.6) : 1;
+    const v = wide ? clamp(1.6 - off * 2) : 1;
     if (wide && v > most.v) Object.assign(most, { v, copy });
     if (copy.dataset.v !== v.toFixed(2)) {
       copy.dataset.v = v.toFixed(2);
       copy.style.opacity = v;
-      copy.style.visibility = v < 0.02 ? 'hidden' : '';
+      copy.style.pointerEvents = v < 0.1 ? 'none' : '';
     }
   }
   return most;
 }
+// Tab can bring a distant stop back even while it is faded.
+document.addEventListener('focusin', ({ target }) => {
+  if (!target.matches?.(':focus-visible') || root.classList.contains('tall')) return;
+  const item = marks.find((m) => m.copy.contains(target));
+  if (item && (scrollY < item.top || scrollY > item.end)) {
+    scrollTo({ top: item.top, behavior: 'instant' });
+    fade();
+  }
+});

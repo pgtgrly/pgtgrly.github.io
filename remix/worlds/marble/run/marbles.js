@@ -138,12 +138,11 @@ ahead=s-R*2.03;
 
 export function roll(w,dt){
 const last=w.lastTau??w.at,
-d=w.riding||w.band||w.still?0:w.at-last;
+d=w.band||w.still?0:w.at-last;
 w.lastTau=w.at;
 const go=Math.abs(d)<1.6&&(d>dt||d<-dt*0.3)?d:dt;
 w.rate=mix(w.rate??1,go/Math.max(dt,1e-3),0.25);
 w.clock+=w.still?dt:w.rate*dt;
-if(w.riding)w.rideT=(w.clock+w.ridden*GAP-w.lag[w.ridden])%w.M.track.T;
 queue(w,dt);
 machine(w);
 w.loose.step(w.still?Math.min(dt,0.05):dt,w);

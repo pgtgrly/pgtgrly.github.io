@@ -129,14 +129,14 @@ addEventListener('load',fit);
 fit();
 if(!calm){
 st.script=st.play();
-addEventListener(
-'pointermove',
-(e)=>{
+let glance;
+el.addEventListener('click',(e)=>{
+if(e.target.closest?.('a,button'))return;
 const r=el.getBoundingClientRect();
-st.mouse=e.clientY<r.bottom+260?[e.clientX-r.x,e.clientY-r.y]:null;
-},
-{passive:true},
-);
+st.mouse=[e.clientX-r.x,e.clientY-r.y];
+clearTimeout(glance);
+glance=setTimeout(()=>(st.mouse=null),1600);
+});
 requestAnimationFrame(function f(t){
 requestAnimationFrame(f);
 const d=Math.min(0.1,Math.max(0,t-last)/1000);

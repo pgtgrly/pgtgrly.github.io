@@ -11,7 +11,9 @@
   --code-ink: #ecdcc2;
   --body: 'Crimson Pro', Georgia, serif;
   --head: 'Marcellus', 'Trebuchet MS', sans-serif;
-  --head-w: 500;
+  --head-w: 400;
+  --aside-size: 0.97rem;
+  --app-size: 2.75rem;
   color-scheme: dark;
 }
 .front {
@@ -27,7 +29,7 @@
   height: 100svh;
   display: block;
   background: #150b06;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   opacity: 0;
   transition: opacity 0.6s;
 }
@@ -104,13 +106,22 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem 1.7rem;
-  padding: 1rem clamp(1rem, 3.4vw, 2.8rem);
+  padding: 0.6rem clamp(1rem, 3.4vw, 2.8rem);
+}
+.front :is(.nav a, .say a, .foot a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 0.28em;
 }
 .nav a {
   color: #f0d3a0;
   font: 500 1.06rem/1 var(--head);
   text-decoration: none;
   padding: 0.5rem 0;
+}
+.nav .wide span + span {
+  display: none;
 }
 .nav a:hover {
   color: #fff;
@@ -123,6 +134,7 @@
   gap: 0.6rem;
 }
 .front button {
+  min-height: 44px;
   font: 500 1rem/1 var(--head);
   color: #ffe2ae;
   background: #1d110ac9;
@@ -172,8 +184,7 @@
   color: #fff;
   text-decoration: underline;
 }
-.on .nm,
-.on .lit-as {
+.on .nm {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -273,7 +284,7 @@ html.js:not(.on) .nm {
   height: 21svh;
 }
 .js main .studio {
-  grid-template: 68svh 38svh / 1fr 1.15fr;
+  grid-template: minmax(68svh, auto) minmax(38svh, auto) / minmax(0, 1fr) minmax(0, 1.15fr);
 }
 .js .studio .view {
   grid-area: 1 / 2 / 3 / 3;
@@ -357,18 +368,32 @@ html.js:not(.on) .nm {
     font-size: 1.06rem;
   }
   .nav .wide {
+    grid-area: studio;
+  }
+  .nav .wide span:first-child {
     display: none;
   }
+  .nav .wide span + span {
+    display: inline;
+  }
+  .nav .stops {
+    grid-area: tools;
+  }
   .nav {
-    padding: 0.7rem 1rem;
-    gap: 0.2rem 1.1rem;
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas: 'blog resume .' 'studio tools tools';
+    padding: 0.25rem 1rem;
+    gap: 0.46rem 0.82rem;
   }
   .front button {
     padding: 0.55rem 0.8rem;
     font-size: 0.95rem;
   }
   .stops {
-    gap: 0.45rem;
+    flex-basis: 100%;
+    justify-content: center;
+    gap: 0.65rem;
   }
   .js .first .stand {
     top: 27svh;
@@ -397,7 +422,7 @@ html.js:not(.on) .nm {
   }
   .js main .view,
   .js .day .view {
-    height: 74svh;
+    height: 51svh;
     margin: 0 -1.2rem;
   }
   .js main .view .glow {
@@ -405,11 +430,11 @@ html.js:not(.on) .nm {
     height: 32svh;
   }
   .js main .stand {
-    top: 34svh;
-    height: 27svh;
+    top: 23svh;
+    height: 20svh;
   }
   .js .day .view {
-    height: 60svh;
+    height: 49svh;
   }
   .js .day .view .glow {
     bottom: 5svh;
@@ -417,8 +442,8 @@ html.js:not(.on) .nm {
   }
   .js .day .stand {
     left: 38%;
-    top: 20svh;
-    height: 17svh;
+    top: 14svh;
+    height: 15svh;
   }
   .js .maker {
     padding-top: 6svh;
@@ -427,51 +452,51 @@ html.js:not(.on) .nm {
     max-width: 38rem;
   }
   .js .studio .view {
-    height: 73svh;
+    height: 54svh;
     margin-top: max(1.5rem, min(6.5vw, 5svh)); /* room for the robot's antenna */
   }
   .js .studio .stand {
-    top: 17svh;
-    height: 16.5svh;
+    top: 13svh;
+    height: 13svh;
   }
   .js .studio .stand[data-glass='robot'],
   .js .studio .stand[data-glass='dog'] {
     left: 18%;
-    top: 18svh;
-    height: max(18.5svh, min(38vw, 21svh));
+    top: 14svh;
+    height: min(36vw, 16svh);
   }
   .js .studio .stand[data-glass='dog'] {
     left: 82%;
   }
   .js .studio .view .glow {
-    top: 17.5svh;
+    top: 13.5svh;
     bottom: auto;
-    height: 54svh;
+    height: 39svh;
   }
   .js .studio .pool {
-    top: 48.5svh;
+    top: 35svh;
   }
   .front [data-who] {
     top: 2svh;
     width: 33%;
-    height: 42svh;
+    height: 30svh;
   }
   .front [data-who='dog'] {
     left: 67%;
   }
   .js .talks .stand {
-    top: 32svh;
+    top: 21svh;
     left: 46%;
-    height: 25svh;
+    height: 18svh;
   }
   .js .talks .view .glow,
   .js .writing .view .glow {
-    bottom: 4svh;
-    height: 23svh;
+    bottom: 3svh;
+    height: 18svh;
   }
   .js .writing .stand {
-    top: 36svh;
-    height: 30svh;
+    top: 24svh;
+    height: 20svh;
   }
   .say h2 {
     font-size: 2rem;
@@ -638,27 +663,39 @@ html:not(.js) .letters {
 
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
-  --exits-top: 13px;
-  --exits-side: 546px;
+  --exits-top: 0.65rem;
+  --exits-side: calc(50vw - 6.5rem);
   --exits-ink: rgb(240, 211, 160);
   --exits-face: Marcellus, 'Trebuchet MS', sans-serif;
 }
 @media (max-width: 64rem) {
   :root {
-    --exits-top: 36px;
-    --exits-side: 460px;
+    --exits-top: 3rem;
+    --exits-side: 1.4rem;
   }
 }
-@media (max-width: 40rem) {
+@media (max-width: 43.7rem), (max-aspect-ratio: 1) {
   :root {
-    --exits-top: 37px;
-    --exits-side: 186px;
+    --exits-top: -0.35rem;
+    --exits-chip: #1d110aeb;
+    --exits-pad: 0.18rem;
+    --exits-side: 1rem;
+    --exits-gap: 0.85rem;
+  }
+  .say li {
+    margin-bottom: 0.55rem;
   }
 }
-@media (max-width: 23.4rem) {
+@media (max-width: 22rem) {
+  .nav {
+    padding-inline: 0.65rem;
+    gap: 0.4rem 0.7rem;
+  }
+  .nav a {
+    font-size: 0.96rem;
+  }
   :root {
-    --exits-top: 6px;
-    --exits-side: 22px;
+    --exits-side: 0.65rem;
+    --exits-gap: 0.65rem;
   }
 }
-/* end */

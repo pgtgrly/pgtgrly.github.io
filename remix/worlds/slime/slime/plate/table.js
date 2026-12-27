@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{mix,smooth}from'/remix/parts/kit/shape.js';
-import{band,calm,canvas,pinned,scroll,small,still}from'../page.js';
+import{band,calm,canvas,pinned,above,small,still}from'../page.js';
 import{NEVER}from'../mould/grid.js';
 import{dish}from'../dish/dish.js';
 import{plate,MARGIN}from'./plate.js';
@@ -36,7 +36,7 @@ dpr:1,
 };
 
 export const move=()=>{
-plate.top=scroll();
+plate.top=above();
 const y=Math.round((plate.top-MARGIN)/dot)*dot,
 dy=(y-O[1])/dot;
 if(Math.abs(dy)<0.01)return false;

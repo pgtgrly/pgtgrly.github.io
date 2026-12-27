@@ -96,8 +96,7 @@ this.mM=m(
 `void main(){float i=ins(v);vec2 c=texture2D(M,v).xy;float l=texture2D(M,v+vec2(px.x,0.)).x+texture2D(M,v-vec2(px.x,0.)).x+texture2D(M,v+vec2(0.,px.y)).x+texture2D(M,v-vec2(0.,px.y)).x-4.*c.x;vec2 d=(v-push.xy)/px,w=v/px;float f=push.z*exp(-dot(d,d)/(reach*reach*.5))+(fb(w*.03+vec2(t*.42,-t*.27))-.47)*90.;float z=c.y+dt*(l*2600.+f-c.y*1.5);z=clamp(z,-900.,900.);gl_FragColor=vec4((c.x+z*dt)*i,z*i,0.,1.);}`,
 );
 this.u.fresh.value.fill(1);
-this.go(0.016);
-this.u.fresh.value.fill(0);
+this.seeding=true;
 }
 turn(k,m,into){
 const a=this[k];
@@ -127,6 +126,10 @@ u.dt.value=dt/n;
 for(let i=0;i<n;i++)this.turn('M',this.mM);
 }
 r.setRenderTarget(was);
+if(this.seeding){
+this.seeding=false;
+u.fresh.value.fill(0);
+}
 }
 get thick(){
 return this.H[0].texture;

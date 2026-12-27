@@ -71,10 +71,11 @@ let seen=true;
 let last=performance.now();
 let owed=0;
 new IntersectionObserver(([e])=>(seen=e.isIntersecting)).observe(box);
-box.addEventListener('pointermove',(e)=>
-pair.come((e.clientX-box.getBoundingClientRect().left)/sheet.cw,sheet.cols),
-);
-box.addEventListener('pointerdown',()=>pair.hop(t));
+box.addEventListener('click',(e)=>{
+if(!sheet.cols||e.target.closest?.('a,button'))return;
+pair.come((e.clientX-box.getBoundingClientRect().left)/sheet.cw,sheet.cols);
+pair.hop(t);
+});
 requestAnimationFrame(function loop(now){
 requestAnimationFrame(loop);
 const dt=Math.min(0.1,Math.max(0,now-last)/1000);

@@ -217,35 +217,6 @@ font-size: 1.4rem;
 font-weight: 600;
 margin-bottom: 0.8rem;
 }
-.tools {
-position: fixed;
-z-index: 6;
-right: 50%;
-transform: translateX(50%);
-bottom: 1.4rem;
-display: flex;
-background: #20284e;
-border-radius: 6px;
-box-shadow:
-0 5px 0 #11163059,
-0 0 0 2px #ffd257 inset;
-padding: 5px;
-}
-.tools button {
-border: 0;
-background: none;
-color: #fff7ea;
-padding: 0.5rem 1rem;
-border-radius: 3px;
-font-weight: 700;
-}
-.tools button:hover {
-background: #343f77;
-}
-.tools button[aria-pressed='true'] {
-background: #ffd257;
-color: #20284e;
-}
 html:not(.js) .moves {
 display: none;
 }
@@ -275,10 +246,6 @@ padding-block: 0.1rem 0.4rem;
 }
 .stop {
 padding: 5rem 1.15rem 6.5rem;
-}
-
-.front .apps-nav:has(.dot:nth-child(6)) .dot {
-display: none;
 }
 .hero {
 flex-direction: column;
@@ -327,14 +294,8 @@ font-size: 1.05rem;
 .list span {
 font-size: 0.95rem;
 }
-
 .copy > .go.moves {
-position: absolute;
-right: 0;
-bottom: 0;
-}
-.tools {
-bottom: 0.9rem;
+margin-top: 0.4rem;
 }
 .end {
 padding-bottom: 7.4rem;
@@ -595,5 +556,64 @@ height: 70%;
 :root {
 --exits-top: 4.2rem;
 --exits-halo: 0 0 0.25em rgb(8 50 90), 0 0 0.5em rgb(8 50 90), 0 0 0.9em rgb(8 50 90);
+}
+}
+
+html:not(.js) .signature {
+display: none;
+}
+.signature {
+font-size: 1.4rem;
+font-weight: 700;
+line-height: 1.2;
+margin-bottom: 0.3em;
+}
+.front .top a,
+.front .top button,
+.ends a {
+display: inline-block;
+min-height: 44px;
+align-content: center;
+box-sizing: border-box;
+}
+@media (max-width: 48rem) {
+.front .top {
+left: 1rem;
+right: 1rem;
+gap: 0.18rem 0.65rem;
+justify-content: space-between;
+align-items: center;
+padding-inline: 0;
+font-size: 0.95rem;
+}
+.front .top button {
+padding: 0;
+margin: 0;
+}
+.front .exits {
+--exits-top: 4.5rem;
+--exits-side: 16px;
+--exits-ink: #1d2450;
+--exits-chip: #fff9e7;
+--exits-pad: 0.5rem;
+--exits-halo: none;
+}
+}
+.copy .go button,
+.copy p > a {
+min-height: 44px;
+display: inline-block;
+box-sizing: border-box;
+align-content: center;
+}
+.copy p > .moves {
+margin-top: 0;
+}
+@media (max-width: 48rem) {
+.copy .apps-nav {
+margin-top: 0.25rem;
+}
+.copy .go button {
+margin-bottom: 6px;
 }
 }

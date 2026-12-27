@@ -116,7 +116,7 @@ export const SHAPE = CELL.w / CELL.h; // a sign is this much narrower than a lin
 export const COLUMN = { signs: 40, step: 48 }; // a column of writing: how many signs in a line, and how far it is to the next column
 const HIGH = 512; // the sheet is this many rows high, and as wide as the texts need
 const WIDEST = 2048; // every machine can hold this: over seven hundred thousand signs
-const LAST = HIGH - 1; // the bottom row is kept free, for a word that somebody types
+const LAST = HIGH - 1; // the bottom row is kept free, for the title on the dog’s collar
 
 // the table of signs, white on black
 function table() {

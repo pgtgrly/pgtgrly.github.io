@@ -385,7 +385,7 @@ export class Corridor extends Place {
   }
 
   /* ---- the light that finds a wagon ---- */
-  hover(x, y) {
+  touch(x, y) {
     if (x < 0) return;
     const { ray } = this.ray(x, y);
     // only through a window: where does this look go through the wall?
@@ -396,8 +396,5 @@ export class Corridor extends Place {
     const wagon = this.outside.under(ray);
     if (wagon && this.outside.light(wagon))
       this.stage.sound('found', { gap: 0.3, pan: (x / innerWidth) * 1.4 - 0.7 });
-  }
-  touch(x, y) {
-    this.hover(x, y);
   }
 }

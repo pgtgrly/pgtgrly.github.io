@@ -159,7 +159,7 @@ function* buryThemAgain() {
   at.want = 0.5;
   bury(0.4);
 }
-// a brush that moves is a stick, as far as he is concerned
+// Fetch investigates a tap beside the letter tiles.
 function* chase() {
   while (hand.on && hand.idle < 0.8 && roams(hand.x, hand.y)) {
     const [x, y] = [hand.x + (hand.x > at.x ? -1 : 1) * at.size * 0.9, hand.y + at.size * 0.2];
@@ -370,16 +370,7 @@ export function crewing(dt) {
   /* Fetch */
   if (at.work && !at.fear && at.work.next(dt).done) at.work = null;
   if (!at.work) {
-    if (
-      !still &&
-      w &&
-      !at.fear &&
-      hand.on &&
-      hand.idle < 0.2 &&
-      Math.hypot(hand.vx, hand.vy) > 160 &&
-      roams(hand.x, hand.y) &&
-      !(w.dwell > 2)
-    ) {
+    if (!still && w && !at.fear && hand.on && hand.idle < 0.2 && roams(hand.x, hand.y) && !(w.dwell > 2)) {
       at.work = chase();
       at.work.next();
     }

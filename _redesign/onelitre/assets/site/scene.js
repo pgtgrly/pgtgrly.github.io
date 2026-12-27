@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A wall painted with one litre of water: what a hand does to it, small things that move, and the clock.
 import { state } from './state.js';
-import { clamp, mix, smooth } from './kit/shape.js';
+import { mix, smooth } from './kit/shape.js';
 import { root, canvas, q, pin, still, inner, world } from './onelitre.js';
 import { G, P, led, W, U, A, tall, tops, places, RES, fit } from './stage.js';
 import { wait, stop, m, name, near, ask, view, advance } from './step.js';
@@ -36,101 +36,25 @@ addEventListener('click', (e) => {
   const b = e.target.closest?.('[data-do]');
   if (b) act(DO[b.dataset.do]);
 });
-const point = (e) => {
-    const r = canvas.getBoundingClientRect(),
-      x = (e.clientX - r.left) / r.width,
-      y = (e.clientY - r.top) / r.height;
-    m.vx += (x - m.x) * 6;
-    m.x = x;
-    m.y = y;
-    m.on = 2.5;
-  },
-  at = () => {
-    const v = view();
-    return thing(m.x * A, v[1] + m.y * v[3]);
-  };
-addEventListener(
-  'pointermove',
-  (e) => {
-    point(e);
-    if (state.press && Math.hypot(e.clientX - state.press.x, e.clientY - state.press.y) > 9) {
-      state.press.moved = true;
-      if (e.pointerType === 'touch' && !state.press.took) state.press.at = null;
+// A click is sent after a tap. A scroll never picks up a drop, even if it starts on a letter.
+canvas.addEventListener('click', (e) => {
+  if (!W || e.button || String(getSelection())) return;
+  const r = canvas.getBoundingClientRect(),
+    v = view();
+  m.x = (e.clientX - r.left) / r.width;
+  m.y = (e.clientY - r.top) / r.height;
+  m.on = 1.5;
+  const o = thing(m.x * A, v[1] + m.y * v[3]);
+  if (!o) return;
+  act(() => {
+    if (o.name === 'bomb' || o.name === 'spark') return DO.bang();
+    if (o.comb) {
+      o.spun = 1.2;
+      if (still) o.stir = 1;
     }
-    if (e.target !== canvas) return;
-    const brush = state.press && e.pointerType === 'touch' && state.press.moved && !state.press.took;
-    const o = at();
-    canvas.style.cursor = led.held.length ? 'grabbing' : o ? 'grab' : '';
-    if (o && (!state.press || brush) && Math.abs(m.vx) > 0.04) {
-      o.sv = clamp((o.sv || 0) + m.vx * 0.35, -2.4, 2.4);
-      if (o.comb) o.spun = Math.min(1.2, (o.spun || 0) + 0.25);
-    }
-  },
-  { passive: true },
-);
-// when the visitor asked for less motion, the picture moves only while a hand is on it
-let led0 = 0,
-  warm = 0;
-const hand = () => {
-  if (!still || pin) return;
-  warm = performance.now() + 250;
-  if (led0) return;
-  led0 = performance.now();
-  const go = (now) => {
-    if (!state.press && now > warm) {
-      led0 = 0;
-      return;
-    }
-    const dt = Math.min(0.05, Math.max(0, now - led0) / 1000);
-    led0 = now;
-    advance(dt);
-    render();
-    tell();
-    requestAnimationFrame(go);
-  };
-  requestAnimationFrame(go);
-};
-canvas.addEventListener('pointermove', () => {
-  if (still && name(stop) === 'job') hand();
-});
-canvas.addEventListener('pointerdown', (e) => {
-  if (e.button) return;
-  point(e);
-  state.quiet = 0;
-  state.press = { at: at(), t: 0, x: e.clientX, y: e.clientY, hold: e.pointerType === 'touch' ? 0.22 : 0.13 };
-  if (state.press.at) getSelection()?.removeAllRanges();
-  hand();
-});
-const up = (e) => {
-  if (!state.press) return;
-  const p = state.press;
-  state.press = null;
-  state.quiet = 0;
-  canvas.style.cursor = '';
-  if (led.held.length) {
-    const o = e.type === 'pointercancel' ? null : at();
-    act(() => led.drop(o, near));
-    return;
-  }
-  if (e.type === 'pointerup' && !p.took && !p.moved && p.at)
-    act(() => {
-      const o = p.at;
-      if (stop === 1 && (o.name === 'bomb' || o.name === 'spark')) return DO.bang();
-      led.total(o) > o.cap * 0.18 ? led.empty(o, near) : led.fill(o, near);
-    });
-};
-addEventListener('pointerup', up);
-addEventListener('pointercancel', up);
-addEventListener('blur', () => up({ type: 'pointercancel' }));
-canvas.addEventListener(
-  'touchmove',
-  (e) => {
-    if (state.press?.took && e.cancelable) e.preventDefault();
-  },
-  { passive: false },
-);
-canvas.addEventListener('contextmenu', (e) => {
-  if (state.press) e.preventDefault();
+    if (!still) o.sv = m.x < 0.5 ? -1.8 : 1.8;
+    if (!o.comb) led.total(o) > o.cap * 0.18 ? led.empty(o, near) : led.fill(o, near);
+  });
 });
 addEventListener(
   'scroll',
@@ -171,8 +95,6 @@ const frame = (now) => {
     tell();
     const busy =
       led.moving.length ||
-      led.held.length ||
-      state.press ||
       m.on ||
       state.shake > 0.01 ||
       state.t - state.fidget < 0.3 ||
@@ -218,7 +140,6 @@ const start = () => {
       scale: state.scale,
       rest: state.rest,
       moving: led.moving.length,
-      held: led.held.length,
       count: led.count(),
     }),
   });

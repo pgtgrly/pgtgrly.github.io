@@ -14,6 +14,7 @@ scrollTo({top:a+(b-a)*(u%1),behavior:'instant'});
 book.layout();
 book.follow(true);
 story.woke||=u>0;
+await Promise.all(book.views.filter((v)=>book.near(v)).map((v)=>book.prepare(v)));
 for(const v of book.views)if(book.near(v))book.settle(v,clamp(warm,8,60),true);
 return book.shoot();
 };

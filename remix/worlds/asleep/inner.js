@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{prepared}from'/remix/parts/linking.js';
 
 const body=document.body,
 root=document.documentElement,
@@ -28,7 +29,7 @@ import('./fur/place.js'),
 import('./fur/beast.js'),
 import('/remix/parts/kit/strokes.js'),
 ])
-.then(([G,L,{Coat,Solid},{Place,I4},{solid,LID,SLAB,fromHead},{write}])=>{
+.then(async([G,L,{Coat,Solid},{Place,I4},{solid,LID,SLAB,fromHead},{write}])=>{
 const{clamp,smooth,Sheet,Shade,cover,vec,mul,lens,box,look,frame}=G;
 G.open(canvas);
 const{gl,soft}=G;
@@ -49,6 +50,7 @@ grain=L.grit(),
 dreams=L.dreamed(),
 day=L.DAY[{index:0,post:1,lost:3}[kind]],
 skins=new Map();
+await prepared(gl);
 combs.begin([0,0,0,0]);
 const VIEW={
 index:small
@@ -289,12 +291,9 @@ draw();
 root.classList.add('lit');
 if(still)return;
 const strip=canvas.parentElement;
-strip.addEventListener('pointerdown',()=>{
+strip.addEventListener('click',()=>{
 flick=1;
 up=1;
-});
-strip.addEventListener('pointerenter',()=>{
-flick=Math.max(flick,0.5);
 });
 new IntersectionObserver((e)=>{
 const was=seen;

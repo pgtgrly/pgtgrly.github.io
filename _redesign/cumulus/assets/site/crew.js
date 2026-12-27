@@ -52,6 +52,14 @@ export class Crew {
     this.news.push(who === 'robot' ? 'hello' : 'bark');
   }
 
+  // With reduced motion, show the catch or the greeting in one picture.
+  pose(who) {
+    if (!who) this.t = KNEADS + SWINGS + FLIES;
+    else if (who === 'robot') this.waves = 1.2;
+    else this.dog.hop = 0.25;
+    this.step(0.001);
+  }
+
   /** Who is at a place: 'robot', 'dog' or nothing. */
   who(x, y) {
     if (Math.abs(x - this.dog.x) < 0.6 && y > -0.1 && y < 1.2 + this.dog.y) return 'dog';

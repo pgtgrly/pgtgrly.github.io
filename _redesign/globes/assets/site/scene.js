@@ -21,7 +21,7 @@ import { light, routes } from './room/views.js';
 import { all } from './tiny/all.js';
 import { light as glass } from './glass/mini.js';
 import { Snow } from './room/snow.js';
-import { words } from './room/words.js';
+import { words, place, pageFor, rest } from './room/words.js';
 import { Hand } from './room/hand.js';
 import { Way } from './room/way.js';
 import { Touch } from './room/touch.js';
@@ -74,20 +74,25 @@ function talks(w, M) {
 
 function* build(w) {
   const M = materials(w.look, w.phone);
+  yield;
   house(w, M);
   w.scene.add(drawers(M, w.rand));
   w.hanging = new Hanging(w);
   w.lamp = new Lamp(w, M, LAMP);
   w.scene.add(solid(clutter(w.narrow), M.small));
+  yield;
   w.crew = new Crew(w);
   w.outside = new Outside(w);
   w.last = new Last(w, M);
   w.snow = new Snow(w);
   w.pre.push(() => w.last.draw());
+  yield;
   w.name = nameOnTheWall(w, M, page.name, worlds.length);
+  yield;
   w.all = new Collection(w, worlds, w.name.globes, EYE);
   w.table = new Table(w, M);
   w.store = new Store(w, M, w.all.crowd.sheet, worlds.length);
+  yield;
   w.posts = posts(w, M);
   w.talks = talks(w, M);
   w.hand = new Hand(w, worlds, { spot: (i) => w.all.spots[i], empty: (i, yes) => w.all.empty(i, yes) });
@@ -113,7 +118,10 @@ start({
   near: 0.4,
   far: 160,
   seed: 5,
-  sway: 0.7,
+  sway: 0,
+  place,
+  page: pageFor,
+  at: rest,
   shift: 0.17,
   title: (w) =>
     w.name
@@ -143,7 +151,7 @@ start({
     glass.uTime.value = w.t;
     const wall = w.hanging.follow(w.way.on ? 0 : u);
     w.all.crowd.u.uDark.value = wall * (1 - 0.5 * w.hand.k);
-    w.touch.tick(dt, u);
+    w.touch.tick();
     w.all.tick(dt, w.touch.at, u < 1.5 || u > 2.3 ? wall : 0);
     w.hand.tick(dt, u);
     w.crew.tick(dt, u);

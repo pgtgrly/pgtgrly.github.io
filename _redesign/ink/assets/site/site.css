@@ -24,12 +24,12 @@
   display: block;
   opacity: 0;
   transition: opacity 0.5s;
-  touch-action: pan-y;
 }
 .lit .water {
   opacity: 1;
 }
 .front .water {
+  transition: none;
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -90,6 +90,44 @@ main:focus {
 }
 .js .pr {
   opacity: 0;
+  user-select: none;
+}
+.js section.here .pr {
+  opacity: 1;
+  color: transparent;
+  user-select: text;
+}
+.js section.here .pr:not(a *, button *) {
+  pointer-events: auto;
+}
+.js section.here .pr::selection {
+  color: #17161b;
+  background: #f8c57b;
+}
+@media (forced-colors: active) {
+  /* System text backplates would otherwise show through the dry side of each sheet. */
+  .js.ready main > section:not(.here) {
+    opacity: 0;
+  }
+  .js section.here h1::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -0.1em -0.22em -0.4em;
+    background: Canvas;
+  }
+  .js section.here .pr {
+    color: CanvasText;
+    background: Canvas;
+  }
+  .js section.here a .pr {
+    color: LinkText;
+    text-decoration: underline;
+  }
+  .js section.here button .pr {
+    color: ButtonText;
+    background: ButtonFace;
+  }
 }
 /* arrows, dots and the notes' little hand aren't lettering, so no brush brings them: they come and go with their sheet */
 .js main > section .apps-nav,
@@ -151,6 +189,14 @@ main:focus {
 .js main a {
   padding: 0.16em 0;
 }
+.js .s-studio .apps-nav {
+  gap: 3px;
+}
+.js .s-studio :is(a, button):not(.apps-nav > *) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .js .row {
   margin-top: 0.85em;
   display: flex;
@@ -170,14 +216,22 @@ main:focus {
   outline: none;
 }
 .js h1 {
-  left: 6vw;
-  top: 8vh;
-  font: 700 24vw/1 var(--hand);
-  width: 88vw;
+  /* Match the two baselines on the name sheet in landscapes.js. */
+  font: 700 min(26.178vw, 37.736svh)/1 var(--hand);
+  left: calc(50vw - 1.59em);
+  top: calc(47.2svh - 0.85em);
+  width: 3.3em;
+  white-space: nowrap;
   pointer-events: none;
 }
 .js h1 span {
   display: block;
+}
+.js h1 .n2 {
+  position: relative;
+  left: 0.92em;
+  top: -0.1em;
+  width: max-content;
 }
 .js .how {
   left: 2.6vw;
@@ -189,17 +243,6 @@ main:focus {
 @media (max-width: 50rem) and (max-height: 30rem) {
   .js.js .how.how {
     width: 10.5em;
-  }
-}
-.taps {
-  display: none;
-}
-@media (hover: none) {
-  .taps {
-    display: inline;
-  }
-  .keys {
-    display: none;
   }
 }
 .js .big {
@@ -281,23 +324,21 @@ main:focus {
   top: calc(50svh - var(--r) * 0.6);
   font-size: calc(var(--r) * 0.15);
 }
-.js .links {
-  top: calc(50svh - var(--r) * 0.32);
-  font-size: calc(var(--r) * 0.118);
-  line-height: 1.58;
+.js .s-end .links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  top: calc(50svh - var(--r) * 0.34);
+  font-size: max(1rem, calc(var(--r) * 0.096));
+  line-height: 1.56;
+  gap: 0.12em;
 }
 .js .links a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0 0.2em;
   min-width: 1.5em;
 }
-.js .desk {
-  left: 56vw;
-  top: 53svh;
-  width: 25vw;
-  min-width: 19.5em;
-}
-
 .tall main {
   --fs: clamp(1rem, 4.5vw, 1.5rem);
 }
@@ -309,9 +350,13 @@ main:focus {
   font-size: clamp(1rem, 4.4vw, 1.4rem);
 }
 .js.tall h1 {
-  left: 4vw;
-  top: 14svh;
-  font-size: 27vw;
+  font-size: min(25.575vw, 22.727svh);
+  left: 8.6vw;
+  top: calc(42.5svh - 0.85em);
+}
+.js.tall h1 .n2 {
+  left: 11.9vw;
+  top: 0.18em;
 }
 .js.tall .how {
   left: 6vw;
@@ -327,7 +372,7 @@ main:focus {
 }
 .js.tall .night {
   left: 6vw;
-  top: 8svh;
+  top: 5svh;
   width: 88vw;
 }
 .js.tall .night h2 {
@@ -342,14 +387,15 @@ main:focus {
 .js.tall .night .row {
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.75em;
+  gap: 0.08em;
+  margin-top: 0.2em;
 }
 .js.tall .night .row a {
   margin-left: 0;
 }
 .js.tall .snow {
   left: 6vw;
-  top: 51.5svh;
+  top: 50.5svh;
   width: 88vw;
 }
 .js.tall .snow h3 {
@@ -360,11 +406,11 @@ main:focus {
   margin: 0.2em 0 0.3em;
 }
 .js.tall .snow p:not(.lede, .row) {
-  font-size: 0.94em;
+  font-size: max(0.94em, 0.9rem);
   line-height: 1.36;
 }
 .js.tall .snow .row {
-  margin-top: 0.6em;
+  margin-top: 0.12em;
   gap: 0.4em 1.1em;
   flex-wrap: nowrap;
 }
@@ -409,7 +455,7 @@ main:focus {
   top: 18svh;
   font-size: 1.9em;
 }
-.js.tall .links {
+.js.tall .s-end .links {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -417,21 +463,20 @@ main:focus {
   left: 17vw;
   width: 66vw;
   top: 24.5svh;
-  font-size: 1.35em;
-  line-height: 1.55;
+  font-size: 1.27em;
+  line-height: 1.5;
+  row-gap: 0;
 }
-.js.tall .desk {
-  left: 6vw;
-  top: 56svh;
-  width: 74vw;
+@media (max-height: 750px) and (min-aspect-ratio: 95/100) {
+  .js .s-end .links {
+    left: 54vw;
+    width: 36vw;
+    top: max(1rem, 50svh - 6rem);
+  }
+  .js .s-end > h2 {
+    top: calc(50svh - 0.55em);
+  }
 }
-.js.tall .desk .row {
-  gap: 0.6em 1em;
-}
-.js.tall .desk .inks {
-  max-width: 13em;
-}
-
 /* the inner pages: a strip of wet paper along the top */
 .inner {
   --band: clamp(12rem, 38vh, 22rem);
@@ -496,7 +541,7 @@ html:not(.js) .front {
 html:not(.js) {
   background: var(--bg);
 }
-html:not(.js) :is(.how, .desk, .taps, [data-do]) {
+html:not(.js) :is(.how, [data-do]) {
   display: none;
 }
 html:not(.js) main > section {

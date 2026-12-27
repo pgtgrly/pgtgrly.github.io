@@ -34,7 +34,7 @@ m.lx=w.phone?S.cx+S.w*0.26:S.x1-2.15*k;
 m.ly=w.phone?w.floor+3.2*k:1.45;
 if(!m.set){
 m.set=1;
-m.E.x=m.ex-9;
+m.E.x=m.ex-k;
 m.E.y=m.ey;
 m.leaf.x=m.lx;
 m.leaf.y=m.ly;

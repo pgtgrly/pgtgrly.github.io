@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import person from'/remix/parts/words.js';
 import{TAU,between,clamp,dice,disc,line,mix,ring,step,thin}from'./draw.js';
 import{write}from'./letters.js';
 import{Gas,inkOf}from'./gas.js';
@@ -31,7 +32,7 @@ const SETTLE=0.3;
 
 export class Sun{
 size(s){
-const text=write(['PRANAV','GARG']),
+const text=write(person.name.toUpperCase().split(/\s+/)),
 wide=text.w+THICK,
 high=text.h+THICK;
 this.n=s.phone

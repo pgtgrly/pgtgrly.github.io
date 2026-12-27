@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{prepared}from'/remix/parts/linking.js';
 import{fragment,vertex}from'./paint.js';
 import{rng}from'/remix/parts/kit/shape.js';
 
@@ -15,9 +16,8 @@ powerPreference:'high-performance',
 }));
 if(!gl)throw new Error('no WebGL2');
 this.canvas=canvas;
-this.start();
 }
-start(){
+async start(){
 const{gl}=this;
 const p=(this.p=gl.createProgram());
 for(const[type,text]of[
@@ -27,10 +27,11 @@ for(const[type,text]of[
 const s=gl.createShader(type);
 gl.shaderSource(s,text);
 gl.compileShader(s);
-if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));
 gl.attachShader(p,s);
+gl.deleteShader(s);
 }
 gl.linkProgram(p);
+await prepared(gl,[p]);
 if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
 gl.useProgram(p);
 this.u={};

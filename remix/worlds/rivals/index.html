@@ -16,6 +16,7 @@ look: {"name": "rivals", "first_ink": "#fff", "title": "Two cats", "says": "A bl
 <link rel="modulepreload" href="/remix/worlds/rivals/ink.js">
 <link rel="modulepreload" href="/remix/worlds/rivals/poses.js">
 <link rel="modulepreload" href="/remix/worlds/rivals/hero.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/worlds/rivals/stage.js">
 <link rel="modulepreload" href="/remix/worlds/rivals/line.js">
 <link rel="modulepreload" href="/remix/worlds/rivals/fx.js">
@@ -26,7 +27,6 @@ look: {"name": "rivals", "first_ink": "#fff", "title": "Two cats", "says": "A bl
 <link rel="modulepreload" href="/remix/worlds/rivals/scene.js">
 <link rel="modulepreload" href="/remix/worlds/rivals/blocks.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
-<link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/parts/marks.js">
 <link rel="modulepreload" href="/remix/worlds/rivals/talks.js">
@@ -43,7 +43,8 @@ look: {"name": "rivals", "first_ink": "#fff", "title": "Two cats", "says": "A bl
   <canvas aria-hidden="true"></canvas>
   <nav class="top flip" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
   <h1 class="name flip">{{ t.name }}</h1>
-  <div class="say flip"><p class="bio">{{ t.bio }}</p><p class="hint aside"><span class="wide">Pull the line and let go. The cats feel it.</span><span class="thin">Tap the line. The cats feel it.</span></p></div>
+  <div class="say flip"><p class="bio">{{ t.bio }}</p><p class="hint aside">Tap the line. The cats feel it.</p></div>
+  <div class="keys flip" role="group" aria-label="The cartoon"><button type="button" data-hold aria-pressed="false">Hold still</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 </header>
 <main>
   <section class="stage studio" id="studio" aria-labelledby="h-studio">
@@ -76,7 +77,6 @@ look: {"name": "rivals", "first_ink": "#fff", "title": "Two cats", "says": "A bl
     <div class="room"></div>
   </section>
 </main>
-<div class="keys flip" role="group" aria-label="The cartoon"><button type="button" data-hold aria-pressed="false">Hold still</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/remix/worlds/rivals/main.js"></script>
 </body>
 </html>

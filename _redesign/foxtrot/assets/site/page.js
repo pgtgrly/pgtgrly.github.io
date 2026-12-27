@@ -11,7 +11,7 @@ let tops = [],
   way = 1, // and which way it went
   still = 0, // seconds since then
   ahead = 0; // how far the street has gone on without it
-const PATIENCE = 0.5; // seconds
+const PATIENCE = 0.18; // seconds
 
 export const page = {
   names: rows.map((r) => r.dataset.shot),
@@ -81,11 +81,9 @@ export const page = {
   },
   // film: whoever wants to know about the hand. act: the scene at stop k
   start(film, act) {
-    const tell = (e) => film.point(e.clientX, e.clientY, e.pointerType);
-    addEventListener('pointermove', tell, { passive: true });
-    addEventListener('pointerdown', (e) => {
+    addEventListener('click', (e) => {
       if (e.button || e.target.closest?.('a, button, summary, .copy, .app')) return;
-      tell(e);
+      film.point(e.clientX, e.clientY);
       film.press();
     });
     // somebody on the keyboard has reached a link of another stop: go there, or it would be out of the picture

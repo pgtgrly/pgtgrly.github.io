@@ -187,7 +187,7 @@ return t;
 
 
 
-export function letters(two,first='PRANAV',second='GARG'){
+export function letters(two,first,second=''){
 const all=[];
 const pitch=two?PITCH+3.5:PITCH;
 const put=(word,x,z,middle=0)=>

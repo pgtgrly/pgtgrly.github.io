@@ -69,6 +69,7 @@ for(let i=0;i<w*h;i++)out[i]=255*(1-Math.exp(-a[i]*1.5));
 return numbers(out,w,h,{size:1,smooth:true});
 }
 
+import{prepared}from'/remix/parts/linking.js';
 export class Stage{
 
 constructor(canvas,{words,fonts,narrow,quality,say}){
@@ -98,8 +99,6 @@ this.cam=new Camera();
 this.tour=new Tour(course,this.board,this.giants,narrow);
 this.shade=new Target(quality.shadow,quality.shadow,{color:false,depth:'map'});
 this.near=crowd([course.set,course.fly,this.board.set],[...pen.feet,...this.crew.feet]);
-this.floor.paint();
-this.hall.photograph(quality.cube);
 
 this.order=Float32Array.from([
 ...course.set.when.filter((_,i)=>i%4===0),
@@ -107,6 +106,11 @@ this.order=Float32Array.from([
 ]).sort();
 this.count=this.order.length;
 this.flights=course.fly.when.filter((_,i)=>i%4===0).sort();
+}
+async prepare(){
+await prepared(gl);
+this.floor.paint();
+this.hall.photograph(this.quality.cube);
 }
 
 gone(wave,list=this.order){

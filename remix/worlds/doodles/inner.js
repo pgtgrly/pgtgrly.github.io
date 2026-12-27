@@ -94,10 +94,14 @@ o.f^=1;
 one(o);
 }
 },260);
-c.parentElement.addEventListener('pointermove',(e)=>{
-const o=all.find((o)=>Math.abs(o.x-e.pageX)<o.n/2&&Math.abs(o.y-e.pageY)<o.n/2);
-if(o&&!still&&o.last!==(o.last=Math.floor(performance.now()/140))){
-o.f^=1;
-one(o);
+c.parentElement.addEventListener('click',(e)=>{
+if(still||e.target.closest?.('a,button'))return;
+const b=c.getBoundingClientRect(),
+x=e.clientX-b.left,
+y=e.clientY-b.top;
+const tapped=all.find((o)=>Math.abs(o.x-x)<o.n/2&&Math.abs(o.y-y)<o.n/2);
+if(tapped){
+tapped.f^=1;
+one(tapped);
 }
 });

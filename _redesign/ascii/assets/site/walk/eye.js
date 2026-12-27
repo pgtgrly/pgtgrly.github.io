@@ -1,11 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Your eyes: along the path as the page scrolls, and wherever you like when you take a few steps of your own.
+// The path as the page scrolls.
 import * as T from '../kit/three.min.js';
 import { TAU, clamp, mix, smooth } from '../kit/shape.js';
 import { calm } from '../page.js';
-import { ground, shore } from '../place/ground.js';
+import { ground } from '../place/ground.js';
 import { V } from '../place/mould.js';
-import { LEGS, NAME, STOPS } from './stops.js';
+import { HILLTOP, LEGS, NAME, STOPS } from './stops.js';
 
 const RAD = TAU / 360;
 const USUAL = 800; // the height the picture was composed for
@@ -21,7 +21,14 @@ export function eyes(w) {
 
   const framing = (i) => {
     const stop = STOPS[i];
-    if (w.tall) return { ...stop, last: null, ...stop.tall };
+    if (w.tall) {
+      const view = { ...stop, last: null, ...stop.tall };
+      if (i === HILLTOP && w.vh < 790) {
+        const [x, y, z] = view.look;
+        view.look = [x, y - 5.1 * smooth(790, 640, w.vh), z];
+      }
+      return view;
+    }
     if (i !== NAME) return stop;
     // in a low window the links at the top take more of the picture, so the name comes down a little
     const [x, y, z] = stop.look;
@@ -75,26 +82,6 @@ export function eyes(w) {
       )
       .normalize();
   }
-  // a few steps off the path: around the houses, and not into the sea
-  function wandering() {
-    const f = w.free;
-    eye.add(f);
-    if (f.lengthSq() < 0.01) return;
-    for (const wall of w.place.walls) {
-      spot.copy(eye).applyMatrix4(wall.m);
-      const [px, pz] = [wall.W - Math.abs(spot.x), wall.D - Math.abs(spot.z)];
-      if (px <= 0 || pz <= 0) continue;
-      if (px < pz) spot.x = Math.sign(spot.x) * wall.W;
-      else spot.z = Math.sign(spot.z) * wall.D;
-      spot.applyMatrix4(wall.m.clone().invert());
-      f.x += spot.x - eye.x;
-      f.z += spot.z - eye.z;
-      eye.x = spot.x;
-      eye.z = spot.z;
-    }
-    eye.x = Math.min(eye.x, shore(eye.z) + 1);
-    eye.y = Math.max(ground(eye.x, eye.z), 0.2) + mix(view.high, 3, clamp(f.length() / 6));
-  }
   // how far it is to the nearest wall in front of you
   function toWall() {
     let near = Infinity;
@@ -132,9 +119,8 @@ export function eyes(w) {
       const [i, held, x] = w.at;
       if (x > 0 && LEGS[i]) walking(i, x);
       else standing(i, held);
-      wandering();
-      w.heading = Math.atan2(-dir.x, -dir.z) + w.yaw + (calm ? 0 : Math.sin(w.t * 0.23) * 0.006);
-      const pitch = clamp(Math.asin(clamp(dir.y, -1, 1)) + w.pitch, -1.2, 1.3);
+      w.heading = Math.atan2(-dir.x, -dir.z) + (calm ? 0 : Math.sin(w.t * 0.23) * 0.006);
+      const pitch = clamp(Math.asin(clamp(dir.y, -1, 1)), -1.2, 1.3);
       cam.position.copy(eye);
       cam.rotation.set(pitch, w.heading, 0, 'YXZ');
       const across = (2 * Math.atan(Math.tan(view.h * RAD) / (w.vw / w.vh))) / RAD;

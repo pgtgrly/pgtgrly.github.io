@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{gl,open,soft,clamp,mix,smooth,rng}from'./coal/gl.js';
+import{gl,open,waitForCoal,soft,clamp,mix,smooth,rng}from'./coal/gl.js';
 import{Paper}from'./coal/sheet.js';
 import{Marks,length}from'./coal/marks.js';
 import*as F from'./coal/figures.js';
@@ -16,13 +16,14 @@ title=document.title;
 const canvas=$('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('deep','lit'));
-root.classList.add('deep');
 const paper=new Paper(),
 marks=new Marks(),
 stops=$$('.stop'),
 texts=stops.map((s)=>s.querySelector('.text')),
 N=stops.length,
 POSTS=$$('.writing li a').map((a)=>a.textContent.trim());
+await waitForCoal();
+root.classList.add('deep');
 let W=0,
 H=0,
 K=1,
@@ -42,7 +43,6 @@ allWant=0,
 pace=20,
 slow=0;
 const calm=stops.map(()=>({r:[0,0,0,0],k:0})),
-palm={tool:'rub',x:0,y:0,down:false,list:[]},
 face={x:0,y:0,on:0};
 
 
@@ -100,7 +100,7 @@ const SCENES=[
 
 start(a){
 const floor=H*(slim?0.7:0.8),
-size=(H*(slim?0.35:0.6))/1.86,
+size=(H*(slim?0.238:0.6))/1.86,
 box=slim?[W*0.5,H*0.285,W*0.86,H*0.4]:[W*0.5,H*0.36,W*0.9,H*0.52];
 a.at=[0,floor];
 a.size=size;
@@ -122,8 +122,8 @@ a.wide=wide;
 for(const y of slim?[]:[top-wide*0.5,bot+wide*0.5])
 put(wob(line([-20,y+3],[W+20,y-4],20),3),0.05+r()*0.3,0.6,3,0.34);
 g.paths.forEach((P,i)=>{
-put(wob(P,7),0.15+i*0.035,0.25,2,0.42);
-put(wob(P,9),0.3+i*0.035,0.25,2,0.34);
+put(wob(P,7),-0.3,0.25,slim?2.8:3.8,0.7);
+put(wob(P,9),0.12+i*0.019,0.23,2,0.38);
 });
 let s=0.75;
 for(const P of g.paths){
@@ -667,24 +667,6 @@ paper.beat({...o,marks:any?marks.c:null,seed});
 if(any)marks.clear();
 dirty=true;
 }
-function hands(){
-const n=palm.list.length;
-for(let i=0;i<n;i++){
-const p=palm.list[i],
-T={rub:[[0,0.62,0],slim?26:34],draw:[[1,0,1.05],7],blue:[[2,0,1.0],12]}[p.tool];
-paper.beat({
-palm:{
-s:p.s,
-r:T[1]*(p.down||p.tool!=='rub'?1:0.8),
-k:p.down||p.tool!=='rub'?1:0.5,
-mode:T[0],
-},
-seed,
-});
-dirty=true;
-}
-palm.list.length=0;
-}
 function step(dt){
 const y=scrollY,
 mid=y+H*0.5;
@@ -700,17 +682,17 @@ d=Math.min(0.25,rate-wait);
 wait=rate;
 if(actor.t>0||script.length)beat(d);
 }
-if(palm.list.length)hands();
+
 const c=1-Math.exp(-dt*7);
 calm.forEach((o,j)=>{
 const k=j===now?1:0;
 if(Math.abs(o.k-k)>0.004){
-o.k=still?k:mix(o.k,k,c);
+o.k=still||k?k:mix(o.k,k,c);
 dirty=true;
 }
 if(j===now){
 const b=texts[j].getBoundingClientRect(),
-R=[b.left-10,b.top-8,b.right+14,b.bottom+8];
+R=[b.left-19,b.top-16,b.right+19,b.bottom+15];
 if(R.some((v,n)=>Math.abs(v-o.r[n])>0.5)){
 o.r=R;
 dirty=true;
@@ -724,7 +706,12 @@ dirty=true;
 }
 function show(clean){
 paper.show(
-clean?[]:calm.filter((o)=>o.k>0.004).map((o)=>({r:o.r,k:o.k*(1-0.0*all)})),
+clean
+?[]
+:calm
+.filter((o)=>o.k>0.004)
+.sort((a,b)=>b.k-a.k)
+.map((o)=>({r:o.r,k:o.k*(1-0.0*all)})),
 clamp(beats/900),
 all,
 );
@@ -735,7 +722,8 @@ dirty=false;
 function finish(i){
 again(i,now<0);
 if(rag)sweep(9);
-actor.t=6;
+
+actor.t=i===1?0.94:6;
 actor.on=0;
 for(let k=0;k<3;k++){
 actor.t+=0.1;
@@ -743,6 +731,10 @@ beat(0.1);
 }
 calm.forEach((o,j)=>{
 o.k=+(j===i);
+if(j===i){
+const b=texts[j].getBoundingClientRect();
+o.r=[b.left-19,b.top-16,b.right+19,b.bottom+15];
+}
 });
 }
 function tick(n){
@@ -786,7 +778,8 @@ gl.finish();
 return n;
 };
 const go=(u)=>{
-const i=Math.min(N-1,Math.floor(u));
+u=clamp(u,0,N-1);
+const i=Math.floor(u);
 scrollTo({
 top:tops[i]+(Math.min(tops[i+1],root.scrollHeight)-tops[i])*(u-i),
 behavior:'instant',
@@ -808,58 +801,22 @@ new ResizeObserver(()=>{
 if(Math.abs(root.scrollHeight-tops[N])>1)
 tops=stops.map((s)=>s.offsetTop).concat(root.scrollHeight);
 }).observe(document.body);
-addEventListener(
-'pointermove',
-(e)=>{
-face.x=e.clientX;
-face.y=e.clientY;
-face.on=e.pointerType==='mouse'||palm.down;
-const old=palm.seen?[palm.x,palm.y]:[e.clientX,e.clientY];
-palm.x=e.clientX;
-palm.y=e.clientY;
-palm.seen=true;
-if(still&&!palm.down)return;
-if(e.target.closest?.('a, button'))return;
-if(palm.tool!=='rub'&&!palm.down)return;
-if(Math.hypot(palm.x-old[0],palm.y-old[1])>260)return;
-const l=palm.list.at(-1);
-if(l&&palm.list.length>5){
-l.s[2]=palm.x;
-l.s[3]=palm.y;
-}else palm.list.push({s:[...old,palm.x,palm.y],tool:palm.tool,down:palm.down});
-},
-{passive:true},
-);
-addEventListener(
-'pointerdown',
-(e)=>{
-palm.down=!e.target.closest('a, button');
-palm.x=e.clientX;
-palm.y=e.clientY;
-palm.seen=true;
-},
-{passive:true},
-);
-for(const k of['pointerup','pointercancel'])
-addEventListener(k,(e)=>{
-palm.down=false;
-if(e.pointerType!=='mouse'){
-palm.seen=false;
-face.on=0;
+
+document.addEventListener('focusin',(e)=>{
+const i=texts.indexOf(e.target.closest('.text'));
+if(i>=0&&i!==now){
+go(i);
+if(still||pinned)quiet();
 }
 });
-document.addEventListener('mousedown',(e)=>{
-if(!e.target.closest('.text, a, button'))e.preventDefault();
-});
-document.addEventListener('pointerleave',()=>{
-palm.seen=false;
+let glance;
+addEventListener('click',(e)=>{
+if(e.target.closest('a, button, .text'))return;
+Object.assign(face,{x:e.clientX,y:e.clientY,on:1});
+clearTimeout(glance);
+glance=setTimeout(()=>{
 face.on=0;
-});
-$$('[data-tool]').forEach((b)=>{
-b.onclick=()=>{
-palm.tool=b.dataset.tool;
-$$('[data-tool]').forEach((o)=>o.setAttribute('aria-pressed',o===b));
-};
+},1200);
 });
 $('[data-light]')?.addEventListener('click',()=>{
 const a=actor;
@@ -904,7 +861,8 @@ s.focus({preventScroll:true});
 window.world={run,at:()=>[now,actor.t,actor.bang]};
 window.photograph=(u,warm=0)=>{
 go(u);
-return run(warm);
+quiet();
+return still||warm<=5?0:run(warm);
 };
 const ready=()=>{
 root.classList.add('lit');
@@ -912,8 +870,9 @@ document.title=title+' ready';
 };
 if(pinned){
 go(+q.get('u')||0);
-if(still)quiet();
-else run(+(q.get('warm')||90));
+const warm=+(q.get('warm')||90);
+if(still||warm<=5)quiet();
+else run(warm);
 ready();
 }else if(still){
 quiet();

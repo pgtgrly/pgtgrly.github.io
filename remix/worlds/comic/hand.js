@@ -14,16 +14,13 @@ constructor(box){
 this.box=box;
 this.at=null;
 this.ray=new T.Raycaster();
-const move=(e)=>{
+}
+tap(e){
 this.when=performance.now();
-this.at={x:e.clientX,y:e.clientY,touch:e.pointerType!=='mouse'};
-};
-addEventListener('pointermove',move,{passive:true});
-addEventListener('pointerdown',move,{passive:true});
-document.documentElement.addEventListener('pointerleave',()=>(this.at=null));
+this.at={x:e.clientX,y:e.clientY};
 }
 tire(now){
-if(this.at?.touch&&now-this.when>FORGET)this.at=null;
+if(now-this.when>FORGET)this.at=null;
 }
 
 #inside(v,x,y){

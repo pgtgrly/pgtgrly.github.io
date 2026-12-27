@@ -2,7 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{paint,at,join,ball,can,box,ring,pipe,blob,geo}from'/remix/parts/kit/geo.js';
-import{smin,mix,smooth,clamp,fbm,rng,TAU}from'/remix/parts/kit/shape.js';
+import{smin,mix,smooth,fbm,rng,TAU}from'/remix/parts/kit/shape.js';
 import{bomb,BRAND}from'/remix/parts/kit/studio.js';
 import{K,tube}from'./bones.js';
 
@@ -27,77 +27,6 @@ I.push(a,b,a+1,a+1,b,b+1);
 return geo(P,null,I);
 };
 
-export function brush(){
-
-const o=rng(5),
-g=[];
-for(let i=0;i<250;i++){
-const u=o()*2-1,
-x=u*23,
-z=3+o()*15,
-s=1.1+(o()-0.5)*0.12,
-e=o()*9*(0.4+u*u);
-g.push(
-paint(
-pipe(
-[
-[x*s+(o()-0.5)*3,e,z*0.25+0.6],
-[x*s,24,z*0.6+5],
-[x*0.98,63,z*0.55+17],
-],
-(t)=>0.55+t*0.75,
-4,
-5,
-),
-['#5a3a20','#7a5230','#8f6a42','#4a2f1b','#a98556'][i%5],
-K.hair,
-0.1,
-),
-);
-}
-g.push(paint(at(box(53,24,17,4,3),0,71,23),'#c7a45c',K.steel,0.6));
-for(const y of[64,78])
-g.push(paint(at(box(54.6,2.4,18.4,1.1,2),0,y,23),'#a4813f',K.steel,0.6));
-for(const x of[-16,0,16])
-g.push(paint(at(ball(2,10,8),x,71,31.6,0,0,0,[1,1,0.5]),'#7d6230',K.steel,0.6));
-const w=(t)=>
-mix(25,9.5,smooth(0,0.34,t))+4.5*Math.exp(-(((t-0.74)/0.17)**2))-3*smooth(0.95,1,t);
-g.push(
-paint(
-tube(
-(t)=>[Math.sin(t*2.2)*2,82+t*176,23+t*34],
-(t,a)=>w(t)*smooth(-0.004,0.012,t)*smooth(1.004,0.975,t)*(1-0.0*a),
-60,
-16,
-{flat:0.5},
-),
-'#8c3b22',
-K.wood,
-0.55,
-),
-);
-g.push(
-paint(
-pipe(
-[
-[2,250,60],
-[-8,262,58],
-[-14,284,48],
-[2,296,44],
-[14,282,48],
-[9,264,57],
-[3,250,60],
-],
-1.6,
-6,
-40,
-),
-'#e3d3ac',
-K.string,
-),
-);
-return join(g);
-}
 export function trowel(){
 const P=[],
 I=[],
@@ -154,45 +83,6 @@ K.wood,
 ),
 ]);
 }
-export const blower=()=>
-join([
-paint(
-tube(
-(t)=>[0,t*62,5+t*24],
-(t)=>3+4.4*t*t,
-20,
-12,
-),
-'#23211f',
-K.rubber,
-0.4,
-),
-paint(
-tube(
-(t)=>[0,56+t*104,28+t*6],
-(t)=>
-38*Math.pow(Math.sin(PI*clamp(0.06+t*0.9)),0.62)+
-1.3*Math.sin(t*60)*smooth(0.3,0.1,t),
-56,
-26,
-{flat:0.92},
-),
-'#a8432a',
-K.rubber,
-0.5,
-),
-paint(
-tube(
-(t)=>[0,157+t*10,34],
-(t)=>8*smooth(1.004,0.8,t),
-10,
-14,
-),
-'#23211f',
-K.rubber,
-0.4,
-),
-]);
 export function hat(){
 const c=(r)=>54*smooth(64,52,r),
 f=(r,a)=>{

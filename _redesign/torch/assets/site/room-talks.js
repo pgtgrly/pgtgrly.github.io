@@ -162,7 +162,7 @@ export function room(look, stock, { small, tall, page }) {
     lamps: [tall ? [4.56, 0.95, 2.7] : [4.5, 0.86, 2.7]],
     focus: 3.8,
     step({ story, hand, dt }) {
-      // a talk that is pointed at: its scribe gets the light, and looks up
+      // a talk that is tapped: its scribe gets the light, and looks up
       seats.forEach((s, i) => {
         const on = page.scribe !== null && page.scribe % seats.length === i;
         s.rotation.x += ((on ? -0.045 : 0) - s.rotation.x) * (1 - Math.exp(-dt * 4));

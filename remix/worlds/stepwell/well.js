@@ -25,7 +25,7 @@ shift=(row)=>0.5*(((row%2)+2)%2)+0.13*Math.sin(row*7);
 
 const NAME={words:[],tops:new Map()};
 export function carve(words){
-NAME.words=words.map(plot);
+NAME.words=words.filter((word)=>word.text).map(plot);
 NAME.tops.clear();
 for(const w of NAME.words)
 for(const c of w.courses)
@@ -42,6 +42,8 @@ return NAME.words;
 }
 function plot({text,top,floors,width,weight,gap,skip=0}){
 
+weight=Math.min(weight,(width*0.43)/text.length);
+gap=Math.min(gap,(width*0.18)/text.length);
 const rows=floors*6-skip,
 H=rows*ROW,
 gl=[...text].map((c)=>[c,...GLYPH[c]]),

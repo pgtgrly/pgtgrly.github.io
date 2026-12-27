@@ -20,7 +20,7 @@ import{plan}from'./tune.js';
 
 const BEAT=1000/12;
 const ENOUGH=60;
-const COVER=0.34;
+const COVER=0.13;
 const Q=new URLSearchParams(location.search);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches||Q.has('still');
 const canvas=document.querySelector('canvas.world');
@@ -69,12 +69,6 @@ pitch:1+0.1*Math.sin(this.beat),
 }
 }
 hold=0;
-},
-release(hand){
-shots[on]?.made?.release?.(hand);
-},
-stroke(hand){
-shots[on]?.made?.stroke?.(hand);
 },
 touch(hand){
 const seen=[];

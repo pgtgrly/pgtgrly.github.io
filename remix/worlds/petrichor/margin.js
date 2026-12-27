@@ -137,7 +137,8 @@ if(strip){
 strip.append(front.c);
 measure();
 addEventListener('resize',measure);
-addEventListener('pointerdown',(e)=>{
+addEventListener('click',(e)=>{
+if(e.target.closest('a,button'))return;
 const y=e.clientY+scrollY;
 if(y<HIGH){
 drop(e.clientX,y,16+Math.random()*10);
