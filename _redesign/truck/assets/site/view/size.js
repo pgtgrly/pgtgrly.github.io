@@ -32,13 +32,8 @@ export function measure(w) {
   w.short = !w.tall && w.vh < 480; // a phone held sideways: sit closer and look a little lower
   const lower = w.short ? 0.11 : 0;
   w.dashH = clamp(($('.dash').offsetHeight || 130) / w.vh, 0.1, 0.4) - lower;
-  const horn = $('[data-horn]').getBoundingClientRect();
-  // the middle of the wheel is the horn: across and up from the middle of the picture, and how big
-  w.hub = [
-    ((horn.left + horn.width / 2) / w.vw) * 2 - 1,
-    1 - ((horn.top + horn.height / 2) / w.vh + lower) * 2,
-    ((w.tall ? 118 : 150) / w.vh) * 2,
-  ];
+  // The steering wheel is part of the cab, centred over the right side of the dash.
+  w.hub = [w.tall ? 0.5 : 0.72, -0.88 - lower * 2, ((w.tall ? 118 : 150) / w.vh) * 2];
   w.look.size(w.vw, w.vh, Math.min(devicePixelRatio || 1, w.tall ? 2 : 1.6));
   w.cam.fov = w.FOV;
   w.cam.aspect = w.vw / w.vh;

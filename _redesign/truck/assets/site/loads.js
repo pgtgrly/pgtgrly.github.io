@@ -13,15 +13,18 @@ function fit(el, W, H) {
   const style = el.style;
   style.width = `${W}px`;
   style.height = 'auto';
+  el.closest('.load').classList.remove('unfold');
   let [low, high] = [0.4, 1.7];
   for (let i = 0; i < 8; i++) {
     const m = (low + high) / 2;
     style.setProperty('--u', m.toFixed(3));
-    if (el.offsetHeight > H * 0.94 || el.scrollWidth > W + 1) high = m;
+    if (el.offsetHeight > H * 0.98 || el.scrollWidth > W + 1) high = m;
     else low = m;
   }
   style.setProperty('--u', low.toFixed(3));
+  const small = parseFloat(getComputedStyle(el).fontSize) < 14.3;
   style.height = `${H}px`;
+  return small;
 }
 
 export function loads(w) {
@@ -80,12 +83,18 @@ export function loads(w) {
         const rect = rectOf(s);
         const [W, H] = rest(rect);
         if (s.W !== W || s.H !== H) {
-          fit(s.el, W, H);
+          s.small = fit(s.el, W, H);
           Object.assign(s, { W, H });
         }
         s.el.style.transform = bent(cornersOf(rect), W, H);
         s.el.style.opacity = (1 - w.dust).toFixed(2);
       }
+      // The tailgate folds out over the truck if an inscription would be too small.
+      if (now.el.dataset.kind !== 'name')
+        now.el.classList.toggle(
+          'unfold',
+          now.sheets.some((s) => s.small),
+        );
     },
     get studio() {
       return all[STUDIO].el;

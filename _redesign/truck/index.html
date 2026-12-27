@@ -15,17 +15,17 @@ layout: null
 <canvas class="road" aria-hidden="true"></canvas>
 <main id="loads">
   <section class="load" data-kind="name">
-    <h1>Pranav Garg</h1>
+    <h1>{{ t.name }}</h1>
     <div class="text"><p>{{ t.bio }}</p></div>
   </section>
   <section class="load" data-kind="work" aria-labelledby="h-work">
     <div class="text"><h2 id="h-work">The day job</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
-      <ul>{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
+      <ul>{% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b><span>{{ k.event }}</span></a></li>{% endfor %}</ul></div>
   </section>
   <section class="load" data-kind="posts" aria-labelledby="h-posts">
     <div class="text"><h2 id="h-posts">Writing</h2>
-      <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <ul>{% for q in site.posts limit: 4 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b><span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul>
       <p><a href="/blog/">{{ t.say.posts }}</a></p></div>
   </section>
   <section class="load" data-kind="studio" aria-labelledby="h-studio">
@@ -42,7 +42,7 @@ layout: null
 </main>
 <div class="dash" hidden>
   <nav aria-label="Trucks to catch up with"><button type="button" data-go="work">Day job</button><button type="button" data-go="posts">Writing</button><button type="button" data-go="studio">Studio</button><button type="button" data-go="links">Links</button><button type="button" data-go="name">Back to the start</button></nav>
-  <div class="pedals"><button type="button" data-pass>Overtake</button><button type="button" data-horn>Horn</button><p class="aside">Drag or use the arrow keys to steer.</p><p class="aside" data-at="studio">Sound the horn to set the bomb off.</p></div>
+  <div class="pedals"><p class="aside" aria-hidden="true">Scroll for the next truck</p><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><button type="button" data-pass>Next truck</button></div>
 </div>
 <p class="vh" role="status" data-say></p>
 <script type="module" src="/assets/site/drive.js"></script>
