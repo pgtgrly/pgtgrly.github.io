@@ -11,6 +11,7 @@ let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let world;
 try {
   world = new World(canvas, { calm });
+  await world.panel.ready();
 } catch {
   calm = true;
   world = new World(canvas, { calm, Panel: Plain });
@@ -34,8 +35,8 @@ function build() {
   steed.put(place.home);
   world.draw();
 }
-addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'touch' || e.clientY + scrollY > unit * HIGH) return;
+addEventListener('click', (e) => {
+  if (e.target.closest('a,button') || e.clientY + scrollY > unit * HIGH) return;
   Object.assign(wind, { x: (e.clientX - innerWidth / 2) / unit, y: (e.clientY + scrollY) / unit, left: 3 });
 });
 let then = 0;

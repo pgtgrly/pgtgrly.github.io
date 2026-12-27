@@ -187,9 +187,8 @@ export function writing({ B, F, narrow, w, h, top, el, page, unit, live, says })
         if (!me.want) says('leaf', { i });
         me.want = 1;
       };
-      me.li.onpointerenter = on;
       me.li.onfocusin = on;
-      me.li.onpointerleave = me.li.onfocusout = () => (me.want = 0);
+      me.li.onfocusout = () => (me.want = 0);
       leaves.push(me);
     });
   }
@@ -248,7 +247,6 @@ export function writing({ B, F, narrow, w, h, top, el, page, unit, live, says })
       splash(x - jump.way * 1.05, jump.y);
       if (asked) says('splash');
     },
-    hot: () => false,
     press(x, y) {
       if (Math.hypot(x - bird.x, y - bird.y) < 1.3) {
         bird.flap = 1.4;
