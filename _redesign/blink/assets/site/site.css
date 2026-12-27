@@ -35,12 +35,6 @@
 .drawn .room {
   opacity: 1;
 }
-.held,
-.held * {
-  user-select: none;
-  -webkit-user-select: none;
-}
-
 /* with the room running */
 .lit .part {
   position: relative;
@@ -187,7 +181,7 @@
 .say em {
   font-style: normal;
 }
-.tall .say em {
+.tall .say .cast {
   display: none;
 }
 .lit .say .after > span {
@@ -279,7 +273,7 @@
 }
 .lit .papers li {
   padding: clamp(1.3rem, 3.2svh, 1.9rem) 1rem 0.9rem;
-  font-size: clamp(0.84rem, 0.5rem + 0.55vw, 1.06rem);
+  font-size: clamp(0.9rem, 0.5rem + 0.55vw, 1.06rem);
   min-height: calc(0.58 * var(--m));
   align-self: center;
 }
@@ -371,11 +365,16 @@
   font-size: 0.97rem;
 }
 .tall .hands {
-  top: 2.5rem;
+  top: auto;
+  bottom: 0;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.23rem;
+  background: linear-gradient(transparent, #000b);
 }
 .tall .heard {
   top: auto;
-  bottom: 0;
+  bottom: 3.25rem;
   left: 0;
   right: 0;
   text-align: center;
@@ -386,7 +385,7 @@
   line-height: 1.5;
   left: 0.7rem;
   right: 0.7rem;
-  bottom: 1.9rem;
+  bottom: 5rem;
 }
 .tall .say .big {
   font-size: 1.17em;
@@ -432,7 +431,7 @@
     top: calc(6.2rem + 0.46 * var(--m));
   }
   .tall .papers li {
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     padding: 1.25rem 0.6rem 0.45rem;
     line-height: 1.26;
   }
@@ -530,15 +529,6 @@ html:not(.lit) .papers .all {
     margin: 0 0 1.4rem auto;
   }
 }
-.js:not(.lit) .front > :not(.skip) {
-  animation: soon 0s 0.9s both;
-}
-@keyframes soon {
-  from {
-    visibility: hidden;
-  }
-}
-
 /* the other pages: further along the same wall */
 .inner {
   background: var(--bg);
@@ -669,3 +659,70 @@ html:not(.lit) .papers .all {
   }
 }
 /* end */
+.top a,
+.hands button {
+  min-height: 44px;
+  align-content: center;
+}
+@media (max-height: 760px) {
+  .tall .papers li:nth-child(5):not(.all) {
+    display: none;
+  }
+  .tall .papers .all {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding-right: 1.2rem;
+  }
+  .tall .say {
+    bottom: 4.85rem;
+  }
+}
+@media (max-width: 66.25rem) {
+  :root {
+    --exits-top: 52px;
+    --exits-side: 1.1rem;
+  }
+  .front .top {
+    padding-block: 0.2rem;
+  }
+  .front .top a:last-child {
+    margin-left: auto;
+  }
+}
+@media (max-width: 40rem) {
+  .front .top {
+    right: 0;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .front .top a:last-child {
+    margin-left: 0;
+  }
+}
+.front .say h3 a,
+.front .say p:last-child :is(a, button) {
+  display: inline-block;
+  align-content: center;
+  min-height: 44px;
+  vertical-align: middle;
+}
+.lit .studio .say .app h3 > span {
+  display: inline-block;
+  padding-block: 0;
+}
+.lit .studio .say p:last-child > span:has(> a),
+.lit .hello .say p:last-child > span {
+  display: inline-block;
+  padding-block: 0;
+}
+@media (max-aspect-ratio: 9/10) {
+  .tall .studio .say {
+    bottom: 4rem;
+  }
+  .tall .studio .say .app h3 > span {
+    padding-right: 0.4rem;
+  }
+  .tall .studio .say p:last-child:has([data-boom]) > span {
+    white-space: nowrap;
+  }
+}
