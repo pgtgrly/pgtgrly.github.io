@@ -20,7 +20,7 @@ import { plan } from './tune.js';
 
 const BEAT = 1000 / 12; // one pose
 const ENOUGH = 60; // samples in a finished picture
-const COVER = 0.34; // how much of the way between two shots it takes to cover the glass
+const COVER = 0.13; // how much of the way between two shots it takes to cover the glass
 const Q = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('still');
 const canvas = document.querySelector('canvas.world');
@@ -69,12 +69,6 @@ const film = {
         }
     }
     hold = 0;
-  },
-  release(hand) {
-    shots[on]?.made?.release?.(hand);
-  },
-  stroke(hand) {
-    shots[on]?.made?.stroke?.(hand);
   },
   touch(hand) {
     const seen = [];

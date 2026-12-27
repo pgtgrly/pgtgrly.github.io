@@ -9,7 +9,7 @@ import { stick, table, stand, card } from './bench.js';
 // the card with the links: its middle, how big it is, how far it leans back, which way it faces
 export const BOARD = {
   wide: { at: [-2.05, 1.42, -0.35], w: 2.6, h: 2.05, lean: -0.1, turn: 0.22 },
-  phone: { at: [0, 3.62, -1.5], w: 3.0, h: 2.1, lean: -0.06, turn: 0 },
+  phone: { at: [0, 3.75, -1.5], w: 3.47, h: 2.88, lean: -0.06, turn: 0 },
 };
 
 export function end({ stacked }) {

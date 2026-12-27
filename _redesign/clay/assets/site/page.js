@@ -47,8 +47,11 @@ export const page = {
       const { top, bottom } = r.getBoundingClientRect(),
         off = Math.max(top, innerHeight - bottom, 0) / innerHeight;
       if (off > 1.2) continue;
-      const seen = 1 - smooth(0.02, 0.12, off),
+      const seen = 1 - smooth(0.36, 0.46, off),
         { style } = r.firstElementChild;
+      // Keep the labels registered with the model as the shot changes.
+      const dy = top > 0 ? -top : Math.max(0, r.firstElementChild.offsetHeight - bottom);
+      style.translate = dy && off < 0.5 ? '0 ' + dy.toFixed(1) + 'px' : '';
       style.setProperty('--seen', seen.toFixed(2));
       style.pointerEvents = seen < 0.3 ? 'none' : '';
     }
@@ -103,29 +106,22 @@ export const page = {
   start(f, now) {
     film = f;
     shot = now;
-    const hand = { x: 0, y: 0, dx: 0, dy: 0, down: false, seen: false, ray: new T.Raycaster() };
+    const hand = { ray: new T.Raycaster() };
     hand.ray.layers.enableAll();
     film.hand = hand;
     const tell = (what, e) => {
       const x = (e.clientX / innerWidth) * 2 - 1,
         y = 1 - (e.clientY / innerHeight) * 2;
-      Object.assign(hand, { dx: x - hand.x, dy: y - hand.y, x, y, seen: true });
+      Object.assign(hand, { x, y });
       hand.ray.setFromCamera({ x, y }, film.cam);
       film[what](hand, e);
     };
     const words = (e) => e.target.closest?.('a, button, summary, .app, .copy p, h2, h3, li');
-    addEventListener('pointermove', (e) => tell('stroke', e), { passive: true });
-    addEventListener('pointerdown', (e) => {
+    addEventListener('click', (e) => {
       if (words(e) || e.button) return;
-      hand.down = true;
       tell('press', e);
+      film.redraw?.();
     });
-    for (const end of ['pointerup', 'pointercancel'])
-      addEventListener(end, (e) => {
-        if (!hand.down) return;
-        hand.down = false;
-        tell('release', e);
-      });
     // somebody on the keyboard has reached a link of another shot: go there, or it would be out of the picture
     document.addEventListener('focusin', ({ target }) => {
       const k = rows.indexOf(target.closest('[data-shot]')),
