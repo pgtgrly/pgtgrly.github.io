@@ -378,9 +378,6 @@ html:has(> .front),
 [data-do='flame'] {
   min-width: 7.4rem;
 }
-.front button:hover {
-  filter: brightness(1.08);
-}
 .front button:active {
   translate: 0 1px;
 }
@@ -611,7 +608,7 @@ html:has(> .front),
   }
   .bowl {
     left: 53%;
-    top: 45%;
+    top: 46%;
   }
   .egg {
     left: 27%;
@@ -923,4 +920,41 @@ html:has(> .front),
   min-height: 44px;
   box-sizing: border-box;
   align-content: center;
+}
+/* On a shallow counter keep the selector up by the bowl, beside the name on the slip. */
+@media (max-aspect-ratio: 95/100) and (max-width: 39.99rem) {
+  .js .soup .next {
+    bottom: 3.55rem;
+  }
+  .soup .one-by-one {
+    --app-w: 0;
+    position: relative;
+  }
+  .soup .one-by-one h3 {
+    padding-right: 6.1rem;
+    min-height: 46px;
+    align-content: center;
+    overflow-wrap: anywhere;
+  }
+  .front .soup .apps-nav {
+    margin: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .front .soup .apps-nav .dot {
+    display: none;
+  }
+  .front .soup .apps-nav button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (max-aspect-ratio: 95/100) and (max-height: 45rem) and (max-width: 25rem) {
+  .js .soup {
+    height: 1130px;
+  }
+  .js .soup .next {
+    bottom: 2.25rem;
+  }
 }

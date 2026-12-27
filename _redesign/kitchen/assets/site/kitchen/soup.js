@@ -5,7 +5,8 @@ import { NOISE, BAKE, QUAD_V, LINEN } from './stuff.js';
 import { OUT } from './props.js';
 import { Bits, KIND } from './bits.js';
 import { write, distance } from '../kit/strokes.js';
-import { before, after, tiles } from '../words.js';
+import { spelling } from '../words.js';
+import { draw } from '../marks.js';
 export const LEVEL = 3.05,
   ROUND = 8.45; // how high the soup stands, and how wide it is
 export const TABLE = BAKE(`uniform vec4 uBowlAt,uEgg,uPot,uCloth,uRag; uniform float uTurn;
@@ -24,16 +25,43 @@ const ITEM_V = `layout(location=0) in vec4 aA; layout(location=1) in vec4 aB; ou
 const ITEM = `in vec2 vQ; flat in vec4 vA,vB; layout(location=0) out vec4 oC; layout(location=1) out vec4 oZ; uniform sampler2D uType; ${NOISE}
 void main(){ vec2 q=rot(vA.w)*vQ; float z=0.,k=0.; vec3 c; if(vB.x<30.){ vec2 t=vec2(mod(vB.x,8.),floor(vB.x/8.)); vec2 g=q*.5+.5; float d=(texture(uType,(t+clamp(g,.01,.99))/vec2(8.,4.)).r-.5)*-1.; float w=.105; k=smoothstep(.012,-.012,d-w); float x=clamp(1.-d*0./w,0.,1.); float e=clamp((w-d)/w,0.,1.); z=vA.z*.19*sqrt(e*(2.-e)); c=vec3(.92,.77,.47)*(.90+.14*vn(q*5.+vB.x)); }
  else if(vB.x<31.5){ float a=atan(q.y,q.x),l=length(q),R=.60+.28*cos(a*3.)+.08*cos(a*13.+vB.z); k=smoothstep(R,R-.08,l); c=mix(vec3(.025,.12,.01),vec3(.10,.29,.03),vn(q*3.+vB.z)); z=.06; }
+ else if(vB.x>32.5) {
+  // Garden peas, toasted pine nuts and discs of red pepper.
+  bool nut=vB.x>33.5 && vB.x<34.5;
+  float r=length(q*vec2(1.,nut?1.85:1.));
+  k=smoothstep(.83,.72,r);
+  c=nut?vec3(.84,.53,.20):vB.x>34.5?vec3(.68,.042,.013):vec3(.16,.42,.014);
+  c*=.84+.25*vn(q*3.+vB.z);
+  if(vB.x>34.5) k*=smoothstep(.23,.38,r);
+  z=vA.z*.52*sqrt(max(0.,1.-r*r));
+ }
  else { float d=box(q,vec2(.62,.55),.16); k=smoothstep(.02,-.02,d); c=vec3(.86,.27,.018)*(.8+.3*vn(q*3.)); z=vA.z*.42*(1.-.25*dot(q,q)); }
  if(k<.004) discard; oC=vec4(sqrt(c),1.)*k; oZ=vec4(vB.y+z+4.,vB.w,0.,1.)*k; }`;
 const WAVE = `in vec2 vU; out vec4 o; uniform sampler2D uW; uniform float uDt; uniform vec4 uHit[6]; void main(){ ivec2 i=ivec2(gl_FragCoord.xy),m=textureSize(uW,0)-1; vec4 a=texelFetch(uW,i,0); float l=texelFetch(uW,max(i-ivec2(1,0),ivec2(0)),0).x+texelFetch(uW,min(i+ivec2(1,0),m),0).x+texelFetch(uW,max(i-ivec2(0,1),ivec2(0)),0).x+texelFetch(uW,min(i+ivec2(0,1),m),0).x-4.*a.x; float v=(a.y+l*.24)*.975,h=(a.x+v)*.994; for(int k=0;k<6;k++){ vec2 d=vU-uHit[k].xy; h+=uHit[k].w*exp(-dot(d,d)/(uHit[k].z*uHit[k].z)); } o=vec4(clamp(h,-1.,1.),clamp(v,-1.,1.),0.,1.); }`;
-const BROTH = `in vec2 vU,vP; layout(location=0) out vec4 oC; layout(location=1) out vec4 oG; layout(location=2) out vec4 oM; uniform sampler2D uI,uZ,uW; uniform vec2 uAt; uniform float uT; ${NOISE}
+const BROTH = `in vec2 vU,vP; layout(location=0) out vec4 oC; layout(location=1) out vec4 oG; layout(location=2) out vec4 oM; uniform sampler2D uI,uZ,uW,uTopping; uniform vec2 uTaste; uniform vec2 uAt; uniform float uT; ${NOISE}
 const float S=${(ROUND + 0.4).toFixed(2)};
 float wv(vec2 p){ return texture(uW,p/S*.5+.5).x*.55; } float top(vec2 p){ vec4 z=texture(uZ,p/S*.5+.5); return z.a>.02?z.r/z.a-4.:-4.; }
 void main(){ vec2 p=vP-uAt; float r=length(p); if(r>${ROUND}) discard; float cov=smoothstep(${ROUND},${ROUND}-.06,r); float e=.09; vec2 g=vec2(wv(p+vec2(e,0.))-wv(p-vec2(e,0.)),wv(p+vec2(0.,e))-wv(p-vec2(0.,e)))/(2.*e); g+=(vec2(vn(p*.7+uT*.11),vn(p*.7-uT*.10+5.))-.5)*.075; float surf=wv(p);
  // it climbs a little up anything that breaks it
  float a0=texture(uZ,p/S*.5+.5).a; vec2 ag=vec2(texture(uZ,(p+vec2(e,0.))/S*.5+.5).a-texture(uZ,(p-vec2(e,0.))/S*.5+.5).a,texture(uZ,(p+vec2(0.,e))/S*.5+.5).a-texture(uZ,(p-vec2(0.,e))/S*.5+.5).a); g+=ag*.75*(1.-a0); g+=normalize(p)*.8*smoothstep(${ROUND}-.35,${ROUND},r);
  vec2 q=p-g*.25; float cl=fb3(rot(uT*.02)*q*.42+2.),fi=fb3(q*1.6+uT*.03); vec3 broth=mix(vec3(.36,.030,.004),vec3(.58,.072,.008),smoothstep(.25,.75,cl*.7+fi*.3)); broth=mix(broth,vec3(.70,.155,.020),smoothstep(${ROUND}-1.3,${ROUND},r)*.55); 
+ if(uTaste.x>.5){
+  // Spinach, beetroot or squash. The spoon pulls a spiral through the cream.
+  vec3 veg=uTaste.x<1.5?vec3(.018,.115,.021):uTaste.x<2.5?vec3(.18,.004,.022):uTaste.x<3.5?vec3(.42,.103,.006):vec3(.21,.108,.047);
+  broth=veg*(.42+.95*cl+.4*fi+.32*smoothstep(6.6,8.3,r));
+  float spin=uTaste.y*(1.-smoothstep(.3,8.,r))*2.45;
+  float drift=.055*sin(uT*.74+r*.31);
+  vec2 flow=.28*vec2(fi-cl,cl-.5)+.038*vec2(vn(q*5.)-.5,vn(q*4.+3.)-.5);
+  vec2 uv=rot(spin+drift)*(q+flow)*.0585+.5;
+  vec2 px=vec2(.005,0.);
+  float milk=texture(uTopping,uv).a;
+  float rim=(texture(uTopping,uv+px).a+texture(uTopping,uv-px).a+texture(uTopping,uv+px.yx).a+texture(uTopping,uv-px.yx).a)*.25;
+  broth=mix(broth,vec3(.94,.86,.60)*(.88+.2*fi),milk*.58+rim*.42);
+  vec2 ring=rot(uT*.025+.07*sin(r*3.))*q;
+  float belt=smoothstep(.12,.02,abs(length(ring)-7.42+.086*sin(atan(ring.y,ring.x)*15.)));
+  broth=mix(broth,vec3(.94,.69,.24),belt*.8);
+  surf+=.028*milk;
+ }
  vec4 it=texture(uI,q/S*.5+.5); float z=top(q),dep=max(0.,surf-z); vec3 ic=it.a>.01?it.rgb/it.a:vec3(0.); ic*=ic; vec3 c=mix(broth,mix(broth,ic,exp(-dep*2.6)),it.a); float ro=.05,ss=.55,h=surf; 
  // rounds of oil, small and large, going slowly about
  vec2 om=rot(uT*.022+.3*sin(r*.5))*p; float oil=0.; vec2 on=vec2(0.); for(int k=0;k<2;k++){ float sc=k==0?1.05:2.7; vec4 v=cell(om*sc+float(k)*11.+.12*sin(uT*.2+float(k))); float R=(.08+.34*h1(v.zw+2.)*h1(v.zw+7.))*step(h1(v.zw+4.),k==0?.62:.5); if(v.x<R){ oil=max(oil,smoothstep(R,R-.05,v.x)); float x=v.x/R; on+=normalize(om*sc+float(k)*11.-v.zw+.001)*x*x*x*.20; } }
@@ -45,6 +73,7 @@ void main(){ vec2 p=vP-uAt; float r=length(p); if(r>${ROUND}) discard; float cov
 const EGG =
   OUT(`uniform vec4 uEggS; uniform vec3 uWob; float cap(vec2 p,vec2 a,vec2 b,float r){ return seg(p,a,b)-r; }
 Stuff build(vec2 p,out float k){ float burn=uEggS.x,hop=uEggS.y,heat=uEggS.z; k=0.; Stuff s=Stuff(vec3(0.),.1,0.,0.,0.); vec2 y=p-uWob.xy*.25; float r=length(y*(1.+.04*vec2(sin(uT*9.),cos(uT*9.))*uWob.z)); float R=3.05; if(r<R){ float x=r/R; k=smoothstep(R,R-.05,r); s=Stuff(mix(vec3(.98,.33,.012),vec3(.93,.20,.004),x*x),.055,0.,1.,.95+1.35*sqrt(1.-x*x*.985)); s.c=mix(s.c,vec3(1.,.50,.10),smoothstep(.86,1.,x)*.5); s.h+=.05*sin(r*3.-uT*11.)*uWob.z; }
+ if(uEggS.w>.5) return s;
  vec2 o=p-uWob.xy*.42-vec2(-.42,.42); float base=2.0+hop; float R2=1.72; float l=length(o*vec2(1.,1.03));
  { // the chive: from the olive's hole out to the star
   vec2 a=o-vec2(.86,-.98); vec2 w=rot(.78)*a; float L=2.15; float bend=.26*sin(w.x*1.6); float d=max(abs(w.y-bend)-.125,max(-w.x-.35,w.x-L*(1.-burn))); float d2=max(abs(w.y-bend)-.10,max(L*(1.-burn)-w.x,w.x-L)); if(d<.0){ k=1.; s=Stuff(mix(vec3(.055,.21,.018),vec3(.15,.36,.05),.5+.5*sin(w.y*40.)),.3,0.,.7,base+.75+.35*w.x*.4+.125*sqrt(max(0.,1.-pow((w.y-bend)/.125,2.)))); float hot=smoothstep(.22,.0,L*(1.-burn)-w.x)*step(.001,burn); s.c=mix(s.c,vec3(.02),hot); }
@@ -72,12 +101,41 @@ Stuff build(vec2 p,out float k){ vec2 q=rot(uAt.w)*p,m=vec2(abs(q.x),q.y); k=0.;
   float e=slab(q-vec2(0.,-2.40),vec2(2.10,1.32),.42); s.c=mix(s.c,pale,smoothstep(.02,-.02,e)); e+=.20; if(e<0.){ s=Stuff(vec3(.008,.011,.018),.045,0.,.0,2.78-.05*smoothstep(-.2,.0,e)); vec2 y=vec2(abs(q.x)-.86,q.y+2.40); y.y/=max(1.-uFz.z,.14); float lit=smoothstep(.05,-.05,slab(y,vec2(.21,.62),.12)); s.c=mix(s.c,vec3(.55,1.15,.66),lit); s.r=mix(s.r,.5,lit); } }
  s.h+=uAt.z; return s; }`);
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-// how much room each pasta letter of the word needs, and how much smaller they are when the word is a long one
-const ROOM = tiles.map(({ letter }) => ({ I: 1.1, M: 2.5, W: 2.6 })[letter] ?? 2),
-  across = (n) => ROOM.slice(0, n).reduce((a, b) => a + b + 0.5, -0.5),
-  FEW = Math.min(1, 11 / Math.max(1, across(ROOM.length)));
+
+// Pipe the cream once per serving. Its outline is carried by the liquid under the light,
+// so a drop or a spoonful also bends the garnish and makes the surface glisten.
+function garnish(texture, app) {
+  const dish = document.createElement('canvas');
+  dish.width = dish.height = app ? 320 : 1;
+  const c = dish.getContext('2d');
+  c.fillStyle = '#fff';
+  if (app) {
+    draw(c, app, 160, 160, 213);
+    for (let i = 0; i < 32; i++) {
+      const a = (TAU * i) / 32;
+      c.beginPath();
+      c.ellipse(
+        160 + 132 * Math.cos(a),
+        160 + 132 * Math.sin(a),
+        i % 4 === 0 ? 7 : 3.4,
+        i % 4 === 0 ? 3.8 : 2.8,
+        a + 1.27,
+        0,
+        TAU,
+      );
+      c.fill();
+    }
+  }
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dish);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+
 export class Soup {
-  constructor(n = 400) {
+  constructor(app, n = 400) {
     this.n = n;
     this.items = new Sheet('col', 'four').size(n, n);
     this.wave = [0, 1].map(() => new Sheet('four').size(128, 128).begin([0, 0, 0, 1]));
@@ -125,9 +183,54 @@ export class Soup {
     this.r = rng(21);
     this.bits = new Bits(170);
     this.fill = new Bits(40);
+    this.cream = new Map();
+    this.serve(app, false);
+  }
+  serve(app, returning = true) {
+    const { before, after } = spelling(app);
+    this.before = before;
+    this.after = after;
+    this.widths = [...after].map((letter) => ({ I: 1.1, M: 2.5, W: 2.6 })[letter] ?? 2);
+    this.shrink = Math.min(1, 11 / Math.max(1, this.across(after.length)));
+    this.flavour = after
+      ? 0
+      : app?.motion === 'attract'
+        ? 1
+        : app?.motion === 'orbit'
+          ? 2
+          : app?.motion === 'pour'
+            ? 3
+            : 4;
+    this.garnish = after ? null : app;
     this.reset();
+    // A fresh portion already has its word. Do not run several seconds of the
+    // fluid and particle simulation on the visitor's tap to get there.
+    if (returning && after) {
+      let start = -0.5 * this.across(this.word) * this.shrink;
+      for (const [i, b] of this.big.entries()) {
+        b.x = start + this.widths[i] * 0.5 * this.shrink;
+        b.y = b.a = 0;
+        start += (this.widths[i] + 0.5) * this.shrink;
+      }
+      for (const b of this.small) {
+        if (Math.abs(b.x) < start + 1 && Math.abs(b.y) < 2.25) b.y = (b.y < 0 ? -1 : 1) * (2.4 + this.r());
+      }
+    }
+  }
+  across(n) {
+    return this.widths.slice(0, n).reduce((a, b) => a + b + 0.5, -0.5);
+  }
+  stir() {
+    this.swirl = 1;
+    this.ripple(-2.6, 1.8, 0.73, 0.126);
+    for (const b of this.small) {
+      b.vx -= b.y * 0.95;
+      b.vy += b.x * 0.95;
+    }
   }
   reset() {
+    this.swirl = 0;
+    this.ring = 0;
     const r = this.r;
     this.t = 0;
     this.hits = [];
@@ -140,7 +243,7 @@ export class Soup {
     this.left = 1;
     this.blown = 0;
     this.flap = 0;
-    this.word = before.length;
+    this.word = this.before.length;
     this.bits.list = [];
     this.fill.list = [];
     for (let i = 0; i < 30; i++) {
@@ -157,27 +260,27 @@ export class Soup {
       );
     }
     this.fill.list.forEach((b) => (b.z = Math.max(2.45, b.z)));
-    this.big = tiles.map(({ letter, late }) => ({
+    this.big = [...this.after].map((letter, i) => ({
       c: A.indexOf(letter),
       x: (r() - 0.5) * 9,
       y: (r() - 0.5) * 9,
       a: (r() - 0.5) * 5,
-      z: late ? -3 : 0.12,
-      s: 2.55 * FEW,
+      z: i >= this.word ? -3 : 0.12,
+      s: 2.55 * this.shrink,
       vx: 0,
       vy: 0,
     }));
     this.small = Array.from({ length: 46 }, (_, i) => {
       const a = r() * TAU,
-        d = Math.sqrt(r()) * (ROUND - 1.1);
+        d = this.flavour ? 5.48 + 2.13 * r() : Math.sqrt(r()) * (ROUND - 1.1);
       return {
-        c: i < 34 ? Math.floor(r() * 26) : i < 41 ? 30 : 32,
+        c: i < 34 ? (this.flavour ? 33 + ((i + this.flavour) % 3) : Math.floor(r() * 26)) : i < 41 ? 30 : 32,
         x: Math.cos(a) * d,
         y: Math.sin(a) * d,
         a: r() * TAU,
         w: (r() - 0.5) * 0.1,
-        z: i < 34 ? -0.72 * r() ** 0.8 - 0.02 : i < 41 ? 0.02 : -0.35 * r() - 0.1,
-        s: i < 34 ? 1.18 : i < 41 ? 0.5 + r() * 0.3 : 0.42 + 0.2 * r(),
+        z: this.flavour ? -0.3 * r() : i < 34 ? -0.72 * r() ** 0.8 - 0.02 : i < 41 ? 0.02 : -0.35 * r() - 0.1,
+        s: i < 34 ? (this.flavour ? 0.25 + 0.38 * r() : 1.18) : i < 41 ? 0.5 + r() * 0.3 : 0.42 + 0.2 * r(),
         vx: 0,
         vy: 0,
         id: r() * 50,
@@ -201,7 +304,7 @@ export class Soup {
     this.hv = 26;
     this.wob[3] = 14;
     this.wob[4] = -9;
-    this.word = after.length;
+    this.word = this.after.length;
     const [px, py] = this.pot,
       r = Math.random;
     this.lid.v = [7, -26, 62, 5];
@@ -253,7 +356,8 @@ export class Soup {
   run(dt, stir) {
     this.t += dt;
 
-    this.left -= this.blown || this.lit ? 0 : dt / 26;
+    this.swirl *= Math.exp(-dt * 2.1);
+    this.left -= this.flavour || this.blown || this.lit ? 0 : dt / 26;
     if (this.left <= 0 && !this.lit && !this.blown) {
       this.left = 0;
       this.ring = 1.6;
@@ -275,7 +379,7 @@ export class Soup {
         this.blown = 0;
         this.fuse = 0;
         this.left = 1;
-        this.word = before.length;
+        this.word = this.before.length;
       }
     }
     if (this.hop > 0 || this.hv > 0) {
@@ -329,8 +433,8 @@ export class Soup {
     }
     // the letters: a slow stir carries everything, and the big ones know where they belong
     const n = this.word,
-      wide = ROOM.map((w) => w * FEW),
-      tot = Math.max(0, across(n)) * FEW;
+      wide = this.widths.map((w) => w * this.shrink),
+      tot = Math.max(0, this.across(n)) * this.shrink;
     let x0 = -tot / 2;
     const all = [...this.big, ...this.small],
       pull = smooth(1.0, 3.2, this.t);
@@ -338,7 +442,7 @@ export class Soup {
       const inside = i < n,
         tx = x0 + wide[i] / 2,
         sway = Math.sin(this.t * 0.6 + i) * 0.1;
-      if (inside) x0 += wide[i] + 0.5 * FEW;
+      if (inside) x0 += wide[i] + 0.5 * this.shrink;
       const k = inside ? pull * (stir?.on ? 0.2 : 1) : 0;
       b.vx += ((inside ? tx - b.x : 0) * 5 * k - b.vx * 3) * dt;
       b.vy += ((inside ? sway - b.y : 0) * 5 * k - b.vy * 3) * dt;
@@ -358,6 +462,10 @@ export class Soup {
       b.vx += ((-b.y / d) * s - b.vx * 1.6 + Math.sin(this.t * 0.3 + b.id) * 0.05) * dt * 2;
       b.vy += ((b.x / d) * s - b.vy * 1.6 + Math.cos(this.t * 0.27 + b.id) * 0.05) * dt * 2;
       b.a += b.w * dt; // leave room round the word
+      if (this.flavour && d < 5.4) {
+        b.vx += (b.x / d) * (5.4 - d) * dt * 6;
+        b.vy += (b.y / d) * (5.4 - d) * dt * 6;
+      }
       const nx = Math.max(0, Math.abs(b.x) - tot / 2) * Math.sign(b.x),
         e = Math.hypot(nx, b.y) + 0.01;
       if ((e < 2.3 && b.z > -0.5) || e < 1.9) {
@@ -471,10 +579,23 @@ export class Soup {
   draw(V, time) {
     const [x, y] = this.at,
       R = ROUND + 0.4;
+    if (!this.cream.has(this.garnish)) {
+      // Hold at most four servings on the graphics card, even if the menu grows.
+      if (this.cream.size >= 4) {
+        const oldest = this.cream.keys().next().value;
+        gl.deleteTexture(this.cream.get(oldest));
+        this.cream.delete(oldest);
+      }
+      const texture = gl.createTexture();
+      garnish(texture, this.garnish);
+      this.cream.set(this.garnish, texture);
+    }
     this.p.broth.use({
       uRect: [x - R, y - R, 2 * R, 2 * R],
       uView: V,
       uAt: [x, y],
+      uTopping: this.cream.get(this.garnish),
+      uTaste: [this.flavour, this.swirl],
       uI: this.items.t[0],
       uZ: this.items.t[1],
       uW: this.wave[0].t[0],
@@ -487,7 +608,7 @@ export class Soup {
       uView: V,
       uAt: [ex, ey, 0, 0],
       uT: time,
-      uEggS: [this.fuse, this.hop, this.lit ? 1 : 0, 0],
+      uEggS: [this.fuse, this.hop, this.lit ? 1 : 0, this.flavour],
       uWob: this.wob.slice(0, 3),
     });
     square();

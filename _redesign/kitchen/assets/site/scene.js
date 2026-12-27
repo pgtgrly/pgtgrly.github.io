@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A kitchen seen from right above, from breakfast to the washing up. The page scrolls as usual; the lens goes with it.
-import words, { after } from './words.js';
+import words from './words.js';
+import { apps } from './apps.js';
 import {
   open,
   gl,
@@ -103,7 +104,7 @@ let haze = 0,
   night = 0;
 const slips = $$('.slip'),
   pan = new Pan(soft && pin === null ? 320 : 512),
-  soup = new Soup(),
+  soup = new Soup(apps.app),
   pass = new Pass(words),
   board = new Board(),
   last = new Last();
@@ -653,7 +654,14 @@ function run(dt) {
     },
     dt,
   );
-  if (sound.on && so.on && soup.left > 0 && !soup.blown && Math.floor(time) !== Math.floor(time - dt))
+  if (
+    sound.on &&
+    so.on &&
+    !soup.flavour &&
+    soup.left > 0 &&
+    !soup.blown &&
+    Math.floor(time) !== Math.floor(time - dt)
+  )
     sound.tick();
   breathe(dt);
 }
@@ -803,8 +811,13 @@ const DO = {
     b.setAttribute('aria-pressed', on);
   },
   bomb: () => {
+    if (soup.flavour) {
+      soup.stir();
+      sound.plop();
+      return;
+    }
     if (still) {
-      soup.word === after.length ? (soup.reset(), few(soup, 60)) : caterer();
+      soup.word === soup.after.length ? (soup.reset(), few(soup, 60)) : caterer();
       return;
     }
     if (!soup.light()) tell('It has gone off. Give it a moment.');
@@ -864,6 +877,7 @@ addEventListener('click', (e) => {
     if (d(soup.at, 8.6)) {
       const x = a - soup.at[0],
         y = b - soup.at[1];
+      if (soup.flavour) soup.stir();
       Object.assign(stir, { on: true, x, y, vx: -y * 4, vy: x * 4, t: time });
     }
     if (d(soup.timer, 3.4)) {
@@ -926,7 +940,7 @@ soup.on = {
   ring: () => sound.ring(),
   bang: () => {
     sound.bang();
-    tell(after ? `${after}. And popcorn.` : 'Popcorn.');
+    tell(soup.after ? `${soup.after}. And popcorn.` : 'Popcorn.');
   },
   land: (b, s) => {
     if (s > 60) Math.random() < 0.5 ? sound.pop() : sound.drop();
@@ -977,7 +991,8 @@ const few = (o, n, ...more) => {
     for (let i = 0; i < n; i++) o.run(0.05, ...more);
   },
   caterer = () => {
-    if (soup.blown || soup.word === after.length) soup.reset();
+    if (soup.flavour) return few(soup, 20);
+    if (soup.blown || soup.word === soup.after.length) soup.reset();
     few(soup, 50);
     soup.light();
     few(soup, 150);
@@ -997,6 +1012,16 @@ const nudge = (n) => {
     draw();
   });
 };
+const menu = () => {
+  $('[data-do="bomb"]').textContent = soup.flavour ? 'Stir the soup' : 'Light the chive';
+};
+menu();
+apps.on(({ app }) => {
+  soup.serve(app);
+  menu();
+  if (live && soup.flavour) soup.stir();
+  if (!live) nudge(2);
+});
 measure();
 let begun = false;
 const again = () => {
@@ -1079,7 +1104,7 @@ if (pin !== null) {
       t - moved < 700 ||
       t - (tap.t || 0) < 900 ||
       (hob.on && (pan.jug || pan.fly || loose.list.some((b) => !b.down))) ||
-      (so.on && (soup.lit || soup.ring > 0 || (soup.blown && soup.blown < 5))) ||
+      (so.on && (soup.swirl > 0.05 || soup.lit || soup.ring > 0 || (soup.blown && soup.blown < 5))) ||
       (pa.on && (pass.slide || pass.wind > 0.05 || pass.out.some((o) => o > 0 && o < 1))) ||
       (bo.on && (board.plan.length || board.fall.length || board.knife.on)) ||
       (si.on && (last.way?.length || night))
