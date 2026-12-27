@@ -17,7 +17,7 @@ const { min, max, sin, floor, random, abs, round } = Math,
 const picture = (app, i) => {
   const c = Object.assign(document.createElement('canvas'), { width: N, height: N }),
     x = c.getContext('2d', { willReadFrequently: true });
-  draw(x, app, N / 2, N / 2, N * 0.8);
+  draw(x, app, N / 2, N / 2, N * 0.92);
   const a = x.getImageData(0, 0, N, N).data,
     on = (u, v) => u >= 0 && v >= 0 && u < N && v < N && a[(v * N + u) * 4 + 3] > 120,
     d = new Uint8Array(N * N),
@@ -34,6 +34,7 @@ const picture = (app, i) => {
       else q = back + 3 + ((u ^ v) & 1 && v % 4 < 2 ? 1 : 0) + (v > N * 0.7 ? 1 : 0);
       d[u * N + v] = q;
     }
+  c.width = c.height = 1;
   return d;
 };
 // one letter, cut into a square of painted iron
@@ -67,9 +68,12 @@ export class Arena {
   constructor(level, crew, { tell }) {
     this.g = level.signs.studio;
     const m = (this.map = level.map);
-    this.lt0 = m.lt.slice();
-    this.wave = 1;
+    this.wave = apps.at ? 0 : 1;
     this.room = [0, max(0, ((DROP - m.ly) / 4) | 0), min(m.lw, ((690 * TWO - m.lx) / 4) | 0), m.lh];
+    const [x0, y0, x1, y1] = this.room;
+    this.lt0 = new m.lt.constructor((x1 - x0) * (y1 - y0));
+    for (let y = y0; y < y1; y++)
+      this.lt0.set(m.lt.subarray(y * m.lw + x0, y * m.lw + x1), (y - y0) * (x1 - x0));
     this.crew = crew;
     this.tell = tell;
     this.S = level.signs.studio.S;
@@ -79,9 +83,9 @@ export class Arena {
     this.gone = 0;
     this.glow = 0;
     this.pics = list.map(picture);
-    this.at = 0;
+    this.at = apps.at;
     this.turn = 1;
-    this.from = 0;
+    this.curtain = new Uint8Array(N * N);
     this.way = 1;
     this.sets = list.map((a, i) => {
       if (i) return [];
@@ -120,24 +124,37 @@ export class Arena {
     );
     this.plank = s.cut({ wrap: false });
     for (let u = 0; u < 56; u++) this.plank.d.fill(0, u * 56 + 7, u * 56 + 56);
+    this.reset();
     this.show();
-    apps.on(({ app, d }) => {
-      this.from = this.at;
-      this.at = max(
-        0,
-        list.findIndex((a) => a.slug === app.slug),
-      );
+    apps.on(({ d }) => {
+      this.reversing = true;
+      this.at = apps.at;
       this.way = d;
       this.turn = 0;
       this.wave = 0;
       this.since = 0;
+      this.reset();
       this.tell('lift', this.boss);
-      return new Promise((ok) => setTimeout(ok, 240));
     });
+  }
+  reset() {
+    // The fuse and the late letters are one act. Close both when changing the poster.
+    this.fuse = this.gone = this.glow = 0;
+    this.boss.on = !this.at;
+    this.boss.gone = Boolean(this.at);
+    this.boss.drop = 0;
+    this.boss.t = 0;
+    if (this.boss.home) this.boss.z = -96 + this.boss.lift;
+    for (const l of this.sets[0] ?? []) {
+      l.on = !l.late;
+      l.leave = false;
+      l.y = l.v = 0;
+    }
   }
   /* everything here is placed by where it should be in the picture at this stop */
   /* low: a short tall window. The picture takes all the height there is, and everybody else stands beside it */
   hang(tall, W, VH, low) {
+    if (this.wave < 1) this.wave = 0;
     this.tall = tall;
     const side = tall && low;
     const g = this.g,
@@ -204,27 +221,54 @@ export class Arena {
   spot() {
     return this.fuse > 0 && !this.tall ? this.hide : this.since < 2.4 ? this.look : this.wait;
   }
-  // the picture slides down behind the frame like a lift, the next one follows it
+  // A lift, closing jaws, a ripple or a rising tide, in the lamps of this room.
   show() {
-    const e = this.turn,
+    const e = 1 - (1 - this.turn) ** 2,
       n = this.img.h,
-      k = floor(min(1, e) * N),
-      a = this.pics[this.from],
+      screen = this.img.d,
+      k = floor(e * N),
+      motion = apps.app?.motion,
+      a = this.curtain,
       b = this.pics[this.at];
     if (!b) return;
-    for (let u = 0; u < N; u++)
+    // On an interruption, keep what is really on the screen. Several taps
+    // before a frame cost one copy of the panel, made here rather than on tap.
+    if (this.reversing) {
+      for (let u = 0; u < N; u++) {
+        const src = (u + EDGE) * n + EDGE;
+        for (let v = 0; v < N; v++) a[u * N + v] = screen[src + v];
+      }
+      this.reversing = false;
+    }
+    const radius = N * 0.72 * e,
+      inner = max(0, radius - 1.45) ** 2,
+      outer = (radius + 1.45) ** 2;
+    for (let u = 0; u < N; u++) {
+      const x = u - N * 0.5,
+        side = abs(x) - (1 - e) * N * 0.5,
+        top = motion === 'pour' ? e * (N + 6) - 3 - sin(0.16 * u + e * 6) * 3 : 0,
+        col = u * N,
+        dest = (u + EDGE) * n + EDGE;
       for (let v = 0; v < N; v++) {
+        const at = col + v;
         let q;
-        if (e >= 1) q = b[u * N + v];
-        else if (this.way > 0) {
+        if (e >= 1) q = b[at];
+        else if (motion === 'attract') q = abs(side) < 1.45 ? LT.amber : (side > 0 ? b : a)[at];
+        else if (motion === 'orbit') {
+          const d = x * x + (v - N * 0.5) ** 2;
+          q = d < inner ? b[at] : d < outer ? LT.amber : a[at];
+        } else if (motion === 'pour') {
+          q = abs(v - top) < 1.4 ? LT.amber : (v < top ? b : a)[at];
+        } else if (this.way > 0) {
           const y = v - k;
-          q = abs(y) < 2 ? LT.amber : y >= 0 ? a[u * N + y] : b[u * N + N + y];
+          q = abs(y) < 2 ? LT.amber : y >= 0 ? a[col + y] : b[col + N + y];
         } else {
           const y = v + k;
-          q = abs(y - N) < 2 ? LT.amber : y < N ? a[u * N + y] : b[u * N + y - N];
+          q = abs(y - N) < 2 ? LT.amber : y < N ? a[col + y] : b[col + y - N];
         }
-        this.img.d[(u + EDGE) * n + v + EDGE] = q;
+        screen[dest + v] = q;
       }
+    }
   }
   boards() {
     const L = this.at === 0 && this.turn > 0.5 ? this.sets[0] || [] : [];
@@ -241,22 +285,43 @@ export class Arena {
   /* the lamps of the whole room follow the app: the new colour runs out from the picture */
   tide(dt) {
     if (this.wave >= 1) return;
-    this.wave = min(1, this.wave + dt / 1.3);
     const m = this.map,
-      r = this.wave * 420,
       to = LAMPS[this.at % LAMPS.length],
       [x0, y0, x1, y1] = this.room,
       px = (this.panel.x1 - m.lx) / 4,
-      py = (this.panel.y1 - m.ly) / 4;
-    for (let y = y0; y < y1; y++)
-      for (let x = x0; x < x1; x++)
-        if ((x - px) ** 2 + (y - py) ** 2 < r * r) {
-          const i = y * m.lw + x;
-          m.lt[i] = to ?? this.lt0[i];
-        }
+      py = (this.panel.y1 - m.ly) / 4,
+      reach = Math.hypot(max(x1 - px, px - x0), max(y1 - py, py - y0)) + 1,
+      was = this.wave * reach;
+    this.wave = min(1, this.wave + dt / 0.74);
+    const r = this.wave * reach;
+    // Paint the two ends of each row in turn. The centre and the corners
+    // outside the moving ring stay untouched, even in the largest room.
+    const light = (y, lo, hi) => {
+      lo = max(x0, lo);
+      hi = min(x1, hi);
+      if (hi <= lo) return;
+      if (to != null) m.lt.fill(to, y * m.lw + lo, y * m.lw + hi);
+      else {
+        const off = (y - y0) * (x1 - x0) - x0;
+        for (let x = lo; x < hi; x++) m.lt[y * m.lw + x] = this.lt0[off + x];
+      }
+    };
+    for (let y = max(y0, Math.ceil(py - r)); y < min(y1, py + r + 1); y++) {
+      const d = (y - py) ** 2;
+      if (d > r * r) continue;
+      const wide = Math.sqrt(r * r - d),
+        lo = Math.ceil(px - wide),
+        hi = floor(px + wide) + 1;
+      if (!was || d > was * was) light(y, lo, hi);
+      else {
+        const mid = Math.sqrt(was * was - d);
+        light(y, lo, Math.ceil(px - mid));
+        light(y, floor(px + mid) + 1, hi);
+      }
+    }
   }
   light() {
-    if (this.fuse > 0 || this.gone > 0) return false;
+    if (this.at || this.fuse > 0 || this.gone > 0) return false;
     this.fuse = 2.1;
     this.tell('fuse', this.boss);
     return true;
@@ -265,7 +330,7 @@ export class Arena {
     this.t += dt;
     this.since = (this.since ?? 9) + dt;
     if (this.turn < 1) {
-      this.turn = min(1, this.turn + dt * 1.5);
+      this.turn = min(1, this.turn + dt * 2.9);
       this.show();
       if (this.turn === 1) this.tell('shut', this.boss);
     }

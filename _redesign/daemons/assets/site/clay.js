@@ -355,34 +355,32 @@ export function clean(M, T, Z, { w, h, ox, oy, line = 0.3, k = 1, trim = true })
         continue;
       }
       let t = T[i];
-      const a = (X, Y) => (X < 0 || Y < 0 || X >= w || Y >= h ? null : M[Y * w + X]),
-        out =
-          (!a(x + 1, y) ? 1 : 0) +
-          (!a(x, y + 1) ? 1 : 0) +
-          (!a(x - 1, y) ? 0.55 : 0) +
-          (!a(x, y - 1) ? 0.3 : 0);
+      const left = x && M[i - 1],
+        right = x + 1 < w && M[i + 1],
+        up = y && M[i - w],
+        down = y + 1 < h && M[i + w],
+        out = (right ? 0 : 1) + (down ? 0 : 1) + (left ? 0 : 0.55) + (up ? 0 : 0.3);
       t -= out * line * 0.5;
-      for (const [X, Y] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ]) {
-        const j = (y + Y) * w + x + X;
-        if (a(x + X, y + Y) && Z[j] - Z[i] > 5) {
-          t -= line * 0.55;
-          break;
-        }
-      }
+      if (
+        (right && Z[i + 1] - Z[i] > 5) ||
+        (left && Z[i - 1] - Z[i] > 5) ||
+        (down && Z[i + w] - Z[i] > 5) ||
+        (up && Z[i - w] - Z[i] > 5)
+      )
+        t -= line * 0.55;
       const v = t * k * 15 + (m.lo || 0),
         q = max(m.min ?? 1, min(m.max ?? 15, round(v)));
       d[x * h + y] = R[m.ramp] + q;
     }
   if (!trim || x1 < x0) return { w, h, ox, oy, d };
+  if (x0 === 0 && y0 === 0 && x1 === w - 1 && y1 === h - 1) return { w, h, ox, oy, d };
   const W = x1 - x0 + 1,
     H = y1 - y0 + 1,
     o = new Uint8Array(W * H);
-  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) o[x * H + y] = d[(x + x0) * h + y + y0];
+  for (let x = 0; x < W; x++) {
+    const start = (x + x0) * h + y0;
+    o.set(d.subarray(start, start + H), x * H);
+  }
   return { w: W, h: H, ox: ox - x0, oy: oy - y0, d: o };
 }
 // all eight sides; the far ones of an even-sided figure are the near ones in the mirror

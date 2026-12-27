@@ -106,6 +106,19 @@ const cast = new Cast((j) => {
     });
 });
 cast.slim = !!dark;
+function develop() {
+  if (!press) return;
+  press.step();
+  if (!press.dead) return;
+  // If the page lost the graphics context, include the uncollected batch when switching to clay.
+  const jobs = press.busy?.set.map(({ J }) => J.job) || [];
+  for (const { job } of press.jobs) jobs.push(job);
+  press.release();
+  press = null;
+  cast.slim = true;
+  dark = { jobs, busy: false, ask: shop() };
+  byHand();
+}
 /* ---- what there is ---- */
 let vw,
   vh,
@@ -697,31 +710,58 @@ async function album() {
   root.classList.add('calm');
   size();
   wants();
-  const beat = setInterval(() => press?.step(), 16);
+  const beat = setInterval(develop, 16);
   L = unpack(await forge({ what: 'level' }));
   await loaded;
   crew = new Crew(L, cast, () => {});
+  let pending = false,
+    studio = false;
   arena = new Arena(L, crew, {
-    tell: (what) => what === 'lift' && setTimeout(() => print(4, paper.box.studio, VH)),
+    tell: (what) => {
+      if (what !== 'lift') return;
+      if (!pending && studio) requestAnimationFrame(() => void refresh());
+      pending = true;
+    },
   });
   lay();
   chart = new Chart(L.map);
   s = 0;
   meet();
-  const print = async (u, box, rows) => {
+  const print = async (u, box) => {
     await window.photograph(u, 20);
-    const c =
-      box.querySelector('.shot') ||
-      box.insertBefore(
-        Object.assign(D.createElement('canvas'), { className: 'shot', width: W, height: rows }),
-        box.firstChild,
-      );
+    const rows = u === 5 ? (VH * 0.6) | 0 : VH,
+      c =
+        box.querySelector('.shot') ||
+        box.insertBefore(
+          Object.assign(D.createElement('canvas'), { className: 'shot', width: W, height: rows }),
+          box.firstChild,
+        );
+    if (c.width !== W || c.height !== rows) {
+      c.width = W;
+      c.height = rows;
+    }
     c.setAttribute('aria-hidden', true);
     c.getContext('2d').drawImage(can, 0, 0);
   };
-  await print(0, paper.top, VH);
-  for (let i = 0; i < ORDER.length; i++) await print(i + 1, paper.box[ORDER[i]], VH);
-  await print(5, paper.end, (VH * 0.6) | 0);
+  // Keep the album press serial. A quick trip through the dots requires one new print.
+  let printing = false;
+  async function refresh() {
+    if (printing) return;
+    printing = true;
+    try {
+      while (pending) {
+        pending = false;
+        await print(4, paper.box.studio);
+      }
+    } finally {
+      printing = false;
+    }
+  }
+  await print(0, paper.top);
+  for (let i = 0; i < ORDER.length; i++) await print(i + 1, paper.box[ORDER[i]]);
+  await print(5, paper.end);
+  studio = true;
+  if (pending) await refresh();
   clearInterval(beat);
   D.title += pin != null ? ' ready' : '';
 }
@@ -751,7 +791,7 @@ function rest() {
 const photo = { u: pin ?? 0 };
 function frame(now) {
   requestAnimationFrame(frame);
-  press?.step();
+  develop();
   if (pin != null) return;
   const dt = min(0.05, (now - last) / 1000 || 0.016);
   last = now;
@@ -872,6 +912,6 @@ addEventListener('resize', () => {
   const at = s,
     y = scrollY > vh;
   size();
-  if (path && y) scrollTo({ top: back(at), behavior: 'instant' });
+  if (!calm && path && y) scrollTo({ top: back(at), behavior: 'instant' });
 });
 (calm ? album : begin)();
