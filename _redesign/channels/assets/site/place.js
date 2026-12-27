@@ -12,24 +12,24 @@ function remote(W, H, p, phone, keys) {
     s = (D - deep) / D,
     x = (v) => eye[0] + ((v - cx) / K - eye[0]) * s,
     y = (v) => eye[1] + (-(v - cy) / K - eye[1]) * s,
-    pad = 13,
-    gap = 7,
-    wide = phone ? Math.min(W - 40, 330) : 176,
-    kw = (wide - pad * 2 - gap * 2) / 3,
-    room = H - cy - 0.27 * K - 16 - pad * 2 - 6 - gap * 6, // from under the picture to the bottom of a phone
-    kh = phone ? clamp((H - cy - 0.4 * K - 130) / 6, clamp(room / 6, 30, 40), 50) : 37,
-    high = pad * 2 + 6 + kh * 6 + gap * 6,
-    foot = phone ? H - 16 : cy - (eye[1] + (-0.386 - eye[1]) / s) * K,
+    pad = phone ? 9 : 12,
+    gap = phone ? 6 : 7,
+    wide = phone ? Math.min(W - 20, 430) : 211,
+    kh = phone ? 47 : clamp((H - 124) / 6, 36, 46),
+    high = pad * 2 + (phone ? 2 : 6) * kh + (phone ? 1 : 5) * gap,
+    foot = phone ? H - 9 : cy - (eye[1] + (-0.386 - eye[1]) / s) * K,
     left = phone ? (W - wide) / 2 : Math.max(18, cx - SET * K - wide - Math.min(56, W * 0.03)),
     top = Math.min(foot, H - 10) - high;
   p.rem = [x(left + wide / 2), y(top + high / 2), (wide / 2 / K) * s, (high / 2 / K) * s];
   for (let i = 0; i < keys; i++) {
-    const digit = i < 9,
-      col = digit ? i % 3 : (i - 9) % 2,
-      row = digit ? (i / 3) | 0 : 3 + (((i - 9) / 2) | 0),
-      w = digit ? kw : (wide - pad * 2 - gap) / 2,
+    if (phone && i >= 8) break;
+    const digit = i < 6,
+      cols = phone ? 4 : digit ? 3 : i === 12 ? 1 : 2,
+      col = (phone || digit ? i : i - 6) % cols,
+      row = phone || digit ? Math.floor(i / cols) : 2 + Math.floor((i - 6) / 2),
+      w = (wide - 2 * pad - (cols - 1) * gap) / cols,
       a = left + pad + col * (w + gap),
-      b = top + pad + 6 + row * (kh + gap) + (digit ? 0 : gap);
+      b = top + pad + row * (kh + gap);
     p.at.push([a, b, w, kh]);
     p.keys.set([x(a + w / 2), y(b + kh / 2), (w / 2 / K) * s, (kh / 2 / K) * s], i * 4);
   }
@@ -44,7 +44,7 @@ export function place(W, H, { band, phone, near, keys }) {
     p.K = Math.min((W * 0.93) / SCREEN[0], (H * (H < 700 ? 0.33 : 0.345)) / SCREEN[1]);
     Object.assign(p, { cx: W / 2, cy: Math.max(58 + 0.44 * p.K, H * 0.335), eye: [0, 0.16], D: 1.7 });
   } else {
-    const side = 176 + 18 + Math.min(56, W * 0.03);
+    const side = 211 + 18 + Math.min(56, W * 0.03);
     p.K = near
       ? Math.min((H * 0.65) / SCREEN[1], (W - side - 24) / (SET * 2))
       : Math.min((H * 0.53) / SCREEN[1], (W * 0.58) / 0.77);

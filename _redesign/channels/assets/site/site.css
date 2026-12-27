@@ -66,7 +66,7 @@
 }
 /* on the glass */
 .js.lit .front main {
-  height: calc(90svh * 10.6 + 10svh); /* the lengths in dial.js, and 0.9 of a channel to switch off */
+  height: var(--length);
 }
 .js .air {
   position: fixed;
@@ -402,9 +402,6 @@ html:not(.js) .meet {
     padding: 0.7rem 1.1rem;
     gap: 1.1rem;
   }
-  .js.lit .front main {
-    height: calc(82svh * 10.6 + 18svh);
-  }
   .js .air {
     font-size: calc(var(--sw) * 0.042);
     line-height: 1.26;
@@ -435,12 +432,12 @@ html:not(.js) .meet {
     font-size: 1.3em;
   }
   /* on a phone the studio is in the listings, and those lie on top of the remote */
-  .js .toon {
+  .js :is(.toon, .air.text, .air.card) {
     left: 0.8rem;
     right: 0.8rem;
     width: auto;
     top: auto;
-    bottom: 0.7rem;
+    bottom: 140px;
     height: auto;
     padding: 0.8rem 1rem 0.9rem;
     border-radius: 3px;
@@ -484,11 +481,6 @@ html:not(.js) .meet {
     background: none;
     color: #1d1a22;
   }
-  [data-on='puppets'] .remote.remote > * {
-    opacity: 0;
-    visibility: hidden;
-  }
-  /* the remote is out of reach, so its best button is printed on the page */
   .js .toon .out {
     display: flex;
     align-items: center;
@@ -725,8 +717,137 @@ html:not(.js) .inner .mast {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 38px;
+    --exits-top: 55px;
     --exits-side: 1.1rem;
   }
 }
 /* end */
+.front .top a,
+.js .air p a,
+.js .toon .light {
+  min-height: 44px;
+  align-content: center;
+}
+.js .air p a {
+  display: inline-block;
+}
+.remote > a {
+  grid-template-rows: 1fr 1fr;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 3px;
+}
+.remote > a b {
+  color: #ffce75;
+  font-size: 1rem;
+}
+.remote > a[aria-current] b {
+  color: inherit;
+}
+@media (max-width: 43.7rem), (max-aspect-ratio: 41/50) {
+  :root {
+    --exits-top: 52px;
+    --exits-side: 1rem;
+  }
+  .front .top {
+    padding-block: 0.3rem;
+    gap: 1rem;
+  }
+  .remote > :nth-child(n + 9):not([data-sound]) {
+    display: none;
+  }
+  .remote [data-sound] {
+    left: 1rem;
+    top: 52px;
+    height: 44px;
+    padding: 0 0.8rem;
+  }
+  .air.on:is(.text, .card)::after {
+    content: none;
+  }
+  .js .air.text {
+    font: 500 1rem/1.2 var(--body);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.28rem 0.6rem;
+    align-items: center;
+  }
+  .js .air.text h2 {
+    grid-area: 1/1;
+    height: auto;
+    opacity: 1;
+    font: 700 1.25rem/1.2 var(--head);
+    color: #8d310e;
+  }
+  .js .air.text .line {
+    grid-area: 1/2;
+    justify-content: flex-end;
+    gap: 0.7rem;
+  }
+  .js .air.text .line :is(b, span) {
+    font: 700 1rem/1.2 var(--body);
+    color: #494238;
+    background: none;
+  }
+  .js .air.text ul {
+    grid-column: 1/-1;
+  }
+  .js .air.text li {
+    margin: 0;
+    border-top: 1px solid #a79371;
+  }
+  .js .air.text li a {
+    display: block;
+    min-height: 46px;
+    align-content: center;
+    font-size: 1rem;
+    padding: 0.27rem 0;
+    background: none;
+    color: #633011;
+    text-shadow: none;
+    text-decoration: none;
+  }
+  .js .text li a strong {
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+  .js .text li a span {
+    color: #38332e;
+    background: none;
+    display: block;
+    white-space: normal;
+  }
+  .js .writing li a span {
+    display: inline;
+  }
+  .js .air.text li a:focus-visible,
+  .js .air.text li a:hover {
+    color: #0d4945;
+  }
+  .js .air.card .ends {
+    gap: 0.05rem 1rem;
+  }
+  .js .air.card p a,
+  .js .air.card p span {
+    color: #702e0a;
+    background: none;
+    text-shadow: none;
+  }
+  .js .air.card .aside {
+    display: none;
+  }
+  .js .air.toon .out {
+    margin: 0;
+  }
+}
+@media (max-height: 44rem) and (max-width: 43.7rem) {
+  .js .air.text {
+    padding: 0.5rem 0.9rem;
+  }
+  .js .air.text li a {
+    padding: 0.15rem 0;
+  }
+  .js .air.writing li a span {
+    display: none;
+  }
+}

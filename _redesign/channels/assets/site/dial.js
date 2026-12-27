@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Channels. Every one has its own stretch of the page, so the wheel, a finger, the keys and the remote all change them the same way.
+// The page and the remote share one tuning dial.
 import { clamp } from './kit/shape.js';
 import { screen } from './place.js';
 
@@ -33,15 +33,13 @@ export class Dial {
   read() {
     const { w } = this;
     if (w.band) return;
-    const last = this.starts.at(-1),
-      y = scrollY / this.step,
-      end = (document.documentElement.scrollHeight - w.H) / this.step,
+    const y = scrollY / this.step,
       n = Math.max(
         0,
         this.starts.findLastIndex((s) => y + 0.5 >= s),
       );
     if (n !== this.at) this.tune(n);
-    w.on = y <= last + (end - last) * 0.62; // the very end of the page switches the set off
+    w.on = true;
   }
   tune(n) {
     const { w } = this,
@@ -72,6 +70,7 @@ export class Dial {
     dataset.on = w.now?.kind ?? '';
     this.keys.forEach((key, i) => {
       const [x, y, wide, high] = place.at[i] ?? [];
+      if (!wide) key.removeAttribute('style');
       if (wide)
         Object.assign(key.style, { left: `${x}px`, top: `${y}px`, width: `${wide}px`, height: `${high}px` });
     });
@@ -82,7 +81,7 @@ export class Dial {
       page = this.pages[this.at];
     if (!page) return;
     document.documentElement.classList.toggle('walking', !w.calm && w.evening.moving);
-    if (w.phone && w.now.kind === 'puppets') {
+    if (w.phone && page.matches('.toon, .text, .card')) {
       page.classList.remove('dim'); // there the words are on paper, and paper lies still
       page.style.transform = '';
       return;

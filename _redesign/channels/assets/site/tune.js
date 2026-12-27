@@ -5,9 +5,8 @@ import { hz } from './sound/theory.js';
 
 const NAME = 0,
   PUPPETS = 2,
-  SEA = 3,
-  SNOW = 6;
-const LOUNGE = [NAME, 1, 4, 5, 7];
+  SEA = 3;
+const LOUNGE = [NAME, 1, 4, 5];
 
 // thirty-two bars: a theme, the same again higher up, a middle, and a way home
 const TUNE = `4 - - 5 4 - 2 - 0 - - - . . 2 4 | 5 - - 4 5 - 7 - 4 - 2 - . . . . |
@@ -31,13 +30,11 @@ export const plan = {
   room: { size: 0.9, wet: 0.14, dull: 0.7 },
   bright: 4,
   places: {
-    snow: { what: { kind: 'white', type: 'bandpass', hz: 2600, q: 0.3, sway: [0.3, 500] }, gain: 0.05 },
     street: { what: 'rain', gain: 0.018 },
     sea: { what: 'underwater', gain: 0.12 },
   },
   moved(places, stop, when) {
-    places.snow.level(stop === SNOW ? 1 : 0, when, 0.15);
-    places.street.level(stop === SNOW ? 0.4 : 1, when, 1);
+    places.street.level(1, when, 1);
     places.sea.level(stop === SEA ? 1 : 0, when, 0.6);
   },
   music: song({
@@ -85,12 +82,12 @@ export const plan = {
       },
       {
         bass: 'x - - . . . 4 - x - - . . . 4 -',
-        in: [NAME, 1, PUPPETS, 4, 5, 7],
+        in: [NAME, 1, PUPPETS, 4, 5],
         play: (band, when, n) => band.bass(when, { hz: n.hz, len: 0.42, gain: 0.32 }),
       },
       {
         hits: '. . o . x . o . . . o . x . o o',
-        in: [NAME, 1, 4, 5, 7],
+        in: LOUNGE,
         play: (band, when, n) => band.brush(when, { gain: 0.09 * n.loud, len: 0.16, hz: 3400 }),
       },
       {

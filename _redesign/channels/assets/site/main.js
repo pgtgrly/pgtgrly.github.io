@@ -58,6 +58,14 @@ function fit() {
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
   Object.assign(w, { W, H, phone, dpr: canvas.width / W });
+  if (!band) {
+    // On a phone the listings sit on paper. Run the sea film behind the Talks page.
+    w.tonight[3].kind = phone ? 'whale' : 'text';
+    document.documentElement.style.setProperty(
+      '--length',
+      Math.round(w.dial.starts.at(-1) * w.dial.step + H) + 'px',
+    );
+  }
   const seat = (near) => place(W, H, { band, phone, near, keys: w.dial.keys.length });
   w.places = band || phone ? [seat(false)] : [seat(false), seat(true)];
   w.room.fit(w.places);
