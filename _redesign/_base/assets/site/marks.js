@@ -70,3 +70,40 @@ export const dots = (app, count = 400) =>
     }
     return out;
   });
+// Cut a filled mark into horizontal trapezoids. Use extra levels for
+// boundaries between pigments. Coordinates match loops(), with y going up.
+export function strips(app, step, levels, emit) {
+  const cuts = [...levels],
+    edges = [];
+  for (const path of loops(app, step)) {
+    for (let i = 0; i < path.length; i++) {
+      const [x, y] = path[i],
+        [u, v] = path[(i + 1) % path.length];
+      if (Math.abs(v - y) < 1e-7) continue;
+      cuts.push(y, v);
+      edges.push({ lo: Math.min(y, v), hi: Math.max(y, v), at: (t) => x + ((u - x) * (t - y)) / (v - y) });
+    }
+  }
+  cuts.sort((a, b) => a - b);
+  for (let i = 1; i < cuts.length; i++) {
+    const bottom = cuts[i - 1],
+      top = cuts[i],
+      y = (bottom + top) * 0.5;
+    if (top - bottom < 0.000001) continue;
+    const row = edges.filter((e) => e.lo < y && e.hi > y).sort((a, b) => a.at(y) - b.at(y));
+    for (let j = 1; j < row.length; j += 2) {
+      const a = row[j - 1],
+        b = row[j];
+      emit(
+        [
+          [a.at(bottom), bottom],
+          [b.at(bottom), bottom],
+          [b.at(top), top],
+          [a.at(top), top],
+        ],
+        (a.at(y) + b.at(y)) * 0.5,
+        y,
+      );
+    }
+  }
+}
