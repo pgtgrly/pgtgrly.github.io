@@ -19,9 +19,9 @@ const WALKED = [
 
 export function stock(look) {
   return {
-    edge: sheet(look, (k) => plain(k, 5.4, 4.6), PLAIN, { first: 50, full: 130 }),
-    night: sheet(look, (k) => stars(k, LONG, WIDE), STARS, { first: 60, full: 130 }),
-    ground: sheet(look, (k) => sand(k, LONG, WIDE, WALKED), SAND, { first: 60, full: 130 }),
+    edge: sheet(look, (k) => plain(k, 5.4, 4.6), PLAIN, { first: 50, full: 130, shared: true }),
+    night: sheet(look, (k) => stars(k, LONG, WIDE), STARS, { first: 60, full: 130, shared: true }),
+    ground: sheet(look, (k) => sand(k, LONG, WIDE, WALKED), SAND, { first: 60, full: 130, shared: true }),
   };
 }
 /* a floor and a ceiling, from x0 to x1 and from the wall at z = 0 out to z = wide */

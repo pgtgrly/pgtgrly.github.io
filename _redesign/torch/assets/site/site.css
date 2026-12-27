@@ -103,7 +103,7 @@ body.front {
   min-height: 44px;
   cursor: pointer;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
   background: rgb(120 58 20 / 0.62);
   color: #ffe2b0;
 }
