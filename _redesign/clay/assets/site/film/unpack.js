@@ -58,6 +58,7 @@ export function refine(root, { nodes, shapes }) {
 }
 // a set that has been and gone gives its room back
 export function scrap(root) {
+  root.userData.discarded = true;
   root.traverse((o) => {
     if (!o.isMesh) return;
     o.geometry.dispose();

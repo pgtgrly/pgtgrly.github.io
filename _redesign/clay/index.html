@@ -28,7 +28,7 @@ layout: null
   </div><div class="act"><button type="button" data-do="work">Pump the lamp</button><p class="aside look">{{ cast_line }}</p></div></div></div>
   {% if game %}<div class="row apps-shot" data-shot="apps"><div class="hold"><div class="copy">
     {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>{% if game_line %}<p>{{ game_line }}</p>{% endif %}<p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-    <button type="button" data-featured data-do="fuse" data-again="Light it again">Light the fuse</button>
+    <button type="button" data-do="fuse" data-again="Light it again">Light the fuse</button>
   </div></div></div>{% endif %}</section>
   <section class="row talks" data-shot="talks" aria-labelledby="h-talks"><div class="hold"><div class="copy"><h2 id="h-talks">Talks</h2><p>{{ t.talking }}</p>
     <ul>{% for k in t.talks limit: 3 %}<li data-place="{{ k.place | escape }}" data-year="{{ k.year }}"><a href="{{ k.url }}">{{ k.short | default: k.title }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>

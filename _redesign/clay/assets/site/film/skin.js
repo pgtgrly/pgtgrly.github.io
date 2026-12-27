@@ -121,22 +121,19 @@ void main() {
   o = vec4(clamp(slope * .7 + .5, 0., 1.), clamp(.62 + ridge * .5 - .25 * s.b - pit * .4, 0., 1.), clamp(s.b, 0., 1.));
 }`;
 
-// tell(ms) is asked how big the tile should be and how long the ridges may grow, once it is known how fast the first few steps went
-export function skin(gl, tell = () => [2048, 15], seed = 4) {
+// Choose a size before issuing any passes so the CPU never has to wait
+// for a readback from a half-finished tile.
+export function skin(gl, [size, steps] = [1536, 15], seed = 4) {
   const old = gl.getRenderTarget(),
-    began = performance.now(),
     r = rng(seed);
   let a = target(PRINT * 2, PRINT * 2),
     b = target(PRINT * 2, PRINT * 2);
   const grow = pass(GROW, { was: { value: null }, first: { value: 1 } });
-  let size = 0,
-    steps = 5;
   for (let i = 0; i < steps; i++) {
     grow.u.first.value = i ? 0 : 1;
     grow.u.was.value = b.texture;
     grow.run(gl, a);
     [a, b] = [b, a];
-    if (i === 3) [size, steps] = tell(pace(gl, began));
   }
   // the presses, each drawn again on the other side where it crosses the edge
   const place = [],
@@ -193,25 +190,25 @@ export function skin(gl, tell = () => [2048, 15], seed = 4) {
     depthBuffer: false,
     anisotropy: 4,
   });
-  pass(RISE, { pressed: { value: pressed.texture } }).run(gl, rise);
-  pass(FINISH, {
+  const height = pass(RISE, { pressed: { value: pressed.texture } });
+  height.run(gl, rise);
+  const slopes = pass(FINISH, {
     pressed: { value: pressed.texture },
     rise: { value: rise.texture },
     px: { value: new T.Vector2(1 / size, 1 / size) },
     world: { value: SPAN },
-  }).run(gl, out);
+  });
+  slopes.run(gl, out);
+  for (const pass of [grow, height, slopes]) pass.m.dispose();
+  stamps.material.dispose();
+  // The other passes still own the shared quad.
+  g.setIndex(null);
+  g.deleteAttribute('position');
+  g.dispose();
   gl.setRenderTarget(old);
   pressed.dispose();
   rise.dispose();
   a.dispose();
   b.dispose();
   return out.texture;
-}
-
-// how long the graphics card took over everything since `from`, in thousandths of a second. Asking for a pixel makes it finish
-function pace(gl, from) {
-  const x = gl.getContext();
-  gl.setRenderTarget(null);
-  x.readPixels(0, 0, 1, 1, x.RGBA, x.UNSIGNED_BYTE, new Uint8Array(4));
-  return performance.now() - from;
 }

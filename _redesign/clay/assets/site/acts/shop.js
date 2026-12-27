@@ -6,12 +6,22 @@ import { clamp, mix, smooth } from '../kit/shape.js';
 import { apps } from '../apps.js';
 import { head, loaded } from '../faces.js';
 import { loops } from '../marks.js';
-import { game, guest, mixed, tiles } from '../words.js';
+import { mechanism, prompt, Toy } from './toys.js';
+import { guest, mixed, tiles } from '../words.js';
 import { card } from './paint.js';
 import { ease, lay, walk } from './puppets.js';
 
+// The captions must follow the selector while the workshop is
+// still making the shop, and before the stand has turned around.
+const handle = document.querySelector('[data-do="fuse"]');
+if (handle)
+  apps.on(({ app }) => {
+    const kind = mechanism(app);
+    handle.textContent = kind ? prompt(kind, false) : 'Light the fuse';
+  });
+
 const TOP = 1.16,
-  ROUND = 17, // poses for a turn of the stand
+  ROUND = 8, // poses for a turn of the stand
   CRANK = { wide: [2.02, 0.55], phone: [0.92, 1.75] },
   LESS = 0.78; // how much smaller Botch and Fetch are on a phone, so that nothing is hidden behind them
 // wall, its second colour, the door, the awning. Shops take turns with these
@@ -30,7 +40,12 @@ export class Shop {
   static tones = ['#8fc7bd', '#e25a1c', '#f3e6c6'];
   static still = 0.5;
   static data() {
-    return { tiles: tiles.map((t) => t.letter), marks: apps.list.map((a) => loops(a, 2.5)), guest };
+    return {
+      motions: apps.list.map(mechanism),
+      tiles: tiles.map((t) => t.letter),
+      marks: apps.list.map((a) => loops(a, 2.5)),
+      guest,
+    };
   }
   constructor(film, root) {
     Object.assign(this, {
@@ -50,6 +65,11 @@ export class Shop {
       ['turn', 'crank', 'sign', 'lamp', 'heart', 'lid', 'burst', 'puff', 'guest'].map((k) => [k, get(k)]),
     );
     this.marks = apps.list.map((_, i) => get(`mark${i}`));
+    this.tools = apps.list.map((app) => {
+      const kind = mechanism(app);
+      return kind ? new Toy(get('toy-' + kind), kind) : null;
+    });
+    this.button = handle;
     this.tiles = tiles.map((_, i) => get(`tile${i}`));
     this.home = this.tiles.map((g) => g.position.clone());
     this.late = tiles.map((t) => t.late);
@@ -63,7 +83,7 @@ export class Shop {
     this.sign = card(this.parts.sign, 1024, 192, (c, w, h) => this.write(c, w, h));
     loaded.then(() => (this.sign.again(), (this.fresh = true)));
     this.dress();
-    this.off = apps.on(({ d }) => this.swing(d));
+    this.off = apps.onFrame(({ d }) => this.swing(d));
   }
   gone() {
     this.off?.();
@@ -95,28 +115,61 @@ export class Shop {
     this.coat.door.forEach((o) => set(o, door));
     this.coat.stripe.forEach((o) => set(o, stripe));
     this.marks.forEach((g, i) => (g.visible = i === this.on));
-    const mine = this.on === 0 && !!game;
+    const app = apps.list[this.on];
+    this.tools.forEach((t) => {
+      if (t) t.root.visible = false;
+    });
+    this.toy = this.tools[this.on];
+    if (this.toy) this.toy.root.visible = true;
+    const mine = !!app && !this.toy;
+    if (this.button)
+      this.button.textContent = this.toy
+        ? prompt(this.toy.kind, this.toy.goal)
+        : this.count
+          ? this.button.dataset.again
+          : 'Light the fuse';
     this.parts.lamp.visible = mine;
     if (this.parts.guest) this.parts.guest.visible = mine;
     this.tiles.forEach((g, i) => (g.visible = mine && (!this.late[i] || this.count > 0)));
     this.sign.again();
   }
-  // the arrows were pressed. The words wait until the front is back
+  // Set the latest choice on the hidden side of the stand. Reversing
+  // halfway through a turn should never bring a half-lit fuse with it.
   swing(d) {
+    const { lamp, heart, lid, burst, puff } = this.parts;
+    if (this.bang >= 0) {
+      this.bang = -1;
+      lamp.rotation.z = 0;
+      heart.scale.setScalar(1);
+      lid.position.y = 0.62;
+      puff.visible = burst.visible = false;
+      this.settle();
+    }
     this.d = d;
-    if (this.at < 0) this.at = 0;
-    else if (this.at > ROUND / 2) this.at = ROUND - this.at; // again, before it has come round: back out the way it came
+    this.at = this.at < 0 ? 0 : Math.min(this.at, ROUND - this.at);
+    this.started = performance.now() - this.at * 64;
     this.film.sound.play('turn');
-    this.film.redraw?.();
     if (this.film.calm) {
+      this.at = -1;
+      this.on = apps.at;
+      this.dress();
+      this.fresh = true;
+      this.film.redraw?.();
+    }
+  }
+  fuse(button) {
+    if (this.on !== apps.at || this.at >= 0) {
       this.on = apps.at;
       this.at = -1;
       this.dress();
-      return null;
     }
-    return new Promise((r) => setTimeout(r, 620));
-  }
-  fuse(button) {
+    if (this.toy) {
+      this.toy.turn(this.film.calm);
+      if (this.button) this.button.textContent = prompt(this.toy.kind, this.toy.goal);
+      this.fresh = true;
+      this.film.sound.play('clack');
+      return;
+    }
     if (this.bang >= 0 || this.at >= 0) return;
     this.button = button;
     if (this.film.calm) {
@@ -134,7 +187,8 @@ export class Shop {
   }
   press(hand, hit) {
     for (let o = hit.object; o; o = o.parent) {
-      if (o.name === 'lamp') return (this.fuse(document.querySelector('[data-do="fuse"]')), true);
+      if (o.name === 'lamp' || o.name.startsWith('toy-'))
+        return (this.fuse(document.querySelector('[data-do="fuse"]')), true);
       if (o.name === 'crank') return (apps.next(), true);
     }
     return false;
@@ -178,7 +232,7 @@ export class Shop {
       cam.position.set(mix(-1.9, 0.3, k), mix(3.0, 2.6, k), 14.6);
       cam.lookAt(-0.85, 1.86, 0);
     }
-    return { sharp: cam.position.distanceTo(new T.Vector3(0, 1.9, 0.6)), open: 0.17, band: [116, 526, 14] };
+    return { sharp: cam.position.distanceTo(new T.Vector3(0, 1.9, 0.6)), open: 0.122, band: [116, 526, 14] };
   }
   // tiles go where the last bang put them
   settle() {
@@ -194,6 +248,10 @@ export class Shop {
       this.on = apps.at;
       this.dress();
     }
+    if (this.toy?.moving) {
+      this.toy.step();
+      this.fresh = true;
+    }
     if (!sure && this.at < 0 && this.bang < 0 && !idle && !this.fresh && !this.last) return false;
     this.fresh = false;
     this.last = idle || this.at >= 0 || this.bang >= 0;
@@ -201,7 +259,8 @@ export class Shop {
     // once round
     let a = 1;
     if (this.at >= 0) {
-      a = ++this.at / ROUND;
+      this.at = Math.min(ROUND, Math.max(this.at + 1, Math.floor((performance.now() - this.started) / 64)));
+      a = this.at / ROUND;
       if (a >= 0.42 && this.on !== apps.at) {
         this.on = apps.at;
         this.dress();
@@ -261,8 +320,8 @@ export class Shop {
     if (this.parts.guest?.visible) {
       const g = this.parts.guest,
         beside = this.film.phone
-          ? this.home[0].x - 0.2 - (this.home[1].x - this.home[0].x) / 2
-          : this.home.at(-1).x + 0.42;
+          ? (this.home[0]?.x ?? 0) - 0.2 - ((this.home[1]?.x ?? 0.34) - (this.home[0]?.x ?? 0)) / 2
+          : (this.home.at(-1)?.x ?? 0) + 0.42;
       g.position.set(beside, TOP, 1.45);
       g.rotation.set(
         0,

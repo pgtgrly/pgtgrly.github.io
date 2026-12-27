@@ -58,12 +58,17 @@ export class Film {
   // scale: how big the quick picture is, next to the finished one
   resize(w, h, scale = 1) {
     for (const t of [this.one, this.sum, this.was, this.both]) t?.dispose();
-    Object.assign(this, { w, h, n: 0 });
+    Object.assign(this, { w, h, n: 0, one: null, sum: null, was: null, both: null });
     this.quicken(scale);
+  }
+  // During a scroll, only the fast picture is needed. Allocate the longer
+  // exposure when the camera actually comes to rest.
+  negatives() {
+    const { w, h } = this;
     this.one = target(w, h, { depthBuffer: true, minFilter: T.NearestFilter, magFilter: T.NearestFilter });
     this.sum = target(w, h);
     this.was = target(w, h);
-    this.both = target(w, h);
+
     this.one.scissorTest = true;
   }
   quicken(scale) {
@@ -73,8 +78,8 @@ export class Film {
     this.sharp = target(w, h, { depthBuffer: true, samples: this.smooth });
     this.sharp.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType);
     this.quick = target(w, h);
-    this.half = target(w >> 1, h >> 1);
-    this.wide = target(w >> 1, h >> 1);
+    this.half = target(Math.max(1, w >> 1), Math.max(1, h >> 1));
+    this.wide = target(this.half.width, this.half.height);
   }
   shoot(cam, to) {
     const { gl } = this;
@@ -113,6 +118,7 @@ export class Film {
   }
   // one more sample of a picture that holds still, or one strip of it. The sum so far when a sample is done, or else null
   expose(cam, lens) {
+    if (!this.one) this.negatives();
     const { gl, eye, add, one } = this;
     if (!this.strip) this.focus(cam, lens);
     const from = Math.round((this.h * this.strip) / this.strips),
@@ -154,6 +160,7 @@ export class Film {
   // the quick picture giving way to the long exposure
   blend(tex, k) {
     if (k >= 1) return tex;
+    this.both ??= target(this.w, this.h);
     const { u } = this.mix;
     u.a.value = this.quick.texture;
     u.b.value = tex;
