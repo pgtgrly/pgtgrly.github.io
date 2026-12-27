@@ -6,9 +6,11 @@ if (gl) {
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   import('./train.js').catch((e) => {
     html.classList.remove('js');
+    html.classList.add('flat');
     console.error(e);
   });
 } else {
   html.classList.remove('js');
+  html.classList.add('flat');
   document.title += ' ready';
 }

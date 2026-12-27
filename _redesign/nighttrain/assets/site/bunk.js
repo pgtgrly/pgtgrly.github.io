@@ -383,7 +383,7 @@ gl_FragColor=vec4(c,ice*.80+uOn*.03);}`,
     if (i >= 0) this.stage.sound('lamp', { gap: 0.2 });
     this.stage.redraw();
   }
-  // which lit window is under the pointer?
+  // which lit window is under the tap?
   house(x, y) {
     if (x < 0) return -1;
     const p = V();
@@ -395,23 +395,10 @@ gl_FragColor=vec4(c,ice*.80+uOn*.03);}`,
     });
     return best[1];
   }
-  hover(x, y) {
-    const i = this.house(x, y);
-    if (i === this.under) return;
-    this.under = i;
-    document.documentElement.classList.toggle('can', i >= 0);
-    this.posts.forEach((a, k) => a.classList.toggle('on', k === i));
-  }
   touch(x, y) {
     const i = this.house(x, y);
     if (i >= 0) this.posts[i].click();
   }
-  drop() {
-    document.documentElement.classList.remove('can');
-    this.posts.forEach((a) => a.classList.remove('on'));
-    this.under = -1;
-  }
-
   live(dt, v, dark) {
     const calm = this.stage.calm();
     this.on += ((this.want ?? 1) - this.on) * (1 - Math.exp(-dt * 9));
@@ -424,7 +411,7 @@ gl_FragColor=vec4(c,ice*.80+uOn*.03);}`,
       (to - this.lens.exposure) * (1 - Math.exp(-dt * (to < this.lens.exposure ? 6 : 1.8)));
     this.cold.intensity = 0.3 * (1 - dark);
     if (!calm) this.flakes.uniforms.uT.value += dt;
-    const chosen = this.pointed >= 0 ? this.pointed : (this.under ?? -1);
+    const chosen = this.pointed ?? -1;
     this.town.step(calm ? 0.0001 : dt, { chosen, night: 1 - dark });
   }
 }
