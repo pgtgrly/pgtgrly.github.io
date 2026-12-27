@@ -6,7 +6,7 @@ export default words;
 // The studio's two characters, by name: { robot, dog }. They stay when the apps change.
 export const cast = { robot: words.studio?.cast?.robot ?? '', dog: words.studio?.cast?.dog ?? '' };
 
-// Everything the studio has out or on its way, the featured one first: { slug, name, line, when, link, mark, guest, spell }.
+// Everything the studio has out or on its way, the featured one first: { slug, name, line, when, link, mark, motion, guest, spell }.
 // The list can grow, shrink or be empty. apps.js says which one the visitor is looking at; marks.js draws `mark`.
 export const list = words.studio?.apps ?? [];
 

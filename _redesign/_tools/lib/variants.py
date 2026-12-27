@@ -14,7 +14,7 @@ from . import repo
 SAYS = {"many": " with other words and long lists", "few": " with one of everything", "none": " without any app"}
 
 # lines whose value is an address, a date or a setting: they stay
-KEEP = ("url", "link", "store", "date", "year", "featured", "mark", "show", "resume", "list", "guest", "photo")
+KEEP = ("url", "link", "store", "date", "year", "featured", "mark", "motion", "show", "resume", "list", "guest", "photo")
 LONG = "How a very small change to one plugin took a search cluster down, and what came after"
 TITLES = ["Zebra umbrella", LONG, "Hot reload", "Why the build is slow", "Reading other people’s code before breakfast", "Letters in a sack", "Notes", "Four small games and a cron job", "The long way round", "Seventeen", "A map of the build", "One more"]
 PAIR = ("FIRE", "FIREFLY")

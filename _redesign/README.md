@@ -60,6 +60,7 @@ Edit, commit, push. GitHub Pages rebuilds and every world has the change. There 
 - **Feature another:** put its file name in `studio: featured:`.
 - **Leave one out:** add `show: false` to its file. Lexora has that now.
 - **When Word Game Pop comes out:** change `intro`, `when` and `link` in `content/_apps/word-game-pop.md`.
+- `motion` is optional. It suggests how to move the pieces in the scene (`pop`, `attract`, `orbit` or `pour`). A world always has a way of its own to move them if the value is missing or unfamiliar.
 - `mark` is the app's picture: one outline on a square of 100 by 100, as in SVG. Each world makes it out of its own material.
 - `spell` is for a word game: pairs of words, a short one that grows into a longer one. Each world builds one pair in its scene. `guest: fizz` brings Fizz the penguin along. An app without them simply doesn't have those parts.
 

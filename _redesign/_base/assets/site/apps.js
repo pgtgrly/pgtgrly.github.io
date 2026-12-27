@@ -2,7 +2,7 @@
 // The studio's apps, one at a time, on the page and in the scene. Every design loads this by itself (apps-end.html).
 //
 //   import { apps } from './apps.js';
-//   apps.app                        the one being shown, as in words.js: { slug, name, line, when, link, mark, guest, spell }
+//   apps.app                        the one being shown, as in words.js: { slug, name, line, when, link, mark, motion, guest, spell }
 //   apps.next(); apps.prev(); apps.go(2);
 //   apps.on(({ app, was, d }) => …)  told at the moment the words start to change. d is 1 going on, -1 going back.
 //                                   Hand back a promise to hold the new words until the scene is ready for them.
