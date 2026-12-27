@@ -528,3 +528,13 @@ html:not(.js) h1 {
     transition: none;
   }
 }
+/* The two captions take up the same space on the brass plate. */
+.s-studio button[data-do='bang'] {
+  min-width: 9.2rem;
+}
+@media (max-aspect-ratio: 9/10) {
+  .js .s-studio .text,
+  .js .s-studio.here::before {
+    --from: clamp(38svh, 100svh - var(--tall, 0px) - 1rem, 50svh);
+  }
+}
