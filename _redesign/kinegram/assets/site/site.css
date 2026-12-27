@@ -82,15 +82,6 @@ html:not(.js) .front::after {
   align-items: center;
   gap: 0.3rem 1.1rem;
 }
-.deck label {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.says {
-  width: 6.6em;
-  font-weight: 400;
-}
 .front button {
   background: none;
   border: 0;
@@ -107,42 +98,14 @@ html:not(.js) .front::after {
 .deck button:hover {
   text-decoration: underline;
 }
-.deck input {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 9rem;
-  height: 1.9rem;
-  margin: 0;
-  background:
-    linear-gradient(currentColor, currentColor) 60% 50% / 2px 1rem no-repeat,
-    linear-gradient(currentColor, currentColor) 50% 50% / 100% 2px no-repeat;
-  cursor: ew-resize;
-}
-.deck input::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 0.8rem;
-  height: 1.6rem;
-  border-radius: 3px;
-  background: #1b1330;
-  border: 0;
-}
-.deck input::-moz-range-thumb {
-  width: 0.8rem;
-  height: 1.6rem;
-  border-radius: 3px;
-  background: #1b1330;
-  border: 0;
-}
-
-/* the stops: a stretch of scroll each. Their words stand still on the screen, and edge.js lays them round the table */
 .act {
-  height: 210svh;
+  height: 150svh;
 }
 .act:last-of-type {
   height: 100svh;
 }
 main .act:last-of-type {
-  height: 210svh;
+  height: 150svh;
 }
 .js .front .act {
   pointer-events: none;
@@ -330,50 +293,15 @@ main .act:last-of-type {
   margin: 0;
 }
 
-@media (max-width: 74rem) {
-  .deck label span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .deck input {
-    width: 7rem;
-  }
-}
-@media (max-width: 62rem) and (orientation: landscape) {
-  .says {
-    display: none;
-  }
-}
 @media (max-width: 53rem) and (orientation: portrait) {
   .front {
-    --bar: 5.3rem;
+    --bar: 3.4rem;
   }
   .front .top {
     gap: 0.3rem 1.1rem;
     font-size: min(0.98rem, 4vw);
     white-space: nowrap;
     padding-bottom: 0.2rem;
-  }
-  .deck {
-    top: 2.9rem;
-    left: 0;
-    justify-content: space-between;
-    gap: 0.3rem 0.6rem;
-    font-size: min(0.88rem, 3.55vw);
-    padding-top: 0.4rem;
-    white-space: nowrap;
-  }
-  .deck input {
-    width: 5.6rem;
-  }
-  .says {
-    width: 6.4em;
-  }
-  .deck button {
-    min-width: 0;
   }
   .edge {
     font-size: 1rem;
@@ -580,12 +508,12 @@ html:not(.js) .inner {
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
   --exits-top: 16px;
-  --exits-side: 656px;
+  --exits-side: 200px;
   --exits-ink: rgb(27, 19, 48);
 }
 @media (max-width: 1259px) {
   :root {
-    --exits-top: 76px;
+    --exits-top: 56px;
     --exits-side: 35px;
   }
 }
@@ -599,3 +527,126 @@ html:not(.js) .inner {
   }
 }
 /* end */
+.front .top,
+.front .deck {
+  height: var(--bar);
+  padding-block: 0;
+  align-items: center;
+}
+.front .top a,
+.deck button,
+.edge :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.front .edge.on :is(a, button) {
+  pointer-events: auto;
+}
+.edge .cols a {
+  display: grid;
+  align-content: center;
+  gap: 0.2rem;
+  text-decoration: none;
+  text-wrap: balance;
+  line-height: 1.17;
+}
+.edge .cols b {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.edge .cols small {
+  display: block;
+  font-size: max(14px, 0.9em);
+  font-weight: 400;
+}
+.js #writing .edge,
+.js #talks .edge,
+.js #end .edge {
+  background: linear-gradient(#17309ae0, #10278d 24%);
+  padding: 1.1rem var(--gutter);
+  bottom: 0;
+  align-content: center;
+}
+.js #writing .five {
+  max-width: 78rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8em 1.5em;
+  align-items: center;
+}
+.js #end .go {
+  margin: auto;
+  max-width: 62rem;
+  display: flex;
+  gap: 0 1.6rem;
+}
+.js #end .edge {
+  --at: 77%;
+}
+@media (max-width: 53rem) and (orientation: portrait) {
+  .front .top,
+  .front .deck {
+    font-size: 1rem;
+    padding-inline: 0.75rem;
+  }
+  .front .top {
+    gap: 1rem;
+  }
+  .deck button {
+    min-width: 4.8rem;
+  }
+  .js #writing .five {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .js #end .edge {
+    --at: max(30%, calc(100svh - 430px));
+  }
+  .js #end .go {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .js #end .go a + a {
+    border-top: 1px solid #ffffff35;
+  }
+  .js #writing .edge {
+    --at: max(26%, calc(100svh - 456px));
+  }
+  .js #talks .edge {
+    --at: max(42%, calc(100svh - 340px));
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .js :is(#talks, #writing) .edge {
+    --at: 42%;
+    font-size: 16px;
+  }
+  .js #end .edge {
+    --at: 65%;
+    font-size: 16px;
+  }
+  .js #writing .five {
+    gap: 6px 1em;
+  }
+  .js .edge .cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1em;
+  }
+}
+.front .apps > .apps-nav {
+  gap: 0.25rem;
+}
+.front .apps > .apps-nav > button {
+  min-width: 46px;
+  min-height: 46px;
+}
+@media (max-width: 359px) {
+  .front .apps > .apps-nav {
+    gap: 1px;
+  }
+}

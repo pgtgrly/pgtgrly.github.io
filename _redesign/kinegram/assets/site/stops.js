@@ -3,7 +3,7 @@
 import { calm, pin } from './page.js';
 import { clamp, smooth } from './kit/shape.js';
 
-const HOLD = [0.42, 0.98]; // each stop is held for the first part of its scroll, then the table turns
+const HOLD = [0.5, 0.93]; // each stop is held for the first part of its scroll, then the table turns
 
 export class Stops {
   constructor() {

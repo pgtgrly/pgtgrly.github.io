@@ -181,7 +181,7 @@ export class Disc {
       this.ang += off * (1 - Math.exp(-dt * 5));
     } else {
       const slowing = Math.abs(this.v) > Math.abs(want) + 0.2;
-      this.v += (want - this.v) * (1 - Math.exp(-dt * (this.haste ?? (slowing ? 0.85 : 1.5))));
+      this.v += (want - this.v) * (1 - Math.exp(-dt * (this.haste ?? (slowing ? 9 : 8))));
       if (Math.abs(this.v - want) < 0.012) {
         this.v = want;
         this.haste = null;

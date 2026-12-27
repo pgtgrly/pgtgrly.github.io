@@ -9,11 +9,11 @@ import { Sound } from './sound/sound.js';
 import { DISCS } from './discs/index.js';
 import { $, calm, canvas, phone, pin, query, root, still } from './page.js';
 import { Change } from './change.js';
-import { Deck } from './deck.js';
+
 import { Disc } from './disc.js';
 import { Edge } from './edge.js';
 import { Eye } from './eye.js';
-import { Hand } from './hand.js';
+
 import { Pace, software } from './pace.js';
 import { plaster } from './plaster.js';
 import { Room } from './room.js';
@@ -32,11 +32,8 @@ const LENS = {
   ao: [0.5, 1.25, 60],
   fog: [0, 0, 0, 0],
 };
-const TOO_FAST = 4.6, // steps a flash, and nobody can hold on
-  PUSH = 5.5, // how much scrolling spins the disc in front
-  LAG = 0.075, // seconds an eye keeps a picture when the light is steady
-  BENCHES = (navigator.hardwareConcurrency || 2) > 3 ? [1, 2] : [1], // how many sculptors work on the rest at once
-  HELLO = 1.05; // seconds the first disc is a blur before the strobe comes on
+const LAG = 0.075, // seconds an eye keeps a picture when the light is steady
+  BENCHES = (navigator.hardwareConcurrency || 2) > 3 ? [1, 2] : [1]; // how many sculptors work on the rest at once
 
 export class Scene {
   constructor() {
@@ -72,22 +69,9 @@ export class Scene {
     return this.discs[this.stops.names.indexOf(name)];
   }
   #controls() {
-    this.deck = new Deck({
-      changed: (what) => {
-        if (what === 'speed') for (const d of this.discs) d.hold = null;
-        this.sound.play('switch', { gap: 0.09 });
-        this.wake();
-      },
-    });
-    if (calm) this.deck.stop();
-    this.hand = new Hand(canvas, this.views, {
-      reach: () => this.front.ready && (this.all ? this.discs : [this.front]),
-      tapped: (discs) => discs.forEach((d) => this.jump(d)),
-      moved: (discs) => {
-        if (this.live) return;
-        for (const d of discs) d.show(d.ang);
-        this.redraw();
-      },
+    canvas.addEventListener('click', () => {
+      if (!this.front?.ready) return;
+      for (const d of this.all ? this.discs : [this.front]) this.jump(d);
     });
     const apps = this.disc('apps');
     if (apps) this.change = new Change(apps, this.edge, { fresh: () => this.redraw(), sound: this.sound });
@@ -123,12 +107,12 @@ export class Scene {
   /* ---- time ---- */
   tick(dt, seen = true) {
     this.#scrolled(dt);
-    this.#leaned(dt);
+
     if (this.live) this.#turned(dt);
     else this.#risen();
     this.eye.keep = this.live ? this.#smear(dt) : 1;
     if (this.eye.keep < 1) this.fresh = true;
-    if (this.live || calm) this.deck.say(this.front, this.hand.has(this.front));
+
     if (!seen || !this.fresh || !this.views.w) return false;
     this.fresh = false;
     this.#draw();
@@ -143,7 +127,7 @@ export class Scene {
     const by = this.u - before;
     if (Math.abs(by) < 1e-5) return;
     this.fresh = true;
-    if (!still && this.stops.pinned == null && this.deck.strobe) this.front.v += by * PUSH;
+    // Table rotation alone carries us to a new disc. Its figures stay in phase.
   }
   #facing(disc) {
     const stop = Math.round(this.u);
@@ -153,15 +137,7 @@ export class Scene {
     }
     this.front = disc;
   }
-  #leaned(dt) {
-    const { sway, hand } = this,
-      k = 1 - Math.exp(-dt * 3);
-    sway.x += (hand.at.x - sway.x) * k;
-    sway.y += (hand.at.y - sway.y) * k;
-    if (Math.abs(hand.at.x - sway.x) + Math.abs(hand.at.y - sway.y) > 0.004) this.fresh = true;
-  }
   #turned(dt) {
-    if (this.hello > 0) this.hello -= dt;
     if (this.change?.tick(dt)) this.fresh = true;
     for (const d of this.discs) {
       d.group.visible = this.#near(d);
@@ -169,9 +145,9 @@ export class Scene {
       const front = d === this.front,
         asked = d === this.change?.disc ? this.change.want : null;
       const { flash, fresh } = d.turn(dt, {
-        want: asked ?? (front || this.all ? this.deck.speed : 1),
+        want: asked ?? (calm ? 0 : 1),
         strobe: this.#strobed(d),
-        held: this.hand.has(d),
+        held: false,
       });
       if (fresh) this.fresh = true;
       if (flash && front) this.#flashed(d);
@@ -179,14 +155,11 @@ export class Scene {
     roll.speed = this.front.v;
   }
   #strobed(d) {
-    return this.deck.strobe && !(this.hello > 0) && !(d === this.change?.disc && this.change.blurred);
+    return !(d === this.change?.disc && this.change.blurred);
   }
   #flashed(d) {
     this.odd = !this.odd;
     this.sound.play('tick', { gain: 0.5, pitch: this.odd ? 1 : 0.82 });
-    if (!this.deck.strobe || Math.abs(d.v) < TOO_FAST) return;
-    this.throwOff(d);
-    d.v = Math.sign(d.v) * 1.6;
   }
   // from across the table a sign is only a blot behind the post
   #beside(d) {
@@ -217,7 +190,7 @@ export class Scene {
     const d = this.front,
       v = Math.abs(d.v);
     if (!this.#strobed(d)) {
-      const turning = v > 0.05 && d.hold == null && !this.hand.has(d);
+      const turning = v > 0.05 && d.hold == null;
       return turning ? 1 - Math.exp(-dt / LAG) : 1;
     }
     const off = clamp(Math.abs(v - Math.round(v)) * 5 + (Math.round(v) === 0 && v > 0.04 ? 1 : 0));
@@ -285,18 +258,18 @@ export class Scene {
       const next = list.reduce((a, b) => (this.#off(b) < this.#off(a) ? b : a));
       list.splice(list.indexOf(next), 1);
       await next.build(sculpt, phone ? 1.35 : 1);
-      this.look.warm(this.scene, this.views.cam);
+      const renderer = this.look.r;
+      if (renderer.getContext().getExtension('KHR_parallel_shader_compile'))
+        await this.look.warm(this.scene, this.views.cam);
       this.redraw();
     }
     close();
   }
-  // the disc is spinning in plain light, a blur. Then the strobe comes on
+  // Open with the first figures already synchronised.
   #greet() {
     root.classList.add('lit');
     if (this.live) {
-      this.hello = HELLO;
-      this.front.v = 2.6;
-      this.front.haste = 2.4;
+      this.front.v = 1;
       this.#run();
     }
     this.redraw();
