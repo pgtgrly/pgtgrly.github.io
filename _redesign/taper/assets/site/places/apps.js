@@ -130,6 +130,7 @@ export class Apps extends Place {
   }
   // a new app: close (from wherever the lid is), pour, wait, open
   change(app) {
+    this.world.shown = null;
     this.goal1 = app;
     if (calm() || !this.near) {
       this.cast(app);
