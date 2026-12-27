@@ -41,15 +41,6 @@ addEventListener('resize', () => {
   again();
 });
 document.fonts?.ready.then(lay);
-new ResizeObserver((e) => {
-  if (
-    e.some((r) => {
-      const p = plates.find((p) => p.section === r.target);
-      return p && (Math.abs(p.w - r.target.clientWidth) > 1 || Math.abs(p.h - r.target.clientHeight) > 1);
-    })
-  )
-    again();
-}).observe(document.body);
 const watch = new ResizeObserver(again);
 stops.forEach((s) => watch.observe(s));
 const press = (b, on) => {
@@ -58,16 +49,38 @@ const press = (b, on) => {
   b.textContent = on ? 'Put it back' : b.dataset.was;
   all[b.dataset.prove].prove(on);
 };
-for (const b of $$('[data-prove]')) b.onclick = () => press(b, b.getAttribute('aria-pressed') !== 'true');
-$('[data-light]').onclick = () => all.bomb.light();
-$('[data-stare]').onclick = () => all.colour.stare();
-$('[data-calm]').onclick = (e) => {
-  const b = e.currentTarget,
-    on = b.getAttribute('aria-pressed') !== 'true';
-  b.setAttribute('aria-pressed', on);
-  if (on) all.bomb.stop();
-  for (const n of ['wheels', 'grid']) press($(`[data-prove=${n}]`), on);
+// If someone explicitly restores an illusion, reflect that in the main switch.
+const calm = $('[data-calm]');
+const stopped = () => calm.getAttribute('aria-pressed') === 'true';
+const tricks = (off) => {
+  calm.setAttribute('aria-pressed', off);
+  calm.textContent = off ? 'Restore the tricks' : 'Stop the tricks';
 };
+for (const b of $$('[data-prove]'))
+  b.onclick = () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    if (!on && ['wheels', 'grid'].includes(b.dataset.prove)) tricks(false);
+    press(b, on);
+  };
+$('[data-light]').onclick = () => {
+  if (!still) tricks(false);
+  all.bomb.light();
+};
+$('[data-stare]').onclick = () => {
+  tricks(false);
+  all.colour.stare();
+};
+const setCalm = (off) => {
+  tricks(off);
+  if (off) {
+    all.bomb.stop();
+    all.colour.stop();
+  }
+  for (const n of ['wheels', 'grid']) press($(`[data-prove=${n}]`), off);
+};
+calm.onclick = () => setCalm(!stopped());
+// Do not show the movement illusions by default to someone who asked for stillness.
+if (still) setCalm(true);
 for (const a of $$('a[href^="#"]'))
   a.addEventListener('click', (e) => {
     const s = $(a.getAttribute('href'));
