@@ -1,11 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What a finger does: stirring, tilting, cracking the ice, popping a letter.
+// Tap to crack the ice or pop a letter.
 import { state } from './state.js';
 import * as S from './sound.js';
 import { R, rnd, cam, fizz, cubes } from './stage.js';
 
-// --- hands
-export const hand = { x: 0, y: 0, u: 0, v: 0, on: 0, turns: 0, sign: 0, cube: -1, moved: 0, down: false };
 export const under = (x, y) => {
   let b = -1,
     z = -9;

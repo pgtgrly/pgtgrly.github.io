@@ -131,7 +131,15 @@ export function mask(L, px, pad) {
   x.strokeStyle = '#fff';
   x.lineWidth = L.pen;
   x.lineCap = x.lineJoin = 'round';
-  if (x.filter !== undefined) x.filter = `blur(${Math.max(1, L.pen * k * 0.05)}px)`;
+  const blur = Math.max(1, L.pen * k * 0.05);
+  if ('filter' in x) x.filter = 'blur(' + blur + 'px)';
+  else {
+    // Draw just the soft shadow by moving its hard source beyond the edge.
+    x.shadowBlur = blur * 2;
+    x.shadowColor = '#fff';
+    x.shadowOffsetX = c.width * 2;
+    x.translate((-2 * c.width) / k, 0);
+  }
   x.beginPath();
   for (const [a, b, d, e] of L.segs) {
     x.moveTo(a, b);

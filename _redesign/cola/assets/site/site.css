@@ -38,11 +38,8 @@
 .on .drink {
   opacity: 1;
 }
-.over .drink {
-  cursor: grab;
-}
-.hold-ice .drink {
-  cursor: grabbing;
+.drink {
+  cursor: pointer;
 }
 .js .stop {
   height: 160vh;
@@ -259,10 +256,6 @@
 .bar {
   transition: color 0.3s;
 }
-.pale .nav,
-.pale .hint {
-  color: #23100a;
-}
 .bar {
   position: fixed;
   z-index: 4;
@@ -278,13 +271,6 @@
   align-items: center;
   justify-content: flex-end;
   gap: 1.3rem;
-}
-.hint {
-  transition: opacity 0.8s;
-  font-weight: 600;
-}
-.gone {
-  opacity: 0;
 }
 .keys {
   display: flex;
@@ -328,9 +314,6 @@
   }
   .bio {
     font-size: 1.18rem;
-  }
-  .hint {
-    display: none;
   }
   .on .bar {
     left: 0;
@@ -447,9 +430,6 @@
   }
   .js .game {
     bottom: 5vh;
-  }
-  .hint {
-    display: none;
   }
   .js .end .say {
     top: 15vh;
@@ -618,7 +598,9 @@ html:not(.js) .inner .mast::before {
 :root {
   --exits-top: 4px;
   --exits-side: 552px;
-  --exits-ink: rgb(255, 250, 240);
+  --exits-ink: #341504;
+  --exits-chip: #fff0d7;
+  --exits-pad: 0.66em;
 }
 @media (max-width: 64rem) {
   :root {
@@ -633,3 +615,86 @@ html:not(.js) .inner .mast::before {
   }
 }
 /* end */
+.front .nav {
+  padding-block: 0.33rem;
+  color: #fff7e5;
+  background: linear-gradient(#240c02e8, #240c02b8 75%, transparent);
+}
+.front .nav a {
+  min-height: 44px;
+  align-content: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #240c02;
+}
+.front .nav .wide {
+  font-size: 0.92rem;
+}
+.front .keys button,
+.front .go :is(a, button),
+.front .ends a {
+  min-height: 44px;
+  align-content: center;
+}
+.front .game h3 {
+  text-shadow:
+    0 1px 4px #2a0c00,
+    0 0 0.28em #2a0c00;
+}
+@media (max-width: 43.7rem), (max-aspect-ratio: 41/50) {
+  .front .nav {
+    padding-block: 0.2rem;
+    gap: 1rem;
+  }
+  .front .nav .wide {
+    font-size: 0.86rem;
+  }
+}
+/* The last headlines drift across the waterline. The frost is strongest
+   at the foot of the list, where the cola is nearly black. */
+.js .writing .say {
+  isolation: isolate;
+}
+.js .writing .say::before {
+  content: '';
+  position: absolute;
+  inset: -0.65em -0.75em;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(175deg, #fffaf055, #fff8ebbd 64%, #fff5e6ef);
+  border: 1px solid #fff8eabd;
+  box-shadow:
+    0 3px 18px #47180017,
+    inset 0 0 18px #fff6eaaa;
+  border-radius: 1.1rem;
+}
+.js .writing .go {
+  position: absolute;
+  top: -0.3rem;
+  right: 0;
+  margin: 0;
+}
+.js .writing h2 {
+  min-height: 44px;
+  align-content: center;
+  margin-right: 6rem;
+}
+@media (max-width: 44rem) and (max-height: 46rem) {
+  .js .writing .say {
+    line-height: 1.16;
+    top: 3.95rem;
+  }
+  .js .writing li a {
+    font-size: 1rem;
+    line-height: 1.15;
+  }
+  .js .writing li span {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  .js .writing li + li {
+    margin-top: 0.25rem;
+  }
+  .js .writing h2 {
+    margin-bottom: 0.62rem;
+  }
+}

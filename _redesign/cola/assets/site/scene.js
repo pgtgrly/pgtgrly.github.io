@@ -6,109 +6,30 @@ import { band, root, $, q, canvas, still, pinned, clamp, mix, smooth, G, turned 
 import { cam, fizz, cubes } from './stage.js';
 import { fit, place } from './places.js';
 import { world, bomb, geyser, fuse } from './bomb.js';
-import { hand, under, shake, crack, letterAt, pop, addIce } from './hands.js';
+import { under, shake, crack, letterAt, pop, addIce } from './hands.js';
 import { crewAt, advance } from './step.js';
 import { render } from './draw.js';
 
-export let drag = null;
-addEventListener(
-  'pointermove',
-  (e) => {
-    const [x, y] = world(e.clientX, e.clientY),
-      t = e.timeStamp,
-      dt = Math.max(0.004, Math.min(0.1, (t - (hand.t || t - 16)) / 1000));
-    if (hand.on) {
-      hand.u = (x - hand.x) / dt;
-      hand.v = (y - hand.y) / dt;
-    }
-    hand.x = x;
-    hand.y = y;
-    hand.t = t;
-    hand.on = 1;
-    hand.fresh = true;
-    state.look = [clamp((e.clientX / state.W) * 2 - 1, -1, 1), clamp(1 - (e.clientY / state.H) * 2, -1, 1)];
-    hand.moved += Math.hypot(hand.u, hand.v) * dt;
-    const s = Math.sign(hand.u);
-    if (Math.abs(hand.u) > 2.2 && s !== hand.sign) {
-      hand.sign = s;
-      hand.turns++;
-      if (hand.turns > 5) {
-        hand.turns = 0;
-        shake();
-      }
-    }
-    if (!drag) root.classList.toggle('over', e.target === canvas && under(x, y) >= 0);
-  },
-  { passive: true },
-);
-canvas.addEventListener('pointerdown', (e) => {
+canvas.addEventListener('click', (e) => {
   const [x, y] = world(e.clientX, e.clientY);
-  hand.x = x;
-  hand.y = y;
-  hand.t = e.timeStamp;
-  hand.moved = 0;
+  state.look = [clamp((e.clientX / state.W) * 2 - 1, -1, 1), clamp(1 - (e.clientY / state.H) * 2, -1, 1)];
   if ([crewAt(0), crewAt(1)].some((f) => f && Math.hypot(x - f[0], y - f[1]) < f[2])) {
     state.hopV = 1.25;
     state.blink = 0;
     S.ping(0.02);
-    return;
+  } else {
+    const b = under(x, y);
+    if (b >= 0 && !letterAt(x, y)) crack(cubes[b]);
+    else pop(x, y);
   }
-  const b = under(x, y);
-  if (b >= 0) {
-    drag = { c: cubes[b], dx: x - cubes[b].p[0], dy: y - cubes[b].p[1], id: e.pointerId, x, y };
-    root.classList.add('hold-ice');
-    if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
-  } else drag = null;
-  hand.down = [x, y];
-});
-const lift = (e) => {
-  if (hand.down && hand.moved < 0.03 && e.type === 'pointerup') {
-    if (drag && !letterAt(...hand.down)) crack(drag.c);
-    else pop(...hand.down);
-  }
-  drag = null;
-  if (still && hand.down) {
+  if (still) {
     settle(9);
     render(passesFor());
   }
-  hand.down = false;
-  root.classList.remove('hold-ice');
-};
-addEventListener('pointerup', lift);
-addEventListener('pointercancel', lift);
-document.addEventListener('pointerleave', () => {
-  hand.on = 0;
 });
-let tiltOn = false;
-const tilt = () => {
-  if (tiltOn) return;
-  tiltOn = true;
-  let n = 0,
-    s = 0;
-  addEventListener('devicemotion', (e) => {
-    const a = e.acceleration;
-    if (!a) return;
-    const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
-    n = Math.max(0, n - 0.04);
-    if (m > 14 && Math.sign(a.x) !== s) {
-      s = Math.sign(a.x);
-      if (++n > 3) {
-        n = 0;
-        shake();
-      }
-    }
-  });
-};
-if (window.DeviceMotionEvent && !DeviceMotionEvent.requestPermission) tilt();
 const DO = {
   fuse,
-  shake: () => {
-    shake(9);
-    if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission)
-      DeviceMotionEvent.requestPermission()
-        .then((r) => r === 'granted' && tilt())
-        .catch(() => {});
-  },
+  shake: () => shake(9),
   ice: addIce,
   blow: () => {
     state.blown = 1.5;
@@ -128,7 +49,6 @@ addEventListener('click', (e) => {
   const b = e.target.closest?.('[data-do]');
   if (!b) return;
   DO[b.dataset.do](b);
-  document.querySelector('.hint')?.classList.add('gone');
   if (still) {
     settle({ shake: 13, blow: 14, ice: 34, fuse: 125 }[b.dataset.do] || 1);
     dress();
@@ -159,14 +79,15 @@ let ins = $('.stop .in');
 const pale = (u) => (u > 1.62 && u < 2.42) || u > 3.55;
 function dress() {
   ins.forEach((e, i) => {
-    const d = Math.abs(state.U - i),
-      o = i === 0 ? 1 - smooth(state.U, 0.15, 0.55) : 1 - smooth(d, 0.22, 0.5);
+    // Read the sticky element's position directly. The liquid catches up more slowly.
+    const [top, height] = state.stops[i],
+      left = Math.max(0, top - scrollY, scrollY + state.H - top - height) / state.H,
+      o = 1 - smooth(left, 0.015, 0.145);
     e.style.setProperty('--o', o.toFixed(3));
     e.classList.toggle('off', o < 0.3);
   });
   root.classList.toggle('pale', pale(state.U));
   root.classList.toggle('instudio', state.U > 1.5 && state.U < 2.5);
-  if (state.U > 0.4) document.querySelector('.hint')?.classList.add('gone');
 }
 addEventListener('focusin', (e) => {
   const s = e.target.closest?.('.stop');

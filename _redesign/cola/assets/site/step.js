@@ -2,12 +2,10 @@
 // One step of time for everything in the glass.
 import { state } from './state.js';
 import * as S from './sound.js';
-import { clamp, mix, smooth } from './cola.js';
+import { mix, smooth } from './cola.js';
 import { R, rnd, cam, was, fizz, cubes, SIG, TINT, sig, tint } from './stage.js';
 import { at } from './places.js';
 import { geyser, drops, splash, moveBomb } from './bomb.js';
-import { hand } from './hands.js';
-import { drag } from './scene.js';
 import { pourX, tip, strings, aim } from './draw.js';
 
 // where Botch (0) and Fetch (1) stand: x, y, how big, how far their ice leans
@@ -37,7 +35,9 @@ export function advance(dt, jump = false) {
   let want = p.lev;
   const lo = p.y - p.w * state.asp;
   if (state.pour < 2.7) {
-    want = mix(lo + (state.phone ? 0.5 : 0.3), p.lev, smooth(state.pour, -0.1, 2.6) ** 1.1);
+    // The bubble lettering sits under the liquid even in the first frame.
+    const start = Math.min(p.lev, state.box[1] + state.box[3] + 0.13);
+    want = mix(start, p.lev, smooth(state.pour, -0.1, 2.6) ** 1.1);
     state.lev = want;
   } else state.lev = mix(state.lev, want, jump ? 1 : Math.min(1, dt * 7));
   const fell = (state.lev0 - state.lev) / Math.max(dt, 0.001);
@@ -53,13 +53,7 @@ export function advance(dt, jump = false) {
   for (const c of cubes) {
     const h = p.ice[c.i],
       under_ = h[1] < state.lev;
-    if (drag && drag.c === c) {
-      const tx = hand.x - drag.dx - h[0],
-        ty = hand.y - drag.dy - h[1];
-      c.v[0] += ((tx - c.o[0]) * 90 - c.v[0] * 14) * dt;
-      c.v[1] += ((ty - c.o[1]) * 90 - c.v[1] * 14) * dt;
-      c.w[2] += hand.u * dt * 1.2;
-    } else if (c.fall) {
+    if (c.fall) {
       c.v[1] -= 4.4 * dt;
       if ((c.p[1] < state.lev && state.lev > lo) || c.o[1] <= 0) {
         c.fall = false;
@@ -120,7 +114,7 @@ export function advance(dt, jump = false) {
           dz = a.p[2] - b.p[2],
           d = Math.hypot(dx, dy, dz),
           m = (a.h + b.h) * 0.96;
-        if (d < m && d > 0.01 && (a === drag?.c || b === drag?.c || a.fall || b.fall)) {
+        if (d < m && d > 0.01 && (a.fall || b.fall)) {
           const f = ((m - d) / d) * 34 * dt;
           for (const [c, s] of [
             [a, 1],
@@ -140,27 +134,6 @@ export function advance(dt, jump = false) {
   state.flow.place(cam.x - cam.w * 1.0, cam.y - cam.w * state.asp, cam.w * 2, cam.w * state.asp * 2);
   aim(p);
   if (jump) state.flow.w.set(state.flow.wet);
-  if (hand.on && hand.fresh) {
-    const u = clamp(hand.u, -5, 5),
-      v = clamp(hand.v, -5, 5),
-      sp = Math.hypot(u, v);
-    state.flow.splat(hand.x, hand.y, 0.16, (i, w) => {
-      state.flow.u[i] += (u * 0.55 - state.flow.u[i]) * w * 0.55;
-      state.flow.v[i] += (v * 0.55 - state.flow.v[i]) * w * 0.55;
-      state.flow.f[i] *= 1 - w * Math.min(0.5, sp * 0.1);
-      state.flow.w[i] *= 1 - w * w * Math.min(0.95, sp * 0.5);
-    });
-    if (sp > 0.5)
-      for (let i = 0; i < fizz.n; i++)
-        if (fizz.r[i] > 0) {
-          const d = Math.hypot(fizz.x[i] - hand.x, fizz.y[i] - hand.y);
-          if (d < 0.045 && R() < sp * 0.1) fizz.letGo(i, u * 0.1);
-        }
-    hand.fresh = false;
-  }
-  hand.u *= 0.8;
-  hand.v *= 0.8;
-  hand.turns = Math.max(0, hand.turns - dt * 2.4);
   if (state.blown > 0) {
     state.blown -= dt;
     const [bx, b0] = tip(),
