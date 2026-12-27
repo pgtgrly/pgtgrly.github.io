@@ -5,7 +5,8 @@ import { Body } from '../folio/body.js';
 import { dog, robot } from '../folio/crew.js';
 import { fruit, seed } from '../folio/fruit.js';
 import { cloud } from '../folio/smoke.js';
-import { letter } from '../folio/letter.js';
+import { rgb } from '../folio/dyes.js';
+import { kernel, letter } from '../folio/letter.js';
 import { clamp, mix, smooth } from '../folio/sums.js';
 import { apps } from '../apps.js';
 import { before, game, mixed, tiles } from '../words.js';
@@ -46,6 +47,81 @@ export default function (press, words, el) {
   }));
   let [clock, times, on] = [-1, 0, true]; // clock: seconds since somebody set it off
   let place = null;
+  const button = document.querySelector('[data-bang]');
+  let roll = 1,
+    phase = 0;
+  let seedMotion, specimen;
+  const coats = new Map();
+  const texture = (app) => {
+    if (!coats.has(app)) {
+      if (coats.size >= 5) {
+        const first = coats.keys().next().value;
+        gl.deleteTexture(coats.get(first));
+        coats.delete(first);
+      }
+      coats.set(app, kernel(press, app));
+    }
+    return coats.get(app);
+  };
+  // The new seed is too large for the tray. Its five offspring lie on the page below.
+  const present = (sheet) => {
+    const k = smooth(0, 1, roll);
+    const bounce = Math.sin(k * Math.PI);
+    const turn = seedMotion === 'orbit';
+    const drop = seedMotion === 'pour';
+    const pull = seedMotion === 'attract';
+    const { big, bed, centre } = place;
+    const shake = pull ? -0.25 : 0.15;
+    for (let i = 0; i < specimen.length; i++) {
+      const it = specimen[i];
+      it.hidden = on;
+      if (on) continue;
+      const z = i === 0 ? 0 : i - 3;
+      const offset = Math.sin(k * Math.PI * 2 + z * 0.5) * bounce;
+      const size = i ? place.bean * (1 - Math.abs(z) * 0.05) : big * place.head;
+      const x = i
+        ? place.mid + z * Math.min(place.step, place.mid * 0.35) * (1 + (pull ? -0.65 * bounce : 0))
+        : centre;
+      const y = i ? place.floor : bed;
+      const tilt = i ? z * 0.14 : pull ? -0.07 : drop ? 0.02 : 0.09;
+      it.put[0] = x + (turn ? 0.22 * offset * big : 0);
+      it.put[1] = y - size / 2 - (drop ? 0.39 * (1 - k) : 0.14 * Math.abs(offset)) * big;
+      it.put[2] = size * (1 + 0.08 * bounce);
+      it.rot[1] = offset * shake;
+      it.rot[2] = tilt + phase * (i ? 0.33 : 0.15) + (turn ? bounce * 0.44 : offset * shake);
+      it.box = [x - size * 0.54, y - size * 1.1, size * 1.08, size * 1.2];
+      sheet.pose(it);
+    }
+  };
+  const select = (sheet, app, snap) => {
+    on = !app || (app === game && !!tiles.length);
+    phase = 0;
+    if (button) button.textContent = on ? 'Burst the fruit' : 'Roll the seeds';
+    clock = -1;
+    roll = snap ? 1 : 0;
+    const coat = on ? null : texture(app);
+    seedMotion = app?.motion;
+    const mark = rgb({ attract: 'madder', orbit: 'plum', pour: 'verdigris' }[seedMotion] ?? 'gamboge');
+    for (const it of sheet.items) {
+      if (it.name === 'fruit' || it.name === 'steam') it.hidden = !on;
+      if (it.name === 'puff') it.hidden = true;
+      if (it.name === 'steam') it.more = 0.86;
+      if (it.name === 'fruit') it.more = { seeds: 1 };
+      if (it.name === 'robot') it.more = { pour: on ? 1 : 0 };
+      if (it.name === 'dog') it.more = {};
+      if (it.bean) it.hidden = !on || !it.bean.there;
+      if (it.kernel) {
+        it.coat = coat;
+        it.mark = mark;
+      }
+    }
+    if (on) {
+      settle(order());
+      lie(sheet);
+    }
+    present(sheet);
+    sheet.all();
+  };
 
   const slots = (n) =>
     Array.from({ length: n }, (_, i) => [place.mid + (i - (n - 1) / 2) * place.step, place.floor]);
@@ -125,7 +201,11 @@ export default function (press, words, el) {
       const n = Math.max(beans.length, 3);
       const step = Math.min((w * (phone ? 0.93 : 0.62)) / n, h * 0.155);
       place = {
-        mid: w * (phone ? 0.5 : 0.5),
+        mid: w / 2,
+        big,
+        bed: floor,
+        head: phone ? 1.057 : 1.1,
+        centre: phone ? x - w * 0.023 : x,
         step,
         floor: h * 0.965,
         heart: [x, floor - big * 0.45],
@@ -139,6 +219,19 @@ export default function (press, words, el) {
       const stem = [x - big * 0.27, floor - big * 1.14];
       // it goes up over the edge of the plate and curls on the paper; on a phone there is no room for that
       const smoke = (stem[1] + (phone ? -8 : OVER * 0.86)) / 1.02;
+      specimen = Array.from({ length: 6 }, (_, i) => ({
+        name: 'kernel' + i,
+        kernel: true,
+        body: bodies.bean,
+        put: [0, 0, 1, 0.4],
+        box: [0, 0, 1, 1],
+        rot: [0, 0, 0],
+        coatWay: [0, 0, 0, 1],
+        holds: true,
+        note: 3 + i,
+        long: 0.8,
+        touched: () => sheet.done && plate.bang(sheet),
+      }));
       const items = [
         {
           name: 'steam',
@@ -200,6 +293,7 @@ export default function (press, words, el) {
           more: 0,
           room: 0,
         },
+        ...specimen,
         ...beans.map((b) => ({
           name: `bean${b.i}`,
           body: bodies.bean,
@@ -215,32 +309,29 @@ export default function (press, words, el) {
         })),
       ];
       sheet.items = items; // so that the seeds can be laid out
-      settle(order());
       items.forEach((it) => Object.assign(it, { spin: [0, 0], fall: [0, 0], c: it.c ?? [0, 0, 0] }));
-      lie(sheet);
+      select(sheet, apps.app, true);
       if (!sheet.wired) {
         sheet.wired = true;
-        on = !apps.app || apps.app === game;
-        document.querySelector('[data-bang]')?.addEventListener('click', () => plate.bang(sheet));
-        apps.on(({ app }) => {
-          const now = app === game;
-          if (now === on) return;
-          on = now;
-          // the letters belong to one app: they go back in while another is being shown
-          for (const b of beans) {
-            if (!b.there) continue;
-            const home = slots(order().length)[b.slot] ?? place.heart;
-            if (on) send(b, place.heart, home, place.high * 0.5, 0.05 * b.slot);
-            else send(b, b.to, place.heart, place.high * 0.4, 0.04 * b.slot);
-          }
-          if (sheet.still) beans.forEach((b) => (b.k = 2));
-          lie(sheet);
-          sheet.wake();
+        button?.addEventListener('click', () => plate.bang(sheet));
+        apps.onFrame(({ app }) => {
+          select(sheet, app, sheet.still);
+          if (!on) sheet.play?.('land', { pan: 0, step: 3 });
+          sheet.reprint();
         });
       }
       return items;
     },
     bang(sheet) {
+      if (!on) {
+        phase = phase > 0 ? -1 : 1;
+        roll = sheet.still ? 1 : 0;
+        present(sheet);
+        sheet.all();
+        sheet.play?.('land', { pan: 0, step: phase > 0 ? 4 : 1 });
+        sheet.reprint();
+        return;
+      }
       if (clock >= 0 && clock < FUSE + SPRUNG) return;
       clock = 0;
       sheet.play?.('fuse');
@@ -254,6 +345,12 @@ export default function (press, words, el) {
     },
     tick(dt, sheet) {
       if (!place) return false;
+      if (!on) {
+        if (roll >= 1) return false;
+        roll = Math.min(1, roll + dt / 0.57);
+        present(sheet);
+        return true;
+      }
       let moving = false;
       for (const b of beans) {
         if (!b.there || b.k >= 1.4) continue;

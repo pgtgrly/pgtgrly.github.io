@@ -7,7 +7,7 @@ import { WAY, wear } from '../folio/coats.js';
 import { smooth } from '../folio/sums.js';
 import { apps } from '../apps.js';
 
-const LONG = 2.1; // seconds from one shell to the next
+const LONG = 0.61; // seconds from one shell to the next
 const COLOURS = [
   { tint: ['bone', '#e7c79a', '#f6d9c0', 'rose'], mark: '#6b3119' },
   { tint: ['#f3e2c4', 'rose', '#fbe3cf', 'orange'], mark: '#7a2433' },
@@ -36,14 +36,24 @@ export default function (press) {
     kind: KINDS[i % KINDS.length],
     colours: COLOURS[i % COLOURS.length],
   }));
+  // Only the last four plates need their print kept on the card. 'from' and 'to' are the newest.
+  const recent = [];
   const dress = (one) => {
-    one.coat ??= numbers(gl, 4, wear(one.app)).t;
+    if (!one.coat) {
+      one.coat = numbers(gl, 4, wear(one.app)).t;
+      if (recent.length >= 4) {
+        const oldest = recent.shift();
+        gl.deleteTexture(oldest.coat);
+        oldest.coat = null;
+      }
+    } else recent.splice(recent.indexOf(one), 1);
+    recent.push(one);
     one.tint ??= new Float32Array(one.colours.tint.flatMap(rgb));
     one.mark ??= rgb(one.colours.mark);
     return one;
   };
   const of = (app) => dress(looks[Math.max(0, apps.list.indexOf(app))]);
-  let from = looks.length ? of(apps.app ?? apps.list[0]) : null;
+  let from = null;
   let to = null;
   let k = 0;
   let views = [];
@@ -59,6 +69,14 @@ export default function (press) {
       it.c = box[0].map((v, j) => (v + box[1][j]) / 2);
       it.rot = now.look.map((v, j) => v + VIEWS[sheet.phone ? 'narrow' : 'wide'][i][3][j]);
       it.put[2] = s / long;
+      if (to) {
+        const kick = Math.sin(Math.PI * e) * (i % 2 ? -1 : 1);
+        const cause = to.app.motion;
+        if (cause === 'orbit') it.rot[2] += kick * 0.56;
+        else if (cause === 'pour') it.rot[0] += kick * 0.34;
+        else if (cause === 'attract') it.rot[1] += kick * 0.48;
+        else it.put[2] *= 1 + Math.abs(kick) * 0.07;
+      }
       it.coat = from.coat;
       it.coat2 = to?.coat;
       it.mix = to ? Math.max(0.002, e) : 0;
@@ -69,7 +87,8 @@ export default function (press) {
   };
   return {
     lay(w, h, phone, sheet) {
-      if (!from) return [];
+      if (!looks.length) return [];
+      from ??= of(apps.app);
       views = VIEWS[phone ? 'narrow' : 'wide'].map(([x, y, s]) => [
         x * w,
         y * h,
@@ -92,13 +111,12 @@ export default function (press) {
       shape(sheet, items);
       if (!sheet.wired) {
         sheet.wired = true;
-        apps.on(({ app }) => {
+        apps.onFrame(({ app }) => {
           if (to) from = to;
           to = of(app);
           sheet.play?.('shell');
-          k = sheet.still ? 0.999 : 0;
-          sheet.wake?.();
-          return new Promise((done) => setTimeout(done, sheet.still ? 0 : LONG * 420));
+          k = sheet.still ? 1 : 0;
+          sheet.reprint();
         });
       }
       return items;

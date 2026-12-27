@@ -31,6 +31,10 @@ export function program(gl, vertex, fragment) {
   linked(gl, p, () => {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS))
       throw new Error(made.map((s) => gl.getShaderInfoLog(s)).join('\n') || gl.getProgramInfoLog(p));
+    for (const shader of made) {
+      gl.detachShader(p, shader);
+      gl.deleteShader(shader);
+    }
     for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
       const { name } = gl.getActiveUniform(p, i);
       at[name.replace('[0]', '')] = gl.getUniformLocation(p, name);
@@ -58,9 +62,13 @@ export function mesh(gl, form) {
     gl.vertexAttribPointer(6 + k, 4, gl.UNSIGNED_BYTE, true, 8, k * 4);
   }
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(form.corners), gl.STATIC_DRAW);
+  // WebGL reserves the highest index for primitive restart. The smaller
+  // figures fit the rest of the range, with no reduction in detail.
+  const small = form.count <= 65535,
+    Index = small ? Uint16Array : Uint32Array;
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Index(form.corners), gl.STATIC_DRAW);
   gl.bindVertexArray(null);
-  return { vao, many: form.corners.length };
+  return { vao, many: form.corners.length, type: small ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT };
 }
 
 // The bench: one big place to draw with smooth edges, shared by every plate, because it is needed for a moment only
