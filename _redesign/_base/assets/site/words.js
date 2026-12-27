@@ -35,18 +35,22 @@ export const spelling = (app) => {
 export const { before, after } = spelling(game);
 
 // One entry for each tile. The late ones only turn up after the bang. An empty list means: no tiles.
-export const tiles = [...after].map((letter, i) => ({ letter, i, late: i >= before.length }));
+export const tilesFor = (app) => {
+  const { before, after } = spelling(app);
+  return [...after].map((letter, i) => ({ letter, i, late: i >= before.length }));
+};
+export const tiles = tilesFor(game);
 
 // The tiles in another order, for a bang that mixes them up: a list of places in `tiles`. Always the same for the same
 // number, and every fourth time they are home again. `read(places)` is what they spell then.
 export const read = (places) => places.map((i) => after[i]).join('');
-export const mixed = (times) => {
-  const places = tiles.map((tile) => tile.i);
+export const mixed = (times, source = tiles) => {
+  const places = source.map((tile) => tile.i);
   if (times % 4 === 0) return places;
   for (let i = places.length - 1, r = times * 7919 + 13; i > 0; i--) {
     r = (r * 48271) % 2147483647;
     const j = r % (i + 1);
     [places[i], places[j]] = [places[j], places[i]];
   }
-  return read(places) === after ? places.reverse() : places;
+  return places.every((i, j) => source[i].letter === source[j].letter) ? places.reverse() : places;
 };
