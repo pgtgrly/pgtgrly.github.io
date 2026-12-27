@@ -18,7 +18,6 @@ export const root = document.documentElement,
   any = Math.random;
 export const stops = $$('.stop'),
   signs = $$('.words'),
-  cans = $('.cans'),
   touch = matchMedia('(hover: none)').matches,
   N = PIECES.length;
 export const say = sounds();
@@ -33,7 +32,7 @@ export function shape() {
   small = W < H * 0.95;
   short = small && H < 700;
   root.classList.toggle('short', short);
-  root.style.setProperty('--foot', (small ? (short ? 64 : 104) : 78) + 'px');
+  root.style.setProperty('--foot', '56px');
   root.style.setProperty('--h', H + 'px');
 }
 // the words first, on bare plaster, before the graphics card has to think

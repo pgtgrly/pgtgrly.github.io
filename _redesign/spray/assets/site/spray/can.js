@@ -1,18 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The visitor's can. Every stroke is kept as a few numbers, so the wall can be painted again exactly as they left it.
 import { clamp, mix, TAU, rng, hex } from './gl.js';
-import { PAINTS } from './tins.js';
-export const CAPS = [
-    ['Fat cap', 92, 1],
-    ['Skinny cap', 27, 1.25],
-    ['Marker', 13, 1],
-    ['Roller', 104, 1],
-  ],
-  FAR = [
-    ['Close up', 0.62, 1.5],
-    ['Arm’s length', 1, 1],
-    ['Far away', 2.3, 0.92],
-  ];
+import { PAINTS, CAPS, FAR } from './palette.js';
+export { CAPS, FAR };
 const KEY = 'spray-wall',
   LIMIT = 9000; // numbers kept, all strokes together
 export class Hand {

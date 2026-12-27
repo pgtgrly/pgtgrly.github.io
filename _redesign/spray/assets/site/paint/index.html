@@ -1,0 +1,828 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1a1a1b" />
+    <meta name="robots" content="noindex" />
+    <title>The paint wall</title>
+    <link rel="icon" href="../icon.svg" />
+    <link rel="stylesheet" href="../type/type.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #181818;
+        color: #fff7e8;
+        font:
+          600 17px/1.2 'Archivo Narrow',
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1250px;
+        margin: auto;
+        padding: 12px 20px 20px;
+      }
+      header,
+      footer,
+      .paint,
+      .bar {
+        display: flex;
+        gap: 0.55rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font:
+          400 clamp(1.55rem, 3.5vw, 3rem)/1 'Sedgwick Ave Display',
+          sans-serif;
+        transform: rotate(-2deg);
+        margin: 0 0.3em 0 0;
+      }
+      header {
+        justify-content: space-between;
+        margin-bottom: 0.55rem;
+      }
+      button,
+      a,
+      .export {
+        position: relative;
+        border: 0;
+        padding: 0.4rem 0.85rem;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: inherit;
+        background: #373738;
+        font: inherit;
+        border-radius: 3px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button:hover,
+      a:hover {
+        background: #515159;
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #ffcf25;
+        outline-offset: 3px;
+      }
+      .export,
+      [aria-pressed='true'] {
+        background: #ffcc22;
+        color: #171612;
+      }
+      .export:hover,
+      [aria-pressed='true']:hover {
+        background: #ffe16c;
+      }
+      .piece {
+        display: grid;
+        place-items: center;
+        background: repeating-linear-gradient(-45deg, #212122 0 7px, #252526 7px 14px);
+        box-shadow: 0 0 0 1px #414142;
+        overflow: hidden;
+      }
+      canvas {
+        width: 100%;
+        height: auto;
+        max-width: calc((100svh - 255px) * 1.6);
+        min-width: min(100%, 320px);
+        background: #d9cbb6;
+        touch-action: none;
+        cursor: crosshair;
+        display: block;
+      }
+      .paint {
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 16px 0 10px;
+      }
+      #palette {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 3px;
+      }
+      #palette button {
+        color: var(--ink);
+        background: none;
+        height: 78px;
+        min-width: 44px;
+        padding: 0;
+      }
+      #palette button[aria-pressed='true'] {
+        background: #393939;
+        box-shadow: inset 0 -4px #ffcc22;
+      }
+      .can {
+        position: relative;
+        width: 30px;
+        height: 50px;
+        border-radius: 7px 7px 3px 3px;
+        background:
+          linear-gradient(
+            90deg,
+            #12111b80,
+            transparent 25%,
+            #fff5 36%,
+            transparent 48%,
+            #0002 75%,
+            #15111e80
+          ),
+          linear-gradient(#ddd 9%, currentColor 10% 84%, #1a1a1a 85% 94%, #aaa 95%);
+        box-shadow:
+          inset 0 0 0 1px #ffffff38,
+          1.5px 3px 2px #0008;
+        transition: transform 0.16s;
+      }
+      .can:before {
+        content: '';
+        position: absolute;
+        top: -9px;
+        left: 10px;
+        width: 10px;
+        height: 9px;
+        background: radial-gradient(circle, #222 1.5px, #eee 2px);
+        border-radius: 2px;
+      }
+      .can:after {
+        content: '';
+        position: absolute;
+        top: 10px;
+        left: 6px;
+        width: 18px;
+        height: 25px;
+        transform: skew(-13deg);
+        background: repeating-linear-gradient(-45deg, #eee 0 3px, #1b1a1d 3px 6px);
+        clip-path: polygon(20% 0, 100% 0, 65% 36%, 100% 36%, 8% 100%, 39% 56%, 0 56%);
+      }
+      [aria-pressed='true'] .can {
+        transform: translateY(-5px) rotate(6deg);
+      }
+      .bar {
+        gap: 5px;
+      }
+      footer {
+        border-top: 1px solid #49494c;
+        padding-top: 12px;
+      }
+      #status {
+        margin: 0 auto 0 0;
+        color: #e1dacf;
+      }
+      #tip {
+        font-weight: 400;
+      }
+      input[type='text'] {
+        border: 0;
+        color: inherit;
+        font: inherit;
+        background: #373738;
+        min-height: 44px;
+        max-width: 9em;
+        padding-inline: 0.6em;
+        border-radius: 3px;
+      }
+      ::placeholder {
+        color: #cec9bb;
+      }
+      @media (max-width: 960px) {
+        .paint {
+          justify-content: center;
+          gap: 0.6rem;
+        }
+        canvas {
+          max-width: 100%;
+        }
+        #palette {
+          width: 100%;
+        }
+        .bar {
+          justify-content: center;
+        }
+      }
+      @media (max-width: 600px) {
+        main {
+          padding: 12px 8px;
+        }
+        header {
+          gap: 5px;
+        }
+        button,
+        a,
+        .export {
+          padding: 0.32rem 0.56rem;
+          font-size: 1rem;
+        }
+        .paint {
+          padding-top: 7px;
+          gap: 8px;
+        }
+        .can {
+          height: 44px;
+          width: 25px;
+        }
+        .can:after {
+          left: 4px;
+        }
+        #palette {
+          gap: 0;
+        }
+        #palette button {
+          height: 70px;
+          min-width: 0;
+        }
+        .bar {
+          display: grid;
+          width: 100%;
+          grid-template-columns: repeat(3, 1fr);
+        }
+        #type {
+          display: flex;
+          width: auto;
+          flex-wrap: nowrap;
+          gap: 4px;
+        }
+        #type input {
+          width: min(6em, 25vw);
+        }
+        footer {
+          justify-content: center;
+          gap: 0.4rem;
+        }
+        #status {
+          flex-basis: 100%;
+          text-align: center;
+          min-height: 2.5em;
+        }
+        #tip {
+          display: block;
+        }
+        h1 {
+          font-size: 1.4rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .can {
+          transition: none;
+        }
+      }
+      .tips {
+        color: #d0cac2;
+        margin: 1em auto;
+        max-width: 75ch;
+        text-align: center;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.45;
+      }
+      .tips span {
+        display: block;
+        color: #ffda73;
+        margin-top: 0.5em;
+      }
+      @media (max-width: 600px) {
+        .tips {
+          max-width: 38ch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="../" aria-label="Done, return to the mural">← Done</a>
+        <h1>The paint wall</h1>
+        <button class="export" id="export">Save PNG ↓</button>
+      </header>
+      <div class="piece">
+        <canvas
+          id="wall"
+          width="1600"
+          height="1000"
+          tabindex="0"
+          aria-label="Your wall. Paint with your finger, the mouse, or the arrow keys and space."
+        ></canvas>
+      </div>
+      <noscript>The paint wall needs JavaScript. Use Done to return to the mural.</noscript>
+      <div class="paint">
+        <div id="palette" role="group" aria-label="Cans"></div>
+        <div class="bar" role="group" aria-label="Painting tools">
+          <button id="cap">Fat cap</button><button id="reach">Close up</button
+          ><button id="shake">Shake</button> <button id="peel" aria-pressed="false">Peel</button
+          ><button id="wash">Wash off</button><button id="mural">Blank wall</button>
+        </div>
+      </div>
+      <footer>
+        <p id="status" role="status">Pick a can and make a mark.</p>
+        <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
+        <form id="type" class="bar">
+          <input
+            id="letters"
+            type="text"
+            autocomplete="off"
+            maxlength="14"
+            placeholder="Your tag"
+            aria-label="Text on your stencil"
+            required
+          /><button>Stencil</button>
+        </form>
+      </footer>
+      <p class="tips">
+        Choose a cap and paint on the brick. Shake the can for drips. Peel lifts your paint without disturbing
+        the mural. <span>Your work stays in this browser.</span>
+      </p>
+    </main>
+    <script type="module">
+      import { CAPS, FAR, PAINTS } from '../spray/palette.js';
+      const get = (id) => document.getElementById(id),
+        wall = get('wall'),
+        view = wall.getContext('2d');
+      const W = wall.width,
+        H = wall.height,
+        key = 'paint-studio-v1';
+      const layer = () => {
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        return c.getContext('2d', { willReadFrequently: true });
+      };
+      const base = layer(),
+        under = layer(),
+        front = layer();
+      const made = (seed) => () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+      const tau = Math.PI * 2;
+      const spot = (g, x, y, r, color) => {
+        g.fillStyle = color;
+        g.beginPath();
+        g.arc(x, y, r, 0, tau);
+        g.fill();
+      };
+      function brickwork() {
+        const g = base,
+          r = made(183);
+        g.fillStyle = '#ab9f8e';
+        g.fillRect(0, 0, W, H);
+        for (let row = 0; row < 16; row++) {
+          for (let j = -1; j < 11; j++) {
+            const x = j * 158 + (row % 2) * 79,
+              y = row * 66;
+            const k = 214 + Math.floor(r() * 18);
+            g.fillStyle = '#fcf6e9';
+            g.fillRect(x + 1, y + 1, 155, 63);
+            g.fillStyle = '#56463777';
+            g.fillRect(x + 2, y + 3, 154, 62);
+            g.fillStyle = 'rgb(' + [k, k - 10, k - 26] + ')';
+            g.beginPath();
+            g.roundRect(x + 2, y + 2, 153, 60, 3 + r() * 3);
+            g.fill();
+            for (let t = 0; t < 165; t++)
+              spot(g, x + 1 + r() * 154, y + 1 + r() * 62, r() * 2.6, r() < 0.5 ? '#fff9e22e' : '#41211515');
+          }
+        }
+        const q = g.getImageData(0, 0, W, H);
+        for (let i = 0; i < q.data.length; i += 4) {
+          const n = (r() - 0.5) * 35;
+          q.data[i] += n;
+          q.data[i + 1] += n;
+          q.data[i + 2] += n;
+        }
+        g.putImageData(q, 0, 0);
+      }
+      function splatter(g, r, x, y, size, color) {
+        for (let i = 0; i < 160; i++) {
+          const a = r() * tau,
+            d = (0.25 + r()) * size;
+          spot(g, x + Math.cos(a) * d, y + Math.sin(a) * d, r() ** 6 * size * 0.045 + 1, color);
+        }
+        for (let i = 0; i < 9; i++) {
+          const xx = x + (r() - 0.5) * size,
+            d = size * (0.5 + r() * 1.1),
+            w = 1 + r() * 5;
+          g.fillStyle = color;
+          g.fillRect(xx, y, w, d);
+          spot(g, xx + w / 2, y + d, w * 0.77, color);
+        }
+      }
+      function mural() {
+        const g = under,
+          r = made(99);
+        g.clearRect(0, 0, W, H);
+        g.save();
+        g.translate(W / 2, H / 2);
+        g.rotate(-0.105);
+        const black = '#151724',
+          cream = '#fff9e5',
+          turq = '#18c6b8',
+          pink = '#ff3463';
+        for (const [x, y, c] of [
+          [-423, -92, turq],
+          [395, 36, pink],
+          [-318, 185, '#ffbe14'],
+          [253, -185, '#244fd2'],
+        ]) {
+          splatter(g, r, x, y, 235, c);
+          for (let j = 0; j < 9; j++) spot(g, x + (r() - 0.5) * 234, y + (r() - 0.5) * 145, 88 + r() * 90, c);
+        }
+        // Half-tone ink fades into the bare brick.
+        g.save();
+        g.rotate(0.25);
+        for (let y = -17; y < 18; y++)
+          for (let x = -34; x < 35; x++) {
+            const d = 1 - Math.hypot(x / 34, y / 17);
+            if (d > 0) spot(g, x * 23, y * 23, Math.min(12, d * 18), '#101026a0');
+          }
+        g.restore();
+        for (const [x, y, s] of [
+          [-622, -274, 1],
+          [607, -228, 1.18],
+          [594, 260, 0.6],
+          [-662, 129, 0.6],
+        ]) {
+          g.save();
+          g.translate(x, y);
+          g.scale(s, s);
+          g.rotate(0.23);
+          g.fillStyle = cream;
+          g.strokeStyle = black;
+          g.lineWidth = 15;
+          g.lineJoin = 'round';
+          g.beginPath();
+          for (let j = 0; j < 8; j++) {
+            const a = (j * Math.PI) / 4,
+              v = j % 2 ? 19 : 78;
+            g.lineTo(Math.sin(a) * v, Math.cos(a) * v);
+          }
+          g.closePath();
+          g.stroke();
+          g.fill();
+          g.restore();
+        }
+        g.textAlign = 'center';
+        g.lineJoin = 'round';
+        for (const [line, y, size] of [
+          ['MAKE A', -24, 295],
+          ['MARK', 299, 389],
+        ]) {
+          g.font = size + 'px "Sedgwick Ave Display",sans-serif';
+          for (const [dy, dx, w, c] of [
+            [39, 12, 64, black],
+            [27, 12, 42, '#ef3256'],
+            [0, 0, 38, black],
+            [0, 0, 8, cream],
+          ]) {
+            g.strokeStyle = c;
+            g.lineWidth = w;
+            g.strokeText(line, dx, y + dy, 1000);
+          }
+          g.fillStyle = cream;
+          g.fillText(line, 0, y, 1000);
+        }
+        g.restore();
+      }
+      let ink = 3,
+        cap = 0,
+        reach = 0,
+        peel = false,
+        fresh = false,
+        stencil = '',
+        muralOn = true,
+        active,
+        brush,
+        px = 800,
+        py = 500,
+        keyboard = false;
+      const say = (msg) => (get('status').textContent = msg);
+      let strokes = [],
+        undone = [];
+      const colors = PAINTS.map(([name, color], i) => {
+        const b = document.createElement('button');
+        b.title = name;
+        b.setAttribute('aria-label', name);
+        b.style.setProperty('--ink', color);
+        const can = document.createElement('span');
+        can.className = 'can';
+        b.append(can);
+        b.onclick = () => {
+          ink = i;
+          peel = false;
+          sync();
+          say(name + ' selected.');
+        };
+        get('palette').append(b);
+        return b;
+      });
+      function sync() {
+        colors.forEach((b, i) => b.setAttribute('aria-pressed', i === ink && !peel));
+        get('cap').textContent = CAPS[cap][0];
+        get('reach').textContent = FAR[reach][0];
+        get('peel').setAttribute('aria-pressed', peel);
+        get('mural').textContent = muralOn ? 'Blank wall' : 'Show mural';
+        get('undo').disabled = !strokes.length;
+        get('redo').disabled = !undone.length;
+      }
+      function draw() {
+        view.drawImage(base.canvas, 0, 0);
+        if (muralOn) view.drawImage(under.canvas, 0, 0);
+        view.drawImage(front.canvas, 0, 0);
+        view.globalCompositeOperation = 'multiply';
+        view.globalAlpha = 0.62;
+        view.drawImage(base.canvas, 0, 0);
+        view.globalAlpha = 1;
+        view.globalCompositeOperation = 'source-over';
+        if (keyboard) {
+          view.strokeStyle = '#191924';
+          view.lineWidth = 7;
+          view.beginPath();
+          view.arc(px, py, 24, 0, tau);
+          view.stroke();
+          view.strokeStyle = 'white';
+          view.lineWidth = 3;
+          view.stroke();
+        }
+      }
+      function save() {
+        sync();
+        try {
+          localStorage.setItem(key, JSON.stringify({ strokes, muralOn }));
+        } catch {
+          say('Storage is full. Save a PNG to keep your work.');
+        }
+      }
+      function inkColor(g, s, y) {
+        if (s.ink !== 6) return PAINTS[s.ink][1];
+        const t = g.createLinearGradient(0, y - 65, 0, y + 65);
+        ['#565a66', '#f8fbff', '#abc3d4', '#373546', '#f1f4ff'].forEach((v, i) => t.addColorStop(i / 4, v));
+        return t;
+      }
+      function tool(s) {
+        const r = made(s.seed),
+          g = front,
+          hard = s.cap > 1;
+        let prev;
+        return ([x, y]) => {
+          const color = inkColor(g, s, y);
+          if (s.type) {
+            g.save();
+            g.translate(x, y);
+            g.rotate(-0.095);
+            g.font = '188px "Sedgwick Ave Display",sans-serif';
+            g.textAlign = 'center';
+            g.fillStyle = color;
+            g.fillText(s.type, 0, 65, Math.max(80, Math.min(x, W - x) * 2));
+            g.restore();
+            return;
+          }
+          const [a, b] = prev || [x, y],
+            d = Math.hypot(x - a, y - b);
+          if (s.peel) {
+            g.save();
+            g.globalCompositeOperation = 'destination-out';
+            g.lineCap = 'round';
+            g.lineWidth = 115;
+            g.beginPath();
+            g.moveTo(a, b);
+            g.lineTo(x + 0.01, y + 0.01);
+            g.stroke();
+            g.restore();
+          } else if (hard) {
+            g.save();
+            g.fillStyle = color;
+            g.strokeStyle = color;
+            g.lineWidth = CAPS[s.cap][1] * 1.75;
+            g.lineCap = s.cap === 2 ? 'round' : 'square';
+            g.beginPath();
+            g.moveTo(a, b);
+            g.lineTo(x + 0.1, y + 0.1);
+            g.stroke();
+            if (s.cap === 3)
+              for (let i = 0; i < 12; i++) {
+                g.fillStyle = '#ffffff20';
+                g.fillRect(x + r() * 175 - 87, y - 89, 1, 178);
+              }
+            g.restore();
+          } else {
+            const radius = CAPS[s.cap][1] * FAR[s.reach][1] * (s.fresh ? 1.2 : 1);
+            const n = Math.max(1, Math.ceil(d / (radius * 0.23)));
+            for (let j = 1; j <= n; j++) {
+              const xc = a + ((x - a) * j) / n,
+                yc = b + ((y - b) * j) / n;
+              const q = g.createRadialGradient(xc, yc, 0, xc, yc, radius);
+              q.addColorStop(0, PAINTS[s.ink][1] + 'ec');
+              q.addColorStop(0.58, PAINTS[s.ink][1] + '70');
+              q.addColorStop(1, PAINTS[s.ink][1] + '00');
+              g.fillStyle = q;
+              g.fillRect(xc - radius, yc - radius, 2 * radius, 2 * radius);
+              for (let z = 0; z < (s.fresh ? 52 : 28); z++) {
+                const u = tau * r(),
+                  dd = r() ** 0.65 * radius * 1.2;
+                spot(
+                  g,
+                  xc + Math.cos(u) * dd,
+                  yc + Math.sin(u) * dd,
+                  0.9 + r() ** 4 * (s.fresh ? 5 : 2),
+                  color,
+                );
+              }
+              if (s.fresh && (!prev || r() < 0.04)) {
+                const w = r() * 6 + 3,
+                  l = radius * (0.7 + 1.3 * r());
+                g.fillStyle = color;
+                g.fillRect(xc - w / 2, yc, w, l);
+                spot(g, xc, yc + l, w * 0.8, color);
+              }
+            }
+          }
+          prev = [x, y];
+        };
+      }
+      function replay() {
+        front.clearRect(0, 0, W, H);
+        for (const s of strokes) {
+          if (s.wash) front.clearRect(0, 0, W, H);
+          else s.path.forEach(tool(s));
+        }
+        draw();
+        sync();
+      }
+      function begin(p) {
+        active = {
+          ink,
+          cap,
+          reach,
+          peel,
+          fresh,
+          type: stencil,
+          seed: Math.floor(Math.random() * 0x80000000),
+          path: [p],
+        };
+        brush = tool(active);
+        brush(p);
+        fresh = false;
+        stencil = '';
+        draw();
+      }
+      function commit(s) {
+        strokes.push(s);
+        undone = [];
+        save();
+      }
+      function finish() {
+        if (!active) return;
+        const s = active;
+        active = null;
+        commit(s);
+      }
+      const point = (e) => {
+        const b = wall.getBoundingClientRect();
+        return [
+          Math.round(((e.clientX - b.left) * W) / b.width),
+          Math.round(((e.clientY - b.top) * H) / b.height),
+        ];
+      };
+      wall.addEventListener('pointerdown', (e) => {
+        if (e.button || active || !e.isPrimary) return;
+        keyboard = false;
+        wall.setPointerCapture(e.pointerId);
+        begin(point(e));
+        if (active.type) finish();
+      });
+      wall.addEventListener('pointermove', (e) => {
+        if (!active || !e.isPrimary) return;
+        const p = point(e),
+          [x, y] = active.path.at(-1);
+        if (Math.hypot(p[0] - x, p[1] - y) < 2) return;
+        active.path.push(p);
+        brush(p);
+        draw();
+      });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
+        wall.addEventListener(ev, (e) => {
+          if (e.isPrimary) finish();
+        });
+      wall.addEventListener('keydown', (e) => {
+        const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (delta) {
+          const speed = e.shiftKey ? 65 : 14;
+          px = Math.max(0, Math.min(W, px + delta[0] * speed));
+          py = Math.max(0, Math.min(H, py + delta[1] * speed));
+          keyboard = true;
+          e.preventDefault();
+          draw();
+        } else if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          begin([px, py]);
+          finish();
+        }
+      });
+      wall.onblur = () => {
+        keyboard = false;
+        draw();
+      };
+      get('undo').onclick = () => {
+        if (strokes.length) {
+          undone.push(strokes.pop());
+          replay();
+          save();
+        }
+      };
+      get('redo').onclick = () => {
+        if (undone.length) {
+          strokes.push(undone.pop());
+          replay();
+          save();
+        }
+      };
+      get('wash').onclick = () => {
+        if (strokes.length && !strokes.at(-1).wash) {
+          commit({ wash: true });
+          replay();
+          say('Paint washed off. Undo brings it back.');
+        }
+      };
+      get('mural').onclick = () => {
+        muralOn = !muralOn;
+        save();
+        draw();
+      };
+      get('cap').onclick = () => {
+        cap = (cap + 1) % CAPS.length;
+        peel = false;
+        stencil = '';
+        sync();
+      };
+      get('reach').onclick = () => {
+        reach = (reach + 1) % FAR.length;
+        if (cap > 1) cap = 0;
+        peel = false;
+        sync();
+      };
+      get('shake').onclick = () => {
+        fresh = true;
+        if (cap > 1) cap = 0;
+        peel = false;
+        sync();
+        say('Fresh paint. The next stroke will run.');
+      };
+      get('peel').onclick = () => {
+        peel = !peel;
+        stencil = '';
+        sync();
+        say(peel ? 'Rub away your strokes.' : 'Ready to paint.');
+      };
+      get('type').onsubmit = (e) => {
+        e.preventDefault();
+        stencil = get('letters').value.trim();
+        peel = false;
+        sync();
+        say('Tap the wall to print your stencil.');
+        wall.focus({ preventScroll: true });
+      };
+      get('export').onclick = () => {
+        keyboard = false;
+        draw();
+        wall.toBlob((blob) => {
+          if (!blob) return;
+          const a = document.createElement('a');
+          a.download = 'my-wall.png';
+          a.href = URL.createObjectURL(blob);
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+        });
+      };
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(data?.strokes)) {
+          strokes = data.strokes.filter(
+            (s) =>
+              s &&
+              (s.wash ||
+                (Array.isArray(s.path) &&
+                  s.path.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) &&
+                  PAINTS[s.ink] &&
+                  CAPS[s.cap] &&
+                  FAR[s.reach])),
+          );
+          muralOn = data.muralOn !== false;
+        }
+      } catch {}
+      brickwork();
+      sync();
+      await document.fonts.load('180px "Sedgwick Ave Display"').catch(() => {});
+      mural();
+      replay();
+    </script>
+  </body>
+</html>

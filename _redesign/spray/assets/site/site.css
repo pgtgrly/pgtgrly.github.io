@@ -176,11 +176,9 @@
 .lit body.front {
   touch-action: pan-y pinch-zoom;
 }
-.lit.holding .table {
-  touch-action: none;
-}
 .lit .table {
-  cursor: none;
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
 }
 .lit .stop {
   height: 100vh;
@@ -200,13 +198,8 @@
   opacity: 1;
   visibility: visible;
 }
-.drawn .words {
-  transition:
-    opacity 0.35s,
-    visibility 0s 0.35s;
-}
 .drawn .words.on {
-  transition: opacity 0.5s;
+  transition: opacity 0.18s;
 }
 .lit body.front {
   background: var(--wait, #cdbfa3);
@@ -253,59 +246,22 @@
 }
 .lit .desk {
   position: fixed;
-  z-index: 5;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--foot);
-  pointer-events: none;
+  z-index: 4;
+  right: 10px;
+  bottom: 8px;
 }
-.cans {
-  position: absolute;
-  left: 3vw;
-  bottom: 0;
-  display: flex;
-  pointer-events: auto;
-}
-.cans button {
-  width: 48px;
-  height: calc(var(--foot) + 22px);
-  padding: 0;
-  border: 0;
-  background: none;
+.lit .desk button {
+  border: 1px solid #f7efdf87;
+  border-radius: 2rem;
+  color: #fff9ec;
+  background: #161522;
+  padding: 0 1.05rem;
   cursor: pointer;
 }
-.tools {
-  position: absolute;
-  right: 3vw;
-  bottom: 10px;
-  display: flex;
-  pointer-events: auto;
-}
-.tools button {
-  min-height: 2.75rem;
-  padding: 0 0.85rem;
-  border: 0;
-  background: none;
-  color: #fff;
-  font: 800 1.1rem/1 var(--head);
-  white-space: nowrap;
-  text-shadow:
-    0 0 0.2em #0d0c12,
-    0 0 0.5em #0d0c12;
-}
-.tools button:hover {
-  text-decoration: underline;
-}
-.tools [aria-pressed='true'] {
-  background: #f7efdf;
+.lit .desk [aria-pressed='true'] {
+  background: #ffe484;
   color: #17161c;
-  text-shadow: none;
 }
-.desk :focus-visible {
-  outline-color: #fff;
-}
-
 .lit .first .copy {
   left: 69.5%;
   width: 26%;
@@ -413,18 +369,6 @@
 #say {
   position: absolute;
 }
-.tools .call {
-  background: #ffc814;
-  color: #17161c;
-  text-shadow: none;
-}
-.tools .down {
-  display: none;
-}
-.holding .words * {
-  pointer-events: none !important;
-}
-
 @media (max-aspect-ratio: 95/100) {
   .lit .top {
     left: 20px;
@@ -434,40 +378,6 @@
   }
   .top a {
     font-size: 1.06rem;
-  }
-  .cans {
-    left: 0;
-    right: 0;
-    bottom: 48px;
-    justify-content: space-around;
-    padding: 0 8px;
-  }
-  .cans button {
-    flex: 1 1 0;
-    width: auto;
-    height: 92px;
-  }
-  .tools {
-    left: 4px;
-    right: 4px;
-    bottom: 2px;
-    justify-content: space-between;
-  }
-  .tools button {
-    padding: 0 0.3rem;
-    font-size: 0.95rem;
-    min-width: 2.75rem;
-  }
-  .tools .wide {
-    display: none;
-  }
-  .holding .tools .down {
-    display: block;
-    background: #f7efdf;
-    color: #17161c;
-  }
-  .holding .tools .noise {
-    display: none;
   }
   .lit .stop .copy {
     left: 22px;
@@ -572,28 +482,6 @@
     padding-top: 0.8rem;
     font-size: 1.2rem;
   }
-}
-.short .cans {
-  bottom: 0;
-}
-.short .cans button {
-  height: 98px;
-}
-.short .tools {
-  display: none;
-}
-.short.holding .tools {
-  display: flex;
-  position: fixed;
-  top: 0;
-  bottom: auto;
-  left: 0;
-  right: 0;
-  padding: 0 4px;
-  background: #17161c;
-}
-.short.holding .top {
-  visibility: hidden;
 }
 .short .stop:is(.first, .work) .js-only.js-only {
   display: none !important;
@@ -851,4 +739,57 @@
     --exits-top: 22px;
     --exits-side: 20px;
   }
+}
+.front :is(a, button) {
+  font-family: var(--body);
+  font-weight: 700;
+  min-height: 44px;
+}
+.front .top a,
+.front .go a,
+.front .copy button {
+  display: inline-flex;
+  align-items: center;
+}
+.front .links a,
+.front .top a,
+.front .go a,
+.front .copy li a,
+.front .copy button,
+.front .desk button {
+  font-family: var(--body);
+  font-weight: 700;
+}
+.front .talks a,
+.front .posts-list a {
+  display: block;
+  align-content: center;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.front .talks b,
+.front .posts-list b {
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+.front .talks span,
+.front .posts-list time {
+  display: block;
+  font: 400 max(15px, 0.87em)/1.25 var(--body);
+}
+.lit .front .links a {
+  background: #f2ebda;
+  box-shadow: 0 1px 4px #22162754;
+  padding: 0.4rem;
+  min-height: 46px;
+}
+.front .last .aside a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+  padding-inline: 0.4em;
+  text-decoration: underline;
+  font: 700 1.1em/1.18 var(--body);
+  color: #17151c;
+  background: #ffda55;
 }

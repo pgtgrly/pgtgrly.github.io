@@ -2,17 +2,15 @@
 // One picture.
 import { now } from './now.js';
 import { gl, picture, cover, TAU, clamp, smooth, rng, hex } from '../spray/gl.js';
-import { PAINTS } from '../spray/tins.js';
-import { CAPS, FAR } from '../spray/can.js';
-import { W, H, small, still, any, touch, canvas } from './room.js';
-import { G, wall, face, snap, hand } from './sheets.js';
+import { W, H, small, still, any, canvas } from './room.js';
+import { G, wall, face, snap } from './sheets.js';
 import { bomb, mouse, bits, papers, moths, snail } from './alive.js';
 import { get, lay, base } from './layers.js';
 import { fill } from './stuck.js';
 import { strip } from './posters.js';
 import { crew, look, mist } from './crew.js';
 import { tone, lightAt } from './air.js';
-import { thing, puff, glow, away, painters, canAt } from './loose.js';
+import { thing, puff, glow, away, painters } from './loose.js';
 import { star } from './bang.js';
 
 function draw() {
@@ -100,7 +98,7 @@ function draw() {
   }
   if (now.piece === 5 && now.Q < 1)
     now.B.slaps.forEach((s, i) => {
-      const e = clamp((now.Q - 0.72 - i * 0.04) / 0.04);
+      const e = clamp((now.Q - 0.18 - i * 0.02) / 0.06);
       if (e > 0)
         thing('slap' + (i % 5), s[0], s[1], s[2] * (1.4 - 0.4 * e), (s[2] / 1.6) * (1.4 - 0.4 * e), s[3], {
           tint: lightAt(s[0], s[1]),
@@ -180,49 +178,6 @@ function draw() {
           shade: [(X - x) * 0.5, 30, 0.3, 14],
         });
       }
-  }
-  // the cans on the pavement; the one you picked is in your hand
-  const hold = mouse.seen && (!touch || mouse.down);
-  now.cansAt.forEach(([x, y, w], i) => {
-    if (i === hand.colour && hold) return;
-    const pick = i === hand.colour ? -7 : 0,
-      wob = mouse.over === i ? Math.sin(now.t * 22) * 0.03 : 0;
-    thing('can' + i, x, y - w * 1.45 + pick, w, w * 3.125, wob, {
-      tint: lightAt(x, now.B.ground, 1.05),
-      shade: [5, 3, 0.5, 8],
-    });
-  });
-  if (hold && !mouse.ui) {
-    const lt = lightAt(mouse.x, mouse.y, 1.05),
-      far = hand.far,
-      w = (small ? 34 : 50) * (1 + far * 0.14),
-      s = away(18 + far * 26),
-      j = mouse.shake > 0 ? Math.sin(now.t * 60) * 16 : 0,
-      x = mouse.x + j * 0.4,
-      y = mouse.y + j;
-    if (hand.cap === 3) {
-      const r = CAPS[3][1] * hand.k;
-      thing('frame', x, y + r * 0.62, r * 1.12, r * 1.5, 0, { tint: lt, shade: [...s, 0.28, 9] });
-      thing('sleeve', x, y, r, r * 0.3, 0, {
-        tint: hex(PAINTS[hand.colour][1]).map((c, i) => c * lt[i]),
-        shade: [s[0] * 0.4, s[1] * 0.4, 0.4, 7],
-      });
-    } else {
-      if (mouse.spray > 0.02 && hand.cap < 2) {
-        const c = hex(PAINTS[hand.colour][1]).map((c, i) => tone(c * 1.2) * lt[i]),
-          r = CAPS[hand.cap][1] * hand.k * FAR[far][1];
-        for (let i = 0; i < 2; i++)
-          puff(
-            mouse.x + (any() - 0.5) * r * 0.4,
-            mouse.y + (any() - 0.5) * r * 0.4,
-            r * 0.95,
-            c,
-            0.34 * mouse.spray,
-          );
-      }
-      canAt(hand.colour, x, y, w, 0.42 + mouse.tilt, lt, s);
-      if (hand.cap === 2) thing('chip0', x, y, 9, 9, 0, { tint: hex(PAINTS[hand.colour][1]) });
-    }
   }
   gl.disable(gl.BLEND);
 }

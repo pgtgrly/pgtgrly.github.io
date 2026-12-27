@@ -14,9 +14,9 @@ layout: null
 <div class="table" aria-hidden="true"><canvas class="world"></canvas></div>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
 <header class="stop first" id="front"><div class="words">
-  <h1>Pranav Garg</h1>
+  <h1>{{ t.name }}</h1>
   <div class="copy"><p class="big">{{ t.bio }}</p>
-  <p class="js-only on-mouse aside">Take a can and paint on it. Scroll, and somebody paints over the lot.</p><p class="js-only on-touch aside">Tap a can and paint on it. Swipe up, and somebody paints over the lot.</p></div>
+  <p class="js-only aside">Tap the wall for a dab of paint. Scroll to see who paints over it.</p></div>
 </div></header>
 <main id="words" tabindex="-1">
   <section class="stop studio" aria-labelledby="h-studio"><div class="words">
@@ -39,22 +39,21 @@ layout: null
   <section class="stop talk" aria-labelledby="h-talks"><div class="words">
     <div class="copy"><h2 id="h-talks">Talks</h2>
       <p>{{ t.talking }}</p>
-      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></div>
+      <ul class="talks">{% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b><span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}</ul></div>
   </div></section>
   <section class="stop written" aria-labelledby="h-posts"><div class="words">
     <div class="copy"><h2 id="h-posts">Things I’ve written</h2>
-      <ul class="posts-list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
+      <ul class="posts-list">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></a></li>{% endfor %}</ul>
       <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div>
   </div></section>
   <section class="stop last" aria-labelledby="h-links"><div class="words">
     <div class="copy"><h2 id="h-links">Find me</h2>
       <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
-      <p class="js-only on-mouse aside">The rest of the wall is yours. Paint on it, or just type. It’s still here next time you come.</p><p class="js-only on-touch aside">The rest of the wall is yours. What you paint is still here next time you come.</p></div>
+      <p class="js-only aside">Tap for a dab, or <a href="/assets/site/paint/">open the paint wall</a> for all eight cans.</p></div>
   </div></section>
 </main>
 <div class="desk js-only">
-  <div class="cans" role="radiogroup" aria-label="Paint cans"></div>
-  <div class="tools" role="group" aria-label="Things to do to the wall"><button type="button" class="down" data-do="down">Done</button><button type="button" data-do="cap">Fat cap</button><button type="button" data-do="far">Close up</button><button type="button" data-do="shake">Shake</button><button type="button" data-do="peel" aria-pressed="false">Peel</button><button type="button" data-do="wash">Wash<span class="wide"> mine</span> off</button><button type="button" class="noise" data-do="sound" aria-pressed="false">Sound</button></div>
+  <button type="button" class="noise" data-do="sound" aria-pressed="false">Sound</button>
 </div>
 <p id="say" class="vh" role="status"></p>
 <script type="module" src="/assets/site/kit/start.js"></script>

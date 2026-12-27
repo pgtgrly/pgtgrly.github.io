@@ -1,21 +1,20 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One step of time.
 import { now } from './now.js';
-import { clamp, hex } from '../spray/gl.js';
-import { PAINTS } from '../spray/tins.js';
-import { CAPS } from '../spray/can.js';
-import { W, H, root, q, still, pinned, stops, signs, N } from './room.js';
+import { clamp } from '../spray/gl.js';
+import { dwell } from '../dwell.js';
+import { H, root, q, still, pinned, stops, signs, N } from './room.js';
 import { known, hand } from './sheets.js';
-import { bomb, mouse, bits, papers, snail } from './alive.js';
+import { bomb, bits, papers, snail } from './alive.js';
 import { get } from './layers.js';
 import { mixAir } from './air.js';
-import { paint, done } from './strokes.js';
+import { paint } from './strokes.js';
 import { fuse } from './bang.js';
 import { step as crewStep } from './crew.js';
 
 export const tall = () => stops[1].offsetTop - stops[0].offsetTop || H,
-  goal = () => (pinned ? clamp(+q.get('u') || 0, 0, N - 1) : clamp(scrollY / tall(), 0, N - 1)),
-  SHOW = [0.38, 0.4, 0.4, 0.4, 0.4, 0.93];
+  goal = () => (pinned ? clamp(+q.get('u') || 0, 0, N - 1) : dwell(clamp(scrollY / tall(), 0, N - 1), 0.33)),
+  SHOW = [0.38, 0.4, 0.4, 0.4, 0.4, 0.4];
 export let intro = still || pinned ? 1.1 : 0.78,
   shown = -2;
 // what is to happen a little later, each thing under a name so that it can be called off
@@ -35,10 +34,9 @@ export function place() {
   now.Q = now.replay && i === 1 ? now.replay.q : i ? (f >= 0.9999 ? 1.1 : f) : intro;
   if (now.piece !== p0) {
     hand.runs.length = hand.out.length = 0;
-    done();
   }
   if (now.piece !== p0 || now.Q !== q0) now.dirty = true;
-  const s = now.Q >= SHOW[i] ? i : now.Q < 0.05 && i ? i - 1 : -1;
+  const s = now.Q >= SHOW[i] ? i : -1;
   if (s !== shown && !now.plain) {
     shown = s;
     signs.forEach((e, k) => e.classList.toggle('on', k === s));
@@ -55,7 +53,7 @@ export function step(dt, real = dt) {
   if (still || pinned) {
     now.pos = g;
   } else {
-    const r = (d > 0 ? (far > 1.15 ? 1.5 : 0.4) : far > 1.15 ? 2 : 0.95) * real;
+    const r = Math.max(3.2, far * 9) * real;
     now.pos = far <= r ? g : now.pos + Math.sign(d) * r;
     if (d) now.replay = null;
   }
@@ -92,19 +90,11 @@ export function step(dt, real = dt) {
   if (!still) {
     snail.x += dt * 0.0021;
     if (snail.x > 1.04) snail.x = -0.04;
-    const x = snail.x * W;
+
     if (now.piece && now.Q > 0.12 && now.Q < 0.34 && d > 0 && snail.by !== now.piece) {
       snail.by = now.piece;
       dye(get(now.piece).A.ways[0].rgb);
     }
-    if (
-      mouse.down &&
-      !now.peeling &&
-      mouse.spray > 0.1 &&
-      Math.hypot(mouse.x - x, mouse.y - now.B.ground + 16) < CAPS[hand.cap][1] * hand.k * 0.8 &&
-      hand.cap < 2
-    )
-      dye(hex(PAINTS[hand.colour][1]));
   }
   for (const b of bits) {
     b.life -= dt;
