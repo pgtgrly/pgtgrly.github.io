@@ -28,8 +28,8 @@ export class World {
     this.sun = 0.26;
     this.more = {}; // what else is done to the photons (studio.js)
     this.smoke = { x: 0, y: 0, k: 0 };
-    this.m = { x: -999, y: -999, on: false }; // the pointer
-    this.hold = null; // what it holds: { o: a glass, or null for the light itself, far }
+    this.m = { x: -999, y: -999, on: false }; // the last tap
+    this.poolUntil = 0;
     this.scale = card.soft && !calm ? 0.5 : 1;
     this.sound = { play() {}, mood() {}, on: false };
     this.place = new Place();
@@ -59,11 +59,9 @@ export class World {
     const g = this.place.spots[0];
     return g ? this.wordOf(this.says(g)).b : this.light.none.b;
   }
-  // the box a word is written in, in the window. The first one goes along with its slab
+  // The box for the word, in window coordinates.
   boxOf({ g }) {
-    const slab = this.glasses.all[0],
-      along = slab?.name === 'slab' && g === this.place.spots[0];
-    return [g.x + (along ? slab.ox : 0), g.y - this.sy + (along ? slab.oy : 0), g.w, g.h];
+    return [g.x, g.y - this.sy, g.w, g.h];
   }
   /* ---- size ---- */
   // false when the window has no size yet
@@ -151,10 +149,11 @@ export class World {
   get pace() {
     return 1 / 1.7;
   }
-  // a finger on the light gathers it, and where it stays the cloth begins to burn
+  // Gather at the tapped point on the cloth, even if the page moves on.
   #finger(dt) {
-    const { hold, m, place, smoke } = this,
-      pressing = hold && !hold.o;
+    const { m, place, smoke } = this;
+    const pressing = this.t < this.poolUntil;
+    if (pressing) m.y = m.page - this.sy;
     this.gather = mix(this.gather, pressing ? 0.93 : 0, 1 - Math.exp(-dt * (pressing ? 3 : 4)));
     if (this.gather < 0.004) this.gather = 0;
     if (pressing && this.gather > 0.62) {

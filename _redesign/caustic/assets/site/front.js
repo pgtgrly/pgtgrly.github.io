@@ -31,7 +31,7 @@ export class Front extends World {
     this.sound = new Sound(plan);
     for (const g of this.place.spots) if (g.key === 'job') g.lines = [JOB];
     this.lost = 0; // seconds that the words stay misspelt
-    this.idle = 99; // since the pointer moved
+    this.idle = 99; // since the last tap
     this.studio = new Studio(this);
     this.duo = new Duo(this);
     this.stage = new Stage(this);
