@@ -6,4 +6,3 @@ og_alt: "The view into a kaleidoscope: PRANAV GARG in gold and cut glass among l
 pair: 38 # GEM and GEMSTONE: which two words its letters spell, from the list in _data/things.yml
 type: [josefin-sans.woff2, poiret-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 apps: spin # how one of the studio’s apps gives way to the next when the scene does not do it itself: see _base/assets/site/changes.js
-modules: [scope, page, tools, faces, words, apps, marks, draw, time, hands, tray, tune, gl/context, gl/shaders, cap/atlas, cap/bench, cap/shapes, cap/letters, cap/stones, cap/recipes, cap/chamber, cap/fill, tube/mirrors, tube/places, tube/words, tube/paper, studio/mark, studio/charms, studio/joints, studio/crew, studio/mosaic, studio/showing, studio/bang, sound/sound] # asked for all at once by the front page

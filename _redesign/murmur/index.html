@@ -8,7 +8,6 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign mods = "gl,scene,story,layout,hand,flock/flock,flock/birds,flock/shapes,flock/figure,flock/places,marsh/marsh,marsh/sky.glsl,marsh/plants,studio/show,crew/bones,crew/poses,crew/pair,kit/shape" | split: "," %}{% for m in mods %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>

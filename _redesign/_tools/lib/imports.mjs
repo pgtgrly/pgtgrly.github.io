@@ -5,11 +5,14 @@
 //
 // Every script is linked the way a browser links it, and none of them runs. A world whose import fails shows only its
 // words, without a word of complaint, so assemble.py asks this last. One line for each fault, and a failing exit code.
+import process from 'node:process';
+import { preload } from './preload.mjs';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { SourceTextModule } from 'node:vm';
 
 const [site, folder = 'remix'] = process.argv.slice(2);
+const edges = new Map();
 const faults = new Set();
 let made = new Map();
 
@@ -25,6 +28,9 @@ function load(file) {
 function follow(wanted, from) {
   const file = place(wanted, join(site, from.identifier));
   if (!existsSync(file)) throw new Error(`asks for ${wanted}, which isn't there (${from.identifier})`);
+  const here = join(site, from.identifier);
+  if (!edges.has(here)) edges.set(here, new Set());
+  edges.get(here).add(file);
   return load(file);
 }
 
@@ -44,5 +50,6 @@ for (const name of readdirSync(join(site, folder), { recursive: true })) {
     if (!existsSync(place(wanted, file))) faults.add(`${short(file)}: asks for ${wanted} later, which isn't there`);
   }
 }
+if (!faults.size && process.argv.includes('--preload')) preload(site, folder, edges);
 for (const f of faults) console.log(f);
 process.exitCode = faults.size ? 1 : 0;

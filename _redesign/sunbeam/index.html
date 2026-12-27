@@ -13,7 +13,6 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign mods = "scene,stage,lamp,shaders,moods,ruler,draw,colours,letters,chain,gas,sun,light,botch,fetch,star,space,globes,rocket,leaf,plant,cells,land,room,mind,edge,dive,ways,apps,words,changes,marks,faces" | split: "," %}{% for f in mods %}<link rel="modulepreload" href="/assets/site/{{ f }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>

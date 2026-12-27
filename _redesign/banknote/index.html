@@ -7,11 +7,6 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<link rel="modulepreload" href="/assets/site/scene.js">
-{% assign parts = 'words,apps,faces,marks,tune,sound/sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="/assets/site/{{ f }}.js">
-{% endfor -%}
-{% assign parts = 'gl,note,cut,burin,sheet,plates,forms,rig,scenes,side,front,octopus,studio,bomb,machine,wheels,coin,botch,dog,guest,bodies,light,vine,dark,glow,tiny,snail,last,press,printing,type,folding,doings,hand,memory,sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="/assets/site/banknote/{{ f }}.js">
-{% endfor -%}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>

@@ -5,7 +5,6 @@ kit: true
 gl: true
 early: js # set at once where WebGL works; without it the page stands on its own words
 early_inner: js
-modules: [main, kit/shape, faces, words, apps, sound/sound, tune, gl, spinner, hanging, weaving, air, holes, mend, figures, crew, fuse, hands, page, changes, sound/voices, sound/theory, sound/score, draft, shaders/thread, shaders/spin, shaders/hang, shaders/bits, crew/botch, crew/fetch, crew/darner, cloths, shaders/light, crew/draw, cloths/silk, cloths/cotton, cloths/studio, kit/strokes, marks]
 theme_color: "#2a120a"
 og_alt: "The name Pranav Garg woven in gold thread into red Kanchipuram silk, still on the loom, with a brass pick glass lying on the cloth."
 pair: 47 # which of the game’s word pairs it shows

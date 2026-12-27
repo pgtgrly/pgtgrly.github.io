@@ -123,9 +123,6 @@ for n in names:
     # Liquid files: words from content/, this design's own files, its own data
     inc = {f for f in os.listdir(f'{D}/_includes')} if os.path.isdir(f'{D}/_includes') else set()
     def liquid(s):
-        # a list of modules to fetch early names both this design's own and the shared ones
-        both = lambda m: f"{{%- assign one = {m[1]} | prepend: ',' | append: ',' -%}}{{% if {m[1]} contains 'kit/' or {m[1]} contains 'sound/' or ',{','.join(SHARED)},' contains one %}}{PARTS}/{{% else %}}{WORLDS}/{n}/{{% endif %}}{{{{ {m[1]} }}}}.js"
-        s = re.sub(r'/assets/site/\{\{\s*(\w+)\s*\}\}\.js', both, s)
         s = path(words(s), True); s = re.sub(r'\{%(-?) include ([\w.-]+)', lambda m: '{%' + m.group(1) + ' include remix/' + (f'worlds/{n}/' if m.group(2) in inc else '') + m.group(2), s)
         s = s.replace('site.data.look.', 'page.look.')
         for e in extra: s = s.replace('site.data.' + e, 'page.' + e)
@@ -170,6 +167,6 @@ for top in (OUT + WORLDS, AT): squeeze.folder(top) # smaller scripts and styles:
 put('_includes/remix/pick.html', read(f'{LIVE}/pick.html').replace('/*ASKS*/', ', '.join('{{ ' + e + ' | jsonify }}' for e in asks)))
 notice.folder(OUT, leave=['content/'] if AGAIN else []) # every page, script and style says whose it is, also the ones made here
 if shutil.which('node'): # does every import lead somewhere? A world with a broken one shows only its words
-    broken = subprocess.run(['node', '--experimental-vm-modules', '--no-warnings', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib', 'imports.mjs'), OUT], capture_output=True, text=True); assert broken.returncode == 0, broken.stdout + broken.stderr
-else: print('node is not installed, so the imports between scripts were not checked')
+    broken = subprocess.run(['node', '--experimental-vm-modules', '--no-warnings', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib', 'imports.mjs'), OUT, 'remix', '--preload'], capture_output=True, text=True); assert broken.returncode == 0, broken.stdout + broken.stderr
+else: print('node is not installed, so the imports between scripts were not checked or preloaded')
 print(len(listed), 'designs in', OUT)

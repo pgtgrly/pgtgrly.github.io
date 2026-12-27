@@ -7,9 +7,6 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<link rel="modulepreload" href="/assets/site/scene.js">
-{% assign files = 'gl,second,light,things,drops,name' | split: ',' %}{% for f in files -%}<link rel="modulepreload" href="/assets/site/instant/{{ f }}.js">
-{% endfor -%}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>

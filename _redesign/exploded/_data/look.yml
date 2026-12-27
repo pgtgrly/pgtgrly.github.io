@@ -7,4 +7,3 @@ og_alt: "A wristwatch on white paper. Its blue enamel dial says Pranav Garg in s
 pair: 59 # DROP, and DROPLET after the bang
 apps: through # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [dm-mono-400.woff2, dm-sans.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
-modules: [watch, kit/three.min, kit/shape, sound/sound, sound/voices, sound/theory, apps, words, changes, tune, sound/score, parts, kit/geo, faces, parts/front, kit/strokes, metal, finish, kit/look, parts/dial, parts/where, parts/window, parts/ice, parts/letters, parts/guest, parts/works, parts/jewels, parts/stranger, kit/studio, parts/bridges, parts/outside, parts/strap, stage, clockwork, turntable, marks, crew, place, crew/botch, crew/toy, crew/fetch, fuse, sparks, hand, parts/say, notes, poses] # asked for at once, instead of one after another as each is found

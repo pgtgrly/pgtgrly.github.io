@@ -3,7 +3,6 @@ title: "Hanging objects"
 says: "A sunlit hall of everyday things on threads that spell the name from one spot only." # both are for the page with all the worlds
 kit: true
 gl: true
-modules: [main, apps, hall, picture, places, words, sound/sound, tune, boards, swarm, crew, fuse, hands, words-on-walls, kit/shape, turns, changes, kit/three.min, kit/look, light, programs, room, cloud, hang, things, sound/voices, sound/theory, sound/score, marks, crew/robot, crew/dog, props, things/cut, things/big, things/outings, things/house, things/kitchen, things/drawer, kit/mascot, kit/geo, crew/dips, kit/mascot-flat]
 early: js # set at once where WebGL works; without it the page stands on its own words
 theme_color: "#d9d2c6"
 og_alt: "Pranav Garg in huge letters, made of ladders, kites, lamps, fish and chairs that hang on threads in a sunlit gallery."

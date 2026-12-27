@@ -27,26 +27,6 @@ const sized = () =>
     look();
   });
 if (able()) {
-  // ask for every part at once, so the browser doesn't have to open one file to find out about the next
-  for (const n of [
-    './kit/three.min',
-    './tour',
-    './shape',
-    './insects',
-    './look',
-    './land',
-    './ants',
-    './nest',
-    './field',
-    './canopy',
-    './toys',
-    './kit/mascot',
-  ]) {
-    const l = document.createElement('link');
-    l.rel = 'modulepreload';
-    l.href = new URL(`${n}.js`, import.meta.url);
-    document.head.append(l);
-  }
   await sized();
   await import('./tour.js').catch((e) => {
     console.warn('The colony could not start, so the page is showing its labels alone.', e);

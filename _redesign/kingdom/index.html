@@ -8,8 +8,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign files = "scene,tune,apps,marks,changes,words,kingdom/engine,kingdom/map,kingdom/letters,kingdom/bricks,kingdom/builder,kingdom/isle-city,kingdom/isle-works,kingdom/isle-harbour,kingdom/isle-library,kingdom/land,kingdom/colours,kingdom/folk,kingdom/yard,kingdom/mine,kingdom/sea,kingdom/works,kingdom/crest,kingdom/duo,kingdom/dragon,kingdom/sky,kingdom/life,kit/three.min,kit/shape,kit/mascot,sound/sound,sound/voices,sound/theory,sound/score" | split: "," %}{% for n in files %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
-{% endfor %}</head>
+</head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
 {% include exits.html %}

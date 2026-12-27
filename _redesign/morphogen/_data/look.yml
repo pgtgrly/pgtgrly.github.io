@@ -7,4 +7,3 @@ og_alt: "A leopard lying along the edge of a bright pink page, looking at you. T
 pair: 49 # which of the game’s word pairs it shows
 apps: dots # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [rubik.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
-modules: [main, set, page, layout, cast, places, burst, pointing, studio, knob, chips, noises, tune, coat, dial, brand, sdf, forms/index, forms/leopard, forms/zebra, forms/puffer, forms/box, forms/chameleon, forms/python, forms/crew, forms/flounder, animals/parts, animals/touch, animals/leopard, animals/zebra, animals/puffer, animals/boxfish, animals/chameleon, animals/python, animals/crew, animals/flounder, words, apps, marks, changes, sound/sound, sound/voices, sound/score, sound/theory, kit/three.min, kit/shape] # loaded ahead, so that nothing waits for its neighbour

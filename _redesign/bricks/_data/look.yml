@@ -4,7 +4,6 @@ says: "One box of toy bricks by a window, rebuilt into every part of the site." 
 kit: true
 theme_color: "#5fa3b4"
 og_alt: "The name Pranav Garg built as a sign as tall as a child's table lamp out of thousands of shiny coloured toy bricks, on a green studded plate, with an orange brick robot looking over the top and a small white brick dog sitting in front."
-modules: [bricks, bricks/animals, bricks/apps, bricks/booklet, bricks/botch, bricks/box, bricks/builds/board, bricks/builds/name, bricks/builds/rainbow, bricks/builds/rocket, bricks/builds/stage, bricks/builds/studio, bricks/builds/writer, bricks/buttons, bricks/crew, bricks/dog, bricks/doings, bricks/dots, bricks/falling, bricks/flight, bricks/hand, bricks/letters, bricks/loose, bricks/now, bricks/order, bricks/pieces, bricks/plastic, bricks/room, bricks/scene, bricks/set, bricks/sorting, bricks/sounds, bricks/support, bricks/tiles, bricks/typing, bricks/view, tune, words, apps, marks, changes, sound/sound, kit/three.min, kit/look, kit/shape]
 pair: 12
 apps: drop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [fredoka.woff2, stud.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest

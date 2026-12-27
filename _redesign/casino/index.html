@@ -8,8 +8,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('slow')},1500)</script>
-{% assign mods = "scene,body,mats,chips,stuff,wheel,cards,art,end,play,print,words,kit/three.min,kit/world,kit/look,kit/shape,kit/geo,kit/strokes,kit/nature,kit/studio" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
-{% endfor %}</head>
+</head>
 <body class="front" id="top">
 <a class="skip" href="#studio">Skip to the words</a>
 {% include exits.html %}

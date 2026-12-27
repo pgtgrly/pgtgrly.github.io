@@ -7,7 +7,6 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-{% assign modules = "book,hands,words,apps,folio/press,folio/burin,folio/paper,folio/sheet,folio/form,folio/body,folio/gl,folio/letters/sea,folio/letters/land,plates/name,plates/fruit,plates/twig,sound/sound,sound/voices" | split: "," %}{% for m in modules %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">{% endfor %}
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>

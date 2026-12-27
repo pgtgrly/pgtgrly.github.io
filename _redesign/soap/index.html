@@ -7,8 +7,7 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-{% assign modules = "scene,kit/three.min,kit/geo,kit/shape,kit/studio,kit/mascot,soap/stage,soap/state,soap/morning,soap/noise,soap/house,soap/lens,soap/optics,soap/flow,soap/wire,soap/foam,soap/frames,soap/props,soap/sound,soap/letters,soap/hung,soap/blow,soap/studio,soap/crew,soap/mark,soap/shots,soap/picture,soap/hands,sound/sound,tune" | split: "," %}{% for m in modules %}<link rel="modulepreload" href="/assets/site/{{ m }}.js">
-{% endfor %}</head>
+</head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 {% include exits.html %}

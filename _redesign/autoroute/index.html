@@ -1,16 +1,14 @@
 ---
 layout: null
 ---
-{%- assign t = site.data.things -%}{%- assign s = t.studio -%}{%- assign mods = "main,bench,board,route,parts,shade,words,kit/three.min,kit/look,kit/geo,kit/shape,kit/strokes,kit/studio" | split: "," -%}
+{%- assign t = site.data.things -%}{%- assign s = t.studio -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<link rel="modulepreload" href="/assets/site/main.js"><link rel="modulepreload" href="/assets/site/scene.js"><link rel="modulepreload" href="/assets/site/state.js"><link rel="modulepreload" href="/assets/site/stage.js"><link rel="modulepreload" href="/assets/site/modules.js"><link rel="modulepreload" href="/assets/site/bang.js"><link rel="modulepreload" href="/assets/site/moves.js"><link rel="modulepreload" href="/assets/site/glow.js"><link rel="modulepreload" href="/assets/site/hands.js"><link rel="modulepreload" href="/assets/site/step.js">
 <script>document.documentElement.classList.add('js')</script>
-{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
-{% endfor %}</head>
+</head>
 <body class="front">
 <a class="skip" href="#work">Skip to my work</a>
 {% include exits.html %}

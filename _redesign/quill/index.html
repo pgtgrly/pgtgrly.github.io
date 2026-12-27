@@ -8,8 +8,7 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign files = "scene,stage,gpu,ink,layout,tune,apps,changes,marks,words,strips/light,strips/paper,strips/coils,strips/ribbons,strips/springs,strips/card,strips/lens,letters/alphabet,letters/field,letters/fills,pictures/sheet,pictures/path,pictures/name,pictures/peacock,pictures/balloons,pictures/roofs,pictures/hedge,pictures/bloom,pictures/studio,pictures/crew,pictures/puppet,pictures/marks,pictures/wave,kit/shape,sound/sound,sound/voices,sound/theory,sound/score" | split: "," %}{% for n in files %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
-{% endfor %}</head>
+</head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
 {% include exits.html %}

@@ -1,15 +1,14 @@
 ---
 layout: null
 ---
-{%- assign t = site.data.things -%}{%- assign s = t.studio -%}{%- assign mods = "main,world,gl,film,strings,shade,forms,kit/shape,kit/strokes" | split: "," -%}
+{%- assign t = site.data.things -%}{%- assign s = t.studio -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in mods %}<link rel="modulepreload" href="/assets/site/{{ n }}.js">
-{% endfor %}</head>
+</head>
 <body class="front">
 <a class="skip" href="#work">Skip to my work</a>
 {% include exits.html %}
