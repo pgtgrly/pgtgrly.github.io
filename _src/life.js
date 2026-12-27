@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The home page's background: Conway's Game of Life in three dimensions.
 // The top layer is the current generation; every older generation sinks one step below it,
-// so gliders leave staircases and oscillators grow pillars. Moving the pointer plants cells.
+// so gliders leave staircases and oscillators grow pillars. A tap or pointer movement plants cells.
 //
 // Source of assets/site/life.js. Rebuild after editing:
 //   npx esbuild _src/life.js --bundle --minify --format=esm --outfile=assets/site/life.js
@@ -13,7 +13,7 @@ import {
 
 const canvas = document.querySelector('[data-life]');
 const toggle = document.querySelector('[data-life-toggle]');
-if (canvas && window.WebGLRenderingContext) start();
+if (canvas && document.body.classList.contains('has-life')) start();
 
 function start() {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,7 +26,7 @@ function start() {
 
   let renderer;
   try { renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' }); }
-  catch { canvas.remove(); return; }
+  catch { document.body.classList.remove('has-life'); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   renderer.setClearColor(BG, 1);
 
@@ -115,6 +115,7 @@ function start() {
 
   // Camera: a slow orbit, nudged by the pointer.
   const aim = new Vector2(), look = new Vector2();
+  let width, height;
   let angle = 0.7;
   const place = () => {
     const r = small ? 50 : 54;
@@ -122,30 +123,48 @@ function start() {
     camera.position.set(Math.cos(a) * r, 30 + look.y * 4, Math.sin(a) * r);
     camera.lookAt(0, -LAYERS * H * 0.35, 0);
     // keep the towers to the right of the text on wide screens
-    const wide = innerWidth > 900;
-    camera.setViewOffset(innerWidth, innerHeight, wide ? -innerWidth * 0.24 : 0, wide ? 0 : innerHeight * 0.24, innerWidth, innerHeight);
+    const wide = width > 900;
+    camera.setViewOffset(width, height, wide ? -width * 0.24 : 0, wide ? 0 : height * 0.24, width, height);
   };
   const size = () => {
-    renderer.setSize(innerWidth, innerHeight, false);
-    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); place();
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    place();
   };
-  size(); addEventListener('resize', size);
+  size();
 
-  // Passive interaction: where the pointer points, cells are planted.
+  // Wait for a click on touch screens so that a scroll never plants cells.
   const ray = new Raycaster(), plane = new Plane(new Vector3(0, 1, 0), 0), hit = new Vector3(), ndc = new Vector2();
   let lastPlant = 0;
-  addEventListener('pointermove', e => {
-    aim.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
-    if (still || paused) return;
-    const now = performance.now(); if (now - lastPlant < 140) return;
-    ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  const plantAt = (e) => {
+    if (e.target.closest('a, button')) return;
+    const moving = e.type === 'pointermove';
+    if (moving && (paused || e.pointerType !== 'mouse')) return;
+    const { left, top } = canvas.getBoundingClientRect();
+    ndc.set((e.clientX - left) / width * 2 - 1, 1 - (e.clientY - top) / height * 2);
+    if (moving) aim.set(ndc.x, -ndc.y);
+    const now = performance.now();
+    if (moving && now - lastPlant < 140) return;
     ray.setFromCamera(ndc, camera);
     plane.constant = -world.position.y;
-    if (ray.ray.intersectPlane(plane, hit)) {
-      const gx = Math.round(hit.x + half), gy = Math.round(hit.z + half);
-      if (gx >= -2 && gx < N + 2 && gy >= -2 && gy < N + 2) { plant(gx, gy); lastPlant = now; }
+    if (!ray.ray.intersectPlane(plane, hit)) return;
+    const gx = Math.round(hit.x + half), gy = Math.round(hit.z + half);
+    if (gx < -2 || gx >= N + 2 || gy < -2 || gy >= N + 2) return;
+    plant(gx, gy);
+    lastPlant = now;
+    if (!moving) {
+      // A tap has an immediate result, even on a still page.
+      history[0].set(cur);
+      rebuild();
+      placeTop(1);
+      renderer.render(scene, camera);
     }
-  }, { passive: true });
+  };
+  addEventListener('pointermove', plantAt, { passive: true });
+  addEventListener('click', plantAt);
 
   let paused = still, visible = true, last = performance.now(), acc = 0, raf = 0;
   const frame = now => {
@@ -166,12 +185,18 @@ function start() {
   const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   placeTop(1); renderer.render(scene, camera);
   if (!paused) run();
+  new ResizeObserver(() => {
+    if (canvas.clientWidth === width && canvas.clientHeight === height) return;
+    size();
+    if (paused) renderer.render(scene, camera);
+  }).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !paused) run(); }).observe(canvas);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !paused) run(); });
 
   if (toggle) {
-    const label = () => { toggle.textContent = paused ? 'Play life' : 'Pause life'; toggle.setAttribute('aria-pressed', String(paused)); };
-    toggle.hidden = false; label();
+    const label = () => { toggle.textContent = paused ? 'Play life' : 'Pause life'; };
+    label();
+    toggle.parentElement.hidden = false;
     toggle.addEventListener('click', () => { paused = !paused; label(); if (!paused) run(); });
   }
 }

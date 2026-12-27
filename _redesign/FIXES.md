@@ -194,16 +194,16 @@ In a world, work in this order: scroll and tap only (R2), words that hold still 
 
 ## 6. Pages that are not worlds
 
-- [ ] **P1. The front page on a phone without 3D.** Serious, small, seen. The top 40% of the screen is empty and an outlined pill stands there with nothing in it.
+- [x] **P1. The front page on a phone without 3D.** Serious, small, seen. The top 40% of the screen is empty and an outlined pill stands there with nothing in it. On a 390 by 844 phone the name begins at y=84 with scripts off or no WebGL, and the note and canvas are hidden.
   - Where: `assets/site/site.css:108`, `:109` and `:114`, `index.html` (the last `p`), `_src/life.js`.
   - Fix: `has-life` is on the body from the start. Give the empty space and the note only to a class that `life.js` sets once it runs, or that a one-line WebGL2 test in the head sets before the first paint, so that nothing jumps. Hide the note while its button is hidden.
   - Fixed when: with WebGL off, the name stands in the upper third and there is no empty pill.
-- [ ] **P2. A picture for shared links.** Clear, small, code. `_includes/site-head.html` has no `og:image`, asks for the small Twitter card, and has no `theme-color`. The front page also says nothing about the person for search engines, while the worlds do (`_redesign/_base/_includes/person.html`).
+- [x] **P2. A picture for shared links.** Clear, small, code. `_includes/site-head.html` has no `og:image`, asks for the small Twitter card, and has no `theme-color`. The front page also says nothing about the person for search engines, while the worlds do (`_redesign/_base/_includes/person.html`). Checked the generated metadata, profile graph and local 1200 by 630 JPEG. Public card caches need a live deployment.
   - Fix: a 1200 by 630 picture of the front page with the name, `summary_large_image`, `theme-color`, and the same person data on `/`.
   - Fixed when: the page source has all four, and a link preview tool shows the picture.
-- [ ] **P3. The button that pauses the picture says it twice.** Minor, small, code. `_src/life.js:173` changes the label and `aria-pressed` together, so a screen reader hears "Play life, pressed". Keep the changing label and drop `aria-pressed`.
-- [ ] **P4. The phone never learns that a tap plants cells.** Minor, small, seen. `site.css:114` hides the sentence under 34rem. Show a short one: "Conway’s Game of Life. Tap to plant cells."
-- [ ] **P5. The picture may stretch on an iPhone.** Minor, small, likely. `canvas.life` is 100vh high, while `life.js:129` sizes it with `innerHeight`. Use the canvas’s own `clientWidth` and `clientHeight`.
+- [x] **P3. The button that pauses the picture says it twice.** Minor, small, code. `_src/life.js:173` changes the label and `aria-pressed` together, so a screen reader hears "Play life, pressed". Keep the changing label and drop `aria-pressed`.
+- [x] **P4. The phone never learns that a tap plants cells.** Minor, small, seen. `site.css:114` hides the sentence under 34rem. Show a short one: "Conway’s Game of Life. Tap to plant cells." A stationary tap now plants cells even with the animation paused.
+- [x] **P5. The picture may stretch on an iPhone.** Minor, small, likely. `canvas.life` is 100vh high, while `life.js:129` sizes it with `innerHeight`. Use the canvas’s own `clientWidth` and `clientHeight`. Resized a paused canvas and verified that its drawing buffer matches its layout at 390 and 428 px. iPhone not tested.
 - [ ] **P6. The list of worlds is hard to use.** Clear, medium, seen. Files: `_live/worlds.html`, `_live/plain.css`.
   - The order follows the folder names, so the titles look unsorted. Sort by title.
   - No search and no filter for 112 cards. Add a box that filters by title and line while typing.

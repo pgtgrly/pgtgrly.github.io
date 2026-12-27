@@ -26,6 +26,7 @@ a:hover { color: var(--link-hot); text-decoration-thickness: 3px; }
 .wrap { max-width: 46rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 2rem); }
 
 /* Home: the text sits over a living background. */
+body:not(.has-life) :is(canvas.life, .scrim, .life-note), .life-note[hidden], .life-note .tap { display: none; }
 canvas.life { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; }
 .scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, rgb(15 20 28 / .97) 0%, rgb(15 20 28 / .9) 34%, rgb(15 20 28 / .35) 58%, rgb(15 20 28 / 0) 76%); }
@@ -49,7 +50,6 @@ canvas.life { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0
   font: 400 0.9rem/1.4 var(--sans); color: var(--ink-2); background: rgb(15 20 28 / .82); border: 1px solid var(--rule); border-radius: 14px; padding: 0.5rem 0.9rem 0.5rem 0.5rem; }
 .life-toggle { flex: none; font: 600 0.92rem/1 var(--sans); color: var(--ink); background: rgb(15 20 28 / .7); border: 1.5px solid rgb(236 232 220 / .3); border-radius: 999px; padding: 0.5rem 0.85rem; cursor: pointer; }
 .life-toggle:hover { border-color: var(--ink); }
-.life-toggle[hidden] { display: none; }
 
 /* Site bar on inner pages */
 .bar { display: flex; gap: 0.3rem 1.2rem; flex-wrap: wrap; align-items: baseline; padding: 1.6rem 0 0; font-family: var(--sans); font-size: 1rem; }
@@ -104,13 +104,20 @@ canvas.life { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0
 .lost p { margin: 0 0 1.6rem; color: var(--ink-2); max-width: 46ch; text-wrap: pretty; }
 
 @media (max-width: 52rem) {
-  .scrim { background: linear-gradient(180deg, rgb(15 20 28 / .1) 0%, rgb(15 20 28 / .35) 30%, rgb(15 20 28 / .88) 48%, rgb(15 20 28 / .95) 100%); }
+  /* Let the picture travel with the opening. The links always have solid ink behind them. */
+  canvas.life, .scrim { position: absolute; height: 100svh; }
+  .scrim { background: linear-gradient(180deg, rgb(15 20 28 / .04) 0%, rgb(15 20 28 / .16) 27%, rgb(15 20 28 / .89) 44%, #0f141c 72%); }
+  body:not(.has-life) .home { justify-content: flex-start; }
   .has-life .home { padding-left: clamp(1.25rem, 5vw, 2rem); padding-right: clamp(1.25rem, 5vw, 2rem); justify-content: flex-end; padding-top: 40svh; padding-bottom: 2rem; min-height: auto; }
   .life-note { position: relative; right: auto; bottom: auto; margin: 0 clamp(1.25rem, 5vw, 2rem) 2rem; max-width: none; font-size: 0.86rem; }
 }
 @media (max-width: 34rem) {
   .more { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .more dd { margin-bottom: 0.7rem; }
-  .life-note span { display: none; }
+}
+@media (max-width: 34rem), (pointer: coarse) {
+  .life-note .point { display: none; }
+  .life-note .tap { display: inline; }
+  .life-toggle { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
