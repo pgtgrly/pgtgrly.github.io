@@ -2,12 +2,16 @@
 // The print shop. The line follows the page at once. The four colours follow the line, each in its own time.
 import { dwell } from './dwell.js';
 import { prepared } from './linking.js';
-import { Press, Things, spring, look, project, HZ, DAMP } from './press/press.js';
+import { Press, look, project } from './press/press.js';
+import { Things, spring, HZ, DAMP } from './press/springs.js';
 import { Pen, curve, ring, blot } from './press/pen.js';
-import { town, X, INKS } from './press/town.js';
-import { Chase, catLine, wordLine } from './press/chase.js';
+import { X, I as INKS } from './press/inks.js';
+import { workshop } from './press/workshop.js';
+import { apps } from './apps.js';
+import { block } from './press/block.js';
+import { Chase, catLine, wordLine, printLine } from './press/chase.js';
 import { clamp, mix, smooth, TAU, rng } from './kit/shape.js';
-import words, { tiles as LETTERS } from './words.js';
+import words, { tiles as LETTERS, spelling } from './words.js';
 
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -19,20 +23,17 @@ const root = document.documentElement,
   pinned = q.has('u'),
   tall = !band && innerWidth < innerHeight * 0.9,
   phone = Math.min(innerWidth, innerHeight) < 560;
-const gl0 = document.createElement('canvas').getContext('webgl2'),
-  card = gl0?.getExtension('WEBGL_debug_renderer_info'),
-  soft = /swiftshader|llvmpipe|software|basic render/i.test(
-    gl0?.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl0.RENDERER) || '',
-  );
-gl0?.getExtension('WEBGL_lose_context')?.loseContext();
+// The boot module has already tested the print canvas and its context.
 const live = !still && !pinned,
-  press = new Press(cv, { soft: soft && live }),
-  things = new Things(128),
-  T = town(things, {
+  press = new Press(cv),
+  T = await workshop({
     tall,
     band: band ? cv.dataset.word || '' : null,
     words: { tiles: LETTERS, name: words.name },
-  });
+  }),
+  things = Object.assign(Object.create(Things.prototype), T.things);
+press.noise(T.noise);
+T.noise = T.things = null;
 cv.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
 const stops = $$('.stop'),
   LAST = stops.length - 1,
@@ -59,7 +60,7 @@ const K = tall
       [1, [62, 9.6, 33], [62, 9.1, 0], 38, 0],
       [1.35, [80, 14, 24], [89, 10, -3], 46, -0.06],
       [1.68, [106, 16, 26], [114, 8, -3], 46, 0.05],
-      [2, [128, 9.2, 33], [128, 9.0, 0], 37, 0],
+      [2, [128, 10.94, 33], [128, 10.74, 0], 33.5, 0],
       [2.35, [146, 15, 24], [155, 10, -3], 46, 0.06],
       [2.7, [174, 16, 25], [184, 9, -2], 46, -0.05],
       [3, [196, 10.6, 33], [196, 10.3, 0], 38.5, 0],
@@ -87,6 +88,9 @@ const cam = { P: [0, 0, 0], A: [0, 0, 0], f: 34, r: 0 },
   plate = Array.from({ length: 4 }, () => ({ o: new Float64Array(8), v: new Float64Array(8) })),
   eye = { line: null, plate: [], pen: 1 },
   chaseEye = { u: 0, x: 0, y: 8, v: 0, dir: 1 };
+// A landscape phone can show the whole train, but its type would be tiny.
+// Put the timetable in the left foreground and move the train to the right.
+const ticket = () => !tall && (W < 1220 || H < 785);
 function eyeAt(u) {
   margins(u);
   const i = clamp(Math.floor(u), 0, LAST - 1),
@@ -129,6 +133,13 @@ function eyeAt(u) {
         180) /
       Math.PI;
   }
+  if (ticket() && Math.abs(u - 2) < 0.46) {
+    const k = H / (2 * 29 * Math.tan((cam.f * Math.PI) / 360));
+    const pan =
+      (Math.max(0, Math.min(W * 0.13, W * 0.5 - 11 * k - 11)) / k) * smooth(0.46, 0.14, Math.abs(u - 2));
+    cam.P[0] -= pan;
+    cam.A[0] -= pan;
+  }
   cam.r = C(a[4], b[4], c[4], d[4]);
 }
 
@@ -160,6 +171,7 @@ const SKY = [
     [0.3, 0.85, 0.1, 0.1],
   ],
 ];
+const skyPen = new Pen(2);
 let skySet = null,
   skyAt = -9;
 function sky(u, x) {
@@ -168,7 +180,7 @@ function sky(u, x) {
   const i = clamp(Math.floor(u), 0, 3),
     k = smooth(0.15, 0.85, u - i),
     c = (j) => [0, 1, 2, 3].map((m) => mix(SKY[i][j][m], SKY[i + 1][j][m], k)),
-    p = new Pen(2),
+    p = skyPen.reset(2),
     [hi, mid, lo] = [c(0), c(1), c(2)],
     Y = [-70, 2, 24, 74, 190],
     C = [lo, lo, mid, hi, hi];
@@ -438,6 +450,24 @@ function lay() {
       }
       continue;
     }
+    if (p.on !== 1) {
+      el.style.pointerEvents = '';
+      p.on = 1;
+    }
+    el.style.opacity = smooth(0.47, 0.4, d);
+    if (n === 'studio') {
+      const small = ticket();
+      if (p.ticket !== small) {
+        p.ticket = small;
+        el.classList.toggle('ticket', small);
+        el.style.width = el.style.height = el.style.fontSize = '';
+        p.w = 0;
+      }
+      if (small) {
+        el.style.transform = 'translateY(calc(' + Math.round((2 - u) * H * 0.68) + 'px - 50%))';
+        continue;
+      }
+    }
     const s = b.t,
       P = b.c.map(([x, y, z]) => {
         if (s) {
@@ -461,7 +491,7 @@ function lay() {
       p.h = th;
       el.style.width = tw + 'px';
       el.style.height = th + 'px';
-      const floor = el.dataset.pin === 'studio' ? 14 : 0;
+      const floor = n === 'studio' ? (W >= 380 ? 16 : 14) : 0;
       let f = Math.max(floor, tw / b.em);
       el.style.fontSize = f + 'px';
       for (let i = 0; i < 9 && f > floor && (el.scrollHeight > th + 1.5 || el.scrollWidth > tw + 1.5); i++)
@@ -497,11 +527,6 @@ function lay() {
         1,
       ];
     el.style.transform = `matrix3d(${m.map((v) => +v.toPrecision(7)).join()})`;
-    el.style.opacity = smooth(0.47, 0.4, d);
-    if (p.on !== 1) {
-      el.style.pointerEvents = '';
-      p.on = 1;
-    }
   }
 }
 
@@ -672,7 +697,9 @@ function catching(dt) {
       }
     if (b < 4.1) {
       const k = smooth(1.72, 3.1, b),
-        to = wordLine({ tiles: TILE.map((t) => ({ ...t, dy: 0 })) }, bang.at, C.k, C.face),
+        to = C.block
+          ? printLine(C.block)
+          : wordLine({ tiles: TILE.map((t) => ({ ...t, dy: 0 })) }, bang.at, C.k, C.face),
         loose = Math.sin(k * Math.PI),
         P = bang.from.map((p, i) => {
           const g = i / bang.from.length,
@@ -691,7 +718,7 @@ function catching(dt) {
       const s = t.late
         ? 5.6 + (i - FIRST) * (1.8 / Math.max(1, TILE.length - FIRST))
         : 3.5 + i * (0.48 / FIRST);
-      if (hit(s)) {
+      if (!C.block && hit(s)) {
         t.k = 1;
         t.shake = 1;
         for (let j = 0; j < 8; j++) {
@@ -709,7 +736,7 @@ function catching(dt) {
       C.morph = null;
       C.gone = 1;
     }
-    if (hit(7.8)) {
+    if (hit(C.block ? 4.45 : 7.8)) {
       C.gone = 0;
       C.noBomb = false;
       C.pose = null;
@@ -761,17 +788,46 @@ if (!still && !band) {
       things.kick(o, (o.x - p[0]) * 5, (o.y - p[1]) * 4, (rand() - 0.5) * 1.6, rand);
   });
 }
-$('.catch')?.addEventListener('click', () => {
-  if (!still) boom();
+const catchButton = $('.catch');
+let caught = false;
+const releaseCat = () => {
+  caught = false;
+  if (still && catchButton) catchButton.textContent = 'Let the cat catch it';
+};
+catchButton?.addEventListener('click', () => {
+  if (!still) return boom();
+  if (!ready || Math.round(u) !== 2) return;
+  caught = !caught;
+  catchButton.textContent = caught ? 'Back to the roof' : 'Let the cat catch it';
+  freeze(2);
+  draw();
 });
+let generation = 0,
+  wanted = false;
+document.addEventListener('visibilitychange', () => snd?.hide(document.hidden));
 $('.sound')?.addEventListener('click', async (e) => {
-  const b = e.currentTarget;
-  if (snd) {
-    snd.stop();
+  const b = e.currentTarget,
+    now = ++generation;
+  wanted = !wanted;
+  b.textContent = wanted ? 'Sound off' : 'Sound on';
+  b.setAttribute('aria-pressed', wanted);
+  if (!wanted) {
+    snd?.stop();
     snd = null;
-  } else snd = (await import('./press/sound.js')).sound();
-  b.textContent = snd ? 'Sound off' : 'Sound on';
-  b.setAttribute('aria-pressed', !!snd);
+    return;
+  }
+  try {
+    const { sound } = await import('./press/sound.js');
+    if (!wanted || now !== generation) return;
+    snd = sound();
+    if (document.hidden) snd.hide(true);
+  } catch {
+    if (now === generation) {
+      wanted = false;
+      b.textContent = 'Sound on';
+      b.setAttribute('aria-pressed', 'false');
+    }
+  }
 });
 
 // --- one moment
@@ -901,6 +957,7 @@ function draw() {
   page.drawn = drawn;
   page.tie = tall ? 70 : 120;
   if (!band) lay();
+  if (chase.dirty) chase.draw();
   press.draw(things, eye, page);
 }
 function fit() {
@@ -925,37 +982,41 @@ function freeze(i) {
     b.dx = b.dy = b.a = 0;
     b.o.fill(0);
   });
+  // The train stands still in this print. Put the cat and ink stamp in
+  // their final positions instead of waiting for six seconds of springs.
+  chase.pose = null;
+  chase.redraw = true;
+  chase.after = null;
   if (i === 2) {
-    TILE.forEach((t, k) => {
-      t.k = 1;
-      t.o.fill(0);
-      if (k === FIRST)
-        for (let j = 0; j < 8; j++) {
-          t.o[j * 4 + 1] = -0.5 - (j >> 1) * 0.4;
-          t.o[j * 4] = 0.3 + (j >> 1) * 0.15;
-        }
-      if (k > FIRST) for (let j = 0; j < 8; j++) t.o[j * 4 + 1] = -40;
-    });
+    const m = T.mark;
+    for (const tile of TILE) {
+      tile.k = !chase.block && (caught || !tile.late) ? 1 : 0;
+      tile.o.fill(0);
+      tile.v.fill(0);
+      tile.awake = true;
+    }
     for (let j = 0; j < 7; j++) {
       const e = j * 1.1,
-        d = T.mark.R * (1 + 0.16 * j);
-      chase.spot(T.mark.x + Math.cos(e) * d, T.mark.y + Math.sin(e) * d, 0.16, 1, tall ? 0.3 : 0.5, false);
+        d = m.R * (1 + 0.16 * j);
+      const y = Math.sin(e) * d;
+      if (tall && y > m.R * 0.86) continue;
+      chase.spot(m.x + Math.cos(e) * d, m.y + y, 0.16, 1, tall ? 0.27 : 0.5, false);
     }
-  }
-  const n = Math.round(HOLD[i] / 0.033) + 30;
-  for (let k = 0; k < n; k++) {
+    chase.pose = (c) => {
+      c.sit = 1;
+      c.face = 1;
+      c.moving = false;
+      c.roll = c.squash = 0;
+      c.grow = 1;
+      c.C.x = m.x + (caught ? -m.R * 0.38 : tall ? -4.6 : 1.4);
+      c.C.y = caught ? m.y + m.R * 0.43 : T.deck + (tall && TILE[1]?.k ? TILE[1].h : 0);
+      c.C.z = caught ? 1.1 : 0.1;
+    };
+    chase.cat.snap = chase.bomb.snap = true;
     tick(0.033, true);
-    if (i === 2)
-      TILE.forEach((t, k) => {
-        if (k < FIRST) return;
-        for (let j = 0; j < 8; j++) {
-          t.v[j * 4] = t.v[j * 4 + 1] = 0;
-          t.o[j * 4 + 1] = k === FIRST ? -0.5 - (j >> 1) * 0.4 : -40;
-          t.o[j * 4] = k === FIRST ? 0.3 + (j >> 1) * 0.15 : 0;
-        }
-        t.cap = k > FIRST ? 60 : 2.6;
-        t.awake = true;
-      });
+  } else {
+    const n = Math.round(HOLD[i] / 0.033) + 30;
+    for (let k = 0; k < n; k++) tick(0.033, true);
   }
   for (const s of plate) {
     s.o.fill(0);
@@ -969,13 +1030,25 @@ await prepared(press.gl);
 fit();
 addEventListener('resize', () => {
   fit();
-  if (ready && (still || pinned)) draw();
+  if (ready && (still || pinned)) {
+    if (!band) eyeAt(u);
+    else bandEye();
+    matrices(0);
+    draw();
+  }
 });
 document.fonts?.ready.then(() => {
-  if (!band) measure();
+  if (!band) {
+    measure();
+    for (const pin of Object.values(pins)) pin.w = 0;
+    if (ready && (still || pinned)) lay();
+  }
 });
 heaven();
-press.load(T.pen, {}, true);
+press.load(T.pen, {}, T.cuts);
+// The stationary town lives on the GPU now. Keep its stops and physics
+// but release the individual vertices, indices and cut lists on the CPU.
+T.pen = T.cuts = null;
 eyeAt(u);
 if (band) bandEye();
 {
@@ -983,13 +1056,24 @@ if (band) bandEye();
   for (let i = 0; i < 8; i++) was[i] = n[i];
 }
 chase.start(band ? 0 : clamp(Math.round(u), 0, 4));
+let frame = 0;
+function wake() {
+  if (document.hidden || !W || (band && scrollY > H + 40)) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  } else if (live && !frame) {
+    last = performance.now();
+    frame = requestAnimationFrame(loop);
+  }
+}
 let last = performance.now(),
   slow = 0;
 function loop(now) {
   const raw = Math.max(0, now - last) / 1000;
   last = now;
-  requestAnimationFrame(loop);
+  frame = 0;
   if (document.hidden || !W || (band && scrollY > H + 40)) return;
+  frame = requestAnimationFrame(loop);
   // before the picture: a new size empties the canvas
   if (raw < 1) {
     slow = raw > 1 / 34 ? slow + raw : Math.max(0, slow - raw * 0.5);
@@ -1001,6 +1085,54 @@ function loop(now) {
     }
   }
   tick(Math.min(0.1, raw), false, raw);
+}
+let roof;
+function change(app) {
+  // A switch is allowed at every point in the chase, even mid-catch.
+  const chosen = app && !spelling(app).before ? block(app) : null;
+  Object.assign(bang, { t: -1, wait: 0, n: 0, from: null });
+  Object.assign(chase, {
+    block: chosen,
+    pose: null,
+    morph: null,
+    noBomb: false,
+    gone: 0,
+    fizz: false,
+    busy: false,
+    redraw: true,
+  });
+  releaseCat();
+  chase.bits.length = 0;
+  chase.spots.length = 0;
+  // Even halfway through a catch, the new impression starts in register.
+  for (const actor of [chase.bomb, chase.cat, T.train]) {
+    actor.snap = true;
+  }
+  if (Math.abs(u - 2) < 0.2) {
+    chase.C.x = T.mark.x + (tall ? -4.6 : 1.4);
+    chase.C.y = T.deck + (!chosen && tall && TILE[1] ? TILE[1].h : 0);
+    chase.C.z = 0.1;
+    chase.grow = 1;
+    chase.squash = chase.roll = 0;
+  }
+  for (const tile of TILE) {
+    tile.k = !chosen && !tile.late ? 1 : 0;
+    tile.o.fill(0);
+    tile.v.fill(0);
+    tile.shake = 0;
+    tile.cap = 2.6;
+  }
+  if (chosen || roof) roof = press.load(chosen ? chosen.roof(T, tall) : new Pen(1), roof);
+  if (!ready) return;
+  if (still || pinned) {
+    if (still) freeze(Math.round(u));
+    else tick(0.016, true);
+    draw();
+  } else calm = 0;
+}
+if (!band) {
+  if (apps.app) change(apps.app);
+  apps.onFrame(({ app }) => change(app));
 }
 const arrive = () => {
   drawn = 0;
@@ -1017,7 +1149,10 @@ const run = (n) => {
 };
 root.classList.add('lit');
 if (still) root.classList.add('still');
-if (!band) measure();
+if (!band) {
+  measure();
+  if (pinned && pin > 0) scrollTo({ top: tops[Math.round(pin)], behavior: 'instant' });
+}
 requestAnimationFrame(() => {
   fit();
 });
@@ -1032,14 +1167,32 @@ if (still) {
     draw();
   };
   show();
-  addEventListener('scroll', () => requestAnimationFrame(show), { passive: true });
+  let scheduled = false;
+  addEventListener(
+    'scroll',
+    () => {
+      if (scheduled || document.hidden) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        show();
+      });
+    },
+    { passive: true },
+  );
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) show();
+  });
   document.title += ' ready';
 } else if (pinned) {
   run(+(q.get('warm') || 40));
   document.title += ' ready';
 } else {
   arrive();
-  requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange', wake);
+  if (band) addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', wake);
+  wake();
 }
 ready = true;
 window.photograph = (at, warm = 20) => {
@@ -1051,9 +1204,10 @@ window.photograph = (at, warm = 20) => {
     s.o.fill(0);
     s.v.fill(0);
   }
-  if (still) freeze(Math.round(at));
-  else run(warm);
-  draw();
+  if (still) {
+    freeze(Math.round(at));
+    draw();
+  } else run(warm);
   return [press.tris, press.calls];
 };
 window.world = {

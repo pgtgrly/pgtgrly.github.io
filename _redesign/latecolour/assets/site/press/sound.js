@@ -40,6 +40,18 @@ export function sound() {
       s.start(c.currentTime, Math.random());
       s.stop(c.currentTime + l + 0.02);
     };
+  const tasks = new Set();
+  const later = (play, ms) => {
+    const h = setTimeout(() => {
+      tasks.delete(h);
+      if (!document.hidden) play();
+    }, ms);
+    tasks.add(h);
+  };
+  const clear = () => {
+    for (const h of tasks) clearTimeout(h);
+    tasks.clear();
+  };
   let lastTap = 0;
   return {
     click: (k) => {
@@ -58,13 +70,22 @@ export function sound() {
     },
     tick: () => hiss(3400, 4, 0.3, 0.03),
     flap: () => {
-      for (let i = 0; i < 5; i++) setTimeout(() => hiss(800 + i * 60, 0.8, 0.1, 0.06), i * 75);
+      for (let i = 0; i < 5; i++) later(() => hiss(800 + i * 60, 0.8, 0.1, 0.06), i * 75);
     },
     boom: () => {
       tone(110, 26, 0.9, 1.3);
       hiss(500, 0.5, 0.8, 0.9, 'lowpass');
-      setTimeout(() => hiss(1500, 0.7, 0.2, 0.8), 90);
+      later(() => hiss(1500, 0.7, 0.2, 0.8), 90);
     },
-    stop: () => c.close(),
+    hide(hidden) {
+      if (hidden) {
+        clear();
+        c.suspend();
+      } else c.resume();
+    },
+    stop() {
+      clear();
+      c.close();
+    },
   };
 }

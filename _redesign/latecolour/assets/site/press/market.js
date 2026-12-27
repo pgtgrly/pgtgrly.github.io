@@ -1,8 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The second stop: a wall of shops, awnings to bounce on, and the talks on their signs.
 import { ring, box } from './pen.js';
-import { X } from './town.js';
-import { N, I, shade } from './inks.js';
+import { X, N, I, shade } from './inks.js';
 
 export function market({ things, tall, p, r, boards, sets, shadow, seg, quad, block, wire, roof }) {
   // --- stop 1: the market. A wall of shops, awnings to bounce on, three signs that say something
