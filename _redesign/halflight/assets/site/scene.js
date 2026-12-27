@@ -166,13 +166,14 @@ function stand() {
   // the workshop
   {
     const w = tall ? 3.5 : 3.2,
-      hh = tall ? 3.3 : 3.5,
-      d = tall ? D(3.95, 7.6) : D(low ? 8 : 9.4, low ? 5.7 : 8.1),
+      hh = tall ? 4.1 : 3.64,
+      d = tall ? D(3.99, 8.42) : D(low ? 8 : 9.4, low ? 5.7 : 8.1),
       c = low ? 3.95 : 4.3,
-      y = tall ? 3.35 : 0.95;
-    k[1] = [at(W_, c, 2.0, d), at(W_, c, tall ? 2.95 : 2.42, 0)];
+      y = tall ? 3.21 : 0.95;
+    k[1] = [at(W_, c, 2.0, d), at(W_, c, tall ? 3.52 : 2.42, 0)];
     put('[data-print=studio]', 1, {
       at: 1,
+      pad: 0.042,
       m: M.mul(W_, M.at(tall ? c - w / 2 : 0.3, y, 0.045)),
       w,
       h: hh,
@@ -227,7 +228,8 @@ function stand() {
       at: 3,
       m: M.mul(S_, M.at(0.12, tall ? 0.14 : 0.46, tall ? 0.16 : 0.04)),
       w: 2.95,
-      h: tall ? 2.54 : 2.2,
+      h: tall ? (broad ? 3.81 : 4.23) : low ? 2.62 : 2.43,
+      pad: 0.052,
       d,
     });
   }
@@ -272,7 +274,7 @@ const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], 
 /* scrolling */
 const stops = $$('.stop');
 let tops = [];
-const TURN = 0.3,
+const TURN = 0.615,
   measure = () => {
     tops = stops.map((s) => s.getBoundingClientRect().top + scrollY);
     tops.push(tops.at(-1) + stops.at(-1).offsetHeight - H * 0.0);
@@ -290,11 +292,11 @@ let pin = pinned ? +q.get('u') : null;
 const target = () => pin ?? (still ? Math.round(where()) : where());
 
 /* the mirror */
-const ptr = { x: 0, y: 0, idle: 99, on: false, keys: false, aim: null },
+const ptr = { x: 0, y: 0, idle: 99, on: false, aim: null },
   spot = [0, 4, 0];
 let glow = 0;
 function hit(x, y) {
-  // what is under the pointer: walls, the paving, the news stand
+  // where the visitor tapped: walls, the paving, the news stand
   const inv = draw.view,
     a = (((x / W) * 2 - 1) * Math.tan(st.fov / 2) * W) / H,
     b = (1 - (y / H) * 2) * Math.tan(st.fov / 2),
@@ -326,7 +328,7 @@ function hit(x, y) {
   return add(e, d, Math.min(best, 40));
 }
 function mirror(dt) {
-  const live = (ptr.on && ptr.idle < 6) || ptr.keys || ptr.aim;
+  const live = (ptr.on && ptr.idle < 6) || ptr.aim;
   let want = null,
     from;
   if (live) {
@@ -600,40 +602,9 @@ const move = (e) => {
   ptr.y = e.clientY;
   ptr.idle = 0;
   ptr.on = true;
-  ptr.keys = false;
   ptr.aim = null;
   dirty = true;
 };
-addEventListener('pointermove', move, { passive: true });
-addEventListener('pointerdown', move, { passive: true });
-document.addEventListener('pointerleave', () => {
-  ptr.on = false;
-  dirty = true;
-});
-{
-  let s = null;
-  cv.addEventListener(
-    'touchstart',
-    (e) => {
-      const p = e.touches[0];
-      s = [p.clientX, p.clientY, 0];
-    },
-    { passive: true },
-  );
-  cv.addEventListener(
-    'touchmove',
-    (e) => {
-      const p = e.touches[0];
-      if (!s) return;
-      if (!s[2]) s[2] = Math.abs(p.clientX - s[0]) > Math.abs(p.clientY - s[1]) ? 1 : 2;
-      if (s[2] === 1) {
-        e.preventDefault();
-        move(p);
-      }
-    },
-    { passive: false },
-  );
-} // sideways moves the mirror, up and down still scrolls
 const press = (s, f) => $$(s).forEach((b) => b.addEventListener('click', f));
 press('[data-fuse]', () => {
   if (still) {
@@ -663,6 +634,7 @@ press('[data-wait]', () => {
   dirty = true;
 });
 $('.world').addEventListener('click', (e) => {
+  move(e);
   const p = hit(e.clientX, e.clientY),
     K = cast.kitty.at;
   if (Math.hypot(p[0] - K[0], p[2] - K[2]) < 0.8 && p[1] < 1.4) {
@@ -670,42 +642,6 @@ $('.world').addEventListener('click', (e) => {
     say('The cat looks at you.');
   }
 });
-{
-  const b = $('[data-mirror]');
-  b?.addEventListener('click', () => {
-    ptr.keys = !ptr.keys;
-    ptr.idle = 0;
-    if (ptr.keys) {
-      ptr.x = W * 0.5;
-      ptr.y = H * 0.4;
-    }
-    b.setAttribute('aria-pressed', ptr.keys);
-    say(
-      ptr.keys
-        ? 'You have the mirror. Move it with the arrow keys, and press Escape to put it down.'
-        : 'Mirror down.',
-    );
-    dirty = true;
-  });
-  addEventListener('keydown', (e) => {
-    if (!ptr.keys) return;
-    const s = e.shiftKey ? 90 : 34,
-      d = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
-    if (d) {
-      e.preventDefault();
-      ptr.x = clamp(ptr.x + d[0], 0, W);
-      ptr.y = clamp(ptr.y + d[1], 0, H);
-      ptr.idle = 0;
-      dirty = true;
-    }
-    if (e.key === 'Escape') {
-      ptr.keys = false;
-      b.setAttribute('aria-pressed', false);
-      say('Mirror down.');
-      dirty = true;
-    }
-  });
-}
 // going through the links with the keyboard brings that part of the day, and points the mirror at each one
 addEventListener('focusin', (e) => {
   const s = e.target.closest?.('.stop');

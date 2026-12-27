@@ -386,13 +386,9 @@ if (c) {
   }).observe(c);
   addEventListener('resize', fit);
   document.addEventListener('visibilitychange', go);
-  c.addEventListener('pointermove', (e) => {
+  c.addEventListener('click', (e) => {
     const b = c.getBoundingClientRect();
     ptr = [e.clientX - b.left, e.clientY - b.top];
-    if (still.matches) paint(at);
-  });
-  c.addEventListener('pointerleave', () => {
-    ptr = null;
     if (still.matches) paint(at);
   });
   fit();
