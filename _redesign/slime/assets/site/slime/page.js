@@ -12,3 +12,11 @@ export const scroll = () => (band ? 0 : scrollY);
 export const $ = (css, el = document) => el.querySelector(css);
 export const $$ = (css, el = document) => [...el.querySelectorAll(css)];
 export const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name })); // sound/along.js listens
+// The studio is sticky. Freeze the plate by exactly the distance
+// that its words have stood still, then resume on the way to Talks.
+const studio = $('.studio'),
+  pause = $('.pause');
+export const above = () =>
+  studio && pause
+    ? scrollY + pause.getBoundingClientRect().top - studio.getBoundingClientRect().top
+    : scroll();

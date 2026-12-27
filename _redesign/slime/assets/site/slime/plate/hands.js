@@ -1,19 +1,18 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What a hand can do to the plate: put something down, cut a vein, or touch somebody.
-import { band, scroll, small, $, $$ } from '../page.js';
+// What a hand can do to the plate: put something down or touch somebody.
+import { band, above, small, $, $$ } from '../page.js';
 import { NEVER } from '../mould/grid.js';
 import { feed } from '../mould/food.js';
-import { block, cut } from '../mould/ground.js';
+import { block } from '../mould/ground.js';
 import { before, after } from '../../words.js';
-import { plate, splash } from './plate.js';
+import { plate } from './plate.js';
 import { solid } from './lay.js';
 import { fewer, more } from './life.js';
 import { dog, allow, bring, onDog, pat, startle } from './dog.js';
 import { greet, oat, onRobot, toss } from './robot.js';
 
 const MANY = 12, // oats that somebody put down
-  SALTS = 5,
-  SMALLEST = 16; // how far a finger has to move to cut
+  SALTS = 5;
 
 const busy = (x, y, r) =>
   plate.boxes.some((b) => x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r);
@@ -58,68 +57,19 @@ export const give = (x, y) => {
   const own = plate.given.filter((g) => !g.his && !g.gone);
   if (own.length > MANY) own[0].gone = plate.t;
 };
-const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-export const slash = (ax, ay, bx, by) => {
-  const { net, cuts, shapes } = plate,
-    A = [ax, ay],
-    B = [bx, by];
-  cuts.push({ l: [ax, ay, bx, by], end: net.t + 0.7 });
-  const hit = cut(net, ax, ay, bx, by);
-  for (const { bars } of shapes)
-    for (const l of bars)
-      if (side(A, B, l.a) * side(A, B, l.b) < 0 && side(l.a, l.b, A) * side(l.a, l.b, B) < 0) {
-        l.hurt = net.t + 0.6;
-        hit.push([(l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2]);
-      }
-  for (const h of hit.slice(0, 8)) splash(...h);
-  if (onDog((ax + bx) / 2, (ay + by) / 2)) startle();
-};
-// walk: while the plate is tipped up, hands belong to it
+// A scroll cancels a native tap. There is no gesture to intercept.
 export const listen = (walking) => {
-  const root = $('.front') ?? document.body;
-  let from = null,
-    cutting = false;
-  const at = (e) => [e.clientX, e.clientY + scroll()],
-    seen = (e) => (plate.ptr = { x: e.clientX, y: e.clientY, t: plate.t });
-  const go = (p) => {
-    const walk = walking(),
-      s = scroll();
-    if (walk) walk.slash(from[0], from[1] - s, p[0], p[1] - s);
-    else slash(...from, ...p);
-    from = p;
-  };
-  const moved = (e) => {
-    seen(e);
-    walking()?.point(e.clientX, e.clientY);
-    const p = at(e);
-    if (e.pointerType === 'mouse') root.classList.toggle('js-hot', !walking() && !!what(...p));
-    if (!from) return;
-    const dx = Math.abs(p[0] - from[0]),
-      dy = Math.abs(p[1] - from[1]);
-    if (Math.hypot(dx, dy) < SMALLEST || !(cutting || e.pointerType === 'mouse' || dx > dy * 1.4)) return;
-    cutting = true;
-    go(p);
-  };
-  addEventListener('pointermove', moved, { passive: true });
-  addEventListener('pointerdown', (e) => {
-    if (e.button || e.target.closest?.('a,button,p,h2,h3')) return;
-    from = at(e);
-    cutting = false;
-    seen(e);
-    if (e.pointerType === 'mouse') e.preventDefault();
-  });
-  addEventListener('pointerup', (e) => {
-    if (from && !cutting) {
-      const p = at(e),
-        walk = walking();
-      if (Math.hypot(p[0] - from[0], p[1] - from[1]) < SMALLEST) {
-        if (walk) walk.give(p[0], p[1] - scroll(), plate.tool);
-        else give(...p);
-      }
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button,p,h2,h3')) return;
+    const walk = walking();
+    if (walk) {
+      walk.point(e.clientX, e.clientY);
+      walk.give(e.clientX, e.clientY, plate.tool);
+    } else {
+      plate.ptr = { x: e.clientX, y: e.clientY, t: plate.t };
+      give(e.clientX, e.clientY + above());
     }
-    from = null;
   });
-  addEventListener('pointercancel', () => (from = null));
   if (band) return;
   $$('[data-tool]').forEach((b) =>
     b.addEventListener('click', () => {

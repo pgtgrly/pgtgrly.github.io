@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What the crowd is told: where the body is and how thick, where the other mould is, what to keep out of, and where it was cut.
+// What the crowd is told: where the body is and how thick, where the other mould is, and what to keep out of.
 import { clamp, smooth } from '../../kit/shape.js';
 import { small } from '../page.js';
 import { NEVER } from '../mould/grid.js';
@@ -12,8 +12,7 @@ const MOST = 9000,
   DENSE = 1.9, // so many of the crowd to each dot of body, whatever the screen
   THICK = small ? 2.5 : 1.9; // the least thickness of a letter
 const BODY = 0,
-  KEEP_OUT = 2, // 1 would be a body of the other mould
-  CUT = 3;
+  KEEP_OUT = 2; // 1 would be a body of the other mould
 
 const list = new Float32Array(8 * MOST);
 let n = 0,
@@ -110,7 +109,7 @@ const ring = (o, r, w) => {
   }
 };
 const things = (lo, hi) => {
-  const { net, oats, given, bomb, boxes, salt, cuts } = plate;
+  const { net, oats, given, bomb, boxes, salt } = plate;
   for (const f of oats.concat(given)) {
     if (f.eaten >= NEVER || f.gone || f.y < lo || f.y > hi) continue;
     ring(f, f.r * 0.92, f.r * 0.3 * smooth(0, 1.2, net.t - f.eaten) * (f.loved ? 1.25 : 1));
@@ -124,7 +123,6 @@ const things = (lo, hi) => {
   for (const b of boxes)
     if (b[3] > lo && b[1] < hi) put(b[0] + 5, b[1] + 5, b[2] - 5, b[3] - 5, 6, 1, KEEP_OUT, -1);
   for (const s of salt) put(s.x, s.y, s.x, s.y, s.r * 0.95, 1.6 * clamp((s.end - net.t) / 1.5), KEEP_OUT, 0);
-  for (const c of cuts) put(...c.l, 5, 1, CUT, 0);
 };
 // S: how many pixels a dot of the trail is. most: how much of the crowd this machine can carry
 export const tell = (run, crowd, S, most) => {

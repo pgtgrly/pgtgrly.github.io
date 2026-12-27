@@ -10,8 +10,7 @@ export const last = $('.last');
 export const spots = (el) => (el ? $$('.spot', el) : []);
 
 const FIRST = 1640, // where the first post stands
-  STEP = 420, // and from each to the next
-  STAND = 330; // how far in front of one we stand to read it
+  STEP = 420; // and from each to the next
 const many = Math.max(1, spots(posts).length);
 export const FOREST = FIRST + STEP * Math.max(3, many) + 260; // where it begins to stand up
 export const END = FOREST + 420;
@@ -35,9 +34,9 @@ export const measure = (H) => {
     top = (el) => el.getBoundingClientRect().top + y,
     end = (el) => el.getBoundingClientRect().bottom + y;
   Object.assign(at, {
-    dive: top(talks) - H * 0.22,
-    down: top(talks) + H * 0.72,
-    talk: top(talks) + H * 0.8,
+    dive: top(talks) - H * 0.74,
+    down: top(talks) + H * 0.04,
+    talk: top(talks),
     talked: end(talks) - H,
     write: top(posts) + H * 0.1,
     wrote: end(posts) - H,
@@ -56,28 +55,10 @@ export const road = (s) => {
     }
   return END;
 };
-// and the other way round
-export const find = (d) => {
-  let a = at.talk,
-    b = at.end;
-  for (let i = 0; i < 24; i++) {
-    const m = (a + b) / 2;
-    if (road(m) < d) a = m;
-    else b = m;
-  }
-  return a;
-};
-export const reading = (d) => find(d - STAND);
 export const allTalks = () => at.talk + (at.talked - at.talk) * 0.8;
 // how far the plate has tipped up: 0 seen from above, 1 we are down in it
 export const dive = (s) => clamp((s - at.dive) / (at.down - at.dive));
 const TURN = 0.56; // here the view from above gives way to this one
 export const over = (s) => smooth(TURN - 0.16, TURN + 0.06, dive(s));
 export const dimmed = (q) => 0.35 + 0.65 * smooth(TURN - 0.2, 0.82, q);
-export const stops = () => [
-  allTalks(),
-  reading(mile(0)),
-  reading(mile(Math.min(3, many - 1))),
-  reading(FOREST),
-  1e7,
-];
+export const stops = () => [allTalks(), (at.write + at.wrote) / 2, 1e7];
