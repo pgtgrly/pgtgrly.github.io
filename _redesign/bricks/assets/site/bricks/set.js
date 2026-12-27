@@ -32,6 +32,7 @@ export function unpack() {
     scene.remove(h.mesh, h.cast);
     h.mesh.geometry.dispose();
     h.cast.geometry.dispose();
+    h.cast.customDepthMaterial.dispose();
   }
   box = boxOfBricks({ tall: now.tall, first, last, apps: shown });
   N = box.N;

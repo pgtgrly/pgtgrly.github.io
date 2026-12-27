@@ -38,7 +38,7 @@ export function buttons(redraw) {
     );
     e.addEventListener('focusout', () => talking(-1));
   });
-  apps.on(({ app }) => then(() => showApp(apps.list.indexOf(app)))());
+  apps.onFrame(then(() => showApp(apps.at)));
   if (calm) for (const b of $$('.moves')) b.hidden = true;
 
   /* links and the tab key lead to a stop, where the words are */
