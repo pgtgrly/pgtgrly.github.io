@@ -857,3 +857,96 @@ html:not(.js) .inner .mast {
     padding-bottom: 4.25rem;
   }
 }
+/* Keep the motif together with its thread and the wooden shuttles.
+   The studio introduction comes first, above this piece of cloth. */
+.js .studio .pair .game {
+  padding-block: 0.74rem;
+}
+.js .studio .game .go {
+  margin-top: 0.25rem;
+}
+.js .studio .game .go button {
+  min-width: 9rem;
+}
+.js .studio .apps .apps-nav {
+  margin-top: 0.3rem;
+}
+.js .studio .game .app p + p {
+  margin-top: 0.15rem;
+}
+@media (max-width: 40rem) {
+  .js .studio .desk {
+    display: flex;
+    flex-direction: column;
+    gap: 0.64rem;
+  }
+  .js .studio .pair {
+    display: contents;
+  }
+  .js .studio .picture {
+    align-self: center;
+    order: 2;
+    width: min(100%, 43svh);
+  }
+  .js .studio .label.game {
+    order: 3;
+  }
+  .js .studio .pair .label {
+    padding: 0.55rem 0.82rem;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .js .studio .pair .label p + p {
+    margin-top: 0.14rem;
+  }
+  .js .studio .game .app .lede {
+    font-size: 1.23rem;
+  }
+  .js .studio .pair .game .app p:last-child {
+    line-height: 1.22;
+  }
+  .js .studio .game .go {
+    margin: 0.16rem 0 0;
+  }
+  .js .studio .game .go button {
+    padding: 0.42rem 0.73rem;
+  }
+  .js .studio .apps .apps-nav {
+    margin: 0;
+  }
+}
+@media (max-width: 24rem) {
+  .js .studio {
+    padding-inline: 1.4rem;
+  }
+  .js .studio .apps .apps-nav {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .js .studio .apps .apps-nav button[data-step] {
+    width: 44px;
+  }
+  .js .studio .pair .label {
+    padding-inline: 0.67rem;
+  }
+}
+@media (max-width: 21rem) {
+  .js .studio .apps .apps-nav {
+    margin-inline: -0.65rem;
+  }
+  .js .studio .pair .label {
+    padding-inline: 0.54rem;
+  }
+  .js .studio .picture {
+    width: min(99%, 39svh);
+  }
+}
+/* The menu is on the top beam. At this point it has scrolled away. */
+@media (max-width: 40rem) {
+  .js .studio .picture {
+    scroll-margin-top: -4.4rem;
+  }
+  .js .front .studio .game :is(a, button) {
+    scroll-margin-block: 1rem 0;
+  }
+}

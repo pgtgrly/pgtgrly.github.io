@@ -3,6 +3,7 @@
 import { mix, noise, clamp, TAU } from '../kit/shape.js';
 import { body, font } from '../faces.js';
 import { draw as mark } from '../marks.js';
+import { medal, repeat, weft } from './medallions.js';
 import { tiles, mixed } from '../words.js';
 import { I, EMPTY, art, css, words, plain, twill, under, rare } from '../draft.js';
 
@@ -178,20 +179,27 @@ function letters(x, e, times) {
   });
 }
 /* another app: its own picture, and its name as long as the band has room for it */
-function other(x, e, app) {
+function other(x, e, card) {
+  const { app, dye } = card,
+    { rim, ink } = weft(app, dye);
   const { x: left, y, w, h } = e.row,
     s = h * 1.16;
-  x.fillStyle = css('gold');
+  x.fillStyle = css(ink);
   x.beginPath();
   x.roundRect(left, y - h * 0.08, s, s, s * 0.2);
   x.fill();
-  x.fillStyle = css('navy');
+  x.fillStyle = css('frost');
   mark(x, app, left + s / 2, y + h / 2, s * 0.86);
+  x.fillStyle = css(rim);
   x.textBaseline = 'middle';
   x.font = font(100, 700, body);
   const size = Math.min(h * 0.9, ((w - s * 1.25) / x.measureText(app.name).width) * 100);
   x.font = font(size, 700, body);
   x.fillText(app.name, left + s * 1.25, y + h * 0.54);
+  const end = left + s * 1.25 + x.measureText(app.name).width;
+  const right = Math.min(e.nx - 14, left + w + h * 1.5);
+  if (right - end > h * 1.6)
+    repeat(x, card, (end + right) / 2, y + h * 0.5, Math.min(h * 0.95, (right - end) * 0.31));
 }
 
 /* the penguin sits on the band, in brocade, so his edges are sharp */
@@ -225,14 +233,14 @@ function penguin(x, [a, b, s]) {
 function bands(e, nx, top, high, low, tall) {
   const kept = new Map();
   return (card) => {
-    const key = card.app ? card.app.slug : `first ${card.times}`;
+    const key = card.app ? card.app.slug + ' ' + card.dye : `first ${card.times}`;
     if (!kept.has(key)) {
-      if (kept.size > 7) kept.clear();
+      if (kept.size >= 7) kept.delete(kept.keys().next().value);
       kept.set(key, {
         ikat: art(nx, high, (x) => {
           edges(x, nx, high, e.u);
           x.translate(0, -top);
-          if (card.app) other(x, e, card.app);
+          if (card.app) other(x, e, card);
           else letters(x, e, card.times);
         }),
         guest:
@@ -255,8 +263,8 @@ export function studio(D, y0, n, e) {
     s = Math.min(R.w, R.h) / 2,
     picture = art(nx, n, (x) => {
       words(x, e.words, 'night');
-      bomb(x, e, c, s);
     }),
+    emblem = art(nx, n, (x) => bomb(x, e, c, s)),
     fuse = (e.fuse = cord(e, c, s, nx)),
     { near, along } = beside(fuse, nx, n),
     tip = art(nx, n, (x) => star(x, e.spark, s)),
@@ -266,13 +274,31 @@ export function studio(D, y0, n, e) {
     first = Math.max(0, Math.min(b0 - 4, e.guest ? Math.floor(e.guest[1] - e.guest[2] * 1.5) : 1e4)),
     last = Math.min(n, b1 + 4),
     band = bands(e, nx, b0, b1 - b0, first, last - first),
-    cordWide = e.narrow ? 1.2 : 1.6;
+    cordWide = e.narrow ? 1.2 : 1.6,
+    drop = Int8Array.from({ length: nx }, (_, i) =>
+      Math.round((noise(i * 0.37, 1, 5) + noise(i * 3.1, 7, 2)) * e.blur * 1.4),
+    ),
+    high = Math.max(0, Math.floor(R.y) - 1),
+    rows = Math.ceil(R.h) + 3;
+  // The heading and cord never change. Keep just the newest small
+  // picture to replace them below the heading, one thread per pixel.
+  let badge = null,
+    shown = null;
+
   e.rows = [first, last];
   // whatever the blast reaches begins here
-  e.top = Math.max(0, Math.floor(Math.min(R.y, ...fuse.map((p) => p[1] - 6))));
+  e.top = Math.max(0, Math.floor(Math.min(high, ...fuse.map((p) => p[1] - 6))));
   e.ground = b0 - Math.round(u * 0.8);
   e.weave = (from, to, card) => {
     const { ikat, guest } = band(card);
+    const own = !card.app && tiles.length > 0;
+    if (card.app && shown !== card) {
+      badge = art(nx, rows, (x) => {
+        x.translate(0, -high);
+        medal(x, c, s, card);
+      });
+      shown = card;
+    }
     for (let j = Math.max(0, from); j < Math.min(n, to); j++) {
       const slide = Math.round((noise(j * 0.31, 3, 0) + noise(j * 2.7, 9, 0)) * e.blur);
       for (let i = 0; i < nx; i++) {
@@ -283,10 +309,8 @@ export function studio(D, y0, n, e) {
           f = I.ivory,
           up = twill(i, (j >> 4) & 1 ? -j & 1023 : j);
         if (j > b0 && j < b1) {
-          const drop = Math.round((noise(i * 0.37, 1, 5) + noise(i * 3.1, 7, 2)) * e.blur * 1.4),
-            of = (row, col) => ikat[clamp(row - b0, 0, b1 - b0 - 1) * nx + clamp(col, 0, nx - 1)];
-          w = of(j + drop, i);
-          f = of(j, i + slide);
+          w = ikat[clamp(j - b0 + drop[i], 0, b1 - b0 - 1) * nx + i];
+          f = ikat[(j - b0) * nx + clamp(i + slide, 0, nx - 1)];
           up = plain(i, j);
         }
         if (m < 12) {
@@ -297,15 +321,24 @@ export function studio(D, y0, n, e) {
           f = picture[k];
           up = rare(i, j);
         }
-        if (near[k] < cordWide) {
+        const icon = own
+          ? emblem[k]
+          : card.app && j >= high && j < high + rows
+            ? badge[k - high * nx]
+            : EMPTY;
+        if (icon !== EMPTY) {
+          f = icon;
+          up = rare(i, j);
+        }
+        if (own && near[k] < cordWide) {
           f = I.fuse;
           up = under(i, j);
         }
-        if (tip[k] !== EMPTY || sharp !== EMPTY) {
+        if ((own && tip[k] !== EMPTY) || sharp !== EMPTY) {
           f = sharp !== EMPTY ? sharp : tip[k];
           up = rare(i, j);
         }
-        D.set(i, y0 + j, w, f, up, near[k] < 5 ? along[k] : 0);
+        D.set(i, y0 + j, w, f, up, own && near[k] < 5 ? along[k] : 0);
       }
     }
   };

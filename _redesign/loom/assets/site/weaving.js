@@ -82,7 +82,7 @@ export class Weaving {
   // words below the edge are not woven yet, so they are not to be seen
   clip() {
     const { w, fell, cut } = this;
-    if (w.band || w.reduced) return;
+    if (w.band) return;
     for (const e of this.parts) {
       if (e.className === 'after') continue;
       const hidden =
