@@ -2,6 +2,7 @@
 // The camera side of every world: light, sky, air and a real lens. Everything is worked out by shaders; no pictures are loaded.
 import * as T from './three.min.js';
 import { clamp } from './shape.js';
+import { warm } from './warm.js';
 
 const QUAD = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const NOISE = `float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -37,6 +38,9 @@ export class Look {
     this.qs = new T.Scene();
     this.qs.add(this.quad);
     this.qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    // Keep this decision fixed over rotation. Changing the face size of a
+    // sky would also change the program all its reflective materials use.
+    this.compact = Math.min(innerWidth, innerHeight) < 700 || navigator.deviceMemory <= 4;
     this.scale = 1;
     this.samples = 4;
     this.time = 0;
@@ -82,7 +86,12 @@ export class Look {
   }
 
   /* A surface, baked once into a square that repeats. "height" sets h (and may set id) from p, 0 to 1 across. "colour" sets c, linear, and rough, from p, h, id. */
-  tile({ size = 1024, height, colour, bump = 1, dark = 1, head = '' }) {
+  tile({ size = this.compact ? 768 : 1024, height, colour, bump = 1, dark = 1, head = '' }) {
+    const bake = (material, target) => {
+      this.blit(material, target);
+      material.dispose();
+      this.quad.material = null;
+    };
     const RT = (type, mips) => {
         const t = new T.WebGLRenderTarget(size, size, {
           type,
@@ -100,7 +109,7 @@ export class Look {
       C = RT(T.UnsignedByteType, true),
       N = RT(T.UnsignedByteType, true),
       t = { value: H.texture };
-    this.blit(
+    bake(
       this.mat(
         TILE +
           head +
@@ -109,7 +118,7 @@ export class Look {
       ),
       H,
     );
-    this.blit(
+    bake(
       this.mat(
         TILE +
           head +
@@ -118,7 +127,7 @@ export class Look {
       ),
       C,
     );
-    this.blit(
+    bake(
       this.mat(
         `uniform sampler2D t;float H(vec2 o){return texture2D(t,vUv+o/${size}.).x;}void main(){float s=${size}./2.2*${bump.toFixed(3)},h=H(vec2(0));vec2 g=vec2(H(vec2(1,0))-H(vec2(-1,0)),H(vec2(0,1))-H(vec2(0,-1)))*s;vec3 n=normalize(vec3(-g,1.6));float o=0.;for(int i=0;i<16;i++){float a=float(i)*2.4,r=2.+float(i)*1.6;o+=clamp((H(vec2(cos(a),sin(a))*r)-h)*${size}./r*1.1,0.,1.);}gl_FragColor=vec4(n.xy*.5+.5,clamp(1.-o/16.*1.5*${dark.toFixed(3)},0.,1.),clamp(h*9.+.45,0.,1.));}`,
         { t },
@@ -127,7 +136,14 @@ export class Look {
     );
     this.r.setRenderTarget(null);
     H.dispose();
-    return { c: C.texture, n: N.texture };
+    return {
+      c: C.texture,
+      n: N.texture,
+      dispose() {
+        C.dispose();
+        N.dispose();
+      },
+    };
   }
 
   /* The sky, which is also the light everything reflects. "extra" may repaint c for a direction d. */
@@ -191,16 +207,19 @@ gl_FragColor=vec4(max(c,0.),1.);}`;
   }
   // the light for one hour, made the first time it is needed
   envFor(key) {
-    let e = this.envs.get(key);
-    if (!e) {
-      e = this.pm.fromScene(this.es, 0.02, 0.1, 100);
-      this.envs.set(key, e);
-      if (this.envs.size > 14) {
-        const [k, old] = this.envs.entries().next().value;
+    const cached = this.envs;
+    let e = cached.get(key);
+    if (e) cached.delete(key);
+    else {
+      const limit = this.compact ? 5 : 8;
+      if (cached.size >= limit) {
+        const [k, old] = cached.entries().next().value;
+        cached.delete(k);
         old.dispose();
-        this.envs.delete(k);
       }
+      e = this.pm.fromScene(this.es, 0.02, 0.1, 100, { size: this.compact ? 128 : 256 });
     }
+    cached.set(key, e);
     return e.texture;
   }
 
@@ -299,11 +318,21 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
     this.w = w;
     this.h = h;
     this.dpr = dpr;
-    const W = Math.max(2, Math.round(w * dpr * this.scale)),
-      H = Math.max(2, Math.round(h * dpr * this.scale));
+    // The multisampled depth and colour buffers cost far more than the
+    // visible canvas. Bound *all* passes, even on high-DPI external displays.
+    const budget = this.compact ? 2000000 : 3000000;
+    const ratio =
+      Math.min(
+        dpr,
+        Math.sqrt(budget / Math.max(1, w * h)),
+        this.r.capabilities.maxTextureSize / Math.max(w, h),
+      ) * this.scale;
+    const W = Math.max(2, Math.round(w * ratio)),
+      H = Math.max(2, Math.round(h * ratio));
+    const samples = W * H > 1800000 ? Math.min(2, this.samples) : this.samples;
+    if (this.W === W && this.H === H && this.main?.samples === samples) return;
     this.W = W;
     this.H = H;
-    this.r.setPixelRatio(1);
     this.r.setSize(W, H, false);
     for (const k of ['main', 'half', 'blur', 'g1', 'g2', 'g3', 'g4', 'ao', 'ao2', 'lit', 'ray', 'ray2']) {
       this[k]?.depthTexture?.dispose();
@@ -317,7 +346,7 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
       });
     this.main = mk(1, {
       depthBuffer: true,
-      samples: this.samples,
+      samples,
       depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType),
     });
     this.half = mk(2);
@@ -341,7 +370,7 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
     r.setRenderTarget(this.main);
     try {
       // compileAsync polls the parallel extension when available. Rendering remains the fallback.
-      return r.compileAsync(scene, cam).catch(() => {});
+      return warm(r, scene, cam).catch(() => {});
     } finally {
       r.setRenderTarget(target);
     }

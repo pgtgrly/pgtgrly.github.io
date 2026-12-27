@@ -12,7 +12,7 @@ layout: null
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 {% include exits.html %}
-<canvas class="screen world" aria-hidden="true"></canvas>
+<canvas data-gl="flat photo" class="screen world" aria-hidden="true"></canvas>
 <header class="stop first" data-stop="name">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
   <div class="hold"><h1>{{ t.name }}</h1><div class="words"><p class="lede">{{ t.bio }}</p></div><div class="aside"><span class="says" aria-live="polite">Scroll to turn the case. Tap a thing to find out what it is.</span><div class="layers" role="group" aria-label="What to show"><button type="button" data-layer="all" aria-pressed="true">All</button><button type="button" data-layer="0" aria-pressed="false">Soft</button><button type="button" data-layer="1" aria-pressed="false">Mixed</button><button type="button" data-layer="2" aria-pressed="false">Metal</button></div></div></div>

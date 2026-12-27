@@ -419,9 +419,11 @@ export async function start(plan) {
     a1 = document.querySelector('[data-age]'),
     a2 = document.querySelector('[data-count]'),
     waiting = (u) => !built && !band && u > upTo + 0.55;
-  function tick(dt, blind) {
+  function tick(dt, blind, elapsed = dt) {
     const target = place();
-    u = seen < -1 || still ? target : u + (target - u) * Math.min(1, dt * 7);
+    // Follow the scroll over the time that actually elapsed. The smaller
+    // step used by water and cloth keeps their solvers stable under load.
+    u = seen < -1 || still ? target : u + (target - u) * (1 - Math.exp(-7.5 * elapsed));
     if (Math.abs(target - u) > 1.6) u = target;
     w.u = u;
     look.time += dt;
@@ -466,16 +468,27 @@ export async function start(plan) {
       fit();
     }
   }
+  let active = 0;
+  const visible = () => !document.hidden && !(band && scrollY > H + 40);
+  const wake = () => {
+    if (!visible()) {
+      if (active) cancelAnimationFrame(active);
+      active = 0;
+    } else if (ready && !still && !active) {
+      last = performance.now();
+      active = requestAnimationFrame(frame);
+    }
+  };
   function frame(now) {
+    active = 0;
+    if (!visible()) return;
     const raw = Math.max(0, now - last) / 1000;
     last = now;
-    if (!(band && scrollY > H + 40)) {
-      adapt(raw); // before the picture: a new size empties the canvas, and it would stay empty until the next one
-      tick(Math.min(0.05, raw));
-      canvas.style.opacity = ''; // there is a picture on it now
-      if (root.classList.contains('developing')) root.classList.replace('developing', 'drawn');
-    }
-    requestAnimationFrame(frame);
+    adapt(raw);
+    tick(Math.min(0.05, raw), false, raw);
+    if (canvas.style.opacity) canvas.style.opacity = '';
+    if (root.classList.contains('developing')) root.classList.replace('developing', 'drawn');
+    active = requestAnimationFrame(frame);
   }
 
   /* making it, a slice at a time */
@@ -528,6 +541,7 @@ export async function start(plan) {
     }
     if (!ready) show();
     u = pin;
+    if (!band && !q.has('bare')) scrollTo({ top: w.scrollFor(pin), behavior: 'instant' });
     run(+(q.get('warm') || 40));
     console.info('tris', look.tris, 'calls', look.calls, 'made in', Math.round(performance.now()));
     document.title += ' ready';
@@ -548,7 +562,7 @@ export async function start(plan) {
   // a still page is drawn when it opens, when it's scrolled, and when a scene it was waiting for is finished
   let was = -9;
   const draw = () => {
-    if (!ready) return;
+    if (!ready || !visible()) return;
     const at = place(),
       k = Math.round(at),
       fresh = !settled.has(k) && !waiting(at);
@@ -563,18 +577,23 @@ export async function start(plan) {
     queued = requestAnimationFrame(draw);
   };
   const make = async () => {
-    const r = slice(!ready ? 24 : waiting(u) ? 40 : 7);
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', make, { once: true });
+      return;
+    }
+    const r = slice(!ready ? 14 : waiting(u) ? 16 : 7);
     if (r === 'open') {
       root.classList.add('developing');
       if (!still) canvas.style.opacity = '0';
+      // Program selection depends on the lights and the environment map.
+      hour(place());
       await look.warm(scene, cam);
       show();
       if (still) {
         draw();
         root.classList.replace('developing', 'drawn');
       } else {
-        last = performance.now();
-        requestAnimationFrame(frame);
+        wake();
       }
       if (band && !plan.band?.all) return;
     } else if (still && (r != null || built)) later();
@@ -588,7 +607,11 @@ export async function start(plan) {
       later();
     });
   }
+  document.addEventListener('visibilitychange', still ? later : wake);
+  if (band && !still) {
+    addEventListener('scroll', wake, { passive: true });
+    addEventListener('resize', wake);
+  }
   make();
-  document.addEventListener('visibilitychange', () => (last = performance.now()));
   return w;
 }

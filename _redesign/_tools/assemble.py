@@ -101,7 +101,7 @@ for f in SHARED: put(f'remix/parts/{f}.js', inside(read(f'{B}/assets/site/{f}.js
 shutil.copy(f'{B}/assets/site/studio-mark.svg', f'{AT}/studio-mark.svg')
 shutil.copytree(f'{B}/assets/site/sound', f'{AT}/sound')
 if os.path.isdir(f'{B}/assets/site/fonts'): shutil.copytree(f'{B}/assets/site/fonts', f'{AT}/fonts')
-KIT = f'{SRC}/_kit/assets/site/kit'; shutil.copytree(KIT, f'{AT}/kit', ignore=shutil.ignore_patterns('start.js')); START = read(f'{KIT}/start.js'); assert "import('../scene.js')" in START
+KIT = f'{SRC}/_kit/assets/site/kit'; shutil.copytree(KIT, f'{AT}/kit', ignore=shutil.ignore_patterns('start.js')); START = read(f'{KIT}/start.js').replace("'../surface.js'", f"'{PARTS}/surface.js'"); assert "import('../scene.js')" in START
 
 def ink(colour):
     """Black or white, whichever has the higher contrast against the world's opening colour."""

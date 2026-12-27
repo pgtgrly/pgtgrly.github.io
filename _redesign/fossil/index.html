@@ -50,7 +50,7 @@ layout: null
     <ul class="shells">{% for l in ends %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ l.url }}" style="--a:{% cycle 'x': '-2deg', '1.6deg', '-1deg' %}">{{ l.name }}</a></li>{% endfor %}</ul>
   </section>
 </main>
-<div class="dig" aria-hidden="true"><canvas class="world"></canvas></div>
+<div class="dig" aria-hidden="true"><canvas data-gl="alpha" class="world"></canvas></div>
 <div class="desk js-only" data-over role="group" aria-label="Controls for the dig">
   <button type="button" data-do="clear">Brush it all</button><button type="button" data-do="bury">Bury it again</button><button type="button" data-sound aria-pressed="false">Sound on</button>
 </div>
