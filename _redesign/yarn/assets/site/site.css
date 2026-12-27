@@ -12,7 +12,7 @@
   --round: 6px;
   --body: 'Delius', Arial, sans-serif;
   --head: var(--body);
-  --head-w: 700;
+  --head-w: 400;
   --side: clamp(1.2rem, 4.4vw, 5rem);
   --cream: #f6ecd8;
 }
@@ -29,14 +29,7 @@
 }
 .drawn .wool {
   opacity: 1;
-  transition: opacity 0.35s;
-}
-.wool.near {
-  cursor: grab;
-}
-.wool.held,
-.wool.held * {
-  cursor: grabbing;
+  transition: none;
 }
 .front {
   background: var(--bg);
@@ -91,7 +84,7 @@
 .note {
   font-size: clamp(1rem, 0.82rem + 0.5vw, 1.24rem);
   line-height: 1.42;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
 }
 .note p {
@@ -103,7 +96,7 @@
 .note .big {
   font-size: 1.24em;
   line-height: 1.3;
-  font-weight: 700;
+  font-weight: 400;
 }
 .lit [data-on] {
   color: var(--ink);
@@ -112,7 +105,7 @@
   padding: 1.25em 1.5em;
 }
 .note h3 {
-  font: 700 1.22em/1.2 var(--head);
+  font: 400 1.22em/1.2 var(--head);
   margin: 0.8em 0 0;
 }
 .note h3 + p {
@@ -124,7 +117,7 @@
 }
 .note a {
   color: var(--link);
-  font-weight: 700;
+  font-weight: 400;
   text-underline-offset: 0.18em;
   text-decoration-thickness: 0.09em;
 }
@@ -137,7 +130,7 @@
   border: 0;
   padding: 0.1em 0;
   font: inherit;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 0.09em;
@@ -158,7 +151,7 @@
   padding: 0.62rem 1.25rem;
   color: var(--ink);
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 400;
 }
 .lit .top .far {
   margin-left: auto;
@@ -186,14 +179,14 @@
   left: 0;
   top: 0;
   z-index: 3;
-  font: 700 clamp(0.95rem, 0.8rem + 0.4vw, 1.12rem)/1.15 var(--body);
+  font: 400 clamp(0.95rem, 0.8rem + 0.4vw, 1.12rem)/1.15 var(--body);
   color: var(--ink);
   background: var(--cream);
   border: 0;
   border-radius: 0.5em;
   padding: 0.72em 1em 0.72em 2.1em;
-  cursor: grab;
-  touch-action: none;
+  cursor: pointer;
+  touch-action: pan-y;
   white-space: nowrap;
   box-shadow:
     0 0.55em 0.9em -0.25em #0009,
@@ -233,10 +226,10 @@
   max-width: 27rem;
 }
 .lit .studio .sewn {
-  grid-column: 1 / 8;
+  grid-column: 1 / 7;
   grid-row: 1;
   height: 27svh;
-  margin-right: -1vw;
+  margin-right: 0;
 }
 .lit .bang {
   grid-column: 6 / 11;
@@ -303,7 +296,7 @@
   display: block;
   font-size: 0.86em;
   margin-top: 0.3em;
-  font-weight: 600;
+  font-weight: 400;
 }
 .lit .writing .sewn {
   grid-column: 1 / 6;
@@ -317,7 +310,7 @@
 }
 .leaf li {
   padding: 0.72em 0;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.32;
 }
 .leaf li + li {
@@ -325,7 +318,7 @@
 }
 .leaf a {
   color: #16305c;
-  font-weight: 700;
+  font-weight: 400;
   text-underline-offset: 0.18em;
 }
 .lit .leaf {
@@ -366,7 +359,7 @@
   gap: 1.6rem 1.7rem;
 }
 .links a {
-  font-weight: 700;
+  font-weight: 400;
   text-decoration: none;
   color: var(--ink);
   font-size: clamp(1.15rem, 0.9rem + 0.9vw, 1.7rem);
@@ -410,16 +403,13 @@
     grid-column: 1 / 7;
     justify-content: space-between;
   }
-  .lit .top .far {
-    display: none;
-  }
   .lit .top a {
-    padding: 0.6rem 1.1rem;
+    padding: 0.65rem 0.92rem;
   }
   .lit .name {
     grid-column: 1 / 7;
     grid-row: 2;
-    margin: 1svh -0.5rem 17svh;
+    margin: max(4.5svh, 42px) 0 15svh;
   }
   .lit .hero .note {
     grid-column: 1 / 7;
@@ -443,8 +433,8 @@
   }
   .lit .studio .sewn {
     grid-column: 1 / 7;
-    height: 17svh;
-    margin-bottom: -4svh;
+    height: 16svh;
+    margin-bottom: -1svh;
   }
   .lit .bang {
     grid-column: 1 / 5;
@@ -580,7 +570,7 @@
 .inner .nav a {
   background: var(--cream);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 400;
   padding: 0.5rem 1rem;
   border-radius: 5px;
   box-shadow: 0 0.3rem 0.6rem -0.15rem #0007;
@@ -609,7 +599,7 @@
 }
 .inner .posts a {
   color: #16305c;
-  font-weight: 700;
+  font-weight: 400;
 }
 /* no 3D, or no scripts: the same labels, on knitting drawn with gradients */
 html:not(.js) .wool {
@@ -638,7 +628,7 @@ html:not(.lit) :is(.top a, .links a, .note, .leaf) {
 }
 html:not(.lit) :is(.top a, .links a) {
   padding: 0.7rem 1.2rem;
-  font-weight: 700;
+  font-weight: 400;
   display: inline-block;
 }
 html:not(.lit) .name {
@@ -692,17 +682,6 @@ html:not(.lit) .leaf {
 html:not(.lit) :is(.top a, .links a):focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
-}
-.js:not(.lit) .front > :not(.wool, .skip, script) {
-  animation: soon 0s 0.9s both;
-}
-@keyframes soon {
-  from {
-    visibility: hidden;
-  }
-  to {
-    visibility: visible;
-  }
 }
 @media (max-width: 34rem) {
   .inner .sheet {
@@ -758,3 +737,45 @@ html:not(.js) .top {
   padding-top: 3.6rem;
 }
 /* end */
+.front .top a,
+.links a,
+.note button,
+.note p a,
+.tag {
+  min-height: 46px;
+  display: inline-block;
+  align-content: center;
+}
+.says .note a,
+.leaf li a {
+  display: block;
+  min-height: 46px;
+  align-content: center;
+  text-decoration: none;
+}
+.says .note a span,
+.leaf li a span {
+  display: block;
+  color: var(--ink);
+}
+.lit .note .app {
+  margin-top: 0.65em;
+  border: 2px dashed #24647b;
+  border-radius: 0.45em;
+  padding: 0.58em 0.8em 0.22em;
+}
+.lit .note .app h3 {
+  margin: 0;
+}
+@media (max-width: 46rem) {
+  :root {
+    --exits-top: 67px;
+    --exits-side: 18px;
+  }
+  .lit .top {
+    gap: 0.6rem;
+  }
+  .lit .top .far {
+    margin-left: 0;
+  }
+}

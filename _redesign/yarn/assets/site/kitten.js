@@ -193,6 +193,7 @@ export function rolling(dt) {
     const o = 1 - smooth(0, 0.1, state.u);
     A.x += ballOff.x * o;
     A.z += ballOff.z * o;
+    skirt(A, R + 0.25 * Z);
     ballP.set(A.x, hillAt(A.x, A.z) + R - 0.12 * Z, A.z);
     thread.show(s - (0.4 * R) / wayLen);
   }
@@ -209,6 +210,21 @@ export function rolling(dt) {
 
 /* the kitten */
 export const K9 = { v: 0, mode: 'sit', t: 0, hold: 0 };
+// Follow the outside of the stitches, leaving a little space for paws and ears.
+function skirt(point, radius) {
+  if (band) return;
+  for (const m of state.movers || []) {
+    if (Math.abs(m.i - state.u) > 0.8) continue;
+    const depth = m.d / 2 + radius,
+      dz = Math.abs(point.z - m.c.z);
+    const side = m.w / 2 + radius,
+      dx = point.x - m.c.x;
+    if (dz >= depth || Math.abs(dx) >= side) continue;
+    const beyond = Math.max(0, dz - m.d / 2);
+    const edge = m.w / 2 + Math.sqrt(Math.max(0, radius * radius - beyond * beyond));
+    if (Math.abs(dx) < edge) point.x = m.c.x + (dx >= 0 ? edge : -edge);
+  }
+}
 export function cat(dt) {
   const c = G.cat,
     g = c.g,
@@ -222,6 +238,7 @@ export function cat(dt) {
   }
   K9.t += dt;
   catHome(A);
+  skirt(A, 1.98 * k);
   const dx = A.x - g.position.x,
     dz = A.z - g.position.z,
     d = Math.hypot(dx, dz);
@@ -248,7 +265,8 @@ export function cat(dt) {
   K9.vj = (K9.vj || 0) - 34 * dt;
   S.jump = Math.max(0, S.jump + K9.vj * dt);
   if (S.jump === 0) K9.vj = Math.max(0, K9.vj);
-  g.position.y = hillAt(g.position.x, g.position.z) * 1;
+  skirt(g.position, 1.98 * k);
+  g.position.y = hillAt(g.position.x, g.position.z);
   if (mouse.on && !still && Math.hypot(mouse.at.x - g.position.x, mouse.at.z - g.position.z) < 14 * Z)
     S.look.copy(mouse.at);
   else {
