@@ -271,6 +271,7 @@ function buttons(g) {
 function still(g) {
   const { w } = g;
   let wait = 0;
+  let settling = 0;
   let requested = 0;
   w.redraw = () => {
     if (requested) return;
@@ -285,7 +286,26 @@ function still(g) {
     () => {
       w.redraw();
       clearTimeout(wait);
-      wait = setTimeout(() => g.run(60), 220);
+      cancelAnimationFrame(settling);
+      // Let the sand settle out of sight in small batches. A new scroll
+      // gets the next frame instead of waiting behind sixty simulation steps.
+      wait = setTimeout(() => {
+        let left = 60;
+        const smooth = () => {
+          const end = performance.now() + 4;
+          for (let i = 0; i < 8 && left; i++) {
+            g.tick(0.05, true);
+            left--;
+            if (performance.now() >= end) break;
+          }
+          if (left) settling = requestAnimationFrame(smooth);
+          else {
+            settling = 0;
+            g.tick(0.016);
+          }
+        };
+        settling = requestAnimationFrame(smooth);
+      }, 220);
     },
     { passive: true },
   );
@@ -310,41 +330,77 @@ function moving(g) {
   addEventListener('resize', () => g.fit());
 }
 
+// The type goes on the page first. Until the first image arrives let
+// the reader scroll through it, open links and choose any app.
+function proof() {
+  const plots = $$('.plot');
+  if (!plots.length) return () => {};
+  let at = -1;
+  const page = () => {
+    const step = Math.max(1, plots[0].parentElement.offsetHeight);
+    const stop = clamp(Math.round(scrollY / step), 0, plots.length - 1);
+    if (stop === at) return;
+    plots[at]?.classList.remove('on');
+    plots[stop].classList.add('on');
+    at = stop;
+  };
+  addEventListener('scroll', page, { passive: true });
+  page();
+  return () => {
+    removeEventListener('scroll', page);
+    plots[at]?.classList.remove('on');
+  };
+}
+
 const pause = () => new Promise((go) => requestAnimationFrame(go));
 async function go(canvas) {
   root.classList.add('developing', 'lit');
-  await Promise.all([400, 700].map((weight) => document.fonts?.load(weight + ' 1rem "Shippori Mincho"')));
-  await pause();
-  const g = new Garden(canvas),
-    { w } = g,
-    job = g.make();
-  buttons(g);
-  window.world = Object.assign(w, { garden: g, run: (n) => g.run(n) });
-  while (!job.next().done) await pause();
-  await w.look.warm(w.scene, g.view.cam);
-  w.ready = true;
-  if (!w.pinned && !w.still) {
-    g.tick(0.016);
+  const unpin = proof();
+  try {
+    await Promise.all([400, 700].map((weight) => document.fonts?.load(weight + ' 1rem "Shippori Mincho"')));
+    await pause();
+    const g = new Garden(canvas),
+      { w } = g,
+      job = g.make();
+    buttons(g);
+    window.world = Object.assign(w, { garden: g, run: (n) => g.run(n) });
+    while (!job.next().done) await pause();
+    await w.look.warm(w.scene, g.view.cam);
+    // The reader may already have scrolled several stops while the
+    // garden came up. Start both the camera and the sled at that stop.
+    if (!w.band) {
+      if (w.pinned) g.page.go(w.pin);
+      w.u = g.page.rest(w.pin ?? g.page.where());
+      g.start();
+    }
+    w.ready = true;
+    unpin();
+    if (!w.pinned && !w.still) {
+      g.tick(0.016);
+      root.classList.remove('developing');
+      return moving(g);
+    }
+    canvas.style.transition = 'none';
+    still(g);
+    addEventListener('resize', () => (g.fit(), g.run(2)));
+    g.run(w.warm || 60);
     root.classList.remove('developing');
-    return moving(g);
+    document.title += ' ready';
+    window.photograph = (u, warm = 60) => {
+      w.pin = u;
+      w.u = g.page.rest(u);
+      w.sand.z0 = null;
+      if (!w.band) g.page.go(u);
+      g.crew.stop = -1;
+      w.zc = w.z(w.u);
+      g.crew.sled.put(g.goal());
+      g.run(warm);
+      return [w.look.tris, w.look.calls];
+    };
+  } catch (e) {
+    unpin();
+    throw e;
   }
-  canvas.style.transition = 'none';
-  still(g);
-  addEventListener('resize', () => (g.fit(), g.run(2)));
-  g.run(w.warm || 60);
-  root.classList.remove('developing');
-  document.title += ' ready';
-  window.photograph = (u, warm = 60) => {
-    w.pin = u;
-    w.u = g.page.rest(u);
-    w.sand.z0 = null;
-    if (!w.band) g.page.go(u);
-    g.crew.stop = -1;
-    w.zc = w.z(w.u);
-    g.crew.sled.put(g.goal());
-    g.run(warm);
-    return [w.look.tris, w.look.calls];
-  };
 }
 
 const canvas = document.querySelector('.sand');

@@ -1,25 +1,30 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A picture laid out of fallen leaves. When it has to become another one, a gust takes them up and they come down again where they belong.
+import { Color } from '../kit/three.min.js';
 import { TAU, mix, rng, smooth } from '../kit/shape.js';
 import { Many } from '../kit/geo.js';
 import { thinStuff } from '../kit/nature.js';
 import { dots } from '../marks.js';
 import { maple } from '../things/trees.js';
 
-const LONG = 1.15, // seconds one leaf is in the air
-  ROUND = 0.75; // and the gust takes this long to go round
+const LONG = 0.46, // seconds one leaf is in the air
+  ROUND = 0.18; // and the gust takes this long to go round
 
 export class Leaves {
   constructor(w, n) {
     this.w = w;
     const r = rng(77);
+    this.shade = new Color('#cf4b1d');
+    this.sun = new Color('#fc9834');
     this.many = new Many(
       maple(),
       thinStuff(w.wind, {
         rough: 0.5,
         vary: 0.12,
         back: 0.7,
-        cut: '{float q=fract(vK*7.3);diffuseColor.rgb=mix(vec3(.80,.10,.012),vec3(1.,.34,.02),q)*(.78+.4*vL.y);}',
+        uniforms: { uShade: { value: this.shade }, uSunlit: { value: this.sun } },
+        head: 'uniform vec3 uShade, uSunlit;',
+        cut: '{float q=fract(vK*7.3);diffuseColor.rgb=mix(uShade,uSunlit,q)*(.78+.4*vL.y);}',
         key: 'md',
       }),
       n,
@@ -51,12 +56,24 @@ export class Leaves {
   show(app, gust = 0, a = 0, wait = 0) {
     const { all, x, z, size } = this,
       list = dots(app, all.length);
+    this.motion = app?.motion;
+    const [dark, light] = {
+      attract: ['#b41528', '#fa5530'],
+      orbit: ['#392772', '#ae42bd'],
+      pour: ['#005953', '#2fc9b9'],
+    }[this.motion] ?? ['#e04c1d', '#ff9c28'];
+    this.shade.set(dark);
+    this.sun.set(light);
     all.forEach((o, i) => {
+      o.away = null;
       const p = list[i % list.length] ?? [0, 0];
-      o.to = [x + p[0] * size, z - p[1] * size];
+      o.to[0] = x + p[0] * size;
+      o.to[1] = z - p[1] * size;
       if (!gust) return Object.assign(o, { x: o.to[0], y: 0, z: o.to[1], t: LONG });
       const round = ((((Math.atan2(o.z - z, o.x - x) - a) / TAU) % 1) + 1) % 1;
-      o.from = [o.x, o.y, o.z];
+      o.from[0] = o.x;
+      o.from[1] = o.y;
+      o.from[2] = o.z;
       o.t = -wait - (round * 0.85 + o.late * 0.15) * ROUND;
     });
     this.moving = gust ? wait + ROUND + LONG : 0.01;
@@ -67,7 +84,9 @@ export class Leaves {
     for (const o of this.all) {
       const a = Math.atan2(o.z - z, o.x - x) + (o.late - 0.5) * 0.9,
         far = 2.2 + o.late * 4.4;
-      o.from = [o.x, o.y, o.z];
+      o.from[0] = o.x;
+      o.from[1] = o.y;
+      o.from[2] = o.z;
       o.away = [x + Math.cos(a) * far, z + Math.sin(a) * far * 0.8, w.t];
       o.t = -wait - o.late * 0.9;
     }
@@ -84,9 +103,17 @@ export class Leaves {
       else if (o.t >= 0) {
         const k = smooth(0, 1, Math.min(1, o.t / LONG)),
           s = Math.sin(k * Math.PI);
-        o.x = mix(o.from[0], o.to[0], k) + s * 0.5 * Math.sin(o.phase + k * 4);
-        o.z = mix(o.from[2], o.to[1], k) + s * 0.4 * Math.cos(o.phase + k * 4);
-        o.y = mix(o.from[1], 0, k) + s * o.high;
+        const scatter = this.motion === 'orbit' ? 0.12 : 0.28;
+        const x = mix(o.from[0], o.to[0], k);
+        const z = mix(o.from[2], o.to[1], k);
+        const pull = this.motion === 'attract' ? 1 - 0.39 * s : 1;
+        const a = this.motion === 'orbit' ? s * 0.76 : 0;
+        const dx = (x - this.x) * pull,
+          dz = (z - this.z) * pull;
+        o.x = this.x + dx * Math.cos(a) - dz * Math.sin(a) + s * scatter * Math.sin(o.phase + k * 4);
+        o.z = this.z + dx * Math.sin(a) + dz * Math.cos(a) + s * scatter * Math.cos(o.phase + k * 4);
+        if (this.motion === 'pour') o.z -= size * 0.22 * s * o.late;
+        o.y = mix(o.from[1], 0, k) + s * o.high * (this.motion === 'pour' ? 0.9 : 0.55);
       }
       const air = Math.min(1, o.y * 3);
       many.put(
