@@ -5,6 +5,7 @@ import { C } from '../wall/paint.js';
 import { Page } from './page.js';
 
 const SIZES = [
+  [1, 2],
   [1, 1],
   [1, 0],
   [0.9, 1],
@@ -45,11 +46,11 @@ export class Listing extends Page {
   }
   /* the largest print that gets the list into that many rows */
   fit(list, box, rows) {
-    for (const [size, gap] of SIZES) {
+    for (const [size, gap] of SIZES.filter(([, gap]) => gap > 0)) {
       const it = { ...this.measure(list, box, size, gap), size };
       if (it.end - box.y <= rows) return it;
     }
-    return { ...this.measure(list, box, 0.82, 0), size: 0.82 };
+    return { ...this.measure(list, box, 0.82, 1), size: 0.82 };
   }
   sayList(list, { spots, size }, w, inks) {
     list.forEach((li, i) => {

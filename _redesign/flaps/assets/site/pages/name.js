@@ -27,7 +27,7 @@ export class Name extends Page {
     const [first, ...rest] = this.all('h1 span').map((s) => s.textContent.trim().toUpperCase());
     const second = rest.join(' ');
     const h = tall ? Math.floor(H * 0.22) : Math.floor((H - 9) / 2);
-    const y = tall ? 6 : 4;
+    const y = tall ? 8 : 4;
     this.low = y + h + (tall ? 2 : 1);
     this.posters = tall
       ? [
@@ -72,25 +72,23 @@ export class Name extends Page {
     const links = this.all('.top a');
     const beside = (el, y) => (at = row(el, y));
     links.slice(0, -1).forEach((el) => beside(el, 1));
-    this.say(links.at(-1), { x: edge, y: 1, w: 30, ink, right: true });
+    this.say(links.at(-1), { x: edge, y: 1, w: tall ? W - 2 : 30, ink, right: true });
     if (tall) at = edge;
-    for (const el of this.exits.children) beside(el, tall ? 3 : 1);
+    for (const el of this.exits.children) beside(el, tall ? 5 : 1);
     const x = edge;
     const w = tall ? W - 2 : 30;
     const top = tall ? this.posters.at(-1).y + this.posters.at(-1).h + 2 : Math.max(this.low + 1, H - 19);
-    const lede = this.say(this.one('.lede'), { x, y: top, w, ink });
-    const note = this.say(this.one('.aside'), { x, y: lede.end + 1, w, ...NOTE });
-    const box = this.say(this.one('.type'), {
-      x: x + 1,
-      y: note.end + 1,
-      w: w - 2,
-      on: 'wine',
-      ink: 'cream',
+    const lede = this.say(this.one('.lede'), { x, y: top, w, ink, size: tall ? 1.18 : 1 });
+    const note = this.say(this.one('.aside'), {
+      x,
+      y: lede.end + 1,
+      w,
+      ...NOTE,
+      size: tall ? 1.06 : NOTE.size,
     });
     this.sound = this.one('[data-sound]');
     if (getComputedStyle(this.sound).display === 'none') return; // nothing moves, so nothing sounds
-    const beneath = tall || box.n > 18;
-    const spot = beneath ? { x: x + 1, y: box.end + 1 } : { x: x + box.n + 4, y: box.y };
+    const spot = { x: x + 1, y: note.end + 2 };
     this.say(this.sound, { ...spot, w: 14, on: 'cobalt', ink: 'cream', others: ['Sound off'] });
   }
 
@@ -117,11 +115,6 @@ export class Name extends Page {
     if (this.run) this.#runs(dt);
     if (this.hello != null) this.#waves(dt);
     this.#glint();
-  }
-  /* his name was typed, or the robot's */
-  called(who) {
-    if (who === 'dog') this.fetch();
-    else this.#greet();
   }
   #greet() {
     const { grid, sound } = this.wall;
@@ -156,7 +149,10 @@ export class Name extends Page {
     sound.play('paws', { gain: 0.35, pan: (run.x / grid.W) * 1.6 - 0.8 });
   }
   press(x, y) {
-    if (!this.dog.covers(x, y)) return false;
+    if (!this.dog.covers(x, y)) {
+      if (this.hello == null) this.#greet();
+      return false;
+    }
     this.wall.sound.play('bark', { gain: 0.8 });
     this.run.x += this.grid.tall ? 3 : 5; // he makes a jump of it
     return true;

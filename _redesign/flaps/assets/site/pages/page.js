@@ -158,7 +158,14 @@ export class Page {
     const { print } = this.wall;
     el.classList.add('said');
     el.style.cssText = `left:${x * cw}px;top:${y * rh}px;width:${n * cw + 1}px;height:${rows * rh}px;font-size:${print.size * size}px;padding-left:${icon * cw}px;text-align:${side}`;
-    if (el.tagName === 'INPUT') return;
+    // Enlarge the target equally above and below the printed line.
+    // Allow for the tilt of the wall in the corners.
+    if (this.grid.tall && el.matches('a,button')) {
+      const spare = Math.max(0, 47 - rows * rh) / 2;
+      el.style.top = y * rh - spare + 'px';
+      el.style.height = rows * rh + spare * 2 + 'px';
+      el.style.paddingBlock = spare + 'px';
+    }
     const safe = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     el.innerHTML = said.map(safe).join('<br>');
   }

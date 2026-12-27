@@ -47,7 +47,7 @@
   position: relative;
   min-height: 190svh;
 }
-.js:not(.plain) :is(.studio, .back) {
+.js:not(.plain) .studio {
   min-height: 270svh;
 }
 .js:not(.plain) .end {
@@ -93,17 +93,11 @@
 .lit .front :is(a, button).said.said.said.said {
   cursor: pointer;
 }
-.lit .front input.said.said.said.said {
-  cursor: text;
-}
-.lit .said::placeholder {
-  color: transparent;
-}
 .lit .said::selection {
   background: #fff7;
   color: transparent;
 }
-.lit .front :is(a, button, input).said:focus-visible,
+.lit .front :is(a, button).said:focus-visible,
 .lit .apps-nav button:focus-visible {
   outline: 3px solid #111215;
   box-shadow: 0 0 0 6px #fff;
@@ -117,9 +111,6 @@
 .lit .front .aside.said.said.said::before {
   top: calc((1lh - 1.3em) / 2);
   background: var(--note, #2a1216);
-}
-.lit.spelling .front .aside.said.said.said::before {
-  visibility: hidden;
 }
 /* everything else round them takes no room */
 .lit .page:not(.back) .board :is(nav, ul, li, p, form, div):not(.said) {
@@ -193,6 +184,8 @@
   clip-path: inset(50%);
 }
 .sign button {
+  min-height: 74px;
+  box-sizing: border-box;
   font: 700 1.2rem/1 var(--body);
   padding: 0.8rem 1.1rem;
   border: 0;
@@ -413,7 +406,7 @@ html:not(.lit) .exits {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 2.6rem;
+    --exits-top: 3.5rem;
     --exits-side: max(var(--gutter), 3vw);
   }
   html:not(.lit) .exits {

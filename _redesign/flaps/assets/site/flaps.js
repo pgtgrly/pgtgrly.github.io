@@ -51,14 +51,14 @@ class Show {
     const { tops } = this;
     let k = 0;
     while (k < tops.length - 2 && scrollY >= tops[k + 1] - 1) k++;
-    return k + smooth(0.24, 0.94, clamp((scrollY - tops[k]) / Math.max(1, tops[k + 1] - tops[k])));
+    return k + smooth(0.32, 0.76, clamp((scrollY - tops[k]) / Math.max(1, tops[k + 1] - tops[k])));
   }
   /* where the picture should be. Whoever stops scrolling between two pages is brought to the nearer one, so that nothing stays cut off */
   #goal(dt) {
     const at = this.where();
     this.quiet = at === this.was ? this.quiet + dt : 0;
     this.was = at;
-    return this.quiet > 0.4 ? Math.round(at) : at;
+    return this.quiet > 0.2 ? Math.round(at) : at;
   }
   #walk(dt) {
     const { stage } = this;
@@ -70,7 +70,6 @@ class Show {
     const page = stage.frontOf(stage.u);
     if (page !== stage.page) {
       const through = page === back || stage.page === back;
-      stage.speller.text = '';
       const x = through ? stage.door.x : (pointer?.x ?? grid.W / 2);
       stage.flip(page, x, through ? grid.H / 2 : page > stage.page ? grid.H : 0);
     }
@@ -124,7 +123,6 @@ class Show {
     const { stage } = this;
     stage.u = u;
     stage.age = 99;
-    stage.speller.text = '';
     stage.show(stage.frontOf(u));
     stage.cards.reset(stage.grid, stage.board);
     stage.show(stage.page);
@@ -174,13 +172,6 @@ function quiet(show) {
     });
   };
   addEventListener('scroll', later, { passive: true });
-  stage.field?.addEventListener('input', () => {
-    show.jump(Math.round(show.where()));
-    if (stage.field.value.trim()) {
-      stage.speller.say(stage.field.value);
-      draw();
-    } else show.draw();
-  });
   if (asked.has('still')) document.title += ' ready';
 }
 
@@ -255,8 +246,7 @@ function resizing(show) {
     timer = setTimeout(() => {
       const { vw, vh } = stage.grid;
       const taller = Math.abs(canvas.clientHeight - vh);
-      const typing = stage.field && document.activeElement === stage.field;
-      if (Math.abs(canvas.clientWidth - vw) < 2 && (taller < 2 || typing)) return;
+      if (Math.abs(canvas.clientWidth - vw) < 2 && taller < 2) return;
       if (!stage.band && !pinned && stay && Math.round(show.where()) !== stay) show.go(stay);
       stay = null;
       show.layout();
