@@ -442,7 +442,7 @@ html:not(.lit) .act :is(a, button, .apps) {
 }
 @media (max-aspect-ratio: 51/50) {
   .js:not(.lit):not(.plain) .front h1 {
-    font-size: min(20.1vw, 17lvh);
+    font-size: min(19.4vw, 17lvh);
     top: max(12lvh, 6.65rem);
   }
 }
@@ -574,8 +574,11 @@ html:not(.js) .inner,
   .top {
     display: grid;
     justify-items: start;
-    grid-template-columns: max-content auto;
+    grid-template-columns: max-content max-content 1fr;
     font-size: min(1rem, 4.25vw);
+  }
+  .top a:first-child {
+    min-width: 44px;
   }
   .top a:last-child {
     grid-column: 1 / -1;
