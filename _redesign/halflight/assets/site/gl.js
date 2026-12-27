@@ -135,6 +135,7 @@ export function fbm(x, y, s = 0, o = 4, n = 0) {
   return v / (1 - 2 * k);
 }
 
+import { linked } from './linking.js';
 export function program(gl, vs, fs, names = []) {
   const p = gl.createProgram(),
     make = (t, s) => {
@@ -163,6 +164,10 @@ export function program(gl, vs, fs, names = []) {
       console.error('GL_ ' + why.slice(0, 1400));
       throw new Error('a program did not link');
     }
+    for (const shader of [a, b]) {
+      gl.detachShader(p, shader);
+      gl.deleteShader(shader);
+    }
     const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
     for (let i = 0; i < n; i++) {
       const u = gl.getActiveUniform(p, i),
@@ -171,6 +176,7 @@ export function program(gl, vs, fs, names = []) {
     }
     return true;
   };
+  linked(gl, p, ready);
   return {
     p,
     ready,

@@ -1,5 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The square and its day. Scrolling is what time does; your pointer is a mirror.
+import { apps } from './apps.js';
+import { wares, word } from './wares.js';
+import { prepared } from './linking.js';
 import words, { before, after } from './words.js';
 import { M, add, sub, unit, dot, clamp, mix, smooth, len, lerp } from './gl.js';
 import { Make } from './make.js';
@@ -40,11 +43,11 @@ calm.addEventListener('change', () => {
     scale = 1;
     fit();
   }
+  invalidate();
 });
 let W = 0,
   H = 0,
   tall = false,
-  mk,
   cast,
   o,
   jamb,
@@ -86,7 +89,7 @@ async function build() {
   making = true;
   kind = shape();
   tall = !kind;
-  mk = new Make(5);
+  const mk = new Make(5);
   mk.worn = (x, y) => draw.worn(x, y);
   const lv = [new Leaves(), new Leaves(), new Leaves(), new Leaves()],
     parts = words.name.toUpperCase().trim().split(/\s+/),
@@ -94,7 +97,7 @@ async function build() {
   await breath();
   o = square(mk, lv, { lines, tall, wide: kind === 2, rows, studio: words.studio });
   await breath();
-  cast = new Cast(mk, draw, o, words, still);
+  cast = new Cast(mk, draw, o, still);
   await breath();
   draw.letters(o.name.c);
   st.nameAt = [o.name.at[0], o.name.at[1], o.name.c.w, o.name.c.h];
@@ -104,6 +107,7 @@ async function build() {
   draw.bone(0, M.one());
   draw.clear();
   draw.load(mk);
+  wares(cast, draw);
   attic = draw.load(a, { casts: false, on: false });
   const shapes = [leafShape(), leafShape(1), leafShade(), leafShape(2)];
   for (const l of lv) if (l.a.length) draw.leaves(shapes, l, [0.33, 0.46, 0.16]);
@@ -165,15 +169,19 @@ function stand() {
   }
   // the workshop
   {
-    const w = tall ? 3.5 : 3.2,
-      hh = tall ? 4.1 : 3.64,
-      d = tall ? D(3.99, 8.42) : D(low ? 8 : 9.4, low ? 5.7 : 8.1),
+    // Fit the full cart in a short portrait window, and keep one broad
+    // sheet beneath the menu with room for the app and both sets of controls.
+    const d = tall ? D(3.99, 9.7) : D(low ? 8 : 9.4, low ? 5.7 : 8.1),
+      w = tall ? Math.min(4.6, 1.87 * tw * d) : 3.2,
       c = low ? 3.95 : 4.3,
-      y = tall ? 3.21 : 0.95;
-    k[1] = [at(W_, c, 2.0, d), at(W_, c, tall ? 3.52 : 2.42, 0)];
+      y = tall ? 3.21 : 0.95,
+      focus = tall ? 3.27 : 2.42,
+      top = 2 + d * Math.tan(Math.atan((focus - 2) / d) + Math.atan((H * 0.5 - 57) / focal)),
+      hh = tall ? Math.min(4.47, top - y) : 3.64;
+    k[1] = [at(W_, c, 2, d), at(W_, c, focus, 0)];
     put('[data-print=studio]', 1, {
       at: 1,
-      pad: 0.042,
+      pad: tall ? 0.032 : 0.042,
       m: M.mul(W_, M.at(tall ? c - w / 2 : 0.3, y, 0.045)),
       w,
       h: hh,
@@ -436,7 +444,7 @@ function clouds(dt) {
     C[0] = rim(draw, key, [13, 2.4, z], n, 0);
   } else C[0] = [0, 0, 0, 0];
   // over the letter cart: its edge stops just after the short word, until you wait
-  if (u > 0.5 && u < 1.5) {
+  if (word() && u > 0.5 && u < 1.5) {
     const p = M.point(cast.cart, [letterAt(before.length - 0.5), 1.24, -0.03]),
       n = leanE(key, tall ? 0 : -0.35),
       e = cast.edge,
@@ -505,7 +513,7 @@ function paint(dt) {
   /* the houses on the right would keep the morning out */ st.crowd = u > 3.3 ? 54 : 999;
   st.thin = 1 + 0.35 * smooth(3.55, 3.95, u); // posters unroll as you come to them, and the text is on them by the time you're there
   for (const p of prints) {
-    const v = Math.max(0.001, smooth(0.6, 0.4, Math.abs(u - p.at)));
+    const v = p.slip ? 0.001 : Math.max(0.001, smooth(0.6, 0.4, Math.abs(u - p.at)));
     draw.bone(
       p.roll,
       M.all(p.m, M.at(0, p.at % 4 ? p.h * (1 - v) : 0, 0), M.size(p.w * (v < 0.01 ? 0.001 : 1), p.h * v, 1)),
@@ -515,7 +523,7 @@ function paint(dt) {
   for (const p of prints) p.place(draw.view, draw.vp, W, H, u);
 }
 const sway = [0, 0];
-function step(dt) {
+function step(dt, elapsed = dt) {
   if (still) {
     u = target();
     seen = true;
@@ -527,7 +535,7 @@ function step(dt) {
   age += dt;
   if (age > 3.0) open = Math.min(1, open + dt / 4.2);
   const v = target();
-  u = still || !seen ? v : u + (v - u) * Math.min(1, dt * 6);
+  u = still || !seen ? v : u + (v - u) * (1 - Math.exp(-7.5 * elapsed));
   if (Math.abs(v - u) > 1.4) u = v - Math.sign(v - u) * 1.4;
   if (Math.abs(v - u) < 1e-4) u = v;
 }
@@ -539,9 +547,11 @@ function fit() {
   if (!w || !h) return;
   W = w;
   H = h;
-  const d = Math.min(devicePixelRatio || 1, tall ? 2 : 2) * scale;
-  cv.width = Math.max(2, Math.round(W * d));
-  cv.height = Math.max(2, Math.round(H * d));
+  const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2500000 / (w * h))) * scale;
+  const pw = Math.max(2, Math.round(W * d)),
+    ph = Math.max(2, Math.round(H * d));
+  if (cv.width !== pw) cv.width = pw;
+  if (cv.height !== ph) cv.height = ph;
   st.px = cv.height / H;
   measure();
   if (o) stand();
@@ -559,21 +569,34 @@ function adapt(raw) {
   }
 }
 let last = 0,
-  dirty = true;
+  ticket = 0,
+  dead = false,
+  started = false;
+function invalidate() {
+  if (!ticket && !document.hidden && !dead && started && !making) ticket = requestAnimationFrame(frame);
+}
 function frame(now) {
-  requestAnimationFrame(frame);
+  ticket = 0;
   const raw = Math.max(0, now - last) / 1000;
   last = now;
   if (document.hidden || !W || dead || making) return;
-  if (still && !dirty && Math.abs(target() - u) < 1e-4) return;
-  dirty = false;
-  adapt(raw); // before the picture: a new size empties the canvas
+  adapt(raw);
   const dt = Math.min(0.05, raw);
-  step(dt);
+  step(dt, raw);
   paint(dt);
   seen = true;
+  if (!still) invalidate();
 }
-let dead = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAnimationFrame(ticket);
+    ticket = 0;
+  } else {
+    last = performance.now();
+    invalidate();
+  }
+});
+addEventListener('scroll', invalidate, { passive: true });
 cv.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   dead = true;
@@ -592,7 +615,7 @@ addEventListener('resize', () => {
     if (shape() !== kind) await build();
     fit();
     if (turned && pin === null && Math.round(v)) scrollTo({ top: scrollFor(v), behavior: 'instant' });
-    dirty = true;
+    invalidate();
   }, 120);
 });
 
@@ -603,37 +626,64 @@ const move = (e) => {
   ptr.idle = 0;
   ptr.on = true;
   ptr.aim = null;
-  dirty = true;
+  invalidate();
 };
+function shop() {
+  const button = $('[data-fuse]');
+  if (button) {
+    button.hidden = !apps.app;
+    button.textContent = word() ? 'Light the fuse' : 'Turn the sign';
+  }
+}
+shop();
+apps.on(() => {
+  shop();
+  say('');
+  if (!cast) return;
+  cast.edge = cast.wait = cast.took = 0;
+  cast.fuseT = undefined;
+});
+apps.onFrame(() => {
+  if (!cast || making) return;
+  wares(cast, draw);
+  invalidate();
+});
 const press = (s, f) => $$(s).forEach((b) => b.addEventListener('click', f));
 press('[data-fuse]', () => {
+  if (!cast) return;
   if (still) {
     cast.fuseT = cast.fuseT ? undefined : 4;
     say(
       cast.fuseT
-        ? 'Everything that was real is a drawing, and everything drawn is real.'
+        ? !word()
+          ? 'The sign turns and the light changes.'
+          : 'Everything that was real is a drawing, and everything drawn is real.'
         : 'Back to how it was.',
     );
   } else {
     cast.fuseT = 0;
-    say('The fuse is lit.');
+    say(word() ? 'The fuse is lit.' : 'The sign turns.');
   }
-  dirty = true;
+  invalidate();
 });
 press('[data-take]', () => {
-  const word = cast.edge > 0.8 ? after : before;
-  cast.tookN = word.length;
+  if (!cast) return;
+  if (!word()) return;
+  const taken = cast.edge > 0.8 ? after : before;
+  cast.tookN = taken.length;
   cast.took = still ? 1.2 : 2.6;
-  say(word);
-  dirty = true;
+  say(taken);
+  invalidate();
 });
 press('[data-wait]', () => {
+  if (!cast || !word()) return;
   cast.wait = 11;
   if (still) cast.edge = 1;
   say(`The cloud moves on, and it says ${after}.`);
-  dirty = true;
+  invalidate();
 });
 $('.world').addEventListener('click', (e) => {
+  if (!cast || making) return;
   move(e);
   const p = hit(e.clientX, e.clientY),
     K = cast.kitty.at;
@@ -649,11 +699,11 @@ addEventListener('focusin', (e) => {
   const i = stops.indexOf(s);
   if (Math.abs(where() - i) > 0.3) scrollTo({ top: scrollFor(i), behavior: 'instant' });
   ptr.aim = e.target;
-  dirty = true;
+  invalidate();
 });
 addEventListener('focusout', () => {
   ptr.aim = null;
-  dirty = true;
+  invalidate();
 });
 $$('a[href^="#"]').forEach((a) =>
   a.addEventListener('click', (e) => {
@@ -670,7 +720,7 @@ $$('a[href^="#"]').forEach((a) =>
 );
 
 /* go */
-await build();
+await Promise.all([build(), prepared(gl)]);
 root.classList.add('lit');
 fit();
 await loaded;
@@ -694,7 +744,7 @@ let loud = null,
         const { Sound } = await import('./sound.js');
         loud = new Sound();
         setInterval(() => {
-          if (document.hidden && loud.on) return;
+          if (document.hidden || !loud.on) return;
           const lit = u < 2.7 ? (st.live && glow > 0.5 ? 1 : 0.4) : 0,
             hand = Math.hypot(ptr.x - wasHand[0], ptr.y - wasHand[1]) / 90;
           wasHand = [ptr.x, ptr.y];
@@ -742,7 +792,9 @@ window.world = {
   get u() {
     return u;
   },
-  cast,
+  get cast() {
+    return cast;
+  },
   st,
   draw,
   ptr,
@@ -752,6 +804,7 @@ if (pinned)
   window.photograph = (v, w = 0) => {
     pin = v;
     u = v;
+    scrollTo({ top: scrollFor(v), behavior: 'instant' });
     K_reset();
     run(Math.max(1, Math.round(w)));
     return [draw.tris | 0, draw.calls];
@@ -759,6 +812,7 @@ if (pinned)
 const K_reset = () => {
   cast.kitty.stop = -1;
 };
+if (pinned && pin > 0) scrollTo({ top: scrollFor(pin), behavior: 'instant' });
 run(Math.max(1, warm));
 const err = gl.getError();
 if (err) console.error('GL_ error', err);
@@ -773,8 +827,8 @@ console.info(
   made.join(),
 );
 document.title += ' ready';
-if (!pinned || q.has('live'))
-  requestAnimationFrame((n) => {
-    last = n;
-    frame(n);
-  });
+if (!pinned || q.has('live')) {
+  last = performance.now();
+  started = true;
+  if (!still) invalidate();
+}

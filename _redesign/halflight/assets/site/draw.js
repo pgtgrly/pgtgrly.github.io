@@ -32,7 +32,12 @@ export class Draw {
       sky: program(gl, K.SKY_V, K.SKY_F),
     };
     this.noise = this.grain();
-    this.maps = { sun: depthMap(gl, 3000), mir: depthMap(gl, 1400), lamp: depthMap(gl, 2600) };
+    const small = Math.min(innerWidth, innerHeight) < 600;
+    this.maps = {
+      sun: depthMap(gl, small ? 1792 : 3000),
+      mir: depthMap(gl, small ? 896 : 1400),
+      lamp: depthMap(gl, small ? 1536 : 2600),
+    };
     this.bones = texture(gl, 3, 256, {
       inside: gl.RGBA32F,
       format: gl.RGBA,
@@ -111,6 +116,7 @@ export class Draw {
     );
   }
   heights(d, n) {
+    this.gl.deleteTexture(this.sett);
     this.sett = texture(this.gl, n, n, { data: d, mips: true });
   }
   letters(c) {
@@ -123,6 +129,12 @@ export class Draw {
       type: gl.FLOAT,
       wrap: gl.CLAMP_TO_EDGE,
     });
+  }
+  discard(s) {
+    const gl = this.gl;
+    for (const v of [s.body, s.line, s.dab, s.vao]) if (v) gl.deleteVertexArray(v);
+    for (const b of s.bufs || []) gl.deleteBuffer(b);
+    this.sets.splice(this.sets.indexOf(s), 1);
   }
   clear() {
     const gl = this.gl;

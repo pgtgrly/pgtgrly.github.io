@@ -16,10 +16,33 @@ export class Print {
     this.H = Math.round((h - p * 2) * px);
     el.style.width = this.W + 'px';
     el.style.height = 'auto';
-    let u = this.big || 1.45;
-    el.style.setProperty('--u', u);
-    for (let i = 0; i < 60 && (el.offsetHeight > this.H || el.scrollWidth > this.W + 1); i++)
-      el.style.setProperty('--u', (u *= 0.965).toFixed(3));
+    // Projected paper does not need sixty synchronous layouts to fit.
+    // Find the largest of the original type sizes with a binary search.
+    const at = (i) => (this.big || 1.45) * 0.965 ** i;
+    const fits = (i) => {
+      el.style.setProperty('--u', at(i).toFixed(3));
+      return el.offsetHeight <= this.H && el.scrollWidth <= this.W + 1;
+    };
+    this.slip = el.dataset.print === 'studio' && innerWidth <= 560;
+    el.classList.toggle('slip', this.slip);
+    if (this.slip) {
+      el.style.removeProperty('width');
+      el.style.removeProperty('transform');
+      this.eh = el.offsetHeight;
+      return this;
+    }
+    let lo = 0,
+      hi = 60;
+    if (!fits(lo)) {
+      while (hi - lo > 1) {
+        const m = (hi + lo) >> 1;
+        if (fits(m)) hi = m;
+        else lo = m;
+      }
+      lo = hi;
+      el.style.setProperty('--u', at(lo).toFixed(3));
+    }
+    const u = at(lo);
     this.eh = el.offsetHeight;
     this.u = u;
     return this;
@@ -31,19 +54,20 @@ export class Print {
     const p = this.p,
       y1 = this.h - p - (this.mid ? (this.H - this.eh) / 2 / this.px : 0),
       y0 = y1 - this.eh / this.px,
-      P = ok
-        ? [
-            [p, y1],
-            [this.w - p, y1],
-            [this.w - p, y0],
-            [p, y0],
-          ].map(([x, y]) => {
-            const a = M.point(this.m, [x, y, 0.012]),
-              q = M.point(vp, a);
-            if (q[3] < 0.3) ok = false;
-            return [(q[0] * 0.5 + 0.5) * W, (0.5 - q[1] * 0.5) * H];
-          })
-        : 0;
+      P =
+        ok && !this.slip
+          ? [
+              [p, y1],
+              [this.w - p, y1],
+              [this.w - p, y0],
+              [p, y0],
+            ].map(([x, y]) => {
+              const a = M.point(this.m, [x, y, 0.012]),
+                q = M.point(vp, a);
+              if (q[3] < 0.3) ok = false;
+              return [(q[0] * 0.5 + 0.5) * W, (0.5 - q[1] * 0.5) * H];
+            })
+          : 0;
     const on = ok && k > 0.5;
     if (this.on !== on) {
       this.on = on;
@@ -53,8 +77,12 @@ export class Print {
       if (el.style.opacity !== '0') el.style.opacity = '0';
       return;
     }
-    const [a, b, d, e] = P,
-      EW = this.W,
+    if (this.slip) {
+      el.style.opacity = k.toFixed(3);
+      return;
+    }
+    const [a, b, d, e] = P;
+    const EW = this.W,
       EH = this.eh;
     const dx1 = b[0] - d[0],
       dx2 = e[0] - d[0],

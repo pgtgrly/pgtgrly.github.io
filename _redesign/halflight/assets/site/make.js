@@ -21,6 +21,7 @@ export const MAT = {
   hair: 15,
   mark: 16,
   plain: 17,
+  enamel: 18,
 };
 export const ONLY = { all: 0, shade: 1, sun: 2, moon: 3, lamp: 4 };
 const hex = (c) => (typeof c === 'string' ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c),
@@ -54,13 +55,13 @@ class Heap {
 }
 
 export class Make {
-  constructor(seed = 5) {
+  constructor(seed = 5, count = 0) {
     this.r = rng(seed);
-    this.body = new Heap(32, 65536);
+    this.body = new Heap(32, count || 65536);
     this.idx = [];
     this.idr = [];
-    this.lines = new Heap(52, 32768);
-    this.dabs = new Heap(44, 16384);
+    this.lines = new Heap(52, count || 32768);
+    this.dabs = new Heap(44, count || 16384);
     this.solids = [];
     this.bone = 0;
     this.with = []; // which part of the same body each moving part belongs to

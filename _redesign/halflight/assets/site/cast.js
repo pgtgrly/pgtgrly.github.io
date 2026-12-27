@@ -5,6 +5,7 @@ import { botch, fetch } from './crew.js';
 import { MAT, letters } from './make.js';
 import { person, walk, sit } from './people.js';
 import { FRAME } from './house.js';
+import { wind, word } from './wares.js';
 import { before, tiles } from './words.js';
 // the letters on the cart: where each stands, and how much smaller they are when there are many
 const FEW = Math.min(1, 5 / Math.max(1, tiles.length));
@@ -60,8 +61,8 @@ const route = (P) => {
   };
 };
 export class Cast {
-  constructor(mk, draw, o, words, still) {
-    Object.assign(this, { mk, draw, o, still });
+  constructor(mk, draw, o, still) {
+    Object.assign(this, { draw, o, still });
     mk.bones = mk.bones || 0;
     const p = (e) => person(mk, draw, e),
       bone = () => (mk.bone = ++mk.bones),
@@ -321,12 +322,6 @@ export class Cast {
     mk.box(0, 0.5, -0.5, 2.2, 0.52, 0.7, { col: '#cfe9f6', mat: MAT.metal, cell: 1, paint: { size: 0.25 } })
       .box(-0.06, 1.02, -0.56, 2.32, 0.06, 0.82, { col: '#f4d487', mat: MAT.metal, cell: 2 })
       .box(0, 0.44, -0.5, 2.2, 0.06, 0.7, { col: '#17305a', mat: MAT.wood, cell: 9 });
-    letters(mk, words.studio.apps?.[0]?.name ?? words.studio.name, [1.1, 0.64, 0.2], X, Y, 0.25, '#17305a', {
-      center: true,
-      wide: 1.95,
-      half: 1.1,
-      line: 1,
-    });
     for (const x of [0.42, 1.78]) {
       mk.loft(
         [0.24, 0.3].map((z) => ({ p: [x, 0.34, z], x: 0.34, z: 0.34, f: Y, s: X })),
@@ -359,6 +354,8 @@ export class Cast {
       );
     }
     mk.m = was;
+    this.emblem = bone();
+    this.toys = Array.from({ length: 5 }, bone);
     this.tiles = tiles.map(({ letter: g, i }) => {
       const b = bone(),
         s = 0.175;
@@ -371,18 +368,36 @@ export class Cast {
         ].map(([z, k]) => ({ p: [0, 0, z], x: s * k, z: s * k, f: Y, s: X })),
         {
           col: i % 2 ? '#f8f4e8' : '#f4cf72',
-          mat: MAT.plain,
+          mat: MAT.enamel,
           n: 20,
           sq: 1.6,
           ink: { gap: 0.04, span: 0.5, layers: 1 },
           paint: { size: 0.1 },
         },
       );
-      letters(mk, g, [0, -0.105, 0.062], X, Y, 0.21, '#17305a', {
+      // An inset face, clear of the crosshatching around the bevel.
+      const edge = 0.143,
+        cut = 0.018;
+      mk.poly(
+        [
+          [-edge + cut, -edge],
+          [edge - cut, -edge],
+          [edge, -edge + cut],
+          [edge, edge - cut],
+          [edge - cut, edge],
+          [-edge + cut, edge],
+          [-edge, edge - cut],
+          [-edge, -edge + cut],
+        ].map(([x, y]) => [x, y, 0.064]),
+        Z,
+        { col: i % 2 ? '#fff6dc' : '#f8cb54', mat: MAT.enamel },
+      );
+      letters(mk, g, [0, -0.105, 0.066], X, Y, 0.21, '#17305a', {
         center: true,
         half: 1.2,
-        lift: 0.003,
-        line: 1.5,
+        lift: 0.005,
+        line: 0,
+        mat: MAT.enamel,
       });
       return b;
     });
@@ -828,16 +843,23 @@ export class Cast {
         pop =
           f !== undefined && f >= 1.5 ? 1 + 0.22 * Math.exp(-(k - 1.5) * 4) * Math.cos((k - 1.5) * 14) : 1,
         B = M.all(D, M.at(-0.1 + sh, -0.13, 0.3), M.rz(0.04 * Math.sin(t * 1.1)), S(1.02 * pop));
-      draw.bone(this.bomb, B);
-      const F = this.fuse,
-        along = lit ? 1 - smooth(0, 1.5, k) : 1,
-        q = along * 3,
-        i = Math.min(2, Math.floor(q)),
-        e = [0, 1, 2].map((n) => mix(F[i][n], F[i + 1][n], q - i));
-      draw.bone(
-        this.star,
-        M.all(B, M.at(...e), M.rz(lit ? t * 9 : t * 0.35), S(lit ? 1 + 0.18 * Math.sin(t * 21) : 1.08)),
-      );
+      if (!word()) {
+        const hidden = M.at(0, -100, 0);
+        draw.bone(this.bomb, hidden);
+        draw.bone(this.star, hidden);
+        wind(this, draw, t, D);
+      } else {
+        draw.bone(this.bomb, B);
+        const F = this.fuse,
+          along = lit ? 1 - smooth(0, 1.5, k) : 1,
+          q = along * 3,
+          i = Math.min(2, Math.floor(q)),
+          e = [0, 1, 2].map((n) => mix(F[i][n], F[i + 1][n], q - i));
+        draw.bone(
+          this.star,
+          M.all(B, M.at(...e), M.rz(lit ? t * 9 : t * 0.35), S(lit ? 1 + 0.18 * Math.sin(t * 21) : 1.08)),
+        );
+      }
       this.burst =
         f === undefined || f < 1.5
           ? 0
@@ -851,8 +873,9 @@ export class Cast {
       if (this.took > 0) this.took -= dt;
       const n = this.edge > 0.8 ? tiles.length : before.length;
       this.tiles.forEach((b, i) => {
+        if (!word() || (i >= n && this.edge < 0.04)) return draw.bone(b, M.at(0, -100, 0));
         const x = letterAt(i);
-        let y = 1.255,
+        let y = 1.255 - (i >= n ? 0.3 * (1 - smooth(0.07, 0.8, this.edge)) : 0),
           spin = 0,
           z = -0.1,
           k = FEW;
