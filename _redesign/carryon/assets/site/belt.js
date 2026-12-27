@@ -97,7 +97,7 @@ export const belt = {
     holds.forEach((h, i) => {
       const x = clamp(AT[i] - go, -1.6, 1.6);
       h.style.transform = `translate3d(${(x * this.w).toFixed(1)}px,0,0)`;
-      h.style.opacity = +(x > -1 && x < 1); // still there for the keyboard and for whoever listens to the page
+      h.style.opacity = clamp((0.31 - Math.abs(x)) / 0.17); // still there for the keyboard and for whoever listens to the page
     });
   },
   // the middle of a stop, in the world

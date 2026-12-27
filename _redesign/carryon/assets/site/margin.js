@@ -89,7 +89,7 @@ async function start() {
       { view, eye: [0, 0, FAR], dpr: canvas.width / canvas.clientWidth, time: calm ? 0 : time },
     );
   };
-  canvas.addEventListener('pointerdown', (e) => {
+  canvas.addEventListener('click', (e) => {
     const r = canvas.getBoundingClientRect(),
       x = ((e.clientX - r.left) / r.width - 0.5) * span(),
       hit = places().find((p) => Math.abs(p.x - x) < p.t.wide / 2);

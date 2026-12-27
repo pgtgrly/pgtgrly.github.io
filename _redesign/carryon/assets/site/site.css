@@ -42,9 +42,6 @@ a {
 .lit .front .screen {
   opacity: 1;
 }
-.turning .front .screen {
-  cursor: grabbing !important;
-}
 .front .stop {
   position: relative;
   min-height: 165svh;
@@ -247,7 +244,7 @@ a {
   font-weight: 600;
 }
 .front .tools {
-  position: fixed;
+  position: absolute;
   right: var(--gutter);
   top: 0.7rem;
   z-index: 3;
@@ -312,9 +309,6 @@ a {
     position: relative;
     right: auto;
     bottom: auto;
-  }
-  .front .top a:last-child {
-    display: none;
   }
 }
 @media (min-width: 1700px) and (min-height: 900px) {
@@ -407,5 +401,48 @@ html:not(.js) .front h1::after {
   .front {
     --exits-top: 3.1rem;
     --exits-side: var(--gutter);
+  }
+}
+.front .top a,
+.front .links a,
+.front .tools button,
+.front .list a,
+.front .words p a {
+  min-height: 44px;
+  align-items: center;
+  box-sizing: border-box;
+  display: inline-flex;
+}
+.front .top {
+  padding-block: 0.4rem;
+}
+.front .tools {
+  top: 0.4rem;
+}
+@media (max-aspect-ratio: 95/100) {
+  .front .top {
+    padding-right: 6.45rem;
+    gap: 0.2rem 1rem;
+  }
+
+  .front .exits.exits.exits {
+    right: auto;
+    left: var(--gutter);
+  }
+}
+.front .layers button,
+.front button.halt,
+.front button.fire {
+  min-height: 44px;
+  align-content: center;
+}
+@media (max-width: 375px) {
+  .front .top {
+    font-size: 0.91rem;
+    gap: 0.16rem 0.65rem;
+  }
+  .front .tools button {
+    padding-inline: 0.54rem;
+    font-size: 0.94rem;
   }
 }
