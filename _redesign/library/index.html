@@ -10,14 +10,14 @@ layout: null
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
-<a class="skip" href="#find">Skip to the search</a>
+<a class="skip moves" href="#find">Skip to the search</a>
 {% include exits.html %}
 <canvas class="hall" aria-hidden="true"></canvas>
 <header class="stop first" data-stop="0">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
   <h1>{{ t.name }}</h1>
   <div class="hello"><p class="bio">{{ t.bio }}</p>
-  <p class="how moves aside">Every book here is one word of the blog. Scroll and they fly, or ask for any word and they’ll spell it.</p></div>
+  <p class="how moves aside">Every book here is one word of the blog. Tap a book or search for a word and the books will spell it.</p></div>
 </header>
 <main>
 <section class="stop" id="work" data-stop="1" aria-labelledby="h-work"><div class="shelf"><h2 id="h-work">{{ t.project }}</h2>
@@ -30,7 +30,7 @@ layout: null
   <p class="after aside look moves" role="status"></p>
 {% if game %}<div class="new">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="take">{{ game_line }}</p>
-      <p>{{ game.text }} {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}</div>
+      <p><span class="detail">{{ game.text }}</span> {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}</div>
 {% if game_later %}{% assign spelt = game_later | split: "" %}  <p class="five" aria-hidden="true">{% for c in spelt %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>{% endif %}</section>
 <section class="stop" id="talks" data-stop="3" aria-labelledby="h-talks"><div class="shelf"><h2 id="h-talks">Talks</h2>
   <p>{{ t.talking }}</p>
@@ -42,10 +42,14 @@ layout: null
 </main>
 <footer class="stop last" id="find-me" data-stop="5"><div class="nook"><h2>Find me</h2>
   <ul>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></footer>
-<form class="ask moves" role="search" id="find"><label for="q">Ask the library</label><input id="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Any word at all"><button type="submit">Find</button></form>
+<div id="find" class="moves">
+<button class="glass" type="button" aria-expanded="false" aria-controls="catalogue" aria-label="Search the blog">
+<svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path stroke-linecap="round" d="M20 20L29 29"/></svg>
+</button>
+<form class="ask moves" role="search" id="catalogue"><label for="q">Ask the library</label><input id="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Any word at all"><button type="submit">Find</button></form></div>
 <div class="shelf answer moves" role="region" aria-label="What the library found" hidden></div>
 <p class="vh moves said" role="status"></p>
-<p class="slip" aria-hidden="true"></p>
+
 <script type="module" src="/assets/site/main.js"></script>
 </body>
 </html>
