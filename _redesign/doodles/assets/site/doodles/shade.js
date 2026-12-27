@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The biro. Every pixel works out which doodle it is in and draws that part of it.
 const SAME = `
-uniform ivec2 uSize; const int SLOTS = 512, MAIN = 480, SMALL = 16, OWN = 511;
+uniform ivec2 uSize; const int SLOTS = 512, MAIN = 480, SMALL = 16;
 uvec3 mixed(ivec2 p, int c){ uvec3 v = uvec3(uint(p.x), uint(p.y), uint(c)) * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
 ivec3 whose(ivec2 c){ ivec2 a = (c >> 2) << 2, b = (c >> 1) << 1; if ((mixed(a, 4).x >> 8u) % 100u < 5u) return ivec3(a, 4); if ((mixed(b, 2).x >> 8u) % 100u < 34u) return ivec3(b, 2); return ivec3(c, 1); }
 float rnd(uint h, int k){ return float((h >> uint(k)) & 1023u) / 1023.; }`;
@@ -11,7 +11,7 @@ export const VIEW =
 in vec2 vU; out vec4 col;
 uniform ivec2 uC; uniform vec2 uF, uRes; uniform float uZ, uT, uCell, uBoil, uLife, uGrid, uFar, uDpr;
 uniform sampler2D uAtlas, uHatch, uTone, uPatch; uniform vec4 uRect[2]; // name and studio pictures, in squares
-uniform vec4 uCalm[12]; uniform float uQuiet[12]; uniform vec3 uMouse; uniform vec4 uRing; uniform vec4 uMine, uPick; uniform float uCats; uniform float uSay[12]; uniform vec4 uWalk[6], uWalkTo[6];
+uniform vec4 uCalm[12]; uniform float uQuiet[12]; uniform vec3 uTap; uniform vec4 uRing; uniform vec4 uPick; uniform float uCats; uniform float uSay[12]; uniform vec4 uWalk[6], uWalkTo[6];
 const vec3 PAPER = vec3(.984, .980, .957), BLUE = vec3(.098, .172, .588), BLACK = vec3(.086, .086, .125), RED = vec3(.785, .090, .128), GREEN = vec3(.020, .420, .255);
 float box(vec2 p, vec4 r, float e){ vec2 c = (r.xy + r.zw) * .5, h = (r.zw - r.xy) * .5; vec2 d = abs(p - c) - h + e; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - e; }
 // 0 where doodles may be, 1 where there are words
@@ -36,13 +36,11 @@ void main(){
   if (uFar < 1. && on) {
     ivec3 d = whose(c); float s = float(d.z), sp = uZ * s; vec2 mid = (vec2(d.xy - uC) + .5 * s - uF), mpx = mid * uZ + .5 * uRes, l = (q - uF - mid) / s; uvec3 h = mixed(d.xy, 8 + d.z); vec3 D = tone(vec2(d.xy) + .5 * s, lodT + max(0., log2(sp / 2.) - lodT - 6.));
     int n = int(h.x % uint(MAIN)); float amp = .035, r = 0., big = mix(.84, 1.02, rnd(h.y, 0)), live = uLife * smoothstep(16., 40., sp / uDpr), ph = rnd(h.y, 10) * 6.283, near = 0.; vec2 jit = (vec2(rnd(h.y, 20), rnd(h.z, 0)) - .5) * .15;
-    // the visitor's own doodle, and the copies of it that spread
-    bool mine = false; if (uMine.w > 0.) { vec2 e = vec2(d.xy) + .5 * s - uMine.xy; float far = length(e); if (d.x == int(uMine.x) && d.y == int(uMine.y)) { mine = true; amp = 0.; r = 0.; } else if (far < uMine.z && rnd(h.z, 20) < .72 * (1. - far / (uMine.z + 1.))) { mine = true; amp = .02 + far * .009; r = far * .03; } if (mine) n = OWN; }
-    if (uCats > 0. && !mine) { float e = length(mpx - uRing.xy) / uDpr; if (e < uCats && rnd(h.z, 12) < .8) n = int(h.x % 6u) * 74; }
+    if (uCats > 0.) { float e = length(mpx - uRing.xy) / uDpr; if (e < uCats && rnd(h.z, 12) < .8) n = int(h.x % 6u) * 74; }
     float gone = 0.; for (int i = 0; i < 6; i++) if (uWalkTo[i].w > 0. && ivec2(uWalkTo[i].xy) == d.xy) gone = 1.;
-    float turn = (rnd(h.z, 10) - .5) * (.34 + r * 2.); bool flip = (h.z >> 21u & 1u) == 1u && !mine;
-    // hops: now and then by itself, near the pointer, and when a wave goes through
-    float hop = 0., act = 0.; if (live > 0.) { float beat = fract(uT * .11 + ph); hop = beat < .07 ? abs(sin(beat / .07 * 6.283)) : 0.; float md = length(mpx - uMouse.xy) / uDpr; near = uMouse.z * (1. - smoothstep(20., 60. + .7 * sp / uDpr, md)); act = near; hop = max(hop, near * abs(sin(uT * 9. + ph))); }
+    float turn = (rnd(h.z, 10) - .5) * (.34 + r * 2.); bool flip = (h.z >> 21u & 1u) == 1u;
+    // hops: now and then by itself, around a tap, and when a wave goes through
+    float hop = 0., act = 0.; if (live > 0.) { float beat = fract(uT * .11 + ph); hop = beat < .07 ? abs(sin(beat / .07 * 6.283)) : 0.; float md = length(mpx - uTap.xy) / uDpr; near = uTap.z * (1. - smoothstep(20., 60. + .7 * sp / uDpr, md)); act = near; hop = max(hop, near * abs(sin(uT * 9. + ph))); }
     if (uRing.z > 0.) { float e = length(mpx - uRing.xy) / uDpr, w = exp(-pow((e - uRing.z) / 70., 2.)) * uRing.w; hop = max(hop, w * 1.3); big *= 1. - .35 * w; turn += w * 1.6 * (rnd(h.y, 5) - .5); act = max(act, w); }
     float pick = d.xy == ivec2(uPick.xy) ? uPick.w : 0.; hop = mix(hop, uPick.z, pick);
     jit.y -= hop * .075; big *= 1. + .04 * near; float squash = 1. + .06 * hop;
@@ -56,7 +54,7 @@ void main(){
     float dark = smoothstep(.52, .62, T.r) * A, full = mix(1., 0., smoothstep(.86, .97, T.r)); // on a dark ground the drawing is what is left white
     cover = mix(bg * (1. - a.y), max(bg * (1. - a.y * full) * (1. - a.x * (1. - full)), 0.), dark); line = a.x * mix(1., full, dark);
     // each doodle has its own pen: mostly blue, now and then somebody picked up another
-    float other = rnd(h.x, 14), r2 = rnd(h.y, 3); ink = pen(vec3(0., step(r2, D.gb))); if (D.r > .6 || abs(D.g - .5) > .45 && abs(D.b - .5) > .45 && D.g + D.b > .5) ink = shade; else if (D.r < .5 && D.g + D.b < .3) ink = other < .075 ? RED : other < .13 ? GREEN : other < .20 ? BLACK : ink; if (mine) ink = other < .5 ? RED : other < .75 ? GREEN : BLUE;
+    float other = rnd(h.x, 14), r2 = rnd(h.y, 3); ink = pen(vec3(0., step(r2, D.gb))); if (D.r > .6 || abs(D.g - .5) > .45 && abs(D.b - .5) > .45 && D.g + D.b > .5) ink = shade; else if (D.r < .5 && D.g + D.b < .3) ink = other < .075 ? RED : other < .13 ? GREEN : other < .20 ? BLACK : ink;
     // little things in the gaps between four doodles
     vec2 kq = floor(q + .5); ivec2 k = uC + ivec2(kq); if (whose(k) != whose(k - 1) && uZ > 5.) { uvec3 e = mixed(k, 77); vec2 off = (vec2(rnd(e.x, 6), rnd(e.x, 16)) - .5) * .13, mp = (kq - uF) * uZ + .5 * uRes; float w = .15 * (.75 + .6 * rnd(e.y, 0)) * (1. - calm(mp, 40. * uDpr, 0.)); if (w > .02 && rnd(e.y, 10) < .68) { float t = rnd(e.z, 0) * 6.283; vec2 v = q - kq - off; v = vec2(cos(t) * v.x - sin(t) * v.y, sin(t) * v.x + cos(t) * v.y) / (2. * w); float m = slot(MAIN + int(e.x % uint(SMALL)), v, uCell / (uZ * 2. * w), 0, .5).x; cover = mix(cover, cover * (1. - m), dark); if (m > line && dark < .5) { ink = pen(vec3(0., step(.5, D.gb))); line = m * .9; } } }
   }
