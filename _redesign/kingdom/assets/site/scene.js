@@ -2,7 +2,7 @@
 // An isometric kingdom. Scrolling goes round its islands and builds them, and you are in charge of it.
 import { home } from './kingdom/works.js';
 import { clamp, mix, smooth } from './kit/shape.js';
-import { T, U, Eye, sea, measured, touched, hex, groundAt, VIEW } from './kingdom/engine.js';
+import { T, U, Eye, sea, measured, touched, hex, VIEW } from './kingdom/engine.js';
 import { build } from './kingdom/land.js';
 import { views, AT } from './kingdom/map.js';
 import { Life } from './kingdom/life.js';
@@ -127,7 +127,7 @@ const w = {
   shake: 0,
   flash: 0,
   end: 0,
-  tool: 'build',
+  tool: null,
   pointer: null,
   lift: [], // how far each ship's flags are out, and how far they should be
   want: [],
@@ -239,7 +239,13 @@ function stand(dt) {
   let half = m[2] + hop;
   if (!narrow && !band) half *= Math.max(1, 1.56 / (W / H));
   if (band) half = +(canvas.dataset.half || 9);
-  if (narrow) half *= Math.max(1, 0.455 / (W / H));
+  if (narrow) {
+    // Leave the V, as well as the first tower, on screen on tall phones.
+    const opening = i === 0 ? 1 - k : 0;
+    half *= Math.max(1, (0.455 + 0.094 * opening) / (W / H));
+    m[0] += 0.38 * opening;
+    m[1] -= 0.38 * opening;
+  }
   const room = fits.length ? mix(fits[i], fits[i + 1], k) : 1;
   half /= room;
   view.x = m[0] + (1 - room) * half * 1.414;
@@ -286,9 +292,9 @@ const DONE = 3.4,
 function grow(dt) {
   for (let i = 0; i < 4; i++) {
     let a = ages[i];
-    if (still || band) a = 30;
+    if (still || band || pin != null) a = 30;
     else if (a < DONE) {
-      if (i === 0) a += dt;
+      if (i === 0) a += dt * 1.35;
       else {
         const p = clamp((u - i + 0.74) / 0.66),
           goal = p * DONE;
@@ -330,7 +336,7 @@ function step(dt, real = dt) {
     for (const c of L.cells) c.p.set(...home(life, c, true));
   }
   life.tick(dt, view);
-  hover();
+
   if (!band) carry();
 }
 
@@ -346,29 +352,8 @@ function carry() {
   life.carry(l, eye, W, H, now);
 }
 
-/* what you point at */
-const mouse = { x: 0, y: 0, on: false },
-  G = hex('#ffd257'),
-  spotAt = (x, y) => eye.spot(x, y);
-function hover() {
-  w.pointer = mouse.on ? spotAt(mouse.x, mouse.y) : null;
-  const p = w.pointer;
-  if (!p || w.tool !== 'build' || still || band) return;
-  const g = groundAt(p.x, p.z),
-    x = Math.round(p.x) + (g > 0.1 ? 0.5 : 0),
-    z = Math.round(p.z) + (g > 0.1 ? 0.5 : 0),
-    y = Math.max(0.1, g) + 0.06,
-    s = g > 0.1 ? 1.25 : 2.4;
-  const P = life.pen;
-  for (const [a, b, c, d] of [
-    [0, -s, 2 * s, 0.12],
-    [0, s, 2 * s, 0.12],
-    [-s, 0, 0.12, 2 * s],
-    [s, 0, 0.12, 2 * s],
-  ])
-    P.put('box', x + a, y, z + b, c, 0.06, d, G, 22);
-  P.sent();
-}
+/* A tap wakes the king, launches lanterns or calls the pair on the quay. */
+const spotAt = (x, y) => eye.spot(x, y);
 function act(p, x, y) {
   const [bx, by, bz] = land.spots.bomb,
     [X, Y] = eye.on(bx, by + 2.4, bz),
@@ -395,22 +380,8 @@ function act(p, x, y) {
         t: 0,
       });
   }
-  if (w.tool === 'build') life.build(p);
-  else if (w.tool === 'storm') life.storm(p);
-  else life.strike(p);
 }
 if (!band) {
-  addEventListener(
-    'pointermove',
-    (e) => {
-      if (e.pointerType === 'touch') return;
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      mouse.on = !e.target.closest?.('a, button, .tools, .copy');
-    },
-    { passive: true },
-  );
-  document.addEventListener('pointerleave', () => (mouse.on = false));
   addEventListener('click', (e) => {
     if (
       e.target.closest('a, button, label, input, .copy p, .copy li, .copy h2, .copy h3') ||
@@ -420,29 +391,11 @@ if (!band) {
     act(spotAt(e.clientX, e.clientY), e.clientX, e.clientY);
     after();
   });
-  const tools = $('.tools button');
-  for (const b of tools)
-    b.addEventListener('click', () => {
-      w.tool = b.dataset.tool;
-      tools.forEach((o) => o.setAttribute('aria-pressed', o === b));
-      const p = free();
-      if (w.tool === 'storm') life.storm(p);
-      else if (w.tool === 'build') life.build(p);
-      else if (still) life.strike(p);
-      after();
-    });
   function after(n = 34) {
     if (!still) return;
     for (let i = life.bomb.lit ? 120 : n; i--;) step(0.05);
     paint();
   } // without motion you get the next picture, already finished
-  function free() {
-    for (let i = 0; i < 40; i++) {
-      const a = spotAt(W * (0.25 + life.r() * 0.5), H * (0.25 + life.r() * 0.5));
-      if (a && groundAt(a.x, a.z) > 0.9 && a.y < groundAt(a.x, a.z) + 0.1) return a;
-    }
-    return { x: view.x, y: 0, z: view.z };
-  }
   $('[data-light]').forEach((b) =>
     b.addEventListener('click', () => {
       life.light();
@@ -452,8 +405,6 @@ if (!band) {
   $('[data-ship]').forEach((l) => {
     const i = +l.dataset.ship;
     for (const [e, v] of [
-      ['pointerenter', 1],
-      ['pointerleave', 0],
       ['focusin', 1],
       ['focusout', 0],
     ])
@@ -513,6 +464,7 @@ function again() {
   }
   paint();
 } // a picture that stands still has to be drawn again whenever its size changes, or it goes blank
+if (eye.r.getContext().getExtension('KHR_parallel_shader_compile')) await eye.r.compileAsync(scene, eye.cam);
 addEventListener('resize', again);
 addEventListener('load', again);
 document.fonts?.ready.then(again);
