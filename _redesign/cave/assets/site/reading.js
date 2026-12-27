@@ -2,7 +2,7 @@
 // The blog: the text stands on blackened rock, and beside it an animal runs for as long as somebody goes on reading.
 import * as T from './kit/three.min.js';
 import { calm, canvas, clamp, pinned, root } from './page.js';
-import { away, best, draw, fine, keep, lay, paints, resize, u } from './stage.js';
+import { prepare, away, best, draw, fine, keep, lay, paints, resize, u } from './stage.js';
 import { flicker } from './lamp.js';
 import { beast } from './beasts/herd.js';
 import { carry, pace, run } from './pace.js';
@@ -95,18 +95,21 @@ root.classList.add('lit');
 await document.fonts.ready;
 build();
 tick(1 / 60);
+await prepare();
 draw(e, at, 1, time);
-if (matchMedia('(hover: hover)').matches)
-  addEventListener(
-    'pointermove',
-    (ev) => {
-      // over the words the lamp waits beside them
-      hand.on = !L.tall && ev.clientX > L.W / 2 + (spot.x - 0.75) * L.s;
-      Object.assign(hand, { x: ev.clientX, y: ev.clientY });
-    },
-    { passive: true },
-  );
-posts.forEach((a, i) => a.addEventListener('pointerenter', () => herd[i % herd.length].stir(1)));
+addEventListener('click', (ev) => {
+  if (ev.target.closest?.('a,button')) return;
+  hand.on = !L.tall && ev.clientX > L.W / 2 + (spot.x - 0.75) * L.s;
+  Object.assign(hand, { x: ev.clientX, y: ev.clientY });
+});
+addEventListener(
+  'scroll',
+  () => {
+    hand.on = false;
+  },
+  { passive: true },
+);
+posts.forEach((a, i) => a.addEventListener('focus', () => herd[i % herd.length].stir(1)));
 let soon;
 addEventListener('resize', () => {
   clearTimeout(soon);

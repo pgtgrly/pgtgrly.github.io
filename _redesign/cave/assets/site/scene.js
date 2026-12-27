@@ -2,7 +2,20 @@
 // The cave: one long wall, one lamp. This file puts it together and keeps it going.
 import * as T from './kit/three.min.js';
 import { calm, canvas, clamp, pinned, root, smooth, stops, warm } from './page.js';
-import { also, away, best, draw as show, fine, front, keep, lay, paints, resize, u } from './stage.js';
+import {
+  prepare,
+  also,
+  away,
+  best,
+  draw as show,
+  fine,
+  front,
+  keep,
+  lay,
+  paints,
+  resize,
+  u,
+} from './stage.js';
 import { columns } from './stone/columns.js';
 import { flicker } from './lamp.js';
 import { burn, fire } from './fire.js';
@@ -90,7 +103,7 @@ function tick(dt) {
   aim(L, e, land, time);
   if (!was) at.copy(goal);
   if (!was && !arrive) at.x = e.x - (L.W / e.s) * 0.56;
-  arrive = clamp(arrive + dt / 2.4);
+  arrive = clamp(arrive + dt / 0.8);
   const before = at.x - (was?.x ?? e.x);
   if (was) at.x += e.x - was.x;
   at.lerp(goal, 1 - Math.exp(-dt * (arrive < 1 ? 1.1 + arrive * 3 : look.at ? 4 : 9)));
@@ -99,7 +112,7 @@ function tick(dt) {
   scrolled = scrollY;
   if (!calm) run(dt);
   now = ending(v, dt);
-  now.lamp *= 1.4 - 0.4 * smooth(0.1, 0.9, v); // the name is the widest of the pictures
+  now.lamp *= 1.65 - 0.65 * smooth(0.1, 0.9, v); // the name is the widest of the pictures
   const half = (L.W / e.s) * 0.62;
   parts.forEach((p, k) => {
     p.step?.(dt, k < stops.length ? 1 - smooth(0.55, 1.15, Math.abs(v - k)) : 1);
@@ -132,25 +145,26 @@ function light(v) {
 const draw = () => show(e, at, now.lamp, time);
 
 /* ---- the start ---- */
-root.classList.add('lit');
 await document.fonts.ready;
+root.classList.add('developing', 'lit');
 build();
 tick(1 / 60);
+await prepare();
 draw();
+root.classList.remove('developing');
+root.classList.add('drawn');
 const here = () => parts[Math.round(where())];
 fingers({
   spot: (x, y) => [e.x + (x - L.W / 2) / e.s, e.y - (y - L.H / 2) / e.s],
   tap(x, y) {
     if (here().tap?.(x, y)) return;
-    [...here().beasts, ...parts.at(-1).beasts].find((b) => b.hit(x, y))?.flee(L.W / e.s);
+    const b = [...here().beasts, ...parts.at(-1).beasts].find((b) => b.hit(x, y));
+    if (b) b.flee(L.W / e.s);
+    else own.add(x, y);
   },
-  hold: (x, y) => own.add(x, y),
-  drag: (x, y) => here().drag?.(x, y),
-  lift: () => here().lift?.(),
-  over: (x, y) => Boolean(here().over?.(x, y) ?? here().beasts.some((b) => b.hit(x, y))),
 });
 apps.on((change) => void parts[STUDIO].change(change)); // the words don't wait for the paint
-// a link that is pointed at: the lamp goes to its row in the clay, and the hands show another shadow for each talk
+// a link in focus: the lamp goes to its row in the clay, and the hands show another shadow for each talk
 const point = (ev) => {
   const a = ev.target.closest?.('.list a');
   const k = a ? stops.findIndex((s) => s.contains(a)) : -1;
@@ -158,7 +172,7 @@ const point = (ev) => {
   look.at = parts[WRITING].look(k === WRITING ? i : -1);
   if (k === TALKS) parts[TALKS].to(i);
 };
-for (const n of ['pointerover', 'focusin']) document.addEventListener(n, point);
+document.addEventListener('focusin', point);
 document.addEventListener(
   'focusin',
   follow(() => L),

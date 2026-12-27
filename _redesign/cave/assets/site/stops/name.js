@@ -33,7 +33,11 @@ function letter(red, l, x, y, tall, r) {
     [0.8, 0.98, 0.009],
     [0.9, 0.94, 0.006],
   ]) {
-    c.filter = `blur(${(soft * tall * k).toFixed(2)}px)`;
+    if ('filter' in c) c.filter = `blur(${(soft * tall * k).toFixed(2)}px)`;
+    else {
+      c.shadowColor = '#fff';
+      c.shadowBlur = soft * tall * k;
+    }
     c.globalAlpha = much;
     c.beginPath();
     for (const pts of all) {

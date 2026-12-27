@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The visitor's own hands. Hold still on the rock and paint is blown round your hand; it is there again the next time.
+// The visitor's own hands. Tap the rock and paint is blown round your hand; it is there again the next time.
 import { Sheet, rng } from '../hand/sheet.js';
 import { blown, outlines, someHand } from './hands.js';
 import { pack, picture } from '../stone/paint.js';

@@ -2,7 +2,7 @@
 // What every page of the cave needs to be seen: the rock, the lamp, the camera, and the way from paint to picture.
 import * as T from './kit/three.min.js';
 import { calm, canvas, pinned, root, still } from './page.js';
-import { skin } from './stone/bake.js';
+import { skin, stoneReady } from './stone/bake.js';
 import { shapes } from './stone/wall.js';
 import { surface } from './stone/surface.js';
 import { film } from './film.js';
@@ -23,6 +23,7 @@ const PER = 1.7; // metres until the stone comes round again
 const CELLS = small ? 40 : 54; // hollows in so many metres: larger ones on a phone
 const cam = new T.PerspectiveCamera(36, 1, 0.05, 30);
 const { high, lean } = skin(gl, small ? 1024 : 1536, CELLS);
+await stoneReady();
 const v3 = (...a) => ({ value: new T.Vector3(...a) });
 const v4 = () => ({ value: new T.Vector4() });
 const none = new T.DataTexture(new Uint8Array(4), 1, 1);
@@ -48,6 +49,15 @@ const wall = surface(u, screen.paint.texture);
 export const front = new T.Group(); // what stands before the wall, laid out anew for each size of window
 export const paints = new T.Scene(); // what is painted on it
 const scene = new T.Scene().add(wall, front, lamp);
+export async function prepare() {
+  if (!gl.getContext().getExtension('KHR_parallel_shader_compile')) return;
+  gl.setRenderTarget(screen.paint);
+  const paint = gl.compileAsync(paints, cam);
+  gl.setRenderTarget(screen.main);
+  const rock = gl.compileAsync(scene, cam);
+  gl.setRenderTarget(null);
+  await Promise.all([paint, rock, ...screen.warming]);
+}
 export const also = (...m) => scene.add(...m);
 
 let L = null;

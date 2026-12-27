@@ -5,6 +5,7 @@ import { NOISE } from './stone/noise.js';
 import { HEAD } from './stone/bake.js';
 
 export function film(gl) {
+  const warming = [];
   const type = T.HalfFloatType;
   const main = new T.WebGLRenderTarget(4, 4, { type, samples: 2 });
   const paint = new T.WebGLRenderTarget(4, 4, { depthBuffer: false });
@@ -24,6 +25,7 @@ export function film(gl) {
     );
     m.frustumCulled = false;
     const s = new T.Scene().add(m);
+    if (gl.getContext().getExtension('KHR_parallel_shader_compile')) warming.push(gl.compileAsync(s, eye));
     return (to) => {
       gl.setRenderTarget(to);
       gl.render(s, eye);
@@ -45,6 +47,7 @@ export function film(gl) {
     u,
   );
   return {
+    warming,
     main,
     paint,
     u,

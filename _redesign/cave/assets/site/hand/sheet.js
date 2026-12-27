@@ -62,8 +62,13 @@ export class Sheet {
   fill(pts, much, soft = 0.012, color = '#fff') {
     const x = this.x;
     x.save();
-    x.filter = `blur(${(soft * this.k).toFixed(2)}px)`;
+    if ('filter' in x) x.filter = `blur(${(soft * this.k).toFixed(2)}px)`;
+    else {
+      x.shadowColor = x.fillStyle;
+      x.shadowBlur = soft * this.k;
+    }
     x.globalAlpha = much;
+    if (!('filter' in x)) x.shadowColor = color;
     x.fillStyle = color;
     this.path(pts);
     x.fill();
@@ -97,7 +102,11 @@ export class Sheet {
   clear(pts, gap = 0, soft = 0.004) {
     const x = this.x;
     x.save();
-    x.filter = `blur(${(soft * this.k).toFixed(2)}px)`;
+    if ('filter' in x) x.filter = `blur(${(soft * this.k).toFixed(2)}px)`;
+    else {
+      x.shadowColor = x.fillStyle;
+      x.shadowBlur = soft * this.k;
+    }
     x.fillStyle = x.strokeStyle = '#000';
     x.lineWidth = gap * 2 * this.k;
     this.path(pts);
