@@ -22,6 +22,7 @@ import { name } from './kabuto/name.js';
 import { candle, wall } from './kabuto/room.js';
 import { FLOOR } from './kabuto/workshop.js';
 import { studio } from './kabuto/studio.js';
+import { dwell } from './dwell.js';
 import { frame, Stops, Walk } from './kabuto/walk.js';
 import { at, box, join } from './kit/geo.js';
 
@@ -452,12 +453,39 @@ function silk(dt) {
   s.pull(c.x, c.y, Math.max(-1.5, c.by), c.wide);
 }
 
+// Follow the flame between stands. If the visitor rests just between two
+// masks, finish the walk so the room never settles on the unlit wall.
+let lastY = scrollY,
+  movedAt = 0;
+function follow(dt) {
+  const y = scrollY,
+    at = page.at(y);
+  if (lastY !== y) {
+    movedAt = performance.now();
+    lastY = y;
+  }
+  const rest = performance.now() - movedAt > 195;
+  const to = rest ? Math.round(at.u) : dwell(at.u, 0.22);
+  const jump = Math.abs(u - to) > 1.15;
+  u = jump ? to : mix(u, to, 1 - Math.exp(-dt * 21));
+  if (Math.abs(to - u) < 0.003) u = to;
+  along = at.along;
+}
+function steady(p, i) {
+  const [start, end] = page.marks[i];
+  // The text is sticky through the long part of each stop, including
+  // the extra height that a long list needs. Keep it there through the fade.
+  const by = scrollY - clamp(scrollY, start, end);
+  const copy = p.querySelector('.copy');
+  if (copy) copy.style.translate = by && Math.abs(u - i) < 0.4 ? '0 ' + by + 'px' : '';
+}
+
 /* ---- one frame ---- */
 function tick(dt) {
   t += dt;
   look.time = t;
   flame.uniforms.uTime.value = t;
-  if (!still && !pinned) ({ u, along } = page.at(scrollY));
+  if (!still && !pinned) follow(dt);
   let shot = walk.shot(u, along);
   if (arrive < ARRIVE) {
     // the silk goes in while the camera draws back; a visitor in a hurry gets it all at once
@@ -498,7 +526,10 @@ function tick(dt) {
     attend(-1);
     page.parts.forEach((p, i) => p.classList.toggle('here', i === now));
   }
-  page.parts.forEach((p, i) => p.style.setProperty('--see', smooth(0.34, 0.12, Math.abs(u - i)).toFixed(3)));
+  page.parts.forEach((p, i) => {
+    steady(p, i);
+    p.style.setProperty('--see', smooth(0.32, 0.14, Math.abs(u - i)).toFixed(3));
+  });
 }
 const mixShot = (a, b, k) => ({
   p: V().lerpVectors(a.p, b.p, k),
