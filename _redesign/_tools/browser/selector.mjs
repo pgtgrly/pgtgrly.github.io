@@ -134,6 +134,36 @@ try {
   });
   assert.deepEqual(cycles, { visits: [['App 1', 'App 2']], settled: true, animations: 0 });
 
+  // Simulate a renderer failing to produce another frame mid-switch.
+  // Even the letter-by-letter styles must restore the exact accessible name.
+  assert.equal(
+    await p.evaluate(async () => {
+      const frame = window.requestAnimationFrame;
+      const animate = Element.prototype.animate;
+      let timer;
+      try {
+        window.requestAnimationFrame = () => 0;
+        Element.prototype.animate = function (...args) {
+          const animation = animate.apply(this, args);
+          animation.pause();
+          return animation;
+        };
+        await Promise.race([
+          window.pick.next(),
+          new Promise((resolve) => {
+            timer = setTimeout(resolve, 2000);
+          }),
+        ]);
+        return window.consistent() && !document.getAnimations().length;
+      } finally {
+        clearTimeout(timer);
+        window.requestAnimationFrame = frame;
+        Element.prototype.animate = animate;
+      }
+    }),
+    true,
+  );
+
   // A pending frame is cancelled on unsubscribe. Reduced motion updates in the input task.
   await p.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(

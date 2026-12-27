@@ -29,8 +29,11 @@ async function spell(el, how, ms, signal) {
   const all = nodes.reduce((n, t) => n + t.said.length, 0);
   const jumble = 'abcdefghijklmnopqrstuvwxyz0123456789';
   const from = performance.now();
+  let next, resume;
   // Restore the original text synchronously, before the next turn can read or spell it.
   const reset = () => {
+    cancelAnimationFrame(next);
+    resume?.();
     for (const { node, said } of nodes) node.data = said;
     el.removeAttribute('aria-hidden');
   };
@@ -51,7 +54,10 @@ async function spell(el, how, ms, signal) {
             ? rest.replace(/\S/g, '\u2007')
             : rest.replace(/[^\s]/g, () => jumble[Math.floor(Math.random() * 36)]));
       }
-      await new Promise(requestAnimationFrame);
+      await new Promise((resolve) => {
+        resume = resolve;
+        next = requestAnimationFrame(resolve);
+      });
     }
   } finally {
     signal.removeEventListener('abort', reset);
@@ -145,6 +151,10 @@ async function change(box, from, to, d, ready) {
   turning.set(box, switcher);
   const row = box.querySelector('.apps-row');
   const ink = now.style.opacity;
+  const start = performance.now();
+  // A busy graphics driver can hold the next animation frame indefinitely.
+  // Leave the new words and link readable even if neither animation finishes.
+  const limit = apps.words ? null : setTimeout(() => switcher.abort(), 460);
   const playing = [];
   const play = (card, frames, ms, easing) => {
     const a = card.animate(frames, { duration: ms, easing, fill: 'both' });
@@ -152,6 +162,7 @@ async function change(box, from, to, d, ready) {
     return a.finished.catch(() => {});
   };
   const clean = () => {
+    clearTimeout(limit);
     old.removeAttribute('data-going');
     now.style.opacity = ink;
     row.removeAttribute('aria-busy');
@@ -175,7 +186,7 @@ async function change(box, from, to, d, ready) {
     // is skipped for reduced motion and when a second selection interrupts the first.
     const delay = Math.min(90, move.after * out);
     await Promise.race([Promise.all([ready, wait(delay)]), wait(105)]);
-    if (signal.aborted) return;
+    if (signal.aborted || performance.now() - start > 175) return;
     now.style.opacity = ink;
     const come = move.letters
       ? spell(now, move.letters, Math.min(360, move.ms), signal)
