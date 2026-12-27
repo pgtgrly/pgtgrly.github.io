@@ -83,6 +83,10 @@ export class Program {
         }
       throw new Error('GL_ link: ' + gl.getProgramInfoLog(p));
     }
+    for (const [shader] of this.s) {
+      gl.detachShader(p, shader);
+      gl.deleteShader(shader);
+    }
     this.s = null;
     this.u = {};
     let unit = 0;

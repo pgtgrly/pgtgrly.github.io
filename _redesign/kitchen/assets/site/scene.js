@@ -817,7 +817,8 @@ const DO = {
       return;
     }
     if (still) {
-      soup.word === soup.after.length ? (soup.reset(), few(soup, 60)) : caterer();
+      soup.plate(soup.word !== soup.after.length);
+      soup.ripple(0, 0, 0.5, 0.12);
       return;
     }
     if (!soup.light()) tell('It has gone off. Give it a moment.');
@@ -988,15 +989,8 @@ window.photograph = (u, warm = 1) => {
 };
 // for anyone who would rather nothing moved: the same kitchen with everything already done
 const few = (o, n, ...more) => {
-    for (let i = 0; i < n; i++) o.run(0.05, ...more);
-  },
-  caterer = () => {
-    if (soup.flavour) return few(soup, 20);
-    if (soup.blown || soup.word === soup.after.length) soup.reset();
-    few(soup, 50);
-    soup.light();
-    few(soup, 150);
-  };
+  for (let i = 0; i < n; i++) o.run(0.05, ...more);
+};
 let due = 0;
 const nudge = (n) => {
   if (due) {
@@ -1050,13 +1044,9 @@ if (pin !== null) {
   root.classList.add('lit');
   document.title = title + ' ready';
 } else if (still) {
-  for (let i = 0; i < 43; i++) {
-    few(pan, 10);
-    await frame();
-  }
-  pan.look();
-  report();
-  caterer();
+  pan.serve();
+  soup.plate(true);
+  soup.run(1 / 30);
   await frame();
   pass.seen = true;
   few(pass, 70);

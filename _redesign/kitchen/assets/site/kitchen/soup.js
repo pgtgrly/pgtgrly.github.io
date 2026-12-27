@@ -205,11 +205,17 @@ export class Soup {
     this.reset();
     // A fresh portion already has its word. Do not run several seconds of the
     // fluid and particle simulation on the visitor's tap to get there.
-    if (returning && after) {
+    if (returning && after) this.plate();
+  }
+  plate(whole = false) {
+    this.word = whole ? this.after.length : this.before.length;
+    if (this.word) {
       let start = -0.5 * this.across(this.word) * this.shrink;
       for (const [i, b] of this.big.entries()) {
         b.x = start + this.widths[i] * 0.5 * this.shrink;
         b.y = b.a = 0;
+        b.z = i < this.word ? 0.12 : -3;
+        b.vx = b.vy = 0;
         start += (this.widths[i] + 0.5) * this.shrink;
       }
       for (const b of this.small) {
