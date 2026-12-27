@@ -7,7 +7,6 @@ import { now } from '../hours.js';
 import { live } from '../live.js';
 import { LAMPS } from './floor.js';
 import { line } from '../line/line.js';
-import { hand } from '../stops/hand.js';
 import { clamp, still } from '../page.js';
 import { tipOf } from './lamps.js';
 
@@ -63,11 +62,11 @@ const glowAt = (x, y, z) => {
 };
 export function pouring(dt) {
   const u = fall.u,
-    on = line.pouring || hand.on;
+    on = line.pouring;
   u.uK.value += ((on ? 1 : 0) - u.uK.value) * Math.min(1, dt * (on ? 9 : 5));
   fall.visible = u.uK.value > 0.01;
   if (!fall.visible) return;
-  const [x, z] = hand.on ? [hand.x, hand.z] : line.tip,
+  const [x, z] = line.tip,
     s = clamp(view.w / 0.9, 0.7, 2.6);
   u.uAt.value.set(x, 0.003, z);
   u.uSize.value.set(0.26 * s, 0.6 * s, view.turn, s);

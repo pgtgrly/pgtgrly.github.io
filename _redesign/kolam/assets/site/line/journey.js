@@ -27,7 +27,7 @@ export function legs() {
       way = L.slice(0, -1),
       sum = way.reduce((a, p) => a + (p.chain ? 1.5 + p.len0 : 7), 0),
       t0 = 0.03,
-      t1 = n.id === 'ne' ? 0.3 : 0.47;
+      t1 = n.id === 'writing' ? 0.3 : 0.47;
     let t = t0;
     for (const p of way) {
       p.t0 = t;
@@ -35,7 +35,7 @@ export function legs() {
       p.t1 = t;
     }
     top.t0 = t1;
-    top.t1 = n.id === 'ne' ? 0.97 : 0.985;
+    top.t1 = n.id === 'writing' ? 0.97 : 0.985;
     const P = [];
     for (let i = 0; i <= 120; i++) {
       const t = i / 120,
@@ -121,7 +121,7 @@ export function look1(j, t, o) {
     o.low = o.turn = 0;
     return;
   }
-  const rise = n.id === 'ne',
+  const rise = n.id === 'writing',
     q = t * 120,
     i = Math.min(119, q | 0),
     f = [0, 1].map((k) => mix(n.focus[i][k], n.focus[i + 1][k], q - i)),

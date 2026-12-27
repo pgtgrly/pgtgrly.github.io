@@ -38,7 +38,7 @@ export function studio(p) {
   fire.p = p;
   const [x0, x1] = [p.x + o.yard.x0 * U, p.x + o.yard.x1 * U],
     [z0, z1] = [p.y + o.yard.z0 * U, p.y + o.yard.z1 * U];
-  letters(p, $('h2', p.el), { wait: 0.1 });
+  if (!phone()) letters(p, $('h2', p.el), { wait: 0.1 });
   Object.assign(bomb, { x: box.x, z: box.z, r: box.w / 2 });
   // on a phone the lamp stands where it covers nobody: between the robot and the picture, or above the picture
   fire.home = o.beside

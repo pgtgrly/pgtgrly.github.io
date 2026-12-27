@@ -91,7 +91,6 @@ function placeWords(o, need) {
     bowls = tall ? o.drawn.bowls : { x: e, z: 0, w: w.draw };
   lie(o, '.draw .say', { ...say, h: need.draw / p });
   lie(o, '.bowls', { ...bowls, h: need.bowls / p });
-  lie(o, '.field', { x: 0, z: o.drawn.z, w: o.M, h: o.M }, true);
 }
 // how large the name may be: pixels from dot to dot
 function pitchOf(tall, room) {
@@ -145,7 +144,7 @@ export function layout(start) {
   const tall = phone(),
     o = base(live.W, live.H, tall),
     css = root.style,
-    top = o.flat ? 50 : 74;
+    top = live.W <= 700 ? 113 : o.flat ? 50 : 74;
   live.U = tall ? 0.046 : 0.07;
   for (const p of live.plan?.parts || []) {
     p.geo?.g.dispose();
@@ -157,7 +156,7 @@ export function layout(start) {
   root.classList.toggle('short', tall && live.H < 700);
   root.classList.toggle('slim', o.slim);
   css.setProperty('--p', o.p + 'px');
-  css.setProperty('--bowls', $$('.bowls button').length);
+  css.setProperty('--bowls', $$('.bowls [data-powder]').length);
   css.setProperty('--head', top + 'px');
   const need = measure(o),
     foot = $('.top .say').offsetHeight + (tall ? 118 : o.flat ? 18 : 46);

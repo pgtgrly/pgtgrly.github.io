@@ -3,19 +3,16 @@
 import { mix, clamp } from './page.js';
 import { live } from './live.js';
 
-/* the way round. Every place has a number, which is also what ?u= takes; the ones with a half have no words */
+// Keep the long connecting curves in the drawing. Only places with something to read get a rest.
 export const WAY = [
-  ['name', 0, 0.22, 1],
-  ['work', 1, 0.42, 1.2],
-  ['draw', 2, 0.42, 1.2],
-  ['talks', 3, 0.42, 1],
-  ['sw', 3.5, 0.1, 1.05],
-  ['studio', 4, 0.5, 1],
-  ['nw', 4.5, 0.1, 1],
-  ['writing', 5, 0.42, 1.05],
-  ['ne', 5.5, 0.1, 1.7],
-  ['all', 5.85, 0.3, 0.55],
-  ['end', 6, 0.2, 0],
+  ['name', 0, 0.45, 0.29],
+  ['work', 1, 0.75, 0.27],
+  ['draw', 2, 0.65, 0.29],
+  ['talks', 3, 0.88, 0.34],
+  ['studio', 4, 0.92, 0.34],
+  ['writing', 5, 0.88, 0.34],
+  ['all', 5.85, 0.08, 0.18],
+  ['end', 6, 0.42, 0],
 ].map(([id, u, rest, go]) => ({ id, u, rest, go }));
 // rest, go: how much scrolling, in windows, to stay there and to get to the next
 {
