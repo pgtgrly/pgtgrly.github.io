@@ -45,7 +45,7 @@
   right: 0;
   display: flex;
   gap: 1.6rem;
-  padding: 1rem var(--gutter);
+  padding: 0.25rem var(--gutter);
   font-weight: 700;
   font-size: 1.05rem;
   pointer-events: auto;
@@ -55,14 +55,17 @@
   pointer-events: none;
   position: absolute;
   z-index: -1;
-  inset: 0 0 -1.6rem;
-  background: linear-gradient(#071b1acc, #071b1a99 45%, #071b1a00);
+  inset: 0;
+  background: #071b1a;
+  box-shadow: 0 1px #f4cf7d65;
 }
 .front .top a {
   pointer-events: auto;
   color: #f3ead3;
   text-decoration: none;
-  padding: 0.25rem 0;
+  padding: 0.6rem 0;
+  min-height: 44px;
+  align-content: center;
 }
 .front .top a:last-child {
   margin-left: auto;
@@ -73,11 +76,11 @@
 }
 .stop {
   position: relative;
-  min-height: 260vh;
+  min-height: 155svh;
   pointer-events: none;
 }
 .hero {
-  min-height: 300vh;
+  min-height: 165svh;
 }
 .front h1 {
   position: absolute;
@@ -252,7 +255,7 @@
   gap: 0.5rem 1.4rem;
 }
 .end {
-  min-height: 240vh;
+  min-height: 150svh;
 }
 .keys {
   position: fixed;
@@ -430,6 +433,7 @@ html:not(.js) .sign {
 html:not(.js) .stop:nth-of-type(even) .sign {
   margin-left: auto;
 }
+.world.wait ~ * .orange,
 html:not(.js) .orange {
   --p: #ff5a1f;
   background:
@@ -440,6 +444,7 @@ html:not(.js) .ice {
   --p: #bfe3f2;
   margin-top: 1.7rem;
 }
+.world.wait ~ * .black,
 html:not(.js) .black {
   --p: #14181b;
 }
@@ -508,8 +513,9 @@ html:not(.js) .slim {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 0 0 -1.6rem;
-  background: linear-gradient(#071b1acc, #071b1a99 45%, #071b1a00);
+  inset: 0;
+  background: #071b1a;
+  box-shadow: 0 1px #f4cf7d65;
 }
 .inner .nav a {
   color: #f3ead3;
@@ -580,3 +586,70 @@ html:not(.js) .inner .mast::before {
   }
 }
 /* end */
+.front .ends a,
+.front .go a {
+  align-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0;
+}
+.front .ends {
+  row-gap: 0;
+}
+.world.wait ~ * .sign {
+  border-radius: 0.5rem;
+  background-color: var(--p, #efe6d0);
+  box-shadow:
+    0 0 0 0.32rem var(--p, #efe6d0),
+    0 0 0 0.5rem #a5301f;
+}
+.world.wait ~ * .ice {
+  --p: #bfe3f2;
+}
+.world.wait ~ * .beam {
+  --p: #4a2412;
+}
+.front .keys button {
+  min-height: 44px;
+}
+@media (max-width: 56.25rem) {
+  .front .keys [data-do] {
+    display: none;
+  }
+  .front .keys {
+    left: auto;
+    right: var(--gutter);
+    bottom: max(0.6rem, env(safe-area-inset-bottom));
+  }
+  .front .top {
+    padding-block: 0.15rem;
+  }
+  :root {
+    --exits-top: 56px;
+  }
+}
+@media (max-width: 56.25rem) and (max-aspect-ratio: 9/10) {
+  .front .stop .sign:not(.slim, .beam) {
+    width: min(80vw, 22rem);
+  }
+  .front .beam span {
+    font-size: 1rem;
+  }
+  .front ul .sign.beam {
+    width: 17.5rem;
+  }
+  .front .list a {
+    display: block;
+    min-height: 44px;
+    align-content: center;
+  }
+  .front .slim .go a {
+    padding: 0;
+  }
+  .front .slim {
+    gap: 0.9rem;
+    padding: 0.2rem 0.85rem;
+  }
+  .front .orange .studio {
+    font-size: clamp(1rem, 5.5vw, 1.28rem);
+  }
+}

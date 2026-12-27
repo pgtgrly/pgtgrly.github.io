@@ -38,7 +38,7 @@ export function frameOf(w, k) {
     half = tall ? 7.9 : Math.max(14.4, 8.7 * a);
     if (tall && k === 5) c[1] -= 2.2;
     // the title of the posts, right under the top of the window
-    if (tall && k === 4) c[1] = M.bars[0].y + 7.6 - half / a;
+    if (tall && k === 4) c[1] = M.bars[0].y + 9.35 - half / a;
   }
   const d = half / t / a;
   return { x: c[0], y: c[1], d, ppu: (z) => w.H / (2 * t * (d - z)), t, tall };
@@ -51,16 +51,15 @@ export function shoot(w, P, A, u, dt) {
     a = frameOf(w, i),
     b = frameOf(w, i + 1),
     tall = a.tall,
-    tau = w.riding ? w.rideT : tauOf(w, u),
+    tau = tauOf(w, u),
     far = Math.min(f, 1 - f);
   // where the plates go on below the window, they are scrolled past first, and the ride starts after that
   const more = w.over?.[i] ?? 0,
     hold = more ? 0.1 + PAGE : 0.1;
-  a.y -= more * clamp(f / PAGE);
+  a.y -= (w.lower?.[i] ?? 0) + more * clamp(f / PAGE);
+  b.y -= w.lower?.[i + 1] ?? 0;
   b.y -= u > 5 ? (w.over?.[5] ?? 0) * clamp((u - 5) / PAGE) : 0;
-  let ride = u >= 5 ? 0 : smooth(f < 0.5 ? hold : 0.1, f < 0.5 ? Math.max(0.36, hold + 0.18) : 0.36, far);
-  if (w.riding) ride = Math.max(ride, (w.rideK = mix(w.rideK ?? 0, 1, 1 - Math.exp(-dt * 2.5))));
-  else w.rideK = 0;
+  const ride = u >= 5 ? 0 : smooth(f < 0.5 ? hold : 0.1, f < 0.5 ? Math.max(0.36, hold + 0.18) : 0.36, far);
   M.track.at(tau, O);
   const lag = (w.eye ||= V(O.x, O.y, O.z));
   X.set(O.x, O.y, O.z);

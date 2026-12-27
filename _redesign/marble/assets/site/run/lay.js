@@ -205,10 +205,10 @@ function wheel({ tr, M }) {
 function beams({ tr, M, narrow, wide }) {
   const [x, y] = M.C[4],
     p = tr.last,
-    w = narrow ? 13.4 : 14.2,
-    bh = narrow ? 3.3 : 1.9,
+    w = narrow ? 13.9 : 14.2,
+    bh = narrow ? 3.78 : 1.9,
     bars = (M.bars = []),
-    pitch = narrow ? 4.4 : 2.75;
+    pitch = narrow ? 4.65 : 2.75;
   const top = y + (narrow ? 9.4 : 6.4);
   for (let i = 0; i < 5; i++)
     bars.push({ x: x + (i % 2 ? 1 : -1) * (narrow ? 0.35 : 0.6), y: top - i * pitch, w, h: bh, d: 1.9 });

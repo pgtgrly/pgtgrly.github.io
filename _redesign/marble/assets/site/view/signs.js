@@ -115,7 +115,9 @@ export function signs(w) {
   };
   // every plate is as big as its words. A plate that hangs from another starts where that one ends
   const fit = () => {
-    const over = (w.over = []); // for each stop, how far the plates go on below the window
+    const top = [],
+      lower = (w.lower = []),
+      over = (w.over = []); // for each stop, how far the plates go on below the window
     list.forEach((s, i) => {
       const f = frameOf(w, s.k),
         p = place(w, s, f, BACK - 0.75),
@@ -134,8 +136,15 @@ export function signs(w) {
       if (s.kind !== 'none') build(s, up);
       const free = (w.H - (keys ? innerHeight - keys.getBoundingClientRect().top : 0)) / f.ppu(p.z),
         foot = f.y + w.H / f.ppu(p.z) / 2 - (s.y - s.H / 2 - 0.35);
+      const head = f.y - s.y - s.H / 2 + (w.H / 2 - 116) / f.ppu(p.z);
+      if (f.tall && s.k > 0) top[s.k] = Math.min(top[s.k] ?? Infinity, head);
       over[s.k] = Math.max(over[s.k] ?? 0, foot - free, 0);
     });
+    // A tall sign can use the space above it. Only pan to read what still will not fit.
+    for (let i = 1; i < over.length; i++) {
+      lower[i] = Math.max(0, Math.min(top[i] || 0, over[i]));
+      over[i] -= lower[i];
+    }
   };
   fit();
 
@@ -159,7 +168,7 @@ export function signs(w) {
       d = r3[2],
       top = ry[2] / d,
       foot = (ry[2] + ry[1] * s.h) / (d + r3[1] * s.h);
-    if (d < 0.5 || top > w.H * 1.4 || foot < -w.H * 0.4) {
+    if (Math.abs(Math.min(w.u, 5) - s.k) > 0.78 || d < 0.5 || top > w.H * 1.4 || foot < -w.H * 0.4) {
       if (!s.off) s.el.style.transform = 'translate(-200vw,0)';
       s.off = true;
       return;
