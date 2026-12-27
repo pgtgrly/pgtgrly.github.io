@@ -37,11 +37,15 @@ export function lay() {
     c.at = [tx, ty + th];
     c.z = z;
     c.title.style.cssText = `width:${W}px;height:${H}px`;
+    // Measure with the full studio name. Its small tab is the short title.
+    c.title.classList.add('measuring');
+    c.title.style.removeProperty('--page-px');
     const size = most(8, 200, (m) => {
       c.title.style.fontSize = `${m}px`;
       return name.scrollWidth <= W * 0.94 && m <= H * 0.8;
     });
     c.title.style.fontSize = `${Math.min(size, H * 0.74)}px`;
+    c.title.classList.remove('measuring');
     const { style } = c.text;
     style.cssText = `width:${Math.round(fw * z)}px;height:auto;left:${Math.round((fx - tx) * z)}px;top:${Math.round((ty + th - fy - fh) * z)}px`;
     const u = most(0.5, LARGEST, (m) => {
@@ -50,7 +54,7 @@ export function lay() {
     });
     style.setProperty('--u', Math.max(SMALLEST, u).toFixed(3));
     style.height = `${room}px`;
-    c.text.classList.toggle('long', u < SMALLEST);
+    c.text.classList.toggle('long', c.text.scrollHeight > room + 1);
   }
 }
 export function follow() {
@@ -58,6 +62,8 @@ export function follow() {
     const [x, y] = toPage(...c.at),
       shown = c.k === w.near ? smooth(0.55, 1, w.fly) : c.k === w.from?.k ? smooth(0.4, 0, w.fly) : 0;
     c.el.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${(scale() / c.z).toFixed(5)})`;
+    // Give each title a true fingertip-sized button, even at the far end of the hall.
+    c.title.style.setProperty('--page-px', (c.z / scale()).toFixed(4) + 'px');
     c.text.style.opacity = shown.toFixed(2);
     c.el.classList.toggle('on', c.k === w.near && w.fly > 0.5);
   }

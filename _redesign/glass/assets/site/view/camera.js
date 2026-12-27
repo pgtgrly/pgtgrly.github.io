@@ -32,10 +32,19 @@ export function close(k) {
   const { tall, sill, slabs } = w.pl,
     s = slabs.find((q) => q.k === k),
     wide = view.w / view.h,
-    h = Math.max(s.h * (tall ? 1.36 : 1.34), (s.w * 1.07) / wide),
+    // On a short upright screen the nameplate, all the type and the
+    // row of arrows need the full height between menu and step.
+    room = tall && k === 'studio' ? Math.max(1.21, view.h / (view.h - 112)) : tall ? 1.36 : 1.34,
+    h = Math.max(s.h * room, (s.w * 1.07) / wide),
     x = s.x + s.w / 2,
     y = s.y + s.h / 2 + sill;
-  return { x, y: y - h * (tall ? 0.02 : 0.035), w: h * wide, h, eye: [x * 0.8, y + 0.5, tall ? 4.2 : 5.2] };
+  return {
+    x,
+    y: y - h * (tall ? (k === 'studio' ? 0.012 : 0.02) : 0.035),
+    w: h * wide,
+    h,
+    eye: [x * 0.8, y + 0.5, tall ? 4.2 : 5.2],
+  };
 }
 // set off for a slab, or back to where the whole window can be seen
 export function walkTo(k, atOnce) {

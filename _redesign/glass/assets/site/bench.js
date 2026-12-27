@@ -1,31 +1,37 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The glazier's bench along the foot of the page: jars of colour, the time of day, the weather; and the buttons in the slabs.
-import { $, $$, say } from './page.js';
+import { $, $$, say, root, known } from './page.js';
 import { w } from './world.js';
 import { go } from './hands.js';
-import { clock, jump } from './sky/hours.js';
+import { jump } from './sky/hours.js';
 import { weather } from './sky/weather.js';
 
-const slider = $('#hour');
-let sliding = 0,
-  shown = -1;
-
-// the slider goes along with the sun, unless a hand is on it
+const hours = $$('[data-hour]');
+let shown = -1;
 export function tellTime() {
-  const h = Math.round(w.hour * 4) / 4;
-  if (h === shown || performance.now() < sliding) return;
-  shown = h;
-  slider.value = h;
-  slider.setAttribute('aria-valuetext', clock(w.hour));
+  const t = w.goal ?? w.hour;
+  const index = t < 5.5 || t >= 20 ? 3 : t < 10 ? 0 : t < 16 ? 1 : 2;
+  if (index === shown) return;
+  hours.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+  shown = index;
 }
 function pick(tool) {
   w.tool = tool;
+  $('.note').textContent = tool === 'out' ? 'Tap a pane to lift it out.' : 'Tap a pane to change its colour.';
+  if (root.classList.contains('tools-open')) $('[data-bench]').click();
   for (const b of $$('[data-glass]')) b.setAttribute('aria-pressed', b.dataset.glass === tool);
   say(tool === 'out' ? 'Tap a pane to lift it out.' : `Tap a pane to change it to ${tool} glass.`);
 }
 
 export function bench() {
-  $('.bench').hidden = false;
+  $('.tip').hidden = $('[data-bench]').hidden = $('.bench').hidden = false;
+  $('[data-bench]').onclick = (e) => {
+    const open = root.classList.toggle('tools-open');
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+    e.currentTarget.textContent = open ? 'Close bench' : 'Glazier’s bench';
+    known();
+  };
+
   for (const b of $$('[data-glass]')) b.onclick = () => pick(b.dataset.glass);
   for (const b of $$('[data-sky]'))
     b.onclick = () => {
@@ -42,14 +48,16 @@ export function bench() {
     w.studio.light();
     w.settle();
   };
-  slider.oninput = () => {
-    sliding = performance.now() + 600;
-    w.goal = null;
-    w.hour = +slider.value % 24;
-    slider.setAttribute('aria-valuetext', clock(w.hour));
-    if (w.still) jump();
-    w.settle();
-  };
+  for (const b of hours)
+    b.onclick = () => {
+      if (w.still) {
+        w.hour = Number(b.dataset.hour);
+        w.goal = null;
+        jump();
+      } else w.goal = Number(b.dataset.hour);
+      tellTime();
+      w.settle();
+    };
   // a slab comes close when its name is pressed, or when the keyboard gets to something in it
   for (const b of $$('.slab h2 button')) {
     const { k } = b.closest('.slab').dataset;
@@ -57,6 +65,12 @@ export function bench() {
   }
   document.addEventListener('focusin', (e) => {
     const text = e.target.closest?.('.slab .text');
-    if (text) go(text.parentElement.dataset.k);
+    if (text && text.parentElement.dataset.k !== w.near) go(text.parentElement.dataset.k, true);
+    else if (
+      e.target.matches('.slab h2 button:focus-visible') &&
+      w.near &&
+      w.near !== e.target.closest('.slab').dataset.k
+    )
+      go(null, true);
   });
 }

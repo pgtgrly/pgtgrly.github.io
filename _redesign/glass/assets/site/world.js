@@ -11,7 +11,6 @@ export const w = {
   night: 0,
   lamp: 0,
   flow: true, // whether the hours pass by themselves
-  held: false, // whether a hand is on the sun
   // the weather (sky/weather.js), each from 0 to 1
   want: 'clear',
   rain: 0,
@@ -24,9 +23,6 @@ export const w = {
   from: null,
   fly: 1,
   read: 0,
-  // the pointer, from -1 to 1, and the slower view that follows it
-  tx: 0,
-  ty: 0,
   px: 0,
   py: 0,
   tool: 'out', // what a tap does to a pane: lift it out, or the name of a glass
