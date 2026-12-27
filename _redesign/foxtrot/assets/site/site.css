@@ -363,7 +363,8 @@
 .js.tall {
   --aside-size: 0.88rem;
   --aside-w: calc(100vw - 2 * var(--edge) - 0.4rem);
-  --exits-top: 2.8rem;
+  --exits-top: max(2.8rem, 44px);
+  --exits-size: max(0.9rem, 14px);
   --exits-side: auto;
 }
 .js.tall .exits.exits.exits {
@@ -393,8 +394,10 @@
   font-size: 1.22rem;
 }
 .js.tall .top a {
-  font-size: min(0.92rem, 3.9vw);
-  padding-inline: min(0.5rem, 1.9vw);
+  font-size: max(14px, min(0.92rem, 3.9vw));
+  min-width: 44px;
+  text-align: center;
+  padding-inline: min(0.42rem, 1.28vw);
   white-space: nowrap;
 }
 .js.tall .top {
