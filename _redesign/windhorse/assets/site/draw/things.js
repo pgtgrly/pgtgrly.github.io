@@ -210,7 +210,31 @@ export function sign(B, app, s, which) {
   const m = s * 0.94;
   B.flat(box(-m, -m, m, m), (_, y) => mix(sky, P.chalk, Math.max(0, y / m) * 0.3));
   B.dots([...box(-m, -m, m, m), [-m, -m]], s * 0.24, P.indigo, 0.6);
-  const all = loops(app, 3).map((l) => l.map(([x, y]) => [x * s * 1.5, -y * s * 1.5]));
+  // A little filigree around the painting echoes its movement.
+  for (const side of [-1, 1]) {
+    const wave = app.motion === 'pour',
+      round = app.motion === 'orbit',
+      pull = app.motion === 'attract';
+    const stripe = (j) => {
+      const q = j / 26;
+      const x = wave
+        ? q * 0.9 - 0.45
+        : pull
+          ? 0.7 + 0.09 * Math.sin(Math.PI * q)
+          : round
+            ? 0.59 + 0.17 * Math.cos(Math.PI * (q - 0.5))
+            : 0.74;
+      const y = wave ? -0.79 + 0.04 * Math.cos(q * 16) : 0.68 - q * 1.35;
+      return [x * s * side, y * s * (wave ? side : 1)];
+    };
+    const line = Array.from({ length: 27 }, (_, i) => stripe(i));
+    B.gold(line, W * 0.85);
+    for (const i of [0, 26]) {
+      const [x, y] = line[i];
+      B.gold(arc(x, y, s * 0.034, 0, TAU, 8), W * 0.85);
+    }
+  }
+  const all = loops(app, 2).map((l) => l.map(([x, y]) => [x * s * 1.5, -y * s * 1.5]));
   const within = ([x, y], loop) => {
     let on = false;
     for (let i = 0, j = loop.length - 1; i < loop.length; j = i++)
@@ -357,3 +381,41 @@ export function burst(B, size, k, t) {
   }
 }
 export { swell };
+// The butter lamp which stands on the low table between games.
+export function lamp(B, t) {
+  const gold = (p) => {
+    B.flat(p, (_, y) => mix(P.straw, P.orpiment, Math.min(1, Math.abs(y))));
+    B.ink(p, W, P.lac, { closed: true });
+  };
+  gold([
+    [-0.12, -0.36],
+    [0.12, -0.36],
+    [0.09, -0.2],
+    [0.28, -0.07],
+    [0.28, 0],
+    [-0.28, 0],
+    [-0.28, -0.07],
+    [-0.09, -0.2],
+  ]);
+  gold(
+    spline(
+      [
+        [-0.46, -0.62],
+        [-0.3, -0.38],
+        [0, -0.31],
+        [0.3, -0.38],
+        [0.46, -0.62],
+        [0, -0.64],
+      ],
+      { closed: true, n: 5 },
+    ),
+  );
+  B.gold(
+    [
+      [-0.4, -0.59],
+      [0.4, -0.59],
+    ],
+    W * 2,
+  );
+  tongue(B, 0, -0.6, 0.74, 0.207, -Math.PI / 2, 1, { t });
+}

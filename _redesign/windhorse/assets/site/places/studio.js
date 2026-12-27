@@ -6,22 +6,21 @@ import { bank } from '../draw/cloud.js';
 import { BLUE, EARTH, GREEN, SNOW, cones, crag, hill, mountain, stream, tree } from '../draw/land.js';
 import { fetch, ball } from '../draw/fetch.js';
 import { botch } from '../draw/botch.js';
-import { block, burst, frame, penguin, pot, sign } from '../draw/things.js';
+import { block, burst, frame, lamp, penguin, pot, sign } from '../draw/things.js';
 import { arch, bridge, bush, clump, rug, shade, table } from '../draw/camp.js';
 import { foam } from '../draw/foam.js';
 import { stones } from '../draw/water.js';
 import { rainbow } from '../draw/fire.js';
 import { apps } from '../apps.js';
-import { before, game, guest, mixed, tiles } from '../words.js';
+import { game, guest, mixed, tiles } from '../words.js';
 import { EDGE, seam } from './seams.js';
 
 const FUSE = 1.7; // seconds until the pot goes off
 const CLOUD = 1.7; // how long the burst lasts
 const FLIGHT = 1.35; // how long a letter is in the air
 const AWAY = 2.4; // when the pot is back
-const [WASH, PAINT] = [0.34, 1.5]; // how long the small canvas takes to lose one picture and to get the next
+const PAINT = 0.57;
 const DONE = 6.8;
-const SKETCH = 1.7; // what rests is only a drawing
 
 export function studio({ B, F, narrow, w, h, top, el, page, live, says, calm }) {
   const W = w + 2;
@@ -289,7 +288,7 @@ export function studio({ B, F, narrow, w, h, top, el, page, live, says, calm }) 
   /* the small canvas: washed clean and painted again for every app */
   const easel = el.querySelector('.easel');
   let canvas = null;
-  const show = { app: apps.app ?? game, which: apps.at ?? 0, t: 9, next: null, rest: apps.at ? 1 : 0 };
+  const show = { app: apps.app ?? game, which: apps.at ?? 0, t: 9 };
   if (easel && show.app) {
     const e = page(easel);
     const s = Math.min(e.w, e.h) * 0.36;
@@ -331,7 +330,10 @@ export function studio({ B, F, narrow, w, h, top, el, page, live, says, calm }) 
       rest: true,
       depth: 0.5,
       tall: 1,
-      draw: (b) => block(b, tile.letter, tile.i),
+      draw: (b) => {
+        shade(b, 0.05, 0.47, 1.15, { colour: P.indigo, high: 0.1 });
+        block(b, tile.letter, tile.i);
+      },
     });
     it.piece.done = 1;
     it.show = !tile.late;
@@ -344,9 +346,6 @@ export function studio({ B, F, narrow, w, h, top, el, page, live, says, calm }) 
     B.next(row, line + 0.4, { late: 0.5, depth: 0.3, reach: 2 });
     const [x0, x1] = narrow ? [-3.45, 3.45] : [-3.35, 7.35];
     rug(B, (x0 + x1) / 2, line + 0.32, x1 - x0, narrow ? 1.25 : 1.5);
-    for (let k = 0; k < n; k++)
-      if (k < before.length)
-        shade(B, slot(k) + 0.05, line + 0.47 * size, size * 1.15, { colour: P.indigo, high: 0.1 });
     B.next(desk[0], desk[1], { late: 0.55, depth: 0.35 });
     top0 = table(B, ...desk);
   }
@@ -393,7 +392,7 @@ export function studio({ B, F, narrow, w, h, top, el, page, live, says, calm }) 
         })
       : null;
   const fizzHome = fizz && [fizz.x, fizz.y];
-  const rests = [iron, fizz, ...letters.map((l) => l.it)].filter(Boolean);
+  const light = game && live({ x: desk[0], y: top0, depth: 0.35, tall: 2, draw: (b, t) => lamp(b, t) });
 
   /* the two of them */
   const lane = narrow ? [-0.7, 1.9, h - 5.6] : [0.6, 4.9, h - 4.35]; // Fetch runs from here to there
@@ -478,13 +477,21 @@ export function studio({ B, F, narrow, w, h, top, el, page, live, says, calm }) 
 
   const settle = () => {
     letters.forEach((l) => {
-      l.it.show = !l.late || state.times > 0;
+      l.it.show = show.app === game && (!l.late || state.times > 0);
       l.it.x = slot(l.at);
       l.it.y = top + line;
       l.it.turn = 0;
       l.t = 9;
     });
   };
+  const setOut = () => {
+    const home = show.app === game;
+    if (iron) iron.show = home;
+    if (light) light.show = !home;
+    if (fizz) fizz.show = show.app?.guest === 'fizz';
+    settle();
+  };
+  setOut();
   const place = {
     home: narrow ? [1.5, field - 0.55, 0.42, 0.9] : [5.6, field - 0.4, 0.56, 0.9],
     light() {
@@ -521,7 +528,7 @@ export function studio({ B, F, narrow, w, h, top, el, page, live, says, calm }) 
       if (state.bang >= 0) state.bang += dt;
       if (iron) {
         const k = state.bang < 0 ? 1 : smooth(AWAY, AWAY + 0.6, state.bang);
-        iron.show = k > 0.02;
+        iron.show = show.app === game && k > 0.02;
         iron.size = bombSize * k;
         iron.turn =
           state.lit >= 0 ? 0.05 * Math.sin(t * 45) * clamp(state.lit / FUSE) : 0.03 * Math.sin(t * 1.4);
@@ -548,18 +555,15 @@ export function studio({ B, F, narrow, w, h, top, el, page, live, says, calm }) 
         fizz.x = fizzHome[0] + 0.14 * Math.sin(t * 0.7);
         fizz.y = fizzHome[1] + 0.1 * Math.sin(t * 1.1) - 0.5 * fizz.drop * Math.abs(Math.sin(t * 7));
       }
-      /* another app is shown: what belongs to this one rests, as a drawing */
-      const want = show.app === game ? 0 : 1;
-      show.rest += (want - show.rest) * (1 - Math.exp(-dt * 3.2));
-      for (const it of rests) it.piece.cap = mix2(DONE, SKETCH, show.rest);
       if (canvas) {
-        show.t += dt;
-        if (show.next && show.t > WASH) {
-          Object.assign(show, show.next, { next: null, t: 0 });
-          canvas.stale = true;
-          show.ready?.();
-        }
-        canvas.piece.cap = show.next ? DONE * (1 - show.t / WASH) : DONE * clamp(show.t / PAINT);
+        const t = clamp((show.t += dt) / PAINT),
+          a = (1 - t) ** 2;
+        canvas.piece.cap = DONE * (0.47 + 0.53 * smooth(0, 1, t));
+        canvas.turn =
+          a *
+          (show.app.motion === 'orbit' ? 0.23 : show.app.motion === 'attract' ? -0.13 : 0.056) *
+          Math.cos(5 * t);
+        canvas.size = 1 - a * (show.app.motion === 'pour' ? 0.18 : 0.08);
       }
       /* Fetch and the ball */
       const chase = silk.x - dog.x;
@@ -628,23 +632,19 @@ export function studio({ B, F, narrow, w, h, top, el, page, live, says, calm }) 
       else return false;
       return true;
     },
-    // the words of the next app are held until its picture has been begun
     turn(app, which) {
-      if (calm) {
-        Object.assign(show, { app, which, rest: app === game ? 0 : 1, t: 9 });
-        if (canvas) canvas.stale = true;
-        this.still();
-        return null;
+      state.lit = state.bang = -1;
+      Object.assign(show, { app, which, t: calm ? 9 : 0 });
+      if (canvas) {
+        canvas.stale = true;
+        canvas.piece.awake = 1;
       }
-      says('brush');
-      return new Promise((ready) => {
-        show.ready?.();
-        Object.assign(show, { next: { app, which }, t: show.next ? show.t : 0, ready });
-        setTimeout(ready, WASH * 1000 + 200); // a slow machine does not keep them waiting
-      });
+      setOut();
+      if (calm) this.still();
+      else says('brush');
     },
     still() {
-      for (const it of rests) it.piece.cap = show.rest ? SKETCH : DONE;
+      setOut();
       if (canvas) canvas.piece.cap = DONE;
       cloud.show = false;
       dog.x = lane[1] - 2.2;
