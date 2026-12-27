@@ -42,14 +42,14 @@ export function makeStudio(water, picture, noise) {
       n = Math.max(tiles.length, 3),
       s = Math.min(tall ? 72 : H * 0.125, W * (tall ? 0.165 : 0.071), (W * (tall ? 0.9 : 0.47)) / (n * 1.06)),
       middle = W * (tall ? 0.5 : 0.725),
-      row = H * (tall ? 0.775 : 0.665);
+      row = H * (tall ? 0.81 : 0.665);
     return {
       s,
       tile: (i) => [middle + (i - (tiles.length - 1) / 2) * s * 1.06, row + Math.sin(i * 2.1) * s * 0.05],
-      bomb: tall ? [W * 0.78, H * 0.345, Math.min(W * 0.175, H * 0.085)] : [W * 0.775, H * 0.3, H * 0.208],
+      bomb: tall ? [W * 0.79, H * 0.364, Math.min(W * 0.145, H * 0.072)] : [W * 0.775, H * 0.3, H * 0.208],
       picture: tall ? [W * 0.47, H * 0.845, Math.min(W * 0.44, H * 0.2)] : [middle, H * 0.745, H * 0.33],
       floor: H * (tall ? 0.955 : 0.965),
-      crew: H * (tall ? 0.115 : 0.212),
+      crew: H * (tall ? 0.106 : 0.212),
       // with the letters they stand below them, with a picture on either side of it
       home: spelling() ? (tall ? [0.24, 0.72] : [0.565, 0.84]) : tall ? [0.15, 0.81] : [0.53, 0.915],
       guest: tall ? [W * 0.88, H * 0.5, H * 0.062] : [W * 0.545, H * 0.578, H * 0.1],
@@ -58,7 +58,7 @@ export function makeStudio(water, picture, noise) {
   // longer words are written smaller, so they never run into the picture below them
   const snug = () => {
     const { H, tall } = page,
-      top = tall ? H * 0.775 - layout().s * 0.66 : H * 0.985;
+      top = tall ? H * 0.81 - layout().s * 0.635 : H * 0.985;
     for (const [q, max] of [
       ['.night', H * (tall ? 0.5 : 0.56)],
       ['.snow', top],
@@ -68,7 +68,7 @@ export function makeStudio(water, picture, noise) {
       e.style.fontSize = '';
       const size = parseFloat(getComputedStyle(e).fontSize);
       for (let k = 1; k > 0.7 && e.getBoundingClientRect().bottom > max;)
-        e.style.fontSize = size * (k -= 0.03) + 'px';
+        e.style.fontSize = Math.max(14.6, size * (k -= 0.03)) + 'px';
     }
     kept.clear();
   };

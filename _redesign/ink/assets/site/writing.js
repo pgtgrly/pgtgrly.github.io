@@ -3,7 +3,7 @@
 // Headings are written stroke by stroke in the brush alphabet; reading text is set from the brush typeface.
 import { span } from './paint.js';
 import { body } from './faces.js';
-import { $$, INKS, MOODS, page } from './page.js';
+import { $$, MOODS, page } from './page.js';
 
 // each run of text gets a wrapper, so that it can be hidden and measured. The name has its own (`big1`): it is painted, not set
 export function wrap(section) {
@@ -14,6 +14,8 @@ export function wrap(section) {
     if (n.parentElement.closest('.vh')) continue;
     const e = document.createElement('span');
     e.className = n.parentElement.closest('h1') ? 'pr big1' : 'pr';
+    // The sheet carries the ink. Keep its text selectable in the same place.
+    e.setAttribute('data-painted', '');
     n.replaceWith(e);
     e.append(n);
   }
@@ -113,7 +115,7 @@ export const write = (pieces, S, bareS, { width, height, k }) => {
           0.35 + 0.6 * Math.abs(Math.sin(i * 0.35 + 0.6)),
         ]);
       }
-      T.stroke(p, { w: l.size * 0.17, c: a.dataset.ink ? INKS[a.dataset.ink] : c, dry: 0.75, seed: sd++ });
+      T.stroke(p, { w: l.size * 0.17, c, dry: 0.75, seed: sd++ });
     } else
       for (const l of ls) {
         const d = l.x1 - l.x0,

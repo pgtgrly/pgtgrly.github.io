@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The little that is needed to talk to WebGL 2: programs, textures to draw into, and one big triangle.
+import { linked } from './linking.js';
 export const NOISE = `
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -18,10 +19,13 @@ in vec2 p; out vec2 uv; void main(){ uv=p*.5+.5; gl_Position=vec4(p,0.,1.); }`,
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(null);
-  const compile = (type, src, name) => {
+  const compile = (type, src) => {
     const s = gl.createShader(type);
     gl.shaderSource(s, src);
     gl.compileShader(s);
+    return s;
+  };
+  const inspect = (s, src, name) => {
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost())
       throw new Error(
         name +
@@ -34,39 +38,41 @@ in vec2 p; out vec2 uv; void main(){ uv=p*.5+.5; gl_Position=vec4(p,0.,1.); }`,
             .join('\n')
             .slice(0, 1800),
       );
-    return s;
   };
   const program = (name, fs, vert) => {
-    const g = gl.createProgram();
-    gl.attachShader(g, compile(gl.VERTEX_SHADER, vert || vs, name));
-    gl.attachShader(
-      g,
-      compile(
-        gl.FRAGMENT_SHADER,
+    const g = gl.createProgram(),
+      src =
         `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 uv; out vec4 o;
-` + fs,
-        name,
-      ),
-    );
+` + fs;
+    const v = compile(gl.VERTEX_SHADER, vert || vs),
+      f = compile(gl.FRAGMENT_SHADER, src);
+    gl.attachShader(g, v);
+    gl.attachShader(g, f);
     if (!vert) gl.bindAttribLocation(g, 0, 'p');
     gl.linkProgram(g);
-    if (!gl.getProgramParameter(g, gl.LINK_STATUS) && !gl.isContextLost())
-      throw new Error(name + ' link: ' + gl.getProgramInfoLog(g));
-    const U = {},
-      n = gl.getProgramParameter(g, gl.ACTIVE_UNIFORMS);
-    let unit = 0;
-    for (let i = 0; i < n; i++) {
-      const a = gl.getActiveUniform(g, i),
-        k = a.name.replace('[0]', '');
-      U[k] = {
-        l: gl.getUniformLocation(g, a.name),
-        t: a.type,
-        n: a.size,
-        u: a.type === gl.SAMPLER_2D ? unit++ : 0,
-      };
-    }
+    const U = {};
+    linked(gl, g, () => {
+      inspect(v, vert || vs, name);
+      inspect(f, src, name);
+      gl.deleteShader(v);
+      gl.deleteShader(f);
+      if (!gl.getProgramParameter(g, gl.LINK_STATUS) && !gl.isContextLost())
+        throw new Error(name + ' link: ' + gl.getProgramInfoLog(g));
+      const n = gl.getProgramParameter(g, gl.ACTIVE_UNIFORMS);
+      let unit = 0;
+      for (let i = 0; i < n; i++) {
+        const a = gl.getActiveUniform(g, i),
+          k = a.name.replace('[0]', '');
+        U[k] = {
+          l: gl.getUniformLocation(g, a.name),
+          t: a.type,
+          n: a.size,
+          u: a.type === gl.SAMPLER_2D ? unit++ : 0,
+        };
+      }
+    });
     return { g, U };
   };
   const set = (P, v) => {
