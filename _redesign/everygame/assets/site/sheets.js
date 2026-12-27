@@ -1,6 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// His words, over the picture. Each stop has a sheet that hangs in the upper part of the window while its age is on. When one age gives way to another, the sheets
-// are cut along the very same ring as the pictures: so the letters change with the rest.
+// The rally changes in a widening ring. Bring the words in as soon as the reader arrives.
 import { clamp } from './place.js';
 
 export class Sheets {
@@ -14,7 +13,6 @@ export class Sheets {
       words: !!el.querySelector('.sheet h2'), // the name makes room for these
     }));
     this.now = 0; // the stop whose words are to be read
-    this.ring = null;
   }
 
   // where every stop begins, and how low its sheet may hang: above the note at the foot of the window
@@ -52,30 +50,9 @@ export class Sheets {
   }
 
   // one sheet for each stop, and only the one that is on can be seen and clicked. Whoever goes from link to link is taken to the stop of that link (main.js)
-  show(i, ring = null) {
-    if (ring === null && i === this.now && !this.ring && this.set) return;
-    this.set = true;
-    this.stops.forEach((s, k) => {
-      const on = k === i || (ring && k === ring.from);
-      s.el.classList.toggle('on', on);
-      s.el.classList.toggle('reads', k === i);
-      for (const el of [s.sheet, s.aside]) if (el) this.cut(el, on ? ring : null, k === i);
-    });
+  show(i) {
+    this.stops.forEach((s, k) => s.el.classList.toggle('on', k === i));
     this.now = i;
-    this.ring = ring;
-  }
-  cut(el, ring, inside) {
-    if (!ring) {
-      if (el.style.clipPath) el.style.clipPath = '';
-      if (el.style.maskImage) el.style.maskImage = '';
-      return;
-    }
-    const box = el.getBoundingClientRect();
-    const [x, y] = [ring.x - box.left, ring.y - box.top];
-    const r = Math.max(0, ring.r);
-    if (inside) el.style.clipPath = `circle(${r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
-    else
-      el.style.maskImage = `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, transparent ${r.toFixed(1)}px, #000 ${(r + 1).toFixed(1)}px)`;
   }
 }
 
@@ -83,14 +60,14 @@ export class Sheets {
 const SPAN = {
   name: 1,
   job: 1.3,
-  cells: 0.95,
+  cells: 0.5,
   talks: 1.4,
   studio: 1.6,
   writing: 1.4,
-  gloss: 0.95,
-  bump: 0.95,
-  field: 0.95,
+  gloss: 0.5,
+  bump: 0.5,
+  field: 0.5,
   end: 1.4,
-  fan: 1.8,
+  fan: 0.5,
   dark: 0,
 };

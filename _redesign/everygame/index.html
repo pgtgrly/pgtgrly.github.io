@@ -17,7 +17,7 @@ layout: null
 <main id="words">
 <header class="stop dots" data-stop="name" data-age="0" id="top">
 <div class="sheet"><h1 class="vh">{{ t.name }}</h1><p class="bio">{{ t.bio }}</p></div>
-<p class="aside">Early 1970s: one colour, thick dots, and the bat on the right is yours.</p>
+<p class="aside look">Early 1970s. Two bats and a ball, all made of the same white dots.</p>
 </header>
 <section class="stop beam" data-stop="job" data-age="1" id="job" aria-labelledby="h-job">
 <div class="sheet"><h2 id="h-job">{{ t.project }}</h2><p>{{ t.job }}</p></div>
@@ -79,11 +79,10 @@ layout: null
 <p class="aside look">One rally, ten machines.</p>
 </div>
 <footer class="stop dark" data-stop="dark" data-age="0">
-<p class="aside"><span data-tally></span> <a href="#top">Play it again</a></p>
+<p class="aside"><span data-tally></span> <a href="#top">Watch it again</a></p>
 </footer>
 </main>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="studio" href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button><button type="button" data-hold aria-pressed="false">Pause</button></nav>
-<div class="hand" role="slider" tabindex="0" aria-label="The bat on the right" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" hidden></div>
 <script type="module" src="/assets/site/main.js"></script>
 </body>
 </html>

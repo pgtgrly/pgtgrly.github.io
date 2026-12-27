@@ -15,9 +15,8 @@ export const hear = (rally, sound) =>
 export const shake = (rally, glass) =>
   rally.on((what) => what === 'bang' && glass.animate(JOLT, { duration: 420, easing: 'linear' }));
 
-export function tally({ best, bestYours }) {
+export function tally({ best }) {
   if (!best) return '';
-  if (best === 1) return 'Longest rally: 1 hit.';
-  const yours = bestYours ? `, ${bestYours === best ? 'all' : bestYours} of them yours` : '';
-  return `Longest rally: ${best} hits${yours}.`;
+  if (best === 1) return 'One hit so far.';
+  return 'Longest rally of the show, ' + best + ' hits.';
 }
