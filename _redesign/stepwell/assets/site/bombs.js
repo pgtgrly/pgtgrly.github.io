@@ -7,8 +7,11 @@ import { Sparks } from './kit/nature.js';
 import { bomb, BRAND } from './kit/studio.js';
 import { R, stone, U } from './well.js';
 import { X } from './inks.js';
+import { apps } from './apps.js';
+import { spelling } from './words.js';
 
 export function* bombs({ w, r, water }) {
+  let words = !!spelling(apps.app).before;
   const bm = bomb({ fine: 0.8 }),
     RB = 0.74,
     tiles = [],
@@ -55,6 +58,11 @@ export function* bombs({ w, r, water }) {
     m.vertexShader = m.vertexShader.replace('s=aC.w*(1.-k*k)', 's=aC.w*(.35+2.1*sqrt(k))');
     m.fragmentShader = m.fragmentShader.replace('min(1.,vC.a*2.)', 'vC.a*vC.a*.62');
   }
+  apps.on(({ app }) => {
+    words = !!spelling(app).before;
+    live.length = 0;
+    w.tossed = 0;
+  });
   let hue = 0;
   const toss = (x, y, z, vx, vy, vz) => {
       if (live.length >= 14) return;
@@ -124,6 +132,10 @@ export function* bombs({ w, r, water }) {
     from: 6.45,
     to: 7.42,
     update(dt) {
+      if (!words) {
+        bp.group.visible = false;
+        return;
+      }
       w.tossed = (w.tossed || 0) - dt;
       if (w.tossed < 0) {
         w.tossed = 1.25;
@@ -217,6 +229,7 @@ export function* bombs({ w, r, water }) {
       for (const m of parts) m.done();
     },
     tap(ray) {
+      if (!words) return false;
       const p = ray.origin,
         d = ray.direction;
       toss(p.x + d.x * 2, p.y + d.y * 2 + 0.3, p.z + d.z * 2, d.x * 11, d.y * 11 + 3, d.z * 11);
