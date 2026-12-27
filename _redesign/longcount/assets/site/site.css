@@ -36,7 +36,7 @@
   height: 100lvh;
   display: block;
   z-index: 0;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   opacity: 0;
   transition: opacity 0.6s;
 }
@@ -529,7 +529,7 @@ html:not(.js) .leaf.one .big {
   width: 100%;
   height: var(--band);
   display: block;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   background: #7d7356;
   box-shadow:
     0 0.3rem 0 #41120d,
