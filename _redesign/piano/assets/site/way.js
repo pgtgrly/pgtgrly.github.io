@@ -202,9 +202,9 @@ export class Places {
   show() {
     const { w } = this,
       { way, pos } = w,
-      { z, at, k } = way.view,
+      { z, at } = way.view,
       full = z >= way.zm,
-      seen = w.calm ? +full : full ? smooth(0, 0.12, k) * (1 - smooth(0.88, 1, k)) : 0,
+      seen = w.calm ? +full : smooth(6, Math.min(22, way.zm), z),
       on = [at === 1 ? seen : 0, at === 2 ? seen : 0],
       now = [z.toFixed(4), ...on.map((v) => v.toFixed(3)), pos.toFixed(1)].join();
     if (now === this.was) return;
@@ -220,7 +220,11 @@ export class Places {
   }
   #sheet(z, at) {
     const el = paper.parentElement;
-    if (z <= 1 || z >= 9) return void (el.style.transform = el.style.opacity = '');
+    if (z <= 1 || z >= 9) {
+      el.style.transform = '';
+      el.style.opacity = z >= 9 ? '0' : '';
+      return;
+    }
     const s = at === 1 ? this.w.way.inside() : this.w.way.above(),
       x = s.m[0] - s.c[0] * z + el.offsetLeft * (z - 1),
       y = s.m[1] - s.c[1] * z + el.offsetTop * (z - 1);

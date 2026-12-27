@@ -699,13 +699,20 @@
     padding-right: 0;
   }
   .js .studio [data-do='call'] {
-    grid-area: 5 / 1 / 6 / 3;
-    place-self: end;
+    grid-area: 6 / 1;
+    place-self: center stretch;
+    padding: 0.4em 0.45em;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    font-size: max(0.9em, 14px);
+    line-height: 1.12;
   }
   .js .hint.hint {
     position: relative;
     inset: auto;
-    grid-row: 6;
+    grid-area: 6 / 2;
+    align-self: center;
   }
   .leaf h2 {
     font-size: 1.85em;
@@ -1166,4 +1173,28 @@ html:not(.js) .slip {
   .slip a {
     font-size: 1rem;
   }
+}
+.js .roll .pic:has(.announce) {
+  position: relative;
+}
+.js .roll .announce {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: calc(100% + var(--pw) * 0.055);
+  text-align: center;
+  font-style: italic;
+  font-size: 1.08em;
+  text-wrap: balance;
+}
+@media (min-width: 43.71rem) and (min-aspect-ratio: 41/50) {
+  .js .roll .announce {
+    bottom: 100%;
+  }
+}
+.js.near .roll {
+  transition: none;
+}
+.js.through .roll * {
+  pointer-events: none;
 }
