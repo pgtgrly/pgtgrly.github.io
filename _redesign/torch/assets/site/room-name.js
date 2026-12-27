@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first room: the name cut into the wall, the same name in the old signs, and in the corner a coffin with no face.
+import words from './words.js';
 import * as T from './kit/three.min.js';
 import { sheet } from './carve.js';
 import { PAINT, Wall } from './wall.js';
@@ -11,6 +12,7 @@ import { opening, panel, solid } from './panel.js';
 import { barefoot, floorAndSky } from './stock.js';
 import { compass } from './compass.js';
 
+const [first, family] = words.name.toUpperCase().split(/\s+/);
 const NAME = { care: [0.2, 0.5, 6.4, 2.25], kept: 0.5, soot: 0.6, seed: 3, gold: 1 };
 const RED = '#f00'; // on the canvas of cuts: as deep as it is wide
 
@@ -28,10 +30,10 @@ function longWall(scale) {
   const x0 = 0.42;
   w.deep = true;
   w.cut.fillStyle = w.cut.strokeStyle = RED;
-  capitals(w.cut, 'PRANAV', x0, 1.66, h);
-  capitals(w.cut, 'GARG', x0, 0.58, h);
-  const x1 = x0 + width('GARG') * h + 0.24;
-  const left = x0 + width('PRANAV') * h - x1;
+  capitals(w.cut, first, x0, 1.66, h);
+  capitals(w.cut, family, x0, 0.58, h);
+  const x1 = x0 + width(family) * h + 0.24;
+  const left = x0 + width(first) * h - x1;
   ring(w, x1, 1.1, left, 0.46, PRANAV);
   ring(w, x1, 0.58, left * 0.68, 0.46, GARG);
   columns(w, 6.62, 9.56, 0.5, 2.7);
@@ -71,8 +73,8 @@ function tallWall(scale) {
   const x0 = (TALL.long - TALL.across) / 2;
   w.deep = true;
   for (const [text, y] of [
-    ['PRANAV', 3.5],
-    ['GARG', 2.44],
+    [first, 3.5],
+    [family, 2.44],
   ]) {
     const h = 0.93;
     w.cut.save();
@@ -99,7 +101,7 @@ export function room(look, stock, { small, tall }) {
   let hound;
   const out = {
     group,
-    lantern: { at: [-44.4, 0.35, 1.25], power: 570 },
+    lantern: { at: [-44.4, 0.35, 2.35], power: 760 },
     who: ['hat', 'staff', 'pack', 'scarf'],
   };
   if (!tall) {
@@ -153,7 +155,7 @@ export function room(look, stock, { small, tall }) {
       [0.5, { p: [long + 0.25, 1.25, 2.78], yaw: 1.57, tilt: 0, fov: 58 }],
     ];
     out.reach = { at: [0, 0, 0.52], min: [0.1, 0.35, 0.52], max: [9, 2.6, 0.52] };
-    out.rest = [1.75, 1.18, 0.52];
+    out.rest = [3.92, 0.92, 0.52];
     // hat, staff, pack, scarf
     out.party = [
       [-1.2, 1.2, 0.9],
@@ -218,8 +220,8 @@ export function room(look, stock, { small, tall }) {
       [0.5, { p: [3.4, 1.2, -0.3], yaw: 0, tilt: 0, fov: 76 }],
     ];
     out.reach = { at: [0, 0, 0.55], min: [0.4, 0.4, 0.55], max: [4.2, 4.3, 0.55] };
-    out.rest = [1.72, 2.95, 0.55];
-    out.lantern = { at: [2.3, 0.7, 24], power: 95 };
+    out.rest = [2.12, 1.48, 0.55];
+    out.lantern = { at: [2.3, 0.7, 24], power: 132 };
     out.party = [
       [1.62, 4.2, 0.9],
       [2.86, 4.2, 0.92],

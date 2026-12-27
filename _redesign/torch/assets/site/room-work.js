@@ -14,7 +14,7 @@ const LONG = 6.2;
 const HIGH = 3.1;
 const WIDE = 3.4;
 const DOOR = [0.3, 0.96, 1.72];
-const NEAR = 0.4; // seconds the torch must stay by a sign
+const NEAR = 0.4; // seconds between answers
 const FAST = 3.4; // how fast the answer runs along the wall, metres a second
 
 const ground = [0, 0.5, LONG, 2.62];
@@ -194,7 +194,6 @@ export function room(look, stock, { small, tall, page }) {
     }
     return best;
   };
-  let lit = null;
   let word = 0;
   let held = 0;
   let at = 0;
@@ -204,13 +203,7 @@ export function room(look, stock, { small, tall, page }) {
     from.value[at].set(x, y);
     page.sound('answer', { i: n });
   };
-  out.type = (letter) => {
-    word = 1 + (letter.toLowerCase().charCodeAt(0) % 14);
-    held = -4; // give it time before the torch has its say again
-    show(word, lit?.x ?? 1.5, lit?.y ?? 1.5);
-  };
   out.step = ({ dt, torch, story, calm, v }) => {
-    lit = torch.at;
     held += dt;
     if (held > NEAR) {
       const n = nearest(torch.at.x, torch.at.y + 0.12);

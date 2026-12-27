@@ -69,10 +69,10 @@ if (canvas) {
     draw();
   });
   addEventListener(
-    'pointermove',
+    'click',
     (e) => {
       const b = box.getBoundingClientRect();
-      if (e.clientY > b.bottom + 200) return;
+      if (e.target.closest?.('a,button') || e.clientY < b.top || e.clientY > b.bottom) return;
       box.style.setProperty('--x', `${e.clientX - b.left}px`);
       box.style.setProperty('--y', `${e.clientY - b.top}px`);
     },

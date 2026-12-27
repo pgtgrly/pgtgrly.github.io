@@ -25,10 +25,10 @@ const PLAN = {
   tall: {
     high: 4.7,
     span: 2.7,
-    crew: [0.16, 2.78],
-    mark: [2.08, 3.28, 0.58],
-    niche: [0.2, 2.24, 2.2],
-    ball: 1.62,
+    crew: [0.18, 2.97],
+    mark: [2.07, 3.52, 0.586],
+    niche: [0.18, 2.52, 2.08],
+    ball: 1.95,
   },
 };
 const CREW = [1.46, 1.02];
@@ -234,7 +234,7 @@ export function room(look, stock, { small, tall, page, story }) {
     ? { p: [mid, 1.84, 3.0], yaw: 0, tilt: 0, fov: 80 }
     : { p: [mid, 1.5, 3.25], yaw: 0, tilt: 0, fov: 50 };
   const go = (dx, dz, yaw = 0) => ({ ...eye, p: [eye.p[0] + dx, eye.p[1], eye.p[2] + dz], yaw });
-  const rest = tall ? [1.7, 2.62, 0.8] : [2.16, 1.36, 0.8];
+  const rest = tall ? [1.59, 2.84, 0.8] : [2.16, 1.36, 0.8];
   const out = {
     group,
     away: [0, -0.15, -1],
@@ -263,7 +263,7 @@ export function room(look, stock, { small, tall, page, story }) {
           [-0.02, 1.6, 0.95],
           [0.42, 1.6, 1.16],
         ],
-    lamps: [[tall ? 2.06 : 3.04, tall ? 2.5 : 0.84, 0.72]],
+    lamps: [[tall ? 2.18 : 3.04, tall ? 2.62 : 0.84, 0.72]],
     lit: 0, // seconds since the wick was lit
     boom: 0,
     pos: 0,
@@ -299,14 +299,7 @@ export function room(look, stock, { small, tall, page, story }) {
   const flame = new T.Vector3(-9, 0, 0);
   const here = new T.Vector3();
   const tip = new T.Vector3();
-  out.step = ({ dt, time, torch, hand, cam, story: s, calm }) => {
-    // which point of the wall the hand is over
-    flame
-      .copy(hand.to)
-      .setY(hand.to.y + 0.16)
-      .sub(cam.position)
-      .multiplyScalar(cam.position.z / (cam.position.z - 0.8))
-      .add(cam.position);
+  out.step = ({ dt, time, torch, story: s, calm }) => {
     if (t < 1) t = Math.min(1, t + dt / MOVE);
     const e = t * t * t * (t * (6 * t - 15) + 10);
     out.pos = from + (to - from) * e;
@@ -396,7 +389,10 @@ export function room(look, stock, { small, tall, page, story }) {
     smoke.material.uniforms.uLit.value.set(0.62, 0.4, 0.22).multiplyScalar(0.7 * torch.burn);
   };
   /* touch Botch or Fetch with the light and they say something */
-  out.touch = () => {
+  out.touch = (ray) => {
+    // Pick the wall behind the fire, even when the flame must stop short of the words.
+    if (Math.abs(ray.direction.z) < 1e-5) return;
+    ray.at(-ray.origin.z / ray.direction.z, flame);
     const [x, y] = [flame.x - p.crew[0], flame.y - p.crew[1]];
     if (x < 0 || y < 0 || x > CREW[0] || y > CREW[1]) return;
     say(x < 0.62 ? 'bark' : 'hello');
@@ -405,8 +401,6 @@ export function room(look, stock, { small, tall, page, story }) {
     page.sound(what);
     hop = 2.4;
   };
-  out.type = (key) =>
-    ({ b: 'hello', f: 'bark' })[key.toLowerCase()] && say(key.toLowerCase() === 'f' ? 'bark' : 'hello');
   out.shutter = shutter;
   return out;
 }
