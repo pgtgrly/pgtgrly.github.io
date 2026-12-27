@@ -30,8 +30,6 @@ export class Show {
     this.r = rng(4711);
     this.seed = 1;
     this.cue = -1;
-    this.turn = 0;
-    this.word = { s: '', at: -9 };
     this.puffs = [];
     this.lamps = [];
     this.big = -9;
@@ -472,13 +470,6 @@ export class Show {
       const f = this.waiting[1];
       this.waiting = null;
       f();
-    }
-    const w = this.word;
-    if (w.s && N - w.at > 1.15 && !w.done) {
-      const s = w.s;
-      w.s = '';
-      w.at = -9;
-      if (s.trim().length > 1) this.whole(s);
     }
     this.live = this.live.filter((s) => N < s.end);
     for (const s of this.live) s.u[3] = N - s.t0;

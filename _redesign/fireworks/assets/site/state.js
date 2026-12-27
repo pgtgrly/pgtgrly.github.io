@@ -10,12 +10,8 @@ export const state = {
   shown: 0,
   clock: 0,
   train: -900,
-  idle: 0,
-  lastY: -1,
-  touching: false,
   hot: null,
   queued: 0,
-  ink: [],
 };
 // what fits this window: how wide it is for its height, and the places we stand
 export const L = {};
