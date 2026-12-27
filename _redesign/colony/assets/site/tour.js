@@ -10,6 +10,8 @@ import { Nest, Traffic, First, Nursery, Garden, Larder } from './nest.js';
 import { War, Trap, Forage } from './field.js';
 import { Plant, Pasture, Tailors } from './canopy.js';
 import { Raid } from './raid.js';
+import { apps } from './apps.js';
+import { spelling } from './words.js';
 import { Flight } from './flight.js';
 
 let pin = null;
@@ -145,8 +147,8 @@ const gl = look.r.getContext(),
   ); // no graphics card: start small
 if (soft && !still && !query.has('u')) look.scale = 0.42;
 look.samples = soft && !still ? 0 : phone ? 2 : 4;
-look.bake(phone ? 512 : 1024);
-scene.add(look.sky());
+const soil = look.bake(phone ? 512 : 1024);
+scene.add(look.sky(phone || band ? 128 : 256));
 const sun = new T.DirectionalLight('#ffe9c8', 4.2),
   aim = new T.Object3D();
 sun.castShadow = true;
@@ -211,12 +213,14 @@ function* build() {
   S.trap = new Trap(land, land.group);
   yield;
   yield* herd.ready('lasius');
-  const f = new Forage(land, land.group, phone ? 110 : 190);
-  for (let i = 0; i < 420; i++) {
+  const f = new Forage(land, land.group, phone ? 110 : 190, still);
+  f.trails();
+  for (let i = 0; i < 84; i++) {
     f.update(0.05, 0);
     if (i % 6 === 5) yield;
   }
   land.trailOn.value = 0;
+  if (apps.app !== f.app) f.select(apps.app);
   S.forage = f;
   yield 'field'; // they've been at it for a while when you arrive
   const plant = new Plant(land);
@@ -262,13 +266,13 @@ const measure = () => {
   const y = scrollY;
   // Keep the original camera path, but let visitors choose how often to stop.
   route = stops.flatMap((s, i) => (s.offsetHeight ? [i] : []));
-  tops = route.map((i) => stops[i].getBoundingClientRect().top + y);
-  if (stops.length) tops.push(tops.at(-1) + stops.at(-1).offsetHeight);
   for (const l of document.querySelectorAll('.label')) {
     l.style.setProperty('--h', l.offsetHeight / 2 + 'px');
     l.style.setProperty('--full', l.offsetHeight + 'px');
     l.closest('.stop').style.setProperty('--full', l.offsetHeight + 'px');
   }
+  tops = route.map((i) => stops[i].getBoundingClientRect().top + y);
+  if (route.length) tops.push(tops.at(-1) + stops[route.at(-1)].offsetHeight);
 };
 const where = () => {
   const y = scrollY;
@@ -287,6 +291,14 @@ const place = () => {
     b = route[i + 1] ?? 12;
   return reduced ? (w - i < 0.5 ? a : b) : mix(a, b, smooth(0.14, 0.82, w - i));
 };
+// On a tall label the browser can focus the next link before its
+// sticky card has come on screen. Settle at the link in the same turn.
+document.addEventListener('focusin', ({ target }) => {
+  if (!target.closest('.label') || !target.matches(':focus-visible')) return;
+  const box = target.getBoundingClientRect();
+  if (box.top < 8 || box.bottom > innerHeight - 8)
+    target.scrollIntoView({ block: 'center', behavior: 'instant' });
+});
 const detour = document.querySelector('[data-detour]');
 detour?.addEventListener('click', () => {
   const full = document.body.classList.toggle('detour');
@@ -492,20 +504,28 @@ const AGES = [
   [5.72, 'Year four'],
   [11.3, 'Year five'],
 ];
+let frameId = 0,
+  inView = true;
+function startFrame() {
+  if (!still && ready && !frameId && inView && !document.hidden) {
+    last = performance.now();
+    frameId = requestAnimationFrame(frame);
+  }
+}
 function frame(now) {
+  frameId = 0;
+  if (document.hidden || !inView) return;
   const raw = Math.max(0, now - last) / 1000;
   last = now;
-  if (band && scrollY > H + 40) return requestAnimationFrame(frame);
-  const dt = Math.min(0.05, raw);
-  adapt(raw); // before the picture: a new size empties the canvas
-  tick(dt);
-  requestAnimationFrame(frame);
+  adapt(raw);
+  tick(Math.min(0.05, raw), false, raw);
+  frameId = requestAnimationFrame(frame);
 }
 const waiting = (u) =>
   !built && !band && u > 1.6 && !S[stops[clamp(Math.round(u), 2, stops.length - 1)].dataset.stop]; // scrolled further than has been made
-function tick(dt, blind) {
+function tick(dt, blind, elapsed = dt) {
   const target = place();
-  u = seen < -1 || still ? target : u + (target - u) * Math.min(1, dt * 7);
+  u = seen < -1 || still ? target : u + (target - u) * (1 - Math.exp(-8 * elapsed));
   if (Math.abs(target - u) > 1.6) u = target;
   seen = u;
   look.time += dt;
@@ -557,7 +577,7 @@ function tick(dt, blind) {
   if (blind) return;
   canvas.classList.toggle('wait', waiting(u));
   look.render(scene, cam);
-  if (log && look.time - (tick.at || -1) > 0.4) {
+  if (log && (still || look.time - (tick.at || -1) > 0.4)) {
     tick.at = look.time;
     let a = '';
     for (const [f, n] of AGES) if (u >= f) a = n;
@@ -603,7 +623,40 @@ const settled = new Set(),
     for (let i = 0; i < n; i++) tick(0.05, true);
     tick(0.016);
   };
+const sugar = document.querySelector('[data-sugar]');
+function label(app) {
+  if (!sugar) return;
+  sugar.textContent = spelling(app).before
+    ? still
+      ? 'Change word'
+      : 'Light the fuse'
+    : still
+      ? 'Recolour'
+      : app?.motion === 'pour'
+        ? 'Rain sugar'
+        : app?.motion === 'orbit'
+          ? 'Spin sugar'
+          : app?.motion === 'attract'
+            ? 'Pull sugar'
+            : 'Toss sugar';
+}
+function freshSugar() {
+  if (ready && still && pin == null && !document.hidden && Math.abs(place() - 8) < 1) run(0);
+}
+if (sugar) {
+  label(apps.app);
+  apps.on(({ app }) => label(app));
+  apps.onFrame(({ app }) => {
+    S.forage?.select(app);
+    freshSugar();
+  });
+  sugar.addEventListener('click', () => {
+    S.forage?.act();
+    freshSugar();
+  });
+}
 if (pin != null) {
+  await soil;
   while (!built) slice(1e4);
   show();
   const atStop = (at) => {
@@ -637,31 +690,45 @@ if (pin != null) {
   // a still page is drawn when it opens, when it's scrolled, and when a scene it was waiting for is finished
   let was = -9;
   const draw = () => {
-    if (!ready) return;
+    if (!ready || document.hidden || !inView) return;
     const at = place(),
       k = Math.round(at),
       fresh = !settled.has(k) && !waiting(at);
     if (at === was && !fresh) return;
     was = at;
     if (fresh) settled.add(k);
-    run(fresh ? 40 : reduced ? 0 : 6);
+    run(fresh && k !== 8 ? 12 : reduced ? 0 : 4);
   };
   const later = () => {
+    if (document.hidden || !inView) return;
     cancelAnimationFrame(tick.r);
     tick.r = requestAnimationFrame(draw);
   };
-  const make = () => {
-    const r = slice(!ready ? 24 : waiting(u) ? 40 : 7);
+  let warming = false,
+    timer = 0,
+    next = 0;
+  const make = async () => {
+    next = timer = 0;
+    if (document.hidden || !inView || built || warming) return;
+    const r = slice(!ready ? 14 : waiting(u) ? 14 : 6);
     if (r === 'open') {
+      warming = true;
+      // The physical materials have a different program once the sky
+      // lights them. Set that sky before asking for parallel compilation.
+      await soil;
+      shoot(place(), 0);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await look.begin(scene, cam);
+      warming = false;
       show();
       if (still) draw();
-      else {
-        last = performance.now();
-        requestAnimationFrame(frame);
-      }
+      else startFrame();
     } else if (still && (r || built)) later();
-    if (r || built) look.warm(scene, cam);
-    if (!built) ready ? setTimeout(make, waiting(u) ? 0 : 9) : requestAnimationFrame(make);
+    if (r !== 'open' && (r || built)) look.warm(scene, cam);
+    if (!built && inView && !document.hidden) {
+      if (ready) timer = setTimeout(make, waiting(u) ? 0 : 9);
+      else next = requestAnimationFrame(make);
+    }
   };
   if (still) {
     addEventListener('scroll', later, { passive: true });
@@ -670,6 +737,26 @@ if (pin != null) {
       later();
     });
   }
+  function activity() {
+    if (document.hidden || !inView) {
+      cancelAnimationFrame(frameId);
+      cancelAnimationFrame(next);
+      cancelAnimationFrame(tick.r);
+      clearTimeout(timer);
+      frameId = next = timer = 0;
+    } else {
+      if (!next && !timer && !built) make();
+      if (still) {
+        was = -9;
+        later();
+      } else startFrame();
+    }
+  }
+  document.addEventListener('visibilitychange', activity);
+  if (band)
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      activity();
+    }).observe(canvas);
   make();
-  document.addEventListener('visibilitychange', () => (last = performance.now()));
 }

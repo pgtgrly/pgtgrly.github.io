@@ -12,9 +12,6 @@
   --line: #cfc8ba;
   --soil: #6b4a2f;
 }
-html {
-  scroll-behavior: smooth;
-}
 .front {
   background: var(--soil);
   color: var(--ink);
@@ -541,4 +538,58 @@ html:not(.js) .front .hero .hint {
   background:
     url(./trail.svg) center 24% / min(82vw, 37rem) auto no-repeat,
     radial-gradient(ellipse at center 20%, #a67c51, #513023);
+}
+[data-stop='forage'] .go {
+  flex-wrap: wrap;
+}
+[data-sugar] {
+  background: var(--tint);
+  color: var(--ink);
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+html:not(.lit) [data-sugar] {
+  visibility: hidden;
+}
+html:not(.js) [data-sugar] {
+  display: none;
+}
+@media (width < 540px) {
+  [data-sugar] {
+    font-size: 0.95rem;
+  }
+  [data-stop='forage'] .apps-nav {
+    margin-block: 0.35rem 0.1rem;
+  }
+}
+[data-stop='forage'] .app h3 {
+  margin-block: 0.32rem 0.05rem;
+}
+[data-stop='forage'] .app h3 a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+@media (max-width: 48rem) {
+  /* Keep the sugar and its controls in the same view. On a short
+     screen the lower notes continue with the normal page scroll. */
+  .js .front [data-stop='forage'] {
+    min-height: max(130svh, calc(81svh + var(--full, 20rem)));
+  }
+  .js .front [data-stop='forage'] .label {
+    top: max(34svh, calc(100svh - var(--full, 20rem) - 1.5rem));
+    padding: 0.8rem 1rem;
+  }
+  .js .front [data-stop='forage']::before {
+    height: 45svh;
+  }
+  [data-stop='forage'] .app h3 {
+    margin-block: 0;
+  }
+  [data-stop='forage'] .label p + p {
+    margin-top: 0.45rem;
+  }
 }
