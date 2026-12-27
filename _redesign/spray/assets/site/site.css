@@ -21,6 +21,14 @@
 .lit .js-only {
   display: block;
 }
+.lit .wall-link .js-only {
+  display: inline;
+}
+@media (scripting: none) {
+  .wall-link {
+    display: none;
+  }
+}
 .on-touch {
   display: none !important;
 }
