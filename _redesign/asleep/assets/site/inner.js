@@ -1,26 +1,17 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { surface } from './surface.js';
 import { prepared } from './linking.js';
 // The blog, the posts and the lost page: a narrow window on the same animal. The blog has its tail, a post has its year combed into the side, and the lost page has a sheep that went too far.
 const body = document.body,
   root = document.documentElement,
-  canvas = document.querySelector('.strip .view'),
-  able = () => {
-    try {
-      const g = document.createElement('canvas').getContext('webgl2'),
-        ok = !!g?.getExtension('EXT_color_buffer_float');
-      g?.getExtension('WEBGL_lose_context')?.loseContext();
-      return ok;
-    } catch {
-      return false;
-    }
-  };
+  canvas = document.querySelector('.strip .view');
 const kind = body.classList.contains('lost') ? 'lost' : body.classList.contains('index') ? 'index' : 'post',
   year = document.querySelector('.meta')?.textContent.match(/\b(19|20)\d\d\b/)?.[0] || '';
 const none = () => {
   root.classList.remove('deep');
   body.style.setProperty('--band', '4.5rem');
 };
-if (able())
+if (await surface(canvas))
   Promise.all([
     import('./fur/gl.js'),
     import('./fur/light.js'),

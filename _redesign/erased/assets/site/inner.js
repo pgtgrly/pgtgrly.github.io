@@ -1,17 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { surface } from './surface.js';
 // The blog, the posts and the lost page: one word in charcoal, and someone who walks in front of it. On the lost page the word is what gets rubbed out.
 const body = document.body,
   root = document.documentElement,
-  canvas = document.querySelector('.strip .view'),
-  able = () => {
-    try {
-      const g = document.createElement('canvas').getContext('webgl2');
-      g?.getExtension('WEBGL_lose_context')?.loseContext();
-      return !!g;
-    } catch {
-      return false;
-    }
-  };
+  canvas = document.querySelector('.strip .view');
 const lost = body.classList.contains('lost'),
   index = body.classList.contains('index'),
   word = lost
@@ -20,7 +12,7 @@ const lost = body.classList.contains('lost'),
       ? document.querySelector('.nav a[href="/blog/"]').textContent.trim()
       : document.querySelector('.meta')?.textContent.match(/\b(19|20)\d\d\b/)?.[0] || '';
 const none = () => body.style.setProperty('--band', '5rem');
-if (word && able())
+if (word && (await surface(canvas, { colour: false })))
   Promise.all([
     import('./coal/gl.js'),
     import('./coal/sheet.js'),

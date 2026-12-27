@@ -2,18 +2,7 @@
 // The way in. If this browser can't do 3D, the page keeps its labels on plain earth and never loads the rest.
 const root = document.documentElement,
   plain = () => root.classList.remove('js', 'lit');
-const able = () => {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    if (!gl) return false;
-    const ok =
-      !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return ok;
-  } catch {
-    return false;
-  }
-};
+import { surface } from './surface.js';
 // A tab opened in the background can start with no size. Wait until there's something to measure.
 const sized = () =>
   new Promise((go) => {
@@ -26,8 +15,8 @@ const sized = () =>
     addEventListener('resize', look);
     look();
   });
-if (able()) {
-  await sized();
+await sized();
+if (await surface(document.querySelector('canvas.world'), { depth: true, colour: 'half' })) {
   await import('./tour.js').catch((e) => {
     console.warn('The colony could not start, so the page is showing its labels alone.', e);
     plain();

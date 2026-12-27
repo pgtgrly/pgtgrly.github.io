@@ -33,6 +33,8 @@ export function open(canvas) {
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '',
   );
   most = Math.max(0, ...gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES));
+  fine = soft ? null : gl.getExtension('EXT_texture_filter_anisotropic');
+  limit = fine ? Math.min(8, gl.getParameter(fine.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   return gl;
 }
@@ -223,15 +225,9 @@ export class Shade {
     gl.clearBufferfv(gl.DEPTH, 0, [1]);
   }
 }
-let fine;
+let fine, limit;
 export const sharp = () => {
-  fine ??= gl.getExtension('EXT_texture_filter_anisotropic');
-  if (fine)
-    gl.texParameterf(
-      gl.TEXTURE_2D,
-      fine.TEXTURE_MAX_ANISOTROPY_EXT,
-      Math.min(8, gl.getParameter(fine.MAX_TEXTURE_MAX_ANISOTROPY_EXT)),
-    );
+  if (fine) gl.texParameterf(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, limit);
 }; // keeps the ground crisp when it is seen from low down
 export function picture(src, { wrap = 'CLAMP_TO_EDGE', mip = true } = {}) {
   const t = gl.createTexture();
