@@ -41,8 +41,9 @@ link: "https://example.com/talk-{day}"
 
 def turned(text):
     """Every letter thirteen places on: the same length and shape, and no word left as it was. {holes} stay."""
-    parts = re.split(r"(\{\w+\})", text)
-    return "".join(p if re.fullmatch(r"\{\w+\}", p) else codecs.encode(p, "rot13") for p in parts)
+    # An anchor or alias joins two uses of the same line in site.yml.
+    parts = re.split(r"(\{\w+\}|[&*]\w+)", text)
+    return "".join(p if i % 2 else codecs.encode(p, "rot13") for i, p in enumerate(parts))
 
 
 def turned_line(line):

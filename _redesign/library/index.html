@@ -41,7 +41,7 @@ layout: null
   <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div></section>
 </main>
 <footer class="stop last" id="find-me" data-stop="5"><div class="nook"><h2>Find me</h2>
-  <ul>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul></div></footer>
+  <ul>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></footer>
 <form class="ask moves" role="search" id="find"><label for="q">Ask the library</label><input id="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Any word at all"><button type="submit">Find</button></form>
 <div class="shelf answer moves" role="region" aria-label="What the library found" hidden></div>
 <p class="vh moves said" role="status"></p>

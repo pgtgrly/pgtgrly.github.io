@@ -36,7 +36,7 @@ layout: null
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}<p class="aside moves">Tap the dog, and he turns the disc.<span data-featured> <button type="button" data-fuse hidden>Light the fuse</button> and the whole watch goes.</span></p></div>{% endif %}
   </section>
   <section class="act last" data-act="back" aria-labelledby="h-e">
-    <div class="note a"><h2 id="h-e">Elsewhere</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="/blog/">{{ site.data.things.say.blog }}</a></p><p class="aside turned"><a href="#top">Turn it over</a>, and it starts again.</p></div>
+    <div class="note a"><h2 id="h-e">Elsewhere</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p class="aside turned"><a href="#top">Turn it over</a>, and it starts again.</p></div>
   </section>
 </main>
 <aside class="tag" hidden><div aria-live="polite"><h2 data-name></h2><p data-say></p></div><p><button type="button" data-prev>Previous part</button><button type="button" data-next>Next part</button><button type="button" data-shut>Put it back</button></p></aside>

@@ -37,7 +37,7 @@ layout: null
   <section class="row writing" data-shot="writing" aria-labelledby="h-writing"><div class="hold"><div class="copy"><h2 id="h-writing">Writing</h2></div>
     <ul class="tags">{% for q in site.posts limit: 5 %}<li data-pin="tag{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}{% assign n = site.posts.size | at_most: 5 %}<li data-pin="tag{{ n }}"><a href="/blog/">{{ t.say.posts }}</a></li></ul></div></section>
 </main>
-<footer class="row end" data-shot="end"><div class="hold"><div class="bottom" data-pin="bottom"><h2>Find me</h2><ul><li><a href="/blog/">{{ t.say.blog }}</a></li><li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></div></footer>
+<footer class="row end" data-shot="end"><div class="hold"><div class="bottom" data-pin="bottom"><h2>Find me</h2><ul>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></div></footer>
 <div class="tools"><button type="button" class="flame" data-do="flame" aria-pressed="false">Turn up the fire</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>

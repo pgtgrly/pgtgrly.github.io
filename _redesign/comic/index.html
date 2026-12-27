@@ -62,7 +62,7 @@ layout: null
 <section class="page back" id="find" data-stop="5" aria-labelledby="h-find">
   <div class="panel wide" data-scene="finale" data-cut="0,0 0,3 -3,0 3,-3">
     <h2 class="cap title" id="h-find" data-say="cap" data-col="0,.06,.8">Find me</h2>
-    <ul class="signs">{% for l in ends %}<li class="cap" data-say="cap"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="cap" data-say="cap"><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></li><li class="cap" data-say="cap"><a href="/blog/">{{ site.data.things.say.blog }}</a></li></ul>
+    <ul class="signs">{% for l in ends %}<li class="cap" data-say="cap"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
     <p class="say bye moves" data-say="say" data-from="hero" data-if="calm"><span>Nothing blew up. That’s new.</span></p>
     <p class="say sorry moves" data-say="say" data-from="hero" data-if="boom"><span>Sorry about your page.</span></p>
     <p class="act moves"><button type="button" class="key" data-do="again">Read it again</button></p>

@@ -4,15 +4,10 @@
 
     _redesign/_tools/check-words.py <assembled folder> [Gemfile]
 """
-import os, re, sys, shutil, subprocess, codecs, html, tempfile
+import os, re, sys, shutil, subprocess, html, tempfile
 W = os.path.abspath(sys.argv[1]); env = {**os.environ, **({'BUNDLE_GEMFILE': os.path.abspath(sys.argv[2])} if len(sys.argv) > 2 else {})}; A = tempfile.mkdtemp(prefix='words-'); O = A + '/_site'
 shutil.copytree(W, A, dirs_exist_ok=True, ignore=shutil.ignore_patterns('.jekyll-cache', '_site')); C = A + '/content'
-rot = lambda s: ''.join(p if p[:1] == '{' and p[-1:] == '}' else codecs.encode(p, 'rot13') for p in re.split(r'(\{\w+\})', s)) # same length and shape, no word left as it was
-KEEP = ('url', 'link', 'store', 'date', 'year', 'featured', 'mark', 'show', 'resume', 'list')
-def line(l, inside=''):
-    m = re.match(r'^(\s*(?:- )?)(\w+)(:\s+)(.*?)(\s+#.*)?$', l)
-    if l.lstrip().startswith('#') or not m: return re.sub(r'(name: )([^,}]+)', lambda k: k.group(1) + rot(k.group(2)), l) if '{ name:' in l else l
-    return l if m.group(2) in KEEP else m.group(1) + m.group(2) + m.group(3) + rot(m.group(4)) + (m.group(5) or '')
+from lib.variants import turned_line as line
 old = open(C + '/site.yml', encoding='utf-8').read(); facts = set()
 for p in [C + '/site.yml'] + [f'{C}/{d}/{f}' for d in ('_talks', '_apps') for f in os.listdir(f'{C}/{d}')]:
     s = open(p, encoding='utf-8').read(); s2 = '\n'.join(line(l) for l in s.split('\n')); open(p, 'w', encoding='utf-8').write(s2)

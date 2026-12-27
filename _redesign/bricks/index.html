@@ -25,7 +25,7 @@ layout: null
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">{{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>
 </main>
-<footer class="act" id="end"><div class="leaf"><p class="live aside">That was all one set of bricks, and every one of them is in this rainbow. Build something with them, or draw on the white tiles.</p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/blog/">{{ t.say.blog }}</a></p><p class="go live"><a href="#top">Build the name again</a></p></div></footer>
+<footer class="act" id="end"><div class="leaf"><p class="live aside">That was all one set of bricks, and every one of them is in this rainbow. Build something with them, or draw on the white tiles.</p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} </p><p class="go live"><a href="#top">Build the name again</a></p></div></footer>
 <script type="module" src="/assets/site/bricks.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

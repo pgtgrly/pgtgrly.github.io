@@ -42,7 +42,7 @@ layout: null
   </div></section>
   <section class="job" data-job="5" id="hello" aria-labelledby="h5"><div class="leaves">
     <div class="leaf"><h2 id="h5">Say hello</h2><p class="big">{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% unless forloop.last %}<br>{% endunless %}{% endfor %}</p></div>
-    <div class="leaf"><p class="big"><a href="{{ t.resume }}">{{ t.say.resume }}</a><br><a href="/blog/">{{ t.say.blog }}</a>{% for w in t.ways %}<br><a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<br><a href="#top">Back to now</a></p></div>
+    <div class="leaf"><p class="big"><a href="{{ t.resume }}">{{ t.say.resume }}</a><br><a href="/blog/">{{ t.say.blog }}</a>{% for w in ways_out %}<br><a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<br><a href="#top">Back to now</a></p></div>
   </div></section>
 </main>
 <p class="vh" role="status" data-live></p>

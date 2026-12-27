@@ -54,7 +54,7 @@ layout: null
     <div class="say"><h2 class="lit-as">Writing</h2><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="lk"><a href="/blog/">{{ t.say.posts }}</a></p></div>
   </section>
 </main>
-<footer class="foot"><p>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#top">Back to the first glass</a></p></footer>
+<footer class="foot"><p>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} <a href="#top">Back to the first glass</a></p></footer>
 <script type="module" src="/assets/site/main.js"></script>
 </body>
 </html>

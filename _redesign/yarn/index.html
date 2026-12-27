@@ -46,7 +46,7 @@ layout: null
   <section class="part hello" data-part="5" id="hello" aria-labelledby="h5"><div class="plot">
     <h2 class="sewn" id="h5" data-chain>Hello</h2>
     <div class="put field" data-put="field"></div>
-    <p class="links">{% for l in t.links %}<a data-on="label" href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a data-on="label" href="{{ t.resume }}">{{ t.say.resume }}</a><a data-on="label" href="/blog/">{{ t.say.blog }}</a>{% for w in site.data.things.ways %}<a data-on="label" href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a data-on="label" class="back" href="#top">Back to the first stitch</a></p>
+    <p class="links">{% for l in ends %}<a data-on="label" href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a data-on="label" class="back" href="#top">Back to the first stitch</a></p>
   </div></section>
 </main>
 <script type="module" src="/assets/site/kit/start.js"></script>

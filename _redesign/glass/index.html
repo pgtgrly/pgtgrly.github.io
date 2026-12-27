@@ -27,7 +27,7 @@ layout: null
     <div class="text"><ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
       <p><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div></section>
   <section class="slab" data-k="links"><h2 data-beside><button type="button">Links</button></h2>
-    <div class="text"><ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a></li><li><a href="/blog/">{{ site.data.things.say.blog }}</a></li></ul></div></section>
+    <div class="text"><ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></section>
 </main>
 <div class="bench" hidden>
   <p class="tip aside">Tap a pane to lift it out. Drag to move the sun.</p>

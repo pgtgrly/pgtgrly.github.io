@@ -48,7 +48,7 @@ layout: null
 <footer class="stop edge" data-stop="edge">
   <div class="words"><h2>Find me</h2>
     <ul class="ends">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
-    <p class="outs">{% for w in t.ways %}<a href="{{ w.url }}">{{ w.name }}</a> {% endfor %}</p>
+    <p class="outs">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a> {% endfor %}</p>
     <p class="aside look live">Each of those is a galaxy. One of them has a potato in it.</p>
     <p class="live"><button type="button" data-throw>Throw another</button></p></div>
 </footer>

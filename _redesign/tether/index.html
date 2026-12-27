@@ -40,7 +40,7 @@ layout: null
 </main>
 <footer class="stop" data-stop="end"><div class="view">
   <div class="words find"><h2>Find me</h2>
-  <ul class="links">{% for l in ends %}<li class="pin" data-pin="bell{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin" data-pin="bell{{ ends.size }}"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul></div>
+  <ul class="links">{% for l in ends %}<li class="pin" data-pin="bell{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div>
 </div></footer>
 <div class="playing" hidden><p class="aside"><span class="keys">Arrows run and jump, Down pulls the lead, Enter swaps the two.</span><span class="thumb">Slide on the left to run, tap on the right to jump.</span></p>
   <div class="pads"><button type="button" data-hold="pull">Pull</button><button type="button" data-hold="down">Let out</button><button type="button" data-swap>Swap</button></div></div>

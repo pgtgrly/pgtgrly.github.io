@@ -58,7 +58,7 @@ B = f'{SRC}/_base'; SHARED = ('words', 'apps', 'changes', 'marks', 'faces', 'tel
 shared = lambda s: re.sub(rf'/assets/site/({"|".join(SHARED)})\.js', PARTS + r'/\1.js', s).replace('/assets/site/studio-mark.svg', PARTS + '/studio-mark.svg')
 piece = lambda f, s: put('_includes/remix/' + f, parts_of(inside(s)))
 for f in ('apps.html', 'content.html', 'front.html', 'about-data.html'): piece(f, read(f'{LIVE}/{f}'))
-for f in ('person.html', 'post-data.html', 'inner-nav.html', 'game.html', 'app.html', 'app-words.html', 'apps-start.html', 'apps-end.html', 'exits.html', 'name-first.html'): piece(f, shared(words(read(f'{B}/_includes/{f}'))).replace('site.data.look.', 'page.look.'))
+for f in ('person.html', 'post-data.html', 'inner-nav.html', 'inner-end.html', 'game.html', 'app.html', 'app-words.html', 'apps-start.html', 'apps-end.html', 'exits.html', 'name-first.html'): piece(f, shared(words(read(f'{B}/_includes/{f}'))).replace('site.data.look.', 'page.look.'))
 piece('telemetry.html', shared(read(f'{B}/_includes/telemetry.html')))
 head = words(read(f'{B}/_includes/site-head.html')); early = re.search(r'\{%- assign early = .*?\{%- endif %\}\n', head, flags=re.S); assert early
 head = head.replace(early.group(0), '').replace('site.data.look.', 'page.look.')
@@ -83,8 +83,8 @@ head = head.replace(css, '''{% if page.look %}<meta name="theme-color" content="
 assert head.count('/assets/site/type/') == 2; head = head.replace('/assets/site/type/', WORLDS + '/{{ page.look.name }}/type/').replace('/assets/site/sound/', PARTS + '/sound/').replace('/assets/site/tune.js', WORLDS + '/{{ page.look.name }}/tune.js'); assert '/assets/site/' not in head, head
 piece('site-head.html', FIND + head)
 for f, to in (('_layouts/post.html', '_layouts/remix-post.html'), ('blog/index.html', 'remix/blog/index.html'), ('404.html', 'remix/404.html')):
-    s = words(read(f'{B}/{f}')); assert '{% include inner-top.html %}' in s and '{% include inner-end.html %}' in s
-    s = s.replace('{% include inner-top.html %}', '<script>putLook(0)</script>').replace('{% include inner-end.html %}', '<script>putLook(1)</script>').replace('{% include post-data.html %}', '') # search engines are sent to the ordinary post
+    s = words(read(f'{B}/{f}')); assert '{% include inner-top.html %}' in s and '{% include scene-end.html %}' in s
+    s = s.replace('{% include inner-top.html %}', '<script>putLook(0)</script>').replace('{% include scene-end.html %}', '<script>putLook(1)</script>').replace('{% include post-data.html %}', '') # search engines are sent to the ordinary post
     s = s.replace('permalink: /404.html\n', 'permalink: /remix/404.html\n') if f == '404.html' else s.replace('---\n', '---\nsitemap: false\n', 1) if f == 'blog/index.html' else s
     if to == '_layouts/remix-post.html': assert '{{ content }}' in s; s = s.replace('{{ content }}', '{% capture at_me %} at {{ site.email }}{% endcapture %}{{ content | replace: at_me, "" | replace: site.email, "" }}') # Pranav's address stays on his own page of an old post
     put(to, parts_of(inside(s)))
@@ -141,7 +141,7 @@ for n in names:
     # the top and the end of its blog pages, which any post can ask for
     parts, kinds = [], (('blog', '/blog/', ''), ('post', '/a-post/', 'post'), ('lost', '/404.html', ''))
     for f in ('inner-top.html', 'inner-end.html'):
-        s = read(f'{D}/_includes/{f}') if f in inc else read(f'{B}/_includes/{f}') if os.path.exists(f'{B}/_includes/{f}') else ''
+        s = read(f'{D}/_includes/{f}') if f in inc else read(f'{B}/_includes/{f}') if f != 'inner-end.html' and os.path.exists(f'{B}/_includes/{f}') else ''
         s = liquid(s).replace("page.url", "include.url").replace("page.layout", "include.layout").replace("{% if page.date %}", "{% if include.layout == 'post' %}")
         s = re.sub(r'\{\{-?\s*(page\.(?:title|date|url|tags|excerpt|description)\b[^}]*?)\s*-?\}\}', lambda m: f'%%{asks.setdefault(m.group(1), len(asks))}%%', s) # what a design wants to know about the post it is on: the post fills it in
         left = [x for x in re.findall(r'(?:\{\{|\{%)[^}]*\bpage\.(\w+)', s) if x not in extra]; assert not left, (n, f, left)

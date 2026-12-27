@@ -39,7 +39,7 @@ layout: null
   </section>
 </main>
 <footer class="act last" data-at="dawn" {{ home }} data-az="334" data-alt="27" data-fov="84" data-paz="352" data-palt="32" data-pfov="94" data-trail="70">
-  <div class="copy"><h2>Until dawn</h2><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="/blog/">{{ site.data.things.say.blog }}</a> <a href="#top">Back to tonight</a></p><p class="small aside look">The stars are real, from the Hipparcos catalogue, and the Sun, the Moon and the planets are where they should be. The hills and the meteors are made up, and the Moon is drawn larger than life.</p></div>
+  <div class="copy"><h2>Until dawn</h2><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}  <a href="#top">Back to tonight</a></p><p class="small aside look">The stars are real, from the Hipparcos catalogue, and the Sun, the Moon and the planets are where they should be. The hills and the meteors are made up, and the Moon is drawn larger than life.</p></div>
 </footer>
 <aside class="now" aria-label="Now overhead"><p data-say></p><label class="hands"><span class="vh">Turn the hours, from noon to noon</span><input type="range" min="0" max="1439" step="5" value="540" data-hour></label><button type="button" data-sound aria-pressed="false">Sound on</button></aside>
 <script type="module" src="/assets/site/planisphere.js"></script>

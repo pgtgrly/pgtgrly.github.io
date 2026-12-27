@@ -38,7 +38,7 @@ layout: null
     <ul>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="more"><a href="/blog/">{{ t.say.posts }}</a></li></ul></div>
     {% if site.posts.size > 1 %}<div class="act"><button type="button" data-do="extra">Next edition</button></div>{% endif %}</div></section>
 </main>
-<footer class="row end" data-shot="end"><div class="hold"><div class="copy"><h2>Find me</h2><ul><li><a href="/blog/">{{ t.say.blog }}</a></li><li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>{% for l in ends %}<li{% if t.ways contains l %} class="way"{% endif %}><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div>
+<footer class="row end" data-shot="end"><div class="hold"><div class="copy"><h2>Find me</h2><ul>{% for l in ends %}<li{% if t.ways contains l %} class="way"{% endif %}><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div>
   <div class="act"><button type="button" data-do="drop">Let it close</button><p class="aside">{{ cast.robot }} is holding this open. It is heavier than it looks.</p></div></div></footer>
 <button type="button" class="sound" data-sound aria-pressed="false">Sound on</button>
 <script type="module" src="/assets/site/kit/start.js"></script>

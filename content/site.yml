@@ -19,7 +19,7 @@ search:
   knows: [OpenSearch, Search engines, Open source, Game development]
   photo: # a photo of you, such as /img/me.jpg. Search engines use it to tell people with the same name apart
 
-resume: /files/resume.pdf
+resume: &resume_file /files/resume.pdf
 links:
   - { name: GitHub, url: "https://github.com/pgtgrly" }
   - { name: LinkedIn, url: "https://in.linkedin.com/in/pranavgarg1997" }
@@ -49,8 +49,18 @@ studio:
 say:
   studio: Visit the studio
   posts: All posts
-  blog: Blog
-  resume: Résumé
+  blog: &blog_title Blog
+  resume: &resume_title Résumé
+  front: &front_title Front page
+
+# Also among the last links, never in the two exits at the top of a world.
+routes:
+  - name: *resume_title
+    url: *resume_file
+  - name: *blog_title
+    url: /remix/blog/
+  - name: *front_title
+    url: /
 
 # the longer version of the job, used by a few designs
 work: "I’m a software engineer at AWS, working on OpenSearch. I make games and apps as damagedCronJob Studios, and now and then I give a talk about the work."

@@ -107,7 +107,7 @@ In a world, work in this order: scroll and tap only (R2), words that hold still 
   - Fixed when: S1's test (d) passes in every world.
   - Depends on: nothing. S1 makes it easy to prove.
 
-- [ ] **S4. A way back to the front page.** Small.
+- [x] **S4. A way back to the front page.** Small. Verified the root link in the rendered HTML of all 112 worlds and 14 surrounding pages.
   - Wrong today: no page under `/remix/` links to pranavgarg.in. `_tools/assemble.py:43`, `inside()`, turns every `href="/"` into `/remix/`. Whoever comes in through a shared world never finds the front page or its blog.
   - Fix: a link named "Front page" to `/`, exempt from `inside()`, among the last links of every world (`ends`, set in `_base/_includes/site-head.html:32`), in `_base/_includes/inner-end.html`, and at the top of `_live/worlds.html`, `_live/plain.html` and `_live/about.html`. Not in the two links at the top of a world, which are crowded already.
   - Fixed when: in `worlds see`, the last stop of every world and the three pages from `_live/` have a link that opens `/`.
@@ -117,7 +117,7 @@ In a world, work in this order: scroll and tap only (R2), words that hold still 
   - Fix: (a) in `.exits`, padding of 0.15rem above and 1.5rem below in place of 0.75rem each, and `top: calc(var(--exits-top, 0.35rem) + 0.6rem)`. The words stay where they are and the tap areas move down, off the menu. Look again at worlds that set `--exits-chip`, because their label moves too. (b) in base.css, for `(pointer: coarse)`, a rule inside `:where()` that gives links in menus and lists 0.6em of padding above and below. `:where()` lets a world's own rule win. (c) `.apps-nav > .dot` near line 347: at least 2.75rem wide on touch.
   - Fixed when: S1's test (b) passes. Look at each world's first and last screen on a phone, because lists grow a little.
 
-- [ ] **S6. Blog and Résumé among the last links everywhere.** Small.
+- [x] **S6. Blog and Résumé among the last links everywhere.** Small. Verified each of the eight destinations exactly once in all 112 link groups, including the 11 with separate signs or labels.
   - Wrong today: 28 worlds end without a link to the blog: air, allsides, asleep, caustic, cave, cola, cumulus, cutthrough, doodles, erased, ferro, fireworks, ink, kaleido, latecolour, onelitre, overworld, platformer, pointers, popup, rivals, scope, slime, spores, tether, unseen, walkers, zoom.
   - Where: `_base/_includes/site-head.html:32` makes the list `ends` from the links and the ways out. Each world adds Résumé and Blog by hand, or forgets to.
   - Fix: put both into `ends`, then remove the ones typed by hand, or each will stand there twice. In pointers, glass and other worlds that place each link by hand, add the missing one.

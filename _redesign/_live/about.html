@@ -15,7 +15,7 @@ plain: page
 </head>
 <body class="plain about">
 <main>
-  <p class="out"><a href="/remix/">{{ t.name }}</a></p>
+  <p class="out"><a href="/">{{ t.name }} · {{ t.say.front }}</a></p>
   <h1>About {{ t.name }}</h1>
 {% for q in t.about %}  <h2>{{ q.ask }}</h2>
   <p>{{ q.say }}</p>
