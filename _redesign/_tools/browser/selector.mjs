@@ -108,6 +108,21 @@ try {
   const styles = await start(4);
   assert.ok(styles > 20);
   assert.equal(await p.evaluate(() => window.consistent()), true);
+  // A card sliding over the lower edge must never swallow a second tap.
+  assert.equal(
+    await p.evaluate(() => {
+      const arrow = document.querySelector('[data-step="1"]');
+      const card = document.querySelector('.app[data-on]');
+      const r = arrow.getBoundingClientRect();
+      const x = r.x + r.width / 2;
+      const y = r.y + r.height / 2;
+      card.style.transform = 'translateY(' + (y - card.getBoundingClientRect().y - 2) + 'px)';
+      const hit = arrow.contains(document.elementFromPoint(x, y));
+      card.style.removeProperty('transform');
+      return hit;
+    }),
+    true,
+  );
   await p.locator('[data-step="-1"]').first().tap();
   await p.waitForFunction(() => window.pick.at === 3 && window.consistent());
   await p.locator('[data-step="1"]').first().press('Enter');

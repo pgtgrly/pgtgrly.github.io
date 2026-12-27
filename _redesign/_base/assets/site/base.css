@@ -323,6 +323,11 @@ a {
 .apps-nav {
   display: none;
 }
+/* A moving app can cross the arrows. Keep both directions usable mid-turn. */
+:where(.one-by-one) > .apps-nav {
+  position: relative;
+  z-index: 1;
+}
 .one-by-one > .apps-nav {
   display: flex;
   align-items: center;
