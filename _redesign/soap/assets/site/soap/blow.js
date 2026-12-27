@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Blowing: what the pointer is aimed at, and the bubble that grows out of it.
+// Blowing: where the tap landed, and the bubble that grows out of it.
 import { V } from '../kit/geo.js';
 import { it } from './state.js';
 import { cam, foam, any, say } from './stage.js';
@@ -23,7 +23,7 @@ export const reach = (x, yy, far) => {
   const d = ray(x, yy);
   return d.multiplyScalar(far / d.dot(fwd)).add(cam.position);
 };
-export const mouse = { x: -1e4, y: -1e4, v: V(), d: V(0, 0, -1), on: 0, s: 0 };
+export const gustAt = { v: V(), d: V(0, 0, -1), on: 0 };
 it.blow = null;
 it.focus = 3000;
 export function onName(d) {

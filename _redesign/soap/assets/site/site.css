@@ -156,20 +156,19 @@ html:not(.lit) :is(.js-only, .lit-only) {
 .lit .front {
   user-select: none;
   -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 .lit .copy {
   user-select: text;
   -webkit-user-select: text;
 }
 .lit .stop {
-  height: 190vh;
+  height: 165svh;
 }
 .lit .first {
-  height: 150vh;
+  height: 125svh;
 }
 .lit .last {
-  height: 260vh;
+  height: 200svh;
 }
 .lit .mark,
 .lit .photo-front {
@@ -186,7 +185,7 @@ html:not(.lit) :is(.js-only, .lit-only) {
   text-shadow: 0 1px 2px #000a;
 }
 .lit .copy.here {
-  transition: opacity 0.3s;
+  transition: opacity 0.2s;
   opacity: 1;
   clip-path: none;
 }
@@ -230,9 +229,7 @@ html:not(.lit) :is(.js-only, .lit-only) {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.js:not(.lit) .front h1,
-.js:not(.lit) .front .hint,
-.js:not(.lit) .front main {
+.js:not(.lit) .front .hint {
   visibility: hidden;
 }
 .lit .last .copy {
@@ -244,25 +241,32 @@ html:not(.lit) :is(.js-only, .lit-only) {
   width: 100%;
   text-align: center;
 }
-/* a raft of bubbles: rows of two and three, each sitting in the hollows of the one above */
+/* Three bubbles, then two in their hollows, for as many rows as the links need.
+   The films touch. Their labels have separate, smaller tap areas. */
 .lit .raft {
-  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, calc(var(--d) * 0.46)));
+  grid-auto-rows: calc(var(--d) * 0.81);
+  justify-content: center;
   margin-top: 1.2rem;
-  height: calc(var(--d) * 2.62);
+  padding-block: calc(var(--d) * 0.095);
 }
 .lit .raft li {
-  position: absolute;
-  left: calc(var(--d) * (0.92 * var(--x) + 0.04));
-  top: calc(var(--d) * (0.81 * var(--y) + 0.5));
+  display: grid;
+  grid-column: span 2;
+  place-items: center;
+  min-width: 0;
+}
+.lit .raft li:nth-child(5n + 4) {
+  grid-column: 2 / span 2;
 }
 .lit .raft a {
   display: grid;
   place-items: center;
-  width: calc(var(--d) * var(--big, 1));
-  aspect-ratio: 1;
-  padding: 0 calc(var(--d) * 0.19);
+  width: calc(var(--d) * 0.81);
+  height: max(44px, calc(var(--d) * 0.6));
+  padding: 0;
   line-height: 1.15;
-  margin: calc(var(--d) * var(--big, 1) / -2) 0 0 calc(var(--d) * var(--big, 1) / -2);
   border-radius: 50%;
   font-size: clamp(1rem, calc(var(--d) * 0.12), 1.35rem);
   font-weight: 700;
@@ -270,63 +274,10 @@ html:not(.lit) :is(.js-only, .lit-only) {
   text-align: center;
   text-decoration: none;
   text-shadow: 0 0 0.4em #03080a;
-  background: radial-gradient(ellipse 46% 20% at 50% 50%, #03080ab0 58%, #03080a00);
+  background: radial-gradient(ellipse 64% 56%, #03080ab8 45%, #03080a00);
 }
 .lit .raft a:hover {
   text-decoration: underline;
-}
-.raft li:nth-child(1) {
-  --x: 1;
-  --y: 0;
-}
-.raft li:nth-child(2) {
-  --x: 2;
-  --y: 0;
-  --big: 0.94;
-}
-.raft li:nth-child(3) {
-  --x: 0.5;
-  --y: 1;
-}
-.raft li:nth-child(4) {
-  --x: 1.5;
-  --y: 1;
-  --big: 1.04;
-}
-.raft li:nth-child(5) {
-  --x: 2.5;
-  --y: 1;
-}
-.raft li:nth-child(6) {
-  --x: 1;
-  --y: 2;
-}
-.raft li:nth-child(7) {
-  --x: 2;
-  --y: 2;
-  --big: 0.94;
-}
-.raft li:nth-child(8) {
-  --x: 0.5;
-  --y: 3;
-}
-.raft li:nth-child(9) {
-  --x: 1.5;
-  --y: 3;
-  --big: 1.04;
-}
-.raft li:nth-child(10) {
-  --x: 2.5;
-  --y: 3;
-}
-.raft li:nth-child(11) {
-  --x: 1;
-  --y: 4;
-}
-.raft li:nth-child(12) {
-  --x: 2;
-  --y: 4;
-  --big: 0.94;
 }
 .lit .desk {
   position: fixed;
@@ -336,7 +287,7 @@ html:not(.lit) :is(.js-only, .lit-only) {
   gap: 0.3rem;
 }
 .desk button {
-  min-height: 2.6rem;
+  min-height: 44px;
   padding: 0 1rem;
   border: 0;
   background: none;
@@ -371,7 +322,7 @@ html:not(.lit) :is(.js-only, .lit-only) {
     gap: 1.4rem;
   }
   .front h2 {
-    font-size: clamp(1.9rem, 8.4vw, 3rem);
+    font: 700 clamp(1.9rem, 8.4vw, 3rem)/1.06 var(--body);
   }
   .front .big {
     margin-top: 0.6rem;
@@ -423,8 +374,9 @@ html:not(.lit) :is(.js-only, .lit-only) {
     gap: 0.6rem;
     margin-top: 0.9rem;
   }
-  .studio h2 {
-    font-size: min(2.1rem, 7.6vw);
+  .front .studio h2 {
+    font-size: min(2.1rem, 7.25vw);
+    overflow-wrap: anywhere;
   }
   .studio .big {
     margin-top: 0.35rem;
@@ -451,7 +403,7 @@ html:not(.lit) :is(.js-only, .lit-only) {
     min-height: 2.75rem;
   }
   .studio .go > span {
-    font-size: 0.98rem;
+    font-size: 1rem;
   }
   .lit .last .copy {
     --d: min(8.1rem, 17vh, 31.5vw);
@@ -459,9 +411,6 @@ html:not(.lit) :is(.js-only, .lit-only) {
     right: auto;
     width: calc(2.84 * var(--d));
     margin-left: calc(-1.42 * var(--d));
-  }
-  .lit .raft a {
-    background: radial-gradient(ellipse 52% 22% at 50% 50%, #03080ab0 62%, #03080a00);
   }
 }
 
@@ -760,3 +709,10 @@ html.js:not(.lit) .front .top {
   }
 }
 /* end */
+@media (max-width: 46rem) {
+  .front h2,
+  .inner h2 {
+    font-family: var(--body);
+    font-weight: 700;
+  }
+}
