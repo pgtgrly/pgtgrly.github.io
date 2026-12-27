@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The numbering machine under the badge. It has a wheel for every letter of the word, and a star where a letter is missing.
-// The dog works it: see dog.js. When another of the studio's apps is being shown, every wheel stands at its star.
+// The dog works it: see dog.js. Other apps print their seal over each star, using the medal's die.
 import { M4, TAU, clamp } from './gl.js';
 import { after, before, mixed, tiles } from '../words.js';
 import * as F from './wheels.js';
@@ -100,11 +100,12 @@ export class Machine {
   // another app: { true } sends the letters away, { false } brings them back
   leave(away, now) {
     this.away = away || !after;
+    if (this.away) for (const w of this.wheels) w.form.face.fill(code(STAR));
     for (const q of this.loose) q.off = q.form.off = true;
     this.state = this.away ? 'away' : 'first';
     this.order = home;
     this.wait = 0;
-    this.set(this.away ? [] : home.slice(0, before.length), now ? { now } : { spins: 2, slow: 2.6 });
+    this.set(this.away ? [] : home.slice(0, before.length), now ? { now } : { spins: 1, slow: 9 });
   }
   // the blast takes the letters off their wheels. They come down as another word
   scatter(b, still) {

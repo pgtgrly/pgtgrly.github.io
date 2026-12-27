@@ -70,9 +70,33 @@ export class Studio extends Side {
   show(app, now) {
     const own = app === game;
     const spells = own && !!after;
+    this.spells = spells;
+    this.star.off = !spells;
+    for (const form of this.bombs) form.off = !spells;
+    if (!spells) {
+      Object.assign(this.b, { t: -1, gone: 0, drop: 0, v: 0, spin: 0 });
+      this.flash = 0;
+      for (const p of this.puffs) {
+        p.form.off = true;
+        p.t = 9;
+      }
+    }
     this.machine.leave(!spells, now);
     this.coin.show(spells ? null : app, now);
-    this.guest?.show(own, now);
+    this.guest?.show(own, now || !own);
+    const advice = document.querySelector('[data-die]');
+    if (advice) {
+      this.dieNote ??= advice.textContent;
+      advice.hidden = !app;
+      advice.textContent = spells
+        ? this.dieNote
+        : 'Strike the medal and the fine lines around it weave a new pattern.';
+    }
+    const button = document.querySelector('[data-do="bomb"]');
+    if (button) {
+      button.hidden = !app;
+      button.textContent = spells ? 'Light the fuse' : 'Strike the medal';
+    }
   }
   // the lace finds another shape, from here outwards
   recut([x, y]) {
@@ -82,6 +106,13 @@ export class Studio extends Side {
 
   /* ---- the bomb ---- */
   light(still) {
+    if (!this.spells) {
+      if (!this.coin.want) return false;
+      this.coin.flip(still);
+      if (still) this.set = (this.set + 1) % this.plan.sets.length;
+      else this.recut(this.plan.mark);
+      return true;
+    }
     const { b } = this;
     if (still) {
       const over = this.slip[0];
@@ -194,7 +225,7 @@ export class Studio extends Side {
     return machine.near(x, y) && dog.jump();
   }
   step(t, dt, hand) {
-    this.burn(t, dt, hand);
+    if (this.spells) this.burn(t, dt, hand);
     this.machine.step(dt, hand.here);
     this.dog.step(t, dt, hand);
     this.botch.step(t, dt, hand);
