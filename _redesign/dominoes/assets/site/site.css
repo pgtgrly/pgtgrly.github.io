@@ -44,7 +44,7 @@
   height: 100vh;
   height: 100lvh;
   display: block;
-  touch-action: pan-y;
+  cursor: pointer;
 }
 html:not(.js) .world {
   display: none;
@@ -77,7 +77,8 @@ html:not(.js) .world {
   padding: 0.7rem 0.45rem;
   border: 0;
   border-radius: 0.2rem;
-  background: rgb(250 245 233 / 0.72);
+  min-height: 2.75rem;
+  background: rgb(250 245 233 / 0.95);
   color: var(--ink);
   font: 600 1rem/1.2 var(--body);
   text-decoration: none;
@@ -138,11 +139,8 @@ html:not(.lit) .live,
 
 /* ---- sheets of paper that stay while the stones go over behind them ---- */
 .js .front main .stop {
-  height: calc(100svh * var(--stay, 1.9));
-  margin-top: calc(100svh * var(--run, 1.2));
-}
-.js .front .s-talks {
-  --stay: 2.7;
+  min-height: calc(100svh * var(--stay, 1.4));
+  margin-top: calc(100svh * var(--run, 0.5));
 }
 .js .front .hold {
   position: sticky;
@@ -222,6 +220,9 @@ html:not(.lit) .live,
   padding: 0;
 }
 .front .list a {
+  display: inline-block;
+  min-height: 44px;
+  padding-block: 0.6em;
   font: 700 1em/1.25 var(--body);
 }
 .list :is(li > span, time) {
@@ -239,9 +240,13 @@ html:not(.lit) .live,
   margin-top: 0.9rem;
 }
 .go a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 700;
 }
 .front :is(.go, .own) button {
+  min-height: max(44px, 2.75rem);
   padding: 0.55rem 1rem 0.6rem;
   border: 0;
   border-radius: 0.3rem;
@@ -256,33 +261,6 @@ html:not(.lit) .live,
 .front :is(.go, .own) button:hover {
   background: #a81c14;
 }
-/* the titles are on the walls, so here are only the places to press */
-.js .posts.on-walls {
-  position: fixed;
-  inset: 0;
-  margin: 0;
-  display: block;
-  pointer-events: none;
-}
-.js .posts.on-walls a {
-  position: absolute;
-  pointer-events: auto;
-}
-.js .posts.on-walls :is(a > span, time) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.js .posts.on-walls .gone a {
-  pointer-events: none;
-}
-.js .posts.on-walls a:hover {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
 .js .sheet.small::before,
 .js .sheet.small::after {
   top: -0.55rem;
@@ -318,8 +296,8 @@ html:not(.lit) .live,
 
 /* ---- the end: on the back of the last stone ---- */
 .js .s-end {
-  height: 160svh;
-  margin-top: calc(100svh * 1.5);
+  min-height: 140svh;
+  margin-top: 50svh;
 }
 .js .front .hold.mid {
   align-items: center;
@@ -332,6 +310,7 @@ html:not(.lit) .live,
   margin: 0;
 }
 .ends a {
+  min-height: max(44px, 2.75rem);
   display: block;
   padding: 0.4rem 0;
   font-weight: 700;
@@ -344,14 +323,12 @@ html:not(.lit) .live,
 
 /* the same line as in scene.js: from here on the hall is laid out for a phone */
 @media (max-aspect-ratio: 85/100) {
-  .js .front .wide {
-    display: none;
-  }
   .front {
     font-size: 1.06rem;
     --exits-size: 0.92rem;
   }
   .top {
+    max-width: calc(100% - 1.25rem);
     top: 3.2rem;
     gap: 0.3rem;
   }

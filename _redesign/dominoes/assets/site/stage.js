@@ -69,6 +69,7 @@ function crowd(sets, feet) {
   return numbers(out, w, h, { size: 1, smooth: true });
 }
 
+import { prepared } from './linking.js';
 export class Stage {
   /* words: { name, talks, posts, apps }; fonts: { body, head }, each size and weight to a font; quality: { shadow, samples, beams, cube, fine }; say: a noise */
   constructor(canvas, { words, fonts, narrow, quality, say }) {
@@ -98,8 +99,6 @@ export class Stage {
     this.tour = new Tour(course, this.board, this.giants, narrow);
     this.shade = new Target(quality.shadow, quality.shadow, { color: false, depth: 'map' });
     this.near = crowd([course.set, course.fly, this.board.set], [...pen.feet, ...this.crew.feet]);
-    this.floor.paint();
-    this.hall.photograph(quality.cube);
     // the order in which they go, to know how many still stand
     this.order = Float32Array.from([
       ...course.set.when.filter((_, i) => i % 4 === 0),
@@ -107,6 +106,11 @@ export class Stage {
     ]).sort();
     this.count = this.order.length;
     this.flights = course.fly.when.filter((_, i) => i % 4 === 0).sort();
+  }
+  async prepare() {
+    await prepared(gl);
+    this.floor.paint();
+    this.hall.photograph(this.quality.cube);
   }
   /* how many of a sorted list the wave has reached */
   gone(wave, list = this.order) {

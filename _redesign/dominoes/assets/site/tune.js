@@ -183,10 +183,6 @@ export const plan = {
     tick: (band, when, o) => click(band, when, 0.34 * o.gain, some(band, 0.75, 0.95)),
     fall: (band, when, o) => rush(band, when, o, 1),
     rise: (band, when, o) => rush(band, when, o, 0.6),
-    lift(band, when, o) {
-      click(band, when, 0.2 * o.gain, 0.7);
-      band.whoosh(when, { len: 0.16, gain: 0.1 * o.gain, from: 900, to: 2400 });
-    },
     // a wall comes down like a curtain
     clatter(band, when, o) {
       for (let i = 0; i < 5; i++)
