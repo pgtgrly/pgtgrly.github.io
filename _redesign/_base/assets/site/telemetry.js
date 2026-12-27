@@ -28,7 +28,9 @@ const worldOf = (a) => {
   if (a.origin !== location.origin) return '';
   if (a.pathname === '/remix/plain/') return 'plain';
   if (a.pathname === '/remix/worlds/') return 'all';
-  return /^\/remix\/worlds\/([\w-]+)\/$/.exec(a.pathname)?.[1] || new URLSearchParams(a.search).get('look') || '';
+  return (
+    /^\/remix\/worlds\/([\w-]+)\/$/.exec(a.pathname)?.[1] || new URLSearchParams(a.search).get('look') || ''
+  );
 };
 addEventListener(
   'click',

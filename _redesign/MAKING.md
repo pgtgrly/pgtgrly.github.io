@@ -54,7 +54,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 1. `worlds new mill` (or `--flat`, or `--like library`). It runs at once, and `check` finds one fault: the icon isn't yours yet.
 2. `worlds see mill`, and leave it open. Save a file, reload the page.
 3. Make the first picture and the studio's stop before anything else. If those two don't make you want to see the rest, change the idea.
-4. Look at every stop yourself, on a computer and on a phone. A check can say that text is readable. It can't say that a picture is good.
+4. Look at every stop yourself, on a computer and on a phone. Set `WORLDS_SHOTS` to a folder outside the repo when running `worlds check` to save the pictures. A check can say that text is readable. It can't say that a picture is good.
 5. `worlds picture mill`, then describe that picture in `og_alt`. Draw PG your world's way in `icon.svg`, then `worlds icon mill`.
 6. `worlds notice mill`, `worlds check mill`, then `worlds time mill`.
 7. Commit the folder. `worlds put` puts it into the site.

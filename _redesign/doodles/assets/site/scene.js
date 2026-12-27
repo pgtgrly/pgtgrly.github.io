@@ -861,7 +861,7 @@ let soon2 = 0;
 /* ---- begin ---- */
 function start() {
   shape();
-restoreReading((i) => scrollTo({ top: spot(i), behavior: 'instant' }));
+  restoreReading((i) => scrollTo({ top: spot(i), behavior: 'instant' }));
   page = new Page(slim ? 96 : 112);
   hatch = hatching();
   patch = new Patch();

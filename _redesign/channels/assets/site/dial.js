@@ -91,8 +91,7 @@ export class Dial {
     const patient = w.pinned || performance.now() - this.turned < 1400;
     const hide =
       !w.calm &&
-      (!!w.show?.rolling ||
-        (patient && (w.switched < 0.45 || w.evening.moving || (w.on && w.power < 0.8))));
+      (!!w.show?.rolling || (patient && (w.switched < 0.45 || w.evening.moving || (w.on && w.power < 0.8))));
     page.classList.toggle('dim', hide);
     const j = w.calm ? 0 : w.bad,
       s = w.shake * w.shake * 4,

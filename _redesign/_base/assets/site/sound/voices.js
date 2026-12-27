@@ -516,7 +516,13 @@ export function drum(ctx, out, when, { hz = 294, kind = 'ring', gain = 0.4 } = {
   const tip = (cut, last, loud) =>
     noise(
       ctx,
-      filter(ctx, env(ctx, out, when, { attack: 0.0008, decay: last, gain: gain * loud }), 'bandpass', cut, 0.8),
+      filter(
+        ctx,
+        env(ctx, out, when, { attack: 0.0008, decay: last, gain: gain * loud }),
+        'bandpass',
+        cut,
+        0.8,
+      ),
       when,
       when + last + 0.02,
     );
@@ -574,7 +580,11 @@ export function clap(ctx, out, when, { gain = 0.3, hands = 6, loose = 0.026 } = 
     const side = ctx.createStereoPanner();
     side.pan.value = (i / Math.max(1, hands - 1) - 0.5) * 1.5;
     side.connect(out);
-    const e = env(ctx, side, at, { attack: 0.001, decay: last, gain: (gain * (0.6 + r() * 0.6)) / hands ** 0.55 });
+    const e = env(ctx, side, at, {
+      attack: 0.001,
+      decay: last,
+      gain: (gain * (0.6 + r() * 0.6)) / hands ** 0.55,
+    });
     noise(ctx, filter(ctx, e, 'bandpass', 850 + r() * 1500, 1.5), at, at + last + 0.02);
   }
 }

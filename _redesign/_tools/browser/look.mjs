@@ -5,6 +5,7 @@
 //
 // `worlds check` starts this. sites: the site with today's words, and with other words and lists (lib/variants.py).
 import process from 'node:process';
+import { join } from 'node:path';
 import { browser, calm, GONE, held, ready, screens, SIZES, stops, UP, visit } from './open.mjs';
 import { read } from './text.mjs';
 import { apps, buttons, keyboard, names, swipes, taps } from './hands.mjs';
@@ -20,11 +21,13 @@ process.on('SIGTERM', () => process.exit(143)); // stopped means stopped, not a 
 async function sure(page, u, look) {
   const first = await look();
   if (!first.length) return first;
-  await page.evaluate(async (u) => {
-    const y = scrollY;
-    await window.photograph?.(u, 40);
-    if (Math.abs(scrollY - y) > 2) scrollTo({ top: y, behavior: 'instant' });
-  }, u).catch(() => {});
+  await page
+    .evaluate(async (u) => {
+      const y = scrollY;
+      await window.photograph?.(u, 40);
+      if (Math.abs(scrollY - y) > 2) scrollTo({ top: y, behavior: 'instant' });
+    }, u)
+    .catch(() => {});
   await calm(page, 700);
   const plain = ([kind, what]) => kind + what.replace(/[\d.]+/g, '');
   const again = new Set((await look()).map(plain));
@@ -35,14 +38,20 @@ async function sure(page, u, look) {
 const rounds = {
   // Look between the stops on the ordinary, running page. ?u= freezes some worlds at one stop.
   async phone({ name, fault, b }) {
-    await visit(b, `${now}/remix/worlds/${name}/`, { size: 'phone', holdScripts: 4000 }, fault, async (page) => {
-      await opening(page, job.copy, fault);
-      await page.waitForLoadState('load', { timeout: 60000 });
-      await page.waitForFunction((s) => new RegExp(s).test(document.documentElement.className), UP.source, {
-        timeout: 60000,
-      });
-      await between(page, job.copy, fault);
-    });
+    await visit(
+      b,
+      `${now}/remix/worlds/${name}/`,
+      { size: 'phone', holdScripts: 4000 },
+      fault,
+      async (page) => {
+        await opening(page, job.copy, fault);
+        await page.waitForLoadState('load', { timeout: 60000 });
+        await page.waitForFunction((s) => new RegExp(s).test(document.documentElement.className), UP.source, {
+          timeout: 60000,
+        });
+        await between(page, job.copy, fault);
+      },
+    );
   },
   async touch({ name, fault, b }) {
     await visit(b, held(now, name), { size: 'phone' }, fault, async (page) => {
@@ -60,7 +69,11 @@ const rounds = {
         await tool.evaluate((e) => e.click());
         const blocked = await swipes(page, session);
         if (blocked.length) {
-          fault('swipe', 'cannot scroll after choosing “' + (await tool.getAttribute('aria-label')) + '”', 'phone');
+          fault(
+            'swipe',
+            'cannot scroll after choosing “' + (await tool.getAttribute('aria-label')) + '”',
+            'phone',
+          );
           break;
         }
       }
@@ -74,7 +87,14 @@ const rounds = {
       await stops(page, async (u) => {
         // on the small screens the words are longer than the window: what a button in the corner covers there can be scrolled clear of it
         const passing = / phone/.test(size);
-        for (const [kind, what] of await sure(page, u, () => read(page, { desk: only ? null : desk, only, passing })))
+        const save = process.env.WORLDS_SHOTS;
+        const path = !only && save ? join(save, name + '-' + size + '-' + u + '.png') : undefined;
+        if (size === 'phone' && job.quick) {
+          for (const what of await page.evaluate(taps)) fault('taps', what, 'phone, stop ' + (u + 1));
+        }
+        for (const [kind, what] of await sure(page, u, () =>
+          read(page, { desk: only ? null : desk, only, passing, path }),
+        ))
           fault(kind, what, `${size}, stop ${u + 1}`);
       });
     });
@@ -85,7 +105,9 @@ const rounds = {
       if (!(await ready(page))) fault('start', 'with long lists the world did not start within two minutes');
       await stops(page, async (u) => {
         // a phone's bar at the foot covers what is still on its way up
-        for (const [kind, what] of await sure(page, u, () => read(page, { only: LAYOUT, passing: size === 'phone' })))
+        for (const [kind, what] of await sure(page, u, () =>
+          read(page, { only: LAYOUT, passing: size === 'phone' }),
+        ))
           fault(kind, what, `long lists, ${size}, stop ${u + 1}`);
       });
     });
@@ -99,13 +121,18 @@ const rounds = {
           fault(kind, line, `${what}, screen ${i + 1}`);
       });
       // a world that runs without a graphics card all the same has its words at their stops
-      const up = await page.evaluate((s) => new RegExp(s).test(document.documentElement.className), UP.source);
+      const up = await page.evaluate(
+        (s) => new RegExp(s).test(document.documentElement.className),
+        UP.source,
+      );
       if (up) return;
       // .live: a part that can only be used with the script, so it is right to leave it out here
       const hidden = await page.evaluate(() => {
         const shows = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
         // a link to another part of this page may say "play it again", and there is nothing to play here
-        const all = [...document.querySelectorAll('main h1, main h2, main h3, main a[href]:not([href^="#"])')];
+        const all = [
+          ...document.querySelectorAll('main h1, main h2, main h3, main a[href]:not([href^="#"])'),
+        ];
         // on a phone the menu may leave out what stands further down as well
         const seen = new Set(all.filter(shows).map((e) => e.textContent.trim()));
         return all
@@ -164,7 +191,8 @@ const rounds = {
         await screens(
           page,
           async (i) => {
-            for (const [kind, line] of await read(page, { desk, passing: i > 0 || 'foot' })) quiet(kind, line);
+            for (const [kind, line] of await read(page, { desk, passing: i > 0 || 'foot' }))
+              quiet(kind, line);
           },
           2,
         );
@@ -272,7 +300,7 @@ const left = [...job.names];
 async function worker(first) {
   const with_ = { at: await start() };
   if (first && job.shared) await shared(with_.at.b, with_.at.desk);
-  for (let name; (name = left.shift()); ) {
+  for (let name; (name = left.shift());) {
     try {
       await world(name, with_);
     } catch (e) {

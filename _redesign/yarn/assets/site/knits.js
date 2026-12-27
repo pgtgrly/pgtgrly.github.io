@@ -109,7 +109,20 @@ export function* make() {
     return;
   }
   const HN = tall
-    ? { sx: 6.4, sy: 16.5, gap: 0.3, lead: 1.19, R: 0.84, w: 0.6, c: 0.47, cast: true, hairs: 4, joints: 1, seg: 6, sides: 5 }
+    ? {
+        sx: 6.4,
+        sy: 16.5,
+        gap: 0.3,
+        lead: 1.19,
+        R: 0.84,
+        w: 0.6,
+        c: 0.47,
+        cast: true,
+        hairs: 4,
+        joints: 1,
+        seg: 6,
+        sides: 5,
+      }
     : {
         sx: 7,
         sy: 7,

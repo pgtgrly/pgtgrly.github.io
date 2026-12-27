@@ -14,7 +14,12 @@ const back = (frames) => [...frames].reverse();
 // moves with a mask need one number that a browser knows how to animate
 let canMask = false;
 try {
-  CSS.registerProperty({ name: '--change-by', syntax: '<percentage>', inherits: false, initialValue: '100%' });
+  CSS.registerProperty({
+    name: '--change-by',
+    syntax: '<percentage>',
+    inherits: false,
+    initialValue: '100%',
+  });
   canMask = true;
 } catch {
   canMask = typeof CSS !== 'undefined' && 'registerProperty' in CSS;
@@ -272,7 +277,10 @@ export const moves = {
     () => clip('inset(0 0 100% 0)', 'inset(0 0 0 0)'),
     { ms: 520, after: 0.9 },
   ),
-  slats: masked('repeating-linear-gradient(90deg,#000 0 var(--change-by),transparent var(--change-by) 100%)', '1.6rem 100%'),
+  slats: masked(
+    'repeating-linear-gradient(90deg,#000 0 var(--change-by),transparent var(--change-by) 100%)',
+    '1.6rem 100%',
+  ),
   weave: masked(
     'linear-gradient(90deg,#000 var(--change-by),transparent var(--change-by)),linear-gradient(0deg,#000 var(--change-by),transparent var(--change-by))',
     '.7rem .7rem',

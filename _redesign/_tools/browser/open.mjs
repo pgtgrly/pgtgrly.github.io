@@ -2,8 +2,8 @@
 // Opens a browser and pages in it, and keeps what goes wrong while a page is open.
 import process from 'node:process';
 export const SIZES = {
-  desktop: { width: 1280, height: 800 },
-  laptop: { width: 1440, height: 900 },
+  desktop: { width: 1440, height: 900 },
+  laptop: { width: 1280, height: 800 },
   big: { width: 1920, height: 1080 },
   phone: { width: 390, height: 844, phone: true },
   'wide phone': { width: 430, height: 932, phone: true },
@@ -86,10 +86,13 @@ export async function visit(
   try {
     if (holdScripts) {
       const gate = new Promise((resolve) => setTimeout(resolve, holdScripts));
-      await page.route((u) => u.origin === home && /\.m?js$/.test(u.pathname), async (route) => {
-        await gate;
-        await route.continue();
-      });
+      await page.route(
+        (u) => u.origin === home && /\.m?js$/.test(u.pathname),
+        async (route) => {
+          await gate;
+          await route.continue();
+        },
+      );
     }
     await page.goto(url, { waitUntil: holdScripts ? 'commit' : 'load', timeout: 60000 });
     return await use(page);

@@ -119,7 +119,13 @@ export function sounds() {
       tone(960, 0.06, 0.28, 560, 'triangle', 0.18);
     }),
     talk: live((i) =>
-      tone([190, 260, 340][i % 3] * (1 + Math.random() * 0.3), 0.06, 0.11, [170, 230, 380][i % 3], 'triangle'),
+      tone(
+        [190, 260, 340][i % 3] * (1 + Math.random() * 0.3),
+        0.06,
+        0.11,
+        [170, 230, 380][i % 3],
+        'triangle',
+      ),
     ),
     purr: live((v) => {
       if (!purrG) {

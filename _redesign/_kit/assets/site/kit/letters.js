@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Letters as lines and as solids. No font file: every letter is a few strokes, and each world builds them out of its own stuff.
 import * as T from './three.min.js';
-import { geo } from './geo.js';
 
 import { GLYPH, write, nameLines, beads, distance } from './strokes.js';
 export { GLYPH, write, nameLines, beads, distance };
@@ -63,8 +62,6 @@ function outline(strokes, R, cell, square) {
       c = Math.max(c, x);
       d = Math.max(d, y);
     }
-  const y0 = b,
-    y1 = d;
   a -= R + cell * 2;
   b -= R + cell * 2;
   c += R + cell * 2;

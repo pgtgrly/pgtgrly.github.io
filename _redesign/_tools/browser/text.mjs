@@ -104,8 +104,12 @@ export function lines(passing) {
   };
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const ids = new Map();
-  for (let t; (t = texts.nextNode()); ) {
+  for (let t; (t = texts.nextNode());) {
     const e = t.parentElement;
+    if (document.documentElement.hasAttribute('data-starting') && !e.closest('#first-view, .exits')) {
+      const r = e.getBoundingClientRect();
+      if (r.bottom <= document.getElementById('first-view').getBoundingClientRect().bottom) continue;
+    }
     // a hidden `pre` is a drawing made of letters, not words. `data-far`: a sign seen from far, whose words are for the next
     // stop, or a whole stop (`.stop[data-far]`) that the visitor has yet to come close to
     if (
@@ -126,12 +130,20 @@ export function lines(passing) {
     range.selectNodeContents(t);
     const lean = turned(e) ? leans(t) : [];
     // a large first letter with a colour and a ground of its own
-    const initial = getComputedStyle(e, '::first-letter').color !== s.color && e.textContent.trim().startsWith(t.data.trim());
+    const initial =
+      getComputedStyle(e, '::first-letter').color !== s.color &&
+      e.textContent.trim().startsWith(t.data.trim());
     // `data-beside`: the next thing in a row, which may run off the screen
     const beside = !!e.closest('[data-beside]');
     for (const [i, q] of [...range.getClientRects()].entries()) {
       const [left, right] = [Math.max(q.left, strip[0]), Math.min(q.right, strip[1])];
-      if (right - left < 3 || q.bottom < box[1] + 2 || q.top > box[3] - 2 || left >= box[2] || right <= box[0])
+      if (
+        right - left < 3 ||
+        q.bottom < box[1] + 2 ||
+        q.top > box[3] - 2 ||
+        left >= box[2] ||
+        right <= box[0]
+      )
         continue;
       if (under(e, (left + right) / 2, [q.top + 1, (q.top + q.bottom) / 2, q.bottom - 1])) continue;
       out.push({
@@ -141,7 +153,10 @@ export function lines(passing) {
         href: e.closest('a')?.getAttribute('href'),
         says: t.data.trim().replace(/\s+/g, ' ').slice(0, 40),
         at: [left, Math.max(q.top, box[1]), right, Math.min(q.bottom, box[3])], // what shows of it in a list that scrolls
-        lean: lean.find(([x, y]) => x > q.left - 1 && x < q.right + 1 && y > q.top - 1 && y < q.bottom + 1 && x - q.left < q.height),
+        lean: lean.find(
+          ([x, y]) =>
+            x > q.left - 1 && x < q.right + 1 && y > q.top - 1 && y < q.bottom + 1 && x - q.left < q.height,
+        ),
         box,
         px,
         colour,
@@ -293,11 +308,13 @@ const HIDE =
   '*, *::before, *::after { -webkit-text-fill-color: transparent !important; transition: none !important; }';
 
 // The lines that are too faint. `desk` is an empty page to work the pictures out in.
-async function faint(page, desk, all) {
+async function faint(page, desk, all, path) {
   const list = all.filter((t) => t.shows > 0.9 && t.colour[3] > 100 && !t.painted && !t.sliver);
+  if (!list.length && !path) return [];
+  const picture = async (path) =>
+    (await page.screenshot({ path, scale: 'css', timeout: 60000 })).toString('base64');
+  const shown = await picture(path);
   if (!list.length) return [];
-  const picture = async () => (await page.screenshot({ scale: 'css', timeout: 60000 })).toString('base64');
-  const shown = await picture();
   // not page.addStyleTag: on a page without scripts it waits for ever
   const style = await page.evaluateHandle(
     (css) => document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css })),
@@ -323,7 +340,7 @@ async function faint(page, desk, all) {
 }
 
 // Everything that is wrong with the text on the screen right now.
-export async function read(page, { desk, only = null, passing = false } = {}) {
+export async function read(page, { desk, only = null, passing = false, path } = {}) {
   const all = await page.evaluate(lines, passing),
     overlap = await page.evaluate(buried, passing),
     out = { 'cut off': all.flatMap(cutOff), overlap, 'text size': [], contrast: [], sideways: [] };
@@ -334,10 +351,10 @@ export async function read(page, { desk, only = null, passing = false } = {}) {
   for (const t of all)
     if (t.shows > 0.9 && t.px < SMALLEST - 0.1)
       out['text size'].push(`“${t.says}” is ${t.px.toFixed(1)} px, should be ${SMALLEST}`);
-  if (desk) out.contrast = await faint(page, desk, all);
+  if (desk) out.contrast = await faint(page, desk, all, path);
   // a phone shows a page that is too wide smaller, so there its window says how wide it is
-  const wide = await page.evaluate(() =>
-    Math.max(document.documentElement.scrollWidth, innerWidth) - Math.min(innerWidth, screen.width),
+  const wide = await page.evaluate(
+    () => Math.max(document.documentElement.scrollWidth, innerWidth) - Math.min(innerWidth, screen.width),
   );
   if (wide > 1) out.sideways.push(`the page is ${wide} px wider than the screen`);
   return Object.entries(out)

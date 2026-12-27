@@ -47,7 +47,8 @@ for (const name of readdirSync(join(site, folder), { recursive: true })) {
     made = new Map(); // what a fault has touched can't be linked again
   }
   for (const [, , wanted] of text.matchAll(/import\(\s*(['"])([^'"\n]+)\1\s*\)/g)) {
-    if (!existsSync(place(wanted, file))) faults.add(`${short(file)}: asks for ${wanted} later, which isn't there`);
+    if (!existsSync(place(wanted, file)))
+      faults.add(`${short(file)}: asks for ${wanted} later, which isn't there`);
   }
 }
 if (!faults.size && process.argv.includes('--preload')) preload(site, folder, edges);

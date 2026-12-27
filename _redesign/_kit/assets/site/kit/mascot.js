@@ -478,7 +478,8 @@ export function frozen(puppet, dress = (g) => g) {
   const back = puppet.group.matrixWorld.clone().invert();
   const walk = (o) => {
     if (!o.visible) return;
-    if (o.isMesh) parts.push(dress(o.geometry.clone(), o.name).applyMatrix4(back.clone().multiply(o.matrixWorld)));
+    if (o.isMesh)
+      parts.push(dress(o.geometry.clone(), o.name).applyMatrix4(back.clone().multiply(o.matrixWorld)));
     o.children.forEach(walk);
   };
   walk(puppet.group);

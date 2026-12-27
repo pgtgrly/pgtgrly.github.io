@@ -10,6 +10,8 @@
 
     --at-once 3    how many worlds to open at the same time
 
+Set WORLDS_SHOTS to a folder to keep the phone and desktop pictures from the contrast checks.
+
 It looks at the real site, built in a temporary folder, with today's words and with other words and long lists. It checks:
 links, files, words typed into the code, Pranav's words and the scene's, the picture for shared links, the icons, search data, telemetry,
 the line that says whose it all is, email addresses, dashes and forgotten test output; then, in a browser, text that is cut off, covered, small or faint at ten sizes,
@@ -113,7 +115,7 @@ def by_looking(names, faults, quick, at_once, now, many):
             tell(name, faults[name], line["seconds"])
             for kind, where, what in warnings.get(name, ()):
                 print(f"    warning, {kind}: {what}  [{where}]")
-            if name != SITE:
+            if name != SITE and not os.environ.get("ROUNDS"):
                 keep(name, faults[name], quick)
         elif line.get("warning"):
             warnings[name].append((line["kind"], line["where"], line["what"]))

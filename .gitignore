@@ -10,3 +10,7 @@ Gemfile.lock
 .impeccable/hook.cache.json
 .impeccable/questions/
 .impeccable/mocks/
+
+# The two sets of development tools for Remix
+_redesign/node_modules/
+_redesign/_tools/node_modules/

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Ground, grass, trees, water, clouds and weather: things more than one world needs.
 import * as T from './three.min.js';
-import { clamp, mix, smooth, noise, fbm, rng, TAU } from './shape.js';
+import { mix, rng, TAU } from './shape.js';
 import { GLSL } from './look.js';
 import { V, geo, pipe, join, Many, sheet } from './geo.js';
 
