@@ -271,6 +271,7 @@ export async function begin(flat) {
     lost = true;
     flat();
   });
+  let painted = false;
   let last = performance.now(),
     time = 0;
   const loop = (t) => {
@@ -282,6 +283,10 @@ export async function begin(flat) {
     last = t;
     if (!world.calm.matches) time += dt;
     world.tick(dt, time);
+    if (!painted) {
+      painted = true;
+      document.documentElement.classList.add('ready');
+    }
   };
   requestAnimationFrame(loop);
 }
@@ -302,6 +307,7 @@ async function still(world, u) {
   }
   window.photograph = (n) => sit(world, n);
   sit(world, u);
+  document.documentElement.classList.add('ready');
   document.title += ' ready';
 }
 function sit(world, u) {

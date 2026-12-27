@@ -7,3 +7,4 @@ og_alt: "A pop-up book open on a dark desk under a lamp. White cut-paper letters
 pair: 58
 apps: fold # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [sorts-mill-goudy-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

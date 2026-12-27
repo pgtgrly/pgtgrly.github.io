@@ -7,3 +7,4 @@ og_alt: "The name Pranav Garg built as a sign as tall as a child's table lamp ou
 pair: 12
 apps: drop # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [fredoka.woff2, stud.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

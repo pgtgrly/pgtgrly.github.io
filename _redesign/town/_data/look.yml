@@ -8,3 +8,4 @@ og_alt: "A tiny Bangalore neighbourhood seen from above through a tilted lens. T
 pair: 73 # which of a game's word pairs its letters spell: see _base/_data/things.yml
 apps: page # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [ring-road-400.woff2, ring-road-lanes.woff2, ring-road-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

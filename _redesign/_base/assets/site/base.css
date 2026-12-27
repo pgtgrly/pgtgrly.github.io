@@ -419,48 +419,122 @@ a {
   --aside-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z'/%3E%3Ccircle cx='12' cy='12' r='2.9'/%3E%3C/svg%3E");
 }
 
-/* ---- the name while the scene loads (name-first.html) ----
-   Behind the scene, and nothing you can point at. It waits a moment, so a quick machine never shows it. */
-.name-first.name-first {
+/* ---- The first paint. Use the title face and the colour of this world's browser tab. ---- */
+#first-view[hidden] {
   display: none;
 }
-html.js .name-first.name-first {
+#first-view {
   position: absolute;
-  z-index: var(--first-z, 0);
   inset: 0 0 auto;
-  height: 100svh;
-  max-width: none;
-  margin: 0;
-  padding: 0 0 var(--first-lift, 9svh);
-  display: grid;
-  place-content: center;
+  z-index: 90;
+  visibility: visible;
+  color: var(--type);
   text-align: center;
-  font: 400 var(--first-size, min(22vw, 25svh)) / 0.98 var(--first-face, var(--head, var(--body, inherit)));
-  color: var(--first-ink, currentColor);
   pointer-events: none;
-  animation: name-first 0.6s 0.25s both;
-  transition:
-    opacity 0.6s,
-    visibility 0s 0.6s;
+  font: 400 1.1rem/1.45 var(--body);
+  letter-spacing: normal;
+  text-transform: none;
 }
-.name-first b {
-  font-weight: inherit;
+[data-starting] #first-view {
+  display: grid;
+  min-height: 100svh;
+  place-content: center;
+  background: var(--paper);
+  padding: 5rem min(1.2rem, 5vw) 3rem;
+  pointer-events: auto;
 }
-.name-first b::before {
-  content: attr(data-first);
+html[data-starting] .exits.exits.exits {
+  z-index: 91;
+  top: max(0.45rem, env(safe-area-inset-top));
+  --exits-ink: var(--opening-ink);
+  --exits-chip: transparent;
+  --exits-halo: none;
+  --exits-face: var(--body);
 }
-html:is(.lit, .live, .ready, .inked, .painted, .filmed, .deep) .name-first.name-first {
-  animation: none;
-  opacity: 0;
-  visibility: hidden;
+html[data-starting] .exits.exits.exits button {
+  display: none;
 }
-@keyframes name-first {
+#first-view .name-first {
+  margin: 0 auto;
+  padding: 0;
+  max-width: 55rem;
+  position: static;
+  mix-blend-mode: normal;
+}
+#first-view .first-mark {
+  margin: 0 auto 3svh;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--monogram) center / contain no-repeat;
+}
+#first-view strong {
+  display: block;
+  margin: 0 auto 3svh;
+  font: var(--head-w, 600) min(14vw, 16svh, 7.25rem) / 1.05 var(--first-face, var(--head));
+  text-wrap: balance;
+  color: inherit;
+}
+#first-view .name-first > span {
+  display: block;
+  max-width: 37ch;
+  margin: auto;
+  font: 400 clamp(1rem, 2.5svh, 1.35rem) / 1.5 var(--body);
+  text-wrap: balance;
+}
+#first-view .first-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 2svh;
+  gap: 0 1.3rem;
+}
+#first-view .first-links a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0;
+  color: inherit;
+  min-height: 44px;
+  font: 500 1rem/1.2 var(--body);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+#first-view .first-note {
+  position: absolute;
+  width: max-content;
+  max-width: 90%;
+  top: calc(100svh - 4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--paper);
+  padding: 0.4em 0.9em;
+  border-radius: 0.2em;
+  font: 400 0.925rem/1.4 var(--body);
+  animation: scene-waits 0s 1.5s both;
+}
+#first-view .name-first + .first-note {
+  position: relative;
+  inset: auto;
+  transform: none;
+  margin: 1.5svh auto 0;
+}
+@keyframes scene-waits {
   from {
-    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+@media (max-height: 480px) {
+  #first-view .first-mark {
+    display: none;
+  }
+  [data-starting] #first-view {
+    padding-block: 3.25rem 0.5rem;
   }
 }
 @media print {
-  html.js .name-first.name-first {
+  #first-view {
     display: none;
   }
 }

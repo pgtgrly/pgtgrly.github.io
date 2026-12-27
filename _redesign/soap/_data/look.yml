@@ -8,3 +8,4 @@ og_alt: "An old tiled wash house early in the morning. Letters bent from wire ha
 pair: 67 # which of the game’s word pairs it shows
 apps: iris # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [eyelet-400.woff2, eyelet-title.woff2, eyelet-700.woff2] # its own typeface, drawn by _src/face: these files load first, assets/site/type/type.css has the rest
+name_first: true

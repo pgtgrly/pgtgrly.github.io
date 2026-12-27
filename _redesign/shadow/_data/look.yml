@@ -7,3 +7,4 @@ og_alt: "The name Pranav Garg on a large board of black leather punched with tho
 pair: 64 # PUP, and PUPPET after the bang
 apps: iris # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [vesper-libre-400.woff2, vesper-libre-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

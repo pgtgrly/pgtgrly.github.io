@@ -7,3 +7,4 @@ og_alt: "A city street at night seen from inside through a wet, fogged window. T
 pair: 61 # RAIN, and RAINBOW after the bang
 apps: melt # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [klee-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

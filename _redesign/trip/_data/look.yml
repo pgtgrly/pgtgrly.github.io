@@ -7,3 +7,4 @@ og_alt: "A sunlit living room with an armchair, an old television and a plant. T
 pair: 91 # which of the game’s word pairs it shows: CAR, CARPET
 apps: melt # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [outfit.woff2, caprasimo-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

@@ -7,3 +7,4 @@ og_alt: "One square sheet of orange paper lying on a pink page, one corner curli
 pair: 50 # BIRD, BIRDSONG
 apps: fold # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [zen-kaku-gothic-new-400.woff2, zen-kaku-gothic-new-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

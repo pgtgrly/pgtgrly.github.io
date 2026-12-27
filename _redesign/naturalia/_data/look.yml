@@ -11,3 +11,4 @@ pair: 93 # which of the game’s word pairs it shows
 apps: unroll # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 
 type: [taille-douce-700.woff2, taille-douce-400.woff2, taille-douce-400-italic.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

@@ -7,3 +7,4 @@ og_alt: "A great stained-glass window seen from inside a dark stone hall. The na
 pair: 32 # which of the game’s word pairs it shows
 apps: swing # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [federo-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

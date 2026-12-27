@@ -7,3 +7,4 @@ og_alt: "Pranav Garg in giant letters of ice behind a black hole, lit from below
 pair: 65 # which of the game’s word pairs it shows
 apps: spin # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [space-grotesk.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

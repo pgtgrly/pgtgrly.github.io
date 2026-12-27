@@ -7,3 +7,4 @@ og_alt: "A round zoetrope in orange, blue and yellow on a blue table, with the n
 pair: 56 # JUMP, JUMPER
 apps: slide # without the scene. With it, the words go round the table’s edge: change.js and edge.js
 type: [epilogue.woff2, krona-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

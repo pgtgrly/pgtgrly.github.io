@@ -504,6 +504,7 @@ export async function start(plan) {
       adapt(raw); // before the picture: a new size empties the canvas, and it would stay empty until the next one
       tick(Math.min(0.05, raw));
       canvas.style.opacity = ''; // there is a picture on it now
+      if (root.classList.contains('developing')) root.classList.replace('developing', 'drawn');
     }
     requestAnimationFrame(frame);
   }
@@ -595,7 +596,10 @@ export async function start(plan) {
   const make = () => {
     const r = slice(!ready ? 24 : waiting(u) ? 40 : 7);
     if (r === 'open') {
-      if (!still) canvas.style.opacity = '0'; // an empty canvas is black, and the first picture can take a second
+      if (!still) {
+        root.classList.add('developing');
+        canvas.style.opacity = '0'; // an empty canvas is black until the first picture
+      }
       show();
       if (still) draw();
       else {

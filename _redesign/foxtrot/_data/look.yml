@@ -2,7 +2,6 @@
 title: "Rubber-hose cartoon"
 says: "A cartoon short of about 1933: ink drawings dancing in front of a real miniature town that turns as you scroll."
 kit: true
-early: js # the class that makes room for the pictures; not there without WebGL
 early_inner: js
 gl: true
 theme_color: "#1a1310"

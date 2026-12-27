@@ -1,6 +1,48 @@
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 {%- comment -%}
-The name, in the world's own typeface, for as long as its scene takes to load. It stands behind the scene, and goes as the scene comes.
-A world that would be empty until then asks for it with `name_first: true` in look.yml. Ink, place and size: --first-ink, --first-size, --first-lift, --first-z (base.css).
+  Words first. This is part of the first screen, never a modal or a fixed splash. It can scroll
+  away while the scene is being made. It stays hidden without scripts and leaves no gap behind it.
 {%- endcomment -%}
-{% assign w = site.data.things.name | split: " " %}<p class="name-first" aria-hidden="true">{% for one in w %}<b data-first="{{ one }}"></b>{% endfor %}</p>
+{%- assign first = site.data.things -%}
+<div id="first-view" hidden style="--monogram:url(/remix/worlds/{{ site.data.look.name }}/icon.svg);--paper:{{ site.data.look.theme_color }};--type:{{ site.data.look.first_ink | default: 'var(--ink)' }}">
+  {%- if site.data.look.name_first %}
+  <div class="name-first">
+    <div class="first-mark" aria-hidden="true"></div>
+    <strong>{{ first.name | escape }}</strong>
+    <span>{{ first.bio | escape }}</span>
+    <div class="first-links" role="navigation" aria-label="Site">
+      <a href="/blog/">{{ first.say.blog }}</a>
+      <a href="{{ first.resume }}">{{ first.say.resume }}</a>
+      <a href="{{ first.studio.url }}">Studio</a>
+    </div>
+  </div>
+  {% endif -%}
+  <span class="first-note" role="status">Setting the scene</span>
+</div>
+<script>
+(function (root, view) {
+  if (!('noModule' in HTMLScriptElement.prototype) || !window.WebGL2RenderingContext) return;
+  var watching = new MutationObserver(check), timer;
+  function done() {
+    watching.disconnect();
+    clearTimeout(timer);
+    view.hidden = true;
+    root.removeAttribute('data-starting');
+    document.removeEventListener('focusin', focus);
+  }
+  function focus(e) { if (!view.contains(e.target) && !e.target.closest('.exits, .skip')) done(); }
+  function check() {
+    if (root.matches('.flat, .drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving')) done();
+  }
+  view.hidden = false;
+  if (view.firstElementChild.classList.contains('name-first')) root.setAttribute('data-starting', '');
+  watching.observe(root, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('focusin', focus);
+  addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') done(); }, true);
+  addEventListener('load', function () {
+    if (!root.matches('.js, .deep, .developing')) done();
+  }, { once: true });
+  timer = setTimeout(done, 12000);
+  check();
+})(document.documentElement, document.getElementById('first-view'));
+</script>

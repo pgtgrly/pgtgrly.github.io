@@ -54,7 +54,7 @@ os.symlink('_posts', f'{OUT}/content/_remix_posts') # every post a second time, 
 assert 'remix_posts:' in read(f'{OUT}/_config.yml'), '_config.yml has to name the collections talks, apps and remix_posts'
 
 # --- what every page shares
-B = f'{SRC}/_base'; SHARED = ('words', 'apps', 'changes', 'marks', 'faces', 'telemetry') # small modules that every design reads from the same place
+B = f'{SRC}/_base'; SHARED = ('words', 'apps', 'changes', 'marks', 'faces', 'telemetry', 'reader') # small modules that every design reads from the same place
 shared = lambda s: re.sub(rf'/assets/site/({"|".join(SHARED)})\.js', PARTS + r'/\1.js', s).replace('/assets/site/studio-mark.svg', PARTS + '/studio-mark.svg')
 piece = lambda f, s: put('_includes/remix/' + f, parts_of(inside(s)))
 for f in ('apps.html', 'content.html', 'front.html', 'about-data.html'): piece(f, read(f'{LIVE}/{f}'))
@@ -103,6 +103,13 @@ shutil.copytree(f'{B}/assets/site/sound', f'{AT}/sound')
 if os.path.isdir(f'{B}/assets/site/fonts'): shutil.copytree(f'{B}/assets/site/fonts', f'{AT}/fonts')
 KIT = f'{SRC}/_kit/assets/site/kit'; shutil.copytree(KIT, f'{AT}/kit', ignore=shutil.ignore_patterns('start.js')); START = read(f'{KIT}/start.js'); assert "import('../scene.js')" in START
 
+def ink(colour):
+    """Black or white, whichever has the higher contrast against the world's opening colour."""
+    if not re.fullmatch(r'#[0-9a-fA-F]{6}', colour): return 'var(--ink)'
+    def linear(c): return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (linear(int(colour[i:i+2], 16) / 255) for i in (1, 3, 5))
+    return '#000' if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 else '#fff'
+
 def small(a, b): # the picture of a design on the page with all of them
     try: from PIL import Image
     except ImportError: return shutil.copy(a, b) # without Pillow the page is heavier, and still right
@@ -127,7 +134,7 @@ for n in names:
         s = s.replace('site.data.look.', 'page.look.')
         for e in extra: s = s.replace('site.data.' + e, 'page.' + e)
         return s
-    front = {'layout': None, 'sitemap': False, 'look': {'name': n, **look}}
+    front = {'layout': None, 'sitemap': False, 'look': {'name': n, 'first_ink': ink(look['theme_color']), **look}}
     s = read(f'{D}/index.html'); m = re.match(r'---\n(.*?)---\n', s, flags=re.S); more = ''.join(l + '\n' for l in m.group(1).splitlines() if not re.match(r'(layout|description|title):', l)); data = ''
     for e in extra: data += f'{e}:\n' + ''.join('  ' + l + '\n' for l in notice.without(read(f'{D}/_data/{e}.yml')).splitlines())
     put(f'remix/worlds/{n}/index.html', '---\n' + ''.join(f'{k}: {json.dumps(v, ensure_ascii=False)}\n' for k, v in front.items()) + more + data + '---\n' + FIND + liquid(s[m.end():]))

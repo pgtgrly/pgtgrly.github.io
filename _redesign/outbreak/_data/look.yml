@@ -7,3 +7,4 @@ og_alt: "An old beige computer on a dark desk beside a lit lamp. On its curved s
 pair: 86 # which of the game’s word pairs it shows
 type: [sickbay-400.woff2, sickbay-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 apps: type # how the words of one app give way to the next; the picture changes in studio.js
+name_first: true

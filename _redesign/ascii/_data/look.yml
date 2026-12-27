@@ -8,3 +8,4 @@ pair: 77 # which pair of words the game spells on the hill: the first of these, 
 apps: scramble # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [ibm-plex-mono-400.woff2, ibm-plex-mono-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

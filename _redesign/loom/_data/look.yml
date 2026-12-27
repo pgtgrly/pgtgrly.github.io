@@ -10,3 +10,4 @@ og_alt: "The name Pranav Garg woven in gold thread into red Kanchipuram silk, st
 pair: 47 # which of the game’s word pairs it shows
 apps: weave # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [hind-400.woff2, hind-700.woff2, rozha-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true
