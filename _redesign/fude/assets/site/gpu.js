@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small helper for drawing with the graphics card: programs, textures and the pictures it draws into.
+import { linked } from './linking.js';
+
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 `;
@@ -36,22 +38,24 @@ export function gpu(canvas, keep) {
       const s = gl.createShader(type);
       gl.shaderSource(s, source);
       gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(name + ': ' + gl.getShaderInfoLog(s));
       gl.attachShader(p, s);
+      gl.deleteShader(s);
     }
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(name + ': ' + gl.getProgramInfoLog(p));
-    p.at = {};
-    p.unit = {};
-    p.set = {};
-    let units = 0;
-    for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
-      const u = gl.getActiveUniform(p, i);
-      const key = u.name.replace('[0]', '');
-      p.at[key] = gl.getUniformLocation(p, u.name);
-      if (u.type === gl.SAMPLER_2D) p.unit[key] = units++;
-      p.set[key] = SETTERS[u.type];
-    }
+    linked(gl, p, () => {
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(name + ': ' + gl.getProgramInfoLog(p));
+      p.at = {};
+      p.unit = {};
+      p.set = {};
+      let units = 0;
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+        const u = gl.getActiveUniform(p, i);
+        const key = u.name.replace('[0]', '');
+        p.at[key] = gl.getUniformLocation(p, u.name);
+        if (u.type === gl.SAMPLER_2D) p.unit[key] = units++;
+        p.set[key] = SETTERS[u.type];
+      }
+    });
     return p;
   }
 
