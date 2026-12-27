@@ -6,15 +6,15 @@ import { M } from '../look/stuff.js';
 import { draw } from '../marks.js';
 import { pen, pixels, sheet } from '../world/letters.js';
 
-const SAGS = 0.4; // seconds for the old picture to let go
-const POURS = 1.15; // and for the new one to be poured
-// the sands of a picture, a few to choose from: base colour of the grains, and of the thin bands between them
-const SANDS = [
-  [138, 232],
-  [92, 236],
-  [160, 232],
-  [112, 226],
-];
+const SAGS = 0.07; // enough time for the old picture to break up
+const POURS = 0.36;
+// Base colour and seams in the glass. The third number chooses the
+// pattern of grains pressed into the dark backing of each medallion.
+const SANDS = {
+  attract: [40, 225, 2],
+  orbit: [86, 223, 3],
+  pour: [150, 222, 4],
+};
 
 export class Picture {
   #t = -1; // seconds into the change, or -1
@@ -24,31 +24,44 @@ export class Picture {
   load(made, page) {
     Object.assign(this, { made, page });
     this.#t = -1;
+    this.sands = null;
+    this.cells = this.mask = null;
+    this.phase = 0;
   }
   get changing() {
     return this.#t >= 0;
   }
-  /* app: the one to show. n: its place in the list, 0 for the featured one. at once: without the pouring */
-  show(app, n, atOnce) {
-    if (!this.made) return;
+  show(app, symbol, atOnce) {
+    if (!this.made) return 0;
     const { rect, whole } = this.made;
-    this.sands = n ? SANDS[(n - 1) % SANDS.length] : null;
-    this.cells = n ? this.#mark(app) : whole;
-    this.grains.belongs(rect, this.cells);
-    this.grains.picture.line = atOnce ? -1 : 1e6;
-    this.#t = atOnce ? SAGS + POURS : 0;
+    this.app = app;
+    this.sands = symbol ? (SANDS[app.motion] ?? SANDS.pour) : null;
+    this.cells = symbol ? this.#mark(app) : whole;
+    this.grains.belongs(rect, this.cells, atOnce);
+    this.grains.picture.line = 1e6;
+    this.#t = atOnce ? -1 : 0;
     if (!atOnce) this.say('pour-out', this.made.cx);
+    return this.sands?.[2] ?? 1;
+  }
+  pour() {
+    if (!this.sands || !this.made) return;
+    this.phase = (this.phase + 1) % 4;
+    const { cx, cy, q } = this.made;
+    this.grains.act('box', cx, cy, 25 * q, M.air, 1, 0, 25 * q);
+    this.grains.wind(cx, cy, 32 * q, { out: true, long: 0.26 });
+    this.show(this.app, true, false);
   }
   #mark(app) {
     const { rect, blank, q, cx, cy } = this.made;
     const [x0, y0, x1, y1] = rect;
     const [w, h] = [x1 - x0, y1 - y0];
-    const size = 35 * q;
+    const size = 38 * q;
     sheet(w, h);
     pen.fillStyle = '#fff';
     draw(pen, app, cx - x0, cy - y0, size);
     const ink = pixels();
-    const out = blank.slice();
+    const out = (this.mask ??= blank.slice());
+    out.set(blank);
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         const n = (x + y * w) * 4;
@@ -63,9 +76,9 @@ export class Picture {
   #layer(x, y, size) {
     const [base, pale] = this.sands;
     const u = y / size + noise((x / size) * 2.2, 3, 1) * 0.09 + noise((x / size) * 9, y * 0.02, 2) * 0.014;
-    const t = u * 7;
-    if (t % 1 < 0.2) return pale;
-    return (base + Math.floor(t) * 4) % 256;
+    const t = u * 7 + this.phase * 0.25;
+    if ((t + 2) % 1 < 0.15) return pale;
+    return Math.max(1, base + Math.floor(t) * 4 - 10);
   }
   step(dt) {
     if (this.#t < 0) return false;
@@ -75,14 +88,16 @@ export class Picture {
     if (u < 0) return false;
     const [x0, y0, x1, y1] = made.rect;
     if (u > 1.25) {
+      // Finish to the last grain, even when a slow display skipped ticks.
+      grains.belongs(made.rect, this.cells, true);
       grains.picture.line = 1e6;
       this.#t = -1;
       return true;
     }
-    grains.picture.line = grains.picture.line < 0 ? -1 : mix(y1, y0 - 2, clamp(u));
+    grains.picture.line = mix(y1, y0 - 2, clamp(u));
     // what it is built of comes down in threads from the roof of the disc
     if (u < 0.9) {
-      const [base, pale] = this.sands ?? [];
+      const [base, pale] = this.sands ?? [0, 0];
       for (let i = 0; i < 4; i++) {
         const x = mix(x0, x1, 0.22 + Math.random() * 0.56);
         const y = made.cy - 25 * made.q;

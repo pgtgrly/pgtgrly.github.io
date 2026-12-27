@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Falling sand: the whole page is one sheet of grains. This file starts it and keeps it running.
+import { spelling } from './words.js';
 import { apps } from './apps.js';
 import { Gpu } from './gpu.js';
 import { Grains } from './grains.js';
@@ -65,7 +66,7 @@ class World {
     this.grid.st = this.grid.home = null; // it is all on the graphics card now
     this.#warm.clear();
     this.#flame = 0;
-    if (apps.at) this.show(apps.app, true);
+    if (apps.app && !spelling(apps.app).before) this.show(apps.app, true);
     this.place();
   }
   size() {
@@ -90,11 +91,15 @@ class World {
     this.crew.dig(x, () => this.tiles.grow(x, this.crew.fetch?.foot ?? this.tiles.floor));
   }
   show(app, atOnce) {
-    const other = apps.at > 0;
+    const other = !!app && !spelling(app).before;
+    this.#flame = 0;
+    this.grains.heal[1] = 0.35;
+    this.painter.flash = 0;
+    this.painter.bursts.length = 0;
     if (other) this.bomb.leave();
-    this.tiles.rest(other);
-    this.crew.shy(other);
-    this.picture.show(app, apps.at, atOnce);
+    this.tiles.rest(other, atOnce);
+    this.crew.shy(other, atOnce);
+    this.painter.disc[3] = this.picture.show(app, other, atOnce);
     if (atOnce && !other) this.bomb.back();
   }
 
@@ -113,7 +118,7 @@ class World {
       this.tiles.blast();
       this.crew.blast(x);
     });
-    if (this.picture.step(dt) && !apps.at) bomb.back();
+    if (this.picture.step(dt) && !this.picture.sands) bomb.back();
     if (bomb.made && bomb.stage === 'idle' && !painter.spark[3])
       painter.spark.set([...bomb.tip, 5.6 * bomb.made.q, 1]);
     this.tiles.step(dt);
@@ -154,7 +159,7 @@ class World {
     const i = this.room(this.top + (this.page.vh / this.page.C) * 0.4);
     if (!this.#warm.has(i)) {
       this.#warm.add(i);
-      for (let k = 0; k < 14; k++) this.step(0.03, 1);
+      this.step(0.03, 1);
     }
     this.draw();
   }
@@ -249,9 +254,10 @@ function listen(world) {
     document.querySelectorAll(css).forEach((b) => b.addEventListener('click', () => (act(b), world.wake())));
   click('[data-fuse]', () => world.light());
   click('[data-take]', (b) => world.take(b.dataset.take));
-  apps.on(({ app }) => {
+  click('[data-pour]', () => world.picture.pour());
+  apps.onFrame(({ app }) => {
     world.show(app, still);
-    if (still) for (let i = 0; i < 40; i++) world.step(0.03, 1);
+    if (still) world.step(0.016, 1);
     world.wake();
   });
   let timer = 0;

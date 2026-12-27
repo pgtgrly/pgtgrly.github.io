@@ -58,8 +58,14 @@ export class Grains {
     this.#winds = this.#winds.filter((w) => w.long > 0);
   }
   /* write a part of the page over again: what belongs there, or what lies there */
-  belongs([x0, y0, x1, y1], cells) {
-    this.gpu.write(this.home.t[0], x0, y0, x1 - x0, y1 - y0, cells);
+  belongs([x0, y0, x1, y1], cells, shown = false) {
+    const put = (target) => this.gpu.write(target.t[0], x0, y0, x1 - x0, y1 - y0, cells);
+    put(this.home);
+    // Both buffers must agree when the picture changes in a single still.
+    if (shown) {
+      put(this.now);
+      put(this.then);
+    }
   }
   lies(y, rows) {
     for (const f of [this.now, this.then])
