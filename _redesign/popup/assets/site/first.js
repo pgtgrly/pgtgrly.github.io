@@ -56,16 +56,18 @@ export function name(w) {
         m.forEach((q) => q.done());
       });
     };
-  sun(-5.75, 26, w.tight ? 8.9 : 7.3, 13, ['#f2a21f', '#fbc64f']);
-  sun(-5.35, 18, w.tight ? 6 : 4.5, 18, ['#e2481f', '#f0672f']);
-  const tall = w.tight ? 1.34 : 1,
+  sun(-5.75, 26, w.tight ? 7.2 : 7.3, 13, ['#f2a21f', '#fbc64f']);
+  sun(-5.35, 18, w.tight ? 4.9 : 4.5, 18, ['#e2481f', '#f0672f']);
+  const tall = w.tight ? 1.2 : 1,
     up = (L) => L.map((g) => g.scale(1, tall, 1)),
     first = letters(first1, 3.25, 0.62, 0.125, 0.185);
   const hill = (x, h, a, s) => wavy(-x, x, h, a, 14, s),
     back = p.v(
-      -3.75,
+      w.tight ? -4.72 : -3.75,
       81,
-      both([[hill(9.3, 0.86, 0.12, 3), '#12363f', { z: -0.16 }]]).map((g, i) => join([g, ...up([first[i]])])),
+      both([[hill(9.3, 0.86, 0.12, 3), '#12363f', { z: -0.16 }]]).map((g, i) =>
+        join([g, ...up([first[i].translate(0, w.tight ? 1.3 : 0, 0)])]),
+      ),
     );
   p.v(-2.75, 81, [
     [hill(9.5, 0.82, 0.3, 5), '#1f7a5c'],

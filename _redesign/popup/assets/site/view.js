@@ -10,7 +10,6 @@ import { clamp, mix, smooth } from './kit/shape.js';
 import { sheets } from './leaves.js';
 import { pops } from './place.js';
 
-export const mouse = { x: 0, y: 0, px: 0, py: 0, sx: 0, sy: 0 };
 export const ray = new T.Raycaster();
 export const ndc = new T.Vector2();
 export const aim = V();
@@ -51,7 +50,7 @@ const NEAR = [
   [0, 5.4, 0],
 ];
 const FOV = tight ? 24 : 21;
-const EL = ((tight ? 56 : band ? 33 : 48) * PI) / 180;
+const EL = ((tight ? 58 : band ? 33 : 54) * PI) / 180;
 const dir = V(0, Math.sin(EL), Math.cos(EL));
 const upv = V(0, Math.cos(EL), -Math.sin(EL));
 const th = Math.tan((FOV * PI) / 360);

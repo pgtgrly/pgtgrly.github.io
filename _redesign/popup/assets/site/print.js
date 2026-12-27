@@ -185,8 +185,10 @@ export const snug = (turned) => {
       dot = unit(el.closest('.s-name'));
     // on a phone the parts stand under one another and share the page, else each has a side of its own
     if (tight)
-      shrink(el, parts, el.closest('.s-studio') ? 1526 : el.closest('.s-type') ? 1750 : 1816, dot, turned);
-    else for (const part of parts) shrink(part, [part], 432, dot, turned);
+      shrink(el, parts, el.closest('.s-studio') ? 1520 : el.closest('.s-type') ? 1810 : 1816, dot, turned);
+    else
+      for (const part of parts)
+        shrink(part, [part], el.closest('.s-type') ? 470 : part.matches('.list') ? 501 : 432, dot, turned);
   }
 };
 function shrink(box, parts, room, dot, turned) {
@@ -200,5 +202,5 @@ function shrink(box, parts, room, dot, turned) {
     box.style.setProperty('--fit', k);
     if (high() <= room) return;
   }
-  if (list) share(list, room - high() + list.offsetHeight, turned);
+  if (list?.hasAttribute('data-more')) share(list, room - high() + list.offsetHeight, turned);
 }

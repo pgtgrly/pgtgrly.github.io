@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Which spread lies open, and how far the page has turned.
+import { dwell } from './dwell.js';
 import { SPREADS } from './spreads.js';
 import { w, scene } from './lamp.js';
 import { band, reduced } from './page.js';
@@ -25,6 +26,6 @@ export const light = 1;
 const acts = [...document.querySelectorAll('.spread')];
 export const step = () => (acts[1] ? acts[1].offsetTop - acts[0].offsetTop : innerHeight);
 export const where = () => {
-  const v = state.pin ?? scrollY / step();
+  const v = state.pin ?? dwell(scrollY / step(), 0.3);
   return clamp(reduced && state.pin == null ? Math.round(v) : v, 0, N - 1);
 };

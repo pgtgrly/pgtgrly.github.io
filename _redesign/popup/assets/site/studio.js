@@ -28,12 +28,12 @@ const WIDE = {
   },
   TALL = {
     bomb: [-5.4, 0.72],
-    ice: { wide: 7.1, back: -3.6, mid: -2.6, front: 3.7 },
-    letters: { z: 2.7, wide: 13.9 },
-    fizz: { x: -5.1, z: 1.3, s: 0.8 },
+    ice: { wide: 7.1, back: -3.6, mid: -2.6, front: 2.89 },
+    letters: { z: 2, wide: 13.85 },
+    fizz: { x: -5.1, z: 0.85, s: 0.8 },
     robot: { x: 5.1, z: -3.2, s: 1.13, lean: 0.3 },
-    dog: { x: 0.6, z: 0.3, s: 1.02, lean: 0.24, slit: 2.2, back: 1.1 },
-    mark: { x: -4.0, z: 2.3, high: 5.4, lean: 0.35 },
+    dog: { x: 0.6, z: -0.15, s: 1.02, lean: 0.24, slit: 2.2, back: 1.1 },
+    mark: { x: -4.0, z: 1.6, high: 5.4, lean: 0.35 },
     high: 7,
   };
 
@@ -77,7 +77,7 @@ export function studio(w) {
       ...at.robot,
       star: () => (p.state === 'gone' ? null : V(-0.42, -0.32, 0.2).applyMatrix4(mark.end.matrix)),
     }),
-    hound = dog(p, { ...at.dog, strip: 'Pull the strip' }),
+    hound = dog(p, { ...at.dog, strip: 'Tap the strip' }),
     blast = new Blast(p, w, mark, zBomb, at.ice.front + 0.7),
     onRobot = crumbs(
       p,

@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// A list with more in it than one page can carry in letters large enough to read. What fits is printed. For the rest of the talks there is a line at the end that prints the next ones over them; the posts have a page of their own.
+// A list with more in it than one page can carry in letters large enough to read. What fits is printed. For the rest of the talks there is a line at the end that prints the next ones over them; the posts share two facing pages.
 
 const lists = new Map();
 
@@ -36,9 +36,8 @@ export const unfold = () => {
 export function share(list, room, turned) {
   const own = lists.get(list) || { items: [...list.children], at: 0 };
   lists.set(list, own);
-  const talks = list.dataset.more !== undefined,
-    top = (li) => li.offsetTop - own.items[0].offsetTop;
-  if (talks) own.more ??= endOf(list, turned);
+  const top = (li) => li.offsetTop - own.items[0].offsetTop;
+  own.more ??= endOf(list, turned);
   own.more?.closest('li').classList.remove('later');
   const line = own.more ? own.more.closest('li').offsetHeight * 1.3 : 0;
   own.cuts = [0];

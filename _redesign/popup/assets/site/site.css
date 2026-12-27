@@ -11,7 +11,7 @@
   --code-ink: #f6ecd9;
   --body: 'Sorts Mill Goudy', Georgia, serif;
   --head: var(--body);
-  --head-w: 700;
+  --head-w: 400;
   --round: 3px;
 }
 .front {
@@ -59,9 +59,6 @@ main:focus {
 .js {
   scroll-snap-type: y mandatory;
 }
-.js.free {
-  scroll-snap-type: none;
-}
 .js .spread {
   height: 100svh;
   scroll-snap-align: start;
@@ -74,7 +71,7 @@ main:focus {
 }
 .dark {
   --c: #1c0c07;
-  --a: #6a0b18;
+  --a: #350c0c;
 }
 /* the closed book, until the drawn one is ready */
 .js:not(.lit) .front::before {
@@ -172,14 +169,14 @@ main:focus {
   color: #a9e0fa;
 }
 .js .list {
-  font-size: calc(32px * var(--fit, 1));
+  font-size: calc(37px * var(--fit, 1));
   line-height: 1.25;
 }
 .js .list a {
-  font-weight: 700;
+  font-weight: 400;
 }
 .js .tight {
-  font-size: calc(31px * var(--fit, 1));
+  font-size: calc(36px * var(--fit, 1));
 }
 .js .list span {
   display: inline-block;
@@ -231,7 +228,7 @@ button {
   white-space: nowrap;
 }
 .js .s-stage .r {
-  width: 690px;
+  width: 780px;
 }
 .js .s-type .r {
   width: 830px;
@@ -301,8 +298,8 @@ button {
     margin-bottom: 26px;
   }
   .js [data-ink='mark'] {
-    height: 215px;
-    margin-bottom: 18px;
+    height: 170px;
+    margin-bottom: 14px;
   }
   .js h3[data-ink] {
     height: 116px;
@@ -357,7 +354,7 @@ html:not(.js) a {
 }
 html:not(.js) .sheet-in a {
   color: var(--a);
-  font-weight: 700;
+  font-weight: 400;
 }
 html:not(.js) :is(button, .live) {
   display: none;
@@ -366,14 +363,14 @@ html:not(.js) .sheet-in > * {
   min-width: 0;
 }
 html:not(.js) .spread h2 {
-  font: 700 clamp(1.8rem, 5vw, 3.2rem)/1.05 var(--head);
+  font: 400 clamp(1.8rem, 5vw, 3.2rem)/1.05 var(--head);
   margin-bottom: 0.6rem;
 }
 html:not(.js) h2[data-ink='mark'] {
   font-size: clamp(1.7rem, 4vw, 2.3rem);
 }
 html:not(.js) .spread h3 {
-  font: 700 clamp(1.4rem, 3vw, 1.8rem)/1.1 var(--head);
+  font: 400 clamp(1.4rem, 3vw, 1.8rem)/1.1 var(--head);
   margin-bottom: 0.5rem;
   color: #a9e0fa;
 }
@@ -383,7 +380,7 @@ html:not(.js) h1.vh {
   height: auto;
   clip-path: none;
   margin: 0 0 1rem;
-  font: 700 clamp(3.6rem, 13vw, 8rem)/0.9 var(--head);
+  font: 400 clamp(3.6rem, 13vw, 8rem)/0.9 var(--head);
   color: #fffdf6;
   text-shadow: 0.05em 0.06em 0 #12363f;
   overflow: visible;
@@ -411,12 +408,12 @@ html:not(.js) .big a {
 .s-stage {
   --p: #f3e7cd;
   --c: #2b1712;
-  --a: #7c1420;
+  --a: #3d100e;
 }
 .s-type {
   --p: #eeb23f;
   --c: #2b1712;
-  --a: #5c0f18;
+  --a: #380c0d;
 }
 .s-city {
   --p: #152349;
@@ -516,7 +513,7 @@ html:not(.js) .big a {
   top: 0.42rem;
   left: 1.4rem;
   padding: 0.75rem 0.1rem;
-  font: 500 1rem/1.2 var(--body);
+  font: 400 1rem/1.2 var(--body);
   color: #f6ecd9;
   text-shadow: 0 1px 6px #000;
   text-decoration-thickness: 1px;
@@ -561,14 +558,24 @@ html:not(.lit) .sound {
 }
 @media (max-aspect-ratio: 95/100) {
   .js .sheet-in .apps {
-    --app-size: 150px;
+    --app-size: 212px;
+  }
+  .top {
+    padding-block: 0;
+    align-items: center;
+    min-height: 48px;
+  }
+  .top a {
+    display: inline-flex;
+    align-items: center;
   }
   .sound {
-    top: 2.5rem;
+    min-height: 46px;
+    top: 3.06rem;
     left: 1rem;
   }
   .exits.exits.exits {
-    --exits-top: 2.5rem;
+    --exits-top: 3.06rem;
     left: auto;
     right: 1rem;
   }
@@ -592,5 +599,121 @@ html:not(.lit) .sound {
   }
   .exits.exits.exits {
     --exits-size: 0.9rem;
+  }
+}
+.js .list a {
+  text-decoration: underline;
+  text-underline-offset: 0.13em;
+  text-decoration-thickness: 0.06em;
+}
+.js .sheet-in .list .last {
+  margin-top: 0.45em;
+}
+.js .sheet-in .list li {
+  line-height: 1.16;
+}
+.js .sheet-in .list span:not(.pr) {
+  color: var(--c);
+  white-space: nowrap;
+}
+.js .s-type .list .last a {
+  display: inline-block;
+}
+.js .s-stage .l p:has(button) {
+  margin-top: 0.9em;
+}
+@media (max-aspect-ratio: 95/100) {
+  .js .s-stage .l p:has(button) {
+    display: none;
+  }
+  .js .s-stage .r {
+    margin-top: 58px;
+  }
+  .js .s-stage .r li + li {
+    margin-top: calc(39px * var(--fit, 1));
+  }
+  .js .sheet-in .list li {
+    min-height: 185px;
+    align-content: center;
+  }
+  .js .s-type .tight {
+    font-size: calc(70px * var(--fit, 1));
+  }
+  .js .s-type .list span:not(.pr) {
+    display: none;
+  }
+  .js .s-type .list li + li {
+    margin-top: calc(15px * var(--fit, 1));
+  }
+  .js .s-type .list li a {
+    display: block;
+    min-height: 219px;
+    align-content: center;
+    padding: 0.1em 0;
+  }
+  .js .s-type .list li.last {
+    min-height: 0;
+  }
+}
+.js .s-type .l .tight {
+  font-size: 1em;
+}
+.js .s-type .list > li.last {
+  margin-top: 0.25em;
+}
+.js .s-stage .list span {
+  color: var(--c);
+}
+@media (max-aspect-ratio: 95/100) {
+  .js .s-type .l .tight {
+    font-size: 0.921em;
+  }
+  .js .s-type .r {
+    margin-top: 15px;
+  }
+  .js .sheet-in :is(.l, .r) > p :is(a, button),
+  .js .s-stage .list a,
+  .js .s-studio .app p a {
+    display: inline-block;
+    min-height: 214px;
+    align-content: center;
+    padding-block: 0;
+    vertical-align: middle;
+  }
+  .js .sheet-in .big {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.45em;
+    row-gap: 0.08em;
+  }
+  .js .s-city .big a {
+    margin: 0;
+    padding: 0;
+  }
+  .js .s-studio .sheet-in {
+    line-height: 1.18;
+    padding-bottom: 42px;
+  }
+  .js .s-studio .sheet-in p + p {
+    margin-top: 0.1em;
+  }
+  .js .s-studio .r {
+    margin-top: 0;
+  }
+  .js .s-studio .apps > .apps-nav {
+    gap: 5px;
+    margin: 4px 0;
+  }
+  .js .s-studio .apps-nav > button {
+    margin-left: 0;
+  }
+  .js .s-studio .apps-nav > button.dot {
+    width: clamp(110px, 1.98em, 185px);
+  }
+  .js .s-studio .apps-nav > button + button {
+    margin: 0;
+  }
+  .js .s-stage .r li + li {
+    margin-top: 26px;
   }
 }

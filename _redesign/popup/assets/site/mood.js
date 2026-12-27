@@ -2,8 +2,6 @@
 // How the studio's two feel about what goes on around them, and where they look.
 import { smooth } from './kit/shape.js';
 import { apps } from './apps.js';
-import { state } from './state.js';
-import { mouse } from './view.js';
 import { FACE } from './robot.js';
 
 const TEA = 11; // seconds from one sip to the next
@@ -12,7 +10,7 @@ export function mood(p, robo, hound) {
   p.each((f, dt) => {
     p.when += dt;
     const after = p.state === 'gone' ? p.when : 9,
-      look = state.held ? [0, 0] : [mouse.sx, mouse.sy];
+      look = [Math.sin(p.t * 0.63) * 0.3, Math.cos(p.t * 0.42) * 0.14];
     robo.down = after < 1.9;
     hound.down = after < 1.75;
     hound.peek = after > 1.05 ? 0.38 : 0;

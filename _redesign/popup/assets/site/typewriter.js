@@ -50,7 +50,7 @@ export function type(w) {
       w.sound?.(ch === 'ENTER' ? 'bell' : 'key');
     }
   };
-  const auto = 'type something';
+  const auto = 'tap a key';
   let n = 0,
     wait = 0.8;
   p.each((f, dt) => {
