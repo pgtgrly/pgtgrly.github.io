@@ -1,12 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What a hand does: turn the minute hand, wind the key, pull a rope, poke a letter, or one of the two on the roof.
+// A tap nudges the minute hand, winds the key, pulls a rope or pokes a letter.
 import * as T from '../kit/three.min.js';
-import { TAU } from '../kit/shape.js';
 import { V } from '../kit/geo.js';
 import { D } from './dials.js';
 import { it } from './it.js';
 import { nameL } from './name.js';
-import { $, $$, HOUR, band, canvas, r, root, still } from './page.js';
+import { $, $$, HOUR, band, r, root, still } from './page.js';
 import { L } from './places.js';
 import { poke } from './roof.js';
 import { rooms } from './rooms.js';
@@ -65,31 +64,23 @@ export const wind = (a) => {
   it.parade = Math.max(it.parade, 3 + it.power * 6);
   play('wind', { gap: 4 });
 };
-function turned(p) {
-  const { drag } = it;
-  const a = Math.atan2(p.x - drag.at[0], p.y - drag.at[1]);
-  const by = a - drag.a - Math.round((a - drag.a) / TAU) * TAU;
-  drag.a = a;
-  if (drag.turns === 'minute') {
-    it.offset += (by / TAU) * HOUR;
-    root.classList.add('moved');
-  } else if (by > 0) {
-    it.keyTo -= by;
-    drag.sum += by;
-    if (drag.sum > 0.5) {
-      drag.sum = 0;
-      play('ratchet', { gap: 0.05 });
-      wind(0.08);
-    }
-  }
-}
 function press(e) {
   if (e.target.closest?.('a,button,.on')) return;
   const p = spot(e.clientX, e.clientY);
   const z = zone(p);
   if (!z) return;
-  if (z.turns)
-    it.drag = { ...z, a: Math.atan2(p.x - z.at[0], p.y - z.at[1]), x: e.clientX, y: e.clientY, sum: 0 };
+
+  if (z.turns === 'key') {
+    it.keyTo -= Math.PI;
+    play('ratchet');
+    wind(0.3);
+  }
+  if (z.turns === 'minute') {
+    it.offset += HOUR / 4;
+    root.classList.add('moved');
+    tell();
+    live(`The clock now says ${hm(clock())}.`);
+  }
   if (z.roof) poke(p);
   if (z.door) tug(z.door.i + 1);
   z.room?.tap?.(z.x, z.y);
@@ -100,46 +91,13 @@ function press(e) {
   }
   if (still) requestAnimationFrame(() => step(0.016));
 }
-function letGo(e) {
-  const { drag } = it;
-  it.drag = null;
-  if (drag?.turns === 'key' && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) {
-    it.keyTo -= Math.PI;
-    play('ratchet');
-    wind(0.3);
-  }
-  if (drag?.turns === 'minute') {
-    tell();
-    live(`The clock now says ${hm(clock())}.`);
-  }
-}
 const backToNow = () => {
   it.offset = 0;
   root.classList.remove('moved');
   tell();
 };
-function follow(e) {
-  it.mx = (e.clientX / innerWidth) * 2 - 1;
-  it.my = (e.clientY / innerHeight) * 2 - 1;
-  if (it.drag) turned(spot(e.clientX, e.clientY));
-  else if (e.pointerType === 'mouse' && it.W) {
-    const z = zone(spot(e.clientX, e.clientY));
-    root.style.cursor = z ? (z.turns ? 'grab' : 'pointer') : '';
-  }
-}
 export function listen() {
-  addEventListener('pointermove', follow, { passive: true });
-  addEventListener('pointerdown', press);
-  addEventListener('pointerup', letGo);
-  addEventListener('pointercancel', () => (it.drag = null));
-  // a finger that turns something does not scroll the page
-  canvas.addEventListener(
-    'touchstart',
-    (e) => {
-      if (zone(spot(e.touches[0].clientX, e.touches[0].clientY))?.turns) e.preventDefault();
-    },
-    { passive: false },
-  );
+  addEventListener('click', press);
   addEventListener('focusin', (e) => {
     const job = e.target.closest?.('.job');
     const k = job ? +job.dataset.job : -1;

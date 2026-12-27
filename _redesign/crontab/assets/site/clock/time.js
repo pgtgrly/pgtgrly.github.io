@@ -17,7 +17,6 @@ it.cueT = 0;
 it.parade = 0;
 it.power = 0.55; // how far the spring is wound
 it.keyTo = 0;
-it.drag = null;
 it.lastMin = -1;
 it.extra = 0;
 if (q.has('t')) {

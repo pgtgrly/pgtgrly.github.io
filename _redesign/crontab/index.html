@@ -17,12 +17,12 @@ layout: null
 <header class="job" data-job="0">
   <h1>{{ t.name }}</h1>
   <div class="plate" data-plate="bio"><p>{{ t.bio }}</p></div>
-  <div class="plate" data-plate="how"><p class="moves aside">Turn the minute hand<span class="wide">, pull a rope</span> or wind the key.</p><p class="moves tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-now>Back to now</button></p></div>
+  <div class="plate" data-plate="how"><p class="moves aside">Tap the dial for 15 minutes, or tap the key.</p><p class="moves tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-now>Back to now</button></p></div>
   <nav class="ropes" aria-label="Jobs"><a href="#job" data-rope="1">Day job</a><a href="#studio" data-rope="2">Studio</a><a href="#talks" data-rope="3">Talks</a><a href="#writing" data-rope="4">Writing</a><a href="#hello" data-rope="5">Say hello</a></nav>
 </header>
 <main id="jobs">
   <section class="job" data-job="1" id="job" aria-labelledby="h1"><div class="leaves">
-    <div class="leaf"><h2 id="h1">Day job</h2><p class="big">{{ t.job }}</p></div>
+    <div class="leaf"><h2 id="h1">Day job</h2><p class="recap">{{ t.bio }}</p><p class="big">{{ t.job }}</p></div>
     <div class="leaf"><p class="big"><a href="{{ t.resume }}">{{ t.say.resume }}</a></p><p class="due aside look" data-due="runs">Runs on the hour.</p></div>
   </div></section>
   <section class="job" data-job="2" id="studio" aria-labelledby="h2"><div class="leaves flap">

@@ -80,7 +80,7 @@ export function sizes() {
     set(e, p.slice(2), s);
     let size = p[2] * s * (tall ? (e.dataset.plate === 'bio' ? 0.051 : 0.056) : 0.069);
     for (let i = 0; i < 14; i++) {
-      e.style.fontSize = `${size}px`;
+      e.style.fontSize = `${Math.max(size, e.dataset.plate === 'bio' ? 15 : 14)}px`;
       if (e.scrollHeight <= e._h + 1) break;
       size *= 0.95;
     }

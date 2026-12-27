@@ -12,7 +12,7 @@ import { weld } from './clock/stuffs.js';
 import { tell } from './clock/time.js';
 import { stand } from './clock/tour.js';
 import { sizes } from './clock/words.js';
-import { cam, look, soft } from './clock/workshop.js';
+import { cam, look, scene, soft } from './clock/workshop.js';
 
 weld();
 const words = () => {
@@ -47,7 +47,7 @@ function frame(now) {
   last = now;
   if (!(band && scrollY > it.H + 40)) {
     adapt(raw); // before the picture: a new size empties the canvas
-    step(Math.min(0.05, raw));
+    step(Math.min(0.05, raw), false, raw);
   }
   requestAnimationFrame(frame);
 }
@@ -119,6 +119,7 @@ function go() {
   requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => (last = performance.now()));
 }
+if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
 if (pinned) pose();
 else if (still) rest();
 else go();

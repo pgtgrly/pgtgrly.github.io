@@ -34,7 +34,8 @@ function follow(dt) {
   const way = to - it.u;
   const most = Math.max(1.5, Math.abs(way) * 1.6) * dt;
   it.u = it.seen < -1 || still ? to : it.u + clamp(way * Math.min(1, dt * 5), -most, most);
-  it.vu = (it.u - was) / Math.max(dt, 0.001);
+  // A cut starts at rest. A jump is not a fling past the target door.
+  it.vu = still || pinned || it.seen < -1 ? 0 : (it.u - was) / Math.max(dt, 0.001);
   it.seen = it.u;
   const stop = Math.round(it.u);
   if (stop !== last.stop) mood((last.stop = stop));
@@ -55,12 +56,12 @@ function strikes(at, now) {
   last.minute = minute;
 }
 // blind: nothing is drawn, only moved on
-export function step(dt, blind) {
+export function step(dt, blind, elapsed = dt) {
   const fresh = it.seen < -1;
   w.t += dt;
   w.time.value = w.t;
   look.time += dt;
-  follow(dt);
+  follow(Math.min(0.6, elapsed));
   const now = clock();
   const next = first();
   const shown = it.u < 1 ? mix(now, next, smooth(0, 1, it.u)) : next + (it.u - 1) * HOUR;
@@ -70,7 +71,7 @@ export function step(dt, blind) {
   it.parade = Math.max(0, it.parade - dt);
   it.power = Math.max(0.04, it.power - dt * 0.003);
   it.flash *= Math.exp(-dt * 7);
-  turnHands(dt, shown, { fresh, at, free: !it.drag && Math.abs(it.vu) < 0.05 });
+  turnHands(dt, shown, { fresh, at, free: Math.abs(it.vu) < 0.05 });
   const tick = Math.floor((now / 1000) % 60);
   if (tick !== last.tick) play(tick % 2 ? 'tock' : 'tick');
   last.tick = tick;
@@ -79,7 +80,7 @@ export function step(dt, blind) {
   strikes(at, now);
   light(shown);
   cue(dt);
-  turnDoors(dt, fresh || (still && blind === undefined));
+  turnDoors(dt, fresh || elapsed > 0.26 || (still && blind === undefined));
   last.crashed = once(last.crashed);
   lightStage(dt);
   fall(dt);
