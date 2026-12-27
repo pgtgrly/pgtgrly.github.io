@@ -53,7 +53,10 @@ async function begin() {
   w.light = () => {
     if (!w.hill.light()) return;
     w.noise('fuse');
-    if (calm) w.hill.boom();
+    if (calm) {
+      w.hill.boom();
+      button();
+    }
   };
   const holes = notes(w);
 
@@ -153,13 +156,32 @@ async function begin() {
       w.weather.settle();
       w.run(1);
     });
+  const button = () => {
+    fuse.hidden = !apps.app;
+    fuse.textContent = w.place.bang.g.visible
+      ? calm && w.hill.grown
+        ? 'Start again'
+        : 'Light the fuse'
+      : 'Print it again';
+  };
+  button();
   fuse.addEventListener('click', () => {
-    w.light();
-    if (calm) redraw(100);
+    if (w.place.bang.g.visible) {
+      w.light();
+      if (calm) redraw(1);
+    } else {
+      w.hill.press();
+      w.noise('key');
+      if (calm) redraw(1);
+    }
   });
-  apps.on(({ app }) => {
+  apps.onFrame(({ app }) => {
     w.hill.show(app);
-    if (calm) redraw(60);
+    button();
+    if (calm) {
+      w.crew.place();
+      redraw(1);
+    }
   });
 
   let asked = 0;

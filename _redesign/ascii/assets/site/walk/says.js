@@ -38,6 +38,7 @@ export function says(w) {
         v.set(q.x, q.y, t * type.Y * 0.75, q.loud * Math.exp(-t * 2.6) * 1.6);
       });
       const list = said.flatMap(({ o, text, ink, up, t }) => {
+        if (!o.visible) return [];
         const q = eyes.seen(o.getWorldPosition(at).setY(at.y + up));
         return q ? [{ x: q[0], y: q[1] - (w.t - t) * 2.4, text, ink }] : [];
       });

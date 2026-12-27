@@ -2,7 +2,7 @@
 // Everything there is to see, put where it belongs. It is never seen directly, only through letters.
 import * as T from '../kit/three.min.js';
 import { rng } from '../kit/shape.js';
-import { cast } from '../words.js';
+import { cast, list } from '../words.js';
 import { animals } from './animals.js';
 import { beam, fleet, quay } from './harbour.js';
 import { bang } from './hill.js';
@@ -54,6 +54,11 @@ export function place(words) {
   met(crew.bot, 'bot');
   met(crew.dog, 'dog');
 
+  // Put the names into the atlas when the other pages are set. A fresh impression
+  // on the hill then costs no replacement texture or reflow of every book in town.
+  pages.studio = list.map((app) =>
+    pages.room > 0 ? pages.add(`${app.name} ${app.line ?? ''} `.repeat(4)) : null,
+  );
   return {
     U: inks.U,
     stuff: inks.stuff,
