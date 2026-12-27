@@ -584,6 +584,7 @@ function run(dt) {
     last.crumbs({ popcorn: soup.bangs ? 16 : 0, burnt: pan.burnt ? 18 : 0, cuts: board.cuts });
   si.was = si.on;
   if (hob.on || !pan.ready) pan.run(dt);
+  if (time - stir.t > 0.19) stir.on = false;
   if (so.on) soup.run(dt, stir);
   pass.run(dt, near(pa) > 0.3);
   if (bo.on) board.run(dt, near(bo) > 0.45);
@@ -695,20 +696,20 @@ function breathe(dt) {
     mist[1].begin();
     P.rub.use({
       uS: mist[0].t[0],
-      uAt: [mouse.x / W, mouse.y / H, 0.12, mouse.rub ? 1 : 0],
+      uAt: [tap.x / W, tap.y / H, 0.12, tap.rub ? 1 : 0],
       uAsp: W / H,
       uDt: dt,
     });
     cover();
     mist.reverse();
-    mouse.rub = false;
+    tap.rub = false;
   }
 }
 
 // hands
-const mouse = { x: 0, y: 0, down: false, rub: false, touch: false },
+const tap = { x: 0, y: 0, rub: false },
   stir = { on: false, x: 0, y: 0, vx: 0, vy: 0 };
-let hold = 0;
+let heat = 1;
 const place = (p, x, y, h = 0) => {
   const k = h / high;
   return [(x + (W / 2 - x) * k) / K, (y + (H / 2 - y) * k + shown - p.y) / K];
@@ -745,8 +746,8 @@ const HEATS = [
 const flame = (i) => {
   pan.fire = HEATS[i][1];
   pan.auto = pan.auto && i > 0;
-  $('[data-do=flame]').textContent = 'Flame: ' + HEATS[i][0];
-  $('[data-do=flame]').dataset.i = i;
+  heat = i;
+  tell('Flame: ' + HEATS[i][0]);
   sound[i ? 'gas' : 'tap']();
 };
 const seed = (kind, n, r, at, spread = 2.2, h = 8) => {
@@ -767,15 +768,10 @@ const ROUNDS = [
 ];
 let round = 0;
 const DO = {
-  flame: (b) => flame(((+b.dataset.i || 1) + 1) % 3),
   flip: () => {
     pan.auto = false;
     pan.ready = true;
     if (!pan.flip()) tell('There is nothing to flip yet.');
-  },
-  butter: () => {
-    pan.butter((Math.random() - 0.5) * 13, (Math.random() - 0.5) * 11);
-    sound.plop();
   },
   again: () => {
     pan.toss(() => {
@@ -846,24 +842,15 @@ const inPan = (x, y) => {
   return Math.hypot(dx, dy) < 12.4 ? [dx, dy] : null;
 };
 const busy = (e) => e.target.closest?.('a, button, input');
-addEventListener('pointerdown', (e) => {
-  mouse.touch = e.pointerType === 'touch';
+addEventListener('click', (e) => {
   if (busy(e) || e.button) return;
-  mouse.down = true;
-  move(e);
+  Object.assign(tap, { x: e.clientX, y: e.clientY, t: performance.now(), rub: true });
   const p = under(e.clientY),
     { clientX: x, clientY: y } = e;
   if (p === part.hob) {
-    const q = inPan(x, y);
-    if (q) {
-      hold = 1;
-      const go = () => {
-        if (hold && pan.at >= pan.path.length) pan.hand = { x: q[0], y: q[1], px: q[0], py: q[1] };
-      };
-      mouse.touch ? setTimeout(go, 160) : go();
-    } else {
+    if (!inPan(x, y)) {
       const [a, b] = place(p, x, y, -4);
-      if (Math.hypot(a - p.knob[0], b - p.knob[1]) < 2.6) DO.flame($('[data-do=flame]'));
+      if (Math.hypot(a - p.knob[0], b - p.knob[1]) < 2.6) flame((heat + 1) % 3);
       else if (Math.hypot(a - p.bowl[0], b - p.bowl[1]) < 4.4) {
         seed(KIND.berry, 4, 0.78, [(Math.random() - 0.5) * 10, (Math.random() - 0.5) * 8], 3);
         sound.shake();
@@ -873,6 +860,12 @@ addEventListener('pointerdown', (e) => {
   if (p === part.soup) {
     const [a, b] = place(p, x, y, 2),
       d = (q, r) => Math.hypot(a - q[0], b - q[1]) < r;
+    // One brief eddy for each tap, with the steam released on its own.
+    if (d(soup.at, 8.6)) {
+      const x = a - soup.at[0],
+        y = b - soup.at[1];
+      Object.assign(stir, { on: true, x, y, vx: -y * 4, vy: x * 4, t: time });
+    }
     if (d(soup.timer, 3.4)) {
       soup.left = Math.max(0.001, soup.left - 0.25);
       sound.tick();
@@ -907,95 +900,6 @@ addEventListener('pointerdown', (e) => {
   }
   if (still) nudge(4);
 });
-function move(e) {
-  const x = e.clientX,
-    y = e.clientY,
-    p = under(y),
-    t = performance.now(),
-    dt = Math.max(0.008, (t - (mouse.t || 0)) / 1000);
-  mouse.x = x;
-  mouse.y = y;
-  mouse.t = t;
-  mouse.rub = true;
-  const q = place(p, x, y, 3);
-  stir.on = p === part.soup && Math.hypot(q[0] - soup.at[0], q[1] - soup.at[1]) < 8.6 && !busy(e);
-  if (stir.on) {
-    const a = q[0] - soup.at[0],
-      b = q[1] - soup.at[1];
-    if (dt < 0.2) {
-      stir.vx = clamp((a - stir.x) / dt, -40, 40);
-      stir.vy = clamp((b - stir.y) / dt, -40, 40);
-    }
-    stir.x = a;
-    stir.y = b;
-    stir.t = time;
-  }
-  if (pan.hand) {
-    const h = inPan(x, y);
-    if (h) {
-      pan.hand.x = h[0];
-      pan.hand.y = h[1];
-    }
-  }
-  if (p === part.pass && !busy(e)) {
-    const [a, b] = place(p, x, y);
-    for (const s of pass.slips || [])
-      if (a > s[0] && a < s[0] + s[2] && b > s[1] && b < s[1] + s[3] + 1)
-        pass.wind = Math.min(1, pass.wind + 0.06);
-  }
-  board.knife.hand = null;
-  if (p === part.board && !mouse.touch && !busy(e)) {
-    const [a, b] = place(p, x, y, 3),
-      v = board.at(a, b);
-    if (v) {
-      board.knife.hand = [a, b + 5.5];
-      if (!board.knife.on) {
-        board.knife.x = a + 4;
-        board.knife.y = b + 6;
-        board.knife.up = 6;
-      }
-      board.idle = -2;
-    }
-  }
-  if (p === part.sink && !busy(e) && !last.way?.length && (mouse.down || !mouse.touch)) {
-    const [a, b] = place(p, x, y);
-    if (mouse.down || Math.hypot(a - last.plate[0], b - last.plate[1]) > last.plate[2] - 1) last.wipe(a, b);
-  }
-  if (still && (pan.hand || stir.on || (p === part.sink && (mouse.down || !mouse.touch)))) nudge(1);
-}
-addEventListener(
-  'touchmove',
-  (e) => {
-    if (pan.hand && e.cancelable) e.preventDefault();
-  },
-  { passive: false },
-);
-addEventListener('pointermove', move);
-const up = () => {
-  mouse.down = false;
-  hold = 0;
-  if (pan.hand) {
-    pan.hand = null;
-    if (pan.jug) pan.jug.on = 0;
-  }
-  if (mouse.touch) stir.on = false;
-};
-addEventListener('pointerup', (e) => {
-  if (hold && !pan.hand && mouse.touch && pan.at >= pan.path.length) {
-    const q = inPan(e.clientX, e.clientY);
-    if (q) {
-      for (let i = 0; i < 9; i++) pan.pour(q[0], q[1], 0.1, 0.7);
-      pan.mine = true;
-    }
-  }
-  up();
-});
-addEventListener('pointercancel', up);
-document.addEventListener('pointerleave', () => {
-  up();
-  stir.on = false;
-  board.knife.hand = null;
-});
 $$('.posts-list li').forEach((li, i) => {
   const go = () => {
     if (still) return;
@@ -1003,7 +907,7 @@ $$('.posts-list li').forEach((li, i) => {
     const v = board.veg[i];
     if (v && !board.plan.length) board.next(v);
   };
-  $('a', li).addEventListener('pointerenter', go);
+
   $('a', li).addEventListener('focus', go);
 });
 // some of the popcorn comes down one stop up, in the pan
@@ -1173,7 +1077,7 @@ if (pin !== null) {
     const { hob, soup: so, board: bo, pass: pa, sink: si } = part;
     return (
       t - moved < 700 ||
-      t - (mouse.t || 0) < 900 ||
+      t - (tap.t || 0) < 900 ||
       (hob.on && (pan.jug || pan.fly || loose.list.some((b) => !b.down))) ||
       (so.on && (soup.lit || soup.ring > 0 || (soup.blown && soup.blown < 5))) ||
       (pa.on && (pass.slide || pass.wind > 0.05 || pass.out.some((o) => o > 0 && o < 1))) ||

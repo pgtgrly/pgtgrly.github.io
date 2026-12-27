@@ -376,7 +376,7 @@ export class Pan {
       this.mine = true;
       this.left = this.t;
     } else if (this.at < P.length) {
-      const speed = 34,
+      const speed = 72,
         end = Math.min(P.length, this.at + (dt * speed) / 0.28);
       for (let i = Math.floor(this.at); i < Math.floor(end); i++) {
         const q = P[i];
