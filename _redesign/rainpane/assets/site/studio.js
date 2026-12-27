@@ -10,6 +10,10 @@ import { of } from './hand.js';
 import { doodle } from './doodles.js';
 import { SHAPE } from './crew.js';
 
+// In the absence of a studio app the shop next door lends an umbrella.
+const umbrella = {
+  mark: 'M46 13V8Q50 3 54 8V13C76 14 91 31 94 54Q83 45 72 54Q62 45 54 52V79C54 96 28 100 25 80L32 79C34 89 46 89 46 79V52Q37 45 28 54Q17 45 6 54C9 31 24 14 46 13Z',
+};
 const STEP = 1.16, // from one letter to the next, in letters
   SWEEPS = 6, // how often the sleeve goes to and fro
   FRIGHT = 1.5, // seconds from the dark to the breath
@@ -53,13 +57,18 @@ function tile(c, x, y, z, i) {
 }
 
 export class Studio {
-  constructor({ gx, water, written, breath, sign, crew, dice, say }) {
+  constructor(world) {
+    const { gx, water, written, breath, sign, crew, dice, say } = world;
     Object.assign(this, { gx, water, written, breath, sign, crew, dice, say });
     this.near = 0;
     this.late = 0; // how much of the late letters the breath has uncovered
     this.bangs = 0;
     this.fright = -1; // seconds since the light went out
-    apps.on(({ app }) => this.show(app));
+    apps.onFrame(({ app }) => {
+      this.sign.show(this.letters ? null : app);
+      this.show(app);
+      if (still && this.written.stop === STUDIO) world.run?.(1);
+    });
   }
   // the room that the page leaves for it, and the lines that go into it
   open(glass) {
@@ -79,8 +88,15 @@ export class Studio {
     this.wide = b.width;
     const [x, y, a] = this.hole;
     this.crew.layout(x / H, y / H, (a / H) * 1.02);
-    this.sign.place(...this.crew.here(0.66, 1.13), this.crew.unit * 0.235);
+    this.sign.show(this.letters ? null : (apps.app ?? umbrella));
+    this.#hang(apps.app);
     return [...this.hollow(), ...this.picture(apps.app)];
+  }
+  #hang(app) {
+    this.sign.place(
+      ...this.crew.here(0.615, 1.028),
+      this.crew.unit * (app === game && tiles.length ? 0.235 : 0.29),
+    );
   }
   hollow() {
     return rubbed(...this.hole);
@@ -89,13 +105,28 @@ export class Studio {
   picture(app) {
     const [x, y] = this.row,
       { z } = this;
-    if (app && app !== game) {
-      const s = z * 2.1;
-      return loops(app, 3).map((loop) => ({
-        p: [...loop, loop[0]].map(([u, v]) => [x + u * s, y - z * 0.55 - v * s]),
-        w: s * 0.055,
+    if (app !== game || !tiles.length) {
+      app ??= umbrella;
+      const s = z * (tall() ? 2.16 : 2.54);
+      const lines = loops(app, 2.45).map((loop) => ({
+        p: [...loop, loop[0]].map(([u, v]) => [x + u * s, y - z * 0.62 - v * s]),
+        w: s * 0.046,
         dry: true,
       }));
+      // A pair of finger strokes under the sign. Leave the middle clear
+      // for the emblem and the drops that follow its lower edge.
+      for (const d of [-1, 1]) {
+        const span = Math.max(0, Math.min(this.wide * 0.45, z * 3.4) - s * 0.59);
+        if (span < z * 0.42) continue;
+        const p = Array.from({ length: 25 }, (_, i) => {
+          const q = i / 24,
+            wave =
+              app.motion === 'pour' ? Math.sin(q * 10) : app.motion === 'orbit' ? Math.cos(q * 3) : 1 - q;
+          return [x + d * (s * 0.59 + span * q), y - z * (0.64 + 0.22 * wave)];
+        });
+        lines.push({ p, w: z * 0.067, dry: true });
+      }
+      return lines;
     }
     const places = this.bangs > 1 ? mixed(this.bangs - 1) : tiles.map((t) => t.i),
       from = x - ((tiles.length - 1) / 2) * z * STEP;
@@ -121,11 +152,30 @@ export class Studio {
   show(app) {
     if (this.written.stop !== STUDIO) return;
     this.fright = -1;
+    this.late = Number(this.bangs > 0);
+    this.seen = !this.letters;
+    this.#hang(app);
     this.#redraw(app);
+    if (!still) this.#drip();
     this.say('squeak', { gain: 0.5 });
   }
   #redraw(app) {
+    // Close the old grooves before a new finger touches the glass.
+    // In a still view there is just one frame to clear the previous word.
+    this.gx.mist({ to: 0.97, k: 1, forget: 1, fade: 1, hold: 0 });
     this.written.replace([...this.hollow(), ...this.picture(app)], 1, true);
+    this.written.speed *= 4.3;
+    this.written.healing = 0.4;
+  }
+  #drip() {
+    const [x, y] = this.row;
+    for (let i = -2; i <= 2; i++)
+      this.water.drop(
+        (x + i * this.z * 0.36) / now.H,
+        (y + this.z * (0.28 - 0.18 * Math.abs(i))) / now.H,
+        clamp((this.z * 0.12) / now.H, 0.004, 0.009),
+        { wait: 0.04 * Math.abs(i), slow: 0.12 },
+      );
   }
   get letters() {
     return apps.app === game && tiles.length > 0;
@@ -133,6 +183,13 @@ export class Studio {
   // the sign shorts out. The first time the missing letters turn up in Fetch's breath, after that they change places
   bang() {
     this.seen = true;
+    if (!this.letters) {
+      this.sign.touch();
+      this.#drip();
+      this.crew.knock(this.sign.spot[0], this.sign.spot[1]);
+      this.say('drop', { gain: 0.7, pitch: 1.1 });
+      return;
+    }
     if (still) {
       this.bangs++;
       this.late = 1;
@@ -193,7 +250,8 @@ export class Studio {
     const { crew, written } = this,
       here = written.stop === STUDIO;
     crew.step(dt, { finger, still: calm() });
-    if (!calm() && here && written.done && written.t > SELF && !this.seen && this.near > 0.95) this.bang();
+    if (this.letters && !calm() && here && written.done && written.t > SELF && !this.seen && this.near > 0.95)
+      this.bang();
     if (this.fright >= 0) {
       const was = this.fright;
       this.fright += dt;
@@ -267,6 +325,10 @@ export class Studio {
     const [rx, ry] = this.row.map((q) => q / H),
       z = this.z / H,
       at = Math.round((x - rx) / (z * STEP) + (tiles.length - 1) / 2);
+    if (!this.letters && Math.hypot(x - rx, y - ry + 0.6 * z) < 1.3 * z) {
+      this.bang();
+      return true;
+    }
     if (this.letters && Math.abs(y - ry) < z * 0.6 && at >= 0 && at < tiles.length) {
       this.say('drop', { pitch: 1 + at * 0.12, gain: 0.6 });
       this.water.drop(
