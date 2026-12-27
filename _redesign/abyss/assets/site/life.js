@@ -61,7 +61,9 @@ const BOXSKIN = `bool wh=vI.y>2.5; vec3 g=wh?vec3(.80,.90,1.):vec3(1.,.60,.07), 
   vec2 q=vL.xy/vec2(.5); float d=length(q); float bt=.5+.5*sin(uT*1.5+vI.x*20.); vec3 c=mix(g,dp,smoothstep(.25,1.25,d)*.8)*(.62+.25*bt*(1.-d*.6)+al*.9)*(inside?.25:1.); c+=lit(g,N,vP,.88,1.,.5,.4)*.55; c+=g*pow(e,3.)*.6; float rim=smoothstep(.80,.93,max(abs(q.x),abs(q.y))); c=mix(c,c*1.25+g*.12,rim); vec3 ln=vL; if(ln.z>.22&&!inside){ vec2 t=ln.xy/.72+.5; float a=texture(uInk,vec2((vI.y+clamp(t.x,0.,1.))/${MANY}.,1.-t.y)).r*step(0.,t.x)*step(t.x,1.)*step(0.,t.y)*step(t.y,1.); a=smoothstep(.35,.65,a); c=mix(c,vec3(.010,.022,.10)*(1.+2.*lampAt(vP)),a); } return vec4(c,.97);`;
 
 // ---- siphonophore: one animal, longer than a whale, made of thousands
-const ROPE = `uniform vec4 uRope; vec3 rope(float s){ float y=uRope.x-s*uRope.y, a=s*uRope.y*uRope.z; vec3 p=vec3(uRope.w*cos(a)+.5*sin(s*.47+uT*.1),y+.8*sin(s*.41+uT*.12),-3.4-2.6*cos(a)); p+=vec3(sin(s*.7-uT*.35),cos(s*.53-uT*.3)*.6,sin(s*.61-uT*.27))*.30; return p; }
+const ROPE = `uniform vec4 uRope; uniform vec2 uBerth; vec3 rope(float s){ float y=uRope.x-s*uRope.y, a=s*uRope.y*uRope.z; vec3 p=vec3(uRope.w*cos(a)+.5*sin(s*.47+uT*.1),y+.8*sin(s*.41+uT*.12),-3.4-2.6*cos(a)); p+=vec3(sin(s*.7-uT*.35),cos(s*.53-uT*.3)*.6,sin(s*.61-uT*.27))*.30;
+  float at=1.-smoothstep(.8,3.5,abs(p.y-uBerth.x)); p.x-=at*uBerth.y;p.z-=1.8*at;
+  return p; }
 float beat(float s){ float w=pow(.5+.5*sin(s*.30-uT*1.0),10.)+.7*pow(.5+.5*sin(s*.13+uT*.6+2.),16.); return .20+w*1.5+uDark*.55; }`;
 const STEM =
   ROPE +
@@ -364,6 +366,69 @@ export const LIFE = {
       ],
     ],
     reach: 2.4,
+  },
+  // Members of the same luminous colony drift together. Each has a core,
+  // two transparent rings and a little fan of beating cilia.
+  lanterns: {
+    v:
+      HEAD +
+      `layout(location=0) in vec2 aP;
+layout(location=3) in vec4 iA;
+layout(location=4) in vec4 iB;
+layout(location=5) in vec4 iC;
+uniform vec4 uMe,uLens;
+out vec2 vQ;
+flat out vec4 vC;
+flat out vec2 vD;
+void main(){
+  float t=uT+iB.w, k=uMe.x, n=iB.z, a=(n+.11)*TAU;
+  vec3 p=iA.xyz;
+  float amp=.55+.45*sin(t*2.+a);
+  float w=iA.w;
+  if(iC.w>.5){
+    float r=fract(n+t*.39+uMe.y);
+    float side=n>.5?1.:-1.;
+    if(uMe.z==1.){
+      p.xy+=vec2(side*(.23+.36*r*r),.31+.16*sin(PI*r)+.09*r)*iB.x;
+    }else if(uMe.z==2.){
+      float phi=a+t*.85+uMe.y*TAU;
+      p+=vec3(.59*cos(phi),.27*sin(phi)+.18*cos(phi),.44*sin(phi))*iB.x;
+    }else{
+      p.xy+=vec2(side*(.36+.1*sin(a+t))+.055*sin(r*6.+a),.45-r*.94)*iB.x;
+    }
+    w*=.32+sin(PI*r);
+  }else{
+    p.z+=.054*iB.x*sin(a+t*.8);
+    p.x+=.009*iB.x*sin(p.y*4.+t*1.2+a*.2);
+    p.y+=.011*iB.x*cos(p.x*3.+t+a*.17);
+  }
+  p.xyz+=k*vec3(cos(a),sin(a),sin(2.*a))*(.25+amp*.38)*iB.x;
+  vec4 q=uVP*vec4(p,1.);
+  vQ=aP;
+  vC=vec4(veil(iC.rgb*(.66+.55*amp+k*.72),p),iC.w);
+  vD=vec2(t*3.+a,iB.y);
+  gl_Position=q+vec4(aP*w*uLens.y*vec2(1./uLens.w,1.),0.,0.);
+}`,
+    f: `#version 300 es
+precision highp float;
+in vec2 vQ;
+flat in vec4 vC;
+flat in vec2 vD;
+out vec4 o;
+void main(){
+  float r=length(vQ);
+  if(r>1.)discard;
+  float ring=(1.-smoothstep(.0,.075,abs(r-.51)))*.32;
+  float edge=(1.-smoothstep(.0,.044,abs(r-.71)))*.24;
+  float core=exp(-r*r*24.);
+  float spoke=pow(.5+.5*cos(9.*atan(vQ.y,vQ.x)+vD.x),4.)*smoothstep(.54,.68,r);
+  float g=(1.-r*r)*(.17+.48*spoke)+ring+edge+core;
+  vec3 hue=vC.rgb*g+core*core*vec3(.19,.31,.47);
+  o=vec4(hue,.28*g);
+}`,
+    spot: 1,
+    glass: 1,
+    own: ['uLens'],
   },
   // drifting things, drawn as soft spots
   snow: {

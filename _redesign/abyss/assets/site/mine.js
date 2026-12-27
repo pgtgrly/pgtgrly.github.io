@@ -55,7 +55,9 @@ export function bang() {
       );
   }
   const back = tiles.length ? ` The letters came back as ${read(mixed(k + 1))}.` : '';
-  if (k === 0) {
+  if (k === 0 && !state.L.leviathan) {
+    say('The mine burst into bubbles.' + back);
+  } else if (k === 0) {
     state.L.leviathan.t = 0;
     state.L.leviathan.y = m.p[1] + T(-0.9, -0.8);
     say('Every light for miles came on. Something very large went by.' + back);

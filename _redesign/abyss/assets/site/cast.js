@@ -6,14 +6,16 @@ import { write } from './kit/strokes.js';
 import * as crew from './crew.js';
 import * as flesh from './flesh.js';
 import { vista } from './vista.js';
-import { tiles } from './words.js';
+import words, { tiles } from './words.js';
 import { FIRST, FEW, still, PI, add, ro, alongX, alongY, qv } from './abyss.js';
 import { VH, tall, hw, R, herd, T, cam, mouse } from './stage.js';
 import { near, light } from './moves.js';
 
 export function name() {
-  const w = write(['PRANAV', 'GARG'], { height: 1, gap: T(0.3, 0.34), lead: 1 });
-  const k1 = T(10.4, 3.06) / w.letters.slice(0, 6).reduce((m, l) => Math.max(m, l.x + l.w / 2), 0) / 2,
+  const lines = words.name.toUpperCase().trim().split(/\s+/);
+  const row = lines[0].length;
+  const w = write([lines[0], lines.slice(1).join(' ')], { height: 1, gap: T(0.3, 0.34), lead: 1 });
+  const k1 = T(10.4, 3.06) / w.letters.slice(0, row).reduce((m, l) => Math.max(m, l.x + l.w / 2), 0) / 2,
     hgt = T(1.86, 1.62),
     list = [],
     gone = T(-Math.max(0, hw - 6.14) * 0.72, 0),
@@ -24,15 +26,15 @@ export function name() {
     half = T(0.158, 0.052),
     y0 = T(1.72, 1.98) + (VH - 7.677) * 0.32,
     dy = T(2.34, 2.04);
-  const x2 = w.letters.slice(6).reduce((m, l) => Math.min(m, l.x - l.w / 2), 9);
+  const x2 = w.letters.slice(row).reduce((m, l) => Math.min(m, l.x - l.w / 2), 9);
   const at = (x, y, line) =>
     line
       ? [left + (x - x2) * k1, state.Y[0] + y0 - dy + (y + 0.5 + 0.5 - 0.0) * hgt - hgt / 2 - 0, 0]
       : [x * k1 + gone, state.Y[0] + y0 + (y - 0.5) * hgt, 0];
   const rock = [];
   w.strokes.forEach((s, si) => {
-    const line = w.of[si] > 5 ? 1 : 0,
-      P = s.map(([x, y]) => at(x, line ? y : y, line));
+    const line = w.of[si] >= row ? 1 : 0,
+      P = s.map(([x, y]) => at(x, y, line));
 
     const len = P.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - P[i][0], p[1] - P[i][1]), 0),
       n = Math.max(1, Math.round(len / step));
@@ -102,7 +104,7 @@ export function jellies() {
     [T(4.05, 1.25), state.Y[0] + T(-0.55, -1.55), T(1.4, 1.2), T(0.74, 0.42)],
     [T(-2.7, -0.55), mid(0.46), 3.2, T(1.35, 0.78)],
     [T(2.8, 0.9), mid(0.58), 1.2, T(1.15, 0.62)],
-    [T(0.4, -0.5), mid(T(0.72, 0.62)), -1.6, T(1.0, 0.6)],
+    [T(0.4, -0.5), mid(T(0.68, 0.48)), -1.6, T(1.0, 0.6)],
     [T(4.3, 1.1), mid(1.4), 0.2, T(0.8, 0.5)],
     [T(-3.6, -1.0), mid(2.44), 1.2, T(1.0, 0.56)],
   ];
@@ -190,7 +192,7 @@ export function word() {
   state.L.box = tiles.map(({ i, late }) => ({ i, late, s, p: [0, 0, 0], k: late ? 0 : 1 }));
   state.L.word = {
     x: T(0.94, -1.2),
-    y: state.Y[1] + T(-1.58, 1.22),
+    y: state.Y[1] + T(-1.58, 1.46),
     gap: T(0.93, 0.6) * FEW,
     spell: FIRST,
     want: '',
@@ -219,6 +221,8 @@ export function word() {
   });
   state.L.bot = { p: [12, state.Y[1] - 1, 0], q: 0 };
   state.L.bubbles = Array.from({ length: 70 }, () => ({ p: [0, -999, 0], v: 0, s: 0.01, h: R() }));
+  state.L.lanterns = herd('lanterns', 864, { y: [state.Y[1] - 4, state.Y[1] + 5] });
+  state.L.lanterns.on = false;
   state.L.air = herd('puff', 70);
   state.L.nb = 0;
 }
@@ -265,15 +269,16 @@ export function rope() {
   for (let i = 0; i < m; i++)
     state.L.zoo.put(i, [0, 0, 0], 1, [0, 0, 0, 1], [s0 + i / n, (i * 0.382) % 1, 0.75 + R() * 0.6, 0]);
 }
+export function floorPlan() {
+  return [state.Y[3] + T(-2.9, 1.65), state.Y[4] - T(2.75, 3.1), T(0.5, 0.2), T(34, 17)];
+}
 export function bottom() {
-  const top = state.Y[3] + T(-2.9, 1.65),
-    low = state.Y[4] - T(2.75, 3.1),
-    edge = T(0.5, 0.2),
-    g = flesh.ground(top, low, edge, T(34, 17)); // a phone sees half as much of it
+  const [top, low, edge, width] = floorPlan(),
+    g = flesh.ground(top, low, edge, width);
   state.L.g = g;
   state.L.ground = herd('ground', 1, {
-    key: 'ground' + top + low,
-    geo: () => g.geo,
+    key: 'ground',
+    geo: g.mesh,
     me: [1, 0, 0, 0],
     y: [low - 2, top + 3],
   });

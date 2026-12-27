@@ -3,7 +3,9 @@
 import { state } from './state.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
 import { write, ink } from './kit/strokes.js';
-import { before, tiles } from './words.js';
+import { apps } from './apps.js';
+import { dots, loops } from './marks.js';
+import { game, before, tiles } from './words.js';
 import { FIRST, WHOLE, still, PI, dot, unit, add, sub, spin, qm, ro, alongX, qv } from './abyss.js';
 import { FOV, W, gl, vw, vh, hw, R, T, cam, look, swim, mouse, lamp, shock, glow, glowC } from './stage.js';
 import { put1, mid } from './cast.js';
@@ -15,7 +17,7 @@ export const letters = () => {
   const c = document.createElement('canvas');
   c.width = 128 * Math.max(1, tiles.length);
   c.height = 128;
-  const x = c.getContext('2d');
+  const x = c.getContext('2d', { willReadFrequently: true });
   x.fillStyle = x.strokeStyle = '#fff';
   tiles.forEach(({ letter, i }) => ink(x, write([letter], { height: 1 }), i * 128 + 64, 64, 84, 84, 23));
   const d = x.getImageData(0, 0, c.width, 128).data,
@@ -92,7 +94,7 @@ export const light = (p, r, c) => {
   const d = Math.abs(p[1] - cam[1]);
   if (d < 8 + r) glows.push([d - r * 2, p, r, c]);
 };
-export function step(dt) {
+export function step(dt, elapsed = dt) {
   state.t += dt;
   const ty = goal();
   state.open += dt * 0.55;
@@ -102,7 +104,7 @@ export function step(dt) {
   const free = smooth(0.12, 0.5, stage());
   swim[0] += (mx * T(mix(0.3, 1.05, free), 0.16) - swim[0]) * Math.min(1, dt * 0.9);
   swim[1] += (my * 0.28 - swim[1]) * Math.min(1, dt * 0.9);
-  deep += (ty - deep) * (state.jump ? 1 : Math.min(1, dt * 4.2));
+  deep += (ty - deep) * (state.jump ? 1 : 1 - Math.exp(-7.8 * elapsed));
   state.jump = false;
   cam[0] = swim[0] + (still ? 0 : Math.sin(state.t * 0.23) * T(0.14, 0.05));
   cam[1] = deep + swim[1] + (still ? 0 : Math.sin(state.t * 0.37) * 0.09);
@@ -215,7 +217,9 @@ export function step(dt) {
       ]),
     );
   }
-  if (state.L.mine) {
+  const spelling = spells();
+  if (state.L.mine) state.L.chain.on = state.L.iron.on = spelling;
+  if (state.L.mine && spelling) {
     const m = state.L.mine;
     m.away = Math.max(0, m.away - dt);
     m.sway = (m.sway || 0) * Math.exp(-dt * 0.5);
@@ -331,7 +335,13 @@ export function step(dt) {
       [0.4, 0, 0, q.w],
     );
   }
-  if (state.L.box) letterStep(dt);
+  if (state.L.box) {
+    const { boxes, lanterns } = state.L;
+    boxes.on = spelling;
+    lanterns.on = !!apps.app && !spelling;
+    if (spelling) letterStep(dt);
+    else studio();
+  }
   if (state.L.ang) {
     const a = state.L.ang;
     a.snap = Math.max(0, a.snap - dt);
@@ -485,7 +495,7 @@ function letterStep(dt) {
     (w.shift || 0) +
     ((w.spell.length > before.length ? -Math.max(0, w.x + (tiles.length - 0.25) * w.gap - hw * 0.94) : 0) -
       (w.shift || 0)) *
-      Math.min(1, dt * 3);
+      (still ? 1 : Math.min(1, dt * 3));
   state.L.box.forEach((b, i) => {
     const slot = w.spell.indexOf(i),
       here = slot >= 0,
@@ -498,11 +508,16 @@ function letterStep(dt) {
           ]
         : [hw + 3 + i, w.y + 1.4, w.z],
       stiff = here ? 7 : 1.6;
-    for (let k = 0; k < 3; k++) {
-      b.v[k] += ((to[k] - b.p[k]) * stiff - b.v[k] * (here ? 3.6 : 2)) * dt;
-      b.v[k] = clamp(b.v[k], -9, 9);
-      b.p[k] += b.v[k] * dt;
-    }
+    if (still) {
+      b.p = to;
+      b.v.fill(0);
+      b.r = 0;
+    } else
+      for (let k = 0; k < 3; k++) {
+        b.v[k] += ((to[k] - b.p[k]) * stiff - b.v[k] * (here ? 3.6 : 2)) * dt;
+        b.v[k] = clamp(b.v[k], -9, 9);
+        b.p[k] += b.v[k] * dt;
+      }
     b.r *= Math.exp(-dt * 0.9);
     b.g += ((hop > 0 ? 1 : shell(b.p) * 2) - b.g) * Math.min(1, dt * 4);
     state.L.boxes.put(
@@ -522,7 +537,7 @@ function letterStep(dt) {
   w.hop = Math.max(0, (w.hop || 0) - dt);
   const X = w.x + w.shift + (tiles.length - 0.05) * w.gap + T(0.2, 0.1);
   let p, q, flap;
-  if (go) {
+  if (go && !still) {
     const k = w.t;
     if (k > 3.7 && !w.won) {
       w.won = 1;
@@ -542,7 +557,9 @@ function letterStep(dt) {
   } else {
     const k = still ? 0.56 : (state.t * 0.038 + 0.15) % 1,
       full = w.spell.length > before.length,
-      hx = full ? w.x + w.shift + ((tiles.length - 1) / 2) * w.gap : w.x + (before.length + 0.35) * w.gap,
+      hx = full
+        ? w.x + w.shift + ((tiles.length - 1) / 2) * w.gap
+        : Math.min(T(4.62, 1.04), w.x + (before.length + 0.35) * w.gap),
       hy = w.y + (full ? T(-1.25, 0.92) : T(-0.28, 0.62)),
       away = k > 0.86 ? ((k - 0.86) * 8) ** 2 * 3 : 0;
     p = [
@@ -597,4 +614,94 @@ function letterStep(dt) {
     b.p[0] += Math.sin(state.t * 5 + b.h * 40) * dt * 0.22;
     state.L.air.put(i, b.p, b.s, [0, 0, 0, 1], [b.h, 1, 0, 1]);
   });
+}
+export const spells = () => !!tiles.length && apps.app === game;
+let when = -99,
+  turn = 0;
+export function pulse() {
+  when = state.t;
+  turn = (turn + 0.36) % 1;
+}
+function glowColour(m, x, y) {
+  const pale = [0.85, 1.15, 1.3],
+    gold = [1.72, 0.56, 0.085],
+    blue = [0.08, 0.73, 1.65];
+  if (m === 'attract') return y > 0.2 ? pale : x < 0 ? [1.64, 0.12, 0.04] : blue;
+  if (m === 'orbit') return y > 0.19 || Math.hypot(x, y) < 0.17 ? gold : [0.77, 0.19, 1.66];
+  if (m === 'pour') return y < -0.16 ? gold : [0.045, 1.28, 1.06];
+  return blue;
+}
+// One upload per app. The lights pulse, drift and scatter in the vertex program.
+function colony(group, app, centre, width) {
+  const m = app.motion;
+  group.app = app;
+  group.n = 0;
+  const put = ([x, y], k, r) => {
+    const colour = glowColour(m, x, y),
+      i = group.n++;
+    group.put(
+      i,
+      [centre[0] + x * width, centre[1] + y * width, centre[2]],
+      width * r,
+      [width, k, (i * 0.75487766) % 1, k === 2 ? 0 : (i * 0.0123) % 1],
+      [...colour, k === 2 ? 1 : 0],
+    );
+  };
+  for (const path of loops(app, 1.65)) for (const p of path) if (group.n < 350) put(p, 0, 0.027);
+  for (const p of dots(app, 420)) put(p, 1, 0.019);
+  for (let i = 0; i < 49; i++) put([0, 0], 2, i % 9 === 0 ? 0.04 : 0.023);
+  group.me[2] = m === 'attract' ? 1 : m === 'orbit' ? 2 : 3;
+}
+function studio() {
+  const { lanterns, dogs, bots, air } = state.L;
+  const origin = [T(2.66, -0.36), state.Y[1] + T(0.38, 2.34), T(1, 0.34)],
+    width = T(3.98, 2.11);
+  if (Math.abs(origin[1] - cam[1]) > 10) return;
+  const age = Math.max(0, state.t - when),
+    wave = still ? 0 : Math.min(1, age * 9) * Math.exp(-age * 2.55) * 1.85;
+  if (lanterns.on) {
+    if (apps.app !== lanterns.app) colony(lanterns, apps.app, origin, width);
+    lanterns.me[0] = wave;
+    lanterns.me[1] = turn;
+    light(origin, 0.14 * width, [0.18, 0.95, 1.42]);
+  }
+  const t = state.t,
+    swim = still ? 0 : Math.sin(1.26 * t),
+    dx = T(1.63, 1.41),
+    dy = T(-0.13, -0.04);
+  const dog = add(origin, [dx, T(-2.16, -0.56) + 0.12 * swim, 0.26]),
+    bot = add(origin, [T(-1.69, 1.42), T(-2.15, 0.41) - 0.08 * swim, 0.12]);
+  dogs.put(0, dog, T(0.88, 0.49), ro(0.05, -0.32, 0.12 * swim + wave * 0.34), [0, 0.36 + wave, 0, 0]);
+  bots.put(0, bot, T(0.89, 0.49), ro(0.08, T(0.36, -0.2), -0.12 * swim - wave * 0.18), [
+    0,
+    0.43 + wave,
+    0,
+    0,
+  ]);
+  light(add(bot, [0, 0.4, 0.7]), 0.46, [0.94, 0.74, 0.51]);
+  light(add(dog, [0, 0.3, 0.7]), 0.45, [0.34, 0.71, 1.21]);
+  if (!air.seeded) {
+    air.seeded = true;
+    for (let i = 0; i < air.n; i++) {
+      const b = state.L.bubbles[i];
+      b.p = [0, -999, 0];
+      b.s = 0.01;
+    }
+  }
+  for (let i = 0; i < air.n; i++) {
+    const k = (i * 0.382 + 0.12 * t + turn) % 1;
+    const w = i % 2 ? dog : bot;
+    const s = (0.015 + 0.032 * ((i * 0.21) % 1)) * Math.sin(k * Math.PI);
+    air.put(
+      i,
+      [
+        w[0] + 0.2 * Math.sin(i + 2 * k) + k * (i % 2 ? 0.31 : -0.31),
+        w[1] + k * T(3.4, 1.28) + dy,
+        w[2] - 0.24,
+      ],
+      s,
+      [0, 0, 0, 1],
+      [i * 0.04, 1, 0, 1],
+    );
+  }
 }

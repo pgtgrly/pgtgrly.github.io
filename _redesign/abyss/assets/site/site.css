@@ -159,7 +159,7 @@ html:not(.js) .sea {
   text-decoration: none;
   cursor: pointer;
 }
-.front button:hover,
+.front button:where(:not(.apps-nav > *)):hover,
 .go a:hover {
   background: #7fe3f2;
   color: #001015;
@@ -517,4 +517,50 @@ html:not(.js) .inner {
 }
 .front .deep-switch {
   margin: 0;
+}
+/* The scene's light is clipped to the type. The app has its own composited
+   layer when changing so give it an opaque foreground too. */
+.studio .apps,
+.studio .news {
+  color: var(--cold);
+}
+@media (max-aspect-ratio: 82/100) {
+  .js .studio {
+    padding-top: 38svh;
+    padding-bottom: 2.6rem;
+  }
+  .studio .words {
+    line-height: 1.32;
+    gap: 0.42rem;
+  }
+  .studio .go {
+    align-items: center;
+  }
+  .studio .go > * {
+    padding-inline: 0.8rem;
+    min-height: 44px;
+  }
+  .studio .apps h3 {
+    margin-top: 0.15rem;
+  }
+  .studio .apps-nav {
+    margin-top: 0;
+  }
+}
+@media (max-aspect-ratio: 82/100) and (max-height: 730px) {
+  .studio .words {
+    gap: 0.24rem;
+  }
+  .studio .says {
+    font-size: 1rem;
+  }
+  .studio .go {
+    gap: 0.36rem;
+  }
+  .studio .go > * {
+    font-size: 0.96rem;
+  }
+  .studio .apps h3 {
+    font-size: 1.24rem;
+  }
 }

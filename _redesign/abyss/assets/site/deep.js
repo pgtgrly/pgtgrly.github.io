@@ -62,12 +62,11 @@ export function water(cv, { keep }) {
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float'))
     throw new Error('No deep colour.');
   gl.getExtension('OES_texture_float_linear');
-  const wait = gl.getExtension('KHR_parallel_shader_compile'),
-    progs = [];
+  const wait = gl.getExtension('KHR_parallel_shader_compile');
+  const maxSamples = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES)[0] || 0;
   const make = (name, v, f) => {
     const p = gl.createProgram();
     p.name = name;
-    p.src = [v, f];
     p.sh = [
       [gl.VERTEX_SHADER, v],
       [gl.FRAGMENT_SHADER, f],
@@ -79,7 +78,6 @@ export function water(cv, { keep }) {
       return o;
     });
     gl.linkProgram(p);
-    progs.push(p);
     return p;
   };
   const done = (p) => !wait || gl.getProgramParameter(p, wait.COMPLETION_STATUS_KHR);
@@ -89,6 +87,11 @@ export function water(cv, { keep }) {
       throw new Error(
         p.name + ' ' + p.sh.map((s) => gl.getShaderInfoLog(s)).join(' ') + gl.getProgramInfoLog(p),
       );
+    for (const shader of p.sh) {
+      gl.detachShader(p, shader);
+      gl.deleteShader(shader);
+    }
+    p.sh = null;
     p.u = {};
     for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
       const a = gl.getActiveUniform(p, i);
@@ -135,30 +138,44 @@ export function water(cv, { keep }) {
       const f = new Float32Array(n * n * n);
       let a = 0.62;
       for (const m of [4, 8, 16]) {
-        const v = Float32Array.from({ length: m * m * m }, R),
-          k = n / m,
-          g = (x, y, z) => v[(x % m) + (y % m) * m + (z % m) * m * m];
-        for (let z = 0; z < n; z++)
-          for (let y = 0; y < n; y++)
-            for (let x = 0; x < n; x++) {
-              const X = x / k,
-                Y = y / k,
-                Z = z / k,
-                i = X | 0,
-                j = Y | 0,
-                l = Z | 0;
-              let u = X - i,
-                w = Y - j,
-                q = Z - l;
-              u = u * u * (3 - 2 * u);
-              w = w * w * (3 - 2 * w);
-              q = q * q * (3 - 2 * q);
-              const e = (p, q2) => g(i, p, q2) * (1 - u) + g(i + 1, p, q2) * u;
-              f[x + y * n + z * n * n] +=
-                a *
-                ((e(j, l) * (1 - w) + e(j + 1, l) * w) * (1 - q) +
-                  (e(j, l + 1) * (1 - w) + e(j + 1, l + 1) * w) * q);
-            }
+        // Interpolate once along each axis. Neighbouring voxels share
+        // whole rows. No short-lived function or array per voxel.
+        const grid = new Float32Array(m * m * m),
+          row = new Float64Array(n * m * m),
+          plane = new Float64Array(n * n * m),
+          weight = new Float64Array(n),
+          step = n / m,
+          mask = m - 1;
+        for (let i = 0; i < grid.length; i++) grid[i] = R();
+        for (let i = 0; i < n; i++) {
+          const f = (i % step) / step;
+          weight[i] = f * f * (3 - 2 * f);
+        }
+        for (let base = 0; base < m * m; base++) {
+          for (let x = 0; x < n; x++) {
+            const i = (x / step) | 0,
+              u = weight[x];
+            row[base * n + x] = grid[base * m + i] * (1 - u) + grid[base * m + ((i + 1) & mask)] * u;
+          }
+        }
+        for (let z = 0; z < m; z++) {
+          for (let y = 0; y < n; y++) {
+            const j = (y / step) | 0,
+              w = weight[y],
+              at = (z * n + y) * n,
+              from = (z * m + j) * n,
+              to = (z * m + ((j + 1) & mask)) * n;
+            for (let x = 0; x < n; x++) plane[at + x] = row[from + x] * (1 - w) + row[to + x] * w;
+          }
+        }
+        for (let z = 0; z < n; z++) {
+          const l = (z / step) | 0,
+            q = weight[z],
+            at = z * n * n,
+            from = l * n * n,
+            to = ((l + 1) & mask) * n * n;
+          for (let i = 0; i < n * n; i++) f[at + i] += a * (plane[from + i] * (1 - q) + plane[to + i] * q);
+        }
         a *= 0.42;
       }
       for (let i = 0; i < f.length; i++)
@@ -214,10 +231,7 @@ export function water(cv, { keep }) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
     gl.drawBuffers([gl.NONE]);
     gl.readBuffer(gl.NONE);
-    const s = Math.min(
-      samples,
-      gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES)[0] || 0,
-    );
+    const s = Math.min(samples, maxSamples);
     msc = gl.createRenderbuffer();
     gl.bindRenderbuffer(gl.RENDERBUFFER, msc);
     gl.renderbufferStorageMultisample(gl.RENDERBUFFER, s, gl.RGBA16F, w, h);

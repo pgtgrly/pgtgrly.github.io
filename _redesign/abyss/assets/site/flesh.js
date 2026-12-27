@@ -723,8 +723,7 @@ export function knob(fine = 9) {
 }
 // the ledge, its edge, the wall and the floor under it. at(x, z) says how high the ground is
 export function ground(top, low, edge, wide = 34) {
-  const p = pile(),
-    lump = (x, y, z) => 0.34 * fbm(x * 0.3, y * 0.3, z * 0.3, 4) + 0.1 * noise(x * 1.3, y * 1.3, z * 1.3),
+  const lump = (x, y, z) => 0.34 * fbm(x * 0.3, y * 0.3, z * 0.3, 4) + 0.1 * noise(x * 1.3, y * 1.3, z * 1.3),
     up = (x, z) => top + lump(x, 0, z) + 0.05 * (edge - z) * 0.5 - 0.3 * smooth(edge - 1.1, edge, z),
     foot = edge - 6,
     down = (x, z) => low + lump(x, 40, z) - 0.05 * (z - foot) + 1.2 * smooth(foot + 2.2, foot, z),
@@ -753,9 +752,12 @@ export function ground(top, low, edge, wide = 34) {
     const z = foot + ((a - 0.74) / 0.26) ** 1.3 * 17;
     return [x, down(x, z), z];
   };
-  p.sheet(na, nx, point, id);
   return {
-    geo: p.done(),
+    mesh() {
+      const p = pile();
+      p.sheet(na, nx, point, id);
+      return p.done();
+    },
     up,
     down,
     wall: (x, y) => {

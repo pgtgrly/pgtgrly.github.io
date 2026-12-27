@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The deep sea, with your pointer for a lamp. Where everything is, what it wants, and what it does when the light finds it.
 
+import { painted } from './surface.js';
 import { tiles } from './words.js';
 export {
   FIRST,
@@ -159,7 +160,10 @@ const inverse = (m) => {
   return o;
 };
 
-const start = () => import('./scene.js');
+const start = async () => {
+  await painted();
+  return import('./scene.js');
+};
 
 function go() {
   if (!cv) return;
