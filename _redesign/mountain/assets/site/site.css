@@ -72,8 +72,18 @@
   text-underline-offset: 0.25em;
   text-shadow: var(--exits-halo);
 }
+.front :is(.talks a, .stones a, .links a, .when a, .aside a, .aside button, .go a, .go button, .top a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.front :is(.talks a, .stones a) {
+  padding-block: 0.18rem;
+}
 .front :is(.talks a, .stones a, .links a) {
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 .front :is(.top a, .talks a, .stones a, .links a, .when a):hover {
   text-decoration: underline;
@@ -135,7 +145,7 @@
   margin-top: 0.3rem;
 }
 .apps {
-  --app-size: 2.3rem;
+  --app-size: 2.75rem;
   --app-dot: 0.7rem;
   margin-top: 1.3rem;
 }
@@ -197,43 +207,34 @@ html.lit {
 .lit .lit-only {
   display: block;
 }
-.lit .touchable,
-.lit.touchable {
-  cursor: pointer;
-}
 .lit:not(.narrow) {
   font-size: clamp(84%, 2.15vh, 100%); /* a low window gets slightly smaller words */
 }
+/* The camera travels only during the last part of each stop. The words and their
+   patch of cloth rise together if they need more height than the screen has. */
 .lit .stop {
-  height: calc(185vh + var(--over, 0px));
-  margin-bottom: 112vh;
+  height: calc(156svh + var(--over, 0px));
 }
 .lit .stop.first {
-  height: 128vh;
-  margin-bottom: 190vh; /* close by the red cloth, and out over it */
+  height: 116svh;
 }
 .lit .stop.last {
-  margin-bottom: 0;
-}
-.lit .stop.round {
-  height: 420vh;
-  margin-bottom: 0;
+  height: calc(245svh + var(--over, 0px));
 }
 .lit .copy {
-  position: sticky;
-  top: calc(-1 * var(--over, 0px));
-  height: calc(100vh + var(--over, 0px));
+  position: fixed;
+  inset: var(--rise, 0px) 0 auto;
   height: calc(100svh + var(--over, 0px));
   opacity: var(--see, 0);
   pointer-events: none;
   text-shadow: var(--halo);
 }
-.lit .first .copy {
-  opacity: 1;
-}
 .lit .here .copy > *,
 .lit .here .words > * {
   pointer-events: auto;
+}
+.lit .stop:not(.here) .copy * {
+  pointer-events: none;
 }
 .lit h1 {
   position: absolute;
@@ -331,11 +332,11 @@ html.lit {
 .lit .last .copy {
   text-shadow: var(--halo-last);
 }
-.lit .round .aside {
-  --aside-side: auto;
-  right: 0;
-  left: 0;
-  bottom: 22%;
+.lit .last .aside {
+  --aside-gap: 0.75rem;
+}
+.lit .last .words {
+  max-width: calc(100vw - 2 * var(--side));
 }
 .skip {
   background: #ffc36b;
@@ -343,15 +344,6 @@ html.lit {
 }
 
 /* ---- phones, and other windows that are higher than wide ---- */
-.lit.narrow .stop {
-  height: calc(180vh + var(--over, 0px));
-}
-.lit.narrow .stop.first {
-  height: 125vh;
-}
-.lit.narrow .stop.round {
-  height: 420vh;
-}
 .lit.narrow .words,
 .lit.narrow :is(.talks, .stones) {
   right: var(--side);
@@ -380,24 +372,24 @@ html.lit {
   bottom: auto;
 }
 .lit.narrow .talks {
-  top: 38%;
+  top: 34svh;
   grid-template-columns: 1fr;
-  gap: 2.8rem;
+  gap: 2.2rem;
 }
 .lit.narrow .talks li {
   min-height: 0;
   padding: 0.8rem 0.6rem 1.7rem;
 }
 .lit.narrow .talks:is([data-total='4'], [data-total='5'], [data-total='6']) {
-  top: 27%;
+  top: 27svh;
   gap: 1.1rem;
 }
 .lit.narrow .writing .words {
   top: 5%;
 }
 .lit.narrow .stones {
-  top: 27%;
-  bottom: 3%;
+  top: 27svh;
+  bottom: auto;
   justify-content: flex-start;
   gap: 1.1rem;
 }
@@ -418,34 +410,50 @@ html.lit {
   top: auto;
   right: auto;
   left: auto;
-  padding: 52.5svh var(--side) 1.4rem;
+  padding: 49.75svh var(--side) 1rem;
   transform: none;
 }
 .lit.narrow .studio :is(p, .app p) {
-  margin-top: 0.4rem;
-  font-size: 1.05rem;
-  line-height: 1.42;
+  margin-top: 0.18rem;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 .lit.narrow .studio .big {
   margin-top: 0.1rem;
   font-size: 1.15rem;
 }
 .lit.narrow .studio .go {
-  margin-top: 0.7rem;
+  margin-top: 0.4rem;
 }
 .lit.narrow .studio .go a {
   padding: 0.5rem 1rem 0.46rem;
   font-size: 1rem;
 }
 .lit.narrow .apps {
-  margin-top: 0.8rem;
+  margin-top: 0.5rem;
+}
+.lit.narrow .studio .aside {
+  --aside-gap: 0.1rem;
 }
 .lit.narrow .app h3 {
   font-size: 1.4rem;
 }
 .lit.narrow .last .words {
-  bottom: 2.4rem;
+  bottom: 1.7rem;
 }
+.lit.narrow .last .words .aside {
+  --aside-w: 100%;
+}
+.lit.narrow .last .links {
+  gap: 0 2.4rem;
+}
+.lit.narrow .last .links a {
+  font-size: 1.2rem;
+}
+.lit .last .words .go {
+  margin-top: 0.65rem;
+}
+
 @media (max-width: 720px) {
   :root {
     --exits-gap: 1.15rem;
@@ -458,19 +466,19 @@ html.lit {
     display: inline;
   }
   .top {
-    top: 3.4rem;
+    top: 3.8rem;
     gap: 1.4rem;
   }
   .lit .top {
-    top: calc(100svh - 3.9rem);
+    top: 3.8rem;
   }
 }
-.js:not(.lit) .front :is(h1, main, .words) {
+html[data-starting] .front :is(h1, main, .words) {
   visibility: hidden; /* for the moment before the first cloth is up */
 }
 
 /* ---- without the scene: the same hills, drawn flat, and the words one after another ---- */
-html:not(.lit) .front {
+html:not(.lit, .js) .front {
   background:
     url('/assets/site/ridges.svg') center top 9rem / max(100%, 70rem) auto no-repeat,
     linear-gradient(

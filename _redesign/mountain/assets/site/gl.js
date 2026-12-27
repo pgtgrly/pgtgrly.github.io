@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The little that is needed to talk to the graphics card: a program, pictures made of numbers, and noise that repeats.
+import { prepared } from './linking.js';
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const mix = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, v) => {
@@ -24,7 +25,7 @@ export function open(canvas) {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   return gl;
 }
-export function program(gl, fragment) {
+export async function program(gl, fragment) {
   const p = gl.createProgram();
   for (const [type, text] of [
     [gl.VERTEX_SHADER, VERTEX],
@@ -37,6 +38,7 @@ export function program(gl, fragment) {
   }
   gl.bindAttribLocation(p, 0, 'at');
   gl.linkProgram(p);
+  await prepared(gl, [p]);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS))
     throw new Error(gl.getShaderInfoLog(gl.getAttachedShaders(p)[1]) || gl.getProgramInfoLog(p));
   const at = {};

@@ -108,7 +108,7 @@ export function valley({ narrow, fits, score, letters, box, talks, stones, shop 
         put(10.6, 0.15, 0.02, 'flute1', 'dusk', {
           off: -0.9,
           gold: 0.9,
-          ...word(0, 10.6, -0.163 * big, 0.158 + 0.12 * (big - 1), (10.6 * 0.326 * big) / one),
+          ...word(0, 10.6, -0.163 * big, 0.158, (10.6 * 0.326 * big) / one),
         }),
         // a paler cloth between the two words, so that both are read at a glance
         put(10, 0.128, 0.02, 'horns4', 'rose', {
@@ -122,7 +122,7 @@ export function valley({ narrow, fits, score, letters, box, talks, stones, shop 
         put(9.4, 0.0, 0.02, 'flute1', 'indigo', {
           off: -1.5,
           gold: 0.95,
-          ...word(1, 9.4, -0.16 * big, 0.006 - 0.04 * (big - 1), (9.4 * 0.32 * big) / two),
+          ...word(1, 9.4, -0.16 * big, 0.006, (9.4 * 0.32 * big) / two),
         }),
       ]
     : (() => {
