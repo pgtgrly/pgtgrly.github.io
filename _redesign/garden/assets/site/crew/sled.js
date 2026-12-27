@@ -33,10 +33,10 @@ export class Sled {
   step(dt, goal) {
     const { w } = this,
       left = goal - this.at,
-      want = left > 0.02 ? clamp(left * 2.4, 5, left > w.deep * 1.6 ? 60 : 7) : 0;
-    this.v += (want - this.v) * Math.min(1, dt * 5);
+      want = left > 0.02 ? clamp(left * 8.5, 7, Math.max(36, w.deep * 4.8)) : 0;
+    this.v += (want - this.v) * Math.min(1, dt * 13);
     if (left <= 0.02) this.v = 0;
-    this.at = Math.min(goal, this.at + this.v * dt);
+    if (left > 0) this.at = Math.min(goal, this.at + this.v * dt);
     const show = this.moving && w.near(this.at, w.deep * 0.62);
     this.group.visible = show;
     w.sand.u.uFront.value.set(this.at, show ? 0.085 : 0, 0, 0);
