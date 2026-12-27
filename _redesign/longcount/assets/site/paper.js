@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The band over the blog and the posts: today, cut into a course of stone. The light on it comes from where the hand is.
+// The band over the blog and the posts: today, cut into a course of stone. The light on it comes from the last tap.
 import { LIST, CELL } from './signs.js';
 import { read, dayOf } from './count.js';
 const c = document.querySelector('.paper'),
@@ -162,7 +162,7 @@ void main(){vec2 p=u*R;float a=H(p);vec3 N=normalize(vec3(H(p-vec2(1.5,0.))-H(p+
   fit();
   if (!slow)
     addEventListener(
-      'pointermove',
+      'click',
       (e) => {
         const r = c.getBoundingClientRect();
         if (e.clientY > r.bottom + 200) return;
