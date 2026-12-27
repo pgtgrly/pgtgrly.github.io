@@ -76,7 +76,7 @@ export function job({ L, D, scene, tall, art, ledge, zone, boxed, P, topOf }) {
   });
   boxed(z, '.b-job', nx + 0.42, ny - P(0.5, 0.38), nw - P(0.6, 0.8), {
     z: 0.066,
-    fs: P(27, 33),
+    fs: P(27, 36),
     h: ny - low - 0.7,
   });
   for (const [i, { card, text }] of laid.list.entries()) {

@@ -36,6 +36,8 @@ export const write = (some = boxes) => {
       b.d.boil = 0;
     }
     const d = b.d.clear();
+    // Addresses, titles and links are in permanent ink before this sheet comes into view.
+    if (b.zone.i >= 2) d.t0 = 1e6;
     d.z = b.z;
     const base = b.el.getBoundingClientRect(),
       R = document.createRange(),

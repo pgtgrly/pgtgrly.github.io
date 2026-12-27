@@ -5,25 +5,24 @@ const { abs, max, hypot } = Math;
 
 /* the runner */
 export const A = {
-    i: 0,
-    t: 0,
-    hop: null,
-    mode: 'auto',
-    last: -99,
-    air: 0,
-    jumpAt: -9,
-    groundAt: -9,
-    vx: 0,
-    vy: 0,
-    on: null,
-    drop: 0,
-    safe: [0, 0],
-    ladder: null,
-    rope: null,
-    run: null,
-    held: 0,
-  },
-  keys = { left: 0, right: 0, up: 0, down: 0 };
+  i: 0,
+  t: 0,
+  hop: null,
+  mode: 'auto',
+  last: -99,
+  air: 0,
+  jumpAt: -9,
+  groundAt: -9,
+  vx: 0,
+  vy: 0,
+  on: null,
+  drop: 0,
+  safe: [0, 0],
+  ladder: null,
+  rope: null,
+  run: null,
+  held: 0,
+};
 G.A = A;
 for (const r of L.ropes) r.w = 0;
 export const near = () => {

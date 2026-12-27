@@ -1,16 +1,15 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The game: it plays itself along a route until you touch a key; then it is yours.
+// The tour follows the scroll, with a tap to make the little runner jump.
 import { state } from './state.js';
 import { setStyle } from './pen.js';
 import { root, band, q, still, pinned } from './page.js';
 import { loaded } from './faces.js';
-import { look, tall, Z, hero, plan, G } from './stage.js';
+import { look, tall, Z, hero, plan, G, scene, cam, ink } from './stage.js';
 import { W, fit } from './view.js';
 import { write, wrap } from './writing.js';
 import { where, glide } from './scrolling.js';
-import { A, keys } from './runner.js';
+import { A } from './runner.js';
 import { tick } from './moment.js';
-import { keyboard, buttons, press } from './hands.js';
 import { pointer, page } from './pointer.js';
 import { frame, run, later } from './clocks.js';
 
@@ -31,7 +30,7 @@ G.setStyle = (i) => {
   state.style = i;
   setStyle(0, i);
 };
-if (!band) for (const listen of [keyboard, buttons, pointer, page]) listen();
+if (!band) for (const listen of [pointer, page]) listen();
 G.glide = glide;
 G.step = (dt) => tick(dt, false);
 await loaded;
@@ -42,6 +41,9 @@ if (!band) {
   wrap();
 }
 plan();
+if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) {
+  await Promise.all([look.warm(scene, cam), look.warm(ink, cam)]);
+}
 if (still && pinned.at == null) for (const z of Z) z.settle?.(G);
 // he stands at the place of a part that shows it best
 const place = (i) => {
@@ -93,7 +95,7 @@ const live = () => {
   const i = Math.round(state.fc);
   if (i) place(i);
   tick(0.016);
-  lit({ keys, press });
+  lit();
   state.last = performance.now();
   requestAnimationFrame(frame);
 };

@@ -190,7 +190,6 @@ export function nameZone({ D, tall, L, zone, art, ledge, boxed }) {
   pageBomb(z, G1.x + G1.w * (tall ? 0.52 : 0.5), mid);
   const live = streetLife({ D, tall, z, top, R1 });
   // words
-  boxed(z, '.b-how', ...(tall ? [-5.9, base - 1.0, 12.2] : [6.5, -0.75, 5.7]), { fs: tall ? 37 : 24 });
   if (!tall) {
     const r = (z.rope = new Rope(5.25, 0.36, 1.75, z, D.hold));
     L.ropes.push(r);

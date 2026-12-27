@@ -8,8 +8,8 @@ import { hear } from './noise.js';
 const { sin, cos, abs, max, PI } = Math;
 
 export function sheets({ D, scene, tall, ledge, boxed, P, topOf, cx, z }) {
-  const w = P(7.9, 10.7),
-    h = P(4.75, 3.62),
+  const w = P(7.9, 10.95),
+    h = P(4.75, 3.99),
     kinds = [
       [[0.95, 0.945, 0.91], 1],
       [[0.98, 0.9, 0.5], 2],
@@ -104,10 +104,10 @@ export function sheets({ D, scene, tall, ledge, boxed, P, topOf, cx, z }) {
           },
         },
       );
-      boxed(z, `.b-post${i + 1}`, X - w / 2 + P(0.85, 0.85), top - P(0.95, 0.56), w - P(1.5, 1.6), {
+      boxed(z, `.b-post${i + 1}`, X - w / 2 + P(0.85, 0.85), top - P(0.95, 0.42), w - P(1.5, 1.4), {
         z: zz + 0.006,
-        fs: P(26, 31),
-        ...(tall ? { lh: 0.77 } : {}),
+        fs: P(26, 35),
+        ...(tall ? { lh: 0.81 } : {}),
         h: h - P(1.2, 0.6),
         wait: 0.1 + i * 0.1,
       });

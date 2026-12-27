@@ -56,7 +56,7 @@ const down = (n, [x0, y0, x1, y1], S, SH) => {
       },
     ];
   const each = (y1 - y0) / n,
-    k = Math.min(1.2, (each - 0.22) / SH);
+    k = Math.min(0.96, (each - 0.22) / SH);
   return Array.from({ length: n }, (_, i) => {
     const Y = y1 - (i + 0.5) * each,
       left = i % 2 === 0,
@@ -66,7 +66,7 @@ const down = (n, [x0, y0, x1, y1], S, SH) => {
       h = Math.min(each - 0.12, 4.4);
     return {
       slide: { X, Y, k },
-      text: { x, y: Y + h / 2 - 0.1, w: x1 - x0 - w - 1.15, h, fs: n > 4 ? 28 : 31 },
+      text: { x, y: Y + h / 2 - 0.1, w: x1 - x0 - w - 1.15, h, fs: n > 4 ? 29 : 36 },
     };
   });
 };
