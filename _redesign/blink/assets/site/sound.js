@@ -125,6 +125,11 @@ export function toggle() {
 export function hear(k, n, what) {
   if (!on) return;
   const t = A.currentTime + 0.06;
+  if (what === 'watch') {
+    for (let i = 0; i < 4; i++) tone(t + i * 0.49, i % 2 ? 1120 : 980, 0.065, 0.06, 'sine', 0.002);
+    if (n % 2) for (const hz of [722, 1449, 2201]) tone(t + 0.11, hz, 1.45, 0.035, 'sine', 0.006);
+    return;
+  }
   if (what === 'boom') {
     const o = tone(t, 90, 1.6, 0.5, 'sine', 0.02);
     o.frequency.exponentialRampToValueAtTime(26, t + 1.2);
