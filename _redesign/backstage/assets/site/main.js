@@ -286,13 +286,15 @@ function dress() {
     }
   }
   for (const a of acts) {
-    const near = a.g.visible;
+    // The company can still be carrying planks through the wings. Reveal
+    // their type just as the boards come to rest, one act at a time.
+    const near = a.g.visible && Math.abs(v - a.k) < 0.15;
     for (const b of a.boards) {
       let see = near;
       if (near) {
         L2.setFromMatrixPosition(b.g.matrixWorld);
         P2.set(0, 0, 1).transformDirection(b.g.matrixWorld);
-        see = P2.dot(L2.sub(cam.position)) < -0.03;
+        see = P2.dot(L2.sub(cam.position)) < -0.03 && (b.come == null || b.come > 0.97);
       }
       show(b.el, see);
       if (see) lay(b.el, b.g.matrixWorld, 0, 0, -b.w / 2, b.h / 2, b.x0, b.y0, a.U);
@@ -511,6 +513,16 @@ const where = () => {
 };
 const goTo = (u, smooth_ = !calm) =>
   scrollTo({ top: Math.round(stopAt(u)), behavior: smooth_ ? 'smooth' : 'instant' });
+// Follow the finger while the visitor scrolls. Once the audience has
+// settled, carry the nearest set the rest of the way into its light.
+let movedAt = 0;
+addEventListener(
+  'scroll',
+  () => {
+    movedAt = performance.now();
+  },
+  { passive: true },
+);
 let last = 0,
   slow = 0,
   sized = 0;
@@ -531,8 +543,9 @@ function frame(now) {
       house.size(W, H, sharp());
     }
   } else slow = Math.max(0, slow - 0.4);
-  const u = where();
-  v += (u - v) * (1 - Math.exp(-dt * 12));
+  const progress = where();
+  const u = now - movedAt > 155 ? Math.round(progress) : progress;
+  v += (u - v) * (1 - Math.exp(-Math.min(raw, 0.3) * 14));
   if (Math.abs(u - v) < 1e-4) v = u;
   step(dt);
   paint();

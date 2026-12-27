@@ -10,6 +10,9 @@ import { beam, iron, lampShade, bulb, crate } from './parts.js';
 const BK = Math.PI,
   OFF = [7.2, 8.3, 9.3, 10.1, 10.8];
 export class Bow extends Act {
+  // Until the last act has begun its clock must be finite too. The camera
+  // can already see the wings while the last plank is still on stage.
+  t1 = 0;
   zoom = 1.34;
   slim = 1.3;
   set() {
@@ -225,12 +228,14 @@ export class Bow extends Act {
     this.go = 0;
   }
   enter(t) {
+    this.dark = 0;
     this.t1 = t;
   }
   tick(dt, t, S, a) {
     this.a = a;
+    if (!this.here) this.t1 = t;
     const g = (this.go = ease((a + 0.85) / 0.6)),
-      s = this.ctx.still ? 5.9 : t - this.t1,
+      s = this.ctx.still ? 5.9 : this.here ? t - this.t1 : 0,
       H = this.h;
     this.head.g.position.y = this.head.y + (1 - ease((a + 0.8) / 0.55)) * H * 0.8;
     for (const b of this.held) {
@@ -248,7 +253,7 @@ export class Bow extends Act {
       l.c.visible = !lit;
       on += lit ? 0.2 : 0;
     });
-    this.dark += (1 - on - this.dark) * Math.min(1, dt * 9 || 1);
+    this.dark += ((1 - on) * 0.63 - this.dark) * Math.min(1, dt * 9 || 1);
     const gh = smooth(8.8, 9.2, s) * (0.9 + 0.1 * Math.sin(s < 9.6 ? s * 60 : 0));
     this.gb.visible = gh > 0.2;
     this.gl.intensity = 26 * gh;
