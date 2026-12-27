@@ -26,7 +26,8 @@ layout: null
     {% if game %}<div class="r">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3 data-ink>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured><button type="button" data-do="pull">Light the fuse</button>{% if game_later != game_now %} <button type="button" data-do="wait" data-on="Put the last letters back">Wait for the last letters</button>{% endif %}</p></div>{% endif %}
+      {% if game_now %}<p data-featured><button type="button" data-do="pull">Light the fuse</button>{% if game_later != game_now %} <button type="button" data-do="wait" data-on="Put the last letters back">Wait for the last letters</button>{% endif %}</p>
+      {% endif %}<p{% if game_now %} class="crest-action"{% endif %}><button type="button" data-do="crest">Spin the paper wheel</button></p></div>{% endif %}
   </div></section>
   <section class="spread s-stage" aria-labelledby="h-stage"><div class="sheet-in dark">
     <div class="l"><h2 id="h-stage" data-ink>The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p><button type="button" data-do="pull" data-on="Close the curtains">Open the curtains</button> <button type="button" data-do="wheel">Next slide</button></p></div>

@@ -11,7 +11,7 @@ import { sound } from './noise.js';
 import { print } from './print.js';
 import { page } from './paper.js';
 import { uNight } from './stock.js';
-import { dust, cv, blockL, blockR, desk } from './desk.js';
+import { dust, frontCover, blockL, blockR, desk } from './desk.js';
 
 export const ease = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2);
 export function tick(dt, blind) {
@@ -56,7 +56,7 @@ export function tick(dt, blind) {
   show(sides[2], turning);
   show(sides[3], turning);
   if (root.classList.contains('flat') === turning) root.classList.toggle('flat', !turning);
-  if (wipe.value < 1) wipe.value = Math.min(1, wipe.value + dt / 1.1);
+  if (wipe.value < 1) wipe.value = Math.min(1, wipe.value + dt / 0.235);
   print(s, -1, pool[0]);
   print(s, 1, pool[1]);
   if (turning) {
@@ -98,11 +98,7 @@ export function tick(dt, blind) {
   scene.environmentIntensity = mix(0.85, 0.12, state.night);
   dust.material.uniforms.uK.value = on;
   dust.material.uniforms.uT.value = state.t;
-  cv.visible = state.open < 1;
-  if (cv.visible) {
-    cv.rotation.z = op;
-    blockL.visible = false;
-  }
+  frontCover(state.open < 1 ? op : null);
   blockL.visible = state.open >= 1;
   blockR.visible = true;
   desk.visible = true;

@@ -1,6 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words, printed on the pages where the browser puts them.
 import { drawMark } from './kit/studio.js';
+import { before } from './words.js';
+import { apps } from './apps.js';
+import { draw } from './marks.js';
+import { still } from './page.js';
 import { write, ink } from './kit/strokes.js';
 import { state } from './state.js';
 import { TS, pool, sheets, wipe } from './leaves.js';
@@ -75,7 +79,10 @@ function words(x, el) {
         L = cut > 0 ? [T1.slice(0, cut), T1.slice(cut + 1)] : [T1],
         x0 = X + H * 1.14,
         wide = b.width - H * 1.14;
-      drawMark(x, X + H / 2, Y + H / 2, H);
+      if (apps.app && (apps.at || !before)) {
+        x.fillStyle = '#ffd465';
+        draw(x, apps.app, X + H / 2, Y + H / 2, H);
+      } else drawMark(x, X + H / 2, Y + H / 2, H);
       let y = Y + H * (cut > 0 ? 0.33 : 0.5),
         cap = H * 0.46;
       L.forEach((s, i) => {
@@ -153,6 +160,7 @@ export function print(i, side, P) {
   const key = i + ':' + side + ':' + state.version;
   if (P.key === key) return;
   P.key = key;
+  P.ensure();
   const x = P.x,
     k = TS;
   x.setTransform(1, 0, 0, 1, 0, 0);
@@ -168,12 +176,13 @@ export function print(i, side, P) {
     el.style.transform = t;
   }
   P.t.needsUpdate = true;
-  P.m.uniforms;
 }
 // The studio's spread is printed anew for another app. Tell this first, while the old print is still there
 export const reprint = () => {
-  for (const P of pool.slice(0, 2)) P.keep();
-  wipe.value = 0;
+  if (!still && state.pin == null) {
+    for (let i = 0; i < 2; i++) pool[i].keep();
+    wipe.value = 0;
+  }
   state.version++;
 };
 // Longer words, or more of them, get smaller rather than run up under what stands on the page. A list never gets smaller than 15 pixels: what doesn't fit then waits its turn.

@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's spread: its mark, folded, with its two at work on it, and in front of it the ice where the next app is being made.
 import { V } from './kit/geo.js';
+import { still } from './page.js';
 import { smooth } from './kit/shape.js';
 import { apps } from './apps.js';
-import { game, guest, tiles } from './words.js';
+import { before, game, guest, tiles } from './words.js';
 import { Pop, PI, sp, spring } from './pop.js';
 import { bomb } from './bomb.js';
 import { Blast, crumbs } from './blast.js';
@@ -23,7 +24,7 @@ const WIDE = {
     fizz: { x: -7.3, z: 1.7, s: 0.66 },
     robot: { x: 6.2, z: -3.7, s: 1.12, lean: 0.06 },
     dog: { x: 3.1, z: -0.75, s: 0.9, lean: 0.08, slit: 2.5, back: 1.5 },
-    mark: { x: -4.7, z: 0.3, high: 5.2, lean: 0.12 },
+    mark: { x: -2.75, z: -0.35, high: 7.25, lean: 0.21 },
     high: 5.2,
   },
   TALL = {
@@ -33,7 +34,7 @@ const WIDE = {
     fizz: { x: -5.1, z: 0.85, s: 0.8 },
     robot: { x: 5.1, z: -3.2, s: 1.13, lean: 0.3 },
     dog: { x: 0.6, z: -0.15, s: 1.02, lean: 0.24, slit: 2.2, back: 1.1 },
-    mark: { x: -4.0, z: 1.6, high: 5.4, lean: 0.35 },
+    mark: { x: -3.48, z: -0.16, high: 6.21, lean: 0.23 },
     high: 7,
   };
 
@@ -57,14 +58,17 @@ export function studio(w) {
     [zBomb, K] = at.bomb,
     gone = [sp(), sp(), sp()], // the ice and all that is on it: how far it is under the page
     under = (i) => gone[i].x;
-  Object.assign(p, { state: 'whole', when: 0, hot: 0, home: () => !apps.at });
+  Object.assign(p, { state: 'whole', when: 0, hot: 0, home: () => !apps.app || (!apps.at && !!before) });
 
   p.each((f, dt) => {
     // the ice goes first at the front; it comes back from the back
     gone.forEach((o, i) => {
-      const go = apps.at ? 1 : 0;
+      const go = p.home() ? 0 : 1;
       p.since = (p.since ?? 9) + dt / 3;
-      if (p.since > (go ? 2 - i : i + 2) * 0.12) spring(o, go, dt, go ? 90 : 70, go ? 19 : 9);
+      if (still) {
+        o.x = go;
+        o.v = 0;
+      } else if (p.since > (go ? 2 - i : i + 1) * 0.03) spring(o, go, dt, go ? 280 : 185, go ? 27 : 17);
       if (o.x > 1) o.x = 1;
     });
   });
@@ -75,7 +79,8 @@ export function studio(w) {
     others = standing(p, at.mark),
     robo = robot(p, {
       ...at.robot,
-      star: () => (p.state === 'gone' ? null : V(-0.42, -0.32, 0.2).applyMatrix4(mark.end.matrix)),
+      star: () =>
+        !p.home() || p.state === 'gone' ? null : V(-0.42, -0.32, 0.2).applyMatrix4(mark.end.matrix),
     }),
     hound = dog(p, { ...at.dog, strip: 'Tap the strip' }),
     blast = new Blast(p, w, mark, zBomb, at.ice.front + 0.7),
@@ -159,13 +164,22 @@ export function studio(w) {
     if (i >= 0) p.hop(i);
   };
   // another app: the ice goes down through its slits, and the app's own picture comes up
-  apps.on(({ app }) => {
+  const update = (app) => {
+    p.state = 'whole';
+    p.pull = p.hot = p.when = 0;
+    p.goals.pull = 0;
+    p.since = 0;
+    onDog.lie = onRobot.lie = false;
+    others.show(p.home() ? null : app, apps.at);
+  };
+  if (!p.home()) update(apps.app);
+  apps.onFrame(({ app }) => {
     w.sound?.('change');
     p.since = 0;
     p.tugs = 0.9;
     p.used = true;
     robo.touch();
-    others.show(apps.at ? app : null, apps.at);
+    update(app);
   });
   p.finish = () => {
     if (p.waited || !tiles.length) return;
