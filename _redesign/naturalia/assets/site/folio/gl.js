@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The little that is needed to talk to the graphics card: programs, meshes, and somewhere to draw.
+import { linked } from '../linking.js';
 import { FLOATS } from './form.js';
 
 export function open(canvas) {
@@ -26,13 +27,15 @@ export function program(gl, vertex, fragment) {
     return s;
   });
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-    throw new Error(made.map((s) => gl.getShaderInfoLog(s)).join('\n') || gl.getProgramInfoLog(p));
   const at = {};
-  for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
-    const { name } = gl.getActiveUniform(p, i);
-    at[name.replace('[0]', '')] = gl.getUniformLocation(p, name);
-  }
+  linked(gl, p, () => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+      throw new Error(made.map((s) => gl.getShaderInfoLog(s)).join('\n') || gl.getProgramInfoLog(p));
+    for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
+      const { name } = gl.getActiveUniform(p, i);
+      at[name.replace('[0]', '')] = gl.getUniformLocation(p, name);
+    }
+  });
   return { p, at };
 }
 

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The press: cuts bodies into a plate, and lays the finished sheets on the page.
+import { prepared } from '../linking.js';
 import { Bench, numbers, program } from './gl.js';
 import { SHELL_V, SKIN_F, SKIN_V } from './burin.js';
 import { COPPER_F, ENDS_F, GUARD_F, GUARD_V, LEAF_F, LEAF_V, LENS_F } from './paper.js';
@@ -86,6 +87,11 @@ export class Press {
     this.blank = numbers(gl, UNIT.coat, { data: new Uint8Array(4), wide: 2, tall: 2 }).t;
     this.bind(UNIT.coat2, this.blank);
     this.bind(UNIT.rag, this.blank);
+  }
+  // All programs, including those for the endpaper, are on their way before any lookup.
+  async ready() {
+    const { gl } = this;
+    await prepared(gl);
     for (const p of [this.skin, this.shell, this.leaf, this.copper, this.guard, this.brass, this.ends]) {
       gl.useProgram(p.p);
       for (const [name, unit] of [

@@ -5,7 +5,6 @@ import { clamp, smooth } from './folio/sums.js';
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-export const PEEL = 2; // windows of scrolling for the first sheet and its copper
 const PAD = 0.12; // the canvas is a little taller than the window, so that quick scrolling never shows its end
 const ROLL = [0.04, 0.5]; // while the sheet is being rolled off, as a part of that
 const WIPE = [0.52, 0.92]; // and while the ink is wiped
@@ -30,7 +29,11 @@ export class Book {
     this.canvas.style.width = `${w / this.D}px`;
     this.canvas.style.height = `${h / this.D}px`;
     const y = scrollY;
-    this.long = still ? 0 : PEEL * this.H;
+    // The sheet and its copper occupy one extra screen, measured with the browser bars in place.
+    this.long =
+      still || !this.first
+        ? 0
+        : Math.max(0, this.parts[0].offsetHeight - this.first.el.parentElement.offsetHeight);
     this.tops = this.parts.map((el) => el.getBoundingClientRect().top + y);
     this.ends = this.parts.map((el) => el.getBoundingClientRect().bottom + y);
     this.end = document.documentElement.scrollHeight;
@@ -87,8 +90,10 @@ export class Book {
         continue;
       }
       const top = s.rect[1] - this.y;
-      const from = this.H * 0.9;
-      const over = Math.max(this.H * 0.4, 220);
+      const from = this.H * (this.phone ? 0.9 : 1.04);
+      // A second row of prints often shares the same spread on a wide page.
+      // Peel the tissues as that row enters, before readers stop to look at the plate.
+      const over = Math.max(this.H * (this.phone ? 0.4 : 0.275), 200);
       const t = still ? 1 : clamp((from - top) / over);
       s.lifted = t !== s.turned;
       s.turned = t;

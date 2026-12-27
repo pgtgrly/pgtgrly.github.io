@@ -1,6 +1,6 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "A book of plates"
-says: "Old engravings you can pick up and turn."
+says: "A folio of hand-coloured engravings. Tap an animal to see the fine lines."
 early: js
 early_inner: js
 hold: true # the plates lie where the script puts them, so the page waits for it a moment

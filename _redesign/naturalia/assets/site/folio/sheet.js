@@ -165,19 +165,13 @@ export class Sheet {
         it.t += dt * smooth(0, 0.4, it.live) * (it.pace ?? 1);
         moved = true;
       }
-      if (!it.held) {
-        const far = Math.abs(it.spin[0]) + Math.abs(it.spin[1]);
-        if (far > 1e-3 || Math.abs(it.fall[1]) > 1e-3) {
-          // let go, it turns on for a little and then lies down as it was
-          for (const k of [0, 1]) {
-            const round = k ? Math.round(it.spin[1] / (Math.PI * 2)) * Math.PI * 2 : 0;
-            it.fall[k] += ((round - it.spin[k]) * 9 - it.fall[k] * 3.6) * dt;
-            it.spin[k] += it.fall[k] * dt;
-          }
-          moved = true;
-        } else if (far) it.spin = [0, 0];
-      } else if (it.pulled) {
-        it.pulled = false;
+      // A tap tips the animal, then the springs return it to its engraving.
+      if (Math.abs(it.spin[1]) + Math.abs(it.fall[1]) > 1e-3) {
+        it.fall[1] -= (it.spin[1] * 12 + it.fall[1] * 4.5) * dt;
+        it.spin[1] += it.fall[1] * dt;
+        moved = true;
+      } else if (it.spin[1]) {
+        it.spin[1] = it.fall[1] = 0;
         moved = true;
       }
       if (moved) {
