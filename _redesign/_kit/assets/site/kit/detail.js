@@ -95,6 +95,26 @@ export class Detail {
     this.list.push({ mesh, least, shape: this.shapes.get(g) });
     return mesh;
   }
+  // Restore the caller's mesh before it is replaced. Other meshes can
+  // still be using the same shape. Only the simplifications belong to us.
+  remove(mesh) {
+    const i = this.list.findIndex((entry) => entry.mesh === mesh);
+    if (i < 0) return mesh;
+    const { shape } = this.list[i];
+    this.list.splice(i, 1);
+    const [{ g: source }, { g: dark }] = shape.from;
+    mesh.geometry = source;
+    if (!this.list.some((entry) => entry.shape === shape)) {
+      this.shapes.delete(source);
+      const variants = new Set();
+      for (const { made } of shape.from) {
+        for (const g of made.values()) if (g !== source && g !== dark) variants.add(g);
+        made.clear();
+      }
+      for (const g of variants) g.dispose();
+    }
+    return mesh;
+  }
   // before a picture is painted: who looks, how high the picture is, and whether it is only for the shadows
   look(cam, high, sun = cam.isOrthographicCamera) {
     cam.updateMatrixWorld();
