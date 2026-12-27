@@ -7,11 +7,10 @@ import { bomb, pictureOf, sweep, pourSlice } from '../stops/picture.js';
 import { sound } from '../voice.js';
 import { crew, dust } from './crew.js';
 
-const UP = 0.5, // seconds
-  DOWN = 0.62;
+const UP = 0.24, // seconds
+  DOWN = 0.32;
 const jump = { on: false, down: false, h: 0, way: 1, pic: null, app: null, at: 0 };
-let seed = 1,
-  landed = null;
+let seed = 1;
 export const leaping = () => jump.on;
 const high = (h) => Math.sin((h * Math.PI) / 2);
 // how far the dog's middle goes up, in dots, and how far above or below the middle of the picture it is then, in metres
@@ -25,12 +24,14 @@ const where = () => {
   const { foot, far } = heights();
   return (foot - far * high(jump.h) - crew.o.mark.z) * live.U;
 };
-// done: called when the dog is back on its feet
+export function land() {
+  jump.on = false;
+  jump.pic = null;
+}
 export function jumpTo(app, way) {
   jump.app = app;
   jump.way = way < 0 ? -1 : 1;
   jump.down = false;
-  jump.pic?.tex.dispose();
   jump.pic = null;
   if (!jump.on) {
     jump.on = true;
@@ -39,10 +40,6 @@ export function jumpTo(app, way) {
     sound.play('bark', { gain: 0.7 });
   }
   sound.play('swish');
-  return new Promise((done) => {
-    landed?.();
-    landed = done;
-  });
 }
 // how the dog holds itself while it jumps. Gives back how far up and how far over it is (in dots), its turn, and which way it looks
 export function leap(body, pose) {
@@ -80,18 +77,15 @@ every.push((dt) => {
       jump.down = true;
       jump.pic = jump.app && pictureOf(jump.app);
       jump.at = -R;
-      landed?.();
-      landed = null;
     }
     return;
   }
   jump.h = Math.max(0, jump.h - dt / DOWN);
-  const z = Math.min(R, where());
-  if (jump.pic && z > jump.at) for (let i = 0; i < 3; i++) pourSlice(jump.at, z, jump.pic, seed++);
+  const z = jump.h ? Math.min(R, where()) : R;
+  if (jump.pic && z > jump.at) pourSlice(jump.at, z, jump.pic, (seed += 3));
   jump.at = z;
   if (jump.h <= 0) {
     jump.on = false;
-    jump.pic?.tex.dispose();
     jump.pic = null;
   }
 });

@@ -238,14 +238,22 @@ void main(){vec2 c=floor(gl_FragCoord.xy/uN.w),o=vec2(h(c+uN.x),h(c+uN.x+7.7))-.
       Math.min(box[3], from.z1, to.z1),
     ];
     if (now[0] >= now[2] || now[1] >= now[3]) return;
-    const g = oblong(now);
+    const g = (this.transfer ??= oblong(now));
+    const a = g.attributes.position,
+      [x, z, X, Z] = now;
+    a.setXY(0, x, z);
+    a.setXY(1, X, z);
+    a.setXY(2, X, Z);
+    a.setXY(3, x, z);
+    a.setXY(4, X, Z);
+    a.setXY(5, x, Z);
+    a.needsUpdate = true;
     this.sharp(from, true); // so that it can be read before it was ever made smaller
     this.backU.t.value = from.rt.texture;
     this.backU.uQ.value.set(from.x, from.z, from.w / 2, from.h / 2);
     this.only = to;
     this.#over(g, now, this.back);
     this.only = null;
-    g.dispose();
   }
   drop() {
     for (const t of this.tiles) t.rt.dispose();
@@ -399,13 +407,9 @@ void main(){vec2 c=floor(gl_FragCoord.xy/uN.w),o=vec2(h(c+uN.x),h(c+uN.x+7.7))-.
     this.any.material = this.fill;
     this.each(...box, this.as);
   }
-  // a flat shape filled with powder of one colour for each corner. geometry: position [x, z], color
-  shape(geometry, box, many = 0.94) {
-    this.tint(geometry, 0, geometry.attributes.position.count, box, many);
-  }
-  // take up whatever lies inside a flat shape
-  clearShape(geometry, box) {
-    this.#over(geometry, box, this.clean);
+  // The moving figures share a larger sheet of triangles. Draw only this pose.
+  clearShape(geometry, box, count) {
+    this.#over(geometry, box, this.clean, count);
   }
   // pour the part of a picture that lies inside a flat shape
   pourShape(geometry, box, pic, seed) {
@@ -418,9 +422,9 @@ void main(){vec2 c=floor(gl_FragCoord.xy/uN.w),o=vec2(h(c+uN.x),h(c+uN.x+7.7))-.
       this.#over(geometry, box, this.part);
     }
   }
-  #over(geometry, box, material) {
+  #over(geometry, box, material, count = Infinity) {
     this.send();
-    geometry.setDrawRange(0, Infinity);
+    geometry.setDrawRange(0, count);
     this.any.geometry = geometry;
     this.any.material = material;
     this.each(...box, this.as);
@@ -440,14 +444,51 @@ void main(){vec2 c=floor(gl_FragCoord.xy/uN.w),o=vec2(h(c+uN.x),h(c+uN.x+7.7))-.
 
 const WHITE = [1, 0.985, 0.95];
 // a strip along a row of points [x, z, ...], for the line shader. along is negative on the left side
-export function strip(p, s0 = 0) {
-  const n = p.length / 2,
-    P = new Float32Array(n * 4),
-    N = new Float32Array(n * 4),
-    S = new Float32Array(n * 2),
-    I = new (n * 2 > 65535 ? Uint32Array : Uint16Array)((n - 1) * 6),
-    box = [1e9, 1e9, -1e9, -1e9],
-    L = new Float32Array(n);
+function ribbon(capacity, moving) {
+  const g = new T.BufferGeometry();
+  g.boundingSphere = new T.Sphere();
+  const alloc = (id, size) => {
+    const array = new Float32Array(capacity * size * 2);
+    const a = new T.BufferAttribute(array, size);
+    if (moving) a.setUsage(T.DynamicDrawUsage);
+    g.setAttribute(id, a);
+    return array;
+  };
+  const I = new (capacity * 2 > 65535 ? Uint32Array : Uint16Array)((capacity - 1) * 6);
+  for (let i = 0, k = 0; i < capacity - 1; i++, k += 2) {
+    const j = i * 6;
+    I[j] = k;
+    I[j + 1] = I[j + 4] = k + 1;
+    I[j + 2] = I[j + 3] = k + 2;
+    I[j + 5] = k + 3;
+  }
+  g.setIndex(new T.BufferAttribute(I, 1));
+  return {
+    g,
+    P: alloc('position', 2),
+    N: alloc('side', 2),
+    S: alloc('along', 1),
+    L: new Float32Array(capacity),
+    n: 0,
+    box: [],
+  };
+}
+// The long path stays on the floor. The pen only needs one ribbon for
+// every moving outline, including the wick, elbows, paws and tail.
+let pen;
+export function stroke(p, s0 = 0) {
+  const n = p.length / 2;
+  if (!pen || pen.L.length < n) {
+    pen?.g.dispose();
+    pen = ribbon(2 ** Math.ceil(Math.log2(Math.max(64, n))), true);
+  }
+  return strip(p, s0, pen);
+}
+export function strip(p, s0 = 0, draw = ribbon(p.length / 2, false)) {
+  const n = (draw.n = p.length / 2),
+    { P, N, S, L, box } = draw;
+  box[0] = box[1] = 1e9;
+  box[2] = box[3] = -1e9;
   let s = s0 + 1e-4;
   for (let i = 0; i < n; i++) {
     const a = Math.max(0, i - 1),
@@ -463,22 +504,22 @@ export function strip(p, s0 = 0) {
     box[1] = Math.min(box[1], z);
     box[2] = Math.max(box[2], x);
     box[3] = Math.max(box[3], z);
-    P.set([x, z, x, z], i * 4);
-    N.set([-dz / l, dx / l, -dz / l, dx / l], i * 4);
+    const j = i * 4;
+    P[j] = P[j + 2] = x;
+    P[j + 1] = P[j + 3] = z;
+    N[j] = N[j + 2] = -dz / l;
+    N[j + 1] = N[j + 3] = dx / l;
     S[i * 2] = -s;
     S[i * 2 + 1] = s;
-    if (i < n - 1) {
-      const k = i * 2;
-      I.set([k, k + 1, k + 2, k + 2, k + 1, k + 3], i * 6);
+  }
+  if (draw === pen) {
+    for (const a of Object.values(draw.g.attributes)) {
+      a.clearUpdateRanges();
+      a.addUpdateRange(0, 2 * n * a.itemSize);
+      a.needsUpdate = true;
     }
   }
-  const g = new T.BufferGeometry();
-  g.boundingSphere = new T.Sphere();
-  g.setAttribute('position', new T.BufferAttribute(P, 2));
-  g.setAttribute('side', new T.BufferAttribute(N, 2));
-  g.setAttribute('along', new T.BufferAttribute(S, 1));
-  g.setIndex(new T.BufferAttribute(I, 1));
-  return { g, box, L, n };
+  return draw;
 }
 // a line somebody draws by letting flour run out between finger and thumb. pts: [x, z, ...] in metres
 export class Line {
@@ -528,9 +569,8 @@ export class Line {
       if (L[i] > a + 1e-6 && L[i] < b - 1e-6) q.push(this.p[i * 2], this.p[i * 2 + 1]);
     const e = this.at(b);
     q.push(e[0], e[1]);
-    const s = strip(q, a);
+    const s = stroke(q, a);
     f.run(s.g, 0, s.n - 1, s.box, { w: this.w * 0.34, seed: this.seed, c: this.c, lift: f.lifting });
-    s.g.dispose();
   }
 }
 // a pinch dropped in one place

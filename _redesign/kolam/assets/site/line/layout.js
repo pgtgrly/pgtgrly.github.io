@@ -10,7 +10,7 @@ import { arrange, base, widths } from './arrange.js';
 import { legs, where, look1 } from './journey.js';
 import { ready, line } from './line.js';
 import { places } from './place.js';
-import { pen } from './pour.js';
+import { pen, release } from './pour.js';
 import { layFloor } from './sheets.js';
 import { thread } from './thread.js';
 
@@ -149,7 +149,7 @@ export function layout(start) {
   for (const p of live.plan?.parts || []) {
     p.geo?.g.dispose();
     p.petals?.dispose();
-    p.pic?.tex.dispose();
+    if (p.pic) release(p.pic);
   }
   root.classList.toggle('tall', tall);
   root.classList.toggle('flat', o.flat);

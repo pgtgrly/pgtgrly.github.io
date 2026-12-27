@@ -33,14 +33,14 @@ export function mark(p) {
   yard.clear = () => flour.clearShape(g, box);
 }
 // take up what lies in any other box, right up to the line
-export function takeUp(box) {
+export function takeUp(box, previous) {
   const [a, b, c, d] = box,
     k = FINE / live.U,
     w = Math.ceil((c - a) * k),
     h = Math.ceil((d - b) * k),
-    g = cells(line(box, k, w, h, 0.22), w, h, a, b, k);
+    g = previous ?? cells(line(box, k, w, h, 0.22), w, h, a, b, k);
   flour.clearShape(g, box);
-  g.dispose();
+  return g;
 }
 // where the line is: every part of it that comes into the box, with its loops. wide: how much of the floor goes with it, in dots
 function line([a, b, c, d], k, w, h, wide = 0.46) {
@@ -65,7 +65,9 @@ function line([a, b, c, d], k, w, h, wide = 0.46) {
       x.fill(loop);
     }
   }
-  return x.getImageData(0, 0, w, h).data;
+  const pixels = x.getImageData(0, 0, w, h).data;
+  x.canvas.width = x.canvas.height = 0;
+  return pixels;
 }
 // all the other cells as one flat shape, a strip for every run of them
 function cells(taken, w, h, a, b, k) {
