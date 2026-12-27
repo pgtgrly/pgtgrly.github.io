@@ -16,11 +16,11 @@ layout: null
 <div class="shelf" data-over>
   <canvas class="pile" aria-hidden="true"></canvas>
   <div class="lamps" role="group" aria-label="{{ s.lamp }}">{% for l in s.lamps %}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ l }}</button>{% endfor %}</div>
-  <p class="tally">{{ s.hint }}</p>
+  <p class="clean">{{ s.hint }}</p>
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 </div>
 <header class="stop hero" data-stop="name">
-  <h1>Pranav Garg</h1>
+  <h1>{{ t.name }}</h1>
   <p class="hint aside">{{ s.touch }}</p>
 </header>
 <main id="work">
@@ -37,7 +37,7 @@ layout: null
 {% endfor %}</main>
 <footer class="stop end" data-stop="end">
   <div class="label"><h2>{{ s.end.title }}</h2><p class="note aside look">{{ s.end.text }}</p>
-    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p><p class="go"><button type="button" class="brown">{{ s.end.brown }}</button><a href="#top">{{ s.end.again }}</a></p></div>
+    <p class="ends">{% assign ordered = routes | concat: t.links | concat: t.ways %}{% for l in ordered %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p><p class="go"><button type="button" class="brown">{{ s.end.brown }}</button><a href="#top">{{ s.end.again }}</a></p></div>
 </footer>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
