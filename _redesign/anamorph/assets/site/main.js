@@ -11,6 +11,7 @@ import { Boards } from './boards.js';
 import { Swarm } from './swarm.js';
 import { Crew } from './crew.js';
 import { Fuse } from './fuse.js';
+import { dwell } from './dwell.js';
 import { Hands } from './hands.js';
 import { Paint } from './words-on-walls.js';
 import { clamp, smooth } from './kit/shape.js';
@@ -30,7 +31,7 @@ const stops = $$('.stop'),
   LAST = stops.length - 1,
   marks = $$('.plan a'),
   you = $('.you');
-const LEG = [1.9, 3, 2.2, 1.7, 2]; // how much scrolling each part of the walk takes, in windows
+const LEG = [1.54, 1.8, 1.67, 1.55, 1.65]; // how much scrolling each part of the walk takes, in windows
 const EXPO = [0.62, 0.62, 0.74, 0.72, 0.64, 0.6], // the eye getting used to the light
   TALL_BLOG = 1.2;
 
@@ -65,7 +66,7 @@ let tops = [0],
 
 const wantU = () => {
   for (let i = 0; i < LAST; i++)
-    if (scrollY < tops[i + 1]) return i + clamp((scrollY - tops[i]) / (tops[i + 1] - tops[i]));
+    if (scrollY < tops[i + 1]) return dwell(i + clamp((scrollY - tops[i]) / (tops[i + 1] - tops[i])), 0.31);
   return LAST;
 };
 const pace = { slow: 0, heavy: 0, dpr: 1, last: 0 };
@@ -89,7 +90,7 @@ function size() {
   const sharp = devicePixelRatio || 1;
   w.hall.size(W, H, held ? Math.min(sharp, 2) : Math.min(sharp, w.small ? 2 : 1.6) * pace.dpr, s);
   w.hall.roof.visible = layout === 'wide';
-  paint.again();
+  w.repaint();
   swarm.size();
   boards.paint();
   crew.size();
@@ -101,27 +102,16 @@ function walkOn(dt) {
   const { sway, walk } = w;
   if (pin == null) {
     const to = w.still ? Math.round(wantU()) : wantU();
-    w.u = w.still ? to : w.u + (to - w.u) * (1 - Math.exp(-dt * 5));
+    w.u = w.still ? to : w.u + (to - w.u) * (1 - Math.exp(-dt * 13));
     if (Math.abs(to - w.u) < 0.0004) w.u = to;
     if (Math.abs(to - w.u) > 0.02 && walk.X) walk.X *= Math.exp(-dt * 4);
     if (intro > 0) intro = w.still || wantU() > 0.03 ? 0 : Math.max(0, intro - dt / 1.9);
   }
-  if (!hands.down) {
-    const f = Math.exp(-dt * (hands.over ? 6 : 1.15));
-    sway.X *= f;
-    sway.Y *= f;
-  }
-  // nobody has moved for a while: a small step aside gives the trick away
-  if (
-    !w.still &&
-    pin == null &&
-    !hands.drag &&
-    w.idle > 5 &&
-    Math.abs(w.u - Math.round(w.u)) < 0.01 &&
-    w.u < 5
-  ) {
+  // The cloud turns to show its depth only at the entrance. All the later inscriptions stay aligned.
+  sway.X = 0;
+  if (!w.still && pin == null && w.u < 0.001 && w.idle > 5) {
     const k = ((w.idle - 5) % 11) / 4;
-    if (k < 1) sway.X = Math.sin(k * Math.PI * 2) * 0.075 * Math.sin(k * Math.PI);
+    if (k < 1) sway.X = Math.sin(k * Math.PI * 2) * 0.06 * Math.sin(k * Math.PI);
   }
   const g = 1 - Math.exp(-dt * 7);
   sway.x += (sway.X - sway.x) * g;
@@ -144,7 +134,7 @@ function step(dt) {
     near = t < 0.5 ? A : B,
     k = Math.min(t, 1 - t),
     off = Math.abs(side) * 12 + Math.abs(w.sway.y) + fuse.shake,
-    there = k < 0.004 && off < 0.02;
+    there = k < 0.007 && (near === 0 || off < 0.025);
   pose(w.layout, A, B, t, E, side);
   E.y = Math.max(0.4, E.y + w.sway.y);
   if (fuse.shake > 0.01) {
@@ -161,7 +151,6 @@ function step(dt) {
   paint.words(A + 1, t > 0 ? smooth(0.58, 0.84, t) : 0);
   lens(A, B, t, near, off);
   hall.eye(E);
-  hands.step();
   map(near);
   byItself(dt, near, there);
   w.dirty = true;
@@ -308,7 +297,8 @@ function news() {
   });
 }
 
-function start() {
+async function start() {
+  await D.fonts?.load('700 20px "Hanken Grotesk"');
   w.hall = new Hall($('.hall'), { still: w.still, small: w.small });
   tuckIn(w.hall.half);
   paint = new Paint(w);
@@ -320,6 +310,25 @@ function start() {
   hands = new Hands(w, swarm, crew, fuse);
   crew.hands = hands;
   w.repaint = () => {
+    const { layout, H } = w;
+    // Allow for a wrapped title and for changes to the size of the actual app.
+    // The paint pass below must see the same positions as the links.
+    for (const copy of copies) {
+      const blocks = [...copy.children].filter((block) => block.offsetHeight && !block.matches('.five'));
+      for (const block of blocks) {
+        block.style.removeProperty('--lift');
+        block.removeAttribute('data-plaque');
+      }
+      if (layout !== 'tall' || !copy.closest('#studio,#blog,#talks,#links')) continue;
+      let bottom = H - 20;
+      for (const block of blocks.reverse()) {
+        const rect = block.getBoundingClientRect();
+        const shift = Math.max(0, Math.ceil(rect.bottom - bottom));
+        if (shift > 0) block.style.setProperty('--lift', -shift + 'px');
+        block.toggleAttribute('data-plaque', rect.top - shift < H * 0.43);
+        bottom = rect.top - shift - 10;
+      }
+    }
     paint.again();
     w.dirty = true;
   };
@@ -329,9 +338,11 @@ function start() {
   };
   size();
   swarm.put(w.place());
+  if (w.hall.look.r.getContext().getExtension('KHR_parallel_shader_compile'))
+    await Promise.all([w.hall.scene, w.hall.mirScene].map((scene) => w.hall.look.warm(scene, w.hall.cam)));
   if (pin == null) {
     w.u = w.still ? Math.round(wantU()) : wantU();
-    if (!w.still && w.u < 0.03) intro = 1;
+    if (!w.still && w.u < 0.03) intro = 0.28;
   }
   links();
   news();
