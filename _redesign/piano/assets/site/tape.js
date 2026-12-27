@@ -35,7 +35,7 @@ export class Tape {
     w.keys.swing(n, v);
     w.keys.sound(n, v, 1.6);
     if (w.view.z > 1.02 || w.calm) return fingers.set(n, null); // too far from the paper to punch it
-    if (w.auto) w.play(false);
+
     if (this.state !== 'rec') this.#blank();
     this.rest = 0;
     const s = { t: track(n), a: this.at + OFF, b: this.at + OFF + w.p.pit * 0.8, c: 0, n, v };

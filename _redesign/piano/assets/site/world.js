@@ -22,7 +22,7 @@ export class World {
     this.pan = 0; // how far down you are looking, to the pedals
     this.pace = 0; // how fast it runs, 0 to 1
     this.shift = this.pull = 0; // to one side, and taut
-    this.auto = false;
+
     this.scale = card.soft && !still && !pinned ? 0.5 : 1;
     this.m = { x: -999, y: -999, vx: 0, on: 0 }; // the pointer
     this.fresh = { keys: true, act: true, paper: true, under: true, all: true }; // what has to be drawn again

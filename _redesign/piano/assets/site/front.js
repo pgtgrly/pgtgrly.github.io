@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The page with the words: scrolling, the roll that runs by itself, the studio, the places behind the paper.
+// The page with the words: scrolling, the studio, the places behind the paper.
 import { clamp, mix } from './kit/shape.js';
 import { $, paper, pinned, roll } from './page.js';
 import { World } from './world.js';
@@ -19,7 +19,7 @@ export class Front extends World {
     super(card);
     // no tune of its own: every note is a hole that has reached the bar
     this.sound = new Sound({ ...plan, music: null });
-    this.from = scrollY; // where the page is, a moment behind the wheel
+    this.from = scrollY; // where the page is, a moment behind the scroll position
     this.tiles = new Tiles(this);
     this.bang = new Bang(this);
     this.run = new Run(this);
@@ -30,12 +30,17 @@ export class Front extends World {
   open() {
     if (!this.fit()) return false;
     this.tiles.spell(apps.app);
+    // Print the new line as soon as the reel clicks. Only the disc needs to travel.
+    apps.words = (from, to, d) => {
+      from.removeAttribute('data-going');
+      if (this.calm) return;
+      to.animate([{ transform: 'translateY(' + d * 0.55 + 'em)' }, { transform: 'none' }], {
+        duration: 280,
+        easing: 'cubic-bezier(.18,.8,.24,1)',
+      });
+    };
     this.places = new Places(this);
     this.hands = new Hands(this);
-    $('[data-sound]')?.addEventListener(
-      'click',
-      () => this.sound.on && !this.calm && !this.auto && this.play(true),
-    );
     this.from = scrollY;
     this.pos = this.last = this.way.along(this.from).pos;
     if (!pinned && !this.calm && scrollY < 5) this.pos = this.last = this.p.base - 150; // it starts by winding itself on
@@ -48,7 +53,7 @@ export class Front extends World {
   lay() {
     const { p } = this,
       { style } = document.body;
-    style.height = 'auto';
+    // Keep the current scroll range while measuring. A shorter temporary body resets scrollY.
     roll.style.transform = roll.style.opacity = '';
     if (this.places) this.places.was = '';
     this.roll.fill();
@@ -60,30 +65,11 @@ export class Front extends World {
     this.high = paper.offsetHeight;
     style.height = `${Math.ceil(this.way.end + p.H + p.deep)}px`;
   }
-  /* ---- running by itself ---- */
-  play(on) {
-    this.auto = on;
-    this.feed = scrollY;
-    const b = $('[data-do="play"]');
-    b.textContent = on ? 'Stop the roll' : 'Play the roll';
-    b.setAttribute('aria-pressed', on);
-    this.sound.play('lever');
-    if (!on || scrollY < this.way.end - 4) return;
-    scrollTo({ top: 0, behavior: 'instant' });
-    this.feed = 0;
-  }
-  #roll(dt) {
-    this.feed += this.roll.speed * dt * this.way.rate(this.feed) * (1 + 0.02 * Math.sin(this.t * 1.4));
-    if (Math.abs(this.feed - scrollY) > 60) this.feed = scrollY;
-    scrollTo({ top: this.feed, behavior: 'instant' });
-    if (this.feed >= this.way.end) this.play(false);
-  }
   /* ---- time ---- */
   jump() {
     this.advance(0, true);
   }
   advance(dt, jump = false) {
-    if (this.auto) this.#roll(dt);
     this.#scroll(dt, jump);
     const { way, tape, bang, p } = this;
     this.places.show();
@@ -110,8 +96,7 @@ export class Front extends World {
   }
   #scroll(dt, jump) {
     const { way, p } = this;
-    this.from =
-      this.calm || jump ? scrollY : mix(this.from, scrollY, Math.min(1, dt * (this.auto ? 60 : 11)));
+    this.from = this.calm || jump ? scrollY : mix(this.from, scrollY, Math.min(1, dt * 18));
     if (Math.abs(this.from - scrollY) < 0.05) this.from = scrollY;
     Object.assign(way.view, way.along(this.from));
     this.want = way.view.pos;
