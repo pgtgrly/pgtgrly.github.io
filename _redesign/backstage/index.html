@@ -15,7 +15,7 @@ layout: null
 <div class="set" aria-hidden="true"><canvas></canvas></div>
 <header class="face hero" data-act="hero">
   <div class="card page">
-    <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+    <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
     <div class="say"><p class="bio">{{ t.bio }}</p></div>
     <h1 class="name">{% assign w = t.name | split: " " %}{% for x in w %}<span>{{ x }}</span>{% unless forloop.last %}{{ " " }}{% endunless %}{% endfor %}</h1>
   </div>
@@ -29,7 +29,7 @@ layout: null
   </section>
   <section class="face talks" id="talks" data-act="talks" aria-labelledby="h-talks">
     <div class="card job"><h2 id="h-talks">{{ t.job }}</h2><p>{{ t.talking }}</p></div>
-    {% for k in t.talks %}<article class="card sign"><h3><a href="{{ k.url }}">{{ k.short }}</a></h3><p>{{ k.event }}, {{ k.place }}</p></article>{% endfor %}
+    {% for k in t.talks %}<article class="card sign"><a href="{{ k.url }}"><h3>{{ k.short }}</h3><p>{{ k.event }}, {{ k.place }}</p></a></article>{% endfor %}
   </section>
   <section class="face writing" id="writing" data-act="writing" aria-labelledby="h-writing">
     <div class="card head"><h2 id="h-writing">Writing</h2><p><a href="/blog/">{{ t.say.posts }}</a></p></div>

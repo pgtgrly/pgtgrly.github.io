@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The stage manager. Reads the page you see, builds what holds it up, and turns it round when you scroll or pull.
+// The stage manager. Reads the page you see, builds what holds it up, and turns it round when you scroll.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { House } from './house.js';
@@ -328,12 +328,10 @@ function script(dt) {
     if (intro > 4.5 && !script.b) {
       script.b = 1;
       S.ajar = 1;
-      root.classList.add('known');
     }
     if (v > 0.1 && !script.b) {
       script.a = script.b = 1;
       S.ajar = 1;
-      root.classList.add('known');
     }
     if (front && intro > gagAt) {
       gagAt = intro + 6 + Math.random() * 6;
@@ -440,7 +438,7 @@ function step(dt) {
   EYEH[0] = P2.x;
   EYEH[1] = P2.y;
   EYEH[2] = P2.z;
-  hero.seek = script.mouse ? [script.mouse[0], script.mouse[1], 5] : [0, 3, 9];
+  hero.seek = [0, 3, 9];
   for (const f of crew.hands)
     if (!f.gone && f.home.visible) {
       if (f.home === hero.g) S.eye = EYEH;
@@ -477,7 +475,7 @@ function fit() {
   if (!innerWidth || !innerHeight) return false;
   calmly = 0;
   const again = W > 0;
-  root.classList.add('live');
+  root.classList.add('live', 'known');
   W = room_.clientWidth;
   H = room_.clientHeight;
   const pg = FACES[0].firstElementChild;
@@ -498,7 +496,7 @@ function fit() {
   return true;
 }
 // ---- where you are: each stop has some room before the next change begins
-const REST = 0.13,
+const REST = 0.315,
   stopAt = (u) => {
     const i = Math.min(AT.length - 2, Math.floor(u)),
       f = u - i;
@@ -534,46 +532,44 @@ function frame(now) {
     }
   } else slow = Math.max(0, slow - 0.4);
   const u = where();
-  v += (u - v) * (1 - Math.exp(-dt * 7));
+  v += (u - v) * (1 - Math.exp(-dt * 12));
   if (Math.abs(u - v) < 1e-4) v = u;
   step(dt);
   paint();
 }
 
 // ---- hands on the page
-let grab = null;
-const far = (e) => Math.hypot(e.clientX - grab.x, e.clientY - grab.y),
-  tap = (e) => {
-    let best = null,
-      d0 = 1;
-    for (const f of crew.hands) {
-      if (f.gone || !f.home.visible || !f.W || (f.home === hero.g && Math.cos(th) > 0.2)) continue;
-      P2.copy(f.W);
-      P2.y -= 0.3 * f.size;
-      P2.applyMatrix4(VP);
-      if (P2.z > 1) continue;
-      const x = (P2.x * 0.5 + 0.5) * W,
-        y = (0.5 - P2.y * 0.5) * H,
-        k = (f.size * U * 13) / Math.max(4, cam.position.distanceTo(f.W)),
-        d = Math.hypot((e.clientX - x) / (k * 0.42), (e.clientY - y) / (k * 0.8));
-      if (d < d0) {
-        d0 = d;
-        best = f;
-      }
+const tap = (e) => {
+  let best = null,
+    d0 = 1;
+  for (const f of crew.hands) {
+    if (f.gone || !f.home.visible || !f.W || (f.home === hero.g && Math.cos(th) > 0.2)) continue;
+    P2.copy(f.W);
+    P2.y -= 0.3 * f.size;
+    P2.applyMatrix4(VP);
+    if (P2.z > 1) continue;
+    const x = (P2.x * 0.5 + 0.5) * W,
+      y = (0.5 - P2.y * 0.5) * H,
+      k = (f.size * U * 13) / Math.max(4, cam.position.distanceTo(f.W)),
+      d = Math.hypot((e.clientX - x) / (k * 0.42), (e.clientY - y) / (k * 0.8));
+    if (d < d0) {
+      d0 = d;
+      best = f;
     }
-    if (!best) return false;
-    best.poke = t;
-    play('knock');
-    const l = hero.letters.find((l) => [l.who].flat().includes(best));
-    if (l) hero.slip(l, t, { y: 0.34, hold: 0.9, a: 0.09 });
-    const r = hero.reeve?.find((r) => r.s.who === best);
-    if (r) tug(r.s);
-    const s = acts[1].crews?.indexOf(best);
-    if (s >= 0) acts[1].drop(s);
-    if (best === acts[0].rider) acts[0].light_the(t);
-    if (acts[2].men?.includes(best) || best === acts[2].ace) acts[2].nudge(t);
-    return true;
-  };
+  }
+  if (!best) return false;
+  best.poke = t;
+  play('knock');
+  const l = hero.letters.find((l) => [l.who].flat().includes(best));
+  if (l) hero.slip(l, t, { y: 0.34, hold: 0.9, a: 0.09 });
+  const r = hero.reeve?.find((r) => r.s.who === best);
+  if (r) tug(r.s);
+  const s = acts[1].crews?.indexOf(best);
+  if (s >= 0) acts[1].drop(s);
+  if (best === acts[0].rider) acts[0].light_the(t);
+  if (acts[2].men?.includes(best) || best === acts[2].ace) acts[2].nudge(t);
+  return true;
+};
 const tug = (s) => {
   if (s && !s.drop) {
     s.drop = { t, y: 0.95, a: 0.03, hold: 1.5 };
@@ -581,50 +577,13 @@ const tug = (s) => {
   }
 };
 if (!calm) {
-  addEventListener(
-    'pointermove',
-    (e) => {
-      script.mouse = [(e.clientX - W / 2) / U, (H - e.clientY) / U];
-      if (!grab) return;
-      const dx = e.clientX - grab.x;
-      if (!grab.on && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(e.clientY - grab.y) * 1.2) {
-        grab.on = true;
-        root.classList.add('pulling');
-        getSelection()?.removeAllRanges();
-      }
-      if (grab.on) {
-        const u = clamp(grab.u - dx / (W * 0.8), 0, 1);
-        grab.d = u - (grab.last ?? u) || grab.d;
-        grab.last = u;
-        scrollTo({ top: stopAt(u), behavior: 'instant' });
-      }
-    },
-    { passive: true },
-  );
-  addEventListener('pointerdown', (e) => {
-    if (e.button || e.target.closest?.('a, button, .ln')) return;
-    if (v < 1.08) grab = { x: e.clientX, y: e.clientY, u: clamp(v) };
-    else grab = { x: e.clientX, y: e.clientY, u: null, on: false };
-    if (grab.u == null) grab.u = v;
+  addEventListener('click', (e) => {
+    if (e.target.closest?.('a,button,.ln')) return;
+    if (!tap(e) && v < 0.02 && e.clientX > W * 0.82) goTo(1);
   });
-  const drop = (e) => {
-    if (!grab) return;
-    root.classList.remove('pulling');
-    if (grab.on && v < 1.1) {
-      const u = grab.last;
-      goTo(Math.abs(grab.d) > 0.004 ? (grab.d > 0 ? 1 : 0) : u > 0.4 ? 1 : 0);
-    } else if (e.type === 'pointerup' && far(e) < 8) {
-      if (!tap(e) && v < 0.02 && e.clientX > W * 0.82) goTo(1);
-    }
-    grab = null;
-  };
-  addEventListener('pointerup', drop);
-  addEventListener('pointercancel', drop);
   for (const a of document.querySelectorAll('.hero .top a'))
     for (const [n, k] of [
-      ['pointerenter', 1],
       ['focus', 1],
-      ['pointerleave', 0],
       ['blur', 0],
     ])
       a.addEventListener(n, () => {
@@ -677,7 +636,7 @@ $('.skip').addEventListener('click', (e) => {
 FACES.forEach((f, i) =>
   f.addEventListener('focusin', () => {
     const k = i ? i + 1 : 0;
-    if (Math.abs(where() - k) > 0.05 && !grab) goTo(k, false);
+    if (Math.abs(where() - k) > 0.05) goTo(k, false);
   }),
 );
 const clock = () => {
@@ -725,7 +684,10 @@ window.photograph = (u, warm = 20) => {
   jump(u);
   return world.run(warm);
 };
+root.classList.add('developing');
 fit();
+if (house.r.getContext().getExtension('KHR_parallel_shader_compile')) await house.warm(scene, cam);
+root.classList.remove('developing');
 if (pin != null) {
   jump(pin);
   if (q.has('ajar')) {
@@ -764,7 +726,6 @@ if (pin != null) {
   if (v > 0.05) {
     script.a = script.b = 1;
     S.ajar = 1;
-    root.classList.add('known');
   }
   place(0);
   paint();
