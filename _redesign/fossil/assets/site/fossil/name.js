@@ -1,8 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name, laid out in bones. Every letter is put together from different parts of different animals.
+import person from '../words.js';
 import { clamp, mix, smooth, TAU } from '../kit/shape.js';
 import { at, join, paint } from '../kit/geo.js';
 import { K, long, vertebra, rib, skull, mandible, ammonite, hook } from './bones.js';
+
+const [firstName, lastName] = person.name.toUpperCase().split(/\s+/);
 
 const PI = Math.PI,
   arc = (cx, cy, rx, ry, a, b, n = 16) =>
@@ -203,8 +206,8 @@ const MAKE = {
 export function name(width, H, { small = false } = {}) {
   rough = small ? 1.6 : 1;
   const rows = [
-      { t: 'PRANAV', h: H * (small ? 0.39 : 0.455), r: 0.1 },
-      { t: 'GARG', h: H * (small ? 0.52 : 0.455), r: 0.1 },
+      { t: firstName, h: H * (small ? 0.39 : 0.455), r: 0.1 },
+      { t: lastName, h: H * (small ? 0.52 : 0.455), r: 0.1 },
     ],
     gapY = H * 0.09,
     out = [],
