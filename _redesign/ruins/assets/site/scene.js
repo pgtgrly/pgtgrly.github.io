@@ -124,7 +124,13 @@ const plan = {
   settle: 40,
   near: 0.15,
   sway: 0,
-  at: (u) => dwell(Math.min(u, 6), 0.302),
+  // At the gates the first and last walks have a shorter run-up than the
+  // journey between two full signs. Let those turns start a little earlier.
+  at(u) {
+    const walk = Math.min(6, u);
+    const edge = walk < 1 || walk > 5;
+    return dwell(walk + (edge ? 0.28 * Math.sin(Math.PI * (walk % 1)) : 0), 0.34);
+  },
   sunFar: 420,
   routes: [{ from: -9, keys: K }],
   light: [

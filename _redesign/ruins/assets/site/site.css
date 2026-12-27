@@ -483,6 +483,7 @@ html:not(.lit) .front .top {
 }
 /* On the phone these links shrink to about four fifths of their original height on the stone. */
 @media (max-aspect-ratio: 1/1) {
+  .lit .sign li a,
   .lit .sign p > :is(a, button),
   .lit .sign .apps > .apps-nav > button {
     min-height: 56px;

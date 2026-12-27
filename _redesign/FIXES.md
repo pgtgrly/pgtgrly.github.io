@@ -190,7 +190,9 @@ In a world, work in this order: scroll and tap only (R2), words that hold still 
   - greetings never sets one of the classes that mark a world as ready (`main.js:16`), so its time can't be measured. Set it first.
   - Fixed when: `worlds time` and `worlds time --phone` mark no world, and `_tools/times.json` is committed.
 
-**Left for the shared folders by agents who worked on a world:** nothing yet.
+**Left for the shared folders by agents who worked on a world**
+
+- In Ruins, the 450 ms phone samples sometimes catch two turns in succession on a software renderer. In `_kit/assets/site/kit/world.js`, use elapsed time to approach the reading position even if the frame takes longer than 50 ms. Keep the cap for the physical simulation. Recheck the other journeys built on this camera after batch C.
 
 ## 6. Pages that are not worlds
 
