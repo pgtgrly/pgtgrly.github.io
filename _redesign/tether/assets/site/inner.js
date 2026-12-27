@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The head of a page from the blog: a strip of painted night with a path along its lower edge.
 // Fetch is as far along the path as you are in the text, and Botch comes after him on the lead. The path stays in view while you read.
+import { prepared } from './linking.js';
 import { Film } from './film.js';
 import { FLOW } from './stage.js';
 import { Painter } from './paint/brush.js';
@@ -175,6 +176,7 @@ function still() {
 try {
   film = new Film(canvas);
   painter = new Painter(film.gl);
+  await prepared(film.gl);
   mast.prepend(canvas);
   build();
   root.classList.add('film');
@@ -192,7 +194,7 @@ try {
     }, 200);
   }).observe(mast);
   canvas.addEventListener('webglcontextlost', () => root.classList.remove('film'));
-  canvas.addEventListener('pointerdown', (e) => {
+  canvas.addEventListener('click', (e) => {
     const x = (e.offsetX / size[0]) * cam.wide;
     if (Math.abs(x - world.pair.dog.x) < 0.8) fetch.barks = 0.5;
     else if (Math.abs(x - world.pair.robot.x) < 0.8) botch.waves = 1.3;

@@ -95,7 +95,7 @@ export const buildTalks = (talks, [x, y], slim) => {
     broken,
     soils,
     stands,
-    views: slim || talks > STANDS, // no titles on the screens: they are in the list below
+    views: true, // no titles on the screens: they are in the list below
     parts: [{ goals }],
     next: [x1, y],
     home: slim

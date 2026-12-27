@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-/* Words lie on dark banks of cloud, on lit screens and on paper tags. Ivory for what he says, gold for what the film says. */
+/* Words lie on dark banks of cloud and on paper tags. Ivory for what he says, gold for what the film says. */
 :root {
   --bg: #0d2734;
   --ink: #f8eed6;
@@ -44,7 +44,7 @@ body * {
   height: 100lvh;
   opacity: 0;
   transition: opacity 0.7s;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .lit .world {
   opacity: 1;
@@ -148,11 +148,10 @@ body * {
     color: var(--night);
   }
 }
-.front [hidden],
 header .view {
   padding-top: 6rem;
 }
-html:not(.lit) :is(.how, .fuse, .tools, .playing) {
+html:not(.lit) :is(.how, .fuse, .tools) {
   display: none;
 }
 /* with no film to come: one still of it, with the name in it, and the words below */
@@ -176,76 +175,76 @@ html:not(.lit, .js) header .view {
 }
 
 /* ---- on the film ---- */
-.lit .stop {
+.js .stop {
   z-index: 1;
-  height: 175svh;
+  height: calc(162svh + var(--rise, 0px));
   min-height: 0;
   padding: 0;
   background: none;
   pointer-events: none;
 }
-.lit footer.stop {
-  height: 125svh;
+.js footer.stop {
+  height: calc(116svh + var(--rise, 0px));
 }
-.lit .stop :is(a, button) {
+.js .stop :is(a, button) {
   pointer-events: auto;
 }
-.lit .view {
+.js .view {
   position: sticky;
-  top: 0;
+  top: calc(0px - var(--rise, 0px));
   display: block;
-  height: 100svh;
+  height: calc(100svh + var(--rise, 0px));
   max-width: none;
   padding: 0;
 }
-.lit .front h1 {
+.js .front h1 {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
 }
-.lit .words {
+.js .words {
   position: absolute;
   left: var(--gutter);
   bottom: 5svh;
   width: min(31rem, 37vw);
 }
-.lit .words.shown {
+.js .words.shown {
   right: var(--gutter);
   left: auto;
   bottom: calc(5svh + 3.6rem);
 }
-.lit .bio {
+.js .bio {
   width: min(24em, 33vw);
 }
-.lit .view > .aside.how {
+.js .view > .aside.how {
   position: absolute;
   right: calc(var(--gutter) + 9.5rem);
   bottom: 5svh;
 }
-.lit .about {
+.js .about {
   width: min(33rem, 40vw);
 }
-.lit .writing {
+.js .writing {
   width: min(60rem, 66vw);
 }
-.lit .writing ol {
+.js .writing ol {
   columns: 2;
   display: block;
   column-gap: 2.4rem;
 }
-.lit .writing li {
+.js .writing li {
   break-inside: avoid;
   padding-bottom: 0.6rem;
 }
-.lit .writing li a {
+.js .writing li a {
   font-weight: 700;
 }
-.lit .shown {
+.js .shown {
   width: min(27rem, 34vw);
 }
-.lit .fuse {
+.js .fuse {
   position: absolute;
   left: 0;
   top: 0;
@@ -262,7 +261,7 @@ html:not(.lit, .js) header .view {
   z-index: 2;
 }
 .apps-nav .dot {
-  min-height: 0;
+  min-height: 44px;
 }
 .tools {
   position: fixed;
@@ -272,69 +271,14 @@ html:not(.lit, .js) header .view {
   display: flex;
   gap: 0.7rem;
 }
-.thumb,
-.pads {
-  display: none;
-}
-.playing {
-  position: fixed;
-  z-index: 3;
-  left: var(--gutter);
-  top: 4.2rem;
-  --aside-w: 62ch;
-  padding: 0.55rem 0.9rem 0.6rem;
-  border-radius: 0.8rem;
-  background: rgb(13 39 52 / 0.86);
-  transition: opacity 0.6s;
-}
-.playing .aside {
-  margin: 0;
-}
-.knows .playing {
-  opacity: 0;
-}
-.live .how {
-  visibility: hidden;
-}
-/* the camera comes closer, and then white letters may lie behind the menu */
-.live header .view::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 8rem;
-  background: linear-gradient(rgb(13 39 52 / 0.92) 45%, transparent);
-}
-
 /* names on things in the picture: --x and --y put them there, --u is how many pixels one unit of the world has */
 @media (min-width: 701px) {
-  .lit .talks:not(.many) .pin,
   .lit .links .pin {
     position: fixed;
     left: 0;
     top: 0;
     translate: calc(var(--x, -99vw) - 50%) calc(var(--y, 0px) - 50%);
     opacity: var(--seen, 0);
-  }
-  .lit .talks:not(.many) .pin {
-    width: calc(var(--u, 74px) * 3.75);
-    text-align: center;
-    font-size: clamp(1rem, calc(var(--u, 74px) * 0.265), 1.6rem);
-    line-height: 1.22;
-    transition: color 0.5s;
-  }
-  .lit .talks:not(.many) .pin a {
-    font-weight: 700;
-  }
-  .lit .talks:not(.many) .pin span {
-    margin-top: 0.4em;
-    font-size: 0.84em;
-    color: inherit;
-  }
-  .lit .talks:not(.many) .on {
-    color: var(--night);
-  }
-  .lit .talks:not(.many) .on a:hover {
-    color: #8f2f22;
   }
   .lit .links .pin a {
     display: block;
@@ -353,14 +297,14 @@ html:not(.lit, .js) header .view {
     background: #ffd58c;
     text-decoration: underline;
   }
-  .talks.many {
+  .talks {
     grid-template-columns: repeat(3, 1fr);
     gap: 0.7rem 1.6rem;
   }
-  .lit .job:has(.many) {
+  .js .job {
     width: min(66rem, 76vw);
   }
-  .many {
+  .talks {
     font-size: 1.0625rem;
     line-height: 1.3;
   }
@@ -369,7 +313,7 @@ html:not(.lit, .js) header .view {
   .front {
     font-size: 1.0625rem;
   }
-  .lit .bio {
+  .js .bio {
     font-size: 1.25rem;
   }
 }
@@ -396,28 +340,28 @@ html:not(.lit, .js) header .view {
   .front .top {
     left: var(--gutter);
     right: var(--gutter);
-    top: 2.7rem;
+    top: 3.75rem;
     justify-content: space-between;
     gap: 0.6rem;
     font-size: 1rem;
   }
-  .lit .words,
-  .lit .words.shown,
-  .lit :is(.bio, .about, .writing, .shown) {
+  .js .words,
+  .js .words.shown,
+  .js :is(.bio, .about, .writing, .shown) {
     left: var(--gutter);
     right: var(--gutter);
     bottom: 4.9rem;
     width: auto;
     gap: 0.55rem;
   }
-  .lit .bio {
-    bottom: 10.4rem;
+  .js .bio {
+    bottom: 9rem;
     font-size: 1.3rem;
   }
-  .lit .view > .aside.how {
+  .js .view > .aside.how {
     left: var(--gutter);
     right: var(--gutter);
-    bottom: 5rem;
+    bottom: 4.9rem;
   }
   .talks {
     gap: 0.5rem;
@@ -431,16 +375,23 @@ html:not(.lit, .js) header .view {
   .writing span {
     font-size: 0.95rem;
   }
-  .lit .links {
+  .js .links {
     gap: 0.2rem 1.7rem;
     font-weight: 700;
     font-size: 1.15rem;
   }
-  .lit .writing ol {
+  .js .writing ol {
     columns: 1;
   }
-  .lit .writing li:nth-child(n + 4) {
-    display: none; /* three fit under the bridge; the way to all of them is just below */
+  .js .writing li {
+    padding-bottom: 0.25rem;
+  }
+  .js .writing li span {
+    display: none;
+  }
+  .js .writing li a {
+    font-size: 1rem;
+    line-height: 1.3;
   }
   .front h2 {
     font-size: 1.5rem;
@@ -452,43 +403,28 @@ html:not(.lit, .js) header .view {
   .tools {
     bottom: 1rem;
   }
-  .playing {
-    top: 5.4rem;
-    right: var(--gutter);
+}
+@media (max-width: 700px) and (max-height: 645px) {
+  .js .bio {
+    bottom: 8.65rem;
+    font-size: 1.125rem;
   }
-  .pads {
-    position: fixed;
-    left: var(--gutter);
-    bottom: 1rem;
-    gap: 0.5rem;
-  }
-  .live .tools {
-    bottom: 4.4rem;
-  }
-  .live .tools [data-sound] {
-    display: none;
+  .js .view > .aside.how {
+    bottom: 4.6rem;
   }
 }
-@media (hover: none) and (pointer: coarse) {
-  .keys {
-    display: none;
-  }
-  .thumb {
+.front .top .short {
+  display: none;
+}
+@media (max-width: 22rem) {
+  .front .top .short {
     display: inline;
   }
-  .pads {
-    display: flex;
-  }
-  .pads button {
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
+  .front .top .long {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .auto {
-    display: none;
-  }
   .world {
     transition: none;
   }
@@ -536,4 +472,46 @@ html:not(.lit, .js) header .view {
 /* the picture without its words, for the card that links show */
 .bare :is(.stop, .tools, .exits) {
   visibility: hidden;
+}
+/* Keep each line in the same place when the film starts. */
+.js:not(.lit) .front {
+  background: var(--dusk);
+}
+.js:not(.lit) .front h1 {
+  top: 23svh;
+  left: var(--gutter);
+  right: var(--gutter);
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  text-align: center;
+}
+.front :where(.top, .words) a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.js .talks a {
+  font-weight: 700;
+}
+.js .talks span {
+  font-size: 1rem;
+}
+.js .words {
+  text-shadow: 0 1px 4px #061424;
+}
+.lit .links .pin a {
+  text-shadow: none;
+}
+.lit .view > .aside.how {
+  text-shadow: 0 1px 4px #061424;
+}
+@media (min-width: 701px) and (max-width: 980px) {
+  .js .talks {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .js .job {
+    width: 80vw;
+  }
 }
