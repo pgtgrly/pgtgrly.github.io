@@ -20,7 +20,7 @@ import { wordsOf } from './tube/words.js';
 import { clockwork, stopOf } from './time.js';
 import { drawing, programs } from './draw.js';
 import { hands } from './hands.js';
-import { looking, tray } from './tray.js';
+import { buttons } from './tray.js';
 import { tiles } from './words.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
@@ -80,8 +80,6 @@ function shared(g) {
     extra: 0,
     er: 0,
     /* hands */
-    mouse: { x: -1e4, y: 0, vx: 0, vy: 0, on: 0 },
-    hold: { turn: false, thing: null },
     trail: [],
     sheet: { at: [0, 0], to: [0, 0], print: null },
     noise: () => {},
@@ -113,7 +111,7 @@ function fit(w) {
   sideways(w);
   w.my = Math.round(H * (band ? 0.5 : w.phone ? 0.465 : 0.485));
   w.hole = band ? W : w.short ? W * 0.48 : w.phone ? H * 0.6 : Math.min(H * 0.76, W * 0.5);
-  w.stopH = w.secs[0]?.offsetHeight ?? H;
+  w.stopH = w.secs[0]?.getBoundingClientRect().height ?? H;
   root.style.setProperty('--mx', w.mid + 'px');
   root.style.setProperty('--my', w.my + 'px');
   // the picture of the cap is as big as the biggest room between any mirrors
@@ -172,7 +170,6 @@ function open(w, P) {
     t.x = (r() * 2 - 1) * w.uE[0] * 0.7;
     t.y = (r() * 2 - 1) * w.uE[1] * 0.55;
   }
-  w.look = looking(w);
   w.turn = (d) => {
     w.dragTo = Math.round((w.dragTo + d) * 1e6) / 1e6;
     w.idle = 0;
@@ -184,7 +181,7 @@ function open(w, P) {
     w.crew = crew(w);
     showing(w);
     fuse(w);
-    tray(w);
+    buttons(w);
     w.sound = new Sound(plan);
     w.noise = (name, how) => w.sound.play(name, how);
   }

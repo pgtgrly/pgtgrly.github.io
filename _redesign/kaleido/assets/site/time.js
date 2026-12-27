@@ -2,7 +2,7 @@
 // What a moment does: the tube turns, the words fade in when it comes to rest, and everything in the cap moves on.
 import { band, still, pinned, $ } from './page.js';
 import { clamp, mix, smooth, TAU } from './tools.js';
-import { extent, mirrors, mirrorsAt, notch, seenAt, sideways } from './tube/mirrors.js';
+import { extent, mirrors, mirrorsAt, notch, sideways } from './tube/mirrors.js';
 import { place } from './tube/places.js';
 import { studio } from './studio/showing.js';
 
@@ -11,8 +11,8 @@ const ease = (dt, rate) => Math.min(1, dt * rate);
 const byScroll = (u) => {
   const i = Math.floor(u),
     k = u - i,
-    drift = k < 0.24 ? k : k > 0.76 ? k - 1 : mix(0.24, -0.24, (k - 0.24) / 0.52);
-  return TAU * (i + smooth(0.24, 0.76, k)) + 0.22 * drift;
+    drift = k < 0.36 ? k : k > 0.64 ? k - 1 : mix(0.36, -0.36, (k - 0.36) / 0.28);
+  return TAU * (i + smooth(0.36, 0.64, k)) + 0.22 * drift;
 };
 export const stopOf = (w) => (band ? 0 : clamp(scrollY / w.stopH, 0, w.secs.length - 1));
 
@@ -25,7 +25,6 @@ export function clockwork(w) {
       w.picked = -1;
       $('[data-n]').forEach((b) => b.setAttribute('aria-pressed', false));
     }
-    const first = was === null;
     was = w.cur = c;
     w.er = 0;
     place(w, c);
@@ -37,7 +36,7 @@ export function clockwork(w) {
     w.words.read(c);
     if (studio(w)) w.settleStudio();
     w.M0 = mirrors(w, c);
-    w.crew.arrive(first || still || pinned);
+    w.crew.arrive();
     w.sound?.mood(c);
   }
   // one mirror more, knocked in by the bang, that is pushed out again
@@ -50,15 +49,14 @@ export function clockwork(w) {
   function turn(u, dt) {
     const step = notch(w);
     // let go, and it falls into the next notch
-    if (!w.hold.turn)
-      w.dragTo += (Math.round(w.dragTo / step) * step - w.dragTo) * ease(dt, w.idle > 0.25 ? 3.2 : 0);
-    w.drag += (w.dragTo - w.drag) * ease(dt, w.hold.turn ? 22 : 7);
+    w.dragTo += (Math.round(w.dragTo / step) * step - w.dragTo) * ease(dt, w.idle > 0.25 ? 3.2 : 0);
+    w.drag += (w.dragTo - w.drag) * ease(dt, 7);
     const phi = (band ? 0 : byScroll(u)) + w.drag + waver(),
       speed = clamp((phi - w.phi) / Math.max(dt, 1e-3), -7, 7);
     w.om += (speed - w.om) * (dt > 0 ? ease(dt, 14) : 0);
     w.phi = phi;
     // left alone at either end, it turns a little by itself
-    const alone = !still && !pinned && !band && w.idle > 17 && !w.hold.turn && w.aim === 0;
+    const alone = !still && !pinned && !band && w.idle > 17 && w.aim === 0;
     if (alone && (w.cur === 0 || w.cur === w.secs.length - 1)) {
       w.idle = 0;
       w.auto = TAU / 2;
@@ -75,7 +73,7 @@ export function clockwork(w) {
       at = w.phi - waver(),
       off = Math.abs(at - Math.round(at / step) * step),
       there = (1 - w.open) * (w.aim ? 0 : 1);
-    w.shown = still ? there : band ? 1 : there * smooth(0.3, 0.235, Math.abs(k)) * smooth(0.3, 0.12, off);
+    w.shown = still ? there : band ? 1 : there * smooth(0.42, 0.36, Math.abs(k)) * smooth(0.3, 0.12, off);
     if (band) return;
     if (w.cur || (Math.abs(w.dragTo) > 1.2 && w.auto <= 0)) w.hint?.classList.add('gone');
     const el = w.ins[w.cur],
@@ -93,43 +91,6 @@ export function clockwork(w) {
     w.extra = Math.max(0, w.extra - dt);
     w.er = Math.max(0, w.er - dt);
     if (w.fuse > 0 && (w.fuse -= dt) <= 0) w.blow();
-  }
-  // the pointer stirs the oil, holds a thing, or is what the tube looks at
-  function hand(dt) {
-    const { mouse: m, hold, U } = w;
-    w.lamp += dt * 0.1 + (m.on ? m.vx * 0.0006 : 0);
-    m.on = Math.max(0, m.on - dt * 3);
-    m.vx *= Math.exp(-dt * 9);
-    m.vy *= Math.exp(-dt * 9);
-    if (hold.thing) {
-      const [x, y] = seenAt(w, m.x, m.y),
-        charm = w.crew?.find(hold.thing);
-      if (charm) charm.held = { x, y };
-      else hold.thing.grab = { x, y };
-    }
-    if (!(m.on > 0) || hold.turn) return null;
-    const [x, y, sx, sy] = seenAt(w, m.x, m.y);
-    return { x, y, vx: sx * m.vx * 14, vy: sy * m.vy * 14, r: 92 * U };
-  }
-  function looksAt(dt) {
-    const { sheet, mouse: m, trail } = w;
-    for (let i = 0; i < 2; i++) sheet.at[i] += (sheet.to[i] - sheet.at[i]) * ease(dt, 5);
-    if (w.aim === 1 && !still) {
-      sheet.to[0] += dt * 9;
-      sheet.to[1] += dt * 5;
-    }
-    if (w.aim !== 2) return;
-    const nobody = m.x < -999,
-      [x, y] = seenAt(
-        w,
-        nobody ? w.mx + 90 * Math.cos(w.t * 0.7) : m.x,
-        nobody ? w.my + 70 * Math.sin(w.t * 0.9) : m.y,
-      ),
-      last = trail[0];
-    if (!last || Math.hypot(x - last.x, y - last.y) > 26 * w.U) trail.unshift({ x, y, age: 0 });
-    else Object.assign(last, { x, y });
-    trail.length = Math.min(trail.length, 44);
-    for (const a of trail) a.age += dt;
   }
   function inTheCap(dt, stir) {
     const [c, s] = [Math.cos(w.phi), Math.sin(w.phi)],
@@ -162,9 +123,8 @@ export function clockwork(w) {
     showWords(u - c);
     wearOff(dt);
     if (studio(w)) w.settleStudio();
-    w.rush = band || still ? 0 : smooth(0.2, 0.5, Math.abs(u - c)); // half way to the next stop things are drawn in
-    const stir = hand(dt);
-    inTheCap(dt, stir);
-    looksAt(dt);
+    w.rush = band || still ? 0 : smooth(0.36, 0.5, Math.abs(u - c)); // half way to the next stop things are drawn in
+    w.lamp += dt * 0.1;
+    inTheCap(dt, null);
   };
 }
