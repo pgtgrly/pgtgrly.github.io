@@ -48,7 +48,7 @@ const SEE = `in vec2 vU; out vec4 oC; uniform sampler2D uS; uniform vec2 uRes; u
 ${NOISE}
 void main(){ vec2 px = vec2(vU.x, 1. - vU.y) * uRes, q = px / uPx; vec4 s = textureLod(uS, vU, 0.); float h = tooth(q), hx = tooth(q + vec2(1.3, 0.)), hy = tooth(q + vec2(0., 1.3)); float lo = slow(q * .13), mid = slow(q * .5 + 91.);
   float d = s.x + s.y * mix(.42, 1.05, s.w), calm = 0.; d = mix(d, .16 * s.x + 1.15 * smoothstep(.10, .60, s.y + (h - .5) * .10), uAll); for (int i = 0; i < 3; i++) if (uCalmK[i] > 0.) { vec2 a = max(uCalm[i].xy - px, px - uCalm[i].zw); float e = max(a.x, a.y) / uPx; calm = max(calm, uCalmK[i] * smoothstep(26., -4., e + (mid - .5) * 44.)); }
-  d *= mix(1., .085, calm); float b = s.z * mix(1., .16, calm); float du = uDust * smoothstep(64., 0., (uRes.y - px.y) / uPx) * smoothstep(.55, .95, grain(q * .9) + .35 * uDust); d = max(d, du * .8);
+  d *= mix(1., .025, calm); float b = s.z * mix(1., .045, calm); float du = uDust * smoothstep(64., 0., (uRes.y - px.y) / uPx) * smoothstep(.55, .95, grain(q * .9) + .35 * uDust); d = max(d, du * .8);
   vec3 paper = vec3(.925, .902, .850) * (.965 + .05 * lo) + ((h - hx) * .6 + (h - hy) * .8) * .085 * (1. - .6 * min(d, 1.)); vec2 v = vU - vec2(.36, .70); paper *= 1.03 - .15 * dot(v, v); float fib = smoothstep(.80, .97, grain(q * vec2(.12, .9) + 40.)) * .018; paper -= fib;
   vec3 c = paper * exp(-d * vec3(2.75, 2.85, 2.95)); c += .030 * smoothstep(.5, 1., d) * (grain(q * 1.3) - .35); vec3 bl = vec3(.10, .27, .72); c = mix(c, c * bl * 1.5 + bl * .10, clamp(b * 1.05, 0., 1.)); oC = vec4(pow(clamp(c, 0., 1.), vec3(1.)) + (grain(q * 1.7) - .5) * .008, 1.); }`;
 
