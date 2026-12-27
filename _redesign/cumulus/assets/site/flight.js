@@ -11,7 +11,7 @@ const REST = 0.16; // of the way: so far round a stop we hardly move
  * wide: a window that is wider than high; slim: a phone held upright.
  */
 const PLACES = {
-  name: { wide: { y: -0.75, half: 0.4, line: 0.315 }, slim: { y: -0.75, half: 0.3386, line: 0.5 } },
+  name: { wide: { y: -0.75, half: 0.445, line: 0.32 }, slim: { y: -0.75, half: 0.39, line: 0.5 } },
   job: { wide: { y: 0.3, half: 0.6, line: 0.24 }, slim: { y: 0.3, half: 0.36, line: 0.34 } },
   talks: { wide: { y: -0.2, half: 0.5, line: 0.3 }, slim: { y: -0.2, half: 0.34, line: 0.42 } },
   writing: { wide: { y: 0.5, half: 0.46, line: 0.2 }, slim: { y: 0.5, half: 0.34, line: 0.2 } },
@@ -159,7 +159,7 @@ export class Flight {
     return [this.stops[i], this.stops[Math.min(last, i + 1)], u - i];
   }
 
-  /** shape: how wide the window is for its height. sway: [x, y] of the pointer, -1 to 1. */
+  /** shape: how wide the window is for its height. sway: [x, y] in the wind, -1 to 1. */
   camera(u, shape, sway = [0, 0]) {
     const slim = shape < 0.8 ? 'slim' : 'wide';
     const [a, b, k] = this.between(u);

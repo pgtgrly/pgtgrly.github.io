@@ -26,8 +26,8 @@ const PLACED = {
   name: [
     { x: -5.6, z: -9, s: 0.9, k: 4 },
     { x: 6.4, z: -10, s: 1.05, k: 1 },
-    { x: -2.2, z: -21, s: 1.5, k: 6, h: 0.9 },
-    { x: 3.4, z: -22.5, s: 1.6, k: 2, h: 0.7 },
+    { x: -2.2, z: -21, s: 1.5, k: 6, h: -0.5 },
+    { x: 3.4, z: -22.5, s: 1.6, k: 2, h: -0.4 },
     { x: 9.5, z: -26, s: 1.6, k: 5 },
     { x: -10.5, z: -27, s: 1.7, k: 3 },
   ],
@@ -41,7 +41,7 @@ const FOOT = [
   { x: 2.3, z: -6.6, s: 0.8, k: 2, h: 0 },
 ];
 /** What the far word stands behind. */
-const WALL = { wide: { x: 0.2, h: 0.3, z: -3.6, s: 1.2 }, slim: { x: 0, h: 0.6, z: -3.6, s: 1.85 } };
+const WALL = { wide: { x: 0.2, h: -1.05, z: -3.6, s: 1.02 }, slim: { x: 0, h: -1.3, z: -3.6, s: 1.12 } };
 const WARM = [0.42, 0.27, 0.17]; // it gets some of the light that is on the name
 const BY_CHANCE = 9; // towers between one stop and the next
 const CLEAR = 19; // units in front of a stop without any
@@ -57,7 +57,7 @@ export class Deck {
         this.towers.push({ at: [t.x * (slim ? 0.6 : 1), FLOOR + (t.h ?? 0), z0 + t.z], grow: t.s, k: t.k });
       if (slim && stop === 'name')
         for (const t of FOOT)
-          this.towers.push({ at: [t.x, FLOOR + t.h, z0 + t.z], grow: t.s, k: t.k, key: WARM });
+          this.towers.push({ at: [t.x, FLOOR + t.h - 0.45, z0 + t.z], grow: t.s, k: t.k, key: WARM });
       for (let n = 0; n < BY_CHANCE; n++) {
         const h = (m) => hash(i * 40 + n * 7 + m);
         const side = n % 2 ? 1 : -1;
@@ -113,10 +113,23 @@ export class Deck {
         k: 0,
         at: [w.x, FLOOR + w.h, at],
         grow: w.s,
-        lit: 0.55,
-        key: WARM,
+        // The lower row is in sunlight. Keep a violet bank behind its openings.
+        lit: this.slim ? 0.15 : 0.55,
+        key: this.slim ? [0.04, 0.025, 0.06] : WARM,
         seen: come(z - at),
       });
+    // Keep the bank behind the letters in shadow. Bring the sun back as
+    // we fly over them. The foreground stays bright under the first line.
+    const shadow = Math.max(0, 1 - (this.flight.z(0) - z) / 8);
+    if (shadow > 0) {
+      for (const d of list) {
+        // The front of the deck starts a little lower, so the foot
+        // of the second word has air around it, even on a narrow phone.
+        const back = this.flight.z(0) - d.z;
+        d.at = [d.at[0], d.at[1] - shadow * (this.slim ? 0.51 : 0.64) * Math.min(1, 12 / back), d.at[2]];
+        if (back > 8) d.lit = (d.lit ?? 1) * (1 - 0.83 * shadow);
+      }
+    }
     return list.sort((a, b) => a.z - b.z);
   }
 }

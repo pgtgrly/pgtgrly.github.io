@@ -55,24 +55,33 @@ const FINE = { wide: 40, slim: 34 }; // pixels for each unit
 /** The two words: how tall, how deep the bank they stand on, and where. */
 export const WORDS = {
   wide: [
-    { tall: 1.32, bank: 0, seed: 5, at: [0, 0.82, -5], grow: 1.62 },
-    { tall: 1.16, bank: 0.3, seed: 13, at: [0.15, -1.1, 1.3], grow: 1.02, skirt: 1.4 },
+    { tall: 1.27, bank: 0, thick: 0.106, gap: 0.51, seed: 5, at: [0, 1.29, -5], grow: 1.455 },
+    {
+      tall: 1.075,
+      bank: 0.18,
+      thick: 0.103,
+      gap: 0.5,
+      seed: 13,
+      at: [0.15, -1.4, 1.3],
+      grow: 1.025,
+      skirt: 1.2,
+    },
   ],
   slim: [
-    { tall: 2.35, bank: 0, seed: 5, at: [0, 3.9, -5], grow: 1.5 },
-    { tall: 1.95, bank: 0.3, seed: 13, at: [0, -0.4, 1.3], grow: 1.14, skirt: 1.6 },
+    { tall: 2.05, bank: 0, thick: 0.108, gap: 0.4, seed: 5, at: [0, 4.93, -5], grow: 1.44 },
+    { tall: 1.55, bank: 0.2, thick: 0.107, gap: 0.5, seed: 13, at: [0, -0.43, 1.3], grow: 1.055, skirt: 1.6 },
   ],
 };
 /** The light on them: a lamp of their own, from the left and well above, so that every letter has a bright side and a dark one. */
 const LAMP = towards(30, 2);
 const LOOK = {
   beam: [2.2, 1.41, 0.79],
-  above: [0.01, 0.0135, 0.026],
-  below: [0.023, 0.0138, 0.0149],
+  above: [0.026, 0.034, 0.056],
+  below: [0.058, 0.033, 0.031],
   again: [0.5, 0.5],
   sun: LAMP,
   haze: [0.05, 0.052, 0.09],
-  deep_: [0.03, 0.033, 0.066],
+  deep_: [0.058, 0.063, 0.108],
   misty: [0.26, 0.03],
   grain: 0.8,
   thick: 70,
@@ -85,6 +94,13 @@ const SMALL = 4; // the name is walked through at this much smaller a size, a di
 const LAST = 0.92; // stops: from here on the name is behind us
 const SHADOW = 2.05; // units: half the width of the name's shadow at the last stop
 
+function lettering(size) {
+  return words.name
+    .toUpperCase()
+    .split(' ')
+    .slice(0, 2)
+    .map((word, i) => ({ word, ...WORDS[size][i] }));
+}
 export class World {
   /** Null where there is no WebGL2. */
   static open(canvas, stops, slim) {
@@ -108,13 +124,10 @@ export class World {
   async prepare(fine = FINE[this.size], flies = () => {}) {
     const { g, pool } = this;
     const where = WORDS[this.size];
-    const list = words.name
-      .toUpperCase()
-      .split(' ')
-      .map((word, i) => ({ word, ...where[i] }));
+    const list = lettering(this.size);
     const wants = [
       pool.ask('billow'),
-      pool.ask('name', { list: list.slice(0, 2) }),
+      pool.ask('name', { list }),
       pool.ask('blue'),
       pool.ask('skies', { hours: HOURS, high: HIGH, turn: TURN }),
     ];
@@ -126,12 +139,14 @@ export class World {
     const [billow, name, blue, { made }] = await Promise.all(wants);
     this.billow = g.block(SIDE, SIDE, SIDE, { kind: 'RGBA8', data: billow.d, wrap: [true, true, true] });
     this.blue = g.flat(BLUE, BLUE, { data: blue.d, linear: false });
+    billow.d = blue.d = null;
     const hours = Object.fromEntries(
       Object.entries(HOURS).map(([k, h]) => [
         k,
-        { ...h, ...made[k], table: g.flat(WIDE, TALL, { data: made[k].data }) },
+        { ...h, ...made[k], data: undefined, table: g.flat(WIDE, TALL, { data: made[k].data }) },
       ]),
     );
+    for (const sky of Object.values(made)) sky.data = null;
     this.flight = new Flight(this.stops, hours);
     this.deck = new Deck(this.flight, this.slim);
     this.painter = new Painter(g, this.billow);
@@ -149,6 +164,22 @@ export class World {
     this.asked = 99;
   }
 
+  // A turn of the phone only needs a new bank of letters. Reuse the other
+  // clouds, workers and shader programs instead of starting the sky again.
+  async turn(slim) {
+    const size = slim ? 'slim' : 'wide';
+    const token = (this.turning = {});
+    if (size === this.size) return;
+    const made = await this.pool.ask('name', { list: lettering(size) });
+    if (token !== this.turning) return;
+    this.slim = slim;
+    this.size = size;
+    this.deck = new Deck(this.flight, slim);
+    this.name.reshape(made);
+    this.name.stand(WORDS[size]);
+    this.look = { ...LOOK, ...FOG[size] };
+  }
+
   /** Order photographs of one kind as soon as the numbers for them are there. */
   async pictures(kind, made, fine) {
     const deck = kind === 'stretch' || kind === 'cells';
@@ -156,6 +187,7 @@ export class World {
     const last = this.stops.length - 1;
     for (let i = 0; i < made.length; i++) {
       const cloud = await made[i];
+      made[i] = null;
       if (deck) {
         // only the last stop, and a phone, look at the deck from high above
         const cells = kind === 'cells';
@@ -267,7 +299,11 @@ export class World {
         sun: SUN,
         moon: ring > 0 ? BEHIND : MOON,
         full: this.full,
-        expose: this.expose,
+        // Keep the first sun on the name and its bright foreground.
+        // The walls and towers behind it are still in blue hour.
+        expose: this.expose * (1 - 0.44 * (1 - smooth(0.02, 0.34, u))),
+        bankExposure: this.expose * (1 - 0.66 * (1 - smooth(0.02, 0.34, u))),
+        nameExposure: this.expose,
         seed: (time * 7.13) % 1,
         time,
         wind: wind.field,
@@ -309,7 +345,14 @@ function shadeOf(g, list) {
   const [w, h] = [256, 192];
   const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
   const x = c.getContext('2d');
-  x.filter = 'blur(2.5px)';
+  if ('filter' in x) x.filter = 'blur(2.5px)';
+  else {
+    // Cast just the soft shadow onto the canvas. The solid strokes stay outside.
+    x.shadowColor = '#fff';
+    x.shadowBlur = 5;
+    x.shadowOffsetX = w;
+    x.translate(-w, 0);
+  }
   x.lineCap = x.lineJoin = 'round';
   x.strokeStyle = '#fff';
   list.slice(0, 2).forEach(({ word }, row) => {
