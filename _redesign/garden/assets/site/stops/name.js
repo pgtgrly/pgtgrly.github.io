@@ -89,15 +89,22 @@ const WIDE = [
   ];
 
 const place = (at, [x, y]) => [at.x + x * at.w, at.top + y * at.d];
+// Both of them stand below the last stroke while the name is being read.
+// On a tall pane this is the strip between the strokes and the bio.
+const starting = ({ plan, w }, bot) => {
+  const a = plan.spots.name;
+  const x = a.x + a.w * (w.tall ? (bot ? -0.32 : -0.047) : bot ? 0.165 : 0.37);
+  const z = w.tall ? (plan.spots.note0?.top ?? a.top + a.d * 1.52) - 0.52 : a.top + a.d * 1.4;
+  return w.clear(x, z, 0.34);
+};
 
 export const name = {
   *botch() {
     const { botch, fetch, tool, mess, w } = this,
-      at = this.plan.spots.name,
-      home = w.clear(...place(at, w.tall ? [-0.31, 1.6] : [0.34, 0.9]), 0.5);
+      home = starting(this, true);
     let idle = 0;
     tool.up();
-    if (!botch.within(0.4)) botch.place(w.span * 0.41 + 1, at.top + at.d * 0.78, -1.5);
+    botch.place(...home, 0.21).pose('stand', true);
     yield* wait(0.9);
     for (;;) {
       if (mess.next()) {
@@ -122,26 +129,31 @@ export const name = {
       }
       const dt = yield;
       idle += dt;
-      botch.turn(this.mine ? botch.towards(w.hand.x, w.hand.z) * 0.6 : 0.1, dt, 4);
-      botch.look(this.mine ? w.hand : fetch.puppet.now === 'run' ? fetch : null);
+      botch.turn(0.1, dt, 4);
+      botch.look(fetch.puppet.now === 'run' ? fetch : null);
     }
   },
   *fetch() {
     const { fetch, mess, w } = this,
       at = this.plan.spots.name,
       ways = w.tall ? TALL : WIDE;
-    if (!fetch.within(0.4)) fetch.place(...place(at, [0.74, 0.62]), -1.5);
+    const home = starting(this, false);
+    fetch
+      .place(...home, -0.37)
+      .pose('sit', true)
+      .feel('happy');
+    if (!w.still) yield* until(() => this.called, 3.6);
     for (let i = 0; ; i++) {
       const { way, sit } = ways[i % ways.length];
       // a picture that doesn't move shows the name as Botch leaves it: put right
       if (!w.still) yield* this.dash(way.map((p) => place(at, p)));
-      const seat = w.clear(...place(at, sit), 0.6);
+      const seat = w.still ? home : w.clear(...place(at, sit), 0.6);
       yield* fetch.go(...seat, { pace: 3, pose: 'trot' });
       yield* fetch.turnTo(-Math.sign(fetch.x) * 0.35, 0.6);
       fetch.pose('sit').look(null).feel('happy');
       yield* until(() => this.called, 3);
       fetch.feel(null);
-      yield* until(() => this.called || (!mess.next() && !this.mine), 40);
+      yield* until(() => this.called || !mess.next(), 40);
       yield* until(() => this.called, 9 + i * 3);
       fetch.pose('stand');
     }

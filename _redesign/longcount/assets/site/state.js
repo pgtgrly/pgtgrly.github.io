@@ -21,7 +21,7 @@ export const state = {
   spark: 0,
   touch3: null,
   stale: 0,
-  spinOff: 0,
+  touched: -1,
   grow: 0,
   shake: 0,
   peek: null,

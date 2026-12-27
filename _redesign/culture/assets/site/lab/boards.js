@@ -14,6 +14,15 @@ export class Boards {
   constructor(w) {
     this.w = w;
     this.list = [];
+    this.watch = new ResizeObserver((entries) => {
+      for (const { target } of entries) {
+        const extra = Math.max(0, target.offsetHeight + 146 - innerHeight);
+        target.closest('.stop').style.setProperty('--extra', extra + 'px');
+        target.classList.toggle('large', !!extra);
+      }
+      w.vw = null;
+    });
+    for (const label of document.querySelectorAll('[data-board]')) this.watch.observe(label);
     document.addEventListener('focusin', (e) => {
       const b = this.list.find((b) => b.el.contains(e.target));
       if (b && b.el.matches(':focus-within') && Math.abs(w.u - b.stop) > 0.3)
@@ -37,13 +46,24 @@ export class Boards {
     b.high = lit(() => b.el.offsetHeight);
     return b.high;
   }
+  // A long panel moves with the page, above the lamp switch. No nested scroll area.
+  lift(el) {
+    if (!el?.classList.contains('large')) return;
+    const extra = Math.max(0, el.offsetHeight + 146 - innerHeight);
+    const section = el.closest('.stop');
+    const b = section.getBoundingClientRect();
+    const reach = section.classList.contains('end') ? b.height - innerHeight : b.height * 0.56;
+    const along = Math.min(1, Math.max(0, -b.top / Math.max(1, reach)));
+    el.style.setProperty('--lift', Math.round(extra * (1 - along)) + 'px');
+  }
   update(u) {
     const { w } = this,
       { cam, W, H } = w;
     let vp = null;
     for (const b of this.list) {
       let on = u > b.from && u < b.to;
-      if (on) {
+      if (on && b.el.classList.contains('large')) this.lift(b.el);
+      if (on && !w.narrow && !b.el.classList.contains('large')) {
         vp ||= M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
         const { o, s, el } = b,
           q = [],

@@ -29,9 +29,8 @@ html {
   height: 100lvh;
   display: block;
   z-index: 0;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   opacity: 0;
-  transition: opacity 1.2s;
   cursor: crosshair;
 }
 .lit .world {
@@ -71,14 +70,14 @@ html {
   color: #fff3e6;
 }
 .stop {
-  height: 210vh;
+  height: calc(168svh + var(--more, 0px));
   pointer-events: none;
 }
 .hero {
-  height: 170vh;
+  height: 132svh;
 }
 .end {
-  height: 230vh;
+  height: calc(230svh + var(--more, 0px));
 }
 .hero h1 {
   position: absolute;
@@ -88,7 +87,7 @@ html {
   letter-spacing: -0.02em;
   color: #fff3e6;
 }
-.lit .hero h1 {
+.lit:not(.developing) .hero h1 {
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -159,13 +158,13 @@ html {
   right: 0;
   bottom: 0;
   padding: 0.4rem var(--gutter) 1.5rem;
-  transform: translateY(calc((1 - var(--up, 0)) * (100% + 4.6rem)));
-  visibility: hidden;
+  transform: translateY(calc((1 - var(--up, 0)) * (100% + 4.6rem) + var(--lift, 0px)));
+  pointer-events: none;
   opacity: 0.996;
 } /* not quite solid: Chrome drops the part of the canvas it wrongly thinks a solid moving layer hides */
 .js .label.in,
 .js .label:focus-within {
-  visibility: visible;
+  pointer-events: auto;
 }
 .js .label::before,
 .js .label::after {
@@ -175,15 +174,25 @@ html {
   left: 0;
   width: calc(100% + 62rem);
   height: 3.4rem;
-  bottom: calc(100% - 1px);
+  bottom: calc(100% - 5px);
   background: var(--w) 0 100% / 62rem 100% repeat-x;
   animation: roll 17s linear infinite;
 }
 .js .label::before {
   height: 4.3rem;
+  bottom: calc(100% + 1px);
   background-image: var(--w2);
   animation-duration: 11s;
   animation-direction: reverse;
+}
+.js .label::after {
+  box-shadow: inset 0 -6px var(--sea);
+}
+.js .hero .intro {
+  position: fixed;
+  top: auto;
+  bottom: 1.6rem;
+  transform: translateY(calc((1 - var(--up, 1)) * (100% + 3rem)));
 }
 @keyframes roll {
   to {
@@ -259,35 +268,10 @@ html {
   font-size: 1rem;
   line-height: 1.4;
 }
-.front .log {
-  display: none;
-  position: fixed;
-  right: var(--gutter);
-  top: 4.2rem;
-  text-align: right;
-  color: #fff;
-  font-size: 1rem;
-  line-height: 1.2;
-  pointer-events: none;
-  text-shadow:
-    0 0 0.5em #000b,
-    0 1px 3px #000c;
-}
-.front .log span {
-  display: block;
-}
-.front .log span:first-child {
-  font-size: 2.1rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.lit .log.on {
-  display: block;
-}
-@media (hover: none) {
-  .front .log {
-    display: none !important;
-  }
+.front :where(.top, .label) a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
 }
 @media (max-width: 52rem) {
   .front .top {
@@ -347,7 +331,7 @@ html {
   .list span {
     font-size: 0.95rem;
   }
-  .js [data-stop='writing'] .list li:nth-child(n + 4) {
+  .js [data-stop='writing'] .list span {
     display: none;
   }
   .ends a {
@@ -372,11 +356,6 @@ html {
     margin: 0;
   }
 }
-@media (max-width: 52rem) and (max-height: 700px) {
-  .js [data-stop='studio'] .lede {
-    display: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -395,7 +374,8 @@ html:not(.js) .front {
   background: #7d8c4f;
 }
 html:not(.js) .world,
-html:not(.js) .log {
+html:not(.js) .hero .aside,
+html:not(.js) [data-featured].aside {
   display: none;
 }
 html:not(.js) .stop {
@@ -505,32 +485,39 @@ html:not(.js) .front .top {
   letter-spacing: -0.015em;
 }
 
-/* the two links at the top (exits.html): where they stand, and their ink */
+/* The smaller labels share a row with the menu only when there is room. */
 :root {
   --exits-top: 15px;
-  --exits-side: 537px;
-  --exits-ink: rgb(43, 15, 18);
-  --exits-chip: rgb(255, 243, 230);
+  --exits-side: auto;
+  --exits-ink: #2b0f12;
+  --exits-chip: #fff3e6;
   --exits-pad: 0.8rem;
   --exits-gap: 0.25rem;
   --exits-round: 99px;
 }
-@media (max-width: 64rem) {
+.front .exits.exits.exits {
+  left: 50%;
+  width: max-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+@media (max-width: 56rem) {
   :root {
-    --exits-top: 8px;
-    --exits-side: 24px;
+    --exits-top: 54px;
   }
 }
-@media (max-width: 40rem) {
-  :root {
-    --exits-top: 50px;
-    --exits-side: 69px;
+@media (max-width: 23.75rem) {
+  .front .top a {
+    font-size: 0.895rem;
+    padding-inline: 0.54rem;
+  }
+  .front .top {
+    padding-inline: 0.6rem;
+  }
+  .front .exits.exits.exits {
+    --exits-pad: 0.5rem;
   }
 }
-@media (min-width: 861px) and (max-width: 1061px) {
-  :root {
-    --exits-top: 38px;
-    --exits-side: 50px;
-  }
-}
-/* end */

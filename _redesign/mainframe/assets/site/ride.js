@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Where the camera is. Scrolling moves it along a rail through the city; each part of the page is a stop. The search can send it off the rail to one tower and back.
+// Where the camera is. Scrolling moves it along a rail through the city; each part of the page is a stop. Following the dog can take it to one tower and back.
 // A key on the rail: u (which stop, and between them), eye, which way it looks, f (how long the lens is), a shift of the frame, the distance in focus, how wide the iris is,
 // how bright the name is, how much the brightest lights streak, how far the night has gone (dawn), and how far the camera is out in the room (out: 0 in the city, 1 at the desk).
 import { clamp, smooth } from './kit/shape.js';
@@ -171,7 +171,7 @@ const between = (a, b, k) => ({
 export class Ride {
   constructor(stops, first) {
     this.stops = stops; // the parts of the page, in order
-    this.first = first; // the tower that is open at the search
+    this.first = first; // the tower that is open on reaching the avenue
     this.u = 0;
     this.speed = 0; // stops a second
     this.off = null; // a flight away from the rail: { from, to, k, secs }
@@ -197,7 +197,7 @@ export class Ride {
       if (i === last) return last;
       const from = this.tops[i] + this.spare[i];
       const k = clamp((y - from) / (this.tops[i + 1] - from), 0, 1);
-      return i + smooth(0.07, 0.95, k);
+      return i + smooth(0.25, 0.75, k);
     }
     return 0;
   }

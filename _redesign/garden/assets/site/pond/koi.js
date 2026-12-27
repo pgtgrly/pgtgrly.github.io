@@ -148,7 +148,7 @@ export class Shoal {
     m.frustumCulled = false;
     m.renderOrder = 1;
     this.call = null; // where something rang: { x, z, t }
-    this.near = null; // where your pointer is over the water: { x, z, t }
+    this.near = null; // where the water was tapped: { x, z, t }
     this.fish = Array.from({ length: n }, (_, i) => this.one(i));
   }
   one(i) {

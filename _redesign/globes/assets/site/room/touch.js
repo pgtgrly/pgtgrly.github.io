@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What a pointer or a finger is on, and what happens when it presses.
+// A tap rings the nearest globe. While the snow settles, the matching title glows.
 import { apps } from '../apps.js';
 import { V } from '../kit/geo.js';
 import { noise } from './page.js';
@@ -7,7 +7,8 @@ import { noise } from './page.js';
 export class Touch {
   constructor(w) {
     this.w = w;
-    this.at = -1; // which globe of the wall is under the pointer
+    this.at = -1;
+    this.until = 0;
     addEventListener('click', (e) => this.press(e));
   }
   // the things that can be touched from where you are, the nearest first
@@ -41,10 +42,17 @@ export class Touch {
     }
     const it = this.find(ray, u);
     if (!it) return;
-    if (it.kind === 'last') w.way.start();
-    else if (it.kind === 'app') it.i === apps.at ? this.app() : apps.go(it.i);
-    else if (it.kind === 'wall') w.hand.take(w.all.spots[it.i].tile);
-    else if (it.kind === 'store') this.fromStore(it.i);
+    this.tapped = it;
+    this.until = w.t + 2;
+    if (it.kind === 'last') {
+      w.snow.fall();
+      noise('shake');
+      if (u > 4.4) w.way.start();
+    } else if (it.kind === 'app') it.i === apps.at ? this.app() : apps.go(it.i);
+    else if (it.kind === 'wall') {
+      noise('ting', Math.round(w.all.spots[it.i].c.x * 0.6 + 40));
+      w.hand.take(w.all.spots[it.i].tile);
+    } else if (it.kind === 'store') this.fromStore(it.i);
     else this.jolt(w[it.kind].globes[it.i]);
   }
   // the front globe on the turntable: the bomb in it goes off, if it is the one with the bomb
@@ -72,11 +80,17 @@ export class Touch {
       .filter((g) => g.y < -5.2 && g.x < -36 && g.x > -45);
     const want = w.hand.fresh();
     const g = near.find((o) => want.includes(o.tile)) ?? near[Math.floor(Math.random() * near.length)];
+    if (!g) return;
     noise('trot');
     w.crew.send(g, () => {
       noise('nose');
       w.store.ring(g.i);
-      setTimeout(() => w.hand.take(g.tile, { c: V(g.x, g.y, g.z), r: g.r }), w.still ? 0 : 1100);
+      const offer = () => {
+        if (Math.abs(w.u - 2) > 0.4 || w.hand.open) return;
+        w.hand.take(g.tile, { c: V(g.x, g.y, g.z), r: g.r });
+        if (w.still) w.run(2);
+      };
+      setTimeout(offer, w.still ? 0 : 1100);
     });
   }
   press(e) {
@@ -90,34 +104,16 @@ export class Touch {
     else if (what === 'in') w.way.start();
     if (what && w.still) w.run(30);
   }
-  // how far a hand has moved over the last globe: a shake, and it snows in the room, and in the room in the globe
-  shaken(dt) {
-    const { mouse, last, snow } = this.w;
-    const was = this.was ?? [mouse.x, mouse.y];
-    this.was = [mouse.x, mouse.y];
-    if (!mouse.held || dt <= 0 || !last.hit(this.w.ray())) return;
-    if (Math.hypot(mouse.x - was[0], mouse.y - was[1]) / dt > 900) {
-      if (!snow.air) noise('shake');
-      snow.fall();
-      this.w.shake = 0.12;
-    }
-  }
-  tick(dt, u) {
+  tick() {
     const { w } = this;
-    const on = w.mouse.on && w.mouse.idle < 3 && !w.hand.open && !w.way.on;
-    const it = on ? this.find(w.ray(), u) : null;
-    const at = it?.kind === 'wall' ? it.i : -1;
-    if (at >= 0 && at !== this.at) noise('ting', Math.round(w.all.spots[at].c.x * 0.6 + 40));
-    this.at = at;
+    const it = w.t < this.until ? this.tapped : null;
+    this.at = it?.kind === 'wall' ? it.i : -1;
     for (const kind of ['talks', 'posts']) {
-      const i = it?.kind === kind ? it.i : -1;
-      const { links } = w[kind];
-      if (i >= 0) w[kind].warm = i;
-      else w[kind].warm = links.findIndex((a) => a.matches(':hover, :focus-visible'));
-      links.forEach((a, k) => a.classList.toggle('warm', k === i));
+      const row = w[kind],
+        i = it?.kind === kind ? it.i : -1;
+      if (row.warm === i) continue;
+      row.warm = i;
+      row.links.forEach((a, k) => a.classList.toggle('warm', k === i));
     }
-    if (u > 4) this.shaken(dt);
-    const hand = it ? 'pointer' : '';
-    if (hand !== this.cursor) document.body.style.cursor = this.cursor = hand;
   }
 }

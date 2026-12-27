@@ -127,7 +127,7 @@ export class World {
 export const along = (list, u) => {
   const i = clamp(Math.floor(u), 0, list.length - 1),
     j = Math.min(i + 1, list.length - 1),
-    k = clamp((u - i - 0.12) / 0.76);
+    k = clamp((u - i - 0.24) / 0.52);
   return mix(list[i], list[j], k * k * (3 - 2 * k));
 };
 export const point = V;

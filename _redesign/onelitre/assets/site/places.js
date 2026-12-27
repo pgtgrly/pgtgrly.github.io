@@ -284,7 +284,9 @@ const NAME = {
 };
 export const parts = (c, n) => NAME[c].map((v) => v * n);
 
-function first(A, H, tall) {
+function first(A, H, tall, person) {
+  const inscription = person.name.trim().toUpperCase(),
+    [given, ...family] = inscription.split(/\s+/);
   const p = new Place(A, H),
     sill = tall ? 0.5 : 0.548,
     sky = coat(p, 'sky', 560, [0, 0, 560], [0, 0, 250], { spare: [0, 0, 1], calm: 1 });
@@ -626,8 +628,8 @@ function first(A, H, tall) {
   p.gutters.push(g1);
   const L1 = tall
     ? [
-        ...p.letters('PRANAV', 0.028, A - 0.028, 0.567, 0.685, { hold, pen: 0.15, gap: 0.62 }),
-        ...p.letters('GARG', 0.028, A - 0.028, 0.716, 0.834, {
+        ...p.letters(given, 0.028, A - 0.028, 0.567, 0.685, { hold, pen: 0.15, gap: 0.62 }),
+        ...p.letters(family.join(' '), 0.028, A - 0.028, 0.716, 0.834, {
           hold,
           pen: 0.15,
           gap: 0.62,
@@ -635,7 +637,7 @@ function first(A, H, tall) {
           like: p.lines.at(-1)?.sx,
         }),
       ]
-    : p.letters('PRANAV GARG', 0.06, A - 0.06, 0.62, 0.856, { hold, pen: 0.15, gap: 0.44 });
+    : p.letters(inscription, 0.06, A - 0.06, 0.62, 0.856, { hold, pen: 0.15, gap: 0.44 });
   p.after = () => {};
   for (const l of L1)
     if (!tall || l.c) {

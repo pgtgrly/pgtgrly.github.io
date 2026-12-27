@@ -6,7 +6,7 @@ import { V } from '../kit/geo.js';
 import { Sparks } from '../kit/nature.js';
 import { LAMP } from './skin.js';
 import { TOP } from './bench.js';
-import { word, strays, spread } from './plant.js';
+import { word, strays } from './plant.js';
 import { before, after, tiles } from '../words.js';
 
 const KINDS = [
@@ -231,4 +231,3 @@ export class Shine {
     }
   }
 }
-export { spread };

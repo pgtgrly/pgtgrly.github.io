@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drawings on one big page, the hatching, and the two pictures that need sharp edges: the name and the studio.
 import { gl, Program, picture, square } from './gl.js';
-import { MAIN, SMALL, OWN } from './sheet.js';
+import { MAIN, SMALL } from './sheet.js';
 import { drawings, draw } from './kinds.js';
 import { pen } from './pen.js';
 import { write } from '../kit/strokes.js';
@@ -206,21 +206,6 @@ export class Page {
     }
     return this.done >= this.order.length;
   }
-  own(lines) {
-    this.one(OWN, (x, f, m) => {
-      const p = pen(x, 5, f, m, 0.075);
-      if (m === 'body') {
-        const all = lines.flat();
-        if (all.length > 2) {
-          x.fillStyle = '#fff';
-          hull(all).forEach((q, i) => x[i ? 'lineTo' : (x.beginPath(), 'moveTo')](...q));
-          x.fill();
-        }
-      }
-      for (const l of lines) l.length < 2 ? p.d(...l[0], 0.05) : p.s(l);
-    });
-    this.look();
-  }
   look() {
     const T = this.x.map((x) => picture(x.canvas, { mip: false, flat: true }));
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.f);
@@ -234,25 +219,6 @@ export class Page {
     gl.generateMipmap(gl.TEXTURE_2D);
   }
 }
-const hull = (p) => {
-  p = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const half = (q) => {
-    const h = [];
-    for (const c of q) {
-      while (
-        h.length > 1 &&
-        (h.at(-1)[0] - h.at(-2)[0]) * (c[1] - h.at(-2)[1]) -
-          (h.at(-1)[1] - h.at(-2)[1]) * (c[0] - h.at(-2)[0]) <=
-          0
-      )
-        h.pop();
-      h.push(c);
-    }
-    return h.slice(0, -1);
-  };
-  return half(p).concat(half(p.reverse()));
-};
-
 // biro shading that repeats: red = one way, green = crossed, blue = scribbled solid, the rest = how the ink skips
 export function hatching() {
   const N = 512,

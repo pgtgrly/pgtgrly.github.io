@@ -1,13 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole of the colour in this world: 1000 drops of red, 1000 of yellow and 1000 of blue, one millilitre each.
-// A drop is always in exactly one place: in something, on its way, or on your finger. None is ever made and none is ever lost,
+// A drop is always in exactly one place: in something or on its way. None is ever made and none is ever lost,
 // so there is no line in this file that adds one or throws one away. count() goes round and counts them, every time it is asked.
 import { clamp, rng } from './kit/shape.js';
 export const EACH = 1000,
   N = EACH * 3,
   HUES = ['red', 'yellow', 'blue'];
 const MOVING = 0,
-  HELD = -1,
   PATH = 14,
   sum = (a) => a[0] + a[1] + a[2];
 
@@ -41,7 +40,7 @@ export class Ledger {
     this.things = [null];
     this.gutters = [];
     this.moving = [];
-    this.held = [];
+    this.banks = [];
     this.data = new Float32Array(N * 8);
     this.shown = 0;
     this.t = 0;
@@ -133,7 +132,7 @@ export class Ledger {
       t.n = [0, 0, 0];
       t.due = [0, 0, 0];
     }
-    this.moving.length = this.held.length = 0;
+    this.moving.length = 0;
     for (const t of T)
       for (let k = 0; k < 3; k++)
         for (let q = Math.min(t.aim[k], pool[k].length); q > 0; q--) this.put(t, pool[k].pop());
@@ -317,9 +316,26 @@ export class Ledger {
       draw = (i) => {
         const b = c++ * 8,
           k = this.hue(i);
-        D[b] = x[i];
+        // Bend a falling stream around the lettering on the wall. The drops in one
+        // stream follow the same side, even while they are crossing the centre.
+        let X = x[i],
+          drift = vx[i];
+        for (const bank of this.banks) {
+          const gap = Math.max(bank.top - y[i], y[i] - bank.bottom);
+          if (gap >= 0.105) continue;
+          const t = clamp((gap - 0.018) / 0.087),
+            w = 1 - t * t * (3 - 2 * t);
+          const aim = T[this.to[i]].x;
+          const useLeft = aim < bank.middle;
+          const gutter = useLeft ? bank.left : bank.right;
+          const bend = (0.0022 * Math.sin(y[i] * 31 + k * 5) + this.ox[i] * 0.0018) * w;
+          const edge = useLeft ? Math.min(gutter, X) : Math.max(gutter, X);
+          X += (edge - X) * w + bend;
+          drift *= 1 - w;
+        }
+        D[b] = X;
         D[b + 1] = y[i];
-        D[b + 2] = vx[i];
+        D[b + 2] = drift;
         D[b + 3] = vy[i];
         const l = this.near[i],
           m = l > 0 ? this.lumps[this.lump[i]] : null;
@@ -412,18 +428,6 @@ export class Ledger {
       draw(i);
     }
     this.moving.length = live;
-    for (const [q, i] of this.held.entries()) {
-      const r = 0.007 * Math.sqrt(q + 0.5),
-        a = q * 2.39996 + this.t * 0.7,
-        gx = o.px + Math.cos(a) * r,
-        gy = o.py + Math.sin(a) * r * 1.08;
-      vx[i] += ((gx - x[i]) * 130 - vx[i] * 15) * dt;
-      vy[i] += ((gy - y[i]) * 130 - vy[i] * 15) * dt;
-      x[i] += vx[i] * dt;
-      y[i] += vy[i] * dt;
-      this.g[i] = Math.min(1, this.g[i] + dt * 9);
-      draw(i);
-    }
     this.shown = c;
     for (const t of T)
       if (t) {
@@ -433,55 +437,6 @@ export class Ledger {
   }
 
   /* the visitor */
-  // a finger in the colour: it comes with you
-  lift(t, most, px, py) {
-    let c = 0;
-    const all = this.total(t);
-    for (let k = 0; k < 3 && all; k++)
-      for (let q = Math.ceil((most * t.n[k]) / all); q > 0 && t.n[k]; q--) {
-        const i = this.take(t, k);
-        this.where[i] = HELD;
-        this.held.push(i);
-        this.x[i] = px + (this.R() - 0.5) * 0.03;
-        this.y[i] = py + (this.R() - 0.5) * 0.03;
-        this.vx[i] = this.vy[i] = this.g[i] = 0;
-        t.aim[k] = Math.max(0, t.aim[k] - 1);
-        c++;
-      }
-    return c;
-  }
-  // the finger opens. Over something with room, that takes it and keeps it; if not, it falls into whatever stands below
-  drop(t, near = () => true) {
-    for (const i of this.held) {
-      const k = this.hue(i),
-        into = t && this.room(t) > 0;
-      let g = into ? t : null;
-      if (!g) {
-        let m = 1e9;
-        for (const s of this.things)
-          if (s && s.seen && near(s) && this.room(s) > 0) {
-            const d =
-              Math.abs(s.x - this.x[i]) * 1.5 +
-              Math.abs(s.y0 + s.top - this.y[i]) * (s.y0 + s.bottom < this.y[i] ? 3 : 1);
-            if (d < m) {
-              m = d;
-              g = s;
-            }
-          }
-        g ||= this.things[1];
-      }
-      g.aim[k]++;
-      this.where[i] = MOVING;
-      this.moving.push(i);
-      this.route(i, this.x[i], this.y[i], g);
-      if (into) {
-        this.path.set([clamp(this.x[i], g.x - g.w * 0.25, g.x + g.w * 0.25), g.y0 + g.top], i * PATH * 2);
-        this.len[i] = 1;
-        this.up[i] = 0;
-      }
-    }
-    this.held.length = 0;
-  }
   // let everything out of this one: first back to where it was at home, then to wherever there is room
   empty(t, near) {
     for (let k = 0; k < 3; k++) {
@@ -581,7 +536,7 @@ export class Ledger {
   // count it all again, one drop at a time
   count() {
     const n = () => [0, 0, 0],
-      c = { all: n(), still: n(), moving: n(), held: n() },
+      c = { all: n(), still: n(), moving: n() },
       see = (L, to) => {
         for (const i of L) {
           const k = this.hue(i);
@@ -591,7 +546,6 @@ export class Ledger {
       };
     for (const t of this.things) if (t) for (const L of t.in) see(L, c.still);
     see(this.moving, c.moving);
-    see(this.held, c.held);
     return c;
   }
 }

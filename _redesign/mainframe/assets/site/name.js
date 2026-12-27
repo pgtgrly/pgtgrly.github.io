@@ -187,7 +187,7 @@ export function shapes({ gl, texture }) {
 
 // Where each letter stands: its left foot, and which plan it uses. One row across the end of the avenue, or two rows for a tall picture.
 // `rows` are the lines they stand on, the far one first.
-export function letters(two, first = 'PRANAV', second = 'GARG') {
+export function letters(two, first, second = '') {
   const all = [];
   const pitch = two ? PITCH + 3.5 : PITCH; // seen from above, a little more air between the letters
   const put = (word, x, z, middle = 0) =>

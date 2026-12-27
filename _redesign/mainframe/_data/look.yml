@@ -1,11 +1,11 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: A 1990s film computer
-says: My name as ten glass towers in a night city, the way films of the 1990s drew the inside of a computer. You can search everything I wrote, and a robot dog runs to the right line.
+says: My name as ten glass towers in a night city, the way films of the 1990s drew the inside of a computer. Each tower holds a post or a talk. Follow the robot dog to read one.
 kit: true
 theme_color: "#0b0616"
 og_alt: "The name Pranav Garg as ten towers of lit glass at the far end of a wet black avenue, in a night city built of clear blocks with writing running up inside them."
 pair: 87 # which of the game’s word pairs it shows
 gl: true
-type: [tektur.woff2]
+type: [work-sans.woff2, tektur.woff2]
 apps: scramble # how the words of one app turn into the next, see changes.js
 name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html

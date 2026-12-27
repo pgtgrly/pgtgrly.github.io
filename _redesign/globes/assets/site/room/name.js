@@ -14,38 +14,66 @@ export function spread(strokes, n) {
       const k = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / 0.06));
       for (let j = i === 1 ? 0 : 1; j <= k; j++) P.push([a + ((c - a) * j) / k, b + ((d - b) * j) / k]);
     }
-  const near = P.map(() => 1e9);
-  let got = [0];
-  const take = (g) =>
-    P.forEach(([x, y], i) => (near[i] = Math.min(near[i], (x - P[g][0]) ** 2 + (y - P[g][1]) ** 2)));
-  take(0);
-  while (got.length < n) {
-    let best = 0;
-    for (let i = 1; i < P.length; i++) if (near[i] > near[best]) best = i;
-    got.push(best);
-    take(best);
-  }
-  let at = got.map((i) => P[i]);
-  for (let round = 0; round < 14; round++) {
-    const sum = at.map(() => [0, 0, 0]);
-    for (const [x, y] of P) {
-      let [best, far] = [0, 1e9];
-      at.forEach(([a, b], i) => {
-        const d = (a - x) ** 2 + (b - y) ** 2;
-        if (d < far) [best, far] = [i, d];
-      });
-      sum[best][0] += x;
-      sum[best][1] += y;
-      sum[best][2]++;
+  // Relax the centres in place. Reuse the accumulators for every pass.
+  const N = P.length,
+    near = new Float64Array(N).fill(Infinity);
+  const centres = Array(n),
+    sx = new Float64Array(n),
+    sy = new Float64Array(n),
+    counts = new Uint32Array(n);
+  let best = 0;
+  for (let k = 0; k < n; k++) {
+    const [a, b] = (centres[k] = P[best]);
+    best = 0;
+    for (let i = 0; i < N; i++) {
+      const x = P[i][0] - a,
+        y = P[i][1] - b;
+      near[i] = Math.min(near[i], x * x + y * y);
+      if (near[i] > near[best]) best = i;
     }
-    at = at.map((old, i) => {
-      if (!sum[i][2]) return old;
-      const [x, y] = [sum[i][0] / sum[i][2], sum[i][1] / sum[i][2]];
-      return P.reduce((a, p) =>
-        (p[0] - x) ** 2 + (p[1] - y) ** 2 < (a[0] - x) ** 2 + (a[1] - y) ** 2 ? p : a,
-      );
-    });
   }
+  for (let round = 0; round < 14; round++) {
+    sx.fill(0);
+    sy.fill(0);
+    counts.fill(0);
+    for (const [x, y] of P) {
+      let d = Infinity,
+        pick = 0;
+      for (let j = 0; j < n; j++) {
+        const dx = x - centres[j][0],
+          dy = y - centres[j][1],
+          q = dx * dx + dy * dy;
+        if (q < d) {
+          d = q;
+          pick = j;
+        }
+      }
+      counts[pick]++;
+      sx[pick] += x;
+      sy[pick] += y;
+    }
+    let changed = false;
+    for (let j = 0; j < n; j++) {
+      if (!counts[j]) continue;
+      const x = sx[j] / counts[j],
+        y = sy[j] / counts[j];
+      let d = Infinity,
+        pick = 0;
+      for (let i = 0; i < N; i++) {
+        const dx = x - P[i][0],
+          dy = y - P[i][1],
+          q = dx * dx + dy * dy;
+        if (q < d) {
+          d = q;
+          pick = i;
+        }
+      }
+      changed ||= centres[j] !== P[pick];
+      centres[j] = P[pick];
+    }
+    if (!changed) break;
+  }
+  const at = centres;
   const wide = at.map(
     ([a, b], i) => Math.min(...at.map(([c, d], j) => (i === j ? 1e9 : Math.hypot(a - c, b - d)))) / 2,
   );
@@ -54,16 +82,20 @@ export function spread(strokes, n) {
 
 export const lettering = (name, narrow) => {
   const words = name.toUpperCase().split(/\s+/);
-  // on a narrow screen a long first word is broken in two
-  const lines =
-    narrow && words[0].length > 4
-      ? [
-          words[0].slice(0, Math.ceil(words[0].length / 2)),
-          words[0].slice(Math.ceil(words[0].length / 2)),
-          ...words.slice(1),
-        ]
-      : words;
-  return write(lines, { height: 5.2, gap: 0.3, lead: 1.3 });
+  const text = write(words, {
+    height: narrow ? 6 : 5.2,
+    gap: narrow ? 0.36 : 0.3,
+    lead: narrow ? 1.37 : 1.3,
+  });
+  // Condense the copper strokes before distributing the glass. The globes stay round.
+  const k = Math.min(1, (narrow ? 21.5 : 34) / text.box.w);
+  for (const stroke of text.strokes) for (const p of stroke) p[0] *= k;
+  for (const c of text.letters) {
+    c.x *= k;
+    c.w *= k;
+  }
+  text.box.w *= k;
+  return text;
 };
 
 export function nameOnTheWall(w, M, name, n) {

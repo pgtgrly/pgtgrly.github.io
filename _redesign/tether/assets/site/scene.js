@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// A painted film that is a game. This joins its parts: the world and the film of it, the painting room, the camera stand, the page and its buttons.
-import { bookmark } from './reader.js';
+// A painted film of a robot and his dog. The scroll sets the camera and the clock.
+import { Painter } from './paint/brush.js';
+import { prepared } from './linking.js';
 import words, { tiles, list } from './words.js';
 import { apps } from './apps.js';
 import { buildWorld } from './levels/index.js';
@@ -9,7 +10,6 @@ import { Stage } from './stage.js';
 import { Picture } from './picture.js';
 import { Game } from './game.js';
 import { Page } from './page.js';
-import { Keys, touch, holding } from './play/keys.js';
 import { readMark } from './paint/mark.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
@@ -23,11 +23,8 @@ const FEWEST = 0.7;
 const LOWER = 0.2; // of the window's height: how much lower the camera may look to clear the words
 const CLOUD = 0.08; // how far the cloud goes on above them
 const PACE = [2500, 40000]; // brush strokes for one picture, at least and at most
-const TURNS = 2.4; // seconds the light takes from one hour to the next while somebody plays
 const AT_ONCE = 9; // seconds: after so long everything has arrived where it was going
 const WARM = 2; // seconds of acting before a photograph
-const KNOWS = 9; // seconds of playing until nobody needs to be told the keys
-const FORGETS = 7; // seconds without a key until they may want to be told again
 
 const root = document.documentElement;
 const canvas = document.querySelector('.world');
@@ -37,7 +34,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || query.has
 const page = new Page();
 const sound = new Sound(plan);
 const film = new Film(canvas);
-const mark = await readMark();
+const painter = new Painter(film.gl);
+const [mark] = await Promise.all([readMark(), prepared(film.gl)]);
 const count = {
   talks: document.querySelectorAll('.talks li').length,
   posts: Number(document.querySelector('[data-posts]')?.dataset.posts) || 1,
@@ -51,9 +49,6 @@ let shape = 1;
 let slim = null;
 let sharp = 1;
 let pace = 9000;
-let light = 0; // the hour while somebody plays; it follows the two and not the page
-const keys = new Keys(grab);
-
 /* ---- the size of things ---- */
 
 function build() {
@@ -69,14 +64,12 @@ function build() {
     game.shows = game.film.shows = made.shows;
   } else {
     const at = game?.film.t ?? 0;
-    game = new Game(made, keys, JSON.stringify([words.name, count, tiles.length, slim]));
+    game = new Game(made);
     game.film.t = at;
-    keys.asleep = true;
-    root.classList.remove('live');
   }
   stage?.drop();
   const scale = (h * sharp) / made.shows[0].home.tall;
-  stage = new Stage(film.gl, { shows: made.shows, stops: made.stops, scale, shape, slim, mark });
+  stage = new Stage(painter, { shows: made.shows, stops: made.stops, scale, shape, slim, mark });
   const app = picture?.app;
   picture = new Picture(film, stage, game.world, scale);
   if (apps.app) picture.show(app?.now ?? apps.app);
@@ -94,33 +87,7 @@ function settle() {
   });
 }
 
-/* ---- whose turn it is ---- */
-
-function grab() {
-  if (pinned || !game) return false;
-  game.grab(Math.floor(page.u));
-  light = page.u;
-  page.put = null;
-  turn(true);
-  return true;
-}
-
-function letGo() {
-  if (!game.live) return;
-  game.release(page.u);
-  turn(false);
-}
-
-function turn(live) {
-  keys.asleep = !live;
-  keys.let();
-  root.classList.toggle('live', live);
-  for (const el of document.querySelectorAll('.playing, .back')) el.hidden = !live;
-  if (live) sound.play('reel', { gain: 0.5 });
-  if (calm) wakeUp();
-}
-
-/** Who is under a finger or the mouse: they say hello. In a game, a tap on the other one is a swap. */
+/** The two say hello when tapped. */
 function hit(px, py) {
   const cam = picture.cam;
   if (!cam) return null;
@@ -133,19 +100,14 @@ function hit(px, py) {
   if (name === 'robot') picture.botch.waves = 1.3;
   else picture.fetch.barks = 0.5;
   sound.play(name === 'robot' ? 'hello' : 'bark', { gain: 0.6 });
-  return !game.live || name !== game.pair.steers ? name : null;
+  if (calm) wakeUp();
 }
 
 /* ---- one picture ---- */
 
 let u = 0;
 function advance(dt) {
-  if (game.live) {
-    remind(dt);
-    if (!page.follow(game.show, dt)) letGo();
-    light += Math.sign(game.show - light) * Math.min(Math.abs(game.show - light), dt / TURNS);
-  }
-  u = game.live ? light : page.u;
+  u = page.u;
   hush();
   game.step(dt, u);
   picture.news(game.news);
@@ -153,16 +115,6 @@ function advance(dt) {
   if (game.spliced) film.tear = 1;
   film.tear = Math.max(0, film.tear - dt * 7);
   picture.step(dt, { happy: game.glad > 0, rests: game.rests });
-}
-
-/** Which key does what stays on the screen until they know it, and comes back when they stop. */
-let practice = 0;
-let idle = 0;
-function remind(dt) {
-  idle = keys.busy ? 0 : idle + dt;
-  if (keys.busy) practice += dt;
-  if (idle > FORGETS) practice = 0;
-  root.classList.toggle('knows', practice > KNOWS);
 }
 
 /** While another app is shown its neighbour's letters and bomb are left alone. */
@@ -175,7 +127,7 @@ function hush() {
 }
 
 function draw(dt) {
-  const cam = (picture.cam = game.view(u, dt, shape));
+  const cam = (picture.cam = game.view(u, dt));
   picture.banks = query.has('bare') ? [] : page.banks(film.w / canvas.clientWidth);
   picture.draw(cam, u, dt);
   page.name(cam, u, places());
@@ -187,11 +139,6 @@ function places() {
   const out = {};
   const { world } = game;
   for (const { stop } of game.shows) {
-    for (const s of stop.stands ?? [])
-      out[`screen${s.talk}`] = {
-        at: s.screen,
-        on: world.broken.find((b) => b.lantern === s.talk).mended && picture.ready(`screen${s.talk}`),
-      };
     (stop.bells ?? []).forEach(
       (b, i) => (out[`bell${i}`] = { at: [b.at[0], b.at[1] - 0.85], swing: picture.swings[i].a * -9 }),
     );
@@ -249,21 +196,18 @@ function tick(now) {
   const real = (now - last) / 1000;
   last = now;
   const dt = Math.min(LONGEST, Math.max(0.001, real));
-  keys.look();
   game.tape.record(Infinity, 5);
   stage.near(u);
   const painting = stage.work(pace);
   pace = Math.max(PACE[0], Math.min(PACE[1], pace * (real > 0.034 ? 0.8 : 1.15)));
   measure(real, painting);
-  const rests = calm && !game.live;
+  const rests = calm;
   if (rests) still();
   else advance(dt);
   draw(rests ? AT_ONCE : dt);
   if (!root.classList.contains('lit') && stage.shown(u)) {
-    const restoreReading = bookmark('[data-stop]');
     root.classList.add('lit');
     settle();
-    restoreReading((i) => page.go(i));
   }
   if (rests && !painting && game.tape.done) running = false;
   else requestAnimationFrame(tick);
@@ -312,15 +256,7 @@ function pose(at) {
 /* ---- the way in ---- */
 
 build();
-touch(keys, canvas, { hit, scrolled: letGo });
-for (const b of document.querySelectorAll('[data-hold]')) holding(keys, b, b.dataset.hold);
-document.querySelector('[data-swap]').addEventListener('click', () => keys.swaps++);
-document.querySelector('.back').addEventListener('click', letGo);
-addEventListener('wheel', letGo, { passive: true });
-addEventListener(
-  'keydown',
-  (e) => ['Escape', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key) && letGo(),
-);
+canvas.addEventListener('click', (e) => hit(e.clientX, e.clientY));
 /** The film of the bomb, from its beginning. */
 let lit = false; // somebody has asked for it
 function rewind() {
@@ -330,15 +266,14 @@ function rewind() {
   film.tear = 1;
 }
 document.querySelector('.fuse')?.addEventListener('click', () => {
-  letGo();
   rewind();
   sound.play('fuse');
-  if (calm) running || (picture.fizz.joy = 2);
+  if (calm) {
+    picture.fizz.joy = 2;
+    wakeUp();
+  }
 });
-document
-  .querySelector('.links')
-  ?.addEventListener('pointerover', (e) => ring(e.target.closest('[data-pin]')));
-document.querySelector('.links')?.addEventListener('focusin', (e) => ring(e.target.closest('[data-pin]')));
+document.querySelector('.links')?.addEventListener('click', (e) => ring(e.target.closest('[data-pin]')));
 function ring(el) {
   const i = Number(el?.dataset.pin.replace('bell', ''));
   if (!el || !picture.swings[i] || Math.abs(picture.swings[i].v) > 1) return;
@@ -347,7 +282,7 @@ function ring(el) {
 }
 apps.on(({ app, was, d }) => {
   picture.show(app, was, d);
-  if (was === apps.list[0] && !game.live) rewind(); // the letters and the bomb are not the next one's
+  if (was === apps.list[0]) rewind(); // the letters and the bomb are not the next one's
   stage.app(app);
   sound.play('haul');
   if (calm || pinned) return void (picture.app.k = 1);
@@ -359,7 +294,7 @@ let size = [canvas.clientWidth, canvas.clientHeight];
 addEventListener('resize', () => {
   const at = page.u;
   settle();
-  if (!game.live) page.go(at); // a window of another size shows the same place
+  page.go(at); // a window of another size shows the same place
   const now = [canvas.clientWidth, canvas.clientHeight];
   if (now[0] === size[0] && now[1] === size[1]) return;
   size = now;
@@ -373,7 +308,8 @@ addEventListener('resize', () => {
 new ResizeObserver(() => settle()).observe(document.body);
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
-  root.classList.remove('lit');
+  root.classList.remove('js', 'lit');
+  root.classList.add('flat');
   running = false;
 });
 

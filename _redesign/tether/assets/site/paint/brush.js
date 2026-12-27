@@ -71,20 +71,23 @@ const UNDER_F = `#version 300 es
 precision highp float; uniform sampler2D guide; uniform vec2 size; out vec4 o;
 void main(){ vec2 p = gl_FragCoord.xy / size; vec4 g = textureLod(guide, p, 0.); o = vec4(g.rgb / max(g.a, .02), 1) * smoothstep(.7, .95, textureLod(guide, p, 1.5).a); }`;
 
+import { linked } from '../linking.js';
 const make = (gl, vs, fs) => {
   const p = gl.createProgram();
-  for (const [t, s] of [
+  for (const [type, source] of [
     [gl.VERTEX_SHADER, vs],
     [gl.FRAGMENT_SHADER, fs],
   ]) {
-    const h = gl.createShader(t);
-    gl.shaderSource(h, s);
-    gl.compileShader(h);
-    if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h));
-    gl.attachShader(p, h);
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(p, shader);
+    gl.deleteShader(shader);
   }
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  linked(gl, p, () => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  });
   const at = {};
   return { p, u: (n) => (at[n] ??= gl.getUniformLocation(p, n)) };
 };

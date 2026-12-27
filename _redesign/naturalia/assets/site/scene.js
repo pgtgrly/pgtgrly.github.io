@@ -30,12 +30,13 @@ const canvas = document.querySelector('.world');
 const gl = open(canvas);
 if (!gl) {
   root.classList.remove('js');
+  root.classList.add('flat');
   await new Promise(() => {}); // the page is whole without a picture
 }
 const info = gl.getExtension('WEBGL_debug_renderer_info');
 const soft = /swiftshader|llvmpipe|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
 
-root.classList.add('lit');
+root.classList.add('lit', 'developing');
 root.classList.toggle('bare', query.has('bare')); // for the picture that other sites show of this one
 root.classList.toggle('still', still);
 const press = new Press(gl);
@@ -51,6 +52,15 @@ const marble = new Marble(press);
 book.lens = lens;
 book.marble = marble;
 const newt = new Runaway(press, book);
+try {
+  await Promise.all([press.ready(), document.fonts.ready]);
+} catch (error) {
+  root.classList.remove('js', 'lit', 'developing');
+  root.classList.add('flat');
+  reportError(error);
+  await new Promise(() => {});
+}
+
 if (still) marble.finish();
 book.rag = rag;
 
@@ -58,8 +68,8 @@ const now = { u: 0, t: 0 };
 let changed = true;
 const sound = new Sound(plan);
 const play = (what, more) => sound.play(what, more);
-// for what goes on as long as a hand moves: not every move of it is heard
-const GAPS = { rub: 0.13, turn: 0.09, swirl: 0.16, burin: 0.17, leaf: 0.3 };
+// Keep a little space between the sounds on a busy page.
+const GAPS = { rub: 0.13, burin: 0.17, leaf: 0.3 };
 const heard = (what, gain = 1) => sound.play(what, { gain, gap: GAPS[what] });
 
 function fit() {
@@ -84,13 +94,17 @@ function tick(dt, all) {
   if (book.rolling(p) && Math.abs(p - (now.p ?? p)) > 0.0015) heard('leaf', 1.2);
   now.p = p;
   sound.mood(Math.min(5, Math.floor(now.u + 0.45)));
-  root.style.setProperty('--off', smooth(0.012, 0.07, p).toFixed(3));
+  root.style.setProperty('--off', smooth(0.08, 0.24, p).toFixed(3));
   root.style.setProperty('--on', smooth(0.46, 0.56, p).toFixed(3));
   for (const s of sheets) {
     const [, top, , h] = s.rect;
     s.window = [y - top, y - top + book.H * 0.86];
     if (top > y + book.H * 1.2 || top + h < y - book.H * 0.2) continue;
-    if (s.ready(all) && !s.due) changed = true; // half a plate is nothing to show
+    if (s.ready(all) && !s.due) {
+      // The first lines are already cut in the copper. Colour them once the name can be read.
+      if (s === book.first && !s.finished) s.age = 2.6;
+      changed = true;
+    } // half a plate is nothing to show
     more ||= s.due;
     s.tick(dt);
     if (s.lifted && s.turned > 0.05 && !s.heard) {
@@ -123,6 +137,7 @@ function draw() {
   if (!cut && !changed) return false;
   if (book.y + book.H > book.last) marble.float();
   book.draw();
+  if (scrollY >= book.long || book.first?.prints[0].pictures) root.classList.remove('developing');
   changed = false;
   return true;
 }
@@ -165,7 +180,7 @@ function pose(u, warm) {
 }
 for (const s of sheets) Object.assign(s, { still, wake: () => wake(), play: (...a) => play(...a) });
 fit();
-hands({ book, sheets, lens, rag, newt, marble, play, wake, heard });
+hands({ book, sheets, lens, rag, newt, play, wake, heard });
 addEventListener('resize', () => {
   if (innerWidth === book.W && Math.abs(innerHeight - book.H) < 90 && book.phone) return; // a phone's address bar
   fit();

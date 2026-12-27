@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: one word on treadmills across the top. Nobody has taught these letters anything; they start when you arrive.
+import { prepared } from './linking.js';
 const body = document.body,
   root = document.documentElement,
   canvas = document.querySelector('.strip .view'),
@@ -27,7 +28,7 @@ if (word && able())
     import('./walk/runner.js'),
     import('./kit/strokes.js'),
   ])
-    .then(([G, { Hall }, { Runner, TINTS, row }, { GLYPH }]) => {
+    .then(async ([G, { Hall }, { Runner, TINTS, row }, { GLYPH }]) => {
       G.open(canvas);
       canvas.addEventListener('webglcontextlost', () => {
         root.classList.remove('wired');
@@ -41,6 +42,7 @@ if (word && able())
           .split(/\s+/)
           .map((w) => [...w].filter((c) => GLYPH[c]?.[1]?.length))
           .filter((w) => w.length);
+      await prepared(G.gl);
       let n = 0;
       const words = all.map((w) =>
           w.map((l) => new Runner(l, { tint: TINTS[n % 10], id: 'i' + n, wait: 1.2 + n++ * 0.12 })),

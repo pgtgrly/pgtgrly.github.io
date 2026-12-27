@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A long hall with treadmills in it. Scrolling walks you along the wall; the notices are pinned to it.
-import { bookmark } from './reader.js';
+import { prepared } from './linking.js';
 import { gl, open, soft, clamp, mix, smooth } from './walk/gl.js';
 import { Hall } from './walk/hall.js';
 import { Runner, TINTS, row, wide } from './walk/runner.js';
@@ -20,9 +20,6 @@ const root = document.documentElement,
 const canvas = $('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('deep', 'lit'));
-const restoreReading = bookmark();
-root.classList.add('deep');
-restoreReading();
 root.classList.toggle('calm', still);
 const hall = new Hall(),
   stops = $$('.stop'),
@@ -97,8 +94,7 @@ function heard({ data: m }) {
 function report() {
   if (still && q.has('still')) return;
   if (still) {
-    $('[data-note]').textContent =
-      'These letters have muscles and can learn to walk. You asked for less motion, so today they stand still.';
+    $('[data-note]').textContent = 'These jelly letters stand still when you choose less motion.';
     return;
   }
   const n = NAME.map((_, i) => book['n' + i]).filter(Boolean);
@@ -107,7 +103,7 @@ function report() {
     i = NAME.findIndex((_, k) => book['n' + k] === best),
     goes = n.reduce((a, b) => a + b.gen * 24, 0);
   $('[data-note]').textContent =
-    `These letters have muscles, and nobody has told them how to walk. They work it out here, in your browser: ${goes.toLocaleString('en')} tries so far. The best is ${NAME[i]}, ${best.best[0].far.toFixed(1)} metres in five seconds.`;
+    `The letters have tried to walk ${goes.toLocaleString('en')} times, and ${NAME[i]} leads at ${best.best[0].far.toFixed(1)} metres in five seconds.`;
 }
 
 /* ---- the sets along the hall ---- */
@@ -206,8 +202,12 @@ const chart = () => {
   const c = SETS[0].cam,
     top = (H * c.f) / c.s,
     y0 = 3.52,
-    y1 = top - 0.3,
+    y1 = top - 64 / c.s,
     w = (W / c.s) * 0.9;
+  if (y1 - y0 < 0.52) {
+    sheet = null;
+    return null;
+  }
   sheet = { x: c.x, w, y0, y1 };
   return { x: c.x, y: (y0 + y1) / 2, w, h: y1 - y0, roll: 0 };
 };
@@ -257,7 +257,7 @@ const SETS = [
           };
     },
     who: () => name,
-    rolls: () => (slim && !still ? [chart()] : []),
+    rolls: () => (slim && !still ? [chart()].filter(Boolean) : []),
   },
   {
     lay() {
@@ -629,13 +629,21 @@ function lay() {
   W = root.clientWidth;
   H = innerHeight;
   slim = W < 760;
-  texts.forEach((x) => x.style.setProperty('--h', x.offsetHeight + 'px'));
+  texts.forEach((x) => {
+    x.style.setProperty('--h', x.offsetHeight + 'px');
+    x.parentElement.style.setProperty('--paper', x.offsetHeight + 'px');
+  });
   tops = stops.map((s) => s.offsetTop).concat(root.scrollHeight);
   K = Math.min(devicePixelRatio || 1, 2);
   SETS.forEach((S, i) => {
-    room = slim ? (H - texts[i].offsetHeight - 22) / H : 1;
+    // Fit the hall above each notice, even with long titles and extra talks.
+    room = slim ? Math.max(0.32, (H - texts[i].offsetHeight - 22) / H) : 1;
     const c = S.lay();
-    if (slim) c.f = i === 2 ? Math.min(0.56, room - 0.03) : room - 16 / H;
+    if (slim) {
+      c.f = i === 2 ? Math.min(0.56, room - 0.03) : room - (i === 3 ? 0.075 : 16 / H);
+      if (i === 0) c.s = Math.min(c.s, Math.max(0.16 * H, c.f * H - 105) / 3.52);
+      if (i === 3) c.s = Math.min(c.s, (H * c.f) / 2.15);
+    }
     c.tall = slim ? 7.6 : 3.75;
     if (c.left !== undefined) c.x = (c.at ?? i * FAR) + W / 2 / c.s - (c.left * W) / c.s;
     if (c.right !== undefined) c.x = c.end - W / 2 / c.s + (c.right * W) / c.s;
@@ -662,7 +670,7 @@ function step(dt) {
   let i = 0;
   while (i < N - 1 && tops[i + 1] <= mid) i++;
   const f = (mid - tops[i]) / (tops[i + 1] - tops[i]),
-    to = i + (i < N - 1 ? 0.5 * smooth(0.7, 1, f) : 0) - (i > 0 ? 0.5 * (1 - smooth(0, 0.3, f)) : 0);
+    to = i + (i < N - 1 ? 0.5 * smooth(0.79, 1, f) : 0) - (i > 0 ? 0.5 * (1 - smooth(0, 0.21, f)) : 0);
   pos = pinned || still ? to : mix(pos, to, 1 - Math.exp(-dt * 9));
   if (Math.abs(pos - to) < 4e-4) pos = to;
   const n = Math.round(pos);
@@ -755,16 +763,6 @@ function draw() {
     ],
     w: canvas.width,
     h: canvas.height,
-  });
-  texts.forEach((x, i) => {
-    const d = (i * FAR - mix(a * FAR, b * FAR, k)) / FAR,
-      on = Math.abs(d) < 0.97;
-    const tx = still ? 0 : clamp(d * W * 1.35, -W, W);
-    x._on = on;
-    if (Math.abs((x._x ?? 1e9) - tx) > 0.3) {
-      x._x = tx;
-      x.style.setProperty('--x', tx.toFixed(1) + 'px');
-    }
   });
 }
 
@@ -869,6 +867,7 @@ if (still) {
   }
   follow = SETS[2].follow();
 }
+await prepared(gl);
 quality();
 lay();
 let hold;
@@ -884,9 +883,8 @@ addEventListener('resize', () => {
     return;
   again();
 });
-new ResizeObserver(() => {
-  if (Math.abs(root.scrollHeight - tops[N]) > 1) again();
-}).observe(document.body);
+const observer = new ResizeObserver(again);
+for (const x of texts) observer.observe(x);
 addEventListener(
   'scroll',
   () => {
@@ -896,10 +894,8 @@ addEventListener(
 );
 document.addEventListener('visibilitychange', () => school?.postMessage({ on: !document.hidden }));
 
-/* ---- picking them up ---- */
+/* A tap gives the jelly a small bounce without taking it off its treadmill. */
 const at = (e) => [(e.clientX - W / 2) / cam.s + cam.x, (H * cam.f - e.clientY) / cam.s];
-let held = null,
-  rest = 0; // a finger has to rest on a letter to pick it up; a swipe still scrolls
 const near = (x, y) => {
   let best = null,
     m = 0.26;
@@ -915,54 +911,20 @@ const near = (x, y) => {
         }
   return best;
 };
-addEventListener('pointerdown', (e) => {
-  if (still || e.target.closest('.text')) return;
-  const [x, y] = at(e),
-    n = near(x, y);
-  if (!n) return;
-  const take = () => {
-    held = n[0];
-    held.held = { i: n[1], x, y };
-    root.classList.add('holding');
-  };
-  if (e.pointerType === 'mouse') {
-    e.preventDefault();
-    take();
-  } else rest = setTimeout(take, 170);
+canvas.addEventListener('click', (e) => {
+  if (still || String(getSelection())) return;
+  const found = near(...at(e));
+  if (!found) return;
+  const [r, i] = found;
+  const { x, y, u, v } = r.b;
+  for (let k = 0; k < r.p.n; k++) {
+    const dx = x[k] - x[i],
+      dy = y[k] - y[i];
+    const push = 2.8 / (1 + 10 * (dx * dx + dy * dy));
+    v[k] += push;
+    u[k] += push * dx;
+  }
 });
-addEventListener(
-  'pointermove',
-  (e) => {
-    if (held) {
-      const [x, y] = at(e);
-      held.held.x = x;
-      held.held.y = Math.max(held.y - 0.1, y);
-    } else if (e.pointerType === 'mouse' && !still) {
-      const o = e.target.closest?.('.text') ? null : near(...at(e));
-      root.classList.toggle('over', !!o);
-    }
-  },
-  { passive: true },
-);
-for (const k of ['pointerup', 'pointercancel'])
-  addEventListener(k, () => {
-    clearTimeout(rest);
-    if (!held) return;
-    held.held = null;
-    held = null;
-    root.classList.remove('holding');
-  });
-document.addEventListener(
-  'touchmove',
-  (e) => {
-    if (held) e.preventDefault();
-  },
-  { passive: false },
-);
-document.addEventListener('mousedown', (e) => {
-  if (held) e.preventDefault();
-});
-
 /* ---- buttons ---- */
 $('[data-forget]').onclick = () => {
   try {
@@ -980,7 +942,7 @@ $('[data-forget]').onclick = () => {
     r.fall(0.7);
   });
   ask(NAME.map((l, i) => ({ id: 'n' + i, letter: l, seed: seed(), keen: 3, most: 160, anew: true })));
-  $('[data-note]').textContent = 'They have forgotten everything. They start again from nothing.';
+  $('[data-note]').textContent = 'They are starting again from scratch.';
 };
 $('[data-light]')?.addEventListener('click', () => {
   if (still) {

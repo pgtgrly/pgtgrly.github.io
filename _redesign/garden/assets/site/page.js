@@ -30,6 +30,14 @@ export class Page {
     const h = (tops[i + 1] ?? tops[i] + innerHeight) - tops[i];
     return Math.min(w.stops - 1, i + (y - tops[i]) / h);
   }
+  // Settle each view before its writing comes into reading distance.
+  rest(p) {
+    if (this.w.still && this.w.pin == null) return Math.round(p);
+    const k = Math.round(p),
+      d = p - k,
+      m = Math.max(0, (Math.abs(d) - 0.29) / 0.21);
+    return k + Math.sign(d) * 0.5 * m * m;
+  }
   go(i) {
     scrollTo({ top: this.tops[Math.round(i)] ?? 0, behavior: 'instant' });
   }
@@ -41,14 +49,14 @@ export class Page {
   }
 
   /* one moment */
-  step(held) {
+  step(held, sled) {
     const { w, view, plots } = this,
       last = w.stops - 1;
     plots.forEach((p, i) => {
-      const on = i === last && last > 0 ? view.sit > 0.5 : Math.abs(w.u - i) < 0.96 && view.sit < 0.6;
+      const passed = !sled?.moving || sled.at > w.zc + w.deep * 0.63;
+      const on = i === last && last > 0 ? view.sit > 0.93 : passed && Math.abs(w.u - i) < 0.22;
       if (p.on !== on) p.classList.toggle('on', (p.on = on));
     });
-    if (last > 0) plots[last].style.opacity = Math.max(0, view.sit * 2.5 - 1.5).toFixed(3);
     for (const m of held) if (plots[m.stop].on) this.hold(m);
     if (!this.drawn) root.classList.add('drawn');
     this.drawn = true;

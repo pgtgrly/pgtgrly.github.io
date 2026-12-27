@@ -464,6 +464,12 @@ void main(){ float id = float(gl_InstanceID); vec2 p = fract(vec2(.5) + id * vec
 const HAIR_F = `in vec4 vC; in vec2 vQ; out vec4 col; void main(){ float w = 1. - vQ.x * .8; col = vec4(vC.rgb, vC.a * .72 * smoothstep(w, w * .55, abs(vQ.y)) * smoothstep(1., .75, vQ.x)); }`;
 const FLAT_V = `out vec2 vU; void main(){ vU = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = vec4(vU * 2. - 1., 0., 1.); }`,
   FLAT_F = `in vec2 vU; uniform sampler2D uP; out vec4 col; void main(){ col = texture(uP, vU); }`;
+// The two passes are reused on resize. Compile them with the rest of the sheet.
+let flat, hair;
+export function pens() {
+  flat = new Program(FLAT_V, FLAT_F);
+  hair = new Program(HAIR_V, HAIR_F);
+}
 // paints the cat once. row 0 of the picture is the top of the sheet
 export function portrait(white, big) {
   const w = big ? 2200 : 1300,
@@ -479,8 +485,6 @@ export function portrait(white, big) {
     a = picture(u, { mip: false }),
     c = picture(m, { mip: false }),
     b = picture(over(white), { mip: true }),
-    flat = new Program(FLAT_V, FLAT_F),
-    hair = new Program(HAIR_V, HAIR_F),
     n = Math.round((SW * SH) / 122);
   gl.disable(gl.BLEND);
   flat.use({ uP: { t: a } });

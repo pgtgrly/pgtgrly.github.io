@@ -3,8 +3,7 @@
 import { clamp, mix } from '../kit/shape.js';
 export const SLOTS = 512,
   MAIN = 480,
-  SMALL = 16,
-  OWN = 511; // drawings; little fillers; the visitor's own
+  SMALL = 16; // drawings and little fillers
 export let SW = 3328,
   SH = 2048,
   CX = 1900,
@@ -128,40 +127,6 @@ export function number(c, x, y) {
   });
   return got;
 }
-// the nearest doodle whose drawing is wanted[drawing], at least near squares away and inside the box
-export function nearest(want, x, y, near, box) {
-  let best = null,
-    m = 1e9;
-  for (let r = 0; r < 400 && r * r < m * 1.3; r += 4) {
-    const X = (x >> 2) << 2,
-      Y = (y >> 2) << 2,
-      go = (a, b) => {
-        if (a < box[0] || b < box[1] || a >= box[2] || b >= box[3]) return;
-        for (let j = 0; j < 4; j++)
-          for (let i = 0; i < 4; i++) {
-            const q = at(a + i, b + j);
-            if (q[0] !== a + i || q[1] !== b + j || !want[q[3]]) continue;
-            const d = Math.hypot(q[0] + q[2] / 2 - x, q[1] + q[2] / 2 - y);
-            if (d >= near && d * d < m) {
-              m = d * d;
-              best = q;
-            }
-          }
-      };
-    if (!r) go(X, Y);
-    else
-      for (let k = -r; k <= r; k += 4) {
-        go(X + k, Y - r);
-        go(X + k, Y + r);
-        if (k > -r && k < r) {
-          go(X - r, Y + k);
-          go(X + r, Y + k);
-        }
-      }
-  }
-  return best;
-}
-
 // flying from one view to another the way the eye likes it: out, across and in. a and b are [x, y, squares across]
 export function flight(a, b) {
   const R = 1.32,

@@ -28,7 +28,7 @@ import { stop, since, tilt, lamp, day, name, near, ask, view } from './step.js';
 import { beat, bird } from './scene.js';
 
 export const pass = () => {
-  if (still || pin || state.press || led.held.length || document.hidden) return;
+  if (still || pin || document.hidden) return;
   const n = name(stop),
     L = led.things.filter((o) => o?.place === stop && o.seen);
   if (n === 'job' && since > 7 && beat('tide', 7)) {

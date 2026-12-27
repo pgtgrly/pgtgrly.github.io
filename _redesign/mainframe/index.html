@@ -8,7 +8,6 @@ layout: null
 <head>
 {% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="preload" href="/assets/site/writing.json" as="fetch" crossorigin>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -20,20 +19,15 @@ layout: null
     <p class="lede">{{ t.bio }}</p>
     <p class="links"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p>
   </div>
-  <p class="aside">Touch the street to paint the city.</p>
+  <p class="aside">Tap the street to paint the city.</p>
 </header>
 <main>
   <section class="stop work" id="work" aria-labelledby="h-work">
     <div class="words">
       <h2 id="h-work">{{ t.job }}</h2>
       <p>{{ t.talking }}</p>
-      <form class="ask" role="search">
-        <label for="q">Type a word and {{ t.studio.cast.dog }} will find it</label>
-        <div class="row"><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Search</button></div>
-      </form>
-      <p class="said" role="status"></p>
-      <ol class="found" aria-label="Where it was found"></ol>
-      <button class="more" type="button" hidden>Show the next place</button>
+      <button class="follow" type="button">Follow {{ t.studio.cast.dog }} to the next tower</button>
+      <p class="tower" aria-live="polite"></p>
     </div>
     <p class="aside look">Every tower on this street is a post or a talk.</p>
   </section>

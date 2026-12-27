@@ -1,6 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painting room. Knows every picture the film needs, paints them a few thousand strokes at a time while the film is already running, nearest first, and keeps them.
-import { Painter } from './paint/brush.js';
 import { sheet, disc, dice, shape, stroke } from './paint/guide.js';
 import { paintSign, paintBomb, paintAsterisk } from './paint/mark.js';
 import { draw as drawApp } from './marks.js';
@@ -42,10 +41,9 @@ export const FLOW = {
 
 export class Stage {
   /** shows: as made by levels/index.js. scale: pixels to a unit on the screen. */
-  constructor(gl, { shows, stops, scale, shape, slim, mark }) {
+  constructor(painter, { shows, stops, scale, shape, slim, mark }) {
     Object.assign(this, { shows, stops, scale, shape, slim, mark });
-    this.gl = gl;
-    this.painter = new Painter(gl);
+    this.painter = painter;
     this.jobs = new Map();
     this.at = 0;
     this.pace = 9000; // strokes in one go

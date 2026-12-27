@@ -31,11 +31,9 @@ const uniforms = () => ({
   uFront: { value: 0 },
   uRain: { value: 0 },
   uAspect: { value: 1.8 },
-  uLamp: { value: 0 },
   uSlot: fours(SLOTS),
   uHole: fours(8),
   uHoleA: { value: new Float32Array(8) },
-  uMouse: { value: new T.Vector3(-99, -99, 0) },
   uTyping: { value: new T.Vector3(-1, 0, 0) }, // the page being typed, and the line and place it has got to
   uBang: { value: 99 },
   uBangP: { value: new T.Vector2() },
@@ -113,6 +111,15 @@ export class Type {
       }),
     );
     this.flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  }
+  // Request the three printing passes, the place and its shadow map together.
+  prepare({ scene, depth }, camera) {
+    const shade = alone(this.quads, depth);
+    return Promise.all([
+      this.r.compileAsync(scene, camera),
+      this.r.compileAsync(shade, camera),
+      ...[this.choose, this.paper, this.print].map((page) => this.r.compileAsync(page, this.flat)),
+    ]);
   }
   get software() {
     const gl = this.r.getContext();

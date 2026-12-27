@@ -5,6 +5,7 @@ import { smooth, rng, noise, TAU } from './kit/shape.js';
 import { V, at, can, pipe, sheet, join } from './kit/geo.js';
 
 import { RH, RT, RING, PH, PT, rim, Chisel, HAAB, TZOL, LINTEL, STELA } from './carve.js';
+import words from './words.js';
 import { CELL } from './signs.js';
 import { plate, block, leafy } from './stone.js';
 import { slab, disc, stone } from './plates.js';
@@ -81,8 +82,10 @@ export function court(r, { tall, fine = 1, soft = false }) {
   });
   /* the lintel with the name, and today at both ends of its second row */
   const L = plan.lintel,
-    word = (s, y) => [...s].map((c) => (c === ' ' ? -9 : CELL.letter[c])),
-    uWord = [...word('PRANAV'), -1, ...word('GARG'), -2],
+    [first, last] = words.name.toUpperCase().split(/\s+/),
+    // Six carvings and four, with space at either end for the two wheels.
+    row = (s = '', n) => Array.from({ length: n }, (_, i) => CELL.letter[s[i]] ?? -9),
+    uWord = [...row(first, 6), -1, ...row(last, 4), -2],
     uDay = { value: new T.Vector4(11, 16, 9, 13) };
   const beam = chisel.plate(
     tex(tall ? 1344 : 2560),

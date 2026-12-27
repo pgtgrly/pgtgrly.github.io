@@ -1,10 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page over the film: how far it has been scrolled, which words lie where, and the names that belong to things in the picture.
 const FAR = 0.62; // stops away from a name's own: from there it cannot be seen
-const PULL = 4.5; // how fast the page comes along while somebody plays
 const ROOM = [40, 14]; // pixels: the middles of the clouds lie this far inside the words, sideways and up
 const FOOT = 0.08; // of the window's height: how far down a bank of cloud goes on under the words
-const OFF = 3; // pixels: further than this from where it was put, and somebody has scrolled
 
 export class Page {
   constructor() {
@@ -17,7 +15,6 @@ export class Page {
     }));
     this.fuse = document.querySelector('.fuse');
     this.said = this.fuse?.textContent; // while the bomb is still there
-    this.put = null; // where the page was put last, while it follows a game
     this.measure();
     // whoever goes through the links with the keyboard gets to see where they are
     document.addEventListener('focusin', (e) => {
@@ -27,6 +24,18 @@ export class Page {
   }
 
   measure() {
+    // When a long list needs more than one screen, let its page rise before it sticks.
+    const rises = this.words.map(([w]) => {
+      const v = w.parentElement;
+      const prev = parseFloat(v.style.getPropertyValue('--rise')) || 0;
+      const need = w.offsetHeight + parseFloat(getComputedStyle(w).bottom) + 84;
+      return Math.max(0, Math.ceil(need + prev - v.clientHeight));
+    });
+    this.stops.forEach((s, i) => {
+      const v = this.words[i][0].parentElement;
+      s.style.setProperty('--rise', rises[i] + 'px');
+      v.style.setProperty('--rise', rises[i] + 'px');
+    });
     const boxes = this.stops.map((s) => s.getBoundingClientRect());
     this.tops = boxes.map((b) => b.top + scrollY);
     this.highs = boxes.map((b) => b.height);
@@ -35,7 +44,7 @@ export class Page {
   /** How far down the window the words of a stop begin when it is there: 0 at the top, 1 at the bottom. */
   above(i) {
     const w = this.words[i]?.[0];
-    return w ? (w.getBoundingClientRect().top - this.stops[i].getBoundingClientRect().top) / innerHeight : 1;
+    return w ? w.offsetTop / innerHeight : 1;
   }
 
   /** Which stop, and how much of it has gone by. */
@@ -50,22 +59,6 @@ export class Page {
   go(u) {
     const i = Math.min(this.stops.length - 1, Math.floor(u));
     scrollTo({ top: this.tops[i] + (u - i) * this.highs[i], behavior: 'instant' });
-  }
-
-  /** Come along to a stop. False when somebody has scrolled in the meantime. */
-  follow(i, dt) {
-    if (this.put !== null && Math.abs(scrollY - this.put) > OFF) {
-      this.put = null;
-      return false;
-    }
-    const far = this.tops[i] - scrollY;
-    if (Math.abs(far) > 1)
-      scrollTo({
-        top: scrollY + far * (1 - Math.exp(-dt * PULL)) + Math.sign(far) * 0.5,
-        behavior: 'instant',
-      });
-    this.put = scrollY;
-    return true;
   }
 
   /** Where there are words in the window: [left, top, right, bottom]. */
@@ -92,16 +85,17 @@ export class Page {
    * Put the names where their things are. places: { name: { at: [x, y], on, swing } } in the world.
    */
   name(cam, u, places) {
+    const narrow = innerWidth <= 700;
     const one = innerWidth / cam.wide;
     const spot = ([x, y]) => [innerWidth / 2 + (x - cam.x) * one, innerHeight / 2 - (y - cam.y) * one];
     for (const p of this.pins) {
       const place = places[p.name];
       const seen = place ? Math.max(0, Math.min(1, (FAR - Math.abs(u - p.stop)) * 5)) : 0;
-      if (!seen && !p.seen) continue;
+      if (seen === 0 && p.seen === 0) continue;
       p.seen = seen;
       const { style, classList } = p.el;
       style.setProperty('--seen', seen.toFixed(2));
-      p.el.style.pointerEvents = seen ? '' : 'none';
+      p.el.style.pointerEvents = seen || narrow ? '' : 'none';
       if (!place) continue;
       const [x, y] = spot(place.at);
       style.setProperty('--x', `${x.toFixed(1)}px`);

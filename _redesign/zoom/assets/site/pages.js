@@ -128,12 +128,13 @@ export const layout = () => {
     wide = low ? 1.28 * aw : Math.min(2 * (aw - m), tall ? 9 : 3.9),
     left = low ? m - aw : -wide / 2,
     cap = tall ? 0.46 : 0.72,
-    t1 = write('PRANAV', { gap: tall ? 0.36 : 0.33 }),
-    t2 = write('GARG', { gap: tall ? 0.36 : 0.33 }),
+    t1 = write(words.name.split(/\s+/)[0].toUpperCase(), { gap: tall ? 0.36 : 0.33 }),
+    t2 = write(words.name.split(/\s+/).slice(1).join('').toUpperCase(), { gap: tall ? 0.36 : 0.33 }),
     st = tall ? 0.044 : low ? 0.12 : 0.15,
     sx = (wide - st) / t1.box.w,
     x0 = left + st / 2,
-    y1 = tall ? 0.585 : 0.47,
+    // The name clears the links by another 22 CSS pixels, even on a short screen.
+    y1 = (tall ? 0.585 : 0.47) - (low || band ? 0 : (44 * roomy) / vh),
     y2 = y1 - cap - st - (tall ? 0.05 : 0.055),
     g2 = t2.box.w * sx,
     r0 = tall ? 0.038 : 0.086,
@@ -164,20 +165,23 @@ export const layout = () => {
     f: 0,
   };
   // the bomb
-  const br = tall ? 0.5 : 0.53,
-    b = tall ? [-0.14, 0.91] : [-asp * roomy * 0.48, 0.11],
+  const words1 = S(1)?.querySelector('.copy'),
+    box1 = words1 ? spot(words1, 1) : [9, 9, 0.1, 0.1],
+    fit = tall && words1 ? Math.max(0.6, Math.min(1, (1.57 - box1[1] - box1[3] - 0.1) / 1.41)) : 1,
+    level = (y) => 1.57 + (y - 1.57) * fit,
+    br = tall ? 0.5 * fit : 0.53,
+    b = tall ? [-0.14, level(0.91)] : [-asp * roomy * 0.48, 0.11],
     s1 = r0 / br,
-    words1 = S(1)?.querySelector('.copy'),
     few = Math.min(1, 5 / Math.max(1, letterTiles.length)); // five tiles at full size, or more of them smaller
   plan[1] = {
     u: {
       uBomb: [...b, br, 0.1],
       uIn: [stop[0] - s1 * b[0], stop[1] - s1 * b[1], s1, 0],
       uArea: tall ? [0, 0, 1.75, 2.5] : [0, 0, 3.0, 1.95],
-      uBox: words1 ? spot(words1, 1) : [9, 9, 0.1, 0.1],
+      uBox: box1,
       uStar: [b[0] + br * 1.46, b[1] + br * 1.24, 0.3],
-      uBot: tall ? [0.31, 0.52, 0.07, 0.2] : [b[0] - 0.61, -0.8, 0.08, 0.26],
-      uDog: tall ? [0.58, 0.5, 0.07, 0.19] : [b[0] + 0.76, -0.8, 0.08, 0.25],
+      uBot: tall ? [0.31, level(0.52), 0.07 * fit, 0.2 * fit] : [b[0] - 0.61, -0.8, 0.08, 0.26],
+      uDog: tall ? [0.58, level(0.5), 0.07 * fit, 0.19 * fit] : [b[0] + 0.76, -0.8, 0.08, 0.25],
       uWb: tName.box,
     },
     full: (c) => c.hx < plan[1].u.uArea[2] - 0.7 && c.hy < plan[1].u.uArea[3] - 0.75,
@@ -185,7 +189,7 @@ export const layout = () => {
     ap: 0.06,
     f: 0.12,
     tiles: tall
-      ? { x: -0.55, y: 0.31, d: 0.255 * few, s: 0.11 * few }
+      ? { x: -0.55, y: level(0.31), d: 0.255 * few, s: 0.11 * few * fit }
       : { x: b[0] - 0.36, y: -0.7, d: 0.235 * few, s: 0.102 * few },
   };
   // the city

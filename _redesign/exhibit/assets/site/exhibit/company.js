@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// How the visitors behave. You are what they came to see: move and they gather, keep still and they lose interest.
+// How the visitors behave. You are what they came to see: knock and they gather, keep still and they lose interest.
 import { Q, go } from './players.js';
 import { rng, clamp, mix, smooth } from './clay.js';
 const KEYS = 24; // place 0-2, yaw 3, lean 4, tilt 5, neck 6-8, head 9-11, ears 12, nose 13, left arm 14-17, right arm 18-21, chest turn 22

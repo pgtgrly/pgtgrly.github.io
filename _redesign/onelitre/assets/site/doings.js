@@ -18,7 +18,7 @@ export const tell = () => {
     const s = (c.all[k] / 1000).toFixed(3);
     if (e.textContent !== s) e.textContent = s;
   }
-  const go = sum(c.moving) + sum(c.held);
+  const go = sum(c.moving);
   for (const e of GO) e.textContent = go ? `${go} ml of it on the move.` : 'All of it is standing still.';
 };
 for (const b of $('[data-on]')) b.dataset.off = b.textContent;

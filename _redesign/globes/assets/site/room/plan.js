@@ -10,7 +10,7 @@ export const DOOR = { z: 20.5, w: 3.6, top: 8.4 }; // in the left wall: the way 
 export const TABLE = either({ x: -11.4, z: 4.3 }, { x: -5.6 }); // the turntable, with a globe for each app
 export const SHELF = either({ x: 2.6, z: 5.6, gap: 2, size: 1 }, { x: 1.2, gap: 1.55, size: 0.8 }); // a globe for each post
 export const LAST = either({ x: 11.2, y: 0.45, z: 5, r: 1.8 }, { x: 7.4 }); // the globe with this room in it
-export const LAMP = either({ x: 13.4, y: 5.5, z: 3.2 }, { x: 9.4, y: 4 });
+export const LAMP = either({ x: 13.4, y: 5.5, z: 3.2 }, { x: 11.8, y: 1.2 });
 
 // the last globe holds this room: how much smaller it is in there, and which point of the room is the middle of the glass
 export const SMALL = (LAST.r * 0.86) / 27;

@@ -1,12 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Fetch at the search. He waits beside the open tower; ask for a word and he runs along the avenue to the tower that has it, sniffs out the line and sits down. The camera follows him.
+// Fetch leads a visitor down the avenue. Each tower holds the text of a different post or talk.
 import { clamp, smooth } from './kit/shape.js';
 import { COLUMN } from './engrave.js';
 import { READ } from './city.js';
 import { Fetch, towards } from './crew.js';
 import { rod } from './joints.js';
 import { before } from './ride.js';
-import { desk, index } from './search.js';
 
 const SIZE = 3.5; // metres to one of his units: he is about as tall as two floors
 const LANE = 9; // how far from the middle of the avenue he runs
@@ -30,13 +29,29 @@ export class Hunt {
     this.trail = [];
     this.dog.at = this.spot(this.tower);
     this.reading = { uWho: this.tower.seed, uLine: this.row, uMark: this.mark };
-    const form = document.querySelector('.ask');
-    this.desk = desk(form, {
-      find: index(at),
-      go: (hit) => this.seek(hit),
-      none: () => this.nothing(),
-      clear: () => this.home(),
-      key: (word) => this.listen(word),
+    // A very long article can take up two towers. Visit the one with its title.
+    const choices = shelves.map((t) => t.shelf).filter((i) => at[i - 1]?.of !== at[i].of);
+    const follow = document.querySelector('.follow');
+    const label = document.querySelector('.tower');
+    const link = document.createElement('a');
+    let stop = 0;
+    const show = () => {
+      const shelf = choices[stop];
+      const { title, url } = at[shelf].of;
+      link.href = url;
+      link.textContent = title;
+      const badge = at[shelf].lines[0].split(' ')[0].slice(0, 9);
+      this.wear(badge);
+      this.word[3] = badge.length;
+    };
+    label.append(link);
+    show();
+    follow.hidden = choices.length < 2;
+    follow.addEventListener('click', () => {
+      stop = (stop + 1) % choices.length;
+      show();
+      const shelf = choices[stop];
+      this.seek({ shelf, from: 0, to: Math.min(COLUMN.signs, at[shelf].lines[0].length) });
     });
   }
   // which line is level with the eyes while a tower shows its text from the top
@@ -45,13 +60,6 @@ export class Hunt {
   }
   spot(t) {
     return this.two() ? [t.x - 9.5, 0, t.z + 15] : [t.x - 14.2, 0, t.z + 14]; // at the edge of the page, not in front of it
-  }
-  listen(word) {
-    this.wear(word);
-    this.word[3] = Math.min(word.length, 9);
-    this.dog.puzzled = !this.dog.puzzled;
-    this.dog.joy = 0;
-    this.play('key', { pitch: 1 + (word.length % 7) * 0.06 });
   }
   seek(hit) {
     const t = this.shelves[hit.shelf];
@@ -79,18 +87,6 @@ export class Hunt {
     this.ride.go(before(t, this.two()), this.run.secs + 0.75);
     this.dog.does = 'run';
     this.play('run', { secs: this.run.secs });
-  }
-  nothing() {
-    this.mark = [0, 0];
-    this.dog.does = 'sad';
-    this.after = -2.2;
-    this.play('nothing');
-  }
-  home() {
-    if (this.tower === this.shelves[0]) {
-      this.mark = [0, 0];
-      this.goal = 0;
-    } else this.seek({ shelf: 0, from: 0, to: 0 });
   }
   arrive() {
     const { t } = this.run;

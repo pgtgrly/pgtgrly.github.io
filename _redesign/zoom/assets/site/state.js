@@ -9,12 +9,11 @@ export const state = {
   t: 0,
   z: 0,
   off: 0,
+  rows: [],
   rush: 0,
   flash: 0,
-  idle: 0,
   last: 0,
   lastY: 0,
   slow: 0,
-  held: null,
   pin: null,
 };
