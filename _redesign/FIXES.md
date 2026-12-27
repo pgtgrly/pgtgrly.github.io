@@ -574,7 +574,7 @@ Show the name while it loads and let the stops rest longer; the picture is among
 - Recipes for this world: R3 (3D prepared while the page stands still).
 - Slow start: 5.7 s in the rough run (M1).
 - [ ] **kolam-0. Scroll and tap only** (R2, medium). Today also: draw or paint, drag, keys. Take the stop "draw" out of way.js, index.html and the first screen ("Draw on the floor"), or keep only the button "Draw me one", which draws by itself. Where: At the stop "Draw a kolam" a finger or the arrow keys draw from dot to dot, with colours to fill in (stops/field.js:145, stops/hand.js:28-83); anywhere else on the floor a drag pours a line of flour.
-- [ ] **kolam-1** (clear, small, seen, words). Nearly six seconds of a black page without a name; the world with the most to download of these fourteen (360 KB of script). *At:* phone and desktop, start. *File:* `_data/look.yml`. *Fix:* Set name_first: true, or put the drawn name.svg that already exists for the plain version there until the floor is up. S3 may have settled it: look again after that.
+- [ ] **kolam-1** (clear, small, seen, words). Nearly six seconds of a black page without a name, and one of the largest downloads (360 KB of script). *At:* phone and desktop, start. *File:* `_data/look.yml`. *Fix:* Set name_first: true, or put the drawn name.svg that already exists for the plain version there until the floor is up. S3 may have settled it: look again after that.
 - [ ] **kolam-2** (clear, small, seen, words). The words stand still for only about 3 of the 14 screens of the way; in three of the seven pictures down the page there is nothing to read, only floor. *At:* phone and desktop, between the stops. *File:* `assets/site/way.js:8-20`. *Fix:* More rest and less go for each stop, and drop the walk-past places sw, nw and ne.
 - [ ] **kolam-3** (clear, small, code, other). On a phone drawing works only if the first move is sideways: an up or down stroke scrolls the page and ends the line, which the hint does not say. *At:* phone, draw a kolam. *File:* `assets/site/site.css:289`. *Fix:* Goes away if the drawing game goes; otherwise touch-action: none on .field.
 - [ ] **kolam-4** (clear, small, code, tapping). The menu on a phone is 14 px text, 12 px apart, and "Plain page" and "All worlds" begin 8 px above the lower edge of the studio link and lie on top of it. *At:* phone, top. *File:* `assets/site/site.css:693 and 940`. *Fix:* Drop the studio link on a phone and set --exits-top: 50px. S5 may have settled it: look again after that.
@@ -870,7 +870,7 @@ Take the game buttons off the phone screen and use the room for larger handwriti
 - [ ] **platformer-1** (clear, small, seen, overlap). The small figures and the pencil stand on top of the words: Botch covers part of "Chapter 1: The One Constant in Life", the pencil crosses the text about the app. *At:* phone and desktop, Writing and Studio. *File:* `assets/site/pages-way.js:77`. *Fix:* Let the figures stop beside the notes, and park the pencil outside the sheets.
 - [ ] **platformer-2** (clear, small, seen, overlap). Four round game buttons are fixed over the lower edge of every screen and cover the picture and the keys of the keyboard. *At:* phone, whole page. *File:* `assets/site/site.css:221`. *Fix:* Take them out, or show them only after a tap on Play.
 - [ ] **platformer-3** (clear, medium, seen, reading). The words are small on a phone: handwriting of about 14 px for the studio, the posts and the app, and 14 px for the conferences. *At:* phone, Studio, Talks, Writing. *File:* `assets/site/sheets.js:109`. *Fix:* Make the sheets taller on a phone and the letters at least 17 px.
-- [ ] **platformer-4** (clear, large, seen, words). The first picture took 9.0 s on a Mac, the longest of these 14 worlds, and a phone will take longer; until then there is squared paper, the menu and a plain name, without the bio. *At:* phone and desktop, first screen. *File:* `assets/site/scene.js:56`. *Fix:* Draw the notebook page first and build the other parts of the desk afterwards; show the bio in the page meanwhile. S3 may have settled it: look again after that.
+- [ ] **platformer-4** (clear, large, seen, words). The first picture took 9.0 s on a Mac, and a phone will take longer; until then there is squared paper, the menu and a plain name, without the bio. *At:* phone and desktop, first screen. *File:* `assets/site/scene.js:56`. *Fix:* Draw the notebook page first and build the other parts of the desk afterwards; show the bio in the page meanwhile. S3 may have settled it: look again after that.
 - [ ] **platformer-5** (minor, small, seen, tapping). At the end "All worlds Plain page" stands in one line with a word space between, so it reads as one link; Blog is missing there. *At:* phone and desktop, End. *File:* `index.html:43`. *Fix:* Give both a note like the other links, and add Blog. S6 may have settled it: look again after that.
 
 ### powder (reads 4 of 5)
@@ -978,7 +978,7 @@ Keep the words on the booklet longer: a visitor who stops at random meets blank 
 
 ### carryon (reads 5 of 5)
 
-Keep Blog and Résumé on screen all the way; the words themselves are the easiest to read of this group.
+Keep Blog and Résumé on screen all the way; the words themselves are easy to read already.
 
 - After the shared work, look again: S3 (no name on a phone until the scene is up), S5 (top links lie on the menu), S2 (32 scripts found late).
 - [ ] **carryon-0. Scroll and tap only** (R2, small). Today also: drag, hover. All words stay; let the case turn a little with the scroll and the glass go to where one taps, and drop the drag. Where: Dragging turns the suitcase (hands.js:12), the pointer or finger carries the magnifying glass over the laptop, a tap names a thing in the case. All / Soft / Mixed / Metal, Stop the belt and Light the fuse are buttons.
@@ -1527,7 +1527,7 @@ Add a menu, because there is no way to the résumé or the blog on the first scr
 
 ### cutthrough (reads 5 of 5)
 
-Make the text links taller; this world is otherwise the clearest to read and the easiest to use of the fourteen.
+Make the text links taller; this world is otherwise the clearest to read and the easiest to use.
 
 - After the shared work, look again: S7 (layout swaps under the reader), S6 (no Blog at the end), S2 (10 scripts found late).
 - Recipes for this world: R3 (3D prepared while the page stands still).
