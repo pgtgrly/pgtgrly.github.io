@@ -322,7 +322,8 @@ async function begin() {
   hands.begin({ wake, sound, crew: () => crew });
   fit();
   if (!band) written.dress('name');
-  sign.mixed = pinned || still ? 1 : 0;
+  // The stars already spell the name as the opening type leaves.
+  sign.mixed = 1;
   for (let i = 0; i < 3; i++) step(0.05);
   draw();
   tell();
