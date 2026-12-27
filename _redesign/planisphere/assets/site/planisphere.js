@@ -67,7 +67,7 @@ function draw() {
     here = soil.places[kind],
     night = Math.max(m.veil, 1 - smooth(-0.3, -0.06, m.sun[2])),
     px = pic.dpr * (phone ? 0.8 : clamp(canvas.clientHeight / 820, 0.8, 1.5)),
-    studio = sign.shape === 'studio' && !sign.app,
+    studio = sign.shape === 'studio' && sign.bomb,
     spark = sign.spark && studio ? unitv(turned(m.cam, turned(m.hand, sign.spark))) : [0, 0, -1],
     all = {
       uRes: [W, H],
@@ -240,7 +240,14 @@ const again = () => {
   tell();
 };
 // when nothing moves by itself, a picture is only drawn when something has changed
-const wake = () => still && !pinned && requestAnimationFrame(again);
+let wakeFrame = 0;
+const wake = () => {
+  if (!still || pinned || wakeFrame) return;
+  wakeFrame = requestAnimationFrame(() => {
+    wakeFrame = 0;
+    again();
+  });
+};
 
 async function engrave() {
   const todo = await figs.engrave();
@@ -336,7 +343,7 @@ async function begin() {
     root.classList.remove('lit');
   });
   if (!band) hands.listen();
-  apps.on(() => {
+  apps.onFrame(() => {
     sound.play('join');
     crew?.glance();
     wake();

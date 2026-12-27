@@ -784,3 +784,17 @@ html:not(.js) .inner .mast {
     line-height: 1.12;
   }
 }
+/* Leave room for a complete title. Keep the arrows still when the note below them changes. */
+.js .studio .copy .apps {
+  width: min(100%, 23em);
+  --app-size: 2.75rem;
+}
+.js .studio .copy .aside {
+  min-height: 2.8em;
+  --aside-gap: 0.9em;
+}
+@media (min-aspect-ratio: 4/5) {
+  .js .studio .copy h2 {
+    font-size: clamp(1.19rem, 3.76vw, 5.08rem);
+  }
+}
