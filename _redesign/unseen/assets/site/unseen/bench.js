@@ -20,34 +20,68 @@ export function letters(x, T, cx, cy, sx, sy, fat) {
     x.stroke();
   }
 }
+// Keep a sheet ready just beyond each edge. A quick turn back should not
+// recreate its buffer, but we needn't keep six full-resolution pages alive.
+const near = new WeakMap();
+const paper = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const p = near.get(target);
+      clearTimeout(p.timer);
+      if (isIntersecting) {
+        if (!p.w) p.fit();
+      } else if (p.w) {
+        p.timer = setTimeout(() => {
+          if (p.seen) return;
+          p.w = p.h = 0;
+          p.c.width = p.c.height = 0;
+        }, 1200);
+      }
+    }
+  },
+  { rootMargin: '72% 0px' },
+);
 export class Plate {
   constructor(section, { lay, draw, busy = () => false }) {
     Object.assign(this, { section, lay, paint: draw, busy, t: 0, seen: false, w: 0, h: 0 });
     this.c = section.querySelector('canvas');
     this.x = this.c.getContext('2d');
     plates.push(this);
+    if (!pinned) {
+      near.set(section, this);
+      paper.observe(section);
+    }
     new IntersectionObserver(
       (e) => {
         this.seen = e.at(-1).isIntersecting;
+        if (this.seen && !this.w) this.fit();
         wake();
       },
       { rootMargin: '10%' },
     ).observe(section);
   }
   fit() {
+    if (!pinned && !this.seen && !this.w) {
+      const { top, bottom } = this.section.getBoundingClientRect();
+      const edge = innerWidth * 0.74;
+      if (top > innerHeight + edge || bottom < -edge) return;
+    }
     const w = this.section.clientWidth,
       h = this.section.clientHeight;
     if (w < 2 || h < 2) return;
-    this.k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e6 / (w * h)));
+    this.k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5e6 / (w * h)));
     this.w = w;
     this.h = h;
-    this.c.width = Math.round(w * this.k);
-    this.c.height = Math.round(h * this.k);
+    const width = Math.round(w * this.k),
+      height = Math.round(h * this.k);
+    if (this.c.width !== width) this.c.width = width;
+    if (this.c.height !== height) this.c.height = height;
     this.slim = w < 760;
     this.lay(this);
     this.draw();
   }
   draw() {
+    if (!this.w) return;
     this.x.setTransform(this.k, 0, 0, this.k, 0, 0);
     this.paint(this.x, this);
   }
