@@ -142,6 +142,9 @@ export function noises(button) {
           }
       }
     },
+    stone() {
+      if (on) knock(0.6, 0.72);
+    },
     fuse() {
       if (!on) return;
       for (let i = 0; i < 12; i++) hit(4200 + i * 260, 1.4, 0.13, 0.07 + 0.006 * i, 'bandpass', i * 0.095);

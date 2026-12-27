@@ -105,6 +105,7 @@ float bead(vec2 q,float r){return sqrt(max(0.,1.-dot(q,q)/(r*r)));}`;
 export class Chisel {
   constructor(r, { cell = 224 } = {}) {
     this.r = r;
+    this.plates = new Set();
     this.quad = new T.Mesh(new T.PlaneGeometry(2, 2));
     this.quad.frustumCulled = false;
     this.s = new T.Scene();
@@ -121,6 +122,7 @@ export class Chisel {
       }),
       raw,
     );
+    this.quad.material.dispose();
     const cut = new T.Mesh(
       pieces(),
       new T.ShaderMaterial({
@@ -143,6 +145,8 @@ float v=-d*.01;gl_FragColor=k.w<.5?vec4(v,-1.,-1.,-1.):k.w<1.5?vec4(-1.,v,-1.,-1
     s.add(cut);
     r.setRenderTarget(raw);
     r.render(s, this.c);
+    cut.geometry.dispose();
+    cut.material.dispose();
     const lets = Object.values(CELL.letter),
       lo = Math.min(...lets),
       hi = Math.max(...lets);
@@ -166,8 +170,17 @@ else{h=.50*dome(r.x,.028,.16);float q=min(r.y,r.x+.03);h+=.50*dome(q,.020,.075);
       }),
       this.atlas,
     );
+    this.quad.material.dispose();
     raw.dispose();
     r.setRenderTarget(null);
+  }
+  // A portrait and a landscape court use different stones. Retire all
+  // the offscreen carvings as well as the meshes carrying them.
+  dispose() {
+    for (const p of this.plates) p.dispose();
+    this.plates.clear();
+    this.atlas.dispose();
+    this.quad.geometry.dispose();
   }
   blit(m, to) {
     this.quad.material = m;
@@ -199,7 +212,7 @@ else{h=.50*dome(r.x,.028,.16);float q=min(r.y,r.x+.03);h+=.50*dome(q,.020,.075);
       this.r.setRenderTarget(null);
     };
     again();
-    return {
+    const plate = {
       t: t.texture,
       again,
       u: m.uniforms,
@@ -208,6 +221,8 @@ else{h=.50*dome(r.x,.028,.16);float q=min(r.y,r.x+.03);h+=.50*dome(q,.020,.075);
         m.dispose();
       },
     };
+    this.plates.add(plate);
+    return plate;
   }
 }
 /* the two wheels. A tooth is five days; 73 of them on the year, 52 on the other, so both stand as they stood again after 18,980 days */
