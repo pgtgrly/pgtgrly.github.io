@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { prepared } from './linking.js';
 // One room, seen from a hundred places at once. The picture is a layer of cut cards. Each card has its own camera, its own angle and its own moment; where you look, they agree.
 import { bookmark } from './reader.js';
 import { after, before } from './words.js';
@@ -52,9 +53,6 @@ canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   root.classList.remove('deep', 'lit');
 });
-const restoreReading = bookmark();
-root.classList.add('deep');
-restoreReading();
 if (still) root.classList.add('calm');
 const slimNow = () => !inner && (innerWidth < 760 || innerWidth < innerHeight * 0.85),
   narrow0 = slimNow();
@@ -67,6 +65,11 @@ const P = room(),
   FIN = finish(),
   EDGE = smoothEdges(),
   grain = grit();
+await prepared(gl);
+const restoreReading = bookmark();
+root.classList.add('deep');
+restoreReading();
+
 /* ---- a day in the room ---- */
 const SUN = [
     [-0.735, narrow0 ? 0.035 : 0.095, 0.64],
@@ -1003,7 +1006,7 @@ function draw(all = false) {
   texts.forEach((x, i) => {
     const o =
         1 -
-        smooth(0.1, 0.3, Math.abs(pos - i)) -
+        smooth(0.35, 0.5, Math.abs(pos - i)) -
         (bomb.t >= 0 && bomb.t < 3.0 && i === 1 ? 1 - smooth(2.3, 3.0, bomb.t) : 0),
       v = clamp(o).toFixed(2);
     if (x._o !== v) {
@@ -1021,8 +1024,8 @@ function step(dt, real = dt) {
     let i = 0;
     while (i < N - 1 && tops[i + 1] <= mid) i++;
     const f = (mid - tops[i]) / (tops[i + 1] - tops[i]);
-    to = i + (i < N - 1 ? 0.5 * smooth(0.62, 1, f) : 0) - (i > 0 ? 0.5 * (1 - smooth(0, 0.22, f)) : 0);
-    pos = pinned ? to : still ? Math.round(to) : mix(pos, to, 1 - Math.exp(-real * 5));
+    to = i + (i < N - 1 ? 0.5 * smooth(0.73, 1, f) : 0) - (i > 0 ? 0.5 * (1 - smooth(0, 0.23, f)) : 0);
+    pos = pinned ? to : still ? Math.round(to) : mix(pos, to, 1 - Math.exp(-real * 10));
     if (Math.abs(pos - to) < 4e-4) pos = to;
   }
   if (!still || step.force) move(dt);
@@ -1176,29 +1179,6 @@ addEventListener(
   },
   { passive: true },
 );
-addEventListener(
-  'pointermove',
-  (e) => {
-    if (still) return;
-    me.x = e.clientX;
-    me.y = e.clientY + (inner ? scrollY : 0);
-    if (e.pointerType === 'mouse') me.on = me.y < H * 1.1;
-    else me.seen = 2.5;
-  },
-  { passive: true },
-);
-addEventListener(
-  'pointerdown',
-  (e) => {
-    me.x = e.clientX;
-    me.y = e.clientY + (inner ? scrollY : 0);
-    if (e.pointerType !== 'mouse') me.seen = 2.5;
-  },
-  { passive: true },
-);
-root.addEventListener('pointerleave', () => {
-  me.on = false;
-});
 const under = (x, y) => {
   let best = null;
   for (const c of C) {
@@ -1230,7 +1210,10 @@ function turn(x, y) {
 }
 addEventListener('click', (e) => {
   if (still || e.target.closest('a, button') || (e.target.closest('.text') && String(getSelection()))) return;
-  turn(e.clientX, e.clientY + (inner ? scrollY : 0));
+  me.x = e.clientX;
+  me.y = e.clientY + (inner ? scrollY : 0);
+  me.seen = 1.25;
+  turn(me.x, me.y);
 });
 if (!inner) {
   $('[data-light]')?.addEventListener('click', () => {
