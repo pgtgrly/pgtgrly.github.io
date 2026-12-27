@@ -46,6 +46,7 @@ x+=(vec2(g.b,g2.g)-.5)*S.w;vec2 uv=x/uRes;float v=texture(tC,uv)[k];vec4 G=uGo[k
 float rim=box(x,uBox)+(g2.b-.5)*5.*uPx+(g.g-.5)*2.2*uPx;v*=clamp(rim/uPx+.5,0.,1.);float m=textureLod(tC,uv,3.2)[k],pool=clamp(v-m,0.,1.);float D=v*(.86+.42*pool+.16*(g2.r-.5)+.10*(g.b-.5));D*=1.-.30*smoothstep(.74,.96,g.g+.16*(g2.r-.4))*(1.-.45*v);v=max(D,max(marks(x),bars(x,k))*uMark*.9);col*=exp(log(uInk[k])*v);}
 float L=texture(tL,f/uRes).r*clamp((box(f,uBox)+(g2.b-.5)*3.*uPx)/uPx,0.,1.),e=abs(box(f,uBox)+(g2.r-.5)*3.2*uPx);L=max(L,clamp((1.05+.7*(g2.g-.3))*uPx-e+.5,0.,1.));L=max(L,marks(f)*uMark);L*=1.-.28*smoothstep(.80,.95,g.g);col=mix(col,uKey,L*.96);o=vec4(col,1.);}`;
 
+import { sampleLimit } from '../surface.js';
 import { linked } from '../linking.js';
 export class Press {
   constructor(canvas) {
@@ -63,7 +64,7 @@ export class Press {
     );
     this.samples = this.soft ? 0 : Math.min(innerWidth, innerHeight) < 600 ? 2 : 4;
     this.limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
-    this.maxSamples = gl.getParameter(gl.MAX_SAMPLES);
+    this.available = sampleLimit(gl, gl.RGBA8);
     this.scale = 1;
     this.W = this.H = 0;
     this.tris = 0;
@@ -151,7 +152,7 @@ export class Press {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lod > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
         return t;
       },
-      S = Math.min(this.samples, this.maxSamples),
+      S = this.available(this.samples),
       rb = (f) => {
         const r = gl.createRenderbuffer();
         gl.bindRenderbuffer(gl.RENDERBUFFER, r);

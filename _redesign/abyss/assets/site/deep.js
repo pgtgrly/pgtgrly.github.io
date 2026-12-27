@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Black water and what light does in it. A lamp with a real beam (scattered once, dimmed on the way out and again on the way back, red first),
 // small living lights that fill the water round them, a shadow map that also cuts shafts into the beam, and a camera with a wide-open lens.
+import { sampleLimit } from './surface.js';
+import { prepared } from './linking.js';
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow; precision highp sampler3D;
 uniform mat4 uVP, uSM; uniform vec3 uCam, uAim, uLampC, uShockC; uniform vec4 uLamp, uShock; uniform float uT, uHalf, uDark; uniform vec4 uGlow[8]; uniform vec3 uGlowC[8]; uniform vec4 uWake[12]; uniform sampler3D uN; uniform sampler2DShadow uSh; uniform sampler2D uInk;
@@ -63,7 +65,7 @@ export function water(cv, { keep }) {
     throw new Error('No deep colour.');
   gl.getExtension('OES_texture_float_linear');
   const wait = gl.getExtension('KHR_parallel_shader_compile');
-  const maxSamples = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES)[0] || 0;
+  const available = sampleLimit(gl);
   const make = (name, v, f) => {
     const p = gl.createProgram();
     p.name = name;
@@ -100,10 +102,8 @@ export function water(cv, { keep }) {
     return p;
   };
   const ready = async (list) => {
-    for (const p of list) {
-      while (!done(p)) await new Promise((r) => setTimeout(r, 16));
-      check(p);
-    }
+    await prepared(gl, list);
+    for (const p of list) check(p);
   };
   const post = {
     beam: make('beam', FULL, BEAM),
@@ -213,7 +213,9 @@ export function water(cv, { keep }) {
     gl.deleteFramebuffer(o.f);
   };
   function size(w, h, samples = 4) {
-    if (w === W && h === H) return;
+    const s = available(samples);
+    if (w === W && h === H && s === size.samples) return;
+    size.samples = s;
     W = cv.width = w;
     H = cv.height = h;
     free(scene);
@@ -223,25 +225,32 @@ export function water(cv, { keep }) {
     if (msc) {
       gl.deleteRenderbuffer(msc);
       gl.deleteRenderbuffer(msd);
+      gl.deleteFramebuffer(msf);
+      gl.deleteFramebuffer(depf);
+      msf = msc = msd = depf = null;
     }
     scene = target(w, h);
     depth = tex(w, h, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.NEAREST);
-    depf = depf || gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, depf);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
-    gl.drawBuffers([gl.NONE]);
-    gl.readBuffer(gl.NONE);
-    const s = Math.min(samples, maxSamples);
-    msc = gl.createRenderbuffer();
-    gl.bindRenderbuffer(gl.RENDERBUFFER, msc);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, s, gl.RGBA16F, w, h);
-    msd = gl.createRenderbuffer();
-    gl.bindRenderbuffer(gl.RENDERBUFFER, msd);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, s, gl.DEPTH_COMPONENT24, w, h);
-    msf = msf || gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msf);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, msc);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, msd);
+    if (!s) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, scene.f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+    } else {
+      depf = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, depf);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
+      msc = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, msc);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, s, gl.RGBA16F, w, h);
+      msd = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, msd);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, s, gl.DEPTH_COMPONENT24, w, h);
+      msf = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, msf);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, msc);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, msd);
+    }
     beam = target(Math.max(1, w >> 1), Math.max(1, h >> 1));
     chain = [];
     for (let i = 0, a = w, b = h; i < 6; i++) {
@@ -319,7 +328,7 @@ export function water(cv, { keep }) {
         gl.disable(gl.POLYGON_OFFSET_FILL);
       }
       at(1, sh);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, msf);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, msf || scene.f);
       gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -331,11 +340,13 @@ export function water(cv, { keep }) {
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.disable(gl.DEPTH_TEST);
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msf);
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, scene.f);
-      gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, depf);
-      gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+      if (msf) {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msf);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, scene.f);
+        gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, depf);
+        gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+      }
       gl.bindVertexArray(empty);
       let p = post.beam;
       gl.bindFramebuffer(gl.FRAMEBUFFER, beam.f);

@@ -15,6 +15,7 @@ export const rng = (s) => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
+import { sampleLimit } from '../surface.js';
 export let gl,
   soft = false,
   most = 0;
@@ -32,7 +33,7 @@ export function open(canvas) {
   soft = /swiftshader|llvmpipe|software|basic render/i.test(
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '',
   );
-  most = Math.max(0, ...gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES));
+  most = sampleLimit(gl)(4);
   fine = soft ? null : gl.getExtension('EXT_texture_filter_anisotropic');
   limit = fine ? Math.min(8, gl.getParameter(fine.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);

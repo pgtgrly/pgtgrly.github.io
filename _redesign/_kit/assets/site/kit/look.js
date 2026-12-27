@@ -2,6 +2,7 @@
 // The camera side of every world: light, sky, air and a real lens. Everything is worked out by shaders; no pictures are loaded.
 import * as T from './three.min.js';
 import { clamp } from './shape.js';
+import { sampleLimit } from '../surface.js';
 import { warm } from './warm.js';
 
 const QUAD = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -42,6 +43,7 @@ export class Look {
     // sky would also change the program all its reflective materials use.
     this.compact = Math.min(innerWidth, innerHeight) < 700 || navigator.deviceMemory <= 4;
     this.scale = 1;
+    this.available = sampleLimit(r.getContext());
     this.samples = 4;
     this.time = 0;
     this.still = still;
@@ -329,7 +331,7 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
       ) * this.scale;
     const W = Math.max(2, Math.round(w * ratio)),
       H = Math.max(2, Math.round(h * ratio));
-    const samples = W * H > 1800000 ? Math.min(2, this.samples) : this.samples;
+    const samples = this.available(W * H > 1800000 ? Math.min(2, this.samples) : this.samples);
     if (this.W === W && this.H === H && this.main?.samples === samples) return;
     this.W = W;
     this.H = H;

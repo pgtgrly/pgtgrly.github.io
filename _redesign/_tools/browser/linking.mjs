@@ -2,6 +2,7 @@
 // Exercise driver behaviour without waiting for a real graphics card.
 // Run with node _redesign/_tools/browser/linking.mjs.
 import { strict as assert } from 'node:assert';
+import { sampleLimit } from '../../_base/assets/site/surface.js';
 import { linked, prepared } from '../../_base/assets/site/linking.js';
 
 let frame = 0;
@@ -47,3 +48,20 @@ try {
 } finally {
   Object.assign(globalThis, previous);
 }
+// A request for two samples can allocate four. Both attachments must
+// support the chosen count, or the scene draws straight to its texture.
+const counts = (a, b) =>
+  sampleLimit(
+    {
+      getInternalformatParameter: (_, format) => new Int32Array(format === 'colour' ? a : b),
+    },
+    'colour',
+    'depth',
+  );
+assert.equal(counts([4], [4])(2), 0);
+assert.equal(counts([2, 4], [4, 2])(3), 2);
+assert.equal(counts([2, 4], [4])(2), 0);
+assert.equal(counts([], [2])(2), 0);
+assert.equal(counts([2, 4], [4, 2])(4), 4);
+assert.equal(counts([1], [1])(1), 0);
+console.log('Verified exact colour and depth sample counts.');

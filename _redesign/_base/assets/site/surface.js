@@ -51,3 +51,14 @@ export async function surface(canvas, { depth = false, colour = 'float', ...opti
   }
   return false;
 }
+// WebGL can round a request up to the next supported sample count.
+// Pick an exact value both attachments can use. Query once while creating
+// the renderer, never in the resize or animation paths.
+export function sampleLimit(gl, colour = gl.RGBA16F, depth = gl.DEPTH_COMPONENT24) {
+  const counts = (format) => gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES) ?? [];
+  const shared = counts(depth);
+  const choices = Array.from(counts(colour))
+    .filter((n) => n > 1 && shared.includes(n))
+    .sort((a, b) => b - a);
+  return (limit) => choices.find((n) => n <= limit) ?? 0;
+}
