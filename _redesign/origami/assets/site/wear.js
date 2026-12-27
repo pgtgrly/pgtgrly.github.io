@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What the paper remembers: every fold up to here, those of earlier models fainter, and the visitor's own.
+// What the paper remembers: every fold up to here, those of earlier models fainter.
 import { clamp } from './page.js';
 
 const OLD = 0.42, // how clear the creases of the models before this one still are
@@ -11,15 +11,15 @@ export class Wear {
     this.key = '';
     this.met = {}; // how far the models at the stop with the apps have ever been folded
   }
-  // u: where the visitor is. now: see way.js. own: the creases the visitor made
-  tick(u, now, own) {
+  // u: where the visitor is. now: see way.js.
+  tick(u, now) {
     const { met, stops, models, shop } = this,
       done = Math.floor(u + 1e-6),
       going = now.m && now.which > done ? now.p : 0;
     if (now.which === shop && now.m) met[now.name] = Math.max(met[now.name] ?? 0, now.p);
     const apps = Object.entries(met),
       far = apps.map(([, v]) => Math.floor(v * 60)),
-      key = [done, now.name, Math.floor(going * 200), far, own.length, Object.keys(models).length].join();
+      key = [done, now.name, Math.floor(going * 200), far, Object.keys(models).length].join();
     if (key === this.key) return;
     this.key = key;
     this.out = [];
@@ -29,7 +29,6 @@ export class Wear {
       else if (name && name === now.name) this.#all(name, going, now);
     });
     if (shop >= 0 && done >= shop - 1) for (const [name, v] of apps) this.#all(name, v, now);
-    for (const c of own) this.#add(c, 1);
     this.light.crease(this.out);
   }
   // the creases of a model that has been folded this far
