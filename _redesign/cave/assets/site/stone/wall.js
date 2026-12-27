@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big shapes of the wall and what water and soot did to it, for one layout of the pictures and the words.
 import * as T from '../kit/three.min.js';
-import { bake } from './bake.js';
+import { bake, stoneReady } from './bake.js';
 
 const MOST = 76; // so many bulges
 const FEW = 8; // and so many patches of soot, and places for pictures
@@ -70,7 +70,7 @@ export function shapes(gl, { box, bulges, soot, calm, mouth, roof, ground }, siz
     gl,
     w,
     h,
-    `uniform sampler2D a;uniform vec4 box;void main(){vec2 e=1./vec2(${w}.,${h}.);vec4 c=texture(a,uv0);
+    `uniform sampler2D a;uniform vec4 box;void main(){vec2 e=1./vec2(textureSize(a,0));vec4 c=texture(a,uv0);
     o=vec4(c.x,(texture(a,uv0+vec2(e.x,0.)).x-texture(a,uv0-vec2(e.x,0.)).x)/(2.*e.x*box.z),(texture(a,uv0+vec2(0.,e.y)).x-texture(a,uv0-vec2(0.,e.y)).x)/(2.*e.y*box.w),c.w);}`,
     { a: { value: first.texture }, box: u.box },
     o,
@@ -86,10 +86,11 @@ export function shapes(gl, { box, bulges, soot, calm, mouth, roof, ground }, siz
     { ...o, type: T.UnsignedByteType },
   );
   const px = new Uint8Array(cw * ch * 4);
-  gl.readRenderTargetPixels(few, 0, 0, cw, ch, px);
-  few.dispose();
-  first.dispose();
+  // This small height table only moves the lamp. The stone and its
+  // lighting programs can be prepared while the GPU finishes the copy.
+  let known = false;
   const high = (x, y) => {
+    if (!known) return 0;
     const [a, b] = [(x - box[0]) / box[2], (y - box[1]) / box[3]].map(
       (v, i) => Math.min(0.999, Math.max(0, v)) * (i ? ch : cw),
     );
@@ -130,5 +131,16 @@ export function shapes(gl, { box, bulges, soot, calm, mouth, roof, ground }, siz
     u,
     { ...o, type: T.UnsignedByteType },
   );
-  return { big, stain, high };
+  const ready = stoneReady().then(async () => {
+    first.dispose();
+    try {
+      await gl.readRenderTargetPixelsAsync(few, 0, 0, cw, ch, px);
+      known = true;
+    } catch {
+      /* the nominal lamp distance also lights a flat wall */
+    } finally {
+      few.dispose();
+    }
+  });
+  return { big, stain, high, ready };
 }
