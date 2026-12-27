@@ -57,7 +57,7 @@ assert 'remix_posts:' in read(f'{OUT}/_config.yml'), '_config.yml has to name th
 B = f'{SRC}/_base'; SHARED = ('words', 'apps', 'changes', 'marks', 'faces', 'telemetry', 'reader') # small modules that every design reads from the same place
 shared = lambda s: re.sub(rf'/assets/site/({"|".join(SHARED)})\.js', PARTS + r'/\1.js', s).replace('/assets/site/studio-mark.svg', PARTS + '/studio-mark.svg')
 piece = lambda f, s: put('_includes/remix/' + f, parts_of(inside(s)))
-for f in ('apps.html', 'content.html', 'front.html', 'about-data.html'): piece(f, read(f'{LIVE}/{f}'))
+for f in ('apps.html', 'content.html', 'front.html', 'draw.html', 'direct.html', 'about-data.html'): piece(f, read(f'{LIVE}/{f}'))
 for f in ('person.html', 'post-data.html', 'inner-nav.html', 'inner-end.html', 'game.html', 'app.html', 'app-words.html', 'apps-start.html', 'apps-end.html', 'exits.html', 'name-first.html'): piece(f, shared(words(read(f'{B}/_includes/{f}'))).replace('site.data.look.', 'page.look.'))
 piece('telemetry.html', shared(read(f'{B}/_includes/telemetry.html')))
 head = words(read(f'{B}/_includes/site-head.html')); early = re.search(r'\{%- assign early = .*?\{%- endif %\}\n', head, flags=re.S); assert early

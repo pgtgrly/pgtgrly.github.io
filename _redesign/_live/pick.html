@@ -11,11 +11,8 @@
   var seen = (keep.seen || []).filter(has), inside = d.referrer.indexOf(location.origin + '/remix/') === 0, way = window.performance && performance.getEntriesByType && (performance.getEntriesByType('navigation')[0] || {}).type;
   var afresh = home && !d.wasDiscarded && (way === 'reload' || !inside && way !== 'back_forward'), visit = inside || now - keep.at < 18e5;
   if (here) n = here; else if (q === 'plain' || has(q)) n = q; else if (q !== 'another' && visit && (keep.now === 'plain' || has(keep.now) && !afresh)) n = keep.now;
-  else {
-    var left = all.filter(function (x) { return seen.indexOf(x) < 0 && x !== keep.now; });
-    if (!left.length) left = seen.slice(0, Math.ceil(seen.length / 3));
-    n = left[Math.floor(Math.random() * left.length)] || all[0];
-  }
+  else n = drawWorld(all, seen, keep.now);
+  {% include remix/draw.html %}
   if (has(here)) { seen = seen.filter(function (x) { return x !== n; }); seen.push(n); }
   try { localStorage.setItem('looks', JSON.stringify({ now: n, at: now, seen: seen })); } catch (e) {}
   root.dataset.look = n;
@@ -26,7 +23,7 @@
     setTimeout(function () { var t = Date.now(), last = t; if (e.defaultPrevented) return; try { last = +sessionStorage.getItem('over'); sessionStorage.setItem('over', t); } catch (x) {} if (t - last > 6e4) startOver(); });
   }, true);
   if (here === 'plain') return;
-  if (here) { var front = d.referrer.split(/[?#]/)[0] === location.origin + '/remix/'; try { front = front || sessionStorage.getItem('front'); sessionStorage.removeItem('front'); } catch (e) {} if (front) history.replaceState(history.state, '', '/remix/' + location.search + location.hash); return; }
+  if (here) { var from = d.referrer.split(/[?#]/)[0], front = from === location.origin + '/remix/' || from === location.origin + '/'; try { front = front || sessionStorage.getItem('front'); sessionStorage.removeItem('front'); } catch (e) {} if (front) history.replaceState(history.state, '', '/remix/' + location.search + location.hash); return; }
   if (home) {
     if (/bot|crawl|spider|slurp|preview|facebookexternalhit|inspectiontool|googleother|(chatgpt|claude|perplexity|mistralai)-user|externalagent/i.test(navigator.userAgent)) return d.write('<link rel="stylesheet" href="/remix/parts/base.css"><link rel="stylesheet" href="/remix/parts/plain.css">'); // search engines, AI search and link previews get the same words here, on this page itself, so there is one page to rank
     try { sessionStorage.setItem('from', d.referrer); } catch (e) {} // this page is only passed through, so where the visitor came from is handed on
