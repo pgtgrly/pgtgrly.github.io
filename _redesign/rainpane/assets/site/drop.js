@@ -12,7 +12,6 @@ export class Drop {
     this.w = w;
     this.near = 0;
     this.t = 0;
-    this.held = null;
     this.#fresh(1);
   }
   #fresh(size) {
@@ -46,12 +45,7 @@ export class Drop {
     const { water, dice } = this.w,
       was = [this.x, this.y];
     if (this.state === 'swell') this.#swell(dt);
-    else if (this.held) {
-      // it comes along with the finger, a little late, like jelly
-      const k = 1 - Math.exp(-dt * 7);
-      this.x = mix(this.x, this.held[0], k);
-      this.y = mix(this.y, this.held[1], k);
-    } else if (this.state === 'run') this.#run(dt);
+    else if (this.state === 'run') this.#run(dt);
     else if (!calm()) this.y += dt * 0.0012;
     const moved = Math.hypot(this.x - was[0], this.y - was[1]),
       r = this.radius;
@@ -83,7 +77,6 @@ export class Drop {
   }
   #letGo() {
     this.state = 'run';
-    this.held = null;
     this.wobble = 0.08;
     this.w.say('plop', { gain: 0.8 });
   }
@@ -101,26 +94,14 @@ export class Drop {
     this.size = Math.min(1, this.size + (dt / SWELL) * (0.35 + this.size));
     if (this.size >= 1) this.state = 'hang';
   }
-  // a finger takes hold of it
+  // One knock sends the drop down the pane.
   press(x, y) {
     if (this.w.written.stop !== JOB || this.state === 'run') return false;
     if (Math.hypot(x - this.x, y - this.y) > this.radius) return false;
     this.wobble = 0.07;
-    this.pushed = 0;
     this.w.say('drink', { gain: 0.7 });
-    return 'hold';
-  }
-  move(x, y) {
-    if (this.state !== 'hang') return;
-    if (this.held) this.pushed += Math.hypot(x - this.held[0], y - this.held[1]);
-    this.held = [x, y];
-    if (calm()) [this.x, this.y] = this.held;
-  }
-  // and when you let go after a long way, it does too
-  leave() {
-    this.held = null;
-    if (!calm() && (this.pushed > 0.5 || this.y > 0.75)) this.#letGo();
-    this.wobble = 0.07;
+    this.#letGo();
+    return true;
   }
   // for the pane: where, how large, and its shape
   get uniforms() {

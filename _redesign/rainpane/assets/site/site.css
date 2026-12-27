@@ -27,7 +27,7 @@
 }
 .drawn .pane {
   opacity: 1;
-  transition: opacity 0.5s;
+  transition: none;
 }
 .front {
   --focus: var(--mist);
@@ -46,14 +46,14 @@
   padding-top: 3svh;
 }
 .lit .part {
-  height: 190svh;
+  height: 156svh;
   position: relative;
 }
 .lit header.part {
   height: 150svh;
 }
 .lit .part.long {
-  height: 240svh;
+  height: 170svh;
 }
 .lit .part:last-child {
   height: 100svh;
@@ -143,8 +143,6 @@
 .lit [data-text] {
   color: var(--mist);
   --aside-mark: currentColor; /* the small hand has the colour of its hint */
-  -webkit-mask: linear-gradient(100deg, #000 calc(var(--p, 1) * 130% - 30%), #0000 calc(var(--p, 1) * 130%));
-  mask: linear-gradient(100deg, #000 calc(var(--p, 1) * 130% - 30%), #0000 calc(var(--p, 1) * 130%));
 }
 .lit #hello [data-text] {
   --focus: #10151f;
@@ -310,12 +308,6 @@
   .lit .top {
     padding-inline: 1.3rem;
   }
-  .lit .top a:last-child {
-    display: none;
-  }
-  .lit .top a:nth-child(2) {
-    margin-left: auto;
-  }
   .note .big {
     font-size: 1.14em;
   }
@@ -389,17 +381,6 @@ html:not(.lit) :is(button, .tools) {
   }
   html:not(.js) {
     --exits-side: 16px;
-  }
-}
-.js:not(.lit) .front > :not(.pane, .skip) {
-  animation: soon 0s 1.4s both;
-}
-@keyframes soon {
-  from {
-    visibility: hidden;
-  }
-  to {
-    visibility: visible;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -495,3 +476,59 @@ html:not(.lit) :is(button, .tools) {
   }
 }
 /* end */
+.lit .note {
+  background: rgb(7 18 42 / 0.74);
+  box-shadow: 0 0 18px 14px rgb(7 18 42 / 0.74);
+  border-radius: 0.6rem;
+  text-shadow: 0 1px 3px #081531;
+}
+.lit #hello .note {
+  background: rgb(236 244 250 / 0.8);
+  box-shadow: 0 0 18px 14px rgb(236 244 250 / 0.8);
+  text-shadow: none;
+}
+.front .top a,
+.note button,
+.note a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+.lit .top {
+  text-shadow:
+    0 1px 3px #061127,
+    0 0 8px #061127;
+}
+@media (max-width: 46rem) {
+  :root {
+    --exits-top: 58px;
+    --exits-side: 20px;
+  }
+  .lit .top {
+    padding-block: 8px;
+    gap: 1.4rem;
+  }
+  .lit header .glass {
+    padding-top: 104px;
+  }
+  .lit .note {
+    line-height: 1.34;
+  }
+  .lit #talks li + li,
+  .lit #talks .aside {
+    margin-top: 1.15em;
+  }
+}
+@media (max-height: 44rem) {
+  .lit .glass {
+    padding-block: 1.4rem;
+  }
+  .lit .note {
+    max-height: calc(100svh - 4rem);
+    overflow: auto;
+    pointer-events: auto;
+  }
+  .lit .links a {
+    margin-bottom: 0;
+  }
+}
