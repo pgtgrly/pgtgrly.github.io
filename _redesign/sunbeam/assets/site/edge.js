@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The far end of everything: galaxies on threads, one small rock, and a dog who is still waiting for the ball. Some of the
 // galaxies stand where the name's letters are, and one after the other they light up.
+import person from './words.js';
 import {
   TAU,
   bend,
@@ -54,7 +55,7 @@ export class Edge {
       ? [f.x + f.w * 0.52, f.y + f.h * 0.86, f.w * 0.29]
       : [s.W * 0.76, s.H * 0.85, Math.min(s.W * 0.2, s.H * 0.27)];
     // the name, out of galaxies. It has the top of the window
-    const text = write(['PRANAV', 'GARG']),
+    const text = write(person.name.toUpperCase().split(/\s+/)),
       left = s.phone || s.H > 560 ? 0 : w.x + w.w, // in a low window it is beside the words
       m = Math.min(
         ((s.W - left) * (s.phone ? 0.88 : 0.8)) / text.w,
