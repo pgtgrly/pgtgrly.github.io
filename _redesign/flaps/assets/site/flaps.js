@@ -32,7 +32,10 @@ class Show {
   size() {
     const { grid } = this.stage;
     const dpr = devicePixelRatio || 1;
-    const d = Math.max(Math.min(dpr, 0.9), Math.min(dpr, 2) * this.#sharp);
+    const d = Math.min(
+      Math.sqrt(3.6e6 / (grid.vw * grid.vh)),
+      Math.max(Math.min(dpr, 0.9), Math.min(dpr, 2) * this.#sharp),
+    );
     canvas.width = Math.round(grid.vw * d);
     canvas.height = Math.round(grid.vh * d);
   }
@@ -246,8 +249,11 @@ function resizing(show) {
     timer = setTimeout(() => {
       const { vw, vh } = stage.grid;
       const taller = Math.abs(canvas.clientHeight - vh);
-      if (Math.abs(canvas.clientWidth - vw) < 2 && taller < 2) return;
-      if (!stage.band && !pinned && stay && Math.round(show.where()) !== stay) show.go(stay);
+      if (Math.abs(canvas.clientWidth - vw) < 2 && taller < 2) {
+        stay = null;
+        return;
+      }
+      if (!stage.band && !pinned && stay !== null && Math.round(show.where()) !== stay) show.go(stay);
       stay = null;
       show.layout();
       if (still || pinned) show.draw();

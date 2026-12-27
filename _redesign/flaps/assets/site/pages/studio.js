@@ -117,7 +117,7 @@ export class Studio extends Page {
     });
   }
   /* which half of the line is up */
-  turnLine(after) {
+  turnLine(after, direct = false) {
     const { cards } = this.wall;
     const { x, w } = this.plan.line;
     for (const [n, [f, r]] of after ? this.last : this.first) {
@@ -126,9 +126,12 @@ export class Studio extends Page {
       if (!this.here) continue;
       cards.want[n] = f;
       cards.to[n] = r;
-      cards.due[n] = cards.time + (((n % this.grid.TW) - this.grid.MX - x) / w) * 0.7 + Math.random() * 0.1;
-      cards.spin[n] = 1;
-      cards.bare[n] = Math.min(cards.bare[n], cards.time + 0.5);
+      cards.due[n] = direct
+        ? cards.time
+        : cards.time + (((n % this.grid.TW) - this.grid.MX - x) / w) * 0.7 + Math.random() * 0.1;
+      cards.spin[n] = direct ? 0 : 1;
+      cards.quick[n] = direct ? 1 : 0;
+      cards.bare[n] = Math.min(cards.bare[n], cards.time + (direct ? 0 : 0.5));
     }
   }
   #text(el) {
@@ -179,7 +182,7 @@ export class Studio extends Page {
   #apps({ x, y, w }) {
     const on = { on: 'butter', ink: 'navy', least: w, centre: false };
     let low = y;
-    const lie = { f: this.f.slice(), r: this.r.slice() };
+    const rise = this.r.slice();
     this.layers = this.cards.map((el) => {
       const into = [];
       const name = this.say(el.querySelector('h3'), { x, y, w, size: 1.4, ...on, into });
@@ -189,7 +192,7 @@ export class Studio extends Page {
       low = Math.max(low, when.end);
       return into;
     });
-    this.r = lie.r;
+    this.r = rise;
     const nav = this.one('.apps-nav');
     if (!nav) return low;
     this.#dots(nav, x, low + 1);
@@ -242,29 +245,31 @@ export class Studio extends Page {
     const { cards } = this.wall;
     const next = this.layers[i];
     if (!next || next === this.layer) return;
-    const old = new Map(this.layer);
+    const old = this.layer;
     for (const [n] of this.layer) {
       this.f[n] = this.bare.f[n];
       this.r[n] = this.bare.r[n];
       this.calm[n] = this.bare.calm[n];
     }
     this.#wear(next);
-    for (const [n] of next) old.set(n, 0);
     this.layer = next;
     if (!this.here) return;
-    for (const n of old.keys()) {
-      cards.want[n] = this.f[n];
-      cards.to[n] = this.r[n];
-      cards.due[n] = cards.time + (n % this.grid.TW) * 0.012;
-      cards.spin[n] = 2;
-    }
+    // Both layers read the finished wall, so a shared card can be set twice.
+    for (const layer of [old, next])
+      for (const [n] of layer) {
+        cards.want[n] = this.f[n];
+        cards.to[n] = this.r[n];
+        cards.due[n] = cards.time + ((n % this.grid.TW) / this.grid.TW) * 0.088;
+        cards.spin[n] = 0;
+        cards.quick[n] = 1;
+      }
   }
 
   /* the button and the note about the robot, gone and back */
   quiet(on) {
     for (const [k, f] of this.ours) {
       this.f[k] = on ? this.under[k] : f;
-      if (this.here) this.wall.cards.rest(k, Math.random() * 0.2);
+      if (this.here) this.wall.cards.rest(k, Math.random() * 0.055, true);
     }
   }
 
@@ -287,17 +292,19 @@ export class Studio extends Page {
         }),
         { rest: 2 },
       );
-    this.hang(this.round, 0, at.x, at.y);
+    if (this.featured) this.hang(this.round, 0, at.x, at.y);
+    else this.clear(at);
     this.still(at);
     this.show.ready();
   }
   badge(app, i) {
-    if (!this.badges.has(app.slug) || this.badges.get(app.slug).gone) {
+    if (!this.badges.has(app) || this.badges.get(app).gone) {
+      for (const [key, frame] of this.badges) if (frame.gone) this.badges.delete(key);
       const { w, h } = this.plan.bomb;
       const { drawings, high } = badge(app, i);
-      this.badges.set(app.slug, this.wall.reel.etch(w, h, this.grid.ch, drawings, high));
+      this.badges.set(app, this.wall.reel.etch(w, h, this.grid.ch, drawings, high));
     }
-    return this.badges.get(app.slug);
+    return this.badges.get(app);
   }
   /* where the i-th letter stands */
   tileAt(i) {
@@ -310,7 +317,11 @@ export class Studio extends Page {
     this.box(box, (x, y, n) => {
       this.f[n] = this.bare.f[n];
       this.r[n] = this.bare.r[n];
-      if (this.here) cards.rest(n, Math.random() * 0.3);
+      if (this.here) {
+        cards.rest(n, Math.random() * 0.075, true);
+        cards.spin[n] = 0;
+        cards.bare[n] = 0;
+      }
     });
   }
 

@@ -215,7 +215,7 @@ export class Page {
   }
 
   /* a drawing becomes part of the page. wave: the cards turn one after another, from one corner */
-  hang(figure, i, x0, y0, { wave = false, ground = this.ground } = {}) {
+  hang(figure, i, x0, y0, { wave = false, ground = this.ground, interval = 0.022, direct = false } = {}) {
     const { cards } = this.wall;
     this.box({ x: x0, y: y0, w: figure.w, h: figure.h }, (x, y, n) => {
       const [a, b] = [x - x0, y - y0];
@@ -226,12 +226,17 @@ export class Page {
       this.r[n] = figure.rise(i, a, b);
       this.calm[n] = 0;
       if (!this.here) return;
-      const later = wave ? (a + (figure.h - b) * 0.6) * 0.022 : (a * 0.4 + b) * 0.006;
+      const later = wave ? (a + (figure.h - b) * 0.6) * interval : (a * 0.4 + b) * 0.006;
       cards.to[n] = this.r[n];
       if (same && cards.want[n] === f) return;
       cards.want[n] = f;
       cards.due[n] = cards.time + later + Math.random() * 0.05;
-      if (wave) cards.spin[n] = 1;
+      // The selected app goes straight on the next leaf. Extra turns
+      // would briefly replace the emblem with unrelated characters.
+      if (direct) {
+        cards.quick[n] = 1;
+        cards.spin[n] = 0;
+      } else if (wave) cards.spin[n] = 1;
     });
   }
 }
