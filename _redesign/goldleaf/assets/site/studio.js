@@ -4,6 +4,8 @@ import { state } from './state.js';
 import { mix, clamp, smooth } from './pen.js';
 import { bay } from './acts.js';
 import { S, stage } from './desk.js';
+import { letters, court } from './heraldry.js';
+import { apps } from './apps.js';
 import { bombAt } from './bomb.js';
 
 export function studio(v) {
@@ -16,56 +18,60 @@ export function studio(v) {
     wob = S.fuse !== null ? Math.sin(t * 38) * 0.05 * smooth(0.4, 2.2, S.fuse) : Math.sin(t * 1.4) * 0.02,
     p = (n, x, y, kk, o, top) => stage.page(n, x, y, kk, { py: 0.5, ...o }, top);
   if (v < 0.02) return;
-  p('mark', b.x, b.y, k, { rot: wob * 0.3 });
-  if (back > 0) {
-    const c = Math.cos(wob),
-      s = Math.sin(wob);
-    p(
-      'bomb',
-      b.x,
-      b.y,
-      k * back * (S.fuse !== null ? 1 + 0.05 * Math.sin(t * 30) * smooth(1, 2.3, S.fuse) : 1),
-      { rot: wob },
-    );
-    const dx = 15 * 2 * k * back,
-      dy = -16.5 * 2 * k * back;
-    p(
-      'star',
-      b.x + dx * c + dy * s,
-      b.y - dx * s + dy * c,
-      k * back * 1.18 * (S.fuse !== null ? 1.15 + 0.35 * Math.sin(t * 27) : 1 + 0.05 * Math.sin(t * 5)),
-      { rot: t * (S.fuse !== null ? 7 : 0.6), lit: S.fuse !== null ? 1 : 0 },
-    );
-  }
-  if (gone) {
-    const q = S.boom;
-    if (q < 6) p('soot', b.x, b.y, k * 1.0, { a: 0.85 * smooth(6, 3, q) * smooth(0, 0.1, q) });
-    if (q < 0.75)
+  if (!letters()) {
+    if (apps.app) p('roundel', b.x, b.y, k * 0.51, { rot: wob * 1.3 + (S.shine || 0) });
+  } else {
+    p('mark', b.x, b.y, k, { rot: wob * 0.3 });
+    if (back > 0) {
+      const c = Math.cos(wob),
+        s = Math.sin(wob);
       p(
-        'burst',
+        'bomb',
         b.x,
         b.y,
-        k * 1.25 * smooth(-0.04, 0.16, q) * (1 + q * 0.25),
-        { rot: q * 0.5, a: 1 - smooth(0.35, 0.75, q) },
-        true,
+        k * back * (S.fuse !== null ? 1 + 0.05 * Math.sin(t * 30) * smooth(1, 2.3, S.fuse) : 1),
+        { rot: wob },
       );
-    if (q > 0.12 && q < 2.6)
-      for (let i = 0; i < 7; i++) {
-        const a = i * 0.9 + 0.3,
-          z = q - 0.12;
+      const dx = 15 * 2 * k * back,
+        dy = -16.5 * 2 * k * back;
+      p(
+        'star',
+        b.x + dx * c + dy * s,
+        b.y - dx * s + dy * c,
+        k * back * 1.18 * (S.fuse !== null ? 1.15 + 0.35 * Math.sin(t * 27) : 1 + 0.05 * Math.sin(t * 5)),
+        { rot: t * (S.fuse !== null ? 7 : 0.6), lit: S.fuse !== null ? 1 : 0 },
+      );
+    }
+    if (gone) {
+      const q = S.boom;
+      if (q < 6) p('soot', b.x, b.y, k * 1.0, { a: 0.85 * smooth(6, 3, q) * smooth(0, 0.1, q) });
+      if (q < 0.75)
         p(
-          'puff',
-          b.x + Math.cos(a) * r * (0.5 + z * 0.8),
-          b.y + Math.sin(a) * r * (0.4 + z * 0.5) - z * 26,
-          k * (0.35 + z * 0.28),
-          { a: clamp(z * 8) * (1 - smooth(1.2, 2.4, z)) * 0.95, rot: z * 0.5 + i },
+          'burst',
+          b.x,
+          b.y,
+          k * 1.25 * smooth(-0.04, 0.16, q) * (1 + q * 0.25),
+          { rot: q * 0.5, a: 1 - smooth(0.35, 0.75, q) },
           true,
         );
-      }
+      if (q > 0.12 && q < 2.6)
+        for (let i = 0; i < 7; i++) {
+          const a = i * 0.9 + 0.3,
+            z = q - 0.12;
+          p(
+            'puff',
+            b.x + Math.cos(a) * r * (0.5 + z * 0.8),
+            b.y + Math.sin(a) * r * (0.4 + z * 0.5) - z * 26,
+            k * (0.35 + z * 0.28),
+            { a: clamp(z * 8) * (1 - smooth(1.2, 2.4, z)) * 0.95, rot: z * 0.5 + i },
+            true,
+          );
+        }
+    }
   }
   // Botch, with a light, and Fetch, who would rather have the stick
-  const fk = (state.L.bas.h / (state.L.tall ? 400 : 300)) * v,
-    fx = state.L.tall ? b.x - r * 1.75 : b.x - r * 1.72,
+  const fk = (state.L.bas.h / (state.L.tall ? 480 : 300)) * v,
+    fx = state.L.tall ? b.x - r * 1.65 : b.x - r * 1.72,
     sc = S.scare;
   stage.walk('botch', fx, state.L.bas.y, fk, {
     id: 'botch',
@@ -74,7 +80,7 @@ export function studio(v) {
     flipF: S.joy ? -2.2 - 0.4 * Math.sin(t * 13) : undefined,
     seed: 1,
   });
-  stage.walk('fetch', state.L.tall ? b.x + r * 1.7 : fx - 175 * fk, state.L.bas.y, fk * 0.86, {
+  stage.walk('fetch', state.L.tall ? b.x + r * 1.55 : fx - 175 * fk, state.L.bas.y, fk * 0.86, {
     id: 'fetch',
     flip: state.L.tall ? 1 : 0,
     duck: sc,
@@ -96,10 +102,10 @@ export function studio(v) {
   }
   if (!state.L.tall) {
     stage.walk(
-      'scribe',
+      letters() ? 'scribe' : court().kind,
       state.L.bas.x0 + (state.L.bas.x1 - state.L.bas.x0) * 0.93,
       state.L.bas.y,
-      fk * 0.92,
+      fk * 0.92 * (letters() ? 1 : 182 / court().h),
       {
         id: 'by',
         duck: sc,

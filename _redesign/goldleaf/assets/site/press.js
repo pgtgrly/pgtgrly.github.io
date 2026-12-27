@@ -80,6 +80,10 @@ export function press(cv) {
             (gl.getShaderInfoLog(b) || '') +
             (gl.getProgramInfoLog(p) || ''),
         );
+      for (const shader of [a, b]) {
+        gl.detachShader(p, shader);
+        gl.deleteShader(shader);
+      }
       const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
       for (let i = 0; i < n; i++) {
         const q = gl.getActiveUniform(p, i);
@@ -183,10 +187,10 @@ precision highp float; uniform sampler2D t; uniform vec2 d; uniform float fin; u
       g = fbo(t.m);
     gl.bindTexture(gl.TEXTURE_2D, t.a);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, S.a.canvas);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, S.a.canvas);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.bindTexture(gl.TEXTURE_2D, raw);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, S.b.canvas);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, S.b.canvas);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);

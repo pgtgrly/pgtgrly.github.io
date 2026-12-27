@@ -4,6 +4,8 @@ import { state } from './state.js';
 import { $, root, Q, pin, calm, stops, LAST, restoreReading } from './goldleaf.js';
 import { gl, S, stage, snd } from './desk.js';
 import { book, bombB, hand } from './sheet.js';
+import { apps } from './apps.js';
+import { letters } from './heraldry.js';
 import { light } from './bomb.js';
 import { draw } from './draw.js';
 import { prepared } from './linking.js';
@@ -100,13 +102,15 @@ step(0);
 draw();
 root.classList.add('lit');
 let last = performance.now(),
-  slow = 0;
+  slow = 0,
+  ticket = 0;
 const loop = (now) => {
+  ticket = 0;
   const gap = Math.max(0, now - last),
     dt = Math.min(0.05, gap / 1000);
   last = now;
   if (!document.hidden && pin === null && !calm && size()) {
-    step(dt);
+    step(dt, gap / 1000);
     if (S.flameTo && S.T - S.flameAt > 2.2)
       S.flameTo = [
         state.W * (0.5 + 0.3 * Math.sin(S.T * 0.23)),
@@ -121,9 +125,12 @@ const loop = (now) => {
       slow = 0;
     }
   }
-  requestAnimationFrame(loop);
+  wake();
 };
-requestAnimationFrame(loop);
+function wake() {
+  if (!ticket && pin === null && !document.hidden && !calm) ticket = requestAnimationFrame(loop);
+}
+wake();
 const once = () => {
   if (calm || pin !== null) {
     size();
@@ -131,6 +138,33 @@ const once = () => {
     draw();
   }
 };
+const say = () => {
+  if (!bombB) return;
+  bombB.hidden = !apps.app;
+  bombB.setAttribute('aria-label', letters() ? 'Light the fuse' : 'Turn the seal');
+};
+say();
+apps.on(() => {
+  S.fuse = S.boom = null;
+  S.bits.length = 0;
+  S.stay[2] = 0;
+  S.joy = S.scare = S.jolt = S.shine = 0;
+  S.shone = S.T;
+  S.once = 0;
+  S.gilt.fill(0);
+  say();
+});
+apps.onFrame(once);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAnimationFrame(ticket);
+    ticket = 0;
+  } else {
+    last = performance.now();
+    wake();
+    once();
+  }
+});
 addEventListener('resize', once);
 addEventListener(
   'scroll',

@@ -282,7 +282,7 @@
     border-top: 1.5px solid #b48a3e;
   }
   .studio .next p + p {
-    padding-right: 9em;
+    padding-right: 0;
   }
   /* the arrows stand beside the app's name: the grass below is the snail's */
   .studio .apps {
@@ -603,8 +603,11 @@ html:not(.deep) .cloths {
   .deep .studio .next .apps-nav {
     gap: 4px;
   }
-  .deep .studio .next :is(h3, .app p) {
+  .deep .studio .next h3 {
     max-width: calc(100% - 6.1rem);
+  }
+  .deep .studio .next .app p {
+    max-width: calc(100% - clamp(7.5rem, 17vh, 11rem));
   }
   .deep .studio .house a {
     display: inline-block;
@@ -620,5 +623,17 @@ html:not(.deep) .cloths {
   }
   .deep .talks .rest a {
     color: #612116;
+  }
+}
+.deep .studio:not(.on) .apps-nav,
+.deep .studio:not(.on) .apps-nav button {
+  pointer-events: none;
+}
+@media (max-aspect-ratio: 4/5) {
+  .deep .studio .app p + p {
+    margin-top: -0.3em !important;
+  }
+  .deep .studio .next {
+    padding-top: 0.25em;
   }
 }

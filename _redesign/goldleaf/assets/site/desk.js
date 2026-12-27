@@ -72,7 +72,7 @@ export const buffers = (w, h) => {
     fa = G.fbo(a),
     fb = G.fbo(b),
     fv = G.fbo(v),
-    n = Math.min(S.dpr > 1.5 ? 2 : 4, gl.getParameter(gl.MAX_SAMPLES)),
+    n = Math.min(S.dpr > 1.5 || w * h > 1700000 ? 2 : 4, gl.getParameter(gl.MAX_SAMPLES)),
     rb = (f) => {
       const r = gl.createRenderbuffer();
       gl.bindRenderbuffer(gl.RENDERBUFFER, r);

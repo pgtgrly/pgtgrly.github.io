@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { painted } from './surface.js';
 import { bookmark } from './reader.js';
 import { clamp } from './pen.js';
 import { tiles } from './words.js';
@@ -78,7 +79,10 @@ function layout(W, H) {
   return L;
 }
 
-const start = () => import('./scene.js');
+const start = async () => {
+  await painted();
+  return import('./scene.js');
+};
 
 export const restoreReading = bookmark();
 root.classList.add('deep');

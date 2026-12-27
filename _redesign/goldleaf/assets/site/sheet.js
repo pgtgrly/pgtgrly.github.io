@@ -60,11 +60,21 @@ export function build() {
   }
   if (!state.atlas || state.atlas.tall !== tall) {
     const q = clamp(((S.dpr * Math.min(state.W, state.H)) / 800) * 0.9 + 0.25, 0.5, 1),
-      sheets = [new Sheet(2048, 3072), new Sheet(2048, 3072)],
+      sheets = [new Sheet(2048, 3072)],
       A = new Atlas(sheets, q);
     A.tall = tall;
     A.G = paint(A, tall);
-    for (const t of state.tex) {
+    // Crop the last page to its ink. Its canvas still has the original row
+    // stride, so this needs no intermediate copy or redraw.
+    const last = sheets[A.n],
+      height = Math.min(last.h, Math.max(64, A.y + A.row));
+    for (const rect of Object.values(A.at)) {
+      if (rect.p !== A.n) continue;
+      rect.u[1] *= last.h / height;
+      rect.u[3] *= last.h / height;
+    }
+    last.h = height;
+    for (const t of new Set(state.tex)) {
       gl.deleteTexture(t.a);
       gl.deleteTexture(t.m);
     }

@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The land, in plain numbers: x is left and right, y is up, s is how far along the way it lies.
-import { rng, TAU, clamp, PIG } from './pen.js';
+import { rng, TAU, clamp, PIG, Sheet } from './pen.js';
 import { PLANTS, IVY, WOUND, tree, coil } from './plants.js';
 import { RIGS } from './beasts.js';
 import { PROPS, tile } from './props.js';
@@ -27,6 +27,7 @@ export class Atlas {
       this.row = 0;
     }
     if (this.y + H > this.s.h) {
+      if (this.n === 0 && this.all.length === 1) this.all.push(new Sheet(this.s.w, this.s.h));
       if (++this.n >= this.all.length) {
         this.n--;
         return (this.at[name] = { u: [0, 0, 0, 0], w, h, p: 0 });
