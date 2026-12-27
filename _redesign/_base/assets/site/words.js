@@ -3,6 +3,16 @@
 const words = JSON.parse(document.getElementById('site-words')?.textContent || '{}');
 export default words;
 
+// Two rows for alphabets made of pieces, or for sending to a drawing worker.
+// The full spelling, including spaces and accents, stays in words.name and in the heading.
+const [given = '', ...rest] = (words.name || '').trim().split(/\s+/);
+export const nameRows = [given, rest.join('')].map((row) =>
+  row
+    .normalize('NFD')
+    .toUpperCase()
+    .replace(/[^A-Z]/g, ''),
+);
+
 // The studio's two characters, by name: { robot, dog }. They stay when the apps change.
 export const cast = { robot: words.studio?.cast?.robot ?? '', dog: words.studio?.cast?.dog ?? '' };
 
