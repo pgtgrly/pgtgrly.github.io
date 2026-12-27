@@ -1,15 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Fetch on the move: runs a level's route alone, or does what the visitor's keys and thumbs say.
+// The dog's route is part of the scenery. A tap can make him bark.
 // A level gives `lines` (places to stand: { name, x, ys, lift }) and `route` (where to go next: [line, x, what to do there, for how long]).
 import { fetch as F } from './px/fetch.js';
 import { clamp } from './px/px.js';
 
 const RUN = 74,
   FALL = 620,
-  HOP = 15,
-  LEAP = -232,
-  PLAY = 7,
-  GLIDE = 38; // pixels and seconds. PLAY: how long after the last key the visitor stays in charge. GLIDE: how fast he falls under a kite
+  HOP = 15;
 
 export class Dog {
   constructor() {
@@ -24,34 +21,12 @@ export class Dog {
       gone: 0,
       wait: 0,
       hop: null,
-      play: 0,
       act: '',
       since: 0,
-      keys: {},
-      goal: null,
       kite: null,
       pic: F.stand,
       says: () => {},
     });
-  }
-  // the visitor points: go there, and stay in their hands for a while
-  go(x, y) {
-    this.stay();
-    this.goal = [x, y];
-    if (this.hop) {
-      this.hop = null;
-      this.on = null;
-    }
-    this.act = '';
-    this.wait = 0;
-  }
-  stay() {
-    this.play = PLAY;
-  }
-  rest() {
-    this.play = 0;
-    this.goal = null;
-    this.nearest();
   }
   place(name, x, y = 0) {
     this.on = this.level.lines.find((l) => l.name === name) ?? null;
@@ -69,37 +44,15 @@ export class Dog {
     this.step = 0;
     this.hop = null;
     this.wait = 0;
-    this.play = 0;
+
     this.act = '';
     this.lamp = true;
-    this.goal = null;
+
     this.sliding = false;
     if (this.kite) this.kite = undefined;
     const [name, x, y] = level.route[0];
     this.place(name, x, y);
     this.face = 1;
-  }
-  press(key, down) {
-    this.keys[key] = down;
-    if (down) {
-      this.play = PLAY;
-      this.goal = null;
-      if (this.hop) {
-        this.hop = null;
-        this.on = null;
-        this.vy = 0;
-      }
-    }
-    if (key === 'jump' && down && this.level?.swim) {
-      this.vy = -78;
-      this.says('stroke');
-    } else if (key === 'jump' && down && this.on) {
-      this.vy = LEAP;
-      this.on.bump?.(2.4);
-      this.on = null;
-      this.says('jump');
-    }
-    if (key === 'bark' && down) this.bark();
   }
   bark() {
     this.act = 'bark';
@@ -110,16 +63,7 @@ export class Dog {
   }
   tick(dt, hurry = 1) {
     this.since += dt;
-    if (this.play > 0) {
-      this.play -= dt;
-      if (this.keys.left || this.keys.right) this.play = PLAY;
-      this.steer(dt);
-      if (this.play <= 0) {
-        this.hop = null;
-        this.goal = null;
-        this.nearest();
-      }
-    } else if (this.level.swim) this.swim(dt, hurry);
+    if (this.level.swim) this.swim(dt, hurry);
     else this.follow(dt, hurry);
     if (this.kite) {
       const h = this.kite,
@@ -128,23 +72,6 @@ export class Dog {
       h.y += (this.y - 58 + Math.sin(this.gone * 0.05 + this.since) * 3 - h.y) * k;
     }
     this.look();
-  }
-  // after a game: go on with whatever part of the route is closest
-  nearest() {
-    const R = this.level.route;
-    if (this.level.swim) return;
-    let best = 1e9;
-    R.forEach(([n, x], i) => {
-      const l = this.level.lines.find((l) => l.name === n),
-        y = Dog.at(l, x) ?? 0,
-        d = Math.hypot(x - this.x, y - this.y);
-      if (d < best) {
-        best = d;
-        this.step = i;
-      }
-    });
-    this.wait = 0.4;
-    this.act = '';
   }
   // under water there is no ground: Fetch paddles from one thing to the next
   swim(dt, hurry) {
@@ -174,72 +101,6 @@ export class Dog {
         this.act = act;
         this.wait = wait ?? 1;
         this.since = 0;
-      }
-    }
-  }
-  // where the visitor wants to go: a key, or the place they pointed at
-  want() {
-    const a = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0);
-    if (a || !this.goal) return a;
-    const d = this.goal[0] - this.x;
-    if (Math.abs(d) < 4) {
-      if (!this.level.swim) this.goal = null;
-      return 0;
-    }
-    return Math.sign(d);
-  }
-  steer(dt) {
-    if (this.level.swim) {
-      const a = this.want();
-      if (this.goal) {
-        const d = this.goal[1] + 12 - this.y;
-        this.vy = clamp(d * 3, -60, 60) - 70 * dt;
-        if (!a && Math.abs(d) < 4) this.goal = null;
-      }
-      this.vx += clamp(a * 62 - this.vx, -150 * dt, 150 * dt);
-      this.vy = clamp(this.vy + 70 * dt, -90, 34);
-      if (a) this.face = a;
-      this.x = clamp(this.x + this.vx * dt, 18, this.level.w - 18);
-      this.y = clamp(this.y + this.vy * dt, 40, this.level.floor + 4);
-      this.gone += (Math.abs(this.vx) + 8) * dt;
-      if (this.act === 'bark' && (this.wait -= dt) <= 0) this.act = '';
-      return;
-    }
-    const want = this.want(),
-      L = this.level;
-    this.vx += clamp(want * RUN * 1.25 - this.vx, -420 * dt, 420 * dt);
-    if (want) this.face = want;
-    const was = this.y;
-    this.x = clamp(this.x + this.vx * dt, 14, L.w - 14);
-    this.gone += Math.abs(this.vx) * dt;
-    if (this.act === 'bark' && (this.wait -= dt) <= 0) this.act = '';
-    if (this.on) {
-      const y = Dog.at(this.on, this.x);
-      if (y === null || y - was > 7) {
-        this.on = null;
-        this.vy = 0;
-      } else this.y = y;
-    }
-    if (!this.on) {
-      this.vy = Math.min(this.kite && this.keys.jump ? GLIDE : 360, this.vy + FALL * dt);
-      this.y += this.vy * dt;
-      if (this.vy >= 0)
-        for (const l of L.lines) {
-          const y = Dog.at(l, this.x);
-          if (y !== null && was <= y + 3 && this.y >= y) {
-            this.land(l, y);
-            break;
-          }
-        }
-      if (this.y > L.h + 40) {
-        this.says('splash');
-        L.lost?.(this);
-        const [n, x] = L.route[this.step % L.route.length];
-        this.on = L.lines.find((l) => l.name === n);
-        this.x = x;
-        this.y = Dog.at(this.on, x);
-        this.vy = this.vx = 0;
-        this.goal = null;
       }
     }
   }
@@ -343,7 +204,7 @@ export class Dog {
       this.pic = this.vy < 90 ? F.leap : F.run[1];
       return;
     }
-    if (Math.abs(this.vx) > 12 && (this.play > 0 || !this.wait)) {
+    if (Math.abs(this.vx) > 12 && !this.wait) {
       const slope = Math.abs(
         (Dog.at(this.on ?? { ys: [] }, this.x + 5) ?? this.y) -
           (Dog.at(this.on ?? { ys: [] }, this.x - 5) ?? this.y),
@@ -358,52 +219,5 @@ export class Dog {
     else if (this.act === 'dig') this.pic = F.dig[Math.floor(t * 7) & 1];
     else if (this.act === 'sit') this.pic = F.sit[Math.floor(t * 4) & 1];
     else this.pic = t % 3.4 > 3.25 ? F.blink : F.wag[Math.floor(t * 4) & 1];
-  }
-}
-// arrows, space and B on a keyboard, and the thumb buttons. The page keeps its own keys until the visitor has pressed an arrow
-export function controls(dog, ready) {
-  const KEY = {
-    ArrowLeft: 'left',
-    ArrowRight: 'right',
-    a: 'left',
-    d: 'right',
-    b: 'bark',
-    B: 'bark',
-    ArrowUp: 'jump',
-    w: 'jump',
-    ' ': 'jump',
-  };
-  const typing = (e) =>
-    e.target.closest?.('input, textarea, select, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey;
-  addEventListener('keydown', (e) => {
-    const k = KEY[e.key];
-    if (!k || typing(e) || !ready()) return;
-    if (k === 'jump' && dog.play <= 0) return;
-    if (e.key === ' ' && e.target.closest?.('button, a, summary')) return;
-    e.preventDefault();
-    if (!e.repeat) dog.press(k, true);
-  });
-  addEventListener('keyup', (e) => {
-    const k = KEY[e.key];
-    if (k) dog.press(k, false);
-  });
-  addEventListener('blur', () => {
-    dog.keys = {};
-  });
-  for (const b of document.querySelectorAll('.pad [data-key]')) {
-    const k = b.dataset.key,
-      up = () => dog.press(k, false);
-    b.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (ready()) dog.press(k, true);
-    });
-    for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, up);
-    b.addEventListener('click', (e) => {
-      if (e.detail === 0 && ready()) {
-        dog.press(k, true);
-        setTimeout(up, 260);
-      }
-    });
-    b.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 }

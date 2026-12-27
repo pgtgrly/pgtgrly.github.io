@@ -56,7 +56,7 @@
 .js .stop + .stop,
 .js main,
 .js main + .stop {
-  margin-top: 150vh;
+  margin-top: 48svh;
 }
 .js main > .stop:first-child {
   margin-top: 0;
@@ -172,9 +172,6 @@
   justify-content: flex-start;
   padding-left: calc(67 * var(--px));
 }
-.thumbs {
-  display: none;
-}
 .box a {
   color: #ffd878;
   text-decoration-thickness: var(--px);
@@ -261,20 +258,11 @@
   position: relative;
 }
 .front .apps-nav {
-  position: absolute;
-  top: calc(-1 * var(--px));
-  right: 0;
   gap: calc(2 * var(--px));
-  margin: 0;
-}
-.front .one-by-one h3 {
-  max-width: 45%;
-}
-/* with many apps the row of tiles needs a line of its own */
-.front .apps-nav:has(.dot:nth-of-type(9)) {
-  position: static;
   flex-wrap: wrap;
-  margin-top: calc(5 * var(--px));
+  margin: calc(3 * var(--px)) 0 0;
+  justify-content: center;
+  background: #0c1236;
 }
 .front .apps-nav button {
   display: grid;
@@ -353,75 +341,6 @@
 .top a:hover {
   color: #ffd878;
 }
-.pad {
-  position: fixed;
-  z-index: 3;
-  left: calc(8 * var(--px));
-  right: calc(8 * var(--px));
-  bottom: calc(12 * var(--px));
-  display: none;
-  gap: calc(6 * var(--px));
-  touch-action: none;
-}
-.pad button {
-  width: calc(31 * var(--px));
-  height: calc(28 * var(--px));
-  padding: 0;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.pad [data-key='bark'] {
-  margin-left: auto;
-}
-.pad button::before {
-  content: '';
-  display: block;
-  width: calc(7 * var(--px));
-  height: calc(11 * var(--px));
-  margin: auto;
-  background: #fff;
-  clip-path: polygon(
-    0% 0%,
-    14.29% 0%,
-    14.29% 9.09%,
-    28.57% 9.09%,
-    28.57% 18.18%,
-    42.86% 18.18%,
-    42.86% 27.27%,
-    57.14% 27.27%,
-    57.14% 36.36%,
-    71.43% 36.36%,
-    71.43% 45.45%,
-    85.71% 45.45%,
-    100% 45.45%,
-    100% 54.55%,
-    85.71% 54.55%,
-    71.43% 54.55%,
-    71.43% 63.64%,
-    57.14% 63.64%,
-    57.14% 72.73%,
-    42.86% 72.73%,
-    42.86% 81.82%,
-    28.57% 81.82%,
-    28.57% 90.91%,
-    14.29% 90.91%,
-    14.29% 100%,
-    0% 100%
-  );
-}
-.pad [data-key='left']::before {
-  transform: scaleX(-1);
-}
-.pad [data-key='jump']::before {
-  transform: rotate(-90deg);
-}
-.pad [data-key='bark']::before {
-  content: 'Woof';
-  width: auto;
-  height: auto;
-  background: none;
-  clip-path: none;
-}
 @media (max-width: 700px) {
   .top {
     left: calc(6 * var(--px));
@@ -431,11 +350,6 @@
   }
   .top [data-sound] {
     margin-left: auto;
-  }
-  .top a:nth-of-type(3) {
-    order: 3;
-    flex-basis: 100%;
-    padding-top: 0;
   }
   .s-studio h2 {
     letter-spacing: calc(-1 * var(--px));
@@ -463,24 +377,6 @@
     max-width: none;
     padding-left: calc(18 * var(--px));
     padding-right: calc(5 * var(--px));
-  }
-  /* while somebody plays, the words step aside for the buttons */
-  .box,
-  .aside {
-    transition:
-      transform 0.25s steps(5),
-      visibility 0s;
-  }
-  .playing .box,
-  .playing .aside {
-    transform: translateY(120vh);
-    visibility: hidden;
-    transition:
-      transform 0.25s steps(5),
-      visibility 0s 0.25s;
-  }
-  .playing .pad {
-    display: flex;
   }
   .stop {
     flex-direction: column;
@@ -690,15 +586,6 @@ html:not(.js) .live,
 html:not(.js) [data-sound] {
   display: none;
 }
-@media (hover: none) {
-  .keys {
-    display: none;
-  }
-  .thumbs {
-    display: inline;
-  }
-}
-
 /* the two links at the top (exits.html): where they stand, and their ink */
 :root {
   --exits-ink: #fff;
@@ -712,7 +599,7 @@ html:not(.js) [data-sound] {
 /* in a big window the game's pixels grow, and the menu with them: so do these two, from the left edge */
 @media (min-width: 80rem) {
   :root {
-    --exits-size: max(0.9rem, calc(5 * var(--px)));
+    --exits-size: 1rem;
     --exits-chip: linear-gradient(#2a3a78, #2a3a78) center / 100% 1.72em no-repeat;
     --exits-side: calc(100vw - 10px - 66 * var(--px));
   }
@@ -750,3 +637,51 @@ html:not(.js) [data-sound] {
   }
 }
 /* end */
+:root {
+  --exits-size: 1rem;
+}
+.front :is(.go a, .top a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.front .list a {
+  display: block;
+  align-content: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.front .list b {
+  text-decoration: underline;
+  text-underline-offset: 0.19em;
+  text-decoration-thickness: 1px;
+  font-weight: 400;
+}
+.front .list a span {
+  display: block;
+  font-weight: 400;
+  font-size: max(14px, 0.88em);
+  line-height: 1.3;
+  margin-top: 0.3em;
+}
+.front .s-writing .list a span {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  :root {
+    --exits-top: calc(100svh - 53px);
+    --exits-side: 12px;
+  }
+  .front .top {
+    font-size: 1rem;
+    gap: 0.82rem;
+    top: 8px;
+  }
+  .front .top [data-sound] {
+    padding: 3px 8px;
+  }
+  .front .s-name {
+    padding-bottom: 66px;
+  }
+}
