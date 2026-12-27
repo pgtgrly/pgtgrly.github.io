@@ -14,6 +14,8 @@ export const prints = $$('.print');
 export const stops = $$('.stop');
 
 export const note = {
+  path: [], // the beginning of each side and any extra room its words need
+  lift: 0, // leave space under the engraving for the buttons
   W: 0, // the window
   H: 0,
   D: 0, // how far away the eye is
@@ -38,13 +40,12 @@ export const note = {
   textOf: '', // whose words those are
   again: () => {}, // one more picture, for a page that holds still
 };
-export const hand = { x: null, y: null, down: 0, on: false, moved: 0 };
 export const tilt = [0, 0];
 export const lamp = [-0.3, 0.5];
 export const lens = { x: 0, y: 0, R: 100, seen: 0, zoom: 6, big: 0 };
 export const mode = { back: 0, uv: 0 };
 export const pose = { m: M4.one(), lift: 0, bend: [0, 0] };
-export const HAND = { x: 0, y: 0 }; // where the pointer is on the sheet
+export const HAND = { x: 0, y: 0 }; // where the lamp shines through the sheet
 
 export function toNote(x, y) {
   const m = pose.m,

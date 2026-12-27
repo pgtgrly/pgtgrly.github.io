@@ -26,8 +26,10 @@ def make(G, family, style, out, base=60, slant=0, space=246, wear=None, kernable
         up = affinity.skew(g, -slant, 0, origin=(0, 215)) if slant else g # measured standing
         up = up if not slant else up
         l, r = bearings(c, up, base + 10 if c.isupper() else base if c.isalnum() else base * .85); x0, _, x1, _ = up.bounds; tail = 0
+        if c == '1': l, r = 44, 58
+        if c == ':': l, r = 73, 68
+        if c in "'’‘": l, r = 47, 47
         if c == 'Q': x1 = 640
-        if c == 'R': x1 = 560
         if c in 'J': x0 = 20
         if c == 'j': x0 = 60
         dx = l - x0; w = x1 - x0 + l + r; m = affinity.translate(g, dx, 0); glyphs[c] = {'width': round(w), 'd': outline(wear(m) if wear else m)}; W[c] = w; sh[c] = sides(affinity.translate(up, dx, 0))
@@ -47,5 +49,6 @@ def make(G, family, style, out, base=60, slant=0, space=246, wear=None, kernable
             if d is None: continue
             o = goal - d if not (a.isupper() and b.isupper()) else (ref['HH']) - d; o = max(-105, min(22, o * .8))
             if a in 'QR' : o = max(o, -6)
+            if a in '’‘' or b in '’‘': o = max(o, -18)
             if abs(o) > 11: kern[a + b] = round(o)
     json.dump({'family': family, 'style': style, 'unitsPerEm': 1000, 'weight': 700 if style == 'Bold' else 400, 'ascent': 790, 'descent': -250, 'glyphs': {**glyphs, ' ': {'width': space, 'd': ''}}, 'kern': kern}, open(out, 'w', encoding='utf-8')); print(style, len(glyphs), 'letters', len(kern), 'pairs')
