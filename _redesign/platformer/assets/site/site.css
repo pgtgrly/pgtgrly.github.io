@@ -489,7 +489,7 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
     column-gap: 0.65rem;
     margin-top: 1.8rem;
   }
-  .js .b-pop .pair[data-featured] {
+  .js .b-pop .pair {
     margin-top: 1.7rem;
   }
   .js .b-studio .pair {
@@ -504,4 +504,10 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
   .js .box .apps-nav button {
     min-height: 5.45rem;
   }
+}
+.js[data-other-app] .b-pop [data-featured] {
+  display: none;
+}
+.b-pop [hidden] {
+  display: none;
 }

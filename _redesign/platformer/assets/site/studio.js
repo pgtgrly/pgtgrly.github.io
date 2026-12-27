@@ -122,7 +122,9 @@ export function studio({ L, D, scene, tall, soft, art, ledge, zone, boxed, P, to
     crownAt: b.crown,
     cap: b.cap,
   });
-  apps.on(({ app }) => ph.show(app, z.still));
+  apps.on(({ app }) => ph.show(app));
+  z.turn = () => notes?.tear();
+  z.picture = ph.picture;
 
   // how high a figure lies at x, y
   const { H, s, ground } = at.phone;
@@ -135,6 +137,7 @@ export function studio({ L, D, scene, tall, soft, art, ledge, zone, boxed, P, to
   z.onwords = (box, G) => box.sel === '.b-pop' && notes?.written(box, G);
   z.clockOf = (d) => (d === b.d ? b.d.t0 : undefined);
   z.act = (what, G) => {
+    if (what === 'sketch') return ph.action();
     if (what !== 'bomb') return way.act(what, G);
     if (!G.still) return fire.light();
     G.setStyle((G.style() + 1) % 6);

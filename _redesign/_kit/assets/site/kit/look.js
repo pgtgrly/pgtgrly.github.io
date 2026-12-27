@@ -366,14 +366,34 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
     this.U.uAspect.value = W / H;
   }
   // have the card prepare new materials before they're first seen
-  warm(scene, cam) {
+  warm(scene, cam, extra = []) {
     const r = this.r;
     const target = r.getRenderTarget();
+    const before = this.quad.material;
     r.setRenderTarget(this.main);
     try {
-      // compileAsync polls the parallel extension when available. Rendering remains the fallback.
-      return warm(r, scene, cam).catch(() => {});
+      const tasks = [warm(r, scene, cam)];
+      // The first full-screen pass can otherwise block on a shader query
+      // behind all of the geometry and shadows we have just drawn. Compile
+      // these programs in the same batch, without submitting any draws.
+      if (!this.effectsReady) {
+        this.quad.material = [
+          this.mAir,
+          this.mDown,
+          this.mBlur,
+          this.mBright,
+          this.mGauss,
+          this.mFinal,
+          ...extra,
+        ];
+        if (this.lens.ao[1] > 0) this.quad.material.push(this.mAO, this.mSoft);
+        if (this.lens.rays > 0) this.quad.material.push(this.mRays);
+        tasks.push(warm(r, this.qs, this.qc));
+        this.effectsReady = true;
+      }
+      return Promise.all(tasks).catch(() => {});
     } finally {
+      this.quad.material = before;
       r.setRenderTarget(target);
     }
   }

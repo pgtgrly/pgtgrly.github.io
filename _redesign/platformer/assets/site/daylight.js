@@ -86,6 +86,7 @@ vec2 u=mat2(.94,.34,-.34,.94)*p;u.x+=u.y*.12;vec2 c=vec2(mod(u.x+11.5,34.)-17.,m
 vec2 s=vec2(sin(uT*.7+p.y*.06),cos(uT*.53+p.x*.05))*.35+vec2(sin(uT*1.9),0.)*.06;float l=textureLod(tLeaf,(p+s+vec2(7.,3.))/26.,1.7).r,l2=textureLod(tLeaf,mat2(.8,.6,-.6,.8)*(p-s*1.6)/34.+.37,3.0).r;k*=mix(.30,1.,l)*mix(.60,1.,l2);gl_FragColor=vec4(vec3(1.,.985,.95)*(.12+.88*k),1.);}`,
     cu,
   );
+  D.cookie = cm;
   D.light = (x, y, t, spread) => {
     x = Math.round(x / 0.1) * 0.1;
     y = Math.round(y / 0.1) * 0.1;
