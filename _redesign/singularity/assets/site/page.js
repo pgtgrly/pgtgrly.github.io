@@ -3,7 +3,9 @@
 // and which one of the scene's own notes is shown at the foot.
 import { clamp, smooth } from './kit/shape.js';
 
-const HOLD = [0, 0, 0.3, 0.34]; // how much of a stop's height it stays where it is before it moves on
+// Keep the reading stages steady, especially the links on the moving ice.
+// The last two views are short and start turning almost at once.
+const HOLD = [0.32, 0.46, 0.45, 0.78, 0.24, 0.18];
 const root = document.documentElement;
 const all = (what) => [...document.querySelectorAll(what)];
 const one = (what) => document.querySelector(what);
@@ -48,7 +50,7 @@ export class Page {
   }
   /* what the note and the sound button take at the foot, as in site.css */
   get #foot() {
-    return innerWidth < 737 ? 90 : 54;
+    return innerWidth < 737 ? 96 : 76;
   }
   get studioTop() {
     return this.#above(this.#studio, 380, this.#foot);
@@ -63,9 +65,10 @@ export class Page {
     const y = scrollY;
     let i = 0;
     while (i < acts.length - 1 && y >= tops[i + 1]) i++;
-    const next = i < acts.length - 1 ? tops[i + 1] : tops[i] + 1;
+    if (i === acts.length - 1) return i;
+    const next = tops[i + 1];
     const k = clamp((y - tops[i]) / (next - tops[i]));
-    return i + (this.still ? (k > 0.6 ? 1 : 0) : smooth(HOLD[i] || 0.3, 1, k));
+    return i + (this.still ? (k > 0.6 ? 1 : 0) : smooth(HOLD[i], 1, k));
   }
   goTo(v) {
     const i = Math.min(this.acts.length - 1, Math.floor(v));
