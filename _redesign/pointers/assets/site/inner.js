@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { prepared } from './linking.js';
 // The blog, the posts and the lost page: a narrow window on the same flats. Text cursors wade over the blog, arrows stand as a post's year, and on the lost page they wait by the sign.
 const body = document.body,
   root = document.documentElement,
@@ -27,7 +28,7 @@ if (able())
     import('./wild/day.js'),
     import('./kit/strokes.js'),
   ])
-    .then(([G, { Shore }, { Beasts, KIND }, { Flock, seats }, { DAY, grade }, { write }]) => {
+    .then(async ([G, { Shore }, { Beasts, KIND }, { Flock, seats }, { DAY, grade }, { write }]) => {
       const { clamp, mix, smooth, rng, Sheet, cover } = G;
       G.open(canvas);
       const { gl, soft } = G;
@@ -43,6 +44,8 @@ if (able())
         MANY = kind === 'index' ? 0 : 760,
         flock = new Flock(MANY + (kind === 'index' ? 0 : 120), R),
         rings = new Float32Array(40);
+      await prepared(gl);
+      shore.prepare();
       let W,
         H,
         cam = {},
@@ -262,29 +265,11 @@ if (able())
       if (still) flock.t = 3;
       else {
         const strip = canvas.parentElement;
-        let sum = 0,
-          px = 0,
-          py = 0;
-        strip.addEventListener('pointerdown', (e) => {
+        strip.addEventListener('click', (e) => {
           const b = canvas.getBoundingClientRect(),
             g = scare(e.clientX - b.left, e.clientY - b.top, 2400);
           if (e.clientY - b.top > cam.y + 6) ring(g[0], g[1], 1);
         });
-        strip.addEventListener(
-          'pointermove',
-          (e) => {
-            if (e.pointerType !== 'mouse') return;
-            const b = canvas.getBoundingClientRect();
-            sum = sum * 0.8 + Math.hypot(e.clientX - px, e.clientY - py);
-            px = e.clientX;
-            py = e.clientY;
-            if (sum > 160) {
-              scare(px - b.left, py - b.top, 90);
-              sum = 0;
-            }
-          },
-          { passive: true },
-        );
         new IntersectionObserver((e) => {
           const was = seen;
           seen = e.at(-1).isIntersecting;
