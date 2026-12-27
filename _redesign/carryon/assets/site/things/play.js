@@ -413,7 +413,7 @@ export function coin(f, r = 0.26, mat = 'copper') {
   );
 }
 
-export function clip(f, l = 0.6) {
+export function clip(f, l = 0.6, wire = 0.016) {
   const w = l * 0.13,
     p = [
       [-w * 0.6, l * 0.1],
@@ -428,7 +428,7 @@ export function clip(f, l = 0.6) {
       [w * 1.1, -l * 0.42],
       [w * 1.1, l * 0.2],
     ];
-  f.wire('steel', curve(p, 5), 0.016, 5);
+  f.wire('steel', curve(p, 5), wire, 5);
 }
 
 // a music box: a drum with pins, a comb of steel teeth, a wind-up spring, a handle

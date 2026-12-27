@@ -29,7 +29,13 @@ export const belt = {
   measure(canvas, free) {
     this.w = innerWidth;
     this.wide = innerWidth > innerHeight * 0.95;
-    this.across = free && this.wide;
+    // Long copy, zoom and a phone on its side need ordinary vertical scrolling.
+    this.across =
+      free &&
+      this.wide &&
+      this.w >= 780 &&
+      innerHeight >= 640 &&
+      said.every((el) => el.offsetHeight + 122 <= innerHeight);
     document.documentElement.classList.toggle('riding', this.across);
     this.h = holds[0].offsetHeight || innerHeight;
     this.tall = canvas.clientHeight || innerHeight;
@@ -51,12 +57,12 @@ export const belt = {
           bottom: r.bottom - o.top,
         },
         aside = stops[i].querySelector('.hold > .aside')?.getBoundingClientRect(),
-        foot = aside && aside.height && this.wide ? this.h - (aside.top - o.top) + 10 : 26,
+        foot = aside && aside.height && this.wide ? max(14, this.h - (aside.top - o.top) + 10) : 26,
         nav = this.wide ? 62 : 88;
       let [x0, y0, x1, y1] = [box.right + 34, nav, this.w - 24, this.h - foot];
       if (!i)
         [x0, y0, x1, y1] = [12, nav, this.w - 12, min(box.top, aside?.height ? aside.top - o.top : 1e4) - 14];
-      else if (!this.wide) [x0, y0, x1, y1] = [8, 60, this.w - 8, box.top - 14];
+      else if (!this.wide) [x0, y0, x1, y1] = [8, 16, this.w - 8, box.top - 14];
       else if (stops[i].dataset.stop === 'talks')
         [x0, y0, x1, y1] = [0, box.bottom + 26, this.w, this.h - max(18, foot)];
       else if (stops[i].dataset.stop === 'studio') x1 -= 30; // the parcel is deep, and shows its side

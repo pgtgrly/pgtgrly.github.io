@@ -52,10 +52,16 @@ export function gpu(canvas, keep) {
         throw new Error(
           p.name + ' ' + p.sh.map((s) => gl.getShaderInfoLog(s)).join(' ') + gl.getProgramInfoLog(p),
         );
+      for (const shader of p.sh) {
+        gl.detachShader(p, shader);
+        gl.deleteShader(shader);
+      }
+      p.sh = null;
+      const uniforms = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
       p.u = {};
       p.t = {};
       let n = 0;
-      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+      for (let i = 0; i < uniforms; i++) {
         const a = gl.getActiveUniform(p, i),
           k = a.name.replace('[0]', '');
         p.u[k] = gl.getUniformLocation(p, a.name);
@@ -84,14 +90,6 @@ export function gpu(canvas, keep) {
     );
     gl.drawBuffers(ts.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
     return Object.assign(f, { w: ts[0].w, h: ts[0].h, t: ts });
-  };
-  const depth = (f) => {
-    const r = gl.createRenderbuffer();
-    gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, f.w, f.h);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r);
-    return f;
   };
   let cur = null;
   const use = (p, into, set = {}) => {
@@ -133,12 +131,11 @@ export function gpu(canvas, keep) {
     ready,
     tex,
     target,
-    depth,
     use,
     put,
     tri,
     kill,
     weak,
-    max: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+    max: Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)),
   };
 }

@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is in every bag on the belt. Each function gives a list of { what, how it lies, how it is made }, round the middle of the bag, and says how much room it needs.
-import words, { before, guest, tiles } from './words.js';
+import words, { spelling, tilesFor } from './words.js';
 import { mix } from './forge.js';
 import { PAINT, name } from './pack.js';
 import { cabin, strip, suitcase, tray } from './things/cases.js';
@@ -9,7 +9,19 @@ import { pencil } from './things/desk.js';
 import { arm, dog, dogeyes, doghead, eyes, MEALS, NECK, robot, RUMP, SHOULDER, tail } from './things/duo.js';
 import { clip, coin, duck, keys, musicbox } from './things/play.js';
 import { book, notebook, pen, sharpener, tote } from './things/read.js';
-import { bomb, carton, penguin, spark, streamer, tile, WICK, windkey, windup } from './things/studio.js';
+import { trinkets } from './things/trinkets.js';
+import {
+  bomb,
+  carton,
+  clockwork,
+  penguin,
+  spark,
+  streamer,
+  tile,
+  WICK,
+  windkey,
+  windup,
+} from './things/studio.js';
 import {
   clicker,
   disc,
@@ -162,13 +174,25 @@ export const crew = [
     who: 'bomb',
   },
 ];
-export const box = (app, isFirst) => {
-  const out = [it('carton', { y: 2.6 }, (f) => carton(f, 12.4, 6.6, 3.2))];
-  if (isFirst && tiles.length) {
+// Identical workings share a single set of buffers, including the wheels, coil and teeth.
+const share = (piece) => () => ({ ...piece, of: piece });
+const trayBox = share(it('carton', { y: 2.6 }, (f) => carton(f, 12.4, 6.6, 3.2))),
+  gears = share(it('clockwork', { y: 2.9 }, (f) => clockwork(f, 4.6), { drives: true })),
+  key = share(
+    it('windkey', { x: 3.7, y: 3.3, z: -0.4, rz: -PI / 2 }, (f) => windkey(f, 1.15), { drives: true }),
+  ),
+  lead = share(it('pencil', { x: -4.9, y: 2.6, z: 0.4, rz: 0.1 }, (f) => pencil(f, 3.6, 0.13)));
+export const box = (app) => {
+  const out = [trayBox()],
+    tiles = tilesFor(app);
+  if (tiles.length) {
+    const n0 = spelling(app).before.length;
     tiles.forEach((t) =>
-      out.push(it('tile', { y: 0.72, z: 0.2 }, (f) => tile(f, t.letter, TILE), { tile: t })),
+      out.push(
+        it('tile', { y: 0.72, z: 0.2 }, (f) => tile(f, t.letter, TILE), { tile: t, n0, n1: tiles.length }),
+      ),
     );
-    if (guest === 'fizz') out.push(it('penguin', { x: 0, y: 3.62, z: 0.2 }, (f) => penguin(f, 1.5)));
+    if (app.guest === 'fizz') out.push(it('penguin', { x: 0, y: 3.62, z: 0.2 }, (f) => penguin(f, 1.5)));
     for (const [x, y, a] of [
       [-3.9, 3.5, 0.7],
       [3.9, 3.6, -0.6],
@@ -178,13 +202,14 @@ export const box = (app, isFirst) => {
       out.push(it('streamer', { x, y, z: -0.4, rz: a }, (f) => streamer(f, 2.4, 0.42)));
   } else
     out.push(
-      it('windup', { y: 2.9 }, (f) => windup(f, app, 4.6)),
-      it('windkey', { x: 3.7, y: 3.3, z: -0.4, rz: -PI / 2 }, (f) => windkey(f, 1.15)),
-      it('pencil', { x: -4.9, y: 2.6, z: 0.4, rz: 0.1 }, (f) => pencil(f, 3.6, 0.13)),
+      it('windup', { y: 2.9 }, (f) => windup(f, app, 4.6), { drives: true }),
+      gears(),
+      key(),
+      lead(),
+      ...trinkets(app.motion),
     );
   return out;
 };
-export const start = before.length;
 
 // ---- the bag of reading
 export const reading = (titles) => {

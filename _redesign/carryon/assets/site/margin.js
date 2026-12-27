@@ -49,7 +49,12 @@ async function start() {
     last = 0,
     seen = true;
   const size = () => {
-    const d = min(devicePixelRatio || 1, 2);
+    const d = min(
+      devicePixelRatio || 1,
+      2,
+      m.max / max(1, canvas.clientWidth),
+      Math.sqrt(720000 / max(1, canvas.clientWidth * canvas.clientHeight)),
+    );
     canvas.width = round(canvas.clientWidth * d);
     canvas.height = round(canvas.clientHeight * d);
   };
@@ -103,9 +108,14 @@ async function start() {
     draw();
   });
   if (calm || m.weak) return;
-  new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(canvas);
+  let pending = 0;
+  function watch() {
+    cancelAnimationFrame(pending);
+    last = 0;
+    if (seen && !document.hidden) pending = requestAnimationFrame(frame);
+  }
   const frame = (now) => {
-    requestAnimationFrame(frame);
+    pending = requestAnimationFrame(frame);
     const dt = min(0.05, (now - (last || now)) / 1000);
     last = now;
     if (!seen || document.hidden) return;
@@ -113,7 +123,13 @@ async function start() {
     gone += dt * 0.5 * (1 - exp(-time));
     draw();
   };
-  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', watch);
+  if (window.IntersectionObserver)
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      watch();
+    }).observe(canvas);
+  watch();
 }
 if (canvas.getContext && window.WebGL2RenderingContext) start().catch(() => canvas.remove());
 else canvas.remove();
