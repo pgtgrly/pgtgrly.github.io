@@ -104,14 +104,14 @@ export class Boxfish {
     const n = mix(EARLY, N, k);
     return Math.min(1, (this.room || 99) / (n * ROOM));
   }
-  update(dt, look, hot, { more = 1, off = 0 } = {}) {
+  update(dt, look, hot, { more = 1, off = 0, snap = false } = {}) {
     this.t += dt;
     const t = this.t,
       U = this.U;
     this.H.U.uT.value = t;
     this.H.U.uBreath.value = Math.sin(t * 2);
     this.join += (more - this.join) * Math.min(1, dt * 1.8);
-    this.off = clamp(this.off + Math.sign(off - this.off) * Math.min(Math.abs(off - this.off), dt * 1.1));
+    this.off = clamp(this.off + Math.sign(off - this.off) * Math.min(Math.abs(off - this.off), dt * 2.4));
     this.spin = Math.max(0, (this.spin || 0) - dt * 0.7);
     const e = smooth(0, 1, this.join),
       size = (this.size = U.uSize.value = this.fit(e)),
@@ -140,6 +140,8 @@ export class Boxfish {
       if (this.spin && early) q.ry = (1 - this.spin) * 6.283;
       // off they go: turn round first
       if (off && gone > 0) q.ry = mix(0, 3.1416, smooth(0, 0.3, gone));
+      // On returning to the featured app a still frame must show the lettered flank.
+      if (snap && !off) q.ry = 0;
       this.see(q, Math.cos(q.ry) < 0);
       q.x = x;
       q.y = y;

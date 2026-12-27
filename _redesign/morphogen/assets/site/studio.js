@@ -2,10 +2,8 @@
 // The studio's wall: a pufferfish for a bomb, Botch who lights it, Fetch who keeps watch, and the pool below.
 // In the pool swim the letters of the featured app. For any other app a flounder comes in and grows that app's picture on its back.
 import { apps } from './apps.js';
-import { loops } from './marks.js';
 import { before, after } from './words.js';
 import { V3 } from './coat.js';
-import { FLAT } from './forms/index.js';
 import { $, S, still, held, pin } from './set.js';
 import { acts, who, move, regrow, wash } from './cast.js';
 import { stars } from './burst.js';
@@ -28,6 +26,12 @@ let whole = false, // the featured app's longer word is out
 /* ---------- strange consequences ---------- */
 export function light() {
   if (!puffer?.a) return;
+  if (flat) {
+    puffer.a.kick = 1;
+    wash(puffer);
+    sound.play('bubble');
+    return;
+  }
   touched = true;
   if (still) return bang();
   if (burning >= 0 || botch?.a?.goal) return;
@@ -35,7 +39,7 @@ export function light() {
   else caught();
 }
 function caught() {
-  if (!puffer.a.tap()) return;
+  if (flat || !puffer.a.tap()) return;
   burning = 0;
   say('Lit.');
   sound.play('fuse');
@@ -70,22 +74,34 @@ export function bang() {
 }
 
 /* ---------- which app is in the pool ---------- */
-const picture = (app) => ({ loops: loops(app, 2.5), ...FLAT.mark });
 let shown = apps.app,
-  flat = !boxfish; // the flounder is in the pool, not the letters
-if (flounder) flounder.make = { picture: shown && picture(shown) };
-if (!flat && flounder) flounder.asleep = true; // nobody has asked for another app yet
+  flat = !boxfish || apps.at > 0;
+// The next coat swims over the reaction, with its colour and scales intact.
+// Keep the same fish and skin even when flicking through the catalogue.
+if (flounder)
+  flounder.arrived = (c) => {
+    if (flat) c.a.paint(shown, still);
+  };
 apps.on(({ app }) => {
   shown = app;
   flat = !boxfish || apps.at > 0;
   sound.play('dab');
-  if (flat && flounder) {
-    flounder.asleep = false;
-    flounder.make = { picture: picture(app) };
-    flounder.w?.postMessage({ t: 'picture', picture: picture(app) });
+  say('');
+  if (flat) {
+    if (puffer?.a) puffer.a.burn = 0;
+    if (botch?.a) {
+      botch.a.goal = null;
+      botch.a.glad = 1.3;
+    }
+    burning = -1;
   }
-  settle(boxfish);
-  settle(flounder);
+  S.dirty = true;
+});
+apps.onFrame(({ app }) => {
+  if (flat) {
+    flounder?.a?.paint(app, still);
+  }
+  S.dirty = true;
 });
 // where nothing moves, whatever has changed is there at once
 function settle(c) {
@@ -95,16 +111,28 @@ function settle(c) {
 
 /* ---------- one frame of each ---------- */
 if (boxfish)
-  boxfish.step = (c, dt) => c.a.update(dt, c.look, c.hot, { more: whole ? 1 : 0, off: flat ? 1 : 0 });
+  boxfish.step = (c, dt) => {
+    if (still) c.a.off = flat ? 1 : 0;
+    if (flat && c.a.off === 1 && c.a.away) return;
+    c.a.update(dt, c.look, c.hot, { more: whole ? 1 : 0, off: flat ? 1 : 0, snap: still });
+  };
 if (flounder)
   flounder.step = (c, dt) => {
     c.a.want = flat && c.ready > 1 ? 1 : 0;
+    if (still) c.a.in = c.a.want;
+    if (!flat && c.a.in === 0 && c.a.away) return;
     c.a.update(dt, c.look, c.hot);
   };
 if (puffer) {
   puffer.arrived = () => (stars.mesh.material.envMap = puffer.env);
   puffer.step = (c, dt) => {
-    if (c.close && !touched && pin == null && !apps.at && (watched += dt) > WAIT) light();
+    // Let air out of the puffer as the flounder rises into the light.
+    const size = c.a.inner.scale.x;
+    const target = flat ? (S.small ? 0.94 : 0.78) : 1;
+    c.a.inner.scale.setScalar(still ? target : size + (target - size) * Math.min(1, dt * 9));
+    c.a.cap.visible = !flat;
+    c.a.U.uReef.value = flat ? 1 : 0;
+    if (!flat && c.close && !touched && pin == null && !apps.at && (watched += dt) > WAIT) light();
     if (burning >= 0) burning += dt;
     if (burning > 1.3) for (const o of [botch, fetch]) if (o?.a) o.a.fear = 0.35;
     if (c.a.update(dt, c.look, c.hot)) bang();
@@ -129,7 +157,7 @@ export const taps = {
       v = KINDS[(at + 1) % KINDS.length];
     c.a.glad = 1.4;
     sound.play('hello');
-    for (const o of [puffer, boxfish, botch, fetch]) if (o) regrow(o, v);
+    for (const o of [puffer, flat ? flounder : boxfish, botch, fetch]) if (o) regrow(o, v);
   },
   // he shakes himself, and his patches come off
   fetch: (c) => {

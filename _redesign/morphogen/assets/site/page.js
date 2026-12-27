@@ -94,6 +94,7 @@ function loop(ms) {
 /* ---------- begin ---------- */
 cv.addEventListener('webglcontextlost', () => {
   alive = false;
+  for (const c of acts) c.w?.terminate();
   root.classList.remove('js', 'lit', 'grown');
 });
 size();
@@ -132,7 +133,7 @@ if (pin == null) {
       for (const c of acts) act(c, 0.05);
       draw();
       shown();
-      for (const c of acts) if (!c.asleep) hire(c);
+      // Other walls start as they come into range, even with motion reduced.
     });
 } else {
   /* one place on the page, for photographs */

@@ -47,7 +47,7 @@ export const PLACES = {
     dark: 0.2,
     behind: [2.6, 0.8],
     place(b) {
-      const s = S.small ? b.w * 0.118 : 1.03;
+      const s = S.small ? b.w * 0.118 : Math.min(1.03, b.w * 0.112);
       return { s, x: b.w * (S.small ? 0.278 : 0.205), y: S.small ? b.h - px(334) : b.h - 2.47 };
     },
   },
@@ -73,16 +73,16 @@ export const PLACES = {
   flounder: {
     of: Flounder,
     v: 0.1,
-    here: list.length > (letters ? 1 : 0),
+    here: list.length > (letters.length ? 1 : 0),
     dark: 0.16,
     low: 3.4,
     behind: [1.5, 0.8],
     place(b) {
-      const s = S.small ? b.w / 12 : Math.min(b.w * 0.053, 0.94);
+      const s = S.small ? Math.min(px(52), b.w / 7.6) : Math.min(b.w * 0.066, 0.735);
       return {
         s,
         x: S.small ? 0 : b.w * 0.145,
-        y: S.small ? b.h - px(58) : Math.max(b.h - 1.3, b.words + s * 1.15),
+        y: S.small ? b.h - px(72) : Math.max(b.h - 1.12, b.words + s * 1.29),
       };
     },
   },
@@ -95,8 +95,8 @@ export const PLACES = {
     place: (b) =>
       onRim(
         b,
-        b.w * (S.small ? 0.385 : 0.41),
-        S.small ? b.w * 0.09 : Math.min(b.w * 0.066, 0.86),
+        b.w * (S.small ? 0.365 : 0.393),
+        S.small ? b.w * 0.084 : Math.min(b.w * 0.064, 0.84),
         BOTCH.foot,
       ),
   },

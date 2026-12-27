@@ -28,8 +28,20 @@ const mode = { C: 0.1, grain: 0, size: 1 },
   again = () => ping.port2.postMessage(0);
 ping.port1.onmessage = work;
 
+// At most one coat in flight. When drawing is slower than the worker
+// the next message contains the newest state, including the final coat.
+let free = null,
+  busy = false,
+  waiting = false;
 function show() {
-  const { a, h } = R.seen();
+  if (busy) {
+    waiting = true;
+    return;
+  }
+  const { a, h } = R.seen(free);
+  free = null;
+  busy = true;
+  waiting = false;
   postMessage({ t: 'skin', a, h }, h ? [a.buffer, h.buffer] : [a.buffer]);
 }
 function work() {
@@ -82,6 +94,12 @@ onmessage = ({ data: m }) => {
     if (still) run(need);
   }
   if (!R) return;
+  if (m.t === 'reuse') {
+    busy = false;
+    free = m;
+    if (waiting) show();
+    return;
+  }
   if (m.t === 'grow') run(need);
   if (m.t === 'wash') {
     R.seed();

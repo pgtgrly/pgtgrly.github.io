@@ -13,14 +13,16 @@ export class Puffer {
   // black, round, short fuse
   static form = 'puffer';
   constructor(d) {
-    const U = (this.U = { uPuff: num(0), uHot: num(0.25), uKiss: num(0), uSwim: num(0) });
+    const U = (this.U = { uReef: num(0), uPuff: num(0), uHot: num(0.25), uKiss: num(0), uSwim: num(0) });
     this.H = hide({
       key: 'puffer',
       gloss: 0.55,
       relief: 0.02,
       uniforms: U,
       pose: `float k=uPuff;vec3 g=vec3(1.+k*.46,1.+k*.5,1.+k*.36);float keep=max(w.y*.55,w.x*.8);vec3 q=p*mix(g,vec3(1.+k*.3),keep);q.z-=w.z*k*.12;q.z+=w.z*uKiss*.12;p=q+n*uBreath*.045*(1.-w.x)*(1.-w.y);float a=sin(uSwim)*.35*w.x;p.x+=a*(-.4-p.z)*.5;`,
-      coat: `vec2 g=grains(R,23.,.6,.5);float l=smoothstep(.5,.56,a)*k,e=smoothstep(.42,.52,a)*k;c=mix(c,c*2.,smoothstep(.5,.1,g.x)*.4);ro=mix(ro,.36,l);float pulse=.72+.28*sin(uT*2.4+R.y*3.+R.x*2.);c=mix(c,vec3(1.,.105,.008)*(.35+uHot*1.6)*pulse,l*clamp(uHot*1.5+.12,0.,1.));c+=vec3(1.,.3,.05)*smoothstep(.62,.72,a)*k*uHot*.9*pulse;`,
+      coat: `vec2 g=grains(R,23.,.6,.5);float l=smoothstep(.5,.56,a)*k,e=smoothstep(.42,.52,a)*k;c=mix(c,c*2.,smoothstep(.5,.1,g.x)*.4);ro=mix(ro,.36,l);float pulse=.72+.28*sin(uT*2.4+R.y*3.+R.x*2.);c=mix(c,vec3(1.,.105,.008)*(.35+uHot*1.6)*pulse,l*clamp(uHot*1.5+.12,0.,1.));c+=vec3(1.,.3,.05)*smoothstep(.62,.72,a)*k*uHot*.9*pulse;
+        vec3 reef=mix(vec3(.003,.085,.17),vec3(.055,.62,.72),e);
+        c=mix(c,reef*(.85+.3*pulse+.15*g.y),uReef);`,
     });
     this.b = body(d, this.H);
     const G = (this.group = new T.Group()),
@@ -74,7 +76,15 @@ export class Puffer {
     L.castShadow = true;
     cap.add(L);
     this.fuseMat = new T.MeshStandardMaterial({ color: '#2b2d35', roughness: 0.8 });
-    this.fuse = new T.Mesh(new T.BufferGeometry(), this.fuseMat);
+    // Reuse one braided wick. Its glowing end follows the visible rings of
+    // the tube as it burns down, without recreating mesh buffers every frame.
+    this.thread = new T.CatmullRomCurve3([
+      V3(0, 0.28, 0),
+      V3(0.05, 0.55, 0),
+      V3(0.3, 0.8, 0.05),
+      V3(0.62, 0.86, 0.12),
+    ]);
+    this.fuse = new T.Mesh(new T.TubeGeometry(this.thread, 48, 0.062, 9), this.fuseMat);
     this.fuse.castShadow = true;
     cap.add(this.fuse);
     this.star = new T.Group();
@@ -133,7 +143,6 @@ export class Puffer {
     this.t = 0;
     this.burn = 0;
     this.kick = 0;
-    this.last = -1;
   }
   tap() {
     if (this.burn) return false;
@@ -206,18 +215,11 @@ export class Puffer {
     this.cap.rotation.set(-0.05, 0, -0.3);
     const len = this.burn ? 1 - Math.min(0.9, this.burn / 2.7) : 1,
       sw = Math.sin(t * 1.4) * 0.1;
-    if (Math.abs(sw - this.last) > 0.006 || this.burn) {
-      this.last = sw;
-      const c = new T.CatmullRomCurve3([
-          V3(0, 0.28, 0),
-          V3(0.05 + sw * 0.2, 0.55, 0),
-          V3(0.3 + sw, 0.8, 0.05),
-          V3(0.62 + sw * 1.4, 0.86, 0.12),
-        ]),
-        cut = new T.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => c.getPoint((i / 8) * len)));
-      this.fuse.geometry.dispose();
-      this.fuse.geometry = new T.TubeGeometry(cut, 18, 0.062, 9);
-      this.star.position.copy(cut.getPoint(1));
+    if (this.cap.visible) {
+      const rings = Math.ceil(len * 48);
+      this.fuse.geometry.setDrawRange(0, rings * 9 * 6);
+      this.fuse.rotation.z = -sw;
+      this.star.position.copy(this.thread.getPointAt(rings / 48, A)).applyQuaternion(this.fuse.quaternion);
     }
     this.star.rotation.z = -t * (this.burn ? 9 : 0.7);
     this.star.scale.setScalar(
