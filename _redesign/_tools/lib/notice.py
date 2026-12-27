@@ -31,9 +31,6 @@ WITHOUT = {
     "a licence itself": [r"(^|/)(OFL|[^/]*LICEN[CS]E|[^/]*-OFL)[^/]*$|^licences/|(^|/)data-credits\.txt$"],
     THEIRS: [
         r"(^|/)three\.min\.js$",
-        # the theme this site started from in 2017, with Bootstrap, jQuery and Font Awesome
-        r"^(css|js)/|^_includes/css/|^_layouts/(default\.html|style\.css)$|^style\.css$|^README\.md$",
-        r"^_includes/(about|contact|footer|head|header|js|map|nav|projects|resume)\.html$",
         r"^_includes/(magnetmob-)?analytics\.html$",  # Google's tag
     ],
     "read by search engines, AI tools and stores, who are welcome": [r"(^|/)(robots|llms|llms-full|app-ads)\.txt$|^\.well-known/"],
