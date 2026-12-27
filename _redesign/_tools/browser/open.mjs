@@ -6,6 +6,10 @@ export const SIZES = {
   laptop: { width: 1440, height: 900 },
   big: { width: 1920, height: 1080 },
   phone: { width: 390, height: 844, phone: true },
+  'wide phone': { width: 430, height: 932, phone: true },
+  'landscape phone': { width: 844, height: 390, phone: true },
+  tablet: { width: 768, height: 1024, phone: true },
+  'landscape tablet': { width: 1024, height: 768, phone: true },
   'small phone': { width: 360, height: 640, phone: true },
   'low phone': { width: 375, height: 667, phone: true },
 };
@@ -47,7 +51,7 @@ export const GONE = /crashed|has been closed|Failed to find context|Target close
 export async function visit(
   b,
   url,
-  { size = 'desktop', script = true, still = false, flat = false, dense = 1 },
+  { size = 'desktop', script = true, still = false, flat = false, dense = 1, holdScripts = 0 },
   fault,
   use,
 ) {
@@ -80,7 +84,14 @@ export async function visit(
   );
   if (flat) await context.addInitScript(without3d);
   try {
-    await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+    if (holdScripts) {
+      const gate = new Promise((resolve) => setTimeout(resolve, holdScripts));
+      await page.route((u) => u.origin === home && /\.m?js$/.test(u.pathname), async (route) => {
+        await gate;
+        await route.continue();
+      });
+    }
+    await page.goto(url, { waitUntil: holdScripts ? 'commit' : 'load', timeout: 60000 });
     return await use(page);
   } catch (e) {
     if (GONE.test(e.message)) throw e; // that's the browser, not the page: whoever called may try again

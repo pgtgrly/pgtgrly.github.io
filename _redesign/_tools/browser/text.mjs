@@ -9,7 +9,7 @@ const FAINT_LARGE = 3; // the same for text over 24 px, or 18.5 px and bold
 // 'foot': the same, but only for a bar at the foot, because the page is at its top and can't go further up.
 // A bar with `data-over` is made for that: on every screen the page runs on under it. So do words that a scene lays into
 // its picture (a matrix3d): they are fixed for the browser, but travel with the picture.
-function lines(passing) {
+export function lines(passing) {
   const W = innerWidth,
     H = innerHeight,
     out = [],
@@ -136,6 +136,9 @@ function lines(passing) {
       if (under(e, (left + right) / 2, [q.top + 1, (q.top + q.bottom) / 2, q.bottom - 1])) continue;
       out.push({
         id: ids.get(e),
+        whole: q.left >= box[0] - 1 && q.right <= box[2] + 1 && q.top >= box[1] - 1 && q.bottom <= box[3] + 1,
+        copy: !e.closest('nav, .exits, .aside, button, [role="navigation"]'),
+        href: e.closest('a')?.getAttribute('href'),
         says: t.data.trim().replace(/\s+/g, ' ').slice(0, 40),
         at: [left, Math.max(q.top, box[1]), right, Math.min(q.bottom, box[3])], // what shows of it in a list that scrolls
         lean: lean.find(([x, y]) => x > q.left - 1 && x < q.right + 1 && y > q.top - 1 && y < q.bottom + 1 && x - q.left < q.height),

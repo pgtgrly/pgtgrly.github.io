@@ -12,7 +12,8 @@
 
 It looks at the real site, built in a temporary folder, with today's words and with other words and long lists. It checks:
 links, files, words typed into the code, Pranav's words and the scene's, the picture for shared links, the icons, search data, telemetry,
-the line that says whose it all is, email addresses, dashes and forgotten test output; then, in a browser, text that is cut off, covered, small or faint at six sizes, the page
+the line that says whose it all is, email addresses, dashes and forgotten test output; then, in a browser, text that is cut off, covered, small or faint at ten sizes,
+at twelve scroll positions on a phone, the first paint with scripts delayed, tap boxes and swipes from nine places per stop, the page
 without a script, without 3D and with less movement, the keyboard, every button, the apps, errors and requests to other
 sites. Slow worlds are not faults: that is what `worlds time` is for.
 """
@@ -22,7 +23,7 @@ import re
 import sys
 import time
 
-from . import browser, build, leftovers, read, repo, serve, shared, table
+from . import browser, build, leftovers, read, repo, serve, shared, table, variants
 
 QUICK, READ, CHANGED, AT_ONCE = "--quick", "--read", "--changed", "--at-once"
 SITE = "site"  # what the pages that belong to no world are called here
@@ -85,6 +86,17 @@ def by_reading(names, with_site, now, many):
     return ({SITE: shared.faults(now)} if with_site else {}) | out
 
 
+def copy_for_phone():
+    """Use the same lines the visitor gets, even after a change of job or a new post."""
+    folder = repo.content()
+    site = dict(leftovers.values(f"{folder}/site.yml"))
+    files = list(variants.word_files(folder))
+    files += [f"{repo.posts()}/{f}" for f in repo.files(repo.posts())]
+    keys = {"name", "bio", "job", "work", "talking", "title", "short", "line", "event", "about", "intro", "when"}
+    copy = {v for path in files for k, v in leftovers.values(path) if k in keys}
+    return {"bio": site["bio"], "lines": sorted(copy)}
+
+
 def by_looking(names, faults, quick, at_once, now, many):
     """Opens the worlds in a browser. Each one is printed as soon as it is done."""
     sites = {"now": now}
@@ -92,14 +104,19 @@ def by_looking(names, faults, quick, at_once, now, many):
         sites |= {"many": many, "few": build.site(names, "few"), "none": build.site(names, "none")}
     servers = {kind: serve.start(site) for kind, site in sites.items()}
     left = set(faults)
+    warnings = {name: [] for name in names}
 
     def hear(line):
         name = line["world"]
         if line.get("done"):
             left.discard(name)
             tell(name, faults[name], line["seconds"])
+            for kind, where, what in warnings.get(name, ()):
+                print(f"    warning, {kind}: {what}  [{where}]")
             if name != SITE:
                 keep(name, faults[name], quick)
+        elif line.get("warning"):
+            warnings[name].append((line["kind"], line["where"], line["what"]))
         elif "broke" in line:
             print(f"? {name}: the browser stopped twice, so it was not looked at to the end ({line['broke']})")
             if faults[name]:
@@ -110,6 +127,7 @@ def by_looking(names, faults, quick, at_once, now, many):
             faults[name].append((line["kind"], line["where"], line["what"]))
 
     job = {"names": names, "shared": SITE in faults, "quick": quick, "atOnce": at_once, "post": a_post(now), "sites": {k: s.url for k, s in servers.items()}}
+    job["copy"] = copy_for_phone()
     if os.environ.get("ROUNDS"):  # for working on the checks themselves: only some of them, with their times
         job |= {"rounds": os.environ["ROUNDS"].split(","), "slow": True}
     went_well = browser.run("look.mjs", job, hear)

@@ -86,7 +86,7 @@ In a world, work in this order: scroll and tap only (R2), words that hold still 
 
 ### Done once, in the shared folders
 
-- [ ] **S1. Teach `worlds check` to see these faults.** Medium. Do this first: most items below are "fixed when" one of these tests passes.
+- [x] **S1. Teach `worlds check` to see these faults.** Medium. Do this first: most items below are "fixed when" one of these tests passes. Checked against the original Casino, Graffiti wall and Quilling in Chromium. These four checks warn while the world fixes are underway.
   - Wrong today: `check` looks at each stop, exactly at the stop. So it says a world is clean while the words are gone or cut off everywhere else.
   - Where: `_tools/browser/look.mjs` and `hands.mjs`, `_tools/lib/check.py`.
   - Fix: add four tests at 390 by 844 with touch on. (a) **Words:** at 12 evenly spaced places from top to end, is at least one line from `content/` whole on the screen, at full strength and 13.5 px or more? Two places in a row without one is a fault. (b) **Taps:** links and buttons are 44 px high or more, and no two of their boxes overlap. (c) **Swipe:** a swipe that starts at any of nine points on the screen, at every stop, moves the page. (d) **Start:** the name, the first line and the menu are on the screen one second after the first paint, with the scripts held back for four seconds.

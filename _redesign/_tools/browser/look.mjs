@@ -7,7 +7,8 @@
 import process from 'node:process';
 import { browser, calm, GONE, held, ready, screens, SIZES, stops, UP, visit } from './open.mjs';
 import { read } from './text.mjs';
-import { apps, buttons, keyboard, names } from './hands.mjs';
+import { apps, buttons, keyboard, names, swipes, taps } from './hands.mjs';
+import { opening, between } from './phone.mjs';
 
 const job = JSON.parse(process.argv[2]);
 const { now, many, few, none } = job.sites;
@@ -32,6 +33,39 @@ async function sure(page, u, look) {
 
 // A round is one visit. Each gets: name, fault(kind, what, where), the browser, and an empty page for pictures.
 const rounds = {
+  // Look between the stops on the ordinary, running page. ?u= freezes some worlds at one stop.
+  async phone({ name, fault, b }) {
+    await visit(b, `${now}/remix/worlds/${name}/`, { size: 'phone', holdScripts: 4000 }, fault, async (page) => {
+      await opening(page, job.copy, fault);
+      await page.waitForLoadState('load', { timeout: 60000 });
+      await page.waitForFunction((s) => new RegExp(s).test(document.documentElement.className), UP.source, {
+        timeout: 60000,
+      });
+      await between(page, job.copy, fault);
+    });
+  },
+  async touch({ name, fault, b }) {
+    await visit(b, held(now, name), { size: 'phone' }, fault, async (page) => {
+      if (!(await ready(page))) return fault('start', 'the world did not start within two minutes');
+      const session = await page.context().newCDPSession(page);
+      await stops(page, async (u) => {
+        const where = `phone, stop ${u + 1}`;
+        for (const what of await page.evaluate(taps)) fault('taps', what, where);
+        const blocked = await swipes(page, session);
+        if (blocked.length) fault('swipe', `cannot scroll from ${blocked.join(', ')}`, where);
+      });
+      // A palette can take over the whole surface after a tap. A swipe must still work then.
+      const tools = page.locator('button[role="radio"]:visible');
+      for (const tool of await tools.all()) {
+        await tool.evaluate((e) => e.click());
+        const blocked = await swipes(page, session);
+        if (blocked.length) {
+          fault('swipe', 'cannot scroll after choosing “' + (await tool.getAttribute('aria-label')) + '”', 'phone');
+          break;
+        }
+      }
+    });
+  },
   // every stop, with today's words, at one size
   async stops({ name, fault, b, desk }, size, only) {
     await visit(b, held(now, name), { size }, fault, async (page) => {
@@ -166,6 +200,8 @@ function plan(quick) {
   if (quick) return first;
   return [
     ...first,
+    ['phone'],
+    ['touch'],
     ...Object.keys(SIZES)
       .filter((s) => s !== 'desktop' && s !== 'phone')
       .map((s) => ['stops', s, LAYOUT]),
@@ -218,7 +254,8 @@ async function world(name, with_) {
     const fault = (kind, says, where = [what, how[0]].filter((x) => typeof x === 'string').join(', ')) => {
       if (seen.has(kind + says)) return; // said once, at the first place it shows
       seen.add(kind + says);
-      say({ world: name, kind, where, what: says });
+      const warning = ['words', 'taps', 'swipe', 'first paint'].includes(kind);
+      say({ world: name, kind, where, what: says, warning });
     };
     const t = Date.now();
     await round(with_, what, name, fault, how);
