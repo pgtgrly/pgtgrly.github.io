@@ -57,6 +57,7 @@ export function place(words) {
   return {
     U: inks.U,
     stuff: inks.stuff,
+    depth: inks.depth,
     scene,
     pages,
     walls: site.walls,

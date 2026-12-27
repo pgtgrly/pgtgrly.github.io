@@ -48,7 +48,8 @@ export const STOPS = [
     look: [-34.6, 32.4, -207],
     v: 41,
     h: 25,
-    tall: { look: [-34.6, 24, -212.5] },
+    // On a phone keep Fetch and the block faces above the first line of the studio.
+    tall: { look: [-34.6, 18.8, -212.5] },
   },
   { from: [19, -204], to: [20.5, -204.3], eye: 3.4, look: [140, 13.5, -219], v: 40, h: 19 },
 ];
