@@ -76,26 +76,54 @@ export function blocks() {
   return c;
 }
 
-/* a caption card for an app that has no letters to spell: its picture and its name, in poster paint */
+/* One sheet of poster paint. The round sign on the wall takes the square at
+   the top. The name along the bottom goes on the puppet desk. */
 export function caption(app) {
-  const [c, x] = sheet(640, 400),
-    { width: w, height: h } = c;
-  x.fillStyle = IVORY;
-  x.fillRect(0, 0, w, h);
-  x.lineWidth = 22;
-  x.strokeStyle = TEAL;
-  x.strokeRect(24, 24, w - 48, h - 48);
-  x.fillStyle = AMBER;
+  const [c, x] = sheet(448, 560);
+  const [paint, gold, ink] = {
+    attract: ['#902618', '#ffca42', '#4a1123'],
+    orbit: ['#302573', '#efaaee', '#1c1145'],
+    pour: ['#154d72', '#7de4dc', '#102849'],
+  }[app?.motion] ?? [TEAL, AMBER, INK];
+  x.fillStyle = gold;
+  x.fillRect(0, 0, 448, 560);
+  const disk = (r, tint) => {
+    x.fillStyle = tint;
+    x.beginPath();
+    x.arc(224, 224, r, 0, 7);
+    x.fill();
+  };
+  disk(218, ink);
+  disk(209, IVORY);
+  disk(200, paint);
+  x.strokeStyle = gold;
+  x.lineWidth = 7;
+  x.setLineDash([7, 12]);
   x.beginPath();
-  x.arc(w / 2, 160, 104, 0, 7);
-  x.fill();
-  x.fillStyle = INK;
-  if (app) mark(x, app, w / 2, 160, 148);
-  const name = app?.name ?? '',
-    size = fits(x, name, w - 120, 92, HEAD);
-  x.font = `${size}px ${HEAD}`;
+  x.arc(224, 224, 187, 0, 7);
+  x.stroke();
+  x.setLineDash([]);
+  for (const [dy, col] of [
+    [9, ink],
+    [3, gold],
+    [-3, '#fff5cf'],
+  ]) {
+    x.fillStyle = col;
+    mark(x, app, 224, 224 + dy, 330);
+  }
+  x.fillStyle = ink;
+  x.fillRect(0, 448, 448, 112);
+  x.fillStyle = IVORY;
+  x.fillRect(7, 455, 434, 98);
+  x.fillStyle = paint;
+  x.fillRect(12, 460, 424, 88);
+  const text = app?.name ?? '',
+    size = fits(x, text, 378, 74, HEAD);
+  x.font = size + 'px ' + HEAD;
+  x.fillStyle = '#fff5cf';
   x.textAlign = 'center';
-  x.fillText(name, w / 2, 322 + size * 0.1);
+  x.textBaseline = 'middle';
+  x.fillText(text, 224, 506);
   return c;
 }
 

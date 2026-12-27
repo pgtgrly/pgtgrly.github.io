@@ -360,11 +360,6 @@
 .remote > * {
   transition: opacity 0.3s;
 }
-[data-other-app] .remote [data-featured] {
-  visibility: visible;
-  opacity: 0.35;
-  pointer-events: none;
-}
 /* the same as a click on each of them, for whoever goes by keyboard */
 .meet {
   margin: 0;
@@ -503,7 +498,7 @@ html:not(.js) .meet {
   }
 }
 /* a short phone: smaller print, and the links follow the words */
-@media (max-width: 43.7rem) and (max-height: 43rem) {
+@media (max-width: 43.7rem) and (max-height: 49rem) {
   .js .toon {
     display: block;
     font-size: 0.9rem;
@@ -849,5 +844,34 @@ html:not(.js) .inner .mast {
   }
   .js .air.writing li a span {
     display: none;
+  }
+}
+.js .air:is(:not(.on), .dim) :is(.apps-nav, .apps-nav > *) {
+  pointer-events: none;
+}
+@media (max-width: 43.7rem), (max-aspect-ratio: 41/50) {
+  .js .air.toon {
+    max-height: calc(100svh - 140px - clamp(13rem, 37svh, 23rem));
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-block: 0.64rem;
+    gap: 0.18rem;
+  }
+  .js .air.toon.on:not(.dim) {
+    pointer-events: auto;
+  }
+  .js .air.toon.on .app > p {
+    display: inline;
+  }
+  .js .air.toon .app > p + p {
+    margin-left: 0.38em;
+  }
+  .js .air.toon .app a {
+    padding-block: 0.12em;
+  }
+}
+@media (max-height: 31rem) {
+  .js .air.toon {
+    max-height: calc(100svh - 14rem);
   }
 }

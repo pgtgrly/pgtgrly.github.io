@@ -42,6 +42,8 @@ export class Hands {
           (b) => b.on && Math.abs(sx - b.x) < show.big && Math.abs(sy + 0.74 - show.big) < show.big,
         );
     if (block) return { what: 'block', block };
+    if (!show.featured && Math.abs(sx) < 0.56 && (sy > 0.39 || (sy < -0.36 && sy > -0.78)))
+      return { what: 'fuse' };
     if (Math.abs(sx - robot.x) < 0.5 && Math.abs(sy - robot.y) < 0.42) return { what: 'robot' };
     if (Math.abs(sx - dog.x) < 0.32 && Math.abs(sy - dog.y - 0.03) < 0.42) return { what: 'sock' };
     if (show.featured && sy > 0.25 && sx > -0.5) return { what: 'fuse' };

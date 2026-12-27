@@ -5,6 +5,7 @@ uniform vec4 uB,uF; // Botch and Fetch: where they stand, how far they lean, whi
 uniform vec4 uBf,uFf; // their faces: eyes shut, eyes left or right, eyes up or down, mouth open
 uniform vec2 uNod;
 uniform vec4 uHl,uHr; // Botch's hands
+uniform float uSwivel;
 uniform vec3 uSg; // the painted sign: where, how big
 uniform vec3 uRope[5];
 uniform float uBurn,uWob,uEar,uDesk,uHop;
@@ -241,7 +242,7 @@ float map(vec3 p) {
   vec2 s=p.xy-uSg.xy;
   put(d,max(length(s)-uSg.z,abs(p.z+1.22)-.035),SIGN);
   float a;
-  put(d,rope(p,a),ROPE);
+  if(!other)put(d,rope(p,a),ROPE);
   return d;
 }
 vec3 nor(vec3 p,float e) {

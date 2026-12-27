@@ -8,7 +8,7 @@ const DESK = -0.74,
   BURN = 3.4, // seconds along the rope
   // after the bang, in seconds: the picture starts to slip, a card has come round, the card goes, the programme is back
   SLIP = [0.95, 2.15, 4.0, 5.2],
-  WIPE = 1.05,
+  WIPE = 0.32,
   ease = (v) => smooth(0, 1, clamp(v));
 
 export class Show {
@@ -19,6 +19,14 @@ export class Show {
     this.app = apps.app ?? null;
     this.was = this.app;
     this.wipe = { at: 1, kind: 2, d: 1 };
+    this.plate = new Float32Array(32);
+    this.cord = new Float32Array(15);
+    this.spin = 0;
+    this.tilt = 1;
+    this.action = document.querySelector('.toon [data-do="bang"]');
+    this.remote = document.querySelector('.remote [data-do="bang"]');
+    this.paper = document.querySelector('.toon');
+    this.phoneView = [0, 0, 1.16];
     this.times = 0; // bangs so far
     this.soot = 0;
     this.stopFuse();
@@ -29,10 +37,15 @@ export class Show {
     this.tease = 7; // seconds until the sock notices the tail
     this.spark = [0, 0];
     this.#set();
-    apps.on(({ app, was, d }) => this.change(app, was, d));
+    this.labels();
+    apps.onFrame(({ app, was, d }) => this.change(app, was, d));
   }
   get featured() {
-    return this.app === list[0] || !this.app;
+    return this.app === list[0] && !!before;
+  }
+  labels() {
+    if (this.action) this.action.textContent = this.featured ? 'Light the fuse' : 'Cue the cast';
+    if (this.remote) this.remote.textContent = this.featured ? 'Bang' : 'Cue cast';
   }
   get busy() {
     return this.burn > 0 || this.boom < SLIP[3];
@@ -100,7 +113,18 @@ export class Show {
   }
   /* ---- the fuse ---- */
   light() {
-    if (this.busy || !this.featured) return;
+    if (!this.featured) {
+      this.tilt *= -1;
+      this.spin = this.w.calm ? 0 : 1.35;
+      this.hello();
+      this.bark(1);
+      if (this.w.calm) {
+        this.robot.hello = this.tilt > 0 ? 0 : 1;
+        this.dog.ear = this.tilt > 0 ? 0 : 0.8;
+      }
+      return;
+    }
+    if (this.busy) return;
     this.auto = 99;
     if (this.w.calm) {
       this.#later();
@@ -176,7 +200,22 @@ export class Show {
     this.app = app;
     this.was = was;
     this.stopFuse();
-    if (this.boom < SLIP[3]) this.boom = 99;
+    this.boom = 99;
+    this.soot = 0;
+    if (this.told) this.told.textContent = '';
+    this.spin = this.w.calm ? 0 : 0.78;
+    this.tilt = d;
+    this.labels();
+    if (this.w.calm) {
+      this.robot.hop = this.dog.hop = 0;
+      this.robot.hello = 0.9;
+      this.dog.ear = this.featured ? 0 : 0.4;
+    }
+    if (!this.featured) this.robot.hop = this.w.calm ? 0 : 0.68;
+    else if (was !== app) {
+      this.times = 0;
+      this.#set();
+    }
     if (this.w.now?.kind !== 'puppets') return;
     this.wipe = { at: this.w.calm ? 1 : 0, kind: (this.wipe.kind + 1) % 3, d };
     this.auto = 99;
@@ -254,6 +293,7 @@ export class Show {
     const { robot, dog, w } = this;
     if (w.now.kind !== 'puppets') return;
     this.wipe.at = Math.min(1, this.wipe.at + dt / WIPE);
+    this.spin = Math.max(0, this.spin - dt);
     this.soot = Math.max(0, this.soot - dt / 15);
     this.#fuse(dt);
     this.#drop(dt);
@@ -270,11 +310,19 @@ export class Show {
   }
   /* ---- numbers for the card ---- */
   // the middle of the stage in the picture, and how much of the stage is seen
+  frame([, y, , h]) {
+    // On a small set the listings come up over part of the glass. Move
+    // the camera back until the blocks as well as the puppets fit.
+    if (!this.w.phone || !this.paper) return;
+    const portion = clamp((this.paper.getBoundingClientRect().top - y - 7) / h, 0.4, 1),
+      scale = Math.max(1.16, 1.04 / portion);
+    this.phoneView = [0, 0.94 - 1.05 / scale, scale];
+  }
   get view() {
-    return this.w.phone ? [0, 0.0, 1.13] : [0.6, 0.0, 1.3];
+    return this.w.phone ? this.phoneView : [0.6, 0.0, 1.3];
   }
   get place() {
-    const wide = this.w.phone ? 1.18 : 1;
+    const wide = this.w.phone ? 1.56 : 1;
     return {
       robot: { x: -0.46 * wide, y: 0.13 },
       dog: { x: 0.52 * wide, y: 0.0 },
@@ -283,7 +331,7 @@ export class Show {
   #rope(sign) {
     const end = this.w.phone ? [1.3, 0.4] : [0.86, 0.5],
       from = [sign[0] + 0.217 * sign[2], sign[1] + 0.352 * sign[2]],
-      list = new Float32Array(15);
+      list = this.cord;
     for (let i = 0; i < 5; i++) {
       const k = i / 4;
       list[i * 3] = mix(from[0], end[0], k);
@@ -318,16 +366,16 @@ export class Show {
     const { robot, dog, w, view, wipe } = this,
       { t, calm, phone } = w,
       place = this.place,
-      sign = phone ? [0.06, 0.62, 0.5] : [0.03, 0.72, 0.5],
+      sign = phone ? [0.025, 0.64, 0.596] : [0.03, 0.68, 0.545],
       rope = this.#rope(sign),
       k = Math.min(3.999, (1 - clamp(this.burn)) * 4),
       i = Math.floor(k),
       f = k - i,
-      blk = new Float32Array(32),
+      blk = this.plate,
       on = this.blocks.filter((b) => b.on && b.wait <= 0),
       hop = (who) => 0.16 * Math.sin(Math.min(1, who.hop) * Math.PI),
       shut = (who) => (who.blink < 0.13 && !calm ? 1 : 0),
-      card = (app) => (app && app !== list[0] ? 1 : 0),
+      card = (app) => (app === list[0] && before ? 0 : 1),
       roll =
         calm || this.boom > SLIP[3]
           ? 0
@@ -363,6 +411,11 @@ export class Show {
       uNod: [-robot.look[1] * 0.28 - robot.mouth * 0.06, -dog.look[1] * 0.34 - dog.mouth * 0.2],
       ...this.#hands(place),
       uSg: sign,
+      uSwivel:
+        this.tilt *
+        (calm
+          ? 0.075
+          : Math.sin(t * 1.4) * 0.047 + ease(this.spin) * (this.app?.motion === 'orbit' ? 6.283 : 1.38)),
       uRope: { list: rope, size: 3 },
       uBurn: this.boom < SLIP[2] ? 1.2 : clamp(this.burn),
       uWob: Math.sin(t * 7) * 0.25 + hop(robot) * 4,
@@ -373,7 +426,7 @@ export class Show {
       uMany: on.length,
       uBig: this.big,
       uPg: guest === 'fizz' ? this.#penguin(on) : [0, 0, 0, 0],
-      uTile: [0, DESK + 0.31, phone ? 0.5 : 0.48, 0.3],
+      uTile: [0, DESK + 0.183, phone ? 0.648 : 0.55, phone ? 0.163 : 0.144],
       uSoot: this.boom < 0.05 ? 0 : this.soot,
       uSpark: [
         ...this.spark,
