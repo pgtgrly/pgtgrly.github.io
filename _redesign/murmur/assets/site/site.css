@@ -36,7 +36,7 @@ html:has(> .front),
   display: block;
   touch-action: pan-y;
   opacity: 0;
-  transition: opacity 0.7s;
+  transition: opacity 0.3s;
 }
 .lit .sky {
   opacity: 1;
@@ -47,16 +47,16 @@ html:has(> .front),
 }
 /* one part of the evening each. The picture stays where it is, and so do the words of the part that is on; scrolling is time */
 .act {
-  height: calc(230svh + var(--more, 0px));
+  height: calc(165svh + var(--more, 0px));
   pointer-events: none;
 }
 .act.studio {
-  height: calc(360svh + var(--more, 0px));
+  height: calc(190svh + var(--more, 0px));
 }
 .act.end {
-  height: 100svh;
+  height: calc(100lvh + var(--more, 0px));
 }
-.front :is(a, button, input, label, .apps) {
+.front :is(a, button, .apps) {
   pointer-events: auto;
 }
 .say {
@@ -69,12 +69,12 @@ html:has(> .front),
   width: min(25rem, 38vw);
   opacity: 0;
   translate: 0 0;
-  transition: opacity 0.35s;
+  transition: opacity 0.22s;
 }
 .on .say {
   opacity: 1;
 }
-.act:not(.on) :is(a, button, input, label, .apps) {
+.act:not(.on) :is(a, button, .apps) {
   pointer-events: none;
 }
 .lede {
@@ -117,7 +117,11 @@ html:has(> .front),
   gap: 0.2rem 1.6rem;
 }
 .go a,
+.go button,
 .find a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0.3rem 0;
 }
 
@@ -131,6 +135,9 @@ html:has(> .front),
   padding: 1.1rem var(--gutter);
 }
 .top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0.35rem 0;
   font-weight: 500;
   text-decoration: none;
@@ -141,7 +148,7 @@ html:has(> .front),
 .front h1 {
   position: absolute;
   left: 12vw;
-  top: 9svh;
+  top: max(9svh, 4rem);
   font: 700 min(17vw, 32svh)/0.9 var(--head);
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -200,7 +207,13 @@ html:has(> .front),
   width: 100%;
 }
 .act li a {
-  text-decoration-color: #0000;
+  display: block;
+  text-decoration-line: underline;
+  text-decoration-color: rgb(247 236 220 / 48%);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  text-wrap: balance;
+  padding-block: 0.52em;
 }
 .act li a:hover {
   text-decoration-color: currentColor;
@@ -215,7 +228,12 @@ html:has(> .front),
   gap: 0 !important;
 }
 .wires li {
-  padding: 0.5rem 0 2rem;
+  pointer-events: none;
+  padding: 0 0 2rem;
+}
+.on .wires li {
+  pointer-events: auto;
+  cursor: pointer;
 }
 .wires canvas {
   position: absolute;
@@ -230,35 +248,23 @@ html:has(> .front),
   --from: 34svh;
   gap: 1.1rem;
 }
-form {
+.ask {
   display: grid;
-  gap: 0.5rem;
-  width: 100%;
+  gap: 0.4rem;
 }
-form span {
-  display: flex;
-  gap: 1.2rem;
-  align-items: baseline;
+.ask button {
+  border-radius: 2rem;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid;
+  min-height: 44px;
+  text-decoration: none;
 }
-input {
-  width: 100%;
-  min-width: 0;
-  max-width: 17rem;
-  padding: 0.2rem 0;
-  border: 0;
-  border-bottom: 2px solid currentColor;
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: 600 1.7rem/1.2 var(--body);
+.ask .go {
+  gap: 0.45rem;
 }
-input:focus-visible {
-  outline-offset: 0.3rem;
-  border-bottom-width: 4px;
-  margin-bottom: -2px;
-}
-form button {
-  white-space: nowrap;
+.ask button:is(:hover, :focus-visible) {
+  color: var(--pale);
+  background: var(--ink);
 }
 .find {
   display: flex;
@@ -266,12 +272,12 @@ form button {
   gap: 0.2rem 1.5rem;
   font-size: 1.25rem;
 }
-.sky.press {
+.lit .sky {
   cursor: pointer;
 }
 
 /* a phone: what they fly is above, the words are below */
-@media (max-width: 700px), (max-aspect-ratio: 1) {
+@media (max-aspect-ratio: 51/50) {
   .front {
     font-size: 1.06rem;
     line-height: 1.42;
@@ -293,7 +299,7 @@ form button {
   }
   .front h1 {
     left: 15px;
-    top: 12svh;
+    top: max(12lvh, 6.65rem);
     font-size: 20.1vw;
   }
   .name .say {
@@ -319,13 +325,10 @@ form button {
     --from: 47.5lvh;
   }
   .wires li {
-    padding: 0.35rem 0 1.85rem;
+    padding: 0 0 1.8rem;
   }
   .writing .say {
     --from: 50lvh;
-  }
-  .lit .writing li:nth-child(n + 4) {
-    display: none;
   }
   .act ul {
     gap: 0.6rem;
@@ -358,18 +361,8 @@ form button {
   --from: 18lvh;
 }
 @media (max-width: 24rem) {
-  .top {
-    gap: 0 0.9rem;
-    font-size: 0.95rem;
-  }
   .find {
     font-size: 0.98em;
-  }
-}
-@media (max-width: 21.5rem) {
-  .top {
-    gap: 0 0.75rem;
-    font-size: 0.86rem;
   }
 }
 /* a window that is very low */
@@ -420,19 +413,47 @@ html:not(.lit) .act {
   height: auto;
   padding: 0 var(--gutter) 4.5rem;
 }
-html:not(.lit) .say {
+html:not(.lit) .act:not(.name) .say,
+html:is(.plain, :not(.js)) .name .say {
   position: static;
   translate: none;
   width: min(34rem, 100%);
   opacity: 1;
 }
 html:not(.lit) .act.on .say,
-html:not(.lit) .act :is(a, button, input, .apps) {
+html:not(.lit) .act :is(a, button, .apps) {
   pointer-events: auto;
 }
-html:not(.lit) .front h1 {
+/* Before the flock arrives the name, bio and nav already stand where they will be read.
+   The other acts remain in the document so a reader can scroll ahead. */
+.js:not(.lit):not(.plain) .act.name {
+  min-height: 100lvh;
+  padding: 0 0 2rem;
+}
+.js:not(.lit):not(.plain) .name .say {
+  position: relative;
+  top: auto;
+  padding-top: var(--from);
+  opacity: 1;
+}
+.js:not(.lit):not(.plain) .front h1 {
+  font-size: min(17.2vw, 26svh);
+  top: max(10svh, 4rem);
+}
+@media (max-aspect-ratio: 51/50) {
+  .js:not(.lit):not(.plain) .front h1 {
+    font-size: min(20.1vw, 17lvh);
+    top: max(12lvh, 6.65rem);
+  }
+}
+@media (max-width: 699px) and (max-height: 789px) and (max-aspect-ratio: 1) {
+  .js:not(.lit):not(.plain) .name .say {
+    --from: 45lvh;
+  }
+}
+html:is(:not(.js), .plain) .front h1 {
   position: static;
-  padding: 5.5rem 0 1.4rem;
+  padding: 6.9rem 0 1.4rem;
   font-size: min(18.4vw, 32svh);
   white-space: nowrap;
 }
@@ -528,13 +549,43 @@ html:not(.js) .inner,
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* the two links at the top (exits.html): where they stand */
+/* Give each exit and each site link its own space, even while the name is still in type. */
 :root {
   --exits-top: 15px;
   --exits-side: var(--gutter);
 }
-@media (max-width: 40rem) {
+@media (max-width: 48rem), (max-height: 33rem) {
   :root {
-    --exits-top: 2.9rem;
+    --exits-top: -0.3rem;
+    --exits-gap: 0.9rem;
+  }
+  body.front .exits.exits.exits :is(a, [data-tune]) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 0.1rem;
+  }
+  .top {
+    gap: 0 0.9rem;
+    padding: 0.3rem var(--gutter) 0;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 38rem) {
+  .top {
+    display: grid;
+    justify-items: start;
+    grid-template-columns: max-content auto;
+    font-size: min(1rem, 4.25vw);
+  }
+  .top a:last-child {
+    grid-column: 1 / -1;
+  }
+  :root {
+    --exits-gap: 0.7rem;
+    --exits-size: min(0.9rem, 4vw);
+  }
+  .front h1,
+  .js:not(.lit):not(.plain) .front h1 {
+    top: max(12lvh, 6.65rem);
   }
 }

@@ -11,6 +11,7 @@ layout(location = 1) in vec4 at;
 layout(location = 2) in vec4 arrows;
 layout(location = 3) in vec2 up;
 uniform vec2 uView; uniform float uFlip, uHorizon, uTime;
+uniform vec4 uClear; uniform float uReserve;
 out vec2 shade;
 void main() {
   vec2 q = at.xy, d = arrows.xy * part.x + arrows.zw * part.y + up * part.z;
@@ -23,6 +24,9 @@ void main() {
     d *= vec2(1.35, -.6);
     shade.x *= .42 * (1. - .5 * t);
   }
+  // Reflections and stragglers fade in the mist before reaching the letters.
+  vec2 away = max(uClear.xy - q, q - uClear.zw);
+  shade.x *= mix(1., smoothstep(0., 22., max(away.x, away.y)), uReserve);
   q += d;
   gl_Position = vec4(q.x / uView.x * 2. - 1., 1. - q.y / uView.y * 2., 0., 1.);
 }`;
@@ -173,6 +177,9 @@ export function birds(gl, { birds: program }, flock) {
       gl.uniform2f(at.uView, view.w, view.h);
       gl.uniform1f(at.uHorizon, view.horizon);
       gl.uniform1f(at.uTime, time);
+      const room = flock.clear;
+      gl.uniform1f(at.uReserve, room?.strength ?? 0);
+      if (room) gl.uniform4f(at.uClear, room.left, room.top, room.right, room.bottom);
       gl.uniform3f(at.uInk, ...light(hour.ink));
       gl.uniform3f(at.uPale, ...light(hour.pale));
       gl.enable(gl.BLEND);

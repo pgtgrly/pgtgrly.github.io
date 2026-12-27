@@ -1,17 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What the visitor does: the pointer is a falcon, and things can be pressed. Every press also works without motion.
+// A tap summons the falcon or rouses one of the pair on the jetty.
 import { CAUGHT } from './story.js';
 
-const OWN = 'a, button, input, label, .apps'; // these are the page's, not the picture's
+const OWN = 'a, button, .apps, .wires li'; // these are the page's, not the picture's
 
 export class Hand {
   constructor(show) {
     this.show = show;
     this.scene = show.scene;
     const { scene } = this;
-    addEventListener('pointermove', (e) => this.#move(e), { passive: true });
-    addEventListener('pointerleave', () => scene.falcon.away());
-    document.addEventListener('mouseleave', () => scene.falcon.away());
     addEventListener('click', (e) => this.#press(e));
     if (scene.band) return;
     document.querySelector('[data-bang]')?.addEventListener('click', () => this.#light());
@@ -24,16 +21,6 @@ export class Hand {
   }
   #mine(e) {
     return !e.target.closest?.(OWN);
-  }
-  #move(e) {
-    if (e.pointerType !== 'mouse' || this.scene.still) return;
-    const [x, y] = this.#at(e);
-    if (!this.#mine(e) || y < 0 || y > this.scene.view.h) return this.scene.falcon.away();
-    const over = this.scene.band ? null : this.#over(x, y);
-    this.show.canvas.classList.toggle('press', Boolean(over));
-    if (over) this.scene.falcon.away();
-    else this.scene.falcon.to(x, y);
-    this.show.wake();
   }
   // what can be pressed there
   #over(x, y) {
@@ -57,10 +44,10 @@ export class Hand {
     if (over === 'sun') scene.drop();
     else if (over === 'moon') scene.peek();
     else if (over) scene.copy(over);
-    else this.#fright(x, y, e.pointerType === 'mouse');
+    else this.#fright(x, y);
     show.after();
   }
-  #fright(x, y, mouse) {
+  #fright(x, y) {
     const { scene } = this;
     if (scene.still) return;
     scene.sound?.play('wings', { pan: (x / scene.view.w) * 2 - 1 });
@@ -68,14 +55,14 @@ export class Hand {
       scene.tell(x, y);
       return;
     }
-    if (!mouse) scene.falcon.to(x, y);
+    scene.falcon.to(x, y);
     scene.flock.fright(x, y, 1.6);
   }
   #light() {
     this.scene.studio.light();
     this.show.after();
   }
-  // he dreams of whatever you point at in the list
+  // he dreams of titles from the list
   #dreams() {
     const { scene } = this;
     const links = [...document.querySelectorAll('[data-act="writing"] li a')];
@@ -85,25 +72,14 @@ export class Hand {
         .filter((w) => w.length < 12)
         .sort((p, q) => q.length - p.length)[0] ?? 'zzz';
     scene.dreams = ['zzz', ...links.map(word)];
-    for (const a of links) {
-      const on = () => {
-        scene.dream(word(a));
-        this.show.after();
-      };
-      const off = () => scene.dream(null);
-      a.addEventListener('pointerenter', on);
-      a.addEventListener('focus', on);
-      a.addEventListener('pointerleave', off);
-      a.addEventListener('blur', off);
-    }
   }
   #asks() {
-    const form = document.querySelector('[data-ask]');
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      this.scene.ask(form.querySelector('input').value);
-      this.scene.sound?.play('wings');
-      this.show.after();
-    });
+    for (const button of document.querySelectorAll('[data-ask]')) {
+      button.addEventListener('click', () => {
+        this.scene.ask(button.textContent);
+        this.scene.sound?.play('wings');
+        this.show.after();
+      });
+    }
   }
 }
