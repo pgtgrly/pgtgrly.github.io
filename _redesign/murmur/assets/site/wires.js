@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Telegraph wires under the talks, one for each, with starlings on them. Point at a talk and the ones on its wire take off, and come back later.
+// Telegraph wires under the talks, one for each, with starlings on them. Tap a wire and the ones on its wire take off, and come back later.
 import { rng } from './kit/shape.js';
 
 const EDGE = { left: 26, right: 190, top: 90, bottom: 26 }; // how far the drawing goes past the list
@@ -19,7 +19,7 @@ export class Wires {
     list.append(this.canvas);
     this.rows.forEach((row, i) => {
       const off = () => this.#fly(i);
-      row.addEventListener('pointerenter', off);
+      row.addEventListener('click', off);
       row.addEventListener('focusin', off);
     });
     this.layout();

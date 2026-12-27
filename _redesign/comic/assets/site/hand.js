@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The reader's hand, as the panels see it: where it is in their own space, and which way to look to look at it.
+// Where the last tap landed, seen from inside each panel.
 import * as T from './kit/three.min.js';
 import { V } from './kit/geo.js';
 import { clamp } from './kit/shape.js';
@@ -14,16 +14,13 @@ export class Hand {
     this.box = box;
     this.at = null;
     this.ray = new T.Raycaster();
-    const move = (e) => {
-      this.when = performance.now();
-      this.at = { x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse' };
-    };
-    addEventListener('pointermove', move, { passive: true });
-    addEventListener('pointerdown', move, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => (this.at = null));
+  }
+  tap(e) {
+    this.when = performance.now();
+    this.at = { x: e.clientX, y: e.clientY };
   }
   tire(now) {
-    if (this.at?.touch && now - this.when > FORGET) this.at = null;
+    if (now - this.when > FORGET) this.at = null;
   }
   // from a place in the window to one in a panel
   #inside(v, x, y) {

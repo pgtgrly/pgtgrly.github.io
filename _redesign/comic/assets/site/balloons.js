@@ -4,7 +4,7 @@ import { clamp } from './kit/shape.js';
 import { onPage } from './hand.js';
 
 const SPARE = 60; // draw what is this close to the canvas
-const INKED = 0.75; // how long a panel has been at it before its words come in
+const INKED = 0.75; // wait for the drawing before letting its characters speak
 
 // a tail runs to a point beside the mouth, never into the face
 const spoken = (b, v) => {
@@ -28,10 +28,13 @@ export function speak(press, all, { top, high, still }) {
     if (b.y + b.h < top - SPARE || b.y > top + high + SPARE) return;
     const v = b.view;
     const busy = b.from && v?.breathless; // nobody talks while flying through the air
-    const on = !v || Boolean(v.scene && !busy && (still || v.age > INKED));
+    // The reader can arrive before the drawing. Give the words their paper immediately.
+    const on =
+      !b.el.classList.contains('moves') || !v || Boolean(v.ready && !busy && (still || v.age > INKED));
     if (b.on !== on) b.el.classList.toggle('on', (b.on = on));
     if (!on) return;
-    const tail = b.linked && i ? carriedOn(b, all[i - 1]) : v?.anchor?.[b.from] ? spoken(b, v) : null;
+    const tail =
+      b.linked && i ? carriedOn(b, all[i - 1]) : v?.ready && v.anchor?.[b.from] ? spoken(b, v) : null;
     const m = tail ? Math.max(b.m, Math.abs(tail[0]) - b.w / 2 + 12, Math.abs(tail[1]) - b.h / 2 + 12) : b.m;
     shown.push({ ...b, tail, m });
   });

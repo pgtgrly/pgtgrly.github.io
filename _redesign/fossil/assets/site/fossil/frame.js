@@ -16,7 +16,6 @@ import {
   dust,
   grain,
   mHeights,
-  loose,
   scene,
   lying,
   mCast,
@@ -32,7 +31,7 @@ import { clamp, mix } from '../kit/shape.js';
 import * as T from '../kit/three.min.js';
 import { target, pass, NS, NT } from './ground.js';
 import { todo, hopping } from './moves.js';
-import { work, tools } from './hands.js';
+import { work } from './hands.js';
 import { spelling } from './letters.js';
 import { crewing } from './crew.js';
 import { animals } from './beasts.js';
@@ -102,7 +101,7 @@ export function tick(dt, real = dt) {
   sun();
   const O = dig.G.u.uOpen.value;
   for (let i = 0; i < dig.tops.length; i++) {
-    const seen = dig.tops[i] < dig.y + dig.H * 0.74;
+    const seen = dig.tops[i] < dig.y + dig.H * 1.12;
     if (dig.opens[i] < -1e3 && seen) dig.opens[i] = -160;
     if (dig.opens[i] > -1e3 && dig.opens[i] < 1e5) {
       const v = (dig.W + 700) / (i ? 0.95 : 1.15);
@@ -153,7 +152,6 @@ export function tick(dt, real = dt) {
 export const parts = {
   height: () => pass(r, mHeights, dig.Hm),
   finds: () => {
-    for (const k in tools) if (tools[k] && tools[k].parent !== loose) loose.add(tools[k]);
     r.setRenderTarget(dig.G2);
     r.setClearColor(0, 0);
     r.clear();

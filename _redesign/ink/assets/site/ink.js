@@ -9,7 +9,7 @@ import { runs, wrap, write } from './writing.js';
 import { bioSheet, endSheet, jobSheet, nameSheet, strip } from './landscapes.js';
 import { postsSheet } from './pond.js';
 import { makeStudio } from './studio.js';
-import { holding, makeHand } from './hand.js';
+import { makeHand } from './hand.js';
 await loaded;
 
 const STUDIO = 2; // which of the sheets is the studio's
@@ -34,12 +34,12 @@ export async function start(fonts) {
     rest = 0,
     flight = null,
     slots = { A: null, B: null },
-    wrote = page.still || pinned || band ? 99 : 0,
     pin = query.has('u') ? +query.get('u') || 0 : null,
     dirty = 0,
     VH = 0; // how high the window is, without the bars a phone slides in and out
+  // Leave the name on dry paper until the water is ready to carry it.
+  await Promise.all([fonts, w.prepare()]);
   secs.forEach(wrap);
-  await Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]);
   const noise = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what })); // sound/along.js plays it
   const studio = band ? null : makeStudio(w, picture, noise);
   const SCENES = band ? [strip()] : [nameSheet, bioSheet, studio.sheet, jobSheet, postsSheet, endSheet];
@@ -67,7 +67,6 @@ export async function start(fonts) {
         sheets,
         words: tx,
         live: sc.live && ((S, e) => sc.live(S, e)),
-        name: sheets.find((h) => h.isName),
       };
       cache.set(key, s);
     }
@@ -124,14 +123,17 @@ export async function start(fonts) {
     if (!band) {
       studio.snug();
       stopsNow = stops();
+      here.now = null;
     }
     return true;
   };
+  const protect = () => w.protect($$('.here .pr:not(.big1)').flatMap((e) => [...e.getClientRects()]));
   const here = (i) => {
     if (here.now === i) return;
     here.now = i;
     secs.forEach((s, j) => s.classList.toggle('here', j === i));
     root.classList.toggle('dark', !!SCENES[i]?.sky);
+    protect();
   };
   const theme = () => {
     const M = MOODS[page.mood];
@@ -142,20 +144,7 @@ export async function start(fonts) {
   };
 
   // ---- what the buttons do
-  let want2print = false;
-  const act = {
-    ...studio?.act,
-    fresh() {
-      w.keep = 4;
-      w.ring(page.W * 0.6, page.H * 0.5, 1.6);
-      setTimeout(() => (w.keep = 0.02), 1500);
-    },
-    keep() {
-      want2print = true;
-      if (page.still) draw(0.03);
-    },
-  };
-
+  const act = studio?.act ?? {};
   const blow = () => {
     const b = studio.bomb,
       from = spec(STUDIO, page.mood);
@@ -201,19 +190,19 @@ export async function start(fonts) {
   let auto = 2.2,
     lastY = 0,
     idle = 9;
-  let drip = () => {}; // hand.js
-  const advance = (dt) => {
+  const advance = (dt, elapsed = dt) => {
     page.time += dt;
+    if (page.time > pt.until) pt.in = 0;
     const y = scrollY;
-    idle = Math.abs(y - lastY) > 0.5 ? 0 : idle + dt;
+    idle = Math.abs(y - lastY) > 0.5 ? 0 : idle + elapsed;
     lastY = y;
     want = pin ?? scrollU();
-    if (pin === null && idle > 0.9) want = Math.round(want);
+    if (pin === null && idle > 0.16) want = Math.round(want);
     if (page.still && pin === null) want = Math.round(want);
     studio?.advance(dt, Math.round(pos) === STUDIO);
     if (studio?.burn(dt) && Math.abs(pos - STUDIO) < 0.05) blow();
     if (flight) {
-      flight.t += dt;
+      flight.t += flight.blast ? dt : elapsed;
       const k = page.still ? 1 : clamp(flight.t / flight.d);
       w.tau = flight.blast ? 1 - Math.pow(1 - k, 1.7) : k * k * (3 - 2 * k);
       if (k >= 1) {
@@ -232,16 +221,18 @@ export async function start(fonts) {
         put('A', spec(f));
         put('B', spec(to));
         w.tau = w.last = 0;
-        flight = { t: 0, d: 1.9, to };
+        flight = { t: 0, d: 0.32, to };
         w.seed = [Math.random(), Math.random(), Math.random(), Math.random()];
       } else if (pin !== null || page.still) pos = want;
-      else pos += clamp((want - pos) * (1 - Math.exp(-dt * 5)), -0.85 * dt, 0.85 * dt);
+      else pos += (want - pos) * (1 - Math.exp(-elapsed * 15));
       if (!flight) {
         if (Math.abs(want - pos) < 0.0015) pos = want;
         const i = Math.min(N - 1, Math.floor(pos + 1e-4)),
           f = clamp(pos - i);
         put('A', spec(i));
-        const tau = clamp((f - 0.06) / 0.88);
+        // Keep the letters dry for most of each sheet. The wash belongs
+        // in the short distance between two sheets.
+        const tau = clamp((f - 0.35) / 0.3);
         if (i !== advance.i) {
           advance.i = i;
           w.last = tau;
@@ -254,8 +245,8 @@ export async function start(fonts) {
     }
     const settled = !flight && (w.tau <= 0 || w.tau >= 1);
     rest = settled ? rest + dt : 0;
-    w.rinse = settled ? Math.max(3.2 * Math.max(0, 1 - rest / 2.4), studio?.rinse ?? 0) : 0;
-    if (w.keep !== 4) w.keep = settled && Math.round(pos) === 0 && !pt.used ? 0.1 : 0.02;
+    w.rinse = settled ? Math.max(14 * Math.max(0, 1 - rest / 0.75), studio?.rinse ?? 0) : 0;
+    w.keep = settled && Math.round(pos) === 0 && !pt.used ? 0.1 : 0.02;
     // a drop falls now and then, on its own
     if (settled && !page.still && rest > 1) {
       auto -= dt;
@@ -276,7 +267,7 @@ export async function start(fonts) {
       }
     }
     // wet letters run: a thread of ink lets go here and there, sinks and curls
-    if (!page.still && !flight && w.tau <= 0.0 && rest > 0.4 && wrote > 1.8) {
+    if (!page.still && !flight && w.tau <= 0.0 && rest > 0.4) {
       const L = SCENES[Math.round(pos)].leak;
       L?.forEach(([x, y, c, r], n) => {
         const g = Math.sin(page.time * 0.43 + n * 2.1) + 0.35 * Math.sin(page.time * 1.7 + n);
@@ -306,25 +297,6 @@ export async function start(fonts) {
       f.t += dt;
     }
     while (fall.length && fall[0].t > 0.22) fall.shift();
-    if (pt.down) {
-      pt.held += dt;
-      if (!pt.moved && pt.held > 0.05) {
-        drip(pt.x, pt.y, 0.5);
-      }
-    }
-    if (wrote < 90) {
-      wrote += dt;
-      const s = spec(0);
-      s.name.T = wrote * 1.25;
-      if (slots.A === s) {
-        w.layer('A', s.sheets, 1e6, s.words);
-      }
-      if (s.name.T > s.name.t + 0.1) {
-        s.name.T = 1e6;
-        wrote = 99;
-        w.layer('A', s.sheets, 1e6, s.words);
-      }
-    }
   };
   const draw = (dt) => {
     alive('A', dt);
@@ -335,42 +307,26 @@ export async function start(fonts) {
       w.step(h);
     }
     w.show();
-    if (want2print) {
-      want2print = false;
-      cv.toBlob((b) => {
-        if (!b) return;
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(b);
-        a.download = 'ink.png';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      });
-    }
   };
 
-  // ---- the hand, the buttons and the keys
+  // ---- tap a sheet or a button
   if (!band) {
-    const hand = makeHand(cv, {
+    makeHand(cv, {
       water: w,
       sky: () => !!SCENES[Math.round(pos)].sky,
       wake: () => wake(),
-      redraw: () => draw(0.03),
       touch: (x, y) => SCENES[Math.round(pos)].touch?.(x, y),
     });
-    drip = hand.drip;
     document.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-do], [data-ink]');
+      const b = e.target.closest('[data-do]');
       if (!b) return;
-      if (b.dataset.ink) {
-        holding.pen = +b.dataset.ink;
-        const r = b.getBoundingClientRect();
-        w.drop(r.left + r.width / 2, r.top - 14, 12, INKS[holding.pen], 0.9, 1);
-        w.ring(r.left + r.width / 2, r.top - 10, 0.8);
-        $$('[data-ink]').forEach((x) => x.setAttribute('aria-pressed', x === b));
-      } else act[b.dataset.do]?.();
+      act[b.dataset.do]?.();
       wake();
     });
-    document.addEventListener('app-shown', () => wake());
+    document.addEventListener('app-shown', () => {
+      protect();
+      wake();
+    });
     const go = (i) => scrollTo({ top: stopsNow[i], behavior: 'instant' });
     document.addEventListener('focusin', (e) => {
       const i = secs.indexOf(e.target.closest('main > section'));
@@ -387,13 +343,12 @@ export async function start(fonts) {
       const b = cv.getBoundingClientRect();
       Object.assign(pt, { x: e.clientX - b.left, y: e.clientY - b.top, in: 1 });
     };
-    cv.addEventListener('pointerdown', (e) => {
+    cv.addEventListener('click', (e) => {
       place(e);
       pt.c = (pt.c + 1) % INKS.length;
       fall.push({ x: pt.x, y: pt.y, r: page.H * 0.035, c: INKS[pt.c], t: 0 });
       wake();
     });
-    addEventListener('pointermove', place, { passive: true });
   }
 
   // ---- running
@@ -417,7 +372,7 @@ export async function start(fonts) {
       slow = -20;
       fit();
     }
-    advance(dt);
+    advance(dt, gap / 1000);
     draw(dt);
     next();
   };
@@ -450,7 +405,6 @@ export async function start(fonts) {
         return;
       }
       if (fit()) {
-        wrote = 99;
         advance(0.001);
         draw(0.001);
       }
@@ -473,11 +427,15 @@ export async function start(fonts) {
       }, 200);
     });
   theme();
-  root.classList.add('ready');
+  pos = pin ?? Math.round(scrollU());
 
   const show = (u, warm = 20) => {
     const i = Math.floor(u),
       f = u - i;
+    if (pinned && !band && stopsNow[i] != null) {
+      const top = stopsNow[i] + f * ((stopsNow[i + 1] ?? stopsNow[i]) - stopsNow[i]);
+      scrollTo({ top, behavior: 'instant' });
+    }
     pin = i;
     advance.i = -1;
     advance(0.001);
@@ -500,10 +458,7 @@ export async function start(fonts) {
     w.gl.finish();
   };
   if (pinned) {
-    if (pin !== null) {
-      stopsNow = stops();
-      scrollTo(0, 0);
-    }
+    if (pin !== null) stopsNow = stops();
     show(pin ?? scrollU(), +query.get('warm') || 24);
     if (query.has('still') && !query.has('u'))
       addEventListener(
@@ -555,7 +510,7 @@ export async function start(fonts) {
     show(u, warm);
     return [(live.A.n / 3) | 0, 60];
   };
-  root.classList.add('lit');
+  root.classList.add('ready', 'lit');
   if (pinned) {
     await new Promise((r) => setTimeout(r, 60));
   }

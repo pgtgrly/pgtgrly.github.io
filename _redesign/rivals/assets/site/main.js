@@ -180,14 +180,14 @@ function frame(now) {
   paint();
 }
 
-// ---- hands: pull the line, tap a cat, tap a thing
+// ---- hands: tap the line, tap a cat, tap a thing
 const where = (e) => {
   const s = show.stages.find((s) => s.w && s.el === e.target.closest?.('.stage')) || show.stages[show.at];
   if (!s) return null;
   const r = s.el.getBoundingClientRect();
   return { s, x: e.clientX - r.x, y: e.clientY - r.y };
 };
-// a cat looks at your pointer when it comes close, for as long as it keeps moving
+// The cats glance towards a nearby tap and then return to each other.
 for (const c of cats)
   c.tempt = () => {
     const m = show.mouse;
@@ -195,61 +195,11 @@ for (const c of cats)
     const h = c.spot(...c.head());
     return Math.hypot(m.x - h[0], m.y - h[1]) < 190 ? [m.x, m.y] : null;
   };
-let from = null;
-addEventListener(
-  'pointermove',
-  (e) => {
-    const p = where(e);
-    if (!p || show.held || still) return;
-    const { s, x, y } = p;
-    show.mouse = { s, x, y, t: performance.now() };
-    s.hover?.(x, y);
-    const same = from && from.s === s;
-    for (const l of s.lines) {
-      const k = l.near(x, y),
-        d = l.off(x, y, k),
-        b = l.base[k],
-        along = Math.hypot(x - b[0], y - b[1]);
-      if (l.held) {
-        const lim = Math.min(W, H) * (e.buttons ? 0.3 : 0.13);
-        if (Math.abs(d) > lim || along - Math.abs(d) > 60) {
-          l.let();
-          play('twang');
-          s.twang?.(l);
-        } else l.held = [k, d];
-      } else if (same && along - Math.abs(d) < 30) {
-        const a = l.off(from.x, from.y, k);
-        if (a * d < 0 && Math.abs(a) < 160) l.pull(k, d);
-      }
-    }
-    from = p;
-  },
-  { passive: true },
-);
-const free = () => {
-  for (const s of show.stages)
-    for (const l of s.lines)
-      if (l.held) {
-        l.let();
-        play('twang');
-        s.twang?.(l);
-      }
-  from = null;
-};
-addEventListener('pointerup', free);
-addEventListener('pointercancel', free);
-document.addEventListener('pointerleave', free);
-let down = null;
-addEventListener('pointerdown', (e) => {
-  down = [e.clientX, e.clientY];
-  const p = where(e);
-  from = p;
-});
 addEventListener('click', (e) => {
   if (e.target.closest?.('a, button') || show.held || still) return;
-  if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 14) return;
   const p = where(e);
   if (!p || !p.s.on) return;
+  show.mouse = { ...p, t: performance.now() };
   let hit = null;
   const ln = p.s.lines.find((l) => Math.abs(l.off(p.x, p.y)) < 20);
   for (const c of cats)

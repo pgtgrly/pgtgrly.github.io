@@ -37,7 +37,6 @@
   height: 100lvh;
   display: block;
   z-index: 0;
-  touch-action: pan-y;
   opacity: 0;
   transition: opacity 0.5s;
 }
@@ -91,10 +90,10 @@ html:not(.js) .live {
   cursor: pointer;
 }
 .act {
-  height: 230svh;
+  height: calc(200svh + var(--extra, 0px));
 }
 footer.act {
-  height: 100svh;
+  height: calc(100svh + var(--extra, 0px));
 }
 .leaf {
   background: var(--b);
@@ -148,6 +147,10 @@ footer.act {
   border: 0;
 }
 .leaf .list a {
+  display: block;
+  padding: 0.45em 0;
+  min-height: 44px;
+  text-wrap: balance;
   font: 700 1.02em/1.3 var(--body);
 }
 .leaf .list p {
@@ -155,6 +158,7 @@ footer.act {
   font-size: 0.96em;
 }
 .leaf .list span {
+  display: block;
   white-space: nowrap;
   font-size: 0.95em;
 }
@@ -163,8 +167,13 @@ footer.act {
   flex-wrap: wrap;
   gap: 0.2em 1.5em;
 }
+.front .top a,
+.front .knobs button,
 .go a,
 .go button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0.25em 0;
 }
 .js .leaf {
@@ -180,8 +189,11 @@ footer.act {
   font-size: clamp(0.86rem, min(1.32vw, 2.1vh), 1.3rem);
   line-height: 1.55;
 }
-.js .leaf.on {
+.lit .leaf {
   visibility: visible;
+}
+.lit .leaf:not(.on) {
+  pointer-events: none;
 }
 .js .one,
 .js .six {
@@ -207,12 +219,18 @@ footer.act {
 }
 .js .six .go {
   justify-content: center;
+  margin-top: 0.95em;
 }
 .js .six > * {
   margin-bottom: 0.35em;
 }
 .js .six .huge {
-  font-size: 1.55em;
+  --aside-gap: 0;
+  --aside-size: 1.4em;
+  --aside-face: var(--head);
+}
+.js .six .aside + .aside {
+  --aside-gap: 0.7em;
 }
 .js .two {
   left: clamp(2.6rem, 6vw, 7rem);
@@ -271,7 +289,7 @@ footer.act {
   .front .top,
   .knobs {
     gap: 0.1rem 1.1rem;
-    font-size: min(0.95rem, 3.9vw);
+    font-size: clamp(0.875rem, 3.9vw, 0.95rem);
     white-space: nowrap;
     padding: 0.4rem 1rem 0.5rem;
   }
@@ -291,13 +309,13 @@ footer.act {
     justify-content: center;
     border-radius: 0;
     box-shadow: 0 -0.2rem 0 var(--r1);
-    padding: 0.45rem 1rem 0.5rem;
+    padding: 0.25rem 1rem;
   }
   .js .front .leaf {
     left: 1.15rem;
     right: 1.15rem;
     top: auto;
-    bottom: 4.4rem;
+    bottom: 5rem;
     translate: none;
     width: auto;
     margin: 0;
@@ -307,7 +325,7 @@ footer.act {
       0 0 0 0.22rem var(--r3),
       0 0 0 0.55rem var(--r1),
       0 0 0 0.95rem var(--r2);
-    font-size: min(1rem, 4.1vw, 1.9vh);
+    font-size: clamp(0.9375rem, 4.1vw, 1rem);
     line-height: 1.45;
   }
   .leaf > * {
@@ -322,7 +340,7 @@ footer.act {
   /* the studio's card stays low, so that the two of them can be seen over it */
   .js .front .four {
     padding: 1.25rem 1.3rem 0.9rem;
-    font-size: min(0.95rem, 3.9vw, 1.8vh);
+    font-size: clamp(0.9rem, 3.9vw, 0.95rem);
     line-height: 1.4;
   }
   .js .four h2 {
@@ -345,7 +363,7 @@ footer.act {
     font-size: 1.12em;
   }
   .leaf .list li {
-    margin-bottom: 0.45em;
+    margin-bottom: 0.35em;
   }
   .leaf .list a {
     font-size: 1em;
@@ -449,7 +467,6 @@ html:not(.js) .leaf.one {
   width: 100%;
   height: var(--band);
   display: block;
-  touch-action: pan-y;
   border-bottom: 0.5rem solid #d8561f;
   box-shadow:
     0 0.35rem 0 #f0a63a,
@@ -512,7 +529,7 @@ html:not(.js) .inner .paper {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 47px;
+    --exits-top: 59px;
     --exits-side: 38px;
   }
 }

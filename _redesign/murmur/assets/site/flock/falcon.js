@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The falcon: it is where your pointer is, a little late, or it comes to where your finger was. The others get out of its way.
+// The falcon comes to where you tapped. The others get out of its way.
 import { clamp } from '../kit/shape.js';
 
 const STAYS = 1.6; // seconds without a move, and it climbs away
@@ -28,9 +28,6 @@ export class Falcon {
     }
     this.#aim = [x, y];
     this.#idle = 0;
-  }
-  away() {
-    this.#idle = STAYS;
   }
   step(dt) {
     this.#idle += dt;

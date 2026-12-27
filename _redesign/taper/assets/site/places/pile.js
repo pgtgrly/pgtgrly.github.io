@@ -123,16 +123,16 @@ export class Pile extends Place {
       p.pin.o = [p.x - p.w / 2 + 0.42, mid + p.pin.high / 2, z + 0.02];
       front.push([y - this.tallness, p.z]);
       y -= p.h;
-      for (const [on, off] of [
-        ['pointerenter', 'pointerleave'],
-        ['focusin', 'focusout'],
-      ]) {
-        p.el.addEventListener(on, () => {
+      const { signal } = world.events;
+      p.el.addEventListener(
+        'focusin',
+        () => {
           if (!p.asked) world.sound('crack', world.side(p.x + 2));
           p.asked = true;
-        });
-        p.el.addEventListener(off, () => (p.asked = false));
-      }
+        },
+        { signal },
+      );
+      p.el.addEventListener('focusout', () => (p.asked = false), { signal });
     });
     this.top(front);
     const [hx, hy] = set.head;

@@ -23,7 +23,6 @@
   width: 100vw;
   height: 100lvh;
   display: block;
-  touch-action: pan-y;
   opacity: 0;
   transition: opacity 0.35s;
 }
@@ -40,8 +39,7 @@ main:focus {
 .js {
   scroll-snap-type: y mandatory;
 }
-.js:has(.inner),
-.js.free {
+.js:has(.inner) {
   scroll-snap-type: none;
 }
 .js .cue {
@@ -49,6 +47,27 @@ main:focus {
   scroll-snap-align: start;
   scroll-snap-stop: always;
   pointer-events: none;
+}
+/* The programme stays still until a swipe lands on the next display.
+   A shorter run into the shell picker lets visitors reach the finale
+   sooner. A list taller than the window keeps its full scrolling room. */
+.js:has(.cue) {
+  scroll-padding-top: 0;
+}
+.js #writing.cue:not(.long) {
+  height: 50svh;
+}
+.js #yours.cue:not(.long) {
+  height: 87.5svh;
+}
+.js .cue.long {
+  height: auto;
+  min-height: 100svh;
+  padding-top: 6.7rem;
+}
+.js .long .words {
+  position: relative;
+  background: linear-gradient(transparent, rgb(5 7 15 / 0.85) 2rem);
 }
 .js main {
   pointer-events: none;
@@ -65,7 +84,7 @@ main:focus {
   gap: 0 5vw;
   align-items: end;
   opacity: 0;
-  transition: opacity 0.35s;
+  transition: opacity 0.14s;
   text-shadow:
     0 0 0.5em #05070f,
     0 0 1.2em #05070f;
@@ -74,9 +93,9 @@ main:focus {
 }
 .js .words.here {
   opacity: 1;
-  transition: opacity 0.7s 0.25s;
+  transition: opacity 0.2s 0.1s;
 }
-.js .words.here :is(a, button, input, label, p, li) {
+.js .words.here :is(a, button, p, li) {
   pointer-events: auto;
 }
 .words h2 {
@@ -91,8 +110,7 @@ main:focus {
 .words p {
   margin: 0;
 }
-.words p + p,
-.words form + p {
+.words p + p {
   margin-top: 0.5em;
 }
 .words .lede {
@@ -114,10 +132,17 @@ main:focus {
   padding: 0;
 }
 .list li + li {
-  margin-top: 0.42em;
+  margin-top: 0.8em;
+}
+.list a {
+  text-wrap: balance;
+  min-height: max(44px, 2.75rem);
+  display: block;
+  padding-block: 0.48em;
 }
 .list .dim {
-  font-size: 0.9em;
+  display: block;
+  font-size: max(0.9em, 0.9rem);
 }
 button {
   background: none;
@@ -148,41 +173,12 @@ button[aria-pressed='true'] {
 .js .words p > button {
   padding: 0.22em 0;
   min-width: 24px;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
 }
 .links.big {
   font-size: 1.2em;
-}
-.write label {
-  display: block;
-}
-.write span {
-  display: flex;
-  gap: 1.1em;
-  align-items: end;
-  margin-top: 0.1em;
-}
-.write input {
-  flex: 1;
-  max-width: 13em;
-  min-width: 0;
-  background: #05070fb0;
-  border: 0;
-  border-bottom: 1px solid #c4bba9;
-  border-radius: 0;
-  color: #fff;
-  font: inherit;
-  font-size: 1.35em;
-  letter-spacing: 0.06em;
-  padding: 0.16em 0.2em;
-  text-transform: uppercase;
-}
-.write input:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.write button {
-  font-size: 1.2em;
-  padding: 0.2em 0;
 }
 @media (min-aspect-ratio: 112/100) {
   .js #studio .words {
@@ -214,7 +210,7 @@ button[aria-pressed='true'] {
   z-index: -1;
   inset: 0 -50vw auto;
   height: 84px;
-  background: linear-gradient(#05070f90, #05070f60 50%, #05070f00);
+  background: linear-gradient(#05070fd9, #05070faa 50%, #05070f00);
   pointer-events: none;
 }
 .fuse ol {
@@ -222,18 +218,17 @@ button[aria-pressed='true'] {
   margin: 0;
   padding: 0;
   position: relative;
-  height: 56px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
-.fuse li {
-  position: absolute;
-  left: calc(var(--i) * 100% / 5);
-  transform: translateX(calc(var(--i) * -100% / 5));
-  white-space: nowrap;
+.fuse .short {
+  display: none;
 }
 .fuse a {
   display: block;
-  margin-top: 21px;
-  padding: 3px 0 8px;
+  min-height: 3.1rem;
+  text-align: center;
+  padding: 21px 0 5px;
   color: #cfc6b4;
   text-decoration: none;
   text-shadow:
@@ -248,8 +243,8 @@ button[aria-pressed='true'] {
 .fuse::before {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
+  left: calc(100% / 12);
+  right: calc(100% / 12);
   top: 14px;
   height: 2px;
   background: linear-gradient(90deg, #57493a 0 calc(var(--u) * 100%), #d9b98a calc(var(--u) * 100%));
@@ -259,7 +254,7 @@ button[aria-pressed='true'] {
 .spark {
   pointer-events: none;
   position: absolute;
-  left: calc(var(--u) * 100%);
+  left: calc((var(--u) * 10 + 1) * 100% / 12);
   top: 15px;
   width: 6px;
   height: 6px;
@@ -316,71 +311,58 @@ button[aria-pressed='true'] {
   .js #studio .words {
     line-height: 1.33;
   }
+  /* A bright salute can linger while the next programme arrives. */
+  .js :is(#studio, #writing) .words::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -1rem 0 auto;
+    height: 14rem;
+    pointer-events: none;
+    background: linear-gradient(transparent, rgb(5 7 15 / 0.8) 1.2rem, rgb(5 7 15 / 0.56) 6rem, transparent);
+  }
   .list {
     font-size: 0.97em;
   }
-  .list li + li {
-    margin-top: 0.32em;
-  }
   .fuse {
-    left: 18px;
-    right: 18px;
-    container-type: inline-size;
+    left: 0;
+    right: 0;
   }
-  .fuse a {
-    width: 34px;
-    height: 22px; /* the two links begin under it */
-    margin: 0;
-    padding: 0;
+}
+@media (max-width: 58rem) {
+  .fuse {
+    font-size: clamp(0.88rem, 3.9vw, 1rem);
   }
-  .fuse a::before {
-    content: '';
-    position: absolute;
-    top: 10px;
-    width: 1.5px;
-    height: 10px;
-    background: #cfc6b4;
+  .fuse a span:first-child {
+    display: none;
   }
-  .fuse a::before {
-    left: calc(var(--i) * 100% / 5);
+  .fuse a .short {
+    display: inline;
   }
-  .fuse a:not([aria-current]) span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .fuse a[aria-current] span {
-    position: absolute;
-    top: 23px;
-    pointer-events: none;
-    left: calc(var(--i) * (34px - 100cqw) / 5); /* always at the left: the two links have the right */
-    font-size: 1.02rem;
-    white-space: nowrap;
-  }
-  .fuse a[aria-current]::before {
-    height: 7px;
-    background: #fff;
-  }
+}
+.fuse a::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 2px;
+  height: 10px;
+  background: #cfc6b4;
+}
+.fuse a {
+  position: relative;
+}
+.fuse a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: #ffce82;
+  font-weight: 700;
 }
 @media (min-aspect-ratio: 112/100) and (max-height: 620px) {
   .js .words {
     font-size: 0.95rem;
     line-height: 1.32;
     padding-bottom: 14px;
-  }
-}
-.touch {
-  display: none;
-}
-@media (hover: none) {
-  .hover {
-    display: none;
-  }
-  .touch {
-    display: inline;
   }
 }
 /* without 3D */
@@ -502,10 +484,12 @@ html:not(.js) .list {
   --exits-side: max(4vw, 26px);
   --exits-size: 0.95rem;
   --exits-ink: rgb(255, 250, 240);
+  --exits-chip: #05070ff2;
+  --exits-pad: 0.5rem;
 }
 @media (max-aspect-ratio: 112/100) {
   :root {
-    --exits-top: 16px;
+    --exits-top: 52px;
     --exits-side: 18px;
   }
 }

@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What a hand does here: point, touch, calm it all down, go to a section.
+// A tap sets the room moving, or calms it down.
 import { state } from './state.js';
 import { HW, ZB } from './light.js';
 import { U } from './skin.js';
@@ -24,27 +24,16 @@ const PITCH = {
   floor: 0.6,
   rug: 0.67,
 };
-export const point = (e, on) => {
+export const point = (e) => {
   eye.x = e.clientX / state.W;
   eye.y = e.clientY / state.H;
-  eye.on = on;
+  eye.on = true;
   eye.t = state.time;
   eye.name = seen(e.clientX, e.clientY);
   eye.p.copy(RAY);
 };
-addEventListener(
-  'pointermove',
-  (e) => {
-    if (e.pointerType === 'touch') return;
-    point(e, !e.target.closest?.('.leaf.on, .top, .knobs'));
-  },
-  { passive: true },
-);
-document.addEventListener('pointerleave', () => {
-  eye.on = false;
-});
 canvas.addEventListener('click', (e) => {
-  point(e, eye.on);
+  point(e);
   poke(eye.name);
 });
 export function poke(name) {

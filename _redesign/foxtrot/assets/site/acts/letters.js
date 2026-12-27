@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The ten letters of the name: how they stand in a row, how they hold hands, how they hang on the title board.
+// The ten letters of the name: how they stand in a row and how they hold hands.
 import words from '../words.js';
 import { Letter } from '../cast/letter.js';
 import { PAINT } from '../draw/ink.js';
@@ -58,24 +58,6 @@ export const hands = (row, xs, i, dx, y, size, b) => ({
     [0.36, 0.3 + 0.08 * Math.sin(b * Math.PI), -0.9, 'open'],
   ],
 });
-
-// the board: every word on its own line, as big as it will go in this box. On a narrow board every line goes from edge to edge and
-// the letters are drawn taller, as a sign painter does. Of each letter: x, y, size, how much taller
-export function board(l, t, r, d, narrow) {
-  const gap = 10,
-    rows = letters.map((row) =>
-      line(row, (r - l) * (row.length > 4 || narrow ? 1 : 0.8), gap, (d - t) / names.length / 112),
-    ),
-    wide = rows.reduce((s, [size]) => s + 128 * size, 0),
-    tall = narrow ? Math.max(1, Math.min(1.5, (d - t) / wide)) : 1,
-    out = [];
-  let y = narrow ? t : (t + d) / 2 - wide / 2;
-  rows.forEach(([size, xs], k) => {
-    y += (128 * tall - (narrow ? 8 : 0)) * size;
-    letters[k].forEach((_, i) => out.push([(l + r) / 2 + xs[i], y - 14 * size, size, tall]));
-  });
-  return out;
-}
 
 // a thing on a board: no hands, no feet, and a face only when it is awake
 export const STILL = {

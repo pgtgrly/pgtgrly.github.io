@@ -44,6 +44,8 @@ export class World {
     Object.assign(this, { w: innerWidth, h: innerHeight });
     this.aspect = this.w / this.h;
     this.tall = this.aspect < TALL;
+    this.ready = false;
+    this.events = new AbortController();
     this.scene = new T.Scene();
     this.foundry = new Foundry();
     this.flames = new Flames();
@@ -71,6 +73,11 @@ export class World {
       ...this.places.map((p) => p.group),
     );
     this.size();
+  }
+  async warm() {
+    const { scene } = this;
+    await this.look.warm(scene, this.cam);
+    if (this.scene === scene) this.ready = true;
   }
   size() {
     const dpr = Math.min(devicePixelRatio || 1, DPR) * this.scale;
@@ -165,6 +172,8 @@ export class World {
     this.pins.draw(this.here);
   }
   close() {
+    this.events.abort();
+    for (const p of this.places) p.off?.();
     this.foundry.close();
     this.scene.traverse((o) => {
       o.geometry?.dispose();

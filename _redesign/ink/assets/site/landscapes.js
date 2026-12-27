@@ -2,7 +2,7 @@
 // The landscapes: what is painted behind the words on each sheet, except for the studio's (studio.js) and the pond (pond.js).
 // A sheet has `spots`, the places where a drop may fall by itself (across, down, which ink), `build`, which paints what stays,
 // and `live`, which paints what moves, again for every moment.
-import { Sheet, clamp, letters, mix } from './paint.js';
+import { Sheet, letters, mix } from './paint.js';
 import * as P from './pictures.js';
 import { rng } from './brush.js';
 import { fetch, glance } from './crew.js';
@@ -20,24 +20,23 @@ export const nameSheet = {
     const { W, H, tall } = page;
     const sun = new Sheet(),
       nm = new Sheet(),
-      s = tall ? Math.min(W / 3.42, H / 4.4) : Math.min(W / 3.62, H / 2.06),
-      x = tall ? W * 0.05 : (W - s * 3.3) / 2 + s * 0.1,
-      y = tall ? H * 0.425 : H * 0.485;
+      s = tall ? Math.min(W / 3.91, H / 4.4) : Math.min(W / 3.82, H / 2.65),
+      x = tall ? W * 0.086 : (W - s * 3.3) / 2 + s * 0.06,
+      y = tall ? H * 0.425 : H * 0.472;
     P.sun(sun, tall ? W * 0.69 : x + s * 2.62, tall ? H * 0.255 : y - s * 0.42, tall ? W * 0.31 : s * 0.56, {
       c: M.sun,
       k: 0.68,
     });
     const dry = [0.35, 0.45, 0.4, 0.5, 0.42, 0.4, 0.5, 0.42, 0.4, 0.6];
-    letters(nm, 'Pranav', x, y, s, { c: M.INK, dry, pace: 0.085 });
+    letters(nm, $('.n1').textContent, x, y, s, { c: M.INK, dry, pace: 0.085 });
     letters(
       nm,
-      'Garg',
-      tall ? W * 0.23 : x + s * 0.92,
+      $('.n2').textContent,
+      tall ? W * 0.205 : x + s * 0.92,
       tall ? y + s * 1.18 : y + s * 0.9,
       s * (tall ? 1.05 : 0.98),
       { c: M.INK, dry: [0.5, 0.55, 0.42, 0.4, 0.45, 0.4], pace: 0.085 },
     );
-    nm.isName = true;
     this.leak = [
       [x + s * 0.035, y + s * 0.11, 0, s * 0.026],
       [x + s * 2.8, y + s * 0.09, 2, s * 0.028],
@@ -250,7 +249,7 @@ export const endSheet = {
   },
   live(S, e) {
     const { W, H, tall } = page;
-    const s = Math.sin(e.t * 0.7) * 0.8 + Math.sin(e.t * 1.9) * 0.25 + clamp((pt.vx || 0) * 0.004, -2, 2),
+    const s = Math.sin(e.t * 0.7) * 0.8 + Math.sin(e.t * 1.9) * 0.25,
       c = e.M.INK;
     if (tall) {
       P.bamboo(S, W * 0.95, H * 1.02, H * 0.44, 15, {

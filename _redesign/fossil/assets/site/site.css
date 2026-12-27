@@ -28,15 +28,21 @@
 body.front {
   position: relative;
 }
-.lit body.front {
-  touch-action: pan-y pinch-zoom;
-}
 .tag {
   position: relative;
-  background: var(--paper);
+  isolation: isolate;
   color: var(--ink);
   padding: 1.35rem 1.7rem 1.45rem 3.1rem;
   transform: rotate(var(--a, 0deg));
+}
+/* Cut the corners of the paper, keeping the words and focus rings intact. */
+.tag::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: var(--paper);
   clip-path: polygon(17px 0, 100% 0, 100% 100%, 17px 100%, 0 calc(100% - 17px), 0 17px);
 }
 .front h2 {
@@ -134,28 +140,20 @@ body.front {
 .hello {
   width: min(33rem, 100%);
 }
+.lit .first {
+  height: auto;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(16rem, 1fr) auto;
+  align-items: end;
+  gap: 1.25rem;
+  padding-block: 5.1rem 1.4rem;
+}
 .lit .first .spot {
-  position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
-  top: 78px;
-  bottom: 206px;
-}
-.lit .hello {
-  position: absolute;
-  left: var(--gutter);
-  bottom: 22px;
-}
-.on-touch {
-  display: none !important;
-}
-@media (hover: none) {
-  .on-mouse {
-    display: none !important;
-  }
-  .lit .on-touch {
-    display: block !important;
-  }
+  grid-column: 1/-1;
+  align-self: stretch;
+  cursor: pointer;
 }
 .studio,
 .work,
@@ -190,6 +188,10 @@ body.front {
 }
 .next {
   justify-self: start;
+}
+.next .apps-nav {
+  flex-wrap: wrap;
+  gap: 3px;
 }
 .next .big {
   margin-top: 0.4rem;
@@ -240,7 +242,8 @@ body.front {
   font-weight: 700;
   font-size: 1.1rem;
   line-height: 1.3;
-  padding: 0.15rem 0;
+  padding: 0.36rem 0;
+  min-height: 44px;
 }
 .talks span,
 .slips time {
@@ -328,12 +331,13 @@ body.front {
   color: var(--link);
 }
 .lit .desk {
-  position: fixed;
+  position: relative;
   z-index: 6;
-  right: var(--gutter);
-  bottom: 14px;
-  background: var(--paper);
-  padding: 0 0.4rem;
+  background: #35261c;
+  border-radius: 0.25rem;
+  padding: 0.25rem;
+  flex-wrap: wrap;
+  justify-content: center;
   box-shadow: 3px 4px 5px rgb(60 30 8 / 0.45);
 }
 .desk button {
@@ -341,13 +345,14 @@ body.front {
   padding: 0 0.85rem;
   border: 0;
   background: none;
-  color: var(--ink);
+  color: var(--paper);
   font: 700 1rem/1 var(--body);
 }
 .desk button:hover {
   text-decoration: underline;
 }
 .desk [aria-pressed='true'] {
+  color: var(--ink);
   background: #e0c48f;
 }
 .skip {
@@ -385,14 +390,8 @@ body.front {
 .lit .spot img {
   display: none;
 }
-.js:not(.lit) .front h1,
-.js:not(.lit) .front .hello,
-.js:not(.lit) .front main {
+.developing .desk {
   visibility: hidden;
-}
-.lit.brushing,
-.lit.brushing body {
-  cursor: none;
 }
 /* no script: a photograph of the dig, then its tags in order */
 html:not(.js) .front {
@@ -454,11 +453,13 @@ html:not(.js) .shells li:nth-child(even) {
 }
 
 @media (max-width: 59.99rem) {
-  .lit .hello {
-    bottom: 78px;
+  .lit .first {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(15rem, 1fr) auto auto;
+    padding-bottom: 1rem;
   }
-  .lit .first .spot {
-    bottom: 262px;
+  .lit .desk {
+    justify-self: center;
   }
   .work {
     grid-template-columns: minmax(0, 1fr);
@@ -505,21 +506,26 @@ html:not(.js) .shells li:nth-child(even) {
     align-content: center;
   }
   .studio {
-    gap: 0.9rem;
+    gap: 0.7rem;
     min-height: 100vh;
-    padding-block: 3.4rem 5.4rem;
+    padding-block: 3rem;
   }
   .studio .spot {
-    height: 47vw;
-    order: -3;
+    height: min(42vw, 21svh);
   }
   .ledge {
-    order: -2;
-    height: 1rem;
+    height: 1.5rem;
   }
   .studio .spot[data-find='word'] {
-    height: 35vw;
-    order: -1;
+    height: min(37vw, 19svh);
+  }
+  .studio .next {
+    width: 100%;
+  }
+  .next .apps-nav {
+    /* Let the corners of the rotated buttons clear their neighbours. */
+    gap: 2px;
+    margin-right: -0.5rem;
   }
   .studio .more,
   .studio br {
@@ -535,7 +541,7 @@ html:not(.js) .shells li:nth-child(even) {
   }
   .studio .go > * {
     padding: 0 0.5rem;
-    font-size: 0.8rem;
+    font-size: 0.95rem;
     white-space: nowrap;
   }
   .studio .go span {
@@ -550,10 +556,10 @@ html:not(.js) .shells li:nth-child(even) {
     font-size: 1.35rem;
   }
   .studio .tag {
-    padding: 1rem 0.9rem 1.05rem 2.5rem;
+    padding: 0.8rem 0.9rem 0.85rem 2.5rem;
   }
   .work .spot[data-find='walker'] {
-    height: 96vw;
+    height: 79vw;
   }
   .work > .tag:first-child {
     grid-row: auto;
@@ -563,16 +569,18 @@ html:not(.js) .shells li:nth-child(even) {
     margin: 0;
   }
   .work .spot[data-find='amber'] {
-    left: 12px;
-    bottom: 5vh;
-    width: 120px;
-    height: 120px;
+    left: 4px;
+    bottom: 4rem;
+    width: 110px;
+    height: 110px;
   }
   .work {
-    padding-bottom: 26vh;
+    min-height: 0;
+    gap: 0.9rem;
+    padding-bottom: max(3rem, 5svh);
   }
   .work .small {
-    max-width: 16rem;
+    max-width: min(16rem, 100% - 5.5rem);
   }
   .tag {
     padding: 1.15rem 1.15rem 1.25rem 2.7rem;
@@ -582,29 +590,14 @@ html:not(.js) .shells li:nth-child(even) {
     right: auto;
     top: 0.7rem;
   }
-  .lit .first .spot {
-    top: 78px;
-    bottom: 250px;
-  }
-  .lit .hello {
-    right: var(--gutter);
-    bottom: 78px;
-    width: auto;
-  }
-  .lit .desk {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    bottom: 12px;
-    white-space: nowrap;
-    padding: 0 0.2rem;
-  }
   .desk button {
-    padding: 0 0.62rem;
+    padding: 0 0.48rem;
+    font-size: 0.95rem;
   }
   .posts-stop {
-    gap: 1.6rem;
-    padding-top: 24vh;
+    min-height: 0;
+    gap: 1.3rem;
+    padding-top: max(4rem, 6svh);
   }
   .posts-stop .spot[data-find='fern'] {
     left: 40%;
@@ -620,7 +613,7 @@ html:not(.js) .shells li:nth-child(even) {
     height: 17%;
   }
   .posts-stop {
-    padding-bottom: 24vh;
+    padding-bottom: 20vh;
   }
   .slips li:nth-child(n) {
     margin-left: 0;
@@ -642,7 +635,7 @@ html:not(.js) .shells li:nth-child(even) {
     height: 38vw;
   }
   .last {
-    padding-top: 22vh;
+    padding-top: 15vh;
   }
 }
 

@@ -69,11 +69,17 @@ for (let i = 0; i < 40; i++) {
 draw();
 document.documentElement.classList.add('lit');
 addEventListener('resize', fit);
-canvas.addEventListener('pointermove', (e) => (s.pointer = [e.offsetX, e.offsetY]), { passive: true });
-canvas.addEventListener('pointerleave', () => (s.pointer = null));
+let timer;
 canvas.addEventListener('click', (e) => {
+  s.pointer = [e.offsetX, e.offsetY];
+  clearTimeout(timer);
+  timer = setTimeout(() => (s.pointer = null), 3000);
   if (lost) place.throw();
   else place.tap(e.offsetX, e.offsetY);
+  if (calm) {
+    for (let i = 0; i < 40; i++) place.tick(s, 1 / 30);
+    draw();
+  }
 });
 if (!calm) {
   new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(canvas);

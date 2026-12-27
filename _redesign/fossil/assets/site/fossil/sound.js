@@ -6,19 +6,7 @@ import { plan } from '../tune.js';
 export const sound = new Sound(plan);
 
 const play = (name, o) => sound.play(name, o);
-const levels = {};
-// a steady noise is only touched when it changes
-const level = (name, v) => {
-  const k = Math.round(v * 20) / 20;
-  if (!sound.on || levels[name] === k) return;
-  levels[name] = k;
-  sound.steady?.[name]?.level(k);
-};
-
 export const say = {
-  // the brush in the sand: v is how fast it goes
-  brush: (v) => level('sweep', Math.min(1, v * 0.0009)),
-  blow: (on) => level('breath', on ? 1 : 0),
   dig: () => play('dig', { gap: 0.09 }),
   step: (gain) => play('step', { gain }),
   rattle: () => play('rattle', { gap: 0.4 }),
@@ -29,13 +17,8 @@ export const say = {
   win: () => play('win', { gap: 1 }),
   hello: () => play('hello', { gap: 0.6 }),
   bark: () => play('bark', { gap: 0.4 }),
-  hush: () => {
-    level('sweep', 0);
-    level('breath', 0);
-  },
 };
 export const mood = (stop) => {
   if (sound.at === stop) return;
   sound.mood(stop);
-  levels.sweep = levels.breath = 0;
 };

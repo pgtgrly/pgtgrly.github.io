@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first place: the middle of the Sun. The name is the hottest thing in it, and everything else is lit by the name.
+import person from './words.js';
 import { TAU, between, clamp, dice, disc, line, mix, ring, step, thin } from './draw.js';
 import { write } from './letters.js';
 import { Gas, inkOf } from './gas.js';
@@ -31,7 +32,7 @@ const SETTLE = 0.3; // seconds that a lit point is still brighter than it will b
 
 export class Sun {
   size(s) {
-    const text = write(['PRANAV', 'GARG']),
+    const text = write(person.name.toUpperCase().split(/\s+/)),
       wide = text.w + THICK,
       high = text.h + THICK;
     this.n = s.phone
@@ -126,7 +127,7 @@ export class Sun {
     return this.ink.every(([a, b]) => Math.hypot(a - x, b - y) >= this.n * far);
   }
 
-  // where the light wants to be: at the pointer, or else it wanders under the name, between the words and Botch
+  // where the light wants to be: where you tapped, or else it wanders under the name, between the words and Botch
   wish(s) {
     if (this.age < WAKE) return this.age < WAKE * 0.62 ? this.path[0] : this.first;
     if (s.pointer) return [s.pointer[0] - this.x, s.pointer[1] - this.y];

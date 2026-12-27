@@ -37,12 +37,16 @@ export const target = (w, h, o = {}) =>
 export const HASH = `float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}vec2 h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}`;
 // noise is worked out once, into a picture that repeats: its value, its two slopes, and a rougher kind
 export const NOISE = `${HASH}uniform sampler2D uNz;vec3 nd(vec2 p){return textureLod(uNz,p/128.,0.).xyz;}float vn(vec2 p){return textureLod(uNz,p/128.,0.).x;}float fb(vec2 p){return textureLod(uNz,p/128.,0.).w;}`;
-export function noisePicture(r) {
+export async function noisePicture(r, materials) {
   const t = target(1024, 1024, { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping }),
     m = flat(
       `${HASH}vec3 nn(vec2 p,float w){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),d=6.*f*(1.-f),j=mod(i+1.,w);i=mod(i,w);float a=h1(i),b=h1(vec2(j.x,i.y)),c=h1(vec2(i.x,j.y)),e=h1(j);return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+e)*u.x*u.y,d*(vec2(b-a,c-a)+(a-b-c+e)*u.yx));}void main(){vec2 p=v*128.;gl_FragColor=vec4(nn(p,128.),nn(p+.37,128.).x*.5+nn(p*2.+.71,256.).x*.25+nn(p*4.+.13,512.).x*.125+nn(p*8.,1024.).x*.0625);}`,
       {},
     );
+  // Compile the ground, depth and light passes in the same batch as the noise.
+  const passes = new T.Scene();
+  for (const mat of [m, ...materials]) passes.add(new T.Mesh(quad.geometry, mat));
+  await r.compileAsync(passes, eye);
   pass(r, m, t);
   r.setRenderTarget(null);
   m.dispose();
@@ -100,12 +104,12 @@ float zd=rock+cl*earth(k)*(.55+.9*fb(p*.021+5.+k))*mix(1.,.5,near)*(1.-.9*fc);zd
       u,
     );
     this.mInit = flat(
-      `${head}void main(){vec2 p=pg(v);vec4 b=texture2D(uB,v);float k=layer(p);float c=cover(k)*(.55+.9*fb(p*.02+k))*(1.-face(p.y));float lift=b.r-b.g;gl_FragColor=vec4(rests(b.b)+max(0.,c-max(0.,lift-c*.6)*.35),b.a,0.,1.);}`,
+      `${head}void main(){vec2 p=pg(v);vec4 b=texture2D(uB,v);float k=layer(p);float c=b.b<0.?0.:cover(k)*(.55+.9*fb(p*.02+k))*(1.-face(p.y));float lift=b.r-b.g;gl_FragColor=vec4(rests(b.b)+max(0.,c-max(0.,lift-c*.6)*.35),b.a,0.,1.);}`,
       u,
     );
     this.mSettle = flat(
       `${head}void main(){vec4 s=texture2D(uS,v),b=texture2D(uB,v);vec2 p=pg(v);float h=s.r+s.g+b.r+lev(p.y),o=0.,n=0.;for(int i=0;i<4;i++){vec2 e=i==0?vec2(1,0):i==1?vec2(-1,0):i==2?vec2(0,1):vec2(0,-1);vec2 w=v+e*px;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)continue;vec4 s2=texture2D(uS,w),b2=texture2D(uB,w);float d=(h-(s2.r+s2.g+b2.r+lev(p.y-e.y*uCell)));float f=clamp((abs(d)-uTalus)*.21,0.,4.);if(d>0.)o+=min(f,s.r*.24);else n+=min(f,s2.r*.24);}
-float r=s.r-o+n;if(uDt>0.){float k=layer(p);int i=int(k+.5);float f=uOpen[i],x=f-p.x-(fb(p*.012)-.5)*260.;float w=smoothstep(0.,120.,x)*smoothstep(620.,420.,x);float q=rests(b.b);r=mix(r,q,1.-exp(-uDt*17.*w));if(b.b<0.)r=mix(r,min(r,q),1.-exp(-uDt*1.7));if(uUp<0.)r=max(0.,r-uDt*(1.+7.*vn(p*.05+uT*.4)));float g=smoothstep(.5,.72,fb(p*.0045+vec2(uT*.03,-uT*.012)));r+=(q-r)*(1.-exp(-uDt*.045*g));s.b*=exp(-uDt*.05);s.a=min(1.,s.a+uDt*.012*g);}gl_FragColor=vec4(max(0.,r),s.gba);}`,
+float r=s.r-o+n;if(uDt>0.){float k=layer(p);int i=int(k+.5);float f=uOpen[i],x=f-p.x-(fb(p*.012)-.5)*260.;float w=smoothstep(0.,120.,x)*smoothstep(620.,420.,x);float q=rests(b.b);r=mix(r,q,1.-exp(-uDt*17.*w));if(b.b<0.)r=min(r,q);if(uUp<0.)r=max(0.,r-uDt*(1.+7.*vn(p*.05+uT*.4)));float g=smoothstep(.5,.72,fb(p*.0045+vec2(uT*.03,-uT*.012)));r+=(q-r)*(1.-exp(-uDt*.045*g));s.b*=exp(-uDt*.05);s.a=min(1.,s.a+uDt*.012*g);}gl_FragColor=vec4(max(0.,r),s.gba);}`,
       u,
     );
     // one touch of a hand or a foot. New sand here came from "o", and a tool spreads what it lifts

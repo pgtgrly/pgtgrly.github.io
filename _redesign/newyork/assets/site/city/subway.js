@@ -679,8 +679,13 @@ export class Train {
     this.say(0);
     for (const li of document.querySelectorAll('[data-train]')) {
       const go = () => this.call(+li.dataset.train);
-      li.addEventListener('pointerenter', go);
-      li.addEventListener('focusin', go);
+      li.querySelector('[data-call]')?.addEventListener('click', () => {
+        go();
+        if (w.still) {
+          this.say(+li.dataset.train);
+          w.run(1);
+        }
+      });
     }
   }
   names() {

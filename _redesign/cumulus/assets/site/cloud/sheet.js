@@ -86,6 +86,9 @@ export class Studio {
       grain,
       thick,
     };
+    // A strip of the deck may be photographed from three angles. Give
+    // its volume back after the last one, keeping just the flat images.
+    cloud.uses = (cloud.uses || 0) + 1;
     this.jobs.push({ sheet, cloud, values, when, row: 0 });
     this.jobs.sort((a, b) => a.when - b.when || b.row - a.row);
     return sheet;
@@ -106,6 +109,7 @@ export class Studio {
         data: job.cloud.d,
         wrap: [job.cloud.wrap, false, false],
       });
+      job.cloud.d = null;
       const rows = Math.min(lights.h - job.row, Math.max(1, Math.ceil(pixels / lights.w)));
       this.take.set({ ...this.common, ...job.values, field: job.field, full: [lights.w, lights.h] });
       g.draw([lights, form], { part: [0, job.row, lights.w, rows] });
@@ -113,6 +117,10 @@ export class Studio {
       pixels -= rows * lights.w;
       if (job.row < lights.h) break;
       job.sheet.done = true;
+      if (--job.cloud.uses === 0) {
+        job.cloud.field.free();
+        job.cloud.field = null;
+      }
       jobs.shift();
     }
   }

@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// A town on a table, photographed with a tilted lens. The page is the map: scrolling flies between districts, dragging moves the map.
+// A town on a table, photographed with a tilted lens. The page is the map: scrolling flies between districts, a tap lifts a roof.
 import * as T from './kit/three.min.js';
+import { bookmark } from './reader.js';
 import { Look } from './kit/look.js';
 import { clamp, mix, rng } from './kit/shape.js';
 import { V } from './kit/geo.js';
@@ -48,7 +49,7 @@ const look = new Look(canvas, { still }),
   soft = /swiftshader|llvmpipe|software|basic render/i.test(
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
-canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
+canvas.addEventListener('webglcontextlost', () => root.classList.remove('js', 'lit'));
 if (soft && !still && !pinned) look.scale = 0.42;
 look.samples = soft && !still ? 0 : 4;
 look.sky({});
@@ -162,20 +163,23 @@ const D2 = Math.PI / 180,
   };
 function survey() {
   // measure the boards and work out every view again
-  const y = scrollY;
-  tops = secs.map((s) => s.getBoundingClientRect().top + y);
-  tops.push(root.scrollHeight - H + (tops.length > 1 ? 1 : 0));
+  const top = document.querySelector('.top').getBoundingClientRect().bottom + 10;
+  const bottom = document.querySelector('.desk').getBoundingClientRect().top - 10;
   views = secs.map((s) => {
     const id = s.dataset.stop,
       v = town.spotsAt?.[id];
     if (!v) {
-      const wide = narrow ? L.name + 9 : Math.max(L.name + 23, ((L.H * 2 + 34) * 0.97 * W) / H),
+      // Leave the lower-left G clear of the street notice.
+      const wide = narrow
+          ? L.name + 9
+          : Math.max(L.name + 29, ((L.H * 2 + 34) * (H < 600 ? 1.31 : 1.1) * W) / H),
         S = W / wide;
       const yaw = narrow ? -9 : -19,
         pitch = narrow ? 58 : 54,
         B = basis(yaw, pitch),
         C = V(0, 3, (L.A0 + L.B1) / 2 + 1);
-      C.addScaledVector(B.up, narrow ? (-H / S) * 0.07 : (-H / S) * 0.015);
+      C.addScaledVector(B.right, narrow ? -5.5 : -4);
+      C.addScaledVector(B.up, (-H / S) * (narrow || H < 600 ? 0.07 : 0.04));
       return { C, S, yaw, pitch, dead: 0.055, blur: 7 };
     }
     const b = boards.find((b) => b.id === id),
@@ -190,16 +194,21 @@ function survey() {
       B = basis(yaw, pitch);
     Object.assign(b, { w, h, bw, bh, P, yaw, S, pitch });
     town.fits?.[id]?.(bw, bh, b);
+    // When a board is taller than the space between the two signs,
+    // let the reader travel down it before moving to the next district.
     const spare = H - h,
+      over = Math.max(0, top + h - bottom),
       ox = narrow ? 0 : (v.shift || 0) * W,
-      oy = narrow
-        ? Math.max(20 + h / 2, H * 0.5 - spare * 0.28) - H / 2
-        : clamp((v.rise ?? -0.06) * H, 24 + h / 2 - H / 2, H / 2 - 40 - h / 2) || 0,
+      rise = narrow ? -spare * 0.28 : (v.rise ?? -0.06) * H,
+      oy = over ? (top + bottom - H) / 2 : clamp(rise, top - spare / 2, bottom - H + spare / 2),
       C = P.clone()
         .addScaledVector(B.right, -ox / S)
         .addScaledVector(B.up, oy / S);
-    return { C, S, yaw, pitch, dead: 0.075, blur: 2, over: Math.max(0, h + 60 - H) };
+    s.style.minHeight = over ? (over + H * 0.6) / HOLD + 'px' : '';
+    return { C, S, yaw, pitch, dead: 0.075, blur: 2, over };
   });
+  tops = secs.map((s) => s.getBoundingClientRect().top + scrollY);
+  tops.push(root.scrollHeight - H + 1);
 }
 const where = () => {
   const y = scrollY;
@@ -208,7 +217,7 @@ const where = () => {
   return i + clamp((y - tops[i]) / Math.max(1, tops[i + 1] - tops[i]));
 };
 // each stop is held for a while, then the camera flies on
-const HOLD = 0.42,
+const HOLD = 0.64,
   along = (p) => {
     const i = Math.min(secs.length - 1, Math.floor(p)),
       f = p - i;
@@ -219,7 +228,6 @@ town.scrollFor = (v) => {
     f = v - i;
   return tops[i] + (tops[i + 1] - tops[i]) * (f < 1e-3 ? 0.16 * (i > 0) : HOLD + f * (1 - HOLD));
 };
-const pan = (town.pan = { x: 0, z: 0, k: 0, vx: 0, vz: 0, held: false });
 function shoot(dt) {
   const i = clamp(Math.floor(u), 0, views.length - 1),
     a = views[i],
@@ -230,32 +238,18 @@ function shoot(dt) {
     dip =
       clamp(Math.log(Math.max(1, (far * Math.sqrt(a.S * b.S)) / (W * 1.05))), 0, 1.15) *
       Math.pow(Math.sin(Math.PI * t), 1.2);
-  const S = (town.S = Math.exp(mix(Math.log(a.S), Math.log(b.S), t) - dip + pan.k)),
+  const S = (town.S = Math.exp(mix(Math.log(a.S), Math.log(b.S), t) - dip)),
     yaw = mix(a.yaw, b.yaw, t),
-    pitch = clamp(mix(a.pitch, b.pitch, t) + dip * 9 - pan.k * 6, 28, 66),
+    pitch = clamp(mix(a.pitch, b.pitch, t) + dip * 9, 28, 66),
     B = (town.B = basis(yaw, pitch)),
     C = town.C.copy(a.C).lerp(b.C, t);
-  let over = 0;
-  if (a.over && f === 0 && pin == null) {
-    const p = where();
-    over = clamp((p - Math.floor(p)) / HOLD);
-    C.addScaledVector(B.up, (-(over - 0.5) * a.over) / S);
+  if ((a.over || b.over) && pin == null) {
+    const down = clamp((where() - i - 0.08) / (HOLD - 0.16));
+    const lift = mix((0.5 - down) * (a.over || 0), 0.5 * (b.over || 0), t);
+    C.addScaledVector(B.up, lift / S);
   }
-  if (!pan.held) {
-    pan.x += pan.vx * dt;
-    pan.z += pan.vz * dt;
-    pan.vx *= Math.exp(-dt * 4);
-    pan.vz *= Math.exp(-dt * 4);
-  }
-  const [x0, x1, z0, z1] = [L.x[1][0], L.x[3][1], L.z[1][1], L.z[6][0] + 20];
-  C.x += pan.x;
-  C.z += pan.z;
-  const cx = clamp(C.x, x0, x1),
-    cz = clamp(C.z, z0, z1);
-  pan.x += cx - C.x;
-  pan.z += cz - C.z;
-  C.x = cx;
-  C.z = cz;
+  C.x = clamp(C.x, L.x[1][0], L.x[3][1]);
+  C.z = clamp(C.z, L.z[1][1], L.z[6][0] + 20);
   const d = H / 2 / Math.tan((FOV * D2) / 2) / S;
   town.d = d;
   const sway = still ? 0 : i === 0 ? 1 - Math.min(1, t * 1.2) : Math.sin(Math.PI * t);
@@ -341,7 +335,6 @@ function pin2() {
     const flush =
         still ||
         (Math.abs(u - Math.round(u)) < 0.001 &&
-          !pan.k &&
           Math.abs(ax - 1) < 0.03 &&
           Math.abs(ay) < 0.035 &&
           Math.abs(cx) < 0.035 &&
@@ -367,100 +360,10 @@ town.ground = (r, y = 0) => {
   flat.constant = -y;
   return r.intersectPlane(flat, V());
 };
-const zoom = (town.zoom = (f, x = W / 2, y = H / 2) => {
-  const was = pan.k,
-    lim = [Math.log(0.62), Math.log(4.5)],
-    base = town.S / Math.exp(pan.k),
-    max = Math.log(46 / base),
-    k = clamp(
-      pan.k + Math.log(f),
-      Math.max(lim[0], Math.log((narrow ? 3 : 6.4) / base)),
-      Math.min(lim[1], Math.max(0.2, max)),
-    );
-  if (Math.abs(k - was) < 1e-4) return;
-  const a = town.ground(town.ray(x, y));
-  pan.k = k;
-  shoot(0);
-  const b = town.ground(town.ray(x, y));
-  if (a && b) {
-    pan.x += a.x - b.x;
-    pan.z += a.z - b.z;
-  }
-  wake();
+addEventListener('click', (event) => {
+  if (!ready || event.target.closest?.('a, button, .board, .desk, .top')) return;
+  tap(event.clientX, event.clientY);
 });
-const fingers = new Map();
-let moved = 0,
-  gap = 0;
-const target = (e) => !e.target.closest?.('a, button, input, .board, .desk, .top');
-addEventListener('pointerdown', (e) => {
-  if (!target(e) || e.button) return;
-  fingers.set(e.pointerId, [e.clientX, e.clientY]);
-  moved = 0;
-  pan.vx = pan.vz = 0;
-  pan.held = true;
-  gap = 0;
-  if (e.pointerType === 'mouse') root.classList.add('grab');
-});
-addEventListener(
-  'pointermove',
-  (e) => {
-    town.mouse = [e.clientX, e.clientY];
-    const f = fingers.get(e.pointerId);
-    if (!f) return;
-    const dx = e.clientX - f[0],
-      dy = e.clientY - f[1];
-    f[0] = e.clientX;
-    f[1] = e.clientY;
-    moved += Math.abs(dx) + Math.abs(dy);
-    if (fingers.size === 2) {
-      const [a, b] = [...fingers.values()],
-        g = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (gap) zoom(g / gap, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-      gap = g;
-    }
-    if (moved > 6) {
-      const k = fingers.size,
-        sp = Math.sin(town.pitch * D2),
-        a = town.yaw * D2,
-        r = -dx / town.S / k,
-        d = -dy / town.S / sp / k,
-        x = Math.cos(a) * r + Math.sin(a) * d,
-        z = -Math.sin(a) * r + Math.cos(a) * d;
-      pan.x += x;
-      pan.z += z;
-      const n = performance.now(),
-        dt = clamp((n - (pan.at || 0)) / 1000, 0.004, 0.1);
-      pan.at = n;
-      pan.vx = mix(pan.vx, x / dt, 0.4);
-      pan.vz = mix(pan.vz, z / dt, 0.4);
-      if (still) pan.vx = pan.vz = 0;
-      wake();
-    }
-  },
-  { passive: true },
-);
-const up = (e) => {
-  const had = fingers.delete(e.pointerId);
-  if (fingers.size) {
-    gap = 0;
-    return;
-  }
-  pan.held = false;
-  root.classList.remove('grab');
-  if (performance.now() - (pan.at || 0) > 90) pan.vx = pan.vz = 0;
-  if (had && moved < 9 && e.type === 'pointerup') tap(e.clientX, e.clientY);
-};
-addEventListener('pointerup', up);
-addEventListener('pointercancel', up);
-addEventListener(
-  'wheel',
-  (e) => {
-    if (!e.ctrlKey) return;
-    e.preventDefault();
-    zoom(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
-  },
-  { passive: false },
-);
 town.house = (r) => {
   // which building is under the finger
   let best = null,
@@ -503,21 +406,10 @@ const place = () => {
   const v = pin ?? along(where());
   return reduced && pin == null ? Math.round(v) : v;
 };
-function tick(dt, blind) {
-  const to = place(),
-    was = u;
-  u = seen < -1 || still ? to : u + (to - u) * Math.min(1, dt * 8);
-  if (Math.abs(to - u) < 4e-4) u = to;
-  if (Math.abs(to - u) > 1.7) u = to;
-  const go = Math.abs(u - was);
-  if (go > 0 && !pan.held) {
-    const e = Math.exp(-go * 9);
-    pan.x *= e;
-    pan.z *= e;
-    pan.k *= e;
-    if (Math.abs(pan.k) < 0.003 && go) pan.k = 0;
-    if (Math.hypot(pan.x, pan.z) < 0.02) pan.x = pan.z = 0;
-  }
+function tick(dt, blind, elapsed = dt) {
+  const to = place();
+  u = seen < -1 || still ? to : u + (to - u) * Math.min(1, elapsed * 10);
+  if (Math.abs(to - u) < 4e-4 || Math.abs(to - u) > 1.7) u = to;
   seen = town.u = u;
   town.t += dt;
   root.classList.toggle('away', u > 0.12);
@@ -579,7 +471,7 @@ const frame = (now) => {
   last = now;
   if (!document.hidden) {
     adapt(raw); // before the picture: a new size empties the canvas
-    tick(clamp(raw, 0.001, 0.05));
+    tick(clamp(raw, 0.001, 0.05), false, raw);
   }
   requestAnimationFrame(frame);
 };
@@ -651,37 +543,43 @@ function* make() {
 }
 const work = make(),
   open = () => {
+    const restore = bookmark();
     root.classList.add('lit');
     root.classList.toggle('still', still);
     W = 0;
     fit();
     ready = true;
     survey();
+    restore((i) => scrollTo({ top: town.scrollFor(i), behavior: 'instant' }));
     town.opened?.();
   };
-const step = () => {
-  const end = performance.now() + (pinned || still ? 1e5 : 26);
-  let r;
-  do {
-    r = work.next();
-  } while (!r.done && performance.now() < end);
-  if (!r.done) return requestAnimationFrame(step);
+async function build() {
+  for (;;) {
+    const end = performance.now() + 20;
+    let part;
+    do {
+      part = work.next();
+    } while (!part.done && performance.now() < end);
+    if (part.done) break;
+    await new Promise(requestAnimationFrame);
+  }
+  light();
+  await Promise.all([document.fonts.ready, look.warm(scene, cam)]);
   open();
   if (pinned) {
     run(+(q.get('warm') || 40));
-    console.info('tris', look.tris, 'calls', look.calls, 'made in', Math.round(performance.now()));
     document.title += ' ready';
   } else if (still) {
     run(40);
   } else {
+    tick(0.001);
     last = performance.now();
     requestAnimationFrame(frame);
   }
-};
+}
 window.photograph = (v, warm = 20) => {
   pin = u = v;
   seen = -9;
-  pan.x = pan.z = pan.k = 0;
   survey();
   run(warm);
   return [look.tris, look.calls];
@@ -707,8 +605,18 @@ town.taps.unshift((r, x, y) => {
 });
 addEventListener('focusin', (e) => {
   const s = e.target.closest?.('.board')?.closest('.stop');
-  if (s && ready && Math.abs(u - secs.indexOf(s)) > 0.02)
-    scrollTo({ top: town.scrollFor(secs.indexOf(s)), behavior: still ? 'instant' : 'smooth' });
+  if (!s || !ready) return;
+  const i = secs.indexOf(s),
+    over = views[i].over;
+  let to = town.scrollFor(i);
+  if (over) {
+    const b = e.target.closest('.board');
+    let y = e.target.offsetHeight / 2;
+    for (let el = e.target; el && el !== b; el = el.offsetParent) y += el.offsetTop;
+    const part = clamp((y - (b.offsetHeight - over) / 2) / over);
+    to = tops[i] + (tops[i + 1] - tops[i]) * (0.08 + part * (HOLD - 0.16));
+  }
+  if (over || Math.abs(u - i) > 0.02) scrollTo({ top: to, behavior: 'instant' });
 });
 fit();
-step();
+await build();

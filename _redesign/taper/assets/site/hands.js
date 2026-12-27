@@ -1,47 +1,17 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What the visitor does with a pointer or a finger, turned into breath, prints and taps.
+// A tap can light or put out a flame, leave a print or send light through the comb.
 import * as T from './kit/three.min.js';
 import { PRINTS } from './wax/matter.js';
 
-const STILL = 9; // pixels: a finger that moved less than this has tapped
-const QUICK = 420; // milliseconds
-
 export class Hands {
   constructor(view, world) {
-    Object.assign(this, { world, ray: new T.Raycaster(), n: 0, down: null });
-    const at = (e) => [(e.clientX / world().w) * 2 - 1, 1 - (e.clientY / world().h) * 2];
-    view.addEventListener('pointermove', (e) => {
+    Object.assign(this, { world, ray: new T.Raycaster(), n: 0 });
+    view.addEventListener('click', (e) => {
       const w = world();
-      if (!w) return;
-      const [x, y] = at(e);
-      w.breath.move(x, y, e.timeStamp);
-      if (e.pointerType === 'mouse') w.eye.want = [x, y];
-      w.places[w.here.i].point?.(...this.on(x, y));
+      if (!w?.ready || e.target.closest('a, button')) return;
+      w.shown = null;
+      this.tap((e.clientX / w.w) * 2 - 1, 1 - (e.clientY / w.h) * 2);
     });
-    view.addEventListener('pointerleave', () => {
-      const w = world();
-      w?.breath.leave();
-      if (w) w.eye.want = [0, 0];
-    });
-    view.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('a, button')) return;
-      this.down = [e.clientX, e.clientY, e.timeStamp];
-      if (world()) {
-        world().breath.move(...at(e), e.timeStamp);
-        world().breath.press(true);
-      }
-    });
-    const up = (e) => {
-      const { down } = this;
-      this.down = null;
-      world()?.breath.press(false);
-      if (e.pointerType !== 'mouse') world()?.breath.leave();
-      if (!down || e.type !== 'pointerup' || e.target.closest?.('a, button')) return;
-      if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < STILL && e.timeStamp - down[2] < QUICK)
-        this.tap(...at(e));
-    };
-    addEventListener('pointerup', up);
-    addEventListener('pointercancel', up);
   }
   // a place on the picture, on the plane that the eye rests on
   on(x, y) {

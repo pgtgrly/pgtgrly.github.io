@@ -11,7 +11,7 @@ import { bang } from './bang.js';
 export const VIEW = [
   {
     d: [[0.04, 1.42, 3.15], [0.02, 1.32, -2.4], 41.5, 0, 0.045],
-    p: [[0.02, 1.46, 3.0], [0.02, 1.46, -2.4], 47, 0, 0.13],
+    p: [[0.02, 1.46, 3.0], [0.02, 1.46, -2.4], 49, 0, 0.112],
   },
   {
     d: [[-0.35, 1.5, 1.75], [0.62, 0.52, -1.0], 48, 0.2, 0],
@@ -28,7 +28,7 @@ export const VIEW = [
   { d: [[0.0, 1.3, 2.75], [0, 2.1, -2.4], 62, -0.3, 0], p: [[0, 1.34, 2.75], [0, 2.1, -2.4], 66, 0, 0.16] },
   {
     d: [[0.04, 1.42, 3.15], [0.02, 1.32, -2.4], 41.5, 0, 0.045],
-    p: [[0.02, 1.46, 3.0], [0.02, 1.46, -2.4], 47, 0, 0.13],
+    p: [[0.02, 1.46, 3.0], [0.02, 1.46, -2.4], 76, 0, 0.235],
   },
 ];
 export const P0 = V(),
@@ -39,7 +39,8 @@ export let lean = [0, 0];
 export function aim() {
   const i = Math.min(LAST, Math.floor(state.u)),
     j = Math.min(LAST, i + 1),
-    e = smooth(0.06, 0.94, state.u - i),
+    // Pull back in time for the last card. On a tall screen it takes the lower half.
+    e = smooth(0.06, i === LAST - 1 ? 0.7 : 0.94, state.u - i),
     k = tall ? 'p' : 'd',
     a = VIEW[i][k],
     b = VIEW[j][k],

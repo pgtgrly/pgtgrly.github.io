@@ -271,20 +271,8 @@ export function rooms(town) {
     model: (f, p) => {
       f(0, 0, 2.6, 0.1, 1.7, '#6f8f3c', K.lawn, 0.8);
       for (const x of [-1.1, 1.1]) for (const z of [-0.7, 0.7]) f(x, z, 0.1, 0.8, 0.1, wood);
-      'PRANAV'
-        .split('')
-        .forEach((q, i) =>
-          f(
-            -0.9 + i * 0.34,
-            -0.3,
-            0.26,
-            0.12,
-            0.36,
-            ['#d9523f', '#eba42b', '#2f8f6b', '#2a7f9e', '#d56a8c', '#7a62ad'][i],
-            K.shine,
-            0.9,
-          ),
-        );
+      const roofs = ['#d9523f', '#eba42b', '#2f8f6b', '#2a7f9e', '#d56a8c', '#7a62ad'];
+      roofs.forEach((colour, i) => f(-0.9 + i * 0.34, -0.3, 0.26, 0.12, 0.36, colour, K.shine, 0.9));
       for (let i = 0; i < 4; i++)
         f(
           -0.9 + i * 0.34,

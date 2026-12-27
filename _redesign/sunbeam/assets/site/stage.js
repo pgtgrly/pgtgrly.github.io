@@ -14,7 +14,7 @@
 //
 //   s.u        0 at the first place, 1 at the second, and in between on the way
 //   s.W, s.H   the size of the window; s.phone is true for a narrow or upright one; s.e is 1 on a middling screen
-//   s.pointer  where somebody is pointing, or null
+//   s.pointer  where somebody last tapped, or null
 //   s.lamp     [x, y, how strong, how wide it is itself]: where the light is. s.hearth and s.flash are two more. s.rush
 //              [x, y, how much] draws everything out from a place, for the falls. All of them are for one picture only,
 //              and have to be said again for the next
@@ -33,11 +33,11 @@ const SETTLED = 66; // frames after which whatever was begun is there to see
 const SAID = 0.76; // how far down the window the scene says something, as in site.css
 const SOON = 70; // px of the page in which that comes and goes
 const SOFT = 9; // how quickly the picture follows the page
-const POINTED = 3.5; // seconds that a pointer counts after it last moved
+const POINTED = 3.5; // seconds that the light stays where it was sent
 const HOPELESS = 0.1; // and longer than this it won't ever get there with the lamp
 const SLOW = 0.038; // seconds for a frame: when it takes longer than this, fewer pixels. A phone that saves its battery takes 0.033
 
-export function stage({ places, ways, wide }) {
+export async function stage({ places, ways, wide }) {
   const stops = [...document.querySelectorAll('.stop')],
     all = Object.values(places),
     plates = stops.map((e) => e.querySelector('.plate')),
@@ -76,10 +76,10 @@ export function stage({ places, ways, wide }) {
 
   /* ---- the sheets ---- */
   const sheet = (how) => document.createElement('canvas').getContext('2d', how);
-  function sheets() {
+  async function sheets() {
     s.fire = sheet({ alpha: false });
     try {
-      light = ask.has('flat') ? null : lamp(canvas);
+      light = ask.has('flat') ? null : await lamp(canvas);
     } catch {
       light = null;
     }
@@ -194,13 +194,21 @@ export function stage({ places, ways, wide }) {
     for (const q of says) {
       const gone = scrollY + q.line - q.top, // since it got to its place
         shown = Math.min(1, Math.max(0, Math.min(gone + SOON, q.tall - gone + SOON) / SOON));
-      if (shown !== q.shown) q.words.style.opacity = q.shown = shown;
+      // Bring the note in as a whole so even a pause at its edge is legible.
+      const read = +(shown > 0.36);
+      if (read !== q.shown) q.words.style.opacity = q.shown = read;
     }
   }
-  // how much of the ruler can be seen: words that have no panel of their own don't like it under them
-  function clear(i, k) {
-    const free = plates[i + 1] ? 1 : (all[i + 1].below + all[i + 1].words.y - s.H) / (s.H * 0.08);
-    return Math.max(0, Math.min(1, k * 18, (1 - k) * 18, free));
+  // The picture eases to a halt. The words follow the page immediately.
+  // Reserve the bottom for the ruler only while *neither* page is there.
+  function readScale() {
+    const target = held ? s.u : where(),
+      i = Math.floor(target),
+      k = target - i;
+    const bottom = scrollY + s.H;
+    if (k <= 0.02 || k >= 0.98 || bottom < until[i] + s.H + 90 || bottom >= from[i + 1] - 8)
+      return size(0, 0);
+    size(width(wide[i], k), 1);
   }
   // the light falls on the page's own panels too
   function shine(i) {
@@ -222,13 +230,12 @@ export function stage({ places, ways, wide }) {
       k = s.u - i;
     settle(i);
     speak();
+    readScale();
     if (k <= 0.001) {
       all[i].draw(c, s);
       shine(i);
-      size(0, 0);
     } else {
       settle(i + 1);
-      size(width(wide[i], k), clear(i, k));
       ways[i](c, s, k, places);
     }
     light?.draw({ back: c.canvas, front: s.near.canvas, glow: s.fire.canvas }, s, s.mood);
@@ -246,8 +253,8 @@ export function stage({ places, ways, wide }) {
     show();
     // a tired machine gets fewer pixels, twice at most, and then no lamp. One that can't do it at all gets none at once
     if (real < 0.7 && ++frames > 12) late += (real - late) * (frames < 40 ? 0.12 : 0.05);
-    if ((frames > 40 && late > HOPELESS && light) || (frames > 120 && late > SLOW && (cut > 0.5 || light))) {
-      const less = late < HOPELESS && cut > 0.5;
+    if ((frames > 40 && late > HOPELESS && light) || (frames > 120 && late > SLOW && (cut > 0.55 || light))) {
+      const less = !light || (late < HOPELESS && cut > 0.55);
       frames = late = 0;
       if (less) {
         cut *= 0.72;
@@ -258,7 +265,7 @@ export function stage({ places, ways, wide }) {
     requestAnimationFrame(frame);
   }
 
-  sheets();
+  await sheets();
   fit();
   document.documentElement.classList.add('lit');
   measure();
@@ -270,12 +277,6 @@ export function stage({ places, ways, wide }) {
     measure();
   }).observe(document.body);
 
-  const onWords = (e) => e.target.closest?.('a, button, .plate');
-  addEventListener(
-    'pointermove',
-    (e) => (point = onWords(e) ? null : { x: e.clientX, y: e.clientY, left: POINTED }),
-    { passive: true },
-  );
   // on the canvas itself: an iPhone sends no click to the window for a tap on a picture
   function tapped(e) {
     point = { x: e.clientX, y: e.clientY, left: POINTED };

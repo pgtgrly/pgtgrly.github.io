@@ -5,6 +5,7 @@
 //
 // Shadows: the near sheet is unrolled around the light (angle across, distance down), and everything between the light
 // and a place is added up, by adding each half to the next, eight times over. Then one look tells how much gets through.
+import { linked, prepared } from './linking.js';
 import { VERTEX, ADD, BLUR, COPY, FINAL, UNROLL } from './shaders.js';
 
 const ANGLES = 1536,
@@ -12,7 +13,7 @@ const ANGLES = 1536,
 const FEW = 3; // the picture that light is stopped in is this many times smaller than the window
 export const GLOW = 4; // and the one with what burns by itself
 
-export function lamp(canvas) {
+export async function lamp(canvas) {
   const gl = canvas.getContext('webgl2', {
     alpha: false,
     antialias: false,
@@ -38,15 +39,19 @@ export function lamp(canvas) {
       gl.shaderSource(s, text);
       gl.compileShader(s);
       gl.attachShader(p, s);
+      gl.deleteShader(s);
     }
     gl.bindAttribLocation(p, 0, 'at');
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'no program');
     const where = {};
-    for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
-      const { name, size, type } = gl.getActiveUniform(p, i);
-      where[name.replace('[0]', '')] = { at: gl.getUniformLocation(p, name), size, type };
-    }
+    linked(gl, p, () => {
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+        throw new Error(gl.getProgramInfoLog(p) || 'no program');
+      for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
+        const { name, size, type } = gl.getActiveUniform(p, i);
+        where[name.replace('[0]', '')] = { at: gl.getUniformLocation(p, name), size, type };
+      }
+    });
     return { p, where };
   }
   const how = {
@@ -71,6 +76,8 @@ export function lamp(canvas) {
   const P = Object.fromEntries(
     Object.entries({ COPY, UNROLL, ADD, BLUR, FINAL }).map(([k, source]) => [k, program(source)]),
   );
+
+  await prepared(gl);
 
   /* ---- sheets ---- */
   function sheet(round = false) {

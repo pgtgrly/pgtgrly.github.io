@@ -52,10 +52,11 @@ export class End extends Place {
     const over = tall ? ends : aside;
     const [x, z, wide] = set.button;
     put($('[data-pin="pass"]'), [x, Math.max(z, over ? over.o[2] + over.high + ROW : 0), wide]);
-    $('[data-light]')?.addEventListener('click', () => this.pass());
+    $('[data-light]')?.addEventListener('click', () => this.pass(), { signal: this.world.events.signal });
   }
   pass() {
-    this.passed ??= 0;
+    this.world.shown = null;
+    this.passed ??= this.world.still ? 99 : 0;
     this.world.sound('catch', 0);
   }
   tap(x, y, z, flame) {

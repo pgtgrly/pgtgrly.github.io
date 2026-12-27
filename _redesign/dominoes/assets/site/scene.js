@@ -19,7 +19,6 @@ const calm = Q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').ma
 const NARROW = 0.85; // narrower than this for its height, the hall is laid out for a phone
 const STUDIO = 4;
 const END = stops.length - 1;
-const HOLD = 340; // milliseconds a stone is pressed until it is taken out
 const [SLOW, PATIENCE, COARSE] = [24, 40, 0.5]; // milliseconds a frame that are too many, frames until something is done, and the fewest pixels
 
 const card = open(canvas).getExtension('WEBGL_debug_renderer_info');
@@ -61,6 +60,8 @@ const fonts = {
 const slim = () => innerWidth < innerHeight * NARROW;
 let narrow = slim();
 let stage = new Stage(canvas, { words, fonts, narrow, quality, say });
+let rebuilding = false;
+await stage.prepare();
 
 /* ---- the page ---- */
 let marks = [];
@@ -95,7 +96,12 @@ function free(el, i) {
 function measure() {
   const most = root.scrollHeight - innerHeight;
   marks = stops.map((el, i) =>
-    i === 0 ? 0 : i === END ? most : el.offsetTop + (el.offsetHeight - innerHeight) / 2,
+    // The last stone lies flat for the full length of the sticky footer.
+    i === 0
+      ? 0
+      : i === END
+        ? Math.min(most, el.offsetTop)
+        : el.offsetTop + (el.offsetHeight - innerHeight) / 2,
   );
   stage.tour.size(innerWidth / canvas.clientHeight, stops.map(free));
 }
@@ -115,33 +121,6 @@ function size() {
   measure();
 }
 
-/* on a wide window the titles on the walls are the links */
-const posts = [...document.querySelectorAll('.posts li')];
-document.querySelector('.posts').classList.toggle('on-walls', !narrow);
-function hang() {
-  if (narrow) return;
-  const { walls } = stage.course.shelf;
-  const near = Math.abs(u - 3) < 0.6;
-  posts.forEach((li, i) => {
-    const w = walls[i];
-    const there = near && w && wave < w.from + 12;
-    li.classList.toggle('gone', !there);
-    if (!there) return;
-    const seen = [0, w.h].flatMap((y) => [-1, 1].map((s) => stage.cam.on([w.x + (s * w.w) / 2, y, w.z])));
-    const [xs, ys] = [0, 1].map((k) =>
-      seen.map((p) => ((k ? 1 - p[1] : 1 + p[0]) / 2) * (k ? canvas.clientHeight : innerWidth)),
-    );
-    const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-    const { left, top } = li.parentElement.getBoundingClientRect();
-    li.firstElementChild.style.cssText = `left:${box[0] - left}px;top:${box[1] - top}px;width:${box[2] - box[0]}px;height:${box[3] - box[1]}px`;
-  });
-}
-
-for (const li of posts)
-  li.firstElementChild.addEventListener(
-    'focus',
-    () => narrow || Math.abs(u - 3) < 0.3 || scrollTo({ top: down(3), behavior: 'instant' }),
-  );
 // what is written on the floor goes when the wave gets there, and what is on the back of the last stone comes when it lies down
 const [floor, slab] = ['.floor', '.slab'].map((s) => document.querySelector(s));
 function show(el, k) {
@@ -170,59 +149,25 @@ function stone(e, most) {
   const p = stage.cam.down(...at(e), 0.035);
   return p ? stage.live.near(p[0], p[2], wave, most) : -1;
 }
-let hand = null;
+let runs = [];
 function push(i) {
   if (i < 0) return;
-  const { n } = stage.live.push(i, wave);
-  if (calm) return;
+  const { n, up } = stage.live.push(i, wave);
+  if (calm) {
+    stage.live.now = up - 1;
+    draw();
+    return;
+  }
   const x = stage.course.set.at[i * 4];
   say('tick', { x, gain: 0.7 });
-  hand.runs.push({ n, x, left: n });
+  runs.push({ n, x, left: n });
 }
-// held long enough: it comes off the floor, and leaves a gap that no wave gets across
-function take() {
-  hand.up = true;
-  const i = stone({ clientX: hand.x, clientY: hand.y }, touch ? 0.09 : 0.045);
-  if (i < 0) return;
-  stage.live.lift(i);
-  say('lift', { x: stage.course.set.at[i * 4] });
-}
-addEventListener('pointerdown', (e) => {
-  if (!ours(e) || e.button) return;
+addEventListener('click', (e) => {
+  if (rebuilding || !ours(e) || e.button) return;
   const found = who(at(e));
-  hand = {
-    ...hand,
-    x: e.clientX,
-    y: e.clientY,
-    from: performance.now(),
-    found,
-    runs: hand?.runs ?? [],
-    drag: e.pointerType === 'mouse',
-    down: true,
-    up: false,
-  };
-  if (e.pointerType === 'mouse' && !found) e.preventDefault();
-});
-addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'touch') return;
-  if (hand?.down && hand.drag && !hand.found && Math.hypot(e.clientX - hand.x, e.clientY - hand.y) > 5) {
-    hand.moved = true;
-    push(stone(e, 0.03));
-  }
-  if (!hand?.down) root.style.cursor = ours(e) && (who(at(e)) || stone(e, 0.03) >= 0) ? 'pointer' : '';
-});
-addEventListener('pointercancel', () => hand && (hand.down = false));
-addEventListener('pointerup', (e) => {
-  if (!hand?.down) return;
-  hand.down = false;
-  if (hand.moved || Math.hypot(e.clientX - hand.x, e.clientY - hand.y) > 9) return void (hand.moved = false);
-  if (hand.found === 'bomb') stage.crew.light();
-  else if (hand.found) stage.crew.press(hand.found);
-  else {
-    const i = stone(e, touch ? 0.09 : 0.045);
-    if (i < 0) return;
-    if (!hand.up) push(i);
-  }
+  if (found === 'bomb') stage.crew.light();
+  else if (found) stage.crew.press(found);
+  else return push(stone(e, touch ? 0.09 : 0.045));
   if (calm) settle();
 });
 for (const b of document.querySelectorAll('[data-do="bang"]'))
@@ -234,12 +179,17 @@ for (const b of document.querySelectorAll('[data-do="again"]'))
     if (calm) return scrollTo({ top: 0, behavior: 'instant' });
     // the whole morning backwards, in a few seconds
     say('setup', { x: 0 });
-    rewind = { from: scrollY, t: 0 };
+    rewind = { from: scrollY, top: scrollY, t: 0 };
   });
 let rewind = null;
-addEventListener('wheel', () => (rewind = null), { passive: true });
-addEventListener('touchstart', () => (rewind = null), { passive: true });
-addEventListener('keydown', () => (rewind = null));
+// A scroll away from the last position we set gives control back to the reader.
+addEventListener(
+  'scroll',
+  () => {
+    if (rewind && Math.abs(scrollY - rewind.top) > 1) rewind = null;
+  },
+  { passive: true },
+);
 apps.on(({ app }) => {
   const i = list.indexOf(app);
   if (calm) {
@@ -287,49 +237,51 @@ function noises(dt, from, to) {
 }
 function tick(dt) {
   time += dt;
-  if (hand?.down && !hand.moved && !hand.found && !hand.up && performance.now() - hand.from > HOLD) take();
   if (rewind) {
     rewind.t += dt;
     const k = clamp(rewind.t / 9, 0, 1);
-    scrollTo({ top: rewind.from * (1 - k * k * (3 - 2 * k)), behavior: 'instant' });
+    rewind.top = rewind.from * (1 - k * k * (3 - 2 * k));
+    scrollTo({ top: rewind.top, behavior: 'instant' });
     if (k >= 1) rewind = null;
   }
   const to = pinned ?? where(scrollY);
   const was = u;
-  u = Math.abs(to - u) < 1e-5 ? to : u + (to - u) * (1 - Math.exp(-dt * (rewind ? 20 : 8)));
+  // As it lands, shorten the camera lag. Even a slow phone should
+  // reach the links while the last domino is still in view.
+  const rate = rewind ? 20 : to === END ? 18 : 8;
+  u = Math.abs(to - u) < (to === END ? 0.008 : 1e-5) ? to : u + (to - u) * (1 - Math.exp(-dt * rate));
   const from = wave;
   wave = stage.tour.wave(u);
   if (Math.round(was) !== Math.round(u)) sound.mood(Math.round(u));
   if (from !== wave) noises(dt, from, wave);
   const near = Math.abs(u - STUDIO) < 0.3;
   stage.live.tick(dt);
-  if (hand?.runs.length) {
-    for (const r of hand.runs) {
+  if (runs.length) {
+    for (const r of runs) {
       const n = Math.min(r.left, Math.ceil(dt * RATE * Math.max(1, r.n / 60)));
       if (n) say('fall', { x: r.x, speed: n / dt, gap: 0.03, gain: 0.8 });
       r.left -= n;
     }
-    hand.runs = hand.runs.filter((r) => r.left > 0);
+    runs = runs.filter((r) => r.left > 0);
   }
   stage.board.tick(dt);
   stage.crew.tick(dt, near && pinned === null);
   stage.balloons.tick(dt, wave, Math.abs(u - 3.5) < 0.2);
   stage.bits.tick(dt);
   shake *= Math.exp(-dt * 4.5);
-  const alive =
-    from !== wave || near || stage.bits.list.length || stage.live.now < stage.live.end || stage.live.held;
+  const alive = from !== wave || near || stage.bits.list.length || stage.live.now < stage.live.end;
   quiet = alive ? 0 : quiet + dt;
 }
 function draw() {
+  if (rebuilding || lost) return;
   shot = stage.tour.at(u);
   if (shake > 0.002) {
     const s = shake * 0.02;
     shot.p = shot.p.map((v, i) => v + s * Math.sin(time * (47 + i * 13)));
   }
   stage.draw(shot, time);
-  hang();
   show(floor, clamp(1.5 - u * 12, 0, 1));
-  show(slab, clamp((wave - stage.giants.last.to) / 3, 0, 1));
+  show(slab, Number(wave > stage.giants.last.to));
 }
 /* a still picture: everything has come to rest */
 function settle() {
@@ -359,6 +311,7 @@ function pace(ms) {
 function frame(now) {
   if (document.hidden || lost) return;
   requestAnimationFrame(frame);
+  if (rebuilding) return;
   // nothing but dust moves: a third of the frames are enough
   const still = quiet > 1 && before++ % 3;
   if (still) return;
@@ -385,14 +338,24 @@ root.classList.add('lit');
 root.classList.toggle('calm', calm);
 
 let soon;
-const again = () => {
-  if (slim() !== narrow) {
-    // another shape of window: another floor
+const again = async () => {
+  if (rebuilding || lost) return;
+  // A turn can arrive while the new floor is still being made.
+  while (slim() !== narrow) {
+    rebuilding = true;
     narrow = slim();
-    document.querySelector('.posts').classList.toggle('on-walls', !narrow);
-    for (const li of posts) li.firstElementChild.style.cssText = '';
     clear();
-    stage = new Stage(canvas, { words, fonts, narrow, quality, say });
+    try {
+      stage = new Stage(canvas, { words, fonts, narrow, quality, say });
+      await stage.prepare();
+    } catch (error) {
+      console.warn(error);
+      lost = true;
+      root.classList.remove('js', 'lit');
+      return;
+    } finally {
+      rebuilding = false;
+    }
   }
   size();
   calm ? settle() : draw();
@@ -410,6 +373,7 @@ document.addEventListener('visibilitychange', () => {
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   lost = true;
+  root.classList.remove('js', 'lit');
 });
 
 const run = (n) => {

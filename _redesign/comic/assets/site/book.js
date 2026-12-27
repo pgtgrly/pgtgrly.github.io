@@ -7,7 +7,7 @@ import * as SCENES from './panels/index.js';
 
 const BEAT = 82; // ms between two drawings: twelve a second, as drawn films do it
 const DT = 1 / 12;
-const DRAWN = 1.25; // seconds from blank paper to a finished panel
+const DRAWN = 0.75; // seconds from blank paper to a finished panel
 const APART = 0.15; // and each window of a strip starts this much later
 const [SLOW, LEAST] = [46, 0.72]; // ms a frame before it draws smaller, and how small it may go
 const FULL = 3; // an age at which every panel is done
@@ -81,6 +81,15 @@ export class Book {
   make(v) {
     if (!v.scene) SCENES[v.name](v);
   }
+  async prepare(v) {
+    if (v.ready) return;
+    this.make(v);
+    v.warming ??= this.press.r.compileAsync(v.scene, v.cam);
+    await v.warming;
+    v.ready = true;
+    v.fresh = false;
+    this.dirty = true;
+  }
   #fit(v) {
     const size = `${v.w}x${v.h} ${v.gut}`;
     if (v.fitted === size) return false;
@@ -139,7 +148,7 @@ export class Book {
   }
   shoot() {
     this.press.tris = this.press.calls = 0;
-    for (const v of this.views) if (v.scene && this.near(v)) this.draw(v);
+    for (const v of this.views) if (v.ready && this.near(v)) this.draw(v);
     this.compose();
     return [this.press.tris, this.press.calls];
   }
@@ -147,9 +156,9 @@ export class Book {
   async open(breath = 60) {
     const away = (v) => Math.abs(v.y - scrollY);
     for (const v of [...this.views].sort((a, b) => away(a) - away(b))) {
+      if (v.ready) continue;
       await wait(breath);
-      this.make(v);
-      v.fresh = false;
+      await this.prepare(v);
     }
   }
   run() {
@@ -169,7 +178,7 @@ export class Book {
   }
   #hold() {
     for (const v of this.views)
-      if (v.scene && this.near(v) && !v.fresh) {
+      if (v.ready && this.near(v) && !v.fresh) {
         if (v.age < FULL) this.settle(v);
         this.draw(v);
       }
@@ -182,7 +191,7 @@ export class Book {
       this.size();
     }
     for (const v of this.views) {
-      if (!v.scene || !this.near(v)) continue;
+      if (!v.ready || !this.near(v)) continue;
       if (this.seen(v)) {
         if (!v.age) this.story.sound('scratch');
         this.step(v);
