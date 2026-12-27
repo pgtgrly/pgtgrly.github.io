@@ -3,6 +3,8 @@
 import { state } from './state.js';
 import { clamp } from './kit/shape.js';
 import { write, ink } from './kit/strokes.js';
+import { apps } from './apps.js';
+import { draw as impression } from './marks.js';
 import { tiles as letterTiles } from './words.js';
 import { root, qs, band, still, calm, N, TAN, canvas, stops, $, mod, fail } from './zoom.js';
 import { gl, par, done, bake } from './gpu.js';
@@ -103,6 +105,7 @@ if (!band) {
     if (i === 1) {
       const b = plan[1].u.uBomb;
       if (Math.hypot(x - b[0], y - b[1]) < b[2] * 1.25) return blow();
+      if (state.tCharm) return;
       const q = tiles.find((q) => q.s > 0.5 && !q.go && Math.hypot(q.x - x, q.y - y) < plan[1].tiles.s * 1.4);
       if (q) send(q, [q.x, q.y, 0.115, q.a], 0, 0.5, 6.283);
     }
@@ -156,6 +159,49 @@ if (band) addEventListener('scroll', wake, { passive: true });
 const first = band ? +band.dataset.level || 0 : state.pin != null ? mod(Math.floor(state.pin)) : 0;
 want(first);
 if (!band) want(mod(first + 1));
+const LACQUER = [
+  [0.7, 0.031, 0.013, 1],
+  [0.26, 0.04, 0.58, 2],
+  [0.009, 0.26, 0.76, 3],
+  [0.01, 0.33, 0.22, 4],
+];
+// Distance maps survive a resize. Keep a few of the most recent impressions.
+const charms = new Map();
+function makeCharm(d) {
+  const selected = apps.app && (apps.at || !letterTiles.length);
+  state.tCharm = null;
+  state.tilt = state.twirl = state.flash = 0;
+  const words = $('.news');
+  if (words) words.textContent = '';
+  state.colour = [0, 0, 0, 0];
+  const button = $('[data-blow]');
+  if (button) button.textContent = selected ? 'Spin the charm' : 'Set off the bomb';
+  if (!selected) return;
+  const i = { attract: 0, orbit: 1, pour: 2 }[apps.app.motion] ?? Math.max(0, apps.at - 1) % LACQUER.length;
+  state.colour = LACQUER[i];
+  state.turn = calm || !d ? -99 : state.t;
+  state.turnDir = d || 1;
+  if (charms.has(apps.app)) {
+    state.tCharm = charms.get(apps.app);
+    charms.delete(apps.app);
+    charms.set(apps.app, state.tCharm);
+    return;
+  }
+  state.tCharm = letters(
+    (ctx, at, k) => {
+      ctx.fillStyle = '#fff';
+      impression(ctx, apps.app, ...at(0, 0), 2.12 * k);
+    },
+    [0, 0, 1.24, 1.24],
+    256,
+  );
+  charms.set(apps.app, state.tCharm);
+  if (charms.size > 5) {
+    const [first, t] = charms.entries().next().value;
+    gl.deleteTexture(t);
+    charms.delete(first);
+  }
+}
 const start = () => {
   try {
     if (state.pin == null && par && ![P.noise, P.fibres, P.lens, P.down, P.up, P.film, W[first]].every(done))
@@ -171,10 +217,11 @@ const start = () => {
       160 * many,
     );
     state.tGlyph.box = 0;
+    if (!band) makeCharm(0);
     if (!band) root.classList.add('deep');
     layout();
     const u = plan[1].u,
-      big = band || (cpu && state.pin == null) ? 1024 : 2048;
+      big = band || (cpu && state.pin == null) ? 1024 : asp < 0.95 ? 1344 : 1792;
     state.fibre =
       band && first !== 1 && first !== 0
         ? state.noise
@@ -198,6 +245,12 @@ const start = () => {
         }
       state.t = 7;
     }
+    if (!band)
+      apps.onFrame(({ d }) => {
+        makeCharm(d);
+        deal();
+        if (calm || state.pin != null) draw();
+      });
     state.z = band ? first : (state.pin ?? 0);
     const i = stops.findIndex((s) => '#' + s.id === location.hash);
     state.ready = true;
@@ -213,12 +266,20 @@ const start = () => {
   }
   let rz = 0;
   addEventListener('resize', () => {
-    cancelAnimationFrame(rz);
-    if (canvas.clientWidth === vw && canvas.clientHeight === vh) return;
-    const f = band ? 0 : q();
-    layout();
-    if (!band && state.pin == null) scrollTo({ top: yFor(f - state.off), behavior: 'instant' });
-    draw();
+    if (rz) return;
+    rz = requestAnimationFrame(() => {
+      rz = 0;
+      if (
+        !canvas.clientWidth ||
+        !canvas.clientHeight ||
+        (canvas.clientWidth === vw && canvas.clientHeight === vh)
+      )
+        return;
+      const f = band ? 0 : q();
+      layout();
+      if (!band && state.pin == null) scrollTo({ top: yFor(f - state.off), behavior: 'instant' });
+      draw();
+    });
   });
   document.fonts?.ready.then(() => {
     layout();

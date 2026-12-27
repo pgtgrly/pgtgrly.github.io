@@ -332,7 +332,7 @@ html {
 .tools button {
   pointer-events: auto;
 }
-.stop[data-far] :is(a, button) {
+.stop[data-far] :is(a, button, .apps-nav) {
   pointer-events: none !important;
 }
 /* where it is bright and busy behind them */
