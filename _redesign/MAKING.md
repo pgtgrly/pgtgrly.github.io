@@ -49,6 +49,8 @@ A world is the whole site in one look: the same words, somewhere else. These are
 - One file, one job, and a line at the top that says which. Functions you can see whole on a screen. Numbers that matter have a name, at the top.
 - No leftovers. If nothing loads a file, `worlds shrink` finds it.
 - What every world needs is in `_base/`, what 3D worlds need is in `_kit/`. Change those only for all of them.
+- An illustrated scroll can borrow `journey` and the brushes in `paintbox.js`. Only the designs that import them load them. Koi is an example. Give a `canvas.world` a size in CSS. Mark sections with `data-stop` and reserve room for pictures with `data-view` inside them.
+- Pass `journey` a `draw(s)` function. It gets the context `s.c`, size `s.W` and `s.H`, seconds `s.t`, fractional stop `s.u`, `s.frame(i)` with the picture’s centre and size, and `s.app`. Supply `size(s)`, `tick(s, dt)`, `tap(s, x, y, i)` or `change(s, direction)` as needed. Use `s.act(fn)` for button actions. Set `pixels` to cap the drawing surface and `settle` to the number of steps a still needs.
 
 ## The way there
 
