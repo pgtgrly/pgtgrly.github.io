@@ -67,7 +67,6 @@ float g=length(q.yz-q.x)/uPx;foam=max(foam,smoothstep(4.5,13.,g)*.55);gl_FragCol
       look.r.clear();
     }
     look.r.setRenderTarget(null);
-    this.buf = new Uint16Array(4);
   }
   uv(x, z) {
     return [(x - MAP.x) / MAP.s, (z - MAP.z) / MAP.s];
@@ -101,46 +100,4 @@ float g=length(q.yz-q.x)/uPx;foam=max(foam,smoothstep(4.5,13.,g)*.55);gl_FragCol
     this.look.blit(this.mix, this.out);
     this.look.r.setRenderTarget(null);
   }
-  // the age at one place, a moment late
-  async read(x, z) {
-    const [u, v] = this.uv(x, z);
-    if (u < 0 || v < 0 || u > 1 || v > 1 || this.busy) return null;
-    this.busy = true;
-    try {
-      await this.look.r.readRenderTargetPixelsAsync(
-        this.out,
-        Math.floor(u * 512),
-        Math.floor(v * 512),
-        1,
-        1,
-        this.buf,
-      );
-      return half(this.buf[0]);
-    } catch {
-      return null;
-    } finally {
-      this.busy = false;
-    }
-  }
-}
-const half = (h) => {
-  const e = (h >> 10) & 31,
-    m = h & 1023;
-  return (h & 32768 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + m / 1024) : (2 ** -14 * m) / 1024);
-};
-// an age as a year. Now is this year; the rest is a story
-const YEARS = [-21000, 0, 2600, 9400, 162000, 3100000];
-export function year(a) {
-  const now = new Date().getFullYear(),
-    Y = [...YEARS];
-  Y[1] = now;
-  const i = Math.min(4, Math.max(0, Math.floor(a))),
-    f = a - i,
-    y = i === 0 ? Y[0] + (Y[1] - Y[0]) * f : Y[i] * (Y[i + 1] / Y[i]) ** f;
-  const r = Math.abs(y) > 12000 ? Math.round(y / 100) * 100 : Math.round(y);
-  return r < 0
-    ? `${(-r).toLocaleString('en-GB')} BC`
-    : Math.abs(r) < 10000
-      ? String(r)
-      : r.toLocaleString('en-GB');
 }

@@ -15,8 +15,8 @@ layout: null
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="stop hero" data-stop="now">
-  <h1>Pranav Garg</h1>
-  <div class="intro"><p class="lede">{{ t.bio }}</p><p class="aside">In this valley time moves like water. Touch it to throw a stone in, or scroll to bring the next age.</p></div>
+  <h1>{{ t.name }}</h1>
+  <div class="intro"><p class="lede">{{ t.bio }}</p><p class="aside">Tap the valley to throw a stone into time, or scroll to bring the next age.</p></div>
 </header>
 <main id="work">
   <section class="stop" data-stop="day" data-era="city" aria-labelledby="h-day">
@@ -43,11 +43,10 @@ layout: null
 </main>
 <footer class="stop end" data-stop="later" data-era="glass">
   <div class="label"><div class="cols">
-    <div><h2>Much later</h2><p class="aside look">The valley has been glass for a long time. Keep going and the sea comes back for it.</p></div>
+    <div><h2>Find me</h2><p class="aside look">Much later, after the age of glass, the sea comes back for the valley.</p></div>
     <div><p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p class="go"><a href="#top">Back to this year</a></p></div>
   </div></div>
 </footer>
-<p class="log" aria-hidden="true"><span data-age></span><span data-count></span></p>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>
