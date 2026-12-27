@@ -12,7 +12,6 @@ let W = 0,
   H = 0,
   push = 0,
   seen = true,
-  mouse = [-1e4, 0],
   last = 0,
   spinV = 0;
 const INK = '#16181d',
@@ -107,9 +106,8 @@ function train(t) {
       r = (n * m) / 2;
     if (X - r > W + 20) return;
     cross(X, Y, r + m * 4);
-    const near = Math.hypot(mouse[0] - X, mouse[1] - Y) < r,
-      tone = near ? BLUE : INK,
-      w = near ? 1.6 : 1;
+    const tone = INK,
+      w = 1;
     gear(X, Y, n, m, A, n > 32 ? 4 + (i % 3) : 0, m * 6, tone, w);
     c.beginPath();
     c.arc(X, Y, m * 3.6, 0, TAU);
@@ -192,14 +190,8 @@ if (c) {
       },
       { passive: true },
     );
-    box.addEventListener('pointermove', (e) => {
-      const b = box.getBoundingClientRect(),
-        x = e.clientX - b.left;
-      if (mouse[0] > -1e3) spinV += (x - mouse[0]) * 0.012;
-      mouse = [x, e.clientY - b.top];
-    });
-    box.addEventListener('pointerleave', () => {
-      mouse = [-1e4, 0];
+    box.addEventListener('click', () => {
+      spinV += 2.5;
     });
     requestAnimationFrame(function loop(n) {
       requestAnimationFrame(loop);
