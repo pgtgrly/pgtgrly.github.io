@@ -204,8 +204,35 @@ html {
   height: 100%;
 }
 .deep .talks .flat {
-  display: none;
+  z-index: 1;
+  left: 6vw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(33vw, 27rem);
 }
+.deep .talks .list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.deep .talks .list li + li {
+  margin-top: 0.62em;
+}
+.deep .talks .list a {
+  display: block;
+  min-height: 46px;
+  text-decoration: none;
+  align-content: center;
+}
+.deep .talks .list b {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.deep .talks .list span {
+  display: block;
+  font-size: 0.92em;
+}
+
 .rings text {
   text-anchor: middle;
   fill: #24110480;
@@ -271,29 +298,6 @@ html {
 .stones li span {
   font-size: max(0.84em, 13.6px);
   font-weight: 600;
-}
-.deep .stones li :is(a, span) {
-  -webkit-mask: linear-gradient(100deg, #000 40%, #0000 60%) 100% 0 / 260% 100%;
-  mask: linear-gradient(100deg, #000 40%, #0000 60%) 100% 0 / 260% 100%;
-  transition:
-    mask-position 2.6s ease-out,
-    -webkit-mask-position 2.6s ease-out;
-}
-.deep .on .stones li :is(a, span) {
-  -webkit-mask-position: 0 0;
-  mask-position: 0 0;
-}
-.deep .stones li:nth-child(2) * {
-  transition-delay: 0.35s;
-}
-.deep .stones li:nth-child(3) * {
-  transition-delay: 0.7s;
-}
-.deep .stones li:nth-child(4) * {
-  transition-delay: 1.05s;
-}
-.deep .stones li:nth-child(5) * {
-  transition-delay: 1.4s;
 }
 .tools {
   position: fixed;
@@ -551,7 +555,9 @@ html:not(.deep) :is(.talks, .writing) li :is(a, span) {
 :root {
   --exits-top: 3px;
   --exits-side: 537px;
-  --exits-ink: rgb(20, 16, 13);
+  --exits-ink: #fff6e7;
+  --exits-chip: #100f0ade;
+  --exits-round: 0.3em;
 }
 @media (max-width: 40rem) {
   :root {
@@ -589,3 +595,81 @@ html:not(.deep) {
   --exits-ink: #f6efdc;
 }
 /* end */
+.deep :is(.studio .copy, .talks .flat) {
+  color: #fff7df;
+  padding: 0.85em 1.05em;
+  border-radius: 1.5em 0.36em;
+  background: linear-gradient(142deg, #18160fed, #292111ed);
+  box-shadow:
+    inset 0 0 0 1px #f2d6a973,
+    0 0.45em 1.65em #120b0766;
+  text-shadow: none;
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .deep .talks .flat,
+  .deep .studio .copy {
+    width: auto;
+    left: 1.05rem;
+    right: 1.05rem;
+    top: auto;
+    bottom: 4rem;
+    transform: none;
+    font-size: clamp(1rem, 4vw, 1.16rem);
+    line-height: 1.24;
+    padding: 0.68rem 0.9rem;
+  }
+  .deep .studio .copy h2 {
+    font-size: 1.44rem;
+  }
+  .deep .talks .list li + li {
+    margin-top: 0.24rem;
+  }
+  .deep .talks .list span {
+    font-size: 0.9em;
+  }
+}
+.deep .studio .go {
+  display: flex;
+  align-items: center;
+  gap: 0 1.1rem;
+  flex-wrap: wrap;
+}
+.deep .studio .go button {
+  font-size: 1em;
+}
+.deep .studio .copy a,
+.deep .studio .go button,
+.deep .tools button,
+.deep .all a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+@media (max-width: 760px) {
+  .deep .writing h2 {
+    bottom: 7.4rem;
+  }
+  .deep .tools {
+    padding-bottom: 0.54rem;
+  }
+  .deep .studio .go {
+    font-size: 0.94em;
+  }
+  .deep .studio .copy .app a {
+    display: flex;
+    width: fit-content;
+  }
+  .deep .studio h3 + p {
+    margin-bottom: 0;
+  }
+  .deep .studio .apps-nav {
+    margin-block: 0;
+  }
+  .deep .studio .copy {
+    padding-block: 0.52rem;
+  }
+  .deep .studio .copy > * + * {
+    margin-top: 0.18rem;
+  }
+}

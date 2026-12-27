@@ -57,7 +57,7 @@ export const PF = puffAt(),
     for (let i = 0; i < COLS; i++) {
       aim(v.yaw, v.pitch, v.fov);
       const nx = tall ? mix(-0.74, 0.74, part(i)) : mix(0.03, 0.86, part(i)),
-        ny = tall ? 0.02 + 0.03 * Math.sin(i * 2) : -0.5 + 0.03 * Math.sin(i * 2.1),
+        ny = tall ? 0.57 + 0.03 * Math.sin(i * 2) : -0.5 + 0.03 * Math.sin(i * 2.1),
         p = ground(ray(nx, ny)) || [0, 0, 0];
       out.push({
         p: [p[0], p[1] + 0.05, p[2]],
@@ -65,7 +65,7 @@ export const PF = puffAt(),
           turnq(fr.R, 0.62 + 0.05 * Math.sin(i * 3)),
           turnq([0, 1, 0], -v.yaw + 0.1 * Math.sin(i * 2.7 + 1)),
         ),
-        s: (tall ? 0.088 : 0.092) * few,
+        s: (tall ? 0.115 : 0.092) * few,
       });
     }
     return out;
@@ -93,7 +93,7 @@ export const level = () => {
   SELF.forEach((n, j) => (o[n] = DAY[i][j] * k * S.open * (1 - 0.55 * S.rush)));
   o.lid = DAY[i][10] * k * S.open;
   o.k = k * S.open;
-  o.vis = 1 - smooth(0.12, 0.26, far);
+  o.vis = 1 - smooth(0.29, 0.42, far);
   return o;
 };
 export function advance(dt) {

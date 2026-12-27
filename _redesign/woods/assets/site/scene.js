@@ -22,7 +22,6 @@ function layout() {
     svg = $('.rings');
   svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
   const ta = [...svg.querySelectorAll('.ta')],
-    tb = [...svg.querySelectorAll('.tb')],
     each = 0.66 / ta.length, // with more talks than three, the rings are nearer to each other
     many = ta.length > 3;
   const base = Math.min(clamp(R * (tall ? 0.078 : 0.066), 14, 25), many ? R * each * 0.46 : 99),
@@ -56,13 +55,6 @@ function layout() {
     const w = t.getComputedTextLength?.() || 0,
       room = R * cuts[j][0] * TAU * 0.74;
     if (w > room) t.style.fontSize = (base * room) / w + 'px';
-  });
-  tb.forEach((t, j) => {
-    const f = base * 0.88;
-    t.style.fontSize = f + 'px';
-    const w = t.getComputedTextLength?.() || 0,
-      room = R * cuts[j][1] * TAU * 0.74;
-    if (w > room) t.style.fontSize = (f * room) / w + 'px';
   });
   const mid = $('.rings .mid');
   mid.setAttribute('x', cx);
@@ -156,7 +148,13 @@ const jobs = () => {
   const i = Math.round(S.u),
     id = i % 6,
     order = [V[id]];
-  if (band == null) order.push(...FACES, ...(weak ? [] : [V[(id + 1) % 6], V[(id + 5) % 6]]));
+  // A low-cost first exposure of the next view comes before the environment cube.
+  if (band == null) {
+    const next = V[(id + 1) % 6];
+    if ((room.get(next.id)?.plate?.k ?? 0) < Math.min(WANT, 3)) order.push(next);
+    order.push(...FACES, next);
+    if (!weak) order.push(V[(id + 5) % 6]);
+  }
   return order;
 };
 function work(n = 1) {
@@ -217,6 +215,7 @@ export const loop = (now) => {
       : Math.abs(u - S.u) < 0.0004
         ? u
         : S.u + (u - S.u) * (1 - Math.exp(-Math.min(raw, 0.1) / 0.11));
+    if (mouse.on && S.T > mouse.until) mouse.on = false;
     advance(clamp(raw, 0, 0.05));
     S.dev = Math.min(1, S.dev + clamp(raw - 0.05, 0, 0.6) / 2.4);
     for (const s of room.values())
@@ -242,64 +241,19 @@ export const loop = (now) => {
     if (!run && ready && pin == null && !still) run = requestAnimationFrame(loop);
   };
 
-const point = (e, down) => {
-  const x = e.clientX / vw,
-    y = 1 - e.clientY / vh,
-    d = Math.hypot(x * vw - (mouse.px ?? x * vw), y * vh - (mouse.py ?? y * vh));
-  if (d > 3 && !down) {
-    S.still = Math.min(S.still, 0.4);
-    S.rush = Math.min(1, S.rush + (d / vw) * 0.6);
-  }
-  mouse.px = x * vw;
-  mouse.py = y * vh;
-  S.lookT = [x, y];
-  mouse.x = x * 2 - 1;
-  mouse.y = y * 2 - 1;
-};
 if (pin == null) {
   addEventListener('scroll', wake, { passive: true });
-  addEventListener(
-    'pointermove',
-    (e) => {
-      if (e.pointerType === 'touch') return;
-      mouse.on = true;
-      point(e);
-      wake();
-    },
-    { passive: true },
-  );
-  root.addEventListener('pointerleave', () => {
-    mouse.on = false;
+  canvas.addEventListener('click', (e) => {
+    const x = e.clientX / vw,
+      y = 1 - e.clientY / vh;
+    S.lookT = [x, y];
+    mouse.x = x * 2 - 1;
+    mouse.y = y * 2 - 1;
+    mouse.on = true;
+    mouse.until = S.T + 2;
+    tap(e);
+    wake();
   });
-  let dn = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
-    dn = { x: e.clientX, y: e.clientY, t: e.timeStamp };
-    if (e.pointerType === 'touch') point(e, true);
-  });
-  canvas.addEventListener('pointerup', (e) => {
-    if (dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) < 9 && e.timeStamp - dn.t < 900) tap(e);
-    dn = null;
-  });
-  let over = 0;
-  canvas.addEventListener(
-    'pointermove',
-    (e) => {
-      if (e.pointerType === 'touch') return;
-      const now = performance.now();
-      if (now - over < 120) return;
-      over = now;
-      const h = meet((e.clientX / vw) * 2 - 1, 1 - (e.clientY / vh) * 2);
-      canvas.style.cursor = h.tree || (h.puff && Math.round(S.u) === 2) ? 'pointer' : '';
-      if (h.tree && h.tree.d < 7) {
-        if (S.on !== h.tree.i) {
-          S.on = h.tree.i;
-          if (!S.hand && !calm) hand(h.tree);
-        }
-      } else S.on = null;
-    },
-    { passive: true },
-  );
   for (const s of stops)
     s.addEventListener('focusin', (e) => {
       if (e.target === s) return;
@@ -361,8 +315,10 @@ const takeAll = async (u) => {
   }
 };
 const photograph = async (u, warm = 0) => {
-  S.u = u;
-  // held still the page isn't scrolled, and these two would stand where nobody sees them
+  S.u = clamp(u, 0, LAST);
+  // The canopy has no text stop. Keep the scroll and the view together
+  // so that the last photograph reaches the evening clearing as well.
+  if (pin != null && band == null) scrollTo({ top: step * S.u, behavior: 'instant' });
   $('.exits').style.visibility = u < 0.5 ? '' : 'hidden';
   await takeAll(u);
   if (Math.round(u) !== S.cur) {
