@@ -8,8 +8,8 @@
   --focus: #b6ff5c;
   --code-bg: #140b26;
   --code-ink: #d9ffd0;
-  --body: 'Tektur', 'Trebuchet MS', sans-serif;
-  --head: var(--body);
+  --body: 'Work Sans', 'Trebuchet MS', sans-serif;
+  --head: 'Tektur', 'Trebuchet MS', sans-serif;
   --head-w: 600;
   --exits-side: var(--gutter);
   --exits-ink: #ffffff;
@@ -35,11 +35,15 @@
   padding: 5.5rem var(--gutter) clamp(1.4rem, 5vh, 3rem);
 }
 .stop:not(.end) {
-  margin-bottom: 120vh;
+  margin-bottom: 57svh;
 }
 .words {
   width: fit-content;
   max-width: 29rem;
+}
+.words :is(h1, h2, h3) {
+  font-family: var(--head);
+  font-weight: var(--head-w);
 }
 .words h2 {
   margin-bottom: 0.7rem;
@@ -61,12 +65,31 @@
   color: var(--link);
   text-underline-offset: 0.22em;
 }
-.links a {
+.words :where(p, li) > a {
   display: inline-block;
-  margin-right: 1.3rem;
+  min-height: 44px;
+  padding-block: 0.55rem;
+}
+.links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.85em;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
   padding: 0.3rem 0;
 }
-.js h1 {
+
+.js:not(.inside) .words h1 {
+  font-size: clamp(1.65rem, 5vw, 2.75rem);
+  margin: 0 0 0.35em;
+  color: #fff;
+  line-height: 1.08;
+  text-shadow: 0 1px 12px #000;
+}
+.js.inside h1 {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -96,40 +119,9 @@
   left: 0.8rem;
 }
 
-/* the search. What it finds makes the words longer: they grow upwards, and the page stays where it is */
-.work {
-  overflow-anchor: none;
-}
-.ask {
-  margin-top: 1.1rem;
-}
-.ask label {
-  display: block;
-  margin-bottom: 0.4rem;
-}
-.ask .row {
-  display: flex;
-  gap: 0.5rem;
-}
-.ask input {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  height: 2.9rem;
-  padding: 0 0.8rem;
-  border: 1px solid #8f7cc4;
-  border-radius: 3px;
-  background: #0b0616;
-  color: #c8ff7a;
-  font: 500 1.1rem var(--body);
-  caret-color: #ffb26b;
-}
-.ask input::-webkit-search-cancel-button {
-  filter: invert(1);
-}
 .words button,
 .tools button {
-  height: 2.9rem;
+  min-height: 2.9rem;
   padding: 0 1rem;
   border: 1px solid #ffb26b;
   border-radius: 3px;
@@ -143,34 +135,17 @@
   background: #ffb26b;
   color: #0b0616;
 }
-.said:empty {
+.tower:empty,
+:root:not(.filmed) .follow {
   display: none;
 }
-.said,
-.more {
-  margin-top: 0.9rem;
+.follow {
+  margin-top: 0.85rem;
 }
-.found {
-  margin: 0.6rem 0 0;
-  padding: 0;
-  list-style: none;
+.tower a {
+  display: inline-block;
+  padding-block: 0.5rem;
 }
-.found li {
-  padding: 0.45rem 0 0.45rem 0.8rem;
-  border-left: 2px solid #5b4a86;
-}
-.found li.here-now {
-  border-color: #c8ff7a;
-}
-.found p {
-  font-size: 0.94rem;
-  line-height: 1.45;
-}
-.found mark {
-  background: #c8ff7a;
-  color: #0b0616;
-}
-
 .words ul,
 .words ol {
   margin: 0;
@@ -182,7 +157,7 @@
 }
 .dishes li,
 .tubes li {
-  padding: 0.4rem 0;
+  padding: 0.15rem 0 0.35rem;
 }
 /* a dot in the colour of the dish that is tuned to this talk */
 .dishes li {
@@ -192,7 +167,7 @@
 .dishes li::before {
   content: '';
   position: absolute;
-  top: 0.85em;
+  top: 1.25em;
   left: 0;
   width: 0.62rem;
   height: 0.62rem;
@@ -224,6 +199,7 @@
   }
   .filmed .tubes a {
     display: block;
+    padding: 0;
     color: #fff4e2;
     font-size: 34px;
     font-weight: 600;
@@ -286,7 +262,7 @@
 
 /* the studio's apps */
 .apps {
-  --app-size: 2.6rem;
+  --app-size: 2.75rem;
   margin-top: 0.9rem;
   padding-top: 0.8rem;
   border-top: 1px solid var(--line);
@@ -330,6 +306,7 @@
 
 @media (max-width: 760px) {
   .words {
+    width: 100%;
     max-width: none;
     font-size: 1.05rem;
   }
@@ -349,28 +326,81 @@
   .stop {
     padding-bottom: 5.2rem;
   }
-  .work {
-    align-content: start;
-    padding-top: 66svh;
-  }
+
   /* the picture first, then the words, however many there are */
+  .work,
   .talks,
   .writing,
   .studio {
     align-content: start;
-    padding-top: 72svh;
   }
-  .links a:last-child {
-    display: table;
-    margin-right: 0;
+  .first {
+    padding-bottom: 1.5rem;
   }
-  /* under the two links in the corner */
+  .end .words {
+    width: 100%;
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.15rem 1rem;
+  }
+  .notes li {
+    font-size: 1.06rem;
+    padding: 0;
+  }
+
   .tools {
-    top: 3.4rem;
-    bottom: auto;
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1rem;
+  }
+  .front {
+    position: relative;
+  }
+  .stop > .aside.aside.aside {
+    --aside-w: min(22rem, calc(100vw - 2 * var(--gutter)));
+    top: 5.1rem;
+  }
+  .js:not(.plain) .stop .words {
+    background: linear-gradient(125deg, rgba(9, 5, 25, 0.965), rgba(17, 10, 40, 0.925));
+    box-shadow: 0 8px 30px #02001366;
+    border-inline-start: 2px solid #a880ff;
+    padding: 1rem;
+    font-size: 1rem;
+    margin-inline: -0.35rem;
+  }
+  .work,
+  .talks,
+  .writing,
+  .studio {
+    padding-top: 43svh;
+  }
+  .stop:not(.end) {
+    margin-bottom: 42svh;
   }
 }
+@media (min-width: 761px) {
+  .tools {
+    bottom: 0.7rem;
+  }
+  .stop > .aside.aside.aside {
+    right: calc(var(--gutter) + 9rem);
+  }
+  .work > .aside.aside.aside {
+    top: 2rem;
+    bottom: auto;
+    left: var(--gutter);
+    right: auto;
+  }
 
+  .js:not(.plain) .first .words,
+  .js:not(.plain) .work .words {
+    background: linear-gradient(110deg, #08031ded, #08031dbc);
+    padding: 1.1rem 1.3rem;
+    border-left: 2px solid #9064d7;
+  }
+}
 /* the pages with the posts: the city on the horizon, one tower for every post */
 .inner {
   position: relative;
@@ -435,9 +465,6 @@
 }
 
 /* without the city: no scripts, or a machine that cannot draw it. One picture of it, and below that the words as a row of lit blocks */
-:root:not(.js) .ask {
-  display: none;
-}
 :root:is(:not(.js), .plain) .front {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));

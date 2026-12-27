@@ -39,9 +39,7 @@ export class Roof {
     this.dog.face = Math.PI * 0.8;
     this.pack = model(70, lights(this.lamps(), []));
     this.items.forEach((li, i) => {
-      li.addEventListener('pointerenter', () => this.tune(i));
       li.addEventListener('focusin', () => this.tune(i));
-      li.addEventListener('pointerleave', () => this.tune(-1));
       li.addEventListener('focusout', () => this.tune(-1));
     });
   }
