@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in. The name is on the page as a drawing from the first moment; if the living one can't start, that drawing does the loading.
+import { surface } from './surface.js';
 const root = document.documentElement;
 const plain = (e) => {
   if (e) console.info('The glass could not start, so the page is showing its words alone.', e);
@@ -39,22 +40,10 @@ function fill() {
   addEventListener('resize', soon);
   show();
 }
-const able = () => {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    if (!gl) return false;
-    const ok =
-      !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return ok;
-  } catch {
-    return false;
-  }
-};
 const go = () => {
   if (!innerWidth || !innerHeight) return addEventListener('resize', go, { once: true });
   import('./scene.js').catch(plain);
 };
 if (!document.querySelector('.front')) fill();
-else if (able()) go();
+else if (await surface(document.querySelector('.glass'), { depth: true, colour: 'half' })) go();
 else plain();

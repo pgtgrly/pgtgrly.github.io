@@ -3,7 +3,7 @@
 import { state } from './state.js';
 import { mix, smooth } from './tube.js';
 import { pen, blank } from './things.js';
-import { fixed, still, G, W, pl, folk, out, two, look, sizeAt, K, pal, rate } from './stage.js';
+import { G, W, pl, folk, out, two, look, sizeAt, K, pal, rate } from './stage.js';
 import { aim } from './places.js';
 import { PAGE } from './text.js';
 
@@ -131,7 +131,5 @@ export function draw(dt) {
 }
 // as sharp as the machine can manage
 const dprNow = () => {
-  const d = Math.min(devicePixelRatio || 1, 2);
-  if (fixed || still) return d;
-  return Math.min(d, Math.sqrt(3.6e6 / (state.w * state.h)));
+  return Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.6e6 / (state.w * state.h)));
 };
