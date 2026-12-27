@@ -116,13 +116,19 @@ export async function start(plan) {
     soft = /swiftshader|llvmpipe|software|basic render/i.test(
       gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
     ); // no graphics card: start small
-  if (soft && !still && !pinned) look.scale = 0.42;
-  look.samples = soft && !still ? 0 : phone ? 2 : 4;
+  // A quiet page still has to redraw when the reader scrolls or changes
+  // apps. Keep the text at native resolution and cap the software canvas.
+  const software = soft && !q.has('still') && !q.has('fine');
+  if (software && !pinned) {
+    if (reduced) look.pixels = 560000;
+    else look.scale = 0.42;
+  }
+  look.samples = software ? 0 : phone ? 2 : 4;
   if (plan.sky !== false) scene.add(look.sky(plan.sky || {}));
   else look.sky({});
   const sun = new T.DirectionalLight('#fff', 4),
     aim = new T.Object3D(),
-    SM = phone ? 1024 : plan.shadow || 2048;
+    SM = Math.min(software ? 1024 : Infinity, phone ? 1024 : plan.shadow || 2048);
   sun.castShadow = plan.shadows !== false;
   sun.shadow.mapSize.set(SM, SM);
   sun.shadow.bias = -0.0004;

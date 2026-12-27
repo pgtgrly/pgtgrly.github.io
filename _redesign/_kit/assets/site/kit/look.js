@@ -320,7 +320,7 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
     this.dpr = dpr;
     // The multisampled depth and colour buffers cost far more than the
     // visible canvas. Bound *all* passes, even on high-DPI external displays.
-    const budget = this.compact ? 2000000 : 3000000;
+    const budget = this.pixels ?? (this.compact ? 2000000 : 3000000);
     const ratio =
       Math.min(
         dpr,
