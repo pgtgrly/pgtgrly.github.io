@@ -42,8 +42,8 @@ export function* folk({ w, scene, r, flights }) {
       return V(-15, 0, -8);
     };
   w.part({
-    from: 1.3,
-    to: 2.75,
+    from: 1.4,
+    to: 3.6,
     update(dt) {
       limbs.begin();
       for (const m of w.mob) {

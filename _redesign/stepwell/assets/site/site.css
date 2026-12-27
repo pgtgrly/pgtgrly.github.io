@@ -390,9 +390,6 @@ html {
   .front .log {
     display: none !important;
   }
-  .js .list li:nth-child(n + 4) {
-    display: none;
-  }
 }
 /* without 3D or scripts: the same shade, no well */
 html:not(.js) .world,
@@ -554,3 +551,63 @@ html:not(.js) .hero {
   }
 }
 /* end */
+/* Put the shaded landing around the middle of the camera's pause. Let long lists
+   add to the height, keeping the path open even with larger type. */
+.lit .stop {
+  box-sizing: border-box;
+  min-height: 150svh;
+}
+.lit .hero {
+  min-height: 130svh;
+}
+.lit .stop:not(.hero) {
+  display: grid;
+  align-content: center;
+  padding-block: 40svh 0;
+}
+.lit .stop.season {
+  min-height: 100svh;
+}
+.lit .stop .label {
+  position: relative;
+  transform: none;
+  top: 0;
+}
+.lit .stop.end {
+  padding-block: 16svh 0;
+}
+.front .list a {
+  display: block;
+  min-height: 46px;
+  align-content: center;
+  text-decoration: none;
+}
+.front .list b {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.front .list span {
+  font-weight: 400;
+}
+.front :is(.top, .ends, .go) a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+@media (max-width: 48rem) {
+  .lit .stop:not(.hero) {
+    padding-block: 56svh 0;
+  }
+  .lit .stop.end {
+    padding: 64svh 0 0;
+  }
+  .lit .stop.season {
+    padding-block: 45svh 0;
+  }
+  .front .list li + li {
+    margin-top: 0.35rem;
+  }
+  .front .label .lede {
+    font-size: 1.3rem;
+  }
+}

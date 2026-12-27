@@ -25,7 +25,7 @@ const BL = 1.1,
 /* The name. Every letter is worked out one course at a time: where its strokes are at that height, the ledge was never cut away. */
 const NAME = { words: [], tops: new Map() };
 export function carve(words) {
-  NAME.words = words.map(plot);
+  NAME.words = words.filter((word) => word.text).map(plot);
   NAME.tops.clear();
   for (const w of NAME.words)
     for (const c of w.courses)
@@ -42,6 +42,8 @@ export function carve(words) {
 }
 function plot({ text, top, floors, width, weight, gap, skip = 0 }) {
   // top: which floor it starts on. skip: courses left out above it
+  weight = Math.min(weight, (width * 0.43) / text.length);
+  gap = Math.min(gap, (width * 0.18) / text.length);
   const rows = floors * 6 - skip,
     H = rows * ROW,
     gl = [...text].map((c) => [c, ...GLYPH[c]]),
