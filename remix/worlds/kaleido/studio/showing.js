@@ -40,7 +40,8 @@ w.settleStudio=()=>{
 const{mark:big,tiles:row}=w.homes;
 if(!big)return;
 if(spelled()||!row){
-hang(big,Math.min(big.w,big.h)/2);
+const gap=innerWidth<=640?Math.min(16,big.h*0.13):0;
+hang({...big,y:big.y-gap*0.5},(Math.min(big.w,big.h)-gap)/2);
 if(row)spell(row);
 return;
 }

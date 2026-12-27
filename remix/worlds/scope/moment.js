@@ -1,8 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{still,band}from'./page.js';
+import{still}from'./page.js';
 import{state}from'./state.js';
-import{settleDown,where}from'./tuner.js';
+import{where}from'./tuner.js';
 import{w,sheets,S,knob,rest,u,seen,tube}from'./box.js';
 import{ring,told}from'./touch.js';
 import{set,hands,place}from'./dials.js';
@@ -17,14 +17,14 @@ import{advance}from'./sweep.js';
 const DRAW=1.7;
 
 export function tick(dt,blind,real=dt){
-if(!still&&state.pin==null&&!band)settleDown(dt);
 w.dt=dt;
 w.t+=dt;
 const pos=where();
 state.shown=still||state.pin!=null?pos:state.shown+(pos-state.shown)*Math.min(1,dt*13);
 if(Math.abs(state.shown-pos)<0.002)state.shown=pos;
 const c=Math.round(state.shown);
-if(c!==state.current){
+const changed=c!==state.current;
+if(changed){
 if(state.current>=0)sound.play('click');
 state.current=c;
 sound.mood(c);
@@ -32,7 +32,7 @@ sheets.forEach((e,i)=>e.classList.toggle('here',i===c));
 state.hover=null;
 if(document.activeElement?.closest?.('.here'))ring(document.activeElement);
 w.pick=null;
-if(S[4].down)S[4].down=false;
+
 for(const k of['turn','sweep','width','height'])if(knob[k]!==rest[k])set(k,rest[k]);
 }
 const st=S[1];
@@ -86,8 +86,9 @@ const base=Math.max(state.tall?0.021:0.0185,0.95/(tube.look.H/state.L.VH)),
 sig=mix(base,0.13,seen.focus**1.4);
 tube.expose(out,{
 sigma:sig,
-fast:0.028,
-slow:mix(0.12,5,seen.glow**2),
+
+fast:changed?0.00001:0.028,
+slow:changed?0.00001:mix(0.08,1.5,seen.glow**2),
 tail:0.5,
 dt,
 power:1+state.buzz*0.3,

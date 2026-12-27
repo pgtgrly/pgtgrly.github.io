@@ -46,16 +46,16 @@ look: {"name": "overworld", "first_ink": "#fff", "title": "Pixel island", "says"
 <a class="skip" href="#work">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="screen" data-screen="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="stop s-name" data-stop="name">
   <h1 class="vh">{{ t.name }}</h1>
   <div class="box"><p>{{ t.bio }}</p></div>
-  <p class="aside live"><span class="keys">You are {{ cast.dog }}. Arrow keys run, space jumps, B barks.</span><span class="thumbs">Tap to play as {{ cast.dog }}.</span></p>
+  <p class="aside live">Scroll to travel with {{ cast.dog }}. Tap for a bark.</p>
 </header>
 <main id="work">
   <section class="stop s-job" data-stop="job" aria-labelledby="h-j">
     <div class="box"><h2 id="h-j">Day job</h2><p>{{ t.job }}</p></div>
-    <p class="aside live">Press a lantern to light it.</p>
+    <p class="aside live">Tap a lantern to light it.</p>
   </section>
   <section class="stop s-studio" data-stop="studio" aria-labelledby="h-s">
     <div class="box"><h2 id="h-s">{{ t.studio.name }}</h2>
@@ -66,16 +66,15 @@ look: {"name": "overworld", "first_ink": "#fff", "title": "Pixel island", "says"
     </div>
   </section>
   <section class="stop s-talks" data-stop="talks" aria-labelledby="h-t">
-    <div class="box"><h2 id="h-t">Talks</h2><p>{{ t.talking }}</p><ul class="list">{% for k in talks %}<li><a href="{{ k.link }}" data-talk="{{ forloop.index0 }}" data-year="{{ k.year }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div>
+    <div class="box"><h2 id="h-t">Talks</h2><p>{{ t.talking }}</p><ul class="list">{% for k in talks %}<li><a href="{{ k.link }}" data-talk="{{ forloop.index0 }}" data-year="{{ k.year }}"><b>{{ k.short }}</b><span>{{ k.event }}</span></a></li>{% endfor %}</ul></div>
   </section>
   <section class="stop s-writing" data-stop="writing" aria-labelledby="h-w">
-    <div class="box"><h2 id="h-w">Writing</h2><ul class="list">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}" data-post="{{ forloop.index0 }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="go"><a href="/remix/blog/">{{ t.say.posts }}</a></p></div>
+    <div class="box"><h2 id="h-w">Writing</h2><ul class="list">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}" data-post="{{ forloop.index0 }}"><b>{{ q.title }}</b><span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul><p class="go"><a href="/remix/blog/">{{ t.say.posts }}</a></p></div>
   </section>
 </main>
 <footer class="stop s-end" data-stop="end">
   <div class="box"><h2>Say hello</h2><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} <a href="#top">Back to the start</a></p></div>
 </footer>
-<div class="pad live" role="group" aria-label="Play as {{ cast.dog }}"><button type="button" data-key="left" aria-label="Left"></button><button type="button" data-key="right" aria-label="Right"></button><button type="button" data-key="bark" aria-label="Bark"></button><button type="button" data-key="jump" aria-label="Jump"></button></div>
 <script type="module" src="/remix/worlds/overworld/scene.js"></script>
 </body>
 </html>

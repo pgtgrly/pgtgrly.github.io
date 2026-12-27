@@ -1,16 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-
 import*as T from'/remix/parts/kit/three.min.js';
 import{V}from'/remix/parts/kit/geo.js';
-import{clamp}from'/remix/parts/kit/shape.js';
-import{cast}from'/remix/parts/words.js';
 
 const BEND=760;
 const PULL=30;
-const SPELL=1600;
 
-export function controls({$$,cam,point,attend,tug,play,wake,blow,stop,points,silk,shop,still}){
+export function controls({$$,cam,attend,tug,play,wake,blow,stop,points,silk,shop,still}){
 const ray=new T.Raycaster(),
 mouse=new T.Vector2(),
 c=V();
@@ -47,59 +43,13 @@ y=o.y+d.y*k-s.group.position.y;
 return y<0?{x,y}:null;
 }
 
-let over=null,
-grab=null;
-const hover=(p)=>{
-if(p===over)return;
-over?.near?.(false);
-over=p;
-over?.near?.(true);
-document.documentElement.classList.toggle('touchable',Boolean(p));
-};
-addEventListener('pointermove',(e)=>{
-point(e);
-if(grab){
-const by=clamp(Math.hypot(e.clientX-grab.px,e.clientY-grab.py)*0.35+7,0,PULL);
-tug(grab.x,grab.y,by);
-if(by>15&&!grab.told){
-grab.told=true;
-play('loose');
-}
-}else if(e.pointerType==='mouse'){
-hover(free(e)?under(e):null);
-const s=free(e)&&onSilk(e);
-if(s)tug(s.x,s.y,2.6);
-document.documentElement.classList.toggle('silk',Boolean(s));
-}
-if(still)wake();
-});
-let down=null;
-addEventListener('pointerdown',(e)=>{
-point(e);
-if(!free(e)||e.button)return;
-down={x:e.clientX,y:e.clientY};
+addEventListener('click',(e)=>{
+if(!free(e))return;
 const s=onSilk(e);
-if(s&&e.pointerType==='mouse'){
-grab={...s,px:e.clientX,py:e.clientY};
-tug(s.x,s.y,9);
-}
-});
-const loose=(e)=>{
-if(grab){
-tug(grab.x,grab.y,0);
-play('draw',{gain:grab.told?1:0.6});
-grab=null;
-}else if(down&&e.type==='pointerup'&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<12){
-const s=onSilk(e),
-p=under(e);
 if(s)pull(s);
-else p?.hit();
+else under(e)?.hit();
 if(still)wake();
-}
-down=null;
-};
-addEventListener('pointerup',loose);
-addEventListener('pointercancel',loose);
+});
 
 function pull(
 s={
@@ -133,22 +83,7 @@ if(stop()===n)attend(on?i:-1);
 if(on&&n===2)play('breath');
 if(still)wake();
 };
-li.addEventListener('pointerenter',look(true));
-li.addEventListener('pointerleave',look(false));
 li.addEventListener('focusin',look(true));
 li.addEventListener('focusout',look(false));
-});
-
-let said='',
-when=0;
-addEventListener('keydown',(e)=>{
-if(e.key.length!==1||e.ctrlKey||e.metaKey||e.altKey)return;
-said=(e.timeStamp-when<SPELL?said:'')+e.key.toLowerCase();
-when=e.timeStamp;
-const s=shop();
-if(!s||stop()!==4)return;
-if(cast.robot&&said.endsWith(cast.robot.toLowerCase()))s.wear();
-if(cast.dog&&said.endsWith(cast.dog.toLowerCase()))s.bark();
-if(still)wake();
 });
 }

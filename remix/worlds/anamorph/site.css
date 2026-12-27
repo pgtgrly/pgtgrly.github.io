@@ -41,10 +41,7 @@ inset: 0;
 width: 100%;
 height: 100%;
 touch-action: pan-y;
-cursor: grab;
-}
-.dragging .hall {
-cursor: grabbing;
+cursor: pointer;
 }
 .js .front > .hung {
 display: none;
@@ -229,8 +226,7 @@ flex-wrap: wrap;
 gap: 0.5em 1.2em;
 align-items: center;
 }
-.fuse,
-.back {
+.fuse {
 border: 0;
 background: var(--ink);
 color: var(--paper, #fff);
@@ -238,8 +234,7 @@ font-weight: 700;
 padding: 0.62em 1.05em;
 border-radius: 0;
 }
-.fuse:hover,
-.back:hover {
+.fuse:hover {
 background: #ff5a1f;
 color: #111215;
 }
@@ -296,16 +291,6 @@ color: #f4eee1;
 }
 .apps > .apps-nav > button:hover {
 color: #ffb703;
-}
-.back {
-position: fixed;
-z-index: 7;
-left: 50%;
-bottom: 1.6rem;
-translate: -50% 0;
-}
-.back[hidden] {
-display: none;
 }
 .plan {
 position: fixed;
@@ -486,10 +471,7 @@ white-space: nowrap;
 }
 .tall .top a,
 .tall .top button {
-padding: 0.34rem 0.42rem;
-}
-.tall .back {
-bottom: 1.1rem;
+padding: 0.7rem 0.5rem;
 }
 
 
@@ -728,4 +710,96 @@ column-gap: min(0.3rem, 1vw);
 --exits-top: 4.4rem;
 --exits-chip: rgb(244, 238, 225);
 }
+}
+.front .top :is(a, button),
+.front .links a,
+.front .plan a,
+.front .fuse {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+}
+.js #links .copy.lock > div {
+color: #141415;
+background: #fff9ed;
+box-shadow: 0 0 0 1em #fff9ed;
+}
+#links .links a {
+color: #141415;
+text-underline-offset: 0.17em;
+}
+@media (max-width: 37rem) {
+.front .top {
+padding: 0 0.55rem;
+gap: 0.38rem;
+justify-content: space-between;
+}
+:root {
+--exits-top: 48px;
+--exits-side: 0.94rem;
+--exits-chip: #fff9ed;
+}
+}
+.front :is(#blog, #talks) li a {
+display: block;
+min-height: 44px;
+align-content: center;
+font-weight: 400;
+text-decoration: none;
+}
+.front :is(#blog, #talks) li b {
+text-decoration: underline;
+text-underline-offset: 0.13em;
+}
+.front .copy :is(.go, .app) a {
+display: inline-block;
+min-height: 44px;
+align-content: center;
+}
+.js.tall #blog .copy > div {
+--y: 422;
+line-height: 1.25;
+font-size: max(0.9em, 14px);
+}
+.js.tall #blog .go {
+margin-top: 0.2rem;
+}
+.js.tall #blog li + li {
+margin-top: 0.22em;
+}
+.js.tall #blog li span {
+display: inline;
+white-space: nowrap;
+}
+.js.tall #blog li span::before {
+content: '  ';
+}
+.js.tall #links .copy > div {
+--y: 504;
+}
+.js.tall #links .links {
+font-size: 1.15em;
+line-height: 1.2;
+}
+.js.tall #links .copy .aside {
+margin-top: 0.35rem;
+}
+.js.tall #studio .shop {
+--y: 405;
+}
+.js.tall #studio .next {
+--y: 613;
+}
+.js.tall #studio .app p + p {
+margin-top: 0.18em;
+}
+.js.tall #studio .apps-nav {
+margin-top: 0.23em;
+}
+.js.tall .copy > * {
+translate: 0 var(--lift, 0px);
+}
+.js.tall :is(#blog, #talks, #studio) .copy.lock > :is(div, .shop, .next)[data-plaque] {
+background: #fff9ed;
+box-shadow: 0 0 0 0.55rem #fff9ed;
 }

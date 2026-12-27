@@ -33,23 +33,17 @@ return{view,tall};
 }
 
 
-export function pose(plan,i,road,ball,playing,play){
+export function pose(plan,i,road,ball){
 const next=plan[Math.min(plan.length-1,i+1)];
-let out=between(plan[i],next,smooth(0.02,0.98,road));
+const travel=smooth(0.08,0.92,road);
+const out=between(plan[i],next,travel);
 
-const chase=i<plan.length-1?sin(PI*road):0;
+const chase=i<plan.length-1?sin(PI*travel):0;
 const lean=chase*0.62;
 out.at=out.at.map((v,k)=>mix(v,ball[k],lean));
 out.far*=1-0.3*lean;
 out.shift=out.shift.map((v)=>v*(1-chase*0.8));
-if(play>0.001){
-const p={
-...playing,
-at:[playing.at[0]+ball[0]*0.05,playing.at[1],playing.at[2]+ball[2]*0.09],
-};
-out=between(out,p,smooth(0,1,play));
-}
-out.close=chase*(1-play);
+out.close=chase;
 return out;
 }
 export const away=(view,p)=>hypot(...p.map((v,i)=>v-view.eye[i]));

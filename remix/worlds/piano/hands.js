@@ -1,11 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{clamp}from'/remix/parts/kit/shape.js';
+
 import{$,$$,canvas,paper,roll,still}from'./page.js';
 import{D,YK,ZB}from'./place.js';
 import{midi}from'./keys.js';
 
-const LETTERS='awsedftgyhujkolp';
 const BLACK=3.9;
 const black=(x)=>{
 const b=Math.floor(x+0.5),
@@ -16,10 +15,9 @@ return k!==0&&k!==3&&Math.abs(x-b)<0.3?midi(b)-1:null;
 export class Hands{
 constructor(w){
 this.w=w;
-this.on=new Map();
 this.#keys();
 this.#pointer();
-this.#letters();
+
 this.#pair();
 this.#buttons();
 this.#reading();
@@ -45,57 +43,23 @@ if(wz<-0.6||wz>6.6)return null;
 return(bz<BLACK?black(bx):null)??midi(Math.floor(wx));
 }
 #keys(){
-const{w,on}=this;
-$('.keys').addEventListener('pointerdown',(e)=>{
-const n=this.note(e.clientX,e.clientY);
+const{w}=this;
+$('.keys').addEventListener('click',(e)=>{
+const n=e.detail?this.note(e.clientX,e.clientY):60;
 if(n===null)return;
-on.set(e.pointerId,n);
-w.tape.down(n,0.5+0.35*clamp((e.clientY-w.p.l1)/(w.p.H-w.p.l1)));
+w.tape.down(n,0.65);
+w.tape.up(n);
 if(w.calm)w.redraw();
 });
-const lift=(e)=>{
-if(!on.has(e.pointerId))return;
-w.tape.up(on.get(e.pointerId));
-on.delete(e.pointerId);
-if(w.calm)w.redraw();
-};
-addEventListener('pointerup',lift);
-addEventListener('pointercancel',lift);
 }
 #pointer(){
-const{w,on}=this,
-{m,way,room}=w;
-addEventListener(
-'pointermove',
-(e)=>{
-m.vx=clamp(m.vx+e.movementX*0.05,-5,5);
-m.x=e.clientX;
-m.y=e.clientY;
-m.on=1;
-if(e.pointerType!=='touch'){
-way.head.tx=(e.clientX/w.p.W)*2-1;
-way.head.ty=1-(e.clientY/w.p.H)*2;
-}
-const was=on.get(e.pointerId);
-if(was===undefined){
-canvas.style.cursor=
-room.pedal(e.clientY)||room.flame(e.clientX,e.clientY)>=0?'pointer':'';
-return;
-}
-const n=this.note(e.clientX,e.clientY);
-if(n===was)return;
-w.tape.up(was);
-if(n===null)return void on.delete(e.pointerId);
-on.set(e.pointerId,n);
-w.tape.down(n,0.5);
-},
-{passive:true},
-);
+const{w}=this,
+{way,room}=w;
 canvas.addEventListener('click',(e)=>{
 if(way.view.z>1.02)return;
 if(room.pedal(e.clientY)){
 room.tread();
-if(!w.calm)setTimeout(()=>w.play(true),700);
+if(w.calm)w.redraw();
 return;
 }
 const i=room.flame(e.clientX,e.clientY);
@@ -104,31 +68,6 @@ room.touch(i);
 if(w.calm)w.redraw();
 });
 }
-#letters(){
-const{tape,calm,redraw}=this.w,
-which=(e)=>(e.key.length===1?LETTERS.indexOf(e.key.toLowerCase()):-1);
-addEventListener('keydown',(e)=>{
-const i=which(e);
-if(
-i<0||
-e.repeat||
-e.ctrlKey||
-e.metaKey||
-e.altKey||
-/input|textarea|select/i.test(e.target.tagName)
-)
-return;
-tape.down(60+i,0.6);
-if(calm)redraw();
-});
-addEventListener('keyup',(e)=>{
-const i=which(e);
-if(i>=0)tape.up(60+i);
-if(i>=0&&calm)redraw();
-});
-addEventListener('blur',()=>tape.release());
-}
-
 #pair(){
 const{w}=this,
 {duo}=w;
@@ -138,14 +77,6 @@ for(const[name,answer]of[
 ]){
 const b=$(`[data-who="${name}"]`);
 if(!b)continue;
-let far=0;
-b.addEventListener('pointermove',(e)=>{
-far+=Math.abs(e.movementX)+Math.abs(e.movementY);
-if(far<90)return;
-far=0;
-name==='dog'?duo.pet():(duo.left.robot=1.6);
-});
-b.addEventListener('pointerleave',()=>(far=0));
 b.addEventListener('click',()=>{
 answer();
 if(w.calm)w.redraw();
@@ -154,20 +85,9 @@ if(w.calm)w.redraw();
 }
 #buttons(){
 const{w}=this,
-does={play:()=>w.play(!w.auto),fuse:()=>w.bang.light(),call:()=>w.duo.call()};
+does={fuse:()=>w.bang.light(),call:()=>w.duo.call()};
 for(const b of $$('[data-do]'))b.addEventListener('click',does[b.dataset.do]);
-for(const k of['wheel','touchmove'])
-addEventListener(
-k,
-()=>{
-if(w.auto)w.play(false);
-w.tape.leave();
-},
-{passive:true},
-);
-addEventListener('keydown',(e)=>{
-if(w.auto&&/Arrow|Page|Home|End/.test(e.key))w.play(false);
-});
+addEventListener('scroll',()=>w.tape.leave(),{passive:true});
 }
 
 #reading(){

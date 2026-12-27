@@ -3,17 +3,8 @@
 import{TAU}from'./gl.js';
 import{x,o,cell,grad,tube}from'./press.js';
 
-export const PAINTS=[
-
-['Red','#e62a1c',0],
-['Yellow','#ffc814',0],
-['Turquoise','#16b8b0',0],
-['Blue','#1a49c8',0],
-['White','#f7f3e8',0],
-['Black','#121216',0],
-['Chrome','#c6c7ca',1],
-['Glow pink','#ff2f86',0.5],
-];
+import{PAINTS}from'./palette.js';
+export{PAINTS};
 function can(c,k){
 return(w,h)=>{
 const a=12,

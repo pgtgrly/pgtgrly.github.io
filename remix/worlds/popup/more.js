@@ -36,9 +36,8 @@ for(const{more}of lists.values())more?.closest('li').classList.add('later');
 export function share(list,room,turned){
 const own=lists.get(list)||{items:[...list.children],at:0};
 lists.set(list,own);
-const talks=list.dataset.more!==undefined,
-top=(li)=>li.offsetTop-own.items[0].offsetTop;
-if(talks)own.more??=endOf(list,turned);
+const top=(li)=>li.offsetTop-own.items[0].offsetTop;
+own.more??=endOf(list,turned);
 own.more?.closest('li').classList.remove('later');
 const line=own.more?own.more.closest('li').offsetHeight*1.3:0;
 own.cuts=[0];

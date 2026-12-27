@@ -20,10 +20,8 @@ export const TONIGHT=[
 {kind:'ident'},
 {kind:'weather'},
 {kind:'puppets',near:true},
-{kind:'whale'},
 {kind:'text',near:true,page:0},
 {kind:'text',near:true,page:1},
-{kind:'snow'},
 {kind:'card'},
 ];
 

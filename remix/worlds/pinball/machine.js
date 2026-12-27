@@ -1,12 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{Ball,rollTo}from'./ball.js';
-import{Game}from'./game.js';
+import{Burst}from'./burst.js';
 import{LETTERS}from'./prints.js';
 import{Pair}from'./pair.js';
 import{city,pace,roads}from'./roads.js';
 import{Search,Show}from'./show.js';
-import{HOME}from'./field.js';
 import{ARCH,BALL,BOMB,REELS,SHOOTER,lanes,targets}from'./table.js';
 import{clamp,mix,near,smooth,spring}from'./sums.js';
 
@@ -64,7 +63,7 @@ this.whirl=0;
 this.lantern=0;
 this.spun=0.1;
 this.rolled=0;
-this.game=new Game(this.#rules());
+this.burst=new Burst(this.#rules());
 this.cheerful=0;
 }
 
@@ -82,16 +81,12 @@ play('sling',{pan});
 pair.jolt(i===2?0:1);
 },
 bat:()=>play('bat',{gain:0.8}),
-bomb:()=>{
-
-if(this.game.playing&&this.game.balls.length<2)this.strike();
-else this.#knock();
-},
+bomb:()=>this.#knock(),
 target:(i,pan)=>play('fall',{pan}),
 bank:()=>{
 this.#spell(1);
 setTimeout(()=>{
-this.game.bank();
+this.burst.bank();
 play('bank');
 },700);
 pair.cheer();
@@ -113,32 +108,16 @@ pan,
 gap:0.05,
 }),
 ball:(loud,pan)=>play('click',{gain:0.4+loud,pan}),
-serve:()=>play('click'),
-launch:()=>play('launch'),
 drain:()=>play('drain'),
-tilt:()=>{
-play('tilt');
-this.#write('TILT');
-},
 };
 }
 #spin(speed){
 this.whirl=max(this.whirl,min(34,speed*0.4));
 this.play('spin',{gain:0.8,gap:0.3});
 }
-
 #lane(i){
-const{named}=this.show;
 this.play('chime',{up:1,pan:lanes[i].x/12});
-if(!this.game.playing)return;
-if(named.every(Boolean))named.fill(false);
-named[i]=true;
-if(!named.every(Boolean))return;
-this.show.party=2.4;
-this.pair.cheer(2.4);
-this.play('knocker');
 }
-
 
 #write(text){
 this.said=text;
@@ -181,11 +160,11 @@ this.show.pop(2);
 this.#spell(1);
 pair.cheer(2.8);
 play('bang');
-this.game.burst(2);
+this.burst.burst(2);
 }
 
 hit(){
-if(this.blow>0||this.game.playing)return;
+if(this.blow>0)return;
 if(this.stop===4)this.blow=STRIKE;
 else this.strike();
 }
@@ -263,8 +242,7 @@ if(m.hit==='flip')this.pair.jolt(m.i,0.7);
 }
 }
 #lead(dt,ride){
-const{game,ball}=this;
-if(game.playing)return;
+const{ball}=this;
 const{stop,road}=ride;
 let goal;
 if(this.entering<1){
@@ -316,8 +294,8 @@ gap:0.1,
 
 #machine(dt){
 const{pose}=this.scene.state;
-const{game}=this;
-if(game.busy||game.playing)game.bats.forEach((b,i)=>(this.bats[i].at=b.angle));
+const{burst}=this;
+if(burst.busy)burst.bats.forEach((b,i)=>(this.bats[i].at=b.angle));
 else
 this.bats.forEach((b)=>{
 b.up=max(0,b.up-dt);
@@ -342,11 +320,10 @@ this.whirl>0.6?this.spun:near(this.spun,Math.round(this.spun/PI)*PI+0.1,3,dt);
 if(this.whirl<=0.6)this.spun=pose.spinner;
 
 const down=targets.map((_,i)=>
-game.playing||game.busy?!game.standing[i]:this.stop===3&&i<=this.reading&&this.stay>0,
+burst.busy?!burst.standing[i]:this.stop===3&&i<=this.reading&&this.stay>0,
 );
 this.fallen.forEach((f,i)=>{
-if(down[i]!==f.down&&!game.playing&&this.stop===3)
-this.play(down[i]?'fall':'click',{pan:-0.6});
+if(down[i]!==f.down&&this.stop===3)this.play(down[i]?'fall':'click',{pan:-0.6});
 f.down=down[i];
 f.at=f.down?min(1,f.at+dt*11):max(0,f.at-dt*6);
 });
@@ -354,7 +331,7 @@ pose.targets=this.fallen.map((f)=>f.at);
 this.show.drops=down.map((d)=>!d);
 this.show.next=this.stop===3?this.reading+1:-1;
 
-const word=game.tilted?'TILT':this.said;
+const word=this.said;
 this.drum.forEach((d,i)=>{
 const goal=LETTERS.indexOf(word[i]??' ');
 const n=LETTERS.length;
@@ -369,7 +346,7 @@ left<0.004||left>n-0.004
 }
 
 tick(dt,ride){
-const{scene,show,search,game}=this;
+const{scene,show,search,burst}=this;
 const{state}=scene;
 this.stop=ride.stop;
 this.stay=ride.stay(ride.stop);
@@ -379,23 +356,22 @@ const before=this.blow;
 this.blow=max(0,this.blow-dt);
 if(before>STRIKE*0.6&&this.blow<=STRIKE*0.6)this.strike();
 }
-game.tick(dt);
+burst.tick(dt);
 
-if(this.longer&&!game.playing&&!game.busy&&!this.cools)this.#spell(0);
+if(this.longer&&!burst.busy&&!this.cools)this.#spell(0);
 this.#lead(dt,ride);
 this.#machine(dt);
 
-const looking=ride.here(1)>0.5&&!game.playing;
+const looking=ride.here(1)>0.5;
 if(search.tick(dt,looking)){
 this.pair.cheer(1.2);
 this.play('found');
 }
 show.found=search.wait>0&&search.level>0.3?search.goal:-1;
-show.tick(dt,{stop:ride.here(this.stop)>0.5?this.stop:-1,playing:game.playing});
+show.tick(dt,{stop:ride.here(this.stop)>0.5?this.stop:-1});
 
-const all=game.playing?game.balls:[this.ball,...game.balls];
-const lead=all[0]??this.ball;
-if(game.playing&&!all.length)rollTo(this.ball,[HOME[0],BALL,HOME[1]],0);
+const lead=this.ball;
+const all=[lead,...burst.balls];
 state.ball=[lead.x,lead.y,lead.z,BALL];
 state.spin=lead.turned;
 state.more=[1,2].map((i)=>all[i]).map((b)=>(b?[b.x,b.y,b.z,BALL]:[0,-40,0,BALL]));
@@ -414,14 +390,14 @@ state.spark=0.35+clamp(this.hot-COLD,0,2.2)*0.9;
 state.eyes2=this.pair.lids;
 state.beam=search.beam;
 state.beamWay=search.way;
-const dark=ride.here(1)*(game.playing?0:1);
+const dark=ride.here(1);
 state.strings=near(state.strings,1-0.5*dark,3,dt||9);
 const away=this.stop>=5||ride.way>9.4;
 state.dusk=near(state.dusk,away?0.2:0.13,2,dt||9);
-state.disc=near(state.disc,this.stop===4||game.playing?1.15:0.55,3,dt||9);
-state.glassLit=near(state.glassLit,away||game.playing?1:0.24,2,dt||9);
+state.disc=near(state.disc,this.stop===4?1.15:0.55,3,dt||9);
+state.glassLit=near(state.glassLit,away?1:0.24,2,dt||9);
 state.cityLit=[0,1,2,3,4,5,6,7].map((i)=>{
-const goal=this.stop===2&&!game.playing?(i%3===show.ramp?1.35:0.3):0.85;
+const goal=this.stop===2?(i%3===show.ramp?1.35:0.3):0.85;
 return near(state.cityLit[i],i>5?0:goal,6,dt||9);
 });
 state.rampsAt=(show.time*1.1)%(2*PI);

@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{clamp,mix,smooth,rng}from'/remix/parts/kit/shape.js';
+import{dwell}from'/remix/parts/dwell.js';
+import{prepared}from'/remix/parts/linking.js';
 import{canvas,band,query,still,pinned,reduced,root,parts,now,tall,calm}from'./page.js';
 import{JOB,STUDIO,TALKS,WRITING,HELLO}from'./page.js';
 import{hour}from'./hours.js';
@@ -74,7 +76,7 @@ if(pin!=null)return pin;
 let i=0;
 while(i<HELLO&&scrollY>=tops[i+1]-1)i++;
 const f=i<HELLO?clamp((scrollY-tops[i])/(tops[i+1]-tops[i])):0;
-return i+(reduced?+(f>0.6):f);
+return i+(reduced?+(f>0.5):dwell(f,0.3));
 }
 const go=(k)=>scrollTo({top:tops[k]+(k?4:0),behavior:reduced?'instant':'smooth'});
 
@@ -82,12 +84,12 @@ const go=(k)=>scrollTo({top:tops[k]+(k?4:0),behavior:reduced?'instant':'smooth'}
 function step(dt,blind){
 now.t+=dt;
 const to=place();
-now.u=!arrived||still?to:now.u+(to-now.u)*Math.min(1,dt*4);
+now.u=!arrived||still?to:now.u+(to-now.u)*Math.min(1,dt*15);
 arrived=true;
 const{t,u}=now,
 h=hour(clamp(u,0,HELLO)),
 i=Math.round(u);
-if(!band)write(dt,i,Math.abs(u-i));
+if(!band)write(dt,i);
 if(band)sign.step(dt,0);
 for(const act of acts)act.step?.(dt,w);
 light(h,t,u);
@@ -134,15 +136,14 @@ uBig:[0,0,0,0],
 });
 shown();
 }
-function write(dt,i,away){
-const first=written.stop<0;
-if(written.stop!==i&&(first||(away<0.38&&(written.fade<=0.02||still)))){
-open(i,false);
-written.fade=1;
-}
-written.step(dt,written.stop===i&&away<=0.4);
+function write(dt,i){
+if(written.stop!==i)open(i,false);
+written.step(dt,true);
 }
 function open(i,first){
+
+
+if(!first&&written.stop!==i)gx.mist({to:0.97,k:1,forget:1,fade:1,hold:0});
 written.open(i,(glass)=>acts[i].open(glass,w),first);
 }
 
@@ -298,6 +299,8 @@ if(mark)onTheWay.push(mark);
 gl.flush();
 }
 
+if(!band)gx.frame();
+await prepared(gl,Object.values(gx.P));
 w.run=run;
 w.go=go;
 if(calm())canvas.style.transition='none';

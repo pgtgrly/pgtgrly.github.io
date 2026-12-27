@@ -28,12 +28,7 @@ width: 100vw;
 height: 100lvh;
 display: none;
 touch-action: pan-y;
-cursor: grab;
 opacity: 0;
-transition: opacity 0.5s;
-}
-.road.held {
-cursor: grabbing;
 }
 .driving .road {
 display: block;
@@ -47,8 +42,7 @@ display: none !important;
 }
 .driving .cab {
 background: #2a1710;
-overflow: hidden;
-height: 100svh;
+height: 500svh;
 }
 .driving #loads {
 position: fixed;
@@ -131,7 +125,7 @@ list-style: none;
 padding: 0;
 }
 .driving .text li + li {
-margin-top: 0.28em;
+margin-top: 0.7em;
 }
 .driving .text li span {
 opacity: 0.92;
@@ -242,8 +236,7 @@ gap: 0.55rem 0.75rem;
 .pedals {
 display: flex;
 align-items: center;
-gap: 6.5rem;
-padding-right: 5.6rem;
+gap: 0.75rem;
 }
 .pedals p {
 position: absolute;
@@ -257,7 +250,7 @@ color: #fff3d6;
 font-size: 0.95rem;
 line-height: 1.2;
 }
-.dash button {
+.dash :is(button, a) {
 pointer-events: auto;
 font: 700 1rem/1 var(--body);
 color: #1c0f0a;
@@ -271,31 +264,19 @@ border-radius: 7px;
 padding: 0.62rem 0.8rem 0.5rem;
 cursor: pointer;
 }
-.dash button:hover {
+.dash :is(button, a):hover {
 background: #ffe27a;
 }
-.dash button:active {
+.dash :is(button, a):active {
 transform: translateY(2px);
 }
-.dash button[aria-current] {
+.dash :is(button, a)[aria-current] {
 background: #fff3d6;
 color: #a30f1c;
 }
-.dash button:focus-visible {
+.dash :is(button, a):focus-visible {
 outline: 3px solid #fff;
 outline-offset: 5px;
-}
-.dash [data-horn] {
-background: #c9141b;
-color: #fff;
-border-radius: 50%;
-width: 4.6rem;
-height: 4.6rem;
-padding: 0.12rem 0 0;
-font-size: 1.1rem;
-}
-.dash [data-horn]:hover {
-background: #a30f1c;
 }
 @media (max-width: 52rem) {
 .dash {
@@ -341,8 +322,8 @@ display: block;
 white-space: normal;
 }
 .driving [data-kind='posts'] li span {
-display: inline;
-white-space: nowrap;
+display: block;
+white-space: normal;
 }
 .driving .text h2,
 .driving .next h3 {
@@ -581,16 +562,6 @@ text-decoration-thickness: 2px;
 }
 
 
-:root:not([data-truck='studio']) .pedals [data-at],
-[data-truck='studio'] .pedals p:not([data-at]) {
-display: none;
-}
-.pedals p {
---aside-gap: 0;
---aside-mark: #ffc917;
-}
-
-
 :root {
 --exits-ink: #3a0d1c;
 --exits-chip: linear-gradient(#ffd23f, #ffd23f) center / 100% 1.55rem no-repeat;
@@ -610,5 +581,298 @@ display: none;
 :root {
 --exits-top: 6px;
 --exits-side: 8px;
+}
+}
+
+.dash :is(a, button),
+.tools button {
+min-height: 44px;
+box-sizing: border-box;
+align-content: center;
+text-decoration: none;
+}
+.dash [data-pass] {
+background: #c9141b;
+color: white;
+min-width: 7rem;
+}
+.dash [data-pass]:hover {
+background: #9e0d14;
+}
+.driving .text li a {
+display: block;
+min-height: 46px;
+align-content: center;
+text-decoration: none;
+}
+.driving .text li b {
+text-decoration: underline;
+text-underline-offset: 0.16em;
+}
+.driving .text li span {
+display: block;
+white-space: normal;
+font-weight: 400;
+color: #fff3d6;
+margin-top: 0.1em;
+}
+.driving .text p > a {
+display: inline-block;
+min-height: 46px;
+align-content: center;
+}
+.driving [data-kind='posts'] .text {
+padding: 0 0.9em;
+line-height: 1.2;
+}
+.driving [data-kind='posts'] li + li {
+margin-top: 0.7em;
+}
+@media (max-width: 74rem) {
+.pedals p {
+display: none;
+}
+}
+@media (max-width: 64rem) {
+.dash,
+.dash nav,
+.pedals {
+gap: 0.65rem;
+}
+.dash :is(button, a) {
+font-size: 0.91rem;
+padding: 0.55rem 0.46rem 0.45rem;
+}
+.pedals {
+padding: 0;
+}
+}
+@media (max-width: 52rem) and (min-aspect-ratio: 17/20) and (max-height: 30rem) {
+.dash {
+flex-direction: row;
+}
+.dash nav {
+gap: 0.54rem;
+}
+.dash :is(button, a) {
+font-size: 0.88rem;
+padding: 0.55rem 0.32rem 0.45rem;
+}
+}
+@media (max-width: 52rem) and (min-height: 30.01rem), (max-aspect-ratio: 17/20) {
+.dash {
+padding-inline: 0.8rem;
+}
+.dash nav,
+.pedals {
+display: flex;
+justify-content: space-between;
+gap: 0.62rem;
+}
+.dash nav button,
+.pedals a {
+flex: 1 1 auto;
+text-align: center;
+font-size: 0.9rem;
+}
+.pedals [data-pass] {
+flex: 1 0 auto;
+}
+}
+
+.driving [data-kind='posts'] .text {
+display: grid;
+grid-template-columns: 1fr 1fr;
+place-content: center;
+align-items: center;
+gap: 0.12em 0.5em;
+}
+.driving [data-kind='posts'] h2 {
+margin: 0;
+text-align: right;
+}
+.driving [data-kind='posts'] p {
+grid-area: 1/2;
+margin: 0;
+text-align: left;
+}
+.driving [data-kind='posts'] ul {
+grid-column: 1/-1;
+}
+.driving [data-kind='posts'] li a {
+text-wrap: pretty;
+}
+@media (min-aspect-ratio: 17/20) {
+.driving [data-kind='posts'] ul {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 0.72em 1.6em;
+text-wrap: balance;
+}
+.driving [data-kind='posts'] .text li {
+margin: 0;
+}
+.driving [data-kind='posts'] li a {
+height: 100%;
+text-wrap: balance;
+}
+}
+@media (max-aspect-ratio: 17/20), (max-height: 48rem) {
+.driving .text:not(.plates) {
+line-height: 1.15;
+padding-inline: 0.48em;
+}
+.driving .text p + p,
+.driving .text p + ul {
+margin-top: 0.24em;
+}
+.driving .text li + li {
+margin-top: 0.34em;
+}
+.driving .text h2 {
+font-size: 1.24em;
+margin-bottom: 0.14em;
+}
+.driving [data-kind='posts'] .text li + li {
+margin-top: 0.49em;
+}
+.driving .text a span {
+margin-top: 0.05em;
+}
+.driving .text li a,
+.driving .text p > a {
+min-height: 45px;
+}
+.driving [data-kind='studio'] .shop h2 {
+font-size: 1.21em;
+margin-bottom: 0.1em;
+}
+.driving [data-kind='studio'] .big {
+font-size: 1em;
+}
+.driving [data-kind='studio'] .next h3 {
+font-size: 1.14em;
+margin-bottom: 0.1em;
+}
+.driving [data-kind='studio'] .next .apps-nav {
+margin: 0;
+}
+.driving [data-kind='studio'] .next .app p + p {
+margin-top: 0;
+}
+}
+@media (max-aspect-ratio: 17/20) {
+.driving [data-kind='posts'] .text {
+line-height: 1.105;
+padding: 0 0.25em;
+}
+.driving [data-kind='posts'] .text li a {
+text-wrap: pretty;
+}
+.driving [data-kind='posts'] .text > p a {
+min-height: 44px;
+}
+.driving [data-kind='studio'] .next .app {
+display: grid;
+grid-template-columns: 1fr 1fr;
+place-items: center;
+gap: 0 0.5em;
+}
+.driving [data-kind='studio'] .next .app p:last-child {
+grid-area: 1/2;
+font-weight: 700;
+}
+.driving [data-kind='studio'] .next .app .big {
+grid-column: 1/-1;
+margin: 0.24em 0;
+}
+}
+
+.driving .load.on.unfold {
+--wood: #321843;
+--dash: 7.1rem;
+position: absolute;
+inset: 3.8rem 0 var(--dash);
+margin: auto auto 0;
+width: min(93vw, 40rem);
+max-height: calc(100svh - var(--dash) - 3.8rem);
+height: fit-content;
+box-sizing: border-box;
+border: 0.42rem solid transparent;
+border-radius: 1rem;
+box-shadow:
+inset 0 0 0 2px #ffaa14,
+0 0 0 2px #f4a714,
+0 0 0 5px #341620,
+0 0.6rem 1rem #120508a6;
+background:
+radial-gradient(ellipse at 50% 0, #fff1, transparent 80%) padding-box,
+linear-gradient(var(--wood) 0 0) padding-box,
+repeating-linear-gradient(125deg, #d9201b 0 9px, #ffc917 9px 15px, #0a5548 15px 24px, #ffeeb9 24px 30px)
+border-box;
+padding: 0.64rem 0.47rem;
+pointer-events: auto;
+overflow: auto;
+scrollbar-width: thin;
+scrollbar-color: #ffc917 var(--wood);
+}
+.driving .unfold[data-kind='work'] {
+--wood: #07332a;
+}
+.driving .unfold[data-kind='links'] {
+--wood: #640611;
+}
+.driving .unfold[data-kind='studio'] {
+--wood: #311108;
+}
+.driving .load.on.unfold .text {
+position: relative;
+width: 100% !important;
+height: auto !important;
+transform: none !important;
+will-change: auto;
+font-size: clamp(14px, min(4.18vw, 2.4vh), 18px);
+line-height: 1.19;
+padding-inline: 0.12rem;
+}
+.driving .load.on.unfold .next {
+background: #fff0c8;
+border: 2px solid #d6381a;
+border-radius: 0.58rem;
+padding: 0.25em;
+}
+.driving .unfold .next .apps-nav {
+--app-size: 44px;
+}
+.driving .unfold .text h2 {
+font-size: 1.23em;
+}
+.driving .unfold .text li + li {
+margin-top: 0.45em;
+}
+@media (max-width: 52rem) {
+.driving .load.on.unfold {
+--dash: 8.9rem;
+}
+}
+@media (max-height: 30rem) and (min-aspect-ratio: 17/20) {
+.driving .load.on.unfold {
+--dash: 4.8rem;
+width: min(92vw, 45rem);
+margin-bottom: auto;
+padding: 0.25rem 0.6rem;
+}
+.driving .load.on.unfold[data-kind='studio'] {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 1rem;
+}
+.driving .load.on.unfold[data-kind='work'] ul {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 0.64rem;
+}
+.driving .load.on.unfold .text li {
+margin-top: 0;
 }
 }

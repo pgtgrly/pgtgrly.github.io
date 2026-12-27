@@ -2,7 +2,8 @@
 
 import{now}from'./run/now.js';
 import'/remix/parts/words.js';
-import{picture,clamp}from'./spray/gl.js';
+import{prepared}from'/remix/parts/linking.js';
+import{gl,picture,clamp}from'./spray/gl.js';
 import{sheet}from'./spray/props.js';
 import{W,H,root,q,still,pinned,signs,touch,N}from'./run/room.js';
 import{known,made,hand}from'./run/sheets.js';
@@ -11,8 +12,8 @@ import{resize,fine,room}from'./run/places.js';
 import{drop,get,base}from'./run/layers.js';
 import{mixAir}from'./run/air.js';
 import{goal,place,step}from'./run/time.js';
-import{type}from'./run/strokes.js';
-import{pick,DO,shelf}from'./run/controls.js';
+
+import{DO}from'./run/controls.js';
 import{render,leaves}from'./run/draw.js';
 
 let calm0=[0,0],
@@ -84,7 +85,7 @@ go();
 }
 });
 if(still)
-for(const n of['scroll','pointerdown','pointermove','click','keydown','focusin'])
+for(const n of['scroll','click','focusin'])
 addEventListener(
 n,
 ()=>{
@@ -107,7 +108,7 @@ const f=()=>{
 w0=innerWidth;
 h0=innerHeight;
 resize();
-shelf();
+
 place();
 render();
 go();
@@ -121,13 +122,13 @@ begun=true;
 root.classList.add('lit');
 w0=innerWidth;
 h0=innerHeight;
-pick(hand.colour);
+
 now.pos=goal();
 signs[Math.round(now.pos)].classList.add('on');
 now.art=picture(sheet());
 now.leaf=leaves();
 resize();
-shelf();
+
 place();
 now.air=mixAir(now.pos);
 render();
@@ -147,7 +148,7 @@ bomb,
 DO,
 step,
 render,
-type,
+
 where:()=>({piece:now.piece,Q:now.Q,pos:now.pos,S:now.S,V:now.V,quality:now.quality,W,H}),
 run(n){
 for(let i=0;i<n;i++)step(0.05);
@@ -160,6 +161,7 @@ q.set('u',u);
 step(0.05);
 world.run(warm);
 };
+await prepared(gl);
 if(room())start();
 else
 addEventListener('resize',function f(){

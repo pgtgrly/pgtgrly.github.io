@@ -138,10 +138,10 @@ read();
 new IntersectionObserver((e)=>{
 seen=e[0].isIntersecting;
 }).observe(c);
-c.addEventListener('pointermove',move);
-c.addEventListener('pointerdown',move);
-c.addEventListener('pointerleave',leave);
-c.addEventListener('pointercancel',leave);
+c.addEventListener('click',(e)=>{
+move(e);
+leave();
+});
 if(!still)
 requestAnimationFrame(function f(now){
 const d=Math.min(0.05,Math.max(0,now-last)/1000);

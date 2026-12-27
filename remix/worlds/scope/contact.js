@@ -3,26 +3,8 @@
 import{TAU}from'/remix/parts/kit/shape.js';
 import{P}from'./signal.js';
 
-export function play(s,w){
+export function contact(s,w){
 const out=[];
-if(s.ink?.length){
-for(const q of s.ink)if(q.length>1)out.push(P(q,1.4));
-if(!s.down){
-s.age=(s.age||0)+w.dt;
-if(s.age>9)s.ink=[];
-}
-return out.length
-?out
-:[
-P(
-[
-[0,0],
-[0.01,0],
-],
-1,
-),
-];
-}
 const[a,b]=w.notes,
 g=(x,y)=>(y?g(y,x%y):x),
 d=g(a,b),

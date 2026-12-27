@@ -56,14 +56,21 @@ dusk:0.13,
 });
 
 
-export function look(g,{fine=true,words=true,cities=[],apps=[],sides=3}={}){
+export async function look(g,{fine=true,words=true,cities=[],apps=[],sides=3}={}){
 const{gl}=g;
 const much=fine?FINE:SMALL;
 const solid=upload(gl,build(sides),true);
 const round=upload(gl,sphere(),false);
 const state=fresh();
 solid.parts=setParts(parts(),state.pose);
-const light=bake(g,solid,much.light);
+const program={
+solid:g.program('solid',SOLID_F,SOLID_V),
+ball:g.program('ball',BALL_F,BALL_V),
+wood:g.program('wood',WOOD_F,WOOD_V),
+seen:g.program('seen',SEEN_F),
+};
+const film=lens(g);
+const light=await bake(g,solid,much.light);
 const[inkA,inkB,inkC]=print(much.dots,words).map((c)=>picture(g,c));
 const pictures={
 inkA,
@@ -74,15 +81,8 @@ prints:picture(g,prints(cities,apps,sides)),
 backGlass:picture(g,glass()),
 ...light,
 };
-const program={
-solid:g.program('solid',SOLID_F,SOLID_V),
-ball:g.program('ball',BALL_F,BALL_V),
-wood:g.program('wood',WOOD_F,WOOD_V),
-seen:g.program('seen',SEEN_F),
-};
 const seen=g.target(...much.seen,{levels:9});
 const around=surround(gl,much.side);
-const film=lens(g);
 const lamp=new Float32Array(LAMPS*4);
 const lampTint=new Float32Array(LAMPS*4);
 lamps.forEach((l,i)=>lampTint.set([...TINT[l.tint],l.big],i*4));

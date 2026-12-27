@@ -8,7 +8,7 @@ import*as ship from'./levels/ship.js';
 import*as reef from'./levels/reef.js';
 import*as last from'./levels/last.js';
 import*as walk from'./walk.js';
-import{Dog,controls}from'./play.js';
+import{Dog}from'./play.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan,hero}from'./tune.js';
 import{apps}from'/remix/parts/apps.js';
@@ -16,11 +16,11 @@ import{apps}from'/remix/parts/apps.js';
 const LEVELS=[name,library,workshop,ship,reef,last],
 WORKSHOP=2;
 
-const SHUT=[0.2,0.3],
-OPEN=[0.3,0.38],
-WALK=[0.36,0.64],
-AWAY=[0.62,0.7],
-INTO=[0.7,0.8];
+const SHUT=[0.36,0.42],
+OPEN=[0.42,0.46],
+WALK=[0.44,0.56],
+AWAY=[0.54,0.58],
+INTO=[0.58,0.64];
 const INK=hex('#0a0e2c'),
 STEP=1/60,
 WIDE=[470,285],
@@ -48,7 +48,7 @@ dog=new Dog(),
 sound=new Sound(plan);
 const say=(what,o={})=>
 sound.play(what,{pan:grid?clamp((dog.x/grid.w)*2-1,-1,1)*0.5:0,...o});
-dog.says=(what)=>say(what,{gain:dog.play>0||what==='bark'?1:ALONE});
+dog.says=(what)=>say(what,{gain:what==='bark'?1:ALONE});
 walk.speak(say);
 
 
@@ -106,7 +106,7 @@ return end;
 function iris(p,x,y,open){
 if(open>=1)return;
 const far=Math.hypot(Math.max(x,p.w-x),Math.max(y,p.h-y))+2,
-r=open<=0?-1:open*open*far;
+r=(0.48+0.52*open*open)*far;
 for(let j=0;j<p.h;j++){
 const d=r*r-(j+0.5-y)**2,
 o=j*p.w;
@@ -177,8 +177,7 @@ hero.sliding=dog.sliding;
 }
 
 let owed=0,
-high=0,
-played=false;
+high=0;
 function frame(now){
 requestAnimationFrame(frame);
 if(document.hidden){
@@ -195,11 +194,6 @@ if(still){
 if(!dirty&&!moved)return;
 dirty=false;
 }else for(owed+=dt;owed>=STEP;owed-=STEP)tick(STEP);
-if(moved>2&&dog.play>0&&!dog.keys.left&&!dog.keys.right)dog.rest();
-if(played!==dog.play>0){
-played=dog.play>0;
-root.classList.toggle('playing',played);
-}
 draw(where());
 show();
 }
@@ -211,9 +205,8 @@ for(const[key,n]of[
 ])
 for(const a of document.querySelectorAll(`[data-${key}]`))
 for(const[on,v]of[
-['pointerenter',1],
 ['focus',1],
-['pointerleave',0],
+
 ['blur',0],
 ])
 a.addEventListener(on,()=>{
@@ -234,12 +227,11 @@ return;
 }
 const{S,code}=level(seen);
 if(Math.abs(x-dog.x)<20&&y>dog.y-34&&y<dog.y+4)dog.bark();
-else if(!code.press?.(S,x,y,dog)&&!still)dog.go(x,y);
-if(e.pointerType==='touch'&&!still)dog.stay();
+else code.press?.(S,x,y,dog);
 if(still)code.settle?.(S);
 dirty=true;
 });
-controls(dog,()=>seen>=0&&!still);
+
 for(const b of document.querySelectorAll('[data-do="bang"]'))
 b.addEventListener('click',()=>{
 const{S}=level(WORKSHOP);

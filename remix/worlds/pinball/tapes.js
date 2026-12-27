@@ -30,12 +30,12 @@ return[u*innerWidth,v*innerHeight];
 };
 return{
 
-lay(view,way,playing){
-const top=way<1.5&&playing<0.4;
+lay(view,way){
+const top=way<=1.08;
 if(first)first.classList.toggle('away',!top);
 if(first&&top)lay(first,flat(view,...CARD),CARD[2]*80,CARD[3]*80);
 for(const{el,stop,place}of all){
-const on=Boolean(place)&&playing<0.2&&Math.abs(way-2*stop-0.5)<0.72;
+const on=Boolean(place)&&Math.abs(way-2*stop-0.5)<=0.58;
 el.classList.toggle('away',!on);
 if(!on)continue;
 const[x,z,unit,turn]=place;

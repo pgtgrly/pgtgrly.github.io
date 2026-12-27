@@ -143,7 +143,7 @@ const rest=(i)=>{
 if(i>=N)return;
 (window.requestIdleCallback||((f)=>setTimeout(f,30)))(()=>{
 build(i);
-look.warm(scene,cam);
+if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))look.warm(scene,cam);
 rest(i+1);
 });
 };

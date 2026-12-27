@@ -31,7 +31,7 @@ height: 100lvh;
 display: block;
 z-index: 0;
 opacity: 0;
-transition: opacity 0.9s;
+transition: none;
 touch-action: pan-y;
 }
 .lit .world {
@@ -171,7 +171,7 @@ color: #2c1608;
 }
 .lit .pin a:hover,
 .lit .pin a:focus-visible {
-color: #a8330a;
+color: #74260a;
 }
 .lit .talks .pin {
 display: flex;
@@ -185,7 +185,7 @@ font-style: normal;
 }
 .lit .talks .pin a {
 font-weight: 700;
-font-size: 1.12em;
+font-size: max(16px, 1.12em);
 }
 .lit .talks .pin span {
 font-size: 0.84em;
@@ -207,7 +207,8 @@ overflow-wrap: normal;
 .lit .sail .lede {
 font-size: 1.12em;
 font-weight: 700;
-color: #a8330a;
+color: #290f00;
+text-shadow: 0 0 0.2em #fff5db;
 margin-bottom: 0.35em;
 }
 .lit .sail .lede span {
@@ -389,7 +390,7 @@ text-shadow:
 }
 
 .lit .talks .pin span {
-font-size: 1.08em;
+font-size: max(14px, 0.9em);
 line-height: 1.12;
 }
 .lit .talks .pin i {
@@ -548,5 +549,151 @@ text-shadow:
 :root {
 --exits-top: 38px;
 --exits-side: 44px;
+}
+}
+
+.lit .sail .apps {
+--app-size: max(46px, 2.4em);
+--app-w: 0px;
+width: 100%;
+}
+.lit .pin :is(a, button),
+.tools button,
+.fire,
+.air button,
+.outs a,
+.top a {
+min-height: 46px;
+display: inline-flex;
+align-items: center;
+}
+.lit .talks .pin a,
+.lit .chart li a {
+display: block;
+align-content: center;
+text-decoration: none;
+}
+.lit .talks .pin a span {
+display: block;
+font-weight: 400;
+}
+.lit .chart li span {
+font-weight: 400;
+}
+.lit .chart b,
+.lit .talks b {
+text-decoration: underline;
+text-underline-offset: 0.12em;
+}
+.lit .end .pin a {
+justify-content: center;
+}
+@media (max-height: 700px) {
+.lit .talks .pin {
+line-height: 1.08;
+}
+.lit .talks .pin span {
+margin-top: 0.15em;
+}
+}
+.lit .sail .apps-nav {
+margin: 0;
+justify-content: space-between;
+}
+.lit .sail .apps > .apps-nav > button {
+min-width: 46px;
+min-height: 46px;
+flex: 0 1 46px;
+}
+.lit .sail .lede span {
+display: inline;
+}
+.lit .sail h2 {
+font-size: 1.35em;
+}
+.lit .sail h3 {
+margin: 0.15em 0;
+}
+.lit .sail {
+line-height: 1.21;
+}
+.lit .sail p {
+max-width: 17.5em;
+margin-bottom: 0;
+}
+.lit .chart {
+line-height: 1.15;
+}
+.lit .chart li {
+margin-bottom: 0.2em;
+}
+.hush {
+background: #103129e6;
+padding: 0.35em 0.8em;
+border-radius: 0 1em 1em 1em;
+}
+@media (max-aspect-ratio: 9/10) {
+.lit .chart h2 {
+font-size: 1.55em;
+}
+.lit .chart li span {
+display: block;
+}
+.lit .sail h2 {
+font-size: 1.25em;
+}
+.lit .sail .lede {
+font-size: 1em;
+}
+.lit .sail .apps-nav {
+gap: 0;
+}
+.lit .sail .apps-nav button {
+border-radius: 50%;
+}
+.lit .sail .apps-nav button[data-step] {
+background: #fff5e0b5;
+}
+}
+@media (max-height: 625px), (max-width: 339px) {
+.lit :is(.pin.sail, .pin.chart) {
+position: fixed;
+inset: 5svh auto auto 50%;
+transform: translateX(-50%) !important;
+width: min(92vw, 32rem) !important;
+height: auto !important;
+max-height: calc(94svh - 108px);
+font-size: max(14px, min(2.4svh, 1rem)) !important;
+background: #f8eacd;
+box-shadow: 0 2px 10px #4d29066b;
+padding: 0.6rem 0.8rem;
+overflow: auto;
+pointer-events: auto;
+justify-content: safe center;
+}
+.lit .sail > * {
+flex-shrink: 0;
+}
+.lit .sail p {
+max-width: 100%;
+}
+}
+.lit .stop.end {
+min-height: 126svh;
+}
+@media (min-aspect-ratio: 9/10) {
+.lit .chart h2 {
+margin-bottom: 0.7em;
+}
+.lit .chart li {
+margin-bottom: 0.52em;
+}
+}
+@media (max-aspect-ratio: 9/10) {
+.lit .chart li {
+margin-bottom: 0.12em;
+}
+.lit .chart p {
+margin-top: 0.1em;
 }
 }

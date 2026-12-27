@@ -14,11 +14,8 @@ SEEN=1.6;
 const say=$('[data-say]'),
 yearly=$('[data-year]'),
 head=yearly?.textContent;
-export const dial=$('[data-hour]');
-export const clockOf=(s)=>new Date(s.ms+s.zone*6e4);
-export const minutesOf=(z)=>z.getUTCHours()*60+z.getUTCMinutes();
-export const turnFor=(minutes)=>(minutes/60)*HOUR;
 
+export const clockOf=(s)=>new Date(s.ms+s.zone*6e4);
 const two=(n)=>String(n).padStart(2,'0');
 const where=(v)=>WAYS[Math.round(mod(Math.atan2(v[0],v[1])/rad,360)/45)%8];
 const both=(list)=>
@@ -61,10 +58,16 @@ const m=live.last;
 if(!m.src||band)return;
 const z=new Date(clockOf(m.src).getTime()+(live.hand/HOUR)*36e5),
 old=m.year>60,
-line=old?pole(m):tonight(m,z);
+line=
+innerWidth<840
+?old
+?'North celestial pole'
+:m.src.place+' · '+two(z.getUTCHours())+':'+two(z.getUTCMinutes())
+:old
+?pole(m)
+:tonight(m,z);
 if(line===said)return;
 said=line;
 say.textContent=line+'.';
 if(yearly)yearly.textContent=old?'The year '+yearOf(m).toLocaleString('en'):head;
-if(dial&&document.activeElement!==dial)dial.value=mod(minutesOf(z)-720,1440);
 }

@@ -156,7 +156,7 @@ put='',
 more='',
 }={},
 ){
-const grow=`{float g=${life},k=smoothstep(0.,.055,g-aD.x);if(aD.y>.5){float q=clamp((g-aD.x)/.10,0.,1.);k=q*(1.+.55*sin(q*3.1416)*(1.-q));}${more}vL=vec4(aD.y,uv,aD.z);vec3 c=aC;float a=uWind*1.3+c.x*.21+c.y*.17+aD.z;c.x+=sin(a)*${sway.toFixed(3)}*min(c.y,9.)*.12;c.z+=cos(a*.8)*${sway.toFixed(3)}*min(c.y,9.)*.10;vec3 o=position;if(aD.y>.5)o+=normal*(uv.y*uv.y)*(sin(uWind*2.6+aD.z*7.+c.x*.4)*.16+.04)*length(position);transformed=c+o*k;${put}}`;
+const grow=`{float g=${life},k=smoothstep(0.,.055,g-aD.x);if(aD.y>.5){float q=clamp((g-aD.x)/.10,0.,1.);k=smoothstep(.12,.85,q)*q*(1.+.55*sin(q*3.1416)*(1.-q));}${more}vL=vec4(aD.y,uv,aD.z);vec3 c=aC;float a=uWind*1.3+c.x*.21+c.y*.17+aD.z;c.x+=sin(a)*${sway.toFixed(3)}*min(c.y,9.)*.12;c.z+=cos(a*.8)*${sway.toFixed(3)}*min(c.y,9.)*.10;vec3 o=position;if(aD.y>.5)o+=normal*(uv.y*uv.y)*(sin(uWind*2.6+aD.z*7.+c.x*.4)*.16+.04)*length(position);transformed=c+o*k;${put}}`;
 const vh=`attribute vec3 aC,aD;varying vec4 vL;uniform float uWind;${head}`,
 U={uWind:w.wind,...uniforms};
 const m=new T.MeshPhysicalMaterial({
@@ -180,7 +180,9 @@ s.fragmentShader=s.fragmentShader
 .replace(
 '#include <color_fragment>',
 `#include <color_fragment>
-float lf=step(.5,vL.x),pt=step(1.5,vL.x),thin=lf;if(lf>.5){float m=abs(vL.y-.5)*2.,rib=smoothstep(.10,.02,m),side=smoothstep(.35,.0,abs(fract(vL.z*5.5-m*1.3)-.5)*2.)*(1.-pt);diffuseColor.rgb*=1.-.16*side;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+vec3(.05,.07,.0),rib*.6*(1.-pt));diffuseColor.rgb*=.72+.38*vL.z;thin*=1.-.5*side*(1.-pt);}else{float b=hh(floor(vec2(vL.y*9.,vL.z*3.)));diffuseColor.rgb*=.6+.6*b;}`,
+float lf=step(.5,vL.x),pt=step(1.5,vL.x),thin=lf;
+ // Diffuse light through the leaf keeps its underside green even when the sun is behind it.
+ totalEmissiveRadiance+=lf*diffuseColor.rgb*vec3(.18,.29,.13);if(lf>.5){float m=abs(vL.y-.5)*2.,rib=smoothstep(.10,.02,m),side=smoothstep(.35,.0,abs(fract(vL.z*5.5-m*1.3)-.5)*2.)*(1.-pt);diffuseColor.rgb*=1.-.16*side;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+vec3(.05,.07,.0),rib*.6*(1.-pt));diffuseColor.rgb*=.72+.38*vL.z;thin*=1.-.5*side*(1.-pt);}else{float b=hh(floor(vec2(vL.y*9.,vL.z*3.)));diffuseColor.rgb*=.6+.6*b;}`,
 )
 .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.85,mix(.42,.7,pt),lf);')
 .replace(

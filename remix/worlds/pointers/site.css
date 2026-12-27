@@ -132,20 +132,25 @@ flex-wrap: wrap;
 gap: 0.2em 1.2em;
 }
 .deep .stop {
-height: 185svh;
+height: calc(130svh + var(--spill, 0px));
 padding-block: 0;
 }
-.deep .stop:first-child {
-height: 150svh;
-}
-.deep .stop:last-child {
-height: 140svh;
-}
 .deep .text {
-position: sticky;
-top: calc(50svh - var(--h, 20rem) / 2);
-transform: translate(var(--x, 0), 0);
+position: fixed;
+top: max(4.5rem, calc(50svh - var(--h, 20rem) / 2));
+left: clamp(1.2rem, 3.4vw, 3.4rem);
 width: min(34%, 29em);
+isolation: isolate;
+pointer-events: none;
+}
+.deep .stop:not(:first-child) .text {
+opacity: 0;
+}
+.deep .text:not(.out) :is(a, button) {
+pointer-events: auto;
+}
+.deep .text.out :is(a, button) {
+pointer-events: none;
 }
 .deep .text::before {
 content: '';
@@ -158,12 +163,13 @@ background: radial-gradient(closest-side, var(--under, #10171fcc) 35%, #0000);
 @media (min-width: 760px) and (min-aspect-ratio: 17/20) {
 .deep .links .text::before {
 right: -17em;
-background: radial-gradient(closest-side, var(--under, #10171fcc) 55%, #0000);
+background: radial-gradient(ellipse 72% 50% at 26% 50%, #10171ff7 53%, #10171fd1 72%, #10171f00);
 }
 }
 .deep .intro .text {
 top: calc(95svh - var(--h, 20rem));
-margin-left: auto;
+left: auto;
+right: clamp(1.2rem, 3.4vw, 3.4rem);
 width: min(27.4%, 24.5em);
 }
 .deep .intro h1 {
@@ -174,7 +180,7 @@ overflow: hidden;
 clip-path: inset(50%);
 }
 .deep .work .text {
-top: 8vh;
+top: max(4.5rem, 8vh);
 width: min(44%, 34em);
 }
 .deep .links .text {
@@ -185,13 +191,13 @@ width: fit-content;
 color: #14202a;
 }
 .deep .studio {
---under: #f6ead6c9;
+--under: #f6ead6ef;
 }
 .deep .talks {
---under: #fbe6d2c9;
+--under: #fbe6d2ef;
 }
 .deep .writing {
---under: #eef2f1cc;
+--under: #eef2f1eb;
 }
 .deep :is(.studio, .talks, .writing) button {
 color: #fff;
@@ -210,11 +216,13 @@ font-size: 1.22em;
 }
 .deep .stop .text {
 top: calc(100svh - 1.3rem - var(--h, 20rem));
+left: 1.1rem;
+right: 1.1rem;
 width: auto;
 }
 .deep .text::before {
-inset: -3.5em -3em -4em;
-background: linear-gradient(#0000, var(--under, #10171fcc) 24%);
+inset: -5rem -1.5rem -6rem;
+background: linear-gradient(#0000, var(--under, #10171fe8) 4.6rem calc(100% - 5rem), #0000);
 }
 .front h3 {
 margin-top: 0.7em;
@@ -346,4 +354,32 @@ html:not(.js) {
 --exits-ink: var(--ink);
 --exits-halo: none;
 --exits-chip: none;
+}
+
+.stop :is(nav, p, .row) a {
+display: inline-block;
+align-content: center;
+min-height: 44px;
+}
+.front :is(.writing, .talks) li a {
+display: block;
+padding-block: 0.15rem;
+min-height: 44px;
+text-decoration: none;
+font-weight: 400;
+}
+.front :is(.writing, .talks) li a b {
+text-decoration: underline;
+text-underline-offset: 0.2em;
+font-weight: 600;
+}
+.deep .links .text {
+max-width: 92vw;
+}
+.front .row {
+column-gap: 1em;
+row-gap: 0.12rem;
+}
+.front [data-light] {
+min-height: 44px;
 }

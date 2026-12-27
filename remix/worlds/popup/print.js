@@ -185,8 +185,10 @@ const parts=[...el.children],
 dot=unit(el.closest('.s-name'));
 
 if(tight)
-shrink(el,parts,el.closest('.s-studio')?1526:el.closest('.s-type')?1750:1816,dot,turned);
-else for(const part of parts)shrink(part,[part],432,dot,turned);
+shrink(el,parts,el.closest('.s-studio')?1520:el.closest('.s-type')?1810:1816,dot,turned);
+else
+for(const part of parts)
+shrink(part,[part],el.closest('.s-type')?470:part.matches('.list')?501:432,dot,turned);
 }
 };
 function shrink(box,parts,room,dot,turned){
@@ -200,5 +202,5 @@ for(let k=Math.max(least,1);k>(list?least-0.01:0.6);k-=0.03){
 box.style.setProperty('--fit',k);
 if(high()<=room)return;
 }
-if(list)share(list,room-high()+list.offsetHeight,turned);
+if(list?.hasAttribute('data-more'))share(list,room-high()+list.offsetHeight,turned);
 }

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{prepared}from'/remix/parts/linking.js';
 export let gl=null;
 export let quad=null;
 
@@ -50,7 +51,14 @@ l=gl.getUniformLocation(o.p,name);
 o.u[name.replace('[0]','')]=[l,type];
 }
 };
-export const finish=()=>made.splice(0).forEach(look);
+export const finish=async()=>{
+const batch=made.splice(0);
+await prepared(
+gl,
+batch.map((o)=>o.p),
+);
+batch.forEach(look);
+};
 
 export const use=(o,vals)=>{
 gl.useProgram(o.p);

@@ -22,7 +22,7 @@ this.pos=this.last=this.want=0;
 this.pan=0;
 this.pace=0;
 this.shift=this.pull=0;
-this.auto=false;
+
 this.scale=card.soft&&!still&&!pinned?0.5:1;
 this.m={x:-999,y:-999,vx:0,on:0};
 this.fresh={keys:true,act:true,paper:true,under:true,all:true};

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{dwell}from'/remix/parts/dwell.js';
 import{bookmark}from'/remix/parts/reader.js';
 import{state}from'./state.js';
 import*as T from'/remix/parts/kit/three.min.js';
@@ -261,15 +262,10 @@ if(scrollY!==state.sY){
 state.sY=scrollY;
 state.idle=0;
 }else state.idle+=dt;
-const to=state.pin??(band?0:where()),
+const to=state.pin??(band?0:dwell(where(),0.3)),
 du=to-state.u;
 if(state.seen<-1||still||Math.abs(du)<2e-4)state.u=to;
-else
-state.u+=clamp(
-du*Math.min(1,dt*5),
--Math.max(1.3,Math.abs(du)*1.5)*dt,
-Math.max(1.3,Math.abs(du)*1.5)*dt,
-);
+else state.u+=du*Math.min(1,dt*14);
 state.seen=state.u;
 shoot(dt);
 if(!state.built&&!band){
@@ -332,6 +328,7 @@ let shown=false;
 const firstLight=()=>{
 if(shown)return;
 shown=true;
+root.classList.remove('developing');
 root.classList.add('drawn');
 };
 const tagP={x:0,y:0};
@@ -352,26 +349,11 @@ const near=(x,y,p,rad)=>{
 toScreen(p,tagP);
 return Math.hypot(tagP.x-x,tagP.y-y)<rad;
 },
-hold=(x,y)=>{
-rope.held=mouse.hold=true;
-K9.pull=0;
-state.idle=0;
-state.start=0;
-if(N.value>9e8&&state.start>0)N.value=state.word.n;
-cv.classList.add('held');
-drag(x,y);
-},
-drag=(x,y)=>{
-under(cam,x,y,1.1*Z,rope.to);
-state.idle=0;
-if(still)later();
-},
 drop=()=>{
 if(!mouse.hold)return;
 mouse.hold=false;
 rope.held=false;
 rope.rest=0;
-cv.classList.remove('held');
 if(still){
 N.value=1e9;
 rope.a=rope.a0;
@@ -480,62 +462,14 @@ state.tipT=3;
 }
 }
 if(!band){
-addEventListener(
-'pointermove',
-(e)=>{
-mouse.x=e.clientX;
-mouse.y=e.clientY;
-mouse.px=(e.clientX/state.W)*2-1;
-mouse.py=(e.clientY/state.H)*2-1;
-mouse.on=e.pointerType==='mouse';
+cv.addEventListener('click',(e)=>{
 if(!state.built)return;
-if(mouse.hold)drag(e.clientX,e.clientY);
-else if(mouse.on&&e.target===cv)cv.classList.toggle('near',!!touch(e.clientX,e.clientY));
-},
-{passive:true},
-);
-document.addEventListener('pointerleave',()=>{
-mouse.on=false;
-});
-cv.addEventListener('pointerdown',(e)=>{
-if(!state.built||e.button)return;
 state.idle=0;
 const k=touch(e.clientX,e.clientY);
-if(k==='rope'){
-try{
-cv.setPointerCapture(e.pointerId);
-}catch{}
-hold(e.clientX,e.clientY);
-}else if(k)act(k);
+if(k==='rope')tag.click();
+else if(k)act(k);
 });
-cv.addEventListener(
-'touchstart',
-(e)=>{
-if(
-state.built&&
-e.touches.length===1&&
-touch(e.touches[0].clientX,e.touches[0].clientY)==='rope'
-)
-e.preventDefault();
-},
-{passive:false},
-);
-for(const k of['pointerup','pointercancel'])addEventListener(k,drop,{passive:true});
-let moved=0;
-tag.addEventListener('pointerdown',(e)=>{
-if(!state.built||e.button)return;
-moved=0;
-tag.setPointerCapture(e.pointerId);
-hold(e.clientX,e.clientY);
-});
-tag.addEventListener('pointermove',(e)=>{
-moved+=Math.abs(e.movementX)+Math.abs(e.movementY);
-});
-tag.addEventListener('click',(e)=>{
-if(moved>8){
-moved=0;
-return;
-}
+tag.addEventListener('click',()=>{
 if(!state.built||state.auto)return;
 if(still){
 state.word.n&&(N.value=state.word.n*0.62);
@@ -575,8 +509,8 @@ b.textContent=on?'Sound off':'Sound on';
 }),
 );
 $$('.says li').forEach((l,i)=>{
-for(const k of['pointerenter','focusin'])l.addEventListener(k,()=>(w.over=i));
-for(const k of['pointerleave','focusout'])l.addEventListener(k,()=>(w.over=undefined));
+l.addEventListener('focusin',()=>(w.over=i));
+l.addEventListener('focusout',()=>(w.over=undefined));
 });
 document.addEventListener('focusin',(e)=>{
 const i=parts.findIndex((p)=>p.contains(e.target));
@@ -599,8 +533,6 @@ G,
 N,
 rope,
 act,
-hold,
-drag,
 drop,
 BM,
 MO,
@@ -664,15 +596,16 @@ BM.er=still?0.86:0.7;
 }
 }
 };
-const go=()=>{
+const go=async()=>{
 fit();
 const job=make();
 if(still||pinned){
 cv.style.transition='none';
 while(!job.next().done);
+if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
 if(!band)measure();
 const restoreReading=bookmark('.part');
-root.classList.add('lit');
+root.classList.add('lit','developing');
 measure();
 restoreReading((i)=>scrollTo({top:state.tops[i],behavior:'instant'}));
 done();
@@ -696,11 +629,12 @@ run(2);
 });
 return;
 }
-const next=()=>{
+const next=async()=>{
 const d=job.next().done;
 if(!d)return setTimeout(next,0);
+if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
 const restoreReading=bookmark('.part');
-root.classList.add('lit');
+root.classList.add('lit','developing');
 if(!band)measure();
 restoreReading((i)=>scrollTo({top:state.tops[i],behavior:'instant'}));
 done();

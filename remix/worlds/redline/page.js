@@ -44,7 +44,7 @@ const text=(e)=>e?.textContent.trim()??'';
 return{
 towns:[...document.querySelectorAll('[data-town]')].map((e)=>e.dataset.town),
 posts:this.titles.map((li)=>({
-title:text(li.querySelector('a')),
+title:text(li.querySelector('a b')),
 date:text(li.querySelector('span')),
 })),
 titles:Object.fromEntries(this.stops.map((s)=>[s.dataset.stop,text(s.querySelector('h2'))])),

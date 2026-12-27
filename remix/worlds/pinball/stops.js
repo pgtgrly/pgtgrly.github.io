@@ -138,9 +138,3 @@ strength:0.0015,
 sign:{top:0.075},
 },
 ];
-
-
-export const PLAY={
-wide:{at:[0,1.5,0.5],far:62,down:48,turn:0,tall:33,shift:[0,0.02],strength:0.0018},
-tall:{at:[0,0,0.4],far:82,down:56,turn:0,tall:33,shift:[0,0],strength:0.0015},
-};

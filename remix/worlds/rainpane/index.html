@@ -21,14 +21,14 @@ look: {"name": "rainpane", "first_ink": "#fff", "title": "Rainy window", "says":
 {% include remix/exits.html %}
 <canvas class="pane" data-pane="page" aria-hidden="true"></canvas>
 <header class="part" data-part="0"><div class="glass">
-  <nav class="top" data-text aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
-  <h1 class="write name" data-write="PRANAV|GARG">Pranav Garg</h1>
-  <div class="note" data-text><p class="big">{{ t.bio }}</p><p class="tools aside">Write on the glass with your finger. Scroll, and the night goes by. <button type="button" data-breathe>Breathe on it</button> <button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
+  <nav class="top" data-text aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+  <h1 class="write name" data-write="{{ t.name | upcase | replace: ' ', '|' }}">{{ t.name }}</h1>
+  <div class="note" data-text><p class="big">{{ t.bio }}</p><p class="tools aside">Tap to fog the glass. Scroll through the night. <button type="button" data-breathe>Breathe on it</button> <button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
 </div></header>
 <main>
   <section class="part right" data-part="1" id="work" aria-labelledby="h1"><div class="glass">
     <h2 class="write" id="h1" data-write="DAY JOB">Day job</h2><div class="doodle"></div>
-    <div class="note" data-text><p class="big">{{ site.data.site.job }} {{ site.data.site.talking }}</p><p class="tools aside">Push the big drop until it runs.</p></div>
+    <div class="note" data-text><p class="big">{{ site.data.site.job }} {{ site.data.site.talking }}</p><p class="tools aside">Tap the big drop to set it running.</p></div>
   </div></section>
   <section class="part long" data-part="2" id="studio" aria-labelledby="h2"><div class="glass">
     <h2 class="write" id="h2" data-write="{{ site.data.site.studio.name | replace: 'CronJob ', '|CronJob|' }}">{{ t.studio.name }}</h2><div class="doodle"></div>
@@ -41,11 +41,11 @@ look: {"name": "rainpane", "first_ink": "#fff", "title": "Rainy window", "says":
   </div></section>
   <section class="part right" data-part="3" id="talks" aria-labelledby="h3"><div class="glass">
     <h2 class="write" id="h3" data-write="TALKS">Talks</h2><div class="doodle"></div>
-    <div class="note" data-text data-each="li, .aside"><ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}</span></li>{% endfor %}</ul><p class="tools aside">Hold a finger on the glass, and it’s a breath. Others have drawn here before.</p></div>
+    <div class="note" data-text data-each="li, .aside"><ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}<span>{{ k.event }}</span></a></li>{% endfor %}</ul><p class="tools aside">Tap to see who was here before.</p></div>
   </div></section>
   <section class="part" data-part="4" id="writing" aria-labelledby="h4"><div class="glass">
     <h2 class="write" id="h4" data-write="WRITING">Writing</h2><div class="doodle"></div>
-    <div class="note" data-text><ul class="list">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></li></ul><p class="tools aside">The last drops of the night are racing. Touch one to cheer it on.</p></div>
+    <div class="note" data-text><ul class="list">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}<span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}<li><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></li></ul><p class="tools aside">The last drops of the night are racing. Touch one to cheer it on.</p></div>
   </div></section>
   <section class="part" data-part="5" id="hello" aria-labelledby="h5"><div class="glass">
     <h2 class="write" id="h5" data-write="HELLO">Hello</h2><div class="doodle"></div>

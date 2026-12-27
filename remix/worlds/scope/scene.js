@@ -49,16 +49,21 @@ tick(Math.min(0.08,raw),false,Math.min(0.4,raw));
 }
 requestAnimationFrame(frame);
 };
-S[5].auto=true;
+
 await loaded;
 fit();
+if(state.pin==null){
+await Promise.all([tube.look.warm(tube.scene,tube.cam),tube.look.warm(tube.beamS,tube.look.qc)]);
+}
 if(still||state.pin!=null)S.forEach((s)=>(s.hit=0));
 if(state.pin!=null){
 state.shown=state.pin;
 run(+(q.get('warm')||40));
 root.classList.add('lit');
 window.photograph=(v,n=20)=>{
-state.pin=state.shown=v;
+state.pin=state.shown=clamp(v,0,S.length-1);
+if(!band)
+scrollTo({top:document.querySelectorAll('.ch')[state.pin]?.offsetTop||0,behavior:'instant'});
 run(n);
 return[tube.look.tris,tube.look.calls];
 };

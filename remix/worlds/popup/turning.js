@@ -5,7 +5,7 @@ import{look,wob,w,lamps,fill,scene,cam,PW,tight}from'./lamp.js';
 import{where,N,pops,build,light}from'./place.js';
 import{still,root,PI}from'./page.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
-import{mouse,frame3,aim,overlay}from'./view.js';
+import{frame3,aim,overlay}from'./view.js';
 import{sheets,sides,pool,inkOn,wipe}from'./leaves.js';
 import{sound}from'./noise.js';
 import{print}from'./print.js';
@@ -18,19 +18,13 @@ export function tick(dt,blind){
 state.t+=dt;
 look.time=state.t;
 const target=where();
-state.pos=state.held
-?state.pos
-:still||state.pin!=null
-?target
-:state.pos+(target-state.pos)*Math.min(1,dt*14);
-if(Math.abs(target-state.pos)>1.2&&!state.held)state.pos=target;
+state.pos=still||state.pin!=null?target:state.pos+(target-state.pos)*Math.min(1,dt*14);
+if(Math.abs(target-state.pos)>1.2)state.pos=target;
 const s=Math.min(N-1,Math.floor(state.pos+1e-4)),
 f=clamp(state.pos-s),
-k=state.held?f:ease(clamp((f-0.04)/0.92)),
-phi=Math.max(k*PI,state.corner),
+k=ease(clamp((f-0.04)/0.92)),
+phi=k*PI,
 turning=phi>0.004&&s<N-1;
-mouse.sx+=(mouse.px-mouse.sx)*Math.min(1,dt*3);
-mouse.sy+=(mouse.py-mouse.sy)*Math.min(1,dt*3);
 const at0=Math.round(state.pos);
 if(at0!==state.current){
 state.current=at0;
@@ -115,8 +109,8 @@ desk.visible=true;
 if(blind)return;
 const d=frame3(),
 sw=still?0:1,
-ox=(mouse.sx*1.5+Math.sin(state.t*0.21)*0.25)*sw,
-oy=(-mouse.sy*0.9+Math.sin(state.t*0.17)*0.15)*sw,
+ox=Math.sin(state.t*0.21)*0.25*sw,
+oy=Math.sin(state.t*0.17)*0.15*sw,
 shut=1-state.open;
 cam.position.x+=(ox*d)/30+Math.sin(state.t*47)*w.jolt*0.22+shut*PW*0.5;
 cam.position.y+=(oy*d)/30+Math.sin(state.t*53)*w.jolt*0.2;

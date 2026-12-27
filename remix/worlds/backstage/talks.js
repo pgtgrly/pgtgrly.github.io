@@ -160,10 +160,10 @@ this.head.g.position.y=
 this.head.y+(1-ease((a+0.85)/0.55))*(H*0.8)+ease((a-0.1)/0.55)*H*0.9;
 this.head.g.rotation.z=0.004*wave(t,0.2);
 for(const s of this.signs){
-const inn=ease((a+0.78-s.i*0.09)/0.55),
-off=ease((a-0.05-s.i*0.06)/0.55),
+const inn=ease((a+0.78)/0.55),
+off=ease((a-0.05)/0.55),
 y=s.y+(1-inn)*(H*1.05)+off*H*1.1,
-room=Math.max(0.6,Math.min(this.thin?0.7:3.2,s.y-s.h/2-0.1));
+room=Math.max(0.6,Math.min(this.thin?0.6:1.4,s.y-s.h/2-0.1));
 let goal=0;
 if(s.low){
 const q=t-s.low;

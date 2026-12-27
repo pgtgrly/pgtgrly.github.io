@@ -14,7 +14,7 @@ return[r.left,r.top,r.right,r.bottom];
 };
 function measure(){
 shape();
-const foot=small?(short?64:104):78,
+const foot=56,
 g=H-foot,
 k=small?W/660:Math.min(W/1440,H/880);
 now.B={small,ground:g,top:46,scale:k};
@@ -97,9 +97,8 @@ const r=rect(e),
 w=Math.max(r[2]-r[0]+34,small?104:138);
 return[(r[0]+r[2])/2,(r[1]+r[3])/2-3,w,[-0.05,0.035,-0.02,0.05,-0.035,0.03][i%6]];
 });
-const c=rect($('.cans')),
-w=small?31:36;
-now.B.cans=[[c[0],H-(short?9:small?52:14)-w*3.02,c[2],H]];
+
+now.B.cans=[[W-100,H-58,W,H]];
 settle();
 now.B.course=small?18:23*Math.max(0.8,k);
 now.B.lamp=small?[W*0.665,24]:[W*0.5,34];

@@ -2,7 +2,7 @@
 
 import{SIZE,TAU}from'./make.js';
 const SHARE=`
-uniform mat3 uView;uniform vec3 uKey,uKeyC,uUp,uSide,uFog,uCityC,uNovaD,uNovaC;uniform vec2 uCityD;uniform vec4 uLampP[12],uLampC[12],uCalm;uniform int uLampN;uniform float uHaze,uLampK,uWater,uMirror,uHush;
+uniform mat3 uView;uniform vec3 uKey,uKeyC,uUp,uSide,uFog,uCityC,uNovaD,uNovaC;uniform vec2 uCityD;uniform vec4 uLampP[12],uLampC[12],uCalm;uniform highp int uLampN;uniform float uHaze,uLampK,uWater,uMirror,uHush;
 float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec4 seat(vec3 p,mat3 view){vec3 v=view*p;float d=length(v)+1e-5,z=2.*log2(max(d,.12)/.12)/19.-1.;if(v.z/d<-.62)return vec4(v.xy*2.,0.,-d);float w=d+v.z;return vec4(v.x*2./uK*uRes.y/uRes.x,v.y*2./uK,z*w,w);}
@@ -16,7 +16,7 @@ HUSH+
 `
 uniform highp sampler2DShadow uShade;uniform mat4 uSun4;uniform float uShadeOn;
 // Botch and Fetch are a few balls to the light: they throw a shadow along d, and it is darker close to them
-uniform vec4 uBall[4];uniform int uBalls,uOwn;
+uniform vec4 uBall[4];uniform highp int uBalls,uOwn;
 float past(vec3 P,vec3 d,float far){float s=1.;for(int i=0;i<4;i++){vec3 q=uBall[i].xyz-P;float r=uBall[i].w,t=dot(q,d);if(t<r*.5||t>far)continue;s*=smoothstep(r*.55,r*1.1+t*.12,length(q-d*t));}return s;}
 float close(vec3 P,vec3 N){float s=1.;for(int i=0;i<4;i++){vec3 q=uBall[i].xyz-P;float d=dot(q,q),r=uBall[i].w;s*=1.-.85*max(dot(N,q)/sqrt(d),0.)*min(r*r/d,1.);}return s;}
 float shade(vec3 P,vec3 N){if(uShadeOn<.5)return 1.;vec3 q=(uSun4*vec4(P+N*.05,1.)).xyz*.5+.5;if(any(lessThan(q,vec3(.004)))||any(greaterThan(q,vec3(.996))))return 1.;float s=0.,a=h1(gl_FragCoord.xy)*6.283;for(int i=0;i<8;i++){float t=a+float(i)*2.399,r=sqrt(float(i)+.5)*.62/2048.*uSoft;s+=texture(uShade,vec3(q.xy+vec2(cos(t),sin(t))*r,q.z-.0012));}return s*.125;}

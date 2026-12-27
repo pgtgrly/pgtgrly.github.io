@@ -44,7 +44,7 @@ len+=Math.hypot(s.p[j][0]-s.p[j-1][0],s.p[j][1]-s.p[j-1][1]);
 }
 const ds=Math.max(0.018,(len*pl.k)/Math.max(100,room-60-spare-P.length*15));
 for(const s of P){
-const p=i===4&&S[4].ink?.length?s.p:s.p.map((a)=>[pl.x+a[0]*pl.k,pl.y+a[1]*pl.k]);
+const p=s.p.map((a)=>[pl.x+a[0]*pl.k,pl.y+a[1]*pl.k]);
 loop.trace(p,s.b*0.075,ds,0.0006,3);
 }
 }

@@ -9,7 +9,7 @@ import{driving,stateOf}from'./driving.js';
 import{loaded}from'/remix/parts/faces.js';
 import{fleet}from'./fleet.js';
 import{frame}from'./frame.js';
-import{hands}from'./hands.js';
+import{hands,park}from'./hands.js';
 import{crops}from'./land/crops.js';
 import{ground}from'./land/ground.js';
 import{props}from'./land/props.js';
@@ -73,6 +73,7 @@ trucks.studio?.odd.stop();
 crew.met();
 sound.at(i);
 root.dataset.truck=KINDS[i];
+$('[data-pass]').textContent=i===KINDS.length-1?'First truck':'Next truck';
 for(const b of document.querySelectorAll('[data-go]')){
 if(b.dataset.go===KINDS[i])b.setAttribute('aria-current','true');
 else b.removeAttribute('aria-current');
@@ -113,16 +114,27 @@ if(w.i===STUDIO)sound.plank();
 if(still)requestAnimationFrame(draw);
 });
 
+
+trucks.get(0);
+if(look.r.getContext().getExtension('KHR_parallel_shader_compile')){
+
+look.size(2,2,1);
+await look.warm(w.scene,w.cam);
+}
 const restoreReading=bookmark('.load');
 root.classList.add('driving');
 $('.dash').hidden=$('.tools').hidden=false;
 if(PIN||still)root.classList.add('now');
-scrollTo(0,0);
+park(0);
 measure(w);
 crew.fit();
-drive.start(0);
-restoreReading((i)=>drive.start(i));
-hands(w,drive,{honk,tap,draw});
+let start=0;
+restoreReading((i)=>{
+start=i;
+park(i);
+});
+drive.start(start);
+hands(w,drive,{tap,draw});
 canvas.addEventListener('webglcontextlost',()=>fail('the graphics card let go'));
 addEventListener('resize',()=>{
 if(!innerWidth||!innerHeight)return;
@@ -134,6 +146,7 @@ trucks.scrap();
 drive.start(w.i);
 }
 measure(w);
+park(w.i);
 text.again();
 draw();
 });

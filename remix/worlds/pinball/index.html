@@ -23,6 +23,7 @@ look: {"name": "pinball", "first_ink": "#fff", "title": "The machine", "says": "
 <link rel="modulepreload" href="/remix/worlds/pinball/mesh.js">
 <link rel="modulepreload" href="/remix/worlds/pinball/figures.js">
 <link rel="modulepreload" href="/remix/worlds/pinball/gpu.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
 <link rel="modulepreload" href="/remix/worlds/pinball/look.js">
 <link rel="modulepreload" href="/remix/worlds/pinball/light.js">
 <link rel="modulepreload" href="/remix/worlds/pinball/shade.js">
@@ -43,7 +44,7 @@ look: {"name": "pinball", "first_ink": "#fff", "title": "The machine", "says": "
 <link rel="modulepreload" href="/remix/worlds/pinball/loop.js">
 <link rel="modulepreload" href="/remix/worlds/pinball/machine.js">
 <link rel="modulepreload" href="/remix/worlds/pinball/ball.js">
-<link rel="modulepreload" href="/remix/worlds/pinball/game.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/burst.js">
 <link rel="modulepreload" href="/remix/worlds/pinball/field.js">
 <link rel="modulepreload" href="/remix/worlds/pinball/pair.js">
 <link rel="modulepreload" href="/remix/worlds/pinball/roads.js">
@@ -71,7 +72,7 @@ look: {"name": "pinball", "first_ink": "#fff", "title": "The machine", "says": "
     <p class="lede">{{ t.bio }}</p>
     <p class="links"><a href="/remix/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p>
   </div></div>
-  <p class="aside" data-tape="0">Press play and the table is yours.</p>
+  <p class="aside" data-tape="0">Scroll to send the ball down the table.</p>
 </header>
 <main>
   <section class="stop job" id="work" aria-labelledby="h-work">
@@ -112,8 +113,7 @@ look: {"name": "pinball", "first_ink": "#fff", "title": "The machine", "says": "
     <ul class="ends">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   </div></div>
 </footer>
-<div class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" class="needs-table" data-play data-start="Play" data-stop="Stop playing">Play</button></div>
-<p class="aside rules" aria-live="polite"><span class="by-keys">The left and right arrows move the flippers. Arrow up shakes the table, gently.</span><span class="by-touch">Tap left or right for the flippers.</span></p>
+<div class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/remix/worlds/pinball/pinball.js"></script>
 </body>
 </html>

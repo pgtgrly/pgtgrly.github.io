@@ -41,7 +41,7 @@ return s<0?smooth(-0.42,-0.04,s):1-smooth(1.04,1.42,s);
 }
 tick(dt){
 const goal=this.wanted();
-this.way=mix(this.way,goal,1-Math.exp(-dt*5));
+this.way=mix(this.way,goal,1-Math.exp(-dt*14));
 if(Math.abs(goal-this.way)<0.0005)this.way=goal;
 }
 }

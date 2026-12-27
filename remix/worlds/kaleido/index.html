@@ -42,7 +42,6 @@ look: {"name": "kaleido", "first_ink": "#fff", "title": "Kaleidoscope", "says": 
 <link rel="modulepreload" href="/remix/worlds/kaleido/draw.js">
 <link rel="modulepreload" href="/remix/worlds/kaleido/hands.js">
 <link rel="modulepreload" href="/remix/worlds/kaleido/tray.js">
-<link rel="modulepreload" href="/remix/worlds/kaleido/tube/paper.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
@@ -74,20 +73,19 @@ look: {"name": "kaleido", "first_ink": "#fff", "title": "Kaleidoscope", "says": 
   </div></section>
   <section class="stop talks" data-mirrors="8"><div class="in">
     <h2>Talks</h2>
-    <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+    <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }} <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}</ul>
   </div></section>
   <section class="stop writing" data-mirrors="5"><div class="in">
     <h2>Writing</h2>
-    <ul>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <ul>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul>
     <p class="go"><a href="/remix/blog/">{{ t.say.posts }}</a></p>
   </div></section>
 </main>
 <footer class="stop end" data-mirrors="0"><div class="in">
   <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</p><p><a href="#top">Back to the name</a></p>
 </div></footer>
-<div class="hold"><p class="hint aside">Drag to turn it. Catch anything, even in a mirror.</p><p class="after" aria-live="polite"></p>
-  <div class="tray" id="tray" hidden><p class="aside look">What goes in</p><div class="pick" role="group" aria-label="What goes in"></div><p class="aside look">What it looks at</p><div class="aim" role="group" aria-label="What it looks at"><button type="button" data-aim="0" aria-pressed="true">These things</button><button type="button" data-aim="1" aria-pressed="false">This page</button><button type="button" data-aim="2" aria-pressed="false">The pointer</button></div><p class="aside look">How many mirrors</p><div class="aim" role="group" aria-label="How many mirrors"><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="6">6</button><button type="button" data-n="8">8</button><button type="button" data-n="0">One round one</button></div></div>
-  <p class="keys"><button type="button" data-do="cap" aria-expanded="false" aria-controls="tray">Take the cap off</button><button type="button" data-do="keep">Keep this picture</button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
+<div class="hold"><p class="hint aside">Scroll to turn the tube. Tap a jewel to hear it ring.</p><p class="after" aria-live="polite"></p>
+  <p class="keys"><button type="button" data-do="keep">Keep this picture</button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
 </div>
 <script type="module" src="/remix/worlds/kaleido/scope.js"></script>
 </body>

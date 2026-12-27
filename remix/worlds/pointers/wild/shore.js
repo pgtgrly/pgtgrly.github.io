@@ -37,7 +37,10 @@ void main(){ if (uKind < .5) { oC = vec4(smoothstep(.18, .82, fbm(vU, 4., 1.)), 
 export class Shore{
 constructor(){
 this.land=new Program(WHOLE,LAND);
-const bake=new Program(WHOLE,NOISE);
+this.bake=new Program(WHOLE,NOISE);
+}
+prepare(){
+const bake=this.bake;
 const tile=(n,kind)=>{
 const t=gl.createTexture(),
 f=gl.createFramebuffer();

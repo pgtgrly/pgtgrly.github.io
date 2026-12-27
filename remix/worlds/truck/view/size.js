@@ -32,13 +32,8 @@ w.vh=canvas.clientHeight||innerHeight;
 w.short=!w.tall&&w.vh<480;
 const lower=w.short?0.11:0;
 w.dashH=clamp(($('.dash').offsetHeight||130)/w.vh,0.1,0.4)-lower;
-const horn=$('[data-horn]').getBoundingClientRect();
 
-w.hub=[
-((horn.left+horn.width/2)/w.vw)*2-1,
-1-((horn.top+horn.height/2)/w.vh+lower)*2,
-((w.tall?118:150)/w.vh)*2,
-];
+w.hub=[w.tall?0.5:0.72,-0.88-lower*2,((w.tall?118:150)/w.vh)*2];
 w.look.size(w.vw,w.vh,Math.min(devicePixelRatio||1,w.tall?2:1.6));
 w.cam.fov=w.FOV;
 w.cam.aspect=w.vw/w.vh;

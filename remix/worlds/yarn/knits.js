@@ -229,14 +229,18 @@ parts.forEach((part,i)=>{
 const zc=i*state.stride,
 L=(LEAN[i]*Math.PI)/180;
 stand(rest,zc,LEAN[i]);
-for(const e of $$('[data-on], .tag',part))e.style.transform='none';
+
+const labels=$$('[data-on], .tag',part).filter((e)=>!e.parentElement.closest('[data-on]'));
+for(const e of labels)e.style.transform='none';
 const spot=(e,foot)=>{
 const b=e.getBoundingClientRect(),
 p=under(rest,(b.left+b.right)/2,foot?b.bottom:(b.top+b.bottom)/2).clone(),
 k=pxAt(rest,p);
 return{b,p,k,w:b.width/k,h:b.height/k};
 };
-$$('[data-on]',part).forEach((e,n)=>{
+labels
+.filter((e)=>e.hasAttribute('data-on'))
+.forEach((e,n)=>{
 if(!e.offsetWidth)return;
 const{b}=spot(e),
 paper=e.dataset.on==='paper',
@@ -300,8 +304,8 @@ from=e;
 if(l.includes(' ')&&((s>0&&text[s-1]!==' ')||(e<text.length&&text[e]!==' ')))
 bad=true;
 }
-if(bad)continue;
-const box=write(out,{height:1,gap:0.3,lead:1.42}).box,
+if(bad||out.length>2)continue;
+const box=write(out,{height:1,gap:0.3,lead:1.83}).box,
 s=Math.min(b.width/box.w,H/box.h);
 if(s>top*1.06){
 top=s;
@@ -310,13 +314,13 @@ best=out;
 }
 return best;
 },
-g=chain(two?cut():[text],w,h/Math.cos(L),{
+g=chain(two?cut():[text],w*0.94,h/Math.cos(L),{
 colour:()=>lin(SEW[i]),
 w:0.84*Z,
 rise:(x,z)=>hillAt(x+p.x-w/2,z+p.z),
 });
 own(g.g);
-g.g.position.set(p.x-w/2+g.box.w/2+g.box.k*0.06,0.12,p.z);
+g.g.position.set(p.x-w*0.47+g.box.w/2+g.box.k*0.09,0.12,p.z);
 G.sewn.push({g,i,z:p.z,d:g.box.h/2});
 }
 for(const e of $$('[data-put]',part)){

@@ -3,11 +3,10 @@
 import{state}from'./state.js';
 import{clamp,mix,smooth,TAU}from'/remix/parts/kit/shape.js';
 import{after as later}from'/remix/parts/words.js';
-import{pin,still,FORM,scenes,world}from'./drop.js';
+import{acts,pin,still,FORM,scenes,world}from'./drop.js';
 import{N,liquid}from'./stage.js';
 import{cam,aim,at,see,set_,extra}from'./places.js';
 import{
-ownT,
 pulse,
 power,
 m,
@@ -29,7 +28,7 @@ state.t+=dt;
 m.on=Math.max(0,m.on-dt);
 if(!state.W)return;
 const go=place();
-state.u=state.u<-1||still||pin?go:state.u+(go-state.u)*Math.min(1,dt*7);
+state.u=state.u<-1||still||pin?go:state.u+(go-state.u)*Math.min(1,dt*14);
 const i=clamp(Math.floor(state.u),0,scenes.length-1),
 j=Math.min(scenes.length-1,i+1),
 f=state.u-i,
@@ -51,22 +50,18 @@ cam.pitch=C.pitch;
 if(near!==state.here){
 const first=state.here<0;
 state.here=near;
-state.own=null;
+
+acts.forEach((act,i)=>act.classList.toggle('current',i===near));
 if(!power)magnet(1);
 if(near===bombAt){
 state.bang0=-99;
 state.cat=still?state.cat:0;
 }
-liquid.become(S.word);
-if(first&&!pin&&!still)liquid.fill=0;
+liquid.become(S.word,first);
+if(first&&!pin&&!still)liquid.settle([0,0]);
 state.stay=0;
 }
 state.stay+=dt;
-if(state.own!==null&&state.t-ownT>7){
-state.own=null;
-liquid.become(set_[0].word,true);
-liquid.fill=1;
-}
 if(near===bombAt){
 const s=state.t-state.bang0,
 alt=s>0.05&&s<11.6;
@@ -167,7 +162,8 @@ ptr[2]+=(pw*full_*power-ptr[2])*Math.min(1,dt*4);
 state.front+=dt*7.5;
 if(state.front>14)state.power0=power;
 state.glow+=(power-state.glow)*Math.min(1,dt*5);
-state.hold=m.down===1?state.hold+dt:0;
+m.down=Math.max(0,m.down-dt);
+state.hold=m.down>0?state.hold+dt:0;
 state.press+=((m.down?1:0)-state.press)*Math.min(1,dt*7);
 if(pulse[2]){
 pulse[2]+=dt*4.6;

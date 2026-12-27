@@ -774,8 +774,8 @@ g.position.set(this.x,this.y,this.z);
 g.rotation.set(0,0,0);
 g.rotation.order='YZX';
 g.rotation.y=this.yaw;
-g.rotation.z=this.pitch;
-g.rotation.x=this.roll;
+g.rotation.z=this.reading?0:this.pitch;
+g.rotation.x=this.reading?0:this.roll;
 g.updateMatrixWorld(true);
 
 const L=this.L,

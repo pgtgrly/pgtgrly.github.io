@@ -8,7 +8,7 @@ import{U3}from'./stars.js';
 import{S}from'./views.js';
 
 const FAR=9e7,
-STAYS=[0.42,0.97],
+STAYS=[0.36,0.92],
 IDLE=6;
 
 export const live={
@@ -45,7 +45,7 @@ function move(dt){
 live.t+=dt;
 live.idle+=dt;
 const to=place();
-live.u=live.u<-1||still||pinned?to:live.u+(to-live.u)*Math.min(1,dt*7);
+live.u=live.u<-1||still||pinned?to:live.u+(to-live.u)*Math.min(1,dt*13);
 const going=Math.abs(to-live.u)>0.01;
 if(!live.pt.down){
 live.hand+=live.vel*dt;

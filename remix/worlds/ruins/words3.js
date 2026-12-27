@@ -52,7 +52,11 @@ if(Z.z>-0.2)ok=false;
 Q[i].project(cam);
 });
 }
-host.classList.toggle('on',ok&&k>0.5);
+
+
+const atRest=Math.abs(u-Math.round(u))<0.03;
+const reveal=ok?k*(atRest?1:smooth(1,0.97,Math.max(...Q.map((q)=>Math.abs(q.x))))):0;
+host.classList.toggle('on',reveal>0.5);
 if(!ok){
 if(el.style.opacity!=='0')el.style.opacity='0';
 return;
@@ -71,6 +75,6 @@ D=dx1*dy2-dx2*dy1,
 g=(sx*dy2-dx2*sy)/D,
 h=(dx1*sy-sx*dy1)/D;
 el.style.transform=`matrix3d(${[(b[0]-a[0]+g*b[0])/EW,(b[1]-a[1]+g*b[1])/EW,0,g/EW,(e[0]-a[0]+h*e[0])/EH,(e[1]-a[1]+h*e[1])/EH,0,h/EH,0,0,1,0,a[0],a[1],0,1].map((v)=>v.toFixed(8)).join()})`;
-el.style.opacity=k.toFixed(3);
+el.style.opacity=reveal.toFixed(3);
 }
 }

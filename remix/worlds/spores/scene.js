@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{dwell}from'/remix/parts/dwell.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{start}from'/remix/parts/kit/world.js';
 import{clamp,mix,smooth,TAU}from'/remix/parts/kit/shape.js';
@@ -46,7 +47,7 @@ keys:[
 [1.5,[0,22,46],[4,3,0],36,0.25,1,34],
 [2,[2.3,8.2,24],[2.3,8.3,0],31,0.13,1,17],
 [2.5,[-8,17,38],[0,5,0],36,0.25,1,26],
-[3,[-6.5,7.25,2.95],[-6.5,4.05,-0.42],35,0.12,1,9],
+[3,[-6.5,8.2,1.58],[-6.5,3.84,0],31,0.12,1,9],
 [3.5,[-15,16,40],[0,6,0],36,0.25,1,34],
 [4,[10,6.4,44],[10,8.9,0],32,0.1,1,34],
 ],
@@ -87,9 +88,9 @@ keys:[
 [0.5,[4,17,58],[6,6,0],34,0.25,1,40],
 [1,[8,11,28],[8,17.2,0],32,0.25,1,26],
 [1.5,[0,22,46],[4,3,0],36,0.25,1,34],
-[2,[-0.85,7.75,16.5],[-0.85,7.05,1],32,0.2,1,13],
+[2,[-0.5,7.75,16.5],[-0.5,7.75,1],32,0.2,1,13],
 [2.5,[-8,17,38],[0,5,0],36,0.25,1,26],
-[3,[-6.5,10.0,3.0],[-6.5,3.6,-0.28],22,0.25,1,8],
+[3,[-6.5,10.0,1.38],[-6.5,3.84,0],22,0.25,1,8],
 [3.5,[-15,16,40],[0,6,0],36,0.25,1,34],
 [4,[0,9,30],[0,12,0],32,0.25,1,30],
 ],
@@ -173,14 +174,16 @@ if(P4[i].z>1)ok=0;
 P4[i].x=(P4[i].x*0.5+0.5)*w.W;
 P4[i].y=(0.5-P4[i].y*0.5)*w.H;
 });
-if(!ok){
+
+const outside=P4.some((v)=>v.x<1||v.x>w.W-1||v.y<1||v.y>w.H-1);
+if(!ok||(outside&&d>0.005)||(d>0.08&&(k==='sail'||k.startsWith('lamp')))){
 p.el.style.visibility='hidden';
 p.on=0;
 continue;
 }
 const[a,b,e,f]=P4,
 tw=(Math.hypot(b.x-a.x,b.y-a.y)+Math.hypot(e.x-f.x,e.y-f.y))/2;
-if(!p.w||(p.for!==w.W&&d<0.3)||(d<0.04&&Math.abs(tw/p.w-1)>0.04)){
+if(!p.w||p.for!==w.W||Math.abs(tw/p.w-1)>(k==='sail'?0.025:0.04)){
 p.for=w.W;
 p.w=tw;
 const wc=c[0].distanceTo(c[1]),
@@ -188,7 +191,7 @@ hc=c[1].distanceTo(c[2]);
 p.h=(tw*hc)/wc;
 p.el.style.width=p.w+'px';
 p.el.style.height=p.h+'px';
-p.el.style.fontSize=p.w/p.em+'px';
+p.el.style.fontSize=Math.max(k==='sail'||k==='chart'?14:0,p.w/p.em)+'px';
 }
 const W=p.w,
 H=p.h,
@@ -228,10 +231,24 @@ p.on=1;
 
 const sound=new Sound(tune);
 const plan={
+at:(u)=>dwell(Math.min(4,u),0.3),
+sway:0,
+offset(w,u,tall,shift,lift){
+
+return[0,-(lift-0.056)*smooth(1.45,1.95,u)*smooth(3.52,3.05,u)];
+},
+fov(w,base,u){
+if(!tall||w.band)return base;
+const onSail=smooth(0.38,0.05,Math.abs(u-2)),
+onChart=smooth(0.38,0.05,Math.abs(u-3));
+const width=Math.min(0.84*w.W,0.51*w.H);
+const fit=(metres,distance)=>(360/Math.PI)*Math.atan((metres*w.H)/(2*width*distance));
+return mix(mix(base,fit(5.9,15.5),onSail),fit(1.488,6.3),onChart);
+},
 near:0.3,
 far:3400,
 seed:4,
-shadow:2048,
+shadow:innerWidth<600?1024:2048,
 sky:{},
 shift:0,
 settle:34,
@@ -511,14 +528,14 @@ b=S*0.37,
 L={g,x,y,z,i};
 pin(
 'lamp'+i,
-tall?13.5:14,
+tall?12.3:14,
 ()=>[V(-a,b,S),V(a,b,S),V(a,-b,S),V(-a,-b,S)].map((q)=>g.localToWorld(q)),
 1,
 );
 return L;
 });
-pin('sail',tall?17:17,()=>ship.page.map((q)=>ship.group.localToWorld(q.clone())),2,0.42);
-pin('chart',tall?19:29,()=>ship.sheet.map((q)=>ship.group.localToWorld(q.clone())),3,0.4);
+pin('sail',tall?18.7:18.3,()=>ship.page.map((q)=>ship.group.localToWorld(q.clone())),2,0.42);
+pin('chart',tall?19:32,()=>ship.sheet.map((q)=>ship.group.localToWorld(q.clone())),3,0.4);
 yield;
 const end=w.part({from:3.4}),
 [fw,fh]=LAY.flag;
@@ -617,14 +634,9 @@ const i=clamp(F(u),0,3),
 k=smooth(0.12,0.88,u-i),
 at=(l)=>mix(l[i],l[i+1],k);
 s.home=GAP*(i+k)+(u<1?-27*(1-k):0);
-
-const m=w.mouse,
-rest=1-Math.min(1,Math.abs(u-Math.round(u))*5),
-calm=u>1.5&&u<3.6?0:1,
-want=w.still?0:(w.keyed||(w.pointing()?m.py:0))*calm;
-w.helm=(w.helm||0)+(want-(w.helm||0))*Math.min(1,dt*0.8);
+const rest=1-Math.min(1,Math.abs(u-Math.round(u))*5);
 s.x=s.home+at(LAY.ox);
-s.z=at(LAY.oz)+w.helm*(u<0.6?7:5)+(1-rest)*5*Math.sin(u*TAU);
+s.z=at(LAY.oz)+(1-rest)*5*Math.sin(u*TAU);
 if(w.band){
 const m=slim(w);
 s.x=w.word?(m?-4:-36):m?-1:4;
@@ -632,9 +644,9 @@ s.z=w.word?(m?12:8):m?-14:34;
 }
 {
 const y=w.band?0:at(LAY.yaw);
-s.yaw=s.set
-?s.yaw+(y-(want-w.helm)*0.55+0.03*Math.sin(w.t*0.3)-s.yaw)*Math.min(1,dt*2)
-:y;
+s.reading=!w.band&&(Math.abs(u-2)<0.09||Math.abs(u-3)<0.09);
+s.yaw=
+s.set&&!s.reading?s.yaw+(y+0.03*Math.sin(w.t*0.3)-s.yaw)*Math.min(1,dt*2):y;
 s.set=1;
 }
 
@@ -662,7 +674,9 @@ const now=performance.now(),
 d=w.grew==null?0:clamp((now-w.grew)/1000,0,0.4);
 w.grew=now;
 w.uGrow.value=
-w.still||pinned?1.2:Math.min(1.2,Math.max(0.16,w.uGrow.value+Math.max(d,dt)*0.3));
+w.still||pinned
+?1.2
+:Math.min(1.2,Math.max(w.band?0.16:1.04,w.uGrow.value+Math.max(d,dt)*0.3));
 }
 if(w.poke){
 const q=w.poke.value,
@@ -691,7 +705,10 @@ sea.update(dt,s,u);
 s.update(dt,sea,u);
 {
 const y=s.y-s.lift;
-w.rode=w.rode==null||Math.abs(y-w.rode)>9?y:w.rode+(y-w.rode)*Math.min(1,dt*1.6);
+w.rode=
+s.reading||w.rode==null||Math.abs(y-w.rode)>9
+?y
+:w.rode+(y-w.rode)*Math.min(1,dt*1.6);
 }
 w.grow.update(dt,u);
 if(w.word3){
@@ -704,24 +721,25 @@ w.runs.u.uRun.value=clamp(0.42+1.2*(1-smooth(0.5,1.15,g))+w.poke.value.w*0.8,0,1
 }
 for(const o of w.lamps||[]){
 const a=smooth(0.35,0.95,u)*smooth(1.75,1.2,u),
-t=w.t+o.i*2.1;
+t=w.t+o.i*2.1,
+drift=1-smooth(0.55,1,a);
 {
 const sy=Math.max(0,sea.at(GAP+o.x,o.z)+LAY.lampS*0.68+0.9-o.y);
 o.up=o.up==null?sy:o.up+(sy-o.up)*Math.min(1,dt*2);
 }
 o.g.position.set(
-GAP+o.x+0.12*Math.sin(t*0.7),
-mix(-3,o.y+o.up+0.16*Math.sin(t*0.9),a),
+GAP+o.x+drift*0.12*Math.sin(t*0.7),
+mix(-3,o.y+drift*(o.up+0.16*Math.sin(t*0.9)),a),
 o.z,
 );
-o.g.rotation.z=0.025*Math.sin(t*0.8);
+o.g.rotation.z=drift*0.025*Math.sin(t*0.8);
 {
 const c=w.cam.position,
 q=o.g.position,
 dx=c.x-q.x,
 dz=c.z-q.z;
 o.g.rotation.order='YXZ';
-o.g.rotation.y=Math.atan2(dx,dz)+0.04*Math.sin(t*0.5);
+o.g.rotation.y=Math.atan2(dx,dz)+drift*0.04*Math.sin(t*0.5);
 o.g.rotation.x=-Math.atan2(c.y-q.y,Math.hypot(dx,dz))*0.8;
 }
 o.g.scale.setScalar(0.25+0.75*a);
@@ -1004,12 +1022,6 @@ p.back=setTimeout(()=>(t.textContent='The air has stopped, so the sea has set. '
 }
 if(w.still)w.run(30);
 });
-addEventListener('keydown',(e)=>{
-if(e.target.closest?.('a, button, input'))return;
-if(e.key==='ArrowLeft'||e.key==='ArrowRight')w.keyed=e.key==='ArrowLeft'?-1:1;
-if(e.key==='r')rain(w);
-});
-addEventListener('keyup',()=>(w.keyed=0));
 w.rain=()=>rain(w);
 }
 start(plan);

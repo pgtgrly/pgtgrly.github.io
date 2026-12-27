@@ -73,8 +73,20 @@ const v=document.createElement('canvas');
 v.width=t.width;
 v.height=t.height;
 const u=v.getContext('2d');
-u.filter=`blur(${26*k*z}px)`;
+const blur=26*k*z;
+if('filter'in u){
+u.filter='blur('+blur+'px)';
 u.drawImage(t,0,0);
+}else{
+
+const tiny=document.createElement('canvas');
+tiny.width=Math.max(1,Math.round(t.width/Math.max(1,blur*1.5)));
+tiny.height=Math.max(1,Math.round(t.height/Math.max(1,blur*1.5)));
+const a=tiny.getContext('2d');
+a.imageSmoothingQuality=u.imageSmoothingQuality='high';
+a.drawImage(t,0,0,tiny.width,tiny.height);
+u.drawImage(tiny,0,0,v.width,v.height);
+}
 f.save();
 f.globalAlpha=0.98;
 f.imageSmoothingQuality='high';

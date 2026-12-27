@@ -4,7 +4,7 @@ import{state}from'./state.js';
 import{rng}from'/remix/parts/kit/shape.js';
 import{seats}from'./liquid.js';
 import{canvas,band,pin,still,acts,scenes,after,WIDE,TALL_}from'./drop.js';
-import{G,soft}from'./stage.js';
+import{G,soft,economical}from'./stage.js';
 
 
 export const K=0.34,
@@ -57,7 +57,19 @@ drop:state.asp<1.6?[0.58,-0.42,0.46,0.9]:[word?0.62:0.5,-0.16,0.72,1.3],
 pitch:56,
 };
 }
-return(state.tall?TALL_:WIDE)[s.form];
+const layout=(state.tall?TALL_:WIDE)[s.form];
+if(!state.tall||s.form!=='ball')return layout;
+
+const top=Math.min(0.73,1-214/Math.max(580,canvas.clientHeight));
+return{
+...layout,
+rows:layout.rows.map(([l,r,t,b])=>[
+l,
+r,
+0.12+((t-0.12)*(top-0.12))/0.68,
+0.12+((b-0.12)*(top-0.12))/0.68,
+]),
+};
 };
 export const lay=(s,rows,boxes,opt={})=>{
 const p=plan(s),
@@ -121,7 +133,7 @@ state.w=Math.max(2,Math.round(state.W*state.scale));
 state.h=Math.max(2,Math.round(state.H*state.scale));
 for(const t of Object.values(T))t.drop?.();
 const[a,b]=HX(),
-k=soft&&!pin&&!still?0.5:1,
+k=soft&&!pin&&!still?0.5:economical?0.75:1,
 hw=Math.round(a*k),
 hh=Math.round(b*k);
 T={

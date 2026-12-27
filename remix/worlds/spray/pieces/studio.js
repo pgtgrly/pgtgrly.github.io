@@ -100,10 +100,18 @@ x.stroke();
 A.ink('#f00',(x)=>{
 on(x);
 x.lineWidth=1.5;
-x.filter=`blur(${1.6*s*A.S}px)`;
+x.save();
+const blur=1.6*s*A.S;
+if('filter'in x)x.filter='blur('+blur+'px)';
+else{
+x.shadowColor=x.strokeStyle;
+x.shadowBlur=blur*2;
+x.shadowOffsetX=4096;
+x.translate(-4096/(s*A.S),0);
+}
 x.globalAlpha=0.62;
 x.strokeRect(5,0.5,57,58);
-x.filter='none';
+x.restore();
 });
 A.ink('#0f0',(x)=>{
 on(x);

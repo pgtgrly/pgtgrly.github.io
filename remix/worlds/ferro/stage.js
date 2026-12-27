@@ -9,7 +9,7 @@ import{QUAD,SPLATV,SPLAT,SKIN,TALL,STAIN,SHEET,BLENDIN,BLUR,FINISH}from'./light.
 import{DROP,SHADE,SEEDS}from'./forms.js';
 import{PAIR}from'./crew.js';
 import{Liquid}from'./liquid.js';
-import{canvas,band,pin,still}from'./drop.js';
+import{canvas,band,pin,still,q}from'./drop.js';
 
 export const G=open(canvas,pin);
 if(!G)throw'no 3D here';
@@ -35,7 +35,9 @@ export const R=rng(7),
 N=band?900:3400,
 liquid=new Liquid(N,R),
 draw=G.many(N);
-state.scale=still||pin?1:soft?0.4:0.85;
+
+export const economical=soft&&!q.has('fine')&&!q.has('n');
+state.scale=still||pin?(economical?0.72:1):soft?0.4:0.85;
 
 export const catTex=(()=>{
 const W=832,

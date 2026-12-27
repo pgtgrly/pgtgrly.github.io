@@ -29,19 +29,13 @@ z-index: 0;
 touch-action: pan-y;
 opacity: 0;
 transition: opacity 1.2s;
-cursor: grab;
+cursor: crosshair;
 }
 .front .sky {
 height: calc(100lvh - var(--strip));
 }
 .lit .sky {
 opacity: 1;
-}
-.turning,
-.turning * {
-cursor: grabbing !important;
-user-select: none;
--webkit-user-select: none;
 }
 .front > :not(.sky, .skip) {
 position: relative;
@@ -65,11 +59,11 @@ padding: 0.3rem 0;
 color: var(--link);
 }
 .act {
-height: 230svh;
+height: 150svh;
 pointer-events: none;
 }
 .long {
-height: 420svh;
+height: 180svh;
 }
 .last {
 height: 100svh;
@@ -120,8 +114,10 @@ margin: 1.1rem 0 0.3rem;
 }
 .copy h2 a,
 .copy h3 a {
-color: var(--ink);
-text-decoration: none;
+color: var(--link);
+text-decoration: underline;
+text-underline-offset: 0.14em;
+text-decoration-thickness: 0.045em;
 }
 .copy h2 a:hover,
 .copy h3 a:hover {
@@ -233,10 +229,6 @@ white-space: nowrap;
 left: 50%;
 }
 
-.over .sky {
-cursor: pointer;
-}
-
 .front > .now {
 position: fixed;
 inset: auto 0 0;
@@ -257,39 +249,6 @@ margin: 0;
 color: #d9d2c1;
 text-wrap: balance;
 }
-.now label {
-flex: 0 0 min(24rem, 32vw);
-}
-.now input {
-appearance: none;
--webkit-appearance: none;
-display: block;
-width: 100%;
-height: 2.4rem;
-margin: 0;
-background:
-repeating-linear-gradient(90deg, #8d8672 0 1px, transparent 1px calc((100% - 1px) / 24)) center /
-calc(100% - 14px) 7px no-repeat,
-linear-gradient(#8d8672, #8d8672) center calc(50% + 4px) / calc(100% - 14px) 1px no-repeat;
-cursor: ew-resize;
-border-radius: 0;
-}
-.now input::-webkit-slider-thumb {
--webkit-appearance: none;
-width: 16px;
-height: 16px;
-border-radius: 50%;
-background: #fff3d2;
-box-shadow: 0 0 10px 2px #ffd9908c;
-}
-.now input::-moz-range-thumb {
-width: 16px;
-height: 16px;
-border: 0;
-border-radius: 50%;
-background: #fff3d2;
-box-shadow: 0 0 10px 2px #ffd9908c;
-}
 .now button {
 flex: none;
 padding: 0.35rem 0;
@@ -306,7 +265,7 @@ display: none;
 }
 @media (max-width: 46rem) {
 .front {
---strip: 5.4rem;
+--strip: 3.4rem;
 }
 .front .top {
 gap: 0.2rem 1.3rem;
@@ -362,36 +321,13 @@ margin-bottom: 0.35rem;
 .find a {
 font-size: 1.45rem;
 }
-.copy li span,
-.js .copy li:nth-child(n + 4):not(:last-child),
-.copy ul + .hands {
-display: none;
-}
 .copy li {
 padding: 0.28rem 0;
 line-height: 1.25;
 }
 .front > .now {
-display: grid;
-grid-template-columns: 1fr auto;
-align-items: center;
-gap: 0 1.2rem;
-padding: 0.3rem var(--gutter) 0;
-font-size: 0.9rem;
-text-align: center;
-}
-.now p {
-grid-column: 1 / -1;
-min-height: 2.6em;
-display: grid;
-place-content: center;
-text-wrap: balance;
-}
-.now label {
-flex: none;
-}
-.now input {
-height: 2rem;
+gap: 0.5rem;
+font-size: 1rem;
 }
 .copy .small {
 font-size: 0.92rem;
@@ -477,10 +413,6 @@ font-size: 1.2rem;
 }
 .copy li {
 padding: 0.12rem 0;
-}
-.js .copy li:nth-child(n + 4):not(:last-child),
-.copy ul + .hands {
-display: none;
 }
 .find a {
 font-size: 1.2rem;
@@ -776,5 +708,79 @@ column-gap: min(1rem, 2.6vw);
 :root {
 --exits-top: 12px;
 --exits-side: 16px;
+}
+}
+
+.front .top a,
+.front .copy :is(a, button),
+.front .now button {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+}
+.front .copy .category {
+color: #f2dcb4;
+letter-spacing: 0.14em;
+font: 600 0.94rem/1.4 var(--body);
+text-transform: uppercase;
+margin-bottom: 0.8rem;
+}
+.front .copy li a {
+display: flex;
+flex-wrap: wrap;
+gap: 0.1em 0.7em;
+text-decoration: none;
+}
+.front .copy li b {
+font-weight: 600;
+text-decoration: underline;
+text-decoration-thickness: 1px;
+text-underline-offset: 0.19em;
+}
+.front .copy li span {
+margin-left: 0;
+font-size: max(0.94rem, 0.88em);
+color: #e1ded9;
+}
+.js .copy:has(ul) {
+--foot: calc(var(--strip) + 18svh);
+}
+.js .copy ul {
+background: linear-gradient(112deg, #060b18ed, #070b15db);
+padding: 0.55em 1em;
+border-left: 1px solid #f3cf8e77;
+border-radius: 0 0.5rem 0.5rem 0;
+}
+.js .copy li {
+padding: 0.19em 0;
+}
+.js .copy li + li {
+border-top: 1px solid #f3cf8e25;
+}
+@media (max-height: 760px) {
+.js .copy:has(ul) {
+--foot: calc(var(--strip) + 4svh);
+}
+.js .copy li {
+padding: 0.09em 0;
+}
+}
+@media (max-height: 500px) and (min-width: 34rem) {
+.js .copy:has(ul) {
+--foot: calc(var(--strip) + 0.6rem);
+width: 88vw;
+}
+.js .copy ul {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 0 1.2em;
+max-width: none;
+font-size: 1rem;
+}
+.js .copy li:nth-child(2) {
+border-top: none;
+}
+.js .copy li a {
+line-height: 1.12;
 }
 }

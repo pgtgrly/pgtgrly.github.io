@@ -48,6 +48,7 @@ this.top=top;
 const{views}=this,
 at=(f,y)=>views.px(wall(f,y),top);
 this.panels.forEach((el,i)=>{
+const original=el.style.transform;
 el.style.transform='none';
 views.stand(views.shots[i]);
 const start=at(0,0).y;
@@ -67,6 +68,7 @@ w.kx=(at(TINY,y).x-a.x)/TINY;
 w.ky=(at(0,y-0.02).y-a.y)/0.02;
 Object.assign(w,{f:(x-views.w/2)/w.kx,y,x,h});
 });
+el.style.transform=original;
 this.state[i]='';
 });
 }
@@ -83,6 +85,8 @@ const off=Math.abs(i-u);
 this.#switch(el,i,off<GONE);
 if(off>=GONE)return;
 el.style.opacity=1-smooth(0.3,0.6,off);
+
+if(el.closest('#writing,#end,#talks'))return;
 for(const w of this.words[i])this.#put(w,(i-u)*this.turn);
 });
 }

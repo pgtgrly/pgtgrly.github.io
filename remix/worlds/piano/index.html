@@ -64,13 +64,13 @@ look: {"name": "piano", "first_ink": "#fff", "title": "Player piano", "says": "A
 <a class="skip" href="#work">Skip to the work</a>
 {% include remix/exits.html %}
 <canvas class="piano" data-piano="front" aria-hidden="true"></canvas>
-<nav class="board" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="board" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}"><span>{{ t.studio.name }}</span><span>Studio</span></a></nav>
 <main><div class="roll"><div class="paper">
   <header class="leaf first">
-    <h1>Pranav Garg</h1>
+    <h1>{{ t.name }}</h1>
     <div class="cut name" data-cut="name"></div>
     <p class="bio">{{ t.bio }}</p>
-    <p class="how aside">Scroll to feed the paper: every hole that reaches the brass bar plays its key, and that is the whole tune. Play the keys yourself and the piano punches that too, then plays it back.</p>
+    <p class="how aside">Scroll to feed the paper. Each hole plays a note as it crosses the brass bar. Tap the keys to punch a tune and hear it played back.</p>
   </header>
   <section class="leaf day" id="work" tabindex="-1">
     <div><h2>Day job</h2><p>{{ t.job }}</p></div>
@@ -91,22 +91,22 @@ look: {"name": "piano", "first_ink": "#fff", "title": "Player piano", "says": "A
     <p class="said" role="status"></p>
     <p class="hint aside">{{ cast.robot }} keeps the pedals going. When {{ cast.dog }} jumps off the paper, watch the keys.</p>
   </section>
-  <div class="leaf pic"><div class="cut" data-cut="mic"></div></div>
+  <div class="leaf pic"><p class="announce">{{ t.talking }}</p><div class="cut" data-cut="mic"></div></div>
   <div class="leaf pic"><div class="cut" data-cut="quill"></div></div>
   <div class="leaf pic last"><div class="cut" data-cut="hand"></div></div>
 </div></div>
   <section class="leaf shot talks" data-shot="in"><div>
     <h2>Talks</h2>
-    <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+    <ul>{% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}</ul>
   </div></section>
   <section class="leaf shot writing" data-shot="up"><div>
     <h2>Writing</h2>
-    <ul>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <ul>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul>
     <p class="lk"><a href="/remix/blog/">{{ t.say.posts }}</a></p>
   </div></section>
 </main>
-<div class="stops"><button type="button" data-do="play" aria-pressed="false">Play the roll</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
-<button type="button" class="keys" aria-label="Piano keys. Touch them, or press the letters A to P on your keyboard"></button>
+<div class="stops"><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<button type="button" class="keys" aria-label="Tap a piano key, or play middle C"></button>
 <footer class="slip"><p>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}  <a class="rewind" href="#top">Rewind the roll</a></p></footer>
 <script type="module" src="/remix/worlds/piano/main.js"></script>
 </body>

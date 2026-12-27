@@ -1,27 +1,17 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{clamp}from'/remix/parts/kit/shape.js';
 
 const all=(s)=>[...document.querySelectorAll(s)];
 
 export class Hands{
 constructor(w){
 this.w=w;
-const{canvas,m}=w;
-addEventListener(
-'pointermove',
-(e)=>{
-Object.assign(m,{x:e.clientX,y:e.clientY+(w.band?scrollY:0),on:1});
-const what=e.target===canvas?this.#under(m.x,m.y).what:'';
-canvas.style.cursor=what&&what!=='glass'?'pointer':'';
-if(w.calm)w.redraw();
-},
-{passive:true},
-);
-canvas.addEventListener('pointerdown',(e)=>
-Object.assign(m,{x:e.clientX,y:e.clientY+(w.band?scrollY:0),on:1.6}),
-);
-canvas.addEventListener('click',(e)=>this.#touch(e.clientX,e.clientY+(w.band?scrollY:0)));
+w.canvas.addEventListener('click',(e)=>{
+const x=e.clientX,
+y=e.clientY+(w.band?scrollY:0);
+Object.assign(w.m,{x,y,on:1.6});
+this.#touch(x,y);
+});
 if(!w.band)this.#buttons();
 }
 
@@ -121,11 +111,6 @@ dial.pages[1].focus({preventScroll:true});
 addEventListener('focusin',(e)=>{
 const n=dial.pages.indexOf(e.target.closest?.('.air'));
 if(n>=0&&n!==dial.at)dial.go(n);
-});
-addEventListener('keydown',(e)=>{
-if(e.ctrlKey||e.metaKey||e.altKey||/input|textarea/i.test(e.target.tagName))return;
-if(/^[1-9]$/.test(e.key))dial.go(clamp(+e.key-1,0,dial.pages.length-1));
-if(e.key==='t')w.evening.thump();
 });
 }
 }

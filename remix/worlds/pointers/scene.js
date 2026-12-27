@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{prepared}from'/remix/parts/linking.js';
 
 import{gl,open,soft,clamp,mix,smooth,rng,picture,Sheet,cover,TAU}from'./wild/gl.js';
 import{Shore}from'./wild/shore.js';
@@ -21,7 +22,6 @@ R=rng(7);
 const canvas=$('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('deep','lit'));
-root.classList.add('deep');
 root.classList.toggle('calm',still);
 const shore=new Shore(),
 B=new Beasts(4200),
@@ -31,6 +31,9 @@ N=stops.length;
 const sceneA=new Sheet('four'),
 sceneB=new Sheet('four'),
 GRADE=grade();
+await prepared(gl);
+shore.prepare();
+root.classList.add('deep');
 const glyphs=(()=>{
 const c=document.createElement('canvas');
 c.width=1024;
@@ -90,9 +93,8 @@ rings[i+3]=amp;
 
 const LINES=nameLines({narrow:false}),
 MANY=2100,
-flock=new Flock(MANY+14+(soft?260:430),R),
-TAIL=MANY,
-SKY=MANY+14;
+flock=new Flock(MANY+(soft?260:430),R),
+SKY=MANY;
 let named=0;
 const back=(sx,sy)=>{
 const v=views[0],
@@ -160,14 +162,6 @@ if(flock.mode[i]===0)flock.settle(i);
 for(let i=SKY;i<flock.n;i++){
 flock.home(i,0,60,0.8,0);
 if(flock.mode[i]!==1)flock.air(i);
-}
-for(let i=TAIL;i<SKY;i++){
-const z=60;
-flock.hs[i]=(bird*z)/(views[0].f*H);
-if(!flock.started){
-flock.home(i,200,z,flock.hs[i]);
-flock.settle(i);
-}
 }
 flock.started=1;
 }
@@ -270,7 +264,7 @@ t:r()*9,
 drops=[];
 
 
-const me={sx:-1,sy:-1,on:false,link:false,path:[],fast:0,shake:0,turn:0,dir:0,seen:0};
+const me={};
 const ground=(sx,sy)=>{
 const d=sy-cam.y;
 if(d<4)return null;
@@ -362,8 +356,8 @@ tall=H*(slim?0.4:0.56),
 z=70,
 F=cam.f,
 k_=(tall*z)/F;
-const tx=me.on&&!slim?me.sx:W*(slim?0.3:0.52)+Math.sin(t*0.4)*W*0.015,
-ty=me.on&&!slim?me.sy:H*(slim?0.1:0.12)+Math.sin(t*0.53)*H*0.012;
+const tx=W*(slim?0.3:0.52)+Math.sin(t*0.4)*W*0.015,
+ty=H*(slim?0.1:0.12)+Math.sin(t*0.53)*H*0.012;
 me.fx=mix(me.fx??tx,tx,1-Math.exp(-dt*3.4));
 me.fy=mix(me.fy??ty,ty,1-Math.exp(-dt*3.4));
 flock.form={
@@ -402,39 +396,6 @@ rise:(cam.y*(slim&&pos<1?0.1:0.22)*95)/cam.f,
 size:clamp((17*95)/cam.f,0.4,1.6),
 near:pos<0.8?17:8,
 });
-
-if(near(0)&&me.on&&!slim){
-const P=me.path;
-if(!P.length||Math.hypot(P[0][0]-me.sx,P[0][1]-me.sy)>7){
-P.unshift([me.sx,me.sy]);
-if(P.length>90)P.pop();
-}
-for(let i=TAIL;i<SKY;i++){
-const k=i-TAIL,
-a=P[Math.min(P.length-1,4+k*3)],
-fan=(((k*7)%5)-2)*9,
-g=a&&ground(a[0]+fan+8,a[1]+16+(k%3)*6);
-if(!g||flock.mode[i]===1)continue;
-if(flock.hx[i]>150){
-flock.home(i,g[0],g[1],flock.hs[i]);
-flock.settle(i);
-flock.air(i,0.2+k*0.1);
-flock.home(i,g[0],g[1],flock.hs[i]);
-continue;
-}
-const d=Math.hypot(g[0]-flock.hx[i],g[1]-flock.hz[i]);
-if(d>0.12){
-const s=Math.min(1,dt*5.5);
-flock.hx[i]+=(g[0]-flock.hx[i])*s;
-flock.hz[i]+=(g[1]-flock.hz[i])*s;
-flock.y[i]=Math.abs(Math.sin(t*11+i))*0.1;
-}
-flock.hs[i]=((slim?10:17)*flock.hz[i])/cam.f;
-if(me.shake>0)flock.hx[i]+=Math.sin(t*40+i)*0.05;
-}
-}
-me.shake=Math.max(0,me.shake-dt);
-me.fast*=Math.exp(-dt*5);
 if(near(1))pool(dt);
 if(near(2))crabs(dt);
 if(near(3))owls(dt);
@@ -579,7 +540,6 @@ o.walk-=dt;
 o.x+=o.dir*dt*1.5;
 o.leg+=dt*24;
 }
-if(me.link)o.greet=Math.max(o.greet||0,0.5+0.3*o.k);
 o.greet=Math.max(0,(o.greet||0)-dt);
 const w=smooth(0,0.3,o.greet);
 o.wave=mix(
@@ -587,14 +547,6 @@ o.wave,
 w*0.62*Math.sin(t*8.5+o.k*5)+0.07*Math.sin(t*1.1+o.k*20),
 1-Math.exp(-dt*14),
 );
-if(me.on&&!me.link&&!slim){
-const px=W/2+((o.x-cam.x)*cam.f)/o.z,
-py=cam.y+((cam.h-0.5*o.s)*cam.f)/o.z;
-if(Math.hypot(px-me.sx,py-me.sy)<(0.62*o.s*cam.f)/o.z&&!o.sink){
-o.down=0.01;
-o.hide=1.4+R();
-}
-}
 }
 }
 function owls(dt){
@@ -606,11 +558,6 @@ if(d<0.25)o.to=-o.to;
 if(d>0.2)o.aim=[R()*2-1,R()-0.15];
 if(d>0.7)o.blink=0.3;
 o.clock=1.2+R()*4;
-}
-if(me.on&&!slim&&R()<dt*2){
-const px=W/2+((o.x-cam.x)*cam.f)/o.z,
-py=cam.y+((cam.h-o.h-1)*cam.f)/o.z;
-o.aim=[clamp((me.sx-px)/400,-1.6,1.6),clamp((me.sy-py)/400,-1.2,1.2)];
 }
 o.yaw=mix(o.yaw,o.to,1-Math.exp(-dt*7));
 o.look[0]=mix(o.look[0],o.aim[0],1-Math.exp(-dt*6));
@@ -902,11 +849,17 @@ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 gl.viewport(0,0,canvas.width,canvas.height);
 GRADE.use({uSee:sceneA,uRes:[W,H],uT:still?0.3:t});
 cover();
+const chapter=mix(a,b,k);
 texts.forEach((x,i)=>{
-const tx=still?0:clamp((i-mix(a,b,k))*W*1.35,-W,W);
-if(Math.abs((x._x??1e9)-tx)>0.3){
-x._x=tx;
-x.style.setProperty('--x',tx.toFixed(1)+'px');
+const d=Math.abs(i-chapter);
+const alpha=still?+(i===Math.round(chapter)):1-smooth(0.13,0.49,d);
+x.style.opacity=alpha.toFixed(3);
+x.classList.toggle('out',alpha<0.5);
+const extra=x._extra;
+if(extra>0){
+const f=(scrollY+H*0.5-tops[i])/(tops[i+1]-tops[i]);
+const roll=clamp((f-0.16)/0.68);
+x.style.top=x._head-extra*roll+'px';
 }
 });
 }
@@ -916,8 +869,8 @@ const mid=scrollY+H*0.5;
 let i=0;
 while(i<N-1&&tops[i+1]<=mid)i++;
 const f=(mid-tops[i])/(tops[i+1]-tops[i]),
-to=i+(i<N-1?0.5*smooth(0.7,1,f):0)-(i>0?0.5*(1-smooth(0,0.3,f)):0);
-pos=pinned||still?to:mix(pos,to,1-Math.exp(-dt*9));
+to=i+(i<N-1?0.5*smooth(0.81,1,f):0)-(i>0?0.5*(1-smooth(0,0.19,f)):0);
+pos=pinned||still?to:mix(pos,to,1-Math.exp(-dt*15));
 if(Math.abs(pos-to)<4e-4)pos=to;
 now=Math.round(pos);
 lens();
@@ -930,7 +883,15 @@ W=root.clientWidth;
 H=innerHeight;
 slim=W<760||W<H*0.85;
 views=VIEWS();
-texts.forEach((x)=>x.style.setProperty('--h',x.offsetHeight+'px'));
+const head=Math.max(64,(document.querySelector('.exits')?.getBoundingClientRect().bottom||0)+12);
+texts.forEach((x,i)=>{
+x.style.top='';
+const h=x.offsetHeight;
+x.style.setProperty('--h',h+'px');
+x._head=head;
+x._extra=Math.max(0,head+h+24-H);
+stops[i].style.setProperty('--spill',x._extra*1.5+'px');
+});
 tops=stops.map((s)=>s.offsetTop).concat(root.scrollHeight);
 K=Math.min(devicePixelRatio||1,2);
 lens();
@@ -1075,38 +1036,6 @@ busy=true;
 },
 {passive:true},
 );
-if(matchMedia('(pointer: coarse)').matches)
-$('[data-note]').textContent='White arrows, the kind a mouse has. Tap and they all go up.';
-addEventListener(
-'pointermove',
-(e)=>{
-if(still)return;
-const dx=e.clientX-me.sx,
-dy=e.clientY-me.sy;
-if(me.on){
-me.fast+=Math.hypot(dx,dy);
-if(Math.abs(dx)>3&&Math.sign(dx)!==me.dir){
-me.dir=Math.sign(dx);
-me.turn=t-me.seen<0.22?me.turn+1:0;
-me.seen=t;
-if(me.turn>4)me.shake=0.8;
-}
-}
-me.sx=e.clientX;
-me.sy=e.clientY;
-me.on=e.pointerType==='mouse';
-me.link=!!e.target.closest?.('a, button');
-if(me.on&&near(0)&&me.fast>520&&!e.target.closest?.('.text')){
-scare(me.sx,me.sy,120);
-me.fast=0;
-}
-},
-{passive:true},
-);
-document.documentElement.addEventListener('pointerleave',()=>{
-me.on=false;
-me.link=false;
-});
 addEventListener('click',(e)=>{
 if(still||e.target.closest('a, button'))return;
 if(e.target.closest('.text')&&String(getSelection()))return;
@@ -1143,8 +1072,13 @@ s.focus({preventScroll:true});
 });
 document.addEventListener('focusin',(e)=>{
 const i=texts.findIndex((x)=>x.contains(e.target));
-if(i<0||Math.abs(pos-i)<0.3)return;
-scrollTo({top:tops[i]+(i>0?(tops[i+1]-tops[i])*0.32:0),behavior:'instant'});
+if(i<0)return;
+const x=texts[i];
+const b=e.target.getBoundingClientRect();
+if(Math.abs(pos-i)<0.22&&b.top>x._head-1&&b.bottom<H-12)return;
+const rel=b.top+b.height/2-x.getBoundingClientRect().top;
+const f=x._extra?0.16+0.68*clamp((rel-H*0.42)/x._extra):0.5;
+scrollTo({top:tops[i]+(tops[i+1]-tops[i])*f-H*0.5,behavior:'instant'});
 });
 window.world={
 run:(n)=>{
@@ -1156,7 +1090,6 @@ return n;
 at:()=>[pos,now,named,B.n],
 cam:()=>({...cam}),
 flock,
-me,
 click,
 eggs,
 bomb,

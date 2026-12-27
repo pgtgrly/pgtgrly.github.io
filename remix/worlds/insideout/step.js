@@ -96,7 +96,7 @@ state.lon+=atan2(sin(g-state.lon),cos(g-state.lon));
 state.idle=9;
 }
 state.idle+=dt;
-tease(dt);
+
 if(!state.down){
 for(let i=0;i<2;i++){
 const home=i&&sewing?-state.lon:i&&resting()?round(spin[1]/(2*PI))*2*PI:0,
@@ -134,28 +134,6 @@ if(state.sew===1)
 say('One thread, sewn all the way round. Scroll, and look for the place where it breaks.');
 }
 }
-const tease=(dt)=>{
-state.still_=
-live&&
-pin==null&&
-!band&&
-state.u<0.02&&
-state.intro>=1&&
-!hand.on&&
-!state.insideTo&&
-!state.down&&
-!state.sew&&
-state.idle>0.9
-?state.still_+dt
-:0;
-const c=(state.still_-2.6)%14;
-state.peek=
-state.still_>2.6&&c<5
-?0.24*sin((PI*c)/5)**2
-:state.peek>0.002
-?state.peek*exp(-dt*5)
-:0;
-};
 export const resting=()=>!hand.on&&state.turnNow===0&&!state.insideTo,
 face=()=>C(clothOf(min(LAST,round(state.u)))),
 fuseTip=()=>path(max(0.02,1-(state.bang?min(1,state.bang.t/1.25):0)));
@@ -166,8 +144,7 @@ if(state.intro<1)return{a:'lining',b:0,t:mix(0.5,1,1-(1-state.intro)**2.2)};
 const i=min(LAST,floor(state.u+1e-4)),
 f=state.u-i;
 if(i===LAST)return{a:LAST,b:LAST,t:0};
-let t=step(0.1,0.93,f);
-t=mix(clamp((f-0.1)/0.83),t,0.55);
-if(i===0)t=max(t,state.peek);
+
+const t=step(0.55,0.92,f);
 return{a:clothOf(i),b:clothOf(i+1),t:t<4e-4?0:t>0.9996?1:t};
 }

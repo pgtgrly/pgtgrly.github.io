@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{dwell}from'/remix/parts/dwell.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{start}from'/remix/parts/kit/world.js';
 import{clamp,mix,smooth,fbm,noise,rng,TAU}from'/remix/parts/kit/shape.js';
@@ -93,9 +94,9 @@ const SIGN=tall
 about:spot(key(1),7.4,0,-0.36,3.9,3.1),
 job:spot(key(2),7.4,0,-0.335,3.9,5.5),
 writing:spot(key(3),7.4,0,-0.335,3.9,5.4),
-studio:spot(key(4),7.4,0,-0.37,3.9,5.25),
+studio:spot(key(4),7.4,0,-0.34,3.9,5.55),
 star:spot(key(5),7.4,0,-0.48,3.9,2.9),
-end:spot(key(6),7.4,0,-0.6,3.9,2.6,{rx:-0.32}),
+end:spot(key(6),7.4,0,-0.55,3.9,3.05,{rx:-0.32}),
 }
 :{
 about:slab(key(1),9.5,-0.5,-0.1,4.9,3.1,{turn:0.22}),
@@ -122,7 +123,14 @@ far:1300,
 shift:0,
 settle:40,
 near:0.15,
-sway:0.55,
+sway:0,
+
+
+at(u){
+const walk=Math.min(6,u);
+const edge=walk<1||walk>5;
+return dwell(walk+(edge?0.28*Math.sin(Math.PI*(walk%1)):0),0.34);
+},
 sunFar:420,
 routes:[{from:-9,keys:K}],
 light:[
@@ -236,16 +244,6 @@ return mix(d,u>1.5&&u<2.5?27:17,k);
 },
 offset:(w,u)=>[0,tall?0:mix(-0.27,0,smooth(0,0.7,u))],
 title:()=>({w:tall?1:47,h:1}),
-camera(w,P,A,u,dt){
-look.yaw+=(look.to-look.yaw)*Math.min(1,dt*5);
-if(!look.on)look.to*=Math.exp(-dt*0.55);
-const c=Math.cos(look.yaw),
-s=Math.sin(look.yaw),
-x=A.x-P.x,
-z=A.z-P.z;
-A.x=P.x+x*c+z*s;
-A.z=P.z-x*s+z*c;
-},
 *build(w){
 const{scene}=w;
 w.star2=new Waking(w,say);
@@ -639,6 +637,7 @@ w.part({from:3.2}).group.add(w.flies);
 yield 99;
 },
 tap(w,ray,u){
+if(w.star2.press(w.mouse.x,w.mouse.y))return;
 if(w.studio&&u>3.5&&u<4.6&&ray.intersectsSphere(new T.Sphere(w.studio.bomb.position,2.2))){
 w.studio.light();
 return;
@@ -713,7 +712,7 @@ if(w.signs)for(const q of w.signs)q.place(w.cam,w.W,w.H,u);
 if(w.water)w.water.centre(w.P.x*0.7+w.A.x*0.3,u<0.4?232:w.P.z-12);
 },
 };
-const look={yaw:0,to:0,on:false};
+
 {
 const kind=()=>(innerWidth/innerHeight<0.9?1:innerHeight<540?2:0),
 was=kind();
@@ -722,42 +721,6 @@ addEventListener('resize',()=>{
 clearTimeout(t);
 if(innerWidth&&innerHeight&&kind()!==was)t=setTimeout(()=>startOver(),500);
 });
-}
-{
-let x0=0,
-a0=0,
-d=null;
-addEventListener('pointerdown',(e)=>{
-if(e.target.closest('a, button'))return;
-if(window.world?.star2?.press(e.clientX,e.clientY))return;
-d=e.pointerId;
-x0=e.clientX;
-a0=look.to;
-});
-addEventListener('pointermove',(e)=>{
-if(e.pointerId!==d)return;
-const k=(e.clientX-x0)/innerWidth;
-if(Math.abs(k)>0.02){
-look.on=true;
-look.to=clamp(a0+k*1.5,-1.1,1.1);
-turned(look.to);
-}
-});
-const turned=(a)=>{
-const w=window.world;
-if(w?.still){
-look.yaw=look.to=a;
-w.redraw?.();
-}
-};
-const up=()=>{
-if(d!==null&&look.on)turned(0);
-d=null;
-look.on=false;
-if(window.world?.star2)window.world.star2.hold=false;
-};
-addEventListener('pointerup',up);
-addEventListener('pointercancel',up);
 }
 await loaded;
 let woke=0;
@@ -774,7 +737,7 @@ U.uWave.value=900*U.uWake.value;
 }
 const w=await start(plan);
 if(!Q.has('lab')){
-$('[data-wake]').addEventListener('click',()=>w.star2.press2());
+$('[data-wake]').addEventListener('click',()=>w.star2.toggle());
 $('[data-fuse]').addEventListener('click',()=>w.studio?.light());
 w.star2.words();
 w.star2.ears.push((on)=>{

@@ -286,13 +286,15 @@ if(s.css!==z)s.el.style.transform=s.css=z;
 }
 }
 for(const a of acts){
-const near=a.g.visible;
+
+
+const near=a.g.visible&&Math.abs(v-a.k)<0.15;
 for(const b of a.boards){
 let see=near;
 if(near){
 L2.setFromMatrixPosition(b.g.matrixWorld);
 P2.set(0,0,1).transformDirection(b.g.matrixWorld);
-see=P2.dot(L2.sub(cam.position))<-0.03;
+see=P2.dot(L2.sub(cam.position))<-0.03&&(b.come==null||b.come>0.97);
 }
 show(b.el,see);
 if(see)lay(b.el,b.g.matrixWorld,0,0,-b.w/2,b.h/2,b.x0,b.y0,a.U);
@@ -328,12 +330,10 @@ hero.peeking=front&&intro>2.3&&intro<4.1?1:0;
 if(intro>4.5&&!script.b){
 script.b=1;
 S.ajar=1;
-root.classList.add('known');
 }
 if(v>0.1&&!script.b){
 script.a=script.b=1;
 S.ajar=1;
-root.classList.add('known');
 }
 if(front&&intro>gagAt){
 gagAt=intro+6+Math.random()*6;
@@ -440,7 +440,7 @@ hero.g.worldToLocal(P2);
 EYEH[0]=P2.x;
 EYEH[1]=P2.y;
 EYEH[2]=P2.z;
-hero.seek=script.mouse?[script.mouse[0],script.mouse[1],5]:[0,3,9];
+hero.seek=[0,3,9];
 for(const f of crew.hands)
 if(!f.gone&&f.home.visible){
 if(f.home===hero.g)S.eye=EYEH;
@@ -477,7 +477,7 @@ function fit(){
 if(!innerWidth||!innerHeight)return false;
 calmly=0;
 const again=W>0;
-root.classList.add('live');
+root.classList.add('live','known');
 W=room_.clientWidth;
 H=room_.clientHeight;
 const pg=FACES[0].firstElementChild;
@@ -498,7 +498,7 @@ if(again&&!still)hero.panic(t);
 return true;
 }
 
-const REST=0.13,
+const REST=0.315,
 stopAt=(u)=>{
 const i=Math.min(AT.length-2,Math.floor(u)),
 f=u-i;
@@ -513,6 +513,16 @@ return i+clamp((s-REST)/(1-2*REST));
 };
 const goTo=(u,smooth_=!calm)=>
 scrollTo({top:Math.round(stopAt(u)),behavior:smooth_?'smooth':'instant'});
+
+
+let movedAt=0;
+addEventListener(
+'scroll',
+()=>{
+movedAt=performance.now();
+},
+{passive:true},
+);
 let last=0,
 slow=0,
 sized=0;
@@ -533,17 +543,16 @@ slow=calmly=0;
 house.size(W,H,sharp());
 }
 }else slow=Math.max(0,slow-0.4);
-const u=where();
-v+=(u-v)*(1-Math.exp(-dt*7));
+const progress=where();
+const u=now-movedAt>155?Math.round(progress):progress;
+v+=(u-v)*(1-Math.exp(-Math.min(raw,0.3)*14));
 if(Math.abs(u-v)<1e-4)v=u;
 step(dt);
 paint();
 }
 
 
-let grab=null;
-const far=(e)=>Math.hypot(e.clientX-grab.x,e.clientY-grab.y),
-tap=(e)=>{
+const tap=(e)=>{
 let best=null,
 d0=1;
 for(const f of crew.hands){
@@ -581,50 +590,13 @@ play('zip');
 }
 };
 if(!calm){
-addEventListener(
-'pointermove',
-(e)=>{
-script.mouse=[(e.clientX-W/2)/U,(H-e.clientY)/U];
-if(!grab)return;
-const dx=e.clientX-grab.x;
-if(!grab.on&&Math.abs(dx)>7&&Math.abs(dx)>Math.abs(e.clientY-grab.y)*1.2){
-grab.on=true;
-root.classList.add('pulling');
-getSelection()?.removeAllRanges();
-}
-if(grab.on){
-const u=clamp(grab.u-dx/(W*0.8),0,1);
-grab.d=u-(grab.last??u)||grab.d;
-grab.last=u;
-scrollTo({top:stopAt(u),behavior:'instant'});
-}
-},
-{passive:true},
-);
-addEventListener('pointerdown',(e)=>{
-if(e.button||e.target.closest?.('a, button, .ln'))return;
-if(v<1.08)grab={x:e.clientX,y:e.clientY,u:clamp(v)};
-else grab={x:e.clientX,y:e.clientY,u:null,on:false};
-if(grab.u==null)grab.u=v;
-});
-const drop=(e)=>{
-if(!grab)return;
-root.classList.remove('pulling');
-if(grab.on&&v<1.1){
-const u=grab.last;
-goTo(Math.abs(grab.d)>0.004?(grab.d>0?1:0):u>0.4?1:0);
-}else if(e.type==='pointerup'&&far(e)<8){
+addEventListener('click',(e)=>{
+if(e.target.closest?.('a,button,.ln'))return;
 if(!tap(e)&&v<0.02&&e.clientX>W*0.82)goTo(1);
-}
-grab=null;
-};
-addEventListener('pointerup',drop);
-addEventListener('pointercancel',drop);
+});
 for(const a of document.querySelectorAll('.hero .top a'))
 for(const[n,k]of[
-['pointerenter',1],
 ['focus',1],
-['pointerleave',0],
 ['blur',0],
 ])
 a.addEventListener(n,()=>{
@@ -677,7 +649,7 @@ h.focus({preventScroll:true});
 FACES.forEach((f,i)=>
 f.addEventListener('focusin',()=>{
 const k=i?i+1:0;
-if(Math.abs(where()-k)>0.05&&!grab)goTo(k,false);
+if(Math.abs(where()-k)>0.05)goTo(k,false);
 }),
 );
 const clock=()=>{
@@ -725,7 +697,10 @@ window.photograph=(u,warm=20)=>{
 jump(u);
 return world.run(warm);
 };
+root.classList.add('developing');
 fit();
+if(house.r.getContext().getExtension('KHR_parallel_shader_compile'))await house.warm(scene,cam);
+root.classList.remove('developing');
 if(pin!=null){
 jump(pin);
 if(q.has('ajar')){
@@ -764,7 +739,6 @@ v=was=where();
 if(v>0.05){
 script.a=script.b=1;
 S.ajar=1;
-root.classList.add('known');
 }
 place(0);
 paint();

@@ -15,7 +15,9 @@ apps.words=async(from,to)=>{
 tidy();
 const mine=(now={from,to,sheet:from.closest('.text')});
 to.style.clipPath='inset(0 0 100% 0)';
-await gate.to(apps.app,{still:still||!mine.sheet.style.transform});
+await gate.to(apps.app,{
+still:still||!mine.sheet.style.transform||!!mine.sheet.closest('.unfold'),
+});
 if(now===mine)tidy();
 };
 return{

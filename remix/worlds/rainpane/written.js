@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{clamp,mix}from'/remix/parts/kit/shape.js';
-import{now,$,$$,parts,still,NAME}from'./page.js';
+import{now,$,$$,parts,calm,still,NAME}from'./page.js';
 import{heading,length}from'./script.js';
 import{fold}from'./more.js';
 
@@ -73,6 +73,7 @@ this.sheet.height=Math.round(now.H*scale);
 
 open(stop,draw,first){
 this.stop=stop;
+this.fade=1;
 const glass=parts[stop].firstElementChild;
 parts.forEach((p,k)=>p.firstElementChild.classList.toggle('on',k===stop));
 fold(glass,()=>{
@@ -82,8 +83,7 @@ this.fade=1;
 this.head=heading($('.write',glass));
 this.#settleNotes(glass);
 this.body=draw(glass)||[];
-this.clean=first?0:0.75;
-this.shown=0;
+this.clean=first||calm()?0:0.53;
 this.#begin(0);
 }
 
@@ -96,7 +96,9 @@ this.#begin(this.head.concat(body.slice(0,keep)).reduce((a,s)=>a+length(s),0));
 this.feet=null;
 this.#calm();
 this.total=this.lines.reduce((a,s)=>a+(s.late?0:length(s)),0);
-this.long=from;
+
+const headline=this.head.reduce((sum,stroke)=>sum+length(stroke),0);
+this.long=calm()?this.total:this.stop===NAME?Math.max(headline,from):from;
 this.speed=Math.max(this.total-from,now.H*0.4)/(this.stop?1.7:2.3);
 this.done=false;
 this.t=0;
@@ -312,12 +314,6 @@ if(this.wet&&this.t>0.05){
 this.wet=false;
 this.#beads();
 }
-const show=clamp((this.long/this.total-0.25)/0.75);
-for(const{e}of this.notes){
-if(!e)continue;
-e.style.setProperty('--p',(Math.max(show,this.shown||0)*this.fade).toFixed(3));
-e.style.opacity=this.fade.toFixed(3);
-}
 if(this.done&&this.fade>0.9&&(this.nextDrip-=dt)<0){
 this.nextDrip=2.5+this.dice()*5;
 this.drip(1,true);
@@ -329,7 +325,6 @@ this.draw();
 if(this.long>=this.total){
 this.done=true;
 this.t=0;
-this.shown=1;
 this.#squeeze();
 this.wet=true;
 this.drip(this.stop?7:14,true);

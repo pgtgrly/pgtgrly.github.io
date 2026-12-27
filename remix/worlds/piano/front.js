@@ -30,12 +30,17 @@ this.stage=new Stage(this,$('[data-cut="stage"]'));
 open(){
 if(!this.fit())return false;
 this.tiles.spell(apps.app);
+
+apps.words=(from,to,d)=>{
+from.removeAttribute('data-going');
+if(this.calm)return;
+to.animate([{transform:'translateY('+d*0.55+'em)'},{transform:'none'}],{
+duration:280,
+easing:'cubic-bezier(.18,.8,.24,1)',
+});
+};
 this.places=new Places(this);
 this.hands=new Hands(this);
-$('[data-sound]')?.addEventListener(
-'click',
-()=>this.sound.on&&!this.calm&&!this.auto&&this.play(true),
-);
 this.from=scrollY;
 this.pos=this.last=this.way.along(this.from).pos;
 if(!pinned&&!this.calm&&scrollY<5)this.pos=this.last=this.p.base-150;
@@ -48,7 +53,7 @@ return super.fit(()=>this.lay());
 lay(){
 const{p}=this,
 {style}=document.body;
-style.height='auto';
+
 roll.style.transform=roll.style.opacity='';
 if(this.places)this.places.was='';
 this.roll.fill();
@@ -61,29 +66,10 @@ this.high=paper.offsetHeight;
 style.height=`${Math.ceil(this.way.end+p.H+p.deep)}px`;
 }
 
-play(on){
-this.auto=on;
-this.feed=scrollY;
-const b=$('[data-do="play"]');
-b.textContent=on?'Stop the roll':'Play the roll';
-b.setAttribute('aria-pressed',on);
-this.sound.play('lever');
-if(!on||scrollY<this.way.end-4)return;
-scrollTo({top:0,behavior:'instant'});
-this.feed=0;
-}
-#roll(dt){
-this.feed+=this.roll.speed*dt*this.way.rate(this.feed)*(1+0.02*Math.sin(this.t*1.4));
-if(Math.abs(this.feed-scrollY)>60)this.feed=scrollY;
-scrollTo({top:this.feed,behavior:'instant'});
-if(this.feed>=this.way.end)this.play(false);
-}
-
 jump(){
 this.advance(0,true);
 }
 advance(dt,jump=false){
-if(this.auto)this.#roll(dt);
 this.#scroll(dt,jump);
 const{way,tape,bang,p}=this;
 this.places.show();
@@ -110,8 +96,7 @@ this.#listen(fast);
 }
 #scroll(dt,jump){
 const{way,p}=this;
-this.from=
-this.calm||jump?scrollY:mix(this.from,scrollY,Math.min(1,dt*(this.auto?60:11)));
+this.from=this.calm||jump?scrollY:mix(this.from,scrollY,Math.min(1,dt*18));
 if(Math.abs(this.from-scrollY)<0.05)this.from=scrollY;
 Object.assign(way.view,way.along(this.from));
 this.want=way.view.pos;

@@ -1,13 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{clamp,mix,rng,smooth as ease}from'/remix/parts/kit/shape.js';
+import{clamp,rng}from'/remix/parts/kit/shape.js';
 import{LEG,LOOP,roadX,roadY}from'./land/shape.js';
-import{HOME,KINDS,STUDIO,still}from'./page.js';
+import{HOME,STUDIO}from'./page.js';
 import{bump,wind}from'./trucks/tassels.js';
 
 const CRUISE=15;
-const WIDE=4.9;
 const r=rng(29);
 
 export const place=(o,s,l,yaw=0,lift=0)=>{
@@ -30,17 +29,11 @@ S:0,
 lead:0,
 x:0,
 vx:0,
-tx:0,
 v:CRUISE,
 wheel:0,
 i:0,
-next:0,
 mode:'follow',
 dust:0,
-dustAt:null,
-moved:false,
-held:null,
-input:0,
 brake:0,
 jolt:0,
 bounce:0,
@@ -57,69 +50,20 @@ w.i=i;
 w.cur=w.trucks(i);
 w.S=HOME[i]*LEG;
 w.lead=w.S+gap(w);
-w.x=w.tx=0;
-w.mode='follow';
+w.x=w.vx=w.wheel=w.dust=0;
 w.side.reset();
 jam.forEach((o,n)=>(o.s=w.S+60+n*120));
 told(i);
 }
 function go(i){
-if(w.mode==='pass'||i===w.i){
-w.next=i;
-return;
-}
-w.next=i;
-if(still)return start(i);
-w.mode='pass';
-setTimeout(()=>w.trucks(i,false),30);
+if(w.i===i)return;
+const dir=Math.sign(i-w.i);
+start(i);
+w.x=0.28*dir;
+w.wheel=0.36*dir;
+w.dust=0.82;
 }
 
-function steer(dt,near,G){
-if(w.held!==null)w.tx=clamp(w.held,-1.1,WIDE);
-else if(w.input)w.tx=clamp(w.tx+w.input*dt*4.6,-1.1,WIDE);
-else if(w.mode==='follow'){
-const beside=w.x>2.5&&near<G+6&&near>-11;
-w.tx=beside?4.2:mix(w.tx,0,1-Math.exp(-dt*1.6));
-}
-if(w.mode==='pass')w.tx=4.25;
-if(w.mode==='in')w.tx=0;
-const push=clamp(((w.tx-w.x)*3.2-w.vx)*5,-9,9);
-w.vx+=push*dt;
-w.x+=w.vx*dt;
-w.wheel+=(clamp(w.vx*0.34+push*0.05,-1.6,1.6)-w.wheel)*Math.min(1,dt*7);
-}
-function pedals(dt,near,G){
-const off=near-G;
-const close=Math.sign(off)*Math.min(Math.abs(off)*1.15,Math.sqrt(13*Math.abs(off)),17);
-const past=w.mode==='pass'||(w.x>2.55&&near<G+5);
-const want=!past?CRUISE+close:w.x>1.9?CRUISE+7.5:CRUISE+Math.min(close,0);
-w.v+=clamp((want-w.v)*5,-22,15)*dt;
-w.brake+=((w.mode==='follow'&&w.v<CRUISE-1?1:0)-w.brake)*Math.min(1,dt*6);
-w.S+=w.v*dt;
-w.lead+=CRUISE*dt;
-
-const left=w.lead-w.S;
-if(w.x<2.4&&near>-2&&left<G*0.84){
-w.S=w.lead-G*0.84;
-w.v=Math.min(w.v,CRUISE);
-}
-}
-
-function dustOver(){
-if(w.lead-w.S<-5.6&&w.dustAt===null){
-w.dustAt=w.t;
-if(w.mode!=='pass')w.next=(w.i+1)%KINDS.length;
-}
-if(w.dustAt===null)return;
-const k=w.t-w.dustAt;
-w.dust=k<0.42?ease(0,0.42,k):1-ease(0.55,1.7,k);
-if(k>0.42&&!w.moved){
-const x=w.x;
-start(w.next);
-Object.assign(w,{moved:true,x,lead:w.S+gap(w)+34,v:24,mode:'in'});
-}
-if(k>1.75)Object.assign(w,{dustAt:null,moved:false,dust:0});
-}
 function road(dt){
 if(w.S>LOOP){
 w.S-=LOOP;
@@ -141,21 +85,16 @@ return{
 jam,
 start,
 go,
-pass:()=>go((w.i+1)%KINDS.length),
-back:()=>go((w.i+KINDS.length-1)%KINDS.length),
-
-jump(i){
-Object.assign(w,{dustAt:null,moved:false,dust:0});
-start(i);
-},
+jump:start,
 tick(dt){
 w.t+=dt;
-const near=w.lead-w.S;
-const G=gap(w);
-steer(dt,near,G);
-pedals(dt,near,G);
-dustOver();
-if(w.mode==='in'&&w.x<0.5)w.mode='follow';
+const k=Math.exp(-dt*10);
+w.vx=-w.x*4;
+w.x*=k;
+w.dust*=k;
+w.wheel*=k;
+w.S+=CRUISE*dt;
+w.lead=w.S+gap(w);
 road(dt);
 w.hoot=Math.max(0,w.hoot-dt);
 },

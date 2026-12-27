@@ -3,7 +3,7 @@
 import{calm,pin}from'./page.js';
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
 
-const HOLD=[0.42,0.98];
+const HOLD=[0.5,0.93];
 
 export class Stops{
 constructor(){

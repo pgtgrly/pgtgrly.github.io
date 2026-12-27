@@ -28,7 +28,6 @@ frames:{},
 eyes:'open',
 pose:'float',
 until:0,
-held:null,
 stone:{gem:0,col:[0.93,0.02,0.07],m:[1,0,0,0,1,0,0,0,1]},
 };
 Object.assign(thing,{grab:{x:0,y:0},home:null});
@@ -215,12 +214,12 @@ return nest(fetch);
 
 
 const swim=(c,to,dt,pull)=>{
-const top=(c.held?900:c===fetch?150:90)*w.U,
+const top=(c===fetch?150:90)*w.U,
 dx=to.x-c.x,
 dy=to.y-c.y,
 d=Math.hypot(dx,dy),
 v=Math.min(top,d*pull),
-e=1-Math.exp(-dt*(c.held?14:w.t<c.tossed?0.7:3.4));
+e=1-Math.exp(-dt*(w.t<c.tossed?0.7:3.4));
 c.vx+=((dx/(d||1))*v-c.vx)*e;
 c.vy+=((dy/(d||1))*v-c.vy)*e;
 c.x+=c.vx*dt;
@@ -256,8 +255,7 @@ c.a+=(lean-c.a)*Math.min(1,dt*3);
 };
 const limbs=(c,dt)=>{
 if(w.t>c.until)c.pose=c===fetch&&c.speed>26*w.U?'swim':'float';
-const{eyes,...to}=
-POSES[c.who][c.held?'wave':c.pose]?.(w.t,c)??POSES[c.who].swim(w.t*1.6,c);
+const{eyes,...to}=POSES[c.who][c.pose]?.(w.t,c)??POSES[c.who].swim(w.t*1.6,c);
 const blink=(w.t+(c===fetch?1.7:0))%4.3<0.13;
 c.eyes=eyes||(blink&&!w.stillLife?'shut':'open');
 for(const[name]of JOINTS[c.who]){
@@ -294,9 +292,9 @@ x:Math.sin(w.t*0.9+k)*5*w.U,
 y:Math.sin(w.t*1.3+k*2)*6*w.U,
 });
 for(const c of both){
-const to=c.held??(home?c:c===fetch?wanted():nest(botch)),
-float=c.held||(c===fetch&&job!=='rest')?{x:0,y:0}:bob(c,c===fetch?2:0);
-swim(c,{x:to.x+float.x,y:to.y+float.y},dt,c.held?9:2.2);
+const to=home?c:c===fetch?wanted():nest(botch),
+float=c===fetch&&job!=='rest'?{x:0,y:0}:bob(c,c===fetch?2:0);
+swim(c,{x:to.x+float.x,y:to.y+float.y},dt,2.2);
 turnAbout(c,dt);
 limbs(c,dt);
 }
@@ -313,11 +311,17 @@ Object.assign(c.thing,{x:c.x,y:c.y,grab:{x:c.x,y:c.y}});
 }
 if(prize?.grab)Object.assign(prize,prize.grab);
 },
-arrive(snap){
+arrive(){
 nests={};
 letGo();
 go('rest');
-if(snap&&w.M0)for(const c of both)Object.assign(c,nest(c));
+
+if(w.M0)
+for(const c of both){
+const{x,y}=nest(c);
+Object.assign(c,{x,y,vx:0,vy:0,speed:0,w:0,a:0});
+Object.assign(c.thing,{x,y,grab:{x,y}});
+}
 },
 touch(t){
 const c=both.find((k)=>k.thing===t);

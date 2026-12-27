@@ -26,7 +26,7 @@ display: block;
 z-index: 0;
 touch-action: pan-y;
 opacity: 0;
-transition: opacity 0.7s;
+transition: none;
 }
 .lit .drop {
 opacity: 1;
@@ -62,11 +62,11 @@ background: var(--ink);
 box-shadow: 0 0 0 0.16em var(--ink);
 }
 .act {
-height: 190svh;
+height: 145svh;
 pointer-events: none;
 }
 header.act {
-height: 170svh;
+height: 140svh;
 }
 footer.act {
 height: 100svh;
@@ -134,8 +134,10 @@ font-size: 1.1rem;
 font-size: 1.8rem;
 line-height: 1.25;
 }
-.big a {
-display: table;
+.copy .big {
+display: flex;
+flex-wrap: wrap;
+gap: 0.18rem 1.35rem;
 }
 .act h1,
 .act h2 {
@@ -165,21 +167,11 @@ display: none;
 transition: none;
 }
 }
-@media (hover: hover) {
-.finger {
-display: none;
-}
-}
-@media (hover: none) {
-.mouse {
-display: none;
-}
-}
 @media (max-width: 46rem) {
 .act {
 grid-template-columns: minmax(0, 1fr);
 height: auto;
-min-height: 190svh;
+min-height: 145svh;
 }
 footer.act {
 min-height: 100svh;
@@ -193,38 +185,6 @@ gap: 0.3rem 1rem;
 padding-top: 0.8rem;
 font-size: 0.95rem;
 white-space: nowrap;
-}
-.copy.right {
-width: 100%;
-margin-top: 1rem;
-top: auto;
-position: static;
-}
-.act .copy:first-of-type {
-position: relative;
-top: auto;
-margin-top: 68svh;
-}
-header.act .copy:first-of-type {
-margin-top: calc(100svh - 10.4rem);
-}
-.act[data-form='lens'] .copy:first-of-type {
-margin-top: calc(100svh - var(--h, 4rem) - 1.6rem);
-}
-.act[data-form='bomb'] .copy:first-of-type {
-margin-top: 61svh;
-}
-.act[data-form='pool'] .copy:first-of-type {
-margin-top: calc(100svh - 8.5rem);
-}
-.act .copy.right {
-margin-top: 1rem;
-}
-.act[data-form='pool'] .copy.right {
-margin-top: 0.5rem;
-}
-.list span {
-display: none;
 }
 .big {
 display: flex;
@@ -396,12 +356,106 @@ transition: none;
 --exits-top: 40px;
 --exits-side: 18px;
 --exits-ink: rgb(20, 10, 6);
---exits-halo: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 255 255 / 0.7);
 }
 }
 @media (min-width: 660px) and (max-width: 724px) {
 :root {
 --exits-top: 28px;
 --exits-side: 27px;
+}
+}
+
+.lit .front .act {
+display: block;
+}
+.lit .inscription {
+position: fixed;
+inset: auto auto 0 0;
+display: flex;
+gap: 1.8rem;
+align-items: end;
+padding: 1rem var(--gutter) max(1.1rem, env(safe-area-inset-bottom));
+background: linear-gradient(#ff5a1f00, #ff5a1f 1.12rem);
+max-height: 93svh;
+max-width: 100%;
+overflow: auto;
+opacity: 0;
+pointer-events: none;
+}
+.lit .act.current .inscription {
+opacity: 1;
+pointer-events: auto;
+}
+.lit .inscription .copy {
+position: static;
+margin: 0;
+width: min(25rem, 35vw);
+pointer-events: inherit;
+}
+.lit .inscription .copy:only-child {
+width: min(32rem, 80vw);
+}
+.lit .act:not(.current) .inscription * {
+pointer-events: none;
+}
+.front .top a,
+.copy :is(a, button) {
+display: inline-block;
+min-height: 44px;
+align-content: center;
+}
+.copy.list a {
+display: block;
+text-decoration: none;
+}
+.copy.list span {
+display: block;
+font-size: max(0.9rem, 0.87em);
+font-weight: 500;
+}
+.copy.list u {
+text-underline-offset: 0.17em;
+}
+@media (max-width: 46rem) {
+:root {
+--exits-top: 54px;
+--exits-side: 1.1rem;
+}
+.lit .front .top {
+padding: 0.35rem var(--gutter);
+}
+.lit .inscription {
+width: 100%;
+display: block;
+padding: 1.35rem 1.2rem 1rem;
+}
+.lit .inscription .copy,
+.lit .inscription .copy:only-child {
+width: 100%;
+max-width: none;
+font-size: 1rem;
+line-height: 1.31;
+}
+.lit .inscription .copy + .copy,
+.lit .copy p + p,
+.lit .list li + li {
+margin-top: 0.45rem;
+}
+.lit .inscription .name {
+font-size: 1.21rem;
+}
+.lit .inscription .big {
+display: flex;
+font-size: 1.25rem;
+flex-wrap: wrap;
+gap: 0 1em;
+}
+.lit .copy.right .apps {
+margin: 0;
+}
+}
+@media (min-width: 46.01rem) {
+.lit .inscription {
+mask-image: linear-gradient(to left, transparent, #000 var(--gutter));
 }
 }

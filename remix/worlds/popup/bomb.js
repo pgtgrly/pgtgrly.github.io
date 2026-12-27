@@ -121,7 +121,7 @@ p.handle(end,{
 kind:'pull',
 axis:()=>v.s.xr.clone().multiplyScalar(0.84).addScaledVector(v.s.c,0.54),
 length:1.6*K,
-label:'Pull the fuse',
+label:'Tap the fuse',
 size:1.5,
 });
 return{pieces:[top,line,end],end};

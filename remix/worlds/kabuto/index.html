@@ -23,14 +23,14 @@ look: {"name": "kabuto", "first_ink": "#fff", "title": "Suit of armour", "says":
 <header class="stop first">
   <div class="copy">
     <h1>{{ t.name }}</h1>
-    <div class="tag lit-only"><p class="aside">The light goes where you go. <button type="button" data-do="pull">Pull a cord</button> and it is drawn tight again.</p></div>
+    <div class="tag lit-only"><p class="aside"><button type="button" data-do="pull">Loosen a cord</button> and watch it draw tight again.</p></div>
   </div>
 </header>
 <main id="words" tabindex="-1">
   <section class="stop about" aria-labelledby="h-about">
-    <div class="copy"><div class="words"><h2 id="h-about">Hello, I’m Pranav</h2>
+    <div class="copy"><div class="words"><h2 id="h-about">Hello, I’m {{ t.name | split: ' ' | first }}</h2>
       <p class="big">{{ t.bio }}</p></div>
-      <div class="tag lit-only"><p class="aside look">This face never moves. Bring the light up from below and it means something else.</p></div></div>
+      <div class="tag lit-only"><p class="aside look">This face never moves. When the flame dips below its chin, the expression changes.</p></div></div>
   </section>
   <section class="stop work" aria-labelledby="h-work">
     <div class="copy"><div class="words"><h2 id="h-work">By day</h2>
@@ -50,13 +50,13 @@ look: {"name": "kabuto", "first_ink": "#fff", "title": "Suit of armour", "says":
       <h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " " }}</p>
       <p>{{ t.studio.about }} <span class="cast">{{ cast_line }}</span></p>
-      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %}<button type="button" class="js-only" data-featured data-do="light">Light the fuse</button>{% endif %}</p>
 {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="line">{{ game_line }}</p>
       {% if game.text %}<p class="more">{{ game.text }}</p>
 {% endif %}
       <p class="when"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p class="go js-only" data-featured><button type="button" data-do="light">Light the fuse</button></p>{% endif %}</div></div>
+{% endif %}</div></div>
   </section>
   <section class="stop last" aria-labelledby="h-links">
     <div class="copy"><div class="words"><h2 id="h-links">Find me</h2>

@@ -8,8 +8,8 @@ const FLOOR=-7;
 const COMES=1.3;
 const AFTER=0.11;
 
-const GLOWS=3;
-const EDGE=1;
+const GLOWS=1.55;
+const EDGE=2;
 
 
 const WIDE=[
@@ -77,7 +77,7 @@ show(tube,body,frame,{
 rim:EDGE+(4.4-EDGE)*on,
 wall:(lit)=>(0.55+lit*1.7)*on,
 lining:(lit)=>(x,y,z)=>(3.7+lit*0.5-Math.max(0,lamp-z)*1.75)*on,
-back:3.1*on,
+back:3.65*on,
 });
 }
 }

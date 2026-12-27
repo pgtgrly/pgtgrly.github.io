@@ -11,8 +11,8 @@ import{hooks}from'./photograph.js';
 import{Ride}from'./ride.js';
 import{SHORT,Signs}from'./signs.js';
 import{Sound}from'/remix/parts/sound/sound.js';
-import{PLAY,TALL,WIDE}from'./stops.js';
-import{clamp,mix,near}from'./sums.js';
+import{TALL,WIDE}from'./stops.js';
+import{clamp,mix}from'./sums.js';
 import{ramps}from'./table.js';
 import{tapes}from'./tapes.js';
 import{plan as tune}from'./tune.js';
@@ -48,12 +48,9 @@ return{talks,names:ramps.map((_,i)=>names[i]??names[i%(names.length||1)]??'')};
 
 function read(){
 const wide=innerWidth>innerHeight*0.9;
-root.classList.add('lit');
-root.classList.toggle('lying',wide);
 
 const first=document.querySelector('[data-first]');
 const printed=wide&&innerHeight>=SHORT;
-if(!printed)first.className='card';
 const stops=[...document.querySelectorAll('.stop')];
 return{
 wide,
@@ -64,7 +61,6 @@ cards:stops.map((s)=>s.querySelector('.card')),
 posts:[...document.querySelectorAll('[data-post]')],
 ...cities(),
 plan:wide?WIDE:TALL,
-player:wide?PLAY.wide:PLAY.tall,
 shape:wide?1.6:0.462,
 sides:Math.max(3,list.length),
 };
@@ -72,10 +68,16 @@ sides:Math.max(3,list.length),
 
 
 class Night{
-constructor(g,page){
+constructor(g,page,scene){
 this.page=page;
-const{wide,printed,names,sides,stops,cards,plan,talks,posts,first}=page;
-this.scene=look(g,{fine:wide,words:wide,cities:names,apps:list,sides});
+const{wide,printed,stops,cards,plan,talks,posts,first}=page;
+this.scene=scene;
+root.classList.add('lit');
+root.classList.toggle('lying',wide);
+if(!printed){
+first.className='card';
+cards[0]=first;
+}
 this.ride=new Ride(stops);
 this.signs=new Signs(g.gl,cards,!wide);
 this.tapes=tapes(printed&&first,wide);
@@ -91,7 +93,6 @@ return[before,after];
 },
 });
 this.view=null;
-this.playing=0;
 this.mood=-1;
 }
 measure(){
@@ -108,27 +109,23 @@ this.ride.measure();
 
 move(dt,held=false){
 const{machine,ride,signs,page}=this;
-const{game}=machine;
 if(!held)ride.tick(dt);
-const goal=game.playing?1:0;
-this.playing=near(this.playing,goal,3.4,dt);
-if(Math.abs(this.playing-goal)<0.002)this.playing=goal;
-signs.tick(held?0:dt,ride,game.playing);
+signs.tick(held?0:dt,ride);
 machine.tick(dt,ride);
-const mood=game.playing?6:Math.min(5,Math.round(ride.way/2-0.25));
+const mood=Math.min(5,Math.round(ride.way/2-0.25));
 if(mood!==this.mood)sound.mood((this.mood=mood));
 page.talks.forEach((t,i)=>t.el.classList.toggle('now',machine.stop===2&&i===machine.reading));
 page.posts.forEach((el,i)=>el.classList.toggle('now',machine.stop===3&&i===machine.reading));
 }
 draw(whole=false){
-const{scene,ride,signs,machine,page,playing}=this;
+const{scene,ride,signs,machine,page}=this;
 const{ball}=scene.state;
-const p=pose(page.plan,ride.stop,ride.road,ball,page.player,playing);
-const{view}=stand(p,page.shape,machine.game.push+machine.pair.shaken.at*0.6);
+const p=pose(page.plan,ride.stop,ride.road,ball);
+const{view}=stand(p,page.shape,machine.pair.shaken.at*0.6);
 const focus=mix(away(view,p.at),away(view,ball.slice(0,3)),p.close);
 this.view=view;
 signs.lay(view);
-this.tapes.lay(view,ride.way,playing);
+this.tapes.lay(view,ride.way);
 this.controls.look(view);
 scene.draw(
 view,
@@ -144,7 +141,7 @@ for(let t=0;t<secs;t+=1/30)this.move(1/30,true);
 
 
 function join(night,redraw){
-const{machine,ride,controls,page}=night;
+const{machine,ride,page}=night;
 const turn=()=>{
 machine.turn(apps.app,apps.at,page.sides);
 root.classList.toggle('spells',spelling(apps.app).after!=='');
@@ -156,14 +153,13 @@ play('click');
 redraw();
 });
 page.talks.forEach((t,i)=>{
-for(const name of['pointerenter','focusin'])t.el.addEventListener(name,()=>(machine.chosen=i));
-for(const name of['pointerleave','focusout'])t.el.addEventListener(name,()=>(machine.chosen=-1));
+t.el.addEventListener('focusin',()=>(machine.chosen=i));
+t.el.addEventListener('focusout',()=>(machine.chosen=-1));
 });
 
 addEventListener('focusin',(e)=>{
 const i=page.stops.indexOf(e.target.closest('.stop'));
 if(i<0||Math.abs(ride.wanted()-2*i-0.5)<0.55)return;
-if(machine.game.playing)controls.leave();
 scrollTo(0,ride.tops[i]+Math.min(ride.spare[i]*0.2,80));
 });
 }
@@ -174,7 +170,9 @@ if(!g)return plain();
 const page=read();
 await document.fonts.load('40px Chango');
 await new Promise((done)=>setTimeout(done));
-const night=new Night(g,page);
+const{wide,names,sides}=page;
+const table=await look(g,{fine:wide,words:wide,cities:names,apps:list,sides});
+const night=new Night(g,page,table);
 const{scene,machine,ride}=night;
 
 
@@ -198,15 +196,16 @@ picture:(dt)=>{
 night.move(dt,quiet());
 night.draw();
 },
-rests:()=>quiet()&&!machine.game.playing,
+rests:()=>quiet(),
 rest:()=>still(true),
 });
 const quiet=()=>calm.matches||loop.tired;
-const redraw=()=>!pinned&&quiet()&&!machine.game.playing&&still(true);
-night.controls=new Controls({machine,ride,play,root,redraw,wake:()=>!pinned&&loop.wake()});
+const redraw=()=>!pinned&&quiet()&&still(true);
+night.controls=new Controls({machine,ride,play,redraw});
 join(night,redraw);
 loop.fit();
 night.measure();
+ride.way=ride.wanted();
 addEventListener('resize',()=>{
 if(!innerWidth||!innerHeight)return;
 loop.fit();
@@ -217,7 +216,6 @@ else redraw();
 
 hooks(g,night);
 if(pinned){
-if(asked.has('play'))night.controls.enter();
 window.photograph(Number(asked.get('u')??0));
 document.title+=' ready';
 return;
@@ -226,7 +224,7 @@ let waiting=0;
 const scrolled=()=>{
 if(!quiet())return;
 clearTimeout(waiting);
-waiting=setTimeout(()=>machine.game.playing||still(),80);
+waiting=setTimeout(()=>still(),80);
 };
 addEventListener('scroll',scrolled,{passive:true});
 calm.addEventListener('change',loop.wake);

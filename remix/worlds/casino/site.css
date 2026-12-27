@@ -36,7 +36,7 @@ touch-action: pan-y;
 user-select: none;
 -webkit-tap-highlight-color: #0000;
 opacity: 0;
-transition: opacity 0.9s;
+transition: none;
 }
 .lit .world {
 opacity: 1;
@@ -50,11 +50,11 @@ display: none;
 .stop {
 position: relative;
 z-index: 1;
-min-height: 240vh;
+min-height: 152svh;
 pointer-events: none;
 }
 .hero {
-min-height: 220vh;
+min-height: 140svh;
 }
 .lit .hero h1 {
 position: absolute;
@@ -222,7 +222,9 @@ text-decoration-thickness: 0.05em;
 .print.card a:hover {
 color: #2b2320;
 }
-.print.card > span {
+.print.card a span {
+display: block;
+font-weight: 400;
 font-size: 0.97em;
 margin-top: 0.35em;
 }
@@ -236,15 +238,6 @@ display: block;
 margin: 0;
 padding: 0.32em 0 0.4em;
 color: #ffe9b8;
-}
-.print input[type='range'] {
-width: 9.5em;
-height: 1.4em;
-margin: 0 0 0 0.4em;
-accent-color: #d9a24b;
-vertical-align: middle;
-touch-action: none;
-cursor: grab;
 }
 
 .world {
@@ -380,12 +373,6 @@ background: var(--chips) 0 0 / 0.27em auto;
 background-clip: text;
 -webkit-text-fill-color: transparent;
 filter: drop-shadow(0.012em 0.02em 0 #7b5f38) drop-shadow(0.06em 0.05em 0.02em #03100a);
-}
-html.js:not(.lit) .hero h1 {
-visibility: hidden;
-}
-html.slow:not(.lit) .hero h1 {
-visibility: visible;
 }
 html:not(.lit) .hero .print {
 font-size: 1.15rem;
@@ -627,5 +614,69 @@ transition: none;
 :root {
 --exits-top: 34px;
 --exits-side: 44px;
+}
+}
+
+.front .top a,
+.front .tools button:not([hidden]) {
+display: inline-block;
+align-content: center;
+min-height: 44px;
+}
+.print.card a {
+text-decoration: none;
+}
+.print.card a b {
+text-decoration: underline;
+text-underline-offset: 0.18em;
+}
+.lit [data-print='writing'] a,
+.lit [data-print='end'] :is(a, button) {
+min-height: 65px;
+display: inline-block;
+align-content: center;
+}
+.lit [data-print='end'] .outs {
+line-height: 1.62;
+}
+.lit .end {
+min-height: 131svh;
+}
+@media (max-width: 40rem) {
+:root {
+--exits-top: 53px;
+--exits-side: 16px;
+--exits-chip: #081e15e6;
+--exits-pad: 0.5em;
+}
+.front .top {
+padding-top: 2px;
+gap: 1.5rem;
+}
+}
+@media (max-aspect-ratio: 9/10) {
+.lit [data-print='studio'] {
+line-height: 1.16;
+}
+.lit [data-print='studio'] :is(p, .apps, h3) {
+margin-block: 0.14em 0;
+}
+.lit [data-print='studio'] .big {
+font-size: 1.12em;
+}
+.lit [data-print='studio'] p :is(a, button) {
+display: inline-block;
+align-content: center;
+min-height: 52px;
+}
+.lit [data-print='studio'] .apps {
+--app-size: 52px;
+}
+.lit [data-print='studio'] .apps-nav {
+gap: 5px;
+margin: 0;
+}
+.lit [data-print='studio'] .apps-nav button {
+min-width: var(--app-size);
 }
 }

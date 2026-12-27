@@ -1,10 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{linked}from'/remix/parts/linking.js';
 import{LINES}from'./tube.js';
 
 const FADE=0.09;
-export const RED=[255,31,20];
-export const LIGHT=[0,0.17,0.38,0.66,1];
+export const RED=[255,55,39];
+export const LIGHT=[0,0.24,0.48,0.76,1];
 
 const VERTEX=`#version 300 es
 void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(p, 0., 1.); }`;
@@ -59,13 +60,14 @@ const compile=(type,text)=>{
 const s=gl.createShader(type);
 gl.shaderSource(s,text);
 gl.compileShader(s);
-if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));
 return s;
 };
 const p=gl.createProgram();
 gl.attachShader(p,compile(gl.VERTEX_SHADER,VERTEX));
 gl.attachShader(p,compile(gl.FRAGMENT_SHADER,FRAGMENT));
 gl.linkProgram(p);
+linked(gl,p,()=>{
+if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
 gl.useProgram(p);
 gl.bindVertexArray(gl.createVertexArray());
 gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
@@ -78,6 +80,7 @@ for(const[k,v]of[
 ])
 gl.texParameteri(gl.TEXTURE_2D,k,v);
 this.at=(name)=>gl.getUniformLocation(p,name);
+});
 }
 
 

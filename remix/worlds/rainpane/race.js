@@ -17,8 +17,7 @@ this.runners=[];
 this.won=null;
 this.posts=$$('#writing .list li').filter((li)=>li.querySelector('span'));
 this.posts.forEach((li,i)=>{
-for(const kind of['pointerenter','focusin'])
-li.addEventListener(kind,()=>this.cheer(this.runners[i]));
+for(const kind of['click','focusin'])li.addEventListener(kind,()=>this.cheer(this.runners[i]));
 });
 }
 open(glass){

@@ -800,12 +800,12 @@ return false;
 
 
 export function chain(lines,wide,high,{colour,w=0.62,rise=()=>0}){
-const t=write(lines,{height:1,gap:0.3,lead:1.42}),
+const t=write(lines,{height:1,gap:0.3,lead:1.83}),
 rows=[];
 if(lines.length>1){
 const mid=(s)=>s.reduce((a,p)=>a+p[1],0)/s.length,
 top=Math.max(...t.strokes.flat().map((p)=>p[1]));
-for(const s of t.strokes)(rows[Math.floor((top-mid(s))/1.42)]||=[]).push(s);
+for(const s of t.strokes)(rows[Math.floor((top-mid(s))/1.83)]||=[]).push(s);
 for(const r of rows)
 if(r){
 const x0=Math.min(...r.flat().map((p)=>p[0]))+t.box.w/2;

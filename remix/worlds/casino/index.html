@@ -20,12 +20,12 @@ look: {"name": "casino", "first_ink": "#fff", "title": "Casino", "says": "One lo
 <a class="skip" href="#studio">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
 <div class="tools moves"><button type="button" data-over aria-pressed="false">From above</button><button type="button" data-sound aria-pressed="false" hidden>Sound</button></div>
 <div class="eye" aria-hidden="true"></div>
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>
-  <div class="print" data-print="bio"><p class="big">{{ t.bio }}</p><p class="moves hint aside">Push the chips about. Scroll for the next deal.</p></div>
+  <div class="print" data-print="bio"><p class="big">{{ t.bio }}</p><p class="moves hint aside">Tap a chip to send it flying. Scroll for the next deal.</p></div>
 </header>
 <main>
   <section class="stop" data-stop="studio" id="studio" aria-labelledby="h-studio"><div class="print" data-print="studio"><h2 id="h-studio">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-fuse>Light the fuse</button></p>{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
@@ -33,7 +33,7 @@ look: {"name": "casino", "first_ink": "#fff", "title": "Casino", "says": "One lo
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
       <p class="moves" data-featured><button type="button" data-take>Take {{ game_now }}</button> <button type="button" data-wait>Wait</button></p>{% endif %}</div></section>
   <section class="stop" data-stop="work" aria-labelledby="h-work"><div class="print" data-print="job"><h2 id="h-work">The day job</h2><p>{{ t.job }} {{ t.talking }}</p></div><ul class="talks">{% for k in talks %}<li class="print" data-print="talk{{ forloop.index0 }}"><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></section>
-  <section class="stop" data-stop="writing" aria-labelledby="h-writing"><div class="print" data-print="writing"><h2 id="h-writing">Writing</h2><p><a href="/remix/blog/">{{ t.say.posts }}</a></p><p class="moves"><label>Shuffle <input type="range" min="0" max="1000" value="0" data-shuffle></label></p></div><ul class="hand">{% for q in remix_posts limit: 5 %}<li class="print card" data-post><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul></section>
+  <section class="stop" data-stop="writing" aria-labelledby="h-writing"><div class="print" data-print="writing"><h2 id="h-writing">Writing</h2><p><a href="/remix/blog/">{{ t.say.posts }}</a></p></div><ul class="hand">{% for q in remix_posts limit: 5 %}<li class="print card" data-post><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul></section>
 </main>
 <footer class="stop end" data-stop="end"><div class="print" data-print="end"><h2>Elsewhere</h2><p><button type="button" class="moves" data-throw>Throw the dice</button> <a href="#top">Deal again</a></p><p class="outs">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div><ul class="ways">{% for l in t.links %}<li class="print plaque" data-way><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="print plaque" data-way><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li class="print plaque" data-way><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul></footer>
 <p class="vh" role="status" data-say></p>

@@ -20,11 +20,11 @@ look: {"name": "ferro", "first_ink": "#000", "title": "Magnetic liquid", "says":
 <a class="skip" href="#more">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="drop" data-drop="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
-<header class="act" data-form="ball" data-wall="PRANAV|GARG">
-  <h1>Pranav Garg</h1>
+<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<header class="act" data-form="ball" data-wall="{{ t.name | upcase | replace: ' ', '|' }}">
+  <h1>{{ t.name }}</h1>
   <div class="copy"><p>{{ t.bio }}</p></div>
-  <div class="copy right"><p class="moves aside"><span class="mouse">Your pointer is a magnet. Hold it down to pull the letters up, or type a word.</span><span class="finger">Hold a finger on the letters to pull them up.</span></p><p class="live"><button type="button" data-do="magnet" data-off="Switch the magnet off" data-on="Switch the magnet on">Switch the magnet off</button></p></div>
+  <div class="copy right"><p class="moves aside">Tap to pull the letters up. Scroll to pour the next word.</p><p class="live"><button type="button" data-do="magnet" data-off="Switch the magnet off" data-on="Switch the magnet on">Switch the magnet off</button></p></div>
 </header>
 <main id="more">
   <section class="act" data-form="bomb" data-wall="{{ site.data.site.studio.line[0] | remove: '.' | upcase | replace: ' ', '|' }}" aria-labelledby="h-s">
@@ -42,12 +42,12 @@ look: {"name": "ferro", "first_ink": "#000", "title": "Magnetic liquid", "says":
   <section class="act" data-form="wave" data-wall="TALKS" aria-labelledby="h-t">
     <h2 id="h-t" class="vh">Talks</h2>
     <div class="copy"><p>{{ t.talking }}</p></div>
-    <ul class="copy right list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+    <ul class="copy right list">{% for k in talks %}<li><a href="{{ k.link }}"><u>{{ k.short }}</u><span>{{ k.event }}</span></a></li>{% endfor %}</ul>
   </section>
   <section class="act" data-form="nib" data-wall="WRITING" aria-labelledby="h-b">
     <h2 id="h-b" class="vh">Writing</h2>
-    <ul class="copy list">{% for q in remix_posts limit: 3 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
-    <ul class="copy right list">{% for q in remix_posts offset: 3 limit: 2 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></li></ul>
+    <ul class="copy list">{% for q in remix_posts limit: 3 %}<li><a href="{{ q.url }}"><u>{{ q.title }}</u><span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul>
+    <ul class="copy right list">{% for q in remix_posts offset: 3 limit: 2 %}<li><a href="{{ q.url }}"><u>{{ q.title }}</u><span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}<li><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></li></ul>
   </section>
 </main>
 <footer class="act" data-form="pool" data-wall="SAY|HELLO">

@@ -22,6 +22,7 @@ import{name}from'./kabuto/name.js';
 import{candle,wall}from'./kabuto/room.js';
 import{FLOOR}from'./kabuto/workshop.js';
 import{studio}from'./kabuto/studio.js';
+import{dwell}from'/remix/parts/dwell.js';
 import{frame,Stops,Walk}from'./kabuto/walk.js';
 import{at,box,join}from'/remix/parts/kit/geo.js';
 
@@ -38,7 +39,7 @@ const STEP_BACK=5560,
 LAST_POST=10690;
 const DEEP=-420;
 const NEAR=2300;
-const ARRIVE=6.2;
+const ARRIVE=2.2;
 const small=()=>innerWidth<innerHeight*0.9;
 const many={
 talks:$$('.talks li').length,
@@ -161,7 +162,11 @@ return s;
 ()=>last(flame,X[5],{play}),
 ];
 const making=[];
-const make=(i)=>(making[i]??=Promise.resolve(MAKE[i]()).then((s)=>put(i,s)));
+const make=(i)=>
+(making[i]??=Promise.resolve(MAKE[i]()).then(async(s)=>{
+put(i,s);
+if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
+}));
 
 
 const raw=(from,to,fov,focus,blur)=>{
@@ -341,8 +346,7 @@ const FLAMES=[
 {u:5,at:[X[5]-430,480,720],aim:[X[5],60,0],power:46,reach:[420,300]},
 ];
 const eye=V(),
-target=V(),
-push={x:0,y:0,on:0,toX:0,toY:0,last:-9};
+target=V();
 let W=0,
 H=0,
 t=3,
@@ -369,20 +373,15 @@ k=smooth(0,1,clamp((u-a.u)/(b.u-a.u))),
 n=Math.round(u);
 target.set(...a.at).lerp(V(...b.at),k);
 flame.aim.set(...a.aim).lerp(V(...b.aim),k);
-const reach=[mix(a.reach[0],b.reach[0],k),mix(a.reach[1],b.reach[1],k)],
-ease=1-Math.exp(-dt*7);
+const reach=[mix(a.reach[0],b.reach[0],k),mix(a.reach[1],b.reach[1],k)];
 
-const busy=t-push.last<6?1:0;
-push.on+=(busy-push.on)*(1-Math.exp(-dt*2));
-push.x+=(push.toX-push.x)*ease;
-push.y+=(push.toY-push.y)*ease;
 const idle=
 n===1
 ?[Math.sin(t*0.33)*0.8,Math.cos(t*0.47+0.4)*1.05]
 :[Math.sin(t*0.31)*0.34,Math.sin(t*0.43)*0.22];
-target.x+=mix(still?0:idle[0],push.x,push.on)*reach[0];
-target.y+=mix(still?(n===1?0.7:0):idle[1],push.y,push.on)*reach[1];
-if(n===1)target.z-=120*Math.abs(mix(still?0.7:idle[1],push.y,push.on));
+target.x+=(still?0:idle[0])*reach[0];
+target.y+=(still?(n===1?0.7:0):idle[1])*reach[1];
+if(n===1)target.z-=120*Math.abs(still?0.7:idle[1]);
 
 const seen=
 eager>=0&&
@@ -391,7 +390,7 @@ if(seen)
 target.lerp(V(seen.x+(n===2?-70:-160),seen.y+(n===2?60:300),n===2?250:470),0.85);
 const lead=Math.abs(u-4)<0.5?stops[4]?.lead:null;
 if(lead?.at)target.copy(lead.at).add(V(26,16,74));
-const fast=still&&!busy?1:1-Math.exp(-dt*(lead?6:5));
+const fast=still?1:1-Math.exp(-dt*(lead?6:5));
 flame.at.lerp(target,flame.at.distanceTo(target)>1500?1:fast);
 
 const flutter=still?1:1+0.035*Math.sin(t*11.3)*Math.sin(t*4.1)+0.025*Math.sin(t*23.7);
@@ -455,18 +454,49 @@ s.pull(c.x,c.y,Math.max(-1.5,c.by),c.wide);
 }
 
 
+
+let lastY=scrollY,
+movedAt=0;
+function follow(dt){
+const y=scrollY,
+at=page.at(y);
+if(lastY!==y){
+movedAt=performance.now();
+lastY=y;
+}
+const rest=performance.now()-movedAt>195;
+const to=rest?Math.round(at.u):dwell(at.u,0.22);
+const jump=Math.abs(u-to)>1.15;
+u=jump?to:mix(u,to,1-Math.exp(-dt*21));
+if(Math.abs(to-u)<0.003)u=to;
+along=at.along;
+}
+function steady(p,i){
+const[start,end]=page.marks[i];
+
+
+const by=scrollY-clamp(scrollY,start,end);
+const copy=p.querySelector('.copy');
+if(copy)copy.style.translate=by&&Math.abs(u-i)<0.4?'0 '+by+'px':'';
+}
+
+
 function tick(dt){
 t+=dt;
 look.time=t;
 flame.uniforms.uTime.value=t;
-if(!still&&!pinned)({u,along}=page.at(scrollY));
+if(!still&&!pinned)follow(dt);
 let shot=walk.shot(u,along);
 if(arrive<ARRIVE){
 
 arrive+=dt*(u>0.02?5:1);
-const k=smooth(0.22,1,arrive/ARRIVE);
+const k=mix(0.94,1,smooth(0,1,arrive/ARRIVE));
 shot=arrive>=ARRIVE?shot:{...mixShot(CLOSE,shot,k)};
-stops[0]?.laced(arrive>=ARRIVE?1e3:mix(0.9,stops[0].last+0.8,smooth(0,0.92,arrive/ARRIVE)));
+stops[0]?.laced(
+arrive>=ARRIVE
+?1e3
+:mix(stops[0].last*0.96,stops[0].last+0.8,smooth(0,0.92,arrive/ARRIVE)),
+);
 }
 walk.put(shot,look.lens);
 if(!still){
@@ -476,11 +506,7 @@ cam.updateMatrixWorld();
 }
 shine(dt);
 silk(dt);
-eye.set(
-cam.position.x+push.x*push.on*look.lens.focus*0.5,
-cam.position.y+push.y*push.on*look.lens.focus*0.3,
-cam.position.z,
-);
+eye.copy(cam.position);
 stops.forEach((s,i)=>{
 const near=Math.abs(cam.position.x-X[i])<NEAR&&Math.abs(u-i)<1;
 s.on=near;
@@ -500,7 +526,10 @@ sound.mood(now);
 attend(-1);
 page.parts.forEach((p,i)=>p.classList.toggle('here',i===now));
 }
-page.parts.forEach((p,i)=>p.style.setProperty('--see',smooth(0.34,0.12,Math.abs(u-i)).toFixed(3)));
+page.parts.forEach((p,i)=>{
+steady(p,i);
+p.style.setProperty('--see',smooth(0.32,0.14,Math.abs(u-i)).toFixed(3));
+});
 }
 const mixShot=(a,b,k)=>({
 p:V().lerpVectors(a.p,b.p,k),
@@ -642,20 +671,15 @@ requestAnimationFrame(loop);
 }
 const done=()=>{
 ready=true;
-root.classList.add('ready');
+root.classList.remove('developing');
+root.classList.add('ready','drawn');
 if(pinned)document.title+=' ready';
 };
 
-const point=(e)=>{
-push.toX=clamp((e.clientX/W)*2-1,-1,1);
-push.toY=clamp(1-(e.clientY/H)*2,-1,1);
-push.last=t;
-};
 controls({
 $$,
 canvas,
 cam,
-point,
 attend,
 tug,
 play,
@@ -723,7 +747,7 @@ return`${look.tris} tris`;
 };
 
 const restoreReading=bookmark();
-root.classList.add('lit');
+root.classList.add('lit','developing');
 root.classList.toggle('posed',still||pinned);
 build();
 size();

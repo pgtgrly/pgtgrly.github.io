@@ -28,7 +28,11 @@ return{
 map,
 paint(time){
 x.clearRect(0,0,SHADE,SHADE);
-x.filter='blur(1.6px)';
+if('filter'in x)x.filter='blur(1.6px)';
+else{
+x.shadowColor='#000';
+x.shadowBlur=3.2;
+}
 draw(x,'robot',{x:74,y:236,height:128,pose:'walk',time,skin:black(ROBOT)});
 draw(x,'fetch',{x:186,y:236,height:82,pose:'trot',time,skin:black(FETCH)});
 map.needsUpdate=true;

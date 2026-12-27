@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{linked}from'/remix/parts/linking.js';
 
 const HEAD=`#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp samplerCube;
@@ -29,10 +30,10 @@ for(const[type,source]of[
 const s=gl.createShader(type);
 gl.shaderSource(s,source.startsWith('#version')?source:HEAD+source);
 gl.compileShader(s);
-if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(name+': '+gl.getShaderInfoLog(s));
 gl.attachShader(p,s);
 }
 gl.linkProgram(p);
+linked(gl,p,()=>{
 if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(name+': '+gl.getProgramInfoLog(p));
 p.at={};
 p.unit={};
@@ -46,6 +47,7 @@ if(u.type===gl.SAMPLER_2D||u.type===gl.SAMPLER_CUBE)p.unit[key]=units++;
 if(u.type===gl.SAMPLER_CUBE)p.cube=key;
 p.set[key]=setters[u.type];
 }
+});
 return p;
 }
 

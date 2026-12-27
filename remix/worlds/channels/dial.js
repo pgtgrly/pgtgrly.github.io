@@ -33,15 +33,13 @@ behavior:softly&&!this.w.reduced?'smooth':'instant',
 read(){
 const{w}=this;
 if(w.band)return;
-const last=this.starts.at(-1),
-y=scrollY/this.step,
-end=(document.documentElement.scrollHeight-w.H)/this.step,
+const y=scrollY/this.step,
 n=Math.max(
 0,
 this.starts.findLastIndex((s)=>y+0.5>=s),
 );
 if(n!==this.at)this.tune(n);
-w.on=y<=last+(end-last)*0.62;
+w.on=true;
 }
 tune(n){
 const{w}=this,
@@ -72,6 +70,7 @@ screen(place).forEach((v,i)=>style.setProperty(`--s${'xywh'[i]}`,`${v.toFixed(1)
 dataset.on=w.now?.kind??'';
 this.keys.forEach((key,i)=>{
 const[x,y,wide,high]=place.at[i]??[];
+if(!wide)key.removeAttribute('style');
 if(wide)
 Object.assign(key.style,{left:`${x}px`,top:`${y}px`,width:`${wide}px`,height:`${high}px`});
 });
@@ -82,7 +81,7 @@ const{w}=this,
 page=this.pages[this.at];
 if(!page)return;
 document.documentElement.classList.toggle('walking',!w.calm&&w.evening.moving);
-if(w.phone&&w.now.kind==='puppets'){
+if(w.phone&&page.matches('.toon, .text, .card')){
 page.classList.remove('dim');
 page.style.transform='';
 return;
