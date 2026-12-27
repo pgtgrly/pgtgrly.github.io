@@ -1,88 +1,101 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The fall itself: scrolling, holding still, the spin, and one step of time.
+// The fall itself: scrolling, the return to the first page, and one step of time.
 import { state } from './state.js';
-import { clamp, mix, smooth } from './kit/shape.js';
-import { band, pinned0, still, calm, N, $ } from './zoom.js';
-import { bomb, live } from './board.js';
+import { clamp, smooth } from './kit/shape.js';
+import { band, pinned0, calm, N, $, stops } from './zoom.js';
+import { live } from './board.js';
 import { tone } from './noises.js';
 import { wake } from './scene.js';
 
 /* scrolling is falling. There is a long page under the picture, and its end is its beginning */
-export let step = 1,
-  goal = 0,
-  hold = 0;
+let step = 1;
 state.pin = pinned0;
 const ease = (q) => {
   const g = Math.floor(q),
     f = q - g;
-  return g + mix(f, smooth(0.06, 0.94, f), 0.82);
+  return g + smooth(0.3, 0.7, f);
 };
-export const place = () => {
-    if (band) return;
-    step = innerHeight * 1.5;
-    $('.tail').style.height = step * N + innerHeight + 'px';
-  },
-  q = () => (state.pin != null ? state.pin : scrollY / step + state.off);
-export const travel = (i) => {
-    const now = q();
-    let d = i - (((now % N) + N) % N);
-    if (d > N / 2) d -= N;
-    if (d < -N / 2) d += N;
-    return now + d;
-  },
-  visit = (i) => {
-    state.off += travel(i) - q();
-    goal = q();
-    if (calm || Math.abs(ease(goal) - state.z) > 1.4) state.z = ease(goal);
-    state.idle = 0;
-    wake();
-  };
+// Let a long caption run through the frame in the ordinary page scroll.
+// Its picture moves by the very same amount so the ink stays on the rungs.
+export function place() {
+  if (band) return;
+  step = innerHeight * 1.22;
+  let y = 0;
+  const foot = innerHeight - $('.return').getBoundingClientRect().top + 14;
+  state.rows = Array.from({ length: N + 1 }, (_, i) => {
+    const s = stops.find((s) => +s.dataset.stop === i),
+      text = s?.querySelector('.copy');
+    const b = text?.getBoundingClientRect();
+    const head = i === 0 ? 58 : 12,
+      reserve = i === 6 ? foot : 61;
+    let start = 0,
+      more = 0;
+    if (b && i !== 4) {
+      start = Math.max(0, head - b.top);
+      const bottom = Math.max(0, b.bottom + reserve + start - innerHeight);
+      const shift = i === 0 ? 0 : Math.min(bottom, Math.max(0, b.top - head));
+      start -= shift;
+      more = Math.max(0, Math.ceil(bottom - shift));
+      for (const a of s.querySelectorAll('a,button')) {
+        const r = a.getBoundingClientRect();
+        a._seat = clamp((r.top + r.bottom) / 2 + start - (head + innerHeight - reserve) / 2, 0, more);
+      }
+    }
+    const row = { y, start, more };
+    y += step + more;
+    return row;
+  });
+  $('.tail').style.height = state.rows[N].y + innerHeight + 'px';
+}
+export const yFor = (f) => {
+  const i = clamp(Math.floor(f), 0, N),
+    row = state.rows[i];
+  return row.y + (f === i ? 0 : row.more + (f - i) * step);
+};
+export const q = () => {
+  if (state.pin != null) return state.pin;
+  const y = Math.max(0, scrollY);
+  for (let i = 0; i < N; i++) {
+    const row = state.rows[i];
+    if (y < state.rows[i + 1].y) return state.off + i + clamp((y - row.y - row.more) / step);
+  }
+  return state.off + N;
+};
+export function visit(i, target) {
+  if (state.pin != null) return;
+  scrollTo({ top: yFor(i) + (target?._seat || 0), behavior: 'instant' });
+  state.z = ease(q());
+  state.lastY = scrollY;
+  wake();
+}
 export const spin = () => {
-  const end = step * N;
+  const end = state.rows[N].y;
   if (scrollY >= end - 1) {
-    scrollTo({ top: Math.max(1, scrollY - end), behavior: 'instant' });
+    scrollTo({ top: 0, behavior: 'instant' });
     state.off += N;
   }
 }; // the same place, one round deeper
-export const advance = (dt) => {
+export const advance = (dt, elapsed = dt) => {
   live(dt);
   if (band) {
     state.z = (+band.dataset.level || 0) + (calm ? 0 : 0.1 + 0.1 * Math.sin(state.t * 0.07));
     return;
   }
-  if (state.pin != null || still) {
-    state.z = state.pin ?? 0;
+  if (state.pin != null) {
+    state.z = state.pin;
     return;
   }
-  goal = ease(q());
+  const goal = ease(q());
   if (calm) {
     state.z = Math.round(goal);
     return;
   }
-  state.idle += dt;
   const was = state.z;
-  const busy =
-    document.activeElement?.closest?.('.stop') ||
-    (matchMedia('(hover: hover)').matches && document.querySelector('.stop.on .copy:hover')) ||
-    String(getSelection());
-  if (state.held) {
-    hold = Math.min(1, hold + dt * 0.7);
-    state.off += dt * 0.55 * hold * state.held.way;
-    state.idle = 0;
-  } else {
-    if (hold > 0) {
-      state.off += dt * 0.55 * hold * (bomb.way || 1);
-      hold = Math.max(0, hold - dt * 1.3);
-    }
-    if (state.idle > 5 && !busy) {
-      const f = Math.abs(q() - Math.round(q()));
-      state.off += dt * mix(0.012, 0.085, smooth(0.03, 0.3, f)) * smooth(5, 9, state.idle);
-    }
-  }
-  goal = ease(q());
-  state.z += (goal - state.z) * (1 - Math.exp(-dt * 6));
-  if (Math.abs(goal - state.z) < 1e-5) state.z = goal;
-  const v = Math.abs(state.z - was) / Math.max(dt, 0.001);
+  // The camera catches up to the reader on the wall clock. Limit the integration step
+  // for the small moving props separately, so a slow frame does not add scroll lag.
+  state.z += (goal - state.z) * (1 - Math.exp(-elapsed * 17));
+  if (Math.abs(goal - state.z) < 0.0015 || Math.abs(goal - state.z) > 1.3) state.z = goal;
+  const v = Math.abs(state.z - was) / Math.max(elapsed, 0.001);
   state.rush += (clamp((v - 0.55) * 0.9) - state.rush) * Math.min(1, dt * 8);
   if (Math.abs(state.z) > 700) {
     const k = Math.trunc(state.z / 35) * 35;
