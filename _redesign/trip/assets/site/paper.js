@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The top of the inner pages: a strip of the same wallpaper, with its lines running round the name. It gets stranger where you look, and only there.
+// The top of the inner pages: a strip of the same wallpaper, with its lines running round the name. A tap sets a patch of wallpaper moving.
+import { prepared } from './linking.js';
 import { field, half } from './type.js';
 const c = document.querySelector('.paper'),
   slow = matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -13,7 +14,6 @@ if (gl) {
       const o = gl.createShader(t);
       gl.shaderSource(o, s);
       gl.compileShader(o);
-      if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o));
       return o;
     },
     p = gl.createProgram();
@@ -33,6 +33,8 @@ float a=fwidth(d);vec3 L=mix(vec3(.085,.022,.012),vec3(.66,.155,.022),smoothstep
     ),
   );
   gl.linkProgram(p);
+  await prepared(gl, [p]);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   gl.useProgram(p);
   const b = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -49,7 +51,7 @@ float a=fwidth(d);vec3 L=mix(vec3(.085,.022,.012),vec3(.66,.155,.022),smoothstep
     hx = 9,
     hy = 0,
     k = 0,
-    on = false,
+    until = 0,
     t = 0,
     last = 0,
     going = false;
@@ -103,6 +105,7 @@ float a=fwidth(d);vec3 L=mix(vec3(.085,.022,.012),vec3(.66,.155,.022),smoothstep
       const dt = Math.min(0.05, Math.max(0, n - last) / 1000);
       last = n;
       t += dt;
+      const on = t < until;
       k += ((on ? (calm ? 0.15 : 1) : 0) - k) * (1 - Math.exp(-dt * (on ? 1.4 : 0.8)));
       draw();
       if (!document.hidden && scrollY < c.clientHeight && !slow) requestAnimationFrame(frame);
@@ -114,19 +117,13 @@ float a=fwidth(d);vec3 L=mix(vec3(.085,.022,.012),vec3(.66,.155,.022),smoothstep
       last = performance.now();
       requestAnimationFrame(frame);
     };
-  addEventListener(
-    'pointermove',
-    (e) => {
-      const r = c.getBoundingClientRect();
-      on = e.clientY < r.bottom && scrollY < r.height;
-      if (on) {
-        hx = ((e.clientX - r.left - r.width / 2) / r.height) * zoom();
-        hy = (0.5 - (e.clientY - r.top) / r.height) * zoom();
-      }
-      go();
-    },
-    { passive: true },
-  );
+  c.addEventListener('click', (event) => {
+    const r = c.getBoundingClientRect();
+    hx = ((event.clientX - r.left - r.width / 2) / r.height) * zoom();
+    hy = (0.5 - (event.clientY - r.top) / r.height) * zoom();
+    until = t + 1.6;
+    go();
+  });
   addEventListener('scroll', go, { passive: true });
   addEventListener('visibilitychange', go);
   addEventListener('resize', fit);

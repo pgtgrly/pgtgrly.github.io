@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// A sunlit room that slowly stops behaving. Scrolling is how far in you are; what you look at gets stranger, and calms when you look away.
+// A sunlit room that slowly stops behaving. Scrolling is how far in you are; a tap sets the wallpaper rippling.
 import { root, pin } from './page.js';
 
 const able = () => {
