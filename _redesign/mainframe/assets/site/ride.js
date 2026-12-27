@@ -140,8 +140,9 @@ const rail = (two, first) => [
         u: 4,
         eye: [CORNER_X + 45, 10, CORNER_Z + 67],
         yaw: -0.49,
-        f: 3.6,
-        sy: 0.14,
+        // The sign and the elevated tram must both fit above the words.
+        f: Math.min(3.6, (1.65 * innerHeight) / innerWidth),
+        sy: 0.355,
         focus: 40,
         iris: 0.2,
         flare: 0.1,

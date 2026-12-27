@@ -2,7 +2,6 @@
 // The studio's corner. A payphone, a fuse box that Botch is mending, and Fetch with the spare fuse. Every app of the studio has the next block down the avenue to itself, with its picture bent out of tubes of light.
 // The camera, Fetch and Botch (on his skateboard) go from one to the next. The featured app has letters; the bomb on the telephone changes them, and the bang runs down every street.
 import { clamp, rng, smooth } from './kit/shape.js';
-import { apps } from './apps.js';
 import { loops } from './marks.js';
 import { guest, list, tiles } from './words.js';
 import { CORNER, block } from './city.js';
@@ -18,7 +17,7 @@ const NEXT = 58; // metres from one app's block to the next
 const [X, Z] = block(CORNER.side, CORNER.i, CORNER.j);
 export const ISLAND = { at: [X + 26, 0, Z + 31], face: 0.49 }; // where the telephone stands, turned to the camera
 const HUES = [GLOW.orange, GLOW.cyan, GLOW.amber, GLOW.green, GLOW.red, GLOW.violet];
-const FLY = 1.25; // seconds from one app to the next
+const FLY = 0.43; // seconds from one app to the next
 const PICTURE = 15; // how tall an app's picture is, in metres
 const TILE = 1.62; // half a letter's block
 const APART = 3.75;
@@ -30,14 +29,25 @@ const GONE = 900; // how far it runs
 class Show {
   constructor(app, n, model) {
     this.at = [X, 0, Z - n * NEXT];
-    this.hue = HUES[n % HUES.length];
+    this.motion = app.motion;
+    this.hue =
+      { attract: GLOW.red, orbit: GLOW.violet, pour: GLOW.cyan }[app.motion] || HUES[n % HUES.length];
     this.lit = 0;
+    this.boost = false;
     const b = bench(this.at, 0.63);
     const rods = [];
     for (const loop of loops(app, 3.4)) {
       const round = [...loop, loop[0]].map(([x, y]) => [x * PICTURE, 25.5 + y * PICTURE]);
       for (let i = 0; i < loop.length; i++) {
-        const k = i / loop.length;
+        const [x, y] = loop[i];
+        const k =
+          app.motion === 'attract'
+            ? Math.hypot(Math.abs(x) - 0.26, y - 0.38)
+            : app.motion === 'pour'
+              ? 0.5 - y
+              : app.motion === 'orbit'
+                ? 0.5 + Math.atan2(x, y) / (Math.PI * 2)
+                : i / loop.length;
         const [p, q] = [round[i], round[i + 1]];
         const [front] = b.line(
           [
@@ -98,16 +108,28 @@ class Show {
       ),
     );
     this.drawn = -1;
+    this.beat = 0;
+    this.group.set([...this.solid, ...this.rods.map((r) => r.part), ...this.case]);
+  }
+  ring(still) {
+    if (still) this.boost = !this.boost;
+    else this.lit = 0;
+    this.drawn = -1;
   }
   // the light runs through the tubes from one end to the other
-  tick(dt, on) {
-    this.lit = clamp(this.lit + (on ? dt / 0.95 : -dt / 0.5), 0, 1);
-    if (this.lit === this.drawn) return;
+  tick(dt, on, t, still) {
+    this.lit = still ? Number(on) : clamp(this.lit + (on ? dt / 0.36 : -dt / 0.2), 0, 1);
+    const beat = still || !on ? 0 : Math.floor(t * 19) / 19;
+    if (this.lit === this.drawn && beat === this.beat) return;
     this.drawn = this.lit;
-    for (const r of this.rods)
+    this.beat = beat;
+    for (const r of this.rods) {
+      const sweep = 0.5 + 0.5 * Math.cos(6.283 * (r.k - beat * 0.57));
+      const surge = beat ? 0.89 + 0.72 * sweep ** 8 : this.boost ? 2.8 : 1;
       r.part.glow =
-        (r.full ??= r.part.glow) * (0.035 + 0.965 * smooth(r.k * 0.86, r.k * 0.86 + 0.14, this.lit));
-    this.group.set([...this.solid, ...this.rods.map((r) => r.part), ...this.case]);
+        (r.full ??= r.part.glow) * (0.014 + surge * smooth(r.k * 0.71, r.k * 0.71 + 0.22, this.lit));
+    }
+    this.group.relamp(this.rods, this.solid.length);
   }
 }
 
@@ -385,7 +407,8 @@ export class Corner {
     this.fizz = guest === 'fizz' && tiles.length ? penguin() : null;
     this.botch = new Botch(2.9);
     this.dog = new Fetch(3.1, [0, 0, 0, 0]);
-    this.cast = model(170);
+    this.cast = model(175);
+    this.spacing = NEXT;
     this.app = 0; // which one is shown
     this.along = 0; // how far down the street we are, in apps
     this.fly = null;
@@ -396,29 +419,61 @@ export class Corner {
     this.press = 0;
     this.poke = 0;
     this.t = 0;
-    apps.on(({ app }) => this.go(list.indexOf(app)));
-    document.querySelector('.fire')?.addEventListener('click', () => this.light());
+    this.snap = false;
+    this.action = document.querySelector('.fire');
+    this.action?.addEventListener('click', () => this.light());
   }
+  // On a narrow street Botch and Fetch ride a high maintenance platform
+  // alongside the neon. In the wide shot they are down by the telephone.
   spot(who, along) {
+    if (this.high) {
+      const side = smooth(0, 1, Math.abs(along));
+      const x = (who === 'dog' ? -8.1 : -4.1) + side * 12.2;
+      const p = this.set.bench.world([x, 7.25, 0.2]);
+      p[2] -= along * NEXT;
+      return p;
+    }
     const at = this.set.bench.world(who === 'dog' ? [-5.6, 0.3, 1.3] : [-1.5, 0.3, 0.9]);
     return [at[0], at[1] * clamp(1 - along * 8), at[2] - along * NEXT];
   }
-  // to another app: Fetch runs, Botch takes the board, and the camera comes along. The words wait for the camera
-  go(n) {
+  // The avenue is already built. Only the position of the camera and the lit tubes change.
+  go(n, snap = false) {
     if (n < 0 || n === this.app) return;
+    this.app = n;
+    if (this.action) this.action.textContent = n || !tiles.length ? 'Pulse the sign' : 'Light the fuse';
+    this.snap = snap;
+    this.fly = null;
+    this.fire = this.jolt = 0;
+    this.blast[2] = -100;
+    this.blast[3] = 0;
+    this.tiles.reset();
+    if (snap) {
+      this.along = n;
+      this.shown = n ? 0 : 1;
+      this.dog.face = ISLAND.face + 0.35;
+      this.botch.face = ISLAND.face + 0.12;
+      this.shows.forEach((s, i) => s.tick(0, i === n, this.t, true));
+      return;
+    }
     this.fly = {
       from: this.along,
       to: n,
       k: 0,
-      secs: FLY * (1 + 0.16 * Math.min(4, Math.abs(n - this.along) - 1)),
+      secs: FLY * (1 + 0.11 * Math.min(3, Math.abs(n - this.along) - 1)),
     };
-    this.app = n;
     this.play('swap');
-    this.play('slide', { wait: 0.1, gain: 0.7 });
-    return new Promise((done) => setTimeout(done, this.fly.secs * 560));
+    this.play('slide', { wait: 0.04, gain: 0.56 });
   }
   light() {
-    if (this.fire || this.app) return;
+    if (this.app || !tiles.length) {
+      this.shows[this.app]?.ring(this.snap);
+      this.botch.does = 'wave';
+      this.dog.joy = 1.5;
+      this.poke = 1.3;
+      this.play('dial', { n: this.app });
+      return;
+    }
+    if (this.fire) return;
     this.tiles.reset();
     this.fire = 0.001;
     this.play('fuse');
@@ -435,7 +490,9 @@ export class Corner {
   // which of the things here is under this point of the window? `on(p)` gives a point of the city in dots of the page
   touch(x, y, on) {
     const near = (p, r) => touches(on, x, y, p, r);
-    if (!this.app && near(this.set.bomb, 0.95) && tiles.length) this.light();
+    if ((this.app || !tiles.length) && near([X, 25.5, Z - this.app * NEXT], 9)) {
+      this.light();
+    } else if (!this.app && near(this.set.bomb, 0.95) && tiles.length) this.light();
     else if (!this.app && near(this.set.pad, 1.2)) {
       let best = 0;
       let far = 1e9;
@@ -461,6 +518,7 @@ export class Corner {
   tick(dt, clock, ride) {
     this.t += dt;
     const near = Math.abs(ride.u - STOP) < 0.68;
+    this.high = near && this.two();
     this.move(dt);
     ride.shift = -this.along * NEXT * smooth(0.55, 0.12, Math.abs(ride.u - STOP));
     this.burn(dt);
@@ -472,9 +530,11 @@ export class Corner {
     this.press = Math.max(0, this.press - dt * 3);
     const { set, botch, dog } = this;
     const home = !this.fly && this.app === 0;
-    this.shown +=
-      ((home || (this.fly && this.fly.to === 0 && this.fly.k > 0.6) ? 1 : 0) - this.shown) *
-      (1 - Math.exp(-dt * 7));
+    if (this.app) this.shown = 0;
+    else
+      this.shown +=
+        ((home || (this.fly && this.fly.to === 0 && this.fly.k > 0.6) ? 1 : 0) - this.shown) *
+        (1 - Math.exp(-dt * 7));
 
     if (!this.fire && !this.fly && !this.poke) {
       botch.does = home ? 'work' : 'stand';
@@ -488,15 +548,15 @@ export class Corner {
     botch.tick(dt);
     dog.tick(dt);
     this.dress(dt);
-    this.tiles.tick(dt, this.shown);
+    if (this.shown > 0.01) this.tiles.tick(dt, this.shown);
     this.shows.forEach((s, i) =>
-      s.tick(dt, i === Math.round(this.along) && !(this.fly && this.fly.k < 0.45)),
+      s.tick(dt, i === Math.round(this.along) && !(this.fly && this.fly.k < 0.28), this.t, this.snap),
     );
     this.models = [
       ...this.shows
-        .filter((s) => Math.abs(s.at[2] - (Z - this.along * NEXT)) < NEXT * 1.6)
+        .filter((s, i) => (i || !this.app) && Math.abs(s.at[2] - (Z - this.along * NEXT)) < NEXT * 1.6)
         .map((s) => ({ group: s.group, at: s.at, wide: 9 })),
-      { group: this.ground, at: ISLAND.at, wide: 6 },
+      ...(!this.app ? [{ group: this.ground, at: ISLAND.at, wide: 6 }] : []),
       { group: this.cast, at: botch.at, wide: 7 },
       ...(this.shown > 0.02 && tiles.length
         ? [{ group: this.tiles.group, at: set.bench.world([1, 0, -5]), wide: 0 }]
@@ -597,7 +657,7 @@ export class Corner {
         p.home[10] + 0.9 * Math.abs(Math.sin(this.jolt * 9)) * this.jolt,
         p.home[11],
       ];
-    this.ground.set([...set.parts, ...this.steam()]);
+    if (!this.app) this.ground.set([...set.parts, ...this.steam()]);
 
     const parts = [...botch.parts(), ...dog.parts()];
     // the spare fuse, held very carefully
@@ -612,8 +672,25 @@ export class Corner {
         kind: 'light',
         glow: 1.9,
       });
+    if (this.high) {
+      const x = (botch.at[0] + dog.at[0]) * 0.5,
+        z = (botch.at[2] + dog.at[2]) * 0.5;
+      const axis = [0, ISLAND.face, 0];
+      const span = Math.max(4.1, Math.hypot(botch.at[0] - dog.at[0], botch.at[2] - dog.at[2]) * 0.5 + 1.85);
+      parts.push(
+        { m: place([x, 7, z], axis), half: [span, 0.27, 1.7], round: 0.14, kind: 'metal', coat: PAINT.steel },
+        {
+          m: place([x, 6.61, z], axis),
+          half: [span - 0.48, 0.11, 1.62],
+          round: 0.09,
+          kind: 'light',
+          coat: this.shows[this.app]?.hue ?? GLOW.cyan,
+          glow: 2.8,
+        },
+      );
+    }
     if (this.fly) {
-      const m = place([botch.at[0], 0.45, botch.at[2]], [0, botch.face, 0]);
+      const m = place([botch.at[0], 0.45 + (this.high ? 7.25 : 0), botch.at[2]], [0, botch.face, 0]);
       parts.push({
         m: times(m, ORIGIN),
         half: [0.62, 0.07, 1.7],

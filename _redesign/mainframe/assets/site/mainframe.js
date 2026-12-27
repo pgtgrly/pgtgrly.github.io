@@ -15,6 +15,7 @@ import { Hunt } from './hunt.js';
 import { prepared } from './linking.js';
 import { Roof } from './roof.js';
 import { Wall } from './wall.js';
+import { apps } from './apps.js';
 import { Corner } from './corner.js';
 import { Hands } from './hands.js';
 import { Room, SHAPE } from './room.js';
@@ -35,7 +36,7 @@ const FIRST = 2; // where to start: most screens are fine with this
 const SHUTTER = 1 / 14; // how long the shutter stays open, in seconds
 const POOLS = 4; // how many things throw light on the street at once
 const DIVE = { wait: 0.35, secs: 2.1 }; // how the visit starts: a moment at the desk, then into the monitor
-const STILL = 130; // steps the city takes at once, for somebody who has asked for no motion
+const STILL = 24; // steps the city takes at once, for somebody who has asked for no motion
 
 // Nothing may stand between the first view and the feet of the letters. Beside them, tall glass frames the picture.
 function ceiling(eye, rows, two) {
@@ -91,6 +92,8 @@ async function start() {
   const roof = new Roof({ ...set, count: document.querySelectorAll('[data-dish]').length });
   const wall = new Wall(set);
   const corner = new Corner(set);
+  corner.snap = calm.matches;
+  if (apps.at) corner.go(apps.at, true);
   const room = new Room(set);
   const tube = target(1024, 768, { format: gl.RGBA8 }); // the picture on the monitor in the room
 
@@ -323,7 +326,10 @@ async function start() {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
     size();
     measure();
-    if (pinned || calm.matches) draw(0);
+    if (pinned || calm.matches) {
+      move(0.05);
+      draw(0);
+    }
   });
   document.fonts.ready.then(measure);
   // The app, the title of the next tower or a wrapped line can move every stop below it.
@@ -359,6 +365,15 @@ async function start() {
       triangles: blocks.count() + actors.flatMap((a) => a.models ?? []).reduce((s, m) => s + m.group.size, 0),
     };
   };
+  apps.onFrame(() => {
+    const snap = calm.matches || pinned;
+    corner.go(apps.at, snap);
+    if (snap) {
+      ride.shift = -corner.along * corner.spacing * smooth(0.55, 0.12, Math.abs(ride.u - 4));
+      move(0.05);
+      draw(0);
+    }
+  });
   ride.jump(Number(asked.get('u') ?? 0));
   if (pinned) {
     window.photograph(ride.u);
@@ -368,7 +383,8 @@ async function start() {
 
   // without motion: one picture for every stop, and a new one when something has been asked for
   let ready = false;
-  let waiting = 0;
+  let waiting = 0,
+    change = false;
   let stop = -1;
   let raised = 0;
   function still(fresh) {
@@ -381,14 +397,19 @@ async function start() {
     for (let i = 0; i < steps; i++) move(0.05);
     draw(0);
   }
-  const again = (fresh) => () => {
+  const again = (fresh) => (event) => {
+    if (event?.target?.closest?.('.apps')) return;
     if (!calm.matches || !ready) return;
-    clearTimeout(waiting);
-    waiting = setTimeout(() => still(fresh), 90);
+    change ||= fresh;
+    if (waiting) return;
+    waiting = requestAnimationFrame(() => {
+      waiting = 0;
+      if (calm.matches) still(change);
+      change = false;
+    });
   };
   addEventListener('scroll', again(false), { passive: true });
   for (const name of ['click', 'focusin']) addEventListener(name, again(true));
-  document.addEventListener('app-shown', again(true));
   calm.addEventListener('change', () => ((stop = -1), requestAnimationFrame(turn)));
 
   // the loop: when pictures come too slowly the picture gets smaller, when there is time to spare it gets sharper again
