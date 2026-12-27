@@ -53,6 +53,7 @@ void main() { ivec2 q = ivec2(gl_FragCoord.xy); vec4 a = texelFetch(tA, q, 0), b
   vec3 N2 = normalize(vec3(n2 * .85 + bend + uTilt * .5, 1.)), r = reflect(normalize(vec3(c.x * .55, c.y * .55, -1.)), N2); vec2 e = r.xy; vec2 w = e - vec2(-.30, .26); float win = exp(-dot(w * vec2(1., .62), w * vec2(1., .62)) / .095), room = .27 + .30 * smoothstep(-.7, .6, e.y - e.x * .3) + .10 * smoothstep(.2, .6, e.x); vec2 z = e - fl.xy * .82; float cand = exp(-dot(z, z) / .030) * fa * 1.5 + exp(-dot(z, z) / .22) * fa * .42; vec3 f0 = pow(clamp(b.r > .01 ? a.rgb / max(a.a, .01) : vec3(0.), 0., 1.), vec3(2.2)) / vec3(.72, .375, .056) * vec3(1.06, .665, .185);
   vec3 au = f0 * (room * vec3(.80, .74, .70) + win * vec3(1.30, 1.28, 1.22) + cand * vec3(1.5, 1.05, .62)); au += vec3(1., .86, .58) * (pow(win, 3.) * .20 + cand * cand * .10); vec3 l = mix(paint, au, g);
   l *= 1. - .22 * smoothstep(.35, .80, length(c * vec2(1., 1.1))); l = l * (1. + l * .10) / (1. + l * .24); o = vec4(pow(l, vec3(1. / 2.2)) + (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) - .5) / 255., 1.); }`;
+import { linked } from './linking.js';
 export function press(cv) {
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) throw new Error('no WebGL 2');
@@ -69,20 +70,22 @@ export function press(cv) {
     gl.attachShader(p, a);
     gl.attachShader(p, b);
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-      throw new Error(
-        name +
-          ' ' +
-          (gl.getShaderInfoLog(a) || '') +
-          (gl.getShaderInfoLog(b) || '') +
-          (gl.getProgramInfoLog(p) || ''),
-      );
-    const u = {},
-      n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-    for (let i = 0; i < n; i++) {
-      const q = gl.getActiveUniform(p, i);
-      u[q.name.replace('[0]', '')] = [gl.getUniformLocation(p, q.name), q.type, q.size];
-    }
+    const u = {};
+    linked(gl, p, () => {
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+        throw new Error(
+          name +
+            ' ' +
+            (gl.getShaderInfoLog(a) || '') +
+            (gl.getShaderInfoLog(b) || '') +
+            (gl.getProgramInfoLog(p) || ''),
+        );
+      const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < n; i++) {
+        const q = gl.getActiveUniform(p, i);
+        u[q.name.replace('[0]', '')] = [gl.getUniformLocation(p, q.name), q.type, q.size];
+      }
+    });
     return { p, u };
   };
   const set = (pr, o) => {

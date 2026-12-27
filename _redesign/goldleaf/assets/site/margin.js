@@ -105,7 +105,7 @@ export function below(G, j, v, S) {
   const L = G.L,
     t = G.t,
     B = L.bas,
-    h = B.h,
+    h = L.tall && j === 3 ? Math.max(18, Math.min(B.h * 0.56, L.H - L.box[3] - 238)) : B.h,
     y = B.y,
     w = B.x1 - B.x0,
     X = (f) => B.x0 + w * f,

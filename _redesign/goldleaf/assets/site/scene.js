@@ -3,26 +3,15 @@
 import { state } from './state.js';
 import { $, root, Q, pin, calm, stops, LAST, restoreReading } from './goldleaf.js';
 import { gl, S, stage, snd } from './desk.js';
-import { book, bombB } from './sheet.js';
+import { book, bombB, hand } from './sheet.js';
 import { light } from './bomb.js';
 import { draw } from './draw.js';
-import { size, noHover, far, step } from './step.js';
+import { prepared } from './linking.js';
+import { size, far, step } from './step.js';
 
 // ---- your side of it
 const go = (j, quick) =>
   scrollTo({ top: Math.round((j / LAST) * far()), behavior: calm || quick ? 'instant' : 'smooth' });
-addEventListener(
-  'pointermove',
-  (e) => {
-    S.want = [(e.clientX / innerWidth - 0.5) * 0.9, (0.5 - e.clientY / innerHeight) * 0.7];
-    S.flameTo = [e.clientX, Math.min(e.clientY, state.L.box[1] + state.L.fh * 0.72)];
-    S.flameAt = S.T;
-    S.flame = S.flame || [state.W * 0.62, state.H * 0.3];
-    const h = hit(e.clientX, e.clientY);
-    root.classList.toggle('press', !!h && !e.target.closest?.('a, button'));
-  },
-  { passive: true },
-);
 const hit = (x, y) => {
   for (let i = stage.hits.length - 1; i >= 0; i--) {
     const h = stage.hits[i];
@@ -32,6 +21,13 @@ const hit = (x, y) => {
 };
 addEventListener('click', (e) => {
   if (e.target.closest('a, button')) return;
+  if (hand(e.clientX, e.clientY)) return;
+  if (!calm) {
+    S.want = [(e.clientX / innerWidth - 0.5) * 0.9, (0.5 - e.clientY / innerHeight) * 0.7];
+    S.flameTo = [e.clientX, Math.min(e.clientY, state.L.box[1] + state.L.fh * 0.72)];
+    S.flameAt = S.T;
+    S.flame ??= [state.W * 0.62, state.H * 0.3];
+  }
   const h = hit(e.clientX, e.clientY);
   if (h) {
     stage.poke[h.id] = S.T;
@@ -59,10 +55,14 @@ if (LAST > 0) {
     if (j >= 0 && Math.abs(S.U - j) > 0.3 && !(e.target === s && near() === j)) go(j);
   });
   for (const [i, e] of book.entries()) {
-    e.addEventListener('pointerenter', () => (S.read = i));
-    e.addEventListener('focusin', () => (S.read = i));
-    e.addEventListener('pointerleave', () => (S.read = -1));
-    e.addEventListener('focusout', () => (S.read = -1));
+    e.addEventListener('focusin', () => {
+      S.read = i;
+      if (calm) once();
+    });
+    e.addEventListener('focusout', () => {
+      S.read = -1;
+      if (calm) once();
+    });
   }
   bombB?.addEventListener('click', light);
   const b = $('[data-sound]');
@@ -78,6 +78,7 @@ if (LAST > 0) {
   }
 }
 // keys reach what is hidden, so nothing is ever only for a mouse
+await prepared(gl);
 if (!size())
   await new Promise((r) => {
     const t = setInterval(() => {
@@ -106,7 +107,7 @@ const loop = (now) => {
   last = now;
   if (!document.hidden && pin === null && !calm && size()) {
     step(dt);
-    if (S.flameTo && noHover && S.T - S.flameAt > 2.2)
+    if (S.flameTo && S.T - S.flameAt > 2.2)
       S.flameTo = [
         state.W * (0.5 + 0.3 * Math.sin(S.T * 0.23)),
         state.H * (0.24 + 0.08 * Math.sin(S.T * 0.31)),
@@ -138,16 +139,6 @@ addEventListener(
   },
   { passive: true },
 );
-addEventListener(
-  'pointermove',
-  () => {
-    if (calm && S.read !== S.readWas) {
-      S.readWas = S.read;
-      once();
-    }
-  },
-  { passive: true },
-);
 window.world = {
   S,
   stage,
@@ -167,7 +158,8 @@ window.world = {
   atlas: () => state.atlas,
 };
 window.photograph = (u, warm = 0) => {
-  S.u = S.U = u;
+  S.u = S.U = Math.min(u, LAST);
+  if (LAST > 0) go(S.u, true);
   world.run(Math.max(1, warm));
   return state.figures;
 };
