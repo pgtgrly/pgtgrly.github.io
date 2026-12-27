@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The film: one table, one street, seven scenes, and a beat that everybody keeps. The scroll bar turns the table. Drawings are
 // made on twos, twelve a second, and on ones while the street goes by.
+import { bookmark } from './reader.js';
 import { Stage, GLASS, DRAWN } from './film/stage.js';
 import { all } from './film/stuff.js';
 import { Dirt } from './film/dirt.js';
@@ -25,6 +26,8 @@ await loaded;
 // where on the table every stop of this page is. A page without the studio's apps has no picture palace
 const spots = page.names.map((n) => angle(STOPS.indexOf(n)));
 
+const restoreReading = bookmark('[data-shot]');
+document.documentElement.classList.add('js');
 const stage = new Stage(document.querySelector('canvas.world'));
 stage.pen.face = head;
 const film = {
@@ -305,6 +308,10 @@ function still(warm = 0) {
 page.start(film, (k) => film.acts[k]);
 size();
 document.documentElement.classList.add('lit');
+restoreReading((i) => {
+  page.jump(i);
+  film.u = i;
+});
 window.world = {
   film,
   stage,

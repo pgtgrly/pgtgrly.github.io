@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Starlings that copy what they see: starts the picture, keeps it going, and moves the evening on as the visitor scrolls.
+import { bookmark } from './reader.js';
 import { loaded } from './faces.js';
 import { Hand } from './hand.js';
 import { clamp, smooth } from './kit/shape.js';
@@ -263,9 +264,11 @@ async function start() {
     sound: band ? null : new Sound(plan),
   });
   const show = new Show(scene);
+  const restoreReading = bookmark('.act');
   root.classList.add('lit'); // the words' own styles count for the layout
   show.layout();
   canvas.addEventListener('webglcontextlost', () => root.classList.replace('lit', 'plain'));
+  restoreReading((i) => show.go(i));
   resizing(show);
   if (pinned) return posed(show);
   if (still) return quiet(show);

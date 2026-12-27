@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { bookmark } from './reader.js';
 import { clamp } from './pen.js';
 import { tiles } from './words.js';
 export { $, $$, root, canvas, Q, pin, calm, stops, LAST, later, view, layout };
@@ -79,5 +80,6 @@ function layout(W, H) {
 
 const start = () => import('./scene.js');
 
+export const restoreReading = bookmark();
 root.classList.add('deep');
 start().catch(fail);

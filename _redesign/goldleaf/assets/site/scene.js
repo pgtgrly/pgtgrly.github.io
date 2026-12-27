@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A painted page of a very old book: what the visitor does to it, and the clock.
 import { state } from './state.js';
-import { $, root, Q, pin, calm, stops, LAST } from './goldleaf.js';
+import { $, root, Q, pin, calm, stops, LAST, restoreReading } from './goldleaf.js';
 import { gl, S, stage, snd } from './desk.js';
 import { book, bombB } from './sheet.js';
 import { light } from './bomb.js';
@@ -88,9 +88,12 @@ if (!size())
     }, 200);
   });
 S.ready = 1;
+restoreReading((i) => go(i, true));
 if (LAST > 0 && pin === null) {
   step(0);
   S.u = S.U;
+  S.show.fill(0);
+  S.show[Math.round(S.u)] = 1;
 }
 step(0);
 draw();

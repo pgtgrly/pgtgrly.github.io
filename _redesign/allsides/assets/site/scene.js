@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One room, seen from a hundred places at once. The picture is a layer of cut cards. Each card has its own camera, its own angle and its own moment; where you look, they agree.
+import { bookmark } from './reader.js';
 import { after, before } from './words.js';
 import { nameLines } from './kit/strokes.js';
 import { clamp, mix, smooth, rng, open, Sheet, Shade, cover, vec, mul, lens, look } from './room/gl.js';
@@ -51,7 +52,9 @@ canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   root.classList.remove('deep', 'lit');
 });
+const restoreReading = bookmark();
 root.classList.add('deep');
+restoreReading();
 if (still) root.classList.add('calm');
 const slimNow = () => !inner && (innerWidth < 760 || innerWidth < innerHeight * 0.85),
   narrow0 = slimNow();

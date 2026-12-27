@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One enormous sleeper, from the tail to the nose, from late afternoon to the next morning. The page tries not to wake it.
+import { bookmark } from './reader.js';
 import {
   gl,
   open,
@@ -41,7 +42,9 @@ const root = document.documentElement,
 const canvas = $('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('deep', 'lit'));
+const restoreReading = bookmark();
 root.classList.add('deep');
+restoreReading();
 root.classList.toggle('calm', still);
 const phone = Math.min(innerWidth, innerHeight) < 560,
   coat = new Coat({ seg: phone || (soft && !pinned && !still) ? 3 : 4 }),

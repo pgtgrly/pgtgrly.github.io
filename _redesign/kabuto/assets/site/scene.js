@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One long dark room, walked from end to end with a single flame: the name laced in silk, the masks, the helmets, the workshop, the suit.
+import { bookmark } from './reader.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { Detail, sharp } from './kit/detail.js';
@@ -721,10 +722,12 @@ window.photograph = async (v, warm = 30) => {
   return `${look.tris} tris`;
 };
 
+const restoreReading = bookmark();
 root.classList.add('lit');
 root.classList.toggle('posed', still || pinned);
 build();
 size();
+restoreReading((i) => scrollTo({ top: page.y(i), behavior: 'instant' }));
 if (pinned) {
   await document.fonts?.ready;
   page.measure();

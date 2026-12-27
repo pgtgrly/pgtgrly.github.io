@@ -124,7 +124,7 @@ In a world, work in this order: scroll and tap only (R2), words that hold still 
   - Fixed when: every world's last stop has GitHub, LinkedIn, X, Résumé, Blog, All worlds, Plain page and Front page, once each.
   - Depends on: S4, same line of code.
 
-- [ ] **S7. Keep the reader's place when the layout changes.** Medium.
+- [x] **S7. Keep the reader's place when the layout changes.** Medium. With scripts delayed three seconds, Talks stayed in view on all 15 phone layouts, including the pages with pinned labels.
   - Wrong today: allsides, asleep, blink, cutthrough, daemons, doodles, foxtrot, kabuto, murmur, quill, tether, truck, walkers and yarn show a plain column of words first and swap it for the scene's layout a moment later. Whoever has begun to read is thrown elsewhere. goldleaf likely does it too.
   - Fix: a small shared module in `_base/assets/site/`. Before the class that changes the layout is set, note the section at the top third of the screen and how far down it stands. After the change, scroll so that it stands there again. Better still, set the class before the first paint wherever the world will surely start.
   - Fixed when: load the world with the scripts held back for three seconds, scroll to Talks, and let them go. Talks is still on the screen.

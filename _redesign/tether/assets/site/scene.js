@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A painted film that is a game. This joins its parts: the world and the film of it, the painting room, the camera stand, the page and its buttons.
+import { bookmark } from './reader.js';
 import words, { tiles, list } from './words.js';
 import { apps } from './apps.js';
 import { buildWorld } from './levels/index.js';
@@ -259,8 +260,10 @@ function tick(now) {
   else advance(dt);
   draw(rests ? AT_ONCE : dt);
   if (!root.classList.contains('lit') && stage.shown(u)) {
+    const restoreReading = bookmark('[data-stop]');
     root.classList.add('lit');
     settle();
+    restoreReading((i) => page.go(i));
   }
   if (rests && !painting && game.tape.done) running = false;
   else requestAnimationFrame(tick);

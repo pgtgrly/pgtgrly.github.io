@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts the road together: the land, the trucks, your cab, Botch and Fetch, the words and the sound, and what your hands do to them.
+import { bookmark } from './reader.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { apps } from './apps.js';
@@ -112,6 +113,7 @@ export async function open(fail) {
     if (still) requestAnimationFrame(draw);
   });
 
+  const restoreReading = bookmark('.load');
   root.classList.add('driving');
   $('.dash').hidden = $('.tools').hidden = false;
   if (PIN || still) root.classList.add('now');
@@ -119,6 +121,7 @@ export async function open(fail) {
   measure(w);
   crew.fit();
   drive.start(0);
+  restoreReading((i) => drive.start(i));
   hands(w, drive, { honk, tap, draw });
   canvas.addEventListener('webglcontextlost', () => fail('the graphics card let go'));
   addEventListener('resize', () => {

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: one card under one lamp. Scrolling moves along it, a hand makes the coils shiver, and a single strip runs ahead from picture to picture.
+import { bookmark } from './reader.js';
 import { gl, open, clear } from './gpu.js';
 import { Stage, eye } from './stage.js';
 import { measure, lettering, ribbon } from './layout.js';
@@ -517,9 +518,11 @@ function settle() {
 }
 
 /* ---- the start ---- */
+const restoreReading = bookmark('[data-stop]');
 root.classList.toggle('calm', calm);
 build();
 rule();
+restoreReading((i) => scrollTo({ top: down(i), behavior: 'instant' }));
 if (pinned !== null) scrollTo({ top: down(pinned), behavior: 'instant' });
 const fresh = !calm && pinned === null && scrollY < 10;
 if (fresh) {

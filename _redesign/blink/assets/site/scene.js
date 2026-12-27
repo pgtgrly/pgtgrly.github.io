@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One room, one still camera, and a rule: nothing moves while your eyes are open. Scrolling closes them.
+import { bookmark } from './reader.js';
 import * as T from './kit/three.min.js';
 import { Look, stuff } from './kit/look.js';
 import { V, painted, mesh, pipe, join, paint } from './kit/geo.js';
@@ -1077,9 +1078,11 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+const restoreReading = bookmark('.part');
 root.classList.add('lit');
 await document.fonts?.ready;
 plan();
+restoreReading();
 const at = (v) => {
   const k = clamp(Math.floor(v), 0, N - 1);
   caught = 0;

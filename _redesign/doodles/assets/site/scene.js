@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One sheet of squared paper, millions of doodles. The page scrolls; the scroll carries you over the sheet, down among the doodles, and out again.
+import { bookmark } from './reader.js';
 import { open, gl, soft, Program, cover, WHOLE } from './doodles/gl.js';
 import { SW, SH, MAIN, turn, at, count, number, nearest, flight } from './doodles/sheet.js';
 import { VIEW } from './doodles/shade.js';
@@ -20,6 +21,7 @@ const root = document.documentElement,
 const canvas = $('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('deep', 'lit'));
+const restoreReading = bookmark();
 root.classList.add('deep');
 const stops = $$('.stop'),
   N = stops.length,
@@ -859,6 +861,7 @@ let soon2 = 0;
 /* ---- begin ---- */
 function start() {
   shape();
+restoreReading((i) => scrollTo({ top: spot(i), behavior: 'instant' }));
   page = new Page(slim ? 96 : 112);
   hatch = hatching();
   patch = new Patch();
