@@ -86,7 +86,7 @@ export class Collection {
     fresh.mini.shake(force);
     this.awake.set(i, { ...fresh, left: LIES });
   }
-  // at: the globe under the pointer, or -1. seen: how well the wall can be seen, 0 to 1
+  // at: the last globe tapped, or -1. seen: how well the wall can be seen, 0 to 1
   tick(dt, at, seen) {
     const own = this.crowd.own.array;
     for (let i = 0; i < this.spots.length; i++) {
