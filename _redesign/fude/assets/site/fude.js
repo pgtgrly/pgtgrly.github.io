@@ -329,7 +329,8 @@ async function start() {
 
   // a dot: on the bomb, on Botch or Fetch, or simply a drop of ink
   function press(x, y) {
-    if (ride.u > 3.6 && ride.u < 4.4 && yard.touches(view, x * unit, y * unit)) return fire();
+    if (ride.u > 3.6 && ride.u < 4.4 && yard.touches(view, x * unit, y * unit))
+      return apps.at ? apps.next() : fire();
     for (const p of cast.places)
       for (const [i, at] of p.at.entries()) {
         const [cx, cy, far] = view.spot([at[0], at[1] + p.size[i] * 0.5, at[2]]);
@@ -344,6 +345,7 @@ async function start() {
       }
   }
   function fire() {
+    if (!apps.app || apps.at) return;
     if (quiet()) {
       yard.spelt = !yard.spelt;
       requestAnimationFrame(() => draw());
@@ -351,10 +353,14 @@ async function start() {
   }
   document.querySelector('[data-featured]')?.addEventListener('click', fire);
   yard.app = apps.app;
-  apps.on(({ app, d }) => {
+  apps.onFrame(({ app, d }) => {
     yard.show(app, d);
     play('sweep', { gain: 0.6 });
-    if (quiet()) paint(3);
+    dirty = true;
+    if (quiet()) {
+      yard.shown = 1;
+      draw();
+    }
   });
 
   function size() {
@@ -522,10 +528,22 @@ async function start() {
     measure();
     if (pinned || quiet()) draw();
   });
-  // words that lie in the picture: the browser can't scroll to them when Tab reaches one, so go to their stop
-  addEventListener('focusin', (e) => {
-    const n = stops.indexOf(e.target.closest('.stop'));
-    if (e.target.closest('[data-scroll]') && Math.abs(ride.u - n) > 0.2) scrollTo(0, ride.tops[n]);
+  // The talks are fixed over the painted scrolls on a wide sheet. Tab should
+  // reach the paper at once, even while the camera is several frames behind.
+  addEventListener('focusin', ({ target }) => {
+    if (
+      root.classList.contains('on-scrolls') &&
+      target.closest('[data-scroll]') &&
+      target.matches(':focus-visible')
+    ) {
+      const n = stops.indexOf(target.closest('.stop'));
+      if (n >= 0 && (ride.u !== n || ride.wanted() < 2 * n || ride.wanted() > 2 * n + 1)) {
+        scrollTo({ top: ride.tops[n], left: 0, behavior: 'instant' });
+        ride.jump(2 * n);
+        view = camera(n);
+        pin();
+      }
+    }
     dirty = true;
   });
   boats.touched = () => play('paper', { gain: 0.35 });
@@ -533,7 +551,6 @@ async function start() {
     el.addEventListener('focusin', () => {
       talk = i / Math.max(1, talks.length - 1);
       play('paper', { gain: 0.3 });
-      if (el.classList.contains('away')) stops[1].scrollIntoView();
     });
   });
 
@@ -551,7 +568,7 @@ async function start() {
     }
     cast.look((x / innerWidth - 0.5) * 2.4, (0.5 - y / innerHeight) * 2);
     press(x, y);
-    if (quiet()) paint(4);
+    if (quiet()) requestAnimationFrame(() => paint(0.35));
   });
 
   // so many seconds at once, without showing them
