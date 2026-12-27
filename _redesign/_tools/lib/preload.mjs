@@ -17,17 +17,25 @@ export function preload(site, folder, edges) {
   const worlds = join(site, folder, 'worlds');
   const address = (file) => '/' + relative(site, file);
   const parts = join(site, '_includes', folder);
-  const scripts = (html) => [...html.matchAll(/<script\b(?=[^>]*\btype="module")[^>]*\bsrc="(\/[^"]+)"/g)]
-    .map((m) => join(site, m[1]));
+  const scripts = (html) =>
+    [...html.matchAll(/<script\b(?=[^>]*\btype="module")[^>]*\bsrc="(\/[^"]+)"/g)].map((m) =>
+      join(site, m[1]),
+    );
   const tag = (file) => '<link rel="modulepreload" href="' + address(file) + '">';
+  const exits = scripts(readFileSync(join(parts, 'exits.html'), 'utf8'));
   const app = scripts(readFileSync(join(parts, 'apps-end.html'), 'utf8'));
   // The two optional scripts in the head are themselves early. Keep their hints inside
   // the same Liquid condition so a silent scene never asks for a music player.
   for (const part of ['site-head', 'telemetry']) {
     const path = join(parts, part + '.html');
     const html = readFileSync(path, 'utf8');
-    writeFileSync(path, html.replace(/<script type="module" src="(\/[^"]+)"/g,
-      (match, src) => [...tree(join(site, src), edges)].map(tag).join('\n') + '\n' + match));
+    writeFileSync(
+      path,
+      html.replace(
+        /<script type="module" src="(\/[^"]+)"/g,
+        (match, src) => [...tree(join(site, src), edges)].map(tag).join('\n') + '\n' + match,
+      ),
+    );
   }
   const dynamic = /\bimport\(\s*(['"])([^'"\n]+)\1\s*\)/g;
   for (const name of readdirSync(worlds)) {
@@ -36,6 +44,7 @@ export function preload(site, folder, edges) {
     const html = readFileSync(page, 'utf8');
     const early = new Set();
     const entries = scripts(html);
+    if (html.includes('include remix/exits.html')) entries.push(...exits);
     if (html.includes('include remix/apps-end.html')) entries.push(...app);
     for (const file of entries) tree(file, edges, early);
     const tags = [...early].map(tag);
@@ -48,9 +57,13 @@ export function preload(site, folder, edges) {
         const target = specifier.startsWith('/') ? join(site, specifier) : join(dirname(file), specifier);
         const files = [...tree(target, edges)].filter((f) => !early.has(f)).map(address);
         if (files.length < 2) return call;
-        return '(' + JSON.stringify(files) +
+        return (
+          '(' +
+          JSON.stringify(files) +
           '.forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),' +
-          call + ')';
+          call +
+          ')'
+        );
       });
       if (script === source) continue;
       new SourceTextModule(script, { identifier: address(file) }); // check the emitted module, too

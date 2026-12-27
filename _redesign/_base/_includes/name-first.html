@@ -3,17 +3,17 @@
   Words first. This is part of the first screen, never a modal or a fixed splash. It can scroll
   away while the scene is being made. It stays hidden without scripts and leaves no gap behind it.
 {%- endcomment -%}
-{%- assign first = site.data.things -%}
+{%- assign first_person = site.data.things -%}
 <div id="first-view" hidden style="--monogram:url(/remix/worlds/{{ site.data.look.name }}/icon.svg);--paper:{{ site.data.look.theme_color }};--type:{{ site.data.look.first_ink | default: 'var(--ink)' }}">
   {%- if site.data.look.name_first %}
   <div class="name-first">
     <div class="first-mark" aria-hidden="true"></div>
-    <strong>{{ first.name | escape }}</strong>
-    <span>{{ first.bio | escape }}</span>
+    <strong>{{ first_person.name | escape }}</strong>
+    <span>{{ first_person.bio | escape }}</span>
     <div class="first-links" role="navigation" aria-label="Site">
-      <a href="/blog/">{{ first.say.blog }}</a>
-      <a href="{{ first.resume }}">{{ first.say.resume }}</a>
-      <a href="{{ first.studio.url }}">Studio</a>
+      <a href="/blog/">{{ first_person.say.blog }}</a>
+      <a href="{{ first_person.resume }}">{{ first_person.say.resume }}</a>
+      <a href="{{ first_person.studio.url }}">Studio</a>
     </div>
   </div>
   {% endif -%}

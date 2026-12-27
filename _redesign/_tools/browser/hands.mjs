@@ -109,7 +109,8 @@ const shownApps = () =>
 
 // Steps through the apps with the page's own arrow. Each one must come into view, alone, within a few seconds.
 export async function apps(page, fault) {
-  const all = () => page.evaluate(() => [...document.querySelectorAll('.app h3')].map((h) => h.textContent.trim()));
+  const all = () =>
+    page.evaluate(() => [...document.querySelectorAll('.app h3')].map((h) => h.textContent.trim()));
   // some worlds put their words together letter by letter: wait until they say the same twice
   let names = await all();
   for (let t = 0, was; t < 20 && was !== names.join(); t++) {
@@ -183,27 +184,45 @@ export async function names(page, fault) {
 /* ---- the thumb ---- */
 // Measure the actual tap boxes (including padding), clipped by their own scrolling containers.
 export function taps() {
-  const faults = new Set(), targets = [];
+  const faults = new Set(),
+    targets = [];
   for (const e of document.querySelectorAll('a[href], button, [role="button"], summary')) {
-    if (e.disabled || e.closest('[inert], .vh, .skip') || getComputedStyle(e).pointerEvents === 'none' ||
-        !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    if (
+      e.disabled ||
+      e.closest('[inert], .vh, .skip') ||
+      getComputedStyle(e).pointerEvents === 'none' ||
+      !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+    )
+      continue;
     const name = (e.ariaLabel || e.textContent || e.title).trim().replace(/\s+/g, ' ').slice(0, 28);
     for (const box of e.getClientRects()) {
-      let left = Math.max(0, box.left), right = Math.min(innerWidth, box.right),
-        top = Math.max(0, box.top), bottom = Math.min(innerHeight, box.bottom);
+      let left = Math.max(0, box.left),
+        right = Math.min(innerWidth, box.right),
+        top = Math.max(0, box.top),
+        bottom = Math.min(innerHeight, box.bottom);
       if (right <= left || bottom <= top) continue;
       for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
-        const s = getComputedStyle(a), r = a.getBoundingClientRect();
+        const s = getComputedStyle(a),
+          r = a.getBoundingClientRect();
         if (s.overflowX !== 'visible') [left, right] = [Math.max(r.left, left), Math.min(r.right, right)];
         if (s.overflowY !== 'visible') [top, bottom] = [Math.max(r.top, top), Math.min(r.bottom, bottom)];
         if (+s.opacity < 0.05 || s.clipPath.startsWith('inset(50%')) bottom = top;
       }
       if (right - left < 1 || bottom - top < 1) continue;
+      // During a slow start the visitor can only tap the stand-in above the first screen.
+      if (
+        document.documentElement.hasAttribute('data-starting') &&
+        !e.closest('#first-view, .exits') &&
+        bottom <= document.getElementById('first-view').getBoundingClientRect().bottom
+      )
+        continue;
       if (box.height < 43.99) faults.add(`“${name}” is ${+box.height.toFixed(1)} px high`);
       for (const t of targets) {
         if (e === t.e || t.e.contains(e) || e.contains(t.e)) continue;
-        if (Math.min(right, t.right) - Math.max(left, t.left) > 0.5 &&
-            Math.min(bottom, t.bottom) - Math.max(top, t.top) > 0.5)
+        if (
+          Math.min(right, t.right) - Math.max(left, t.left) > 0.5 &&
+          Math.min(bottom, t.bottom) - Math.max(top, t.top) > 0.5
+        )
           faults.add(`“${name}” overlaps “${t.name}”`);
       }
       targets.push({ left, right, top, bottom, name, e });
@@ -215,28 +234,42 @@ export function taps() {
 // A real touch, not dispatchEvent: Chromium must decide who gets the gesture. Cancel after moving
 // so momentum from one check cannot answer the next. Swipe towards the top except near the end.
 export async function swipes(page, session) {
-  const [start, max] = await page.evaluate(() => [scrollY, document.scrollingElement.scrollHeight - innerHeight]);
+  const [start, max] = await page.evaluate(() => [
+    scrollY,
+    document.scrollingElement.scrollHeight - innerHeight,
+  ]);
   const direction = start < max / 2 ? -1 : 1;
   const blocked = [];
   const { width, height } = page.viewportSize();
-  const finger = (type, x, y) => session.send('Input.dispatchTouchEvent', {
-    type, touchPoints: type === 'touchCancel' ? [] : [{ x, y, id: 1 }],
-  });
+  const finger = (type, x, y) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchCancel' ? [] : [{ x, y, id: 1 }],
+    });
   for (const fy of [0.12, 0.5, 0.88]) {
     for (const fx of [0.12, 0.5, 0.88]) {
-      const x = Math.round(width * fx), y = Math.round(height * fy);
+      const x = Math.round(width * fx),
+        y = Math.round(height * fy);
       await finger('touchStart', x, y);
       try {
         for (const by of [24, 55, 84]) await finger('touchMove', x, y + direction * by);
-        const moved = await page.waitForFunction(([from, d]) => (scrollY - from) * d < -3,
-          [start, direction], { timeout: 600 }).then(() => true, () => false);
+        const moved = await page
+          .waitForFunction(([from, d]) => (scrollY - from) * d < -3, [start, direction], { timeout: 600 })
+          .then(
+            () => true,
+            () => false,
+          );
         if (!moved) blocked.push(`(${x},${y})`);
       } finally {
         await finger('touchCancel');
-        await page.evaluate((top) => new Promise((resolve) => {
-          scrollTo({ top, behavior: 'instant' });
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        }), start);
+        await page.evaluate(
+          (top) =>
+            new Promise((resolve) => {
+              scrollTo({ top, behavior: 'instant' });
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            }),
+          start,
+        );
       }
     }
   }

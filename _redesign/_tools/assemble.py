@@ -54,7 +54,7 @@ os.symlink('_posts', f'{OUT}/content/_remix_posts') # every post a second time, 
 assert 'remix_posts:' in read(f'{OUT}/_config.yml'), '_config.yml has to name the collections talks, apps and remix_posts'
 
 # --- what every page shares
-B = f'{SRC}/_base'; SHARED = ('words', 'apps', 'changes', 'marks', 'faces', 'telemetry', 'reader') # small modules that every design reads from the same place
+B = f'{SRC}/_base'; SHARED = ('words', 'apps', 'changes', 'marks', 'faces', 'telemetry', 'reader', 'exits', 'dwell', 'linking') # small modules that every design reads from the same place
 shared = lambda s: re.sub(rf'/assets/site/({"|".join(SHARED)})\.js', PARTS + r'/\1.js', s).replace('/assets/site/studio-mark.svg', PARTS + '/studio-mark.svg')
 piece = lambda f, s: put('_includes/remix/' + f, parts_of(inside(s)))
 for f in ('apps.html', 'content.html', 'front.html', 'draw.html', 'direct.html', 'about-data.html'): piece(f, read(f'{LIVE}/{f}'))

@@ -159,20 +159,4 @@ for (const box of boxes) {
     if (b.dataset.step) apps[b.dataset.step > 0 ? 'next' : 'prev']();
     else if (b.dataset.app) apps.go(Number(b.dataset.app));
   });
-  box.querySelector('.apps-nav')?.addEventListener('keydown', (e) => {
-    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (d) apps[d > 0 ? 'next' : 'prev']();
-  });
-  // a finger drawn across the words
-  let start = null;
-  box.addEventListener(
-    'pointerdown',
-    (e) => (start = e.pointerType === 'mouse' ? null : [e.clientX, e.clientY]),
-  );
-  box.addEventListener('pointerup', (e) => {
-    if (!start) return;
-    const [x, y] = [e.clientX - start[0], e.clientY - start[1]];
-    start = null;
-    if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 1.6) apps[x < 0 ? 'next' : 'prev']();
-  });
 }

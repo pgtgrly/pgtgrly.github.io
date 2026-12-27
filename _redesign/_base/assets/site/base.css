@@ -296,24 +296,18 @@ a {
   visibility: hidden;
 }
 
-/* ---- the studio's apps, one at a time (apps-start.html). Without a script: a row to swipe through ----
+/* ---- the studio's apps, one at a time (apps-start.html). Without a script: a list ----
    A design dresses the buttons with these: --app-size (a button), --app-dot, --app-w (the narrowest the words may get). */
 .apps {
   min-width: var(--app-w, min(16rem, 76vw));
   max-width: 100%;
   contain: inline-size; /* a longer line must not widen the sign it stands on */
-  touch-action: pan-y pinch-zoom;
-}
-:where(.apps-row) {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
 }
 :where(.apps-row > .app) {
-  flex: 0 0 100%;
   min-width: 0;
-  scroll-snap-align: start;
+}
+.apps:not(.one-by-one) > .apps-row > .app + .app {
+  margin-top: 1.5rem;
 }
 .one-by-one > .apps-row {
   display: grid;
@@ -374,7 +368,20 @@ a {
 }
 @media (pointer: coarse) {
   .apps {
-    --app-size: 2.6rem;
+    --app-size: 2.75rem;
+  }
+  .one-by-one > .apps-nav {
+    flex-wrap: wrap;
+  }
+  .apps > .apps-nav > button {
+    flex: none;
+    min-width: max(44px, 2.75rem);
+    min-height: max(44px, 2.75rem);
+  }
+  :where(body:has(.exits) :is(nav, .top, li, .links, .outs) a, .foot a) {
+    display: inline-block;
+    min-height: 44px;
+    padding-block: 0.6em;
   }
 }
 [data-other-app] [data-featured] {
@@ -443,6 +450,12 @@ a {
   background: var(--paper);
   padding: 5rem min(1.2rem, 5vw) 3rem;
   pointer-events: auto;
+}
+/* A scene may delay its own lettering. The stand-in and the two exits must still be there. */
+html[data-starting] #first-view,
+html[data-starting] .exits.exits.exits {
+  animation: none;
+  visibility: visible;
 }
 html[data-starting] .exits.exits.exits {
   z-index: 91;
@@ -546,7 +559,7 @@ html[data-starting] .exits.exits.exits button {
 .exits.exits.exits {
   position: absolute;
   z-index: 60;
-  top: var(--exits-top, 0.35rem);
+  top: calc(var(--exits-top, 0.35rem) + 0.6rem);
   right: var(--exits-side, max(0.8rem, env(safe-area-inset-right)));
   display: flex;
   gap: var(--exits-gap, 1.1rem);
@@ -571,14 +584,28 @@ html[data-starting] .exits.exits.exits button {
 }
 .exits.exits.exits :is(a, [data-tune]) {
   display: block;
-  padding: 0.75rem var(--exits-pad, 0.1rem); /* room for a fingertip */
-  background: var(--exits-chip, none); /* where the menu's links have a label behind them, so do these */
+  position: relative;
+  isolation: isolate;
+  padding: 0.15rem var(--exits-pad, 0.1rem) 1.5rem;
+  min-height: 44px;
+  background: transparent;
   border-radius: var(--exits-round, 0.2rem);
   color: var(--exits-ink, inherit);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
   text-shadow: var(--exits-halo, none);
+}
+/* The label hugs the letters. The rest of the touch target extends down, away from the row above. */
+.exits.exits.exits :is(a, [data-tune])::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: calc(1.2em + 0.3rem);
+  background: var(--exits-chip, none);
+  border-radius: inherit;
+  pointer-events: none;
 }
 .exits.exits.exits :is(a, [data-tune]):hover {
   text-decoration-thickness: 2px;
