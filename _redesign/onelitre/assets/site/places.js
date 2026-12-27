@@ -749,7 +749,21 @@ function mark(p, cx, cy, R, disc, bomb, seed) {
   }
   p.dome(fx, fy, 0.058 * R, 0.058 * R, { z: 0.1, h: 0.01, id: seed, hand: 0 });
 }
-function studio(A, H, tall, w) {
+// Five reservoirs under the mascot shelf supply the new cut in the wall.
+function wells(p, x0, x1, y, h) {
+  const gap = (x1 - x0) / 5;
+  const layers = ['yellow', 'green', 'red', 'violet', 'blue'];
+  for (let i = 0; i < layers.length; i++) {
+    const x = x0 + (i + 0.5) * gap;
+    const id = bowl(p, 'well', 252, [0, 0, 0], parts(layers[i], 105), { round: 0.012 });
+    const r = Math.min(gap * 0.33, h * 0.49);
+    p.ring(x, y + h / 2, r * 0.99, r * 0.13, { z: 0.005, h: 0.027 });
+    p.dome(x, y + h / 2, r * 0.88, r * 0.88, { z: 0.025, h: -0.035, id, flat: 1, bevel: 0.006 });
+    if (i + 1 < layers.length)
+      p.rod(x + r * 1.04, y + h / 2, x + gap - r * 1.04, y + h / 2, 0.0045, { z: 0.008, h: 0.012 });
+  }
+}
+function studio(A, H, tall, w, { tray = false } = {}) {
   const p = new Place(A, H),
     one = w.studio?.line?.[0]?.replace(/[.!]+$/, '').toUpperCase() || 'GAMES',
     rows = one.split(' ');
@@ -761,6 +775,7 @@ function studio(A, H, tall, w) {
   gutter(p, tall ? 0.026 : 0.04);
   if (tall) words(p, [[one, 0.03, A - 0.03, 0.056, 0.128]], wish, cap);
   else words(p, [[one, 0.05 * A, A * 0.95, 0.088, 0.272]], wish, cap);
+  const app = tray;
   const disc = bowl(p, 'disc', 420, [0, 0, 0], parts('orange', 400), { round: 0.05, lit: [0, 0, 0] }),
     bomb = coat(p, 'bomb', 270, [0, 0, 0], [85, 85, 85], { lit: [0, 0, 0] }),
     seed = coat(p, 'spark', 14, [0, 0, 0], parts('orange', 12), { lit: [0, 0, 0] }),
@@ -772,7 +787,14 @@ function studio(A, H, tall, w) {
     cx = tall ? 0.034 + R : A * 0.055 + R,
     cy = tall ? 0.178 + R : 0.625;
   gutter(p, tall ? 0.156 : 0.318, { outs: [cx] });
-  mark(p, cx, cy, R, disc, bomb, seed);
+  if (app) {
+    const id = bowl(p, 'emblem', 325, [0, 0, 0], parts('red', 312), { round: 0.018, z: 0.034 });
+    p.dome(cx, cy, R, R, { z: 0, h: 0.036, bevel: 0.018, flat: 1, hand: 0 });
+    p.ring(cx, cy, R * 0.923, 0.006, { z: 0.032, h: 0.008 });
+    // One circular well for all the other apps. Exchange the printing plate inside it.
+    p.dome(cx, cy, R * 0.893, R * 0.893, { z: 0.034, h: -0.031, id, flat: 1, bevel: 0.006 });
+    p.insert = [cx, cy, R, id];
+  } else mark(p, cx, cy, R, disc, bomb, seed);
   const y = tall ? cy + R + 0.022 : 0.372,
     x0 = tall ? 0.03 : A * 0.055 + 2 * R + A * 0.045,
     s = tall ? R * 1.3 : 0.124,
@@ -783,18 +805,20 @@ function studio(A, H, tall, w) {
     gx = tall ? (x1 - x0 - t * many) / (many - 1) : 0.014,
     X = (i) => x0 + i * (t + gx);
   const ledge = y + h + 0.016;
-  tiles.forEach(({ letter: c, i, late }) => {
-    p.box(X(i), y, t, h, { z: 0, h: 0.034, bevel: 0.01 });
-    p.letters(c, X(i) + t * 0.14, X(i) + t * 0.86, y + h * 0.15, y + h * 0.85, {
-      z: 0.034,
-      h: -0.03,
-      pen: 0.17,
-      hold: () =>
-        late
-          ? bowl(p, c, 170, [0, 0, 0], [0, 0, 0], { letter: 1, lit: parts('orange', 165) })
-          : bowl(p, c, 230, [0, 0, 0], [0, 225, 0], { letter: 1 }),
+  if (app) wells(p, x0, x1, y, h);
+  else
+    tiles.forEach(({ letter: c, i, late }) => {
+      p.box(X(i), y, t, h, { z: 0, h: 0.034, bevel: 0.01 });
+      p.letters(c, X(i) + t * 0.14, X(i) + t * 0.86, y + h * 0.15, y + h * 0.85, {
+        z: 0.034,
+        h: -0.03,
+        pen: 0.17,
+        hold: () =>
+          late
+            ? bowl(p, c, 170, [0, 0, 0], [0, 0, 0], { letter: 1, lit: parts('orange', 165) })
+            : bowl(p, c, 230, [0, 0, 0], [0, 225, 0], { letter: 1 }),
+      });
     });
-  });
   gutter(p, ledge, tall ? {} : { x0: x0 - 0.03 });
   if (tall)
     (p.box(cx + R + 0.03, y - 0.02, A, 0.012, { z: 0, h: 0.04, bevel: 0.004 }),

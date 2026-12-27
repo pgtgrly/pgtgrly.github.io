@@ -122,7 +122,7 @@ html:not(.js) .live {
   display: none;
 }
 .act a:hover,
-.act button:hover,
+.act button:where(:not(.apps-nav > *)):hover,
 .top a:hover {
   color: #c3140f;
 }
@@ -300,7 +300,9 @@ html:not(.js) .live {
     --art: 86.4svh;
   }
   .studio {
-    --art: 51svh;
+    --art: 48svh;
+    font-size: 1rem;
+    line-height: 1.32;
     min-height: 104svh;
   }
   .studio .both > * {
@@ -314,11 +316,15 @@ html:not(.js) .live {
     grid-column: 1;
   }
   .studio h2 {
-    font-size: clamp(1.42rem, 6.95vw, 2.85rem);
+    font-size: clamp(1.34rem, 6.1vw, 2.85rem);
     margin-bottom: 0.3em;
   }
+  .studio .app h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.2rem;
+  }
   .studio .copy.right {
-    margin-top: 0.55rem;
+    margin-top: 0.18rem;
   }
   .studio .copy p + p {
     margin-top: 0.25rem;

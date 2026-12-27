@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A wall painted with one litre of water: what a hand does to it, small things that move, and the clock.
+import { apps } from './apps.js';
 import { state } from './state.js';
 import { mix, smooth } from './kit/shape.js';
 import { root, canvas, q, pin, still, inner, world } from './onelitre.js';
-import { G, P, led, W, U, A, tall, tops, places, RES, fit } from './stage.js';
+import { G, P, led, W, U, A, tall, tops, places, RES, fit, switchTray } from './stage.js';
 import { wait, stop, m, name, near, ask, view, advance } from './step.js';
 import { pass, render } from './draw.js';
 import { wake, settle } from './pace.js';
@@ -125,11 +126,41 @@ const resized = () => {
     }
   }, 120);
 };
+// The pots take the first pour. Every moving drop belongs to the original litre.
+function recast({ d }) {
+  if (!W) return;
+  if (name(stop) === 'studio') state.phase = 1;
+  switchTray();
+  advance(0.012);
+  if (!still && !pin) {
+    const target = led.things.find((o) => o?.name === 'emblem' && o.place === stop);
+    if (target) {
+      const cups = led.things.filter((o) => o?.name === 'well' && o.seen);
+      for (let k = 0; k < 3; k++) {
+        let left = Math.floor(target.n[k] * 0.62);
+        for (const cup of cups) {
+          const n = Math.max(0, Math.min(led.room(cup), left));
+          for (let i = 0; i < n; i++) led.put(cup, led.take(target, k));
+          left -= n;
+        }
+      }
+      target.sv = d * 2;
+    }
+    state.fidget = state.t;
+  }
+  if (still || pin) {
+    render();
+    tell();
+  }
+}
 const start = () => {
   if (!pin && G.busy(P)) return setTimeout(start, 40);
   if (!fit()) return addEventListener('resize', start, { once: true });
   addEventListener('resize', resized);
-  if (!inner) new ResizeObserver(resized).observe(document.body);
+  if (!inner) {
+    new ResizeObserver(resized).observe(document.body);
+    apps.onFrame(recast);
+  }
   Object.assign(world, { led, advance, render, m, DO, thing, act });
   Object.defineProperty(world, 'places', { get: () => places });
   Object.defineProperty(world, 'state', {
