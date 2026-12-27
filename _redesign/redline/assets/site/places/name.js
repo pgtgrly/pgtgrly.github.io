@@ -8,8 +8,8 @@ const FLOOR = -7;
 const COMES = 1.3; // seconds a letter takes from behind us to its place
 const AFTER = 0.11; // and so much later comes the next
 
-const GLOWS = 3; // seconds the light in it takes to come up
-const EDGE = 1; // how bright its rim is before
+const GLOWS = 1.55; // seconds the light in it takes to come up
+const EDGE = 2; // how bright its rim is before
 
 /** How the two words stand: high, tall, deep, gap: a letter; at: the middle of the word; way: how it is turned. */
 const WIDE = [
@@ -77,7 +77,7 @@ export class Name {
         rim: EDGE + (4.4 - EDGE) * on,
         wall: (lit) => (0.55 + lit * 1.7) * on,
         lining: (lit) => (x, y, z) => (3.7 + lit * 0.5 - Math.max(0, lamp - z) * 1.75) * on,
-        back: 3.1 * on,
+        back: 3.65 * on,
       });
     }
   }

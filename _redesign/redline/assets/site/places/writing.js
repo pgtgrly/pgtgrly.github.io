@@ -35,7 +35,7 @@ export class Writing {
       : { at: [-1.75, 1.75, 5.6], high: 0.36, most: 6 };
   }
 
-  /** The visitor points at this title: its page comes to the front. */
+  /** Focusing a title brings its page to the front. */
   pick(i) {
     const n = this.pages.length;
     if (n < 2) return;

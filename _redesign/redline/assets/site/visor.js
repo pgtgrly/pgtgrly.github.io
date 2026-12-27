@@ -1,10 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the eye gets to see: every lamp a tall soft dot of whole pixels, the red haze round what is bright, and the rim of the visor, so close that it is out of focus. The rim has no light of its own: it only catches some of the picture's.
+import { linked } from './linking.js';
 import { LINES } from './tube.js';
 
 const FADE = 0.09; // seconds the eye holds on to a lamp: it takes the shimmer out of everything that moves
-export const RED = [255, 31, 20]; // the one colour, at its brightest
-export const LIGHT = [0, 0.17, 0.38, 0.66, 1]; // and how much of it each level is
+export const RED = [255, 55, 39]; // the one colour, at its brightest
+export const LIGHT = [0, 0.24, 0.48, 0.76, 1]; // and how much of it each level is
 
 const VERTEX = `#version 300 es
 void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(p, 0., 1.); }`;
@@ -59,25 +60,27 @@ export class Visor {
       const s = gl.createShader(type);
       gl.shaderSource(s, text);
       gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
       return s;
     };
     const p = gl.createProgram();
     gl.attachShader(p, compile(gl.VERTEX_SHADER, VERTEX));
     gl.attachShader(p, compile(gl.FRAGMENT_SHADER, FRAGMENT));
     gl.linkProgram(p);
-    gl.useProgram(p);
-    gl.bindVertexArray(gl.createVertexArray());
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    for (const [k, v] of [
-      [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR],
-      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-    ])
-      gl.texParameteri(gl.TEXTURE_2D, k, v);
-    this.at = (name) => gl.getUniformLocation(p, name);
+    linked(gl, p, () => {
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      gl.useProgram(p);
+      gl.bindVertexArray(gl.createVertexArray());
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      for (const [k, v] of [
+        [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR],
+        [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+        [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+      ])
+        gl.texParameteri(gl.TEXTURE_2D, k, v);
+      this.at = (name) => gl.getUniformLocation(p, name);
+    });
   }
 
   /** size: the window in real pixels. m: from measure(). */

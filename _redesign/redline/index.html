@@ -14,8 +14,8 @@ layout: null
 <canvas class="world" data-world="page" aria-hidden="true"></canvas>
 {% include exits.html %}
 <header class="stop" data-stop="name"><div class="view">
-  <h1>Pranav Garg</h1>
-  <div class="words bio"><p>{{ t.bio }}</p><label class="dial">Mirror <input type="range" min="0" max="100" value="100" data-mirror></label><p class="aside">Slow the mirror down, and see what all this is made of.</p></div>
+  <h1>{{ t.name }}</h1>
+  <div class="words bio"><p>{{ t.bio }}</p><nav class="destinations" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav></div>
 </div></header>
 <main id="more">
   <section class="stop" data-stop="job" aria-labelledby="h-j"><div class="view">
@@ -23,14 +23,14 @@ layout: null
   </div></section>
   <section class="stop" data-stop="talks" aria-labelledby="h-t"><div class="view">
     <div class="words"><h2 id="h-t">Talks</h2>
-    <ul class="talks">{% for k in t.talks %}<li data-town="{{ k.place }}"><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul><p class="aside look">One planet for each talk, with the name of the town going round it.</p></div>
+    <ul class="talks">{% for k in t.talks %}<li data-town="{{ k.place }}"><a href="{{ k.url }}"><b>{{ k.short }}</b><span>{{ k.event }}, <span class="place">{{ k.place }}</span></span></a></li>{% endfor %}</ul><p class="aside look">One planet for each talk, with the name of the town going round it.</p></div>
   </div></section>
   <section class="stop" data-stop="writing" aria-labelledby="h-w"><div class="view">
-    <div class="words writing"><h2 id="h-w">Writing</h2><ol>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol><p><a href="/blog/">{{ t.say.posts }}</a></p><p class="aside"><span class="desk">Point at a title, and its page comes to the front.</span><span class="hand">Stay for a moment, and the next page comes forward.</span></p></div>
+    <div class="words writing"><h2 id="h-w">Writing</h2><ol>{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b><span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ol><p><a href="/blog/">{{ t.say.posts }}</a></p><p class="aside">Stay for a moment and the next page comes forward.</p></div>
   </div></section>
   <section aria-labelledby="h-s">
     <div class="stop" data-stop="studio"><div class="view">
-      <div class="words about"><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p><p class="aside">Press one of the two, and see what they do.</p></div>
+      <div class="words about"><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p><p class="aside">Tap either figure to wake it.</p></div>
     </div></div>
     {% if game %}<div class="stop" data-stop="apps"><div class="view">
       <div class="words shown">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
@@ -44,10 +44,8 @@ layout: null
   <div class="words find"><h2>Find me</h2>
   <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul><p class="aside look">The mirror is running down. This line is all there ever was.</p></div>
 </div></footer>
-<p class="aside hint" data-hint hidden><span class="desk">Cross your eyes until two pictures become three, then look at the middle one.</span><span class="hand">Put the phone in a viewer, or look far through it until two pictures become three.</span><span class="upright">Turn the phone on its side.</span></p>
 <div class="tools">
-  <button type="button" data-eyes aria-pressed="false">Both eyes</button>
-  <button type="button" data-rest aria-pressed="false">Rest your eyes</button>
+  <button type="button" data-rest>Pause motion</button>
   <button type="button" data-sound aria-pressed="false">Sound on</button>
 </div>
 <script type="module" src="/assets/site/scene.js"></script>
