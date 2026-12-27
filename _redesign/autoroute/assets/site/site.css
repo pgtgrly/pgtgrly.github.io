@@ -648,3 +648,68 @@ html:not(.js) .ports li {
   }
 }
 /* end */
+.js .memory {
+  background: #080e19ee;
+  box-shadow: 0 0 0 0.4em #080e19ee;
+}
+@media (max-width: 40rem) {
+  html:not([data-starting]) .front .exits.exits.exits {
+    left: var(--gutter);
+    right: auto;
+    --exits-top: 49px;
+  }
+  .js .top {
+    background: linear-gradient(#020a08f5 55%, #020a0800);
+    padding-bottom: 3.7rem;
+  }
+  .top a,
+  .top button {
+    min-height: 44px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+.tall .next .apps {
+  --app-size: 4.5rem;
+  --app-dot: 1.1rem;
+}
+.tall .next .apps-nav {
+  margin: 0;
+  gap: 0.18rem;
+}
+.tall .next .apps-nav button {
+  min-height: 72px;
+  min-width: 65px;
+}
+.tall .shop .go {
+  margin-top: 0.28em;
+}
+.tall .shop :is(button.over, a),
+.tall .memory .all a,
+.tall .app .fall a {
+  display: inline-block;
+  min-height: 72px;
+  align-content: center;
+}
+.tall .app .fall:last-child {
+  width: auto;
+  margin-top: 0;
+}
+.tall .memory .all {
+  margin-top: 0.1em;
+}
+.tall .memory h2 {
+  margin-bottom: 0.21em;
+}
+.tall .next p[data-featured] {
+  margin-top: 0;
+}
+.tall .next button.plug {
+  min-height: 72px;
+}
+.tall .outs a {
+  display: inline-block;
+  align-content: center;
+  min-height: 2.7em;
+}

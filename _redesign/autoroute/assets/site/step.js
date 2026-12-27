@@ -14,11 +14,11 @@ import { glow, follow } from './glow.js';
 import { heat } from './scene.js';
 
 /* ---------- the clock ---------- */
-export function step(dt) {
+export function step(dt, elapsed = dt) {
   state.time += dt;
   if (pin == null) {
     const w = state.still ? Math.round(wantU()) : wantU();
-    state.u = state.still ? w : state.u + (w - state.u) * (1 - Math.exp(-dt * 6));
+    state.u = state.still ? w : state.u + (w - state.u) * (1 - Math.exp(-elapsed * 14));
     if (Math.abs(w - state.u) < 0.0004) state.u = w;
   }
   const A = Math.min(LAST, Math.floor(state.u)),
@@ -72,7 +72,7 @@ export function step(dt) {
       S.spark(s.x, s.y + 1, s.z, 2, 26);
     }
   }
-  U.uFlash.value.w = U.uFlash.value.w > 1 ? U.uFlash.value.w * Math.exp(-dt * 6) : 0;
+  U.uFlash.value.w = U.uFlash.value.w > 1 ? U.uFlash.value.w * Math.exp(-elapsed * 14) : 0;
   for (let i = 0; i < 2; i++) E.step(clamp(dt / 2, 0.001, 0.03));
   for (let i = 0; i < 6; i++) {
     const q = smooth(1.2, 7.4, E.v[i]);
@@ -150,14 +150,14 @@ const ONE = new T.Vector3(1, 1, 1);
 function words(lk) {
   for (const [e, s] of spots) {
     const d = Math.abs(state.u - s.stop),
-      near = d < 0.9;
+      near = d < 0.24;
     let m = near ? S.lay(s.x, s.y, s.z, K) : null;
     const o = !m ? 0 : s.k === 'blog' ? smooth(0.8, 1, lk) : s.k === 'talks' ? 0.25 + 0.75 * lv[3] : 1;
     if (m !== s.m) {
       s.m = m;
       if (m) e.style.transform = m;
     }
-    const q = o.toFixed(2);
+    const q = (o * smooth(0.24, 0.13, d)).toFixed(2);
     if (q !== s.o) {
       s.o = q;
       e.style.opacity = q;

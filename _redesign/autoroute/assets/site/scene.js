@@ -130,7 +130,7 @@ function frame(now) {
     }
     return;
   }
-  step(Math.min(0.05, gap / 1000));
+  step(Math.min(0.05, gap / 1000), gap / 1000);
   draw();
   if (gap < 1500) {
     state.slow = state.slow * 0.92 + gap * 0.08;
@@ -199,6 +199,9 @@ window.photograph = (v, warm = 20) => {
 onCanvas(listen);
 size();
 if (pin == null) state.u = state.still ? Math.round(wantU()) : wantU();
+if (S.look.r.getContext().getExtension('KHR_parallel_shader_compile')) {
+  await Promise.all([S.sCu, S.sSk, S.scene].map((scene) => S.look.r.compileAsync(scene, S.cam)));
+}
 for (let i = 0; i < 40; i++) E.step(0.03);
 for (let i = 0; i < 6; i++) lv[i] = smooth(1.2, 7.4, E.v[i]);
 for (let i = 0; i < 3; i++) step(state.still ? 0.05 : 0.016);

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bench the board lies on: its size in this window, where every block of the page sits on it, and what is alive.
+import { dwell } from './dwell.js';
 import { state } from './state.js';
 import { Bench, SPEC } from './bench.js';
 import { Board, TEXT } from './board.js';
@@ -148,8 +149,19 @@ export function size() {
   state.dirty = true;
   return true;
 }
+let moved = 0;
+addEventListener(
+  'scroll',
+  () => {
+    moved = performance.now();
+  },
+  { passive: true },
+);
 export const span = () => H * 2,
-  wantU = () => clamp(scrollY / span(), 0, LAST);
+  wantU = () => {
+    const at = clamp(scrollY / span(), 0, LAST);
+    return performance.now() - moved > 150 ? Math.round(at) : dwell(at, 0.28);
+  };
 
 /* ---------- the current ---------- */
 export function live() {
