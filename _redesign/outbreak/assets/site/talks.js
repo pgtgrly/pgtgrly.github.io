@@ -23,8 +23,8 @@ export class TalksStop {
     this.front = null; // which speaker has stepped forward
     this.links = [...document.querySelectorAll('[data-talk]')];
     for (const [i, a] of this.links.entries()) {
-      for (const on of ['pointerenter', 'focus']) a.addEventListener(on, () => (this.front = i));
-      for (const off of ['pointerleave', 'blur']) a.addEventListener(off, () => (this.front = null));
+      for (const on of ['focus']) a.addEventListener(on, () => (this.front = i));
+      for (const off of ['blur']) a.addEventListener(off, () => (this.front = null));
     }
     this.step = this.links.map(() => 0);
   }
@@ -203,14 +203,14 @@ export class TalksStop {
       for (let i = 1; i < columns.length; i++)
         columns[i].y = clamp(columns[i].y + columns[i].v * small, -40, 70);
     }
-    // a hand in it pushes it aside
+    // a tap in the water pushes it aside
     if (hand.over) {
       const i = Math.round(hand.x / BUTTON);
       const deep = hand.y - (screen.h - this.level - (columns[i]?.y ?? 0));
       if (deep > 0 && deep < 140) {
         for (let k = -4; k <= 4; k++)
           if (columns[i + k]) columns[i + k].v += (Math.abs(k) < 2 ? -260 : 210) * dt * 8;
-        if (hand.held || Math.abs(hand.x - (this.was ?? 0)) > 14) this.splash(hand.x, hand.y, 2);
+        if (Math.abs(hand.x - (this.was ?? 0)) > 14) this.splash(hand.x, hand.y, 2);
       }
       this.was = hand.x;
     }

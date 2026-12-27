@@ -304,20 +304,9 @@ html:not(.js) .sign {
 .lede {
   font-weight: 700;
 }
-/* the end of somebody else's sentence, typed under this one */
-.file .tail {
-  min-height: 1.5em;
-  margin: 0;
-  color: #6a5a7c;
-}
-.file .tail::after {
-  content: '';
-  display: inline-block;
-  width: 0.55em;
-  height: 1em;
-  margin-left: 0.15em;
-  vertical-align: -0.12em;
-  background: var(--hue);
+/* Each file carries its own date and title. */
+.file {
+  overflow-wrap: anywhere;
 }
 .fire {
   margin: 0;
@@ -328,7 +317,8 @@ html.js .games {
 }
 .games .apps {
   --app-size: 2rem;
-  --app-dot: var(--plum);
+  --app-dot: 0.64rem;
+  color: var(--plum);
 }
 .seek {
   min-height: 2.4rem;
@@ -417,10 +407,7 @@ html.js .games {
   border-color: transparent;
   box-shadow: none;
 }
-.lit .win .bar {
-  cursor: grab;
-  user-select: none;
-}
+
 .lit .win .btn,
 .lit .fire .btn {
   background: none;
@@ -725,15 +712,13 @@ html.js:not(.tall) .fire {
 .tall .fire {
   position: absolute;
   right: 0;
-  bottom: 1.2rem;
+  bottom: calc(var(--game-height, 12rem) + 0.65rem);
+  padding: 0.35rem 0.45rem;
 }
 .tall .win h2:not(.bar) {
   font-size: 1.5rem;
 }
 @media (max-height: 43rem) {
-  .tall .tail {
-    display: none;
-  }
   .tall .files {
     gap: 0.45rem;
   }
@@ -783,9 +768,6 @@ html.js:not(.tall) .fire {
   }
   .js .talks li {
     margin-top: 0.35rem;
-  }
-  .js .tail {
-    display: none;
   }
   html.js:not(.tall) .paper {
     top: 0.5rem;
@@ -940,4 +922,45 @@ html.js:not(.tall) .fire {
   .inner .sheet {
     margin: 0 0.6rem 2rem;
   }
+}
+.past-start .chin .strip {
+  display: none;
+}
+.past-start .chin {
+  width: max-content;
+  max-width: calc(100vw - 0.7rem);
+  padding: 0.25rem 0.45rem calc(0.25rem + env(safe-area-inset-bottom));
+  gap: 0.5rem;
+}
+.chin button {
+  min-height: 44px;
+}
+.games .apps-nav button {
+  color: var(--plum);
+}
+.js .end .sign {
+  height: auto !important;
+  min-height: fit-content;
+  border-radius: 3px;
+  background: linear-gradient(100deg, #dfccb3, #f7eedb 42%, #dcc7ab);
+  box-shadow:
+    0 0.2rem 0.3rem #2313064d,
+    inset 0 0 0 2px #876445;
+}
+.js .end .sign a {
+  min-height: 44px;
+}
+.js .btn {
+  min-height: 45px;
+}
+.js .win:is(.games, .all, .house) p a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.tall .win:is(.games, .house) p + p {
+  margin-top: 0.1rem;
+}
+.tall .all {
+  padding-bottom: 0.15rem;
 }

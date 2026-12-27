@@ -247,8 +247,8 @@ export class Jar {
     const lift = clamp(t * 3);
     this.lid.position.set(-0.12 * lift, 1.07 + 0.34 * Math.sin(lift * Math.PI * 0.5), 0.05 * lift);
     this.lid.rotation.z = lift * 0.9;
-    this.card.rotation.x = -clamp(t * 4) * 1.35;
-    this.card.position.y = mix(SIGN.y, 0.11, clamp(t * 4));
+    this.card.rotation.x = 0;
+    this.card.position.y = SIGN.y;
     const k = clamp((t - 0.16) / 0.84);
     this.limbs.visible = k === 0;
     const rise = clamp(k * 2.2);

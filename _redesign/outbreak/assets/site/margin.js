@@ -85,10 +85,9 @@ const y = pet.getContext('2d');
 const lost = document.body.classList.contains('lost');
 let seen = true;
 let last = -1;
-let turn = 0; // -1 to 1: where the pointer is from him
-addEventListener('pointermove', (e) => {
-  const r = pet.getBoundingClientRect();
-  turn = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / 300));
+let turn = 0;
+pet.addEventListener('click', () => {
+  turn = turn < 0 ? 1 : -1;
 });
 new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(pet);
 function dog(now) {

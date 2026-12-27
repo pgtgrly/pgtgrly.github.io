@@ -11,7 +11,7 @@ const FALL = 0.42; // seconds in the air
 const REST = 0.22; // seconds it lies there before it starts
 const PACE = 1.25; // seconds to write a letter
 const AGAIN = 3.6; // seconds between two letters being written again
-const TAG = 'Drag this'; // on a small tag beside one of the windows, until somebody has
+const TAG = 'Tap this'; // on a small tag beside one of the windows, until somebody has
 const FORGET = 13; // seconds after which the visitor's own trails are cleared away
 
 const letters = (screen, strokes) => {
@@ -81,7 +81,7 @@ export class NameStop {
       Object.assign(l, { state: 'away', tip: null });
     }
   }
-  tick(dt, { hand, still }) {
+  tick(dt, { still }) {
     for (const l of this.letters) {
       l.t += dt;
       if (l.state === 'waiting' && l.t >= FALL) {
@@ -97,11 +97,6 @@ export class NameStop {
       }
     }
     if (still) return;
-    if (hand.held) {
-      this.told = true;
-      this.mess = Math.max(this.mess, 0.01);
-      this.quiet = 0;
-    }
     this.quiet = (this.quiet ?? 0) + dt;
     if (this.mess && this.quiet > FORGET) {
       this.mess = 0;
@@ -120,11 +115,12 @@ export class NameStop {
       l.state = 'writing';
     }
   }
-  // somebody who takes hold of the tag means the window
-  press(x, y) {
+  tap(x, y) {
     const [a, b] = this.tag ?? [-999, 0];
-    if (Math.abs(x - a) > 50 || Math.abs(y - b) > 18) return null;
-    return this.loose.grab(this.letters.at(-1).tip, x, y);
+    if (Math.abs(x - a) > 58 || Math.abs(y - b) > 32) return false;
+    this.told = true;
+    this.wait = 0;
+    return true;
   }
   over() {
     this.tag = null;
