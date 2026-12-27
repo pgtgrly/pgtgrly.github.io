@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await import('/remix/worlds/timessquare/scene.js').catch((e)=>{
+await (["/remix/worlds/timessquare/scene.js","/remix/parts/kit/world.js","/remix/parts/kit/three.min.js","/remix/parts/kit/shape.js","/remix/parts/kit/look.js","/remix/parts/kit/geo.js","/remix/worlds/timessquare/square/stuff.js","/remix/worlds/timessquare/square/signs.js","/remix/parts/kit/strokes.js","/remix/parts/kit/studio.js","/remix/parts/faces.js","/remix/worlds/timessquare/square/boards.js","/remix/worlds/timessquare/square/ads.js","/remix/worlds/timessquare/square/place.js","/remix/worlds/timessquare/square/build.js","/remix/worlds/timessquare/square/tower.js","/remix/worlds/timessquare/square/canyon.js","/remix/worlds/timessquare/square/displays.js","/remix/worlds/timessquare/square/street.js","/remix/worlds/timessquare/square/show.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/parts/kit/nature.js","/remix/worlds/timessquare/square/life.js","/remix/parts/kit/life.js","/remix/worlds/timessquare/square/touch.js","/remix/worlds/timessquare/square/noise.js","/remix/worlds/timessquare/square/hold.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/timessquare/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

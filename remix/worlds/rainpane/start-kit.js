@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await import('/remix/worlds/rainpane/scene.js').catch((e)=>{
+await (["/remix/worlds/rainpane/scene.js","/remix/parts/kit/shape.js","/remix/worlds/rainpane/page.js","/remix/worlds/rainpane/hours.js","/remix/worlds/rainpane/town.js","/remix/parts/kit/strokes.js","/remix/worlds/rainpane/glass.js","/remix/worlds/rainpane/gl.js","/remix/worlds/rainpane/street.js","/remix/worlds/rainpane/mist.js","/remix/worlds/rainpane/pane.js","/remix/worlds/rainpane/frame.js","/remix/worlds/rainpane/drops.js","/remix/worlds/rainpane/written.js","/remix/worlds/rainpane/script.js","/remix/worlds/rainpane/hand.js","/remix/worlds/rainpane/more.js","/remix/worlds/rainpane/breath.js","/remix/worlds/rainpane/sign.js","/remix/worlds/rainpane/storm.js","/remix/worlds/rainpane/crew.js","/remix/worlds/rainpane/crew-form.js","/remix/worlds/rainpane/idle.js","/remix/worlds/rainpane/doodles.js","/remix/worlds/rainpane/fingers.js","/remix/worlds/rainpane/controls.js","/remix/worlds/rainpane/heard.js","/remix/parts/sound/sound.js","/remix/parts/sound/voices.js","/remix/parts/sound/theory.js","/remix/worlds/rainpane/tune.js","/remix/parts/sound/score.js","/remix/worlds/rainpane/stops.js","/remix/worlds/rainpane/drop.js","/remix/worlds/rainpane/studio.js","/remix/parts/marks.js","/remix/worlds/rainpane/talks.js","/remix/worlds/rainpane/race.js","/remix/worlds/rainpane/hello.js","/remix/worlds/rainpane/sill.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/rainpane/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

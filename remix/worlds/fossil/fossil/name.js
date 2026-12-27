@@ -45,11 +45,16 @@ const k=r*size(s/w.len),
 [x,y]=w.at(s+k*0.45),
 a=smoothTurn(w,s+k*0.45,k*0.8);
 g.push(
-at(vertebra(0.078*rough),x,y,z+Math.sin(s*0.3)*0.6,0,0,a-PI/2+Math.sin(s*1.7)*0.05,[
-k,
-k*0.98,
-k,
-]),
+at(
+vertebra(0.078*rough),
+x,
+y,
+z+Math.sin(s*0.3)*0.6,
+0,
+0,
+a-PI/2+Math.sin(s*1.7)*0.05,
+[k,k*0.98,k],
+),
 );
 if(ribs){
 const l=ribs(s/w.len)*r;
@@ -82,7 +87,15 @@ return g;
 }
 const bar=(ax,ay,bx,by,r,seed)=>{
 const l=Math.hypot(bx-ax,by-ay);
-return at(long(l,r,seed,(r/4.4)*rough),ax,ay,r*0.22,0,0,Math.atan2(by-ay,bx-ax)-PI/2);
+return at(
+long(l,r,seed,(r/4.4)*rough),
+ax,
+ay,
+r*0.22,
+0,
+0,
+Math.atan2(by-ay,bx-ax)-PI/2,
+);
 };
 
 const BONE=['#f4ead2','#ecdfc0','#f8f0dc','#e8d8b6','#f1e5ca','#f5ecd5'],
@@ -178,7 +191,11 @@ const body=(t)=>0.5+0.56*smooth(0,0.4,t),
 ribs=(t)=>1.25*smooth(0.2,0.42,t)*smooth(0.93,0.72,t);
 return[
 tint(spine(line,r*0.92,{size:body,ribs}),i),
-tint(at(skull(true,0.0165*rough),w*0.9,h*0.425,r*0.35,0,0,PI/2+0.04,(w*0.62)/0.95),i+2,0.24),
+tint(
+at(skull(true,0.0165*rough),w*0.9,h*0.425,r*0.35,0,0,PI/2+0.04,(w*0.62)/0.95),
+i+2,
+0.24,
+),
 ];
 },
 };

@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "marble", "title": "Marble machine", "says": "A marble run whose rails spell my name.", "theme_color": "#0c2b29", "og_alt": "The name Pranav Garg bent out of steel rails on a dark green workshop wall, with glass marbles racing through the letters.", "pair": 48, "apps": "flip", "type": ["signika.woff2", "bree-serif-400.woff2"], "modules": ["scene", "shared", "play", "tune", "faces", "words", "apps", "marks", "run/track", "run/letters", "run/lay", "run/mini", "run/rails", "run/marbles", "run/loose", "run/glass", "room/stuff", "room/tools", "room/wall", "room/workshop", "stops/gate", "stops/post", "stops/shelf", "stops/word", "stops/bells", "stops/bomb", "stops/smoke", "stops/board", "stops/showing", "stops/wheel", "stops/beams", "stops/funnel", "stops/lift", "crew/crew", "crew/botch", "crew/fetch", "crew/wood", "view/camera", "view/signs", "sound/sound", "kit/three.min", "kit/world", "kit/look", "kit/geo", "kit/shape", "kit/studio", "kit/mascot"]}
+look: {"name": "marble", "first_ink": "#fff", "title": "Marble machine", "says": "A marble run whose rails spell my name.", "theme_color": "#0c2b29", "og_alt": "The name Pranav Garg bent out of steel rails on a dark green workshop wall, with glass marbles racing through the letters.", "pair": 48, "apps": "flip", "type": ["signika.woff2", "bree-serif-400.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "marble", "title": "Marble machine", "says": "A marble run whose 
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/marble/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/marble/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
@@ -43,7 +47,7 @@ look: {"name": "marble", "title": "Marble machine", "says": "A marble run whose 
 </main>
 <footer class="stop end" data-stop="end"><div class="sign cream" data-at="5" data-plate="cream">
   <h2>That’s the bottom</h2><p class="aside look">The lift takes the marbles back up. You can go with them.</p>
-  <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/remix/blog/">{{ t.say.blog }}</a></p><p class="go"><a href="#top">Back to the top</a></p></div>
+  <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p class="go"><a href="#top">Back to the top</a></p></div>
 </footer>
 <p class="keys" data-over><button type="button" data-do="ride" aria-pressed="false">Ride a marble</button><button type="button" data-do="gate">Shut the gate</button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <script type="module" src="/remix/worlds/marble/start-kit.js"></script>

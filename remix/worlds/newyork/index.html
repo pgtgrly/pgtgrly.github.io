@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "newyork", "title": "New York walk", "says": "A walk from a wet dusk to a snowy dawn, with the site on the signs.", "theme_color": "#1a1420", "og_alt": "A wet New York square at dusk. The name Pranav Garg stands across the front of a narrow block in giant red letters full of light bulbs, and the road below holds all of it upside down.", "pair": 51, "apps": "slide", "music": "along", "type": ["libre-franklin.woff2"]}
+look: {"name": "newyork", "first_ink": "#fff", "title": "New York walk", "says": "A walk from a wet dusk to a snowy dawn, with the site on the signs.", "theme_color": "#1a1420", "og_alt": "A wet New York square at dusk. The name Pranav Garg stands across the front of a narrow block in giant red letters full of light bulbs, and the road below holds all of it upside down.", "pair": 51, "apps": "slide", "music": "along", "type": ["libre-franklin.woff2"]}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "newyork", "title": "New York walk", "says": "A walk from a wet d
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/parts/kit/three.min.js"><link rel="modulepreload" href="/remix/worlds/newyork/scene.js"><link rel="modulepreload" href="/remix/worlds/newyork/city/stuff.js">
+<link rel="modulepreload" href="/remix/worlds/newyork/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#walk">Skip to the first shop</a>
@@ -53,7 +57,7 @@ look: {"name": "newyork", "title": "New York walk", "says": "A walk from a wet d
 <footer class="stop end" data-stop="end">
   <div class="board plates" data-board="plates">
     <h2>Where to next?</h2>
-    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/remix/blog/">{{ t.say.blog }}</a></p>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p>
     <p class="go"><a class="cab" href="#top" data-cab>Take a cab back to the start</a></p>
   </div>
 </footer>

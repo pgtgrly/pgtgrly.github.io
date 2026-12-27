@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "mountain", "title": "Mountain of cloth", "says": "Forty sheets of dyed cloth, hung one behind another, with my name along the ridge.", "early": "js", "gl": true, "theme_color": "#0c0e22", "og_alt": "Hanging sheets of thin dyed cloth, one behind another, lit from behind before sunrise. The crest of the furthest dark ridge is cut into the letters PRANAV GARG.", "pair": 53, "apps": "fold", "type": ["buenard.woff2"], "name_first": true}
+look: {"name": "mountain", "first_ink": "#fff", "title": "Mountain of cloth", "says": "Forty sheets of dyed cloth, hung one behind another, with my name along the ridge.", "early": "js", "gl": true, "theme_color": "#0c0e22", "og_alt": "Hanging sheets of thin dyed cloth, one behind another, lit from behind before sunrise. The crest of the furthest dark ridge is cut into the letters PRANAV GARG.", "pair": 53, "apps": "fold", "type": ["buenard.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -11,9 +11,29 @@ look: {"name": "mountain", "title": "Mountain of cloth", "says": "Forty sheets o
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/mountain/scene.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/cloth.js">
-<link rel="modulepreload" href="/remix/worlds/mountain/valley.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/climb.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/gl.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/day.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/hands.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/sheets.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/ridges.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/letters.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/figures.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/camp.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/sewn.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/prints.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/mountain/valley.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -55,7 +75,7 @@ look: {"name": "mountain", "title": "Mountain of cloth", "says": "Forty sheets o
   </section>
   <section class="stop last" aria-labelledby="h-links">
     <div class="copy"><div class="words"><h2 id="h-links">Find me</h2>
-      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
       <p class="go lit-only"><button type="button" data-sound aria-pressed="false" hidden>Sound on</button></p></div></div>
   </section>
 </main>

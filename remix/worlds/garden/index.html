@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "garden", "title": "Sand garden", "says": "A raked garden through a whole year, with my name in the sand and two gardeners who put every scratch right again.", "early": "js", "early_inner": "js", "gl": true, "theme_color": "#cbbba3", "og_alt": "A raked sand garden from above in low morning sun. The name Pranav Garg is raked deep into the sand, with grooves running round every letter and round some mossy stones. A robot made of flowerpots stands by with a rake, a robot dog beside it, and a few cherry petals lie about.", "pair": 16, "apps": "grow", "type": ["shippori-mincho-400.woff2", "shippori-mincho-700.woff2"], "modules": ["scene", "kit/three.min", "kit/shape", "kit/nature", "world", "view", "year", "page", "plan", "hand", "sand", "things/surfaces", "things/seat", "things/fireflies", "things/litter", "things/trees", "crew/gardeners", "stops/name", "stops/pond", "stops/talks", "stops/studio", "stops/writing", "stops/hello", "stops/strip", "pond/pond", "studio/studio", "kit/look", "kit/geo", "sound/sound", "tune", "raking", "things/stones", "things/paper", "things/rakes", "crew/botch", "crew/fetch", "crew/mess", "crew/pottery", "crew/sled", "crew/tool", "crew/walker", "pond/boards", "pond/plants", "crew/moves", "pond/bank", "pond/heron", "pond/koi", "pond/spout", "pond/water", "apps", "words", "studio/fizz", "studio/leaves", "studio/letters", "studio/stone", "sound/voices", "sound/theory", "sound/score", "kit/strokes", "kit/mascot", "crew/poses", "kit/life", "changes", "marks", "faces", "kit/studio", "kit/mascot-flat"]}
+look: {"name": "garden", "first_ink": "#000", "title": "Sand garden", "says": "A raked garden through a whole year, with my name in the sand and two gardeners who put every scratch right again.", "early": "js", "early_inner": "js", "gl": true, "theme_color": "#cbbba3", "og_alt": "A raked sand garden from above in low morning sun. The name Pranav Garg is raked deep into the sand, with grooves running round every letter and round some mossy stones. A robot made of flowerpots stands by with a rake, a robot dog beside it, and a few cherry petals lie about.", "pair": 16, "apps": "grow", "type": ["shippori-mincho-400.woff2", "shippori-mincho-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,6 +10,11 @@ look: {"name": "garden", "title": "Sand garden", "says": "A raked garden through
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/garden/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -47,7 +52,7 @@ look: {"name": "garden", "title": "Sand garden", "says": "A raked garden through
   </div></section>
   <section class="part hello" data-part="5" id="hello" aria-labelledby="h5"><div class="plot">
     <h2 class="raked" id="h5" data-rake="HELLO">Hello</h2>
-    <div class="note boards"><p class="links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/remix/blog/">{{ t.say.blog }}</a></p><p><button type="button" data-year>Watch another year</button></p></div>
+    <div class="note boards"><p class="links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} </p><p><button type="button" data-year>Watch another year</button></p></div>
   </div></section>
 </main>
 <button type="button" class="sound" data-sound aria-pressed="false">Sound on</button>

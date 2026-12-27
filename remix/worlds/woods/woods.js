@@ -187,7 +187,7 @@ f=u-i;
 return{a:i,b:i+1,t:smooth(0.27,0.73,f),f};
 };
 
-const begin=()=>import('./scene.js');
+const begin=()=>(["/remix/worlds/woods/scene.js","/remix/worlds/woods/state.js","/remix/worlds/woods/stage.js","/remix/worlds/woods/light.js","/remix/worlds/woods/stuff.js","/remix/worlds/woods/mind.js","/remix/worlds/woods/plates.js","/remix/worlds/woods/things.js","/remix/worlds/woods/mood.js","/remix/worlds/woods/voice.js","/remix/worlds/woods/draw.js","/remix/worlds/woods/live.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 
 canvas?.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();

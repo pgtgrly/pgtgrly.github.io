@@ -647,7 +647,8 @@ transition: none;
 --exits-top: 14px;
 --exits-side: 1082px;
 --exits-ink: rgb(20, 16, 13);
---exits-chip: linear-gradient(rgb(246 238 222 / 0.86), rgb(246 238 222 / 0.86)) center / 100% 1.6rem no-repeat;
+--exits-chip: linear-gradient(rgb(246 238 222 / 0.86), rgb(246 238 222 / 0.86)) center / 100% 1.6rem
+no-repeat;
 --exits-pad: 0.5rem;
 --exits-gap: 0.3rem;
 }

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{Look}from'/remix/parts/kit/look.js';
 import{apps}from'/remix/parts/apps.js';
@@ -112,6 +113,7 @@ if(w.i===STUDIO)sound.plank();
 if(still)requestAnimationFrame(draw);
 });
 
+const restoreReading=bookmark('.load');
 root.classList.add('driving');
 $('.dash').hidden=$('.tools').hidden=false;
 if(PIN||still)root.classList.add('now');
@@ -119,6 +121,7 @@ scrollTo(0,0);
 measure(w);
 crew.fit();
 drive.start(0);
+restoreReading((i)=>drive.start(i));
 hands(w,drive,{honk,tap,draw});
 canvas.addEventListener('webglcontextlost',()=>fail('the graphics card let go'));
 addEventListener('resize',()=>{

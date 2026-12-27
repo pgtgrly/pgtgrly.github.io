@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "pinball", "title": "The machine", "says": "A pinball machine that somebody built about me. My name lights up when the ball rolls through it.", "gl": true, "theme_color": "#120d0a", "og_alt": "A close photograph of an old wooden pinball table with its lamps on. PRANAV GARG is set into the wood in glowing orange plastic.", "pair": 15, "apps": "flip", "type": ["chango-400.woff2", "overpass.woff2"]}
+look: {"name": "pinball", "first_ink": "#fff", "title": "The machine", "says": "A pinball machine that somebody built about me. My name lights up when the ball rolls through it.", "gl": true, "theme_color": "#120d0a", "og_alt": "A close photograph of an old wooden pinball table with its lamps on. PRANAV GARG is set into the wood in glowing orange plastic.", "pair": 15, "apps": "flip", "type": ["chango-400.woff2", "overpass.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -11,6 +11,55 @@ look: {"name": "pinball", "title": "The machine", "says": "A pinball machine tha
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/pinball/pinball.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/camera.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/view.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/sums.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/controls.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/things.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/table.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/mesh.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/figures.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/gpu.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/look.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/light.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/shade.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/art.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/letters.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/crew.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/stuff.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/parts.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/house.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/toys.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/lens.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/glass.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/paints.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/pose.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/prints.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/stock.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/loop.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/machine.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/ball.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/game.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/field.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/pair.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/roads.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/show.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/photograph.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/ride.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/signs.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/pin.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/stops.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/tapes.js">
+<link rel="modulepreload" href="/remix/worlds/pinball/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -60,7 +109,7 @@ look: {"name": "pinball", "title": "The machine", "says": "A pinball machine tha
 <footer class="stop end" id="end">
   <div class="card"><div class="inner">
     <h2>Find me</h2>
-    <ul class="ends">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+    <ul class="ends">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   </div></div>
 </footer>
 <div class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" class="needs-table" data-play data-start="Play" data-stop="Stop playing">Play</button></div>

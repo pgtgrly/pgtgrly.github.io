@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "kolam", "title": "Kolam", "says": "One unbroken line of rice flour that draws the whole site by lamplight, until the sun comes up on it.", "theme_color": "#0b0d10", "og_alt": "PRANAV GARG drawn as one looping line of white rice flour on wet black stone at night, filled with coloured powder and lit by oil lamps.", "modules": ["start", "kolam", "animals/ants", "animals/bicycle", "animals/creatures", "animals/limbs", "animals/moth", "animals/palm", "animals/sparrows", "animals/squirrel", "buttons", "daylight", "duo/botch", "duo/crew", "duo/fetch", "duo/figure", "duo/leap", "duo/sketch", "duo/stand", "duo/work", "floor/broom", "floor/falling", "floor/floor", "floor/flour", "floor/flowers", "floor/lamps", "floor/pools", "floor/steps", "floor/things", "frames", "hours", "line/arrange", "line/colours", "line/journey", "line/knot", "line/layout", "line/line", "line/patterns", "line/place", "line/pour", "line/sheets", "line/string", "line/thread", "live", "mornings", "pace", "page", "stage", "stops/along", "stops/board", "stops/clean", "stops/corners", "stops/drawn", "stops/field", "stops/hand", "stops/name", "stops/picture", "stops/studio", "stops/supper", "stops/talks", "stops/tint", "stops/work", "stops/writing", "tick", "tune", "voice", "way", "yard"], "powders": {"white": "Rice flour", "yellow": "Turmeric", "red": "Vermilion", "pink": "Pink", "blue": "Indigo", "green": "Leaf"}, "pair": 42, "apps": "dots", "music": "along", "type": ["catamaran.woff2", "arima.woff2"]}
+look: {"name": "kolam", "first_ink": "#fff", "title": "Kolam", "says": "One unbroken line of rice flour that draws the whole site by lamplight, until the sun comes up on it.", "theme_color": "#0b0d10", "og_alt": "PRANAV GARG drawn as one looping line of white rice flour on wet black stone at night, filled with coloured powder and lit by oil lamps.", "powders": {"white": "Rice flour", "yellow": "Turmeric", "red": "Vermilion", "pink": "Pink", "blue": "Indigo", "green": "Leaf"}, "pair": 42, "apps": "dots", "music": "along", "type": ["catamaran.woff2", "arima.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "kolam", "title": "Kolam", "says": "One unbroken line of rice flo
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/kolam/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/kolam/start.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front">
 <a class="skip" href="#work">Skip to the words</a>
@@ -43,7 +47,7 @@ look: {"name": "kolam", "title": "Kolam", "says": "One unbroken line of rice flo
   <section class="stop writing" id="writing" data-at="writing" aria-labelledby="h-b"><div class="frame"><h2 id="h-b">{{ t.say.blog }}</h2>
     <ul class="leaf">{% for p in remix_posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}<li><a href="/remix/blog/">{{ t.say.posts }}</a></li></ul></div></section>
 </main>
-<footer class="stop end" id="end" data-at="end"><div class="frame"><div class="say"><p class="go big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/remix/blog/">{{ t.say.blog }}</a></p><p class="go live"><button type="button" data-do="wash">Wash the floor</button><a href="#top">Back to the start</a></p></div></div></footer>
+<footer class="stop end" id="end" data-at="end"><div class="frame"><div class="say"><p class="go big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p class="go live"><button type="button" data-do="wash">Wash the floor</button><a href="#top">Back to the start</a></p></div></div></footer>
 </div>
 <script type="module" src="/remix/worlds/kolam/start.js"></script>
 </body>

@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await import('/remix/worlds/spores/scene.js').catch((e)=>{
+await (["/remix/worlds/spores/scene.js","/remix/parts/kit/three.min.js","/remix/parts/kit/world.js","/remix/parts/kit/shape.js","/remix/parts/kit/look.js","/remix/parts/kit/geo.js","/remix/parts/kit/nature.js","/remix/worlds/spores/sea.js","/remix/worlds/spores/sky.js","/remix/worlds/spores/lite.js","/remix/worlds/spores/vines.js","/remix/parts/kit/strokes.js","/remix/worlds/spores/ship.js","/remix/parts/kit/life.js","/remix/parts/kit/studio.js","/remix/worlds/spores/crew.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/worlds/spores/grow.js","/remix/parts/sound/sound.js","/remix/parts/sound/voices.js","/remix/parts/sound/theory.js","/remix/worlds/spores/tune.js","/remix/parts/sound/score.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/spores/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

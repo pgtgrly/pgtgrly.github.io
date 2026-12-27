@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "anamorph", "title": "Hanging objects", "says": "A sunlit hall of everyday things on threads that spell the name from one spot only.", "gl": true, "modules": ["main", "apps", "hall", "picture", "places", "words", "sound/sound", "tune", "boards", "swarm", "crew", "fuse", "hands", "words-on-walls", "kit/shape", "turns", "changes", "kit/three.min", "kit/look", "light", "programs", "room", "cloud", "hang", "things", "sound/voices", "sound/theory", "sound/score", "marks", "crew/robot", "crew/dog", "props", "things/cut", "things/big", "things/outings", "things/house", "things/kitchen", "things/drawer", "kit/mascot", "kit/geo", "crew/dips", "kit/mascot-flat"], "early": "js", "theme_color": "#d9d2c6", "og_alt": "Pranav Garg in huge letters, made of ladders, kites, lamps, fish and chairs that hang on threads in a sunlit gallery.", "pair": 4, "apps": "spin", "type": ["hanken-grotesk.woff2"], "name_first": true}
+look: {"name": "anamorph", "first_ink": "#000", "title": "Hanging objects", "says": "A sunlit hall of everyday things on threads that spell the name from one spot only.", "gl": true, "early": "js", "theme_color": "#d9d2c6", "og_alt": "Pranav Garg in huge letters, made of ladders, kites, lamps, fish and chairs that hang on threads in a sunlit gallery.", "pair": 4, "apps": "spin", "type": ["hanken-grotesk.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}{%- assign s = t.studio -%}
 <!doctype html>
@@ -9,6 +9,49 @@ look: {"name": "anamorph", "title": "Hanging objects", "says": "A sunlit hall of
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/anamorph/main.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/hall.js">
+<link rel="modulepreload" href="/remix/parts/kit/three.min.js">
+<link rel="modulepreload" href="/remix/parts/kit/look.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/picture.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/light.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/programs.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/room.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/cloud.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/things.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/things/cut.js">
+<link rel="modulepreload" href="/remix/parts/kit/geo.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/things/big.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/things/outings.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/things/house.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/things/kitchen.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/things/drawer.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/props.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/places.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/hang.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/turns.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/boards.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/swarm.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/crew.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/crew/robot.js">
+<link rel="modulepreload" href="/remix/parts/kit/mascot.js">
+<link rel="modulepreload" href="/remix/parts/kit/mascot-flat.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/crew/dips.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/crew/dog.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/fuse.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/hands.js">
+<link rel="modulepreload" href="/remix/worlds/anamorph/words-on-walls.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front">
 <a class="skip" href="#work">Skip to my work</a>
@@ -49,7 +92,7 @@ look: {"name": "anamorph", "title": "Hanging objects", "says": "A sunlit hall of
 </div></div></section>
 <section class="stop" id="links" aria-labelledby="h-links"><div class="copy" data-painted><div>
   <h2 id="h-links">Find me</h2>
-  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   <p class="moves aside look">From here it’s a tangle. The sun still sees the name.</p></div>
 </div></section>
 </main>

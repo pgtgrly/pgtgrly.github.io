@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "cumulus", "title": "Above the clouds", "says": "The best window seat there is: my name as a bank of cumulus at the end of the day, and clouds that nearly turn into things.", "early": "js", "gl": true, "theme_color": "#3d5678", "og_alt": "The name Pranav Garg as two rows of towering cumulus above a sea of cloud, each letter gold on the side of the low sun and violet on the other.", "pair": 5, "apps": "smoke", "type": ["mulish.woff2", "tenor-sans-400.woff2"], "name_first": true}
+look: {"name": "cumulus", "first_ink": "#fff", "title": "Above the clouds", "says": "The best window seat there is: my name as a bank of cumulus at the end of the day, and clouds that nearly turn into things.", "early": "js", "gl": true, "theme_color": "#3d5678", "og_alt": "The name Pranav Garg as two rows of towering cumulus above a sea of cloud, each letter gold on the side of the low sun and violet on the other.", "pair": 5, "apps": "smoke", "type": ["mulish.woff2", "tenor-sans-400.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -11,6 +11,44 @@ look: {"name": "cumulus", "title": "Above the clouds", "says": "The best window 
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/cumulus/scene.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/world.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/gl.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/pool.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/cloud/billow.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/cloud/puffs.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/cloud/blue.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/cloud/heaps.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/cloud/name.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/cloud/shape.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/cloud/sheet.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/draw.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/film.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/vapour.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/wind.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/flight.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/air.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/sky.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/deck.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/sights.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/crew.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/show.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/crowd.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/shapes.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/page.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/paint.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/easel.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/cumulus/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -48,7 +86,7 @@ look: {"name": "cumulus", "title": "Above the clouds", "says": "The best window 
 </main>
 <footer class="stop" data-stop="end"><div class="view">
   <div class="words find"><h2>Find me</h2>
-  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   <p class="aside look">The name throws its shadow down there. So do you, in the middle of the ring.</p>
   <p class="aside look kinds">The clouds, in order: cumulus, altocumulus, cumulonimbus with its anvil, stratus, and stratocumulus below. The ring is a glory.</p></div>
 </div></footer>

@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "planisphere", "title": "Night sky", "says": "The true night sky over each place and hour of a career, seen from the grass, a boat or a hill.", "theme_color": "#070b16", "og_alt": "The name Pranav Garg written in star dust across a real night sky, above dark hills and a lake, with a small orange robot at a brass telescope and his robot dog beside a lantern.", "pair": 55, "apps": "sweep", "type": ["cormorant-garamond.woff2"]}
+look: {"name": "planisphere", "first_ink": "#fff", "title": "Night sky", "says": "The true night sky over each place and hour of a career, seen from the grass, a boat or a hill.", "theme_color": "#070b16", "og_alt": "The name Pranav Garg written in star dust across a real night sky, above dark hills and a lake, with a small orange robot at a brass telescope and his robot dog beside a lantern.", "pair": 55, "apps": "sweep", "type": ["cormorant-garamond.woff2"], "name_first": true}
 skies:
   # The sky over each talk, by the id the talk has in things.yml: when and where, which place is built under it, and which way to look.
   # A talk that is not here gets an evening on the hill, so a new one needs nothing.
@@ -34,7 +34,43 @@ skies:
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/worlds/planisphere/planisphere.js"><link rel="modulepreload" href="/remix/worlds/planisphere/sky.js"><link rel="modulepreload" href="/remix/worlds/planisphere/turns.js"><link rel="modulepreload" href="/remix/worlds/planisphere/when.js"><link rel="modulepreload" href="/remix/worlds/planisphere/gl.js"><link rel="modulepreload" href="/remix/worlds/planisphere/light.js"><link rel="modulepreload" href="/remix/worlds/planisphere/stage.js"><link rel="modulepreload" href="/remix/worlds/planisphere/views.js"><link rel="modulepreload" href="/remix/worlds/planisphere/moment.js"><link rel="modulepreload" href="/remix/worlds/planisphere/frame.js"><link rel="modulepreload" href="/remix/worlds/planisphere/stars.js"><link rel="modulepreload" href="/remix/worlds/planisphere/lines.js"><link rel="modulepreload" href="/remix/worlds/planisphere/figs.js"><link rel="modulepreload" href="/remix/worlds/planisphere/figures.js"><link rel="modulepreload" href="/remix/worlds/planisphere/written.js"><link rel="modulepreload" href="/remix/worlds/planisphere/dust.js"><link rel="modulepreload" href="/remix/worlds/planisphere/letters.js"><link rel="modulepreload" href="/remix/worlds/planisphere/crossing.js"><link rel="modulepreload" href="/remix/worlds/planisphere/seek.js"><link rel="modulepreload" href="/remix/worlds/planisphere/ground.js"><link rel="modulepreload" href="/remix/worlds/planisphere/hands.js"><link rel="modulepreload" href="/remix/worlds/planisphere/tell.js"><link rel="modulepreload" href="/remix/worlds/planisphere/crew.js"><link rel="modulepreload" href="/remix/worlds/planisphere/camp.js"><link rel="modulepreload" href="/remix/worlds/planisphere/make.js"><link rel="modulepreload" href="/remix/worlds/planisphere/earth.js"><link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/planisphere.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/sky.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/turns.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/gl.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/light.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/earth.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/make.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/stage.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/views.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/when.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/moment.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/stars.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/frame.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/figs.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/figures.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/lines.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/written.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/dust.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/letters.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/crossing.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/seek.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/ground.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/hands.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/tell.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/crew.js">
+<link rel="modulepreload" href="/remix/worlds/planisphere/camp.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -66,7 +102,7 @@ skies:
   </section>
 </main>
 <footer class="act last" data-at="dawn" {{ home }} data-az="334" data-alt="27" data-fov="84" data-paz="352" data-palt="32" data-pfov="94" data-trail="70">
-  <div class="copy"><h2>Until dawn</h2><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a> <a href="/remix/blog/">{{ site.data.site.say.blog }}</a> <a href="#top">Back to tonight</a></p><p class="small aside look">The stars are real, from the Hipparcos catalogue, and the Sun, the Moon and the planets are where they should be. The hills and the meteors are made up, and the Moon is drawn larger than life.</p></div>
+  <div class="copy"><h2>Until dawn</h2><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}  <a href="#top">Back to tonight</a></p><p class="small aside look">The stars are real, from the Hipparcos catalogue, and the Sun, the Moon and the planets are where they should be. The hills and the meteors are made up, and the Moon is drawn larger than life.</p></div>
 </footer>
 <aside class="now" aria-label="Now overhead"><p data-say></p><label class="hands"><span class="vh">Turn the hours, from noon to noon</span><input type="range" min="0" max="1439" step="5" value="540" data-hour></label><button type="button" data-sound aria-pressed="false">Sound on</button></aside>
 <script type="module" src="/remix/worlds/planisphere/planisphere.js"></script>

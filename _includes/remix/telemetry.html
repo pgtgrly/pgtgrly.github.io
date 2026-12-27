@@ -21,5 +21,6 @@
   d.head.appendChild(s);
 })(window, document, '{{ site.google_analytics }}', '{{ site.url | remove: "https://" | remove: "http://" | remove: "www." }}');
 </script>
+<link rel="modulepreload" href="/remix/parts/telemetry.js">
 <script type="module" src="/remix/parts/telemetry.js"></script>
 {%- endif %}

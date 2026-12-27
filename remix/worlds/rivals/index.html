@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "rivals", "title": "Two cats", "says": "A black cat and a white cat fight over a bomb, on a page split in two that flips every line where the halves meet.", "theme_color": "#000000", "og_alt": "Pranav Garg in tall poster letters, cut in half by the line between a white page and a black page, with a black cat standing on the line and a white cat standing upside down beneath it.", "pair": 0, "apps": "flip", "music": "along", "type": ["rivals-400.woff2", "league-spartan.woff2"], "name_first": true}
+look: {"name": "rivals", "first_ink": "#fff", "title": "Two cats", "says": "A black cat and a white cat fight over a bomb, on a page split in two that flips every line where the halves meet.", "theme_color": "#000000", "og_alt": "Pranav Garg in tall poster letters, cut in half by the line between a white page and a black page, with a black cat standing on the line and a white cat standing upside down beneath it.", "pair": 0, "apps": "flip", "music": "along", "type": ["rivals-400.woff2", "league-spartan.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,31 @@ look: {"name": "rivals", "title": "Two cats", "says": "A black cat and a white c
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/worlds/rivals/main.js"><link rel="modulepreload" href="/remix/worlds/rivals/cat.js"><link rel="modulepreload" href="/remix/worlds/rivals/hero.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/main.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/actor.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/cat.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/ink.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/poses.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/hero.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/stage.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/line.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/fx.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/letters.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/crew.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/props.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/studio.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/scene.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/blocks.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/talks.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/writing.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/end.js">
+<link rel="modulepreload" href="/remix/worlds/rivals/sound.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#studio">Skip to the words</a>
@@ -48,7 +72,7 @@ look: {"name": "rivals", "title": "Two cats", "says": "A black cat and a white c
   <section class="stage end" id="find" aria-labelledby="h-find">
     <canvas aria-hidden="true"></canvas>
     <h2 class="flip" id="h-find">Find me</h2>
-    <ul class="flip ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <ul class="flip ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
     <div class="room"></div>
   </section>
 </main>

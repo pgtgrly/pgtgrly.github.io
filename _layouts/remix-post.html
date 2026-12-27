@@ -26,7 +26,7 @@ layout: null
     {% if page.next %}<a href="{{ page.next.url }}">Newer: {{ page.next.title }}</a>{% endif %}
     <a href="/remix/blog/">All posts</a>
     {% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
-  </footer>
+  {% include remix/inner-end.html %}</footer>
 </main>
 <script>putLook(1)</script>
 </body>

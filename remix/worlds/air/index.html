@@ -1,13 +1,18 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "air", "title": "Air", "says": "An empty page photographed so that the air itself shows. The name is warm wire, and all you see is the heat climbing off it, in every colour.", "theme_color": "#0a0d14", "og_alt": "Pranav Garg, seen only as heat. The letters are warm wires in still air, photographed through a colour filter, so the heat glows in cyan, violet, pink and gold, with plumes curling up off the letters.", "pair": 2, "apps": "lift", "music": "along", "type": ["commissioner.woff2"]}
+look: {"name": "air", "first_ink": "#fff", "title": "Air", "says": "An empty page photographed so that the air itself shows. The name is warm wire, and all you see is the heat climbing off it, in every colour.", "theme_color": "#0a0d14", "og_alt": "Pranav Garg, seen only as heat. The letters are warm wires in still air, photographed through a colour filter, so the heat glows in cyan, violet, pink and gold, with plumes curling up off the letters.", "pair": 2, "apps": "lift", "music": "along", "type": ["commissioner.woff2"]}
 ---
 {%- include remix/content.html -%}{% assign t = site.data.site %}<!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/air/main.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -57,7 +62,7 @@ look: {"name": "air", "title": "Air", "says": "An empty page photographed so tha
     <div class="spot" data-spot="candle" aria-hidden="true"></div>
     <div class="copy"><div data-calm>
       <h2 id="h-l">Elsewhere</h2>
-      <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+      <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}</ul>
       <p class="moves"><button type="button" data-blow>Blow it out</button></p>
     </div></div>
   </section>

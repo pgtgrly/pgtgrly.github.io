@@ -1,13 +1,28 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "unseen", "title": "Unseen", "says": "Six flat printed plates. The name, the glow, the turning wheels and the colours are all made by your own eye.", "theme_color": "#f6c62f", "og_alt": "Rows of dark discs on yellow paper, some with bites taken out. Between them you can read Pranav Garg, although no letter is drawn.", "pair": 76, "apps": "dots", "music": "alone", "type": ["instrument-sans.woff2"]}
+look: {"name": "unseen", "first_ink": "#000", "title": "Unseen", "says": "Six flat printed plates. The name, the glow, the turning wheels and the colours are all made by your own eye.", "theme_color": "#f6c62f", "og_alt": "Rows of dark discs on yellow paper, some with bites taken out. Between them you can read Pranav Garg, although no letter is drawn.", "pair": 76, "apps": "dots", "music": "alone", "type": ["instrument-sans.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{% assign t = site.data.site %}<!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/unseen/main.js">
+<link rel="modulepreload" href="/remix/worlds/unseen/unseen/bench.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/unseen/unseen/name.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/unseen/unseen/bomb.js">
+<link rel="modulepreload" href="/remix/parts/kit/mascot-flat.js">
+<link rel="modulepreload" href="/remix/worlds/unseen/unseen/greys.js">
+<link rel="modulepreload" href="/remix/worlds/unseen/unseen/wheels.js">
+<link rel="modulepreload" href="/remix/worlds/unseen/unseen/grid.js">
+<link rel="modulepreload" href="/remix/worlds/unseen/unseen/colour.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -59,7 +74,7 @@ look: {"name": "unseen", "title": "Unseen", "says": "Six flat printed plates. Th
     <div class="spot" aria-hidden="true"></div>
     <div class="copy">
       <h2 id="h-l">Elsewhere</h2>
-      <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+      <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}</ul>
       <p class="moves odd aside look">There is no colour in this picture. Give it fifteen seconds. <button type="button" data-stare>Look at the dot</button></p>
       <p class="moves say" role="status" data-say></p>
     </div>

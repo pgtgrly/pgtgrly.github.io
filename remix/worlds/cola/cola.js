@@ -46,4 +46,4 @@ ca*sb*sc-sa*cc,
 ca*cb,
 ];
 }
-const begin=()=>import('./scene.js');
+const begin=()=>(["/remix/worlds/cola/scene.js","/remix/worlds/cola/state.js","/remix/worlds/cola/sound.js","/remix/worlds/cola/stage.js","/remix/worlds/cola/froth.js","/remix/worlds/cola/toys.js","/remix/parts/kit/mascot-sdf.js","/remix/worlds/cola/bubbles.js","/remix/worlds/cola/flow.js","/remix/worlds/cola/pictures.js","/remix/worlds/cola/mark.js","/remix/parts/faces.js","/remix/worlds/cola/places.js","/remix/worlds/cola/letters.js","/remix/worlds/cola/bomb.js","/remix/worlds/cola/hands.js","/remix/worlds/cola/step.js","/remix/worlds/cola/draw.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));

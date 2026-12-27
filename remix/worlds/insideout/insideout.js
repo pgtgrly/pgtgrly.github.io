@@ -142,7 +142,7 @@ SHOW={tip:0.85,spin:2},
 tipAt=(t,v=SHOW)=>
 m3.mul(m3.x(-PI/2+mix(0.2,v.tip,step(0,0.42,t)*step(1,0.66,t))),m3.z(v.spin*ease(t)));
 try{
-import('./scene.js').catch(plain);
+(["/remix/worlds/insideout/scene.js","/remix/worlds/insideout/state.js","/remix/worlds/insideout/ball.js","/remix/worlds/insideout/prints.js","/remix/parts/faces.js","/remix/parts/kit/mascot-flat.js","/remix/worlds/insideout/rustle.js","/remix/worlds/insideout/blast.js","/remix/worlds/insideout/step.js","/remix/worlds/insideout/hands.js","/remix/worlds/insideout/draw.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js')).catch(plain);
 }catch(e){
 plain(e);
 }

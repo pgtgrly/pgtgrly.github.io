@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "caustic", "title": "Bent light", "says": "Words made only of light, bent through glasses on a dark table.", "theme_color": "#150b06", "og_alt": "A dark walnut table by lamplight. Light bent through a thick piece of glass lands on the wood as the name PRANAV GARG.", "pair": 14, "apps": "sink", "type": ["crimson-pro.woff2", "marcellus-400.woff2"], "modules": ["main", "start", "front", "page", "gl", "faces", "kit/shape", "world", "studio", "duo", "stage", "hands", "sound/sound", "tune", "glyphs", "words", "shaders/common", "place", "light", "flock", "cloth", "glasses", "draw", "apps", "marks", "figures", "shaders/drawn", "sound/voices", "sound/theory", "sound/score", "solve", "shaders/flock", "shaders/cloth", "shaders/glasses", "shaders/figures", "shaders/show", "shaders/table", "changes", "paint"]}
+look: {"name": "caustic", "first_ink": "#fff", "title": "Bent light", "says": "Words made only of light, bent through glasses on a dark table.", "theme_color": "#150b06", "og_alt": "A dark walnut table by lamplight. Light bent through a thick piece of glass lands on the wood as the name PRANAV GARG.", "pair": 14, "apps": "sink", "type": ["crimson-pro.woff2", "marcellus-400.woff2"]}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,6 +10,46 @@ look: {"name": "caustic", "title": "Bent light", "says": "Words made only of lig
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/caustic/main.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/start.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/page.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/gl.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/shaders/common.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/front.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/world.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/place.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/light.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/solve.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/paint.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/glyphs.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/flock.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/shaders/flock.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/cloth.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/shaders/cloth.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/glasses.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/shaders/glasses.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/shaders/figures.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/shaders/show.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/draw.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/shaders/table.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/studio.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/duo.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/stage.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/figures.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/shaders/drawn.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/hands.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
@@ -56,7 +96,7 @@ look: {"name": "caustic", "title": "Bent light", "says": "Words made only of lig
     <div class="say"><h2 class="lit-as">Writing</h2><ul>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p class="lk"><a href="/remix/blog/">{{ t.say.posts }}</a></p></div>
   </section>
 </main>
-<footer class="foot"><p>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#top">Back to the first glass</a></p></footer>
+<footer class="foot"><p>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} <a href="#top">Back to the first glass</a></p></footer>
 <script type="module" src="/remix/worlds/caustic/main.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{bookmark}from'/remix/parts/reader.js';
 import{Stage,GLASS,DRAWN}from'./film/stage.js';
 import{all}from'./film/stuff.js';
 import{Dirt}from'./film/dirt.js';
@@ -25,6 +26,8 @@ await loaded;
 
 const spots=page.names.map((n)=>angle(STOPS.indexOf(n)));
 
+const restoreReading=bookmark('[data-shot]');
+document.documentElement.classList.add('js');
 const stage=new Stage(document.querySelector('canvas.world'));
 stage.pen.face=head;
 const film={
@@ -305,6 +308,10 @@ picture();
 page.start(film,(k)=>film.acts[k]);
 size();
 document.documentElement.classList.add('lit');
+restoreReading((i)=>{
+page.jump(i);
+film.u=i;
+});
 window.world={
 film,
 stage,

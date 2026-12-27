@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await import('/remix/worlds/kingdom/scene.js').catch((e)=>{
+await (["/remix/worlds/kingdom/scene.js","/remix/worlds/kingdom/kingdom/works.js","/remix/parts/kit/shape.js","/remix/worlds/kingdom/kingdom/engine.js","/remix/parts/kit/three.min.js","/remix/worlds/kingdom/kingdom/colours.js","/remix/worlds/kingdom/kingdom/land.js","/remix/worlds/kingdom/kingdom/builder.js","/remix/worlds/kingdom/kingdom/bricks.js","/remix/worlds/kingdom/kingdom/map.js","/remix/worlds/kingdom/kingdom/isle-city.js","/remix/worlds/kingdom/kingdom/letters.js","/remix/worlds/kingdom/kingdom/isle-works.js","/remix/worlds/kingdom/kingdom/isle-harbour.js","/remix/worlds/kingdom/kingdom/isle-library.js","/remix/worlds/kingdom/kingdom/life.js","/remix/worlds/kingdom/kingdom/folk.js","/remix/worlds/kingdom/kingdom/yard.js","/remix/worlds/kingdom/kingdom/sea.js","/remix/worlds/kingdom/kingdom/crest.js","/remix/parts/marks.js","/remix/worlds/kingdom/kingdom/duo.js","/remix/parts/kit/mascot.js","/remix/parts/kit/geo.js","/remix/parts/kit/mascot-flat.js","/remix/worlds/kingdom/kingdom/dragon.js","/remix/worlds/kingdom/kingdom/mine.js","/remix/worlds/kingdom/kingdom/sky.js","/remix/parts/sound/sound.js","/remix/parts/sound/voices.js","/remix/parts/sound/theory.js","/remix/worlds/kingdom/tune.js","/remix/parts/sound/score.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/kingdom/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

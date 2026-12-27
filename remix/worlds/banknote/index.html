@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "banknote", "title": "Banknote", "says": "One engraved note, cut in live line work, with an octopus reaching through the name.", "early": "js", "theme_color": "#16241e", "og_alt": "An engraved note that fills the picture. PRANAV GARG is cut in large chiselled letters, and an octopus made of fine lines reaches its arms round them, over lace that runs from sea green to red.", "pair": 10, "apps": "sweep", "type": ["plate-proof-400.woff2", "plate-proof-700.woff2", "plate-proof-open.woff2"]}
+look: {"name": "banknote", "first_ink": "#fff", "title": "Banknote", "says": "One engraved note, cut in live line work, with an octopus reaching through the name.", "early": "js", "theme_color": "#16241e", "og_alt": "An engraved note that fills the picture. PRANAV GARG is cut in large chiselled letters, and an octopus made of fine lines reaches its arms round them, over lace that runs from sea green to red.", "pair": 10, "apps": "sweep", "type": ["plate-proof-400.woff2", "plate-proof-700.woff2", "plate-proof-open.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,11 +9,11 @@ look: {"name": "banknote", "title": "Banknote", "says": "One engraved note, cut 
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/banknote/scene.js">
-{% assign parts = 'words,apps,faces,marks,tune,sound/sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="{%- assign one = f | prepend: ',' | append: ',' -%}{% if f contains 'kit/' or f contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/banknote/{% endif %}{{ f }}.js">
-{% endfor -%}
-{% assign parts = 'gl,note,cut,burin,sheet,plates,forms,rig,scenes,side,front,octopus,studio,bomb,machine,wheels,coin,botch,dog,guest,bodies,light,vine,dark,glow,tiny,snail,last,press,printing,type,folding,doings,hand,memory,sound' | split: ',' %}{% for f in parts -%}<link rel="modulepreload" href="/remix/worlds/banknote/banknote/{{ f }}.js">
-{% endfor -%}
+<link rel="modulepreload" href="/remix/worlds/banknote/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -55,7 +55,7 @@ look: {"name": "banknote", "title": "Banknote", "says": "One engraved note, cut 
   </div></section>
   <section class="stop last" aria-labelledby="h-links"><div class="print">
     <div class="copy"><h2 id="h-links">Find me</h2>
-      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
       <p class="js-only aside">It’s only paper. Fold it, crumple it, spill something on it. Then print a new one.</p>
       <p class="go js-only"><button type="button" data-do="print">Print a new one</button></p></div>
   </div></section>

@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "kaleido", "title": "Kaleidoscope", "says": "Real mirrors and a cap full of jewels, cogs and letters.", "theme_color": "#050206", "og_alt": "The view into a kaleidoscope: PRANAV GARG in gold and cut glass among loose jewels, repeated in its mirrors.", "pair": 38, "type": ["josefin-sans.woff2", "poiret-one-400.woff2"], "apps": "spin", "modules": ["scope", "page", "tools", "faces", "words", "apps", "marks", "draw", "time", "hands", "tray", "tune", "gl/context", "gl/shaders", "cap/atlas", "cap/bench", "cap/shapes", "cap/letters", "cap/stones", "cap/recipes", "cap/chamber", "cap/fill", "tube/mirrors", "tube/places", "tube/words", "tube/paper", "studio/mark", "studio/charms", "studio/joints", "studio/crew", "studio/mosaic", "studio/showing", "studio/bang", "sound/sound"]}
+look: {"name": "kaleido", "first_ink": "#fff", "title": "Kaleidoscope", "says": "Real mirrors and a cap full of jewels, cogs and letters.", "theme_color": "#050206", "og_alt": "The view into a kaleidoscope: PRANAV GARG in gold and cut glass among loose jewels, repeated in its mirrors.", "pair": 38, "type": ["josefin-sans.woff2", "poiret-one-400.woff2"], "apps": "spin", "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,45 @@ look: {"name": "kaleido", "title": "Kaleidoscope", "says": "Real mirrors and a c
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/kaleido/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/kaleido/scope.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/page.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/tools.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/gl/context.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/gl/shaders.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/cap/atlas.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/cap/bench.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/cap/chamber.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/cap/fill.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/cap/letters.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/cap/stones.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/cap/recipes.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/studio/mark.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/cap/shapes.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/studio/charms.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/studio/crew.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/tube/mirrors.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/studio/joints.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/studio/showing.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/studio/mosaic.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/studio/bang.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/tube/words.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/time.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/tube/places.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/draw.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/hands.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/tray.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/tube/paper.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/kaleido/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
@@ -45,7 +83,7 @@ look: {"name": "kaleido", "title": "Kaleidoscope", "says": "Real mirrors and a c
   </div></section>
 </main>
 <footer class="stop end" data-mirrors="0"><div class="in">
-  <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a></p><p><a href="#top">Back to the name</a></p>
+  <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</p><p><a href="#top">Back to the name</a></p>
 </div></footer>
 <div class="hold"><p class="hint aside">Drag to turn it. Catch anything, even in a mirror.</p><p class="after" aria-live="polite"></p>
   <div class="tray" id="tray" hidden><p class="aside look">What goes in</p><div class="pick" role="group" aria-label="What goes in"></div><p class="aside look">What it looks at</p><div class="aim" role="group" aria-label="What it looks at"><button type="button" data-aim="0" aria-pressed="true">These things</button><button type="button" data-aim="1" aria-pressed="false">This page</button><button type="button" data-aim="2" aria-pressed="false">The pointer</button></div><p class="aside look">How many mirrors</p><div class="aim" role="group" aria-label="How many mirrors"><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="6">6</button><button type="button" data-n="8">8</button><button type="button" data-n="0">One round one</button></div></div>

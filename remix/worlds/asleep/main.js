@@ -11,7 +11,7 @@ return false;
 }
 };
 if(able())
-import('./scene.js').catch((e)=>{
+(["/remix/worlds/asleep/scene.js","/remix/parts/reader.js","/remix/worlds/asleep/fur/gl.js","/remix/worlds/asleep/fur/light.js","/remix/worlds/asleep/fur/coat.js","/remix/worlds/asleep/fur/place.js","/remix/parts/kit/shape.js","/remix/parts/kit/strokes.js","/remix/worlds/asleep/fur/beast.js","/remix/worlds/asleep/fur/crew.js","/remix/worlds/asleep/fur/heap.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js')).catch((e)=>{
 console.warn(e);
 document.documentElement.classList.remove('deep','lit');
 });

@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "exhibit", "title": "Exhibit", "says": "You are the thing in the glass case.", "early": "js", "theme_color": "#1a120b", "og_alt": "Seen from inside a museum case: tall soft creatures in good coats lean in to look, with PRANAV GARG in gold leaf across the glass.", "pair": 25, "apps": "lift", "music": "along", "type": ["baskervville.woff2"]}
+look: {"name": "exhibit", "first_ink": "#fff", "title": "Exhibit", "says": "You are the thing in the glass case.", "early": "js", "theme_color": "#1a120b", "og_alt": "Seen from inside a museum case: tall soft creatures in good coats lean in to look, with PRANAV GARG in gold leaf across the glass.", "pair": 25, "apps": "lift", "music": "along", "type": ["baskervville.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,9 +9,11 @@ look: {"name": "exhibit", "title": "Exhibit", "says": "You are the thing in the 
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/exhibit/scene.js">
-{% assign files = 'gl,clay,cast,players,workshop,paint,hallpaint,glass,mason,halls,props,company,plans,rooms,sound' | split: ',' %}{% for f in files -%}<link rel="modulepreload" href="/remix/worlds/exhibit/exhibit/{{ f }}.js">
-{% endfor -%}
+<link rel="modulepreload" href="/remix/worlds/exhibit/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -34,7 +36,7 @@ look: {"name": "exhibit", "title": "Exhibit", "says": "You are the thing in the 
       <p>{{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div></section>
   <section class="part end" aria-labelledby="h-links"><div class="copy"><h2 id="h-links">Closing time</h2><p class="aside look">Back to the storeroom.</p>
-      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul></div></section>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></section>
 </main>
 <div class="dash js-only" role="group" aria-label="The case"><button type="button" data-do="knock">Knock on the glass</button><button type="button" data-do="sound" aria-pressed="false">Sound</button></div>
 <p id="say" class="vh" role="status"></p>

@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "abyss", "title": "Deep sea", "says": "The bottom of the sea in total darkness, where the name is a colony of living lights and something very large answers your lamp.", "theme_color": "#000306", "og_alt": "The name Pranav Garg grown from glowing blue and green coral polyps in black water, lit by one diver's lamp.", "pair": 1, "apps": "sink", "music": "along", "type": ["saira.woff2"]}
+look: {"name": "abyss", "first_ink": "#fff", "title": "Deep sea", "says": "The bottom of the sea in total darkness, where the name is a colony of living lights and something very large answers your lamp.", "theme_color": "#000306", "og_alt": "The name Pranav Garg grown from glowing blue and green coral polyps in black water, lit by one diver's lamp.", "pair": 1, "apps": "sink", "music": "along", "type": ["saira.woff2"]}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,9 +9,12 @@ look: {"name": "abyss", "title": "Deep sea", "says": "The bottom of the sea in t
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/abyss/abyss.js"><link rel="modulepreload" href="/remix/worlds/abyss/scene.js"><link rel="modulepreload" href="/remix/worlds/abyss/state.js"><link rel="modulepreload" href="/remix/worlds/abyss/stage.js"><link rel="modulepreload" href="/remix/worlds/abyss/cast.js"><link rel="modulepreload" href="/remix/worlds/abyss/moves.js"><link rel="modulepreload" href="/remix/worlds/abyss/mine.js"><link rel="modulepreload" href="/remix/worlds/abyss/draw.js"><link rel="modulepreload" href="/remix/worlds/abyss/captions.js"><link rel="modulepreload" href="/remix/worlds/abyss/noises.js">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/worlds/abyss/deep.js"><link rel="modulepreload" href="/remix/worlds/abyss/life.js"><link rel="modulepreload" href="/remix/worlds/abyss/flesh.js"><link rel="modulepreload" href="/remix/worlds/abyss/vista.js"><link rel="modulepreload" href="/remix/parts/kit/shape.js"><link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/abyss/abyss.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#below">Skip to the words</a>
@@ -52,7 +55,7 @@ look: {"name": "abyss", "title": "Deep sea", "says": "The bottom of the sea in t
 <footer class="stop end"><div class="words seen">
   <p class="big aside look">The bottom</p>
   <p class="moves aside">Switch the lamp off and wait a moment.</p>
-  <ul class="find">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a></li><li><a href="/remix/blog/">{{ site.data.site.say.blog }}</a></li><li><a href="#top">Back to the top</a></li></ul>
+  <ul class="find">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="#top">Back to the top</a></li></ul>
 </div></footer>
 <p class="tools moves"><button type="button" data-lamp aria-pressed="false">Lamp off</button> <button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <script type="module" src="/remix/worlds/abyss/abyss.js"></script>

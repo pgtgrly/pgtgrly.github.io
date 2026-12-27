@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "cave", "title": "Cave", "says": "Animals painted on rock. Carry the lamp past them and they run.", "theme_color": "#0b0806", "og_alt": "A rock wall lit by one lamp of fat. The name Pranav Garg stands on it in blown red earth, with the shape of a hand in every letter, beside a galloping red horse with a black mane.", "pair": 98, "apps": "soak", "modules": ["kit/three.min", "page", "stone/noise", "stone/bake", "stone/wall", "stone/light", "stone/surface", "film", "lamp", "stage", "stone/columns", "fire", "layout", "tour", "writing", "pace", "aim", "fingers", "sound/sound", "sound/theory", "sound/score", "tune", "heard", "ending", "speed", "apps", "hand/sheet", "people/hands", "stone/paint", "people/mine", "hand/letters", "beasts/gait", "beasts/beast", "beasts/horse", "beasts/bison", "beasts/ibex", "beasts/cat", "people/fetch", "people/botch", "beasts/herd", "words", "stops/name", "marks", "stops/studio", "stops/job", "people/shadows", "stops/talks", "stops/clay", "stops/end", "stops/between", "scene"], "type": ["lampblack.woff2", "manuale.woff2"]}
+look: {"name": "cave", "first_ink": "#fff", "title": "Cave", "says": "Animals painted on rock. Carry the lamp past them and they run.", "theme_color": "#0b0806", "og_alt": "A rock wall lit by one lamp of fat. The name Pranav Garg stands on it in blown red earth, with the shape of a hand in every letter, beside a galloping red horse with a black mane.", "pair": 98, "apps": "soak", "type": ["lampblack.woff2", "manuale.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "cave", "title": "Cave", "says": "Animals painted on rock. Carry 
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/cave/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/cave/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#studio">Skip to the words</a>

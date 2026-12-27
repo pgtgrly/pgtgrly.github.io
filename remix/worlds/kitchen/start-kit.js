@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await import('/remix/worlds/kitchen/scene.js').catch((e)=>{
+await (["/remix/worlds/kitchen/scene.js","/remix/worlds/kitchen/kitchen/gl.js","/remix/worlds/kitchen/kitchen/stuff.js","/remix/worlds/kitchen/kitchen/light.js","/remix/worlds/kitchen/kitchen/pan.js","/remix/parts/kit/strokes.js","/remix/parts/kit/shape.js","/remix/worlds/kitchen/kitchen/props.js","/remix/worlds/kitchen/kitchen/soup.js","/remix/worlds/kitchen/kitchen/bits.js","/remix/worlds/kitchen/kitchen/pass.js","/remix/worlds/kitchen/kitchen/food.js","/remix/worlds/kitchen/kitchen/board.js","/remix/worlds/kitchen/kitchen/sink.js","/remix/worlds/kitchen/kitchen/sound.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/kitchen/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

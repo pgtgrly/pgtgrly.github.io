@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await import('/remix/worlds/ruins/scene.js').catch((e)=>{
+await (["/remix/worlds/ruins/scene.js","/remix/parts/kit/three.min.js","/remix/parts/kit/world.js","/remix/parts/kit/shape.js","/remix/parts/kit/look.js","/remix/parts/kit/geo.js","/remix/parts/kit/nature.js","/remix/worlds/ruins/stone.js","/remix/worlds/ruins/shapes.js","/remix/worlds/ruins/lean.js","/remix/worlds/ruins/bag.js","/remix/worlds/ruins/sight.js","/remix/worlds/ruins/gate.js","/remix/worlds/ruins/font.js","/remix/worlds/ruins/city.js","/remix/worlds/ruins/places.js","/remix/worlds/ruins/green.js","/remix/worlds/ruins/star.js","/remix/worlds/ruins/signs.js","/remix/worlds/ruins/alive.js","/remix/parts/kit/life.js","/remix/parts/kit/studio.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/worlds/ruins/words3.js","/remix/parts/faces.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/ruins/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

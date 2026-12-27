@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await import('/remix/worlds/instant/scene.js').catch((e)=>{
+await (["/remix/worlds/instant/scene.js","/remix/worlds/instant/instant/gl.js","/remix/worlds/instant/instant/light.js","/remix/worlds/instant/instant/things.js","/remix/worlds/instant/instant/blast.js","/remix/parts/kit/mascot-sdf.js","/remix/worlds/instant/instant/drops.js","/remix/worlds/instant/instant/name.js","/remix/worlds/instant/instant/second.js","/remix/worlds/instant/instant/tiles.js","/remix/parts/marks.js","/remix/parts/faces.js","/remix/worlds/instant/instant/sound.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/instant/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

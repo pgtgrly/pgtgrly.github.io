@@ -10,7 +10,7 @@ return false;
 }
 };
 if(able())
-import('./scene.js').catch((e)=>{
+(["/remix/worlds/pointers/scene.js","/remix/worlds/pointers/wild/gl.js","/remix/worlds/pointers/wild/shore.js","/remix/worlds/pointers/wild/beasts.js","/remix/worlds/pointers/wild/flock.js","/remix/worlds/pointers/wild/day.js","/remix/parts/kit/strokes.js","/remix/parts/kit/shape.js","/remix/parts/faces.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js')).catch((e)=>{
 document.documentElement.classList.remove('deep','lit');
 reportError(e);
 });

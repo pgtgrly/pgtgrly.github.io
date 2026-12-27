@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "ferro", "title": "Magnetic liquid", "says": "A name made of magnetic liquid, standing in spikes beside a drop of the same stuff.", "theme_color": "#ff5a1f", "og_alt": "The name Pranav Garg standing up from a polished orange sheet in glossy black spikes of magnetic liquid, with a ball of the same liquid bristling beside it.", "pair": 27, "apps": "melt", "music": "alone", "type": ["manrope.woff2", "syne.woff2"]}
+look: {"name": "ferro", "first_ink": "#000", "title": "Magnetic liquid", "says": "A name made of magnetic liquid, standing in spikes beside a drop of the same stuff.", "theme_color": "#ff5a1f", "og_alt": "The name Pranav Garg standing up from a polished orange sheet in glossy black spikes of magnetic liquid, with a ball of the same liquid bristling beside it.", "pair": 27, "apps": "melt", "music": "alone", "type": ["manrope.woff2", "syne.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,9 +9,12 @@ look: {"name": "ferro", "title": "Magnetic liquid", "says": "A name made of magn
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/ferro/drop.js"><link rel="modulepreload" href="/remix/worlds/ferro/scene.js"><link rel="modulepreload" href="/remix/worlds/ferro/state.js"><link rel="modulepreload" href="/remix/worlds/ferro/stage.js"><link rel="modulepreload" href="/remix/worlds/ferro/places.js"><link rel="modulepreload" href="/remix/worlds/ferro/hands.js"><link rel="modulepreload" href="/remix/worlds/ferro/step.js"><link rel="modulepreload" href="/remix/worlds/ferro/draw.js"><link rel="modulepreload" href="/remix/worlds/ferro/pace.js">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/parts/kit/shape.js"><link rel="modulepreload" href="/remix/parts/kit/strokes.js">{% assign early = "gpu,light,forms,liquid,words" | split: "," %}{% for f in early %}<link rel="modulepreload" href="{%- assign one = f | prepend: ',' | append: ',' -%}{% if f contains 'kit/' or f contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/ferro/{% endif %}{{ f }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/ferro/drop.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -50,7 +53,7 @@ look: {"name": "ferro", "title": "Magnetic liquid", "says": "A name made of magn
 <footer class="act" data-form="pool" data-wall="SAY|HELLO">
   <h2 class="vh">Find me</h2>
   <div class="copy"><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p></div>
-  <div class="copy right"><p class="big"><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="#top">Back to the top</a></p></div>
+  <div class="copy right"><p class="big"><a href="#top">Back to the top</a></p></div>
 </footer>
 <script type="module" src="/remix/worlds/ferro/drop.js"></script>
 </body>

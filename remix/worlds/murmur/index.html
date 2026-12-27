@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "murmur", "title": "Starlings", "says": "Starlings are mimics. Twenty thousand of them copy a robot and a dog on a jetty.", "theme_color": "#b9c1cb", "og_alt": "The name Pranav Garg written in the sky by thousands of black starlings over still water. A low orange sun is its full stop. A small robot and a robot dog watch from a jetty.", "modules": [], "pair": 50, "apps": "slide", "type": ["newsreader.woff2"]}
+look: {"name": "murmur", "first_ink": "#000", "title": "Starlings", "says": "Starlings are mimics. Twenty thousand of them copy a robot and a dog on a jetty.", "theme_color": "#b9c1cb", "og_alt": "The name Pranav Garg written in the sky by thousands of black starlings over still water. A low orange sun is its full stop. A small robot and a robot dog watch from a jetty.", "pair": 50, "apps": "slide", "type": ["newsreader.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,51 @@ look: {"name": "murmur", "title": "Starlings", "says": "Starlings are mimics. Tw
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign mods = "gl,scene,story,layout,hand,flock/flock,flock/birds,flock/shapes,flock/figure,flock/places,marsh/marsh,marsh/sky.glsl,marsh/plants,studio/show,crew/bones,crew/poses,crew/pair,kit/shape" | split: "," %}{% for m in mods %}<link rel="modulepreload" href="{%- assign one = m | prepend: ',' | append: ',' -%}{% if m contains 'kit/' or m contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/murmur/{% endif %}{{ m }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/murmur/murmur.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/hand.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/story.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/crew/bones.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/crew/poses.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/scene.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/gl.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/crew/pair.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/crew/small.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/birds.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/eight.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/falcon.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/figure.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/flock.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/near.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/net.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/places.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/shapes.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/words.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/layout.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/marsh/hours.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/marsh/jetty.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/marsh/marsh.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/marsh/sky.glsl.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/marsh/plants.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/marsh/sprites.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/studio/show.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/flock/bomb.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/studio/letters.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/studio/tiles.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/worlds/murmur/wires.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -62,7 +106,7 @@ look: {"name": "murmur", "title": "Starlings", "says": "Starlings are mimics. Tw
 <footer class="act end" data-act="end">
   <div class="say">
     <form class="live" data-ask><label for="ask" class="aside">Give them a word, or one of the two names, and they’ll fly it.</label><span><input id="ask" maxlength="14" autocomplete="off" spellcheck="false"><button>Fly it</button></span></form>
-    <p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/remix/blog/">{{ t.say.blog }}</a></p>
+    <p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} </p>
     <p class="go"><a href="#top">Back to the afternoon</a></p>
   </div>
 </footer>

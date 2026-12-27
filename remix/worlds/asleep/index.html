@@ -1,13 +1,18 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "asleep", "title": "Asleep", "says": "The page is the side of something enormous that is asleep. The name is combed into its fur, and you scroll past from tail to face, late afternoon to sunrise.", "theme_color": "#3a2417", "og_alt": "The side of an enormous sleeping cat, filling the picture with ginger fur, with Pranav Garg combed into it.", "pair": 6, "apps": "soak", "music": "alone", "type": ["fraunces.woff2"]}
+look: {"name": "asleep", "first_ink": "#fff", "title": "Asleep", "says": "The page is the side of something enormous that is asleep. The name is combed into its fur, and you scroll past from tail to face, late afternoon to sunrise.", "theme_color": "#3a2417", "og_alt": "The side of an enormous sleeping cat, filling the picture with ginger fur, with Pranav Garg combed into it.", "pair": 6, "apps": "soak", "music": "alone", "type": ["fraunces.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{% assign t = site.data.site %}<!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/asleep/main.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -47,7 +52,7 @@ look: {"name": "asleep", "title": "Asleep", "says": "The page is the side of som
   </div></section>
   <section class="stop links" id="links" aria-labelledby="h-l"><div class="text">
     <h2 id="h-l">Elsewhere</h2>
-    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}</ul>
     <p class="note aside look" data-eye>Keep still for a moment.</p>
   </div></section>
 </main>

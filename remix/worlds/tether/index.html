@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "tether", "title": "Hand-painted platformer", "says": "A hand-painted game about a robot and his dog on one lead, who put my name back together. It plays itself until somebody takes over.", "early": "js", "gl": true, "theme_color": "#0d2734", "og_alt": "The name Pranav Garg as big wooden letters floating above a sea of cloud at dusk, with grass and lit windows in them. A small orange robot stands on the last letter and lets his robot dog down on a lead to the row below.", "pair": 84, "apps": "lift", "type": ["bellota-text-400.woff2", "bellota-text-700.woff2"]}
+look: {"name": "tether", "first_ink": "#fff", "title": "Hand-painted platformer", "says": "A hand-painted game about a robot and his dog on one lead, who put my name back together. It plays itself until somebody takes over.", "early": "js", "gl": true, "theme_color": "#0d2734", "og_alt": "The name Pranav Garg as big wooden letters floating above a sea of cloud at dusk, with grass and lit windows in them. A small orange robot stands on the last letter and lets his robot dog down on a lead to the row below.", "pair": 84, "apps": "lift", "type": ["bellota-text-400.woff2", "bellota-text-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,7 +9,11 @@ look: {"name": "tether", "title": "Hand-painted platformer", "says": "A hand-pai
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/tether/scene.js">
+<link rel="modulepreload" href="/remix/worlds/tether/start.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -43,7 +47,7 @@ look: {"name": "tether", "title": "Hand-painted platformer", "says": "A hand-pai
 </main>
 <footer class="stop" data-stop="end"><div class="view">
   <div class="words find"><h2>Find me</h2>
-  <ul class="links">{% for l in ends %}<li class="pin" data-pin="bell{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin" data-pin="bell{{ ends.size }}"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul></div>
+  <ul class="links">{% for l in ends %}<li class="pin" data-pin="bell{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div>
 </div></footer>
 <div class="playing" hidden><p class="aside"><span class="keys">Arrows run and jump, Down pulls the lead, Enter swaps the two.</span><span class="thumb">Slide on the left to run, tap on the right to jump.</span></p>
   <div class="pads"><button type="button" data-hold="pull">Pull</button><button type="button" data-hold="down">Let out</button><button type="button" data-swap>Swap</button></div></div>

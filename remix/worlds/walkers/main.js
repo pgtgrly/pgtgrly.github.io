@@ -10,7 +10,7 @@ return false;
 }
 };
 if(able())
-import('./scene.js').catch((e)=>{
+(["/remix/worlds/walkers/scene.js","/remix/parts/reader.js","/remix/worlds/walkers/walk/gl.js","/remix/worlds/walkers/walk/hall.js","/remix/parts/faces.js","/remix/worlds/walkers/walk/runner.js","/remix/worlds/walkers/walk/body.js","/remix/parts/kit/strokes.js","/remix/parts/kit/shape.js","/remix/worlds/walkers/walk/crew.js","/remix/worlds/walkers/walk/learn.js","/remix/worlds/walkers/walk/school.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js')).catch((e)=>{
 console.warn(e);
 document.documentElement.classList.remove('deep','lit');
 });

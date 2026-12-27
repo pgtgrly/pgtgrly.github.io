@@ -1,7 +1,6 @@
 ---
 layout: null
 stops:
-  modules: [scene, easel, still, roman, panel, church, rack, hand, wall, kit/three.min, kit/world, kit/look, kit/shape, kit/geo, kit/life, kit/strokes, kit/studio]
   hint: Rub the brown off.
   touch: Rub sideways to take the brown off.
   lamp: Lamp

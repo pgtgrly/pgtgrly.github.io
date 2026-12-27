@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import{state}from'./state.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{TAU,clamp,mix,smooth}from'/remix/parts/kit/shape.js';
@@ -670,8 +671,10 @@ if(still||pinned){
 cv.style.transition='none';
 while(!job.next().done);
 if(!band)measure();
+const restoreReading=bookmark('.part');
 root.classList.add('lit');
 measure();
+restoreReading((i)=>scrollTo({top:state.tops[i],behavior:'instant'}));
 done();
 state.seen=-9;
 run(+(q.get('warm')||(still?24:40)));
@@ -696,8 +699,10 @@ return;
 const next=()=>{
 const d=job.next().done;
 if(!d)return setTimeout(next,0);
+const restoreReading=bookmark('.part');
 root.classList.add('lit');
 if(!band)measure();
+restoreReading((i)=>scrollTo({top:state.tops[i],behavior:'instant'}));
 done();
 if(!band&&!soft&&scrollY<40){
 N.value=state.word.n*0.88;

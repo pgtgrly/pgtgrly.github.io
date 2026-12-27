@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "town", "title": "Town", "says": "A small city block seen from above, where the buildings spell my name.", "early": "js", "theme_color": "#2b2622", "og_alt": "A tiny Bangalore neighbourhood seen from above through a tilted lens. Ten blocks of flats are shaped like the letters PRANAV GARG, with buses and autorickshaws between them.", "pair": 73, "apps": "page", "type": ["ring-road-400.woff2", "ring-road-lanes.woff2", "ring-road-700.woff2"]}
+look: {"name": "town", "first_ink": "#fff", "title": "Town", "says": "A small city block seen from above, where the buildings spell my name.", "early": "js", "theme_color": "#2b2622", "og_alt": "A tiny Bangalore neighbourhood seen from above through a tilted lens. Ten blocks of flats are shaped like the letters PRANAV GARG, with buses and autorickshaws between them.", "pair": 73, "apps": "page", "type": ["ring-road-400.woff2", "ring-road-lanes.woff2", "ring-road-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,30 +9,11 @@ look: {"name": "town", "title": "Town", "says": "A small city block seen from ab
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/town/scene.js">
-<link rel="modulepreload" href="/remix/parts/kit/three.min.js">
-<link rel="modulepreload" href="/remix/parts/kit/look.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/make.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/plan.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/homes.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/ground.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/name.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/blocks.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/trees.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/boards.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/stand.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/studio.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/places.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/sights.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/traffic.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/people.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/cows.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/cricket.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/sky.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/rooms.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/letters.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/crew.js">
-<link rel="modulepreload" href="/remix/worlds/town/town/touch.js">
+<link rel="modulepreload" href="/remix/worlds/town/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -74,7 +55,7 @@ look: {"name": "town", "title": "Town", "says": "A small city block seen from ab
   </div></section>
   <section class="stop" data-stop="gantry" aria-labelledby="h-road"><div class="board gantry">
     <h2 id="h-road">Roads out of town</h2>
-    <ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+    <ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   </div></section>
 </main>
 <div class="desk js-only" role="group" aria-label="Controls for the town">

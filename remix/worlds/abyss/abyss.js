@@ -159,7 +159,7 @@ for(let r=0;r<4;r++)for(let c=0;c<4;c++)o[c*4+r]=a[r][4+c];
 return o;
 };
 
-const start=()=>import('./scene.js');
+const start=()=>(["/remix/worlds/abyss/scene.js","/remix/worlds/abyss/state.js","/remix/parts/kit/shape.js","/remix/worlds/abyss/stage.js","/remix/worlds/abyss/deep.js","/remix/worlds/abyss/life.js","/remix/worlds/abyss/flesh.js","/remix/worlds/abyss/vista.js","/remix/worlds/abyss/cast.js","/remix/parts/kit/strokes.js","/remix/worlds/abyss/crew.js","/remix/worlds/abyss/moves.js","/remix/worlds/abyss/mine.js","/remix/worlds/abyss/draw.js","/remix/worlds/abyss/captions.js","/remix/worlds/abyss/sight.js","/remix/worlds/abyss/noises.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 
 function go(){
 if(!cv)return;

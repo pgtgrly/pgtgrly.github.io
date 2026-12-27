@@ -1,8 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'./three.min.js';
-import{TAU,noise}from'./shape.js';
-import{V,at,ball,can,pipe,join,turn}from'./geo.js';
+import{V,at,ball,pipe,join,turn}from'./geo.js';
 export const BRAND={
 orange:'#ff5a1f',
 rust:'#b8360c',

@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "colony", "title": "Ant colony", "says": "A tour of a living ant colony, from the leaf trail down through the nest and up to the wedding flight.", "theme_color": "#6b4a2f", "og_alt": "The name Pranav Garg spelled out on bare soil by hundreds of leafcutter ants, each carrying a piece of bright green leaf, seen from above in low sun.", "pair": 18, "apps": "sand", "music": "alone", "type": ["cabin.woff2"]}
+look: {"name": "colony", "first_ink": "#fff", "title": "Ant colony", "says": "A tour of a living ant colony, from the leaf trail down through the nest and up to the wedding flight.", "theme_color": "#6b4a2f", "og_alt": "The name Pranav Garg spelled out on bare soil by hundreds of leafcutter ants, each carrying a piece of bright green leaf, seen from above in low sun.", "pair": 18, "apps": "sand", "music": "alone", "type": ["cabin.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,6 +10,11 @@ look: {"name": "colony", "title": "Ant colony", "says": "A tour of a living ant 
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/colony/colony.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
@@ -64,7 +69,7 @@ look: {"name": "colony", "title": "Ant colony", "says": "A tour of a living ant 
 </main>
 <footer class="stop end" data-stop="flight" data-side="left">
   <div class="label"><h2>One evening a year</h2><p class="aside look">Every winged queen and male leaves at once. By morning a few queens have landed, dropped their wings and started to dig.</p>
-    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="/remix/blog/">{{ site.data.site.say.blog }}</a></p><p class="go"><a href="#top">Start another colony</a></p></div>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p><p class="go"><a href="#top">Start another colony</a></p></div>
 </footer>
 <p class="log" aria-hidden="true"><span data-age></span><span data-count></span></p>
 <script type="module" src="/remix/worlds/colony/colony.js"></script>

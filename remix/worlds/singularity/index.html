@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "singularity", "title": "Black hole", "says": "Real bent light, and you fall in, by way of a small icy moon.", "theme_color": "#040509", "og_alt": "Pranav Garg in giant letters of ice behind a black hole, lit from below by the glowing disc of gas around it.", "pair": 65, "apps": "spin", "type": ["space-grotesk.woff2"]}
+look: {"name": "singularity", "first_ink": "#fff", "title": "Black hole", "says": "Real bent light, and you fall in, by way of a small icy moon.", "theme_color": "#040509", "og_alt": "Pranav Garg in giant letters of ice behind a black hole, lit from below by the glowing disc of gas around it.", "pair": 65, "apps": "spin", "type": ["space-grotesk.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,46 @@ look: {"name": "singularity", "title": "Black hole", "says": "Real bent light, a
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/parts/kit/shape.js"><link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/fall.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/page.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/scene.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/crew/crew.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/space/gl.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/glsl/head.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/glsl/figures.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/glsl/scene.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/glsl/things.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/space/letters.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/space/light.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/space/measure.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/glsl/gas.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/glsl/ice.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/glsl/ray.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/glsl/sky.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/show/show.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/crew/botch.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/space/vec.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/crew/pose.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/show/tiles.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/space/sight.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/crew/fetch.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/show/bomb.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/show/gasmark.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/space/film.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/glsl/lens.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/space/stand.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -43,7 +82,7 @@ look: {"name": "singularity", "title": "Black hole", "says": "Real bent light, a
 </main>
 <footer class="act end" aria-labelledby="h-l">
   <h2 id="h-l" class="big">Hello</h2>
-  <div class="copy"><p class="moves aside look">You came out somewhere else.</p><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/remix/blog/">{{ t.say.blog }}</a><a href="#top">Fall back in</a></p></div>
+  <div class="copy"><p class="moves aside look">You came out somewhere else.</p><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="#top">Fall back in</a></p></div>
 </footer>
 <div class="sill moves"><div class="notes">
   <p class="aside" data-at="first">Drag to look round: the letters only stand straight from here.</p>

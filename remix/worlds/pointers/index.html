@@ -1,13 +1,18 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "pointers", "title": "Pointers", "says": "Where mouse pointers live in the wild: a tidal flat, from a storm to the next sunrise.", "theme_color": "#1d2a38", "og_alt": "More than a thousand white mouse pointers standing on dark wet sand like birds, spelling Pranav Garg, with a storm and a rainbow behind them.", "pair": 57, "apps": "stamp", "music": "alone", "type": ["atkinson-hyperlegible-400.woff2", "atkinson-hyperlegible-700.woff2"]}
+look: {"name": "pointers", "first_ink": "#fff", "title": "Pointers", "says": "Where mouse pointers live in the wild: a tidal flat, from a storm to the next sunrise.", "theme_color": "#1d2a38", "og_alt": "More than a thousand white mouse pointers standing on dark wet sand like birds, spelling Pranav Garg, with a storm and a rainbow behind them.", "pair": 57, "apps": "stamp", "music": "alone", "type": ["atkinson-hyperlegible-400.woff2", "atkinson-hyperlegible-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{% assign t = site.data.site %}<!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/pointers/main.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -48,7 +53,7 @@ look: {"name": "pointers", "title": "Pointers", "says": "Where mouse pointers li
   </div></section>
   <section class="stop links" id="links" aria-labelledby="h-l"><div class="text">
     <h2 id="h-l">Elsewhere</h2>
-    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}</ul>
     <p class="note aside look">They leave together, up and to the left.</p>
   </div></section>
 </main>

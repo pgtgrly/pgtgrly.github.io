@@ -7,7 +7,7 @@ import{plan}from'./tune.js';
 
 const silenced=()=>{
 try{
-return localStorage.getItem('sound')==='off';
+return sessionStorage.getItem('sound')==='off';
 }catch{
 return false;
 }

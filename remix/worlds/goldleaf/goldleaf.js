@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{bookmark}from'/remix/parts/reader.js';
 import{clamp}from'./pen.js';
 import{tiles}from'/remix/parts/words.js';
 export{$,$$,root,canvas,Q,pin,calm,stops,LAST,later,view,layout};
@@ -77,7 +78,8 @@ h:foot-L.tk-turf-clamp(W*0.009,9,18)-14,
 return L;
 }
 
-const start=()=>import('./scene.js');
+const start=()=>(["/remix/worlds/goldleaf/scene.js","/remix/worlds/goldleaf/state.js","/remix/worlds/goldleaf/desk.js","/remix/worlds/goldleaf/press.js","/remix/worlds/goldleaf/plates.js","/remix/worlds/goldleaf/stage.js","/remix/worlds/goldleaf/beasts.js","/remix/worlds/goldleaf/shapes.js","/remix/worlds/goldleaf/crew.js","/remix/worlds/goldleaf/rig.js","/remix/worlds/goldleaf/sound.js","/remix/worlds/goldleaf/sheet.js","/remix/worlds/goldleaf/places.js","/remix/worlds/goldleaf/plants.js","/remix/worlds/goldleaf/props.js","/remix/worlds/goldleaf/hand.js","/remix/worlds/goldleaf/capitals.js","/remix/worlds/goldleaf/margin.js","/remix/worlds/goldleaf/acts.js","/remix/worlds/goldleaf/bomb.js","/remix/worlds/goldleaf/draw.js","/remix/worlds/goldleaf/studio.js","/remix/worlds/goldleaf/step.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 
+export const restoreReading=bookmark();
 root.classList.add('deep');
 start().catch(fail);

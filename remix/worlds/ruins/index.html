@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "ruins", "title": "Ruined city", "says": "A flooded dead city, many building traditions grown together, around a caged star that is nearly out.", "theme_color": "#1b1712", "og_alt": "A colossal ruined gate in evening shade, mixing Egyptian, Moorish, Gothic and Indian building. The name Pranav Garg is cut into it and filled with tile, lit from behind by a small dying star in a cage beyond the door.", "pair": 62, "apps": "smoke", "music": "along", "type": ["philosopher-400.woff2", "philosopher-700.woff2"]}
+look: {"name": "ruins", "first_ink": "#fff", "title": "Ruined city", "says": "A flooded dead city, many building traditions grown together, around a caged star that is nearly out.", "theme_color": "#1b1712", "og_alt": "A colossal ruined gate in evening shade, mixing Egyptian, Moorish, Gothic and Indian building. The name Pranav Garg is cut into it and filled with tile, lit from behind by a small dying star in a cage beyond the door.", "pair": 62, "apps": "smoke", "music": "along", "type": ["philosopher-400.woff2", "philosopher-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,8 +10,12 @@ look: {"name": "ruins", "title": "Ruined city", "says": "A flooded dead city, ma
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign mods = "scene,stone,shapes,gate,city,places,green,star,alive,signs,font,words3,words,kit/three.min,kit/world,kit/look,kit/shape,kit/geo,kit/nature,kit/life,kit/studio" | split: "," %}{% for n in mods %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/ruins/{% endif %}{{ n }}.js">
-{% endfor %}</head>
+<link rel="modulepreload" href="/remix/worlds/ruins/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+</head>
 <body class="front" id="top">
 <a class="skip" href="#about">Skip to the words</a>
 {% include remix/exits.html %}
@@ -30,7 +34,7 @@ look: {"name": "ruins", "title": "Ruined city", "says": "A flooded dead city, ma
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div></section>
   <section class="stop" data-stop="star" aria-labelledby="h-star"><div class="sign" data-sign="star"><h2 id="h-star">The star</h2><p data-star data-asleep="This small one ran the whole city. It is nearly out. Hold it to feed it." data-awake="It’s awake, and the city has its lights back. It will remember you for a few days." class="aside look">This small one ran the whole city. It is nearly out.</p><p class="moves"><button type="button" data-wake>Wake the star</button></p></div></section>
 </main>
-<footer class="stop end" data-stop="end"><div class="sign" data-sign="end"><h2>Look back</h2><p class="ways">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/remix/blog/">{{ t.say.blog }}</a></p><p><a href="#top">Walk it again</a></p></div></footer>
+<footer class="stop end" data-stop="end"><div class="sign" data-sign="end"><h2>Look back</h2><p class="ways">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} </p><p><a href="#top">Walk it again</a></p></div></footer>
 <p class="vh" role="status" data-say></p>
 <script type="module" src="/remix/worlds/ruins/start-kit.js"></script>
 </body>

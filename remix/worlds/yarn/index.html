@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "yarn", "title": "Yarn", "says": "One strand of wool, knitted into my name, a jumper, sock puppets and sheep.", "theme_color": "#1c5560", "og_alt": "The name Pranav Garg as fat stuffed knitted letters in red, pink, orange, yellow and cream wool, lying on a giant hand-knitted teal blanket. One letter wears a bobble hat, a crocheted grey kitten sits by a ball of wool, and the loose end of the strand runs from the last letter to the ball.", "pair": 80, "apps": "weave", "music": "along", "type": ["delius-400.woff2"]}
+look: {"name": "yarn", "first_ink": "#fff", "title": "Yarn", "says": "One strand of wool, knitted into my name, a jumper, sock puppets and sheep.", "theme_color": "#1c5560", "og_alt": "The name Pranav Garg as fat stuffed knitted letters in red, pink, orange, yellow and cream wool, lying on a giant hand-knitted teal blanket. One letter wears a bobble hat, a crocheted grey kitten sits by a ball of wool, and the loose end of the strand runs from the last letter to the ball.", "pair": 80, "apps": "weave", "music": "along", "type": ["delius-400.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "yarn", "title": "Yarn", "says": "One strand of wool, knitted int
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/parts/kit/three.min.js"><link rel="modulepreload" href="/remix/worlds/yarn/scene.js"><link rel="modulepreload" href="/remix/worlds/yarn/state.js"><link rel="modulepreload" href="/remix/worlds/yarn/stage.js"><link rel="modulepreload" href="/remix/worlds/yarn/knits.js"><link rel="modulepreload" href="/remix/worlds/yarn/strand.js"><link rel="modulepreload" href="/remix/worlds/yarn/studio.js"><link rel="modulepreload" href="/remix/worlds/yarn/kitten.js"><link rel="modulepreload" href="/remix/worlds/yarn/wool.js"><link rel="modulepreload" href="/remix/worlds/yarn/make.js"><link rel="modulepreload" href="/remix/worlds/yarn/toys.js">
+<link rel="modulepreload" href="/remix/worlds/yarn/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -49,7 +53,7 @@ look: {"name": "yarn", "title": "Yarn", "says": "One strand of wool, knitted int
   <section class="part hello" data-part="5" id="hello" aria-labelledby="h5"><div class="plot">
     <h2 class="sewn" id="h5" data-chain>Hello</h2>
     <div class="put field" data-put="field"></div>
-    <p class="links">{% for l in t.links %}<a data-on="label" href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a data-on="label" href="{{ t.resume }}">{{ t.say.resume }}</a><a data-on="label" href="/remix/blog/">{{ t.say.blog }}</a>{% for w in site.data.site.ways %}<a data-on="label" href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a data-on="label" class="back" href="#top">Back to the first stitch</a></p>
+    <p class="links">{% for l in ends %}<a data-on="label" href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a data-on="label" class="back" href="#top">Back to the first stitch</a></p>
   </div></section>
 </main>
 <script type="module" src="/remix/worlds/yarn/start-kit.js"></script>

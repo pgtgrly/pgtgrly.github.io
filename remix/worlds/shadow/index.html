@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "shadow", "title": "Shadow theatre", "says": "Leather puppets at night, lit by an oil lamp.", "theme_color": "#1a0803", "og_alt": "The name Pranav Garg on a large board of black leather punched with thousands of tiny holes, glowing on a lamplit cotton cloth, with the heads of an audience in front.", "pair": 64, "apps": "iris", "type": ["vesper-libre-400.woff2", "vesper-libre-700.woff2"], "modules": ["play", "kit/shape", "light", "hide", "puppet", "cast/frame", "cast/store", "cast/crowd", "cast/things", "kit/strokes", "acts", "acts/name", "cast", "cast/sign", "cast/people", "cast/demon", "cast/botch", "cast/fetch", "cast/elephant", "cast/beasts", "acts/common", "acts/studio", "words", "apps", "changes", "cast/shield", "marks", "acts/bomb", "acts/letters", "acts/burst", "acts/errand", "acts/herb", "acts/scribe", "acts/bow", "boards", "lamp", "hand", "drum", "tune", "sound/score", "sound/theory", "sound/sound", "sound/voices"]}
+look: {"name": "shadow", "first_ink": "#fff", "title": "Shadow theatre", "says": "Leather puppets at night, lit by an oil lamp.", "theme_color": "#1a0803", "og_alt": "The name Pranav Garg on a large board of black leather punched with thousands of tiny holes, glowing on a lamplit cotton cloth, with the heads of an audience in front.", "pair": 64, "apps": "iris", "type": ["vesper-libre-400.woff2", "vesper-libre-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,7 +9,50 @@ look: {"name": "shadow", "title": "Shadow theatre", "says": "Leather puppets at 
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-{% for m in page.look.modules %}<link rel="modulepreload" href="{%- assign one = m | prepend: ',' | append: ',' -%}{% if m contains 'kit/' or m contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/shadow/{% endif %}{{ m }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/shadow/play.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/light.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/hide.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/puppet.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/frame.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/store.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/crowd.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/things.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts/name.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/sign.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/people.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/demon.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/botch.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/fetch.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/elephant.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/beasts.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts/common.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts/studio.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/cast/shield.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts/bomb.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts/letters.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts/burst.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts/errand.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts/herb.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts/scribe.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/acts/bow.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/boards.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/lamp.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/hand.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/drum.js">
+<link rel="modulepreload" href="/remix/worlds/shadow/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="theatre" id="top">
 <a class="skip" href="#show">Skip to the words</a>
@@ -34,7 +77,7 @@ look: {"name": "shadow", "title": "Shadow theatre", "says": "Leather puppets at 
     <div class="board"><h2 id="h-b">Writing</h2><ul class="list">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul><p><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></p></div>
   </section>
   <section class="act wide last" data-act="bow" aria-labelledby="h-e">
-    <div class="board"><h2 id="h-e">That’s everyone</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="/remix/blog/">{{ site.data.site.say.blog }}</a></p><p><a href="#top">Start the play again</a></p><p class="aside moves">Hold anywhere to blow out the lamp.</p></div>
+    <div class="board"><h2 id="h-e">That’s everyone</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p><a href="#top">Start the play again</a></p><p class="aside moves">Hold anywhere to blow out the lamp.</p></div>
   </section>
 </main>
 <script type="module" src="/remix/worlds/shadow/play.js"></script>

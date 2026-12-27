@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "truck", "title": "Painted trucks", "says": "A drive behind painted Indian trucks, from desert through rain to night.", "theme_color": "#c9141b", "og_alt": "Driving behind a painted goods truck. Its back is covered in peacocks, roses and little mirrors, and says Pranav Garg in hand-lettered signwriting.", "pair": 43, "apps": "slide", "type": ["palanquin-400.woff2", "palanquin-700.woff2", "mogra-400.woff2"], "modules": ["drive", "page", "words", "photo", "fleet", "frame", "driving", "kit/shape", "land/shape", "trucks/tassels", "kit/three.min", "kit/geo", "world", "kit/look", "apps", "changes", "crew/crew", "crew/botch", "kit/mascot", "kit/mascot-flat", "trucks/materials", "trucks/shapes", "crew/coats", "paint", "paint/board", "paint/flowers", "paint/bands", "paint/creatures", "paint/places", "paint/sign", "paint/font", "crew/fetch", "faces", "hands", "land/crops", "land/ground", "land/props", "kit/nature", "land/trees", "land/row", "land/roadside", "land/town", "loads", "bent", "loop", "road/air", "road/life", "kit/life", "road/marigolds", "view/bloom", "road/signs", "noise", "sound/sound", "sound/voices", "sound/theory", "tune", "sound/score", "studio/letters", "marks", "studio/odd", "studio/ride", "studio/tanker", "kit/studio", "trucks/truck", "boards/back", "boards/plank", "boards/trims", "studio/tailgate", "trucks/eyelids", "trucks/oncoming", "view/cab", "view/eye", "view/light", "land/hours", "view/size", "view/windscreen"]}
+look: {"name": "truck", "first_ink": "#fff", "title": "Painted trucks", "says": "A drive behind painted Indian trucks, from desert through rain to night.", "theme_color": "#c9141b", "og_alt": "Driving behind a painted goods truck. Its back is covered in peacocks, roses and little mirrors, and says Pranav Garg in hand-lettered signwriting.", "pair": 43, "apps": "slide", "type": ["palanquin-400.woff2", "palanquin-700.woff2", "mogra-400.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,7 +9,85 @@ look: {"name": "truck", "title": "Painted trucks", "says": "A drive behind paint
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/truck/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/truck/drive.js">
+<link rel="modulepreload" href="/remix/worlds/truck/page.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/worlds/truck/photo.js">
+<link rel="modulepreload" href="/remix/worlds/truck/driving.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/truck/land/shape.js">
+<link rel="modulepreload" href="/remix/worlds/truck/trucks/tassels.js">
+<link rel="modulepreload" href="/remix/parts/kit/three.min.js">
+<link rel="modulepreload" href="/remix/parts/kit/geo.js">
+<link rel="modulepreload" href="/remix/worlds/truck/world.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/kit/look.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/truck/crew/crew.js">
+<link rel="modulepreload" href="/remix/worlds/truck/crew/botch.js">
+<link rel="modulepreload" href="/remix/parts/kit/mascot.js">
+<link rel="modulepreload" href="/remix/parts/kit/mascot-flat.js">
+<link rel="modulepreload" href="/remix/worlds/truck/trucks/materials.js">
+<link rel="modulepreload" href="/remix/worlds/truck/trucks/shapes.js">
+<link rel="modulepreload" href="/remix/worlds/truck/crew/coats.js">
+<link rel="modulepreload" href="/remix/worlds/truck/paint.js">
+<link rel="modulepreload" href="/remix/worlds/truck/paint/board.js">
+<link rel="modulepreload" href="/remix/worlds/truck/paint/flowers.js">
+<link rel="modulepreload" href="/remix/worlds/truck/paint/bands.js">
+<link rel="modulepreload" href="/remix/worlds/truck/paint/creatures.js">
+<link rel="modulepreload" href="/remix/worlds/truck/paint/places.js">
+<link rel="modulepreload" href="/remix/worlds/truck/paint/sign.js">
+<link rel="modulepreload" href="/remix/worlds/truck/paint/font.js">
+<link rel="modulepreload" href="/remix/worlds/truck/crew/fetch.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/truck/fleet.js">
+<link rel="modulepreload" href="/remix/worlds/truck/studio/letters.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/truck/studio/odd.js">
+<link rel="modulepreload" href="/remix/worlds/truck/studio/ride.js">
+<link rel="modulepreload" href="/remix/worlds/truck/bent.js">
+<link rel="modulepreload" href="/remix/worlds/truck/studio/tanker.js">
+<link rel="modulepreload" href="/remix/parts/kit/studio.js">
+<link rel="modulepreload" href="/remix/worlds/truck/trucks/truck.js">
+<link rel="modulepreload" href="/remix/worlds/truck/boards/back.js">
+<link rel="modulepreload" href="/remix/worlds/truck/boards/plank.js">
+<link rel="modulepreload" href="/remix/worlds/truck/boards/trims.js">
+<link rel="modulepreload" href="/remix/worlds/truck/studio/tailgate.js">
+<link rel="modulepreload" href="/remix/worlds/truck/trucks/eyelids.js">
+<link rel="modulepreload" href="/remix/worlds/truck/frame.js">
+<link rel="modulepreload" href="/remix/worlds/truck/trucks/oncoming.js">
+<link rel="modulepreload" href="/remix/worlds/truck/hands.js">
+<link rel="modulepreload" href="/remix/worlds/truck/land/crops.js">
+<link rel="modulepreload" href="/remix/worlds/truck/land/ground.js">
+<link rel="modulepreload" href="/remix/worlds/truck/land/props.js">
+<link rel="modulepreload" href="/remix/parts/kit/nature.js">
+<link rel="modulepreload" href="/remix/worlds/truck/land/trees.js">
+<link rel="modulepreload" href="/remix/worlds/truck/land/row.js">
+<link rel="modulepreload" href="/remix/worlds/truck/land/spare.js">
+<link rel="modulepreload" href="/remix/worlds/truck/land/roadside.js">
+<link rel="modulepreload" href="/remix/worlds/truck/land/town.js">
+<link rel="modulepreload" href="/remix/worlds/truck/loads.js">
+<link rel="modulepreload" href="/remix/worlds/truck/loop.js">
+<link rel="modulepreload" href="/remix/worlds/truck/noise.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/truck/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/worlds/truck/road/air.js">
+<link rel="modulepreload" href="/remix/worlds/truck/road/life.js">
+<link rel="modulepreload" href="/remix/parts/kit/life.js">
+<link rel="modulepreload" href="/remix/worlds/truck/road/marigolds.js">
+<link rel="modulepreload" href="/remix/worlds/truck/view/bloom.js">
+<link rel="modulepreload" href="/remix/worlds/truck/road/signs.js">
+<link rel="modulepreload" href="/remix/worlds/truck/view/cab.js">
+<link rel="modulepreload" href="/remix/worlds/truck/view/eye.js">
+<link rel="modulepreload" href="/remix/worlds/truck/view/light.js">
+<link rel="modulepreload" href="/remix/worlds/truck/land/hours.js">
+<link rel="modulepreload" href="/remix/worlds/truck/view/size.js">
+<link rel="modulepreload" href="/remix/worlds/truck/view/windscreen.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="cab" id="top">
 <a class="skip" href="#loads">Skip to the words</a>
@@ -40,7 +118,7 @@ look: {"name": "truck", "title": "Painted trucks", "says": "A drive behind paint
   </section>
   <section class="load" data-kind="links" aria-labelledby="h-links">
     <div class="text"><h2 id="h-links">Elsewhere</h2>
-      <p class="plates">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/remix/blog/">{{ t.say.blog }}</a></p></div>
+      <p class="plates">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p></div>
   </section>
 </main>
 <div class="dash" hidden>

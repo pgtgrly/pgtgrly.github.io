@@ -22,14 +22,14 @@ const KEY='sound';
 const LOOK=0.18;
 const recall=()=>{
 try{
-return localStorage.getItem(KEY)==='on';
+return sessionStorage.getItem(KEY)==='on';
 }catch{
 return false;
 }
 };
 const remember=(on)=>{
 try{
-localStorage.setItem(KEY,on?'on':'off');
+sessionStorage.setItem(KEY,on?'on':'off');
 }catch{
 
 }

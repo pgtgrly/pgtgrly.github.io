@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "rainpane", "title": "Rainy window", "says": "A fogged window over a city street at night, with the site written on the glass by finger, until the rain stops.", "theme_color": "#141a26", "og_alt": "A city street at night seen from inside through a wet, fogged window. The name Pranav Garg has been written on the fogged glass with a finger, and the street lights glow through the letters and the raindrops.", "pair": 61, "apps": "melt", "type": ["klee-one-400.woff2"], "modules": ["scene", "kit/shape", "page", "hours", "town", "kit/strokes", "glass", "gl", "street", "mist", "pane", "frame", "drops", "written", "script", "hand", "breath", "sign", "storm", "crew", "crew-form", "idle", "doodles", "fingers", "controls", "heard", "sound/sound", "sound/voices", "sound/theory", "tune", "sound/score", "stops", "drop", "studio", "apps", "words", "changes", "marks", "talks", "race", "hello", "sill", "more"]}
+look: {"name": "rainpane", "first_ink": "#fff", "title": "Rainy window", "says": "A fogged window over a city street at night, with the site written on the glass by finger, until the rain stops.", "theme_color": "#141a26", "og_alt": "A city street at night seen from inside through a wet, fogged window. The name Pranav Garg has been written on the fogged glass with a finger, and the street lights glow through the letters and the raindrops.", "pair": 61, "apps": "melt", "type": ["klee-one-400.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "rainpane", "title": "Rainy window", "says": "A fogged window ove
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for m in page.look.modules %}<link rel="modulepreload" href="{%- assign one = m | prepend: ',' | append: ',' -%}{% if m contains 'kit/' or m contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/rainpane/{% endif %}{{ m }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/rainpane/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -45,7 +49,7 @@ look: {"name": "rainpane", "title": "Rainy window", "says": "A fogged window ove
   </div></section>
   <section class="part" data-part="5" id="hello" aria-labelledby="h5"><div class="glass">
     <h2 class="write" id="h5" data-write="HELLO">Hello</h2><div class="doodle"></div>
-    <div class="note" data-text><p class="big links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a> <a href="/remix/blog/">{{ site.data.site.say.blog }}</a> <a href="#top">Back to the evening</a></p><p class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-window>Open the window</button> <button type="button" data-crumbs style="visibility:hidden">Leave some crumbs</button></p></div>
+    <div class="note" data-text><p class="big links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}  <a href="#top">Back to the evening</a></p><p class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-window>Open the window</button> <button type="button" data-crumbs style="visibility:hidden">Leave some crumbs</button></p></div>
   </div></section>
 </main>
 <script type="module" src="/remix/worlds/rainpane/start-kit.js"></script>

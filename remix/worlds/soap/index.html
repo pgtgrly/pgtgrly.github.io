@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "soap", "title": "Soap films", "says": "An old wash house in the early morning, where soap films hang in the window light with their colours worked out from the physics.", "early": "js", "theme_color": "#0b1315", "og_alt": "An old tiled wash house early in the morning. Letters bent from wire hang over a copper tub of foam and spell PRANAV GARG. Each letter holds a film of soap with bands of straw, magenta and green, and the arched windows show in it.", "pair": 67, "apps": "iris", "type": ["eyelet-400.woff2", "eyelet-title.woff2", "eyelet-700.woff2"]}
+look: {"name": "soap", "first_ink": "#fff", "title": "Soap films", "says": "An old wash house in the early morning, where soap films hang in the window light with their colours worked out from the physics.", "early": "js", "theme_color": "#0b1315", "og_alt": "An old tiled wash house early in the morning. Letters bent from wire hang over a copper tub of foam and spell PRANAV GARG. Each letter holds a film of soap with bands of straw, magenta and green, and the arched windows show in it.", "pair": 67, "apps": "iris", "type": ["eyelet-400.woff2", "eyelet-title.woff2", "eyelet-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,8 +9,12 @@ look: {"name": "soap", "title": "Soap films", "says": "An old wash house in the 
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-{% assign modules = "scene,kit/three.min,kit/geo,kit/shape,kit/studio,kit/mascot,soap/stage,soap/state,soap/morning,soap/noise,soap/house,soap/lens,soap/optics,soap/flow,soap/wire,soap/foam,soap/frames,soap/props,soap/sound,soap/letters,soap/hung,soap/blow,soap/studio,soap/crew,soap/mark,soap/shots,soap/picture,soap/hands,sound/sound,tune" | split: "," %}{% for m in modules %}<link rel="modulepreload" href="{%- assign one = m | prepend: ',' | append: ',' -%}{% if m contains 'kit/' or m contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/soap/{% endif %}{{ m }}.js">
-{% endfor %}</head>
+<link rel="modulepreload" href="/remix/worlds/soap/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+</head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 {% include remix/exits.html %}
@@ -52,7 +56,7 @@ look: {"name": "soap", "title": "Soap films", "says": "An old wash house in the 
   </section>
   <section class="stop west last" aria-labelledby="h-links">
     <div class="copy"><h2 id="h-links">Find me</h2>
-    <ul class="raft" data-nested>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul></div>
+    <ul class="raft" data-nested>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div>
   </section>
 </main>
 <div class="desk js-only" role="group" aria-label="Controls for the soap">

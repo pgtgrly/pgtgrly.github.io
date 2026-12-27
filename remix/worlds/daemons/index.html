@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "daemons", "title": "First-person level", "says": "A walk through a level like the first 3D games had, with a map that spells my name.", "theme_color": "#1a0e24", "og_alt": "A painted title picture in chunky pixels: PRANAV GARG in battered teal metal letters above a furnace, two blue creatures and a clockwork dog climbing over the top, and a small orange robot and his robot dog standing below.", "pair": 45, "apps": "pixels", "type": ["daemons.woff2", "sometype-mono.woff2"]}
+look: {"name": "daemons", "first_ink": "#fff", "title": "First-person level", "says": "A walk through a level like the first 3D games had, with a map that spells my name.", "theme_color": "#1a0e24", "og_alt": "A painted title picture in chunky pixels: PRANAV GARG in battered teal metal letters above a furnace, two blue creatures and a clockwork dog climbing over the top, and a small orange robot and his robot dog standing below.", "pair": 45, "apps": "pixels", "type": ["daemons.woff2", "sometype-mono.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!DOCTYPE html>
@@ -11,6 +11,41 @@ look: {"name": "daemons", "title": "First-person level", "says": "A walk through
 {% include remix/site-head.html %}
 {% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/daemons/main.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/view.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/pal.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/title.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/tex.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/front.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/ground.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/stand.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/signs.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/run.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/cast.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/folk.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/clay.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/crowd.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/props.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/crew.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/bar.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/arena.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/chart.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/paper.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/play.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/press.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/worlds/daemons/hud.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="home">
 <a class="skip" href="#job">Skip to the words</a>
@@ -60,8 +95,6 @@ look: {"name": "daemons", "title": "First-person level", "says": "A walk through
 {%- for l in ends %}
 <li><a href="{{ l.url }}">{{ l.name }}</a></li>
 {%- endfor %}
-<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-<li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
 </ul>
 <dl class="tally" hidden><div><dt>Daemons sent home</dt><dd data-tally="sent">0</dd></div><div><dt>Secrets found</dt><dd data-tally="found">0</dd></div><div><dt>Time</dt><dd data-tally="time">0:00</dd></div></dl>
 </section>

@@ -1,14 +1,26 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "woods", "title": "Woods", "says": "An autumn wood that slowly opens up over one day, then lets go.", "theme_color": "#1a1710", "og_alt": "A clearing in a beech wood in low morning sun. The name Pranav Garg has grown across the fallen leaves in moss.", "pair": 79, "apps": "smoke", "type": ["bona-nova-400.woff2", "bona-nova-700.woff2"]}
+look: {"name": "woods", "first_ink": "#fff", "title": "Woods", "says": "An autumn wood that slowly opens up over one day, then lets go.", "theme_color": "#1a1710", "og_alt": "A clearing in a beech wood in low morning sun. The name Pranav Garg has grown across the fallen leaves in moss.", "pair": 79, "apps": "smoke", "type": ["bona-nova-400.woff2", "bona-nova-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{% assign t = site.data.site %}<!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/woods/woods.js"><link rel="modulepreload" href="/remix/worlds/woods/scene.js"><link rel="modulepreload" href="/remix/worlds/woods/state.js"><link rel="modulepreload" href="/remix/worlds/woods/stage.js"><link rel="modulepreload" href="/remix/worlds/woods/plates.js"><link rel="modulepreload" href="/remix/worlds/woods/things.js"><link rel="modulepreload" href="/remix/worlds/woods/mood.js"><link rel="modulepreload" href="/remix/worlds/woods/draw.js"><link rel="modulepreload" href="/remix/worlds/woods/live.js"><link rel="modulepreload" href="/remix/worlds/woods/voice.js">
+<link rel="modulepreload" href="/remix/worlds/woods/woods.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/woods/plant.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/woods/solid.js">
+<link rel="modulepreload" href="/remix/worlds/woods/see.js">
+<link rel="modulepreload" href="/remix/worlds/woods/forms.js">
+<link rel="modulepreload" href="/remix/worlds/woods/crew.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -47,7 +59,7 @@ look: {"name": "woods", "title": "Woods", "says": "An autumn wood that slowly op
   </div></section>
   <section class="stop end" id="evening" data-stop="6" aria-labelledby="h-e"><div class="copy">
     <h2 id="h-e">Evening</h2>
-    <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+    <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
     <p class="moves how aside look" data-find role="status">It’s just a wood again. One small thing is still wrong with it, if you can find it.</p>
   </div></section>
 </main>

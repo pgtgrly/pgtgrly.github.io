@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "workshop", "title": "Workshop", "says": "The studio's own floating night island, grown into a whole village whose houses spell a name.", "theme_color": "#0d1223", "og_alt": "Pixel art of floating islands at night, with ten little lit houses built in the shapes of the letters of Pranav Garg.", "pair": 96, "apps": "roll", "music": "alone", "type": ["keeper.woff2", "atkinson-hyperlegible-400.woff2", "atkinson-hyperlegible-700.woff2"], "modules": ["main", "words", "apps", "changes", "marks", "kit/strokes", "art/paints", "art/sheet", "art/stuff", "art/letters", "art/lamps", "art/plants", "art/parts", "place/world", "place/ground", "place/houses", "place/home", "place/tower", "place/stage", "place/theatre", "place/lanterns", "place/jetty", "place/sky", "place/spell", "place/search", "place/air", "place/blast", "crew/botch", "crew/fetch", "crew/mover", "crew/acts", "run/page", "run/frame", "run/road", "run/light", "run/gl", "run/plain", "run/scene", "run/bang", "run/touch"]}
+look: {"name": "workshop", "first_ink": "#fff", "title": "Workshop", "says": "The studio's own floating night island, grown into a whole village whose houses spell a name.", "theme_color": "#0d1223", "og_alt": "Pixel art of floating islands at night, with ten little lit houses built in the shapes of the letters of Pranav Garg.", "pair": 96, "apps": "roll", "music": "alone", "type": ["keeper.woff2", "atkinson-hyperlegible-400.woff2", "atkinson-hyperlegible-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,8 +9,56 @@ look: {"name": "workshop", "title": "Workshop", "says": "The studio's own floati
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/workshop/{% endif %}{{ n }}.js">{% endfor %}
 <noscript><style>.front{background:linear-gradient(#0d1223 2.6rem,#0d122300 7rem) no-repeat,#0d1223 url(/remix/worlds/workshop/og.jpg) center top/min(100%,1200px) auto no-repeat}.stop:first-child{padding-top:min(52vw,40rem)}</style></noscript>
+<link rel="modulepreload" href="/remix/worlds/workshop/main.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/run/gl.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/art/paints.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/run/light.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/art/sheet.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/run/page.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/run/plain.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/run/road.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/run/scene.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/crew/acts.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/crew/botch.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/crew/fetch.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/crew/mover.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/air.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/lanterns.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/art/parts.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/art/leaves.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/ground.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/art/plants.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/art/stone.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/art/turf.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/search.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/tower.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/art/stuff.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/spell.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/shell.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/sky.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/stage.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/theatre.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/water.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/world.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/art/lamps.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/home.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/shop.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/houses.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/art/letters.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/jetty.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/steps.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/run/frame.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/run/touch.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/run/bang.js">
+<link rel="modulepreload" href="/remix/worlds/workshop/place/blast.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -55,7 +103,7 @@ look: {"name": "workshop", "title": "Workshop", "says": "The studio's own floati
   </div></section>
   <section class="stop left last" id="links" aria-labelledby="h-l"><div class="copy">
     <h2 id="h-l">Find me</h2>
-    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li> <li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %} </ul>
     <p class="aside look">They stay up for the first light most nights.</p>
     <p class="do"><a href="#top">Walk back</a></p>
   </div></section>

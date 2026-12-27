@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "scope", "title": "Oscilloscope", "says": "One beam of light draws everything, and the sound is the same signal.", "theme_color": "#050709", "og_alt": "A large oscilloscope in a dark lab. Its blue beam winds into glowing coils that spell Pranav Garg on the curved glass, and the light spills onto a row of black knobs.", "pair": 63, "apps": "wipe", "type": ["beam.woff2", "chakra-petch-400.woff2"], "modules": ["scene", "moment", "page", "state", "tuner", "box", "tube", "kit/three.min", "kit/look", "kit/shape", "front", "kit/geo", "turned", "engraving", "signal", "kit/strokes", "small", "knobs", "paint", "phosphor", "touch", "dials", "noise", "sound/sound", "sound/voices", "sound/theory", "tune", "sound/score", "beam", "writing", "apps", "words", "changes", "sweep", "curves", "figures", "coil", "studio", "marks", "bomb", "botch", "fetch", "fizz", "tiles", "story", "radar", "wave", "play", "tennis", "heard", "plan", "faces"], "name_first": true}
+look: {"name": "scope", "first_ink": "#fff", "title": "Oscilloscope", "says": "One beam of light draws everything, and the sound is the same signal.", "theme_color": "#050709", "og_alt": "A large oscilloscope in a dark lab. Its blue beam winds into glowing coils that spell Pranav Garg on the curved glass, and the light spills onto a row of black knobs.", "pair": 63, "apps": "wipe", "type": ["beam.woff2", "chakra-petch-400.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -11,6 +11,11 @@ look: {"name": "scope", "title": "Oscilloscope", "says": "One beam of light draw
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 
+<link rel="modulepreload" href="/remix/worlds/scope/start.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#screen">Skip to the words</a>
@@ -38,7 +43,7 @@ look: {"name": "scope", "title": "Oscilloscope", "says": "One beam of light draw
     <div class="low"><h2 id="h-play">Your turn</h2><p class="live aside">Press two letters: the first moves the beam across, the second moves it up. Or draw on the glass.</p><p class="live notes" role="group" aria-label="Notes">{% assign keys = "A S D F G H J K" | split: " " %}{% for k in keys %}<button type="button" data-do="note" data-note="{{ forloop.index0 }}" aria-label="Note {{ k }}">{{ k }}</button> {% endfor %}</p><p class="live"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-do="clear">Clear the glass</button> <button type="button" data-do="reset">Reset the knobs</button></p></div>
   </div></section>
   <section class="ch c-tennis" aria-labelledby="h-tennis"><div class="glass">
-    <div class="low two"><div><h2 id="h-tennis">Tennis</h2><p class="live aside">In 1958 a game much like this one ran on an oscilloscope. Tap the glass or press space when the ball comes back.</p><p class="live"><button type="button" data-do="hit">Hit the ball</button></p></div><div><p class="links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a></p><p><a href="#top">Back to channel one</a></p></div></div>
+    <div class="low two"><div><h2 id="h-tennis">Tennis</h2><p class="live aside">In 1958 a game much like this one ran on an oscilloscope. Tap the glass or press space when the ball comes back.</p><p class="live"><button type="button" data-do="hit">Hit the ball</button></p></div><div><p class="links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</p><p><a href="#top">Back to channel one</a></p></div></div>
   </div></section>
 </main>
 <div class="knobs live" role="group" aria-label="Controls">

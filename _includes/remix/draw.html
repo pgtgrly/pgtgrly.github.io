@@ -1,0 +1,6 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+function drawWorld(all, seen, current) {
+  var left = all.filter(function (x) { return seen.indexOf(x) < 0 && x !== current; });
+  if (!left.length) left = seen.slice(0, Math.ceil(seen.length / 3));
+  return left[Math.floor(Math.random() * left.length)] || all[0];
+}

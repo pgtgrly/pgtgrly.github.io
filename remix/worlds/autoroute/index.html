@@ -1,18 +1,22 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "autoroute", "title": "Circuit board", "says": "A working circuit board seen up close, with the name in gold.", "theme_color": "#04120e", "og_alt": "Pranav Garg in wide gold copper on a dark green circuit board, with light running through the letters and small parts all round.", "pair": 8, "apps": "wipe", "music": "along", "type": ["share-tech-mono-400.woff2"], "name_first": true}
+look: {"name": "autoroute", "first_ink": "#fff", "title": "Circuit board", "says": "A working circuit board seen up close, with the name in gold.", "theme_color": "#04120e", "og_alt": "Pranav Garg in wide gold copper on a dark green circuit board, with light running through the letters and small parts all round.", "pair": 8, "apps": "wipe", "music": "along", "type": ["share-tech-mono-400.woff2"], "name_first": true}
 ---
-{%- include remix/content.html -%}{%- assign t = site.data.site -%}{%- assign s = t.studio -%}{%- assign mods = "main,bench,board,route,parts,shade,words,kit/three.min,kit/look,kit/geo,kit/shape,kit/strokes,kit/studio" | split: "," -%}
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}{%- assign s = t.studio -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/autoroute/main.js"><link rel="modulepreload" href="/remix/worlds/autoroute/scene.js"><link rel="modulepreload" href="/remix/worlds/autoroute/state.js"><link rel="modulepreload" href="/remix/worlds/autoroute/stage.js"><link rel="modulepreload" href="/remix/worlds/autoroute/modules.js"><link rel="modulepreload" href="/remix/worlds/autoroute/bang.js"><link rel="modulepreload" href="/remix/worlds/autoroute/moves.js"><link rel="modulepreload" href="/remix/worlds/autoroute/glow.js"><link rel="modulepreload" href="/remix/worlds/autoroute/hands.js"><link rel="modulepreload" href="/remix/worlds/autoroute/step.js">
 <script>document.documentElement.classList.add('js')</script>
-{% for n in mods %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/autoroute/{% endif %}{{ n }}.js">
-{% endfor %}</head>
+<link rel="modulepreload" href="/remix/worlds/autoroute/main.js">
+<link rel="modulepreload" href="/remix/parts/kit/three.min.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+</head>
 <body class="front">
 <a class="skip" href="#work">Skip to my work</a>
 {% include remix/exits.html %}
@@ -52,7 +56,7 @@ look: {"name": "autoroute", "title": "Circuit board", "says": "A working circuit
     <p class="all"><a href="/remix/blog/">{{ t.say.posts }}</a></p></div>
 </div></section>
 <section class="stop" id="links" aria-labelledby="h-links"><div class="copy">
-  <div data-at="links"><h2 id="h-links">Find me</h2><p class="outs">{% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
+  <div data-at="links"><h2 id="h-links">Find me</h2><p class="outs">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
   <ul class="ports">{% for l in t.links %}<li data-port><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li data-port><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li data-port><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
 </div></section>
 </main>

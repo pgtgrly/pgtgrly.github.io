@@ -1,13 +1,18 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "walkers", "title": "Walkers", "says": "Jelly letters with muscles that have never walked. They work it out in your browser, by trying and falling over.", "theme_color": "#e7e2d4", "og_alt": "The letters of Pranav Garg as translucent jelly bodies with muscles inside, learning to walk on small treadmills in a pale hall.", "pair": 100, "apps": "swing", "music": "alone", "type": ["lexend.woff2"]}
+look: {"name": "walkers", "first_ink": "#000", "title": "Walkers", "says": "Jelly letters with muscles that have never walked. They work it out in your browser, by trying and falling over.", "theme_color": "#e7e2d4", "og_alt": "The letters of Pranav Garg as translucent jelly bodies with muscles inside, learning to walk on small treadmills in a pale hall.", "pair": 100, "apps": "swing", "music": "alone", "type": ["lexend.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{% assign t = site.data.site %}<!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/walkers/main.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -48,7 +53,7 @@ look: {"name": "walkers", "title": "Walkers", "says": "Jelly letters with muscle
   </div></section>
   <section class="stop links" id="links" aria-labelledby="h-l"><div class="text">
     <h2 id="h-l">Elsewhere</h2>
-    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}</ul>
     <p class="moves"><button type="button" data-run aria-pressed="false">Let them run</button></p>
   </div></section>
 </main>

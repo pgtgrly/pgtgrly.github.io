@@ -1,14 +1,20 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "zoom", "title": "Endless zoom", "says": "One long fall from a printed page into its own full stop, through a city, a theatre, a leaf and a cell, and back to the page.", "theme_color": "#e7dcc6", "og_alt": "Pranav Garg pressed into cotton paper in red ink, in late window light. The full stop after the name is a small black bomb with a lit fuse.", "pair": 81, "apps": "through", "music": "along", "type": ["source-serif-4.woff2"]}
+look: {"name": "zoom", "first_ink": "#000", "title": "Endless zoom", "says": "One long fall from a printed page into its own full stop, through a city, a theatre, a leaf and a cell, and back to the page.", "theme_color": "#e7dcc6", "og_alt": "Pranav Garg pressed into cotton paper in red ink, in late window light. The full stop after the name is a small black bomb with a lit fuse.", "pair": 81, "apps": "through", "music": "along", "type": ["source-serif-4.woff2"]}
 ---
 {%- include remix/content.html -%}{% assign t = site.data.site %}<!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/zoom/zoom.js"><link rel="modulepreload" href="/remix/worlds/zoom/scene.js"><link rel="modulepreload" href="/remix/worlds/zoom/state.js"><link rel="modulepreload" href="/remix/worlds/zoom/gpu.js"><link rel="modulepreload" href="/remix/worlds/zoom/pages.js"><link rel="modulepreload" href="/remix/worlds/zoom/board.js"><link rel="modulepreload" href="/remix/worlds/zoom/draw.js"><link rel="modulepreload" href="/remix/worlds/zoom/captions.js"><link rel="modulepreload" href="/remix/worlds/zoom/fall.js"><link rel="modulepreload" href="/remix/worlds/zoom/noises.js"><link rel="modulepreload" href="/remix/worlds/zoom/worlds.js"><link rel="modulepreload" href="/remix/parts/kit/shape.js"><link rel="modulepreload" href="/remix/parts/kit/strokes.js"><link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/worlds/zoom/zoom.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -40,7 +46,7 @@ look: {"name": "zoom", "title": "Endless zoom", "says": "One long fall from a pr
     <ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
   </div></section>
   <section class="stop rain" id="links" data-stop="4" aria-label="Links"><div class="copy">
-    <ul class="drops">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <ul class="drops">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   </div></section>
   <section class="stop writing" id="writing" data-stop="6" aria-labelledby="h-b"><div class="copy">
     <h2 id="h-b" data-rung><span>Writing</span></h2>

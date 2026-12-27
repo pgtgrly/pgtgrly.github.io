@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "insideout", "title": "Inside out", "says": "A ball of cloth that turns itself inside out, through itself, with no cut and no crease.", "theme_color": "#e9d5c6", "og_alt": "One large ball of poppy red satin in a quiet, pale room, lit by a single soft lamp. The name Pranav Garg is sewn round it in fat ivory letters.", "modules": ["insideout", "stage", "cloth", "turn", "path", "prints", "rustle", "scene", "state", "ball", "blast", "step", "draw", "hands"], "pair": 36, "apps": "through", "music": "along", "type": ["urbanist.woff2"]}
+look: {"name": "insideout", "first_ink": "#000", "title": "Inside out", "says": "A ball of cloth that turns itself inside out, through itself, with no cut and no crease.", "theme_color": "#e9d5c6", "og_alt": "One large ball of poppy red satin in a quiet, pale room, lit by a single soft lamp. The name Pranav Garg is sewn round it in fat ivory letters.", "pair": 36, "apps": "through", "music": "along", "type": ["urbanist.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,15 @@ look: {"name": "insideout", "title": "Inside out", "says": "A ball of cloth that
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>if (window.WebGL2RenderingContext) { document.documentElement.classList.add('js'); setTimeout(function () { document.documentElement.classList.add('late'); }, 1400); }</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/insideout/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/insideout/insideout.js">
+<link rel="modulepreload" href="/remix/worlds/insideout/stage.js">
+<link rel="modulepreload" href="/remix/worlds/insideout/turn.js">
+<link rel="modulepreload" href="/remix/worlds/insideout/path.js">
+<link rel="modulepreload" href="/remix/worlds/insideout/cloth.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front">
 <a class="skip" href="#job">Skip to the words</a>
@@ -28,7 +36,7 @@ look: {"name": "insideout", "title": "Inside out", "says": "A ball of cloth that
   <section class="act" id="talks" aria-labelledby="h-t"><div class="leaf three"><h2 id="h-t">Talks</h2><p>{{ t.talking }}</p><ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></li>{% endfor %}</ul></div></section>
   <section class="act" id="writing" aria-labelledby="h-b"><div class="leaf four"><h2 id="h-b">Writing</h2><ul class="list log">{% for p in remix_posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a><p>{{ p.date | date: "%B %Y" }}</p></li>{% endfor %}</ul><p class="go"><a href="/remix/blog/">{{ t.say.posts }}</a></p></div></section>
 </main>
-<footer class="act" id="end"><div class="leaf five"><p class="huge live aside look">Now you can see how it’s done.</p><p class="go live"><button type="button" data-turn>Turn it</button></p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/remix/blog/">{{ t.say.blog }}</a></p><p class="go live"><a href="#top">Back to the first side</a></p></div></footer>
+<footer class="act" id="end"><div class="leaf five"><p class="huge live aside look">Now you can see how it’s done.</p><p class="go live"><button type="button" data-turn>Turn it</button></p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} </p><p class="go live"><a href="#top">Back to the first side</a></p></div></footer>
 <script type="module" src="/remix/worlds/insideout/insideout.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await import('/remix/worlds/exhibit/scene.js').catch((e)=>{
+await (["/remix/worlds/exhibit/scene.js","/remix/worlds/exhibit/exhibit/gl.js","/remix/worlds/exhibit/exhibit/paint.js","/remix/worlds/exhibit/exhibit/clay.js","/remix/worlds/exhibit/exhibit/players.js","/remix/worlds/exhibit/exhibit/cast.js","/remix/worlds/exhibit/exhibit/sewing.js","/remix/worlds/exhibit/exhibit/cast-one.js","/remix/worlds/exhibit/exhibit/workshop.js","/remix/worlds/exhibit/exhibit/hallpaint.js","/remix/worlds/exhibit/exhibit/glass.js","/remix/worlds/exhibit/exhibit/mason.js","/remix/worlds/exhibit/exhibit/halls.js","/remix/worlds/exhibit/exhibit/rooms.js","/remix/parts/faces.js","/remix/worlds/exhibit/exhibit/trim.js","/remix/worlds/exhibit/exhibit/glasshouse.js","/remix/worlds/exhibit/exhibit/props.js","/remix/worlds/exhibit/exhibit/desk.js","/remix/worlds/exhibit/exhibit/greenroom.js","/remix/worlds/exhibit/exhibit/round.js","/remix/worlds/exhibit/exhibit/crew.js","/remix/worlds/exhibit/exhibit/company.js","/remix/worlds/exhibit/exhibit/plans.js","/remix/worlds/exhibit/exhibit/sound.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/exhibit/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

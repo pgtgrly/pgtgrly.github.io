@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "quill", "title": "Quilling", "says": "One strip of paper, a few thousand coils and a low lamp. Every coil is a spring, and it knows when you touch it.", "theme_color": "#f0ebe2", "og_alt": "The name Pranav Garg made of rolled strips of coloured paper that stand on white card in the light of a low lamp.", "pair": 94, "apps": "fall", "type": ["proza-libre-400.woff2", "proza-libre-700.woff2"], "name_first": true}
+look: {"name": "quill", "first_ink": "#000", "title": "Quilling", "says": "One strip of paper, a few thousand coils and a low lamp. Every coil is a spring, and it knows when you touch it.", "theme_color": "#f0ebe2", "og_alt": "The name Pranav Garg made of rolled strips of coloured paper that stand on white card in the light of a low lamp.", "pair": 94, "apps": "fall", "type": ["proza-libre-400.woff2", "proza-libre-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,8 +10,12 @@ look: {"name": "quill", "title": "Quilling", "says": "One strip of paper, a few 
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign files = "scene,stage,gpu,ink,layout,tune,apps,changes,marks,words,strips/light,strips/paper,strips/coils,strips/ribbons,strips/springs,strips/card,strips/lens,letters/alphabet,letters/field,letters/fills,pictures/sheet,pictures/path,pictures/name,pictures/peacock,pictures/balloons,pictures/roofs,pictures/hedge,pictures/bloom,pictures/studio,pictures/crew,pictures/puppet,pictures/marks,pictures/wave,kit/shape,sound/sound,sound/voices,sound/theory,sound/score" | split: "," %}{% for n in files %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/quill/{% endif %}{{ n }}.js">
-{% endfor %}</head>
+<link rel="modulepreload" href="/remix/worlds/quill/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+</head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
 {% include remix/exits.html %}
@@ -45,7 +49,7 @@ look: {"name": "quill", "title": "Quilling", "says": "One strip of paper, a few 
 </main>
 <footer class="stop s-end" data-stop="end"><div class="room" aria-hidden="true"></div>
   <div class="text"><h2>Find me</h2>
-  <ul class="ends">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="/remix/blog/">{{ t.say.blog }}</a></li><li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+  <ul class="ends">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   <p class="own"><button type="button" class="live" data-do="again">Roll it all up again</button></p>
   <p class="aside live">One coil has kept its colour. Touch it.</p></div>
 </footer>

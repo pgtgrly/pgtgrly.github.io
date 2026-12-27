@@ -4,7 +4,7 @@ const html=document.documentElement;
 const gl=document.createElement('canvas').getContext('webgl2');
 if(gl){
 gl.getExtension('WEBGL_lose_context')?.loseContext();
-import('./tomb.js').catch(()=>html.classList.remove('js'));
+(["/remix/worlds/torch/tomb.js","/remix/parts/kit/three.min.js","/remix/parts/kit/look.js","/remix/parts/kit/shape.js","/remix/worlds/torch/carve.js","/remix/worlds/torch/flame.js","/remix/worlds/torch/light.js","/remix/worlds/torch/lamps.js","/remix/worlds/torch/clay.js","/remix/worlds/torch/panel.js","/remix/worlds/torch/party.js","/remix/worlds/torch/shade.js","/remix/worlds/torch/stock.js","/remix/worlds/torch/pattern.js","/remix/worlds/torch/wall.js","/remix/worlds/torch/signs.js","/remix/worlds/torch/story.js","/remix/worlds/torch/walk.js","/remix/worlds/torch/page.js","/remix/parts/sound/sound.js","/remix/parts/sound/voices.js","/remix/parts/sound/theory.js","/remix/worlds/torch/rooms.js","/remix/worlds/torch/room-name.js","/remix/worlds/torch/bodies.js","/remix/worlds/torch/slab.js","/remix/worlds/torch/compass.js","/remix/worlds/torch/crew.js","/remix/worlds/torch/figures.js","/remix/worlds/torch/room-work.js","/remix/worlds/torch/room-talks.js","/remix/worlds/torch/room-writing.js","/remix/worlds/torch/rows.js","/remix/worlds/torch/room-studio.js","/remix/parts/marks.js","/remix/worlds/torch/studio-things.js","/remix/parts/faces.js","/remix/worlds/torch/room-last.js","/remix/worlds/torch/room-out.js","/remix/worlds/torch/tune.js","/remix/parts/sound/score.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./tomb.js')).catch(()=>html.classList.remove('js'));
 }else{
 html.classList.remove('js');
 document.title+=' ready';

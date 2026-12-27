@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "naturalia", "title": "A book of plates", "says": "Old engravings you can pick up and turn.", "early": "js", "early_inner": "js", "hold": true, "gl": true, "theme_color": "#e9dcc0", "og_alt": "A black engraved plate, coloured by hand, on which ten strange animals stand so that they spell PRANAV GARG.", "pair": 93, "apps": "unroll", "type": ["taille-douce-700.woff2", "taille-douce-400.woff2", "taille-douce-400-italic.woff2"]}
+look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "says": "Old engravings you can pick up and turn.", "early": "js", "early_inner": "js", "hold": true, "gl": true, "theme_color": "#e9dcc0", "og_alt": "A black engraved plate, coloured by hand, on which ten strange animals stand so that they spell PRANAV GARG.", "pair": 93, "apps": "unroll", "type": ["taille-douce-700.woff2", "taille-douce-400.woff2", "taille-douce-400-italic.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,7 +9,55 @@ look: {"name": "naturalia", "title": "A book of plates", "says": "Old engravings
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-{% assign modules = "book,hands,words,apps,folio/press,folio/burin,folio/paper,folio/sheet,folio/form,folio/body,folio/gl,folio/letters/sea,folio/letters/land,plates/name,plates/fruit,plates/twig,sound/sound,sound/voices" | split: "," %}{% for m in modules %}<link rel="modulepreload" href="{%- assign one = m | prepend: ',' | append: ',' -%}{% if m contains 'kit/' or m contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/naturalia/{% endif %}{{ m }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/naturalia/scene.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/gl.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/form.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/sums.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/press.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/burin.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/paper.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/body.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/sheet.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/book.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/hands.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/lens.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/rag.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/runaway.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/runaway.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/dyes.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/marble.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/plates/fruit.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/crew.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/fruit.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/smoke.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/letter.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/plates/name.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/letters/sea.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/letters/land.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/plates/colony.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/colony.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/plates/plant.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/plant.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/flowers.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/plants.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/strip.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/skyline.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/plates/shells.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/shell.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/coats.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/plates/twig.js">
+<link rel="modulepreload" href="/remix/worlds/naturalia/folio/insects.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -55,7 +103,7 @@ look: {"name": "naturalia", "title": "A book of plates", "says": "Old engravings
   </section>
   <section class="stop last" aria-labelledby="h-links">
     <div class="label"><h2 id="h-links">Find me</h2>
-      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
       <p class="aside look lit-only">Somebody is back. <a href="#top">Go to the first plate</a></p></div>
   </section>
 </main>

@@ -22,11 +22,7 @@ ear=(side,k)=>{
 const a=at(side*0.31,0.2),
 w=side*(0.13+0.1*k);
 return limb(
-up([
-a,
-[a[0]+w*0.75,a[1]-0.13],
-[a[0]+w,a[1]-0.33+0.1*k],
-]),
+up([a,[a[0]+w*0.75,a[1]-0.13],[a[0]+w,a[1]-0.33+0.1*k]]),
 [0.12,0.2,0.17],
 );
 },
@@ -69,7 +65,10 @@ for(const[ph,x,side]of[
 const[fx,fy]=foot(ph),
 hip=[x,0.62+bob],
 [k,e]=bow(...hip,x+fx-0.02,fy+0.12,0.27,0.27,side);
-out.push(...limb(up([hip,k,e]),[0.21,0.16,0.14]),block(x+fx+0.03,fy+0.065,0.24,0.13,0.055));
+out.push(
+...limb(up([hip,k,e]),[0.21,0.16,0.14]),
+block(x+fx+0.03,fy+0.065,0.24,0.13,0.055),
+);
 }
 const wag=Math.sin(t*(5+5*go))*0.09,
 tail=[];
@@ -78,7 +77,13 @@ const k=i/12;
 tail.push([-0.66-0.2*Math.sin(k*2.2)+wag*k*k,0.86+bob+0.46*k]);
 }
 out.push(...limb(up(tail),(k)=>mix(0.13,0.07,k)));
-out.push(...dog(0.5,1.265+bob*1.6,t,{swing:go*(0.5+0.5*Math.sin(step*TAU*2)),tilt:0.03*Math.sin(t*0.9),blink:winks(t)}));
+out.push(
+...dog(0.5,1.265+bob*1.6,t,{
+swing:go*(0.5+0.5*Math.sin(step*TAU*2)),
+tilt:0.03*Math.sin(t*0.9),
+blink:winks(t),
+}),
+);
 return out;
 }
 
@@ -112,7 +117,13 @@ up([
 [0.13,0.1,0.07],
 ),
 ];
-out.push(...dog(0.17,1.255+s*2,t,{tilt:0.1+0.05*Math.sin(t*0.7),swing:0.12,blink:winks(t+1)}));
+out.push(
+...dog(0.17,1.255+s*2,t,{
+tilt:0.1+0.05*Math.sin(t*0.7),
+swing:0.12,
+blink:winks(t+1),
+}),
+);
 return out;
 }
 
@@ -137,14 +148,24 @@ wave=up1*(0.28*Math.sin(t*9)),
 out=[];
 for(const d of[-1,1]){
 out.push(
-...limb(up([[d*0.17,0.42],[d*0.18,0.14]]),0.13),
+...limb(
+up([
+[d*0.17,0.42],
+[d*0.18,0.14],
+]),
+0.13,
+),
 block(d*0.2,0.08,0.32,0.16,0.075),
 );
 }
 out.push(block(0,0.66+s,0.66,0.56,0.15));
 const hand=[mix(0.56,0.76,up1)+wave*0.6,mix(0.42,1.12,up1)+s];
 for(const P of[
-[[-0.3,0.8+s],[-0.52,0.64+s],[-0.55,0.42+s]],
+[
+[-0.3,0.8+s],
+[-0.52,0.64+s],
+[-0.55,0.42+s],
+],
 [[0.3,0.8+s],[mix(0.52,0.64,up1),mix(0.64,0.8,up1)+s],hand],
 ])
 out.push(...limb(up(P),0.12),oval(P[2][0],-P[2][1],0.105));

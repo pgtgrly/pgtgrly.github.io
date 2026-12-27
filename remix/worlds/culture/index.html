@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "culture", "title": "Bacteria culture", "says": "The name grown in a glass dish as living colonies, then down the microscope and into the dark.", "theme_color": "#eceee9", "og_alt": "A glass dish on a light box. The name Pranav Garg has grown in it as thick, glossy colonies of bacteria, every letter a different colour and a different way of growing.", "pair": 21, "apps": "grow", "music": "along", "type": ["ibm-plex-sans.woff2"]}
+look: {"name": "culture", "first_ink": "#000", "title": "Bacteria culture", "says": "The name grown in a glass dish as living colonies, then down the microscope and into the dark.", "theme_color": "#eceee9", "og_alt": "A glass dish on a light box. The name Pranav Garg has grown in it as thick, glossy colonies of bacteria, every letter a different colour and a different way of growing.", "pair": 21, "apps": "grow", "music": "along", "type": ["ibm-plex-sans.woff2"]}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "culture", "title": "Bacteria culture", "says": "The name grown i
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/parts/kit/three.min.js"><link rel="modulepreload" href="/remix/worlds/culture/scene.js"><link rel="modulepreload" href="/remix/worlds/culture/lab/grow.js">
+<link rel="modulepreload" href="/remix/worlds/culture/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#bench">Skip to the next dish</a>
@@ -53,7 +57,7 @@ look: {"name": "culture", "title": "Bacteria culture", "says": "The name grown i
 <footer class="stop end" data-stop="end">
   <div class="board night" data-board="end">
     <h2>Elsewhere</h2>
-    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/remix/blog/">{{ t.say.blog }}</a></p>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p>
     <p class="go"><a href="#top">Back to the first dish</a></p>
   </div>
 </footer>

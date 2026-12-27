@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "atlas", "title": "Relief map", "says": "A hand-shaded map on a table whose mountain ranges spell my name.", "early": "js", "theme_color": "#4a2d1a", "og_alt": "A hand-shaded relief map on a wooden table. The mountain ranges on it spell PRANAV GARG, with rock faces, snow, green lowland, rivers and a pale blue bay.", "pair": 7, "type": ["eb-garamond.woff2", "im-fell-english-400.woff2"], "apps": "unroll", "music": "along"}
+look: {"name": "atlas", "first_ink": "#fff", "title": "Relief map", "says": "A hand-shaded map on a table whose mountain ranges spell my name.", "early": "js", "theme_color": "#4a2d1a", "og_alt": "A hand-shaded relief map on a wooden table. The mountain ranges on it spell PRANAV GARG, with rock faces, snow, green lowland, rivers and a pale blue bay.", "pair": 7, "type": ["eb-garamond.woff2", "im-fell-english-400.woff2"], "apps": "unroll", "music": "along", "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,21 +9,11 @@ look: {"name": "atlas", "title": "Relief map", "says": "A hand-shaded map on a t
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/atlas/scene.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/state.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/stage.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/land.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/printing.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/life.js">
-<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
-<link rel="modulepreload" href="/remix/parts/kit/shape.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/atlas/gl.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/atlas/print.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/atlas/plan.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/atlas/pen.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/atlas/stamps.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/atlas/calm.js">
-<link rel="modulepreload" href="/remix/worlds/atlas/atlas/sound.js">
+<link rel="modulepreload" href="/remix/worlds/atlas/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -62,7 +52,7 @@ look: {"name": "atlas", "title": "Relief map", "says": "A hand-shaded map on a t
     <ul>{% for q in remix_posts limit: 5 %}<li class="hamlet" data-at="post{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul>
   </section>
   <section class="last" aria-labelledby="h-links">
-    <div class="note" data-at="links"><h2 id="h-links">Find me</h2><p class="outs">{% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
+    <div class="note" data-at="links"><h2 id="h-links">Find me</h2><p class="outs">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
     <ul>{% for l in t.links %}<li class="station" data-at="stop{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="station" data-at="stop3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li class="station" data-at="stop4"><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
   </section>
 </main>

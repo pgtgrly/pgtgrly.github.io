@@ -60,7 +60,7 @@ root.classList.add('flat');
 D.title=title+' ready';
 };
 
-const start=()=>import('./scene.js');
+const start=()=>(["/remix/worlds/autoroute/scene.js","/remix/worlds/autoroute/state.js","/remix/worlds/autoroute/board.js","/remix/parts/kit/shape.js","/remix/worlds/autoroute/route.js","/remix/parts/kit/strokes.js","/remix/worlds/autoroute/shade.js","/remix/worlds/autoroute/stage.js","/remix/worlds/autoroute/bench.js","/remix/worlds/autoroute/crew.js","/remix/parts/kit/geo.js","/remix/worlds/autoroute/parts.js","/remix/parts/kit/studio.js","/remix/parts/kit/look.js","/remix/worlds/autoroute/modules.js","/remix/worlds/autoroute/bang.js","/remix/worlds/autoroute/hands.js","/remix/worlds/autoroute/step.js","/remix/worlds/autoroute/moves.js","/remix/worlds/autoroute/glow.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 
 if(!able())flat();
 else

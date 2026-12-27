@@ -34,6 +34,6 @@ root.classList.remove('js');
 console.info('No WebGL here, so the shelves stay flat.');
 }
 
-const begin=()=>import('./scene.js');
+const begin=()=>(["/remix/worlds/library/scene.js","/remix/worlds/library/state.js","/remix/worlds/library/noises.js","/remix/worlds/library/tune.js","/remix/parts/sound/score.js","/remix/parts/sound/theory.js","/remix/parts/sound/sound.js","/remix/parts/sound/voices.js","/remix/worlds/library/room.js","/remix/worlds/library/crew.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/worlds/library/stand.js","/remix/worlds/library/pointing.js","/remix/worlds/library/crossing.js","/remix/worlds/library/boards.js","/remix/parts/marks.js","/remix/worlds/library/panels.js","/remix/worlds/library/bomb.js","/remix/worlds/library/company.js","/remix/worlds/library/round.js","/remix/worlds/library/weather.js","/remix/worlds/library/asking.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 
 if(look)begin();

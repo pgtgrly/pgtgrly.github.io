@@ -21,7 +21,7 @@ permalink: /remix/404.html
     <p class="meta">There’s no page at this address. It may have moved when the blog came home.</p>
   </div>
 </header>
-<main class="sheet"><footer class="foot"><a href="/remix/">Front page</a><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.studio.url }}">{{ site.data.site.studio.name }}</a>{% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}</footer></main>
+<main class="sheet"><footer class="foot"><a href="/remix/">Remix</a><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.studio.url }}">{{ site.data.site.studio.name }}</a>{% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}{% include remix/inner-end.html %}</footer></main>
 <script>putLook(1)</script>
 </body>
 </html>

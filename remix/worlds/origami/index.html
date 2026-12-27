@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "origami", "title": "Origami", "says": "One square sheet that folds into a crane, a fox, a boat, a frog and a robot as you scroll.", "theme_color": "#ffb3d4", "og_alt": "One square sheet of orange paper lying on a pink page, one corner curling up to show its blue back, with PRANAV GARG printed across it in letters made like folded strips.", "modules": ["page", "turn", "stops", "scene", "way", "wear", "paper", "fold", "bake", "light", "shaders", "printing", "prints", "stamp", "name", "inks", "fibre", "moves", "frog", "show", "bang", "duo", "hand", "tune", "sound/sound", "sound/score", "sound/theory", "sound/voices", "marks", "words", "faces", "apps", "changes"], "pair": 50, "apps": "fold", "type": ["zen-kaku-gothic-new-400.woff2", "zen-kaku-gothic-new-700.woff2"]}
+look: {"name": "origami", "first_ink": "#000", "title": "Origami", "says": "One square sheet that folds into a crane, a fox, a boat, a frog and a robot as you scroll.", "theme_color": "#ffb3d4", "og_alt": "One square sheet of orange paper lying on a pink page, one corner curling up to show its blue back, with PRANAV GARG printed across it in letters made like folded strips.", "pair": 50, "apps": "fold", "type": ["zen-kaku-gothic-new-400.woff2", "zen-kaku-gothic-new-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,41 @@ look: {"name": "origami", "title": "Origami", "says": "One square sheet that fol
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/origami/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/origami/origami.js">
+<link rel="modulepreload" href="/remix/worlds/origami/page.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/origami/light.js">
+<link rel="modulepreload" href="/remix/worlds/origami/shaders.js">
+<link rel="modulepreload" href="/remix/worlds/origami/scene.js">
+<link rel="modulepreload" href="/remix/worlds/origami/turn.js">
+<link rel="modulepreload" href="/remix/worlds/origami/paper.js">
+<link rel="modulepreload" href="/remix/worlds/origami/bake.js">
+<link rel="modulepreload" href="/remix/worlds/origami/fold.js">
+<link rel="modulepreload" href="/remix/worlds/origami/stops.js">
+<link rel="modulepreload" href="/remix/worlds/origami/way.js">
+<link rel="modulepreload" href="/remix/worlds/origami/wear.js">
+<link rel="modulepreload" href="/remix/worlds/origami/inks.js">
+<link rel="modulepreload" href="/remix/worlds/origami/bang.js">
+<link rel="modulepreload" href="/remix/worlds/origami/frog.js">
+<link rel="modulepreload" href="/remix/worlds/origami/moves.js">
+<link rel="modulepreload" href="/remix/worlds/origami/show.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/origami/duo.js">
+<link rel="modulepreload" href="/remix/worlds/origami/stamp.js">
+<link rel="modulepreload" href="/remix/worlds/origami/hand.js">
+<link rel="modulepreload" href="/remix/worlds/origami/printing.js">
+<link rel="modulepreload" href="/remix/worlds/origami/prints.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/origami/name.js">
+<link rel="modulepreload" href="/remix/worlds/origami/fibre.js">
+<link rel="modulepreload" href="/remix/worlds/origami/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front">
 <a class="skip" href="#job">Skip to the words</a>
@@ -90,7 +124,7 @@ look: {"name": "origami", "title": "Origami", "says": "One square sheet that fol
   <div class="flat">{% include remix/worlds/origami/pattern.svg %}</div>
   <div class="say">
     <p class="aside">Still one sheet, with every fold still in it. Pull a corner to fold it again, or turn it over to see what it has been.</p>
-    <p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/remix/blog/">{{ t.say.blog }}</a></p>
+    <p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} </p>
     <p class="go live"><button type="button" data-act="over">Turn it over</button><button type="button" data-act="open" hidden>Unfold it</button><a href="#top">Back to the start</a></p>
   </div>
 </div></footer>

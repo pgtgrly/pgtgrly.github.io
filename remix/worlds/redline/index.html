@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "redline", "title": "One red line", "says": "Put your face to the visor. It is black in there, and my name hangs in front of you in red light, with real depth. All of it is one line of lamps and a mirror.", "early": "js", "theme_color": "#000000", "og_alt": "The name Pranav Garg in enormous hollow letters of red light, hanging in the dark above a red grid.", "pair": 95, "apps": "slats", "type": ["redline-700.woff2", "oxanium.woff2"], "name_first": true}
+look: {"name": "redline", "first_ink": "#fff", "title": "One red line", "says": "Put your face to the visor. It is black in there, and my name hangs in front of you in red light, with real depth. All of it is one line of lamps and a mirror.", "early": "js", "theme_color": "#000000", "og_alt": "The name Pranav Garg in enormous hollow letters of red light, hanging in the dark above a red grid.", "pair": 95, "apps": "slats", "type": ["redline-700.woff2", "oxanium.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -11,6 +11,38 @@ look: {"name": "redline", "title": "One red line", "says": "Put your face to the
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/redline/scene.js">
+<link rel="modulepreload" href="/remix/worlds/redline/page.js">
+<link rel="modulepreload" href="/remix/worlds/redline/flight.js">
+<link rel="modulepreload" href="/remix/worlds/redline/eye.js">
+<link rel="modulepreload" href="/remix/worlds/redline/tube.js">
+<link rel="modulepreload" href="/remix/worlds/redline/ground.js">
+<link rel="modulepreload" href="/remix/worlds/redline/places/name.js">
+<link rel="modulepreload" href="/remix/worlds/redline/solid.js">
+<link rel="modulepreload" href="/remix/worlds/redline/glyphs.js">
+<link rel="modulepreload" href="/remix/worlds/redline/places/job.js">
+<link rel="modulepreload" href="/remix/worlds/redline/letters.js">
+<link rel="modulepreload" href="/remix/worlds/redline/places/talks.js">
+<link rel="modulepreload" href="/remix/worlds/redline/places/writing.js">
+<link rel="modulepreload" href="/remix/worlds/redline/places/studio.js">
+<link rel="modulepreload" href="/remix/worlds/redline/crew.js">
+<link rel="modulepreload" href="/remix/worlds/redline/bomb.js">
+<link rel="modulepreload" href="/remix/worlds/redline/places/apps.js">
+<link rel="modulepreload" href="/remix/worlds/redline/places/end.js">
+<link rel="modulepreload" href="/remix/worlds/redline/mirror.js">
+<link rel="modulepreload" href="/remix/worlds/redline/visor.js">
+<link rel="modulepreload" href="/remix/worlds/redline/shade.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/redline/hands.js">
+<link rel="modulepreload" href="/remix/worlds/redline/ride.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/redline/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -45,7 +77,7 @@ look: {"name": "redline", "title": "One red line", "says": "Put your face to the
 </main>
 <footer class="stop" data-stop="end"><div class="view">
   <div class="words find"><h2>Find me</h2>
-  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul><p class="aside look">The mirror is running down. This line is all there ever was.</p></div>
+  <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul><p class="aside look">The mirror is running down. This line is all there ever was.</p></div>
 </div></footer>
 <p class="aside hint" data-hint hidden><span class="desk">Cross your eyes until two pictures become three, then look at the middle one.</span><span class="hand">Put the phone in a viewer, or look far through it until two pictures become three.</span><span class="upright">Turn the phone on its side.</span></p>
 <div class="tools">

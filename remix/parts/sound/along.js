@@ -105,7 +105,7 @@ removeEventListener('keydown',first);
 };
 let before=null;
 try{
-before=localStorage.getItem('sound');
+before=sessionStorage.getItem('sound');
 }catch{
 
 }

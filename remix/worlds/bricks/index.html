@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "bricks", "title": "Toy bricks", "says": "One box of toy bricks by a window, rebuilt into every part of the site.", "theme_color": "#5fa3b4", "og_alt": "The name Pranav Garg built as a sign as tall as a child's table lamp out of thousands of shiny coloured toy bricks, on a green studded plate, with an orange brick robot looking over the top and a small white brick dog sitting in front.", "modules": ["bricks", "bricks/animals", "bricks/apps", "bricks/booklet", "bricks/botch", "bricks/box", "bricks/builds/board", "bricks/builds/name", "bricks/builds/rainbow", "bricks/builds/rocket", "bricks/builds/stage", "bricks/builds/studio", "bricks/builds/writer", "bricks/buttons", "bricks/crew", "bricks/dog", "bricks/doings", "bricks/dots", "bricks/falling", "bricks/flight", "bricks/hand", "bricks/letters", "bricks/loose", "bricks/now", "bricks/order", "bricks/pieces", "bricks/plastic", "bricks/room", "bricks/scene", "bricks/set", "bricks/sorting", "bricks/sounds", "bricks/support", "bricks/tiles", "bricks/typing", "bricks/view", "tune", "words", "apps", "marks", "changes", "sound/sound", "kit/three.min", "kit/look", "kit/shape"], "pair": 12, "apps": "drop", "type": ["fredoka.woff2", "stud.woff2"]}
+look: {"name": "bricks", "first_ink": "#000", "title": "Toy bricks", "says": "One box of toy bricks by a window, rebuilt into every part of the site.", "theme_color": "#5fa3b4", "og_alt": "The name Pranav Garg built as a sign as tall as a child's table lamp out of thousands of shiny coloured toy bricks, on a green studded plate, with an orange brick robot looking over the top and a small white brick dog sitting in front.", "pair": 12, "apps": "drop", "type": ["fredoka.woff2", "stud.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,12 @@ look: {"name": "bricks", "title": "Toy bricks", "says": "One box of toy bricks b
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>if (window.WebGL2RenderingContext) { document.documentElement.classList.add('js'); setTimeout(function () { document.documentElement.classList.add('late'); }, 1400); }</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/bricks/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/bricks/bricks.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front">
 <a class="skip" href="#job">Skip to the words</a>
@@ -28,7 +33,7 @@ look: {"name": "bricks", "title": "Toy bricks", "says": "One box of toy bricks b
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">{{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div></section>
 </main>
-<footer class="act" id="end"><div class="leaf"><p class="live aside">That was all one set of bricks, and every one of them is in this rainbow. Build something with them, or draw on the white tiles.</p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/remix/blog/">{{ t.say.blog }}</a></p><p class="go live"><a href="#top">Build the name again</a></p></div></footer>
+<footer class="act" id="end"><div class="leaf"><p class="live aside">That was all one set of bricks, and every one of them is in this rainbow. Build something with them, or draw on the white tiles.</p><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} </p><p class="go live"><a href="#top">Build the name again</a></p></div></footer>
 <script type="module" src="/remix/worlds/bricks/bricks.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

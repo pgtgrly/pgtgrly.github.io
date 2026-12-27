@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await import('/remix/worlds/casino/scene.js').catch((e)=>{
+await (["/remix/worlds/casino/scene.js","/remix/parts/kit/three.min.js","/remix/parts/kit/world.js","/remix/parts/kit/shape.js","/remix/parts/kit/look.js","/remix/parts/kit/geo.js","/remix/worlds/casino/mats.js","/remix/parts/kit/studio.js","/remix/worlds/casino/chips.js","/remix/parts/kit/strokes.js","/remix/worlds/casino/body.js","/remix/worlds/casino/stuff.js","/remix/parts/faces.js","/remix/worlds/casino/wheel.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/parts/kit/nature.js","/remix/worlds/casino/print.js","/remix/worlds/casino/cards.js","/remix/worlds/casino/art.js","/remix/worlds/casino/end.js","/remix/worlds/casino/play.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/casino/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

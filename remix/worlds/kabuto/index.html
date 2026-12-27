@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "kabuto", "title": "Suit of armour", "says": "A dark room, one flame, and my name laced in silk into a suit of armour.", "early": "js", "theme_color": "#0a0706", "og_alt": "A close view of a laced suit of armour in a dark room. Silk cords in two colours, tied through rows of black lacquered scales, spell PRANAV GARG by the light of one flame.", "pair": 2, "apps": "fold", "type": ["kaisei-tokumin-400.woff2", "kaisei-tokumin-800.woff2"]}
+look: {"name": "kabuto", "first_ink": "#fff", "title": "Suit of armour", "says": "A dark room, one flame, and my name laced in silk into a suit of armour.", "early": "js", "theme_color": "#0a0706", "og_alt": "A close view of a laced suit of armour in a dark room. Silk cords in two colours, tied through rows of black lacquered scales, spell PRANAV GARG by the light of one flame.", "pair": 2, "apps": "fold", "type": ["kaisei-tokumin-400.woff2", "kaisei-tokumin-800.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,16 +9,11 @@ look: {"name": "kabuto", "title": "Suit of armour", "says": "A dark room, one fl
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/kabuto/scene.js">
-<link rel="modulepreload" href="/remix/parts/kit/three.min.js">
-<link rel="modulepreload" href="/remix/parts/kit/look.js">
-<link rel="modulepreload" href="/remix/parts/kit/geo.js">
-<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
-<link rel="modulepreload" href="/remix/worlds/kabuto/kabuto/name.js">
-<link rel="modulepreload" href="/remix/worlds/kabuto/kabuto/silk.js">
-<link rel="modulepreload" href="/remix/worlds/kabuto/kabuto/scales.js">
-<link rel="modulepreload" href="/remix/worlds/kabuto/kabuto/light.js">
-<link rel="modulepreload" href="/remix/worlds/kabuto/kabuto/form.js">
+<link rel="modulepreload" href="/remix/worlds/kabuto/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -65,7 +60,7 @@ look: {"name": "kabuto", "title": "Suit of armour", "says": "A dark room, one fl
   </section>
   <section class="stop last" aria-labelledby="h-links">
     <div class="copy"><div class="words"><h2 id="h-links">Find me</h2>
-      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul></div></div>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></div>
   </section>
 </main>
 <div class="desk js-only" role="group" aria-label="Light and sound">

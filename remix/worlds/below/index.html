@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "below", "title": "The town below", "says": "A quiet town under a town, painted on sheets one behind another, with my name far down in the mist.", "theme_color": "#1a0d12", "og_alt": "A tram stop deep under a town, inked and painted, with a small orange robot, his dog, and huge ruined letters far away in the mist.", "pair": 54, "type": ["cellar-hook-700.woff2", "averia-serif-libre-400.woff2", "averia-serif-libre-700.woff2"], "apps": "soak", "modules": ["scene", "words", "apps", "faces", "glass", "paint", "kit/shape", "pages", "painter", "pen", "curve", "things/all", "things/iron", "things/town", "things/growth", "things/rock", "things/street", "things/alphabet", "things/exchange", "things/garden", "things/house", "things/shops", "things/shore", "crew", "place", "stack", "places/shaft", "places/column", "town", "places/rim", "places/exchange", "places/tram", "places/garden", "places/workshop", "places/shops", "places/water", "mood", "timeline", "way", "walkers", "cars", "far", "front", "signs", "hands", "bang", "sound/sound", "tune", "sound/score", "sound/theory"], "name_first": true}
+look: {"name": "below", "first_ink": "#fff", "title": "The town below", "says": "A quiet town under a town, painted on sheets one behind another, with my name far down in the mist.", "theme_color": "#1a0d12", "og_alt": "A tram stop deep under a town, inked and painted, with a small orange robot, his dog, and huge ruined letters far away in the mist.", "pair": 54, "type": ["cellar-hook-700.woff2", "averia-serif-libre-400.woff2", "averia-serif-libre-700.woff2"], "apps": "soak", "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "below", "title": "The town below", "says": "A quiet town under a
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/below/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/below/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -74,7 +78,7 @@ look: {"name": "below", "title": "The town below", "says": "A quiet town under a
 <footer class="stop end" data-stop="end">
   <div class="sign" data-sign="ends">
     <h2>Find me</h2>
-    <ul>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+    <ul>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   </div>
   <button type="button" class="ring" data-bell aria-label="Ring the bell"></button>
   <p class="aside look" data-float>The water keeps a copy of everything.</p>

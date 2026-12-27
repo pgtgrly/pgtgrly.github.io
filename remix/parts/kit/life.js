@@ -2,7 +2,7 @@
 
 import*as T from'./three.min.js';
 import{clamp,mix,smooth,rng,TAU}from'./shape.js';
-import{V,geo,bend,join,paint}from'./geo.js';
+import{V,geo,bend}from'./geo.js';
 
 const HEAD='attribute vec4 iA,iB,iC;attribute float iT;varying vec3 vLc,vLp;varying float vLs;',
 BODY=

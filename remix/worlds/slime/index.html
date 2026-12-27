@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "slime", "title": "Slime mould", "says": "A living slime mould has grown into the name. Put down an oat, and Fetch grows out of the nearest vein and runs for it. Then you go down to its own height and it comes at you like a tide.", "theme_color": "#0b0a08", "og_alt": "Glossy golden slime mould on black glass, grown into the letters of the name Pranav Garg. One vein ends in a small yellow dog with a screen for a face, next to an oat flake.", "modules": ["slime", "slime/bench", "slime/dish/bits.glsl", "slime/dish/coat", "slime/dish/crawl.glsl", "slime/dish/dish", "slime/dish/look.glsl", "slime/dish/skin.glsl", "slime/dish/trail", "slime/glsl", "slime/land/air.glsl", "slime/land/bake.glsl", "slime/land/ground.glsl", "slime/land/height.glsl", "slime/land/land", "slime/land/maps", "slime/land/pen", "slime/land/screen", "slime/land/shapes", "slime/land/things.glsl", "slime/loop", "slime/mould/flow", "slime/mould/food", "slime/mould/front", "slime/mould/grid", "slime/mould/ground", "slime/mould/mould", "slime/mould/ties", "slime/page", "slime/plate/comb", "slime/plate/crew", "slime/plate/dog", "slime/plate/dog-shape", "slime/plate/drops", "slime/plate/figure", "slime/plate/hands", "slime/plate/lay", "slime/plate/letters", "slime/plate/life", "slime/plate/lines", "slime/plate/mark", "slime/plate/path", "slime/plate/plate", "slime/plate/robot", "slime/plate/robot-shape", "slime/plate/table", "slime/plate/things", "slime/tools", "slime/walk/bugs", "slime/walk/frame", "slime/walk/guide", "slime/walk/hands", "slime/walk/labels", "slime/walk/lens", "slime/walk/oats", "slime/walk/road", "slime/walk/strung", "slime/walk/trip", "slime/walk/veins", "slime/walk/walk", "slime/walk/wood", "kit/shape", "words", "apps", "changes", "kit/strokes", "marks"], "pair": 66, "apps": "grow", "music": "alone", "type": ["baloo-2.woff2", "physarum.woff2"]}
+look: {"name": "slime", "first_ink": "#fff", "title": "Slime mould", "says": "A living slime mould has grown into the name. Put down an oat, and Fetch grows out of the nearest vein and runs for it. Then you go down to its own height and it comes at you like a tide.", "theme_color": "#0b0a08", "og_alt": "Glossy golden slime mould on black glass, grown into the letters of the name Pranav Garg. One vein ends in a small yellow dog with a screen for a face, next to an oat flake.", "pair": 66, "apps": "grow", "music": "alone", "type": ["baloo-2.woff2", "physarum.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,12 @@ look: {"name": "slime", "title": "Slime mould", "says": "A living slime mould ha
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/slime/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/slime/slime.js">
+<link rel="modulepreload" href="/remix/worlds/slime/slime/page.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -44,7 +49,7 @@ look: {"name": "slime", "title": "Slime mould", "says": "A living slime mould ha
   </div></section>
 </main>
 <footer class="last">
-  <div class="stage"><div class="say"><h2>Find me</h2><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a></p><p class="aside look hands">It has run out of food, so it makes spores.</p><p class="hands"><a href="#top">Start again from one</a></p></div></div>
+  <div class="stage"><div class="say"><h2>Find me</h2><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</p><p class="aside look hands">It has run out of food, so it makes spores.</p><p class="hands"><a href="#top">Start again from one</a></p></div></div>
 </footer>
 <div class="tools" role="group" aria-label="What a touch puts down"><button type="button" data-tool="oat" aria-pressed="true">Oats</button><button type="button" data-tool="salt" aria-pressed="false">Salt</button></div>
 <script type="module" src="/remix/worlds/slime/slime.js"></script>

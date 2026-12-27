@@ -271,6 +271,7 @@ $('#view').addEventListener('webglcontextlost',()=>{
 lost=true;
 flat();
 });
+let painted=false;
 let last=performance.now(),
 time=0;
 const loop=(t)=>{
@@ -282,6 +283,10 @@ const dt=Math.min(0.05,Math.max(0,t-last)/1000);
 last=t;
 if(!world.calm.matches)time+=dt;
 world.tick(dt,time);
+if(!painted){
+painted=true;
+document.documentElement.classList.add('ready');
+}
 };
 requestAnimationFrame(loop);
 }
@@ -302,6 +307,7 @@ for(let t=0;t<+asked.get('bang');t+=0.02)show.stall.tick(0.02,t);
 }
 window.photograph=(n)=>sit(world,n);
 sit(world,u);
+document.documentElement.classList.add('ready');
 document.title+=' ready';
 }
 function sit(world,u){

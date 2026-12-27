@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "groove", "title": "Down in the groove", "says": "A record on its deck at night, and then a fall into one groove, where the walls are cut from the tune.", "theme_color": "#120b08", "og_alt": "A record on a deck in a warm room at night. On its label, in lines of gold foil, it says Pranav Garg.", "pair": 75, "type": ["runout-600.woff2", "familjen-grotesk.woff2"], "apps": "slide", "name_first": true}
+look: {"name": "groove", "first_ink": "#fff", "title": "Down in the groove", "says": "A record on its deck at night, and then a fall into one groove, where the walls are cut from the tune.", "theme_color": "#120b08", "og_alt": "A record on a deck in a warm room at night. On its label, in lines of gold foil, it says Pranav Garg.", "pair": 75, "type": ["runout-600.woff2", "familjen-grotesk.woff2"], "apps": "slide", "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "groove", "title": "Down in the groove", "says": "A record on its
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/worlds/groove/scene.js">
+<link rel="modulepreload" href="/remix/worlds/groove/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -37,7 +41,7 @@ look: {"name": "groove", "title": "Down in the groove", "says": "A record on its
   </section>
 </main>
 <footer class="stop end" data-stop="end">
-  <div class="hold"><div class="words"><h2>Find me</h2><ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul></div><p class="aside look">The scratched pictures only run while the record turns.</p></div>
+  <div class="hold"><div class="words"><h2>Find me</h2><ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div><p class="aside look">The scratched pictures only run while the record turns.</p></div>
 </footer>
 <div class="tools"><div class="speeds" role="group" aria-label="Speed" hidden><button type="button" data-speed="1" aria-pressed="true">33</button><button type="button" data-speed="1.35" aria-pressed="false">45</button><button type="button" data-speed="2.34" aria-pressed="false">78</button></div><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/remix/worlds/groove/start-kit.js"></script>

@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "sunbeam", "title": "Sunbeam", "says": "One piece of sunlight, from the middle of the Sun to the edge of everything, with a dog after it.", "theme_color": "#2b0b42", "og_alt": "The name Pranav Garg, white hot, in the middle of the Sun. Red and orange rays burst out from it between hundreds of small round atoms, and every atom throws a long shadow. A robot sits under a parasol with a cold drink, and a dog in a glass helmet goes after a small ball of light.", "pair": 16, "apps": "pop", "music": "alone", "type": ["m-plus-rounded-1c-500.woff2", "m-plus-rounded-1c-800.woff2"], "name_first": true}
+look: {"name": "sunbeam", "first_ink": "#fff", "title": "Sunbeam", "says": "One piece of sunlight, from the middle of the Sun to the edge of everything, with a dog after it.", "theme_color": "#2b0b42", "og_alt": "The name Pranav Garg, white hot, in the middle of the Sun. Red and orange rays burst out from it between hundreds of small round atoms, and every atom throws a long shadow. A robot sits under a parasol with a cold drink, and a dog in a glass helmet goes after a small ball of light.", "pair": 16, "apps": "pop", "music": "alone", "type": ["m-plus-rounded-1c-500.woff2", "m-plus-rounded-1c-800.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- comment -%}
   The page: five places, and four ways between them (class="way") that the picture needs to get from one to the next.
@@ -15,7 +15,40 @@ look: {"name": "sunbeam", "title": "Sunbeam", "says": "One piece of sunlight, fr
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign mods = "scene,stage,lamp,shaders,moods,ruler,draw,colours,letters,chain,gas,sun,light,botch,fetch,star,space,globes,rocket,leaf,plant,cells,land,room,mind,edge,dive,ways,apps,words,changes,marks,faces" | split: "," %}{% for f in mods %}<link rel="modulepreload" href="{%- assign one = f | prepend: ',' | append: ',' -%}{% if f contains 'kit/' or f contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/sunbeam/{% endif %}{{ f }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/sunbeam/scene.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/stage.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/lamp.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/shaders.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/moods.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/draw.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/ruler.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/sun.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/letters.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/gas.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/chain.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/light.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/colours.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/botch.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/fetch.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/space.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/star.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/globes.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/rocket.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/leaf.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/plant.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/mind.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/edge.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/ways.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/land.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/room.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/cells.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/dive.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -51,7 +84,7 @@ look: {"name": "sunbeam", "title": "Sunbeam", "says": "One piece of sunlight, fr
 <footer class="stop edge" data-stop="edge">
   <div class="words"><h2>Find me</h2>
     <ul class="ends">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
-    <p class="outs">{% for w in t.ways %}<a href="{{ w.url }}">{{ w.name }}</a> {% endfor %}</p>
+    <p class="outs">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a> {% endfor %}</p>
     <p class="aside look live">Each of those is a galaxy. One of them has a potato in it.</p>
     <p class="live"><button type="button" data-throw>Throw another</button></p></div>
 </footer>

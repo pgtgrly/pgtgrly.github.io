@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "taper", "title": "Taper", "says": "My name cast as ten tall candles, which burn down as you scroll.", "theme_color": "#0b0705", "og_alt": "The name Pranav Garg as ten tall beeswax candles, burning on a long dark table.", "pair": 97, "type": ["brygada-1918.woff2", "corben-700.woff2"], "apps": "melt", "modules": ["scene", "hands", "page", "aside", "sound/sound", "tune", "world", "wax/matter", "sound/voices", "sound/theory", "sound/score", "kit/look", "breath", "eye", "flame", "light", "pins", "places/apps", "places/comb", "places/end", "places/name", "places/pile", "places/studio", "places/talks", "river", "room", "steps", "timeline", "wax/foundry", "wood", "kit/shape", "smoke", "apps", "mould", "stuff", "places/place", "words", "wax/glyph", "seal", "drops", "puppet", "wax/spill", "wax/kinds", "changes", "marks", "kit/strokes", "wax/skin", "wax/volume", "wax/candle", "wax/figure"], "name_first": true}
+look: {"name": "taper", "first_ink": "#fff", "title": "Taper", "says": "My name cast as ten tall candles, which burn down as you scroll.", "theme_color": "#0b0705", "og_alt": "The name Pranav Garg as ten tall beeswax candles, burning on a long dark table.", "pair": 97, "type": ["brygada-1918.woff2", "corben-700.woff2"], "apps": "melt", "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "taper", "title": "Taper", "says": "My name cast as ten tall cand
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/taper/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/taper/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -68,7 +72,7 @@ look: {"name": "taper", "title": "Taper", "says": "My name cast as ten tall cand
 <footer class="stop end" data-stop="end">
   <div class="ends" data-pin="ends">
     <h2>Find me</h2>
-    <ul>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+    <ul>{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   </div>
   <p data-pin="pass"><button type="button" class="knob" data-light>Light them again</button></p>
   <p class="aside look">One candle made it through the night.</p>

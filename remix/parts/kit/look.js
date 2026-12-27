@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'./three.min.js';
-import{clamp,mix}from'./shape.js';
+import{clamp}from'./shape.js';
 
 const QUAD='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const NOISE=`float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -337,10 +337,14 @@ this.U.uAspect.value=W/H;
 
 warm(scene,cam){
 const r=this.r;
+const target=r.getRenderTarget();
 r.setRenderTarget(this.main);
-if(r.extensions.has('KHR_parallel_shader_compile'))r.compileAsync(scene,cam).catch(()=>{});
-else r.compile(scene,cam);
-r.setRenderTarget(null);
+try{
+
+return r.compileAsync(scene,cam).catch(()=>{});
+}finally{
+r.setRenderTarget(target);
+}
 }
 render(scene,cam){
 const U=this.U,

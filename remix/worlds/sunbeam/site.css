@@ -21,7 +21,7 @@
 --aside-size: 0.98rem;
 --aside-gap: 1.1rem;
 --first-ink: #fff3c2;
---first-face: 800 1em / 1 var(--body);
+--first-face: var(--body);
 }
 body {
 font-weight: 500;

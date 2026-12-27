@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{bookmark}from'/remix/parts/reader.js';
 import{cast as names}from'/remix/parts/words.js';
 import{loaded}from'/remix/parts/faces.js';
 import{View}from'./view.js';
@@ -47,7 +48,7 @@ const shop=()=>{
 let w=null,
 n=0;
 const wait=new Map(),
-here=(q)=>import('./forge.js').then((m)=>m.make(q));
+here=(q)=>(["/remix/worlds/daemons/forge.js","/remix/worlds/daemons/level.js","/remix/worlds/daemons/mason.js","/remix/worlds/daemons/pranav.js","/remix/worlds/daemons/garg.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./forge.js')).then((m)=>m.make(q));
 try{
 w=new Worker(new URL('./forge.js',import.meta.url),{type:'module'});
 w.onmessage=(e)=>{
@@ -847,6 +848,7 @@ draw(now);
 words();
 }
 async function begin(){
+const restoreReading=bookmark();
 size();
 wants();
 requestAnimationFrame(frame);
@@ -857,6 +859,7 @@ crew=new Crew(L,cast,tell);
 arena=new Arena(L,crew,{tell});
 lay();
 chart=new Chart(L.map);
+restoreReading((i)=>scrollTo({top:yOf(i),behavior:'instant'}));
 s=place(pin!=null?yOf(pin):scrollY);
 meet();
 if(pin!=null){

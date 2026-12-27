@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{Look}from'/remix/parts/kit/look.js';
 import{Detail,sharp}from'/remix/parts/kit/detail.js';
@@ -721,10 +722,12 @@ world.run(warm);
 return`${look.tris} tris`;
 };
 
+const restoreReading=bookmark();
 root.classList.add('lit');
 root.classList.toggle('posed',still||pinned);
 build();
 size();
+restoreReading((i)=>scrollTo({top:page.y(i),behavior:'instant'}));
 if(pinned){
 await document.fonts?.ready;
 page.measure();

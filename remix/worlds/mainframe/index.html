@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "mainframe", "title": "A 1990s film computer", "says": "My name as ten glass towers in a night city, the way films of the 1990s drew the inside of a computer. You can search everything I wrote, and a robot dog runs to the right line.", "theme_color": "#0b0616", "og_alt": "The name Pranav Garg as ten towers of lit glass at the far end of a wet black avenue, in a night city built of clear blocks with writing running up inside them.", "pair": 87, "gl": true, "type": ["tektur.woff2"], "apps": "scramble", "name_first": true}
+look: {"name": "mainframe", "first_ink": "#fff", "title": "A 1990s film computer", "says": "My name as ten glass towers in a night city, the way films of the 1990s drew the inside of a computer. You can search everything I wrote, and a robot dog runs to the right line.", "theme_color": "#0b0616", "og_alt": "The name Pranav Garg as ten towers of lit glass at the far end of a wet black avenue, in a night city built of clear blocks with writing running up inside them.", "pair": 87, "gl": true, "type": ["tektur.woff2"], "apps": "scramble", "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,41 @@ look: {"name": "mainframe", "title": "A 1990s film computer", "says": "My name a
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/worlds/mainframe/mainframe.js"><link rel="preload" href="/remix/worlds/mainframe/writing.json" as="fetch" crossorigin>
+<link rel="preload" href="/remix/worlds/mainframe/writing.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="/remix/worlds/mainframe/mainframe.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/gpu.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/air.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/name.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/engrave.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/city.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/glass.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/ground.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/film.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/solid.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/shapes.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/ride.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/hunt.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/crew.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/joints.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/search.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/roof.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/build.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/wall.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/corner.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/pin.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/hands.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/room.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -66,7 +100,7 @@ look: {"name": "mainframe", "title": "A 1990s film computer", "says": "My name a
 <footer class="stop end" id="end">
   <div class="words">
     <h2>Find me</h2>
-    <ul class="notes">{% for l in ends %}<li data-note><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li data-note><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li data-note><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+    <ul class="notes">{% for l in ends %}<li data-note><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   </div>
 </footer>
 <div class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button></div>

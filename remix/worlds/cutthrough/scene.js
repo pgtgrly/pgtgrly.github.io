@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import{open,gl,soft}from'./cut/gl.js';
 import*as C from'./cut/crew.js';
 import{Paper}from'./cut/paper.js';
@@ -17,7 +18,9 @@ title=document.title;
 const canvas=$('.view');
 open(canvas,{antialias:true,stencil:true});
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('deep','lit'));
+const restoreReading=bookmark();
 root.classList.add('deep');
+restoreReading();
 const paper=new Paper(),
 stops=$$('.stop'),
 N=stops.length,

@@ -73,7 +73,7 @@ requestAnimationFrame((now)=>this.#frame(now));
 
 async#moon(){
 try{
-const{Moon}=await import('./moon/moon.js');
+const{Moon}=await (["/remix/worlds/singularity/moon/moon.js","/remix/worlds/singularity/glsl/moon-bake.js","/remix/worlds/singularity/glsl/moon.js","/remix/worlds/singularity/glsl/moon-ground.js","/remix/worlds/singularity/glsl/moon-light.js","/remix/worlds/singularity/glsl/moon-lander.js","/remix/worlds/singularity/glsl/moon-shade.js","/remix/worlds/singularity/moon/ground.js","/remix/worlds/singularity/moon/rocks.js","/remix/worlds/singularity/moon/slabs.js","/remix/worlds/singularity/moon/table.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./moon/moon.js'));
 const{scene,page}=this;
 const moon=new Moon(scene.card,scene.letters,page.slabs);
 while(!scene.card.done(...moon.programs))await soon();

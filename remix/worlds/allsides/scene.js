@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import{after,before}from'/remix/parts/words.js';
 import{nameLines}from'/remix/parts/kit/strokes.js';
 import{clamp,mix,smooth,rng,open,Sheet,Shade,cover,vec,mul,lens,look}from'./room/gl.js';
@@ -51,7 +52,9 @@ canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
 root.classList.remove('deep','lit');
 });
+const restoreReading=bookmark();
 root.classList.add('deep');
+restoreReading();
 if(still)root.classList.add('calm');
 const slimNow=()=>!inner&&(innerWidth<760||innerWidth<innerHeight*0.85),
 narrow0=slimNow();

@@ -37,7 +37,7 @@ if(able()){
 await sized();
 await breath();
 try{
-await import('./scene.js');
+await (["/remix/worlds/longcount/scene.js","/remix/worlds/longcount/state.js","/remix/parts/kit/shape.js","/remix/worlds/longcount/count.js","/remix/worlds/longcount/stone.js","/remix/worlds/longcount/carve.js","/remix/worlds/longcount/signs.js","/remix/worlds/longcount/air.js","/remix/worlds/longcount/court.js","/remix/parts/kit/geo.js","/remix/worlds/longcount/plates.js","/remix/worlds/longcount/lots.js","/remix/worlds/longcount/stage.js","/remix/parts/kit/look.js","/remix/worlds/longcount/built.js","/remix/worlds/longcount/beasts.js","/remix/parts/kit/studio.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/worlds/longcount/acts.js","/remix/worlds/longcount/machine.js","/remix/worlds/longcount/view.js","/remix/worlds/longcount/hour.js","/remix/worlds/longcount/sight.js","/remix/worlds/longcount/hands.js","/remix/worlds/longcount/sound.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 }catch(e){
 plain(e);
 }

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import{gl,open,soft,clamp,mix,smooth}from'./walk/gl.js';
 import{Hall}from'./walk/hall.js';
 import{Runner,TINTS,row,wide}from'./walk/runner.js';
@@ -19,7 +20,9 @@ FAR=15;
 const canvas=$('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('deep','lit'));
+const restoreReading=bookmark();
 root.classList.add('deep');
+restoreReading();
 root.classList.toggle('calm',still);
 const hall=new Hall(),
 stops=$$('.stop'),

@@ -1,13 +1,18 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "erased", "title": "Erased", "says": "One sheet of charcoal that is never swapped for a clean one. Everything that moves is rubbed out and drawn again, and the paper remembers.", "theme_color": "#e9e3d6", "og_alt": "Pranav Garg drawn in heavy black charcoal on rough paper, with the ghosts of older drawings showing through.", "pair": 24, "apps": "rub", "music": "alone", "type": ["goudy-bookletter-1911-400.woff2"]}
+look: {"name": "erased", "first_ink": "#000", "title": "Erased", "says": "One sheet of charcoal that is never swapped for a clean one. Everything that moves is rubbed out and drawn again, and the paper remembers.", "theme_color": "#e9e3d6", "og_alt": "Pranav Garg drawn in heavy black charcoal on rough paper, with the ghosts of older drawings showing through.", "pair": 24, "apps": "rub", "music": "alone", "type": ["goudy-bookletter-1911-400.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{% assign t = site.data.site %}<!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/erased/main.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -42,7 +47,7 @@ look: {"name": "erased", "title": "Erased", "says": "One sheet of charcoal that 
   </div></section>
   <section class="stop links" id="links" aria-labelledby="h-l"><div class="text">
     <h2 id="h-l">Elsewhere</h2>
-    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+    <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}</ul>
     <p class="moves"><button type="button" data-all aria-pressed="false">Show what was rubbed out</button> <button type="button" data-keep>Keep the drawing</button></p>
   </div></section>
 </main>

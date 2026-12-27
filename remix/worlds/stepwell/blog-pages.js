@@ -1,7 +1,6 @@
 ---
 layout: null
 stops:
-  modules: [scene, well, land, langur, falls, kit/three.min, kit/world, kit/look, kit/shape, kit/geo, kit/letters, kit/strokes, kit/nature, kit/life, kit/studio, kit/mascot, kit/mascot-flat, crew]
   hint: "Slide sideways to move the sun. Scroll to walk down."
   stops:
     - { id: rim, kind: about, note: "A stepwell is a building made of stairs. However low the water drops, you can still walk down to it." }

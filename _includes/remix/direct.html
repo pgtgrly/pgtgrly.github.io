@@ -1,0 +1,17 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+<script>
+// Keep a real link, including for Open in new tab. A return by the back button gets a fresh draw.
+(function (link, all) {
+  {% include remix/draw.html %}
+  function choose() {
+    var keep = {};
+    try { keep = JSON.parse(localStorage.getItem('looks')) || {}; } catch (e) {}
+    var seen = Array.isArray(keep.seen) ? keep.seen.filter(function (n) { return all.indexOf(n) >= 0; }) : [];
+    if (keep.now === 'plain' && Date.now() - keep.at < 18e5) link.href = '/remix/plain/';
+    else if (all.length) link.href = '/remix/worlds/' + drawWorld(all, seen, keep.now) + '/';
+  }
+  choose();
+  addEventListener('pageshow', function (e) { if (e.persisted) choose(); });
+  addEventListener('storage', function (e) { if (e.key === 'looks') choose(); });
+})(document.querySelector('[data-remix]'), {{ site.data.looks | jsonify }});
+</script>

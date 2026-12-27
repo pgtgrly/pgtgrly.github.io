@@ -30,7 +30,13 @@
 <link rel="icon" href="/remix/icon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/remix/icon.png">
 </noscript>{% endif %}<link rel="alternate" type="application/atom+xml" title="{{ site.title }}: blog" href="{{ site.url }}/blog/feed.xml">
-{% include remix/game.html %}{% comment %} the links that end a page: where else to find me, then the ways out {% endcomment %}{% assign ends = site.data.site.links | concat: site.data.site.ways %}
+{% include remix/game.html %}
+{%- comment -%} The final links. Some scenes put the ways out on a separate sign. {%- endcomment -%}
+{%- assign routes = site.data.site.routes -%}
+{%- assign front_page = routes | last -%}
+{%- assign ways_out = site.data.site.ways | push: front_page -%}
+{%- assign ways_and_blog = ways_out | push: routes[1] -%}
+{%- assign ends = site.data.site.links | concat: routes | concat: site.data.site.ways -%}
 <script type="application/json" id="site-words">{"name":{{ site.data.site.name | jsonify }},"employer":{{ site.data.site.employer | jsonify }},"project":{{ site.data.site.project | jsonify }},"studio":{"name":{{ site.data.site.studio.name | jsonify }},"line":{{ site.data.site.studio.line | jsonify }},"cast":{{ cast | jsonify }},{% include remix/app-words.html %}}}</script>
 <script>addEventListener('keydown', function (e) { // a busy picture can starve the browser's own smooth scroll: if a scroll key moved nothing, move the page
   var h = innerHeight, y = scrollY, to = { PageDown: y + h * .87, PageUp: y - h * .87, End: 1e7, Home: 0, ' ': y + h * (e.shiftKey ? -.87 : .87) }[e.key], t = e.target;
@@ -56,6 +62,7 @@
 {% elsif page.pick != false %}{% include remix/pick.html %}
 <noscript><link rel="stylesheet" href="/remix/parts/base.css"><link rel="stylesheet" href="/remix/parts/plain.css"></noscript>
 {% endif %}{%- if page.look.music %}{% unless page.layout or page.url contains '/blog/' or page.url contains '404' %}
+<link rel="modulepreload" href="/remix/parts/sound/along.js">
 <script type="module" src="/remix/parts/sound/along.js" data-music="/remix/worlds/{{ page.look.name }}/tune.js"></script>
 {%- endunless %}{% endif %}
 {% unless here_is_front and page.look == nil and page.plain == nil %}{% include remix/telemetry.html %}{% endunless %}

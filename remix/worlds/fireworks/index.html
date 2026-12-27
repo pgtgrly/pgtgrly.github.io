@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "fireworks", "title": "Fireworks", "says": "A display over a river city, like a long exposure, with a crowd on the bank.", "theme_color": "#05070f", "og_alt": "The name Pranav Garg burns in gold sparks across a dark river at night, with a lit bridge and city behind it. A blue, a gold and a red shell open above, and the crowd on the near bank raises its hands.", "pair": 28, "apps": "pop", "type": ["alegreya-sans-400.woff2", "alegreya-sans-700.woff2", "kalnia.woff2"], "modules": ["scene", "state", "crowd", "kit/shape", "figures", "land", "heads", "limbs", "page", "sky", "stars", "city", "meshes", "puppet", "bits", "ground", "streets", "sights", "barges", "quay", "boats", "show", "writing", "kit/strokes", "words", "letters", "lances", "studio", "pictures", "marks", "programme", "pieces", "raft", "acting", "dog", "robot", "sound/sound", "sound/voices", "sound/theory", "tune", "sound/score", "plan", "places", "walk", "moment", "fuse", "glass", "sparkler", "stills", "hands", "apps", "changes"]}
+look: {"name": "fireworks", "first_ink": "#fff", "title": "Fireworks", "says": "A display over a river city, like a long exposure, with a crowd on the bank.", "theme_color": "#05070f", "og_alt": "The name Pranav Garg burns in gold sparks across a dark river at night, with a lit bridge and city behind it. A blue, a gold and a red shell open above, and the crowd on the near bank raises its hands.", "pair": 28, "apps": "pop", "type": ["alegreya-sans-400.woff2", "alegreya-sans-700.woff2", "kalnia.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,6 +10,11 @@ look: {"name": "fireworks", "title": "Fireworks", "says": "A display over a rive
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/fireworks/start.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front">
 <a class="skip" href="#display">Skip to the words</a>
@@ -42,7 +47,7 @@ look: {"name": "fireworks", "title": "Fireworks", "says": "A display over a rive
   </div></section>
   <section class="cue" id="last" aria-labelledby="h-last"><div class="words">
     <div><h2 id="h-last">The finale</h2><p class="lede aside look">Thanks for staying to the end.</p></div>
-    <div><p class="links big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a></p><p class="links live"><a href="#name">See it again</a></p></div>
+    <div><p class="links big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</p><p class="links live"><a href="#name">See it again</a></p></div>
   </div></section>
 </main>
 <script type="module" src="/remix/worlds/fireworks/start.js"></script>

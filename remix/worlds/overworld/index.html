@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "overworld", "title": "Pixel island", "says": "A 16-bit island map and its levels, played as Fetch the robot dog, carrying a lamp to each part of the site.", "theme_color": "#1850b0", "og_alt": "The name Pranav Garg as big orange letters of land with grass on top, standing in a blue sea in 16-bit pixel art, with a small robot dog on the shore.", "pair": 85, "type": ["small.woff2", "title.woff2"], "apps": "pixels", "name_first": true}
+look: {"name": "overworld", "first_ink": "#fff", "title": "Pixel island", "says": "A 16-bit island map and its levels, played as Fetch the robot dog, carrying a lamp to each part of the site.", "theme_color": "#1850b0", "og_alt": "The name Pranav Garg as big orange letters of land with grass on top, standing in a blue sea in 16-bit pixel art, with a small robot dog on the shore.", "pair": 85, "type": ["small.woff2", "title.woff2"], "apps": "pixels", "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,8 +10,38 @@ look: {"name": "overworld", "title": "Pixel island", "says": "A 16-bit island ma
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign files = "scene,walk,play,tune,apps,changes,marks,words,sound/sound,sound/voices,sound/theory,sound/score,px/px,px/land,px/sky,px/things,px/fetch,px/mini,px/world,px/light,px/type,px/boss,px/botch,px/board,levels/name,levels/library,levels/workshop,levels/ship,levels/reef,levels/last" | split: "," %}{% for n in files %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/overworld/{% endif %}{{ n }}.js">
-{% endfor %}</head>
+<link rel="modulepreload" href="/remix/worlds/overworld/scene.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/px.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/levels/name.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/land.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/sky.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/things.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/fetch.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/mini.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/levels/library.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/light.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/levels/workshop.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/type.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/boss.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/board.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/levels/ship.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/world.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/levels/reef.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/levels/last.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/px/botch.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/walk.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/play.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/overworld/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
 {% include remix/exits.html %}
@@ -43,7 +73,7 @@ look: {"name": "overworld", "title": "Pixel island", "says": "A 16-bit island ma
   </section>
 </main>
 <footer class="stop s-end" data-stop="end">
-  <div class="box"><h2>Say hello</h2><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#top">Back to the start</a></p></div>
+  <div class="box"><h2>Say hello</h2><p class="go">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} <a href="#top">Back to the start</a></p></div>
 </footer>
 <div class="pad live" role="group" aria-label="Play as {{ cast.dog }}"><button type="button" data-key="left" aria-label="Left"></button><button type="button" data-key="right" aria-label="Right"></button><button type="button" data-key="bark" aria-label="Bark"></button><button type="button" data-key="jump" aria-label="Jump"></button></div>
 <script type="module" src="/remix/worlds/overworld/scene.js"></script>

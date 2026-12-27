@@ -27,7 +27,7 @@ look();
 });
 if(able()){
 await sized();
-await import('/remix/worlds/petrichor/scene.js').catch((e)=>{
+await (["/remix/worlds/petrichor/scene.js","/remix/parts/kit/shape.js","/remix/worlds/petrichor/plan.js","/remix/parts/kit/strokes.js","/remix/worlds/petrichor/pictures.js","/remix/worlds/petrichor/court.js","/remix/worlds/petrichor/gpu.js","/remix/worlds/petrichor/stone.js","/remix/worlds/petrichor/floor.js","/remix/worlds/petrichor/water.js","/remix/worlds/petrichor/light.js","/remix/worlds/petrichor/sand.js","/remix/worlds/petrichor/things.js","/remix/worlds/petrichor/drawings.js","/remix/parts/marks.js","/remix/worlds/petrichor/hands.js","/remix/parts/sound/sound.js","/remix/parts/sound/voices.js","/remix/parts/sound/theory.js","/remix/worlds/petrichor/tune.js","/remix/parts/sound/score.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/petrichor/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

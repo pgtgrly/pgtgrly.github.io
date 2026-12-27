@@ -40,7 +40,7 @@ INKS=[
 [0.8,0.38,0.015],
 ];
 
-const begin=()=>import('./scene.js');
+const begin=()=>(["/remix/worlds/zoom/scene.js","/remix/worlds/zoom/state.js","/remix/worlds/zoom/gpu.js","/remix/worlds/zoom/worlds.js","/remix/parts/kit/mascot-sdf.js","/remix/worlds/zoom/pages.js","/remix/worlds/zoom/fall.js","/remix/worlds/zoom/board.js","/remix/worlds/zoom/draw.js","/remix/worlds/zoom/captions.js","/remix/worlds/zoom/noises.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 
 const fail=(e)=>{
 console.info(

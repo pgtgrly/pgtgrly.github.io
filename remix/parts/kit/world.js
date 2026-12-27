@@ -346,11 +346,10 @@ fov=plan.fov?.(w,fov,u)??fov;
 const sway=still?0:(plan.sway??1),
 d=P.distanceTo(A),
 t=w.t,
-m=w.mouse,
 j=still?0:w.shake;
 w.shake*=Math.exp(-dt*3);
-P.x+=d*(sway*(0.004*Math.sin(t*0.43)+m.px*0.018)+j*0.02*Math.sin(t*47));
-P.y+=d*(sway*(0.004*Math.sin(t*0.57+1)-m.py*0.012)+j*0.02*Math.sin(t*53+1));
+P.x+=d*(sway*0.004*Math.sin(t*0.43)+j*0.02*Math.sin(t*47));
+P.y+=d*(sway*0.004*Math.sin(t*0.57+1)+j*0.02*Math.sin(t*53+1));
 if(plan.above)P.y=Math.max(P.y,plan.above(P.x,P.z,u));
 cam.position.copy(P);
 cam.up.set(0,1,0);
@@ -395,45 +394,17 @@ look.lens.haze=hz;
 
 
 const m=w.mouse;
-addEventListener(
-'pointermove',
-(e)=>{
+addEventListener('click',(e)=>{
+if(!ready||e.target.closest?.('a, button, summary, .label'))return;
 m.x=e.clientX;
 m.y=e.clientY+(band?scrollY:0);
-m.px=(e.clientX/W)*2-1;
+m.px=(m.x/W)*2-1;
 m.py=clamp((m.y/H)*2-1,-1,1);
 m.on=true;
 m.idle=0;
-},
-{passive:true},
-);
-addEventListener(
-'pointerdown',
-(e)=>{
-if(e.target.closest?.('a, button, .label'))return;
-m.x=e.clientX;
-m.y=e.clientY;
-m.on=true;
-m.idle=0;
-m.down=[e.clientX,e.clientY];
-m.held=true;
-},
-{passive:true},
-);
-addEventListener('pointercancel',()=>(m.held=false));
-addEventListener(
-'pointerup',
-(e)=>{
-const d=m.down;
-m.down=null;
-m.held=false;
-if(d&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<9&&ready){
 tap(e.clientX,e.clientY);
 if(still&&pin==null)run(12);
-}
-},
-{passive:true},
-);
+});
 const tap=(x,y)=>{
 const r=w.ray(x,y);
 for(const p of w.parts)if(p.tap&&u>=p.from&&u<p.to&&p.tap(r,u)===true)return;
@@ -443,7 +414,6 @@ plan.tap?.(w,r,u);
 
 let last=0,
 slow=0,
-quick=0,
 logged=-1;
 const log=document.querySelector('.log'),
 a1=document.querySelector('[data-age]'),
@@ -458,6 +428,7 @@ look.time+=dt;
 w.t+=dt;
 w.wind.value=w.time.value=w.t;
 m.idle+=dt;
+if(m.idle>=2.5)m.on=false;
 hour(u);
 shoot(u,dt);
 seen=u;
@@ -485,10 +456,8 @@ if(still||document.hidden||(!built&&raw<0.12))return;
 raw=Math.min(raw,0.5);
 if(raw>1/38){
 slow+=raw;
-quick=0;
 }else{
 slow=Math.max(0,slow-raw*0.5);
-quick+=raw;
 }
 if(slow>1.3&&look.scale>0.42){
 slow=-1;
@@ -504,6 +473,7 @@ if(!(band&&scrollY>H+40)){
 adapt(raw);
 tick(Math.min(0.05,raw));
 canvas.style.opacity='';
+if(root.classList.contains('developing'))root.classList.replace('developing','drawn');
 }
 requestAnimationFrame(frame);
 }
@@ -592,19 +562,23 @@ const later=()=>{
 cancelAnimationFrame(queued);
 queued=requestAnimationFrame(draw);
 };
-const make=()=>{
+const make=async()=>{
 const r=slice(!ready?24:waiting(u)?40:7);
 if(r==='open'){
+root.classList.add('developing');
 if(!still)canvas.style.opacity='0';
+await look.warm(scene,cam);
 show();
-if(still)draw();
-else{
+if(still){
+draw();
+root.classList.replace('developing','drawn');
+}else{
 last=performance.now();
 requestAnimationFrame(frame);
 }
 if(band&&!plan.band?.all)return;
 }else if(still&&(r!=null||built))later();
-if(r!=null||built)look.warm(scene,cam);
+if(r!=='open'&&(r!=null||built))look.warm(scene,cam);
 if(!built)ready?setTimeout(make,waiting(u)?0:9):requestAnimationFrame(make);
 };
 if(still){

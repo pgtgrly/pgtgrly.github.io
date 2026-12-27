@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "windhorse", "title": "Wind horse", "says": "A scroll painting in ground stone and gold, and a white horse who brings each part of it to life as he gallops past.", "pair": 61, "apps": "soak", "theme_color": "#1d489c", "og_alt": "The name Pranav Garg built of cloud in a painted sky, and a white horse with a flame-coloured mane galloping past it with a jewel on his back.", "type": ["inknut-antiqua-400.woff2", "inknut-antiqua-700.woff2"], "name_first": true}
+look: {"name": "windhorse", "first_ink": "#fff", "title": "Wind horse", "says": "A scroll painting in ground stone and gold, and a white horse who brings each part of it to life as he gallops past.", "pair": 61, "apps": "soak", "theme_color": "#1d489c", "og_alt": "The name Pranav Garg built of cloud in a painted sky, and a white horse with a flame-coloured mane galloping past it with a jewel on his back.", "type": ["inknut-antiqua-400.woff2", "inknut-antiqua-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,8 +10,50 @@ look: {"name": "windhorse", "title": "Wind horse", "says": "A scroll painting in
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% assign files = "scene,world,steed,tune,apps,changes,marks,words,sound/sound,sound/voices,sound/theory,sound/score,kit/shape,kit/strokes,paint/panel,paint/plain,paint/brush,paint/pigments,draw/horse,draw/gait,draw/hair,draw/fire,draw/cloud,draw/letters,draw/land,draw/mount,draw/dragon,draw/fetch,draw/botch,draw/water,draw/book,draw/flags,draw/things,draw/foam,draw/birds,draw/camp,places/name,places/talks,places/writing,places/studio,places/seams,places/end" | split: "," %}{% for n in files %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/windhorse/{% endif %}{{ n }}.js">
-{% endfor %}</head>
+<link rel="modulepreload" href="/remix/worlds/windhorse/scene.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/world.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/paint/brush.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/paint/panel.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/steed.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/paint/pigments.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/horse.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/gait.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/hair.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/fire.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/paint/plain.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/places/name.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/cloud.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/letters.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/land.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/mount.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/places/talks.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/dragon.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/water.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/foam.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/birds.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/places/seams.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/places/writing.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/book.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/places/studio.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/fetch.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/botch.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/things.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/camp.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/places/end.js">
+<link rel="modulepreload" href="/remix/worlds/windhorse/draw/flags.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
 {% include remix/exits.html %}
@@ -41,7 +83,7 @@ look: {"name": "windhorse", "title": "Wind horse", "says": "A scroll painting in
 </main>
 <footer class="stop s-end" data-stop="end">
   <h2 data-bare>Find me</h2>
-  <ul class="flags">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="/remix/blog/">{{ t.say.blog }}</a></li><li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li class="own"><a href="#top">To the top</a></li></ul>
+  <ul class="flags">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="own"><a href="#top">To the top</a></li></ul>
   <p class="aside look live" data-bare>The empty flag is the horse’s own. He rides home when the wind drops.</p>
 </footer>
 <script type="module" src="/remix/worlds/windhorse/scene.js"></script>

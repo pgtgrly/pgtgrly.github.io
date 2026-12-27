@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "fossil", "title": "Fossil dig", "says": "A dig in late sun, down through coloured layers of earth. The name is a skeleton.", "early": "js", "theme_color": "#c99c66", "og_alt": "An excavation seen from above in low desert sun. Bones, backbones, a wide open jaw and two coiled shells lie in dark earth and spell PRANAV GARG, with white strings, a brush and a bucket around them.", "pair": 30, "apps": "rub", "type": ["long-bone-400.woff2", "long-bone-700.woff2", "long-bone-title.woff2"], "name_first": true}
+look: {"name": "fossil", "first_ink": "#000", "title": "Fossil dig", "says": "A dig in late sun, down through coloured layers of earth. The name is a skeleton.", "early": "js", "theme_color": "#c99c66", "og_alt": "An excavation seen from above in low desert sun. Bones, backbones, a wide open jaw and two coiled shells lie in dark earth and spell PRANAV GARG, with white strings, a brush and a bucket around them.", "pair": 30, "apps": "rub", "type": ["long-bone-400.woff2", "long-bone-700.woff2", "long-bone-title.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,42 +9,11 @@ look: {"name": "fossil", "title": "Fossil dig", "says": "A dig in late sun, down
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/fossil/scene.js">
-<link rel="modulepreload" href="/remix/parts/kit/three.min.js">
-<link rel="modulepreload" href="/remix/parts/kit/geo.js">
-<link rel="modulepreload" href="/remix/parts/kit/shape.js">
-<link rel="modulepreload" href="/remix/parts/kit/studio.js">
-<link rel="modulepreload" href="/remix/parts/kit/mascot.js">
+<link rel="modulepreload" href="/remix/worlds/fossil/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
-<link rel="modulepreload" href="/remix/parts/faces.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
-<link rel="modulepreload" href="/remix/parts/sound/sound.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/tune.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/stage.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/ground.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/look.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/bones.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/name.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/plan.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/finds.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/walker.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/beasts.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/tools.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/tiles.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/letters.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/botch.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/dog.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/crew.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/hands.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/moves.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/studio.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/beetle.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/wind.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/frame.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/doings.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/sound.js">
-<link rel="modulepreload" href="/remix/worlds/fossil/fossil/state.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -85,7 +54,7 @@ look: {"name": "fossil", "title": "Fossil dig", "says": "A dig in late sun, down
   </section>
   <section class="stop last" aria-labelledby="h-links">
     <div class="tag head" style="--a:.9deg"><h2 id="h-links">Find me</h2><p class="aside look">About 400 million years down. This was the floor of a sea.</p></div>
-    <ul class="shells">{% for l in ends %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ l.url }}" style="--a:{% cycle 'x': '-2deg', '1.6deg', '-1deg' %}">{{ l.name }}</a></li>{% endfor %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ t.resume }}" style="--a:2deg">{{ t.say.resume }}</a></li><li><div class="spot" data-find="shell"></div><a class="tag" href="/remix/blog/" style="--a:-1.4deg">{{ t.say.blog }}</a></li></ul>
+    <ul class="shells">{% for l in ends %}<li><div class="spot" data-find="shell"></div><a class="tag" href="{{ l.url }}" style="--a:{% cycle 'x': '-2deg', '1.6deg', '-1deg' %}">{{ l.name }}</a></li>{% endfor %}</ul>
   </section>
 </main>
 <div class="dig" aria-hidden="true"><canvas class="world"></canvas></div>

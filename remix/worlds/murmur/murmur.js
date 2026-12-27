@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import{loaded}from'/remix/parts/faces.js';
 import{Hand}from'./hand.js';
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
@@ -263,9 +264,11 @@ band,
 sound:band?null:new Sound(plan),
 });
 const show=new Show(scene);
+const restoreReading=bookmark('.act');
 root.classList.add('lit');
 show.layout();
 canvas.addEventListener('webglcontextlost',()=>root.classList.replace('lit','plain'));
+restoreReading((i)=>show.go(i));
 resizing(show);
 if(pinned)return posed(show);
 if(still)return quiet(show);

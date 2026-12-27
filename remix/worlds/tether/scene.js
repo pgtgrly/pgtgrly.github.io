@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import words,{tiles,list}from'/remix/parts/words.js';
 import{apps}from'/remix/parts/apps.js';
 import{buildWorld}from'./levels/index.js';
@@ -259,8 +260,10 @@ if(rests)still();
 else advance(dt);
 draw(rests?AT_ONCE:dt);
 if(!root.classList.contains('lit')&&stage.shown(u)){
+const restoreReading=bookmark('[data-stop]');
 root.classList.add('lit');
 settle();
+restoreReading((i)=>page.go(i));
 }
 if(rests&&!painting&&game.tape.done)running=false;
 else requestAnimationFrame(tick);

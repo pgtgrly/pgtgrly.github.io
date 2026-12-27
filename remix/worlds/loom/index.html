@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "loom", "title": "Loom", "says": "One long cloth that weaves itself as you scroll.", "gl": true, "early": "js", "early_inner": "js", "modules": ["main", "kit/shape", "faces", "words", "apps", "sound/sound", "tune", "gl", "spinner", "hanging", "weaving", "air", "holes", "mend", "figures", "crew", "fuse", "hands", "page", "changes", "sound/voices", "sound/theory", "sound/score", "draft", "shaders/thread", "shaders/spin", "shaders/hang", "shaders/bits", "crew/botch", "crew/fetch", "crew/darner", "cloths", "shaders/light", "crew/draw", "cloths/silk", "cloths/cotton", "cloths/studio", "kit/strokes", "marks"], "theme_color": "#2a120a", "og_alt": "The name Pranav Garg woven in gold thread into red Kanchipuram silk, still on the loom, with a brass pick glass lying on the cloth.", "pair": 47, "apps": "weave", "type": ["hind-400.woff2", "hind-700.woff2", "rozha-one-400.woff2"]}
+look: {"name": "loom", "first_ink": "#fff", "title": "Loom", "says": "One long cloth that weaves itself as you scroll.", "gl": true, "early": "js", "early_inner": "js", "theme_color": "#2a120a", "og_alt": "The name Pranav Garg woven in gold thread into red Kanchipuram silk, still on the loom, with a brass pick glass lying on the cloth.", "pair": 47, "apps": "weave", "type": ["hind-400.woff2", "hind-700.woff2", "rozha-one-400.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,6 +9,46 @@ look: {"name": "loom", "title": "Loom", "says": "One long cloth that weaves itse
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/loom/main.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/loom/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/worlds/loom/gl.js">
+<link rel="modulepreload" href="/remix/worlds/loom/spinner.js">
+<link rel="modulepreload" href="/remix/worlds/loom/draft.js">
+<link rel="modulepreload" href="/remix/worlds/loom/shaders/thread.js">
+<link rel="modulepreload" href="/remix/worlds/loom/shaders/spin.js">
+<link rel="modulepreload" href="/remix/worlds/loom/hanging.js">
+<link rel="modulepreload" href="/remix/worlds/loom/shaders/hang.js">
+<link rel="modulepreload" href="/remix/worlds/loom/shaders/light.js">
+<link rel="modulepreload" href="/remix/worlds/loom/shaders/bits.js">
+<link rel="modulepreload" href="/remix/worlds/loom/weaving.js">
+<link rel="modulepreload" href="/remix/worlds/loom/air.js">
+<link rel="modulepreload" href="/remix/worlds/loom/holes.js">
+<link rel="modulepreload" href="/remix/worlds/loom/mend.js">
+<link rel="modulepreload" href="/remix/worlds/loom/figures.js">
+<link rel="modulepreload" href="/remix/worlds/loom/crew.js">
+<link rel="modulepreload" href="/remix/worlds/loom/crew/botch.js">
+<link rel="modulepreload" href="/remix/worlds/loom/crew/draw.js">
+<link rel="modulepreload" href="/remix/worlds/loom/crew/fetch.js">
+<link rel="modulepreload" href="/remix/worlds/loom/crew/darner.js">
+<link rel="modulepreload" href="/remix/worlds/loom/fuse.js">
+<link rel="modulepreload" href="/remix/worlds/loom/hands.js">
+<link rel="modulepreload" href="/remix/worlds/loom/page.js">
+<link rel="modulepreload" href="/remix/worlds/loom/cloths.js">
+<link rel="modulepreload" href="/remix/worlds/loom/cloths/silk.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/loom/cloths/cotton.js">
+<link rel="modulepreload" href="/remix/worlds/loom/cloths/studio.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
@@ -47,7 +87,7 @@ look: {"name": "loom", "title": "Loom", "says": "One long cloth that weaves itse
     <p class="label all" data-c="#fbf6ea"><a href="/remix/blog/">{{ t.say.posts }}</a></p>
   </section>
   <footer class="cloth end" data-cloth="pallu">
-    <div class="label tag" data-c="#c99f63" data-k="2"><p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/remix/blog/">{{ t.say.blog }}</a></p><p class="aside look">That’s the whole length. It’s off the loom now, so it moves.</p><p class="go"><a href="#top">Back to the first thread</a></p></div>
+    <div class="label tag" data-c="#c99f63" data-k="2"><p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p class="aside look">That’s the whole length. It’s off the loom now, so it moves.</p><p class="go"><a href="#top">Back to the first thread</a></p></div>
   </footer>
 </main>
 <div class="after"></div>

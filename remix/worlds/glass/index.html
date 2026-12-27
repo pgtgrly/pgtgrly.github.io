@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "glass", "title": "Stained glass", "says": "One great stained-glass window in a dark stone hall.", "theme_color": "#07070c", "og_alt": "A great stained-glass window seen from inside a dark stone hall. The name Pranav Garg is leaded into it, and its colours lie across the floor.", "pair": 32, "apps": "swing", "type": ["federo-400.woff2"], "modules": ["kit/three.min", "kit/look", "kit/shape", "kit/nature", "kit/geo", "apps", "words", "changes", "faces", "sound/sound", "sound/voices", "sound/theory", "tune", "sound/score", "page", "world", "drawing/cartoon", "drawing/letters", "drawing/shelf", "drawing/panes", "drawing/pictures", "drawing/plan", "drawing/emblems", "drawing/scene", "marks", "hall/light", "hall/hall", "hall/matter", "hall/stone", "hall/oak", "hall/dust", "window/window", "window/sheet", "window/shaders", "window/loose", "crew/crew", "crew/figure", "crew/actor", "crew/mesh", "crew/sheet", "crew/botch", "crew/fetch", "studio", "window/chips", "sky/hours", "sky/daylight", "sky/weather", "sky/birds", "view/camera", "view/slabs", "hands", "keys", "bench", "stops"]}
+look: {"name": "glass", "first_ink": "#fff", "title": "Stained glass", "says": "One great stained-glass window in a dark stone hall.", "theme_color": "#07070c", "og_alt": "A great stained-glass window seen from inside a dark stone hall. The name Pranav Garg is leaded into it, and its colours lie across the floor.", "pair": 32, "apps": "swing", "type": ["federo-400.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,8 +9,63 @@ look: {"name": "glass", "title": "Stained glass", "says": "One great stained-gla
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/glass/{% endif %}{{ n }}.js">
-{% endfor %}</head>
+<link rel="modulepreload" href="/remix/worlds/glass/glass.js">
+<link rel="modulepreload" href="/remix/parts/kit/three.min.js">
+<link rel="modulepreload" href="/remix/parts/kit/look.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/parts/kit/nature.js">
+<link rel="modulepreload" href="/remix/parts/kit/geo.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/glass/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/worlds/glass/page.js">
+<link rel="modulepreload" href="/remix/worlds/glass/world.js">
+<link rel="modulepreload" href="/remix/worlds/glass/drawing/cartoon.js">
+<link rel="modulepreload" href="/remix/worlds/glass/drawing/letters.js">
+<link rel="modulepreload" href="/remix/worlds/glass/drawing/shelf.js">
+<link rel="modulepreload" href="/remix/worlds/glass/drawing/panes.js">
+<link rel="modulepreload" href="/remix/worlds/glass/drawing/pictures.js">
+<link rel="modulepreload" href="/remix/worlds/glass/drawing/plan.js">
+<link rel="modulepreload" href="/remix/worlds/glass/drawing/emblems.js">
+<link rel="modulepreload" href="/remix/worlds/glass/drawing/scene.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/glass/hall/light.js">
+<link rel="modulepreload" href="/remix/worlds/glass/hall/hall.js">
+<link rel="modulepreload" href="/remix/worlds/glass/hall/matter.js">
+<link rel="modulepreload" href="/remix/worlds/glass/hall/stone.js">
+<link rel="modulepreload" href="/remix/worlds/glass/hall/oak.js">
+<link rel="modulepreload" href="/remix/worlds/glass/hall/dust.js">
+<link rel="modulepreload" href="/remix/worlds/glass/window/window.js">
+<link rel="modulepreload" href="/remix/worlds/glass/window/sheet.js">
+<link rel="modulepreload" href="/remix/worlds/glass/window/shaders.js">
+<link rel="modulepreload" href="/remix/worlds/glass/window/loose.js">
+<link rel="modulepreload" href="/remix/worlds/glass/crew/crew.js">
+<link rel="modulepreload" href="/remix/worlds/glass/crew/figure.js">
+<link rel="modulepreload" href="/remix/worlds/glass/crew/actor.js">
+<link rel="modulepreload" href="/remix/worlds/glass/crew/mesh.js">
+<link rel="modulepreload" href="/remix/worlds/glass/crew/sheet.js">
+<link rel="modulepreload" href="/remix/worlds/glass/crew/botch.js">
+<link rel="modulepreload" href="/remix/worlds/glass/crew/fetch.js">
+<link rel="modulepreload" href="/remix/worlds/glass/studio.js">
+<link rel="modulepreload" href="/remix/worlds/glass/window/chips.js">
+<link rel="modulepreload" href="/remix/worlds/glass/sky/hours.js">
+<link rel="modulepreload" href="/remix/worlds/glass/sky/daylight.js">
+<link rel="modulepreload" href="/remix/worlds/glass/sky/weather.js">
+<link rel="modulepreload" href="/remix/worlds/glass/sky/birds.js">
+<link rel="modulepreload" href="/remix/worlds/glass/view/camera.js">
+<link rel="modulepreload" href="/remix/worlds/glass/view/slabs.js">
+<link rel="modulepreload" href="/remix/worlds/glass/hands.js">
+<link rel="modulepreload" href="/remix/worlds/glass/keys.js">
+<link rel="modulepreload" href="/remix/worlds/glass/bench.js">
+<link rel="modulepreload" href="/remix/worlds/glass/stops.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
 <body class="hall" id="top">
 <a class="skip" href="#slabs">Skip to the words</a>
 {% include remix/exits.html %}
@@ -30,7 +85,7 @@ look: {"name": "glass", "title": "Stained glass", "says": "One great stained-gla
     <div class="text"><ul>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
       <p><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></p></div></section>
   <section class="slab" data-k="links"><h2 data-beside><button type="button">Links</button></h2>
-    <div class="text"><ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a></li><li><a href="/remix/blog/">{{ site.data.site.say.blog }}</a></li></ul></div></section>
+    <div class="text"><ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></section>
 </main>
 <div class="bench" hidden>
   <p class="tip aside">Tap a pane to lift it out. Drag to move the sun.</p>

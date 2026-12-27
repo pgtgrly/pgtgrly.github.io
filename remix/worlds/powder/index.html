@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "powder", "title": "Falling sand", "says": "A page made of grains, in letters of wood, ice, oil and lava. At the bottom everything that fell stands up again as the name.", "theme_color": "#120d14", "og_alt": "Pranav Garg in giant letters of wood, ice, wax, sandstone, leaves and glass above a lake of lava, all of it made of small grains.", "pair": 60, "apps": "sand", "type": ["overlock-400.woff2", "overlock-700.woff2"]}
+look: {"name": "powder", "first_ink": "#fff", "title": "Falling sand", "says": "A page made of grains, in letters of wood, ice, oil and lava. At the bottom everything that fell stands up again as the name.", "theme_color": "#120d14", "og_alt": "Pranav Garg in giant letters of wood, ice, wax, sandstone, leaves and glass above a lake of lava, all of it made of small grains.", "pair": 60, "apps": "sand", "type": ["overlock-400.woff2", "overlock-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,54 @@ look: {"name": "powder", "title": "Falling sand", "says": "A page made of grains
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/worlds/powder/gpu.js"><link rel="modulepreload" href="/remix/worlds/powder/grains.js"><link rel="modulepreload" href="/remix/worlds/powder/painter.js"><link rel="modulepreload" href="/remix/worlds/powder/look/chem.js"><link rel="modulepreload" href="/remix/worlds/powder/look/surfaces.js"><link rel="modulepreload" href="/remix/worlds/powder/world/plan.js"><link rel="modulepreload" href="/remix/worlds/powder/show/crew.js">
+<link rel="modulepreload" href="/remix/worlds/powder/powder.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/powder/gpu.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/powder/grains.js">
+<link rel="modulepreload" href="/remix/worlds/powder/look/chem.js">
+<link rel="modulepreload" href="/remix/worlds/powder/look/stuff.js">
+<link rel="modulepreload" href="/remix/worlds/powder/look/move.js">
+<link rel="modulepreload" href="/remix/worlds/powder/hand.js">
+<link rel="modulepreload" href="/remix/worlds/powder/painter.js">
+<link rel="modulepreload" href="/remix/worlds/powder/look/finish.js">
+<link rel="modulepreload" href="/remix/worlds/powder/look/light.js">
+<link rel="modulepreload" href="/remix/worlds/powder/look/paint.js">
+<link rel="modulepreload" href="/remix/worlds/powder/look/surfaces.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/colours.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/bomb.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/crew.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/actor.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/body.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/forms.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/botch.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/fetch.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/fizz.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/hills.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/picture.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/letters.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/powder/show/tiles.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/powder/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/page.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/plan.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/grid.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/rock.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/rooms/end.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/hills.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/rooms/first.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/rooms/inner.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/rooms/studio.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/rooms/talks.js">
+<link rel="modulepreload" href="/remix/worlds/powder/world/rooms/writing.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#below">Skip to the words</a>
@@ -45,7 +92,7 @@ look: {"name": "powder", "title": "Falling sand", "says": "A page made of grains
 </main>
 <footer class="room end">
   <div class="cave" data-shaft=".80"></div>
-  <div class="copy"><p class="mine moves aside look">These hills are what fell. Pour higher up and it lands on top.</p><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="/remix/blog/">{{ t.say.blog }}</a><a href="#top">Back to the top</a></p></div>
+  <div class="copy"><p class="mine moves aside look">These hills are what fell. Pour higher up and it lands on top.</p><p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="#top">Back to the top</a></p></div>
 </footer>
 <div class="tray moves" data-over role="group" aria-label="What to pour">{% assign tools = "sand,water,oil,lava,acid,seeds,powder,fire,frost,wind,tilt" | split: "," %}{% for k in tools %}<button type="button" data-tool="{{ k }}" aria-pressed="{% if k == 'sand' %}true{% else %}false{% endif %}"><i></i>{{ k | capitalize }}</button>{% endfor %}<button type="button" class="quiet" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/remix/worlds/powder/powder.js"></script>

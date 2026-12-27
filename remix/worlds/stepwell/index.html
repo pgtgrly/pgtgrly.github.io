@@ -1,9 +1,8 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "stepwell", "title": "Stepwell", "says": "A deep Indian stepwell whose walls spell the name.", "theme_color": "#2b211e", "og_alt": "The name Pranav Garg, built from the same sandstone blocks as the walls of a deep Indian stepwell, in low sun above green water.", "pair": 70, "apps": "sink", "music": "alone", "type": ["mukta-400.woff2", "mukta-700.woff2", "eczar.woff2"]}
+look: {"name": "stepwell", "first_ink": "#fff", "title": "Stepwell", "says": "A deep Indian stepwell whose walls spell the name.", "theme_color": "#2b211e", "og_alt": "The name Pranav Garg, built from the same sandstone blocks as the walls of a deep Indian stepwell, in low sun above green water.", "pair": 70, "apps": "sink", "music": "alone", "type": ["mukta-400.woff2", "mukta-700.woff2", "eczar.woff2"], "name_first": true}
 stops:
-  modules: [scene, well, land, langur, falls, kit/three.min, kit/world, kit/look, kit/shape, kit/geo, kit/letters, kit/strokes, kit/nature, kit/life, kit/studio, kit/mascot, kit/mascot-flat, crew]
   hint: "Slide sideways to move the sun. Scroll to walk down."
   stops:
     - { id: rim, kind: about, note: "A stepwell is a building made of stairs. However low the water drops, you can still walk down to it." }
@@ -21,10 +20,13 @@ stops:
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/stepwell/scene.js"><link rel="modulepreload" href="/remix/worlds/stepwell/gallery.js"><link rel="modulepreload" href="/remix/worlds/stepwell/folk.js"><link rel="modulepreload" href="/remix/worlds/stepwell/bombs.js"><link rel="modulepreload" href="/remix/worlds/stepwell/pours.js"><link rel="modulepreload" href="/remix/worlds/stepwell/lamps.js"><link rel="modulepreload" href="/remix/worlds/stepwell/monsoon.js"><link rel="modulepreload" href="/remix/worlds/stepwell/words-in-clay.js"><link rel="modulepreload" href="/remix/worlds/stepwell/under.js"><link rel="modulepreload" href="/remix/worlds/stepwell/night.js"><link rel="modulepreload" href="/remix/worlds/stepwell/year.js"><link rel="modulepreload" href="/remix/worlds/stepwell/inks.js">
 <script>document.documentElement.classList.add('js')</script>
-{% for n in s.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/stepwell/{% endif %}{{ n }}.js">
-{% endfor %}</head>
+<link rel="modulepreload" href="/remix/worlds/stepwell/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+</head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
 {% include remix/exits.html %}
@@ -48,7 +50,7 @@ stops:
 {% endfor %}</main>
 <footer class="stop end" data-stop="end">
   <div class="label"><h2>{{ s.end.title }}</h2><p class="aside">{{ s.end.text }}</p>
-    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="/remix/blog/">{{ site.data.site.say.blog }}</a></p><p class="go"><a href="#top">{{ s.end.again }}</a></p></div>
+    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p><p class="go"><a href="#top">{{ s.end.again }}</a></p></div>
 </footer>
 <p class="log" aria-hidden="true"><span data-age></span><span data-count></span></p>
 <script type="module" src="/remix/worlds/stepwell/start-kit.js"></script>

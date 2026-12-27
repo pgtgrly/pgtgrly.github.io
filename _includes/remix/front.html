@@ -1,16 +1,19 @@
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 {%- comment -%} The whole site on one plain page. The page that gives out worlds has these words for search engines and for browsers without scripts; /remix/plain/ has them for anyone who wants them. {%- endcomment -%}
 <main>
+  <p class="out"><a href="{{ front_page.url }}">{{ front_page.name }}</a></p>
   <h1>{{ t.name }}</h1>
   <p class="lede">{{ t.bio }}</p>
   <p>{{ t.job }} {{ t.talking }}</p>
   <h2><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2>
   <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
-{% if game %}  {% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">
-    <h3>{{ game.name }}</h3>
-    <p>{{ game.intro }} {{ game_line }}</p>
-    <p><a href="{{ game.link }}">{{ game.when }}</a></p>
-  </div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
+{% if game %}  <ul class="app-list">{% for game in apps %}{% include remix/app.html %}
+    <li class="app">
+      <h3>{{ game.name }}</h3>
+      <p>{{ game.intro }} {{ game_line }}</p>
+      <a href="{{ game.link }}">{{ game.when }}</a>
+    </li>{% endfor %}
+  </ul>{% endif %}
   <h2>Talks</h2>
   <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a>, {{ k.event }}</li>{% endfor %}</ul>
   <h2><a href="/remix/blog/">{{ t.say.blog }}</a></h2>

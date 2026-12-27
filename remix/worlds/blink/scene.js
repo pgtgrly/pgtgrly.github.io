@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{Look,stuff}from'/remix/parts/kit/look.js';
 import{V,painted,mesh,pipe,join,paint}from'/remix/parts/kit/geo.js';
@@ -1077,9 +1078,11 @@ tick(Math.min(0.05,Math.max(0,raw)));
 requestAnimationFrame(frame);
 }
 
+const restoreReading=bookmark('.part');
 root.classList.add('lit');
 await document.fonts?.ready;
 plan();
+restoreReading();
 const at=(v)=>{
 const k=clamp(Math.floor(v),0,N-1);
 caught=0;

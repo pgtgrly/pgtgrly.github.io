@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "outbreak", "title": "Window trouble", "says": "An old computer on a desk whose windows have got loose, and they write my name with their own trails.", "theme_color": "#120d22", "og_alt": "An old beige computer on a dark desk beside a lit lamp. On its curved screen, thousands of small overlapping windows sweep round to write PRANAV GARG.", "pair": 86, "type": ["sickbay-400.woff2", "sickbay-700.woff2"], "apps": "type", "modules": ["kit/three.min", "scene", "screen", "tube", "room", "machine", "matter", "jar", "stand", "panels", "hand", "loose", "pen", "hues", "glsl", "sheet", "crew", "tiny", "desktops", "name", "find", "talks", "files", "studio", "painter", "end", "clean", "tune", "faces", "words", "apps", "marks", "changes", "kit/look", "kit/shape", "kit/geo", "kit/studio", "kit/strokes", "sound/sound", "sound/voices", "sound/score", "sound/theory"]}
+look: {"name": "outbreak", "first_ink": "#fff", "title": "Window trouble", "says": "An old computer on a desk whose windows have got loose, and they write my name with their own trails.", "theme_color": "#120d22", "og_alt": "An old beige computer on a dark desk beside a lit lamp. On its curved screen, thousands of small overlapping windows sweep round to write PRANAV GARG.", "pair": 86, "type": ["sickbay-400.woff2", "sickbay-700.woff2"], "apps": "type", "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,7 +10,11 @@ look: {"name": "outbreak", "title": "Window trouble", "says": "An old computer o
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/outbreak/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/outbreak/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -70,7 +74,7 @@ look: {"name": "outbreak", "title": "Window trouble", "says": "An old computer o
 
 <footer class="stop end" data-stop="end">
   <h2 class="label">Find me</h2>
-  <ul class="sign">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+  <ul class="sign">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   <p class="out"><button class="key" type="button" data-out>Let it out again</button></p>
 </footer>
 </div>

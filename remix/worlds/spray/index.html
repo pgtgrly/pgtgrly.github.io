@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "spray", "title": "Graffiti wall", "says": "One brick wall that keeps getting painted over, from afternoon to a wet night to dawn.", "early": "js", "theme_color": "#3a2620", "og_alt": "A brick wall in low sun. PRANAV GARG is sprayed across it in big slanted letters, yellow running into turquoise and blue, with red sides and a black outline, over the edges of older paint.", "pair": 69, "apps": "rub", "music": "along", "type": ["archivo-narrow.woff2", "sedgwick-ave-display-400.woff2"], "modules": ["scene", "run/air", "run/alive", "run/bang", "run/controls", "run/crew", "run/draw", "run/layers", "run/loose", "run/now", "run/places", "run/posters", "run/room", "run/sheets", "run/spots", "run/strokes", "run/stuck", "run/time", "crew/acts", "crew/botch", "crew/can", "crew/fetch", "pieces/last", "pieces/name", "pieces/past", "pieces/pieces", "pieces/studio", "pieces/talks", "pieces/tools", "pieces/work", "pieces/written", "spray/art", "spray/can", "spray/gl", "spray/letters", "spray/light", "spray/mark", "spray/paint", "spray/paper", "spray/press", "spray/props", "spray/sound", "spray/tins", "spray/wall"], "name_first": true}
+look: {"name": "spray", "first_ink": "#fff", "title": "Graffiti wall", "says": "One brick wall that keeps getting painted over, from afternoon to a wet night to dawn.", "early": "js", "theme_color": "#3a2620", "og_alt": "A brick wall in low sun. PRANAV GARG is sprayed across it in big slanted letters, yellow running into turquoise and blue, with red sides and a black outline, over the edges of older paint.", "pair": 69, "apps": "rub", "music": "along", "type": ["archivo-narrow.woff2", "sedgwick-ave-display-400.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -9,7 +9,11 @@ look: {"name": "spray", "title": "Graffiti wall", "says": "One brick wall that k
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-{% for n in page.look.modules %}<link rel="modulepreload" href="{%- assign one = n | prepend: ',' | append: ',' -%}{% if n contains 'kit/' or n contains 'sound/' or ',words,apps,changes,marks,faces,telemetry,' contains one %}/remix/parts/{% else %}/remix/worlds/spray/{% endif %}{{ n }}.js">{% endfor %}
+<link rel="modulepreload" href="/remix/worlds/spray/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -51,7 +55,7 @@ look: {"name": "spray", "title": "Graffiti wall", "says": "One brick wall that k
   </div></section>
   <section class="stop last" aria-labelledby="h-links"><div class="words">
     <div class="copy"><h2 id="h-links">Find me</h2>
-      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+      <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
       <p class="js-only on-mouse aside">The rest of the wall is yours. Paint on it, or just type. It’s still here next time you come.</p><p class="js-only on-touch aside">The rest of the wall is yours. What you paint is still here next time you come.</p></div>
   </div></section>
 </main>

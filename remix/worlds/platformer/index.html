@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "platformer", "title": "Desk game", "says": "A pencil figure on a sunlit desk, where the whole site is the level.", "theme_color": "#efe9d8", "og_alt": "A squared notebook page on a sunlit desk with the name Pranav Garg drawn on it as a street of block letters. A line of fire is crossing the page and turning the pencil drawing into crayon. Beside the letters a small robot dog is drawing a robot, who has no face yet.", "pair": 31, "apps": "drop", "type": ["hand-700.woff2", "hand-400.woff2", "literata.woff2"], "modules": ["scene", "state", "pen", "kit/three.min", "kit/shape", "hand", "page", "faces", "stage", "kit/look", "desk", "daylight", "kit/geo", "surfaces", "litter", "stationery", "level", "route", "name", "name-shading", "name-houses", "name-street", "name-life", "name-way", "noise", "sound/sound", "sound/voices", "sound/theory", "tune", "sound/score", "block", "zones", "words", "metal", "bio", "planks", "coffee", "cup", "studio", "badge", "bomb", "fuse", "phone", "letters", "screen", "sketch", "marks", "apps", "changes", "pad", "loose", "figure", "studio-way", "job", "keyboard", "slides", "light-box", "talks", "job-way", "pages", "sheets", "pages-way", "doodles", "end", "mug", "botch", "scarf", "botch-moves", "fetch", "view", "writing", "clocks", "moment", "scrolling", "runner", "auto", "play", "lines", "dog", "trail", "errands", "gone", "eraser", "blast", "pencil", "listen", "hands", "pointer"], "name_first": true}
+look: {"name": "platformer", "first_ink": "#000", "title": "Desk game", "says": "A pencil figure on a sunlit desk, where the whole site is the level.", "theme_color": "#efe9d8", "og_alt": "A squared notebook page on a sunlit desk with the name Pranav Garg drawn on it as a street of block letters. A line of fire is crossing the page and turning the pencil drawing into crayon. Beside the letters a small robot dog is drawing a robot, who has no face yet.", "pair": 31, "apps": "drop", "type": ["hand-700.woff2", "hand-400.woff2", "literata.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -11,6 +11,11 @@ look: {"name": "platformer", "title": "Desk game", "says": "A pencil figure on a
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 
+<link rel="modulepreload" href="/remix/worlds/platformer/start.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#desk">Skip to the words</a>
@@ -42,7 +47,7 @@ look: {"name": "platformer", "title": "Desk game", "says": "A pencil figure on a
     <p class="box b-all"><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></p>
   </section>
   <section aria-labelledby="h-end">
-    <div class="box b-end"><h2 id="h-end">That’s my desk</h2><p class="outs">{% for w in site.data.site.ways %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
+    <div class="box b-end"><h2 id="h-end">That’s my desk</h2><p class="outs">{% for w in ways_and_blog %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
     {% for l in t.links %}<p class="box note b-link{{ forloop.index }}"><a href="{{ l.url }}">{{ l.name }}</a></p>{% endfor %}<p class="box note b-link{{ t.links.size | plus: 1 }}"><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a></p>
     <p class="box note b-again"><a href="#top">Run it again</a></p>
   </section>

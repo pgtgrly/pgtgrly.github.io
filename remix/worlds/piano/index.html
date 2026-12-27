@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "piano", "title": "Player piano", "says": "A candlelit piano that plays a paper roll with the whole site punched into it.", "theme_color": "#140805", "og_alt": "A player piano by candlelight. The name PRANAV GARG is punched through its paper roll and lamplight shows through the holes.", "pair": 54, "apps": "lift", "type": ["crimson-text-400.woff2", "crimson-text-700.woff2", "stardos-stencil-700.woff2"], "modules": ["main", "start", "front", "page", "kit/shape", "gl", "faces", "world", "way", "stage", "duo", "tiles", "run", "bang", "hands", "sound/sound", "tune", "apps", "shaders/common", "place", "keys", "roll", "tape", "bar", "room", "draw", "pictures", "figures", "words", "sound/voices", "sound/theory", "sound/score", "changes", "punch", "shaders/room", "shaders/act", "shaders/keys", "shaders/paper", "shaders/candle", "shaders/under", "shaders/look", "through", "kit/strokes", "marks", "shaders/above", "shaders/inside", "shaders/lens", "shaders/free"], "name_first": true}
+look: {"name": "piano", "first_ink": "#fff", "title": "Player piano", "says": "A candlelit piano that plays a paper roll with the whole site punched into it.", "theme_color": "#140805", "og_alt": "A player piano by candlelight. The name PRANAV GARG is punched through its paper roll and lamplight shows through the holes.", "pair": 54, "apps": "lift", "type": ["crimson-text-400.woff2", "crimson-text-700.woff2", "stardos-stencil-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,6 +10,55 @@ look: {"name": "piano", "title": "Player piano", "says": "A candlelit piano that
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/piano/main.js">
+<link rel="modulepreload" href="/remix/worlds/piano/start.js">
+<link rel="modulepreload" href="/remix/worlds/piano/page.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/piano/gl.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/common.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/piano/front.js">
+<link rel="modulepreload" href="/remix/worlds/piano/world.js">
+<link rel="modulepreload" href="/remix/worlds/piano/place.js">
+<link rel="modulepreload" href="/remix/worlds/piano/pictures.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/worlds/piano/keys.js">
+<link rel="modulepreload" href="/remix/worlds/piano/roll.js">
+<link rel="modulepreload" href="/remix/worlds/piano/punch.js">
+<link rel="modulepreload" href="/remix/worlds/piano/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/piano/tape.js">
+<link rel="modulepreload" href="/remix/worlds/piano/bar.js">
+<link rel="modulepreload" href="/remix/worlds/piano/room.js">
+<link rel="modulepreload" href="/remix/worlds/piano/draw.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/room.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/act.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/keys.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/paper.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/candle.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/under.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/look.js">
+<link rel="modulepreload" href="/remix/worlds/piano/through.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/above.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/free.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/inside.js">
+<link rel="modulepreload" href="/remix/worlds/piano/shaders/lens.js">
+<link rel="modulepreload" href="/remix/worlds/piano/way.js">
+<link rel="modulepreload" href="/remix/worlds/piano/stage.js">
+<link rel="modulepreload" href="/remix/worlds/piano/duo.js">
+<link rel="modulepreload" href="/remix/worlds/piano/figures.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/piano/tiles.js">
+<link rel="modulepreload" href="/remix/worlds/piano/run.js">
+<link rel="modulepreload" href="/remix/worlds/piano/bang.js">
+<link rel="modulepreload" href="/remix/worlds/piano/hands.js">
+<link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
@@ -58,7 +107,7 @@ look: {"name": "piano", "title": "Player piano", "says": "A candlelit piano that
 </main>
 <div class="stops"><button type="button" data-do="play" aria-pressed="false">Play the roll</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <button type="button" class="keys" aria-label="Piano keys. Touch them, or press the letters A to P on your keyboard"></button>
-<footer class="slip"><p>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="/remix/blog/">{{ t.say.blog }}</a> <a class="rewind" href="#top">Rewind the roll</a></p></footer>
+<footer class="slip"><p>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}  <a class="rewind" href="#top">Rewind the roll</a></p></footer>
 <script type="module" src="/remix/worlds/piano/main.js"></script>
 </body>
 </html>

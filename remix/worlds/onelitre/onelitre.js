@@ -16,7 +16,7 @@ acts=inner?[canvas]:$('[data-place]'),
 world=(window.world={});
 const sum=(a)=>a[0]+a[1]+a[2];
 
-const begin=()=>import('./scene.js');
+const begin=()=>(["/remix/worlds/onelitre/scene.js","/remix/worlds/onelitre/state.js","/remix/parts/kit/shape.js","/remix/worlds/onelitre/stage.js","/remix/worlds/onelitre/gpu.js","/remix/worlds/onelitre/plaster.js","/remix/parts/kit/strokes.js","/remix/worlds/onelitre/light.js","/remix/worlds/onelitre/pigment.js","/remix/worlds/onelitre/ledger.js","/remix/worlds/onelitre/places.js","/remix/worlds/onelitre/crew.js","/remix/worlds/onelitre/measure.js","/remix/worlds/onelitre/step.js","/remix/worlds/onelitre/doings.js","/remix/worlds/onelitre/draw.js","/remix/worlds/onelitre/pace.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 
 const go=()=>{
 if(!innerWidth||!innerHeight)return addEventListener('resize',go,{once:true});

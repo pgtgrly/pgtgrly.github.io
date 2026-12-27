@@ -1,13 +1,18 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "cutthrough", "title": "Cutthrough", "says": "Flat coloured paper with shapes cut out of it, and a whole place behind every shape. The dog is a field of poppies. The teapot is a storm at sea.", "theme_color": "#f4ede1", "og_alt": "Cream paper with the letters of Pranav Garg cut out of it. Through the letters you see one mountain valley at first light. A robot dog walks past, and it is a hole on to a field of poppies.", "pair": 22, "apps": "wipe", "music": "alone", "type": ["jost.woff2"]}
+look: {"name": "cutthrough", "first_ink": "#000", "title": "Cutthrough", "says": "Flat coloured paper with shapes cut out of it, and a whole place behind every shape. The dog is a field of poppies. The teapot is a storm at sea.", "theme_color": "#f4ede1", "og_alt": "Cream paper with the letters of Pranav Garg cut out of it. Through the letters you see one mountain valley at first light. A robot dog walks past, and it is a hole on to a field of poppies.", "pair": 22, "apps": "wipe", "music": "alone", "type": ["jost.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{% assign t = site.data.site %}<!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/cutthrough/main.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -59,7 +64,7 @@ look: {"name": "cutthrough", "title": "Cutthrough", "says": "Flat coloured paper
   <section class="stop links" id="links" aria-labelledby="h-l">
     <div class="copy">
       <h2 id="h-l">Elsewhere</h2>
-      <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+      <ul class="row">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li> {% endfor %}</ul>
       <p class="moves"><button type="button" data-door aria-pressed="false">Open the door</button></p>
     </div>
     <div class="spot" data-spot="door" aria-hidden="true"></div>

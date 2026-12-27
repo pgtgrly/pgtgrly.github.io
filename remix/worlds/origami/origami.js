@@ -29,7 +29,7 @@ came(m);
 if(names.every((n)=>models[n]))all();
 },
 here=()=>
-import('./models.js').then(({make})=>names.forEach((n)=>models[n]||take(make(n)))).catch(no);
+(["/remix/worlds/origami/models.js","/remix/worlds/origami/cast.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./models.js')).then(({make})=>names.forEach((n)=>models[n]||take(make(n)))).catch(no);
 try{
 const w=new Worker(new URL('./folder.js',import.meta.url),{type:'module'});
 w.onmessage=({data})=>take(data);

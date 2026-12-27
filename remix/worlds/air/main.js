@@ -10,7 +10,7 @@ return false;
 }
 };
 if(able())
-import('./scene.js').catch((e)=>{
+(["/remix/worlds/air/scene.js","/remix/worlds/air/air/gl.js","/remix/worlds/air/air/flow.js","/remix/worlds/air/air/lens.js","/remix/worlds/air/air/things.js","/remix/parts/kit/strokes.js","/remix/parts/kit/shape.js","/remix/parts/kit/mascot-flat.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js')).catch((e)=>{
 document.documentElement.classList.remove('deep','lit');
 reportError(e);
 });

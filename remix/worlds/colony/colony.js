@@ -27,28 +27,8 @@ addEventListener('resize',look);
 look();
 });
 if(able()){
-
-for(const n of[
-'/remix/parts/kit/three.min',
-'./tour',
-'./shape',
-'./insects',
-'./look',
-'./land',
-'./ants',
-'./nest',
-'./field',
-'./canopy',
-'./toys',
-'/remix/parts/kit/mascot',
-]){
-const l=document.createElement('link');
-l.rel='modulepreload';
-l.href=new URL(`${n}.js`,import.meta.url);
-document.head.append(l);
-}
 await sized();
-await import('./tour.js').catch((e)=>{
+await (["/remix/worlds/colony/tour.js","/remix/parts/kit/three.min.js","/remix/worlds/colony/shape.js","/remix/worlds/colony/insects.js","/remix/worlds/colony/species.js","/remix/worlds/colony/body.js","/remix/worlds/colony/lighter.js","/remix/worlds/colony/look.js","/remix/worlds/colony/land.js","/remix/worlds/colony/ants.js","/remix/worlds/colony/nest.js","/remix/worlds/colony/field.js","/remix/worlds/colony/toys.js","/remix/parts/kit/geo.js","/remix/parts/kit/shape.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/parts/kit/strokes.js","/remix/worlds/colony/canopy.js","/remix/worlds/colony/raid.js","/remix/worlds/colony/flight.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./tour.js')).catch((e)=>{
 console.warn('The colony could not start, so the page is showing its labels alone.',e);
 plain();
 });
