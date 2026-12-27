@@ -47,7 +47,7 @@ export const quiet=new Rig(onGround,1);
 export const awake=new Rig(over,7);
 lying.add(quiet.g);
 loose.add(awake.g);
-export function layout(){
+export function layout(defer=false){
 dig.W=root.clientWidth;
 dig.H=innerHeight;
 if(!dig.W||!dig.H)return false;
@@ -96,9 +96,11 @@ if(!dig.G||dig.G.W!==dig.W||dig.G.D!==dig.D||dig.G.cell!==cell){
 dig.G?.dispose();
 dig.G=new Ground(r,dig.W,dig.D,cell,land);
 u.uB.value=dig.G.B.texture;
+if(!defer){
 bake();
 dig.G.begin();
-}else bake();
+}
+}else if(!defer)bake();
 size();
 return true;
 }

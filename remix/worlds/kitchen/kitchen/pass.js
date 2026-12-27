@@ -71,7 +71,11 @@ for(const[soft_,lw]of[
 [7,30],
 [2,20],
 ]){
-x.filter=`blur(${soft_}px)`;
+if('filter'in x)x.filter='blur('+soft_+'px)';
+else{
+x.shadowBlur=soft_*1.6;
+x.shadowColor=x.strokeStyle;
+}
 x.globalAlpha=soft_>5?0.62:0.8;
 x.lineWidth=lw*Math.min(1,k/100);
 x.beginPath();

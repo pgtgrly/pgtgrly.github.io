@@ -71,7 +71,6 @@ side:phone?7:16,
 beam:high('.top'),
 bar:high('.keys'),
 });
-w.hands.glass.s=clamp(H*0.105,58,phone?58:100);
 w.spinner.size(canvas.width,Math.ceil((H+80)*w.dpr));
 return true;
 }
@@ -87,7 +86,6 @@ w.figures.clear();
 read(w);
 w.spinner.load(w.D);
 w.crew.place();
-w.hands.home();
 w.weaving.jump();
 built=measure();
 return true;
@@ -97,7 +95,6 @@ return true;
 function advance(dt){
 w.t+=dt;
 w.Y=w.band?0:scrollY;
-w.hands.home();
 if(w.band)w.weaving.fell=w.END;
 else{
 w.weaving.step(dt);
@@ -142,7 +139,7 @@ draw();
 
 function show(){
 const top=(e)=>e.getBoundingClientRect().top+scrollY,
-stops=[...document.querySelectorAll('.cloth, .after')];
+stops=[...document.querySelectorAll(w.phone?'.cloth, .studio .game, .after':'.cloth, .after')];
 
 const go=(u)=>{
 const a=clamp(Math.floor(u),0,stops.length-1),
@@ -172,6 +169,20 @@ return[0,0];
 
 
 function listen(){
+
+const picture=document.querySelector('.picture'),
+wave=document.querySelector('.meet');
+if(picture&&wave&&'IntersectionObserver'in window){
+new IntersectionObserver(([entry])=>wave.classList.toggle('here',entry.intersectionRatio>=0.4),{
+rootMargin:'0px 0px -15% 0px',
+threshold:0.4,
+}).observe(picture);
+}
+document.addEventListener('focusin',({target})=>{
+if(!target.matches('main :focus-visible'))return;
+const rect=target.getBoundingClientRect();
+if(rect.bottom>w.weaving.edge()-8||rect.top<0)target.scrollIntoView({block:'center'});
+});
 let timer=0;
 const again=()=>{
 if(!rebuild())return;

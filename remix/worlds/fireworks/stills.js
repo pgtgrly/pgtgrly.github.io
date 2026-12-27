@@ -11,7 +11,6 @@ for(let i=0;i<n;i++)tick(0.05,i<n-1);
 export const still0=(v,secs)=>{
 show.clear();
 state.hot=null;
-state.ink=[];
 state.shown=v;
 state.cur=-1;
 state.clock=20+v*9;

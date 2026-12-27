@@ -12,13 +12,13 @@ import{film}from'./film.js';
 import{solids}from'./solid.js';
 import{Ride,frame}from'./ride.js';
 import{Hunt}from'./hunt.js';
-import{desk as search,index}from'./search.js';
+import{prepared}from'/remix/parts/linking.js';
 import{Roof}from'./roof.js';
 import{Wall}from'./wall.js';
 import{Corner}from'./corner.js';
 import{Hands}from'./hands.js';
 import{Room,SHAPE}from'./room.js';
-import{list,tiles}from'/remix/parts/words.js';
+import person,{list,tiles}from'/remix/parts/words.js';
 import{lay,spot}from'./pin.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan as tune}from'./tune.js';
@@ -63,24 +63,11 @@ const texts=await(await fetch(new URL('./writing.json',import.meta.url))).json()
 for(const t of texts)t.text=readable(t.text);
 return sheet(texts);
 }
-let searching=false;
-
-
-async function plain(){
+function plain(){
 canvas.hidden=true;
-root.classList.remove('filmed','on-glass','on-notes');
-root.classList.add('plain');
-const nothing=()=>{};
-if(!searching)
-search(document.querySelector('.ask'),{
-find:index((await writing()).at),
-go:nothing,
-none:nothing,
-clear:nothing,
-key:nothing,
-});
+root.classList.remove('filmed','inside','on-glass','on-notes');
+root.classList.add('plain','flat');
 }
-
 async function start(){
 const g=gpu(canvas,pinned);
 const{gl,target,into}=g;
@@ -89,7 +76,7 @@ const{at}=written;
 const pictures=engraving(g,written);
 const tall=()=>canvas.clientWidth<canvas.clientHeight*0.8;
 const two=tall();
-const name=letters(two);
+const name=letters(two,...person.name.toUpperCase().split(/\s+/));
 const first=two?[0,330,520]:[2,74,560];
 const towers=plan(at,ceiling(first,name.rows,two),name.rows,{apps:list.length});
 const shelves=towers.filter((t)=>t.shelf!==undefined).sort((a,b)=>a.shelf-b.shelf);
@@ -97,9 +84,9 @@ const blocks=glass(g,at,name,towers.length);
 const floor=ground(g);
 const stock=film(g);
 const model=solids(g);
+await prepared(gl);
 const ride=new Ride([...document.querySelectorAll('.stop')],shelves[0]);
 const hunt=new Hunt({ride,shelves,at,model,pictures,two:tall,play});
-searching=true;
 const set={ride,at,model,play,two:tall};
 const roof=new Roof({...set,count:document.querySelectorAll('[data-dish]').length});
 const wall=new Wall(set);
@@ -188,9 +175,10 @@ quiet
 ?[quiet[0]+quiet[1]-1,quiet[2]+quiet[3]-1,quiet[1]-quiet[0],quiet[3]-quiet[2]]
 :OPEN;
 
-function move(dt){
-ride.tick(dt,pinned||calm.matches?ride.u:undefined);
-if(desk)desk=Math.max(0,desk-dt*(scrollY>9?3:1));
+function move(dt,elapsed=dt){
+ride.tick(elapsed,pinned||calm.matches?ride.u:undefined);
+if(desk)desk=Math.max(0,desk-elapsed*(scrollY>9?3:1));
+root.classList.toggle('inside',!desk);
 const before=room.out;
 room.stand(Math.max(ride.pose.out,smooth(0,DIVE.secs,desk)),!desk);
 if(room.out>0.4!==before>0.4)play('modem',{gain:0.8});
@@ -339,6 +327,9 @@ if(pinned||calm.matches)draw(0);
 });
 document.fonts.ready.then(measure);
 
+const observe=new ResizeObserver(()=>ride.measure(tall()));
+for(const stop of ride.stops)observe.observe(stop);
+
 window.world={
 towers,
 ride,
@@ -396,7 +387,7 @@ clearTimeout(waiting);
 waiting=setTimeout(()=>still(fresh),90);
 };
 addEventListener('scroll',again(false),{passive:true});
-for(const name of['click','input','focusin'])addEventListener(name,again(true));
+for(const name of['click','focusin'])addEventListener(name,again(true));
 document.addEventListener('app-shown',again(true));
 calm.addEventListener('change',()=>((stop=-1),requestAnimationFrame(turn)));
 
@@ -432,7 +423,7 @@ size();
 }
 }
 const dt=Math.min(0.05,gap/1000);
-move(dt);
+move(dt,gap/1000);
 draw(dt);
 began();
 }

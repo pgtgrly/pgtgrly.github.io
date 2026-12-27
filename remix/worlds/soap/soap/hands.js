@@ -2,8 +2,7 @@
 
 import{it}from'./state.js';
 import{foam,cam,any,$$,still,say}from'./stage.js';
-import{A,mouse,right,over,ray,reach,fwd,begin,end}from'./blow.js';
-import{clamp}from'/remix/parts/kit/shape.js';
+import{A,gustAt,right,over,ray,reach,fwd,begin,end}from'./blow.js';
 import{setOff,later}from'./studio.js';
 import{wake}from'../scene.js';
 import{frames,popFrame}from'./hung.js';
@@ -11,9 +10,6 @@ import{popLetter}from'./letters.js';
 import{parts,toY}from'./shots.js';
 
 
-it.hold=0;
-it.held=null;
-it.ring=null;
 const free=(e)=>!e.target.closest?.('a, button, input, label, .copy *');
 const hits=(d)=>{
 let best=null,
@@ -29,45 +25,16 @@ bz=z;
 }
 return best;
 };
-addEventListener(
-'pointermove',
-(e)=>{
-if(!it.W)return;
-const d=Math.max(0.008,(e.timeStamp-mouse.s)/1000||0.016),
-k=(2*Math.tan((cam.fov*Math.PI)/360)*it.focus)/it.H;
-mouse.s=e.timeStamp;
-if(mouse.on&&d<0.3)
-mouse.v.lerp(
-A.copy(right)
-.multiplyScalar(((e.clientX-mouse.x)/d)*k)
-.addScaledVector(over,(-(e.clientY-mouse.y)/d)*k),
-0.5,
-);
-mouse.on=1;
-it.eye=reach(e.clientX,e.clientY,1000);
-mouse.x=e.clientX;
-mouse.y=e.clientY;
-mouse.d.copy(ray(e.clientX,e.clientY));
-if(
-it.held&&
-Math.hypot(e.clientX-it.held.x,e.clientY-it.held.y)>14&&
-e.pointerType!=='mouse'
-){
-clearTimeout(it.hold);
-if(!it.blow)it.held=null;
-}
-if(it.ring&&it.ring.id===e.pointerId)
-it.ring.f.stretch=clamp(it.ring.s-((e.clientY-it.ring.y)*k)/(it.ring.f.R*1.1),0,1);
-},
-{passive:true},
-);
-addEventListener('pointerdown',(e)=>{
-if(e.button||!free(e))return;
+addEventListener('click',(e)=>{
+if(!it.ready||!free(e)||!getSelection()?.isCollapsed)return;
 const d=ray(e.clientX,e.clientY);
-mouse.x=e.clientX;
-mouse.y=e.clientY;
-mouse.d.copy(d);
-mouse.v.set(0,0,0);
+it.eye=reach(e.clientX,e.clientY,1000);
+gustAt.on=1;
+gustAt.d.copy(d);
+gustAt.v
+.copy(over)
+.multiplyScalar(640)
+.addScaledVector(right,(any()-0.5)*850);
 const b=hits(d);
 if(b){
 if(b===it.bom.b)setOff();
@@ -84,28 +51,13 @@ const f=frames.find((f)=>f.id==='rings');
 if(f&&f.g.visible){
 const p=reach(e.clientX,e.clientY,A.copy(f.g.position).sub(cam.position).dot(fwd)).sub(f.g.position);
 if(Math.abs(p.dot(right))<f.R*1.2&&Math.abs(p.y-f.gap/2)<f.R*0.6){
-it.ring={f,y:e.clientY,s:f.stretch||0,id:e.pointerId};
-return;
+DO.pull();
+return wake();
 }
 }
-it.held={x:e.clientX,y:e.clientY};
-clearTimeout(it.hold);
-it.hold=setTimeout(
-()=>{
-if(it.held&&begin(it.held.x,it.held.y))wake();
-},
-e.pointerType==='mouse'?40:190,
-);
-});
-for(const k of['pointerup','pointercancel'])
-addEventListener(k,(e)=>{
-if(it.ring?.id===e.pointerId)it.ring=null;
-clearTimeout(it.hold);
-it.held=null;
-if(it.blow&&!it.blow.auto)end();
-});
-addEventListener('contextmenu',(e)=>{
-if(e.pointerType==='touch'&&!e.target.closest?.('a'))e.preventDefault();
+end();
+if(!begin(e.clientX,e.clientY,1))DO.blow();
+wake();
 });
 const press=(k,on)=>$$(`[data-do="${k}"]`).forEach((b)=>b.setAttribute('aria-pressed',on));
 export function finish(){
@@ -143,13 +95,14 @@ DO[b.dataset.do]?.();
 wake();
 });
 for(const a of $$('.raft a'))
-for(const k of['pointerenter','focus'])
-a.addEventListener(k,()=>{
+a.addEventListener('click',()=>{
+if(!it.ready||!it.raft)return;
 const b=it.raft.list[it.raft.els.indexOf(a)];
 if(b)foam.kick(b,0.16,any()-0.5,1);
 wake();
 });
 document.addEventListener('focusin',(e)=>{
+if(!it.live)return;
 const i=parts.findIndex((p)=>p.copy.contains(e.target));
 if(i>=0&&!it.flowing&&Math.abs(it.shown-i)>0.25)scrollTo({top:toY(i),behavior:'instant'});
 });

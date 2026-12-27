@@ -4,7 +4,7 @@
 import{start}from'/remix/parts/kit/world.js';
 import{smooth,rng,TAU}from'/remix/parts/kit/shape.js';
 
-import{Time,year}from'./time.js';
+import{Time}from'./time.js';
 import{build,SPOT}from'./land.js';
 
 const TALL=innerWidth<innerHeight*0.9,
@@ -21,16 +21,14 @@ const WAYS=[
 [0.1,-1],
 ],
 r=rng(5),
-labels=[...document.querySelectorAll('.label')];
+labels=[...document.querySelectorAll('.label')],
+intro=document.querySelector('.intro');
 let time,
 land,
 odd=[0,0,0],
 fuse=9,
 next=2.4,
-age=1,
-asked=0,
 kind=0,
-trail=null,
 boomAt=-9;
 const drop=(x,z,a,rad)=>time.drop(x,z,a,rad);
 function boom(w){
@@ -53,14 +51,23 @@ SPOT.bomb[1]+Math.sin((i/9)*TAU)*24,
 else odd[k===1?0:2]=1;
 }
 
+
+
+const end=()=>Math.max(0.01,0.7-innerHeight/document.querySelector('.end').offsetHeight);
+const tide=(p)=>{
+if(p>=4)return 4+Math.min(1,(p-4)/end());
+const i=Math.round(p),
+d=p-i;
+return i+Math.sign(d)*0.5*Math.max(0,(Math.abs(d)-0.22)/0.28)**2;
+};
 start({
 seed:3,
 far:1500,
 shift:0,
 settle:24,
 sway:0.7,
-at:(p)=>(p<=4?p:4+Math.min(1,(p-4)/0.55)),
-page:(u)=>(u<=4?u:4+(u-4)*0.55),
+at:tide,
+page:(u)=>(u<=4?u:4+(u-4)*end()),
 routes:[
 {
 keys:[
@@ -75,7 +82,7 @@ keys:[
 [3.45,[14,24,47],[2,2,0],35,0.25,0.96,50],
 [4,[-27,16,43],[-6,5,-2],35,0.32,1.06,42],
 [4.45,[-12,34,50],[0,1,0],34,0.2,1.06,54],
-[5,[0,72,47],[0,0,3],32,0.12,1.1,58],
+[5,TALL?[0,72,47]:[0,89,58],[0,0,3],32,0.12,1.1,58],
 ].map(away),
 },
 ],
@@ -237,23 +244,6 @@ if(Math.abs(u-2)<0.4){
 fuse-=dt;
 if(fuse<0)boom(w);
 }
-if(w.pointing()){
-const p=w.floor(w.ray(),0);
-if(p){
-if(trail&&Math.hypot(p.x-trail.x,p.z-trail.z)>3.2){
-drop(p.x,p.z,0.17,3.2);
-trail=p.clone();
-}
-trail||=p.clone();
-if(w.mouse.held)drop(p.x,p.z,0.16,4);
-if((asked-=dt)<0){
-asked=0.14;
-time.read(p.x,p.z).then((a)=>{
-if(a!=null)age=a;
-});
-}
-}
-}else trail=null;
 
 land.mantas.forEach((m,i)=>{
 const a=t*(0.05+i*0.008)+i*2.1,
@@ -272,11 +262,20 @@ Math.sin(a*1.3)*0.3,
 });
 
 const k=Math.round(Math.min(4,u));
+intro?.style.setProperty('--up',smooth(0.48,0.16,u).toFixed(3));
 labels.forEach((l,i)=>{
-const v=i+1===k?smooth(0.62,0.3,Math.abs(Math.min(4,u)-k)):0,
-up=(l._up=w.still?(v>0.4?1:0):(l._up||0)+(v-(l._up||0))*Math.min(1,dt*7));
+
+const v=i+1===k?smooth(0.5,0.21,Math.abs(Math.min(4,u)-k)):0;
+const up=(l._up=w.still?(v>0.4?1:0):v);
 l.style.setProperty('--up',up.toFixed(3));
 l.classList.toggle('in',up>0.02);
+if(up>0.02){
+const overflow=Math.max(0,l._h+106-innerHeight);
+
+
+const gap=w.scrollFor(i+1)-scrollY;
+l.style.setProperty('--lift',Math.min(overflow,Math.max(0,overflow/2+gap))+'px');
+}
 });
 },
 tap(w,ray,u){
@@ -286,20 +285,25 @@ if(Math.abs(u-2)<0.5&&Math.hypot(p.x-SPOT.bomb[0],p.z-SPOT.bomb[1]+3)<9)return b
 drop(p.x,p.z,1.45,7.5);
 w.shake=Math.min(1,w.shake+0.12);
 },
-log(w,u){
-return w.pointing()?[year(age),'where you are pointing']:['',''];
-},
 });
-addEventListener('resize',()=>
-labels.forEach((l)=>{
-l._h=0;
-}),
-);
-document.addEventListener('focusin',(e)=>{
-const s=e.target.closest?.('.stop');
-if(s&&window.world?.scrollFor)
-scrollTo({
-top:world.scrollFor([...document.querySelectorAll('.stop')].indexOf(s)),
-behavior:'instant',
+
+function fit(l){
+l._h=l.offsetHeight;
+const rise=Math.max(0,l._h+106-innerHeight);
+l.parentElement.style.setProperty('--more',rise*2+'px');
+}
+const size=new ResizeObserver((entries)=>{
+for(const{target}of entries)fit(target);
 });
+for(const l of labels)size.observe(l);
+addEventListener('resize',()=>labels.forEach(fit));
+document.addEventListener('focusin',({target})=>{
+const label=target.closest?.('.label');
+if(!label||!target.matches(':focus-visible')||!window.world?.scrollFor)return;
+const link=target.getBoundingClientRect(),
+b=label.getBoundingClientRect();
+const slide=Math.max(0,b.height+106-innerHeight);
+const centre=(link.top+link.bottom)/2-b.top-b.height/2;
+const turn=world.scrollFor(1+labels.indexOf(label));
+scrollTo({top:turn+Math.max(-slide/2,Math.min(slide/2,centre)),behavior:'instant'});
 });

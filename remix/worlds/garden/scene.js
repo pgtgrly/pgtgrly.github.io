@@ -40,7 +40,7 @@ this.page=new Page(w,this.view);
 if(document.querySelector('[data-pond]'))w.pond=new Pond(w,this.S);
 if(document.querySelector('[data-mark]'))w.studio=new Studio(w,this.S);
 this.plan=new Plan(w,this.view,this.S);
-this.hand=w.hand=new Hand(w,this.view,this.S);
+this.hand=new Hand(w,this.view);
 w.view=this.view;
 this.ground=new T.Mesh(new T.PlaneGeometry(1,1),w.sand.skin(grain(w.look)));
 this.ground.rotation.x=-Math.PI/2;
@@ -57,7 +57,6 @@ this.crew=new Gardeners(w,S,this.plan);
 this.crew.stops=[name,pond,talks,studio,writing].slice(0,w.stops-1).concat(hello);
 if(w.band)this.crew.stops=[strip];
 this.crew.year=this.year;
-Object.assign(this.hand.hear,this.crew.yours);
 this.hand.first.push((p)=>this.crew.press(p));
 if(w.studio)this.hand.first.push((p)=>w.studio.press(p));
 if(w.pond)this.touch(w.pond);
@@ -148,30 +147,25 @@ this.put();
 }
 
 start(){
-const{w,hand,crew}=this,
+const{w,crew}=this,
 z=w.z(w.u);
 w.zc=z;
-crew.sled.put(w.pinned||w.still||w.band?this.goal():z-w.deep*0.62);
-hand.put(w.tall?1.7:4.4,z+(w.tall?1.15:3.4),w.tall?2:0.9);
+crew.sled.put(this.goal());
 }
-
 touch(pond){
 const{w,hand}=this;
 hand.first.push((p)=>{
-if(!w.near(pond.bank.zc,w.deep)||!pond.wet(p.x,p.z))return false;
-hand.wet=true;
+if(!w.near(pond.bank.zc,w.deep))return false;
+const{heron,shoal}=pond;
+if(Math.hypot(p.x-heron.home.x,p.z+0.45-heron.home.z)<0.55){
+heron.fly();
+return true;
+}
+if(!pond.wet(p.x,p.z))return false;
+shoal.near={x:p.x,z:p.z,t:w.t};
 pond.tap(p.x,p.z);
 return true;
 });
-hand.hear.over=(p,wet,mouse)=>{
-if(!w.near(pond.bank.zc,w.deep)||!(wet||mouse))return;
-const{heron,shoal}=pond;
-if(pond.wet(p.x,p.z)){
-if(wet)pond.trail(p.x,p.z);
-shoal.near={x:p.x,z:p.z,t:w.t};
-}
-if(Math.hypot(p.x-heron.home.x,p.z+0.45-heron.home.z)<0.55)heron.fly();
-};
 }
 
 goal(){
@@ -198,21 +192,20 @@ dz*(0.6+r()*1.6)+(r()-0.5)*1.4,
 }
 
 
-tick(dt,blind=false){
-const{w,view,year,page,hand,crew}=this;
+tick(dt,blind=false,travel=dt){
+const{w,view,year,page,crew}=this;
 w.t+=dt;
 w.time.value=w.t;
-const u=w.pin??page.where(),
+const u=page.rest(w.pin??page.where()),
 jump=Math.abs(u-w.u)>1.6;
-w.u=w.still||w.pinned||jump?u:w.u+(u-w.u)*(1-Math.exp(-dt*11));
+w.u=w.still||w.pinned||jump?u:w.u+(u-w.u)*(1-Math.exp(-travel*13));
 w.zc=w.band?0:w.z(w.u);
 year.step(dt);
-view.step(dt,hand.mouse);
+view.step(dt);
 year.shade(view.sit);
 if(w.still&&crew)crew.sled.put(Math.max(crew.sled.at,this.goal()));
 w.sand.move(w.zc-2.4*view.sit,crew?crew.sled.at:w.zc-w.deep);
-hand.step(dt);
-if(crew)crew.step(dt,this.goal());
+if(crew)crew.step(dt,this.goal(),travel);
 w.pond?.step(dt);
 w.studio?.step(dt);
 w.fireflies?.step(dt);
@@ -226,7 +219,7 @@ i<this.ghosts?w.near(o.position.z+SHADE*1.6,w.deep*0.8+3):view.sit>0,
 this.seat?.step();
 w.look.dome.visible=view.sit>0.02;
 w.sand.u.uFar.value=view.sit>0.3?view.edge-AWAY+2.4:-1e4;
-page.step(this.plan.held);
+page.step(this.plan.held,crew?.sled);
 w.sound.mood(Math.round(w.u));
 w.look.render(w.scene,view.cam);
 }
@@ -278,20 +271,27 @@ on('[data-year]',()=>(g.w.still?g.year.next():g.year.pass(),g.crew?.call()));
 function still(g){
 const{w}=g;
 let wait=0;
-w.redraw=g.hand.hear.still=()=>requestAnimationFrame(()=>g.run(2));
+let requested=0;
+w.redraw=()=>{
+if(requested)return;
+requested=requestAnimationFrame(()=>{
+requested=0;
+g.run(2);
+});
+};
 if(w.pinned)return;
 addEventListener(
 'scroll',
 ()=>{
-requestAnimationFrame(()=>g.tick(0.016));
+w.redraw();
 clearTimeout(wait);
-wait=setTimeout(()=>!g.hand.held&&g.run(60),220);
+wait=setTimeout(()=>g.run(60),220);
 },
 {passive:true},
 );
 }
 
-function moving(g,job){
+function moving(g){
 const{w}=g,
 pace=new Pace(g);
 let last=performance.now();
@@ -300,42 +300,47 @@ const raw=Math.max(0,now-last)/1000;
 last=now;
 if(!document.hidden&&w.W&&!(w.band&&scrollY>w.H+30)){
 pace.step(raw);
-g.tick(clamp(raw,0.001,0.05));
+
+
+g.tick(clamp(raw,0.001,0.05),false,clamp(raw,0.001,0.28));
 }
 requestAnimationFrame(frame);
 };
 requestAnimationFrame(frame);
 addEventListener('resize',()=>g.fit());
-const next=()=>{
-if(job.next().done)return;
-w.look.warm(w.scene,g.view.cam);
-setTimeout(next,60);
-};
-setTimeout(next,60);
 }
 
-function go(canvas){
-root.classList.add('lit');
+const pause=()=>new Promise((go)=>requestAnimationFrame(go));
+async function go(canvas){
+root.classList.add('developing','lit');
+await Promise.all([400,700].map((weight)=>document.fonts?.load(weight+' 1rem "Shippori Mincho"')));
+await pause();
 const g=new Garden(canvas),
 {w}=g,
 job=g.make();
 buttons(g);
 window.world=Object.assign(w,{garden:g,run:(n)=>g.run(n)});
-job.next();
+while(!job.next().done)await pause();
+await w.look.warm(w.scene,g.view.cam);
 w.ready=true;
-if(!w.pinned&&!w.still)return moving(g,job);
+if(!w.pinned&&!w.still){
+g.tick(0.016);
+root.classList.remove('developing');
+return moving(g);
+}
 canvas.style.transition='none';
-while(!job.next().done);
 still(g);
 addEventListener('resize',()=>(g.fit(),g.run(2)));
 g.run(w.warm||60);
+root.classList.remove('developing');
 document.title+=' ready';
 window.photograph=(u,warm=60)=>{
-w.pin=w.u=u;
+w.pin=u;
+w.u=g.page.rest(u);
 w.sand.z0=null;
 if(!w.band)g.page.go(u);
 g.crew.stop=-1;
-w.zc=w.z(u);
+w.zc=w.z(w.u);
 g.crew.sled.put(g.goal());
 g.run(warm);
 return[w.look.tris,w.look.calls];
@@ -343,8 +348,18 @@ return[w.look.tris,w.look.calls];
 }
 
 const canvas=document.querySelector('.sand');
-new ResizeObserver((_,o)=>{
+if(!canvas.clientWidth||!canvas.clientHeight)
+await new Promise((done)=>
+new ResizeObserver((_,observer)=>{
 if(!canvas.clientWidth||!canvas.clientHeight)return;
-o.disconnect();
-go(canvas);
-}).observe(canvas);
+observer.disconnect();
+done();
+}).observe(canvas),
+);
+try{
+await go(canvas);
+}catch(error){
+root.classList.remove('developing','drawn','lit','js');
+root.classList.add('flat');
+throw error;
+}

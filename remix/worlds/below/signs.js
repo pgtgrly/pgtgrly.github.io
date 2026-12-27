@@ -98,7 +98,9 @@ const k=FOCUS/d;
 const[none,all]=s.note?NOTE:COME;
 const near=
 Math.min(clamp((none-left)/(none-all)),clamp((d-GO[1])/(GO[0]-GO[1])))*
-(s.it||s.lift||!s.place.fall?1:this.uncovered(this.box(s,k,eye,lean),taken));
+(s.it||s.lift||!s.place.fall||el.dataset.sign==='post'
+?1
+:this.uncovered(this.box(s,k,eye,lean),taken));
 const there=s.it?Number(d>9&&d<20):near;
 const free=there>FREE;
 if(there!==s.there){

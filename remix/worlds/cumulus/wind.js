@@ -19,8 +19,23 @@ this.strong=0;
 this.at=null;
 }
 
+puff(at,shape){
+this.strong=1;
+for(let j=0,i=0;j<TALL;j++){
+const dy=(((j+0.5)/TALL)*2-1-at[1])/REACH;
+for(let k=0;k<WIDE;k++,i++){
+const dx=((((k+0.5)/WIDE)*2-1-at[0])*shape)/REACH;
+const near=Math.exp(-dx*dx-dy*dy);
+this.speed[2*i]+=2*dx*near;
+this.speed[2*i+1]+=2*dy*near;
+this.data[4*i+2]=Math.max(this.data[4*i+2],near);
+}
+}
+}
 
-step(dt,at,shape){
+step(dt,progress,shape){
+const turn=Math.PI*progress;
+const at=[0.62*Math.sin(turn),-0.45*Math.cos(turn*2)];
 const was=this.at;
 this.at=at;
 let v=at&&was?[(at[0]-was[0])/dt,(at[1]-was[1])/dt]:[0,0];

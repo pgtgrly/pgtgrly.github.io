@@ -60,24 +60,6 @@ hands:[
 });
 
 
-
-export function board(l,t,r,d,narrow){
-const gap=10,
-rows=letters.map((row)=>
-line(row,(r-l)*(row.length>4||narrow?1:0.8),gap,(d-t)/names.length/112),
-),
-wide=rows.reduce((s,[size])=>s+128*size,0),
-tall=narrow?Math.max(1,Math.min(1.5,(d-t)/wide)):1,
-out=[];
-let y=narrow?t:(t+d)/2-wide/2;
-rows.forEach(([size,xs],k)=>{
-y+=(128*tall-(narrow?8:0))*size;
-letters[k].forEach((_,i)=>out.push([(l+r)/2+xs[i],y-14*size,size,tall]));
-});
-return out;
-}
-
-
 export const STILL={
 up:0,
 squash:1,

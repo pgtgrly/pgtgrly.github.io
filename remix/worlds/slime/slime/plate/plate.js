@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{above}from'../page.js';
 export const MARGIN=48;
 
 export const plate={
@@ -14,7 +15,6 @@ shapes:[],
 oats:[],
 given:[],
 salt:[],
-cuts:[],
 dust:[],
 bomb:null,
 guest:null,
@@ -26,7 +26,7 @@ ptr:null,
 
 export const at=(el)=>{
 const r=el.getBoundingClientRect();
-return{x:r.left,y:r.top+scrollY,w:r.width,h:r.height};
+return{x:r.left,y:r.top+(el.closest('.studio')?above():scrollY),w:r.width,h:r.height};
 };
 export const tight=(el)=>{
 const r=document.createRange();

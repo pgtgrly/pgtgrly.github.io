@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import copy from'/remix/parts/words.js';
 import{start}from'/remix/parts/kit/world.js';
-import{clamp,mix,smooth,rng}from'/remix/parts/kit/shape.js';
+import{mix,smooth,rng}from'/remix/parts/kit/shape.js';
 import{Water}from'/remix/parts/kit/nature.js';
 import{Birds,Flock}from'/remix/parts/kit/life.js';
 import{DH,half,carve,well,names,U}from'./well.js';
@@ -25,8 +26,8 @@ offset:(w,u,tall)=>
 tall?[0,0]:[mix(0.13*smooth(0.45,0.95,u),0.175,smooth(8.6,8.95,u)),0],
 title:(w)=>
 w.word?{w:names()[0].width+2,h:8}:w.W<w.H*0.9?{w:1,h:1}:{w:38,h:13},
-camera(w,P,A,u,dt){
-day(w,u,dt);
+camera(w,P,A,u){
+day(w,u);
 if(!w.band&&w.W>=w.H*0.9&&w.W<w.H*1.55&&u>6.4&&u<7.42){
 P.sub(A)
 .multiplyScalar(mix(1,1.6/(w.W/w.H),smooth(6.4,6.8,u)))
@@ -41,6 +42,21 @@ d=Math.max(36,(q.width*0.56)/((h*w.W)/w.H));
 P.set(0,5.5+(d-36)*0.3,-22+d);
 A.set(0,q.y1+d*h*0.6,-22);
 return;
+}
+if(u>8.6){
+const k=smooth(8.6,8.94,u);
+
+
+const aspect=w.W/w.H;
+if(aspect<0.9){
+const distance=(names()[0].width*0.5+4.2)/(Math.tan((w.cam.fov*Math.PI)/360)*aspect);
+P.lerp(X.set(0,-10+distance*0.38,-18.5+distance*0.93),k);
+A.lerp(Y.set(0,-10-distance*0.21,-18.5),k);
+}else{
+P.sub(A)
+.multiplyScalar(mix(1,Math.max(1.08,1.93/aspect),k))
+.add(A);
+}
 }
 if(w.W<w.H*0.9&&!w.band&&u<1){
 const k=1-smooth(0.05,0.7,u),
@@ -59,17 +75,23 @@ r=rng(9),
 D=w.detail;
 U.uT=w.time;
 const tall=w.narrow&&!w.band;
+const[first,...last]=copy.name
+.normalize('NFD')
+.toUpperCase()
+.replace(/[^A-Z\s]/g,'')
+.split(/\s+/);
+const family=last.join('');
 carve(
 w.word
 ?[{text:w.word,top:0,floors:3,width:w.word.length*7,weight:1.45,gap:1}]
 :tall
 ?[
-{text:'PRANAV',top:0,floors:5,width:33,weight:1.55,gap:0.62,skip:1},
-{text:'GARG',top:5,floors:5,width:23,weight:1.6,gap:0.7,skip:1},
+{text:first,top:0,floors:5,width:33,weight:1.55,gap:0.62,skip:1},
+{text:family,top:5,floors:5,width:23,weight:1.6,gap:0.7,skip:1},
 ]
 :[
-{text:'PRANAV',top:1,floors:3,width:36,weight:1.2,gap:0.95},
-{text:'GARG',top:5,floors:3,width:26,weight:1.25,gap:1.05},
+{text:first,top:1,floors:3,width:36,weight:1.2,gap:0.95},
+{text:family,top:5,floors:3,width:26,weight:1.25,gap:1.05},
 ],
 );
 yield*well(w);
@@ -162,15 +184,6 @@ const f=w.flock,
 on=u<2.4||(u>6.7&&u<7.42);
 w.birds.mesh.visible=on;
 if(on){
-if(w.pointing()&&u<1.5){
-const r=w.ray();
-for(const b of f.all)
-if(b.sat&&r.distanceToPoint(b.p)<1.5){
-b.sat=0;
-b.free=5+w.rand()*8;
-b.v.set(w.rand()-0.5,1.2,0.8+w.rand()).multiplyScalar(5);
-}
-}
 if(w.rand()<dt*0.12&&u<1.8){
 const h=w.homes[Math.floor(w.rand()*w.homes.length)];
 f.scare(h.x,h.y,h.z,5);
@@ -219,15 +232,11 @@ u>7.42&&u<8.6?'under the water':d<1?'at the water':d+' m above the water',
 };
 
 
-let sunAt=-0.5,
-sunTo=-0.5;
-function day(w,u,dt){
+function day(w,u){
 const k=1-smooth(0.7,1.25,u),
 L=w.light;
 if(w.band)return;
-if(w.pointing())sunTo=clamp(w.mouse.px,-1,1);
-else if(!w.still)sunTo=mix(sunTo,-0.5*Math.cos(w.t*0.06),Math.min(1,dt*0.5));
-sunAt=w.t<0.1?sunTo:mix(sunAt,sunTo,Math.min(1,dt*1.6));
+const sunAt=mix(-0.56,0.68,smooth(0,1,u));
 if(k<=0)return;
 const s=sunAt,
 side=Math.abs(s),
@@ -245,7 +254,7 @@ w.sun.intensity=L.sunI*mix(1,0.92,low);
 if(TALL)
 for(const r of plan.routes)
 for(const k of r.keys){
-if(k[0]<0.6)k[3]=62;
+if(k[0]<0.6||k[0]>=9)k[3]=62;
 const o={
 7:[
 [0.6,-4.8,10.4],

@@ -70,13 +70,11 @@ this.w.H/2/Math.tan((cam.fov*Math.PI)/360)/ -A.copy(p).applyMatrix4(cam.matrixWo
 }
 
 
-step(dt,mouse){
+step(dt){
 const{w,cam}=this,
 last=w.stops-1;
 this.shake*=Math.exp(-dt*3.2);
-const lean=w.still||!mouse.on?0:0.1*mouse.px,
-j=w.still?0:this.shake*0.1;
-this.drift+=(lean-this.drift)*Math.min(1,dt*3);
+const j=w.still?0:this.shake*0.1;
 this.over(
 cam,
 w.zc,

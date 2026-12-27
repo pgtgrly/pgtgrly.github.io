@@ -20,7 +20,7 @@ if(k===ends())return k;
 const y=scrollY-tops[k];
 const long=tops[k+1]-tops[k];
 
-const rest=0.13*(long-L.at[k].over);
+const rest=0.3*(long-L.at[k].over);
 const hold=L.at[k].over+rest;
 if(calm)return k+(y>(hold+long-rest)/2?1:0);
 return k+clamp((y-hold)/(long-rest-hold));

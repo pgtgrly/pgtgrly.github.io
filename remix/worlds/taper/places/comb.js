@@ -95,7 +95,6 @@ super(world,'job');
 this.set=KINDS[this.kind];
 this.frame=this.set.frame;
 this.lamp=new T.Vector2(-1.6,0.8);
-this.aim=null;
 this.wave={t:99,x:0,y:0};
 this.found=0;
 this.key=9;
@@ -214,10 +213,6 @@ const top=set.y+set.h/2+0.24;
 bar(set.w+1.2,0.26,0.42,0,top);
 for(const s of[-1,1])bar(0.2,top,0.34,s*(set.w/2+0.22),top/2);
 }
-
-point(x,y){
-this.aim=[x,y-this.o.y-this.set.y];
-}
 tap(x,y){
 if(this.here<0.6)return false;
 this.wave={t:0,x,y:y-this.o.y-this.set.y,told:false};
@@ -246,9 +241,9 @@ const idle=[
 Math.sin(time*0.23)*this.set.w*0.3,
 Math.sin(time*0.31+1)*this.set.h*0.3-0.2,
 ];
-const to=this.aim&&!calm()?this.aim:idle;
-this.lamp.x=ease(this.lamp.x,to[0],dt,this.aim?5:1.2);
-this.lamp.y=ease(this.lamp.y,to[1],dt,this.aim?5:1.2);
+const to=calm()?[0,0]:idle;
+this.lamp.x=ease(this.lamp.x,to[0],dt,1.2);
+this.lamp.y=ease(this.lamp.y,to[1],dt,1.2);
 const{own,set,wave,target}=this;
 const live=0.96+0.04*Math.sin(time*2.3);
 own.uLamp.value.set(

@@ -15,14 +15,14 @@ export function end({L,D,scene,tall,art,ledge,zone,boxed,P,topOf}){
 const cx=P(158.8,81),
 z=zone(cx,0,P(26.6,13.4),P(16.6,27.4),{z:0.1});
 z.floor=P(-8,-12);
-z.rest=P([cx+4,-7.8],[cx,-12.4]);
+z.rest=P([cx+9,-8.25],[cx+3.25,7.75]);
 mug({scene,P,cx});
-boxed(z,'.b-end',P(cx-1.6,cx-6.0),P(8.0,4.1),P(13,12),{z:0.02,fs:P(29,42)});
+boxed(z,'.b-end',P(cx-1.6,cx-6.0),P(8.0,5.1),P(13,12),{z:0.02,fs:P(29,42)});
 
 const n=count('b-link'),
 rows=Math.ceil(n/2),
-step=Math.min(P(3.5,3.2),P(7,6.4)/rows),
-[w,h]=[P(6.6,5.95),Math.min(P(1.95,1.95),step-0.3)],
+step=Math.min(P(3.5,3.2),P(9.7,12.5)/rows),
+[w,h]=[P(6.6,5.95),Math.min(P(1.95,2.04),step-0.3)],
 note=(sel,x,y,wide,high,colour,fs)=>{
 D.sheet(x+wide/2,y-high/2,wide,high,0.06+(y%1)*0.02,D.paper(colour,{}),{
 lift:0.5,
@@ -41,17 +41,17 @@ x=col?P(cx+6.0,cx+0.25):P(cx-1.7,cx-6.2);
 return note(
 `.b-link${i+1}`,
 x+P(0.6,0)*(row%2)*(col?0.7:1),
-P(2.9,-2.0)-row*step-(col?P(0.5,0.3):0)*(step/3.5),
+P(4.75,1.25)-row*step-(col?P(0.5,0.3):0)*(step/3.5),
 w,
 h,
 COLOURS[i%COLOURS.length],
-P(38,46),
+P(36,44),
 );
 }),
 again=note(
 '.b-again',
 P(cx-0.6,cx-3.4),
-P(-4.5,-8.6),
+P(-5.55,-11.6),
 P(7.4,7.2),
 1.8,
 [0.95,0.94,0.9],

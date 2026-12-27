@@ -21,12 +21,12 @@ look: {"name": "clay", "first_ink": "#fff", "title": "Clay stop-motion", "says":
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="row name" data-shot="name"><div class="hold">
   <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
-  <h1>Pranav Garg</h1>
+  <h1>{{ t.name }}</h1>
   <div class="copy"><p>{{ t.bio }}</p></div>
-  <div class="act"><button type="button" data-do="squash">Squash a letter</button><p class="aside">Press one anywhere. It keeps your thumb print, and the rest have to cope.</p></div>
+  <div class="act"><button type="button" data-do="squash">Squash a letter</button><p class="aside">Tap a letter. It keeps your thumb print, and the rest have to cope.</p></div>
 </div></header>
 <main id="more">
-  <section class="row job" data-shot="job" aria-labelledby="h-job"><div class="hold"><div class="copy"><h2 id="h-job">{{ t.job }}</h2></div><div class="act"><button type="button" data-do="nudge">Send {{ cast.dog }} on</button><p class="aside">A light is on in one of these jars. The torch goes where you point.</p></div></div></section>
+  <section class="row job" data-shot="job" aria-labelledby="h-job"><div class="hold"><div class="copy"><h2 id="h-job">{{ t.job }}</h2></div><div class="act"><button type="button" data-do="nudge">Send {{ cast.dog }} on</button><p class="aside">A light is on in one of these jars. Tap a shelf to light it up.</p></div></div></section>
   <section aria-labelledby="h-studio"><div class="row studio" data-shot="studio"><div class="hold"><div class="copy">
     <h2 id="h-studio">{{ t.studio.name }}</h2>
     <p class="line">{{ t.studio.line | join: " " }}</p>
@@ -43,7 +43,7 @@ look: {"name": "clay", "first_ink": "#fff", "title": "Clay stop-motion", "says":
     <div class="act"><button type="button" data-do="next">Change the backdrop</button></div></div></section>
   <section class="row writing" data-shot="writing" aria-labelledby="h-writing"><div class="hold"><div class="paper" data-sheet="posts"><h2 id="h-writing">Writing</h2>
     <ul>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"{% if forloop.first %} data-title{% endif %}>{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/remix/blog/">{{ t.say.posts }}</a></li></ul></div>
-    <div class="act"><button type="button" data-do="key">Press a key</button></div></div></section>
+  </div></section>
 </main>
 <footer class="row end" data-shot="end"><div class="hold"><div class="paper" data-sheet="card"><h2>Find me</h2><ul>{% for l in ends %}<li{% if t.ways contains l %} class="way"{% endif %}><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div>
   <div class="act"><button type="button" data-do="swap">Swap the mouth</button><p class="aside">Or pick one off the card. {{ cast.robot }}’s face comes off either way.</p></div></div></footer>

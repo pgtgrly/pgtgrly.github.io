@@ -252,33 +252,49 @@ if(r.value)return r.value;
 
 
 const stops=[...document.querySelectorAll('.stop')];
-let tops=[],
+let route=[],
+tops=[],
 W=0,
 H=0,
 u=0,
 seen=-9;
 const measure=()=>{
 const y=scrollY;
-tops=stops.map((s)=>s.getBoundingClientRect().top+y);
+
+route=stops.flatMap((s,i)=>(s.offsetHeight?[i]:[]));
+tops=route.map((i)=>stops[i].getBoundingClientRect().top+y);
 if(stops.length)tops.push(tops.at(-1)+stops.at(-1).offsetHeight);
 for(const l of document.querySelectorAll('.label')){
 l.style.setProperty('--h',l.offsetHeight/2+'px');
 l.style.setProperty('--full',l.offsetHeight+'px');
+l.closest('.stop').style.setProperty('--full',l.offsetHeight+'px');
 }
 };
 const where=()=>{
 const y=scrollY;
 let i=0;
-while(i<stops.length-1&&y>=tops[i+1])i++;
+while(i<route.length-1&&y>=tops[i+1])i++;
 return i+clamp((y-tops[i])/(tops[i+1]-tops[i]||1));
 };
-const TURN=0.3,
-along=(w)=>(w<1?((w*(1-TURN))/1)*1:w-TURN);
+const TURN=0.29;
+const along=(w)=>(w<1?w*(1-TURN):w-TURN);
 const place=()=>{
 if(band)return word?0:1.05;
-const w=pin??along(where());
-return reduced&&pin==null?Math.min(Math.round(w),stops.length-1):w;
+if(pin!=null)return pin;
+const w=along(where()),
+i=Math.floor(w),
+a=route[i]??12,
+b=route[i+1]??12;
+return reduced?(w-i<0.5?a:b):mix(a,b,smooth(0.14,0.82,w-i));
 };
+const detour=document.querySelector('[data-detour]');
+detour?.addEventListener('click',()=>{
+const full=document.body.classList.toggle('detour');
+detour.setAttribute('aria-pressed',String(full));
+detour.textContent=full?'Return to the short trail':'Visit five more colonies';
+measure();
+dispatchEvent(new Event('scroll'));
+});
 const fit=()=>{
 W=canvas.clientWidth;
 H=canvas.clientHeight;
@@ -435,42 +451,17 @@ flat.constant=-land.y(hit.x,hit.z);
 }
 return hit;
 };
-addEventListener(
-'pointermove',
-(e)=>{
+addEventListener('click',(e)=>{
+if(e.target.closest?.('a, button, .label'))return;
 mouse.x=e.clientX;
 mouse.y=e.clientY+(band?scrollY:0);
 mouse.px=(e.clientX/W)*2-1;
 mouse.py=clamp((mouse.y/H)*2-1,-1,1);
 mouse.on=true;
 idle=0;
-},
-{passive:true},
-);
-addEventListener(
-'pointerdown',
-(e)=>{
-if(e.target.closest?.('a, button, .label'))return;
-mouse.x=e.clientX;
-mouse.y=e.clientY;
-mouse.on=true;
-idle=0;
-mouse.down=[e.clientX,e.clientY];
-},
-{passive:true},
-);
-addEventListener(
-'pointerup',
-(e)=>{
-const d=mouse.down;
-mouse.down=null;
-if(d&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<9){
 tap(e.clientX,e.clientY);
 if(still&&pin==null&&ready)run(12);
-}
-},
-{passive:true},
-);
+});
 const tap=(x,y)=>{
 if(band)return;
 const r=cast(x,y);
@@ -522,7 +513,7 @@ wind.value+=dt;
 idle+=dt;
 shoot(u,dt);
 finger=null;
-if(mouse.on&&idle<2.5&&u<1.6&&!ride){
+if(mouse.on&&idle<1.6&&u<1.6&&!ride){
 const g=ground(cast(mouse.x,mouse.y));
 if(g)finger={x:g.x,z:g.z,r:u<0.5?7.5:2.6};
 }
@@ -574,7 +565,8 @@ if(ride)a='Following one ant, tap to let her go';
 age.textContent=a;
 count.textContent=
 herd.total.toLocaleString('en')+(herd.total===1?' animal in view':' animals in view');
-log.classList.toggle('on',u>0.25);
+log.classList.toggle('on',u>0.7);
+log.classList.toggle('right',side[Math.round(u)]>0);
 }
 }
 function adapt(raw){
@@ -614,7 +606,16 @@ tick(0.016);
 if(pin!=null){
 while(!built)slice(1e4);
 show();
-u=pin;
+const atStop=(at)=>{
+const i=Math.floor(at);
+pin=u=mix(route[i]??12,route[i+1]??12,at-i);
+if(!band)
+scrollTo({
+top:i>=route.length?1e7:i===0?0:mix(tops[i],tops[i+1],TURN+at-i),
+behavior:'instant',
+});
+};
+atStop(pin);
 run(+(query.get('warm')||40));
 console.info(
 'tris',
@@ -628,7 +629,7 @@ Math.round(performance.now()),
 );
 document.title+=' ready';
 window.photograph=(at,warm=20)=>{
-pin=u=at;
+atStop(at);
 run(warm);
 return[look.tris,look.calls,herd.total];
 };

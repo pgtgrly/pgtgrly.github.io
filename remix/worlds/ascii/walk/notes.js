@@ -17,11 +17,14 @@ const[i,,x]=w.at;
 const[cx,cy]=[w.dpr/type.cw,w.dpr/type.ch];
 let n=0;
 acts.forEach((act,k)=>{
-const here=k===i?1-smooth(0.02,0.3,x):k===i+1?smooth(0.68,0.98,x):0;
-const on=w.hill.since<CALM_AFTER?0:here;
-act.style.setProperty('--on',smooth(0.45,0.9,on).toFixed(3));
-act.classList.toggle('off',on<0.02);
+const here=k===i?1-smooth(0.405,0.495,x):k===i+1?smooth(0.505,0.595,x):0;
+const on=k===3&&w.hill.since<CALM_AFTER?0:here;
+act.style.setProperty('--on',smooth(0.35,0.85,on).toFixed(3));
+act.classList.toggle('off',on<0.5);
 if(on<=0.02)return;
+const[top,,extra]=w.tops[k];
+const rise=Math.max(0,Math.min(extra,scrollY-top));
+act.style.setProperty('--lift',extra-rise+'px');
 for(const note of all[k]){
 const b=note.getBoundingClientRect();
 if(n>=HOLES-1||b.bottom<0||b.top>w.vh)continue;

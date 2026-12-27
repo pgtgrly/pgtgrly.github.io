@@ -216,8 +216,5 @@ to:3600-i*200,
 q:1.6,
 });
 },
-
-draw:(band,when,o)=>
-band.whoosh(when,{len:0.14,gain:0.05*o.gain,from:6000,to:3600,q:0.8}),
 },
 };

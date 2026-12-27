@@ -107,13 +107,9 @@ const spot=new T.Vector3(...at).applyMatrix4(g.matrixWorld).add(this.o);
 const corner=new T.Vector3(-grid.w/2+0.17,0.05,-set.d/2+0.15).applyMatrix4(g.matrix);
 this.pin(el,grid.w-0.34,corner.toArray(),turn,true);
 const l={el,g,wax,fold,mat,spot,open:0,asked:false};
-for(const[on,off]of[
-['pointerenter','pointerleave'],
-['focusin','focusout'],
-]){
-el.addEventListener(on,()=>this.ask(l,true));
-el.addEventListener(off,()=>this.ask(l,false));
-}
+const{signal}=world.events;
+el.addEventListener('focusin',()=>this.ask(l,true),{signal});
+el.addEventListener('focusout',()=>this.ask(l,false),{signal});
 return l;
 });
 const aside=$('.aside',this.el);

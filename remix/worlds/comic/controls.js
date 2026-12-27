@@ -32,16 +32,11 @@ const el=e.target.closest('[data-scene]');
 if(!el||e.target.closest('a, button, h2, h3'))return;
 if(Math.hypot(e.clientX-down[0],e.clientY-down[1])>STILL)return;
 const v=book.views.find((one)=>one.el===el);
-if(!v?.scene)return;
+if(!v?.ready)return;
+hand.tap(e);
 v.scene.updateMatrixWorld(true);
 v.tap(hand.through(v,e.clientX,e.clientY),story);
 if(story.still)book.settle(v,14,false);
-});
-
-for(const a of box.querySelectorAll('.list a'))
-a.addEventListener('pointerenter',()=>{
-const v=book.find('mail');
-if(v?.scene&&!story.still)v.tap(null,story);
 });
 apps.on(({app})=>{
 const v=book.find('strip');

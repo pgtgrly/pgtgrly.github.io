@@ -122,6 +122,29 @@ s=this.away/(GLASS+this.away-Z);
 return[(this.x+(X-this.x)*s)*DRAWN,-(this.eye+(y-this.eye)*s)*DRAWN,s];
 }
 
+
+async warm(){
+const{gl,shade,lens}=this;
+const target=gl.getRenderTarget();
+const shadow=new T.Scene();
+shadow.add(new T.Mesh(this.clock.geometry,cast));
+try{
+gl.setRenderTarget(shade);
+const lamp=gl.compileAsync(shadow,this.lamp);
+gl.setRenderTarget(lens.set);
+await Promise.allSettled([
+lamp,
+gl.compileAsync(this.scene,this.cam),
+lens.corner.warm(gl,lens.dirt),
+lens.small.warm(gl,lens.half),
+lens.soft.warm(gl,lens.h1),
+lens.print.warm(gl,null),
+]);
+}finally{
+gl.setRenderTarget(target);
+}
+}
+
 shoot(turn,draw,tracing,to){
 all.turn.value=turn;
 const{gl,glass,pen,dpr,w,h,unit,feet,slices,scene}=this,

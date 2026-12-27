@@ -70,7 +70,7 @@ h>innerWidth*1.1
 [0.4,1.6],
 [0.9,15],
 ]
-).map(([k,s])=>[landed+h*k,s]);
+).map(([k,s])=>[landed+Math.min(h,(top(work)-landed)*0.94)*k,s]);
 this.tracks=tracks;
 this.marks={
 landed,
@@ -102,7 +102,7 @@ this.room=track([
 [this.marks.studio,0],
 [this.marks.studio+h*0.25,0],
 [this.marks.box,1],
-[this.marks.box+h*0.2,1],
+[this.marks.box+h*(box?0.5:0.2),1],
 [this.marks.end,2],
 ]);
 this.sleeve={top:card,tall:sleeve.offsetHeight};

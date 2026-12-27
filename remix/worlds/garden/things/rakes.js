@@ -35,35 +35,6 @@ parts.push(at(can(0.012,0.026,0.24,7),((i-4)*(wide-0.1))/8,0.1,0.13,Math.PI/2,0,
 return mesh(join(parts),S.bar);
 }
 
-export const HALF=0.455;
-export function handRake(S){
-const g=new T.Group(),
-k=7;
-const parts=[at(box(HALF*2+0.14,0.085,0.12,0.025),0,0.2,0)];
-for(let i=0;i<k;i++)
-parts.push(at(can(0.022,0.01,0.25,8),(i-3)*0.13,0.07,0.0,0.12,0,0));
-parts.push(
-pipe(
-[V(0,0.22,0.02),V(0,0.47,0.7),V(0.02,1.15,3.0),V(0.03,2.0,5.8)],
-(t)=>mix(0.045,0.055,t),
-12,
-24,
-),
-);
-parts.push(
-pipe([V(-0.3,0.24,0),V(-0.12,0.33,0.28),V(0,0.42,0.55)],0.018,8,8),
-pipe([V(0.3,0.24,0),V(0.12,0.33,0.28),V(0,0.42,0.55)],0.018,8,8),
-);
-const m=mesh(join(parts),S.bar);
-g.add(m);
-for(const[y,z]of[
-[0.4,0.5],
-[0.425,0.58],
-])
-g.add(mesh(at(ring(0.052,0.014,16,6),0,y,z,0.35,0,0),S.dull));
-return g;
-}
-
 
 export function broom(S){
 const twigs=Array.from({length:26},(_,i)=>{

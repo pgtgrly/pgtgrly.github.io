@@ -120,17 +120,18 @@ reach:6,
 view(cam,t,phone){
 const k=smooth(0,1,t);
 if(phone){
-cam.fov=41.5;
-cam.position.set(0,7.75,mix(7.3,7.1,k));
-cam.lookAt(0,0.1,0.72);
+cam.fov=41.1;
+cam.position.set(0,8.65,mix(6.95,6.8,k));
+cam.lookAt(0,0.09,2.54);
 }else{
-cam.fov=40;
-cam.position.set(mix(0.7,0.2,k),4.75,mix(7.5,7.25,k));
-cam.lookAt(0.02,0.42,0.95);
+
+cam.fov=32;
+cam.position.set(mix(0.23,0.04,k),5.6,mix(5.6,5.3,k));
+cam.lookAt(0.02,0.17,1.95);
 }
 return{
 sharp:cam.position.distanceTo(new T.Vector3(0,0.4,phone?0.9:0.6)),
-open:0.075,
+open:phone?0.075:0.04,
 band:[48,724,4],
 };
 }

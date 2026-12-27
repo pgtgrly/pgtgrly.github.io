@@ -34,32 +34,21 @@ this.paint=[0,0,-100,0];
 this.pair=0;
 this.dice=rng(8);
 this.uniforms={uPaint:this.paint};
-addEventListener('keydown',(e)=>{
-if(
-e.key.length!==1||
-e.key===' '||
-e.ctrlKey||
-e.metaKey||
-e.altKey||
-e.target.closest?.('input, textarea')
-)
-return;
-this.key(e.key);
-});
 addEventListener('click',(e)=>{
-if(e.target.closest('a, button, input, label, summary')||String(getSelection()))return;
+if(!this.view()||e.target.closest('a, button')||String(getSelection()))return;
 const on=(p)=>spot(this.view(),p);
 if(touch(e.clientX,e.clientY,on))return;
+this.flash();
 this.pour(e.clientX,e.clientY);
 });
 }
 
-key(sign){
+flash(){
 const{uEye}=this.view();
 const near=this.towers.filter((t)=>t.w>3&&Math.hypot(t.x-uEye[0],t.z-uEye[2])<330);
 for(let i=0;i<12&&near.length;i++)near[Math.floor(this.dice()*near.length)].glow=5;
 this.busy(0.34);
-this.play('key',{pitch:1+(sign.codePointAt(0)%12)*0.05});
+this.play('key',{pitch:1+(this.pair%12)*0.05});
 }
 pour(x,y){
 if(this.pouring)return;

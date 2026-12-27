@@ -51,8 +51,8 @@ vec4 figure(ivec2 p0,bool night){
 export const CELL=`precision highp float;precision highp int;precision highp sampler2D;
 layout(location=0) out vec4 o;
 uniform sampler2D tA,tB,tText,tLine,tOver;
-uniform vec2 uCells;uniform float uTime,uFront,uRain,uAspect,uLamp;
-uniform vec4 uSlot[${SLOTS}],uHole[8];uniform float uHoleA[8];uniform vec3 uMouse,uTyping;
+uniform vec2 uCells;uniform float uTime,uFront,uRain,uAspect;
+uniform vec4 uSlot[${SLOTS}],uHole[8];uniform float uHoleA[8];uniform vec3 uTyping;
 ${HASH}
 ${LOOK}
 ${WORDS}
@@ -83,7 +83,6 @@ void main(){
  int ik=int(a.b*255.+.5),ink=ik>>4,kind=ik&15,page=int(a.a*255.+.5);
  float am=night?lum:1.-lum;int g=0;float tint=0.;float r1=b.a;
  // your pointer is a lamp
- if(uLamp>0.&&night&&kind!=${K.blank}&&kind!=${K.sky}){vec2 dv=(cf-uMouse.xy)*vec2(1.,uAspect);am+=uLamp*.55*exp(-dot(dv,dv)/(uCells.x*uCells.x*.006));}
  if(kind==${K.words}){g=words(page,col,row);am=max(am,.24);tint=.03*am+.42*am*am*am;}
  else if(kind==${K.block}){g=words(page,col,row);tint=.96;am=.62;}
  else if(kind==${K.water}){
@@ -121,7 +120,10 @@ void main(){
  for(int i=0;i<8;i++){
   vec4 h=uHole[i];if(uHoleA[i]<.01)continue;
   vec2 f=vec2(float(col)+.5,float(row)+.5),k=max(h.xy-f,f-h.zw);
-  float d=max(k.x,k.y*2.)+(h2(cf*1.3)-.35)*4.5;if(d<(uHoleA[i]*1.6-1.)*6.){g=0;tint=0.;cut=false;}}
+  float d=max(k.x,k.y*2.)+(h2(cf*1.3)-.35)*4.5;if(d<(uHoleA[i]*1.6-1.)*6.){
+    // The paper under a note must turn when its ink does, even at the edge of night.
+    g=0;tint=0.;cut=false;night=uFront>.5;
+  }}
  if(cut){o=vec4(float(g)/255.,al,float(${CUT}+ink*8)/255.,((night?128.:0.)+fig.z)/255.);return;}
  o=vec4(float(g)/255.,al,(wt+float(ink)*8.)/255.,((night?128.:0.)+clamp(tint,0.,1.)*127.)/255.);}`;
 

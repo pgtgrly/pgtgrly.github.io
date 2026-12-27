@@ -16,7 +16,7 @@ DARK=0.62;
 
 export function land(gl,{small,soft,full}){
 const tools=bench(gl),
-{wake,make,use,on,buf,vao}=tools,
+{make,use,on,buf,vao}=tools,
 light=soft&&!full;
 const maps=heights(gl,tools,{small,n:light?512:small?640:1024}),
 pic=screen(gl,tools,light?1:4),
@@ -115,7 +115,6 @@ return{
 size:pic.size,
 veins:maps.veins,
 bake:maps.bake,
-wake,
 
 show(all){
 const{cam,time,light:uL,dim,row,slide,dust,dpr}=all,

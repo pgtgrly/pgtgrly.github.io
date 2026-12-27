@@ -1,6 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-
 import*as T from'/remix/parts/kit/three.min.js';
 import{HEAD}from'../stone/bake.js';
 import{NOISE}from'../stone/noise.js';
@@ -8,7 +7,6 @@ import{LIGHT}from'../stone/light.js';
 import{curve,rng}from'../hand/sheet.js';
 import{stops}from'../page.js';
 import{WRITING}from'../layout.js';
-import{say}from'../heard.js';
 
 const FINGER=0.0165;
 const BASE=150;
@@ -178,24 +176,6 @@ fragmentShader:`${HEAD}in vec2 p;out vec4 o;${NOISE}${LIGHT}uniform sampler2D re
 mesh.frustumCulled=false;
 mesh.visible=false;
 mesh.renderOrder=1;
-
-let line=null;
-const before=document.createElement('canvas');
-function own_(lifts){
-x2.drawImage(before,0,0);
-const pts=curve(line,4);
-for(const f of[-1,0,1])
-groove(
-pts.map(([x,y],i)=>{
-const[p,q]=[pts[Math.max(0,i-7)],pts[Math.min(pts.length-1,i+7)]];
-const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1;
-return[x-((q[1]-p[1])/d)*f*FINGER*1.6,y+((q[0]-p[0])/d)*f*FINGER*1.6];
-}),
-FINGER,
-lifts,
-);
-map.needsUpdate=true;
-}
 let want=-1;
 const inside=(x,y)=>
 x>box[0]+0.07&&x<box[0]+box[2]-0.07&&y>box[1]+0.07&&y<box[1]+box[3]-0.07;
@@ -215,25 +195,6 @@ return i<0?null:{x:box[0]+0.02,y:rows[i],z:0.2};
 step(dt){
 own.look.value.z+=((want>=0?1:0)-own.look.value.z)*Math.min(1,dt*5);
 },
-drag(x,y){
-if(!inside(x,y))return this.lift();
-const from=line?.at(-1);
-if(from&&Math.hypot(x-from[0],y-from[1])<0.007)return line;
-if(!line||line.length>300){
-Object.assign(before,{width:c.width,height:c.height}).getContext('2d').drawImage(c,0,0);
-line=from?[from]:[];
-}
-line.push([x,y]);
-if(line.length<2)return line;
-own_(false);
-say('clay',{x,gain:Math.min(1,Math.hypot(x-from[0],y-from[1])*14)});
-return line;
-},
-lift(){
-if(line?.length>2)own_(true);
-return(line=null);
-},
-over:inside,
 paint:[paint],
 };
 }

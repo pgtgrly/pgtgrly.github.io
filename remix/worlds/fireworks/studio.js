@@ -391,16 +391,6 @@ this.jumble(p);
 this.again(id,8);
 },
 
-spell(){
-if(this.cue===1)return this.turnTo(game);
-this.letters(
-LETTERS,
-LETTERS.map((t)=>t.i),
-);
-this.visitor();
-this.later(5,()=>this.drop(),true);
-},
-
 c1(){
 this.signs();
 this.turnTo(this.shown===undefined?game:this.shown);

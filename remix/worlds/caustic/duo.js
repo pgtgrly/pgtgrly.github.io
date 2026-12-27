@@ -47,11 +47,6 @@ Object.assign(this.left,{hello:1.7,robot:2.4,sip:0,hop:0.4});
 this.#flare('robot');
 this.w.sound.play('hello');
 }
-pet(who){
-if(this.left[who]<0.5)this.w.sound.play(who==='dog'?'happy':'purr');
-this.left[who]=1.8;
-this.#flare(who);
-}
 call(){
 this.left.bark=0.34;
 this.#flare('dog');

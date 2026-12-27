@@ -7,10 +7,12 @@ import{lantern,chair,table}from'./props.js';
 
 export function stand({mk,o,tall,west,east}){
 
+
+const lift=tall?1.86:0.32;
 on(mk,FRAME.stand,()=>{
-mk.block(0,0,-2,4.5,2.9,2);
+mk.block(0,0,-2,4.5,2.9+lift,2);
 const g='#2f5a50';
-mk.flat([0,0,0],X,Y,4.5,2.95,{
+mk.flat([0,0,0],X,Y,4.5,2.95+lift,{
 col:g,
 mat:MAT.wood,
 holes:[[3.3,1.05,1.0,1.25]],
@@ -18,7 +20,7 @@ cell:1,
 paint:{size:0.4},
 });
 for(const s of[0,1])
-mk.flat(s?[4.5,0,0]:[0,0,-2],s?[0,0,-1]:Z,Y,2,2.95,{
+mk.flat(s?[4.5,0,0]:[0,0,-2],s?[0,0,-1]:Z,Y,2,2.95+lift,{
 col:g,
 mat:MAT.wood,
 cell:2,
@@ -35,10 +37,11 @@ ink:null,
 wide:1,
 });
 mk.box(0.02,0.34,0,3.1,0.06,0.1,{col:'#24483f',mat:MAT.wood,cell:9})
-.box(0.02,2.72,0,3.1,0.06,0.1,{col:'#24483f',mat:MAT.wood,cell:9})
-.box(-0.02,0,0,0.1,2.95,0.08,{col:'#24483f',mat:MAT.wood,cell:9})
-.box(3.1,0,0,0.1,2.95,0.08,{col:'#24483f',mat:MAT.wood,cell:9})
-.box(4.42,0,0,0.1,2.95,0.08,{col:'#24483f',mat:MAT.wood,cell:9});
+.box(0.02,2.72+lift,0,3.1,0.06,0.1,{col:'#24483f',mat:MAT.wood,cell:9})
+.box(-0.02,0,0,0.1,2.95+lift,0.08,{col:'#24483f',mat:MAT.wood,cell:9})
+.box(3.1,0,0,0.1,2.95+lift,0.08,{col:'#24483f',mat:MAT.wood,cell:9})
+.box(4.42,0,0,0.1,2.95+lift,0.08,{col:'#24483f',mat:MAT.wood,cell:9});
+on(mk,M.at(0,lift,0),()=>{
 mk.flat([-0.25,2.92,0.5],X,unit([0,0.85,-1.5]),5,1.72,{
 col:'#8fa39c',
 mat:MAT.metal,
@@ -54,10 +57,15 @@ ink:null,
 });
 mk.box(-0.25,2.84,0.42,5,0.1,0.1,{col:'#24483f',mat:MAT.wood,cell:9});
 for(let i=1;i<12;i++)
-mk.edge([-0.25+(i*5)/12,2.93,0.5],[-0.25+(i*5)/12,3.76,-0.98],unit([0,1.5,0.85]),{
+mk.edge(
+[-0.25+(i*5)/12,2.93,0.5],
+[-0.25+(i*5)/12,3.76,-0.98],
+unit([0,1.5,0.85]),
+{
 twice:false,
 wide:1.4,
-});
+},
+);
 mk.pipe(
 [
 [-0.25,3.78,-1],
@@ -99,6 +107,7 @@ mk.turned(
 ],
 {col:'#f3e6b8',mat:MAT.lit,n:8,ink:null,paint:null},
 );
+});
 });
 });
 

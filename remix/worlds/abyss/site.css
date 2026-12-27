@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 :root {
---aside-mark: currentColor;
+--aside-mark: var(--cold);
 --bg: #000306;
 --ink: #cfe9ea;
 --link: #7fe3f2;
@@ -65,7 +65,7 @@ pointer-events: auto;
 }
 .js .front main > .stop,
 .js .end {
-margin-top: 115svh;
+margin-top: 38svh;
 }
 .words {
 width: min(max(34rem, 34vw), 44vw);
@@ -283,7 +283,7 @@ display: inline;
 }
 @media (max-aspect-ratio: 82/100) {
 .stop {
-padding: 44svh 1.15rem 6.4rem;
+padding: 20svh 1.15rem 6.4rem;
 justify-content: flex-start;
 }
 .words,
@@ -405,7 +405,7 @@ text-shadow:
 
 @media (max-aspect-ratio: 82/100) {
 .js .writing {
-padding-top: 34svh;
+padding-top: 20svh;
 padding-bottom: 8.5rem;
 }
 }
@@ -431,7 +431,7 @@ line-height: 1.3;
 }
 @media (max-aspect-ratio: 82/100) {
 .talks {
-padding-top: 36.8svh;
+padding-top: 26svh;
 }
 .talks .words {
 gap: 0.56rem;
@@ -466,20 +466,55 @@ mask: linear-gradient(#000 70%, #0000);
 }
 @media (max-width: 40rem) {
 :root {
---exits-top: 39px;
+--exits-top: 64px;
 --exits-side: 18px;
 }
 }
 @media (min-width: 1062px) and (max-width: 1190px) {
 :root {
---exits-top: 38px;
+--exits-top: 66px;
 --exits-side: 44px;
 }
 }
 
 @media (min-width: 35rem) and (max-height: 30rem) {
 :root {
---exits-top: 4px;
+--exits-top: 65px;
 --exits-side: calc(100vw - 271px);
 }
+}
+
+.front .top a,
+.front .find a {
+display: inline-block;
+min-height: 44px;
+box-sizing: border-box;
+align-content: center;
+padding-block: 0.6rem;
+}
+.front .find {
+gap: 0.3rem 1.45rem;
+}
+.tools {
+position: absolute;
+}
+.lit .front .app a,
+.lit .front .words li a {
+display: inline-block;
+min-height: 44px;
+align-content: center;
+}
+.front .words li span {
+margin-top: -0.38em;
+pointer-events: none;
+}
+.front .writing ul li + li,
+.front .talks ul li + li {
+margin-top: 0.3rem;
+}
+.front .writing li {
+line-height: 1.44;
+}
+.front .deep-switch {
+margin: 0;
 }

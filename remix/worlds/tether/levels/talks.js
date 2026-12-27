@@ -95,7 +95,7 @@ pieces,
 broken,
 soils,
 stands,
-views:slim||talks>STANDS,
+views:true,
 parts:[{goals}],
 next:[x1,y],
 home:slim

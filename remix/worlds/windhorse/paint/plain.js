@@ -4,6 +4,7 @@
 import{KIND}from'./brush.js';
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
 
+const BLUE=new Uint32Array(new Uint8Array([24,40,92,255]).buffer)[0];
 const N=256;
 const[GOLD_LOW,GOLD_HIGH]=[
 [176,112,30],
@@ -66,7 +67,7 @@ const k=W/(2*cam.w);
 const H=Math.round(2*cam.h*k);
 const image=this.g.createImageData(W,H);
 const out=image.data;
-for(let i=0;i<out.length;i+=4)out.set([24,40,92,255],i);
+new Uint32Array(out.buffer).fill(BLUE);
 for(const s of this.sheets){
 if(!s.show||(s.span&&(s.span[0]>cam.y+cam.h||s.span[1]<cam.y-cam.h)))continue;
 this.#lay(s,out,W,H,k,W/2-cam.x*k,(cam.h-cam.y)*k);
@@ -75,12 +76,17 @@ this.#lay(s,out,W,H,k,W/2-cam.x*k,(cam.h-cam.y)*k);
 for(const[x0,y0,x1,y1]of words){
 for(let y=Math.max(0,Math.floor(y0-soft));y<Math.min(H,y1+soft);y++)
 for(let x=Math.max(0,Math.floor(x0-soft));x<Math.min(W,x1+soft);x++){
-const d=Math.hypot(Math.max(x0-x,x-x1,0),Math.max(y0-y,y-y1,0))/soft;
+let a=1;
+if(x<x0||x>x1||y<y0||y>y1){
+const dx=Math.max(x0-x,x-x1,0),
+dy=Math.max(y0-y,y-y1,0);
+if(dx*dx+dy*dy>0.28*soft*soft)continue;
+const d=Math.sqrt(dx*dx+dy*dy)/soft;
 const n=
-0.5+
 0.25*Math.sin(x*0.045+2*Math.sin(y*0.031))+
 0.25*Math.sin(y*0.06+2*Math.sin(x*0.023));
-const a=1-smooth(0.3,0.37,d+(n-0.5)*0.3);
+a=1-smooth(0.3,0.37,d+n*0.3);
+}
 if(a<=0)continue;
 const o=(y*W+x)*4;
 const g=0.975+0.04*this.grain[((y&255)<<8)|(x&255)];
@@ -93,9 +99,10 @@ this.g.putImageData(image,0,this.at);
 const[fx,fy,size,turn]=frame;
 const[cs,sn]=[Math.cos(turn),Math.sin(turn)];
 const{f,s,us,bytes}=B;
-const X=new Float32Array(B.nv);
-const Y=new Float32Array(B.nv);
-const wide=new Float32Array(B.nv);
+if(!this.xy||this.xy.X.length<B.nv){
+this.xy={X:new Float32Array(B.nv),Y:new Float32Array(B.nv),wide:new Float32Array(B.nv)};
+}
+const{X,Y,wide}=this.xy;
 for(let i=0;i<B.nv;i++){
 const o=i*11;
 const kind=bytes[o*4+23];
@@ -123,7 +130,12 @@ q+=3;
 }
 }
 #triangle(out,W,H,X,Y,wide,f,s,bytes,a,b,c,k){
-const[x0,y0,x1,y1,x2,y2]=[X[a],Y[a],X[b],Y[b],X[c],Y[c]];
+const x0=X[a],
+y0=Y[a],
+x1=X[b],
+y1=Y[b],
+x2=X[c],
+y2=Y[c];
 const top=Math.max(0,Math.ceil(Math.min(y0,y1,y2)-0.5));
 const foot=Math.min(H-1,Math.floor(Math.max(y0,y1,y2)-0.5));
 const left=Math.max(0,Math.ceil(Math.min(x0,x1,x2)-0.5));
@@ -133,30 +145,47 @@ const area=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);
 if(Math.abs(area)<1e-6)return;
 const kind=bytes[a*44+23];
 const solid=kind===KIND.flat||kind===KIND.leaf||kind===KIND.water||kind===KIND.silk;
-const colour=(i,n)=>bytes[i*44+20+n];
-const[ra,ga,ba]=[colour(a,0),colour(a,1),colour(a,2)];
-const[rb,gb,bb]=[colour(b,0),colour(b,1),colour(b,2)];
-const[rc,gc,bc]=[colour(c,0),colour(c,1),colour(c,2)];
-const[ua,ub,uc]=[a,b,c].map((i)=>s[i*22+13]/32767);
-const[sa,sb,sc]=[a,b,c].map((i)=>f[i*11+8]);
+const A=a*44+20,
+B=b*44+20,
+C=c*44+20;
+const ra=bytes[A],
+ga=bytes[A+1],
+ba=bytes[A+2];
+const rb=bytes[B],
+gb=bytes[B+1],
+bb=bytes[B+2];
+const rc=bytes[C],
+gc=bytes[C+1],
+bc=bytes[C+2];
+const ua=s[a*22+13]/32767,
+ub=s[b*22+13]/32767,
+uc=s[c*22+13]/32767;
+const sa=f[a*11+8],
+sb=f[b*11+8],
+sc=f[c*11+8];
 const{grain}=this;
 for(let y=top;y<=foot;y++)
 for(let x=left;x<=right;x++){
-const[px,py]=[x+0.5,y+0.5];
+const px=x+0.5,
+py=y+0.5;
 const v=((x2-px)*(y0-py)-(x0-px)*(y2-py))/area;
 const w=((x0-px)*(y1-py)-(x1-px)*(y0-py))/area;
 const u=1-v-w;
 if(u<-1e-5||v<-1e-5||w<-1e-5)continue;
 const o=(y*W+x)*4;
 const n=grain[((y&255)<<8)|(x&255)];
-let[r,g,l]=[ra*u+rb*v+rc*w,ga*u+gb*v+gc*w,ba*u+bb*v+bc*w];
+let r=ra*u+rb*v+rc*w,
+g=ga*u+gb*v+gc*w,
+l=ba*u+bb*v+bc*w;
 let much=1;
 const across=Math.abs(ua*u+ub*v+uc*w);
 if(solid){
 let m=0.955+0.045*n+0.045*grain[((y>>1)&255)<<8];
 if(kind===KIND.leaf){
 const h=0.35+0.3*n;
-[r,g,l]=GOLD_LOW.map((q,i)=>q+(GOLD_HIGH[i]-q)*h);
+r=GOLD_LOW[0]+(GOLD_HIGH[0]-GOLD_LOW[0])*h;
+g=GOLD_LOW[1]+(GOLD_HIGH[1]-GOLD_LOW[1])*h;
+l=GOLD_LOW[2]+(GOLD_HIGH[2]-GOLD_LOW[2])*h;
 m=1;
 }else if(kind===KIND.water){
 const e=(((ua*u+ub*v+uc*w)*(wide[a]+wide[b]))/2/k+9)/0.085;
@@ -164,7 +193,9 @@ const t=Math.abs((e%1)-0.5)*2;
 if(t<0.3)[r,g,l]=[r*0.55,g*0.62,l*0.8];
 else if(across>0.86)[r,g,l]=[250,247,240];
 }
-[r,g,l]=[r*m,g*m,l*m];
+r*=m;
+g*=m;
+l*=m;
 }else{
 const strong=sa*u+sb*v+sc*w;
 if(kind===KIND.dots){
@@ -173,8 +204,12 @@ much=n<d*0.92?0.74+0.2*d:d>0.72?smooth(0.72,1.05,d):0;
 }else{
 const half=wide[a]*u+wide[b]*v+wide[c]*w;
 much=clamp((1-across)*Math.max(half,LEAST)+0.5)*Math.min(1,half/LEAST)*strong;
-if(kind===KIND.gold)
-[r,g,l]=GOLD_LOW.map((q,i)=>q+(GOLD_HIGH[i]-q)*(0.35+0.5*n));
+if(kind===KIND.gold){
+const h=0.35+0.5*n;
+r=GOLD_LOW[0]+(GOLD_HIGH[0]-GOLD_LOW[0])*h;
+g=GOLD_LOW[1]+(GOLD_HIGH[1]-GOLD_LOW[1])*h;
+l=GOLD_LOW[2]+(GOLD_HIGH[2]-GOLD_LOW[2])*h;
+}
 }
 }
 if(much<=0)continue;

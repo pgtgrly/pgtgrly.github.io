@@ -191,13 +191,21 @@ lamp(on=!this.lampOn){
 this.lampOn=on;
 }
 
-wipe(from,to){
-const[a,b]=[this.at(...from),this.at(...to)];
-const r=this.finger*1.05;
-this.breath.write([[a,[(a[0]+b[0])/2,(a[1]+b[1])/2],b]],r);
-const taken=this.water.clear(...b,r)+this.water.clear((a[0]+b[0])/2,(a[1]+b[1])/2,r);
-if(taken>5||Math.random()<0.04)
-this.water.drip(b[0],b[1]-r*0.6,1.1+0.5*Math.random(),0.4);
+touch(x,y){
+const[a,b]=this.at(x,y);
+const r=this.finger*1.55;
+this.breath.write(
+[
+[
+[a-r*0.75,b-r*0.08],
+[a,b+r*0.12],
+[a+r*0.75,b],
+],
+],
+r,
+);
+this.water.clear(a,b,r*1.5);
+this.water.drip(a,b-r*0.75,1.2+0.4*Math.random(),0.35);
 }
 
 rewrite(dt){

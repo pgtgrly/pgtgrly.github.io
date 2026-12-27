@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{prepared}from'/remix/parts/linking.js';
 
 import{bookmark}from'/remix/parts/reader.js';
 import{
@@ -42,9 +43,6 @@ slimNow=()=>innerWidth<760||innerWidth<innerHeight*0.85;
 const canvas=$('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('deep','lit'));
-const restoreReading=bookmark();
-root.classList.add('deep');
-restoreReading();
 root.classList.toggle('calm',still);
 const phone=Math.min(innerWidth,innerHeight)<560,
 coat=new Coat({seg:phone||(soft&&!pinned&&!still)?3:4}),
@@ -177,6 +175,10 @@ RUB=new Program(
 WHOLE,
 `in vec2 vU; out vec4 oC; uniform sampler2D uOld; uniform vec4 uAt, uA, uB; uniform vec4 uBang; uniform float uKeep; void main(){ vec4 c = texture(uOld, vU) * uKeep; vec2 p = uAt.xy + vU * uAt.zw; if (uB.w > 0.) { vec2 d = uB.xy - uA.xy; float l = max(dot(d, d), 1e-5), u = clamp(dot(p - uA.xy, d) / l, 0., 1.), m = length(p - uA.xy - d * u) / uB.w, k = exp(-m * m * 2.2); vec3 dir = vec3(d, 0.) / sqrt(l); c.xyz = mix(c.xyz, dir * 1.25, k * uB.z); c.w = mix(c.w, .75, k * uB.z * .8); } if (uBang.w > 0.) { vec2 d = p - uBang.xy; float l = length(d) + 1e-3, k = exp(-pow((l - uBang.z) / (.5 + uBang.z * .35), 2.)) * uBang.w; c.xyz = mix(c.xyz, vec3(d / l, .2) * 1.5, k); c.w = max(c.w, k * .5); } oC = c; }`,
 );
+await prepared(gl);
+const restoreReading=bookmark();
+root.classList.add('deep');
+restoreReading();
 let combA=new Sheet().size(CW,CH),
 combB=new Sheet().size(CW,CH);
 for(const s of[combA,combB])s.begin([0,0,0,0]);
@@ -773,10 +775,10 @@ uFrom:[nose[0]/W,1-nose[1]/H],
 });
 cover();
 texts.forEach((x,i)=>{
-const tx=still?0:clamp((i-mix(a,b,k))*W*1.35,-W,W);
-if(Math.abs((x._x??1e9)-tx)>0.3){
-x._x=tx;
-x.style.setProperty('--x',tx.toFixed(1)+'px');
+const opacity=(1-smooth(0.34,0.5,Math.abs(pos-i))).toFixed(3);
+if(x.style.opacity!==opacity){
+x.style.opacity=opacity;
+x.style.pointerEvents=opacity>0.5?'auto':'none';
 }
 });
 }
@@ -892,14 +894,12 @@ while(i<N-1&&tops[i+1]<=mid)i++;
 const f=(mid-tops[i])/(tops[i+1]-tops[i]);
 to=i+(i<N-1?0.5*smooth(0.7,1,f):0)-(i>0?0.5*(1-smooth(0,0.3,f)):0);
 const was=pos;
-pos=pinned||still?to:mix(pos,to,1-Math.exp(-real*5));
+pos=pinned||still?to:mix(pos,to,1-Math.exp(-real*10));
 if(Math.abs(pos-to)<4e-4)pos=to;
 void was;
 if(!still||step.force)move(dt);
 }
 
-if(matchMedia('(pointer: coarse)').matches)
-$('[data-hush]').textContent='It’s asleep. Stroke it sideways if you like, and scroll quietly.';
 
 function lay(){
 const was=word&&wordKey();
@@ -1009,36 +1009,6 @@ busy=true;
 },
 {passive:true},
 );
-addEventListener(
-'pointermove',
-(e)=>{
-if(still)return;
-const a=e.target.closest?.('#talks li a, #writing li a');
-me.link=a?[...a.closest('ul').querySelectorAll('a')].indexOf(a):-1;
-const dx=e.clientX-me.sx,
-dy=e.clientY-me.sy;
-me.sx=e.clientX;
-me.sy=e.clientY;
-me.on=e.pointerType==='mouse';
-if(Math.hypot(dx,dy)<2)return;
-const p=touch(me.sx,me.sy);
-if(!p){
-rub.a=null;
-return;
-}
-const xy=[p[0],p[1]];
-if(rub.a&&Math.hypot(xy[0]-rub.a[0],xy[1]-rub.a[1])<4){
-rub.b=xy;
-rub.on=Math.min(1,rub.on+0.25);
-}else rub.a=xy;
-},
-{passive:true},
-);
-root.addEventListener('pointerleave',()=>{
-me.on=false;
-me.link=-1;
-rub.a=null;
-});
 addEventListener('focusin',(e)=>{
 const a=e.target.closest?.('#talks li a, #writing li a');
 me.link=a?[...a.closest('ul').querySelectorAll('a')].indexOf(a):-1;

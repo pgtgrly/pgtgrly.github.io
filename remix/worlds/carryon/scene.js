@@ -25,11 +25,8 @@ const toward=(now,goal,rate,dt)=>now+(goal-now)*(1-Math.exp(-rate*dt));
 const s={
 go:0,
 turn:0,
-spin:[0,0],
-speed:[0,0],
 tilt:[0,0],
 only:[1,1,1],
-left:0,
 scale:1,
 over:2,
 dpr:1,
@@ -106,12 +103,21 @@ show.pack(belt.wide);
 }
 
 
-function step(dt){
+let movedAt=0;
+addEventListener(
+'scroll',
+()=>{
+movedAt=performance.now();
+},
+{passive:true},
+);
+function step(dt,elapsed=dt){
 s.time+=dt;
-const{go,turn}=belt.read(scrollY),
+const{go:atY,turn}=belt.read(scrollY),
+go=belt.across&&!PINNED&&(CALM||performance.now()-movedAt>150)?AT[belt.nearest(atY)]:atY,
 lazy=belt.across&&!PINNED,
 was=s.go??go;
-s.go=lazy?toward(s.go,go,11,dt):go;
+s.go=lazy?toward(s.go,go,17,elapsed):go;
 if(abs(s.go-go)<0.0004)s.go=go;
 
 s.rush=toward(s.rush??0,clamp((abs(s.go-was)/max(dt,0.004)-0.07)/0.2),9,dt);
@@ -142,19 +148,11 @@ here?(hands.x/belt.w-0.5)*0.62:sway*0.15*sin(s.time*0.42),
 3,
 dt,
 );
-
-s.left+=dt;
-if(!hands.turning){
-s.spin=s.spin.map((v,i)=>v+s.speed[i]*dt);
-s.speed=s.speed.map((v)=>v*Math.exp(-1.5*dt));
-if(s.left>1.8)s.spin=s.spin.map((v)=>toward(v,round(v/TAU)*TAU,CALM?1e6:1.7,dt));
-}
 s.only=s.only.map((v,i)=>toward(v,layer==='all'||+layer===i?1:0.035,CALM?1e6:6,dt));
 
 const[bx,by,k]=spot(at,at===3?[13,13.4]:at===1?show.work.room:[13,13]),
 [wx,wy]=belt.world(cam.eye,hands.x,hands.y,1),
-can=hands.here||hands.id!==null||(hands.last&&s.time-hands.last<1.6);
-if(hands.id!==null)hands.last=s.time;
+can=hands.here;
 show.step(dt,{go:s.go,hand:can?[(wx-bx)/k,(wy-by)/k]:null});
 }
 const born=(it)=>(CALM||PINNED?1:clamp((s.time-it.born)/0.35));
@@ -163,8 +161,8 @@ function draw(){
 const sway={
 rx:s.tilt[0],
 ry:s.tilt[1],
-nx:s.tilt[0]+s.spin[0],
-ny:s.tilt[1]+s.spin[1]+(CALM?0:ease(clamp(s.turn*1.12))*TAU),
+nx:s.tilt[0],
+ny:s.tilt[1]+(CALM?0:ease(clamp(s.turn*1.12))*TAU),
 };
 list=show.everything(spot,sway).filter(({th})=>(th.of??th).mesh);
 shown=show.outside(spot).filter(({th})=>th.mesh?.day);
@@ -274,27 +272,6 @@ wake(2500);
 const hit=under(x,y);
 if(hit)show.touch(hit);
 },
-hold:()=>true,
-drag(dx,dy){
-wake(4000);
-s.left=0;
-if(s.stop===0){
-s.spin[1]+=(dx/belt.w)*(belt.wide?5.5:4.2);
-s.spin[0]=clamp(s.spin[0]+(dy/belt.h)*3.4,-1.1,1.1);
-const now=performance.now(),
-dt=max(8,now-(s.moved||now-16))/1000;
-s.moved=now;
-s.speed=[0,clamp(((dx/belt.w)*5.5)/dt,-7,7)*0.6+s.speed[1]*0.4];
-if(abs(dx)>1)sound.play('turn',{gap:0.14});
-}else if(s.stop===2)show.gone-=(dx*belt.unit)/spot(2,[0.1,8.4])[2];
-},
-drop(){
-if(performance.now()-(s.moved||0)>90)s.speed=[0,0];
-},
-over(x,y,on){
-if(CALM||m.weak)wake(400);
-if(on)canvas.style.cursor=s.stop===0?'grab':'';
-},
 });
 
 
@@ -323,9 +300,7 @@ sound.play('belt');
 const wakes=(stop,on,off)=>
 document.querySelectorAll(`[data-stop=${stop}] .list li`).forEach((li,i)=>{
 for(const[name,fn]of[
-['pointerenter',on],
 ['focusin',on],
-['pointerleave',off],
 ['focusout',off],
 ])
 li.addEventListener(name,()=>{
@@ -434,7 +409,7 @@ page.classList.add('lit');
 if(!lit)dawn().catch((e)=>console.info('No daylight today.',e));
 let last=0;
 const lazy=CALM||m.weak;
-for(const name of['scroll','resize','pointerdown','keydown'])
+for(const name of['scroll','resize','click'])
 addEventListener(name,()=>wake(1200),{passive:true});
 wake(1500);
 const frame=(t)=>{
@@ -449,7 +424,7 @@ s.making=make(gap>40?6:10);
 if(s.making)wake(300);
 if(lazy&&performance.now()>s.awake)return;
 judge(gap,t);
-step(clamp(gap/1000,0.001,0.1));
+step(clamp(gap/1000,0.001,0.1),gap/1000);
 carry();
 draw();
 };

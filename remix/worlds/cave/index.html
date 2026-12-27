@@ -24,11 +24,11 @@ look: {"name": "cave", "first_ink": "#fff", "title": "Cave", "says": "Animals pa
   <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
   <h1>{{ t.name }}</h1>
   {% include remix/worlds/cave/horse.html %}  <div class="words"><p class="lede">{{ t.bio }}</p>
-  <p class="aside">Move the lamp and look at the legs.</p><p class="aside calm">Every set of legs shows at once here, because your device asks for little movement.</p></div>
+  <p class="aside">Tap bare rock to leave a handprint in the lamplight.</p><p class="aside calm">Every set of legs shows at once here, because your device asks for little movement.</p></div>
 </header>
 <main>
   <section class="stop s-studio" data-stop="studio" id="studio" aria-labelledby="h-s">{% include remix/worlds/cave/pair.html %}  <div class="words">
-    <h2 id="h-s" tabindex="-1">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+    <h2 id="h-s" tabindex="-1">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
     {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p>
       <p><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
@@ -39,18 +39,17 @@ look: {"name": "cave", "first_ink": "#fff", "title": "Cave", "says": "Animals pa
   </div></section>
   <section class="stop s-talks" data-stop="talks" id="talks" aria-labelledby="h-t"><div class="words">
     <h2 id="h-t" tabindex="-1">Talks</h2><p>{{ t.talking }}</p>
-    <ol class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}{% if k.place %}, {{ k.place }}{% endif %}</span></li>{% endfor %}</ol>
+    <ol class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}<span>{{ k.event }}{% if k.place %}, {{ k.place }}{% endif %}</span></a></li>{% endfor %}</ol>
   </div></section>
   <section class="stop s-writing" data-stop="writing" id="writing" aria-labelledby="h-w"><div class="words">
     <h2 id="h-w" tabindex="-1">Writing</h2>
-    <ol class="list">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol>
+    <ol class="list">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}<span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ol>
     <p><a href="/remix/blog/">{{ t.say.posts }}</a></p>
-    <p class="aside">The clay is still wet enough for three more fingers.</p>
   </div></section>
   <section class="stop s-end" data-stop="end" id="hello" aria-labelledby="h-e"><div class="words">
     <h2 id="h-e" tabindex="-1">Say hello</h2>
     <p class="links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}<a href="#top">Back to the name</a></p>
-    <p class="aside">Press on the rock and hold, and your hand stays there.</p>
+    <p class="aside">Tap the rock to leave a handprint.</p>
     <button type="button" class="wash" hidden>Wash your hands off the wall</button>
   </div></section>
 </main>

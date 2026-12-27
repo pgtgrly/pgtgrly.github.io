@@ -5,7 +5,6 @@ import{clamp,smooth}from'./folio/sums.js';
 export const $=(s,el=document)=>el.querySelector(s);
 export const $$=(s,el=document)=>[...el.querySelectorAll(s)];
 
-export const PEEL=2;
 const PAD=0.12;
 const ROLL=[0.04,0.5];
 const WIPE=[0.52,0.92];
@@ -30,7 +29,11 @@ if(this.canvas.width!==w||this.canvas.height!==h)[this.canvas.width,this.canvas.
 this.canvas.style.width=`${w/this.D}px`;
 this.canvas.style.height=`${h/this.D}px`;
 const y=scrollY;
-this.long=still?0:PEEL*this.H;
+
+this.long=
+still||!this.first
+?0
+:Math.max(0,this.parts[0].offsetHeight-this.first.el.parentElement.offsetHeight);
 this.tops=this.parts.map((el)=>el.getBoundingClientRect().top+y);
 this.ends=this.parts.map((el)=>el.getBoundingClientRect().bottom+y);
 this.end=document.documentElement.scrollHeight;
@@ -87,8 +90,10 @@ s.turned=1;
 continue;
 }
 const top=s.rect[1]-this.y;
-const from=this.H*0.9;
-const over=Math.max(this.H*0.4,220);
+const from=this.H*(this.phone?0.9:1.04);
+
+
+const over=Math.max(this.H*(this.phone?0.4:0.275),200);
 const t=still?1:clamp((from-top)/over);
 s.lifted=t!==s.turned;
 s.turned=t;

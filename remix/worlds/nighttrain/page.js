@@ -15,7 +15,7 @@ this.stops=[...document.querySelectorAll('.stop')];
 this.words=this.stops.map((s)=>s.querySelector('.words'));
 this.button=document.querySelector('.lamp');
 this.lit=!new URLSearchParams(location.search).has('dark');
-this.hand={x:0,y:0,down:false,moved:0,over:false};
+this.hand={x:0,y:0,over:false,left:0};
 this.button?.addEventListener('click',()=>{
 this.lamp(!this.lit);
 this.place?.stage?.redraw();
@@ -27,54 +27,26 @@ for(const[list,name]of[
 ['#writing li','house'],
 ])
 document.querySelectorAll(list).forEach((li,i)=>{
-for(const e of['pointerenter','focusin'])
-li.addEventListener(e,()=>this.#say('point',i,name));
-for(const e of['pointerleave','focusout'])
-li.addEventListener(e,()=>this.#say('point',-1,name));
+li.addEventListener('focusin',()=>this.#say('point',i,name));
+li.addEventListener('focusout',()=>this.#say('point',-1,name));
 });
-this.#pointer();
+document.addEventListener('focusin',(e)=>{
+const stop=e.target.closest('.stop');
+if(stop&&this.stops[this.i]!==stop)stop.scrollIntoView({behavior:'instant'});
+});
+addEventListener('click',(e)=>{
+if(e.target.closest(FREE)||!window.getSelection()?.isCollapsed)return;
+const{clientX:x,clientY:y}=e;
+Object.assign(this.hand,{x,y,over:true,left:1.2});
+this.#say('touch',x,y);
+this.place?.stage?.redraw();
+});
 apps.on((change)=>this.#say('other',change));
 }
 
 #say(what,...more){
 return this.place?.[what]?.(...more);
 }
-#pointer(){
-const{hand}=this;
-const move=(x,y)=>{
-const from=[hand.x,hand.y];
-[hand.x,hand.y,hand.over,hand.moved]=[x,y,true,this.time??0];
-if(hand.down)this.#say('wipe',from,[x,y]);
-this.#say('hover',x,y);
-};
-addEventListener('pointerdown',(e)=>{
-if(e.target.closest(FREE))return;
-[hand.x,hand.y,hand.down,hand.over]=[e.clientX,e.clientY,true,true];
-hand.from=[e.clientX,e.clientY];
-});
-addEventListener('pointermove',(e)=>e.pointerType!=='touch'&&move(e.clientX,e.clientY),{
-passive:true,
-});
-addEventListener('touchmove',(e)=>move(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
-const up=(e)=>{
-if(
-hand.down&&
-hand.from&&
-Math.hypot(hand.x-hand.from[0],hand.y-hand.from[1])<8&&
-!e.target.closest?.(FREE)
-)
-this.#say('touch',hand.x,hand.y);
-hand.down=false;
-};
-addEventListener('pointerup',up);
-addEventListener('pointercancel',()=>(hand.down=false));
-addEventListener('touchend',()=>(hand.down=false),{passive:true});
-html.addEventListener('pointerleave',()=>{
-hand.over=false;
-this.#say('hover',-1,-1);
-});
-}
-
 
 lamp(on){
 this.lit=on;
@@ -101,7 +73,8 @@ this.button?.toggleAttribute('hidden',!place.lamp);
 this.ears.mood(i);
 }
 step({v,i,dt,speed,dark,calm}){
-this.time=(this.time??0)+dt;
+this.hand.left-=dt;
+this.hand.over=this.hand.left>0;
 this.#show(v,i,calm);
 
 wheels.speed=speed;
@@ -112,13 +85,14 @@ this.inside=dark>0.5;
 
 #show(v,i,calm){
 const last=i===this.words.length-1;
-const k=calm?1:clamp((0.36-(last?Math.max(0,-v):Math.abs(v)))/0.09);
+const k=calm?1:clamp((0.46-(last?Math.max(0,-v):Math.abs(v)))/0.06);
 if(i===this.shown&&Math.abs(k-this.k)<0.004)return;
 [this.k,this.shown]=[k,i];
 this.words.forEach((w,n)=>{
 const on=n===i?k:0;
 w.style.setProperty('--in',on.toFixed(3));
-w.style.pointerEvents=on>0.3?'':'none';
+w.style.pointerEvents=on>0.95?'':'none';
+w.classList.toggle('shown',on>0);
 });
 }
 }

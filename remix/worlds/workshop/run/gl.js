@@ -2,6 +2,7 @@
 
 
 import{chart,NAMES,P,STEPS}from'../art/paints.js';
+import{prepared}from'/remix/parts/linking.js';
 import{CELL}from'./light.js';
 
 export const EDGE=2;
@@ -79,7 +80,7 @@ void main(){
   o = vec4(c + uFlash.rgb * uFlash.a, 1.);
 }`;
 
-export function painter(canvas,{keep}){
+export async function painter(canvas,{keep}){
 const gl=canvas.getContext('webgl2',{
 antialias:false,
 alpha:false,
@@ -96,8 +97,6 @@ for(const[kind,source]of[
 const shader=gl.createShader(kind);
 gl.shaderSource(shader,source);
 gl.compileShader(shader);
-if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))
-throw new Error(gl.getShaderInfoLog(shader)||'the shader did not start');
 gl.attachShader(program,shader);
 }
 gl.bindAttribLocation(program,0,'p');
@@ -110,6 +109,11 @@ where.has(name)?where.get(name):where.set(name,gl.getUniformLocation(program,nam
 };
 };
 const[LIT,SKY,LAY]=[lit,heaven,lay].map(build);
+const programs=[LIT.program,SKY.program,LAY.program];
+await prepared(gl,programs);
+for(const p of programs)
+if(!gl.getProgramParameter(p,gl.LINK_STATUS))
+throw new Error(gl.getProgramInfoLog(p)||'The village could not be drawn');
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 gl.enableVertexAttribArray(0);

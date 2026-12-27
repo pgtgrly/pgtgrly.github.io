@@ -154,14 +154,14 @@ text-decoration: underline;
 
 
 .js .row {
-height: 230svh;
+height: 146svh;
 }
 .js .row.name,
 .js .row.end {
-height: 180svh;
+height: 143svh;
 }
 .js .row.studio {
-height: 290svh;
+height: 160svh;
 }
 
 .js .row.name {
@@ -238,7 +238,7 @@ width: min(23rem, 33vw);
 .js .studio .copy {
 top: 44%;
 transform: translateY(-50%);
-width: min(23rem, 31vw);
+width: min(22rem, 28vw);
 }
 .studio .line {
 font: 700 1.3rem/1.3 var(--head);
@@ -365,7 +365,7 @@ break-inside: avoid;
 font: 700 1.75rem/1.55 var(--head);
 }
 .end .paper .way a {
-font: 600 1.15rem/2.2 var(--body);
+font: 600 1.28rem/2 var(--body);
 color: #5a3c24;
 text-decoration-thickness: 1px;
 }
@@ -516,8 +516,12 @@ padding: 0.5rem 0.6rem;
 .end .paper h2 {
 font-size: 1.7rem;
 }
-.end .paper a {
-font-size: 1.25rem;
+.end .paper a,
+.end .paper .way a {
+min-height: 46px;
+align-content: center;
+display: block;
+font-size: 1.19rem;
 }
 }
 
@@ -753,7 +757,93 @@ max-width: none;
 padding-top: 1rem;
 }
 .inner .mast-in::before {
-inset: -2.4rem -2rem 0;
+inset: -2.4rem 0 0;
 background: linear-gradient(transparent, rgb(var(--dark) / 0.9) 3.2rem, rgb(var(--dark)));
+}
+}
+@media (min-aspect-ratio: 4/5) {
+.js .studio .copy h2 {
+max-width: 18ch;
+font-size: clamp(1.28rem, 2vw, 1.82rem);
+overflow-wrap: anywhere;
+text-wrap: balance;
+}
+.js .writing .paper {
+width: 30rem;
+}
+.js .writing li {
+padding: 0.4rem 0;
+gap: 0.7rem;
+align-items: center;
+}
+.js .writing li a {
+min-height: 44px;
+align-content: center;
+}
+.js .writing li span {
+font-size: 1rem;
+}
+}
+.js .front .sound.sound.sound,
+.front :is(.apps-shot, .studio) .copy a {
+min-height: 44px;
+align-content: center;
+display: inline-block;
+}
+@media (max-aspect-ratio: 4/5) {
+.js[data-shot='writing'] .front .sound.sound.sound {
+top: 1.1rem;
+bottom: auto;
+}
+.js .end .paper {
+width: 19.5rem;
+padding: 0.2rem 0.55rem;
+}
+.end .paper ul {
+margin: 0;
+column-gap: 0.62rem;
+}
+.js .end .paper a,
+.js .end .paper .way a {
+color: #2c1809;
+font-size: 1.17rem;
+min-height: 49px;
+line-height: 1.2;
+}
+.js .end .paper h2 {
+font-size: 1.6rem;
+margin: 0 0 0.24rem;
+}
+.js .writing .paper {
+width: 21.5rem;
+padding: 0.32rem 0.8rem;
+}
+.js .writing li {
+padding: 0.3rem 0;
+}
+.js .writing li a {
+display: block;
+min-height: 52px;
+align-content: center;
+}
+.js .writing li span {
+font-size: 1rem;
+}
+.js .writing .paper h2 {
+font-size: 1.6rem;
+margin-bottom: 0.33rem;
+}
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 46rem) {
+.js .writing .paper {
+width: 18.75rem;
+}
+.js .end .paper {
+width: 17.3rem;
+}
+.js .end .paper a,
+.js .end .paper .way a {
+font-size: 1.05rem;
+min-height: 45px;
 }
 }

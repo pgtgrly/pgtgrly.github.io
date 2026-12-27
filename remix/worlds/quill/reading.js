@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{open,clear}from'./gpu.js';
+import{open,clear,prepare}from'./gpu.js';
 import{Stage,eye}from'./stage.js';
 import{Sheet}from'./pictures/sheet.js';
 import{trail}from'./pictures/path.js';
@@ -17,7 +17,9 @@ let[stage,strip,vine,sheets,wide,long]=[null,null,null,[],0,0];
 let front=0;
 let dirty=true;
 
-function build(){
+let building=false;
+async function build(){
+building=true;
 const W=root.clientWidth;
 const narrow=W<900;
 long=root.scrollHeight;
@@ -75,6 +77,8 @@ sheets.push(vine);
 }
 }
 size();
+await prepare();
+building=false;
 }
 function size(){
 const ratio=Math.min(devicePixelRatio||1,2);
@@ -97,6 +101,7 @@ const i=points.findIndex((p)=>p[1]<y);
 return i<0?live.long:i*2.5;
 };
 function draw(){
+if(building)return;
 dirty=false;
 const h=canvas.clientHeight;
 strip.main.live.front=front;
@@ -123,18 +128,16 @@ if(scrollY!==seen)dirty=true;
 seen=scrollY;
 if(dirty)draw();
 }
-build();
+await build();
 front=ahead();
 draw();
 root.classList.add('lit');
 if(calm)addEventListener('scroll',draw,{passive:true});
 else{
 requestAnimationFrame(frame);
-let was=null;
-addEventListener('pointermove',(e)=>{
-const p=[e.clientX,-(e.clientY+scrollY)];
-if(was)vine?.springs.brush(...p,p[0]-was[0],p[1]-was[1],22);
-was=p;
+addEventListener('click',(e)=>{
+if(!building&&!e.target.closest?.('a,button'))
+vine?.springs.tap(e.clientX,-(e.clientY+scrollY),22);
 });
 document.addEventListener('visibilitychange',()=>{
 then=performance.now();
@@ -143,14 +146,19 @@ if(!document.hidden)requestAnimationFrame(frame);
 }
 
 let soon;
+async function rebuild(){
+if(building){
+soon=setTimeout(rebuild,200);
+return;
+}
+clear();
+await build();
+front=ahead();
+draw();
+}
 new ResizeObserver(()=>{
 if(root.scrollHeight===long&&root.clientWidth===wide)return;
 clearTimeout(soon);
-soon=setTimeout(()=>{
-clear();
-build();
-front=ahead();
-draw();
-},200);
+soon=setTimeout(rebuild,200);
 }).observe(document.body);
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));

@@ -465,6 +465,12 @@ const HAIR_F=`in vec4 vC; in vec2 vQ; out vec4 col; void main(){ float w = 1. - 
 const FLAT_V=`out vec2 vU; void main(){ vU = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = vec4(vU * 2. - 1., 0., 1.); }`,
 FLAT_F=`in vec2 vU; uniform sampler2D uP; out vec4 col; void main(){ col = texture(uP, vU); }`;
 
+let flat,hair;
+export function pens(){
+flat=new Program(FLAT_V,FLAT_F);
+hair=new Program(HAIR_V,HAIR_F);
+}
+
 export function portrait(white,big){
 const w=big?2200:1300,
 h=Math.round((w*SH)/SW),
@@ -479,8 +485,6 @@ const[u,m]=under(),
 a=picture(u,{mip:false}),
 c=picture(m,{mip:false}),
 b=picture(over(white),{mip:true}),
-flat=new Program(FLAT_V,FLAT_F),
-hair=new Program(HAIR_V,HAIR_F),
 n=Math.round((SW*SH)/122);
 gl.disable(gl.BLEND);
 flat.use({uP:{t:a}});

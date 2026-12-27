@@ -15,10 +15,11 @@ const root=document.documentElement;
 const canvas=$('.world');
 const mast=$('.mast');
 
-function start(){
+async function start(){
 const gl=open(canvas);
 if(!gl)return root.classList.remove('js');
 const press=new Press(gl);
+await press.ready();
 const sheets=$$('[data-plate]').map(
 (el)=>new Sheet(el,PLATES[el.dataset.plate](press,null,el),press),
 );
@@ -89,14 +90,14 @@ requestAnimationFrame(loop);
 for(const s of sheets){
 Object.assign(s,{still,wake});
 
-s.el.addEventListener('pointerdown',(e)=>{
+s.el.addEventListener('click',(e)=>{
 const b=s.el.getBoundingClientRect();
 const it=s.who(e.clientX-b.left,e.clientY-b.top);
 if(it)s.touch(it);
 wake();
 });
 }
-document.addEventListener('pointerdown',(e)=>newt?.touch(e.clientX,e.clientY+scrollY)&&wake());
+document.addEventListener('click',(e)=>newt?.touch(e.clientX,e.clientY+scrollY)&&wake());
 document.addEventListener('visibilitychange',()=>!document.hidden&&wake());
 let wide=innerWidth;
 addEventListener('resize',()=>{
@@ -110,4 +111,6 @@ wake();
 window.world={sheets,book,newt};
 }
 
-document.fonts.ready.then(()=>(window.requestIdleCallback??setTimeout)(start));
+document.fonts.ready.then(()=>
+(window.requestIdleCallback??setTimeout)(()=>start().catch(()=>root.classList.remove('js'))),
+);

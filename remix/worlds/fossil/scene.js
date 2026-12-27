@@ -3,19 +3,38 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 import{loaded}from'/remix/parts/faces.js';
-import{$$,land,lite,pinned,q,r,root,scene,still,u}from'./fossil/stage.js';
+import{
+$$,
+air,
+cam,
+mTall,
+mCast,
+mReach,
+mHeights,
+mLight,
+land,
+lite,
+pinned,
+q,
+r,
+root,
+scene,
+still,
+u,
+}from'./fossil/stage.js';
 import{DO}from'./fossil/doings.js';
 import{dig}from'./fossil/state.js';
 import{draw,parts,size,tick}from'./fossil/frame.js';
-import{hand,makeTools,strike,tap}from'./fossil/hands.js';
+import{hand,strike,tap}from'./fossil/hands.js';
 import{hop,later}from'./fossil/moves.js';
-import{layout}from'./fossil/plan.js';
-import{noisePicture,pass}from'./fossil/ground.js';
+import{layout,bake}from'./fossil/plan.js';
+import{noisePicture}from'./fossil/ground.js';
 import{rise}from'./fossil/beasts.js';
-import{mood,say,sound}from'./fossil/sound.js';
+import{mood,sound}from'./fossil/sound.js';
 
 for(const b of $$('[data-do]'))
 b.addEventListener('click',()=>{
+if(!dig.ready)return;
 DO[b.dataset.do]?.();
 wake();
 if(still){
@@ -57,6 +76,7 @@ mood(Math.round(looking()));
 done();
 }
 function wake(){
+if(!dig.ready)return;
 if(still){
 for(let i=0;i<2;i++)tick(0.03);
 draw();
@@ -75,10 +95,10 @@ draw();
 };
 document.addEventListener('visibilitychange',()=>{
 if(!document.hidden)wake();
-else say.hush();
 });
 dig.wait=0;
 const again=()=>{
+if(!dig.ready)return;
 clearTimeout(dig.wait);
 dig.wait=setTimeout(()=>{
 if(
@@ -179,21 +199,21 @@ const n=r.info.render.triangles+' tris '+r.info.render.calls+' calls';
 r.info.autoReset=true;
 return n;
 };
-root.classList.add('lit');
-root.classList.toggle('still',still);
 await loaded;
-land.uNz.value=noisePicture(r);
-makeTools();
-layout();
+root.classList.add('lit','developing');
+root.classList.toggle('still',still);
+layout(true);
+const{mBed,mInit,mSettle,mHand,mCopy}=dig.G;
+const[texture]=await Promise.all([
+noisePicture(r,[mBed,mInit,mSettle,mHand,mCopy,mTall,mCast,mHeights,mReach,mLight]),
+r.compileAsync(scene,cam),
+r.compileAsync(air,cam),
+]);
+land.uNz.value=texture;
+bake();
+dig.G.begin();
 if(still){
 dig.opens=dig.opens.map(()=>1e6);
-for(let i=0;i<6;i++){
-dig.G.u.uOpen.value.fill(500);
-}
-pass(r,dig.G.mSettle,dig.G.S[1]);
-for(const s of[...dig.G.S]){
-dig.G.u.uS.value=s.texture;
-}
 land.u_cover.value.fill(0);
 dig.G.begin();
 for(let i=0;i<(lite?6:40);i++)dig.G.settle(0.001,0,dig.D,2);
@@ -203,9 +223,10 @@ draw();
 tick(0.016);
 draw();
 }
+root.classList.remove('developing');
+done();
 if(pinned){
 photograph(+q.get('u'),+(q.get('warm')||45));
-done();
-}else if(still)done();
-else wake();
+}else wake();
+again();
 addEventListener('load',again);

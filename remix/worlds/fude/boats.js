@@ -47,8 +47,6 @@ this.ferry={at:null,size:1,push:0,lit:0,seed:40};
 this.boats=items.map((el,i)=>({el,at:null,size:1,push:0,lit:0,seed:3+i*7,yaw:0}));
 for(const b of this.boats){
 const lit=(on)=>()=>((b.want=on),on&&(b.push=1),this.touched?.());
-b.el.addEventListener('pointerenter',lit(1));
-b.el.addEventListener('pointerleave',lit(0));
 b.el.addEventListener('focusin',lit(1));
 b.el.addEventListener('focusout',lit(0));
 }

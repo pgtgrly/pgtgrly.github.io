@@ -194,7 +194,6 @@ if(e<d)[best,d]=[word,e];
 }
 return best;
 };
-let lit=null;
 let word=0;
 let held=0;
 let at=0;
@@ -204,13 +203,7 @@ pick.value[at].set(n,0,0,0);
 from.value[at].set(x,y);
 page.sound('answer',{i:n});
 };
-out.type=(letter)=>{
-word=1+(letter.toLowerCase().charCodeAt(0)%14);
-held=-4;
-show(word,lit?.x??1.5,lit?.y??1.5);
-};
 out.step=({dt,torch,story,calm,v})=>{
-lit=torch.at;
 held+=dt;
 if(held>NEAR){
 const n=nearest(torch.at.x,torch.at.y+0.12);

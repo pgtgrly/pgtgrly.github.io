@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{clamp,mix}from'/remix/parts/kit/shape.js';
+import{mix}from'/remix/parts/kit/shape.js';
 import{$$,calm,pinned,still}from'./page.js';
 import{rect}from'./place.js';
 import{SEEN,RAYS,RAYSF}from'./shaders/glasses.js';
@@ -91,8 +91,6 @@ el,
 name,
 ...KIND[name],
 ...made[name],
-ox:0,
-oy:0,
 spin:0,
 turning:0,
 lamp:0,
@@ -123,8 +121,8 @@ o.beam=o.figure?null:KIND[o.name].beam(wide);
 }
 
 #around(o,[a,b,c,d]){
-const X=o.x+o.ox,
-Y=o.y+o.oy-this.w.sy;
+const X=o.x,
+Y=o.y-this.w.sy;
 return[X+a*o.S,Y+b*o.S,X+c*o.S,Y+d*o.S];
 }
 advance(dt,snap){
@@ -132,7 +130,7 @@ const{w}=this,
 {H}=w.place,
 soft=w.card.soft;
 for(const o of this.all){
-const y=o.y+o.oy-w.sy,
+const y=o.y-w.sy,
 lit=w.to&&Math.abs(o.y-w.to.g.y)<H*0.75?1:0.22;
 o.lamp=snap||pinned?lit:mix(o.lamp,lit,1-Math.exp(-dt*2));
 o.flare*=Math.exp(-dt*1.6);
@@ -143,10 +141,6 @@ o.spin+=o.turning*dt;
 o.turning*=Math.exp(-dt*1.8);
 if(!soft||Math.abs(o.turning)<0.05)o.dirty=true;
 }
-if(w.hold?.o!==o&&(y<-H*0.5||y>H*1.5)){
-o.ox*=0.9;
-o.oy*=0.9;
-}
 }
 }
 
@@ -154,8 +148,8 @@ look(){
 const{w}=this,
 {H}=w.place;
 for(const o of this.all){
-const top=o.y+o.oy-w.sy+Math.min(o.part[1],o.reach[1])*o.S,
-end=o.y+o.oy-w.sy+o.reach[3]*o.S;
+const top=o.y-w.sy+Math.min(o.part[1],o.reach[1])*o.S,
+end=o.y-w.sy+o.reach[3]*o.S;
 o.seen=end>-40&&top<H+40;
 
 const early=!calm&&!o.pictures&&w.turn>90&&w.turn%40===7;
@@ -236,12 +230,7 @@ for(let i=0;i<3;i++){
 const o=near[i];
 numbers[`uO${i}`]=o?this.#around(o,o.reach):[0,0,1,1];
 numbers[`uP${i}`]=o
-?[
-o.x+o.ox,
-o.y+o.oy-w.sy,
-o.S*(o.k===0?1.9:1.35),
-o.lamp*flicker*(o.figure?0.3:1),
-]
+?[o.x,o.y-w.sy,o.S*(o.k===0?1.9:1.35),o.lamp*flicker*(o.figure?0.3:1)]
 :[0,0,1,0];
 if(o)numbers.uK[i]=(o.lamp+o.flare*1.4)*o.gain*flicker;
 textures[`tO${i}`]=o?.light.t[0]??w.light.none.c;
@@ -255,11 +244,11 @@ const{w}=this,
 {W,H}=place;
 card.over(true);
 card.use(this.stand);
-for(const o of this.all.filter((g)=>g.seen&&g.pictures).sort((p,q)=>p.y+p.oy-q.y-q.oy)){
+for(const o of this.all.filter((g)=>g.seen&&g.pictures).sort((p,q)=>p.y-q.y)){
 const[a,b,c,d]=this.#around(o,o.part);
 card.set({
 uPart:o.part,
-uAt:[o.x+o.ox,o.y+o.oy-w.sy,o.S,0],
+uAt:[o.x,o.y-w.sy,o.S,0],
 uR:[W,H],
 uLamp:((o.figure?0.08+0.52*o.lamp:0.35+0.65*o.lamp)+o.flare*0.4)*flicker,
 });
@@ -271,21 +260,13 @@ card.draw([a/W,1-d/H,c/W,1-b/H]);
 at(x,y){
 return this.all.find((o)=>{
 if(!o.seen||!o.pictures||o.figure)return false;
-const a=(x-o.x-o.ox)/o.S,
-b=(y-(o.y+o.oy-this.w.sy))/o.S;
+const a=(x-o.x)/o.S,
+b=(y-(o.y-this.w.sy))/o.S;
 if(o.k===0)return Math.abs(a)<o.wide&&b>-0.75&&b<0.12;
 if(o.k===4)
 return Math.hypot(a,b/0.76)<0.6||(a>0.3&&a<1.2&&Math.abs(b-a*0.86)<0.16);
 return Math.hypot(a/0.44,(b+0.32)/0.72)<1;
 });
-}
-drag(o,dx,dy){
-const{W,H}=this.w.place;
-o.ox=clamp(o.ox+dx,-W*0.4,W*0.4);
-o.oy=clamp(o.oy+dy,-H*0.25,H*0.3);
-if(o.name!=='crystal')return;
-o.spin+=dx*0.012;
-if(!this.w.card.soft)o.dirty=true;
 }
 crack(o,on){
 if(!o||o.crack===+on)return;

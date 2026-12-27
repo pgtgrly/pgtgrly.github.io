@@ -22,8 +22,7 @@ ladder:null,
 rope:null,
 run:null,
 held:0,
-},
-keys={left:0,right:0,up:0,down:0};
+};
 G.A=A;
 for(const r of L.ropes)r.w=0;
 export const near=()=>{

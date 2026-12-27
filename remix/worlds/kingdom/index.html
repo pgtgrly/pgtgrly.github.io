@@ -20,11 +20,10 @@ look: {"name": "kingdom", "first_ink": "#fff", "title": "Island kingdom", "says"
 <a class="skip" href="#work">Skip to the work</a>
 {% include remix/exits.html %}
 <canvas class="realm" data-realm="tour" aria-hidden="true"></canvas>
-<nav class="top" data-cloud aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+<nav class="top" data-cloud aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="stop hero" data-stop="city">
   <h1 class="name">{{ t.name }}</h1>
-  <div class="copy left" data-cloud><p class="lede">{{ t.bio }}</p></div>
-  <div class="copy right moves" data-cloud><p class="aside">You’re in charge here. Tap the land to build, and the sea to raise an island.</p></div>
+  <div class="copy left" data-cloud><p class="signature" aria-hidden="true">{{ t.name }}</p><p class="lede">{{ t.bio }}</p></div>
 </header>
 <main id="work">
   <section class="stop" data-stop="works" aria-labelledby="h-works">
@@ -46,7 +45,6 @@ look: {"name": "kingdom", "first_ink": "#fff", "title": "Island kingdom", "says"
 <footer class="stop end" data-stop="night">
   <div class="copy mid" data-cloud><h2>Find me</h2><p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p class="aside moves">Everyone is letting their lanterns go. Tap to send up more.</p><p><a class="back" href="#top">Back to the morning</a></p></div>
 </footer>
-<div class="tools moves" role="group" aria-label="What a tap does"><button type="button" data-tool="build" aria-pressed="true">Build</button><button type="button" data-tool="storm" aria-pressed="false">Storm</button><button type="button" data-tool="dragon" aria-pressed="false">Dragon</button></div>
 <script type="module" src="/remix/worlds/kingdom/start-kit.js"></script>
 </body>
 </html>

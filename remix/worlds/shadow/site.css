@@ -51,20 +51,17 @@ right: 0;
 display: flex;
 flex-wrap: wrap;
 gap: 0.1rem 1.8rem;
-padding: 0.55rem var(--gutter);
+padding: 0.3rem var(--gutter);
 background: #160502;
 color: #ffe3ad;
 font-weight: 600;
 }
-.lit .top {
-background: none;
-}
-
-.lit.long .top {
-background: linear-gradient(#1a0b09f5 74%, #1a0b0900);
-}
 .top a,
 .top button {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+min-width: 44px;
 padding: 0.3rem 0;
 text-decoration: none;
 background: none;
@@ -87,22 +84,11 @@ main {
 pointer-events: none;
 }
 .cloth {
-touch-action: pan-y;
-}
-.touch {
-display: none;
-}
-@media (pointer: coarse) {
-.touch {
-display: inline;
-}
-.mouse {
-display: none;
-}
+touch-action: pan-y pinch-zoom;
 }
 .act {
 position: relative;
-min-height: max(190svh, var(--h, 24rem) + 130svh);
+min-height: max(155svh, var(--h, 24rem) + 90svh);
 display: flex;
 align-items: flex-start;
 padding: 0 var(--gutter);
@@ -127,8 +113,8 @@ justify-content: center;
 .board {
 position: sticky;
 
-top: min(3.2rem + max(0px, (76svh - var(--h, 24rem)) * 0.42), 88svh - var(--h, 24rem));
-margin-top: calc(3.2rem + max(0px, (76svh - var(--h, 24rem)) * 0.42));
+top: min(3.8rem + max(0px, (76svh - var(--h, 24rem)) * 0.42), 99svh - var(--h, 24rem));
+margin-top: calc(3.8rem + max(0px, (76svh - var(--h, 24rem)) * 0.42));
 width: min(27rem, 34vw);
 padding: 2.1rem 2.1rem 2.2rem;
 pointer-events: auto;
@@ -222,20 +208,20 @@ white-space: nowrap;
 @media (max-width: 52rem) {
 .theatre .top {
 gap: 0 1rem;
-padding: 0.4rem 1rem;
-font-size: 0.95rem;
+padding: 0.25rem 1rem;
+font-size: 1rem;
 }
 .top a:nth-of-type(3) {
 display: none;
 }
 .act {
-min-height: max(195svh, var(--h, 24rem) + 130svh);
+min-height: max(150svh, var(--h, 24rem) + 82svh);
 padding: 0 0.8rem;
 }
 .board,
 .act .board {
 width: 100%;
-padding: 1.5rem 1.4rem 1.6rem;
+padding: 1.25rem 1.25rem 1.4rem;
 top: 5.2rem;
 margin-top: 5.2rem;
 }
@@ -246,6 +232,7 @@ margin-top: calc(100svh - 16svh - var(--h, 6rem));
 .board p,
 .board li {
 font-size: 1rem;
+line-height: 1.28;
 }
 .board .lede {
 font-size: 1.18rem;
@@ -264,8 +251,8 @@ margin-top: 0.5rem;
 }
 
 .act:not(.wide) .board {
-top: min(3.6rem, calc(51svh - var(--h, 24rem)));
-margin-top: 3.6rem;
+top: min(3.8rem, calc(99svh - var(--h, 24rem)));
+margin-top: 3.8rem;
 }
 .list li + li {
 margin-top: 0.32rem;
@@ -383,6 +370,10 @@ color: var(--link);
 
 .board {
 --aside-side: auto;
+--aside-size: 0.92rem;
+--aside-gap: 0.75rem;
+--app-size: 2.75rem;
+--app-w: 0;
 }
 
 
@@ -394,7 +385,7 @@ color: var(--link);
 @media (max-width: 1190px) {
 
 :root {
---exits-top: 48px;
+--exits-top: 54px;
 --exits-side: 14px;
 --exits-chip: linear-gradient(rgb(44 14 6 / 0.76), rgb(44 14 6 / 0.76)) center / 100% 1.6rem no-repeat;
 --exits-pad: 0.5rem;
@@ -404,7 +395,25 @@ color: var(--link);
 .theatre .exits.exits.exits {
 z-index: 2;
 }
-.lit .top {
-background: linear-gradient(#1a0b09f5 74%, #1a0b0900);
+}
+.board a {
+display: inline-flex;
+align-items: center;
+min-width: 44px;
+min-height: 44px;
+scroll-margin-block: 4rem;
+}
+.list li a {
+display: flex;
+}
+@media (max-width: 52rem) {
+.board h3 {
+margin-block: 0.42rem 0.3rem;
+padding-top: 0.5rem;
+}
+.board p + p,
+.board p + ul,
+.board ul + p {
+margin-top: 0.45rem;
 }
 }

@@ -10,7 +10,7 @@ import{touch}from'./run/touch.js';
 
 const say=JSON.parse($('#say').textContent);
 const paint=
-(new URLSearchParams(location.search).has('nogl')?null:painter(canvas,{keep:PIN}))||
+(new URLSearchParams(location.search).has('nogl')?null:await painter(canvas,{keep:PIN}))||
 plainPainter(canvas);
 const scene=new Scene(canvas,paint,say,game);
 const TICK=1/30;
@@ -49,10 +49,11 @@ hush();
 scene.draw();
 };
 
-root.classList.add('lit');
+root.classList.toggle('software',Boolean(paint.slow));
+root.classList.add('lit','developing');
 if(PIN)root.classList.add('now');
-settle();
 touch(scene,{redraw});
+settle();
 
 const go=(u)=>{
 scrollTo({top:mark(u),behavior:'instant'});
@@ -90,6 +91,7 @@ await document.fonts?.ready;
 settle();
 go(START);
 run(WARM);
+root.classList.remove('developing');
 document.title+=' ready';
 }else if(calm){
 
@@ -103,6 +105,7 @@ redraw();
 };
 addEventListener('scroll',still,{passive:true});
 still();
+root.classList.remove('developing');
 root.classList.add('ready');
 }else{
 let last=0;
@@ -118,11 +121,12 @@ requestAnimationFrame(loop);
 if(now-last<every||document.hidden)return;
 const dt=Math.min(0.1,Math.max(0,now-last)/1000);
 last=now;
-if(scene.pointer)scene.pointer.x=scene.pointer.cx/scene.f.k+scene.cam;
 scene.step(dt,where());
 hush();
 scene.draw();
 };
+redraw();
+root.classList.remove('developing');
 requestAnimationFrame(loop);
 root.classList.add('ready');
 }

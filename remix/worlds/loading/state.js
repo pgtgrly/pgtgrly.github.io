@@ -3,6 +3,7 @@
 export const state={
 pin:null,
 now:40,
+step:0,
 at:0,
 p:0,
 w:0,

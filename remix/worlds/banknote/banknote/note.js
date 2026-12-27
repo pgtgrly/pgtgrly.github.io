@@ -14,6 +14,8 @@ export const prints=$$('.print');
 export const stops=$$('.stop');
 
 export const note={
+path:[],
+lift:0,
 W:0,
 H:0,
 D:0,
@@ -38,7 +40,6 @@ inked:false,
 textOf:'',
 again:()=>{},
 };
-export const hand={x:null,y:null,down:0,on:false,moved:0};
 export const tilt=[0,0];
 export const lamp=[-0.3,0.5];
 export const lens={x:0,y:0,R:100,seen:0,zoom:6,big:0};

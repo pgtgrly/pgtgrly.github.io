@@ -12,6 +12,8 @@
 --body: 'Instrument Sans', Arial, sans-serif;
 --head: var(--body);
 --head-w: 800;
+--app-size: 2.75rem;
+--aside-size: max(0.9rem, 0.88em);
 }
 .front {
 overflow-x: clip;
@@ -84,7 +86,7 @@ color: var(--paper);
 border: 0;
 border-radius: 99em;
 padding: 0.42em 1.05em 0.46em;
-min-height: 2.5em;
+min-height: max(2.5em, 44px);
 white-space: nowrap;
 }
 .front button:hover {
@@ -149,12 +151,31 @@ display: flex;
 flex-wrap: wrap;
 gap: 0.2em 1.4em;
 }
-.intro canvas {
-touch-action: pan-y;
-cursor: grab;
+.stop a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+padding-block: 0.45em;
 }
-.intro canvas:active {
-cursor: grabbing;
+.intro nav a {
+padding-block: 0.6em;
+}
+.intro .aside {
+--aside-gap: 0.6rem;
+}
+.deep .tools {
+display: flex;
+flex-wrap: wrap;
+gap: 0.8rem;
+}
+.tools [data-calm] {
+color: var(--ink);
+background: none;
+box-shadow: inset 0 0 0 2px var(--ink);
+}
+.tools [aria-pressed='true'] {
+color: var(--paper);
+background: var(--ink);
 }
 .deep .intro > canvas {
 z-index: 0;
@@ -230,67 +251,74 @@ padding: 2rem clamp(1.4rem, 5vw, 5.5rem) 2.6rem;
 --paper: #8d97a3;
 --ink: #07080c;
 }
-.deep .talks {
-display: flex;
-flex-direction: column;
-justify-content: center;
-gap: 2.2rem;
-}
-.talks .wheel {
-display: none;
-}
-.deep .talks .wheel {
-display: block;
-width: 100%;
-aspect-ratio: 1;
-margin-bottom: 1.2rem;
-}
-.three {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: clamp(1.4rem, 4vw, 4rem);
-line-height: 1.32;
-}
-.three span,
-.mine span {
-display: block;
-margin-top: 0.25em;
-font-size: 0.92em;
-}
-.deep .talks .three {
-width: min(100%, 150vh);
-}
+
 .writing {
 --aside-mark: #fff;
 --paper: #0c0c0d;
 --ink: #fff;
 }
-.writing h2 {
-width: fit-content;
+.deep :is(.talks, .writing) {
+display: grid;
+grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+align-content: center;
+gap: clamp(1rem, 3svh, 2rem) 7vw;
 }
-.deep .writing {
-display: flex;
-flex-direction: column;
-justify-content: center;
-gap: clamp(2.4rem, 7vh, 4.6rem);
-align-items: flex-start;
+.deep :is(.talks, .writing) > :not(.wheels, .field, canvas) {
+grid-column: 1;
 }
+.deep :is(.talks, .writing) .aside {
+--aside-gap: 0;
+}
+.deep :is(.talks, .writing) .odd button {
+display: block;
+margin: 0.7rem 0 0;
+}
+.wheels,
+.field {
+display: none;
+}
+.deep :is(.wheels, .field) {
+display: grid;
+grid-area: 1/2/5/3;
+align-self: center;
+}
+.deep .wheels {
+grid-template-columns: 1fr 1fr;
+gap: 0 4%;
+}
+.wheel {
+aspect-ratio: 1;
+}
+.wheel:first-child {
+grid-column: span 2;
+width: 55%;
+justify-self: center;
+margin-bottom: -3%;
+}
+.deep .field {
+position: absolute;
+inset: -5vw -5vw -5vw 0;
+align-self: stretch;
+}
+.three,
 .mine {
 display: grid;
-gap: 1.1rem;
+gap: 1.05rem;
+line-height: 1.32;
 }
-.deep .mine {
-grid-template-columns: repeat(3, minmax(0, 1fr));
-gap: clamp(3rem, 7vw, 7rem) clamp(3.4rem, 8vw, 8rem);
-width: 100%;
-line-height: 1.3;
-}
-.writing .all,
-.writing .odd {
-width: fit-content;
-}
-.deep .writing .odd {
+.three span,
+.mine span {
 display: block;
+font-size: 0.92em;
+}
+.mine li {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 1.5rem;
+}
+.mine span {
+flex: none;
 }
 .links {
 --paper: #e9e6df;
@@ -312,24 +340,6 @@ height: 100svh;
 display: block;
 margin: 0.8em 0 0;
 }
-.tools {
-position: fixed;
-z-index: 5;
-right: 1.1rem;
-bottom: 1rem;
-}
-.tools button {
-font-size: 1rem;
-background: #111215;
-color: #fff;
-box-shadow: 0 0 0 2px #fff;
-}
-.tools button[aria-pressed='true'] {
-background: #fff;
-color: #111215;
-box-shadow: 0 0 0 2px #111215;
-}
-
 @media (max-width: 759px) {
 .stop {
 font-size: clamp(1.02rem, 4.35vw, 1.6rem);
@@ -339,7 +349,7 @@ padding: 1.8rem 1.35rem;
 font-size: 2.15em;
 }
 .deep .intro h1 {
-min-height: 48svh;
+min-height: 43svh;
 margin: 1.2rem 3vw 0;
 }
 .intro .lede {
@@ -370,31 +380,47 @@ width: 100%;
 .deep .work .spot {
 min-height: 46svh;
 }
-.deep .three {
-grid-template-columns: 100%;
-gap: 1.6rem;
+.deep :is(.talks, .writing) {
+grid-template-columns: minmax(0, 1fr);
+gap: 1.3rem;
 }
-.deep .three li {
-display: grid;
-grid-template-columns: 46% 1fr;
-gap: 1.1rem;
-align-items: center;
+.deep :is(.wheels, .field) {
+grid-area: 2/1/3;
+position: static;
 }
-.deep .three li:nth-child(even) .wheel {
-order: 2;
+.deep .wheels {
+grid-template-columns: repeat(3, 1fr);
+gap: 3%;
 }
-.deep .talks .wheel {
+.wheel:first-child {
+grid-column: auto;
+width: 100%;
 margin: 0;
 }
-.deep .mine {
-grid-template-columns: 100%;
-gap: 3.1rem;
+.deep .writing {
+gap: 0.85rem;
+padding-block: 1.35rem;
 }
-.deep .mine li {
-width: 78%;
+.deep .field {
+height: clamp(9rem, 21svh, 14rem);
+margin-inline: -1.35rem;
 }
-.deep .mine li:nth-child(even) {
-justify-self: end;
+.three,
+.mine {
+gap: 0.7rem;
+}
+.mine li {
+gap: 1rem;
+}
+.mine span {
+flex: 0 0 5.5rem;
+text-align: right;
+}
+.intro nav {
+gap: 0 1rem;
+}
+.deep .tools {
+gap: 0.5rem;
 }
 .odd button {
 display: block;
@@ -403,15 +429,14 @@ margin: 0.7em 0 0;
 .deep .side :is(.odd, .say) {
 text-align: left;
 }
+.deep .side .odd {
+display: flex;
+flex-wrap: wrap;
+gap: 0.7rem;
+}
 .side .odd button {
 display: inline-block;
 margin: 0 0.35em 0 0;
-}
-.deep .studio {
-padding-bottom: 5.4rem;
-}
-.deep .writing {
-padding-bottom: 5.4rem;
 }
 .deep .stop:last-child {
 padding-bottom: 5rem;

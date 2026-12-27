@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "quill", "first_ink": "#000", "title": "Quilling", "says": "One strip of paper, a few thousand coils and a low lamp. Every coil is a spring, and it knows when you touch it.", "theme_color": "#f0ebe2", "og_alt": "The name Pranav Garg made of rolled strips of coloured paper that stand on white card in the light of a low lamp.", "pair": 94, "apps": "fall", "type": ["proza-libre-400.woff2", "proza-libre-700.woff2"], "name_first": true}
+look: {"name": "quill", "first_ink": "#000", "title": "Quilling", "says": "One strip of paper, a few thousand coils and a low lamp. Every coil is a spring, and it knows when you touch it.", "theme_color": "#f0ebe2", "og_alt": "The name Pranav Garg made of rolled strips of coloured paper that stand on white card in the light of a low lamp.", "pair": 94, "apps": "fall", "type": ["proza-libre-400.woff2", "proza-libre-700.woff2"]}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -22,9 +22,9 @@ look: {"name": "quill", "first_ink": "#000", "title": "Quilling", "says": "One s
 <canvas class="screen world" aria-hidden="true"></canvas><div class="edge" aria-hidden="true"></div>
 <header class="stop s-name" data-stop="name">
   <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
-  <h1>{{ t.name }}</h1>
+  <h1>{% assign parts = t.name | split: " " %}{% for part in parts %}<span>{{ part }}</span> {% endfor %}</h1>
   <div class="text"><p class="lede">{{ t.bio }}</p>
-  <p class="aside live">Every coil is a spring. Brush them, or hold one down and let go.</p></div>
+  <p class="aside live">Tap a coil to send a ripple through the paper.</p></div>
 </header>
 <main id="work">
   <section class="stop s-job" data-stop="job" aria-labelledby="h-j"><div class="room" aria-hidden="true"></div>

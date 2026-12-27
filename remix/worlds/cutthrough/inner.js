@@ -27,7 +27,7 @@ import('./cut/paper.js'),
 import('./cut/shapes.js'),
 import('/remix/parts/kit/strokes.js'),
 ])
-.then(([G,{Paper},S,{write}])=>{
+.then(async([G,{Paper},S,{write}])=>{
 G.open(canvas,{antialias:true,stencil:true});
 canvas.addEventListener('webglcontextlost',()=>{
 root.classList.remove('wired');
@@ -39,6 +39,7 @@ still=matchMedia('(prefers-reduced-motion: reduce)').matches,
 C=[244,237,225].map((v)=>v/255),
 T=write([word],{height:1,gap:0.47}),
 fat=0.335;
+await paper.prepare(place);
 let W,
 H,
 K,
@@ -50,7 +51,7 @@ last=0,
 t=9,
 seen=true,
 n=0;
-const lean={x:0,y:0,tx:0,ty:0};
+const lean={x:0,y:0};
 const lay=()=>{
 W=canvas.clientWidth;
 H=canvas.clientHeight;
@@ -100,8 +101,8 @@ n=0;
 const dt=Math.min(0.05,gone/1000);
 t+=dt;
 const e=1-Math.exp(-dt*3.2);
-lean.x+=(lean.tx+0.16*Math.sin(t*0.31)-lean.x)*e;
-lean.y+=(lean.ty-lean.y)*e;
+lean.x+=(0.16*Math.sin(t*0.31)-lean.x)*e;
+lean.y+=(0.1*Math.sin(t*0.23)-lean.y)*e;
 draw();
 };
 lay();
@@ -115,14 +116,6 @@ if(seen&&!was)requestAnimationFrame(tick);
 document.addEventListener('visibilitychange',()=>{
 if(!document.hidden&&seen)requestAnimationFrame(tick);
 });
-addEventListener(
-'pointermove',
-(e)=>{
-lean.tx=(e.clientX/innerWidth-0.5)*2;
-lean.ty=(0.5-e.clientY/innerHeight)*2;
-},
-{passive:true},
-);
 requestAnimationFrame(tick);
 }
 let w=innerWidth,

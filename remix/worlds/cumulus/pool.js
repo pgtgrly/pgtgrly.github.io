@@ -4,34 +4,43 @@ const MOST=2;
 
 export class Pool{
 constructor(){
-const many=Math.min(MOST,Math.max(1,(navigator.hardwareConcurrency||2)-1));
+this.many=Math.min(MOST,Math.max(1,(navigator.hardwareConcurrency||2)-1));
+this.active=0;
 this.queue=[];
-this.free=[];
-for(let i=0;i<many;i++){
-const worker=new Worker(new URL('./cloud/bake.js',import.meta.url),{type:'module'});
-worker.addEventListener('error',(e)=>console.error('worker',e.message,e.filename,e.lineno));
-worker.addEventListener('message',({data})=>{
-const{done}=worker.job;
-this.free.push(worker);
-this.next();
-done(data);
-});
-this.free.push(worker);
 }
+
+
+launch(){
+const worker=new Worker(new URL('./cloud/bake.js',import.meta.url),{type:'module'});
+this.active++;
+let job;
+const next=()=>{
+job=this.queue.shift();
+if(!job){
+this.active--;
+worker.terminate();
+return;
+}
+worker.postMessage({what:job.what,...job.rest});
+};
+worker.addEventListener('error',(e)=>{
+this.active--;
+worker.terminate();
+job.fail(new Error(e.message));
+if(this.queue.length)this.launch();
+});
+worker.addEventListener('message',({data})=>{
+job.done(data);
+next();
+});
+next();
 }
 
 
 ask(what,rest={}){
-return new Promise((done)=>{
-this.queue.push({what,rest,done});
-this.next();
+return new Promise((done,fail)=>{
+this.queue.push({what,rest,done,fail});
+if(this.active<this.many)this.launch();
 });
-}
-
-next(){
-if(!this.queue.length||!this.free.length)return;
-const worker=this.free.shift();
-worker.job=this.queue.shift();
-worker.postMessage({what:worker.job.what,...worker.job.rest});
 }
 }

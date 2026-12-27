@@ -80,7 +80,6 @@ on:{
 '[data-tool]':'plop',
 '.again':'plop',
 scene:'plop',
-stroke:'ooze',
 stop:'ooze',
 app:'ooze',
 '[data-boom], [data-light], [data-do="bomb"]':'splat',

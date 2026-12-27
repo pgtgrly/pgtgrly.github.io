@@ -6,10 +6,13 @@ import{KIND as K}from'../letters/kinds.js';
 import{Mould,V}from'./mould.js';
 import{letters,solid}from'./solid.js';
 
+import words from'/remix/parts/words.js';
+
+const[first,last='']=words.name.toUpperCase().split(/\s+/);
 const DEEP=3.2;
 const LINES=[
-{word:'PRANAV',z:-21,high:11.6,base:18.9,gap:0.26},
-{word:'GARG',z:1,high:10.6,base:3.4,gap:0.3},
+{word:first,z:-21,high:11.6,base:18.9,gap:0.26},
+{word:last,z:1,high:10.6,base:3.4,gap:0.3},
 ];
 
 export function name(scene,material,pages,posts){

@@ -6,6 +6,13 @@ import{NOISE}from'./noise.js';
 const quad=new T.PlaneGeometry(2,2);
 const eye=new T.OrthographicCamera(-1,1,1,-1,0,1);
 export const HEAD=`precision highp float;precision highp int;precision highp sampler2D;`;
+let first=[];
+export async function stoneReady(){
+const surfaces=first;
+first=null;
+await Promise.all(surfaces.map((s)=>s.ready));
+for(const s of surfaces)s.draw();
+}
 export function bake(
 gl,
 w,
@@ -35,11 +42,18 @@ fragmentShader:`${HEAD}in vec2 uv0;out vec4 o;${NOISE}\n${body}`,
 const mesh=new T.Mesh(quad,m);
 mesh.frustumCulled=false;
 const s=new T.Scene().add(mesh);
+const draw=()=>{
 const was=gl.getRenderTarget();
 gl.setRenderTarget(t);
 gl.render(s,eye);
 gl.setRenderTarget(was);
 m.dispose();
+};
+if(first&&gl.getContext().getExtension('KHR_parallel_shader_compile')){
+gl.setRenderTarget(t);
+first.push({ready:gl.compileAsync(s,eye),draw});
+gl.setRenderTarget(null);
+}else draw();
 return t;
 }
 

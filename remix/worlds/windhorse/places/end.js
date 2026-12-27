@@ -164,9 +164,8 @@ const on=()=>{
 if(!me.want)says('flag',{i:l.i});
 me.want=1;
 };
-l.li.onpointerenter=on;
 l.li.onfocusin=on;
-l.li.onpointerleave=l.li.onfocusout=()=>(me.want=0);
+l.li.onfocusout=()=>(me.want=0);
 me.it.piece.least=2.7;
 big.push(me);
 }
@@ -248,7 +247,6 @@ s.gust=
 (s.gust??0)+(near*0.7*Math.min(1.2,wind.blow)-(s.gust??0))*(1-Math.exp(-dt*2));
 }
 },
-hot:()=>false,
 press:()=>false,
 still(){},
 };

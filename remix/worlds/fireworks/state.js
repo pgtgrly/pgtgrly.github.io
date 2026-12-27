@@ -10,12 +10,8 @@ before:0,
 shown:0,
 clock:0,
 train:-900,
-idle:0,
-lastY:-1,
-touching:false,
 hot:null,
 queued:0,
-ink:[],
 };
 
 export const L={};

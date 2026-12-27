@@ -130,6 +130,7 @@ this.app=app;
 }
 
 change(app){
+this.world.shown=null;
 this.goal1=app;
 if(calm()||!this.near){
 this.cast(app);

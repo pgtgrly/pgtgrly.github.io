@@ -233,13 +233,10 @@ scene.add(o);
 let next=town.still?1e9:40;
 town.raining=false;
 town.every((dt)=>{
-if(!town.asked){
 next-=dt;
 if(next<0){
 town.raining=!town.raining;
 next=town.raining?24:75+Math.random()*60;
-town.said?.();
-}
 }
 const w=town.raining?1:0;
 town.wet=clamp(

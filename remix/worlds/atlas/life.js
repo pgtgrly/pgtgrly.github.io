@@ -6,7 +6,7 @@ import{mix,smooth}from'/remix/parts/kit/shape.js';
 import{cv,gl,pLine,s}from'./stage.js';
 import{big,seaAt}from'./land.js';
 import{stamp,moving,cur}from'./printing.js';
-import{along,sea,press2}from'./scene.js';
+import{along,tide,press2}from'./scene.js';
 
 
 export const loop=(p,t)=>{
@@ -149,14 +149,12 @@ s.iceTo=1;
 s.heal=14;
 }
 if(/FLOOD|OCEAN/.test(t)){
-sea.value=45;
-sea.oninput();
+tide(0.45);
 }
 if(/DRY|DESERT|SUN/.test(t)){
 press2('rain',false);
 if(/DRY|DESERT/.test(t)){
-sea.value=-90;
-sea.oninput();
+tide(-0.9);
 }
 }
 };

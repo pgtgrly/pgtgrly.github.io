@@ -128,7 +128,6 @@ show.layout(stand,low);
 }
 move(dt,u){
 this.t+=dt;
-this.stand.move(dt);
 this.show?.move(dt,u);
 this.#inside=u>4.35&&u<5.9?this.#inside+dt:0;
 }
@@ -177,7 +176,7 @@ uCrew:AT.crew,
 uCalm:calm,
 };
 const landed=moon?.at(u)
-?moon.draw({u,C,C0:stand.at(u,false),stand,t,w,h,known,show:this.show,crew:this.crew})
+?moon.draw({u,C,C0:C,stand,t,w,h,known,show:this.show,crew:this.crew})
 :null;
 const flying=this.show?.tell(C,L,u,(half,figure)=>this.crew.draw(half,figure,t))||{
 uCount:0,
@@ -215,7 +214,7 @@ uNeg:u>5.5&&!this.band?1:0,
 
 #rubble(u){
 if(this.band||!this.moon)return[0,0];
-const{E}=this.stand.at(3,false);
+const{E}=this.stand.at(3);
 return[smooth(2.25,3.1,u)*(1-smooth(3.5,3.9,u)),Math.atan2(E[2],E[0])];
 }
 }

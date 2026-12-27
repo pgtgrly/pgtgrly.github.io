@@ -44,7 +44,7 @@ return Math.hypot(x-ax-dx*k,y-ay-dy*k);
 };
 
 
-export function strokesOf(word,tall){
+export function strokesOf(word,tall,gap=LETTER.gap){
 const strokes=[];
 const letters=[];
 let x=0;
@@ -56,9 +56,9 @@ continue;
 }
 for(const line of lines)strokes.push(line.map(([a,b])=>[x+a,b*tall]));
 letters.push([x,x+wide]);
-x+=wide+LETTER.gap;
+x+=wide+gap;
 }
-const wide=x-LETTER.gap;
+const wide=x-gap;
 return{
 wide,
 strokes:strokes.map((s)=>s.map(([a,b])=>[a-wide/2,b])),
@@ -74,30 +74,42 @@ return d;
 };
 
 
-export function roomOf(word,tall,thick=LETTER.thick){
-const{strokes,letters}=strokesOf(word,tall);
-const far=reach(strokes);
+export function roomOf(word,tall,thick=LETTER.thick,gap=LETTER.gap){
+const{strokes,letters}=strokesOf(word,tall,gap);
+const far=reach(strokes),
+last=letters.at(-1)?.[1];
 return(x,y)=>{
 if(y<-0.16)return-1;
 let side=0;
 let inside=0;
+let clear=0;
 for(const[a,b]of letters){
 inside=Math.max(inside,smooth(a-0.1,a,x)*smooth(b+0.1,b,x));
-side=Math.max(side,smooth(b-0.05,b+0.1,x)*smooth(b+LETTER.gap,b+LETTER.gap*0.5,x));
+
+
+if(b!==last){
+const d=Math.abs(x-(b+gap*0.5));
+clear=Math.max(clear,smooth(gap*0.36,gap*0.06,d));
+}
+side=Math.max(side,smooth(b-0.05,b+0.1,x)*smooth(b+gap,b+gap*0.5,x));
 }
 const beside=LEFT+(RIGHT-LEFT)*side;
 let k=beside+(INSIDE-beside)*inside;
 k+=(UP-k)*smooth(tall-0.12,tall+0.08,y);
 k*=1+0.14*Math.sin(x*9.3+y*4.1)*Math.sin(y*11.7-x*3.7);
+k*=1-0.77*clear;
 k+=9*smooth(0.04,-0.16,y);
 return far(x,y)-k*thick;
 };
 }
 
 
-export function wordPuffs(word,{tall=1,seed=5,bank=0,thick=LETTER.thick}={}){
+export function wordPuffs(
+word,
+{tall=1,seed=5,bank=0,thick=LETTER.thick,gap=LETTER.gap}={},
+){
 const r=dice(seed);
-const{wide,strokes,letters}=strokesOf(word,tall);
+const{wide,strokes,letters}=strokesOf(word,tall,gap);
 const far=reach(strokes);
 const out=[];
 const add=(x,y,z,q)=>out.push(x,y,z,q);

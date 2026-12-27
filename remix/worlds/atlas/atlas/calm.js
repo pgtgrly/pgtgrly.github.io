@@ -47,7 +47,7 @@ range.selectNodeContents(walk.currentNode);
 for(const r of range.getClientRects())if(r.width>2)R.push([r.left,r.top,r.right,r.bottom]);
 }
 if(note)
-for(const b of e.querySelectorAll('.go > *')){
+for(const b of e.querySelectorAll('.go > *, .apps-nav')){
 const r=b.getBoundingClientRect();
 if(r.width)R.push([r.left,r.top,r.right,r.bottom]);
 }

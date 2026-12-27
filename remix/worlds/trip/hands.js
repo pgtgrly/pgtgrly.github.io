@@ -24,27 +24,16 @@ curtain:1.2,
 floor:0.6,
 rug:0.67,
 };
-export const point=(e,on)=>{
+export const point=(e)=>{
 eye.x=e.clientX/state.W;
 eye.y=e.clientY/state.H;
-eye.on=on;
+eye.on=true;
 eye.t=state.time;
 eye.name=seen(e.clientX,e.clientY);
 eye.p.copy(RAY);
 };
-addEventListener(
-'pointermove',
-(e)=>{
-if(e.pointerType==='touch')return;
-point(e,!e.target.closest?.('.leaf.on, .top, .knobs'));
-},
-{passive:true},
-);
-document.addEventListener('pointerleave',()=>{
-eye.on=false;
-});
 canvas.addEventListener('click',(e)=>{
-point(e,eye.on);
+point(e);
 poke(eye.name);
 });
 export function poke(name){

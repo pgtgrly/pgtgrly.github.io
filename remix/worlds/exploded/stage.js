@@ -48,7 +48,8 @@ this.sweep=new Sweep(gl);
 const back=paper(),
 key=new T.DirectionalLight(new T.Color(1,0.985,0.96),1.9);
 key.castShadow=true;
-key.shadow.mapSize.set(2048,2048);
+const side=innerWidth<800||this.soft?1024:2048;
+key.shadow.mapSize.set(side,side);
 key.shadow.radius=3.2;
 key.shadow.bias=-0.0006;
 key.shadow.normalBias=0.03;
@@ -65,6 +66,7 @@ const{canvas,look,cam}=this;
 this.vw=canvas.clientWidth||innerWidth;
 this.vh=canvas.clientHeight||innerHeight;
 this.tall=this.vw/this.vh<0.9;
+this.stacked=matchMedia('(max-width: 52rem), (max-aspect-ratio: 9/10)').matches;
 this.dpr=Math.min(devicePixelRatio||1,this.tall?2:1.75);
 look.size(this.vw,this.vh,this.dpr);
 this.sweep.size(look.W,look.H);

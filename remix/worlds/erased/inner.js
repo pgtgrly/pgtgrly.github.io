@@ -28,7 +28,7 @@ import('./coal/marks.js'),
 import('./coal/figures.js'),
 import('/remix/parts/kit/strokes.js'),
 ])
-.then(([G,{Paper},{Marks,length},F,{write}])=>{
+.then(async([G,{Paper},{Marks,length},F,{write}])=>{
 G.open(canvas);
 canvas.addEventListener('webglcontextlost',()=>{
 root.classList.remove('wired');
@@ -39,6 +39,7 @@ marks=new Marks(),
 still=matchMedia('(prefers-reduced-motion: reduce)').matches,
 r=G.rng(9),
 {clamp}=G;
+await G.waitForCoal();
 let W,
 H,
 K,

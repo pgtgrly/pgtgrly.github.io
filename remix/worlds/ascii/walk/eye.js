@@ -3,9 +3,9 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{TAU,clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{calm}from'../page.js';
-import{ground,shore}from'../place/ground.js';
+import{ground}from'../place/ground.js';
 import{V}from'../place/mould.js';
-import{LEGS,NAME,STOPS}from'./stops.js';
+import{HILLTOP,LEGS,NAME,STOPS}from'./stops.js';
 
 const RAD=TAU/360;
 const USUAL=800;
@@ -21,7 +21,14 @@ const view={v:40,h:20,high:3};
 
 const framing=(i)=>{
 const stop=STOPS[i];
-if(w.tall)return{...stop,last:null,...stop.tall};
+if(w.tall){
+const view={...stop,last:null,...stop.tall};
+if(i===HILLTOP&&w.vh<790){
+const[x,y,z]=view.look;
+view.look=[x,y-5.1*smooth(790,640,w.vh),z];
+}
+return view;
+}
 if(i!==NAME)return stop;
 
 const[x,y,z]=stop.look;
@@ -76,26 +83,6 @@ smooth(0.62,1,x),
 .normalize();
 }
 
-function wandering(){
-const f=w.free;
-eye.add(f);
-if(f.lengthSq()<0.01)return;
-for(const wall of w.place.walls){
-spot.copy(eye).applyMatrix4(wall.m);
-const[px,pz]=[wall.W-Math.abs(spot.x),wall.D-Math.abs(spot.z)];
-if(px<=0||pz<=0)continue;
-if(px<pz)spot.x=Math.sign(spot.x)*wall.W;
-else spot.z=Math.sign(spot.z)*wall.D;
-spot.applyMatrix4(wall.m.clone().invert());
-f.x+=spot.x-eye.x;
-f.z+=spot.z-eye.z;
-eye.x=spot.x;
-eye.z=spot.z;
-}
-eye.x=Math.min(eye.x,shore(eye.z)+1);
-eye.y=Math.max(ground(eye.x,eye.z),0.2)+mix(view.high,3,clamp(f.length()/6));
-}
-
 function toWall(){
 let near=Infinity;
 for(const wall of w.place.walls){
@@ -132,9 +119,8 @@ stand(){
 const[i,held,x]=w.at;
 if(x>0&&LEGS[i])walking(i,x);
 else standing(i,held);
-wandering();
-w.heading=Math.atan2(-dir.x,-dir.z)+w.yaw+(calm?0:Math.sin(w.t*0.23)*0.006);
-const pitch=clamp(Math.asin(clamp(dir.y,-1,1))+w.pitch,-1.2,1.3);
+w.heading=Math.atan2(-dir.x,-dir.z)+(calm?0:Math.sin(w.t*0.23)*0.006);
+const pitch=clamp(Math.asin(clamp(dir.y,-1,1)),-1.2,1.3);
 cam.position.copy(eye);
 cam.rotation.set(pitch,w.heading,0,'YXZ');
 const across=(2*Math.atan(Math.tan(view.h*RAD)/(w.vw/w.vh)))/RAD;

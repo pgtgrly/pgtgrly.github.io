@@ -84,8 +84,7 @@ vec4 cloth(vec2 c,vec2 p,out float cover){
   vec3 f=fold(c);
   vec2 d=vec2(0.),g=vec2(0.);
   float ln=0.;
-  pucker(c,uPull,d,g,ln);
-  pucker(c,uPull2,d,g,ln);
+  pucker(c,uSlack,d,g,ln);
   float D=uCut*smoothstep(uEnd-uR.y*.62,uEnd+20.,c.y);
   vec2 q=c+d+f.xy*vec2(5.+9.*D,4.);
   cover=1.;

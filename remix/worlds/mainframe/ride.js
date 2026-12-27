@@ -197,7 +197,7 @@ if(y<this.tops[i]&&i)continue;
 if(i===last)return last;
 const from=this.tops[i]+this.spare[i];
 const k=clamp((y-from)/(this.tops[i+1]-from),0,1);
-return i+smooth(0.07,0.95,k);
+return i+smooth(0.25,0.75,k);
 }
 return 0;
 }

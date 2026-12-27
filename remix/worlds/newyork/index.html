@@ -22,9 +22,10 @@ look: {"name": "newyork", "first_ink": "#fff", "title": "New York walk", "says":
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="stop hero" data-stop="name">
-  <h1>{{ t.name }}</h1>
+  {% include remix/worlds/newyork/theatre.html %}
+  <h1>{% assign parts = t.name | split: " " %}{% for part in parts %}<span>{{ part }}</span> {% endfor %}</h1>
   <div class="board marquee" data-board="marquee"><p>{{ t.bio }}</p></div>
-  <p class="hint aside">Scroll to walk. Drag to look around, and tap things.</p>
+  <p class="hint aside live">Scroll to walk, and tap things.</p>
 </header>
 <main id="walk">
   <section class="stop" data-stop="studio" aria-labelledby="h-studio">
@@ -35,15 +36,14 @@ look: {"name": "newyork", "first_ink": "#fff", "title": "New York walk", "says":
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
-      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p class="go" data-featured><button type="button" data-light>Light the fuse</button></p>{% endif %}
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a>{% if forloop.first %} <button type="button" data-featured data-light class="live">Light the fuse</button>{% endif %}</p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
     </div>
   </section>
   <section class="stop" data-stop="talks" aria-labelledby="h-talks">
     <div class="board enamel" data-board="enamel">
       <h2 id="h-talks">{{ t.job }}</h2>
-      <p>{{ t.talking }}</p><p class="aside moves">Pick a talk and its train comes in.</p>
-      <ul class="lines">{% for k in talks %}<li data-train="{{ forloop.index0 }}" data-place="{{ k.place }}"><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul>
+      <p>{{ t.talking }}</p><p class="aside moves live">Tap a city to call its train.</p>
+      <ul class="lines">{% for k in talks %}<li data-train="{{ forloop.index0 }}" data-place="{{ k.place }}"><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}, <span class="place">{{ k.place }}</span><button class="live" type="button" data-call aria-label="Call the train to {{ k.place | escape }}">{{ k.place }}</button></span></li>{% endfor %}</ul>
     </div>
   </section>
   <section class="stop" data-stop="writing" aria-labelledby="h-writing">

@@ -27,7 +27,6 @@ class Strip{
 constructor(){
 this.glass=new Glass(canvas);
 Object.assign(this,{time:0,head:[0,0],want:[0,0],wide:0,u:0});
-this.build();
 }
 build(){
 const[wide,high]=[canvas.clientWidth,canvas.clientHeight];
@@ -117,11 +116,13 @@ pond:0,
 
 try{
 const strip=new Strip();
+await strip.glass.start();
+strip.build();
 let seen=true;
 let last=0;
 new IntersectionObserver(([e])=>(seen=e.isIntersecting)).observe(canvas);
 addEventListener(
-'pointermove',
+'click',
 (e)=>(strip.want=[(e.clientX/innerWidth)*2-1,1-(e.clientY/innerHeight)*2]),
 {passive:true},
 );

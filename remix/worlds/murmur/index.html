@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "murmur", "first_ink": "#000", "title": "Starlings", "says": "Starlings are mimics. Twenty thousand of them copy a robot and a dog on a jetty.", "theme_color": "#b9c1cb", "og_alt": "The name Pranav Garg written in the sky by thousands of black starlings over still water. A low orange sun is its full stop. A small robot and a robot dog watch from a jetty.", "pair": 50, "apps": "slide", "type": ["newsreader.woff2"], "name_first": true}
+look: {"name": "murmur", "first_ink": "#000", "title": "Starlings", "says": "Starlings are mimics. Twenty thousand of them copy a robot and a dog on a jetty.", "theme_color": "#b9c1cb", "og_alt": "The name Pranav Garg written in the sky by thousands of black starlings over still water. A low orange sun is its full stop. A small robot and a robot dog watch from a jetty.", "pair": 50, "apps": "slide", "type": ["newsreader.woff2"]}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -97,15 +97,18 @@ look: {"name": "murmur", "first_ink": "#000", "title": "Starlings", "says": "Sta
   <section class="act writing night" data-act="writing" aria-labelledby="h-b">
     <div class="say">
       <h2 id="h-b" class="big">Writing</h2>
+      <p class="live aside look">It cools down at night. He keeps hold of it anyway.</p>
       <ul>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
       <p class="go"><a href="/remix/blog/">{{ t.say.posts }}</a></p>
-      <p class="live aside look">It cools down at night. He keeps hold of it anyway.</p>
     </div>
   </section>
 </main>
 <footer class="act end" data-act="end">
   <div class="say">
-    <form class="live" data-ask><label for="ask" class="aside">Give them a word, or one of the two names, and they’ll fly it.</label><span><input id="ask" maxlength="14" autocomplete="off" spellcheck="false"><button>Fly it</button></span></form>
+    <div class="live ask">
+      <p class="aside" id="ask">Give the starlings a word to fly.</p>
+      <p class="go" role="group" aria-labelledby="ask"><button type="button" data-ask>{{ cast.dog }}</button> <button type="button" data-ask>{{ cast.robot }}</button> <button type="button" data-ask>Moon</button></p>
+    </div>
     <p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} </p>
     <p class="go"><a href="#top">Back to the afternoon</a></p>
   </div>

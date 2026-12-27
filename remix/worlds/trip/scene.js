@@ -49,13 +49,31 @@ apps.on(({app,d})=>channel(app,d));
 
 
 let pinned=pin||0;
+
+let cards=[];
+function measure(){
+if(!root.classList.contains('lit'))return;
+const top=document.querySelector('.top').getBoundingClientRect().bottom+28;
+const knobs=document.querySelector('.knobs').getBoundingClientRect();
+const bottom=(knobs.top>innerHeight/2?knobs.top:innerHeight)-18;
+for(const leaf of leaves)leaf.style.removeProperty('transform');
+cards=leaves.map((leaf)=>{
+const b=leaf.getBoundingClientRect();
+const extra=Math.max(0,Math.ceil(b.height-(bottom-top)));
+const start=extra?top-b.top:clamp(0,top-b.top,bottom-b.bottom);
+return{start,extra};
+});
+acts.forEach((a,i)=>a.style.setProperty('--extra',cards[i].extra+'px'));
+state.tops=acts.map((a)=>a.offsetTop);
+}
 const where=()=>{
 if(pin!=null)return pinned;
 const y=scrollY;
 let i=0;
 while(i<LAST&&y>=state.tops[i+1]-1)i++;
 if(i>=LAST)return LAST;
-return i+smooth(0.3,1,(y-state.tops[i])/(state.tops[i+1]-state.tops[i]));
+const from=state.tops[i]+(cards[i]?.extra||0);
+return i+smooth(0.42,1,(y-from)/(state.tops[i+1]-from));
 };
 function fit(){
 state.W=canvas.clientWidth;
@@ -70,18 +88,25 @@ Math.min(devicePixelRatio,phone?1.75:1.6,Math.sqrt(2.7e6/(state.W*state.H))),
 );
 tr.size();
 behind.material.uniforms.uAsp.value=state.W/state.H;
-state.tops=acts.map((a)=>a.offsetTop);
-state.tops[LAST]=Math.min(state.tops[LAST],root.scrollHeight-innerHeight);
+measure();
 }
 function words(at){
 const i=Math.round(at),
 d=Math.abs(at-i);
 leaves.forEach((l,k)=>{
-const o=k===i?1-smooth(0.2,0.34,d):0;
+const o=k===i?1-smooth(0.29,0.46,d):0;
+const card=cards[k];
+if(card&&(card.start||card.extra)){
+const lift=card.start-clamp(scrollY-state.tops[k],0,card.extra);
+l.style.transform='translateY('+lift+'px)';
+}
 l.classList.toggle('on',o>0.02);
 l.style.opacity=o.toFixed(3);
 });
 }
+
+
+const AFTERIMAGE=0.085;
 let since=0,
 wasU=null,
 rush=0;
@@ -92,8 +117,8 @@ since=0;
 {
 const v=wasU==null?0:Math.abs(state.u-wasU)/dt,
 to=Math.max(
-0.8*smooth(0.01,0.16,v),
-bang?0.85*smooth(1.0,1.3,bang.t)*(1-smooth(5.6,6.5,bang.t)):0,
+AFTERIMAGE*smooth(0.08,0.6,v),
+bang?0.16*smooth(1.0,1.3,bang.t)*(1-smooth(5.6,6.5,bang.t)):0,
 );
 rush=state.live
 ?to>rush
@@ -101,7 +126,7 @@ rush=state.live
 :Math.max(to,rush-dt*0.5)
 :0;
 wasU=state.u;
-tr.k.uStick.value=rush;
+tr.k.uStick.value=rush*(1-smooth(LAST-0.5,LAST-0.2,state.u));
 }
 if(!state.live)tr.clear();
 mood();
@@ -121,8 +146,7 @@ if(Math.abs(go-state.u)>1.35){
 state.u=go-Math.sign(go-state.u)*0.6;
 tr.g.uEase.value=1;
 }
-const m=clamp(Math.abs(go-state.u)*0.8,0.3,0.42)*dt;
-state.u+=clamp((go-state.u)*(1-Math.exp(-dt*6)),-m,m);
+state.u+=(go-state.u)*(1-Math.exp(-dt*12));
 if(Math.abs(go-state.u)<0.0008)state.u=go;
 }
 state.calmK+=((state.calm?1:0)-state.calmK)*(state.live?1-Math.exp(-dt*1.5):1);
@@ -132,6 +156,7 @@ U.uRun.value+=dt*0.3*smooth(0.08,0.9,NOW.s);
 since+=dt;
 tr.g.uEase.value=Math.max(0,tr.g.uEase.value-dt*0.8);
 tr.u.uBeat.value+=dt*0.42;
+if(state.time-eye.t>1.6)eye.on=false;
 lean[0]+=((eye.x-0.5)*(eye.on?1:0)-lean[0])*(1-Math.exp(-dt*2));
 lean[1]+=((0.5-eye.y)*(eye.on?1:0)-lean[1])*(1-Math.exp(-dt*2));
 mood();
@@ -168,8 +193,13 @@ addEventListener('focusin',(e)=>{
 const l=e.target.closest?.('.leaf');
 if(!l||pin!=null)return;
 const i=leaves.indexOf(l);
-if(i>=0&&Math.abs(where()-i)>0.02)
-scrollTo({top:state.tops[i]+(i?2:0),behavior:'instant'});
+if(i<0)return;
+const target=e.target.getBoundingClientRect();
+const card=cards[i],
+top=l.getBoundingClientRect().top;
+const inside=target.top-top+target.height/2;
+const offset=clamp(inside-innerHeight/2,0,card?.extra||0);
+scrollTo({top:state.tops[i]+offset,behavior:'instant'});
 });
 document.addEventListener('click',(e)=>{
 const a=e.target.closest?.('a[href^="#"]');
@@ -226,7 +256,17 @@ requestAnimationFrame(frame);
 }
 build();
 fit();
+await Promise.all([document.fonts.ready,look.warm(scene,cam)]);
+root.classList.add('lit');
+measure();
 state.u=where();
+if('ResizeObserver'in window){
+const size=new ResizeObserver(()=>{
+measure();
+words(where());
+});
+for(const leaf of leaves)size.observe(leaf);
+}
 addEventListener('resize',()=>{
 fit();
 if(!state.live)tick(0.001);
@@ -238,7 +278,6 @@ if(!state.live&&pin==null)requestAnimationFrame(()=>tick(0.001));
 },
 {passive:true},
 );
-root.classList.add('lit');
 if(slow)root.classList.add('slow');
 const run=(n)=>{
 for(let i=0;i<n;i++)tick(0.05,i===n-1);
@@ -270,7 +309,7 @@ look.size(state.W,state.H,1);
 tr.size();
 },
 look_at(x,y){
-point({clientX:x*state.W,clientY:y*state.H},true);
+point({clientX:x*state.W,clientY:y*state.H});
 },
 set(k,v){
 ({

@@ -12,8 +12,7 @@ const MOST=9000,
 DENSE=1.9,
 THICK=small?2.5:1.9;
 const BODY=0,
-KEEP_OUT=2,
-CUT=3;
+KEEP_OUT=2;
 
 const list=new Float32Array(8*MOST);
 let n=0,
@@ -110,7 +109,7 @@ BODY,
 }
 };
 const things=(lo,hi)=>{
-const{net,oats,given,bomb,boxes,salt,cuts}=plate;
+const{net,oats,given,bomb,boxes,salt}=plate;
 for(const f of oats.concat(given)){
 if(f.eaten>=NEVER||f.gone||f.y<lo||f.y>hi)continue;
 ring(f,f.r*0.92,f.r*0.3*smooth(0,1.2,net.t-f.eaten)*(f.loved?1.25:1));
@@ -124,7 +123,6 @@ put(d[0],d[1],d[0],d[1],d[2],0.8,KEEP_OUT,0);
 for(const b of boxes)
 if(b[3]>lo&&b[1]<hi)put(b[0]+5,b[1]+5,b[2]-5,b[3]-5,6,1,KEEP_OUT,-1);
 for(const s of salt)put(s.x,s.y,s.x,s.y,s.r*0.95,1.6*clamp((s.end-net.t)/1.5),KEEP_OUT,0);
-for(const c of cuts)put(...c.l,5,1,CUT,0);
 };
 
 export const tell=(run,crowd,S,most)=>{

@@ -19,7 +19,7 @@ font-weight: 400;
 .skip:focus {
 top: 3.6rem;
 }
-@media (min-width: 52.01rem) {
+@media (min-width: 52.01rem) and (min-aspect-ratio: 9/10) {
 .bench .skip:focus {
 top: 0.9rem;
 left: 16rem;
@@ -31,24 +31,12 @@ inset: 0;
 width: 100vw;
 height: 100lvh;
 display: block;
-touch-action: pan-y;
+touch-action: pan-y pinch-zoom;
 opacity: 0;
-transition: opacity 0.6s;
+cursor: pointer;
 }
 .lit .watch {
 opacity: 1;
-}
-.now .watch {
-transition: none;
-}
-.grab {
-cursor: grab;
-}
-.grabbing {
-cursor: grabbing;
-}
-.over {
-cursor: pointer;
 }
 .lines {
 position: fixed;
@@ -77,11 +65,12 @@ left: 0;
 display: flex;
 flex-direction: column;
 align-items: flex-start;
-padding: 1.1rem var(--gutter);
+padding: 0.6rem var(--gutter);
 }
 .top a,
 .top button {
-padding: 0.16rem 0;
+padding: 0.68rem 0;
+min-height: 44px;
 text-decoration: none;
 background: none;
 border: 0;
@@ -164,7 +153,7 @@ font-size: 1.35rem;
 font-weight: 350;
 }
 .lit .act {
-height: 230svh;
+height: 170svh;
 }
 .lit .act.last {
 height: 130svh;
@@ -174,12 +163,13 @@ position: absolute;
 opacity: var(--on, 0);
 }
 .lit .act > .hold {
-position: sticky;
-top: 0;
+position: fixed;
+inset: 0;
 height: 100svh;
 }
 .lit .off .note {
-visibility: hidden;
+pointer-events: none;
+clip-path: inset(100%);
 }
 .tag {
 position: fixed;
@@ -210,12 +200,12 @@ max-width: 15.5rem;
 }
 [data-act='front'] .a {
 left: var(--gutter);
-top: max(11.5rem, 27vh);
-max-width: 18rem;
+top: max(13rem, 32vh);
+max-width: 15rem;
 }
 [data-act='train'] .a {
 left: var(--gutter);
-top: max(11.5rem, 27vh);
+top: max(13rem, 30vh);
 max-width: 17rem;
 }
 .lit .talks {
@@ -246,7 +236,7 @@ scrollbar-width: thin;
 mask-image: linear-gradient(#000 calc(100% - 3rem), #0003);
 }
 .lit .many p {
-font-size: 0.95rem;
+font-size: 1rem;
 line-height: 1.36;
 }
 .many .note {
@@ -279,7 +269,7 @@ display: flex;
 flex-direction: column;
 align-items: flex-start;
 gap: 1.7rem;
-padding: max(11rem, 21svh) var(--gutter) 1rem;
+padding: max(12.6rem, 21svh) var(--gutter) 1rem;
 }
 .lit [data-act='studio'] .note {
 position: static;
@@ -311,12 +301,12 @@ overflow: hidden;
 clip-path: inset(50%);
 white-space: nowrap;
 }
-@media (max-width: 52rem) {
+@media (max-width: 52rem), (max-aspect-ratio: 9/10) {
 .bench .top {
 right: 0;
 flex-direction: row;
 gap: 0 1.1rem;
-padding: 0.5rem 1.15rem;
+padding: 0 1.15rem;
 font-size: 0.96rem;
 background: rgb(241 242 244 / 0.94);
 border-bottom: 1px solid #b9bcc2;
@@ -324,7 +314,7 @@ border-bottom: 1px solid #b9bcc2;
 .note p,
 .note li,
 .tag p {
-font-size: 0.98rem;
+font-size: 1rem;
 line-height: 1.42;
 }
 .note .lede {
@@ -340,7 +330,7 @@ max-width: none !important;
 .lit .act .note.a {
 left: 1.15rem;
 right: 1.15rem;
-top: 4.2rem;
+top: 6.55rem;
 bottom: auto;
 }
 .lit [data-act='dial'] .note.a {
@@ -371,7 +361,7 @@ gap: 0.6rem;
 }
 .lit [data-act='studio'] .hold {
 justify-content: space-between;
-padding: 4.2rem 1.15rem 1.2rem;
+padding: 6.55rem 1.15rem 1.2rem;
 }
 .lit [data-act='studio'] .a {
 opacity: calc(var(--on, 0) * (1 - var(--second, 0)));
@@ -379,20 +369,16 @@ opacity: calc(var(--on, 0) * (1 - var(--second, 0)));
 .lit [data-act='studio'] .b {
 opacity: calc(var(--on, 0) * var(--second, 0));
 }
-[data-act='studio'] .a p {
-font-size: 0.94rem;
+.lit [data-act='studio'] {
+height: 240svh;
 }
 [data-act='studio'] .a .lede {
-font-size: 1rem;
-}
-@media (max-width: 23rem) {
-[data-act='studio'] .a :is(p, .lede) {
-font-size: 0.88rem;
-}
+font-size: 1.05rem;
 }
 .lit [data-act='studio'].second .a,
 .lit [data-act='studio']:not(.second) .b {
-visibility: hidden;
+pointer-events: none;
+clip-path: inset(100%);
 }
 .bench .top a:nth-child(3) {
 display: none;
@@ -415,6 +401,73 @@ left: 1.15rem;
 right: 1.15rem;
 bottom: 4vh;
 width: auto;
+}
+}
+
+.lit .note,
+.lit .tag {
+background: #f4f4f2ed;
+box-shadow:
+0 0 0.7rem 0.48rem #f4f4f2ec,
+0 0 1.5rem 0.2rem #f4f4f2bf;
+}
+.lit .note .look,
+.lit .note .moves {
+color: #363e4c;
+font-size: 0.93rem;
+line-height: 1.53;
+}
+.note a,
+.note button,
+.tag button {
+display: inline-block;
+min-block-size: 44px;
+padding-block: 0.64rem;
+}
+.note :is(li, .big) a,
+.talks .note a {
+padding-block: 0.36rem;
+}
+.lit [data-act='studio'] .note,
+.lit .tag {
+max-height: calc(100svh - 8rem);
+overflow-y: auto;
+scrollbar-width: thin;
+}
+@media (min-width: 52.01rem) and (min-aspect-ratio: 9/10) {
+.lit [data-act='studio'] .hold {
+gap: 1.25rem;
+}
+.lit [data-act='studio'] .note {
+max-height: none;
+flex: 0 1 auto;
+}
+.lit [data-act='studio'] .a {
+flex-shrink: 0;
+}
+}
+@media (max-width: 52rem), (max-aspect-ratio: 9/10) {
+.lit [data-act='studio'] .hold {
+display: block;
+}
+.lit [data-act='studio'] .note {
+position: absolute;
+}
+.lit [data-act='studio'] .note.b {
+inset: auto 1.15rem 1.2rem;
+}
+.lit [data-act='beat'] .a {
+max-height: calc(100svh - 8rem);
+}
+.lit .talks {
+max-height: calc(100svh - 14rem);
+overflow-y: auto;
+scrollbar-width: thin;
+}
+.lit [data-act='back'] .note.a {
+right: 33vw;
+max-height: calc(100svh - 8rem);
+overflow-y: auto;
 }
 }
 
@@ -442,7 +495,6 @@ html:not(.lit) h1 {
 grid-column: 1 / -1;
 }
 html:not(.lit) .moves,
-html:not(.lit) [data-act='front'],
 html:not(.lit) .turned {
 display: none;
 }
@@ -523,7 +575,7 @@ letter-spacing: -0.03em;
 --exits-pad: 0.5rem;
 --exits-gap: 0.3rem;
 }
-@media (max-width: 52rem) {
+@media (max-width: 52rem), (max-aspect-ratio: 9/10) {
 :root {
 --exits-top: 54px;
 --exits-side: 16px;

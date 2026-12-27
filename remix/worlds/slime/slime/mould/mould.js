@@ -8,9 +8,9 @@ import{eat}from'./food.js';
 
 
 const keep=(m,lo,hi,dt)=>{
-const{strong,sore,ends,wet,kin,D,Q,t}=m;
+const{strong,ends,wet,kin,D,Q}=m;
 for(let e=lo*4;e<hi*4;e++){
-if(!strong[e]||sore[e]>t)continue;
+if(!strong[e])continue;
 const n=e>>2,
 o=ends[e];
 if(wet[n]>=NEVER||wet[o]>=NEVER||kin[n]!==kin[o])continue;

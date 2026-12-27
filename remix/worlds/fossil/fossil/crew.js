@@ -370,16 +370,7 @@ if(him.burst>=0)apart(dt);
 
 if(at.work&&!at.fear&&at.work.next(dt).done)at.work=null;
 if(!at.work){
-if(
-!still&&
-w&&
-!at.fear&&
-hand.on&&
-hand.idle<0.2&&
-Math.hypot(hand.vx,hand.vy)>160&&
-roams(hand.x,hand.y)&&
-!(w.dwell>2)
-){
+if(!still&&w&&!at.fear&&hand.on&&hand.idle<0.2&&roams(hand.x,hand.y)&&!(w.dwell>2)){
 at.work=chase();
 at.work.next();
 }

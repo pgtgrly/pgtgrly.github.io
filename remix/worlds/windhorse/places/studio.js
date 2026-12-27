@@ -311,6 +311,7 @@ rest:true,
 tall:4,
 draw:(b)=>sign(b,show.app,s,show.which),
 });
+canvas.piece.done=wood.piece.done=1;
 canvas.reach=s;
 canvas.wood=wood;
 }
@@ -332,6 +333,7 @@ depth:0.5,
 tall:1,
 draw:(b)=>block(b,tile.letter,tile.i),
 });
+it.piece.done=1;
 it.show=!tile.late;
 return{...tile,it,at:tile.i,from:tile.i,t:9};
 });
@@ -602,15 +604,6 @@ walker.x=man.x;
 walker.y=top+path[2]-arch(man.x,span[0],span[2],span[3]);
 walker.flip+=(man.way-walker.flip)*(1-Math.exp(-dt*7));
 },
-hot:(x,y)=>
-near2(iron,x,y,0.95)||
-near2(hound,x,y,1.2)||
-near2(walker,x,y,1.3)||
-near2(toy,x,y,0.5)||
-(canvas&&
-Math.abs(x-canvas.x)<canvas.reach&&
-Math.abs(y-canvas.y)<canvas.reach&&
-apps.list.length>1),
 press(x,y){
 if(near2(iron,x,y,0.95)&&show.app===game)this.light();
 else if(near2(toy,x,y,0.5)){

@@ -52,7 +52,7 @@ return this.#sharp[this.#part];
 
 async start(){
 const{scene}=this;
-while(pinned===null&&!scene.done)await soon();
+while(!scene.done)await soon();
 scene.ready();
 if(!this.size())return;
 this.advance(0.02);
@@ -104,7 +104,7 @@ let d=(go-this.u)*Math.min(1,dt*4.5);
 const next=this.u+d;
 if(Math.max(this.u,next)>5&&Math.min(this.u,next)<5.95){
 
-const most=dt*(Math.abs(go-this.u)>1.2?0.6:0.42);
+const most=dt*(Math.abs(go-this.u)>1.2?2.5:1.35);
 d=clamp(d,-most,most);
 }
 this.u+=d;
@@ -183,49 +183,14 @@ addEventListener('scroll',again,{passive:true});
 
 #listen(){
 const{page,scene}=this;
-const{turn,lean}=scene.stand;
 const put=(e)=>[
 ((e.clientX/innerWidth)*2-1)*scene.stand.asp,
 1-(e.clientY/innerHeight)*2,
 ];
 const isOnWords=(e)=>e.target.closest?.('a, button, p, ul, h1, h2, h3');
-let moved=0;
-let last=[0,0];
-addEventListener(
-'pointermove',
-(e)=>{
-if(!e.movementX&&!e.movementY)return;
-lean.tx=(e.clientX/innerWidth)*2-1;
-lean.ty=(e.clientY/innerHeight)*2-1;
-if(!turn.held){
-if(e.pointerType==='mouse')
-root.classList.toggle('over',!isOnWords(e)&&!!scene.who(...put(e),this.u));
-return;
-}
-const dx=e.clientX-last[0];
-const dy=e.clientY-last[1];
-last=[e.clientX,e.clientY];
-moved+=Math.abs(dx)+Math.abs(dy);
-turn.a-=dx*0.0045;
-turn.i=clamp(turn.i+dy*0.003,-0.7,0.7);
-root.classList.toggle('held',moved>6);
-this.again?.();
-},
-{passive:true},
-);
-addEventListener('pointerdown',(e)=>{
-if(e.button||isOnWords(e))return;
-turn.held=true;
-last=[e.clientX,e.clientY];
-moved=0;
+addEventListener('click',(e)=>{
+if(!isOnWords(e)&&getSelection()?.isCollapsed)this.#press(...put(e));
 });
-const off=(e)=>{
-if(!turn.held)return;
-turn.held=false;
-root.classList.remove('held');
-if(e.type==='pointerup'&&moved<7)this.#press(...put(e));
-};
-for(const n of['pointerup','pointercancel'])addEventListener(n,off);
 document.querySelector('[data-drop]')?.addEventListener('click',()=>{
 scene.show.drop();
 this.again?.();

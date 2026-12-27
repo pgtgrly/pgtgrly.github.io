@@ -272,8 +272,6 @@ const say=(n)=>()=>{
 hot=n;
 go();
 };
-li.addEventListener('pointerenter',say(i));
-li.addEventListener('pointerleave',say(-1));
 li.addEventListener('focusin',say(i));
 li.addEventListener('focusout',say(-1));
 });

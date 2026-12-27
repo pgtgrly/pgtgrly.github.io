@@ -77,7 +77,7 @@ const at=layout(P),
 [X,Y]=at.badge,
 z=zone(cx,0,P(33,13.4),P(20.2,27.4),{z:CARD});
 z.floor=P(-10.6,-13);
-z.rest=P([cx+6.5,-9.75],[cx-1,-13.4]);
+z.rest=P([cx+11,-10.3],[cx+3,-13.55]);
 const dark=D.paper([0.043,0.058,0.09],{dark:1,raw:1,cell:0.09,rough:0.9}),
 block=D.block(card.x[0],card.y[0],card.x[1],card.y[1],CARD,dark,0.28);
 block.children[1].material=new T.MeshStandardMaterial({color:'#12151d',roughness:0.9});
@@ -94,7 +94,7 @@ ledge(z,topOf(b.cap[0]-0.62,b.cap[0]+0.5,b.cap[1]+0.05),{z:TOP,land:()=>(landed=
 
 boxed(z,'.b-studio',P(cx-3.7,cx-6.15),P(8.75,12.35),P(19.2,12.5),{
 wait:0.2,
-fs:P(41,32),
+fs:P(41,36),
 h:P(7.1,8.8),
 });
 let notes=null;
@@ -102,7 +102,7 @@ if(list.length){
 notes=pad({D,scene,z,...note,roll:at.roll});
 boxed(z,'.b-pop',note.x+P(0.7,0.5),note.y-P(0.6,0.45),note.w-P(1.3,0.9),{
 z:0.366,
-fs:P(35,34),
+fs:P(35,36),
 h:note.y-note.low-0.9,
 });
 }

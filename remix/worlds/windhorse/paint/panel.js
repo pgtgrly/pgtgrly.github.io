@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{prepared}from'/remix/parts/linking.js';
 const VERTEX=`#version 300 es
 precision highp float;
 precision highp int;
@@ -204,8 +205,6 @@ const compile=(gl,type,text)=>{
 const s=gl.createShader(type);
 gl.shaderSource(s,text);
 gl.compileShader(s);
-if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)&&!gl.isContextLost())
-throw new Error(gl.getShaderInfoLog(s));
 return s;
 };
 const FIELD=[192,128];
@@ -226,8 +225,6 @@ const program=gl.createProgram();
 gl.attachShader(program,compile(gl,gl.VERTEX_SHADER,VERTEX));
 gl.attachShader(program,compile(gl,gl.FRAGMENT_SHADER,fragment(what)));
 gl.linkProgram(program);
-if(!gl.getProgramParameter(program,gl.LINK_STATUS)&&!gl.isContextLost())
-throw new Error(gl.getProgramInfoLog(program));
 return{
 program,
 at:new Proxy({},{get:(kept,k)=>(kept[k]??=gl.getUniformLocation(program,k))}),
@@ -240,6 +237,16 @@ this.cam={x:0,y:0,w:8,h:5};
 this.light=[0,0,1];
 this.lean=[0,0];
 this.time=0;
+}
+async ready(){
+const gl=this.gl;
+await prepared(
+gl,
+this.ways.map(({program})=>program),
+);
+for(const{program}of this.ways)
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))
+throw new Error(gl.getProgramInfoLog(program)||'The cloth could not be painted');
 }
 #texture(unit,w,h,format,inner,type,data,{filter,wrap,mips}){
 const gl=this.gl;

@@ -20,10 +20,10 @@ look: {"name": "marble", "first_ink": "#fff", "title": "Marble machine", "says":
 <a class="skip" href="#work">Skip to the work</a>
 {% include remix/exits.html %}
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
-<nav class="top" data-over aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" data-over aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
 <header class="stop hero" data-stop="name">
-  <h1>Pranav Garg</h1>
-  <div class="sign cream" data-at="0" data-plate="cream"><p class="lede">{{ t.bio }}</p><p class="hint aside">Scroll to follow a marble. Tap one to ride it.</p></div>
+  <h1>{{ t.name }}</h1>
+  <div class="sign cream" data-at="0" data-plate="cream"><p class="lede">{{ t.bio }}</p><p class="hint aside">Scroll along the rails. Tap to drop more marbles.</p></div>
 </header>
 <main id="work">
   <section class="stop" data-stop="job" aria-labelledby="h-job"><div class="sign cream" data-at="1" data-plate="cream">
@@ -49,7 +49,7 @@ look: {"name": "marble", "first_ink": "#fff", "title": "Marble machine", "says":
   <h2>That’s the bottom</h2><p class="aside look">The lift takes the marbles back up. You can go with them.</p>
   <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p class="go"><a href="#top">Back to the top</a></p></div>
 </footer>
-<p class="keys" data-over><button type="button" data-do="ride" aria-pressed="false">Ride a marble</button><button type="button" data-do="gate">Shut the gate</button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
+<p class="keys" data-over><button type="button" data-do="gate">Shut the gate</button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <script type="module" src="/remix/worlds/marble/start-kit.js"></script>
 </body>
 </html>

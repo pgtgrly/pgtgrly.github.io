@@ -148,7 +148,7 @@ height: 100svh;
 overflow: hidden;
 }
 .js .run {
-height: 1400vh;
+height: 900svh;
 }
 .js .view > :not(.glass) {
 transition: opacity 0.5s;
@@ -254,7 +254,7 @@ padding: 1.1rem 1.4rem;
 }
 .js .shops .sign {
 width: 21rem;
---app-size: 2.5rem;
+--app-size: 3rem;
 }
 .js .end .sign {
 width: 21rem;
@@ -273,12 +273,6 @@ cursor: pointer;
 .ring {
 width: 3.4rem;
 height: 3.4rem;
-margin-top: -2.6rem;
-}
-}
-@media (max-height: 655px) and (max-aspect-ratio: 9/10) {
-.ring {
-margin-top: -4.6rem;
 }
 }
 .js .front .aside,
@@ -310,9 +304,9 @@ font-size: 2.3rem;
 margin-top: 0.25rem;
 }
 .tall.js :is(.talks, .writing) .sign {
-width: 13rem;
-padding: 0.5rem 0.7rem 0.6rem;
-font-size: 0.9375rem;
+width: min(15.5rem, 78vw);
+padding: 0.52rem 0.7rem 0.6rem;
+font-size: 1rem;
 }
 .tall.js :is(.talks, .writing) .sign span {
 margin-top: 0.15rem;
@@ -560,4 +554,25 @@ background: linear-gradient(#221434bb 50%, transparent 78%);
 .inner .sheet {
 margin-bottom: 0;
 }
+}
+.tall.js:is([data-chamber='talks'], [data-chamber='writing']) .sound {
+top: max(0.35rem, env(safe-area-inset-top));
+bottom: auto;
+left: max(0.85rem, env(safe-area-inset-left));
+right: auto;
+}
+.front .sign a,
+.front .knob,
+.front .shops .apps-nav button {
+min-height: 48px;
+align-content: center;
+}
+.front :is(.studio, .shops) .sign a {
+display: inline-block;
+}
+.front .sign a:focus-visible {
+outline-offset: 1px;
+}
+.front .fire .knob {
+min-height: 52px;
 }

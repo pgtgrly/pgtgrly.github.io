@@ -192,11 +192,6 @@ ask(text){
 this.#asked=text.trim();
 this.#dream=0;
 }
-
-dream(word){
-this.dreamt=word;
-this.#dream=0;
-}
 #words(){
 const{view,words,u,time}=this;
 const night=u<2.72?'chase':u<3.6?'evening':u<4.4?'night':'morning';
@@ -214,7 +209,7 @@ this.dreaming=((this.dreaming??-1)+1)%this.dreams.length;
 const box=wide
 ?{x:w*0.68,y:h*0.27,w:w*0.42,h:h*0.13}
 :{x:w*0.5,y:h*(view.short||w>=700?0.085:0.13),w:w*0.74,h:h*0.07};
-words.now=drawing(line(this.dreamt??this.dreams[this.dreaming],box,0.8),{
+words.now=drawing(line(this.dreams[this.dreaming],box,0.8),{
 sway:0.7*view.sway,
 });
 }else if(night==='morning'&&this.#asked){
@@ -284,17 +279,18 @@ this.flock.fright(...at,0.9);
 this.sound?.play('mimic');
 }
 
+
 scatter(){
-const{at,go}=this.flock;
-this.#made.air=cloth(
-{x:-this.view.w*0.1,y:0,w:this.view.w*1.1,h:this.view.h*0.7},
-{seed:11},
-);
-this.flock.make(this.#made.air);
-this.flock.settle();
-for(let i=0;i<at.length;i+=4)go[i]=300;
-this.#made.air=null;
-this.remake([0,this.view.h*0.3]);
+const{at,go,count,own,late}=this.flock;
+const{w,h}=this.view;
+for(let i=0;i<count;i++){
+const k=i*4;
+if(own[k]>0.15)continue;
+at[k]-=(0.12+own[k+1]*0.28)*w;
+at[k+1]-=h*own[k+2]*0.16;
+go[k]=100+own[k+3]*200;
+late[i]=own[k+3]*0.3;
+}
 }
 
 lighten(){

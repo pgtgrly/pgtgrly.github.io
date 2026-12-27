@@ -45,8 +45,7 @@ canvas=$('canvas.court'),
 page=document.documentElement;
 const titles=(stop)=>
 [...document.querySelectorAll(`[data-stop=${stop}] .list a`)].map((a)=>a.textContent.trim());
-const dice=rng(11),
-TAU=Math.PI*2;
+const dice=rng(11);
 let court,
 floor,
 drawn,
@@ -55,13 +54,13 @@ wide,
 scale=1;
 const s={
 u:0,
-t:0,
-rain:0,
+t:FIRST_DROP+GUST,
+rain:0.42,
 storm:0,
 sunny:1,
 front:0,
 dry:0,
-wetness:0,
+wetness:0.88,
 mirror:0,
 thirst:0.4,
 loyal:0.17,
@@ -584,7 +583,7 @@ u>2.6
 :u>1.5
 ?smooth(4+i*2.5,6+i*2.5,(s.onDials=u>1.5?(s.onDials??0)+dt/3:0))
 :0;
-if(!d.held)d.angle=Math.abs(d.angle)<0.004?0:d.angle-clamp(d.angle,-1,1)*help*dt*1.1;
+d.angle=Math.abs(d.angle)<0.004?0:d.angle-clamp(d.angle,-1,1)*help*dt*1.1;
 court.dials[i*4+3]=d.angle;
 });
 const stuck=floor.dials.findIndex((d)=>Math.abs(d.angle)>0.09);
@@ -604,19 +603,9 @@ clamp((hand.x-floor.den.bomb[0])*0.4,-1,1),
 clamp((hand.y-floor.den.bomb[1]-0.4)*0.5,-1,1),
 ];
 if(drawn.draw(court.time,{letters:s.letters}))drawn.changed=true;
-
-const doing=hand.tick(dt);
 court.pour.fill(0);
-if(doing==='pour'){
-court.pour.set([hand.x,hand.y,0.055,0.09]);
-splash(hand.x,hand.y,0.09,5);
-sound.play('pour',{gap:0.07,pan:side(hand.x,hand.y)});
-}
 if(s.bang<0||s.t-s.bang>2)
-s.keep=
-doing==='keep'
-?[hand.x,hand.y,toward(s.keep[2],0.62,4,dt),0]
-:[s.keep[0],s.keep[1],s.keep[2]<0.05?0:toward(s.keep[2],0,5,dt),0];
+s.keep=[s.keep[0],s.keep[1],s.keep[2]<0.05?0:toward(s.keep[2],0,5,dt),0];
 if(s.rain>0.003)court.land(rainOn(dt));
 court.step(dt,s,more);
 shadeWords(dt);
@@ -627,7 +616,6 @@ const paint=()=>court.draw(cam,s,things());
 const near=(p,x,y,r)=>Math.hypot(x-p[0],y-p[1])<r;
 const hand=new Hands(canvas,{
 ground,
-middle:(i)=>[floor.dials[i].x,floor.dials[i].y],
 pick(x,y){
 const i=floor.dials.findIndex((d)=>near([d.x,d.y],x,y,d.r)),
 {den,field:f}=floor;
@@ -637,13 +625,11 @@ if(near(floor.eye,x,y,0.9))return'eye';
 if(x>f.x&&y>f.y&&x<f.x+f.w&&y<f.y+f.h)return'mark';
 return s.letters?drawn.under(x,y):null;
 },
-turn(i,by,held){
+turn(i){
 const d=floor.dials[i];
-if(Math.abs(by)>0.004)sound.play('grind',{gap:0.16,pan:side(d.x,d.y)});
-if(!held&&Math.abs(d.angle)<0.16)sound.play('home');
-d.angle=((((d.angle+by+Math.PI)%TAU)+TAU)%TAU)-Math.PI;
-d.held=held;
-if(!held&&Math.abs(d.angle)<0.16)d.angle=0;
+const next=Math.abs(d.angle)<0.01?Math.PI/2:Math.max(0,Math.abs(d.angle)-Math.PI/6);
+d.angle=next*(Math.sign(d.angle)||1);
+sound.play(next?'grind':'home',{gap:0.12,pan:side(d.x,d.y)});
 },
 splash(x,y){
 splash(x,y,0.2,34);
@@ -672,16 +658,6 @@ court.seek.set([x,y,0.01,court.kindAt(x,y)]);
 court.seek[6]=0;
 sound.play('search',{pan:side(x,y)});
 }
-
-document.querySelectorAll('[data-stop=writing] .list a').forEach((a,i)=>{
-const redo=()=>{
-if(!court.sand||!court.sand.due[i]||court.sand.done[i]<1)return;
-court.dent([court.sand.again(i)]);
-court.sand.hurry=i;
-};
-a.addEventListener('pointerenter',redo);
-a.addEventListener('focus',redo);
-});
 $('.fire')?.addEventListener('click',()=>light());
 $('.seek')?.addEventListener('click',()=>search());
 $('.turn')?.addEventListener('click',()=>floor.dials.forEach((d)=>(d.angle=0)));
@@ -760,7 +736,6 @@ settle(now===LAST?260:70);
 addEventListener('scroll',look,{passive:true});
 addEventListener('resize',()=>settle(1));
 addEventListener('click',()=>settle(150));
-addEventListener('pointerup',()=>settle(20));
 s.t=FIRST_DROP+GUST;
 look();
 return settle;
@@ -825,7 +800,7 @@ if(document.hidden){
 last=0;
 return;
 }
-const gap=now-(last||now-16);
+const gap=now-(last||now-36);
 last=now;
 judge(gap);
 let left=clamp(gap/1000,0.001,0.24);

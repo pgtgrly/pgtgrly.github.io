@@ -180,7 +180,7 @@ edge:[x1,y1],
 tree:{at:on(first,slim?0.3:0.27),size:slim?0.95:1.15},
 
 home:slim
-?{x:[look.x-0.3,right+look.over+0.72],y:[-6.4,14.2]}
+?{x:[look.x-0.3,right+look.over+0.72],y:[-5.02,15.58]}
 :{x:[0.4,right+look.over+1.1],y:[-0.35,11.65]},
 };
 };

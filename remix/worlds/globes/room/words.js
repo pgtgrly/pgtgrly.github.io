@@ -1,23 +1,81 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-const sections=[...document.querySelectorAll('.stop')];
-let was=null;
-export function words(u){
-const near=sections.map((_,i)=>Math.abs(u-i)<0.4);
-const key=near.join();
-if(key===was)return;
-was=key;
-sections.forEach((s,i)=>s.classList.toggle('here',near[i]));
+const sections=[...document.querySelectorAll('.stop')].map((el)=>({
+el,
+text:el.querySelector('.text'),
+top:0,
+span:1,
+more:0,
+lift:0,
+}));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const last=sections.length-1;
+export function rest(p){
+const k=Math.round(p),
+d=p-k,
+m=Math.max(0,(Math.abs(d)-0.255)/0.245);
+return reduced.matches?k:k+Math.sign(d)*0.5*m*m;
+}
+export function place(){
+const y=Math.max(0,scrollY);
+for(let i=0;i<last;i++){
+const s=sections[i];
+if(y<sections[i+1].top)return i+Math.max(0,(y-s.top-s.more)/(s.span-s.more));
+}
+return last;
 }
 
-const tall=new ResizeObserver((all)=>{
-for(const{target}of all)target.style.setProperty('--tall',`${target.offsetHeight}px`);
+export function pageFor(u){
+const k=Math.max(0,Math.min(last,Math.floor(u))),
+s=sections[k];
+const p=k+(u===k?0:(s.more+(u-k)*(s.span-s.more))/s.span);
+return p<1?p*0.7:p-0.3;
+}
+function slide(){
+for(const s of sections){
+const lift=Math.round(Math.max(0,Math.min(s.more,scrollY-s.top)));
+if(lift===s.lift)continue;
+s.lift=lift;
+s.el.style.setProperty('--lift',lift+'px');
+}
+}
+function measure(){
+for(const s of sections)s.el.style.setProperty('--tall',s.text.offsetHeight+'px');
+const heights=sections.map(({text,lift})=>{
+const b=text.getBoundingClientRect();
+return Math.max(0,Math.ceil(b.bottom+lift-innerHeight+12));
 });
-document.querySelectorAll('.stop .text').forEach((t)=>tall.observe(t));
+sections.forEach((s,i)=>{
+s.more=i?heights[i]:0;
+s.el.style.setProperty('--more',s.more+'px');
+s.el.classList.toggle('long-label',s.more>0);
+});
+for(const s of sections){
+const b=s.el.getBoundingClientRect();
+s.top=b.top+scrollY;
+s.span=b.height;
+}
+slide();
+}
+measure();
+const observer=new ResizeObserver(measure);
+for(const s of sections)observer.observe(s.text);
+addEventListener('resize',measure);
+addEventListener('scroll',slide,{passive:true});
 
+let current=-1;
+export function words(u){
+const i=Math.abs(Math.round(u)-u)<0.445?Math.round(u):-1;
+if(current===i)return;
+current=i;
+sections.forEach((s,k)=>s.el.classList.toggle('here',k===i));
+}
 addEventListener('focusin',(e)=>{
-const s=e.target.closest?.('.stop');
-if(!s||!e.target.matches(':focus-visible')||!window.world)return;
-const i=sections.indexOf(s);
-if(Math.abs(window.world.u-i)>0.3)scrollTo({top:window.world.scrollFor(i),behavior:'instant'});
+const section=e.target.closest?.('.stop');
+if(!section||!e.target.matches(':focus-visible'))return;
+const s=sections.find((item)=>item.el===section);
+if(!s||(s.el.classList.contains('here')&&!s.more))return;
+const b=e.target.getBoundingClientRect(),
+offset=b.top+b.height/2+s.lift-innerHeight*0.58;
+scrollTo({top:s.top+Math.min(s.more,Math.max(0,offset)),behavior:'instant'});
 });

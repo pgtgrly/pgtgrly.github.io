@@ -56,6 +56,8 @@ float motif(vec2 q){q.x=abs(q.x);float d=el(q,vec2(0,.0),vec2(.066,.088),0.);d=m
 height:`vec2 a=fract(p)-.5,b=fract(p+.5)-.5;float d=max(motif(a),motif(b));float g=cos(6.2832*p.x)*.5+cos(6.2832*p.y)*.5+.18*sin(12.566*p.x)*sin(12.566*p.y);float band=max(smoothstep(.045,.03,abs(abs(g)-.07)),0.);float m=smoothstep(-.0015,.0015,d);float line=smoothstep(.0022,.0008,abs(d-.0055));m=max(m-line*.75,band*.8*(1.-m));h=m*.003+tf(p,9.)*.004+tn(p*300.,300.)*.0006;id=vec3(m,tf(p,5.),0.);`,
 colour:`c=mix(vec3(.013,.058,.044),vec3(.052,.165,.112),id.x);c*=.72+.56*id.y;float w=tf(p*1.,3.);c=mix(c,vec3(.1,.085,.035),smoothstep(.55,.8,w)*.35);rough=mix(.78,.46,id.x);`,
 });
+const pause=()=>new Promise((done)=>setTimeout(done,0));
+await pause();
 const boards=look.tile({
 size:1024,
 bump:1,
@@ -70,6 +72,7 @@ head:GRAIN,
 height:`float g=gn(vec2(p.x*60.,p.y*4.),vec2(60.,4.)),s=gn(vec2(p.x*18.+g*.8,p.y*2.),vec2(18.,2.));h=.002*g+.003*s;id=vec3(g,s,0.);`,
 colour:`c=mix(vec3(.042,.017,.009),vec3(.135,.055,.026),id.x*.35+id.y*.65);rough=.3+.22*id.x;`,
 });
+await pause();
 const cloth=look.tile({
 size:512,
 bump:0.9,
@@ -163,6 +166,7 @@ fill=new T.HemisphereLight('#6f86a8','#2a1a12',0.1),
 wash=new T.PointLight('#ffb878',0,0,1.6);
 scene.add(fill,wash);
 
+await pause();
 
 const things={
 stand:P.coatStand(M),
@@ -171,22 +175,41 @@ table:P.table(M),
 lamp:P.lamp(M),
 chair:P.chair(M),
 toy:P.toy(M),
-bomb:P.theBomb(M),
+bomb:null,
 },
 hold=new T.Group();
 scene.add(hold);
-for(const n of['stand','table','lamp','chair','toy','bomb'])hold.add(things[n]);
-scene.add(things.bomb.plate);
-const seats=Array.from({length:4},()=>{
+for(const n of['stand','table','lamp','chair','toy'])hold.add(things[n]);
+const seats=[],
+blocks=[];
+
+
+function furniture(k){
+if(k===1&&!seats.length){
+for(let i=0;i<4;i++){
 const g=new T.Group();
 g.a=P.covered(M);
 g.b=P.occupied(M);
 g.add(g.a,g.b);
+g.visible=false;
 scene.add(g);
-return g;
-}),
-blocks=tiles.map(({letter,i})=>P.block(M,letter,i%2===1));
-for(const b of blocks)scene.add(b);
+seats.push(g);
+}
+}
+if(k===2&&!things.bomb){
+furniture(1);
+const b=(things.bomb=P.theBomb(M));
+b.visible=b.plate.visible=false;
+hold.add(b);
+scene.add(b.plate);
+for(const{letter,i}of tiles){
+const tile=P.block(M,letter,i%2===1);
+tile.visible=false;
+blocks.push(tile);
+scene.add(tile);
+}
+}
+}
 let chest=new T.Group();
 const house=new T.Group(),
 pictures=new T.Group();
@@ -330,6 +353,7 @@ leaf.position.set(X.door-X.dw/2+0.01,0.005,-0.03);
 leaf.rotation.y=a;
 };
 function set(k){
+furniture(k);
 const n=times[k],
 f=frameOf(k),
 t=torn(k),
@@ -343,7 +367,8 @@ tear.value=t.tx;
 area.value.set(t.r.x,t.r.y,1/t.r.w,1/t.r.h);
 m.toy.scale.setScalar(1);
 m.lamp.scale.setScalar(1);
-for(const o of[...hold.children,...seats,...blocks,m.bomb.plate])o.visible=false;
+for(const o of[...hold.children,...seats,...blocks])o.visible=false;
+if(m.bomb)m.bomb.plate.visible=false;
 hold.scale.set(1,1,1);
 hold.position.set(0,0,0);
 hold.rotation.set(0,0,0);
@@ -730,12 +755,7 @@ ghost=$('.ghost'),
 gx=ghost.getContext('2d');
 let lid=0,
 wink=null,
-seenBlink=false,
-nextBlink=3.4,
-held=0,
-rest=0,
-lastY=-1,
-shut=0;
+seenBlink=false;
 const LEN=[0.1,0.13,0.2],
 blink=(act,stay=0.13)=>{
 if(wink){
@@ -755,7 +775,7 @@ if(wink){
 wink.t+=dt;
 const a=LEN[0],
 b=a+wink.stay;
-if(held&&wink.t>a)wink.t=Math.min(wink.t,a+0.02);
+
 l=wink.t<a?wink.t/a:wink.t<b?1:1-(wink.t-b)/LEN[2];
 if(!wink.did&&wink.t>=a){
 wink.did=true;
@@ -766,7 +786,6 @@ for(const f of wink.acts.splice(0))f();
 if(l<=0){
 wink=null;
 l=0;
-nextBlink=7+Math.random()*7;
 }
 l=clamp(l);
 }
@@ -803,25 +822,13 @@ while(i<N-1&&y>=tops[i+1])i++;
 const len=(tops[i+1]??tops[i]+innerHeight*1.4)-tops[i];
 return i+clamp((y-tops[i])/len,0,0.999);
 };
-function scrolled(dt){
-const u=where(),
-i=Math.floor(u),
-f=u-i,
-want=Math.min(N-1,Math.floor(u+0.045));
-if(reduced){
-if(want!==shown)set(want);
-return 0;
-}
-const y=scrollY;
-if(Math.abs(y-lastY)>0.5){
-rest=0;
-lastY=y;
-}else rest+=dt;
-let l=i<N-1?smooth(0.66,0.95,f):0;
-if(i>0)l=Math.max(l,1-smooth(0.03,0.2,f));
-if(pin!=null)l=0;
-l*=1-smooth(0.9,1.5,rest);
+function scrolled(){
+const want=Math.min(N-1,Math.floor(where()+0.045));
 if(want!==shown){
+if(reduced){
+set(want);
+return;
+}
 const go=()=>{
 const k=Math.min(N-1,Math.floor(where()+0.045));
 if(k===shown)return;
@@ -832,51 +839,12 @@ caught=0;
 seenBlink=true;
 set(k);
 };
-if(lid>0.93&&l>0.93){
-after();
-go();
-}else if(!wink||(wink.did&&!wink.acts.length))blink(go);
+if(!wink||(wink.did&&!wink.acts.length))blink(go,0.055);
 }
-return l;
 }
 const visited=new Set([0]);
 
-
-const m={x:0,y:0};
-let lean=[0,0],
-dirty=3;
-addEventListener(
-'pointermove',
-(e)=>{
-m.x=(e.clientX/W)*2-1;
-m.y=(e.clientY/H)*2-1;
-},
-{passive:true},
-);
-let press=0;
-addEventListener('pointerdown',(e)=>{
-if(reduced||e.button||e.target.closest?.('a, button, li, .big, p'))return;
-
-press=setTimeout(()=>{
-held=1;
-shut=0;
-root.classList.add('held');
-blink(()=>{});
-},160);
-const end=()=>{
-clearTimeout(press);
-if(held){
-held=0;
-root.classList.remove('held');
-again(1+Math.min(2,Math.floor(shut/1.1)));
-}
-for(const n of['pointerup','pointercancel'])removeEventListener(n,end);
-};
-for(const n of['pointerup','pointercancel'])addEventListener(n,end);
-});
-addEventListener('selectstart',(e)=>{
-if(held)e.preventDefault();
-});
+let dirty=3;
 
 
 const act=(fn,stay)=>{
@@ -1006,14 +974,11 @@ l.sat=mix(1.1,1,b);
 l.haze=still?0:flash*0.32;
 l.focus=D-0.2;
 }
-function shoot(dt){
+function shoot(){
 const f=frameOf(shown),
-k=still?1:Math.min(1,dt*2.6),
-calm=still?0:1;
-lean[0]+=(m.x*0.16*calm-lean[0])*k;
-lean[1]+=(-m.y*0.07*calm-lean[1])*k;
-const ex=eyeX(shown)+lean[0]+0.012*calm*Math.sin(t*0.7),
-ey=EYE+lean[1]+0.014*calm*Math.sin(t*1.15),
+calm=still?0:1,
+ex=eyeX(shown)+0.012*calm*Math.sin(t*0.7),
+ey=EYE+0.014*calm*Math.sin(t*1.15),
 n=0.1/D;
 cam.position.set(ex,ey,D);
 cam.rotation.set(0,0,0);
@@ -1032,16 +997,8 @@ function tick(dt,blind){
 t+=dt;
 look.time=t;
 flash=Math.max(0,flash-dt*1.6);
-const s=scrolled(dt),
-e=eyes(dt);
-if(held){
-shut+=dt;
-}
-if(!still&&pin==null&&!document.hidden){
-nextBlink-=dt;
-if(nextBlink<0&&!wink&&lid<0.05&&!brightTo)blink(()=>again());
-}
-draw_(Math.max(s,e));
+scrolled();
+draw_(eyes(dt));
 if(blind)return;
 light(dt);
 shoot(dt);
@@ -1078,8 +1035,26 @@ tick(Math.min(0.05,Math.max(0,raw)));
 requestAnimationFrame(frame);
 }
 
+const warm=async()=>{
+shoot();
+light(0);
+scene.updateMatrixWorld();
+if(gl.getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
+};
+const reveal=()=>{
+root.classList.remove('developing');
+root.classList.add('drawn');
+if(pin==null){
+const later=(fn)=>
+window.requestIdleCallback?requestIdleCallback(fn,{timeout:1200}):setTimeout(fn,90);
+later(()=>{
+furniture(1);
+later(()=>furniture(2));
+});
+}
+};
 const restoreReading=bookmark('.part');
-root.classList.add('lit');
+root.classList.add('lit','developing');
 await document.fonts?.ready;
 plan();
 restoreReading();
@@ -1122,6 +1097,8 @@ look,
 things,
 };
 if(pin!=null){
+at(pin);
+await warm();
 const go=(v)=>{
 pin=v;
 at(v);
@@ -1132,10 +1109,10 @@ set(shown);
 bright=1;
 }
 for(let i=0;i<6;i++)tick(0.05,true);
-lean=[0,0];
+
 dirty=2;
 tick(0.016);
-root.classList.add('drawn');
+reveal();
 return[look.tris,look.calls];
 };
 window.photograph=go;
@@ -1147,8 +1124,9 @@ const k=reduced?Math.floor(where()+0.045):Math.floor(where());
 visited.add(k);
 set(k);
 if(location.hash)jump();
+await warm();
 tick(0.016);
-root.classList.add('drawn');
+reveal();
 if(still){
 let raf=0;
 const later=()=>{

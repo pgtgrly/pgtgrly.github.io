@@ -240,14 +240,14 @@ this.pointed=i;
 this.stage.sound('lamp',{gap:0.2});
 this.stage.redraw();
 }
-hover(x,y){
+touch(x,y){
 if(x<0)return;
 const hit=this.ray(x,y).intersectObjects(
 this.signs.map((s)=>s.hang),
 true,
 )[0];
 const i=hit?this.signs.findIndex((s)=>s.hang===hit.object.parent):-1;
-if(i!==this.under){
+if(i>=0||this.under!==i){
 this.under=i;
 if(i>=0)this.signs[i].push=1;
 if(i>=0)this.stage.sound('creak',{gap:0.4});

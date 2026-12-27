@@ -19,9 +19,9 @@ front.remove(it.N.g);
 it.N.g.traverse((o)=>o.geometry?.dispose());
 }
 const small=tall(),
-wide=small?330:900,
+wide=small?380:900,
 S=small
-?sign(['PRANAV','GARG'],wide,[0.41,0.42],26)
+?sign(['PRANAV','GARG'],wide,[0.58,0.69],24,0.105)
 :sign(['PRANAV','GARG'],wide,[0.98,1],Math.max(20,wide*0.026)),
 pad=16,
 fw=S.width+pad*2,

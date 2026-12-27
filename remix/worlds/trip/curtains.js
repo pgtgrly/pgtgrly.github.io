@@ -26,8 +26,6 @@ sayT=0;
 off=()=>{
 if(state.says===who)state.says=-1;
 };
-l.addEventListener('pointerenter',on);
-l.addEventListener('pointerleave',off);
 l.addEventListener('focusin',on);
 l.addEventListener('focusout',off);
 });

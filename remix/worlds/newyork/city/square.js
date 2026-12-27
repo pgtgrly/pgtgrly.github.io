@@ -4,6 +4,7 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{Bag,Lamps,K}from'./stuff.js';
 import{Yard,BRICK,PALE,DARK}from'./build.js';
 import{sign,CAPS}from'./caps.js';
+import person from'/remix/parts/words.js';
 import{front}from'./shop.js';
 import{stairs}from'./subway.js';
 import{rng}from'/remix/parts/kit/shape.js';
@@ -62,6 +63,7 @@ curb(FAR,-230,WALL+1,-108);
 yield;
 
 b.to(0,0,0);
+const[first,last]=person.name.toUpperCase().split(/\s+/);
 const W=X0*2,
 H1a=narrow?8.6:5.35,
 H2a=narrow?11.2:7.3,
@@ -69,7 +71,7 @@ low=narrow?11.4:8.9,
 top=low+H1a+H2a+2,
 words=[
 sign(
-[...(w.word||'GARG')].every((c)=>CAPS[c])?w.word||'GARG':'GARG',
+w.word&&[...w.word].every((c)=>CAPS[c])?w.word:last,
 0,
 low+0.4,
 0.3,
@@ -78,7 +80,7 @@ H2a,
 narrow?0.62:0.5,
 narrow?0.652:1,
 ),
-sign('PRANAV',0,low+H2a+1,0.3,H1a,1.1,narrow?0.6:0.46,narrow?0.622:1),
+sign(first,0,low+H2a+1,0.3,H1a,1.1,narrow?0.6:0.46,narrow?0.622:1),
 ];
 
 b.box(0,0,-6,W,top+0.6,11.4,'#17131a',K.metal,{no:'bu'});

@@ -192,6 +192,7 @@ turn:two.turn,
 });
 p.set({
 ...this.air,
+expose:at[2]<1.3?this.air.bankExposure:this.air.nameExposure,
 lights:sheet.lights,
 form:sheet.form,
 spot:[...at,grow],
@@ -213,7 +214,7 @@ this.drawn++;
 
 
 letters(word,seen=1){
-this.word.set({...this.air,word,seen});
+this.word.set({...this.air,expose:this.air.nameExposure,word,seen});
 this.g.draw(null,{over:true});
 }
 }

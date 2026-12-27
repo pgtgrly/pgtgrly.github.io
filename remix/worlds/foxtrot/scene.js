@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{bookmark}from'/remix/parts/reader.js';
 import{Stage,GLASS,DRAWN}from'./film/stage.js';
 import{all}from'./film/stuff.js';
 import{Dirt}from'./film/dirt.js';
@@ -26,7 +25,6 @@ await loaded;
 
 const spots=page.names.map((n)=>angle(STOPS.indexOf(n)));
 
-const restoreReading=bookmark('[data-shot]');
 document.documentElement.classList.add('js');
 const stage=new Stage(document.querySelector('canvas.world'));
 stage.pen.face=head;
@@ -64,8 +62,8 @@ return[
 },
 words:(k)=>page.card(k),
 top:(k)=>page.words(k),
-point(px,py,kind){
-Object.assign(this.hand,{px,py,seen:kind!=='touch'});
+point(px,py){
+Object.assign(this.hand,{px,py,seen:true,at:this.frame});
 this.aim();
 },
 aim(){
@@ -76,7 +74,7 @@ this.hand.y=(this.hand.py-stage.feet*stage.h)*f;
 press(){
 const{x,y}=this.hand,
 act=this.acts[Math.round(this.u)];
-if(Math.abs(this.u-act.k)<0.2&&act.press?.(x,y))return;
+if(Math.abs(this.u-act.k)<0.2&&act.press?.(x,y))return this.redraw();
 const who=this.stars.hit(x,y);
 if(who){
 this.sound.play(who==='fetch'?'bark':'hello',{pan:x/900});
@@ -179,6 +177,7 @@ return true;
 }
 function tick(want){
 film.frame++;
+if(film.hand.seen&&film.frame-film.hand.at>FPS)film.hand.seen=false;
 if(film.frame%2===0)film.b+=0.25*film.rate;
 film.u+=(want-film.u)*(calm?1:0.34);
 if(Math.abs(want-film.u)<5e-4)film.u=want;
@@ -305,13 +304,11 @@ for(let i=0;i<warm;i++)tick(k);
 picture();
 }
 
-page.start(film,(k)=>film.acts[k]);
+
 size();
-document.documentElement.classList.add('lit');
-restoreReading((i)=>{
-page.jump(i);
-film.u=i;
-});
+await stage.warm();
+if(innerWidth!==stage.w||innerHeight!==stage.h)size();
+page.start(film,(k)=>film.acts[k]);
 window.world={
 film,
 stage,
@@ -328,7 +325,6 @@ return stage.tris;
 window.photograph=async(u,warm=40)=>{
 page.jump(u);
 film.u=u;
-if(u>0)film.acts[0].skip();
 tick(u);
 if(calm)return still(warm);
 for(let i=0;i<warm;i++)tick(u);
@@ -346,7 +342,6 @@ picture();
 if(Q.has('u'))await window.photograph(+Q.get('u'),+(Q.get('warm')??40));
 else if(calm){
 let k=-1;
-film.acts[0].skip();
 const see=()=>{
 const now=Math.round(page.where());
 if(now===k)return;
@@ -358,7 +353,6 @@ addEventListener('scroll',see,{passive:true});
 see();
 }else{
 film.u=page.where();
-if(film.u>0.02)film.acts[0].skip();
 tick(film.u);
 picture();
 requestAnimationFrame((now)=>{
@@ -366,4 +360,5 @@ last=now;
 loop(now);
 });
 }
+document.documentElement.classList.add('lit');
 document.title+=' ready';

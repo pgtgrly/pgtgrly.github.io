@@ -164,8 +164,8 @@ export const RAFT=2300;
 function label(b,e,el){
 A.copy(b.p).sub(cam.position);
 const px=it.H/2/Math.tan((cam.fov*Math.PI)/360)/Math.max(200,A.dot(fwd)),
-x=clamp(it.W/2+A.dot(right)*px-e.x,-60,60),
-y=clamp(it.H/2-A.dot(over)*px-e.y,-60,60),
+x=clamp(it.W/2+A.dot(right)*px-e.x,-e.dx,e.dx),
+y=clamp(it.H/2-A.dot(over)*px-e.y,-e.dy,e.dy),
 o=(el.off??=[0,0]);
 if(Math.abs(o[0]-x)+Math.abs(o[1]-y)<0.4)return;
 o[0]=x;

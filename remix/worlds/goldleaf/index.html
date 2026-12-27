@@ -9,6 +9,7 @@ look: {"name": "goldleaf", "first_ink": "#000", "title": "Illuminated page", "sa
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('deep')</script>
 <link rel="modulepreload" href="/remix/worlds/goldleaf/goldleaf.js">
 <link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/worlds/goldleaf/pen.js">
@@ -45,14 +46,14 @@ look: {"name": "goldleaf", "first_ink": "#000", "title": "Illuminated page", "sa
   <section class="stop talks" id="talks" tabindex="-1" aria-labelledby="h-t">
     <h2 id="h-t">Talks</h2>
     <p class="lede">{{ t.talking }}</p>
-    <ul class="cloths">{% for k in talks limit: 3 %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
-    {% if talks.size > 3 %}{% comment %}there are three cloths on the line{% endcomment %}<ul class="rest">{% for k in talks offset: 3 limit: 4 %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>{% else %}<p class="moves how aside look">The rabbit is sure about it this time.</p>{% endif %}
+    <ul class="cloths" aria-hidden="true">{% for k in talks limit: 3 %}<li><a tabindex="-1" href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
+    <ul class="rest">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul>
   </section>
   <section class="stop writing" id="writing" tabindex="-1" aria-labelledby="h-b">
     <h2 id="h-b">Writing</h2>
     <ul class="books">{% for p in remix_posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
     <p class="lede"><a href="/remix/blog/">{{ t.say.posts }}</a></p>
-    <p class="moves how mouse aside">Point at a book and the goose will read it.</p><p class="moves how touch aside look">The goose is reading them in order.</p>
+    <p class="moves how aside look">The goose is reading them in order.</p>
   </section>
   <section class="stop end" id="end" tabindex="-1" aria-labelledby="h-e">
     <h2 id="h-e">The way you came</h2>

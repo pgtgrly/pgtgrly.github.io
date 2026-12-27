@@ -3,7 +3,7 @@
 
 import{span}from'./paint.js';
 import{body}from'/remix/parts/faces.js';
-import{$$,INKS,MOODS,page}from'./page.js';
+import{$$,MOODS,page}from'./page.js';
 
 
 export function wrap(section){
@@ -14,6 +14,8 @@ for(const n of texts){
 if(n.parentElement.closest('.vh'))continue;
 const e=document.createElement('span');
 e.className=n.parentElement.closest('h1')?'pr big1':'pr';
+
+e.setAttribute('data-painted','');
 n.replaceWith(e);
 e.append(n);
 }
@@ -113,7 +115,7 @@ cy+Math.sin(an)*ry*sq+Math.sin(an*0.5+1)*ry*0.1,
 0.35+0.6*Math.abs(Math.sin(i*0.35+0.6)),
 ]);
 }
-T.stroke(p,{w:l.size*0.17,c:a.dataset.ink?INKS[a.dataset.ink]:c,dry:0.75,seed:sd++});
+T.stroke(p,{w:l.size*0.17,c,dry:0.75,seed:sd++});
 }else
 for(const l of ls){
 const d=l.x1-l.x0,

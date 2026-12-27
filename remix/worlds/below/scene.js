@@ -53,8 +53,8 @@ const pinned=query.has('u')?Number(query.get('u')):null;
 const band=new Sound(plan);
 
 class World{
-constructor(){
-this.glass=new Glass(canvas);
+constructor(glass){
+this.glass=glass;
 this.signs=new Signs(view);
 Object.assign(this,{
 time:0,
@@ -71,10 +71,14 @@ high:0,
 this.apps=apps;
 this.hands=new Hands(view,this);
 this.build();
-canvas.addEventListener('webglcontextlost',(e)=>e.preventDefault());
-canvas.addEventListener('webglcontextrestored',(e)=>{
+canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
-this.glass.start();
+this.restoring=true;
+});
+canvas.addEventListener('webglcontextrestored',async(e)=>{
+e.preventDefault();
+await this.glass.start();
+this.restoring=false;
 this.wide=0;
 this.build();
 });
@@ -227,7 +231,6 @@ this.eye[0]+=this.lean[0];
 this.eye[1]+=this.lean[1];
 this.lean[1]-=shake*0.5;
 
-this.hands.walk(dt,walkers);
 walkers.update(spot,dt,time,calmly);
 if(walkers.note!==null)this.stepOn(walkers.note);
 for(const s of this.steps){
@@ -251,6 +254,7 @@ Math.abs(lamp.z-o[2])<3
 this.stack.wake([lamp,...this.hands.light()],dt,this.eye[2]+FOCUS,calmly);
 if(this.at!==this.shown){
 this.shown=this.at;
+root.dataset.chamber=names[this.at];
 band.mood(this.at);
 }
 }
@@ -288,6 +292,7 @@ wide:this.wide/this.unit,
 still:still(),
 clear:bang.clear,
 soot:(z)=>bang.soot(z),
+notes:names[this.at]==='writing',
 loose:[botch.it,fetch.it,...town.cars.items,...bang.items],
 water:town.lake,
 pond,
@@ -377,7 +382,9 @@ await new Promise((done)=>setTimeout(done,8));
 }
 
 await loaded;
-const world=(window.world=new World());
+const glass=new Glass(canvas);
+await glass.start();
+const world=(window.world=new World(glass));
 window.photograph=async(u,warm=2)=>{
 world.pin=u;
 world.y=world.town.timeline.scroll(u);
@@ -421,7 +428,7 @@ let slow=0;
 let resized=0;
 function loop(now){
 requestAnimationFrame(loop);
-if(document.hidden)return(last=now);
+if(document.hidden||world.restoring)return(last=now);
 const gap=Math.max(0,now-last);
 last=now;
 if(begun!==null&&(world.pages.legible(world.at)||now-begun>PATIENCE)){

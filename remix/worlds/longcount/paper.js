@@ -162,7 +162,7 @@ addEventListener('resize',fit);
 fit();
 if(!slow)
 addEventListener(
-'pointermove',
+'click',
 (e)=>{
 const r=c.getBoundingClientRect();
 if(e.clientY>r.bottom+200)return;

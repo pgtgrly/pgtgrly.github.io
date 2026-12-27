@@ -10,7 +10,7 @@ import{silhouettes}from'./party.js';
 import{Shade}from'./shade.js';
 import{stock}from'./stock.js';
 import{Story}from'./story.js';
-import{Hand,pose,reading,spot}from'./walk.js';
+import{Hand,pose,reading,spot,measure}from'./walk.js';
 import{Page}from'./page.js';
 import{ROOMS}from'./rooms.js';
 
@@ -97,7 +97,8 @@ const r=room(i);
 r.group.visible=true;
 now=i;
 story.enter(i);
-hand.nudge=0;
+hand.point=null;
+hand.pending=false;
 hand.pull=null;
 r.enter?.(story);
 if(r.who.length)light.uWho.value=crowd(r.who);
@@ -110,7 +111,8 @@ return first;
 const sway=(t,i)=>0.05*Math.sin(t*0.31+i*2.1)+0.035*Math.sin(t*0.17+i*4.7);
 
 function step(dt){
-time+=dt;
+if(!calm())time+=dt;
+story.calm=calm();
 story.step(dt);
 const u=Math.min(ROOMS.length-1+0.57,Math.max(-0.23,pinned??reading()));
 const i=Math.min(ROOMS.length-1,Math.max(0,Math.round(u)));
@@ -118,7 +120,8 @@ const moved=i!==now;
 const first=moved&&enter(i);
 const r=rooms[i];
 const v=u-i;
-const at=pose(r.path,reduce.matches&&!r.last?0:v);
+const camera=r.last?Math.min(0.6,(v+0.5)*1.6-0.5):v;
+const at=pose(r.path,reduce.matches&&!r.last?0:camera);
 const live=calm()?0:1;
 
 const narrow=tall?0:Math.min(0.36,Math.max(0,1.78/cam.aspect-1));
@@ -136,12 +139,14 @@ light.uEye.value.copy(cam.position);
 const away=reduce.matches||r.last?0:smooth(0.24,0.36,Math.abs(v));
 const shut=reduce.matches||r.last?0:smooth(0.4,0.49,Math.abs(v));
 const to=hand.step(dt,r,away);
-if(moved)torch.at.copy(first?to:rel.applyMatrix4(cam.matrixWorld));
+if(calm())torch.at.copy(to);
+else if(moved)torch.at.copy(first?to:rel.applyMatrix4(cam.matrixWorld));
 torch.hand.set(tall?0.25:0.14,tall?-0.4:-0.52,-0.62).applyMatrix4(cam.matrixWorld);
 torch.air=(1-shut)*(r.flame??1);
 const low=calm()?1:1-0.36*smooth(IDLE,IDLE+4,hand.still);
 const want=low*(1-0.8*story.draught)*(1-0.35*away);
 torch.burn+=(want-torch.burn)*(1-Math.exp(-dt*5));
+hand.clearWords(torch.at);
 torch.step(dt,time,to);
 
 light.uGlim.value.set(...(r.lantern.tone??[1,0.6,0.28])).multiplyScalar(r.lantern.power*(1-shut));
@@ -169,6 +174,10 @@ on*0.3*(0.94+0.06*Math.sin(time*4.3+i))*(1-shut),
 );
 });
 r.step?.({dt,time,v,u,torch,hand,story,cam,light,calm:calm()});
+if(hand.pending){
+hand.pending=false;
+r.touch?.(hand.ray.ray);
+}
 look.lens.focus=r.focus??4.4;
 light.uTime.value=look.time=time;
 page.step({u,v,i,dt,calm:calm(),swing:Math.abs(torch.lean.x)*10});
@@ -195,6 +204,7 @@ now=-1;
 look.scale=scale;
 look.size(innerWidth,innerHeight,Math.min(devicePixelRatio,small?1.6:1.75));
 cam.aspect=innerWidth/innerHeight;
+measure();
 return true;
 }
 let slow=0;
@@ -218,7 +228,10 @@ idle=0;
 if(sharpen(now))return;
 const next=[now+1,now-1,...ROOMS.keys()].find((k)=>k>=0&&k<ROOMS.length&&!rooms[k]);
 if(next===undefined)idle=-1e9;
-else room(next);
+else{
+room(next);
+void look.warm(scene,cam);
+}
 }
 let last=0;
 let running=0;
@@ -233,7 +246,7 @@ draw();
 tidy(dt);
 }
 function start(){
-if(running||document.hidden||frozen||pinned!==null)return;
+if(!html.classList.contains('ready')||running||document.hidden||frozen||pinned!==null)return;
 last=performance.now();
 running=requestAnimationFrame(frame);
 }
@@ -243,15 +256,18 @@ running=0;
 }
 document.addEventListener('visibilitychange',()=>(document.hidden?stop():start()));
 addEventListener('resize',()=>{
-if(!size())return;
+if(!html.classList.contains('ready')||!size())return;
 step(0);
 draw();
 });
 
-function go(){
+async function go(){
 if(!size())return addEventListener('resize',go,{once:true});
-html.classList.add('lit');
+html.classList.add('lit','developing');
 if(pinned!==null)scrollTo({top:spot(pinned),behavior:'instant'});
+step(0.001);
+await look.warm(scene,cam);
+measure();
 step(0.001);
 if(pinned!==null||frozen){
 while(sharpen(now,true));
@@ -259,6 +275,9 @@ for(let k=0;k<40;k++)step(0.05);
 }
 draw();
 html.classList.add('ready');
+html.classList.remove('developing');
+const changed=new ResizeObserver(measure);
+for(const w of page.words)changed.observe(w);
 start();
 document.title+=' ready';
 }
@@ -291,4 +310,4 @@ hold(x,y){
 hand.step=()=>hand.to.set(x,y,rooms[now].reach.at[2]);
 },
 };
-go();
+await go();

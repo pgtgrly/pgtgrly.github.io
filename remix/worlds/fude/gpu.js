@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{linked}from'/remix/parts/linking.js';
+
 export const HEAD=`#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 `;
@@ -36,10 +38,11 @@ for(const[type,source]of[
 const s=gl.createShader(type);
 gl.shaderSource(s,source);
 gl.compileShader(s);
-if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(name+': '+gl.getShaderInfoLog(s));
 gl.attachShader(p,s);
+gl.deleteShader(s);
 }
 gl.linkProgram(p);
+linked(gl,p,()=>{
 if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(name+': '+gl.getProgramInfoLog(p));
 p.at={};
 p.unit={};
@@ -52,6 +55,7 @@ p.at[key]=gl.getUniformLocation(p,u.name);
 if(u.type===gl.SAMPLER_2D)p.unit[key]=units++;
 p.set[key]=SETTERS[u.type];
 }
+});
 return p;
 }
 

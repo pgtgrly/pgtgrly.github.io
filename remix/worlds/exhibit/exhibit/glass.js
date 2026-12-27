@@ -136,6 +136,22 @@ const unit=(lines[0].cap*K)/100,
 pen=(dx,fat)=>{
 for(const L of lines){
 const sy=(L.cap/100)*K;
+if(![...L.text].every((g)=>g===' '||INK[g])){
+
+c.save();
+c.font='600 100px Baskervville, Georgia, serif';
+const m=c.measureText(L.text);
+c.translate(L.x*K+dx,cv.height-L.y*K+dx);
+c.scale((L.wide*K)/Math.max(1,m.width),(L.cap*K)/(m.actualBoundingBoxAscent||72));
+c.fillText(L.text,0,0);
+if(fat){
+c.lineWidth=fat/sy;
+c.lineJoin='round';
+c.strokeText(L.text,0,0);
+}
+c.restore();
+continue;
+}
 let wide=0;
 const at=[];
 [...L.text].forEach((g,i)=>{

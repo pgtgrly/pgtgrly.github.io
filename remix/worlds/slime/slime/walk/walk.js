@@ -16,7 +16,7 @@ import*as wood from'./wood.js';
 import*as bugs from'./bugs.js';
 import*as guide from'./guide.js';
 import{cords}from'./strung.js';
-import{give,slash,melt,heaps,grains}from'./hands.js';
+import{give,melt,heaps,grains}from'./hands.js';
 import{say,quiet,nothing}from'./labels.js';
 
 const BEAT=0.075,
@@ -24,7 +24,7 @@ TIDE=1500,
 RED=3300,
 READY=70;
 
-export{give,slash,stops,over,dive,FOREST,END};
+export{give,stops,over,dive,FOREST,END};
 
 let view=null,
 due=0,
@@ -133,7 +133,6 @@ if(!trip.cam){
 place(at.dive+1,0);
 look();
 }
-if(view.wake())return;
 for(let i=0;i<4;i++)beat(0.09,true);
 warmed+=4;
 if(warmed<=READY)return;

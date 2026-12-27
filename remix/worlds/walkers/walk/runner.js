@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{plan,Body,STEP,R}from'./body.js';
-import{clamp,mix,smooth}from'./gl.js';
+import{mix,smooth}from'./gl.js';
 const plans=new Map(),
 get=(l)=>plans.get(l)||plans.set(l,plan(l)).get(l);
 export const TINTS=[
@@ -117,12 +117,6 @@ this.since+=dt;
 if(this.stay||(this.next&&this.since>7))this.halt(0.5);
 }
 for(let i=0;i<n;i++){
-if(this.held){
-const h=this.held,
-k=h.i;
-b.u[k]+=clamp((h.x-this.dx-b.x[k])*260-b.u[k]*16,-160,160)*STEP*3;
-b.v[k]+=clamp((h.y-this.y-b.y[k])*260-b.v[k]*16,-160,160)*STEP*3;
-}
 b.step({...o,go:this.state==='go'?Math.min(1,this.since*3):0,rate:this.rate});
 if(this.force)for(let k=0;k<this.p.n;k++)b.u[k]+=this.force*STEP;
 if(this.state==='stand'){
@@ -142,12 +136,7 @@ this.v+=((m-this.roll)*30+(this.slow-this.v)*11)*dt;
 if(this.state!=='up')this.roll+=this.v*dt;
 }
 this.m=m;
-if(
-(this.state==='go'||(this.state==='stand'&&!this.held))&&
-Math.abs(b.lean)>0.95&&
-!this.held
-)
-this.fall();
+if((this.state==='go'||this.state==='stand')&&Math.abs(b.lean)>0.95)this.fall();
 if(!(b.high<8&&b.high>-1)){
 b.stand(this.roll);
 this.state='stand';

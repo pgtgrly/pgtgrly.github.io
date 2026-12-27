@@ -46,7 +46,9 @@ if(mist>GONE&&(it.most??1)>GONE)continue;
 if(this.sees(it,d))seen.push(it);
 }
 }
-seen.sort((a,b)=>(b.order??b.z)-(a.order??a.z));
+const depth=(it)=>
+s.notes&&it.page&&Math.abs(it.z-s.eye[2]-FOCUS)<1?it.z-2:(it.order??it.z);
+seen.sort((a,b)=>depth(b)-depth(a));
 for(const it of seen){
 if(it.wet&&s.pond>0.01)this.put(it,true);
 this.put(it,false);

@@ -392,11 +392,7 @@ Math.atan2(Math.sin(face-0.12-turned),Math.cos(face-0.12-turned))*
 fetch.group.rotation.y=turned;
 botch.group.rotation.y=-0.16;
 
-const m=town.mouse;
-if(m&&!still){
-const g=town.ground(town.ray(...m),stage.shelf.y+2);
-if(g)P.copy(g).z+=7;
-}else P.copy(town.cam.position);
+P.copy(town.cam.position);
 const work=town.levers[0]||town.levers[1]?town.word?.hook.position:null;
 towards(botch,work?Q.copy(work):P);
 towards(fetch,work?Q.copy(work):P);

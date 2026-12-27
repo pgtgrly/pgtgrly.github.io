@@ -54,6 +54,9 @@ void main(){
   R=ivec2(uRes)-1; ivec2 p=ivec2(gl_FragCoord.xy); vec2 uv=gl_FragCoord.xy/uRes, P=uv*uCourt, m=(P-uDen.xy)/uDen.zw; vec4 w=S(p), fl=texelFetch(uFloor,p,0); float h=texture(uWater,uv).r;
   float wax=smoothstep(.004,-.004,fl.g); if(m.x>0.&&m.x<1.&&m.y>0.&&m.y<1.) wax=max(wax,smoothstep(.35,.65,texture(uDrawn,m).r));
   float along=(S(p+ivec2(1,0)).r+S(p-ivec2(1,0)).r)*.30+(S(p+ivec2(0,1)).r+S(p-ivec2(0,1)).r)*.20, grain=texture(uSheets,P*.29).a*.8+texture(uSheets,P*1.7).a*.6;
+  // The previous shower has already reached the lettering. Start the simulation with
+  // an irregular patch of soaked stone around the water-repellent strokes.
+  if(uThirst.y<.15){float dew=box(P,uName,.25+grain*1.2);w.r=max(w.r,dew*(.92+.4*grain)*(1.-wax));w.b=max(w.b,dew);}
   float paving=smoothstep(.46,.54,texture(uSlab,uv).b), kept=uKeep.z>0.?smoothstep(uKeep.z,uKeep.z*.7,length(P-uKeep.xy)):0., dry=mix(uDry.y,uDry.x,paving)+kept*1.6, th=thirst(P,paving), crest=0.;
   // a search runs over the marks as one low wave and leaves the plate dry behind it
   if(box(P+(texture(uSheets,P*.23).ba-.5)*.5,vec4(uField.xy+uField.zw*.5,uField.zw*.5+.10),.01)>.5) for(int i=0;i<2;i++){ if(uSeek[i].z<=0.) continue; float back=uSeek[i].z-length(P-uSeek[i].xy)+(grain-.7)*.12; crest=max(crest,smoothstep(0.,.04,back)*smoothstep(.34,.22,back)); th=max(th,smoothstep(.25,.5,back)); }

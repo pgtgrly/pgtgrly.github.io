@@ -12,7 +12,6 @@ const GAP=0.07;
 const SQUAT=[0.47,0.56];
 const LESS=[0.42,1];
 const FOOT=0.2;
-const FOLD=1.42;
 const SPACE=0.36;
 const PEN=0.1;
 const SLOW=1/420;
@@ -38,7 +37,7 @@ lying:[
 [0.32,1.42],
 [1.88,1.42],
 ],
-text:[-1.68,-0.24],
+text:[-1.68,-0.1],
 room:3.4,
 note:2.5,
 },
@@ -66,9 +65,7 @@ this.rise=0;
 build(){
 const{world,set}=this;
 const{tall}=world;
-const parts=String(words.name||'Pranav Garg')
-.toUpperCase()
-.split(' ');
+const parts=words.name.toUpperCase().split(/\s+/);
 const rows=tall?parts:[parts.join(' ')];
 let seed=3;
 let reach=0;
@@ -100,13 +97,14 @@ this.pour(reach,strokes,gaps[0]??0);
 const el=$('[data-pin="bio"]');
 const[tx,ty]=set.text;
 const bio=this.pin(el,set.room,[tx,ty,set.edge+0.01]);
-
-this.fall=[0,Math.min(0,ty-bio.high-FOOT-this.foot(bio.o[2])),0];
-this.pin(
+const note=this.pin(
 $('.aside',this.el),
 set.note,
-tall?[tx,ty-Math.max(bio.high,FOLD)-0.16,set.edge+0.01]:[0.75,ty-0.03,set.edge+0.01],
+tall?[tx,ty-bio.high-0.08,set.edge+0.01]:[0.75,ty-0.03,set.edge+0.01],
 );
+
+const bottom=Math.min(ty-bio.high,note.o[1]-note.high);
+this.fall=[0,Math.min(0,bottom-FOOT-this.foot(bio.o[2])),0];
 }
 stand(g,at,seed){
 const{set}=this;

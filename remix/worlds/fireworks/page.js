@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{prepared}from'/remix/parts/linking.js';
 import{state}from'./state.js';
 import{Sky}from'./sky.js';
 import{Show}from'./show.js';
@@ -32,7 +33,8 @@ sky=new Sky(canvas,{soft:soft&&!fixed,still:fixed,rich:!phone}),
 show=new Show(sky,sound,{mult:soft&&!fixed?0.55:phone?0.8:1,still:fixed});
 show.drip=soft&&!fixed?0.22:phone?0.6:1;
 if(!band)show.crew(new Raft(show,sky));
-canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));
+canvas.addEventListener('webglcontextlost',()=>root.classList.remove('js','lit'));
+await Promise.all([prepared(sky.gl),document.fonts.ready]);
 export const words=[...document.querySelectorAll('.words')],
 N=band?1:words.length,
 fuse=document.querySelector('.fuse'),

@@ -9,10 +9,7 @@ uniform vec2 uR;
 uniform float uDpr,uRing,uY,uFell,uEnd,uCut,uBeam,uSide,uReed,uShed,uScale,uBand,uLoom,uFlash,uBase,uWind;
 uniform vec4 uShut;
 uniform vec3 uShutC,uBg;
-uniform vec4 uGlass;
-uniform vec4 uPull;
-uniform vec4 uPull2;
-uniform vec2 uTip;
+uniform vec4 uSlack;
 uniform vec4 uEmber;
 `;
 
@@ -52,29 +49,6 @@ void fringe(inout vec3 k,vec2 c,vec2 p,float hem){
     k=mix(k*.45,light(M.rgb*(.75+.4*h1(floor((z+1.)*3.5)+i*9.)),normalize(vec3(st*1.6+z*.5,0.,.8)),M.a,1.,.85,
         vec2(0.),p,1.),a);
   } else if(uBand<.5)k*=.6+.4*smoothstep(0.,60.,y);
-}
-// a thread pulled out into a loop
-void loop(inout vec3 k,vec2 c,vec2 p){
-  vec4 u=uPull;
-  if(u.z<=.02)return;
-  vec2 a=u.xy-vec2(9.+5.*u.z,0.),b=u.xy+vec2(9.+5.*u.z,0.),m=uTip;
-  float D=9e9,S=9e9;
-  vec2 l=a,s0=a+vec2(5.,8.)*u.z;
-  for(int j=1;j<=14;j++){
-    float t=float(j)/14.;
-    vec2 q=mix(mix(a,m*2.-(a+b)*.5,t),mix(m*2.-(a+b)*.5,b,t),t),v=c-l,e=q-l;
-    D=min(D,length(v-e*clamp(dot(v,e)/dot(e,e),0.,1.)));
-    vec2 z=vec2(6.,10.)*sin(t*PI)*u.z*1.6;
-    v=c-l-z;
-    S=min(S,length(v-e*clamp(dot(v,e)/dot(e,e),0.,1.)));
-    l=q;
-  }
-  k*=mix(.55,1.,smoothstep(.5,5.,S));
-  if(D<1.7){
-    vec4 M=pal(P(ivec2(u.xy/uPitch)).y);
-    float z=D/1.7;
-    k=mix(k,light(M.rgb*1.15,vec3(z*.7,z*.3,sqrt(1.-z*z)),M.a,0.,1.,vec2(0.),p,1.),smoothstep(1.7,1.,D));
-  }
 }
 void shuttle(inout vec3 k,vec2 c,vec2 p,float S){
   vec2 q=vec2(p.x-uShut.x,c.y-uShut.y);
@@ -128,43 +102,6 @@ void reed(inout vec3 k,vec2 c,vec2 p,float S){
   if(p.y>uBase)k=bar(vec2(p.x+90.,p.y+900.),uBase+900.,uR.y-uBase+40.,vec3(.115,.045,.02),vec3(.32,.145,.062));
   else if(p.y>uBase-16.)k*=mix(1.,.45,(p.y-uBase+16.)/16.);
 }
-// a pick glass, for counting threads
-void pick(inout vec3 k,vec2 p){
-  if(uGlass.z<=0.)return;
-  float s=uGlass.z;
-  vec2 q=p-uGlass.xy,a=abs(q);
-  float m=max(a.x,a.y);
-  vec2 sq=abs(q-vec2(10.,18.));
-  float sh=smoothstep(s+26.,s*.9,max(sq.x,sq.y));
-  if(m>s)k*=1.-.62*sh*sh;
-  if(m<s){
-    float in0=s-15.;
-    if(m<in0){
-      vec3 sum=vec3(0.);
-      for(int i=0;i<4;i++){
-        vec2 v=q+(vec2(float(i&1),float(i>>1))-.5)*.5/uDpr;
-        float bulge=1.+.10*dot(v,v)/(in0*in0);
-        vec2 z=(uGlass.xy+vec2(0.,uY)+v*bulge/uGlass.w);
-        Y w=weave(z/uPitch);
-        vec3 f=fold(z);
-        sum+=light(w.c,w.n,w.kind,w.dir,w.ao,-f.xy,p,1.);
-      }
-      k=sum*.25;
-      k*=1.-.35*smoothstep(in0-26.,in0,m);
-      k+=vec3(.9,.95,1.)*.05*smoothstep(.0,1.,(-q.x-q.y)/s)+vec3(.8,.9,1.)*.10*smoothstep(3.,0.,
-          abs(q.x+q.y+s*.75)-9.);
-    } else{
-      vec2 d=a.x>a.y?vec2(sign(q.x),0.):vec2(0.,sign(q.y));
-      float r=(m-in0)/15.,b=r<.12?-1.:r>.86?1.:0.;
-      vec3 n=normalize(vec3(d*b*.8+vec2(vn(q*vec2(.4,3.))-.5,vn(q*vec2(3.,.4))-.5)*.12,1.));
-      vec3 br=vec3(.78,.50,.17);
-      k=br*(env(reflect(vec3(0,0,-1),n))*.9+max(dot(n,L),0.)*.55);
-      float al=a.x>a.y?q.y:q.x,tk=abs(fract(al/(uGlass.w*uPitch)+.5)-.5)*uGlass.w*uPitch;
-      float big=mod(floor(al/(uGlass.w*uPitch)+.5),5.);
-      if(r>.14&&r<(big<.5?.74:.46)&&tk<.9)k*=.18;
-    }
-  }
-}
 `;
 
 export const hang=(fuse)=>`${thread(fuse)}${GIVEN}${LIGHT}${PARTS}void main(){
@@ -180,7 +117,6 @@ export const hang=(fuse)=>`${thread(fuse)}${GIVEN}${LIGHT}${PARTS}void main(){
   }
   if(c.y>uFell&&uCut<.5&&on)k=warp(c,p);
   if(uCut>.5&&c.y>hem-3.&&on&&c.y<hem+130.)fringe(k,c,p,hem);
-  loop(k,c,p);
   // embers on the fuse
   if(uEmber.z>0.){
     float d=length(c-uEmber.xy);
@@ -195,10 +131,9 @@ export const hang=(fuse)=>`${thread(fuse)}${GIVEN}${LIGHT}${PARTS}void main(){
     reed(k,c,p,uScale);
   }
   if(uBeam>0.&&c.y<uBeam+16.){
-    if(c.y<uBeam)k=bar(vec2(p.x+400.,c.y),-10.,uBeam+10.,vec3(.115,.045,.02),vec3(.36,.165,.07));
+    if(c.y<uBeam)k=bar(vec2(p.x+400.,c.y),-10.,uBeam+10.,vec3(.034,.012,.005),vec3(.127,.057,.023));
     else k*=mix(.35,1.,(c.y-uBeam)/16.);
   }
-  pick(k,p);
   bool bare=uBand>.5&&distance(k,uBg)<1e-5;
   if(!bare)k*=mix(1.,smoothstep(1.25,.25,length((p/uR-vec2(.46,.44))*vec2(1.,.92))),uBand>.5?.35:.72);
   k*=1.10;

@@ -16,7 +16,7 @@ this.beat={p:1,len:0.5,add:0,rest:0};
 this.parts=[...document.querySelectorAll('main, .after')];
 }
 edge(){
-return this.w.H*(this.w.phone?0.82:0.83);
+return this.w.H*(this.w.phone?0.85:0.84);
 }
 
 jump(){
@@ -32,7 +32,7 @@ this.cut=smooth(0.25,1,this.out);
 if(w.calm||Math.abs(want-this.fell)>H*1.1)this.fell=want;
 if(this.fell>want+40)
 this.fell=Math.max(want,this.fell-(this.fell-want)*Math.min(1,dt*14));
-this.fell=Math.max(this.fell,want-H*0.42);
+this.fell=Math.max(this.fell,want-H*0.17);
 const lag=want-this.fell,
 rest=w.side+(phone?84:176);
 if(beat.p<1)this.#beat(dt,want,rest);
@@ -42,8 +42,8 @@ beat.rest+=dt;
 if(lag>pitch){
 Object.assign(beat,{
 p:0,
-add:Math.max(pitch*2,lag*(lag>60?0.4:0.7)),
-len:lag>90?0.3:0.52,
+add:Math.max(pitch*2,lag*(lag>60?0.74:0.9)),
+len:lag>45?0.17:0.26,
 });
 shuttle.dir*=-1;
 this.side*=-1;

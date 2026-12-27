@@ -19,7 +19,7 @@ this.canvas=Object.assign(document.createElement('canvas'),{ariaHidden:'true'});
 list.append(this.canvas);
 this.rows.forEach((row,i)=>{
 const off=()=>this.#fly(i);
-row.addEventListener('pointerenter',off);
+row.addEventListener('click',off);
 row.addEventListener('focusin',off);
 });
 this.layout();
