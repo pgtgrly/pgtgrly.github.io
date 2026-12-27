@@ -50,6 +50,7 @@ export class Mesh {
       do: [0, 0, 1, 0],
     });
     if (o.move === 5) this.do[0] = 1;
+    this.buffers = [];
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
     [
@@ -59,15 +60,22 @@ export class Mesh {
       [o.prt, 4, gl.UNSIGNED_BYTE, true],
     ].forEach(([d, s, t, z], i) => {
       const b = gl.createBuffer();
+      this.buffers.push(b);
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
       gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i, s, t, z, 0, 0);
     });
     const i = gl.createBuffer();
+    this.buffers.push(i);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, o.idx, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
+  }
+  free() {
+    gl.deleteVertexArray(this.vao);
+    for (const buffer of this.buffers) gl.deleteBuffer(buffer);
+    this.buffers.length = 0;
   }
   draw(P, F, seen) {
     if (this.away) return 0;

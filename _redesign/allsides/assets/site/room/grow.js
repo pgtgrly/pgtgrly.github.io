@@ -90,23 +90,30 @@ function aim([ex, ey, ez, dx, dy, dz]) {
   }
   return { t, name: who ? who.name : '', mid: who ? who.mid : null };
 }
-const send = (o, i) =>
-  self.postMessage({
-    i,
-    one: {
-      name: o.name,
-      stop: o.stop,
-      move: o.move,
-      pos: new Float32Array(o.pos),
-      nor: new Int8Array(o.nor),
-      col: new Uint8Array(o.col),
-      prt: new Uint8Array(o.prt),
-      ...bundles(o),
-      M: o.matrix(),
-      mid: o.mid,
-      rad: o.rad,
-    },
-  });
+const send = (o, i) => {
+  const one = {
+    name: o.name,
+    stop: o.stop,
+    move: o.move,
+    pos: new Float32Array(o.pos),
+    nor: new Int8Array(o.nor),
+    col: new Uint8Array(o.col),
+    prt: new Uint8Array(o.prt),
+    ...bundles(o),
+    M: o.matrix(),
+    mid: o.mid,
+    rad: o.rad,
+  };
+  self.postMessage({ i, one }, [
+    one.pos.buffer,
+    one.nor.buffer,
+    one.col.buffer,
+    one.prt.buffer,
+    one.idx.buffer,
+  ]);
+  // Further rays and soft shadows use only the distance fields.
+  for (const a of [o.pos, o.col, o.prt, o.idx, o.nor, o.todo]) a.length = 0;
+};
 self.onmessage = ({ data: d }) => {
   if (d.rows) {
     L = [...furnish(d.rows, d.word, d.narrow), shell()].map(measure);
