@@ -55,7 +55,7 @@ export class Studio {
     this.since = 9; // seconds after the bang
     this.fun = 0; // how long Botch and Fetch stay pleased
     this.steamers = new Steamers(eye);
-    this.mark = new Mark(eye, links);
+    this.mark = new Mark(eye, links, apps.app);
     this.bomb = new Dumpling(eye, 1.7);
     this.botch = makeBotch(eye);
     this.fetch = makeFetch(eye);
@@ -85,28 +85,33 @@ export class Studio {
       ...this.bowls.map((b) => b.group),
     );
     this.mark.group.rotation.x = TILT;
-    this.mark.put(apps.app);
-    this.mark.from = this.mark.to;
     if (guest === 'fizz') this.group.add((this.fizz = fizz(eye)));
     this.airs = [
       steam({ x: 6, y: 13, z: -22, w: 46, h: 30, thick: 1.5, seed: 3, lean: 0.3, scale: 0.3, glow: 3 }),
       steam({ x: -2, y: 12, z: -9, w: 26, h: 20, thick: 0.8, seed: 7, lean: -0.4, scale: 0.36, glow: 2.4 }),
     ];
     this.group.add(...this.airs);
-    // one toss, and it lands as the next app's picture. The words wait for the landing
-    apps.on(({ app }) => {
-      const { calm, sound, redraw } = this.stall;
+    // One toss turns the noodles into the next app. Keep the pan and the counter in place.
+    apps.onFrame(({ app }) => {
+      const { calm, sound, paintNow } = this.stall;
       this.mark.change(app, calm);
+      this.bomb.again();
+      this.steamers.uncover(false);
+      for (const s of this.steamers.list) {
+        s.bun.material.uniforms.uMarked.value = !this.rest && s.letter ? 1 : 0;
+        if (calm) s.open = this.rest ? 0 : s.want;
+      }
+      this.label();
+      if (this.set) this.mark.goals(this.set.goal);
       this.stray = calm ? null : 0;
       this.fun = 3;
       sound?.play('toss', { gain: 0.8 });
-      sound?.play('land', { gain: 0.8, wait: 1.15 });
-      redraw?.();
-      return calm ? null : new Promise((done) => setTimeout(done, 620));
+      sound?.play('land', { gain: 0.8, wait: 0.239 });
+      if (this.group.visible) paintNow?.();
     });
   }
   get rest() {
-    return apps.at > 0;
+    return !tiles.length || apps.at > 0;
   }
   build(phone) {
     if (this.phone === phone) return;
@@ -129,21 +134,21 @@ export class Studio {
       put(this.fizz, p.fizz, 0.55);
       this.fizz.rotation.y = 0.5;
     }
-    this.floor.clear();
-    this.floor.add(
-      counter(this.stall.eye, {
-        y: -0.02,
-        z: 0,
-        spots: [
-          [...p.botch, 3],
-          [...p.fetch, 3],
-          [...p.bowlB, 2.4],
-          [...p.bowlF, 2.4],
-          [...p.bomb, 1.7],
-          [p.pan[0], p.pan[1] + 2, 6],
-        ],
-      }),
-    );
+    const feet = [
+      [...p.botch, 3],
+      [...p.fetch, 3],
+      [...p.bowlB, 2.4],
+      [...p.bowlF, 2.4],
+      [...p.bomb, 1.7],
+      [p.pan[0], p.pan[1] + 2, 6],
+    ];
+    if (!this.counter) {
+      this.counter = counter(this.stall.eye, { y: -0.02, z: 0, spots: feet });
+      this.floor.add(this.counter);
+    } else {
+      const marks = this.counter.material.uniforms.uFeet.value;
+      feet.forEach((pt, i) => marks[i].set(...pt));
+    }
     // the strands: the picture in the pan, one that will get away, and what is in the bowls
     const { links, lite } = this.stall,
       b = new Bundle(links, 0.36),
@@ -213,7 +218,6 @@ export class Studio {
       this.bomb.since = 0.9;
       this.steamers.uncover();
       for (const s of this.steamers.list) s.open = 1;
-      this.stall.redraw?.();
     } else {
       this.bomb.light();
       sound?.play('fuse');
@@ -246,7 +250,7 @@ export class Studio {
     } else if (hit(this.fetch.group, 4, 3)) {
       this.fun = 2.6;
       this.stall.sound?.play('bark');
-    } else if (hit(this.bomb.group, 2.4, 0.4)) this.fuse();
+    } else if (!this.rest && hit(this.bomb.group, 2.4, 0.4)) this.fuse();
     else if (hit(this.mark.group, 7.5, 0)) apps.next();
   }
   update(t, dt, { strands }) {
@@ -255,13 +259,15 @@ export class Studio {
     this.fun = Math.max(0, this.fun - dt);
     // everything hangs for a second, then comes down
     const slow = this.since < 0.1 ? 1.5 : mix(0.07, 0.75, smooth(1.0, 1.9, this.since));
-    if (this.bomb.tick(dt, slow)) this.bang();
+    this.bomb.group.visible = !this.rest;
+    if (this.rest) this.bomb.puff.visible = this.bomb.spice.group.visible = false;
+    else if (this.bomb.tick(dt, slow)) this.bang();
     this.steamers.tick(dt, this.rest, this.since < 2.4 ? Math.max(slow, 0.25) : 1);
     if (this.fizz) {
       const out = this.rest ? 1 : 0;
-      this.gone = mix(this.gone ?? out, out, Math.min(1, dt * 4));
+      this.gone = this.stall.calm ? out : mix(this.gone ?? out, out, Math.min(1, dt * 9));
       this.fizz.position.x = this.place.fizz[0] - this.gone * 40;
-      this.fizz.visible = this.gone < 0.97;
+      this.fizz.visible = !this.rest && this.gone < 0.97;
     }
     this.mark.tick(dt);
     this.landed = this.mark.fly < 0.8 ? 0 : (this.landed ?? 9) + dt;
@@ -327,7 +333,7 @@ export class Studio {
       { goal, at, was } = strands;
     if (this.stray === null || this.stray === undefined || this.stray < STRAY.off) this.tuck(goal);
     if (this.stray === null || this.stray === undefined) return;
-    this.stray += dt / 1.5;
+    this.stray += dt / 0.72;
     const k = this.stray;
     if (k < STRAY.off) return;
     this.fetch.group.updateMatrixWorld();

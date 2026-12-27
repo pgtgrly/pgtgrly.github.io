@@ -165,9 +165,6 @@
 .lit .hold {
   opacity: var(--seen, 0);
 }
-.lit .hold:has(:focus-visible) {
-  opacity: 1;
-}
 
 /* the patch behind words: dark in the middle, gone at the edge */
 .js .copy {
@@ -484,6 +481,7 @@
 }
 
 /* put away: the arrows between the apps let a press through as well */
+.front [style*='pointer-events: none'] .apps-nav,
 .front [style*='pointer-events: none'] .apps-nav button {
   pointer-events: none;
 }
@@ -698,4 +696,17 @@ html:not(.js) .bottom ul {
   .js .studio .copy .apps {
     margin-block: 0.1rem;
   }
+}
+/* The first focus can arrive before the metal and its lettering are registered. */
+.js [data-pin][data-arriving]:has(:focus-visible) {
+  transform: translate(50vw, 52svh) translate(-50%, -50%);
+  width: min(23rem, 88vw);
+  padding: 1rem;
+  z-index: 4;
+  color: var(--ink);
+  background: #291712;
+  border: 1px solid #c79961;
+}
+.js [data-pin][data-arriving]:has(:focus-visible) a {
+  color: #fff1ca;
 }

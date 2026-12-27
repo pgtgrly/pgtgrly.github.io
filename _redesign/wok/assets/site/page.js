@@ -9,19 +9,40 @@ const at = new T.Vector3();
 let stall = null,
   shot = () => null;
 
-// a row is taller than the window; how far through it we are is how cooked the food is
-const through = (el) => {
-  const long = el.offsetHeight - innerHeight;
-  return long > 8 ? clamp(-el.getBoundingClientRect().top / long) : 0.5;
+// The rows scroll, but their holds sit flush against the viewport. Read
+// all the row bounds together, only when they can actually have changed.
+const sections = rows.map((row) => ({ row, style: row.firstElementChild.style, top: 0, end: 0 }));
+let width = 0,
+  height = 0,
+  screenY = NaN;
+const invalidate = () => {
+  width = 0;
 };
+const sizes = new ResizeObserver(invalidate);
+for (const row of rows) sizes.observe(row);
+function measure() {
+  if (width === innerWidth && height === innerHeight) return;
+  width = innerWidth;
+  height = innerHeight;
+  screenY = NaN;
+  for (const box of sections) {
+    const r = box.row.getBoundingClientRect();
+    box.top = r.top + scrollY;
+    box.end = r.bottom + scrollY;
+  }
+}
 // how short a phone is: 0 for a tall one (390 by 844), 1 for a stubby one (360 by 640)
 export const short = (aspect) => clamp((aspect - 0.46) / 0.1);
 export const page = {
   names: rows.map((r) => r.dataset.shot),
   where() {
+    measure();
     let k = 0;
-    rows.forEach((r, i) => r.getBoundingClientRect().top < innerHeight * 0.5 && (k = i));
-    const p = through(rows[k]);
+    const y = scrollY;
+    while (k + 1 < sections.length && sections[k + 1].top < y + height * 0.5) k++;
+    const { top, end } = sections[k],
+      span = end - top - height;
+    const p = span > 8 ? clamp((y - top) / span) : 0.5;
     return { k, t: k === 0 ? p * 0.5 : k === rows.length - 1 ? p * 0.5 - 0.5 : p - 0.5 };
   },
   jump(u) {
@@ -36,13 +57,17 @@ export const page = {
   },
   // The food keeps moving while the words wait. Fade only as the next shot arrives.
   fade() {
-    for (const r of rows) {
-      const { top, bottom } = r.getBoundingClientRect(),
-        off = Math.max(top, innerHeight - bottom, 0) / innerHeight,
-        seen = 1 - smooth(0.38, 0.5, off),
-        { style } = r.firstElementChild;
-      style.setProperty('--seen', seen.toFixed(3));
-      style.pointerEvents = seen < 0.3 ? 'none' : '';
+    measure();
+    const y = scrollY;
+    if (screenY === y) return;
+    screenY = y;
+    for (const box of sections) {
+      const off = Math.max(box.top - y, y + height - box.end, 0) / height;
+      const seen = 1 - smooth(0.38, 0.5, off);
+      if (box.seen === seen) continue;
+      box.seen = seen;
+      box.style.setProperty('--seen', seen.toFixed(3));
+      box.style.pointerEvents = seen < 0.3 ? 'none' : '';
     }
   },
   // put words where their things are. A shot gives spots: { name: [x, y, z, turn, size] }
@@ -50,15 +75,15 @@ export const page = {
     page.fade();
     const spots = made.spots?.(phone);
     if (!spots) return;
-    const box = rows[page.where().k].querySelector('.hold').getBoundingClientRect();
     for (const el of pins) {
       const s = spots[el.dataset.pin];
       if (!s) continue;
       at.set(s[0], s[1], s[2]).project(cam);
-      el.style.setProperty('--x', `${((at.x * 0.5 + 0.5) * innerWidth - box.left).toFixed(1)}px`);
-      el.style.setProperty('--y', `${((0.5 - at.y * 0.5) * innerHeight - box.top).toFixed(1)}px`);
+      el.style.setProperty('--x', `${((at.x * 0.5 + 0.5) * width).toFixed(1)}px`);
+      el.style.setProperty('--y', `${((0.5 - at.y * 0.5) * height).toFixed(1)}px`);
       el.style.setProperty('--turn', `${(-(s[3] ?? 0)).toFixed(4)}rad`);
       if (s[4] !== undefined) el.style.setProperty('--size', s[4].toFixed(3));
+      if (el.hasAttribute('data-arriving')) el.removeAttribute('data-arriving');
     }
   },
   start(s, now) {
@@ -83,7 +108,15 @@ export const page = {
     document.addEventListener('focusin', ({ target }) => {
       const k = rows.indexOf(target.closest('[data-shot]')),
         here = page.where();
-      if (k >= 0 && target.matches(':focus-visible') && Math.abs(here.k + here.t - k) > 0.35) page.jump(k);
+      if (k < 0 || !target.matches(':focus-visible')) return;
+      if (Math.abs(here.k + here.t - k) > 0.35) page.jump(k);
+      // A key can outrun both a camera move and the first upload of a new shot.
+      // Keep that title readable until its bowl or board is in place.
+      const pin = target.closest('[data-pin]');
+      if (pin && (!pin.style.getPropertyValue('--x') || here.k !== k)) pin.setAttribute('data-arriving', '');
+      stall.focused = k;
+      page.fade();
+      stall.redraw?.();
     });
     // buttons say what they do: data-do="pull" calls pull() on the shot they stand in
     document.addEventListener('click', (e) => {

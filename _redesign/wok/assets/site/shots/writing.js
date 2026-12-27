@@ -36,6 +36,8 @@ export class Writing {
   build(phone) {
     if (this.phone === phone) return;
     this.phone = phone;
+    // The cords and boards share their materials. Only the cuts are new.
+    this.boards?.traverse((m) => m.geometry?.dispose());
     this.boards?.removeFromParent();
     this.boards = new T.Group();
     this.group.add(this.boards);
