@@ -40,7 +40,7 @@ const wrench = () =>
     ]),
   );
 
-/* the letters: they lean away from the pointer, and jump and turn when they are hit */
+/* the letters lean away from a tap, and jump and turn when hit */
 class Name {
   constructor(scene) {
     this.g = word(NAME, { weight: 0.118, depth: 0.5, bevel: 0.02, each: true, out: 0, gap: 0.2 });
