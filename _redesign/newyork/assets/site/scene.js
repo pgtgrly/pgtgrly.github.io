@@ -2,7 +2,9 @@
 // A walk through New York: a square at dusk after rain, a shop, the subway, a street in the snow, and the river at dawn.
 
 import { start } from './kit/world.js';
-import { clamp, mix, smooth } from './kit/shape.js';
+import { dwell } from './dwell.js';
+import { bookmark } from './reader.js';
+import { smooth } from './kit/shape.js';
 import { Stuff } from './city/stuff.js';
 import { Signs } from './city/signs.js';
 import { square } from './city/square.js';
@@ -201,13 +203,28 @@ function strip() {
     fov: (2 * Math.atan(tall / 2 / 44) * 180) / Math.PI,
   };
 }
+let last, moved;
 const plan = {
+  at(p) {
+    // Spend two thirds of the walk reading. If we pause on a corner,
+    // finish turning to face the nearer sign.
+    const now = performance.now();
+    if (last !== p) {
+      last = p;
+      moved = now;
+    }
+    return now - moved > 180 ? Math.round(p) : dwell(p, 0.33);
+  },
+  opened(w) {
+    w.boards?.size();
+    w.restore?.((i) => scrollTo({ top: w.scrollFor(i), behavior: 'instant' }));
+  },
   seed: 3,
   far: 1100,
   near: 0.1,
   shadows: false,
   shift: 0,
-  sway: 0.35,
+  sway: 0,
   settle: 30,
   lens: { ao: [1.2, 1.1, 90] },
   routes: [
@@ -244,24 +261,8 @@ const plan = {
       ],
     },
   ],
-  offset: (w, u, tall) => {
-    if (w.band) return [0, 0];
-    if (!tall) {
-      const b = w.boards?.list.find((b) => b.stop && Math.abs(b.stop - u) < 0.5);
-      if (!b) return [0, 0];
-      const near = smooth(0.3, 0.06, Math.abs(b.stop - u)),
-        t = Math.tan((w.cam.fov * Math.PI) / 360) * w.dist0,
-        r = b.reach / t / (w.W / w.H),
-        high = 0.5 + (w.cam.position.y - b.o[1]) / (2 * t);
-      // a board with a long list on it starts under the menu, not behind it
-      return [(-near * Math.max(0, r - 0.93)) / 2, near * Math.min(0, high - 66 / w.H)];
-    }
-    const l = clamp(1.25 - Math.abs(u - Math.round(u) - 0.08) * 2.6) * (Math.round(u) > 0 ? 0.17 : 0),
-      b = w.boards?.list.find((b) => b.stop && Math.abs(b.stop - u) < 0.5);
-    if (!b) return [0, -l];
-    const near = smooth(0.26, 0.05, Math.abs(b.stop - u)),
-      low = 0.5 + (w.cam.position.y - b.o[1] + b.h) / (2 * w.dist0 * Math.tan((w.cam.fov * Math.PI) / 360));
-    return [0, near * (low - 1 + 66 / w.H) - l];
+  offset(w, u, tall, shift, lift) {
+    return w.boards?.frame(u, lift) ?? [0, 0];
   },
   light: [
     [
@@ -411,6 +412,7 @@ const plan = {
       else if (w.river && u > 3.2) w.river.reflect(dt);
     });
     w.touch = new Touch(w, { group: w.scene });
+    if (!w.band) w.restore = bookmark();
     yield 'open';
     yield 1;
     const un = w.part({ from: 1.4, to: 2.56 }),
@@ -454,46 +456,10 @@ const plan = {
   tap(w, r, u) {
     w.touch?.tap(r, u);
   },
-  camera(w, P, A, u) {
-    if (w.boards) {
-      const b = w.boards.list.find((b) => b.stop && Math.abs(b.stop - u) < 0.5);
-      if (b) {
-        const near = smooth(0.3, 0.06, Math.abs(b.stop - u)),
-          D = Math.abs((P.x - b.o[0]) * b.n[0] + (P.z - b.o[2]) * b.n[2]),
-          now = w.H / 720,
-          want = Math.min(1, (w.H * 0.84) / (b.h / b.s)),
-          k = narrow ? Math.max(1, b.h / b.s / (w.H - 122)) : now < want ? now / want : 1,
-          f = mix(1, k, near);
-        P.x -= b.n[0] * D * (1 - f);
-        P.z -= b.n[2] * D * (1 - f);
-        w.dist0 = D * f;
-        b.reach = Math.abs((P.x - b.o[0]) * b.x[0] + (P.z - b.o[2]) * b.x[2] - b.m);
-        // on a phone the shop's window is above its board: stand level with it, or the sill hides who is inside
-        if (narrow && b.stop === 1 && w.shop) {
-          const up = (w.shop.win[2] + 0.8 - P.y) * near;
-          P.y += up;
-          A.y += up;
-        }
-      }
-    }
-    const m = (w.turn ||= { y: 0, p: 0 });
-    if (Math.abs(m.y) + Math.abs(m.p) > 0.001) {
-      const d = A.clone().sub(P),
-        l = d.length(),
-        y = Math.atan2(d.x, -d.z) + m.y,
-        p = clamp(Math.asin(d.y / l) + m.p, -1.1, 1.1);
-      A.set(P.x + Math.sin(y) * Math.cos(p) * l, P.y + Math.sin(p) * l, P.z - Math.cos(y) * Math.cos(p) * l);
-    }
+  camera(w, P, A, u, dt, pose) {
+    if (!w.band) w.boards?.face(P, A, u, pose[6]);
   },
   tick(w, dt, u) {
-    const m = (w.turn ||= { y: 0, p: 0 });
-    if (!w.mouse.held) {
-      const k = Math.exp(-dt * (Math.abs(w.moved || 0) > 0.02 ? 3 : 0.7));
-      m.y *= k;
-      m.p *= k;
-    }
-    w.moved = u - (w.was ?? u);
-    w.was = u;
     if (w.snow) w.snow.userData.u.uA.value = 0.85 * (1 - 0.75 * smooth(3.5, 4, u));
     w.boards.update(u);
     w.noise?.tick(u);
@@ -509,30 +475,6 @@ const plan = {
 };
 const world = await start(plan);
 if (!world.band) {
-  // drag to look round
-  const m = world.mouse;
-  let x = 0,
-    y = 0;
-  addEventListener(
-    'pointerdown',
-    (e) => {
-      x = e.clientX;
-      y = e.clientY;
-    },
-    { passive: true },
-  );
-  addEventListener(
-    'pointermove',
-    (e) => {
-      if (!m.held || !world.turn) return;
-      const k = 2.2 / Math.max(innerWidth, 700);
-      world.turn.y = clamp(world.turn.y - (e.clientX - x) * k, -1.9, 1.9);
-      if (e.pointerType === 'mouse') world.turn.p = clamp(world.turn.p + (e.clientY - y) * k, -0.7, 0.7);
-      x = e.clientX;
-      y = e.clientY;
-    },
-    { passive: true },
-  );
   document.querySelector('[data-light]')?.addEventListener('click', () => {
     world.win?.light();
     if (world.still) world.run(60);
