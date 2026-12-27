@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drawings on one big page, the hatching, and the two pictures that need sharp edges: the name and the studio.
+import { draw as stamp, loops } from '../marks.js';
 import { gl, Program, picture, square } from './gl.js';
 import { MAIN, SMALL } from './sheet.js';
 import { drawings, draw } from './kinds.js';
@@ -155,7 +156,19 @@ export class Page {
     this.cell = cell;
     this.w = cell * 32;
     this.h = cell * 16;
-    this.x = [0, 1, 2, 3].map(() => sheet(this.w, this.h));
+    // Keep one row of scratch paper for each ink, including while work
+    // is split across frames. The finished sheet only lives on the card.
+    this.x = [0, 1, 2, 3].map(() => sheet(this.w, cell));
+    this.strips = this.x.map(() => {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, this.w, cell);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      return t;
+    });
+    this.row = -1;
+    this.inked = false;
     this.done = 0;
     this.t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.t);
@@ -179,14 +192,19 @@ export class Page {
   }
   one(slot, how) {
     const k = this.cell;
+    const row = slot >> 5;
+    if (row !== this.row) {
+      this.transfer();
+      this.row = row;
+      for (const x of this.x) x.fillRect(0, 0, this.w, k);
+    }
+    this.inked = true;
     this.x.forEach((x, i) => {
       x.save();
       x.beginPath();
-      x.rect((slot % 32) * k, (slot >> 5) * k, k, k);
+      x.rect((slot % 32) * k, 0, k, k);
       x.clip();
-      x.fillStyle = '#000';
-      x.fillRect((slot % 32) * k, (slot >> 5) * k, k, k);
-      x.translate(((slot % 32) + 0.5) * k, ((slot >> 5) + 0.5) * k);
+      x.translate(((slot % 32) + 0.5) * k, k * 0.5);
       x.scale(k * 0.435, k * 0.435);
       x.shadowColor = '#fff';
       how(x, i & 1, i < 2 ? 'ink' : 'body');
@@ -206,17 +224,31 @@ export class Page {
     }
     return this.done >= this.order.length;
   }
-  look() {
-    const T = this.x.map((x) => picture(x.canvas, { mip: false, flat: true }));
+  transfer() {
+    if (!this.inked) return;
+    this.inked = false;
+    const T = this.strips;
+    for (let i = 0; i < T.length; i++) {
+      gl.bindTexture(gl.TEXTURE_2D, T[i]);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.x[i].canvas);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.f);
-    gl.viewport(0, 0, this.w, this.h);
+    gl.viewport(0, this.row * this.cell, this.w, this.cell);
     gl.disable(gl.BLEND);
-    this.join.use({ uA: { t: T[0] }, uB: { t: T[1] }, uC: { t: T[2] }, uD: { t: T[3] } });
+    this.join.use({ uA: T[0], uB: T[1], uC: T[2], uD: T[3] });
     square();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    T.forEach((t) => gl.deleteTexture(t));
+  }
+  look() {
+    this.transfer();
     gl.bindTexture(gl.TEXTURE_2D, this.t);
     gl.generateMipmap(gl.TEXTURE_2D);
+    if (this.done < this.order.length || !this.f) return;
+    gl.deleteFramebuffer(this.f);
+    this.f = null;
+    for (const t of this.strips) gl.deleteTexture(t);
+    for (const x of this.x) x.canvas.width = 1;
+    this.strips = this.x = null;
   }
 }
 // biro shading that repeats: red = one way, green = crossed, blue = scribbled solid, the rest = how the ink skips
@@ -326,6 +358,7 @@ export class Patch {
   // rects: where the two pictures lie on the sheet; k = dots for each square
   shape(rects, k) {
     this.r = rects;
+    this.rects = new Float32Array(rects.flat());
     this.k = k;
     const w = Math.max(...rects.map((r) => r[2] - r[0])) * k,
       h = Math.max(...rects.map((r) => r[3] - r[1])) * k;
@@ -348,9 +381,24 @@ export class Patch {
     f(x);
     x.restore();
   }
-  look() {
-    if (this.t) gl.deleteTexture(this.t);
-    this.t = picture(this.x.canvas);
+  look(all = false) {
+    const c = this.x.canvas;
+    if (!this.t || this.size[0] !== c.width || this.size[1] !== c.height) {
+      if (this.t) gl.deleteTexture(this.t);
+      this.t = picture(c);
+      this.size = [c.width, c.height];
+      return;
+    }
+    gl.bindTexture(gl.TEXTURE_2D, this.t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+
+    // Only the bottom half of the margin changes with the chosen ink.
+    const y = all ? 0 : this.half;
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, c.width, c.height - y, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
   }
 }
 // block letters the way they get drawn in a margin: a fat face, an outline, and a side in red hatching. box is [x, y, w, h] in squares
@@ -534,5 +582,56 @@ export function tile(x, c, cx, cy, s, turn = 0, red = 0) {
     face: [0.8, red],
     solid: 1,
   });
+  x.restore();
+}
+// The big drawing in the margin. Thick blue outlines with a fan of narrow strokes along the side.
+// Even a solid area resolves into hundreds of individual ink drawings as the reader goes closer.
+export function margin(x, app, cx, cy, size, pen) {
+  const colours = [
+    [0.92, 1, 0],
+    [0.94, 0, 0],
+    [0.92, 0, 1],
+  ];
+  x.save();
+  x.translate(cx, cy);
+  x.scale(size / 100, size / 100);
+  const outline = new Path2D();
+  for (const ring of loops(app, 1.25)) {
+    for (let i = 0; i < ring.length; i++) {
+      const [u, v] = ring[i];
+      const n = 0.09 * Math.sin(i * 1.42);
+      outline[i ? 'lineTo' : 'moveTo'](100 * u + n, -100 * v + n * 0.3);
+    }
+    outline.closePath();
+  }
+  for (let k = 8; k >= 0; --k) {
+    x.save();
+    x.translate(k * 0.62, k * 0.72);
+    x.lineWidth = 7.5;
+    x.strokeStyle = D(1, 1, 1);
+    x.stroke(outline);
+    if (k) {
+      x.lineWidth = 4.2;
+      x.strokeStyle = D(0.57, ...colours[(pen + 2) % 3].slice(1));
+      x.stroke(outline);
+    }
+    x.restore();
+  }
+  x.strokeStyle = D(0.02);
+  x.lineWidth = 4;
+  x.stroke(outline);
+  x.fillStyle = D(...colours[pen]);
+  stamp(x, app, 0, 0, 100);
+  x.save();
+  x.clip(outline, 'evenodd');
+  x.strokeStyle = D(0.13);
+  for (let j = -75; j <= 75; j += 5) {
+    x.beginPath();
+    x.moveTo(-60, j + 38);
+    x.quadraticCurveTo(1, j + Math.sin(j), 60, j - 40);
+    x.lineWidth = 0.62;
+    x.stroke();
+  }
+  x.restore();
   x.restore();
 }
