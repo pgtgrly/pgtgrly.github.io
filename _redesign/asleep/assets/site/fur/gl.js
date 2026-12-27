@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small WebGL2 bench: programs, sheets to paint on (with depth, and smooth edges if asked), and the few matrices a camera needs.
+import { linked } from '../linking.js';
 export const TAU = Math.PI * 2,
   clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
   mix = (a, b, k) => a + (b - a) * k,
@@ -43,19 +44,6 @@ const shader = (type, src) => {
       src,
   );
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) {
-    const e = gl.getShaderInfoLog(s),
-      n = +(/0:(\d+)/.exec(e)?.[1] || 0);
-    throw new Error(
-      'shader: ' +
-        e +
-        '\n' +
-        ('\n\n' + src)
-          .split('\n')
-          .slice(Math.max(0, n - 2), n + 1)
-          .join('\n'),
-    );
-  }
   return s;
 };
 const SET = {
@@ -73,20 +61,29 @@ export class Program {
     gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
     names.forEach((n, i) => gl.bindAttribLocation(p, i, n));
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost())
-      throw new Error('link: ' + gl.getProgramInfoLog(p));
-    this.u = {};
-    let unit = 0;
-    gl.useProgram(p);
-    for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
-      const a = gl.getActiveUniform(p, i),
-        name = a.name.replace('[0]', ''),
-        l = gl.getUniformLocation(p, a.name);
-      if (a.type === gl.SAMPLER_2D || a.type === gl.SAMPLER_2D_SHADOW) {
-        gl.uniform1i(l, unit);
-        this.u[name] = { l, unit: unit++ };
-      } else this.u[name] = { l, set: SET[a.type] };
-    }
+    linked(gl, p, () => {
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost())
+        throw new Error(
+          'link: ' +
+            gl.getProgramInfoLog(p) +
+            gl
+              .getAttachedShaders(p)
+              .map((s) => gl.getShaderInfoLog(s))
+              .join(' '),
+        );
+      this.u = {};
+      let unit = 0;
+      gl.useProgram(p);
+      for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
+        const a = gl.getActiveUniform(p, i),
+          name = a.name.replace('[0]', ''),
+          l = gl.getUniformLocation(p, a.name);
+        if (a.type === gl.SAMPLER_2D || a.type === gl.SAMPLER_2D_SHADOW) {
+          gl.uniform1i(l, unit);
+          this.u[name] = { l, unit: unit++ };
+        } else this.u[name] = { l, set: SET[a.type] };
+      }
+    });
   }
   use(...lists) {
     gl.useProgram(this.p);

@@ -148,15 +148,15 @@ main {
 .deep .text {
   position: sticky;
   top: calc(50svh - var(--h, 20rem) / 2);
-  transform: translate(var(--x, 0), 0);
+  isolation: isolate;
   width: min(34%, 27em);
 }
 .deep .text::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -4em -6em -4em -9em;
-  background: radial-gradient(closest-side, var(--under, #1a0e08d9) 30%, #0000);
+  inset: -6em -12em -6em -12em;
+  background: radial-gradient(closest-side, var(--under, #1a0e08ed) 50%, #0000);
 }
 .deep .intro .text {
   top: calc(96svh - var(--h, 10rem));
@@ -219,7 +219,7 @@ main {
   }
   .deep .text::before,
   .deep .intro .text::before {
-    inset: -4em -3em -4em;
+    inset: -4em -16vw -5em;
     background: linear-gradient(#0000, var(--under, #1a0e08d9) 26%);
   }
   .front h3 {
@@ -336,3 +336,26 @@ html:not(.deep) .intro h1 {
   }
 }
 /* end */
+.intro nav a,
+.row a {
+  display: inline-block;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding-block: 0.55rem;
+  align-content: center;
+}
+.intro nav {
+  align-items: center;
+  row-gap: 0;
+}
+.row {
+  row-gap: 0;
+}
+.front .text p > a:only-child {
+  display: inline-block;
+  align-content: center;
+  min-height: 44px;
+}
+.front .text :is(p:has(> a:only-child), .apps) {
+  margin-top: 0.28rem;
+}
