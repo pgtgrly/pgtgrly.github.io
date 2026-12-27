@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { prepared } from './linking.js';
 // Works out once where the light goes: every lamp under the islands throws the shadows of the posts over the wood and into the air above it.
 import { COMMON, LEVELS, STOREY } from './shade.js';
 import { SOLID_V } from './stuff.js';
@@ -44,13 +45,15 @@ in vec2 at; out vec4 colour; uniform sampler2D t; uniform vec2 dot1;
 void main(){ vec4 s=vec4(0.); float w=0.; for(int y=-3;y<=3;y++)for(int x=-3;x<=3;x++){ float k=exp(-float(x*x+y*y)*.22); s+=textureLod(t,at+vec2(x,y)*dot1,0.)*k; w+=k; } colour=s/w; }`;
 
 const REACH = 7;
-export function bake(g, solid, k) {
+export async function bake(g, solid, k) {
   const { gl } = g;
   const fix = (s) => s.replaceAll('REACH', REACH + '.');
   const high = g.program('high', HIGH_F, HIGH_V);
   const onFloor = g.program('floor lamp', fix(FLOOR_LAMP), LAMP_V);
   const inAir = g.program('air lamp', fix(AIR_LAMP), LAMP_V);
   const above = g.program('sky', SKY, LAMP_V);
+  const melt = g.program('melt', MELT);
+  await prepared(gl);
   const [w, h] = [Math.round(20.6 * k), Math.round(42.6 * k)];
   const heights = [0, 1].map((sheets) => {
     const t = g.target(w, h, { format: gl.R16F, depth: true });
@@ -93,7 +96,7 @@ export function bake(g, solid, k) {
   shine(onFloor, 0);
   const melted = g.target(w, h);
   g.into(melted);
-  g.use(g.program('melt', MELT), { t: floor.t, dot1: [1 / w, 1 / h] });
+  g.use(melt, { t: floor.t, dot1: [1 / w, 1 / h] });
   g.cover();
   floor.drop();
   gl.bindVertexArray(g.empty);

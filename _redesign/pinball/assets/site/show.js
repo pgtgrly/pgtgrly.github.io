@@ -25,8 +25,7 @@ export class Show {
   pop(i, hard = 1) {
     this.pops[i] = Math.min(1.9, this.pops[i] + 0.9 * hard);
   }
-  // stop: where the visitor is; playing: the game is on
-  tick(dt, { stop, playing }) {
+  tick(dt, { stop }) {
     const { goal, level, party } = this;
     const t = (this.time += dt);
     this.party = Math.max(0, party - dt);
@@ -43,8 +42,7 @@ export class Show {
       if (it.what === 'row') to = 0.2 + 0.8 * slow;
       else if (it.what === 'drop')
         to = this.drops[it.of] === false ? 0.04 : it.of === this.next ? 0.55 + 0.45 * sin(t * 5) : 0.75;
-      else if (it.what === 'ramp')
-        to = stop === 2 && !playing ? (it.of === this.ramp ? 1 : 0.08) : 0.35 + 0.65 * slow;
+      else if (it.what === 'ramp') to = stop === 2 ? (it.of === this.ramp ? 1 : 0.08) : 0.35 + 0.65 * slow;
       else if (it.what === 'cell')
         to = k + lanes.length - AT.cell === this.found ? 1.15 : stop === 1 ? 0.02 : 0.55 * slow * slow;
       else to = 0.35 + 0.5 * slow;

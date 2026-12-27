@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { linked } from './linking.js';
 // A small helper for drawing with the graphics card: programs, textures and the pictures it draws into.
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp samplerCube;
@@ -29,23 +30,24 @@ function link(gl, name, fragment, vertex = COVER) {
     const s = gl.createShader(type);
     gl.shaderSource(s, source.startsWith('#version') ? source : HEAD + source);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(name + ': ' + gl.getShaderInfoLog(s));
     gl.attachShader(p, s);
   }
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(name + ': ' + gl.getProgramInfoLog(p));
-  p.at = {};
-  p.unit = {};
-  p.set = {};
-  let units = 0;
-  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
-    const u = gl.getActiveUniform(p, i);
-    const key = u.name.replace('[0]', '');
-    p.at[key] = gl.getUniformLocation(p, u.name);
-    if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_CUBE) p.unit[key] = units++;
-    if (u.type === gl.SAMPLER_CUBE) p.cube = key;
-    p.set[key] = setters[u.type];
-  }
+  linked(gl, p, () => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(name + ': ' + gl.getProgramInfoLog(p));
+    p.at = {};
+    p.unit = {};
+    p.set = {};
+    let units = 0;
+    for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+      const u = gl.getActiveUniform(p, i);
+      const key = u.name.replace('[0]', '');
+      p.at[key] = gl.getUniformLocation(p, u.name);
+      if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_CUBE) p.unit[key] = units++;
+      if (u.type === gl.SAMPLER_CUBE) p.cube = key;
+      p.set[key] = setters[u.type];
+    }
+  });
   return p;
 }
 

@@ -100,7 +100,7 @@ button {
 }
 .tools button,
 .strike {
-  min-height: 2.5rem;
+  min-height: 44px;
   padding: 0.3rem 0.9rem 0.2rem;
   border: 0;
   border-radius: 0.4rem;
@@ -111,6 +111,11 @@ button {
 .strike {
   background: #ff6a2b;
   color: #160d08;
+}
+.front :is(.studio p, .all) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .tools button:hover {
   background: #3a2618;
@@ -151,7 +156,8 @@ button {
 .lit .stop {
   position: relative;
   height: calc(180svh + var(--more, 0px));
-  margin-bottom: 110svh;
+  /* Of each stop one full screen is visible, leaving 40svh of camera travel. */
+  margin-bottom: -60svh;
 }
 .lit .stop.first {
   height: 135svh;
@@ -215,45 +221,6 @@ button {
   display: flex;
   gap: 0.45rem;
 }
-.lit .rules.rules {
-  z-index: 3;
-  max-width: calc(100vw - 1.4rem);
-  top: auto;
-  left: 0.7rem;
-  bottom: 0.9rem;
-  display: none;
-}
-.playing .rules.rules {
-  display: block;
-  animation: rest 0.8s 9s forwards;
-}
-.by-touch {
-  display: none;
-}
-@media (pointer: coarse) {
-  .by-touch {
-    display: inline;
-  }
-  .by-keys {
-    display: none;
-  }
-}
-@keyframes rest {
-  to {
-    opacity: 0;
-  }
-}
-.playing :is(.exits, .card, .wood, .skip:not(:focus)) {
-  visibility: hidden;
-}
-.playing {
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.hot {
-  cursor: pointer;
-}
 .lit body {
   -webkit-tap-highlight-color: transparent;
 }
@@ -301,10 +268,6 @@ button {
   margin-top: 0.7rem;
 }
 @media (max-width: 700px), (max-aspect-ratio: 9 / 10) {
-  .lit .rules.rules {
-    --aside-w: 17em;
-    bottom: 4.2rem;
-  }
   .lit .ends {
     grid-template-columns: 1fr 1fr;
   }
@@ -353,13 +316,9 @@ button {
   .lit .tools {
     bottom: 0.35rem;
   }
-  .lit .tools button {
-    min-height: 2.25rem;
-  }
 }
 
 /* ---- no machine: the same words as printed cards, one under the other */
-html:not(.lit) .needs-table,
 html:not(.lit) .strike,
 html:not(.lit) .aside.aside,
 html:not(.js) .tools {

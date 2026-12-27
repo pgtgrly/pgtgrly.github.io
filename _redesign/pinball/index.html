@@ -19,7 +19,7 @@ layout: null
     <p class="lede">{{ t.bio }}</p>
     <p class="links"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p>
   </div></div>
-  <p class="aside" data-tape="0">Press play and the table is yours.</p>
+  <p class="aside" data-tape="0">Scroll to send the ball down the table.</p>
 </header>
 <main>
   <section class="stop job" id="work" aria-labelledby="h-work">
@@ -60,8 +60,7 @@ layout: null
     <ul class="ends">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   </div></div>
 </footer>
-<div class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" class="needs-table" data-play data-start="Play" data-stop="Stop playing">Play</button></div>
-<p class="aside rules" aria-live="polite"><span class="by-keys">The left and right arrows move the flippers. Arrow up shakes the table, gently.</span><span class="by-touch">Tap left or right for the flippers.</span></p>
+<div class="tools"><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/assets/site/pinball.js"></script>
 </body>
 </html>

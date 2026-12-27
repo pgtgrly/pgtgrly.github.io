@@ -12,7 +12,7 @@ export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ ';
 // what the cards on the apron say
 const RULES = [
   ['Three hits', 'and the bomb cracks.', 'Stand back.'],
-  ['No points', 'Nobody keeps score.', 'Play as long as you like.'],
+  ['On tour', 'Scroll to follow the ball.', 'Tap a lamp.'],
 ];
 
 const hill = (c, w, y, high, colour, seed) => {

@@ -41,7 +41,7 @@ export class Ride {
   }
   tick(dt) {
     const goal = this.wanted();
-    this.way = mix(this.way, goal, 1 - Math.exp(-dt * 5));
+    this.way = mix(this.way, goal, 1 - Math.exp(-dt * 14));
     if (Math.abs(goal - this.way) < 0.0005) this.way = goal;
   }
 }
