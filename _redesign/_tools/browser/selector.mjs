@@ -33,9 +33,11 @@ try {
     });
   });
 
-  async function start(count) {
-    await p.goto(origin);
+  async function start(count, reload = false) {
+    if (reload) await p.reload();
+    else await p.goto(origin);
     return p.evaluate(async (n) => {
+      document.documentElement.dataset.look = 'example';
       const list = Array.from({ length: n }, (_, i) => ({ name: 'App ' + i, slug: 'app-' + i }));
       const words = document.createElement('script');
       words.type = 'application/json';
@@ -213,11 +215,59 @@ try {
     }),
     true,
   );
+  // A world restart restores the art as well as the card and link. It
+  // must never count as another visitor action or leak into a fresh visit.
+  await start(4);
+  const restart = () =>
+    p.evaluate(async () => {
+      await window.pick.go(2);
+      document.dispatchEvent(new Event('world-restarting'));
+    });
+  await restart();
+  await start(4, true);
+  assert.deepEqual(
+    await p.evaluate(async () => {
+      let shown = 0,
+        painted = '';
+      document.addEventListener('app-shown', () => shown++);
+      window.pick.onFrame(({ app }) => (painted = app.name));
+      document.documentElement.classList.add('lit');
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return [window.pick.at, window.consistent(), painted, shown];
+    }),
+    [2, true, 'App 2', 0],
+  );
+  await start(4, true);
+  assert.equal(await p.evaluate(() => window.pick.at), 0);
+  await restart();
+  await start(4, true);
+  assert.equal(
+    await p.evaluate(async () => {
+      await window.pick.next();
+      document.documentElement.classList.add('lit');
+      await new Promise(requestAnimationFrame);
+      return window.pick.at;
+    }),
+    1,
+  );
+  await restart();
+  await start(2, true);
+  assert.equal(
+    await p.evaluate(async () => {
+      document.documentElement.classList.add('lit');
+      await new Promise(requestAnimationFrame);
+      return window.pick.at;
+    }),
+    0,
+  );
+  await restart();
+  await start(4);
+  assert.equal(await p.evaluate(() => window.pick.at), 0);
   assert.deepEqual(faults, []);
   console.log(
     'Selector passed in ' +
       styles +
-      ' styles, with touch, keyboard, interruption, reduced motion and resize.',
+      ' styles, with touch, keyboard, interruption, reduced motion, resize and restart.',
   );
 } finally {
   await b.close();
