@@ -29,7 +29,7 @@ layout: null
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p class="go" data-featured><button type="button" data-light>Light the fuse</button></p>{% endif %}
+      <p class="go" data-action><button type="button" data-light>Light the fuse</button></p>{% endif %}
     </div>
   </section>
   <section class="stop" data-stop="talks" aria-labelledby="h-talks">

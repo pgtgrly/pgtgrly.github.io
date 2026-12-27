@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What happens on the bench: the studio's bomb and what grows back, the dishes for the posts, and the one that shines.
 
+import { apps } from '../apps.js';
+import { dots } from '../marks.js';
 import { rng, smooth, TAU } from '../kit/shape.js';
 import { V } from '../kit/geo.js';
 import { Sparks } from '../kit/nature.js';
@@ -33,7 +35,50 @@ export class Studio {
     this.hop = 0;
     this.sp = new Sparks(w, 900, { gravity: -7, drag: 1.1, stretch: 0.05 });
     w.bench.g.add(this.sp.mesh);
-    this.lawn(true);
+    this.action = document.querySelector('[data-light]');
+    this.change();
+    apps.onFrame(() => this.change(true));
+  }
+  change(wake = false) {
+    const { w, c } = this;
+    this.t = this.last = -1;
+    this.wait = false;
+    this.done = false;
+    this.hop = wake ? 0.95 : 0;
+    this.stroke = 0;
+    this.until = 0;
+    this.flip = 0;
+    this.bomb.g.visible = false;
+    this.bomb.g.scale.setScalar(this.bomb.r);
+    this.sp.mesh.visible = false;
+    this.app = apps.at || !tiles.length ? apps.app : null;
+    c.clean();
+    if (this.app) {
+      this.seeds = dots(this.app, 88);
+      this.plant();
+    } else if (apps.app) {
+      this.sp.mesh.visible = true;
+      this.lawn(!wake || w.still);
+    } else strays(c, { n: 55, keep: () => false });
+    if (this.action) this.action.textContent = this.app ? 'Change the dye' : 'Light the fuse';
+    if (wake && w.still) w.run(1);
+  }
+  plant() {
+    this.c.stencil(this.app, this.flip);
+    this.until = this.w.t + 1.5;
+    this.hop = 1;
+    this.w.noise?.grow(this.flip ? [9, 7, 5] : [0, 4, 7]);
+  }
+  bloom(dt) {
+    const { w, c } = this;
+    c.u.uWave.value.setY(w.still ? 0 : w.t).setZ(smooth(0, 1, this.until - w.t));
+    if (w.t > this.stroke && this.seeds.length) {
+      this.stroke = w.t + 0.43;
+      const [x, y] = this.seeds[Math.floor(w.rand() * this.seeds.length)];
+      c.poke(x * 7.1, y * 7.1, 0.25);
+    }
+    c.fresh = true;
+    this.pals(dt);
   }
   lawn(now) {
     const { c } = this;
@@ -45,6 +90,12 @@ export class Studio {
     if (now) c.step(this.w.pre0);
   }
   light() {
+    if (this.app) {
+      this.flip ^= 1;
+      this.plant();
+      if (this.w.still) this.w.run(1);
+      return;
+    }
     if (this.t >= 0 && this.t < 9) return;
     if (this.done) {
       this.lawn();
@@ -54,6 +105,8 @@ export class Studio {
     this.wait = true;
   }
   update(dt) {
+    if (this.app) return this.bloom(dt);
+    if (!apps.app) return this.pals(dt);
     const { w, c, bomb: b, x } = this,
       e = V(b.end.x, b.end.y, b.end.z).applyMatrix4(b.g.matrixWorld),
       B = c.u.uBlast.value;
@@ -133,6 +186,10 @@ export class Studio {
     });
     this.last = t;
     if (t > 14) this.t = -1;
+    this.pals(dt);
+  }
+  pals(dt) {
+    const { w } = this;
     this.hop = Math.max(0, this.hop - dt * 0.8);
     this.crew.tick(dt, this.hop);
     this.pal.position.y = Math.abs(Math.sin(w.t * 7)) * this.hop * 0.8;
