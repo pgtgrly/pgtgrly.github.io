@@ -116,7 +116,11 @@ export async function open(fail) {
 
   // Keep the boards readable, including while the graphics driver prepares its first programs.
   trucks.get(0);
-  if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(w.scene, w.cam);
+  if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) {
+    // A target with the final colour and depth formats, before the cab has a layout.
+    look.size(2, 2, 1);
+    await look.warm(w.scene, w.cam);
+  }
   const restoreReading = bookmark('.load');
   root.classList.add('driving');
   $('.dash').hidden = $('.tools').hidden = false;
