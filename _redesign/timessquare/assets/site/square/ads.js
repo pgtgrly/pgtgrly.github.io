@@ -4,7 +4,9 @@ import * as T from '../kit/three.min.js';
 import { drawMark } from '../kit/studio.js';
 import { GLSL } from '../kit/look.js';
 import { font, loaded } from '../faces.js';
-import { before, after } from '../words.js';
+import { spelling } from '../words.js';
+import { apps } from '../apps.js';
+import { glass, colours } from './neon.js';
 await loaded;
 export const AD = {
   silk: 0,
@@ -59,7 +61,8 @@ const S = 512;
 export class Ads {
   constructor(w) {
     this.w = w;
-    const r = (this.rt = new T.WebGLRenderTarget(S * 4, S * 4, {
+    const side = (this.side = w.look.compact ? 256 : S);
+    const r = (this.rt = new T.WebGLRenderTarget(side * 4, side * 4, {
       type: T.HalfFloatType,
       depthBuffer: false,
       minFilter: T.LinearMipmapLinearFilter,
@@ -68,9 +71,10 @@ export class Ads {
     }));
     r.texture.anisotropy = 4;
     const c = (this.c = document.createElement('canvas'));
-    c.width = S * 4;
-    c.height = S * 2;
+    c.width = side * 4;
+    c.height = side * 2;
     this.x = c.getContext('2d');
+    this.x.scale(side / S, side / S);
     this.tex = new T.CanvasTexture(c);
     this.tex.colorSpace = T.NoColorSpace;
     this.tex.generateMipmaps = false;
@@ -104,9 +108,13 @@ export class Ads {
     ];
     this.at = 0;
     this.t = 3;
-    this.letters();
     this.number('3');
+    this.change();
+  }
+  change() {
+    this.letters();
     this.posters();
+    this.changed = true;
   }
   cell(k, f) {
     const x = this.x;
@@ -137,9 +145,19 @@ export class Ads {
   }
   // five screens for the game's word: the long one if it fits, and the studio's spark on any that are left
   letters() {
+    const app = apps.app,
+      { before, after } = spelling(app);
     const word = after.length > 5 ? before : after;
     [0, 1, 2, 3, 4].forEach((i) =>
       this.cell(i, (x) => {
+        if (!word && app) {
+          x.translate(S / 2, S / 2);
+          x.rotate((i - 2) * 0.14);
+          x.scale(1.2, 1.2);
+          x.translate(-S / 2, -S / 2);
+          glass(x, S, app);
+          return;
+        }
         const c = word[i] ?? '*',
           hot = i >= before.length;
         x.fillStyle = hot ? '#ffd22e' : '#f7f1e2';
@@ -160,6 +178,8 @@ export class Ads {
   }
   // two still posters for one tall screen, .7 as wide as it is high: the studio's mark, and the short word's tiles with room for more
   posters() {
+    const app = apps.app,
+      { before } = spelling(app);
     const W = S * 0.7,
       tall = (f) => (x) => {
         x.save();
@@ -200,6 +220,17 @@ export class Ads {
     this.cell(
       7,
       tall((x) => {
+        if (!before && app) {
+          const [a, b] = colours(app);
+          const bg = x.createLinearGradient(0, 0, W, S);
+          bg.addColorStop(0, a);
+          bg.addColorStop(1, b);
+          x.fillStyle = bg;
+          x.fillRect(0, 0, W, S);
+          x.translate(0, (S - W) / 2);
+          glass(x, W, app);
+          return;
+        }
         const g = x.createLinearGradient(0, 0, 0, S);
         g.addColorStop(0, '#0d7f86');
         g.addColorStop(1, '#083a5c');
@@ -250,24 +281,29 @@ export class Ads {
   // a few films move on in every picture; when the page is still they all do
   update(dt, all) {
     this.t += dt;
+    const side = this.side;
+    all ||= this.changed;
+    this.changed = false;
     const { look } = this.w,
       n = all ? 16 : 4;
+    let last;
     for (let i = 0; i < n; i++) {
       const k = (this.at = (this.at + 1) % 16),
         m = this.f[k];
       if (!all && k > 9 && !this.busy && this.drawn > 40) continue;
       m.uniforms.uT.value = this.t;
       if (k === 9) m.uniforms.uK.value = this.t / 7;
-      this.rt.viewport.set((k % 4) * S, (k >> 2) * S, S, S);
+      last = m;
+      this.rt.viewport.set((k % 4) * side, (k >> 2) * side, side, side);
       this.rt.scissor.copy(this.rt.viewport);
       this.rt.scissorTest = true;
       this.rt.texture.generateMipmaps = i === n - 1;
       look.blit(m, this.rt);
       this.drawn = (this.drawn || 0) + 1;
     }
-    if (!this.rt.texture.generateMipmaps) {
+    if (last && !this.rt.texture.generateMipmaps) {
       this.rt.texture.generateMipmaps = true;
-      look.blit(this.f[this.at], this.rt);
+      look.blit(last, this.rt);
     }
     look.r.setRenderTarget(null);
   }

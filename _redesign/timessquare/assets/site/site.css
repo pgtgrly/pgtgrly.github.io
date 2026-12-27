@@ -487,3 +487,124 @@ html:not(.lit) .hint {
     gap: 0 1.45rem;
   }
 }
+.led h2 a,
+.led h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+}
+.led .go {
+  margin-top: 0.12rem;
+}
+.led [data-light] {
+  padding: 0.46rem 1.12rem;
+  border-radius: 0.2rem;
+}
+@media (max-width: 40rem), (max-aspect-ratio: 9/10) {
+  .lit .led {
+    padding: 0.72rem 1.03rem 0.87rem;
+    font-size: 1rem;
+    line-height: 1.23;
+  }
+  .lit .led .lede {
+    font-size: 1.03rem;
+  }
+  .lit .led p {
+    margin-top: 0.17rem;
+  }
+  .lit .led h3 {
+    font-size: 1.28rem;
+    margin: 0;
+  }
+  .lit .led .apps-nav {
+    gap: 0.3rem;
+    margin: 0.08rem 0;
+    justify-content: center;
+  }
+  .lit .led :is(a, button) {
+    min-height: 48px;
+  }
+  .lit .led .go {
+    justify-content: center;
+  }
+  .lit .led .app .go {
+    justify-content: flex-start;
+  }
+  .lit .led .apps-row {
+    border-block: 1px solid #ffe7b344;
+    margin: 0.42rem 0 0.08rem;
+  }
+}
+@media (max-height: 712px) and (max-aspect-ratio: 9/10) {
+  .lit .led {
+    padding-block: 0.18rem 0.52rem;
+  }
+  .lit .led .apps-row {
+    margin-top: 0.22rem;
+  }
+  .lit .led .lede {
+    display: inline;
+  }
+  .lit .led .lede + p {
+    display: inline;
+  }
+  .lit .led h3 + p {
+    margin: 0 0 0.2rem;
+  }
+}
+@media (min-aspect-ratio: 9/10) and (min-width: 40rem) {
+  .lit .board.led .go {
+    margin-top: 1.65rem;
+  }
+  .lit .board.led .apps-nav {
+    gap: 0.55rem;
+  }
+  .lit .last .ends a,
+  .lit .last .go :is(a, button) {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    box-sizing: border-box;
+  }
+  .lit .stage li a,
+  .lit .news li a {
+    display: block;
+    min-height: 46px;
+    align-content: center;
+  }
+}
+@media (max-height: 739px) and (max-aspect-ratio: 9/10) {
+  .lit .last .ends a,
+  .lit .last .go a,
+  .lit .last .go button:not([hidden]) {
+    min-height: 71px;
+  }
+  .lit .last {
+    padding-block: 0.5rem;
+  }
+}
+.last h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25em;
+  align-items: center;
+}
+.last [data-count] {
+  color: #fff;
+  background-color: #a91f20;
+  padding: 0 0.36em;
+  font-size: 0.9em;
+  line-height: 1.15;
+  text-align: center;
+  min-width: 1.4em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 1.1em #fc3d4094;
+}
+.last [data-count].year {
+  color: #261200;
+  background-color: #ffc624;
+  box-shadow: 0 0 1.1em #ffb82da1;
+}
+.last [data-count]:empty {
+  display: none;
+}
