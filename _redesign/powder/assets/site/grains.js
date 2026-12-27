@@ -18,7 +18,6 @@ export class Grains {
   #winds = [];
   #moves = 0;
   #ticks = 555;
-  tilt = 0; // how far the page is leaning, in radians
   heal = new Float32Array(8).fill(0.35); // how fast each chamber grows back
   tiles = new Float32Array(TILES * 4); // x, y, width, height of each letter tile; no width means it is not there
   picture = { rect: [0, 0, 0, 0], line: 1e6 }; // the part of the page that is being poured anew, and how far down it still has to go
@@ -94,7 +93,7 @@ export class Grains {
     const w = this.#winds;
     gpu.use('move', undefined, {
       uReg: region,
-      uG: [Math.sin(this.tilt), Math.cos(this.tilt)],
+      uG: [0, 1],
       uNw: w.length,
       uNt: TILES,
       uTile: this.tiles,
