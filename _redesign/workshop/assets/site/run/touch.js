@@ -70,32 +70,18 @@ export function touch(scene, { redraw }) {
     });
   }
 
-  let down = null;
-  canvas.addEventListener('pointermove', (e) => {
+  canvas.addEventListener('click', (e) => {
     const [x, y] = here(e);
-    const mouse = e.pointerType === 'mouse';
-    scene.pointer = mouse ? { x, y, fly: !calm, cx: e.clientX, cy: e.clientY } : null;
-    if (mouse) canvas.style.cursor = find(x, y) ? 'pointer' : '';
-  });
-  canvas.addEventListener('pointerleave', () => (scene.pointer = null));
-  document.addEventListener(
-    'pointerover',
-    (e) => scene.pointer && e.target !== canvas && (scene.pointer.over = true),
-  );
-  canvas.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
-  canvas.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 9) return;
-    find(...here(e))?.();
+    scene.pointer = { x, y, fly: !calm, at: scene.s.t };
+    find(x, y)?.();
     redraw();
   });
 
-  // pointing at a title lights its lantern, or puts its slide on the cloth
+  // Following the links with Tab lights each lantern or changes the slide.
   const point = (list, tell) =>
     document.querySelectorAll(`${list} li`).forEach((li, i) => {
       for (const [on, type] of [
-        [true, 'pointerenter'],
         [true, 'focusin'],
-        [false, 'pointerleave'],
         [false, 'focusout'],
       ])
         li.addEventListener(type, () => (tell(on ? i : null), redraw()));
