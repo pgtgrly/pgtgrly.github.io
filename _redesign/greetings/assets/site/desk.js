@@ -35,7 +35,7 @@ export class Desk {
     this.back?.pictures.dispose();
     scene.clear();
     this.shape = s;
-    this.front = card(words.name ?? 'PRANAV GARG', s);
+    this.front = card(words.name, s);
     this.back = back(s, this.dates);
     this.back.group.rotation.y = Math.PI;
     this.hand = new T.Group();

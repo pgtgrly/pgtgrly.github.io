@@ -12,26 +12,26 @@ layout: null
 </head>
 <body class="home">
 <a class="skip" href="#job">Skip to the words</a>
+<div class="board"><nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+{% include exits.html %}</div>
 <div class="window" aria-hidden="true"><canvas id="view"></canvas></div>
 <main id="words">
 <header class="stop front" data-stop="front" id="top">
-<div class="board"><nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
-{% include exits.html %}</div>
 <h1 class="vh">{{ t.name }}</h1>
 <div class="margin"><p class="bio">{{ t.bio }}</p>
-<p class="aside first">Hold the card to see the back.</p><p class="aside look last" aria-hidden="true">Do come again.</p></div>
+<p class="aside first">Scroll into a letter to visit the lake.</p><p class="aside look last" aria-hidden="true">Do come again.</p></div>
 </header>
 <section class="stop place" data-stop="job" id="job" aria-labelledby="h-job">
 <div class="sheet"><h2 id="h-job">{{ t.project }}</h2><p>{{ t.job }}</p>
 <p class="go"><button type="button" data-scope aria-expanded="false">Look through the telescope</button></p>
 <p class="aside look">A fine clear day at the lookout.</p></div>
-<div class="ticket" role="group" aria-label="Telescope" hidden><p class="aside" role="status" data-find></p><button type="button" data-shut>Step back</button></div>
+<div class="ticket" role="group" aria-label="Telescope" hidden><p class="aside" role="status" data-find></p><button type="button" data-next-view>Next view</button><button type="button" data-shut>Step back</button></div>
 </section>
 <section class="stop place" data-stop="talks" id="talks" aria-labelledby="h-talks">
 <div class="sheet"><h2 id="h-talks">Talks</h2><p>{{ t.talking }}</p>
 <ul class="list">
 {%- for k in t.talks %}
-<li data-place="{{ k.place }}"><a href="{{ k.url }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>
+<li data-place="{{ k.place }}"><a href="{{ k.url }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>
 {%- endfor %}
 </ul>
 <p class="aside look">There is always a band on Sundays.</p></div>
@@ -54,7 +54,7 @@ layout: null
 <div class="sheet"><h2 id="h-writing">Writing</h2>
 <ul class="list">
 {%- for q in site.posts limit: 5 %}
-<li><a href="{{ q.url }}">{{ q.title }}</a> <time datetime="{{ q.date | date: '%Y-%m-%d' }}" data-mark="{{ q.date | date: '%-d %b|%Y' }}">{{ q.date | date: "%B %Y" }}</time></li>
+<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <time datetime="{{ q.date | date: '%Y-%m-%d' }}" data-mark="{{ q.date | date: '%-d %b|%Y' }}">{{ q.date | date: "%B %Y" }}</time></a></li>
 {%- endfor %}
 </ul>
 <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p>
