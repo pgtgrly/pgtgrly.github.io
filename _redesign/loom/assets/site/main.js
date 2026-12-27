@@ -71,7 +71,6 @@ function fit() {
     beam: high('.top'),
     bar: high('.keys'),
   });
-  w.hands.glass.s = clamp(H * 0.105, 58, phone ? 58 : 100);
   w.spinner.size(canvas.width, Math.ceil((H + 80) * w.dpr));
   return true;
 }
@@ -87,7 +86,6 @@ function rebuild() {
   read(w);
   w.spinner.load(w.D);
   w.crew.place();
-  w.hands.home();
   w.weaving.jump();
   built = measure();
   return true;
@@ -97,7 +95,6 @@ function rebuild() {
 function advance(dt) {
   w.t += dt;
   w.Y = w.band ? 0 : scrollY;
-  w.hands.home();
   if (w.band) w.weaving.fell = w.END;
   else {
     w.weaving.step(dt);
@@ -142,7 +139,7 @@ function frame(now) {
 /* ---- for pictures ---- */
 function show() {
   const top = (e) => e.getBoundingClientRect().top + scrollY,
-    stops = [...document.querySelectorAll('.cloth, .after')];
+    stops = [...document.querySelectorAll(w.phone ? '.cloth, .studio .game, .after' : '.cloth, .after')];
   // stop 1.5 is half way between the second cloth and the third
   const go = (u) => {
     const a = clamp(Math.floor(u), 0, stops.length - 1),
@@ -172,6 +169,20 @@ function show() {
 
 /* ---- start ---- */
 function listen() {
+  // The two faces are woven in the picture. Give the same action to the keys on the beam.
+  const picture = document.querySelector('.picture'),
+    wave = document.querySelector('.meet');
+  if (picture && wave && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => wave.classList.toggle('here', entry.intersectionRatio >= 0.4), {
+      rootMargin: '0px 0px -15% 0px',
+      threshold: 0.4,
+    }).observe(picture);
+  }
+  document.addEventListener('focusin', ({ target }) => {
+    if (!target.matches('main :focus-visible')) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.bottom > w.weaving.edge() - 8 || rect.top < 0) target.scrollIntoView({ block: 'center' });
+  });
   let timer = 0;
   const again = () => {
     if (!rebuild()) return;

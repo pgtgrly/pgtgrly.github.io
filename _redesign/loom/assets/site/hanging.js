@@ -62,7 +62,7 @@ export class Hanging {
   #tell(u) {
     const { w } = this,
       { gl, W, H, phone, weaving: v, hands, fuse, band } = w,
-      { glass: g, pull, slack } = hands,
+      { slack } = hands,
       f = (n, ...a) => u[n] && gl[`uniform${a.length}f`](u[n], ...a),
       away = v.out * H * 0.5;
     f('uBox', 0, 0, 1, 1);
@@ -87,10 +87,7 @@ export class Hanging {
     f('uShut', v.shuttle.x, v.shuttle.y + away * 2, v.shuttle.dir, v.cut > 0.05 ? 0 : 1);
     f('uShutC', ...this.#weft());
     f('uBg', ...this.paper);
-    f('uGlass', g.x, g.y, g.on ? g.s : 0, g.zoom);
-    f('uPull', pull.x, pull.y, Math.max(0, pull.a), 0);
-    f('uPull2', slack.x, slack.y, slack.a, 0);
-    f('uTip', pull.tx, pull.ty);
+    f('uSlack', slack.x, slack.y, slack.a, 0);
     f('uEmber', fuse.ember.x, fuse.ember.y, fuse.ember.k, 0);
   }
   // the thread on the shuttle is the one that is being woven in
