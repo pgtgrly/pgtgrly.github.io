@@ -82,6 +82,15 @@ export function word(w, { brass }) {
     show(on, now) {
       shown = on;
       since = now ? 9 : 0;
+      if (!on) left = gone = 0;
+      for (const t of row) {
+        t.hinge.visible = on;
+        if (!on) {
+          t.was = false;
+          t.a = UP;
+          t.v = 0;
+        }
+      }
       if (now) for (const t of row) [t.a, t.v] = [on && !t.late ? 0 : UP, 0];
     },
     // the bang shakes every letter, and knocks the late ones down

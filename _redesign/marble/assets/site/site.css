@@ -653,3 +653,45 @@ html:not(.js) .inner .mast::before {
     font-size: clamp(1rem, 5.5vw, 1.28rem);
   }
 }
+/* On a phone the space over the two plates belongs to the loop. */
+@media (max-aspect-ratio: 9/10) {
+  .js .front .stop[data-stop='studio'] :is(.orange, .ice).sign {
+    padding: 0.62rem 0.97rem;
+    font-size: 1rem;
+    line-height: 1.3;
+    width: min(91vw, 24rem);
+  }
+  .js .front [data-stop='studio'] .sign p + p,
+  .js .front [data-stop='studio'] .sign p + .go {
+    margin-top: 0.22rem;
+  }
+  .js .front [data-stop='studio'] .sign .aside {
+    margin-top: 0.12rem;
+    line-height: 1.25;
+  }
+  .js .front [data-stop='studio'] .apps-nav {
+    margin-block-start: 0;
+  }
+  .js .front [data-stop='studio'] .ice h3 {
+    margin-bottom: 0.19rem;
+  }
+  .js .front [data-stop='studio'] .orange .lede {
+    font-size: 1.02rem;
+  }
+}
+@media (max-aspect-ratio: 9/10) and (max-height: 45rem) {
+  .js .front .stop[data-stop='studio'] :is(.orange, .ice).sign {
+    padding: 0.38rem 0.82rem;
+    line-height: 1.22;
+    width: min(93vw, 24rem);
+  }
+  .js .front [data-stop='studio'] .sign .go a {
+    padding-block: 0;
+    min-height: 44px;
+    align-content: center;
+  }
+  .js .front [data-stop='studio'] .orange .lede {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+}
