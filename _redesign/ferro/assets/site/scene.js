@@ -2,7 +2,7 @@
 // The drop of black liquid: the clock, and how the page keeps up with it.
 import { state } from './state.js';
 import { root, canvas, band, q, pin, still, acts, world } from './drop.js';
-import { G, P, soft, liquid, spread } from './stage.js';
+import { G, P, liquid, spread, economical } from './stage.js';
 import { cam, see, fit } from './places.js';
 import { m, pos, bang } from './hands.js';
 import { advance } from './step.js';
@@ -35,6 +35,21 @@ const start = () => {
   if (!pin && G.busy(P)) return setTimeout(start, 40);
   if (!fit()) return addEventListener('resize', start, { once: true });
   spread();
+  if (!band) {
+    acts.forEach((act, i) => {
+      const group = document.createElement('div');
+      group.className = 'inscription';
+      group.append(...act.querySelectorAll('.copy'));
+      act.append(group);
+      group.addEventListener('focusin', (e) => {
+        if (!pin && e.target.matches(':focus-visible') && state.here !== i) {
+          scrollTo({ top: state.tops[i], behavior: 'instant' });
+          state.u = i;
+          if (still) again();
+        }
+      });
+    });
+  }
   addEventListener('resize', () => {
     const r = fit();
     if (r === 2) {
@@ -66,13 +81,12 @@ const start = () => {
         scale: state.scale,
         top: liquid.top,
         eaten: liquid.eaten,
-        own: state.own,
       };
     },
   });
   if (pin) {
     root.classList.add('pinned');
-    const PASS = +(q.get('n') || 12);
+    const PASS = +(q.get('n') || (economical ? 2 : 12));
     world.run = (n, passes = PASS) => {
       for (let i = 0; i < n; i++) advance(0.05);
       render(0.05, passes);
@@ -81,12 +95,6 @@ const start = () => {
     world.to = (v) => {
       world.live = 1;
       state.pinned = v;
-    };
-    world.hand = (x, y, down) => {
-      m.x = x;
-      m.y = y;
-      m.on = 99;
-      if (down !== undefined) m.down = down;
     };
     window.photograph = (v, w = 20) => {
       state.pinned = v;
@@ -107,7 +115,7 @@ const start = () => {
   }
   if (still) {
     settle();
-    render(0.016, soft ? 4 : 8);
+    render(0.016, economical ? 2 : 8);
     root.classList.add('lit');
     state.more = 2;
     addEventListener('scroll', () => again(), { passive: true });

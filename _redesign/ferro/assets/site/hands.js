@@ -1,15 +1,15 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What a finger, a magnet and a keyboard do to it.
+// Tap once for a pulse from the magnet.
+import { dwell } from './dwell.js';
 import { state } from './state.js';
-import { clamp, smooth, TAU } from './kit/shape.js';
-import { canvas, band, q, reduced, pin, still, acts, scenes, world } from './drop.js';
+import { clamp, TAU } from './kit/shape.js';
+import { canvas, band, q, reduced, pin, still, acts, scenes } from './drop.js';
 import { R, liquid } from './stage.js';
-import { K, cam, at, see, set_, lay } from './places.js';
+import { K, cam, at, see } from './places.js';
 import { again } from './pace.js';
 
 /* the visitor, the magnet, the drops that come loose, the bang */
-export let ownT = 0,
-  pulse = [0, 0, 0],
+export let pulse = [0, 0, 0],
   power = 1;
 state.pinned = +q.get('u') || 0;
 export const m = { x: 0.3, y: 0.2, on: 0, down: 0 },
@@ -36,7 +36,7 @@ export const place = () => {
   const a = state.tops[i],
     b = i < acts.length - 1 ? state.tops[i + 1] : a + 1,
     k = clamp((y - a) / (b - a));
-  return Math.min(acts.length - 1, i + (reduced ? Math.round(k) : smooth(0.3, 0.98, k)));
+  return Math.min(acts.length - 1, i + (reduced ? Math.round(k) : dwell(k, 0.32)));
 };
 const point = (e) => {
   const r = canvas.getBoundingClientRect();
@@ -49,30 +49,15 @@ export const atBomb = () => bombAt >= 0 && Math.abs(state.u - bombAt) < 0.3,
     const s = see(cam, pos);
     return Math.hypot((m.x - s[0]) * state.asp, m.y - s[1]) < (pos[3] * 1.35) / (s[2] * K);
   };
-addEventListener(
-  'pointermove',
-  (e) => {
-    point(e);
-    if (still) again();
-  },
-  { passive: true },
-);
-addEventListener(
-  'pointerdown',
-  (e) => {
-    if (e.target.closest?.('a,button,input')) return;
-    point(e);
-    m.on = 6;
-    m.down = 1;
-    ring();
-    if (atBomb() && nearDrop()) bang();
-  },
-  { passive: true },
-);
-for (const e of ['pointerup', 'pointercancel', 'blur'])
-  addEventListener(e, () => {
-    m.down = 0;
-  });
+addEventListener('click', (e) => {
+  if (e.target.closest?.('a,button')) return;
+  point(e);
+  m.on = 1.8;
+  m.down = 0.82;
+  ring();
+  if (atBomb() && nearDrop()) bang();
+  else if (still) again();
+});
 const ring = () => {
   pulse = [ptr[0], ptr[1], 0.01];
   const f = at(cam, m.x, m.y, 0.1);
@@ -113,42 +98,6 @@ export const onoff = document.querySelector('[data-do=magnet]'),
     }
   };
 onoff?.addEventListener('click', () => magnet(1 - power));
-// type a word and the liquid writes it
-addEventListener('keydown', (e) => {
-  if (
-    band ||
-    still ||
-    (pin && !world.live) ||
-    e.ctrlKey ||
-    e.metaKey ||
-    e.altKey ||
-    (e.key.length !== 1 && e.key !== 'Backspace') ||
-    state.here > 0
-  )
-    return;
-  const f = document.activeElement;
-  if (
-    (f && f !== document.body && (e.key === ' ' || !/^(A|BUTTON)$/.test(f.tagName))) ||
-    (e.key === ' ' && !state.own)
-  )
-    return;
-  const c = e.key.toUpperCase();
-  if (e.key !== 'Backspace' && !/^[A-Z0-9 !+&'-]$/.test(c)) return;
-  if (e.key === ' ') e.preventDefault();
-  state.own = e.key === 'Backspace' ? (state.own || '').slice(0, -1) : ((state.own || '') + c).slice(0, 12);
-  ownT = state.t;
-  const L = state.own.trim().split(/\s+/).filter(Boolean);
-  if (!L.length) {
-    state.own = null;
-    liquid.become(set_[0].word, true);
-    liquid.fill = 1;
-    return;
-  }
-  const s = set_[0];
-  liquid.become(lay(s.s, L.slice(0, 2), s.p.rows), true);
-  liquid.fill = 1;
-});
-
 export const rotI = (a, y, z) => {
   const c = Math.cos(a),
     s = Math.sin(a);
