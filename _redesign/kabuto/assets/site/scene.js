@@ -38,7 +38,7 @@ const STEP_BACK = 5560,
   LAST_POST = 10690; // where the wall steps back, and where the paper begins
 const DEEP = -420; // how far behind the helmets and the workshop the boards are
 const NEAR = 2300; // things further from the camera than this are not drawn
-const ARRIVE = 6.2; // seconds of lacing before the visitor has the name in front of them
+const ARRIVE = 2.2; // the last stitches settle as the light comes up
 const small = () => innerWidth < innerHeight * 0.9;
 const many = {
   talks: $$('.talks li').length,
@@ -161,7 +161,11 @@ const MAKE = [
   () => last(flame, X[5], { play }),
 ];
 const making = [];
-const make = (i) => (making[i] ??= Promise.resolve(MAKE[i]()).then((s) => put(i, s)));
+const make = (i) =>
+  (making[i] ??= Promise.resolve(MAKE[i]()).then(async (s) => {
+    put(i, s);
+    if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+  }));
 
 /* ---- where the camera stands ---- */
 const raw = (from, to, fov, focus, blur) => {
@@ -330,7 +334,7 @@ const walk = new Walk(cam, (aspect, narrow) => (narrow ? tall() : wide())),
   page = new Stops($$('.stop'));
 
 /* ---- the flame ---- */
-// where it burns at each stop, what it shines at, how strongly, and how far the visitor can push it
+// where it burns at each stop, what it shines at, how strongly, and how far it can wander
 const FLAMES = [
   { u: 0, at: [-170, 318, 350], aim: [20, -60, 0], power: 11, reach: [330, 200] },
   { u: 0.42, at: [250, 60, 170], aim: [300, -90, -60], power: 2.6, reach: [60, 40] },
@@ -341,8 +345,7 @@ const FLAMES = [
   { u: 5, at: [X[5] - 430, 480, 720], aim: [X[5], 60, 0], power: 46, reach: [420, 300] },
 ];
 const eye = V(),
-  target = V(),
-  push = { x: 0, y: 0, on: 0, toX: 0, toY: 0, last: -9 };
+  target = V();
 let W = 0,
   H = 0,
   t = 3,
@@ -369,20 +372,15 @@ function shine(dt) {
     n = Math.round(u);
   target.set(...a.at).lerp(V(...b.at), k);
   flame.aim.set(...a.aim).lerp(V(...b.aim), k);
-  const reach = [mix(a.reach[0], b.reach[0], k), mix(a.reach[1], b.reach[1], k)],
-    ease = 1 - Math.exp(-dt * 7);
-  // nobody at the pointer: the flame wanders by itself, and at the single mask it goes from high to low as the page moves
-  const busy = t - push.last < 6 ? 1 : 0;
-  push.on += (busy - push.on) * (1 - Math.exp(-dt * 2));
-  push.x += (push.toX - push.x) * ease;
-  push.y += (push.toY - push.y) * ease;
+  const reach = [mix(a.reach[0], b.reach[0], k), mix(a.reach[1], b.reach[1], k)];
+  // At the single mask the flame travels from the brow to the chin.
   const idle =
     n === 1
       ? [Math.sin(t * 0.33) * 0.8, Math.cos(t * 0.47 + 0.4) * 1.05]
       : [Math.sin(t * 0.31) * 0.34, Math.sin(t * 0.43) * 0.22];
-  target.x += mix(still ? 0 : idle[0], push.x, push.on) * reach[0];
-  target.y += mix(still ? (n === 1 ? 0.7 : 0) : idle[1], push.y, push.on) * reach[1];
-  if (n === 1) target.z -= 120 * Math.abs(mix(still ? 0.7 : idle[1], push.y, push.on)); // from above or below it comes in close
+  target.x += (still ? 0 : idle[0]) * reach[0];
+  target.y += (still ? (n === 1 ? 0.7 : 0) : idle[1]) * reach[1];
+  if (n === 1) target.z -= 120 * Math.abs(still ? 0.7 : idle[1]); // from above or below it comes in close
   // something is being looked at: the flame goes there
   const seen =
     eager >= 0 &&
@@ -391,7 +389,7 @@ function shine(dt) {
     target.lerp(V(seen.x + (n === 2 ? -70 : -160), seen.y + (n === 2 ? 60 : 300), n === 2 ? 250 : 470), 0.85);
   const lead = Math.abs(u - 4) < 0.5 ? stops[4]?.lead : null;
   if (lead?.at) target.copy(lead.at).add(V(26, 16, 74));
-  const fast = still && !busy ? 1 : 1 - Math.exp(-dt * (lead ? 6 : 5));
+  const fast = still ? 1 : 1 - Math.exp(-dt * (lead ? 6 : 5));
   flame.at.lerp(target, flame.at.distanceTo(target) > 1500 ? 1 : fast);
   // a candle is never quite steady
   const flutter = still ? 1 : 1 + 0.035 * Math.sin(t * 11.3) * Math.sin(t * 4.1) + 0.025 * Math.sin(t * 23.7);
@@ -464,9 +462,13 @@ function tick(dt) {
   if (arrive < ARRIVE) {
     // the silk goes in while the camera draws back; a visitor in a hurry gets it all at once
     arrive += dt * (u > 0.02 ? 5 : 1);
-    const k = smooth(0.22, 1, arrive / ARRIVE);
+    const k = mix(0.94, 1, smooth(0, 1, arrive / ARRIVE));
     shot = arrive >= ARRIVE ? shot : { ...mixShot(CLOSE, shot, k) };
-    stops[0]?.laced(arrive >= ARRIVE ? 1e3 : mix(0.9, stops[0].last + 0.8, smooth(0, 0.92, arrive / ARRIVE)));
+    stops[0]?.laced(
+      arrive >= ARRIVE
+        ? 1e3
+        : mix(stops[0].last * 0.96, stops[0].last + 0.8, smooth(0, 0.92, arrive / ARRIVE)),
+    );
   }
   walk.put(shot, look.lens);
   if (!still) {
@@ -476,11 +478,7 @@ function tick(dt) {
   }
   shine(dt);
   silk(dt);
-  eye.set(
-    cam.position.x + push.x * push.on * look.lens.focus * 0.5,
-    cam.position.y + push.y * push.on * look.lens.focus * 0.3,
-    cam.position.z,
-  );
+  eye.copy(cam.position);
   stops.forEach((s, i) => {
     const near = Math.abs(cam.position.x - X[i]) < NEAR && Math.abs(u - i) < 1;
     s.on = near;
@@ -642,20 +640,15 @@ function wake() {
 }
 const done = () => {
   ready = true;
-  root.classList.add('ready');
+  root.classList.remove('developing');
+  root.classList.add('ready', 'drawn');
   if (pinned) document.title += ' ready';
 };
 
-const point = (e) => {
-  push.toX = clamp((e.clientX / W) * 2 - 1, -1, 1);
-  push.toY = clamp(1 - (e.clientY / H) * 2, -1, 1);
-  push.last = t;
-};
 controls({
   $$,
   canvas,
   cam,
-  point,
   attend,
   tug,
   play,
@@ -723,7 +716,7 @@ window.photograph = async (v, warm = 30) => {
 };
 
 const restoreReading = bookmark();
-root.classList.add('lit');
+root.classList.add('lit', 'developing');
 root.classList.toggle('posed', still || pinned);
 build();
 size();

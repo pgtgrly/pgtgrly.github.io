@@ -148,6 +148,8 @@ html:not(.lit) :is(.js-only, .lit-only) {
 }
 .app .when a {
   display: inline-block;
+  min-height: 44px;
+  align-content: center;
   padding: 0.3rem 0;
   font-weight: 800;
   color: var(--link);
@@ -195,19 +197,9 @@ html:not(.lit) :is(.js-only, .lit-only) {
   height: 100%;
   max-width: none;
   opacity: 0;
-  transition: opacity 1.2s;
 }
 .ready .world {
   opacity: 1;
-}
-.posed .world {
-  transition: none;
-}
-.touchable {
-  cursor: pointer;
-}
-.silk {
-  cursor: grab;
 }
 .lit:not(.narrow) {
   font-size: clamp(87.5%, 2.25vh, 100%); /* a low window gets slightly smaller words */
@@ -298,6 +290,7 @@ html:not(.lit) :is(.js-only, .lit-only) {
   background: radial-gradient(circle, #120a07 30%, #a3230f 34% 60%, #7c1808 66%);
 }
 .tag button {
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -412,10 +405,6 @@ html:not(.lit) :is(.js-only, .lit-only) {
   background: linear-gradient(#05030300, #050303 45%);
   mask: linear-gradient(90deg, #0000, #000 3rem);
 }
-.js:not(.lit) :is(h1, main) {
-  visibility: hidden;
-}
-
 /* ---- a phone: the picture above, the words below ---- */
 .narrow .stop {
   height: calc(175vh + var(--over, 0px));
@@ -492,15 +481,17 @@ html:not(.lit) :is(.js-only, .lit-only) {
   display: none;
 }
 .narrow .apps {
-  margin-top: 0.9rem;
+  margin-top: 0.7rem;
 }
 .narrow .front .go {
   margin-top: 0.8rem;
 }
-.narrow .studio [data-featured] {
-  position: absolute;
-  right: 0;
-  bottom: 0;
+.narrow .studio .go {
+  gap: 0.6rem;
+}
+.narrow .studio .go :is(a, button) {
+  padding-inline: 0.82rem;
+  min-height: 46px;
 }
 .narrow .writing .words {
   justify-content: space-between;
@@ -512,7 +503,7 @@ html:not(.lit) :is(.js-only, .lit-only) {
 }
 .narrow .writing .go a {
   padding: 0 0.8rem;
-  min-height: 2.6rem;
+  min-height: 45px;
   white-space: nowrap;
 }
 .narrow .posts-list {
@@ -522,7 +513,7 @@ html:not(.lit) :is(.js-only, .lit-only) {
   line-height: 1.25;
 }
 .narrow {
-  --exits-top: 3rem;
+  --exits-top: 3.7rem;
   --exits-side: 1.3rem;
 }
 .narrow .links {
@@ -675,5 +666,30 @@ html:not(.lit) .mark {
 @media (forced-colors: active) {
   html:not(.lit) .front h1 {
     color: CanvasText;
+  }
+}
+.lit:not(.narrow) .top {
+  background: #0d0806;
+  box-shadow:
+    0 0 0 0.45rem #0d0806,
+    0 0 0.75rem 0.6rem #0d0806;
+}
+@media (max-aspect-ratio: 9/10) {
+  html:not(.lit) {
+    --exits-top: 3.7rem;
+    --exits-side: 1.3rem;
+  }
+  html:not(.lit) .front .top {
+    position: absolute;
+    left: 1.3rem;
+    right: 1.3rem;
+    top: 0.4rem;
+    justify-content: space-between;
+  }
+  .top .short {
+    display: inline;
+  }
+  .top .long {
+    display: none;
   }
 }
