@@ -81,7 +81,7 @@ main {
   padding: 0.68em 1em;
   min-height: 2.75em;
 }
-.front button:hover {
+.front button:active {
   background: var(--ink);
   color: #f3eee2;
 }
@@ -321,5 +321,20 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .deep .text.on {
     transition: none;
+  }
+}
+@media (max-width: 759px) {
+  .deep .studio .text {
+    top: max(0px, calc(100svh - var(--studio-text) - 1.35rem));
+    transform: none;
+  }
+  .deep .studio h3 {
+    margin-top: 0.27em;
+  }
+  .deep .studio .text > * + * {
+    margin-top: 0.35em;
+  }
+  .deep .studio .apps-nav {
+    margin-block-start: 0;
   }
 }
