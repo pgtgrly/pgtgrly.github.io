@@ -16,15 +16,15 @@ const CALM = 0.9; // how fast it dies
 const tone = (c, k) => `rgb(${c.map((v) => Math.round(255 * clamp(v * k))).join(',')})`;
 
 export class TalksStop {
-  constructor({ screen, loose, sound, sheet, dog, panels, tall, titles }) {
+  constructor({ signal, screen, loose, sound, sheet, dog, panels, tall, titles }) {
     Object.assign(this, { screen, loose, sound, sheet, dog, panels, tall, titles });
     this.columns = Array.from({ length: Math.ceil(screen.w / BUTTON) + 1 }, () => ({ y: 0, v: 0 }));
     this.drops = [];
     this.front = null; // which speaker has stepped forward
     this.links = [...document.querySelectorAll('[data-talk]')];
     for (const [i, a] of this.links.entries()) {
-      for (const on of ['focus']) a.addEventListener(on, () => (this.front = i));
-      for (const off of ['blur']) a.addEventListener(off, () => (this.front = null));
+      for (const on of ['focus']) a.addEventListener(on, () => (this.front = i), { signal });
+      for (const off of ['blur']) a.addEventListener(off, () => (this.front = null), { signal });
     }
     this.step = this.links.map(() => 0);
   }

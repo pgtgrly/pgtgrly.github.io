@@ -136,7 +136,15 @@ class World {
   build(tall) {
     this.tall = tall;
     this.shape = this.wide / this.high;
-    this.screen?.dispose();
+    // Rotating the phone replaces the glass and the casts. Everything
+    // attached to that screen can leave with it, including DOM listeners.
+    this.events?.abort();
+    this.events = new AbortController();
+    if (this.screen) {
+      this.stops[4].release();
+      this.room.dispose();
+      this.screen.dispose();
+    }
     const [w, h] = tall ? [clamp(Math.round(this.wide), ...DOTS.tall), 0] : DOTS.wide;
     this.screen = new Screen(this.look.r, w, h || Math.round((w * this.high) / this.wide));
     this.screen.say(sayings);
@@ -154,6 +162,7 @@ class World {
     this.dog = new Actor(this.screen, 'dog');
     this.bot = new Actor(this.screen, 'bot');
     const shared = {
+      signal: this.events.signal,
       screen: this.screen,
       loose: this.loose,
       sheet: this.sheet,
@@ -498,7 +507,7 @@ window.photograph = (u, warm = 40) => {
   return `${world.look.tris},${world.look.calls}`;
 };
 
-apps.on(({ app, d }) => (world.at === 4 ? world.stops[4].change(app, d, still() || world.tidy) : null));
+apps.onFrame(({ app, d }) => (world.at === 4 ? world.stops[4].change(app, d, still() || world.tidy) : null));
 const cleaning = $('[data-clean]');
 cleaning.addEventListener('click', () => world.clean());
 $('[data-out]')?.addEventListener('click', () => world.letOut());

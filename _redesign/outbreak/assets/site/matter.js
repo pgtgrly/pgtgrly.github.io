@@ -24,7 +24,10 @@ export function turned(points, { smooth = 0, round = 64 } = {}) {
   return new T.LatheGeometry(line, round);
 }
 
-export function matter(look, tube) {
+// The baked grain belongs to this light. The room can be rebuilt at a
+// new aspect ratio without allocating three more pairs of render targets.
+const surfaces = new WeakMap();
+function finish(look) {
   const plastic = look.tile({
     size: 512,
     bump: 0.004,
@@ -53,6 +56,11 @@ export function matter(look, tube) {
     height: 'h=.5+tf(p,24.)*.25+tn(p*90.,90.)*.1;',
     colour: 'c=vec3(.92+.08*tf(p,5.));rough=.93;',
   });
+  return { plastic, wall, wood };
+}
+export function matter(look, tube) {
+  if (!surfaces.has(look)) surfaces.set(look, finish(look));
+  const { plastic, wall, wood } = surfaces.get(look);
   const lit = (m) => tube.light(m);
   return {
     beige: lit(stuff(plastic, { scale: 0.8, tint: BEIGE, vary: 0.05, key: 'beige' })),

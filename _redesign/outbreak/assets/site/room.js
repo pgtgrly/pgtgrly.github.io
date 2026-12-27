@@ -25,15 +25,29 @@ export class Room {
     this.scene.add(this.jar.group);
   }
 
+  dispose() {
+    const materials = new Set(),
+      parts = new Set();
+    this.scene.traverse((part) => {
+      if (part === this.look.dome) return;
+      if (part.geometry) parts.add(part.geometry);
+      if (part.material) materials.add(part.material);
+      part.shadow?.dispose();
+    });
+    for (const g of parts) g.dispose();
+    for (const m of materials) m.dispose();
+  }
   lights() {
     const s = this.scene;
-    const sky = this.look.sky({
-      extra: `c=vec3(.010,.009,.020)+vec3(.02,.014,.03)*max(d.y,0.);
+    const sky =
+      this.look.dome ??
+      this.look.sky({
+        extra: `c=vec3(.010,.009,.020)+vec3(.02,.014,.03)*max(d.y,0.);
         vec2 q=vec2(d.x/max(d.z,.01),d.y/max(d.z,.01));float pane=step(.0,d.z)*smoothstep(.55,.53,abs(q.x+1.1))*smoothstep(.62,.60,abs(q.y-.75));
         c+=vec3(.20,.27,.46)*pane*(.35+.65*smoothstep(.42,.5,abs(fract(q.y*7.)-.5)*2.+.1))*.9;
         vec2 hood=vec2(atan(d.x,d.z)-1.18,asin(clamp(d.y,-1.,1.))-.46);float up=(hood.y+.17)/.34;
         c+=mix(vec3(.55,.22,.07),vec3(1.9,1.0,.42),exp(-pow((up-.45)*2.4,2.)))*smoothstep(.03,-.03,abs(hood.x)-mix(.27,.17,up))*smoothstep(.02,-.02,abs(up-.5)*.34-.17);`,
-    });
+      });
     sky.visible = false;
     s.add(sky);
     s.environment = this.look.envFor('night');
