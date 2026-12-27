@@ -13,10 +13,11 @@ const root = document.documentElement,
   cv = document.querySelector('.bill canvas'),
   lost = document.body.classList.contains('lost'),
   still = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still/.test(location.search);
-function begin() {
+async function begin() {
   const L = new Light(cv, { keep: /[?&]still/.test(location.search) }),
     dpr = Math.min(devicePixelRatio || 1, 1.5),
     W = { t: 0, lamp: { x: 0, y: 1, D: 7, out: 0 }, hits: [0, 0], quake: 0, flash: 0, hx: 8, phone: true };
+  await L.ready;
   let vw,
     vh,
     val,
@@ -82,9 +83,10 @@ function begin() {
   let mx = null,
     my = 1;
   addEventListener(
-    'pointermove',
+    'click',
     (e) => {
       const r = cv.getBoundingClientRect();
+      if (e.target.closest?.('a,button') || e.clientY < r.top || e.clientY > r.bottom) return;
       mx = (((e.clientX - r.left) / r.width) * 2 - 1) * W.hx;
       my = clamp((1 - ((e.clientY - r.top) / r.height) * 2) * 5, -2, 3.5);
     },
@@ -196,10 +198,10 @@ function begin() {
   requestAnimationFrame(loop);
   cv.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
 }
-const go = () => {
+const go = async () => {
   if (!cv.clientWidth || !cv.clientHeight) return addEventListener('resize', go, { once: true });
   try {
-    begin();
+    await begin();
   } catch (e) {
     console.info(
       'The lamp would not light, so the page is showing its words alone.',

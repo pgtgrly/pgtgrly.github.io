@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is on the plate right now. One object, so that everybody who works on it sees the same plate. Places are in page pixels.
+import { above } from '../page.js';
 export const MARGIN = 48; // the trail reaches this far past the edges of the screen
 
 export const plate = {
@@ -14,7 +15,6 @@ export const plate = {
   oats: [], // oats that belong to a link
   given: [], // oats that somebody put down
   salt: [],
-  cuts: [],
   dust: [], // drops in the air
   bomb: null,
   guest: null,
@@ -26,7 +26,7 @@ export const plate = {
 // the point where something is, in the page
 export const at = (el) => {
   const r = el.getBoundingClientRect();
-  return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height };
+  return { x: r.left, y: r.top + (el.closest('.studio') ? above() : scrollY), w: r.width, h: r.height };
 };
 export const tight = (el) => {
   const r = document.createRange();

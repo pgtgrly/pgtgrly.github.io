@@ -28,8 +28,6 @@ const [FAR, HIGH, ROUND, RIGHT, UP, VIEW, ROLL, HOLD, AWAY] = [0, 1, 2, 3, 4, 5,
 export class Stand {
   asp = 1;
   tall = false;
-  turn = { a: 0, i: 0, held: false }; // how far the visitor has dragged the view round
-  lean = { x: 0, y: 0, tx: 0, ty: 0 }; // and how the pointer leans it
   constructor(band) {
     this.band = band;
   }
@@ -46,15 +44,6 @@ export class Stand {
     const k = clamp(0.95 - low, 0.5, 1.05);
     TALL[1][UP] = low + 0.1 + 0.325 * k;
     TALL[1][FAR] = clamp(47 / k, 44, 60);
-  }
-  move(dt) {
-    const { turn, lean } = this;
-    if (!turn.held) {
-      turn.a *= Math.exp(-dt * 0.55);
-      turn.i *= Math.exp(-dt * 0.55);
-    }
-    lean.x += (lean.tx - lean.x) * Math.min(1, dt * 2.5);
-    lean.y += (lean.ty - lean.y) * Math.min(1, dt * 2.5);
   }
   /* the numbers of the table for a place between two stops. The fall between them is not even: see each line */
   #between(u) {
@@ -92,15 +81,9 @@ export class Stand {
     }
     return P;
   }
-  /* E: from the hole to you. F, R, U: ahead, right and up. h: towards the hole. own: with the visitor's own turning */
-  at(u, own = true) {
-    const { turn, lean } = this;
+  /* E: from the hole to you. F, R, U: ahead, right and up. h: towards the hole. */
+  at(u) {
     const P = this.#between(u);
-    const moon = this.band ? 0 : smooth(1.45, 1.8, u) * (1 - smooth(3.3, 3.7, u)); // there you turn your head, not the whole place
-    if (own) {
-      P[ROUND] += (turn.a / D + lean.x * 0.9) * (1 - moon);
-      P[HIGH] = clamp(P[HIGH] + (turn.i / D + lean.y * 0.6) * (1 - moon), -86, 86);
-    }
     if (Math.abs(P[HIGH]) < 2.5) P[HIGH] = P[HIGH] < 0 ? -2.5 : 2.5;
     const el = P[HIGH] * D;
     const az = P[ROUND] * D;
@@ -119,10 +102,6 @@ export class Stand {
     let [R, F] = spin(R1, h, yaw);
     let U;
     [F, U] = spin(F, U1, pit);
-    if (own && moon) {
-      [F, R] = spin(F, R, clamp(turn.a * 0.7, -0.8, 0.8) * moon + lean.x * 0.045 * moon);
-      [F, U] = spin(F, U, (turn.i * 0.5 - lean.y * 0.03) * moon);
-    }
     return { r: P[FAR], hover: P[HOLD], E, side, R, U, F, R1, U1, h, foc, yaw, pit };
   }
 }

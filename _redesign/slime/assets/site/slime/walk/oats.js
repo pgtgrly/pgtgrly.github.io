@@ -38,13 +38,22 @@ const AGAINST = [
   [2, 150, -44, 86, 0.52, -0.8, 3.27],
   [2, -118, -30, 60, 1.18, -0.9, 25.66],
 ];
-export const talked = spots(talks).map((el, i) => {
+// The columns read left to right. Preserve each oat's little cluster.
+const titles = spots(talks);
+export const talked = titles.map((el, i) => {
   const [x, px, d, pd, r, tilt, spin, seed] = LIE[i % LIE.length];
   return oat({ el, x: (small ? px : x) * wide, d: small ? pd : d, r: r * SCALE, tilt, spin, seed });
 });
 export const props = AGAINST.filter(([k]) => talked[k]).map(([k, x, d, r, tilt, spin, seed]) =>
   oat({ x: talked[k].x + x * SCALE, d: talked[k].d + d * SCALE, r: r * SCALE, tilt, spin, seed }),
 );
+if (!small) {
+  for (let first = 0; first < talked.length; first += 3)
+    talked
+      .slice(first, first + 3)
+      .sort((a, b) => a.x - b.x)
+      .forEach((o, i) => (o.el = titles[first + i]));
+}
 export const miles = spots(posts).map((el, i) => {
   const side = i % 2 ? 1 : -1;
   return oat({
@@ -61,13 +70,11 @@ export const miles = spots(posts).map((el, i) => {
 export const named = [...talked, ...miles];
 export const standing = [...talked, ...props, ...miles];
 
-// the oat under a word stirs when somebody points at the word
+// The oat stirs when its link receives focus.
 for (const o of named) {
   const a = $('a', o.el);
   for (const [event, on] of [
-    ['pointerenter', true],
     ['focus', true],
-    ['pointerleave', false],
     ['blur', false],
   ])
     a.addEventListener(event, () => (o.loved = on));

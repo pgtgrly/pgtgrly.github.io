@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The picture. Three steps: the little world inside is drawn as surfaces, then lit, then looked at through a glass tube lying on white paper.
+import { prepared } from './linking.js';
 import { near } from './tube.js';
 
 /* small matrices */
@@ -555,8 +556,12 @@ export class Glass {
     this.meshes();
     this.dyn = { buf: Array.from({ length: SHAPES }, () => []), list: null };
   }
-  ready() {
+  async ready() {
     const gl = this.gl;
+    await prepared(
+      gl,
+      Object.values(this.P).map(({ p }) => p),
+    );
     for (const k in this.P) {
       const P = this.P[k];
       if (!gl.getProgramParameter(P.p, gl.LINK_STATUS))

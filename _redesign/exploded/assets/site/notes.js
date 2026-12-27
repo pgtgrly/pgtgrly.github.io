@@ -61,12 +61,12 @@ export class Notes {
   draw() {
     const { w, stops, notes } = this,
       [i, held, x] = w.at,
-      { tall } = w.stage,
+      { stacked: tall } = w.stage,
       gone = w.out > 0.02;
     // a phone has no room for two notes at once: where there are two, the second takes over half way through
-    const second = tall ? ease(0.42, 0.56, held) : 0;
+    const second = tall ? ease(0.44, 0.56, held) : 0;
     stops.forEach((s, j) => {
-      s.on = j === i ? 1 - ease(0.02, 0.32, x) : j === i + 1 ? ease(0.62, 0.97, x) : 0;
+      s.on = j === i ? 1 - ease(0.4, 0.5, x) : j === i + 1 ? ease(0.5, 0.6, x) : 0;
       s.el.style.setProperty('--on', (gone ? 0 : s.on).toFixed(3));
       s.el.classList.toggle('off', s.on < 0.02);
       s.el.style.setProperty('--second', (j < i ? 1 : j > i ? 0 : second).toFixed(3));

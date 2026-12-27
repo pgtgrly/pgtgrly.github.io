@@ -56,6 +56,8 @@ vec3 ice(int j, vec2 p, float t, float dd, float gone, float aa, vec3 behind) {
   c += vec3(2.4, 1.68, .816) * lamp * (.6 + .4 * sin(uT * (1. + 3. * h21(id + 5.)) + h21(id) * 40.));
   c += vec3(.8, .92, 1.) * gone * exp(-abs(dd) * 9.) * 1.2;
   c *= 1.3 * mix(1., dark, .35);
+  // On the far side the film is negative. A luminous blue core reads as dark ice.
+  if (uWord[j].x > 5.5) c += vec3(.84, 1.12, 1.55) * (1. + .25 * n1.x) * (1. - .65 * side);
   return side < .5 ? mix(behind * .5 + cold * .04, c, smoothstep(0., min(aa, .5) * 1.4, dd)) : c;
 }
 // motes between you and a word, drifting towards the hole

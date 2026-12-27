@@ -1,8 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What a hand can do down here: throw an oat, strew salt, cut a vein, or startle whoever is there.
+// What a hand can do down here: throw an oat, strew salt, or startle whoever is there.
 import { clamp, rng, smooth } from '../../kit/shape.js';
-import { block, cut } from '../mould/ground.js';
-import { trip, toNet, fromNet, throwUp } from './trip.js';
+import { block } from '../mould/ground.js';
+import { trip, toNet } from './trip.js';
 import { under } from './lens.js';
 import { throwOat } from './oats.js';
 import * as bugs from './bugs.js';
@@ -37,20 +37,6 @@ export const give = (x, y, tool) => {
   const far = Math.hypot(p[0] - trip.cam.E[0], p[1] - trip.d);
   if (tool === 'salt') strew(...p, far);
   else throwOat(...p, clamp(far * 0.055, 15, 40));
-};
-export const slash = (ax, ay, bx, by) => {
-  const p = under(ax, ay, 12),
-    r = under(bx, by, 12);
-  if (!p || !r) return;
-  for (const h of cut(trip.net, toNet(p[0]), p[1], toNet(r[0]), r[1], 3.4).slice(0, 8))
-    throwUp(fromNet(h[0]), h[1], 12, {
-      n: 9,
-      fast: [90],
-      up: [30, 90],
-      big: [1.4, 3],
-      life: [0.5, 0.5],
-      ink: [1, 0.72, 0.1],
-    });
 };
 const there = (s) => smooth(0, 3, s.end - trip.t);
 // for the ground, which stays clear of it: x, y, how wide, how much

@@ -1,15 +1,43 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// How you move: scrolling takes you from room to room, the pointer or a finger takes the torch. Every room says where it is looked at from, and how you leave it.
+// How you move: scrolling takes you from room to room, a tap takes the torch to a sign. Every room says where it is looked at from, and how you leave it.
+import { dwell } from './dwell.js';
 import * as T from './kit/three.min.js';
 
-export const STEP = 1.9; // how many screens one room is long
 export const REST = 0.23; // how far into a room, of its whole length, you are when its words have just arrived
 const smooth = (t) => t * t * (3 - 2 * t);
 const mix = (a, b, t) => a + (b - a) * t;
 
 /* where the visitor is: 2 is the middle of the third room, 2.5 the doorway to the next */
-export const reading = () => scrollY / (innerHeight * STEP) - REST;
-export const spot = (u) => (u + REST) * innerHeight * STEP;
+const stops = [...document.querySelectorAll('.stop')];
+// A tall list gets its own stretch of the page. The unfinished room takes just one screen.
+let marks = [];
+export function measure() {
+  for (const el of stops) el.style.setProperty('--h', el.querySelector('.words').offsetHeight + 'px');
+  marks = stops.map((el) => {
+    const extra = Math.max(0, el.querySelector('.words').offsetHeight - innerHeight);
+    return {
+      top: el.getBoundingClientRect().top + scrollY,
+      span: Math.max(1, el.offsetHeight - extra),
+      extra,
+    };
+  });
+}
+export function reading() {
+  const i = Math.max(
+    0,
+    marks.findLastIndex(({ top }) => top <= scrollY),
+  );
+  const { top, span, extra } = marks[i];
+  // Hold the view and the words together. Outside the last door the walk continues.
+  const u = i + Math.max(0, scrollY - top - extra) / span - REST;
+  return u < stops.length - 1 ? dwell(u, 0.18) : u;
+}
+export function spot(u) {
+  if (u <= 0) return 0;
+  const i = Math.max(0, Math.min(stops.length - 1, Math.floor(u + REST)));
+  const { top, span, extra } = marks[i];
+  return top + (u - i + REST) * span + extra;
+}
 
 /* path: [[v, { p, yaw, tilt, fov }], …], v from -0.5 (coming in) to 0.5 (going out) */
 export function pose(path, v) {
@@ -25,50 +53,46 @@ export function pose(path, v) {
   };
 }
 
-/* the hand: where the torch should be. It rests in one place in each room, follows the pointer, and goes in front of you when you walk */
+/* the hand: where the torch should be. It rests in one place in each room, moves to a tapped sign, and goes in front of you when you walk */
 export class Hand {
   constructor(cam) {
     this.cam = cam;
     this.to = new T.Vector3();
-    this.point = null; // where the pointer is, in pixels
+    this.point = null; // last tap, in pixels
     this.still = 0; // seconds since it last moved
     this.leave = 0;
     this.ray = new T.Raycaster();
     this.plane = new T.Plane();
     this.a = new T.Vector3();
     this.b = new T.Vector3();
-    this.nudge = 0; // the arrow keys
     this.pull = null; // [x, y] where the page wants it
     this.words = null; // the box of words that is showing: the flame stays beside it, never behind it
-    addEventListener('pointermove', (e) => e.pointerType !== 'touch' && this.at(e.clientX, e.clientY), {
-      passive: true,
-    });
-    document.documentElement.addEventListener('pointerleave', () => (this.point = null));
-    // a finger: the light is above it while the page still scrolls, and goes back to its place when it is lifted
-    const touch = (e) => this.at(e.touches[0].clientX, e.touches[0].clientY - 56);
-    addEventListener('touchstart', touch, { passive: true });
-    addEventListener('touchmove', touch, { passive: true });
-    addEventListener('touchend', () => (this.leave = 1.6), { passive: true });
-    addEventListener('keydown', (e) => {
-      const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      if (!d || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('.apps-nav, input, textarea'))
-        return;
-      this.point = null;
-      this.nudge += d * 0.22;
+    addEventListener('click', (e) => {
+      if (e.target.closest?.('a,button,.top,.words > *') || !getSelection()?.isCollapsed) return;
+      this.point = [e.clientX, e.clientY];
+      this.leave = 2.4;
       this.still = 0;
-    });
-    // the light goes to whatever has the keyboard's attention
-    addEventListener('focusin', (e) => {
-      const b = e.target.getBoundingClientRect?.();
-      if (b?.width && e.target.matches(':focus-visible')) this.at(b.left + b.width / 2, b.top - 90);
+      this.pending = true;
     });
   }
-  at(x, y) {
-    const box = innerWidth > innerHeight && this.words?.();
-    this.point = [box && y > box.top - 30 ? Math.min(x, box.left - 46) : x, y];
-    this.nudge = 0;
-    this.leave = 0;
-    this.still = 0;
+  // Project the head of the torch, then keep it above the lines on a phone and beside them on a wide wall.
+  clearWords(p) {
+    const b = this.box;
+    if (!b || b.top > innerHeight) return;
+    const s = this.a.copy(p).project(this.cam);
+    if (!Number.isFinite(s.z) || s.z > 1) return;
+    const x = (innerWidth * (s.x + 1)) / 2,
+      y = (innerHeight * (1 - s.y)) / 2;
+    if (b.left < innerWidth * 0.28) {
+      const top = Math.max(-48, b.top - Math.max(45, innerHeight * 0.07));
+      if (y < top) return;
+      s.y = 1 - (2 * top) / innerHeight;
+    } else {
+      const left = b.left - Math.max(80, innerHeight * 0.1);
+      if (x < left || y < b.top - 52) return;
+      s.x = (2 * left) / innerWidth - 1;
+    }
+    p.copy(s.unproject(this.cam));
   }
   step(dt, room, away) {
     this.still += dt;
@@ -89,9 +113,10 @@ export class Hand {
       this.still = 0;
       [this.to.x, this.to.y] = this.pull;
     }
-    this.to.x += this.nudge;
     this.to.clamp(this.a.set(...min), this.b.set(...max));
     if (away > 0) this.to.lerp(this.a.set(0.34, -0.2, -1.15).applyMatrix4(this.cam.matrixWorld), away);
+    this.box = room.last ? null : this.words?.();
+    this.clearWords(this.to);
     return this.to;
   }
 }

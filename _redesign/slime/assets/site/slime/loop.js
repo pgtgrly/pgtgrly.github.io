@@ -1,16 +1,17 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One frame after another. First the plate, seen from above; then it tips up, and the walk through it begins.
+import { prepared } from '../linking.js';
 import { mix } from '../kit/shape.js';
 import { after, before } from '../words.js';
 import { apps } from '../apps.js';
-import { asked, band, calm, canvas, pinned, scroll, still, $ } from './page.js';
+import { asked, band, above, calm, canvas, pinned, scroll, still, $ } from './page.js';
 import { plate } from './plate/plate.js';
 import { lay, change } from './plate/lay.js';
 import { fewer } from './plate/life.js';
 import { dog, bring, live as dogLives } from './plate/dog.js';
 import { live as robotLives } from './plate/robot.js';
 import { fall } from './plate/drops.js';
-import { give, slash, listen } from './plate/hands.js';
+import { give, listen } from './plate/hands.js';
 import { table, fit, move, beats, crawl, flood, go, lose, settled, show } from './plate/table.js';
 import { tuck } from './tools.js';
 
@@ -36,10 +37,12 @@ const both = (dt) => {
   if (walk && tilt() > 0) walk.show(scroll(), v, table.dpr, dt);
 };
 // the second half is fetched and built once the first is on the screen
-let coming = null;
+let coming = null,
+  fetchWalk;
 const setOut = () =>
-  (coming ??= import('./walk/walk.js').then((w) => {
+  (coming ??= fetchWalk().then(async (w) => {
     w.open(table.gpu.gl, table.gpu.soft);
+    await prepared(table.gpu.gl);
     walk = w;
     sizes();
   }));
@@ -104,7 +107,7 @@ const stopped = async () => {
 // a picture for the tests. u: which stop, and how far on to the next. warm: how long it has been going on
 export const photograph = (u, warm = 0) => {
   const top = (e) => e.getBoundingClientRect().top + scrollY;
-  const stops = [0, top($('.studio')), ...walk.stops()],
+  const stops = [0, top($('.pause')), ...walk.stops()],
     i = Math.min(Math.floor(u), stops.length - 1),
     end = document.documentElement.scrollHeight - plate.H;
   scrollTo(0, i + 1 < stops.length ? mix(stops[i], Math.min(stops[i + 1], end), u - i) : stops[i]);
@@ -166,7 +169,7 @@ const frame = (gap) => {
   if (v < 1) {
     owed = Math.min(owed + dt * 60, 2.6);
     let n = Math.floor(owed);
-    if (!n && scroll() !== plate.top) n = 1;
+    if (!n && above() !== plate.top) n = 1;
     owed = Math.max(0, owed - n);
     go(real, table.gpu.soft ? Math.min(n, 1) : n);
   }
@@ -186,7 +189,9 @@ const roll = () => {
   };
   requestAnimationFrame(next);
 };
-export const begin = async () => {
+export const begin = async (load) => {
+  fetchWalk = load;
+  await prepared(table.gpu.gl);
   fit();
   beats(calm ? 70 : 10, calm ? 0.1 : 0.08);
   let q = 0;
@@ -203,7 +208,6 @@ export const begin = async () => {
     photograph,
     world: {
       give,
-      slash,
       run,
       bring,
       fewer: () => fewer(before.length),

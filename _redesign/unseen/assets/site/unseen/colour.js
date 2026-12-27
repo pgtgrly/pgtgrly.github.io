@@ -155,6 +155,7 @@ export function colour(section) {
       x.fill();
     },
   });
+  let timer;
   const d0 = plate.draw.bind(plate);
   plate.move = (dt) => {
     if (at < 0) return;
@@ -173,11 +174,12 @@ export function colour(section) {
   return {
     plate,
     stare() {
+      clearTimeout(timer);
       at = 0;
       note.textContent = 'Keep looking at the dot until it has nearly gone.';
       if (still) {
         plate.draw();
-        setTimeout(() => {
+        timer = setTimeout(() => {
           at = STARE + 0.5;
           note.textContent = 'Now it is grey. Is it?';
           plate.draw();
@@ -189,7 +191,11 @@ export function colour(section) {
       wake();
     },
     stop() {
+      if (at < 0) return;
+      clearTimeout(timer);
       at = -1;
+      note.textContent = '';
+      plate.draw();
     },
   };
 }

@@ -299,13 +299,11 @@ export class Dining extends Place {
       this.stage.redraw();
     }
   }
-  hover(x, y) {
+  touch(x, y) {
     if (x < 0) return;
     const { ray } = this.ray(x, y);
     const t = (AISLE + 1.2 - ray.origin.z) / ray.direction.z;
     this.gaze = V().copy(ray.origin).addScaledVector(ray.direction, t);
-  }
-  touch(x, y) {
     const hit = this.ray(x, y).intersectObjects([this.trolley.cake, this.bot.group, this.dog.group], true)[0]
       ?.object;
     if (!hit) return;

@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words on the page: when they are there, what they start, and everything that can be heard.
 import { Sound } from './sound/sound.js';
+import { spot } from './walk.js';
 import { ROOMS } from './rooms.js';
 import { plan } from './tune.js';
 
@@ -12,34 +13,41 @@ export class Page {
     this.story = story;
     this.ears = new Sound(plan);
     this.moved = false; // has the visitor touched the light yet?
-    this.scribe = null; // which talk is pointed at
+    this.scribe = null; // which scribe has been greeted
     this.stops = [...document.querySelectorAll('.stop')];
     this.words = this.stops.map((s) => s.querySelector('.words'));
     this.walked = 0;
     this.quiet = 0; // seconds since the last step
     this.next = 9; // when the next far drop falls
     html.classList.toggle('caught', story.caught);
-    for (const e of ['pointermove', 'touchstart', 'keydown'])
-      addEventListener(e, () => (this.moved = true), { passive: true, once: true });
-    addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || !/^[a-z]$/i.test(e.key)) return;
-      this.room?.type?.(e.key);
+    addEventListener('click', (e) => {
+      if (!e.target.closest('a,button')) this.moved = true;
     });
-    addEventListener('click', (e) => !e.target.closest('a, button') && this.room?.touch?.());
+    addEventListener('focusin', (e) => {
+      const i = this.stops.indexOf(e.target.closest?.('.stop'));
+      if (i < 0 || !e.target.matches(':focus-visible')) return;
+      if (i !== this.i || this.k < 0.9) scrollTo({ top: spot(i), behavior: 'instant' });
+    });
     this.wick = document.querySelector('.wick');
     this.wick?.addEventListener('click', () => this.room?.light?.());
     document.querySelectorAll('#talks li').forEach((li, i) => {
-      for (const e of ['pointerenter', 'focusin']) li.addEventListener(e, () => (this.scribe = i));
-      for (const e of ['pointerleave', 'focusout']) li.addEventListener(e, () => (this.scribe = null));
+      li.addEventListener('click', () => {
+        this.scribe = i;
+        clearTimeout(this.greeting);
+        this.greeting = setTimeout(() => (this.scribe = null), 2400);
+      });
     });
   }
   enter(i, room) {
+    this.scribe = null;
     this.room = room;
     this.i = i;
     this.ears.mood(i);
   }
   box() {
-    return this.words[this.i]?.querySelector('h2, .big')?.getBoundingClientRect();
+    return this.words[this.i]
+      ?.querySelector(':scope > h2:not(.vh), :scope > .big, :scope > .aside')
+      ?.getBoundingClientRect();
   }
   sound(name, o) {
     this.ears.play(name, o);
@@ -73,14 +81,14 @@ export class Page {
   /* the words come and go with the light */
   #words(v, i) {
     const last = i === ROOMS.length - 1;
-    html.classList.toggle('day', last && v > 0.185);
-    const k = Math.min(1, Math.max(0, last ? (v - 0.19) / 0.07 : (0.4 - Math.abs(v)) / 0.11));
+    html.classList.toggle('day', last && v > -0.055);
+    const k = Math.min(1, Math.max(0, last ? (v + 0.05) / 0.05 : (0.4 - Math.abs(v)) / 0.11));
     if (i === this.shown && Math.abs(k - this.k) < 0.004) return;
     [this.k, this.shown] = [k, i];
     this.words.forEach((w, n) => {
       const on = n === i ? k : 0;
       w.style.setProperty('--in', on.toFixed(3));
-      w.style.visibility = on > 0.01 ? '' : 'hidden';
+      w.classList.toggle('away', on < 0.15);
     });
   }
 }

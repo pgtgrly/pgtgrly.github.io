@@ -47,11 +47,6 @@ export class Duo {
     this.#flare('robot');
     this.w.sound.play('hello');
   }
-  pet(who) {
-    if (this.left[who] < 0.5) this.w.sound.play(who === 'dog' ? 'happy' : 'purr');
-    this.left[who] = 1.8;
-    this.#flare(who);
-  }
   call() {
     this.left.bark = 0.34;
     this.#flare('dog');
@@ -117,7 +112,7 @@ export class Duo {
     if (n[which] < -0.14) n[which] = 1.6 + r() * 3.6;
     return n[which] < 0 ? 1 : 0;
   }
-  // towards the pointer; without one, at each other
+  // Towards the latest tap, then back to each other.
   #look(who, [u, v], otherwise, face = 1) {
     const { m, studio } = this.w,
       g = studio.spot;

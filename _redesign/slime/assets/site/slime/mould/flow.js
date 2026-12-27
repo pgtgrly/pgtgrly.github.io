@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How it decides which ways to keep. This is the tube model of Tero, Kobayashi and Nakagaki: press on one crumb after another, let the
-// rest drink, and let every tube grow or wither by how much runs through it. So the short ways win, and a cut one is replaced.
+// rest drink, and let every tube grow or wither by how much runs through it. So the short ways win.
 import { NEVER } from './grid.js';
 import { bind } from './ties.js';
 
@@ -62,7 +62,7 @@ function solve(m, lo, hi, side) {
 
 // thicker where much runs, thinner where little does
 function change(m, p, lo, hi, side, dt) {
-  const { ends, D, Q, L, wet, shut, kin, sore, tie, t } = m,
+  const { ends, D, Q, L, wet, shut, kin, tie } = m,
     c = Math.min(1, dt * 4.6);
   for (let e = lo * 4; e < hi * 4; e++) {
     const n = e >> 2,
@@ -72,10 +72,10 @@ function change(m, p, lo, hi, side, dt) {
     const q = (D[e] / L[e]) * (p[n] - p[o]);
     Q[e] += (q - Q[e]) * 0.3;
     const a = Math.pow(Math.abs(q), 1.55),
-      aim = sore[e] > t ? 0 : (1.35 * a) / (0.42 + a);
+      aim = (1.35 * a) / (0.42 + a);
     D[e] += (aim - D[e]) * c * (aim > D[e] ? 1.5 : 0.8);
-    if (tie[e] && D[e] < 0.15 && sore[e] <= t) D[e] += (0.15 - D[e]) * Math.min(1, dt * 6);
-    if (D[e] < THREAD) D[e] = sore[e] > t ? 0 : THREAD;
+    if (tie[e] && D[e] < 0.15) D[e] += (0.15 - D[e]) * Math.min(1, dt * 6);
+    if (D[e] < THREAD) D[e] = THREAD;
   }
 }
 const wither = (m, lo, hi, side, dt) => {

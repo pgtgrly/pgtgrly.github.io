@@ -41,7 +41,7 @@ export class Place {
     this.time = 0;
     this.kick = 0;
     this.v = 0;
-    this.lean = [0, 0]; // a little to where the pointer is
+    this.lean = [0, 0]; // a glance towards a tap
   }
   get tall() {
     return innerWidth / innerHeight < 0.86;

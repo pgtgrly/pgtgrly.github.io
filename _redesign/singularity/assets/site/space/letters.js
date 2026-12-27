@@ -22,10 +22,11 @@ const studio = (facts.studio?.name || 'Studio')
   .split(' ')
   .slice(0, 3);
 // at: middle and half width in halves of the screen. tall: the same on a phone, or null when the page writes it there
+const name = facts.name.toUpperCase();
 const WORDS = {
-  0: { w: ['PRANAV GARG'], t: ['PRANAV', 'GARG'], at: [0, 0.6, 0.93], tall: [0, 0.54, 0.9] },
+  0: { w: [name], t: name.split(' '), at: [0, 0.6, 0.93], tall: [0, 0.54, 0.9] },
   1: { w: studio, at: [-0.54, 0.56, 0.33], tall: null, low: 0.2 },
-  6: { w: ['HELLO'], at: [-0.44, 0.54, 0.38], tall: [0, 0.72, 0.62] },
+  6: { w: ['HELLO'], at: [-0.44, 0.54, 0.38], tall: [0, 0.72, 0.82] },
 };
 
 export class Letters {
@@ -107,7 +108,7 @@ export class Letters {
     const { tall, asp } = stand;
     const word = WORDS[i];
     const box = this.draw(i, (tall && word.t) || word.w);
-    const C = stand.at(i, false);
+    const C = stand.at(i);
     const L = paths(C.r, C.hover);
     const arrives = [];
     for (let j = ANGLES / 2; j < ANGLES; j++) arrives.push([L.A[j * 4 + 1], angleAt(L, j)]);

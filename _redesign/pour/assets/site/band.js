@@ -72,24 +72,13 @@ try {
     go();
     addEventListener('resize', go);
   } else {
-    addEventListener(
-      'pointermove',
-      (e) => {
-        const r = c.getBoundingClientRect(),
-          y = e.clientY - r.top;
-        w.look = [(e.clientX / innerWidth) * 2 - 1, 0];
-        w.pointer = y < r.height && !e.target.closest('a') ? [e.clientX - r.left, y] : null;
-      },
-      { passive: true },
-    );
-    addEventListener(
-      'pointerdown',
-      (e) => {
-        if (w.pointer && !e.button) w.press(true);
-      },
-      { passive: true },
-    );
-    for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => w.press(false));
+    addEventListener('click', (e) => {
+      if (e.target.closest('a,button')) return;
+      const r = c.getBoundingClientRect(),
+        x = e.clientX - r.left,
+        y = e.clientY - r.top;
+      if (x >= 0 && x < r.width && y >= 0 && y < r.height) w.pour(x, y);
+    });
     last = performance.now();
     requestAnimationFrame(frame);
   }

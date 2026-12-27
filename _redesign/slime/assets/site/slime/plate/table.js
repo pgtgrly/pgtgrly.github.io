@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plate on the screen: which part of the page the trail covers, how many steps the crowd takes, how sharp it is, and the lamp.
 import { mix, smooth } from '../../kit/shape.js';
-import { band, calm, canvas, pinned, scroll, small, still } from '../page.js';
+import { band, calm, canvas, pinned, above, small, still } from '../page.js';
 import { NEVER } from '../mould/grid.js';
 import { dish } from '../dish/dish.js';
 import { plate, MARGIN } from './plate.js';
@@ -36,7 +36,7 @@ export const table = {
 };
 // the page has scrolled. true when none of the old picture is left
 export const move = () => {
-  plate.top = scroll();
+  plate.top = above();
   const y = Math.round((plate.top - MARGIN) / dot) * dot,
     dy = (y - O[1]) / dot;
   if (Math.abs(dy) < 0.01) return false;

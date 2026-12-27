@@ -57,6 +57,8 @@ class Stage {
     gl.readPixels(0, 0, f.W, f.H, gl.RGBA, gl.FLOAT, px);
     g.free(t);
     f.ground(px);
+    // Every casting arrives with a thin, uneven coat. The fresh pour builds its heavy rims on top.
+    if (key !== 'band') for (const c of f.cells) f.h[c] = 0.25 + 0.12 * f.th[c];
     this.land();
     this.tex = g.tex(f.W, f.H, 'R16F');
     this.fr = [f.x0 - f.cell / 2, f.y0 + f.cell / 2, 1 / (f.W * f.cell), 1 / (f.H * f.cell)];
@@ -94,7 +96,7 @@ class Stage {
       g = w.g,
       P = w.programs(this.key),
       t = performance.now();
-    if (!g.ready(P.bake)) return;
+    if (ms < 1e3 && !g.ready(P.bake)) return;
     while (this.slices < vol.z) {
       g.slice(vol, this.slices);
       g.draw(P.bake, { ...this.vals, uK: (this.slices + 0.5) / vol.z });
@@ -540,7 +542,7 @@ export class World {
     this.lit = 1;
     this.tremble = 0;
     this.acc = 0;
-    this.pointer = null;
+    this.origin = null;
     this.used = 0;
     const g = this.g;
     this.main = g.start(MAIN);
@@ -583,7 +585,7 @@ export class World {
     this.at = s;
     this.blobs.length = 0;
     for (const r of this.rings) r[3] = 0;
-    this.hand = null;
+    this.endPour();
     return s;
   }
   reset(tall) {
@@ -591,7 +593,7 @@ export class World {
     this.stages.clear();
     this.tall = tall;
     this.at = null;
-    this.hand = null;
+    this.endPour();
   }
   size(w, h, scale = this.scale) {
     const g = this.g,
@@ -682,32 +684,37 @@ export class World {
         });
       }
   }
-  press(on) {
-    this.down1 = on;
-    if (on) this.hold = 0;
+  // A tap gives the paint a fixed source for a short time.
+  pour(x, y) {
+    this.endPour();
+    this.origin = [x, y];
+    this.age = 0;
+    this.look = [(x / this.cssW) * 2 - 1, (y / this.cssH) * 2 - 1];
   }
-  hand1(dt) {
-    // the drop under the pointer, and what comes out of it when it is pressed
-    const s = this.at,
-      P = this.pointer;
-    if (!P || !this.cam) {
-      if (this.hand) {
-        this.hand.held = false;
-        this.hand.gone = this.hand.Y.length < 2;
-        this.hand = null;
-      }
-      return;
+  endPour() {
+    if (this.hand) {
+      this.hand.held = false;
+      this.hand.gone = this.hand.Y.length < 2;
+      this.hand = null;
+      this.hear?.('run', 0, 0);
     }
-    let [x, y] = this.toWorld(P[0], P[1], 0.1);
+    this.origin = null;
+    this.look = [0, 0];
+  }
+  stream(dt) {
+    const s = this.at,
+      P = this.origin;
+    if (!P || !this.cam || !s.ready) return;
+    this.age += dt;
+    if (this.age > 0.6) return this.endPour();
+    const [x, y] = this.toWorld(P[0], P[1], 0.1);
     const f = s.film,
       i = f.i(x),
       j = f.j(y - s.offset(x, y)[1]),
       inside = i > 0 && j > 0 && i < f.W - 1 && j < f.H - 1,
       c = j * f.W + i,
       on = inside && f.mask[c],
-      z = on ? f.z[c] + 0.045 : 0.12,
-      on2 = this.down1;
-    this.hold = on2 ? (this.hold || 0) + dt : 0;
+      z = on ? f.z[c] + 0.045 : 0.12;
     if (!this.hand || this.hand.gone) {
       this.hand = s.thread(x, y, z, { mine: true });
       this.hand.hang = 2.6e-5;
@@ -715,27 +722,21 @@ export class World {
     const h = this.hand,
       k = 1 - Math.exp(-dt * 22);
     h.x += (x - h.x) * k;
-    h.y += (y + (on2 ? 0.07 : 0) - h.y) * k;
+    h.y += (y + 0.07 - h.y) * k;
     h.z += (z - h.z) * k * 0.6;
     const u = s.under(h.x, h.y - 0.02, h.z - 0.1);
     h.cell = u;
     h.land = u >= 0 ? Math.min(s.yOf(u), h.y - 0.035) : s.F.pool;
-    if (on2) {
-      h.feed(0.0062 * Math.min(1, 0.35 + this.hold * 2) * dt);
-      h.near = 1;
-      this.poured = (this.poured || 0) + dt;
-    } else {
-      h.near = 0;
-      if (h.Y.length < 2) h.hang = mix(h.hang, 2.6e-5 * (1 + 0.12 * Math.sin(this.t * 2.2)), 0.1);
-      else h.feed(0);
-    }
-    this.hear?.('run', x, on2 ? 1 : 0);
+    h.feed(0.0062 * Math.min(1, 0.35 + this.age * 2) * dt);
+    h.near = 1;
+    this.poured = (this.poured || 0) + dt;
+    this.hear?.('run', x, 1);
   }
   tick(dt) {
     const s = this.at;
     this.t += dt;
     s.step(dt);
-    this.hand1(dt);
+    this.stream(dt);
     this.play?.(dt, s);
     this.flash *= Math.exp(-dt * 3.2);
     this.tremble *= Math.exp(-dt * 1.5);

@@ -152,6 +152,7 @@ export class Scene {
     const { s, w, f } = this;
     s.t += dt;
     this.p = target;
+    if (this.pointer && s.t - this.pointer.at > 1.35) this.pointer = null;
     const want = this.camAt(this.p);
     this.cam = Math.abs(want - this.cam) > f.W * 1.6 ? want : mix(this.cam, want, 1 - Math.exp(-dt * 9));
     s.stop = clamp(Math.round(this.p), 0, 5);
@@ -173,11 +174,7 @@ export class Scene {
     }
     for (const word of this.words.values()) word.step(dt, { ...s, spelled: word.mine });
     if (this.near(2)) {
-      this.search.step(
-        dt,
-        s.t,
-        s.stop === 2 && this.pointer && !this.pointer.over ? [this.pointer.x, this.pointer.y] : null,
-      );
+      this.search.step(dt, s.t, s.stop === 2 && this.pointer ? [this.pointer.x, this.pointer.y] : null);
       if (this.search.news && s.stop === 2) noise('found');
       this.search.news = false;
       s.found = this.search.found;

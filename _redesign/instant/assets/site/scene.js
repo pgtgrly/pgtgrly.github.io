@@ -48,6 +48,7 @@ import {
   botch,
 } from './instant/second.js';
 import { cut, tiles } from './instant/tiles.js';
+import { dwell } from './dwell.js';
 import { apps } from './apps.js';
 import { loaded } from './faces.js';
 import { sound } from './instant/sound.js';
@@ -108,10 +109,8 @@ let W = 0,
   crowd = null,
   time = NAME,
   seed = 0,
-  yaw = 0,
   flash = 0,
   trail = false;
-const mouse = { x: 0, y: 0, ex: 0, ey: 0 };
 
 // where the camera stands at each stop, how much it sees, where on the screen the subject sits, and the colour of the lamp on the wall
 const pick = (a, b) => (phone ? b : a);
@@ -122,9 +121,9 @@ const named = () => {
     eye: [x, 5.6, 34],
     at: [x, 5.6, 0],
     wide: phone
-      ? Math.max(15.4, (33.4 * W) / H)
+      ? Math.max(15.4, ((W < 375 ? 36 : 33.4) * W) / H)
       : Math.max(30.4, ((H < 480 ? 23 : W < 1264 ? 20.8 : 19.3) * W) / H),
-    put: pick([0, H < 480 ? -0.02 : W < 1264 ? -0.08 : -0.135], [0, 0.015]),
+    put: pick([0, H < 480 ? -0.02 : W < 1264 ? -0.08 : -0.135], [0, W < 375 ? -0.055 : 0.015]),
     gel: [0.012, 0.155, 0.235],
     glow: [pick(1.5, -0.4), 8.5, 15, 0.62],
     soft: 0,
@@ -231,7 +230,7 @@ function viewAt(u) {
   };
   // round the fire while the clock stands still
   const near = clamp(1 - Math.abs(u - 6) / 0.75),
-    turn = yaw - (u - 6) * 1.5 * near * near;
+    turn = (6 - u) * 1.5 * near * near;
   if (turn) {
     const c = Math.cos(turn),
       s = Math.sin(turn),
@@ -420,14 +419,14 @@ function solids(t) {
   const look_ = (c) => {
     const to = vec.sub(cam.eye, [c.p[0] - 1.8, c.p[1] + 0.6, c.p[2]]),
       a = Math.atan2(to[0], to[2]);
-    return clamp(Math.PI / 2 + a * 0.9 + mouse.ex * 0.35, 0.55, 2.0) - 0.25;
+    return clamp(Math.PI / 2 + a * 0.9, 0.55, 2.0) - 0.25;
   };
   const cats = (q) => {
     const c = cat(q, phone);
     thing(P.cat, place(c.p, spin([0, 1, 0], Math.PI - 0.25)), [-0.1, 0.55, 0], [3.1, 2.7, 1.5], {
       uJ: c.joints,
       uA: [c.puff, c.wide, 1, 0],
-      uB: [mix(0.35, look_(c), smooth(0.05, 0.16, q)), -0.05 - mouse.ey * 0.16, c.wide * 0.7, 0],
+      uB: [mix(0.35, look_(c), smooth(0.05, 0.16, q)), -0.05, c.wide * 0.7, 0],
     });
   };
   cats(t);
@@ -436,7 +435,7 @@ function solids(t) {
     q = both(spin([0, 1, 0], f.turn), spin([0.15, 0.1, 1], f.tilt || 0));
   thing(P.botch, place(f.p, q), [0, 1.04, 0], [0.62, 1.12, 0.95], {
     uA: [f.fly, f.kick, f.cry, 0],
-    uB: [0, 0, -0.1, 0.1 * mouse.ey],
+    uB: [0, 0, -0.1, 0],
   });
   tiles(t, signs, phone ? [12.6, 7.4, 2.9] : undefined).forEach((k, i) =>
     thing(P.tile, place(k.p, k.q), [0, 0, 0], [0.44, 0.44, 0.19], {
@@ -659,12 +658,12 @@ const parts = $$('.part').map((el, i) => {
   }
   return { el, copy, words, here: copy.classList.contains('here') };
 });
-function say(u) {
+function say(position) {
+  const u = dwell(position);
   parts.forEach((p, i) => {
-    let d = u - i;
-    if (i === 6) d = d > 0 ? Math.max(0, d - 0.12) : Math.min(0, d + 0.04);
+    const d = u - i;
     const a = Math.abs(d),
-      here = a < 0.47;
+      here = a < 0.5 || d === -0.5;
     if (here !== p.here) {
       p.here = here;
       p.copy.classList.toggle('here', here);
@@ -678,7 +677,7 @@ function say(u) {
       }
     }
     if (!here || !p.words.length) return;
-    const k = still ? 0 : clamp((a - 0.27) / 0.2),
+    const k = still ? 0 : clamp((a - 0.35) / 0.15),
       was = p.k;
     if (k === was) return;
     p.k = k;
@@ -690,10 +689,10 @@ function say(u) {
         w.e.style.opacity = '';
         continue;
       }
-      const x = w.x * 190 * k * s,
-        y = s < 0 ? w.y * 330 * k * (2 - k) * 0.8 : -w.y * 420 * k * (1 - k * 1.25);
+      const x = w.x * 106 * k * s,
+        y = s < 0 ? w.y * 180 * k * (2 - k) * 0.8 : -w.y * 210 * k * (1 - k * 1.25);
       w.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(w.a * 70 * k).toFixed(1)}deg)`;
-      w.e.style.opacity = clamp(1.3 - k * 1.4).toFixed(2);
+      w.e.style.opacity = clamp(1.15 - k * 1.3).toFixed(2);
     }
   });
 }
@@ -741,7 +740,7 @@ const clock = $('.clock b'),
   };
 function put(u, dt = 0) {
   at = u;
-  view = viewAt(u);
+  view = viewAt(dwell(u));
   time = clamp(view.t + nudge, 0, 1);
 }
 function face() {
@@ -769,28 +768,18 @@ const DO = {
 let dirty = 3,
   shown = 0,
   creep = 0,
-  idle = 0,
-  drag = null,
-  steps = 0,
-  stepped = 0;
-function step(dt) {
+  idle = 0;
+function step(dt, elapsed = dt) {
   const goal = pin !== null && !started ? at : still ? Math.round(toU(scrollY)) : toU(scrollY),
     was = shown;
-  shown = still || Math.abs(goal - shown) > 1.6 ? goal : shown + (goal - shown) * (1 - Math.exp(-dt * 9));
+  shown =
+    still || Math.abs(goal - shown) > 1.6 ? goal : shown + (goal - shown) * (1 - Math.exp(-elapsed * 12));
   if (Math.abs(goal - shown) < 0.0004) shown = goal;
   const moving = Math.abs(shown - was) > 1e-5;
   idle = moving ? 0 : idle + dt;
-  if (moving) {
-    steps *= Math.exp(-dt * 5);
-    stepped = 0;
-  }
-  if (!drag) yaw *= Math.exp(-dt * 3.2);
-  if (Math.abs(yaw) < 0.0005) yaw = 0;
-  mouse.ex += (mouse.x - mouse.ex) * (1 - Math.exp(-dt * 5));
-  mouse.ey += (mouse.y - mouse.ey) * (1 - Math.exp(-dt * 5));
   flash *= Math.exp(-dt * 9);
   const name = Math.min(Math.abs(shown), Math.abs(shown - 4));
-  creep += dt * Math.min(1, idle * 1.2) * (stepped ? 0 : 1);
+  creep += dt * Math.min(1, idle * 1.2);
   const wide = still
       ? 0
       : name < 0.1
@@ -801,8 +790,8 @@ function step(dt) {
             ? 0.0035
             : 0.008,
     sway = Math.sin(creep * 0.75) * (shown > 6.9 ? -Math.abs(Math.sin(creep * 0.75)) : 1);
-  nudge = wide * sway * (shown > 6.9 ? 1 : 1) + steps;
-  if (shown < 1.1 && shown > 0.9) nudge = Math.abs(wide * sway) + Math.max(0, steps);
+  nudge = wide * sway;
+  if (shown < 1.1 && shown > 0.9) nudge = Math.abs(wide * sway);
   const before = time;
   put(shown);
   if (run_) {
@@ -836,14 +825,7 @@ function step(dt) {
     }
     dirty = 2;
   } else sound.rub(time, time - before, dt);
-  if (
-    moving ||
-    Math.abs(time - before) > 2e-6 ||
-    yaw ||
-    flash > 0.004 ||
-    Math.abs(mouse.x - mouse.ex) + Math.abs(mouse.y - mouse.ey) > 0.004
-  )
-    dirty = Math.max(dirty, 1);
+  if (moving || Math.abs(time - before) > 2e-6 || flash > 0.004) dirty = Math.max(dirty, 1);
   say(shown);
   face();
 }
@@ -866,7 +848,6 @@ window.photograph = (u, warm = 1) => {
   nudge = 0;
   creep = 0;
   idle = 0;
-  yaw = 0;
   put(u);
   say(u);
   face();
@@ -921,39 +902,11 @@ $$('[data-do]').forEach((b) =>
     DO[b.dataset.do](b);
   }),
 );
-addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
-  e.preventDefault();
-  stepped = 1;
-  steps = clamp(steps + (e.key === 'ArrowRight' ? 0.001 : -0.001) * (e.shiftKey ? 10 : 1), -0.08, 0.08);
-  if (still) {
-    nudge = steps;
-    put(shown);
-    face();
-  }
-  dirty = 2;
-});
 if (!still) {
-  addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' && !drag) return;
-    mouse.x = (e.clientX / W) * 2 - 1;
-    mouse.y = 1 - (e.clientY / H) * 2;
-    if (drag) {
-      yaw = clamp(drag.yaw - ((e.clientX - drag.x) / W) * 2.4, -0.75, 0.75);
-      if (Math.abs(e.clientX - drag.x) > 6) drag.far = true;
-    }
+  canvas.addEventListener('click', () => {
+    flash = 0.8;
+    dirty = 2;
   });
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
-    drag = { x: e.clientX, y: e.clientY, yaw, far: false };
-  });
-  const up = (e) => {
-    if (drag && !drag.far && e.type === 'pointerup' && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6)
-      flash = 0.8;
-    drag = null;
-  };
-  addEventListener('pointerup', up);
-  addEventListener('pointercancel', up);
 }
 // another app: a flash goes off, and the tiles in mid-air say something else
 apps.on(({ app }) => {
@@ -974,7 +927,7 @@ if (pin === null) {
     }
     const real = Math.max(0, now - then) / 1000;
     then = now;
-    step(Math.min(real, 0.05));
+    step(Math.min(real, 0.05), real);
     if (soft && idle > 0.4 && cost > 90 && !run_ && dirty < 2) {
       if (now % 1000 > 40) return;
     }
