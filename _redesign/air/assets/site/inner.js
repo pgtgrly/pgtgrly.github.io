@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: a strip of the same air along the top, with one warm thing in it.
+import { prepared } from './linking.js';
 const c = document.querySelector('.strip canvas'),
   body = document.body,
   still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,19 +21,18 @@ async function begin() {
     import('./air/things.js'),
   ]);
   const gl = G.open(c),
-    { soft, Program, WHOLE, cover, clamp, mix } = G,
+    { soft, Program, WHOLE, cover, clamp } = G,
     air = new Air(),
     plate = new Program(WHOLE, PLATE),
     grain = T.grain(),
     DT = soft ? 1 / 30 : 1 / 60,
-    hand = { x: 0, y: 0, tx: 0, ty: 0, on: 0, seen: false },
     calm = new Float32Array(24);
+  await prepared(gl);
   let W,
     H,
     V,
     thing,
     box,
-    palm,
     t = 0,
     last = 0,
     key = '';
@@ -60,23 +60,12 @@ async function begin() {
       y = H - h - H * (word ? 0.1 : 0.04);
     box = [x, y, x + w, y + h];
     thing = T.load(word ? T.name([word], 0.12)(w * 1.5, h * 1.5) : T.desk(w * 1.5, h * 1.5));
-    const s = clamp(H * 0.62, 130, 300);
-    hand.w = s * 0.6;
-    hand.h = s;
-    palm ||= T.load(T.hand(240, 400));
     const n = document.querySelector('.inner .nav').getBoundingClientRect(),
       y0 = scrollY;
     calm.set([n.left, n.top + y0, n.right, n.bottom + y0]);
   };
   const step = (dt) => {
     t += dt;
-    const e = 1 - Math.exp(-dt * 14),
-      px = hand.x,
-      py = hand.y;
-    hand.x = mix(hand.x, hand.tx, e);
-    hand.y = mix(hand.y, hand.ty, e);
-    hand.on = clamp(hand.on + (hand.seen ? dt * 3 : -dt * 3));
-    air.hand = [clamp((hand.x - px) / dt, -900, 900), clamp((hand.y - py) / dt, -900, 900)];
     const list = [[thing, box, 1, 1]],
       P = [];
     if (!word) {
@@ -92,11 +81,6 @@ async function begin() {
         vy: -46,
         push: 0.1,
       });
-    }
-    if (hand.on > 0.02) {
-      const x = hand.x - hand.w * T.TIP[0],
-        y = hand.y - hand.h * T.TIP[1];
-      list.push([palm, [x, y, x + hand.w, y + hand.h], hand.on, 1, 0, 1]);
     }
     air.things(list);
     air.points = P;
@@ -136,24 +120,11 @@ async function begin() {
     }, 150);
   });
   if (still) return;
-  const el = c.parentElement,
-    reach = (e) => {
-      const b = el.getBoundingClientRect();
-      hand.tx = e.clientX - b.left;
-      hand.ty = e.clientY - b.top;
-      if (!hand.seen && hand.on < 0.02) {
-        hand.x = hand.tx;
-        hand.y = hand.ty;
-      }
-      hand.seen = true;
-    };
-  el.addEventListener('pointermove', reach);
-  el.addEventListener('pointerleave', () => {
-    hand.seen = false;
-  });
-  el.addEventListener('pointerdown', (e) => {
-    reach(e);
-    air.hits.push({ x: hand.tx, y: hand.ty, r: 9, a: 3.2 });
+  const el = c.parentElement;
+  el.addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    const b = el.getBoundingClientRect();
+    air.hits.push({ x: e.clientX - b.left, y: e.clientY - b.top, r: 9, a: 3.2 });
   });
   requestAnimationFrame(function frame(now) {
     requestAnimationFrame(frame);

@@ -121,36 +121,6 @@ export const crew = (time, glad) => (w, h) =>
       skin: FETCH,
     });
   });
-// a hand held up, palm out: the pointer is the tip of its first finger
-export const TIP = [0.392, 0.035];
-export const hand = (w, h) =>
-  sheet(w, h, (x, W, H) => {
-    x.scale(W / 100, H / 170);
-    x.strokeStyle = x.fillStyle = hot(0.8);
-    const f = (a, b, c, d, e, g, l) => {
-      x.lineWidth = l;
-      x.beginPath();
-      x.moveTo(a, b);
-      x.quadraticCurveTo(c, d, e, g);
-      x.stroke();
-    };
-    f(39, 12, 39, 34, 42, 66, 11.5);
-    f(55, 8, 54.5, 32, 54, 66, 12);
-    f(70, 15, 68, 38, 65, 68, 11.5);
-    f(84, 31, 80, 48, 75, 74, 10);
-    f(14, 60, 22, 76, 38, 98, 13);
-    x.beginPath();
-    x.moveTo(36, 60);
-    x.bezierCurveTo(46, 55, 70, 55, 79, 70);
-    x.bezierCurveTo(84, 86, 78, 104, 72, 116);
-    x.bezierCurveTo(70, 134, 73, 150, 76, 172);
-    x.lineTo(36, 172);
-    x.bezierCurveTo(39, 150, 40, 134, 38, 118);
-    x.bezierCurveTo(28, 104, 26, 92, 30, 84);
-    x.bezierCurveTo(33, 78, 35, 68, 36, 60);
-    x.fill();
-    fade(x, 100, 170, 128);
-  });
 // somebody talking, side on. The mouth is at MOUTH.
 const fade = (x, w, h, a) => {
   const g = x.createLinearGradient(0, a, 0, h);
