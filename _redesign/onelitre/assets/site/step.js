@@ -23,7 +23,7 @@ export const later = () => {
 export let stop = -1,
   since = 0;
 state.pinned = +q.get('u') || 0;
-export const m = { x: 0.5, y: 0.5, on: 0, vx: 0 },
+export const m = { x: 0.5, y: 0.5, on: 0 },
   tilt = [0, 0],
   comb = [0, 0, 0, 0, 0, 0],
   lamp = [1, 1, 1],
@@ -91,18 +91,7 @@ export function advance(dt) {
       ask();
     }
   }
-  // a press that lasts takes the colour with it
-  if (state.press) {
-    state.press.t += dt;
-    if (state.press.at && state.press.t > state.press.hold) {
-      state.press.took = true;
-      const n = Math.min(520 - led.held.length, Math.ceil(dt * 520));
-      if (n > 0 && led.total(state.press.at)) led.lift(state.press.at, n, m.x * A, v[1] + m.y * v[3]);
-    }
-  }
   led.step(dt, {
-    px: m.x * A,
-    py: v[1] + m.y * v[3],
     rush: since < 6 ? 1.7 : 1,
     seen: [v[1] - 0.06, v[1] + v[3] + 0.06],
   });
@@ -112,7 +101,6 @@ export function advance(dt) {
   tilt[0] += ((look ? (m.x - 0.5) * 0.1 : Math.sin(state.t * 0.2) * 0.03) - tilt[0]) * k;
   tilt[1] += ((look ? (m.y - 0.5) * 0.07 : 0) - tilt[1]) * k;
   m.on = Math.max(0, m.on - dt);
-  m.vx *= 1 - Math.min(1, dt * 9);
   // the light comes from the sun on the wall, while you can see it
   const sun = led.things.find((o) => o?.name === 'sun'),
     sky = led.things.find((o) => o?.name === 'sky'),

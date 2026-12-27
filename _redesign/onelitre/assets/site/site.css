@@ -33,7 +33,7 @@
   height: 100lvh;
   display: block;
   z-index: 0;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   opacity: 0;
   transition: opacity 0.5s;
   -webkit-user-select: none;
@@ -62,7 +62,10 @@
 }
 .front .top a {
   text-decoration: none;
-  padding: 0.2rem 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.6rem 0;
 }
 .front .top a:last-child {
   margin-left: auto;
@@ -88,7 +91,8 @@ main {
 .act button {
   background: none;
   border: 0;
-  padding: 0.1em 0;
+  min-height: 44px;
+  padding: 0.4rem 0;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -99,6 +103,11 @@ main {
 .act a {
   font-weight: 700;
   text-decoration-thickness: 2px;
+}
+.act :where(.list, .copy) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .act h2,
 .act h3 {
@@ -238,14 +247,21 @@ html:not(.js) .live {
   padding-bottom: 3svh;
 }
 .end .copy {
-  width: 30vw;
+  width: min(40vw, 31rem);
 }
 .big {
-  font-size: 1.55em;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 0.75rem;
+  font-size: clamp(1rem, 1.5vw, 1.5rem);
   line-height: 1.32;
 }
 .big a {
-  display: table;
+  padding: 0.45rem 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  width: fit-content;
 }
 .end .big + p {
   margin-top: 1.2em;
@@ -260,16 +276,6 @@ html:not(.js) .live {
   height: 40svh;
   z-index: 0;
 }
-@media (hover: hover) {
-  .finger {
-    display: none;
-  }
-}
-@media (hover: none) {
-  .mouse {
-    display: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .wall {
     transition: none;
@@ -283,7 +289,7 @@ html:not(.js) .live {
     white-space: nowrap;
   }
   .act {
-    --side: 1.1rem;
+    --side: max(1.25rem, 2.6svh);
     grid-template-columns: minmax(0, 1fr);
     font-size: 1.06rem;
   }
@@ -308,8 +314,23 @@ html:not(.js) .live {
     grid-column: 1;
   }
   .studio h2 {
-    font-size: min(9.7vw, 6svh);
-    margin-bottom: 0.22em;
+    font-size: clamp(1.42rem, 6.95vw, 2.85rem);
+    margin-bottom: 0.3em;
+  }
+  .studio .copy.right {
+    margin-top: 0.55rem;
+  }
+  .studio .copy p + p {
+    margin-top: 0.25rem;
+  }
+  .town .copy p.live {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.96rem;
+    font-size: 1rem;
+  }
+  .town .copy p.live button {
+    margin-right: 0;
   }
   .job {
     --art: 70svh;
@@ -335,24 +356,26 @@ html:not(.js) .live {
     width: auto;
   }
   .writing li {
-    padding: 0.55rem 0 0.4rem;
+    padding: 0.28rem 0 0.43rem;
     display: block;
+    line-height: 1.32;
   }
   .writing li span {
-    display: none;
+    display: block;
+    font-size: 0.91rem;
+    line-height: 1.25;
+  }
+  .writing li a {
+    padding-block: 0;
   }
   .end {
-    --art: 69svh;
+    --art: 67.5svh;
   }
   .end .copy {
     width: auto;
   }
   .big {
-    font-size: 1.3em;
-  }
-  .big a {
-    display: inline-block;
-    margin-right: 0.8em;
+    font-size: 1.13em;
   }
   .inner .wall {
     height: 26svh;
@@ -483,40 +506,34 @@ html:not(.js) .front .top {
   white-space: nowrap;
 }
 
-/* the two links at the top (exits.html): where they stand, and their ink */
+/* Ivory under each small label keeps the mortar joint clear of the type. */
 :root {
-  --exits-top: 13px;
-  --exits-side: 833px;
-  --exits-ink: rgb(29, 26, 23);
+  --exits-top: 1.15rem;
+  --exits-side: auto;
+  --exits-ink: #1d1a17;
+  --exits-pad: 0.34rem;
+  --exits-gap: 0.57rem;
+  --exits-chip: #fffaf2;
 }
-@media (max-width: 64rem) {
+.front .exits.exits.exits {
+  left: clamp(14rem, 27vw, 31rem);
+}
+.front .top .short {
+  display: none;
+}
+@media (max-aspect-ratio: 95/100), (max-width: 52rem) {
   :root {
-    --exits-top: 6px;
-    --exits-side: 294px;
+    --exits-top: 3.15rem;
+  }
+  .front .exits.exits.exits {
+    left: 0.78rem;
   }
 }
-@media (max-width: 40rem) {
-  :root {
-    --exits-top: 36px;
-    --exits-side: 141px;
+@media (max-width: 23.75rem) {
+  .front .top .short {
+    display: inline;
+  }
+  .front .top .long {
+    display: none;
   }
 }
-@media (max-width: 23.4rem) {
-  :root {
-    --exits-top: 36px;
-    --exits-side: 18px;
-  }
-}
-@media (min-width: 1062px) and (max-width: 1190px) {
-  :root {
-    --exits-top: 36px;
-    --exits-side: 55px;
-  }
-}
-/* a small phone held sideways: clear of Résumé */
-@media (min-width: 40.01rem) and (max-width: 44rem) and (max-height: 30rem) {
-  :root {
-    --exits-side: 266px;
-  }
-}
-/* end */

@@ -24,5 +24,4 @@ export const state = {
   drained: false,
   shake: 0,
   opening: true,
-  press: null,
 };
