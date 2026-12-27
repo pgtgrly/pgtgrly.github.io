@@ -129,7 +129,7 @@ In a world, work in this order: scroll and tap only (R2), words that hold still 
   - Fix: a small shared module in `_base/assets/site/`. Before the class that changes the layout is set, note the section at the top third of the screen and how far down it stands. After the change, scroll so that it stands there again. Better still, set the class before the first paint wherever the world will surely start.
   - Fixed when: load the world with the scripts held back for three seconds, scroll to Talks, and let them go. Talks is still on the screen.
 
-- [ ] **S8. Bring the rules up to date.** Small.
+- [x] **S8. Bring the rules up to date.** Small. The scroll and tap rules and four phone tests are in MAKING.md. README.md still follows the current rule pending C1.
   - Wrong today: MAKING.md asks for "something to touch at every stop" and doesn't say that scrolling and tapping are all there is. README.md says that nothing is fixed on the screen (see C1).
   - Fix: write PG's rule 1 (part 3) into MAKING.md under "For everybody", with the tests from S1. Change README.md after C1 is answered.
 

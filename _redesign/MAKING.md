@@ -6,13 +6,13 @@ A world is the whole site in one look: the same words, somewhere else. These are
 ## The idea
 
 - **One idea that no other world has.** Look at them all first: `worlds see`, then `/remix/worlds/`. If the new one is an old one in other colours, find another idea.
-- **It's a place where something happens**, not a page with a picture behind it. The name is made of what the world is made of. Things move for a reason, and there is something to touch at every stop.
+- **It's a place where something happens**, not a page with a picture behind it. The name is made of what the world is made of. Things move for a reason. A scroll can change the scene, and a tap can bring it to life.
 - **Everything is code.** No photos, no models, no recordings, nothing from another site. The only files are typefaces, each with its licence beside it, `og.jpg`, the picture for shared links, and `icon.png`, which is made from your `icon.svg`.
 
 ## The words
 
 - **Pranav's words come from the data.** In the page: `{{ t.bio }}`, `{{ k.short }}`. In a scene: `import words, { cast, tiles } from './words.js'`. Never type a name, a number, a job or an app into a world.
-- **The scene's words are set apart.** What to touch or what to look at goes in `<p class="aside">` or `<p class="aside look">`, one short sentence, in another colour or face than Pranav's words. The scene never says "I", "me" or "my".
+- **The scene's words are set apart.** What to tap or what to look at goes in `<p class="aside">` or `<p class="aside look">`, one short sentence, in another colour or face than Pranav's words. The scene never says "I", "me" or "my".
 - **Lists grow.** A world must look right with one post and with twelve, with one talk and with six, and with titles of 90 characters.
 - Plain sentences. No long dashes. No email address anywhere.
 - Nothing is left for whoever built it: no test buttons, and no output for the browser's console, except one line where something could not be drawn.
@@ -32,6 +32,11 @@ A world is the whole site in one look: the same words, somewhere else. These are
 - **A tune of its own** in `tune.js`: a melody, a bass, a harmony that moves, 45 seconds before it comes round again. Nothing taken from a piece that exists. What a visitor does makes the sound of what it's made of. Nothing is heard until somebody asks.
 
 ## For everybody
+
+- **Scroll and tap only.** A finger can scroll from anywhere, including on the artwork. No dragging, holding, drawing, typing, sliders or actions that need a hover. A link can change colour under a pointer. Keep games on separate pages.
+- Test at 390 by 844 with touch. At every stop, start a scroll at all nine places on a three by three grid. Every one should move the page. Each link and button needs at least 44 px of height and its own tap area. Leave the scroll keys and Tab, Enter and Space to the browser.
+- With scripts held back for four seconds, the name, first sentence and menu must already be visible one second after the first paint. Let people read and keep their place as the scene starts.
+- Look between stops too. At twelve evenly spaced places, no two in a row may lack a complete line from the data at full strength, 13.5 px or larger. Keep each talk, post and app still long enough to read anywhere in its part of the page. The phone checks in `worlds check` report these problems.
 
 - Without a script and without 3D it's a plain page with all the words. A part that can only be used with the script gets the class `live` and is left out there. With less movement asked for, nothing moves by itself.
 - The Tab key reaches everything, in order, and shows where it is.
