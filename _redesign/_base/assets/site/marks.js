@@ -7,7 +7,26 @@
 //   dots(app, count)                    points spread evenly over the filled part, for grains, stars, ants (same space as loops)
 const FALLBACK = 'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z'; // an app without a picture is a disc
 const kept = new Map();
-const keep = (key, make) => (kept.has(key) ? kept.get(key) : kept.set(key, make()).get(key));
+// Counts can depend on the viewport. A long series of resizes should not keep
+// every density of the same outline. Drawing a hot path does not churn the cache.
+const POINTS = 24000,
+  VARIANTS = 24;
+let points = 0;
+function keep(key, make) {
+  const old = kept.get(key);
+  if (old) return old.value;
+  const value = make();
+  const used = key.startsWith('loops ') ? value.reduce((n, path) => n + path.length, 0) : (value.length ?? 0);
+  if (used > POINTS) return value;
+  while (kept.size >= VARIANTS || points + used > POINTS) {
+    const first = kept.keys().next().value;
+    points -= kept.get(first).used;
+    kept.delete(first);
+  }
+  points += used;
+  kept.set(key, { value, used });
+  return value;
+}
 const outline = (app) => app?.mark || FALLBACK;
 
 export const draw = (ctx, app, x, y, size) => {

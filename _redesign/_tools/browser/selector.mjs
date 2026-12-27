@@ -1,0 +1,179 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// Exercise the real selector and its material helpers without starting a 3D renderer.
+// Run with node _redesign/_tools/browser/selector.mjs. All requests stay in Playwright.
+import { readFile } from 'node:fs/promises';
+import { strict as assert } from 'node:assert';
+import { browser } from './open.mjs';
+
+const origin = 'https://studio.invalid/';
+const b = await browser();
+try {
+  const p = await b.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  const faults = [];
+  p.on('pageerror', (e) => faults.push(e.message));
+  p.on('console', (m) => {
+    if (m.type() === 'error') faults.push(m.text());
+  });
+  const files = new Map();
+  for (const file of ['apps.js', 'words.js', 'marks.js', 'changes.js', 'base.css']) {
+    files.set(file, await readFile(new URL('../../_base/assets/site/' + file, import.meta.url), 'utf8'));
+  }
+  await p.route('**/*', async (route) => {
+    const name = new URL(route.request().url()).pathname.slice(1);
+    if (name)
+      return files.has(name)
+        ? route.fulfill({
+            contentType: name.endsWith('.css') ? 'text/css' : 'text/javascript',
+            body: files.get(name),
+          })
+        : route.fulfill({ status: 204 });
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><link rel="stylesheet" href="base.css"><body></body>',
+    });
+  });
+
+  async function start(count) {
+    await p.goto(origin);
+    return p.evaluate(async (n) => {
+      const list = Array.from({ length: n }, (_, i) => ({ name: 'App ' + i, slug: 'app-' + i }));
+      const words = document.createElement('script');
+      words.type = 'application/json';
+      words.id = 'site-words';
+      words.textContent = JSON.stringify({ studio: { apps: list } });
+      document.body.append(words);
+      const { moves } = await import('./changes.js');
+      for (const move of n > 1 ? Object.keys(moves) : n ? ['slide'] : []) {
+        const box = document.createElement('section');
+        box.className = 'apps';
+        box.dataset.apps = move;
+        const row = document.createElement('div');
+        row.className = 'apps-row';
+        const nav = document.createElement('div');
+        nav.className = 'apps-nav';
+        box.append(row, nav);
+        const button = (kind, i) => {
+          const b = document.createElement('button');
+          b.setAttribute('data-' + kind, i);
+          b.textContent = i;
+          nav.append(b);
+        };
+        button('step', -1);
+        for (const [i, item] of list.entries()) {
+          const card = document.createElement('div');
+          card.className = 'app';
+          card.innerHTML =
+            '<h3>' + item.name + '</h3><p>A line for ' + i + '.</p><a href="#' + i + '">See ' + i + '</a>';
+          row.append(card);
+          button('app', i);
+        }
+        button('step', 1);
+        document.body.append(box);
+      }
+      window.pick = (await import('./apps.js')).apps;
+      window.consistent = () =>
+        [...document.querySelectorAll('.apps')].every((box) => {
+          const cards = [...box.querySelectorAll('.app')];
+          const active = cards[window.pick.at];
+          const dots = box.querySelectorAll('[data-app]');
+          return (
+            !box.querySelector('[data-going], [aria-busy], [aria-hidden]') &&
+            cards.every(
+              (el, i) =>
+                el.textContent === 'App ' + i + 'A line for ' + i + '.See ' + i &&
+                el.inert === (el !== active) &&
+                el.hasAttribute('data-on') === (el === active) &&
+                dots[i].hasAttribute('aria-current') === (el === active) &&
+                (getComputedStyle(el).visibility === 'visible') === (el === active),
+            ) &&
+            active.querySelector('a').hash === '#' + window.pick.at &&
+            Number(getComputedStyle(active).opacity) === 1
+          );
+        });
+      return document.querySelectorAll('.apps').length;
+    }, count);
+  }
+
+  for (const n of [0, 1]) {
+    await start(n);
+    assert.equal(
+      await p.evaluate(async () => {
+        await window.pick.prev();
+        await window.pick.next();
+        return window.pick.at === 0 && !document.querySelector('.one-by-one');
+      }),
+      true,
+    );
+  }
+  const styles = await start(4);
+  assert.ok(styles > 20);
+  assert.equal(await p.evaluate(() => window.consistent()), true);
+  await p.locator('[data-step="-1"]').first().tap();
+  await p.waitForFunction(() => window.pick.at === 3 && window.consistent());
+  await p.locator('[data-step="1"]').first().press('Enter');
+  await p.waitForFunction(() => window.pick.at === 0 && window.consistent());
+  await p.locator('[data-app="2"]').first().press('Space');
+  await p.waitForFunction(() => window.pick.at === 2 && window.consistent());
+
+  // Interrupt a text effect while it is replacing individual letters. No stale
+  // frame may write back into the live row after the next turn.
+  const cycles = await p.evaluate(async () => {
+    const { pick } = window;
+    const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+    const visits = [];
+    const off = pick.onFrame(({ app, was }) => visits.push([app.name, was.name]));
+    await Promise.all([pick.next(), pick.next(), pick.next()]);
+    await pause(50);
+    off();
+    const work = [pick.next()];
+    await pause(140);
+    for (let i = 0; i < 25; i++) work.push(i % 4 ? pick.next() : pick.prev());
+    await Promise.all(work);
+    await pause(500);
+    return { visits, settled: window.consistent(), animations: document.getAnimations().length };
+  });
+  assert.deepEqual(cycles, { visits: [['App 1', 'App 2']], settled: true, animations: 0 });
+
+  // A pending frame is cancelled on unsubscribe. Reduced motion updates in the input task.
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(
+    await p.evaluate(async () => {
+      const { pick } = window;
+      let called = false;
+      const off = pick.onFrame(() => (called = true));
+      const next = pick.next();
+      const immediate = window.consistent();
+      off();
+      await next;
+      await new Promise(requestAnimationFrame);
+      return !called && immediate && window.consistent();
+    }),
+    true,
+  );
+
+  // A long resize history can evict an outline, but it must produce exactly the
+  // same distribution when requested again, including holes in the artwork.
+  assert.equal(
+    await p.evaluate(async () => {
+      const { dots, loops } = await import('./marks.js');
+      const app = { mark: 'M2 2H98V98H2ZM25 25H75V75H25Z' };
+      const original = dots(app, 1024);
+      for (let i = 0; i < 60; i++) dots(app, 700 + i);
+      return (
+        original.length === 1024 &&
+        original.every(([x, y]) => Math.abs(x) >= 0.25 || Math.abs(y) >= 0.25) &&
+        JSON.stringify(original) === JSON.stringify(dots(app, 1024)) &&
+        loops(app).length === 2
+      );
+    }),
+    true,
+  );
+  assert.deepEqual(faults, []);
+  console.log(
+    'Selector passed in ' +
+      styles +
+      ' styles, with touch, keyboard, interruption, reduced motion and resize.',
+  );
+} finally {
+  await b.close();
+}

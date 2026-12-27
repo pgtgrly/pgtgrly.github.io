@@ -5,7 +5,9 @@
 //   apps.app                        the one being shown, as in words.js: { slug, name, line, when, link, mark, motion, guest, spell }
 //   apps.next(); apps.prev(); apps.go(2);
 //   apps.on(({ app, was, d }) => …)  told at the moment the words start to change. d is 1 going on, -1 going back.
-//                                   Hand back a promise to hold the new words until the scene is ready for them.
+//                                   A promise can briefly hold the new words while a scene turns.
+//   apps.onFrame(fn)                for heavier work. Only the last switch before each paint is sent.
+//                                   This does not hold up the words. Unsubscribe to cancel a pending call.
 //   apps.words = async (from, to, d) => …   a design's own way to change the words, in place of a move from changes.js
 //
 // Reduced motion gets a plain change. With one app there is nothing to change to, and with none there is nothing here at all.
@@ -22,14 +24,20 @@ const texts = (el) => {
 };
 
 // letters that arrive one by one, or settle out of a jumble. The words are in the page all along, for whoever has them read aloud
-async function spell(el, how, ms) {
+async function spell(el, how, ms, signal) {
   const nodes = texts(el).map((node) => ({ node, said: node.data }));
   const all = nodes.reduce((n, t) => n + t.said.length, 0);
   const jumble = 'abcdefghijklmnopqrstuvwxyz0123456789';
   const from = performance.now();
+  // Restore the original text synchronously, before the next turn can read or spell it.
+  const reset = () => {
+    for (const { node, said } of nodes) node.data = said;
+    el.removeAttribute('aria-hidden');
+  };
+  signal.addEventListener('abort', reset, { once: true });
   el.setAttribute('aria-hidden', 'true');
   try {
-    for (;;) {
+    while (!signal.aborted) {
       const done = Math.floor(((performance.now() - from) / ms) * all);
       if (done >= all) break;
       let at = 0;
@@ -46,13 +54,10 @@ async function spell(el, how, ms) {
       await new Promise(requestAnimationFrame);
     }
   } finally {
-    for (const { node, said } of nodes) node.data = said;
-    el.removeAttribute('aria-hidden');
+    signal.removeEventListener('abort', reset);
+    if (!signal.aborted) reset();
   }
 }
-
-const play = (el, frames, ms, ease, delay = 0) =>
-  el.animate(frames, { duration: ms, easing: ease, delay, fill: 'both' });
 
 export const apps = {
   list,
@@ -71,27 +76,45 @@ export const apps = {
     ears.add(fn);
     return () => ears.delete(fn);
   },
+  onFrame(fn) {
+    let frame = 0;
+    let before;
+    const stop = this.on(({ app, was, d }) => {
+      if (!frame) before = was;
+      else cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (app !== before) fn({ app, was: before, d });
+      });
+    });
+    return () => {
+      stop();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  },
   async go(to, d) {
     const n = list.length;
-    if (n < 2) return;
+    if (n < 2 || !Number.isInteger(to)) return;
     const i = ((to % n) + n) % n;
     if (i === this.at) return;
     const was = this.app;
     const way = d ?? (i > this.at ? 1 : -1);
     const from = this.at;
     this.at = i;
-    const turn = ++turns;
     for (const box of boxes) mark(box, i);
     document.documentElement.toggleAttribute('data-other-app', i > 0);
     document.dispatchEvent(new CustomEvent('app-shown', { detail: this.app })); // telemetry.js counts it
-    const ready = Promise.all([...ears].map((fn) => fn({ app: this.app, was, d: way })));
-    await Promise.all(boxes.map((box) => change(box, from, i, way, turn, ready)));
+    const news = { app: this.app, was, d: way };
+    // Make every listener independent. A broken scene must not strand the words halfway through a turn.
+    const ready = Promise.all([...ears].map(async (fn) => fn(news))).catch(fault);
+    await Promise.all(boxes.map((box) => change(box, from, i, way, ready)));
   },
 };
 
 const ears = new Set();
 const boxes = [...document.querySelectorAll('.apps')];
-let turns = 0;
+const turning = new WeakMap();
+const fault = (error) => console.error('The studio could not finish the app change.', error);
 
 function mark(box, i) {
   box
@@ -106,51 +129,75 @@ const show = (cards, i) =>
     card.inert = k !== i;
   });
 
-async function change(box, from, to, d, turn, ready) {
+// The controls and the accessible selection change on the tap itself. At most one
+// transition owns a row, even if a scene is still loading when the visitor moves on.
+async function change(box, from, to, d, ready) {
   const cards = [...box.querySelectorAll('.app')];
   const [old, now] = [cards[from], cards[to]];
-  for (const card of cards) card.getAnimations().forEach((a) => a.cancel());
-  if (apps.words) {
-    show(cards, to);
-    old.setAttribute('data-going', '');
-    await apps.words(old, now, d);
-    old.removeAttribute('data-going');
-    return;
-  }
-  const move = calm.matches
-    ? {
-        leave: () => [{ opacity: 1 }, { opacity: 0 }],
-        arrive: () => [{ opacity: 0 }, { opacity: 1 }],
-        ms: 160,
-        after: 1,
-      }
-    : (moves[box.dataset.apps] ?? moves.slide);
+  if (!old || !now) return;
+  const prior = turning.get(box);
+  prior?.abort();
   show(cards, to);
-  old.setAttribute('data-going', '');
-  now.style.opacity = '0';
-  const out = move.out ?? move.ms;
-  const gone = play(old, move.leave(d), out, move.ease ?? 'ease').finished.catch(() => {});
-  await Promise.all([ready, wait(out * move.after)]);
-  if (turn !== turns) {
+  if (!apps.words && (calm.matches || prior)) return;
+
+  const switcher = new AbortController();
+  const { signal } = switcher;
+  turning.set(box, switcher);
+  const row = box.querySelector('.apps-row');
+  const ink = now.style.opacity;
+  const playing = [];
+  const play = (card, frames, ms, easing) => {
+    const a = card.animate(frames, { duration: ms, easing, fill: 'both' });
+    playing.push(a);
+    return a.finished.catch(() => {});
+  };
+  const clean = () => {
     old.removeAttribute('data-going');
-    now.style.opacity = '';
-    return;
+    now.style.opacity = ink;
+    row.removeAttribute('aria-busy');
+    for (const a of playing) a.cancel();
+    turning.delete(box);
+  };
+  signal.addEventListener('abort', clean, { once: true });
+  row.setAttribute('aria-busy', 'true');
+  old.setAttribute('data-going', '');
+  try {
+    if (apps.words) {
+      await apps.words(old, now, d);
+      return;
+    }
+    const move = moves[box.dataset.apps] ?? moves.slide;
+    const out = Math.min(145, move.out ?? move.ms);
+    const ease = move.ease ?? 'ease';
+    now.style.opacity = '0';
+    const gone = play(old, move.leave(d), out, ease);
+    // Keep a slow model or a delayed texture from blanking a link. The whole change
+    // is skipped for reduced motion and when a second selection interrupts the first.
+    const delay = Math.min(90, move.after * out);
+    await Promise.race([Promise.all([ready, wait(delay)]), wait(105)]);
+    if (signal.aborted) return;
+    now.style.opacity = ink;
+    const come = move.letters
+      ? spell(now, move.letters, Math.min(360, move.ms), signal)
+      : play(now, move.arrive(d), Math.min(255, move.ms), ease);
+    await gone;
+    if (signal.aborted) return;
+    old.removeAttribute('data-going');
+    await come;
+  } catch (error) {
+    if (!signal.aborted) fault(error);
+  } finally {
+    if (!signal.aborted) switcher.abort();
   }
-  now.style.opacity = '';
-  const come = move.letters
-    ? spell(now, move.letters, move.ms)
-    : play(now, move.arrive(d), move.ms, move.ease ?? 'ease').finished.catch(() => {});
-  await gone;
-  old.removeAttribute('data-going');
-  await come;
-  if (turn === turns) for (const card of [old, now]) card.getAnimations().forEach((a) => a.cancel());
 }
 
 for (const box of boxes) {
   const cards = [...box.querySelectorAll('.app')];
   if (cards.length < 2) continue;
   box.classList.add('one-by-one');
-  box.querySelector('.apps-row').setAttribute('aria-live', 'polite');
+  const row = box.querySelector('.apps-row');
+  row.setAttribute('aria-live', 'polite');
+  row.setAttribute('aria-atomic', 'true');
   show(cards, 0);
   mark(box, 0);
   box.addEventListener('click', (e) => {

@@ -29,6 +29,8 @@ Everything is one command, and none of it needs an assistant. From the top of th
 
 `worlds help check` says more about any of them. Leave out the names and it does all worlds.
 
+To check the studio controls in isolation, run `node _redesign/_tools/browser/selector.mjs` from the repo root. It tries every change of words in Chromium, interrupts the change, checks the result and repeats with reduced motion. The scenes have their own checks in `worlds check`.
+
 What it needs: Python 3, Ruby and Bundler for all of it. For anything that opens a browser, also [Node](https://nodejs.org) and, once, `cd _redesign/_tools && npm install && npx playwright install chromium`. For cutting typefaces, `pip3 install fonttools brotli`. When something is missing, the command says so and how to get it.
 
 - **It works on a copy** in your temporary folder: at most five trial builds, about 60 MB each for the whole site. `worlds tidy` clears them. Only `new`, `font`, `picture`, `shrink --do`, `rest`, `wake`, `notice` and `put` change the repo, and none of them commits.
