@@ -1,7 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the wood is made of. Each kind of thing says where its points are and what light does on it; the light itself is in light.js.
-import { tiles } from './words.js';
+import { tiles, list } from './words.js';
 export const COLS = Math.max(1, tiles.length); // the letters on the stones, side by side in one picture
+export const WIDE = Math.min(12, COLS + list.length);
+export const ROWS = Math.ceil((COLS + list.length) / WIDE);
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;
 #define TAU 6.28318531
@@ -76,13 +78,18 @@ KINDS.solid = {
   v:
     VERT +
     BARK +
-    `void place(out vec3 P, out vec3 N) { vec3 p = a0.xyz, n = a1.xyz; float k = a2.x; vec2 uv = vec2(a0.w, a1.w); if (k == 1.) { float e = a2.w > .5 ? calm(uv, a2.w) : 0.; p += n * mix((oak(uv) - .70) * .042 * a2.y, .012, e); } else if (k == 2.) p += n * (beech(uv) - .4) * .018 * a2.y; P = i0.xyz + qr(i1, p) * i0.w; N = normalize(qr(i1, n)); vS = vec4(uv, a2.yz); vI = vec4(i2.x, k, i2.z, k == 11. ? i2.w : a2.w); }` +
+    `void place(out vec3 P, out vec3 N) { vec3 p = a0.xyz, n = a1.xyz; float k = a2.x; vec2 uv = vec2(a0.w, a1.w); if (k == 1.) { float e = a2.w > .5 ? calm(uv, a2.w) : 0.; p += n * mix((oak(uv) - .70) * .042 * a2.y, .012, e); } else if (k == 2.) p += n * (beech(uv) - .4) * .018 * a2.y; P = i0.xyz + qr(i1, p) * i0.w; N = normalize(qr(i1, n)); vS = vec4(uv, a2.yz); vI = vec4(i2.x, k, i2.z, k >= 11. ? i2.w : a2.w); }` +
     END,
   f:
     FRAG +
     BARK +
     CRACK +
-    `uniform sampler2D uGl; vec3 bump(vec3 n, vec3 T, vec3 B, vec2 g) { return normalize(n - T * g.x - B * g.y); }
+    `uniform sampler2D uGl;
+float glyph(float i,vec2 q){
+  vec2 cell=vec2(mod(i,${WIDE}.),floor(i/${WIDE}.));
+  return texture(uGl,(cell+clamp(q,.008,.992))/vec2(${WIDE}.,${ROWS}.)).r;
+}
+vec3 bump(vec3 n, vec3 T, vec3 B, vec2 g) { return normalize(n - T * g.x - B * g.y); }
 void knots(vec2 p, inout vec3 c, inout vec2 g) { for (int i = 0; i < 6; i++) { vec2 q = (p - uEyes[i].xy) / uEyes[i].z; if (uEyes[i].z <= 0. || abs(uEyes[i].w - vI.w) > .5 || abs(q.x) > 2.6 || abs(q.y) > 2.) continue; float lid = .74 * cos(clamp(q.x * 1.15, -1.57, 1.57)), in_ = max(q.y - lid, -q.y - lid * .62), r = length(q * vec2(1., 1.25)), ang = atan(q.y, q.x), near = smoothstep(1.25, .5, max(in_, 0.) + .35 * max(abs(q.x) - .9, 0.)); vec4 w = ns(vec2(ang * .22 + .3, r * .16)), z = ns(q * .5 + .2);
     g *= 1. - near; vec2 dir = normalize(vec2(q.x * .5, q.y) + 1e-4); float o = max(in_, 0.); float ridge = cos(o * 21. - 1.35) * exp(-o * 3.2); g += dir * ridge * .85 * near * step(0., in_); vec3 bark = mix(vec3(.085, .062, .044), vec3(.33, .265, .19), .5 + .5 * sin(o * 21. + .2 + w.r * 3.)) * (.7 + .6 * z.r); c = mix(c, bark, near * step(0., in_) * .9);
     float ins = smoothstep(.015, -.02, in_); vec3 ball = mix(vec3(.23, .165, .10), vec3(.10, .065, .038), smoothstep(.35, .95, abs(q.x))) * (.8 + .4 * z.b); float it = smoothstep(.43, .40, r), ring = .5 + .5 * sin(r * 62. + w.r * 5.); ball = mix(ball, mix(vec3(.20, .10, .032), vec3(.62, .36, .11), ring * .55 + .5 * w.g) * mix(1.15, .55, smoothstep(.26, .42, r)), it); ball = mix(ball, vec3(.006), smoothstep(.175, .15, r)); c = mix(c, ball, ins); g *= 1. - ins; g += dir * ins * -.10; } }
@@ -97,7 +104,20 @@ Mat look() { Mat m; float k = vI.y; vec2 p = vS.xy; m.n = normalize(vN); m.tr = 
   else if (k == 5.) { float r = p.y; vec4 a = ns(vec2(p.x * .5 + vI.x, r * .4)); vec3 c = mix(vec3(.42, .225, .095), vec3(.17, .070, .026), smoothstep(.75, .0, r) * .75 + .25 * a.r); c = mix(c, vec3(.60, .42, .24), smoothstep(.80, 1., r) * .7); m.al = c; m.tr = c * vec3(1., .55, .2) * .35; m.ro = .24; m.sp = 1.1; }
   else if (k == 6.) { vec4 a = ns(vec2(p.x * 2., p.y * .3)); m.al = mix(vec3(.55, .45, .33), vec3(.27, .15, .07), vS.z) * (.75 + .5 * a.r); m.tr = m.al * vec3(.9, .55, .3) * .4; m.sp = .4; }
   else if (k == 7.) { vec4 a = ns(p * vec2(2., 1.2)), b = ns(p * vec2(7., 4.)); m.al = mix(vec3(.010, .010, .011), vec3(.044, .038, .034), smoothstep(.45, .9, a.r) * .35 + .22 * smoothstep(.55, .75, b.b)); m.n = normalize(m.n + (vec3(b.r, a.b, b.a) - .5) * .30); m.ro = .34; m.sp = 1.; if (vS.z > .05) { float cd = cr(p) + .010 * (b.r - .5); m.al = mix(m.al, vec3(.36, .27, .17) * (.6 + .8 * b.r), smoothstep(.040, .012, cd)); m.al = mix(m.al, vec3(.05, .02, .01), smoothstep(.006, -.012, cd)); EM = vec3(1.9, .50, .045) * smoothstep(.0, -.05, cd) * (.10 + 1.1 * smoothstep(.35, .7, a.r) * (.6 + b.b)) * .55; m.n = normalize(m.n + smoothstep(.06, .0, abs(cd - .02)) * vec3(0., .5, 0.)); } }
-  else if (k == 11.) { vec2 u = p * .5 + .5; float g = texture(uGl, vec2((vI.z + u.x) / ${COLS}., u.y)).r * step(.6, m.n.y); m.al = mix(vI.w > .5 ? vec3(.78, .43, .06) : vec3(.62, .61, .57), vec3(.006, .012, .045), g); m.ro = .3; m.sp = .9; }
+  else if (k == 11.) { vec2 u = p * .5 + .5; float g = glyph(vI.z,u) * step(.6, m.n.y); m.al = mix(vI.w > .5 ? vec3(.78, .43, .06) : vec3(.62, .61, .57), vec3(.006, .012, .045), g); m.ro = .3; m.sp = .9; }
+  else if (k == 12.) {
+    // A pore in the dark cap catches light from the mycelium below.
+    vec2 u=vec2(p.x,-p.y)*.62+.5;
+    float ink=glyph(vI.z,u)*smoothstep(.12,.34,vS.z);
+    float shine=sin(6.*p.x-3.*p.y+vI.x*2.3);
+    vec3 spores=ns(p*.66+vec2(.4,.25)).rgb;
+    vec3 vein=vI.w<.5 ? vec3(1.,.54,.10) : vI.w<1.5 ? vec3(.40,.96,1.) : vI.w<2.5 ? vec3(1.,.30,.18) : vec3(.53,1.,.4);
+    float pores=smoothstep(.65,.83,spores.b);
+    m.al=mix(vec3(.017,.013,.019)+(.05*spores.y+.14*pores)*vein,vein*.55,ink);
+    m.n=normalize(m.n+(spores-.5)*.21);
+    m.ro=.36;m.sp=.86;
+    EM=vein*(ink*(.77+.15*shine)+.15*pores);
+  }
   else if (k == 9.) { vec4 a = ns(p * vec2(3., 1.4)); m.al = mix(vec3(.050, .034, .024), vec3(.20, .15, .11), a.r) * (.7 + .6 * vI.x); }
   else { m.al = vec3(vS.zw, vI.w); EM = max(m.al - 1., 0.); m.ro = .34; m.sp = .9; }
   return m; }`,

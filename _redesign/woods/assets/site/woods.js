@@ -98,9 +98,9 @@ const views = (tall) => {
     },
     {
       puff: true,
-      yaw: tall ? -105 : -112.5,
+      yaw: tall ? -103.8 : -112.5,
       pitch: tall ? -34 : -27,
-      fov: tall ? 50 : 34,
+      fov: tall ? 53 : 34,
       centre: [-1.5, 0.25, 0.55],
       reach: 2.0,
       focus: 1.6,

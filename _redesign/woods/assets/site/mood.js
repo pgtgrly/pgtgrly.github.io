@@ -3,7 +3,8 @@
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { frame } from './see.js';
 import { COLS } from './stuff.js';
-import { before } from './words.js';
+import { before, tiles } from './words.js';
+import { apps } from './apps.js';
 import { puffAt } from './plant.js';
 import { band, pin, calm, memo, SELF, DAY } from './woods.js';
 import { tall, V } from './stage.js';
@@ -29,6 +30,7 @@ export const S = {
   born: 0,
   since: 0,
   bang: null,
+  drift: 0,
   spelt: before.length, // how many letters lie there
   found: false,
   dyaw: 0,
@@ -71,6 +73,11 @@ export const PF = puffAt(),
     return out;
   })();
 export const bang = () => {
+  if (apps.at || !tiles.length) {
+    S.drift = 1;
+    wake();
+    return;
+  }
   if (S.bang && S.bang.t < 7) return;
   S.bang = { t: 0, from: S.spelt };
   S.pop = 1;
@@ -160,12 +167,23 @@ export function advance(dt) {
       }
     }
   }
+  S.drift = Math.max(0, S.drift - dt * 1.4);
   S.pop = Math.max(0, (S.pop || 0) - dt * 0.8);
   if (S.bang) {
     S.bang.t += dt;
     if (S.bang.t > 14) S.bang = null;
   }
-  if (i === 2 && !S.bang && !S.auto && S.since > 3.2 && !S.plain && pin == null && !calm) {
+  if (
+    i === 2 &&
+    !apps.at &&
+    tiles.length &&
+    !S.bang &&
+    !S.auto &&
+    S.since > 3.2 &&
+    !S.plain &&
+    pin == null &&
+    !calm
+  ) {
     S.auto = true;
     bang();
   }

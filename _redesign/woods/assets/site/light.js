@@ -291,12 +291,13 @@ export function makeLight(gl, { big = 2048 } = {}) {
       }
       return desks.get(k);
     };
-  function plate(w, h) {
+  // Reflections only use the sky and sun layers, never surface data.
+  function plate(w, h, reflection = false) {
     const A = [0, 1, 2].map(() => tex(w, h, F16, gl.RGBA, HF)),
-      G = tex(w, h, F16, gl.RGBA, HF, { near: true }),
-      N = tex(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, { near: true }),
-      D = tex(w, h, gl.R16F, gl.RED, HF, { near: true }),
-      E = tex(w, h, gl.R8, gl.RED, gl.UNSIGNED_BYTE),
+      G = reflection ? null : tex(w, h, F16, gl.RGBA, HF, { near: true }),
+      N = reflection ? null : tex(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, { near: true }),
+      D = reflection ? null : tex(w, h, gl.R16F, gl.RED, HF, { near: true }),
+      E = reflection ? null : tex(w, h, gl.R8, gl.RED, gl.UNSIGNED_BYTE),
       d = desk(w, h);
     return {
       w,
@@ -310,10 +311,10 @@ export function makeLight(gl, { big = 2048 } = {}) {
       D,
       E,
       fa: A.map((a) => fbo([a])),
-      fG: fbo([G]),
-      fN: fbo([N]),
-      fD: fbo([D]),
-      fE: fbo([E]),
+      fG: G && fbo([G]),
+      fN: N && fbo([N]),
+      fD: D && fbo([D]),
+      fE: E && fbo([E]),
       k: 0,
       n: [0, 0, 0],
       drop() {
@@ -323,11 +324,10 @@ export function makeLight(gl, { big = 2048 } = {}) {
     };
   }
   // when a plate has had enough light it is kept in a third of the room
-  const settle = (p) => {
-    const B = [
-        tex(p.w, p.h, F16, gl.RGBA, HF),
-        ...[1, 2].map(() => tex(p.w, p.h, gl.R11F_G11F_B10F, gl.RGB, HF)),
-      ],
+  // The canopy alone needs the alpha layer, to see through its branches.
+  const settle = (p, canopy) => {
+    const colour = () => tex(p.w, p.h, gl.R11F_G11F_B10F, gl.RGB, HF);
+    const B = [canopy ? tex(p.w, p.h, F16, gl.RGBA, HF) : colour(), colour(), colour()],
       f = fbo(B);
     gl.viewport(0, 0, p.w, p.h);
     gl.disable(gl.BLEND);
@@ -443,7 +443,7 @@ export function makeLight(gl, { big = 2048 } = {}) {
     draw(things, false, { ...li, uVP: VP });
     gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    if (!i)
+    if (!i && p.G)
       for (const [, f, m] of [
         [1, p.fG, gl.COLOR_ATTACHMENT1],
         [2, p.fN, gl.COLOR_ATTACHMENT2],
@@ -453,7 +453,7 @@ export function makeLight(gl, { big = 2048 } = {}) {
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f);
         gl.blitFramebuffer(0, 0, p.w, p.h, 0, 0, p.w, p.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       }
-    if (!i) {
+    if (!i && p.G) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, p.fD);
       use(pDist);
       bind(3, p.C);

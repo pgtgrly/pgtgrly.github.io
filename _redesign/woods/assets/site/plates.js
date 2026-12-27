@@ -74,7 +74,7 @@ export const FACES = [
   byId = (id) => V.find((v) => v.id === id) || FACES.find((v) => v.id === id);
 export const room = new Map(),
   slot = (v) => {
-    if (!room.has(v.id)) room.set(v.id, { v, things: null, plate: null, asked: false, used: 0 });
+    if (!room.has(v.id)) room.set(v.id, { v, things: null, plate: null, asked: false });
     return room.get(v.id);
   },
   build = (out) =>
@@ -93,18 +93,22 @@ export const room = new Map(),
     }
     s.things = null;
   };
-export const need = (s) => {
+export const need = (s, wanted) => {
     if (s.asked || s.plate?.done) return;
     s.asked = true;
     s.wait = plantIt(s.v).then((out) => {
+      if (wanted && !wanted(s.v)) {
+        s.asked = false;
+        return;
+      }
       s.things = build(out);
-      s.plate = L.plate(s.v.face == null ? W : 448, s.v.face == null ? H : 448);
+      s.plate = L.plate(s.v.face == null ? W : 448, s.v.face == null ? H : 448, s.v.face != null);
       L.wipe(s.plate);
       wake();
     });
   },
   finish = (s) => {
-    L.settle(s.plate);
+    L.settle(s.plate, s.v.up);
     clear(s);
     s.asked = false;
     dirty.add(s.v.id);
@@ -300,11 +304,14 @@ export const net = (() => {
     half.getContext('2d').drawImage(c, 0, 0, half.width, half.width);
     y.imageSmoothingQuality = 'high';
     y.drawImage(half, 0, 0, N, N);
+    half.width = half.height = 0;
   }
   const t = gl.createTexture();
   gl.activeTexture(gl.TEXTURE15);
   gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b);
+  // The thread and the distance along it are the only channels sampled.
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, b);
+  b.width = b.height = c.width = c.height = 0;
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
