@@ -1656,9 +1656,9 @@ Fix the place of the menu before the picture comes, so that it doesn't jump on p
 - After the shared work, look again: S7 (layout swaps under the reader), S2 (50 scripts found late).
 - Recipes for this world: R3 (3D prepared while the page stands still).
 - Scroll and tap only: it already is. Nothing to change on a phone.
-- [ ] **foxtrot-1** (minor, small, seen, layout). While loading the menu stands differently from later: the studio link breaks into two lines, 'Plain page' and 'All worlds' are at the right, and all of them jump when the picture comes, just when a thumb may be on its way. *At:* phone, first screen. *File:* `assets/site/scene.js:169`. *Fix:* Set the class 'tall' in the head script together with 'js', from the window's shape. S7 may have settled it: look again after that.
-- [ ] **foxtrot-2** (minor, small, seen, motion). In the first seconds the letters of PRANAV walk in one by one among the letters of GARG, so the name cannot be read 2.5 seconds after the picture came. *At:* phone and desktop, first screen. *File:* `assets/site/acts/title.js`. *Fix:* Start with all letters in place and let them dance from there.
-- [ ] **foxtrot-3** (minor, small, code, reading). On a phone the posts other than the first are set in two narrow columns at 14 px. *At:* phone, writing. *File:* `assets/site/site.css:413`. *Fix:* One column at 1rem for tall windows.
+- [x] **foxtrot-1** (minor, small, seen, layout). While loading the menu stands differently from later: the studio link breaks into two lines, 'Plain page' and 'All worlds' are at the right, and all of them jump when the picture comes, just when a thumb may be on its way. *At:* phone, first screen. *File:* `assets/site/scene.js:169`. *Fix:* Set the class 'tall' in the head script together with 'js', from the window's shape. S7 may have settled it: look again after that. Reviewed all stops on phone and desktop. Speed not measured.
+- [x] **foxtrot-2** (minor, small, seen, motion). In the first seconds the letters of PRANAV walk in one by one among the letters of GARG, so the name cannot be read 2.5 seconds after the picture came. *At:* phone and desktop, first screen. *File:* `assets/site/acts/title.js`. *Fix:* Start with all letters in place and let them dance from there.
+- [x] **foxtrot-3** (minor, small, code, reading). On a phone the posts other than the first are set in two narrow columns at 14 px. *At:* phone, writing. *File:* `assets/site/site.css:413`. *Fix:* One column at 1rem for tall windows.
 
 ## 8. Waits for PG
 
