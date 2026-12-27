@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One long table after midnight. Scrolling is the deal.
 import * as T from './kit/three.min.js';
+import { dwell } from './dwell.js';
 import { start } from './kit/world.js';
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { V, mesh } from './kit/geo.js';
@@ -67,14 +68,14 @@ const AT = {
       ],
       pay: [2.6, -1.7],
     },
-    work: { shoe: [5.6, -17.4, -0.42, 0.66], ...deal(8.6, 25.8, 1.3, (d) => [-5, 0.2 + d]) },
+    work: { shoe: [6.7, -17.4, -0.29, 0.66], ...deal(8.6, 25.8, 1.3, (d) => [-5, 0.2 + d]) },
     writing: { column: true, at: [0, 0], step: 3.6, size: 2.95 },
     pack: { n: 40, at: [1.35, -11.6], len: 11.4, bow: 0.7, size: 0.92 },
     end: {
       plaque: [6.6, 3.0],
       tip: 0.5,
       spots: rows(ways.length, 2, 7.3, 3.9, 0, 3.4),
-      dice: [-0.6, -7.4],
+      dice: [-0.6, -9.5],
       house: [-1.5, -17, 0.6, 0.42, 3],
       keep: [-9, 9, -4.4, 0.6],
       wide: 6.4,
@@ -143,10 +144,10 @@ const AT = {
 const PAGE = {
   tall: {
     bio: { at: 'name', x: -7.7, z: 0, w: 15.4, h: 9, px: 23, tall: 1.14, from: -1, to: 0.4 },
-    studio: { x: X(1) - 7.0, z: -1.8, w: 14.2, h: 18.2, px: 26, tall: 1.14 },
-    job: { at: 'work', x: X(2) - 7.8, z: -20, w: 12, h: 7.6, px: 27, tall: 1.25 },
+    studio: { x: X(1) - 7.35, z: -2, w: 14.7, h: 17.05, px: 26, tall: 1.1 },
+    job: { at: 'work', x: X(2) - 7.8, z: -20.4, w: 9.05, h: 8.15, px: 27, tall: 1.25 },
     writing: { x: X(3) - 7.8, z: -19.6, w: 15, h: 5, px: 27, tall: 1.25 },
-    end: { x: X(4) - 7.2, z: -3.4, w: 14.4, h: 5, px: 26, tall: 1.18 },
+    end: { x: X(4) - 7.7, z: -8.35, w: 15.4, h: 9.4, px: 25, tall: 1.16 },
     ...Object.fromEntries(
       talks.map((i) => [
         'talk' + i,
@@ -167,7 +168,7 @@ const PAGE = {
     studio: { x: X(1) + 0.9, z: -2.75, w: 11.8, h: 10.6, px: 43, tall: 1.34 },
     job: { at: 'work', x: X(2) - 11.5, z: -14.8, w: 16.5, h: 8, px: 30, tall: 1.42 },
     writing: { x: X(3) - 12.6, z: -5.6, w: 14, h: 5, px: 33, tall: 1.4 },
-    end: { x: X(4) - 13, z: -5.3, w: 12, h: 5.6, px: 35, tall: 1.7 },
+    end: { x: X(4) - 13, z: -7.4, w: 12, h: 8.4, px: 35, tall: 1.48 },
     ...Object.fromEntries(
       talks.map((i) => [
         'talk' + i,
@@ -186,9 +187,9 @@ const PAGE = {
   low: {
     bio: { at: 'name', x: -30, z: 0, w: 60, h: 10, px: 11.5, tall: 1.5, from: -1, to: 0.5 },
     studio: { x: X(1) - 6.6, z: -12.8, w: 17, h: 22.6, px: 23, tall: 1.38 },
-    job: { at: 'work', x: X(2) - 14.6, z: -14.4, w: 23, h: 8, px: 23, tall: 1.42 },
+    job: { at: 'work', x: X(2) - 14.6, z: -14.4, w: 21, h: 8, px: 23, tall: 1.42 },
     writing: { x: X(3) - 16, z: -14, w: 11, h: 9, px: 23, tall: 1.4 },
-    end: { x: X(4) - 5.6, z: -4.2, w: 12, h: 6, px: 23, tall: 1.8 },
+    end: { x: X(4) - 6, z: -7.2, w: 12, h: 9, px: 23, tall: 1.48 },
     ...Object.fromEntries(
       talks.map((i) => [
         'talk' + i,
@@ -240,7 +241,7 @@ const say = (t) => {
   const e = $('[data-say]');
   if (e) e.textContent = t;
 };
-/* what your pointer does, at each place along the table */
+/* A tap at each seat around the table. */
 const act = {
   tap(w, ray, u) {
     const p = w.floor(ray, 0.1),
@@ -265,8 +266,7 @@ const act = {
       const i = w.hand.hit(ray);
       if (i >= 0) {
         const a = posts[i].querySelector('a');
-        if (w.hand.want === i || !matchMedia('(hover: none)').matches) a.click();
-        else w.hand.want = i;
+        a.click();
         return;
       }
       if (w.pack.over(p)) {
@@ -288,40 +288,14 @@ const act = {
   tick(w, dt, u) {
     over.k = w.still ? over.to : clamp(over.k + Math.sign(over.to - over.k) * dt * 0.9);
     if (Math.abs(over.k - over.to) < dt) over.k = over.to;
-    const m = w.mouse,
-      at = Math.round(u);
-    if (!m.on || (m.idle > 0.3 && !m.held)) {
-      if (!m.held) w.play.lift();
-    }
-    const ray = m.on ? w.ray() : null,
-      p = ray && w.floor(ray, 0.3);
-    if (p && m.idle < 0.3) {
-      if (w.end?.held) w.end.drag(w.floor(ray, 3));
-      else w.play.point(p, !!m.held && !hold, dt);
-    }
-    if (at === 3 && w.hand && p && !matchMedia('(hover: none)').matches) {
-      w.hand.want =
-        m.idle < 4 && !document.activeElement?.closest('[data-post]') ? w.hand.hit(ray) : w.hand.want;
-    }
-    if (hold === 'ribbon' && p) {
-      w.pack.held = true;
-      w.pack.to = w.pack.along(p);
-    } else if (w.pack) w.pack.held = false;
-    if (at === 4 && w.end?.up && w.play.f && m.idle < 0.1) {
-      const h = w.floor(ray, 4),
-        f = w.play.f,
-        s = Math.hypot(f.vx, f.vz);
-      if (h && s > 58 && Math.hypot(h.x - w.end.near[0], h.z - w.end.near[1]) < 4)
-        w.end.blow(f.vx / s, f.vz / s, 6);
-    }
   },
 };
-let hold = null;
 const plan = {
+  at: (u) => dwell(Math.min(u, 4), 0.31),
   seed: 3,
   far: tall ? 1200 : 700,
   near: 0.12,
-  sway: 0.55,
+  sway: 0,
   sunFar: 130,
   shift: 0,
   lens: { ao: [1, 1, 200] },
@@ -586,36 +560,6 @@ go('[data-over]', (b) => {
   b.setAttribute('aria-pressed', !!over.to);
   document.documentElement.classList.toggle('over', !!over.to);
 });
-addEventListener('pointerdown', (e) => {
-  if (e.target.closest('a, button, input') || (!w.pack && !w.end)) return;
-  const u = Math.round(w.u),
-    r = w.ray(e.clientX, e.clientY),
-    p = w.floor(r, 0.2);
-  hold = u === 3 && w.pack?.over(p) ? 'ribbon' : u === 4 && w.end?.grab(r) ? 'dice' : null;
-  if (hold === 'dice') w.end.drag(w.floor(r, 3));
-});
-addEventListener(
-  'touchstart',
-  (e) => {
-    if (hold === 'dice' && e.cancelable) e.preventDefault();
-  },
-  { passive: false },
-);
-addEventListener(
-  'touchmove',
-  (e) => {
-    if (hold === 'dice' && e.cancelable) e.preventDefault();
-  },
-  { passive: false },
-); // a die in your fingers doesn't scroll the page
-const free = () => {
-  if (hold === 'dice') w.end.drop();
-  if (hold === 'ribbon') w.pack.to = Math.round(w.pack.to);
-  hold = null;
-  w.play.lift();
-};
-addEventListener('pointerup', free);
-addEventListener('pointercancel', free);
 addEventListener('pagehide', () => w.play.remember());
 {
   const b = $('[data-sound]');
@@ -655,42 +599,9 @@ addEventListener('focusout', (e) => {
   if (w.end) w.end.plaques.forEach((p) => (p.want = false));
   if (e.target.closest?.('[data-post]') && w.hand) w.hand.want = -1;
 });
-ways.forEach((o, k) => {
-  o.addEventListener('pointerenter', () => {
-    if (w.end) w.end.plaques[k].want = true;
-  });
-  o.addEventListener('pointerleave', () => {
-    if (w.end) w.end.plaques[k].want = false;
-  });
-});
-posts.forEach((o, k) => {
-  o.addEventListener('pointerenter', () => {
-    if (w.hand) w.hand.want = k;
-  });
-});
 $('.skip').addEventListener('click', (e) => {
   e.preventDefault();
   scrollTo({ top: w.scrollFor(1), behavior: 'instant' });
   $('#studio').tabIndex = -1;
   $('#studio').focus({ preventScroll: true });
 });
-{
-  const s = $('[data-shuffle]');
-  s?.addEventListener('input', () => {
-    const p = w.pack;
-    if (!p) return;
-    p.to = p.wave = 0;
-    p.s = s.value / 1000;
-    p.dirty = true;
-    if (w.still) w.run(1);
-  });
-  s?.addEventListener('change', () => {
-    if (+s.value > 960) {
-      w.pack.s = 0;
-      w.pack.mix2();
-      w.pack.dirty = true;
-      s.value = 0;
-      say('Shuffled.');
-    }
-  });
-}

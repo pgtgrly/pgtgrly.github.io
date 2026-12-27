@@ -78,7 +78,6 @@ export class Play {
     this.say = say;
     this.nap = new Nap(w);
     this.lamp = { x: 0, z: 0, vx: 0, vz: 0 };
-    this.f = null;
     this.idle = 0;
     this.round = 0;
     this.jobs = [];
@@ -87,7 +86,6 @@ export class Play {
       this.lamp.vz += (Math.random() - 0.5) * s;
     };
     const B = w.chips.T;
-    B.push.push((B, h) => this.finger(B, h));
     B.floor = (x, z) => (z < -29.4 ? 0.9 : 0);
     B.heard = (a, b, v, x) => {
       if (Math.abs(x - w.P.x) < 60)
@@ -113,74 +111,6 @@ export class Play {
     this.rake();
     this.joker();
     this.trick();
-  }
-  /* pushing. The finger is a cone, so the top of a stack goes first and the stack spills */
-  finger(B, h) {
-    const f = this.f;
-    if (!f || !f.down) return;
-    f.px += f.vx * h;
-    f.pz += f.vz * h;
-    const s = Math.hypot(f.vx, f.vz);
-    if (s < 0.4) return;
-    B.near(f.px, f.pz, 2.4, (i) => {
-      if (B.state[i] > LIVE) return;
-      const a = i * 3,
-        y = B.p[a + 1],
-        dx = B.p[a] - f.px,
-        dz = B.p[a + 2] - f.pz,
-        d = Math.hypot(dx, dz) || 0.01,
-        r =
-          (B.kind[i] === DISC ? 1 : Math.max(B.half[a], B.half[a + 2]) * 0.9) +
-          0.35 +
-          Math.min(1.1, y * 0.28),
-        over = r - d;
-      if (over < 0 || y > 7) return;
-      const nx = dx / d,
-        nz = dz / d,
-        want = Math.min(26, Math.max(0, f.vx * nx + f.vz * nz) + Math.min(6, over * 14)),
-        have = B.v[a] * nx + B.v[a + 2] * nz;
-      if (have < want) {
-        B.wake(i);
-        if (B.state[i] !== LIVE) return;
-        const k = (want - have) * 0.8;
-        B.v[a] += nx * k;
-        B.v[a + 2] += nz * k;
-        B.v[a + 1] += k * 0.05;
-        B.w[a] += nz * k * 0.1;
-        B.w[a + 2] -= nx * k * 0.1;
-        B.calm[i] = 0;
-      }
-    });
-  }
-  point(p, down, dt) {
-    const f = this.f;
-    if (!p) {
-      this.f = null;
-      return;
-    }
-    if (!f) {
-      this.f = { x: p.x, z: p.z, px: p.x, pz: p.z, vx: 0, vz: 0, down, t: performance.now() };
-      return;
-    }
-    const now = performance.now(),
-      e = Math.max(0.008, (now - f.t) / 1000);
-    f.t = now;
-    f.vx = clamp((p.x - f.px) / Math.max(e, 0.016), -70, 70);
-    f.vz = clamp((p.z - f.pz) / Math.max(e, 0.016), -70, 70);
-    if (down) this.nap.brush(V(f.x, 0, f.z), p, p.x - f.x, p.z - f.z);
-    f.x = p.x;
-    f.z = p.z;
-    f.down = down;
-    if (!down) {
-      f.px = p.x;
-      f.pz = p.z;
-    }
-  }
-  lift() {
-    if (this.f) {
-      this.f.down = false;
-      this.f.vx = this.f.vz = 0;
-    }
   }
   poke(p) {
     const w = this.w,
@@ -451,8 +381,7 @@ export class Play {
     this.nap.move(here);
     this.nap.tick(dt);
     this.idle += dt;
-    if (w.mouse.held) this.idle = 0;
-    // the lamp hangs on a cord. The pointer draws it a little
+    // The suspended lamp swings towards the last tap.
     const l = this.lamp,
       tx = w.mouse.on ? w.mouse.px * 0.9 : 0,
       tz = w.mouse.on ? w.mouse.py * 0.6 : 0;

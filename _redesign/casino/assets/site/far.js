@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The other pages: a pack spread along the edge of the table. Run a finger along it and it turns over like a wave.
+// The other pages: a pack spread along the edge of the table. Tap it to turn it over in a wave.
 import { loaded } from './faces.js';
 import { number, back } from './art.js';
 import { rng } from './kit/shape.js';
@@ -138,10 +138,10 @@ read();
 new IntersectionObserver((e) => {
   seen = e[0].isIntersecting;
 }).observe(c);
-c.addEventListener('pointermove', move);
-c.addEventListener('pointerdown', move);
-c.addEventListener('pointerleave', leave);
-c.addEventListener('pointercancel', leave);
+c.addEventListener('click', (e) => {
+  move(e);
+  leave();
+});
 if (!still)
   requestAnimationFrame(function f(now) {
     const d = Math.min(0.05, Math.max(0, now - last) / 1000);
