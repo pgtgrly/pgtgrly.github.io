@@ -33,7 +33,7 @@ const DISHES = [
 export function scene(car, o) {
   const [x0, y0, w, h] = o.at,
     { face, app } = car.show,
-    v = face % 4,
+    v = (face + (car.show.at ?? 0)) % 4,
     r = rng(91 + v * 17),
     put = (p, colour, lead) => car.put(p, colour, 'studio', lead),
     count = Math.max(5, tiles.length),
@@ -46,8 +46,14 @@ export function scene(car, o) {
     dish = { x: x0 + w * 0.75, y: high, r: R };
   car.stage = { bomb, app: dish, foot, floor };
   rays(car, o, bomb, SKIES[v], r);
-  drawBomb(car, bomb, v, r, put);
-  drawFuse(car, x0 + w * 0.47);
+  if (app === game) {
+    drawBomb(car, bomb, v, r, put);
+    drawFuse(car, x0 + w * 0.47);
+  } else {
+    // Botch still has a place at the sill when there is no wick.
+    car.stage.fuse = [[x0 + w * 0.4, floor]];
+    rose(car, bomb, app, put);
+  }
   drawApp(car, dish, app, put);
   if (app === game && tiles.length) letters(car, foot, r, put);
   else strip(car, foot, app, put);
@@ -190,6 +196,45 @@ function drawFuse(car, x) {
     );
 }
 
+// The roundel on Botch's side carries the movement of the game. Every
+// leaf is a real separate pane, with lead round its perimeter.
+function rose(car, { x, y, r }, app, put) {
+  const mode = app?.motion,
+    n = mode === 'attract' ? 8 : mode === 'orbit' ? 9 : 12,
+    at = (a, d) => [x + Math.cos(a) * d * r, y + Math.sin(a) * d * r],
+    palette = DISHES[(car.show.at ?? 0) % DISHES.length],
+    foot = (a, d, width) => {
+      const gap = (width * Math.PI) / n;
+      const path = new Path2D();
+      path.moveTo(...at(a, 0.16));
+      path.quadraticCurveTo(...at(a - gap, 0.52), ...at(a, d));
+      path.quadraticCurveTo(...at(a + gap, 0.68), ...at(a, 0.16));
+      path.closePath();
+      return path;
+    };
+  put(car.circle(x, y, r), palette.ring[0]);
+  put(car.circle(x, y, r * 0.91), palette.ground);
+  for (let i = 0; i < n; i++) {
+    const a = (TAU * (i + 0.5)) / n;
+    car.line(x, y, ...at(a - Math.PI / n, 1), 0.01);
+    let d = 0.81,
+      shade = palette.mark[i % 3];
+    if (mode === 'attract') {
+      d = 0.58 + 0.24 * Math.abs(Math.cos(a));
+      shade = Math.cos(a) > 0 ? 'ruby' : 'ice';
+    } else if (mode === 'orbit') {
+      d = 0.49 + (0.36 * i) / (n - 1);
+    } else if (mode === 'pour') {
+      d = 0.64 - 0.17 * Math.sin(a);
+      shade = i % 2 ? 'sky' : 'ice';
+    }
+    put(foot(a, d, 1.1), shade, 0.008);
+    if (d < 0.73) put(car.circle(...at(a, 0.812), r * 0.048), palette.ring[1], 0.007);
+  }
+  put(car.circle(x, y, r * 0.19), 'gold');
+  put(car.circle(x, y, r * 0.108), 'milk', 0.008);
+}
+
 /* an app's mark, leaded. A loop that lies inside another is a hole in it, and gets the ground's darker glass */
 function drawApp(car, { x, y, r: R }, app, put) {
   const dish = DISHES[Math.max(0, car.show.at ?? 0) % DISHES.length],
@@ -219,7 +264,7 @@ function drawApp(car, { x, y, r: R }, app, put) {
       car.line(x, y, x + Math.cos(a) * R, y + Math.sin(a) * R, 0.01);
     }
   });
-  const size = R * 1.12,
+  const size = R * 1.44,
     outline = loops(app).map((l) => l.map(([a, b]) => [x + a * size, y + b * size])),
     ground2d = outline.map((l) => car.poly(l)),
     inside = (l, i) =>

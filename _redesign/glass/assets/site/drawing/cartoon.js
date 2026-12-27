@@ -36,6 +36,19 @@ export class Cartoon {
     if (plan.scene) this.draw(plan.scene);
   }
 
+  // The full tint map is a tracing used once to find the panes. The
+  // studio is the only part of the picture that the glazier will repaint.
+  keepTint([x, y, w, h]) {
+    this.tracing = [x, y];
+    const colour = w && h ? this.C.getImageData(x, y, w, h) : null;
+    this.tint.width = w;
+    this.tint.height = h;
+    if (!colour) return;
+    this.C.putImageData(colour, 0, 0);
+    this.C.setTransform(this.k, 0, 0, -this.k, this.plan.half * this.k - x, this.h - y);
+    this.C.lineJoin = this.C.lineCap = 'round';
+  }
+
   /* one opening, or the same one again with something else in it */
   draw(o) {
     o.path = this.poly(o.pts);

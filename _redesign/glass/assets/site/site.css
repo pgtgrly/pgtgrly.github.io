@@ -917,3 +917,6 @@ html:not(.lit) .slab li a {
     pointer-events: none;
   }
 }
+[data-other-app] .slab .text .fuse {
+  display: none;
+}

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A great window in a dark hall. This file puts the parts together and keeps them going.
+import { surface } from './surface.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { Sparks } from './kit/nature.js';
@@ -153,7 +154,7 @@ function live() {
 }
 
 async function begin() {
-  if (!document.createElement('canvas').getContext('webgl2')) throw new Error('no WebGL here');
+  if (!(await surface(canvas, { depth: true, colour: 'half' }))) throw new Error('no WebGL here');
   await loaded;
   build();
   measure();
