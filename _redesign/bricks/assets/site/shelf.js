@@ -110,7 +110,12 @@ function draw() {
   x.fillRect(0, 0, W, H);
   x.save();
   x.fillStyle = 'rgba(255,248,225,.30)';
-  x.filter = 'blur(5px)';
+  if ('filter' in x) x.filter = 'blur(5px)';
+  else {
+    x.fillStyle = 'rgba(255,248,225,.19)';
+    x.shadowBlur = 10;
+    x.shadowColor = 'rgba(255,248,225,.42)';
+  }
   for (let i = 0; i < 2; i++)
     for (let j = 0; j < 2; j++) {
       const X = W * 0.66 + i * 118 - j * 34,
@@ -237,17 +242,10 @@ const kick = () => {
     requestAnimationFrame(frame);
   }
 };
-c.addEventListener(
-  'pointermove',
-  (e) => {
-    const b = c.getBoundingClientRect();
-    mx = e.clientX - b.left;
-    my = e.clientY - b.top;
-    kick();
-  },
-  { passive: true },
-);
 c.addEventListener('click', (e) => {
+  const b = c.getBoundingClientRect();
+  mx = e.clientX - b.left;
+  my = e.clientY - b.top;
   const n = [1, 2, 2, 3, 4][Math.floor(Math.random() * 5)],
     a = Math.floor(e.clientX / s - n / 2);
   if ((tops[Math.max(0, Math.min(cols - 1, a))] + 2) * s * 1.2 > H - 60) return;

@@ -1,10 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The buttons, and what else on the page the bricks listen to: the list of talks, the box to type in, the links that lead to a stop.
+// The buttons, and what else on the page the bricks listen to: the list of talks, the links that lead to a stop.
 import { $, $$, acts, calm, leaves, now, pin, state } from './now.js';
 import { bang, showApp, tip } from './falling.js';
 import { sortOut } from './sorting.js';
-import { soon, talking } from './tiles.js';
-import { paper, press, theirs } from './typing.js';
+import { talking } from './tiles.js';
+
 import { topOf, where } from './view.js';
 import { turnRound } from './hand.js';
 import { sound } from './sounds.js';
@@ -31,24 +31,12 @@ export function buttons(redraw) {
     state.jump = 1;
     sound.clap();
   });
-  // two lines of the typewriter, as they are typed
-  $('[data-type]')?.addEventListener(
-    'input',
-    then((e) => {
-      const s = e.target.value.replace(/[^ -~]/g, '').toUpperCase();
-      theirs(9000);
-      paper([s.slice(0, 6), s.slice(6, 12)]);
-      press(s.at(-1) || ' ');
-      soon();
-    }),
-  );
   $$('.talks li').forEach((e, i) => {
-    for (const t of ['pointerenter', 'focusin'])
-      e.addEventListener(
-        t,
-        then(() => talking(i)),
-      );
-    for (const t of ['pointerleave', 'focusout']) e.addEventListener(t, () => talking(-1));
+    e.addEventListener(
+      'focusin',
+      then(() => talking(i)),
+    );
+    e.addEventListener('focusout', () => talking(-1));
   });
   apps.on(({ app }) => then(() => showApp(apps.list.indexOf(app)))());
   if (calm) for (const b of $$('.moves')) b.hidden = true;

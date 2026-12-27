@@ -1,23 +1,19 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The 576 little tiles: white on one side, black on the other. In every build they are something else, and they always turn.
 import { clamp } from '../kit/shape.js';
-import { T11, mulq } from './pieces.js';
+import { mulq } from './pieces.js';
 import { lit, print } from './dots.js';
-import { LAST, NAME, ROCKET, STAGE, STUDIO, WRITER, now, state, still, time } from './now.js';
-import { P, Q, box, current, turnTo } from './set.js';
+import { NAME, ROCKET, STAGE, STUDIO, WRITER, now, state, still, time } from './now.js';
+import { P, Q, current, turnTo } from './set.js';
 import { face } from './botch.js';
-import { sound } from './sounds.js';
 import { typed } from './typing.js';
 
 const ALL = 576,
   flip = new Float32Array(ALL), // 0 white, 1 black
   want = new Uint8Array(ALL),
-  touched = new Float32Array(ALL), // seconds a tile stays the wrong way round after somebody was at it
-  drawn = Uint8Array.from({ length: ALL }, (_, j) =>
-    print(['DRAW', 'HERE'])(j % 36, Math.floor(j / 36)) ? 1 : 0,
-  );
+  touched = new Float32Array(ALL);
+const ending = print(['THE', 'END']);
 let asked = -1,
-  blank = false, // the visitor has begun a drawing of their own
   talk = -1;
 export const soon = () => (asked = -1);
 export const talking = (i) => {
@@ -74,10 +70,9 @@ const band = (x, y, M) => {
   const e = at - text.length * 6;
   return !(e > 3 && e < 31 && (((e - Math.abs(v - 3)) % 9) + 9) % 9 < 3 && v >= 0 && v < 7);
 };
-const drawing = (x, y) => drawn[y * 36 + x];
 const picture = (i) =>
   now.alt
-    ? drawing
+    ? ending
     : i === NAME
       ? band
       : i === ROCKET
@@ -88,7 +83,7 @@ const picture = (i) =>
             ? print([typed.at(-2) || '', typed.at(-1) || ''])
             : i === STUDIO
               ? face
-              : drawing;
+              : ending;
 
 // what each tile should show, and one step on the way there
 export function tiles(dt) {
@@ -133,32 +128,5 @@ export function turnTiles() {
   }
 }
 
-/* the visitor's finger on them */
-export const tileAt = (b) => {
-  if (b < 0 || box.T[b] !== T11 || box.mine[b]) return -1;
-  const M = current().mos;
-  return M ? M.id.indexOf(b) : -1;
-};
-export const isDark = (j) => want[j];
+// A local ripple travels over the sign, then the picture returns.
 export const brush = (j) => (touched[j] = 0.5);
-export const onBoard = () => Math.round(now.u) === LAST || !!now.alt;
-export const drawnAt = (j) => drawn[j];
-// draws on the board, or turns a tile for a moment. Gives back what it drew
-export function dab(j, on) {
-  if (onBoard()) {
-    if (!blank) {
-      blank = true;
-      drawn.fill(0);
-      on = 1;
-    }
-    if (drawn[j] !== on) {
-      drawn[j] = on;
-      soon();
-      sound.click(0.35);
-    }
-  } else if (touched[j] <= 0) {
-    touched[j] = 1.4;
-    sound.click(0.35);
-  }
-  return on;
-}

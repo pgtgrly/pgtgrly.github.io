@@ -40,30 +40,10 @@
     transition: none;
   }
 }
-.stage.can {
-  cursor: grab;
-}
-.stage.grab {
-  cursor: grabbing;
-}
 html:not(.js) .stage {
   display: none;
 }
-/* beside the brick in your hand */
-.front .turn {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 4;
-  padding: 0.55rem 1rem;
-  border-radius: 6px;
-  background: #0c5bc4;
-  box-shadow:
-    inset 0 2px 0 #4a8be0,
-    inset 0 -3px 0 #083f8c,
-    0 3px 8px #0005;
-  color: #fff;
-}
+
 .front .top,
 .bench {
   position: fixed;
@@ -117,7 +97,7 @@ html:not(.js) .stage {
   display: none !important;
 }
 .act {
-  height: 230svh;
+  height: 150svh;
 }
 footer.act {
   height: 100svh;
@@ -582,3 +562,82 @@ html:not(.js) .inner .shelf {
   }
 }
 /* end */
+.front .top,
+.front .bench,
+.front .exits.exits.exits {
+  border-radius: 0 0 0.9rem 0.9rem;
+  background: #fffaebf7;
+  box-shadow: 0 0.2rem 0.3rem #2235462b;
+}
+.front .top {
+  padding: 0.32rem var(--gutter);
+}
+.front .top a,
+.bench button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+.front .exits.exits.exits {
+  padding-inline: 0.6rem;
+  --exits-top: -0.6rem;
+  --exits-side: var(--gutter);
+}
+.front .bench {
+  top: auto;
+  bottom: 0;
+  right: 0;
+  left: auto;
+  padding: 0.15rem 0.9rem max(0.1rem, env(safe-area-inset-bottom));
+  border-radius: 0.9rem 0.9rem 0 0;
+}
+@media (max-width: 700px) {
+  .front .exits.exits.exits {
+    top: 47px;
+    left: 0;
+    right: auto;
+    padding-inline: var(--gutter);
+  }
+  .front .top {
+    border-bottom-left-radius: 0;
+    padding-block: 0.08rem 0.28rem;
+  }
+  .front .bench {
+    left: 0;
+    gap: 0.2rem;
+    justify-content: space-evenly;
+    padding-inline: 0.28rem;
+  }
+  .js .leaf .list a {
+    display: block;
+    min-height: 44px;
+    align-content: center;
+  }
+  .js .leaf .list li {
+    margin-bottom: 0.2rem;
+  }
+  .js .leaf .list p {
+    margin-top: 0;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .js .leaf .go :is(a, button),
+  .js .leaf .apps-nav button {
+    display: inline-grid;
+    align-content: center;
+    min-height: 52px;
+  }
+  .js .leaf .apps {
+    --app-size: 3.4rem;
+  }
+  .js .leaf .apps-nav {
+    margin-top: 0.1rem;
+  }
+  .js .leaf .go {
+    margin-block: 0.1rem;
+  }
+  .js .leaf .go + .aside {
+    margin-top: 0;
+  }
+}

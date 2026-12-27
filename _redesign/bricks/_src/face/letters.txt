@@ -201,13 +201,13 @@ The seventh row stands on the line, the eighth and ninth hang below it. Empty ro
 ..#..
 
 = W
-#...#
-#...#
-#...#
-#.#.#
-#.#.#
-##.##
-#...#
+#.....#
+#.....#
+#.....#
+#..#..#
+#.###.#
+###.###
+.#...#.
 
 = X
 #...#
