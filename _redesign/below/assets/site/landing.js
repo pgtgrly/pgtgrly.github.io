@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The strip at the head of the blog's pages: a few of the same sheets, with Botch and Fetch at the foot of the lamp. It moves with the pointer
+// The strip at the head of the blog's pages: a few of the same sheets, with Botch and Fetch at the foot of the lamp. It turns to a tap
 // and sinks a little as one reads on; when it is out of sight nothing is drawn.
 import { Glass } from './glass.js';
 import { Mood } from './mood.js';
@@ -27,7 +27,6 @@ class Strip {
   constructor() {
     this.glass = new Glass(canvas);
     Object.assign(this, { time: 0, head: [0, 0], want: [0, 0], wide: 0, u: 0 });
-    this.build();
   }
   build() {
     const [wide, high] = [canvas.clientWidth, canvas.clientHeight];
@@ -117,11 +116,13 @@ class Strip {
 
 try {
   const strip = new Strip();
+  await strip.glass.start();
+  strip.build();
   let seen = true;
   let last = 0;
   new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(canvas);
   addEventListener(
-    'pointermove',
+    'click',
     (e) => (strip.want = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2]),
     { passive: true },
   );

@@ -1,47 +1,26 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What the visitor does with a pointer, a finger or the arrow keys: the head leans, moss wakes, Fetch digs, the two of them come along.
+// A tap sends the pair to the light. The beam lingers long enough to wake the moss.
 import { FOCUS } from './place.js';
 
-const QUIET = 2.5; // seconds until a pointer that doesn't move stops being a light
+const QUIET = 2.5;
 const HEAD = 3; // how fast the head follows
 const REACH = { fetch: 0.8, botch: 0.8, bomb: 0.85, shop: 1.3 }; // how near a click has to be, in units
-const STRIDE = 1.1; // how far one press of a key sends them
-
 const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
 
 export class Hands {
   constructor(view, world) {
-    Object.assign(this, { world, x: 0, y: 0, head: [0, 0], tilt: null, seen: -99, keys: new Set() });
-    addEventListener(
-      'pointermove',
-      (e) => {
-        [this.x, this.y] = [e.clientX, e.clientY];
-        this.seen = world.time;
-        if (e.pointerType !== 'touch') this.tilt = null;
-      },
-      { passive: true },
-    );
+    Object.assign(this, { world, x: 0, y: 0, head: [0, 0], seen: -99 });
     view.addEventListener('click', (e) => {
       if (!e.target.closest('a, button, .sign')) this.tap(e.clientX, e.clientY);
     });
-    addEventListener('deviceorientation', (e) => {
-      if (e.gamma !== null) this.tilt = [clamp(e.gamma / 28), clamp((e.beta - 45) / 40)];
-    });
-    addEventListener('keydown', (e) => {
-      const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      if (!way || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('.apps')) return;
-      this.keys.add(way);
-      e.preventDefault();
-    });
-    addEventListener('keyup', (e) => this.keys.delete({ ArrowLeft: -1, ArrowRight: 1 }[e.key]));
-    addEventListener('blur', () => this.keys.clear());
   }
   // where the head is, both ways from -1 to 1
   gaze(dt) {
     const { world } = this;
     const want =
-      this.tilt ??
-      (this.seen < 0 ? [0, 0] : [clamp((this.x / world.wide) * 2 - 1), clamp(1 - (this.y / world.high) * 2)]);
+      world.time - this.seen > QUIET
+        ? [0, 0]
+        : [clamp((this.x / world.wide) * 2 - 1), clamp(1 - (this.y / world.high) * 2)];
     this.head = this.head.map((v, i) => v + (want[i] - v) * (1 - Math.exp(-dt * HEAD)));
     return this.head;
   }
@@ -50,18 +29,18 @@ export class Hands {
     const { wide, high, unit, eye, lean } = this.world;
     return [(px - wide / 2) / unit - lean[0] + eye[0], (high / 2 - py) / unit - lean[1] + eye[1]];
   }
-  // a pointer is a light for the moss
+  // a tap is a light for the moss
   light() {
     const { world } = this;
     if (world.time - this.seen > QUIET || !world.eye) return [];
     const [x, y] = this.spot(this.x, this.y);
     return [{ x, y, far: 0.8 }];
   }
-  walk(dt, walkers) {
-    for (const way of this.keys) walkers.goal = walkers.roam + way * STRIDE;
-  }
   tap(px, py) {
     const { world } = this;
+    this.x = px;
+    this.y = py;
+    this.seen = world.time;
     const [x, y] = this.spot(px, py);
     const { walkers } = world.town;
     const { botch, fetch } = walkers;

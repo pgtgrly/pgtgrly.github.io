@@ -16,7 +16,7 @@ import { plan } from './tune.js';
 
 const TALL = 0.8; // narrower than this share of its height, and the view is laid out for a phone
 const FOLLOW = 7.5; // how fast the eye follows the scroll
-const SWAY = { wide: [0.62, 0.34], tall: [0.34, 0.2] }; // how far the head moves with the pointer, in units
+const SWAY = { wide: [0.62, 0.34], tall: [0.34, 0.2] }; // how far the head moves after a tap, in units
 const IDLE = 0.12; // and all by itself
 const PAGES = { tall: 2048, wide: 3072, dense: 4096 }; // how large the pages are: on a phone, on a wide screen, on one with twice the dots
 const DENSE = 1500; // that is, with more than this from top to foot
@@ -53,8 +53,8 @@ const pinned = query.has('u') ? Number(query.get('u')) : null;
 const band = new Sound(plan);
 
 class World {
-  constructor() {
-    this.glass = new Glass(canvas);
+  constructor(glass) {
+    this.glass = glass;
     this.signs = new Signs(view);
     Object.assign(this, {
       time: 0,
@@ -71,10 +71,14 @@ class World {
     this.apps = apps;
     this.hands = new Hands(view, this);
     this.build();
-    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
-    canvas.addEventListener('webglcontextrestored', (e) => {
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.restoring = true;
+    });
+    canvas.addEventListener('webglcontextrestored', async (e) => {
       e.preventDefault(); // no need to start the page over
-      this.glass.start();
+      await this.glass.start();
+      this.restoring = false;
       this.wide = 0;
       this.build();
     });
@@ -217,7 +221,7 @@ class World {
     this.pages.tick(time, dt);
     this.bang.update(dt, calmly);
     this.refocus(real, calmly);
-    // the head: with the pointer, a little by itself, and a jolt when something goes off
+    // the head: towards a tap, a little by itself, and a jolt when something goes off
     const reach = SWAY[this.tall ? 'tall' : 'wide'];
     const [gx, gy] = calmly ? [0, 0] : this.hands.gaze(dt);
     const idle = calmly ? [0, 0] : [Math.sin(time * 0.31) * IDLE, Math.sin(time * 0.23 + 1) * IDLE * 0.5];
@@ -227,7 +231,6 @@ class World {
     this.eye[1] += this.lean[1];
     this.lean[1] -= shake * 0.5;
 
-    this.hands.walk(dt, walkers);
     walkers.update(spot, dt, time, calmly);
     if (walkers.note !== null) this.stepOn(walkers.note);
     for (const s of this.steps) {
@@ -251,6 +254,7 @@ class World {
     this.stack.wake([lamp, ...this.hands.light()], dt, this.eye[2] + FOCUS, calmly);
     if (this.at !== this.shown) {
       this.shown = this.at;
+      root.dataset.chamber = names[this.at];
       band.mood(this.at);
     }
   }
@@ -288,6 +292,7 @@ class World {
       still: still(),
       clear: bang.clear,
       soot: (z) => bang.soot(z),
+      notes: names[this.at] === 'writing',
       loose: [botch.it, fetch.it, ...town.cars.items, ...bang.items],
       water: town.lake,
       pond,
@@ -377,7 +382,9 @@ class World {
 }
 
 await loaded;
-const world = (window.world = new World());
+const glass = new Glass(canvas);
+await glass.start();
+const world = (window.world = new World(glass));
 window.photograph = async (u, warm = 2) => {
   world.pin = u;
   world.y = world.town.timeline.scroll(u);
@@ -421,7 +428,7 @@ let slow = 0;
 let resized = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  if (document.hidden) return (last = now);
+  if (document.hidden || world.restoring) return (last = now);
   const gap = Math.max(0, now - last);
   last = now;
   if (begun !== null && (world.pages.legible(world.at) || now - begun > PATIENCE)) {

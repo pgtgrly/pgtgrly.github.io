@@ -7,7 +7,6 @@ import { onTheWay, walls } from './shaft.js';
 
 const LILAC = [0.9, 0.78, 0.98];
 const GROUND = { wide: -2.85, tall: -3.6 };
-const TAG = { edge: 0.12, up: 0.42 }; // on a phone the way to all of them hangs beside the swing and goes down with it: how far from the side, how high over the boards
 const ROW = 2.35; // from one row of notes to the next, on a wide screen
 const FITS = 3; // so many rows without sinking
 const CORNER = 1.7; // on the right the rows after those keep clear of the button in the corner: so wide
@@ -19,17 +18,9 @@ const on = (z) => (FOCUS + z) / FOCUS;
 const notes = (sizes, v) => {
   if (v.tall) {
     const hang = (list) => column(list, v, { ground: GROUND.tall, top: 0.5, edge: 0.22, gap: () => 0.32 });
-    const all = hang(sizes);
-    if (!all.fall) return all;
-    const { spots, fall } = hang(sizes.slice(0, -1));
-    const tag = {
-      x: v.w / 2 - TAG.edge - sizes.at(-1)[0] / 2,
-      y: GROUND.tall + TAG.up,
-      z: -0.06,
-      sunk: 0,
-      rides: true,
-    };
-    return { spots: [...spots, tag], fall };
+    // The link to the archive has its own note at the foot of the flight.
+    // A note moving with the lift would pass in front of the titles above it.
+    return hang(sizes);
   }
   // the heading takes the first place of the first row. Between the first column and the second there is room for the lift
   const [w] = sizes[0];
