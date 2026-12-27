@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The graphics card, with the few helpers every part of the picture uses. Nothing here works before open() has been called.
+import { prepared } from './linking.js';
 export let gl = null;
 export let quad = null; // one triangle over the whole picture
 
@@ -50,7 +51,14 @@ const look = (o) => {
     o.u[name.replace('[0]', '')] = [l, type];
   }
 };
-export const finish = () => made.splice(0).forEach(look);
+export const finish = async () => {
+  const batch = made.splice(0);
+  await prepared(
+    gl,
+    batch.map((o) => o.p),
+  );
+  batch.forEach(look);
+};
 // start a program and hand it its numbers, by name
 export const use = (o, vals) => {
   gl.useProgram(o.p);

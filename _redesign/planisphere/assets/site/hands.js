@@ -1,23 +1,20 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What a visitor does with the sky: turn it, join two stars, set off the bomb, call Botch or Fetch, move the clock, point at a post.
-import { clamp, TAU } from './kit/shape.js';
-import { rad, mod, STARS } from './sky.js';
+// A tap can join two stars, light a fuse or call one of the studio pair.
+import { TAU } from './kit/shape.js';
+import { STARS } from './sky.js';
 import { turned, flip, toDir } from './turns.js';
-import { skyAt } from './when.js';
+
 import { Lines, GR, put } from './lines.js';
-import { $$, root, canvas, band, stops, still, fovAt, onSheet } from './stage.js';
+import { $$, band, fovAt, onSheet } from './stage.js';
 import { U3 } from './stars.js';
-import { S } from './views.js';
+
 import { live, project, starAt } from './moment.js';
 import { sign, boom } from './written.js';
 import { shoot } from './crossing.js';
-import { dial, clockOf, minutesOf, turnFor } from './tell.js';
-
 const KEY = 'planisphere-lines', // where a visitor's own lines are kept
   MOST = 80, // of them
   REACH = 26, // pixels from a finger to a star
-  JOINS = 900, // the brightest stars can be joined
-  DRAG = 6; // pixels from which on a press is a drag
+  JOINS = 900; // only the brightest stars can be joined
 
 export const joined = [];
 let from = null; // the star that waits for another one
@@ -111,88 +108,6 @@ function tap(x, y) {
   wake();
 }
 
-/* ---------- a pointer ---------- */
-let hovered = 0;
-function hover(e) {
-  if (e.pointerType !== 'mouse' || live.t - hovered < 0.08) return;
-  hovered = live.t;
-  root.classList.toggle(
-    'over',
-    !!crew()?.at(live.last, e.clientX, e.clientY) || onBomb(e.clientX, e.clientY),
-  );
-}
-function moved(e) {
-  const { pt } = live;
-  pt.x = e.clientX;
-  pt.y = e.clientY;
-  pt.on = 1;
-  pt.at = live.t;
-  const d = pt.down;
-  if (!d) return hover(e);
-  const dx = e.clientX - d.x,
-    dy = e.clientY - d.y;
-  d.far += Math.abs(dx) + Math.abs(dy);
-  d.x = e.clientX;
-  d.y = e.clientY;
-  if (d.far < DRAG) return;
-  root.classList.add('turning');
-  live.idle = 0;
-  const k = (2 * fovAt(live.last.fov)) / canvas.clientHeight / rad, // degrees to a pixel
-    az = mod(live.last.az, 360),
-    by = dx * k * (az > 90 && az < 270 ? 1 : -1) * 1.15;
-  live.hand += by;
-  live.vel = clamp(live.vel * 0.6 + by * 9, -40, 40);
-  if (e.pointerType === 'mouse') live.tiltTo = clamp(live.tiltTo + dy * k, -26, 44);
-  wake();
-}
-function pressed(e) {
-  const mouse = e.pointerType === 'mouse',
-    not = 'a, button, input, label' + (mouse ? ', p, li, h2, h3' : '');
-  if (band || e.button || e.target.closest?.(not)) return;
-  live.pt.down = { x: e.clientX, y: e.clientY, far: 0, words: !!e.target.closest?.('p, li, h2, h3') };
-  live.vel = 0;
-  live.pt.x = e.clientX;
-  live.pt.y = e.clientY;
-}
-function released(e) {
-  const d = live.pt.down;
-  live.pt.down = null;
-  root.classList.remove('turning');
-  if (d && !d.words && d.far < DRAG && e.type === 'pointerup') tap(e.clientX, e.clientY);
-  if (e.pointerType !== 'mouse') live.pt.at = live.t - 2;
-}
-
-/* ---------- the clock, and the posts ---------- */
-function clock() {
-  live.hand = turnFor(+dial.value - mod(minutesOf(clockOf(live.last.src)) - 720, 1440));
-  live.vel = 0;
-  live.idle = 0;
-  wake();
-}
-// while a post is pointed at, the sky is the one it went up under
-function goesBack(e) {
-  const to = () => {
-      const s = S[stops.indexOf(e.closest('[data-at]'))];
-      live.turn = { ...skyAt(e.dataset.turn, s.lat, s.lon), place: s.place, on: true };
-      if (still) live.turnK = 1;
-      sound.play('sweep');
-      wake();
-    },
-    off = () => {
-      if (live.turn) live.turn.on = false;
-      if (still) {
-        live.turnK = 0;
-        live.turn = null;
-      }
-      wake();
-    };
-  e.addEventListener('pointerenter', to);
-  e.addEventListener('focusin', to);
-  e.addEventListener('pointerleave', off);
-  e.addEventListener('focusout', off);
-}
-
-// what: { wake: draw once more when nothing moves, sound, crew: gives Botch and Fetch once they are there }
 export function begin(what) {
   ({ wake, sound, crew } = what);
   mine = new Lines();
@@ -200,14 +115,10 @@ export function begin(what) {
   redraw();
 }
 export function listen() {
-  const quiet = { passive: true };
-  addEventListener('pointermove', moved, quiet);
-  addEventListener('pointerdown', pressed, quiet);
-  addEventListener('pointerup', released);
-  addEventListener('pointercancel', released);
-  document.addEventListener('pointerleave', () => (live.pt.on = 0));
-  dial?.addEventListener('input', clock);
-  $$('[data-turn]').forEach(goesBack);
+  if (!band)
+    addEventListener('click', (e) => {
+      if (!e.target.closest('a,button,p,li,h1,h2,h3,.now') && live.last.cam) tap(e.clientX, e.clientY);
+    });
   $$('[data-boom]').forEach((b) => b.addEventListener('click', bang));
   $$('[data-clear]').forEach((b) =>
     b.addEventListener('click', () => {

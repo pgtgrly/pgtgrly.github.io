@@ -305,7 +305,7 @@ function forTests(done) {
   });
 }
 
-function begin() {
+async function begin() {
   open(canvas, pinned);
   if (slow() && !pinned && !still) pic.scale = 0.5;
   stars.begin(phone || band ? 2048 : 4096);
@@ -316,7 +316,7 @@ function begin() {
   seek.begin();
   flare = make(QUAD, FLARE, ['p']);
   soil = earth(gl, { HEAD, make, use, buf, rich: phone ? 0.6 : band ? 0.5 : 1 });
-  finish();
+  await finish();
   stars.bake();
   sunLines = new lines.Lines(lines.sunFace());
   hands.begin({ wake, sound, crew: () => crew });
@@ -352,11 +352,11 @@ function begin() {
   requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => (last = performance.now()));
 }
-const go = () => {
+const go = async () => {
   if (!innerWidth || !innerHeight || !canvas.clientHeight)
     return addEventListener('resize', go, { once: true });
   try {
-    begin();
+    await begin();
   } catch (e) {
     console.info('The sky could not start, so the page is showing its chart.', String(e).slice(0, 1200));
     root.classList.remove('js', 'lit');

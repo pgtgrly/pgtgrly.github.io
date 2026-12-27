@@ -8,7 +8,7 @@ import { U3 } from './stars.js';
 import { S } from './views.js';
 
 const FAR = 9e7, // milliseconds between two stops from which on the sky makes a whole turn more
-  STAYS = [0.42, 0.97], // the part of the way from one stop to the next in which the view moves
+  STAYS = [0.36, 0.92], // the part of the way from one stop to the next in which the view moves
   IDLE = 6; // seconds until a turned sky goes back
 
 export const live = {
@@ -20,7 +20,7 @@ export const live = {
   tilt: 0,
   tiltTo: 0,
   idle: 0,
-  turn: null, // another moment, shown while a post is pointed at
+  turn: null, // an optional time override
   turnK: 0,
   trail: 0,
   dim: 0, // seconds since the daylight began to be turned off
@@ -45,7 +45,7 @@ function move(dt) {
   live.t += dt;
   live.idle += dt;
   const to = place();
-  live.u = live.u < -1 || still || pinned ? to : live.u + (to - live.u) * Math.min(1, dt * 7);
+  live.u = live.u < -1 || still || pinned ? to : live.u + (to - live.u) * Math.min(1, dt * 13);
   const going = Math.abs(to - live.u) > 0.01;
   if (!live.pt.down) {
     live.hand += live.vel * dt;
