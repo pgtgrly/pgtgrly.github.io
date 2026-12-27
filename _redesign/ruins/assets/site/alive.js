@@ -28,7 +28,6 @@ export class Waking {
     this.k = U.uWake.value;
     this.on = this.k > 0.5;
     this.feed = 0;
-    this.hold = false;
     this.auto = false;
     this.t = 0;
     this.flash = 0;
@@ -50,12 +49,12 @@ export class Waking {
   press(x, y) {
     if (this.on || this.far(x, y) > (this.w.u < 0.7 ? 2.6 : 1.5)) return false;
     if (this.w.still) this.wake();
-    else this.hold = true;
+    else this.auto = true;
     return true;
   }
   wake() {
     this.on = true;
-    this.auto = this.hold = false;
+    this.auto = false;
     this.flash = 1;
     this.k = Math.max(this.k, 0.34);
     this.t = 0;
@@ -90,15 +89,13 @@ export class Waking {
     if (this.b) this.b.textContent = this.on ? 'Let it sleep' : 'Wake the star';
     for (const p of this.told) p.textContent = this.on ? p.dataset.awake : p.dataset.asleep;
   }
-  press2() {
+  toggle() {
     this.on ? this.sleep() : this.w.still ? this.wake() : (this.auto = true);
   }
   update(dt) {
     const f = this.feed;
-    this.feed = this.on
-      ? Math.max(0, f - dt * 0.8)
-      : clamp(f + (this.hold || this.auto ? dt / 2.3 : -dt * 0.7));
-    if (this.hold || this.auto) this.w.shake = Math.max(this.w.shake, this.feed * 0.25);
+    this.feed = this.on ? Math.max(0, f - dt * 0.8) : clamp(f + (this.auto ? dt / 2.3 : -dt * 0.7));
+    if (this.auto) this.w.shake = Math.max(this.w.shake, this.feed * 0.25);
     if (this.feed >= 1 && !this.on) this.wake();
     this.t += dt;
     this.flash = Math.max(0, this.flash - dt * 1.1);

@@ -38,7 +38,7 @@ body {
   user-select: none;
   -webkit-tap-highlight-color: #0000;
   opacity: 0;
-  transition: opacity 1.2s;
+  transition: none;
 }
 .lit .world {
   opacity: 1;
@@ -52,11 +52,11 @@ html:not(.js) .world {
 .stop {
   position: relative;
   z-index: 1;
-  min-height: 240vh;
+  min-height: 158svh;
   pointer-events: none;
 }
 .hero {
-  min-height: 200vh;
+  min-height: 142svh;
 }
 .front .top {
   position: fixed;
@@ -441,3 +441,58 @@ html:not(.lit) .front .top {
   }
 }
 /* end */
+.front .top :is(a, button:not([hidden])),
+.sign p > :is(a, button) {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+.sign li a {
+  display: block;
+  min-height: 44px;
+  align-content: center;
+  text-decoration: none;
+  font-weight: 400;
+}
+.sign li a b {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.sign li a span {
+  color: var(--ink);
+}
+.lit .end {
+  min-height: 122svh;
+}
+@media (max-width: 560px) {
+  :root {
+    --exits-top: 62px;
+    --exits-side: 12px;
+  }
+  .front .top {
+    padding: 0.1rem 0.9rem 0.4rem 1.6rem;
+    gap: 1rem;
+  }
+  .lit .stop {
+    min-height: 150svh;
+  }
+  .lit .hero,
+  .lit .end {
+    min-height: 135svh;
+  }
+}
+/* On the phone these links shrink to about four fifths of their original height on the stone. */
+@media (max-aspect-ratio: 1/1) {
+  .lit .sign p > :is(a, button),
+  .lit .sign .apps > .apps-nav > button {
+    min-height: 56px;
+  }
+  .lit .sign .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.8em;
+  }
+  .lit .sign .ways a {
+    margin-right: 0;
+  }
+}
