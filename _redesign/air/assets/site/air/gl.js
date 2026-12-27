@@ -65,6 +65,11 @@ export class Program {
     linked(gl, p, () => {
       if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost())
         throw new Error('GL_ link: ' + gl.getProgramInfoLog(p));
+      if (gl.isContextLost()) return;
+      for (const s of gl.getAttachedShaders(p)) {
+        gl.detachShader(p, s);
+        gl.deleteShader(s);
+      }
       this.u = {};
       let unit = 0;
       gl.useProgram(p);
@@ -118,8 +123,8 @@ const filter = (min, mag, wrap) => {
 
 // one or more pictures of the same size, painted in one go
 const KIND = {
-  col: () => [gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE],
-  four: () => [gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT],
+  col: () => [gl.RG8, gl.RG, gl.UNSIGNED_BYTE],
+  two: () => [gl.RG16F, gl.RG, gl.HALF_FLOAT],
   one: () => [gl.R16F, gl.RED, gl.HALF_FLOAT],
 };
 export class Sheet {
@@ -164,11 +169,11 @@ export class Sheet {
     this.w = this.h = 0;
   }
 }
-export function picture(src, { mip = true, wrap = 'CLAMP_TO_EDGE', flat = false } = {}) {
+export function picture(src, { mip = true, wrap = 'CLAMP_TO_EDGE', flat = false, mono = false } = {}) {
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !flat);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  gl.texImage2D(gl.TEXTURE_2D, 0, mono ? gl.R8 : gl.RG8, mono ? gl.RED : gl.RG, gl.UNSIGNED_BYTE, src);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   if (mip) gl.generateMipmap(gl.TEXTURE_2D);
   filter(mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR, gl[wrap]);
@@ -192,7 +197,12 @@ export class Dabs {
     if (!list.length) return;
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.b);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW);
+    if (!this.dots || this.dots.length < list.length) {
+      this.dots = new Float32Array(2 ** Math.ceil(Math.log2(list.length)));
+      gl.bufferData(gl.ARRAY_BUFFER, this.dots.byteLength, gl.DYNAMIC_DRAW);
+    }
+    this.dots.set(list);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.dots, 0, list.length);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length / 12);
   }
 }
