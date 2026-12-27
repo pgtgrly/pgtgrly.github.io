@@ -2,19 +2,33 @@
 // The room: one thing at a time, the liquid on it, everything that falls from it, and the pool it falls into.
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { GL } from './gl.js';
+import { game, after, before } from './words.js';
 import { Film, TH } from './film.js';
 import { Thread, close } from './strings.js';
-import { bake, front, MAIN, DOWN, UP, POST, ROWS, SAMPLES, BLOBS, MW, MH } from './shade.js';
+import { HALF, EDGE, bake, front, MAIN, DOWN, UP, POST, ROWS, SAMPLES, BLOBS, MW, MH } from './shade.js';
 import { FORMS, ORDER, glsl, letters } from './forms.js';
 const TAN = 0.36,
   STEP = 1 / 60,
   rnd = rng(5);
 
+const words = (app) => !!app && app === game && !!before && after.length > before.length;
+const mould = (k, app) => (k === 'studio' && !words(app) ? 'relief' : k);
+const OFF = [0, 0, 0, 0];
+// Where the six tins start along each lip. A pair on each pole, a
+// procession round the rim, or a shower from the point down to the dune.
+const tins = {
+  attract: [0.15, 0.85, 0.055, 0.945, 0.23, 0.77],
+  orbit: [0.85, 0.94, 0.68, 0.5, 0.28, 0.07],
+  pour: [0.5, 0.44, 0.56, 0.32, 0.68, 0.5],
+};
 // one stop: what stands there and how wet it is
 class Stage {
-  constructor(w, key) {
+  constructor(w, key, app) {
     this.w = w;
     this.key = key;
+    this.app = key === 'studio' ? app : null;
+    this.spelling = words(this.app);
+    this.emblem = key === 'studio' && !this.spelling;
     this.F = FORMS[key][w.shape || (w.tall ? 'tall' : 'wide')];
     this.tall = w.tall;
     this.threads = [];
@@ -31,7 +45,8 @@ class Stage {
       g = w.g,
       [bx, by, bz, hx, hy, hz] = F.box,
       P = w.programs(key),
-      L = letters(key, F);
+      rack = this.spelling ? [after.length, before.length, Math.min(0.43, 2.15 / after.length)] : [0, 0, 0],
+      L = this.emblem ? w.imprint(F, this.app) : letters(key, F, this.app, rack);
     this.flat = g.tex(L.W, L.H, 'R16F', { data: L.d });
     this.box = { c: [bx, by, bz], h: [hx, hy, hz] };
     this.vals = {
@@ -42,6 +57,7 @@ class Stage {
       uTall: w.tall ? 1 : 0,
       uAt: F.at,
       uRow: F.row,
+      uRack: rack,
       uGap: F.gap,
       uBig: F.big,
       uBar: F.bar,
@@ -56,15 +72,65 @@ class Stage {
     const px = new Float32Array(f.W * f.H * 4);
     gl.readPixels(0, 0, f.W, f.H, gl.RGBA, gl.FLOAT, px);
     g.free(t);
-    f.ground(px);
-    // Every casting arrives with a thin, uneven coat. The fresh pour builds its heavy rims on top.
-    if (key !== 'band') for (const c of f.cells) f.h[c] = 0.25 + 0.12 * f.th[c];
-    this.land();
     this.tex = g.tex(f.W, f.H, 'R16F');
     this.fr = [f.x0 - f.cell / 2, f.y0 + f.cell / 2, 1 / (f.W * f.cell), 1 / (f.H * f.cell)];
     const v = w.tall ? 0.0148 : 0.0142,
       n = [hx, hy, hz].map((h) => Math.min(300, Math.ceil((2 * h) / v / 4) * 4));
     this.vol = g.volume(...n);
+    if (this.emblem) {
+      this.crew = px;
+      this.face = px.slice();
+      this.press(L);
+    } else this.coat(px);
+  }
+  recast(app) {
+    const L = this.w.imprint(this.F, app);
+    this.w.g.put(this.flat, L.d);
+    this.app = app;
+    this.age = this.next = 0;
+    this.settled = false;
+    this.sources.length = this.threads.length = 0;
+    this.press(L);
+  }
+  // The front of an extrusion is a flat face and a quarter circle at
+  // the edge. Write its height and outward slope into the existing film.
+  // No second 3D bake, GPU readback or replacement volume on each tap.
+  press({ d, W, H, rect }) {
+    const f = this.film,
+      px = this.face;
+    this.glaze = [this.F.row[0], -0.07, { attract: 1, orbit: 2, pour: 3 }[this.app?.motion] ?? 0, 0];
+    px.set(this.crew);
+    const kx = W / rect[2],
+      ky = H / rect[3];
+    for (let j = 1; j < f.H - 1; j++) {
+      const y = Math.floor((rect[1] - f.Y(j)) * ky);
+      if (y < 1 || y >= H - 1) continue;
+      for (let i = 1; i < f.W - 1; i++) {
+        const x = Math.floor((f.X(i) - rect[0]) * kx);
+        if (x < 1 || x >= W - 1) continue;
+        const p = y * W + x;
+        if (d[p] >= 0) continue;
+        const q = Math.max(0, d[p] + EDGE);
+        const z = HALF - EDGE + Math.sqrt(EDGE * EDGE - q * q);
+        const o = 4 * (j * f.W + i);
+        if (z <= px[o + 2]) continue;
+        const nx = (d[p + 1] - d[p - 1]) * kx,
+          ny = (d[p - W] - d[p + W]) * ky;
+        const a = q / (EDGE * Math.max(1e-6, Math.hypot(nx, ny)));
+        px[o] = nx * a;
+        px[o + 1] = ny * a;
+        px[o + 2] = z;
+        px[o + 3] = 3;
+      }
+    }
+    this.coat(px);
+  }
+  coat(px) {
+    const { film: f, key } = this;
+    f.ground(px);
+    // Every casting arrives with a thin, uneven coat. The fresh pour builds its heavy rims on top.
+    if (key !== 'band') for (const c of f.cells) f.h[c] = 0.25 + 0.12 * f.th[c];
+    this.land();
     this.kinds = new Map();
     for (const c of f.cells) {
       const k = f.kind[c];
@@ -161,9 +227,10 @@ class Stage {
       across = (k, n, o) => {
         const q = K.get(k);
         if (!q) return;
+        const line = this.emblem && k === 3 ? tins[this.app?.motion] : null;
         for (let i = 0; i < n; i++) {
-          const a = (i + 0.5) / n,
-            x = mix(q.x0, q.x1, a) + (((rnd() - 0.5) * (q.x1 - q.x0)) / n) * 0.35;
+          const a = line?.[i] ?? (i + 0.5) / n,
+            x = mix(q.x0, q.x1, a) + (((rnd() - 0.5) * (q.x1 - q.x0)) / n) * (line ? 0.09 : 0.35);
           S.push({
             x,
             y: top,
@@ -175,7 +242,9 @@ class Stage {
             drip: 1e-4,
             wide: 0,
             ...o,
-            a: (o?.a || 0) + rnd() * 0.5,
+            a: line
+              ? 0.1 + (this.app.motion === 'attract' ? (i >> 1) * 0.38 : i * 0.17)
+              : (o?.a || 0) + rnd() * 0.5,
           });
         }
       };
@@ -529,6 +598,7 @@ export class World {
     this.still = still;
     this.P = {};
     this.stages = new Map();
+    this.imprints = new Map();
     this.at = null;
     this.t = 0;
     this.cover = 0;
@@ -563,26 +633,45 @@ export class World {
     const g = this.g;
     return [this.main, this.down, this.upP, this.post].every((q) => g.ready(q));
   }
-  stage(k) {
-    let s = this.stages.get(k);
+  // Only a small flat field is kept per picture. The figures, the film
+  // grid and their heavy three-dimensional texture are common to all of them.
+  imprint(F, app) {
+    if (this.imprints.has(app)) return this.imprints.get(app);
+    const field = letters('studio', F, app, [0]);
+    if (this.imprints.size >= 4) this.imprints.delete(this.imprints.keys().next().value);
+    this.imprints.set(app, field);
+    return field;
+  }
+  ready(k, app = this.app) {
+    return this.stages.get(mould(k, app))?.ready;
+  }
+  stage(k, app = this.app) {
+    const id = mould(k, app);
+    let s = this.stages.get(id);
     if (!s) {
-      s = new Stage(this, k);
-      s.seen = this.used + 0.5;
-      this.stages.set(k, s);
-      const keep = [...this.stages.values()].sort((a, b) => (b.seen || 0) - (a.seen || 0));
-      for (const o of keep.slice(3))
-        if (o !== s && o !== this.at) {
-          o.free();
-          this.stages.delete(o.key);
-        }
-    }
+      s = new Stage(this, k, app);
+      this.stages.set(id, s);
+    } else if (s.emblem && s.app !== app) s.recast(app);
     s.seen = ++this.used;
+    if (this.stages.size > 3) {
+      const [key, old] = [...this.stages]
+        .filter(([, it]) => it !== this.at && it !== s)
+        .sort((a, b) => a[1].seen - b[1].seen)[0];
+      old.free();
+      this.stages.delete(key);
+    }
     return s;
   }
   go(k) {
     const s = this.stage(k);
-    if (this.at === s) return s;
+    const changed = k === 'studio' && this.served !== this.app;
+    if (this.at === s && !changed) return s;
+    if (changed) {
+      s.fresh = true;
+      this.served = this.app;
+    }
     this.at = s;
+    this.shownAt = this.t;
     this.blobs.length = 0;
     for (const r of this.rings) r[3] = 0;
     this.endPour();
@@ -591,6 +680,7 @@ export class World {
   reset(tall) {
     for (const s of this.stages.values()) s.free();
     this.stages.clear();
+    this.imprints.clear();
     this.tall = tall;
     this.at = null;
     this.endPour();
@@ -598,7 +688,7 @@ export class World {
   size(w, h, scale = this.scale) {
     const g = this.g,
       c = this.c,
-      dpr = (this.dpr = Math.min(devicePixelRatio || 1, 2));
+      dpr = (this.dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.6e6 / (w * h))));
     this.cssW = w;
     this.cssH = h;
     const W = Math.max(2, Math.round(w * dpr)),
@@ -863,14 +953,18 @@ export class World {
       s = this.at,
       { D, asp, ey, off } = this.frame();
     this.write();
-    const M = new Float32Array(16),
-      MB = new Float32Array(16);
-    s.moves.slice(0, 4).forEach((m, i) => {
-      if (m.on) {
-        M.set(m.d, i * 4);
-        MB.set(m.b, i * 4);
-      }
-    });
+    const M = (this.shift ||= new Float32Array(16)),
+      MB = (this.bounds ||= new Float32Array(16));
+    MB.fill(0);
+    let active = 0;
+    for (let i = 0; i < Math.min(s.moves.length, 4); i++) {
+      const m = s.moves[i];
+      if (!m.on) continue;
+      M.set(m.d, i * 4);
+      MB.set(m.b, i * 4);
+      active++;
+    }
+    if (s.emblem) s.glaze[3] = this.still ? 0.4 : this.t - this.shownAt;
     const R = (this.ringV ||= new Float32Array(40));
     this.rings.forEach((r, i) => R.set(r, i * 4));
     const F = s.F,
@@ -902,10 +996,13 @@ export class World {
         uDim: F.dim === undefined ? -2 : 1 - ((1 - F.dim) * this.vis) / this.cssH,
         uQTop: F.under === undefined ? 9 : (F.under - ey) / (D * TAN) - off,
         uQuiet: [T(q[0]), T(q[1]), T(q[2]), T(q[3])],
-        uMoves: s.moves.filter((m) => m.on).length,
+        uMoves: active,
         uBc: s.box.c,
         uBh: s.box.h,
         tVol: s.vol,
+        tCast: s.flat,
+        uCast: s.emblem ? s.vals.uFl : OFF,
+        uGlaze: s.glaze ?? OFF,
         tFilm: s.tex,
         tRow: this.tRow,
         tMap: this.tMap,

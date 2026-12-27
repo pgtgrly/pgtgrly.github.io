@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in: scroll moves between the stops, a tap pours, and the picture gets coarser on a slow machine.
 import { clamp, mix, smooth } from './kit/shape.js';
+import { apps } from './apps.js';
 import { ORDER } from './forms.js';
 import { World, STEP } from './world.js';
 import { before as now, after as later, cast } from './words.js';
@@ -24,6 +25,7 @@ let W,
   live = false,
   last = 0,
   dirty = true,
+  reveal = 0,
   holdFlood = 0,
   seen = new WeakSet(),
   any = false,
@@ -95,12 +97,23 @@ function place() {
   }
   w.cover = c >= 2 ? 0 : c;
   slide(i);
-  if (st.ready && !seen.has(st)) {
+  if (st.ready && (!seen.has(st) || st.fresh)) {
+    st.fresh = false;
     seen.add(st);
     any = true;
     arrive(st);
   }
-  root.dataset.at = k;
+  // A fresh casting rises out of the pool, shedding the old one's coat.
+  if (k !== 'studio') reveal = 0;
+  else if (reveal && st.ready && c === 0) {
+    const t = performance.now();
+    if (reveal < 0) reveal = t;
+    // Start below the crown of the casting so it is recognisable on the first frame.
+    const a = clamp((t - reveal) / 350);
+    w.cover = a >= 1 ? 0 : 2 - 0.39 * (1 - a) ** 2;
+    if (a >= 1) reveal = 0;
+  }
+  if (root.dataset.at !== k) root.dataset.at = k;
   return st;
 }
 // words that need more room than there is slide up while you scroll
@@ -141,12 +154,17 @@ D.addEventListener('focusin', (e) => {
 });
 function arrive(st) {
   if (st.key === 'studio') setup(st);
-  const n = STILL ? 0 : st.key === 'name' ? 120 : 75;
+  // The film under a new sign is already closed. Let the fresh streams
+  // fall in real time, without advancing a second of fluid on a switch.
+  const n = STILL || st.emblem || (st.spelling && st.age > 0) ? 0 : st.key === 'name' ? 120 : 75;
   for (let i = 0; i < n; i++) st.step(STEP);
   if (STILL) settle(st);
 }
 function settle(st) {
-  for (let i = 0; i < 560; i++) st.step(STEP);
+  if (st.settled) return;
+  st.settled = true;
+  const n = st.emblem ? 8 : 560;
+  for (let i = 0; i < n; i++) st.step(STEP);
 }
 
 // the studio: take the short word now, or wait for Botch to drop the other letters. The thud lights the fuse, and what goes off is not what you would expect
@@ -155,10 +173,20 @@ const tell = (m) => {
   if (after) after.textContent = m;
 };
 function setup(st) {
+  if (!st.spelling) return;
   const F = st.F,
     [rx, ry] = F.row;
-  st.er = { kind: [5, 6], b: [rx + 0.645, ry + 0.335, 0.43, 0.56], d: [0, F.fly, 0], on: true };
-  st.now = { kind: [4], b: [rx - 0.43, ry, 0.645, 0.218], d: [0, 0, 0], on: false };
+  const [n, m, pitch] = st.vals.uRack,
+    split = rx + (m - n * 0.5) * pitch;
+  const right = rx + 1.12,
+    left = rx - n * pitch * 0.5;
+  st.er = {
+    kind: [5, 6],
+    b: [(right + split) / 2, ry + 0.365, (right - split) / 2, 0.59],
+    d: [0, F.fly, 0],
+    on: true,
+  };
+  st.now = { kind: [4], b: [(left + split) / 2, ry, (split - left) / 2, 0.218], d: [0, 0, 0], on: false };
   st.moves = [st.er, st.now];
   st.spark = [F.at[0] + 0.47, F.at[1] + 0.44, 0.2];
   G.mode = 'idle';
@@ -167,7 +195,16 @@ function setup(st) {
 }
 const act = (m) => {
   const st = w?.at;
-  if (!st || st.key !== 'studio' || G.mode !== 'idle') return;
+  if (!st?.spelling || st.app !== apps.app || G.mode !== 'idle') return;
+  if (STILL) {
+    st.er.on = m === 'take';
+    st.now.on = m === 'take';
+    st.now.d[1] = m === 'take' ? -0.62 : 0;
+    dirty = true;
+    tell(m === 'take' ? `You took ${now}.` : `${later}.`);
+    if (PIN) w.draw();
+    return;
+  }
   G.mode = m;
   G.t = 0;
   G.v = 0;
@@ -385,6 +422,12 @@ function frame(now) {
   const st = place();
   if (!st.ready) st.measure(tall ? 7 : 9);
   const wet = st.ready && seen.has(st);
+  if (wet && st.spelling && apps.list[1] && ms < 45 && now > ahead && !w.ready('studio', apps.list[1])) {
+    // Let the first casting and its links appear before preparing the
+    // second side. It shares the program already in use at this stop.
+    if (!frame.since) frame.since = now;
+    if (now - frame.since > 410) w.stage('studio', apps.list[1]).measure(2);
+  }
   if (STILL) {
     if (wet && (stillAt !== st.key || dirty)) {
       stillAt = st.key;
@@ -410,7 +453,7 @@ function frame(now) {
   // get the next stop ready while there is time
   if (st.ready && ms < 60 && now > ahead) {
     const i = ORDER.indexOf(st.key),
-      n = [ORDER[i + 1], ORDER[i - 1]].find((k) => k && !w.stages.get(k)?.ready);
+      n = (st.key === 'studio' ? [ORDER[i + 1]] : [ORDER[i + 1], ORDER[i - 1]]).find((k) => k && !w.ready(k));
     if (n) {
       const p = w.programs(n);
       if (w.g.ready(p.bake) && w.g.ready(p.front)) {
@@ -466,6 +509,23 @@ async function begin() {
     size();
   }
   w = new World(canvas, { tall, still: STILL });
+  w.app = apps.app;
+  apps.onFrame(({ app }) => {
+    w.app = app;
+    G.mode = 'idle';
+    G.hit = w.tremble = w.flash = 0;
+    tell('');
+    dirty = true;
+    if (w.at?.key !== 'studio') return;
+    reveal = STILL || PIN ? 0 : -1;
+    if (PIN) {
+      const st = w.go('studio');
+      st.measure(1e6);
+      place();
+      if (STILL) w.draw();
+      else run(12);
+    }
+  });
   w.svh = stops[0].firstElementChild.clientHeight;
   w.play = null;
   w.size(W, H, PIN || STILL ? 1 : LEVELS[level]);

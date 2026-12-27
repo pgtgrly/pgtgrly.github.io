@@ -419,8 +419,8 @@ html:not(.js) #name h1 {
     pointer-events: auto;
   }
   .js #studio h2 {
-    font-size: min(2.6rem, 8.2vw);
-    margin-bottom: 0.5em;
+    font-size: min(2.6rem, 7.23vw);
+    margin-bottom: 0.29em;
   }
   #studio .text {
     top: 50svh;
@@ -479,6 +479,34 @@ html:not(.js) #name h1 {
   .next {
     padding-bottom: 1.4rem;
   }
+  /* Let the visitor change mould before the longer description has
+     finished sliding into this narrow window. */
+  .js #studio .one-by-one {
+    display: flex;
+    flex-direction: column;
+  }
+  .js #studio .apps-nav {
+    order: -1;
+    margin-top: 0;
+    margin-bottom: 0.45rem;
+  }
+  .js #studio .shop {
+    font-size: 1rem;
+    line-height: 1.34;
+    padding-bottom: 0.33rem;
+  }
+  .js #studio .shop p + p,
+  .js #studio .app p + p {
+    margin-top: 0.35em;
+  }
+  .js #studio .app h3 {
+    font-size: 1.31em;
+    margin-bottom: 0.28em;
+  }
+  .js #studio .app .take {
+    font-size: 1.065em;
+  }
+
   #talks .text,
   #blog .text {
     top: 49svh;

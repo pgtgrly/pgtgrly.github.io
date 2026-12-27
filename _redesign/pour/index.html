@@ -34,8 +34,8 @@ layout: null
       <p class="take">{{ game_line }}</p>
       {% if game.text %}<p>{{ game.text }}</p>{% endif %}
       <p>{{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured class="go moves"><button type="button" class="take">Take {{ game_now }}</button> <button type="button" class="wait">Wait</button></p>
-      <p data-featured class="after moves" role="status"></p></div>{% endif %}</div></div>
+      {% if apps.first.spell %}<p data-featured class="go moves"><button type="button" class="take">Take {{ game_now }}</button> <button type="button" class="wait">Wait</button></p>
+      <p data-featured class="after moves" role="status"></p>{% endif %}</div>{% endif %}</div></div>
 </div></section>
 <section class="stop" id="talks" aria-labelledby="h-talks"><div class="copy">
   {% include edge.html id="talks" %}
