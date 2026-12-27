@@ -110,17 +110,11 @@ export class Writing {
     if (!tag || Math.abs(p.x - this.size.x) > tag.w / 2 + 1) return;
     how(tag, clamp((p.x - this.size.x) / (tag.w / 2), -1, 1));
   }
-  press(hand) {
+  tap(hand) {
     this.touched(hand, (tag, side) => {
       tag.vt -= side * 0.9;
       tag.vx += side * 6;
       this.stall.sound?.play('knock', { gain: 0.8 });
-    });
-  }
-  stroke(hand) {
-    this.touched(hand, (tag, side) => {
-      tag.vx += clamp(hand.dx * 60, -5, 5);
-      tag.vt += clamp(hand.dy * 5, -0.5, 0.5) * side;
     });
   }
   update(t, dt, { fire }) {

@@ -10,8 +10,8 @@
   --code-bg: #150d09;
   --code-ink: #fff3df;
   --body: 'Zen Maru Gothic', 'Trebuchet MS', sans-serif;
-  --head: 'Potta One', 'Trebuchet MS', sans-serif;
-  --head-w: 400;
+  --head: var(--body);
+  --head-w: 700;
   --round: 10px;
   --edge: clamp(1.2rem, 3vw, 2.6rem);
   --aside-ink: #2b1608;
@@ -142,15 +142,15 @@
   position: relative;
 }
 .js .row {
-  height: 190svh;
+  height: 158svh;
 }
 .js .row.name,
 .js .row.end {
   height: 160svh;
 }
 .js .hold {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  inset: 0;
   height: 100svh;
   overflow: clip; /* pinned words may stand outside the window until their shot comes */
 }
@@ -163,7 +163,7 @@
 }
 
 .lit .hold {
-  opacity: var(--seen, 1);
+  opacity: var(--seen, 0);
 }
 .lit .hold:has(:focus-visible) {
   opacity: 1;
@@ -310,7 +310,7 @@
   color: var(--link);
 }
 .bottom a {
-  font: 400 min(1.4rem, 3.1svh) / 1.6 var(--head);
+  font: 700 min(1.4rem, 3.1svh) / 1.6 var(--head);
   text-decoration: none;
 }
 .bottom a:hover {
@@ -434,7 +434,7 @@
   }
   /* seven links are too tall a list for this bowl */
   .js .bottom {
-    width: 15.5rem;
+    width: 13.5rem;
   }
   .js .bottom ul {
     display: flex;
@@ -536,13 +536,6 @@ html:not(.js) .bottom ul {
   z-index: 2;
 }
 
-/* a hint for a mouse. On a phone the same pull would scroll the page */
-@media (hover: none), (max-aspect-ratio: 4/5) {
-  .front .aside.hover.hover.hover {
-    display: none;
-  }
-}
-
 /* ---- the blog: one bowl at the top, next to the title ---- */
 .inner {
   position: relative;
@@ -621,5 +614,88 @@ html:not(.js) .bottom ul {
   .inner .mast-in::before {
     inset: -4rem 0 -1rem;
     background: linear-gradient(transparent, rgb(12 7 5 / 0.88) 4rem);
+  }
+}
+.js:not(.lit) .row:not(.name) .hold {
+  opacity: 0;
+  pointer-events: none;
+}
+.js .plate .copy,
+.js .toss .copy {
+  top: 12svh;
+  width: min(22rem, 33vw);
+}
+.js .talks .lead-in,
+.js .studio .line,
+.front .aside[data-caught]:empty {
+  display: none;
+}
+.front .top a,
+.plate .copy a,
+.bottom a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+.front .top {
+  padding-block: 0.55rem;
+}
+.js .bottom ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.05em 0.6em;
+  justify-items: center;
+}
+.js .bottom a {
+  font-size: min(1.15rem, 2.8svh);
+  line-height: 1.2;
+}
+.js .bottom h2 {
+  margin-bottom: 0.2em;
+}
+@media (max-aspect-ratio: 4/5) {
+  .js .plate .copy,
+  .js .toss .copy {
+    top: 7svh;
+    width: calc(100vw - 2 * var(--edge));
+  }
+  .js .bottom a {
+    font-size: 1.06rem;
+  }
+}
+.front button:not(:where(.apps-nav *)),
+.front .studio .copy a {
+  min-height: 44px;
+  box-sizing: border-box;
+  align-content: center;
+}
+.front .studio .copy a {
+  display: inline-block;
+}
+.js .bottom a {
+  text-shadow:
+    0 1px 3px #271200,
+    0 0 7px #120800;
+}
+@media (max-aspect-ratio: 4/5) {
+  .js .bottom {
+    translate: 0 -6.3vw;
+    width: min(12.5rem, 54vw);
+  }
+  .js .bottom a {
+    font-size: min(1.01rem, 4.42vw);
+    white-space: nowrap;
+  }
+  .js .bottom ul {
+    gap: 0 0.24rem;
+  }
+  .js .bottom h2 {
+    margin-bottom: 0;
+    font-size: 1.38rem;
+  }
+  .js .studio .copy p,
+  .js .studio .copy .apps {
+    margin-block: 0.1rem;
   }
 }

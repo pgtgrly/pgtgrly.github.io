@@ -26,7 +26,6 @@ export class Toss {
     this.clock = 0;
     this.throwing = -1;
     this.power = 1;
-    this.dip = 0; // how far the wok is pulled down, waiting
     this.landed = 9; // seconds since the food came down
     this.crew();
     this.build();
@@ -173,17 +172,6 @@ export class Toss {
   light() {
     return { at: [0, 10, 0], wide: 32, soft: 0.42 };
   }
-  // the hand: pull down, let go
-  press(hand) {
-    this.from = hand.y;
-  }
-  stroke(hand) {
-    if (hand.down) this.dip = clamp((this.from - hand.y) * 1.6, 0, 1);
-  }
-  release() {
-    if (this.dip > 0.08) this.go(0.72 + this.dip * 0.75);
-    this.dip = 0;
-  }
   toss() {
     this.go(0.8 + Math.random() * 0.5);
   }
@@ -243,10 +231,8 @@ export class Toss {
     // the wok dips, kicks and comes to meet what falls
     const pan = this.stall.pan;
     pan.position.y =
-      -3.2 * this.dip +
-      1.6 * Math.exp(-(((q - 0.05) / 0.05) ** 2)) -
-      1.4 * Math.exp(-(((q - 0.95) / 0.05) ** 2));
-    pan.rotation.x = 0.16 * Math.exp(-(((q - 0.09) / 0.07) ** 2)) + this.dip * 0.08;
+      1.6 * Math.exp(-(((q - 0.05) / 0.05) ** 2)) - 1.4 * Math.exp(-(((q - 0.95) / 0.05) ** 2));
+    pan.rotation.x = 0.16 * Math.exp(-(((q - 0.09) / 0.07) ** 2));
     return { push: inside };
   }
   // a place on the rope in the air, u from the wok (0) to the loose end (1): up on the right, over the top, and down on the left like a wave

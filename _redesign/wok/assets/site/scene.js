@@ -197,11 +197,11 @@ function follow() {
   const here = page.where();
   if (here.k !== on && !swing) {
     way = here.k > on ? 1 : -1;
-    if (calm.matches) show(here.k);
+    if (calm.matches || Q.has('still')) show(here.k);
     else swing = -1e-4;
   }
   t = here.k === on ? here.t : here.k > on ? 0.5 : -0.5;
-  if (calm.matches) t = shots[on].made.still ?? 0;
+  if (calm.matches || Q.has('still')) t = shots[on].made.still ?? 0;
 }
 function move(dt) {
   if (!swing) return;
@@ -246,9 +246,11 @@ function still() {
 
 page.start(stall, () => shots[on]?.made);
 size();
+const initial = page.where().k;
+make(initial);
+if (gl.getContext().getExtension('KHR_parallel_shader_compile')) await gl.compileAsync(scene, cam);
 show(page.where().k);
 follow();
-document.documentElement.classList.add('lit');
 
 const world = {
   run(n = 1) {
@@ -285,9 +287,17 @@ if (Q.has('u')) window.photograph(+Q.get('u'), +(Q.get('warm') ?? 30));
 else if (calm.matches || Q.has('still')) {
   still();
   let k = on;
-  addEventListener('scroll', () => page.where().k !== k && ((k = page.where().k), still()), {
-    passive: true,
-  });
+  addEventListener(
+    'scroll',
+    () => {
+      const now = page.where().k;
+      if (now !== k) {
+        k = now;
+        still();
+      } else page.fade();
+    },
+    { passive: true },
+  );
   stall.redraw = still;
 } else {
   tick(1 / 60, 30);
@@ -295,4 +305,5 @@ else if (calm.matches || Q.has('still')) {
   last = performance.now();
   requestAnimationFrame(loop);
 }
+document.documentElement.classList.add('lit');
 document.title += ' ready';

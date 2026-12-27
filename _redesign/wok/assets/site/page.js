@@ -34,15 +34,14 @@ export const page = {
       behavior: 'instant',
     });
   },
-  // words are there while their shot holds still, and gone while the page moves between two of them
+  // The food keeps moving while the words wait. Fade only as the next shot arrives.
   fade() {
     for (const r of rows) {
       const { top, bottom } = r.getBoundingClientRect(),
-        off = Math.max(top, innerHeight - bottom, 0) / innerHeight;
-      if (off > 1.2) continue;
-      const seen = 1 - smooth(0.02, 0.1, off),
+        off = Math.max(top, innerHeight - bottom, 0) / innerHeight,
+        seen = 1 - smooth(0.38, 0.5, off),
         { style } = r.firstElementChild;
-      style.setProperty('--seen', seen.toFixed(2));
+      style.setProperty('--seen', seen.toFixed(3));
       style.pointerEvents = seen < 0.3 ? 'none' : '';
     }
   },
@@ -65,31 +64,21 @@ export const page = {
   start(s, now) {
     stall = s;
     shot = now;
-    // the hand: where it is in the picture, and how it moves
-    const hand = { x: 0, y: 0, dx: 0, dy: 0, down: false, ray: new T.Raycaster() };
-    const tell = (what, e) => {
+    const ray = new T.Raycaster();
+    addEventListener('click', (e) => {
+      const link = e.target.closest('[data-jump]');
+      if (link) {
+        e.preventDefault();
+        page.jump(page.names.indexOf(link.dataset.jump));
+        return;
+      }
+      if (e.target.closest('a,button,summary,.app,.copy p,h2,h3')) return;
       const x = (e.clientX / innerWidth) * 2 - 1,
         y = 1 - (e.clientY / innerHeight) * 2;
-      hand.dx = x - hand.x;
-      hand.dy = y - hand.y;
-      hand.x = x;
-      hand.y = y;
-      hand.ray.setFromCamera({ x, y }, stall.cam);
-      shot()?.[what]?.(hand, e);
-    };
-    const words = (e) => e.target.closest?.('a, button, summary, .app, .copy p, h2, h3');
-    addEventListener('pointermove', (e) => tell('stroke', e), { passive: true });
-    addEventListener('pointerdown', (e) => {
-      if (words(e) || e.button) return;
-      hand.down = true;
-      tell('press', e);
+      ray.setFromCamera({ x, y }, stall.cam);
+      shot()?.tap?.({ ray });
+      stall.redraw?.();
     });
-    for (const end of ['pointerup', 'pointercancel'])
-      addEventListener(end, (e) => {
-        if (!hand.down) return;
-        hand.down = false;
-        tell('release', e);
-      });
     // somebody on the keyboard has reached a link of another shot: go there, or it would be out of the picture
     document.addEventListener('focusin', ({ target }) => {
       const k = rows.indexOf(target.closest('[data-shot]')),

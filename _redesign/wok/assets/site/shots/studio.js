@@ -238,7 +238,7 @@ export class Studio {
       .forEach(({ i }, k) => this.stall.sound?.play('letter', { i, gap: 0, wait: 1.5 + k * 0.13 }));
     this.label();
   }
-  press(hand) {
+  tap(hand) {
     const hit = (o, r, y) => hand.ray.ray.distanceToPoint(V.copy(o.position).setY(o.position.y + y)) < r;
     if (hit(this.botch.group, 4.6, 5)) {
       this.fun = 2.6;
@@ -248,9 +248,6 @@ export class Studio {
       this.stall.sound?.play('bark');
     } else if (hit(this.bomb.group, 2.4, 0.4)) this.fuse();
     else if (hit(this.mark.group, 7.5, 0)) apps.next();
-  }
-  stroke(hand) {
-    this.gaze = hand.ray.ray.at(58, V).clone();
   }
   update(t, dt, { strands }) {
     this.clock += dt;
@@ -311,15 +308,13 @@ export class Studio {
     fetch.group.position.y = leap
       ? 2.6 * Math.sin(clamp((this.stray - STRAY.off + 0.06) / (STRAY.gone - STRAY.off + 0.06)) * Math.PI)
       : 0;
-    // they look at whatever moves: the food in the air, the fuse, the visitor's hand
+    // Follow the food in the air, then the fuse.
     const at =
       air || leap
         ? V.copy(this.mark.group.position).setY(12)
         : this.bomb.lit >= 0
           ? V.copy(this.bomb.group.position)
-          : this.gaze
-            ? V.copy(this.gaze)
-            : V.copy(this.mark.group.position);
+          : V.copy(this.mark.group.position);
     towards(botch, at);
     towards(fetch, at);
     botch.tick(dt);
