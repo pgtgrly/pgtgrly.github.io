@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A wristwatch that tells your time, and comes apart into all of its parts as you scroll. This file starts it and keeps the pictures coming.
+import { surface } from './surface.js';
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, smooth as ease } from './kit/shape.js';
 import { Sound } from './sound/sound.js';
@@ -33,7 +34,7 @@ const LONGEST = 0.1, // no step in time is longer than this
 const upAndDown = ([a, b, c, d], t) => ease(a, b, t) * (1 - ease(c, d, t));
 
 async function begin() {
-  if (!document.createElement('canvas').getContext('webgl2')) throw 'no WebGL 2';
+  if (!(await surface(canvas, { depth: true, colour: 'half' }))) throw 'no WebGL 2';
   const stage = new Stage(canvas, { still, keep: PIN }),
     { parts, group } = build(innerWidth < 800 ? 0.7 : 1),
     sound = new Sound(plan),
@@ -152,10 +153,15 @@ async function begin() {
   };
   w.hand = new Hand(w, () => w.run(20));
   w.notes = new Notes(w, stops);
-  apps.on(({ app, d }) => {
+  apps.onFrame(({ app, d }) => {
+    if (w.pick) w.hand.shut();
     w.turntable.show(app, d);
+    w.crew.cheer();
     w.say('ratchet');
-    if (still) w.run(40);
+    if (still) {
+      w.turntable.step(1);
+      w.run(1);
+    }
   });
   size();
   addEventListener('resize', () => {

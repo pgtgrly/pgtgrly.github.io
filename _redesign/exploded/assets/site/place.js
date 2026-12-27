@@ -69,6 +69,7 @@ export function place(w, P) {
         v.set(disc.x + beside[0], disc.y + beside[1], disc.z + beside[2] + Math.sin(w.t * 0.9) * 0.12),
         P.n,
       );
+    if (p.kind === 'fizz') o.visible = !w.turntable.turned;
     if (p.strap) o.visible = P.s < 0.97;
     if (p.orbit) {
       const a = p.orbit[1] + clockwork.turn('rotorball', time);
@@ -87,7 +88,11 @@ export function place(w, P) {
     }
     if (p.flips) w.turntable.carry(p, P.n);
     o.scale.setScalar(p.kind === 'bomb' ? 1 + P.n * 0.42 : 1);
-    if (p.kind === 'bomb') w.sit.copy(o.position);
+    if (p.kind === 'bomb') {
+      w.sit.copy(o.position);
+      if (w.turntable.turned)
+        o.rotation.z = clockwork.turn('word', time) - (w.turntable.d ?? 1) * w.turntable.hurry * 0.67;
+    }
     if (w.out > 0.001) blow(p, w.out, spread(P));
     if (p.left != null) leave(w, P, p, since);
     if (p === w.pick && w.picked > 0) lift(w, p);
