@@ -64,6 +64,12 @@ export class Duo {
     this.way = d;
     this.run = { kind: 'herd', t: 0, wait, from: { ...this.at }, start: d > 0 ? -0.1 : 1.1 };
   }
+  // The flash lifts both front paws. The letters follow the gleam across the water.
+  leap(d) {
+    this.way = d;
+    this.run = { kind: 'leap', t: 0, from: { ...this.at } };
+    Object.assign(this.left, { hop: 0.4, robot: 1, dog: 1 });
+  }
   #flare(name) {
     const o = this.w.glasses.get(name);
     if (o) o.flare = 1;
@@ -131,7 +137,13 @@ export class Duo {
     if (!run) return void (at.x = this.home);
     run.t += dt;
     const was = at.x;
-    if (run.kind === 'lap') {
+    if (run.kind === 'leap') {
+      const k = clamp(run.t / 0.72),
+        up = 4 * k * (1 - k);
+      at.x = mix(run.from.x, this.home, k) - (0.044 + 0.02 * this.way) * up;
+      at.y = mix(run.from.y, FLOOR, k) - 0.107 * up;
+      if (k >= 1) this.#home();
+    } else if (run.kind === 'lap') {
       const k = run.t / LAP,
         a = smooth(0, 1, k) * 0.25 + k * 0.75;
       at.x = 0.5 + (this.home - 0.5) * Math.cos(a * 2 * Math.PI);
