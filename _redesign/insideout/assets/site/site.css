@@ -114,7 +114,7 @@ html:not(.js) .front .top {
   pointer-events: none;
 }
 .act {
-  height: 270svh;
+  height: 180svh;
   pointer-events: none;
 }
 footer.act {
@@ -161,7 +161,9 @@ footer.act {
 .list a {
   font-weight: 700;
 }
-.list p {
+.list a span {
+  display: block;
+  font-weight: 400;
   margin: 0.1em 0 0;
   font-size: 0.94em;
 }
@@ -322,7 +324,7 @@ html.late:not(.lit) .big {
   }
 }
 .js .four {
-  --f: min(3.75vw, 2.05vh);
+  --f: max(16px, min(4.1vw, 2.05vh));
   font-size: calc(var(--ball) * 0.05);
 }
 @media (max-width: 53rem) and (orientation: portrait) {
@@ -380,7 +382,9 @@ html.late:not(.lit) .big {
   gap: 1.1rem;
   font-size: 0.92rem;
 }
-.short .four .list p {
+.short .four .list a span {
+  display: block;
+  font-weight: 400;
   display: inline;
   margin-left: 0.5em;
 }
@@ -521,7 +525,7 @@ html:not(.js) .inner .mast {
 }
 @media (max-width: 40rem) {
   :root {
-    --exits-top: 42px;
+    --exits-top: 62px;
     --exits-side: 73px;
   }
 }
@@ -533,3 +537,45 @@ html:not(.js) .inner .mast {
   }
 }
 /* end */
+.front .top a,
+.front .knobs button,
+.front .go :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.leaf .list a {
+  display: block;
+  align-content: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.leaf .list b {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.js .four .list {
+  gap: 0.26em;
+}
+.js .four .list a {
+  line-height: 1.24;
+}
+.js .five .go {
+  gap: 0.12em 1em;
+}
+@media (max-width: 560px) {
+  .js .front .top {
+    left: 0;
+    right: 0;
+    justify-content: center;
+  }
+  .js .front .knobs {
+    bottom: max(0.4rem, env(safe-area-inset-bottom));
+  }
+  .js .one .huge {
+    background: #fff6e9d9;
+    color: #271515;
+    border-radius: 0.25em;
+    padding: 0.2em;
+  }
+}

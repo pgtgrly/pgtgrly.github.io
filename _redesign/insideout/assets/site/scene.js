@@ -53,7 +53,7 @@ if (!band) {
       hand.ease = null;
       drive(a, b, was.a === a ? was.t : 0, 0.3, live ? 2.6 : 0.01);
       state.look = [0, 0];
-      say('This is the inside, partway through the turn. Drag to look round.');
+      say('This is the inside, partway through the turn. Tap Come out to return.');
     } else {
       hand.ease = null;
       say('');
@@ -74,8 +74,7 @@ if (!band) {
       tick(0);
       return;
     }
-    drive(5, 5, 0.001, 1, 11);
-    say('Press and hold to stop it halfway.');
+    drive(5, 5, 0.001, 1, 3.4);
   });
   $('[data-bang]').addEventListener('click', () => {
     if (state.bang || hand.on) return;
