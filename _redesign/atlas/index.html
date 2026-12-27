@@ -15,13 +15,15 @@ layout: null
 <div class="map">
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
 <header class="first">
-  <h1>Pranav Garg</h1>
+  <h1>{{ t.name }}</h1>
   <div class="note hello" data-at="hello"><p class="big">{{ t.bio }}</p>
-    <p class="js-only aside">Type any word at the bottom and it comes up as land. Drag the map to look around, or tap a mountain and water runs down it.</p></div>
+    <p class="js-only aside">Scroll down the map. Tap a mountain to send water down its slopes.</p>
+    <p class="go js-only" data-over><button type="button" data-do="sound" aria-pressed="false">Sound</button></p></div>
 </header>
 <main id="words" tabindex="-1">
   <section class="js-only live" aria-labelledby="h-word">
-    <div class="note" data-at="word"><h2 id="h-word">Open sea</h2><p class="aside look">Your word rises here. Rain cuts its valleys, woods climb it, and somebody moves in.</p></div>
+    <div class="note" data-at="word"><h2 id="h-word">Open sea</h2><p class="aside look">A word rises from the water. Woods take root on its slopes and people settle the valleys.</p>
+    <p class="go"><button type="button" class="js-only" data-do="surprise">Surprise me</button></p></div>
   </section>
   <section class="studio" aria-labelledby="h-studio">
     <img class="plain-only" src="/assets/site/studio-mark.svg" width="200" height="200" alt="">
@@ -51,12 +53,10 @@ layout: null
 </main>
 </div>
 </div>
-<div class="rule js-only" data-over role="group" aria-label="Tools for the map">
-  <form class="ask"><label for="q">Type a word</label><input id="q" name="q" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="mango" aria-describedby="say"><button type="submit">Raise it</button><button type="button" data-do="surprise">Surprise me</button></form>
-  <div class="gear"><button type="button" data-do="rain" aria-pressed="false">Rain</button><label>Sun <input type="range" data-turn="sun" min="-180" max="180" step="5" value="0" aria-label="Where the sun stands"></label><label>Sea <input type="range" data-turn="sea" min="-100" max="100" step="2" value="0" aria-label="Sea level"></label><button type="button" data-do="whole" aria-expanded="false" aria-controls="index">Whole map</button><button type="button" data-do="sound" aria-pressed="false">Sound</button></div>
+<div class="rule js-only" data-over>
   <p id="say" role="status"></p>
 </div>
-<nav id="index" class="places js-only" aria-label="Places on the map" hidden></nav>
+<nav id="index" class="places js-only" aria-label="Places on the map" hidden><button type="button" data-do="whole" aria-expanded="false" aria-controls="index">Close map</button></nav>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>

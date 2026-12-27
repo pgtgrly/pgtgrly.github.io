@@ -211,7 +211,7 @@ onmessage = async ({ data: m }) => {
     send({ id: 'sea', x0: 0, y0: 0, w: G.w, d: G.d, data: all, rivers: [] }, [all.buffer]);
     const n = name();
     wood(n, 0);
-    await raise(n, 'name', {
+    const peaks = raise(n, 'name', {
       steps: P.quick ? 34 : 44,
       show: P.quick ? 0 : 3,
       pause: P.quick ? 0 : 26,
@@ -220,9 +220,13 @@ onmessage = async ({ data: m }) => {
         give('name', b);
       },
     });
+    // The first contours of the name have been sent. Lay down dry
+    // ground under the towns while the high peaks are still growing.
     const l = country();
+    give('land', l, false);
     await raise(l, 'land', {
       steps: 36,
+      show: 9,
       dig: P.land.lakes.map(([x, y, r, z]) => [x / c - l.x0, y / c - l.y0, r / c, z]),
       dry: P.land.towns.map(([x, y, r]) => [x / c - l.x0, y / c - l.y0, r / c]),
       more: (b) => {
@@ -231,9 +235,10 @@ onmessage = async ({ data: m }) => {
         const at = (p) => [clamp(p[0] / c - b.x0, 2, b.w - 3), clamp(p[1] / c - b.y0, 2, b.d - 3)];
         const roads = P.land.roads.map(([p, q]) => b.way(at(p), at(q))).filter(Boolean);
         send({ id: 'roads', roads });
-        send({ id: 'done' });
       },
     });
+    await peaks;
+    send({ id: 'done' });
   } else if (m.do === 'word') {
     // a new word comes up where the sea is open, and the one before it goes under
     if (word) word.dead = true;
