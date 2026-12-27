@@ -105,12 +105,12 @@ if (window.AudioContext && own) {
   };
   let before = null;
   try {
-    before = localStorage.getItem('sound');
+    before = sessionStorage.getItem('sound');
   } catch {
     /* private window */
   }
   if (before === 'on') {
-    // they had it on last time, so it starts again as soon as they touch anything
+    // they had it on earlier in this tab, so it starts again as soon as they touch anything
     addEventListener('click', first);
     addEventListener('keydown', first);
   } else own.addEventListener('click', first, { once: true });

@@ -7,7 +7,7 @@ import { plan } from './tune.js';
 // someone who presses a horn wants to hear a horn, unless they have turned the sound off before
 const silenced = () => {
   try {
-    return localStorage.getItem('sound') === 'off';
+    return sessionStorage.getItem('sound') === 'off';
   } catch {
     return false;
   }

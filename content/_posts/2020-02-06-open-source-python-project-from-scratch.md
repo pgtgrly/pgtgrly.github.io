@@ -53,8 +53,40 @@ pip install pytest
 ```
 
 Since we have a class and a function in the module sammod, we shall write two tests:
-<script src="https://gist.github.com/pgtgrly/bfe97281cc8480020b6f72562e2d36e6.js"></script>
-<script src="https://gist.github.com/pgtgrly/def44aed5dbceccb3e7619443cf2ed91.js"></script>
+
+**`test_samclass.py`**
+
+```python
+from sampkg.sammod import Samclass
+
+
+def test_samclass():
+    x = Samclass()
+    assert x.sam_inst_func() == 'hello hello'
+    assert x.samstring == 'hello'
+    assert Samclass.counter == 1
+    y = Samclass("Link")
+    assert y.sam_inst_func() == 'hello Link'
+    assert y.samstring == 'Link'
+    assert y.counter == 2
+```
+
+
+**`test_sam_func.py`**
+
+```python
+from sampkg.sammod import Samclass, sam_func
+
+
+def test_sam_func():
+    x = Samclass()
+    assert sam_func(x) == '0.00 olleh'
+    y = Samclass("Link")
+    assert sam_func(y) == '0.69 kniL'
+
+
+```
+
 Make sure that the name of the files containing tests and the test functions start with “test\_”
 
 We will run the tests from the project’s base directory.
@@ -69,10 +101,37 @@ As expected, the tests are failing. As we still need to write the code to make t
 You might be wondering why we did not call ```pytest``` to run the tests, You can read about it [here](https://docs.pytest.org/en/latest/pythonpath.html#pytest-vs-python-m-pytest).
 
 Let’s write the code for sammod:
-<script src="https://gist.github.com/pgtgrly/01a06cf85186c87c4c10d2e5251a377c.js"></script>
+
+**`sammod.py`**
+
+```python
+import numpy as np
+
+class Samclass:
+  counter = 0
+  def __init__(self,x="hello"):
+    self.samstring = x
+    type(self).counter +=1
+  def sam_inst_func(self):
+    return "hello "+self.samstring
+def sam_func(x):
+  logval=np.log(Samclass.counter)
+  return "{0:.2f} {1:s}".format(logval,x.samstring[::-1])
+```
+
 
 And edit ~/ sampkg/sammod/\_\_init\_\_.py
-<script src="https://gist.github.com/pgtgrly/0fc66d2ee33318f337f152e059c66f00.js"></script>
+
+**`__init__.py`**
+
+```python
+from .sammod import Samclass, sam_func
+__all__ = [
+    'Samclass',
+    'sam_func',
+]
+```
+
 
 Running the tests again we get:
 
@@ -81,7 +140,26 @@ Running the tests again we get:
 Seems like I have forgotten to reduce the counter when an object of Samclass is destructed.
 
 Fixing the code:
-<script src="https://gist.github.com/pgtgrly/ab3ea50e69f5921ed699c932142e6917.js"></script>
+
+**`sammod.py`**
+
+```python
+import numpy as np
+
+class Samclass:
+  counter = 0
+  def __init__(self,x="hello"):
+    self.samstring = x
+    type(self).counter +=1
+  def __del__(self):
+    type(self).counter -=1
+  def sam_inst_func(self):
+    return "hello "+self.samstring
+def sam_func(x):
+  logval=np.log(Samclass.counter)
+  return "{0:.2f} {1:s}".format(logval,x.samstring[::-1])
+```
+
 And running the tests again, we get:
 
 [![All tests passing](/blog/images/media/2020-02-06-basic-open-source-python-package/testpass.png "All tests are passing!!")](/blog/images/media/2020-02-06-basic-open-source-python-package/testpass.png)
@@ -119,7 +197,32 @@ This will go through all the py files in the package and point out all the PEP8 
 [![Needs Linting](/blog/images/media/2020-02-06-basic-open-source-python-package/LinterOutput.png "This code needs cleaning!")](/blog/images/media/2020-02-06-basic-open-source-python-package/LinterOutput.png)
 
 This is how our code looks like after cleaning:
-<script src="https://gist.github.com/pgtgrly/4ed48f1ab768e0ca7d4e2674d1bb2c83.js"></script>
+
+**`sammod.py`**
+
+```python
+import numpy as np
+
+
+class Samclass:
+    counter = 0
+
+    def __init__(self, x="hello"):
+        self.samstring = x
+        type(self).counter += 1
+
+    def __del__(self):
+        type(self).counter -= 1
+
+    def sam_inst_func(self):
+        return "hello "+self.samstring
+
+
+def sam_func(x):
+    logval = np.log(Samclass.counter)
+    return "{0:.2f} {1:s}".format(logval, x.samstring[::-1])
+```
+
 See, our code is much better and more readable now!
 
 Alternatively, you can use flake8 with some text editors and get real-time feedback while typing your code.
@@ -129,7 +232,31 @@ Alternatively, you can use flake8 with some text editors and get real-time feedb
 ## Creating setup.py
 
 Whenever a user downloads our package, we would like all the dependencies for the package to be installed (which is numpy in this case) and the tests to be run. We create a setup.py file to facilitate that.
-<script src="https://gist.github.com/pgtgrly/cfd14e24e493a7c8f1dd099cb0a1bd03.js"></script>
+
+**`setup.py`**
+
+```python
+from setuptools import setup, find_packages
+
+__version__ = '0.1.0'
+url = 'https://github.com/pgtgrly/sampkg'
+
+setup(
+    name='sampkg',
+    version=__version__,
+    description='A sample Python package',
+    author='Pranav Garg', # claim what belongs to you:P
+    author_email='pranavgarg@gmail.com',
+    url=url,
+    keywords=[
+        'python', 'example'
+    ],
+    install_requires=['numpy'], # installs the dependencies specified by you
+    setup_requires=['pytest-runner'], #integrates pytest with setup tools
+    tests_require=['pytest', 'pytest-cov', 'mock'],
+    packages=find_packages()) #finds packages in your source directory
+```
+
 What is the use of setup.py?  
 Now the package can be installed in the active Python environment by using:
 
@@ -145,7 +272,14 @@ pip uninstall sampkg
 
 We will also create a setup.cfg:
 
-<script src="https://gist.github.com/pgtgrly/4f9c2262782fbbf66c397b871be3b9b6.js"></script>
+
+**`setup.cfg`**
+
+```ini
+[aliases]
+test=pytest
+```
+
 
 So that we can run the tests when we type:
 
@@ -164,7 +298,7 @@ You can find a list of Continuous Integration services that you can use [here](h
 I will be using [Travis-CI](http://travis-ci.org/) , a continuous integration service which is free for open source projects on GitHub.
 
 
-First, you need to authorise Travis-CI to access your Github account and select the repository that you want Travis-CI to build. Follow steps one to three[here][https://docs.travis-ci.com/user/tutorial/#to-get-started-with-travis-ci). Spoiler Alert! Make sure that you do not read step number four.
+First, you need to authorise Travis-CI to access your Github account and select the repository that you want Travis-CI to build. Follow [steps one to three in the Travis CI tutorial](https://docs.travis-ci.com/user/tutorial/#to-get-started-with-travis-ci). Spoiler Alert! Make sure that you do not read step number four.
 
 After selecting the repository it will trigger a build which will fail and gives this error:
 
@@ -177,7 +311,28 @@ You read step four, didn't you?  I am not angry, just disappointed.
 Sigh, now you know that to instruct Travis-CI about the build specifications we need create a markup file named “.travis.yml”.
 We will create the following file in the root of our project:
 
-<script src="https://gist.github.com/pgtgrly/1b2ac06692e5c05dbb598bfa181b7081.js"></script>
+
+**`.travis.yml`**
+
+```yaml
+language: python
+python:
+  - "2.7"
+  - "3.4"
+  - "3.5"
+  - "3.6"
+  - "3.7"
+  - "3.8"
+  - "3.8-dev"  # 3.8 development branch
+  - "nightly"  # nightly build
+# command to install dependencies
+install:
+  - python setup.py install
+# command to run tests
+script:
+  - pytest
+```
+
 
 This .yml file tells our continuous integration service, how to install our file, what scripts to run and what environments we want to test it for.
 
@@ -191,7 +346,27 @@ It seems like our tests are failing for two environments, Python 2.7 and nightly
 
 Since, we want our package to work with the stable releases we will remove the "nightly" environment from our .travis.yml file.
 
-<script src="https://gist.github.com/pgtgrly/d15367a54d06361391a40ab4afce7efe.js"></script>
+
+**`.travis.yml`**
+
+```yaml
+language: python
+python:
+  - "2.7"
+  - "3.4"
+  - "3.5"
+  - "3.6"
+  - "3.7"
+  - "3.8"
+  - "3.8-dev"  # 3.8 development branch
+# command to install dependencies
+install:
+  - python setup.py install
+# command to run tests
+script:
+  - pytest
+```
+
 
 However, we do want our package to work with Python 2.7. We need yo investigate the logs for this environment.
 [![Travis failure reason](/blog/images/media/2020-02-06-basic-open-source-python-package/TravisFail1Reason.png "Travis failure reason")](/blog/images/media/2020-02-06-basic-open-source-python-package/TravisFail1Reason.png)
@@ -200,7 +375,32 @@ After some effective Googling, I came across this [answer](https://stackoverflow
 
 Fixing the code:
 
-<script src="https://gist.github.com/pgtgrly/ef62bc3fe8111988262503c0171bf3ba.js"></script>
+
+**`sammod.py`**
+
+```python
+import numpy as np
+
+
+class Samclass(object):
+    counter = 0
+
+    def __init__(self, x="hello"):
+        self.samstring = x
+        type(self).counter += 1
+
+    def __del__(self):
+        type(self).counter -= 1
+
+    def sam_inst_func(self):
+        return "hello "+self.samstring
+
+
+def sam_func(x):
+    logval = np.log(Samclass.counter)
+    return "{0:.2f} {1:s}".format(logval, x.samstring[::-1])
+```
+
 
 Now that we have fixed the code we commit it to the repository and trigger another round of builds.
 [![Travis Pass](/blog/images/media/2020-02-06-basic-open-source-python-package/TravisPass.png "Travis Pass")](/blog/images/media/2020-02-06-basic-open-source-python-package/TravisPass.png)

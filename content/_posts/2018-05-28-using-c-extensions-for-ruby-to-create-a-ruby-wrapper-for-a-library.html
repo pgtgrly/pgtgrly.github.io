@@ -10,7 +10,7 @@ origin_name: The Silent Monk’s Retreat
 <p>It is often the case when you are sipping your tea at the middle of the night. You are suddenly forced to readjust your fancy monocle because you just came across a highly optimised Library written in C. But alas, it is not yet available in Ruby, your favourite language.</p>
 <p>You wait for weeks hoping that the developer would port it. But they are busy having a life. Then one day when you hear your &#8220;colleagues&#8221; ranting about how someone created a Python wrapper for it and that makes you lose it.</p>
 <p>That night a thought dawns in your mind:</p>
-<p><img src="/blog/images/wp/2018/05/myself.gif" alt="myself.gif" loading="lazy"></p>
+<video class="clip" width="656" height="250" src="/blog/images/wp/2018/05/myself.mp4" poster="/blog/images/wp/2018/05/myself.jpg" aria-label="Thanos puts on the gauntlet and says “I’ll do it myself.”" playsinline controls muted loop preload="none">Thanos puts on the gauntlet and says “I’ll do it myself.”</video>
 <p>Since you love control you decide to tackle this at a fundamental level and create C extensions rather than using Fiddle/ffi. And hence you find yourself here.</p>
 <p>The journey ahead is difficult yet interesting, when you go through it you will gain a lot of valuable insights about the Ruby Interpreter and get yourself a shiny Library that you can use.</p>
 <p>You need to prepare well. There are a lot of brilliant sacred texts about creating C extensions that can be found <a href="http://www.prasunanand.com/ruby-c-extensions/2017/06/23/gsoc17-ruby-c-extensions-for-complex-projects.html">here</a>,<a href="https://tenderlovemaking.com/2009/12/18/writing-ruby-c-extensions-part-1.html">here</a> (both parts) and <a href="https://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html">here</a></p>
@@ -78,3 +78,4 @@ return Qtrue;
 <p>Since the wrapped C function returns nothing we return an arbitrary Ruby value (Qtrue in this case, which is boolean true for Ruby) as a Ruby function needs to return something.</p>
 <p>I would suggest that you look into the C extensions code for <a href="https://github.com/arrayfire/arrayfire-rb">Arrayfire</a>  and <a href="https://github.com/SamSaffron/fast_blank">fast_blank</a> for example code.</p>
 <p>In the upcoming post, I will discuss parsing and passing Ruby arrays and strings to a C program and how to make certain C functions more &#8220;Rubylike&#8221;.</p>
+<script src="/assets/site/clips.js" defer></script>

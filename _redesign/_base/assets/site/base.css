@@ -169,7 +169,8 @@ a {
   color: var(--link);
   overflow-wrap: anywhere;
 }
-.prose img {
+.prose img,
+.prose video.clip {
   display: block;
   height: auto;
   margin: 1.8rem auto;

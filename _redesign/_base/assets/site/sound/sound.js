@@ -14,7 +14,7 @@
 //   sound.mood(2);                                        where the visitor is; read it in `play` as band.mood
 //
 // Nothing is made, and nothing is heard, until the visitor presses the button (`[data-sound]` in the page).
-// Their choice is remembered, so on the next visit sound starts with their first click or key. It stops when the tab is hidden.
+// The choice lasts for this tab. In another world in the same tab a click or key starts it again. It stops when the tab is hidden.
 import * as voices from './voices.js';
 import { dice } from './theory.js';
 
@@ -22,14 +22,14 @@ const KEY = 'sound';
 const LOOK = 0.18; // how far ahead notes are written, in seconds
 const recall = () => {
   try {
-    return localStorage.getItem(KEY) === 'on';
+    return sessionStorage.getItem(KEY) === 'on';
   } catch {
     return false;
   }
 };
 const remember = (on) => {
   try {
-    localStorage.setItem(KEY, on ? 'on' : 'off');
+    sessionStorage.setItem(KEY, on ? 'on' : 'off');
   } catch {
     /* private window: the choice lasts as long as the page */
   }
