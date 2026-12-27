@@ -35,10 +35,12 @@ export function measure(stops) {
       ];
     }),
   );
+  const links = stops[0].querySelector('.top');
+  if (links) parts.name.menu = box(links);
   return { W, H, narrow, sizes, parts };
 }
 /* the two words of the name, one above the other, as wide as the window allows */
-export function lettering(name, { W, H, narrow }) {
+export function lettering(name, { W, H, narrow, parts }) {
   // what stands up leans outwards, and the shadows fall to the right: on a phone that needs some paper
   const side = narrow ? W * 0.06 : W * 0.045;
   const gap = narrow ? 5 : W * 0.011;
@@ -46,8 +48,11 @@ export function lettering(name, { W, H, narrow }) {
   const fit = (w) => (room - gap * (w.length - 1)) / wide(w);
   if (narrow) {
     const unit = name.map(fit);
-    const top = Math.max(H * 0.15, 104); // under the links
-    const tall = Math.min(H * 0.5, W * 1.16, H - top - 262);
+    // The paper leans towards the lens. Leave space for the raised
+    // edges below the links, and for the full roll above the first line.
+    const top = Math.max(H * 0.15, parts.name.menu ? -parts.name.menu[1] + 20 : 128);
+    const bottom = -parts.name.text[3] - Math.max(144, Math.sqrt(W * H) * 0.23);
+    const tall = Math.max(W * 0.36, Math.min(H * 0.5, W * 1.16, bottom - top - 18));
     const all = unit.reduce((a, b) => a + Math.min(b, W * 0.24) * 2.6, 0);
     const high = unit.map((v) => (Math.min(v, W * 0.24) * 2.6 * tall) / all);
     return { at: [side, -top], form: { gap, between: 18, high, unit } };

@@ -15,9 +15,9 @@ layout: null
 <canvas class="screen world" aria-hidden="true"></canvas><div class="edge" aria-hidden="true"></div>
 <header class="stop s-name" data-stop="name">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
-  <h1>{{ t.name }}</h1>
+  <h1>{% assign parts = t.name | split: " " %}{% for part in parts %}<span>{{ part }}</span> {% endfor %}</h1>
   <div class="text"><p class="lede">{{ t.bio }}</p>
-  <p class="aside live">Every coil is a spring. Brush them, or hold one down and let go.</p></div>
+  <p class="aside live">Tap a coil to send a ripple through the paper.</p></div>
 </header>
 <main id="work">
   <section class="stop s-job" data-stop="job" aria-labelledby="h-j"><div class="room" aria-hidden="true"></div>

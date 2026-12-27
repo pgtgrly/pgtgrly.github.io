@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What moves the coils: each is a spring that wants to be as wide as it was when it was glued down. Brushed, it shivers; pressed, it winds up; let go, it breathes out.
+// The coils are springs. A tap winds them up, then they bounce back.
 import { clamp } from '../kit/shape.js';
 
 const { abs, exp, hypot, min, sin, sqrt } = Math;
@@ -26,40 +26,20 @@ export class Springs {
   #wake(i) {
     this.awake.add(i);
   }
-  /* a hand passes over: whoever is under it is struck, and their neighbours a little later and a little less */
-  brush(x, y, dx, dy, reach = 26) {
-    const hard = min(1, hypot(dx, dy) / 26);
-    if (hard < 0.02) return;
+  /* Neighbours take the impulse a little later. A tap pushes them outwards. */
+  tap(x, y, reach = 26) {
     this.list.forEach((c, i) => {
-      const d = hypot(c.x - x, c.y - y) - c.r;
+      const dx = c.x - x,
+        dy = c.y - y;
+      const distance = hypot(dx, dy);
+      const d = Math.max(0, distance - c.r);
       if (d > reach * 4 || this.wind[i] < 0 || c.spare) return;
-      const hit = d < reach ? 1 : 0.5 * exp(-(d - reach) / reach);
-      if (hit < 0.04) return;
-      const t = this.now + Math.max(0, d) / 620;
-      if (this.at[i] >= 0 && this.by[i] > hit * hard) return;
-      this.at[i] = t;
-      this.by[i] = hit * hard;
-      if (d < reach) {
-        this.vx[i] += dx * 1.6;
-        this.vy[i] += dy * 1.6;
-      }
-      this.#wake(i);
-    });
-  }
-  /* a finger rests on them and winds them up, and those around it are squeezed out of the card; without a place they are let go */
-  press(x, y, reach = 70) {
-    this.list.forEach((c, i) => {
-      if (c.spare) return;
-      const d = x === undefined ? 1e9 : hypot(c.x - x, c.y - y) / reach;
-      const want = d < 1 ? 0.04 + 0.96 * d * d * (3 - 2 * d) : 1;
-      const r = min(c.r, 34);
-      const out = d > 0.7 && d < 2.1 ? r * 2 * sin((Math.PI * (d - 0.7)) / 1.4) : 0;
-      if (abs(want - this.want[i]) < 0.004 && abs(out - this.hh[i]) < 0.4) return;
-      if (want > this.want[i]) {
-        this.speed[i] += (want - this.want[i]) * 9;
-        this.vo[i] += (want - this.want[i]) * r * 34;
-      }
-      [this.want[i], this.hh[i]] = [want, out];
+      const hit = d < reach ? 1 : exp(-(d - reach) / reach);
+      this.at[i] = this.now + d / 620;
+      this.by[i] = hit;
+      const push = (42 * hit) / Math.max(1, distance);
+      this.vx[i] += dx * push;
+      this.vy[i] += dy * push;
       this.#wake(i);
     });
   }
