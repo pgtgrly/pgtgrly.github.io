@@ -96,6 +96,10 @@ def copy_for_phone():
     files += [f"{repo.posts()}/{f}" for f in repo.files(repo.posts())]
     keys = {"name", "bio", "job", "work", "talking", "title", "short", "line", "event", "about", "intro", "when"}
     copy = {v for path in files for k, v in leftovers.values(path) if k in keys}
+    # Contact names are inline mappings. Keep the two shared exits out of
+    # this list so a persistent menu cannot hide a gap in a long page.
+    links = re.findall(r"(?m)^\s*- \{ name: ([^,]+), url: [\"']?https?://", repo.read(f"{folder}/site.yml"))
+    copy.update(name.strip(" \"'") for name in links)
     return {"bio": site["bio"], "lines": sorted(copy)}
 
 
