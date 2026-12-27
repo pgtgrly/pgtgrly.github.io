@@ -6,6 +6,10 @@ from shapely.geometry import LineString
 from shapely import affinity
 from road import outline
 def bearings(c, g, base=52): # how much air on each side: straight sides most, round ones less, slanting ones hardly any
+    # The white between punctuation marks is intentional. Measuring the
+    # empty rows between their dots as extra side space tucks them into letters.
+    if c in ':;!+':
+        return (84, 84) if c != ';' else (62, 84)
     x0, y0, x1, y1 = g.bounds; out = []
     for s in (0, 1):
         # the mean distance of the side from its furthest point, between the baseline and the top of the letter

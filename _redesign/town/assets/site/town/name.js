@@ -1,7 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name: ten blocks of flats.
+import person from '../words.js';
 import { K, plan, area, mix } from './make.js';
 import { F } from './plan.js';
+
+const [firstName, lastName] = person.name.toUpperCase().split(/\s+/);
 
 const LETTER = [
   '#d9523f',
@@ -134,8 +137,8 @@ export function* name(town, land) {
     });
   };
   const x0 = -L.name / 2;
-  row('PRANAV', x0, L.A0 + 2.9, 0);
-  row('GARG', x0, L.B0 + 2.6, 6);
+  row(firstName, x0, L.A0 + 2.9, 0);
+  row(lastName, x0, L.B0 + 2.6, firstName.length);
   yield;
   // what people keep up there. Little enough that the letters stay letters
   {

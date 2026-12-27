@@ -62,7 +62,9 @@
   margin-top: 0.8rem;
 }
 .board ul :is(a, .was-a) {
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: 0.16rem 0;
 }
 .board :focus-visible {
@@ -361,14 +363,6 @@ html:not(.lit) .js-only {
     0.06em 0.06em 0 #9a2f1c,
     0.11em 0.13em 0.16em rgb(40 20 0 / 0.45);
 }
-.front .hint {
-  margin-top: 2rem;
-  max-width: 32ch;
-  font-size: 1.2rem;
-}
-html:not(.js) .front .hint {
-  display: none;
-}
 html:not(.js) .front > header {
   min-height: min(56vw, 78vh);
   background: url(og.jpg) center 42% / cover;
@@ -392,7 +386,7 @@ html:not(.js) .front h1 {
     inset 0 0 0 6px #e8eef6,
     0 6px 14px rgb(40 20 0 / 0.5);
 }
-html:not(.js) .front main {
+html:not(.lit) .front main {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
   gap: clamp(1.4rem, 4vw, 3rem);
@@ -401,14 +395,17 @@ html:not(.js) .front main {
   max-width: 96rem;
   margin: 0 auto;
 }
-html:not(.js) .board {
+html:not(.lit) .board {
   box-shadow:
     0 0 0 9px #3b332b,
     0 18px 26px rgb(50 30 0 / 0.4);
 }
-.js:not(.lit) .front main,
-.js:not(.lit) .front .hint {
-  visibility: hidden;
+html:not(.lit) .board.far,
+html:not(.lit) .arrival {
+  display: none;
+}
+html[data-starting] .front > header {
+  min-height: 100svh;
 }
 
 /* ---- the living town ---- */
@@ -421,23 +418,17 @@ html:not(.js) .board {
   left: 0;
   top: 0;
   max-width: none;
-  touch-action: pan-y;
-  cursor: grab;
-}
-.lit.grab,
-.lit.grab .world {
-  cursor: grabbing;
-  user-select: none;
+  cursor: pointer;
 }
 .lit .stop {
-  height: 190vh;
+  height: 150vh;
   padding: 0;
 }
 .lit .stop:last-child {
   height: 112vh;
 }
 .lit .front > header {
-  height: 165vh;
+  height: 110vh;
   padding: 0;
 }
 .lit .front h1 {
@@ -507,19 +498,20 @@ html:not(.js) .board {
 .lit .top a:hover {
   text-decoration: underline;
 }
-.lit .hint {
+.lit .arrival {
   position: fixed;
   z-index: 4;
   left: 16px;
   bottom: 16px;
   margin: 0;
-  max-width: 21rem;
+  max-width: min(21rem, 100vw - 8rem);
+  text-wrap: pretty;
   padding: 0.7rem 1rem 0.75rem 1.5rem;
   background:
     linear-gradient(90deg, transparent 0.7rem, #17130f 0.7rem),
     repeating-linear-gradient(135deg, #f3bf16 0 9px, #17130f 9px 18px);
-  color: #ffe9ad;
-  font-size: 1.03rem;
+  color: #fff9e7;
+  font-size: 1.06rem;
   line-height: 1.36;
   border-radius: 3px;
   box-shadow: 0 3px 9px rgb(0 0 0 / 0.45);
@@ -527,11 +519,11 @@ html:not(.js) .board {
     opacity 0.5s,
     visibility 0.5s;
 }
-.away .hint {
+.away .arrival {
   opacity: 0;
   visibility: hidden;
 }
-/* the box that runs the trains */
+/* sound from the street */
 .lit .desk {
   right: 16px;
   bottom: 16px;
@@ -570,18 +562,6 @@ html:not(.js) .board {
 .desk :focus-visible {
   outline-color: #fff;
   outline-offset: 2px;
-}
-.desk label {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0 0.5rem 0 0.35rem;
-}
-.desk input {
-  width: 8.5rem;
-  height: 2.75rem;
-  accent-color: #f3bf16;
-  cursor: pointer;
 }
 .front .skip {
   top: 5.4rem;
@@ -673,7 +653,7 @@ html:not(.js) .board {
     margin-top: 0.3rem;
   }
   .board .bill .more {
-    display: none;
+    font-size: 0.96rem;
   }
   .lit .top {
     left: 10px;
@@ -681,38 +661,18 @@ html:not(.js) .board {
     gap: 0 0.9rem;
     padding: 0 0.8rem;
   }
-  .lit .hint {
+  .lit .arrival {
     left: 10px;
-    right: 10px;
-    bottom: 78px;
-    max-width: none;
+    bottom: 10px;
     font-size: 1rem;
   }
   .lit .desk {
-    left: 10px;
     right: 10px;
     bottom: 10px;
-    gap: 0.32rem;
-    padding: 0.4rem;
-    justify-content: space-between;
+    padding: 0.35rem;
   }
   .desk button {
     padding: 0 0.55rem;
-  }
-  .desk label {
-    flex: 1;
-    padding: 0 0.3rem;
-  }
-  .desk label span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .desk input {
-    width: 100%;
-    min-width: 3rem;
   }
 }
 
@@ -791,7 +751,7 @@ html:not(.js) .board {
   .lit .front > header {
     height: 100vh;
   }
-  .lit .hint {
+  .lit .arrival {
     transition: none;
   }
 }
@@ -806,15 +766,35 @@ html:not(.js) .board {
     margin: 0 1.1rem 1.1rem;
   }
   .board .bill .more {
-    display: none;
+    font-size: 0.96rem;
   }
 }
 
 /* the notes: see .aside in base.css */
 .lit .hint {
-  --aside-gap: 0;
-  --aside-pad-x: 1.5rem;
-  --aside-pad-y: 0.7rem;
+  color: #ffe9ad;
+  --aside-gap: 0.6em;
+  --aside-size: 0.9rem;
+}
+@media (max-height: 30rem) {
+  .lit .arrival {
+    max-width: min(30rem, 100vw - 8rem);
+    padding-block: 0.45rem;
+    font-size: 0.96rem;
+  }
+}
+@media (max-width: 22.5rem) {
+  .board.studio .go {
+    flex-wrap: wrap;
+  }
+  .board.studio .go > * {
+    padding-inline: 0.48rem;
+  }
+  .board.studio :is(h2, .was-h2),
+  .bill :is(h3, .was-h3) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* the two links at the top (exits.html): where they stand, and their ink */
