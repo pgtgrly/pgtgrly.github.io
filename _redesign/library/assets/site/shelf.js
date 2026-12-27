@@ -259,23 +259,11 @@ const over = (e) => {
   look = Math.max(-1, Math.min(1, ((X - W / 2) / W) * 2.4));
   return books.find((q) => q.own && X >= q.x && X < q.x + q.bw && Y > H - 26 - q.h && Y < H - 20)?.i ?? -1;
 };
-document.querySelector('.mast').addEventListener(
-  'pointermove',
-  (e) => {
-    const h = over(e);
-    c.style.cursor = '';
-    document.querySelector('.mast').style.cursor = h >= 0 && to.length ? 'pointer' : '';
-    if (h !== hot || hole) {
-      hot = h;
-      kick();
-    }
-  },
-  { passive: true },
-);
 document.querySelector('.mast').addEventListener('click', (e) => {
   if (e.target.closest('a')) return;
-  const h = over(e);
-  if (h >= 0 && to[h]) location.href = to[h];
+  hot = over(e);
+  kick();
+  if (hot >= 0 && to[hot]) location.href = to[hot];
 });
 addEventListener('resize', size);
 size();
