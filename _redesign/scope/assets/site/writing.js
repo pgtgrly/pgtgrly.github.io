@@ -72,13 +72,17 @@ export function words(i) {
             [x, y - h * 0.42],
             [x + want, y - h * 0.42],
           ],
-          b: 0.42 * b,
+          b: 0.14 * b,
           link,
           app,
         });
     }
   }
-  if (i === STUDIO) arrows(el, base, out);
+  if (i === STUDIO) {
+    const start = out.length;
+    arrows(el, base, out);
+    for (const s of out.slice(start)) s.control = true;
+  }
   el.style.transform = tf;
   text[i] = { ver: state.ver, S: out };
   return out;
@@ -158,7 +162,9 @@ export function writing(i) {
     ds = (state.sweep && c?.ds) || DS;
   for (let tries = 0; tries < 30; tries++) {
     l = new Loop(n);
-    for (const s of S1) l.trace(s.p, s.b * 0.052, ds, 0.00012);
+    // The fine centre of each stroke is set in type on the glass. Only the halo and the luminous
+    // controls need rasterising by the tube, so the titles stay sharp at low resolution.
+    for (const s of S1) l.trace(s.p, s.b * (s.control ? 0.052 : 0.0014), ds, 0.00012);
     if (l.k < n) break;
     ds *= 1.07;
   }

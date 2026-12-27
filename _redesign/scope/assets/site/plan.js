@@ -38,7 +38,7 @@ function plan() {
       x: i * s,
       y,
       r: 0.62,
-      steps: id === 'channel' ? 5 : 0,
+      steps: id === 'channel' ? 4 : 0,
     }));
     state.L.cables = [];
   } else {
@@ -63,7 +63,7 @@ function plan() {
       steps,
     });
     state.L.knobs = [
-      K('channel', 'Channel', m - g * 0.72, 4.35, 1.02, 'knob', 5),
+      K('channel', 'Channel', m - g * 0.72, 4.35, 1.02, 'knob', 4),
       K('x', 'X', m + g * 1.18, 5.05, 0.3, 'jack'),
       K('y', 'Y', m + g * 1.18, 3.35, 0.3, 'jack'),
       K('width', 'Width', m - g, 1.35),
@@ -98,6 +98,9 @@ function plan() {
   state.ver++;
   w.nameGlow = state.tall ? 0.034 : 0.05;
   for (const e of sheets) {
+    // CSS measures in hundredths of a division, including the hit areas on the projected glass.
+    e.style.setProperty('--tap', Math.ceil((4700 * state.L.VH) / state.H) + 'px');
+    e.style.setProperty('--min', Math.ceil((1710 * state.L.VH) / state.H) + 'px');
     e.style.width = TW * 200 + 'px';
     e.style.height = TH * 200 + 'px';
   }
@@ -146,15 +149,15 @@ function plan() {
   state.ver++;
 }
 // each figure takes the glass its words leave free. The numbers are its width, its height and where its middle is
-const FRAME = [null, null, [6.0, 6.0, 0], [0, 3.7, 0], [6.7, 5.4, 0], [11.2, 4.1, 0.2]];
+const FRAME = [null, null, [6.0, 6.0, 0], [0, 3.7, 0], [6.7, 5.4, 0]];
 function settle(i) {
   const { TW, TH } = state.L,
     S1 = words(i),
     full = TW * 2 - 1.1,
     side = !state.tall && i === 2,
-    nav = i === 0 ? 1.15 : 0.42;
+    nav = i === 0 ? (state.tall ? 2.45 : 1.75) : 0.42;
   let top = -TH;
-  for (const s of S1) for (const p of s.p) if (p[1] < TH - 1.5 || i) top = Math.max(top, p[1]);
+  for (const s of S1) for (const p of s.p) if (p[1] < TH - nav || i) top = Math.max(top, p[1]);
   if (i === 0) {
     const h = w.wound.heights[0] + w.wound.heights[1] + w.wound.lead,
       a = TH - nav,

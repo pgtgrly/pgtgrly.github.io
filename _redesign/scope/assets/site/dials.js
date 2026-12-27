@@ -70,7 +70,7 @@ export function place() {
     e.hidden = !k;
     if (!k) continue;
     const c = V(k.x, k.y + (k.kind === 'switch' ? 0.4 : 0), 0.5).project(tube.cam),
-      r = ((k.kind === 'switch' ? 0.8 : k.r * 1.15) * state.H) / state.L.VH,
+      r = Math.max(22, ((k.kind === 'switch' ? 0.8 : k.r * 1.15) * state.H) / state.L.VH),
       x = (c.x * 0.5 + 0.5) * state.W,
       y = (0.5 - c.y * 0.5) * state.H;
     e.style.cssText = `left:${(x - r).toFixed(1)}px;top:${(y - r).toFixed(1)}px;width:${(2 * r).toFixed(1)}px;height:${(2 * r).toFixed(1)}px`;

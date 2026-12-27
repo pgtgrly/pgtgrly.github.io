@@ -4,13 +4,12 @@
 import { state } from './state.js';
 import { S, w } from './box.js';
 import { band } from './page.js';
-import { stale } from './writing.js';
+
 import { clamp } from './kit/shape.js';
 import { picture } from './tune.js';
 import { sound } from './noise.js';
 
-const PLAY = 4,
-  PITCH = [1, 1.5, 0.75, 2, 1.68];
+const PITCH = [1, 1.5, 0.75, 2, 1.68];
 picture.live = !band;
 picture.now = (_, count, who) => S[state.current]?.heard?.(count, who) ?? null;
 w.noise = (name, o) => sound.play(name, o);
@@ -27,7 +26,6 @@ export function listen() {
   if (on !== sound.on) {
     on = sound.on;
     sound.play('click');
-    stale(PLAY); // the word on its button is another one
   }
   w.lit = {};
   w.hums = [];
@@ -44,7 +42,7 @@ export function listen() {
     }
     w.level = Math.max(w.level, clamp(e));
     if (n.what != null) w.lit[n.what] = Math.max(w.lit[n.what] ?? 0, e);
-    if (n.notes && !(w.t - S[PLAY].mine < 6)) {
+    if (n.notes) {
       w.notes = n.notes;
       w.div = 1;
     }

@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Writing: the title you point at, as a wave. Each letter adds its own tone.
+// Writing: each title in turn, as a wave. Each letter adds its own tone.
 import { TAU, clamp } from './kit/shape.js';
 import { P } from './signal.js';
 

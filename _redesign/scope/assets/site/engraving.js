@@ -14,7 +14,7 @@ export function engrave(tube, { VW, VH, cx, cy, knobs }, add) {
   x.setTransform(k, 0, 0, -k, c.width / 2 - cx * k, c.height / 2 + cy * k);
   x.strokeStyle = '#fff';
   x.lineCap = x.lineJoin = 'round';
-  const draw = (s, cx, y, h, w = 0.028) => {
+  const draw = (s, cx, y, h, w = 0.041) => {
     x.lineWidth = w;
     for (const t of line(s, cx - wide(s, h) / 2, y, h)) {
       x.beginPath();
@@ -23,7 +23,7 @@ export function engrave(tube, { VW, VH, cx, cy, knobs }, add) {
     }
   };
   for (const q of knobs) {
-    draw(q.label, q.x, q.y - q.r - (q.kind === 'knob' ? 0.5 : 0.62), 0.22);
+    draw(q.label, q.x, q.y - q.r - (q.kind === 'knob' ? 0.5 : 0.62), tube.phone ? 0.3 : 0.26);
     if (q.kind !== 'knob') continue;
     const n = q.steps || 10;
     for (let i = 0; i <= n; i++) {
@@ -51,7 +51,7 @@ export function engrave(tube, { VW, VH, cx, cy, knobs }, add) {
         'varying vec2 vUv;varying vec3 W;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);W=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
       fragmentShader:
         tube.lit +
-        'uniform sampler2D t;varying vec2 vUv;varying vec3 W;void main(){float a=texture2D(t,vUv).a;if(a<.02)discard;vec3 c=vec3(.74,.78,.82);gl_FragColor=vec4(thrown(W,vec3(0.,0.,1.),c,1.,0.)*1.5+c*vec3(.030,.037,.048),a);}',
+        'uniform sampler2D t;varying vec2 vUv;varying vec3 W;void main(){float a=texture2D(t,vUv).a;if(a<.02)discard;vec3 c=vec3(.74,.78,.82);gl_FragColor=vec4(thrown(W,vec3(0.,0.,1.),c,1.,0.)*1.5+c*vec3(.72,.8,.92),a);}',
     }),
     false,
   );

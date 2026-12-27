@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-/* A glowing tube in a dark room. With 3D, one beam writes the words and these boxes lie invisibly over the writing. Without it, the same words sit on a dark screen in the same colour. */
+/* A glowing tube in a dark room. With 3D, the type sits in the beam’s halo on the curved glass. Without it, the same words sit on a dark screen in the same colour. */
 :root {
   --bg: #050709;
   --ink: #cfe3ff;
@@ -68,7 +68,20 @@ main:focus {
   opacity: 0;
 }
 .js .pr {
-  opacity: 0;
+  color: #e3f5ff;
+  text-shadow:
+    0 0 3px #54abff91,
+    0 2px 3px #020618;
+}
+.js .glass :is(button, a) .pr {
+  color: #a5deff;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  text-decoration-color: #4c83ad;
+}
+.js .glass .dim .pr {
+  color: #bad8ee;
+  text-decoration: none;
 }
 .js [data-sound] {
   color: #0000;
@@ -100,7 +113,7 @@ main:focus {
   display: flex;
   justify-content: flex-end;
   gap: 44px;
-  font-size: 31px;
+  font-size: 38px;
 }
 .js .low,
 .js .side {
@@ -170,7 +183,7 @@ main:focus {
   --b: 0.62;
 }
 .js .list {
-  font-size: 30px;
+  font-size: 38px;
   line-height: 1.3;
   list-style: none;
   padding: 0;
@@ -219,7 +232,7 @@ button {
   outline-offset: 5px;
   border-radius: 8px;
 }
-.knobs :is(input, button) {
+.knobs button {
   position: fixed;
   z-index: 3;
   margin: 0;
@@ -227,25 +240,7 @@ button {
   appearance: none;
   -webkit-appearance: none;
   background: none;
-  cursor: grab;
-  touch-action: none;
-}
-.knobs [data-knob='channel'] {
-  touch-action: pan-y;
-}
-.knobs input::-webkit-slider-thumb {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 1px;
-  height: 1px;
-}
-.knobs input::-moz-range-thumb {
-  opacity: 0;
-}
-.knobs input::-moz-range-track {
-  background: none;
-}
-.knobs button {
+  touch-action: pan-y pinch-zoom;
   cursor: pointer;
 }
 .knobs [hidden] {
@@ -281,14 +276,14 @@ button {
     gap: 10px;
   }
   .js .c-name > .glass > .nav {
-    font-size: 31px;
+    font-size: 48px;
     white-space: nowrap;
   }
   .date {
     white-space: nowrap;
   }
   .js .c-wave .list {
-    font-size: 35px;
+    font-size: 48px;
   }
   .js .c-wave .list br {
     display: none;
@@ -300,7 +295,7 @@ button {
     margin-top: 10px;
   }
   .js .c-radar .list {
-    font-size: 35px;
+    font-size: 48px;
   }
   .js .glass .notes button {
     margin: 0;
@@ -491,7 +486,7 @@ html:not(.js) .links a {
 
 /* the way from app to app is drawn by the beam too; the buttons over it are clear */
 .js .apps {
-  --app-size: 62px;
+  --app-size: max(var(--tap), 62px);
 }
 .js .apps-nav svg,
 .js .apps > .apps-nav > .dot::before {
@@ -503,5 +498,86 @@ html:not(.js) .links a {
   .name-first.name-first {
     right: 32vw;
     left: 3vw;
+  }
+}
+.js .glass {
+  font-family: var(--body);
+  font-size: max(var(--min), 33px);
+}
+.js .glass :is(h2, h3) {
+  font-family: var(--head);
+}
+.js .glass :is(a, button) {
+  display: inline-flex;
+  min-height: var(--tap);
+  align-items: center;
+  padding: 0;
+}
+.js .glass .list a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.08em;
+}
+.js .glass .list .dim {
+  font-size: max(var(--min), 0.78em);
+}
+.js .glass .links {
+  margin: 0;
+  justify-content: center;
+  column-gap: 36px;
+}
+.js .glass .links a {
+  white-space: nowrap;
+}
+.js .glass .nav {
+  top: 68px;
+}
+.js .glass .apps-nav button {
+  margin: 0;
+}
+.js .c-studio.ch .glass,
+.js .c-studio.ch .glass .lede {
+  font-size: max(var(--min), 33px);
+  white-space: normal;
+}
+.js .c-studio .glass h2 {
+  font-size: max(var(--min), 3.7cqw);
+}
+.js .glass button .pr {
+  white-space: nowrap;
+}
+.js .glass .aside {
+  font-style: normal;
+  font-size: max(var(--min), 0.9em);
+}
+@media (max-aspect-ratio: 112/100) {
+  .js .glass .nav {
+    top: 75px;
+    left: 50px;
+    right: 50px;
+  }
+  .js .c-studio .glass h2 {
+    font-size: 50px;
+  }
+  .js .c-studio .glass h3 {
+    font-size: 48px;
+  }
+  .js .glass .list {
+    font-size: max(var(--min), 48px);
+    line-height: 1.17;
+  }
+  .js .glass .list li + li {
+    margin-top: 21px;
+  }
+  .js .glass .links {
+    font-size: max(var(--min), 45px);
+  }
+  .js .glass .side,
+  .js .glass .low {
+    left: 48px;
+    right: 48px;
+    bottom: 55px;
   }
 }
