@@ -7,7 +7,7 @@ import { sound } from './noise.js';
 import { still } from './page.js';
 import { even } from './curves.js';
 
-const LONG = 1.35; // seconds for one sweep
+const LONG = 0.38; // seconds for one sweep
 // Another app is a sweep: what the spot has not reached yet is as it was, what it has passed is new, and right at the spot all is flat
 export const swept = (strokes, at, old, flat, near = 1.1) => {
   const out = [];
@@ -26,21 +26,26 @@ export const swept = (strokes, at, old, flat, near = 1.1) => {
   return out;
 };
 
-let done = null;
-// apps.js has shown the new words already; the beam still has to get there
+let finish = null;
 apps.words = (old, now) => {
-  const from = [...now.parentElement.children].indexOf(old);
-  done?.();
+  finish?.();
   if (still) return;
+  const from = [...now.parentElement.querySelectorAll('.app')].indexOf(old);
   state.sweep = { from, p: 0 };
   sound.play('sweep');
-  return new Promise((ok) => (done = ok));
+  return new Promise((done) => {
+    // A sleeping tube cannot keep the old link around.
+    finish = () => {
+      clearTimeout(timer);
+      finish = null;
+      state.sweep = null;
+      done();
+    };
+    const timer = setTimeout(finish, 440);
+  });
 };
 export const advance = (dt) => {
   if (!state.sweep) return;
   state.sweep.p += dt / LONG;
-  if (state.sweep.p < 1) return;
-  state.sweep = null;
-  done?.();
-  done = null;
+  if (state.sweep.p >= 1) finish();
 };

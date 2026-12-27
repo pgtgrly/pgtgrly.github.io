@@ -581,3 +581,14 @@ html:not(.js) .links a {
     bottom: 55px;
   }
 }
+.spark {
+  display: grid;
+  justify-items: start;
+}
+.spark > * {
+  grid-area: 1/1;
+}
+html:not([data-other-app]) [data-featured] + [data-do='pulse'] {
+  visibility: hidden;
+  pointer-events: none;
+}

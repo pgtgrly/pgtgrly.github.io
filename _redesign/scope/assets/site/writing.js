@@ -5,6 +5,7 @@ import { state } from './state.js';
 import { wide, line, need, Loop } from './signal.js';
 import { clamp, mix } from './kit/shape.js';
 import { FIGS } from './page.js';
+import { before } from './words.js';
 import { apps } from './apps.js';
 import { swept } from './sweep.js';
 import { ring } from './signal.js';
@@ -36,7 +37,13 @@ export function words(i) {
       b = +(cs.getPropertyValue('--b') || 1),
       card = P.closest('.app'),
       lean = cs.fontStyle === 'italic' ? 0.2 : 0,
-      app = card ? cards(card).indexOf(card) : P.closest('[data-featured]') ? 0 : null; // whose words these are
+      app = card
+        ? cards(card).indexOf(card)
+        : P.closest('[data-featured]')
+          ? 0
+          : P.closest('[data-do=pulse]')
+            ? -1
+            : null; // whose words these are
     let L1 = null;
     const lines = [];
     for (const m of n.data.matchAll(/\S+/g)) {
@@ -111,23 +118,40 @@ function arrows(el, base, out) {
 }
 // what stands there at this moment: the app that is shown, or the sweep from one to the next
 let still = {};
+// Page words stay fixed during a sweep. Walk them once to find its ends.
+function limits(source, sweep, now) {
+  const from = [],
+    to = [];
+  let a = Infinity,
+    z = -Infinity,
+    lo = Infinity,
+    hi = -Infinity;
+  for (const stroke of source) {
+    if (stroke.app !== sweep.from && stroke.app !== now) continue;
+    (stroke.app === now ? to : from).push(stroke);
+    for (const [x, y] of stroke.p) {
+      a = Math.min(a, x);
+      z = Math.max(z, x);
+      lo = Math.min(lo, y);
+      hi = Math.max(hi, y);
+    }
+  }
+  return (sweep.bounds = { from, to, a, z, flat: (lo + hi) * 0.5, source });
+}
 function shown(all) {
   const { sweep, L } = state,
     now = apps.at;
   if (!sweep && still.src === all && still.now === now) return still.S;
-  const S = all.filter((s) => s.app == null || (!sweep && s.app === now));
+  const S = all.filter(
+    (s) => s.app == null || (!sweep && s.app === now) || (s.app === -1 && (now > 0 || !before)),
+  );
   for (const s of all)
     if (s.dot === now)
       for (const f of [0.75, 0.45, 0.15])
         S.push({ p: ring(s.at[0], s.at[1], s.at[2] * 0.11 * f, 0, 6.284, 10), b: 1.6 });
   if (sweep) {
     const at = mix(-L.TW - 0.6, L.TW + 0.6, sweep.p),
-      from = all.filter((s) => s.app === sweep.from),
-      to = all.filter((s) => s.app === now),
-      ys = [...from, ...to].flatMap((s) => s.p.map((p) => p[1])),
-      xs = [...from, ...to].flatMap((s) => s.p.map((p) => p[0])),
-      flat = (Math.min(...ys) + Math.max(...ys)) / 2,
-      [a, z] = [Math.min(...xs), Math.max(...xs)];
+      { from, to, flat, a, z } = sweep.bounds?.source === all ? sweep.bounds : limits(all, sweep, now);
     S.push(...swept(from, at, true, flat), ...swept(to, at, false, flat));
     if (at > a - 1 && at < z + 1)
       S.push(

@@ -3,7 +3,7 @@
 // stands up as the dog, and ends in the tip of the tail, where the spark sits. Light it, and the spark eats the line all the way back.
 import { TAU, clamp, mix } from './kit/shape.js';
 import { apps } from './apps.js';
-import { game, guest, list } from './words.js';
+import { before, game, guest, list } from './words.js';
 import { loops } from './marks.js';
 import { P } from './signal.js';
 import { even, flow } from './curves.js';
@@ -112,7 +112,7 @@ function spark(out, [x, y], w, big) {
 // who stands between the two: the guest who comes with the featured game, or else the picture of the app that is shown
 function third(s, w, app, Q, bounce) {
   const { x, y, k, high } = Q.third;
-  if (app && app === game && guest === 'fizz')
+  if (app && before && app === game && guest === 'fizz')
     return fizz({
       t: w.t,
       x,
@@ -121,16 +121,71 @@ function third(s, w, app, Q, bounce) {
       scared: s.state === 'lit' ? 1 : 0,
       flap: clamp(1 - s.jolt * 0.9) * (s.jolt > 0.15 ? 1 : 0),
     });
-  if (!app) return [];
-  const all = loops(app, 2.5),
-    low = Math.min(...all.flat().map((q) => q[1]));
-  return all.map((p) =>
+  // The two oscillators meet between the pair as a Lissajous figure.
+  const f = app?.motion === 'orbit' ? 3 : app?.motion === 'attract' ? 2 : 1;
+  const t = w.still ? 0.32 : 0.45 * Math.sin(w.t * 0.65);
+  return [
     P(
-      [...p, p[0]].map(([a, b]) => [x + a * high, y + bounce + (b - low) * high + 0.02]),
-      1.35,
+      Array.from({ length: 97 }, (_, i) => {
+        const a = (TAU * i) / 96;
+        return [
+          x + Math.sin(a) * high * 0.33,
+          y + bounce + high * (0.48 + Math.sin(f * a + t + 0.38) * 0.38),
+        ];
+      }),
+      1.05,
     ),
-  );
+  ];
 }
+
+// A bright pass round the outline, with three little afterimages of
+// the flying spot. A tap excites the line and both oscillators.
+const traces = new WeakMap();
+function signal(app, Q, s, w) {
+  let shape = traces.get(app);
+  if (!shape) {
+    shape = loops(app, 2.2).map((p) => [...p, p[0]]);
+    traces.set(app, shape);
+  }
+  const [x, y, r] = Q.bomb;
+  const still = w.still;
+  const t = still ? 0 : w.t;
+  const hit = s.hit;
+  const theta = 0.08 * Math.sin(t * 0.92) + hit * 0.085 * Math.cos(t * 12 + (s.fold || 0));
+  const size = r * (5.22 + hit * 0.26);
+  const c = Math.cos(theta) * size,
+    l = Math.sin(theta) * size;
+  const out = [];
+  for (const loop of shape) {
+    const p = loop.map(([u, v]) => [x + u * c - v * l, y + v * c + u * l]);
+    out.push(P(p, 1.6 + 0.45 * hit));
+    const n = p.length - 1;
+    const i = Math.floor(((t * 0.44) % 1) * n);
+    for (let j = 0; j < 3; j++) {
+      const k = (n + i - j) % n;
+      out.push(P([p[k], p[k + 1]], 2.8 - j * 0.56));
+    }
+  }
+  return out;
+}
+function wave(app, Q, s, w) {
+  const { x, y, wide } = Q.tiles;
+  const t = (w.still ? 0 : w.t * 3) + (s.fold || 0);
+  const path = Array.from({ length: 85 }, (_, i) => {
+    const q = i / 84,
+      a = TAU * q,
+      phase = a * 4 - t;
+    const v =
+      app.motion === 'attract'
+        ? Math.tanh(3.8 * Math.sin(phase))
+        : app.motion === 'pour'
+          ? 2 * Math.abs(Math.sin(phase * 0.5)) - 1
+          : Math.sin(phase + 0.85 * Math.cos(a * 3 + t * 0.4));
+    return [x + (q - 0.5) * wide, y + v * (0.25 + s.hit * 0.12) * Math.sin(Math.PI * q)];
+  });
+  return [P(path, 0.94)];
+}
+
 const nearTo = (s, w, Q) => {
   const [mx, my] = w.hand ?? [99, 99],
     { x, y, k, way } = Q.dog,
@@ -164,7 +219,7 @@ export function studio(s, w) {
     quiet = s.state || s.drawn < 1;
   s.burn = 3;
   story(s, w, !quiet && !w.still);
-  s.hit *= Math.exp(-w.dt * 1.5);
+  s.hit = (s.hit || 0) * Math.exp(-w.dt * 2.6);
   s.angle = (s.angle || 0) + w.dt * (0.5 + s.hit * 3);
   s.age = (s.age || 0) + (quiet || w.still ? 0 : w.dt);
   if (s.waited == null && s.age > 5) s.waited = true;
@@ -188,7 +243,7 @@ export function studio(s, w) {
       reach,
     }),
     pieces = course(Q, robot, dog),
-    out = bomb(Q.bomb, s.angle);
+    out = !app ? [] : app !== game || !before ? signal(app, Q, s, w) : bomb(Q.bomb, s.angle);
   shaken(pieces, s, w, o.hum);
   s.pieces = pieces;
   s.heard = (n, who) => heard(s, app, n, who);
@@ -208,12 +263,15 @@ export function studio(s, w) {
       out.push(...more.map((k) => P(k.p.map(onto(Q[q.who])), k.b)));
     n += q.p.length;
   }
-  spark(out, end, w, lit || part < 1);
+  if (before && app === game) spark(out, end, w, lit || part < 1);
   // the letters and whoever is between the two, and the way from one app to the next
   if (part > 0.6 || lit) {
     const bounce = leap(Q.third.x),
       jump = (x) => s.jolt > 0 && s.jolt < 1.2 && Math.abs(s.jolt - Q.far(x) / 24) < w.dt,
-      set = (a) => [...third(s, w, a, Q, bounce), ...(a && a === game ? row(s, w, Q.tiles, jump) : [])];
+      set = (a) => [
+        ...third(s, w, a, Q, bounce),
+        ...(a ? (a === game && before ? row(s, w, Q.tiles, jump) : wave(a, Q, s, w)) : []),
+      ];
     if (w.front == null) out.push(...set(app));
     else {
       const flat = Q.third.y;
@@ -234,7 +292,7 @@ const ringAt = (x, y) =>
 function heard(s, app, n, who) {
   const all = { robot: s.pieces[2].p, dog: s.pieces[5].p },
     names = Object.keys(all),
-    spelt = app && app === game ? letters(s) : [];
+    spelt = app && app === game && before ? letters(s) : [];
   if (who) return { lines: [all[who]], what: who };
   const i = n % (names.length + spelt.length),
     q = spelt[i - names.length];
@@ -255,14 +313,25 @@ export function heights(s, way = (v) => v) {
   return out;
 }
 export { shuffle };
+export function pulse(s, w) {
+  s.jolt = 0.04;
+  s.hit = 1;
+  s.fold = s.fold ? 0 : Math.PI;
+  fist(s);
+  if (s.pieces) w.noise('draw', { path: heights(s), len: 0.38 });
+}
 export function touch(s, w, x, y) {
   const Q = w.tall ? TALL : WIDE,
     [bx, by, k] = Q.bomb;
-  if (Math.hypot(x - bx, y - by) < 3.1 * k) return 'light';
+  if (Math.hypot(x - bx, y - by) < 3.1 * k) {
+    if (before && !apps.at) return 'light';
+    pulse(s, w);
+    return 'hop';
+  }
   const on = (o, half, high) => Math.abs(x - o.x) < half * o.k && y > o.y - 0.2 && y < o.y + high * o.k;
   if (on(Q.robot, 1.5, 3.4)) return (fist(s), 'fist');
   if (on(Q.dog, 2.6, 2.8)) return (chase(s, w), 'chase');
-  if (!apps.at) {
+  if (before && !apps.at) {
     const q = poke(s, x, y, Q.tiles);
     if (q) w.noise('letter', { lines: q.lines, pitch: 1 + q.i * 0.125 });
     if (q) return 'hop';

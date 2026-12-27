@@ -17,9 +17,10 @@ export function row(s, w, { x, y, wide: room, size }, hop) {
     r = rng(Math.floor(w.t * 14) + 3);
   for (const q of all) {
     const want = q.late && !s.waited ? 1 : 0;
-    q.noise += (want - q.noise) * Math.min(1, w.dt * (want ? 6 : 1.9));
+    if (w.still) q.noise = want;
+    else q.noise += (want - q.noise) * Math.min(1, w.dt * (want ? 6 : 1.9));
     const to = x + (q.at - (all.length - 1) / 2) * step;
-    q.x = q.x == null || q.room !== room ? to : q.x + (to - q.x) * Math.min(1, w.dt * 9);
+    q.x = w.still || q.x == null || q.room !== room ? to : q.x + (to - q.x) * Math.min(1, w.dt * 9);
     q.room = room;
     if (hop(q.x)) q.v = Math.max(q.v, 2.4);
     q.v -= 26 * w.dt;
